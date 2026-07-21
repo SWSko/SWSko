@@ -261,6 +261,7 @@ export type Database = {
           lokalita: string
           lon: number | null
           obrazok_url: string | null
+          okres: string | null
           old_id: number | null
           text_hlasenia: string | null
           typ_javu: string
@@ -278,6 +279,7 @@ export type Database = {
           lokalita: string
           lon?: number | null
           obrazok_url?: string | null
+          okres?: string | null
           old_id?: number | null
           text_hlasenia?: string | null
           typ_javu: string
@@ -295,6 +297,7 @@ export type Database = {
           lokalita?: string
           lon?: number | null
           obrazok_url?: string | null
+          okres?: string | null
           old_id?: number | null
           text_hlasenia?: string | null
           typ_javu?: string
