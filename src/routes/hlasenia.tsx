@@ -15,6 +15,7 @@ import { Textarea } from "@/components/ui/textarea";
 import { Label } from "@/components/ui/label";
 import { toast } from "sonner";
 import { MapPin, Loader2, Send } from "lucide-react";
+import ObecAutocomplete from "@/components/ObecAutocomplete";
 
 const ReportsMap = lazy(() => import("@/components/ReportsMap"));
 
@@ -145,6 +146,8 @@ function ReportForm() {
     okres: "",
     text_hlasenia: "",
     author_name: "",
+    lat: null as number | null,
+    lon: null as number | null,
   });
 
   async function onSubmit(e: React.FormEvent) {
@@ -178,6 +181,8 @@ function ReportForm() {
           okres: form.okres.trim() || null,
           text_hlasenia: form.text_hlasenia.trim() || null,
           author_name: displayName,
+          lat: form.lat,
+          lon: form.lon,
         },
       });
       toast.success("Ďakujeme, hlásenie bolo pridané.");
@@ -187,6 +192,8 @@ function ReportForm() {
         okres: "",
         text_hlasenia: "",
         author_name: form.author_name,
+        lat: null,
+        lon: null,
       });
       await Promise.all([
         qc.invalidateQueries({ queryKey: ["reports", "list"] }),
@@ -226,14 +233,19 @@ function ReportForm() {
         </div>
         <div>
           <Label htmlFor="lokalita">Lokalita *</Label>
-          <Input
+          <ObecAutocomplete
             id="lokalita"
             value={form.lokalita}
-            onChange={(e) => setForm({ ...form, lokalita: e.target.value })}
-            placeholder="napr. Košice — sídlisko KVP"
-            maxLength={120}
+            onChange={(v) => setForm({ ...form, lokalita: v })}
+            onSelect={(o) =>
+              setForm((f) => ({ ...f, lokalita: o.n, okres: o.o, lat: o.lat, lon: o.lon }))
+            }
+            placeholder="Začni písať obec/mesto…"
             required
           />
+          <p className="mt-1 text-xs text-muted-foreground">
+            Vyber obec zo zoznamu — okres sa doplní automaticky.
+          </p>
         </div>
         <div>
           <Label htmlFor="okres">Okres</Label>
@@ -243,6 +255,7 @@ function ReportForm() {
             onChange={(e) => setForm({ ...form, okres: e.target.value })}
             placeholder="napr. Košice I"
             maxLength={80}
+            readOnly
           />
         </div>
         <div>
