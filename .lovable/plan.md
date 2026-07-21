@@ -1,69 +1,61 @@
-## Čo je MySQL dump a ako ho získať
+# Kde sme a čo zostáva
 
-MySQL dump je súbor (zvyčajne `.sql`), ktorý obsahuje kompletnú kópiu databázy — tabuľky, stĺpce, indexy a všetky riadky (používatelia, články, encyklopédia, výstrahy...). Na WebSupport získaš dump najjednoduchšie cez ovládací panel:
+## Hotové (Fáza 1 + 2)
 
-1. Prihlásiš sa do WebSupport admina.
-2. Nájdeš sekciu "Databázy" alebo "MySQL" → "phpMyAdmin".
-3. Vyberieš databázu tvojej stránky.
-4. Klikneš na záložku "Export" → "Custom" → označíš všetky tabuľky → formát "SQL".
-5. Stiahneš súbor a ten mi sem pošleš (alebo mi pošleš prístupové údaje do phpMyAdmin, ak chceš, aby som to stiahol ja).
+- Dizajn systém: tmavá modrá téma, hlavička, päta, responzívne menu
+- Prihlasovanie: e-mail + Google, prihlásený stav v hlavičke
+- Verejné sekcie: Aktuality (zoznam + detail), SWSkopédia (zoznam + detail)
+- Administrácia: články + heslá encyklopédie (CRUD)
+- Profil používateľa (základný)
+- Databáza: `articles`, `encyclopedia_entries`, `categories`, `profiles`, `user_roles` s RLS
 
-Alternatíva: ak máš SSH prístup na server, dump sa dá vytvoriť príkazom `mysqldump -u username -p database_name > sws_backup.sql`.
+## Čo ešte chýba
 
-## Odpovede na tvoje otázky
+### 1. Import starých dát (blokované)
+Bez tohto zostane web prázdny.
+- Potrebujem od teba **MySQL dump** z websupport.sk (export cez phpMyAdmin → Export → SQL → Stiahnuť). Bez neho neviem preniesť články, encyklopédiu, používateľov a heslá.
+- Po dodaní: preskúmam štruktúru, namapujem na nové tabuľky, prenesiem obsah + heslá (bcrypt/MD5 detekcia).
 
-- **Dáta z pôvodnej stránky**: Dump zatiaľ nemáš, ale vysvetlil som, ako ho získať. Hneď ako mi ho doručíš, presuniem obsah.
-- **Cieľová doména**: Nová stránka pôjde na pôvodnú doménu. Toto sa nastaví až po dokončení a publikovaní (najprv ju dáme dokopy na Lovable preview).
-- **Prihlasovanie používateľov**: Chceš preniesť pôvodné heslá. Spôsob závisí od hashovacieho algoritmu starej stránky — viac nižšie.
+### 2. Výstrahy (`/vystrahy`)
+Kľúčová funkcia pôvodného webu.
+- Tabuľka `warnings` (typ javu, úroveň, región, platnosť od/do, popis)
+- Verejný zoznam aktívnych výstrah + archív
+- Administrácia (vytvorenie/úprava/expirácia)
+- Farby podľa úrovne (žltá/oranžová/červená)
 
-## Plán: Krok 2 — Aktuality, SWSkopédia a profily
+### 3. Radar a mapy (`/radar`)
+- Integrácia Leaflet + OpenStreetMap
+- Vrstvy: zrážkový radar (napr. RainViewer API), blesky, satelit
+- Sneh (samostatná podstránka alebo prepínač vrstvy)
 
-### Cieľ
-Nahradiť placeholder stránky `/aktuality` a `/encyklopedia` plnohodnotným obsahom, pripraviť databázu a základy používateľských profilov.
+### 4. Predpoveď počasia
+- Napojenie na Open-Meteo alebo podobné bezplatné API
+- Výber lokality, denná/hodinová predpoveď
 
-### Čo sa vytvorí
+### 5. Komunita / sociálne funkcie
+- Komentáre pod článkami a heslami
+- Nahlasovanie pozorovaní (fotky búrok, krúp) — vyžaduje storage bucket
+- Verejné profily používateľov (`/profil/$username`)
 
-1. **Databázová schéma**
-   - `articles` — novinky/aktuality (nadpis, perex, obsah, obrázok, kategória, stav, autor, publikované).
-   - `encyclopedia_entries` — heslá SWSkopédie (nadpis, obsah, kategória, tagy, autor).
-   - `categories` — spoločné kategórie pre aktuality aj encyklopédiu.
-   - `profiles` — rozšírené údaje používateľa (zobrazovacie meno, avatar, bio).
-   - `user_roles` — role (admin, moderator, user) podľa bezpečnostných pravidiel.
-   - RLS politiky a GRANT prístupov pre anonymných/autentifikovaných používateľov.
+### 6. Administrátorský panel
+- Prehľad: kategórie, používatelia, role
+- Prideľovanie rolí (admin/editor/user)
+- História zmien
 
-2. **Migrácia dát z pôvodnej databázy**
-   - Po obdržaní dumpu analyzujem štruktúru pôvodných tabuliek.
-   - Vytvorím migračný skript, ktorý prenesie:
-     - používateľov (s heslami, ak je to technicky možné),
-     - články a encyklopedické heslá,
-     - kategórie a odkazy na obrázky (ak sú uložené v databáze alebo na URL).
-   - Staré ID sa zachovajú v pomocnom stĺpci, aby staré odkazy zostali funkčné.
+### 7. Drobnosti a leštenie
+- Bohatší editor obsahu (aktuálne obyčajný textarea) — napr. Markdown alebo TipTap
+- Upload obrázkov do Cloud Storage namiesto URL
+- Vyhľadávanie naprieč obsahom
+- Prenos na tvoju pôvodnú doménu (nastavíme cez Project Settings → Domains)
 
-3. **Prenos hesiel**
-   - **Ak stará stránka používa PHP `password_hash()`**: heslá sa dajú preniesť priamo cez Supabase Auth Admin API (tieto hash funkcie podporuje).
-   - **Ak stará stránka používa `md5` alebo iný vlastný hash**: budem musieť vytvoriť dočasný "most" — pri prvom prihlásení sa heslo overí starým algoritmom a zahashuje sa do moderného formátu. Používatelia, ktorí sa neprihlásia, môžu použiť obnovu hesla e-mailom.
-   - **Ak hash nevieme prečítať**: ponúkneme používateľom obnovu hesla e-mailom.
+## Návrh ďalšieho kroku
 
-4. **Frontend**
-   - `/aktuality` — zoznam článkov s pagináciou, kategóriami a perexom.
-   - `/aktuality/$slug` — detail článku s vlastnými meta tagmi.
-   - `/encyklopedia` — prehľad hesiel s kategóriami a vyhľadávaním.
-   - `/encyklopedia/$slug` — detail hesla s vlastnými meta tagmi.
-   - Administrátorské formuláre na pridanie/editáciu článkov a hesiel (chránené pod rolou admin/moderator).
-   - Hlavná stránka môže zobrazovať najnovšie aktuality.
+Odporúčam ísť takto (od najhodnotnejšieho k detailom):
 
-5. **Autentifikácia a autorizácia**
-   - Email/heslo prihlásenie + Google OAuth (predvolené v Lovable Cloud).
-   - Pathless layout `_authenticated` pre chránené stránky (profil, admin).
-   - Role-based kontrola pre admin/moderator časti.
+1. **Výstrahy** — je to jadro značky "Severe Weather"
+2. **Radar** — vizuálne najpôsobivejšie, rýchla výhra
+3. **Import starých dát** — hneď ako pošleš MySQL dump
+4. **Komunita + upload obrázkov**
+5. **Predpoveď + admin panel**
 
-### Čo potrebujem odo teba
-
-- MySQL dump pôvodnej stránky (alebo prístup do phpMyAdmin).
-- Zoznam, ktoré staré sekcie/obsah sú najdôležitejšie na prenos, ak chceš priorizovať.
-
-### Čo sa zmení v preview
-
-- `/aktuality` a `/encyklopedia` prestanú byť placeholder a začnú zobrazovať reálny obsah (najprv s ručne pridanými testovacími dátami, neskôr s prenesenými dátami).
-- V hlavičke pribudne prihlásenie/odhlásenie a odkaz na profil.
-- Detail článku/helsa bude mať vlastné SEO meta tagy pre zdieľanie.
+Napíš mi, čím chceš pokračovať — alebo pošli MySQL dump a spravím import prv.
