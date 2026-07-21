@@ -161,6 +161,13 @@
   background: var(--gradient-primary);
 }
 
+@utility text-gradient-primary {
+  background-image: var(--gradient-primary);
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+}
+
 @utility shadow-glow {
   box-shadow: var(--shadow-glow);
 }
