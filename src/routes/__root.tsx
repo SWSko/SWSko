@@ -11,7 +11,8 @@ import { useEffect, useState, type ReactNode } from "react";
 
 import appCss from "../styles.css?url";
 import { reportLovableError } from "../lib/lovable-error-reporting";
-import { CloudLightning, Menu } from "lucide-react";
+import { CloudLightning, Menu, LogOut, UserCircle2 } from "lucide-react";
+import { supabase } from "@/integrations/supabase/client";
 
 function NotFoundComponent() {
   return (
@@ -135,6 +136,21 @@ function RootShell({ children }: { children: ReactNode }) {
 
 function RootComponent() {
   const { queryClient } = Route.useRouteContext();
+  const router = useRouter();
+
+  useEffect(() => {
+    const { data } = supabase.auth.onAuthStateChange((event) => {
+      if (
+        event !== "SIGNED_IN" &&
+        event !== "SIGNED_OUT" &&
+        event !== "USER_UPDATED"
+      )
+        return;
+      router.invalidate();
+      if (event !== "SIGNED_OUT") queryClient.invalidateQueries();
+    });
+    return () => data.subscription.unsubscribe();
+  }, [router, queryClient]);
 
   return (
     <QueryClientProvider client={queryClient}>
@@ -155,11 +171,29 @@ const NAV_LINKS = [
   { to: "/radar", label: "Radar" },
   { to: "/aktuality", label: "Aktuality" },
   { to: "/encyklopedia", label: "SWSkopédia" },
-  { to: "/profil", label: "Profil" },
 ] as const;
 
 function SiteHeader() {
   const [open, setOpen] = useState(false);
+  const [email, setEmail] = useState<string | null>(null);
+  const router = useRouter();
+
+  useEffect(() => {
+    supabase.auth.getSession().then(({ data }) => {
+      setEmail(data.session?.user?.email ?? null);
+    });
+    const { data } = supabase.auth.onAuthStateChange((_event, session) => {
+      setEmail(session?.user?.email ?? null);
+    });
+    return () => data.subscription.unsubscribe();
+  }, []);
+
+  async function handleSignOut() {
+    await supabase.auth.signOut();
+    setOpen(false);
+    router.navigate({ to: "/", replace: true });
+  }
+
   return (
     <header className="sticky top-0 z-40 border-b border-border/60 bg-background/80 backdrop-blur-md">
       <div className="mx-auto flex h-16 w-full max-w-7xl items-center justify-between px-4 sm:px-6">
@@ -195,6 +229,32 @@ function SiteHeader() {
               {l.label}
             </Link>
           ))}
+          {email ? (
+            <div className="ml-2 flex items-center gap-1">
+              <Link
+                to="/profil"
+                className="inline-flex items-center gap-1.5 rounded-md px-3 py-2 text-sm font-medium text-muted-foreground transition-colors hover:bg-accent/40 hover:text-foreground"
+              >
+                <UserCircle2 className="h-4 w-4" />
+                Profil
+              </Link>
+              <button
+                type="button"
+                onClick={handleSignOut}
+                className="inline-flex items-center gap-1.5 rounded-md px-3 py-2 text-sm font-medium text-muted-foreground transition-colors hover:bg-accent/40 hover:text-foreground"
+              >
+                <LogOut className="h-4 w-4" />
+                Odhlásiť
+              </button>
+            </div>
+          ) : (
+            <Link
+              to="/auth"
+              className="ml-2 inline-flex items-center rounded-md bg-primary px-3 py-2 text-sm font-semibold text-primary-foreground shadow-glow transition-colors hover:bg-primary/90"
+            >
+              Prihlásiť sa
+            </Link>
+          )}
         </nav>
 
         <button
@@ -225,6 +285,32 @@ function SiteHeader() {
                 {l.label}
               </Link>
             ))}
+            {email ? (
+              <>
+                <Link
+                  to="/profil"
+                  onClick={() => setOpen(false)}
+                  className="rounded-md px-3 py-2 text-sm font-medium text-muted-foreground hover:text-foreground"
+                >
+                  Profil
+                </Link>
+                <button
+                  type="button"
+                  onClick={handleSignOut}
+                  className="rounded-md px-3 py-2 text-left text-sm font-medium text-muted-foreground hover:text-foreground"
+                >
+                  Odhlásiť
+                </button>
+              </>
+            ) : (
+              <Link
+                to="/auth"
+                onClick={() => setOpen(false)}
+                className="rounded-md bg-primary px-3 py-2 text-sm font-semibold text-primary-foreground"
+              >
+                Prihlásiť sa
+              </Link>
+            )}
           </div>
         </nav>
       )}

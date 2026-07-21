@@ -19,7 +19,9 @@ import { Route as IndexRouteImport } from './routes/index'
 import { Route as EncyklopediaSlugRouteImport } from './routes/encyklopedia.$slug'
 import { Route as AktualitySlugRouteImport } from './routes/aktuality.$slug'
 import { Route as AuthenticatedProfilRouteImport } from './routes/_authenticated/profil'
+import { Route as AuthenticatedAdminEncyklopediaRouteImport } from './routes/_authenticated/admin.encyklopedia'
 import { Route as AuthenticatedAdminArticlesRouteImport } from './routes/_authenticated/admin.articles'
+import { Route as AuthenticatedAdminEncyklopediaSlugRouteImport } from './routes/_authenticated/admin.encyklopedia.$slug'
 import { Route as AuthenticatedAdminArticlesSlugRouteImport } from './routes/_authenticated/admin.articles.$slug'
 
 const VystrahyRoute = VystrahyRouteImport.update({
@@ -71,11 +73,23 @@ const AuthenticatedProfilRoute = AuthenticatedProfilRouteImport.update({
   path: '/profil',
   getParentRoute: () => AuthenticatedRouteRoute,
 } as any)
+const AuthenticatedAdminEncyklopediaRoute =
+  AuthenticatedAdminEncyklopediaRouteImport.update({
+    id: '/admin/encyklopedia',
+    path: '/admin/encyklopedia',
+    getParentRoute: () => AuthenticatedRouteRoute,
+  } as any)
 const AuthenticatedAdminArticlesRoute =
   AuthenticatedAdminArticlesRouteImport.update({
     id: '/admin/articles',
     path: '/admin/articles',
     getParentRoute: () => AuthenticatedRouteRoute,
+  } as any)
+const AuthenticatedAdminEncyklopediaSlugRoute =
+  AuthenticatedAdminEncyklopediaSlugRouteImport.update({
+    id: '/$slug',
+    path: '/$slug',
+    getParentRoute: () => AuthenticatedAdminEncyklopediaRoute,
   } as any)
 const AuthenticatedAdminArticlesSlugRoute =
   AuthenticatedAdminArticlesSlugRouteImport.update({
@@ -95,7 +109,9 @@ export interface FileRoutesByFullPath {
   '/aktuality/$slug': typeof AktualitySlugRoute
   '/encyklopedia/$slug': typeof EncyklopediaSlugRoute
   '/admin/articles': typeof AuthenticatedAdminArticlesRouteWithChildren
+  '/admin/encyklopedia': typeof AuthenticatedAdminEncyklopediaRouteWithChildren
   '/admin/articles/$slug': typeof AuthenticatedAdminArticlesSlugRoute
+  '/admin/encyklopedia/$slug': typeof AuthenticatedAdminEncyklopediaSlugRoute
 }
 export interface FileRoutesByTo {
   '/': typeof IndexRoute
@@ -108,7 +124,9 @@ export interface FileRoutesByTo {
   '/aktuality/$slug': typeof AktualitySlugRoute
   '/encyklopedia/$slug': typeof EncyklopediaSlugRoute
   '/admin/articles': typeof AuthenticatedAdminArticlesRouteWithChildren
+  '/admin/encyklopedia': typeof AuthenticatedAdminEncyklopediaRouteWithChildren
   '/admin/articles/$slug': typeof AuthenticatedAdminArticlesSlugRoute
+  '/admin/encyklopedia/$slug': typeof AuthenticatedAdminEncyklopediaSlugRoute
 }
 export interface FileRoutesById {
   __root__: typeof rootRouteImport
@@ -123,7 +141,9 @@ export interface FileRoutesById {
   '/aktuality/$slug': typeof AktualitySlugRoute
   '/encyklopedia/$slug': typeof EncyklopediaSlugRoute
   '/_authenticated/admin/articles': typeof AuthenticatedAdminArticlesRouteWithChildren
+  '/_authenticated/admin/encyklopedia': typeof AuthenticatedAdminEncyklopediaRouteWithChildren
   '/_authenticated/admin/articles/$slug': typeof AuthenticatedAdminArticlesSlugRoute
+  '/_authenticated/admin/encyklopedia/$slug': typeof AuthenticatedAdminEncyklopediaSlugRoute
 }
 export interface FileRouteTypes {
   fileRoutesByFullPath: FileRoutesByFullPath
@@ -138,7 +158,9 @@ export interface FileRouteTypes {
     | '/aktuality/$slug'
     | '/encyklopedia/$slug'
     | '/admin/articles'
+    | '/admin/encyklopedia'
     | '/admin/articles/$slug'
+    | '/admin/encyklopedia/$slug'
   fileRoutesByTo: FileRoutesByTo
   to:
     | '/'
@@ -151,7 +173,9 @@ export interface FileRouteTypes {
     | '/aktuality/$slug'
     | '/encyklopedia/$slug'
     | '/admin/articles'
+    | '/admin/encyklopedia'
     | '/admin/articles/$slug'
+    | '/admin/encyklopedia/$slug'
   id:
     | '__root__'
     | '/'
@@ -165,7 +189,9 @@ export interface FileRouteTypes {
     | '/aktuality/$slug'
     | '/encyklopedia/$slug'
     | '/_authenticated/admin/articles'
+    | '/_authenticated/admin/encyklopedia'
     | '/_authenticated/admin/articles/$slug'
+    | '/_authenticated/admin/encyklopedia/$slug'
   fileRoutesById: FileRoutesById
 }
 export interface RootRouteChildren {
@@ -250,12 +276,26 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AuthenticatedProfilRouteImport
       parentRoute: typeof AuthenticatedRouteRoute
     }
+    '/_authenticated/admin/encyklopedia': {
+      id: '/_authenticated/admin/encyklopedia'
+      path: '/admin/encyklopedia'
+      fullPath: '/admin/encyklopedia'
+      preLoaderRoute: typeof AuthenticatedAdminEncyklopediaRouteImport
+      parentRoute: typeof AuthenticatedRouteRoute
+    }
     '/_authenticated/admin/articles': {
       id: '/_authenticated/admin/articles'
       path: '/admin/articles'
       fullPath: '/admin/articles'
       preLoaderRoute: typeof AuthenticatedAdminArticlesRouteImport
       parentRoute: typeof AuthenticatedRouteRoute
+    }
+    '/_authenticated/admin/encyklopedia/$slug': {
+      id: '/_authenticated/admin/encyklopedia/$slug'
+      path: '/$slug'
+      fullPath: '/admin/encyklopedia/$slug'
+      preLoaderRoute: typeof AuthenticatedAdminEncyklopediaSlugRouteImport
+      parentRoute: typeof AuthenticatedAdminEncyklopediaRoute
     }
     '/_authenticated/admin/articles/$slug': {
       id: '/_authenticated/admin/articles/$slug'
@@ -281,14 +321,32 @@ const AuthenticatedAdminArticlesRouteWithChildren =
     AuthenticatedAdminArticlesRouteChildren,
   )
 
+interface AuthenticatedAdminEncyklopediaRouteChildren {
+  AuthenticatedAdminEncyklopediaSlugRoute: typeof AuthenticatedAdminEncyklopediaSlugRoute
+}
+
+const AuthenticatedAdminEncyklopediaRouteChildren: AuthenticatedAdminEncyklopediaRouteChildren =
+  {
+    AuthenticatedAdminEncyklopediaSlugRoute:
+      AuthenticatedAdminEncyklopediaSlugRoute,
+  }
+
+const AuthenticatedAdminEncyklopediaRouteWithChildren =
+  AuthenticatedAdminEncyklopediaRoute._addFileChildren(
+    AuthenticatedAdminEncyklopediaRouteChildren,
+  )
+
 interface AuthenticatedRouteRouteChildren {
   AuthenticatedProfilRoute: typeof AuthenticatedProfilRoute
   AuthenticatedAdminArticlesRoute: typeof AuthenticatedAdminArticlesRouteWithChildren
+  AuthenticatedAdminEncyklopediaRoute: typeof AuthenticatedAdminEncyklopediaRouteWithChildren
 }
 
 const AuthenticatedRouteRouteChildren: AuthenticatedRouteRouteChildren = {
   AuthenticatedProfilRoute: AuthenticatedProfilRoute,
   AuthenticatedAdminArticlesRoute: AuthenticatedAdminArticlesRouteWithChildren,
+  AuthenticatedAdminEncyklopediaRoute:
+    AuthenticatedAdminEncyklopediaRouteWithChildren,
 }
 
 const AuthenticatedRouteRouteWithChildren =
