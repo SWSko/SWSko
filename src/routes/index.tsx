@@ -1,6 +1,6 @@
 import { createFileRoute, Link } from "@tanstack/react-router";
 import {
-  AlertTriangle,
+  CloudSun,
   Radar,
   Newspaper,
   BookOpen,
@@ -35,11 +35,11 @@ export const Route = createFileRoute("/")({
 
 const SECTIONS = [
   {
-    to: "/vystrahy",
-    label: "Výstrahy",
-    desc: "Aktívne výstrahy a komunitné hlásenia v reálnom čase.",
-    icon: AlertTriangle,
-    tone: "text-warning",
+    to: "/predpovede",
+    label: "Predpovede",
+    desc: "Aktuálne predpovede počasia od tímu Severe Weather Slovakia.",
+    icon: CloudSun,
+    tone: "text-primary",
   },
   {
     to: "/radar",
@@ -99,10 +99,10 @@ function Home() {
           </p>
           <div className="flex flex-wrap gap-3">
             <Link
-              to="/vystrahy"
+              to="/predpovede"
               className="inline-flex items-center gap-2 rounded-lg bg-gradient-primary px-5 py-2.5 text-sm font-semibold text-primary-foreground shadow-glow transition-transform hover:scale-[1.02]"
             >
-              Zobraziť výstrahy
+              Zobraziť predpovede
               <ArrowRight className="h-4 w-4" />
             </Link>
             <Link
