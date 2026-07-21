@@ -25,14 +25,24 @@ export const Route = createFileRoute('/api/public/legacy-login')({
 
         const { supabaseAdmin } = await import('@/integrations/supabase/client.server');
 
-        const { data: profile, error: profErr } = await supabaseAdmin
-          .from('profiles')
-          .select('id, legacy_password_hash')
+        // Look up auth user by email, then fetch legacy hash from profiles.
+        const { data: authUser } = await (supabaseAdmin as any)
+          .schema('auth')
+          .from('users')
+          .select('id')
           .eq('email', email)
           .maybeSingle();
 
-        if (profErr || !profile || !profile.legacy_password_hash) {
-          return Response.json({ upgraded: false }, { status: 200 });
+        if (!authUser) return Response.json({ upgraded: false });
+
+        const { data: profile } = await supabaseAdmin
+          .from('profiles')
+          .select('id, legacy_password_hash')
+          .eq('id', authUser.id)
+          .maybeSingle();
+
+        if (!profile || !profile.legacy_password_hash) {
+          return Response.json({ upgraded: false });
         }
 
         // Normalise $2y$ to $2a$ (bcryptjs handles $2a/$2b/$2y in recent versions but be safe)

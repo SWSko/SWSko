@@ -20,6 +20,7 @@ import { Route as EncyklopediaSlugRouteImport } from './routes/encyklopedia.$slu
 import { Route as AktualitySlugRouteImport } from './routes/aktuality.$slug'
 import { Route as AuthenticatedProfilRouteImport } from './routes/_authenticated/profil'
 import { Route as ApiPublicMigrateUsersRouteImport } from './routes/api/public/migrate-users'
+import { Route as ApiPublicLegacyLoginRouteImport } from './routes/api/public/legacy-login'
 import { Route as AuthenticatedAdminPredpovedeRouteImport } from './routes/_authenticated/admin.predpovede'
 import { Route as AuthenticatedAdminEncyklopediaRouteImport } from './routes/_authenticated/admin.encyklopedia'
 import { Route as AuthenticatedAdminArticlesRouteImport } from './routes/_authenticated/admin.articles'
@@ -81,6 +82,11 @@ const ApiPublicMigrateUsersRoute = ApiPublicMigrateUsersRouteImport.update({
   path: '/api/public/migrate-users',
   getParentRoute: () => rootRouteImport,
 } as any)
+const ApiPublicLegacyLoginRoute = ApiPublicLegacyLoginRouteImport.update({
+  id: '/api/public/legacy-login',
+  path: '/api/public/legacy-login',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const AuthenticatedAdminPredpovedeRoute =
   AuthenticatedAdminPredpovedeRouteImport.update({
     id: '/admin/predpovede',
@@ -131,6 +137,7 @@ export interface FileRoutesByFullPath {
   '/admin/articles': typeof AuthenticatedAdminArticlesRouteWithChildren
   '/admin/encyklopedia': typeof AuthenticatedAdminEncyklopediaRouteWithChildren
   '/admin/predpovede': typeof AuthenticatedAdminPredpovedeRouteWithChildren
+  '/api/public/legacy-login': typeof ApiPublicLegacyLoginRoute
   '/api/public/migrate-users': typeof ApiPublicMigrateUsersRoute
   '/admin/articles/$slug': typeof AuthenticatedAdminArticlesSlugRoute
   '/admin/encyklopedia/$slug': typeof AuthenticatedAdminEncyklopediaSlugRoute
@@ -149,6 +156,7 @@ export interface FileRoutesByTo {
   '/admin/articles': typeof AuthenticatedAdminArticlesRouteWithChildren
   '/admin/encyklopedia': typeof AuthenticatedAdminEncyklopediaRouteWithChildren
   '/admin/predpovede': typeof AuthenticatedAdminPredpovedeRouteWithChildren
+  '/api/public/legacy-login': typeof ApiPublicLegacyLoginRoute
   '/api/public/migrate-users': typeof ApiPublicMigrateUsersRoute
   '/admin/articles/$slug': typeof AuthenticatedAdminArticlesSlugRoute
   '/admin/encyklopedia/$slug': typeof AuthenticatedAdminEncyklopediaSlugRoute
@@ -169,6 +177,7 @@ export interface FileRoutesById {
   '/_authenticated/admin/articles': typeof AuthenticatedAdminArticlesRouteWithChildren
   '/_authenticated/admin/encyklopedia': typeof AuthenticatedAdminEncyklopediaRouteWithChildren
   '/_authenticated/admin/predpovede': typeof AuthenticatedAdminPredpovedeRouteWithChildren
+  '/api/public/legacy-login': typeof ApiPublicLegacyLoginRoute
   '/api/public/migrate-users': typeof ApiPublicMigrateUsersRoute
   '/_authenticated/admin/articles/$slug': typeof AuthenticatedAdminArticlesSlugRoute
   '/_authenticated/admin/encyklopedia/$slug': typeof AuthenticatedAdminEncyklopediaSlugRoute
@@ -189,6 +198,7 @@ export interface FileRouteTypes {
     | '/admin/articles'
     | '/admin/encyklopedia'
     | '/admin/predpovede'
+    | '/api/public/legacy-login'
     | '/api/public/migrate-users'
     | '/admin/articles/$slug'
     | '/admin/encyklopedia/$slug'
@@ -207,6 +217,7 @@ export interface FileRouteTypes {
     | '/admin/articles'
     | '/admin/encyklopedia'
     | '/admin/predpovede'
+    | '/api/public/legacy-login'
     | '/api/public/migrate-users'
     | '/admin/articles/$slug'
     | '/admin/encyklopedia/$slug'
@@ -226,6 +237,7 @@ export interface FileRouteTypes {
     | '/_authenticated/admin/articles'
     | '/_authenticated/admin/encyklopedia'
     | '/_authenticated/admin/predpovede'
+    | '/api/public/legacy-login'
     | '/api/public/migrate-users'
     | '/_authenticated/admin/articles/$slug'
     | '/_authenticated/admin/encyklopedia/$slug'
@@ -240,6 +252,7 @@ export interface RootRouteChildren {
   EncyklopediaRoute: typeof EncyklopediaRouteWithChildren
   PredpovedeRoute: typeof PredpovedeRoute
   RadarRoute: typeof RadarRoute
+  ApiPublicLegacyLoginRoute: typeof ApiPublicLegacyLoginRoute
   ApiPublicMigrateUsersRoute: typeof ApiPublicMigrateUsersRoute
 }
 
@@ -320,6 +333,13 @@ declare module '@tanstack/react-router' {
       path: '/api/public/migrate-users'
       fullPath: '/api/public/migrate-users'
       preLoaderRoute: typeof ApiPublicMigrateUsersRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/api/public/legacy-login': {
+      id: '/api/public/legacy-login'
+      path: '/api/public/legacy-login'
+      fullPath: '/api/public/legacy-login'
+      preLoaderRoute: typeof ApiPublicLegacyLoginRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/_authenticated/admin/predpovede': {
@@ -461,6 +481,7 @@ const rootRouteChildren: RootRouteChildren = {
   EncyklopediaRoute: EncyklopediaRouteWithChildren,
   PredpovedeRoute: PredpovedeRoute,
   RadarRoute: RadarRoute,
+  ApiPublicLegacyLoginRoute: ApiPublicLegacyLoginRoute,
   ApiPublicMigrateUsersRoute: ApiPublicMigrateUsersRoute,
 }
 export const routeTree = rootRouteImport
