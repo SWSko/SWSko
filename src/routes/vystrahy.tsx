@@ -1,5 +1,6 @@
 import { createFileRoute } from "@tanstack/react-router";
 import { AlertTriangle } from "lucide-react";
+import { SectionPlaceholder } from "@/components/SectionPlaceholder";
 
 export const Route = createFileRoute("/vystrahy")({
   head: () => ({
@@ -25,5 +26,3 @@ export const Route = createFileRoute("/vystrahy")({
 function VystrahyPage() {
   return <SectionPlaceholder icon={AlertTriangle} title="Výstrahy" desc="Táto sekcia bude obsahovať mapu aktívnych výstrah a komunitných hlásení. Pripravujeme v ďalšom kroku." />;
 }
-
-import { SectionPlaceholder } from "@/components/SectionPlaceholder";
