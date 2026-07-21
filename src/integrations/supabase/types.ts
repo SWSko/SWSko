@@ -201,6 +201,48 @@ export type Database = {
         }
         Relationships: []
       }
+      warnings: {
+        Row: {
+          author_id: string | null
+          created_at: string
+          description: string
+          id: string
+          level: Database["public"]["Enums"]["warning_level"]
+          phenomenon: Database["public"]["Enums"]["warning_phenomenon"]
+          regions: string[]
+          title: string
+          updated_at: string
+          valid_from: string
+          valid_to: string
+        }
+        Insert: {
+          author_id?: string | null
+          created_at?: string
+          description: string
+          id?: string
+          level?: Database["public"]["Enums"]["warning_level"]
+          phenomenon?: Database["public"]["Enums"]["warning_phenomenon"]
+          regions?: string[]
+          title: string
+          updated_at?: string
+          valid_from?: string
+          valid_to: string
+        }
+        Update: {
+          author_id?: string | null
+          created_at?: string
+          description?: string
+          id?: string
+          level?: Database["public"]["Enums"]["warning_level"]
+          phenomenon?: Database["public"]["Enums"]["warning_phenomenon"]
+          regions?: string[]
+          title?: string
+          updated_at?: string
+          valid_from?: string
+          valid_to?: string
+        }
+        Relationships: []
+      }
     }
     Views: {
       [_ in never]: never
@@ -216,6 +258,18 @@ export type Database = {
     }
     Enums: {
       app_role: "admin" | "moderator" | "user"
+      warning_level: "yellow" | "orange" | "red"
+      warning_phenomenon:
+        | "thunderstorm"
+        | "wind"
+        | "rain"
+        | "snow"
+        | "ice"
+        | "fog"
+        | "heat"
+        | "cold"
+        | "flood"
+        | "other"
     }
     CompositeTypes: {
       [_ in never]: never
@@ -344,6 +398,19 @@ export const Constants = {
   public: {
     Enums: {
       app_role: ["admin", "moderator", "user"],
+      warning_level: ["yellow", "orange", "red"],
+      warning_phenomenon: [
+        "thunderstorm",
+        "wind",
+        "rain",
+        "snow",
+        "ice",
+        "fog",
+        "heat",
+        "cold",
+        "flood",
+        "other",
+      ],
     },
   },
 } as const
