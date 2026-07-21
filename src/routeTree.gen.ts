@@ -9,8 +9,38 @@
 // Additionally, you should also exclude this file from your linter and/or formatter to prevent it from being checked or modified.
 
 import { Route as rootRouteImport } from './routes/__root'
+import { Route as VystrahyRouteImport } from './routes/vystrahy'
+import { Route as RadarRouteImport } from './routes/radar'
+import { Route as ProfilRouteImport } from './routes/profil'
+import { Route as EncyklopediaRouteImport } from './routes/encyklopedia'
+import { Route as AktualityRouteImport } from './routes/aktuality'
 import { Route as IndexRouteImport } from './routes/index'
 
+const VystrahyRoute = VystrahyRouteImport.update({
+  id: '/vystrahy',
+  path: '/vystrahy',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const RadarRoute = RadarRouteImport.update({
+  id: '/radar',
+  path: '/radar',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const ProfilRoute = ProfilRouteImport.update({
+  id: '/profil',
+  path: '/profil',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const EncyklopediaRoute = EncyklopediaRouteImport.update({
+  id: '/encyklopedia',
+  path: '/encyklopedia',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const AktualityRoute = AktualityRouteImport.update({
+  id: '/aktuality',
+  path: '/aktuality',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const IndexRoute = IndexRouteImport.update({
   id: '/',
   path: '/',
@@ -19,28 +49,96 @@ const IndexRoute = IndexRouteImport.update({
 
 export interface FileRoutesByFullPath {
   '/': typeof IndexRoute
+  '/aktuality': typeof AktualityRoute
+  '/encyklopedia': typeof EncyklopediaRoute
+  '/profil': typeof ProfilRoute
+  '/radar': typeof RadarRoute
+  '/vystrahy': typeof VystrahyRoute
 }
 export interface FileRoutesByTo {
   '/': typeof IndexRoute
+  '/aktuality': typeof AktualityRoute
+  '/encyklopedia': typeof EncyklopediaRoute
+  '/profil': typeof ProfilRoute
+  '/radar': typeof RadarRoute
+  '/vystrahy': typeof VystrahyRoute
 }
 export interface FileRoutesById {
   __root__: typeof rootRouteImport
   '/': typeof IndexRoute
+  '/aktuality': typeof AktualityRoute
+  '/encyklopedia': typeof EncyklopediaRoute
+  '/profil': typeof ProfilRoute
+  '/radar': typeof RadarRoute
+  '/vystrahy': typeof VystrahyRoute
 }
 export interface FileRouteTypes {
   fileRoutesByFullPath: FileRoutesByFullPath
-  fullPaths: '/'
+  fullPaths:
+    | '/'
+    | '/aktuality'
+    | '/encyklopedia'
+    | '/profil'
+    | '/radar'
+    | '/vystrahy'
   fileRoutesByTo: FileRoutesByTo
-  to: '/'
-  id: '__root__' | '/'
+  to: '/' | '/aktuality' | '/encyklopedia' | '/profil' | '/radar' | '/vystrahy'
+  id:
+    | '__root__'
+    | '/'
+    | '/aktuality'
+    | '/encyklopedia'
+    | '/profil'
+    | '/radar'
+    | '/vystrahy'
   fileRoutesById: FileRoutesById
 }
 export interface RootRouteChildren {
   IndexRoute: typeof IndexRoute
+  AktualityRoute: typeof AktualityRoute
+  EncyklopediaRoute: typeof EncyklopediaRoute
+  ProfilRoute: typeof ProfilRoute
+  RadarRoute: typeof RadarRoute
+  VystrahyRoute: typeof VystrahyRoute
 }
 
 declare module '@tanstack/react-router' {
   interface FileRoutesByPath {
+    '/vystrahy': {
+      id: '/vystrahy'
+      path: '/vystrahy'
+      fullPath: '/vystrahy'
+      preLoaderRoute: typeof VystrahyRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/radar': {
+      id: '/radar'
+      path: '/radar'
+      fullPath: '/radar'
+      preLoaderRoute: typeof RadarRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/profil': {
+      id: '/profil'
+      path: '/profil'
+      fullPath: '/profil'
+      preLoaderRoute: typeof ProfilRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/encyklopedia': {
+      id: '/encyklopedia'
+      path: '/encyklopedia'
+      fullPath: '/encyklopedia'
+      preLoaderRoute: typeof EncyklopediaRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/aktuality': {
+      id: '/aktuality'
+      path: '/aktuality'
+      fullPath: '/aktuality'
+      preLoaderRoute: typeof AktualityRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/': {
       id: '/'
       path: '/'
@@ -53,17 +151,12 @@ declare module '@tanstack/react-router' {
 
 const rootRouteChildren: RootRouteChildren = {
   IndexRoute: IndexRoute,
+  AktualityRoute: AktualityRoute,
+  EncyklopediaRoute: EncyklopediaRoute,
+  ProfilRoute: ProfilRoute,
+  RadarRoute: RadarRoute,
+  VystrahyRoute: VystrahyRoute,
 }
 export const routeTree = rootRouteImport
   ._addFileChildren(rootRouteChildren)
   ._addFileTypes<FileRouteTypes>()
-
-import type { getRouter } from './router.tsx'
-import type { startInstance } from './start.ts'
-declare module '@tanstack/react-start' {
-  interface Register {
-    ssr: true
-    router: Awaited<ReturnType<typeof getRouter>>
-    config: Awaited<ReturnType<typeof startInstance.getOptions>>
-  }
-}

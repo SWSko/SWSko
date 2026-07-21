@@ -7,10 +7,11 @@ import {
   HeadContent,
   Scripts,
 } from "@tanstack/react-router";
-import { useEffect, type ReactNode } from "react";
+import { useEffect, useState, type ReactNode } from "react";
 
 import appCss from "../styles.css?url";
 import { reportLovableError } from "../lib/lovable-error-reporting";
+import { CloudLightning, Menu } from "lucide-react";
 
 function NotFoundComponent() {
   return (
@@ -77,19 +78,37 @@ export const Route = createRootRouteWithContext<{ queryClient: QueryClient }>()(
     meta: [
       { charSet: "utf-8" },
       { name: "viewport", content: "width=device-width, initial-scale=1" },
-      { title: "Lovable App" },
-      { name: "description", content: "Lovable Generated Project" },
-      { name: "author", content: "Lovable" },
-      { property: "og:title", content: "Lovable App" },
-      { property: "og:description", content: "Lovable Generated Project" },
+      { title: "Severe Weather Slovakia" },
+      {
+        name: "description",
+        content:
+          "Aktuálne výstrahy, radar, predpoveď počasia a búrky na Slovensku. Komunitná sieť Severe Weather Slovakia.",
+      },
+      { name: "author", content: "Severe Weather Slovakia" },
+      { property: "og:site_name", content: "Severe Weather Slovakia" },
+      { property: "og:title", content: "Severe Weather Slovakia" },
+      {
+        property: "og:description",
+        content:
+          "Aktuálne výstrahy, radar a predpoveď počasia na Slovensku.",
+      },
       { property: "og:type", content: "website" },
       { name: "twitter:card", content: "summary_large_image" },
-      { name: "twitter:site", content: "@Lovable" },
     ],
     links: [
       {
         rel: "stylesheet",
         href: appCss,
+      },
+      { rel: "preconnect", href: "https://fonts.googleapis.com" },
+      {
+        rel: "preconnect",
+        href: "https://fonts.gstatic.com",
+        crossOrigin: "anonymous",
+      },
+      {
+        rel: "stylesheet",
+        href: "https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap",
       },
       { rel: "icon", href: "/favicon.ico", type: "image/x-icon" },
     ],
@@ -119,8 +138,109 @@ function RootComponent() {
 
   return (
     <QueryClientProvider client={queryClient}>
-      {/* Required: nested routes render here. Removing <Outlet /> breaks all child routes. */}
-      <Outlet />
+      <div className="flex min-h-screen flex-col bg-background text-foreground">
+        <SiteHeader />
+        <main className="flex-1">
+          <Outlet />
+        </main>
+        <SiteFooter />
+      </div>
     </QueryClientProvider>
+  );
+}
+
+const NAV_LINKS = [
+  { to: "/", label: "Domov" },
+  { to: "/vystrahy", label: "Výstrahy" },
+  { to: "/radar", label: "Radar" },
+  { to: "/aktuality", label: "Aktuality" },
+  { to: "/encyklopedia", label: "SWSkopédia" },
+  { to: "/profil", label: "Profil" },
+] as const;
+
+function SiteHeader() {
+  const [open, setOpen] = useState(false);
+  return (
+    <header className="sticky top-0 z-40 border-b border-border/60 bg-background/80 backdrop-blur-md">
+      <div className="mx-auto flex h-16 w-full max-w-7xl items-center justify-between px-4 sm:px-6">
+        <Link to="/" className="flex items-center gap-2 group">
+          <span className="inline-flex h-9 w-9 items-center justify-center rounded-lg bg-gradient-primary shadow-glow">
+            <CloudLightning className="h-5 w-5 text-primary-foreground" />
+          </span>
+          <span className="flex flex-col leading-tight">
+            <span className="text-sm font-bold tracking-tight">
+              Severe Weather
+            </span>
+            <span className="text-[10px] font-medium uppercase tracking-[0.2em] text-muted-foreground">
+              Slovakia
+            </span>
+          </span>
+        </Link>
+
+        <nav className="hidden items-center gap-1 md:flex">
+          {NAV_LINKS.map((l) => (
+            <Link
+              key={l.to}
+              to={l.to}
+              activeOptions={{ exact: l.to === "/" }}
+              activeProps={{
+                className:
+                  "text-primary bg-accent/60",
+              }}
+              inactiveProps={{
+                className: "text-muted-foreground hover:text-foreground",
+              }}
+              className="rounded-md px-3 py-2 text-sm font-medium transition-colors hover:bg-accent/40"
+            >
+              {l.label}
+            </Link>
+          ))}
+        </nav>
+
+        <button
+          type="button"
+          aria-label="Menu"
+          onClick={() => setOpen((v) => !v)}
+          className="inline-flex h-9 w-9 items-center justify-center rounded-md border border-border text-muted-foreground hover:text-foreground md:hidden"
+        >
+          <Menu className="h-5 w-5" />
+        </button>
+      </div>
+
+      {open && (
+        <nav className="border-t border-border/60 bg-background/95 backdrop-blur md:hidden">
+          <div className="mx-auto flex w-full max-w-7xl flex-col gap-1 px-4 py-3">
+            {NAV_LINKS.map((l) => (
+              <Link
+                key={l.to}
+                to={l.to}
+                activeOptions={{ exact: l.to === "/" }}
+                onClick={() => setOpen(false)}
+                activeProps={{ className: "text-primary bg-accent/60" }}
+                inactiveProps={{
+                  className: "text-muted-foreground hover:text-foreground",
+                }}
+                className="rounded-md px-3 py-2 text-sm font-medium"
+              >
+                {l.label}
+              </Link>
+            ))}
+          </div>
+        </nav>
+      )}
+    </header>
+  );
+}
+
+function SiteFooter() {
+  return (
+    <footer className="border-t border-border/60 bg-card/40">
+      <div className="mx-auto flex w-full max-w-7xl flex-col items-center justify-between gap-3 px-4 py-6 text-xs text-muted-foreground sm:flex-row sm:px-6">
+        <p>© {new Date().getFullYear()} Severe Weather Slovakia</p>
+        <p className="text-[11px]">
+          Komunitná sieť pre výstrahy, radar a predpovede počasia.
+        </p>
+      </div>
+    </footer>
   );
 }
