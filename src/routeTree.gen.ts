@@ -11,6 +11,7 @@
 import { Route as rootRouteImport } from './routes/__root'
 import { Route as VystrahyRouteImport } from './routes/vystrahy'
 import { Route as RadarRouteImport } from './routes/radar'
+import { Route as AktualityRouteImport } from './routes/aktuality'
 import { Route as IndexRouteImport } from './routes/index'
 
 const VystrahyRoute = VystrahyRouteImport.update({
@@ -23,6 +24,11 @@ const RadarRoute = RadarRouteImport.update({
   path: '/radar',
   getParentRoute: () => rootRouteImport,
 } as any)
+const AktualityRoute = AktualityRouteImport.update({
+  id: '/aktuality',
+  path: '/aktuality',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const IndexRoute = IndexRouteImport.update({
   id: '/',
   path: '/',
@@ -31,30 +37,34 @@ const IndexRoute = IndexRouteImport.update({
 
 export interface FileRoutesByFullPath {
   '/': typeof IndexRoute
+  '/aktuality': typeof AktualityRoute
   '/radar': typeof RadarRoute
   '/vystrahy': typeof VystrahyRoute
 }
 export interface FileRoutesByTo {
   '/': typeof IndexRoute
+  '/aktuality': typeof AktualityRoute
   '/radar': typeof RadarRoute
   '/vystrahy': typeof VystrahyRoute
 }
 export interface FileRoutesById {
   __root__: typeof rootRouteImport
   '/': typeof IndexRoute
+  '/aktuality': typeof AktualityRoute
   '/radar': typeof RadarRoute
   '/vystrahy': typeof VystrahyRoute
 }
 export interface FileRouteTypes {
   fileRoutesByFullPath: FileRoutesByFullPath
-  fullPaths: '/' | '/radar' | '/vystrahy'
+  fullPaths: '/' | '/aktuality' | '/radar' | '/vystrahy'
   fileRoutesByTo: FileRoutesByTo
-  to: '/' | '/radar' | '/vystrahy'
-  id: '__root__' | '/' | '/radar' | '/vystrahy'
+  to: '/' | '/aktuality' | '/radar' | '/vystrahy'
+  id: '__root__' | '/' | '/aktuality' | '/radar' | '/vystrahy'
   fileRoutesById: FileRoutesById
 }
 export interface RootRouteChildren {
   IndexRoute: typeof IndexRoute
+  AktualityRoute: typeof AktualityRoute
   RadarRoute: typeof RadarRoute
   VystrahyRoute: typeof VystrahyRoute
 }
@@ -75,6 +85,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof RadarRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/aktuality': {
+      id: '/aktuality'
+      path: '/aktuality'
+      fullPath: '/aktuality'
+      preLoaderRoute: typeof AktualityRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/': {
       id: '/'
       path: '/'
@@ -87,6 +104,7 @@ declare module '@tanstack/react-router' {
 
 const rootRouteChildren: RootRouteChildren = {
   IndexRoute: IndexRoute,
+  AktualityRoute: AktualityRoute,
   RadarRoute: RadarRoute,
   VystrahyRoute: VystrahyRoute,
 }
