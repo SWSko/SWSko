@@ -75,7 +75,7 @@ const JAV_TYPES = [
 
 function MapFallback() {
   return (
-    <div className="flex h-[70vh] min-h-[500px] w-full items-center justify-center rounded-xl border border-border bg-card/40">
+    <div className="flex aspect-[2/1] w-full items-center justify-center rounded-xl border border-border bg-card/40">
       <Loader2 className="h-8 w-8 animate-spin text-primary" />
     </div>
   );
