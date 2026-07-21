@@ -1,5 +1,5 @@
 import { useEffect, useMemo, useState } from "react";
-import { MapContainer, GeoJSON, Popup, CircleMarker, useMap } from "react-leaflet";
+import { MapContainer, GeoJSON, Popup, Marker, useMap } from "react-leaflet";
 import L from "leaflet";
 import "leaflet/dist/leaflet.css";
 import type { Feature, FeatureCollection } from "geojson";
@@ -63,6 +63,34 @@ const LEGEND: { color: string; label: string }[] = [
   { color: "#f97316", label: "7–12" },
   { color: "#ef4444", label: "13+" },
 ];
+
+const JAV_STYLE: Record<string, { color: string; emoji: string }> = {
+  "Búrka": { color: "#8b5cf6", emoji: "⛈️" },
+  "Krupobitie": { color: "#22d3ee", emoji: "🧊" },
+  "Silný vietor": { color: "#14b8a6", emoji: "🌬️" },
+  "Prívalový dážď": { color: "#3b82f6", emoji: "🌧️" },
+  "Záplava": { color: "#0ea5e9", emoji: "🌊" },
+  "Blesk / bleskový výboj": { color: "#eab308", emoji: "⚡" },
+  "Sneženie": { color: "#e2e8f0", emoji: "❄️" },
+  "Poľadovica": { color: "#7dd3fc", emoji: "🧊" },
+  "Tornádo / húľava": { color: "#ef4444", emoji: "🌪️" },
+  "Hmla": { color: "#94a3b8", emoji: "🌫️" },
+  "Iné": { color: "#f97316", emoji: "❗" },
+};
+
+function styleForJav(typ: string): { color: string; emoji: string } {
+  return JAV_STYLE[typ] ?? { color: "#f97316", emoji: "❗" };
+}
+
+function javIcon(typ: string): L.DivIcon {
+  const { color, emoji } = styleForJav(typ);
+  return L.divIcon({
+    className: "reports-jav-marker",
+    html: `<span class="reports-jav-pin" style="--pin:${color}"><span class="reports-jav-emoji">${emoji}</span></span>`,
+    iconSize: [26, 26],
+    iconAnchor: [13, 13],
+  });
+}
 
 export default function ReportsMap({
   reports,
@@ -199,11 +227,10 @@ export default function ReportsMap({
           </>
         ) : null}
         {withCoords.map((r) => (
-          <CircleMarker
+          <Marker
             key={r.id}
-            center={[Number(r.lat), Number(r.lon)]}
-            radius={5}
-            pathOptions={{ color: "#f8fafc", fillColor: "#ef4444", fillOpacity: 0.9, weight: 1 }}
+            position={[Number(r.lat), Number(r.lon)]}
+            icon={javIcon(r.typ_javu)}
           >
             <Popup>
               <div className="text-sm">
@@ -217,7 +244,7 @@ export default function ReportsMap({
                 </div>
               </div>
             </Popup>
-          </CircleMarker>
+          </Marker>
         ))}
       </MapContainer>
 
@@ -228,6 +255,23 @@ export default function ReportsMap({
             <span key={l.label} className="flex items-center gap-1.5 text-muted-foreground">
               <span className="inline-block h-3 w-3 rounded-sm" style={{ background: l.color }} />
               {l.label}
+            </span>
+          ))}
+        </div>
+      </div>
+
+      <div className="pointer-events-none absolute bottom-3 right-3 z-[500] max-w-[260px] rounded-lg border border-border/70 bg-background/85 px-3 py-2 text-[11px] shadow-lg backdrop-blur">
+        <div className="mb-1 font-medium text-foreground/90">Typy javov</div>
+        <div className="grid grid-cols-2 gap-x-3 gap-y-1">
+          {Object.entries(JAV_STYLE).map(([name, s]) => (
+            <span key={name} className="flex items-center gap-1.5 text-muted-foreground">
+              <span
+                className="inline-flex h-4 w-4 items-center justify-center rounded-full text-[10px]"
+                style={{ background: s.color, boxShadow: "0 0 0 1px rgba(255,255,255,0.4)" }}
+              >
+                {s.emoji}
+              </span>
+              <span className="truncate">{name}</span>
             </span>
           ))}
         </div>

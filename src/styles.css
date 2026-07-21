@@ -214,3 +214,20 @@
 .reports-pop-author { color: #94a3b8; font-size: 11px; margin-top: 3px; }
 .reports-pop-more { color: #94a3b8; font-size: 11px; margin-top: 6px; text-align: center; }
 .reports-pop-empty { color: #94a3b8; font-size: 12px; }
+
+.reports-jav-marker { background: transparent; border: 0; }
+.reports-jav-pin {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 26px;
+  height: 26px;
+  border-radius: 9999px;
+  background: var(--pin, #ef4444);
+  box-shadow: 0 0 0 2px rgba(255,255,255,0.85), 0 2px 6px rgba(0,0,0,0.45);
+}
+.reports-jav-emoji {
+  font-size: 14px;
+  line-height: 1;
+  filter: drop-shadow(0 1px 1px rgba(0,0,0,0.5));
+}
