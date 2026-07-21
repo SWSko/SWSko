@@ -1,0 +1,325 @@
+import { createFileRoute, ClientOnly } from "@tanstack/react-router";
+import { useServerFn } from "@tanstack/react-start";
+import { useSuspenseQuery, useQueryClient, queryOptions } from "@tanstack/react-query";
+import { lazy, Suspense, useState } from "react";
+import {
+  listReports,
+  listReportsByOkres,
+  createReport,
+  type Report,
+} from "@/lib/reports.functions";
+import { supabase } from "@/integrations/supabase/client";
+import { Button } from "@/components/ui/button";
+import { Input } from "@/components/ui/input";
+import { Textarea } from "@/components/ui/textarea";
+import { Label } from "@/components/ui/label";
+import { toast } from "sonner";
+import { MapPin, Loader2, Send } from "lucide-react";
+
+const ReportsMap = lazy(() => import("@/components/ReportsMap"));
+
+const reportsQuery = (fetcher: () => Promise<Report[]>) =>
+  queryOptions({ queryKey: ["reports", "list"], queryFn: fetcher });
+
+const okresCountsQuery = (fetcher: () => Promise<Record<string, number>>) =>
+  queryOptions({ queryKey: ["reports", "okres-counts"], queryFn: fetcher });
+
+export const Route = createFileRoute("/hlasenia")({
+  ssr: false,
+  loader: async ({ context }) => {
+    await Promise.all([
+      context.queryClient.ensureQueryData(reportsQuery(() => listReports())),
+      context.queryClient.ensureQueryData(okresCountsQuery(() => listReportsByOkres())),
+    ]);
+  },
+  head: () => ({
+    meta: [
+      { title: "Hlásenia počasia | Severe Weather Slovakia" },
+      {
+        name: "description",
+        content:
+          "Komunitné hlásenia extrémneho počasia zo Slovenska — mapa okresov s aktuálnymi hláseniami.",
+      },
+      { property: "og:title", content: "Hlásenia počasia — SWS" },
+      {
+        property: "og:description",
+        content: "Mapa okresov s aktuálnymi hláseniami extrémneho počasia zo Slovenska.",
+      },
+      { property: "og:type", content: "website" },
+      { name: "twitter:card", content: "summary_large_image" },
+    ],
+    links: [{ rel: "canonical", href: "/hlasenia" }],
+  }),
+  component: ReportsPage,
+  errorComponent: () => (
+    <div className="mx-auto max-w-3xl px-4 py-16 text-center text-muted-foreground">
+      Hlásenia sa nepodarilo načítať.
+    </div>
+  ),
+  notFoundComponent: () => null,
+});
+
+const JAV_TYPES = [
+  "Búrka",
+  "Krupobitie",
+  "Silný vietor",
+  "Prívalový dážď",
+  "Záplava",
+  "Blesk / bleskový výboj",
+  "Sneženie",
+  "Poľadovica",
+  "Tornádo / húľava",
+  "Hmla",
+  "Iné",
+];
+
+function MapFallback() {
+  return (
+    <div className="flex h-[70vh] min-h-[500px] w-full items-center justify-center rounded-xl border border-border bg-card/40">
+      <Loader2 className="h-8 w-8 animate-spin text-primary" />
+    </div>
+  );
+}
+
+function ReportsPage() {
+  const listFn = useServerFn(listReports);
+  const countsFn = useServerFn(listReportsByOkres);
+  const { data: reports } = useSuspenseQuery(reportsQuery(() => listFn()));
+  const { data: okresCounts } = useSuspenseQuery(okresCountsQuery(() => countsFn()));
+
+  return (
+    <div className="mx-auto w-full max-w-7xl px-4 py-10 sm:px-6 sm:py-14">
+      <header className="mb-8 flex items-start gap-4">
+        <span className="inline-flex h-12 w-12 items-center justify-center rounded-xl bg-gradient-primary text-primary-foreground shadow-glow">
+          <MapPin className="h-6 w-6" />
+        </span>
+        <div>
+          <h1 className="text-3xl font-bold tracking-tight sm:text-4xl">
+            Hlásenia počasia
+          </h1>
+          <p className="mt-2 text-sm text-muted-foreground">
+            Mapa okresov Slovenska s aktuálnymi hláseniami od komunity.
+          </p>
+        </div>
+      </header>
+
+      <ClientOnly fallback={<MapFallback />}>
+        <Suspense fallback={<MapFallback />}>
+          <ReportsMap reports={reports} okresCounts={okresCounts} />
+        </Suspense>
+      </ClientOnly>
+
+      <div className="mt-6 flex flex-wrap items-center gap-3 text-xs text-muted-foreground">
+        <span className="flex items-center gap-1">
+          <span className="inline-block h-3 w-3 rounded-sm" style={{ background: "#3b82f6" }} /> 1
+        </span>
+        <span className="flex items-center gap-1">
+          <span className="inline-block h-3 w-3 rounded-sm" style={{ background: "#0ea5e9" }} /> 2–3
+        </span>
+        <span className="flex items-center gap-1">
+          <span className="inline-block h-3 w-3 rounded-sm" style={{ background: "#eab308" }} /> 4–6
+        </span>
+        <span className="flex items-center gap-1">
+          <span className="inline-block h-3 w-3 rounded-sm" style={{ background: "#f97316" }} /> 7–12
+        </span>
+        <span className="flex items-center gap-1">
+          <span className="inline-block h-3 w-3 rounded-sm" style={{ background: "#ef4444" }} /> 13+
+        </span>
+      </div>
+
+      <div className="mt-10 grid gap-8 lg:grid-cols-[1fr_1.2fr]">
+        <ReportForm />
+        <RecentList reports={reports} />
+      </div>
+    </div>
+  );
+}
+
+function ReportForm() {
+  const qc = useQueryClient();
+  const createFn = useServerFn(createReport);
+  const [submitting, setSubmitting] = useState(false);
+  const [form, setForm] = useState({
+    typ_javu: JAV_TYPES[0],
+    lokalita: "",
+    okres: "",
+    text_hlasenia: "",
+    author_name: "",
+  });
+
+  async function onSubmit(e: React.FormEvent) {
+    e.preventDefault();
+    if (submitting) return;
+    if (form.lokalita.trim().length < 2) {
+      toast.error("Zadaj lokalitu (aspoň 2 znaky).");
+      return;
+    }
+
+    setSubmitting(true);
+    try {
+      // If signed in, backend will still store as anonymous unless we pass author_id.
+      // Keep it simple: anonymous submit for everyone; capture display name if provided.
+      const { data: userData } = await supabase.auth.getUser();
+      const displayName =
+        form.author_name.trim() ||
+        (userData.user?.user_metadata?.display_name as string | undefined) ||
+        userData.user?.email?.split("@")[0] ||
+        "Anonym";
+
+      if (displayName.trim().length < 2) {
+        toast.error("Zadaj meno (aspoň 2 znaky).");
+        return;
+      }
+
+      await createFn({
+        data: {
+          typ_javu: form.typ_javu,
+          lokalita: form.lokalita.trim(),
+          okres: form.okres.trim() || null,
+          text_hlasenia: form.text_hlasenia.trim() || null,
+          author_name: displayName,
+        },
+      });
+      toast.success("Ďakujeme, hlásenie bolo pridané.");
+      setForm({
+        typ_javu: JAV_TYPES[0],
+        lokalita: "",
+        okres: "",
+        text_hlasenia: "",
+        author_name: form.author_name,
+      });
+      await Promise.all([
+        qc.invalidateQueries({ queryKey: ["reports", "list"] }),
+        qc.invalidateQueries({ queryKey: ["reports", "okres-counts"] }),
+      ]);
+    } catch (err) {
+      toast.error(err instanceof Error ? err.message : "Nepodarilo sa uložiť hlásenie.");
+    } finally {
+      setSubmitting(false);
+    }
+  }
+
+  return (
+    <form
+      onSubmit={onSubmit}
+      className="space-y-4 rounded-xl border border-border bg-card/60 p-5 sm:p-6"
+    >
+      <h2 className="text-lg font-semibold">Pridať hlásenie</h2>
+      <p className="text-xs text-muted-foreground">
+        Hlásiť môže ktokoľvek. Ak nie si prihlásený, uveď svoje meno.
+      </p>
+      <div className="grid gap-4 sm:grid-cols-2">
+        <div>
+          <Label htmlFor="typ">Typ javu</Label>
+          <select
+            id="typ"
+            className="mt-1 h-10 w-full rounded-md border border-border bg-background px-3 text-sm"
+            value={form.typ_javu}
+            onChange={(e) => setForm({ ...form, typ_javu: e.target.value })}
+          >
+            {JAV_TYPES.map((t) => (
+              <option key={t} value={t}>
+                {t}
+              </option>
+            ))}
+          </select>
+        </div>
+        <div>
+          <Label htmlFor="lokalita">Lokalita *</Label>
+          <Input
+            id="lokalita"
+            value={form.lokalita}
+            onChange={(e) => setForm({ ...form, lokalita: e.target.value })}
+            placeholder="napr. Košice — sídlisko KVP"
+            maxLength={120}
+            required
+          />
+        </div>
+        <div>
+          <Label htmlFor="okres">Okres</Label>
+          <Input
+            id="okres"
+            value={form.okres}
+            onChange={(e) => setForm({ ...form, okres: e.target.value })}
+            placeholder="napr. Košice I"
+            maxLength={80}
+          />
+        </div>
+        <div>
+          <Label htmlFor="meno">Tvoje meno *</Label>
+          <Input
+            id="meno"
+            value={form.author_name}
+            onChange={(e) => setForm({ ...form, author_name: e.target.value })}
+            placeholder="napr. Peter"
+            maxLength={60}
+          />
+        </div>
+      </div>
+      <div>
+        <Label htmlFor="text">Popis</Label>
+        <Textarea
+          id="text"
+          value={form.text_hlasenia}
+          onChange={(e) => setForm({ ...form, text_hlasenia: e.target.value })}
+          rows={4}
+          maxLength={2000}
+          placeholder="Krátky popis pozorovania..."
+        />
+      </div>
+      <Button type="submit" disabled={submitting} className="w-full sm:w-auto">
+        {submitting ? (
+          <>
+            <Loader2 className="mr-2 h-4 w-4 animate-spin" />
+            Ukladám...
+          </>
+        ) : (
+          <>
+            <Send className="mr-2 h-4 w-4" />
+            Odoslať hlásenie
+          </>
+        )}
+      </Button>
+    </form>
+  );
+}
+
+function RecentList({ reports }: { reports: Report[] }) {
+  return (
+    <div className="rounded-xl border border-border bg-card/60 p-5 sm:p-6">
+      <h2 className="mb-4 text-lg font-semibold">Posledné hlásenia</h2>
+      {reports.length === 0 ? (
+        <p className="text-sm text-muted-foreground">Zatiaľ neboli pridané žiadne hlásenia.</p>
+      ) : (
+        <ul className="max-h-[600px] space-y-3 overflow-y-auto pr-1">
+          {reports.slice(0, 30).map((r) => (
+            <li
+              key={r.id}
+              className="rounded-lg border border-border/60 bg-background/50 p-3 text-sm"
+            >
+              <div className="flex flex-wrap items-baseline justify-between gap-2">
+                <strong className="text-foreground">{r.typ_javu}</strong>
+                <time className="text-xs text-muted-foreground">
+                  {new Date(r.created_at).toLocaleString("sk-SK", {
+                    dateStyle: "short",
+                    timeStyle: "short",
+                  })}
+                </time>
+              </div>
+              <div className="mt-1 text-foreground/90">
+                {r.lokalita}
+                {r.okres ? ` · ${r.okres}` : ""}
+              </div>
+              {r.text_hlasenia && (
+                <p className="mt-1 text-muted-foreground">{r.text_hlasenia}</p>
+              )}
+              <div className="mt-1 text-xs text-muted-foreground">
+                — {r.author_name ?? "Anonym"}
+              </div>
+            </li>
+          ))}
+        </ul>
+      )}
+    </div>
+  );
+}
