@@ -7,6 +7,7 @@ import {
   UserRound,
   Snowflake,
   ArrowRight,
+  MapPin,
 } from "lucide-react";
 
 export const Route = createFileRoute("/")({
@@ -46,6 +47,13 @@ const SECTIONS = [
     label: "Radar",
     desc: "Radarový obraz zrážok a pohyb búrok nad Slovenskom.",
     icon: Radar,
+    tone: "text-primary",
+  },
+  {
+    to: "/hlasenia",
+    label: "Hlásenia",
+    desc: "Mapa okresov Slovenska s aktuálnymi hláseniami od komunity.",
+    icon: MapPin,
     tone: "text-primary",
   },
   {
