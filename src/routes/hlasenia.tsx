@@ -110,25 +110,7 @@ function ReportsPage() {
         </Suspense>
       </ClientOnly>
 
-      <div className="mt-6 flex flex-wrap items-center gap-3 text-xs text-muted-foreground">
-        <span className="flex items-center gap-1">
-          <span className="inline-block h-3 w-3 rounded-sm" style={{ background: "#3b82f6" }} /> 1
-        </span>
-        <span className="flex items-center gap-1">
-          <span className="inline-block h-3 w-3 rounded-sm" style={{ background: "#0ea5e9" }} /> 2–3
-        </span>
-        <span className="flex items-center gap-1">
-          <span className="inline-block h-3 w-3 rounded-sm" style={{ background: "#eab308" }} /> 4–6
-        </span>
-        <span className="flex items-center gap-1">
-          <span className="inline-block h-3 w-3 rounded-sm" style={{ background: "#f97316" }} /> 7–12
-        </span>
-        <span className="flex items-center gap-1">
-          <span className="inline-block h-3 w-3 rounded-sm" style={{ background: "#ef4444" }} /> 13+
-        </span>
-      </div>
-
-      <div className="mt-10 grid gap-8 lg:grid-cols-[1fr_1.2fr]">
+      <div className="mt-8 grid gap-8 lg:grid-cols-[1fr_1.2fr]">
         <ReportForm />
         <RecentList reports={reports} />
       </div>
