@@ -1,46 +1,69 @@
-## Prečo prepis a nie "upratanie"
+## Čo je MySQL dump a ako ho získať
 
-Tvoj web má momentálne:
-- `index.php` — ~2 750 riadkov (routing + OG tagy + DB dopyty)
-- `style.css` — ~10 400 riadkov
-- `script.js` — ~11 500 riadkov (všetko v jednom súbore: mapa, radar, snehová mapa, encyklopédia, aktuality, profily, komentáre, admin, chat, diskusia, rebríček…)
+MySQL dump je súbor (zvyčajne `.sql`), ktorý obsahuje kompletnú kópiu databázy — tabuľky, stĺpce, indexy a všetky riadky (používatelia, články, encyklopédia, výstrahy...). Na WebSupport získaš dump najjednoduchšie cez ovládací panel:
 
-Tento Lovable projekt beží na úplne inom stacku (React + TanStack Start + Lovable Cloud), takže "upratať PHP + jeden JS" tu nie je možné — modernizácia = **prepísať web nanovo** s rovnakým vzhľadom a funkciami. Výhody: automatický code-splitting (každá sekcia sa načíta zvlášť), SSR pre SEO, moderný DB layer namiesto MySQL + PHP.
+1. Prihlásiš sa do WebSupport admina.
+2. Nájdeš sekciu "Databázy" alebo "MySQL" → "phpMyAdmin".
+3. Vyberieš databázu tvojej stránky.
+4. Klikneš na záložku "Export" → "Custom" → označíš všetky tabuľky → formát "SQL".
+5. Stiahneš súbor a ten mi sem pošleš (alebo mi pošleš prístupové údaje do phpMyAdmin, ak chceš, aby som to stiahol ja).
 
-## Cieľový stack
+Alternatíva: ak máš SSH prístup na server, dump sa dá vytvoriť príkazom `mysqldump -u username -p database_name > sws_backup.sql`.
 
-- **Frontend**: React + TanStack Start (SSR, per-route splitting, rýchle načítanie)
-- **Backend / DB**: Lovable Cloud (nahrádza MySQL + PHP API)
-- **Štýl**: zachovaný tmavý modrý dizajn (`#0b1015`, `#151f2b`, akcent `#5dade2`), prevedený na Tailwind design tokeny
-- **Mapy**: Leaflet (client-only) pre výstrahy, radar, snehovú mapu
-- **Ikony**: lucide-react namiesto FontAwesome (menší bundle)
+## Odpovede na tvoje otázky
 
-## Sekcie identifikované v starom kóde
+- **Dáta z pôvodnej stránky**: Dump zatiaľ nemáš, ale vysvetlil som, ako ho získať. Hneď ako mi ho doručíš, presuniem obsah.
+- **Cieľová doména**: Nová stránka pôjde na pôvodnú doménu. Toto sa nastaví až po dokončení a publikovaní (najprv ju dáme dokopy na Lovable preview).
+- **Prihlasovanie používateľov**: Chceš preniesť pôvodné heslá. Spôsob závisí od hashovacieho algoritmu starej stránky — viac nižšie.
 
-Výstrahy/hlásenia, radar, snehová mapa (kreslenie), predpoveď, aktuality, SWSkopédia (encyklopédia), profily, komentáre, diskusia, chat, rebríček, história, admin panel, návod, kontakt, legal.
+## Plán: Krok 2 — Aktuality, SWSkopédia a profily
 
-## Plán po krokoch
+### Cieľ
+Nahradiť placeholder stránky `/aktuality` a `/encyklopedia` plnohodnotným obsahom, pripraviť databázu a základy používateľských profilov.
 
-Každý krok = samostatná správa, aby to bolo zvládnuteľné a rýchlo viditeľné.
+### Čo sa vytvorí
 
-**Krok 1 — Základ (tento krok, po schválení):**
-1. Aktivovať Lovable Cloud (DB + auth + storage)
-2. Nastaviť design system v `src/styles.css` — tmavý modrý štýl ako CSS premenné (background `#0b1015`, surface `#151f2b`, primary `#5dade2`, Inter font)
-3. Root layout s hlavičkou + navigáciou + päticou
-4. Homepage (index) s hero sekciou v novom štýle a rozcestníkom
-5. Prázdne route súbory pre hlavné sekcie (`/vystrahy`, `/radar`, `/aktuality`, `/encyklopedia`, `/profil`) — každá s vlastným `head()` pre SEO
+1. **Databázová schéma**
+   - `articles` — novinky/aktuality (nadpis, perex, obsah, obrázok, kategória, stav, autor, publikované).
+   - `encyclopedia_entries` — heslá SWSkopédie (nadpis, obsah, kategória, tagy, autor).
+   - `categories` — spoločné kategórie pre aktuality aj encyklopédiu.
+   - `profiles` — rozšírené údaje používateľa (zobrazovacie meno, avatar, bio).
+   - `user_roles` — role (admin, moderator, user) podľa bezpečnostných pravidiel.
+   - RLS politiky a GRANT prístupov pre anonymných/autentifikovaných používateľov.
 
-**Krok 2 — Aktuality + SWSkopédia** (najdôležitejšie pre SEO, obsahové stránky s DB)
-**Krok 3 — Výstrahy + mapa** (Leaflet, real-time hlásenia)
-**Krok 4 — Používateľské účty + profily + komentáre**
-**Krok 5 — Radar, snehová mapa, predpoveď**
-**Krok 6 — Rebríček, história, admin, ostatné**
-**Krok 7 — Migrácia dát z MySQL** (SQL export → import do Cloud)
+2. **Migrácia dát z pôvodnej databázy**
+   - Po obdržaní dumpu analyzujem štruktúru pôvodných tabuliek.
+   - Vytvorím migračný skript, ktorý prenesie:
+     - používateľov (s heslami, ak je to technicky možné),
+     - články a encyklopedické heslá,
+     - kategórie a odkazy na obrázky (ak sú uložené v databáze alebo na URL).
+   - Staré ID sa zachovajú v pomocnom stĺpci, aby staré odkazy zostali funkčné.
 
-## Otázky pred štartom
+3. **Prenos hesiel**
+   - **Ak stará stránka používa PHP `password_hash()`**: heslá sa dajú preniesť priamo cez Supabase Auth Admin API (tieto hash funkcie podporuje).
+   - **Ak stará stránka používa `md5` alebo iný vlastný hash**: budem musieť vytvoriť dočasný "most" — pri prvom prihlásení sa heslo overí starým algoritmom a zahashuje sa do moderného formátu. Používatelia, ktorí sa neprihlásia, môžu použiť obnovu hesla e-mailom.
+   - **Ak hash nevieme prečítať**: ponúkneme používateľom obnovu hesla e-mailom.
 
-1. Máš dump/export starej MySQL databázy? (potrebné pre Krok 7 — inak sa začne s prázdnymi tabuľkami)
-2. Doména — chceš neskôr web presunúť pod pôvodnú doménu?
-3. Používatelia sa budú prihlasovať znovu, alebo chceš zachovať staré heslá? (Staré PHP heslá sa zvyčajne dajú migrovať len ako "resetovať pri prvom prihlásení".)
+4. **Frontend**
+   - `/aktuality` — zoznam článkov s pagináciou, kategóriami a perexom.
+   - `/aktuality/$slug` — detail článku s vlastnými meta tagmi.
+   - `/encyklopedia` — prehľad hesiel s kategóriami a vyhľadávaním.
+   - `/encyklopedia/$slug` — detail hesla s vlastnými meta tagmi.
+   - Administrátorské formuláre na pridanie/editáciu článkov a hesiel (chránené pod rolou admin/moderator).
+   - Hlavná stránka môže zobrazovať najnovšie aktuality.
 
-**Po schválení začnem Krokom 1.**
+5. **Autentifikácia a autorizácia**
+   - Email/heslo prihlásenie + Google OAuth (predvolené v Lovable Cloud).
+   - Pathless layout `_authenticated` pre chránené stránky (profil, admin).
+   - Role-based kontrola pre admin/moderator časti.
+
+### Čo potrebujem odo teba
+
+- MySQL dump pôvodnej stránky (alebo prístup do phpMyAdmin).
+- Zoznam, ktoré staré sekcie/obsah sú najdôležitejšie na prenos, ak chceš priorizovať.
+
+### Čo sa zmení v preview
+
+- `/aktuality` a `/encyklopedia` prestanú byť placeholder a začnú zobrazovať reálny obsah (najprv s ručne pridanými testovacími dátami, neskôr s prenesenými dátami).
+- V hlavičke pribudne prihlásenie/odhlásenie a odkaz na profil.
+- Detail článku/helsa bude mať vlastné SEO meta tagy pre zdieľanie.

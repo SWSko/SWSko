@@ -1,0 +1,107 @@
+import { createFileRoute, Link, notFound } from "@tanstack/react-router";
+import { getArticleBySlug } from "@/lib/articles.functions";
+import { CalendarIcon, ArrowLeftIcon } from "lucide-react";
+import { Button } from "@/components/ui/button";
+
+export const Route = createFileRoute("/aktuality/$slug")({
+  component: ArticleDetailPage,
+  head: () => ({
+    meta: [
+      { title: "Článok | Severe Weather Slovakia" },
+      {
+        name: "description",
+        content: "Aktualita zo sveta extrémneho počasia na Slovensku.",
+      },
+      { property: "og:title", content: "Článok | Severe Weather Slovakia" },
+      {
+        property: "og:description",
+        content: "Aktualita zo sveta extrémneho počasia na Slovensku.",
+      },
+      { property: "og:type", content: "article" },
+      { name: "twitter:card", content: "summary_large_image" },
+    ],
+  }),
+  loader: async ({ params }) => {
+    const article = await getArticleBySlug({ data: { slug: params.slug } });
+    if (!article) throw notFound();
+    return { article };
+  },
+});
+
+function formatDate(date: string | null) {
+  if (!date) return "";
+  return new Date(date).toLocaleDateString("sk-SK", {
+    day: "numeric",
+    month: "long",
+    year: "numeric",
+  });
+}
+
+function ArticleDetailPage() {
+  const { article } = Route.useLoaderData() as {
+    article: {
+      id: string;
+      title: string;
+      slug: string;
+      perex: string | null;
+      content: string;
+      image_url: string | null;
+      status: string;
+      published_at: string | null;
+      created_at: string;
+      author_id: string | null;
+      category_id: string | null;
+      category: { id: string; name: string; slug: string } | null;
+    };
+  };
+
+  return (
+    <main className="min-h-screen bg-background px-4 py-12 sm:px-6 lg:px-8">
+      <article className="mx-auto max-w-4xl">
+        <Button variant="ghost" asChild className="mb-6 text-muted-foreground hover:text-foreground">
+          <Link to="/aktuality" className="inline-flex items-center gap-2">
+            <ArrowLeftIcon className="h-4 w-4" />
+            Späť na aktuality
+          </Link>
+        </Button>
+
+        <header className="mb-8">
+          <div className="mb-4 flex items-center gap-3 text-sm text-accent">
+            <span className="rounded-full bg-accent/10 px-3 py-1 font-medium">
+              {article.category?.name ?? "Všeobecné"}
+            </span>
+            <span className="flex items-center gap-1 text-muted-foreground">
+              <CalendarIcon className="h-4 w-4" />
+              {formatDate(article.published_at)}
+            </span>
+          </div>
+          <h1 className="text-3xl font-bold tracking-tight text-foreground sm:text-4xl lg:text-5xl">
+            {article.title}
+          </h1>
+          {article.perex && (
+            <p className="mt-4 text-lg text-muted-foreground">{article.perex}</p>
+          )}
+        </header>
+
+        {article.image_url && (
+          <div className="mb-8 overflow-hidden rounded-2xl border border-border">
+            <img
+              src={article.image_url}
+              alt={article.title}
+              className="w-full object-cover"
+              loading="eager"
+            />
+          </div>
+        )}
+
+        <div className="prose prose-invert prose-lg max-w-none text-foreground">
+          {article.content.split("\n\n").map((paragraph, index) => (
+            <p key={index} className="mb-4 text-muted-foreground">
+              {paragraph}
+            </p>
+          ))}
+        </div>
+      </article>
+    </main>
+  );
+}

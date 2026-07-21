@@ -1,0 +1,247 @@
+import { createFileRoute, useParams, useRouter } from "@tanstack/react-router";
+import { useEffect, useState } from "react";
+import { useServerFn } from "@tanstack/react-start";
+import {
+  getArticleBySlugForEdit,
+  saveArticle,
+  type ArticleDetail,
+} from "@/lib/articles.functions";
+import { listCategories } from "@/lib/categories.functions";
+import { slugify } from "@/lib/supabase-helpers";
+import { Button } from "@/components/ui/button";
+import { Input } from "@/components/ui/input";
+import { Label } from "@/components/ui/label";
+import { Textarea } from "@/components/ui/textarea";
+import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
+import { Loader2Icon, SaveIcon, ArrowLeftIcon } from "lucide-react";
+import { Link } from "@tanstack/react-router";
+
+export const Route = createFileRoute("/_authenticated/admin/articles/$slug")({
+  component: AdminArticleEditPage,
+  head: () => ({
+    meta: [
+      { title: "Upraviť článok | Severe Weather Slovakia" },
+      { name: "description", content: "Administrácia článku." },
+    ],
+  }),
+});
+
+const STATUSES = [
+  { value: "draft", label: "Koncept" },
+  { value: "published", label: "Publikované" },
+  { value: "archived", label: "Archivované" },
+];
+
+function AdminArticleEditPage() {
+  const { slug } = useParams({ from: "/_authenticated/admin/articles/$slug" });
+  const router = useRouter();
+  const isNew = slug === "novy";
+
+  const fetchArticle = useServerFn(getArticleBySlugForEdit);
+  const save = useServerFn(saveArticle);
+  const fetchCategories = useServerFn(listCategories);
+
+  const [loading, setLoading] = useState(!isNew);
+  const [saving, setSaving] = useState(false);
+  const [categories, setCategories] = useState<{ id: string; name: string }[]>([]);
+  const [form, setForm] = useState<Partial<ArticleDetail>>({
+    title: "",
+    slug: "",
+    perex: "",
+    content: "",
+    image_url: "",
+    category_id: "",
+    status: "draft",
+    published_at: "",
+  });
+  const [error, setError] = useState<string | null>(null);
+
+  useEffect(() => {
+    fetchCategories().then((cats) => {
+      setCategories(cats.filter((c) => c.type === "article" || c.type === "both"));
+    });
+    if (!isNew) {
+      fetchArticle({ data: { slug } })
+        .then((article) => {
+          if (article) {
+            setForm({
+              id: article.id,
+              title: article.title,
+              slug: article.slug,
+              perex: article.perex || "",
+              content: article.content,
+              image_url: article.image_url || "",
+              category_id: article.category_id || "",
+              status: article.status as "draft" | "published" | "archived",
+              published_at: article.published_at || "",
+            });
+          }
+          setLoading(false);
+        })
+        .catch(() => setLoading(false));
+    }
+  }, [slug, isNew, fetchArticle, fetchCategories]);
+
+  useEffect(() => {
+    const title = form.title;
+    if (title && !form.slug && isNew) {
+      setForm((f) => ({ ...f, slug: slugify(title) }));
+    }
+  }, [form.title, form.slug, isNew]);
+
+  async function handleSubmit(e: React.FormEvent) {
+    e.preventDefault();
+    setSaving(true);
+    setError(null);
+    try {
+      const result = await save({
+        data: {
+          id: form.id,
+          title: form.title!,
+          slug: form.slug!,
+          perex: form.perex,
+          content: form.content!,
+          image_url: form.image_url,
+          category_id: form.category_id || undefined,
+          status: form.status!,
+          published_at: form.published_at || undefined,
+        },
+      });
+      await router.navigate({ to: "/admin/articles" });
+    } catch (err) {
+      setError(err instanceof Error ? err.message : "Chyba pri ukladaní.");
+    } finally {
+      setSaving(false);
+    }
+  }
+
+  return (
+    <main className="min-h-screen bg-background px-4 py-12 sm:px-6 lg:px-8">
+      <div className="mx-auto max-w-4xl">
+        <Button variant="ghost" asChild className="mb-6 text-muted-foreground hover:text-foreground">
+          <Link to="/admin/articles" className="inline-flex items-center gap-2">
+            <ArrowLeftIcon className="h-4 w-4" />
+            Späť na aktuality
+          </Link>
+        </Button>
+
+        <Card className="border-border bg-surface">
+          <CardHeader>
+            <CardTitle className="text-2xl text-foreground">
+              {isNew ? "Nový článok" : "Upraviť článok"}
+            </CardTitle>
+          </CardHeader>
+          <CardContent>
+            {loading ? (
+              <Loader2Icon className="h-8 w-8 animate-spin text-accent" />
+            ) : (
+              <form onSubmit={handleSubmit} className="space-y-5">
+                <div className="space-y-2">
+                  <Label htmlFor="title">Nadpis</Label>
+                  <Input
+                    id="title"
+                    value={form.title}
+                    onChange={(e) => setForm({ ...form, title: e.target.value })}
+                    required
+                    className="bg-background"
+                  />
+                </div>
+                <div className="space-y-2">
+                  <Label htmlFor="slug">Slug</Label>
+                  <Input
+                    id="slug"
+                    value={form.slug}
+                    onChange={(e) => setForm({ ...form, slug: e.target.value })}
+                    required
+                    className="bg-background"
+                    pattern="[a-z0-9-]+"
+                  />
+                </div>
+                <div className="space-y-2">
+                  <Label htmlFor="perex">Perex</Label>
+                  <Textarea
+                    id="perex"
+                    value={form.perex ?? ""}
+                    onChange={(e) => setForm({ ...form, perex: e.target.value })}
+                    className="bg-background"
+                    rows={2}
+                  />
+                </div>
+                <div className="space-y-2">
+                  <Label htmlFor="content">Obsah</Label>
+                  <Textarea
+                    id="content"
+                    value={form.content}
+                    onChange={(e) => setForm({ ...form, content: e.target.value })}
+                    required
+                    className="bg-background"
+                    rows={12}
+                  />
+                </div>
+                <div className="space-y-2">
+                  <Label htmlFor="image_url">URL obrázka</Label>
+                  <Input
+                    id="image_url"
+                    value={form.image_url ?? ""}
+                    onChange={(e) => setForm({ ...form, image_url: e.target.value })}
+                    className="bg-background"
+                  />
+                </div>
+                <div className="space-y-2">
+                  <Label htmlFor="category_id">Kategória</Label>
+                  <select
+                    id="category_id"
+                    value={form.category_id ?? ""}
+                    onChange={(e) => setForm({ ...form, category_id: e.target.value })}
+                    className="w-full rounded-md border border-input bg-background px-3 py-2 text-sm"
+                  >
+                    <option value="">Bez kategórie</option>
+                    {categories.map((c) => (
+                      <option key={c.id} value={c.id}>
+                        {c.name}
+                      </option>
+                    ))}
+                  </select>
+                </div>
+                <div className="grid grid-cols-2 gap-4">
+                  <div className="space-y-2">
+                    <Label htmlFor="status">Stav</Label>
+                    <select
+                      id="status"
+                      value={form.status}
+                      onChange={(e) =>
+                        setForm({ ...form, status: e.target.value as "draft" | "published" | "archived" })
+                      }
+                      className="w-full rounded-md border border-input bg-background px-3 py-2 text-sm"
+                    >
+                      {STATUSES.map((s) => (
+                        <option key={s.value} value={s.value}>
+                          {s.label}
+                        </option>
+                      ))}
+                    </select>
+                  </div>
+                  <div className="space-y-2">
+                    <Label htmlFor="published_at">Dátum publikovania</Label>
+                    <Input
+                      id="published_at"
+                      type="datetime-local"
+                      value={form.published_at ? form.published_at.slice(0, 16) : ""}
+                      onChange={(e) => setForm({ ...form, published_at: e.target.value })}
+                      className="bg-background"
+                    />
+                  </div>
+                </div>
+                {error && <p className="text-sm text-destructive">{error}</p>}
+                <Button type="submit" disabled={saving}>
+                  {saving ? <Loader2Icon className="mr-2 h-4 w-4 animate-spin" /> : <SaveIcon className="mr-2 h-4 w-4" />}
+                  Uložiť článok
+                </Button>
+              </form>
+            )}
+          </CardContent>
+        </Card>
+      </div>
+    </main>
+  );
+}

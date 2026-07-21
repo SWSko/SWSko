@@ -11,10 +11,16 @@
 import { Route as rootRouteImport } from './routes/__root'
 import { Route as VystrahyRouteImport } from './routes/vystrahy'
 import { Route as RadarRouteImport } from './routes/radar'
-import { Route as ProfilRouteImport } from './routes/profil'
 import { Route as EncyklopediaRouteImport } from './routes/encyklopedia'
+import { Route as AuthRouteImport } from './routes/auth'
 import { Route as AktualityRouteImport } from './routes/aktuality'
+import { Route as AuthenticatedRouteRouteImport } from './routes/_authenticated/route'
 import { Route as IndexRouteImport } from './routes/index'
+import { Route as EncyklopediaSlugRouteImport } from './routes/encyklopedia.$slug'
+import { Route as AktualitySlugRouteImport } from './routes/aktuality.$slug'
+import { Route as AuthenticatedProfilRouteImport } from './routes/_authenticated/profil'
+import { Route as AuthenticatedAdminArticlesRouteImport } from './routes/_authenticated/admin.articles'
+import { Route as AuthenticatedAdminArticlesSlugRouteImport } from './routes/_authenticated/admin.articles.$slug'
 
 const VystrahyRoute = VystrahyRouteImport.update({
   id: '/vystrahy',
@@ -26,14 +32,14 @@ const RadarRoute = RadarRouteImport.update({
   path: '/radar',
   getParentRoute: () => rootRouteImport,
 } as any)
-const ProfilRoute = ProfilRouteImport.update({
-  id: '/profil',
-  path: '/profil',
-  getParentRoute: () => rootRouteImport,
-} as any)
 const EncyklopediaRoute = EncyklopediaRouteImport.update({
   id: '/encyklopedia',
   path: '/encyklopedia',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const AuthRoute = AuthRouteImport.update({
+  id: '/auth',
+  path: '/auth',
   getParentRoute: () => rootRouteImport,
 } as any)
 const AktualityRoute = AktualityRouteImport.update({
@@ -41,63 +47,133 @@ const AktualityRoute = AktualityRouteImport.update({
   path: '/aktuality',
   getParentRoute: () => rootRouteImport,
 } as any)
+const AuthenticatedRouteRoute = AuthenticatedRouteRouteImport.update({
+  id: '/_authenticated',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const IndexRoute = IndexRouteImport.update({
   id: '/',
   path: '/',
   getParentRoute: () => rootRouteImport,
 } as any)
+const EncyklopediaSlugRoute = EncyklopediaSlugRouteImport.update({
+  id: '/$slug',
+  path: '/$slug',
+  getParentRoute: () => EncyklopediaRoute,
+} as any)
+const AktualitySlugRoute = AktualitySlugRouteImport.update({
+  id: '/$slug',
+  path: '/$slug',
+  getParentRoute: () => AktualityRoute,
+} as any)
+const AuthenticatedProfilRoute = AuthenticatedProfilRouteImport.update({
+  id: '/profil',
+  path: '/profil',
+  getParentRoute: () => AuthenticatedRouteRoute,
+} as any)
+const AuthenticatedAdminArticlesRoute =
+  AuthenticatedAdminArticlesRouteImport.update({
+    id: '/admin/articles',
+    path: '/admin/articles',
+    getParentRoute: () => AuthenticatedRouteRoute,
+  } as any)
+const AuthenticatedAdminArticlesSlugRoute =
+  AuthenticatedAdminArticlesSlugRouteImport.update({
+    id: '/$slug',
+    path: '/$slug',
+    getParentRoute: () => AuthenticatedAdminArticlesRoute,
+  } as any)
 
 export interface FileRoutesByFullPath {
   '/': typeof IndexRoute
-  '/aktuality': typeof AktualityRoute
-  '/encyklopedia': typeof EncyklopediaRoute
-  '/profil': typeof ProfilRoute
+  '/aktuality': typeof AktualityRouteWithChildren
+  '/auth': typeof AuthRoute
+  '/encyklopedia': typeof EncyklopediaRouteWithChildren
   '/radar': typeof RadarRoute
   '/vystrahy': typeof VystrahyRoute
+  '/profil': typeof AuthenticatedProfilRoute
+  '/aktuality/$slug': typeof AktualitySlugRoute
+  '/encyklopedia/$slug': typeof EncyklopediaSlugRoute
+  '/admin/articles': typeof AuthenticatedAdminArticlesRouteWithChildren
+  '/admin/articles/$slug': typeof AuthenticatedAdminArticlesSlugRoute
 }
 export interface FileRoutesByTo {
   '/': typeof IndexRoute
-  '/aktuality': typeof AktualityRoute
-  '/encyklopedia': typeof EncyklopediaRoute
-  '/profil': typeof ProfilRoute
+  '/aktuality': typeof AktualityRouteWithChildren
+  '/auth': typeof AuthRoute
+  '/encyklopedia': typeof EncyklopediaRouteWithChildren
   '/radar': typeof RadarRoute
   '/vystrahy': typeof VystrahyRoute
+  '/profil': typeof AuthenticatedProfilRoute
+  '/aktuality/$slug': typeof AktualitySlugRoute
+  '/encyklopedia/$slug': typeof EncyklopediaSlugRoute
+  '/admin/articles': typeof AuthenticatedAdminArticlesRouteWithChildren
+  '/admin/articles/$slug': typeof AuthenticatedAdminArticlesSlugRoute
 }
 export interface FileRoutesById {
   __root__: typeof rootRouteImport
   '/': typeof IndexRoute
-  '/aktuality': typeof AktualityRoute
-  '/encyklopedia': typeof EncyklopediaRoute
-  '/profil': typeof ProfilRoute
+  '/_authenticated': typeof AuthenticatedRouteRouteWithChildren
+  '/aktuality': typeof AktualityRouteWithChildren
+  '/auth': typeof AuthRoute
+  '/encyklopedia': typeof EncyklopediaRouteWithChildren
   '/radar': typeof RadarRoute
   '/vystrahy': typeof VystrahyRoute
+  '/_authenticated/profil': typeof AuthenticatedProfilRoute
+  '/aktuality/$slug': typeof AktualitySlugRoute
+  '/encyklopedia/$slug': typeof EncyklopediaSlugRoute
+  '/_authenticated/admin/articles': typeof AuthenticatedAdminArticlesRouteWithChildren
+  '/_authenticated/admin/articles/$slug': typeof AuthenticatedAdminArticlesSlugRoute
 }
 export interface FileRouteTypes {
   fileRoutesByFullPath: FileRoutesByFullPath
   fullPaths:
     | '/'
     | '/aktuality'
+    | '/auth'
     | '/encyklopedia'
-    | '/profil'
     | '/radar'
     | '/vystrahy'
+    | '/profil'
+    | '/aktuality/$slug'
+    | '/encyklopedia/$slug'
+    | '/admin/articles'
+    | '/admin/articles/$slug'
   fileRoutesByTo: FileRoutesByTo
-  to: '/' | '/aktuality' | '/encyklopedia' | '/profil' | '/radar' | '/vystrahy'
+  to:
+    | '/'
+    | '/aktuality'
+    | '/auth'
+    | '/encyklopedia'
+    | '/radar'
+    | '/vystrahy'
+    | '/profil'
+    | '/aktuality/$slug'
+    | '/encyklopedia/$slug'
+    | '/admin/articles'
+    | '/admin/articles/$slug'
   id:
     | '__root__'
     | '/'
+    | '/_authenticated'
     | '/aktuality'
+    | '/auth'
     | '/encyklopedia'
-    | '/profil'
     | '/radar'
     | '/vystrahy'
+    | '/_authenticated/profil'
+    | '/aktuality/$slug'
+    | '/encyklopedia/$slug'
+    | '/_authenticated/admin/articles'
+    | '/_authenticated/admin/articles/$slug'
   fileRoutesById: FileRoutesById
 }
 export interface RootRouteChildren {
   IndexRoute: typeof IndexRoute
-  AktualityRoute: typeof AktualityRoute
-  EncyklopediaRoute: typeof EncyklopediaRoute
-  ProfilRoute: typeof ProfilRoute
+  AuthenticatedRouteRoute: typeof AuthenticatedRouteRouteWithChildren
+  AktualityRoute: typeof AktualityRouteWithChildren
+  AuthRoute: typeof AuthRoute
+  EncyklopediaRoute: typeof EncyklopediaRouteWithChildren
   RadarRoute: typeof RadarRoute
   VystrahyRoute: typeof VystrahyRoute
 }
@@ -118,18 +194,18 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof RadarRouteImport
       parentRoute: typeof rootRouteImport
     }
-    '/profil': {
-      id: '/profil'
-      path: '/profil'
-      fullPath: '/profil'
-      preLoaderRoute: typeof ProfilRouteImport
-      parentRoute: typeof rootRouteImport
-    }
     '/encyklopedia': {
       id: '/encyklopedia'
       path: '/encyklopedia'
       fullPath: '/encyklopedia'
       preLoaderRoute: typeof EncyklopediaRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/auth': {
+      id: '/auth'
+      path: '/auth'
+      fullPath: '/auth'
+      preLoaderRoute: typeof AuthRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/aktuality': {
@@ -139,6 +215,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AktualityRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/_authenticated': {
+      id: '/_authenticated'
+      path: ''
+      fullPath: '/'
+      preLoaderRoute: typeof AuthenticatedRouteRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/': {
       id: '/'
       path: '/'
@@ -146,14 +229,101 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof IndexRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/encyklopedia/$slug': {
+      id: '/encyklopedia/$slug'
+      path: '/$slug'
+      fullPath: '/encyklopedia/$slug'
+      preLoaderRoute: typeof EncyklopediaSlugRouteImport
+      parentRoute: typeof EncyklopediaRoute
+    }
+    '/aktuality/$slug': {
+      id: '/aktuality/$slug'
+      path: '/$slug'
+      fullPath: '/aktuality/$slug'
+      preLoaderRoute: typeof AktualitySlugRouteImport
+      parentRoute: typeof AktualityRoute
+    }
+    '/_authenticated/profil': {
+      id: '/_authenticated/profil'
+      path: '/profil'
+      fullPath: '/profil'
+      preLoaderRoute: typeof AuthenticatedProfilRouteImport
+      parentRoute: typeof AuthenticatedRouteRoute
+    }
+    '/_authenticated/admin/articles': {
+      id: '/_authenticated/admin/articles'
+      path: '/admin/articles'
+      fullPath: '/admin/articles'
+      preLoaderRoute: typeof AuthenticatedAdminArticlesRouteImport
+      parentRoute: typeof AuthenticatedRouteRoute
+    }
+    '/_authenticated/admin/articles/$slug': {
+      id: '/_authenticated/admin/articles/$slug'
+      path: '/$slug'
+      fullPath: '/admin/articles/$slug'
+      preLoaderRoute: typeof AuthenticatedAdminArticlesSlugRouteImport
+      parentRoute: typeof AuthenticatedAdminArticlesRoute
+    }
   }
 }
 
+interface AuthenticatedAdminArticlesRouteChildren {
+  AuthenticatedAdminArticlesSlugRoute: typeof AuthenticatedAdminArticlesSlugRoute
+}
+
+const AuthenticatedAdminArticlesRouteChildren: AuthenticatedAdminArticlesRouteChildren =
+  {
+    AuthenticatedAdminArticlesSlugRoute: AuthenticatedAdminArticlesSlugRoute,
+  }
+
+const AuthenticatedAdminArticlesRouteWithChildren =
+  AuthenticatedAdminArticlesRoute._addFileChildren(
+    AuthenticatedAdminArticlesRouteChildren,
+  )
+
+interface AuthenticatedRouteRouteChildren {
+  AuthenticatedProfilRoute: typeof AuthenticatedProfilRoute
+  AuthenticatedAdminArticlesRoute: typeof AuthenticatedAdminArticlesRouteWithChildren
+}
+
+const AuthenticatedRouteRouteChildren: AuthenticatedRouteRouteChildren = {
+  AuthenticatedProfilRoute: AuthenticatedProfilRoute,
+  AuthenticatedAdminArticlesRoute: AuthenticatedAdminArticlesRouteWithChildren,
+}
+
+const AuthenticatedRouteRouteWithChildren =
+  AuthenticatedRouteRoute._addFileChildren(AuthenticatedRouteRouteChildren)
+
+interface AktualityRouteChildren {
+  AktualitySlugRoute: typeof AktualitySlugRoute
+}
+
+const AktualityRouteChildren: AktualityRouteChildren = {
+  AktualitySlugRoute: AktualitySlugRoute,
+}
+
+const AktualityRouteWithChildren = AktualityRoute._addFileChildren(
+  AktualityRouteChildren,
+)
+
+interface EncyklopediaRouteChildren {
+  EncyklopediaSlugRoute: typeof EncyklopediaSlugRoute
+}
+
+const EncyklopediaRouteChildren: EncyklopediaRouteChildren = {
+  EncyklopediaSlugRoute: EncyklopediaSlugRoute,
+}
+
+const EncyklopediaRouteWithChildren = EncyklopediaRoute._addFileChildren(
+  EncyklopediaRouteChildren,
+)
+
 const rootRouteChildren: RootRouteChildren = {
   IndexRoute: IndexRoute,
-  AktualityRoute: AktualityRoute,
-  EncyklopediaRoute: EncyklopediaRoute,
-  ProfilRoute: ProfilRoute,
+  AuthenticatedRouteRoute: AuthenticatedRouteRouteWithChildren,
+  AktualityRoute: AktualityRouteWithChildren,
+  AuthRoute: AuthRoute,
+  EncyklopediaRoute: EncyklopediaRouteWithChildren,
   RadarRoute: RadarRoute,
   VystrahyRoute: VystrahyRoute,
 }

@@ -1,0 +1,90 @@
+import { createFileRoute, Link, notFound } from "@tanstack/react-router";
+import { getEncyclopediaEntryBySlug } from "@/lib/encyclopedia.functions";
+import { ArrowLeftIcon } from "lucide-react";
+import { Button } from "@/components/ui/button";
+
+export const Route = createFileRoute("/encyklopedia/$slug")({
+  component: EncyclopediaDetailPage,
+  head: () => ({
+    meta: [
+      { title: "Heslo | SWSkopédia | Severe Weather Slovakia" },
+      {
+        name: "description",
+        content: "Detail hesla z meteorologickej encyklopédie SWSkopédia.",
+      },
+      { property: "og:title", content: "Heslo | SWSkopédia | Severe Weather Slovakia" },
+      {
+        property: "og:description",
+        content: "Detail hesla z meteorologickej encyklopédie SWSkopédia.",
+      },
+      { property: "og:type", content: "article" },
+      { name: "twitter:card", content: "summary_large_image" },
+    ],
+  }),
+  loader: async ({ params }) => {
+    const entry = await getEncyclopediaEntryBySlug({ data: { slug: params.slug } });
+    if (!entry) throw notFound();
+    return { entry };
+  },
+});
+
+function EncyclopediaDetailPage() {
+  const { entry } = Route.useLoaderData() as {
+    entry: {
+      id: string;
+      title: string;
+      slug: string;
+      content: string;
+      image_url: string | null;
+      status: string;
+      published_at: string | null;
+      created_at: string;
+      author_id: string | null;
+      category_id: string | null;
+      category: { id: string; name: string; slug: string } | null;
+    };
+  };
+
+  return (
+    <main className="min-h-screen bg-background px-4 py-12 sm:px-6 lg:px-8">
+      <article className="mx-auto max-w-4xl">
+        <Button variant="ghost" asChild className="mb-6 text-muted-foreground hover:text-foreground">
+          <Link to="/encyklopedia" className="inline-flex items-center gap-2">
+            <ArrowLeftIcon className="h-4 w-4" />
+            Späť do SWSkopédie
+          </Link>
+        </Button>
+
+        <header className="mb-8">
+          <div className="mb-4 inline-flex items-center gap-2 text-sm text-accent">
+            <span className="rounded-full bg-accent/10 px-3 py-1 font-medium">
+              {entry.category?.name ?? "Všeobecné"}
+            </span>
+          </div>
+          <h1 className="text-3xl font-bold tracking-tight text-foreground sm:text-4xl lg:text-5xl">
+            {entry.title}
+          </h1>
+        </header>
+
+        {entry.image_url && (
+          <div className="mb-8 overflow-hidden rounded-2xl border border-border">
+            <img
+              src={entry.image_url}
+              alt={entry.title}
+              className="w-full object-cover"
+              loading="eager"
+            />
+          </div>
+        )}
+
+        <div className="prose prose-invert prose-lg max-w-none text-foreground">
+          {entry.content.split("\n\n").map((paragraph, index) => (
+            <p key={index} className="mb-4 text-muted-foreground">
+              {paragraph}
+            </p>
+          ))}
+        </div>
+      </article>
+    </main>
+  );
+}

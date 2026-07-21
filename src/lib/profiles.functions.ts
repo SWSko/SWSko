@@ -1,0 +1,86 @@
+import { createServerFn } from "@tanstack/react-start";
+import { z } from "zod";
+import { requireSupabaseAuth } from "@/integrations/supabase/auth-middleware";
+
+const profileSchema = z.object({
+  id: z.string(),
+  username: z.string().nullable(),
+  display_name: z.string().nullable(),
+  avatar_url: z.string().nullable(),
+  bio: z.string().nullable(),
+  created_at: z.string(),
+});
+
+export const getProfile = createServerFn({ method: "GET" })
+  .middleware([requireSupabaseAuth])
+  .handler(async ({ context }) => {
+    const { data, error } = await context.supabase
+      .from("profiles")
+      .select("id, username, display_name, avatar_url, bio, created_at")
+      .eq("id", context.userId)
+      .maybeSingle();
+
+    if (error) throw error;
+    return profileSchema.parse(
+      data ?? {
+        id: context.userId,
+        username: null,
+        display_name: null,
+        avatar_url: null,
+        bio: null,
+        created_at: new Date().toISOString(),
+      },
+    );
+  });
+
+export const getProfileById = createServerFn({ method: "GET" })
+  .inputValidator((input: { id: string }) => input)
+  .handler(async ({ data }) => {
+    const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
+    const { data: profile, error } = await supabaseAdmin
+      .from("profiles")
+      .select("id, username, display_name, avatar_url, bio, created_at")
+      .eq("id", data.id)
+      .maybeSingle();
+
+    if (error) throw error;
+    return profile;
+  });
+
+const profileFormSchema = z.object({
+  username: z.string().min(3).max(30).optional().nullable(),
+  display_name: z.string().max(100).optional().nullable(),
+  avatar_url: z.string().url().optional().nullable(),
+  bio: z.string().max(500).optional().nullable(),
+});
+
+export const updateProfile = createServerFn({ method: "POST" })
+  .middleware([requireSupabaseAuth])
+  .inputValidator((input) => profileFormSchema.parse(input))
+  .handler(async ({ data, context }) => {
+    const { error } = await context.supabase
+      .from("profiles")
+      .update({
+        username: data.username || null,
+        display_name: data.display_name || null,
+        avatar_url: data.avatar_url || null,
+        bio: data.bio || null,
+      })
+      .eq("id", context.userId);
+
+    if (error) throw error;
+    return { ok: true };
+  });
+
+export const hasRole = createServerFn({ method: "POST" })
+  .middleware([requireSupabaseAuth])
+  .inputValidator((input: { role: "admin" | "moderator" | "user" }) => input)
+  .handler(async ({ data, context }) => {
+    const { data: result, error } = await context.supabase.rpc("has_role", {
+      _user_id: context.userId,
+      _role: data.role,
+    });
+
+    if (error) throw error;
+    return !!result;
+  });
