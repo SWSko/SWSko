@@ -182,7 +182,7 @@ function AdminArticleEditPage() {
                   <Label htmlFor="image_url">URL obrázka</Label>
                   <Input
                     id="image_url"
-                    value={form.image_url}
+                    value={form.image_url ?? ""}
                     onChange={(e) => setForm({ ...form, image_url: e.target.value })}
                     className="bg-background"
                   />
@@ -191,7 +191,7 @@ function AdminArticleEditPage() {
                   <Label htmlFor="category_id">Kategória</Label>
                   <select
                     id="category_id"
-                    value={form.category_id}
+                    value={form.category_id ?? ""}
                     onChange={(e) => setForm({ ...form, category_id: e.target.value })}
                     className="w-full rounded-md border border-input bg-background px-3 py-2 text-sm"
                   >
