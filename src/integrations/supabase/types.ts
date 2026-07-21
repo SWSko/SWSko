@@ -161,6 +161,7 @@ export type Database = {
           id: string
           image_url: string | null
           is_published: boolean
+          old_id: number | null
           published_at: string
           title: string
           updated_at: string
@@ -172,6 +173,7 @@ export type Database = {
           id?: string
           image_url?: string | null
           is_published?: boolean
+          old_id?: number | null
           published_at?: string
           title: string
           updated_at?: string
@@ -183,6 +185,7 @@ export type Database = {
           id?: string
           image_url?: string | null
           is_published?: boolean
+          old_id?: number | null
           published_at?: string
           title?: string
           updated_at?: string
@@ -196,6 +199,9 @@ export type Database = {
           created_at: string
           display_name: string | null
           id: string
+          legacy_data: Json | null
+          legacy_password_hash: string | null
+          old_id: number | null
           updated_at: string
           username: string | null
         }
@@ -205,6 +211,9 @@ export type Database = {
           created_at?: string
           display_name?: string | null
           id: string
+          legacy_data?: Json | null
+          legacy_password_hash?: string | null
+          old_id?: number | null
           updated_at?: string
           username?: string | null
         }
@@ -214,8 +223,62 @@ export type Database = {
           created_at?: string
           display_name?: string | null
           id?: string
+          legacy_data?: Json | null
+          legacy_password_hash?: string | null
+          old_id?: number | null
           updated_at?: string
           username?: string | null
+        }
+        Relationships: []
+      }
+      reports: {
+        Row: {
+          author_id: string | null
+          author_name: string | null
+          created_at: string
+          downvotes: number
+          id: string
+          lat: number | null
+          lokalita: string
+          lon: number | null
+          obrazok_url: string | null
+          old_id: number | null
+          text_hlasenia: string | null
+          typ_javu: string
+          updated_at: string
+          upvotes: number
+        }
+        Insert: {
+          author_id?: string | null
+          author_name?: string | null
+          created_at?: string
+          downvotes?: number
+          id?: string
+          lat?: number | null
+          lokalita: string
+          lon?: number | null
+          obrazok_url?: string | null
+          old_id?: number | null
+          text_hlasenia?: string | null
+          typ_javu: string
+          updated_at?: string
+          upvotes?: number
+        }
+        Update: {
+          author_id?: string | null
+          author_name?: string | null
+          created_at?: string
+          downvotes?: number
+          id?: string
+          lat?: number | null
+          lokalita?: string
+          lon?: number | null
+          obrazok_url?: string | null
+          old_id?: number | null
+          text_hlasenia?: string | null
+          typ_javu?: string
+          updated_at?: string
+          upvotes?: number
         }
         Relationships: []
       }
