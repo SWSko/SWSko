@@ -94,7 +94,7 @@ function Home() {
             </span>
           </h1>
           <p className="max-w-2xl text-base text-muted-foreground sm:text-lg">
-            Výstrahy, radar, predpovede a komunitné hlásenia — všetko na jednom
+            Predpovede, radar a komunitné hlásenia — všetko na jednom
             mieste, rýchlo a prehľadne.
           </p>
           <div className="flex flex-wrap gap-3">
