@@ -1,0 +1,135 @@
+import { useEffect, useMemo, useRef, useState } from "react";
+import { Input } from "@/components/ui/input";
+
+type Obec = { n: string; o: string; lat: number; lon: number };
+
+function normalize(s: string): string {
+  return s
+    .toLowerCase()
+    .normalize("NFD")
+    .replace(/[\u0300-\u036f]/g, "")
+    .trim();
+}
+
+let cache: Obec[] | null = null;
+
+export default function ObecAutocomplete({
+  value,
+  onChange,
+  onSelect,
+  id,
+  placeholder,
+  required,
+}: {
+  value: string;
+  onChange: (v: string) => void;
+  onSelect: (obec: Obec) => void;
+  id?: string;
+  placeholder?: string;
+  required?: boolean;
+}) {
+  const [obce, setObce] = useState<Obec[]>(() => cache ?? []);
+  const [open, setOpen] = useState(false);
+  const [active, setActive] = useState(0);
+  const wrapRef = useRef<HTMLDivElement>(null);
+
+  useEffect(() => {
+    if (cache) return;
+    let cancel = false;
+    fetch("/data/sk-obce.json")
+      .then((r) => r.json())
+      .then((d: Obec[]) => {
+        if (cancel) return;
+        cache = d;
+        setObce(d);
+      })
+      .catch(() => {});
+    return () => {
+      cancel = true;
+    };
+  }, []);
+
+  useEffect(() => {
+    function onDoc(e: MouseEvent) {
+      if (!wrapRef.current) return;
+      if (!wrapRef.current.contains(e.target as Node)) setOpen(false);
+    }
+    document.addEventListener("mousedown", onDoc);
+    return () => document.removeEventListener("mousedown", onDoc);
+  }, []);
+
+  const suggestions = useMemo(() => {
+    const q = normalize(value);
+    if (q.length < 2 || obce.length === 0) return [];
+    const starts: Obec[] = [];
+    const contains: Obec[] = [];
+    for (const o of obce) {
+      const n = normalize(o.n);
+      if (n === q) starts.unshift(o);
+      else if (n.startsWith(q)) starts.push(o);
+      else if (n.includes(q)) contains.push(o);
+      if (starts.length >= 8) break;
+    }
+    return [...starts, ...contains].slice(0, 8);
+  }, [value, obce]);
+
+  function pick(o: Obec) {
+    onChange(o.n);
+    onSelect(o);
+    setOpen(false);
+  }
+
+  return (
+    <div ref={wrapRef} className="relative">
+      <Input
+        id={id}
+        value={value}
+        onChange={(e) => {
+          onChange(e.target.value);
+          setOpen(true);
+          setActive(0);
+        }}
+        onFocus={() => setOpen(true)}
+        onKeyDown={(e) => {
+          if (!open || suggestions.length === 0) return;
+          if (e.key === "ArrowDown") {
+            e.preventDefault();
+            setActive((i) => Math.min(i + 1, suggestions.length - 1));
+          } else if (e.key === "ArrowUp") {
+            e.preventDefault();
+            setActive((i) => Math.max(i - 1, 0));
+          } else if (e.key === "Enter") {
+            e.preventDefault();
+            pick(suggestions[active]);
+          } else if (e.key === "Escape") {
+            setOpen(false);
+          }
+        }}
+        placeholder={placeholder}
+        autoComplete="off"
+        maxLength={120}
+        required={required}
+      />
+      {open && suggestions.length > 0 && (
+        <ul className="absolute z-30 mt-1 max-h-64 w-full overflow-y-auto rounded-md border border-border bg-popover text-popover-foreground shadow-lg">
+          {suggestions.map((s, i) => (
+            <li
+              key={`${s.n}-${s.o}-${i}`}
+              onMouseDown={(e) => {
+                e.preventDefault();
+                pick(s);
+              }}
+              onMouseEnter={() => setActive(i)}
+              className={`flex cursor-pointer items-baseline justify-between gap-3 px-3 py-2 text-sm ${
+                i === active ? "bg-accent text-accent-foreground" : ""
+              }`}
+            >
+              <span className="font-medium">{s.n}</span>
+              <span className="text-xs text-muted-foreground">okres {s.o}</span>
+            </li>
+          ))}
+        </ul>
+      )}
+    </div>
+  );
+}

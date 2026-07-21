@@ -30,6 +30,20 @@ function colorForCount(count: number): string {
   return "#ef4444";
 }
 
+function hlaseniaWord(n: number): string {
+  if (n === 1) return "hlásenie";
+  if (n >= 2 && n <= 4) return "hlásenia";
+  return "hlásení";
+}
+
+function escapeHtml(s: string): string {
+  return s
+    .replace(/&/g, "&amp;")
+    .replace(/</g, "&lt;")
+    .replace(/>/g, "&gt;")
+    .replace(/"/g, "&quot;");
+}
+
 function FitToBounds({ data }: { data: FeatureCollection }) {
   const map = useMap();
   useEffect(() => {
@@ -40,6 +54,15 @@ function FitToBounds({ data }: { data: FeatureCollection }) {
   }, [data, map]);
   return null;
 }
+
+const LEGEND: { color: string; label: string }[] = [
+  { color: "#334155", label: "0" },
+  { color: "#3b82f6", label: "1" },
+  { color: "#0ea5e9", label: "2–3" },
+  { color: "#eab308", label: "4–6" },
+  { color: "#f97316", label: "7–12" },
+  { color: "#ef4444", label: "13+" },
+];
 
 export default function ReportsMap({
   reports,
@@ -69,6 +92,16 @@ export default function ReportsMap({
     return m;
   }, [okresCounts]);
 
+  const reportsByOkres = useMemo(() => {
+    const m: Record<string, Report[]> = {};
+    for (const r of reports) {
+      if (!r.okres) continue;
+      const key = normalize(r.okres);
+      (m[key] ||= []).push(r);
+    }
+    return m;
+  }, [reports]);
+
   const styleFn = (feature?: Feature) => {
     const name = (feature?.properties as { name?: string } | undefined)?.name ?? "";
     const count = normalizedCounts[normalize(name)] ?? 0;
@@ -82,17 +115,64 @@ export default function ReportsMap({
 
   const onEach = (feature: Feature, layer: L.Layer) => {
     const name = (feature.properties as { name?: string } | undefined)?.name ?? "";
-    const count = normalizedCounts[normalize(name)] ?? 0;
+    const key = normalize(name);
+    const count = normalizedCounts[key] ?? 0;
+    const swatch = colorForCount(count);
+
     layer.bindTooltip(
-      `<strong>${name}</strong><br/>${count} ${count === 1 ? "hlásenie" : count >= 2 && count <= 4 ? "hlásenia" : "hlásení"}`,
-      { sticky: true },
+      `<div class="reports-tt">
+         <div class="reports-tt-title">
+           <span class="reports-tt-dot" style="background:${swatch}"></span>
+           Okres ${escapeHtml(name)}
+         </div>
+         <div class="reports-tt-sub">${count} ${hlaseniaWord(count)}</div>
+       </div>`,
+      { sticky: true, direction: "top", opacity: 1, className: "reports-tooltip" },
+    );
+
+    const list = reportsByOkres[key] ?? [];
+    const items = list
+      .slice(0, 6)
+      .map((r) => {
+        const when = new Date(r.created_at).toLocaleString("sk-SK", {
+          dateStyle: "short",
+          timeStyle: "short",
+        });
+        return `<li>
+          <div class="reports-pop-row">
+            <strong>${escapeHtml(r.typ_javu)}</strong>
+            <span class="reports-pop-time">${when}</span>
+          </div>
+          <div class="reports-pop-loc">${escapeHtml(r.lokalita)}</div>
+          ${r.text_hlasenia ? `<div class="reports-pop-text">${escapeHtml(r.text_hlasenia)}</div>` : ""}
+          <div class="reports-pop-author">— ${escapeHtml(r.author_name ?? "Anonym")}</div>
+        </li>`;
+      })
+      .join("");
+    const more = list.length > 6 ? `<div class="reports-pop-more">+ ${list.length - 6} ďalších</div>` : "";
+    const body = list.length
+      ? `<ul class="reports-pop-list">${items}</ul>${more}`
+      : `<div class="reports-pop-empty">Zatiaľ žiadne hlásenia z tohto okresu.</div>`;
+
+    layer.bindPopup(
+      `<div class="reports-pop">
+         <div class="reports-pop-head">
+           <span class="reports-tt-dot" style="background:${swatch}"></span>
+           <div>
+             <div class="reports-pop-title">Okres ${escapeHtml(name)}</div>
+             <div class="reports-pop-count">${count} ${hlaseniaWord(count)}</div>
+           </div>
+         </div>
+         ${body}
+       </div>`,
+      { maxWidth: 320, className: "reports-popup" },
     );
   };
 
   const withCoords = reports.filter((r) => r.lat != null && r.lon != null);
 
   return (
-    <div className="w-full overflow-hidden rounded-xl border border-border bg-[#0b1015] aspect-[2/1]">
+    <div className="relative w-full overflow-hidden rounded-xl border border-border bg-[#0b1015] aspect-[2/1]">
       <MapContainer
         center={[48.7, 19.7]}
         zoom={7}
@@ -140,6 +220,18 @@ export default function ReportsMap({
           </CircleMarker>
         ))}
       </MapContainer>
+
+      <div className="pointer-events-none absolute bottom-3 left-3 z-[500] rounded-lg border border-border/70 bg-background/85 px-3 py-2 text-[11px] shadow-lg backdrop-blur">
+        <div className="mb-1 font-medium text-foreground/90">Počet hlásení v okrese</div>
+        <div className="flex flex-wrap items-center gap-x-3 gap-y-1">
+          {LEGEND.map((l) => (
+            <span key={l.label} className="flex items-center gap-1.5 text-muted-foreground">
+              <span className="inline-block h-3 w-3 rounded-sm" style={{ background: l.color }} />
+              {l.label}
+            </span>
+          ))}
+        </div>
+      </div>
     </div>
   );
 }
