@@ -10,11 +10,17 @@
 
 import { Route as rootRouteImport } from './routes/__root'
 import { Route as VystrahyRouteImport } from './routes/vystrahy'
+import { Route as RadarRouteImport } from './routes/radar'
 import { Route as IndexRouteImport } from './routes/index'
 
 const VystrahyRoute = VystrahyRouteImport.update({
   id: '/vystrahy',
   path: '/vystrahy',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const RadarRoute = RadarRouteImport.update({
+  id: '/radar',
+  path: '/radar',
   getParentRoute: () => rootRouteImport,
 } as any)
 const IndexRoute = IndexRouteImport.update({
@@ -25,27 +31,31 @@ const IndexRoute = IndexRouteImport.update({
 
 export interface FileRoutesByFullPath {
   '/': typeof IndexRoute
+  '/radar': typeof RadarRoute
   '/vystrahy': typeof VystrahyRoute
 }
 export interface FileRoutesByTo {
   '/': typeof IndexRoute
+  '/radar': typeof RadarRoute
   '/vystrahy': typeof VystrahyRoute
 }
 export interface FileRoutesById {
   __root__: typeof rootRouteImport
   '/': typeof IndexRoute
+  '/radar': typeof RadarRoute
   '/vystrahy': typeof VystrahyRoute
 }
 export interface FileRouteTypes {
   fileRoutesByFullPath: FileRoutesByFullPath
-  fullPaths: '/' | '/vystrahy'
+  fullPaths: '/' | '/radar' | '/vystrahy'
   fileRoutesByTo: FileRoutesByTo
-  to: '/' | '/vystrahy'
-  id: '__root__' | '/' | '/vystrahy'
+  to: '/' | '/radar' | '/vystrahy'
+  id: '__root__' | '/' | '/radar' | '/vystrahy'
   fileRoutesById: FileRoutesById
 }
 export interface RootRouteChildren {
   IndexRoute: typeof IndexRoute
+  RadarRoute: typeof RadarRoute
   VystrahyRoute: typeof VystrahyRoute
 }
 
@@ -56,6 +66,13 @@ declare module '@tanstack/react-router' {
       path: '/vystrahy'
       fullPath: '/vystrahy'
       preLoaderRoute: typeof VystrahyRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/radar': {
+      id: '/radar'
+      path: '/radar'
+      fullPath: '/radar'
+      preLoaderRoute: typeof RadarRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/': {
@@ -70,6 +87,7 @@ declare module '@tanstack/react-router' {
 
 const rootRouteChildren: RootRouteChildren = {
   IndexRoute: IndexRoute,
+  RadarRoute: RadarRoute,
   VystrahyRoute: VystrahyRoute,
 }
 export const routeTree = rootRouteImport
