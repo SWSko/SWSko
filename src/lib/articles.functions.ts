@@ -1,0 +1,148 @@
+import { createServerFn } from "@tanstack/react-start";
+import { z } from "zod";
+import { requireSupabaseAuth } from "@/integrations/supabase/auth-middleware";
+import { createServerSupabaseClient } from "./supabase-helpers";
+
+export type ArticleListItem = z.infer<typeof articleListItemSchema>;
+export type ArticleDetail = z.infer<typeof articleDetailSchema>;
+
+const articleListItemSchema = z.object({
+  id: z.string(),
+  title: z.string(),
+  slug: z.string(),
+  perex: z.string().nullable(),
+  image_url: z.string().nullable(),
+  status: z.string(),
+  published_at: z.string().nullable(),
+  created_at: z.string(),
+  category: z
+    .object({
+      id: z.string(),
+      name: z.string(),
+      slug: z.string(),
+    })
+    .nullable(),
+});
+
+const articleDetailSchema = articleListItemSchema.extend({
+  content: z.string(),
+  author_id: z.string().nullable(),
+  category_id: z.string().nullable(),
+});
+
+export const listArticles = createServerFn({ method: "GET" }).handler(async () => {
+  const supabase = createServerSupabaseClient();
+  const { data, error } = await supabase
+    .from("articles")
+    .select(
+      "id, title, slug, perex, image_url, status, published_at, created_at, category:category_id(id, name, slug)",
+    )
+    .eq("status", "published")
+    .order("published_at", { ascending: false });
+
+  if (error) throw error;
+  return z.array(articleListItemSchema).parse(data ?? []);
+});
+
+export const getArticleBySlug = createServerFn({ method: "GET" })
+  .inputValidator((input: { slug: string }) => input)
+  .handler(async ({ data }) => {
+    const supabase = createServerSupabaseClient();
+    const { data: article, error } = await supabase
+      .from("articles")
+      .select(
+        "id, title, slug, perex, content, image_url, status, published_at, created_at, author_id, category_id, category:category_id(id, name, slug)",
+      )
+      .eq("slug", data.slug)
+      .eq("status", "published")
+      .maybeSingle();
+
+    if (error) throw error;
+    if (!article) return null;
+    return articleDetailSchema.parse(article);
+  });
+
+export const listAllArticles = createServerFn({ method: "GET" })
+  .middleware([requireSupabaseAuth])
+  .handler(async ({ context }) => {
+    const { data, error } = await context.supabase
+      .from("articles")
+      .select(
+        "id, title, slug, perex, image_url, status, published_at, created_at, category:category_id(id, name, slug)",
+      )
+      .order("updated_at", { ascending: false });
+
+    if (error) throw error;
+    return z.array(articleListItemSchema).parse(data ?? []);
+  });
+
+export const getArticleBySlugForEdit = createServerFn({ method: "GET" })
+  .middleware([requireSupabaseAuth])
+  .inputValidator((input: { slug: string }) => input)
+  .handler(async ({ data, context }) => {
+    const { data: article, error } = await context.supabase
+      .from("articles")
+      .select("*")
+      .eq("slug", data.slug)
+      .maybeSingle();
+
+    if (error) throw error;
+    return article;
+  });
+
+const articleFormSchema = z.object({
+  id: z.string().optional(),
+  title: z.string().min(1, "Nadpis je povinný"),
+  slug: z.string().min(1, "Slug je povinný").regex(/^[a-z0-9-]+$/, "Slug môže obsahovať len malé písmená, čísla a pomlčky"),
+  perex: z.string().optional(),
+  content: z.string().min(1, "Obsah je povinný"),
+  image_url: z.string().optional(),
+  category_id: z.string().uuid().optional(),
+  status: z.enum(["draft", "published", "archived"]),
+  published_at: z.string().datetime().optional().nullable(),
+});
+
+export const saveArticle = createServerFn({ method: "POST" })
+  .middleware([requireSupabaseAuth])
+  .inputValidator((input) => articleFormSchema.parse(input))
+  .handler(async ({ data, context }) => {
+    const values = {
+      title: data.title,
+      slug: data.slug,
+      perex: data.perex || null,
+      content: data.content,
+      image_url: data.image_url || null,
+      category_id: data.category_id || null,
+      status: data.status,
+      published_at: data.published_at || null,
+      author_id: context.userId,
+    };
+
+    if (data.id) {
+      const { data: article, error } = await context.supabase
+        .from("articles")
+        .update(values)
+        .eq("id", data.id)
+        .select("slug")
+        .single();
+      if (error) throw error;
+      return article;
+    }
+
+    const { data: article, error } = await context.supabase
+      .from("articles")
+      .insert(values)
+      .select("slug")
+      .single();
+    if (error) throw error;
+    return article;
+  });
+
+export const deleteArticle = createServerFn({ method: "POST" })
+  .middleware([requireSupabaseAuth])
+  .inputValidator((input: { id: string }) => input)
+  .handler(async ({ data, context }) => {
+    const { error } = await context.supabase.from("articles").delete().eq("id", data.id);
+    if (error) throw error;
+    return { ok: true };
+  });

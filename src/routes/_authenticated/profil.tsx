@@ -1,0 +1,152 @@
+import { createFileRoute, useRouter } from "@tanstack/react-router";
+import { useState } from "react";
+import { useServerFn } from "@tanstack/react-start";
+import { supabase } from "@/integrations/supabase/client";
+import { useQuery, useQueryClient } from "@tanstack/react-query";
+import { getProfile, updateProfile } from "@/lib/profiles.functions";
+import { Button } from "@/components/ui/button";
+import { Input } from "@/components/ui/input";
+import { Label } from "@/components/ui/label";
+import { Textarea } from "@/components/ui/textarea";
+import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
+import { Loader2Icon, SaveIcon, LogOutIcon } from "lucide-react";
+
+export const Route = createFileRoute("/_authenticated/profil")({
+  component: ProfilePage,
+  head: () => ({
+    meta: [
+      { title: "Môj profil | Severe Weather Slovakia" },
+      { name: "description", content: "Správa profilu používateľa komunity Severe Weather Slovakia." },
+      { property: "og:title", content: "Môj profil | Severe Weather Slovakia" },
+      { property: "og:description", content: "Správa profilu používateľa komunity Severe Weather Slovakia." },
+      { property: "og:type", content: "website" },
+      { name: "twitter:card", content: "summary" },
+    ],
+  }),
+});
+
+function ProfilePage() {
+  const router = useRouter();
+  const queryClient = useQueryClient();
+  const fetchProfile = useServerFn(getProfile);
+  const saveProfile = useServerFn(updateProfile);
+
+  const { data: profile, isLoading } = useQuery({
+    queryKey: ["profile"],
+    queryFn: () => fetchProfile(),
+  });
+
+  const [form, setForm] = useState({
+    username: profile?.username ?? "",
+    display_name: profile?.display_name ?? "",
+    avatar_url: profile?.avatar_url ?? "",
+    bio: profile?.bio ?? "",
+  });
+  const [saving, setSaving] = useState(false);
+  const [saved, setSaved] = useState(false);
+
+  async function handleSubmit(e: React.FormEvent) {
+    e.preventDefault();
+    setSaving(true);
+    setSaved(false);
+    try {
+      await saveProfile({ data: form });
+      await queryClient.invalidateQueries({ queryKey: ["profile"] });
+      setSaved(true);
+    } catch (err) {
+      console.error(err);
+    } finally {
+      setSaving(false);
+    }
+  }
+
+  async function handleSignOut() {
+    await queryClient.cancelQueries();
+    queryClient.clear();
+    await supabase.auth.signOut();
+    await router.navigate({ to: "/auth", replace: true });
+  }
+
+  if (isLoading) {
+    return (
+      <main className="flex min-h-screen items-center justify-center bg-background">
+        <Loader2Icon className="h-8 w-8 animate-spin text-accent" />
+      </main>
+    );
+  }
+
+  return (
+    <main className="min-h-screen bg-background px-4 py-12 sm:px-6 lg:px-8">
+      <div className="mx-auto max-w-2xl">
+        <h1 className="mb-6 text-3xl font-bold text-foreground">Môj profil</h1>
+
+        <Card className="border-border bg-surface">
+          <CardHeader>
+            <CardTitle className="text-xl text-foreground">Údaje profilu</CardTitle>
+          </CardHeader>
+          <CardContent>
+            <form onSubmit={handleSubmit} className="space-y-4">
+              <div className="space-y-2">
+                <Label htmlFor="username">Používateľské meno</Label>
+                <Input
+                  id="username"
+                  value={form.username}
+                  onChange={(e) => setForm({ ...form, username: e.target.value })}
+                  placeholder="tvoj_username"
+                  className="bg-background"
+                />
+              </div>
+              <div className="space-y-2">
+                <Label htmlFor="display_name">Zobrazované meno</Label>
+                <Input
+                  id="display_name"
+                  value={form.display_name}
+                  onChange={(e) => setForm({ ...form, display_name: e.target.value })}
+                  placeholder="Tvoje meno"
+                  className="bg-background"
+                />
+              </div>
+              <div className="space-y-2">
+                <Label htmlFor="avatar_url">URL avatara</Label>
+                <Input
+                  id="avatar_url"
+                  value={form.avatar_url}
+                  onChange={(e) => setForm({ ...form, avatar_url: e.target.value })}
+                  placeholder="https://..."
+                  className="bg-background"
+                />
+              </div>
+              <div className="space-y-2">
+                <Label htmlFor="bio">Bio</Label>
+                <Textarea
+                  id="bio"
+                  value={form.bio}
+                  onChange={(e) => setForm({ ...form, bio: e.target.value })}
+                  placeholder="Pár slov o tebe..."
+                  className="bg-background"
+                  rows={4}
+                />
+              </div>
+              <div className="flex items-center gap-3 pt-2">
+                <Button type="submit" disabled={saving}>
+                  {saving ? <Loader2Icon className="mr-2 h-4 w-4 animate-spin" /> : <SaveIcon className="mr-2 h-4 w-4" />}
+                  Uložiť zmeny
+                </Button>
+                {saved && (
+                  <span className="text-sm text-accent">Zmeny boli uložené.</span>
+                )}
+              </div>
+            </form>
+          </CardContent>
+        </Card>
+
+        <div className="mt-6">
+          <Button variant="outline" onClick={handleSignOut} className="w-full sm:w-auto">
+            <LogOutIcon className="mr-2 h-4 w-4" />
+            Odhlásiť sa
+          </Button>
+        </div>
+      </div>
+    </main>
+  );
+}
