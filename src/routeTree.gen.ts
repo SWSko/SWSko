@@ -11,6 +11,7 @@
 import { Route as rootRouteImport } from './routes/__root'
 import { Route as VystrahyRouteImport } from './routes/vystrahy'
 import { Route as RadarRouteImport } from './routes/radar'
+import { Route as ProfilRouteImport } from './routes/profil'
 import { Route as EncyklopediaRouteImport } from './routes/encyklopedia'
 import { Route as AktualityRouteImport } from './routes/aktuality'
 import { Route as IndexRouteImport } from './routes/index'
@@ -23,6 +24,11 @@ const VystrahyRoute = VystrahyRouteImport.update({
 const RadarRoute = RadarRouteImport.update({
   id: '/radar',
   path: '/radar',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const ProfilRoute = ProfilRouteImport.update({
+  id: '/profil',
+  path: '/profil',
   getParentRoute: () => rootRouteImport,
 } as any)
 const EncyklopediaRoute = EncyklopediaRouteImport.update({
@@ -45,6 +51,7 @@ export interface FileRoutesByFullPath {
   '/': typeof IndexRoute
   '/aktuality': typeof AktualityRoute
   '/encyklopedia': typeof EncyklopediaRoute
+  '/profil': typeof ProfilRoute
   '/radar': typeof RadarRoute
   '/vystrahy': typeof VystrahyRoute
 }
@@ -52,6 +59,7 @@ export interface FileRoutesByTo {
   '/': typeof IndexRoute
   '/aktuality': typeof AktualityRoute
   '/encyklopedia': typeof EncyklopediaRoute
+  '/profil': typeof ProfilRoute
   '/radar': typeof RadarRoute
   '/vystrahy': typeof VystrahyRoute
 }
@@ -60,21 +68,36 @@ export interface FileRoutesById {
   '/': typeof IndexRoute
   '/aktuality': typeof AktualityRoute
   '/encyklopedia': typeof EncyklopediaRoute
+  '/profil': typeof ProfilRoute
   '/radar': typeof RadarRoute
   '/vystrahy': typeof VystrahyRoute
 }
 export interface FileRouteTypes {
   fileRoutesByFullPath: FileRoutesByFullPath
-  fullPaths: '/' | '/aktuality' | '/encyklopedia' | '/radar' | '/vystrahy'
+  fullPaths:
+    | '/'
+    | '/aktuality'
+    | '/encyklopedia'
+    | '/profil'
+    | '/radar'
+    | '/vystrahy'
   fileRoutesByTo: FileRoutesByTo
-  to: '/' | '/aktuality' | '/encyklopedia' | '/radar' | '/vystrahy'
-  id: '__root__' | '/' | '/aktuality' | '/encyklopedia' | '/radar' | '/vystrahy'
+  to: '/' | '/aktuality' | '/encyklopedia' | '/profil' | '/radar' | '/vystrahy'
+  id:
+    | '__root__'
+    | '/'
+    | '/aktuality'
+    | '/encyklopedia'
+    | '/profil'
+    | '/radar'
+    | '/vystrahy'
   fileRoutesById: FileRoutesById
 }
 export interface RootRouteChildren {
   IndexRoute: typeof IndexRoute
   AktualityRoute: typeof AktualityRoute
   EncyklopediaRoute: typeof EncyklopediaRoute
+  ProfilRoute: typeof ProfilRoute
   RadarRoute: typeof RadarRoute
   VystrahyRoute: typeof VystrahyRoute
 }
@@ -93,6 +116,13 @@ declare module '@tanstack/react-router' {
       path: '/radar'
       fullPath: '/radar'
       preLoaderRoute: typeof RadarRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/profil': {
+      id: '/profil'
+      path: '/profil'
+      fullPath: '/profil'
+      preLoaderRoute: typeof ProfilRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/encyklopedia': {
@@ -123,6 +153,7 @@ const rootRouteChildren: RootRouteChildren = {
   IndexRoute: IndexRoute,
   AktualityRoute: AktualityRoute,
   EncyklopediaRoute: EncyklopediaRoute,
+  ProfilRoute: ProfilRoute,
   RadarRoute: RadarRoute,
   VystrahyRoute: VystrahyRoute,
 }
