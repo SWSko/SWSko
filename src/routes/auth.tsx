@@ -45,7 +45,20 @@ function AuthPage() {
 
     try {
       if (mode === "login") {
-        const { error } = await supabase.auth.signInWithPassword({ email, password });
+        let { error } = await supabase.auth.signInWithPassword({ email, password });
+        if (error) {
+          // Try legacy password migration
+          const res = await fetch("/api/public/legacy-login", {
+            method: "POST",
+            headers: { "content-type": "application/json" },
+            body: JSON.stringify({ email, password }),
+          });
+          const data = await res.json().catch(() => ({}));
+          if (data?.upgraded) {
+            const retry = await supabase.auth.signInWithPassword({ email, password });
+            error = retry.error;
+          }
+        }
         if (error) throw error;
         await router.navigate({ to: "/profil", replace: true });
       } else {
