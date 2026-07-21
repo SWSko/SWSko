@@ -1,0 +1,132 @@
+import { useEffect, useMemo, useRef, useState } from "react";
+import { MapContainer, TileLayer, LayerGroup } from "react-leaflet";
+import L from "leaflet";
+import "leaflet/dist/leaflet.css";
+import { Play, Pause, StepBack, StepForward } from "lucide-react";
+
+// Fix default icon
+delete (L.Icon.Default.prototype as unknown as { _getIconUrl?: string })._getIconUrl;
+L.Icon.Default.mergeOptions({
+  iconRetinaUrl: "https://unpkg.com/leaflet@1.9.4/dist/images/marker-icon-2x.png",
+  iconUrl: "https://unpkg.com/leaflet@1.9.4/dist/images/marker-icon.png",
+  shadowUrl: "https://unpkg.com/leaflet@1.9.4/dist/images/marker-shadow.png",
+});
+
+type Frame = { path: string; time: number };
+type ApiResp = {
+  host: string;
+  radar: { past: Frame[]; nowcast: Frame[] };
+};
+
+const SLOVAKIA_CENTER: [number, number] = [48.7, 19.7];
+const COLOR_SCHEME = 2; // Universal Blue-Green-Red
+
+export default function RadarMap() {
+  const [host, setHost] = useState<string>("");
+  const [frames, setFrames] = useState<Frame[]>([]);
+  const [index, setIndex] = useState(0);
+  const [playing, setPlaying] = useState(true);
+  const timerRef = useRef<number | null>(null);
+
+  useEffect(() => {
+    let cancelled = false;
+    fetch("https://api.rainviewer.com/public/weather-maps.json")
+      .then((r) => r.json() as Promise<ApiResp>)
+      .then((data) => {
+        if (cancelled) return;
+        const all = [...data.radar.past, ...data.radar.nowcast];
+        setHost(data.host);
+        setFrames(all);
+        setIndex(data.radar.past.length - 1);
+      })
+      .catch(() => {});
+    return () => {
+      cancelled = true;
+    };
+  }, []);
+
+  useEffect(() => {
+    if (!playing || frames.length === 0) return;
+    timerRef.current = window.setInterval(() => {
+      setIndex((i) => (i + 1) % frames.length);
+    }, 600);
+    return () => {
+      if (timerRef.current) window.clearInterval(timerRef.current);
+    };
+  }, [playing, frames.length]);
+
+  const current = frames[index];
+  const label = useMemo(() => {
+    if (!current) return "";
+    return new Date(current.time * 1000).toLocaleTimeString("sk-SK", {
+      hour: "2-digit",
+      minute: "2-digit",
+    });
+  }, [current]);
+
+  return (
+    <div className="relative">
+      <MapContainer
+        center={SLOVAKIA_CENTER}
+        zoom={7}
+        scrollWheelZoom
+        style={{ height: "70vh", minHeight: 500, width: "100%", borderRadius: 12 }}
+      >
+        <TileLayer
+          attribution='&copy; <a href="https://carto.com/">Carto</a> &middot; <a href="https://openstreetmap.org">OSM</a>'
+          url="https://{s}.basemaps.cartocdn.com/dark_all/{z}/{x}/{y}{r}.png"
+        />
+        {host && current && (
+          <LayerGroup key={current.path}>
+            <TileLayer
+              url={`${host}${current.path}/256/{z}/{x}/{y}/${COLOR_SCHEME}/1_1.png`}
+              opacity={0.75}
+            />
+          </LayerGroup>
+        )}
+        <TileLayer
+          url="https://{s}.basemaps.cartocdn.com/dark_only_labels/{z}/{x}/{y}{r}.png"
+          zIndex={650}
+        />
+      </MapContainer>
+
+      <div className="pointer-events-none absolute inset-x-0 bottom-4 z-[500] flex justify-center">
+        <div className="pointer-events-auto flex items-center gap-2 rounded-full border border-border bg-background/80 px-3 py-2 shadow-lg backdrop-blur">
+          <button
+            type="button"
+            aria-label="Predchádzajúci"
+            onClick={() => {
+              setPlaying(false);
+              setIndex((i) => (i - 1 + frames.length) % frames.length);
+            }}
+            className="rounded-md p-1.5 text-muted-foreground hover:bg-accent hover:text-foreground"
+          >
+            <StepBack className="h-4 w-4" />
+          </button>
+          <button
+            type="button"
+            aria-label={playing ? "Pauza" : "Prehrať"}
+            onClick={() => setPlaying((p) => !p)}
+            className="rounded-md bg-primary p-1.5 text-primary-foreground hover:bg-primary/90"
+          >
+            {playing ? <Pause className="h-4 w-4" /> : <Play className="h-4 w-4" />}
+          </button>
+          <button
+            type="button"
+            aria-label="Ďalší"
+            onClick={() => {
+              setPlaying(false);
+              setIndex((i) => (i + 1) % frames.length);
+            }}
+            className="rounded-md p-1.5 text-muted-foreground hover:bg-accent hover:text-foreground"
+          >
+            <StepForward className="h-4 w-4" />
+          </button>
+          <span className="ml-2 min-w-[3.5rem] text-center text-xs font-medium tabular-nums text-foreground">
+            {label}
+          </span>
+        </div>
+      </div>
+    </div>
+  );
+}
