@@ -89,9 +89,7 @@ function Home() {
           </span>
           <h1 className="max-w-4xl text-5xl font-extrabold leading-tight tracking-tight sm:text-7xl">
             Severe Weather{" "}
-            <span className="bg-gradient-primary bg-clip-text text-transparent">
-              Slovakia
-            </span>
+            <span className="text-gradient-primary">Slovakia</span>
           </h1>
           <p className="max-w-2xl text-base text-muted-foreground sm:text-lg">
             Predpovede, radar a komunitné hlásenia — všetko na jednom
