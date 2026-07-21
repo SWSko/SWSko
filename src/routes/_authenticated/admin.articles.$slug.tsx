@@ -83,8 +83,9 @@ function AdminArticleEditPage() {
   }, [slug, isNew, fetchArticle, fetchCategories]);
 
   useEffect(() => {
-    if (form.title && !form.slug && isNew) {
-      setForm((f) => ({ ...f, slug: slugify(form.title) }));
+    const title = form.title;
+    if (title && !form.slug && isNew) {
+      setForm((f) => ({ ...f, slug: slugify(title) }));
     }
   }, [form.title, form.slug, isNew]);
 
