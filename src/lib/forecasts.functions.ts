@@ -1,0 +1,101 @@
+import { createServerFn } from "@tanstack/react-start";
+import { z } from "zod";
+import { requireSupabaseAuth } from "@/integrations/supabase/auth-middleware";
+import { createServerSupabaseClient } from "./supabase-helpers";
+
+const forecastSchema = z.object({
+  id: z.string(),
+  title: z.string(),
+  content: z.string(),
+  image_url: z.string().nullable(),
+  author_id: z.string().nullable(),
+  published_at: z.string(),
+  is_published: z.boolean(),
+  created_at: z.string(),
+});
+
+export type Forecast = z.infer<typeof forecastSchema>;
+
+export const listPublishedForecasts = createServerFn({ method: "GET" }).handler(async () => {
+  const supabase = createServerSupabaseClient();
+  const { data, error } = await supabase
+    .from("forecasts")
+    .select("id, title, content, image_url, author_id, published_at, is_published, created_at")
+    .eq("is_published", true)
+    .order("published_at", { ascending: false });
+  if (error) throw error;
+  return z.array(forecastSchema).parse(data ?? []);
+});
+
+export const listAllForecasts = createServerFn({ method: "GET" })
+  .middleware([requireSupabaseAuth])
+  .handler(async ({ context }) => {
+    const { data, error } = await context.supabase
+      .from("forecasts")
+      .select("id, title, content, image_url, author_id, published_at, is_published, created_at")
+      .order("published_at", { ascending: false });
+    if (error) throw error;
+    return z.array(forecastSchema).parse(data ?? []);
+  });
+
+export const getForecastById = createServerFn({ method: "GET" })
+  .middleware([requireSupabaseAuth])
+  .inputValidator((input: { id: string }) => input)
+  .handler(async ({ data, context }) => {
+    const { data: row, error } = await context.supabase
+      .from("forecasts")
+      .select("*")
+      .eq("id", data.id)
+      .maybeSingle();
+    if (error) throw error;
+    return row;
+  });
+
+const forecastFormSchema = z.object({
+  id: z.string().optional(),
+  title: z.string().min(1, "Nadpis je povinný"),
+  content: z.string().min(1, "Obsah je povinný"),
+  image_url: z.string().optional(),
+  is_published: z.boolean(),
+  published_at: z.string().optional(),
+});
+
+export const saveForecast = createServerFn({ method: "POST" })
+  .middleware([requireSupabaseAuth])
+  .inputValidator((input) => forecastFormSchema.parse(input))
+  .handler(async ({ data, context }) => {
+    const values = {
+      title: data.title,
+      content: data.content,
+      image_url: data.image_url || null,
+      is_published: data.is_published,
+      published_at: data.published_at || new Date().toISOString(),
+      author_id: context.userId,
+    };
+    if (data.id) {
+      const { data: row, error } = await context.supabase
+        .from("forecasts")
+        .update(values)
+        .eq("id", data.id)
+        .select("id")
+        .single();
+      if (error) throw error;
+      return row;
+    }
+    const { data: row, error } = await context.supabase
+      .from("forecasts")
+      .insert(values)
+      .select("id")
+      .single();
+    if (error) throw error;
+    return row;
+  });
+
+export const deleteForecast = createServerFn({ method: "POST" })
+  .middleware([requireSupabaseAuth])
+  .inputValidator((input: { id: string }) => input)
+  .handler(async ({ data, context }) => {
+    const { error } = await context.supabase.from("forecasts").delete().eq("id", data.id);
+    if (error) throw error;
+    return { ok: true };
+  });

@@ -167,7 +167,7 @@ function RootComponent() {
 
 const NAV_LINKS = [
   { to: "/", label: "Domov" },
-  { to: "/vystrahy", label: "Výstrahy" },
+  { to: "/predpovede", label: "Predpovede" },
   { to: "/radar", label: "Radar" },
   { to: "/aktuality", label: "Aktuality" },
   { to: "/encyklopedia", label: "SWSkopédia" },
