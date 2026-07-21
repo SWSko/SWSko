@@ -156,11 +156,13 @@ export type Database = {
       forecasts: {
         Row: {
           author_id: string | null
+          author_name: string | null
           content: string
           created_at: string
           id: string
           image_url: string | null
           is_published: boolean
+          legacy_data: Json | null
           old_id: number | null
           published_at: string
           title: string
@@ -168,11 +170,13 @@ export type Database = {
         }
         Insert: {
           author_id?: string | null
+          author_name?: string | null
           content: string
           created_at?: string
           id?: string
           image_url?: string | null
           is_published?: boolean
+          legacy_data?: Json | null
           old_id?: number | null
           published_at?: string
           title: string
@@ -180,11 +184,13 @@ export type Database = {
         }
         Update: {
           author_id?: string | null
+          author_name?: string | null
           content?: string
           created_at?: string
           id?: string
           image_url?: string | null
           is_published?: boolean
+          legacy_data?: Json | null
           old_id?: number | null
           published_at?: string
           title?: string
