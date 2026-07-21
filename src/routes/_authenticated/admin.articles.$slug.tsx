@@ -161,7 +161,7 @@ function AdminArticleEditPage() {
                   <Label htmlFor="perex">Perex</Label>
                   <Textarea
                     id="perex"
-                    value={form.perex}
+                    value={form.perex ?? ""}
                     onChange={(e) => setForm({ ...form, perex: e.target.value })}
                     className="bg-background"
                     rows={2}
