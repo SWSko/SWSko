@@ -169,6 +169,7 @@ const NAV_LINKS = [
   { to: "/", label: "Domov" },
   { to: "/predpovede", label: "Predpovede" },
   { to: "/radar", label: "Radar" },
+  { to: "/hlasenia", label: "Hlásenia" },
   { to: "/aktuality", label: "Aktuality" },
   { to: "/encyklopedia", label: "SWSkopédia" },
 ] as const;
