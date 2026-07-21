@@ -10,6 +10,7 @@
 
 import { Route as rootRouteImport } from './routes/__root'
 import { Route as RadarRouteImport } from './routes/radar'
+import { Route as PredpovedeRouteImport } from './routes/predpovede'
 import { Route as EncyklopediaRouteImport } from './routes/encyklopedia'
 import { Route as AuthRouteImport } from './routes/auth'
 import { Route as AktualityRouteImport } from './routes/aktuality'
@@ -26,6 +27,11 @@ import { Route as AuthenticatedAdminArticlesSlugRouteImport } from './routes/_au
 const RadarRoute = RadarRouteImport.update({
   id: '/radar',
   path: '/radar',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const PredpovedeRoute = PredpovedeRouteImport.update({
+  id: '/predpovede',
+  path: '/predpovede',
   getParentRoute: () => rootRouteImport,
 } as any)
 const EncyklopediaRoute = EncyklopediaRouteImport.update({
@@ -97,6 +103,7 @@ export interface FileRoutesByFullPath {
   '/aktuality': typeof AktualityRouteWithChildren
   '/auth': typeof AuthRoute
   '/encyklopedia': typeof EncyklopediaRouteWithChildren
+  '/predpovede': typeof PredpovedeRoute
   '/radar': typeof RadarRoute
   '/profil': typeof AuthenticatedProfilRoute
   '/aktuality/$slug': typeof AktualitySlugRoute
@@ -111,6 +118,7 @@ export interface FileRoutesByTo {
   '/aktuality': typeof AktualityRouteWithChildren
   '/auth': typeof AuthRoute
   '/encyklopedia': typeof EncyklopediaRouteWithChildren
+  '/predpovede': typeof PredpovedeRoute
   '/radar': typeof RadarRoute
   '/profil': typeof AuthenticatedProfilRoute
   '/aktuality/$slug': typeof AktualitySlugRoute
@@ -127,6 +135,7 @@ export interface FileRoutesById {
   '/aktuality': typeof AktualityRouteWithChildren
   '/auth': typeof AuthRoute
   '/encyklopedia': typeof EncyklopediaRouteWithChildren
+  '/predpovede': typeof PredpovedeRoute
   '/radar': typeof RadarRoute
   '/_authenticated/profil': typeof AuthenticatedProfilRoute
   '/aktuality/$slug': typeof AktualitySlugRoute
@@ -143,6 +152,7 @@ export interface FileRouteTypes {
     | '/aktuality'
     | '/auth'
     | '/encyklopedia'
+    | '/predpovede'
     | '/radar'
     | '/profil'
     | '/aktuality/$slug'
@@ -157,6 +167,7 @@ export interface FileRouteTypes {
     | '/aktuality'
     | '/auth'
     | '/encyklopedia'
+    | '/predpovede'
     | '/radar'
     | '/profil'
     | '/aktuality/$slug'
@@ -172,6 +183,7 @@ export interface FileRouteTypes {
     | '/aktuality'
     | '/auth'
     | '/encyklopedia'
+    | '/predpovede'
     | '/radar'
     | '/_authenticated/profil'
     | '/aktuality/$slug'
@@ -188,6 +200,7 @@ export interface RootRouteChildren {
   AktualityRoute: typeof AktualityRouteWithChildren
   AuthRoute: typeof AuthRoute
   EncyklopediaRoute: typeof EncyklopediaRouteWithChildren
+  PredpovedeRoute: typeof PredpovedeRoute
   RadarRoute: typeof RadarRoute
 }
 
@@ -198,6 +211,13 @@ declare module '@tanstack/react-router' {
       path: '/radar'
       fullPath: '/radar'
       preLoaderRoute: typeof RadarRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/predpovede': {
+      id: '/predpovede'
+      path: '/predpovede'
+      fullPath: '/predpovede'
+      preLoaderRoute: typeof PredpovedeRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/encyklopedia': {
@@ -362,6 +382,7 @@ const rootRouteChildren: RootRouteChildren = {
   AktualityRoute: AktualityRouteWithChildren,
   AuthRoute: AuthRoute,
   EncyklopediaRoute: EncyklopediaRouteWithChildren,
+  PredpovedeRoute: PredpovedeRoute,
   RadarRoute: RadarRoute,
 }
 export const routeTree = rootRouteImport
