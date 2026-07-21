@@ -17,11 +17,13 @@ export type Database = {
       articles: {
         Row: {
           author_id: string | null
+          author_name: string | null
           category_id: string | null
           content: string
           created_at: string
           id: string
           image_url: string | null
+          legacy_data: Json | null
           old_id: number | null
           perex: string | null
           published_at: string | null
@@ -32,11 +34,13 @@ export type Database = {
         }
         Insert: {
           author_id?: string | null
+          author_name?: string | null
           category_id?: string | null
           content: string
           created_at?: string
           id?: string
           image_url?: string | null
+          legacy_data?: Json | null
           old_id?: number | null
           perex?: string | null
           published_at?: string | null
@@ -47,11 +51,13 @@ export type Database = {
         }
         Update: {
           author_id?: string | null
+          author_name?: string | null
           category_id?: string | null
           content?: string
           created_at?: string
           id?: string
           image_url?: string | null
+          legacy_data?: Json | null
           old_id?: number | null
           perex?: string | null
           published_at?: string | null
@@ -103,11 +109,13 @@ export type Database = {
       encyclopedia_entries: {
         Row: {
           author_id: string | null
+          author_name: string | null
           category_id: string | null
           content: string
           created_at: string
           id: string
           image_url: string | null
+          legacy_data: Json | null
           old_id: number | null
           published_at: string | null
           slug: string
@@ -117,11 +125,13 @@ export type Database = {
         }
         Insert: {
           author_id?: string | null
+          author_name?: string | null
           category_id?: string | null
           content: string
           created_at?: string
           id?: string
           image_url?: string | null
+          legacy_data?: Json | null
           old_id?: number | null
           published_at?: string | null
           slug: string
@@ -131,11 +141,13 @@ export type Database = {
         }
         Update: {
           author_id?: string | null
+          author_name?: string | null
           category_id?: string | null
           content?: string
           created_at?: string
           id?: string
           image_url?: string | null
+          legacy_data?: Json | null
           old_id?: number | null
           published_at?: string | null
           slug?: string
@@ -245,6 +257,7 @@ export type Database = {
           downvotes: number
           id: string
           lat: number | null
+          legacy_data: Json | null
           lokalita: string
           lon: number | null
           obrazok_url: string | null
@@ -261,6 +274,7 @@ export type Database = {
           downvotes?: number
           id?: string
           lat?: number | null
+          legacy_data?: Json | null
           lokalita: string
           lon?: number | null
           obrazok_url?: string | null
@@ -277,6 +291,7 @@ export type Database = {
           downvotes?: number
           id?: string
           lat?: number | null
+          legacy_data?: Json | null
           lokalita?: string
           lon?: number | null
           obrazok_url?: string | null
