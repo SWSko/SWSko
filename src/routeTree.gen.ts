@@ -11,6 +11,7 @@
 import { Route as rootRouteImport } from './routes/__root'
 import { Route as RadarRouteImport } from './routes/radar'
 import { Route as PredpovedeRouteImport } from './routes/predpovede'
+import { Route as PodmienkyRouteImport } from './routes/podmienky'
 import { Route as KontaktRouteImport } from './routes/kontakt'
 import { Route as HlaseniaRouteImport } from './routes/hlasenia'
 import { Route as EncyklopediaRouteImport } from './routes/encyklopedia'
@@ -41,6 +42,11 @@ const RadarRoute = RadarRouteImport.update({
 const PredpovedeRoute = PredpovedeRouteImport.update({
   id: '/predpovede',
   path: '/predpovede',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const PodmienkyRoute = PodmienkyRouteImport.update({
+  id: '/podmienky',
+  path: '/podmienky',
   getParentRoute: () => rootRouteImport,
 } as any)
 const KontaktRoute = KontaktRouteImport.update({
@@ -163,6 +169,7 @@ export interface FileRoutesByFullPath {
   '/encyklopedia': typeof EncyklopediaRouteWithChildren
   '/hlasenia': typeof HlaseniaRoute
   '/kontakt': typeof KontaktRoute
+  '/podmienky': typeof PodmienkyRoute
   '/predpovede': typeof PredpovedeRoute
   '/radar': typeof RadarRoute
   '/profil': typeof AuthenticatedProfilRoute
@@ -187,6 +194,7 @@ export interface FileRoutesByTo {
   '/encyklopedia': typeof EncyklopediaRouteWithChildren
   '/hlasenia': typeof HlaseniaRoute
   '/kontakt': typeof KontaktRoute
+  '/podmienky': typeof PodmienkyRoute
   '/predpovede': typeof PredpovedeRoute
   '/radar': typeof RadarRoute
   '/profil': typeof AuthenticatedProfilRoute
@@ -213,6 +221,7 @@ export interface FileRoutesById {
   '/encyklopedia': typeof EncyklopediaRouteWithChildren
   '/hlasenia': typeof HlaseniaRoute
   '/kontakt': typeof KontaktRoute
+  '/podmienky': typeof PodmienkyRoute
   '/predpovede': typeof PredpovedeRoute
   '/radar': typeof RadarRoute
   '/_authenticated/profil': typeof AuthenticatedProfilRoute
@@ -239,6 +248,7 @@ export interface FileRouteTypes {
     | '/encyklopedia'
     | '/hlasenia'
     | '/kontakt'
+    | '/podmienky'
     | '/predpovede'
     | '/radar'
     | '/profil'
@@ -263,6 +273,7 @@ export interface FileRouteTypes {
     | '/encyklopedia'
     | '/hlasenia'
     | '/kontakt'
+    | '/podmienky'
     | '/predpovede'
     | '/radar'
     | '/profil'
@@ -288,6 +299,7 @@ export interface FileRouteTypes {
     | '/encyklopedia'
     | '/hlasenia'
     | '/kontakt'
+    | '/podmienky'
     | '/predpovede'
     | '/radar'
     | '/_authenticated/profil'
@@ -314,6 +326,7 @@ export interface RootRouteChildren {
   EncyklopediaRoute: typeof EncyklopediaRouteWithChildren
   HlaseniaRoute: typeof HlaseniaRoute
   KontaktRoute: typeof KontaktRoute
+  PodmienkyRoute: typeof PodmienkyRoute
   PredpovedeRoute: typeof PredpovedeRoute
   RadarRoute: typeof RadarRoute
   ApiPublicLegacyLoginRoute: typeof ApiPublicLegacyLoginRoute
@@ -334,6 +347,13 @@ declare module '@tanstack/react-router' {
       path: '/predpovede'
       fullPath: '/predpovede'
       preLoaderRoute: typeof PredpovedeRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/podmienky': {
+      id: '/podmienky'
+      path: '/podmienky'
+      fullPath: '/podmienky'
+      preLoaderRoute: typeof PodmienkyRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/kontakt': {
@@ -594,6 +614,7 @@ const rootRouteChildren: RootRouteChildren = {
   EncyklopediaRoute: EncyklopediaRouteWithChildren,
   HlaseniaRoute: HlaseniaRoute,
   KontaktRoute: KontaktRoute,
+  PodmienkyRoute: PodmienkyRoute,
   PredpovedeRoute: PredpovedeRoute,
   RadarRoute: RadarRoute,
   ApiPublicLegacyLoginRoute: ApiPublicLegacyLoginRoute,
