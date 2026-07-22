@@ -174,6 +174,7 @@ const NAV_LINKS = [
   { to: "/hlasenia", label: "Hlásenia" },
   { to: "/aktuality", label: "Aktuality" },
   { to: "/encyklopedia", label: "SWSkopédia" },
+  { to: "/diskusia", label: "Diskusia" },
 ] as const;
 
 function SiteHeader() {
@@ -318,13 +319,54 @@ function SiteHeader() {
 
 function SiteFooter() {
   return (
-    <footer className="border-t border-border/60 bg-card/40">
-      <div className="mx-auto flex w-full max-w-7xl flex-col items-center justify-between gap-3 px-4 py-6 text-xs text-muted-foreground sm:flex-row sm:px-6">
-        <p>© {new Date().getFullYear()} Severe Weather Slovakia</p>
-        <p className="text-[11px]">
-          Komunitná sieť pre výstrahy, radar a predpovede počasia.
-        </p>
+    <footer className="mt-12 border-t border-border/60 bg-card/40">
+      <div className="mx-auto grid w-full max-w-7xl gap-8 px-4 py-10 sm:px-6 md:grid-cols-4">
+        <div>
+          <div className="flex items-center gap-2">
+            <span className="inline-flex h-8 w-8 items-center justify-center rounded-lg bg-gradient-primary shadow-glow">
+              <CloudLightning className="h-4 w-4 text-primary-foreground" />
+            </span>
+            <span className="text-sm font-bold">Severe Weather Slovakia</span>
+          </div>
+          <p className="mt-3 text-xs text-muted-foreground">
+            Komunitná sieť pre radar, predpovede a hlásenia počasia zo Slovenska.
+          </p>
+        </div>
+        <div>
+          <h4 className="mb-3 text-xs font-semibold uppercase tracking-wider text-foreground">Sekcie</h4>
+          <ul className="space-y-1.5 text-xs text-muted-foreground">
+            <li><Link to="/predpovede" className="hover:text-foreground">Predpovede</Link></li>
+            <li><Link to="/radar" className="hover:text-foreground">Radar</Link></li>
+            <li><Link to="/hlasenia" className="hover:text-foreground">Hlásenia</Link></li>
+            <li><Link to="/aktuality" className="hover:text-foreground">Aktuality</Link></li>
+            <li><Link to="/encyklopedia" className="hover:text-foreground">SWSkopédia</Link></li>
+            <li><Link to="/diskusia" className="hover:text-foreground">Diskusia</Link></li>
+          </ul>
+        </div>
+        <div>
+          <h4 className="mb-3 text-xs font-semibold uppercase tracking-wider text-foreground">Právne</h4>
+          <ul className="space-y-1.5 text-xs text-muted-foreground">
+            <li><Link to="/podmienky" className="hover:text-foreground">Podmienky používania</Link></li>
+            <li><Link to="/gdpr" className="hover:text-foreground">Ochrana súkromia (GDPR)</Link></li>
+            <li><Link to="/cookies" className="hover:text-foreground">Cookies</Link></li>
+            <li><Link to="/kontakt" className="hover:text-foreground">Kontakt</Link></li>
+          </ul>
+        </div>
+        <div>
+          <h4 className="mb-3 text-xs font-semibold uppercase tracking-wider text-foreground">Kontakt</h4>
+          <ul className="space-y-1.5 text-xs text-muted-foreground">
+            <li>info@severeweather.sk</li>
+            <li>Slovensko</li>
+          </ul>
+        </div>
       </div>
+      <div className="border-t border-border/60">
+        <div className="mx-auto flex w-full max-w-7xl flex-col items-center justify-between gap-2 px-4 py-4 text-[11px] text-muted-foreground sm:flex-row sm:px-6">
+          <p>© {new Date().getFullYear()} Severe Weather Slovakia</p>
+          <p>Všetky práva vyhradené.</p>
+        </div>
+      </div>
+      <CookieBanner />
     </footer>
   );
 }
