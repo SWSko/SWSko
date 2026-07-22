@@ -16,8 +16,10 @@ import { Route as KontaktRouteImport } from './routes/kontakt'
 import { Route as HlaseniaRouteImport } from './routes/hlasenia'
 import { Route as GdprRouteImport } from './routes/gdpr'
 import { Route as EncyklopediaRouteImport } from './routes/encyklopedia'
+import { Route as DiskusiaRouteImport } from './routes/diskusia'
 import { Route as CookiesRouteImport } from './routes/cookies'
 import { Route as AuthRouteImport } from './routes/auth'
+import { Route as AktualityRouteImport } from './routes/aktuality'
 import { Route as AuthenticatedRouteRouteImport } from './routes/_authenticated/route'
 import { Route as IndexRouteImport } from './routes/index'
 import { Route as DiskusiaIndexRouteImport } from './routes/diskusia.index'
@@ -70,6 +72,11 @@ const EncyklopediaRoute = EncyklopediaRouteImport.update({
   path: '/encyklopedia',
   getParentRoute: () => rootRouteImport,
 } as any)
+const DiskusiaRoute = DiskusiaRouteImport.update({
+  id: '/diskusia',
+  path: '/diskusia',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const CookiesRoute = CookiesRouteImport.update({
   id: '/cookies',
   path: '/cookies',
@@ -78,6 +85,11 @@ const CookiesRoute = CookiesRouteImport.update({
 const AuthRoute = AuthRouteImport.update({
   id: '/auth',
   path: '/auth',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const AktualityRoute = AktualityRouteImport.update({
+  id: '/aktuality',
+  path: '/aktuality',
   getParentRoute: () => rootRouteImport,
 } as any)
 const AuthenticatedRouteRoute = AuthenticatedRouteRouteImport.update({
@@ -90,14 +102,14 @@ const IndexRoute = IndexRouteImport.update({
   getParentRoute: () => rootRouteImport,
 } as any)
 const DiskusiaIndexRoute = DiskusiaIndexRouteImport.update({
-  id: '/diskusia/',
-  path: '/diskusia/',
-  getParentRoute: () => rootRouteImport,
+  id: '/',
+  path: '/',
+  getParentRoute: () => DiskusiaRoute,
 } as any)
 const AktualityIndexRoute = AktualityIndexRouteImport.update({
-  id: '/aktuality/',
-  path: '/aktuality/',
-  getParentRoute: () => rootRouteImport,
+  id: '/',
+  path: '/',
+  getParentRoute: () => AktualityRoute,
 } as any)
 const EncyklopediaSlugRoute = EncyklopediaSlugRouteImport.update({
   id: '/$slug',
@@ -105,14 +117,14 @@ const EncyklopediaSlugRoute = EncyklopediaSlugRouteImport.update({
   getParentRoute: () => EncyklopediaRoute,
 } as any)
 const DiskusiaSlugRoute = DiskusiaSlugRouteImport.update({
-  id: '/diskusia/$slug',
-  path: '/diskusia/$slug',
-  getParentRoute: () => rootRouteImport,
+  id: '/$slug',
+  path: '/$slug',
+  getParentRoute: () => DiskusiaRoute,
 } as any)
 const AktualitySlugRoute = AktualitySlugRouteImport.update({
-  id: '/aktuality/$slug',
-  path: '/aktuality/$slug',
-  getParentRoute: () => rootRouteImport,
+  id: '/$slug',
+  path: '/$slug',
+  getParentRoute: () => AktualityRoute,
 } as any)
 const AuthenticatedProfilRoute = AuthenticatedProfilRouteImport.update({
   id: '/profil',
@@ -168,8 +180,10 @@ const AuthenticatedAdminArticlesSlugRoute =
 
 export interface FileRoutesByFullPath {
   '/': typeof IndexRoute
+  '/aktuality': typeof AktualityRouteWithChildren
   '/auth': typeof AuthRoute
   '/cookies': typeof CookiesRoute
+  '/diskusia': typeof DiskusiaRouteWithChildren
   '/encyklopedia': typeof EncyklopediaRouteWithChildren
   '/gdpr': typeof GdprRoute
   '/hlasenia': typeof HlaseniaRoute
@@ -222,8 +236,10 @@ export interface FileRoutesById {
   __root__: typeof rootRouteImport
   '/': typeof IndexRoute
   '/_authenticated': typeof AuthenticatedRouteRouteWithChildren
+  '/aktuality': typeof AktualityRouteWithChildren
   '/auth': typeof AuthRoute
   '/cookies': typeof CookiesRoute
+  '/diskusia': typeof DiskusiaRouteWithChildren
   '/encyklopedia': typeof EncyklopediaRouteWithChildren
   '/gdpr': typeof GdprRoute
   '/hlasenia': typeof HlaseniaRoute
@@ -250,8 +266,10 @@ export interface FileRouteTypes {
   fileRoutesByFullPath: FileRoutesByFullPath
   fullPaths:
     | '/'
+    | '/aktuality'
     | '/auth'
     | '/cookies'
+    | '/diskusia'
     | '/encyklopedia'
     | '/gdpr'
     | '/hlasenia'
@@ -303,8 +321,10 @@ export interface FileRouteTypes {
     | '__root__'
     | '/'
     | '/_authenticated'
+    | '/aktuality'
     | '/auth'
     | '/cookies'
+    | '/diskusia'
     | '/encyklopedia'
     | '/gdpr'
     | '/hlasenia'
@@ -331,8 +351,10 @@ export interface FileRouteTypes {
 export interface RootRouteChildren {
   IndexRoute: typeof IndexRoute
   AuthenticatedRouteRoute: typeof AuthenticatedRouteRouteWithChildren
+  AktualityRoute: typeof AktualityRouteWithChildren
   AuthRoute: typeof AuthRoute
   CookiesRoute: typeof CookiesRoute
+  DiskusiaRoute: typeof DiskusiaRouteWithChildren
   EncyklopediaRoute: typeof EncyklopediaRouteWithChildren
   GdprRoute: typeof GdprRoute
   HlaseniaRoute: typeof HlaseniaRoute
@@ -340,10 +362,6 @@ export interface RootRouteChildren {
   PodmienkyRoute: typeof PodmienkyRoute
   PredpovedeRoute: typeof PredpovedeRoute
   RadarRoute: typeof RadarRoute
-  AktualitySlugRoute: typeof AktualitySlugRoute
-  DiskusiaSlugRoute: typeof DiskusiaSlugRoute
-  AktualityIndexRoute: typeof AktualityIndexRoute
-  DiskusiaIndexRoute: typeof DiskusiaIndexRoute
   ApiPublicLegacyLoginRoute: typeof ApiPublicLegacyLoginRoute
   ApiPublicMigrateUsersRoute: typeof ApiPublicMigrateUsersRoute
 }
@@ -399,6 +417,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof EncyklopediaRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/diskusia': {
+      id: '/diskusia'
+      path: '/diskusia'
+      fullPath: '/diskusia'
+      preLoaderRoute: typeof DiskusiaRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/cookies': {
       id: '/cookies'
       path: '/cookies'
@@ -411,6 +436,13 @@ declare module '@tanstack/react-router' {
       path: '/auth'
       fullPath: '/auth'
       preLoaderRoute: typeof AuthRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/aktuality': {
+      id: '/aktuality'
+      path: '/aktuality'
+      fullPath: '/aktuality'
+      preLoaderRoute: typeof AktualityRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/_authenticated': {
@@ -429,17 +461,17 @@ declare module '@tanstack/react-router' {
     }
     '/diskusia/': {
       id: '/diskusia/'
-      path: '/diskusia'
+      path: '/'
       fullPath: '/diskusia/'
       preLoaderRoute: typeof DiskusiaIndexRouteImport
-      parentRoute: typeof rootRouteImport
+      parentRoute: typeof DiskusiaRoute
     }
     '/aktuality/': {
       id: '/aktuality/'
-      path: '/aktuality'
+      path: '/'
       fullPath: '/aktuality/'
       preLoaderRoute: typeof AktualityIndexRouteImport
-      parentRoute: typeof rootRouteImport
+      parentRoute: typeof AktualityRoute
     }
     '/encyklopedia/$slug': {
       id: '/encyklopedia/$slug'
@@ -450,17 +482,17 @@ declare module '@tanstack/react-router' {
     }
     '/diskusia/$slug': {
       id: '/diskusia/$slug'
-      path: '/diskusia/$slug'
+      path: '/$slug'
       fullPath: '/diskusia/$slug'
       preLoaderRoute: typeof DiskusiaSlugRouteImport
-      parentRoute: typeof rootRouteImport
+      parentRoute: typeof DiskusiaRoute
     }
     '/aktuality/$slug': {
       id: '/aktuality/$slug'
-      path: '/aktuality/$slug'
+      path: '/$slug'
       fullPath: '/aktuality/$slug'
       preLoaderRoute: typeof AktualitySlugRouteImport
-      parentRoute: typeof rootRouteImport
+      parentRoute: typeof AktualityRoute
     }
     '/_authenticated/profil': {
       id: '/_authenticated/profil'
@@ -590,6 +622,34 @@ const AuthenticatedRouteRouteChildren: AuthenticatedRouteRouteChildren = {
 const AuthenticatedRouteRouteWithChildren =
   AuthenticatedRouteRoute._addFileChildren(AuthenticatedRouteRouteChildren)
 
+interface AktualityRouteChildren {
+  AktualitySlugRoute: typeof AktualitySlugRoute
+  AktualityIndexRoute: typeof AktualityIndexRoute
+}
+
+const AktualityRouteChildren: AktualityRouteChildren = {
+  AktualitySlugRoute: AktualitySlugRoute,
+  AktualityIndexRoute: AktualityIndexRoute,
+}
+
+const AktualityRouteWithChildren = AktualityRoute._addFileChildren(
+  AktualityRouteChildren,
+)
+
+interface DiskusiaRouteChildren {
+  DiskusiaSlugRoute: typeof DiskusiaSlugRoute
+  DiskusiaIndexRoute: typeof DiskusiaIndexRoute
+}
+
+const DiskusiaRouteChildren: DiskusiaRouteChildren = {
+  DiskusiaSlugRoute: DiskusiaSlugRoute,
+  DiskusiaIndexRoute: DiskusiaIndexRoute,
+}
+
+const DiskusiaRouteWithChildren = DiskusiaRoute._addFileChildren(
+  DiskusiaRouteChildren,
+)
+
 interface EncyklopediaRouteChildren {
   EncyklopediaSlugRoute: typeof EncyklopediaSlugRoute
 }
@@ -605,8 +665,10 @@ const EncyklopediaRouteWithChildren = EncyklopediaRoute._addFileChildren(
 const rootRouteChildren: RootRouteChildren = {
   IndexRoute: IndexRoute,
   AuthenticatedRouteRoute: AuthenticatedRouteRouteWithChildren,
+  AktualityRoute: AktualityRouteWithChildren,
   AuthRoute: AuthRoute,
   CookiesRoute: CookiesRoute,
+  DiskusiaRoute: DiskusiaRouteWithChildren,
   EncyklopediaRoute: EncyklopediaRouteWithChildren,
   GdprRoute: GdprRoute,
   HlaseniaRoute: HlaseniaRoute,
@@ -614,13 +676,19 @@ const rootRouteChildren: RootRouteChildren = {
   PodmienkyRoute: PodmienkyRoute,
   PredpovedeRoute: PredpovedeRoute,
   RadarRoute: RadarRoute,
-  AktualitySlugRoute: AktualitySlugRoute,
-  DiskusiaSlugRoute: DiskusiaSlugRoute,
-  AktualityIndexRoute: AktualityIndexRoute,
-  DiskusiaIndexRoute: DiskusiaIndexRoute,
   ApiPublicLegacyLoginRoute: ApiPublicLegacyLoginRoute,
   ApiPublicMigrateUsersRoute: ApiPublicMigrateUsersRoute,
 }
 export const routeTree = rootRouteImport
   ._addFileChildren(rootRouteChildren)
   ._addFileTypes<FileRouteTypes>()
+
+import type { getRouter } from './router.tsx'
+import type { startInstance } from './start.ts'
+declare module '@tanstack/react-start' {
+  interface Register {
+    ssr: true
+    router: Awaited<ReturnType<typeof getRouter>>
+    config: Awaited<ReturnType<typeof startInstance.getOptions>>
+  }
+}
