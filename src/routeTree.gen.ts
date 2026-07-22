@@ -11,6 +11,7 @@
 import { Route as rootRouteImport } from './routes/__root'
 import { Route as RadarRouteImport } from './routes/radar'
 import { Route as PredpovedeRouteImport } from './routes/predpovede'
+import { Route as KontaktRouteImport } from './routes/kontakt'
 import { Route as HlaseniaRouteImport } from './routes/hlasenia'
 import { Route as EncyklopediaRouteImport } from './routes/encyklopedia'
 import { Route as DiskusiaRouteImport } from './routes/diskusia'
@@ -39,6 +40,11 @@ const RadarRoute = RadarRouteImport.update({
 const PredpovedeRoute = PredpovedeRouteImport.update({
   id: '/predpovede',
   path: '/predpovede',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const KontaktRoute = KontaktRouteImport.update({
+  id: '/kontakt',
+  path: '/kontakt',
   getParentRoute: () => rootRouteImport,
 } as any)
 const HlaseniaRoute = HlaseniaRouteImport.update({
@@ -149,6 +155,7 @@ export interface FileRoutesByFullPath {
   '/diskusia': typeof DiskusiaRouteWithChildren
   '/encyklopedia': typeof EncyklopediaRouteWithChildren
   '/hlasenia': typeof HlaseniaRoute
+  '/kontakt': typeof KontaktRoute
   '/predpovede': typeof PredpovedeRoute
   '/radar': typeof RadarRoute
   '/profil': typeof AuthenticatedProfilRoute
@@ -171,6 +178,7 @@ export interface FileRoutesByTo {
   '/diskusia': typeof DiskusiaRouteWithChildren
   '/encyklopedia': typeof EncyklopediaRouteWithChildren
   '/hlasenia': typeof HlaseniaRoute
+  '/kontakt': typeof KontaktRoute
   '/predpovede': typeof PredpovedeRoute
   '/radar': typeof RadarRoute
   '/profil': typeof AuthenticatedProfilRoute
@@ -195,6 +203,7 @@ export interface FileRoutesById {
   '/diskusia': typeof DiskusiaRouteWithChildren
   '/encyklopedia': typeof EncyklopediaRouteWithChildren
   '/hlasenia': typeof HlaseniaRoute
+  '/kontakt': typeof KontaktRoute
   '/predpovede': typeof PredpovedeRoute
   '/radar': typeof RadarRoute
   '/_authenticated/profil': typeof AuthenticatedProfilRoute
@@ -219,6 +228,7 @@ export interface FileRouteTypes {
     | '/diskusia'
     | '/encyklopedia'
     | '/hlasenia'
+    | '/kontakt'
     | '/predpovede'
     | '/radar'
     | '/profil'
@@ -241,6 +251,7 @@ export interface FileRouteTypes {
     | '/diskusia'
     | '/encyklopedia'
     | '/hlasenia'
+    | '/kontakt'
     | '/predpovede'
     | '/radar'
     | '/profil'
@@ -264,6 +275,7 @@ export interface FileRouteTypes {
     | '/diskusia'
     | '/encyklopedia'
     | '/hlasenia'
+    | '/kontakt'
     | '/predpovede'
     | '/radar'
     | '/_authenticated/profil'
@@ -288,6 +300,7 @@ export interface RootRouteChildren {
   DiskusiaRoute: typeof DiskusiaRouteWithChildren
   EncyklopediaRoute: typeof EncyklopediaRouteWithChildren
   HlaseniaRoute: typeof HlaseniaRoute
+  KontaktRoute: typeof KontaktRoute
   PredpovedeRoute: typeof PredpovedeRoute
   RadarRoute: typeof RadarRoute
   ApiPublicLegacyLoginRoute: typeof ApiPublicLegacyLoginRoute
@@ -308,6 +321,13 @@ declare module '@tanstack/react-router' {
       path: '/predpovede'
       fullPath: '/predpovede'
       preLoaderRoute: typeof PredpovedeRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/kontakt': {
+      id: '/kontakt'
+      path: '/kontakt'
+      fullPath: '/kontakt'
+      preLoaderRoute: typeof KontaktRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/hlasenia': {
@@ -552,6 +572,7 @@ const rootRouteChildren: RootRouteChildren = {
   DiskusiaRoute: DiskusiaRouteWithChildren,
   EncyklopediaRoute: EncyklopediaRouteWithChildren,
   HlaseniaRoute: HlaseniaRoute,
+  KontaktRoute: KontaktRoute,
   PredpovedeRoute: PredpovedeRoute,
   RadarRoute: RadarRoute,
   ApiPublicLegacyLoginRoute: ApiPublicLegacyLoginRoute,
