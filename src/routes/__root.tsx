@@ -14,6 +14,7 @@ import { reportLovableError } from "../lib/lovable-error-reporting";
 import { CloudLightning, Menu, LogOut, UserCircle2 } from "lucide-react";
 import { Toaster } from "sonner";
 import { supabase } from "@/integrations/supabase/client";
+import { CookieBanner } from "@/components/CookieBanner";
 
 function NotFoundComponent() {
   return (
