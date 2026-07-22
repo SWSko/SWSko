@@ -232,5 +232,22 @@ export default function ReportsMap({
         </div>
       </div>
     </div>
+      <div className="mt-2 rounded-lg border border-border/70 bg-background/85 px-3 py-2 text-[11px] sm:hidden">
+        <div className="mb-1 font-medium text-foreground/90">Typy javov</div>
+        <div className="grid grid-cols-2 gap-x-3 gap-y-1">
+          {Object.entries(JAV_STYLE).map(([name, s]) => (
+            <span key={name} className="flex items-center gap-1.5 text-muted-foreground">
+              <span
+                className="inline-flex h-4 w-4 shrink-0 items-center justify-center rounded-full text-[10px]"
+                style={{ background: s.color, boxShadow: "0 0 0 1px rgba(255,255,255,0.4)" }}
+              >
+                {s.emoji}
+              </span>
+              <span className="truncate">{name}</span>
+            </span>
+          ))}
+        </div>
+      </div>
+    </>
   );
 }
