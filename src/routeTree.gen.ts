@@ -11,13 +11,19 @@
 import { Route as rootRouteImport } from './routes/__root'
 import { Route as RadarRouteImport } from './routes/radar'
 import { Route as PredpovedeRouteImport } from './routes/predpovede'
+import { Route as PodmienkyRouteImport } from './routes/podmienky'
+import { Route as KontaktRouteImport } from './routes/kontakt'
 import { Route as HlaseniaRouteImport } from './routes/hlasenia'
+import { Route as GdprRouteImport } from './routes/gdpr'
 import { Route as EncyklopediaRouteImport } from './routes/encyklopedia'
+import { Route as DiskusiaRouteImport } from './routes/diskusia'
+import { Route as CookiesRouteImport } from './routes/cookies'
 import { Route as AuthRouteImport } from './routes/auth'
 import { Route as AktualityRouteImport } from './routes/aktuality'
 import { Route as AuthenticatedRouteRouteImport } from './routes/_authenticated/route'
 import { Route as IndexRouteImport } from './routes/index'
 import { Route as EncyklopediaSlugRouteImport } from './routes/encyklopedia.$slug'
+import { Route as DiskusiaSlugRouteImport } from './routes/diskusia.$slug'
 import { Route as AktualitySlugRouteImport } from './routes/aktuality.$slug'
 import { Route as AuthenticatedProfilRouteImport } from './routes/_authenticated/profil'
 import { Route as ApiPublicMigrateUsersRouteImport } from './routes/api/public/migrate-users'
@@ -39,14 +45,39 @@ const PredpovedeRoute = PredpovedeRouteImport.update({
   path: '/predpovede',
   getParentRoute: () => rootRouteImport,
 } as any)
+const PodmienkyRoute = PodmienkyRouteImport.update({
+  id: '/podmienky',
+  path: '/podmienky',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const KontaktRoute = KontaktRouteImport.update({
+  id: '/kontakt',
+  path: '/kontakt',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const HlaseniaRoute = HlaseniaRouteImport.update({
   id: '/hlasenia',
   path: '/hlasenia',
   getParentRoute: () => rootRouteImport,
 } as any)
+const GdprRoute = GdprRouteImport.update({
+  id: '/gdpr',
+  path: '/gdpr',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const EncyklopediaRoute = EncyklopediaRouteImport.update({
   id: '/encyklopedia',
   path: '/encyklopedia',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const DiskusiaRoute = DiskusiaRouteImport.update({
+  id: '/diskusia',
+  path: '/diskusia',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const CookiesRoute = CookiesRouteImport.update({
+  id: '/cookies',
+  path: '/cookies',
   getParentRoute: () => rootRouteImport,
 } as any)
 const AuthRoute = AuthRouteImport.update({
@@ -72,6 +103,11 @@ const EncyklopediaSlugRoute = EncyklopediaSlugRouteImport.update({
   id: '/$slug',
   path: '/$slug',
   getParentRoute: () => EncyklopediaRoute,
+} as any)
+const DiskusiaSlugRoute = DiskusiaSlugRouteImport.update({
+  id: '/$slug',
+  path: '/$slug',
+  getParentRoute: () => DiskusiaRoute,
 } as any)
 const AktualitySlugRoute = AktualitySlugRouteImport.update({
   id: '/$slug',
@@ -134,12 +170,18 @@ export interface FileRoutesByFullPath {
   '/': typeof IndexRoute
   '/aktuality': typeof AktualityRouteWithChildren
   '/auth': typeof AuthRoute
+  '/cookies': typeof CookiesRoute
+  '/diskusia': typeof DiskusiaRouteWithChildren
   '/encyklopedia': typeof EncyklopediaRouteWithChildren
+  '/gdpr': typeof GdprRoute
   '/hlasenia': typeof HlaseniaRoute
+  '/kontakt': typeof KontaktRoute
+  '/podmienky': typeof PodmienkyRoute
   '/predpovede': typeof PredpovedeRoute
   '/radar': typeof RadarRoute
   '/profil': typeof AuthenticatedProfilRoute
   '/aktuality/$slug': typeof AktualitySlugRoute
+  '/diskusia/$slug': typeof DiskusiaSlugRoute
   '/encyklopedia/$slug': typeof EncyklopediaSlugRoute
   '/admin/articles': typeof AuthenticatedAdminArticlesRouteWithChildren
   '/admin/encyklopedia': typeof AuthenticatedAdminEncyklopediaRouteWithChildren
@@ -154,12 +196,18 @@ export interface FileRoutesByTo {
   '/': typeof IndexRoute
   '/aktuality': typeof AktualityRouteWithChildren
   '/auth': typeof AuthRoute
+  '/cookies': typeof CookiesRoute
+  '/diskusia': typeof DiskusiaRouteWithChildren
   '/encyklopedia': typeof EncyklopediaRouteWithChildren
+  '/gdpr': typeof GdprRoute
   '/hlasenia': typeof HlaseniaRoute
+  '/kontakt': typeof KontaktRoute
+  '/podmienky': typeof PodmienkyRoute
   '/predpovede': typeof PredpovedeRoute
   '/radar': typeof RadarRoute
   '/profil': typeof AuthenticatedProfilRoute
   '/aktuality/$slug': typeof AktualitySlugRoute
+  '/diskusia/$slug': typeof DiskusiaSlugRoute
   '/encyklopedia/$slug': typeof EncyklopediaSlugRoute
   '/admin/articles': typeof AuthenticatedAdminArticlesRouteWithChildren
   '/admin/encyklopedia': typeof AuthenticatedAdminEncyklopediaRouteWithChildren
@@ -176,12 +224,18 @@ export interface FileRoutesById {
   '/_authenticated': typeof AuthenticatedRouteRouteWithChildren
   '/aktuality': typeof AktualityRouteWithChildren
   '/auth': typeof AuthRoute
+  '/cookies': typeof CookiesRoute
+  '/diskusia': typeof DiskusiaRouteWithChildren
   '/encyklopedia': typeof EncyklopediaRouteWithChildren
+  '/gdpr': typeof GdprRoute
   '/hlasenia': typeof HlaseniaRoute
+  '/kontakt': typeof KontaktRoute
+  '/podmienky': typeof PodmienkyRoute
   '/predpovede': typeof PredpovedeRoute
   '/radar': typeof RadarRoute
   '/_authenticated/profil': typeof AuthenticatedProfilRoute
   '/aktuality/$slug': typeof AktualitySlugRoute
+  '/diskusia/$slug': typeof DiskusiaSlugRoute
   '/encyklopedia/$slug': typeof EncyklopediaSlugRoute
   '/_authenticated/admin/articles': typeof AuthenticatedAdminArticlesRouteWithChildren
   '/_authenticated/admin/encyklopedia': typeof AuthenticatedAdminEncyklopediaRouteWithChildren
@@ -198,12 +252,18 @@ export interface FileRouteTypes {
     | '/'
     | '/aktuality'
     | '/auth'
+    | '/cookies'
+    | '/diskusia'
     | '/encyklopedia'
+    | '/gdpr'
     | '/hlasenia'
+    | '/kontakt'
+    | '/podmienky'
     | '/predpovede'
     | '/radar'
     | '/profil'
     | '/aktuality/$slug'
+    | '/diskusia/$slug'
     | '/encyklopedia/$slug'
     | '/admin/articles'
     | '/admin/encyklopedia'
@@ -218,12 +278,18 @@ export interface FileRouteTypes {
     | '/'
     | '/aktuality'
     | '/auth'
+    | '/cookies'
+    | '/diskusia'
     | '/encyklopedia'
+    | '/gdpr'
     | '/hlasenia'
+    | '/kontakt'
+    | '/podmienky'
     | '/predpovede'
     | '/radar'
     | '/profil'
     | '/aktuality/$slug'
+    | '/diskusia/$slug'
     | '/encyklopedia/$slug'
     | '/admin/articles'
     | '/admin/encyklopedia'
@@ -239,12 +305,18 @@ export interface FileRouteTypes {
     | '/_authenticated'
     | '/aktuality'
     | '/auth'
+    | '/cookies'
+    | '/diskusia'
     | '/encyklopedia'
+    | '/gdpr'
     | '/hlasenia'
+    | '/kontakt'
+    | '/podmienky'
     | '/predpovede'
     | '/radar'
     | '/_authenticated/profil'
     | '/aktuality/$slug'
+    | '/diskusia/$slug'
     | '/encyklopedia/$slug'
     | '/_authenticated/admin/articles'
     | '/_authenticated/admin/encyklopedia'
@@ -261,8 +333,13 @@ export interface RootRouteChildren {
   AuthenticatedRouteRoute: typeof AuthenticatedRouteRouteWithChildren
   AktualityRoute: typeof AktualityRouteWithChildren
   AuthRoute: typeof AuthRoute
+  CookiesRoute: typeof CookiesRoute
+  DiskusiaRoute: typeof DiskusiaRouteWithChildren
   EncyklopediaRoute: typeof EncyklopediaRouteWithChildren
+  GdprRoute: typeof GdprRoute
   HlaseniaRoute: typeof HlaseniaRoute
+  KontaktRoute: typeof KontaktRoute
+  PodmienkyRoute: typeof PodmienkyRoute
   PredpovedeRoute: typeof PredpovedeRoute
   RadarRoute: typeof RadarRoute
   ApiPublicLegacyLoginRoute: typeof ApiPublicLegacyLoginRoute
@@ -285,6 +362,20 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof PredpovedeRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/podmienky': {
+      id: '/podmienky'
+      path: '/podmienky'
+      fullPath: '/podmienky'
+      preLoaderRoute: typeof PodmienkyRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/kontakt': {
+      id: '/kontakt'
+      path: '/kontakt'
+      fullPath: '/kontakt'
+      preLoaderRoute: typeof KontaktRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/hlasenia': {
       id: '/hlasenia'
       path: '/hlasenia'
@@ -292,11 +383,32 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof HlaseniaRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/gdpr': {
+      id: '/gdpr'
+      path: '/gdpr'
+      fullPath: '/gdpr'
+      preLoaderRoute: typeof GdprRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/encyklopedia': {
       id: '/encyklopedia'
       path: '/encyklopedia'
       fullPath: '/encyklopedia'
       preLoaderRoute: typeof EncyklopediaRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/diskusia': {
+      id: '/diskusia'
+      path: '/diskusia'
+      fullPath: '/diskusia'
+      preLoaderRoute: typeof DiskusiaRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/cookies': {
+      id: '/cookies'
+      path: '/cookies'
+      fullPath: '/cookies'
+      preLoaderRoute: typeof CookiesRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/auth': {
@@ -333,6 +445,13 @@ declare module '@tanstack/react-router' {
       fullPath: '/encyklopedia/$slug'
       preLoaderRoute: typeof EncyklopediaSlugRouteImport
       parentRoute: typeof EncyklopediaRoute
+    }
+    '/diskusia/$slug': {
+      id: '/diskusia/$slug'
+      path: '/$slug'
+      fullPath: '/diskusia/$slug'
+      preLoaderRoute: typeof DiskusiaSlugRouteImport
+      parentRoute: typeof DiskusiaRoute
     }
     '/aktuality/$slug': {
       id: '/aktuality/$slug'
@@ -481,6 +600,18 @@ const AktualityRouteWithChildren = AktualityRoute._addFileChildren(
   AktualityRouteChildren,
 )
 
+interface DiskusiaRouteChildren {
+  DiskusiaSlugRoute: typeof DiskusiaSlugRoute
+}
+
+const DiskusiaRouteChildren: DiskusiaRouteChildren = {
+  DiskusiaSlugRoute: DiskusiaSlugRoute,
+}
+
+const DiskusiaRouteWithChildren = DiskusiaRoute._addFileChildren(
+  DiskusiaRouteChildren,
+)
+
 interface EncyklopediaRouteChildren {
   EncyklopediaSlugRoute: typeof EncyklopediaSlugRoute
 }
@@ -498,8 +629,13 @@ const rootRouteChildren: RootRouteChildren = {
   AuthenticatedRouteRoute: AuthenticatedRouteRouteWithChildren,
   AktualityRoute: AktualityRouteWithChildren,
   AuthRoute: AuthRoute,
+  CookiesRoute: CookiesRoute,
+  DiskusiaRoute: DiskusiaRouteWithChildren,
   EncyklopediaRoute: EncyklopediaRouteWithChildren,
+  GdprRoute: GdprRoute,
   HlaseniaRoute: HlaseniaRoute,
+  KontaktRoute: KontaktRoute,
+  PodmienkyRoute: PodmienkyRoute,
   PredpovedeRoute: PredpovedeRoute,
   RadarRoute: RadarRoute,
   ApiPublicLegacyLoginRoute: ApiPublicLegacyLoginRoute,
@@ -508,13 +644,3 @@ const rootRouteChildren: RootRouteChildren = {
 export const routeTree = rootRouteImport
   ._addFileChildren(rootRouteChildren)
   ._addFileTypes<FileRouteTypes>()
-
-import type { getRouter } from './router.tsx'
-import type { startInstance } from './start.ts'
-declare module '@tanstack/react-start' {
-  interface Register {
-    ssr: true
-    router: Awaited<ReturnType<typeof getRouter>>
-    config: Awaited<ReturnType<typeof startInstance.getOptions>>
-  }
-}

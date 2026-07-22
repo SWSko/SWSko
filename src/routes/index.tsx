@@ -7,6 +7,7 @@ import {
   UserRound,
   ArrowRight,
   MapPin,
+  MessageSquare,
 } from "lucide-react";
 
 export const Route = createFileRoute("/")({
@@ -68,6 +69,13 @@ const SECTIONS = [
     desc: "Encyklopédia javov počasia a odbornej terminológie.",
     icon: BookOpen,
     tone: "text-primary",
+  },
+  {
+    to: "/diskusia",
+    label: "Diskusia",
+    desc: "Komunitné témy o počasí, búrkach a predpovediach.",
+    icon: MessageSquare,
+    tone: "text-primary-glow",
   },
   {
     to: "/profil",
