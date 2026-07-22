@@ -5,7 +5,6 @@ import {
   Newspaper,
   BookOpen,
   UserRound,
-  Snowflake,
   ArrowRight,
   MapPin,
 } from "lucide-react";
@@ -75,13 +74,6 @@ const SECTIONS = [
     label: "Profil",
     desc: "Tvoje hlásenia, komentáre a nastavenia účtu.",
     icon: UserRound,
-    tone: "text-primary-glow",
-  },
-  {
-    to: "/radar",
-    label: "Snehová mapa",
-    desc: "Interaktívne kreslenie snehovej pokrývky (čoskoro).",
-    icon: Snowflake,
     tone: "text-primary-glow",
   },
 ] as const;
