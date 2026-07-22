@@ -192,7 +192,9 @@ function ReportForm() {
           lon: form.lon,
         },
       });
-      toast.success("Ďakujeme, hlásenie bolo pridané.");
+      toast.success("Hlásenie bolo pridané", {
+        description: "Mapa aj zoznam posledných hlásení boli obnovené.",
+      });
       setForm({
         typ_javu: JAV_TYPES[0],
         lokalita: "",
