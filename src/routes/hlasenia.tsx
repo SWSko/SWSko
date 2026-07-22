@@ -176,6 +176,10 @@ function ReportForm() {
         toast.error("Zadaj meno (aspoň 2 znaky).");
         return;
       }
+      if (form.lat == null || form.lon == null || !form.okres) {
+        toast.error("Vyber obec zo zoznamu (kliknutím na návrh).");
+        return;
+      }
 
       await createFn({
         data: {
@@ -194,7 +198,7 @@ function ReportForm() {
         lokalita: "",
         okres: "",
         text_hlasenia: "",
-        author_name: form.author_name,
+        author_name: "",
         lat: null,
         lon: null,
       });
