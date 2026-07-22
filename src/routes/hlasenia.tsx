@@ -156,12 +156,13 @@ function ReportForm() {
 
   async function onSubmit(e: React.FormEvent) {
     e.preventDefault();
-    if (submitting) return;
+    if (isSubmittingRef.current) return;
     if (form.lokalita.trim().length < 2) {
       toast.error("Zadaj lokalitu (aspoň 2 znaky).");
       return;
     }
 
+    isSubmittingRef.current = true;
     setSubmitting(true);
     try {
       // If signed in, backend will still store as anonymous unless we pass author_id.
