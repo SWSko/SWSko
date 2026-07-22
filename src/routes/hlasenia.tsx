@@ -176,10 +176,14 @@ function ReportForm() {
 
       if (displayName.trim().length < 2) {
         toast.error("Zadaj meno (aspoň 2 znaky).");
+        isSubmittingRef.current = false;
+        setSubmitting(false);
         return;
       }
       if (form.lat == null || form.lon == null || !form.okres) {
         toast.error("Vyber obec zo zoznamu (kliknutím na návrh).");
+        isSubmittingRef.current = false;
+        setSubmitting(false);
         return;
       }
 
