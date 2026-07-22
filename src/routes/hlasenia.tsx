@@ -1,7 +1,7 @@
 import { createFileRoute, ClientOnly } from "@tanstack/react-router";
 import { useServerFn } from "@tanstack/react-start";
 import { useSuspenseQuery, useQueryClient, queryOptions } from "@tanstack/react-query";
-import { lazy, Suspense, useState } from "react";
+import { lazy, Suspense, useMemo, useState } from "react";
 import {
   listReports,
   listReportsByOkres,
@@ -16,6 +16,8 @@ import { Label } from "@/components/ui/label";
 import { toast } from "sonner";
 import { MapPin, Loader2, Send } from "lucide-react";
 import ObecAutocomplete from "@/components/ObecAutocomplete";
+import { JAV_STYLE, JAV_TYPES, styleForJav } from "@/lib/jav-style";
+import { Filter } from "lucide-react";
 
 const ReportsMap = lazy(() => import("@/components/ReportsMap"));
 
@@ -60,20 +62,6 @@ export const Route = createFileRoute("/hlasenia")({
   notFoundComponent: () => null,
 });
 
-const JAV_TYPES = [
-  "Búrka",
-  "Krupobitie",
-  "Silný vietor",
-  "Prívalový dážď",
-  "Záplava",
-  "Blesk / bleskový výboj",
-  "Sneženie",
-  "Poľadovica",
-  "Tornádo / húľava",
-  "Hmla",
-  "Iné",
-];
-
 function MapFallback() {
   return (
     <div className="flex aspect-[2/1] w-full items-center justify-center rounded-xl border border-border bg-card/40">
@@ -85,8 +73,29 @@ function MapFallback() {
 function ReportsPage() {
   const listFn = useServerFn(listReports);
   const countsFn = useServerFn(listReportsByOkres);
-  const { data: reports } = useSuspenseQuery(reportsQuery(() => listFn()));
-  const { data: okresCounts } = useSuspenseQuery(okresCountsQuery(() => countsFn()));
+  const { data: reports } = useSuspenseQuery({
+    ...reportsQuery(() => listFn()),
+    refetchInterval: 60_000,
+  });
+  const { data: okresCounts } = useSuspenseQuery({
+    ...okresCountsQuery(() => countsFn()),
+    refetchInterval: 60_000,
+  });
+
+  const [activeTypes, setActiveTypes] = useState<Set<string>>(new Set());
+  const filtered = useMemo(() => {
+    if (activeTypes.size === 0) return reports;
+    return reports.filter((r) => activeTypes.has(r.typ_javu));
+  }, [reports, activeTypes]);
+  const filteredCounts = useMemo(() => {
+    if (activeTypes.size === 0) return okresCounts;
+    const m: Record<string, number> = {};
+    for (const r of filtered) {
+      if (!r.okres) continue;
+      m[r.okres] = (m[r.okres] ?? 0) + 1;
+    }
+    return m;
+  }, [filtered, okresCounts, activeTypes]);
 
   return (
     <div className="mx-auto w-full max-w-7xl px-4 py-10 sm:px-6 sm:py-14">
@@ -106,13 +115,25 @@ function ReportsPage() {
 
       <ClientOnly fallback={<MapFallback />}>
         <Suspense fallback={<MapFallback />}>
-          <ReportsMap reports={reports} okresCounts={okresCounts} />
+          <ReportsMap reports={filtered} okresCounts={filteredCounts} />
         </Suspense>
       </ClientOnly>
 
       <div className="mt-8 grid gap-8 lg:grid-cols-[1fr_1.2fr]">
         <ReportForm />
-        <RecentList reports={reports} />
+        <RecentList
+          reports={filtered}
+          activeTypes={activeTypes}
+          onToggleType={(t) =>
+            setActiveTypes((prev) => {
+              const next = new Set(prev);
+              if (next.has(t)) next.delete(t);
+              else next.add(t);
+              return next;
+            })
+          }
+          onClear={() => setActiveTypes(new Set())}
+        />
       </div>
     </div>
   );
@@ -279,21 +300,100 @@ function ReportForm() {
   );
 }
 
-function RecentList({ reports }: { reports: Report[] }) {
+function RecentList({
+  reports,
+  activeTypes,
+  onToggleType,
+  onClear,
+}: {
+  reports: Report[];
+  activeTypes: Set<string>;
+  onToggleType: (t: string) => void;
+  onClear: () => void;
+}) {
+  const [open, setOpen] = useState(false);
   return (
     <div className="rounded-xl border border-border bg-card/60 p-5 sm:p-6">
-      <h2 className="mb-4 text-lg font-semibold">Posledné hlásenia</h2>
+      <div className="mb-4 flex items-center justify-between gap-3">
+        <h2 className="text-lg font-semibold">Posledné hlásenia</h2>
+        <Button
+          type="button"
+          variant="outline"
+          size="sm"
+          onClick={() => setOpen((v) => !v)}
+        >
+          <Filter className="mr-2 h-4 w-4" />
+          {open ? "Skryť filtre" : "Zobraziť filtre"}
+          {activeTypes.size > 0 && (
+            <span className="ml-2 rounded-full bg-primary/20 px-2 text-xs text-primary">
+              {activeTypes.size}
+            </span>
+          )}
+        </Button>
+      </div>
+      {open && (
+        <div className="mb-4 rounded-lg border border-border/60 bg-background/40 p-3">
+          <div className="mb-2 flex items-center justify-between">
+            <span className="text-xs text-muted-foreground">Filtruj podľa typu javu</span>
+            {activeTypes.size > 0 && (
+              <button
+                type="button"
+                className="text-xs text-primary hover:underline"
+                onClick={onClear}
+              >
+                Zrušiť
+              </button>
+            )}
+          </div>
+          <div className="flex flex-wrap gap-1.5">
+            {JAV_TYPES.map((t) => {
+              const s = JAV_STYLE[t];
+              const on = activeTypes.has(t);
+              return (
+                <button
+                  key={t}
+                  type="button"
+                  onClick={() => onToggleType(t)}
+                  className="inline-flex items-center gap-1.5 rounded-full border px-2.5 py-1 text-xs transition"
+                  style={{
+                    borderColor: on ? s.color : "hsl(var(--border))",
+                    background: on ? `${s.color}22` : "transparent",
+                    color: on ? "hsl(var(--foreground))" : "hsl(var(--muted-foreground))",
+                  }}
+                >
+                  <span
+                    className="inline-flex h-4 w-4 items-center justify-center rounded-full text-[10px]"
+                    style={{ background: s.color }}
+                  >
+                    {s.emoji}
+                  </span>
+                  {t}
+                </button>
+              );
+            })}
+          </div>
+        </div>
+      )}
       {reports.length === 0 ? (
         <p className="text-sm text-muted-foreground">Zatiaľ neboli pridané žiadne hlásenia.</p>
       ) : (
         <ul className="max-h-[600px] space-y-3 overflow-y-auto pr-1">
-          {reports.slice(0, 30).map((r) => (
+          {reports.slice(0, 30).map((r) => {
+            const s = styleForJav(r.typ_javu);
+            return (
             <li
               key={r.id}
               className="rounded-lg border border-border/60 bg-background/50 p-3 text-sm"
+              style={{ borderLeft: `4px solid ${s.color}` }}
             >
               <div className="flex flex-wrap items-baseline justify-between gap-2">
-                <strong className="text-foreground">{r.typ_javu}</strong>
+                <strong
+                  className="inline-flex items-center gap-1.5 rounded-full px-2 py-0.5 text-xs font-semibold"
+                  style={{ background: `${s.color}22`, color: s.color }}
+                >
+                  <span>{s.emoji}</span>
+                  {r.typ_javu}
+                </strong>
                 <time className="text-xs text-muted-foreground">
                   {new Date(r.created_at).toLocaleString("sk-SK", {
                     dateStyle: "short",
@@ -312,7 +412,8 @@ function RecentList({ reports }: { reports: Report[] }) {
                 — {r.author_name ?? "Anonym"}
               </div>
             </li>
-          ))}
+            );
+          })}
         </ul>
       )}
     </div>
