@@ -111,6 +111,7 @@ export type Database = {
           content: string
           created_at: string
           id: string
+          parent_id: string | null
           topic_id: string
           updated_at: string
           user_id: string
@@ -119,6 +120,7 @@ export type Database = {
           content: string
           created_at?: string
           id?: string
+          parent_id?: string | null
           topic_id: string
           updated_at?: string
           user_id: string
@@ -127,11 +129,19 @@ export type Database = {
           content?: string
           created_at?: string
           id?: string
+          parent_id?: string | null
           topic_id?: string
           updated_at?: string
           user_id?: string
         }
         Relationships: [
+          {
+            foreignKeyName: "discussion_posts_parent_id_fkey"
+            columns: ["parent_id"]
+            isOneToOne: false
+            referencedRelation: "discussion_posts"
+            referencedColumns: ["id"]
+          },
           {
             foreignKeyName: "discussion_posts_topic_id_fkey"
             columns: ["topic_id"]

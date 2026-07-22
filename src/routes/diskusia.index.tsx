@@ -27,6 +27,8 @@ type Topic = {
   created_at: string;
 };
 
+type TopicWithCount = Topic & { postCount: number };
+
 function slugify(s: string) {
   const map: Record<string, string> = { á:"a",ä:"a",č:"c",ď:"d",é:"e",í:"i",ĺ:"l",ľ:"l",ň:"n",ó:"o",ô:"o",ŕ:"r",š:"s",ť:"t",ú:"u",ý:"y",ž:"z" };
   return s.toLowerCase().split("").map(c => map[c] ?? c).join("")
@@ -34,7 +36,7 @@ function slugify(s: string) {
 }
 
 function DiscussionList() {
-  const [topics, setTopics] = useState<Topic[]>([]);
+  const [topics, setTopics] = useState<TopicWithCount[]>([]);
   const [loading, setLoading] = useState(true);
   const [email, setEmail] = useState<string | null>(null);
   const [showForm, setShowForm] = useState(false);
@@ -45,7 +47,17 @@ function DiscussionList() {
   async function load() {
     setLoading(true);
     const { data } = await supabase.from("discussion_topics").select("*").order("created_at", { ascending: false });
-    setTopics((data ?? []) as Topic[]);
+    const rows = (data ?? []) as Topic[];
+    const counts = await Promise.all(
+      rows.map(async (t) => {
+        const { count } = await supabase
+          .from("discussion_posts")
+          .select("id", { count: "exact", head: true })
+          .eq("topic_id", t.id);
+        return { ...t, postCount: count ?? 0 };
+      })
+    );
+    setTopics(counts);
     setLoading(false);
   }
 
@@ -78,7 +90,16 @@ function DiscussionList() {
       <div className="mb-8 flex flex-wrap items-end justify-between gap-4">
         <div>
           <h1 className="text-3xl font-bold tracking-tight sm:text-4xl">Diskusia</h1>
-          <p className="mt-2 text-sm text-muted-foreground">Komunitné témy o počasí, búrkach a predpovediach.</p>
+          <p className="mt-2 text-sm text-muted-foreground">
+            Komunitné témy o počasí, búrkach a predpovediach.
+            {!loading && (
+              <span className="ml-1">
+                · {topics.length} {topics.length === 1 ? "vlákno" : topics.length >= 2 && topics.length <= 4 ? "vlákna" : "vlákien"}
+                {" · "}
+                {topics.reduce((s, t) => s + t.postCount, 0)} príspevkov
+              </span>
+            )}
+          </p>
         </div>
         {email ? (
           <Button onClick={() => setShowForm(v => !v)} className="gap-2">
@@ -116,10 +137,15 @@ function DiscussionList() {
                 <div className="mt-0.5 inline-flex h-10 w-10 shrink-0 items-center justify-center rounded-lg bg-accent text-primary">
                   <MessageSquare className="h-5 w-5" />
                 </div>
-                <div className="min-w-0">
+                <div className="min-w-0 flex-1">
                   <h2 className="text-base font-semibold text-foreground group-hover:text-primary">{t.title}</h2>
                   {t.description && <p className="mt-1 text-sm text-muted-foreground line-clamp-2">{t.description}</p>}
-                  <p className="mt-2 text-xs text-muted-foreground">{new Date(t.created_at).toLocaleDateString("sk-SK")}</p>
+                  <p className="mt-2 text-xs text-muted-foreground">
+                    {new Date(t.created_at).toLocaleDateString("sk-SK")} · {t.postCount} {t.postCount === 1 ? "príspevok" : t.postCount >= 2 && t.postCount <= 4 ? "príspevky" : "príspevkov"}
+                  </p>
+                </div>
+                <div className="shrink-0 self-center rounded-lg bg-accent px-3 py-1.5 text-sm font-semibold text-primary">
+                  {t.postCount}
                 </div>
               </Link>
             </li>
