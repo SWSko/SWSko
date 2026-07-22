@@ -1,7 +1,7 @@
 import { createFileRoute, ClientOnly } from "@tanstack/react-router";
 import { useServerFn } from "@tanstack/react-start";
 import { useSuspenseQuery, useQueryClient, queryOptions } from "@tanstack/react-query";
-import { lazy, Suspense, useMemo, useState } from "react";
+import { lazy, Suspense, useMemo, useRef, useState } from "react";
 import {
   listReports,
   listReportsByOkres,
@@ -143,6 +143,7 @@ function ReportForm() {
   const qc = useQueryClient();
   const createFn = useServerFn(createReport);
   const [submitting, setSubmitting] = useState(false);
+  const isSubmittingRef = useRef(false);
   const [form, setForm] = useState({
     typ_javu: JAV_TYPES[0],
     lokalita: "",
@@ -155,12 +156,13 @@ function ReportForm() {
 
   async function onSubmit(e: React.FormEvent) {
     e.preventDefault();
-    if (submitting) return;
+    if (isSubmittingRef.current) return;
     if (form.lokalita.trim().length < 2) {
       toast.error("Zadaj lokalitu (aspoň 2 znaky).");
       return;
     }
 
+    isSubmittingRef.current = true;
     setSubmitting(true);
     try {
       // If signed in, backend will still store as anonymous unless we pass author_id.
@@ -174,10 +176,14 @@ function ReportForm() {
 
       if (displayName.trim().length < 2) {
         toast.error("Zadaj meno (aspoň 2 znaky).");
+        isSubmittingRef.current = false;
+        setSubmitting(false);
         return;
       }
       if (form.lat == null || form.lon == null || !form.okres) {
         toast.error("Vyber obec zo zoznamu (kliknutím na návrh).");
+        isSubmittingRef.current = false;
+        setSubmitting(false);
         return;
       }
 
@@ -211,6 +217,7 @@ function ReportForm() {
     } catch (err) {
       toast.error(err instanceof Error ? err.message : "Nepodarilo sa uložiť hlásenie.");
     } finally {
+      isSubmittingRef.current = false;
       setSubmitting(false);
     }
   }
@@ -218,6 +225,7 @@ function ReportForm() {
   return (
     <form
       onSubmit={onSubmit}
+      aria-busy={submitting}
       className="space-y-4 rounded-xl border border-border bg-card/60 p-5 sm:p-6"
     >
       <h2 className="text-lg font-semibold">Pridať hlásenie</h2>
@@ -229,7 +237,8 @@ function ReportForm() {
           <Label htmlFor="typ">Typ javu</Label>
           <select
             id="typ"
-            className="mt-1 h-10 w-full rounded-md border border-border bg-background px-3 text-sm"
+            disabled={submitting}
+            className="mt-1 h-10 w-full rounded-md border border-border bg-background px-3 text-sm disabled:cursor-not-allowed disabled:opacity-60"
             value={form.typ_javu}
             onChange={(e) => setForm({ ...form, typ_javu: e.target.value })}
           >
@@ -251,6 +260,7 @@ function ReportForm() {
             }
             placeholder="Začni písať obec/mesto…"
             required
+            disabled={submitting}
           />
           <p className="mt-1 text-xs text-muted-foreground">
             Vyber obec zo zoznamu — okres sa doplní automaticky.
@@ -261,6 +271,7 @@ function ReportForm() {
           <Input
             id="okres"
             value={form.okres}
+            disabled={submitting}
             onChange={(e) => setForm({ ...form, okres: e.target.value })}
             placeholder="napr. Košice I"
             maxLength={80}
@@ -272,6 +283,7 @@ function ReportForm() {
           <Input
             id="meno"
             value={form.author_name}
+            disabled={submitting}
             onChange={(e) => setForm({ ...form, author_name: e.target.value })}
             placeholder="napr. Peter"
             maxLength={60}
@@ -283,6 +295,7 @@ function ReportForm() {
         <Textarea
           id="text"
           value={form.text_hlasenia}
+          disabled={submitting}
           onChange={(e) => setForm({ ...form, text_hlasenia: e.target.value })}
           rows={4}
           maxLength={2000}

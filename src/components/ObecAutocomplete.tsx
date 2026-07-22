@@ -20,6 +20,7 @@ export default function ObecAutocomplete({
   id,
   placeholder,
   required,
+  disabled,
 }: {
   value: string;
   onChange: (v: string) => void;
@@ -27,6 +28,7 @@ export default function ObecAutocomplete({
   id?: string;
   placeholder?: string;
   required?: boolean;
+  disabled?: boolean;
 }) {
   const [obce, setObce] = useState<Obec[]>(() => cache ?? []);
   const [open, setOpen] = useState(false);
@@ -84,14 +86,16 @@ export default function ObecAutocomplete({
       <Input
         id={id}
         value={value}
+        disabled={disabled}
         onChange={(e) => {
+          if (disabled) return;
           onChange(e.target.value);
           setOpen(true);
           setActive(0);
         }}
-        onFocus={() => setOpen(true)}
+        onFocus={() => !disabled && setOpen(true)}
         onKeyDown={(e) => {
-          if (!open || suggestions.length === 0) return;
+          if (disabled || !open || suggestions.length === 0) return;
           if (e.key === "ArrowDown") {
             e.preventDefault();
             setActive((i) => Math.min(i + 1, suggestions.length - 1));
