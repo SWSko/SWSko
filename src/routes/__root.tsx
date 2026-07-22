@@ -12,6 +12,7 @@ import { useEffect, useState, type ReactNode } from "react";
 import appCss from "../styles.css?url";
 import { reportLovableError } from "../lib/lovable-error-reporting";
 import { CloudLightning, Menu, LogOut, UserCircle2 } from "lucide-react";
+import { Toaster } from "sonner";
 import { supabase } from "@/integrations/supabase/client";
 
 function NotFoundComponent() {
@@ -161,6 +162,7 @@ function RootComponent() {
         </main>
         <SiteFooter />
       </div>
+      <Toaster richColors position="top-right" />
     </QueryClientProvider>
   );
 }
