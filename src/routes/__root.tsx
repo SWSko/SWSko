@@ -11,7 +11,8 @@ import { useEffect, useState, type ReactNode } from "react";
 
 import appCss from "../styles.css?url";
 import { reportLovableError } from "../lib/lovable-error-reporting";
-import { CloudLightning, Menu, LogOut, UserCircle2 } from "lucide-react";
+import { Menu, LogOut, UserCircle2 } from "lucide-react";
+import logoAsset from "@/assets/logo.png.asset.json";
 import { Toaster } from "sonner";
 import { supabase } from "@/integrations/supabase/client";
 import { CookieBanner } from "@/components/CookieBanner";
@@ -113,7 +114,7 @@ export const Route = createRootRouteWithContext<{ queryClient: QueryClient }>()(
         rel: "stylesheet",
         href: "https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap",
       },
-      { rel: "icon", href: "/favicon.ico", type: "image/x-icon" },
+      { rel: "icon", href: logoAsset.url, type: "image/png" },
     ],
   }),
   shellComponent: RootShell,
@@ -203,9 +204,11 @@ function SiteHeader() {
     <header className="sticky top-0 z-40 border-b border-border/60 bg-background/80 backdrop-blur-md">
       <div className="mx-auto flex h-16 w-full max-w-7xl items-center justify-between px-4 sm:px-6">
         <Link to="/" className="flex items-center gap-2 group">
-          <span className="inline-flex h-9 w-9 items-center justify-center rounded-lg bg-gradient-primary shadow-glow">
-            <CloudLightning className="h-5 w-5 text-primary-foreground" />
-          </span>
+          <img
+            src={logoAsset.url}
+            alt="Severe Weather Slovakia"
+            className="h-9 w-auto"
+          />
           <span className="text-sm font-bold tracking-tight">
             Severe Weather Slovakia
           </span>
@@ -324,9 +327,11 @@ function SiteFooter() {
       <div className="mx-auto grid w-full max-w-7xl gap-8 px-4 py-10 sm:px-6 md:grid-cols-4">
         <div>
           <div className="flex items-center gap-2">
-            <span className="inline-flex h-8 w-8 items-center justify-center rounded-lg bg-gradient-primary shadow-glow">
-              <CloudLightning className="h-4 w-4 text-primary-foreground" />
-            </span>
+            <img
+              src={logoAsset.url}
+              alt="Severe Weather Slovakia"
+              className="h-8 w-auto"
+            />
             <span className="text-sm font-bold">Severe Weather Slovakia</span>
           </div>
           <p className="mt-3 text-xs text-muted-foreground">
@@ -356,7 +361,7 @@ function SiteFooter() {
         <div>
           <h4 className="mb-3 text-xs font-semibold uppercase tracking-wider text-foreground">Kontakt</h4>
           <ul className="space-y-1.5 text-xs text-muted-foreground">
-            <li>info@severeweather.sk</li>
+            <li>info@swsko.sk</li>
             <li>Slovensko</li>
           </ul>
         </div>
