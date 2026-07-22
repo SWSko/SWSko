@@ -167,6 +167,7 @@ export default function ReportsMap({
   const withCoords = reports.filter((r) => r.lat != null && r.lon != null);
 
   return (
+    <>
     <div className="relative w-full overflow-hidden rounded-xl border border-border bg-[#0b1015] aspect-[2/1]">
       <MapContainer
         center={[48.7, 19.7]}
