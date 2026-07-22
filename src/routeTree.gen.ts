@@ -14,6 +14,7 @@ import { Route as PredpovedeRouteImport } from './routes/predpovede'
 import { Route as PodmienkyRouteImport } from './routes/podmienky'
 import { Route as KontaktRouteImport } from './routes/kontakt'
 import { Route as HlaseniaRouteImport } from './routes/hlasenia'
+import { Route as GdprRouteImport } from './routes/gdpr'
 import { Route as EncyklopediaRouteImport } from './routes/encyklopedia'
 import { Route as DiskusiaRouteImport } from './routes/diskusia'
 import { Route as CookiesRouteImport } from './routes/cookies'
@@ -57,6 +58,11 @@ const KontaktRoute = KontaktRouteImport.update({
 const HlaseniaRoute = HlaseniaRouteImport.update({
   id: '/hlasenia',
   path: '/hlasenia',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const GdprRoute = GdprRouteImport.update({
+  id: '/gdpr',
+  path: '/gdpr',
   getParentRoute: () => rootRouteImport,
 } as any)
 const EncyklopediaRoute = EncyklopediaRouteImport.update({
@@ -167,6 +173,7 @@ export interface FileRoutesByFullPath {
   '/cookies': typeof CookiesRoute
   '/diskusia': typeof DiskusiaRouteWithChildren
   '/encyklopedia': typeof EncyklopediaRouteWithChildren
+  '/gdpr': typeof GdprRoute
   '/hlasenia': typeof HlaseniaRoute
   '/kontakt': typeof KontaktRoute
   '/podmienky': typeof PodmienkyRoute
@@ -192,6 +199,7 @@ export interface FileRoutesByTo {
   '/cookies': typeof CookiesRoute
   '/diskusia': typeof DiskusiaRouteWithChildren
   '/encyklopedia': typeof EncyklopediaRouteWithChildren
+  '/gdpr': typeof GdprRoute
   '/hlasenia': typeof HlaseniaRoute
   '/kontakt': typeof KontaktRoute
   '/podmienky': typeof PodmienkyRoute
@@ -219,6 +227,7 @@ export interface FileRoutesById {
   '/cookies': typeof CookiesRoute
   '/diskusia': typeof DiskusiaRouteWithChildren
   '/encyklopedia': typeof EncyklopediaRouteWithChildren
+  '/gdpr': typeof GdprRoute
   '/hlasenia': typeof HlaseniaRoute
   '/kontakt': typeof KontaktRoute
   '/podmienky': typeof PodmienkyRoute
@@ -246,6 +255,7 @@ export interface FileRouteTypes {
     | '/cookies'
     | '/diskusia'
     | '/encyklopedia'
+    | '/gdpr'
     | '/hlasenia'
     | '/kontakt'
     | '/podmienky'
@@ -271,6 +281,7 @@ export interface FileRouteTypes {
     | '/cookies'
     | '/diskusia'
     | '/encyklopedia'
+    | '/gdpr'
     | '/hlasenia'
     | '/kontakt'
     | '/podmienky'
@@ -297,6 +308,7 @@ export interface FileRouteTypes {
     | '/cookies'
     | '/diskusia'
     | '/encyklopedia'
+    | '/gdpr'
     | '/hlasenia'
     | '/kontakt'
     | '/podmienky'
@@ -324,6 +336,7 @@ export interface RootRouteChildren {
   CookiesRoute: typeof CookiesRoute
   DiskusiaRoute: typeof DiskusiaRouteWithChildren
   EncyklopediaRoute: typeof EncyklopediaRouteWithChildren
+  GdprRoute: typeof GdprRoute
   HlaseniaRoute: typeof HlaseniaRoute
   KontaktRoute: typeof KontaktRoute
   PodmienkyRoute: typeof PodmienkyRoute
@@ -368,6 +381,13 @@ declare module '@tanstack/react-router' {
       path: '/hlasenia'
       fullPath: '/hlasenia'
       preLoaderRoute: typeof HlaseniaRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/gdpr': {
+      id: '/gdpr'
+      path: '/gdpr'
+      fullPath: '/gdpr'
+      preLoaderRoute: typeof GdprRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/encyklopedia': {
@@ -612,6 +632,7 @@ const rootRouteChildren: RootRouteChildren = {
   CookiesRoute: CookiesRoute,
   DiskusiaRoute: DiskusiaRouteWithChildren,
   EncyklopediaRoute: EncyklopediaRouteWithChildren,
+  GdprRoute: GdprRoute,
   HlaseniaRoute: HlaseniaRoute,
   KontaktRoute: KontaktRoute,
   PodmienkyRoute: PodmienkyRoute,
