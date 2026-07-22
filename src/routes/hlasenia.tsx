@@ -14,10 +14,17 @@ import { Input } from "@/components/ui/input";
 import { Textarea } from "@/components/ui/textarea";
 import { Label } from "@/components/ui/label";
 import { toast } from "sonner";
-import { MapPin, Loader2, Send } from "lucide-react";
+import { MapPin, Loader2, Send, Plus } from "lucide-react";
 import ObecAutocomplete from "@/components/ObecAutocomplete";
 import { JAV_STYLE, JAV_TYPES, styleForJav } from "@/lib/jav-style";
 import { Filter } from "lucide-react";
+import {
+  Dialog,
+  DialogContent,
+  DialogHeader,
+  DialogTitle,
+  DialogDescription,
+} from "@/components/ui/dialog";
 
 const ReportsMap = lazy(() => import("@/components/ReportsMap"));
 
@@ -83,6 +90,7 @@ function ReportsPage() {
   });
 
   const [activeTypes, setActiveTypes] = useState<Set<string>>(new Set());
+  const [formOpen, setFormOpen] = useState(false);
   const filtered = useMemo(() => {
     if (activeTypes.size === 0) return reports;
     return reports.filter((r) => activeTypes.has(r.typ_javu));
@@ -119,8 +127,7 @@ function ReportsPage() {
         </Suspense>
       </ClientOnly>
 
-      <div className="mt-8 grid gap-8 lg:grid-cols-[1fr_1.2fr]">
-        <ReportForm />
+      <div className="mt-8">
         <RecentList
           reports={filtered}
           activeTypes={activeTypes}
@@ -135,11 +142,32 @@ function ReportsPage() {
           onClear={() => setActiveTypes(new Set())}
         />
       </div>
+
+      <button
+        type="button"
+        onClick={() => setFormOpen(true)}
+        aria-label="Pridať hlásenie"
+        className="fixed bottom-6 right-6 z-40 inline-flex h-14 w-14 items-center justify-center rounded-full bg-gradient-primary text-primary-foreground shadow-glow transition hover:scale-105 active:scale-95 sm:h-16 sm:w-16"
+      >
+        <Plus className="h-7 w-7" />
+      </button>
+
+      <Dialog open={formOpen} onOpenChange={setFormOpen}>
+        <DialogContent className="max-h-[90vh] overflow-y-auto sm:max-w-2xl">
+          <DialogHeader>
+            <DialogTitle>Pridať hlásenie</DialogTitle>
+            <DialogDescription>
+              Hlásiť môže ktokoľvek. Ak nie si prihlásený, uveď svoje meno.
+            </DialogDescription>
+          </DialogHeader>
+          <ReportForm onSuccess={() => setFormOpen(false)} />
+        </DialogContent>
+      </Dialog>
     </div>
   );
 }
 
-function ReportForm() {
+function ReportForm({ onSuccess }: { onSuccess?: () => void }) {
   const qc = useQueryClient();
   const createFn = useServerFn(createReport);
   const [submitting, setSubmitting] = useState(false);
@@ -214,6 +242,7 @@ function ReportForm() {
         qc.invalidateQueries({ queryKey: ["reports", "list"] }),
         qc.invalidateQueries({ queryKey: ["reports", "okres-counts"] }),
       ]);
+      onSuccess?.();
     } catch (err) {
       toast.error(err instanceof Error ? err.message : "Nepodarilo sa uložiť hlásenie.");
     } finally {
@@ -226,12 +255,8 @@ function ReportForm() {
     <form
       onSubmit={onSubmit}
       aria-busy={submitting}
-      className="space-y-4 rounded-xl border border-border bg-card/60 p-5 sm:p-6"
+      className="space-y-4"
     >
-      <h2 className="text-lg font-semibold">Pridať hlásenie</h2>
-      <p className="text-xs text-muted-foreground">
-        Hlásiť môže ktokoľvek. Ak nie si prihlásený, uveď svoje meno.
-      </p>
       <div className="grid gap-4 sm:grid-cols-2">
         <div>
           <Label htmlFor="typ">Typ javu</Label>
