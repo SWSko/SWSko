@@ -1,87 +1,85 @@
-Plán importu dát z pôvodnej MySQL databázy do novej Lovable Cloud aplikácie
+# Čo by som ešte doplnil / vylepšil
 
-Cieľ: Preniesť dáta zo súboru `swsko.sql` do existujúcich a nových tabuliek v Supabase, pričom sa zachovajú pôvodné heslá a čo najviac obsahu.
+Nižšie je zoznam vecí, ktoré buď boli v pôvodnom kóde a ešte sme ich neurobili, alebo by moderná verzia mala mať navyše. Rozdelené podľa priority – vyberieš si, čo ideme robiť.
 
-Fáza 1 – Príprava a analýza dát
-- Preskúmať úplný obsah dumpu: zoznam všetkých tabuliek, vzťahy, kľúče, enumy.
-- Namapovať staré tabuľky na nové schémy:
-  - `aktuality` → `articles`
-  - `swskopedia_articles` → `encyclopedia_entries`
-  - `predpovede_pocasia` → `forecasts` (transformácia JSON štruktúry)
-  - `pouzivatelia` → `auth.users` + `profiles` + `user_roles`
-  - `hlasenia` → nová tabuľka `reports`
-  - `diskusne_temy`, `diskusne_odpovede`, `chat_spravy` → odložiť na neskôr
-  - `meteostanice`, `meteostanice_merania` → odložiť na neskôr
-- Vytvoriť skript, ktorý dump prečíta a pripraví dáta na vloženie.
+## 1. Používateľské účty a profily (chýbajúce kúsky z pôvodnej verzie)
 
-Fáza 2 – Doplnenie schémy
-- Vytvoriť novú tabuľku `reports` pre hlásenia:
-  - id, created_at, updated_at
-  - typ_javu (enum), lokalita, text, obrazok_url, lat, lon
-  - author_id (FK na auth.users), author_name (prechodný záložný názov)
-  - upvotes, downvotes
-- Pridať GRANTy a RLS politiky (verejnosť číta publikované, písať iba vlastník/admin).
-- Upraviť existujúcu tabuľku `profiles` (alebo vytvoriť pomocné polia) pre:
-  - `legacy_id` (pôvodné ID používateľa z MySQL)
-  - `legacy_password_hash` (dočasné uloženie bcrypt hesla)
-  - `domaci_okres`, `domaca_obec`, `notification_preferences`, `report_count`
-- Upraviť `forecasts` tak, aby zvládla JSON štruktúru z pôvodnej `predpovede_pocasia`.
+- **Verejný profil pozorovateľa** – stránka `/profil/<meno>` so štatistikou (počet hlásení, posledné hlásenia, mapa jeho aktivít, dátum registrácie).
+- **Rebríček TOP pozorovateľov** – kto poslal najviac hlásení za týždeň / mesiac / rok. V pôvodnom webe to bol silný motivačný prvok.
+- **Avatar + krátke bio**, prípadne okres, z ktorého človek zvyčajne hlási.
+- **Notifikácie / história** – zoznam mojich hlásení + možnosť ich vymazať.
 
-Fáza 3 – Import článkov, encyklopédie a predpovedí
-- Extrahovať dáta z `aktuality` a vložiť ich do `articles`:
-  - nadpis → title
-  - text_aktualita → content
-  - obrazok_url → image_url (s prefixom z pôvodnej domény, ak bude dostupný)
-  - autor → author_name
-  - cas_pridania → created_at
-  - kategoria → category / slug
-  - slug vygenerovať, ak je NULL
-- Extrahovať dáta zo `swskopedia_articles` do `encyclopedia_entries`.
-- Extrahovať dáta z `predpovede_pocasia` do `forecasts`:
-  - Rozparsovať JSON, uložiť title, text, image, author, detaily.
-  - Zjednodušiť na jeden záznam = jedna predpoveď.
-- Skontrolovať, že import prebehol správne pomocou read_query.
+## 2. Hlásenia – vylepšenia
 
-Fáza 4 – Import používateľov a migrácia hesiel
-- Pre každého používateľa z `pouzivatelia`:
-  - Vytvoriť záznam v `auth.users` cez `supabaseAdmin.auth.admin.createUser()` s:
-    - email, email_confirmed: true
-    - dočasným heslom (random, ktoré používateľ nevie)
-  - Vytvoriť záznam v `profiles` s pôvodným menom, okresom, obcou, štatistikami a `legacy_id`.
-  - Dočasne uložiť pôvodný bcrypt hash do `profiles.legacy_password_hash` (bezpečne, server-side only).
-  - Používateľom s `je_admin = 1` prideliť rolu `admin` do `user_roles`.
-- Implementovať prechodný prihlasovací mechanizmus:
-  - Pri prihlásení server funkcia najprv skontroluje, či používateľ má `legacy_password_hash`.
-  - Ak áno, overí zadané heslo proti pôvodnému bcrypt hashu pomocou čistej JS knižnice `bcryptjs` (funguje v edge Workers).
-  - Ak heslo sedí, aktualizuje sa Supabase heslo na zadané heslo a vymaže `legacy_password_hash`.
-  - Následne sa používateľ prihlási normálne cez Supabase Auth.
-- Týmto spôsobom používatelia prejdú na nový systém bez toho, aby si museli resetovať heslo.
+- **Fotky k hláseniu** (bucket v backende už vieme používať) – 1–3 obrázky priamo z mobilu.
+- **Intenzita javu** (slabá / silná / extrémna) a **presný čas javu** (nie iba čas nahlásenia).
+- **Verifikácia adminom** – hlásenia od overených pozorovateľov by sa vizuálne líšili (odznak).
+- **Archív hlásení** – po 45 min miznú z mapy, ale ostali by v archíve s filtrom podľa dátumu a javu (užitočné pre spätnú analýzu búrok).
+- **Zdieľanie hlásenia** – OG image s mapou a údajmi pre Facebook / X.
 
-Fáza 5 – Import hlásení (reports)
-- Vytvoriť mapovanie `autor_id` (MySQL) → nové `auth.users.id` (Supabase) cez `legacy_id` v profiles.
-- Vložiť dáta z `hlasenia` do `reports`:
-  - typ_javu, lokalita, text, obrazok_url, lat, lon, upvotes, downvotes
-  - author_id podľa mapovania, author_name ako záloha
-  - cas_pridania → created_at
-- Verejná stránka `/hlasenia` (alebo `/reports`) zobrazí mapu a zoznam.
+## 3. Predpoveď a radar
 
-Fáza 6 – Obrázky a uploady
-- Dump obsahuje odkazy `uploads/...`, ale nie samotné súbory.
-- Ak používateľ dodá zložku `uploads/` z pôvodného servera, nahrajeme obrázky do Supabase Storage bucketu a prepíšeme URL v článkoch/hláseniach/predpovediach.
-- Ak `uploads/` nebude dostupný, odkazy zostanú s pôvodnou doménou alebo sa nahradia placeholderom.
+- **Kombinovaný pohľad Radar + Blesky + Hlásenia** na jednej mape (prepínateľné vrstvy).
+- **Predpoveď na 7 dní** pre vybrané mesto (cez Open-Meteo, zdarma, bez kľúča).
+- **„Nowcast" upozornenie** – ak radar ukáže silné echo nad okresom, zobrazí sa upozornenie na hlavnej stránke.
+- **Archív radaru** cez posuvník až 24 h dozadu (RainViewer to vie).
 
-Fáza 7 – Overenie a finalizácia
-- Skontrolovať počty importovaných riadkov v každej tabuľke.
-- Otestovať prihlásenie aspoň jedného používateľa s prechodným heslom.
-- Skontrolovať verejné zobrazenie článkov, encyklopédie, predpovedí a hlásení.
-- Prejsť build a TypeScript check.
+## 4. Aktuality (články) – vylepšenia
 
-Otvorené otázky na potvrdenie pred začatím:
-1. **Obrázky**: Môžeš k tomuto dumpu pripojiť aj zložku `uploads/` z pôvodného webu? Bez nej zostanú staré odkazy alebo placeholder.
-2. **Rozsah**: Chceš importovať všetko, alebo stačí teraz: články, SWSkopédia, používatelia, predpovede a hlásenia? (Diskusia, chat, meteostanice, odznaky – neskôr.)
-3. **Hlásenia**: Chceš verejnú stránku `/hlasenia` so zoznamom + mapou, alebo len importovať dáta a UI dorobiť neskôr?
+- **Kategórie / štítky** (búrky, sneženie, klimatológia, …) a filter podľa nich.
+- **Súvisiace články** pod článkom.
+- **Autor článku** viditeľne + link na jeho profil.
+- **Zdieľanie na sociálne siete** a správne OG obrázky pre každý článok.
+- **RSS feed** `/aktuality/rss.xml` – užitočné pre fanúšikov.
 
-Technické detaily:
-- Použijem `supabase--insert` na vloženie dát (nie migráciu, lebo ide o data operations, nie schema).
-- Na heslo použijem `bcryptjs` (pure JS, edge-safe) a prechodný stĺpec `legacy_password_hash`.
-- Na spracovanie SQL dumpu použijem Python v sandboxe a vložím riadky cez insert tool.
+## 5. Encyklopédia
+
+- **Vyhľadávanie** v encyklopédii + abecedný register.
+- **Prepojenie z článkov** – ak sa v článku spomenie napr. „supercela", automaticky sa nalinkuje na encyklopedické heslo.
+- **Obrázky / ilustrácie** k heslám.
+
+## 6. Diskusia – vylepšenia
+
+- **Kategórie fór** (Aktuálna situácia, Fotografie, Technika, Off-topic).
+- **Notifikácia**, keď mi niekto odpovie na moje vlákno / príspevok.
+- **Prílohy / obrázky** v príspevkoch.
+- **Moderátorské nástroje** (skryť príspevok, zamknúť vlákno).
+
+## 7. PWA a mobil
+
+- **Inštalovateľná PWA** (manifest, ikony, offline shell) – ľudia si SWS pridajú na plochu.
+- **Push notifikácie** pri nových hláseniach v ich okrese alebo pri silných búrkach.
+- Ošetriť dotykové ovládanie mapy hlásení (aktuálne je zamknutá, čo je fajn, ale ovládanie FAB tlačidla už na mobile funguje).
+
+## 8. SEO a metadata
+
+- Každá route má vlastný `head()` s unikátnym titulkom, popisom, `og:image` (radar screenshot, cover článku, …).
+- **Sitemap.xml** a **robots.txt** generované server routom.
+- **JSON-LD** pre články (`NewsArticle`) a organizáciu.
+
+## 9. Admin a prevádzka
+
+- **Admin dashboard** s prehľadom: počet hlásení dnes, noví používatelia, čakajúce články.
+- **Log akcií adminov** (kto čo zmazal / upravil).
+- **Bulk import** starých hlásení z pôvodnej DB (ak by si to chcel neskôr).
+- **Rate limiting** pre odosielanie hlásení a diskusných príspevkov (ochrana pred spamom).
+
+## 10. Drobnosti / polish
+
+- **Vyhľadávanie na celom webe** (Cmd+K – články, encyklopédia, diskusie).
+- **Dark/Light theme prepínač** (základ je tmavý, ale niektorí ľudia chcú svetlý).
+- **Skeleton loadery** namiesto prázdnych stránok počas načítavania.
+- **404 stránka** s brandingom (aktuálne je generická).
+- **Kontrola prístupnosti** (kontrast, aria-labely, klávesnica).
+
+---
+
+## Čo navrhujem urobiť ako prvé
+
+Ak by som mal vybrať 3 balíčky s najväčším efektom pre komunitný weather web:
+
+1. **Profily pozorovateľov + rebríček TOP** – motivácia hlásiť.
+2. **Fotky k hláseniam + archív hlásení** – hodnota pre celú komunitu.
+3. **PWA + push notifikácie na búrky** – ľudia otvárajú web hlavne keď „ide o niečo".
+
+Napíš mi, ktoré body (alebo balíček) chceš, a spravím z toho konkrétny implementačný plán.
