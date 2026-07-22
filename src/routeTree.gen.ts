@@ -22,6 +22,8 @@ import { Route as AuthRouteImport } from './routes/auth'
 import { Route as AktualityRouteImport } from './routes/aktuality'
 import { Route as AuthenticatedRouteRouteImport } from './routes/_authenticated/route'
 import { Route as IndexRouteImport } from './routes/index'
+import { Route as DiskusiaIndexRouteImport } from './routes/diskusia.index'
+import { Route as AktualityIndexRouteImport } from './routes/aktuality.index'
 import { Route as EncyklopediaSlugRouteImport } from './routes/encyklopedia.$slug'
 import { Route as DiskusiaSlugRouteImport } from './routes/diskusia.$slug'
 import { Route as AktualitySlugRouteImport } from './routes/aktuality.$slug'
@@ -98,6 +100,16 @@ const IndexRoute = IndexRouteImport.update({
   id: '/',
   path: '/',
   getParentRoute: () => rootRouteImport,
+} as any)
+const DiskusiaIndexRoute = DiskusiaIndexRouteImport.update({
+  id: '/',
+  path: '/',
+  getParentRoute: () => DiskusiaRoute,
+} as any)
+const AktualityIndexRoute = AktualityIndexRouteImport.update({
+  id: '/',
+  path: '/',
+  getParentRoute: () => AktualityRoute,
 } as any)
 const EncyklopediaSlugRoute = EncyklopediaSlugRouteImport.update({
   id: '/$slug',
@@ -183,6 +195,8 @@ export interface FileRoutesByFullPath {
   '/aktuality/$slug': typeof AktualitySlugRoute
   '/diskusia/$slug': typeof DiskusiaSlugRoute
   '/encyklopedia/$slug': typeof EncyklopediaSlugRoute
+  '/aktuality/': typeof AktualityIndexRoute
+  '/diskusia/': typeof DiskusiaIndexRoute
   '/admin/articles': typeof AuthenticatedAdminArticlesRouteWithChildren
   '/admin/encyklopedia': typeof AuthenticatedAdminEncyklopediaRouteWithChildren
   '/admin/predpovede': typeof AuthenticatedAdminPredpovedeRouteWithChildren
@@ -194,10 +208,8 @@ export interface FileRoutesByFullPath {
 }
 export interface FileRoutesByTo {
   '/': typeof IndexRoute
-  '/aktuality': typeof AktualityRouteWithChildren
   '/auth': typeof AuthRoute
   '/cookies': typeof CookiesRoute
-  '/diskusia': typeof DiskusiaRouteWithChildren
   '/encyklopedia': typeof EncyklopediaRouteWithChildren
   '/gdpr': typeof GdprRoute
   '/hlasenia': typeof HlaseniaRoute
@@ -209,6 +221,8 @@ export interface FileRoutesByTo {
   '/aktuality/$slug': typeof AktualitySlugRoute
   '/diskusia/$slug': typeof DiskusiaSlugRoute
   '/encyklopedia/$slug': typeof EncyklopediaSlugRoute
+  '/aktuality': typeof AktualityIndexRoute
+  '/diskusia': typeof DiskusiaIndexRoute
   '/admin/articles': typeof AuthenticatedAdminArticlesRouteWithChildren
   '/admin/encyklopedia': typeof AuthenticatedAdminEncyklopediaRouteWithChildren
   '/admin/predpovede': typeof AuthenticatedAdminPredpovedeRouteWithChildren
@@ -237,6 +251,8 @@ export interface FileRoutesById {
   '/aktuality/$slug': typeof AktualitySlugRoute
   '/diskusia/$slug': typeof DiskusiaSlugRoute
   '/encyklopedia/$slug': typeof EncyklopediaSlugRoute
+  '/aktuality/': typeof AktualityIndexRoute
+  '/diskusia/': typeof DiskusiaIndexRoute
   '/_authenticated/admin/articles': typeof AuthenticatedAdminArticlesRouteWithChildren
   '/_authenticated/admin/encyklopedia': typeof AuthenticatedAdminEncyklopediaRouteWithChildren
   '/_authenticated/admin/predpovede': typeof AuthenticatedAdminPredpovedeRouteWithChildren
@@ -265,6 +281,8 @@ export interface FileRouteTypes {
     | '/aktuality/$slug'
     | '/diskusia/$slug'
     | '/encyklopedia/$slug'
+    | '/aktuality/'
+    | '/diskusia/'
     | '/admin/articles'
     | '/admin/encyklopedia'
     | '/admin/predpovede'
@@ -276,10 +294,8 @@ export interface FileRouteTypes {
   fileRoutesByTo: FileRoutesByTo
   to:
     | '/'
-    | '/aktuality'
     | '/auth'
     | '/cookies'
-    | '/diskusia'
     | '/encyklopedia'
     | '/gdpr'
     | '/hlasenia'
@@ -291,6 +307,8 @@ export interface FileRouteTypes {
     | '/aktuality/$slug'
     | '/diskusia/$slug'
     | '/encyklopedia/$slug'
+    | '/aktuality'
+    | '/diskusia'
     | '/admin/articles'
     | '/admin/encyklopedia'
     | '/admin/predpovede'
@@ -318,6 +336,8 @@ export interface FileRouteTypes {
     | '/aktuality/$slug'
     | '/diskusia/$slug'
     | '/encyklopedia/$slug'
+    | '/aktuality/'
+    | '/diskusia/'
     | '/_authenticated/admin/articles'
     | '/_authenticated/admin/encyklopedia'
     | '/_authenticated/admin/predpovede'
@@ -438,6 +458,20 @@ declare module '@tanstack/react-router' {
       fullPath: '/'
       preLoaderRoute: typeof IndexRouteImport
       parentRoute: typeof rootRouteImport
+    }
+    '/diskusia/': {
+      id: '/diskusia/'
+      path: '/'
+      fullPath: '/diskusia/'
+      preLoaderRoute: typeof DiskusiaIndexRouteImport
+      parentRoute: typeof DiskusiaRoute
+    }
+    '/aktuality/': {
+      id: '/aktuality/'
+      path: '/'
+      fullPath: '/aktuality/'
+      preLoaderRoute: typeof AktualityIndexRouteImport
+      parentRoute: typeof AktualityRoute
     }
     '/encyklopedia/$slug': {
       id: '/encyklopedia/$slug'
@@ -590,10 +624,12 @@ const AuthenticatedRouteRouteWithChildren =
 
 interface AktualityRouteChildren {
   AktualitySlugRoute: typeof AktualitySlugRoute
+  AktualityIndexRoute: typeof AktualityIndexRoute
 }
 
 const AktualityRouteChildren: AktualityRouteChildren = {
   AktualitySlugRoute: AktualitySlugRoute,
+  AktualityIndexRoute: AktualityIndexRoute,
 }
 
 const AktualityRouteWithChildren = AktualityRoute._addFileChildren(
@@ -602,10 +638,12 @@ const AktualityRouteWithChildren = AktualityRoute._addFileChildren(
 
 interface DiskusiaRouteChildren {
   DiskusiaSlugRoute: typeof DiskusiaSlugRoute
+  DiskusiaIndexRoute: typeof DiskusiaIndexRoute
 }
 
 const DiskusiaRouteChildren: DiskusiaRouteChildren = {
   DiskusiaSlugRoute: DiskusiaSlugRoute,
+  DiskusiaIndexRoute: DiskusiaIndexRoute,
 }
 
 const DiskusiaRouteWithChildren = DiskusiaRoute._addFileChildren(
