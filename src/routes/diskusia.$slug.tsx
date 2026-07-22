@@ -3,7 +3,7 @@ import { useEffect, useState, useCallback } from "react";
 import { supabase } from "@/integrations/supabase/client";
 import { Button } from "@/components/ui/button";
 import { Textarea } from "@/components/ui/textarea";
-import { ArrowLeft, Trash2 } from "lucide-react";
+import { ArrowLeft, Trash2, Reply, X } from "lucide-react";
 import { toast } from "sonner";
 
 export const Route = createFileRoute("/diskusia/$slug")({
@@ -20,7 +20,7 @@ export const Route = createFileRoute("/diskusia/$slug")({
 
 type Topic = { id: string; title: string; slug: string; description: string | null };
 type Post = {
-  id: string; topic_id: string; user_id: string; content: string; created_at: string;
+  id: string; topic_id: string; user_id: string; content: string; created_at: string; parent_id: string | null;
   author?: string;
 };
 
@@ -32,6 +32,7 @@ function TopicPage() {
   const [content, setContent] = useState("");
   const [submitting, setSubmitting] = useState(false);
   const [loading, setLoading] = useState(true);
+  const [replyTo, setReplyTo] = useState<Post | null>(null);
 
   const load = useCallback(async () => {
     setLoading(true);
@@ -40,7 +41,7 @@ function TopicPage() {
     if (t) {
       const { data: p } = await supabase
         .from("discussion_posts")
-        .select("id, topic_id, user_id, content, created_at")
+        .select("id, topic_id, user_id, content, created_at, parent_id")
         .eq("topic_id", (t as Topic).id)
         .order("created_at", { ascending: true });
       const rows = (p ?? []) as Post[];
@@ -68,11 +69,12 @@ function TopicPage() {
     if (!content.trim() || !uid || !topic) return;
     setSubmitting(true);
     const { error } = await supabase.from("discussion_posts").insert({
-      topic_id: topic.id, user_id: uid, content: content.trim(),
+      topic_id: topic.id, user_id: uid, content: content.trim(), parent_id: replyTo?.id ?? null,
     });
     setSubmitting(false);
     if (error) { toast.error(error.message); return; }
     setContent("");
+    setReplyTo(null);
     toast.success("Príspevok pridaný.");
     load();
   }
@@ -97,37 +99,90 @@ function TopicPage() {
         <>
           <h1 className="text-2xl font-bold tracking-tight sm:text-3xl">{topic.title}</h1>
           {topic.description && <p className="mt-2 text-sm text-muted-foreground">{topic.description}</p>}
+          <p className="mt-2 text-xs text-muted-foreground">
+            {posts.length} {posts.length === 1 ? "príspevok" : posts.length >= 2 && posts.length <= 4 ? "príspevky" : "príspevkov"}
+          </p>
 
           <div className="mt-8 space-y-3">
             {posts.length === 0 && <p className="text-sm text-muted-foreground">Zatiaľ žiadne príspevky. Buďte prví!</p>}
-            {posts.map(p => {
-              const author = p.author || "Používateľ";
-              return (
-                <article key={p.id} className="rounded-xl border border-border bg-card p-4">
-                  <header className="mb-2 flex items-center justify-between gap-2">
-                    <div className="text-xs text-muted-foreground">
-                      <span className="font-semibold text-foreground">{author}</span>
-                      <span> · {new Date(p.created_at).toLocaleString("sk-SK")}</span>
-                    </div>
-                    {uid === p.user_id && (
-                      <button onClick={() => del(p.id)} className="text-muted-foreground hover:text-destructive" title="Zmazať">
-                        <Trash2 className="h-4 w-4" />
-                      </button>
+            {(() => {
+              const byParent = new Map<string | null, Post[]>();
+              posts.forEach(p => {
+                const key = p.parent_id;
+                if (!byParent.has(key)) byParent.set(key, []);
+                byParent.get(key)!.push(p);
+              });
+              const renderPost = (p: Post, depth: number): JSX.Element => {
+                const author = p.author || "Používateľ";
+                const children = byParent.get(p.id) ?? [];
+                return (
+                  <div key={p.id} className={depth > 0 ? "ml-4 border-l-2 border-border pl-4 sm:ml-6" : ""}>
+                    <article className="rounded-xl border border-border bg-card p-4">
+                      <header className="mb-2 flex items-center justify-between gap-2">
+                        <div className="text-xs text-muted-foreground">
+                          <span className="font-semibold text-foreground">{author}</span>
+                          <span> · {new Date(p.created_at).toLocaleString("sk-SK")}</span>
+                        </div>
+                        <div className="flex items-center gap-2">
+                          {uid && (
+                            <button
+                              onClick={() => {
+                                setReplyTo(p);
+                                document.getElementById("reply-form")?.scrollIntoView({ behavior: "smooth", block: "center" });
+                              }}
+                              className="inline-flex items-center gap-1 text-xs text-muted-foreground hover:text-primary"
+                              title="Odpovedať"
+                            >
+                              <Reply className="h-3.5 w-3.5" /> Odpovedať
+                            </button>
+                          )}
+                          {uid === p.user_id && (
+                            <button onClick={() => del(p.id)} className="text-muted-foreground hover:text-destructive" title="Zmazať">
+                              <Trash2 className="h-4 w-4" />
+                            </button>
+                          )}
+                        </div>
+                      </header>
+                      <p className="whitespace-pre-wrap text-sm text-foreground">{p.content}</p>
+                    </article>
+                    {children.length > 0 && (
+                      <div className="mt-3 space-y-3">
+                        {children.map(c => renderPost(c, depth + 1))}
+                      </div>
                     )}
-                  </header>
-                  <p className="whitespace-pre-wrap text-sm text-foreground">{p.content}</p>
-                </article>
-              );
-            })}
+                  </div>
+                );
+              };
+              const roots = byParent.get(null) ?? [];
+              // include orphaned replies (parent missing) as root
+              const knownIds = new Set(posts.map(p => p.id));
+              posts.forEach(p => {
+                if (p.parent_id && !knownIds.has(p.parent_id) && !roots.includes(p)) roots.push(p);
+              });
+              return <div className="space-y-3">{roots.map(r => renderPost(r, 0))}</div>;
+            })()}
           </div>
 
-          <div className="mt-8">
+          <div id="reply-form" className="mt-8">
             {uid ? (
               <form onSubmit={submit} className="space-y-3 rounded-xl border border-border bg-card p-4">
+                {replyTo && (
+                  <div className="flex items-start justify-between gap-3 rounded-lg border border-border bg-accent/40 p-3 text-xs">
+                    <div className="min-w-0">
+                      <div className="mb-1 font-semibold text-foreground">
+                        Odpovedáte: {replyTo.author || "Používateľ"}
+                      </div>
+                      <p className="line-clamp-2 text-muted-foreground">{replyTo.content}</p>
+                    </div>
+                    <button type="button" onClick={() => setReplyTo(null)} className="shrink-0 text-muted-foreground hover:text-foreground" title="Zrušiť odpoveď">
+                      <X className="h-4 w-4" />
+                    </button>
+                  </div>
+                )}
                 <Textarea placeholder="Napíšte príspevok…" value={content} onChange={e => setContent(e.target.value)} rows={4} maxLength={5000} required />
                 <div className="flex justify-end">
                   <Button type="submit" disabled={submitting || !content.trim()}>
-                    {submitting ? "Odosielam…" : "Pridať príspevok"}
+                    {submitting ? "Odosielam…" : replyTo ? "Odoslať odpoveď" : "Pridať príspevok"}
                   </Button>
                 </div>
               </form>
