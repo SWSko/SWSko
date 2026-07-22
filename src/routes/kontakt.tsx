@@ -1,5 +1,8 @@
 import { createFileRoute } from "@tanstack/react-router";
-import { Mail, Globe, MessageSquare } from "lucide-react";
+import { Facebook, Instagram, Mail, Landmark, Send } from "lucide-react";
+import { useState } from "react";
+import { toast } from "sonner";
+import { sendContactMessage } from "@/lib/contact.functions";
 
 export const Route = createFileRoute("/kontakt")({
   head: () => ({
@@ -14,31 +17,129 @@ export const Route = createFileRoute("/kontakt")({
 });
 
 function KontaktPage() {
+  const [name, setName] = useState("");
+  const [email, setEmail] = useState("");
+  const [message, setMessage] = useState("");
+  const [sending, setSending] = useState(false);
+
+  async function handleSubmit(e: React.FormEvent) {
+    e.preventDefault();
+    if (sending) return;
+    if (!name.trim() || !email.trim() || !message.trim()) {
+      toast.error("Vyplňte prosím všetky polia.");
+      return;
+    }
+    setSending(true);
+    try {
+      await sendContactMessage({ data: { name, email, message } });
+      toast.success("Správa bola odoslaná. Ďakujeme!");
+      setName("");
+      setEmail("");
+      setMessage("");
+    } catch (err) {
+      console.error(err);
+      toast.error("Správu sa nepodarilo odoslať. Skúste to prosím neskôr.");
+    } finally {
+      setSending(false);
+    }
+  }
+
   return (
     <div className="mx-auto w-full max-w-3xl px-4 py-12 sm:px-6">
       <h1 className="text-3xl font-bold tracking-tight sm:text-4xl">Kontakt</h1>
       <p className="mt-3 text-muted-foreground">Sme komunitný projekt zameraný na počasie a extrémne javy na Slovensku.</p>
 
-      <div className="mt-8 grid gap-4 sm:grid-cols-2">
-        <div className="rounded-xl border border-border bg-card p-5">
-          <Mail className="h-5 w-5 text-primary" />
-          <h2 className="mt-3 text-sm font-semibold">E-mail</h2>
-          <a href="mailto:info@severeweather.sk" className="mt-1 block text-sm text-muted-foreground hover:text-foreground">info@severeweather.sk</a>
-        </div>
-        <div className="rounded-xl border border-border bg-card p-5">
-          <Globe className="h-5 w-5 text-primary" />
-          <h2 className="mt-3 text-sm font-semibold">Región</h2>
-          <p className="mt-1 text-sm text-muted-foreground">Slovenská republika</p>
-        </div>
-        <div className="rounded-xl border border-border bg-card p-5 sm:col-span-2">
-          <MessageSquare className="h-5 w-5 text-primary" />
-          <h2 className="mt-3 text-sm font-semibold">Diskusia a hlásenia</h2>
-          <p className="mt-1 text-sm text-muted-foreground">
-            Radi uvítame vaše pozorovania a otázky priamo v sekcii <a href="/diskusia" className="text-primary hover:underline">Diskusia</a> alebo cez
-            {" "}<a href="/hlasenia" className="text-primary hover:underline">Hlásenia</a>.
-          </p>
-        </div>
+      <div className="mt-8 rounded-2xl border border-border bg-card/60 p-6 sm:p-8">
+        <h2 className="text-center text-xl font-bold">Kontaktné údaje</h2>
+        <div className="mx-auto mt-3 h-px w-full max-w-md bg-border" />
+        <ul className="mt-6 space-y-3">
+          <li>
+            <a
+              href="https://www.facebook.com/severeweatherslovakia"
+              target="_blank"
+              rel="noopener noreferrer"
+              className="flex items-center gap-4 rounded-xl border border-border bg-background/40 px-4 py-3 text-sm font-semibold text-foreground transition-colors hover:bg-accent/40"
+            >
+              <Facebook className="h-5 w-5 shrink-0 text-primary" />
+              Severe Weather Slovakia o.z.
+            </a>
+          </li>
+          <li>
+            <a
+              href="https://www.instagram.com/severe_weather_slovakia/"
+              target="_blank"
+              rel="noopener noreferrer"
+              className="flex items-center gap-4 rounded-xl border border-border bg-background/40 px-4 py-3 text-sm font-semibold text-foreground transition-colors hover:bg-accent/40"
+            >
+              <Instagram className="h-5 w-5 shrink-0 text-primary" />
+              Severe_weather_slovakia
+            </a>
+          </li>
+          <li>
+            <a
+              href="mailto:info@swsko.sk"
+              className="flex items-center gap-4 rounded-xl border border-border bg-background/40 px-4 py-3 text-sm font-semibold text-foreground transition-colors hover:bg-accent/40"
+            >
+              <Mail className="h-5 w-5 shrink-0 text-primary" />
+              info@swsko.sk
+            </a>
+          </li>
+          <li className="flex items-center gap-4 rounded-xl border border-dashed border-border bg-background/40 px-4 py-3 text-sm text-muted-foreground">
+            <Landmark className="h-5 w-5 shrink-0 text-primary" />
+            Bankové spojenie: SK71 0900 0000 0051 6370 1963
+          </li>
+        </ul>
       </div>
+
+      <form onSubmit={handleSubmit} className="mt-8 rounded-2xl border border-border bg-card/60 p-6 sm:p-8">
+        <h2 className="text-xl font-bold">Kontaktuj nás</h2>
+        <p className="mt-1 text-sm text-muted-foreground">Napíšte nám správu — odpovieme na uvedenú e-mailovú adresu.</p>
+
+        <div className="mt-5 grid gap-4 sm:grid-cols-2">
+          <label className="block text-sm">
+            <span className="mb-1 block font-medium text-foreground">Meno</span>
+            <input
+              type="text"
+              value={name}
+              onChange={(e) => setName(e.target.value)}
+              disabled={sending}
+              className="w-full rounded-md border border-border bg-background px-3 py-2 text-sm outline-none focus:border-primary"
+              required
+            />
+          </label>
+          <label className="block text-sm">
+            <span className="mb-1 block font-medium text-foreground">E-mail</span>
+            <input
+              type="email"
+              value={email}
+              onChange={(e) => setEmail(e.target.value)}
+              disabled={sending}
+              className="w-full rounded-md border border-border bg-background px-3 py-2 text-sm outline-none focus:border-primary"
+              required
+            />
+          </label>
+        </div>
+        <label className="mt-4 block text-sm">
+          <span className="mb-1 block font-medium text-foreground">Správa</span>
+          <textarea
+            value={message}
+            onChange={(e) => setMessage(e.target.value)}
+            disabled={sending}
+            rows={5}
+            className="w-full rounded-md border border-border bg-background px-3 py-2 text-sm outline-none focus:border-primary"
+            required
+          />
+        </label>
+
+        <button
+          type="submit"
+          disabled={sending}
+          className="mt-5 inline-flex w-full items-center justify-center gap-2 rounded-xl bg-gradient-primary px-6 py-3 text-sm font-bold uppercase tracking-wider text-primary-foreground shadow-glow transition-opacity hover:opacity-90 disabled:opacity-60"
+        >
+          <Send className="h-4 w-4" />
+          {sending ? "Odosielam..." : "Kontaktuj nás"}
+        </button>
+      </form>
     </div>
   );
 }
