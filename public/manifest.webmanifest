@@ -1,0 +1,33 @@
+{
+  "name": "Severe Weather Slovakia",
+  "short_name": "SWS",
+  "description": "Predpovede, radar, blesky a komunitné hlásenia počasia zo Slovenska.",
+  "start_url": "/",
+  "scope": "/",
+  "display": "standalone",
+  "orientation": "portrait",
+  "background_color": "#0b1220",
+  "theme_color": "#0b1220",
+  "lang": "sk",
+  "categories": ["weather", "news", "utilities"],
+  "icons": [
+    {
+      "src": "/icons/icon-512.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "/icons/icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "/icons/icon-maskable-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "maskable"
+    }
+  ]
+}

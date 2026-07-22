@@ -1,6 +1,7 @@
 import { createFileRoute, Link } from "@tanstack/react-router";
 import {
   CloudSun,
+  Thermometer,
   Radar,
   Newspaper,
   BookOpen,
@@ -35,6 +36,13 @@ export const Route = createFileRoute("/")({
 });
 
 const SECTIONS = [
+  {
+    to: "/pocasie",
+    label: "Aktuálne počasie",
+    desc: "Mapa Slovenska s aktuálnou teplotou a stavom oblohy v hlavných mestách.",
+    icon: Thermometer,
+    tone: "text-primary",
+  },
   {
     to: "/predpovede",
     label: "Predpovede",
