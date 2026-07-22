@@ -1,7 +1,7 @@
 import { createFileRoute, ClientOnly } from "@tanstack/react-router";
 import { useServerFn } from "@tanstack/react-start";
 import { useSuspenseQuery, useQueryClient, queryOptions } from "@tanstack/react-query";
-import { lazy, Suspense, useMemo, useState } from "react";
+import { lazy, Suspense, useMemo, useRef, useState } from "react";
 import {
   listReports,
   listReportsByOkres,
@@ -143,6 +143,7 @@ function ReportForm() {
   const qc = useQueryClient();
   const createFn = useServerFn(createReport);
   const [submitting, setSubmitting] = useState(false);
+  const isSubmittingRef = useRef(false);
   const [form, setForm] = useState({
     typ_javu: JAV_TYPES[0],
     lokalita: "",
