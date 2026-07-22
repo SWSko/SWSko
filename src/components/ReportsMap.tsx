@@ -4,6 +4,7 @@ import L from "leaflet";
 import "leaflet/dist/leaflet.css";
 import type { Feature, FeatureCollection } from "geojson";
 import type { Report } from "@/lib/reports.functions";
+import { JAV_STYLE, styleForJav } from "@/lib/jav-style";
 
 delete (L.Icon.Default.prototype as unknown as { _getIconUrl?: string })._getIconUrl;
 L.Icon.Default.mergeOptions({
@@ -63,24 +64,6 @@ const LEGEND: { color: string; label: string }[] = [
   { color: "#f97316", label: "7–12" },
   { color: "#ef4444", label: "13+" },
 ];
-
-const JAV_STYLE: Record<string, { color: string; emoji: string }> = {
-  "Búrka": { color: "#8b5cf6", emoji: "⛈️" },
-  "Krupobitie": { color: "#22d3ee", emoji: "🧊" },
-  "Silný vietor": { color: "#14b8a6", emoji: "🌬️" },
-  "Prívalový dážď": { color: "#3b82f6", emoji: "🌧️" },
-  "Záplava": { color: "#0ea5e9", emoji: "🌊" },
-  "Blesk / bleskový výboj": { color: "#eab308", emoji: "⚡" },
-  "Sneženie": { color: "#e2e8f0", emoji: "❄️" },
-  "Poľadovica": { color: "#7dd3fc", emoji: "🧊" },
-  "Tornádo / húľava": { color: "#ef4444", emoji: "🌪️" },
-  "Hmla": { color: "#94a3b8", emoji: "🌫️" },
-  "Iné": { color: "#f97316", emoji: "❗" },
-};
-
-function styleForJav(typ: string): { color: string; emoji: string } {
-  return JAV_STYLE[typ] ?? { color: "#f97316", emoji: "❗" };
-}
 
 function javIcon(typ: string): L.DivIcon {
   const { color, emoji } = styleForJav(typ);
