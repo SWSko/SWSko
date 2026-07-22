@@ -217,6 +217,7 @@ function ReportForm() {
     } catch (err) {
       toast.error(err instanceof Error ? err.message : "Nepodarilo sa uložiť hlásenie.");
     } finally {
+      isSubmittingRef.current = false;
       setSubmitting(false);
     }
   }
