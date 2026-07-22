@@ -1,7 +1,7 @@
 import { createFileRoute, ClientOnly } from "@tanstack/react-router";
 import { useServerFn } from "@tanstack/react-start";
 import { useSuspenseQuery, useQueryClient, queryOptions } from "@tanstack/react-query";
-import { lazy, Suspense, useMemo, useRef, useState } from "react";
+import { lazy, Suspense, useEffect, useMemo, useRef, useState } from "react";
 import {
   listReports,
   listReportsByOkres,
@@ -172,6 +172,21 @@ function ReportForm({ onSuccess }: { onSuccess?: () => void }) {
   const createFn = useServerFn(createReport);
   const [submitting, setSubmitting] = useState(false);
   const isSubmittingRef = useRef(false);
+  const [isAuthed, setIsAuthed] = useState<boolean | null>(null);
+
+  useEffect(() => {
+    let mounted = true;
+    supabase.auth.getUser().then(({ data }) => {
+      if (mounted) setIsAuthed(!!data.user);
+    });
+    const { data: sub } = supabase.auth.onAuthStateChange((_e, session) => {
+      setIsAuthed(!!session?.user);
+    });
+    return () => {
+      mounted = false;
+      sub.subscription.unsubscribe();
+    };
+  }, []);
   const [form, setForm] = useState({
     typ_javu: JAV_TYPES[0],
     lokalita: "",
@@ -193,17 +208,12 @@ function ReportForm({ onSuccess }: { onSuccess?: () => void }) {
     isSubmittingRef.current = true;
     setSubmitting(true);
     try {
-      // If signed in, backend will still store as anonymous unless we pass author_id.
-      // Keep it simple: anonymous submit for everyone; capture display name if provided.
-      const { data: userData } = await supabase.auth.getUser();
-      const displayName =
-        form.author_name.trim() ||
-        (userData.user?.user_metadata?.display_name as string | undefined) ||
-        userData.user?.email?.split("@")[0] ||
-        "Anonym";
-
-      if (displayName.trim().length < 2) {
-        toast.error("Zadaj meno (aspoň 2 znaky).");
+      // Author identity is derived server-side from the bearer token.
+      // Anonymous submissions are stored without a name; signed-in users
+      // may optionally provide a display name (validated server-side).
+      const submittedName = form.author_name.trim();
+      if (isAuthed && submittedName && submittedName.length < 2) {
+        toast.error("Meno musí mať aspoň 2 znaky (alebo ho nechaj prázdne).");
         isSubmittingRef.current = false;
         setSubmitting(false);
         return;
@@ -221,7 +231,7 @@ function ReportForm({ onSuccess }: { onSuccess?: () => void }) {
           lokalita: form.lokalita.trim(),
           okres: form.okres.trim() || null,
           text_hlasenia: form.text_hlasenia.trim() || null,
-          author_name: displayName,
+          author_name: isAuthed && submittedName ? submittedName : null,
           lat: form.lat,
           lon: form.lon,
         },
