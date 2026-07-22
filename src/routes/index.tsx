@@ -22,12 +22,12 @@ export const Route = createFileRoute("/")({
       },
       {
         property: "og:title",
-        content: "Severe Weather Slovakia",
+        content: "Severe Weather Slovakia — počasie, výstrahy a radar",
       },
       {
         property: "og:description",
         content:
-          "Aktuálne výstrahy, radar a predpoveď počasia na Slovensku.",
+          "Aktuálne výstrahy pred búrkami, radar zrážok, predpoveď a komunitné hlásenia počasia zo Slovenska.",
       },
       { property: "og:url", content: "/" },
     ],

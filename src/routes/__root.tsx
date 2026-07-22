@@ -82,19 +82,19 @@ export const Route = createRootRouteWithContext<{ queryClient: QueryClient }>()(
     meta: [
       { charSet: "utf-8" },
       { name: "viewport", content: "width=device-width, initial-scale=1" },
-      { title: "Severe Weather Slovakia" },
+      { title: "Severe Weather Slovakia — počasie, výstrahy a radar" },
       {
         name: "description",
         content:
-          "Aktuálne výstrahy, radar, predpoveď počasia a búrky na Slovensku. Komunitná sieť Severe Weather Slovakia.",
+          "Aktuálne výstrahy pred búrkami, radar zrážok, predpoveď a komunitné hlásenia počasia zo Slovenska.",
       },
       { name: "author", content: "Severe Weather Slovakia" },
       { property: "og:site_name", content: "Severe Weather Slovakia" },
-      { property: "og:title", content: "Severe Weather Slovakia" },
+      { property: "og:title", content: "Severe Weather Slovakia — počasie, výstrahy a radar" },
       {
         property: "og:description",
         content:
-          "Aktuálne výstrahy, radar a predpoveď počasia na Slovensku.",
+          "Aktuálne výstrahy pred búrkami, radar zrážok, predpoveď a komunitné hlásenia počasia zo Slovenska.",
       },
       { property: "og:type", content: "website" },
       { name: "twitter:card", content: "summary_large_image" },
@@ -102,6 +102,10 @@ export const Route = createRootRouteWithContext<{ queryClient: QueryClient }>()(
       { name: "apple-mobile-web-app-capable", content: "yes" },
       { name: "apple-mobile-web-app-status-bar-style", content: "black-translucent" },
       { name: "apple-mobile-web-app-title", content: "SWS" },
+      { name: "twitter:title", content: "Severe Weather Slovakia — počasie, výstrahy a radar" },
+      { name: "twitter:description", content: "Aktuálne výstrahy pred búrkami, radar zrážok, predpoveď a komunitné hlásenia počasia zo Slovenska." },
+      { property: "og:image", content: "https://pub-bb2e103a32db4e198524a2e9ed8f35b4.r2.dev/0785e6b7-2ea1-4243-b48d-21d310aeeb62/id-preview-d77fd428--e046680f-efc3-4883-92fd-1b6478cc64bd.lovable.app-1784748073544.png" },
+      { name: "twitter:image", content: "https://pub-bb2e103a32db4e198524a2e9ed8f35b4.r2.dev/0785e6b7-2ea1-4243-b48d-21d310aeeb62/id-preview-d77fd428--e046680f-efc3-4883-92fd-1b6478cc64bd.lovable.app-1784748073544.png" },
     ],
     links: [
       {
