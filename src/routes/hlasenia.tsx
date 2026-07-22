@@ -314,15 +314,20 @@ function ReportForm({ onSuccess }: { onSuccess?: () => void }) {
           />
         </div>
         <div>
-          <Label htmlFor="meno">Tvoje meno *</Label>
+          <Label htmlFor="meno">Tvoje meno</Label>
           <Input
             id="meno"
             value={form.author_name}
-            disabled={submitting}
+            disabled={submitting || !isAuthed}
             onChange={(e) => setForm({ ...form, author_name: e.target.value })}
-            placeholder="napr. Peter"
+            placeholder={isAuthed ? "napr. Peter (nepovinné)" : "Iba pre prihlásených"}
             maxLength={60}
           />
+          <p className="mt-1 text-xs text-muted-foreground">
+            {isAuthed
+              ? "Nepovinné — ak necháš prázdne, použije sa tvoj profil."
+              : "Anonymné hlásenie. Ak sa chceš podpísať, prihlás sa."}
+          </p>
         </div>
       </div>
       <div>
