@@ -209,7 +209,7 @@ function SiteHeader() {
             alt="Severe Weather Slovakia"
             className="h-9 w-auto"
           />
-          <span className="hidden text-sm font-bold tracking-tight sm:inline">
+          <span className="text-sm font-bold tracking-tight">
             Severe Weather Slovakia
           </span>
         </Link>
