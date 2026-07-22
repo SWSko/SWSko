@@ -21,7 +21,7 @@ export const Route = createFileRoute("/diskusia/$slug")({
 type Topic = { id: string; title: string; slug: string; description: string | null };
 type Post = {
   id: string; topic_id: string; user_id: string; content: string; created_at: string;
-  profiles?: { display_name: string | null; username: string | null } | null;
+  author?: string;
 };
 
 function TopicPage() {
@@ -40,10 +40,20 @@ function TopicPage() {
     if (t) {
       const { data: p } = await supabase
         .from("discussion_posts")
-        .select("*, profiles:profiles(display_name, username)")
+        .select("id, topic_id, user_id, content, created_at")
         .eq("topic_id", (t as Topic).id)
         .order("created_at", { ascending: true });
-      setPosts((p ?? []) as Post[]);
+      const rows = (p ?? []) as Post[];
+      const ids = Array.from(new Set(rows.map(r => r.user_id)));
+      if (ids.length) {
+        const { data: profs } = await supabase
+          .from("profiles")
+          .select("id, display_name, username")
+          .in("id", ids);
+        const map = new Map((profs ?? []).map((x: { id: string; display_name: string | null; username: string | null }) => [x.id, x.display_name || x.username || "Používateľ"]));
+        rows.forEach(r => { r.author = map.get(r.user_id) || "Používateľ"; });
+      }
+      setPosts(rows);
     }
     setLoading(false);
   }, [slug]);
@@ -91,7 +101,7 @@ function TopicPage() {
           <div className="mt-8 space-y-3">
             {posts.length === 0 && <p className="text-sm text-muted-foreground">Zatiaľ žiadne príspevky. Buďte prví!</p>}
             {posts.map(p => {
-              const author = p.profiles?.display_name || p.profiles?.username || "Používateľ";
+              const author = p.author || "Používateľ";
               return (
                 <article key={p.id} className="rounded-xl border border-border bg-card p-4">
                   <header className="mb-2 flex items-center justify-between gap-2">
