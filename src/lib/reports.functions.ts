@@ -21,9 +21,11 @@ export type Report = z.infer<typeof reportSchema>;
 
 export const listReports = createServerFn({ method: "GET" }).handler(async () => {
   const supabase = createServerSupabaseClient();
+  const cutoff = new Date(Date.now() - 45 * 60 * 1000).toISOString();
   const { data, error } = await supabase
     .from("reports")
     .select("id, typ_javu, lokalita, okres, text_hlasenia, obrazok_url, author_id, author_name, lat, lon, created_at")
+    .gte("created_at", cutoff)
     .order("created_at", { ascending: false })
     .limit(200);
   if (error) throw error;
@@ -32,9 +34,11 @@ export const listReports = createServerFn({ method: "GET" }).handler(async () =>
 
 export const listReportsByOkres = createServerFn({ method: "GET" }).handler(async () => {
   const supabase = createServerSupabaseClient();
+  const cutoff = new Date(Date.now() - 45 * 60 * 1000).toISOString();
   const { data, error } = await supabase
     .from("reports")
     .select("okres")
+    .gte("created_at", cutoff)
     .not("okres", "is", null);
   if (error) throw error;
   const counts: Record<string, number> = {};
