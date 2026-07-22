@@ -22,14 +22,7 @@ function normalize(s: string): string {
     .trim();
 }
 
-function colorForCount(count: number): string {
-  if (count <= 0) return "#334155"; // base gray-blue for Slovakia
-  if (count === 1) return "#3b82f6";
-  if (count <= 3) return "#0ea5e9";
-  if (count <= 6) return "#eab308";
-  if (count <= 12) return "#f97316";
-  return "#ef4444";
-}
+const BASE_COLOR = "#334155";
 
 function hlaseniaWord(n: number): string {
   if (n === 1) return "hlásenie";
@@ -56,15 +49,6 @@ function FitToBounds({ data }: { data: FeatureCollection }) {
   return null;
 }
 
-const LEGEND: { color: string; label: string }[] = [
-  { color: "#334155", label: "0" },
-  { color: "#3b82f6", label: "1" },
-  { color: "#0ea5e9", label: "2–3" },
-  { color: "#eab308", label: "4–6" },
-  { color: "#f97316", label: "7–12" },
-  { color: "#ef4444", label: "13+" },
-];
-
 function javIcon(typ: string): L.DivIcon {
   const { color, emoji } = styleForJav(typ);
   return L.divIcon({
@@ -77,10 +61,9 @@ function javIcon(typ: string): L.DivIcon {
 
 export default function ReportsMap({
   reports,
-  okresCounts,
 }: {
   reports: Report[];
-  okresCounts: Record<string, number>;
+  okresCounts?: Record<string, number>;
 }) {
   const [geo, setGeo] = useState<FeatureCollection | null>(null);
 
@@ -97,12 +80,6 @@ export default function ReportsMap({
     };
   }, []);
 
-  const normalizedCounts = useMemo(() => {
-    const m: Record<string, number> = {};
-    for (const [k, v] of Object.entries(okresCounts)) m[normalize(k)] = v;
-    return m;
-  }, [okresCounts]);
-
   const reportsByOkres = useMemo(() => {
     const m: Record<string, Report[]> = {};
     for (const r of reports) {
@@ -110,25 +87,33 @@ export default function ReportsMap({
       const key = normalize(r.okres);
       (m[key] ||= []).push(r);
     }
+    // newest first
+    for (const k of Object.keys(m)) {
+      m[k].sort(
+        (a, b) => new Date(b.created_at).getTime() - new Date(a.created_at).getTime(),
+      );
+    }
     return m;
   }, [reports]);
 
   const styleFn = (feature?: Feature) => {
     const name = (feature?.properties as { name?: string } | undefined)?.name ?? "";
-    const count = normalizedCounts[normalize(name)] ?? 0;
+    const list = reportsByOkres[normalize(name)] ?? [];
+    const fill = list.length ? styleForJav(list[0].typ_javu).color : BASE_COLOR;
     return {
       color: "#ffffff",
       weight: 1,
-      fillColor: colorForCount(count),
-      fillOpacity: count > 0 ? 0.75 : 0.55,
+      fillColor: fill,
+      fillOpacity: list.length ? 0.8 : 0.55,
     };
   };
 
   const onEach = (feature: Feature, layer: L.Layer) => {
     const name = (feature.properties as { name?: string } | undefined)?.name ?? "";
     const key = normalize(name);
-    const count = normalizedCounts[key] ?? 0;
-    const swatch = colorForCount(count);
+    const list = reportsByOkres[key] ?? [];
+    const count = list.length;
+    const swatch = count ? styleForJav(list[0].typ_javu).color : BASE_COLOR;
 
     layer.bindTooltip(
       `<div class="reports-tt">
@@ -141,7 +126,6 @@ export default function ReportsMap({
       { sticky: true, direction: "top", opacity: 1, className: "reports-tooltip" },
     );
 
-    const list = reportsByOkres[key] ?? [];
     const items = list
       .slice(0, 6)
       .map((r) => {
@@ -202,7 +186,7 @@ export default function ReportsMap({
           <>
             <FitToBounds data={geo} />
             <GeoJSON
-              key={JSON.stringify(normalizedCounts)}
+              key={reports.map((r) => r.id).join(",")}
               data={geo}
               style={styleFn}
               onEachFeature={onEach}
@@ -230,18 +214,6 @@ export default function ReportsMap({
           </Marker>
         ))}
       </MapContainer>
-
-      <div className="pointer-events-none absolute bottom-3 left-3 z-[500] rounded-lg border border-border/70 bg-background/85 px-3 py-2 text-[11px] shadow-lg backdrop-blur">
-        <div className="mb-1 font-medium text-foreground/90">Počet hlásení v okrese</div>
-        <div className="flex flex-wrap items-center gap-x-3 gap-y-1">
-          {LEGEND.map((l) => (
-            <span key={l.label} className="flex items-center gap-1.5 text-muted-foreground">
-              <span className="inline-block h-3 w-3 rounded-sm" style={{ background: l.color }} />
-              {l.label}
-            </span>
-          ))}
-        </div>
-      </div>
 
       <div className="pointer-events-none absolute bottom-3 right-3 z-[500] max-w-[260px] rounded-lg border border-border/70 bg-background/85 px-3 py-2 text-[11px] shadow-lg backdrop-blur">
         <div className="mb-1 font-medium text-foreground/90">Typy javov</div>
