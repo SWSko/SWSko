@@ -13,6 +13,7 @@ import { Route as RadarRouteImport } from './routes/radar'
 import { Route as PredpovedeRouteImport } from './routes/predpovede'
 import { Route as HlaseniaRouteImport } from './routes/hlasenia'
 import { Route as EncyklopediaRouteImport } from './routes/encyklopedia'
+import { Route as DiskusiaRouteImport } from './routes/diskusia'
 import { Route as AuthRouteImport } from './routes/auth'
 import { Route as AktualityRouteImport } from './routes/aktuality'
 import { Route as AuthenticatedRouteRouteImport } from './routes/_authenticated/route'
@@ -47,6 +48,11 @@ const HlaseniaRoute = HlaseniaRouteImport.update({
 const EncyklopediaRoute = EncyklopediaRouteImport.update({
   id: '/encyklopedia',
   path: '/encyklopedia',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const DiskusiaRoute = DiskusiaRouteImport.update({
+  id: '/diskusia',
+  path: '/diskusia',
   getParentRoute: () => rootRouteImport,
 } as any)
 const AuthRoute = AuthRouteImport.update({
@@ -134,6 +140,7 @@ export interface FileRoutesByFullPath {
   '/': typeof IndexRoute
   '/aktuality': typeof AktualityRouteWithChildren
   '/auth': typeof AuthRoute
+  '/diskusia': typeof DiskusiaRoute
   '/encyklopedia': typeof EncyklopediaRouteWithChildren
   '/hlasenia': typeof HlaseniaRoute
   '/predpovede': typeof PredpovedeRoute
@@ -154,6 +161,7 @@ export interface FileRoutesByTo {
   '/': typeof IndexRoute
   '/aktuality': typeof AktualityRouteWithChildren
   '/auth': typeof AuthRoute
+  '/diskusia': typeof DiskusiaRoute
   '/encyklopedia': typeof EncyklopediaRouteWithChildren
   '/hlasenia': typeof HlaseniaRoute
   '/predpovede': typeof PredpovedeRoute
@@ -176,6 +184,7 @@ export interface FileRoutesById {
   '/_authenticated': typeof AuthenticatedRouteRouteWithChildren
   '/aktuality': typeof AktualityRouteWithChildren
   '/auth': typeof AuthRoute
+  '/diskusia': typeof DiskusiaRoute
   '/encyklopedia': typeof EncyklopediaRouteWithChildren
   '/hlasenia': typeof HlaseniaRoute
   '/predpovede': typeof PredpovedeRoute
@@ -198,6 +207,7 @@ export interface FileRouteTypes {
     | '/'
     | '/aktuality'
     | '/auth'
+    | '/diskusia'
     | '/encyklopedia'
     | '/hlasenia'
     | '/predpovede'
@@ -218,6 +228,7 @@ export interface FileRouteTypes {
     | '/'
     | '/aktuality'
     | '/auth'
+    | '/diskusia'
     | '/encyklopedia'
     | '/hlasenia'
     | '/predpovede'
@@ -239,6 +250,7 @@ export interface FileRouteTypes {
     | '/_authenticated'
     | '/aktuality'
     | '/auth'
+    | '/diskusia'
     | '/encyklopedia'
     | '/hlasenia'
     | '/predpovede'
@@ -261,6 +273,7 @@ export interface RootRouteChildren {
   AuthenticatedRouteRoute: typeof AuthenticatedRouteRouteWithChildren
   AktualityRoute: typeof AktualityRouteWithChildren
   AuthRoute: typeof AuthRoute
+  DiskusiaRoute: typeof DiskusiaRoute
   EncyklopediaRoute: typeof EncyklopediaRouteWithChildren
   HlaseniaRoute: typeof HlaseniaRoute
   PredpovedeRoute: typeof PredpovedeRoute
@@ -297,6 +310,13 @@ declare module '@tanstack/react-router' {
       path: '/encyklopedia'
       fullPath: '/encyklopedia'
       preLoaderRoute: typeof EncyklopediaRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/diskusia': {
+      id: '/diskusia'
+      path: '/diskusia'
+      fullPath: '/diskusia'
+      preLoaderRoute: typeof DiskusiaRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/auth': {
@@ -498,6 +518,7 @@ const rootRouteChildren: RootRouteChildren = {
   AuthenticatedRouteRoute: AuthenticatedRouteRouteWithChildren,
   AktualityRoute: AktualityRouteWithChildren,
   AuthRoute: AuthRoute,
+  DiskusiaRoute: DiskusiaRoute,
   EncyklopediaRoute: EncyklopediaRouteWithChildren,
   HlaseniaRoute: HlaseniaRoute,
   PredpovedeRoute: PredpovedeRoute,
