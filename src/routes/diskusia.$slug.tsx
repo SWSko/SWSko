@@ -1,5 +1,5 @@
 import { createFileRoute, Link, useParams } from "@tanstack/react-router";
-import { useEffect, useState, useCallback } from "react";
+import { useEffect, useState, useCallback, type ReactElement } from "react";
 import { supabase } from "@/integrations/supabase/client";
 import { Button } from "@/components/ui/button";
 import { Textarea } from "@/components/ui/textarea";
@@ -112,7 +112,7 @@ function TopicPage() {
                 if (!byParent.has(key)) byParent.set(key, []);
                 byParent.get(key)!.push(p);
               });
-              const renderPost = (p: Post, depth: number): JSX.Element => {
+              const renderPost = (p: Post, depth: number): ReactElement => {
                 const author = p.author || "Používateľ";
                 const children = byParent.get(p.id) ?? [];
                 return (
