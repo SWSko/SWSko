@@ -7,7 +7,7 @@ import { Textarea } from "@/components/ui/textarea";
 import { MessageSquare, Plus } from "lucide-react";
 import { toast } from "sonner";
 
-export const Route = createFileRoute("/diskusia")({
+export const Route = createFileRoute("/diskusia/")({
   head: () => ({
     meta: [
       { title: "Diskusia — Severe Weather Slovakia" },

@@ -3,7 +3,7 @@ import { listArticles, type ArticleListItem } from "@/lib/articles.functions";
 import { Card, CardContent, CardHeader } from "@/components/ui/card";
 import { CalendarIcon } from "lucide-react";
 
-export const Route = createFileRoute("/aktuality")({
+export const Route = createFileRoute("/aktuality/")({
   component: AktualityPage,
   head: () => ({
     meta: [
