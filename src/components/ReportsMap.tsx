@@ -167,6 +167,7 @@ export default function ReportsMap({
   const withCoords = reports.filter((r) => r.lat != null && r.lon != null);
 
   return (
+    <>
     <div className="relative w-full overflow-hidden rounded-xl border border-border bg-[#0b1015] aspect-[2/1]">
       <MapContainer
         center={[48.7, 19.7]}
@@ -215,7 +216,7 @@ export default function ReportsMap({
         ))}
       </MapContainer>
 
-      <div className="pointer-events-none absolute bottom-3 right-3 z-[500] max-w-[260px] rounded-lg border border-border/70 bg-background/85 px-3 py-2 text-[11px] shadow-lg backdrop-blur">
+      <div className="pointer-events-none absolute bottom-2 right-2 z-[500] hidden max-w-[260px] rounded-lg border border-border/70 bg-background/85 px-3 py-2 text-[11px] shadow-lg backdrop-blur sm:block">
         <div className="mb-1 font-medium text-foreground/90">Typy javov</div>
         <div className="grid grid-cols-2 gap-x-3 gap-y-1">
           {Object.entries(JAV_STYLE).map(([name, s]) => (
@@ -232,5 +233,22 @@ export default function ReportsMap({
         </div>
       </div>
     </div>
+      <div className="mt-2 rounded-lg border border-border/70 bg-background/85 px-3 py-2 text-[11px] sm:hidden">
+        <div className="mb-1 font-medium text-foreground/90">Typy javov</div>
+        <div className="grid grid-cols-2 gap-x-3 gap-y-1">
+          {Object.entries(JAV_STYLE).map(([name, s]) => (
+            <span key={name} className="flex items-center gap-1.5 text-muted-foreground">
+              <span
+                className="inline-flex h-4 w-4 shrink-0 items-center justify-center rounded-full text-[10px]"
+                style={{ background: s.color, boxShadow: "0 0 0 1px rgba(255,255,255,0.4)" }}
+              >
+                {s.emoji}
+              </span>
+              <span className="truncate">{name}</span>
+            </span>
+          ))}
+        </div>
+      </div>
+    </>
   );
 }
