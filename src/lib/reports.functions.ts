@@ -1,6 +1,9 @@
 import { createServerFn } from "@tanstack/react-start";
+import { getRequest } from "@tanstack/react-start/server";
+import { createClient } from "@supabase/supabase-js";
 import { z } from "zod";
 import { requireSupabaseAuth } from "@/integrations/supabase/auth-middleware";
+import type { Database } from "@/integrations/supabase/types";
 import { createServerSupabaseClient } from "./supabase-helpers";
 
 const reportSchema = z.object({
@@ -65,19 +68,78 @@ const createReportSchema = z.object({
 export const createReport = createServerFn({ method: "POST" })
   .inputValidator((input: unknown) => createReportSchema.parse(input))
   .handler(async ({ data }) => {
-    const supabase = createServerSupabaseClient();
+    // Derive author identity from the bearer token, never from client input.
+    // Anonymous callers submit with author_id + author_name = NULL.
+    let userId: string | null = null;
+    let authedClient: ReturnType<typeof createClient<Database>> | null = null;
+
+    const request = getRequest();
+    const authHeader = request?.headers.get("authorization") ?? null;
+    const token =
+      authHeader && authHeader.startsWith("Bearer ")
+        ? authHeader.slice("Bearer ".length).trim()
+        : null;
+
+    if (token && token.split(".").length === 3) {
+      const verifier = createClient<Database>(
+        process.env.SUPABASE_URL!,
+        process.env.SUPABASE_PUBLISHABLE_KEY!,
+        {
+          auth: { storage: undefined, persistSession: false, autoRefreshToken: false },
+        },
+      );
+      const { data: claimsData, error: claimsErr } = await verifier.auth.getClaims(token);
+      if (!claimsErr && claimsData?.claims?.sub) {
+        userId = claimsData.claims.sub as string;
+        // Insert as this user (RLS: author_id = auth.uid()).
+        authedClient = createClient<Database>(
+          process.env.SUPABASE_URL!,
+          process.env.SUPABASE_PUBLISHABLE_KEY!,
+          {
+            global: { headers: { Authorization: `Bearer ${token}` } },
+            auth: { storage: undefined, persistSession: false, autoRefreshToken: false },
+          },
+        );
+      }
+    }
+
+    // Derive a trustworthy display name for signed-in users only.
+    let authorName: string | null = null;
+    if (userId && authedClient) {
+      const submitted = data.author_name?.trim() || null;
+      if (submitted) {
+        authorName = submitted;
+      } else {
+        const { data: prof } = await authedClient
+          .from("profiles")
+          .select("display_name, username")
+          .eq("id", userId)
+          .maybeSingle();
+        authorName =
+          (prof?.display_name?.trim() as string | undefined) ||
+          (prof?.username?.trim() as string | undefined) ||
+          null;
+      }
+    }
+
     const values = {
       typ_javu: data.typ_javu,
       lokalita: data.lokalita,
       okres: data.okres?.trim() || null,
       text_hlasenia: data.text_hlasenia?.trim() || null,
       obrazok_url: data.obrazok_url ? data.obrazok_url : null,
-      author_id: null as string | null,
-      author_name: data.author_name?.trim() || "Anonym",
+      author_id: userId,
+      author_name: authorName,
       lat: data.lat ?? null,
       lon: data.lon ?? null,
     };
-    const { data: row, error } = await supabase.from("reports").insert(values).select("id").single();
+
+    const client = authedClient ?? createServerSupabaseClient();
+    const { data: row, error } = await client
+      .from("reports")
+      .insert(values)
+      .select("id")
+      .single();
     if (error) throw new Error(error.message);
     return row;
   });
