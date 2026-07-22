@@ -4,23 +4,23 @@ import L from "leaflet";
 import "leaflet/dist/leaflet.css";
 import type { FeatureCollection } from "geojson";
 
-type City = { name: string; lat: number; lon: number };
+type City = { name: string; lat: number; lon: number; priority?: number };
 
 const CITIES: City[] = [
-  { name: "Bratislava", lat: 48.148, lon: 17.107 },
-  { name: "Trnava", lat: 48.377, lon: 17.588 },
-  { name: "Nitra", lat: 48.308, lon: 18.087 },
-  { name: "Nové Zámky", lat: 47.987, lon: 18.164 },
-  { name: "Trenčín", lat: 48.895, lon: 18.044 },
-  { name: "Žilina", lat: 49.223, lon: 18.740 },
-  { name: "Martin", lat: 49.066, lon: 18.923 },
-  { name: "Ružomberok", lat: 49.077, lon: 19.305 },
-  { name: "Banská Bystrica", lat: 48.736, lon: 19.146 },
-  { name: "Lučenec", lat: 48.331, lon: 19.665 },
-  { name: "Poprad", lat: 49.056, lon: 20.298 },
-  { name: "Prešov", lat: 48.997, lon: 21.239 },
-  { name: "Košice", lat: 48.716, lon: 21.262 },
-  { name: "Michalovce", lat: 48.755, lon: 21.918 },
+  { name: "Bratislava", lat: 48.148, lon: 17.107, priority: 1 },
+  { name: "Trnava", lat: 48.377, lon: 17.588, priority: 2 },
+  { name: "Nitra", lat: 48.308, lon: 18.087, priority: 1 },
+  { name: "Nové Zámky", lat: 47.987, lon: 18.164, priority: 2 },
+  { name: "Trenčín", lat: 48.895, lon: 18.044, priority: 1 },
+  { name: "Žilina", lat: 49.223, lon: 18.740, priority: 1 },
+  { name: "Martin", lat: 49.066, lon: 18.923, priority: 2 },
+  { name: "Ružomberok", lat: 49.077, lon: 19.305, priority: 2 },
+  { name: "Banská Bystrica", lat: 48.736, lon: 19.146, priority: 1 },
+  { name: "Lučenec", lat: 48.331, lon: 19.665, priority: 2 },
+  { name: "Poprad", lat: 49.056, lon: 20.298, priority: 1 },
+  { name: "Prešov", lat: 48.997, lon: 21.239, priority: 1 },
+  { name: "Košice", lat: 48.716, lon: 21.262, priority: 1 },
+  { name: "Michalovce", lat: 48.755, lon: 21.918, priority: 2 },
 ];
 
 type CityWeather = City & {
@@ -57,10 +57,30 @@ function tempColor(t: number | null): string {
   return "#b91c1c";
 }
 
-function makeIcon(w: CityWeather): L.DivIcon {
+function makeIcon(w: CityWeather, compact: boolean): L.DivIcon {
   const { emoji } = describe(w.weatherCode);
   const color = tempColor(w.temperature);
   const temp = w.temperature === null ? "—" : `${Math.round(w.temperature)}°`;
+  if (compact) {
+    return L.divIcon({
+      className: "sws-weather-pin",
+      iconSize: [34, 22],
+      iconAnchor: [17, 11],
+      html: `
+        <div style="
+          display:flex;align-items:center;justify-content:center;
+          background:rgba(11,18,32,0.94);
+          border:1px solid ${color};
+          color:${color};
+          border-radius:9999px;
+          padding:2px 5px;
+          font: 700 10px/1 system-ui,-apple-system,sans-serif;
+          box-shadow:0 2px 6px rgba(0,0,0,0.5);
+          white-space:nowrap;
+        ">${temp}</div>
+      `,
+    });
+  }
   return L.divIcon({
     className: "sws-weather-pin",
     iconSize: [78, 40],
@@ -95,6 +115,20 @@ export default function WeatherMap() {
     CITIES.map((c) => ({ ...c, temperature: null, weatherCode: null, cloudCover: null }))
   );
   const [updatedAt, setUpdatedAt] = useState<Date | null>(null);
+  const [isMobile, setIsMobile] = useState(false);
+
+  useEffect(() => {
+    const mq = window.matchMedia("(max-width: 640px)");
+    const update = () => setIsMobile(mq.matches);
+    update();
+    mq.addEventListener("change", update);
+    return () => mq.removeEventListener("change", update);
+  }, []);
+
+  const visible = useMemo(
+    () => (isMobile ? data.filter((c) => (c.priority ?? 2) === 1) : data),
+    [data, isMobile]
+  );
 
   useEffect(() => {
     fetch("/data/sk-districts.geojson")
@@ -153,7 +187,7 @@ export default function WeatherMap() {
   return (
     <div className="space-y-3">
       <div className="relative overflow-hidden rounded-xl border border-border bg-card">
-        <div className="aspect-[16/10] w-full">
+        <div className="aspect-[4/5] w-full sm:aspect-[16/10]">
           <MapContainer
             bounds={SK_BOUNDS}
             style={{ height: "100%", width: "100%", background: "#0b1220" }}
@@ -178,8 +212,8 @@ export default function WeatherMap() {
                 })}
               />
             )}
-            {data.map((c) => (
-              <Marker key={c.name} position={[c.lat, c.lon]} icon={makeIcon(c)}>
+            {visible.map((c) => (
+              <Marker key={c.name} position={[c.lat, c.lon]} icon={makeIcon(c, isMobile)}>
                 <Tooltip direction="top" offset={[0, -12]} opacity={1}>
                   <div style={{ fontWeight: 600 }}>{c.name}</div>
                   <div>
