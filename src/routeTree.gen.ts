@@ -105,14 +105,14 @@ const EncyklopediaSlugRoute = EncyklopediaSlugRouteImport.update({
   getParentRoute: () => EncyklopediaRoute,
 } as any)
 const DiskusiaSlugRoute = DiskusiaSlugRouteImport.update({
-  id: '/diskusia/$slug',
-  path: '/diskusia/$slug',
-  getParentRoute: () => rootRouteImport,
+  id: '/$slug',
+  path: '/$slug',
+  getParentRoute: () => DiskusiaRoute,
 } as any)
 const AktualitySlugRoute = AktualitySlugRouteImport.update({
-  id: '/aktuality/$slug',
-  path: '/aktuality/$slug',
-  getParentRoute: () => rootRouteImport,
+  id: '/$slug',
+  path: '/$slug',
+  getParentRoute: () => AktualityRoute,
 } as any)
 const AuthenticatedProfilRoute = AuthenticatedProfilRouteImport.update({
   id: '/profil',
@@ -340,8 +340,6 @@ export interface RootRouteChildren {
   PodmienkyRoute: typeof PodmienkyRoute
   PredpovedeRoute: typeof PredpovedeRoute
   RadarRoute: typeof RadarRoute
-  AktualitySlugRoute: typeof AktualitySlugRoute
-  DiskusiaSlugRoute: typeof DiskusiaSlugRoute
   AktualityIndexRoute: typeof AktualityIndexRoute
   DiskusiaIndexRoute: typeof DiskusiaIndexRoute
   ApiPublicLegacyLoginRoute: typeof ApiPublicLegacyLoginRoute
@@ -450,17 +448,17 @@ declare module '@tanstack/react-router' {
     }
     '/diskusia/$slug': {
       id: '/diskusia/$slug'
-      path: '/diskusia/$slug'
+      path: '/$slug'
       fullPath: '/diskusia/$slug'
       preLoaderRoute: typeof DiskusiaSlugRouteImport
-      parentRoute: typeof rootRouteImport
+      parentRoute: typeof DiskusiaRoute
     }
     '/aktuality/$slug': {
       id: '/aktuality/$slug'
-      path: '/aktuality/$slug'
+      path: '/$slug'
       fullPath: '/aktuality/$slug'
       preLoaderRoute: typeof AktualitySlugRouteImport
-      parentRoute: typeof rootRouteImport
+      parentRoute: typeof AktualityRoute
     }
     '/_authenticated/profil': {
       id: '/_authenticated/profil'
@@ -614,8 +612,6 @@ const rootRouteChildren: RootRouteChildren = {
   PodmienkyRoute: PodmienkyRoute,
   PredpovedeRoute: PredpovedeRoute,
   RadarRoute: RadarRoute,
-  AktualitySlugRoute: AktualitySlugRoute,
-  DiskusiaSlugRoute: DiskusiaSlugRoute,
   AktualityIndexRoute: AktualityIndexRoute,
   DiskusiaIndexRoute: DiskusiaIndexRoute,
   ApiPublicLegacyLoginRoute: ApiPublicLegacyLoginRoute,
@@ -624,3 +620,13 @@ const rootRouteChildren: RootRouteChildren = {
 export const routeTree = rootRouteImport
   ._addFileChildren(rootRouteChildren)
   ._addFileTypes<FileRouteTypes>()
+
+import type { getRouter } from './router.tsx'
+import type { startInstance } from './start.ts'
+declare module '@tanstack/react-start' {
+  interface Register {
+    ssr: true
+    router: Awaited<ReturnType<typeof getRouter>>
+    config: Awaited<ReturnType<typeof startInstance.getOptions>>
+  }
+}
