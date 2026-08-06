@@ -424,6 +424,7 @@ export type Database = {
           created_at: string
           downvotes: number
           id: string
+          is_auto: boolean
           lat: number | null
           legacy_data: Json | null
           lokalita: string
@@ -442,6 +443,7 @@ export type Database = {
           created_at?: string
           downvotes?: number
           id?: string
+          is_auto?: boolean
           lat?: number | null
           legacy_data?: Json | null
           lokalita: string
@@ -460,6 +462,7 @@ export type Database = {
           created_at?: string
           downvotes?: number
           id?: string
+          is_auto?: boolean
           lat?: number | null
           legacy_data?: Json | null
           lokalita?: string

@@ -1,0 +1,1 @@
+ALTER TABLE public.reports ADD COLUMN IF NOT EXISTS is_auto boolean NOT NULL DEFAULT false;
