@@ -20,6 +20,7 @@ import {
 import { useIsStaff } from "@/hooks/useIsStaff";
 
 const READ_KEY = "sws-notifications-read-at";
+const HIDDEN_KEY = "sws-notifications-hidden";
 
 const TYPE_LABEL: Record<string, string> = {
   forecast: "Predpoveď",
@@ -62,6 +63,7 @@ export function NotificationBell() {
     "unsupported",
   );
   const [deletingId, setDeletingId] = useState<string | null>(null);
+  const [hidden, setHidden] = useState<string[]>([]);
   const panelRef = useRef<HTMLDivElement>(null);
 
   const { data } = useQuery<NotificationItem[]>({
@@ -74,6 +76,12 @@ export function NotificationBell() {
   useEffect(() => {
     const stored = Number(localStorage.getItem(READ_KEY) ?? 0);
     setReadAt(stored);
+    try {
+      const raw = localStorage.getItem(HIDDEN_KEY);
+      if (raw) setHidden(JSON.parse(raw) as string[]);
+    } catch {
+      setHidden([]);
+    }
   }, []);
 
   useEffect(() => {
@@ -108,7 +116,7 @@ export function NotificationBell() {
     return () => document.removeEventListener("mousedown", onClick);
   }, [open]);
 
-  const items = data ?? [];
+  const items = (data ?? []).filter((n) => !hidden.includes(n.id));
   const unread = items.filter((n) => new Date(n.created_at).getTime() > readAt).length;
 
   function togglePanel() {
@@ -168,7 +176,12 @@ export function NotificationBell() {
   }
 
   async function handleDelete(id: string) {
-    if (!isStaff) return;
+    if (!isStaff) {
+      const next = [...hidden, id];
+      setHidden(next);
+      localStorage.setItem(HIDDEN_KEY, JSON.stringify(next.slice(-200)));
+      return;
+    }
     setDeletingId(id);
     try {
       await remove({ data: { id } });
@@ -255,8 +268,7 @@ export function NotificationBell() {
                       </p>
                     )}
                   </a>
-                  {isStaff && (
-                    <button
+                  <button
                       type="button"
                       onClick={(e) => {
                         e.preventDefault();
@@ -264,16 +276,15 @@ export function NotificationBell() {
                         void handleDelete(n.id);
                       }}
                       disabled={deletingId === n.id}
-                      aria-label="Vymazať upozornenie"
-                      className="absolute right-2 top-2 inline-flex h-7 w-7 items-center justify-center rounded-md text-muted-foreground opacity-0 transition-opacity hover:bg-destructive/10 hover:text-destructive group-hover:opacity-100 disabled:opacity-50"
+                      aria-label={isStaff ? "Vymazať upozornenie" : "Skryť upozornenie"}
+                      className="absolute right-2 top-2 inline-flex h-7 w-7 items-center justify-center rounded-md text-muted-foreground opacity-100 transition-opacity sm:opacity-0 hover:bg-destructive/10 hover:text-destructive group-hover:opacity-100 disabled:opacity-50"
                     >
                       {deletingId === n.id ? (
                         <Loader2Icon className="h-3.5 w-3.5 animate-spin" />
                       ) : (
                         <TrashIcon className="h-3.5 w-3.5" />
                       )}
-                    </button>
-                  )}
+                  </button>
                 </div>
               ))
             )}
