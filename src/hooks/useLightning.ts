@@ -33,10 +33,16 @@ export const LIGHTNING_BBOX = { minLat: 47.4, maxLat: 49.8, minLon: 16.5, maxLon
 export const STRIKE_TTL_MS = 15 * 60 * 1000;
 
 /** Live lightning strikes near Slovakia from the Blitzortung public websocket. */
-export function useLightning(enabled: boolean, persist = false): Strike[] {
+export function useLightning(
+  enabled: boolean,
+  persist = false,
+  resolveOkres?: (lat: number, lon: number) => string | null,
+): Strike[] {
   const [strikes, setStrikes] = useState<Strike[]>([]);
   const wsRef = useRef<WebSocket | null>(null);
   const bufferRef = useRef<Strike[]>([]);
+  const resolveRef = useRef(resolveOkres);
+  resolveRef.current = resolveOkres;
 
   // history from the server so a page refresh does not start from an empty map
   useEffect(() => {
@@ -70,7 +76,7 @@ export function useLightning(enabled: boolean, persist = false): Strike[] {
             time: s.time,
             lat: s.lat,
             lon: s.lon,
-            okres: s.okres ?? null,
+            okres: resolveRef.current?.(s.lat, s.lon) ?? null,
           })),
         },
       }).catch(() => {});
