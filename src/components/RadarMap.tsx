@@ -98,6 +98,8 @@ export default function RadarMap() {
           url="https://{s}.basemaps.cartocdn.com/dark_only_labels/{z}/{x}/{y}{r}.png"
           zIndex={650}
         />
+      </MapContainer>
+
       <div className="pointer-events-none absolute inset-x-0 bottom-4 z-[500] flex justify-center">
         <div className="pointer-events-auto flex items-center gap-2 rounded-full border border-border bg-background/80 px-3 py-2 shadow-lg backdrop-blur">
           <button
