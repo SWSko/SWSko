@@ -1,8 +1,9 @@
 import { createFileRoute } from "@tanstack/react-router";
 import { Facebook, Instagram, Mail, Landmark, Send } from "lucide-react";
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { toast } from "sonner";
 import { sendContactMessage } from "@/lib/contact.functions";
+import { useCurrentUser } from "@/hooks/useCurrentUser";
 
 export const Route = createFileRoute("/kontakt")({
   head: () => ({
@@ -17,10 +18,17 @@ export const Route = createFileRoute("/kontakt")({
 });
 
 function KontaktPage() {
+  const { user } = useCurrentUser();
   const [name, setName] = useState("");
   const [email, setEmail] = useState("");
   const [message, setMessage] = useState("");
   const [sending, setSending] = useState(false);
+
+  useEffect(() => {
+    if (!user) return;
+    setName((v) => v || user.displayName || user.username || "");
+    setEmail((v) => v || user.email || "");
+  }, [user]);
 
   async function handleSubmit(e: React.FormEvent) {
     e.preventDefault();
@@ -33,8 +41,8 @@ function KontaktPage() {
     try {
       await sendContactMessage({ data: { name, email, message } });
       toast.success("Správa bola odoslaná. Ďakujeme!");
-      setName("");
-      setEmail("");
+      setName(user?.displayName || user?.username || "");
+      setEmail(user?.email || "");
       setMessage("");
     } catch (err) {
       console.error(err);
