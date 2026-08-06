@@ -268,8 +268,7 @@ export function NotificationBell() {
                       </p>
                     )}
                   </a>
-                  {isStaff && (
-                    <button
+                  <button
                       type="button"
                       onClick={(e) => {
                         e.preventDefault();
@@ -277,7 +276,7 @@ export function NotificationBell() {
                         void handleDelete(n.id);
                       }}
                       disabled={deletingId === n.id}
-                      aria-label="Vymazať upozornenie"
+                      aria-label={isStaff ? "Vymazať upozornenie" : "Skryť upozornenie"}
                       className="absolute right-2 top-2 inline-flex h-7 w-7 items-center justify-center rounded-md text-muted-foreground opacity-0 transition-opacity hover:bg-destructive/10 hover:text-destructive group-hover:opacity-100 disabled:opacity-50"
                     >
                       {deletingId === n.id ? (
@@ -285,8 +284,7 @@ export function NotificationBell() {
                       ) : (
                         <TrashIcon className="h-3.5 w-3.5" />
                       )}
-                    </button>
-                  )}
+                  </button>
                 </div>
               ))
             )}
