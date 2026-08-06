@@ -183,7 +183,7 @@ function RootComponent() {
 
 const NAV_LINKS = [
   { to: "/", label: "Domov" },
-  { to: "/pocasie", label: "Počasie" },
+  { to: "/pocasie", label: "Aktuálne teploty" },
   { to: "/predpovede", label: "Predpovede" },
   { to: "/radar", label: "Radar" },
   { to: "/hlasenia", label: "Hlásenia" },
