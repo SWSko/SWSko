@@ -64,10 +64,13 @@ export default function RadarMap() {
       .then((r) => r.json() as Promise<ApiResp>)
       .then((data) => {
         if (cancelled) return;
-        const all = [...data.radar.past, ...data.radar.nowcast];
+        // len posledných 20 minút histórie
+        const cutoff = Date.now() / 1000 - 20 * 60;
+        let past = data.radar.past.filter((f) => f.time >= cutoff);
+        if (past.length < 2) past = data.radar.past.slice(-4);
         setHost(data.host);
-        setFrames(all);
-        setIndex(data.radar.past.length - 1);
+        setFrames(past);
+        setIndex(past.length - 1);
       })
       .catch(() => {});
     return () => {
@@ -168,12 +171,18 @@ export default function RadarMap() {
           attribution='&copy; <a href="https://carto.com/">Carto</a> &middot; <a href="https://openstreetmap.org">OSM</a>'
           url="https://{s}.basemaps.cartocdn.com/dark_all/{z}/{x}/{y}{r}.png"
         />
-        {host && current && (
-          <LayerGroup key={current.path}>
-            <TileLayer
-              url={`${host}${current.path}/256/{z}/{x}/{y}/${COLOR_SCHEME}/1_1.png`}
-              opacity={0.75}
-            />
+        {host && (
+          <LayerGroup>
+            {frames.map((f, i) => (
+              <TileLayer
+                key={f.path}
+                url={`${host}${f.path}/256/{z}/{x}/{y}/${COLOR_SCHEME}/1_1.png`}
+                opacity={i === index ? 0.75 : 0}
+                zIndex={400 + i}
+                keepBuffer={8}
+                updateWhenIdle={false}
+              />
+            ))}
           </LayerGroup>
         )}
         <TileLayer
