@@ -52,7 +52,7 @@ export default function TempExtremes() {
                 Najvyššia teplota
               </div>
               <p className="mt-3 text-4xl font-extrabold text-orange-400">
-                {Math.round(max.temp)}°C
+                {max.temp.toFixed(1)}°C
               </p>
               <p className="mt-1 text-sm text-muted-foreground">{max.name}</p>
             </div>
@@ -62,7 +62,7 @@ export default function TempExtremes() {
                 Najnižšia teplota
               </div>
               <p className="mt-3 text-4xl font-extrabold text-sky-400">
-                {Math.round(min.temp)}°C
+                {min.temp.toFixed(1)}°C
               </p>
               <p className="mt-1 text-sm text-muted-foreground">{min.name}</p>
             </div>
@@ -74,7 +74,7 @@ export default function TempExtremes() {
                 key={r.id}
                 className="rounded-full border border-border bg-card/60 px-3 py-1 text-xs text-muted-foreground"
               >
-                {r.name} <span className="font-semibold text-foreground">{Math.round(r.temp)}°C</span>
+                {r.name} <span className="font-semibold text-foreground">{r.temp.toFixed(1)}°C</span>
               </li>
             ))}
           </ul>
