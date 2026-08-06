@@ -22,7 +22,9 @@ export default function StationTable() {
     queryKey: ["sk-observations"],
     queryFn: () => fetchObs(),
     refetchInterval: 10 * 60_000,
-    staleTime: 5 * 60_000,
+    staleTime: 10 * 60_000,
+    refetchIntervalInBackground: false,
+    refetchOnWindowFocus: false,
   });
 
   const rows = useMemo(() => {
