@@ -165,6 +165,8 @@ export function NotificationBell() {
       setPushState("off");
       toast.error("Upozornenia sa nepodarilo zapnúť");
     }
+  }
+
   async function handleDelete(id: string) {
     if (!isStaff) return;
     setDeletingId(id);
