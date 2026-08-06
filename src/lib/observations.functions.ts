@@ -203,10 +203,11 @@ async function computeDailyExtremes(folder: string): Promise<DailyExtremes> {
           const res = await shmuFetch(`/${folder}/${file}`);
           if (!res) return null;
           try {
-            state.processed.add(file);
-            return (await res.json()) as {
+            const json = (await res.json()) as {
               data?: Array<{ ind_kli?: number; minuta?: string; t?: number | null }>;
             };
+            state.processed.add(file);
+            return json;
           } catch {
             return null;
           }
