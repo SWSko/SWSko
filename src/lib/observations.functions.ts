@@ -167,16 +167,33 @@ export type DailyExtremes = { max: DailyExtreme | null; min: DailyExtreme | null
 
 /**
  * Denné maximum a minimum teploty zo všetkých staníc SHMÚ za aktuálny deň.
- * Súbory sa prekrývajú (~27 min obsahu každých 5 min), preto stačí každý 5.
+ * Jeden súbor obsahuje ~14 min meraní a vychádza každých 5 min, preto berieme
+ * každý 2. súbor (krok 10 min) – pokrytie dňa je tak bez dier.
+ * Výpočet je prírastkový: spracujeme len súbory pribudnuté od posledného behu.
  */
-async function computeDailyExtremes(folder: string): Promise<DailyExtremes> {
-    const all = await shmuDayFiles(folder);
-    if (!all.length) return { max: null, min: null };
-    const picked = all.filter((_, i) => i % 5 === 0);
-    if (all.length && !picked.includes(all[all.length - 1]!)) picked.push(all[all.length - 1]!);
+type ExtremesState = {
+  folder: string;
+  processed: Set<string>;
+  max: DailyExtreme | null;
+  min: DailyExtreme | null;
+};
 
-    let max: DailyExtreme | null = null;
-    let min: DailyExtreme | null = null;
+let extremesState: ExtremesState | null = null;
+
+async function computeDailyExtremes(folder: string): Promise<DailyExtremes> {
+    if (!extremesState || extremesState.folder !== folder) {
+      extremesState = { folder, processed: new Set(), max: null, min: null };
+    }
+    const state = extremesState;
+
+    const all = await shmuDayFiles(folder);
+    if (!all.length) return { max: state.max, min: state.min };
+
+    const candidates = all.filter((_, i) => i % 2 === 0);
+    const last = all[all.length - 1]!;
+    if (!candidates.includes(last)) candidates.push(last);
+    const picked = candidates.filter((f) => !state.processed.has(f));
+    if (!picked.length) return { max: state.max, min: state.min };
 
     const batchSize = 8;
     for (let i = 0; i < picked.length; i += batchSize) {
@@ -186,9 +203,11 @@ async function computeDailyExtremes(folder: string): Promise<DailyExtremes> {
           const res = await shmuFetch(`/${folder}/${file}`);
           if (!res) return null;
           try {
-            return (await res.json()) as {
+            const json = (await res.json()) as {
               data?: Array<{ ind_kli?: number; minuta?: string; t?: number | null }>;
             };
+            state.processed.add(file);
+            return json;
           } catch {
             return null;
           }
@@ -204,20 +223,20 @@ async function computeDailyExtremes(folder: string): Promise<DailyExtremes> {
             temp: r.t,
             time: `${r.minuta}+01:00`,
           };
-          if (!max || entry.temp > max.temp) max = entry;
-          if (!min || entry.temp < min.temp) min = entry;
+          if (!state.max || entry.temp > state.max.temp) state.max = entry;
+          if (!state.min || entry.temp < state.min.temp) state.min = entry;
         }
       }
     }
 
-    return { max, min };
+    return { max: state.max, min: state.min };
 }
 
 export const getSkDailyExtremes = createServerFn({ method: "GET" }).handler(
   async (): Promise<DailyExtremes> => {
-    setResponseHeader("Cache-Control", "public, max-age=300, s-maxage=900");
+    setResponseHeader("Cache-Control", "public, max-age=300, s-maxage=600");
     const folder = skDayFolder(0);
-    return cached(`sk-daily-extremes:${folder}`, 15 * 60_000, () =>
+    return cached(`sk-daily-extremes:${folder}`, 10 * 60_000, () =>
       computeDailyExtremes(folder),
     );
   },
