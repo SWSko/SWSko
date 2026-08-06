@@ -7,6 +7,7 @@ import {
   type ArticleDetail,
 } from "@/lib/articles.functions";
 import { slugify } from "@/lib/supabase-helpers";
+import { publishNotification } from "@/lib/notifications.functions";
 import { ImageUpload } from "@/components/ImageUpload";
 import { CategoryPicker } from "@/components/CategoryPicker";
 import { Button } from "@/components/ui/button";
@@ -37,6 +38,8 @@ function AdminArticleEditPage() {
   const { slug } = useParams({ from: "/_authenticated/admin/articles/$slug" });
   const router = useRouter();
   const isNew = slug === "novy";
+  const notify = useServerFn(publishNotification);
+  const [sendNotification, setSendNotification] = useState(true);
 
   const fetchArticle = useServerFn(getArticleBySlugForEdit);
   const save = useServerFn(saveArticle);
@@ -103,6 +106,20 @@ function AdminArticleEditPage() {
           published_at: form.published_at || undefined,
         },
       });
+      if (sendNotification && form.status === "published") {
+        try {
+          await notify({
+            data: {
+              type: "article",
+              title: `Nová aktualita: ${form.title}`,
+              body: (form.perex || form.content || "").slice(0, 160),
+              url: `/aktuality/${form.slug}`,
+            },
+          });
+        } catch (notifyErr) {
+          console.error(notifyErr);
+        }
+      }
       await router.navigate({ to: "/admin/articles" });
     } catch (err) {
       setError(err instanceof Error ? err.message : "Chyba pri ukladaní.");

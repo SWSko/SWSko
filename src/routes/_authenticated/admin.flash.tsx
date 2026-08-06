@@ -12,6 +12,7 @@ import {
   saveFlashNews,
   deleteFlashNews,
 } from "@/lib/flash-news.functions";
+import { publishNotification } from "@/lib/notifications.functions";
 
 export const Route = createFileRoute("/_authenticated/admin/flash")({
   component: AdminFlashPage,
@@ -33,11 +34,13 @@ function AdminFlashPage() {
   const fetchAll = useServerFn(listAllFlashNews);
   const save = useServerFn(saveFlashNews);
   const remove = useServerFn(deleteFlashNews);
+  const notify = useServerFn(publishNotification);
 
   const [message, setMessage] = useState("");
   const [severity, setSeverity] = useState<"info" | "warning" | "danger">("info");
   const [hours, setHours] = useState("6");
   const [saving, setSaving] = useState(false);
+  const [sendNotification, setSendNotification] = useState(true);
 
   const { data, isLoading, refetch } = useQuery({
     queryKey: ["admin-flash-news"],
@@ -59,6 +62,20 @@ function AdminFlashPage() {
             h > 0 ? new Date(Date.now() + h * 3600_000).toISOString() : null,
         },
       });
+      if (sendNotification) {
+        try {
+          await notify({
+            data: {
+              type: "flash",
+              title: "Flash news",
+              body: message.slice(0, 200),
+              url: "/",
+            },
+          });
+        } catch (notifyErr) {
+          console.error(notifyErr);
+        }
+      }
       setMessage("");
       await refetch();
       toast.success("Flash news pridaná");
@@ -103,6 +120,15 @@ function AdminFlashPage() {
             rows={3}
             placeholder="Napr. Hlásené búrky v okolí Hlohovca a Piešťan"
           />
+          <label className="flex items-center gap-2 text-sm text-foreground">
+            <input
+              type="checkbox"
+              checked={sendNotification}
+              onChange={(e) => setSendNotification(e.target.checked)}
+              className="h-4 w-4 rounded border-input accent-primary"
+            />
+            Odoslať upozornenie používateľom
+          </label>
           <div className="flex flex-wrap items-center gap-3">
             <select
               value={severity}
