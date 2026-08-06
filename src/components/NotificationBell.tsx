@@ -233,27 +233,48 @@ export function NotificationBell() {
               </p>
             ) : (
               items.map((n) => (
-                <a
+                <div
                   key={n.id}
-                  href={n.url}
-                  onClick={() => setOpen(false)}
-                  className="block border-b border-border/40 px-4 py-3 transition-colors last:border-0 hover:bg-accent/30"
+                  className="group relative border-b border-border/40 px-4 py-3 transition-colors last:border-0 hover:bg-accent/30"
                 >
-                  <div className="flex items-center justify-between gap-2">
-                    <span className="text-[11px] font-semibold uppercase tracking-wide text-primary">
-                      {TYPE_LABEL[n.type] ?? "Novinka"}
-                    </span>
-                    <span className="text-[11px] text-muted-foreground">
-                      {formatTime(n.created_at)}
-                    </span>
-                  </div>
-                  <p className="mt-0.5 text-sm font-medium text-foreground">{n.title}</p>
-                  {n.body && (
-                    <p className="mt-0.5 line-clamp-2 text-xs text-muted-foreground">
-                      {n.body}
+                  <a href={n.url} onClick={() => setOpen(false)} className="block">
+                    <div className="flex items-center justify-between gap-2">
+                      <span className="text-[11px] font-semibold uppercase tracking-wide text-primary">
+                        {TYPE_LABEL[n.type] ?? "Novinka"}
+                      </span>
+                      <span className="text-[11px] text-muted-foreground">
+                        {formatTime(n.created_at)}
+                      </span>
+                    </div>
+                    <p className="mt-0.5 text-sm font-medium text-foreground pr-6">
+                      {n.title}
                     </p>
+                    {n.body && (
+                      <p className="mt-0.5 line-clamp-2 text-xs text-muted-foreground">
+                        {n.body}
+                      </p>
+                    )}
+                  </a>
+                  {isStaff && (
+                    <button
+                      type="button"
+                      onClick={(e) => {
+                        e.preventDefault();
+                        e.stopPropagation();
+                        void handleDelete(n.id);
+                      }}
+                      disabled={deletingId === n.id}
+                      aria-label="Vymazať upozornenie"
+                      className="absolute right-2 top-2 inline-flex h-7 w-7 items-center justify-center rounded-md text-muted-foreground opacity-0 transition-opacity hover:bg-destructive/10 hover:text-destructive group-hover:opacity-100 disabled:opacity-50"
+                    >
+                      {deletingId === n.id ? (
+                        <Loader2Icon className="h-3.5 w-3.5 animate-spin" />
+                      ) : (
+                        <TrashIcon className="h-3.5 w-3.5" />
+                      )}
+                    </button>
                   )}
-                </a>
+                </div>
               ))
             )}
           </div>
