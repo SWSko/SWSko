@@ -94,7 +94,6 @@ async function fetchShmu(): Promise<StationReading[]> {
         obsTime: `${v.minuta}+01:00`,
         lat: station.lat,
         lon: station.lon,
-        alt: station.alt,
         source: "SHMÚ",
       });
     }
