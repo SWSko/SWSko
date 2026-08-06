@@ -10,6 +10,78 @@ export function dedupKey(time: number, lat: number, lon: number): string {
   return `${Math.floor(time / 1000)}:${lat.toFixed(3)}:${lon.toFixed(3)}`;
 }
 
+/** Blitzortung LZW-like decoder (same format as the browser stream) */
+export function blitzDecode(b: string): string {
+  const e: Record<number, string> = {};
+  const d = b.split("");
+  let c = d[0];
+  let f = c;
+  const g: string[] = [c];
+  let h = 256;
+  for (let n = 1; n < d.length; n++) {
+    const code = d[n].charCodeAt(0);
+    const a = 256 > code ? d[n] : e[code] ? e[code] : f + c;
+    g.push(a);
+    c = a.charAt(0);
+    e[h] = f + c;
+    h++;
+    f = a;
+  }
+  return g.join("");
+}
+
+type DistrictFeature = {
+  properties?: { name?: string };
+  geometry?: { type: string; coordinates: unknown };
+};
+
+let districtCache: { at: number; features: DistrictFeature[] } | null = null;
+
+/** loads the district polygons from the app's own static assets (cached in memory) */
+export async function loadDistricts(origin: string): Promise<DistrictFeature[]> {
+  if (districtCache && Date.now() - districtCache.at < 60 * 60 * 1000) return districtCache.features;
+  try {
+    const res = await fetch(`${origin}/data/sk-districts.geojson`);
+    const json = (await res.json()) as { features?: DistrictFeature[] };
+    districtCache = { at: Date.now(), features: json.features ?? [] };
+  } catch {
+    districtCache = { at: Date.now(), features: [] };
+  }
+  return districtCache.features;
+}
+
+function ringContains(ring: number[][], lon: number, lat: number): boolean {
+  let inside = false;
+  for (let i = 0, j = ring.length - 1; i < ring.length; j = i++) {
+    const [xi, yi] = ring[i];
+    const [xj, yj] = ring[j];
+    const intersect = yi > lat !== yj > lat && lon < ((xj - xi) * (lat - yi)) / (yj - yi) + xi;
+    if (intersect) inside = !inside;
+  }
+  return inside;
+}
+
+function polygonContains(coords: number[][][], lon: number, lat: number): boolean {
+  if (!coords.length || !ringContains(coords[0], lon, lat)) return false;
+  for (let i = 1; i < coords.length; i++) if (ringContains(coords[i], lon, lat)) return false;
+  return true;
+}
+
+export function resolveOkres(features: DistrictFeature[], lat: number, lon: number): string | null {
+  for (const f of features) {
+    const geom = f.geometry;
+    if (!geom) continue;
+    const hit =
+      geom.type === "Polygon"
+        ? polygonContains(geom.coordinates as number[][][], lon, lat)
+        : geom.type === "MultiPolygon"
+          ? (geom.coordinates as number[][][][]).some((p) => polygonContains(p, lon, lat))
+          : false;
+    if (hit) return f.properties?.name ?? null;
+  }
+  return null;
+}
+
 type AdminClient = SupabaseClient<Database>;
 
 export async function detectStorms(supabaseAdmin: AdminClient): Promise<void> {
