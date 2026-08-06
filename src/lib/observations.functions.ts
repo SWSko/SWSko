@@ -64,6 +64,13 @@ async function latestShmuFile(folder: string): Promise<string | null> {
   return files.length ? files[files.length - 1]! : null;
 }
 
+async function shmuDayFiles(folder: string): Promise<string[]> {
+  const res = await shmuFetch(`/${folder}/`);
+  if (!res) return [];
+  const html = await res.text();
+  return [...html.matchAll(/href="(aws1min[^"]+\.json)"/g)].map((m) => m[1]!);
+}
+
 /** Oficiálne merania automatických staníc SHMÚ (open data, 1-min hodnoty, obnova 5 min). */
 async function fetchShmu(): Promise<StationReading[]> {
   for (const offset of [0, -1]) {
