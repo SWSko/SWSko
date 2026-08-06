@@ -200,6 +200,15 @@ function AdminArticleEditPage() {
                   value={form.category_id ?? ""}
                   onChange={(id) => setForm((f) => ({ ...f, category_id: id }))}
                 />
+                <label className="flex items-center gap-2 text-sm text-foreground">
+                  <input
+                    type="checkbox"
+                    checked={sendNotification}
+                    onChange={(e) => setSendNotification(e.target.checked)}
+                    className="h-4 w-4 rounded border-input accent-primary"
+                  />
+                  Odoslať upozornenie používateľom
+                </label>
                 <div className="grid grid-cols-2 gap-4">
                   <div className="space-y-2">
                     <Label htmlFor="status">Stav</Label>
