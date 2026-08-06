@@ -17,6 +17,8 @@ const subscriptionSchema = z.object({
   auth: z.string().min(4).max(500),
 });
 
+const idSchema = z.object({ id: z.string().uuid() });
+
 export const getPushPublicKey = createServerFn({ method: "GET" }).handler(
   async () => ({ key: process.env["VAPID_PUBLIC_KEY"] ?? "" }),
 );
@@ -37,6 +39,31 @@ export const listNotifications = createServerFn({ method: "GET" }).handler(
     return data ?? [];
   },
 );
+
+export const deleteNotification = createServerFn({ method: "POST" })
+  .middleware([requireSupabaseAuth])
+  .inputValidator((input: unknown) => idSchema.parse(input))
+  .handler(async ({ data, context }) => {
+    const { data: isAdmin } = await context.supabase.rpc("has_role", {
+      _user_id: context.userId,
+      _role: "admin",
+    });
+    const { data: isMod } = await context.supabase.rpc("has_role", {
+      _user_id: context.userId,
+      _role: "moderator",
+    });
+    if (!isAdmin && !isMod) throw new Error("Forbidden");
+
+    const { error } = await context.supabase
+      .from("notifications")
+      .delete()
+      .eq("id", data.id);
+    if (error) {
+      console.error("deleteNotification", error.message);
+      throw new Error("Upozornenie sa nepodarilo vymazať");
+    }
+    return { ok: true };
+  });
 
 export const subscribePush = createServerFn({ method: "POST" })
   .inputValidator((input: unknown) => subscriptionSchema.parse(input))
