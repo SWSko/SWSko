@@ -12,10 +12,12 @@ import { useEffect, useState, type ReactNode } from "react";
 import appCss from "../styles.css?url";
 import { reportLovableError } from "../lib/lovable-error-reporting";
 import { Menu, LogOut, UserCircle2 } from "lucide-react";
+import { ShieldCheck } from "lucide-react";
 import logoAsset from "@/assets/logo.png.asset.json";
 import { Toaster } from "sonner";
 import { supabase } from "@/integrations/supabase/client";
 import { CookieBanner } from "@/components/CookieBanner";
+import { useIsStaff } from "@/hooks/useIsStaff";
 
 function NotFoundComponent() {
   return (
@@ -194,6 +196,7 @@ function SiteHeader() {
   const [open, setOpen] = useState(false);
   const [email, setEmail] = useState<string | null>(null);
   const router = useRouter();
+  const { isStaff } = useIsStaff();
 
   useEffect(() => {
     supabase.auth.getSession().then(({ data }) => {
@@ -245,6 +248,15 @@ function SiteHeader() {
           ))}
           {email ? (
             <div className="ml-2 flex items-center gap-1">
+              {isStaff && (
+                <Link
+                  to="/admin"
+                  className="inline-flex items-center gap-1.5 rounded-md px-3 py-2 text-sm font-medium text-primary transition-colors hover:bg-accent/40"
+                >
+                  <ShieldCheck className="h-4 w-4" />
+                  Admin
+                </Link>
+              )}
               <Link
                 to="/profil"
                 className="inline-flex items-center gap-1.5 rounded-md px-3 py-2 text-sm font-medium text-muted-foreground transition-colors hover:bg-accent/40 hover:text-foreground"
@@ -301,6 +313,15 @@ function SiteHeader() {
             ))}
             {email ? (
               <>
+                {isStaff && (
+                  <Link
+                    to="/admin"
+                    onClick={() => setOpen(false)}
+                    className="rounded-md px-3 py-2 text-sm font-medium text-primary"
+                  >
+                    Admin
+                  </Link>
+                )}
                 <Link
                   to="/profil"
                   onClick={() => setOpen(false)}

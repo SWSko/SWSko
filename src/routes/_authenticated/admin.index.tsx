@@ -1,0 +1,41 @@
+import { createFileRoute, Link } from "@tanstack/react-router";
+import { RadioIcon, CloudSunIcon, NewspaperIcon, BookOpenIcon } from "lucide-react";
+
+export const Route = createFileRoute("/_authenticated/admin/")({
+  component: AdminHome,
+  head: () => ({
+    meta: [
+      { title: "Administrácia | Severe Weather Slovakia" },
+      { name: "description", content: "Správa obsahu — flash news, predpovede, aktuality a SWSkopédia." },
+    ],
+  }),
+});
+
+const SECTIONS = [
+  { to: "/admin/flash", label: "Flash news", desc: "Krátke aktuálne správy na hlavnej stránke", icon: RadioIcon },
+  { to: "/admin/predpovede", label: "Predpovede", desc: "Text a obrázok aktuálnej predpovede", icon: CloudSunIcon },
+  { to: "/admin/articles", label: "Aktuality", desc: "Články a novinky", icon: NewspaperIcon },
+  { to: "/admin/encyklopedia", label: "SWSkopédia", desc: "Encyklopedické heslá", icon: BookOpenIcon },
+] as const;
+
+function AdminHome() {
+  return (
+    <div className="mx-auto w-full max-w-5xl px-4 py-10 sm:px-6">
+      <h1 className="text-2xl font-bold tracking-tight">Administrácia</h1>
+      <p className="mt-1 text-sm text-muted-foreground">Vyber sekciu, ktorú chceš spravovať.</p>
+      <div className="mt-6 grid gap-4 sm:grid-cols-2">
+        {SECTIONS.map((s) => (
+          <Link
+            key={s.to}
+            to={s.to}
+            className="group rounded-xl border border-border/60 bg-card/50 p-5 transition-colors hover:border-primary/60 hover:bg-accent/30"
+          >
+            <s.icon className="h-6 w-6 text-primary" />
+            <div className="mt-3 text-base font-semibold">{s.label}</div>
+            <div className="mt-1 text-sm text-muted-foreground">{s.desc}</div>
+          </Link>
+        ))}
+      </div>
+    </div>
+  );
+}
