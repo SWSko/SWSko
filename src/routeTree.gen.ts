@@ -27,6 +27,7 @@ import { Route as PredpovedeIndexRouteImport } from './routes/predpovede.index'
 import { Route as EncyklopediaIndexRouteImport } from './routes/encyklopedia.index'
 import { Route as DiskusiaIndexRouteImport } from './routes/diskusia.index'
 import { Route as AktualityIndexRouteImport } from './routes/aktuality.index'
+import { Route as PredpovedeIdRouteImport } from './routes/predpovede.$id'
 import { Route as EncyklopediaSlugRouteImport } from './routes/encyklopedia.$slug'
 import { Route as DiskusiaSlugRouteImport } from './routes/diskusia.$slug'
 import { Route as AktualitySlugRouteImport } from './routes/aktuality.$slug'
@@ -132,6 +133,11 @@ const AktualityIndexRoute = AktualityIndexRouteImport.update({
   path: '/',
   getParentRoute: () => AktualityRoute,
 } as any)
+const PredpovedeIdRoute = PredpovedeIdRouteImport.update({
+  id: '/$id',
+  path: '/$id',
+  getParentRoute: () => PredpovedeRoute,
+} as any)
 const EncyklopediaSlugRoute = EncyklopediaSlugRouteImport.update({
   id: '/$slug',
   path: '/$slug',
@@ -233,6 +239,7 @@ export interface FileRoutesByFullPath {
   '/aktuality/$slug': typeof AktualitySlugRoute
   '/diskusia/$slug': typeof DiskusiaSlugRoute
   '/encyklopedia/$slug': typeof EncyklopediaSlugRoute
+  '/predpovede/$id': typeof PredpovedeIdRoute
   '/aktuality/': typeof AktualityIndexRoute
   '/diskusia/': typeof DiskusiaIndexRoute
   '/encyklopedia/': typeof EncyklopediaIndexRoute
@@ -262,6 +269,7 @@ export interface FileRoutesByTo {
   '/aktuality/$slug': typeof AktualitySlugRoute
   '/diskusia/$slug': typeof DiskusiaSlugRoute
   '/encyklopedia/$slug': typeof EncyklopediaSlugRoute
+  '/predpovede/$id': typeof PredpovedeIdRoute
   '/aktuality': typeof AktualityIndexRoute
   '/diskusia': typeof DiskusiaIndexRoute
   '/encyklopedia': typeof EncyklopediaIndexRoute
@@ -298,6 +306,7 @@ export interface FileRoutesById {
   '/aktuality/$slug': typeof AktualitySlugRoute
   '/diskusia/$slug': typeof DiskusiaSlugRoute
   '/encyklopedia/$slug': typeof EncyklopediaSlugRoute
+  '/predpovede/$id': typeof PredpovedeIdRoute
   '/aktuality/': typeof AktualityIndexRoute
   '/diskusia/': typeof DiskusiaIndexRoute
   '/encyklopedia/': typeof EncyklopediaIndexRoute
@@ -334,6 +343,7 @@ export interface FileRouteTypes {
     | '/aktuality/$slug'
     | '/diskusia/$slug'
     | '/encyklopedia/$slug'
+    | '/predpovede/$id'
     | '/aktuality/'
     | '/diskusia/'
     | '/encyklopedia/'
@@ -363,6 +373,7 @@ export interface FileRouteTypes {
     | '/aktuality/$slug'
     | '/diskusia/$slug'
     | '/encyklopedia/$slug'
+    | '/predpovede/$id'
     | '/aktuality'
     | '/diskusia'
     | '/encyklopedia'
@@ -398,6 +409,7 @@ export interface FileRouteTypes {
     | '/aktuality/$slug'
     | '/diskusia/$slug'
     | '/encyklopedia/$slug'
+    | '/predpovede/$id'
     | '/aktuality/'
     | '/diskusia/'
     | '/encyklopedia/'
@@ -560,6 +572,13 @@ declare module '@tanstack/react-router' {
       fullPath: '/aktuality/'
       preLoaderRoute: typeof AktualityIndexRouteImport
       parentRoute: typeof AktualityRoute
+    }
+    '/predpovede/$id': {
+      id: '/predpovede/$id'
+      path: '/$id'
+      fullPath: '/predpovede/$id'
+      preLoaderRoute: typeof PredpovedeIdRouteImport
+      parentRoute: typeof PredpovedeRoute
     }
     '/encyklopedia/$slug': {
       id: '/encyklopedia/$slug'
@@ -753,10 +772,12 @@ const EncyklopediaRouteWithChildren = EncyklopediaRoute._addFileChildren(
 )
 
 interface PredpovedeRouteChildren {
+  PredpovedeIdRoute: typeof PredpovedeIdRoute
   PredpovedeIndexRoute: typeof PredpovedeIndexRoute
 }
 
 const PredpovedeRouteChildren: PredpovedeRouteChildren = {
+  PredpovedeIdRoute: PredpovedeIdRoute,
   PredpovedeIndexRoute: PredpovedeIndexRoute,
 }
 
