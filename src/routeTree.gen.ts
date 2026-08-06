@@ -42,6 +42,7 @@ import { Route as AuthenticatedAdminFlashRouteImport } from './routes/_authentic
 import { Route as AuthenticatedAdminPredpovedeIndexRouteImport } from './routes/_authenticated/admin.predpovede.index'
 import { Route as AuthenticatedAdminEncyklopediaIndexRouteImport } from './routes/_authenticated/admin.encyklopedia.index'
 import { Route as AuthenticatedAdminArticlesIndexRouteImport } from './routes/_authenticated/admin.articles.index'
+import { Route as ApiPublicHooksLightningPollRouteImport } from './routes/api/public/hooks/lightning-poll'
 import { Route as AuthenticatedAdminPredpovedeIdRouteImport } from './routes/_authenticated/admin.predpovede.$id'
 import { Route as AuthenticatedAdminEncyklopediaSlugRouteImport } from './routes/_authenticated/admin.encyklopedia.$slug'
 import { Route as AuthenticatedAdminArticlesSlugRouteImport } from './routes/_authenticated/admin.articles.$slug'
@@ -213,6 +214,12 @@ const AuthenticatedAdminArticlesIndexRoute =
     path: '/articles/',
     getParentRoute: () => AuthenticatedAdminRoute,
   } as any)
+const ApiPublicHooksLightningPollRoute =
+  ApiPublicHooksLightningPollRouteImport.update({
+    id: '/api/public/hooks/lightning-poll',
+    path: '/api/public/hooks/lightning-poll',
+    getParentRoute: () => rootRouteImport,
+  } as any)
 const AuthenticatedAdminPredpovedeIdRoute =
   AuthenticatedAdminPredpovedeIdRouteImport.update({
     id: '/predpovede/$id',
@@ -265,6 +272,7 @@ export interface FileRoutesByFullPath {
   '/admin/articles/$slug': typeof AuthenticatedAdminArticlesSlugRoute
   '/admin/encyklopedia/$slug': typeof AuthenticatedAdminEncyklopediaSlugRoute
   '/admin/predpovede/$id': typeof AuthenticatedAdminPredpovedeIdRoute
+  '/api/public/hooks/lightning-poll': typeof ApiPublicHooksLightningPollRoute
   '/admin/articles/': typeof AuthenticatedAdminArticlesIndexRoute
   '/admin/encyklopedia/': typeof AuthenticatedAdminEncyklopediaIndexRoute
   '/admin/predpovede/': typeof AuthenticatedAdminPredpovedeIndexRoute
@@ -297,6 +305,7 @@ export interface FileRoutesByTo {
   '/admin/articles/$slug': typeof AuthenticatedAdminArticlesSlugRoute
   '/admin/encyklopedia/$slug': typeof AuthenticatedAdminEncyklopediaSlugRoute
   '/admin/predpovede/$id': typeof AuthenticatedAdminPredpovedeIdRoute
+  '/api/public/hooks/lightning-poll': typeof ApiPublicHooksLightningPollRoute
   '/admin/articles': typeof AuthenticatedAdminArticlesIndexRoute
   '/admin/encyklopedia': typeof AuthenticatedAdminEncyklopediaIndexRoute
   '/admin/predpovede': typeof AuthenticatedAdminPredpovedeIndexRoute
@@ -336,6 +345,7 @@ export interface FileRoutesById {
   '/_authenticated/admin/articles/$slug': typeof AuthenticatedAdminArticlesSlugRoute
   '/_authenticated/admin/encyklopedia/$slug': typeof AuthenticatedAdminEncyklopediaSlugRoute
   '/_authenticated/admin/predpovede/$id': typeof AuthenticatedAdminPredpovedeIdRoute
+  '/api/public/hooks/lightning-poll': typeof ApiPublicHooksLightningPollRoute
   '/_authenticated/admin/articles/': typeof AuthenticatedAdminArticlesIndexRoute
   '/_authenticated/admin/encyklopedia/': typeof AuthenticatedAdminEncyklopediaIndexRoute
   '/_authenticated/admin/predpovede/': typeof AuthenticatedAdminPredpovedeIndexRoute
@@ -375,6 +385,7 @@ export interface FileRouteTypes {
     | '/admin/articles/$slug'
     | '/admin/encyklopedia/$slug'
     | '/admin/predpovede/$id'
+    | '/api/public/hooks/lightning-poll'
     | '/admin/articles/'
     | '/admin/encyklopedia/'
     | '/admin/predpovede/'
@@ -407,6 +418,7 @@ export interface FileRouteTypes {
     | '/admin/articles/$slug'
     | '/admin/encyklopedia/$slug'
     | '/admin/predpovede/$id'
+    | '/api/public/hooks/lightning-poll'
     | '/admin/articles'
     | '/admin/encyklopedia'
     | '/admin/predpovede'
@@ -445,6 +457,7 @@ export interface FileRouteTypes {
     | '/_authenticated/admin/articles/$slug'
     | '/_authenticated/admin/encyklopedia/$slug'
     | '/_authenticated/admin/predpovede/$id'
+    | '/api/public/hooks/lightning-poll'
     | '/_authenticated/admin/articles/'
     | '/_authenticated/admin/encyklopedia/'
     | '/_authenticated/admin/predpovede/'
@@ -469,6 +482,7 @@ export interface RootRouteChildren {
   ResetPasswordRoute: typeof ResetPasswordRoute
   ApiPublicLegacyLoginRoute: typeof ApiPublicLegacyLoginRoute
   ApiPublicMigrateUsersRoute: typeof ApiPublicMigrateUsersRoute
+  ApiPublicHooksLightningPollRoute: typeof ApiPublicHooksLightningPollRoute
 }
 
 declare module '@tanstack/react-router' {
@@ -704,6 +718,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AuthenticatedAdminArticlesIndexRouteImport
       parentRoute: typeof AuthenticatedAdminRoute
     }
+    '/api/public/hooks/lightning-poll': {
+      id: '/api/public/hooks/lightning-poll'
+      path: '/api/public/hooks/lightning-poll'
+      fullPath: '/api/public/hooks/lightning-poll'
+      preLoaderRoute: typeof ApiPublicHooksLightningPollRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/_authenticated/admin/predpovede/$id': {
       id: '/_authenticated/admin/predpovede/$id'
       path: '/predpovede/$id'
@@ -844,6 +865,7 @@ const rootRouteChildren: RootRouteChildren = {
   ResetPasswordRoute: ResetPasswordRoute,
   ApiPublicLegacyLoginRoute: ApiPublicLegacyLoginRoute,
   ApiPublicMigrateUsersRoute: ApiPublicMigrateUsersRoute,
+  ApiPublicHooksLightningPollRoute: ApiPublicHooksLightningPollRoute,
 }
 export const routeTree = rootRouteImport
   ._addFileChildren(rootRouteChildren)
