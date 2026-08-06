@@ -31,7 +31,7 @@ function blitzDecode(b: string): string {
   let h = 256;
   for (let n = 1; n < d.length; n++) {
     const code = d[n].charCodeAt(0);
-    const a = h > code ? d[n] : e[code] ? e[code] : f + c;
+    const a = 256 > code ? d[n] : e[code] ? e[code] : f + c;
     g.push(a);
     c = a.charAt(0);
     e[h] = f + c;
