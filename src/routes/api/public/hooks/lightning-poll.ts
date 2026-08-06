@@ -8,15 +8,23 @@ const LISTEN_MS = 25_000;
 type Collected = { time: number; lat: number; lon: number };
 
 async function openSocket(): Promise<WebSocket> {
-  const server = 1 + Math.floor(Math.random() * 3);
-  const url = `wss://ws${server}.blitzortung.org/`;
-  const res = await fetch(url.replace("wss://", "https://"), {
-    headers: { Upgrade: "websocket" },
-  });
-  const ws = (res as unknown as { webSocket?: WebSocket }).webSocket;
-  if (!ws) throw new Error("WebSocket upgrade failed");
-  (ws as unknown as { accept: () => void }).accept();
-  return ws;
+  // Individual Blitzortung nodes refuse the upgrade from time to time, so try
+  // all of them before giving up on the run.
+  const order = [1, 2, 3].sort(() => Math.random() - 0.5);
+  for (const server of order) {
+    try {
+      const res = await fetch(`https://ws${server}.blitzortung.org/`, {
+        headers: { Upgrade: "websocket" },
+      });
+      const ws = (res as unknown as { webSocket?: WebSocket }).webSocket;
+      if (!ws) continue;
+      (ws as unknown as { accept: () => void }).accept();
+      return ws;
+    } catch {
+      /* try next node */
+    }
+  }
+  throw new Error("WebSocket upgrade failed");
 }
 
 function collect(ws: WebSocket): Promise<Collected[]> {

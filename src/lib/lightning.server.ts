@@ -37,16 +37,33 @@ type DistrictFeature = {
 
 let districtCache: { at: number; features: DistrictFeature[] } | null = null;
 
-/** loads the district polygons from the app's own static assets (cached in memory) */
+/** public origin used as a fallback when the worker cannot fetch its own host */
+const PUBLIC_ORIGIN = "https://swsko.sk";
+
+/**
+ * Loads the district polygons from the app's own static assets (cached in
+ * memory). The internal preview host can reject worker-to-self requests, so the
+ * public domain is used as a fallback — without polygons every strike would be
+ * stored without a district and storm detection could never trigger.
+ */
 export async function loadDistricts(origin: string): Promise<DistrictFeature[]> {
-  if (districtCache && Date.now() - districtCache.at < 60 * 60 * 1000) return districtCache.features;
-  try {
-    const res = await fetch(`${origin}/data/sk-districts.geojson`);
-    const json = (await res.json()) as { features?: DistrictFeature[] };
-    districtCache = { at: Date.now(), features: json.features ?? [] };
-  } catch {
-    districtCache = { at: Date.now(), features: [] };
+  if (districtCache && Date.now() - districtCache.at < 60 * 60 * 1000 && districtCache.features.length)
+    return districtCache.features;
+  const origins = [origin, PUBLIC_ORIGIN].filter((o, i, a) => o && a.indexOf(o) === i);
+  for (const base of origins) {
+    try {
+      const res = await fetch(`${base}/data/sk-districts.geojson`);
+      if (!res.ok) continue;
+      const json = (await res.json()) as { features?: DistrictFeature[] };
+      if (json.features?.length) {
+        districtCache = { at: Date.now(), features: json.features };
+        return districtCache.features;
+      }
+    } catch {
+      /* try next origin */
+    }
   }
+  districtCache = { at: Date.now(), features: [] };
   return districtCache.features;
 }
 
