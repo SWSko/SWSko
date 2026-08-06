@@ -128,7 +128,8 @@ export const saveArticle = createServerFn({ method: "POST" })
       image_url: data.image_url || null,
       category_id: data.category_id || null,
       status: data.status,
-      published_at: data.published_at || null,
+      published_at:
+        data.published_at || (data.status === "published" ? new Date().toISOString() : null),
       author_id: context.userId,
     };
 
