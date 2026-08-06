@@ -90,8 +90,8 @@ async function fetchShmu(): Promise<StationReading[]> {
         id: `shmu-${ind}`,
         name: station.name,
         temp: v.t,
-        // hodnoty sú v stredoeurópskom letnom/zimnom čase servera SHMÚ
-        obsTime: `${v.minuta}+02:00`,
+        // SHMÚ uvádza čas v SEČ (UTC+1) po celý rok
+        obsTime: `${v.minuta}+01:00`,
         lat: station.lat,
         lon: station.lon,
         alt: station.alt,

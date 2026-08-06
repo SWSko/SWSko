@@ -17,7 +17,7 @@ export const SHMU_STATIONS: ShmuStation[] = [
   { id: 11918, name: "Liesek", lat: 49.3695, lon: 19.6782, alt: 692 },
   { id: 11927, name: "Boľkovce", lat: 48.3394, lon: 19.7339, alt: 214 },
   { id: 11930, name: "Lomnický štít", lat: 49.1953, lon: 20.2131, alt: 2635 },
-  { id: 11933, name: "STRBSKE PLESO", lat: 49.1178, lon: 20.0624, alt: 1322 },
+  { id: 11933, name: "Štrbské Pleso", lat: 49.1178, lon: 20.0624, alt: 1322 },
   { id: 11934, name: "Poprad", lat: 49.0681, lon: 20.2494, alt: 694 },
   { id: 11938, name: "Telgárt", lat: 48.8484, lon: 20.1877, alt: 906 },
   { id: 11952, name: "Poprad – Gánovce", lat: 49.0347, lon: 20.3233, alt: 703 },
@@ -26,7 +26,7 @@ export const SHMU_STATIONS: ShmuStation[] = [
   { id: 11976, name: "Tisinec", lat: 49.2147, lon: 21.6464, alt: 216 },
   { id: 11978, name: "Trebišov – Milhostov", lat: 48.6631, lon: 21.7219, alt: 103 },
   { id: 11993, name: "Kamenica nad Cirochou", lat: 48.9347, lon: 21.9944, alt: 175 },
-  { id: 11995, name: "Spisska Nova Ves Fld", lat: 48.933, lon: 20.55, alt: 495 },
+  { id: 11995, name: "Spišská Nová Ves", lat: 48.933, lon: 20.55, alt: 495 },
 ];
 
 export const SHMU_STATION_MAP: Record<number, ShmuStation> = Object.fromEntries(
