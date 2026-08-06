@@ -16,6 +16,7 @@ import { ShieldCheck } from "lucide-react";
 import logoAsset from "@/assets/logo.png.asset.json";
 import { Toaster } from "sonner";
 import { supabase } from "@/integrations/supabase/client";
+import { NotificationBell } from "@/components/NotificationBell";
 import { CookieBanner } from "@/components/CookieBanner";
 import { useIsStaff } from "@/hooks/useIsStaff";
 

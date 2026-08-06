@@ -42,7 +42,7 @@ export async function sendPushToAll(
         },
         vapid,
       );
-      const res = await fetch(s.endpoint, payload);
+      const res = await fetch(s.endpoint, payload as unknown as RequestInit);
       if (res.status === 404 || res.status === 410) {
         removed.push(s.id);
       } else if (res.ok) {
