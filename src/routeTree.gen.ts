@@ -33,10 +33,10 @@ import { Route as AuthenticatedAdminRouteImport } from './routes/_authenticated/
 import { Route as AuthenticatedAdminIndexRouteImport } from './routes/_authenticated/admin.index'
 import { Route as ApiPublicMigrateUsersRouteImport } from './routes/api/public/migrate-users'
 import { Route as ApiPublicLegacyLoginRouteImport } from './routes/api/public/legacy-login'
-import { Route as AuthenticatedAdminPredpovedeRouteImport } from './routes/_authenticated/admin.predpovede'
 import { Route as AuthenticatedAdminFlashRouteImport } from './routes/_authenticated/admin.flash'
-import { Route as AuthenticatedAdminEncyklopediaRouteImport } from './routes/_authenticated/admin.encyklopedia'
-import { Route as AuthenticatedAdminArticlesRouteImport } from './routes/_authenticated/admin.articles'
+import { Route as AuthenticatedAdminPredpovedeIndexRouteImport } from './routes/_authenticated/admin.predpovede.index'
+import { Route as AuthenticatedAdminEncyklopediaIndexRouteImport } from './routes/_authenticated/admin.encyklopedia.index'
+import { Route as AuthenticatedAdminArticlesIndexRouteImport } from './routes/_authenticated/admin.articles.index'
 import { Route as AuthenticatedAdminPredpovedeIdRouteImport } from './routes/_authenticated/admin.predpovede.$id'
 import { Route as AuthenticatedAdminEncyklopediaSlugRouteImport } from './routes/_authenticated/admin.encyklopedia.$slug'
 import { Route as AuthenticatedAdminArticlesSlugRouteImport } from './routes/_authenticated/admin.articles.$slug'
@@ -160,46 +160,46 @@ const ApiPublicLegacyLoginRoute = ApiPublicLegacyLoginRouteImport.update({
   path: '/api/public/legacy-login',
   getParentRoute: () => rootRouteImport,
 } as any)
-const AuthenticatedAdminPredpovedeRoute =
-  AuthenticatedAdminPredpovedeRouteImport.update({
-    id: '/predpovede',
-    path: '/predpovede',
-    getParentRoute: () => AuthenticatedAdminRoute,
-  } as any)
 const AuthenticatedAdminFlashRoute = AuthenticatedAdminFlashRouteImport.update({
   id: '/flash',
   path: '/flash',
   getParentRoute: () => AuthenticatedAdminRoute,
 } as any)
-const AuthenticatedAdminEncyklopediaRoute =
-  AuthenticatedAdminEncyklopediaRouteImport.update({
-    id: '/encyklopedia',
-    path: '/encyklopedia',
+const AuthenticatedAdminPredpovedeIndexRoute =
+  AuthenticatedAdminPredpovedeIndexRouteImport.update({
+    id: '/predpovede/',
+    path: '/predpovede/',
     getParentRoute: () => AuthenticatedAdminRoute,
   } as any)
-const AuthenticatedAdminArticlesRoute =
-  AuthenticatedAdminArticlesRouteImport.update({
-    id: '/articles',
-    path: '/articles',
+const AuthenticatedAdminEncyklopediaIndexRoute =
+  AuthenticatedAdminEncyklopediaIndexRouteImport.update({
+    id: '/encyklopedia/',
+    path: '/encyklopedia/',
+    getParentRoute: () => AuthenticatedAdminRoute,
+  } as any)
+const AuthenticatedAdminArticlesIndexRoute =
+  AuthenticatedAdminArticlesIndexRouteImport.update({
+    id: '/articles/',
+    path: '/articles/',
     getParentRoute: () => AuthenticatedAdminRoute,
   } as any)
 const AuthenticatedAdminPredpovedeIdRoute =
   AuthenticatedAdminPredpovedeIdRouteImport.update({
-    id: '/$id',
-    path: '/$id',
-    getParentRoute: () => AuthenticatedAdminPredpovedeRoute,
+    id: '/predpovede/$id',
+    path: '/predpovede/$id',
+    getParentRoute: () => AuthenticatedAdminRoute,
   } as any)
 const AuthenticatedAdminEncyklopediaSlugRoute =
   AuthenticatedAdminEncyklopediaSlugRouteImport.update({
-    id: '/$slug',
-    path: '/$slug',
-    getParentRoute: () => AuthenticatedAdminEncyklopediaRoute,
+    id: '/encyklopedia/$slug',
+    path: '/encyklopedia/$slug',
+    getParentRoute: () => AuthenticatedAdminRoute,
   } as any)
 const AuthenticatedAdminArticlesSlugRoute =
   AuthenticatedAdminArticlesSlugRouteImport.update({
-    id: '/$slug',
-    path: '/$slug',
-    getParentRoute: () => AuthenticatedAdminArticlesRoute,
+    id: '/articles/$slug',
+    path: '/articles/$slug',
+    getParentRoute: () => AuthenticatedAdminRoute,
   } as any)
 
 export interface FileRoutesByFullPath {
@@ -223,16 +223,16 @@ export interface FileRoutesByFullPath {
   '/encyklopedia/$slug': typeof EncyklopediaSlugRoute
   '/aktuality/': typeof AktualityIndexRoute
   '/diskusia/': typeof DiskusiaIndexRoute
-  '/admin/articles': typeof AuthenticatedAdminArticlesRouteWithChildren
-  '/admin/encyklopedia': typeof AuthenticatedAdminEncyklopediaRouteWithChildren
   '/admin/flash': typeof AuthenticatedAdminFlashRoute
-  '/admin/predpovede': typeof AuthenticatedAdminPredpovedeRouteWithChildren
   '/api/public/legacy-login': typeof ApiPublicLegacyLoginRoute
   '/api/public/migrate-users': typeof ApiPublicMigrateUsersRoute
   '/admin/': typeof AuthenticatedAdminIndexRoute
   '/admin/articles/$slug': typeof AuthenticatedAdminArticlesSlugRoute
   '/admin/encyklopedia/$slug': typeof AuthenticatedAdminEncyklopediaSlugRoute
   '/admin/predpovede/$id': typeof AuthenticatedAdminPredpovedeIdRoute
+  '/admin/articles/': typeof AuthenticatedAdminArticlesIndexRoute
+  '/admin/encyklopedia/': typeof AuthenticatedAdminEncyklopediaIndexRoute
+  '/admin/predpovede/': typeof AuthenticatedAdminPredpovedeIndexRoute
 }
 export interface FileRoutesByTo {
   '/': typeof IndexRoute
@@ -252,16 +252,16 @@ export interface FileRoutesByTo {
   '/encyklopedia/$slug': typeof EncyklopediaSlugRoute
   '/aktuality': typeof AktualityIndexRoute
   '/diskusia': typeof DiskusiaIndexRoute
-  '/admin/articles': typeof AuthenticatedAdminArticlesRouteWithChildren
-  '/admin/encyklopedia': typeof AuthenticatedAdminEncyklopediaRouteWithChildren
   '/admin/flash': typeof AuthenticatedAdminFlashRoute
-  '/admin/predpovede': typeof AuthenticatedAdminPredpovedeRouteWithChildren
   '/api/public/legacy-login': typeof ApiPublicLegacyLoginRoute
   '/api/public/migrate-users': typeof ApiPublicMigrateUsersRoute
   '/admin': typeof AuthenticatedAdminIndexRoute
   '/admin/articles/$slug': typeof AuthenticatedAdminArticlesSlugRoute
   '/admin/encyklopedia/$slug': typeof AuthenticatedAdminEncyklopediaSlugRoute
   '/admin/predpovede/$id': typeof AuthenticatedAdminPredpovedeIdRoute
+  '/admin/articles': typeof AuthenticatedAdminArticlesIndexRoute
+  '/admin/encyklopedia': typeof AuthenticatedAdminEncyklopediaIndexRoute
+  '/admin/predpovede': typeof AuthenticatedAdminPredpovedeIndexRoute
 }
 export interface FileRoutesById {
   __root__: typeof rootRouteImport
@@ -286,16 +286,16 @@ export interface FileRoutesById {
   '/encyklopedia/$slug': typeof EncyklopediaSlugRoute
   '/aktuality/': typeof AktualityIndexRoute
   '/diskusia/': typeof DiskusiaIndexRoute
-  '/_authenticated/admin/articles': typeof AuthenticatedAdminArticlesRouteWithChildren
-  '/_authenticated/admin/encyklopedia': typeof AuthenticatedAdminEncyklopediaRouteWithChildren
   '/_authenticated/admin/flash': typeof AuthenticatedAdminFlashRoute
-  '/_authenticated/admin/predpovede': typeof AuthenticatedAdminPredpovedeRouteWithChildren
   '/api/public/legacy-login': typeof ApiPublicLegacyLoginRoute
   '/api/public/migrate-users': typeof ApiPublicMigrateUsersRoute
   '/_authenticated/admin/': typeof AuthenticatedAdminIndexRoute
   '/_authenticated/admin/articles/$slug': typeof AuthenticatedAdminArticlesSlugRoute
   '/_authenticated/admin/encyklopedia/$slug': typeof AuthenticatedAdminEncyklopediaSlugRoute
   '/_authenticated/admin/predpovede/$id': typeof AuthenticatedAdminPredpovedeIdRoute
+  '/_authenticated/admin/articles/': typeof AuthenticatedAdminArticlesIndexRoute
+  '/_authenticated/admin/encyklopedia/': typeof AuthenticatedAdminEncyklopediaIndexRoute
+  '/_authenticated/admin/predpovede/': typeof AuthenticatedAdminPredpovedeIndexRoute
 }
 export interface FileRouteTypes {
   fileRoutesByFullPath: FileRoutesByFullPath
@@ -320,16 +320,16 @@ export interface FileRouteTypes {
     | '/encyklopedia/$slug'
     | '/aktuality/'
     | '/diskusia/'
-    | '/admin/articles'
-    | '/admin/encyklopedia'
     | '/admin/flash'
-    | '/admin/predpovede'
     | '/api/public/legacy-login'
     | '/api/public/migrate-users'
     | '/admin/'
     | '/admin/articles/$slug'
     | '/admin/encyklopedia/$slug'
     | '/admin/predpovede/$id'
+    | '/admin/articles/'
+    | '/admin/encyklopedia/'
+    | '/admin/predpovede/'
   fileRoutesByTo: FileRoutesByTo
   to:
     | '/'
@@ -349,16 +349,16 @@ export interface FileRouteTypes {
     | '/encyklopedia/$slug'
     | '/aktuality'
     | '/diskusia'
-    | '/admin/articles'
-    | '/admin/encyklopedia'
     | '/admin/flash'
-    | '/admin/predpovede'
     | '/api/public/legacy-login'
     | '/api/public/migrate-users'
     | '/admin'
     | '/admin/articles/$slug'
     | '/admin/encyklopedia/$slug'
     | '/admin/predpovede/$id'
+    | '/admin/articles'
+    | '/admin/encyklopedia'
+    | '/admin/predpovede'
   id:
     | '__root__'
     | '/'
@@ -382,16 +382,16 @@ export interface FileRouteTypes {
     | '/encyklopedia/$slug'
     | '/aktuality/'
     | '/diskusia/'
-    | '/_authenticated/admin/articles'
-    | '/_authenticated/admin/encyklopedia'
     | '/_authenticated/admin/flash'
-    | '/_authenticated/admin/predpovede'
     | '/api/public/legacy-login'
     | '/api/public/migrate-users'
     | '/_authenticated/admin/'
     | '/_authenticated/admin/articles/$slug'
     | '/_authenticated/admin/encyklopedia/$slug'
     | '/_authenticated/admin/predpovede/$id'
+    | '/_authenticated/admin/articles/'
+    | '/_authenticated/admin/encyklopedia/'
+    | '/_authenticated/admin/predpovede/'
   fileRoutesById: FileRoutesById
 }
 export interface RootRouteChildren {
@@ -583,13 +583,6 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof ApiPublicLegacyLoginRouteImport
       parentRoute: typeof rootRouteImport
     }
-    '/_authenticated/admin/predpovede': {
-      id: '/_authenticated/admin/predpovede'
-      path: '/predpovede'
-      fullPath: '/admin/predpovede'
-      preLoaderRoute: typeof AuthenticatedAdminPredpovedeRouteImport
-      parentRoute: typeof AuthenticatedAdminRoute
-    }
     '/_authenticated/admin/flash': {
       id: '/_authenticated/admin/flash'
       path: '/flash'
@@ -597,103 +590,74 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AuthenticatedAdminFlashRouteImport
       parentRoute: typeof AuthenticatedAdminRoute
     }
-    '/_authenticated/admin/encyklopedia': {
-      id: '/_authenticated/admin/encyklopedia'
-      path: '/encyklopedia'
-      fullPath: '/admin/encyklopedia'
-      preLoaderRoute: typeof AuthenticatedAdminEncyklopediaRouteImport
+    '/_authenticated/admin/predpovede/': {
+      id: '/_authenticated/admin/predpovede/'
+      path: '/predpovede'
+      fullPath: '/admin/predpovede/'
+      preLoaderRoute: typeof AuthenticatedAdminPredpovedeIndexRouteImport
       parentRoute: typeof AuthenticatedAdminRoute
     }
-    '/_authenticated/admin/articles': {
-      id: '/_authenticated/admin/articles'
+    '/_authenticated/admin/encyklopedia/': {
+      id: '/_authenticated/admin/encyklopedia/'
+      path: '/encyklopedia'
+      fullPath: '/admin/encyklopedia/'
+      preLoaderRoute: typeof AuthenticatedAdminEncyklopediaIndexRouteImport
+      parentRoute: typeof AuthenticatedAdminRoute
+    }
+    '/_authenticated/admin/articles/': {
+      id: '/_authenticated/admin/articles/'
       path: '/articles'
-      fullPath: '/admin/articles'
-      preLoaderRoute: typeof AuthenticatedAdminArticlesRouteImport
+      fullPath: '/admin/articles/'
+      preLoaderRoute: typeof AuthenticatedAdminArticlesIndexRouteImport
       parentRoute: typeof AuthenticatedAdminRoute
     }
     '/_authenticated/admin/predpovede/$id': {
       id: '/_authenticated/admin/predpovede/$id'
-      path: '/$id'
+      path: '/predpovede/$id'
       fullPath: '/admin/predpovede/$id'
       preLoaderRoute: typeof AuthenticatedAdminPredpovedeIdRouteImport
-      parentRoute: typeof AuthenticatedAdminPredpovedeRoute
+      parentRoute: typeof AuthenticatedAdminRoute
     }
     '/_authenticated/admin/encyklopedia/$slug': {
       id: '/_authenticated/admin/encyklopedia/$slug'
-      path: '/$slug'
+      path: '/encyklopedia/$slug'
       fullPath: '/admin/encyklopedia/$slug'
       preLoaderRoute: typeof AuthenticatedAdminEncyklopediaSlugRouteImport
-      parentRoute: typeof AuthenticatedAdminEncyklopediaRoute
+      parentRoute: typeof AuthenticatedAdminRoute
     }
     '/_authenticated/admin/articles/$slug': {
       id: '/_authenticated/admin/articles/$slug'
-      path: '/$slug'
+      path: '/articles/$slug'
       fullPath: '/admin/articles/$slug'
       preLoaderRoute: typeof AuthenticatedAdminArticlesSlugRouteImport
-      parentRoute: typeof AuthenticatedAdminArticlesRoute
+      parentRoute: typeof AuthenticatedAdminRoute
     }
   }
 }
 
-interface AuthenticatedAdminArticlesRouteChildren {
-  AuthenticatedAdminArticlesSlugRoute: typeof AuthenticatedAdminArticlesSlugRoute
-}
-
-const AuthenticatedAdminArticlesRouteChildren: AuthenticatedAdminArticlesRouteChildren =
-  {
-    AuthenticatedAdminArticlesSlugRoute: AuthenticatedAdminArticlesSlugRoute,
-  }
-
-const AuthenticatedAdminArticlesRouteWithChildren =
-  AuthenticatedAdminArticlesRoute._addFileChildren(
-    AuthenticatedAdminArticlesRouteChildren,
-  )
-
-interface AuthenticatedAdminEncyklopediaRouteChildren {
-  AuthenticatedAdminEncyklopediaSlugRoute: typeof AuthenticatedAdminEncyklopediaSlugRoute
-}
-
-const AuthenticatedAdminEncyklopediaRouteChildren: AuthenticatedAdminEncyklopediaRouteChildren =
-  {
-    AuthenticatedAdminEncyklopediaSlugRoute:
-      AuthenticatedAdminEncyklopediaSlugRoute,
-  }
-
-const AuthenticatedAdminEncyklopediaRouteWithChildren =
-  AuthenticatedAdminEncyklopediaRoute._addFileChildren(
-    AuthenticatedAdminEncyklopediaRouteChildren,
-  )
-
-interface AuthenticatedAdminPredpovedeRouteChildren {
-  AuthenticatedAdminPredpovedeIdRoute: typeof AuthenticatedAdminPredpovedeIdRoute
-}
-
-const AuthenticatedAdminPredpovedeRouteChildren: AuthenticatedAdminPredpovedeRouteChildren =
-  {
-    AuthenticatedAdminPredpovedeIdRoute: AuthenticatedAdminPredpovedeIdRoute,
-  }
-
-const AuthenticatedAdminPredpovedeRouteWithChildren =
-  AuthenticatedAdminPredpovedeRoute._addFileChildren(
-    AuthenticatedAdminPredpovedeRouteChildren,
-  )
-
 interface AuthenticatedAdminRouteChildren {
-  AuthenticatedAdminArticlesRoute: typeof AuthenticatedAdminArticlesRouteWithChildren
-  AuthenticatedAdminEncyklopediaRoute: typeof AuthenticatedAdminEncyklopediaRouteWithChildren
   AuthenticatedAdminFlashRoute: typeof AuthenticatedAdminFlashRoute
-  AuthenticatedAdminPredpovedeRoute: typeof AuthenticatedAdminPredpovedeRouteWithChildren
   AuthenticatedAdminIndexRoute: typeof AuthenticatedAdminIndexRoute
+  AuthenticatedAdminArticlesSlugRoute: typeof AuthenticatedAdminArticlesSlugRoute
+  AuthenticatedAdminEncyklopediaSlugRoute: typeof AuthenticatedAdminEncyklopediaSlugRoute
+  AuthenticatedAdminPredpovedeIdRoute: typeof AuthenticatedAdminPredpovedeIdRoute
+  AuthenticatedAdminArticlesIndexRoute: typeof AuthenticatedAdminArticlesIndexRoute
+  AuthenticatedAdminEncyklopediaIndexRoute: typeof AuthenticatedAdminEncyklopediaIndexRoute
+  AuthenticatedAdminPredpovedeIndexRoute: typeof AuthenticatedAdminPredpovedeIndexRoute
 }
 
 const AuthenticatedAdminRouteChildren: AuthenticatedAdminRouteChildren = {
-  AuthenticatedAdminArticlesRoute: AuthenticatedAdminArticlesRouteWithChildren,
-  AuthenticatedAdminEncyklopediaRoute:
-    AuthenticatedAdminEncyklopediaRouteWithChildren,
   AuthenticatedAdminFlashRoute: AuthenticatedAdminFlashRoute,
-  AuthenticatedAdminPredpovedeRoute:
-    AuthenticatedAdminPredpovedeRouteWithChildren,
   AuthenticatedAdminIndexRoute: AuthenticatedAdminIndexRoute,
+  AuthenticatedAdminArticlesSlugRoute: AuthenticatedAdminArticlesSlugRoute,
+  AuthenticatedAdminEncyklopediaSlugRoute:
+    AuthenticatedAdminEncyklopediaSlugRoute,
+  AuthenticatedAdminPredpovedeIdRoute: AuthenticatedAdminPredpovedeIdRoute,
+  AuthenticatedAdminArticlesIndexRoute: AuthenticatedAdminArticlesIndexRoute,
+  AuthenticatedAdminEncyklopediaIndexRoute:
+    AuthenticatedAdminEncyklopediaIndexRoute,
+  AuthenticatedAdminPredpovedeIndexRoute:
+    AuthenticatedAdminPredpovedeIndexRoute,
 }
 
 const AuthenticatedAdminRouteWithChildren =
