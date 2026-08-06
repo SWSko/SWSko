@@ -23,8 +23,11 @@ import { Route as AuthRouteImport } from './routes/auth'
 import { Route as AktualityRouteImport } from './routes/aktuality'
 import { Route as AuthenticatedRouteRouteImport } from './routes/_authenticated/route'
 import { Route as IndexRouteImport } from './routes/index'
+import { Route as PredpovedeIndexRouteImport } from './routes/predpovede.index'
+import { Route as EncyklopediaIndexRouteImport } from './routes/encyklopedia.index'
 import { Route as DiskusiaIndexRouteImport } from './routes/diskusia.index'
 import { Route as AktualityIndexRouteImport } from './routes/aktuality.index'
+import { Route as PredpovedeIdRouteImport } from './routes/predpovede.$id'
 import { Route as EncyklopediaSlugRouteImport } from './routes/encyklopedia.$slug'
 import { Route as DiskusiaSlugRouteImport } from './routes/diskusia.$slug'
 import { Route as AktualitySlugRouteImport } from './routes/aktuality.$slug'
@@ -110,6 +113,16 @@ const IndexRoute = IndexRouteImport.update({
   path: '/',
   getParentRoute: () => rootRouteImport,
 } as any)
+const PredpovedeIndexRoute = PredpovedeIndexRouteImport.update({
+  id: '/',
+  path: '/',
+  getParentRoute: () => PredpovedeRoute,
+} as any)
+const EncyklopediaIndexRoute = EncyklopediaIndexRouteImport.update({
+  id: '/',
+  path: '/',
+  getParentRoute: () => EncyklopediaRoute,
+} as any)
 const DiskusiaIndexRoute = DiskusiaIndexRouteImport.update({
   id: '/',
   path: '/',
@@ -119,6 +132,11 @@ const AktualityIndexRoute = AktualityIndexRouteImport.update({
   id: '/',
   path: '/',
   getParentRoute: () => AktualityRoute,
+} as any)
+const PredpovedeIdRoute = PredpovedeIdRouteImport.update({
+  id: '/$id',
+  path: '/$id',
+  getParentRoute: () => PredpovedeRoute,
 } as any)
 const EncyklopediaSlugRoute = EncyklopediaSlugRouteImport.update({
   id: '/$slug',
@@ -214,15 +232,18 @@ export interface FileRoutesByFullPath {
   '/kontakt': typeof KontaktRoute
   '/pocasie': typeof PocasieRoute
   '/podmienky': typeof PodmienkyRoute
-  '/predpovede': typeof PredpovedeRoute
+  '/predpovede': typeof PredpovedeRouteWithChildren
   '/radar': typeof RadarRoute
   '/admin': typeof AuthenticatedAdminRouteWithChildren
   '/profil': typeof AuthenticatedProfilRoute
   '/aktuality/$slug': typeof AktualitySlugRoute
   '/diskusia/$slug': typeof DiskusiaSlugRoute
   '/encyklopedia/$slug': typeof EncyklopediaSlugRoute
+  '/predpovede/$id': typeof PredpovedeIdRoute
   '/aktuality/': typeof AktualityIndexRoute
   '/diskusia/': typeof DiskusiaIndexRoute
+  '/encyklopedia/': typeof EncyklopediaIndexRoute
+  '/predpovede/': typeof PredpovedeIndexRoute
   '/admin/flash': typeof AuthenticatedAdminFlashRoute
   '/api/public/legacy-login': typeof ApiPublicLegacyLoginRoute
   '/api/public/migrate-users': typeof ApiPublicMigrateUsersRoute
@@ -238,20 +259,21 @@ export interface FileRoutesByTo {
   '/': typeof IndexRoute
   '/auth': typeof AuthRoute
   '/cookies': typeof CookiesRoute
-  '/encyklopedia': typeof EncyklopediaRouteWithChildren
   '/gdpr': typeof GdprRoute
   '/hlasenia': typeof HlaseniaRoute
   '/kontakt': typeof KontaktRoute
   '/pocasie': typeof PocasieRoute
   '/podmienky': typeof PodmienkyRoute
-  '/predpovede': typeof PredpovedeRoute
   '/radar': typeof RadarRoute
   '/profil': typeof AuthenticatedProfilRoute
   '/aktuality/$slug': typeof AktualitySlugRoute
   '/diskusia/$slug': typeof DiskusiaSlugRoute
   '/encyklopedia/$slug': typeof EncyklopediaSlugRoute
+  '/predpovede/$id': typeof PredpovedeIdRoute
   '/aktuality': typeof AktualityIndexRoute
   '/diskusia': typeof DiskusiaIndexRoute
+  '/encyklopedia': typeof EncyklopediaIndexRoute
+  '/predpovede': typeof PredpovedeIndexRoute
   '/admin/flash': typeof AuthenticatedAdminFlashRoute
   '/api/public/legacy-login': typeof ApiPublicLegacyLoginRoute
   '/api/public/migrate-users': typeof ApiPublicMigrateUsersRoute
@@ -277,15 +299,18 @@ export interface FileRoutesById {
   '/kontakt': typeof KontaktRoute
   '/pocasie': typeof PocasieRoute
   '/podmienky': typeof PodmienkyRoute
-  '/predpovede': typeof PredpovedeRoute
+  '/predpovede': typeof PredpovedeRouteWithChildren
   '/radar': typeof RadarRoute
   '/_authenticated/admin': typeof AuthenticatedAdminRouteWithChildren
   '/_authenticated/profil': typeof AuthenticatedProfilRoute
   '/aktuality/$slug': typeof AktualitySlugRoute
   '/diskusia/$slug': typeof DiskusiaSlugRoute
   '/encyklopedia/$slug': typeof EncyklopediaSlugRoute
+  '/predpovede/$id': typeof PredpovedeIdRoute
   '/aktuality/': typeof AktualityIndexRoute
   '/diskusia/': typeof DiskusiaIndexRoute
+  '/encyklopedia/': typeof EncyklopediaIndexRoute
+  '/predpovede/': typeof PredpovedeIndexRoute
   '/_authenticated/admin/flash': typeof AuthenticatedAdminFlashRoute
   '/api/public/legacy-login': typeof ApiPublicLegacyLoginRoute
   '/api/public/migrate-users': typeof ApiPublicMigrateUsersRoute
@@ -318,8 +343,11 @@ export interface FileRouteTypes {
     | '/aktuality/$slug'
     | '/diskusia/$slug'
     | '/encyklopedia/$slug'
+    | '/predpovede/$id'
     | '/aktuality/'
     | '/diskusia/'
+    | '/encyklopedia/'
+    | '/predpovede/'
     | '/admin/flash'
     | '/api/public/legacy-login'
     | '/api/public/migrate-users'
@@ -335,20 +363,21 @@ export interface FileRouteTypes {
     | '/'
     | '/auth'
     | '/cookies'
-    | '/encyklopedia'
     | '/gdpr'
     | '/hlasenia'
     | '/kontakt'
     | '/pocasie'
     | '/podmienky'
-    | '/predpovede'
     | '/radar'
     | '/profil'
     | '/aktuality/$slug'
     | '/diskusia/$slug'
     | '/encyklopedia/$slug'
+    | '/predpovede/$id'
     | '/aktuality'
     | '/diskusia'
+    | '/encyklopedia'
+    | '/predpovede'
     | '/admin/flash'
     | '/api/public/legacy-login'
     | '/api/public/migrate-users'
@@ -380,8 +409,11 @@ export interface FileRouteTypes {
     | '/aktuality/$slug'
     | '/diskusia/$slug'
     | '/encyklopedia/$slug'
+    | '/predpovede/$id'
     | '/aktuality/'
     | '/diskusia/'
+    | '/encyklopedia/'
+    | '/predpovede/'
     | '/_authenticated/admin/flash'
     | '/api/public/legacy-login'
     | '/api/public/migrate-users'
@@ -407,7 +439,7 @@ export interface RootRouteChildren {
   KontaktRoute: typeof KontaktRoute
   PocasieRoute: typeof PocasieRoute
   PodmienkyRoute: typeof PodmienkyRoute
-  PredpovedeRoute: typeof PredpovedeRoute
+  PredpovedeRoute: typeof PredpovedeRouteWithChildren
   RadarRoute: typeof RadarRoute
   ApiPublicLegacyLoginRoute: typeof ApiPublicLegacyLoginRoute
   ApiPublicMigrateUsersRoute: typeof ApiPublicMigrateUsersRoute
@@ -513,6 +545,20 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof IndexRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/predpovede/': {
+      id: '/predpovede/'
+      path: '/'
+      fullPath: '/predpovede/'
+      preLoaderRoute: typeof PredpovedeIndexRouteImport
+      parentRoute: typeof PredpovedeRoute
+    }
+    '/encyklopedia/': {
+      id: '/encyklopedia/'
+      path: '/'
+      fullPath: '/encyklopedia/'
+      preLoaderRoute: typeof EncyklopediaIndexRouteImport
+      parentRoute: typeof EncyklopediaRoute
+    }
     '/diskusia/': {
       id: '/diskusia/'
       path: '/'
@@ -526,6 +572,13 @@ declare module '@tanstack/react-router' {
       fullPath: '/aktuality/'
       preLoaderRoute: typeof AktualityIndexRouteImport
       parentRoute: typeof AktualityRoute
+    }
+    '/predpovede/$id': {
+      id: '/predpovede/$id'
+      path: '/$id'
+      fullPath: '/predpovede/$id'
+      preLoaderRoute: typeof PredpovedeIdRouteImport
+      parentRoute: typeof PredpovedeRoute
     }
     '/encyklopedia/$slug': {
       id: '/encyklopedia/$slug'
@@ -706,14 +759,30 @@ const DiskusiaRouteWithChildren = DiskusiaRoute._addFileChildren(
 
 interface EncyklopediaRouteChildren {
   EncyklopediaSlugRoute: typeof EncyklopediaSlugRoute
+  EncyklopediaIndexRoute: typeof EncyklopediaIndexRoute
 }
 
 const EncyklopediaRouteChildren: EncyklopediaRouteChildren = {
   EncyklopediaSlugRoute: EncyklopediaSlugRoute,
+  EncyklopediaIndexRoute: EncyklopediaIndexRoute,
 }
 
 const EncyklopediaRouteWithChildren = EncyklopediaRoute._addFileChildren(
   EncyklopediaRouteChildren,
+)
+
+interface PredpovedeRouteChildren {
+  PredpovedeIdRoute: typeof PredpovedeIdRoute
+  PredpovedeIndexRoute: typeof PredpovedeIndexRoute
+}
+
+const PredpovedeRouteChildren: PredpovedeRouteChildren = {
+  PredpovedeIdRoute: PredpovedeIdRoute,
+  PredpovedeIndexRoute: PredpovedeIndexRoute,
+}
+
+const PredpovedeRouteWithChildren = PredpovedeRoute._addFileChildren(
+  PredpovedeRouteChildren,
 )
 
 const rootRouteChildren: RootRouteChildren = {
@@ -729,7 +798,7 @@ const rootRouteChildren: RootRouteChildren = {
   KontaktRoute: KontaktRoute,
   PocasieRoute: PocasieRoute,
   PodmienkyRoute: PodmienkyRoute,
-  PredpovedeRoute: PredpovedeRoute,
+  PredpovedeRoute: PredpovedeRouteWithChildren,
   RadarRoute: RadarRoute,
   ApiPublicLegacyLoginRoute: ApiPublicLegacyLoginRoute,
   ApiPublicMigrateUsersRoute: ApiPublicMigrateUsersRoute,

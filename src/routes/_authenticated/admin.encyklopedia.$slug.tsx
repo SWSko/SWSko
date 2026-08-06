@@ -5,8 +5,9 @@ import {
   getEncyclopediaEntryBySlugForEdit,
   saveEncyclopediaEntry,
 } from "@/lib/encyclopedia.functions";
-import { listCategories } from "@/lib/categories.functions";
 import { slugify } from "@/lib/supabase-helpers";
+import { ImageUpload } from "@/components/ImageUpload";
+import { CategoryPicker } from "@/components/CategoryPicker";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
@@ -18,8 +19,8 @@ export const Route = createFileRoute("/_authenticated/admin/encyklopedia/$slug")
   component: AdminEncyclopediaEditPage,
   head: () => ({
     meta: [
-      { title: "Upraviť heslo | Severe Weather Slovakia" },
-      { name: "description", content: "Administrácia hesla encyklopédie." },
+      { title: "Upraviť záznam | Severe Weather Slovakia" },
+      { name: "description", content: "Administrácia záznamu encyklopédie." },
     ],
   }),
 });
@@ -48,11 +49,9 @@ function AdminEncyclopediaEditPage() {
 
   const fetchEntry = useServerFn(getEncyclopediaEntryBySlugForEdit);
   const save = useServerFn(saveEncyclopediaEntry);
-  const fetchCategories = useServerFn(listCategories);
 
   const [loading, setLoading] = useState(!isNew);
   const [saving, setSaving] = useState(false);
-  const [categories, setCategories] = useState<{ id: string; name: string; type: string }[]>([]);
   const [form, setForm] = useState<FormState>({
     title: "",
     slug: "",
@@ -60,14 +59,11 @@ function AdminEncyclopediaEditPage() {
     image_url: "",
     category_id: "",
     status: "draft",
-    published_at: "",
+    published_at: new Date().toISOString(),
   });
   const [error, setError] = useState<string | null>(null);
 
   useEffect(() => {
-    fetchCategories().then((cats) => {
-      setCategories(cats.filter((c) => c.type === "encyclopedia" || c.type === "both"));
-    });
     if (!isNew) {
       fetchEntry({ data: { slug } })
         .then((entry) => {
@@ -80,14 +76,14 @@ function AdminEncyclopediaEditPage() {
               image_url: entry.image_url || "",
               category_id: entry.category_id || "",
               status: entry.status as "draft" | "published" | "archived",
-              published_at: entry.published_at || "",
+              published_at: entry.published_at || new Date().toISOString(),
             });
           }
           setLoading(false);
         })
         .catch(() => setLoading(false));
     }
-  }, [slug, isNew, fetchEntry, fetchCategories]);
+  }, [slug, isNew, fetchEntry]);
 
   useEffect(() => {
     if (form.title && !form.slug && isNew) {
@@ -133,7 +129,7 @@ function AdminEncyclopediaEditPage() {
         <Card className="border-border bg-surface">
           <CardHeader>
             <CardTitle className="text-2xl text-foreground">
-              {isNew ? "Nové heslo" : "Upraviť heslo"}
+              {isNew ? "Nový záznam" : "Upraviť záznam"}
             </CardTitle>
           </CardHeader>
           <CardContent>
@@ -173,31 +169,15 @@ function AdminEncyclopediaEditPage() {
                     rows={12}
                   />
                 </div>
-                <div className="space-y-2">
-                  <Label htmlFor="image_url">URL obrázka</Label>
-                  <Input
-                    id="image_url"
-                    value={form.image_url}
-                    onChange={(e) => setForm({ ...form, image_url: e.target.value })}
-                    className="bg-background"
-                  />
-                </div>
-                <div className="space-y-2">
-                  <Label htmlFor="category_id">Kategória</Label>
-                  <select
-                    id="category_id"
-                    value={form.category_id}
-                    onChange={(e) => setForm({ ...form, category_id: e.target.value })}
-                    className="w-full rounded-md border border-input bg-background px-3 py-2 text-sm"
-                  >
-                    <option value="">Bez kategórie</option>
-                    {categories.map((c) => (
-                      <option key={c.id} value={c.id}>
-                        {c.name}
-                      </option>
-                    ))}
-                  </select>
-                </div>
+                <ImageUpload
+                  value={form.image_url}
+                  onChange={(url) => setForm((f) => ({ ...f, image_url: url }))}
+                />
+                <CategoryPicker
+                  type="encyclopedia"
+                  value={form.category_id}
+                  onChange={(id) => setForm((f) => ({ ...f, category_id: id }))}
+                />
                 <div className="grid grid-cols-2 gap-4">
                   <div className="space-y-2">
                     <Label htmlFor="status">Stav</Label>
@@ -230,7 +210,7 @@ function AdminEncyclopediaEditPage() {
                 {error && <p className="text-sm text-destructive">{error}</p>}
                 <Button type="submit" disabled={saving}>
                   {saving ? <Loader2Icon className="mr-2 h-4 w-4 animate-spin" /> : <SaveIcon className="mr-2 h-4 w-4" />}
-                  Uložiť heslo
+                  Uložiť
                 </Button>
               </form>
             )}
