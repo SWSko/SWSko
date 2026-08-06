@@ -3,6 +3,7 @@ import { useServerFn } from "@tanstack/react-start";
 import { useQuery } from "@tanstack/react-query";
 import { useState, useEffect } from "react";
 import { getForecastById, saveForecast } from "@/lib/forecasts.functions";
+import { publishNotification } from "@/lib/notifications.functions";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
@@ -24,6 +25,7 @@ function EditForecastPage() {
   const navigate = useNavigate();
   const fetchById = useServerFn(getForecastById);
   const save = useServerFn(saveForecast);
+  const notify = useServerFn(publishNotification);
 
   const { data: existing, isLoading } = useQuery({
     queryKey: ["admin-forecast", id],
@@ -36,6 +38,7 @@ function EditForecastPage() {
   const [imageUrl, setImageUrl] = useState("");
   const [isPublished, setIsPublished] = useState(true);
   const [saving, setSaving] = useState(false);
+  const [sendNotification, setSendNotification] = useState(isNew);
   const [uploading, setUploading] = useState(false);
   const [error, setError] = useState<string | null>(null);
 
@@ -87,6 +90,20 @@ function EditForecastPage() {
           is_published: isPublished,
         },
       });
+      if (sendNotification && isPublished) {
+        try {
+          await notify({
+            data: {
+              type: "forecast",
+              title: `Nová predpoveď: ${title}`,
+              body: content.slice(0, 160),
+              url: "/predpovede",
+            },
+          });
+        } catch (notifyErr) {
+          console.error(notifyErr);
+        }
+      }
       navigate({ to: "/admin/predpovede" });
     } catch (err) {
       setError(err instanceof Error ? err.message : "Chyba pri ukladaní");
@@ -178,6 +195,15 @@ function EditForecastPage() {
               onCheckedChange={setIsPublished}
             />
             <Label htmlFor="pub">Publikovať</Label>
+          </div>
+
+          <div className="flex items-center gap-3">
+            <Switch
+              id="notify"
+              checked={sendNotification}
+              onCheckedChange={setSendNotification}
+            />
+            <Label htmlFor="notify">Odoslať upozornenie používateľom</Label>
           </div>
 
           {error && <p className="text-sm text-destructive">{error}</p>}
