@@ -277,7 +277,7 @@ export function NotificationBell() {
                       }}
                       disabled={deletingId === n.id}
                       aria-label={isStaff ? "Vymazať upozornenie" : "Skryť upozornenie"}
-                      className="absolute right-2 top-2 inline-flex h-7 w-7 items-center justify-center rounded-md text-muted-foreground opacity-100 transition-opacity sm:opacity-0 hover:bg-destructive/10 hover:text-destructive group-hover:opacity-100 disabled:opacity-50"
+                      className="absolute right-1 top-1.5 inline-flex h-9 w-9 items-center justify-center rounded-md text-muted-foreground/70 transition-colors hover:bg-destructive/10 hover:text-destructive disabled:opacity-50"
                     >
                       {deletingId === n.id ? (
                         <Loader2Icon className="h-3.5 w-3.5 animate-spin" />
