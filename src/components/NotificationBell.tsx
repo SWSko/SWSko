@@ -1,7 +1,6 @@
 import { useEffect, useRef, useState } from "react";
 import { useQuery } from "@tanstack/react-query";
 import { useServerFn } from "@tanstack/react-start";
-import { Link } from "@tanstack/react-router";
 import { BellIcon, BellRingIcon, BellOffIcon, Loader2Icon } from "lucide-react";
 import { toast } from "sonner";
 import {
@@ -207,9 +206,9 @@ export function NotificationBell() {
               </p>
             ) : (
               items.map((n) => (
-                <Link
+                <a
                   key={n.id}
-                  to={n.url}
+                  href={n.url}
                   onClick={() => setOpen(false)}
                   className="block border-b border-border/40 px-4 py-3 transition-colors last:border-0 hover:bg-accent/30"
                 >
@@ -227,7 +226,7 @@ export function NotificationBell() {
                       {n.body}
                     </p>
                   )}
-                </Link>
+                </a>
               ))
             )}
           </div>
