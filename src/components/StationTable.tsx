@@ -1,0 +1,84 @@
+import { useMemo, useState } from "react";
+import { useServerFn } from "@tanstack/react-start";
+import { useQuery } from "@tanstack/react-query";
+import { Loader2, Search } from "lucide-react";
+import { Input } from "@/components/ui/input";
+import { getSkObservations } from "@/lib/observations.functions";
+
+function tempClass(t: number): string {
+  if (t <= 0) return "text-sky-400";
+  if (t <= 10) return "text-cyan-400";
+  if (t <= 18) return "text-emerald-400";
+  if (t <= 25) return "text-amber-400";
+  if (t <= 32) return "text-orange-400";
+  return "text-red-400";
+}
+
+export default function StationTable() {
+  const fetchObs = useServerFn(getSkObservations);
+  const [q, setQ] = useState("");
+
+  const { data, isLoading } = useQuery({
+    queryKey: ["sk-observations"],
+    queryFn: () => fetchObs(),
+    refetchInterval: 10 * 60_000,
+    staleTime: 5 * 60_000,
+  });
+
+  const rows = useMemo(() => {
+    const list = [...(data ?? [])].sort((a, b) => b.temp - a.temp);
+    const needle = q.trim().toLowerCase();
+    return needle
+      ? list.filter((r) => r.name.toLowerCase().includes(needle))
+      : list;
+  }, [data, q]);
+
+  const obsTime = data?.[0]?.obsTime ? new Date(data[0].obsTime) : null;
+
+  return (
+    <section className="rounded-xl border border-border bg-card p-4 sm:p-5">
+      <div className="mb-4 flex flex-wrap items-end justify-between gap-3">
+        <div>
+          <h2 className="text-lg font-semibold">Aktuálne teploty — meteostanice SHMÚ</h2>
+          <p className="text-xs text-muted-foreground">
+            {rows.length} staníc
+            {obsTime
+              ? ` · meranie ${obsTime.toLocaleTimeString("sk-SK", { hour: "2-digit", minute: "2-digit", timeZone: "Europe/Bratislava" })}`
+              : ""}
+          </p>
+        </div>
+        <div className="relative w-full sm:w-64">
+          <Search className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-muted-foreground" />
+          <Input
+            value={q}
+            onChange={(e) => setQ(e.target.value)}
+            placeholder="Hľadať stanicu…"
+            className="pl-9"
+          />
+        </div>
+      </div>
+
+      {isLoading ? (
+        <div className="flex items-center gap-2 p-4 text-sm text-muted-foreground">
+          <Loader2 className="h-4 w-4 animate-spin" /> Načítavam merania…
+        </div>
+      ) : rows.length === 0 ? (
+        <p className="p-4 text-sm text-muted-foreground">Žiadna stanica nezodpovedá hľadaniu.</p>
+      ) : (
+        <ul className="grid gap-2 sm:grid-cols-2 lg:grid-cols-3">
+          {rows.map((r) => (
+            <li
+              key={r.id}
+              className="flex items-center justify-between rounded-lg border border-border bg-background/40 px-3 py-2"
+            >
+              <span className="truncate text-sm">{r.name}</span>
+              <span className={`text-sm font-semibold ${tempClass(r.temp)}`}>
+                {r.temp.toFixed(1)}°C
+              </span>
+            </li>
+          ))}
+        </ul>
+      )}
+    </section>
+  );
+}
