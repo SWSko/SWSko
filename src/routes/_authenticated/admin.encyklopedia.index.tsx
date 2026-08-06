@@ -14,7 +14,7 @@ export const Route = createFileRoute("/_authenticated/admin/encyklopedia/")({
   head: () => ({
     meta: [
       { title: "Správa SWSkopédie | Severe Weather Slovakia" },
-      { name: "description", content: "Administrácia hesiel encyklopédie." },
+      { name: "description", content: "Administrácia záznamov encyklopédie." },
     ],
   }),
 });
@@ -37,7 +37,7 @@ function AdminEncyclopediaPage() {
   });
 
   async function handleDelete(id: string) {
-    if (!confirm("Naozaj chceš zmazať toto heslo?")) return;
+    if (!confirm("Naozaj chceš zmazať tento záznam?")) return;
     await removeEntry({ data: { id } });
     await refetch();
   }
@@ -50,7 +50,7 @@ function AdminEncyclopediaPage() {
           <Button asChild>
             <Link to="/admin/encyklopedia/$slug" params={{ slug: "nove" }}>
               <PlusIcon className="mr-2 h-4 w-4" />
-              Nové heslo
+              Nový záznam
             </Link>
           </Button>
         </div>
