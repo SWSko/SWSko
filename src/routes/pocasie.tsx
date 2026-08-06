@@ -1,7 +1,7 @@
 import { createFileRoute } from "@tanstack/react-router";
 import { lazy, Suspense } from "react";
 
-const WeatherMap = lazy(() => import("@/components/WeatherMap"));
+const WeatherPanel = lazy(() => import("@/components/WeatherPanel"));
 
 export const Route = createFileRoute("/pocasie")({
   head: () => ({
@@ -32,17 +32,17 @@ function PocasiePage() {
           Aktuálne počasie na Slovensku
         </h1>
         <p className="mt-2 max-w-2xl text-sm text-muted-foreground">
-          Teplota a stav oblohy v hlavných slovenských mestách. Dáta sa
-          obnovujú každých 15 minút.
+          Vyhľadajte si ľubovoľnú obec alebo si pozrite prehľadnú tabuľku
+          slovenských miest. Dáta sa obnovujú každých 15 minút.
         </p>
       </header>
 
       <Suspense
         fallback={
-          <div className="aspect-[16/10] w-full animate-pulse rounded-xl border border-border bg-card" />
+          <div className="h-[600px] w-full animate-pulse rounded-xl border border-border bg-card" />
         }
       >
-        <WeatherMap />
+        <WeatherPanel />
       </Suspense>
     </div>
   );
