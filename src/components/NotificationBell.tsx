@@ -20,6 +20,7 @@ import {
 import { useIsStaff } from "@/hooks/useIsStaff";
 
 const READ_KEY = "sws-notifications-read-at";
+const HIDDEN_KEY = "sws-notifications-hidden";
 
 const TYPE_LABEL: Record<string, string> = {
   forecast: "Predpoveď",
@@ -62,6 +63,7 @@ export function NotificationBell() {
     "unsupported",
   );
   const [deletingId, setDeletingId] = useState<string | null>(null);
+  const [hidden, setHidden] = useState<string[]>([]);
   const panelRef = useRef<HTMLDivElement>(null);
 
   const { data } = useQuery<NotificationItem[]>({
@@ -74,6 +76,12 @@ export function NotificationBell() {
   useEffect(() => {
     const stored = Number(localStorage.getItem(READ_KEY) ?? 0);
     setReadAt(stored);
+    try {
+      const raw = localStorage.getItem(HIDDEN_KEY);
+      if (raw) setHidden(JSON.parse(raw) as string[]);
+    } catch {
+      setHidden([]);
+    }
   }, []);
 
   useEffect(() => {
@@ -108,7 +116,7 @@ export function NotificationBell() {
     return () => document.removeEventListener("mousedown", onClick);
   }, [open]);
 
-  const items = data ?? [];
+  const items = (data ?? []).filter((n) => !hidden.includes(n.id));
   const unread = items.filter((n) => new Date(n.created_at).getTime() > readAt).length;
 
   function togglePanel() {
@@ -168,7 +176,12 @@ export function NotificationBell() {
   }
 
   async function handleDelete(id: string) {
-    if (!isStaff) return;
+    if (!isStaff) {
+      const next = [...hidden, id];
+      setHidden(next);
+      localStorage.setItem(HIDDEN_KEY, JSON.stringify(next.slice(-200)));
+      return;
+    }
     setDeletingId(id);
     try {
       await remove({ data: { id } });
