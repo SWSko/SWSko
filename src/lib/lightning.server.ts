@@ -114,7 +114,8 @@ export async function detectStorms(supabaseAdmin: AdminClient): Promise<void> {
     .gte("struck_at", since)
     .not("okres", "is", null)
     .limit(5000);
-  if (error || !recent?.length) return;
+  if (error) throw new Error(`Lightning detection read failed: ${error.message}`);
+  if (!recent?.length) return;
 
   const byOkres = new Map<string, { count: number; lat: number; lon: number }>();
   for (const row of recent) {
@@ -158,15 +159,17 @@ export async function detectStorms(supabaseAdmin: AdminClient): Promise<void> {
         { onConflict: "auto_key", ignoreDuplicates: true },
       )
       .select("id");
-    if (insertError || !inserted?.length) continue;
+    if (insertError) throw new Error(`Automatic report insert failed for ${okres}: ${insertError.message}`);
+    if (!inserted?.length) continue;
     blocked.add(okres);
 
-    await supabaseAdmin.from("flash_news").insert({
+    const { error: flashError } = await supabaseAdmin.from("flash_news").insert({
       message: `Automatické hlásenie – búrka v okrese ${okres} (${info.count} výbojov za posledných 15 minút).`,
       severity: "warning",
       is_active: true,
       author_name: "Automat (Blitzortung)",
       expires_at: new Date(Date.now() + 45 * 60 * 1000).toISOString(),
     });
+    if (flashError) throw new Error(`Automatic flash news insert failed for ${okres}: ${flashError.message}`);
   }
 }
