@@ -101,6 +101,11 @@ export function resolveOkres(features: DistrictFeature[], lat: number, lon: numb
 
 type AdminClient = SupabaseClient<Database>;
 
+/** stable key: one automatic report per district per 30-minute bucket */
+function autoKey(okres: string): string {
+  return `${okres}:${Math.floor(Date.now() / STORM_COOLDOWN_MS)}`;
+}
+
 export async function detectStorms(supabaseAdmin: AdminClient): Promise<void> {
   const since = new Date(Date.now() - LIGHTNING_WINDOW_MS).toISOString();
   const { data: recent, error } = await supabaseAdmin
@@ -135,7 +140,10 @@ export async function detectStorms(supabaseAdmin: AdminClient): Promise<void> {
 
   for (const [okres, info] of hot) {
     if (blocked.has(okres)) continue;
-    const { error: insertError } = await supabaseAdmin.from("reports").insert({
+    const { data: inserted, error: insertError } = await supabaseAdmin
+      .from("reports")
+      .upsert(
+        {
       typ_javu: "Búrka",
       lokalita: okres,
       okres,
@@ -145,8 +153,12 @@ export async function detectStorms(supabaseAdmin: AdminClient): Promise<void> {
       lat: info.lat,
       lon: info.lon,
       is_auto: true,
-    });
-    if (insertError) continue;
+          auto_key: autoKey(okres),
+        },
+        { onConflict: "auto_key", ignoreDuplicates: true },
+      )
+      .select("id");
+    if (insertError || !inserted?.length) continue;
     blocked.add(okres);
 
     await supabaseAdmin.from("flash_news").insert({

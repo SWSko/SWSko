@@ -171,30 +171,28 @@ export const reportStormDetection = createServerFn({ method: "POST" })
   .inputValidator((input: unknown) => stormSchema.parse(input))
   .handler(async ({ data }) => {
     const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
-    const since = new Date(Date.now() - 30 * 60 * 1000).toISOString();
+    const bucket = Math.floor(Date.now() / (30 * 60 * 1000));
 
-    const { data: existing, error: existErr } = await supabaseAdmin
+    const { data: inserted, error } = await supabaseAdmin
       .from("reports")
-      .select("id")
-      .eq("is_auto", true)
-      .eq("okres", data.okres)
-      .gte("created_at", since)
-      .limit(1);
-    if (existErr) throw new Error(existErr.message);
-    if (existing && existing.length > 0) return { created: false as const };
-
-    const { error } = await supabaseAdmin.from("reports").insert({
-      typ_javu: "Búrka",
-      lokalita: data.okres,
-      okres: data.okres,
-      text_hlasenia: `Automaticky detegovaná búrka — ${data.strikeCount} výbojov za posledných 15 minút.`,
-      author_id: null,
-      author_name: "Automat (Blitzortung)",
-      lat: data.lat ?? null,
-      lon: data.lon ?? null,
-      is_auto: true,
-    });
+      .upsert(
+        {
+          typ_javu: "Búrka",
+          lokalita: data.okres,
+          okres: data.okres,
+          text_hlasenia: `Automaticky detegovaná búrka — ${data.strikeCount} výbojov za posledných 15 minút.`,
+          author_id: null,
+          author_name: "Automat (Blitzortung)",
+          lat: data.lat ?? null,
+          lon: data.lon ?? null,
+          is_auto: true,
+          auto_key: `${data.okres}:${bucket}`,
+        },
+        { onConflict: "auto_key", ignoreDuplicates: true },
+      )
+      .select("id");
     if (error) throw new Error(error.message);
+    if (!inserted?.length) return { created: false as const };
 
     await supabaseAdmin.from("flash_news").insert({
       message: `Automatické hlásenie – búrka v okrese ${data.okres} (${data.strikeCount} výbojov za posledných 15 minút).`,
