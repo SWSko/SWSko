@@ -79,7 +79,9 @@ export default function TempExtremes() {
             ))}
           </ul>
           <p className="mt-2 text-[11px] text-muted-foreground">
-            Zdroj: oficiálne letiskové meteostanice (METAR) — reálne namerané hodnoty.
+            {max.source === "SHMÚ"
+              ? "Zdroj: SHMÚ open data — automatické meteostanice, reálne namerané hodnoty."
+              : "Zdroj: letiskové meteostanice (METAR) — záložný zdroj reálnych meraní."}
           </p>
         </>
       )}
