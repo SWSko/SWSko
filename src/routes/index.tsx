@@ -1,15 +1,7 @@
 import { createFileRoute, Link } from "@tanstack/react-router";
-import {
-  CloudSun,
-  Thermometer,
-  Radar,
-  Newspaper,
-  BookOpen,
-  UserRound,
-  ArrowRight,
-  MapPin,
-  MessageSquare,
-} from "lucide-react";
+import { ArrowRight } from "lucide-react";
+import FlashNews from "@/components/FlashNews";
+import TempExtremes from "@/components/TempExtremes";
 
 export const Route = createFileRoute("/")({
   head: () => ({
@@ -34,65 +26,6 @@ export const Route = createFileRoute("/")({
   }),
   component: Home,
 });
-
-const SECTIONS = [
-  {
-    to: "/pocasie",
-    label: "Aktuálne počasie",
-    desc: "Mapa Slovenska s aktuálnou teplotou a stavom oblohy v hlavných mestách.",
-    icon: Thermometer,
-    tone: "text-primary",
-  },
-  {
-    to: "/predpovede",
-    label: "Predpovede",
-    desc: "Aktuálne predpovede počasia od tímu Severe Weather Slovakia.",
-    icon: CloudSun,
-    tone: "text-primary",
-  },
-  {
-    to: "/radar",
-    label: "Radar",
-    desc: "Radarový obraz zrážok a pohyb búrok nad Slovenskom.",
-    icon: Radar,
-    tone: "text-primary",
-  },
-  {
-    to: "/hlasenia",
-    label: "Hlásenia",
-    desc: "Mapa okresov Slovenska s aktuálnymi hláseniami od komunity.",
-    icon: MapPin,
-    tone: "text-primary",
-  },
-  {
-    to: "/aktuality",
-    label: "Aktuality",
-    desc: "Novinky, analýzy a situačné správy o počasí.",
-    icon: Newspaper,
-    tone: "text-primary-glow",
-  },
-  {
-    to: "/encyklopedia",
-    label: "SWSkopédia",
-    desc: "Encyklopédia javov počasia a odbornej terminológie.",
-    icon: BookOpen,
-    tone: "text-primary",
-  },
-  {
-    to: "/diskusia",
-    label: "Diskusia",
-    desc: "Komunitné témy o počasí, búrkach a predpovediach.",
-    icon: MessageSquare,
-    tone: "text-primary-glow",
-  },
-  {
-    to: "/profil",
-    label: "Profil",
-    desc: "Tvoje hlásenia, komentáre a nastavenia účtu.",
-    icon: UserRound,
-    tone: "text-primary-glow",
-  },
-] as const;
 
 function Home() {
   return (
@@ -129,36 +62,8 @@ function Home() {
         </div>
       </section>
 
-      <section className="mx-auto w-full max-w-7xl px-4 py-14 sm:px-6">
-        <div className="mb-8 flex items-end justify-between">
-          <h2 className="text-xl font-semibold tracking-tight sm:text-2xl">
-            Sekcie
-          </h2>
-          <p className="hidden text-xs text-muted-foreground sm:block">
-            Rýchly prístup ku všetkým častiam webu
-          </p>
-        </div>
-        <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
-          {SECTIONS.map((s) => (
-            <Link
-              key={s.label}
-              to={s.to}
-              className="group relative overflow-hidden rounded-xl border border-border bg-card p-5 transition-all hover:-translate-y-0.5 hover:border-primary/50 hover:shadow-elegant"
-            >
-              <div
-                className={`mb-4 inline-flex h-10 w-10 items-center justify-center rounded-lg bg-accent ${s.tone}`}
-              >
-                <s.icon className="h-5 w-5" />
-              </div>
-              <h3 className="text-base font-semibold text-foreground">
-                {s.label}
-              </h3>
-              <p className="mt-1 text-sm text-muted-foreground">{s.desc}</p>
-              <ArrowRight className="absolute right-5 top-5 h-4 w-4 -translate-x-1 text-muted-foreground opacity-0 transition-all group-hover:translate-x-0 group-hover:opacity-100" />
-            </Link>
-          ))}
-        </div>
-      </section>
+      <FlashNews />
+      <TempExtremes />
     </>
   );
 }
