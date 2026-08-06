@@ -451,6 +451,7 @@ export type Database = {
         Row: {
           author_id: string | null
           author_name: string | null
+          auto_key: string | null
           created_at: string
           downvotes: number
           id: string
@@ -470,6 +471,7 @@ export type Database = {
         Insert: {
           author_id?: string | null
           author_name?: string | null
+          auto_key?: string | null
           created_at?: string
           downvotes?: number
           id?: string
@@ -489,6 +491,7 @@ export type Database = {
         Update: {
           author_id?: string | null
           author_name?: string | null
+          auto_key?: string | null
           created_at?: string
           downvotes?: number
           id?: string
