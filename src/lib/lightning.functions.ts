@@ -2,10 +2,8 @@ import { createServerFn } from "@tanstack/react-start";
 import { z } from "zod";
 import { createServerSupabaseClient } from "./supabase-helpers";
 import { detectStorms, dedupKey } from "./lightning.server";
+import { LIGHTNING_WINDOW_MS } from "./lightning-constants";
 
-export const LIGHTNING_WINDOW_MS = 15 * 60 * 1000;
-const STORM_THRESHOLD = 5;
-const STORM_COOLDOWN_MS = 30 * 60 * 1000;
 
 const strikeSchema = z.object({
   time: z.number().int().positive(),
