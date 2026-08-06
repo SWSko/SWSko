@@ -1,4 +1,4 @@
-import { createFileRoute } from "@tanstack/react-router";
+import { createFileRoute, Link } from "@tanstack/react-router";
 import { useServerFn } from "@tanstack/react-start";
 import { useSuspenseQuery, queryOptions } from "@tanstack/react-query";
 import { listPublishedForecasts, type Forecast } from "@/lib/forecasts.functions";
@@ -64,35 +64,39 @@ function ForecastsPage() {
           Momentálne nie sú publikované žiadne predpovede.
         </div>
       ) : (
-        <div className="space-y-6">
+        <div className="grid gap-6 sm:grid-cols-2 lg:grid-cols-3">
           {data.map((f) => (
-            <article
+            <Link
               key={f.id}
-              className="overflow-hidden rounded-xl border border-border bg-card transition-colors hover:border-primary/40"
+              to="/predpovede/$id"
+              params={{ id: f.id }}
+              className="group overflow-hidden rounded-xl border border-border bg-card transition-colors hover:border-primary/40"
             >
               {f.image_url && (
-                <img
-                  src={f.image_url}
-                  alt={f.title}
-                  className="h-64 w-full object-cover"
-                  loading="lazy"
-                />
+                <div className="aspect-video overflow-hidden">
+                  <img
+                    src={f.image_url}
+                    alt={f.title}
+                    className="h-full w-full object-cover transition duration-500 group-hover:scale-105"
+                    loading="lazy"
+                  />
+                </div>
               )}
-              <div className="p-5 sm:p-6">
+              <div className="p-5">
                 <time className="text-xs uppercase tracking-widest text-muted-foreground">
                   {new Date(f.published_at).toLocaleString("sk-SK", {
                     dateStyle: "long",
                     timeStyle: "short",
                   })}
                 </time>
-                <h2 className="mt-1 text-xl font-semibold sm:text-2xl">
+                <h2 className="mt-1 text-lg font-semibold group-hover:text-primary">
                   {f.title}
                 </h2>
-                <div className="mt-3 whitespace-pre-wrap text-sm leading-relaxed text-foreground/90">
-                  {f.content}
-                </div>
+                <p className="mt-2 line-clamp-3 text-sm text-muted-foreground">
+                  {f.content.replace(/\n/g, " ")}
+                </p>
               </div>
-            </article>
+            </Link>
           ))}
         </div>
       )}
