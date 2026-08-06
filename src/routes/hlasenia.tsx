@@ -13,7 +13,7 @@ import { Input } from "@/components/ui/input";
 import { Textarea } from "@/components/ui/textarea";
 import { Label } from "@/components/ui/label";
 import { toast } from "sonner";
-import { MapPin, Loader2, Send, Plus } from "lucide-react";
+import { MapPin, Loader2, Send, Plus, RefreshCw } from "lucide-react";
 import ObecAutocomplete from "@/components/ObecAutocomplete";
 import { useCurrentUser } from "@/hooks/useCurrentUser";
 import { JAV_STYLE, JAV_TYPES, styleForJav } from "@/lib/jav-style";
@@ -80,13 +80,20 @@ function MapFallback() {
 function ReportsPage() {
   const listFn = useServerFn(listReports);
   const countsFn = useServerFn(listReportsByOkres);
-  const { data: reports } = useSuspenseQuery({
+  const qcTop = useQueryClient();
+  const { data: reports, dataUpdatedAt, isFetching } = useSuspenseQuery({
     ...reportsQuery(() => listFn()),
-    refetchInterval: 60_000,
+    refetchInterval: 5 * 60_000,
+    staleTime: 5 * 60_000,
+    refetchIntervalInBackground: false,
+    refetchOnWindowFocus: false,
   });
   const { data: okresCounts } = useSuspenseQuery({
     ...okresCountsQuery(() => countsFn()),
-    refetchInterval: 60_000,
+    refetchInterval: 5 * 60_000,
+    staleTime: 5 * 60_000,
+    refetchIntervalInBackground: false,
+    refetchOnWindowFocus: false,
   });
 
   const [activeTypes, setActiveTypes] = useState<Set<string>>(new Set());
@@ -118,6 +125,30 @@ function ReportsPage() {
           <p className="mt-2 text-sm text-muted-foreground">
             Mapa okresov Slovenska s aktuálnymi hláseniami od komunity.
           </p>
+        </div>
+        <div className="ml-auto flex shrink-0 flex-col items-end gap-1">
+          <Button
+            variant="outline"
+            size="sm"
+            disabled={isFetching}
+            onClick={() => {
+              void qcTop.invalidateQueries({ queryKey: ["reports"] });
+            }}
+          >
+            {isFetching ? (
+              <Loader2 className="mr-2 h-4 w-4 animate-spin" />
+            ) : (
+              <RefreshCw className="mr-2 h-4 w-4" />
+            )}
+            Obnoviť
+          </Button>
+          <span className="text-[11px] text-muted-foreground">
+            Aktualizované{" "}
+            {new Date(dataUpdatedAt).toLocaleTimeString("sk-SK", {
+              hour: "2-digit",
+              minute: "2-digit",
+            })}
+          </span>
         </div>
       </header>
 

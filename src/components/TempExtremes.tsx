@@ -19,14 +19,18 @@ export default function TempExtremes() {
     queryKey: ["sk-observations"],
     queryFn: () => fetchObs(),
     refetchInterval: 10 * 60_000,
-    staleTime: 5 * 60_000,
+    staleTime: 10 * 60_000,
+    refetchIntervalInBackground: false,
+    refetchOnWindowFocus: false,
   });
 
   const { data: daily } = useQuery({
     queryKey: ["sk-daily-extremes"],
     queryFn: () => fetchDaily(),
-    refetchInterval: 15 * 60_000,
-    staleTime: 10 * 60_000,
+    refetchInterval: 30 * 60_000,
+    staleTime: 30 * 60_000,
+    refetchIntervalInBackground: false,
+    refetchOnWindowFocus: false,
   });
 
   const readings = data ?? [];

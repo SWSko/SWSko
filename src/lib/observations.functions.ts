@@ -1,5 +1,7 @@
 import { createServerFn } from "@tanstack/react-start";
+import { setResponseHeader } from "@tanstack/react-start/server";
 import { SHMU_STATION_MAP } from "@/lib/shmu-stations";
+import { cached } from "@/lib/server-cache";
 
 export type StationReading = {
   id: string;
@@ -143,17 +145,20 @@ async function fetchMetar(): Promise<StationReading[]> {
 /** Reálne namerané teploty — primárne SHMÚ open data, záložne letiskové METAR. */
 export const getSkObservations = createServerFn({ method: "GET" }).handler(
   async (): Promise<StationReading[]> => {
-    try {
-      const shmu = await fetchShmu();
-      if (shmu.length) return shmu;
-    } catch {
-      // pokračujeme záložným zdrojom
-    }
-    try {
-      return await fetchMetar();
-    } catch {
-      return [];
-    }
+    setResponseHeader("Cache-Control", "public, max-age=60, s-maxage=300");
+    return cached("sk-observations", 5 * 60_000, async () => {
+      try {
+        const shmu = await fetchShmu();
+        if (shmu.length) return shmu;
+      } catch {
+        // pokračujeme záložným zdrojom
+      }
+      try {
+        return await fetchMetar();
+      } catch {
+        return [];
+      }
+    });
   },
 );
 
@@ -164,9 +169,7 @@ export type DailyExtremes = { max: DailyExtreme | null; min: DailyExtreme | null
  * Denné maximum a minimum teploty zo všetkých staníc SHMÚ za aktuálny deň.
  * Súbory sa prekrývajú (~27 min obsahu každých 5 min), preto stačí každý 5.
  */
-export const getSkDailyExtremes = createServerFn({ method: "GET" }).handler(
-  async (): Promise<DailyExtremes> => {
-    const folder = skDayFolder(0);
+async function computeDailyExtremes(folder: string): Promise<DailyExtremes> {
     const all = await shmuDayFiles(folder);
     if (!all.length) return { max: null, min: null };
     const picked = all.filter((_, i) => i % 5 === 0);
@@ -208,5 +211,14 @@ export const getSkDailyExtremes = createServerFn({ method: "GET" }).handler(
     }
 
     return { max, min };
+}
+
+export const getSkDailyExtremes = createServerFn({ method: "GET" }).handler(
+  async (): Promise<DailyExtremes> => {
+    setResponseHeader("Cache-Control", "public, max-age=300, s-maxage=900");
+    const folder = skDayFolder(0);
+    return cached(`sk-daily-extremes:${folder}`, 15 * 60_000, () =>
+      computeDailyExtremes(folder),
+    );
   },
 );
