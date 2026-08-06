@@ -18,6 +18,7 @@ const reportSchema = z.object({
   lat: z.union([z.number(), z.string()]).nullable().transform((v) => (v === null ? null : Number(v))),
   lon: z.union([z.number(), z.string()]).nullable().transform((v) => (v === null ? null : Number(v))),
   created_at: z.string(),
+  is_auto: z.boolean().nullable().optional().transform((v) => v ?? false),
 });
 
 export type Report = z.infer<typeof reportSchema>;
@@ -27,7 +28,7 @@ export const listReports = createServerFn({ method: "GET" }).handler(async () =>
   const cutoff = new Date(Date.now() - 45 * 60 * 1000).toISOString();
   const { data, error } = await supabase
     .from("reports")
-    .select("id, typ_javu, lokalita, okres, text_hlasenia, obrazok_url, author_id, author_name, lat, lon, created_at")
+    .select("id, typ_javu, lokalita, okres, text_hlasenia, obrazok_url, author_id, author_name, lat, lon, created_at, is_auto")
     .gte("created_at", cutoff)
     .order("created_at", { ascending: false })
     .limit(200);
@@ -151,4 +152,48 @@ export const deleteReport = createServerFn({ method: "POST" })
     const { error } = await context.supabase.from("reports").delete().eq("id", data.id);
     if (error) throw error;
     return { ok: true };
+  });
+
+const stormSchema = z.object({
+  okres: z.string().trim().min(2).max(80),
+  strikeCount: z.number().int().min(5).max(10000),
+  lat: z.number().min(-90).max(90).nullable().optional(),
+  lon: z.number().min(-180).max(180).nullable().optional(),
+});
+
+/**
+ * Creates an automatic storm report for a district when enough lightning
+ * strikes were detected there. Server-side de-duplication: at most one
+ * automatic report per district per 30 minutes, no matter how many browsers
+ * report the same storm.
+ */
+export const reportStormDetection = createServerFn({ method: "POST" })
+  .inputValidator((input: unknown) => stormSchema.parse(input))
+  .handler(async ({ data }) => {
+    const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
+    const since = new Date(Date.now() - 30 * 60 * 1000).toISOString();
+
+    const { data: existing, error: existErr } = await supabaseAdmin
+      .from("reports")
+      .select("id")
+      .eq("is_auto", true)
+      .eq("okres", data.okres)
+      .gte("created_at", since)
+      .limit(1);
+    if (existErr) throw new Error(existErr.message);
+    if (existing && existing.length > 0) return { created: false as const };
+
+    const { error } = await supabaseAdmin.from("reports").insert({
+      typ_javu: "Búrka",
+      lokalita: data.okres,
+      okres: data.okres,
+      text_hlasenia: `Automaticky detegovaná búrka — ${data.strikeCount} výbojov za posledných 15 minút.`,
+      author_id: null,
+      author_name: "Automat (Blitzortung)",
+      lat: data.lat ?? null,
+      lon: data.lon ?? null,
+      is_auto: true,
+    });
+    if (error) throw new Error(error.message);
+    return { created: true as const };
   });
