@@ -20,6 +20,7 @@ import { Route as GdprRouteImport } from './routes/gdpr'
 import { Route as EncyklopediaRouteImport } from './routes/encyklopedia'
 import { Route as DiskusiaRouteImport } from './routes/diskusia'
 import { Route as CookiesRouteImport } from './routes/cookies'
+import { Route as BleskyRouteImport } from './routes/blesky'
 import { Route as AuthRouteImport } from './routes/auth'
 import { Route as AktualityRouteImport } from './routes/aktuality'
 import { Route as AuthenticatedRouteRouteImport } from './routes/_authenticated/route'
@@ -98,6 +99,11 @@ const DiskusiaRoute = DiskusiaRouteImport.update({
 const CookiesRoute = CookiesRouteImport.update({
   id: '/cookies',
   path: '/cookies',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const BleskyRoute = BleskyRouteImport.update({
+  id: '/blesky',
+  path: '/blesky',
   getParentRoute: () => rootRouteImport,
 } as any)
 const AuthRoute = AuthRouteImport.update({
@@ -230,6 +236,7 @@ export interface FileRoutesByFullPath {
   '/': typeof IndexRoute
   '/aktuality': typeof AktualityRouteWithChildren
   '/auth': typeof AuthRoute
+  '/blesky': typeof BleskyRoute
   '/cookies': typeof CookiesRoute
   '/diskusia': typeof DiskusiaRouteWithChildren
   '/encyklopedia': typeof EncyklopediaRouteWithChildren
@@ -265,6 +272,7 @@ export interface FileRoutesByFullPath {
 export interface FileRoutesByTo {
   '/': typeof IndexRoute
   '/auth': typeof AuthRoute
+  '/blesky': typeof BleskyRoute
   '/cookies': typeof CookiesRoute
   '/gdpr': typeof GdprRoute
   '/hlasenia': typeof HlaseniaRoute
@@ -299,6 +307,7 @@ export interface FileRoutesById {
   '/_authenticated': typeof AuthenticatedRouteRouteWithChildren
   '/aktuality': typeof AktualityRouteWithChildren
   '/auth': typeof AuthRoute
+  '/blesky': typeof BleskyRoute
   '/cookies': typeof CookiesRoute
   '/diskusia': typeof DiskusiaRouteWithChildren
   '/encyklopedia': typeof EncyklopediaRouteWithChildren
@@ -337,6 +346,7 @@ export interface FileRouteTypes {
     | '/'
     | '/aktuality'
     | '/auth'
+    | '/blesky'
     | '/cookies'
     | '/diskusia'
     | '/encyklopedia'
@@ -372,6 +382,7 @@ export interface FileRouteTypes {
   to:
     | '/'
     | '/auth'
+    | '/blesky'
     | '/cookies'
     | '/gdpr'
     | '/hlasenia'
@@ -405,6 +416,7 @@ export interface FileRouteTypes {
     | '/_authenticated'
     | '/aktuality'
     | '/auth'
+    | '/blesky'
     | '/cookies'
     | '/diskusia'
     | '/encyklopedia'
@@ -443,6 +455,7 @@ export interface RootRouteChildren {
   AuthenticatedRouteRoute: typeof AuthenticatedRouteRouteWithChildren
   AktualityRoute: typeof AktualityRouteWithChildren
   AuthRoute: typeof AuthRoute
+  BleskyRoute: typeof BleskyRoute
   CookiesRoute: typeof CookiesRoute
   DiskusiaRoute: typeof DiskusiaRouteWithChildren
   EncyklopediaRoute: typeof EncyklopediaRouteWithChildren
@@ -535,6 +548,13 @@ declare module '@tanstack/react-router' {
       path: '/cookies'
       fullPath: '/cookies'
       preLoaderRoute: typeof CookiesRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/blesky': {
+      id: '/blesky'
+      path: '/blesky'
+      fullPath: '/blesky'
+      preLoaderRoute: typeof BleskyRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/auth': {
@@ -810,6 +830,7 @@ const rootRouteChildren: RootRouteChildren = {
   AuthenticatedRouteRoute: AuthenticatedRouteRouteWithChildren,
   AktualityRoute: AktualityRouteWithChildren,
   AuthRoute: AuthRoute,
+  BleskyRoute: BleskyRoute,
   CookiesRoute: CookiesRoute,
   DiskusiaRoute: DiskusiaRouteWithChildren,
   EncyklopediaRoute: EncyklopediaRouteWithChildren,
@@ -827,13 +848,3 @@ const rootRouteChildren: RootRouteChildren = {
 export const routeTree = rootRouteImport
   ._addFileChildren(rootRouteChildren)
   ._addFileTypes<FileRouteTypes>()
-
-import type { getRouter } from './router.tsx'
-import type { startInstance } from './start.ts'
-declare module '@tanstack/react-start' {
-  interface Register {
-    ssr: true
-    router: Awaited<ReturnType<typeof getRouter>>
-    config: Awaited<ReturnType<typeof startInstance.getOptions>>
-  }
-}

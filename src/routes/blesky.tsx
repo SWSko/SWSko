@@ -1,0 +1,62 @@
+import { createFileRoute } from "@tanstack/react-router";
+import { lazy, Suspense } from "react";
+import { Zap, Loader2 } from "lucide-react";
+
+const LightningMap = lazy(() => import("@/components/LightningMap"));
+
+export const Route = createFileRoute("/blesky")({
+  ssr: false,
+  head: () => ({
+    meta: [
+      { title: "Mapa bleskov — Severe Weather Slovakia" },
+      {
+        name: "description",
+        content:
+          "Živá mapa bleskových výbojov nad Slovenskom podľa okresov. Pri 5 výbojoch v okrese za 15 minút vzniká automatické hlásenie o búrke.",
+      },
+      { property: "og:title", content: "Mapa bleskov — SWS" },
+      {
+        property: "og:description",
+        content: "Živé bleskové výboje nad Slovenskom a automatická detekcia búrok.",
+      },
+      { property: "og:type", content: "website" },
+      { name: "twitter:card", content: "summary_large_image" },
+    ],
+    links: [{ rel: "canonical", href: "/blesky" }],
+  }),
+  component: LightningPage,
+});
+
+function LightningPage() {
+  return (
+    <div className="mx-auto w-full max-w-5xl px-4 py-10 sm:px-6 sm:py-14">
+      <div className="mb-6 flex items-center gap-3">
+        <span className="flex h-10 w-10 items-center justify-center rounded-xl bg-yellow-400/15 text-yellow-400">
+          <Zap className="h-5 w-5" />
+        </span>
+        <div>
+          <h1 className="text-2xl font-semibold tracking-tight sm:text-3xl">Mapa bleskov</h1>
+          <p className="text-sm text-muted-foreground">
+            Živé výboje zo siete Blitzortung za posledných 15 minút.
+          </p>
+        </div>
+      </div>
+
+      <Suspense
+        fallback={
+          <div className="flex aspect-[2/1] w-full items-center justify-center rounded-xl border border-border bg-card/40">
+            <Loader2 className="h-8 w-8 animate-spin text-primary" />
+          </div>
+        }
+      >
+        <LightningMap />
+      </Suspense>
+
+      <p className="mt-4 text-xs text-muted-foreground">
+        Ak sa v jednom okrese vyskytne 5 alebo viac výbojov za 15 minút, automaticky sa vytvorí
+        hlásenie o búrke, ktoré nájdete v sekcii Hlásenia. Dáta poskytuje komunitná sieť
+        Blitzortung.org a majú orientačný charakter.
+      </p>
+    </div>
+  );
+}

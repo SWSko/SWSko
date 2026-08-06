@@ -3,6 +3,7 @@ import { MapContainer, TileLayer, LayerGroup, CircleMarker, Tooltip } from "reac
 import L from "leaflet";
 import "leaflet/dist/leaflet.css";
 import { Play, Pause, StepBack, StepForward, Zap } from "lucide-react";
+import { useLightning } from "@/hooks/useLightning";
 
 // Fix default icon
 delete (L.Icon.Default.prototype as unknown as { _getIconUrl?: string })._getIconUrl;
@@ -21,32 +22,6 @@ type ApiResp = {
 const SLOVAKIA_CENTER: [number, number] = [48.7, 19.7];
 const COLOR_SCHEME = 2; // Universal Blue-Green-Red
 
-// Blitzortung LZW-like decoder (community-known format for their public WS)
-function blitzDecode(b: string): string {
-  const e: Record<number, string> = {};
-  const d = b.split("");
-  let c = d[0];
-  let f = c;
-  const g: string[] = [c];
-  let h = 256;
-  for (let n = 1; n < d.length; n++) {
-    const code = d[n].charCodeAt(0);
-    const a = 256 > code ? d[n] : e[code] ? e[code] : f + c;
-    g.push(a);
-    c = a.charAt(0);
-    e[h] = f + c;
-    h++;
-    f = a;
-  }
-  return g.join("");
-}
-
-type Strike = { id: number; lat: number; lon: number; time: number };
-
-// Approximate bounding box for Slovakia + okolie
-const BBOX = { minLat: 47.4, maxLat: 49.8, minLon: 16.5, maxLon: 22.8 };
-const STRIKE_TTL_MS = 15 * 60 * 1000; // 15 min
-
 export default function RadarMap() {
   const [host, setHost] = useState<string>("");
   const [frames, setFrames] = useState<Frame[]>([]);
@@ -54,9 +29,7 @@ export default function RadarMap() {
   const [playing, setPlaying] = useState(true);
   const timerRef = useRef<number | null>(null);
   const [showLightning, setShowLightning] = useState(true);
-  const [strikes, setStrikes] = useState<Strike[]>([]);
-  const wsRef = useRef<WebSocket | null>(null);
-  const strikeIdRef = useRef(0);
+  const strikes = useLightning(showLightning);
 
   useEffect(() => {
     let cancelled = false;
@@ -88,68 +61,6 @@ export default function RadarMap() {
       if (timerRef.current) window.clearInterval(timerRef.current);
     };
   }, [playing, frames.length]);
-
-  // Blitzortung WebSocket
-  useEffect(() => {
-    if (!showLightning) {
-      if (wsRef.current) {
-        wsRef.current.close();
-        wsRef.current = null;
-      }
-      return;
-    }
-    let closed = false;
-    let reconnectTimer: number | null = null;
-    const connect = () => {
-      const server = 1 + Math.floor(Math.random() * 3);
-      const ws = new WebSocket(`wss://ws${server}.blitzortung.org/`);
-      wsRef.current = ws;
-      ws.onopen = () => {
-        try {
-          ws.send(JSON.stringify({ a: 111 }));
-        } catch { /* ignore */ }
-      };
-      ws.onmessage = (ev) => {
-        try {
-          const decoded = blitzDecode(typeof ev.data === "string" ? ev.data : "");
-          const obj = JSON.parse(decoded) as { lat?: number; lon?: number; time?: number };
-          if (typeof obj.lat !== "number" || typeof obj.lon !== "number") return;
-          if (obj.lat < BBOX.minLat || obj.lat > BBOX.maxLat) return;
-          if (obj.lon < BBOX.minLon || obj.lon > BBOX.maxLon) return;
-          const t = obj.time ? Math.floor(obj.time / 1_000_000) : Date.now();
-          const id = ++strikeIdRef.current;
-          setStrikes((prev) => {
-            const cutoff = Date.now() - STRIKE_TTL_MS;
-            const next = [...prev, { id, lat: obj.lat!, lon: obj.lon!, time: t }].filter(
-              (s) => s.time >= cutoff
-            );
-            return next.length > 500 ? next.slice(-500) : next;
-          });
-        } catch { /* ignore */ }
-      };
-      ws.onclose = () => {
-        if (closed) return;
-        reconnectTimer = window.setTimeout(connect, 3000);
-      };
-      ws.onerror = () => {
-        try { ws.close(); } catch { /* ignore */ }
-      };
-    };
-    connect();
-    const cleanup = window.setInterval(() => {
-      const cutoff = Date.now() - STRIKE_TTL_MS;
-      setStrikes((prev) => prev.filter((s) => s.time >= cutoff));
-    }, 30_000);
-    return () => {
-      closed = true;
-      if (reconnectTimer) window.clearTimeout(reconnectTimer);
-      window.clearInterval(cleanup);
-      if (wsRef.current) {
-        try { wsRef.current.close(); } catch { /* ignore */ }
-        wsRef.current = null;
-      }
-    };
-  }, [showLightning]);
 
   const current = frames[index];
   const label = useMemo(() => {
