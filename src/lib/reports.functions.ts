@@ -195,5 +195,14 @@ export const reportStormDetection = createServerFn({ method: "POST" })
       is_auto: true,
     });
     if (error) throw new Error(error.message);
+
+    await supabaseAdmin.from("flash_news").insert({
+      message: `Automatické hlásenie – búrka v okrese ${data.okres} (${data.strikeCount} výbojov za posledných 15 minút).`,
+      severity: "warning",
+      is_active: true,
+      author_name: "Automat (Blitzortung)",
+      expires_at: new Date(Date.now() + 45 * 60 * 1000).toISOString(),
+    });
+
     return { created: true as const };
   });

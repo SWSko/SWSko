@@ -131,5 +131,13 @@ export async function detectStorms(supabaseAdmin: AdminClient): Promise<void> {
     });
     if (insertError) continue;
     blocked.add(okres);
+
+    await supabaseAdmin.from("flash_news").insert({
+      message: `Automatické hlásenie – búrka v okrese ${okres} (${info.count} výbojov za posledných 15 minút).`,
+      severity: "warning",
+      is_active: true,
+      author_name: "Automat (Blitzortung)",
+      expires_at: new Date(Date.now() + 45 * 60 * 1000).toISOString(),
+    });
   }
 }
