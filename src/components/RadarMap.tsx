@@ -3,6 +3,7 @@ import { MapContainer, TileLayer, LayerGroup, CircleMarker, Tooltip } from "reac
 import L from "leaflet";
 import "leaflet/dist/leaflet.css";
 import { Play, Pause, StepBack, StepForward, Zap } from "lucide-react";
+import { useLightning } from "@/hooks/useLightning";
 
 // Fix default icon
 delete (L.Icon.Default.prototype as unknown as { _getIconUrl?: string })._getIconUrl;
@@ -21,32 +22,6 @@ type ApiResp = {
 const SLOVAKIA_CENTER: [number, number] = [48.7, 19.7];
 const COLOR_SCHEME = 2; // Universal Blue-Green-Red
 
-// Blitzortung LZW-like decoder (community-known format for their public WS)
-function blitzDecode(b: string): string {
-  const e: Record<number, string> = {};
-  const d = b.split("");
-  let c = d[0];
-  let f = c;
-  const g: string[] = [c];
-  let h = 256;
-  for (let n = 1; n < d.length; n++) {
-    const code = d[n].charCodeAt(0);
-    const a = 256 > code ? d[n] : e[code] ? e[code] : f + c;
-    g.push(a);
-    c = a.charAt(0);
-    e[h] = f + c;
-    h++;
-    f = a;
-  }
-  return g.join("");
-}
-
-type Strike = { id: number; lat: number; lon: number; time: number };
-
-// Approximate bounding box for Slovakia + okolie
-const BBOX = { minLat: 47.4, maxLat: 49.8, minLon: 16.5, maxLon: 22.8 };
-const STRIKE_TTL_MS = 15 * 60 * 1000; // 15 min
-
 export default function RadarMap() {
   const [host, setHost] = useState<string>("");
   const [frames, setFrames] = useState<Frame[]>([]);
@@ -54,9 +29,7 @@ export default function RadarMap() {
   const [playing, setPlaying] = useState(true);
   const timerRef = useRef<number | null>(null);
   const [showLightning, setShowLightning] = useState(true);
-  const [strikes, setStrikes] = useState<Strike[]>([]);
-  const wsRef = useRef<WebSocket | null>(null);
-  const strikeIdRef = useRef(0);
+  const strikes = useLightning(showLightning);
 
   useEffect(() => {
     let cancelled = false;
