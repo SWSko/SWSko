@@ -248,6 +248,7 @@ function SiteHeader() {
           ))}
           {email ? (
             <div className="ml-2 flex items-center gap-1">
+              <NotificationBell />
               {isStaff && (
                 <Link
                   to="/admin"
@@ -274,23 +275,29 @@ function SiteHeader() {
               </button>
             </div>
           ) : (
-            <Link
-              to="/auth"
-              className="ml-2 inline-flex items-center rounded-md bg-primary px-3 py-2 text-sm font-semibold text-primary-foreground shadow-glow transition-colors hover:bg-primary/90"
-            >
-              Prihlásiť sa
-            </Link>
+            <div className="ml-2 flex items-center gap-1">
+              <NotificationBell />
+              <Link
+                to="/auth"
+                className="inline-flex items-center rounded-md bg-primary px-3 py-2 text-sm font-semibold text-primary-foreground shadow-glow transition-colors hover:bg-primary/90"
+              >
+                Prihlásiť sa
+              </Link>
+            </div>
           )}
         </nav>
 
-        <button
-          type="button"
-          aria-label="Menu"
-          onClick={() => setOpen((v) => !v)}
-          className="inline-flex h-9 w-9 items-center justify-center rounded-md border border-border text-muted-foreground hover:text-foreground md:hidden"
-        >
-          <Menu className="h-5 w-5" />
-        </button>
+        <div className="flex items-center gap-1 md:hidden">
+          <NotificationBell />
+          <button
+            type="button"
+            aria-label="Menu"
+            onClick={() => setOpen((v) => !v)}
+            className="inline-flex h-9 w-9 items-center justify-center rounded-md border border-border text-muted-foreground hover:text-foreground"
+          >
+            <Menu className="h-5 w-5" />
+          </button>
+        </div>
       </div>
 
       {open && (
