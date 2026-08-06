@@ -240,6 +240,45 @@ export type Database = {
           },
         ]
       }
+      flash_news: {
+        Row: {
+          author_id: string | null
+          author_name: string | null
+          created_at: string
+          expires_at: string | null
+          id: string
+          is_active: boolean
+          message: string
+          published_at: string
+          severity: string
+          updated_at: string
+        }
+        Insert: {
+          author_id?: string | null
+          author_name?: string | null
+          created_at?: string
+          expires_at?: string | null
+          id?: string
+          is_active?: boolean
+          message: string
+          published_at?: string
+          severity?: string
+          updated_at?: string
+        }
+        Update: {
+          author_id?: string | null
+          author_name?: string | null
+          created_at?: string
+          expires_at?: string | null
+          id?: string
+          is_active?: boolean
+          message?: string
+          published_at?: string
+          severity?: string
+          updated_at?: string
+        }
+        Relationships: []
+      }
       forecasts: {
         Row: {
           author_id: string | null
