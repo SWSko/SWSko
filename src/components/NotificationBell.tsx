@@ -248,10 +248,14 @@ export function NotificationBell() {
               items.map((n) => (
                 <div
                   key={n.id}
-                  className="group relative border-b border-border/40 px-4 py-3 transition-colors last:border-0 hover:bg-accent/30"
+                  className="flex gap-2 border-b border-border/40 px-3 py-3 transition-colors last:border-0 hover:bg-accent/30"
                 >
-                  <a href={n.url} onClick={() => setOpen(false)} className="block">
-                    <div className="flex items-center justify-between gap-2">
+                  <a
+                    href={n.url}
+                    onClick={() => setOpen(false)}
+                    className="min-w-0 flex-1"
+                  >
+                    <div className="flex items-center gap-2">
                       <span className="text-[11px] font-semibold uppercase tracking-wide text-primary">
                         {TYPE_LABEL[n.type] ?? "Novinka"}
                       </span>
@@ -259,7 +263,7 @@ export function NotificationBell() {
                         {formatTime(n.created_at)}
                       </span>
                     </div>
-                    <p className="mt-0.5 text-sm font-medium text-foreground pr-6">
+                    <p className="mt-0.5 text-sm font-medium text-foreground">
                       {n.title}
                     </p>
                     {n.body && (
@@ -269,21 +273,21 @@ export function NotificationBell() {
                     )}
                   </a>
                   <button
-                      type="button"
-                      onClick={(e) => {
-                        e.preventDefault();
-                        e.stopPropagation();
-                        void handleDelete(n.id);
-                      }}
-                      disabled={deletingId === n.id}
-                      aria-label={isStaff ? "Vymazať upozornenie" : "Skryť upozornenie"}
-                      className="absolute right-1 top-1.5 inline-flex h-9 w-9 items-center justify-center rounded-md text-muted-foreground/70 transition-colors hover:bg-destructive/10 hover:text-destructive disabled:opacity-50"
-                    >
-                      {deletingId === n.id ? (
-                        <Loader2Icon className="h-3.5 w-3.5 animate-spin" />
-                      ) : (
-                        <TrashIcon className="h-3.5 w-3.5" />
-                      )}
+                    type="button"
+                    onClick={(e) => {
+                      e.preventDefault();
+                      e.stopPropagation();
+                      void handleDelete(n.id);
+                    }}
+                    disabled={deletingId === n.id}
+                    aria-label={isStaff ? "Vymazať upozornenie" : "Skryť upozornenie"}
+                    className="mt-0.5 inline-flex h-8 w-8 shrink-0 items-center justify-center rounded-lg border border-border/80 bg-accent/40 text-muted-foreground shadow-sm transition-colors hover:border-destructive/40 hover:bg-destructive/15 hover:text-destructive disabled:opacity-50"
+                  >
+                    {deletingId === n.id ? (
+                      <Loader2Icon className="h-3.5 w-3.5 animate-spin" />
+                    ) : (
+                      <TrashIcon className="h-3.5 w-3.5" />
+                    )}
                   </button>
                 </div>
               ))
