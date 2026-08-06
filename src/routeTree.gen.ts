@@ -29,6 +29,8 @@ import { Route as EncyklopediaSlugRouteImport } from './routes/encyklopedia.$slu
 import { Route as DiskusiaSlugRouteImport } from './routes/diskusia.$slug'
 import { Route as AktualitySlugRouteImport } from './routes/aktuality.$slug'
 import { Route as AuthenticatedProfilRouteImport } from './routes/_authenticated/profil'
+import { Route as AuthenticatedAdminRouteImport } from './routes/_authenticated/admin'
+import { Route as AuthenticatedAdminIndexRouteImport } from './routes/_authenticated/admin.index'
 import { Route as ApiPublicMigrateUsersRouteImport } from './routes/api/public/migrate-users'
 import { Route as ApiPublicLegacyLoginRouteImport } from './routes/api/public/legacy-login'
 import { Route as AuthenticatedAdminPredpovedeRouteImport } from './routes/_authenticated/admin.predpovede'
@@ -138,6 +140,16 @@ const AuthenticatedProfilRoute = AuthenticatedProfilRouteImport.update({
   path: '/profil',
   getParentRoute: () => AuthenticatedRouteRoute,
 } as any)
+const AuthenticatedAdminRoute = AuthenticatedAdminRouteImport.update({
+  id: '/admin',
+  path: '/admin',
+  getParentRoute: () => AuthenticatedRouteRoute,
+} as any)
+const AuthenticatedAdminIndexRoute = AuthenticatedAdminIndexRouteImport.update({
+  id: '/',
+  path: '/',
+  getParentRoute: () => AuthenticatedAdminRoute,
+} as any)
 const ApiPublicMigrateUsersRoute = ApiPublicMigrateUsersRouteImport.update({
   id: '/api/public/migrate-users',
   path: '/api/public/migrate-users',
@@ -150,26 +162,26 @@ const ApiPublicLegacyLoginRoute = ApiPublicLegacyLoginRouteImport.update({
 } as any)
 const AuthenticatedAdminPredpovedeRoute =
   AuthenticatedAdminPredpovedeRouteImport.update({
-    id: '/admin/predpovede',
-    path: '/admin/predpovede',
-    getParentRoute: () => AuthenticatedRouteRoute,
+    id: '/predpovede',
+    path: '/predpovede',
+    getParentRoute: () => AuthenticatedAdminRoute,
   } as any)
 const AuthenticatedAdminFlashRoute = AuthenticatedAdminFlashRouteImport.update({
-  id: '/admin/flash',
-  path: '/admin/flash',
-  getParentRoute: () => AuthenticatedRouteRoute,
+  id: '/flash',
+  path: '/flash',
+  getParentRoute: () => AuthenticatedAdminRoute,
 } as any)
 const AuthenticatedAdminEncyklopediaRoute =
   AuthenticatedAdminEncyklopediaRouteImport.update({
-    id: '/admin/encyklopedia',
-    path: '/admin/encyklopedia',
-    getParentRoute: () => AuthenticatedRouteRoute,
+    id: '/encyklopedia',
+    path: '/encyklopedia',
+    getParentRoute: () => AuthenticatedAdminRoute,
   } as any)
 const AuthenticatedAdminArticlesRoute =
   AuthenticatedAdminArticlesRouteImport.update({
-    id: '/admin/articles',
-    path: '/admin/articles',
-    getParentRoute: () => AuthenticatedRouteRoute,
+    id: '/articles',
+    path: '/articles',
+    getParentRoute: () => AuthenticatedAdminRoute,
   } as any)
 const AuthenticatedAdminPredpovedeIdRoute =
   AuthenticatedAdminPredpovedeIdRouteImport.update({
@@ -204,6 +216,7 @@ export interface FileRoutesByFullPath {
   '/podmienky': typeof PodmienkyRoute
   '/predpovede': typeof PredpovedeRoute
   '/radar': typeof RadarRoute
+  '/admin': typeof AuthenticatedAdminRouteWithChildren
   '/profil': typeof AuthenticatedProfilRoute
   '/aktuality/$slug': typeof AktualitySlugRoute
   '/diskusia/$slug': typeof DiskusiaSlugRoute
@@ -216,6 +229,7 @@ export interface FileRoutesByFullPath {
   '/admin/predpovede': typeof AuthenticatedAdminPredpovedeRouteWithChildren
   '/api/public/legacy-login': typeof ApiPublicLegacyLoginRoute
   '/api/public/migrate-users': typeof ApiPublicMigrateUsersRoute
+  '/admin/': typeof AuthenticatedAdminIndexRoute
   '/admin/articles/$slug': typeof AuthenticatedAdminArticlesSlugRoute
   '/admin/encyklopedia/$slug': typeof AuthenticatedAdminEncyklopediaSlugRoute
   '/admin/predpovede/$id': typeof AuthenticatedAdminPredpovedeIdRoute
@@ -244,6 +258,7 @@ export interface FileRoutesByTo {
   '/admin/predpovede': typeof AuthenticatedAdminPredpovedeRouteWithChildren
   '/api/public/legacy-login': typeof ApiPublicLegacyLoginRoute
   '/api/public/migrate-users': typeof ApiPublicMigrateUsersRoute
+  '/admin': typeof AuthenticatedAdminIndexRoute
   '/admin/articles/$slug': typeof AuthenticatedAdminArticlesSlugRoute
   '/admin/encyklopedia/$slug': typeof AuthenticatedAdminEncyklopediaSlugRoute
   '/admin/predpovede/$id': typeof AuthenticatedAdminPredpovedeIdRoute
@@ -264,6 +279,7 @@ export interface FileRoutesById {
   '/podmienky': typeof PodmienkyRoute
   '/predpovede': typeof PredpovedeRoute
   '/radar': typeof RadarRoute
+  '/_authenticated/admin': typeof AuthenticatedAdminRouteWithChildren
   '/_authenticated/profil': typeof AuthenticatedProfilRoute
   '/aktuality/$slug': typeof AktualitySlugRoute
   '/diskusia/$slug': typeof DiskusiaSlugRoute
@@ -276,6 +292,7 @@ export interface FileRoutesById {
   '/_authenticated/admin/predpovede': typeof AuthenticatedAdminPredpovedeRouteWithChildren
   '/api/public/legacy-login': typeof ApiPublicLegacyLoginRoute
   '/api/public/migrate-users': typeof ApiPublicMigrateUsersRoute
+  '/_authenticated/admin/': typeof AuthenticatedAdminIndexRoute
   '/_authenticated/admin/articles/$slug': typeof AuthenticatedAdminArticlesSlugRoute
   '/_authenticated/admin/encyklopedia/$slug': typeof AuthenticatedAdminEncyklopediaSlugRoute
   '/_authenticated/admin/predpovede/$id': typeof AuthenticatedAdminPredpovedeIdRoute
@@ -296,6 +313,7 @@ export interface FileRouteTypes {
     | '/podmienky'
     | '/predpovede'
     | '/radar'
+    | '/admin'
     | '/profil'
     | '/aktuality/$slug'
     | '/diskusia/$slug'
@@ -308,6 +326,7 @@ export interface FileRouteTypes {
     | '/admin/predpovede'
     | '/api/public/legacy-login'
     | '/api/public/migrate-users'
+    | '/admin/'
     | '/admin/articles/$slug'
     | '/admin/encyklopedia/$slug'
     | '/admin/predpovede/$id'
@@ -336,6 +355,7 @@ export interface FileRouteTypes {
     | '/admin/predpovede'
     | '/api/public/legacy-login'
     | '/api/public/migrate-users'
+    | '/admin'
     | '/admin/articles/$slug'
     | '/admin/encyklopedia/$slug'
     | '/admin/predpovede/$id'
@@ -355,6 +375,7 @@ export interface FileRouteTypes {
     | '/podmienky'
     | '/predpovede'
     | '/radar'
+    | '/_authenticated/admin'
     | '/_authenticated/profil'
     | '/aktuality/$slug'
     | '/diskusia/$slug'
@@ -367,6 +388,7 @@ export interface FileRouteTypes {
     | '/_authenticated/admin/predpovede'
     | '/api/public/legacy-login'
     | '/api/public/migrate-users'
+    | '/_authenticated/admin/'
     | '/_authenticated/admin/articles/$slug'
     | '/_authenticated/admin/encyklopedia/$slug'
     | '/_authenticated/admin/predpovede/$id'
@@ -533,6 +555,20 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AuthenticatedProfilRouteImport
       parentRoute: typeof AuthenticatedRouteRoute
     }
+    '/_authenticated/admin': {
+      id: '/_authenticated/admin'
+      path: '/admin'
+      fullPath: '/admin'
+      preLoaderRoute: typeof AuthenticatedAdminRouteImport
+      parentRoute: typeof AuthenticatedRouteRoute
+    }
+    '/_authenticated/admin/': {
+      id: '/_authenticated/admin/'
+      path: '/'
+      fullPath: '/admin/'
+      preLoaderRoute: typeof AuthenticatedAdminIndexRouteImport
+      parentRoute: typeof AuthenticatedAdminRoute
+    }
     '/api/public/migrate-users': {
       id: '/api/public/migrate-users'
       path: '/api/public/migrate-users'
@@ -549,31 +585,31 @@ declare module '@tanstack/react-router' {
     }
     '/_authenticated/admin/predpovede': {
       id: '/_authenticated/admin/predpovede'
-      path: '/admin/predpovede'
+      path: '/predpovede'
       fullPath: '/admin/predpovede'
       preLoaderRoute: typeof AuthenticatedAdminPredpovedeRouteImport
-      parentRoute: typeof AuthenticatedRouteRoute
+      parentRoute: typeof AuthenticatedAdminRoute
     }
     '/_authenticated/admin/flash': {
       id: '/_authenticated/admin/flash'
-      path: '/admin/flash'
+      path: '/flash'
       fullPath: '/admin/flash'
       preLoaderRoute: typeof AuthenticatedAdminFlashRouteImport
-      parentRoute: typeof AuthenticatedRouteRoute
+      parentRoute: typeof AuthenticatedAdminRoute
     }
     '/_authenticated/admin/encyklopedia': {
       id: '/_authenticated/admin/encyklopedia'
-      path: '/admin/encyklopedia'
+      path: '/encyklopedia'
       fullPath: '/admin/encyklopedia'
       preLoaderRoute: typeof AuthenticatedAdminEncyklopediaRouteImport
-      parentRoute: typeof AuthenticatedRouteRoute
+      parentRoute: typeof AuthenticatedAdminRoute
     }
     '/_authenticated/admin/articles': {
       id: '/_authenticated/admin/articles'
-      path: '/admin/articles'
+      path: '/articles'
       fullPath: '/admin/articles'
       preLoaderRoute: typeof AuthenticatedAdminArticlesRouteImport
-      parentRoute: typeof AuthenticatedRouteRoute
+      parentRoute: typeof AuthenticatedAdminRoute
     }
     '/_authenticated/admin/predpovede/$id': {
       id: '/_authenticated/admin/predpovede/$id'
@@ -642,22 +678,35 @@ const AuthenticatedAdminPredpovedeRouteWithChildren =
     AuthenticatedAdminPredpovedeRouteChildren,
   )
 
-interface AuthenticatedRouteRouteChildren {
-  AuthenticatedProfilRoute: typeof AuthenticatedProfilRoute
+interface AuthenticatedAdminRouteChildren {
   AuthenticatedAdminArticlesRoute: typeof AuthenticatedAdminArticlesRouteWithChildren
   AuthenticatedAdminEncyklopediaRoute: typeof AuthenticatedAdminEncyklopediaRouteWithChildren
   AuthenticatedAdminFlashRoute: typeof AuthenticatedAdminFlashRoute
   AuthenticatedAdminPredpovedeRoute: typeof AuthenticatedAdminPredpovedeRouteWithChildren
+  AuthenticatedAdminIndexRoute: typeof AuthenticatedAdminIndexRoute
 }
 
-const AuthenticatedRouteRouteChildren: AuthenticatedRouteRouteChildren = {
-  AuthenticatedProfilRoute: AuthenticatedProfilRoute,
+const AuthenticatedAdminRouteChildren: AuthenticatedAdminRouteChildren = {
   AuthenticatedAdminArticlesRoute: AuthenticatedAdminArticlesRouteWithChildren,
   AuthenticatedAdminEncyklopediaRoute:
     AuthenticatedAdminEncyklopediaRouteWithChildren,
   AuthenticatedAdminFlashRoute: AuthenticatedAdminFlashRoute,
   AuthenticatedAdminPredpovedeRoute:
     AuthenticatedAdminPredpovedeRouteWithChildren,
+  AuthenticatedAdminIndexRoute: AuthenticatedAdminIndexRoute,
+}
+
+const AuthenticatedAdminRouteWithChildren =
+  AuthenticatedAdminRoute._addFileChildren(AuthenticatedAdminRouteChildren)
+
+interface AuthenticatedRouteRouteChildren {
+  AuthenticatedAdminRoute: typeof AuthenticatedAdminRouteWithChildren
+  AuthenticatedProfilRoute: typeof AuthenticatedProfilRoute
+}
+
+const AuthenticatedRouteRouteChildren: AuthenticatedRouteRouteChildren = {
+  AuthenticatedAdminRoute: AuthenticatedAdminRouteWithChildren,
+  AuthenticatedProfilRoute: AuthenticatedProfilRoute,
 }
 
 const AuthenticatedRouteRouteWithChildren =
@@ -724,13 +773,3 @@ const rootRouteChildren: RootRouteChildren = {
 export const routeTree = rootRouteImport
   ._addFileChildren(rootRouteChildren)
   ._addFileTypes<FileRouteTypes>()
-
-import type { getRouter } from './router.tsx'
-import type { startInstance } from './start.ts'
-declare module '@tanstack/react-start' {
-  interface Register {
-    ssr: true
-    router: Awaited<ReturnType<typeof getRouter>>
-    config: Awaited<ReturnType<typeof startInstance.getOptions>>
-  }
-}
