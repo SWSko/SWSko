@@ -126,6 +126,8 @@ function ProfilePage() {
               <ImageUpload
                 id="avatar"
                 label="Avatar"
+                bucket="avatars"
+                folder={profile?.id}
                 value={form.avatar_url}
                 onChange={(url) => setForm((f) => ({ ...f, avatar_url: url }))}
               />
