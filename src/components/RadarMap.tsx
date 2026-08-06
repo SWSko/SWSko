@@ -64,10 +64,11 @@ export default function RadarMap() {
       .then((r) => r.json() as Promise<ApiResp>)
       .then((data) => {
         if (cancelled) return;
-        // len posledných 20 minút histórie
-        const cutoff = Date.now() / 1000 - 20 * 60;
+        // posledné ~4 snímky (cca 40 minút histórie)
+        const cutoff = Date.now() / 1000 - 45 * 60;
         let past = data.radar.past.filter((f) => f.time >= cutoff);
-        if (past.length < 2) past = data.radar.past.slice(-4);
+        if (past.length < 4) past = data.radar.past.slice(-4);
+        if (past.length > 4) past = past.slice(-4);
         setHost(data.host);
         setFrames(past);
         setIndex(past.length - 1);
