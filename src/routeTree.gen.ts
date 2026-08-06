@@ -32,6 +32,7 @@ import { Route as AuthenticatedProfilRouteImport } from './routes/_authenticated
 import { Route as ApiPublicMigrateUsersRouteImport } from './routes/api/public/migrate-users'
 import { Route as ApiPublicLegacyLoginRouteImport } from './routes/api/public/legacy-login'
 import { Route as AuthenticatedAdminPredpovedeRouteImport } from './routes/_authenticated/admin.predpovede'
+import { Route as AuthenticatedAdminFlashRouteImport } from './routes/_authenticated/admin.flash'
 import { Route as AuthenticatedAdminEncyklopediaRouteImport } from './routes/_authenticated/admin.encyklopedia'
 import { Route as AuthenticatedAdminArticlesRouteImport } from './routes/_authenticated/admin.articles'
 import { Route as AuthenticatedAdminPredpovedeIdRouteImport } from './routes/_authenticated/admin.predpovede.$id'
@@ -153,6 +154,11 @@ const AuthenticatedAdminPredpovedeRoute =
     path: '/admin/predpovede',
     getParentRoute: () => AuthenticatedRouteRoute,
   } as any)
+const AuthenticatedAdminFlashRoute = AuthenticatedAdminFlashRouteImport.update({
+  id: '/admin/flash',
+  path: '/admin/flash',
+  getParentRoute: () => AuthenticatedRouteRoute,
+} as any)
 const AuthenticatedAdminEncyklopediaRoute =
   AuthenticatedAdminEncyklopediaRouteImport.update({
     id: '/admin/encyklopedia',
@@ -206,6 +212,7 @@ export interface FileRoutesByFullPath {
   '/diskusia/': typeof DiskusiaIndexRoute
   '/admin/articles': typeof AuthenticatedAdminArticlesRouteWithChildren
   '/admin/encyklopedia': typeof AuthenticatedAdminEncyklopediaRouteWithChildren
+  '/admin/flash': typeof AuthenticatedAdminFlashRoute
   '/admin/predpovede': typeof AuthenticatedAdminPredpovedeRouteWithChildren
   '/api/public/legacy-login': typeof ApiPublicLegacyLoginRoute
   '/api/public/migrate-users': typeof ApiPublicMigrateUsersRoute
@@ -233,6 +240,7 @@ export interface FileRoutesByTo {
   '/diskusia': typeof DiskusiaIndexRoute
   '/admin/articles': typeof AuthenticatedAdminArticlesRouteWithChildren
   '/admin/encyklopedia': typeof AuthenticatedAdminEncyklopediaRouteWithChildren
+  '/admin/flash': typeof AuthenticatedAdminFlashRoute
   '/admin/predpovede': typeof AuthenticatedAdminPredpovedeRouteWithChildren
   '/api/public/legacy-login': typeof ApiPublicLegacyLoginRoute
   '/api/public/migrate-users': typeof ApiPublicMigrateUsersRoute
@@ -264,6 +272,7 @@ export interface FileRoutesById {
   '/diskusia/': typeof DiskusiaIndexRoute
   '/_authenticated/admin/articles': typeof AuthenticatedAdminArticlesRouteWithChildren
   '/_authenticated/admin/encyklopedia': typeof AuthenticatedAdminEncyklopediaRouteWithChildren
+  '/_authenticated/admin/flash': typeof AuthenticatedAdminFlashRoute
   '/_authenticated/admin/predpovede': typeof AuthenticatedAdminPredpovedeRouteWithChildren
   '/api/public/legacy-login': typeof ApiPublicLegacyLoginRoute
   '/api/public/migrate-users': typeof ApiPublicMigrateUsersRoute
@@ -295,6 +304,7 @@ export interface FileRouteTypes {
     | '/diskusia/'
     | '/admin/articles'
     | '/admin/encyklopedia'
+    | '/admin/flash'
     | '/admin/predpovede'
     | '/api/public/legacy-login'
     | '/api/public/migrate-users'
@@ -322,6 +332,7 @@ export interface FileRouteTypes {
     | '/diskusia'
     | '/admin/articles'
     | '/admin/encyklopedia'
+    | '/admin/flash'
     | '/admin/predpovede'
     | '/api/public/legacy-login'
     | '/api/public/migrate-users'
@@ -352,6 +363,7 @@ export interface FileRouteTypes {
     | '/diskusia/'
     | '/_authenticated/admin/articles'
     | '/_authenticated/admin/encyklopedia'
+    | '/_authenticated/admin/flash'
     | '/_authenticated/admin/predpovede'
     | '/api/public/legacy-login'
     | '/api/public/migrate-users'
@@ -542,6 +554,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AuthenticatedAdminPredpovedeRouteImport
       parentRoute: typeof AuthenticatedRouteRoute
     }
+    '/_authenticated/admin/flash': {
+      id: '/_authenticated/admin/flash'
+      path: '/admin/flash'
+      fullPath: '/admin/flash'
+      preLoaderRoute: typeof AuthenticatedAdminFlashRouteImport
+      parentRoute: typeof AuthenticatedRouteRoute
+    }
     '/_authenticated/admin/encyklopedia': {
       id: '/_authenticated/admin/encyklopedia'
       path: '/admin/encyklopedia'
@@ -627,6 +646,7 @@ interface AuthenticatedRouteRouteChildren {
   AuthenticatedProfilRoute: typeof AuthenticatedProfilRoute
   AuthenticatedAdminArticlesRoute: typeof AuthenticatedAdminArticlesRouteWithChildren
   AuthenticatedAdminEncyklopediaRoute: typeof AuthenticatedAdminEncyklopediaRouteWithChildren
+  AuthenticatedAdminFlashRoute: typeof AuthenticatedAdminFlashRoute
   AuthenticatedAdminPredpovedeRoute: typeof AuthenticatedAdminPredpovedeRouteWithChildren
 }
 
@@ -635,6 +655,7 @@ const AuthenticatedRouteRouteChildren: AuthenticatedRouteRouteChildren = {
   AuthenticatedAdminArticlesRoute: AuthenticatedAdminArticlesRouteWithChildren,
   AuthenticatedAdminEncyklopediaRoute:
     AuthenticatedAdminEncyklopediaRouteWithChildren,
+  AuthenticatedAdminFlashRoute: AuthenticatedAdminFlashRoute,
   AuthenticatedAdminPredpovedeRoute:
     AuthenticatedAdminPredpovedeRouteWithChildren,
 }

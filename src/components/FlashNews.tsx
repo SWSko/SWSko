@@ -1,0 +1,57 @@
+import { useQuery } from "@tanstack/react-query";
+import { useServerFn } from "@tanstack/react-start";
+import { Radio } from "lucide-react";
+import { listActiveFlashNews } from "@/lib/flash-news.functions";
+
+const TONE: Record<string, string> = {
+  info: "border-primary/40 bg-primary/10 text-foreground",
+  warning: "border-amber-500/40 bg-amber-500/10 text-foreground",
+  danger: "border-destructive/50 bg-destructive/10 text-foreground",
+};
+
+const DOT: Record<string, string> = {
+  info: "bg-primary",
+  warning: "bg-amber-500",
+  danger: "bg-destructive",
+};
+
+export default function FlashNews() {
+  const fetchNews = useServerFn(listActiveFlashNews);
+  const { data } = useQuery({
+    queryKey: ["flash-news"],
+    queryFn: () => fetchNews(),
+    refetchInterval: 60_000,
+  });
+
+  if (!data || data.length === 0) return null;
+
+  return (
+    <section className="mx-auto w-full max-w-7xl px-4 pt-10 sm:px-6">
+      <div className="mb-3 flex items-center gap-2">
+        <Radio className="h-4 w-4 text-primary" />
+        <h2 className="text-sm font-semibold uppercase tracking-wider text-muted-foreground">
+          Flash news
+        </h2>
+      </div>
+      <ul className="space-y-2">
+        {data.map((n) => (
+          <li
+            key={n.id}
+            className={`flex items-start gap-3 rounded-lg border px-4 py-3 text-sm ${TONE[n.severity] ?? TONE["info"]}`}
+          >
+            <span
+              className={`mt-1.5 h-2 w-2 shrink-0 animate-pulse rounded-full ${DOT[n.severity] ?? DOT["info"]}`}
+            />
+            <span className="font-mono text-xs text-muted-foreground">
+              {new Date(n.published_at).toLocaleTimeString("sk-SK", {
+                hour: "2-digit",
+                minute: "2-digit",
+              })}
+            </span>
+            <span className="min-w-0 flex-1">{n.message}</span>
+          </li>
+        ))}
+      </ul>
+    </section>
+  );
+}
