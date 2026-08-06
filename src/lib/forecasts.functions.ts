@@ -38,6 +38,20 @@ export const listAllForecasts = createServerFn({ method: "GET" })
     return z.array(forecastSchema).parse(data ?? []);
   });
 
+export const getPublicForecastById = createServerFn({ method: "GET" })
+  .inputValidator((input: { id: string }) => input)
+  .handler(async ({ data }) => {
+    const supabase = createServerSupabaseClient();
+    const { data: row, error } = await supabase
+      .from("forecasts")
+      .select("id, title, content, image_url, author_id, published_at, is_published, created_at")
+      .eq("id", data.id)
+      .eq("is_published", true)
+      .maybeSingle();
+    if (error) throw error;
+    return row ? forecastSchema.parse(row) : null;
+  });
+
 export const getForecastById = createServerFn({ method: "GET" })
   .middleware([requireSupabaseAuth])
   .inputValidator((input: { id: string }) => input)
