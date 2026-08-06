@@ -1,7 +1,21 @@
 import { createServerFn } from "@tanstack/react-start";
 import { z } from "zod";
 import { requireSupabaseAuth } from "@/integrations/supabase/auth-middleware";
-import { createServerSupabaseClient } from "./supabase-helpers";
+import { createServerSupabaseClient, slugify } from "./supabase-helpers";
+
+const slugField = z
+  .string()
+  .min(1, "Slug je povinný")
+  .transform((v) => slugify(v))
+  .refine((v) => v.length > 0, "Slug je neplatný");
+
+const publishedAtField = z
+  .preprocess((v) => {
+    if (v === "" || v === null || v === undefined) return null;
+    const d = new Date(v as string);
+    return Number.isNaN(d.getTime()) ? null : d.toISOString();
+  }, z.string().nullable())
+  .optional();
 
 export type ArticleListItem = z.infer<typeof articleListItemSchema>;
 export type ArticleDetail = z.infer<typeof articleDetailSchema>;
@@ -93,13 +107,13 @@ export const getArticleBySlugForEdit = createServerFn({ method: "GET" })
 const articleFormSchema = z.object({
   id: z.string().optional(),
   title: z.string().min(1, "Nadpis je povinný"),
-  slug: z.string().min(1, "Slug je povinný").regex(/^[a-z0-9-]+$/, "Slug môže obsahovať len malé písmená, čísla a pomlčky"),
+  slug: slugField,
   perex: z.string().optional(),
   content: z.string().min(1, "Obsah je povinný"),
   image_url: z.string().optional(),
   category_id: z.string().uuid().optional(),
   status: z.enum(["draft", "published", "archived"]),
-  published_at: z.string().datetime().optional().nullable(),
+  published_at: publishedAtField,
 });
 
 export const saveArticle = createServerFn({ method: "POST" })
