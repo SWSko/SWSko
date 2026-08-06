@@ -3,7 +3,7 @@ import { blitzDecode, dedupKey, detectStorms, resolveOkres, loadDistricts } from
 
 const BBOX = { minLat: 47.4, maxLat: 49.8, minLon: 16.5, maxLon: 22.8 };
 /** how long a single poll listens on the Blitzortung stream */
-const LISTEN_MS = 45_000;
+const LISTEN_MS = 25_000;
 
 type Collected = { time: number; lat: number; lon: number };
 
