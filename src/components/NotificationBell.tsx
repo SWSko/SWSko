@@ -52,12 +52,16 @@ export function NotificationBell() {
   const fetchKey = useServerFn(getPushPublicKey);
   const subscribe = useServerFn(subscribePush);
   const unsubscribe = useServerFn(unsubscribePush);
+  const remove = useServerFn(deleteNotification);
+  const queryClient = useQueryClient();
+  const { isStaff } = useIsStaff();
 
   const [open, setOpen] = useState(false);
   const [readAt, setReadAt] = useState<number>(0);
   const [pushState, setPushState] = useState<"unsupported" | "off" | "on" | "busy">(
     "unsupported",
   );
+  const [deletingId, setDeletingId] = useState<string | null>(null);
   const panelRef = useRef<HTMLDivElement>(null);
 
   const { data } = useQuery<NotificationItem[]>({
