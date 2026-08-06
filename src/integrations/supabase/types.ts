@@ -324,6 +324,36 @@ export type Database = {
         }
         Relationships: []
       }
+      lightning_strikes: {
+        Row: {
+          created_at: string
+          dedup_key: string
+          id: string
+          lat: number
+          lon: number
+          okres: string | null
+          struck_at: string
+        }
+        Insert: {
+          created_at?: string
+          dedup_key: string
+          id?: string
+          lat: number
+          lon: number
+          okres?: string | null
+          struck_at: string
+        }
+        Update: {
+          created_at?: string
+          dedup_key?: string
+          id?: string
+          lat?: number
+          lon?: number
+          okres?: string | null
+          struck_at?: string
+        }
+        Relationships: []
+      }
       notifications: {
         Row: {
           body: string | null
