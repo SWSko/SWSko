@@ -165,6 +165,19 @@ export function NotificationBell() {
       setPushState("off");
       toast.error("Upozornenia sa nepodarilo zapnúť");
     }
+  async function handleDelete(id: string) {
+    if (!isStaff) return;
+    setDeletingId(id);
+    try {
+      await remove({ data: { id } });
+      await queryClient.invalidateQueries({ queryKey: ["notifications"] });
+      toast.success("Upozornenie vymazané");
+    } catch (err) {
+      console.error(err);
+      toast.error("Upozornenie sa nepodarilo vymazať");
+    } finally {
+      setDeletingId(null);
+    }
   }
 
   return (
