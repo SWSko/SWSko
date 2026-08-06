@@ -26,7 +26,24 @@ const METAR_STATIONS: Record<string, string> = {
   LZMC: "Kuchyňa",
 };
 
-const SHMU_BASE = "https://opendata.shmu.sk/meteorology/climate/now/data";
+const SHMU_PATH = "/meteorology/climate/now/data";
+// niektoré runtimy neakceptujú neúplný certifikačný reťazec SHMÚ – skúšame oba protokoly
+const SHMU_HOSTS = [
+  "https://opendata.shmu.sk",
+  "http://opendata.shmu.sk",
+];
+
+async function shmuFetch(path: string): Promise<Response | null> {
+  for (const host of SHMU_HOSTS) {
+    try {
+      const res = await fetch(`${host}${SHMU_PATH}${path}`);
+      if (res.ok) return res;
+    } catch {
+      // skúsime ďalší protokol
+    }
+  }
+  return null;
+}
 
 function skDayFolder(offsetDays = 0): string {
   const now = new Date(Date.now() + offsetDays * 86_400_000);
@@ -40,8 +57,8 @@ function skDayFolder(offsetDays = 0): string {
 }
 
 async function latestShmuFile(folder: string): Promise<string | null> {
-  const res = await fetch(`${SHMU_BASE}/${folder}/`);
-  if (!res.ok) return null;
+  const res = await shmuFetch(`/${folder}/`);
+  if (!res) return null;
   const html = await res.text();
   const files = [...html.matchAll(/href="(aws1min[^"]+\.json)"/g)].map((m) => m[1]!);
   return files.length ? files[files.length - 1]! : null;
@@ -53,8 +70,8 @@ async function fetchShmu(): Promise<StationReading[]> {
     const folder = skDayFolder(offset);
     const file = await latestShmuFile(folder);
     if (!file) continue;
-    const res = await fetch(`${SHMU_BASE}/${folder}/${file}`);
-    if (!res.ok) continue;
+    const res = await shmuFetch(`/${folder}/${file}`);
+    if (!res) continue;
     const payload = (await res.json()) as {
       data?: Array<{ ind_kli?: number; minuta?: string; t?: number | null }>;
     };
