@@ -89,7 +89,14 @@ export const Route = createFileRoute("/api/public/hooks/lightning-poll")({
           stored = rows.length;
         }
 
-        await detectStorms(supabaseAdmin);
+        try {
+          await detectStorms(supabaseAdmin);
+        } catch (error) {
+          return Response.json(
+            { ok: false, error: error instanceof Error ? error.message : String(error) },
+            { status: 500 },
+          );
+        }
         return Response.json({ ok: true, stored });
       },
     },
