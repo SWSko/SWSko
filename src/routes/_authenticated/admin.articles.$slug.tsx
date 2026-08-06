@@ -6,8 +6,9 @@ import {
   saveArticle,
   type ArticleDetail,
 } from "@/lib/articles.functions";
-import { listCategories } from "@/lib/categories.functions";
 import { slugify } from "@/lib/supabase-helpers";
+import { ImageUpload } from "@/components/ImageUpload";
+import { CategoryPicker } from "@/components/CategoryPicker";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
@@ -39,11 +40,9 @@ function AdminArticleEditPage() {
 
   const fetchArticle = useServerFn(getArticleBySlugForEdit);
   const save = useServerFn(saveArticle);
-  const fetchCategories = useServerFn(listCategories);
 
   const [loading, setLoading] = useState(!isNew);
   const [saving, setSaving] = useState(false);
-  const [categories, setCategories] = useState<{ id: string; name: string }[]>([]);
   const [form, setForm] = useState<Partial<ArticleDetail>>({
     title: "",
     slug: "",
@@ -52,14 +51,11 @@ function AdminArticleEditPage() {
     image_url: "",
     category_id: "",
     status: "draft",
-    published_at: "",
+    published_at: new Date().toISOString(),
   });
   const [error, setError] = useState<string | null>(null);
 
   useEffect(() => {
-    fetchCategories().then((cats) => {
-      setCategories(cats.filter((c) => c.type === "article" || c.type === "both"));
-    });
     if (!isNew) {
       fetchArticle({ data: { slug } })
         .then((article) => {
@@ -73,14 +69,14 @@ function AdminArticleEditPage() {
               image_url: article.image_url || "",
               category_id: article.category_id || "",
               status: article.status as "draft" | "published" | "archived",
-              published_at: article.published_at || "",
+              published_at: article.published_at || new Date().toISOString(),
             });
           }
           setLoading(false);
         })
         .catch(() => setLoading(false));
     }
-  }, [slug, isNew, fetchArticle, fetchCategories]);
+  }, [slug, isNew, fetchArticle]);
 
   useEffect(() => {
     const title = form.title;
@@ -178,31 +174,15 @@ function AdminArticleEditPage() {
                     rows={12}
                   />
                 </div>
-                <div className="space-y-2">
-                  <Label htmlFor="image_url">URL obrázka</Label>
-                  <Input
-                    id="image_url"
-                    value={form.image_url ?? ""}
-                    onChange={(e) => setForm({ ...form, image_url: e.target.value })}
-                    className="bg-background"
-                  />
-                </div>
-                <div className="space-y-2">
-                  <Label htmlFor="category_id">Kategória</Label>
-                  <select
-                    id="category_id"
-                    value={form.category_id ?? ""}
-                    onChange={(e) => setForm({ ...form, category_id: e.target.value })}
-                    className="w-full rounded-md border border-input bg-background px-3 py-2 text-sm"
-                  >
-                    <option value="">Bez kategórie</option>
-                    {categories.map((c) => (
-                      <option key={c.id} value={c.id}>
-                        {c.name}
-                      </option>
-                    ))}
-                  </select>
-                </div>
+                <ImageUpload
+                  value={form.image_url ?? ""}
+                  onChange={(url) => setForm((f) => ({ ...f, image_url: url }))}
+                />
+                <CategoryPicker
+                  type="article"
+                  value={form.category_id ?? ""}
+                  onChange={(id) => setForm((f) => ({ ...f, category_id: id }))}
+                />
                 <div className="grid grid-cols-2 gap-4">
                   <div className="space-y-2">
                     <Label htmlFor="status">Stav</Label>
@@ -235,7 +215,7 @@ function AdminArticleEditPage() {
                 {error && <p className="text-sm text-destructive">{error}</p>}
                 <Button type="submit" disabled={saving}>
                   {saving ? <Loader2Icon className="mr-2 h-4 w-4 animate-spin" /> : <SaveIcon className="mr-2 h-4 w-4" />}
-                  Uložiť článok
+                  Uložiť
                 </Button>
               </form>
             )}
