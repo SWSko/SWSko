@@ -47,11 +47,14 @@ export const getProfileById = createServerFn({ method: "GET" })
     return profile;
   });
 
+const emptyToNull = (v: unknown) =>
+  typeof v === "string" && v.trim() === "" ? null : v;
+
 const profileFormSchema = z.object({
-  username: z.string().min(3).max(30).optional().nullable(),
-  display_name: z.string().max(100).optional().nullable(),
-  avatar_url: z.string().url().optional().nullable(),
-  bio: z.string().max(500).optional().nullable(),
+  username: z.preprocess(emptyToNull, z.string().min(3).max(30).nullable().optional()),
+  display_name: z.preprocess(emptyToNull, z.string().max(100).nullable().optional()),
+  avatar_url: z.preprocess(emptyToNull, z.string().url().nullable().optional()),
+  bio: z.preprocess(emptyToNull, z.string().max(500).nullable().optional()),
 });
 
 export const updateProfile = createServerFn({ method: "POST" })
