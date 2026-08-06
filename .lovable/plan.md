@@ -1,45 +1,32 @@
-# Plán doplnení meteo stránky
+# Upozornenia na nový obsah (zvonček + push)
 
-## Cieľ
-Pridať na stránku funkcie, ktoré prinesú najviac hodnoty pre návštevníkov pri zachovaní nízkych prevádzkových nákladov.
+Keď admin pridá **novú predpoveď**, **flash news** alebo **aktualitu**, používatelia dostanú upozornenie — v appke aj do telefónu/prehliadača.
 
-## Navrhované doplnenia
+## 1. Zvonček v hlavičke
 
-### 1. Regionálne meteo stránky pre SEO a používateľov
-Vytvoriť automatické podstránky pre každý okres / kraj Slovenska, ktoré zobrazia aktuálne teploty z najbližších SHMÚ staníc a najnovšie komunitné hlásenia z daného regiónu.
+- Ikona zvončeka v hornej lište s červenou bublinou = počet nových položiek.
+- Po kliknutí sa rozbalí panel s poslednými ~15 upozorneniami (typ, nadpis, čas), kliknutie vedie priamo na obsah.
+- Prečítané sa pamätajú v prehliadači (funguje aj bez prihlásenia), po otvorení panela bublina zmizne.
+- Dáta sa načítavajú spolu s ostatným obsahom, obnova každých pár minút — žiadna extra záťaž.
 
-```text
-/swsko/pocasie/bratislava
-/swsko/pocasie/kosice
-/swsko/pocasie/zilinsky-kraj
-...
-```
+## 2. Push notifikácie do telefónu
 
-- Každá stránka má unikátny meta title, description a H1.
-- Využije existujúce dáta z `getSkObservations` a `listReports` — bez nových externých API volaní.
-- Výsledok: lepšie zaindexovanie pre vyhľadávania typu "počasie Bratislava", "teploty Košice".
+- V paneli zvončeka pribudne prepínač „Zapnúť upozornenia na telefón".
+- Prehliadač si vypýta povolenie, odber sa uloží na server.
+- Funguje pre všetkých návštevníkov (netreba účet). Na iPhone je nutné mať appku pridanú na plochu — to používateľovi zobrazíme ako hlášku.
+- V paneli sa dá odber kedykoľvek vypnúť.
+- Pri publikovaní novej predpovede/flash/aktuality server rozpošle notifikáciu s nadpisom a odkazom.
+- Neplatné/expirované odbery sa automaticky mažú.
 
-### 2. Rozšírené aktuálne meteo dáta zo SHMÚ staníc
-Okrem teploty zobraziť aj vietor, vlhkosť a atmosférický tlak, ak sú dostupné v SHMÚ open-data súboroch.
+## 3. Admin
 
-- Rozšíriť typ `StationReading` a stanicovú tabuľku o `wind`, `humidity`, `pressure`.
-- Dáta sa získavajú z rovnakého zdroja ako teploty, takže nevzniká ďalší externý volací náklad.
-- Zobraziť v prehľadnej tabuľke na stránke `/pocasie` a v detaile stanice/okresu.
+- Pri ukladaní predpovede/flash/aktuality zaškrtávacie pole „Odoslať upozornenie" (predvolene zapnuté pri novom obsahu, vypnuté pri úprave).
 
-### 3. PWA push notifikácie pre aktívne počasie
-Povoliť používateľom prihlásiť sa na notifikácie, keď admin publikuje novú predpoveď alebo keď pribudne významné komunitné hlásenie (napr. krupobitie, silná búrka) v ich vybranom kraji.
+## Technická časť
 
-- Využiť existujúci PWA manifest a service worker.
-- Notifikácie sa riadia z administrátorského rozhrania pri publikovaní predpovede / hlásenia.
-- Používateľ si v profile vyberie kraj a zapne/vypne notifikácie.
-
-## Čo NEBUDE súčasťou tejto fázy
-- Automatické SHMÚ výstrahy (výstrahy boli nahradené manuálnymi predpoveďami adminov).
-- Platený obsah / premium predplatné.
-- Numerické modelové predpovede (GFS/ECMWF) — príliš náročné na dáta a výpočty v tejto fáze.
-
-## Implementačný postup
-1. Regionálne stránky — mapovanie okresy → najbližšie stanice + generovanie route param.
-2. Rozšírené meteo dáta — parsovanie dodatočných polí zo SHMÚ JSON.
-3. Push notifikácie — service worker subscription + admin trigger.
-4. SEO a prelinkovanie — pridať odkazy na regionálne stránky do hlavičky/pätičky a na domovskú obrazovku.
+- **DB (migrácia)**: tabuľka `notifications` (typ, title, body, url, created_at) — verejné SELECT; tabuľka `push_subscriptions` (endpoint, p256dh, auth, created_at) — INSERT/DELETE cez server, žiadny verejný SELECT. GRANT + RLS podľa štandardu.
+- **Trigger/serverová logika**: po vložení riadku do `forecasts`, `flash_news`, `articles` sa vytvorí záznam v `notifications` a server rozpošle web push.
+- **Web Push bez Firebase**: VAPID kľúčový pár vygenerovaný a uložený ako secrets (`VAPID_PUBLIC_KEY` verejný, `VAPID_PRIVATE_KEY` tajný). Odosielanie cez Workers-kompatibilnú knižnicu s WebCrypto (`@block65/webcrypto-web-push`) — žiadne Node-only balíky.
+- **Service worker**: `public/push-sw.js` len pre `push` + `notificationclick` (žiadne cachovanie app shellu, aby sa neriskovali zastarané verzie). Registrácia iba v produkcii, nie v preview/iframe.
+- **Serverové funkcie**: `src/lib/notifications.functions.ts` — `listNotifications`, `subscribePush`, `unsubscribePush`, `getVapidPublicKey`; rozposielanie z admin akcií pri publikovaní.
+- **UI**: `src/components/NotificationBell.tsx` v hlavičke `__root.tsx`.
