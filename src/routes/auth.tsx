@@ -1,5 +1,5 @@
 import { createFileRoute, Link, useRouter } from "@tanstack/react-router";
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { supabase } from "@/integrations/supabase/client";
 import { lovable } from "@/integrations/lovable";
 import { Button } from "@/components/ui/button";
@@ -36,6 +36,24 @@ function AuthPage() {
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [message, setMessage] = useState<string | null>(null);
+  const [resetting, setResetting] = useState(false);
+
+  // Po návrate z Google (alebo ak je už používateľ prihlásený) presmeruj na profil.
+  useEffect(() => {
+    let active = true;
+    supabase.auth.getSession().then(({ data }) => {
+      if (active && data.session) {
+        router.navigate({ to: "/profil", replace: true });
+      }
+    });
+    const { data } = supabase.auth.onAuthStateChange((_event, session) => {
+      if (session) router.navigate({ to: "/profil", replace: true });
+    });
+    return () => {
+      active = false;
+      data.subscription.unsubscribe();
+    };
+  }, [router]);
 
   async function handleEmailSubmit(e: React.FormEvent) {
     e.preventDefault();
@@ -62,18 +80,47 @@ function AuthPage() {
         if (error) throw error;
         await router.navigate({ to: "/profil", replace: true });
       } else {
-        const { error } = await supabase.auth.signUp({
+        const { data, error } = await supabase.auth.signUp({
           email,
           password,
           options: { emailRedirectTo: window.location.origin },
         });
         if (error) throw error;
-        setMessage("Registrácia prebehla. Skontroluj svoj e-mail a potvrď registráciu.");
+        if (data.session) {
+          await router.navigate({ to: "/profil", replace: true });
+        } else if (data.user && data.user.identities?.length === 0) {
+          setMessage("Tento e-mail je už zaregistrovaný. Skús sa prihlásiť alebo si obnov heslo.");
+        } else {
+          setMessage(
+            "Registrácia prebehla. Poslali sme ti potvrdzovací e-mail — klikni na odkaz v ňom a potom sa prihlás.",
+          );
+        }
       }
     } catch (err) {
       setError(err instanceof Error ? err.message : "Nastala neznáma chyba.");
     } finally {
       setLoading(false);
+    }
+  }
+
+  async function handleForgotPassword() {
+    setError(null);
+    setMessage(null);
+    if (!email) {
+      setError("Najprv zadaj svoj e-mail a potom klikni na „Zabudnuté heslo“.");
+      return;
+    }
+    setResetting(true);
+    try {
+      const { error } = await supabase.auth.resetPasswordForEmail(email, {
+        redirectTo: `${window.location.origin}/reset-password`,
+      });
+      if (error) throw error;
+      setMessage("Poslali sme ti e-mail s odkazom na zmenu hesla.");
+    } catch (err) {
+      setError(err instanceof Error ? err.message : "Nepodarilo sa odoslať e-mail.");
+    } finally {
+      setResetting(false);
     }
   }
 
@@ -136,6 +183,14 @@ function AuthPage() {
                 {loading ? <Loader2Icon className="mr-2 h-4 w-4 animate-spin" /> : null}
                 Prihlásiť sa
               </Button>
+              <button
+                type="button"
+                onClick={handleForgotPassword}
+                disabled={resetting}
+                className="w-full text-center text-xs text-muted-foreground hover:text-accent hover:underline"
+              >
+                {resetting ? "Odosielam…" : "Zabudnuté heslo?"}
+              </button>
             </form>
           </TabsContent>
 
