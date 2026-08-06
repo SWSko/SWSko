@@ -1,6 +1,12 @@
 import { useEffect, useRef, useState } from "react";
+import { ingestStrikes, listRecentStrikes } from "@/lib/lightning.functions";
 
-export type Strike = { id: number; lat: number; lon: number; time: number };
+export type Strike = { id: string; lat: number; lon: number; time: number; okres?: string | null };
+
+/** stable identity so a strike stored on the server and the live one merge into a single dot */
+function strikeKey(time: number, lat: number, lon: number): string {
+  return `${Math.floor(time / 1000)}:${lat.toFixed(3)}:${lon.toFixed(3)}`;
+}
 
 // Blitzortung LZW-like decoder (community-known format for their public WS)
 function blitzDecode(b: string): string {
@@ -27,10 +33,60 @@ export const LIGHTNING_BBOX = { minLat: 47.4, maxLat: 49.8, minLon: 16.5, maxLon
 export const STRIKE_TTL_MS = 15 * 60 * 1000;
 
 /** Live lightning strikes near Slovakia from the Blitzortung public websocket. */
-export function useLightning(enabled: boolean): Strike[] {
+export function useLightning(
+  enabled: boolean,
+  persist = false,
+  resolveOkres?: (lat: number, lon: number) => string | null,
+): Strike[] {
   const [strikes, setStrikes] = useState<Strike[]>([]);
   const wsRef = useRef<WebSocket | null>(null);
-  const idRef = useRef(0);
+  const bufferRef = useRef<Strike[]>([]);
+  const resolveRef = useRef(resolveOkres);
+  resolveRef.current = resolveOkres;
+
+  // history from the server so a page refresh does not start from an empty map
+  useEffect(() => {
+    if (!enabled || !persist) return;
+    let cancelled = false;
+    listRecentStrikes()
+      .then((rows) => {
+        if (cancelled) return;
+        setStrikes((prev) => {
+          const merged = new Map<string, Strike>();
+          for (const r of rows) merged.set(strikeKey(r.time, r.lat, r.lon), r as Strike);
+          for (const s of prev) merged.set(strikeKey(s.time, s.lat, s.lon), s);
+          return [...merged.values()].sort((a, b) => a.time - b.time);
+        });
+      })
+      .catch(() => {});
+    return () => {
+      cancelled = true;
+    };
+  }, [enabled, persist]);
+
+  // batched upload of live strikes
+  useEffect(() => {
+    if (!enabled || !persist) return;
+    const flush = () => {
+      const batch = bufferRef.current.splice(0, 500);
+      if (!batch.length) return;
+      ingestStrikes({
+        data: {
+          strikes: batch.map((s) => ({
+            time: s.time,
+            lat: s.lat,
+            lon: s.lon,
+            okres: resolveRef.current?.(s.lat, s.lon) ?? null,
+          })),
+        },
+      }).catch(() => {});
+    };
+    const t = window.setInterval(flush, 15_000);
+    return () => {
+      window.clearInterval(t);
+      bufferRef.current = [];
+    };
+  }, [enabled, persist]);
 
   useEffect(() => {
     if (!enabled) {
@@ -58,12 +114,13 @@ export function useLightning(enabled: boolean): Strike[] {
           if (obj.lat < LIGHTNING_BBOX.minLat || obj.lat > LIGHTNING_BBOX.maxLat) return;
           if (obj.lon < LIGHTNING_BBOX.minLon || obj.lon > LIGHTNING_BBOX.maxLon) return;
           const t = obj.time ? Math.floor(obj.time / 1_000_000) : Date.now();
-          const id = ++idRef.current;
+          const id = strikeKey(t, obj.lat, obj.lon);
+          const strike: Strike = { id, lat: obj.lat, lon: obj.lon, time: t };
+          if (persist) bufferRef.current.push(strike);
           setStrikes((prev) => {
+            if (prev.some((s) => s.id === id)) return prev;
             const cutoff = Date.now() - STRIKE_TTL_MS;
-            const next = [...prev, { id, lat: obj.lat!, lon: obj.lon!, time: t }].filter(
-              (s) => s.time >= cutoff,
-            );
+            const next = [...prev, strike].filter((s) => s.time >= cutoff);
             return next.length > 800 ? next.slice(-800) : next;
           });
         } catch { /* ignore */ }
@@ -92,7 +149,7 @@ export function useLightning(enabled: boolean): Strike[] {
         wsRef.current = null;
       }
     };
-  }, [enabled]);
+  }, [enabled, persist]);
 
   return strikes;
 }

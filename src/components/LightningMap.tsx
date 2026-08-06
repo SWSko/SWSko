@@ -1,16 +1,13 @@
-import { useEffect, useMemo, useRef, useState } from "react";
+import { useCallback, useEffect, useMemo, useState } from "react";
 import { MapContainer, GeoJSON, CircleMarker, Tooltip, useMap } from "react-leaflet";
 import L from "leaflet";
 import "leaflet/dist/leaflet.css";
 import type { Feature, FeatureCollection, Polygon, MultiPolygon } from "geojson";
 import { Zap } from "lucide-react";
 import { useLightning, type Strike } from "@/hooks/useLightning";
-import { reportStormDetection } from "@/lib/reports.functions";
 
 const STORM_THRESHOLD = 5;
 const WINDOW_MS = 15 * 60 * 1000;
-const LOCAL_COOLDOWN_MS = 30 * 60 * 1000;
-const STORAGE_KEY = "sws-auto-storm-reports";
 
 function normalize(s: string): string {
   return s.toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g, "").trim();
@@ -71,19 +68,20 @@ function FitToBounds({ data }: { data: FeatureCollection }) {
   return null;
 }
 
-function loadCooldowns(): Record<string, number> {
-  try {
-    return JSON.parse(localStorage.getItem(STORAGE_KEY) ?? "{}") as Record<string, number>;
-  } catch {
-    return {};
-  }
-}
-
 export default function LightningMap() {
-  const strikes = useLightning(true);
   const [geo, setGeo] = useState<FeatureCollection | null>(null);
   const [tick, setTick] = useState(0);
-  const sendingRef = useRef(false);
+
+  const resolveOkres = useCallback(
+    (lat: number, lon: number): string | null => {
+      if (!geo) return null;
+      const feature = geo.features.find((f) => featureContains(f, lon, lat));
+      return (feature?.properties as { name?: string } | undefined)?.name ?? null;
+    },
+    [geo],
+  );
+
+  const strikes = useLightning(true, true, resolveOkres);
 
   useEffect(() => {
     let cancel = false;
@@ -125,33 +123,6 @@ export default function LightningMap() {
     }
     return map;
   }, [recent, geo]);
-
-  // automatic storm reports
-  useEffect(() => {
-    const hot = Object.values(counts).filter((c) => c.count >= STORM_THRESHOLD);
-    if (!hot.length || sendingRef.current) return;
-    const cooldowns = loadCooldowns();
-    const now = Date.now();
-    const target = hot.find((c) => (cooldowns[normalize(c.name)] ?? 0) < now - LOCAL_COOLDOWN_MS);
-    if (!target) return;
-
-    sendingRef.current = true;
-    cooldowns[normalize(target.name)] = now;
-    try { localStorage.setItem(STORAGE_KEY, JSON.stringify(cooldowns)); } catch { /* ignore */ }
-
-    reportStormDetection({
-      data: {
-        okres: target.name,
-        strikeCount: target.count,
-        lat: target.center?.[0] ?? null,
-        lon: target.center?.[1] ?? null,
-      },
-    })
-      .catch(() => {})
-      .finally(() => {
-        sendingRef.current = false;
-      });
-  }, [counts]);
 
   const styleFn = (feature?: Feature) => {
     const name = (feature?.properties as { name?: string } | undefined)?.name ?? "";
