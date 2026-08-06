@@ -1,9 +1,8 @@
 import { useEffect, useMemo, useRef, useState } from "react";
-import { MapContainer, TileLayer, LayerGroup, CircleMarker, Tooltip } from "react-leaflet";
+import { MapContainer, TileLayer, LayerGroup } from "react-leaflet";
 import L from "leaflet";
 import "leaflet/dist/leaflet.css";
-import { Play, Pause, StepBack, StepForward, Zap } from "lucide-react";
-import { useLightning } from "@/hooks/useLightning";
+import { Play, Pause, StepBack, StepForward } from "lucide-react";
 
 // Fix default icon
 delete (L.Icon.Default.prototype as unknown as { _getIconUrl?: string })._getIconUrl;
@@ -28,8 +27,6 @@ export default function RadarMap() {
   const [index, setIndex] = useState(0);
   const [playing, setPlaying] = useState(true);
   const timerRef = useRef<number | null>(null);
-  const [showLightning, setShowLightning] = useState(true);
-  const strikes = useLightning(showLightning);
 
   useEffect(() => {
     let cancelled = false;
@@ -101,49 +98,7 @@ export default function RadarMap() {
           url="https://{s}.basemaps.cartocdn.com/dark_only_labels/{z}/{x}/{y}{r}.png"
           zIndex={650}
         />
-        {showLightning && (
-          <LayerGroup>
-            {strikes.map((s) => {
-              const ageMin = (Date.now() - s.time) / 60000;
-              const opacity = Math.max(0.25, 1 - ageMin / 15);
-              return (
-                <CircleMarker
-                  key={s.id}
-                  center={[s.lat, s.lon]}
-                  radius={5}
-                  pathOptions={{
-                    color: "#fde047",
-                    weight: 1.5,
-                    fillColor: "#facc15",
-                    fillOpacity: opacity,
-                    opacity,
-                  }}
-                >
-                  <Tooltip direction="top" offset={[0, -4]} opacity={0.9}>
-                    ⚡ {new Date(s.time).toLocaleTimeString("sk-SK", { hour: "2-digit", minute: "2-digit", second: "2-digit" })}
-                  </Tooltip>
-                </CircleMarker>
-              );
-            })}
-          </LayerGroup>
-        )}
       </MapContainer>
-
-      <div className="absolute right-3 top-3 z-[500]">
-        <button
-          type="button"
-          onClick={() => setShowLightning((v) => !v)}
-          className={`flex items-center gap-1.5 rounded-full border border-border px-3 py-1.5 text-xs font-medium shadow-lg backdrop-blur transition ${
-            showLightning
-              ? "bg-yellow-400/90 text-black"
-              : "bg-background/80 text-muted-foreground hover:text-foreground"
-          }`}
-          aria-pressed={showLightning}
-        >
-          <Zap className="h-3.5 w-3.5" />
-          Blesky {showLightning ? `(${strikes.length})` : ""}
-        </button>
-      </div>
 
       <div className="pointer-events-none absolute inset-x-0 bottom-4 z-[500] flex justify-center">
         <div className="pointer-events-auto flex items-center gap-2 rounded-full border border-border bg-background/80 px-3 py-2 shadow-lg backdrop-blur">
