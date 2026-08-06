@@ -39,16 +39,16 @@ function PocasiePage() {
       </header>
 
       <div className="mb-8">
-        <StationTable />
+        <Suspense
+          fallback={
+            <div className="h-[600px] w-full animate-pulse rounded-xl border border-border bg-card" />
+          }
+        >
+          <WeatherPanel />
+        </Suspense>
       </div>
 
-      <Suspense
-        fallback={
-          <div className="h-[600px] w-full animate-pulse rounded-xl border border-border bg-card" />
-        }
-      >
-        <WeatherPanel />
-      </Suspense>
+      <StationTable />
     </div>
   );
 }
