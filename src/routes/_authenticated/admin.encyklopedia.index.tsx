@@ -9,7 +9,7 @@ import { Button } from "@/components/ui/button";
 import { Card, CardContent } from "@/components/ui/card";
 import { PlusIcon, PencilIcon, TrashIcon, Loader2Icon } from "lucide-react";
 
-export const Route = createFileRoute("/_authenticated/admin/encyklopedia")({
+export const Route = createFileRoute("/_authenticated/admin/encyklopedia/")({
   component: AdminEncyclopediaPage,
   head: () => ({
     meta: [
