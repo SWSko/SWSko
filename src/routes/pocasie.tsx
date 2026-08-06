@@ -1,8 +1,5 @@
 import { createFileRoute } from "@tanstack/react-router";
-import { lazy, Suspense } from "react";
 import StationTable from "@/components/StationTable";
-
-const WeatherPanel = lazy(() => import("@/components/WeatherPanel"));
 
 export const Route = createFileRoute("/pocasie")({
   head: () => ({
