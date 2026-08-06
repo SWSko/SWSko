@@ -16,6 +16,7 @@ import { Label } from "@/components/ui/label";
 import { toast } from "sonner";
 import { MapPin, Loader2, Send, Plus } from "lucide-react";
 import ObecAutocomplete from "@/components/ObecAutocomplete";
+import { useCurrentUser } from "@/hooks/useCurrentUser";
 import { JAV_STYLE, JAV_TYPES, styleForJav } from "@/lib/jav-style";
 import { Filter } from "lucide-react";
 import {
@@ -172,21 +173,8 @@ function ReportForm({ onSuccess }: { onSuccess?: () => void }) {
   const createFn = useServerFn(createReport);
   const [submitting, setSubmitting] = useState(false);
   const isSubmittingRef = useRef(false);
-  const [isAuthed, setIsAuthed] = useState<boolean | null>(null);
-
-  useEffect(() => {
-    let mounted = true;
-    supabase.auth.getUser().then(({ data }) => {
-      if (mounted) setIsAuthed(!!data.user);
-    });
-    const { data: sub } = supabase.auth.onAuthStateChange((_e, session) => {
-      setIsAuthed(!!session?.user);
-    });
-    return () => {
-      mounted = false;
-      sub.subscription.unsubscribe();
-    };
-  }, []);
+  const { user, isAuthed } = useCurrentUser();
+  const defaultName = user?.displayName || user?.username || "";
   const [form, setForm] = useState({
     typ_javu: JAV_TYPES[0],
     lokalita: "",
@@ -196,6 +184,11 @@ function ReportForm({ onSuccess }: { onSuccess?: () => void }) {
     lat: null as number | null,
     lon: null as number | null,
   });
+
+  useEffect(() => {
+    if (!defaultName) return;
+    setForm((f) => (f.author_name ? f : { ...f, author_name: defaultName }));
+  }, [defaultName]);
 
   async function onSubmit(e: React.FormEvent) {
     e.preventDefault();
@@ -244,7 +237,7 @@ function ReportForm({ onSuccess }: { onSuccess?: () => void }) {
         lokalita: "",
         okres: "",
         text_hlasenia: "",
-        author_name: "",
+        author_name: defaultName,
         lat: null,
         lon: null,
       });
