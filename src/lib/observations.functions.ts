@@ -169,15 +169,7 @@ export type DailyExtremes = { max: DailyExtreme | null; min: DailyExtreme | null
  * Denné maximum a minimum teploty zo všetkých staníc SHMÚ za aktuálny deň.
  * Súbory sa prekrývajú (~27 min obsahu každých 5 min), preto stačí každý 5.
  */
-export const getSkDailyExtremes = createServerFn({ method: "GET" }).handler(
-  async (): Promise<DailyExtremes> => {
-    setResponseHeader("Cache-Control", "public, max-age=300, s-maxage=900");
-    const folder = skDayFolder(0);
-    return cached(`sk-daily-extremes:${folder}`, 15 * 60_000, () =>
-      computeDailyExtremes(folder),
-    );
-  },
-);
+async function computeDailyExtremes(folder: string): Promise<DailyExtremes> {
     const all = await shmuDayFiles(folder);
     if (!all.length) return { max: null, min: null };
     const picked = all.filter((_, i) => i % 5 === 0);
@@ -219,5 +211,14 @@ export const getSkDailyExtremes = createServerFn({ method: "GET" }).handler(
     }
 
     return { max, min };
+}
+
+export const getSkDailyExtremes = createServerFn({ method: "GET" }).handler(
+  async (): Promise<DailyExtremes> => {
+    setResponseHeader("Cache-Control", "public, max-age=300, s-maxage=900");
+    const folder = skDayFolder(0);
+    return cached(`sk-daily-extremes:${folder}`, 15 * 60_000, () =>
+      computeDailyExtremes(folder),
+    );
   },
 );
