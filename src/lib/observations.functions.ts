@@ -64,6 +64,13 @@ async function latestShmuFile(folder: string): Promise<string | null> {
   return files.length ? files[files.length - 1]! : null;
 }
 
+async function shmuDayFiles(folder: string): Promise<string[]> {
+  const res = await shmuFetch(`/${folder}/`);
+  if (!res) return [];
+  const html = await res.text();
+  return [...html.matchAll(/href="(aws1min[^"]+\.json)"/g)].map((m) => m[1]!);
+}
+
 /** Oficiálne merania automatických staníc SHMÚ (open data, 1-min hodnoty, obnova 5 min). */
 async function fetchShmu(): Promise<StationReading[]> {
   for (const offset of [0, -1]) {
@@ -147,5 +154,59 @@ export const getSkObservations = createServerFn({ method: "GET" }).handler(
     } catch {
       return [];
     }
+  },
+);
+
+export type DailyExtreme = { name: string; temp: number; time: string };
+export type DailyExtremes = { max: DailyExtreme | null; min: DailyExtreme | null };
+
+/**
+ * Denné maximum a minimum teploty zo všetkých staníc SHMÚ za aktuálny deň.
+ * Súbory sa prekrývajú (~27 min obsahu každých 5 min), preto stačí každý 5.
+ */
+export const getSkDailyExtremes = createServerFn({ method: "GET" }).handler(
+  async (): Promise<DailyExtremes> => {
+    const folder = skDayFolder(0);
+    const all = await shmuDayFiles(folder);
+    if (!all.length) return { max: null, min: null };
+    const picked = all.filter((_, i) => i % 5 === 0);
+    if (all.length && !picked.includes(all[all.length - 1]!)) picked.push(all[all.length - 1]!);
+
+    let max: DailyExtreme | null = null;
+    let min: DailyExtreme | null = null;
+
+    const batchSize = 8;
+    for (let i = 0; i < picked.length; i += batchSize) {
+      const batch = picked.slice(i, i + batchSize);
+      const payloads = await Promise.all(
+        batch.map(async (file) => {
+          const res = await shmuFetch(`/${folder}/${file}`);
+          if (!res) return null;
+          try {
+            return (await res.json()) as {
+              data?: Array<{ ind_kli?: number; minuta?: string; t?: number | null }>;
+            };
+          } catch {
+            return null;
+          }
+        }),
+      );
+      for (const payload of payloads) {
+        for (const r of payload?.data ?? []) {
+          if (typeof r.ind_kli !== "number" || typeof r.t !== "number" || !r.minuta) continue;
+          const station = SHMU_STATION_MAP[r.ind_kli];
+          if (!station) continue;
+          const entry: DailyExtreme = {
+            name: station.name,
+            temp: r.t,
+            time: `${r.minuta}+01:00`,
+          };
+          if (!max || entry.temp > max.temp) max = entry;
+          if (!min || entry.temp < min.temp) min = entry;
+        }
+      }
+    }
+
+    return { max, min };
   },
 );

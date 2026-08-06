@@ -1,15 +1,32 @@
 import { useServerFn } from "@tanstack/react-start";
 import { useQuery } from "@tanstack/react-query";
 import { ArrowDown, ArrowUp, Loader2 } from "lucide-react";
-import { getSkObservations } from "@/lib/observations.functions";
+import { getSkDailyExtremes, getSkObservations } from "@/lib/observations.functions";
+
+function hhmm(iso: string): string {
+  return new Date(iso).toLocaleTimeString("sk-SK", {
+    hour: "2-digit",
+    minute: "2-digit",
+    timeZone: "Europe/Bratislava",
+  });
+}
 
 export default function TempExtremes() {
   const fetchObs = useServerFn(getSkObservations);
-  const { data, isLoading, dataUpdatedAt } = useQuery({
+  const fetchDaily = useServerFn(getSkDailyExtremes);
+
+  const { data, isLoading } = useQuery({
     queryKey: ["sk-observations"],
     queryFn: () => fetchObs(),
     refetchInterval: 10 * 60_000,
     staleTime: 5 * 60_000,
+  });
+
+  const { data: daily } = useQuery({
+    queryKey: ["sk-daily-extremes"],
+    queryFn: () => fetchDaily(),
+    refetchInterval: 15 * 60_000,
+    staleTime: 10 * 60_000,
   });
 
   const readings = data ?? [];
@@ -24,12 +41,13 @@ export default function TempExtremes() {
         <h2 className="text-sm font-semibold uppercase tracking-wider text-muted-foreground">
           Namerané teploty na Slovensku
         </h2>
-        {dataUpdatedAt > 0 && (
+        {obsTime && (
           <p className="text-xs text-muted-foreground">
             meranie{" "}
-            {(obsTime ?? new Date(dataUpdatedAt)).toLocaleTimeString("sk-SK", {
+            {obsTime.toLocaleTimeString("sk-SK", {
               hour: "2-digit",
               minute: "2-digit",
+              timeZone: "Europe/Bratislava",
             })}
           </p>
         )}
@@ -55,6 +73,14 @@ export default function TempExtremes() {
                 {max.temp.toFixed(1)}°C
               </p>
               <p className="mt-1 text-sm text-muted-foreground">{max.name}</p>
+              {daily?.max && (
+                <p className="mt-2 text-[11px] leading-relaxed text-muted-foreground">
+                  Denné maximum: <span className="font-semibold text-foreground">
+                    {daily.max.temp.toFixed(1)}°C
+                  </span>{" "}
+                  — {daily.max.name}, o {hhmm(daily.max.time)}
+                </p>
+              )}
             </div>
             <div className="rounded-xl border border-border bg-card p-5">
               <div className="flex items-center gap-2 text-xs font-medium uppercase tracking-wider text-muted-foreground">
@@ -65,19 +91,16 @@ export default function TempExtremes() {
                 {min.temp.toFixed(1)}°C
               </p>
               <p className="mt-1 text-sm text-muted-foreground">{min.name}</p>
+              {daily?.min && (
+                <p className="mt-2 text-[11px] leading-relaxed text-muted-foreground">
+                  Denné minimum: <span className="font-semibold text-foreground">
+                    {daily.min.temp.toFixed(1)}°C
+                  </span>{" "}
+                  — {daily.min.name}, o {hhmm(daily.min.time)}
+                </p>
+              )}
             </div>
           </div>
-
-          <ul className="mt-4 flex flex-wrap gap-2">
-            {sorted.map((r) => (
-              <li
-                key={r.id}
-                className="rounded-full border border-border bg-card/60 px-3 py-1 text-xs text-muted-foreground"
-              >
-                {r.name} <span className="font-semibold text-foreground">{r.temp.toFixed(1)}°C</span>
-              </li>
-            ))}
-          </ul>
           <p className="mt-2 text-[11px] text-muted-foreground">
             {max.source === "SHMÚ"
               ? "Zdroj: SHMÚ open data — automatické meteostanice, reálne namerané hodnoty."
