@@ -1,13 +1,18 @@
 import { createServerFn } from "@tanstack/react-start";
+import { SHMU_STATION_MAP } from "@/lib/shmu-stations";
 
 export type StationReading = {
   id: string;
   name: string;
   temp: number;
   obsTime: string;
+  lat?: number;
+  lon?: number;
+  alt?: number;
+  source: "SHMÚ" | "METAR";
 };
 
-const STATION_NAMES: Record<string, string> = {
+const METAR_STATIONS: Record<string, string> = {
   LZIB: "Bratislava",
   LZKZ: "Košice",
   LZTT: "Poprad",
@@ -21,29 +26,127 @@ const STATION_NAMES: Record<string, string> = {
   LZMC: "Kuchyňa",
 };
 
-/** Reálne namerané teploty zo slovenských meteostaníc (METAR observácie). */
+const SHMU_PATH = "/meteorology/climate/now/data";
+// niektoré runtimy neakceptujú neúplný certifikačný reťazec SHMÚ – skúšame oba protokoly
+const SHMU_HOSTS = [
+  "https://opendata.shmu.sk",
+  "http://opendata.shmu.sk",
+];
+
+async function shmuFetch(path: string): Promise<Response | null> {
+  for (const host of SHMU_HOSTS) {
+    try {
+      const res = await fetch(`${host}${SHMU_PATH}${path}`);
+      if (res.ok) return res;
+    } catch {
+      // skúsime ďalší protokol
+    }
+  }
+  return null;
+}
+
+function skDayFolder(offsetDays = 0): string {
+  const now = new Date(Date.now() + offsetDays * 86_400_000);
+  const parts = new Intl.DateTimeFormat("en-CA", {
+    timeZone: "Europe/Bratislava",
+    year: "numeric",
+    month: "2-digit",
+    day: "2-digit",
+  }).format(now);
+  return parts.replaceAll("-", "");
+}
+
+async function latestShmuFile(folder: string): Promise<string | null> {
+  const res = await shmuFetch(`/${folder}/`);
+  if (!res) return null;
+  const html = await res.text();
+  const files = [...html.matchAll(/href="(aws1min[^"]+\.json)"/g)].map((m) => m[1]!);
+  return files.length ? files[files.length - 1]! : null;
+}
+
+/** Oficiálne merania automatických staníc SHMÚ (open data, 1-min hodnoty, obnova 5 min). */
+async function fetchShmu(): Promise<StationReading[]> {
+  for (const offset of [0, -1]) {
+    const folder = skDayFolder(offset);
+    const file = await latestShmuFile(folder);
+    if (!file) continue;
+    const res = await shmuFetch(`/${folder}/${file}`);
+    if (!res) continue;
+    const payload = (await res.json()) as {
+      data?: Array<{ ind_kli?: number; minuta?: string; t?: number | null }>;
+    };
+    const rows = payload.data ?? [];
+    const latest = new Map<number, { minuta: string; t: number }>();
+    for (const r of rows) {
+      if (typeof r.ind_kli !== "number" || typeof r.t !== "number" || !r.minuta) continue;
+      const prev = latest.get(r.ind_kli);
+      if (!prev || prev.minuta < r.minuta) latest.set(r.ind_kli, { minuta: r.minuta, t: r.t });
+    }
+    const readings: StationReading[] = [];
+    for (const [ind, v] of latest) {
+      const station = SHMU_STATION_MAP[ind];
+      if (!station) continue;
+      readings.push({
+        id: `shmu-${ind}`,
+        name: station.name,
+        temp: v.t,
+        // SHMÚ uvádza čas v SEČ (UTC+1) po celý rok
+        obsTime: `${v.minuta}+01:00`,
+        lat: station.lat,
+        lon: station.lon,
+        alt: station.alt,
+        source: "SHMÚ",
+      });
+    }
+    if (readings.length) return readings;
+  }
+  return [];
+}
+
+async function fetchMetar(): Promise<StationReading[]> {
+  const ids = Object.keys(METAR_STATIONS).join(",");
+  const res = await fetch(
+    `https://aviationweather.gov/api/data/metar?ids=${ids}&format=json`,
+    { headers: { accept: "application/json" } },
+  );
+  if (!res.ok) return [];
+  const rows = (await res.json()) as Array<{
+    icaoId?: string;
+    temp?: number | null;
+    name?: string;
+    reportTime?: string;
+    lat?: number;
+    lon?: number;
+    elev?: number;
+  }>;
+  if (!Array.isArray(rows)) return [];
+  return rows
+    .filter((r) => typeof r.temp === "number" && r.icaoId)
+    .map((r) => ({
+      id: r.icaoId!,
+      name: METAR_STATIONS[r.icaoId!] ?? (r.name ?? r.icaoId!).split(",")[0]!,
+      temp: r.temp as number,
+      obsTime: r.reportTime ?? new Date().toISOString(),
+      lat: r.lat,
+      lon: r.lon,
+      alt: r.elev,
+      source: "METAR" as const,
+    }));
+}
+
+/** Reálne namerané teploty — primárne SHMÚ open data, záložne letiskové METAR. */
 export const getSkObservations = createServerFn({ method: "GET" }).handler(
   async (): Promise<StationReading[]> => {
-    const ids = Object.keys(STATION_NAMES).join(",");
-    const res = await fetch(
-      `https://aviationweather.gov/api/data/metar?ids=${ids}&format=json`,
-      { headers: { accept: "application/json" } },
-    );
-    if (!res.ok) return [];
-    const rows = (await res.json()) as Array<{
-      icaoId?: string;
-      temp?: number | null;
-      name?: string;
-      reportTime?: string;
-    }>;
-    if (!Array.isArray(rows)) return [];
-    return rows
-      .filter((r) => typeof r.temp === "number" && r.icaoId)
-      .map((r) => ({
-        id: r.icaoId!,
-        name: STATION_NAMES[r.icaoId!] ?? (r.name ?? r.icaoId!).split(",")[0]!,
-        temp: r.temp as number,
-        obsTime: r.reportTime ?? new Date().toISOString(),
-      }));
+    try {
+      const shmu = await fetchShmu();
+      if (shmu.length) return shmu;
+    } catch {
+      // pokračujeme záložným zdrojom
+    }
+    try {
+      return await fetchMetar();
+    } catch {
+      return [];
+    }
   },
 );
