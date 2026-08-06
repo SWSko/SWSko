@@ -1,15 +1,23 @@
 import { useEffect, useRef, useState } from "react";
-import { useQuery } from "@tanstack/react-query";
+import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { useServerFn } from "@tanstack/react-start";
-import { BellIcon, BellRingIcon, BellOffIcon, Loader2Icon } from "lucide-react";
+import {
+  BellIcon,
+  BellRingIcon,
+  BellOffIcon,
+  Loader2Icon,
+  TrashIcon,
+} from "lucide-react";
 import { toast } from "sonner";
 import {
   listNotifications,
   getPushPublicKey,
   subscribePush,
   unsubscribePush,
+  deleteNotification,
   type NotificationItem,
 } from "@/lib/notifications.functions";
+import { useIsStaff } from "@/hooks/useIsStaff";
 
 const READ_KEY = "sws-notifications-read-at";
 
