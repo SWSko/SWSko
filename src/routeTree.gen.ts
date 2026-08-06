@@ -9,6 +9,7 @@
 // Additionally, you should also exclude this file from your linter and/or formatter to prevent it from being checked or modified.
 
 import { Route as rootRouteImport } from './routes/__root'
+import { Route as ResetPasswordRouteImport } from './routes/reset-password'
 import { Route as RadarRouteImport } from './routes/radar'
 import { Route as PredpovedeRouteImport } from './routes/predpovede'
 import { Route as PodmienkyRouteImport } from './routes/podmienky'
@@ -44,6 +45,11 @@ import { Route as AuthenticatedAdminPredpovedeIdRouteImport } from './routes/_au
 import { Route as AuthenticatedAdminEncyklopediaSlugRouteImport } from './routes/_authenticated/admin.encyklopedia.$slug'
 import { Route as AuthenticatedAdminArticlesSlugRouteImport } from './routes/_authenticated/admin.articles.$slug'
 
+const ResetPasswordRoute = ResetPasswordRouteImport.update({
+  id: '/reset-password',
+  path: '/reset-password',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const RadarRoute = RadarRouteImport.update({
   id: '/radar',
   path: '/radar',
@@ -234,6 +240,7 @@ export interface FileRoutesByFullPath {
   '/podmienky': typeof PodmienkyRoute
   '/predpovede': typeof PredpovedeRouteWithChildren
   '/radar': typeof RadarRoute
+  '/reset-password': typeof ResetPasswordRoute
   '/admin': typeof AuthenticatedAdminRouteWithChildren
   '/profil': typeof AuthenticatedProfilRoute
   '/aktuality/$slug': typeof AktualitySlugRoute
@@ -265,6 +272,7 @@ export interface FileRoutesByTo {
   '/pocasie': typeof PocasieRoute
   '/podmienky': typeof PodmienkyRoute
   '/radar': typeof RadarRoute
+  '/reset-password': typeof ResetPasswordRoute
   '/profil': typeof AuthenticatedProfilRoute
   '/aktuality/$slug': typeof AktualitySlugRoute
   '/diskusia/$slug': typeof DiskusiaSlugRoute
@@ -301,6 +309,7 @@ export interface FileRoutesById {
   '/podmienky': typeof PodmienkyRoute
   '/predpovede': typeof PredpovedeRouteWithChildren
   '/radar': typeof RadarRoute
+  '/reset-password': typeof ResetPasswordRoute
   '/_authenticated/admin': typeof AuthenticatedAdminRouteWithChildren
   '/_authenticated/profil': typeof AuthenticatedProfilRoute
   '/aktuality/$slug': typeof AktualitySlugRoute
@@ -338,6 +347,7 @@ export interface FileRouteTypes {
     | '/podmienky'
     | '/predpovede'
     | '/radar'
+    | '/reset-password'
     | '/admin'
     | '/profil'
     | '/aktuality/$slug'
@@ -369,6 +379,7 @@ export interface FileRouteTypes {
     | '/pocasie'
     | '/podmienky'
     | '/radar'
+    | '/reset-password'
     | '/profil'
     | '/aktuality/$slug'
     | '/diskusia/$slug'
@@ -404,6 +415,7 @@ export interface FileRouteTypes {
     | '/podmienky'
     | '/predpovede'
     | '/radar'
+    | '/reset-password'
     | '/_authenticated/admin'
     | '/_authenticated/profil'
     | '/aktuality/$slug'
@@ -441,12 +453,20 @@ export interface RootRouteChildren {
   PodmienkyRoute: typeof PodmienkyRoute
   PredpovedeRoute: typeof PredpovedeRouteWithChildren
   RadarRoute: typeof RadarRoute
+  ResetPasswordRoute: typeof ResetPasswordRoute
   ApiPublicLegacyLoginRoute: typeof ApiPublicLegacyLoginRoute
   ApiPublicMigrateUsersRoute: typeof ApiPublicMigrateUsersRoute
 }
 
 declare module '@tanstack/react-router' {
   interface FileRoutesByPath {
+    '/reset-password': {
+      id: '/reset-password'
+      path: '/reset-password'
+      fullPath: '/reset-password'
+      preLoaderRoute: typeof ResetPasswordRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/radar': {
       id: '/radar'
       path: '/radar'
@@ -800,6 +820,7 @@ const rootRouteChildren: RootRouteChildren = {
   PodmienkyRoute: PodmienkyRoute,
   PredpovedeRoute: PredpovedeRouteWithChildren,
   RadarRoute: RadarRoute,
+  ResetPasswordRoute: ResetPasswordRoute,
   ApiPublicLegacyLoginRoute: ApiPublicLegacyLoginRoute,
   ApiPublicMigrateUsersRoute: ApiPublicMigrateUsersRoute,
 }

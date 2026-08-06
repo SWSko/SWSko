@@ -1,5 +1,5 @@
 import { createFileRoute, useRouter } from "@tanstack/react-router";
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { useServerFn } from "@tanstack/react-start";
 import { supabase } from "@/integrations/supabase/client";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
@@ -10,6 +10,8 @@ import { Label } from "@/components/ui/label";
 import { Textarea } from "@/components/ui/textarea";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Loader2Icon, SaveIcon, LogOutIcon } from "lucide-react";
+import { ImageUpload } from "@/components/ImageUpload";
+import { toast } from "sonner";
 
 export const Route = createFileRoute("/_authenticated/profil")({
   component: ProfilePage,
@@ -45,6 +47,17 @@ function ProfilePage() {
   const [saving, setSaving] = useState(false);
   const [saved, setSaved] = useState(false);
 
+  // Načítané údaje z databázy premietni do formulára (aj pri opätovnom prihlásení).
+  useEffect(() => {
+    if (!profile) return;
+    setForm({
+      username: profile.username ?? "",
+      display_name: profile.display_name ?? "",
+      avatar_url: profile.avatar_url ?? "",
+      bio: profile.bio ?? "",
+    });
+  }, [profile]);
+
   async function handleSubmit(e: React.FormEvent) {
     e.preventDefault();
     setSaving(true);
@@ -53,8 +66,12 @@ function ProfilePage() {
       await saveProfile({ data: form });
       await queryClient.invalidateQueries({ queryKey: ["profile"] });
       setSaved(true);
+      toast.success("Profil bol uložený.");
     } catch (err) {
       console.error(err);
+      toast.error(
+        err instanceof Error ? err.message : "Profil sa nepodarilo uložiť.",
+      );
     } finally {
       setSaving(false);
     }
@@ -106,16 +123,14 @@ function ProfilePage() {
                   className="bg-background"
                 />
               </div>
-              <div className="space-y-2">
-                <Label htmlFor="avatar_url">URL avatara</Label>
-                <Input
-                  id="avatar_url"
-                  value={form.avatar_url}
-                  onChange={(e) => setForm({ ...form, avatar_url: e.target.value })}
-                  placeholder="https://..."
-                  className="bg-background"
-                />
-              </div>
+              <ImageUpload
+                id="avatar"
+                label="Avatar"
+                bucket="avatars"
+                folder={profile?.id}
+                value={form.avatar_url}
+                onChange={(url) => setForm((f) => ({ ...f, avatar_url: url }))}
+              />
               <div className="space-y-2">
                 <Label htmlFor="bio">Bio</Label>
                 <Textarea

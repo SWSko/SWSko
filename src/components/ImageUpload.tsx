@@ -8,9 +8,19 @@ type Props = {
   onChange: (url: string) => void;
   label?: string;
   id?: string;
+  bucket?: string;
+  /** Voliteľný priečinok v buckete (napr. ID používateľa). */
+  folder?: string;
 };
 
-export function ImageUpload({ value, onChange, label = "Obrázok", id = "image" }: Props) {
+export function ImageUpload({
+  value,
+  onChange,
+  label = "Obrázok",
+  id = "image",
+  bucket = "forecast-images",
+  folder,
+}: Props) {
   const [uploading, setUploading] = useState(false);
   const [error, setError] = useState<string | null>(null);
 
@@ -21,13 +31,13 @@ export function ImageUpload({ value, onChange, label = "Obrázok", id = "image" 
     setError(null);
     try {
       const ext = file.name.split(".").pop() ?? "jpg";
-      const path = `${crypto.randomUUID()}.${ext}`;
+      const path = `${folder ? `${folder}/` : ""}${crypto.randomUUID()}.${ext}`;
       const { error: upErr } = await supabase.storage
-        .from("forecast-images")
+        .from(bucket)
         .upload(path, file, { contentType: file.type, upsert: false });
       if (upErr) throw upErr;
       const { data: signed, error: signErr } = await supabase.storage
-        .from("forecast-images")
+        .from(bucket)
         .createSignedUrl(path, 60 * 60 * 24 * 365 * 10);
       if (signErr) throw signErr;
       onChange(signed.signedUrl);
