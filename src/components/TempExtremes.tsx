@@ -71,7 +71,7 @@ export default function TempExtremes() {
             <div className="rounded-xl border border-border bg-card p-5">
               <div className="flex items-center gap-2 text-xs font-medium uppercase tracking-wider text-muted-foreground">
                 <ArrowUp className="h-4 w-4 text-orange-400" />
-                Najvyššia teplota
+                Najvyššia aktuálna teplota
               </div>
               <p className="mt-3 text-4xl font-extrabold text-orange-400">
                 {max.temp.toFixed(1)}°C
@@ -89,7 +89,7 @@ export default function TempExtremes() {
             <div className="rounded-xl border border-border bg-card p-5">
               <div className="flex items-center gap-2 text-xs font-medium uppercase tracking-wider text-muted-foreground">
                 <ArrowDown className="h-4 w-4 text-sky-400" />
-                Najnižšia teplota
+                Najnižšia aktuálna teplota
               </div>
               <p className="mt-3 text-4xl font-extrabold text-sky-400">
                 {min.temp.toFixed(1)}°C
