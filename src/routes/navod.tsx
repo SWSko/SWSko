@@ -187,7 +187,7 @@ const ACCOUNT_BLOCKS = [
     title: "Účet a profil",
     items: [
       "Zaregistrovať sa môžete e-mailom alebo prihlásením cez Google.",
-      "Ak ste mali účet na pôvodnom webe, funguje aj vaše staré heslo.",
+      "Účty z pôvodného webu sa neprenášajú — zaregistrujte sa prosím nanovo.",
       "Pri zabudnutom hesle použite odkaz „Zabudnuté heslo“ na prihlasovacej stránke.",
       "V profile si zmeníte meno a ostatné údaje — nezabudnite kliknúť na „Uložiť“.",
     ],
