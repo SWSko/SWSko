@@ -2,8 +2,15 @@ import { useCallback, useEffect, useRef, useState } from "react";
 import { useServerFn } from "@tanstack/react-start";
 import { getProfile, updateProfile } from "@/lib/profiles.functions";
 import { useCurrentUser } from "@/hooks/useCurrentUser";
+import { supabase } from "@/integrations/supabase/client";
 
 const LS_KEY = "sws-favorite-stations";
+
+/** Server fn s `requireSupabaseAuth` sa smie volať až keď máme platný token. */
+async function hasAccessToken() {
+  const { data } = await supabase.auth.getSession();
+  return !!data.session?.access_token;
+}
 
 function readLocal(): string[] {
   if (typeof window === "undefined") return [];
@@ -34,7 +41,10 @@ export function useFavoriteStations() {
   useEffect(() => {
     if (!user) return;
     let cancel = false;
-    fetchProfile()
+    void (async () => {
+      if (!(await hasAccessToken())) return;
+      if (cancel) return;
+      await fetchProfile()
       .then((p) => {
         if (cancel) return;
         const remote = p?.favorite_stations ?? [];
@@ -47,6 +57,7 @@ export function useFavoriteStations() {
         }
       })
       .catch(() => {});
+    })();
     return () => {
       cancel = true;
     };
@@ -61,7 +72,11 @@ export function useFavoriteStations() {
         } catch {
           /* ignore */
         }
-        if (user) void saveProfile({ data: { favorite_stations: next } }).catch(() => {});
+        if (user) {
+          void hasAccessToken().then((ok) => {
+            if (ok) void saveProfile({ data: { favorite_stations: next } }).catch(() => {});
+          });
+        }
         return next;
       });
     },
