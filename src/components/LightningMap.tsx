@@ -216,10 +216,7 @@ export default function LightningMap() {
                   }}
                 >
                   <Tooltip permanent direction="center" opacity={1} className="cell-label">
-                    {cell.label}
-                  </Tooltip>
-                  <Tooltip sticky direction="top" opacity={1}>
-                    ⚡ {cell.label} · {cell.count} výbojov · {directionText(cell)}
+                    ⚡ {cell.label} · {cell.count} · {directionText(cell)}
                   </Tooltip>
                 </MapPolygon>
               ) : (
@@ -234,10 +231,7 @@ export default function LightningMap() {
                   }}
                 >
                   <Tooltip permanent direction="center" opacity={1} className="cell-label">
-                    {cell.label}
-                  </Tooltip>
-                  <Tooltip sticky direction="top" opacity={1}>
-                    ⚡ {cell.label} · {cell.count} výbojov · {directionText(cell)}
+                    ⚡ {cell.label} · {cell.count} · {directionText(cell)}
                   </Tooltip>
                 </Circle>
               )}
