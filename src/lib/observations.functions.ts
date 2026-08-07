@@ -12,6 +12,22 @@ export type StationReading = {
   lon?: number;
   alt?: number;
   source: "SHMÚ" | "METAR";
+  /** relatívna vlhkosť [%] */
+  humidity?: number | null;
+  /** priemerná rýchlosť vetra [m/s] */
+  wind?: number | null;
+  /** nárazy vetra [m/s] */
+  gust?: number | null;
+  /** smer vetra [°] */
+  windDir?: number | null;
+  /** tlak vzduchu [hPa] */
+  pressure?: number | null;
+  /** úhrn zrážok [mm] */
+  rain?: number | null;
+  /** trvanie slnečného svitu za minútu [s] */
+  sunshine?: number | null;
+  /** výška snehovej pokrývky [cm] */
+  snow?: number | null;
 };
 
 const METAR_STATIONS: Record<string, string> = {
@@ -29,6 +45,24 @@ const METAR_STATIONS: Record<string, string> = {
 };
 
 const SHMU_PATH = "/meteorology/climate/now/data";
+
+type ShmuRow = {
+  ind_kli?: number;
+  minuta?: string;
+  t?: number | null;
+  tlak?: number | null;
+  vlh_rel?: number | null;
+  vie_pr_rych?: number | null;
+  vie_max_rych?: number | null;
+  vie_pr_smer?: number | null;
+  zra_uhrn?: number | null;
+  sln_trv?: number | null;
+  sneh_pokr?: number | null;
+};
+
+function num(v: unknown): number | null {
+  return typeof v === "number" && Number.isFinite(v) ? v : null;
+}
 // niektoré runtimy neakceptujú neúplný certifikačný reťazec SHMÚ – skúšame oba protokoly
 const SHMU_HOSTS = [
   "https://opendata.shmu.sk",
@@ -81,15 +115,15 @@ async function fetchShmu(): Promise<StationReading[]> {
     if (!file) continue;
     const res = await shmuFetch(`/${folder}/${file}`);
     if (!res) continue;
-    const payload = (await res.json()) as {
-      data?: Array<{ ind_kli?: number; minuta?: string; t?: number | null }>;
-    };
+    const payload = (await res.json()) as { data?: Array<ShmuRow> };
     const rows = payload.data ?? [];
-    const latest = new Map<number, { minuta: string; t: number }>();
+    const latest = new Map<number, ShmuRow & { minuta: string; t: number }>();
     for (const r of rows) {
       if (typeof r.ind_kli !== "number" || typeof r.t !== "number" || !r.minuta) continue;
       const prev = latest.get(r.ind_kli);
-      if (!prev || prev.minuta < r.minuta) latest.set(r.ind_kli, { minuta: r.minuta, t: r.t });
+      if (!prev || prev.minuta < r.minuta) {
+        latest.set(r.ind_kli, { ...r, minuta: r.minuta, t: r.t });
+      }
     }
     const readings: StationReading[] = [];
     for (const [ind, v] of latest) {
@@ -104,6 +138,14 @@ async function fetchShmu(): Promise<StationReading[]> {
         lat: station.lat,
         lon: station.lon,
         source: "SHMÚ",
+        humidity: num(v.vlh_rel),
+        wind: num(v.vie_pr_rych),
+        gust: num(v.vie_max_rych),
+        windDir: num(v.vie_pr_smer),
+        pressure: num(v.tlak),
+        rain: num(v.zra_uhrn),
+        sunshine: num(v.sln_trv),
+        snow: num(v.sneh_pokr),
       });
     }
     if (readings.length) return readings;

@@ -16,6 +16,7 @@ const profileSchema = z.object({
   bio: z.string().nullable(),
   created_at: z.string(),
   favorite_places: z.array(placeSchema).default([]),
+  favorite_stations: z.array(z.string().min(1).max(64)).default([]),
   notif_flash: z.boolean().default(true),
   notif_forecast: z.boolean().default(true),
   notif_article: z.boolean().default(true),
@@ -28,7 +29,7 @@ export const getProfile = createServerFn({ method: "GET" })
     const { data, error } = await context.supabase
       .from("profiles")
       .select(
-        "id, username, display_name, avatar_url, bio, created_at, favorite_places, notif_flash, notif_forecast, notif_article, notif_storm",
+        "id, username, display_name, avatar_url, bio, created_at, favorite_places, favorite_stations, notif_flash, notif_forecast, notif_article, notif_storm",
       )
       .eq("id", context.userId)
       .maybeSingle();
@@ -40,6 +41,10 @@ export const getProfile = createServerFn({ method: "GET" })
       row["favorite_places"] = raw.filter(
         (p) => placeSchema.safeParse(p).success,
       );
+      const rawStations = Array.isArray(row["favorite_stations"])
+        ? row["favorite_stations"]
+        : [];
+      row["favorite_stations"] = rawStations.filter((s) => typeof s === "string");
     }
     return profileSchema.parse(
       data ?? {
@@ -50,6 +55,7 @@ export const getProfile = createServerFn({ method: "GET" })
         bio: null,
         created_at: new Date().toISOString(),
         favorite_places: [],
+        favorite_stations: [],
         notif_flash: true,
         notif_forecast: true,
         notif_article: true,
@@ -81,6 +87,7 @@ const profileFormSchema = z.object({
   avatar_url: z.preprocess(emptyToNull, z.string().url().nullable().optional()),
   bio: z.preprocess(emptyToNull, z.string().max(500).nullable().optional()),
   favorite_places: z.array(placeSchema).max(3).optional(),
+  favorite_stations: z.array(z.string().min(1).max(64)).max(30).optional(),
   notif_flash: z.boolean().optional(),
   notif_forecast: z.boolean().optional(),
   notif_article: z.boolean().optional(),
@@ -99,6 +106,7 @@ export const updateProfile = createServerFn({ method: "POST" })
         avatar_url: data.avatar_url || null,
         bio: data.bio || null,
         ...(data.favorite_places ? { favorite_places: data.favorite_places } : {}),
+        ...(data.favorite_stations ? { favorite_stations: data.favorite_stations } : {}),
         ...(data.notif_flash === undefined ? {} : { notif_flash: data.notif_flash }),
         ...(data.notif_forecast === undefined ? {} : { notif_forecast: data.notif_forecast }),
         ...(data.notif_article === undefined ? {} : { notif_article: data.notif_article }),

@@ -388,6 +388,7 @@ export type Database = {
           created_at: string
           display_name: string | null
           favorite_places: Json
+          favorite_stations: Json
           id: string
           legacy_data: Json | null
           legacy_password_hash: string | null
@@ -405,6 +406,7 @@ export type Database = {
           created_at?: string
           display_name?: string | null
           favorite_places?: Json
+          favorite_stations?: Json
           id: string
           legacy_data?: Json | null
           legacy_password_hash?: string | null
@@ -422,6 +424,7 @@ export type Database = {
           created_at?: string
           display_name?: string | null
           favorite_places?: Json
+          favorite_stations?: Json
           id?: string
           legacy_data?: Json | null
           legacy_password_hash?: string | null

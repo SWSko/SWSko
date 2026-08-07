@@ -1,9 +1,11 @@
 import { useMemo, useState } from "react";
 import { useServerFn } from "@tanstack/react-start";
 import { useQuery } from "@tanstack/react-query";
-import { Loader2, Search } from "lucide-react";
+import { Loader2, Search, Star } from "lucide-react";
 import { Input } from "@/components/ui/input";
 import { getSkObservations } from "@/lib/observations.functions";
+import { useFavoriteStations } from "@/hooks/useFavoriteStations";
+import StationDetailCard from "@/components/StationDetailCard";
 
 function tempClass(t: number): string {
   if (t <= 0) return "text-sky-400";
@@ -17,6 +19,7 @@ function tempClass(t: number): string {
 export default function StationTable() {
   const fetchObs = useServerFn(getSkObservations);
   const [q, setQ] = useState("");
+  const { favorites, toggle, isFavorite } = useFavoriteStations();
 
   const { data, isLoading } = useQuery({
     queryKey: ["sk-observations"],
@@ -37,7 +40,23 @@ export default function StationTable() {
 
   const obsTime = data?.[0]?.obsTime ? new Date(data[0].obsTime) : null;
 
+  const favRows = useMemo(
+    () => (data ?? []).filter((r) => favorites.includes(r.id)),
+    [data, favorites],
+  );
+
   return (
+    <>
+      {favRows.length > 0 && (
+        <section className="mb-4 rounded-xl border border-border bg-card p-4 sm:p-5">
+          <h2 className="mb-3 text-lg font-semibold">Obľúbené stanice</h2>
+          <div className="grid gap-3 lg:grid-cols-2">
+            {favRows.map((r) => (
+              <StationDetailCard key={r.id} r={r} onToggle={() => toggle(r.id)} />
+            ))}
+          </div>
+        </section>
+      )}
     <section className="rounded-xl border border-border bg-card p-4 sm:p-5">
       <div className="mb-4 flex flex-wrap items-end justify-between gap-3">
         <div>
@@ -47,6 +66,10 @@ export default function StationTable() {
             {obsTime
               ? ` · meranie ${obsTime.toLocaleTimeString("sk-SK", { hour: "2-digit", minute: "2-digit", timeZone: "Europe/Bratislava" })}`
               : ""}
+          </p>
+          <p className="mt-1 text-xs text-muted-foreground">
+            Hviezdičkou si stanicu pridáš medzi obľúbené — uvidíš pri nej aj vlhkosť,
+            vietor, tlak a ďalšie údaje.
           </p>
         </div>
         <div className="relative w-full sm:w-64">
@@ -71,9 +94,26 @@ export default function StationTable() {
           {rows.map((r) => (
             <li
               key={r.id}
-              className="flex items-center justify-between rounded-lg border border-border bg-background/40 px-3 py-2"
+              className="flex items-center justify-between gap-2 rounded-lg border border-border bg-background/40 px-3 py-2"
             >
-              <span className="truncate text-sm">{r.name}</span>
+              <button
+                type="button"
+                onClick={() => toggle(r.id)}
+                aria-label={
+                  isFavorite(r.id)
+                    ? `Odstrániť ${r.name} z obľúbených`
+                    : `Pridať ${r.name} medzi obľúbené`
+                }
+                aria-pressed={isFavorite(r.id)}
+                className={
+                  isFavorite(r.id)
+                    ? "text-amber-400"
+                    : "text-muted-foreground hover:text-amber-400"
+                }
+              >
+                <Star className={`h-4 w-4 ${isFavorite(r.id) ? "fill-current" : ""}`} />
+              </button>
+              <span className="flex-1 truncate text-sm">{r.name}</span>
               <span className={`text-sm font-semibold ${tempClass(r.temp)}`}>
                 {r.temp.toFixed(1)}°C
               </span>
@@ -82,5 +122,6 @@ export default function StationTable() {
         </ul>
       )}
     </section>
+    </>
   );
 }
