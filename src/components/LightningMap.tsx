@@ -1,10 +1,22 @@
 import { useCallback, useEffect, useMemo, useState } from "react";
-import { MapContainer, GeoJSON, CircleMarker, Tooltip, useMap } from "react-leaflet";
+import {
+  MapContainer,
+  GeoJSON,
+  CircleMarker,
+  Circle,
+  Polygon,
+  Polyline,
+  Tooltip,
+  useMap,
+} from "react-leaflet";
 import L from "leaflet";
 import "leaflet/dist/leaflet.css";
 import type { Feature, FeatureCollection, Polygon, MultiPolygon } from "geojson";
 import { Zap } from "lucide-react";
 import { useLightning, type Strike } from "@/hooks/useLightning";
+import { computeStormCells, directionText, compassLabel } from "@/lib/storm-cells";
+import { useIsStaff } from "@/hooks/useIsStaff";
+import LightningImageExport from "@/components/LightningImageExport";
 
 const STORM_THRESHOLD = 5;
 const WINDOW_MS = 15 * 60 * 1000;
@@ -71,6 +83,7 @@ function FitToBounds({ data }: { data: FeatureCollection }) {
 export default function LightningMap() {
   const [geo, setGeo] = useState<FeatureCollection | null>(null);
   const [tick, setTick] = useState(0);
+  const { isStaff } = useIsStaff();
 
   const resolveOkres = useCallback(
     (lat: number, lon: number): string | null => {
@@ -125,15 +138,9 @@ export default function LightningMap() {
   }, [recent, geo]);
 
   const styleFn = (feature?: Feature) => {
-    const name = (feature?.properties as { name?: string } | undefined)?.name ?? "";
-    const count = counts[normalize(name)]?.count ?? 0;
-    const intensity = Math.min(1, count / 12);
-    return {
-      color: "#ffffff",
-      weight: 1,
-      fillColor: count >= STORM_THRESHOLD ? "#f59e0b" : count > 0 ? "#eab308" : "#334155",
-      fillOpacity: count > 0 ? 0.3 + intensity * 0.55 : 0.45,
-    };
+    void feature;
+    // okresy slúžia len ako podklad – vyfarbuje sa iba plocha búrkovej bunky
+    return { color: "#ffffff", weight: 1, fillColor: "#334155", fillOpacity: 0.45 };
   };
 
   const onEach = (feature: Feature, layer: L.Layer) => {
@@ -151,6 +158,28 @@ export default function LightningMap() {
   const stormy = Object.values(counts)
     .filter((c) => c.count > 0)
     .sort((a, b) => b.count - a.count);
+
+  // búrkové bunky (zhluky výbojov) + odhad smeru pohybu
+  const cells = useMemo(() => computeStormCells(recent), [recent]);
+
+  /** malá šípka na konci trajektórie */
+  function arrowHead(from: [number, number], to: [number, number]): [number, number][][] {
+    const dLat = to[0] - from[0];
+    const dLon = to[1] - from[1];
+    const len = Math.hypot(dLat, dLon) || 1;
+    const ux = dLat / len;
+    const uy = dLon / len;
+    const size = len * 0.22;
+    const wing = (angle: number): [number, number] => {
+      const ca = Math.cos(angle);
+      const sa = Math.sin(angle);
+      return [to[0] - size * (ux * ca - uy * sa), to[1] - size * (uy * ca + ux * sa)];
+    };
+    return [
+      [to, wing(0.45)],
+      [to, wing(-0.45)],
+    ];
+  }
 
   return (
     <>
@@ -180,6 +209,57 @@ export default function LightningMap() {
               />
             </>
           ) : null}
+
+          {cells.map((cell) => (
+            <div key={cell.id} style={{ display: "contents" }}>
+              {cell.hull.length >= 3 ? (
+                <Polygon
+                  positions={cell.hull}
+                  pathOptions={{
+                    color: "#fbbf24",
+                    weight: 2,
+                    fillColor: cell.count >= STORM_THRESHOLD ? "#f59e0b" : "#eab308",
+                    fillOpacity: 0.35,
+                  }}
+                >
+                  <Tooltip sticky direction="top" opacity={1}>
+                    ⚡ {cell.count} výbojov · {directionText(cell)}
+                  </Tooltip>
+                </Polygon>
+              ) : (
+                <Circle
+                  center={cell.center}
+                  radius={cell.radiusKm * 1000}
+                  pathOptions={{
+                    color: "#fbbf24",
+                    weight: 2,
+                    fillColor: "#eab308",
+                    fillOpacity: 0.3,
+                  }}
+                >
+                  <Tooltip sticky direction="top" opacity={1}>
+                    ⚡ {cell.count} výbojov · {directionText(cell)}
+                  </Tooltip>
+                </Circle>
+              )}
+              {cell.arrowTo ? (
+                <>
+                  <Polyline
+                    positions={[cell.center, cell.arrowTo]}
+                    pathOptions={{ color: "#ffffff", weight: 3, opacity: 0.9 }}
+                  />
+                  {arrowHead(cell.center, cell.arrowTo).map((seg, i) => (
+                    <Polyline
+                      key={`${cell.id}-head-${i}`}
+                      positions={seg}
+                      pathOptions={{ color: "#ffffff", weight: 3, opacity: 0.9 }}
+                    />
+                  ))}
+                </>
+              ) : null}
+            </div>
+          ))}
+
           {recent.map((s: Strike) => {
             const ageMin = (Date.now() - s.time) / 60000;
             const opacity = Math.max(0.2, 1 - ageMin / 15);
@@ -216,6 +296,40 @@ export default function LightningMap() {
           </div>
         </div>
       </div>
+
+      {cells.length ? (
+        <div className="mt-3 rounded-lg border border-yellow-400/40 bg-yellow-400/5 px-3 py-2 text-xs">
+          <div className="mb-1.5 font-medium text-foreground/90">
+            Búrkové bunky a smer pohybu
+          </div>
+          <ul className="space-y-1">
+            {cells.map((cell, i) => (
+              <li key={cell.id} className="text-muted-foreground">
+                <span className="font-medium text-yellow-200">Bunka {i + 1}</span> · {cell.count}{" "}
+                výbojov ·{" "}
+                {cell.bearing != null ? (
+                  <>
+                    postupuje na <span className="text-foreground">{compassLabel(cell.bearing)}</span>
+                    {cell.speedKmh ? ` (~${Math.round(cell.speedKmh)} km/h)` : ""}
+                  </>
+                ) : (
+                  "smer sa zatiaľ nedá určiť"
+                )}
+              </li>
+            ))}
+          </ul>
+        </div>
+      ) : null}
+
+      {isStaff ? (
+        <div className="mt-3 flex justify-end">
+          <LightningImageExport
+            cells={cells}
+            strikes={recent.map((s) => ({ lat: s.lat, lon: s.lon, time: s.time }))}
+            windowMinutes={15}
+          />
+        </div>
+      ) : null}
 
       <div className="mt-3 rounded-lg border border-border/70 bg-background/60 px-3 py-2 text-xs">
         {stormy.length ? (
