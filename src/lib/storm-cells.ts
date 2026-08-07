@@ -151,22 +151,30 @@ export function computeStormCells(strikes: StrikePoint[], minCount = 3): StormCe
       let speedKmh: number | null = null;
       let arrowTo: [number, number] | null = null;
       if (c.pts.length >= 6) {
-        const half = Math.floor(c.pts.length / 2);
-        const older = c.pts.slice(0, half);
-        const newer = c.pts.slice(-half);
-        const avg = (arr: StrikePoint[]) => ({
-          lat: arr.reduce((s, p) => s + p.lat, 0) / arr.length,
-          lon: arr.reduce((s, p) => s + p.lon, 0) / arr.length,
-          time: arr.reduce((s, p) => s + p.time, 0) / arr.length,
-        });
-        const a = avg(older);
-        const b = avg(newer);
-        const dist = distanceKm({ ...a, time: 0 }, b);
-        const dtH = (b.time - a.time) / 3_600_000;
-        if (dist >= 1.5 && dtH > 0.002) {
-          bearing = bearingBetween(a, b);
-          speedKmh = Math.min(120, dist / dtH);
-          arrowTo = offset({ lat: c.lat, lon: c.lon }, bearing, Math.max(12, radiusKm + 8));
+        // lineárna regresia polohy v čase → rýchlosť posunu bunky
+        const n = c.pts.length;
+        const meanT = c.pts.reduce((s, p) => s + p.time, 0) / n;
+        let stt = 0;
+        let sLat = 0;
+        let sLon = 0;
+        for (const p of c.pts) {
+          const dt = p.time - meanT;
+          stt += dt * dt;
+          sLat += dt * (p.lat - c.lat);
+          sLon += dt * (p.lon - c.lon);
+        }
+        const spanH = (c.pts[n - 1].time - c.pts[0].time) / 3_600_000;
+        if (stt > 0 && spanH > 0.03) {
+          const latPerH = (sLat / stt) * 3_600_000;
+          const lonPerH = (sLon / stt) * 3_600_000;
+          const dy = latPerH * KM_PER_DEG_LAT;
+          const dx = lonPerH * kmPerDegLon(c.lat);
+          const speed = Math.hypot(dx, dy);
+          if (speed >= 5) {
+            bearing = (((Math.atan2(dx, dy) * 180) / Math.PI) + 360) % 360;
+            speedKmh = Math.min(120, speed);
+            arrowTo = offset({ lat: c.lat, lon: c.lon }, bearing, Math.max(12, radiusKm + 8));
+          }
         }
       }
 
