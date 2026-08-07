@@ -72,6 +72,26 @@ export function directionText(cell: StormCell): string {
 }
 
 /**
+ * Skombinuje smer z radarových snímok a smer z posledných výbojov
+ * (vážený kruhový priemer; radar má väčšiu váhu, lebo je stabilnejší).
+ */
+export function combineBearings(
+  radarBearing: number | null | undefined,
+  strikeBearing: number | null | undefined,
+  radarWeight = 0.65,
+): number | null {
+  if (radarBearing == null && strikeBearing == null) return null;
+  if (radarBearing == null) return strikeBearing ?? null;
+  if (strikeBearing == null) return radarBearing;
+  const r = (radarBearing * Math.PI) / 180;
+  const s = (strikeBearing * Math.PI) / 180;
+  const x = Math.sin(r) * radarWeight + Math.sin(s) * (1 - radarWeight);
+  const y = Math.cos(r) * radarWeight + Math.cos(s) * (1 - radarWeight);
+  if (Math.hypot(x, y) < 1e-6) return radarBearing;
+  return ((Math.atan2(x, y) * 180) / Math.PI + 360) % 360;
+}
+
+/**
  * Pomenuje bunku podľa okresov, v ktorých sa výboje vyskytujú
  * (max. 2 najzasiahnutejšie + počet ďalších).
  */
