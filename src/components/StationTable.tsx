@@ -7,10 +7,6 @@ import { getSkObservations } from "@/lib/observations.functions";
 import { useFavoriteStations } from "@/hooks/useFavoriteStations";
 import StationDetailCard from "@/components/StationDetailCard";
 
-function tempClass(t: number): string {
-  return tempClassInner(t);
-}
-
 function norm(s: string): string {
   return s
     .toLowerCase()
@@ -19,7 +15,7 @@ function norm(s: string): string {
     .trim();
 }
 
-function tempClassInner(t: number): string {
+function tempClass(t: number): string {
   if (t <= 0) return "text-sky-400";
   if (t <= 10) return "text-cyan-400";
   if (t <= 18) return "text-emerald-400";
