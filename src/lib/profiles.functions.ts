@@ -2,6 +2,12 @@ import { createServerFn } from "@tanstack/react-start";
 import { z } from "zod";
 import { requireSupabaseAuth } from "@/integrations/supabase/auth-middleware";
 
+const placeSchema = z.object({
+  name: z.string().min(1).max(80),
+  okres: z.string().min(1).max(80),
+});
+export type FavoritePlace = z.infer<typeof placeSchema>;
+
 const profileSchema = z.object({
   id: z.string(),
   username: z.string().nullable(),
@@ -9,6 +15,11 @@ const profileSchema = z.object({
   avatar_url: z.string().nullable(),
   bio: z.string().nullable(),
   created_at: z.string(),
+  favorite_places: z.array(placeSchema).default([]),
+  notif_flash: z.boolean().default(true),
+  notif_forecast: z.boolean().default(true),
+  notif_article: z.boolean().default(true),
+  notif_storm: z.boolean().default(true),
 });
 
 export const getProfile = createServerFn({ method: "GET" })
@@ -16,11 +27,20 @@ export const getProfile = createServerFn({ method: "GET" })
   .handler(async ({ context }) => {
     const { data, error } = await context.supabase
       .from("profiles")
-      .select("id, username, display_name, avatar_url, bio, created_at")
+      .select(
+        "id, username, display_name, avatar_url, bio, created_at, favorite_places, notif_flash, notif_forecast, notif_article, notif_storm",
+      )
       .eq("id", context.userId)
       .maybeSingle();
 
     if (error) throw error;
+    if (data) {
+      const row = data as unknown as Record<string, unknown>;
+      const raw = Array.isArray(row["favorite_places"]) ? row["favorite_places"] : [];
+      row["favorite_places"] = raw.filter(
+        (p) => placeSchema.safeParse(p).success,
+      );
+    }
     return profileSchema.parse(
       data ?? {
         id: context.userId,
@@ -29,6 +49,11 @@ export const getProfile = createServerFn({ method: "GET" })
         avatar_url: null,
         bio: null,
         created_at: new Date().toISOString(),
+        favorite_places: [],
+        notif_flash: true,
+        notif_forecast: true,
+        notif_article: true,
+        notif_storm: true,
       },
     );
   });
@@ -55,6 +80,11 @@ const profileFormSchema = z.object({
   display_name: z.preprocess(emptyToNull, z.string().max(100).nullable().optional()),
   avatar_url: z.preprocess(emptyToNull, z.string().url().nullable().optional()),
   bio: z.preprocess(emptyToNull, z.string().max(500).nullable().optional()),
+  favorite_places: z.array(placeSchema).max(3).optional(),
+  notif_flash: z.boolean().optional(),
+  notif_forecast: z.boolean().optional(),
+  notif_article: z.boolean().optional(),
+  notif_storm: z.boolean().optional(),
 });
 
 export const updateProfile = createServerFn({ method: "POST" })
@@ -68,6 +98,11 @@ export const updateProfile = createServerFn({ method: "POST" })
         display_name: data.display_name || null,
         avatar_url: data.avatar_url || null,
         bio: data.bio || null,
+        ...(data.favorite_places ? { favorite_places: data.favorite_places } : {}),
+        ...(data.notif_flash === undefined ? {} : { notif_flash: data.notif_flash }),
+        ...(data.notif_forecast === undefined ? {} : { notif_forecast: data.notif_forecast }),
+        ...(data.notif_article === undefined ? {} : { notif_article: data.notif_article }),
+        ...(data.notif_storm === undefined ? {} : { notif_storm: data.notif_storm }),
       })
       .eq("id", context.userId);
 
