@@ -13,7 +13,7 @@ import "leaflet/dist/leaflet.css";
 import type { Feature, FeatureCollection, Polygon as GeoPolygon, MultiPolygon } from "geojson";
 import { Zap } from "lucide-react";
 import { useLightning, type Strike } from "@/hooks/useLightning";
-import { computeStormCells, directionText, compassLabel } from "@/lib/storm-cells";
+import { computeStormCells, directionText, compassLabel, cellLabel } from "@/lib/storm-cells";
 import { useRadarMotion } from "@/hooks/useRadarMotion";
 import { radarMotionAt } from "@/lib/radar-motion";
 import { useIsStaff } from "@/hooks/useIsStaff";
@@ -164,13 +164,15 @@ export default function LightningMap() {
   const radarField = useRadarMotion(true);
   const cells = useMemo(() => {
     const base = computeStormCells(recent);
-    if (!radarField) return base;
-    // smer spresníme podľa pohybu zrážok z radaru
     return base.map((cell) => {
-      const motion = radarMotionAt(radarField, cell.center[0], cell.center[1]);
-      return motion ? { ...cell, bearing: motion.bearing } : cell;
+      const motion = radarField ? radarMotionAt(radarField, cell.center[0], cell.center[1]) : null;
+      return {
+        ...cell,
+        bearing: motion ? motion.bearing : cell.bearing,
+        label: cellLabel(cell, resolveOkres),
+      };
     });
-  }, [recent, radarField]);
+  }, [recent, radarField, resolveOkres]);
 
   return (
     <>
@@ -213,8 +215,11 @@ export default function LightningMap() {
                     fillOpacity: 0.35,
                   }}
                 >
+                  <Tooltip permanent direction="center" opacity={1} className="cell-label">
+                    {cell.label}
+                  </Tooltip>
                   <Tooltip sticky direction="top" opacity={1}>
-                    ⚡ {cell.count} výbojov · {directionText(cell)}
+                    ⚡ {cell.label} · {cell.count} výbojov · {directionText(cell)}
                   </Tooltip>
                 </MapPolygon>
               ) : (
@@ -228,8 +233,11 @@ export default function LightningMap() {
                     fillOpacity: 0.3,
                   }}
                 >
+                  <Tooltip permanent direction="center" opacity={1} className="cell-label">
+                    {cell.label}
+                  </Tooltip>
                   <Tooltip sticky direction="top" opacity={1}>
-                    ⚡ {cell.count} výbojov · {directionText(cell)}
+                    ⚡ {cell.label} · {cell.count} výbojov · {directionText(cell)}
                   </Tooltip>
                 </Circle>
               )}
@@ -281,7 +289,10 @@ export default function LightningMap() {
           <ul className="space-y-1">
             {cells.map((cell, i) => (
               <li key={cell.id} className="text-muted-foreground">
-                <span className="font-medium text-yellow-200">Bunka {i + 1}</span> · {cell.count}{" "}
+                <span className="font-medium text-yellow-200">
+                  {cell.label ?? `Bunka ${i + 1}`}
+                </span>{" "}
+                · {cell.count}{" "}
                 výbojov ·{" "}
                 {cell.bearing != null ? (
                   <>
