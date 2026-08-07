@@ -4,14 +4,14 @@ import {
   GeoJSON,
   CircleMarker,
   Circle,
-  Polygon,
+  Polygon as MapPolygon,
   Polyline,
   Tooltip,
   useMap,
 } from "react-leaflet";
 import L from "leaflet";
 import "leaflet/dist/leaflet.css";
-import type { Feature, FeatureCollection, Polygon, MultiPolygon } from "geojson";
+import type { Feature, FeatureCollection, Polygon as GeoPolygon, MultiPolygon } from "geojson";
 import { Zap } from "lucide-react";
 import { useLightning, type Strike } from "@/hooks/useLightning";
 import { computeStormCells, directionText, compassLabel } from "@/lib/storm-cells";
@@ -52,7 +52,7 @@ function polygonContains(coords: number[][][], lon: number, lat: number): boolea
 }
 
 function featureContains(feature: Feature, lon: number, lat: number): boolean {
-  const geom = feature.geometry as Polygon | MultiPolygon | undefined;
+  const geom = feature.geometry as GeoPolygon | MultiPolygon | undefined;
   if (!geom) return false;
   if (geom.type === "Polygon") return polygonContains(geom.coordinates as number[][][], lon, lat);
   if (geom.type === "MultiPolygon") {
@@ -213,7 +213,7 @@ export default function LightningMap() {
           {cells.map((cell) => (
             <div key={cell.id} style={{ display: "contents" }}>
               {cell.hull.length >= 3 ? (
-                <Polygon
+                <MapPolygon
                   positions={cell.hull}
                   pathOptions={{
                     color: "#fbbf24",
@@ -225,7 +225,7 @@ export default function LightningMap() {
                   <Tooltip sticky direction="top" opacity={1}>
                     ⚡ {cell.count} výbojov · {directionText(cell)}
                   </Tooltip>
-                </Polygon>
+                </MapPolygon>
               ) : (
                 <Circle
                   center={cell.center}
