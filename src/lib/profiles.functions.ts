@@ -107,10 +107,12 @@ export const updateProfile = createServerFn({ method: "POST" })
     const { error } = await context.supabase
       .from("profiles")
       .update({
-        username: data.username || null,
-        display_name: data.display_name || null,
-        avatar_url: data.avatar_url || null,
-        bio: data.bio || null,
+        // Aktualizuj len polia, ktoré prišli v požiadavke – inak by čiastočné
+        // uloženie (napr. len obľúbené stanice) vymazalo meno či avatar.
+        ...(data.username === undefined ? {} : { username: data.username || null }),
+        ...(data.display_name === undefined ? {} : { display_name: data.display_name || null }),
+        ...(data.avatar_url === undefined ? {} : { avatar_url: data.avatar_url || null }),
+        ...(data.bio === undefined ? {} : { bio: data.bio || null }),
         ...(data.favorite_places ? { favorite_places: data.favorite_places } : {}),
         ...(data.favorite_stations ? { favorite_stations: data.favorite_stations } : {}),
         ...(data.home_okres === undefined ? {} : { home_okres: data.home_okres }),
