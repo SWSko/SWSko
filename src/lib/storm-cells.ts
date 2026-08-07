@@ -15,9 +15,6 @@ export type StormCell = {
   radiusKm: number;
   /** smer pohybu v stupňoch (0 = na sever, 90 = na východ), null ak sa nedá určiť */
   bearing: number | null;
-  speedKmh: number | null;
-  /** koniec šípky pohybu (extrapolácia 15 min dopredu) */
-  arrowTo: [number, number] | null;
   lastTime: number;
 };
 
@@ -67,24 +64,12 @@ export function compassLabel(bearing: number): string {
 
 export function directionText(cell: StormCell): string {
   if (cell.bearing == null) return "smer sa zatiaľ nedá určiť";
-  const speed = cell.speedKmh != null && cell.speedKmh >= 3 ? ` · ~${Math.round(cell.speedKmh)} km/h` : "";
-  return `postupuje na ${compassLabel(cell.bearing)}${speed}`;
-}
-
-function offset(
-  point: { lat: number; lon: number },
-  bearing: number,
-  km: number,
-): [number, number] {
-  const rad = (bearing * Math.PI) / 180;
-  const dLat = (Math.cos(rad) * km) / KM_PER_DEG_LAT;
-  const dLon = (Math.sin(rad) * km) / kmPerDegLon(point.lat);
-  return [point.lat + dLat, point.lon + dLon];
+  return `postupuje na ${compassLabel(cell.bearing)}`;
 }
 
 /**
  * Zoskupí výboje do búrkových buniek (greedy podľa vzdialenosti) a pre každú
- * odhadne smer pohybu porovnaním ťažiska staršej a novšej polovice výbojov.
+ * odhadne orientačný smer pohybu z posunu výbojov v čase (spresní ho radar).
  */
 export function computeStormCells(strikes: StrikePoint[], minCount = 3): StormCell[] {
   const sorted = [...strikes].sort((a, b) => a.time - b.time);
@@ -137,8 +122,6 @@ export function computeStormCells(strikes: StrikePoint[], minCount = 3): StormCe
 
       // smer pohybu: ťažisko staršej vs. novšej polovice
       let bearing: number | null = null;
-      let speedKmh: number | null = null;
-      let arrowTo: [number, number] | null = null;
       if (c.pts.length >= 6) {
         // lineárna regresia polohy v čase → rýchlosť posunu bunky
         const n = c.pts.length;
@@ -161,8 +144,6 @@ export function computeStormCells(strikes: StrikePoint[], minCount = 3): StormCe
           const speed = Math.hypot(dx, dy);
           if (speed >= 5) {
             bearing = (((Math.atan2(dx, dy) * 180) / Math.PI) + 360) % 360;
-            speedKmh = Math.min(120, speed);
-            arrowTo = offset({ lat: c.lat, lon: c.lon }, bearing, Math.max(12, radiusKm + 8));
           }
         }
       }
@@ -174,8 +155,6 @@ export function computeStormCells(strikes: StrikePoint[], minCount = 3): StormCe
         hull,
         radiusKm,
         bearing,
-        speedKmh,
-        arrowTo,
         lastTime: c.pts[c.pts.length - 1].time,
       };
     })
