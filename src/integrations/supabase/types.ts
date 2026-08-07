@@ -398,6 +398,7 @@ export type Database = {
           notif_forecast: boolean
           notif_report: boolean
           notif_storm: boolean
+          notif_storm_all: boolean
           old_id: number | null
           updated_at: string
           username: string | null
@@ -418,6 +419,7 @@ export type Database = {
           notif_forecast?: boolean
           notif_report?: boolean
           notif_storm?: boolean
+          notif_storm_all?: boolean
           old_id?: number | null
           updated_at?: string
           username?: string | null
@@ -438,6 +440,7 @@ export type Database = {
           notif_forecast?: boolean
           notif_report?: boolean
           notif_storm?: boolean
+          notif_storm_all?: boolean
           old_id?: number | null
           updated_at?: string
           username?: string | null
