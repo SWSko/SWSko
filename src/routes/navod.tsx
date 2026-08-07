@@ -129,6 +129,10 @@ const SECTIONS: Section[] = [
     steps: [
       "Nové výboje sa objavujú okamžite, ako sú zaznamenané.",
       "Staršie výboje postupne blednú, takže hneď vidíte, kde je búrka najaktívnejšia.",
+      "Výboje sa zoskupujú do búrkových buniek — na mape je vyfarbená len oblasť, kde blesky reálne udreli, nie celý okres.",
+      "Bunky sú v zozname pod mapou pomenované podľa okresov, v ktorých sa vyskytujú (napr. „Pezinok / Senec“).",
+      "Smer postupu bunky vzniká kombináciou pohybu zrážok z radarových snímok a smeru posledných 10 výbojov v danej bunke. Zobrazuje sa slovne (napr. „postupuje na SV“), bez rýchlosti a šípok.",
+      "Administrátori si môžu stiahnuť obrázok s prehľadom búrkových buniek na zdieľanie na sociálnych sieťach.",
       "Ak sa v jednom okrese objaví 5 a viac výbojov krátko po sebe, systém automaticky vytvorí hlásenie o búrke a flash news.",
     ],
   },
