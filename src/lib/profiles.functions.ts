@@ -104,25 +104,29 @@ export const updateProfile = createServerFn({ method: "POST" })
   .middleware([requireSupabaseAuth])
   .inputValidator((input) => profileFormSchema.parse(input))
   .handler(async ({ data, context }) => {
+    const changes = {
+      // Aktualizuj len polia, ktoré prišli v požiadavke – inak by čiastočné
+      // uloženie (napr. len obľúbené stanice) vymazalo meno či avatar.
+      ...(data.username === undefined ? {} : { username: data.username || null }),
+      ...(data.display_name === undefined ? {} : { display_name: data.display_name || null }),
+      ...(data.avatar_url === undefined ? {} : { avatar_url: data.avatar_url || null }),
+      ...(data.bio === undefined ? {} : { bio: data.bio || null }),
+      ...(data.favorite_places === undefined ? {} : { favorite_places: data.favorite_places }),
+      ...(data.favorite_stations === undefined ? {} : { favorite_stations: data.favorite_stations }),
+      ...(data.home_okres === undefined ? {} : { home_okres: data.home_okres }),
+      ...(data.notif_flash === undefined ? {} : { notif_flash: data.notif_flash }),
+      ...(data.notif_forecast === undefined ? {} : { notif_forecast: data.notif_forecast }),
+      ...(data.notif_article === undefined ? {} : { notif_article: data.notif_article }),
+      ...(data.notif_storm === undefined ? {} : { notif_storm: data.notif_storm }),
+      ...(data.notif_report === undefined ? {} : { notif_report: data.notif_report }),
+    };
+
     const { error } = await context.supabase
       .from("profiles")
-      .update({
-        // Aktualizuj len polia, ktoré prišli v požiadavke – inak by čiastočné
-        // uloženie (napr. len obľúbené stanice) vymazalo meno či avatar.
-        ...(data.username === undefined ? {} : { username: data.username || null }),
-        ...(data.display_name === undefined ? {} : { display_name: data.display_name || null }),
-        ...(data.avatar_url === undefined ? {} : { avatar_url: data.avatar_url || null }),
-        ...(data.bio === undefined ? {} : { bio: data.bio || null }),
-        ...(data.favorite_places ? { favorite_places: data.favorite_places } : {}),
-        ...(data.favorite_stations ? { favorite_stations: data.favorite_stations } : {}),
-        ...(data.home_okres === undefined ? {} : { home_okres: data.home_okres }),
-        ...(data.notif_flash === undefined ? {} : { notif_flash: data.notif_flash }),
-        ...(data.notif_forecast === undefined ? {} : { notif_forecast: data.notif_forecast }),
-        ...(data.notif_article === undefined ? {} : { notif_article: data.notif_article }),
-        ...(data.notif_storm === undefined ? {} : { notif_storm: data.notif_storm }),
-        ...(data.notif_report === undefined ? {} : { notif_report: data.notif_report }),
-      })
-      .eq("id", context.userId);
+      .upsert(
+        { id: context.userId, ...changes },
+        { onConflict: "id" },
+      );
 
     if (error) throw error;
     return { ok: true };
