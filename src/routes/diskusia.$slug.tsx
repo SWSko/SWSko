@@ -128,7 +128,7 @@ function TopicPage() {
                               <Reply className="h-3.5 w-3.5" /> Odpovedať
                             </button>
                           )}
-                          {uid === p.user_id && (
+                          {p.is_mine && (
                             <button onClick={() => del(p.id)} className="text-muted-foreground hover:text-destructive" title="Zmazať">
                               <Trash2 className="h-4 w-4" />
                             </button>
