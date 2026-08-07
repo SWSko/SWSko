@@ -192,6 +192,7 @@ const NAV_LINKS = [
   { to: "/aktuality", label: "Aktuality" },
   { to: "/encyklopedia", label: "SWSkopédia" },
   { to: "/diskusia", label: "Diskusia" },
+  { to: "/navod", label: "Návod" },
 ] as const;
 
 function SiteHeader() {
@@ -389,6 +390,7 @@ function SiteFooter() {
             <li><Link to="/aktuality" className="hover:text-foreground">Aktuality</Link></li>
             <li><Link to="/encyklopedia" className="hover:text-foreground">SWSkopédia</Link></li>
             <li><Link to="/diskusia" className="hover:text-foreground">Diskusia</Link></li>
+            <li><Link to="/navod" className="hover:text-foreground">Návod na použitie</Link></li>
           </ul>
         </div>
         <div>
