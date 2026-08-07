@@ -1,8 +1,9 @@
 import type { SupabaseClient } from "@supabase/supabase-js";
 import type { Database } from "@/integrations/supabase/types";
 import type { PushRow } from "@/lib/notifications.server";
+import { okresWithNeighbors, normalizeOkres } from "@/lib/okres-neighbors";
 
-export type PushKind = "flash" | "forecast" | "article" | "storm";
+export type PushKind = "flash" | "forecast" | "article" | "storm" | "report";
 
 type Admin = SupabaseClient<Database>;
 
@@ -11,21 +12,18 @@ const PREF_COLUMN: Record<PushKind, string> = {
   forecast: "notif_forecast",
   article: "notif_article",
   storm: "notif_storm",
+  report: "notif_report",
 };
 
-function normalize(s: string): string {
-  return s
-    .toLowerCase()
-    .normalize("NFD")
-    .replace(/[\u0300-\u036f]/g, "")
-    .trim();
-}
+const normalize = normalizeOkres;
 
 /**
  * Returns the push subscriptions that should receive a notification of the
  * given kind. Anonymous subscriptions get everything; signed-in users are
- * filtered by their profile switches, and storm alerts additionally by their
- * favourite districts (no favourites = every district).
+ * filtered by their profile switches. Location-bound alerts (storms and user
+ * reports) additionally match the user's home district *and every directly
+ * neighbouring district*; without a home district the favourite places are
+ * used, and without those the user receives alerts from everywhere.
  */
 export async function selectSubscribers(
   supabaseAdmin: Admin,
@@ -48,7 +46,7 @@ export async function selectSubscribers(
     const { data: profiles } = await supabaseAdmin
       .from("profiles")
       .select(
-        "id, favorite_places, notif_flash, notif_forecast, notif_article, notif_storm",
+        "id, favorite_places, home_okres, notif_flash, notif_forecast, notif_article, notif_storm, notif_report",
       )
       .in("id", userIds);
     for (const p of profiles ?? []) {
@@ -56,11 +54,14 @@ export async function selectSubscribers(
       const places = Array.isArray(row["favorite_places"])
         ? (row["favorite_places"] as { okres?: string }[])
         : [];
+      const home = typeof row["home_okres"] === "string" ? (row["home_okres"] as string) : "";
       prefs.set(p.id, {
         enabled: row[PREF_COLUMN[kind]] !== false,
-        okresy: places
-          .map((pl) => (typeof pl?.okres === "string" ? normalize(pl.okres) : ""))
-          .filter(Boolean),
+        okresy: home
+          ? okresWithNeighbors(home)
+          : places
+              .map((pl) => (typeof pl?.okres === "string" ? normalize(pl.okres) : ""))
+              .filter(Boolean),
       });
     }
   }
@@ -73,7 +74,7 @@ export async function selectSubscribers(
       const pref = prefs.get(s.user_id);
       if (!pref) return true;
       if (!pref.enabled) return false;
-      if (kind === "storm" && pref.okresy.length > 0 && target) {
+      if ((kind === "storm" || kind === "report") && pref.okresy.length > 0 && target) {
         return pref.okresy.includes(target);
       }
       return true;
