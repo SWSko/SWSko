@@ -59,17 +59,6 @@ function convexHull(points: [number, number][]): [number, number][] {
   return [...lower, ...upper];
 }
 
-/** 0 = sever, rastie po smere hodinových ručičiek */
-function bearingBetween(
-  from: { lat: number; lon: number },
-  to: { lat: number; lon: number },
-): number {
-  const dy = (to.lat - from.lat) * KM_PER_DEG_LAT;
-  const dx = (to.lon - from.lon) * kmPerDegLon((from.lat + to.lat) / 2);
-  const deg = (Math.atan2(dx, dy) * 180) / Math.PI;
-  return (deg + 360) % 360;
-}
-
 const COMPASS = ["S", "SV", "V", "JV", "J", "JZ", "Z", "SZ"];
 
 export function compassLabel(bearing: number): string {
