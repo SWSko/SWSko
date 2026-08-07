@@ -183,7 +183,7 @@ export async function renderLightningImage({
         cell.bearing != null
           ? `postupuje na ${compassLabel(cell.bearing)}`
           : "smer zatiaľ neurčený";
-      ctx.fillText(`${i + 1}. ${cell.count} výbojov · ${dir}`, 78, y);
+      ctx.fillText(`${i + 1}. ${cell.label ?? "neurčená oblasť"} · ${cell.count} výbojov · ${dir}`, 78, y);
       y += 36;
     }
   } else {
