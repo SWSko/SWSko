@@ -1,0 +1,71 @@
+import { Star } from "lucide-react";
+import type { StationReading } from "@/lib/observations.functions";
+
+const DIRS = ["S", "SV", "SV", "V", "JV", "JV", "J", "JZ", "JZ", "Z", "SZ", "SZ"];
+
+function dirLabel(deg: number): string {
+  return DIRS[Math.round(deg / 30) % 12]!;
+}
+
+function Metric({ label, value }: { label: string; value: string }) {
+  return (
+    <div className="rounded-md bg-background/50 px-2 py-1.5">
+      <p className="text-[11px] uppercase tracking-wide text-muted-foreground">{label}</p>
+      <p className="text-sm font-medium text-foreground">{value}</p>
+    </div>
+  );
+}
+
+/** Detailná kartička obľúbenej stanice so všetkými dostupnými veličinami. */
+export default function StationDetailCard({
+  r,
+  onToggle,
+}: {
+  r: StationReading;
+  onToggle: () => void;
+}) {
+  const metrics: Array<[string, string]> = [];
+  if (r.humidity != null) metrics.push(["Vlhkosť", `${r.humidity.toFixed(0)} %`]);
+  if (r.wind != null)
+    metrics.push([
+      "Vietor",
+      `${r.wind.toFixed(1)} m/s${r.windDir != null ? ` · ${dirLabel(r.windDir)}` : ""}`,
+    ]);
+  if (r.gust != null) metrics.push(["Nárazy", `${r.gust.toFixed(1)} m/s`]);
+  if (r.pressure != null) metrics.push(["Tlak", `${r.pressure.toFixed(0)} hPa`]);
+  if (r.rain != null) metrics.push(["Zrážky", `${r.rain.toFixed(1)} mm`]);
+  if (r.sunshine != null)
+    metrics.push(["Slnečno", r.sunshine >= 30 ? "jasno" : r.sunshine > 0 ? "polojasno" : "oblačno"]);
+  if (r.snow != null) metrics.push(["Sneh", `${r.snow.toFixed(0)} cm`]);
+
+  return (
+    <article className="rounded-lg border border-border bg-background/40 p-3">
+      <div className="mb-2 flex items-start justify-between gap-2">
+        <div>
+          <h3 className="text-sm font-semibold text-foreground">{r.name}</h3>
+          <p className="text-xs text-muted-foreground">{r.source}</p>
+        </div>
+        <div className="flex items-center gap-2">
+          <span className="text-lg font-bold text-foreground">{r.temp.toFixed(1)}°C</span>
+          <button
+            type="button"
+            onClick={onToggle}
+            aria-label={`Odstrániť ${r.name} z obľúbených`}
+            className="text-amber-400 hover:text-amber-300"
+          >
+            <Star className="h-4 w-4 fill-current" />
+          </button>
+        </div>
+      </div>
+      {metrics.length > 0 ? (
+        <div className="grid grid-cols-2 gap-2 sm:grid-cols-3">
+          {metrics.map(([l, v]) => (
+            <Metric key={l} label={l} value={v} />
+          ))}
+        </div>
+      ) : (
+        <p className="text-xs text-muted-foreground">Ďalšie veličiny nie sú dostupné.</p>
+      )}
+    </article>
+  );
+}
