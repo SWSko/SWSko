@@ -1,0 +1,2 @@
+ALTER TABLE public.profiles ADD COLUMN IF NOT EXISTS favorite_stations jsonb NOT NULL DEFAULT '[]'::jsonb;
+GRANT SELECT (favorite_stations), UPDATE (favorite_stations) ON public.profiles TO authenticated;
