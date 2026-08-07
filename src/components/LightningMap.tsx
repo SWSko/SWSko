@@ -214,11 +214,7 @@ export default function LightningMap() {
                     fillColor: cell.count >= STORM_THRESHOLD ? "#f59e0b" : "#eab308",
                     fillOpacity: 0.35,
                   }}
-                >
-                  <Tooltip permanent direction="center" opacity={1} className="cell-label">
-                    ⚡ {cell.label} · {cell.count} · {directionText(cell)}
-                  </Tooltip>
-                </MapPolygon>
+                />
               ) : (
                 <Circle
                   center={cell.center}
@@ -229,11 +225,7 @@ export default function LightningMap() {
                     fillColor: "#eab308",
                     fillOpacity: 0.3,
                   }}
-                >
-                  <Tooltip permanent direction="center" opacity={1} className="cell-label">
-                    ⚡ {cell.label} · {cell.count} · {directionText(cell)}
-                  </Tooltip>
-                </Circle>
+                />
               )}
             </Fragment>
           ))}
