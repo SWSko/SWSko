@@ -14,6 +14,7 @@ import { Route as RadarRouteImport } from './routes/radar'
 import { Route as PredpovedeRouteImport } from './routes/predpovede'
 import { Route as PodmienkyRouteImport } from './routes/podmienky'
 import { Route as PocasieRouteImport } from './routes/pocasie'
+import { Route as NavodRouteImport } from './routes/navod'
 import { Route as KontaktRouteImport } from './routes/kontakt'
 import { Route as HlaseniaRouteImport } from './routes/hlasenia'
 import { Route as GdprRouteImport } from './routes/gdpr'
@@ -70,6 +71,11 @@ const PodmienkyRoute = PodmienkyRouteImport.update({
 const PocasieRoute = PocasieRouteImport.update({
   id: '/pocasie',
   path: '/pocasie',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const NavodRoute = NavodRouteImport.update({
+  id: '/navod',
+  path: '/navod',
   getParentRoute: () => rootRouteImport,
 } as any)
 const KontaktRoute = KontaktRouteImport.update({
@@ -250,6 +256,7 @@ export interface FileRoutesByFullPath {
   '/gdpr': typeof GdprRoute
   '/hlasenia': typeof HlaseniaRoute
   '/kontakt': typeof KontaktRoute
+  '/navod': typeof NavodRoute
   '/pocasie': typeof PocasieRoute
   '/podmienky': typeof PodmienkyRoute
   '/predpovede': typeof PredpovedeRouteWithChildren
@@ -285,6 +292,7 @@ export interface FileRoutesByTo {
   '/gdpr': typeof GdprRoute
   '/hlasenia': typeof HlaseniaRoute
   '/kontakt': typeof KontaktRoute
+  '/navod': typeof NavodRoute
   '/pocasie': typeof PocasieRoute
   '/podmienky': typeof PodmienkyRoute
   '/radar': typeof RadarRoute
@@ -323,6 +331,7 @@ export interface FileRoutesById {
   '/gdpr': typeof GdprRoute
   '/hlasenia': typeof HlaseniaRoute
   '/kontakt': typeof KontaktRoute
+  '/navod': typeof NavodRoute
   '/pocasie': typeof PocasieRoute
   '/podmienky': typeof PodmienkyRoute
   '/predpovede': typeof PredpovedeRouteWithChildren
@@ -363,6 +372,7 @@ export interface FileRouteTypes {
     | '/gdpr'
     | '/hlasenia'
     | '/kontakt'
+    | '/navod'
     | '/pocasie'
     | '/podmienky'
     | '/predpovede'
@@ -398,6 +408,7 @@ export interface FileRouteTypes {
     | '/gdpr'
     | '/hlasenia'
     | '/kontakt'
+    | '/navod'
     | '/pocasie'
     | '/podmienky'
     | '/radar'
@@ -435,6 +446,7 @@ export interface FileRouteTypes {
     | '/gdpr'
     | '/hlasenia'
     | '/kontakt'
+    | '/navod'
     | '/pocasie'
     | '/podmienky'
     | '/predpovede'
@@ -475,6 +487,7 @@ export interface RootRouteChildren {
   GdprRoute: typeof GdprRoute
   HlaseniaRoute: typeof HlaseniaRoute
   KontaktRoute: typeof KontaktRoute
+  NavodRoute: typeof NavodRoute
   PocasieRoute: typeof PocasieRoute
   PodmienkyRoute: typeof PodmienkyRoute
   PredpovedeRoute: typeof PredpovedeRouteWithChildren
@@ -520,6 +533,13 @@ declare module '@tanstack/react-router' {
       path: '/pocasie'
       fullPath: '/pocasie'
       preLoaderRoute: typeof PocasieRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/navod': {
+      id: '/navod'
+      path: '/navod'
+      fullPath: '/navod'
+      preLoaderRoute: typeof NavodRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/kontakt': {
@@ -858,6 +878,7 @@ const rootRouteChildren: RootRouteChildren = {
   GdprRoute: GdprRoute,
   HlaseniaRoute: HlaseniaRoute,
   KontaktRoute: KontaktRoute,
+  NavodRoute: NavodRoute,
   PocasieRoute: PocasieRoute,
   PodmienkyRoute: PodmienkyRoute,
   PredpovedeRoute: PredpovedeRouteWithChildren,
