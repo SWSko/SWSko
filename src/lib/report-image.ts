@@ -203,7 +203,7 @@ export async function renderReportsImage(reports: Report[]): Promise<ReportImage
   const dominant = typeList[0];
 
   // ---- mapa ----
-  const mapBox = { x: 48, y: 172, w: W - 96, h: 500 };
+  const mapBox = { x: 48, y: 172, w: W - 96, h: 580 };
   ctx.fillStyle = PANEL;
   roundRect(ctx, mapBox.x, mapBox.y, mapBox.w, mapBox.h, 20);
   ctx.fill();
