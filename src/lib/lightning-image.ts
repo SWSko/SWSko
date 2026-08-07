@@ -133,26 +133,6 @@ export async function renderLightningImage({
     ctx.lineWidth = 2.5;
     ctx.stroke();
 
-    // šípka smeru
-    if (cell.arrowTo) {
-      const [fx, fy] = project(cell.center[1], cell.center[0]);
-      const [tx, ty] = project(cell.arrowTo[1], cell.arrowTo[0]);
-      ctx.strokeStyle = "#ffffff";
-      ctx.lineWidth = 3;
-      ctx.beginPath();
-      ctx.moveTo(fx, fy);
-      ctx.lineTo(tx, ty);
-      ctx.stroke();
-      const ang = Math.atan2(ty - fy, tx - fx);
-      ctx.beginPath();
-      ctx.moveTo(tx, ty);
-      ctx.lineTo(tx - 14 * Math.cos(ang - 0.4), ty - 14 * Math.sin(ang - 0.4));
-      ctx.lineTo(tx - 14 * Math.cos(ang + 0.4), ty - 14 * Math.sin(ang + 0.4));
-      ctx.closePath();
-      ctx.fillStyle = "#ffffff";
-      ctx.fill();
-    }
-
     // číslo bunky
     const [lx, ly] = project(cell.center[1], cell.center[0]);
     ctx.fillStyle = "#0b1220";
@@ -201,7 +181,7 @@ export async function renderLightningImage({
       ctx.fillStyle = TEXT;
       const dir =
         cell.bearing != null
-          ? `postupuje na ${compassLabel(cell.bearing)}${cell.speedKmh ? ` (~${Math.round(cell.speedKmh)} km/h)` : ""}`
+          ? `postupuje na ${compassLabel(cell.bearing)}`
           : "smer zatiaľ neurčený";
       ctx.fillText(`${i + 1}. ${cell.count} výbojov · ${dir}`, 78, y);
       y += 36;

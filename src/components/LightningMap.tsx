@@ -5,7 +5,6 @@ import {
   CircleMarker,
   Circle,
   Polygon as MapPolygon,
-  Polyline,
   Tooltip,
   useMap,
 } from "react-leaflet";
@@ -15,6 +14,8 @@ import type { Feature, FeatureCollection, Polygon as GeoPolygon, MultiPolygon } 
 import { Zap } from "lucide-react";
 import { useLightning, type Strike } from "@/hooks/useLightning";
 import { computeStormCells, directionText, compassLabel } from "@/lib/storm-cells";
+import { useRadarMotion } from "@/hooks/useRadarMotion";
+import { radarMotionAt } from "@/lib/radar-motion";
 import { useIsStaff } from "@/hooks/useIsStaff";
 import LightningImageExport from "@/components/LightningImageExport";
 
@@ -160,26 +161,16 @@ export default function LightningMap() {
     .sort((a, b) => b.count - a.count);
 
   // búrkové bunky (zhluky výbojov) + odhad smeru pohybu
-  const cells = useMemo(() => computeStormCells(recent), [recent]);
-
-  /** malá šípka na konci trajektórie */
-  function arrowHead(from: [number, number], to: [number, number]): [number, number][][] {
-    const dLat = to[0] - from[0];
-    const dLon = to[1] - from[1];
-    const len = Math.hypot(dLat, dLon) || 1;
-    const ux = dLat / len;
-    const uy = dLon / len;
-    const size = len * 0.22;
-    const wing = (angle: number): [number, number] => {
-      const ca = Math.cos(angle);
-      const sa = Math.sin(angle);
-      return [to[0] - size * (ux * ca - uy * sa), to[1] - size * (uy * ca + ux * sa)];
-    };
-    return [
-      [to, wing(0.45)],
-      [to, wing(-0.45)],
-    ];
-  }
+  const radarField = useRadarMotion(true);
+  const cells = useMemo(() => {
+    const base = computeStormCells(recent);
+    if (!radarField) return base;
+    // smer spresníme podľa pohybu zrážok z radaru
+    return base.map((cell) => {
+      const motion = radarMotionAt(radarField, cell.center[0], cell.center[1]);
+      return motion ? { ...cell, bearing: motion.bearing } : cell;
+    });
+  }, [recent, radarField]);
 
   return (
     <>
@@ -242,21 +233,6 @@ export default function LightningMap() {
                   </Tooltip>
                 </Circle>
               )}
-              {cell.arrowTo ? (
-                <>
-                  <Polyline
-                    positions={[cell.center, cell.arrowTo]}
-                    pathOptions={{ color: "#ffffff", weight: 3, opacity: 0.9 }}
-                  />
-                  {arrowHead(cell.center, cell.arrowTo).map((seg, i) => (
-                    <Polyline
-                      key={`${cell.id}-head-${i}`}
-                      positions={seg}
-                      pathOptions={{ color: "#ffffff", weight: 3, opacity: 0.9 }}
-                    />
-                  ))}
-                </>
-              ) : null}
             </Fragment>
           ))}
 
@@ -310,7 +286,6 @@ export default function LightningMap() {
                 {cell.bearing != null ? (
                   <>
                     postupuje na <span className="text-foreground">{compassLabel(cell.bearing)}</span>
-                    {cell.speedKmh ? ` (~${Math.round(cell.speedKmh)} km/h)` : ""}
                   </>
                 ) : (
                   "smer sa zatiaľ nedá určiť"
