@@ -16,6 +16,10 @@ export type StormCell = {
   /** smer pohybu v stupňoch (0 = na sever, 90 = na východ), null ak sa nedá určiť */
   bearing: number | null;
   lastTime: number;
+  /** výboje patriace do bunky (na určenie okresov) */
+  points: StrikePoint[];
+  /** pomenovanie bunky podľa okresov, napr. „Pezinok / Senec“ */
+  label?: string;
 };
 
 const CLUSTER_RADIUS_KM = 18;
@@ -156,6 +160,7 @@ export function computeStormCells(strikes: StrikePoint[], minCount = 3): StormCe
         radiusKm,
         bearing,
         lastTime: c.pts[c.pts.length - 1].time,
+        points: c.pts,
       };
     })
     .sort((a, b) => b.count - a.count);
