@@ -6,6 +6,7 @@ import {
   listReports,
   listReportsByOkres,
   createReport,
+  deleteReport,
   type Report,
 } from "@/lib/reports.functions";
 import { Button } from "@/components/ui/button";
@@ -13,9 +14,10 @@ import { Input } from "@/components/ui/input";
 import { Textarea } from "@/components/ui/textarea";
 import { Label } from "@/components/ui/label";
 import { toast } from "sonner";
-import { MapPin, Loader2, Send, Plus, RefreshCw } from "lucide-react";
+import { MapPin, Loader2, Send, Plus, RefreshCw, Trash2 } from "lucide-react";
 import ObecAutocomplete from "@/components/ObecAutocomplete";
 import { useCurrentUser } from "@/hooks/useCurrentUser";
+import { useIsStaff } from "@/hooks/useIsStaff";
 import { JAV_STYLE, JAV_TYPES, styleForJav } from "@/lib/jav-style";
 import { Filter } from "lucide-react";
 import {
@@ -394,6 +396,24 @@ function RecentList({
   onClear: () => void;
 }) {
   const [open, setOpen] = useState(false);
+  const { isStaff } = useIsStaff();
+  const qc = useQueryClient();
+  const removeFn = useServerFn(deleteReport);
+  const [deletingId, setDeletingId] = useState<string | null>(null);
+
+  const handleDelete = async (id: string) => {
+    if (!window.confirm("Naozaj zmazať toto hlásenie?")) return;
+    setDeletingId(id);
+    try {
+      await removeFn({ data: { id } });
+      await qc.invalidateQueries({ queryKey: ["reports"] });
+      toast.success("Hlásenie bolo zmazané.");
+    } catch {
+      toast.error("Hlásenie sa nepodarilo zmazať.");
+    } finally {
+      setDeletingId(null);
+    }
+  };
   return (
     <div className="rounded-xl border border-border bg-card/60 p-5 sm:p-6">
       <div className="mb-4 flex items-center justify-between gap-3">
@@ -490,8 +510,25 @@ function RecentList({
               {r.text_hlasenia && (
                 <p className="mt-1 text-muted-foreground">{r.text_hlasenia}</p>
               )}
-              <div className="mt-1 text-xs text-muted-foreground">
-                — {r.author_name ?? "Anonym"}
+              <div className="mt-1 flex items-center justify-between gap-2 text-xs text-muted-foreground">
+                <span>— {r.author_name ?? "Anonym"}</span>
+                {isStaff && (
+                  <Button
+                    type="button"
+                    variant="ghost"
+                    size="sm"
+                    className="h-7 px-2 text-destructive hover:bg-destructive/10 hover:text-destructive"
+                    disabled={deletingId === r.id}
+                    onClick={() => void handleDelete(r.id)}
+                  >
+                    {deletingId === r.id ? (
+                      <Loader2 className="h-3.5 w-3.5 animate-spin" />
+                    ) : (
+                      <Trash2 className="h-3.5 w-3.5" />
+                    )}
+                    <span className="ml-1">Zmazať</span>
+                  </Button>
+                )}
               </div>
             </li>
             );
