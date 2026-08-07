@@ -25,8 +25,9 @@ export const getPushPublicKey = createServerFn({ method: "GET" }).handler(
 
 export const listNotifications = createServerFn({ method: "GET" }).handler(
   async (): Promise<NotificationItem[]> => {
-    const { createPublicClient } = await import("@/lib/notifications-db.server");
-    const supabase = createPublicClient();
+    const { supabaseAdmin: supabase } = await import(
+      "@/integrations/supabase/client.server"
+    );
     const { data, error } = await supabase
       .from("notifications")
       .select("id, type, title, body, url, created_at")

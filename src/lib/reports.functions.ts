@@ -24,7 +24,7 @@ const reportSchema = z.object({
 export type Report = z.infer<typeof reportSchema>;
 
 export const listReports = createServerFn({ method: "GET" }).handler(async () => {
-  const supabase = createServerSupabaseClient();
+  const { supabaseAdmin: supabase } = await import("@/integrations/supabase/client.server");
   const cutoff = new Date(Date.now() - 45 * 60 * 1000).toISOString();
   const { data, error } = await supabase
     .from("reports")
@@ -37,7 +37,7 @@ export const listReports = createServerFn({ method: "GET" }).handler(async () =>
 });
 
 export const listReportsByOkres = createServerFn({ method: "GET" }).handler(async () => {
-  const supabase = createServerSupabaseClient();
+  const { supabaseAdmin: supabase } = await import("@/integrations/supabase/client.server");
   const cutoff = new Date(Date.now() - 45 * 60 * 1000).toISOString();
   const { data, error } = await supabase
     .from("reports")
