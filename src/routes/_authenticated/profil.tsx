@@ -195,6 +195,91 @@ function ProfilePage() {
           </CardContent>
         </Card>
 
+        <Card className="mt-6 border-border bg-surface">
+          <CardHeader>
+            <CardTitle className="text-xl text-foreground">Obľúbené mestá</CardTitle>
+          </CardHeader>
+          <CardContent className="space-y-4">
+            <p className="text-sm text-muted-foreground">
+              Vyber si až tri mestá. Upozornenia na búrky ti prídu do telefónu len
+              z okresov týchto miest. Ak nevyberieš žiadne, chodia zo všetkých.
+            </p>
+            <div className="flex flex-wrap gap-2">
+              {places.map((p) => (
+                <span
+                  key={`${p.name}-${p.okres}`}
+                  className="inline-flex items-center gap-2 rounded-full border border-border bg-background px-3 py-1 text-sm text-foreground"
+                >
+                  {p.name}
+                  <span className="text-xs text-muted-foreground">{p.okres}</span>
+                  <button
+                    type="button"
+                    aria-label={`Odstrániť ${p.name}`}
+                    onClick={() =>
+                      setPlaces((prev) => prev.filter((x) => x.name !== p.name || x.okres !== p.okres))
+                    }
+                    className="text-muted-foreground hover:text-destructive"
+                  >
+                    <XIcon className="h-3.5 w-3.5" />
+                  </button>
+                </span>
+              ))}
+              {places.length === 0 && (
+                <span className="text-sm text-muted-foreground">Zatiaľ žiadne mesto.</span>
+              )}
+            </div>
+            {places.length < 3 && (
+              <ObecAutocomplete
+                id="favorite-place"
+                value={placeInput}
+                onChange={setPlaceInput}
+                placeholder="Zadaj mesto alebo obec…"
+                onSelect={(obec) => {
+                  setPlaces((prev) =>
+                    prev.some((x) => x.name === obec.n && x.okres === obec.o) || prev.length >= 3
+                      ? prev
+                      : [...prev, { name: obec.n, okres: obec.o }],
+                  );
+                  setPlaceInput("");
+                }}
+              />
+            )}
+            <Button onClick={handleSubmit} disabled={saving} size="sm">
+              {saving ? <Loader2Icon className="mr-2 h-4 w-4 animate-spin" /> : <SaveIcon className="mr-2 h-4 w-4" />}
+              Uložiť
+            </Button>
+          </CardContent>
+        </Card>
+
+        <Card className="mt-6 border-border bg-surface">
+          <CardHeader>
+            <CardTitle className="text-xl text-foreground">Push upozornenia</CardTitle>
+          </CardHeader>
+          <CardContent className="space-y-4">
+            <p className="text-sm text-muted-foreground">
+              Nastav si, čo ti má chodiť do telefónu. Do zvončeka na stránke chodia
+              vždy všetky upozornenia.
+            </p>
+            {NOTIF_FIELDS.map((f) => (
+              <div key={f.key} className="flex items-center justify-between gap-4">
+                <div>
+                  <Label htmlFor={f.key}>{f.label}</Label>
+                  <p className="text-xs text-muted-foreground">{f.hint}</p>
+                </div>
+                <Switch
+                  id={f.key}
+                  checked={notif[f.key]}
+                  onCheckedChange={(v) => setNotif((n) => ({ ...n, [f.key]: v }))}
+                />
+              </div>
+            ))}
+            <Button onClick={handleSubmit} disabled={saving} size="sm">
+              {saving ? <Loader2Icon className="mr-2 h-4 w-4 animate-spin" /> : <SaveIcon className="mr-2 h-4 w-4" />}
+              Uložiť
+            </Button>
+          </CardContent>
+        </Card>
+
         <div className="mt-6">
           <Button variant="outline" onClick={handleSignOut} className="w-full sm:w-auto">
             <LogOutIcon className="mr-2 h-4 w-4" />
