@@ -100,6 +100,21 @@ export const unsubscribePush = createServerFn({ method: "POST" })
     return { ok: true };
   });
 
+/** Links an existing subscription to the signed-in user so preferences apply. */
+export const linkPushSubscription = createServerFn({ method: "POST" })
+  .middleware([requireSupabaseAuth])
+  .inputValidator((input: unknown) =>
+    z.object({ endpoint: z.string().url().max(1000) }).parse(input),
+  )
+  .handler(async ({ data, context }) => {
+    const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
+    await supabaseAdmin
+      .from("push_subscriptions")
+      .update({ user_id: context.userId })
+      .eq("endpoint", data.endpoint);
+    return { ok: true };
+  });
+
 /** Staff-only: stores a notification and pushes it to all subscribers. */
 export const publishNotification = createServerFn({ method: "POST" })
   .middleware([requireSupabaseAuth])
@@ -136,12 +151,9 @@ export const publishNotification = createServerFn({ method: "POST" })
       throw new Error("Upozornenie sa nepodarilo uložiť");
     }
 
-    const { data: subs } = await supabaseAdmin
-      .from("push_subscriptions")
-      .select("id, endpoint, p256dh, auth")
-      .limit(5000);
-
-    if (!subs || subs.length === 0) return { sent: 0 };
+    const { selectSubscribers } = await import("@/lib/push-targeting.server");
+    const subs = await selectSubscribers(supabaseAdmin, data.type);
+    if (subs.length === 0) return { sent: 0 };
 
     const { sendPushToAll } = await import("@/lib/notifications.server");
     const { sent, removed } = await sendPushToAll(subs, {

@@ -12,6 +12,18 @@ import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Loader2Icon, SaveIcon, LogOutIcon } from "lucide-react";
 import { ImageUpload } from "@/components/ImageUpload";
 import { toast } from "sonner";
+import { Switch } from "@/components/ui/switch";
+import ObecAutocomplete from "@/components/ObecAutocomplete";
+import { XIcon } from "lucide-react";
+import type { FavoritePlace } from "@/lib/profiles.functions";
+import { linkPushSubscription } from "@/lib/notifications.functions";
+
+const NOTIF_FIELDS = [
+  { key: "notif_flash", label: "Flash news", hint: "Krátke aktuálne správy" },
+  { key: "notif_forecast", label: "Predpovede", hint: "Nové predpovede počasia" },
+  { key: "notif_article", label: "Aktuality", hint: "Nové články" },
+  { key: "notif_storm", label: "Upozornenia na búrky", hint: "Automatická detekcia búrok" },
+] as const;
 
 export const Route = createFileRoute("/_authenticated/profil")({
   component: ProfilePage,
@@ -32,6 +44,7 @@ function ProfilePage() {
   const queryClient = useQueryClient();
   const fetchProfile = useServerFn(getProfile);
   const saveProfile = useServerFn(updateProfile);
+  const linkPush = useServerFn(linkPushSubscription);
 
   const { data: profile, isLoading } = useQuery({
     queryKey: ["profile"],
@@ -43,6 +56,14 @@ function ProfilePage() {
     display_name: profile?.display_name ?? "",
     avatar_url: profile?.avatar_url ?? "",
     bio: profile?.bio ?? "",
+  });
+  const [places, setPlaces] = useState<FavoritePlace[]>([]);
+  const [placeInput, setPlaceInput] = useState("");
+  const [notif, setNotif] = useState({
+    notif_flash: true,
+    notif_forecast: true,
+    notif_article: true,
+    notif_storm: true,
   });
   const [saving, setSaving] = useState(false);
   const [saved, setSaved] = useState(false);
@@ -56,14 +77,33 @@ function ProfilePage() {
       avatar_url: profile.avatar_url ?? "",
       bio: profile.bio ?? "",
     });
+    setPlaces(profile.favorite_places ?? []);
+    setNotif({
+      notif_flash: profile.notif_flash,
+      notif_forecast: profile.notif_forecast,
+      notif_article: profile.notif_article,
+      notif_storm: profile.notif_storm,
+    });
   }, [profile]);
 
-  async function handleSubmit(e: React.FormEvent) {
+  // Prepojí existujúci odber push správ s účtom, aby platili nastavenia nižšie.
+  useEffect(() => {
+    if (typeof window === "undefined") return;
+    if (!("serviceWorker" in navigator) || !("PushManager" in window)) return;
+    navigator.serviceWorker.ready
+      .then((reg) => reg.pushManager.getSubscription())
+      .then((sub) => {
+        if (sub) void linkPush({ data: { endpoint: sub.endpoint } }).catch(() => {});
+      })
+      .catch(() => {});
+  }, [linkPush]);
+
+  async function handleSubmit(e: { preventDefault: () => void }) {
     e.preventDefault();
     setSaving(true);
     setSaved(false);
     try {
-      await saveProfile({ data: form });
+      await saveProfile({ data: { ...form, favorite_places: places, ...notif } });
       await queryClient.invalidateQueries({ queryKey: ["profile"] });
       setSaved(true);
       toast.success("Profil bol uložený.");
@@ -152,6 +192,91 @@ function ProfilePage() {
                 )}
               </div>
             </form>
+          </CardContent>
+        </Card>
+
+        <Card className="mt-6 border-border bg-surface">
+          <CardHeader>
+            <CardTitle className="text-xl text-foreground">Obľúbené mestá</CardTitle>
+          </CardHeader>
+          <CardContent className="space-y-4">
+            <p className="text-sm text-muted-foreground">
+              Vyber si až tri mestá. Upozornenia na búrky ti prídu do telefónu len
+              z okresov týchto miest. Ak nevyberieš žiadne, chodia zo všetkých.
+            </p>
+            <div className="flex flex-wrap gap-2">
+              {places.map((p) => (
+                <span
+                  key={`${p.name}-${p.okres}`}
+                  className="inline-flex items-center gap-2 rounded-full border border-border bg-background px-3 py-1 text-sm text-foreground"
+                >
+                  {p.name}
+                  <span className="text-xs text-muted-foreground">{p.okres}</span>
+                  <button
+                    type="button"
+                    aria-label={`Odstrániť ${p.name}`}
+                    onClick={() =>
+                      setPlaces((prev) => prev.filter((x) => x.name !== p.name || x.okres !== p.okres))
+                    }
+                    className="text-muted-foreground hover:text-destructive"
+                  >
+                    <XIcon className="h-3.5 w-3.5" />
+                  </button>
+                </span>
+              ))}
+              {places.length === 0 && (
+                <span className="text-sm text-muted-foreground">Zatiaľ žiadne mesto.</span>
+              )}
+            </div>
+            {places.length < 3 && (
+              <ObecAutocomplete
+                id="favorite-place"
+                value={placeInput}
+                onChange={setPlaceInput}
+                placeholder="Zadaj mesto alebo obec…"
+                onSelect={(obec) => {
+                  setPlaces((prev) =>
+                    prev.some((x) => x.name === obec.n && x.okres === obec.o) || prev.length >= 3
+                      ? prev
+                      : [...prev, { name: obec.n, okres: obec.o }],
+                  );
+                  setPlaceInput("");
+                }}
+              />
+            )}
+            <Button onClick={handleSubmit} disabled={saving} size="sm">
+              {saving ? <Loader2Icon className="mr-2 h-4 w-4 animate-spin" /> : <SaveIcon className="mr-2 h-4 w-4" />}
+              Uložiť
+            </Button>
+          </CardContent>
+        </Card>
+
+        <Card className="mt-6 border-border bg-surface">
+          <CardHeader>
+            <CardTitle className="text-xl text-foreground">Push upozornenia</CardTitle>
+          </CardHeader>
+          <CardContent className="space-y-4">
+            <p className="text-sm text-muted-foreground">
+              Nastav si, čo ti má chodiť do telefónu. Do zvončeka na stránke chodia
+              vždy všetky upozornenia.
+            </p>
+            {NOTIF_FIELDS.map((f) => (
+              <div key={f.key} className="flex items-center justify-between gap-4">
+                <div>
+                  <Label htmlFor={f.key}>{f.label}</Label>
+                  <p className="text-xs text-muted-foreground">{f.hint}</p>
+                </div>
+                <Switch
+                  id={f.key}
+                  checked={notif[f.key]}
+                  onCheckedChange={(v) => setNotif((n) => ({ ...n, [f.key]: v }))}
+                />
+              </div>
+            ))}
+            <Button onClick={handleSubmit} disabled={saving} size="sm">
+              {saving ? <Loader2Icon className="mr-2 h-4 w-4 animate-spin" /> : <SaveIcon className="mr-2 h-4 w-4" />}
+              Uložiť
+            </Button>
           </CardContent>
         </Card>
 

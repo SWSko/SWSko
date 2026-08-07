@@ -387,9 +387,14 @@ export type Database = {
           bio: string | null
           created_at: string
           display_name: string | null
+          favorite_places: Json
           id: string
           legacy_data: Json | null
           legacy_password_hash: string | null
+          notif_article: boolean
+          notif_flash: boolean
+          notif_forecast: boolean
+          notif_storm: boolean
           old_id: number | null
           updated_at: string
           username: string | null
@@ -399,9 +404,14 @@ export type Database = {
           bio?: string | null
           created_at?: string
           display_name?: string | null
+          favorite_places?: Json
           id: string
           legacy_data?: Json | null
           legacy_password_hash?: string | null
+          notif_article?: boolean
+          notif_flash?: boolean
+          notif_forecast?: boolean
+          notif_storm?: boolean
           old_id?: number | null
           updated_at?: string
           username?: string | null
@@ -411,9 +421,14 @@ export type Database = {
           bio?: string | null
           created_at?: string
           display_name?: string | null
+          favorite_places?: Json
           id?: string
           legacy_data?: Json | null
           legacy_password_hash?: string | null
+          notif_article?: boolean
+          notif_flash?: boolean
+          notif_forecast?: boolean
+          notif_storm?: boolean
           old_id?: number | null
           updated_at?: string
           username?: string | null
@@ -428,6 +443,7 @@ export type Database = {
           id: string
           p256dh: string
           user_agent: string | null
+          user_id: string | null
         }
         Insert: {
           auth: string
@@ -436,6 +452,7 @@ export type Database = {
           id?: string
           p256dh: string
           user_agent?: string | null
+          user_id?: string | null
         }
         Update: {
           auth?: string
@@ -444,6 +461,7 @@ export type Database = {
           id?: string
           p256dh?: string
           user_agent?: string | null
+          user_id?: string | null
         }
         Relationships: []
       }

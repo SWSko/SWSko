@@ -15,6 +15,7 @@ import {
   subscribePush,
   unsubscribePush,
   deleteNotification,
+  linkPushSubscription,
   type NotificationItem,
 } from "@/lib/notifications.functions";
 import { useIsStaff } from "@/hooks/useIsStaff";
@@ -26,6 +27,7 @@ const TYPE_LABEL: Record<string, string> = {
   forecast: "Predpoveď",
   flash: "Flash news",
   article: "Aktualita",
+  storm: "Búrka",
 };
 
 function urlBase64ToUint8Array(base64String: string) {
@@ -54,6 +56,7 @@ export function NotificationBell() {
   const subscribe = useServerFn(subscribePush);
   const unsubscribe = useServerFn(unsubscribePush);
   const remove = useServerFn(deleteNotification);
+  const linkPush = useServerFn(linkPushSubscription);
   const queryClient = useQueryClient();
   const { isStaff } = useIsStaff();
 
@@ -166,6 +169,8 @@ export function NotificationBell() {
           auth: json.keys?.auth ?? "",
         },
       });
+      // ak je používateľ prihlásený, odber sa spáruje s jeho nastaveniami
+      await linkPush({ data: { endpoint: sub.endpoint } }).catch(() => {});
       setPushState("on");
       toast.success("Upozornenia zapnuté");
     } catch (err) {
