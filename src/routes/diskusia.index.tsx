@@ -6,6 +6,7 @@ import { Input } from "@/components/ui/input";
 import { Textarea } from "@/components/ui/textarea";
 import { MessageSquare, Plus } from "lucide-react";
 import { toast } from "sonner";
+import { listTopicPostCounts } from "@/lib/discussion.functions";
 
 export const Route = createFileRoute("/diskusia/")({
   head: () => ({
@@ -48,16 +49,8 @@ function DiscussionList() {
     setLoading(true);
     const { data } = await supabase.from("discussion_topics").select("*").order("created_at", { ascending: false });
     const rows = (data ?? []) as Topic[];
-    const counts = await Promise.all(
-      rows.map(async (t) => {
-        const { count } = await supabase
-          .from("discussion_posts")
-          .select("id", { count: "exact", head: true })
-          .eq("topic_id", t.id);
-        return { ...t, postCount: count ?? 0 };
-      })
-    );
-    setTopics(counts);
+    const counts = await listTopicPostCounts();
+    setTopics(rows.map((t) => ({ ...t, postCount: counts[t.id] ?? 0 })));
     setLoading(false);
   }
 

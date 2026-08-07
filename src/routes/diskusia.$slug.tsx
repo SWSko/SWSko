@@ -5,6 +5,7 @@ import { Button } from "@/components/ui/button";
 import { Textarea } from "@/components/ui/textarea";
 import { ArrowLeft, Trash2, Reply, X } from "lucide-react";
 import { toast } from "sonner";
+import { listTopicPosts } from "@/lib/discussion.functions";
 
 export const Route = createFileRoute("/diskusia/$slug")({
   head: ({ params }) => ({
@@ -20,7 +21,8 @@ export const Route = createFileRoute("/diskusia/$slug")({
 
 type Topic = { id: string; title: string; slug: string; description: string | null };
 type Post = {
-  id: string; topic_id: string; user_id: string; content: string; created_at: string; parent_id: string | null;
+  id: string; topic_id: string; content: string; created_at: string; parent_id: string | null;
+  author_name: string; is_mine: boolean;
   author?: string;
 };
 
@@ -39,22 +41,12 @@ function TopicPage() {
     const { data: t } = await supabase.from("discussion_topics").select("*").eq("slug", slug).maybeSingle();
     setTopic((t as Topic) ?? null);
     if (t) {
-      const { data: p } = await supabase
-        .from("discussion_posts")
-        .select("id, topic_id, user_id, content, created_at, parent_id")
-        .eq("topic_id", (t as Topic).id)
-        .order("created_at", { ascending: true });
-      const rows = (p ?? []) as Post[];
-      const ids = Array.from(new Set(rows.map(r => r.user_id)));
-      if (ids.length) {
-        const { data: profs } = await supabase
-          .from("profiles")
-          .select("id, display_name, username")
-          .in("id", ids);
-        const map = new Map((profs ?? []).map((x: { id: string; display_name: string | null; username: string | null }) => [x.id, x.display_name || x.username || "Používateľ"]));
-        rows.forEach(r => { r.author = map.get(r.user_id) || "Používateľ"; });
-      }
-      setPosts(rows);
+      const { data: session } = await supabase.auth.getSession();
+      const viewerId = session.session?.user?.id ?? null;
+      const rows = await listTopicPosts({
+        data: { topicId: (t as Topic).id, viewerId },
+      });
+      setPosts(rows.map((r) => ({ ...r, author: r.author_name })));
     }
     setLoading(false);
   }, [slug]);
@@ -136,7 +128,7 @@ function TopicPage() {
                               <Reply className="h-3.5 w-3.5" /> Odpovedať
                             </button>
                           )}
-                          {uid === p.user_id && (
+                          {p.is_mine && (
                             <button onClick={() => del(p.id)} className="text-muted-foreground hover:text-destructive" title="Zmazať">
                               <Trash2 className="h-4 w-4" />
                             </button>
