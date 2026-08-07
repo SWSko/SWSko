@@ -184,7 +184,15 @@ export async function detectStorms(supabaseAdmin: AdminClient): Promise<void> {
 
     try {
       const { selectSubscribers } = await import("./push-targeting.server");
-      const subs = await selectSubscribers(supabaseAdmin, "storm", okres);
+      // storm alerts are district-targeted, but the automatic flash news is a
+      // regular flash message — everyone who wants flash notifications gets it
+      const [stormSubs, flashSubs] = await Promise.all([
+        selectSubscribers(supabaseAdmin, "storm", okres),
+        selectSubscribers(supabaseAdmin, "flash"),
+      ]);
+      const byId = new Map<string, (typeof stormSubs)[number]>();
+      for (const s of [...stormSubs, ...flashSubs]) byId.set(s.id, s);
+      const subs = [...byId.values()];
       if (subs.length) {
         const { sendPushToAll } = await import("./notifications.server");
         const { removed } = await sendPushToAll(subs, { title, body, url: "/blesky" });
