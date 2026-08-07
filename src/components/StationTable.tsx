@@ -8,6 +8,18 @@ import { useFavoriteStations } from "@/hooks/useFavoriteStations";
 import StationDetailCard from "@/components/StationDetailCard";
 
 function tempClass(t: number): string {
+  return tempClassInner(t);
+}
+
+function norm(s: string): string {
+  return s
+    .toLowerCase()
+    .normalize("NFD")
+    .replace(/[\u0300-\u036f]/g, "")
+    .trim();
+}
+
+function tempClassInner(t: number): string {
   if (t <= 0) return "text-sky-400";
   if (t <= 10) return "text-cyan-400";
   if (t <= 18) return "text-emerald-400";
@@ -32,9 +44,9 @@ export default function StationTable() {
 
   const rows = useMemo(() => {
     const list = [...(data ?? [])].sort((a, b) => b.temp - a.temp);
-    const needle = q.trim().toLowerCase();
+    const needle = norm(q);
     return needle
-      ? list.filter((r) => r.name.toLowerCase().includes(needle))
+      ? list.filter((r) => norm(r.name).includes(needle))
       : list;
   }, [data, q]);
 
