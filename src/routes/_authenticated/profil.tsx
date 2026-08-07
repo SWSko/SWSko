@@ -29,6 +29,11 @@ const NOTIF_FIELDS = [
     label: "Hlásenia z okolia",
     hint: "Búrka, dážď a iné javy z tvojho a susedných okresov",
   },
+  {
+    key: "notif_storm_all",
+    label: "Búrky z celého Slovenska",
+    hint: "Inak dostávaš búrky len z tvojho a susedných okresov",
+  },
 ] as const;
 
 export const Route = createFileRoute("/_authenticated/profil")({
@@ -79,6 +84,7 @@ function ProfilePage() {
     notif_article: true,
     notif_storm: true,
     notif_report: true,
+    notif_storm_all: false,
   });
   const [saving, setSaving] = useState(false);
   const [saved, setSaved] = useState(false);
@@ -100,6 +106,7 @@ function ProfilePage() {
       notif_article: profile.notif_article,
       notif_storm: profile.notif_storm,
       notif_report: profile.notif_report,
+      notif_storm_all: profile.notif_storm_all,
     });
   }, [profile]);
 
