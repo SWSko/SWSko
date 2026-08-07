@@ -29,6 +29,7 @@ import {
 } from "@/components/ui/dialog";
 
 const ReportsMap = lazy(() => import("@/components/ReportsMap"));
+const ReportsImageExport = lazy(() => import("@/components/ReportsImageExport"));
 
 const reportsQuery = (fetcher: () => Promise<Report[]>) =>
   queryOptions({ queryKey: ["reports", "list"], queryFn: fetcher });
@@ -83,6 +84,7 @@ function ReportsPage() {
   const listFn = useServerFn(listReports);
   const countsFn = useServerFn(listReportsByOkres);
   const qcTop = useQueryClient();
+  const { isStaff: isStaffTop } = useIsStaff();
   const { data: reports, dataUpdatedAt, isFetching } = useSuspenseQuery({
     ...reportsQuery(() => listFn()),
     refetchInterval: 5 * 60_000,
@@ -129,6 +131,14 @@ function ReportsPage() {
           </p>
         </div>
         <div className="ml-auto flex shrink-0 flex-col items-end gap-1">
+          <div className="flex flex-wrap items-center justify-end gap-2">
+          {isStaffTop ? (
+            <ClientOnly fallback={null}>
+              <Suspense fallback={null}>
+                <ReportsImageExport reports={filtered} />
+              </Suspense>
+            </ClientOnly>
+          ) : null}
           <Button
             variant="outline"
             size="sm"
@@ -144,6 +154,7 @@ function ReportsPage() {
             )}
             Obnoviť
           </Button>
+          </div>
           <span className="text-[11px] text-muted-foreground">
             Aktualizované{" "}
             {new Date(dataUpdatedAt).toLocaleTimeString("sk-SK", {
