@@ -100,6 +100,21 @@ export const unsubscribePush = createServerFn({ method: "POST" })
     return { ok: true };
   });
 
+/** Links an existing subscription to the signed-in user so preferences apply. */
+export const linkPushSubscription = createServerFn({ method: "POST" })
+  .middleware([requireSupabaseAuth])
+  .inputValidator((input: unknown) =>
+    z.object({ endpoint: z.string().url().max(1000) }).parse(input),
+  )
+  .handler(async ({ data, context }) => {
+    const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
+    await supabaseAdmin
+      .from("push_subscriptions")
+      .update({ user_id: context.userId })
+      .eq("endpoint", data.endpoint);
+    return { ok: true };
+  });
+
 /** Staff-only: stores a notification and pushes it to all subscribers. */
 export const publishNotification = createServerFn({ method: "POST" })
   .middleware([requireSupabaseAuth])
