@@ -171,5 +171,29 @@ export async function detectStorms(supabaseAdmin: AdminClient): Promise<void> {
       expires_at: new Date(Date.now() + 45 * 60 * 1000).toISOString(),
     });
     if (flashError) throw new Error(`Automatic flash news insert failed for ${okres}: ${flashError.message}`);
+
+    // bell entry for everyone + targeted push for users who follow this district
+    const title = `Búrka v okrese ${okres}`;
+    const body = `${info.count} výbojov za posledných 15 minút.`;
+    await supabaseAdmin.from("notifications").insert({
+      type: "storm",
+      title,
+      body,
+      url: "/blesky",
+    });
+
+    try {
+      const { selectSubscribers } = await import("./push-targeting.server");
+      const subs = await selectSubscribers(supabaseAdmin, "storm", okres);
+      if (subs.length) {
+        const { sendPushToAll } = await import("./notifications.server");
+        const { removed } = await sendPushToAll(subs, { title, body, url: "/blesky" });
+        if (removed.length) {
+          await supabaseAdmin.from("push_subscriptions").delete().in("id", removed);
+        }
+      }
+    } catch (pushError) {
+      console.error("storm push failed", pushError);
+    }
   }
 }
