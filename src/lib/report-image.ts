@@ -13,7 +13,7 @@ const BASE_DISTRICT = "#243244";
 const TEXT = "#e6edf7";
 const MUTED = "#93a4bd";
 
-function normalize(s: string): string {
+export function normalize(s: string): string {
   return s
     .toLowerCase()
     .normalize("NFD")
@@ -22,7 +22,7 @@ function normalize(s: string): string {
     .trim();
 }
 
-function loadImage(src: string): Promise<HTMLImageElement | null> {
+export function loadImage(src: string): Promise<HTMLImageElement | null> {
   return new Promise((resolve) => {
     const img = new Image();
     img.crossOrigin = "anonymous";
@@ -32,7 +32,7 @@ function loadImage(src: string): Promise<HTMLImageElement | null> {
   });
 }
 
-function roundRect(
+export function roundRect(
   ctx: CanvasRenderingContext2D,
   x: number,
   y: number,
@@ -49,16 +49,16 @@ function roundRect(
   ctx.closePath();
 }
 
-function polygonsOf(feature: Feature): Position[][] {
+export function polygonsOf(feature: Feature): Position[][] {
   const g = feature.geometry;
   if (g.type === "Polygon") return g.coordinates as Position[][];
   if (g.type === "MultiPolygon") return (g.coordinates as Position[][][]).flat();
   return [];
 }
 
-type Projection = (lon: number, lat: number) => [number, number];
+export type Projection = (lon: number, lat: number) => [number, number];
 
-function makeProjection(
+export function makeProjection(
   geo: FeatureCollection,
   box: { x: number; y: number; w: number; h: number },
 ): Projection {
