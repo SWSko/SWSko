@@ -142,6 +142,35 @@ export const createReport = createServerFn({ method: "POST" })
       .select("id")
       .single();
     if (error) throw new Error(error.message);
+
+    // Upozorni používateľov z daného okresu a z priamo susediacich okresov.
+    if (values.okres) {
+      try {
+        const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
+        const title = `${values.typ_javu} v okrese ${values.okres}`;
+        const body = values.lokalita
+          ? `Nahlásené v lokalite ${values.lokalita}.`
+          : "Nové hlásenie od používateľa.";
+        await supabaseAdmin.from("notifications").insert({
+          type: "report",
+          title,
+          body,
+          url: "/hlasenia",
+        });
+        const { selectSubscribers } = await import("@/lib/push-targeting.server");
+        const subs = await selectSubscribers(supabaseAdmin, "report", values.okres);
+        if (subs.length) {
+          const { sendPushToAll } = await import("@/lib/notifications.server");
+          const { removed } = await sendPushToAll(subs, { title, body, url: "/hlasenia" });
+          if (removed.length) {
+            await supabaseAdmin.from("push_subscriptions").delete().in("id", removed);
+          }
+        }
+      } catch (notifyError) {
+        console.error("report notification failed", notifyError);
+      }
+    }
+
     return row;
   });
 
