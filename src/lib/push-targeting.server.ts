@@ -39,14 +39,14 @@ export async function selectSubscribers(
   const userIds = [...new Set(subs.map((s) => s.user_id).filter(Boolean))] as string[];
   const prefs = new Map<
     string,
-    { enabled: boolean; okresy: string[] }
+    { enabled: boolean; okresy: string[]; allOkresy: boolean }
   >();
 
   if (userIds.length) {
     const { data: profiles } = await supabaseAdmin
       .from("profiles")
       .select(
-        "id, favorite_places, home_okres, notif_flash, notif_forecast, notif_article, notif_storm, notif_report",
+        "id, favorite_places, home_okres, notif_flash, notif_forecast, notif_article, notif_storm, notif_report, notif_storm_all",
       )
       .in("id", userIds);
     for (const p of profiles ?? []) {
@@ -57,6 +57,7 @@ export async function selectSubscribers(
       const home = typeof row["home_okres"] === "string" ? (row["home_okres"] as string) : "";
       prefs.set(p.id, {
         enabled: row[PREF_COLUMN[kind]] !== false,
+        allOkresy: row["notif_storm_all"] === true,
         okresy: home
           ? okresWithNeighbors(home)
           : places
@@ -75,6 +76,8 @@ export async function selectSubscribers(
       if (!pref) return true;
       if (!pref.enabled) return false;
       if ((kind === "storm" || kind === "report") && pref.okresy.length > 0 && target) {
+        // "Búrky z celého Slovenska" obchádza okresový filter, ale len pre búrky
+        if (kind === "storm" && pref.allOkresy) return true;
         return pref.okresy.includes(target);
       }
       return true;

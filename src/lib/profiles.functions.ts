@@ -23,6 +23,7 @@ const profileSchema = z.object({
   notif_article: z.boolean().default(true),
   notif_storm: z.boolean().default(true),
   notif_report: z.boolean().default(true),
+  notif_storm_all: z.boolean().default(false),
 });
 
 export const getProfile = createServerFn({ method: "GET" })
@@ -31,7 +32,7 @@ export const getProfile = createServerFn({ method: "GET" })
     const { data, error } = await context.supabase
       .from("profiles")
       .select(
-        "id, username, display_name, avatar_url, bio, created_at, favorite_places, favorite_stations, home_okres, notif_flash, notif_forecast, notif_article, notif_storm, notif_report",
+        "id, username, display_name, avatar_url, bio, created_at, favorite_places, favorite_stations, home_okres, notif_flash, notif_forecast, notif_article, notif_storm, notif_report, notif_storm_all",
       )
       .eq("id", context.userId)
       .maybeSingle();
@@ -64,6 +65,7 @@ export const getProfile = createServerFn({ method: "GET" })
         notif_article: true,
         notif_storm: true,
         notif_report: true,
+        notif_storm_all: false,
       },
     );
   });
@@ -98,6 +100,7 @@ const profileFormSchema = z.object({
   notif_article: z.boolean().optional(),
   notif_storm: z.boolean().optional(),
   notif_report: z.boolean().optional(),
+  notif_storm_all: z.boolean().optional(),
 });
 
 export const updateProfile = createServerFn({ method: "POST" })
@@ -119,6 +122,7 @@ export const updateProfile = createServerFn({ method: "POST" })
       ...(data.notif_article === undefined ? {} : { notif_article: data.notif_article }),
       ...(data.notif_storm === undefined ? {} : { notif_storm: data.notif_storm }),
       ...(data.notif_report === undefined ? {} : { notif_report: data.notif_report }),
+      ...(data.notif_storm_all === undefined ? {} : { notif_storm_all: data.notif_storm_all }),
     };
 
     const { error } = await context.supabase

@@ -1,0 +1,1 @@
+ALTER TABLE public.profiles ADD COLUMN IF NOT EXISTS notif_storm_all boolean NOT NULL DEFAULT false;
