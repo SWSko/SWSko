@@ -143,13 +143,6 @@ export type Database = {
             referencedColumns: ["id"]
           },
           {
-            foreignKeyName: "discussion_posts_parent_id_fkey"
-            columns: ["parent_id"]
-            isOneToOne: false
-            referencedRelation: "discussion_posts_public"
-            referencedColumns: ["id"]
-          },
-          {
             foreignKeyName: "discussion_posts_topic_id_fkey"
             columns: ["topic_id"]
             isOneToOne: false
@@ -537,39 +530,7 @@ export type Database = {
       }
     }
     Views: {
-      discussion_posts_public: {
-        Row: {
-          author_name: string | null
-          content: string | null
-          created_at: string | null
-          id: string | null
-          parent_id: string | null
-          topic_id: string | null
-        }
-        Relationships: [
-          {
-            foreignKeyName: "discussion_posts_parent_id_fkey"
-            columns: ["parent_id"]
-            isOneToOne: false
-            referencedRelation: "discussion_posts"
-            referencedColumns: ["id"]
-          },
-          {
-            foreignKeyName: "discussion_posts_parent_id_fkey"
-            columns: ["parent_id"]
-            isOneToOne: false
-            referencedRelation: "discussion_posts_public"
-            referencedColumns: ["id"]
-          },
-          {
-            foreignKeyName: "discussion_posts_topic_id_fkey"
-            columns: ["topic_id"]
-            isOneToOne: false
-            referencedRelation: "discussion_topics"
-            referencedColumns: ["id"]
-          },
-        ]
-      }
+      [_ in never]: never
     }
     Functions: {
       has_role: {
