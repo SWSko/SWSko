@@ -48,7 +48,14 @@ function ProfilePage() {
 
   const { data: profile, isLoading } = useQuery({
     queryKey: ["profile"],
-    queryFn: () => fetchProfile(),
+    queryFn: async () => {
+      // Token môže byť po obnove stránky k dispozícii až o chvíľu.
+      const { data } = await supabase.auth.getSession();
+      if (!data.session?.access_token) throw new Error("Čakám na prihlásenie…");
+      return fetchProfile();
+    },
+    retry: 3,
+    retryDelay: 300,
   });
 
   const [form, setForm] = useState({
