@@ -38,7 +38,11 @@ function TopicPage() {
 
   const load = useCallback(async () => {
     setLoading(true);
-    const { data: t } = await supabase.from("discussion_topics").select("*").eq("slug", slug).maybeSingle();
+    const { data: t } = await supabase
+      .from("discussion_topics")
+      .select("id, title, slug, description, created_at")
+      .eq("slug", slug)
+      .maybeSingle();
     setTopic((t as Topic) ?? null);
     if (t) {
       const { data: session } = await supabase.auth.getSession();
