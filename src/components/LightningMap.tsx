@@ -13,7 +13,7 @@ import "leaflet/dist/leaflet.css";
 import type { Feature, FeatureCollection, Polygon as GeoPolygon, MultiPolygon } from "geojson";
 import { Zap } from "lucide-react";
 import { useLightning, type Strike } from "@/hooks/useLightning";
-import { computeStormCells, directionText, compassLabel, cellLabel } from "@/lib/storm-cells";
+import { computeStormCells, compassLabel, cellLabel } from "@/lib/storm-cells";
 import { useRadarMotion } from "@/hooks/useRadarMotion";
 import { radarMotionAt } from "@/lib/radar-motion";
 import { useIsStaff } from "@/hooks/useIsStaff";
