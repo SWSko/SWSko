@@ -45,6 +45,24 @@ const METAR_STATIONS: Record<string, string> = {
 };
 
 const SHMU_PATH = "/meteorology/climate/now/data";
+
+type ShmuRow = {
+  ind_kli?: number;
+  minuta?: string;
+  t?: number | null;
+  tlak?: number | null;
+  vlh_rel?: number | null;
+  vie_pr_rych?: number | null;
+  vie_max_rych?: number | null;
+  vie_pr_smer?: number | null;
+  zra_uhrn?: number | null;
+  sln_trv?: number | null;
+  sneh_pokr?: number | null;
+};
+
+function num(v: unknown): number | null {
+  return typeof v === "number" && Number.isFinite(v) ? v : null;
+}
 // niektoré runtimy neakceptujú neúplný certifikačný reťazec SHMÚ – skúšame oba protokoly
 const SHMU_HOSTS = [
   "https://opendata.shmu.sk",
