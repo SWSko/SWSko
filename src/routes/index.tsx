@@ -2,6 +2,7 @@ import { createFileRoute, Link } from "@tanstack/react-router";
 import { ArrowRight } from "lucide-react";
 import FlashNews from "@/components/FlashNews";
 import TempExtremes from "@/components/TempExtremes";
+import HomeFavoriteStations from "@/components/HomeFavoriteStations";
 
 export const Route = createFileRoute("/")({
   head: () => ({
@@ -63,6 +64,7 @@ function Home() {
       </section>
 
       <FlashNews />
+      <HomeFavoriteStations />
       <TempExtremes />
     </>
   );
