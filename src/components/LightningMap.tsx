@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useMemo, useState } from "react";
+import { Fragment, useCallback, useEffect, useMemo, useState } from "react";
 import {
   MapContainer,
   GeoJSON,
@@ -211,7 +211,7 @@ export default function LightningMap() {
           ) : null}
 
           {cells.map((cell) => (
-            <div key={cell.id} style={{ display: "contents" }}>
+            <Fragment key={cell.id}>
               {cell.hull.length >= 3 ? (
                 <MapPolygon
                   positions={cell.hull}
@@ -257,7 +257,7 @@ export default function LightningMap() {
                   ))}
                 </>
               ) : null}
-            </div>
+            </Fragment>
           ))}
 
           {recent.map((s: Strike) => {
