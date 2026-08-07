@@ -76,6 +76,8 @@ export async function selectSubscribers(
       if (!pref) return true;
       if (!pref.enabled) return false;
       if ((kind === "storm" || kind === "report") && pref.okresy.length > 0 && target) {
+        // "Búrky z celého Slovenska" obchádza okresový filter, ale len pre búrky
+        if (kind === "storm" && pref.allOkresy) return true;
         return pref.okresy.includes(target);
       }
       return true;
