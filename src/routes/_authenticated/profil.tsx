@@ -98,7 +98,7 @@ function ProfilePage() {
       .catch(() => {});
   }, [linkPush]);
 
-  async function handleSubmit(e: React.FormEvent) {
+  async function handleSubmit(e: { preventDefault: () => void }) {
     e.preventDefault();
     setSaving(true);
     setSaved(false);
