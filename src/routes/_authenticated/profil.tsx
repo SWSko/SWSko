@@ -12,6 +12,18 @@ import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Loader2Icon, SaveIcon, LogOutIcon } from "lucide-react";
 import { ImageUpload } from "@/components/ImageUpload";
 import { toast } from "sonner";
+import { Switch } from "@/components/ui/switch";
+import ObecAutocomplete from "@/components/ObecAutocomplete";
+import { XIcon } from "lucide-react";
+import type { FavoritePlace } from "@/lib/profiles.functions";
+import { linkPushSubscription } from "@/lib/notifications.functions";
+
+const NOTIF_FIELDS = [
+  { key: "notif_flash", label: "Flash news", hint: "Krátke aktuálne správy" },
+  { key: "notif_forecast", label: "Predpovede", hint: "Nové predpovede počasia" },
+  { key: "notif_article", label: "Aktuality", hint: "Nové články" },
+  { key: "notif_storm", label: "Upozornenia na búrky", hint: "Automatická detekcia búrok" },
+] as const;
 
 export const Route = createFileRoute("/_authenticated/profil")({
   component: ProfilePage,
@@ -32,6 +44,7 @@ function ProfilePage() {
   const queryClient = useQueryClient();
   const fetchProfile = useServerFn(getProfile);
   const saveProfile = useServerFn(updateProfile);
+  const linkPush = useServerFn(linkPushSubscription);
 
   const { data: profile, isLoading } = useQuery({
     queryKey: ["profile"],
@@ -43,6 +56,14 @@ function ProfilePage() {
     display_name: profile?.display_name ?? "",
     avatar_url: profile?.avatar_url ?? "",
     bio: profile?.bio ?? "",
+  });
+  const [places, setPlaces] = useState<FavoritePlace[]>([]);
+  const [placeInput, setPlaceInput] = useState("");
+  const [notif, setNotif] = useState({
+    notif_flash: true,
+    notif_forecast: true,
+    notif_article: true,
+    notif_storm: true,
   });
   const [saving, setSaving] = useState(false);
   const [saved, setSaved] = useState(false);
@@ -56,14 +77,33 @@ function ProfilePage() {
       avatar_url: profile.avatar_url ?? "",
       bio: profile.bio ?? "",
     });
+    setPlaces(profile.favorite_places ?? []);
+    setNotif({
+      notif_flash: profile.notif_flash,
+      notif_forecast: profile.notif_forecast,
+      notif_article: profile.notif_article,
+      notif_storm: profile.notif_storm,
+    });
   }, [profile]);
+
+  // Prepojí existujúci odber push správ s účtom, aby platili nastavenia nižšie.
+  useEffect(() => {
+    if (typeof window === "undefined") return;
+    if (!("serviceWorker" in navigator) || !("PushManager" in window)) return;
+    navigator.serviceWorker.ready
+      .then((reg) => reg.pushManager.getSubscription())
+      .then((sub) => {
+        if (sub) void linkPush({ data: { endpoint: sub.endpoint } }).catch(() => {});
+      })
+      .catch(() => {});
+  }, [linkPush]);
 
   async function handleSubmit(e: React.FormEvent) {
     e.preventDefault();
     setSaving(true);
     setSaved(false);
     try {
-      await saveProfile({ data: form });
+      await saveProfile({ data: { ...form, favorite_places: places, ...notif } });
       await queryClient.invalidateQueries({ queryKey: ["profile"] });
       setSaved(true);
       toast.success("Profil bol uložený.");
