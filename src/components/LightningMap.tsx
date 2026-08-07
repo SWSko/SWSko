@@ -13,7 +13,7 @@ import "leaflet/dist/leaflet.css";
 import type { Feature, FeatureCollection, Polygon as GeoPolygon, MultiPolygon } from "geojson";
 import { Zap } from "lucide-react";
 import { useLightning, type Strike } from "@/hooks/useLightning";
-import { computeStormCells, compassLabel, cellLabel } from "@/lib/storm-cells";
+import { computeStormCells, compassLabel, cellLabel, combineBearings } from "@/lib/storm-cells";
 import { useRadarMotion } from "@/hooks/useRadarMotion";
 import { radarMotionAt } from "@/lib/radar-motion";
 import { useIsStaff } from "@/hooks/useIsStaff";
@@ -168,7 +168,7 @@ export default function LightningMap() {
       const motion = radarField ? radarMotionAt(radarField, cell.center[0], cell.center[1]) : null;
       return {
         ...cell,
-        bearing: motion ? motion.bearing : cell.bearing,
+        bearing: combineBearings(motion?.bearing ?? null, cell.bearing),
         label: cellLabel(cell, resolveOkres),
       };
     });
