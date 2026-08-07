@@ -1,6 +1,7 @@
 import { useQuery } from "@tanstack/react-query";
 import { useServerFn } from "@tanstack/react-start";
 import { Radio } from "lucide-react";
+import { useState } from "react";
 import { listActiveFlashNews } from "@/lib/flash-news.functions";
 
 const TONE: Record<string, string> = {
@@ -17,6 +18,7 @@ const DOT: Record<string, string> = {
 
 export default function FlashNews() {
   const fetchNews = useServerFn(listActiveFlashNews);
+  const [showAll, setShowAll] = useState(false);
   const { data } = useQuery({
     queryKey: ["flash-news"],
     queryFn: () => fetchNews(),
@@ -28,6 +30,8 @@ export default function FlashNews() {
 
   if (!data || data.length === 0) return null;
 
+  const visible = showAll ? data : data.slice(0, 3);
+
   return (
     <section className="mx-auto w-full max-w-7xl px-4 pt-10 sm:px-6">
       <div className="mb-3 flex items-center gap-2">
@@ -37,7 +41,7 @@ export default function FlashNews() {
         </h2>
       </div>
       <ul className="space-y-2">
-        {data.map((n) => (
+        {visible.map((n) => (
           <li
             key={n.id}
             className={`flex items-start gap-3 rounded-lg border px-4 py-3 text-sm ${TONE[n.severity] ?? TONE["info"]}`}
@@ -55,6 +59,15 @@ export default function FlashNews() {
           </li>
         ))}
       </ul>
+      {data.length > 3 && (
+        <button
+          type="button"
+          onClick={() => setShowAll((v) => !v)}
+          className="mt-3 rounded-lg border border-border px-4 py-2 text-xs font-medium text-muted-foreground transition-colors hover:bg-muted/40 hover:text-foreground"
+        >
+          {showAll ? "Zobraziť menej" : `Zobraziť všetky (${data.length})`}
+        </button>
+      )}
     </section>
   );
 }
