@@ -16,6 +16,10 @@ export type StormCell = {
   /** smer pohybu v stupňoch (0 = na sever, 90 = na východ), null ak sa nedá určiť */
   bearing: number | null;
   lastTime: number;
+  /** výboje patriace do bunky (na určenie okresov) */
+  points: StrikePoint[];
+  /** pomenovanie bunky podľa okresov, napr. „Pezinok / Senec“ */
+  label?: string;
 };
 
 const CLUSTER_RADIUS_KM = 18;
@@ -65,6 +69,27 @@ export function compassLabel(bearing: number): string {
 export function directionText(cell: StormCell): string {
   if (cell.bearing == null) return "smer sa zatiaľ nedá určiť";
   return `postupuje na ${compassLabel(cell.bearing)}`;
+}
+
+/**
+ * Pomenuje bunku podľa okresov, v ktorých sa výboje vyskytujú
+ * (max. 2 najzasiahnutejšie + počet ďalších).
+ */
+export function cellLabel(
+  cell: StormCell,
+  resolveOkres: (lat: number, lon: number) => string | null,
+): string {
+  const tally = new Map<string, number>();
+  for (const p of cell.points) {
+    const okres = resolveOkres(p.lat, p.lon);
+    if (!okres) continue;
+    tally.set(okres, (tally.get(okres) ?? 0) + 1);
+  }
+  const ranked = [...tally.entries()].sort((a, b) => b[1] - a[1]).map(([name]) => name);
+  if (!ranked.length) return "neurčená oblasť";
+  const shown = ranked.slice(0, 2).join(" / ");
+  const rest = ranked.length - 2;
+  return rest > 0 ? `${shown} +${rest}` : shown;
 }
 
 /**
@@ -156,6 +181,7 @@ export function computeStormCells(strikes: StrikePoint[], minCount = 3): StormCe
         radiusKm,
         bearing,
         lastTime: c.pts[c.pts.length - 1].time,
+        points: c.pts,
       };
     })
     .sort((a, b) => b.count - a.count);
