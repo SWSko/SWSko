@@ -47,7 +47,10 @@ function DiscussionList() {
 
   async function load() {
     setLoading(true);
-    const { data } = await supabase.from("discussion_topics").select("*").order("created_at", { ascending: false });
+    const { data } = await supabase
+      .from("discussion_topics")
+      .select("id, title, slug, description, created_at")
+      .order("created_at", { ascending: false });
     const rows = (data ?? []) as Topic[];
     const counts = await listTopicPostCounts();
     setTopics(rows.map((t) => ({ ...t, postCount: counts[t.id] ?? 0 })));
