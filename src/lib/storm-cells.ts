@@ -145,22 +145,24 @@ export function computeStormCells(strikes: StrikePoint[], minCount = 3): StormCe
             })
           : [];
 
-      // smer pohybu: ťažisko staršej vs. novšej polovice
+      // smer pohybu z posledných 10 výbojov (lineárna regresia polohy v čase)
       let bearing: number | null = null;
-      if (c.pts.length >= 6) {
-        // lineárna regresia polohy v čase → rýchlosť posunu bunky
-        const n = c.pts.length;
-        const meanT = c.pts.reduce((s, p) => s + p.time, 0) / n;
+      const recentPts = c.pts.slice(-10);
+      if (recentPts.length >= 6) {
+        const n = recentPts.length;
+        const meanT = recentPts.reduce((s, p) => s + p.time, 0) / n;
+        const meanLat = recentPts.reduce((s, p) => s + p.lat, 0) / n;
+        const meanLon = recentPts.reduce((s, p) => s + p.lon, 0) / n;
         let stt = 0;
         let sLat = 0;
         let sLon = 0;
-        for (const p of c.pts) {
+        for (const p of recentPts) {
           const dt = p.time - meanT;
           stt += dt * dt;
-          sLat += dt * (p.lat - c.lat);
-          sLon += dt * (p.lon - c.lon);
+          sLat += dt * (p.lat - meanLat);
+          sLon += dt * (p.lon - meanLon);
         }
-        const spanH = (c.pts[n - 1].time - c.pts[0].time) / 3_600_000;
+        const spanH = (recentPts[n - 1].time - recentPts[0].time) / 3_600_000;
         if (stt > 0 && spanH > 0.03) {
           const latPerH = (sLat / stt) * 3_600_000;
           const lonPerH = (sLon / stt) * 3_600_000;
