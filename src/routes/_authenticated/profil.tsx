@@ -17,12 +17,18 @@ import ObecAutocomplete from "@/components/ObecAutocomplete";
 import { XIcon } from "lucide-react";
 import type { FavoritePlace } from "@/lib/profiles.functions";
 import { linkPushSubscription } from "@/lib/notifications.functions";
+import { OKRESY, OKRES_NEIGHBORS } from "@/lib/okres-neighbors";
 
 const NOTIF_FIELDS = [
   { key: "notif_flash", label: "Flash news", hint: "Krátke aktuálne správy" },
   { key: "notif_forecast", label: "Predpovede", hint: "Nové predpovede počasia" },
   { key: "notif_article", label: "Aktuality", hint: "Nové články" },
   { key: "notif_storm", label: "Upozornenia na búrky", hint: "Automatická detekcia búrok" },
+  {
+    key: "notif_report",
+    label: "Hlásenia z okolia",
+    hint: "Búrka, dážď a iné javy z tvojho a susedných okresov",
+  },
 ] as const;
 
 export const Route = createFileRoute("/_authenticated/profil")({
@@ -66,11 +72,13 @@ function ProfilePage() {
   });
   const [places, setPlaces] = useState<FavoritePlace[]>([]);
   const [placeInput, setPlaceInput] = useState("");
+  const [homeOkres, setHomeOkres] = useState("");
   const [notif, setNotif] = useState({
     notif_flash: true,
     notif_forecast: true,
     notif_article: true,
     notif_storm: true,
+    notif_report: true,
   });
   const [saving, setSaving] = useState(false);
   const [saved, setSaved] = useState(false);
@@ -85,11 +93,13 @@ function ProfilePage() {
       bio: profile.bio ?? "",
     });
     setPlaces(profile.favorite_places ?? []);
+    setHomeOkres(profile.home_okres ?? "");
     setNotif({
       notif_flash: profile.notif_flash,
       notif_forecast: profile.notif_forecast,
       notif_article: profile.notif_article,
       notif_storm: profile.notif_storm,
+      notif_report: profile.notif_report,
     });
   }, [profile]);
 
@@ -110,7 +120,9 @@ function ProfilePage() {
     setSaving(true);
     setSaved(false);
     try {
-      await saveProfile({ data: { ...form, favorite_places: places, ...notif } });
+      await saveProfile({
+        data: { ...form, favorite_places: places, home_okres: homeOkres || null, ...notif },
+      });
       await queryClient.invalidateQueries({ queryKey: ["profile"] });
       setSaved(true);
       toast.success("Profil bol uložený.");
@@ -204,12 +216,49 @@ function ProfilePage() {
 
         <Card className="mt-6 border-border bg-surface">
           <CardHeader>
+            <CardTitle className="text-xl text-foreground">Môj okres</CardTitle>
+          </CardHeader>
+          <CardContent className="space-y-4">
+            <p className="text-sm text-muted-foreground">
+              Vyber okres, v ktorom bývaš. Upozornenia ti budú chodiť z tvojho okresu
+              aj zo všetkých priamo susediacich okresov.
+            </p>
+            <div className="space-y-2">
+              <Label htmlFor="home_okres">Okres bydliska</Label>
+              <select
+                id="home_okres"
+                value={homeOkres}
+                onChange={(e) => setHomeOkres(e.target.value)}
+                className="h-10 w-full rounded-md border border-border bg-background px-3 text-sm text-foreground"
+              >
+                <option value="">— nevybraté (upozornenia z celého Slovenska) —</option>
+                {OKRESY.map((o) => (
+                  <option key={o} value={o}>
+                    {o}
+                  </option>
+                ))}
+              </select>
+            </div>
+            {homeOkres && (
+              <p className="text-xs text-muted-foreground">
+                Susedné okresy: {(OKRES_NEIGHBORS[homeOkres] ?? []).join(", ")}
+              </p>
+            )}
+            <Button onClick={handleSubmit} disabled={saving} size="sm">
+              {saving ? <Loader2Icon className="mr-2 h-4 w-4 animate-spin" /> : <SaveIcon className="mr-2 h-4 w-4" />}
+              Uložiť
+            </Button>
+          </CardContent>
+        </Card>
+
+        <Card className="mt-6 border-border bg-surface">
+          <CardHeader>
             <CardTitle className="text-xl text-foreground">Obľúbené mestá</CardTitle>
           </CardHeader>
           <CardContent className="space-y-4">
             <p className="text-sm text-muted-foreground">
-              Vyber si až tri mestá. Upozornenia na búrky ti prídu do telefónu len
-              z okresov týchto miest. Ak nevyberieš žiadne, chodia zo všetkých.
+              Vyber si až tri mestá. Ak nemáš zvolený okres bydliska, upozornenia na
+              búrky a hlásenia ti prídu len z okresov týchto miest.
             </p>
             <div className="flex flex-wrap gap-2">
               {places.map((p) => (

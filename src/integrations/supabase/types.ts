@@ -389,12 +389,14 @@ export type Database = {
           display_name: string | null
           favorite_places: Json
           favorite_stations: Json
+          home_okres: string | null
           id: string
           legacy_data: Json | null
           legacy_password_hash: string | null
           notif_article: boolean
           notif_flash: boolean
           notif_forecast: boolean
+          notif_report: boolean
           notif_storm: boolean
           old_id: number | null
           updated_at: string
@@ -407,12 +409,14 @@ export type Database = {
           display_name?: string | null
           favorite_places?: Json
           favorite_stations?: Json
+          home_okres?: string | null
           id: string
           legacy_data?: Json | null
           legacy_password_hash?: string | null
           notif_article?: boolean
           notif_flash?: boolean
           notif_forecast?: boolean
+          notif_report?: boolean
           notif_storm?: boolean
           old_id?: number | null
           updated_at?: string
@@ -425,12 +429,14 @@ export type Database = {
           display_name?: string | null
           favorite_places?: Json
           favorite_stations?: Json
+          home_okres?: string | null
           id?: string
           legacy_data?: Json | null
           legacy_password_hash?: string | null
           notif_article?: boolean
           notif_flash?: boolean
           notif_forecast?: boolean
+          notif_report?: boolean
           notif_storm?: boolean
           old_id?: number | null
           updated_at?: string
