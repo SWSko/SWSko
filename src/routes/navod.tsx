@@ -64,7 +64,7 @@ const SECTIONS: Section[] = [
     intro:
       "Domovská stránka je rýchly prehľad toho, čo sa práve deje nad Slovenskom.",
     steps: [
-      "Flash news — krátke aktuálne správy a automatické upozornenia na búrky. Zobrazujú sa posledné tri, tlačidlom „Zobraziť všetky“ rozbalíte zvyšok.",
+      "Flash news — krátke aktuálne správy a upozornenia na búrky. Zobrazujú sa posledné tri, tlačidlom „Zobraziť všetky“ rozbalíte zvyšok.",
       "Namerané teploty — najvyššia a najnižšia aktuálna teplota na Slovensku vrátane denného maxima a minima.",
       "Obľúbené stanice — ak ste prihlásený, hneď na úvode uvidíte meteoúdaje zo staníc, ktoré ste si označili hviezdičkou.",
       "Hornou navigáciou (na mobile ikonou menu) sa dostanete do všetkých ostatných sekcií.",
@@ -133,7 +133,7 @@ const SECTIONS: Section[] = [
       "Bunky sú v zozname pod mapou pomenované podľa okresov, v ktorých sa vyskytujú (napr. „Pezinok / Senec“).",
       "Smer postupu bunky vzniká kombináciou pohybu zrážok z radarových snímok a smeru posledných 10 výbojov v danej bunke. Zobrazuje sa slovne (napr. „postupuje na SV“), bez rýchlosti a šípok.",
       "Administrátori si môžu stiahnuť obrázok s prehľadom búrkových buniek na zdieľanie na sociálnych sieťach.",
-      "Ak sa v jednom okrese objaví 5 a viac výbojov krátko po sebe, systém automaticky vytvorí hlásenie o búrke a flash news.",
+      "Ak sa v jednom okrese objaví 5 a viac výbojov krátko po sebe, vzniká hlásenie o búrke a flash news.",
     ],
   },
   {
@@ -204,7 +204,7 @@ const ACCOUNT_BLOCKS = [
       "V profile prepínačmi určíte, čo chcete dostávať: flash news, predpovede, aktuality a hlásenia.",
       "Push notifikácie na telefón povolíte priamo v profile (prehliadač sa opýta na povolenie).",
       "Vyberte si domovský okres — upozornenia na hlásenia a búrky vám prídu z vášho okresu aj zo susedných okresov.",
-      "Prepínač „Búrky z celého Slovenska“ zapnete, ak chcete automatické búrkové upozornenia z celej krajiny.",
+      "Prepínač „Búrky z celého Slovenska“ zapnete, ak chcete búrkové upozornenia z celej krajiny.",
     ],
   },
   {

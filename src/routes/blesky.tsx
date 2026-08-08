@@ -12,12 +12,12 @@ export const Route = createFileRoute("/blesky")({
       {
         name: "description",
         content:
-          "Živá mapa bleskových výbojov nad Slovenskom podľa okresov. Pri 5 výbojoch v okrese za 15 minút vzniká automatické hlásenie o búrke.",
+          "Živá mapa bleskových výbojov nad Slovenskom podľa okresov. Pri 5 výbojoch v okrese za 15 minút vzniká hlásenie o búrke.",
       },
       { property: "og:title", content: "Mapa bleskov — SWS" },
       {
         property: "og:description",
-        content: "Živé bleskové výboje nad Slovenskom a automatická detekcia búrok.",
+        content: "Živé bleskové výboje nad Slovenskom a detekcia búrok.",
       },
       { property: "og:type", content: "website" },
       { name: "twitter:card", content: "summary_large_image" },
@@ -53,7 +53,7 @@ function LightningPage() {
       </Suspense>
 
       <p className="mt-4 text-xs text-muted-foreground">
-        Ak sa v jednom okrese vyskytne 5 alebo viac výbojov za 15 minút, automaticky sa vytvorí
+        Ak sa v jednom okrese vyskytne 5 alebo viac výbojov za 15 minút, vzniká
         hlásenie o búrke, ktoré nájdete v sekcii Hlásenia. Dáta poskytuje komunitná sieť
         Blitzortung.org a majú orientačný charakter.
       </p>

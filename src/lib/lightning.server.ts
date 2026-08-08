@@ -148,9 +148,9 @@ export async function detectStorms(supabaseAdmin: AdminClient): Promise<void> {
       typ_javu: "Búrka",
       lokalita: okres,
       okres,
-      text_hlasenia: `Automaticky detegovaná búrka — ${info.count} výbojov za posledných 15 minút.`,
+      text_hlasenia: `Búrka v okrese ${okres} — ${info.count} výbojov za posledných 15 minút.`,
       author_id: null,
-      author_name: "Automat (Blitzortung)",
+      author_name: "SWS",
       lat: info.lat,
       lon: info.lon,
       is_auto: true,
@@ -164,10 +164,10 @@ export async function detectStorms(supabaseAdmin: AdminClient): Promise<void> {
     blocked.add(okres);
 
     const { error: flashError } = await supabaseAdmin.from("flash_news").insert({
-      message: `Automatické hlásenie – búrka v okrese ${okres} (${info.count} výbojov za posledných 15 minút).`,
+      message: `Búrka v okrese ${okres} — ${info.count} výbojov za posledných 15 minút.`,
       severity: "warning",
       is_active: true,
-      author_name: "Automat (Blitzortung)",
+      author_name: "SWS",
       expires_at: new Date(Date.now() + 45 * 60 * 1000).toISOString(),
     });
     if (flashError) throw new Error(`Automatic flash news insert failed for ${okres}: ${flashError.message}`);
