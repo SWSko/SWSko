@@ -18,6 +18,8 @@ export type FlashNews = z.infer<typeof flashSchema>;
 const SELECT = "id, message, severity, is_active, author_name, published_at, expires_at";
 
 export const listActiveFlashNews = createServerFn({ method: "GET" }).handler(async () => {
+  const { purgeExpired } = await import("@/lib/cleanup.server");
+  await purgeExpired();
   const supabase = createServerSupabaseClient();
   const { data, error } = await supabase
     .from("flash_news")
@@ -36,6 +38,8 @@ export const listActiveFlashNews = createServerFn({ method: "GET" }).handler(asy
 export const listAllFlashNews = createServerFn({ method: "GET" })
   .middleware([requireSupabaseAuth])
   .handler(async ({ context }) => {
+    const { purgeExpired } = await import("@/lib/cleanup.server");
+    await purgeExpired();
     const { data, error } = await context.supabase
       .from("flash_news")
       .select(SELECT)
