@@ -1,5 +1,5 @@
 import { useEffect, useMemo, useState } from "react";
-import { MapContainer, GeoJSON, Popup, Marker, useMap } from "react-leaflet";
+import { MapContainer, GeoJSON, Marker, useMap, useMapEvents } from "react-leaflet";
 import L from "leaflet";
 import "leaflet/dist/leaflet.css";
 import type { Feature, FeatureCollection } from "geojson";
@@ -44,16 +44,27 @@ function FitToBounds({ data }: { data: FeatureCollection }) {
     const layer = L.geoJSON(data);
     const bounds = layer.getBounds();
     map.fitBounds(bounds, { padding: [8, 8] });
-    map.setMaxBounds(bounds.pad(0.05));
+    map.setMaxBounds(bounds.pad(0.35));
+    map.setMinZoom(map.getZoom() - 0.5);
   }, [data, map]);
   return null;
 }
 
-function javIcon(typ: string): L.DivIcon {
-  const { color, emoji } = styleForJav(typ);
+function ZoomWatch({ onZoom }: { onZoom: (z: number) => void }) {
+  const map = useMapEvents({ zoomend: () => onZoom(map.getZoom()) });
+  useEffect(() => onZoom(map.getZoom()), [map, onZoom]);
+  return null;
+}
+
+function clusterIcon(group: Report[]): L.DivIcon {
+  const { color, emoji } = styleForJav(group[0].typ_javu);
+  const badge =
+    group.length > 1
+      ? `<span class="reports-jav-count">${group.length > 99 ? "99+" : group.length}</span>`
+      : "";
   return L.divIcon({
     className: "reports-jav-marker",
-    html: `<span class="reports-jav-pin" style="--pin:${color}"><span class="reports-jav-emoji">${emoji}</span></span>`,
+    html: `<span class="reports-jav-pin" style="--pin:${color}"><span class="reports-jav-emoji">${emoji}</span>${badge}</span>`,
     iconSize: [26, 26],
     iconAnchor: [13, 13],
   });
@@ -66,6 +77,12 @@ export default function ReportsMap({
   okresCounts?: Record<string, number>;
 }) {
   const [geo, setGeo] = useState<FeatureCollection | null>(null);
+  const [zoom, setZoom] = useState(7);
+  const [selected, setSelected] = useState<Report[] | null>(null);
+
+  useEffect(() => {
+    setSelected(null);
+  }, [reports]);
 
   useEffect(() => {
     let cancel = false;
@@ -125,46 +142,30 @@ export default function ReportsMap({
        </div>`,
       { sticky: true, direction: "top", opacity: 1, className: "reports-tooltip" },
     );
-
-    const items = list
-      .slice(0, 6)
-      .map((r) => {
-        const when = new Date(r.created_at).toLocaleString("sk-SK", {
-          dateStyle: "short",
-          timeStyle: "short",
-        });
-        return `<li>
-          <div class="reports-pop-row">
-            <strong>${escapeHtml(r.typ_javu)}</strong>
-            <span class="reports-pop-time">${when}</span>
-          </div>
-          <div class="reports-pop-loc">${escapeHtml(r.lokalita)}</div>
-          ${r.text_hlasenia ? `<div class="reports-pop-text">${escapeHtml(r.text_hlasenia)}</div>` : ""}
-          <div class="reports-pop-author">— ${escapeHtml(r.author_name ?? "Anonym")}</div>
-        </li>`;
-      })
-      .join("");
-    const more = list.length > 6 ? `<div class="reports-pop-more">+ ${list.length - 6} ďalších</div>` : "";
-    const body = list.length
-      ? `<ul class="reports-pop-list">${items}</ul>${more}`
-      : `<div class="reports-pop-empty">Zatiaľ žiadne hlásenia z tohto okresu.</div>`;
-
-    layer.bindPopup(
-      `<div class="reports-pop">
-         <div class="reports-pop-head">
-           <span class="reports-tt-dot" style="background:${swatch}"></span>
-           <div>
-             <div class="reports-pop-title">Okres ${escapeHtml(name)}</div>
-             <div class="reports-pop-count">${count} ${hlaseniaWord(count)}</div>
-           </div>
-         </div>
-         ${body}
-       </div>`,
-      { maxWidth: 320, className: "reports-popup" },
-    );
+    layer.on("click", () => setSelected(list.length ? list : []));
   };
 
-  const withCoords = reports.filter((r) => r.lat != null && r.lon != null);
+  const clusters = useMemo(() => {
+    const withCoords = reports.filter((r) => r.lat != null && r.lon != null);
+    const cell = 0.55 / Math.pow(2, Math.max(0, zoom - 7));
+    const buckets = new Map<string, Report[]>();
+    for (const r of withCoords) {
+      const lat = Number(r.lat);
+      const lon = Number(r.lon);
+      const k = `${Math.round(lat / cell)}:${Math.round(lon / cell)}`;
+      const arr = buckets.get(k);
+      if (arr) arr.push(r);
+      else buckets.set(k, [r]);
+    }
+    return [...buckets.entries()].map(([k, group]) => {
+      const lat = group.reduce((s, r) => s + Number(r.lat), 0) / group.length;
+      const lon = group.reduce((s, r) => s + Number(r.lon), 0) / group.length;
+      const sorted = [...group].sort(
+        (a, b) => new Date(b.created_at).getTime() - new Date(a.created_at).getTime(),
+      );
+      return { key: k, lat, lon, group: sorted };
+    });
+  }, [reports, zoom]);
 
   return (
     <>
@@ -173,16 +174,18 @@ export default function ReportsMap({
         center={[48.7, 19.7]}
         zoom={7}
         style={{ height: "100%", width: "100%", background: "#0b1015" }}
-        zoomControl={false}
+        zoomControl={true}
         attributionControl={false}
-        dragging={false}
-        scrollWheelZoom={false}
-        doubleClickZoom={false}
-        touchZoom={false}
+        dragging={true}
+        scrollWheelZoom={true}
+        doubleClickZoom={true}
+        touchZoom={true}
         boxZoom={false}
         keyboard={false}
+        maxZoom={12}
         zoomSnap={0.1}
       >
+        <ZoomWatch onZoom={setZoom} />
         {geo ? (
           <>
             <FitToBounds data={geo} />
@@ -194,25 +197,13 @@ export default function ReportsMap({
             />
           </>
         ) : null}
-        {withCoords.map((r) => (
+        {clusters.map((c) => (
           <Marker
-            key={r.id}
-            position={[Number(r.lat), Number(r.lon)]}
-            icon={javIcon(r.typ_javu)}
-          >
-            <Popup>
-              <div className="text-sm">
-                <strong>{r.typ_javu}</strong>
-                <br />
-                {r.lokalita}
-                {r.okres ? `, okres ${r.okres}` : ""}
-                {r.text_hlasenia ? <div className="mt-1">{r.text_hlasenia}</div> : null}
-                <div className="mt-1 text-xs text-muted-foreground">
-                  {r.author_name ?? "Anonym"} · {new Date(r.created_at).toLocaleString("sk-SK")}
-                </div>
-              </div>
-            </Popup>
-          </Marker>
+            key={c.key}
+            position={[c.lat, c.lon]}
+            icon={clusterIcon(c.group)}
+            eventHandlers={{ click: () => setSelected(c.group) }}
+          />
         ))}
       </MapContainer>
 
@@ -233,6 +224,63 @@ export default function ReportsMap({
         </div>
       </div>
     </div>
+      {selected ? (
+        <div className="mt-2 rounded-lg border border-border bg-card/80 p-3">
+          <div className="mb-2 flex items-center justify-between gap-2">
+            <div className="text-sm font-semibold">
+              {selected.length
+                ? `${selected.length} ${hlaseniaWord(selected.length)}`
+                : "Žiadne hlásenia"}
+            </div>
+            <button
+              type="button"
+              onClick={() => setSelected(null)}
+              className="rounded-md border border-border px-2 py-1 text-xs text-muted-foreground hover:text-foreground"
+            >
+              Zavrieť
+            </button>
+          </div>
+          {selected.length ? (
+            <ul className="max-h-64 space-y-2 overflow-y-auto pr-1">
+              {selected.map((r) => (
+                <li key={r.id} className="border-t border-border/60 pt-2 first:border-0 first:pt-0">
+                  <div className="flex items-baseline justify-between gap-2">
+                    <span className="flex items-center gap-1.5 text-sm font-medium">
+                      <span
+                        className="inline-flex h-4 w-4 items-center justify-center rounded-full text-[10px]"
+                        style={{ background: styleForJav(r.typ_javu).color }}
+                      >
+                        {styleForJav(r.typ_javu).emoji}
+                      </span>
+                      {r.typ_javu}
+                    </span>
+                    <span className="whitespace-nowrap text-[11px] text-muted-foreground">
+                      {new Date(r.created_at).toLocaleString("sk-SK", {
+                        dateStyle: "short",
+                        timeStyle: "short",
+                      })}
+                    </span>
+                  </div>
+                  <div className="text-xs text-foreground/90">
+                    {r.lokalita}
+                    {r.okres ? `, okres ${r.okres}` : ""}
+                  </div>
+                  {r.text_hlasenia ? (
+                    <div className="text-xs text-muted-foreground">{r.text_hlasenia}</div>
+                  ) : null}
+                  <div className="text-[11px] text-muted-foreground">
+                    — {r.author_name ?? "Anonym"}
+                  </div>
+                </li>
+              ))}
+            </ul>
+          ) : (
+            <div className="text-xs text-muted-foreground">
+              Zatiaľ žiadne hlásenia z tohto okresu.
+            </div>
+          )}
+        </div>
+      ) : null}
       <div className="mt-2 rounded-lg border border-border/70 bg-background/85 px-3 py-2 text-[11px] sm:hidden">
         <div className="mb-1 font-medium text-foreground/90">Typy javov</div>
         <div className="grid grid-cols-2 gap-x-3 gap-y-1">
