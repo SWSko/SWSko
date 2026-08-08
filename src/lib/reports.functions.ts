@@ -135,13 +135,20 @@ export const createReport = createServerFn({ method: "POST" })
       lon: data.lon ?? null,
     };
 
-    const client = authedClient ?? createServerSupabaseClient();
-    const { data: row, error } = await client
-      .from("reports")
-      .insert(values)
-      .select("id")
-      .single();
-    if (error) throw new Error(error.message);
+    let row: { id: string } | null = null;
+    if (authedClient) {
+      const { data: inserted, error } = await authedClient
+        .from("reports")
+        .insert(values)
+        .select("id")
+        .single();
+      if (error) throw new Error(error.message);
+      row = inserted;
+    } else {
+      // Anonymné hlásenie: anon nemá právo čítať riadky, preto bez návratu dát.
+      const { error } = await createServerSupabaseClient().from("reports").insert(values);
+      if (error) throw new Error(error.message);
+    }
 
     // Upozorni používateľov z daného okresu a z priamo susediacich okresov.
     if (values.okres) {
