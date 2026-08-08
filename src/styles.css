@@ -239,6 +239,23 @@
   border-radius: 9999px;
   background: var(--pin, #ef4444);
   box-shadow: 0 0 0 2px rgba(255,255,255,0.85), 0 2px 6px rgba(0,0,0,0.45);
+  position: relative;
+}
+.reports-jav-count {
+  position: absolute;
+  top: -6px;
+  right: -8px;
+  min-width: 16px;
+  padding: 0 3px;
+  height: 16px;
+  border-radius: 9999px;
+  background: #0b1015;
+  color: #f8fafc;
+  font-size: 10px;
+  font-weight: 700;
+  line-height: 16px;
+  text-align: center;
+  box-shadow: 0 0 0 1.5px rgba(255,255,255,0.85);
 }
 .reports-jav-emoji {
   font-size: 14px;
