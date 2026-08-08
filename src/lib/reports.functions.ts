@@ -209,9 +209,9 @@ export const reportStormDetection = createServerFn({ method: "POST" })
           typ_javu: "Búrka",
           lokalita: data.okres,
           okres: data.okres,
-          text_hlasenia: `Automaticky detegovaná búrka — ${data.strikeCount} výbojov za posledných 15 minút.`,
+          text_hlasenia: `Búrka v okrese ${data.okres} — ${data.strikeCount} výbojov za posledných 15 minút.`,
           author_id: null,
-          author_name: "Automat (Blitzortung)",
+          author_name: "SWS",
           lat: data.lat ?? null,
           lon: data.lon ?? null,
           is_auto: true,
@@ -224,10 +224,10 @@ export const reportStormDetection = createServerFn({ method: "POST" })
     if (!inserted?.length) return { created: false as const };
 
     await supabaseAdmin.from("flash_news").insert({
-      message: `Automatické hlásenie – búrka v okrese ${data.okres} (${data.strikeCount} výbojov za posledných 15 minút).`,
+      message: `Búrka v okrese ${data.okres} — ${data.strikeCount} výbojov za posledných 15 minút.`,
       severity: "warning",
       is_active: true,
-      author_name: "Automat (Blitzortung)",
+      author_name: "SWS",
       expires_at: new Date(Date.now() + 45 * 60 * 1000).toISOString(),
     });
 
