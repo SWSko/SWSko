@@ -1,0 +1,2 @@
+UPDATE public.reports SET author_name = 'SWS', text_hlasenia = regexp_replace(text_hlasenia, '^Automaticky detegovaná búrka — ', 'Búrka — ') WHERE author_name = 'Automat (Blitzortung)';
+UPDATE public.flash_news SET author_name = 'SWS', message = regexp_replace(message, '^Automatické hlásenie – ', '') WHERE author_name = 'Automat (Blitzortung)';
