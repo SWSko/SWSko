@@ -28,6 +28,8 @@ export const listNotifications = createServerFn({ method: "GET" }).handler(
     const { supabaseAdmin: supabase } = await import(
       "@/integrations/supabase/client.server"
     );
+    const { purgeExpired } = await import("@/lib/cleanup.server");
+    await purgeExpired();
     const { data, error } = await supabase
       .from("notifications")
       .select("id, type, title, body, url, created_at")
