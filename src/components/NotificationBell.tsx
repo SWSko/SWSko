@@ -13,6 +13,7 @@ import {
   type NotificationItem,
 } from "@/lib/notifications.functions";
 import { useIsStaff } from "@/hooks/useIsStaff";
+import { supabase } from "@/integrations/supabase/client";
 
 const READ_KEY = "sws-notifications-read-at";
 const HIDDEN_KEY = "sws-notifications-hidden";
@@ -59,13 +60,23 @@ export function NotificationBell() {
   const [pushState, setPushState] = useState<"unsupported" | "off" | "on" | "busy">("unsupported");
   const [deletingId, setDeletingId] = useState<string | null>(null);
   const [hidden, setHidden] = useState<string[]>([]);
+  const [signedIn, setSignedIn] = useState(false);
   const panelRef = useRef<HTMLDivElement>(null);
+
+  useEffect(() => {
+    supabase.auth.getSession().then(({ data }) => setSignedIn(!!data.session));
+    const { data } = supabase.auth.onAuthStateChange((_e, session) => setSignedIn(!!session));
+    return () => data.subscription.unsubscribe();
+  }, []);
 
   const { data } = useQuery<NotificationItem[]>({
     queryKey: ["notifications"],
     queryFn: () => fetchList(),
-    refetchInterval: 5 * 60 * 1000,
-    staleTime: 60 * 1000,
+    // odhláseným používateľom sa načíta raz, bez pravidelného dopytovania servera
+    refetchInterval: signedIn ? 5 * 60 * 1000 : false,
+    refetchIntervalInBackground: false,
+    refetchOnWindowFocus: false,
+    staleTime: 5 * 60 * 1000,
   });
 
   useEffect(() => {
