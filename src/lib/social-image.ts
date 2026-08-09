@@ -30,24 +30,32 @@ export async function toStoryImage(
   ctx.fillStyle = grad;
   ctx.fillRect(0, 0, STORY_W, STORY_H);
 
-  const margin = 40;
-  const size = STORY_W - margin * 2;
+  // grafika sa vykreslí na plnú šírku, vertikálne mierne nad stredom (bezpečná zóna Story)
+  const size = STORY_W;
   const y = Math.round((STORY_H - size) / 2);
 
-  ctx.save();
-  ctx.shadowColor = "rgba(0,0,0,0.55)";
-  ctx.shadowBlur = 40;
-  ctx.drawImage(img, margin, y, size, size);
-  ctx.restore();
+  ctx.drawImage(img, 0, y, size, size);
 
-  ctx.strokeStyle = "rgba(255,255,255,0.12)";
-  ctx.lineWidth = 2;
-  ctx.strokeRect(margin, y, size, size);
+  // jemné prechody nad a pod grafikou
+  const topFade = ctx.createLinearGradient(0, y - 120, 0, y);
+  topFade.addColorStop(0, "rgba(10,17,32,1)");
+  topFade.addColorStop(1, "rgba(10,17,32,0)");
+  ctx.fillStyle = topFade;
+  ctx.fillRect(0, y - 120, STORY_W, 120);
 
-  ctx.fillStyle = "#93a4bd";
+  const bottomFade = ctx.createLinearGradient(0, y + size, 0, y + size + 120);
+  bottomFade.addColorStop(0, "rgba(10,17,32,0)");
+  bottomFade.addColorStop(1, "rgba(10,17,32,1)");
+  ctx.fillStyle = bottomFade;
+  ctx.fillRect(0, y + size, STORY_W, 120);
+
   ctx.textAlign = "center";
-  ctx.font = "600 34px system-ui, -apple-system, Segoe UI, sans-serif";
-  ctx.fillText("swsko.sk", STORY_W / 2, y + size + 90);
+  ctx.fillStyle = "#e6edf7";
+  ctx.font = "700 52px system-ui, -apple-system, Segoe UI, sans-serif";
+  ctx.fillText("SEVERE WEATHER SLOVAKIA", STORY_W / 2, y - 170);
+  ctx.fillStyle = "#93a4bd";
+  ctx.font = "600 36px system-ui, -apple-system, Segoe UI, sans-serif";
+  ctx.fillText("swsko.sk  ·  info@swsko.sk", STORY_W / 2, y + size + 210);
   ctx.textAlign = "left";
 
   const blob = await new Promise<Blob>((resolve, reject) => {

@@ -46,9 +46,22 @@ function FitToBounds({ data }: { data: FeatureCollection }) {
   useEffect(() => {
     const layer = L.geoJSON(data);
     const bounds = layer.getBounds();
-    map.fitBounds(bounds, { padding: [8, 8] });
-    map.setMaxBounds(bounds.pad(0.35));
-    map.setMinZoom(map.getZoom() - 0.5);
+    const fit = () => {
+      map.invalidateSize({ animate: false });
+      map.setMinZoom(0);
+      map.setMaxBounds(undefined as unknown as L.LatLngBoundsExpression);
+      map.fitBounds(bounds, { padding: [12, 12], animate: false });
+      map.setMaxBounds(bounds.pad(0.5));
+      map.setMinZoom(map.getZoom());
+    };
+    fit();
+    const t = window.setTimeout(fit, 200);
+    const ro = new ResizeObserver(() => fit());
+    ro.observe(map.getContainer());
+    return () => {
+      window.clearTimeout(t);
+      ro.disconnect();
+    };
   }, [data, map]);
   return null;
 }

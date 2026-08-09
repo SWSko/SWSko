@@ -83,9 +83,9 @@
   /* Sky-blue accent (#5dade2) */
   --primary: oklch(0.72 0.12 235);
   --primary-foreground: oklch(0.17 0.02 250);
-  --primary-glow: oklch(0.82 0.10 225);
+  --primary-glow: oklch(0.82 0.1 225);
 
-  --secondary: oklch(0.30 0.03 250);
+  --secondary: oklch(0.3 0.03 250);
   --secondary-foreground: oklch(0.96 0.01 240);
 
   --muted: oklch(0.27 0.025 250);
@@ -104,36 +104,29 @@
   --success-foreground: oklch(0.17 0.02 250);
 
   --border: oklch(0.35 0.03 245);
-  --input: oklch(0.30 0.03 250);
+  --input: oklch(0.3 0.03 250);
   --ring: oklch(0.72 0.12 235);
 
   --chart-1: oklch(0.72 0.12 235);
   --chart-2: oklch(0.78 0.16 75);
   --chart-3: oklch(0.63 0.22 25);
   --chart-4: oklch(0.72 0.15 155);
-  --chart-5: oklch(0.82 0.10 225);
+  --chart-5: oklch(0.82 0.1 225);
 
   --sidebar: oklch(0.24 0.025 250);
   --sidebar-foreground: oklch(0.96 0.01 240);
   --sidebar-primary: oklch(0.72 0.12 235);
   --sidebar-primary-foreground: oklch(0.17 0.02 250);
-  --sidebar-accent: oklch(0.30 0.03 250);
+  --sidebar-accent: oklch(0.3 0.03 250);
   --sidebar-accent-foreground: oklch(0.96 0.01 240);
   --sidebar-border: oklch(0.35 0.03 245);
   --sidebar-ring: oklch(0.72 0.12 235);
 
   /* Reusable design tokens */
-  --gradient-hero: radial-gradient(
-      ellipse 90% 60% at 50% 0%,
-      oklch(0.72 0.12 235 / 0.35),
-      transparent 60%
-    ),
+  --gradient-hero:
+    radial-gradient(ellipse 90% 60% at 50% 0%, oklch(0.72 0.12 235 / 0.35), transparent 60%),
     linear-gradient(180deg, oklch(0.19 0.025 250), oklch(0.15 0.02 250));
-  --gradient-primary: linear-gradient(
-    135deg,
-    oklch(0.72 0.12 235),
-    oklch(0.82 0.10 225)
-  );
+  --gradient-primary: linear-gradient(135deg, oklch(0.72 0.12 235), oklch(0.82 0.1 225));
   --shadow-glow: 0 20px 60px -20px oklch(0.72 0.12 235 / 0.45);
   --shadow-elegant: 0 10px 30px -12px oklch(0.05 0 0 / 0.6);
 }
@@ -190,10 +183,25 @@
   font-size: 12px;
   box-shadow: 0 8px 24px rgba(0, 0, 0, 0.4);
 }
-.leaflet-tooltip.reports-tooltip::before { display: none; }
-.reports-tt-title { display: flex; align-items: center; gap: 6px; font-weight: 600; }
-.reports-tt-sub { margin-top: 2px; color: #cbd5e1; }
-.reports-tt-dot { display: inline-block; width: 10px; height: 10px; border-radius: 3px; }
+.leaflet-tooltip.reports-tooltip::before {
+  display: none;
+}
+.reports-tt-title {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  font-weight: 600;
+}
+.reports-tt-sub {
+  margin-top: 2px;
+  color: #cbd5e1;
+}
+.reports-tt-dot {
+  display: inline-block;
+  width: 10px;
+  height: 10px;
+  border-radius: 3px;
+}
 
 /* trvalý popisok búrkovej bunky (čitateľný aj na mobile) */
 .leaflet-tooltip.cell-label {
@@ -207,7 +215,9 @@
   white-space: nowrap;
   box-shadow: 0 4px 12px rgba(0, 0, 0, 0.45);
 }
-.leaflet-tooltip.cell-label::before { display: none; }
+.leaflet-tooltip.cell-label::before {
+  display: none;
+}
 
 /* satelitná oblačnosť: svetlé oblaky sa premietnu, tmavý povrch zostane priehľadný */
 .leaflet-layer.sws-cloud-layer,
@@ -224,10 +234,15 @@ img.sws-cloud-layer {
   font-size: 11px;
   font-weight: 700;
   padding: 0;
-  text-shadow: 0 0 3px #fff, 0 0 3px #fff, 0 0 4px #fff;
+  text-shadow:
+    0 0 3px #fff,
+    0 0 3px #fff,
+    0 0 4px #fff;
   white-space: nowrap;
 }
-.leaflet-tooltip.sws-city-label::before { display: none; }
+.leaflet-tooltip.sws-city-label::before {
+  display: none;
+}
 
 .leaflet-popup.reports-popup .leaflet-popup-content-wrapper {
   background: rgba(15, 23, 33, 0.98);
@@ -236,24 +251,83 @@ img.sws-cloud-layer {
   border-radius: 12px;
   box-shadow: 0 12px 32px rgba(0, 0, 0, 0.5);
 }
-.leaflet-popup.reports-popup .leaflet-popup-tip { background: rgba(15, 23, 33, 0.98); }
-.leaflet-popup.reports-popup .leaflet-popup-content { margin: 12px 14px; font-size: 12.5px; }
-.leaflet-popup.reports-popup a.leaflet-popup-close-button { color: #cbd5e1; }
-.reports-pop-head { display: flex; align-items: center; gap: 10px; margin-bottom: 8px; }
-.reports-pop-title { font-weight: 700; font-size: 14px; }
-.reports-pop-count { color: #94a3b8; font-size: 11.5px; }
-.reports-pop-list { list-style: none; margin: 0; padding: 0; max-height: 220px; overflow-y: auto; }
-.reports-pop-list li { padding: 6px 0; border-top: 1px solid rgba(255, 255, 255, 0.07); }
-.reports-pop-list li:first-child { border-top: 0; }
-.reports-pop-row { display: flex; justify-content: space-between; gap: 8px; align-items: baseline; }
-.reports-pop-time { color: #94a3b8; font-size: 11px; white-space: nowrap; }
-.reports-pop-loc { color: #e2e8f0; margin-top: 1px; }
-.reports-pop-text { color: #cbd5e1; margin-top: 3px; }
-.reports-pop-author { color: #94a3b8; font-size: 11px; margin-top: 3px; }
-.reports-pop-more { color: #94a3b8; font-size: 11px; margin-top: 6px; text-align: center; }
-.reports-pop-empty { color: #94a3b8; font-size: 12px; }
+.leaflet-popup.reports-popup .leaflet-popup-tip {
+  background: rgba(15, 23, 33, 0.98);
+}
+.leaflet-popup.reports-popup .leaflet-popup-content {
+  margin: 12px 14px;
+  font-size: 12.5px;
+}
+.leaflet-popup.reports-popup a.leaflet-popup-close-button {
+  color: #cbd5e1;
+}
+.reports-pop-head {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  margin-bottom: 8px;
+}
+.reports-pop-title {
+  font-weight: 700;
+  font-size: 14px;
+}
+.reports-pop-count {
+  color: #94a3b8;
+  font-size: 11.5px;
+}
+.reports-pop-list {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  max-height: 220px;
+  overflow-y: auto;
+}
+.reports-pop-list li {
+  padding: 6px 0;
+  border-top: 1px solid rgba(255, 255, 255, 0.07);
+}
+.reports-pop-list li:first-child {
+  border-top: 0;
+}
+.reports-pop-row {
+  display: flex;
+  justify-content: space-between;
+  gap: 8px;
+  align-items: baseline;
+}
+.reports-pop-time {
+  color: #94a3b8;
+  font-size: 11px;
+  white-space: nowrap;
+}
+.reports-pop-loc {
+  color: #e2e8f0;
+  margin-top: 1px;
+}
+.reports-pop-text {
+  color: #cbd5e1;
+  margin-top: 3px;
+}
+.reports-pop-author {
+  color: #94a3b8;
+  font-size: 11px;
+  margin-top: 3px;
+}
+.reports-pop-more {
+  color: #94a3b8;
+  font-size: 11px;
+  margin-top: 6px;
+  text-align: center;
+}
+.reports-pop-empty {
+  color: #94a3b8;
+  font-size: 12px;
+}
 
-.reports-jav-marker { background: transparent; border: 0; }
+.reports-jav-marker {
+  background: transparent;
+  border: 0;
+}
 .reports-jav-pin {
   display: inline-flex;
   align-items: center;
@@ -262,7 +336,9 @@ img.sws-cloud-layer {
   height: 26px;
   border-radius: 9999px;
   background: var(--pin, #ef4444);
-  box-shadow: 0 0 0 2px rgba(255,255,255,0.85), 0 2px 6px rgba(0,0,0,0.45);
+  box-shadow:
+    0 0 0 2px rgba(255, 255, 255, 0.85),
+    0 2px 6px rgba(0, 0, 0, 0.45);
   position: relative;
 }
 .reports-jav-count {
@@ -279,10 +355,45 @@ img.sws-cloud-layer {
   font-weight: 700;
   line-height: 16px;
   text-align: center;
-  box-shadow: 0 0 0 1.5px rgba(255,255,255,0.85);
+  box-shadow: 0 0 0 1.5px rgba(255, 255, 255, 0.85);
 }
 .reports-jav-emoji {
   font-size: 14px;
   line-height: 1;
-  filter: drop-shadow(0 1px 1px rgba(0,0,0,0.5));
+  filter: drop-shadow(0 1px 1px rgba(0, 0, 0, 0.5));
+}
+
+/* ============ Leaflet: moderné ovládanie priblíženia ============ */
+.leaflet-control-zoom.leaflet-bar {
+  border: 1px solid rgba(255, 255, 255, 0.12);
+  border-radius: 10px;
+  overflow: hidden;
+  box-shadow: 0 6px 18px rgba(0, 0, 0, 0.45);
+  backdrop-filter: blur(8px);
+}
+.leaflet-control-zoom a.leaflet-control-zoom-in,
+.leaflet-control-zoom a.leaflet-control-zoom-out {
+  width: 30px;
+  height: 30px;
+  line-height: 28px;
+  background: rgba(15, 23, 33, 0.72);
+  color: rgba(226, 232, 240, 0.9);
+  border: none;
+  font-size: 17px;
+  font-weight: 500;
+  transition:
+    background 0.15s ease,
+    color 0.15s ease;
+}
+.leaflet-control-zoom a.leaflet-control-zoom-in {
+  border-bottom: 1px solid rgba(255, 255, 255, 0.1);
+}
+.leaflet-control-zoom a.leaflet-control-zoom-in:hover,
+.leaflet-control-zoom a.leaflet-control-zoom-out:hover {
+  background: rgba(30, 41, 59, 0.9);
+  color: #ffffff;
+}
+.leaflet-control-zoom a.leaflet-disabled {
+  background: rgba(15, 23, 33, 0.45);
+  color: rgba(148, 163, 184, 0.5);
 }
