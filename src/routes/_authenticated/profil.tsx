@@ -34,6 +34,11 @@ const NOTIF_FIELDS = [
     label: "Búrky z celého Slovenska",
     hint: "Inak dostávaš búrky len z tvojho a susedných okresov",
   },
+  {
+    key: "notif_wind",
+    label: "Silný vietor",
+    hint: "Nárazy vetra nad 72 km/h z tvojho a susedných okresov",
+  },
 ] as const;
 
 export const Route = createFileRoute("/_authenticated/profil")({
@@ -85,6 +90,7 @@ function ProfilePage() {
     notif_storm: true,
     notif_report: true,
     notif_storm_all: false,
+    notif_wind: true,
   });
   const [saving, setSaving] = useState(false);
   const [saved, setSaved] = useState(false);
@@ -107,6 +113,7 @@ function ProfilePage() {
       notif_storm: profile.notif_storm,
       notif_report: profile.notif_report,
       notif_storm_all: profile.notif_storm_all,
+      notif_wind: profile.notif_wind,
     });
   }, [profile]);
 
