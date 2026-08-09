@@ -1,8 +1,8 @@
 import { useEffect, useMemo, useRef, useState } from "react";
-import { MapContainer, TileLayer, LayerGroup, WMSTileLayer } from "react-leaflet";
+import { MapContainer, TileLayer, LayerGroup, WMSTileLayer, CircleMarker, Tooltip } from "react-leaflet";
 import L from "leaflet";
 import "leaflet/dist/leaflet.css";
-import { Play, Pause, StepBack, StepForward, Cloud, Mountain } from "lucide-react";
+import { Play, Pause, StepBack, StepForward, Cloud } from "lucide-react";
 
 // Fix default icon
 delete (L.Icon.Default.prototype as unknown as { _getIconUrl?: string })._getIconUrl;
@@ -19,6 +19,19 @@ type ApiResp = {
 };
 
 const SLOVAKIA_CENTER: [number, number] = [48.7, 19.7];
+/** Pevný výrez Slovenska – mapa sa nedá posúvať mimo neho */
+const SLOVAKIA_BOUNDS = L.latLngBounds([47.68, 16.75], [49.65, 22.62]);
+/** Krajské mestá – jediné popisy na mape */
+const KRAJSKE_MESTA: { name: string; pos: [number, number] }[] = [
+  { name: "Bratislava", pos: [48.1486, 17.1077] },
+  { name: "Trnava", pos: [48.3774, 17.5883] },
+  { name: "Nitra", pos: [48.3069, 18.0864] },
+  { name: "Trenčín", pos: [48.8945, 18.0444] },
+  { name: "Žilina", pos: [49.2231, 18.7394] },
+  { name: "Banská Bystrica", pos: [48.7364, 19.1462] },
+  { name: "Košice", pos: [48.7164, 21.2611] },
+  { name: "Prešov", pos: [48.9985, 21.2339] },
+];
 const COLOR_SCHEME = 2; // Universal Blue-Green-Red
 /** RainViewer má radarové dlaždice natívne po zoom 8 — vyššie ich Leaflet doťahuje škálovaním */
 const RADAR_MAX_NATIVE_ZOOM = 8;
@@ -29,7 +42,6 @@ export default function RadarMap() {
   const [index, setIndex] = useState(0);
   const [playing, setPlaying] = useState(true);
   const [clouds, setClouds] = useState(true);
-  const [terrain, setTerrain] = useState(true);
   const timerRef = useRef<number | null>(null);
 
   useEffect(() => {
@@ -76,23 +88,22 @@ export default function RadarMap() {
     <div className="relative">
       <MapContainer
         center={SLOVAKIA_CENTER}
-        zoom={7}
+        zoom={8}
+        minZoom={8}
         maxZoom={12}
+        maxBounds={SLOVAKIA_BOUNDS}
+        maxBoundsViscosity={1}
+        dragging={false}
+        touchZoom
+        doubleClickZoom
         scrollWheelZoom
         style={{ height: "70vh", minHeight: 500, width: "100%", borderRadius: 12 }}
       >
-        {terrain ? (
-          <TileLayer
-            attribution='&copy; <a href="https://opentopomap.org">OpenTopoMap</a> &middot; <a href="https://openstreetmap.org">OSM</a>'
-            url="https://{s}.tile.opentopomap.org/{z}/{x}/{y}.png"
-            maxNativeZoom={16}
-          />
-        ) : (
-          <TileLayer
-            attribution='&copy; <a href="https://carto.com/">Carto</a> &middot; <a href="https://openstreetmap.org">OSM</a>'
-            url="https://{s}.basemaps.cartocdn.com/dark_all/{z}/{x}/{y}{r}.png"
-          />
-        )}
+        <TileLayer
+          attribution="&copy; Esri"
+          url="https://server.arcgisonline.com/ArcGIS/rest/services/World_Shaded_Relief/MapServer/tile/{z}/{y}/{x}"
+          maxNativeZoom={13}
+        />
         {clouds && (
           <WMSTileLayer
             url="https://view.eumetsat.int/geoserver/wms"
@@ -119,12 +130,19 @@ export default function RadarMap() {
             ))}
           </LayerGroup>
         )}
-        {!terrain && (
-          <TileLayer
-            url="https://{s}.basemaps.cartocdn.com/dark_only_labels/{z}/{x}/{y}{r}.png"
-            zIndex={650}
-          />
-        )}
+        {KRAJSKE_MESTA.map((m) => (
+          <CircleMarker
+            key={m.name}
+            center={m.pos}
+            radius={3}
+            pathOptions={{ color: "#111", weight: 1, fillColor: "#fff", fillOpacity: 1 }}
+            interactive={false}
+          >
+            <Tooltip permanent direction="right" offset={[6, 0]} className="sws-city-label">
+              {m.name}
+            </Tooltip>
+          </CircleMarker>
+        ))}
       </MapContainer>
 
       <div className="pointer-events-none absolute right-3 top-3 z-[500] flex flex-col gap-2">
@@ -140,19 +158,6 @@ export default function RadarMap() {
         >
           <Cloud className="h-3.5 w-3.5" />
           Oblačnosť
-        </button>
-        <button
-          type="button"
-          onClick={() => setTerrain((t) => !t)}
-          aria-pressed={terrain}
-          className={`pointer-events-auto inline-flex items-center gap-1.5 rounded-full border border-border px-3 py-1.5 text-xs font-medium shadow-lg backdrop-blur ${
-            terrain
-              ? "bg-primary text-primary-foreground"
-              : "bg-background/80 text-muted-foreground"
-          }`}
-        >
-          <Mountain className="h-3.5 w-3.5" />
-          Orografia
         </button>
       </div>
 
