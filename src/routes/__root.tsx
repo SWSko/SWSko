@@ -267,6 +267,7 @@ function SiteHeader() {
             <div className="ml-1 flex shrink-0 items-center gap-1">
               <Link
                 to="/hladanie"
+                search={{ q: "" }}
                 aria-label="Vyhľadávanie"
                 className="inline-flex h-9 w-9 items-center justify-center rounded-md text-muted-foreground transition-colors hover:bg-accent/40 hover:text-foreground"
               >
@@ -303,6 +304,7 @@ function SiteHeader() {
             <div className="ml-1 flex shrink-0 items-center gap-1">
               <Link
                 to="/hladanie"
+                search={{ q: "" }}
                 aria-label="Vyhľadávanie"
                 className="inline-flex h-9 w-9 items-center justify-center rounded-md text-muted-foreground transition-colors hover:bg-accent/40 hover:text-foreground"
               >
@@ -323,6 +325,7 @@ function SiteHeader() {
         <div className="flex items-center gap-1 xl:hidden">
           <Link
             to="/hladanie"
+            search={{ q: "" }}
             aria-label="Vyhľadávanie"
             className="inline-flex h-9 w-9 items-center justify-center rounded-md text-muted-foreground hover:text-foreground"
           >
