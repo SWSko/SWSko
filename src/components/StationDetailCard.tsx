@@ -1,6 +1,7 @@
 import { Star } from "lucide-react";
 import { lazy, Suspense, useState } from "react";
 import type { StationReading } from "@/lib/observations.functions";
+import TempTrend from "@/components/TempTrend";
 
 const StationHistoryChart = lazy(() => import("@/components/StationHistoryChart"));
 
@@ -23,9 +24,11 @@ function Metric({ label, value }: { label: string; value: string }) {
 export default function StationDetailCard({
   r,
   onToggle,
+  trend,
 }: {
   r: StationReading;
   onToggle: () => void;
+  trend?: number | null;
 }) {
   const [showChart, setShowChart] = useState(false);
   const metrics: Array<[string, string]> = [];
@@ -54,6 +57,7 @@ export default function StationDetailCard({
         </div>
         <div className="flex items-center gap-2">
           <span className="text-lg font-bold text-foreground">{r.temp.toFixed(1)}°C</span>
+          <TempTrend delta={trend} />
           <button
             type="button"
             onClick={onToggle}
