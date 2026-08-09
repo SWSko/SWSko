@@ -1,0 +1,137 @@
+import type { SupabaseClient } from "@supabase/supabase-js";
+import type { Database } from "@/integrations/supabase/types";
+import { loadDistricts, resolveOkres } from "./lightning.server";
+import { fetchLatestGusts, type GustReading } from "./shmu-wind.server";
+import { WIND_LEVELS, toKmh, windLevel } from "./wind-constants";
+
+type AdminClient = SupabaseClient<Database>;
+
+/** jedno automatické hlásenie o vetre na okres za 45 minút */
+const WIND_COOLDOWN_MS = 45 * 60 * 1000;
+
+function autoKey(okres: string): string {
+  return `vietor:${okres}:${Math.floor(Date.now() / WIND_COOLDOWN_MS)}`;
+}
+
+function gustDedupKey(g: GustReading): string {
+  return `${g.stationId}:${g.measuredAt}`;
+}
+
+/**
+ * Načíta posledné nárazy vetra zo SHMÚ, uloží tie nad prahom a vytvorí
+ * automatické hlásenie, flash news a upozornenia podľa sily vetra.
+ */
+export async function detectWind(
+  supabaseAdmin: AdminClient,
+  origin: string,
+): Promise<{ stored: number; alerts: number }> {
+  const gusts = (await fetchLatestGusts()).filter((g) => g.gust >= WIND_LEVELS.report);
+  if (!gusts.length) return { stored: 0, alerts: 0 };
+
+  const districts = await loadDistricts(origin);
+  const withOkres = gusts.map((g) => ({
+    ...g,
+    okres: resolveOkres(districts, g.lat, g.lon),
+  }));
+
+  const { error: insertError } = await supabaseAdmin.from("wind_gusts").upsert(
+    withOkres.map((g) => ({
+      station_id: g.stationId,
+      station_name: g.name,
+      lat: g.lat,
+      lon: g.lon,
+      okres: g.okres,
+      gust: g.gust,
+      measured_at: g.measuredAt,
+      dedup_key: gustDedupKey(g),
+    })),
+    { onConflict: "dedup_key", ignoreDuplicates: true },
+  );
+  if (insertError) throw new Error(`Wind gust insert failed: ${insertError.message}`);
+
+  // najsilnejší náraz na okres
+  const strongest = new Map<string, (typeof withOkres)[number]>();
+  for (const g of withOkres) {
+    if (!g.okres) continue;
+    const prev = strongest.get(g.okres);
+    if (!prev || prev.gust < g.gust) strongest.set(g.okres, g);
+  }
+  if (!strongest.size) return { stored: withOkres.length, alerts: 0 };
+
+  const cooldownSince = new Date(Date.now() - WIND_COOLDOWN_MS).toISOString();
+  const { data: existing } = await supabaseAdmin
+    .from("reports")
+    .select("okres")
+    .eq("is_auto", true)
+    .eq("typ_javu", "Silný vietor")
+    .gte("created_at", cooldownSince);
+  const blocked = new Set((existing ?? []).map((r) => r.okres));
+
+  let alerts = 0;
+  for (const [okres, g] of strongest) {
+    if (blocked.has(okres)) continue;
+    const level = windLevel(g.gust);
+    if (level === "none") continue;
+    const kmh = toKmh(g.gust);
+    const text = `Silný vietor v okrese ${okres} — nárazy ${kmh} km/h, stanica ${g.name}.`;
+
+    const { data: inserted, error: reportError } = await supabaseAdmin
+      .from("reports")
+      .upsert(
+        {
+          typ_javu: "Silný vietor",
+          lokalita: g.name,
+          okres,
+          text_hlasenia: text,
+          author_id: null,
+          author_name: "SWS",
+          lat: g.lat,
+          lon: g.lon,
+          is_auto: true,
+          auto_key: autoKey(okres),
+        },
+        { onConflict: "auto_key", ignoreDuplicates: true },
+      )
+      .select("id");
+    if (reportError) throw new Error(`Wind report insert failed for ${okres}: ${reportError.message}`);
+    if (!inserted?.length) continue;
+    blocked.add(okres);
+    alerts++;
+
+    if (level === "report") continue;
+
+    const { error: flashError } = await supabaseAdmin.from("flash_news").insert({
+      message: text,
+      severity: level === "danger" ? "danger" : "warning",
+      is_active: true,
+      author_name: "SWS",
+      expires_at: new Date(Date.now() + 45 * 60 * 1000).toISOString(),
+    });
+    if (flashError) throw new Error(`Wind flash news insert failed for ${okres}: ${flashError.message}`);
+
+    const title = `Silný vietor v okrese ${okres}`;
+    const body = `Nárazy ${kmh} km/h, stanica ${g.name}.`;
+    await supabaseAdmin.from("notifications").insert({
+      type: "wind",
+      title,
+      body,
+      url: "/vietor",
+    });
+
+    try {
+      const { selectSubscribers } = await import("./push-targeting.server");
+      const subs = await selectSubscribers(supabaseAdmin, "wind", okres);
+      if (subs.length) {
+        const { sendPushToAll } = await import("./notifications.server");
+        const { removed } = await sendPushToAll(subs, { title, body, url: "/vietor" });
+        if (removed.length) {
+          await supabaseAdmin.from("push_subscriptions").delete().in("id", removed);
+        }
+      }
+    } catch (pushError) {
+      console.error("wind push failed", pushError);
+    }
+  }
+
+  return { stored: withOkres.length, alerts };
+}
