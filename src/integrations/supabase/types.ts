@@ -579,6 +579,84 @@ export type Database = {
         }
         Relationships: []
       }
+      reports_archive: {
+        Row: {
+          archived_at: string
+          author_name: string | null
+          created_at: string
+          id: string
+          is_auto: boolean
+          lat: number | null
+          lokalita: string
+          lon: number | null
+          obrazok_url: string | null
+          okres: string | null
+          text_hlasenia: string | null
+          typ_javu: string
+        }
+        Insert: {
+          archived_at?: string
+          author_name?: string | null
+          created_at: string
+          id: string
+          is_auto?: boolean
+          lat?: number | null
+          lokalita: string
+          lon?: number | null
+          obrazok_url?: string | null
+          okres?: string | null
+          text_hlasenia?: string | null
+          typ_javu: string
+        }
+        Update: {
+          archived_at?: string
+          author_name?: string | null
+          created_at?: string
+          id?: string
+          is_auto?: boolean
+          lat?: number | null
+          lokalita?: string
+          lon?: number | null
+          obrazok_url?: string | null
+          okres?: string | null
+          text_hlasenia?: string | null
+          typ_javu?: string
+        }
+        Relationships: []
+      }
+      station_history: {
+        Row: {
+          created_at: string
+          gust: number | null
+          id: string
+          measured_at: string
+          station_id: string
+          station_name: string
+          temp: number | null
+          wind: number | null
+        }
+        Insert: {
+          created_at?: string
+          gust?: number | null
+          id?: string
+          measured_at: string
+          station_id: string
+          station_name: string
+          temp?: number | null
+          wind?: number | null
+        }
+        Update: {
+          created_at?: string
+          gust?: number | null
+          id?: string
+          measured_at?: string
+          station_id?: string
+          station_name?: string
+          temp?: number | null
+          wind?: number | null
+        }
+        Relationships: []
+      }
       user_roles: {
         Row: {
           id: string
