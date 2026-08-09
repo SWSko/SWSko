@@ -1,6 +1,6 @@
 import { useServerFn } from "@tanstack/react-start";
 import { useQuery } from "@tanstack/react-query";
-import { ArrowDown, ArrowUp, Loader2 } from "lucide-react";
+import { ArrowDown, ArrowUp } from "lucide-react";
 import { getSkDailyExtremes, getSkObservations } from "@/lib/observations.functions";
 
 function hhmm(iso: string): string {
@@ -58,8 +58,15 @@ export default function TempExtremes() {
       </div>
 
       {isLoading ? (
-        <div className="flex items-center gap-2 rounded-xl border border-border bg-card p-6 text-sm text-muted-foreground">
-          <Loader2 className="h-4 w-4 animate-spin" /> Načítavam údaje…
+        <div className="grid gap-4 sm:grid-cols-2">
+          {[0, 1].map((i) => (
+            <div key={i} className="rounded-xl border border-border bg-card p-5">
+              <div className="h-4 w-40 animate-pulse rounded bg-muted" />
+              <div className="mt-3 h-10 w-28 animate-pulse rounded bg-muted" />
+              <div className="mt-2 h-4 w-32 animate-pulse rounded bg-muted" />
+              <div className="mt-3 h-3 w-48 animate-pulse rounded bg-muted" />
+            </div>
+          ))}
         </div>
       ) : !max || !min ? (
         <div className="rounded-xl border border-border bg-card p-6 text-sm text-muted-foreground">
