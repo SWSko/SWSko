@@ -310,7 +310,7 @@ function SiteHeader() {
       </div>
 
       {open && (
-        <nav className="border-t border-border/60 bg-background/95 backdrop-blur md:hidden">
+        <nav className="absolute left-0 right-0 top-full z-[100] border-t border-border/60 bg-background/95 backdrop-blur md:hidden shadow-lg">
           <div className="mx-auto flex w-full max-w-7xl flex-col gap-1 px-4 py-3">
             {NAV_LINKS.map((l) => (
               <Link
