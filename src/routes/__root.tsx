@@ -239,7 +239,7 @@ function SiteHeader() {
             alt="Severe Weather Slovakia"
             className="h-9 w-auto shrink-0"
           />
-          <span className="hidden whitespace-nowrap text-sm font-bold tracking-tight lg:inline">
+          <span className="hidden whitespace-nowrap text-sm font-bold tracking-tight 2xl:inline">
             Severe Weather Slovakia
           </span>
         </Link>
@@ -256,18 +256,18 @@ function SiteHeader() {
               inactiveProps={{
                 className: "text-muted-foreground hover:text-foreground",
               }}
-              className="whitespace-nowrap rounded-md px-2.5 py-2 text-sm font-medium transition-colors hover:bg-accent/40"
+              className="whitespace-nowrap rounded-md px-2 py-2 text-[13px] font-medium transition-colors hover:bg-accent/40 xl:px-2.5 xl:text-sm"
             >
               {l.label}
             </Link>
           ))}
           {email ? (
-            <div className="ml-2 flex shrink-0 items-center gap-1">
+            <div className="ml-1 flex shrink-0 items-center gap-1">
               <NotificationBell />
               {isStaff && (
                 <Link
                   to="/admin"
-                  className="inline-flex items-center gap-1.5 rounded-md px-3 py-2 text-sm font-medium text-primary transition-colors hover:bg-accent/40"
+                  className="inline-flex items-center gap-1.5 whitespace-nowrap rounded-md px-2 py-2 text-[13px] font-medium text-primary transition-colors hover:bg-accent/40 xl:text-sm"
                 >
                   <ShieldCheck className="h-4 w-4" />
                   Admin
@@ -275,7 +275,7 @@ function SiteHeader() {
               )}
               <Link
                 to="/profil"
-                className="inline-flex items-center gap-1.5 rounded-md px-3 py-2 text-sm font-medium text-muted-foreground transition-colors hover:bg-accent/40 hover:text-foreground"
+                className="inline-flex items-center gap-1.5 whitespace-nowrap rounded-md px-2 py-2 text-[13px] font-medium text-muted-foreground transition-colors hover:bg-accent/40 hover:text-foreground xl:text-sm"
               >
                 <UserCircle2 className="h-4 w-4" />
                 Profil
@@ -283,18 +283,18 @@ function SiteHeader() {
               <button
                 type="button"
                 onClick={handleSignOut}
-                className="inline-flex items-center gap-1.5 rounded-md px-3 py-2 text-sm font-medium text-muted-foreground transition-colors hover:bg-accent/40 hover:text-foreground"
+                className="inline-flex items-center gap-1.5 whitespace-nowrap rounded-md px-2 py-2 text-[13px] font-medium text-muted-foreground transition-colors hover:bg-accent/40 hover:text-foreground xl:text-sm"
               >
                 <LogOut className="h-4 w-4" />
                 Odhlásiť
               </button>
             </div>
           ) : (
-            <div className="ml-2 flex shrink-0 items-center gap-1">
+            <div className="ml-1 flex shrink-0 items-center gap-1">
               <NotificationBell />
               <Link
                 to="/auth"
-                className="inline-flex items-center rounded-md bg-primary px-3 py-2 text-sm font-semibold text-primary-foreground shadow-glow transition-colors hover:bg-primary/90"
+                className="inline-flex items-center whitespace-nowrap rounded-md bg-primary px-3 py-2 text-[13px] font-semibold text-primary-foreground shadow-glow transition-colors hover:bg-primary/90 xl:text-sm"
               >
                 Prihlásiť sa
               </Link>
