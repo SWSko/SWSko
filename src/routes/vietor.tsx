@@ -1,0 +1,63 @@
+import { createFileRoute } from "@tanstack/react-router";
+import { lazy, Suspense } from "react";
+import { Wind, Loader2 } from "lucide-react";
+
+const WindMap = lazy(() => import("@/components/WindMap"));
+
+export const Route = createFileRoute("/vietor")({
+  ssr: false,
+  head: () => ({
+    meta: [
+      { title: "Mapa vetra — Severe Weather Slovakia" },
+      {
+        name: "description",
+        content:
+          "Namerané nárazy vetra zo staníc SHMÚ nad Slovenskom. Pri nárazoch nad 54 km/h vzniká automatické hlásenie a upozornenie.",
+      },
+      { property: "og:title", content: "Mapa vetra — SWS" },
+      {
+        property: "og:description",
+        content: "Aktuálne nárazy vetra zo staníc SHMÚ nad Slovenskom.",
+      },
+      { property: "og:type", content: "website" },
+      { name: "twitter:card", content: "summary_large_image" },
+    ],
+    links: [{ rel: "canonical", href: "/vietor" }],
+  }),
+  component: WindPage,
+});
+
+function WindPage() {
+  return (
+    <div className="mx-auto w-full max-w-5xl px-4 py-10 sm:px-6 sm:py-14">
+      <div className="mb-6 flex items-center gap-3">
+        <span className="flex h-10 w-10 items-center justify-center rounded-xl bg-primary/15 text-primary">
+          <Wind className="h-5 w-5" />
+        </span>
+        <div>
+          <h1 className="text-2xl font-semibold tracking-tight sm:text-3xl">Mapa vetra</h1>
+          <p className="text-sm text-muted-foreground">
+            Nárazy vetra namerané stanicami SHMÚ za poslednú hodinu.
+          </p>
+        </div>
+      </div>
+
+      <Suspense
+        fallback={
+          <div className="flex aspect-[2/1] w-full items-center justify-center rounded-xl border border-border bg-card/40">
+            <Loader2 className="h-8 w-8 animate-spin text-primary" />
+          </div>
+        }
+      >
+        <WindMap />
+      </Suspense>
+
+      <p className="mt-4 text-xs text-muted-foreground">
+        Pri náraze nad 54 km/h vzniká hlásenie „Silný vietor“, nad 72 km/h aj flash
+        správa a upozornenie pre používateľov s daným okresom v profile, nad 90 km/h
+        má správa najvyššiu závažnosť. Dáta poskytuje SHMÚ open data a majú orientačný
+        charakter.
+      </p>
+    </div>
+  );
+}

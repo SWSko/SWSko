@@ -399,6 +399,7 @@ export type Database = {
           notif_report: boolean
           notif_storm: boolean
           notif_storm_all: boolean
+          notif_wind: boolean
           old_id: number | null
           updated_at: string
           username: string | null
@@ -420,6 +421,7 @@ export type Database = {
           notif_report?: boolean
           notif_storm?: boolean
           notif_storm_all?: boolean
+          notif_wind?: boolean
           old_id?: number | null
           updated_at?: string
           username?: string | null
@@ -441,6 +443,7 @@ export type Database = {
           notif_report?: boolean
           notif_storm?: boolean
           notif_storm_all?: boolean
+          notif_wind?: boolean
           old_id?: number | null
           updated_at?: string
           username?: string | null
@@ -555,6 +558,45 @@ export type Database = {
           id?: string
           role?: Database["public"]["Enums"]["app_role"]
           user_id?: string
+        }
+        Relationships: []
+      }
+      wind_gusts: {
+        Row: {
+          created_at: string
+          dedup_key: string
+          gust: number
+          id: string
+          lat: number
+          lon: number
+          measured_at: string
+          okres: string | null
+          station_id: number
+          station_name: string
+        }
+        Insert: {
+          created_at?: string
+          dedup_key: string
+          gust: number
+          id?: string
+          lat: number
+          lon: number
+          measured_at: string
+          okres?: string | null
+          station_id: number
+          station_name: string
+        }
+        Update: {
+          created_at?: string
+          dedup_key?: string
+          gust?: number
+          id?: string
+          lat?: number
+          lon?: number
+          measured_at?: string
+          okres?: string | null
+          station_id?: number
+          station_name?: string
         }
         Relationships: []
       }

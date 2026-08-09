@@ -9,6 +9,7 @@
 // Additionally, you should also exclude this file from your linter and/or formatter to prevent it from being checked or modified.
 
 import { Route as rootRouteImport } from './routes/__root'
+import { Route as VietorRouteImport } from './routes/vietor'
 import { Route as ResetPasswordRouteImport } from './routes/reset-password'
 import { Route as RadarRouteImport } from './routes/radar'
 import { Route as PredpovedeRouteImport } from './routes/predpovede'
@@ -43,11 +44,17 @@ import { Route as AuthenticatedAdminFlashRouteImport } from './routes/_authentic
 import { Route as AuthenticatedAdminPredpovedeIndexRouteImport } from './routes/_authenticated/admin.predpovede.index'
 import { Route as AuthenticatedAdminEncyklopediaIndexRouteImport } from './routes/_authenticated/admin.encyklopedia.index'
 import { Route as AuthenticatedAdminArticlesIndexRouteImport } from './routes/_authenticated/admin.articles.index'
+import { Route as ApiPublicHooksWindPollRouteImport } from './routes/api/public/hooks/wind-poll'
 import { Route as ApiPublicHooksLightningPollRouteImport } from './routes/api/public/hooks/lightning-poll'
 import { Route as AuthenticatedAdminPredpovedeIdRouteImport } from './routes/_authenticated/admin.predpovede.$id'
 import { Route as AuthenticatedAdminEncyklopediaSlugRouteImport } from './routes/_authenticated/admin.encyklopedia.$slug'
 import { Route as AuthenticatedAdminArticlesSlugRouteImport } from './routes/_authenticated/admin.articles.$slug'
 
+const VietorRoute = VietorRouteImport.update({
+  id: '/vietor',
+  path: '/vietor',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const ResetPasswordRoute = ResetPasswordRouteImport.update({
   id: '/reset-password',
   path: '/reset-password',
@@ -220,6 +227,11 @@ const AuthenticatedAdminArticlesIndexRoute =
     path: '/articles/',
     getParentRoute: () => AuthenticatedAdminRoute,
   } as any)
+const ApiPublicHooksWindPollRoute = ApiPublicHooksWindPollRouteImport.update({
+  id: '/api/public/hooks/wind-poll',
+  path: '/api/public/hooks/wind-poll',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const ApiPublicHooksLightningPollRoute =
   ApiPublicHooksLightningPollRouteImport.update({
     id: '/api/public/hooks/lightning-poll',
@@ -262,6 +274,7 @@ export interface FileRoutesByFullPath {
   '/predpovede': typeof PredpovedeRouteWithChildren
   '/radar': typeof RadarRoute
   '/reset-password': typeof ResetPasswordRoute
+  '/vietor': typeof VietorRoute
   '/admin': typeof AuthenticatedAdminRouteWithChildren
   '/profil': typeof AuthenticatedProfilRoute
   '/aktuality/$slug': typeof AktualitySlugRoute
@@ -280,6 +293,7 @@ export interface FileRoutesByFullPath {
   '/admin/encyklopedia/$slug': typeof AuthenticatedAdminEncyklopediaSlugRoute
   '/admin/predpovede/$id': typeof AuthenticatedAdminPredpovedeIdRoute
   '/api/public/hooks/lightning-poll': typeof ApiPublicHooksLightningPollRoute
+  '/api/public/hooks/wind-poll': typeof ApiPublicHooksWindPollRoute
   '/admin/articles/': typeof AuthenticatedAdminArticlesIndexRoute
   '/admin/encyklopedia/': typeof AuthenticatedAdminEncyklopediaIndexRoute
   '/admin/predpovede/': typeof AuthenticatedAdminPredpovedeIndexRoute
@@ -297,6 +311,7 @@ export interface FileRoutesByTo {
   '/podmienky': typeof PodmienkyRoute
   '/radar': typeof RadarRoute
   '/reset-password': typeof ResetPasswordRoute
+  '/vietor': typeof VietorRoute
   '/profil': typeof AuthenticatedProfilRoute
   '/aktuality/$slug': typeof AktualitySlugRoute
   '/diskusia/$slug': typeof DiskusiaSlugRoute
@@ -314,6 +329,7 @@ export interface FileRoutesByTo {
   '/admin/encyklopedia/$slug': typeof AuthenticatedAdminEncyklopediaSlugRoute
   '/admin/predpovede/$id': typeof AuthenticatedAdminPredpovedeIdRoute
   '/api/public/hooks/lightning-poll': typeof ApiPublicHooksLightningPollRoute
+  '/api/public/hooks/wind-poll': typeof ApiPublicHooksWindPollRoute
   '/admin/articles': typeof AuthenticatedAdminArticlesIndexRoute
   '/admin/encyklopedia': typeof AuthenticatedAdminEncyklopediaIndexRoute
   '/admin/predpovede': typeof AuthenticatedAdminPredpovedeIndexRoute
@@ -337,6 +353,7 @@ export interface FileRoutesById {
   '/predpovede': typeof PredpovedeRouteWithChildren
   '/radar': typeof RadarRoute
   '/reset-password': typeof ResetPasswordRoute
+  '/vietor': typeof VietorRoute
   '/_authenticated/admin': typeof AuthenticatedAdminRouteWithChildren
   '/_authenticated/profil': typeof AuthenticatedProfilRoute
   '/aktuality/$slug': typeof AktualitySlugRoute
@@ -355,6 +372,7 @@ export interface FileRoutesById {
   '/_authenticated/admin/encyklopedia/$slug': typeof AuthenticatedAdminEncyklopediaSlugRoute
   '/_authenticated/admin/predpovede/$id': typeof AuthenticatedAdminPredpovedeIdRoute
   '/api/public/hooks/lightning-poll': typeof ApiPublicHooksLightningPollRoute
+  '/api/public/hooks/wind-poll': typeof ApiPublicHooksWindPollRoute
   '/_authenticated/admin/articles/': typeof AuthenticatedAdminArticlesIndexRoute
   '/_authenticated/admin/encyklopedia/': typeof AuthenticatedAdminEncyklopediaIndexRoute
   '/_authenticated/admin/predpovede/': typeof AuthenticatedAdminPredpovedeIndexRoute
@@ -378,6 +396,7 @@ export interface FileRouteTypes {
     | '/predpovede'
     | '/radar'
     | '/reset-password'
+    | '/vietor'
     | '/admin'
     | '/profil'
     | '/aktuality/$slug'
@@ -396,6 +415,7 @@ export interface FileRouteTypes {
     | '/admin/encyklopedia/$slug'
     | '/admin/predpovede/$id'
     | '/api/public/hooks/lightning-poll'
+    | '/api/public/hooks/wind-poll'
     | '/admin/articles/'
     | '/admin/encyklopedia/'
     | '/admin/predpovede/'
@@ -413,6 +433,7 @@ export interface FileRouteTypes {
     | '/podmienky'
     | '/radar'
     | '/reset-password'
+    | '/vietor'
     | '/profil'
     | '/aktuality/$slug'
     | '/diskusia/$slug'
@@ -430,6 +451,7 @@ export interface FileRouteTypes {
     | '/admin/encyklopedia/$slug'
     | '/admin/predpovede/$id'
     | '/api/public/hooks/lightning-poll'
+    | '/api/public/hooks/wind-poll'
     | '/admin/articles'
     | '/admin/encyklopedia'
     | '/admin/predpovede'
@@ -452,6 +474,7 @@ export interface FileRouteTypes {
     | '/predpovede'
     | '/radar'
     | '/reset-password'
+    | '/vietor'
     | '/_authenticated/admin'
     | '/_authenticated/profil'
     | '/aktuality/$slug'
@@ -470,6 +493,7 @@ export interface FileRouteTypes {
     | '/_authenticated/admin/encyklopedia/$slug'
     | '/_authenticated/admin/predpovede/$id'
     | '/api/public/hooks/lightning-poll'
+    | '/api/public/hooks/wind-poll'
     | '/_authenticated/admin/articles/'
     | '/_authenticated/admin/encyklopedia/'
     | '/_authenticated/admin/predpovede/'
@@ -493,13 +517,22 @@ export interface RootRouteChildren {
   PredpovedeRoute: typeof PredpovedeRouteWithChildren
   RadarRoute: typeof RadarRoute
   ResetPasswordRoute: typeof ResetPasswordRoute
+  VietorRoute: typeof VietorRoute
   ApiPublicLegacyLoginRoute: typeof ApiPublicLegacyLoginRoute
   ApiPublicMigrateUsersRoute: typeof ApiPublicMigrateUsersRoute
   ApiPublicHooksLightningPollRoute: typeof ApiPublicHooksLightningPollRoute
+  ApiPublicHooksWindPollRoute: typeof ApiPublicHooksWindPollRoute
 }
 
 declare module '@tanstack/react-router' {
   interface FileRoutesByPath {
+    '/vietor': {
+      id: '/vietor'
+      path: '/vietor'
+      fullPath: '/vietor'
+      preLoaderRoute: typeof VietorRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/reset-password': {
       id: '/reset-password'
       path: '/reset-password'
@@ -738,6 +771,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AuthenticatedAdminArticlesIndexRouteImport
       parentRoute: typeof AuthenticatedAdminRoute
     }
+    '/api/public/hooks/wind-poll': {
+      id: '/api/public/hooks/wind-poll'
+      path: '/api/public/hooks/wind-poll'
+      fullPath: '/api/public/hooks/wind-poll'
+      preLoaderRoute: typeof ApiPublicHooksWindPollRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/api/public/hooks/lightning-poll': {
       id: '/api/public/hooks/lightning-poll'
       path: '/api/public/hooks/lightning-poll'
@@ -884,20 +924,12 @@ const rootRouteChildren: RootRouteChildren = {
   PredpovedeRoute: PredpovedeRouteWithChildren,
   RadarRoute: RadarRoute,
   ResetPasswordRoute: ResetPasswordRoute,
+  VietorRoute: VietorRoute,
   ApiPublicLegacyLoginRoute: ApiPublicLegacyLoginRoute,
   ApiPublicMigrateUsersRoute: ApiPublicMigrateUsersRoute,
   ApiPublicHooksLightningPollRoute: ApiPublicHooksLightningPollRoute,
+  ApiPublicHooksWindPollRoute: ApiPublicHooksWindPollRoute,
 }
 export const routeTree = rootRouteImport
   ._addFileChildren(rootRouteChildren)
   ._addFileTypes<FileRouteTypes>()
-
-import type { getRouter } from './router.tsx'
-import type { startInstance } from './start.ts'
-declare module '@tanstack/react-start' {
-  interface Register {
-    ssr: true
-    router: Awaited<ReturnType<typeof getRouter>>
-    config: Awaited<ReturnType<typeof startInstance.getOptions>>
-  }
-}

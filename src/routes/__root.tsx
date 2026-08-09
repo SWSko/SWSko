@@ -188,6 +188,7 @@ const NAV_LINKS = [
   { to: "/predpovede", label: "Predpovede" },
   { to: "/radar", label: "Radar" },
   { to: "/blesky", label: "Blesky" },
+  { to: "/vietor", label: "Vietor" },
   { to: "/hlasenia", label: "Hlásenia" },
   { to: "/aktuality", label: "Aktuality" },
   { to: "/encyklopedia", label: "SWSkopédia" },
@@ -386,6 +387,7 @@ function SiteFooter() {
             <li><Link to="/predpovede" className="hover:text-foreground">Predpovede</Link></li>
             <li><Link to="/radar" className="hover:text-foreground">Radar</Link></li>
             <li><Link to="/blesky" className="hover:text-foreground">Blesky</Link></li>
+            <li><Link to="/vietor" className="hover:text-foreground">Vietor</Link></li>
             <li><Link to="/hlasenia" className="hover:text-foreground">Hlásenia</Link></li>
             <li><Link to="/aktuality" className="hover:text-foreground">Aktuality</Link></li>
             <li><Link to="/encyklopedia" className="hover:text-foreground">SWSkopédia</Link></li>
