@@ -131,10 +131,8 @@ export const updateProfile = createServerFn({ method: "POST" })
 
     const { error } = await context.supabase
       .from("profiles")
-      .upsert(
-        { id: context.userId, ...changes },
-        { onConflict: "id" },
-      );
+      .update(changes)
+      .eq("id", context.userId);
 
     if (error) throw error;
     return { ok: true };
