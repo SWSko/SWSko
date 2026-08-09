@@ -15,10 +15,20 @@ const reportSchema = z.object({
   obrazok_url: z.string().nullable(),
   author_id: z.string().nullable(),
   author_name: z.string().nullable(),
-  lat: z.union([z.number(), z.string()]).nullable().transform((v) => (v === null ? null : Number(v))),
-  lon: z.union([z.number(), z.string()]).nullable().transform((v) => (v === null ? null : Number(v))),
+  lat: z
+    .union([z.number(), z.string()])
+    .nullable()
+    .transform((v) => (v === null ? null : Number(v))),
+  lon: z
+    .union([z.number(), z.string()])
+    .nullable()
+    .transform((v) => (v === null ? null : Number(v))),
   created_at: z.string(),
-  is_auto: z.boolean().nullable().optional().transform((v) => v ?? false),
+  is_auto: z
+    .boolean()
+    .nullable()
+    .optional()
+    .transform((v) => v ?? false),
 });
 
 export type Report = z.infer<typeof reportSchema>;
@@ -28,7 +38,9 @@ export const listReports = createServerFn({ method: "GET" }).handler(async () =>
   const cutoff = new Date(Date.now() - 45 * 60 * 1000).toISOString();
   const { data, error } = await supabase
     .from("reports")
-    .select("id, typ_javu, lokalita, okres, text_hlasenia, obrazok_url, author_id, author_name, lat, lon, created_at, is_auto")
+    .select(
+      "id, typ_javu, lokalita, okres, text_hlasenia, obrazok_url, author_id, author_name, lat, lon, created_at, is_auto",
+    )
     .gte("created_at", cutoff)
     .order("created_at", { ascending: false })
     .limit(200);

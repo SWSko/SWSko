@@ -46,7 +46,11 @@ export async function renderLightningImage({
   ctx.fillRect(0, 0, W, H);
 
   const now = new Date();
-  const dateStr = now.toLocaleDateString("sk-SK", { day: "numeric", month: "long", year: "numeric" });
+  const dateStr = now.toLocaleDateString("sk-SK", {
+    day: "numeric",
+    month: "long",
+    year: "numeric",
+  });
   const timeStr = now.toLocaleTimeString("sk-SK", { hour: "2-digit", minute: "2-digit" });
 
   const [logo, geo] = await Promise.all([
@@ -183,7 +187,11 @@ export async function renderLightningImage({
         cell.bearing != null
           ? `postupuje na ${compassLabel(cell.bearing)}`
           : "smer zatiaľ neurčený";
-      ctx.fillText(`${i + 1}. ${cell.label ?? "neurčená oblasť"} · ${cell.count} výbojov · ${dir}`, 78, y);
+      ctx.fillText(
+        `${i + 1}. ${cell.label ?? "neurčená oblasť"} · ${cell.count} výbojov · ${dir}`,
+        78,
+        y,
+      );
       y += 36;
     }
   } else {

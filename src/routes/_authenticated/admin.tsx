@@ -23,8 +23,8 @@ function AdminLayout() {
         <ShieldAlertIcon className="h-10 w-10 text-destructive" />
         <h1 className="mt-4 text-xl font-semibold">Nemáš oprávnenie</h1>
         <p className="mt-2 text-sm text-muted-foreground">
-          Do administrácie majú prístup iba administrátori a moderátori. Ak si
-          myslíš, že ide o chybu, kontaktuj nás na info@swsko.sk.
+          Do administrácie majú prístup iba administrátori a moderátori. Ak si myslíš, že ide o
+          chybu, kontaktuj nás na info@swsko.sk.
         </p>
         <Link
           to="/"

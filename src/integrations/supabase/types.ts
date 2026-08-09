@@ -1,743 +1,735 @@
-export type Json =
-  | string
-  | number
-  | boolean
-  | null
-  | { [key: string]: Json | undefined }
-  | Json[]
+export type Json = string | number | boolean | null | { [key: string]: Json | undefined } | Json[];
 
 export type Database = {
   // Allows to automatically instantiate createClient with right options
   // instead of createClient<Database, { PostgrestVersion: 'XX' }>(URL, KEY)
   __InternalSupabase: {
-    PostgrestVersion: "14.5"
-  }
+    PostgrestVersion: "14.5";
+  };
   public: {
     Tables: {
       articles: {
         Row: {
-          author_id: string | null
-          author_name: string | null
-          category_id: string | null
-          content: string
-          created_at: string
-          id: string
-          image_url: string | null
-          legacy_data: Json | null
-          old_id: number | null
-          perex: string | null
-          published_at: string | null
-          slug: string
-          status: string
-          title: string
-          updated_at: string
-        }
+          author_id: string | null;
+          author_name: string | null;
+          category_id: string | null;
+          content: string;
+          created_at: string;
+          id: string;
+          image_url: string | null;
+          legacy_data: Json | null;
+          old_id: number | null;
+          perex: string | null;
+          published_at: string | null;
+          slug: string;
+          status: string;
+          title: string;
+          updated_at: string;
+        };
         Insert: {
-          author_id?: string | null
-          author_name?: string | null
-          category_id?: string | null
-          content: string
-          created_at?: string
-          id?: string
-          image_url?: string | null
-          legacy_data?: Json | null
-          old_id?: number | null
-          perex?: string | null
-          published_at?: string | null
-          slug: string
-          status?: string
-          title: string
-          updated_at?: string
-        }
+          author_id?: string | null;
+          author_name?: string | null;
+          category_id?: string | null;
+          content: string;
+          created_at?: string;
+          id?: string;
+          image_url?: string | null;
+          legacy_data?: Json | null;
+          old_id?: number | null;
+          perex?: string | null;
+          published_at?: string | null;
+          slug: string;
+          status?: string;
+          title: string;
+          updated_at?: string;
+        };
         Update: {
-          author_id?: string | null
-          author_name?: string | null
-          category_id?: string | null
-          content?: string
-          created_at?: string
-          id?: string
-          image_url?: string | null
-          legacy_data?: Json | null
-          old_id?: number | null
-          perex?: string | null
-          published_at?: string | null
-          slug?: string
-          status?: string
-          title?: string
-          updated_at?: string
-        }
+          author_id?: string | null;
+          author_name?: string | null;
+          category_id?: string | null;
+          content?: string;
+          created_at?: string;
+          id?: string;
+          image_url?: string | null;
+          legacy_data?: Json | null;
+          old_id?: number | null;
+          perex?: string | null;
+          published_at?: string | null;
+          slug?: string;
+          status?: string;
+          title?: string;
+          updated_at?: string;
+        };
         Relationships: [
           {
-            foreignKeyName: "articles_category_id_fkey"
-            columns: ["category_id"]
-            isOneToOne: false
-            referencedRelation: "categories"
-            referencedColumns: ["id"]
+            foreignKeyName: "articles_category_id_fkey";
+            columns: ["category_id"];
+            isOneToOne: false;
+            referencedRelation: "categories";
+            referencedColumns: ["id"];
           },
-        ]
-      }
+        ];
+      };
       categories: {
         Row: {
-          created_at: string
-          description: string | null
-          id: string
-          name: string
-          slug: string
-          type: string
-          updated_at: string
-        }
+          created_at: string;
+          description: string | null;
+          id: string;
+          name: string;
+          slug: string;
+          type: string;
+          updated_at: string;
+        };
         Insert: {
-          created_at?: string
-          description?: string | null
-          id?: string
-          name: string
-          slug: string
-          type: string
-          updated_at?: string
-        }
+          created_at?: string;
+          description?: string | null;
+          id?: string;
+          name: string;
+          slug: string;
+          type: string;
+          updated_at?: string;
+        };
         Update: {
-          created_at?: string
-          description?: string | null
-          id?: string
-          name?: string
-          slug?: string
-          type?: string
-          updated_at?: string
-        }
-        Relationships: []
-      }
+          created_at?: string;
+          description?: string | null;
+          id?: string;
+          name?: string;
+          slug?: string;
+          type?: string;
+          updated_at?: string;
+        };
+        Relationships: [];
+      };
       discussion_posts: {
         Row: {
-          content: string
-          created_at: string
-          id: string
-          parent_id: string | null
-          topic_id: string
-          updated_at: string
-          user_id: string
-        }
+          content: string;
+          created_at: string;
+          id: string;
+          parent_id: string | null;
+          topic_id: string;
+          updated_at: string;
+          user_id: string;
+        };
         Insert: {
-          content: string
-          created_at?: string
-          id?: string
-          parent_id?: string | null
-          topic_id: string
-          updated_at?: string
-          user_id: string
-        }
+          content: string;
+          created_at?: string;
+          id?: string;
+          parent_id?: string | null;
+          topic_id: string;
+          updated_at?: string;
+          user_id: string;
+        };
         Update: {
-          content?: string
-          created_at?: string
-          id?: string
-          parent_id?: string | null
-          topic_id?: string
-          updated_at?: string
-          user_id?: string
-        }
+          content?: string;
+          created_at?: string;
+          id?: string;
+          parent_id?: string | null;
+          topic_id?: string;
+          updated_at?: string;
+          user_id?: string;
+        };
         Relationships: [
           {
-            foreignKeyName: "discussion_posts_parent_id_fkey"
-            columns: ["parent_id"]
-            isOneToOne: false
-            referencedRelation: "discussion_posts"
-            referencedColumns: ["id"]
+            foreignKeyName: "discussion_posts_parent_id_fkey";
+            columns: ["parent_id"];
+            isOneToOne: false;
+            referencedRelation: "discussion_posts";
+            referencedColumns: ["id"];
           },
           {
-            foreignKeyName: "discussion_posts_topic_id_fkey"
-            columns: ["topic_id"]
-            isOneToOne: false
-            referencedRelation: "discussion_topics"
-            referencedColumns: ["id"]
+            foreignKeyName: "discussion_posts_topic_id_fkey";
+            columns: ["topic_id"];
+            isOneToOne: false;
+            referencedRelation: "discussion_topics";
+            referencedColumns: ["id"];
           },
-        ]
-      }
+        ];
+      };
       discussion_topics: {
         Row: {
-          created_at: string
-          created_by: string | null
-          description: string | null
-          id: string
-          slug: string
-          title: string
-          updated_at: string
-        }
+          created_at: string;
+          created_by: string | null;
+          description: string | null;
+          id: string;
+          slug: string;
+          title: string;
+          updated_at: string;
+        };
         Insert: {
-          created_at?: string
-          created_by?: string | null
-          description?: string | null
-          id?: string
-          slug: string
-          title: string
-          updated_at?: string
-        }
+          created_at?: string;
+          created_by?: string | null;
+          description?: string | null;
+          id?: string;
+          slug: string;
+          title: string;
+          updated_at?: string;
+        };
         Update: {
-          created_at?: string
-          created_by?: string | null
-          description?: string | null
-          id?: string
-          slug?: string
-          title?: string
-          updated_at?: string
-        }
-        Relationships: []
-      }
+          created_at?: string;
+          created_by?: string | null;
+          description?: string | null;
+          id?: string;
+          slug?: string;
+          title?: string;
+          updated_at?: string;
+        };
+        Relationships: [];
+      };
       encyclopedia_entries: {
         Row: {
-          author_id: string | null
-          author_name: string | null
-          category_id: string | null
-          content: string
-          created_at: string
-          id: string
-          image_url: string | null
-          legacy_data: Json | null
-          old_id: number | null
-          published_at: string | null
-          slug: string
-          status: string
-          title: string
-          updated_at: string
-        }
+          author_id: string | null;
+          author_name: string | null;
+          category_id: string | null;
+          content: string;
+          created_at: string;
+          id: string;
+          image_url: string | null;
+          legacy_data: Json | null;
+          old_id: number | null;
+          published_at: string | null;
+          slug: string;
+          status: string;
+          title: string;
+          updated_at: string;
+        };
         Insert: {
-          author_id?: string | null
-          author_name?: string | null
-          category_id?: string | null
-          content: string
-          created_at?: string
-          id?: string
-          image_url?: string | null
-          legacy_data?: Json | null
-          old_id?: number | null
-          published_at?: string | null
-          slug: string
-          status?: string
-          title: string
-          updated_at?: string
-        }
+          author_id?: string | null;
+          author_name?: string | null;
+          category_id?: string | null;
+          content: string;
+          created_at?: string;
+          id?: string;
+          image_url?: string | null;
+          legacy_data?: Json | null;
+          old_id?: number | null;
+          published_at?: string | null;
+          slug: string;
+          status?: string;
+          title: string;
+          updated_at?: string;
+        };
         Update: {
-          author_id?: string | null
-          author_name?: string | null
-          category_id?: string | null
-          content?: string
-          created_at?: string
-          id?: string
-          image_url?: string | null
-          legacy_data?: Json | null
-          old_id?: number | null
-          published_at?: string | null
-          slug?: string
-          status?: string
-          title?: string
-          updated_at?: string
-        }
+          author_id?: string | null;
+          author_name?: string | null;
+          category_id?: string | null;
+          content?: string;
+          created_at?: string;
+          id?: string;
+          image_url?: string | null;
+          legacy_data?: Json | null;
+          old_id?: number | null;
+          published_at?: string | null;
+          slug?: string;
+          status?: string;
+          title?: string;
+          updated_at?: string;
+        };
         Relationships: [
           {
-            foreignKeyName: "encyclopedia_entries_category_id_fkey"
-            columns: ["category_id"]
-            isOneToOne: false
-            referencedRelation: "categories"
-            referencedColumns: ["id"]
+            foreignKeyName: "encyclopedia_entries_category_id_fkey";
+            columns: ["category_id"];
+            isOneToOne: false;
+            referencedRelation: "categories";
+            referencedColumns: ["id"];
           },
-        ]
-      }
+        ];
+      };
       flash_news: {
         Row: {
-          author_id: string | null
-          author_name: string | null
-          created_at: string
-          expires_at: string | null
-          id: string
-          is_active: boolean
-          message: string
-          published_at: string
-          severity: string
-          updated_at: string
-        }
+          author_id: string | null;
+          author_name: string | null;
+          created_at: string;
+          expires_at: string | null;
+          id: string;
+          is_active: boolean;
+          message: string;
+          published_at: string;
+          severity: string;
+          updated_at: string;
+        };
         Insert: {
-          author_id?: string | null
-          author_name?: string | null
-          created_at?: string
-          expires_at?: string | null
-          id?: string
-          is_active?: boolean
-          message: string
-          published_at?: string
-          severity?: string
-          updated_at?: string
-        }
+          author_id?: string | null;
+          author_name?: string | null;
+          created_at?: string;
+          expires_at?: string | null;
+          id?: string;
+          is_active?: boolean;
+          message: string;
+          published_at?: string;
+          severity?: string;
+          updated_at?: string;
+        };
         Update: {
-          author_id?: string | null
-          author_name?: string | null
-          created_at?: string
-          expires_at?: string | null
-          id?: string
-          is_active?: boolean
-          message?: string
-          published_at?: string
-          severity?: string
-          updated_at?: string
-        }
-        Relationships: []
-      }
+          author_id?: string | null;
+          author_name?: string | null;
+          created_at?: string;
+          expires_at?: string | null;
+          id?: string;
+          is_active?: boolean;
+          message?: string;
+          published_at?: string;
+          severity?: string;
+          updated_at?: string;
+        };
+        Relationships: [];
+      };
       forecasts: {
         Row: {
-          author_id: string | null
-          author_name: string | null
-          content: string
-          created_at: string
-          id: string
-          image_url: string | null
-          is_published: boolean
-          legacy_data: Json | null
-          old_id: number | null
-          published_at: string
-          title: string
-          updated_at: string
-        }
+          author_id: string | null;
+          author_name: string | null;
+          content: string;
+          created_at: string;
+          id: string;
+          image_url: string | null;
+          is_published: boolean;
+          legacy_data: Json | null;
+          old_id: number | null;
+          published_at: string;
+          title: string;
+          updated_at: string;
+        };
         Insert: {
-          author_id?: string | null
-          author_name?: string | null
-          content: string
-          created_at?: string
-          id?: string
-          image_url?: string | null
-          is_published?: boolean
-          legacy_data?: Json | null
-          old_id?: number | null
-          published_at?: string
-          title: string
-          updated_at?: string
-        }
+          author_id?: string | null;
+          author_name?: string | null;
+          content: string;
+          created_at?: string;
+          id?: string;
+          image_url?: string | null;
+          is_published?: boolean;
+          legacy_data?: Json | null;
+          old_id?: number | null;
+          published_at?: string;
+          title: string;
+          updated_at?: string;
+        };
         Update: {
-          author_id?: string | null
-          author_name?: string | null
-          content?: string
-          created_at?: string
-          id?: string
-          image_url?: string | null
-          is_published?: boolean
-          legacy_data?: Json | null
-          old_id?: number | null
-          published_at?: string
-          title?: string
-          updated_at?: string
-        }
-        Relationships: []
-      }
+          author_id?: string | null;
+          author_name?: string | null;
+          content?: string;
+          created_at?: string;
+          id?: string;
+          image_url?: string | null;
+          is_published?: boolean;
+          legacy_data?: Json | null;
+          old_id?: number | null;
+          published_at?: string;
+          title?: string;
+          updated_at?: string;
+        };
+        Relationships: [];
+      };
       lightning_strikes: {
         Row: {
-          created_at: string
-          dedup_key: string
-          id: string
-          lat: number
-          lon: number
-          okres: string | null
-          struck_at: string
-        }
+          created_at: string;
+          dedup_key: string;
+          id: string;
+          lat: number;
+          lon: number;
+          okres: string | null;
+          struck_at: string;
+        };
         Insert: {
-          created_at?: string
-          dedup_key: string
-          id?: string
-          lat: number
-          lon: number
-          okres?: string | null
-          struck_at: string
-        }
+          created_at?: string;
+          dedup_key: string;
+          id?: string;
+          lat: number;
+          lon: number;
+          okres?: string | null;
+          struck_at: string;
+        };
         Update: {
-          created_at?: string
-          dedup_key?: string
-          id?: string
-          lat?: number
-          lon?: number
-          okres?: string | null
-          struck_at?: string
-        }
-        Relationships: []
-      }
+          created_at?: string;
+          dedup_key?: string;
+          id?: string;
+          lat?: number;
+          lon?: number;
+          okres?: string | null;
+          struck_at?: string;
+        };
+        Relationships: [];
+      };
       notifications: {
         Row: {
-          body: string | null
-          created_at: string
-          id: string
-          title: string
-          type: string
-          url: string
-        }
+          body: string | null;
+          created_at: string;
+          id: string;
+          title: string;
+          type: string;
+          url: string;
+        };
         Insert: {
-          body?: string | null
-          created_at?: string
-          id?: string
-          title: string
-          type: string
-          url: string
-        }
+          body?: string | null;
+          created_at?: string;
+          id?: string;
+          title: string;
+          type: string;
+          url: string;
+        };
         Update: {
-          body?: string | null
-          created_at?: string
-          id?: string
-          title?: string
-          type?: string
-          url?: string
-        }
-        Relationships: []
-      }
+          body?: string | null;
+          created_at?: string;
+          id?: string;
+          title?: string;
+          type?: string;
+          url?: string;
+        };
+        Relationships: [];
+      };
       profiles: {
         Row: {
-          avatar_url: string | null
-          bio: string | null
-          created_at: string
-          display_name: string | null
-          favorite_places: Json
-          favorite_stations: Json
-          home_okres: string | null
-          id: string
-          legacy_data: Json | null
-          legacy_password_hash: string | null
-          notif_article: boolean
-          notif_flash: boolean
-          notif_forecast: boolean
-          notif_report: boolean
-          notif_storm: boolean
-          notif_storm_all: boolean
-          notif_wind: boolean
-          old_id: number | null
-          updated_at: string
-          username: string | null
-        }
+          avatar_url: string | null;
+          bio: string | null;
+          created_at: string;
+          display_name: string | null;
+          favorite_places: Json;
+          favorite_stations: Json;
+          home_okres: string | null;
+          id: string;
+          legacy_data: Json | null;
+          legacy_password_hash: string | null;
+          notif_article: boolean;
+          notif_flash: boolean;
+          notif_forecast: boolean;
+          notif_report: boolean;
+          notif_storm: boolean;
+          notif_storm_all: boolean;
+          notif_wind: boolean;
+          old_id: number | null;
+          updated_at: string;
+          username: string | null;
+        };
         Insert: {
-          avatar_url?: string | null
-          bio?: string | null
-          created_at?: string
-          display_name?: string | null
-          favorite_places?: Json
-          favorite_stations?: Json
-          home_okres?: string | null
-          id: string
-          legacy_data?: Json | null
-          legacy_password_hash?: string | null
-          notif_article?: boolean
-          notif_flash?: boolean
-          notif_forecast?: boolean
-          notif_report?: boolean
-          notif_storm?: boolean
-          notif_storm_all?: boolean
-          notif_wind?: boolean
-          old_id?: number | null
-          updated_at?: string
-          username?: string | null
-        }
+          avatar_url?: string | null;
+          bio?: string | null;
+          created_at?: string;
+          display_name?: string | null;
+          favorite_places?: Json;
+          favorite_stations?: Json;
+          home_okres?: string | null;
+          id: string;
+          legacy_data?: Json | null;
+          legacy_password_hash?: string | null;
+          notif_article?: boolean;
+          notif_flash?: boolean;
+          notif_forecast?: boolean;
+          notif_report?: boolean;
+          notif_storm?: boolean;
+          notif_storm_all?: boolean;
+          notif_wind?: boolean;
+          old_id?: number | null;
+          updated_at?: string;
+          username?: string | null;
+        };
         Update: {
-          avatar_url?: string | null
-          bio?: string | null
-          created_at?: string
-          display_name?: string | null
-          favorite_places?: Json
-          favorite_stations?: Json
-          home_okres?: string | null
-          id?: string
-          legacy_data?: Json | null
-          legacy_password_hash?: string | null
-          notif_article?: boolean
-          notif_flash?: boolean
-          notif_forecast?: boolean
-          notif_report?: boolean
-          notif_storm?: boolean
-          notif_storm_all?: boolean
-          notif_wind?: boolean
-          old_id?: number | null
-          updated_at?: string
-          username?: string | null
-        }
-        Relationships: []
-      }
+          avatar_url?: string | null;
+          bio?: string | null;
+          created_at?: string;
+          display_name?: string | null;
+          favorite_places?: Json;
+          favorite_stations?: Json;
+          home_okres?: string | null;
+          id?: string;
+          legacy_data?: Json | null;
+          legacy_password_hash?: string | null;
+          notif_article?: boolean;
+          notif_flash?: boolean;
+          notif_forecast?: boolean;
+          notif_report?: boolean;
+          notif_storm?: boolean;
+          notif_storm_all?: boolean;
+          notif_wind?: boolean;
+          old_id?: number | null;
+          updated_at?: string;
+          username?: string | null;
+        };
+        Relationships: [];
+      };
       push_subscriptions: {
         Row: {
-          auth: string
-          created_at: string
-          endpoint: string
-          id: string
-          p256dh: string
-          user_agent: string | null
-          user_id: string | null
-        }
+          auth: string;
+          created_at: string;
+          endpoint: string;
+          id: string;
+          p256dh: string;
+          user_agent: string | null;
+          user_id: string | null;
+        };
         Insert: {
-          auth: string
-          created_at?: string
-          endpoint: string
-          id?: string
-          p256dh: string
-          user_agent?: string | null
-          user_id?: string | null
-        }
+          auth: string;
+          created_at?: string;
+          endpoint: string;
+          id?: string;
+          p256dh: string;
+          user_agent?: string | null;
+          user_id?: string | null;
+        };
         Update: {
-          auth?: string
-          created_at?: string
-          endpoint?: string
-          id?: string
-          p256dh?: string
-          user_agent?: string | null
-          user_id?: string | null
-        }
-        Relationships: []
-      }
+          auth?: string;
+          created_at?: string;
+          endpoint?: string;
+          id?: string;
+          p256dh?: string;
+          user_agent?: string | null;
+          user_id?: string | null;
+        };
+        Relationships: [];
+      };
       reports: {
         Row: {
-          author_id: string | null
-          author_name: string | null
-          auto_key: string | null
-          created_at: string
-          downvotes: number
-          id: string
-          is_auto: boolean
-          lat: number | null
-          legacy_data: Json | null
-          lokalita: string
-          lon: number | null
-          obrazok_url: string | null
-          okres: string | null
-          old_id: number | null
-          text_hlasenia: string | null
-          typ_javu: string
-          updated_at: string
-          upvotes: number
-        }
+          author_id: string | null;
+          author_name: string | null;
+          auto_key: string | null;
+          created_at: string;
+          downvotes: number;
+          id: string;
+          is_auto: boolean;
+          lat: number | null;
+          legacy_data: Json | null;
+          lokalita: string;
+          lon: number | null;
+          obrazok_url: string | null;
+          okres: string | null;
+          old_id: number | null;
+          text_hlasenia: string | null;
+          typ_javu: string;
+          updated_at: string;
+          upvotes: number;
+        };
         Insert: {
-          author_id?: string | null
-          author_name?: string | null
-          auto_key?: string | null
-          created_at?: string
-          downvotes?: number
-          id?: string
-          is_auto?: boolean
-          lat?: number | null
-          legacy_data?: Json | null
-          lokalita: string
-          lon?: number | null
-          obrazok_url?: string | null
-          okres?: string | null
-          old_id?: number | null
-          text_hlasenia?: string | null
-          typ_javu: string
-          updated_at?: string
-          upvotes?: number
-        }
+          author_id?: string | null;
+          author_name?: string | null;
+          auto_key?: string | null;
+          created_at?: string;
+          downvotes?: number;
+          id?: string;
+          is_auto?: boolean;
+          lat?: number | null;
+          legacy_data?: Json | null;
+          lokalita: string;
+          lon?: number | null;
+          obrazok_url?: string | null;
+          okres?: string | null;
+          old_id?: number | null;
+          text_hlasenia?: string | null;
+          typ_javu: string;
+          updated_at?: string;
+          upvotes?: number;
+        };
         Update: {
-          author_id?: string | null
-          author_name?: string | null
-          auto_key?: string | null
-          created_at?: string
-          downvotes?: number
-          id?: string
-          is_auto?: boolean
-          lat?: number | null
-          legacy_data?: Json | null
-          lokalita?: string
-          lon?: number | null
-          obrazok_url?: string | null
-          okres?: string | null
-          old_id?: number | null
-          text_hlasenia?: string | null
-          typ_javu?: string
-          updated_at?: string
-          upvotes?: number
-        }
-        Relationships: []
-      }
+          author_id?: string | null;
+          author_name?: string | null;
+          auto_key?: string | null;
+          created_at?: string;
+          downvotes?: number;
+          id?: string;
+          is_auto?: boolean;
+          lat?: number | null;
+          legacy_data?: Json | null;
+          lokalita?: string;
+          lon?: number | null;
+          obrazok_url?: string | null;
+          okres?: string | null;
+          old_id?: number | null;
+          text_hlasenia?: string | null;
+          typ_javu?: string;
+          updated_at?: string;
+          upvotes?: number;
+        };
+        Relationships: [];
+      };
       user_roles: {
         Row: {
-          id: string
-          role: Database["public"]["Enums"]["app_role"]
-          user_id: string
-        }
+          id: string;
+          role: Database["public"]["Enums"]["app_role"];
+          user_id: string;
+        };
         Insert: {
-          id?: string
-          role: Database["public"]["Enums"]["app_role"]
-          user_id: string
-        }
+          id?: string;
+          role: Database["public"]["Enums"]["app_role"];
+          user_id: string;
+        };
         Update: {
-          id?: string
-          role?: Database["public"]["Enums"]["app_role"]
-          user_id?: string
-        }
-        Relationships: []
-      }
+          id?: string;
+          role?: Database["public"]["Enums"]["app_role"];
+          user_id?: string;
+        };
+        Relationships: [];
+      };
       wind_gusts: {
         Row: {
-          created_at: string
-          dedup_key: string
-          gust: number
-          id: string
-          lat: number
-          lon: number
-          measured_at: string
-          okres: string | null
-          station_id: number
-          station_name: string
-        }
+          created_at: string;
+          dedup_key: string;
+          gust: number;
+          id: string;
+          lat: number;
+          lon: number;
+          measured_at: string;
+          okres: string | null;
+          station_id: number;
+          station_name: string;
+        };
         Insert: {
-          created_at?: string
-          dedup_key: string
-          gust: number
-          id?: string
-          lat: number
-          lon: number
-          measured_at: string
-          okres?: string | null
-          station_id: number
-          station_name: string
-        }
+          created_at?: string;
+          dedup_key: string;
+          gust: number;
+          id?: string;
+          lat: number;
+          lon: number;
+          measured_at: string;
+          okres?: string | null;
+          station_id: number;
+          station_name: string;
+        };
         Update: {
-          created_at?: string
-          dedup_key?: string
-          gust?: number
-          id?: string
-          lat?: number
-          lon?: number
-          measured_at?: string
-          okres?: string | null
-          station_id?: number
-          station_name?: string
-        }
-        Relationships: []
-      }
-    }
+          created_at?: string;
+          dedup_key?: string;
+          gust?: number;
+          id?: string;
+          lat?: number;
+          lon?: number;
+          measured_at?: string;
+          okres?: string | null;
+          station_id?: number;
+          station_name?: string;
+        };
+        Relationships: [];
+      };
+    };
     Views: {
-      [_ in never]: never
-    }
+      [_ in never]: never;
+    };
     Functions: {
       has_role: {
         Args: {
-          _role: Database["public"]["Enums"]["app_role"]
-          _user_id: string
-        }
-        Returns: boolean
-      }
-    }
+          _role: Database["public"]["Enums"]["app_role"];
+          _user_id: string;
+        };
+        Returns: boolean;
+      };
+    };
     Enums: {
-      app_role: "admin" | "moderator" | "user"
-    }
+      app_role: "admin" | "moderator" | "user";
+    };
     CompositeTypes: {
-      [_ in never]: never
-    }
-  }
-}
+      [_ in never]: never;
+    };
+  };
+};
 
-type DatabaseWithoutInternals = Omit<Database, "__InternalSupabase">
+type DatabaseWithoutInternals = Omit<Database, "__InternalSupabase">;
 
-type DefaultSchema = DatabaseWithoutInternals[Extract<keyof Database, "public">]
+type DefaultSchema = DatabaseWithoutInternals[Extract<keyof Database, "public">];
 
 export type Tables<
   DefaultSchemaTableNameOrOptions extends
     | keyof (DefaultSchema["Tables"] & DefaultSchema["Views"])
     | { schema: keyof DatabaseWithoutInternals },
   TableName extends DefaultSchemaTableNameOrOptions extends {
-    schema: keyof DatabaseWithoutInternals
+    schema: keyof DatabaseWithoutInternals;
   }
     ? keyof (DatabaseWithoutInternals[DefaultSchemaTableNameOrOptions["schema"]]["Tables"] &
         DatabaseWithoutInternals[DefaultSchemaTableNameOrOptions["schema"]]["Views"])
     : never = never,
 > = DefaultSchemaTableNameOrOptions extends {
-  schema: keyof DatabaseWithoutInternals
+  schema: keyof DatabaseWithoutInternals;
 }
   ? (DatabaseWithoutInternals[DefaultSchemaTableNameOrOptions["schema"]]["Tables"] &
       DatabaseWithoutInternals[DefaultSchemaTableNameOrOptions["schema"]]["Views"])[TableName] extends {
-      Row: infer R
+      Row: infer R;
     }
     ? R
     : never
-  : DefaultSchemaTableNameOrOptions extends keyof (DefaultSchema["Tables"] &
-        DefaultSchema["Views"])
-    ? (DefaultSchema["Tables"] &
-        DefaultSchema["Views"])[DefaultSchemaTableNameOrOptions] extends {
-        Row: infer R
+  : DefaultSchemaTableNameOrOptions extends keyof (DefaultSchema["Tables"] & DefaultSchema["Views"])
+    ? (DefaultSchema["Tables"] & DefaultSchema["Views"])[DefaultSchemaTableNameOrOptions] extends {
+        Row: infer R;
       }
       ? R
       : never
-    : never
+    : never;
 
 export type TablesInsert<
   DefaultSchemaTableNameOrOptions extends
     | keyof DefaultSchema["Tables"]
     | { schema: keyof DatabaseWithoutInternals },
   TableName extends DefaultSchemaTableNameOrOptions extends {
-    schema: keyof DatabaseWithoutInternals
+    schema: keyof DatabaseWithoutInternals;
   }
     ? keyof DatabaseWithoutInternals[DefaultSchemaTableNameOrOptions["schema"]]["Tables"]
     : never = never,
 > = DefaultSchemaTableNameOrOptions extends {
-  schema: keyof DatabaseWithoutInternals
+  schema: keyof DatabaseWithoutInternals;
 }
   ? DatabaseWithoutInternals[DefaultSchemaTableNameOrOptions["schema"]]["Tables"][TableName] extends {
-      Insert: infer I
+      Insert: infer I;
     }
     ? I
     : never
   : DefaultSchemaTableNameOrOptions extends keyof DefaultSchema["Tables"]
     ? DefaultSchema["Tables"][DefaultSchemaTableNameOrOptions] extends {
-        Insert: infer I
+        Insert: infer I;
       }
       ? I
       : never
-    : never
+    : never;
 
 export type TablesUpdate<
   DefaultSchemaTableNameOrOptions extends
     | keyof DefaultSchema["Tables"]
     | { schema: keyof DatabaseWithoutInternals },
   TableName extends DefaultSchemaTableNameOrOptions extends {
-    schema: keyof DatabaseWithoutInternals
+    schema: keyof DatabaseWithoutInternals;
   }
     ? keyof DatabaseWithoutInternals[DefaultSchemaTableNameOrOptions["schema"]]["Tables"]
     : never = never,
 > = DefaultSchemaTableNameOrOptions extends {
-  schema: keyof DatabaseWithoutInternals
+  schema: keyof DatabaseWithoutInternals;
 }
   ? DatabaseWithoutInternals[DefaultSchemaTableNameOrOptions["schema"]]["Tables"][TableName] extends {
-      Update: infer U
+      Update: infer U;
     }
     ? U
     : never
   : DefaultSchemaTableNameOrOptions extends keyof DefaultSchema["Tables"]
     ? DefaultSchema["Tables"][DefaultSchemaTableNameOrOptions] extends {
-        Update: infer U
+        Update: infer U;
       }
       ? U
       : never
-    : never
+    : never;
 
 export type Enums<
   DefaultSchemaEnumNameOrOptions extends
     | keyof DefaultSchema["Enums"]
     | { schema: keyof DatabaseWithoutInternals },
   EnumName extends DefaultSchemaEnumNameOrOptions extends {
-    schema: keyof DatabaseWithoutInternals
+    schema: keyof DatabaseWithoutInternals;
   }
     ? keyof DatabaseWithoutInternals[DefaultSchemaEnumNameOrOptions["schema"]]["Enums"]
     : never = never,
 > = DefaultSchemaEnumNameOrOptions extends {
-  schema: keyof DatabaseWithoutInternals
+  schema: keyof DatabaseWithoutInternals;
 }
   ? DatabaseWithoutInternals[DefaultSchemaEnumNameOrOptions["schema"]]["Enums"][EnumName]
   : DefaultSchemaEnumNameOrOptions extends keyof DefaultSchema["Enums"]
     ? DefaultSchema["Enums"][DefaultSchemaEnumNameOrOptions]
-    : never
+    : never;
 
 export type CompositeTypes<
   PublicCompositeTypeNameOrOptions extends
     | keyof DefaultSchema["CompositeTypes"]
     | { schema: keyof DatabaseWithoutInternals },
   CompositeTypeName extends PublicCompositeTypeNameOrOptions extends {
-    schema: keyof DatabaseWithoutInternals
+    schema: keyof DatabaseWithoutInternals;
   }
     ? keyof DatabaseWithoutInternals[PublicCompositeTypeNameOrOptions["schema"]]["CompositeTypes"]
     : never = never,
 > = PublicCompositeTypeNameOrOptions extends {
-  schema: keyof DatabaseWithoutInternals
+  schema: keyof DatabaseWithoutInternals;
 }
   ? DatabaseWithoutInternals[PublicCompositeTypeNameOrOptions["schema"]]["CompositeTypes"][CompositeTypeName]
   : PublicCompositeTypeNameOrOptions extends keyof DefaultSchema["CompositeTypes"]
     ? DefaultSchema["CompositeTypes"][PublicCompositeTypeNameOrOptions]
-    : never
+    : never;
 
 export const Constants = {
   public: {
@@ -745,4 +737,4 @@ export const Constants = {
       app_role: ["admin", "moderator", "user"],
     },
   },
-} as const
+} as const;

@@ -1,13 +1,7 @@
 import { useEffect, useRef, useState } from "react";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { useServerFn } from "@tanstack/react-start";
-import {
-  BellIcon,
-  BellRingIcon,
-  BellOffIcon,
-  Loader2Icon,
-  TrashIcon,
-} from "lucide-react";
+import { BellIcon, BellRingIcon, BellOffIcon, Loader2Icon, TrashIcon } from "lucide-react";
 import { toast } from "sonner";
 import {
   listNotifications,
@@ -62,9 +56,7 @@ export function NotificationBell() {
 
   const [open, setOpen] = useState(false);
   const [readAt, setReadAt] = useState<number>(0);
-  const [pushState, setPushState] = useState<"unsupported" | "off" | "on" | "busy">(
-    "unsupported",
-  );
+  const [pushState, setPushState] = useState<"unsupported" | "off" | "on" | "busy">("unsupported");
   const [deletingId, setDeletingId] = useState<string | null>(null);
   const [hidden, setHidden] = useState<string[]>([]);
   const panelRef = useRef<HTMLDivElement>(null);
@@ -239,8 +231,8 @@ export function NotificationBell() {
 
           {pushState === "unsupported" && (
             <p className="border-b border-border/60 px-4 py-2 text-xs text-muted-foreground">
-              Tvoj prehliadač push upozornenia nepodporuje. Na iPhone pridaj
-              stránku na plochu cez Zdieľať → Pridať na plochu.
+              Tvoj prehliadač push upozornenia nepodporuje. Na iPhone pridaj stránku na plochu cez
+              Zdieľať → Pridať na plochu.
             </p>
           )}
 
@@ -255,11 +247,7 @@ export function NotificationBell() {
                   key={n.id}
                   className="flex gap-2 border-b border-border/40 px-3 py-3 transition-colors last:border-0 hover:bg-accent/30"
                 >
-                  <a
-                    href={n.url}
-                    onClick={() => setOpen(false)}
-                    className="min-w-0 flex-1"
-                  >
+                  <a href={n.url} onClick={() => setOpen(false)} className="min-w-0 flex-1">
                     <div className="flex items-center gap-2">
                       <span className="text-[11px] font-semibold uppercase tracking-wide text-primary">
                         {TYPE_LABEL[n.type] ?? "Novinka"}
@@ -268,13 +256,9 @@ export function NotificationBell() {
                         {formatTime(n.created_at)}
                       </span>
                     </div>
-                    <p className="mt-0.5 text-sm font-medium text-foreground">
-                      {n.title}
-                    </p>
+                    <p className="mt-0.5 text-sm font-medium text-foreground">{n.title}</p>
                     {n.body && (
-                      <p className="mt-0.5 line-clamp-2 text-xs text-muted-foreground">
-                        {n.body}
-                      </p>
+                      <p className="mt-0.5 line-clamp-2 text-xs text-muted-foreground">{n.body}</p>
                     )}
                   </a>
                   <button

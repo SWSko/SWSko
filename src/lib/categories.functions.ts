@@ -25,7 +25,10 @@ export const listCategories = createServerFn({ method: "GET" }).handler(async ()
 const categoryFormSchema = z.object({
   id: z.string().optional(),
   name: z.string().min(1, "Názov je povinný"),
-  slug: z.string().min(1, "Slug je povinný").regex(/^[a-z0-9-]+$/, "Slug môže obsahovať len malé písmená, čísla a pomlčky"),
+  slug: z
+    .string()
+    .min(1, "Slug je povinný")
+    .regex(/^[a-z0-9-]+$/, "Slug môže obsahovať len malé písmená, čísla a pomlčky"),
   description: z.string().optional(),
   type: z.enum(["article", "encyclopedia", "both"]),
 });

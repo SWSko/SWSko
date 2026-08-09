@@ -62,9 +62,15 @@ export const Route = createFileRoute("/_authenticated/profil")({
   head: () => ({
     meta: [
       { title: "Môj profil | Severe Weather Slovakia" },
-      { name: "description", content: "Správa profilu používateľa komunity Severe Weather Slovakia." },
+      {
+        name: "description",
+        content: "Správa profilu používateľa komunity Severe Weather Slovakia.",
+      },
       { property: "og:title", content: "Môj profil | Severe Weather Slovakia" },
-      { property: "og:description", content: "Správa profilu používateľa komunity Severe Weather Slovakia." },
+      {
+        property: "og:description",
+        content: "Správa profilu používateľa komunity Severe Weather Slovakia.",
+      },
       { property: "og:type", content: "website" },
       { name: "twitter:card", content: "summary" },
     ],
@@ -78,7 +84,13 @@ function ProfilePage() {
   const saveProfile = useServerFn(updateProfile);
   const linkPush = useServerFn(linkPushSubscription);
 
-  const { data: profile, isLoading, isError, error, refetch } = useQuery({
+  const {
+    data: profile,
+    isLoading,
+    isError,
+    error,
+    refetch,
+  } = useQuery({
     queryKey: ["profile"],
     queryFn: async () => {
       // Token môže byť po obnove stránky k dispozícii až o chvíľu.
@@ -158,9 +170,7 @@ function ProfilePage() {
       toast.success("Profil bol uložený.");
     } catch (err) {
       console.error(err);
-      toast.error(
-        err instanceof Error ? err.message : "Profil sa nepodarilo uložiť.",
-      );
+      toast.error(err instanceof Error ? err.message : "Profil sa nepodarilo uložiť.");
     } finally {
       setSaving(false);
     }
@@ -192,9 +202,7 @@ function ProfilePage() {
             <p role="alert" className="text-sm text-muted-foreground">
               Tvoje uložené údaje zostali zachované. Skús ich načítať znova.
             </p>
-            {error instanceof Error && (
-              <p className="text-xs text-destructive">{error.message}</p>
-            )}
+            {error instanceof Error && <p className="text-xs text-destructive">{error.message}</p>}
             <Button type="button" onClick={() => void refetch()}>
               Načítať profil znova
             </Button>
@@ -256,12 +264,14 @@ function ProfilePage() {
               </div>
               <div className="flex items-center gap-3 pt-2">
                 <Button type="submit" disabled={saving}>
-                  {saving ? <Loader2Icon className="mr-2 h-4 w-4 animate-spin" /> : <SaveIcon className="mr-2 h-4 w-4" />}
+                  {saving ? (
+                    <Loader2Icon className="mr-2 h-4 w-4 animate-spin" />
+                  ) : (
+                    <SaveIcon className="mr-2 h-4 w-4" />
+                  )}
                   Uložiť zmeny
                 </Button>
-                {saved && (
-                  <span className="text-sm text-accent">Zmeny boli uložené.</span>
-                )}
+                {saved && <span className="text-sm text-accent">Zmeny boli uložené.</span>}
               </div>
             </form>
           </CardContent>
@@ -273,9 +283,9 @@ function ProfilePage() {
           </CardHeader>
           <CardContent className="space-y-4">
             <p className="text-sm text-muted-foreground">
-              Tvoje hlavné bydlisko. Podľa neho ti budú chodiť upozornenia na búrky,
-              silný vietor a hlásenia <strong>z tvojho okresu aj zo susedných okresov</strong>.
-              Toto nastavenie má prednosť pred obľúbenými mestami.
+              Tvoje hlavné bydlisko. Podľa neho ti budú chodiť upozornenia na búrky, silný vietor a
+              hlásenia <strong>z tvojho okresu aj zo susedných okresov</strong>. Toto nastavenie má
+              prednosť pred obľúbenými mestami.
             </p>
             <div className="space-y-2">
               <Label htmlFor="home_okres">Okres bydliska</Label>
@@ -285,7 +295,9 @@ function ProfilePage() {
                 onChange={(e) => setHomeOkres(e.target.value)}
                 className="h-10 w-full rounded-md border border-border bg-background px-3 text-sm text-foreground"
               >
-                <option value="">— nevybraté (použijú sa obľúbené mestá, inak celé Slovensko) —</option>
+                <option value="">
+                  — nevybraté (použijú sa obľúbené mestá, inak celé Slovensko) —
+                </option>
                 {OKRESY.map((o) => (
                   <option key={o} value={o}>
                     {o}
@@ -303,7 +315,11 @@ function ProfilePage() {
               </div>
             )}
             <Button onClick={handleSubmit} disabled={saving} size="sm">
-              {saving ? <Loader2Icon className="mr-2 h-4 w-4 animate-spin" /> : <SaveIcon className="mr-2 h-4 w-4" />}
+              {saving ? (
+                <Loader2Icon className="mr-2 h-4 w-4 animate-spin" />
+              ) : (
+                <SaveIcon className="mr-2 h-4 w-4" />
+              )}
               Uložiť
             </Button>
           </CardContent>
@@ -315,10 +331,10 @@ function ProfilePage() {
           </CardHeader>
           <CardContent className="space-y-4">
             <p className="text-sm text-muted-foreground">
-              Miesta, ktoré chceš mať rýchlo poruke na úvodnej obrazovke (teploty,
-              počasie). Ak <strong>okres bydliska nemáš vybratý</strong>, slúžia aj ako náhrada —
-              upozornenia na búrky a hlásenia ti prídu z okresov týchto miest.
-              Ak máš okres bydliska vybratý, obľúbené mestá ovplyvnia len dashboard.
+              Miesta, ktoré chceš mať rýchlo poruke na úvodnej obrazovke (teploty, počasie). Ak{" "}
+              <strong>okres bydliska nemáš vybratý</strong>, slúžia aj ako náhrada — upozornenia na
+              búrky a hlásenia ti prídu z okresov týchto miest. Ak máš okres bydliska vybratý,
+              obľúbené mestá ovplyvnia len dashboard.
             </p>
             <div className="flex flex-wrap gap-2">
               {places.map((p) => (
@@ -332,7 +348,9 @@ function ProfilePage() {
                     type="button"
                     aria-label={`Odstrániť ${p.name}`}
                     onClick={() =>
-                      setPlaces((prev) => prev.filter((x) => x.name !== p.name || x.okres !== p.okres))
+                      setPlaces((prev) =>
+                        prev.filter((x) => x.name !== p.name || x.okres !== p.okres),
+                      )
                     }
                     className="text-muted-foreground hover:text-destructive"
                   >
@@ -361,7 +379,11 @@ function ProfilePage() {
               />
             )}
             <Button onClick={handleSubmit} disabled={saving} size="sm">
-              {saving ? <Loader2Icon className="mr-2 h-4 w-4 animate-spin" /> : <SaveIcon className="mr-2 h-4 w-4" />}
+              {saving ? (
+                <Loader2Icon className="mr-2 h-4 w-4 animate-spin" />
+              ) : (
+                <SaveIcon className="mr-2 h-4 w-4" />
+              )}
               Uložiť
             </Button>
           </CardContent>
@@ -373,9 +395,9 @@ function ProfilePage() {
           </CardHeader>
           <CardContent className="space-y-4">
             <p className="text-sm text-muted-foreground">
-              Vyber si, ktoré udalosti ti majú prísť priamo ako push notifikáciu do
-              telefónu/na plochu. Do zvončeka na stránke sa pridávajú všetky upozornenia
-              automaticky, tu si nastavíš, čo ti bude vibrovať v mobile.
+              Vyber si, ktoré udalosti ti majú prísť priamo ako push notifikáciu do telefónu/na
+              plochu. Do zvončeka na stránke sa pridávajú všetky upozornenia automaticky, tu si
+              nastavíš, čo ti bude vibrovať v mobile.
             </p>
             {NOTIF_FIELDS.map((f) => (
               <div key={f.key} className="flex items-center justify-between gap-4">
@@ -391,7 +413,11 @@ function ProfilePage() {
               </div>
             ))}
             <Button onClick={handleSubmit} disabled={saving} size="sm">
-              {saving ? <Loader2Icon className="mr-2 h-4 w-4 animate-spin" /> : <SaveIcon className="mr-2 h-4 w-4" />}
+              {saving ? (
+                <Loader2Icon className="mr-2 h-4 w-4 animate-spin" />
+              ) : (
+                <SaveIcon className="mr-2 h-4 w-4" />
+              )}
               Uložiť
             </Button>
           </CardContent>

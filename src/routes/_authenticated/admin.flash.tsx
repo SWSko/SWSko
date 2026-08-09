@@ -7,11 +7,7 @@ import { Loader2Icon, TrashIcon, RadioIcon } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Textarea } from "@/components/ui/textarea";
 import { Card, CardContent } from "@/components/ui/card";
-import {
-  listAllFlashNews,
-  saveFlashNews,
-  deleteFlashNews,
-} from "@/lib/flash-news.functions";
+import { listAllFlashNews, saveFlashNews, deleteFlashNews } from "@/lib/flash-news.functions";
 import { publishNotification } from "@/lib/notifications.functions";
 
 export const Route = createFileRoute("/_authenticated/admin/flash")({
@@ -58,8 +54,7 @@ function AdminFlashPage() {
           message,
           severity,
           is_active: true,
-          expires_at:
-            h > 0 ? new Date(Date.now() + h * 3600_000).toISOString() : null,
+          expires_at: h > 0 ? new Date(Date.now() + h * 3600_000).toISOString() : null,
         },
       });
       if (sendNotification) {
@@ -112,7 +107,10 @@ function AdminFlashPage() {
           <h1 className="text-3xl font-bold text-foreground">Flash news</h1>
         </div>
 
-        <form onSubmit={handleSubmit} className="mb-10 space-y-3 rounded-xl border border-border bg-card p-5">
+        <form
+          onSubmit={handleSubmit}
+          className="mb-10 space-y-3 rounded-xl border border-border bg-card p-5"
+        >
           <Textarea
             value={message}
             onChange={(e) => setMessage(e.target.value)}

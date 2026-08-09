@@ -93,7 +93,8 @@ export async function detectWind(
         { onConflict: "auto_key", ignoreDuplicates: true },
       )
       .select("id");
-    if (reportError) throw new Error(`Wind report insert failed for ${okres}: ${reportError.message}`);
+    if (reportError)
+      throw new Error(`Wind report insert failed for ${okres}: ${reportError.message}`);
     if (!inserted?.length) continue;
     blocked.add(okres);
     alerts++;
@@ -107,7 +108,8 @@ export async function detectWind(
       author_name: "SWS",
       expires_at: new Date(Date.now() + 45 * 60 * 1000).toISOString(),
     });
-    if (flashError) throw new Error(`Wind flash news insert failed for ${okres}: ${flashError.message}`);
+    if (flashError)
+      throw new Error(`Wind flash news insert failed for ${okres}: ${flashError.message}`);
 
     const title = `Silný vietor v okrese ${okres}`;
     const body = `Nárazy ${kmh} km/h, stanica ${g.name}.`;

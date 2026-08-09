@@ -7,9 +7,7 @@ const isNewSupabaseApiKey = (value: string): boolean =>
 function createServerSupabaseFetch(supabaseKey: string): typeof fetch {
   return (input, init) => {
     const headers = new Headers(
-      typeof Request !== "undefined" && input instanceof Request
-        ? input.headers
-        : undefined,
+      typeof Request !== "undefined" && input instanceof Request ? input.headers : undefined,
     );
 
     if (init?.headers) {
@@ -29,20 +27,16 @@ function createServerSupabaseFetch(supabaseKey: string): typeof fetch {
 }
 
 export function createServerSupabaseClient() {
-  return createClient<Database>(
-    process.env.SUPABASE_URL!,
-    process.env.SUPABASE_PUBLISHABLE_KEY!,
-    {
-      auth: {
-        storage: undefined,
-        persistSession: false,
-        autoRefreshToken: false,
-      },
-      global: {
-        fetch: createServerSupabaseFetch(process.env.SUPABASE_PUBLISHABLE_KEY!),
-      },
+  return createClient<Database>(process.env.SUPABASE_URL!, process.env.SUPABASE_PUBLISHABLE_KEY!, {
+    auth: {
+      storage: undefined,
+      persistSession: false,
+      autoRefreshToken: false,
     },
-  );
+    global: {
+      fetch: createServerSupabaseFetch(process.env.SUPABASE_PUBLISHABLE_KEY!),
+    },
+  });
 }
 
 export function slugify(text: string): string {

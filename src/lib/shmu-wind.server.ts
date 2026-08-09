@@ -60,7 +60,8 @@ export async function fetchLatestGusts(): Promise<GustReading[]> {
     };
     const latest = new Map<number, { minuta: string; gust: number }>();
     for (const r of payload.data ?? []) {
-      if (typeof r.ind_kli !== "number" || typeof r.vie_max_rych !== "number" || !r.minuta) continue;
+      if (typeof r.ind_kli !== "number" || typeof r.vie_max_rych !== "number" || !r.minuta)
+        continue;
       if (!Number.isFinite(r.vie_max_rych)) continue;
       const prev = latest.get(r.ind_kli);
       if (!prev || prev.gust < r.vie_max_rych) {

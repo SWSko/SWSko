@@ -1,11 +1,7 @@
 import { createFileRoute, useParams, useRouter } from "@tanstack/react-router";
 import { useEffect, useState } from "react";
 import { useServerFn } from "@tanstack/react-start";
-import {
-  getArticleBySlugForEdit,
-  saveArticle,
-  type ArticleDetail,
-} from "@/lib/articles.functions";
+import { getArticleBySlugForEdit, saveArticle, type ArticleDetail } from "@/lib/articles.functions";
 import { slugify } from "@/lib/supabase-helpers";
 import { publishNotification } from "@/lib/notifications.functions";
 import { ImageUpload } from "@/components/ImageUpload";
@@ -131,7 +127,11 @@ function AdminArticleEditPage() {
   return (
     <main className="min-h-screen bg-background px-4 py-12 sm:px-6 lg:px-8">
       <div className="mx-auto max-w-4xl">
-        <Button variant="ghost" asChild className="mb-6 text-muted-foreground hover:text-foreground">
+        <Button
+          variant="ghost"
+          asChild
+          className="mb-6 text-muted-foreground hover:text-foreground"
+        >
           <Link to="/admin/articles" className="inline-flex items-center gap-2">
             <ArrowLeftIcon className="h-4 w-4" />
             Späť na aktuality
@@ -216,7 +216,10 @@ function AdminArticleEditPage() {
                       id="status"
                       value={form.status}
                       onChange={(e) =>
-                        setForm({ ...form, status: e.target.value as "draft" | "published" | "archived" })
+                        setForm({
+                          ...form,
+                          status: e.target.value as "draft" | "published" | "archived",
+                        })
                       }
                       className="w-full rounded-md border border-input bg-background px-3 py-2 text-sm"
                     >
@@ -240,7 +243,11 @@ function AdminArticleEditPage() {
                 </div>
                 {error && <p className="text-sm text-destructive">{error}</p>}
                 <Button type="submit" disabled={saving}>
-                  {saving ? <Loader2Icon className="mr-2 h-4 w-4 animate-spin" /> : <SaveIcon className="mr-2 h-4 w-4" />}
+                  {saving ? (
+                    <Loader2Icon className="mr-2 h-4 w-4 animate-spin" />
+                  ) : (
+                    <SaveIcon className="mr-2 h-4 w-4" />
+                  )}
                   Uložiť
                 </Button>
               </form>

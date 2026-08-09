@@ -38,7 +38,11 @@ function ForecastDetailPage() {
   return (
     <main className="min-h-screen bg-background px-4 py-12 sm:px-6 lg:px-8">
       <article className="mx-auto max-w-4xl">
-        <Button variant="ghost" asChild className="mb-6 text-muted-foreground hover:text-foreground">
+        <Button
+          variant="ghost"
+          asChild
+          className="mb-6 text-muted-foreground hover:text-foreground"
+        >
           <Link to="/predpovede" className="inline-flex items-center gap-2">
             <ArrowLeftIcon className="h-4 w-4" />
             Späť na predpovede

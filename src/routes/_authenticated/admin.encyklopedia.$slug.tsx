@@ -119,7 +119,11 @@ function AdminEncyclopediaEditPage() {
   return (
     <main className="min-h-screen bg-background px-4 py-12 sm:px-6 lg:px-8">
       <div className="mx-auto max-w-4xl">
-        <Button variant="ghost" asChild className="mb-6 text-muted-foreground hover:text-foreground">
+        <Button
+          variant="ghost"
+          asChild
+          className="mb-6 text-muted-foreground hover:text-foreground"
+        >
           <Link to="/admin/encyklopedia" className="inline-flex items-center gap-2">
             <ArrowLeftIcon className="h-4 w-4" />
             Späť na SWSkopédiu
@@ -209,7 +213,11 @@ function AdminEncyclopediaEditPage() {
                 </div>
                 {error && <p className="text-sm text-destructive">{error}</p>}
                 <Button type="submit" disabled={saving}>
-                  {saving ? <Loader2Icon className="mr-2 h-4 w-4 animate-spin" /> : <SaveIcon className="mr-2 h-4 w-4" />}
+                  {saving ? (
+                    <Loader2Icon className="mr-2 h-4 w-4 animate-spin" />
+                  ) : (
+                    <SaveIcon className="mr-2 h-4 w-4" />
+                  )}
                   Uložiť
                 </Button>
               </form>

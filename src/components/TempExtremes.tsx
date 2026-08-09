@@ -79,7 +79,8 @@ export default function TempExtremes() {
               <p className="mt-1 text-sm text-muted-foreground">{max.name}</p>
               {daily?.max && (
                 <p className="mt-2 text-[11px] leading-relaxed text-muted-foreground">
-                  Denné maximum: <span className="font-semibold text-foreground">
+                  Denné maximum:{" "}
+                  <span className="font-semibold text-foreground">
                     {daily.max.temp.toFixed(1)}°C
                   </span>{" "}
                   — {daily.max.name}, o {hhmm(daily.max.time)}
@@ -91,13 +92,12 @@ export default function TempExtremes() {
                 <ArrowDown className="h-4 w-4 text-sky-400" />
                 Najnižšia aktuálna teplota
               </div>
-              <p className="mt-3 text-4xl font-extrabold text-sky-400">
-                {min.temp.toFixed(1)}°C
-              </p>
+              <p className="mt-3 text-4xl font-extrabold text-sky-400">{min.temp.toFixed(1)}°C</p>
               <p className="mt-1 text-sm text-muted-foreground">{min.name}</p>
               {daily?.min && (
                 <p className="mt-2 text-[11px] leading-relaxed text-muted-foreground">
-                  Denné minimum: <span className="font-semibold text-foreground">
+                  Denné minimum:{" "}
+                  <span className="font-semibold text-foreground">
                     {daily.min.temp.toFixed(1)}°C
                   </span>{" "}
                   — {daily.min.name}, o {hhmm(daily.min.time)}

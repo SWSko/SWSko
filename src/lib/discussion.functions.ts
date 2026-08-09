@@ -18,7 +18,9 @@ export type PublicPost = {
  */
 export const listTopicPosts = createServerFn({ method: "GET" })
   .inputValidator((input: unknown) =>
-    z.object({ topicId: z.string().uuid(), viewerId: z.string().uuid().nullable().optional() }).parse(input),
+    z
+      .object({ topicId: z.string().uuid(), viewerId: z.string().uuid().nullable().optional() })
+      .parse(input),
   )
   .handler(async ({ data }): Promise<PublicPost[]> => {
     const { supabaseAdmin } = await import("@/integrations/supabase/client.server");

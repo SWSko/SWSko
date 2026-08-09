@@ -11,8 +11,7 @@ export const Route = createFileRoute("/radar")({
       { title: "Radar zrážok — Severe Weather Slovakia" },
       {
         name: "description",
-        content:
-          "Živý radar zrážok a animácia pohybu búrok nad Slovenskom. Dáta RainViewer.",
+        content: "Živý radar zrážok a animácia pohybu búrok nad Slovenskom. Dáta RainViewer.",
       },
       { property: "og:title", content: "Radar zrážok — SWS" },
       {
@@ -43,9 +42,7 @@ function RadarPage() {
           <RadarIcon className="h-6 w-6" />
         </span>
         <div>
-          <h1 className="text-3xl font-bold tracking-tight sm:text-4xl">
-            Radar zrážok
-          </h1>
+          <h1 className="text-3xl font-bold tracking-tight sm:text-4xl">Radar zrážok</h1>
           <p className="mt-2 text-sm text-muted-foreground">
             Živá animácia zrážok nad Slovenskom · dáta{" "}
             <a

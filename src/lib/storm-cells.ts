@@ -190,7 +190,7 @@ export function computeStormCells(strikes: StrikePoint[], minCount = 3): StormCe
           const dx = lonPerH * kmPerDegLon(c.lat);
           const speed = Math.hypot(dx, dy);
           if (speed >= 5) {
-            bearing = (((Math.atan2(dx, dy) * 180) / Math.PI) + 360) % 360;
+            bearing = ((Math.atan2(dx, dy) * 180) / Math.PI + 360) % 360;
           }
         }
       }

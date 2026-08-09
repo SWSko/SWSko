@@ -58,7 +58,11 @@ function ArticleDetailPage() {
   return (
     <main className="min-h-screen bg-background px-4 py-12 sm:px-6 lg:px-8">
       <article className="mx-auto max-w-4xl">
-        <Button variant="ghost" asChild className="mb-6 text-muted-foreground hover:text-foreground">
+        <Button
+          variant="ghost"
+          asChild
+          className="mb-6 text-muted-foreground hover:text-foreground"
+        >
           <Link to="/aktuality" className="inline-flex items-center gap-2">
             <ArrowLeftIcon className="h-4 w-4" />
             Späť na aktuality
@@ -78,9 +82,7 @@ function ArticleDetailPage() {
           <h1 className="text-3xl font-bold tracking-tight text-foreground sm:text-4xl lg:text-5xl">
             {article.title}
           </h1>
-          {article.perex && (
-            <p className="mt-4 text-lg text-muted-foreground">{article.perex}</p>
-          )}
+          {article.perex && <p className="mt-4 text-lg text-muted-foreground">{article.perex}</p>}
         </header>
 
         {article.image_url && (

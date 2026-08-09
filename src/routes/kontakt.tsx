@@ -55,7 +55,9 @@ function KontaktPage() {
   return (
     <div className="mx-auto w-full max-w-3xl px-4 py-12 sm:px-6">
       <h1 className="text-3xl font-bold tracking-tight sm:text-4xl">Kontakt</h1>
-      <p className="mt-3 text-muted-foreground">Sme komunitný projekt zameraný na počasie a extrémne javy na Slovensku.</p>
+      <p className="mt-3 text-muted-foreground">
+        Sme komunitný projekt zameraný na počasie a extrémne javy na Slovensku.
+      </p>
 
       <div className="mt-8 rounded-2xl border border-border bg-card/60 p-6 sm:p-8">
         <h2 className="text-center text-xl font-bold">Kontaktné údaje</h2>
@@ -99,9 +101,14 @@ function KontaktPage() {
         </ul>
       </div>
 
-      <form onSubmit={handleSubmit} className="mt-8 rounded-2xl border border-border bg-card/60 p-6 sm:p-8">
+      <form
+        onSubmit={handleSubmit}
+        className="mt-8 rounded-2xl border border-border bg-card/60 p-6 sm:p-8"
+      >
         <h2 className="text-xl font-bold">Kontaktuj nás</h2>
-        <p className="mt-1 text-sm text-muted-foreground">Napíšte nám správu — odpovieme na uvedenú e-mailovú adresu.</p>
+        <p className="mt-1 text-sm text-muted-foreground">
+          Napíšte nám správu — odpovieme na uvedenú e-mailovú adresu.
+        </p>
 
         <div className="mt-5 grid gap-4 sm:grid-cols-2">
           <label className="block text-sm">

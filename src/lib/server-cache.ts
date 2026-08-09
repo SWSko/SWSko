@@ -4,11 +4,7 @@ type Entry<T> = { value: T; expiresAt: number };
 const store = new Map<string, Entry<unknown>>();
 const inflight = new Map<string, Promise<unknown>>();
 
-export async function cached<T>(
-  key: string,
-  ttlMs: number,
-  loader: () => Promise<T>,
-): Promise<T> {
+export async function cached<T>(key: string, ttlMs: number, loader: () => Promise<T>): Promise<T> {
   const now = Date.now();
   const hit = store.get(key) as Entry<T> | undefined;
   if (hit && hit.expiresAt > now) return hit.value;

@@ -47,7 +47,11 @@ const PUBLIC_ORIGIN = "https://swsko.sk";
  * stored without a district and storm detection could never trigger.
  */
 export async function loadDistricts(origin: string): Promise<DistrictFeature[]> {
-  if (districtCache && Date.now() - districtCache.at < 60 * 60 * 1000 && districtCache.features.length)
+  if (
+    districtCache &&
+    Date.now() - districtCache.at < 60 * 60 * 1000 &&
+    districtCache.features.length
+  )
     return districtCache.features;
   const origins = [origin, PUBLIC_ORIGIN].filter((o, i, a) => o && a.indexOf(o) === i);
   for (const base of origins) {
@@ -145,21 +149,22 @@ export async function detectStorms(supabaseAdmin: AdminClient): Promise<void> {
       .from("reports")
       .upsert(
         {
-      typ_javu: "Búrka",
-      lokalita: okres,
-      okres,
-      text_hlasenia: `Búrka v okrese ${okres} — ${info.count} výbojov za posledných 15 minút.`,
-      author_id: null,
-      author_name: "SWS",
-      lat: info.lat,
-      lon: info.lon,
-      is_auto: true,
+          typ_javu: "Búrka",
+          lokalita: okres,
+          okres,
+          text_hlasenia: `Búrka v okrese ${okres} — ${info.count} výbojov za posledných 15 minút.`,
+          author_id: null,
+          author_name: "SWS",
+          lat: info.lat,
+          lon: info.lon,
+          is_auto: true,
           auto_key: autoKey(okres),
         },
         { onConflict: "auto_key", ignoreDuplicates: true },
       )
       .select("id");
-    if (insertError) throw new Error(`Automatic report insert failed for ${okres}: ${insertError.message}`);
+    if (insertError)
+      throw new Error(`Automatic report insert failed for ${okres}: ${insertError.message}`);
     if (!inserted?.length) continue;
     blocked.add(okres);
 
@@ -170,7 +175,8 @@ export async function detectStorms(supabaseAdmin: AdminClient): Promise<void> {
       author_name: "SWS",
       expires_at: new Date(Date.now() + 45 * 60 * 1000).toISOString(),
     });
-    if (flashError) throw new Error(`Automatic flash news insert failed for ${okres}: ${flashError.message}`);
+    if (flashError)
+      throw new Error(`Automatic flash news insert failed for ${okres}: ${flashError.message}`);
 
     // bell entry for everyone + targeted push for users who follow this district
     const title = `Búrka v okrese ${okres}`;

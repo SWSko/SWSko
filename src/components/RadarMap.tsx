@@ -149,9 +149,7 @@ export default function RadarMap() {
           onClick={() => setClouds((c) => !c)}
           aria-pressed={clouds}
           className={`pointer-events-auto inline-flex items-center gap-1.5 rounded-full border border-border px-3 py-1.5 text-xs font-medium shadow-lg backdrop-blur ${
-            clouds
-              ? "bg-primary text-primary-foreground"
-              : "bg-background/80 text-muted-foreground"
+            clouds ? "bg-primary text-primary-foreground" : "bg-background/80 text-muted-foreground"
           }`}
         >
           <Cloud className="h-3.5 w-3.5" />

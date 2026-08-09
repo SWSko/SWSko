@@ -147,7 +147,10 @@ export const deleteEncyclopediaEntry = createServerFn({ method: "POST" })
   .middleware([requireSupabaseAuth])
   .inputValidator((input: { id: string }) => input)
   .handler(async ({ data, context }) => {
-    const { error } = await context.supabase.from("encyclopedia_entries").delete().eq("id", data.id);
+    const { error } = await context.supabase
+      .from("encyclopedia_entries")
+      .delete()
+      .eq("id", data.id);
     if (error) throw error;
     return { ok: true };
   });

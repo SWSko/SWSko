@@ -23,11 +23,19 @@ const STORM_THRESHOLD = 5;
 const WINDOW_MS = 15 * 60 * 1000;
 
 function normalize(s: string): string {
-  return s.toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g, "").trim();
+  return s
+    .toLowerCase()
+    .normalize("NFD")
+    .replace(/[\u0300-\u036f]/g, "")
+    .trim();
 }
 
 function escapeHtml(s: string): string {
-  return s.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;");
+  return s
+    .replace(/&/g, "&amp;")
+    .replace(/</g, "&lt;")
+    .replace(/>/g, "&gt;")
+    .replace(/"/g, "&quot;");
 }
 
 function ringContains(ring: number[][], lon: number, lat: number): boolean {
@@ -124,8 +132,10 @@ export default function LightningMap() {
 
   // strike counts per okres
   const counts = useMemo(() => {
-    if (!geo) return {} as Record<string, { name: string; count: number; center: [number, number] | null }>;
-    const map: Record<string, { name: string; count: number; center: [number, number] | null }> = {};
+    if (!geo)
+      return {} as Record<string, { name: string; count: number; center: [number, number] | null }>;
+    const map: Record<string, { name: string; count: number; center: [number, number] | null }> =
+      {};
     for (const s of recent) {
       const feature = geo.features.find((f) => featureContains(f, s.lon, s.lat));
       if (!feature) continue;
@@ -176,11 +186,11 @@ export default function LightningMap() {
 
   return (
     <>
-      <div className="relative w-full overflow-hidden rounded-xl border border-border bg-[#0b1015] aspect-[2/1]">
+      <div className="relative w-full overflow-hidden rounded-xl border border-border bg-map-surface aspect-[2/1]">
         <MapContainer
           center={[48.7, 19.7]}
           zoom={7}
-          style={{ height: "100%", width: "100%", background: "#0b1015" }}
+          style={{ height: "100%", width: "100%", background: "var(--map-surface)" }}
           zoomControl={false}
           attributionControl={false}
           dragging={false}
@@ -269,20 +279,18 @@ export default function LightningMap() {
 
       {cells.length ? (
         <div className="mt-3 rounded-lg border border-yellow-400/40 bg-yellow-400/5 px-3 py-2 text-xs">
-          <div className="mb-1.5 font-medium text-foreground/90">
-            Búrkové bunky a smer pohybu
-          </div>
+          <div className="mb-1.5 font-medium text-foreground/90">Búrkové bunky a smer pohybu</div>
           <ul className="space-y-1">
             {cells.map((cell, i) => (
               <li key={cell.id} className="text-muted-foreground">
                 <span className="font-medium text-yellow-200">
                   {cell.label ?? `Bunka ${i + 1}`}
                 </span>{" "}
-                · {cell.count}{" "}
-                výbojov ·{" "}
+                · {cell.count} výbojov ·{" "}
                 {cell.bearing != null ? (
                   <>
-                    postupuje na <span className="text-foreground">{compassLabel(cell.bearing)}</span>
+                    postupuje na{" "}
+                    <span className="text-foreground">{compassLabel(cell.bearing)}</span>
                   </>
                 ) : (
                   "smer sa zatiaľ nedá určiť"
@@ -306,7 +314,9 @@ export default function LightningMap() {
       <div className="mt-3 rounded-lg border border-border/70 bg-background/60 px-3 py-2 text-xs">
         {stormy.length ? (
           <>
-            <div className="mb-1.5 font-medium text-foreground/90">Búrková aktivita podľa okresov</div>
+            <div className="mb-1.5 font-medium text-foreground/90">
+              Búrková aktivita podľa okresov
+            </div>
             <div className="flex flex-wrap gap-1.5">
               {stormy.map((s) => (
                 <span

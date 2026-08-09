@@ -130,12 +130,7 @@ function EditForecastPage() {
         <form onSubmit={handleSave} className="space-y-6">
           <div>
             <Label htmlFor="title">Nadpis</Label>
-            <Input
-              id="title"
-              value={title}
-              onChange={(e) => setTitle(e.target.value)}
-              required
-            />
+            <Input id="title" value={title} onChange={(e) => setTitle(e.target.value)} required />
           </div>
 
           <div>
@@ -189,20 +184,12 @@ function EditForecastPage() {
           </div>
 
           <div className="flex items-center gap-3">
-            <Switch
-              id="pub"
-              checked={isPublished}
-              onCheckedChange={setIsPublished}
-            />
+            <Switch id="pub" checked={isPublished} onCheckedChange={setIsPublished} />
             <Label htmlFor="pub">Publikovať</Label>
           </div>
 
           <div className="flex items-center gap-3">
-            <Switch
-              id="notify"
-              checked={sendNotification}
-              onCheckedChange={setSendNotification}
-            />
+            <Switch id="notify" checked={sendNotification} onCheckedChange={setSendNotification} />
             <Label htmlFor="notify">Odoslať upozornenie používateľom</Label>
           </div>
 

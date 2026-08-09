@@ -20,7 +20,11 @@ function AdminArticlesPage() {
   const fetchArticles = useServerFn(listAllArticles);
   const removeArticle = useServerFn(deleteArticle);
 
-  const { data: articles, isLoading, refetch } = useQuery({
+  const {
+    data: articles,
+    isLoading,
+    refetch,
+  } = useQuery({
     queryKey: ["admin-articles"],
     queryFn: () => fetchArticles(),
   });
@@ -65,7 +69,11 @@ function AdminArticlesPage() {
                         Upraviť
                       </Link>
                     </Button>
-                    <Button variant="destructive" size="sm" onClick={() => handleDelete(article.id)}>
+                    <Button
+                      variant="destructive"
+                      size="sm"
+                      onClick={() => handleDelete(article.id)}
+                    >
                       <TrashIcon className="mr-1 h-4 w-4" />
                       Zmazať
                     </Button>

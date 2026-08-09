@@ -69,10 +69,7 @@ export const saveFlashNews = createServerFn({ method: "POST" })
       author_id: context.userId,
     };
     if (data.id) {
-      const { error } = await context.supabase
-        .from("flash_news")
-        .update(payload)
-        .eq("id", data.id);
+      const { error } = await context.supabase.from("flash_news").update(payload).eq("id", data.id);
       if (error) throw error;
       return { id: data.id };
     }

@@ -83,10 +83,7 @@ export function makeProjection(
   const scale = Math.min(box.w / spanX, box.h / spanY);
   const offX = box.x + (box.w - spanX * scale) / 2;
   const offY = box.y + (box.h - spanY * scale) / 2;
-  return (lon, lat) => [
-    offX + (lon - minLon) * kx * scale,
-    offY + (maxLat - lat) * scale,
-  ];
+  return (lon, lat) => [offX + (lon - minLon) * kx * scale, offY + (maxLat - lat) * scale];
 }
 
 function drawWrapped(

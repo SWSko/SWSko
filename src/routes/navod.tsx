@@ -61,8 +61,7 @@ const SECTIONS: Section[] = [
     image: imgUvod,
     to: "/",
     linkLabel: "Otvoriť úvod",
-    intro:
-      "Domovská stránka je rýchly prehľad toho, čo sa práve deje nad Slovenskom.",
+    intro: "Domovská stránka je rýchly prehľad toho, čo sa práve deje nad Slovenskom.",
     steps: [
       "Flash news — krátke aktuálne správy a upozornenia na búrky. Zobrazujú sa posledné tri, tlačidlom „Zobraziť všetky“ rozbalíte zvyšok.",
       "Namerané teploty — najvyššia a najnižšia aktuálna teplota na Slovensku vrátane denného maxima a minima.",
@@ -77,8 +76,7 @@ const SECTIONS: Section[] = [
     image: imgPocasie,
     to: "/pocasie",
     linkLabel: "Otvoriť teploty",
-    intro:
-      "Živé merania zo staníc SHMÚ, aktualizované každú minútu.",
+    intro: "Živé merania zo staníc SHMÚ, aktualizované každú minútu.",
     steps: [
       "Vo vyhľadávacom poli napíšte názov obce alebo stanice. Diakritika nie je potrebná — „Kopcany“ nájde aj „Kopčany“.",
       "Kliknutím na stanicu otvoríte detail s teplotou, vlhkosťou, vetrom, tlakom a ďalšími údajmi.",
@@ -93,8 +91,7 @@ const SECTIONS: Section[] = [
     image: imgPredpovede,
     to: "/predpovede",
     linkLabel: "Otvoriť predpovede",
-    intro:
-      "Predpovede pripravuje tím SWS — text doplnený o mapy a grafiku.",
+    intro: "Predpovede pripravuje tím SWS — text doplnený o mapy a grafiku.",
     steps: [
       "V zozname vidíte náhľad každej predpovede s dátumom vydania.",
       "Kliknutím na predpoveď zobrazíte celý text aj obrázky vo veľkom.",
@@ -108,8 +105,7 @@ const SECTIONS: Section[] = [
     image: imgRadar,
     to: "/radar",
     linkLabel: "Otvoriť radar",
-    intro:
-      "Animovaný radar zrážok nad Slovenskom a okolím z posledných 20 minút.",
+    intro: "Animovaný radar zrážok nad Slovenskom a okolím z posledných 20 minút.",
     steps: [
       "Animácia sa prehráva zo štyroch posledných snímok, takže vidíte smer pohybu zrážok.",
       "Prehrávanie viete pozastaviť a posúvať sa po jednotlivých snímkach.",
@@ -124,8 +120,7 @@ const SECTIONS: Section[] = [
     image: imgBlesky,
     to: "/blesky",
     linkLabel: "Otvoriť blesky",
-    intro:
-      "Samostatná mapa bleskových výbojov v reálnom čase (zdroj Blitzortung).",
+    intro: "Samostatná mapa bleskových výbojov v reálnom čase (zdroj Blitzortung).",
     steps: [
       "Nové výboje sa objavujú okamžite, ako sú zaznamenané.",
       "Staršie výboje postupne blednú, takže hneď vidíte, kde je búrka najaktívnejšia.",
@@ -143,8 +138,7 @@ const SECTIONS: Section[] = [
     image: imgBlesky,
     to: "/vietor",
     linkLabel: "Otvoriť mapu vetra",
-    intro:
-      "Mapa nameraných nárazov vetra zo staníc SHMÚ za poslednú hodinu.",
+    intro: "Mapa nameraných nárazov vetra zo staníc SHMÚ za poslednú hodinu.",
     steps: [
       "Každá stanica s výrazným nárazom je na mape vyznačená krúžkom — čím silnejší vietor, tým väčší a výraznejší.",
       "Rýchlosť sa uvádza v km/h, farba rozlišuje tri úrovne: nad 54, nad 72 a nad 90 km/h.",
@@ -161,8 +155,7 @@ const SECTIONS: Section[] = [
     image: imgHlasenia,
     to: "/hlasenia",
     linkLabel: "Otvoriť hlásenia",
-    intro:
-      "Komunitná mapa Slovenska, kde sa farebne vyznačujú nahlásené javy podľa okresov.",
+    intro: "Komunitná mapa Slovenska, kde sa farebne vyznačujú nahlásené javy podľa okresov.",
     steps: [
       "Vo formulári vyberte obec (stačí začať písať, mestá ako Bratislava a Košice sú rozdelené na mestské časti), zvoľte jav a prípadne pridajte poznámku.",
       "Po odoslaní dostanete potvrdenie a hlásenie sa hneď premietne na mape.",
@@ -178,8 +171,7 @@ const SECTIONS: Section[] = [
     image: imgAktuality,
     to: "/aktuality",
     linkLabel: "Otvoriť aktuality",
-    intro:
-      "Články o počasí, rozbory situácií a vzdelávacia encyklopédia poveternostných javov.",
+    intro: "Články o počasí, rozbory situácií a vzdelávacia encyklopédia poveternostných javov.",
     steps: [
       "Aktuality sú rozdelené do kategórií — filtrovať môžete kliknutím na kategóriu.",
       "V zozname vidíte len náhľad; celý článok sa otvorí po rozkliknutí.",
@@ -193,8 +185,7 @@ const SECTIONS: Section[] = [
     image: imgDiskusia,
     to: "/diskusia",
     linkLabel: "Otvoriť diskusiu",
-    intro:
-      "Priestor na debatu o aktuálnom počasí s ostatnými priaznivcami.",
+    intro: "Priestor na debatu o aktuálnom počasí s ostatnými priaznivcami.",
     steps: [
       "Na čítanie diskusie nepotrebujete účet, na písanie príspevkov áno.",
       "Vyberte tému a pridajte svoj príspevok do vlákna.",
@@ -241,15 +232,11 @@ function NavodPage() {
   return (
     <div className="mx-auto w-full max-w-5xl px-4 py-12 sm:px-6">
       <header>
-        <p className="text-xs font-semibold uppercase tracking-wider text-primary">
-          Nápoveda
-        </p>
-        <h1 className="mt-2 text-3xl font-bold tracking-tight sm:text-4xl">
-          Návod na použitie
-        </h1>
+        <p className="text-xs font-semibold uppercase tracking-wider text-primary">Nápoveda</p>
+        <h1 className="mt-2 text-3xl font-bold tracking-tight sm:text-4xl">Návod na použitie</h1>
         <p className="mt-3 max-w-2xl text-muted-foreground">
-          Prehľad všetkého, čo sa dá v Severe Weather Slovakia robiť — od radaru a
-          bleskov cez komunitné hlásenia až po notifikácie na telefón.
+          Prehľad všetkého, čo sa dá v Severe Weather Slovakia robiť — od radaru a bleskov cez
+          komunitné hlásenia až po notifikácie na telefón.
         </p>
       </header>
 
@@ -288,9 +275,7 @@ function NavodPage() {
               <span className="inline-flex h-9 w-9 items-center justify-center rounded-xl bg-primary/15 text-primary">
                 <s.icon className="h-5 w-5" />
               </span>
-              <h2 className="text-xl font-semibold tracking-tight sm:text-2xl">
-                {s.title}
-              </h2>
+              <h2 className="text-xl font-semibold tracking-tight sm:text-2xl">{s.title}</h2>
             </div>
             <p className="mt-3 text-sm text-muted-foreground">{s.intro}</p>
 
@@ -338,10 +323,7 @@ function NavodPage() {
           </div>
           <div className="mt-5 grid gap-4 md:grid-cols-3">
             {ACCOUNT_BLOCKS.map((b) => (
-              <div
-                key={b.title}
-                className="rounded-2xl border border-border bg-card/60 p-5"
-              >
+              <div key={b.title} className="rounded-2xl border border-border bg-card/60 p-5">
                 <div className="flex items-center gap-2">
                   <b.icon className="h-4 w-4 text-primary" />
                   <h3 className="text-sm font-semibold">{b.title}</h3>
@@ -362,9 +344,7 @@ function NavodPage() {
 
       <div className="mt-12 rounded-2xl border border-border bg-card/60 p-6 text-sm">
         <h2 className="text-base font-semibold">Nenašli ste odpoveď?</h2>
-        <p className="mt-2 text-muted-foreground">
-          Napíšte nám a radi pomôžeme.
-        </p>
+        <p className="mt-2 text-muted-foreground">Napíšte nám a radi pomôžeme.</p>
         <Link
           to="/kontakt"
           className="mt-4 inline-flex items-center rounded-lg border border-border px-4 py-2 text-sm font-medium transition-colors hover:bg-accent/40"
