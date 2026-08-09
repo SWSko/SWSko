@@ -8,7 +8,6 @@ import { getProfile } from "@/lib/profiles.functions";
 import { getSkObservations } from "@/lib/observations.functions";
 import { getTempTrends } from "@/lib/temp-trend.functions";
 import TempTrend from "@/components/TempTrend";
-import ForecastStrip from "@/components/ForecastStrip";
 import { useCurrentUser } from "@/hooks/useCurrentUser";
 import { toKmh, WIND_LEVELS } from "@/lib/wind-constants";
 import { styleForJav } from "@/lib/jav-style";
@@ -180,7 +179,6 @@ export default function HomeMyWeather() {
             ) : null}
           </div>
 
-          {data.center ? <ForecastStrip lat={data.center.lat} lon={data.center.lon} /> : null}
         </div>
       </div>
     </section>
