@@ -387,11 +387,18 @@ img.sws-cloud-layer {
 }
 .leaflet-control-zoom a.leaflet-control-zoom-in {
   border-bottom: 1px solid rgba(255, 255, 255, 0.1);
+  color: rgba(226, 232, 240, 0.95);
 }
-.leaflet-control-zoom a.leaflet-control-zoom-in:hover,
-.leaflet-control-zoom a.leaflet-control-zoom-out:hover {
+.leaflet-control-zoom a.leaflet-control-zoom-out {
+  color: rgba(148, 163, 184, 0.85);
+}
+.leaflet-control-zoom a.leaflet-control-zoom-in:hover {
   background: rgba(30, 41, 59, 0.9);
   color: #ffffff;
+}
+.leaflet-control-zoom a.leaflet-control-zoom-out:hover {
+  background: rgba(30, 41, 59, 0.9);
+  color: rgba(226, 232, 240, 0.95);
 }
 .leaflet-control-zoom a.leaflet-disabled {
   background: rgba(15, 23, 33, 0.45);
