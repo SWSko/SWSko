@@ -47,7 +47,8 @@ export default function WindImageExport({ gusts }: { gusts: WindGust[] }) {
           <DialogHeader>
             <DialogTitle>Nárazy vetra ako obrázok</DialogTitle>
             <DialogDescription>
-              Náhľad grafiky. Stiahnuť môžete vo formáte pre Facebook (1200 × 1200) alebo pre Instagram Story (1080 × 1920).
+              Náhľad grafiky. Stiahnuť môžete vo formáte pre Facebook (1200 × 1200) alebo pre
+              Instagram Story (1080 × 1920).
             </DialogDescription>
           </DialogHeader>
           {preview ? (
