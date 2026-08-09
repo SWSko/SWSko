@@ -20,24 +20,40 @@ import { linkPushSubscription } from "@/lib/notifications.functions";
 import { OKRESY, OKRES_NEIGHBORS } from "@/lib/okres-neighbors";
 
 const NOTIF_FIELDS = [
-  { key: "notif_flash", label: "Flash news", hint: "Krátke aktuálne správy" },
-  { key: "notif_forecast", label: "Predpovede", hint: "Nové predpovede počasia" },
-  { key: "notif_article", label: "Aktuality", hint: "Nové články" },
-  { key: "notif_storm", label: "Upozornenia na búrky", hint: "Automatická detekcia búrok" },
+  {
+    key: "notif_flash",
+    label: "Flash news",
+    hint: "Krátke aktuálne správy (manuálne alebo automatické). Prídu okamžite, ako vzniknú.",
+  },
+  {
+    key: "notif_forecast",
+    label: "Predpovede",
+    hint: "Keď admini pridajú novú textovú predpoveď počasia s obrázkom.",
+  },
+  {
+    key: "notif_article",
+    label: "Aktuality",
+    hint: "Keď vyjde nový článok na webe.",
+  },
+  {
+    key: "notif_storm",
+    label: "Upozornenia na búrky",
+    hint: "Automaticky, keď systém zaznamená búrku v tvojom okrese alebo susedných okresoch (podľa „Môj okres“).",
+  },
   {
     key: "notif_report",
     label: "Hlásenia z okolia",
-    hint: "Búrka, dážď a iné javy z tvojho a susedných okresov",
+    hint: "Keď niekto nahlási búrku, dážď či iný jav z tvojho okresu alebo susedných okresov.",
   },
   {
     key: "notif_storm_all",
     label: "Búrky z celého Slovenska",
-    hint: "Inak dostávaš búrky len z tvojho a susedných okresov",
+    hint: "Automatická detekcia búrok bez ohľadu na okres. Pre užívateľov, ktorí chcú vedieť o všetkých búrkach na Slovensku.",
   },
   {
     key: "notif_wind",
     label: "Silný vietor",
-    hint: "Nárazy vetra nad 72 km/h z tvojho a susedných okresov",
+    hint: "Keď SHMÚ zaznamená náraz vetra nad 72 km/h v tvojom okrese alebo susedných okresoch.",
   },
 ] as const;
 
