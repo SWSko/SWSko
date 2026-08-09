@@ -1,47 +1,19 @@
-# Čo webu chýba oproti najlepším meteo stránkam
+# Oprava: logo prekrýva menu na počítači
 
-Overil som, čo dnes máme: aktuálne merania SHMÚ, radar + oblačnosť, blesky, vietor, hlásenia, predpovede od adminov, aktuality, encyklopédia, diskusia, notifikácie a profil s obľúbenými stanicami.
+Na širokej obrazovke sa názov „Severe Weather Slovakia“ vedľa loga zalomí do troch riadkov a preteká cez prvé položky menu („Domov“, „Aktuálne teploty“).
 
-Čo majú imeteo/meteoblue/windy a my nie: **predpoveď pre konkrétnu obec, oficiálne výstrahy a stránky pre mestá** — presne to, čo ľudia najviac hľadajú v Googli.
+Príčina: hlavička je jeden riadok s logom vľavo a navigáciou vpravo, ale ani jedna časť nemá určené, ktorá sa má pri nedostatku miesta zmenšiť. Text názvu sa preto zalomí a vyleze mimo svojho priestoru namiesto toho, aby sa skrátil.
 
-## Fáza 1 — najväčší efekt (odporúčam)
+## Čo opravím
 
-**1. Predpoveď pre moju obec**
-Zadám obec (alebo použije moju polohu) a uvidím:
-- hodinovú predpoveď na 48 hodín (teplota, zrážky, vietor, oblačnosť, pocitová teplota),
-- 7-dňovú predpoveď v prehľadných kartách,
-- východ/západ slnka, UV index, tlak, vlhkosť.
-Zdroj: bezplatný model Open-Meteo (ICON/AROME), bez API kľúča a bez nákladov.
+- Blok s logom a názvom dostane pevné správanie: nezalamuje sa, pri užšom okne sa názov skráti (alebo sa pri stredných šírkach zobrazí len logo), takže nikdy neprekryje menu.
+- Navigácia dostane vlastný priestor a nebude sa prekrývať s logom; položky menu sa nezalomia.
+- Menšie zjednotenie odsadenia, aby hlavička vyzerala vyvážene na 1280 px aj na širokouhlom monitore.
 
-**2. Stránky miest — `/pocasie/bratislava`, `/pocasie/kosice`, …**
-Samostatná stránka pre každé okresné mesto s predpoveďou, najbližšou meteostanicou a hláseniami z okolia. Toto je hlavný zdroj návštevnosti z Googlu u konkurencie — dnes ho nemáme vôbec.
-
-**3. Oficiálne výstrahy SHMÚ / Meteoalarm**
-Farebné výstrahy (vietor, búrky, dážď, teplota) na úvodnej stránke a mapa okresov s ich úrovňou. Doplní naše komunitné hlásenia o oficiálny zdroj + push notifikácia pre môj okres.
-
-**4. „Kedy začne pršať?“**
-Krátka veta nad radarom typu „Zrážky do 25 minút“ pre moju polohu, počítaná z radarových snímok, ktoré už sťahujeme.
-
-## Fáza 2 — komunita a vzhľad
-
-**5. Rebríček prispievateľov** — kto poslal najviac hlásení za mesiac, odznaky, profil používateľa. Zvyšuje počet hlásení.
-
-**6. Vyhľadávanie na webe** — jedno pole pre obce, články aj encyklopédiu.
-
-**7. Archív a rekordy** — „najteplejšie/najchladnejšie miesto dňa“ ukladáme už dnes; pridám prehľad za mesiac a graf posledných 30 dní.
-
-**8. Vyhladenie dizajnu** — jednotné karty, väčší dôraz na hlavné číslo (teplota), rýchlejšie prvé načítanie, lepší mobil.
-
-## Fáza 3 — dosah
-
-**9. SEO** — štruktúrované dáta pre predpovede a články, sitemap, popisky pre každú stránku miest.
-**10. RSS a embed widget** — malý widget s teplotou/výstrahou, ktorý si iné weby vložia (spätné odkazy).
-**11. Zdieľanie na FB/IG priamo z predpovede** — rovnaký export obrázka ako pri hláseniach.
+Bez zmien vo funkciách, iba vzhľad hlavičky.
 
 ## Technické detaily
 
-- Predpovede: nový `src/lib/forecast-model.functions.ts` volajúci Open-Meteo cez server function so serverovou cache (30 min) — externé volania nezaťažia limity.
-- Mestské stránky: `src/routes/pocasie.$mesto.tsx` s loaderom a `head()` (title/description/og) pre každé mesto; zoznam obcí máme už v projekte.
-- Výstrahy: poller `src/routes/api/public/hooks/warnings-poll.ts` + tabuľka `weather_warnings` (okres, typ, úroveň, platnosť) s pg_cron každých 10 minút; UI číta z databázy, notifikácie využijú existujúci push systém a mapu susedných okresov.
-- Nowcast zrážok: výpočet z RainViewer snímok na klientovi, bez nového backendu.
-- Bez zmeny existujúcich funkcií; všetko pribúda vedľa.
+- `src/routes/__root.tsx`, `SiteHeader`: na odkaz s logom pridať `min-w-0 shrink-0` a na názov `whitespace-nowrap` + zobrazenie od `lg` (na `md` ostane len logo).
+- Na `<nav>` pridať `min-w-0 flex-1 justify-end flex-nowrap`; položky `whitespace-nowrap`.
+- Overím v prehliadači na šírkach 1280, 1440 a 1920 px.
