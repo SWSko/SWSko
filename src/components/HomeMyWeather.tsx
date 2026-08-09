@@ -175,9 +175,12 @@ export default function HomeMyWeather() {
                 value={`${nearest.temp.toFixed(1)} °C`}
                 hint={nearest.name}
                 to="/pocasie"
+                extra={<TempTrend delta={trends?.[nearest.id]} />}
               />
             ) : null}
           </div>
+
+          {data.center ? <ForecastStrip lat={data.center.lat} lon={data.center.lon} /> : null}
         </div>
       </div>
     </section>
@@ -190,12 +193,14 @@ function Tile({
   value,
   hint,
   to,
+  extra,
 }: {
   icon: React.ReactNode;
   label: string;
   value: string;
   hint?: string | undefined;
   to: "/blesky" | "/vietor" | "/hlasenia" | "/pocasie";
+  extra?: React.ReactNode;
 }) {
   return (
     <Link
@@ -206,7 +211,10 @@ function Tile({
         {icon}
         {label}
       </span>
-      <p className="mt-1 text-base font-semibold text-foreground">{value}</p>
+      <p className="mt-1 flex items-center gap-1.5 text-base font-semibold text-foreground">
+        {value}
+        {extra}
+      </p>
       {hint ? <p className="truncate text-xs text-muted-foreground">{hint}</p> : null}
     </Link>
   );
