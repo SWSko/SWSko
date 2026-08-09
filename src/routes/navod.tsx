@@ -7,7 +7,10 @@ import {
   MessageSquare,
   Newspaper,
   Radar,
+  RefreshCw,
+  Search,
   Star,
+  Thermometer,
   UserCircle2,
   Zap,
 } from "lucide-react";
@@ -65,8 +68,26 @@ const SECTIONS: Section[] = [
     steps: [
       "Flash news — krátke aktuálne správy a upozornenia na búrky. Zobrazujú sa posledné tri, tlačidlom „Zobraziť všetky“ rozbalíte zvyšok.",
       "Namerané teploty — najvyššia a najnižšia aktuálna teplota na Slovensku vrátane denného maxima a minima.",
-      "Obľúbené stanice — ak ste prihlásený, hneď na úvode uvidíte meteoúdaje zo staníc, ktoré ste si označili hviezdičkou.",
+      "Moje počasie — po prihlásení a nastavení domovského okresu vidíte prehľad pre svoj okres: blesky, nárazy vetra, hlásenia, teplotu najbližšej stanice a farebný pruh závažnosti.",
+      "Mapa hlásení — priamo na úvode vidíte, kde sa práve hlási aké počasie.",
+      "Obľúbené stanice — ak ste prihlásený, hneď na úvode uvidíte meteoúdaje zo staníc, ktoré ste si označili hviezdičkou, vrátane šípky trendu teploty.",
       "Hornou navigáciou (na mobile ikonou menu) sa dostanete do všetkých ostatných sekcií.",
+    ],
+  },
+  {
+    id: "moje-pocasie",
+    title: "Moje počasie a 3-dňová predpoveď",
+    icon: Thermometer,
+    to: "/",
+    linkLabel: "Otvoriť úvod",
+    intro:
+      "Osobný panel na úvodnej obrazovke pre váš domovský okres — vrátane trendu teploty a orientačnej predpovede.",
+    steps: [
+      "Domovský okres si nastavíte v profile; panel sa potom zobrazí automaticky po prihlásení.",
+      "Panel ukazuje počet bleskov a hlásení za poslednú hodinu, najsilnejší náraz vetra a teplotu najbližšej stanice.",
+      "Šípka pri teplote hovorí, či teplota za posledné ~2 hodiny stúpa (↗), klesá (↘) alebo je stabilná (–). Rovnaká šípka je aj pri obľúbených staniciach.",
+      "Pod panelom je orientačná 3-dňová predpoveď — ikona počasia, maximálna a minimálna teplota a pravdepodobnosť zrážok.",
+      "Zdrojom predpovede je Open-Meteo (model ICON/DWD); ide o orientačný údaj, nie o oficiálnu výstrahu.",
     ],
   },
   {
@@ -79,7 +100,7 @@ const SECTIONS: Section[] = [
     intro: "Živé merania zo staníc SHMÚ, aktualizované každú minútu.",
     steps: [
       "Vo vyhľadávacom poli napíšte názov obce alebo stanice. Diakritika nie je potrebná — „Kopcany“ nájde aj „Kopčany“.",
-      "Kliknutím na stanicu otvoríte detail s teplotou, vlhkosťou, vetrom, tlakom a ďalšími údajmi.",
+      "Kliknutím na stanicu otvoríte detail s teplotou, vlhkosťou, vetrom, tlakom, trendom teploty a grafom vývoja za posledných 24 hodín.",
       "Hviezdičkou pri stanici si ju pridáte medzi obľúbené (môžete ich mať viac). Obľúbené sa potom zobrazujú na úvodnej obrazovke.",
       "Tabuľku je možné zoradiť podľa teploty alebo názvu.",
     ],
@@ -110,6 +131,7 @@ const SECTIONS: Section[] = [
       "Animácia sa prehráva zo štyroch posledných snímok, takže vidíte smer pohybu zrážok.",
       "Prehrávanie viete pozastaviť a posúvať sa po jednotlivých snímkach.",
       "Intenzita zrážok je farebne odlíšená — od slabého dažďa po prívalové zrážky.",
+      "Prepínačom si viete zapnúť aj vrstvu oblačnosti zo satelitu (EUMETSAT).",
       "Mapu je možné približovať a posúvať na svoj región.",
     ],
   },
@@ -127,7 +149,7 @@ const SECTIONS: Section[] = [
       "Výboje sa zoskupujú do búrkových buniek — na mape je vyfarbená len oblasť, kde blesky reálne udreli, nie celý okres.",
       "Bunky sú v zozname pod mapou pomenované podľa okresov, v ktorých sa vyskytujú (napr. „Pezinok / Senec“).",
       "Smer postupu bunky vzniká kombináciou pohybu zrážok z radarových snímok a smeru posledných 10 výbojov v danej bunke. Zobrazuje sa slovne (napr. „postupuje na SV“), bez rýchlosti a šípok.",
-      "Administrátori si môžu stiahnuť obrázok s prehľadom búrkových buniek na zdieľanie na sociálnych sieťach.",
+      "Administrátori si môžu stiahnuť obrázok s prehľadom búrkových buniek — vo formáte pre príspevok na Facebook aj pre Instagram Story.",
       "Ak sa v jednom okrese objaví 5 a viac výbojov krátko po sebe, vzniká hlásenie o búrke a flash news.",
     ],
   },
@@ -145,7 +167,7 @@ const SECTIONS: Section[] = [
       "Pod mapou je rebríček najsilnejších nárazov aj s okresom.",
       "Pri náraze nad 54 km/h vzniká hlásenie „Silný vietor“, nad 72 km/h aj flash news a upozornenie pre používateľov s daným alebo susedným okresom.",
       "Notifikácie o vetre si viete zapnúť či vypnúť v profile.",
-      "Administrátori si môžu stiahnuť obrázok s prehľadom nárazov na zdieľanie.",
+      "Administrátori si môžu stiahnuť obrázok s prehľadom nárazov — vo formáte pre Facebook aj pre Instagram Story.",
     ],
   },
   {
@@ -160,8 +182,9 @@ const SECTIONS: Section[] = [
       "Vo formulári vyberte obec (stačí začať písať, mestá ako Bratislava a Košice sú rozdelené na mestské časti), zvoľte jav a prípadne pridajte poznámku.",
       "Po odoslaní dostanete potvrdenie a hlásenie sa hneď premietne na mape.",
       "Každý jav má vlastnú farbu — búrka, dážď, krupobitie, sneženie, vietor a ďalšie.",
+      "Mapu viete približovať; pri veľkom počte hlásení sa ikony zoskupujú a po kliknutí sa detail otvorí v bočnom paneli.",
       "Hlásenia sú platné 45 minút, potom automaticky zmiznú z mapy.",
-      "Administrátori môžu hlásenia mazať a stiahnuť si súhrnný obrázok mapy na zdieľanie na sociálnych sieťach.",
+      "Administrátori môžu hlásenia mazať a stiahnuť si súhrnný obrázok mapy — vo formáte pre príspevok na Facebook aj pre Instagram Story.",
     ],
   },
   {
@@ -190,6 +213,19 @@ const SECTIONS: Section[] = [
       "Na čítanie diskusie nepotrebujete účet, na písanie príspevkov áno.",
       "Vyberte tému a pridajte svoj príspevok do vlákna.",
       "Prosíme o slušnosť — príspevky porušujúce podmienky používania môžu byť odstránené.",
+    ],
+  },
+  {
+    id: "hladanie",
+    title: "Vyhľadávanie",
+    icon: Search,
+    to: "/hladanie",
+    linkLabel: "Otvoriť vyhľadávanie",
+    intro: "Jedno pole na prehľadanie celého obsahu webu.",
+    steps: [
+      "Nájde aktuality, predpovede, heslá zo SWSkopédie aj témy v diskusii.",
+      "Diakritika nie je potrebná, stačí písať bez mäkčeňov a dĺžňov.",
+      "Kliknutím na výsledok prejdete priamo na daný článok či tému.",
     ],
   },
 ];
@@ -224,6 +260,16 @@ const ACCOUNT_BLOCKS = [
       "V profile si viete zvoliť aj obľúbené mestá.",
       "Stránku si môžete nainštalovať ako aplikáciu na plochu telefónu (v prehliadači „Pridať na plochu“).",
       "Po inštalácii funguje ako bežná appka vrátane ikony a push notifikácií.",
+    ],
+  },
+  {
+    icon: RefreshCw,
+    title: "Aktualizácia aplikácie",
+    items: [
+      "Tlačidlo obnovenia v hornej lište načíta najnovšiu verziu a vymaže starú vyrovnávaciu pamäť.",
+      "Ak je k dispozícii novšia verzia, aplikácia vás na ňu sama upozorní.",
+      "Po kliknutí sa zobrazí prehľad noviniek v danej verzii.",
+      "Použite ho, ak sa vám zobrazujú staré údaje alebo sa niečo nezobrazuje správne.",
     ],
   },
 ];
