@@ -299,8 +299,10 @@ function ProfilePage() {
           </CardHeader>
           <CardContent className="space-y-4">
             <p className="text-sm text-muted-foreground">
-              Vyber si až tri mestá. Ak nemáš zvolený okres bydliska, upozornenia na
-              búrky a hlásenia ti prídu len z okresov týchto miest.
+              Miesta, ktoré chceš mať rýchlo poruke na úvodnej obrazovke (teploty,
+              počasie). Ak <strong>okres bydliska nemáš vybratý</strong>, slúžia aj ako náhrada —
+              upozornenia na búrky a hlásenia ti prídu z okresov týchto miest.
+              Ak máš okres bydliska vybratý, obľúbené mestá ovplyvnia len dashboard.
             </p>
             <div className="flex flex-wrap gap-2">
               {places.map((p) => (
