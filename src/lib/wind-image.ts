@@ -31,13 +31,16 @@ export async function renderWindImage(gusts: WindGust[]): Promise<ReportImageRes
   drawHeader(ctx, logo, "Namerané nárazy vetra");
 
   const strongest = [...gusts].sort((a, b) => b.gust - a.gust)[0];
+  const strongestLevel = strongest ? windLevel(strongest.gust) : "none";
+  const strongestColor =
+    strongestLevel === "none" ? PALETTE.accent : WIND_LEVEL_COLOR[strongestLevel];
   drawTitle(
     ctx,
     gusts.length ? "Silný vietor" : "Bez silného vetra",
     strongest
       ? `Najsilnejší náraz ${toKmh(strongest.gust)} km/h · ${strongest.name}`
       : "Za poslednú hodinu bez výrazných nárazov",
-    strongest ? WIND_LEVEL_COLOR[windLevel(strongest.gust)] ?? PALETTE.accent : PALETTE.accent,
+    strongestColor,
   );
 
   const mapBox = { x: 48, y: 196, w: W - 96, h: 620 };
