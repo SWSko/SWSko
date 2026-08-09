@@ -150,44 +150,78 @@ export function createCanvas(): {
 }
 
 export function drawAtmosphericBackground(ctx: CanvasRenderingContext2D) {
-  // deep base
-  const base = ctx.createLinearGradient(0, 0, 0, H);
-  base.addColorStop(0, PALETTE.bg);
-  base.addColorStop(0.5, PALETTE.bgMid);
-  base.addColorStop(1, "#05080f");
-  ctx.fillStyle = base;
-  ctx.fillRect(0, 0, W, H);
+  drawCloudScape(ctx, W, H);
+}
 
-  // soft cloud-like radial blobs
-  const blobs = [
-    { x: W * 0.2, y: H * 0.15, r: 700, alpha: 0.18 },
-    { x: W * 0.85, y: H * 0.25, r: 600, alpha: 0.12 },
-    { x: W * 0.5, y: H * 0.45, r: 900, alpha: 0.1 },
-    { x: W * 0.15, y: H * 0.75, r: 650, alpha: 0.14 },
-    { x: W * 0.8, y: H * 0.85, r: 700, alpha: 0.1 },
+/**
+ * Silueta oblakov: vrstvy prekrývajúcich sa kupovitých tvarov s mäkkým
+ * presvetlením zhora. Kreslí sa deterministicky, aby export vyzeral vždy rovnako.
+ */
+export function drawCloudScape(ctx: CanvasRenderingContext2D, w: number, h: number) {
+  const base = ctx.createLinearGradient(0, 0, 0, h);
+  base.addColorStop(0, "#0d1626");
+  base.addColorStop(0.35, "#0a1120");
+  base.addColorStop(1, "#04070d");
+  ctx.fillStyle = base;
+  ctx.fillRect(0, 0, w, h);
+
+  // jemné presvetlenie zhora (svetlo búrky)
+  const flash = ctx.createRadialGradient(w * 0.62, -h * 0.12, 0, w * 0.62, -h * 0.12, h * 0.75);
+  flash.addColorStop(0, "rgba(93, 173, 226, 0.22)");
+  flash.addColorStop(0.5, "rgba(56, 106, 158, 0.08)");
+  flash.addColorStop(1, "rgba(0,0,0,0)");
+  ctx.fillStyle = flash;
+  ctx.fillRect(0, 0, w, h);
+
+  // vrstvy kupovitých siluet
+  const layers = [
+    { y: h * 0.2, scale: 1.5, color: "rgba(18, 30, 50, 0.55)", seed: 1 },
+    { y: h * 0.34, scale: 1.15, color: "rgba(13, 22, 38, 0.6)", seed: 4 },
+    { y: h * 0.78, scale: 1.3, color: "rgba(11, 19, 33, 0.7)", seed: 7 },
+    { y: h * 0.95, scale: 1.7, color: "rgba(6, 11, 20, 0.85)", seed: 11 },
   ];
-  for (const b of blobs) {
-    const g = ctx.createRadialGradient(b.x, b.y, 0, b.x, b.y, b.r);
-    g.addColorStop(0, `rgba(30, 41, 59, ${b.alpha})`);
-    g.addColorStop(0.5, `rgba(15, 23, 42, ${b.alpha * 0.5})`);
-    g.addColorStop(1, "rgba(7, 11, 20, 0)");
-    ctx.fillStyle = g;
-    ctx.fillRect(0, 0, W, H);
+  for (const layer of layers) {
+    drawCloudBand(ctx, w, layer.y, layer.scale, layer.color, layer.seed);
   }
 
-  // top vignette
-  const topVignette = ctx.createLinearGradient(0, 0, 0, 280);
-  topVignette.addColorStop(0, "rgba(0,0,0,0.35)");
-  topVignette.addColorStop(1, "rgba(0,0,0,0)");
-  ctx.fillStyle = topVignette;
-  ctx.fillRect(0, 0, W, 280);
+  // vinětácia po okrajoch
+  const vign = ctx.createRadialGradient(w / 2, h / 2, h * 0.28, w / 2, h / 2, h * 0.78);
+  vign.addColorStop(0, "rgba(0,0,0,0)");
+  vign.addColorStop(1, "rgba(0,0,0,0.55)");
+  ctx.fillStyle = vign;
+  ctx.fillRect(0, 0, w, h);
+}
 
-  // bottom vignette
-  const bottomVignette = ctx.createLinearGradient(0, H - 260, 0, H);
-  bottomVignette.addColorStop(0, "rgba(0,0,0,0)");
-  bottomVignette.addColorStop(1, "rgba(0,0,0,0.45)");
-  ctx.fillStyle = bottomVignette;
-  ctx.fillRect(0, H - 260, W, 260);
+function drawCloudBand(
+  ctx: CanvasRenderingContext2D,
+  w: number,
+  baseY: number,
+  scale: number,
+  color: string,
+  seed: number,
+) {
+  const rnd = (i: number) => {
+    const x = Math.sin(seed * 97.13 + i * 31.7) * 43758.5453;
+    return x - Math.floor(x);
+  };
+  ctx.save();
+  ctx.fillStyle = color;
+  ctx.beginPath();
+  ctx.moveTo(-80, baseY + 200 * scale);
+  let x = -80;
+  let i = 0;
+  while (x < w + 120) {
+    const r = (50 + rnd(i) * 95) * scale;
+    const lift = (rnd(i + 0.5) - 0.35) * 55 * scale;
+    ctx.arc(x + r * 0.8, baseY + lift, r, Math.PI, 0, false);
+    x += r * 1.35;
+    i++;
+  }
+  ctx.lineTo(w + 120, baseY + 220 * scale);
+  ctx.lineTo(-80, baseY + 220 * scale);
+  ctx.closePath();
+  ctx.fill();
+  ctx.restore();
 }
 
 export function drawGlassPanel(
