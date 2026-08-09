@@ -103,12 +103,16 @@ export default function RadarMap() {
         />
         {clouds && (
           <WMSTileLayer
+            key={`${satTime}-${daylight ? "vis" : "ir"}`}
             url="https://view.eumetsat.int/geoserver/wms"
-            layers="mtg_fd:rgb_geocolour"
+            layers={daylight ? "mtg_fd:vis06_hrfi" : "mtg_fd:ir105_hrfi"}
+            styles={daylight ? "" : "mtg_fd_ir105_hrfi_grayscale"}
+            params={{ time: satTime } as Record<string, string>}
             format="image/png"
             transparent
-            opacity={0.45}
+            opacity={daylight ? 0.85 : 1}
             zIndex={350}
+            className="sws-cloud-layer"
             attribution="&copy; EUMETSAT"
           />
         )}
