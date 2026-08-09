@@ -23,13 +23,30 @@ const COLOR_SCHEME = 2; // Universal Blue-Green-Red
 /** RainViewer má radarové dlaždice natívne po zoom 8 — vyššie ich Leaflet doťahuje škálovaním */
 const RADAR_MAX_NATIVE_ZOOM = 8;
 
+/** Najnovší dostupný 10-minútový snímok MTG (s rezervou na spracovanie dát) */
+function latestSatTime(now = Date.now()): string {
+  const t = now - 20 * 60 * 1000;
+  const d = new Date(Math.floor(t / (10 * 60 * 1000)) * 10 * 60 * 1000);
+  return d.toISOString().slice(0, 19) + "Z";
+}
+
 export default function RadarMap() {
   const [host, setHost] = useState<string>("");
   const [frames, setFrames] = useState<Frame[]>([]);
   const [index, setIndex] = useState(0);
   const [playing, setPlaying] = useState(true);
   const [clouds, setClouds] = useState(true);
+  const [satTime, setSatTime] = useState(() => latestSatTime());
   const timerRef = useRef<number | null>(null);
+
+  // satelitná vrstva sa obnovuje každých 5 minút (a čas v URL rozbíja cache)
+  useEffect(() => {
+    const id = window.setInterval(() => setSatTime(latestSatTime()), 5 * 60 * 1000);
+    return () => window.clearInterval(id);
+  }, []);
+
+  const hour = new Date().getHours();
+  const daylight = hour >= 5 && hour < 20;
 
   useEffect(() => {
     let cancelled = false;
@@ -86,12 +103,21 @@ export default function RadarMap() {
         />
         {clouds && (
           <WMSTileLayer
+            key={`${satTime}-${daylight ? "vis" : "ir"}`}
             url="https://view.eumetsat.int/geoserver/wms"
-            layers="mtg_fd:rgb_geocolour"
+            layers={daylight ? "mtg_fd:vis06_hrfi" : "mtg_fd:ir105_hrfi"}
+            styles={daylight ? "" : "mtg_fd_ir105_hrfi_grayscale"}
+            params={
+              {
+                layers: daylight ? "mtg_fd:vis06_hrfi" : "mtg_fd:ir105_hrfi",
+                time: satTime,
+              } as unknown as { layers: string }
+            }
             format="image/png"
             transparent
-            opacity={0.45}
+            opacity={daylight ? 0.85 : 1}
             zIndex={350}
+            className="sws-cloud-layer"
             attribution="&copy; EUMETSAT"
           />
         )}
