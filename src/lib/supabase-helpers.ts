@@ -27,14 +27,21 @@ function createServerSupabaseFetch(supabaseKey: string): typeof fetch {
 }
 
 export function createServerSupabaseClient() {
-  return createClient<Database>(process.env.SUPABASE_URL!, process.env.SUPABASE_PUBLISHABLE_KEY!, {
+  const supabaseUrl = process.env.SUPABASE_URL;
+  const supabaseKey = process.env.SUPABASE_PUBLISHABLE_KEY ?? process.env.SUPABASE_ANON_KEY;
+
+  if (!supabaseUrl || !supabaseKey) {
+    throw new Error("Serverové pripojenie k databáze nie je nakonfigurované.");
+  }
+
+  return createClient<Database>(supabaseUrl, supabaseKey, {
     auth: {
       storage: undefined,
       persistSession: false,
       autoRefreshToken: false,
     },
     global: {
-      fetch: createServerSupabaseFetch(process.env.SUPABASE_PUBLISHABLE_KEY!),
+      fetch: createServerSupabaseFetch(supabaseKey),
     },
   });
 }
