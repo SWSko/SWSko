@@ -563,8 +563,22 @@ export async function renderReportsImage(reports: Report[]): Promise<ReportImage
   const okresList = [...byOkres.entries()].sort((a, b) => b[1].count - a[1].count);
   const dominant = typeList[0];
 
+  const totalLabel = `${reports.length} ${
+    reports.length === 1
+      ? "hlásenie"
+      : reports.length >= 2 && reports.length <= 4
+        ? "hlásenia"
+        : "hlásení"
+  }`;
+  drawTitle(
+    ctx,
+    dominant ? dominant[0] : "Bez hlásení",
+    `${totalLabel} za posledných 45 minút`,
+    dominant ? styleForJav(dominant[0]).color : PALETTE.accent,
+  );
+
   // mapa
-  const mapBox = { x: 40, y: 140, w: W - 80, h: 560 };
+  const mapBox = { x: 48, y: 196, w: W - 96, h: 680 };
   const project = await drawBaseMap(
     ctx,
     geoRes,
@@ -581,7 +595,7 @@ export async function renderReportsImage(reports: Report[]): Promise<ReportImage
     const [px, py] = project(Number(r.lon), Number(r.lat));
     const { color } = styleForJav(r.typ_javu);
     ctx.beginPath();
-    ctx.arc(px, py, 6.5, 0, Math.PI * 2);
+    ctx.arc(px, py, 6, 0, Math.PI * 2);
     ctx.fillStyle = color;
     ctx.fill();
     ctx.lineWidth = 2;
@@ -589,57 +603,26 @@ export async function renderReportsImage(reports: Report[]): Promise<ReportImage
     ctx.stroke();
   }
 
-  // prevládajúci jav
-  const domY = mapBox.y + mapBox.h + 28;
-  drawGlassPanel(ctx, 40, domY, W - 80, 86, 18, { accent: dominant ? styleForJav(dominant[0]).color : undefined });
-  drawLabel(ctx, "Prevládajúci jav", 74, domY + 28);
-  ctx.fillStyle = PALETTE.text;
-  ctx.font = "800 30px system-ui, -apple-system, Segoe UI, sans-serif";
-  ctx.textBaseline = "alphabetic";
-  ctx.fillText(
-    dominant ? `${dominant[0]} — ${dominant[1]} z ${reports.length}` : "Žiadne hlásenia",
-    74,
-    domY + 64,
-  );
-
-  // štatistiky
-  const statsY = domY + 86 + 24;
-  const totalLabel = `${reports.length} ${
-    reports.length === 1
-      ? "hlásenie"
-      : reports.length >= 2 && reports.length <= 4
-        ? "hlásenia"
-        : "hlásení"
-  }`;
-  ctx.fillStyle = PALETTE.text;
-  ctx.font = "800 24px system-ui, -apple-system, Segoe UI, sans-serif";
-  ctx.fillText(`${totalLabel} za posledných 45 minút`, 40, statsY);
-
-  const cardW = 170;
-  const cardH = 64;
-  const gap = 14;
-  let cx = 40;
-  let cy = statsY + 20;
-  for (const [typ, count] of typeList.slice(0, 6)) {
-    if (cx + cardW > W - 40) {
-      cx = 40;
-      cy += cardH + gap;
-    }
-    drawStatCard(ctx, cx, cy, cardW, cardH, typ, String(count), styleForJav(typ).color);
-    cx += cardW + gap;
+  // legenda javov
+  let lx = 48;
+  const legendY = mapBox.y + mapBox.h + 18;
+  for (const [typ, count] of typeList.slice(0, 5)) {
+    const label = `${typ} ${count}`;
+    ctx.font = "700 20px system-ui, -apple-system, Segoe UI, sans-serif";
+    const need = ctx.measureText(label).width + 54;
+    if (lx + need > W - 48) break;
+    lx += drawChip(ctx, lx, legendY, label, styleForJav(typ).color) + 12;
   }
 
-  let districtsY = cy + cardH + 28;
-  if (typeList.length <= 3) districtsY = statsY + 120;
-
   // okresy
-  drawSectionTitle(ctx, "Okresy s hláseniami", 40, districtsY);
+  const districtsY = legendY + 86;
+  drawSectionTitle(ctx, "Okresy s hláseniami", 48, districtsY);
   ctx.fillStyle = PALETTE.text;
-  ctx.font = "500 20px system-ui, -apple-system, Segoe UI, sans-serif";
+  ctx.font = "500 21px system-ui, -apple-system, Segoe UI, sans-serif";
   const okresText = okresList.length
-    ? okresList.map(([name, v]) => `${name} (${v.count})`).join(" · ")
+    ? okresList.map(([name, v]) => `${name} (${v.count})`).join("   ·   ")
     : "Zatiaľ bez priradeného okresu.";
-  drawWrapped(ctx, okresText, 40, districtsY + 28, W - 80, 28, 2);
+  drawWrapped(ctx, okresText, 48, districtsY + 32, W - 96, 30, 2);
 
   drawFooter(ctx, "Severe Weather Slovakia");
 
