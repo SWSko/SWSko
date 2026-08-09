@@ -282,12 +282,12 @@ export function drawHeader(
   logo: HTMLImageElement | null,
   subtitle: string,
 ) {
-  const logoSize = 64;
-  const logoX = 40;
-  const logoY = 36;
+  const logoSize = 56;
+  const logoX = 48;
+  const logoY = 42;
   if (logo) {
     ctx.save();
-    roundRect(ctx, logoX, logoY, logoSize, logoSize, 14);
+    roundRect(ctx, logoX, logoY, logoSize, logoSize, 12);
     ctx.clip();
     ctx.drawImage(logo, logoX, logoY, logoSize, logoSize);
     ctx.restore();
@@ -295,14 +295,13 @@ export function drawHeader(
 
   ctx.textBaseline = "alphabetic";
   ctx.fillStyle = PALETTE.text;
-  ctx.font = "900 30px system-ui, -apple-system, Segoe UI, sans-serif";
-  ctx.fillText("SEVERE WEATHER", logoX + logoSize + 18, logoY + 28);
-  ctx.fillStyle = PALETTE.accent;
-  ctx.fillText("SLOVAKIA", logoX + logoSize + 18, logoY + 56);
-
-  ctx.fillStyle = PALETTE.muted;
-  ctx.font = "500 16px system-ui, -apple-system, Segoe UI, sans-serif";
-  ctx.fillText(subtitle, logoX + logoSize + 18, logoY + 80);
+  ctx.font = "800 20px system-ui, -apple-system, Segoe UI, sans-serif";
+  ctx.letterSpacing = "2px";
+  ctx.fillText("SEVERE WEATHER SLOVAKIA", logoX + logoSize + 16, logoY + 26);
+  ctx.letterSpacing = "0px";
+  ctx.fillStyle = PALETTE.subtle;
+  ctx.font = "500 15px system-ui, -apple-system, Segoe UI, sans-serif";
+  ctx.fillText(subtitle, logoX + logoSize + 16, logoY + 48);
 
   const now = new Date();
   const dateStr = now.toLocaleDateString("sk-SK", {
@@ -313,23 +312,49 @@ export function drawHeader(
   const timeStr = now.toLocaleTimeString("sk-SK", { hour: "2-digit", minute: "2-digit" });
 
   ctx.textAlign = "right";
-  ctx.fillStyle = PALETTE.muted;
-  ctx.font = "600 17px system-ui, -apple-system, Segoe UI, sans-serif";
-  ctx.fillText(dateStr, W - 40, logoY + 28);
   ctx.fillStyle = PALETTE.text;
-  ctx.font = "800 32px system-ui, -apple-system, Segoe UI, sans-serif";
-  ctx.fillText(timeStr, W - 40, logoY + 62);
+  ctx.font = "800 34px system-ui, -apple-system, Segoe UI, sans-serif";
+  ctx.fillText(timeStr, W - 48, logoY + 30);
+  ctx.fillStyle = PALETTE.subtle;
+  ctx.font = "500 15px system-ui, -apple-system, Segoe UI, sans-serif";
+  ctx.fillText(dateStr, W - 48, logoY + 52);
   ctx.textAlign = "left";
 }
 
-export function drawFooter(ctx: CanvasRenderingContext2D, rightText: string) {
-  ctx.fillStyle = "rgba(255,255,255,0.03)";
-  ctx.fillRect(0, H - 68, W, 68);
+/** Veľký, výstižný titulok pod hlavičkou. */
+export function drawTitle(
+  ctx: CanvasRenderingContext2D,
+  title: string,
+  meta: string,
+  accent: string,
+) {
+  const y = 148;
+  ctx.textBaseline = "alphabetic";
+  ctx.beginPath();
+  ctx.roundRect(48, y - 34, 6, 44, 3);
+  ctx.fillStyle = accent;
+  ctx.fill();
+
+  ctx.fillStyle = PALETTE.text;
+  ctx.font = "900 46px system-ui, -apple-system, Segoe UI, sans-serif";
+  ctx.letterSpacing = "-1px";
+  ctx.fillText(title.toUpperCase(), 70, y);
+  ctx.letterSpacing = "0px";
+
   ctx.fillStyle = PALETTE.muted;
-  ctx.font = "600 18px system-ui, -apple-system, Segoe UI, sans-serif";
-  ctx.fillText("swsko.sk  ·  info@swsko.sk", 40, H - 28);
+  ctx.font = "600 19px system-ui, -apple-system, Segoe UI, sans-serif";
+  ctx.fillText(meta, 70, y + 30);
+}
+
+export function drawFooter(ctx: CanvasRenderingContext2D, rightText: string) {
+  ctx.fillStyle = "rgba(255,255,255,0.06)";
+  ctx.fillRect(48, H - 76, W - 96, 1);
+  ctx.fillStyle = PALETTE.subtle;
+  ctx.font = "600 17px system-ui, -apple-system, Segoe UI, sans-serif";
+  ctx.textBaseline = "alphabetic";
+  ctx.fillText("swsko.sk  ·  info@swsko.sk", 48, H - 40);
   ctx.textAlign = "right";
-  ctx.fillText(rightText, W - 40, H - 28);
+  ctx.fillText(rightText, W - 48, H - 40);
   ctx.textAlign = "left";
 }
 
