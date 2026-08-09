@@ -3,8 +3,40 @@ import { ArrowRight } from "lucide-react";
 import FlashNews from "@/components/FlashNews";
 import TempExtremes from "@/components/TempExtremes";
 import HomeFavoriteStations from "@/components/HomeFavoriteStations";
+import { listActiveFlashNews } from "@/lib/flash-news.functions";
+import { getSkDailyExtremes, getSkObservations } from "@/lib/observations.functions";
 
 export const Route = createFileRoute("/")({
+  loader: async ({ context }) => {
+    // dáta úvodnej stránky sa pripravia už na serveri, aby sa zobrazili okamžite
+    await Promise.all([
+      context.queryClient.ensureQueryData({
+        queryKey: ["flash-news"],
+        queryFn: () => listActiveFlashNews(),
+        staleTime: 5 * 60_000,
+      }),
+      context.queryClient.ensureQueryData({
+        queryKey: ["sk-observations"],
+        queryFn: () => getSkObservations(),
+        staleTime: 10 * 60_000,
+      }),
+    ]);
+    context.queryClient.prefetchQuery({
+      queryKey: ["sk-daily-extremes"],
+      queryFn: () => getSkDailyExtremes(),
+      staleTime: 30 * 60_000,
+    });
+  },
+  errorComponent: () => (
+    <div className="mx-auto w-full max-w-7xl px-4 py-16 text-sm text-muted-foreground sm:px-6">
+      Údaje sa nepodarilo načítať. Skúste stránku obnoviť.
+    </div>
+  ),
+  notFoundComponent: () => (
+    <div className="mx-auto w-full max-w-7xl px-4 py-16 text-sm text-muted-foreground sm:px-6">
+      Stránka sa nenašla.
+    </div>
+  ),
   head: () => ({
     meta: [
       { title: "Severe Weather Slovakia — počasie, výstrahy a radar" },
