@@ -26,7 +26,21 @@ export const Route = createFileRoute('/api/public/legacy-login')({
         const { supabaseAdmin } = await import('@/integrations/supabase/client.server');
 
         // Look up auth user by email, then fetch legacy hash from profiles.
-        const { data: authUser } = await (supabaseAdmin as any)
+        // The generated types only cover the `public` schema, so narrow the
+        // admin client to the minimal shape needed for this auth lookup.
+        const authSchema = supabaseAdmin as unknown as {
+          schema: (name: string) => {
+            from: (table: string) => {
+              select: (cols: string) => {
+                eq: (
+                  col: string,
+                  value: string,
+                ) => { maybeSingle: () => Promise<{ data: { id: string } | null }> };
+              };
+            };
+          };
+        };
+        const { data: authUser } = await authSchema
           .schema('auth')
           .from('users')
           .select('id')

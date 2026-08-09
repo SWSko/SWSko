@@ -169,11 +169,11 @@ export default function ReportsMap({
 
   return (
     <>
-    <div className="relative w-full overflow-hidden rounded-xl border border-border bg-[#0b1015] aspect-[2/1]">
+    <div className="relative w-full overflow-hidden rounded-xl border border-border bg-map-surface aspect-[2/1]">
       <MapContainer
         center={[48.7, 19.7]}
         zoom={7}
-        style={{ height: "100%", width: "100%", background: "#0b1015" }}
+        style={{ height: "100%", width: "100%", background: "var(--map-surface)" }}
         zoomControl={true}
         attributionControl={false}
         dragging={true}
