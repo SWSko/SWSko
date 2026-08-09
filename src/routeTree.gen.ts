@@ -18,12 +18,14 @@ import { Route as PocasieRouteImport } from './routes/pocasie'
 import { Route as NavodRouteImport } from './routes/navod'
 import { Route as KontaktRouteImport } from './routes/kontakt'
 import { Route as HlaseniaRouteImport } from './routes/hlasenia'
+import { Route as HladanieRouteImport } from './routes/hladanie'
 import { Route as GdprRouteImport } from './routes/gdpr'
 import { Route as EncyklopediaRouteImport } from './routes/encyklopedia'
 import { Route as DiskusiaRouteImport } from './routes/diskusia'
 import { Route as CookiesRouteImport } from './routes/cookies'
 import { Route as BleskyRouteImport } from './routes/blesky'
 import { Route as AuthRouteImport } from './routes/auth'
+import { Route as ArchivRouteImport } from './routes/archiv'
 import { Route as AktualityRouteImport } from './routes/aktuality'
 import { Route as AuthenticatedRouteRouteImport } from './routes/_authenticated/route'
 import { Route as IndexRouteImport } from './routes/index'
@@ -98,6 +100,11 @@ const HlaseniaRoute = HlaseniaRouteImport.update({
   path: '/hlasenia',
   getParentRoute: () => rootRouteImport,
 } as any)
+const HladanieRoute = HladanieRouteImport.update({
+  id: '/hladanie',
+  path: '/hladanie',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const GdprRoute = GdprRouteImport.update({
   id: '/gdpr',
   path: '/gdpr',
@@ -126,6 +133,11 @@ const BleskyRoute = BleskyRouteImport.update({
 const AuthRoute = AuthRouteImport.update({
   id: '/auth',
   path: '/auth',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const ArchivRoute = ArchivRouteImport.update({
+  id: '/archiv',
+  path: '/archiv',
   getParentRoute: () => rootRouteImport,
 } as any)
 const AktualityRoute = AktualityRouteImport.update({
@@ -280,12 +292,14 @@ const AuthenticatedAdminArticlesSlugRoute =
 export interface FileRoutesByFullPath {
   '/': typeof IndexRoute
   '/aktuality': typeof AktualityRouteWithChildren
+  '/archiv': typeof ArchivRoute
   '/auth': typeof AuthRoute
   '/blesky': typeof BleskyRoute
   '/cookies': typeof CookiesRoute
   '/diskusia': typeof DiskusiaRouteWithChildren
   '/encyklopedia': typeof EncyklopediaRouteWithChildren
   '/gdpr': typeof GdprRoute
+  '/hladanie': typeof HladanieRoute
   '/hlasenia': typeof HlaseniaRoute
   '/kontakt': typeof KontaktRoute
   '/navod': typeof NavodRoute
@@ -323,10 +337,12 @@ export interface FileRoutesByFullPath {
 }
 export interface FileRoutesByTo {
   '/': typeof IndexRoute
+  '/archiv': typeof ArchivRoute
   '/auth': typeof AuthRoute
   '/blesky': typeof BleskyRoute
   '/cookies': typeof CookiesRoute
   '/gdpr': typeof GdprRoute
+  '/hladanie': typeof HladanieRoute
   '/hlasenia': typeof HlaseniaRoute
   '/kontakt': typeof KontaktRoute
   '/navod': typeof NavodRoute
@@ -365,12 +381,14 @@ export interface FileRoutesById {
   '/': typeof IndexRoute
   '/_authenticated': typeof AuthenticatedRouteRouteWithChildren
   '/aktuality': typeof AktualityRouteWithChildren
+  '/archiv': typeof ArchivRoute
   '/auth': typeof AuthRoute
   '/blesky': typeof BleskyRoute
   '/cookies': typeof CookiesRoute
   '/diskusia': typeof DiskusiaRouteWithChildren
   '/encyklopedia': typeof EncyklopediaRouteWithChildren
   '/gdpr': typeof GdprRoute
+  '/hladanie': typeof HladanieRoute
   '/hlasenia': typeof HlaseniaRoute
   '/kontakt': typeof KontaktRoute
   '/navod': typeof NavodRoute
@@ -411,12 +429,14 @@ export interface FileRouteTypes {
   fullPaths:
     | '/'
     | '/aktuality'
+    | '/archiv'
     | '/auth'
     | '/blesky'
     | '/cookies'
     | '/diskusia'
     | '/encyklopedia'
     | '/gdpr'
+    | '/hladanie'
     | '/hlasenia'
     | '/kontakt'
     | '/navod'
@@ -454,10 +474,12 @@ export interface FileRouteTypes {
   fileRoutesByTo: FileRoutesByTo
   to:
     | '/'
+    | '/archiv'
     | '/auth'
     | '/blesky'
     | '/cookies'
     | '/gdpr'
+    | '/hladanie'
     | '/hlasenia'
     | '/kontakt'
     | '/navod'
@@ -495,12 +517,14 @@ export interface FileRouteTypes {
     | '/'
     | '/_authenticated'
     | '/aktuality'
+    | '/archiv'
     | '/auth'
     | '/blesky'
     | '/cookies'
     | '/diskusia'
     | '/encyklopedia'
     | '/gdpr'
+    | '/hladanie'
     | '/hlasenia'
     | '/kontakt'
     | '/navod'
@@ -541,12 +565,14 @@ export interface RootRouteChildren {
   IndexRoute: typeof IndexRoute
   AuthenticatedRouteRoute: typeof AuthenticatedRouteRouteWithChildren
   AktualityRoute: typeof AktualityRouteWithChildren
+  ArchivRoute: typeof ArchivRoute
   AuthRoute: typeof AuthRoute
   BleskyRoute: typeof BleskyRoute
   CookiesRoute: typeof CookiesRoute
   DiskusiaRoute: typeof DiskusiaRouteWithChildren
   EncyklopediaRoute: typeof EncyklopediaRouteWithChildren
   GdprRoute: typeof GdprRoute
+  HladanieRoute: typeof HladanieRoute
   HlaseniaRoute: typeof HlaseniaRoute
   KontaktRoute: typeof KontaktRoute
   NavodRoute: typeof NavodRoute
@@ -630,6 +656,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof HlaseniaRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/hladanie': {
+      id: '/hladanie'
+      path: '/hladanie'
+      fullPath: '/hladanie'
+      preLoaderRoute: typeof HladanieRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/gdpr': {
       id: '/gdpr'
       path: '/gdpr'
@@ -670,6 +703,13 @@ declare module '@tanstack/react-router' {
       path: '/auth'
       fullPath: '/auth'
       preLoaderRoute: typeof AuthRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/archiv': {
+      id: '/archiv'
+      path: '/archiv'
+      fullPath: '/archiv'
+      preLoaderRoute: typeof ArchivRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/aktuality': {
@@ -972,12 +1012,14 @@ const rootRouteChildren: RootRouteChildren = {
   IndexRoute: IndexRoute,
   AuthenticatedRouteRoute: AuthenticatedRouteRouteWithChildren,
   AktualityRoute: AktualityRouteWithChildren,
+  ArchivRoute: ArchivRoute,
   AuthRoute: AuthRoute,
   BleskyRoute: BleskyRoute,
   CookiesRoute: CookiesRoute,
   DiskusiaRoute: DiskusiaRouteWithChildren,
   EncyklopediaRoute: EncyklopediaRouteWithChildren,
   GdprRoute: GdprRoute,
+  HladanieRoute: HladanieRoute,
   HlaseniaRoute: HlaseniaRoute,
   KontaktRoute: KontaktRoute,
   NavodRoute: NavodRoute,
