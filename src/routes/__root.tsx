@@ -239,12 +239,12 @@ function SiteHeader() {
             alt="Severe Weather Slovakia"
             className="h-9 w-auto shrink-0"
           />
-          <span className="hidden whitespace-nowrap text-sm font-bold tracking-tight 2xl:inline">
+          <span className="whitespace-nowrap text-sm font-bold tracking-tight xl:hidden">
             Severe Weather Slovakia
           </span>
         </Link>
 
-        <nav className="hidden min-w-0 flex-1 flex-nowrap items-center justify-end gap-1 md:flex">
+        <nav className="hidden min-w-0 flex-1 flex-nowrap items-center justify-end gap-0.5 xl:flex">
           {NAV_LINKS.map((l) => (
             <Link
               key={l.to}
@@ -302,7 +302,7 @@ function SiteHeader() {
           )}
         </nav>
 
-        <div className="flex items-center gap-1 md:hidden">
+        <div className="flex items-center gap-1 xl:hidden">
           <NotificationBell />
           <button
             type="button"
@@ -316,7 +316,7 @@ function SiteHeader() {
       </div>
 
       {open && (
-        <nav className="fixed inset-x-0 bottom-0 top-16 z-[2000] overflow-y-auto border-t border-border/60 bg-background md:hidden">
+        <nav className="fixed inset-x-0 bottom-0 top-16 z-[2000] overflow-y-auto border-t border-border/60 bg-background xl:hidden">
           <div className="mx-auto flex min-h-full w-full max-w-7xl flex-col gap-1 bg-background px-4 py-3">
             {NAV_LINKS.map((l) => (
               <Link
