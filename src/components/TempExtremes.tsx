@@ -61,7 +61,7 @@ export default function TempExtremes() {
         )}
       </div>
 
-      {isLoading ? (
+      {!mounted || isLoading ? (
         <div className="grid gap-4 sm:grid-cols-2">
           {[0, 1].map((i) => (
             <div key={i} className="rounded-xl border border-border bg-card p-5">
