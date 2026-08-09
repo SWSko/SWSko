@@ -1,6 +1,7 @@
 import { createFileRoute, Link } from "@tanstack/react-router";
 import { ArrowRight } from "lucide-react";
 import FlashNews from "@/components/FlashNews";
+import HomeMyWeather from "@/components/HomeMyWeather";
 import TempExtremes from "@/components/TempExtremes";
 import HomeFavoriteStations from "@/components/HomeFavoriteStations";
 import HomeReportsMap from "@/components/HomeReportsMap";
@@ -95,6 +96,7 @@ function Home() {
       </section>
 
       <FlashNews />
+      <HomeMyWeather />
       <HomeFavoriteStations />
       <HomeReportsMap />
       <TempExtremes />
