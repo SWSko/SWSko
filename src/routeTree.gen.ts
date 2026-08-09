@@ -27,7 +27,6 @@ import { Route as DiskusiaRouteImport } from './routes/diskusia'
 import { Route as CookiesRouteImport } from './routes/cookies'
 import { Route as BleskyRouteImport } from './routes/blesky'
 import { Route as AuthRouteImport } from './routes/auth'
-import { Route as ArchivRouteImport } from './routes/archiv'
 import { Route as AktualityRouteImport } from './routes/aktuality'
 import { Route as AuthenticatedRouteRouteImport } from './routes/_authenticated/route'
 import { Route as IndexRouteImport } from './routes/index'
@@ -145,11 +144,6 @@ const BleskyRoute = BleskyRouteImport.update({
 const AuthRoute = AuthRouteImport.update({
   id: '/auth',
   path: '/auth',
-  getParentRoute: () => rootRouteImport,
-} as any)
-const ArchivRoute = ArchivRouteImport.update({
-  id: '/archiv',
-  path: '/archiv',
   getParentRoute: () => rootRouteImport,
 } as any)
 const AktualityRoute = AktualityRouteImport.update({
@@ -304,7 +298,6 @@ const AuthenticatedAdminArticlesSlugRoute =
 export interface FileRoutesByFullPath {
   '/': typeof IndexRoute
   '/aktuality': typeof AktualityRouteWithChildren
-  '/archiv': typeof ArchivRoute
   '/auth': typeof AuthRoute
   '/blesky': typeof BleskyRoute
   '/cookies': typeof CookiesRoute
@@ -351,7 +344,6 @@ export interface FileRoutesByFullPath {
 }
 export interface FileRoutesByTo {
   '/': typeof IndexRoute
-  '/archiv': typeof ArchivRoute
   '/auth': typeof AuthRoute
   '/blesky': typeof BleskyRoute
   '/cookies': typeof CookiesRoute
@@ -397,7 +389,6 @@ export interface FileRoutesById {
   '/': typeof IndexRoute
   '/_authenticated': typeof AuthenticatedRouteRouteWithChildren
   '/aktuality': typeof AktualityRouteWithChildren
-  '/archiv': typeof ArchivRoute
   '/auth': typeof AuthRoute
   '/blesky': typeof BleskyRoute
   '/cookies': typeof CookiesRoute
@@ -447,7 +438,6 @@ export interface FileRouteTypes {
   fullPaths:
     | '/'
     | '/aktuality'
-    | '/archiv'
     | '/auth'
     | '/blesky'
     | '/cookies'
@@ -494,7 +484,6 @@ export interface FileRouteTypes {
   fileRoutesByTo: FileRoutesByTo
   to:
     | '/'
-    | '/archiv'
     | '/auth'
     | '/blesky'
     | '/cookies'
@@ -539,7 +528,6 @@ export interface FileRouteTypes {
     | '/'
     | '/_authenticated'
     | '/aktuality'
-    | '/archiv'
     | '/auth'
     | '/blesky'
     | '/cookies'
@@ -589,7 +577,6 @@ export interface RootRouteChildren {
   IndexRoute: typeof IndexRoute
   AuthenticatedRouteRoute: typeof AuthenticatedRouteRouteWithChildren
   AktualityRoute: typeof AktualityRouteWithChildren
-  ArchivRoute: typeof ArchivRoute
   AuthRoute: typeof AuthRoute
   BleskyRoute: typeof BleskyRoute
   CookiesRoute: typeof CookiesRoute
@@ -743,13 +730,6 @@ declare module '@tanstack/react-router' {
       path: '/auth'
       fullPath: '/auth'
       preLoaderRoute: typeof AuthRouteImport
-      parentRoute: typeof rootRouteImport
-    }
-    '/archiv': {
-      id: '/archiv'
-      path: '/archiv'
-      fullPath: '/archiv'
-      preLoaderRoute: typeof ArchivRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/aktuality': {
@@ -1052,7 +1032,6 @@ const rootRouteChildren: RootRouteChildren = {
   IndexRoute: IndexRoute,
   AuthenticatedRouteRoute: AuthenticatedRouteRouteWithChildren,
   AktualityRoute: AktualityRouteWithChildren,
-  ArchivRoute: ArchivRoute,
   AuthRoute: AuthRoute,
   BleskyRoute: BleskyRoute,
   CookiesRoute: CookiesRoute,
@@ -1082,3 +1061,13 @@ const rootRouteChildren: RootRouteChildren = {
 export const routeTree = rootRouteImport
   ._addFileChildren(rootRouteChildren)
   ._addFileTypes<FileRouteTypes>()
+
+import type { getRouter } from './router.tsx'
+import type { startInstance } from './start.ts'
+declare module '@tanstack/react-start' {
+  interface Register {
+    ssr: true
+    router: Awaited<ReturnType<typeof getRouter>>
+    config: Awaited<ReturnType<typeof startInstance.getOptions>>
+  }
+}
