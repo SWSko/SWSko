@@ -131,11 +131,12 @@ export default function ReportsMap({
     const name = (feature?.properties as { name?: string } | undefined)?.name ?? "";
     const list = reportsByOkres[normalize(name)] ?? [];
     const fill = list.length ? styleForJav(list[0].typ_javu).color : BASE_COLOR;
+    const isActive = selectedOkres !== null && normalize(name) === selectedOkres;
     return {
       color: "#ffffff",
-      weight: 1,
-      fillColor: fill,
-      fillOpacity: list.length ? 0.8 : 0.55,
+      weight: isActive ? 2 : 1,
+      fillColor: isActive ? "#9aa4b2" : fill,
+      fillOpacity: isActive ? 0.85 : list.length ? 0.8 : 0.55,
     };
   };
 
@@ -143,20 +144,10 @@ export default function ReportsMap({
     const name = (feature.properties as { name?: string } | undefined)?.name ?? "";
     const key = normalize(name);
     const list = reportsByOkres[key] ?? [];
-    const count = list.length;
-    const swatch = count ? styleForJav(list[0].typ_javu).color : BASE_COLOR;
-
-    layer.bindTooltip(
-      `<div class="reports-tt">
-         <div class="reports-tt-title">
-           <span class="reports-tt-dot" style="background:${swatch}"></span>
-           Okres ${escapeHtml(name)}
-         </div>
-         <div class="reports-tt-sub">${count} ${hlaseniaWord(count)}</div>
-       </div>`,
-      { sticky: true, direction: "top", opacity: 1, className: "reports-tooltip" },
-    );
-    layer.on("click", () => setSelected(list.length ? list : []));
+    layer.on("click", () => {
+      setSelectedOkres(key);
+      setSelected(list.length ? list : []);
+    });
   };
 
   const clusters = useMemo(() => {
