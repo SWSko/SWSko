@@ -204,6 +204,7 @@ const NAV_LINKS = [
   { to: "/blesky", label: "Blesky" },
   { to: "/vietor", label: "Vietor" },
   { to: "/hlasenia", label: "Hlásenia" },
+  { to: "/archiv", label: "Archív" },
   { to: "/aktuality", label: "Aktuality" },
   { to: "/encyklopedia", label: "SWSkopédia" },
   { to: "/diskusia", label: "Diskusia" },
