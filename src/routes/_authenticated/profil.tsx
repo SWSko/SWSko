@@ -369,12 +369,13 @@ function ProfilePage() {
 
         <Card className="mt-6 border-border bg-surface">
           <CardHeader>
-            <CardTitle className="text-xl text-foreground">Push upozornenia</CardTitle>
+            <CardTitle className="text-xl text-foreground">Push upozornenia do telefónu</CardTitle>
           </CardHeader>
           <CardContent className="space-y-4">
             <p className="text-sm text-muted-foreground">
-              Nastav si, čo ti má chodiť do telefónu. Do zvončeka na stránke chodia
-              vždy všetky upozornenia.
+              Vyber si, ktoré udalosti ti majú prísť priamo ako push notifikáciu do
+              telefónu/na plochu. Do zvončeka na stránke sa pridávajú všetky upozornenia
+              automaticky, tu si nastavíš, čo ti bude vibrovať v mobile.
             </p>
             {NOTIF_FIELDS.map((f) => (
               <div key={f.key} className="flex items-center justify-between gap-4">
