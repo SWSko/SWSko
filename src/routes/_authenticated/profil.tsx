@@ -20,24 +20,40 @@ import { linkPushSubscription } from "@/lib/notifications.functions";
 import { OKRESY, OKRES_NEIGHBORS } from "@/lib/okres-neighbors";
 
 const NOTIF_FIELDS = [
-  { key: "notif_flash", label: "Flash news", hint: "Krátke aktuálne správy" },
-  { key: "notif_forecast", label: "Predpovede", hint: "Nové predpovede počasia" },
-  { key: "notif_article", label: "Aktuality", hint: "Nové články" },
-  { key: "notif_storm", label: "Upozornenia na búrky", hint: "Automatická detekcia búrok" },
+  {
+    key: "notif_flash",
+    label: "Flash news",
+    hint: "Krátke aktuálne správy (manuálne alebo automatické). Prídu okamžite, ako vzniknú.",
+  },
+  {
+    key: "notif_forecast",
+    label: "Predpovede",
+    hint: "Keď admini pridajú novú textovú predpoveď počasia s obrázkom.",
+  },
+  {
+    key: "notif_article",
+    label: "Aktuality",
+    hint: "Keď vyjde nový článok na webe.",
+  },
+  {
+    key: "notif_storm",
+    label: "Upozornenia na búrky",
+    hint: "Automaticky, keď systém zaznamená búrku v tvojom okrese alebo susedných okresoch (podľa „Môj okres“).",
+  },
   {
     key: "notif_report",
     label: "Hlásenia z okolia",
-    hint: "Búrka, dážď a iné javy z tvojho a susedných okresov",
+    hint: "Keď niekto nahlási búrku, dážď či iný jav z tvojho okresu alebo susedných okresov.",
   },
   {
     key: "notif_storm_all",
     label: "Búrky z celého Slovenska",
-    hint: "Inak dostávaš búrky len z tvojho a susedných okresov",
+    hint: "Automatická detekcia búrok bez ohľadu na okres. Pre užívateľov, ktorí chcú vedieť o všetkých búrkach na Slovensku.",
   },
   {
     key: "notif_wind",
     label: "Silný vietor",
-    hint: "Nárazy vetra nad 72 km/h z tvojho a susedných okresov",
+    hint: "Keď SHMÚ zaznamená náraz vetra nad 72 km/h v tvojom okrese alebo susedných okresoch.",
   },
 ] as const;
 
@@ -257,8 +273,9 @@ function ProfilePage() {
           </CardHeader>
           <CardContent className="space-y-4">
             <p className="text-sm text-muted-foreground">
-              Vyber okres, v ktorom bývaš. Upozornenia ti budú chodiť z tvojho okresu
-              aj zo všetkých priamo susediacich okresov.
+              Tvoje hlavné bydlisko. Podľa neho ti budú chodiť upozornenia na búrky,
+              silný vietor a hlásenia <strong>z tvojho okresu aj zo susedných okresov</strong>.
+              Toto nastavenie má prednosť pred obľúbenými mestami.
             </p>
             <div className="space-y-2">
               <Label htmlFor="home_okres">Okres bydliska</Label>
@@ -268,7 +285,7 @@ function ProfilePage() {
                 onChange={(e) => setHomeOkres(e.target.value)}
                 className="h-10 w-full rounded-md border border-border bg-background px-3 text-sm text-foreground"
               >
-                <option value="">— nevybraté (upozornenia z celého Slovenska) —</option>
+                <option value="">— nevybraté (použijú sa obľúbené mestá, inak celé Slovensko) —</option>
                 {OKRESY.map((o) => (
                   <option key={o} value={o}>
                     {o}
@@ -277,9 +294,13 @@ function ProfilePage() {
               </select>
             </div>
             {homeOkres && (
-              <p className="text-xs text-muted-foreground">
-                Susedné okresy: {(OKRES_NEIGHBORS[homeOkres] ?? []).join(", ")}
-              </p>
+              <div className="rounded-md border border-border bg-background/50 p-3 text-xs text-muted-foreground">
+                <strong className="text-foreground">Susedné okresy:</strong>{" "}
+                {(OKRES_NEIGHBORS[homeOkres] ?? []).join(", ")}
+                <p className="mt-1">
+                  Upozornenia prídu z okresu {homeOkres} aj z vymenovaných susedných okresov.
+                </p>
+              </div>
             )}
             <Button onClick={handleSubmit} disabled={saving} size="sm">
               {saving ? <Loader2Icon className="mr-2 h-4 w-4 animate-spin" /> : <SaveIcon className="mr-2 h-4 w-4" />}
@@ -294,8 +315,10 @@ function ProfilePage() {
           </CardHeader>
           <CardContent className="space-y-4">
             <p className="text-sm text-muted-foreground">
-              Vyber si až tri mestá. Ak nemáš zvolený okres bydliska, upozornenia na
-              búrky a hlásenia ti prídu len z okresov týchto miest.
+              Miesta, ktoré chceš mať rýchlo poruke na úvodnej obrazovke (teploty,
+              počasie). Ak <strong>okres bydliska nemáš vybratý</strong>, slúžia aj ako náhrada —
+              upozornenia na búrky a hlásenia ti prídu z okresov týchto miest.
+              Ak máš okres bydliska vybratý, obľúbené mestá ovplyvnia len dashboard.
             </p>
             <div className="flex flex-wrap gap-2">
               {places.map((p) => (
@@ -346,12 +369,13 @@ function ProfilePage() {
 
         <Card className="mt-6 border-border bg-surface">
           <CardHeader>
-            <CardTitle className="text-xl text-foreground">Push upozornenia</CardTitle>
+            <CardTitle className="text-xl text-foreground">Push upozornenia do telefónu</CardTitle>
           </CardHeader>
           <CardContent className="space-y-4">
             <p className="text-sm text-muted-foreground">
-              Nastav si, čo ti má chodiť do telefónu. Do zvončeka na stránke chodia
-              vždy všetky upozornenia.
+              Vyber si, ktoré udalosti ti majú prísť priamo ako push notifikáciu do
+              telefónu/na plochu. Do zvončeka na stránke sa pridávajú všetky upozornenia
+              automaticky, tu si nastavíš, čo ti bude vibrovať v mobile.
             </p>
             {NOTIF_FIELDS.map((f) => (
               <div key={f.key} className="flex items-center justify-between gap-4">
