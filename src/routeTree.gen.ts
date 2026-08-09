@@ -10,6 +10,8 @@
 
 import { Route as rootRouteImport } from './routes/__root'
 import { Route as VietorRouteImport } from './routes/vietor'
+import { Route as SitemapDotxmlRouteImport } from './routes/sitemap[.]xml'
+import { Route as RobotsDottxtRouteImport } from './routes/robots[.]txt'
 import { Route as ResetPasswordRouteImport } from './routes/reset-password'
 import { Route as RadarRouteImport } from './routes/radar'
 import { Route as PredpovedeRouteImport } from './routes/predpovede'
@@ -58,6 +60,16 @@ import { Route as AuthenticatedAdminArticlesSlugRouteImport } from './routes/_au
 const VietorRoute = VietorRouteImport.update({
   id: '/vietor',
   path: '/vietor',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const SitemapDotxmlRoute = SitemapDotxmlRouteImport.update({
+  id: '/sitemap.xml',
+  path: '/sitemap.xml',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const RobotsDottxtRoute = RobotsDottxtRouteImport.update({
+  id: '/robots.txt',
+  path: '/robots.txt',
   getParentRoute: () => rootRouteImport,
 } as any)
 const ResetPasswordRoute = ResetPasswordRouteImport.update({
@@ -308,6 +320,8 @@ export interface FileRoutesByFullPath {
   '/predpovede': typeof PredpovedeRouteWithChildren
   '/radar': typeof RadarRoute
   '/reset-password': typeof ResetPasswordRoute
+  '/robots.txt': typeof RobotsDottxtRoute
+  '/sitemap.xml': typeof SitemapDotxmlRoute
   '/vietor': typeof VietorRoute
   '/admin': typeof AuthenticatedAdminRouteWithChildren
   '/profil': typeof AuthenticatedProfilRoute
@@ -350,6 +364,8 @@ export interface FileRoutesByTo {
   '/podmienky': typeof PodmienkyRoute
   '/radar': typeof RadarRoute
   '/reset-password': typeof ResetPasswordRoute
+  '/robots.txt': typeof RobotsDottxtRoute
+  '/sitemap.xml': typeof SitemapDotxmlRoute
   '/vietor': typeof VietorRoute
   '/profil': typeof AuthenticatedProfilRoute
   '/aktuality/$slug': typeof AktualitySlugRoute
@@ -397,6 +413,8 @@ export interface FileRoutesById {
   '/predpovede': typeof PredpovedeRouteWithChildren
   '/radar': typeof RadarRoute
   '/reset-password': typeof ResetPasswordRoute
+  '/robots.txt': typeof RobotsDottxtRoute
+  '/sitemap.xml': typeof SitemapDotxmlRoute
   '/vietor': typeof VietorRoute
   '/_authenticated/admin': typeof AuthenticatedAdminRouteWithChildren
   '/_authenticated/profil': typeof AuthenticatedProfilRoute
@@ -445,6 +463,8 @@ export interface FileRouteTypes {
     | '/predpovede'
     | '/radar'
     | '/reset-password'
+    | '/robots.txt'
+    | '/sitemap.xml'
     | '/vietor'
     | '/admin'
     | '/profil'
@@ -487,6 +507,8 @@ export interface FileRouteTypes {
     | '/podmienky'
     | '/radar'
     | '/reset-password'
+    | '/robots.txt'
+    | '/sitemap.xml'
     | '/vietor'
     | '/profil'
     | '/aktuality/$slug'
@@ -533,6 +555,8 @@ export interface FileRouteTypes {
     | '/predpovede'
     | '/radar'
     | '/reset-password'
+    | '/robots.txt'
+    | '/sitemap.xml'
     | '/vietor'
     | '/_authenticated/admin'
     | '/_authenticated/profil'
@@ -581,6 +605,8 @@ export interface RootRouteChildren {
   PredpovedeRoute: typeof PredpovedeRouteWithChildren
   RadarRoute: typeof RadarRoute
   ResetPasswordRoute: typeof ResetPasswordRoute
+  RobotsDottxtRoute: typeof RobotsDottxtRoute
+  SitemapDotxmlRoute: typeof SitemapDotxmlRoute
   VietorRoute: typeof VietorRoute
   ApiPublicLegacyLoginRoute: typeof ApiPublicLegacyLoginRoute
   ApiPublicMigrateUsersRoute: typeof ApiPublicMigrateUsersRoute
@@ -598,6 +624,20 @@ declare module '@tanstack/react-router' {
       path: '/vietor'
       fullPath: '/vietor'
       preLoaderRoute: typeof VietorRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/sitemap.xml': {
+      id: '/sitemap.xml'
+      path: '/sitemap.xml'
+      fullPath: '/sitemap.xml'
+      preLoaderRoute: typeof SitemapDotxmlRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/robots.txt': {
+      id: '/robots.txt'
+      path: '/robots.txt'
+      fullPath: '/robots.txt'
+      preLoaderRoute: typeof RobotsDottxtRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/reset-password': {
@@ -1028,6 +1068,8 @@ const rootRouteChildren: RootRouteChildren = {
   PredpovedeRoute: PredpovedeRouteWithChildren,
   RadarRoute: RadarRoute,
   ResetPasswordRoute: ResetPasswordRoute,
+  RobotsDottxtRoute: RobotsDottxtRoute,
+  SitemapDotxmlRoute: SitemapDotxmlRoute,
   VietorRoute: VietorRoute,
   ApiPublicLegacyLoginRoute: ApiPublicLegacyLoginRoute,
   ApiPublicMigrateUsersRoute: ApiPublicMigrateUsersRoute,
