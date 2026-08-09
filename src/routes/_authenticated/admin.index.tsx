@@ -6,16 +6,34 @@ export const Route = createFileRoute("/_authenticated/admin/")({
   head: () => ({
     meta: [
       { title: "Administrácia | Severe Weather Slovakia" },
-      { name: "description", content: "Správa obsahu — flash news, predpovede, aktuality a SWSkopédia." },
+      {
+        name: "description",
+        content: "Správa obsahu — flash news, predpovede, aktuality a SWSkopédia.",
+      },
     ],
   }),
 });
 
 const SECTIONS = [
-  { to: "/admin/flash", label: "Flash news", desc: "Krátke aktuálne správy na hlavnej stránke", icon: RadioIcon },
-  { to: "/admin/predpovede", label: "Predpovede", desc: "Text a obrázok aktuálnej predpovede", icon: CloudSunIcon },
+  {
+    to: "/admin/flash",
+    label: "Flash news",
+    desc: "Krátke aktuálne správy na hlavnej stránke",
+    icon: RadioIcon,
+  },
+  {
+    to: "/admin/predpovede",
+    label: "Predpovede",
+    desc: "Text a obrázok aktuálnej predpovede",
+    icon: CloudSunIcon,
+  },
   { to: "/admin/articles", label: "Aktuality", desc: "Články a novinky", icon: NewspaperIcon },
-  { to: "/admin/encyklopedia", label: "SWSkopédia", desc: "Encyklopedické heslá", icon: BookOpenIcon },
+  {
+    to: "/admin/encyklopedia",
+    label: "SWSkopédia",
+    desc: "Encyklopedické heslá",
+    icon: BookOpenIcon,
+  },
 ] as const;
 
 function AdminHome() {

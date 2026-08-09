@@ -53,10 +53,9 @@ function WindPage() {
       </Suspense>
 
       <p className="mt-4 text-xs text-muted-foreground">
-        Pri náraze nad 54 km/h vzniká hlásenie „Silný vietor“, nad 72 km/h aj flash
-        správa a upozornenie pre používateľov s daným okresom v profile, nad 90 km/h
-        má správa najvyššiu závažnosť. Dáta poskytuje SHMÚ open data a majú orientačný
-        charakter.
+        Pri náraze nad 54 km/h vzniká hlásenie „Silný vietor“, nad 72 km/h aj flash správa a
+        upozornenie pre používateľov s daným okresom v profile, nad 90 km/h má správa najvyššiu
+        závažnosť. Dáta poskytuje SHMÚ open data a majú orientačný charakter.
       </p>
     </div>
   );

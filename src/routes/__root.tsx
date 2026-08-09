@@ -106,9 +106,21 @@ export const Route = createRootRouteWithContext<{ queryClient: QueryClient }>()(
       { name: "apple-mobile-web-app-status-bar-style", content: "black-translucent" },
       { name: "apple-mobile-web-app-title", content: "SWS" },
       { name: "twitter:title", content: "Severe Weather Slovakia — počasie, výstrahy a radar" },
-      { name: "twitter:description", content: "Aktuálne výstrahy pred búrkami, radar zrážok, predpoveď a komunitné hlásenia počasia zo Slovenska." },
-      { property: "og:image", content: "https://pub-bb2e103a32db4e198524a2e9ed8f35b4.r2.dev/0785e6b7-2ea1-4243-b48d-21d310aeeb62/id-preview-d77fd428--e046680f-efc3-4883-92fd-1b6478cc64bd.lovable.app-1784748073544.png" },
-      { name: "twitter:image", content: "https://pub-bb2e103a32db4e198524a2e9ed8f35b4.r2.dev/0785e6b7-2ea1-4243-b48d-21d310aeeb62/id-preview-d77fd428--e046680f-efc3-4883-92fd-1b6478cc64bd.lovable.app-1784748073544.png" },
+      {
+        name: "twitter:description",
+        content:
+          "Aktuálne výstrahy pred búrkami, radar zrážok, predpoveď a komunitné hlásenia počasia zo Slovenska.",
+      },
+      {
+        property: "og:image",
+        content:
+          "https://pub-bb2e103a32db4e198524a2e9ed8f35b4.r2.dev/0785e6b7-2ea1-4243-b48d-21d310aeeb62/id-preview-d77fd428--e046680f-efc3-4883-92fd-1b6478cc64bd.lovable.app-1784748073544.png",
+      },
+      {
+        name: "twitter:image",
+        content:
+          "https://pub-bb2e103a32db4e198524a2e9ed8f35b4.r2.dev/0785e6b7-2ea1-4243-b48d-21d310aeeb62/id-preview-d77fd428--e046680f-efc3-4883-92fd-1b6478cc64bd.lovable.app-1784748073544.png",
+      },
     ],
     links: [
       {
@@ -156,12 +168,7 @@ function RootComponent() {
 
   useEffect(() => {
     const { data } = supabase.auth.onAuthStateChange((event) => {
-      if (
-        event !== "SIGNED_IN" &&
-        event !== "SIGNED_OUT" &&
-        event !== "USER_UPDATED"
-      )
-        return;
+      if (event !== "SIGNED_IN" && event !== "SIGNED_OUT" && event !== "USER_UPDATED") return;
       router.invalidate();
       if (event !== "SIGNED_OUT") queryClient.invalidateQueries();
     });
@@ -222,14 +229,8 @@ function SiteHeader() {
     <header className="sticky top-0 z-40 border-b border-border/60 bg-background/80 backdrop-blur-md">
       <div className="mx-auto flex h-16 w-full max-w-7xl items-center justify-between px-4 sm:px-6">
         <Link to="/" className="flex items-center gap-2 group">
-          <img
-            src={logoAsset.url}
-            alt="Severe Weather Slovakia"
-            className="h-9 w-auto"
-          />
-          <span className="text-sm font-bold tracking-tight">
-            Severe Weather Slovakia
-          </span>
+          <img src={logoAsset.url} alt="Severe Weather Slovakia" className="h-9 w-auto" />
+          <span className="text-sm font-bold tracking-tight">Severe Weather Slovakia</span>
         </Link>
 
         <nav className="hidden items-center gap-1 md:flex">
@@ -239,8 +240,7 @@ function SiteHeader() {
               to={l.to}
               activeOptions={{ exact: l.to === "/" }}
               activeProps={{
-                className:
-                  "text-primary bg-accent/60",
+                className: "text-primary bg-accent/60",
               }}
               inactiveProps={{
                 className: "text-muted-foreground hover:text-foreground",
@@ -370,11 +370,7 @@ function SiteFooter() {
       <div className="mx-auto grid w-full max-w-7xl gap-8 px-4 py-10 sm:px-6 md:grid-cols-4">
         <div>
           <div className="flex items-center gap-2">
-            <img
-              src={logoAsset.url}
-              alt="Severe Weather Slovakia"
-              className="h-8 w-auto"
-            />
+            <img src={logoAsset.url} alt="Severe Weather Slovakia" className="h-8 w-auto" />
             <span className="text-sm font-bold">Severe Weather Slovakia</span>
           </div>
           <p className="mt-3 text-xs text-muted-foreground">
@@ -382,30 +378,88 @@ function SiteFooter() {
           </p>
         </div>
         <div>
-          <h4 className="mb-3 text-xs font-semibold uppercase tracking-wider text-foreground">Sekcie</h4>
+          <h4 className="mb-3 text-xs font-semibold uppercase tracking-wider text-foreground">
+            Sekcie
+          </h4>
           <ul className="space-y-1.5 text-xs text-muted-foreground">
-            <li><Link to="/predpovede" className="hover:text-foreground">Predpovede</Link></li>
-            <li><Link to="/radar" className="hover:text-foreground">Radar</Link></li>
-            <li><Link to="/blesky" className="hover:text-foreground">Blesky</Link></li>
-            <li><Link to="/vietor" className="hover:text-foreground">Vietor</Link></li>
-            <li><Link to="/hlasenia" className="hover:text-foreground">Hlásenia</Link></li>
-            <li><Link to="/aktuality" className="hover:text-foreground">Aktuality</Link></li>
-            <li><Link to="/encyklopedia" className="hover:text-foreground">SWSkopédia</Link></li>
-            <li><Link to="/diskusia" className="hover:text-foreground">Diskusia</Link></li>
-            <li><Link to="/navod" className="hover:text-foreground">Návod na použitie</Link></li>
+            <li>
+              <Link to="/predpovede" className="hover:text-foreground">
+                Predpovede
+              </Link>
+            </li>
+            <li>
+              <Link to="/radar" className="hover:text-foreground">
+                Radar
+              </Link>
+            </li>
+            <li>
+              <Link to="/blesky" className="hover:text-foreground">
+                Blesky
+              </Link>
+            </li>
+            <li>
+              <Link to="/vietor" className="hover:text-foreground">
+                Vietor
+              </Link>
+            </li>
+            <li>
+              <Link to="/hlasenia" className="hover:text-foreground">
+                Hlásenia
+              </Link>
+            </li>
+            <li>
+              <Link to="/aktuality" className="hover:text-foreground">
+                Aktuality
+              </Link>
+            </li>
+            <li>
+              <Link to="/encyklopedia" className="hover:text-foreground">
+                SWSkopédia
+              </Link>
+            </li>
+            <li>
+              <Link to="/diskusia" className="hover:text-foreground">
+                Diskusia
+              </Link>
+            </li>
+            <li>
+              <Link to="/navod" className="hover:text-foreground">
+                Návod na použitie
+              </Link>
+            </li>
           </ul>
         </div>
         <div>
-          <h4 className="mb-3 text-xs font-semibold uppercase tracking-wider text-foreground">Právne</h4>
+          <h4 className="mb-3 text-xs font-semibold uppercase tracking-wider text-foreground">
+            Právne
+          </h4>
           <ul className="space-y-1.5 text-xs text-muted-foreground">
-            <li><Link to="/podmienky" className="hover:text-foreground">Podmienky používania</Link></li>
-            <li><Link to="/gdpr" className="hover:text-foreground">Ochrana súkromia (GDPR)</Link></li>
-            <li><Link to="/cookies" className="hover:text-foreground">Cookies</Link></li>
-            <li><Link to="/kontakt" className="hover:text-foreground">Kontakt</Link></li>
+            <li>
+              <Link to="/podmienky" className="hover:text-foreground">
+                Podmienky používania
+              </Link>
+            </li>
+            <li>
+              <Link to="/gdpr" className="hover:text-foreground">
+                Ochrana súkromia (GDPR)
+              </Link>
+            </li>
+            <li>
+              <Link to="/cookies" className="hover:text-foreground">
+                Cookies
+              </Link>
+            </li>
+            <li>
+              <Link to="/kontakt" className="hover:text-foreground">
+                Kontakt
+              </Link>
+            </li>
           </ul>
         </div>
         <div>
-          <h4 className="mb-3 text-xs font-semibold uppercase tracking-wider text-foreground">Kontakt</h4>
+          <h4 className="mb-3 text-xs font-semibold uppercase tracking-wider text-foreground">
+            Kontakt
+          </h4>
           <ul className="space-y-1.5 text-xs text-muted-foreground">
             <li>info@swsko.sk</li>
             <li>Slovensko</li>

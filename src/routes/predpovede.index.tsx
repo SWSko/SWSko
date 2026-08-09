@@ -9,17 +9,14 @@ const forecastsQuery = (fetcher: () => Promise<Forecast[]>) =>
 
 export const Route = createFileRoute("/predpovede/")({
   loader: async ({ context }) => {
-    await context.queryClient.ensureQueryData(
-      forecastsQuery(() => listPublishedForecasts()),
-    );
+    await context.queryClient.ensureQueryData(forecastsQuery(() => listPublishedForecasts()));
   },
   head: () => ({
     meta: [
       { title: "Predpovede počasia | Severe Weather Slovakia" },
       {
         name: "description",
-        content:
-          "Aktuálne predpovede počasia pre Slovensko od tímu Severe Weather Slovakia.",
+        content: "Aktuálne predpovede počasia pre Slovensko od tímu Severe Weather Slovakia.",
       },
       { property: "og:title", content: "Predpovede počasia" },
       {
@@ -50,9 +47,7 @@ function ForecastsPage() {
           <CloudSun className="h-6 w-6" />
         </span>
         <div>
-          <h1 className="text-3xl font-bold tracking-tight sm:text-4xl">
-            Predpovede počasia
-          </h1>
+          <h1 className="text-3xl font-bold tracking-tight sm:text-4xl">Predpovede počasia</h1>
           <p className="mt-2 text-sm text-muted-foreground">
             Aktuálne predpovede od tímu Severe Weather Slovakia.
           </p>
@@ -89,9 +84,7 @@ function ForecastsPage() {
                     timeStyle: "short",
                   })}
                 </time>
-                <h2 className="mt-1 text-lg font-semibold group-hover:text-primary">
-                  {f.title}
-                </h2>
+                <h2 className="mt-1 text-lg font-semibold group-hover:text-primary">{f.title}</h2>
                 <p className="mt-2 line-clamp-3 text-sm text-muted-foreground">
                   {f.content.replace(/\n/g, " ")}
                 </p>

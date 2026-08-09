@@ -1,15 +1,15 @@
 export const JAV_STYLE: Record<string, { color: string; emoji: string }> = {
-  "Búrka": { color: "#8b5cf6", emoji: "⛈️" },
-  "Krupobitie": { color: "#22d3ee", emoji: "🧊" },
+  Búrka: { color: "#8b5cf6", emoji: "⛈️" },
+  Krupobitie: { color: "#22d3ee", emoji: "🧊" },
   "Silný vietor": { color: "#14b8a6", emoji: "🌬️" },
   "Prívalový dážď": { color: "#3b82f6", emoji: "🌧️" },
-  "Záplava": { color: "#0ea5e9", emoji: "🌊" },
+  Záplava: { color: "#0ea5e9", emoji: "🌊" },
   "Blesk / bleskový výboj": { color: "#eab308", emoji: "⚡" },
-  "Sneženie": { color: "#e2e8f0", emoji: "❄️" },
-  "Poľadovica": { color: "#7dd3fc", emoji: "🧊" },
+  Sneženie: { color: "#e2e8f0", emoji: "❄️" },
+  Poľadovica: { color: "#7dd3fc", emoji: "🧊" },
   "Tornádo / húľava": { color: "#ef4444", emoji: "🌪️" },
-  "Hmla": { color: "#94a3b8", emoji: "🌫️" },
-  "Iné": { color: "#f97316", emoji: "❗" },
+  Hmla: { color: "#94a3b8", emoji: "🌫️" },
+  Iné: { color: "#f97316", emoji: "❗" },
 };
 
 export function styleForJav(typ: string): { color: string; emoji: string } {

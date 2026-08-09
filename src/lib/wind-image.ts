@@ -36,7 +36,11 @@ export async function renderWindImage(gusts: WindGust[]): Promise<ReportImageRes
   ctx.fillRect(0, 0, W, H);
 
   const now = new Date();
-  const dateStr = now.toLocaleDateString("sk-SK", { day: "numeric", month: "long", year: "numeric" });
+  const dateStr = now.toLocaleDateString("sk-SK", {
+    day: "numeric",
+    month: "long",
+    year: "numeric",
+  });
   const timeStr = now.toLocaleTimeString("sk-SK", { hour: "2-digit", minute: "2-digit" });
 
   const [logo, geo] = await Promise.all([
@@ -142,11 +146,7 @@ export async function renderWindImage(gusts: WindGust[]): Promise<ReportImageRes
     ctx.arc(58, y - 8, 8, 0, Math.PI * 2);
     ctx.fill();
     ctx.fillStyle = TEXT;
-    ctx.fillText(
-      `${g.name}${g.okres ? ` (okres ${g.okres})` : ""} · ${toKmh(g.gust)} km/h`,
-      78,
-      y,
-    );
+    ctx.fillText(`${g.name}${g.okres ? ` (okres ${g.okres})` : ""} · ${toKmh(g.gust)} km/h`, 78, y);
     y += 36;
   }
 

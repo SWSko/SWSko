@@ -64,10 +64,7 @@ function num(v: unknown): number | null {
   return typeof v === "number" && Number.isFinite(v) ? v : null;
 }
 // niektoré runtimy neakceptujú neúplný certifikačný reťazec SHMÚ – skúšame oba protokoly
-const SHMU_HOSTS = [
-  "https://opendata.shmu.sk",
-  "http://opendata.shmu.sk",
-];
+const SHMU_HOSTS = ["https://opendata.shmu.sk", "http://opendata.shmu.sk"];
 
 async function shmuFetch(path: string): Promise<Response | null> {
   for (const host of SHMU_HOSTS) {
@@ -155,10 +152,9 @@ async function fetchShmu(): Promise<StationReading[]> {
 
 async function fetchMetar(): Promise<StationReading[]> {
   const ids = Object.keys(METAR_STATIONS).join(",");
-  const res = await fetch(
-    `https://aviationweather.gov/api/data/metar?ids=${ids}&format=json`,
-    { headers: { accept: "application/json" } },
-  );
+  const res = await fetch(`https://aviationweather.gov/api/data/metar?ids=${ids}&format=json`, {
+    headers: { accept: "application/json" },
+  });
   if (!res.ok) return [];
   const rows = (await res.json()) as Array<{
     icaoId?: string;
@@ -223,63 +219,61 @@ type ExtremesState = {
 let extremesState: ExtremesState | null = null;
 
 async function computeDailyExtremes(folder: string): Promise<DailyExtremes> {
-    if (!extremesState || extremesState.folder !== folder) {
-      extremesState = { folder, processed: new Set(), max: null, min: null };
-    }
-    const state = extremesState;
+  if (!extremesState || extremesState.folder !== folder) {
+    extremesState = { folder, processed: new Set(), max: null, min: null };
+  }
+  const state = extremesState;
 
-    const all = await shmuDayFiles(folder);
-    if (!all.length) return { max: state.max, min: state.min };
+  const all = await shmuDayFiles(folder);
+  if (!all.length) return { max: state.max, min: state.min };
 
-    const candidates = all.filter((_, i) => i % 2 === 0);
-    const last = all[all.length - 1]!;
-    if (!candidates.includes(last)) candidates.push(last);
-    const picked = candidates.filter((f) => !state.processed.has(f));
-    if (!picked.length) return { max: state.max, min: state.min };
+  const candidates = all.filter((_, i) => i % 2 === 0);
+  const last = all[all.length - 1]!;
+  if (!candidates.includes(last)) candidates.push(last);
+  const picked = candidates.filter((f) => !state.processed.has(f));
+  if (!picked.length) return { max: state.max, min: state.min };
 
-    const batchSize = 8;
-    for (let i = 0; i < picked.length; i += batchSize) {
-      const batch = picked.slice(i, i + batchSize);
-      const payloads = await Promise.all(
-        batch.map(async (file) => {
-          const res = await shmuFetch(`/${folder}/${file}`);
-          if (!res) return null;
-          try {
-            const json = (await res.json()) as {
-              data?: Array<{ ind_kli?: number; minuta?: string; t?: number | null }>;
-            };
-            state.processed.add(file);
-            return json;
-          } catch {
-            return null;
-          }
-        }),
-      );
-      for (const payload of payloads) {
-        for (const r of payload?.data ?? []) {
-          if (typeof r.ind_kli !== "number" || typeof r.t !== "number" || !r.minuta) continue;
-          const station = SHMU_STATION_MAP[r.ind_kli];
-          if (!station) continue;
-          const entry: DailyExtreme = {
-            name: station.name,
-            temp: r.t,
-            time: `${r.minuta}+01:00`,
+  const batchSize = 8;
+  for (let i = 0; i < picked.length; i += batchSize) {
+    const batch = picked.slice(i, i + batchSize);
+    const payloads = await Promise.all(
+      batch.map(async (file) => {
+        const res = await shmuFetch(`/${folder}/${file}`);
+        if (!res) return null;
+        try {
+          const json = (await res.json()) as {
+            data?: Array<{ ind_kli?: number; minuta?: string; t?: number | null }>;
           };
-          if (!state.max || entry.temp > state.max.temp) state.max = entry;
-          if (!state.min || entry.temp < state.min.temp) state.min = entry;
+          state.processed.add(file);
+          return json;
+        } catch {
+          return null;
         }
+      }),
+    );
+    for (const payload of payloads) {
+      for (const r of payload?.data ?? []) {
+        if (typeof r.ind_kli !== "number" || typeof r.t !== "number" || !r.minuta) continue;
+        const station = SHMU_STATION_MAP[r.ind_kli];
+        if (!station) continue;
+        const entry: DailyExtreme = {
+          name: station.name,
+          temp: r.t,
+          time: `${r.minuta}+01:00`,
+        };
+        if (!state.max || entry.temp > state.max.temp) state.max = entry;
+        if (!state.min || entry.temp < state.min.temp) state.min = entry;
       }
     }
+  }
 
-    return { max: state.max, min: state.min };
+  return { max: state.max, min: state.min };
 }
 
 export const getSkDailyExtremes = createServerFn({ method: "GET" }).handler(
   async (): Promise<DailyExtremes> => {
     setResponseHeader("Cache-Control", "public, max-age=300, s-maxage=600");
     const folder = skDayFolder(0);
-    return cached(`sk-daily-extremes:${folder}`, 10 * 60_000, () =>
-      computeDailyExtremes(folder),
-    );
+    return cached(`sk-daily-extremes:${folder}`, 10 * 60_000, () => computeDailyExtremes(folder));
   },
 );

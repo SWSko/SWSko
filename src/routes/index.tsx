@@ -38,12 +38,10 @@ function Home() {
             Živé sledovanie počasia nad Slovenskom
           </span>
           <h1 className="max-w-4xl text-3xl font-extrabold leading-tight tracking-tight sm:text-5xl">
-            Severe Weather{" "}
-            <span className="text-gradient-primary">Slovakia</span>
+            Severe Weather <span className="text-gradient-primary">Slovakia</span>
           </h1>
           <p className="max-w-2xl text-sm text-muted-foreground sm:text-base">
-            Predpovede, radar a komunitné hlásenia — všetko na jednom
-            mieste, rýchlo a prehľadne.
+            Predpovede, radar a komunitné hlásenia — všetko na jednom mieste, rýchlo a prehľadne.
           </p>
           <div className="flex flex-wrap justify-center gap-2">
             <Link

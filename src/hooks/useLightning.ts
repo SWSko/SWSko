@@ -91,7 +91,11 @@ export function useLightning(
   useEffect(() => {
     if (!enabled) {
       if (wsRef.current) {
-        try { wsRef.current.close(); } catch { /* ignore */ }
+        try {
+          wsRef.current.close();
+        } catch {
+          /* ignore */
+        }
         wsRef.current = null;
       }
       return;
@@ -104,7 +108,11 @@ export function useLightning(
       const ws = new WebSocket(`wss://ws${server}.blitzortung.org/`);
       wsRef.current = ws;
       ws.onopen = () => {
-        try { ws.send(JSON.stringify({ a: 111 })); } catch { /* ignore */ }
+        try {
+          ws.send(JSON.stringify({ a: 111 }));
+        } catch {
+          /* ignore */
+        }
       };
       ws.onmessage = (ev) => {
         try {
@@ -123,14 +131,20 @@ export function useLightning(
             const next = [...prev, strike].filter((s) => s.time >= cutoff);
             return next.length > 800 ? next.slice(-800) : next;
           });
-        } catch { /* ignore */ }
+        } catch {
+          /* ignore */
+        }
       };
       ws.onclose = () => {
         if (closed) return;
         reconnectTimer = window.setTimeout(connect, 3000);
       };
       ws.onerror = () => {
-        try { ws.close(); } catch { /* ignore */ }
+        try {
+          ws.close();
+        } catch {
+          /* ignore */
+        }
       };
     };
 
@@ -145,7 +159,11 @@ export function useLightning(
       if (reconnectTimer) window.clearTimeout(reconnectTimer);
       window.clearInterval(cleanup);
       if (wsRef.current) {
-        try { wsRef.current.close(); } catch { /* ignore */ }
+        try {
+          wsRef.current.close();
+        } catch {
+          /* ignore */
+        }
         wsRef.current = null;
       }
     };

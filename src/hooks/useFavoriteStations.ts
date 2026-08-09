@@ -45,18 +45,18 @@ export function useFavoriteStations() {
       if (!(await hasAccessToken())) return;
       if (cancel) return;
       await fetchProfile()
-      .then((p) => {
-        if (cancel) return;
-        const remote = p?.favorite_stations ?? [];
-        const local = readLocal();
-        const merged = remote.length ? remote : local;
-        setIds(merged);
-        localStorage.setItem(LS_KEY, JSON.stringify(merged));
-        if (!remote.length && local.length) {
-          void saveProfile({ data: { favorite_stations: local } }).catch(() => {});
-        }
-      })
-      .catch(() => {});
+        .then((p) => {
+          if (cancel) return;
+          const remote = p?.favorite_stations ?? [];
+          const local = readLocal();
+          const merged = remote.length ? remote : local;
+          setIds(merged);
+          localStorage.setItem(LS_KEY, JSON.stringify(merged));
+          if (!remote.length && local.length) {
+            void saveProfile({ data: { favorite_stations: local } }).catch(() => {});
+          }
+        })
+        .catch(() => {});
     })();
     return () => {
       cancel = true;

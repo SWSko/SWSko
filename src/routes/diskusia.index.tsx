@@ -12,7 +12,10 @@ export const Route = createFileRoute("/diskusia/")({
   head: () => ({
     meta: [
       { title: "Diskusia — Severe Weather Slovakia" },
-      { name: "description", content: "Diskutujte s komunitou o počasí, búrkach, predpovediach a extrémnych javoch." },
+      {
+        name: "description",
+        content: "Diskutujte s komunitou o počasí, búrkach, predpovediach a extrémnych javoch.",
+      },
       { property: "og:title", content: "Diskusia — Severe Weather Slovakia" },
       { property: "og:description", content: "Komunitná diskusia o počasí na Slovensku." },
     ],
@@ -31,9 +34,33 @@ type Topic = {
 type TopicWithCount = Topic & { postCount: number };
 
 function slugify(s: string) {
-  const map: Record<string, string> = { á:"a",ä:"a",č:"c",ď:"d",é:"e",í:"i",ĺ:"l",ľ:"l",ň:"n",ó:"o",ô:"o",ŕ:"r",š:"s",ť:"t",ú:"u",ý:"y",ž:"z" };
-  return s.toLowerCase().split("").map(c => map[c] ?? c).join("")
-    .replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "").slice(0, 80);
+  const map: Record<string, string> = {
+    á: "a",
+    ä: "a",
+    č: "c",
+    ď: "d",
+    é: "e",
+    í: "i",
+    ĺ: "l",
+    ľ: "l",
+    ň: "n",
+    ó: "o",
+    ô: "o",
+    ŕ: "r",
+    š: "s",
+    ť: "t",
+    ú: "u",
+    ý: "y",
+    ž: "z",
+  };
+  return s
+    .toLowerCase()
+    .split("")
+    .map((c) => map[c] ?? c)
+    .join("")
+    .replace(/[^a-z0-9]+/g, "-")
+    .replace(/^-|-$/g, "")
+    .slice(0, 80);
 }
 
 function DiscussionList() {
@@ -68,16 +95,28 @@ function DiscussionList() {
     setSubmitting(true);
     const { data: session } = await supabase.auth.getSession();
     const uid = session.session?.user?.id;
-    if (!uid) { toast.error("Musíte byť prihlásený."); setSubmitting(false); return; }
+    if (!uid) {
+      toast.error("Musíte byť prihlásený.");
+      setSubmitting(false);
+      return;
+    }
     const base = slugify(title) || "tema";
     const slug = `${base}-${Date.now().toString(36)}`;
     const { error } = await supabase.from("discussion_topics").insert({
-      title: title.trim(), slug, description: desc.trim() || null, created_by: uid,
+      title: title.trim(),
+      slug,
+      description: desc.trim() || null,
+      created_by: uid,
     });
     setSubmitting(false);
-    if (error) { toast.error(error.message); return; }
+    if (error) {
+      toast.error(error.message);
+      return;
+    }
     toast.success("Téma vytvorená.");
-    setTitle(""); setDesc(""); setShowForm(false);
+    setTitle("");
+    setDesc("");
+    setShowForm(false);
     load();
   }
 
@@ -90,7 +129,12 @@ function DiscussionList() {
             Komunitné témy o počasí, búrkach a predpovediach.
             {!loading && (
               <span className="ml-1">
-                · {topics.length} {topics.length === 1 ? "vlákno" : topics.length >= 2 && topics.length <= 4 ? "vlákna" : "vlákien"}
+                · {topics.length}{" "}
+                {topics.length === 1
+                  ? "vlákno"
+                  : topics.length >= 2 && topics.length <= 4
+                    ? "vlákna"
+                    : "vlákien"}
                 {" · "}
                 {topics.reduce((s, t) => s + t.postCount, 0)} príspevkov
               </span>
@@ -98,21 +142,42 @@ function DiscussionList() {
           </p>
         </div>
         {email ? (
-          <Button onClick={() => setShowForm(v => !v)} className="gap-2">
+          <Button onClick={() => setShowForm((v) => !v)} className="gap-2">
             <Plus className="h-4 w-4" /> Nová téma
           </Button>
         ) : (
-          <Link to="/auth" className="text-sm text-primary hover:underline">Prihláste sa pre pridanie témy</Link>
+          <Link to="/auth" className="text-sm text-primary hover:underline">
+            Prihláste sa pre pridanie témy
+          </Link>
         )}
       </div>
 
       {showForm && email && (
-        <form onSubmit={createTopic} className="mb-8 space-y-3 rounded-xl border border-border bg-card p-5">
-          <Input placeholder="Názov témy" value={title} onChange={e => setTitle(e.target.value)} required maxLength={120} />
-          <Textarea placeholder="Krátky popis (voliteľné)" value={desc} onChange={e => setDesc(e.target.value)} rows={3} maxLength={500} />
+        <form
+          onSubmit={createTopic}
+          className="mb-8 space-y-3 rounded-xl border border-border bg-card p-5"
+        >
+          <Input
+            placeholder="Názov témy"
+            value={title}
+            onChange={(e) => setTitle(e.target.value)}
+            required
+            maxLength={120}
+          />
+          <Textarea
+            placeholder="Krátky popis (voliteľné)"
+            value={desc}
+            onChange={(e) => setDesc(e.target.value)}
+            rows={3}
+            maxLength={500}
+          />
           <div className="flex gap-2">
-            <Button type="submit" disabled={submitting}>{submitting ? "Ukladám…" : "Vytvoriť tému"}</Button>
-            <Button type="button" variant="ghost" onClick={() => setShowForm(false)}>Zrušiť</Button>
+            <Button type="submit" disabled={submitting}>
+              {submitting ? "Ukladám…" : "Vytvoriť tému"}
+            </Button>
+            <Button type="button" variant="ghost" onClick={() => setShowForm(false)}>
+              Zrušiť
+            </Button>
           </div>
         </form>
       )}
@@ -123,7 +188,7 @@ function DiscussionList() {
         <p className="text-sm text-muted-foreground">Zatiaľ žiadne témy.</p>
       ) : (
         <ul className="space-y-3">
-          {topics.map(t => (
+          {topics.map((t) => (
             <li key={t.id}>
               <Link
                 to="/diskusia/$slug"
@@ -134,10 +199,21 @@ function DiscussionList() {
                   <MessageSquare className="h-5 w-5" />
                 </div>
                 <div className="min-w-0 flex-1">
-                  <h2 className="text-base font-semibold text-foreground group-hover:text-primary">{t.title}</h2>
-                  {t.description && <p className="mt-1 text-sm text-muted-foreground line-clamp-2">{t.description}</p>}
+                  <h2 className="text-base font-semibold text-foreground group-hover:text-primary">
+                    {t.title}
+                  </h2>
+                  {t.description && (
+                    <p className="mt-1 text-sm text-muted-foreground line-clamp-2">
+                      {t.description}
+                    </p>
+                  )}
                   <p className="mt-2 text-xs text-muted-foreground">
-                    {new Date(t.created_at).toLocaleDateString("sk-SK")} · {t.postCount} {t.postCount === 1 ? "príspevok" : t.postCount >= 2 && t.postCount <= 4 ? "príspevky" : "príspevkov"}
+                    {new Date(t.created_at).toLocaleDateString("sk-SK")} · {t.postCount}{" "}
+                    {t.postCount === 1
+                      ? "príspevok"
+                      : t.postCount >= 2 && t.postCount <= 4
+                        ? "príspevky"
+                        : "príspevkov"}
                   </p>
                 </div>
                 <div className="shrink-0 self-center rounded-lg bg-accent px-3 py-1.5 text-sm font-semibold text-primary">

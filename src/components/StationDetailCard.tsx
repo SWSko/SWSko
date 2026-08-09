@@ -35,7 +35,10 @@ export default function StationDetailCard({
   if (r.pressure != null) metrics.push(["Tlak", `${r.pressure.toFixed(0)} hPa`]);
   if (r.rain != null) metrics.push(["Zrážky", `${r.rain.toFixed(1)} mm`]);
   if (r.sunshine != null)
-    metrics.push(["Slnečno", r.sunshine >= 30 ? "jasno" : r.sunshine > 0 ? "polojasno" : "oblačno"]);
+    metrics.push([
+      "Slnečno",
+      r.sunshine >= 30 ? "jasno" : r.sunshine > 0 ? "polojasno" : "oblačno",
+    ]);
   if (r.snow != null) metrics.push(["Sneh", `${r.snow.toFixed(0)} cm`]);
 
   return (

@@ -139,7 +139,14 @@ export default function WindMap() {
                 </span>
                 <span
                   className="shrink-0 font-mono font-semibold"
-                  style={{ color: WIND_LEVEL_COLOR[windLevel(g.gust) === "none" ? "report" : windLevel(g.gust) as "report" | "warning" | "danger"] }}
+                  style={{
+                    color:
+                      WIND_LEVEL_COLOR[
+                        windLevel(g.gust) === "none"
+                          ? "report"
+                          : (windLevel(g.gust) as "report" | "warning" | "danger")
+                      ],
+                  }}
                 >
                   {toKmh(g.gust)} km/h
                 </span>

@@ -13,7 +13,10 @@ export const Route = createFileRoute("/reset-password")({
       { title: "Zmena hesla | Severe Weather Slovakia" },
       { name: "description", content: "Nastav si nové heslo do komunity Severe Weather Slovakia." },
       { property: "og:title", content: "Zmena hesla | Severe Weather Slovakia" },
-      { property: "og:description", content: "Nastav si nové heslo do komunity Severe Weather Slovakia." },
+      {
+        property: "og:description",
+        content: "Nastav si nové heslo do komunity Severe Weather Slovakia.",
+      },
       { property: "og:type", content: "website" },
       { name: "twitter:card", content: "summary" },
     ],

@@ -38,10 +38,7 @@ export async function selectSubscribers(
   if (!subs?.length) return [];
 
   const userIds = [...new Set(subs.map((s) => s.user_id).filter(Boolean))] as string[];
-  const prefs = new Map<
-    string,
-    { enabled: boolean; okresy: string[]; allOkresy: boolean }
-  >();
+  const prefs = new Map<string, { enabled: boolean; okresy: string[]; allOkresy: boolean }>();
 
   if (userIds.length) {
     const { data: profiles } = await supabaseAdmin

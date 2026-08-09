@@ -19,7 +19,10 @@ export function useCurrentUser() {
 
     async function load(uid: string | null, email: string | null) {
       if (!uid) {
-        if (mounted) { setUser(null); setLoading(false); }
+        if (mounted) {
+          setUser(null);
+          setLoading(false);
+        }
         return;
       }
       const { data } = await supabase

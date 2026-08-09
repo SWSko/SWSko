@@ -42,7 +42,10 @@ function loadTile(url: string): Promise<HTMLImageElement | null> {
   });
 }
 
-async function buildMosaic(host: string, path: string): Promise<{
+async function buildMosaic(
+  host: string,
+  path: string,
+): Promise<{
   data: Float32Array;
   width: number;
   height: number;

@@ -4,7 +4,10 @@ export const Route = createFileRoute("/cookies")({
   head: () => ({
     meta: [
       { title: "Cookies — Severe Weather Slovakia" },
-      { name: "description", content: "Zásady používania súborov cookies na stránke Severe Weather Slovakia." },
+      {
+        name: "description",
+        content: "Zásady používania súborov cookies na stránke Severe Weather Slovakia.",
+      },
       { property: "og:title", content: "Cookies — Severe Weather Slovakia" },
       { property: "og:description", content: "Ako používame cookies." },
     ],
@@ -16,17 +19,26 @@ function CookiesPage() {
   return (
     <article className="mx-auto w-full max-w-3xl px-4 py-12 sm:px-6 prose prose-invert prose-sm sm:prose-base">
       <h1>Zásady používania cookies</h1>
-      <p>Táto stránka používa iba nevyhnutné súbory cookies potrebné pre správne fungovanie webu (prihlásenie, bezpečnosť, uloženie preferencií).</p>
+      <p>
+        Táto stránka používa iba nevyhnutné súbory cookies potrebné pre správne fungovanie webu
+        (prihlásenie, bezpečnosť, uloženie preferencií).
+      </p>
       <h2>Aké cookies používame</h2>
       <ul>
-        <li><strong>Nevyhnutné:</strong> udržiavajú prihlásenie a stav aplikácie.</li>
-        <li><strong>Funkčné:</strong> ukladajú vaše preferencie (napr. súhlas s cookies).</li>
+        <li>
+          <strong>Nevyhnutné:</strong> udržiavajú prihlásenie a stav aplikácie.
+        </li>
+        <li>
+          <strong>Funkčné:</strong> ukladajú vaše preferencie (napr. súhlas s cookies).
+        </li>
       </ul>
       <h2>Cookies tretích strán</h2>
       <p>Nepoužívame reklamné ani sledovacie cookies tretích strán.</p>
       <h2>Správa cookies</h2>
       <p>Cookies môžete kedykoľvek zmazať v nastaveniach vášho prehliadača.</p>
-      <p className="text-sm text-muted-foreground">Posledná aktualizácia: {new Date().toLocaleDateString("sk-SK")}</p>
+      <p className="text-sm text-muted-foreground">
+        Posledná aktualizácia: {new Date().toLocaleDateString("sk-SK")}
+      </p>
     </article>
   );
 }

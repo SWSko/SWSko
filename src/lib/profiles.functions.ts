@@ -42,12 +42,8 @@ export const getProfile = createServerFn({ method: "GET" })
     if (data) {
       const row = data as unknown as Record<string, unknown>;
       const raw = Array.isArray(row["favorite_places"]) ? row["favorite_places"] : [];
-      row["favorite_places"] = raw.filter(
-        (p) => placeSchema.safeParse(p).success,
-      );
-      const rawStations = Array.isArray(row["favorite_stations"])
-        ? row["favorite_stations"]
-        : [];
+      row["favorite_places"] = raw.filter((p) => placeSchema.safeParse(p).success);
+      const rawStations = Array.isArray(row["favorite_stations"]) ? row["favorite_stations"] : [];
       row["favorite_stations"] = rawStations.filter((s) => typeof s === "string");
     }
     return profileSchema.parse(
@@ -86,8 +82,7 @@ export const getProfileById = createServerFn({ method: "GET" })
     return profile;
   });
 
-const emptyToNull = (v: unknown) =>
-  typeof v === "string" && v.trim() === "" ? null : v;
+const emptyToNull = (v: unknown) => (typeof v === "string" && v.trim() === "" ? null : v);
 
 const profileFormSchema = z.object({
   username: z.preprocess(emptyToNull, z.string().min(3).max(30).nullable().optional()),
@@ -118,7 +113,9 @@ export const updateProfile = createServerFn({ method: "POST" })
       ...(data.avatar_url === undefined ? {} : { avatar_url: data.avatar_url || null }),
       ...(data.bio === undefined ? {} : { bio: data.bio || null }),
       ...(data.favorite_places === undefined ? {} : { favorite_places: data.favorite_places }),
-      ...(data.favorite_stations === undefined ? {} : { favorite_stations: data.favorite_stations }),
+      ...(data.favorite_stations === undefined
+        ? {}
+        : { favorite_stations: data.favorite_stations }),
       ...(data.home_okres === undefined ? {} : { home_okres: data.home_okres }),
       ...(data.notif_flash === undefined ? {} : { notif_flash: data.notif_flash }),
       ...(data.notif_forecast === undefined ? {} : { notif_forecast: data.notif_forecast }),

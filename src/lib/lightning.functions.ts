@@ -4,7 +4,6 @@ import { createServerSupabaseClient } from "./supabase-helpers";
 import { detectStorms, dedupKey } from "./lightning.server";
 import { LIGHTNING_WINDOW_MS } from "./lightning-constants";
 
-
 const strikeSchema = z.object({
   time: z.number().int().positive(),
   lat: z.number().min(47).max(50),
@@ -16,7 +15,13 @@ const batchSchema = z.object({
   strikes: z.array(strikeSchema).max(500),
 });
 
-export type StoredStrike = { id: string; time: number; lat: number; lon: number; okres: string | null };
+export type StoredStrike = {
+  id: string;
+  time: number;
+  lat: number;
+  lon: number;
+  okres: string | null;
+};
 
 /** Public read of lightning strikes recorded during the last 15 minutes. */
 export const listRecentStrikes = createServerFn({ method: "GET" }).handler(async () => {
@@ -70,4 +75,3 @@ export const ingestStrikes = createServerFn({ method: "POST" })
     await detectStorms(supabaseAdmin);
     return { stored: rows.length };
   });
-

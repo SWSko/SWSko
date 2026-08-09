@@ -19,15 +19,13 @@ const subscriptionSchema = z.object({
 
 const idSchema = z.object({ id: z.string().uuid() });
 
-export const getPushPublicKey = createServerFn({ method: "GET" }).handler(
-  async () => ({ key: process.env["VAPID_PUBLIC_KEY"] ?? "" }),
-);
+export const getPushPublicKey = createServerFn({ method: "GET" }).handler(async () => ({
+  key: process.env["VAPID_PUBLIC_KEY"] ?? "",
+}));
 
 export const listNotifications = createServerFn({ method: "GET" }).handler(
   async (): Promise<NotificationItem[]> => {
-    const { supabaseAdmin: supabase } = await import(
-      "@/integrations/supabase/client.server"
-    );
+    const { supabaseAdmin: supabase } = await import("@/integrations/supabase/client.server");
     const { purgeExpired } = await import("@/lib/cleanup.server");
     await purgeExpired();
     const { data, error } = await supabase
@@ -57,10 +55,7 @@ export const deleteNotification = createServerFn({ method: "POST" })
     });
     if (!isAdmin && !isMod) throw new Error("Forbidden");
 
-    const { error } = await context.supabase
-      .from("notifications")
-      .delete()
-      .eq("id", data.id);
+    const { error } = await context.supabase.from("notifications").delete().eq("id", data.id);
     if (error) {
       console.error("deleteNotification", error.message);
       throw new Error("Upozornenie sa nepodarilo vymazať");
@@ -72,16 +67,14 @@ export const subscribePush = createServerFn({ method: "POST" })
   .inputValidator((input: unknown) => subscriptionSchema.parse(input))
   .handler(async ({ data }) => {
     const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
-    const { error } = await supabaseAdmin
-      .from("push_subscriptions")
-      .upsert(
-        {
-          endpoint: data.endpoint,
-          p256dh: data.p256dh,
-          auth: data.auth,
-        },
-        { onConflict: "endpoint" },
-      );
+    const { error } = await supabaseAdmin.from("push_subscriptions").upsert(
+      {
+        endpoint: data.endpoint,
+        p256dh: data.p256dh,
+        auth: data.auth,
+      },
+      { onConflict: "endpoint" },
+    );
     if (error) {
       console.error("subscribePush", error.message);
       throw new Error("Odber sa nepodarilo uložiť");
@@ -95,10 +88,7 @@ export const unsubscribePush = createServerFn({ method: "POST" })
   )
   .handler(async ({ data }) => {
     const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
-    await supabaseAdmin
-      .from("push_subscriptions")
-      .delete()
-      .eq("endpoint", data.endpoint);
+    await supabaseAdmin.from("push_subscriptions").delete().eq("endpoint", data.endpoint);
     return { ok: true };
   });
 

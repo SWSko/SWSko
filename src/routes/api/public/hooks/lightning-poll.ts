@@ -1,5 +1,11 @@
 import { createFileRoute } from "@tanstack/react-router";
-import { blitzDecode, dedupKey, detectStorms, resolveOkres, loadDistricts } from "@/lib/lightning.server";
+import {
+  blitzDecode,
+  dedupKey,
+  detectStorms,
+  resolveOkres,
+  loadDistricts,
+} from "@/lib/lightning.server";
 
 const BBOX = { minLat: 47.4, maxLat: 49.8, minLon: 16.5, maxLon: 22.8 };
 /** how long a single poll listens on the Blitzortung stream */
@@ -32,7 +38,11 @@ function collect(ws: WebSocket): Promise<Collected[]> {
     const out: Collected[] = [];
     const finish = () => {
       clearTimeout(timer);
-      try { ws.close(); } catch { /* ignore */ }
+      try {
+        ws.close();
+      } catch {
+        /* ignore */
+      }
       resolve(out);
     };
     const timer = setTimeout(finish, LISTEN_MS);
@@ -46,11 +56,17 @@ function collect(ws: WebSocket): Promise<Collected[]> {
         const time = obj.time ? Math.floor(obj.time / 1_000_000) : Date.now();
         out.push({ time, lat: obj.lat, lon: obj.lon });
         if (out.length >= 1000) finish();
-      } catch { /* ignore */ }
+      } catch {
+        /* ignore */
+      }
     });
     ws.addEventListener("close", finish);
     ws.addEventListener("error", finish);
-    try { ws.send(JSON.stringify({ a: 111 })); } catch { /* ignore */ }
+    try {
+      ws.send(JSON.stringify({ a: 111 }));
+    } catch {
+      /* ignore */
+    }
   });
 }
 
