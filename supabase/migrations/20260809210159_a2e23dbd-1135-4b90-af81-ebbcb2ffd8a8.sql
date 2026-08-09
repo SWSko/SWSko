@@ -1,0 +1,1 @@
+REVOKE ALL ON FUNCTION public.archive_deleted_report() FROM PUBLIC, anon, authenticated;

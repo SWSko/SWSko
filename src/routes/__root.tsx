@@ -11,7 +11,7 @@ import { useEffect, useState, type ReactNode } from "react";
 
 import appCss from "../styles.css?url";
 import { reportLovableError } from "../lib/lovable-error-reporting";
-import { Menu, LogOut, UserCircle2 } from "lucide-react";
+import { Menu, LogOut, UserCircle2, Search } from "lucide-react";
 import { ShieldCheck } from "lucide-react";
 import logoAsset from "@/assets/logo.png.asset.json";
 import { Toaster } from "sonner";
@@ -204,6 +204,7 @@ const NAV_LINKS = [
   { to: "/blesky", label: "Blesky" },
   { to: "/vietor", label: "Vietor" },
   { to: "/hlasenia", label: "Hlásenia" },
+  { to: "/archiv", label: "Archív" },
   { to: "/aktuality", label: "Aktuality" },
   { to: "/encyklopedia", label: "SWSkopédia" },
   { to: "/diskusia", label: "Diskusia" },
@@ -265,6 +266,13 @@ function SiteHeader() {
           ))}
           {email ? (
             <div className="ml-1 flex shrink-0 items-center gap-1">
+              <Link
+                to="/hladanie"
+                aria-label="Vyhľadávanie"
+                className="inline-flex h-9 w-9 items-center justify-center rounded-md text-muted-foreground transition-colors hover:bg-accent/40 hover:text-foreground"
+              >
+                <Search className="h-4 w-4" />
+              </Link>
               <NotificationBell />
               <ForceRefreshButton />
               {isStaff && (
@@ -294,6 +302,13 @@ function SiteHeader() {
             </div>
           ) : (
             <div className="ml-1 flex shrink-0 items-center gap-1">
+              <Link
+                to="/hladanie"
+                aria-label="Vyhľadávanie"
+                className="inline-flex h-9 w-9 items-center justify-center rounded-md text-muted-foreground transition-colors hover:bg-accent/40 hover:text-foreground"
+              >
+                <Search className="h-4 w-4" />
+              </Link>
               <NotificationBell />
               <ForceRefreshButton />
               <Link
@@ -307,6 +322,13 @@ function SiteHeader() {
         </nav>
 
         <div className="flex items-center gap-1 xl:hidden">
+          <Link
+            to="/hladanie"
+            aria-label="Vyhľadávanie"
+            className="inline-flex h-9 w-9 items-center justify-center rounded-md text-muted-foreground hover:text-foreground"
+          >
+            <Search className="h-4 w-4" />
+          </Link>
           <NotificationBell />
           <ForceRefreshButton />
           <button
@@ -421,6 +443,11 @@ function SiteFooter() {
             <li>
               <Link to="/hlasenia" className="hover:text-foreground">
                 Hlásenia
+              </Link>
+            </li>
+            <li>
+              <Link to="/archiv" className="hover:text-foreground">
+                Archív hlásení
               </Link>
             </li>
             <li>

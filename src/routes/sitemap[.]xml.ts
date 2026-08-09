@@ -1,0 +1,76 @@
+import { createFileRoute } from "@tanstack/react-router";
+
+const STATIC_PATHS = [
+  "/",
+  "/pocasie",
+  "/predpovede",
+  "/radar",
+  "/blesky",
+  "/vietor",
+  "/hlasenia",
+  "/archiv",
+  "/aktuality",
+  "/encyklopedia",
+  "/diskusia",
+  "/navod",
+  "/kontakt",
+  "/podmienky",
+  "/gdpr",
+  "/cookies",
+];
+
+export const Route = createFileRoute("/sitemap.xml")({
+  server: {
+    handlers: {
+      GET: async ({ request }) => {
+        const origin = new URL(request.url).origin;
+        const urls: Array<{ loc: string; lastmod?: string }> = STATIC_PATHS.map((p) => ({
+          loc: `${origin}${p}`,
+        }));
+
+        try {
+          const { createServerSupabaseClient } = await import("@/lib/supabase-helpers");
+          const supabase = createServerSupabaseClient();
+          const [articles, entries] = await Promise.all([
+            supabase
+              .from("articles")
+              .select("slug, updated_at")
+              .eq("status", "published")
+              .limit(1000),
+            supabase
+              .from("encyclopedia_entries")
+              .select("slug, updated_at")
+              .eq("status", "published")
+              .limit(1000),
+          ]);
+          for (const a of articles.data ?? [])
+            urls.push({
+              loc: `${origin}/aktuality/${a.slug as string}`,
+              lastmod: (a.updated_at as string | null) ?? undefined,
+            });
+          for (const e of entries.data ?? [])
+            urls.push({
+              loc: `${origin}/encyklopedia/${e.slug as string}`,
+              lastmod: (e.updated_at as string | null) ?? undefined,
+            });
+        } catch {
+          // sitemap zostane aspoň so statickými stránkami
+        }
+
+        const xml = `<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n${urls
+          .map(
+            (u) =>
+              `  <url><loc>${u.loc}</loc>${u.lastmod ? `<lastmod>${new Date(u.lastmod).toISOString()}</lastmod>` : ""}</url>`,
+          )
+          .join("\n")}\n</urlset>\n`;
+
+        return new Response(xml, {
+          headers: {
+            "Content-Type": "application/xml; charset=utf-8",
+            "Cache-Control": "public, max-age=600, s-maxage=3600",
+          },
+        });
+      },
+    },
+  },
+});

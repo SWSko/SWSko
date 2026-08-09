@@ -1,5 +1,8 @@
 import { Star } from "lucide-react";
+import { lazy, Suspense, useState } from "react";
 import type { StationReading } from "@/lib/observations.functions";
+
+const StationHistoryChart = lazy(() => import("@/components/StationHistoryChart"));
 
 const DIRS = ["S", "SV", "SV", "V", "JV", "JV", "J", "JZ", "JZ", "Z", "SZ", "SZ"];
 
@@ -24,6 +27,7 @@ export default function StationDetailCard({
   r: StationReading;
   onToggle: () => void;
 }) {
+  const [showChart, setShowChart] = useState(false);
   const metrics: Array<[string, string]> = [];
   if (r.humidity != null) metrics.push(["Vlhkosť", `${r.humidity.toFixed(0)} %`]);
   if (r.wind != null)
@@ -68,6 +72,22 @@ export default function StationDetailCard({
         </div>
       ) : (
         <p className="text-xs text-muted-foreground">Ďalšie veličiny nie sú dostupné.</p>
+      )}
+
+      <button
+        type="button"
+        onClick={() => setShowChart((v) => !v)}
+        className="mt-2 text-xs font-medium text-primary hover:underline"
+        aria-expanded={showChart}
+      >
+        {showChart ? "Skryť priebeh za 24 h" : "Zobraziť priebeh za 24 h"}
+      </button>
+      {showChart && (
+        <div className="mt-2">
+          <Suspense fallback={<div className="h-32 animate-pulse rounded-md bg-background/50" />}>
+            <StationHistoryChart stationId={r.id} />
+          </Suspense>
+        </div>
       )}
     </article>
   );

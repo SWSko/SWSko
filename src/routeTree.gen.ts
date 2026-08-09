@@ -10,6 +10,8 @@
 
 import { Route as rootRouteImport } from './routes/__root'
 import { Route as VietorRouteImport } from './routes/vietor'
+import { Route as SitemapDotxmlRouteImport } from './routes/sitemap[.]xml'
+import { Route as RobotsDottxtRouteImport } from './routes/robots[.]txt'
 import { Route as ResetPasswordRouteImport } from './routes/reset-password'
 import { Route as RadarRouteImport } from './routes/radar'
 import { Route as PredpovedeRouteImport } from './routes/predpovede'
@@ -18,12 +20,14 @@ import { Route as PocasieRouteImport } from './routes/pocasie'
 import { Route as NavodRouteImport } from './routes/navod'
 import { Route as KontaktRouteImport } from './routes/kontakt'
 import { Route as HlaseniaRouteImport } from './routes/hlasenia'
+import { Route as HladanieRouteImport } from './routes/hladanie'
 import { Route as GdprRouteImport } from './routes/gdpr'
 import { Route as EncyklopediaRouteImport } from './routes/encyklopedia'
 import { Route as DiskusiaRouteImport } from './routes/diskusia'
 import { Route as CookiesRouteImport } from './routes/cookies'
 import { Route as BleskyRouteImport } from './routes/blesky'
 import { Route as AuthRouteImport } from './routes/auth'
+import { Route as ArchivRouteImport } from './routes/archiv'
 import { Route as AktualityRouteImport } from './routes/aktuality'
 import { Route as AuthenticatedRouteRouteImport } from './routes/_authenticated/route'
 import { Route as IndexRouteImport } from './routes/index'
@@ -47,6 +51,7 @@ import { Route as AuthenticatedAdminEncyklopediaIndexRouteImport } from './route
 import { Route as AuthenticatedAdminArticlesIndexRouteImport } from './routes/_authenticated/admin.articles.index'
 import { Route as ApiPublicHooksWindPollRouteImport } from './routes/api/public/hooks/wind-poll'
 import { Route as ApiPublicHooksTempExtremesPollRouteImport } from './routes/api/public/hooks/temp-extremes-poll'
+import { Route as ApiPublicHooksStationHistoryPollRouteImport } from './routes/api/public/hooks/station-history-poll'
 import { Route as ApiPublicHooksLightningPollRouteImport } from './routes/api/public/hooks/lightning-poll'
 import { Route as AuthenticatedAdminPredpovedeIdRouteImport } from './routes/_authenticated/admin.predpovede.$id'
 import { Route as AuthenticatedAdminEncyklopediaSlugRouteImport } from './routes/_authenticated/admin.encyklopedia.$slug'
@@ -55,6 +60,16 @@ import { Route as AuthenticatedAdminArticlesSlugRouteImport } from './routes/_au
 const VietorRoute = VietorRouteImport.update({
   id: '/vietor',
   path: '/vietor',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const SitemapDotxmlRoute = SitemapDotxmlRouteImport.update({
+  id: '/sitemap.xml',
+  path: '/sitemap.xml',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const RobotsDottxtRoute = RobotsDottxtRouteImport.update({
+  id: '/robots.txt',
+  path: '/robots.txt',
   getParentRoute: () => rootRouteImport,
 } as any)
 const ResetPasswordRoute = ResetPasswordRouteImport.update({
@@ -97,6 +112,11 @@ const HlaseniaRoute = HlaseniaRouteImport.update({
   path: '/hlasenia',
   getParentRoute: () => rootRouteImport,
 } as any)
+const HladanieRoute = HladanieRouteImport.update({
+  id: '/hladanie',
+  path: '/hladanie',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const GdprRoute = GdprRouteImport.update({
   id: '/gdpr',
   path: '/gdpr',
@@ -125,6 +145,11 @@ const BleskyRoute = BleskyRouteImport.update({
 const AuthRoute = AuthRouteImport.update({
   id: '/auth',
   path: '/auth',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const ArchivRoute = ArchivRouteImport.update({
+  id: '/archiv',
+  path: '/archiv',
   getParentRoute: () => rootRouteImport,
 } as any)
 const AktualityRoute = AktualityRouteImport.update({
@@ -245,6 +270,12 @@ const ApiPublicHooksTempExtremesPollRoute =
     path: '/api/public/hooks/temp-extremes-poll',
     getParentRoute: () => rootRouteImport,
   } as any)
+const ApiPublicHooksStationHistoryPollRoute =
+  ApiPublicHooksStationHistoryPollRouteImport.update({
+    id: '/api/public/hooks/station-history-poll',
+    path: '/api/public/hooks/station-history-poll',
+    getParentRoute: () => rootRouteImport,
+  } as any)
 const ApiPublicHooksLightningPollRoute =
   ApiPublicHooksLightningPollRouteImport.update({
     id: '/api/public/hooks/lightning-poll',
@@ -273,12 +304,14 @@ const AuthenticatedAdminArticlesSlugRoute =
 export interface FileRoutesByFullPath {
   '/': typeof IndexRoute
   '/aktuality': typeof AktualityRouteWithChildren
+  '/archiv': typeof ArchivRoute
   '/auth': typeof AuthRoute
   '/blesky': typeof BleskyRoute
   '/cookies': typeof CookiesRoute
   '/diskusia': typeof DiskusiaRouteWithChildren
   '/encyklopedia': typeof EncyklopediaRouteWithChildren
   '/gdpr': typeof GdprRoute
+  '/hladanie': typeof HladanieRoute
   '/hlasenia': typeof HlaseniaRoute
   '/kontakt': typeof KontaktRoute
   '/navod': typeof NavodRoute
@@ -287,6 +320,8 @@ export interface FileRoutesByFullPath {
   '/predpovede': typeof PredpovedeRouteWithChildren
   '/radar': typeof RadarRoute
   '/reset-password': typeof ResetPasswordRoute
+  '/robots.txt': typeof RobotsDottxtRoute
+  '/sitemap.xml': typeof SitemapDotxmlRoute
   '/vietor': typeof VietorRoute
   '/admin': typeof AuthenticatedAdminRouteWithChildren
   '/profil': typeof AuthenticatedProfilRoute
@@ -307,6 +342,7 @@ export interface FileRoutesByFullPath {
   '/admin/encyklopedia/$slug': typeof AuthenticatedAdminEncyklopediaSlugRoute
   '/admin/predpovede/$id': typeof AuthenticatedAdminPredpovedeIdRoute
   '/api/public/hooks/lightning-poll': typeof ApiPublicHooksLightningPollRoute
+  '/api/public/hooks/station-history-poll': typeof ApiPublicHooksStationHistoryPollRoute
   '/api/public/hooks/temp-extremes-poll': typeof ApiPublicHooksTempExtremesPollRoute
   '/api/public/hooks/wind-poll': typeof ApiPublicHooksWindPollRoute
   '/admin/articles/': typeof AuthenticatedAdminArticlesIndexRoute
@@ -315,10 +351,12 @@ export interface FileRoutesByFullPath {
 }
 export interface FileRoutesByTo {
   '/': typeof IndexRoute
+  '/archiv': typeof ArchivRoute
   '/auth': typeof AuthRoute
   '/blesky': typeof BleskyRoute
   '/cookies': typeof CookiesRoute
   '/gdpr': typeof GdprRoute
+  '/hladanie': typeof HladanieRoute
   '/hlasenia': typeof HlaseniaRoute
   '/kontakt': typeof KontaktRoute
   '/navod': typeof NavodRoute
@@ -326,6 +364,8 @@ export interface FileRoutesByTo {
   '/podmienky': typeof PodmienkyRoute
   '/radar': typeof RadarRoute
   '/reset-password': typeof ResetPasswordRoute
+  '/robots.txt': typeof RobotsDottxtRoute
+  '/sitemap.xml': typeof SitemapDotxmlRoute
   '/vietor': typeof VietorRoute
   '/profil': typeof AuthenticatedProfilRoute
   '/aktuality/$slug': typeof AktualitySlugRoute
@@ -345,6 +385,7 @@ export interface FileRoutesByTo {
   '/admin/encyklopedia/$slug': typeof AuthenticatedAdminEncyklopediaSlugRoute
   '/admin/predpovede/$id': typeof AuthenticatedAdminPredpovedeIdRoute
   '/api/public/hooks/lightning-poll': typeof ApiPublicHooksLightningPollRoute
+  '/api/public/hooks/station-history-poll': typeof ApiPublicHooksStationHistoryPollRoute
   '/api/public/hooks/temp-extremes-poll': typeof ApiPublicHooksTempExtremesPollRoute
   '/api/public/hooks/wind-poll': typeof ApiPublicHooksWindPollRoute
   '/admin/articles': typeof AuthenticatedAdminArticlesIndexRoute
@@ -356,12 +397,14 @@ export interface FileRoutesById {
   '/': typeof IndexRoute
   '/_authenticated': typeof AuthenticatedRouteRouteWithChildren
   '/aktuality': typeof AktualityRouteWithChildren
+  '/archiv': typeof ArchivRoute
   '/auth': typeof AuthRoute
   '/blesky': typeof BleskyRoute
   '/cookies': typeof CookiesRoute
   '/diskusia': typeof DiskusiaRouteWithChildren
   '/encyklopedia': typeof EncyklopediaRouteWithChildren
   '/gdpr': typeof GdprRoute
+  '/hladanie': typeof HladanieRoute
   '/hlasenia': typeof HlaseniaRoute
   '/kontakt': typeof KontaktRoute
   '/navod': typeof NavodRoute
@@ -370,6 +413,8 @@ export interface FileRoutesById {
   '/predpovede': typeof PredpovedeRouteWithChildren
   '/radar': typeof RadarRoute
   '/reset-password': typeof ResetPasswordRoute
+  '/robots.txt': typeof RobotsDottxtRoute
+  '/sitemap.xml': typeof SitemapDotxmlRoute
   '/vietor': typeof VietorRoute
   '/_authenticated/admin': typeof AuthenticatedAdminRouteWithChildren
   '/_authenticated/profil': typeof AuthenticatedProfilRoute
@@ -390,6 +435,7 @@ export interface FileRoutesById {
   '/_authenticated/admin/encyklopedia/$slug': typeof AuthenticatedAdminEncyklopediaSlugRoute
   '/_authenticated/admin/predpovede/$id': typeof AuthenticatedAdminPredpovedeIdRoute
   '/api/public/hooks/lightning-poll': typeof ApiPublicHooksLightningPollRoute
+  '/api/public/hooks/station-history-poll': typeof ApiPublicHooksStationHistoryPollRoute
   '/api/public/hooks/temp-extremes-poll': typeof ApiPublicHooksTempExtremesPollRoute
   '/api/public/hooks/wind-poll': typeof ApiPublicHooksWindPollRoute
   '/_authenticated/admin/articles/': typeof AuthenticatedAdminArticlesIndexRoute
@@ -401,12 +447,14 @@ export interface FileRouteTypes {
   fullPaths:
     | '/'
     | '/aktuality'
+    | '/archiv'
     | '/auth'
     | '/blesky'
     | '/cookies'
     | '/diskusia'
     | '/encyklopedia'
     | '/gdpr'
+    | '/hladanie'
     | '/hlasenia'
     | '/kontakt'
     | '/navod'
@@ -415,6 +463,8 @@ export interface FileRouteTypes {
     | '/predpovede'
     | '/radar'
     | '/reset-password'
+    | '/robots.txt'
+    | '/sitemap.xml'
     | '/vietor'
     | '/admin'
     | '/profil'
@@ -435,6 +485,7 @@ export interface FileRouteTypes {
     | '/admin/encyklopedia/$slug'
     | '/admin/predpovede/$id'
     | '/api/public/hooks/lightning-poll'
+    | '/api/public/hooks/station-history-poll'
     | '/api/public/hooks/temp-extremes-poll'
     | '/api/public/hooks/wind-poll'
     | '/admin/articles/'
@@ -443,10 +494,12 @@ export interface FileRouteTypes {
   fileRoutesByTo: FileRoutesByTo
   to:
     | '/'
+    | '/archiv'
     | '/auth'
     | '/blesky'
     | '/cookies'
     | '/gdpr'
+    | '/hladanie'
     | '/hlasenia'
     | '/kontakt'
     | '/navod'
@@ -454,6 +507,8 @@ export interface FileRouteTypes {
     | '/podmienky'
     | '/radar'
     | '/reset-password'
+    | '/robots.txt'
+    | '/sitemap.xml'
     | '/vietor'
     | '/profil'
     | '/aktuality/$slug'
@@ -473,6 +528,7 @@ export interface FileRouteTypes {
     | '/admin/encyklopedia/$slug'
     | '/admin/predpovede/$id'
     | '/api/public/hooks/lightning-poll'
+    | '/api/public/hooks/station-history-poll'
     | '/api/public/hooks/temp-extremes-poll'
     | '/api/public/hooks/wind-poll'
     | '/admin/articles'
@@ -483,12 +539,14 @@ export interface FileRouteTypes {
     | '/'
     | '/_authenticated'
     | '/aktuality'
+    | '/archiv'
     | '/auth'
     | '/blesky'
     | '/cookies'
     | '/diskusia'
     | '/encyklopedia'
     | '/gdpr'
+    | '/hladanie'
     | '/hlasenia'
     | '/kontakt'
     | '/navod'
@@ -497,6 +555,8 @@ export interface FileRouteTypes {
     | '/predpovede'
     | '/radar'
     | '/reset-password'
+    | '/robots.txt'
+    | '/sitemap.xml'
     | '/vietor'
     | '/_authenticated/admin'
     | '/_authenticated/profil'
@@ -517,6 +577,7 @@ export interface FileRouteTypes {
     | '/_authenticated/admin/encyklopedia/$slug'
     | '/_authenticated/admin/predpovede/$id'
     | '/api/public/hooks/lightning-poll'
+    | '/api/public/hooks/station-history-poll'
     | '/api/public/hooks/temp-extremes-poll'
     | '/api/public/hooks/wind-poll'
     | '/_authenticated/admin/articles/'
@@ -528,12 +589,14 @@ export interface RootRouteChildren {
   IndexRoute: typeof IndexRoute
   AuthenticatedRouteRoute: typeof AuthenticatedRouteRouteWithChildren
   AktualityRoute: typeof AktualityRouteWithChildren
+  ArchivRoute: typeof ArchivRoute
   AuthRoute: typeof AuthRoute
   BleskyRoute: typeof BleskyRoute
   CookiesRoute: typeof CookiesRoute
   DiskusiaRoute: typeof DiskusiaRouteWithChildren
   EncyklopediaRoute: typeof EncyklopediaRouteWithChildren
   GdprRoute: typeof GdprRoute
+  HladanieRoute: typeof HladanieRoute
   HlaseniaRoute: typeof HlaseniaRoute
   KontaktRoute: typeof KontaktRoute
   NavodRoute: typeof NavodRoute
@@ -542,11 +605,14 @@ export interface RootRouteChildren {
   PredpovedeRoute: typeof PredpovedeRouteWithChildren
   RadarRoute: typeof RadarRoute
   ResetPasswordRoute: typeof ResetPasswordRoute
+  RobotsDottxtRoute: typeof RobotsDottxtRoute
+  SitemapDotxmlRoute: typeof SitemapDotxmlRoute
   VietorRoute: typeof VietorRoute
   ApiPublicLegacyLoginRoute: typeof ApiPublicLegacyLoginRoute
   ApiPublicMigrateUsersRoute: typeof ApiPublicMigrateUsersRoute
   ApiPublicVersionRoute: typeof ApiPublicVersionRoute
   ApiPublicHooksLightningPollRoute: typeof ApiPublicHooksLightningPollRoute
+  ApiPublicHooksStationHistoryPollRoute: typeof ApiPublicHooksStationHistoryPollRoute
   ApiPublicHooksTempExtremesPollRoute: typeof ApiPublicHooksTempExtremesPollRoute
   ApiPublicHooksWindPollRoute: typeof ApiPublicHooksWindPollRoute
 }
@@ -558,6 +624,20 @@ declare module '@tanstack/react-router' {
       path: '/vietor'
       fullPath: '/vietor'
       preLoaderRoute: typeof VietorRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/sitemap.xml': {
+      id: '/sitemap.xml'
+      path: '/sitemap.xml'
+      fullPath: '/sitemap.xml'
+      preLoaderRoute: typeof SitemapDotxmlRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/robots.txt': {
+      id: '/robots.txt'
+      path: '/robots.txt'
+      fullPath: '/robots.txt'
+      preLoaderRoute: typeof RobotsDottxtRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/reset-password': {
@@ -616,6 +696,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof HlaseniaRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/hladanie': {
+      id: '/hladanie'
+      path: '/hladanie'
+      fullPath: '/hladanie'
+      preLoaderRoute: typeof HladanieRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/gdpr': {
       id: '/gdpr'
       path: '/gdpr'
@@ -656,6 +743,13 @@ declare module '@tanstack/react-router' {
       path: '/auth'
       fullPath: '/auth'
       preLoaderRoute: typeof AuthRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/archiv': {
+      id: '/archiv'
+      path: '/archiv'
+      fullPath: '/archiv'
+      preLoaderRoute: typeof ArchivRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/aktuality': {
@@ -819,6 +913,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof ApiPublicHooksTempExtremesPollRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/api/public/hooks/station-history-poll': {
+      id: '/api/public/hooks/station-history-poll'
+      path: '/api/public/hooks/station-history-poll'
+      fullPath: '/api/public/hooks/station-history-poll'
+      preLoaderRoute: typeof ApiPublicHooksStationHistoryPollRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/api/public/hooks/lightning-poll': {
       id: '/api/public/hooks/lightning-poll'
       path: '/api/public/hooks/lightning-poll'
@@ -951,12 +1052,14 @@ const rootRouteChildren: RootRouteChildren = {
   IndexRoute: IndexRoute,
   AuthenticatedRouteRoute: AuthenticatedRouteRouteWithChildren,
   AktualityRoute: AktualityRouteWithChildren,
+  ArchivRoute: ArchivRoute,
   AuthRoute: AuthRoute,
   BleskyRoute: BleskyRoute,
   CookiesRoute: CookiesRoute,
   DiskusiaRoute: DiskusiaRouteWithChildren,
   EncyklopediaRoute: EncyklopediaRouteWithChildren,
   GdprRoute: GdprRoute,
+  HladanieRoute: HladanieRoute,
   HlaseniaRoute: HlaseniaRoute,
   KontaktRoute: KontaktRoute,
   NavodRoute: NavodRoute,
@@ -965,24 +1068,17 @@ const rootRouteChildren: RootRouteChildren = {
   PredpovedeRoute: PredpovedeRouteWithChildren,
   RadarRoute: RadarRoute,
   ResetPasswordRoute: ResetPasswordRoute,
+  RobotsDottxtRoute: RobotsDottxtRoute,
+  SitemapDotxmlRoute: SitemapDotxmlRoute,
   VietorRoute: VietorRoute,
   ApiPublicLegacyLoginRoute: ApiPublicLegacyLoginRoute,
   ApiPublicMigrateUsersRoute: ApiPublicMigrateUsersRoute,
   ApiPublicVersionRoute: ApiPublicVersionRoute,
   ApiPublicHooksLightningPollRoute: ApiPublicHooksLightningPollRoute,
+  ApiPublicHooksStationHistoryPollRoute: ApiPublicHooksStationHistoryPollRoute,
   ApiPublicHooksTempExtremesPollRoute: ApiPublicHooksTempExtremesPollRoute,
   ApiPublicHooksWindPollRoute: ApiPublicHooksWindPollRoute,
 }
 export const routeTree = rootRouteImport
   ._addFileChildren(rootRouteChildren)
   ._addFileTypes<FileRouteTypes>()
-
-import type { getRouter } from './router.tsx'
-import type { startInstance } from './start.ts'
-declare module '@tanstack/react-start' {
-  interface Register {
-    ssr: true
-    router: Awaited<ReturnType<typeof getRouter>>
-    config: Awaited<ReturnType<typeof startInstance.getOptions>>
-  }
-}
