@@ -38,6 +38,7 @@ import { Route as AktualitySlugRouteImport } from './routes/aktuality.$slug'
 import { Route as AuthenticatedProfilRouteImport } from './routes/_authenticated/profil'
 import { Route as AuthenticatedAdminRouteImport } from './routes/_authenticated/admin'
 import { Route as AuthenticatedAdminIndexRouteImport } from './routes/_authenticated/admin.index'
+import { Route as ApiPublicVersionRouteImport } from './routes/api/public/version'
 import { Route as ApiPublicMigrateUsersRouteImport } from './routes/api/public/migrate-users'
 import { Route as ApiPublicLegacyLoginRouteImport } from './routes/api/public/legacy-login'
 import { Route as AuthenticatedAdminFlashRouteImport } from './routes/_authenticated/admin.flash'
@@ -195,6 +196,11 @@ const AuthenticatedAdminIndexRoute = AuthenticatedAdminIndexRouteImport.update({
   path: '/',
   getParentRoute: () => AuthenticatedAdminRoute,
 } as any)
+const ApiPublicVersionRoute = ApiPublicVersionRouteImport.update({
+  id: '/api/public/version',
+  path: '/api/public/version',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const ApiPublicMigrateUsersRoute = ApiPublicMigrateUsersRouteImport.update({
   id: '/api/public/migrate-users',
   path: '/api/public/migrate-users',
@@ -295,6 +301,7 @@ export interface FileRoutesByFullPath {
   '/admin/flash': typeof AuthenticatedAdminFlashRoute
   '/api/public/legacy-login': typeof ApiPublicLegacyLoginRoute
   '/api/public/migrate-users': typeof ApiPublicMigrateUsersRoute
+  '/api/public/version': typeof ApiPublicVersionRoute
   '/admin/': typeof AuthenticatedAdminIndexRoute
   '/admin/articles/$slug': typeof AuthenticatedAdminArticlesSlugRoute
   '/admin/encyklopedia/$slug': typeof AuthenticatedAdminEncyklopediaSlugRoute
@@ -332,6 +339,7 @@ export interface FileRoutesByTo {
   '/admin/flash': typeof AuthenticatedAdminFlashRoute
   '/api/public/legacy-login': typeof ApiPublicLegacyLoginRoute
   '/api/public/migrate-users': typeof ApiPublicMigrateUsersRoute
+  '/api/public/version': typeof ApiPublicVersionRoute
   '/admin': typeof AuthenticatedAdminIndexRoute
   '/admin/articles/$slug': typeof AuthenticatedAdminArticlesSlugRoute
   '/admin/encyklopedia/$slug': typeof AuthenticatedAdminEncyklopediaSlugRoute
@@ -376,6 +384,7 @@ export interface FileRoutesById {
   '/_authenticated/admin/flash': typeof AuthenticatedAdminFlashRoute
   '/api/public/legacy-login': typeof ApiPublicLegacyLoginRoute
   '/api/public/migrate-users': typeof ApiPublicMigrateUsersRoute
+  '/api/public/version': typeof ApiPublicVersionRoute
   '/_authenticated/admin/': typeof AuthenticatedAdminIndexRoute
   '/_authenticated/admin/articles/$slug': typeof AuthenticatedAdminArticlesSlugRoute
   '/_authenticated/admin/encyklopedia/$slug': typeof AuthenticatedAdminEncyklopediaSlugRoute
@@ -420,6 +429,7 @@ export interface FileRouteTypes {
     | '/admin/flash'
     | '/api/public/legacy-login'
     | '/api/public/migrate-users'
+    | '/api/public/version'
     | '/admin/'
     | '/admin/articles/$slug'
     | '/admin/encyklopedia/$slug'
@@ -457,6 +467,7 @@ export interface FileRouteTypes {
     | '/admin/flash'
     | '/api/public/legacy-login'
     | '/api/public/migrate-users'
+    | '/api/public/version'
     | '/admin'
     | '/admin/articles/$slug'
     | '/admin/encyklopedia/$slug'
@@ -500,6 +511,7 @@ export interface FileRouteTypes {
     | '/_authenticated/admin/flash'
     | '/api/public/legacy-login'
     | '/api/public/migrate-users'
+    | '/api/public/version'
     | '/_authenticated/admin/'
     | '/_authenticated/admin/articles/$slug'
     | '/_authenticated/admin/encyklopedia/$slug'
@@ -533,6 +545,7 @@ export interface RootRouteChildren {
   VietorRoute: typeof VietorRoute
   ApiPublicLegacyLoginRoute: typeof ApiPublicLegacyLoginRoute
   ApiPublicMigrateUsersRoute: typeof ApiPublicMigrateUsersRoute
+  ApiPublicVersionRoute: typeof ApiPublicVersionRoute
   ApiPublicHooksLightningPollRoute: typeof ApiPublicHooksLightningPollRoute
   ApiPublicHooksTempExtremesPollRoute: typeof ApiPublicHooksTempExtremesPollRoute
   ApiPublicHooksWindPollRoute: typeof ApiPublicHooksWindPollRoute
@@ -743,6 +756,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AuthenticatedAdminIndexRouteImport
       parentRoute: typeof AuthenticatedAdminRoute
     }
+    '/api/public/version': {
+      id: '/api/public/version'
+      path: '/api/public/version'
+      fullPath: '/api/public/version'
+      preLoaderRoute: typeof ApiPublicVersionRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/api/public/migrate-users': {
       id: '/api/public/migrate-users'
       path: '/api/public/migrate-users'
@@ -948,6 +968,7 @@ const rootRouteChildren: RootRouteChildren = {
   VietorRoute: VietorRoute,
   ApiPublicLegacyLoginRoute: ApiPublicLegacyLoginRoute,
   ApiPublicMigrateUsersRoute: ApiPublicMigrateUsersRoute,
+  ApiPublicVersionRoute: ApiPublicVersionRoute,
   ApiPublicHooksLightningPollRoute: ApiPublicHooksLightningPollRoute,
   ApiPublicHooksTempExtremesPollRoute: ApiPublicHooksTempExtremesPollRoute,
   ApiPublicHooksWindPollRoute: ApiPublicHooksWindPollRoute,

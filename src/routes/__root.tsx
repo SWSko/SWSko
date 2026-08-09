@@ -18,6 +18,7 @@ import { Toaster } from "sonner";
 import { supabase } from "@/integrations/supabase/client";
 import { NotificationBell } from "@/components/NotificationBell";
 import { CookieBanner } from "@/components/CookieBanner";
+import { UpdateChecker, ForceRefreshButton } from "@/components/UpdateChecker";
 import { useIsStaff } from "@/hooks/useIsStaff";
 
 function NotFoundComponent() {
@@ -190,6 +191,7 @@ function RootComponent() {
         <SiteFooter />
       </div>
       <Toaster richColors position="top-right" />
+      <UpdateChecker />
     </QueryClientProvider>
   );
 }
@@ -264,6 +266,7 @@ function SiteHeader() {
           {email ? (
             <div className="ml-1 flex shrink-0 items-center gap-1">
               <NotificationBell />
+              <ForceRefreshButton />
               {isStaff && (
                 <Link
                   to="/admin"
@@ -292,6 +295,7 @@ function SiteHeader() {
           ) : (
             <div className="ml-1 flex shrink-0 items-center gap-1">
               <NotificationBell />
+              <ForceRefreshButton />
               <Link
                 to="/auth"
                 className="inline-flex items-center whitespace-nowrap rounded-md bg-primary px-3 py-2 text-[13px] font-semibold text-primary-foreground shadow-glow transition-colors hover:bg-primary/90 xl:text-sm"
@@ -304,6 +308,7 @@ function SiteHeader() {
 
         <div className="flex items-center gap-1 xl:hidden">
           <NotificationBell />
+          <ForceRefreshButton />
           <button
             type="button"
             aria-label="Menu"
