@@ -428,22 +428,16 @@ export async function drawBaseMap(
   geo: FeatureCollection,
   box: { x: number; y: number; w: number; h: number },
   paint: (name: string) => string,
-  options: { highlight?: string | null } = {},
+  options: { highlight?: string | null; glow?: (name: string) => string | null } = {},
 ): Promise<Projection> {
-  drawGlassPanel(ctx, box.x, box.y, box.w, box.h, 24);
-
   const project = makeProjection(geo, {
-    x: box.x + 18,
-    y: box.y + 18,
-    w: box.w - 36,
-    h: box.h - 36,
+    x: box.x + 12,
+    y: box.y + 12,
+    w: box.w - 24,
+    h: box.h - 24,
   });
 
-  for (const f of geo.features) {
-    const name = (f.properties as { name?: string } | null)?.name ?? "";
-    const fill = paint(name);
-    const isSelected = options.highlight && normalize(name) === normalize(options.highlight);
-
+  const path = (f: Feature) => {
     ctx.beginPath();
     for (const ring of polygonsOf(f)) {
       ring.forEach(([lon, lat], i) => {
@@ -453,12 +447,50 @@ export async function drawBaseMap(
       });
       ctx.closePath();
     }
-    ctx.fillStyle = fill;
-    ctx.globalAlpha = isSelected ? 0.95 : fill === PALETTE.bgLight ? 0.55 : 0.82;
+  };
+
+  // 1) tmavý podklad celej krajiny — mapa vystúpi z pozadia
+  ctx.save();
+  ctx.shadowColor = "rgba(0,0,0,0.6)";
+  ctx.shadowBlur = 40;
+  ctx.shadowOffsetY = 14;
+  for (const f of geo.features) {
+    path(f);
+    ctx.fillStyle = "#0b1424";
     ctx.fill();
-    ctx.globalAlpha = 1;
-    ctx.strokeStyle = isSelected ? "rgba(255,255,255,0.85)" : "rgba(255,255,255,0.45)";
-    ctx.lineWidth = isSelected ? 2.2 : 0.8;
+  }
+  ctx.restore();
+
+  // 2) aktívne okresy + žiara
+  for (const f of geo.features) {
+    const name = (f.properties as { name?: string } | null)?.name ?? "";
+    const fill = paint(name);
+    const active = fill !== PALETTE.bgLight;
+    const isSelected = !!options.highlight && normalize(name) === normalize(options.highlight);
+    const glow = options.glow?.(name) ?? (active ? fill : null);
+
+    if (glow) {
+      ctx.save();
+      ctx.shadowColor = glow;
+      ctx.shadowBlur = 26;
+      path(f);
+      ctx.fillStyle = glow;
+      ctx.globalAlpha = 0.85;
+      ctx.fill();
+      ctx.restore();
+    } else if (isSelected) {
+      path(f);
+      ctx.fillStyle = "rgba(148,163,184,0.35)";
+      ctx.fill();
+    }
+
+    path(f);
+    ctx.strokeStyle = active
+      ? "rgba(255,255,255,0.55)"
+      : isSelected
+        ? "rgba(255,255,255,0.7)"
+        : "rgba(255,255,255,0.16)";
+    ctx.lineWidth = active || isSelected ? 1.4 : 0.7;
     ctx.stroke();
   }
 
