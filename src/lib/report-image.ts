@@ -7,11 +7,24 @@ const W = 1200;
 const H = 1200;
 const SCALE = 2;
 
-const BG = "#0b1220";
-const PANEL = "#111c2e";
-const BASE_DISTRICT = "#243244";
-const TEXT = "#e6edf7";
-const MUTED = "#93a4bd";
+export const IMG_W = W;
+export const IMG_H = H;
+export const IMG_SCALE = SCALE;
+
+export const PALETTE = {
+  bg: "#070b14",
+  bgMid: "#0b1220",
+  bgLight: "#111c2e",
+  cloud: "#0f172a",
+  cloudLight: "#162032",
+  panel: "rgba(15, 23, 42, 0.52)",
+  panelBorder: "rgba(255, 255, 255, 0.09)",
+  panelHighlight: "rgba(255, 255, 255, 0.04)",
+  text: "#f8fafc",
+  muted: "#94a3b8",
+  subtle: "rgba(148, 163, 184, 0.6)",
+  accent: "#5dade2",
+} as const;
 
 export function normalize(s: string): string {
   return s
@@ -86,7 +99,7 @@ export function makeProjection(
   return (lon, lat) => [offX + (lon - minLon) * kx * scale, offY + (maxLat - lat) * scale];
 }
 
-function drawWrapped(
+export function drawWrapped(
   ctx: CanvasRenderingContext2D,
   text: string,
   x: number,
@@ -123,21 +136,139 @@ function drawWrapped(
 
 export type ReportImageResult = { dataUrl: string; blob: Blob };
 
-/** Vygeneruje zdieľateľný PNG prehľad hlásení (1200x1200) pre sociálne siete. */
-export async function renderReportsImage(reports: Report[]): Promise<ReportImageResult> {
+export function createCanvas(): {
+  canvas: HTMLCanvasElement;
+  ctx: CanvasRenderingContext2D;
+} {
   const canvas = document.createElement("canvas");
   canvas.width = W * SCALE;
   canvas.height = H * SCALE;
   const ctx = canvas.getContext("2d");
   if (!ctx) throw new Error("Canvas nie je dostupný.");
   ctx.scale(SCALE, SCALE);
+  return { canvas, ctx };
+}
 
-  // pozadie
-  const bgGrad = ctx.createLinearGradient(0, 0, W, H);
-  bgGrad.addColorStop(0, "#0a1120");
-  bgGrad.addColorStop(1, BG);
-  ctx.fillStyle = bgGrad;
+export function drawAtmosphericBackground(ctx: CanvasRenderingContext2D) {
+  // deep base
+  const base = ctx.createLinearGradient(0, 0, 0, H);
+  base.addColorStop(0, PALETTE.bg);
+  base.addColorStop(0.5, PALETTE.bgMid);
+  base.addColorStop(1, "#05080f");
+  ctx.fillStyle = base;
   ctx.fillRect(0, 0, W, H);
+
+  // soft cloud-like radial blobs
+  const blobs = [
+    { x: W * 0.2, y: H * 0.15, r: 700, alpha: 0.18 },
+    { x: W * 0.85, y: H * 0.25, r: 600, alpha: 0.12 },
+    { x: W * 0.5, y: H * 0.45, r: 900, alpha: 0.1 },
+    { x: W * 0.15, y: H * 0.75, r: 650, alpha: 0.14 },
+    { x: W * 0.8, y: H * 0.85, r: 700, alpha: 0.1 },
+  ];
+  for (const b of blobs) {
+    const g = ctx.createRadialGradient(b.x, b.y, 0, b.x, b.y, b.r);
+    g.addColorStop(0, `rgba(30, 41, 59, ${b.alpha})`);
+    g.addColorStop(0.5, `rgba(15, 23, 42, ${b.alpha * 0.5})`);
+    g.addColorStop(1, "rgba(7, 11, 20, 0)");
+    ctx.fillStyle = g;
+    ctx.fillRect(0, 0, W, H);
+  }
+
+  // top vignette
+  const topVignette = ctx.createLinearGradient(0, 0, 0, 280);
+  topVignette.addColorStop(0, "rgba(0,0,0,0.35)");
+  topVignette.addColorStop(1, "rgba(0,0,0,0)");
+  ctx.fillStyle = topVignette;
+  ctx.fillRect(0, 0, W, 280);
+
+  // bottom vignette
+  const bottomVignette = ctx.createLinearGradient(0, H - 260, 0, H);
+  bottomVignette.addColorStop(0, "rgba(0,0,0,0)");
+  bottomVignette.addColorStop(1, "rgba(0,0,0,0.45)");
+  ctx.fillStyle = bottomVignette;
+  ctx.fillRect(0, H - 260, W, 260);
+}
+
+export function drawGlassPanel(
+  ctx: CanvasRenderingContext2D,
+  x: number,
+  y: number,
+  w: number,
+  h: number,
+  r: number,
+  options: { accent?: string } = {},
+) {
+  // soft shadow
+  ctx.save();
+  ctx.shadowColor = "rgba(0,0,0,0.35)";
+  ctx.shadowBlur = 24;
+  ctx.shadowOffsetY = 10;
+  roundRect(ctx, x, y, w, h, r);
+  ctx.fillStyle = PALETTE.panel;
+  ctx.fill();
+  ctx.restore();
+
+  // inner border
+  ctx.save();
+  roundRect(ctx, x, y, w, h, r);
+  ctx.strokeStyle = PALETTE.panelBorder;
+  ctx.lineWidth = 1;
+  ctx.stroke();
+  ctx.restore();
+
+  // subtle top highlight
+  const highlight = ctx.createLinearGradient(x, y, x, y + h * 0.45);
+  highlight.addColorStop(0, PALETTE.panelHighlight);
+  highlight.addColorStop(1, "rgba(255,255,255,0)");
+  ctx.save();
+  roundRect(ctx, x + 1, y + 1, w - 2, h - 2, r - 1);
+  ctx.fillStyle = highlight;
+  ctx.fill();
+  ctx.restore();
+
+  if (options.accent) {
+    ctx.save();
+    ctx.beginPath();
+    ctx.moveTo(x + r, y);
+    ctx.arcTo(x, y, x, y + r, r);
+    ctx.lineTo(x, y + h - r);
+    ctx.arcTo(x, y + h, x + r, y + h, r);
+    ctx.lineTo(x + r, y + h);
+    ctx.lineTo(x + r, y);
+    ctx.closePath();
+    ctx.fillStyle = options.accent;
+    ctx.fill();
+    ctx.restore();
+  }
+}
+
+export function drawHeader(
+  ctx: CanvasRenderingContext2D,
+  logo: HTMLImageElement | null,
+  subtitle: string,
+) {
+  const logoSize = 64;
+  const logoX = 40;
+  const logoY = 36;
+  if (logo) {
+    ctx.save();
+    roundRect(ctx, logoX, logoY, logoSize, logoSize, 14);
+    ctx.clip();
+    ctx.drawImage(logo, logoX, logoY, logoSize, logoSize);
+    ctx.restore();
+  }
+
+  ctx.textBaseline = "alphabetic";
+  ctx.fillStyle = PALETTE.text;
+  ctx.font = "900 30px system-ui, -apple-system, Segoe UI, sans-serif";
+  ctx.fillText("SEVERE WEATHER", logoX + logoSize + 18, logoY + 28);
+  ctx.fillStyle = PALETTE.accent;
+  ctx.fillText("SLOVAKIA", logoX + logoSize + 18, logoY + 56);
+
+  ctx.fillStyle = PALETTE.muted;
+  ctx.font = "500 16px system-ui, -apple-system, Segoe UI, sans-serif";
+  ctx.fillText(subtitle, logoX + logoSize + 18, logoY + 80);
 
   const now = new Date();
   const dateStr = now.toLocaleDateString("sk-SK", {
@@ -147,40 +278,147 @@ export async function renderReportsImage(reports: Report[]): Promise<ReportImage
   });
   const timeStr = now.toLocaleTimeString("sk-SK", { hour: "2-digit", minute: "2-digit" });
 
-  // ---- hlavička ----
+  ctx.textAlign = "right";
+  ctx.fillStyle = PALETTE.muted;
+  ctx.font = "600 17px system-ui, -apple-system, Segoe UI, sans-serif";
+  ctx.fillText(dateStr, W - 40, logoY + 28);
+  ctx.fillStyle = PALETTE.text;
+  ctx.font = "800 32px system-ui, -apple-system, Segoe UI, sans-serif";
+  ctx.fillText(timeStr, W - 40, logoY + 62);
+  ctx.textAlign = "left";
+}
+
+export function drawFooter(ctx: CanvasRenderingContext2D, rightText: string) {
+  ctx.fillStyle = "rgba(255,255,255,0.03)";
+  ctx.fillRect(0, H - 68, W, 68);
+  ctx.fillStyle = PALETTE.muted;
+  ctx.font = "600 18px system-ui, -apple-system, Segoe UI, sans-serif";
+  ctx.fillText("swsko.sk  ·  info@swsko.sk", 40, H - 28);
+  ctx.textAlign = "right";
+  ctx.fillText(rightText, W - 40, H - 28);
+  ctx.textAlign = "left";
+}
+
+export function drawLabel(
+  ctx: CanvasRenderingContext2D,
+  text: string,
+  x: number,
+  y: number,
+  color: string = PALETTE.muted,
+) {
+  ctx.fillStyle = color;
+  ctx.font = "700 13px system-ui, -apple-system, Segoe UI, sans-serif";
+  ctx.textBaseline = "alphabetic";
+  ctx.fillText(text.toUpperCase(), x, y);
+}
+
+export function drawBigNumber(
+  ctx: CanvasRenderingContext2D,
+  value: string,
+  x: number,
+  y: number,
+  color: string = PALETTE.text,
+) {
+  ctx.fillStyle = color;
+  ctx.font = "900 42px system-ui, -apple-system, Segoe UI, sans-serif";
+  ctx.textBaseline = "alphabetic";
+  ctx.fillText(value, x, y);
+}
+
+export function drawStatCard(
+  ctx: CanvasRenderingContext2D,
+  x: number,
+  y: number,
+  w: number,
+  h: number,
+  label: string,
+  value: string,
+  color: string,
+) {
+  drawGlassPanel(ctx, x, y, w, h, 16);
+  const cx = x + 16;
+  const cy = y + h / 2;
+  ctx.beginPath();
+  ctx.arc(cx + 8, cy, 7, 0, Math.PI * 2);
+  ctx.fillStyle = color;
+  ctx.fill();
+  ctx.fillStyle = PALETTE.text;
+  ctx.font = "900 24px system-ui, -apple-system, Segoe UI, sans-serif";
+  ctx.textBaseline = "middle";
+  ctx.fillText(value, cx + 26, cy + 1);
+  ctx.fillStyle = PALETTE.muted;
+  ctx.font = "700 12px system-ui, -apple-system, Segoe UI, sans-serif";
+  ctx.fillText(label.toUpperCase(), cx + 26, cy - 18);
+  ctx.textBaseline = "alphabetic";
+}
+
+export function drawSectionTitle(
+  ctx: CanvasRenderingContext2D,
+  text: string,
+  x: number,
+  y: number,
+) {
+  ctx.fillStyle = PALETTE.muted;
+  ctx.font = "700 13px system-ui, -apple-system, Segoe UI, sans-serif";
+  ctx.textBaseline = "alphabetic";
+  ctx.fillText(text.toUpperCase(), x, y);
+}
+
+export async function drawBaseMap(
+  ctx: CanvasRenderingContext2D,
+  geo: FeatureCollection,
+  box: { x: number; y: number; w: number; h: number },
+  paint: (name: string) => string,
+  options: { highlight?: string | null } = {},
+): Promise<Projection> {
+  drawGlassPanel(ctx, box.x, box.y, box.w, box.h, 24);
+
+  const project = makeProjection(geo, {
+    x: box.x + 18,
+    y: box.y + 18,
+    w: box.w - 36,
+    h: box.h - 36,
+  });
+
+  for (const f of geo.features) {
+    const name = (f.properties as { name?: string } | null)?.name ?? "";
+    const fill = paint(name);
+    const isSelected = options.highlight && normalize(name) === normalize(options.highlight);
+
+    ctx.beginPath();
+    for (const ring of polygonsOf(f)) {
+      ring.forEach(([lon, lat], i) => {
+        const [px, py] = project(lon as number, lat as number);
+        if (i === 0) ctx.moveTo(px, py);
+        else ctx.lineTo(px, py);
+      });
+      ctx.closePath();
+    }
+    ctx.fillStyle = fill;
+    ctx.globalAlpha = isSelected ? 0.95 : fill === PALETTE.bgLight ? 0.55 : 0.82;
+    ctx.fill();
+    ctx.globalAlpha = 1;
+    ctx.strokeStyle = isSelected ? "rgba(255,255,255,0.85)" : "rgba(255,255,255,0.45)";
+    ctx.lineWidth = isSelected ? 2.2 : 0.8;
+    ctx.stroke();
+  }
+
+  return project;
+}
+
+/** Modernizovaný PNG prehľad hlásení. */
+export async function renderReportsImage(reports: Report[]): Promise<ReportImageResult> {
+  const { canvas, ctx } = createCanvas();
+  drawAtmosphericBackground(ctx);
+
   const [logo, geoRes] = await Promise.all([
     loadImage(logoAsset.url),
     fetch("/data/sk-districts.geojson").then((r) => r.json() as Promise<FeatureCollection>),
   ]);
 
-  if (logo) {
-    const size = 84;
-    ctx.drawImage(logo, 48, 40, size, size);
-  }
-  ctx.textBaseline = "alphabetic";
-  ctx.fillStyle = TEXT;
-  ctx.font = "700 38px system-ui, -apple-system, Segoe UI, sans-serif";
-  ctx.fillText("SEVERE WEATHER SLOVAKIA", 150, 78);
-  ctx.fillStyle = MUTED;
-  ctx.font = "500 22px system-ui, -apple-system, Segoe UI, sans-serif";
-  ctx.fillText("Prehľad aktuálnych hlásení", 150, 110);
+  drawHeader(ctx, logo, "Prehľad aktuálnych hlásení");
 
-  ctx.textAlign = "right";
-  ctx.fillStyle = TEXT;
-  ctx.font = "600 24px system-ui, -apple-system, Segoe UI, sans-serif";
-  ctx.fillText(dateStr, W - 48, 78);
-  ctx.font = "700 34px system-ui, -apple-system, Segoe UI, sans-serif";
-  ctx.fillText(timeStr, W - 48, 114);
-  ctx.textAlign = "left";
-
-  ctx.strokeStyle = "rgba(255,255,255,0.12)";
-  ctx.lineWidth = 1;
-  ctx.beginPath();
-  ctx.moveTo(48, 146);
-  ctx.lineTo(W - 48, 146);
-  ctx.stroke();
-
-  // ---- agregácie ----
+  // agregácie
   const byType = new Map<string, number>();
   const byOkres = new Map<string, { count: number; typ: string }>();
   const reportsByOkresKey = new Map<string, Report[]>();
@@ -199,39 +437,17 @@ export async function renderReportsImage(reports: Report[]): Promise<ReportImage
   const okresList = [...byOkres.entries()].sort((a, b) => b[1].count - a[1].count);
   const dominant = typeList[0];
 
-  // ---- mapa ----
-  const mapBox = { x: 48, y: 172, w: W - 96, h: 580 };
-  ctx.fillStyle = PANEL;
-  roundRect(ctx, mapBox.x, mapBox.y, mapBox.w, mapBox.h, 20);
-  ctx.fill();
-
-  const project = makeProjection(geoRes, {
-    x: mapBox.x + 16,
-    y: mapBox.y + 16,
-    w: mapBox.w - 32,
-    h: mapBox.h - 32,
-  });
-
-  for (const f of geoRes.features) {
-    const name = (f.properties as { name?: string } | null)?.name ?? "";
-    const list = reportsByOkresKey.get(normalize(name)) ?? [];
-    ctx.beginPath();
-    for (const ring of polygonsOf(f)) {
-      ring.forEach(([lon, lat], i) => {
-        const [px, py] = project(lon as number, lat as number);
-        if (i === 0) ctx.moveTo(px, py);
-        else ctx.lineTo(px, py);
-      });
-      ctx.closePath();
-    }
-    ctx.fillStyle = list.length ? styleForJav(list[0].typ_javu).color : BASE_DISTRICT;
-    ctx.globalAlpha = list.length ? 0.9 : 0.55;
-    ctx.fill();
-    ctx.globalAlpha = 1;
-    ctx.strokeStyle = "rgba(255,255,255,0.55)";
-    ctx.lineWidth = 0.8;
-    ctx.stroke();
-  }
+  // mapa
+  const mapBox = { x: 40, y: 140, w: W - 80, h: 560 };
+  const project = await drawBaseMap(
+    ctx,
+    geoRes,
+    mapBox,
+    (name) => {
+      const list = reportsByOkresKey.get(normalize(name)) ?? [];
+      return list.length ? styleForJav(list[0].typ_javu).color : PALETTE.bgLight;
+    },
+  );
 
   // značky s presnou polohou
   for (const r of reports) {
@@ -239,89 +455,67 @@ export async function renderReportsImage(reports: Report[]): Promise<ReportImage
     const [px, py] = project(Number(r.lon), Number(r.lat));
     const { color } = styleForJav(r.typ_javu);
     ctx.beginPath();
-    ctx.arc(px, py, 7, 0, Math.PI * 2);
+    ctx.arc(px, py, 6.5, 0, Math.PI * 2);
     ctx.fillStyle = color;
     ctx.fill();
     ctx.lineWidth = 2;
-    ctx.strokeStyle = "#ffffff";
+    ctx.strokeStyle = "rgba(255,255,255,0.9)";
     ctx.stroke();
   }
 
-  // ---- prevládajúci jav ----
-  const domY = mapBox.y + mapBox.h + 24;
-  ctx.fillStyle = PANEL;
-  roundRect(ctx, 48, domY, W - 96, 84, 16);
-  ctx.fill();
-  const domColor = dominant ? styleForJav(dominant[0]).color : MUTED;
-  ctx.fillStyle = domColor;
-  roundRect(ctx, 48, domY, 8, 84, 4);
-  ctx.fill();
-  ctx.fillStyle = MUTED;
-  ctx.font = "600 18px system-ui, -apple-system, Segoe UI, sans-serif";
-  ctx.fillText("PREVLÁDAJÚCI JAV", 80, domY + 32);
-  ctx.fillStyle = TEXT;
-  ctx.font = "700 34px system-ui, -apple-system, Segoe UI, sans-serif";
+  // prevládajúci jav
+  const domY = mapBox.y + mapBox.h + 28;
+  drawGlassPanel(ctx, 40, domY, W - 80, 86, 18, { accent: dominant ? styleForJav(dominant[0]).color : undefined });
+  drawLabel(ctx, "Prevládajúci jav", 74, domY + 28);
+  ctx.fillStyle = PALETTE.text;
+  ctx.font = "800 30px system-ui, -apple-system, Segoe UI, sans-serif";
+  ctx.textBaseline = "alphabetic";
   ctx.fillText(
     dominant ? `${dominant[0]} — ${dominant[1]} z ${reports.length}` : "Žiadne hlásenia",
-    80,
-    domY + 68,
+    74,
+    domY + 64,
   );
 
-  // ---- štatistiky ----
-  let y = domY + 84 + 34;
-  ctx.fillStyle = TEXT;
-  ctx.font = "700 30px system-ui, -apple-system, Segoe UI, sans-serif";
-  ctx.fillText(
-    `${reports.length} ${reports.length === 1 ? "hlásenie" : reports.length >= 2 && reports.length <= 4 ? "hlásenia" : "hlásení"} za posledných 45 minút`,
-    48,
-    y,
-  );
-  y += 34;
+  // štatistiky
+  const statsY = domY + 86 + 24;
+  const totalLabel = `${reports.length} ${
+    reports.length === 1
+      ? "hlásenie"
+      : reports.length >= 2 && reports.length <= 4
+        ? "hlásenia"
+        : "hlásení"
+  }`;
+  ctx.fillStyle = PALETTE.text;
+  ctx.font = "800 24px system-ui, -apple-system, Segoe UI, sans-serif";
+  ctx.fillText(`${totalLabel} za posledných 45 minút`, 40, statsY);
 
-  // chipy podľa typu javu
-  ctx.font = "600 20px system-ui, -apple-system, Segoe UI, sans-serif";
-  let cx = 48;
-  for (const [typ, count] of typeList.slice(0, 8)) {
-    const label = `${typ}  ${count}`;
-    const wChip = ctx.measureText(label).width + 46;
-    if (cx + wChip > W - 48) {
-      cx = 48;
-      y += 44;
+  const cardW = 170;
+  const cardH = 64;
+  const gap = 14;
+  let cx = 40;
+  let cy = statsY + 20;
+  for (const [typ, count] of typeList.slice(0, 6)) {
+    if (cx + cardW > W - 40) {
+      cx = 40;
+      cy += cardH + gap;
     }
-    ctx.fillStyle = "rgba(255,255,255,0.06)";
-    roundRect(ctx, cx, y, wChip, 36, 18);
-    ctx.fill();
-    ctx.fillStyle = styleForJav(typ).color;
-    ctx.beginPath();
-    ctx.arc(cx + 18, y + 18, 7, 0, Math.PI * 2);
-    ctx.fill();
-    ctx.fillStyle = TEXT;
-    ctx.fillText(label, cx + 32, y + 25);
-    cx += wChip + 12;
+    drawStatCard(ctx, cx, cy, cardW, cardH, typ, String(count), styleForJav(typ).color);
+    cx += cardW + gap;
   }
-  y += 62;
+
+  let districtsY = cy + cardH + 28;
+  if (typeList.length <= 3) districtsY = statsY + 120;
 
   // okresy
-  ctx.fillStyle = MUTED;
-  ctx.font = "600 18px system-ui, -apple-system, Segoe UI, sans-serif";
-  ctx.fillText("OKRESY S HLÁSENIAMI", 48, y);
-  y += 30;
-  ctx.fillStyle = TEXT;
-  ctx.font = "500 22px system-ui, -apple-system, Segoe UI, sans-serif";
+  drawSectionTitle(ctx, "Okresy s hláseniami", 40, districtsY);
+  ctx.fillStyle = PALETTE.text;
+  ctx.font = "500 20px system-ui, -apple-system, Segoe UI, sans-serif";
   const okresText = okresList.length
     ? okresList.map(([name, v]) => `${name} (${v.count})`).join(" · ")
     : "Zatiaľ bez priradeného okresu.";
-  drawWrapped(ctx, okresText, 48, y, W - 96, 30, 3);
+  drawWrapped(ctx, okresText, 40, districtsY + 28, W - 80, 28, 2);
 
-  // ---- pätička ----
-  ctx.fillStyle = "rgba(255,255,255,0.05)";
-  ctx.fillRect(0, H - 76, W, 76);
-  ctx.fillStyle = MUTED;
-  ctx.font = "600 22px system-ui, -apple-system, Segoe UI, sans-serif";
-  ctx.fillText("swsko.sk  ·  info@swsko.sk", 48, H - 30);
-  ctx.textAlign = "right";
-  ctx.fillText("Severe Weather Slovakia", W - 48, H - 30);
-  ctx.textAlign = "left";
+  drawFooter(ctx, "Severe Weather Slovakia");
 
   const blob = await new Promise<Blob>((resolve, reject) => {
     canvas.toBlob((b) => (b ? resolve(b) : reject(new Error("Export zlyhal."))), "image/png");
