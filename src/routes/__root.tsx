@@ -233,12 +233,18 @@ function SiteHeader() {
   return (
     <header className="sticky top-0 z-[2000] border-b border-border/60 bg-background">
       <div className="mx-auto flex h-16 w-full max-w-7xl items-center justify-between px-4 sm:px-6">
-        <Link to="/" className="flex items-center gap-2 group">
-          <img src={logoAsset.url} alt="Severe Weather Slovakia" className="h-9 w-auto" />
-          <span className="text-sm font-bold tracking-tight">Severe Weather Slovakia</span>
+        <Link to="/" className="group flex shrink-0 items-center gap-2">
+          <img
+            src={logoAsset.url}
+            alt="Severe Weather Slovakia"
+            className="h-9 w-auto shrink-0"
+          />
+          <span className="whitespace-nowrap text-sm font-bold tracking-tight xl:hidden">
+            Severe Weather Slovakia
+          </span>
         </Link>
 
-        <nav className="hidden items-center gap-1 md:flex">
+        <nav className="hidden min-w-0 flex-1 flex-nowrap items-center justify-end gap-0.5 xl:flex">
           {NAV_LINKS.map((l) => (
             <Link
               key={l.to}
@@ -250,18 +256,18 @@ function SiteHeader() {
               inactiveProps={{
                 className: "text-muted-foreground hover:text-foreground",
               }}
-              className="rounded-md px-3 py-2 text-sm font-medium transition-colors hover:bg-accent/40"
+              className="whitespace-nowrap rounded-md px-2 py-2 text-[13px] font-medium transition-colors hover:bg-accent/40 xl:px-2.5 xl:text-sm"
             >
               {l.label}
             </Link>
           ))}
           {email ? (
-            <div className="ml-2 flex items-center gap-1">
+            <div className="ml-1 flex shrink-0 items-center gap-1">
               <NotificationBell />
               {isStaff && (
                 <Link
                   to="/admin"
-                  className="inline-flex items-center gap-1.5 rounded-md px-3 py-2 text-sm font-medium text-primary transition-colors hover:bg-accent/40"
+                  className="inline-flex items-center gap-1.5 whitespace-nowrap rounded-md px-2 py-2 text-[13px] font-medium text-primary transition-colors hover:bg-accent/40 xl:text-sm"
                 >
                   <ShieldCheck className="h-4 w-4" />
                   Admin
@@ -269,7 +275,7 @@ function SiteHeader() {
               )}
               <Link
                 to="/profil"
-                className="inline-flex items-center gap-1.5 rounded-md px-3 py-2 text-sm font-medium text-muted-foreground transition-colors hover:bg-accent/40 hover:text-foreground"
+                className="inline-flex items-center gap-1.5 whitespace-nowrap rounded-md px-2 py-2 text-[13px] font-medium text-muted-foreground transition-colors hover:bg-accent/40 hover:text-foreground xl:text-sm"
               >
                 <UserCircle2 className="h-4 w-4" />
                 Profil
@@ -277,18 +283,18 @@ function SiteHeader() {
               <button
                 type="button"
                 onClick={handleSignOut}
-                className="inline-flex items-center gap-1.5 rounded-md px-3 py-2 text-sm font-medium text-muted-foreground transition-colors hover:bg-accent/40 hover:text-foreground"
+                className="inline-flex items-center gap-1.5 whitespace-nowrap rounded-md px-2 py-2 text-[13px] font-medium text-muted-foreground transition-colors hover:bg-accent/40 hover:text-foreground xl:text-sm"
               >
                 <LogOut className="h-4 w-4" />
                 Odhlásiť
               </button>
             </div>
           ) : (
-            <div className="ml-2 flex items-center gap-1">
+            <div className="ml-1 flex shrink-0 items-center gap-1">
               <NotificationBell />
               <Link
                 to="/auth"
-                className="inline-flex items-center rounded-md bg-primary px-3 py-2 text-sm font-semibold text-primary-foreground shadow-glow transition-colors hover:bg-primary/90"
+                className="inline-flex items-center whitespace-nowrap rounded-md bg-primary px-3 py-2 text-[13px] font-semibold text-primary-foreground shadow-glow transition-colors hover:bg-primary/90 xl:text-sm"
               >
                 Prihlásiť sa
               </Link>
@@ -296,7 +302,7 @@ function SiteHeader() {
           )}
         </nav>
 
-        <div className="flex items-center gap-1 md:hidden">
+        <div className="flex items-center gap-1 xl:hidden">
           <NotificationBell />
           <button
             type="button"
@@ -310,7 +316,7 @@ function SiteHeader() {
       </div>
 
       {open && (
-        <nav className="fixed inset-x-0 bottom-0 top-16 z-[2000] overflow-y-auto border-t border-border/60 bg-background md:hidden">
+        <nav className="fixed inset-x-0 bottom-0 top-16 z-[2000] overflow-y-auto border-t border-border/60 bg-background xl:hidden">
           <div className="mx-auto flex min-h-full w-full max-w-7xl flex-col gap-1 bg-background px-4 py-3">
             {NAV_LINKS.map((l) => (
               <Link
