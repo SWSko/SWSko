@@ -28,9 +28,9 @@ export async function toStoryImage(
   drawCloudScape(ctx, STORY_W, STORY_H);
 
   // logo v ľavom hornom rohu + značka
-  const logoSize = 76;
+  const logoSize = 84;
   const logoX = 72;
-  const logoY = 120;
+  const logoY = 150;
   if (logo) {
     ctx.save();
     roundRect(ctx, logoX, logoY, logoSize, logoSize, 16);
@@ -41,38 +41,30 @@ export async function toStoryImage(
   ctx.textBaseline = "alphabetic";
   ctx.textAlign = "left";
   ctx.fillStyle = "#f8fafc";
-  ctx.font = "800 26px system-ui, -apple-system, Segoe UI, sans-serif";
-  ctx.letterSpacing = "2px";
-  ctx.fillText("SEVERE WEATHER", logoX + logoSize + 20, logoY + 34);
+  ctx.font = "800 30px system-ui, -apple-system, Segoe UI, sans-serif";
+  ctx.letterSpacing = "3px";
+  ctx.fillText("SEVERE WEATHER", logoX + logoSize + 22, logoY + 38);
   ctx.fillStyle = "#5dade2";
-  ctx.fillText("SLOVAKIA", logoX + logoSize + 20, logoY + 66);
+  ctx.fillText("SLOVAKIA", logoX + logoSize + 22, logoY + 74);
   ctx.letterSpacing = "0px";
 
-  // hlavná grafika (štvorec) v strede, orezaná do zaoblenej karty
-  const size = STORY_W - 96;
-  const gx = 48;
-  const gy = Math.round((STORY_H - size) / 2 + 40);
-  ctx.save();
-  ctx.shadowColor = "rgba(0,0,0,0.6)";
-  ctx.shadowBlur = 50;
-  ctx.shadowOffsetY = 18;
-  roundRect(ctx, gx, gy, size, size, 36);
-  ctx.fillStyle = "#070b14";
-  ctx.fill();
-  ctx.restore();
+  // hlavná grafika na plnú šírku, vertikálne vycentrovaná
+  const size = STORY_W;
+  const gy = Math.round((STORY_H - size) / 2 + 30);
+  ctx.drawImage(img, 0, gy, size, size);
 
-  ctx.save();
-  roundRect(ctx, gx, gy, size, size, 36);
-  ctx.clip();
-  ctx.drawImage(img, gx, gy, size, size);
-  ctx.restore();
+  // mäkké prechody nad a pod grafikou, aby splynula s pozadím
+  const top = ctx.createLinearGradient(0, gy, 0, gy + 90);
+  top.addColorStop(0, "rgba(8,14,25,0.95)");
+  top.addColorStop(1, "rgba(8,14,25,0)");
+  ctx.fillStyle = top;
+  ctx.fillRect(0, gy, STORY_W, 90);
 
-  ctx.save();
-  roundRect(ctx, gx, gy, size, size, 36);
-  ctx.strokeStyle = "rgba(255,255,255,0.1)";
-  ctx.lineWidth = 1.5;
-  ctx.stroke();
-  ctx.restore();
+  const bottom = ctx.createLinearGradient(0, gy + size - 90, 0, gy + size);
+  bottom.addColorStop(0, "rgba(8,14,25,0)");
+  bottom.addColorStop(1, "rgba(8,14,25,0.95)");
+  ctx.fillStyle = bottom;
+  ctx.fillRect(0, gy + size - 90, STORY_W, 90);
 
   // pätička
   ctx.textAlign = "center";
