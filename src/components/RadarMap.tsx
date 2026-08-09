@@ -35,7 +35,7 @@ export default function RadarMap() {
   const [frames, setFrames] = useState<Frame[]>([]);
   const [index, setIndex] = useState(0);
   const [playing, setPlaying] = useState(true);
-  const [clouds, setClouds] = useState(true);
+  const [clouds, setClouds] = useState(false);
   const [satTime, setSatTime] = useState(() => latestSatTime());
   const timerRef = useRef<number | null>(null);
 
@@ -47,6 +47,13 @@ export default function RadarMap() {
 
   const hour = new Date().getHours();
   const daylight = hour >= 5 && hour < 20;
+  const wmsParams = useMemo(
+    () => ({
+      layers: daylight ? "mtg_fd:vis06_hrfi" : "mtg_fd:ir105_hrfi",
+      time: satTime,
+    }),
+    [daylight, satTime],
+  );
 
   useEffect(() => {
     let cancelled = false;
@@ -105,17 +112,11 @@ export default function RadarMap() {
           <WMSTileLayer
             key={`${satTime}-${daylight ? "vis" : "ir"}`}
             url="https://view.eumetsat.int/geoserver/wms"
-            layers={daylight ? "mtg_fd:vis06_hrfi" : "mtg_fd:ir105_hrfi"}
-            styles={daylight ? "" : "mtg_fd_ir105_hrfi_grayscale"}
-            params={
-              {
-                layers: daylight ? "mtg_fd:vis06_hrfi" : "mtg_fd:ir105_hrfi",
-                time: satTime,
-              } as unknown as { layers: string }
-            }
+            layers={wmsParams.layers}
+            params={wmsParams as unknown as { layers: string }}
             format="image/png"
             transparent
-            opacity={daylight ? 0.85 : 1}
+            opacity={0.6}
             zIndex={350}
             className="sws-cloud-layer"
             attribution="&copy; EUMETSAT"

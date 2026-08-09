@@ -209,6 +209,7 @@
 .leaflet-layer.sws-cloud-layer,
 img.sws-cloud-layer {
   mix-blend-mode: screen;
+  filter: grayscale(1) brightness(0.9) contrast(2.2);
 }
 
 .leaflet-tooltip.sws-city-label {
