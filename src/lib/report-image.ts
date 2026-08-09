@@ -423,6 +423,41 @@ export function drawSectionTitle(
   ctx.fillText(text.toUpperCase(), x, y);
 }
 
+/** Kompaktný farebný čip do legendy. */
+export function drawChip(
+  ctx: CanvasRenderingContext2D,
+  x: number,
+  y: number,
+  label: string,
+  color: string,
+): number {
+  ctx.font = "700 20px system-ui, -apple-system, Segoe UI, sans-serif";
+  const textW = ctx.measureText(label).width;
+  const w = textW + 54;
+  const h = 44;
+  roundRect(ctx, x, y, w, h, 22);
+  ctx.fillStyle = "rgba(255,255,255,0.06)";
+  ctx.fill();
+  ctx.strokeStyle = "rgba(255,255,255,0.1)";
+  ctx.lineWidth = 1;
+  ctx.stroke();
+
+  ctx.beginPath();
+  ctx.arc(x + 22, y + h / 2, 8, 0, Math.PI * 2);
+  ctx.fillStyle = color;
+  ctx.save();
+  ctx.shadowColor = color;
+  ctx.shadowBlur = 12;
+  ctx.fill();
+  ctx.restore();
+
+  ctx.fillStyle = PALETTE.text;
+  ctx.textBaseline = "middle";
+  ctx.fillText(label, x + 40, y + h / 2 + 1);
+  ctx.textBaseline = "alphabetic";
+  return w;
+}
+
 export async function drawBaseMap(
   ctx: CanvasRenderingContext2D,
   geo: FeatureCollection,
