@@ -23,13 +23,30 @@ const COLOR_SCHEME = 2; // Universal Blue-Green-Red
 /** RainViewer má radarové dlaždice natívne po zoom 8 — vyššie ich Leaflet doťahuje škálovaním */
 const RADAR_MAX_NATIVE_ZOOM = 8;
 
+/** Najnovší dostupný 10-minútový snímok MTG (s rezervou na spracovanie dát) */
+function latestSatTime(now = Date.now()): string {
+  const t = now - 20 * 60 * 1000;
+  const d = new Date(Math.floor(t / (10 * 60 * 1000)) * 10 * 60 * 1000);
+  return d.toISOString().slice(0, 19) + "Z";
+}
+
 export default function RadarMap() {
   const [host, setHost] = useState<string>("");
   const [frames, setFrames] = useState<Frame[]>([]);
   const [index, setIndex] = useState(0);
   const [playing, setPlaying] = useState(true);
   const [clouds, setClouds] = useState(true);
+  const [satTime, setSatTime] = useState(() => latestSatTime());
   const timerRef = useRef<number | null>(null);
+
+  // satelitná vrstva sa obnovuje každých 5 minút (a čas v URL rozbíja cache)
+  useEffect(() => {
+    const id = window.setInterval(() => setSatTime(latestSatTime()), 5 * 60 * 1000);
+    return () => window.clearInterval(id);
+  }, []);
+
+  const hour = new Date().getHours();
+  const daylight = hour >= 5 && hour < 20;
 
   useEffect(() => {
     let cancelled = false;
