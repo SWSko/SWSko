@@ -43,6 +43,7 @@ import { Route as AuthenticatedAdminFlashRouteImport } from './routes/_authentic
 import { Route as AuthenticatedAdminPredpovedeIndexRouteImport } from './routes/_authenticated/admin.predpovede.index'
 import { Route as AuthenticatedAdminEncyklopediaIndexRouteImport } from './routes/_authenticated/admin.encyklopedia.index'
 import { Route as AuthenticatedAdminArticlesIndexRouteImport } from './routes/_authenticated/admin.articles.index'
+import { Route as ApiPublicHooksWindPollRouteImport } from './routes/api/public/hooks/wind-poll'
 import { Route as ApiPublicHooksLightningPollRouteImport } from './routes/api/public/hooks/lightning-poll'
 import { Route as AuthenticatedAdminPredpovedeIdRouteImport } from './routes/_authenticated/admin.predpovede.$id'
 import { Route as AuthenticatedAdminEncyklopediaSlugRouteImport } from './routes/_authenticated/admin.encyklopedia.$slug'
@@ -220,6 +221,11 @@ const AuthenticatedAdminArticlesIndexRoute =
     path: '/articles/',
     getParentRoute: () => AuthenticatedAdminRoute,
   } as any)
+const ApiPublicHooksWindPollRoute = ApiPublicHooksWindPollRouteImport.update({
+  id: '/api/public/hooks/wind-poll',
+  path: '/api/public/hooks/wind-poll',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const ApiPublicHooksLightningPollRoute =
   ApiPublicHooksLightningPollRouteImport.update({
     id: '/api/public/hooks/lightning-poll',
@@ -280,6 +286,7 @@ export interface FileRoutesByFullPath {
   '/admin/encyklopedia/$slug': typeof AuthenticatedAdminEncyklopediaSlugRoute
   '/admin/predpovede/$id': typeof AuthenticatedAdminPredpovedeIdRoute
   '/api/public/hooks/lightning-poll': typeof ApiPublicHooksLightningPollRoute
+  '/api/public/hooks/wind-poll': typeof ApiPublicHooksWindPollRoute
   '/admin/articles/': typeof AuthenticatedAdminArticlesIndexRoute
   '/admin/encyklopedia/': typeof AuthenticatedAdminEncyklopediaIndexRoute
   '/admin/predpovede/': typeof AuthenticatedAdminPredpovedeIndexRoute
@@ -314,6 +321,7 @@ export interface FileRoutesByTo {
   '/admin/encyklopedia/$slug': typeof AuthenticatedAdminEncyklopediaSlugRoute
   '/admin/predpovede/$id': typeof AuthenticatedAdminPredpovedeIdRoute
   '/api/public/hooks/lightning-poll': typeof ApiPublicHooksLightningPollRoute
+  '/api/public/hooks/wind-poll': typeof ApiPublicHooksWindPollRoute
   '/admin/articles': typeof AuthenticatedAdminArticlesIndexRoute
   '/admin/encyklopedia': typeof AuthenticatedAdminEncyklopediaIndexRoute
   '/admin/predpovede': typeof AuthenticatedAdminPredpovedeIndexRoute
@@ -355,6 +363,7 @@ export interface FileRoutesById {
   '/_authenticated/admin/encyklopedia/$slug': typeof AuthenticatedAdminEncyklopediaSlugRoute
   '/_authenticated/admin/predpovede/$id': typeof AuthenticatedAdminPredpovedeIdRoute
   '/api/public/hooks/lightning-poll': typeof ApiPublicHooksLightningPollRoute
+  '/api/public/hooks/wind-poll': typeof ApiPublicHooksWindPollRoute
   '/_authenticated/admin/articles/': typeof AuthenticatedAdminArticlesIndexRoute
   '/_authenticated/admin/encyklopedia/': typeof AuthenticatedAdminEncyklopediaIndexRoute
   '/_authenticated/admin/predpovede/': typeof AuthenticatedAdminPredpovedeIndexRoute
@@ -396,6 +405,7 @@ export interface FileRouteTypes {
     | '/admin/encyklopedia/$slug'
     | '/admin/predpovede/$id'
     | '/api/public/hooks/lightning-poll'
+    | '/api/public/hooks/wind-poll'
     | '/admin/articles/'
     | '/admin/encyklopedia/'
     | '/admin/predpovede/'
@@ -430,6 +440,7 @@ export interface FileRouteTypes {
     | '/admin/encyklopedia/$slug'
     | '/admin/predpovede/$id'
     | '/api/public/hooks/lightning-poll'
+    | '/api/public/hooks/wind-poll'
     | '/admin/articles'
     | '/admin/encyklopedia'
     | '/admin/predpovede'
@@ -470,6 +481,7 @@ export interface FileRouteTypes {
     | '/_authenticated/admin/encyklopedia/$slug'
     | '/_authenticated/admin/predpovede/$id'
     | '/api/public/hooks/lightning-poll'
+    | '/api/public/hooks/wind-poll'
     | '/_authenticated/admin/articles/'
     | '/_authenticated/admin/encyklopedia/'
     | '/_authenticated/admin/predpovede/'
@@ -496,6 +508,7 @@ export interface RootRouteChildren {
   ApiPublicLegacyLoginRoute: typeof ApiPublicLegacyLoginRoute
   ApiPublicMigrateUsersRoute: typeof ApiPublicMigrateUsersRoute
   ApiPublicHooksLightningPollRoute: typeof ApiPublicHooksLightningPollRoute
+  ApiPublicHooksWindPollRoute: typeof ApiPublicHooksWindPollRoute
 }
 
 declare module '@tanstack/react-router' {
@@ -738,6 +751,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AuthenticatedAdminArticlesIndexRouteImport
       parentRoute: typeof AuthenticatedAdminRoute
     }
+    '/api/public/hooks/wind-poll': {
+      id: '/api/public/hooks/wind-poll'
+      path: '/api/public/hooks/wind-poll'
+      fullPath: '/api/public/hooks/wind-poll'
+      preLoaderRoute: typeof ApiPublicHooksWindPollRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/api/public/hooks/lightning-poll': {
       id: '/api/public/hooks/lightning-poll'
       path: '/api/public/hooks/lightning-poll'
@@ -887,17 +907,8 @@ const rootRouteChildren: RootRouteChildren = {
   ApiPublicLegacyLoginRoute: ApiPublicLegacyLoginRoute,
   ApiPublicMigrateUsersRoute: ApiPublicMigrateUsersRoute,
   ApiPublicHooksLightningPollRoute: ApiPublicHooksLightningPollRoute,
+  ApiPublicHooksWindPollRoute: ApiPublicHooksWindPollRoute,
 }
 export const routeTree = rootRouteImport
   ._addFileChildren(rootRouteChildren)
   ._addFileTypes<FileRouteTypes>()
-
-import type { getRouter } from './router.tsx'
-import type { startInstance } from './start.ts'
-declare module '@tanstack/react-start' {
-  interface Register {
-    ssr: true
-    router: Awaited<ReturnType<typeof getRouter>>
-    config: Awaited<ReturnType<typeof startInstance.getOptions>>
-  }
-}
