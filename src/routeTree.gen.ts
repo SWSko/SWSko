@@ -9,6 +9,7 @@
 // Additionally, you should also exclude this file from your linter and/or formatter to prevent it from being checked or modified.
 
 import { Route as rootRouteImport } from './routes/__root'
+import { Route as VietorRouteImport } from './routes/vietor'
 import { Route as ResetPasswordRouteImport } from './routes/reset-password'
 import { Route as RadarRouteImport } from './routes/radar'
 import { Route as PredpovedeRouteImport } from './routes/predpovede'
@@ -49,6 +50,11 @@ import { Route as AuthenticatedAdminPredpovedeIdRouteImport } from './routes/_au
 import { Route as AuthenticatedAdminEncyklopediaSlugRouteImport } from './routes/_authenticated/admin.encyklopedia.$slug'
 import { Route as AuthenticatedAdminArticlesSlugRouteImport } from './routes/_authenticated/admin.articles.$slug'
 
+const VietorRoute = VietorRouteImport.update({
+  id: '/vietor',
+  path: '/vietor',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const ResetPasswordRoute = ResetPasswordRouteImport.update({
   id: '/reset-password',
   path: '/reset-password',
@@ -268,6 +274,7 @@ export interface FileRoutesByFullPath {
   '/predpovede': typeof PredpovedeRouteWithChildren
   '/radar': typeof RadarRoute
   '/reset-password': typeof ResetPasswordRoute
+  '/vietor': typeof VietorRoute
   '/admin': typeof AuthenticatedAdminRouteWithChildren
   '/profil': typeof AuthenticatedProfilRoute
   '/aktuality/$slug': typeof AktualitySlugRoute
@@ -304,6 +311,7 @@ export interface FileRoutesByTo {
   '/podmienky': typeof PodmienkyRoute
   '/radar': typeof RadarRoute
   '/reset-password': typeof ResetPasswordRoute
+  '/vietor': typeof VietorRoute
   '/profil': typeof AuthenticatedProfilRoute
   '/aktuality/$slug': typeof AktualitySlugRoute
   '/diskusia/$slug': typeof DiskusiaSlugRoute
@@ -345,6 +353,7 @@ export interface FileRoutesById {
   '/predpovede': typeof PredpovedeRouteWithChildren
   '/radar': typeof RadarRoute
   '/reset-password': typeof ResetPasswordRoute
+  '/vietor': typeof VietorRoute
   '/_authenticated/admin': typeof AuthenticatedAdminRouteWithChildren
   '/_authenticated/profil': typeof AuthenticatedProfilRoute
   '/aktuality/$slug': typeof AktualitySlugRoute
@@ -387,6 +396,7 @@ export interface FileRouteTypes {
     | '/predpovede'
     | '/radar'
     | '/reset-password'
+    | '/vietor'
     | '/admin'
     | '/profil'
     | '/aktuality/$slug'
@@ -423,6 +433,7 @@ export interface FileRouteTypes {
     | '/podmienky'
     | '/radar'
     | '/reset-password'
+    | '/vietor'
     | '/profil'
     | '/aktuality/$slug'
     | '/diskusia/$slug'
@@ -463,6 +474,7 @@ export interface FileRouteTypes {
     | '/predpovede'
     | '/radar'
     | '/reset-password'
+    | '/vietor'
     | '/_authenticated/admin'
     | '/_authenticated/profil'
     | '/aktuality/$slug'
@@ -505,6 +517,7 @@ export interface RootRouteChildren {
   PredpovedeRoute: typeof PredpovedeRouteWithChildren
   RadarRoute: typeof RadarRoute
   ResetPasswordRoute: typeof ResetPasswordRoute
+  VietorRoute: typeof VietorRoute
   ApiPublicLegacyLoginRoute: typeof ApiPublicLegacyLoginRoute
   ApiPublicMigrateUsersRoute: typeof ApiPublicMigrateUsersRoute
   ApiPublicHooksLightningPollRoute: typeof ApiPublicHooksLightningPollRoute
@@ -513,6 +526,13 @@ export interface RootRouteChildren {
 
 declare module '@tanstack/react-router' {
   interface FileRoutesByPath {
+    '/vietor': {
+      id: '/vietor'
+      path: '/vietor'
+      fullPath: '/vietor'
+      preLoaderRoute: typeof VietorRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/reset-password': {
       id: '/reset-password'
       path: '/reset-password'
@@ -904,6 +924,7 @@ const rootRouteChildren: RootRouteChildren = {
   PredpovedeRoute: PredpovedeRouteWithChildren,
   RadarRoute: RadarRoute,
   ResetPasswordRoute: ResetPasswordRoute,
+  VietorRoute: VietorRoute,
   ApiPublicLegacyLoginRoute: ApiPublicLegacyLoginRoute,
   ApiPublicMigrateUsersRoute: ApiPublicMigrateUsersRoute,
   ApiPublicHooksLightningPollRoute: ApiPublicHooksLightningPollRoute,
