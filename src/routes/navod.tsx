@@ -137,6 +137,24 @@ const SECTIONS: Section[] = [
     ],
   },
   {
+    id: "vietor",
+    title: "Vietor",
+    icon: Zap,
+    image: imgBlesky,
+    to: "/vietor",
+    linkLabel: "Otvoriť mapu vetra",
+    intro:
+      "Mapa nameraných nárazov vetra zo staníc SHMÚ za poslednú hodinu.",
+    steps: [
+      "Každá stanica s výrazným nárazom je na mape vyznačená krúžkom — čím silnejší vietor, tým väčší a výraznejší.",
+      "Rýchlosť sa uvádza v km/h, farba rozlišuje tri úrovne: nad 54, nad 72 a nad 90 km/h.",
+      "Pod mapou je rebríček najsilnejších nárazov aj s okresom.",
+      "Pri náraze nad 54 km/h vzniká hlásenie „Silný vietor“, nad 72 km/h aj flash news a upozornenie pre používateľov s daným alebo susedným okresom.",
+      "Notifikácie o vetre si viete zapnúť či vypnúť v profile.",
+      "Administrátori si môžu stiahnuť obrázok s prehľadom nárazov na zdieľanie.",
+    ],
+  },
+  {
     id: "hlasenia",
     title: "Hlásenia počasia",
     icon: MapPin,
