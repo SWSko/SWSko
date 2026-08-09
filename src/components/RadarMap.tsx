@@ -1,5 +1,5 @@
 import { useEffect, useMemo, useRef, useState } from "react";
-import { MapContainer, TileLayer, LayerGroup, WMSTileLayer, CircleMarker, Tooltip } from "react-leaflet";
+import { MapContainer, TileLayer, LayerGroup, WMSTileLayer } from "react-leaflet";
 import L from "leaflet";
 import "leaflet/dist/leaflet.css";
 import { Play, Pause, StepBack, StepForward, Cloud } from "lucide-react";
@@ -19,19 +19,6 @@ type ApiResp = {
 };
 
 const SLOVAKIA_CENTER: [number, number] = [48.7, 19.7];
-/** Pevný výrez Slovenska – mapa sa nedá posúvať mimo neho */
-const SLOVAKIA_BOUNDS = L.latLngBounds([47.68, 16.75], [49.65, 22.62]);
-/** Krajské mestá – jediné popisy na mape */
-const KRAJSKE_MESTA: { name: string; pos: [number, number] }[] = [
-  { name: "Bratislava", pos: [48.1486, 17.1077] },
-  { name: "Trnava", pos: [48.3774, 17.5883] },
-  { name: "Nitra", pos: [48.3069, 18.0864] },
-  { name: "Trenčín", pos: [48.8945, 18.0444] },
-  { name: "Žilina", pos: [49.2231, 18.7394] },
-  { name: "Banská Bystrica", pos: [48.7364, 19.1462] },
-  { name: "Košice", pos: [48.7164, 21.2611] },
-  { name: "Prešov", pos: [48.9985, 21.2339] },
-];
 const COLOR_SCHEME = 2; // Universal Blue-Green-Red
 /** RainViewer má radarové dlaždice natívne po zoom 8 — vyššie ich Leaflet doťahuje škálovaním */
 const RADAR_MAX_NATIVE_ZOOM = 8;
@@ -88,21 +75,14 @@ export default function RadarMap() {
     <div className="relative">
       <MapContainer
         center={SLOVAKIA_CENTER}
-        zoom={8}
-        minZoom={8}
+        zoom={7}
         maxZoom={12}
-        maxBounds={SLOVAKIA_BOUNDS}
-        maxBoundsViscosity={1}
-        dragging={false}
-        touchZoom
-        doubleClickZoom
         scrollWheelZoom
         style={{ height: "70vh", minHeight: 500, width: "100%", borderRadius: 12 }}
       >
         <TileLayer
-          attribution="&copy; Esri"
-          url="https://server.arcgisonline.com/ArcGIS/rest/services/World_Shaded_Relief/MapServer/tile/{z}/{y}/{x}"
-          maxNativeZoom={13}
+          attribution='&copy; <a href="https://carto.com/">Carto</a> &middot; <a href="https://openstreetmap.org">OSM</a>'
+          url="https://{s}.basemaps.cartocdn.com/dark_all/{z}/{x}/{y}{r}.png"
         />
         {clouds && (
           <WMSTileLayer
@@ -130,19 +110,10 @@ export default function RadarMap() {
             ))}
           </LayerGroup>
         )}
-        {KRAJSKE_MESTA.map((m) => (
-          <CircleMarker
-            key={m.name}
-            center={m.pos}
-            radius={3}
-            pathOptions={{ color: "#111", weight: 1, fillColor: "#fff", fillOpacity: 1 }}
-            interactive={false}
-          >
-            <Tooltip permanent direction="right" offset={[6, 0]} className="sws-city-label">
-              {m.name}
-            </Tooltip>
-          </CircleMarker>
-        ))}
+        <TileLayer
+          url="https://{s}.basemaps.cartocdn.com/dark_only_labels/{z}/{x}/{y}{r}.png"
+          zIndex={650}
+        />
       </MapContainer>
 
       <div className="pointer-events-none absolute right-3 top-3 z-[500] flex flex-col gap-2">
