@@ -367,7 +367,7 @@ function NavodPage() {
               Účet, notifikácie a aplikácia v telefóne
             </h2>
           </div>
-          <div className="mt-5 grid gap-4 md:grid-cols-3">
+          <div className="mt-5 grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
             {ACCOUNT_BLOCKS.map((b) => (
               <div key={b.title} className="rounded-2xl border border-border bg-card/60 p-5">
                 <div className="flex items-center gap-2">
