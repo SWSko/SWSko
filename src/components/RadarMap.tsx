@@ -107,7 +107,12 @@ export default function RadarMap() {
             url="https://view.eumetsat.int/geoserver/wms"
             layers={daylight ? "mtg_fd:vis06_hrfi" : "mtg_fd:ir105_hrfi"}
             styles={daylight ? "" : "mtg_fd_ir105_hrfi_grayscale"}
-            params={{ layers: daylight ? "mtg_fd:vis06_hrfi" : "mtg_fd:ir105_hrfi", time: satTime }}
+            params={
+              {
+                layers: daylight ? "mtg_fd:vis06_hrfi" : "mtg_fd:ir105_hrfi",
+                time: satTime,
+              } as unknown as { layers: string }
+            }
             format="image/png"
             transparent
             opacity={daylight ? 0.85 : 1}
