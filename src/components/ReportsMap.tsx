@@ -95,6 +95,7 @@ export default function ReportsMap({
   const [geo, setGeo] = useState<FeatureCollection | null>(null);
   const [zoom, setZoom] = useState(7);
   const [selected, setSelected] = useState<Report[] | null>(null);
+  const [selectedOkres, setSelectedOkres] = useState<string | null>(null);
 
   useEffect(() => {
     setSelected(null);
