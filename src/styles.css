@@ -205,6 +205,12 @@
 }
 .leaflet-tooltip.cell-label::before { display: none; }
 
+/* satelitná oblačnosť: svetlé oblaky sa premietnu, tmavý povrch zostane priehľadný */
+.leaflet-layer.sws-cloud-layer,
+img.sws-cloud-layer {
+  mix-blend-mode: screen;
+}
+
 .leaflet-tooltip.sws-city-label {
   background: transparent;
   border: none;
