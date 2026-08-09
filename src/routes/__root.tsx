@@ -231,7 +231,7 @@ function SiteHeader() {
   }
 
   return (
-    <header className="sticky top-0 z-[100] border-b border-border/60 bg-background/80 backdrop-blur-md">
+    <header className="sticky top-0 z-[2000] border-b border-border/60 bg-background">
       <div className="mx-auto flex h-16 w-full max-w-7xl items-center justify-between px-4 sm:px-6">
         <Link to="/" className="flex items-center gap-2 group">
           <img src={logoAsset.url} alt="Severe Weather Slovakia" className="h-9 w-auto" />
@@ -310,8 +310,8 @@ function SiteHeader() {
       </div>
 
       {open && (
-        <nav className="absolute left-0 right-0 top-full z-[100] border-t border-border/60 bg-background/95 backdrop-blur md:hidden shadow-lg">
-          <div className="mx-auto flex w-full max-w-7xl flex-col gap-1 px-4 py-3">
+        <nav className="fixed inset-x-0 bottom-0 top-16 z-[2000] overflow-y-auto border-t border-border/60 bg-background md:hidden">
+          <div className="mx-auto flex min-h-full w-full max-w-7xl flex-col gap-1 bg-background px-4 py-3">
             {NAV_LINKS.map((l) => (
               <Link
                 key={l.to}
