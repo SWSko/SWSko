@@ -7,8 +7,9 @@ import {
   DialogTitle,
   DialogDescription,
 } from "@/components/ui/dialog";
-import { Download, ImageDown, Loader2 } from "lucide-react";
+import { ImageDown, Loader2 } from "lucide-react";
 import { toast } from "sonner";
+import SocialDownloadButtons from "@/components/SocialDownloadButtons";
 import { renderLightningImage, lightningImageFilename } from "@/lib/lightning-image";
 import type { StormCell } from "@/lib/storm-cells";
 
@@ -39,17 +40,6 @@ export default function LightningImageExport({
     }
   };
 
-  const download = () => {
-    if (!preview) return;
-    const url = URL.createObjectURL(preview.blob);
-    const a = document.createElement("a");
-    a.href = url;
-    a.download = lightningImageFilename();
-    a.click();
-    URL.revokeObjectURL(url);
-    toast.success("Obrázok stiahnutý.");
-  };
-
   return (
     <>
       <Button variant="outline" size="sm" disabled={busy} onClick={() => void generate()}>
@@ -66,7 +56,8 @@ export default function LightningImageExport({
           <DialogHeader>
             <DialogTitle>Búrkové bunky ako obrázok</DialogTitle>
             <DialogDescription>
-              Náhľad grafiky pripravenej na zdieľanie (1200 × 1200 px).
+              Náhľad grafiky. Stiahnuť môžete vo formáte pre Facebook (1200 × 1200) alebo pre
+              Instagram Story (1080 × 1920).
             </DialogDescription>
           </DialogHeader>
           {preview ? (
@@ -76,14 +67,11 @@ export default function LightningImageExport({
               className="w-full rounded-lg border border-border"
             />
           ) : null}
-          <div className="flex justify-end gap-2">
+          <div className="flex flex-wrap justify-end gap-2">
             <Button variant="ghost" onClick={() => setOpen(false)}>
               Zavrieť
             </Button>
-            <Button onClick={download} disabled={!preview}>
-              <Download className="mr-2 h-4 w-4" />
-              Stiahnuť PNG
-            </Button>
+            <SocialDownloadButtons preview={preview} filename={lightningImageFilename()} />
           </div>
         </DialogContent>
       </Dialog>

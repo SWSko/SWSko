@@ -3,6 +3,7 @@ import { ArrowRight } from "lucide-react";
 import FlashNews from "@/components/FlashNews";
 import TempExtremes from "@/components/TempExtremes";
 import HomeFavoriteStations from "@/components/HomeFavoriteStations";
+import HomeReportsMap from "@/components/HomeReportsMap";
 import { listActiveFlashNews } from "@/lib/flash-news.functions";
 import { getSkDailyExtremes, getSkObservations } from "@/lib/observations.functions";
 
@@ -95,6 +96,7 @@ function Home() {
 
       <FlashNews />
       <HomeFavoriteStations />
+      <HomeReportsMap />
       <TempExtremes />
     </>
   );

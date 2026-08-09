@@ -1,3 +1,4 @@
+import { useEffect, useState } from "react";
 import { useServerFn } from "@tanstack/react-start";
 import { useQuery } from "@tanstack/react-query";
 import { ArrowDown, ArrowUp } from "lucide-react";
@@ -33,11 +34,14 @@ export default function TempExtremes() {
     refetchOnWindowFocus: false,
   });
 
+  const [mounted, setMounted] = useState(false);
+  useEffect(() => setMounted(true), []);
+
   const readings = data ?? [];
   const sorted = [...readings].sort((a, b) => b.temp - a.temp);
   const max = sorted[0];
   const min = sorted[sorted.length - 1];
-  const obsTime = max ? new Date(max.obsTime) : null;
+  const obsTime = max && mounted ? new Date(max.obsTime) : null;
 
   return (
     <section className="mx-auto w-full max-w-7xl px-4 py-10 sm:px-6">
