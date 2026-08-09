@@ -8,7 +8,6 @@ const STATIC_PATHS = [
   "/blesky",
   "/vietor",
   "/hlasenia",
-  "/archiv",
   "/aktuality",
   "/encyklopedia",
   "/diskusia",
