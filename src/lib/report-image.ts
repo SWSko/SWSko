@@ -175,10 +175,10 @@ export function drawCloudScape(ctx: CanvasRenderingContext2D, w: number, h: numb
 
   // vrstvy kupovitých siluet
   const layers = [
-    { y: h * 0.2, scale: 1.5, color: "rgba(18, 30, 50, 0.55)", seed: 1 },
-    { y: h * 0.34, scale: 1.15, color: "rgba(13, 22, 38, 0.6)", seed: 4 },
-    { y: h * 0.78, scale: 1.3, color: "rgba(11, 19, 33, 0.7)", seed: 7 },
-    { y: h * 0.95, scale: 1.7, color: "rgba(6, 11, 20, 0.85)", seed: 11 },
+    { y: h * 0.18, scale: 1.5, color: "rgba(30, 48, 76, 0.55)", seed: 1 },
+    { y: h * 0.32, scale: 1.15, color: "rgba(20, 33, 54, 0.7)", seed: 4 },
+    { y: h * 0.76, scale: 1.3, color: "rgba(16, 27, 45, 0.8)", seed: 7 },
+    { y: h * 0.94, scale: 1.7, color: "rgba(8, 14, 25, 0.9)", seed: 11 },
   ];
   for (const layer of layers) {
     drawCloudBand(ctx, w, layer.y, layer.scale, layer.color, layer.seed);
@@ -578,7 +578,7 @@ export async function renderReportsImage(reports: Report[]): Promise<ReportImage
   );
 
   // mapa
-  const mapBox = { x: 48, y: 196, w: W - 96, h: 680 };
+  const mapBox = { x: 48, y: 240, w: W - 96, h: 540 };
   const project = await drawBaseMap(
     ctx,
     geoRes,
@@ -605,7 +605,7 @@ export async function renderReportsImage(reports: Report[]): Promise<ReportImage
 
   // legenda javov
   let lx = 48;
-  const legendY = mapBox.y + mapBox.h + 18;
+  const legendY = mapBox.y + mapBox.h + 60;
   for (const [typ, count] of typeList.slice(0, 5)) {
     const label = `${typ} ${count}`;
     ctx.font = "700 20px system-ui, -apple-system, Segoe UI, sans-serif";
