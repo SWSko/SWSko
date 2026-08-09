@@ -286,3 +286,38 @@ img.sws-cloud-layer {
   line-height: 1;
   filter: drop-shadow(0 1px 1px rgba(0,0,0,0.5));
 }
+
+/* ============ Leaflet: moderné ovládanie priblíženia ============ */
+.leaflet-control-zoom.leaflet-bar {
+  border: 1px solid rgba(255, 255, 255, 0.12);
+  border-radius: 10px;
+  overflow: hidden;
+  box-shadow: 0 6px 18px rgba(0, 0, 0, 0.45);
+  backdrop-filter: blur(8px);
+}
+.leaflet-control-zoom a.leaflet-control-zoom-in,
+.leaflet-control-zoom a.leaflet-control-zoom-out {
+  width: 30px;
+  height: 30px;
+  line-height: 28px;
+  background: rgba(15, 23, 33, 0.72);
+  color: rgba(226, 232, 240, 0.9);
+  border: none;
+  font-size: 17px;
+  font-weight: 500;
+  transition:
+    background 0.15s ease,
+    color 0.15s ease;
+}
+.leaflet-control-zoom a.leaflet-control-zoom-in {
+  border-bottom: 1px solid rgba(255, 255, 255, 0.1);
+}
+.leaflet-control-zoom a.leaflet-control-zoom-in:hover,
+.leaflet-control-zoom a.leaflet-control-zoom-out:hover {
+  background: rgba(30, 41, 59, 0.9);
+  color: #ffffff;
+}
+.leaflet-control-zoom a.leaflet-disabled {
+  background: rgba(15, 23, 33, 0.45);
+  color: rgba(148, 163, 184, 0.5);
+}
