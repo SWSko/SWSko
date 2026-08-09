@@ -1,10 +1,13 @@
 import type { FeatureCollection } from "geojson";
 import logoAsset from "@/assets/logo.png.asset.json";
 import {
+  createCanvas,
+  drawAtmosphericBackground,
+  drawBaseMap,
+  drawFooter,
+  drawHeader,
   loadImage,
-  makeProjection,
-  polygonsOf,
-  roundRect,
+  PALETTE,
   type ReportImageResult,
 } from "@/lib/report-image";
 import { compassLabel, type StormCell } from "@/lib/storm-cells";
@@ -13,11 +16,6 @@ const W = 1200;
 const H = 1200;
 const SCALE = 2;
 
-const BG = "#0b1220";
-const PANEL = "#111c2e";
-const BASE_DISTRICT = "#243244";
-const TEXT = "#e6edf7";
-const MUTED = "#93a4bd";
 const STORM = "#f59e0b";
 
 export type LightningImageInput = {
@@ -32,87 +30,18 @@ export async function renderLightningImage({
   strikes,
   windowMinutes,
 }: LightningImageInput): Promise<ReportImageResult> {
-  const canvas = document.createElement("canvas");
-  canvas.width = W * SCALE;
-  canvas.height = H * SCALE;
-  const ctx = canvas.getContext("2d");
-  if (!ctx) throw new Error("Canvas nie je dostupný.");
-  ctx.scale(SCALE, SCALE);
-
-  const grad = ctx.createLinearGradient(0, 0, W, H);
-  grad.addColorStop(0, "#0a1120");
-  grad.addColorStop(1, BG);
-  ctx.fillStyle = grad;
-  ctx.fillRect(0, 0, W, H);
-
-  const now = new Date();
-  const dateStr = now.toLocaleDateString("sk-SK", {
-    day: "numeric",
-    month: "long",
-    year: "numeric",
-  });
-  const timeStr = now.toLocaleTimeString("sk-SK", { hour: "2-digit", minute: "2-digit" });
+  const { canvas, ctx } = createCanvas();
+  drawAtmosphericBackground(ctx);
 
   const [logo, geo] = await Promise.all([
     loadImage(logoAsset.url),
     fetch("/data/sk-districts.geojson").then((r) => r.json() as Promise<FeatureCollection>),
   ]);
 
-  if (logo) ctx.drawImage(logo, 48, 40, 84, 84);
-  ctx.textBaseline = "alphabetic";
-  ctx.fillStyle = TEXT;
-  ctx.font = "700 38px system-ui, -apple-system, Segoe UI, sans-serif";
-  ctx.fillText("SEVERE WEATHER SLOVAKIA", 150, 78);
-  ctx.fillStyle = MUTED;
-  ctx.font = "500 22px system-ui, -apple-system, Segoe UI, sans-serif";
-  ctx.fillText("Búrkové bunky a smer pohybu", 150, 110);
+  drawHeader(ctx, logo, "Búrkové bunky a smer pohybu");
 
-  ctx.textAlign = "right";
-  ctx.fillStyle = TEXT;
-  ctx.font = "600 24px system-ui, -apple-system, Segoe UI, sans-serif";
-  ctx.fillText(dateStr, W - 48, 78);
-  ctx.font = "700 34px system-ui, -apple-system, Segoe UI, sans-serif";
-  ctx.fillText(timeStr, W - 48, 114);
-  ctx.textAlign = "left";
-
-  ctx.strokeStyle = "rgba(255,255,255,0.12)";
-  ctx.lineWidth = 1;
-  ctx.beginPath();
-  ctx.moveTo(48, 146);
-  ctx.lineTo(W - 48, 146);
-  ctx.stroke();
-
-  // ---- mapa ----
-  const mapBox = { x: 48, y: 172, w: W - 96, h: 620 };
-  ctx.fillStyle = PANEL;
-  roundRect(ctx, mapBox.x, mapBox.y, mapBox.w, mapBox.h, 20);
-  ctx.fill();
-
-  const project = makeProjection(geo, {
-    x: mapBox.x + 16,
-    y: mapBox.y + 16,
-    w: mapBox.w - 32,
-    h: mapBox.h - 32,
-  });
-
-  for (const f of geo.features) {
-    ctx.beginPath();
-    for (const ring of polygonsOf(f)) {
-      ring.forEach(([lon, lat], i) => {
-        const [px, py] = project(lon as number, lat as number);
-        if (i === 0) ctx.moveTo(px, py);
-        else ctx.lineTo(px, py);
-      });
-      ctx.closePath();
-    }
-    ctx.fillStyle = BASE_DISTRICT;
-    ctx.globalAlpha = 0.55;
-    ctx.fill();
-    ctx.globalAlpha = 1;
-    ctx.strokeStyle = "rgba(255,255,255,0.4)";
-    ctx.lineWidth = 0.7;
-    ctx.stroke();
-  }
+  const mapBox = { x: 40, y: 140, w: W - 80, h: 620 };
+  const project = await drawBaseMap(ctx, geo, mapBox, () => PALETTE.bgLight);
 
   // búrkové bunky
   cells.forEach((cell, idx) => {
@@ -130,7 +59,7 @@ export async function renderLightningImage({
       ctx.arc(cxp, cyp, 16, 0, Math.PI * 2);
     }
     ctx.fillStyle = STORM;
-    ctx.globalAlpha = 0.45;
+    ctx.globalAlpha = 0.35;
     ctx.fill();
     ctx.globalAlpha = 1;
     ctx.strokeStyle = "#fbbf24";
@@ -139,7 +68,7 @@ export async function renderLightningImage({
 
     // číslo bunky
     const [lx, ly] = project(cell.center[1], cell.center[0]);
-    ctx.fillStyle = "#0b1220";
+    ctx.fillStyle = PALETTE.bg;
     ctx.beginPath();
     ctx.arc(lx, ly, 14, 0, Math.PI * 2);
     ctx.fill();
@@ -164,50 +93,48 @@ export async function renderLightningImage({
     ctx.fill();
   }
 
-  // ---- súhrn ----
-  let y = mapBox.y + mapBox.h + 52;
-  ctx.fillStyle = TEXT;
-  ctx.font = "700 32px system-ui, -apple-system, Segoe UI, sans-serif";
+  // súhrn
+  let y = mapBox.y + mapBox.h + 44;
+  ctx.fillStyle = PALETTE.text;
+  ctx.font = "800 28px system-ui, -apple-system, Segoe UI, sans-serif";
   ctx.fillText(
-    `${strikes.length} výbojov za posledných ${windowMinutes} minút · ${cells.length} ${cells.length === 1 ? "búrková bunka" : cells.length >= 2 && cells.length <= 4 ? "búrkové bunky" : "búrkových buniek"}`,
-    48,
+    `${strikes.length} výbojov za posledných ${windowMinutes} minút · ${cells.length} ${
+      cells.length === 1
+        ? "búrková bunka"
+        : cells.length >= 2 && cells.length <= 4
+          ? "búrkové bunky"
+          : "búrkových buniek"
+    }`,
+    40,
     y,
   );
   y += 40;
 
-  ctx.font = "500 24px system-ui, -apple-system, Segoe UI, sans-serif";
+  ctx.font = "500 22px system-ui, -apple-system, Segoe UI, sans-serif";
   if (cells.length) {
     for (const [i, cell] of cells.slice(0, 5).entries()) {
       ctx.fillStyle = STORM;
       ctx.beginPath();
-      ctx.arc(58, y - 8, 8, 0, Math.PI * 2);
+      ctx.arc(52, y - 8, 8, 0, Math.PI * 2);
       ctx.fill();
-      ctx.fillStyle = TEXT;
+      ctx.fillStyle = PALETTE.text;
       const dir =
         cell.bearing != null
           ? `postupuje na ${compassLabel(cell.bearing)}`
           : "smer zatiaľ neurčený";
       ctx.fillText(
         `${i + 1}. ${cell.label ?? "neurčená oblasť"} · ${cell.count} výbojov · ${dir}`,
-        78,
+        72,
         y,
       );
       y += 36;
     }
   } else {
-    ctx.fillStyle = MUTED;
-    ctx.fillText("Momentálne nie sú nad Slovenskom zaznamenané búrkové bunky.", 48, y);
+    ctx.fillStyle = PALETTE.muted;
+    ctx.fillText("Momentálne nie sú nad Slovenskom zaznamenané búrkové bunky.", 40, y);
   }
 
-  // ---- pätička ----
-  ctx.fillStyle = "rgba(255,255,255,0.05)";
-  ctx.fillRect(0, H - 76, W, 76);
-  ctx.fillStyle = MUTED;
-  ctx.font = "600 22px system-ui, -apple-system, Segoe UI, sans-serif";
-  ctx.fillText("swsko.sk  ·  info@swsko.sk", 48, H - 30);
-  ctx.textAlign = "right";
-  ctx.fillText("Dáta: Blitzortung.org", W - 48, H - 30);
-  ctx.textAlign = "left";
+  drawFooter(ctx, "Dáta: Blitzortung.org");
 
   const blob = await new Promise<Blob>((resolve, reject) => {
     canvas.toBlob((b) => (b ? resolve(b) : reject(new Error("Export zlyhal."))), "image/png");
