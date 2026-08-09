@@ -76,18 +76,16 @@ const SECTIONS: Section[] = [
   },
   {
     id: "moje-pocasie",
-    title: "Moje počasie a 3-dňová predpoveď",
+    title: "Moje počasie",
     icon: Thermometer,
     to: "/",
     linkLabel: "Otvoriť úvod",
     intro:
-      "Osobný panel na úvodnej obrazovke pre váš domovský okres — vrátane trendu teploty a orientačnej predpovede.",
+      "Osobný panel na úvodnej obrazovke pre váš domovský okres — vrátane trendu teploty.",
     steps: [
       "Domovský okres si nastavíte v profile; panel sa potom zobrazí automaticky po prihlásení.",
       "Panel ukazuje počet bleskov a hlásení za poslednú hodinu, najsilnejší náraz vetra a teplotu najbližšej stanice.",
       "Šípka pri teplote hovorí, či teplota za posledné ~2 hodiny stúpa (↗), klesá (↘) alebo je stabilná (–). Rovnaká šípka je aj pri obľúbených staniciach.",
-      "Pod panelom je orientačná 3-dňová predpoveď — ikona počasia, maximálna a minimálna teplota a pravdepodobnosť zrážok.",
-      "Zdrojom predpovede je Open-Meteo (model ICON/DWD); ide o orientačný údaj, nie o oficiálnu výstrahu.",
     ],
   },
   {
