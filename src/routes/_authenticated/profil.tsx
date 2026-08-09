@@ -257,8 +257,9 @@ function ProfilePage() {
           </CardHeader>
           <CardContent className="space-y-4">
             <p className="text-sm text-muted-foreground">
-              Vyber okres, v ktorom bývaš. Upozornenia ti budú chodiť z tvojho okresu
-              aj zo všetkých priamo susediacich okresov.
+              Tvoje hlavné bydlisko. Podľa neho ti budú chodiť upozornenia na búrky,
+              silný vietor a hlásenia <strong>z tvojho okresu aj zo susedných okresov</strong>.
+              Toto nastavenie má prednosť pred obľúbenými mestami.
             </p>
             <div className="space-y-2">
               <Label htmlFor="home_okres">Okres bydliska</Label>
@@ -268,7 +269,7 @@ function ProfilePage() {
                 onChange={(e) => setHomeOkres(e.target.value)}
                 className="h-10 w-full rounded-md border border-border bg-background px-3 text-sm text-foreground"
               >
-                <option value="">— nevybraté (upozornenia z celého Slovenska) —</option>
+                <option value="">— nevybraté (použijú sa obľúbené mestá, inak celé Slovensko) —</option>
                 {OKRESY.map((o) => (
                   <option key={o} value={o}>
                     {o}
@@ -277,9 +278,13 @@ function ProfilePage() {
               </select>
             </div>
             {homeOkres && (
-              <p className="text-xs text-muted-foreground">
-                Susedné okresy: {(OKRES_NEIGHBORS[homeOkres] ?? []).join(", ")}
-              </p>
+              <div className="rounded-md border border-border bg-background/50 p-3 text-xs text-muted-foreground">
+                <strong className="text-foreground">Susedné okresy:</strong>{" "}
+                {(OKRES_NEIGHBORS[homeOkres] ?? []).join(", ")}
+                <p className="mt-1">
+                  Upozornenia prídu z okresu {homeOkres} aj z vymenovaných susedných okresov.
+                </p>
+              </div>
             )}
             <Button onClick={handleSubmit} disabled={saving} size="sm">
               {saving ? <Loader2Icon className="mr-2 h-4 w-4 animate-spin" /> : <SaveIcon className="mr-2 h-4 w-4" />}
