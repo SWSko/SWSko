@@ -47,6 +47,7 @@ import { Route as AuthenticatedAdminEncyklopediaIndexRouteImport } from './route
 import { Route as AuthenticatedAdminArticlesIndexRouteImport } from './routes/_authenticated/admin.articles.index'
 import { Route as ApiPublicHooksWindPollRouteImport } from './routes/api/public/hooks/wind-poll'
 import { Route as ApiPublicHooksTempExtremesPollRouteImport } from './routes/api/public/hooks/temp-extremes-poll'
+import { Route as ApiPublicHooksStationHistoryPollRouteImport } from './routes/api/public/hooks/station-history-poll'
 import { Route as ApiPublicHooksLightningPollRouteImport } from './routes/api/public/hooks/lightning-poll'
 import { Route as AuthenticatedAdminPredpovedeIdRouteImport } from './routes/_authenticated/admin.predpovede.$id'
 import { Route as AuthenticatedAdminEncyklopediaSlugRouteImport } from './routes/_authenticated/admin.encyklopedia.$slug'
@@ -245,6 +246,12 @@ const ApiPublicHooksTempExtremesPollRoute =
     path: '/api/public/hooks/temp-extremes-poll',
     getParentRoute: () => rootRouteImport,
   } as any)
+const ApiPublicHooksStationHistoryPollRoute =
+  ApiPublicHooksStationHistoryPollRouteImport.update({
+    id: '/api/public/hooks/station-history-poll',
+    path: '/api/public/hooks/station-history-poll',
+    getParentRoute: () => rootRouteImport,
+  } as any)
 const ApiPublicHooksLightningPollRoute =
   ApiPublicHooksLightningPollRouteImport.update({
     id: '/api/public/hooks/lightning-poll',
@@ -307,6 +314,7 @@ export interface FileRoutesByFullPath {
   '/admin/encyklopedia/$slug': typeof AuthenticatedAdminEncyklopediaSlugRoute
   '/admin/predpovede/$id': typeof AuthenticatedAdminPredpovedeIdRoute
   '/api/public/hooks/lightning-poll': typeof ApiPublicHooksLightningPollRoute
+  '/api/public/hooks/station-history-poll': typeof ApiPublicHooksStationHistoryPollRoute
   '/api/public/hooks/temp-extremes-poll': typeof ApiPublicHooksTempExtremesPollRoute
   '/api/public/hooks/wind-poll': typeof ApiPublicHooksWindPollRoute
   '/admin/articles/': typeof AuthenticatedAdminArticlesIndexRoute
@@ -345,6 +353,7 @@ export interface FileRoutesByTo {
   '/admin/encyklopedia/$slug': typeof AuthenticatedAdminEncyklopediaSlugRoute
   '/admin/predpovede/$id': typeof AuthenticatedAdminPredpovedeIdRoute
   '/api/public/hooks/lightning-poll': typeof ApiPublicHooksLightningPollRoute
+  '/api/public/hooks/station-history-poll': typeof ApiPublicHooksStationHistoryPollRoute
   '/api/public/hooks/temp-extremes-poll': typeof ApiPublicHooksTempExtremesPollRoute
   '/api/public/hooks/wind-poll': typeof ApiPublicHooksWindPollRoute
   '/admin/articles': typeof AuthenticatedAdminArticlesIndexRoute
@@ -390,6 +399,7 @@ export interface FileRoutesById {
   '/_authenticated/admin/encyklopedia/$slug': typeof AuthenticatedAdminEncyklopediaSlugRoute
   '/_authenticated/admin/predpovede/$id': typeof AuthenticatedAdminPredpovedeIdRoute
   '/api/public/hooks/lightning-poll': typeof ApiPublicHooksLightningPollRoute
+  '/api/public/hooks/station-history-poll': typeof ApiPublicHooksStationHistoryPollRoute
   '/api/public/hooks/temp-extremes-poll': typeof ApiPublicHooksTempExtremesPollRoute
   '/api/public/hooks/wind-poll': typeof ApiPublicHooksWindPollRoute
   '/_authenticated/admin/articles/': typeof AuthenticatedAdminArticlesIndexRoute
@@ -435,6 +445,7 @@ export interface FileRouteTypes {
     | '/admin/encyklopedia/$slug'
     | '/admin/predpovede/$id'
     | '/api/public/hooks/lightning-poll'
+    | '/api/public/hooks/station-history-poll'
     | '/api/public/hooks/temp-extremes-poll'
     | '/api/public/hooks/wind-poll'
     | '/admin/articles/'
@@ -473,6 +484,7 @@ export interface FileRouteTypes {
     | '/admin/encyklopedia/$slug'
     | '/admin/predpovede/$id'
     | '/api/public/hooks/lightning-poll'
+    | '/api/public/hooks/station-history-poll'
     | '/api/public/hooks/temp-extremes-poll'
     | '/api/public/hooks/wind-poll'
     | '/admin/articles'
@@ -517,6 +529,7 @@ export interface FileRouteTypes {
     | '/_authenticated/admin/encyklopedia/$slug'
     | '/_authenticated/admin/predpovede/$id'
     | '/api/public/hooks/lightning-poll'
+    | '/api/public/hooks/station-history-poll'
     | '/api/public/hooks/temp-extremes-poll'
     | '/api/public/hooks/wind-poll'
     | '/_authenticated/admin/articles/'
@@ -547,6 +560,7 @@ export interface RootRouteChildren {
   ApiPublicMigrateUsersRoute: typeof ApiPublicMigrateUsersRoute
   ApiPublicVersionRoute: typeof ApiPublicVersionRoute
   ApiPublicHooksLightningPollRoute: typeof ApiPublicHooksLightningPollRoute
+  ApiPublicHooksStationHistoryPollRoute: typeof ApiPublicHooksStationHistoryPollRoute
   ApiPublicHooksTempExtremesPollRoute: typeof ApiPublicHooksTempExtremesPollRoute
   ApiPublicHooksWindPollRoute: typeof ApiPublicHooksWindPollRoute
 }
@@ -819,6 +833,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof ApiPublicHooksTempExtremesPollRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/api/public/hooks/station-history-poll': {
+      id: '/api/public/hooks/station-history-poll'
+      path: '/api/public/hooks/station-history-poll'
+      fullPath: '/api/public/hooks/station-history-poll'
+      preLoaderRoute: typeof ApiPublicHooksStationHistoryPollRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/api/public/hooks/lightning-poll': {
       id: '/api/public/hooks/lightning-poll'
       path: '/api/public/hooks/lightning-poll'
@@ -970,19 +991,10 @@ const rootRouteChildren: RootRouteChildren = {
   ApiPublicMigrateUsersRoute: ApiPublicMigrateUsersRoute,
   ApiPublicVersionRoute: ApiPublicVersionRoute,
   ApiPublicHooksLightningPollRoute: ApiPublicHooksLightningPollRoute,
+  ApiPublicHooksStationHistoryPollRoute: ApiPublicHooksStationHistoryPollRoute,
   ApiPublicHooksTempExtremesPollRoute: ApiPublicHooksTempExtremesPollRoute,
   ApiPublicHooksWindPollRoute: ApiPublicHooksWindPollRoute,
 }
 export const routeTree = rootRouteImport
   ._addFileChildren(rootRouteChildren)
   ._addFileTypes<FileRouteTypes>()
-
-import type { getRouter } from './router.tsx'
-import type { startInstance } from './start.ts'
-declare module '@tanstack/react-start' {
-  interface Register {
-    ssr: true
-    router: Awaited<ReturnType<typeof getRouter>>
-    config: Awaited<ReturnType<typeof startInstance.getOptions>>
-  }
-}
