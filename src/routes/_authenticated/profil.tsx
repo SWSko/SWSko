@@ -62,7 +62,7 @@ function ProfilePage() {
   const saveProfile = useServerFn(updateProfile);
   const linkPush = useServerFn(linkPushSubscription);
 
-  const { data: profile, isLoading } = useQuery({
+  const { data: profile, isLoading, isError, error, refetch } = useQuery({
     queryKey: ["profile"],
     queryFn: async () => {
       // Token môže byť po obnove stránky k dispozícii až o chvíľu.
@@ -161,6 +161,29 @@ function ProfilePage() {
     return (
       <main className="flex min-h-screen items-center justify-center bg-background">
         <Loader2Icon className="h-8 w-8 animate-spin text-accent" />
+      </main>
+    );
+  }
+
+  if (isError || !profile) {
+    return (
+      <main className="flex min-h-screen items-center justify-center bg-background px-4">
+        <Card className="w-full max-w-md border-border bg-surface">
+          <CardHeader>
+            <CardTitle className="text-xl text-foreground">Profil sa nepodarilo načítať</CardTitle>
+          </CardHeader>
+          <CardContent className="space-y-4">
+            <p role="alert" className="text-sm text-muted-foreground">
+              Tvoje uložené údaje zostali zachované. Skús ich načítať znova.
+            </p>
+            {error instanceof Error && (
+              <p className="text-xs text-destructive">{error.message}</p>
+            )}
+            <Button type="button" onClick={() => void refetch()}>
+              Načítať profil znova
+            </Button>
+          </CardContent>
+        </Card>
       </main>
     );
   }
