@@ -188,7 +188,7 @@ export default function ReportsMap({
             <>
               <FitToBounds data={geo} />
               <GeoJSON
-                key={reports.map((r) => r.id).join(",")}
+                key={`${reports.map((r) => r.id).join(",")}|${selectedOkres ?? ""}`}
                 data={geo}
                 style={styleFn}
                 onEachFeature={onEach}
