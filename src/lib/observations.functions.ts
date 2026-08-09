@@ -2,6 +2,7 @@ import { createServerFn } from "@tanstack/react-start";
 import { setResponseHeader } from "@tanstack/react-start/server";
 import { SHMU_STATION_MAP } from "@/lib/shmu-stations";
 import { cached } from "@/lib/server-cache";
+import { createServerSupabaseClient } from "@/lib/supabase-helpers";
 
 export type StationReading = {
   id: string;
@@ -204,76 +205,37 @@ export type DailyExtreme = { name: string; temp: number; time: string };
 export type DailyExtremes = { max: DailyExtreme | null; min: DailyExtreme | null };
 
 /**
- * Denné maximum a minimum teploty zo všetkých staníc SHMÚ za aktuálny deň.
- * Jeden súbor obsahuje ~14 min meraní a vychádza každých 5 min, preto berieme
- * každý 2. súbor (krok 10 min) – pokrytie dňa je tak bez dier.
- * Výpočet je prírastkový: spracujeme len súbory pribudnuté od posledného behu.
+ * Denné maximum a minimum teploty. Hodnoty priebežne dopočítava a ukladá
+ * úloha na pozadí (/api/public/hooks/temp-extremes-poll), tu ich už len čítame.
  */
-type ExtremesState = {
-  folder: string;
-  processed: Set<string>;
-  max: DailyExtreme | null;
-  min: DailyExtreme | null;
-};
-
-let extremesState: ExtremesState | null = null;
-
-async function computeDailyExtremes(folder: string): Promise<DailyExtremes> {
-  if (!extremesState || extremesState.folder !== folder) {
-    extremesState = { folder, processed: new Set(), max: null, min: null };
-  }
-  const state = extremesState;
-
-  const all = await shmuDayFiles(folder);
-  if (!all.length) return { max: state.max, min: state.min };
-
-  const candidates = all.filter((_, i) => i % 2 === 0);
-  const last = all[all.length - 1]!;
-  if (!candidates.includes(last)) candidates.push(last);
-  const picked = candidates.filter((f) => !state.processed.has(f));
-  if (!picked.length) return { max: state.max, min: state.min };
-
-  const batchSize = 8;
-  for (let i = 0; i < picked.length; i += batchSize) {
-    const batch = picked.slice(i, i + batchSize);
-    const payloads = await Promise.all(
-      batch.map(async (file) => {
-        const res = await shmuFetch(`/${folder}/${file}`);
-        if (!res) return null;
-        try {
-          const json = (await res.json()) as {
-            data?: Array<{ ind_kli?: number; minuta?: string; t?: number | null }>;
-          };
-          state.processed.add(file);
-          return json;
-        } catch {
-          return null;
-        }
-      }),
-    );
-    for (const payload of payloads) {
-      for (const r of payload?.data ?? []) {
-        if (typeof r.ind_kli !== "number" || typeof r.t !== "number" || !r.minuta) continue;
-        const station = SHMU_STATION_MAP[r.ind_kli];
-        if (!station) continue;
-        const entry: DailyExtreme = {
-          name: station.name,
-          temp: r.t,
-          time: `${r.minuta}+01:00`,
-        };
-        if (!state.max || entry.temp > state.max.temp) state.max = entry;
-        if (!state.min || entry.temp < state.min.temp) state.min = entry;
-      }
-    }
-  }
-
-  return { max: state.max, min: state.min };
-}
-
 export const getSkDailyExtremes = createServerFn({ method: "GET" }).handler(
   async (): Promise<DailyExtremes> => {
-    setResponseHeader("Cache-Control", "public, max-age=300, s-maxage=600");
-    const folder = skDayFolder(0);
-    return cached(`sk-daily-extremes:${folder}`, 10 * 60_000, () => computeDailyExtremes(folder));
+    setResponseHeader("Cache-Control", "public, max-age=120, s-maxage=300");
+    const day = new Intl.DateTimeFormat("en-CA", {
+      timeZone: "Europe/Bratislava",
+      year: "numeric",
+      month: "2-digit",
+      day: "2-digit",
+    }).format(new Date());
+
+    return cached(`sk-daily-extremes:${day}`, 2 * 60_000, async () => {
+      const supabase = createServerSupabaseClient();
+      const { data } = await supabase
+        .from("daily_temp_extremes")
+        .select("max_temp, max_name, max_time, min_temp, min_name, min_time")
+        .eq("day", day)
+        .maybeSingle();
+      if (!data) return { max: null, min: null };
+      return {
+        max:
+          data.max_temp != null && data.max_name && data.max_time
+            ? { name: data.max_name, temp: Number(data.max_temp), time: data.max_time }
+            : null,
+        min:
+          data.min_temp != null && data.min_name && data.min_time
+            ? { name: data.min_name, temp: Number(data.min_temp), time: data.min_time }
+            : null,
+      };
+    });
   },
 );
