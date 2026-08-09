@@ -106,6 +106,42 @@ export type Database = {
         }
         Relationships: []
       }
+      daily_temp_extremes: {
+        Row: {
+          day: string
+          max_name: string | null
+          max_temp: number | null
+          max_time: string | null
+          min_name: string | null
+          min_temp: number | null
+          min_time: string | null
+          processed_files: string[]
+          updated_at: string
+        }
+        Insert: {
+          day: string
+          max_name?: string | null
+          max_temp?: number | null
+          max_time?: string | null
+          min_name?: string | null
+          min_temp?: number | null
+          min_time?: string | null
+          processed_files?: string[]
+          updated_at?: string
+        }
+        Update: {
+          day?: string
+          max_name?: string | null
+          max_temp?: number | null
+          max_time?: string | null
+          min_name?: string | null
+          min_temp?: number | null
+          min_time?: string | null
+          processed_files?: string[]
+          updated_at?: string
+        }
+        Relationships: []
+      }
       discussion_posts: {
         Row: {
           content: string
