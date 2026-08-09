@@ -205,6 +205,19 @@
 }
 .leaflet-tooltip.cell-label::before { display: none; }
 
+.leaflet-tooltip.sws-city-label {
+  background: transparent;
+  border: none;
+  box-shadow: none;
+  color: #0f172a;
+  font-size: 11px;
+  font-weight: 700;
+  padding: 0;
+  text-shadow: 0 0 3px #fff, 0 0 3px #fff, 0 0 4px #fff;
+  white-space: nowrap;
+}
+.leaflet-tooltip.sws-city-label::before { display: none; }
+
 .leaflet-popup.reports-popup .leaflet-popup-content-wrapper {
   background: rgba(15, 23, 33, 0.98);
   color: #f8fafc;
