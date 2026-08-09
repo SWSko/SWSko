@@ -3,7 +3,7 @@ import type { Database } from "@/integrations/supabase/types";
 import type { PushRow } from "@/lib/notifications.server";
 import { okresWithNeighbors, normalizeOkres } from "@/lib/okres-neighbors";
 
-export type PushKind = "flash" | "forecast" | "article" | "storm" | "report";
+export type PushKind = "flash" | "forecast" | "article" | "storm" | "report" | "wind";
 
 type Admin = SupabaseClient<Database>;
 
@@ -13,6 +13,7 @@ const PREF_COLUMN: Record<PushKind, string> = {
   article: "notif_article",
   storm: "notif_storm",
   report: "notif_report",
+  wind: "notif_wind",
 };
 
 const normalize = normalizeOkres;
@@ -46,7 +47,7 @@ export async function selectSubscribers(
     const { data: profiles } = await supabaseAdmin
       .from("profiles")
       .select(
-        "id, favorite_places, home_okres, notif_flash, notif_forecast, notif_article, notif_storm, notif_report, notif_storm_all",
+        "id, favorite_places, home_okres, notif_flash, notif_forecast, notif_article, notif_storm, notif_report, notif_storm_all, notif_wind",
       )
       .in("id", userIds);
     for (const p of profiles ?? []) {
@@ -75,7 +76,11 @@ export async function selectSubscribers(
       const pref = prefs.get(s.user_id);
       if (!pref) return true;
       if (!pref.enabled) return false;
-      if ((kind === "storm" || kind === "report") && pref.okresy.length > 0 && target) {
+      if (
+        (kind === "storm" || kind === "report" || kind === "wind") &&
+        pref.okresy.length > 0 &&
+        target
+      ) {
         // "Búrky z celého Slovenska" obchádza okresový filter, ale len pre búrky
         if (kind === "storm" && pref.allOkresy) return true;
         return pref.okresy.includes(target);
