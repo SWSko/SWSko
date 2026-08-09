@@ -27,55 +27,47 @@ export async function toStoryImage(
   // pozadie so siluetou oblakov
   drawCloudScape(ctx, STORY_W, STORY_H);
 
-  // logo v ľavom hornom rohu + značka
-  const logoSize = 84;
-  const logoX = 72;
-  const logoY = 150;
-  if (logo) {
-    ctx.save();
-    roundRect(ctx, logoX, logoY, logoSize, logoSize, 16);
-    ctx.clip();
-    ctx.drawImage(logo, logoX, logoY, logoSize, logoSize);
-    ctx.restore();
-  }
-  ctx.textBaseline = "alphabetic";
-  ctx.textAlign = "left";
-  ctx.fillStyle = "#f8fafc";
-  ctx.font = "800 30px system-ui, -apple-system, Segoe UI, sans-serif";
-  ctx.letterSpacing = "3px";
-  ctx.fillText("SEVERE WEATHER", logoX + logoSize + 22, logoY + 38);
-  ctx.fillStyle = "#5dade2";
-  ctx.fillText("SLOVAKIA", logoX + logoSize + 22, logoY + 74);
-  ctx.letterSpacing = "0px";
-
-  // hlavná grafika na plnú šírku, vertikálne vycentrovaná
+  // hlavná grafika na plnú šírku (obsahuje logo, titulok, mapu aj legendu)
   const size = STORY_W;
-  const gy = Math.round((STORY_H - size) / 2 + 30);
+  const gy = 300;
   ctx.drawImage(img, 0, gy, size, size);
 
-  // mäkké prechody nad a pod grafikou, aby splynula s pozadím
-  const top = ctx.createLinearGradient(0, gy, 0, gy + 90);
-  top.addColorStop(0, "rgba(8,14,25,0.95)");
+  // mäkké prechody, aby grafika splynula s pozadím
+  const top = ctx.createLinearGradient(0, gy, 0, gy + 70);
+  top.addColorStop(0, "rgba(8,14,25,0.85)");
   top.addColorStop(1, "rgba(8,14,25,0)");
   ctx.fillStyle = top;
-  ctx.fillRect(0, gy, STORY_W, 90);
+  ctx.fillRect(0, gy, STORY_W, 70);
 
-  const bottom = ctx.createLinearGradient(0, gy + size - 90, 0, gy + size);
+  const bottom = ctx.createLinearGradient(0, gy + size - 70, 0, gy + size);
   bottom.addColorStop(0, "rgba(8,14,25,0)");
-  bottom.addColorStop(1, "rgba(8,14,25,0.95)");
+  bottom.addColorStop(1, "rgba(8,14,25,0.85)");
   ctx.fillStyle = bottom;
-  ctx.fillRect(0, gy + size - 90, STORY_W, 90);
+  ctx.fillRect(0, gy + size - 70, STORY_W, 70);
 
-  // pätička
+  // pätička s logom a doménou
+  ctx.textBaseline = "alphabetic";
+  const logoSize = 84;
+  const footerY = STORY_H - 190;
+  if (logo) {
+    ctx.save();
+    roundRect(ctx, (STORY_W - logoSize) / 2, footerY - logoSize - 24, logoSize, logoSize, 18);
+    ctx.clip();
+    ctx.drawImage(logo, (STORY_W - logoSize) / 2, footerY - logoSize - 24, logoSize, logoSize);
+    ctx.restore();
+  }
   ctx.textAlign = "center";
-  ctx.fillStyle = "rgba(255,255,255,0.08)";
-  ctx.fillRect(72, STORY_H - 190, STORY_W - 144, 1);
-  ctx.fillStyle = "rgba(226, 232, 240, 0.9)";
-  ctx.font = "700 34px system-ui, -apple-system, Segoe UI, sans-serif";
-  ctx.fillText("swsko.sk", STORY_W / 2, STORY_H - 128);
-  ctx.fillStyle = "rgba(148, 163, 184, 0.6)";
+  ctx.fillStyle = "#f8fafc";
+  ctx.font = "800 40px system-ui, -apple-system, Segoe UI, sans-serif";
+  ctx.letterSpacing = "2px";
+  ctx.fillText("SEVERE WEATHER SLOVAKIA", STORY_W / 2, footerY + 34);
+  ctx.letterSpacing = "0px";
+  ctx.fillStyle = "rgba(93, 173, 226, 0.9)";
+  ctx.font = "600 30px system-ui, -apple-system, Segoe UI, sans-serif";
+  ctx.fillText("swsko.sk", STORY_W / 2, footerY + 82);
+  ctx.fillStyle = "rgba(148, 163, 184, 0.55)";
   ctx.font = "500 24px system-ui, -apple-system, Segoe UI, sans-serif";
-  ctx.fillText("Aktuálna poveternostná situácia na Slovensku", STORY_W / 2, STORY_H - 88);
+  ctx.fillText("Aktuálna poveternostná situácia na Slovensku", STORY_W / 2, footerY + 126);
   ctx.textAlign = "left";
 
   const blob = await new Promise<Blob>((resolve, reject) => {
