@@ -1,4 +1,5 @@
-import { loadImage } from "@/lib/report-image";
+import logoAsset from "@/assets/logo.png.asset.json";
+import { drawCloudScape, loadImage, roundRect } from "@/lib/report-image";
 
 export type SocialFormat = "fb" | "story";
 
@@ -14,7 +15,7 @@ const STORY_H = 1920;
 export async function toStoryImage(
   squareDataUrl: string,
 ): Promise<{ dataUrl: string; blob: Blob }> {
-  const img = await loadImage(squareDataUrl);
+  const [img, logo] = await Promise.all([loadImage(squareDataUrl), loadImage(logoAsset.url)]);
   if (!img) throw new Error("Grafiku sa nepodarilo načítať.");
 
   const canvas = document.createElement("canvas");
@@ -23,71 +24,50 @@ export async function toStoryImage(
   const ctx = canvas.getContext("2d");
   if (!ctx) throw new Error("Canvas nie je dostupný.");
 
-  // deep atmospheric background
-  const bg = ctx.createLinearGradient(0, 0, 0, STORY_H);
-  bg.addColorStop(0, "#05080f");
-  bg.addColorStop(0.5, "#070b14");
-  bg.addColorStop(1, "#05080f");
-  ctx.fillStyle = bg;
-  ctx.fillRect(0, 0, STORY_W, STORY_H);
+  // pozadie so siluetou oblakov
+  drawCloudScape(ctx, STORY_W, STORY_H);
 
-  // soft cloud blobs
-  const blobs = [
-    { x: STORY_W * 0.2, y: STORY_H * 0.12, r: 600, alpha: 0.16 },
-    { x: STORY_W * 0.8, y: STORY_H * 0.18, r: 500, alpha: 0.12 },
-    { x: STORY_W * 0.5, y: STORY_H * 0.55, r: 750, alpha: 0.1 },
-    { x: STORY_W * 0.2, y: STORY_H * 0.82, r: 550, alpha: 0.14 },
-  ];
-  for (const b of blobs) {
-    const g = ctx.createRadialGradient(b.x, b.y, 0, b.x, b.y, b.r);
-    g.addColorStop(0, `rgba(30, 41, 59, ${b.alpha})`);
-    g.addColorStop(0.5, `rgba(15, 23, 42, ${b.alpha * 0.5})`);
-    g.addColorStop(1, "rgba(7, 11, 20, 0)");
-    ctx.fillStyle = g;
-    ctx.fillRect(0, 0, STORY_W, STORY_H);
+  // hlavná grafika na plnú šírku (obsahuje logo, titulok, mapu aj legendu)
+  const size = STORY_W;
+  const gy = 300;
+  ctx.drawImage(img, 0, gy, size, size);
+
+  // mäkké prechody, aby grafika splynula s pozadím
+  const top = ctx.createLinearGradient(0, gy, 0, gy + 70);
+  top.addColorStop(0, "rgba(8,14,25,0.85)");
+  top.addColorStop(1, "rgba(8,14,25,0)");
+  ctx.fillStyle = top;
+  ctx.fillRect(0, gy, STORY_W, 70);
+
+  const bottom = ctx.createLinearGradient(0, gy + size - 70, 0, gy + size);
+  bottom.addColorStop(0, "rgba(8,14,25,0)");
+  bottom.addColorStop(1, "rgba(8,14,25,0.85)");
+  ctx.fillStyle = bottom;
+  ctx.fillRect(0, gy + size - 70, STORY_W, 70);
+
+  // pätička s logom a doménou
+  ctx.textBaseline = "alphabetic";
+  const logoSize = 84;
+  const footerY = STORY_H - 190;
+  if (logo) {
+    ctx.save();
+    roundRect(ctx, (STORY_W - logoSize) / 2, footerY - logoSize - 24, logoSize, logoSize, 18);
+    ctx.clip();
+    ctx.drawImage(logo, (STORY_W - logoSize) / 2, footerY - logoSize - 24, logoSize, logoSize);
+    ctx.restore();
   }
-
-  // branded header
-  const headerY = 140;
   ctx.textAlign = "center";
   ctx.fillStyle = "#f8fafc";
-  ctx.font = "900 52px system-ui, -apple-system, Segoe UI, sans-serif";
-  ctx.fillText("SEVERE WEATHER", STORY_W / 2, headerY);
-  ctx.fillStyle = "#5dade2";
-  ctx.font = "900 52px system-ui, -apple-system, Segoe UI, sans-serif";
-  ctx.fillText("SLOVAKIA", STORY_W / 2, headerY + 58);
-  ctx.fillStyle = "rgba(148, 163, 184, 0.7)";
-  ctx.font = "600 24px system-ui, -apple-system, Segoe UI, sans-serif";
-  ctx.fillText("Aktuálna situácia · swsko.sk", STORY_W / 2, headerY + 100);
-
-  // square graphic full width
-  const size = STORY_W;
-  const y = Math.round((STORY_H - size) / 2 + 40);
-  ctx.drawImage(img, 0, y, size, size);
-
-  // fades around the square
-  const topFade = ctx.createLinearGradient(0, y - 120, 0, y);
-  topFade.addColorStop(0, "rgba(5,8,15,1)");
-  topFade.addColorStop(1, "rgba(5,8,15,0)");
-  ctx.fillStyle = topFade;
-  ctx.fillRect(0, y - 120, STORY_W, 120);
-
-  const bottomFade = ctx.createLinearGradient(0, y + size, 0, y + size + 120);
-  bottomFade.addColorStop(0, "rgba(5,8,15,0)");
-  bottomFade.addColorStop(1, "rgba(5,8,15,1)");
-  ctx.fillStyle = bottomFade;
-  ctx.fillRect(0, y + size, STORY_W, 120);
-
-  // branded footer
-  const footerY = y + size + 180;
-  ctx.fillStyle = "rgba(255,255,255,0.03)";
-  ctx.fillRect(0, STORY_H - 120, STORY_W, 120);
-  ctx.fillStyle = "rgba(148, 163, 184, 0.8)";
+  ctx.font = "800 40px system-ui, -apple-system, Segoe UI, sans-serif";
+  ctx.letterSpacing = "2px";
+  ctx.fillText("SEVERE WEATHER SLOVAKIA", STORY_W / 2, footerY + 34);
+  ctx.letterSpacing = "0px";
+  ctx.fillStyle = "rgba(93, 173, 226, 0.9)";
   ctx.font = "600 30px system-ui, -apple-system, Segoe UI, sans-serif";
-  ctx.fillText("swsko.sk  ·  info@swsko.sk", STORY_W / 2, footerY);
-  ctx.fillStyle = "rgba(148, 163, 184, 0.5)";
-  ctx.font = "600 24px system-ui, -apple-system, Segoe UI, sans-serif";
-  ctx.fillText("Sledujte nás na Facebook a Instagrame", STORY_W / 2, footerY + 42);
+  ctx.fillText("swsko.sk", STORY_W / 2, footerY + 82);
+  ctx.fillStyle = "rgba(148, 163, 184, 0.55)";
+  ctx.font = "500 24px system-ui, -apple-system, Segoe UI, sans-serif";
+  ctx.fillText("Aktuálna poveternostná situácia na Slovensku", STORY_W / 2, footerY + 126);
   ctx.textAlign = "left";
 
   const blob = await new Promise<Blob>((resolve, reject) => {

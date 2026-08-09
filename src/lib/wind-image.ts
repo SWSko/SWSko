@@ -7,6 +7,7 @@ import {
   drawFooter,
   drawHeader,
   drawStatCard,
+  drawTitle,
   loadImage,
   PALETTE,
   type ReportImageResult,
@@ -29,7 +30,20 @@ export async function renderWindImage(gusts: WindGust[]): Promise<ReportImageRes
 
   drawHeader(ctx, logo, "Namerané nárazy vetra");
 
-  const mapBox = { x: 40, y: 140, w: W - 80, h: 620 };
+  const strongest = [...gusts].sort((a, b) => b.gust - a.gust)[0];
+  const strongestLevel = strongest ? windLevel(strongest.gust) : "none";
+  const strongestColor =
+    strongestLevel === "none" ? PALETTE.accent : WIND_LEVEL_COLOR[strongestLevel];
+  drawTitle(
+    ctx,
+    gusts.length ? "Silný vietor" : "Bez silného vetra",
+    strongest
+      ? `Najsilnejší náraz ${toKmh(strongest.gust)} km/h · ${strongest.name}`
+      : "Za poslednú hodinu bez výrazných nárazov",
+    strongestColor,
+  );
+
+  const mapBox = { x: 48, y: 196, w: W - 96, h: 620 };
   const project = await drawBaseMap(ctx, geo, mapBox, () => PALETTE.bgLight);
 
   for (const g of gusts) {
@@ -62,27 +76,26 @@ export async function renderWindImage(gusts: WindGust[]): Promise<ReportImageRes
     ctx.textBaseline = "alphabetic";
   }
 
-  let y = mapBox.y + mapBox.h + 40;
+  let y = mapBox.y + mapBox.h + 42;
   ctx.fillStyle = PALETTE.text;
-  ctx.font = "800 26px system-ui, -apple-system, Segoe UI, sans-serif";
+  ctx.font = "700 22px system-ui, -apple-system, Segoe UI, sans-serif";
   ctx.fillText(
     gusts.length
       ? `${gusts.length} staníc s nárazmi nad 54 km/h za poslednú hodinu`
       : "Za poslednú hodinu bez výrazných nárazov vetra",
-    40,
+    48,
     y,
   );
-  y += 38;
+  y += 26;
 
   const sorted = [...gusts].sort((a, b) => b.gust - a.gust).slice(0, 6);
-  const cardW = 360;
+  const cardW = 352;
   const cardH = 60;
   const gap = 16;
-  let cx = 40;
-  const cy = y;
+  let cx = 48;
   for (const [i, g] of sorted.entries()) {
-    if (cx + cardW > W - 40 && i > 0) {
-      cx = 40;
+    if (cx + cardW > W - 48 && i > 0) {
+      cx = 48;
       y += cardH + gap;
     }
     const level = windLevel(g.gust);

@@ -4,8 +4,10 @@ import {
   createCanvas,
   drawAtmosphericBackground,
   drawBaseMap,
+  drawChip,
   drawFooter,
   drawHeader,
+  drawTitle,
   loadImage,
   PALETTE,
   type ReportImageResult,
@@ -39,8 +41,14 @@ export async function renderLightningImage({
   ]);
 
   drawHeader(ctx, logo, "Búrkové bunky a smer pohybu");
+  drawTitle(
+    ctx,
+    cells.length ? "Búrky nad Slovenskom" : "Bez búrkovej aktivity",
+    `${strikes.length} výbojov za posledných ${windowMinutes} minút`,
+    STORM,
+  );
 
-  const mapBox = { x: 40, y: 140, w: W - 80, h: 620 };
+  const mapBox = { x: 48, y: 196, w: W - 96, h: 640 };
   const project = await drawBaseMap(ctx, geo, mapBox, () => PALETTE.bgLight);
 
   // búrkové bunky
@@ -94,28 +102,28 @@ export async function renderLightningImage({
   }
 
   // súhrn
-  let y = mapBox.y + mapBox.h + 44;
-  ctx.fillStyle = PALETTE.text;
-  ctx.font = "800 28px system-ui, -apple-system, Segoe UI, sans-serif";
-  ctx.fillText(
-    `${strikes.length} výbojov za posledných ${windowMinutes} minút · ${cells.length} ${
+  let y = mapBox.y + mapBox.h + 18;
+  drawChip(
+    ctx,
+    48,
+    y,
+    `${cells.length} ${
       cells.length === 1
         ? "búrková bunka"
         : cells.length >= 2 && cells.length <= 4
           ? "búrkové bunky"
           : "búrkových buniek"
     }`,
-    40,
-    y,
+    STORM,
   );
-  y += 40;
+  y += 92;
 
   ctx.font = "500 22px system-ui, -apple-system, Segoe UI, sans-serif";
   if (cells.length) {
-    for (const [i, cell] of cells.slice(0, 5).entries()) {
+    for (const [i, cell] of cells.slice(0, 4).entries()) {
       ctx.fillStyle = STORM;
       ctx.beginPath();
-      ctx.arc(52, y - 8, 8, 0, Math.PI * 2);
+      ctx.arc(56, y - 8, 7, 0, Math.PI * 2);
       ctx.fill();
       ctx.fillStyle = PALETTE.text;
       const dir =
@@ -124,14 +132,14 @@ export async function renderLightningImage({
           : "smer zatiaľ neurčený";
       ctx.fillText(
         `${i + 1}. ${cell.label ?? "neurčená oblasť"} · ${cell.count} výbojov · ${dir}`,
-        72,
+        76,
         y,
       );
-      y += 36;
+      y += 34;
     }
   } else {
     ctx.fillStyle = PALETTE.muted;
-    ctx.fillText("Momentálne nie sú nad Slovenskom zaznamenané búrkové bunky.", 40, y);
+    ctx.fillText("Momentálne nie sú nad Slovenskom zaznamenané búrkové bunky.", 48, y);
   }
 
   drawFooter(ctx, "Dáta: Blitzortung.org");
