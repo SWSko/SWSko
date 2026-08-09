@@ -1,0 +1,114 @@
+import { createServerFn } from "@tanstack/react-start";
+import { getRequest } from "@tanstack/react-start/server";
+import { z } from "zod";
+import { createServerSupabaseClient } from "./supabase-helpers";
+import { LIGHTNING_WINDOW_MS } from "./lightning-constants";
+import { WIND_WINDOW_MS } from "./wind-constants";
+import { OKRES_NEIGHBORS } from "./okres-neighbors";
+
+export type MyWeather = {
+  okres: string;
+  /** ťažisko okresu, aby si klient vedel nájsť najbližšiu stanicu */
+  center: { lat: number; lon: number } | null;
+  strikesHome: number;
+  strikesNear: number;
+  gust: { gust: number; station: string; measuredAt: string } | null;
+  reportCount: number;
+  lastReport: { typ: string; lokalita: string; createdAt: string } | null;
+};
+
+const inputSchema = z.object({ okres: z.string().trim().min(1).max(80) });
+
+/**
+ * Zhrnutie situácie v jednom okrese: blesky, nárazy vetra a aktívne hlásenia.
+ * Číta iba verejné dáta, žiadne osobné údaje sa nevracajú.
+ */
+export const getMyWeather = createServerFn({ method: "GET" })
+  .inputValidator((input: unknown) => inputSchema.parse(input))
+  .handler(async ({ data }): Promise<MyWeather> => {
+    const okres = data.okres;
+    const neighbors = OKRES_NEIGHBORS[okres] ?? [];
+    const supabase = createServerSupabaseClient();
+    const now = Date.now();
+
+    const [strikes, gusts, reports, center] = await Promise.all([
+      supabase
+        .from("lightning_strikes")
+        .select("okres")
+        .gte("struck_at", new Date(now - LIGHTNING_WINDOW_MS).toISOString())
+        .in("okres", [okres, ...neighbors])
+        .limit(3000),
+      supabase
+        .from("wind_gusts")
+        .select("station_name, gust, measured_at")
+        .gte("measured_at", new Date(now - WIND_WINDOW_MS).toISOString())
+        .eq("okres", okres)
+        .order("gust", { ascending: false })
+        .limit(1),
+      supabase
+        .from("reports")
+        .select("typ_javu, lokalita, created_at")
+        .gte("created_at", new Date(now - 45 * 60_000).toISOString())
+        .eq("okres", okres)
+        .order("created_at", { ascending: false })
+        .limit(50),
+      okresCenter(okres),
+    ]);
+
+    let strikesHome = 0;
+    let strikesNear = 0;
+    for (const row of strikes.data ?? []) {
+      if (row.okres === okres) strikesHome += 1;
+      else strikesNear += 1;
+    }
+
+    const gustRow = (gusts.data ?? [])[0];
+    const reportRows = reports.data ?? [];
+    const last = reportRows[0];
+
+    return {
+      okres,
+      center,
+      strikesHome,
+      strikesNear,
+      gust: gustRow
+        ? {
+            gust: Number(gustRow.gust),
+            station: gustRow.station_name,
+            measuredAt: gustRow.measured_at,
+          }
+        : null,
+      reportCount: reportRows.length,
+      lastReport: last
+        ? { typ: last.typ_javu, lokalita: last.lokalita, createdAt: last.created_at }
+        : null,
+    };
+  });
+
+/** Ťažisko okresu z hraníc okresov (načítané a cachované na serveri). */
+async function okresCenter(okres: string): Promise<{ lat: number; lon: number } | null> {
+  try {
+    const { loadDistricts } = await import("./lightning.server");
+    const origin = new URL(getRequest().url).origin;
+    const features = await loadDistricts(origin);
+    const f = features.find((x) => x.properties?.name === okres);
+    if (!f?.geometry) return null;
+    const rings =
+      f.geometry.type === "Polygon"
+        ? [(f.geometry.coordinates as number[][][])[0]]
+        : (f.geometry.coordinates as number[][][][]).map((p) => p[0]);
+    let lat = 0;
+    let lon = 0;
+    let n = 0;
+    for (const ring of rings) {
+      for (const [x, y] of ring) {
+        lon += x;
+        lat += y;
+        n += 1;
+      }
+    }
+    return n ? { lat: lat / n, lon: lon / n } : null;
+  } catch {
+    return null;
+  }
+}
