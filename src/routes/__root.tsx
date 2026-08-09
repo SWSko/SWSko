@@ -446,6 +446,11 @@ function SiteFooter() {
               </Link>
             </li>
             <li>
+              <Link to="/archiv" className="hover:text-foreground">
+                Archív hlásení
+              </Link>
+            </li>
+            <li>
               <Link to="/aktuality" className="hover:text-foreground">
                 Aktuality
               </Link>
