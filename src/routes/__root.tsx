@@ -234,19 +234,19 @@ function SiteHeader() {
 
   return (
     <header className="sticky top-0 z-[2000] border-b border-border/60 bg-background">
-      <div className="mx-auto flex h-16 w-full max-w-7xl items-center justify-between px-4 sm:px-6">
+      <div className="mx-auto flex h-16 w-full max-w-[1600px] items-center justify-between px-4 sm:px-6">
         <Link to="/" className="group flex shrink-0 items-center gap-2">
           <img
             src={logoAsset.url}
             alt="Severe Weather Slovakia"
             className="h-9 w-auto shrink-0"
           />
-          <span className="whitespace-nowrap text-sm font-bold tracking-tight xl:hidden">
+          <span className="whitespace-nowrap text-sm font-bold tracking-tight 2xl:hidden">
             Severe Weather Slovakia
           </span>
         </Link>
 
-        <nav className="hidden min-w-0 flex-1 flex-nowrap items-center justify-end gap-0.5 xl:flex">
+        <nav className="hidden min-w-0 flex-1 flex-nowrap items-center justify-end gap-0.5 2xl:flex">
           {NAV_LINKS.map((l) => (
             <Link
               key={l.to}
@@ -325,7 +325,7 @@ function SiteHeader() {
           )}
         </nav>
 
-        <div className="flex items-center gap-1 xl:hidden">
+        <div className="flex items-center gap-1 2xl:hidden">
           <Link
             to="/hladanie"
             search={{ q: "" }}
@@ -348,7 +348,7 @@ function SiteHeader() {
       </div>
 
       {open && (
-        <nav className="fixed inset-x-0 bottom-0 top-16 z-[2000] overflow-y-auto border-t border-border/60 bg-background xl:hidden">
+        <nav className="fixed inset-x-0 bottom-0 top-16 z-[2000] overflow-y-auto border-t border-border/60 bg-background 2xl:hidden">
           <div className="mx-auto flex min-h-full w-full max-w-7xl flex-col gap-1 bg-background px-4 py-3">
             {NAV_LINKS.map((l) => (
               <Link
