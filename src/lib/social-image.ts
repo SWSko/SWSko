@@ -25,7 +25,7 @@ export async function toStoryImage(
   if (!ctx) throw new Error("Canvas nie je dostupný.");
 
   // pozadie so siluetou oblakov
-  drawCloudScape(ctx, STORY_W, STORY_H);
+  await drawCloudScape(ctx, STORY_W, STORY_H);
 
   // hlavná grafika na plnú šírku (obsahuje logo, titulok, mapu aj legendu)
   const size = STORY_W;

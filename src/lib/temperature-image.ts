@@ -35,7 +35,7 @@ export async function renderTemperatureImage(
   extremes: DailyExtremes | null,
 ): Promise<ReportImageResult> {
   const { canvas, ctx } = createCanvas();
-  drawAtmosphericBackground(ctx);
+  await drawAtmosphericBackground(ctx);
 
   const [logo, geo] = await Promise.all([
     loadImage(logoAsset.url),
@@ -107,18 +107,6 @@ export async function renderTemperatureImage(
     ctx.fillText(label, px, py + 1);
     ctx.textAlign = "left";
     ctx.textBaseline = "alphabetic";
-  }
-
-  // menšie body pre stanice bez popisku, nech je pokrytie kompletné
-  for (const s of withCoords) {
-    const [px, py] = project(s.lon as number, s.lat as number);
-    if (placed.some((p) => Math.abs(p.x - px) < 2 && Math.abs(p.y - py) < 2)) continue;
-    ctx.beginPath();
-    ctx.arc(px, py, 3.5, 0, Math.PI * 2);
-    ctx.fillStyle = tempColor(s.temp);
-    ctx.globalAlpha = 0.85;
-    ctx.fill();
-    ctx.globalAlpha = 1;
   }
 
   const y = mapBox.y + mapBox.h + 40;
