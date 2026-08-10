@@ -5,6 +5,8 @@ import { updateDailyExtremes } from "@/lib/temp-extremes.server";
 const MAX_DAYS_BACK = 31;
 /** Deň považujeme za dokončený, keď má spracovaných aspoň toľko súborov. */
 const COMPLETE_FILES = 140;
+/** Maximálny počet stiahnutých súborov v jednom behu (limit externých volaní). */
+const MAX_FILES_PER_RUN = 450;
 
 /**
  * Dopočíta denné extrémy pre najnovší nedokončený minulý deň.
@@ -13,7 +15,7 @@ const COMPLETE_FILES = 140;
  */
 export async function backfillDailyExtremes(
   supabase: SupabaseClient,
-): Promise<{ day: string | null; processed: number; remaining: number }> {
+): Promise<{ days: string[]; processed: number; remaining: number }> {
   const { data: rows } = await supabase
     .from("daily_temp_extremes")
     .select("day, processed_files");
@@ -23,7 +25,12 @@ export async function backfillDailyExtremes(
     doneCount.set(r.day as string, ((r.processed_files as string[] | null) ?? []).length);
   }
 
+  const days: string[] = [];
+  let processed = 0;
+  let remaining = 0;
+
   for (let offset = -1; offset >= -MAX_DAYS_BACK; offset--) {
+    if (processed >= MAX_FILES_PER_RUN) break;
     const iso = new Intl.DateTimeFormat("en-CA", {
       timeZone: "Europe/Bratislava",
       year: "numeric",
@@ -31,9 +38,22 @@ export async function backfillDailyExtremes(
       day: "2-digit",
     }).format(new Date(Date.now() + offset * 86_400_000));
     if ((doneCount.get(iso) ?? 0) >= COMPLETE_FILES) continue;
-    const result = await updateDailyExtremes(supabase, offset);
-    if (result.processed === 0 && result.remaining === 0) continue; // deň už nie je v archíve
-    return result;
+
+    // Deň dokončíme po častiach v rámci jedného behu, kým je rozpočet volaní.
+    let guard = 0;
+    for (;;) {
+      const result = await updateDailyExtremes(supabase, offset);
+      if (result.processed === 0) {
+        remaining += result.remaining;
+        break; // deň už nie je v archíve alebo je hotový
+      }
+      processed += result.processed;
+      if (!days.includes(iso)) days.push(iso);
+      remaining = result.remaining;
+      if (result.remaining === 0) break;
+      if (processed >= MAX_FILES_PER_RUN || ++guard > 10) break;
+    }
   }
-  return { day: null, processed: 0, remaining: 0 };
+
+  return { days, processed, remaining };
 }
