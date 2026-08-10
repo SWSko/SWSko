@@ -50,6 +50,7 @@ import { Route as AuthenticatedAdminEncyklopediaIndexRouteImport } from './route
 import { Route as AuthenticatedAdminArticlesIndexRouteImport } from './routes/_authenticated/admin.articles.index'
 import { Route as ApiPublicHooksWindPollRouteImport } from './routes/api/public/hooks/wind-poll'
 import { Route as ApiPublicHooksTempExtremesPollRouteImport } from './routes/api/public/hooks/temp-extremes-poll'
+import { Route as ApiPublicHooksTempExtremesBackfillRouteImport } from './routes/api/public/hooks/temp-extremes-backfill'
 import { Route as ApiPublicHooksStationHistoryPollRouteImport } from './routes/api/public/hooks/station-history-poll'
 import { Route as ApiPublicHooksLightningPollRouteImport } from './routes/api/public/hooks/lightning-poll'
 import { Route as AuthenticatedAdminPredpovedeIdRouteImport } from './routes/_authenticated/admin.predpovede.$id'
@@ -264,6 +265,12 @@ const ApiPublicHooksTempExtremesPollRoute =
     path: '/api/public/hooks/temp-extremes-poll',
     getParentRoute: () => rootRouteImport,
   } as any)
+const ApiPublicHooksTempExtremesBackfillRoute =
+  ApiPublicHooksTempExtremesBackfillRouteImport.update({
+    id: '/api/public/hooks/temp-extremes-backfill',
+    path: '/api/public/hooks/temp-extremes-backfill',
+    getParentRoute: () => rootRouteImport,
+  } as any)
 const ApiPublicHooksStationHistoryPollRoute =
   ApiPublicHooksStationHistoryPollRouteImport.update({
     id: '/api/public/hooks/station-history-poll',
@@ -336,6 +343,7 @@ export interface FileRoutesByFullPath {
   '/admin/predpovede/$id': typeof AuthenticatedAdminPredpovedeIdRoute
   '/api/public/hooks/lightning-poll': typeof ApiPublicHooksLightningPollRoute
   '/api/public/hooks/station-history-poll': typeof ApiPublicHooksStationHistoryPollRoute
+  '/api/public/hooks/temp-extremes-backfill': typeof ApiPublicHooksTempExtremesBackfillRoute
   '/api/public/hooks/temp-extremes-poll': typeof ApiPublicHooksTempExtremesPollRoute
   '/api/public/hooks/wind-poll': typeof ApiPublicHooksWindPollRoute
   '/admin/articles/': typeof AuthenticatedAdminArticlesIndexRoute
@@ -378,6 +386,7 @@ export interface FileRoutesByTo {
   '/admin/predpovede/$id': typeof AuthenticatedAdminPredpovedeIdRoute
   '/api/public/hooks/lightning-poll': typeof ApiPublicHooksLightningPollRoute
   '/api/public/hooks/station-history-poll': typeof ApiPublicHooksStationHistoryPollRoute
+  '/api/public/hooks/temp-extremes-backfill': typeof ApiPublicHooksTempExtremesBackfillRoute
   '/api/public/hooks/temp-extremes-poll': typeof ApiPublicHooksTempExtremesPollRoute
   '/api/public/hooks/wind-poll': typeof ApiPublicHooksWindPollRoute
   '/admin/articles': typeof AuthenticatedAdminArticlesIndexRoute
@@ -427,6 +436,7 @@ export interface FileRoutesById {
   '/_authenticated/admin/predpovede/$id': typeof AuthenticatedAdminPredpovedeIdRoute
   '/api/public/hooks/lightning-poll': typeof ApiPublicHooksLightningPollRoute
   '/api/public/hooks/station-history-poll': typeof ApiPublicHooksStationHistoryPollRoute
+  '/api/public/hooks/temp-extremes-backfill': typeof ApiPublicHooksTempExtremesBackfillRoute
   '/api/public/hooks/temp-extremes-poll': typeof ApiPublicHooksTempExtremesPollRoute
   '/api/public/hooks/wind-poll': typeof ApiPublicHooksWindPollRoute
   '/_authenticated/admin/articles/': typeof AuthenticatedAdminArticlesIndexRoute
@@ -476,6 +486,7 @@ export interface FileRouteTypes {
     | '/admin/predpovede/$id'
     | '/api/public/hooks/lightning-poll'
     | '/api/public/hooks/station-history-poll'
+    | '/api/public/hooks/temp-extremes-backfill'
     | '/api/public/hooks/temp-extremes-poll'
     | '/api/public/hooks/wind-poll'
     | '/admin/articles/'
@@ -518,6 +529,7 @@ export interface FileRouteTypes {
     | '/admin/predpovede/$id'
     | '/api/public/hooks/lightning-poll'
     | '/api/public/hooks/station-history-poll'
+    | '/api/public/hooks/temp-extremes-backfill'
     | '/api/public/hooks/temp-extremes-poll'
     | '/api/public/hooks/wind-poll'
     | '/admin/articles'
@@ -566,6 +578,7 @@ export interface FileRouteTypes {
     | '/_authenticated/admin/predpovede/$id'
     | '/api/public/hooks/lightning-poll'
     | '/api/public/hooks/station-history-poll'
+    | '/api/public/hooks/temp-extremes-backfill'
     | '/api/public/hooks/temp-extremes-poll'
     | '/api/public/hooks/wind-poll'
     | '/_authenticated/admin/articles/'
@@ -600,6 +613,7 @@ export interface RootRouteChildren {
   ApiPublicVersionRoute: typeof ApiPublicVersionRoute
   ApiPublicHooksLightningPollRoute: typeof ApiPublicHooksLightningPollRoute
   ApiPublicHooksStationHistoryPollRoute: typeof ApiPublicHooksStationHistoryPollRoute
+  ApiPublicHooksTempExtremesBackfillRoute: typeof ApiPublicHooksTempExtremesBackfillRoute
   ApiPublicHooksTempExtremesPollRoute: typeof ApiPublicHooksTempExtremesPollRoute
   ApiPublicHooksWindPollRoute: typeof ApiPublicHooksWindPollRoute
 }
@@ -893,6 +907,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof ApiPublicHooksTempExtremesPollRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/api/public/hooks/temp-extremes-backfill': {
+      id: '/api/public/hooks/temp-extremes-backfill'
+      path: '/api/public/hooks/temp-extremes-backfill'
+      fullPath: '/api/public/hooks/temp-extremes-backfill'
+      preLoaderRoute: typeof ApiPublicHooksTempExtremesBackfillRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/api/public/hooks/station-history-poll': {
       id: '/api/public/hooks/station-history-poll'
       path: '/api/public/hooks/station-history-poll'
@@ -1055,6 +1076,8 @@ const rootRouteChildren: RootRouteChildren = {
   ApiPublicVersionRoute: ApiPublicVersionRoute,
   ApiPublicHooksLightningPollRoute: ApiPublicHooksLightningPollRoute,
   ApiPublicHooksStationHistoryPollRoute: ApiPublicHooksStationHistoryPollRoute,
+  ApiPublicHooksTempExtremesBackfillRoute:
+    ApiPublicHooksTempExtremesBackfillRoute,
   ApiPublicHooksTempExtremesPollRoute: ApiPublicHooksTempExtremesPollRoute,
   ApiPublicHooksWindPollRoute: ApiPublicHooksWindPollRoute,
 }

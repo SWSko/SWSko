@@ -39,8 +39,9 @@ type Extreme = { name: string; temp: number; time: string };
  */
 export async function updateDailyExtremes(
   supabase: SupabaseClient,
+  dayOffset = 0,
 ): Promise<{ day: string; processed: number; remaining: number }> {
-  const { folder, iso } = skDay(0);
+  const { folder, iso } = skDay(dayOffset);
 
   const { data: row } = await supabase
     .from("daily_temp_extremes")
