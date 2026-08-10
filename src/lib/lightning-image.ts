@@ -49,7 +49,7 @@ export async function renderLightningImage({
   );
 
   const mapBox = { x: 48, y: 196, w: W - 96, h: 640 };
-  const project = await drawBaseMap(ctx, geo, mapBox, () => PALETTE.bgLight);
+  const project = await drawBaseMap(ctx, geo, mapBox, () => PALETTE.land);
 
   // búrkové bunky
   cells.forEach((cell, idx) => {

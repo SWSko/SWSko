@@ -16,6 +16,7 @@ export const PALETTE = {
   bg: "#070b14",
   bgMid: "#0b1220",
   bgLight: "#111c2e",
+  land: "#2b3d59",
   cloud: "#0f172a",
   cloudLight: "#162032",
   panel: "rgba(15, 23, 42, 0.52)",
@@ -328,8 +329,15 @@ export function drawFooter(ctx: CanvasRenderingContext2D, rightText: string) {
   ctx.fillStyle = PALETTE.subtle;
   ctx.font = "600 17px system-ui, -apple-system, Segoe UI, sans-serif";
   ctx.textBaseline = "alphabetic";
-  ctx.fillText("swsko.sk  ·  info@swsko.sk", 48, H - 40);
+  ctx.fillText("swsko.sk  ·  info@swsko.sk", 48, H - 46);
+  ctx.font = "500 14px system-ui, -apple-system, Segoe UI, sans-serif";
+  ctx.fillText(
+    "Facebook: Severe Weather Slovakia  ·  Instagram: @severe_weather_slovakia",
+    48,
+    H - 24,
+  );
   ctx.textAlign = "right";
+  ctx.font = "600 17px system-ui, -apple-system, Segoe UI, sans-serif";
   ctx.fillText(rightText, W - 48, H - 40);
   ctx.textAlign = "left";
 }

@@ -44,7 +44,7 @@ export async function renderWindImage(gusts: WindGust[]): Promise<ReportImageRes
   );
 
   const mapBox = { x: 48, y: 196, w: W - 96, h: 620 };
-  const project = await drawBaseMap(ctx, geo, mapBox, () => PALETTE.bgLight);
+  const project = await drawBaseMap(ctx, geo, mapBox, () => PALETTE.land);
 
   for (const g of gusts) {
     const level = windLevel(g.gust);
