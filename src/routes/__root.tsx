@@ -432,7 +432,7 @@ function SiteHeader() {
           )}
         </nav>
 
-        <div className="flex items-center gap-1 2xl:hidden">
+        <div className="flex items-center gap-1 lg:hidden">
           <Link
             to="/hladanie"
             search={{ q: "" }}
@@ -455,23 +455,9 @@ function SiteHeader() {
       </div>
 
       {open && (
-        <nav className="fixed inset-x-0 bottom-0 top-16 z-[2000] overflow-y-auto border-t border-border/60 bg-background 2xl:hidden">
+        <nav className="fixed inset-x-0 bottom-0 top-16 z-[2000] overflow-y-auto border-t border-border/60 bg-background lg:hidden">
           <div className="mx-auto flex min-h-full w-full max-w-7xl flex-col gap-1 bg-background px-4 py-3">
-            {NAV_LINKS.map((l) => (
-              <Link
-                key={l.to}
-                to={l.to}
-                activeOptions={{ exact: l.to === "/" }}
-                onClick={() => setOpen(false)}
-                activeProps={{ className: "text-primary bg-accent/60" }}
-                inactiveProps={{
-                  className: "text-muted-foreground hover:text-foreground",
-                }}
-                className="rounded-md px-3 py-2 text-sm font-medium"
-              >
-                {l.label}
-              </Link>
-            ))}
+            <MobileNav onNavigate={() => setOpen(false)} />
             {email ? (
               <>
                 {isStaff && (
