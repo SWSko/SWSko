@@ -5,6 +5,7 @@ import HomeMyWeather from "@/components/HomeMyWeather";
 import TempExtremes from "@/components/TempExtremes";
 import HomeFavoriteStations from "@/components/HomeFavoriteStations";
 import HomeReportsMap from "@/components/HomeReportsMap";
+import HomeSkyToday from "@/components/HomeSkyToday";
 import { listActiveFlashNews } from "@/lib/flash-news.functions";
 import { getSkDailyExtremes, getSkObservations } from "@/lib/observations.functions";
 
@@ -105,6 +106,7 @@ function Home() {
       <HomeFavoriteStations />
       <HomeReportsMap />
       <TempExtremes />
+      <HomeSkyToday />
     </>
   );
 }
