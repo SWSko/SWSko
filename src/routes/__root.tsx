@@ -452,6 +452,11 @@ function SiteFooter() {
               </Link>
             </li>
             <li>
+              <Link to="/obloha" className="hover:text-foreground">
+                Obloha
+              </Link>
+            </li>
+            <li>
               <Link to="/aktuality" className="hover:text-foreground">
                 Aktuality
               </Link>
