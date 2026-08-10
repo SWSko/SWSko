@@ -1,5 +1,5 @@
 import { useEffect, useMemo, useState } from "react";
-import { MapContainer, GeoJSON, CircleMarker, Tooltip, useMap } from "react-leaflet";
+import { MapContainer, GeoJSON, CircleMarker, Popup, Tooltip, useMap } from "react-leaflet";
 import L from "leaflet";
 import "leaflet/dist/leaflet.css";
 import type { FeatureCollection } from "geojson";
@@ -208,9 +208,12 @@ export default function StationDayExtremesMap() {
                   <Tooltip direction="top" offset={[0, -4]} permanent className="sws-temp-label">
                     <span style={{ color: tempColor(t), fontWeight: 800 }}>{t.toFixed(1)}°</span>
                   </Tooltip>
-                  <Tooltip direction="bottom" offset={[0, 6]} sticky>
-                    {s.name} · {t.toFixed(1)} °C · {timeLabel(time)}
-                  </Tooltip>
+                  <Popup>
+                    <strong>{s.name}</strong>
+                    <br />
+                    {mode === "max" ? "Denné maximum" : "Nočné minimum"}: {t.toFixed(1)} °C ·{" "}
+                    {timeLabel(time)}
+                  </Popup>
                 </CircleMarker>
               );
             })}
