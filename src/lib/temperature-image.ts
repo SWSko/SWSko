@@ -67,11 +67,13 @@ export async function renderTemperatureImage(
   const mapBox = { x: 48, y: 196, w: W - 96, h: 640 };
   const project = await drawBaseMap(ctx, geo, mapBox, () => "#2b3d59");
 
-  // vykreslíme popisky bez prekrytia — prioritne najteplejšie a najchladnejšie stanice
-  const priority = [...withCoords].sort(
-    (a, b) =>
-      Math.max(Math.abs(b.temp - 15), 0) - Math.max(Math.abs(a.temp - 15), 0) || b.temp - a.temp,
-  );
+  // vykreslíme popisky bez prekrytia — najteplejšia a najchladnejšia stanica majú vždy prednosť,
+  // aby sedeli s hodnotami v kartách pod mapou
+  const median = sorted.length ? sorted[Math.floor(sorted.length / 2)].temp : 15;
+  const rest = withCoords
+    .filter((s) => s !== hottest && s !== coldest)
+    .sort((a, b) => Math.abs(b.temp - median) - Math.abs(a.temp - median) || b.temp - a.temp);
+  const priority = [hottest, coldest, ...rest].filter(Boolean) as StationReading[];
   const placed: Array<{ x: number; y: number }> = [];
 
   for (const s of priority) {
