@@ -203,20 +203,133 @@ function RootComponent() {
   );
 }
 
-const NAV_LINKS = [
-  { to: "/", label: "Domov" },
-  { to: "/pocasie", label: "Aktuálne teploty" },
-  { to: "/predpovede", label: "Predpovede" },
-  { to: "/radar", label: "Radar" },
-  { to: "/blesky", label: "Blesky" },
-  { to: "/vietor", label: "Vietor" },
-  { to: "/obloha", label: "Obloha" },
-  { to: "/hlasenia", label: "Hlásenia" },
-  { to: "/aktuality", label: "Aktuality" },
-  { to: "/encyklopedia", label: "SWSkopédia" },
-  { to: "/diskusia", label: "Diskusia" },
-  { to: "/navod", label: "Návod" },
-] as const;
+type NavItem = { to: string; label: string; desc: string };
+type NavEntry =
+  | { kind: "link"; to: string; label: string }
+  | { kind: "group"; label: string; items: NavItem[] };
+
+const NAV: NavEntry[] = [
+  { kind: "link", to: "/", label: "Domov" },
+  {
+    kind: "group",
+    label: "Počasie",
+    items: [
+      { to: "/pocasie", label: "Aktuálne teploty", desc: "Merania staníc a historické záznamy" },
+      { to: "/predpovede", label: "Predpovede", desc: "Aktuálna predpoveď od našich autorov" },
+    ],
+  },
+  {
+    kind: "group",
+    label: "Mapy",
+    items: [
+      { to: "/radar", label: "Radar", desc: "Zrážky, oblačnosť a vietor v reálnom čase" },
+      { to: "/blesky", label: "Blesky", desc: "Živá detekcia bleskov a smer búrok" },
+      { to: "/vietor", label: "Vietor", desc: "Nárazy vetra na Slovensku" },
+      { to: "/hlasenia", label: "Hlásenia", desc: "Javy nahlásené komunitou" },
+    ],
+  },
+  { kind: "link", to: "/obloha", label: "Obloha" },
+  {
+    kind: "group",
+    label: "Komunita",
+    items: [
+      { to: "/aktuality", label: "Aktuality", desc: "Články a novinky" },
+      { to: "/encyklopedia", label: "SWSkopédia", desc: "Encyklopédia poveternostných javov" },
+      { to: "/diskusia", label: "Diskusia", desc: "Fórum používateľov" },
+      { to: "/navod", label: "Návod", desc: "Ako stránku používať" },
+    ],
+  },
+];
+
+const linkClass =
+  "whitespace-nowrap rounded-md px-2.5 py-2 text-sm font-medium transition-colors hover:bg-accent/40";
+
+function DesktopNav({ pathname }: { pathname: string }) {
+  return (
+    <>
+      {NAV.map((entry) =>
+        entry.kind === "link" ? (
+          <Link
+            key={entry.to}
+            to={entry.to}
+            activeOptions={{ exact: entry.to === "/" }}
+            activeProps={{ className: "text-primary bg-accent/60" }}
+            inactiveProps={{ className: "text-muted-foreground hover:text-foreground" }}
+            className={linkClass}
+          >
+            {entry.label}
+          </Link>
+        ) : (
+          <DropdownMenu key={entry.label}>
+            <DropdownMenuTrigger
+              className={`${linkClass} inline-flex items-center gap-1 outline-none ${
+                entry.items.some((i) => pathname.startsWith(i.to))
+                  ? "bg-accent/60 text-primary"
+                  : "text-muted-foreground hover:text-foreground"
+              }`}
+            >
+              {entry.label}
+              <ChevronDown className="h-3.5 w-3.5" />
+            </DropdownMenuTrigger>
+            <DropdownMenuContent
+              align="start"
+              className="z-[2100] w-72 border-border/60 bg-card/95 backdrop-blur"
+            >
+              {entry.items.map((item) => (
+                <DropdownMenuItem key={item.to} asChild className="cursor-pointer">
+                  <Link to={item.to} className="flex flex-col items-start gap-0.5 py-2">
+                    <span className="text-sm font-medium text-foreground">{item.label}</span>
+                    <span className="text-xs text-muted-foreground">{item.desc}</span>
+                  </Link>
+                </DropdownMenuItem>
+              ))}
+            </DropdownMenuContent>
+          </DropdownMenu>
+        ),
+      )}
+    </>
+  );
+}
+
+function MobileNav({ onNavigate }: { onNavigate: () => void }) {
+  return (
+    <>
+      {NAV.map((entry) =>
+        entry.kind === "link" ? (
+          <Link
+            key={entry.to}
+            to={entry.to}
+            activeOptions={{ exact: entry.to === "/" }}
+            onClick={onNavigate}
+            activeProps={{ className: "text-primary bg-accent/60" }}
+            inactiveProps={{ className: "text-muted-foreground hover:text-foreground" }}
+            className="rounded-md px-3 py-2 text-sm font-medium"
+          >
+            {entry.label}
+          </Link>
+        ) : (
+          <div key={entry.label} className="mt-2">
+            <p className="px-3 pb-1 text-[11px] font-semibold uppercase tracking-wider text-muted-foreground/70">
+              {entry.label}
+            </p>
+            {entry.items.map((item) => (
+              <Link
+                key={item.to}
+                to={item.to}
+                onClick={onNavigate}
+                activeProps={{ className: "text-primary bg-accent/60" }}
+                inactiveProps={{ className: "text-muted-foreground hover:text-foreground" }}
+                className="block rounded-md px-3 py-2 text-sm font-medium"
+              >
+                {item.label}
+              </Link>
+            ))}
+          </div>
+        ),
+      )}
+    </>
+  );
+}
 
 function SiteHeader() {
   const [open, setOpen] = useState(false);
