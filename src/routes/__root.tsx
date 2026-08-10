@@ -4,6 +4,7 @@ import {
   Link,
   createRootRouteWithContext,
   useRouter,
+  useRouterState,
   HeadContent,
   Scripts,
 } from "@tanstack/react-router";
@@ -11,7 +12,7 @@ import { useEffect, useState, type ReactNode } from "react";
 
 import appCss from "../styles.css?url";
 import { reportLovableError } from "../lib/lovable-error-reporting";
-import { Menu, LogOut, UserCircle2, Search } from "lucide-react";
+import { Menu, LogOut, UserCircle2, Search, ChevronDown } from "lucide-react";
 import { ShieldCheck } from "lucide-react";
 import logoAsset from "@/assets/logo.png.asset.json";
 import { Toaster } from "sonner";
@@ -20,6 +21,12 @@ import { NotificationBell } from "@/components/NotificationBell";
 import { CookieBanner } from "@/components/CookieBanner";
 import { UpdateChecker, ForceRefreshButton } from "@/components/UpdateChecker";
 import { useIsStaff } from "@/hooks/useIsStaff";
+import {
+  DropdownMenu,
+  DropdownMenuContent,
+  DropdownMenuItem,
+  DropdownMenuTrigger,
+} from "@/components/ui/dropdown-menu";
 
 function NotFoundComponent() {
   return (
