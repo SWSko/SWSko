@@ -258,7 +258,7 @@ function SiteHeader() {
               inactiveProps={{
                 className: "text-muted-foreground hover:text-foreground",
               }}
-              className="whitespace-nowrap rounded-md px-2 py-2 text-[13px] font-medium transition-colors hover:bg-accent/40 xl:px-2.5 xl:text-sm"
+              className="whitespace-nowrap rounded-md px-1.5 py-2 text-[13px] font-medium transition-colors hover:bg-accent/40 2xl:px-2.5 2xl:text-sm"
             >
               {l.label}
             </Link>
@@ -278,26 +278,29 @@ function SiteHeader() {
               {isStaff && (
                 <Link
                   to="/admin"
-                  className="inline-flex items-center gap-1.5 whitespace-nowrap rounded-md px-2 py-2 text-[13px] font-medium text-primary transition-colors hover:bg-accent/40 xl:text-sm"
+                  title="Admin"
+                  className="inline-flex items-center gap-1.5 whitespace-nowrap rounded-md px-2 py-2 text-[13px] font-medium text-primary transition-colors hover:bg-accent/40 2xl:text-sm"
                 >
                   <ShieldCheck className="h-4 w-4" />
-                  Admin
+                  <span className="hidden 2xl:inline">Admin</span>
                 </Link>
               )}
               <Link
                 to="/profil"
-                className="inline-flex items-center gap-1.5 whitespace-nowrap rounded-md px-2 py-2 text-[13px] font-medium text-muted-foreground transition-colors hover:bg-accent/40 hover:text-foreground xl:text-sm"
+                title="Profil"
+                className="inline-flex items-center gap-1.5 whitespace-nowrap rounded-md px-2 py-2 text-[13px] font-medium text-muted-foreground transition-colors hover:bg-accent/40 hover:text-foreground 2xl:text-sm"
               >
                 <UserCircle2 className="h-4 w-4" />
-                Profil
+                <span className="hidden 2xl:inline">Profil</span>
               </Link>
               <button
                 type="button"
                 onClick={handleSignOut}
-                className="inline-flex items-center gap-1.5 whitespace-nowrap rounded-md px-2 py-2 text-[13px] font-medium text-muted-foreground transition-colors hover:bg-accent/40 hover:text-foreground xl:text-sm"
+                title="Odhlásiť"
+                className="inline-flex items-center gap-1.5 whitespace-nowrap rounded-md px-2 py-2 text-[13px] font-medium text-muted-foreground transition-colors hover:bg-accent/40 hover:text-foreground 2xl:text-sm"
               >
                 <LogOut className="h-4 w-4" />
-                Odhlásiť
+                <span className="hidden 2xl:inline">Odhlásiť</span>
               </button>
             </div>
           ) : (
