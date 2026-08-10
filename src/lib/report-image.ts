@@ -2,6 +2,7 @@ import type { Feature, FeatureCollection, Position } from "geojson";
 import type { Report } from "@/lib/reports.functions";
 import { styleForJav } from "@/lib/jav-style";
 import logoAsset from "@/assets/logo.png.asset.json";
+import cloudBg from "@/assets/cloud-bg.jpg";
 
 const W = 1200;
 const H = 1200;
@@ -149,15 +150,21 @@ export function createCanvas(): {
   return { canvas, ctx };
 }
 
-export function drawAtmosphericBackground(ctx: CanvasRenderingContext2D) {
-  drawCloudScape(ctx, W, H);
+export async function drawAtmosphericBackground(ctx: CanvasRenderingContext2D) {
+  await drawCloudScape(ctx, W, H);
+}
+
+let cloudPhotoPromise: Promise<HTMLImageElement | null> | null = null;
+function loadCloudPhoto() {
+  cloudPhotoPromise ??= loadImage(cloudBg);
+  return cloudPhotoPromise;
 }
 
 /**
  * Silueta oblakov: vrstvy prekrývajúcich sa kupovitých tvarov s mäkkým
  * presvetlením zhora. Kreslí sa deterministicky, aby export vyzeral vždy rovnako.
  */
-export function drawCloudScape(ctx: CanvasRenderingContext2D, w: number, h: number) {
+export async function drawCloudScape(ctx: CanvasRenderingContext2D, w: number, h: number) {
   const base = ctx.createLinearGradient(0, 0, 0, h);
   base.addColorStop(0, "#0d1626");
   base.addColorStop(0.35, "#0a1120");
@@ -165,23 +172,24 @@ export function drawCloudScape(ctx: CanvasRenderingContext2D, w: number, h: numb
   ctx.fillStyle = base;
   ctx.fillRect(0, 0, w, h);
 
-  // jemné presvetlenie zhora (svetlo búrky)
-  const flash = ctx.createRadialGradient(w * 0.62, -h * 0.12, 0, w * 0.62, -h * 0.12, h * 0.75);
-  flash.addColorStop(0, "rgba(93, 173, 226, 0.22)");
-  flash.addColorStop(0.5, "rgba(56, 106, 158, 0.08)");
-  flash.addColorStop(1, "rgba(0,0,0,0)");
-  ctx.fillStyle = flash;
-  ctx.fillRect(0, 0, w, h);
+  // reálna fotografia búrkových oblakov ako pozadie (cover fit)
+  const photo = await loadCloudPhoto();
+  if (photo) {
+    const scale = Math.max(w / photo.width, h / photo.height);
+    const dw = photo.width * scale;
+    const dh = photo.height * scale;
+    ctx.save();
+    ctx.globalAlpha = 0.95;
+    ctx.drawImage(photo, (w - dw) / 2, (h - dh) / 2, dw, dh);
+    ctx.restore();
 
-  // vrstvy kupovitých siluet
-  const layers = [
-    { y: h * 0.18, scale: 1.5, color: "rgba(30, 48, 76, 0.55)", seed: 1 },
-    { y: h * 0.32, scale: 1.15, color: "rgba(20, 33, 54, 0.7)", seed: 4 },
-    { y: h * 0.76, scale: 1.3, color: "rgba(16, 27, 45, 0.8)", seed: 7 },
-    { y: h * 0.94, scale: 1.7, color: "rgba(8, 14, 25, 0.9)", seed: 11 },
-  ];
-  for (const layer of layers) {
-    drawCloudBand(ctx, w, layer.y, layer.scale, layer.color, layer.seed);
+    // stmavenie + modrý nádych, aby text a mapa zostali čitateľné
+    const tint = ctx.createLinearGradient(0, 0, 0, h);
+    tint.addColorStop(0, "rgba(7, 15, 30, 0.62)");
+    tint.addColorStop(0.5, "rgba(6, 12, 24, 0.72)");
+    tint.addColorStop(1, "rgba(4, 7, 13, 0.86)");
+    ctx.fillStyle = tint;
+    ctx.fillRect(0, 0, w, h);
   }
 
   // vinětácia po okrajoch
@@ -190,38 +198,6 @@ export function drawCloudScape(ctx: CanvasRenderingContext2D, w: number, h: numb
   vign.addColorStop(1, "rgba(0,0,0,0.55)");
   ctx.fillStyle = vign;
   ctx.fillRect(0, 0, w, h);
-}
-
-function drawCloudBand(
-  ctx: CanvasRenderingContext2D,
-  w: number,
-  baseY: number,
-  scale: number,
-  color: string,
-  seed: number,
-) {
-  const rnd = (i: number) => {
-    const x = Math.sin(seed * 97.13 + i * 31.7) * 43758.5453;
-    return x - Math.floor(x);
-  };
-  ctx.save();
-  ctx.fillStyle = color;
-  ctx.beginPath();
-  ctx.moveTo(-80, baseY + 200 * scale);
-  let x = -80;
-  let i = 0;
-  while (x < w + 120) {
-    const r = (50 + rnd(i) * 95) * scale;
-    const lift = (rnd(i + 0.5) - 0.35) * 55 * scale;
-    ctx.arc(x + r * 0.8, baseY + lift, r, Math.PI, 0, false);
-    x += r * 1.35;
-    i++;
-  }
-  ctx.lineTo(w + 120, baseY + 220 * scale);
-  ctx.lineTo(-80, baseY + 220 * scale);
-  ctx.closePath();
-  ctx.fill();
-  ctx.restore();
 }
 
 export function drawGlassPanel(
