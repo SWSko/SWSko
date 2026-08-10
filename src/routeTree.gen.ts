@@ -17,6 +17,7 @@ import { Route as RadarRouteImport } from './routes/radar'
 import { Route as PredpovedeRouteImport } from './routes/predpovede'
 import { Route as PodmienkyRouteImport } from './routes/podmienky'
 import { Route as PocasieRouteImport } from './routes/pocasie'
+import { Route as OblohaRouteImport } from './routes/obloha'
 import { Route as NavodRouteImport } from './routes/navod'
 import { Route as KontaktRouteImport } from './routes/kontakt'
 import { Route as HlaseniaRouteImport } from './routes/hlasenia'
@@ -96,6 +97,11 @@ const PodmienkyRoute = PodmienkyRouteImport.update({
 const PocasieRoute = PocasieRouteImport.update({
   id: '/pocasie',
   path: '/pocasie',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const OblohaRoute = OblohaRouteImport.update({
+  id: '/obloha',
+  path: '/obloha',
   getParentRoute: () => rootRouteImport,
 } as any)
 const NavodRoute = NavodRouteImport.update({
@@ -322,6 +328,7 @@ export interface FileRoutesByFullPath {
   '/hlasenia': typeof HlaseniaRoute
   '/kontakt': typeof KontaktRoute
   '/navod': typeof NavodRoute
+  '/obloha': typeof OblohaRoute
   '/pocasie': typeof PocasieRoute
   '/podmienky': typeof PodmienkyRoute
   '/predpovede': typeof PredpovedeRouteWithChildren
@@ -368,6 +375,7 @@ export interface FileRoutesByTo {
   '/hlasenia': typeof HlaseniaRoute
   '/kontakt': typeof KontaktRoute
   '/navod': typeof NavodRoute
+  '/obloha': typeof OblohaRoute
   '/pocasie': typeof PocasieRoute
   '/podmienky': typeof PodmienkyRoute
   '/radar': typeof RadarRoute
@@ -417,6 +425,7 @@ export interface FileRoutesById {
   '/hlasenia': typeof HlaseniaRoute
   '/kontakt': typeof KontaktRoute
   '/navod': typeof NavodRoute
+  '/obloha': typeof OblohaRoute
   '/pocasie': typeof PocasieRoute
   '/podmienky': typeof PodmienkyRoute
   '/predpovede': typeof PredpovedeRouteWithChildren
@@ -468,6 +477,7 @@ export interface FileRouteTypes {
     | '/hlasenia'
     | '/kontakt'
     | '/navod'
+    | '/obloha'
     | '/pocasie'
     | '/podmienky'
     | '/predpovede'
@@ -514,6 +524,7 @@ export interface FileRouteTypes {
     | '/hlasenia'
     | '/kontakt'
     | '/navod'
+    | '/obloha'
     | '/pocasie'
     | '/podmienky'
     | '/radar'
@@ -562,6 +573,7 @@ export interface FileRouteTypes {
     | '/hlasenia'
     | '/kontakt'
     | '/navod'
+    | '/obloha'
     | '/pocasie'
     | '/podmienky'
     | '/predpovede'
@@ -613,6 +625,7 @@ export interface RootRouteChildren {
   HlaseniaRoute: typeof HlaseniaRoute
   KontaktRoute: typeof KontaktRoute
   NavodRoute: typeof NavodRoute
+  OblohaRoute: typeof OblohaRoute
   PocasieRoute: typeof PocasieRoute
   PodmienkyRoute: typeof PodmienkyRoute
   PredpovedeRoute: typeof PredpovedeRouteWithChildren
@@ -688,6 +701,13 @@ declare module '@tanstack/react-router' {
       path: '/pocasie'
       fullPath: '/pocasie'
       preLoaderRoute: typeof PocasieRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/obloha': {
+      id: '/obloha'
+      path: '/obloha'
+      fullPath: '/obloha'
+      preLoaderRoute: typeof OblohaRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/navod': {
@@ -1084,6 +1104,7 @@ const rootRouteChildren: RootRouteChildren = {
   HlaseniaRoute: HlaseniaRoute,
   KontaktRoute: KontaktRoute,
   NavodRoute: NavodRoute,
+  OblohaRoute: OblohaRoute,
   PocasieRoute: PocasieRoute,
   PodmienkyRoute: PodmienkyRoute,
   PredpovedeRoute: PredpovedeRouteWithChildren,
@@ -1107,13 +1128,3 @@ const rootRouteChildren: RootRouteChildren = {
 export const routeTree = rootRouteImport
   ._addFileChildren(rootRouteChildren)
   ._addFileTypes<FileRouteTypes>()
-
-import type { getRouter } from './router.tsx'
-import type { startInstance } from './start.ts'
-declare module '@tanstack/react-start' {
-  interface Register {
-    ssr: true
-    router: Awaited<ReturnType<typeof getRouter>>
-    config: Awaited<ReturnType<typeof startInstance.getOptions>>
-  }
-}

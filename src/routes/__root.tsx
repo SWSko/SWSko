@@ -203,6 +203,7 @@ const NAV_LINKS = [
   { to: "/radar", label: "Radar" },
   { to: "/blesky", label: "Blesky" },
   { to: "/vietor", label: "Vietor" },
+  { to: "/obloha", label: "Obloha" },
   { to: "/hlasenia", label: "Hlásenia" },
   { to: "/aktuality", label: "Aktuality" },
   { to: "/encyklopedia", label: "SWSkopédia" },
