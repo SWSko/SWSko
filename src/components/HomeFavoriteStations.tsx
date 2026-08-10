@@ -3,7 +3,6 @@ import { useServerFn } from "@tanstack/react-start";
 import { useQuery } from "@tanstack/react-query";
 import { Link } from "@tanstack/react-router";
 import { getSkObservations } from "@/lib/observations.functions";
-import { getTempTrends } from "@/lib/temp-trend.functions";
 import { useFavoriteStations } from "@/hooks/useFavoriteStations";
 import { useCurrentUser } from "@/hooks/useCurrentUser";
 import StationDetailCard from "@/components/StationDetailCard";
@@ -13,7 +12,6 @@ export default function HomeFavoriteStations() {
   const { isAuthed } = useCurrentUser();
   const { favorites, toggle } = useFavoriteStations();
   const fetchObs = useServerFn(getSkObservations);
-  const fetchTrends = useServerFn(getTempTrends);
 
   const { data } = useQuery({
     queryKey: ["sk-observations"],
@@ -30,16 +28,6 @@ export default function HomeFavoriteStations() {
     [data, favorites],
   );
 
-  const ids = useMemo(() => rows.map((r) => r.id).slice(0, 12), [rows]);
-
-  const { data: trends } = useQuery({
-    queryKey: ["temp-trends", ids],
-    queryFn: () => fetchTrends({ data: { stationIds: ids } }),
-    enabled: ids.length > 0,
-    staleTime: 10 * 60_000,
-    refetchOnWindowFocus: false,
-  });
-
   if (!isAuthed || favorites.length === 0 || rows.length === 0) return null;
 
   return (
@@ -52,12 +40,7 @@ export default function HomeFavoriteStations() {
       </div>
       <div className="grid gap-3 lg:grid-cols-2">
         {rows.map((r) => (
-          <StationDetailCard
-            key={r.id}
-            r={r}
-            trend={trends?.[r.id] ?? null}
-            onToggle={() => toggle(r.id)}
-          />
+          <StationDetailCard key={r.id} r={r} onToggle={() => toggle(r.id)} />
         ))}
       </div>
     </section>

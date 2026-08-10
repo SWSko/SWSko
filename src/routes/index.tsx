@@ -23,11 +23,16 @@ export const Route = createFileRoute("/")({
         staleTime: 10 * 60_000,
       }),
     ]);
-    context.queryClient.prefetchQuery({
-      queryKey: ["sk-daily-extremes"],
-      queryFn: () => getSkDailyExtremes(),
-      staleTime: 30 * 60_000,
-    });
+    // denné extrémy: ak sa nepodarí načítať na serveri, dotiahne ich klient
+    try {
+      await context.queryClient.ensureQueryData({
+        queryKey: ["sk-daily-extremes"],
+        queryFn: () => getSkDailyExtremes(),
+        staleTime: 5 * 60_000,
+      });
+    } catch {
+      context.queryClient.removeQueries({ queryKey: ["sk-daily-extremes"] });
+    }
   },
   errorComponent: () => (
     <div className="mx-auto w-full max-w-7xl px-4 py-16 text-sm text-muted-foreground sm:px-6">
