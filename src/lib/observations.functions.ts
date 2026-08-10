@@ -74,6 +74,40 @@ export const getSkObservations = createServerFn({ method: "GET" }).handler(
 export type DailyExtreme = { name: string; temp: number; time: string };
 export type DailyExtremes = { max: DailyExtreme | null; min: DailyExtreme | null };
 
+export type DailyExtremeRow = {
+  day: string;
+  max_temp: number | null;
+  max_name: string | null;
+  max_time: string | null;
+  min_temp: number | null;
+  min_name: string | null;
+  min_time: string | null;
+};
+
+/** História denných teplotných extrémov (najnovšie dni ako prvé). */
+export const listDailyExtremesHistory = createServerFn({ method: "GET" }).handler(
+  async (): Promise<DailyExtremeRow[]> => {
+    setResponseHeader("Cache-Control", "public, max-age=300, s-maxage=900");
+    return cached("sk-daily-extremes-history", 5 * 60_000, async () => {
+      const supabase = createServerSupabaseClient();
+      const { data } = await supabase
+        .from("daily_temp_extremes")
+        .select("day, max_temp, max_name, max_time, min_temp, min_name, min_time")
+        .order("day", { ascending: false })
+        .limit(400);
+      return (data ?? []).map((r) => ({
+        day: r.day as string,
+        max_temp: r.max_temp == null ? null : Number(r.max_temp),
+        max_name: r.max_name,
+        max_time: r.max_time,
+        min_temp: r.min_temp == null ? null : Number(r.min_temp),
+        min_name: r.min_name,
+        min_time: r.min_time,
+      }));
+    });
+  },
+);
+
 /**
  * Denné maximum a minimum teploty. Hodnoty priebežne dopočítava a ukladá
  * úloha na pozadí (/api/public/hooks/temp-extremes-poll), tu ich už len čítame.
