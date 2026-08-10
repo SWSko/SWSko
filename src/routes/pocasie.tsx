@@ -1,5 +1,6 @@
 import { createFileRoute } from "@tanstack/react-router";
 import StationTable from "@/components/StationTable";
+import TemperatureImageExport from "@/components/TemperatureImageExport";
 
 export const Route = createFileRoute("/pocasie")({
   head: () => ({
@@ -25,11 +26,14 @@ export const Route = createFileRoute("/pocasie")({
 function PocasiePage() {
   return (
     <div className="mx-auto w-full max-w-7xl px-4 py-10 sm:px-6">
-      <header className="mb-6">
-        <h1 className="text-3xl font-bold tracking-tight sm:text-4xl">Aktuálne teploty</h1>
-        <p className="mt-2 max-w-2xl text-sm text-muted-foreground">
-          Reálne merania zo všetkých automatických meteostaníc SHMÚ. Dáta sa priebežne obnovujú.
-        </p>
+      <header className="mb-6 flex flex-wrap items-end justify-between gap-3">
+        <div>
+          <h1 className="text-3xl font-bold tracking-tight sm:text-4xl">Aktuálne teploty</h1>
+          <p className="mt-2 max-w-2xl text-sm text-muted-foreground">
+            Reálne merania zo všetkých automatických meteostaníc SHMÚ. Dáta sa priebežne obnovujú.
+          </p>
+        </div>
+        <TemperatureImageExport />
       </header>
 
       <StationTable />
