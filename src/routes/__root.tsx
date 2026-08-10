@@ -336,6 +336,7 @@ function SiteHeader() {
   const [email, setEmail] = useState<string | null>(null);
   const router = useRouter();
   const { isStaff } = useIsStaff();
+  const pathname = useRouterState({ select: (s) => s.location.pathname });
 
   useEffect(() => {
     supabase.auth.getSession().then(({ data }) => {
@@ -362,28 +363,13 @@ function SiteHeader() {
             alt="Severe Weather Slovakia"
             className="h-9 w-auto shrink-0"
           />
-          <span className="whitespace-nowrap text-sm font-bold tracking-tight 2xl:hidden">
+          <span className="whitespace-nowrap text-sm font-bold tracking-tight">
             Severe Weather Slovakia
           </span>
         </Link>
 
-        <nav className="hidden min-w-0 flex-1 flex-nowrap items-center justify-end gap-0.5 2xl:flex">
-          {NAV_LINKS.map((l) => (
-            <Link
-              key={l.to}
-              to={l.to}
-              activeOptions={{ exact: l.to === "/" }}
-              activeProps={{
-                className: "text-primary bg-accent/60",
-              }}
-              inactiveProps={{
-                className: "text-muted-foreground hover:text-foreground",
-              }}
-              className="whitespace-nowrap rounded-md px-1.5 py-2 text-[13px] font-medium transition-colors hover:bg-accent/40 2xl:px-2.5 2xl:text-sm"
-            >
-              {l.label}
-            </Link>
-          ))}
+        <nav className="hidden min-w-0 flex-1 flex-nowrap items-center justify-end gap-0.5 lg:flex">
+          <DesktopNav pathname={pathname} />
           {email ? (
             <div className="ml-1 flex shrink-0 items-center gap-1">
               <Link
