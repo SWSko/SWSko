@@ -74,6 +74,60 @@ export const getSkObservations = createServerFn({ method: "GET" }).handler(
 export type DailyExtreme = { name: string; temp: number; time: string };
 export type DailyExtremes = { max: DailyExtreme | null; min: DailyExtreme | null };
 
+export type StationDayExtreme = {
+  stationId: number;
+  name: string;
+  lat: number | null;
+  lon: number | null;
+  maxTemp: number | null;
+  maxTime: string | null;
+  minTemp: number | null;
+  minTime: string | null;
+};
+
+/** Zoznam dní, pre ktoré máme prepočítané extrémy staníc (najnovšie prvé). */
+export const listStationExtremeDays = createServerFn({ method: "GET" }).handler(
+  async (): Promise<string[]> => {
+    setResponseHeader("Cache-Control", "public, max-age=300, s-maxage=900");
+    return cached("station-extreme-days", 5 * 60_000, async () => {
+      const supabase = createServerSupabaseClient();
+      const { data } = await supabase
+        .from("station_daily_extremes")
+        .select("day")
+        .order("day", { ascending: false })
+        .limit(5000);
+      return [...new Set((data ?? []).map((r) => r.day as string))];
+    });
+  },
+);
+
+/** Denné maximum a minimum teploty pre všetky stanice v konkrétny deň. */
+export const getStationDayExtremes = createServerFn({ method: "GET" })
+  .inputValidator((input: { day: string }) => {
+    if (!/^\d{4}-\d{2}-\d{2}$/.test(input?.day ?? "")) throw new Error("Neplatný dátum.");
+    return { day: input.day };
+  })
+  .handler(async ({ data }): Promise<StationDayExtreme[]> => {
+    setResponseHeader("Cache-Control", "public, max-age=300, s-maxage=900");
+    return cached(`station-day-extremes:${data.day}`, 10 * 60_000, async () => {
+      const supabase = createServerSupabaseClient();
+      const { data: rows } = await supabase
+        .from("station_daily_extremes")
+        .select("station_id, station_name, lat, lon, max_temp, max_time, min_temp, min_time")
+        .eq("day", data.day);
+      return (rows ?? []).map((r) => ({
+        stationId: r.station_id as number,
+        name: r.station_name as string,
+        lat: r.lat == null ? null : Number(r.lat),
+        lon: r.lon == null ? null : Number(r.lon),
+        maxTemp: r.max_temp == null ? null : Number(r.max_temp),
+        maxTime: r.max_time,
+        minTemp: r.min_temp == null ? null : Number(r.min_temp),
+        minTime: r.min_time,
+      }));
+    });
+  });
+
 export type DailyExtremeRow = {
   day: string;
   max_temp: number | null;

@@ -624,6 +624,45 @@ export type Database = {
         }
         Relationships: []
       }
+      station_daily_extremes: {
+        Row: {
+          day: string
+          lat: number | null
+          lon: number | null
+          max_temp: number | null
+          max_time: string | null
+          min_temp: number | null
+          min_time: string | null
+          station_id: number
+          station_name: string
+          updated_at: string
+        }
+        Insert: {
+          day: string
+          lat?: number | null
+          lon?: number | null
+          max_temp?: number | null
+          max_time?: string | null
+          min_temp?: number | null
+          min_time?: string | null
+          station_id: number
+          station_name: string
+          updated_at?: string
+        }
+        Update: {
+          day?: string
+          lat?: number | null
+          lon?: number | null
+          max_temp?: number | null
+          max_time?: string | null
+          min_temp?: number | null
+          min_time?: string | null
+          station_id?: number
+          station_name?: string
+          updated_at?: string
+        }
+        Relationships: []
+      }
       station_history: {
         Row: {
           created_at: string

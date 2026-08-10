@@ -1,8 +1,11 @@
-import { useState } from "react";
+import { lazy, Suspense, useEffect, useState } from "react";
 import { createFileRoute } from "@tanstack/react-router";
+import { Loader2 } from "lucide-react";
 import StationTable from "@/components/StationTable";
 import TempHistoryTable from "@/components/TempHistoryTable";
 import TemperatureImageExport from "@/components/TemperatureImageExport";
+
+const StationDayExtremesMap = lazy(() => import("@/components/StationDayExtremesMap"));
 
 export const Route = createFileRoute("/pocasie")({
   head: () => ({
@@ -26,7 +29,9 @@ export const Route = createFileRoute("/pocasie")({
 });
 
 function PocasiePage() {
-  const [tab, setTab] = useState<"now" | "history">("now");
+  const [tab, setTab] = useState<"now" | "history" | "map">("now");
+  const [mounted, setMounted] = useState(false);
+  useEffect(() => setMounted(true), []);
 
   return (
     <div className="mx-auto w-full max-w-7xl px-4 py-10 sm:px-6">
@@ -45,6 +50,7 @@ function PocasiePage() {
           [
             ["now", "Aktuálne teploty"],
             ["history", "Historické extrémy"],
+            ["map", "Mapa podľa dní"],
           ] as const
         ).map(([key, label]) => (
           <button
@@ -62,7 +68,20 @@ function PocasiePage() {
         ))}
       </div>
 
-      {tab === "now" ? <StationTable /> : <TempHistoryTable />}
+      {tab === "now" && <StationTable />}
+      {tab === "history" && <TempHistoryTable />}
+      {tab === "map" &&
+        (mounted ? (
+          <Suspense
+            fallback={
+              <div className="flex aspect-[2/1] w-full items-center justify-center rounded-xl border border-border bg-card/40">
+                <Loader2 className="h-8 w-8 animate-spin text-primary" />
+              </div>
+            }
+          >
+            <StationDayExtremesMap />
+          </Suspense>
+        ) : null)}
     </div>
   );
 }
