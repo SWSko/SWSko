@@ -6,8 +6,6 @@ import { CloudLightning, Wind, Thermometer, MapPin, MessageSquareWarning } from 
 import { getMyWeather } from "@/lib/my-weather.functions";
 import { getProfile } from "@/lib/profiles.functions";
 import { getSkObservations } from "@/lib/observations.functions";
-import { getTempTrends } from "@/lib/temp-trend.functions";
-import TempTrend from "@/components/TempTrend";
 import { useCurrentUser } from "@/hooks/useCurrentUser";
 import { toKmh, WIND_LEVELS } from "@/lib/wind-constants";
 import { styleForJav } from "@/lib/jav-style";
@@ -32,7 +30,6 @@ export default function HomeMyWeather() {
   const fetchProfile = useServerFn(getProfile);
   const fetchMy = useServerFn(getMyWeather);
   const fetchObs = useServerFn(getSkObservations);
-  const fetchTrends = useServerFn(getTempTrends);
 
   const { data: profile } = useQuery({
     queryKey: ["profile-home-okres"],
@@ -72,14 +69,6 @@ export default function HomeMyWeather() {
     }
     return best;
   }, [data, obs]);
-
-  const { data: trends } = useQuery({
-    queryKey: ["temp-trends", nearest?.id ?? null],
-    queryFn: () => fetchTrends({ data: { stationIds: [nearest!.id] } }),
-    enabled: !!nearest,
-    staleTime: 10 * 60_000,
-    refetchOnWindowFocus: false,
-  });
 
   if (!isAuthed) return null;
 
@@ -174,7 +163,6 @@ export default function HomeMyWeather() {
                 value={`${nearest.temp.toFixed(1)} °C`}
                 hint={nearest.name}
                 to="/pocasie"
-                extra={<TempTrend delta={trends?.[nearest.id]} />}
               />
             ) : null}
           </div>
