@@ -389,7 +389,7 @@ function SiteHeader() {
                   className="inline-flex items-center gap-1.5 whitespace-nowrap rounded-md px-2 py-2 text-[13px] font-medium text-primary transition-colors hover:bg-accent/40 2xl:text-sm"
                 >
                   <ShieldCheck className="h-4 w-4" />
-                  <span className="hidden 2xl:inline">Admin</span>
+                  <span className="hidden xl:inline">Admin</span>
                 </Link>
               )}
               <Link
@@ -398,7 +398,7 @@ function SiteHeader() {
                 className="inline-flex items-center gap-1.5 whitespace-nowrap rounded-md px-2 py-2 text-[13px] font-medium text-muted-foreground transition-colors hover:bg-accent/40 hover:text-foreground 2xl:text-sm"
               >
                 <UserCircle2 className="h-4 w-4" />
-                <span className="hidden 2xl:inline">Profil</span>
+                <span className="hidden xl:inline">Profil</span>
               </Link>
               <button
                 type="button"
@@ -407,7 +407,7 @@ function SiteHeader() {
                 className="inline-flex items-center gap-1.5 whitespace-nowrap rounded-md px-2 py-2 text-[13px] font-medium text-muted-foreground transition-colors hover:bg-accent/40 hover:text-foreground 2xl:text-sm"
               >
                 <LogOut className="h-4 w-4" />
-                <span className="hidden 2xl:inline">Odhlásiť</span>
+                <span className="hidden xl:inline">Odhlásiť</span>
               </button>
             </div>
           ) : (
