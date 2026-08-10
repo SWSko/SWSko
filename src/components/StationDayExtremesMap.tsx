@@ -1,0 +1,279 @@
+import { useEffect, useMemo, useState } from "react";
+import { MapContainer, GeoJSON, CircleMarker, Tooltip, useMap } from "react-leaflet";
+import L from "leaflet";
+import "leaflet/dist/leaflet.css";
+import type { FeatureCollection } from "geojson";
+import { useQuery } from "@tanstack/react-query";
+import { useServerFn } from "@tanstack/react-start";
+import { ChevronLeft, ChevronRight, Loader2 } from "lucide-react";
+import {
+  getStationDayExtremes,
+  listStationExtremeDays,
+  type StationDayExtreme,
+} from "@/lib/observations.functions";
+
+/** Farba podľa teploty — zhodná so škálou v exportovaných obrázkoch. */
+function tempColor(t: number): string {
+  if (t <= -10) return "#818cf8";
+  if (t <= 0) return "#38bdf8";
+  if (t <= 10) return "#22d3ee";
+  if (t <= 18) return "#34d399";
+  if (t <= 25) return "#fbbf24";
+  if (t <= 32) return "#fb923c";
+  return "#ef4444";
+}
+
+function FitToBounds({ data }: { data: FeatureCollection }) {
+  const map = useMap();
+  useEffect(() => {
+    const bounds = L.geoJSON(data).getBounds();
+    map.fitBounds(bounds, { padding: [8, 8] });
+    map.setMaxBounds(bounds.pad(0.12));
+  }, [data, map]);
+  return null;
+}
+
+function dayLabel(iso: string): string {
+  return new Intl.DateTimeFormat("sk-SK", {
+    weekday: "long",
+    day: "numeric",
+    month: "numeric",
+    year: "numeric",
+  }).format(new Date(`${iso}T12:00:00Z`));
+}
+
+function timeLabel(iso: string | null): string {
+  if (!iso) return "";
+  return new Intl.DateTimeFormat("sk-SK", {
+    hour: "2-digit",
+    minute: "2-digit",
+    timeZone: "Europe/Bratislava",
+  }).format(new Date(iso));
+}
+
+export default function StationDayExtremesMap() {
+  const fetchDays = useServerFn(listStationExtremeDays);
+  const fetchDay = useServerFn(getStationDayExtremes);
+  const [geo, setGeo] = useState<FeatureCollection | null>(null);
+  const [day, setDay] = useState<string>("");
+  const [mode, setMode] = useState<"max" | "min">("max");
+
+  useEffect(() => {
+    let alive = true;
+    fetch("/data/sk-districts.geojson")
+      .then((r) => r.json())
+      .then((d: FeatureCollection) => {
+        if (alive) setGeo(d);
+      })
+      .catch(() => undefined);
+    return () => {
+      alive = false;
+    };
+  }, []);
+
+  const { data: days } = useQuery({
+    queryKey: ["station-extreme-days"],
+    queryFn: () => fetchDays(),
+    staleTime: 10 * 60_000,
+    refetchOnWindowFocus: false,
+  });
+
+  useEffect(() => {
+    if (!day && days?.length) setDay(days[0]!);
+  }, [days, day]);
+
+  const { data: rows, isLoading } = useQuery({
+    queryKey: ["station-day-extremes", day],
+    queryFn: () => fetchDay({ data: { day } }),
+    enabled: Boolean(day),
+    staleTime: 30 * 60_000,
+    refetchOnWindowFocus: false,
+  });
+
+  const stations: StationDayExtreme[] = useMemo(() => rows ?? [], [rows]);
+  const withCoords = useMemo(
+    () =>
+      stations.filter(
+        (s) => s.lat != null && s.lon != null && (mode === "max" ? s.maxTemp : s.minTemp) != null,
+      ),
+    [stations, mode],
+  );
+  const sorted = useMemo(
+    () =>
+      [...stations].sort(
+        (a, b) =>
+          (mode === "max" ? (b.maxTemp ?? -99) - (a.maxTemp ?? -99) : (a.minTemp ?? 99) - (b.minTemp ?? 99)),
+      ),
+    [stations, mode],
+  );
+
+  const idx = days?.indexOf(day) ?? -1;
+  const goto = (delta: number) => {
+    if (!days || idx < 0) return;
+    const next = days[idx + delta];
+    if (next) setDay(next);
+  };
+
+  return (
+    <div className="space-y-4">
+      <div className="flex flex-wrap items-center justify-between gap-3">
+        <div className="flex items-center gap-2">
+          <button
+            type="button"
+            aria-label="Predchádzajúci deň"
+            onClick={() => goto(1)}
+            disabled={!days || idx < 0 || idx >= days.length - 1}
+            className="rounded-md border border-border bg-card/60 p-2 text-muted-foreground transition-colors hover:text-foreground disabled:opacity-40"
+          >
+            <ChevronLeft className="h-4 w-4" />
+          </button>
+          <select
+            value={day}
+            onChange={(e) => setDay(e.target.value)}
+            className="rounded-md border border-border bg-card/60 px-3 py-2 text-sm"
+          >
+            {(days ?? []).map((d) => (
+              <option key={d} value={d}>
+                {dayLabel(d)}
+              </option>
+            ))}
+          </select>
+          <button
+            type="button"
+            aria-label="Nasledujúci deň"
+            onClick={() => goto(-1)}
+            disabled={!days || idx <= 0}
+            className="rounded-md border border-border bg-card/60 p-2 text-muted-foreground transition-colors hover:text-foreground disabled:opacity-40"
+          >
+            <ChevronRight className="h-4 w-4" />
+          </button>
+        </div>
+
+        <div className="inline-flex rounded-lg border border-border bg-card/60 p-1">
+          {(
+            [
+              ["max", "Denné maximum"],
+              ["min", "Nočné minimum"],
+            ] as const
+          ).map(([key, label]) => (
+            <button
+              key={key}
+              type="button"
+              onClick={() => setMode(key)}
+              className={`rounded-md px-3 py-1.5 text-sm font-medium transition-colors ${
+                mode === key
+                  ? "bg-primary text-primary-foreground"
+                  : "text-muted-foreground hover:text-foreground"
+              }`}
+            >
+              {label}
+            </button>
+          ))}
+        </div>
+      </div>
+
+      <div className="overflow-hidden rounded-xl border border-border bg-card/40">
+        {geo ? (
+          <MapContainer
+            center={[48.7, 19.5]}
+            zoom={7}
+            scrollWheelZoom
+            style={{ height: "min(70vh, 560px)", width: "100%", background: "transparent" }}
+          >
+            <FitToBounds data={geo} />
+            <GeoJSON
+              data={geo}
+              style={() => ({
+                color: "hsl(215 25% 40%)",
+                weight: 0.8,
+                fillColor: "hsl(217 33% 22%)",
+                fillOpacity: 0.7,
+              })}
+            />
+            {withCoords.map((s) => {
+              const t = (mode === "max" ? s.maxTemp : s.minTemp) as number;
+              const time = mode === "max" ? s.maxTime : s.minTime;
+              return (
+                <CircleMarker
+                  key={s.stationId}
+                  center={[s.lat as number, s.lon as number]}
+                  radius={5}
+                  pathOptions={{
+                    color: tempColor(t),
+                    weight: 2,
+                    fillColor: tempColor(t),
+                    fillOpacity: 0.9,
+                  }}
+                >
+                  <Tooltip direction="top" offset={[0, -4]} permanent className="sws-temp-label">
+                    <span style={{ color: tempColor(t), fontWeight: 800 }}>{t.toFixed(1)}°</span>
+                  </Tooltip>
+                  <Tooltip direction="bottom" offset={[0, 6]} sticky>
+                    {s.name} · {t.toFixed(1)} °C · {timeLabel(time)}
+                  </Tooltip>
+                </CircleMarker>
+              );
+            })}
+          </MapContainer>
+        ) : (
+          <div className="flex aspect-[2/1] items-center justify-center">
+            <Loader2 className="h-8 w-8 animate-spin text-primary" />
+          </div>
+        )}
+      </div>
+
+      {isLoading ? (
+        <div className="flex items-center justify-center gap-2 py-8 text-sm text-muted-foreground">
+          <Loader2 className="h-4 w-4 animate-spin" /> Načítavam merania…
+        </div>
+      ) : !stations.length ? (
+        <p className="py-6 text-center text-sm text-muted-foreground">
+          Pre zvolený deň zatiaľ nemáme prepočítané merania.
+        </p>
+      ) : (
+        <div className="overflow-hidden rounded-xl border border-border bg-card/60">
+          <table className="w-full text-sm">
+            <thead className="bg-muted/40 text-xs uppercase tracking-wide text-muted-foreground">
+              <tr>
+                <th className="px-3 py-2 text-left font-medium">Stanica</th>
+                <th className="px-3 py-2 text-left font-medium">Maximum</th>
+                <th className="px-3 py-2 text-left font-medium">Minimum</th>
+              </tr>
+            </thead>
+            <tbody>
+              {sorted.map((s) => (
+                <tr key={s.stationId} className="border-t border-border/60">
+                  <td className="px-3 py-2 font-medium">{s.name}</td>
+                  <td className="px-3 py-2">
+                    {s.maxTemp != null ? (
+                      <>
+                        <span className="font-semibold" style={{ color: tempColor(s.maxTemp) }}>
+                          {s.maxTemp.toFixed(1)} °C
+                        </span>{" "}
+                        <span className="text-muted-foreground">{timeLabel(s.maxTime)}</span>
+                      </>
+                    ) : (
+                      <span className="text-muted-foreground">—</span>
+                    )}
+                  </td>
+                  <td className="px-3 py-2">
+                    {s.minTemp != null ? (
+                      <>
+                        <span className="font-semibold" style={{ color: tempColor(s.minTemp) }}>
+                          {s.minTemp.toFixed(1)} °C
+                        </span>{" "}
+                        <span className="text-muted-foreground">{timeLabel(s.minTime)}</span>
+                      </>
+                    ) : (
+                      <span className="text-muted-foreground">—</span>
+                    )}
+                  </td>
+                </tr>
+              ))}
+            </tbody>
+          </table>
+        </div>
+      )}
+    </div>
+  );
+}
