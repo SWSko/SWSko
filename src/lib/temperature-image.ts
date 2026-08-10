@@ -35,7 +35,7 @@ export async function renderTemperatureImage(
   extremes: DailyExtremes | null,
 ): Promise<ReportImageResult> {
   const { canvas, ctx } = createCanvas();
-  drawAtmosphericBackground(ctx);
+  await drawAtmosphericBackground(ctx);
 
   const [logo, geo] = await Promise.all([
     loadImage(logoAsset.url),

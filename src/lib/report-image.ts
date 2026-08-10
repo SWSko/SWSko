@@ -511,7 +511,7 @@ export async function drawBaseMap(
 /** Modernizovaný PNG prehľad hlásení. */
 export async function renderReportsImage(reports: Report[]): Promise<ReportImageResult> {
   const { canvas, ctx } = createCanvas();
-  drawAtmosphericBackground(ctx);
+  await drawAtmosphericBackground(ctx);
 
   const [logo, geoRes] = await Promise.all([
     loadImage(logoAsset.url),

@@ -21,7 +21,7 @@ const H = 1200;
 /** Zdieľateľná PNG grafika s nameranými nárazmi vetra. */
 export async function renderWindImage(gusts: WindGust[]): Promise<ReportImageResult> {
   const { canvas, ctx } = createCanvas();
-  drawAtmosphericBackground(ctx);
+  await drawAtmosphericBackground(ctx);
 
   const [logo, geo] = await Promise.all([
     loadImage(logoAsset.url),
