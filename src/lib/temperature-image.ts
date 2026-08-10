@@ -65,7 +65,7 @@ export async function renderTemperatureImage(
   );
 
   const mapBox = { x: 48, y: 196, w: W - 96, h: 640 };
-  const project = await drawBaseMap(ctx, geo, mapBox, () => "#2b3d59");
+  const project = await drawBaseMap(ctx, geo, mapBox, () => PALETTE.land);
 
   // vykreslíme popisky bez prekrytia — najteplejšia a najchladnejšia stanica majú vždy prednosť,
   // aby sedeli s hodnotami v kartách pod mapou
