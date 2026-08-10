@@ -153,7 +153,7 @@ export default function StationDayExtremesMap() {
           {(
             [
               ["max", "Denné maximum"],
-              ["min", "Nočné minimum"],
+              ["min", "Denné minimum"],
             ] as const
           ).map(([key, label]) => (
             <button
@@ -197,21 +197,20 @@ export default function StationDayExtremesMap() {
                 <CircleMarker
                   key={s.stationId}
                   center={[s.lat as number, s.lon as number]}
-                  radius={5}
+                  radius={0}
                   pathOptions={{
-                    color: tempColor(t),
-                    weight: 2,
-                    fillColor: tempColor(t),
-                    fillOpacity: 0.9,
+                    opacity: 0,
+                    fillOpacity: 0,
+                    weight: 0,
                   }}
                 >
-                  <Tooltip direction="top" offset={[0, -4]} permanent className="sws-temp-label">
+                  <Tooltip direction="center" offset={[0, 0]} permanent className="sws-temp-label">
                     <span style={{ color: tempColor(t), fontWeight: 800 }}>{t.toFixed(1)}°</span>
                   </Tooltip>
                   <Popup>
                     <strong>{s.name}</strong>
                     <br />
-                    {mode === "max" ? "Denné maximum" : "Nočné minimum"}: {t.toFixed(1)} °C ·{" "}
+                    {mode === "max" ? "Denné maximum" : "Denné minimum"}: {t.toFixed(1)} °C ·{" "}
                     {timeLabel(time)}
                   </Popup>
                 </CircleMarker>
