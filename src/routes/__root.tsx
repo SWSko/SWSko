@@ -4,6 +4,7 @@ import {
   Link,
   createRootRouteWithContext,
   useRouter,
+  useRouterState,
   HeadContent,
   Scripts,
 } from "@tanstack/react-router";
@@ -11,7 +12,7 @@ import { useEffect, useState, type ReactNode } from "react";
 
 import appCss from "../styles.css?url";
 import { reportLovableError } from "../lib/lovable-error-reporting";
-import { Menu, LogOut, UserCircle2, Search } from "lucide-react";
+import { Menu, LogOut, UserCircle2, Search, ChevronDown } from "lucide-react";
 import { ShieldCheck } from "lucide-react";
 import logoAsset from "@/assets/logo.png.asset.json";
 import { Toaster } from "sonner";
@@ -20,6 +21,12 @@ import { NotificationBell } from "@/components/NotificationBell";
 import { CookieBanner } from "@/components/CookieBanner";
 import { UpdateChecker, ForceRefreshButton } from "@/components/UpdateChecker";
 import { useIsStaff } from "@/hooks/useIsStaff";
+import {
+  DropdownMenu,
+  DropdownMenuContent,
+  DropdownMenuItem,
+  DropdownMenuTrigger,
+} from "@/components/ui/dropdown-menu";
 
 function NotFoundComponent() {
   return (
@@ -196,26 +203,140 @@ function RootComponent() {
   );
 }
 
-const NAV_LINKS = [
-  { to: "/", label: "Domov" },
-  { to: "/pocasie", label: "Aktuálne teploty" },
-  { to: "/predpovede", label: "Predpovede" },
-  { to: "/radar", label: "Radar" },
-  { to: "/blesky", label: "Blesky" },
-  { to: "/vietor", label: "Vietor" },
-  { to: "/obloha", label: "Obloha" },
-  { to: "/hlasenia", label: "Hlásenia" },
-  { to: "/aktuality", label: "Aktuality" },
-  { to: "/encyklopedia", label: "SWSkopédia" },
-  { to: "/diskusia", label: "Diskusia" },
-  { to: "/navod", label: "Návod" },
-] as const;
+type NavItem = { to: string; label: string; desc: string };
+type NavEntry =
+  | { kind: "link"; to: string; label: string }
+  | { kind: "group"; label: string; items: NavItem[] };
+
+const NAV: NavEntry[] = [
+  { kind: "link", to: "/", label: "Domov" },
+  {
+    kind: "group",
+    label: "Počasie",
+    items: [
+      { to: "/pocasie", label: "Aktuálne teploty", desc: "Merania staníc a historické záznamy" },
+      { to: "/predpovede", label: "Predpovede", desc: "Aktuálna predpoveď od našich autorov" },
+    ],
+  },
+  {
+    kind: "group",
+    label: "Mapy",
+    items: [
+      { to: "/radar", label: "Radar", desc: "Zrážky, oblačnosť a vietor v reálnom čase" },
+      { to: "/blesky", label: "Blesky", desc: "Živá detekcia bleskov a smer búrok" },
+      { to: "/vietor", label: "Vietor", desc: "Nárazy vetra na Slovensku" },
+      { to: "/hlasenia", label: "Hlásenia", desc: "Javy nahlásené komunitou" },
+    ],
+  },
+  { kind: "link", to: "/obloha", label: "Obloha" },
+  {
+    kind: "group",
+    label: "Komunita",
+    items: [
+      { to: "/aktuality", label: "Aktuality", desc: "Články a novinky" },
+      { to: "/encyklopedia", label: "SWSkopédia", desc: "Encyklopédia poveternostných javov" },
+      { to: "/diskusia", label: "Diskusia", desc: "Fórum používateľov" },
+      { to: "/navod", label: "Návod", desc: "Ako stránku používať" },
+    ],
+  },
+];
+
+const linkClass =
+  "whitespace-nowrap rounded-md px-2.5 py-2 text-sm font-medium transition-colors hover:bg-accent/40";
+
+function DesktopNav({ pathname }: { pathname: string }) {
+  return (
+    <>
+      {NAV.map((entry) =>
+        entry.kind === "link" ? (
+          <Link
+            key={entry.to}
+            to={entry.to}
+            activeOptions={{ exact: entry.to === "/" }}
+            activeProps={{ className: "text-primary bg-accent/60" }}
+            inactiveProps={{ className: "text-muted-foreground hover:text-foreground" }}
+            className={linkClass}
+          >
+            {entry.label}
+          </Link>
+        ) : (
+          <DropdownMenu key={entry.label}>
+            <DropdownMenuTrigger
+              className={`${linkClass} inline-flex items-center gap-1 outline-none ${
+                entry.items.some((i) => pathname.startsWith(i.to))
+                  ? "bg-accent/60 text-primary"
+                  : "text-muted-foreground hover:text-foreground"
+              }`}
+            >
+              {entry.label}
+              <ChevronDown className="h-3.5 w-3.5" />
+            </DropdownMenuTrigger>
+            <DropdownMenuContent
+              align="start"
+              className="z-[2100] w-72 border-border/60 bg-card/95 backdrop-blur"
+            >
+              {entry.items.map((item) => (
+                <DropdownMenuItem key={item.to} asChild className="cursor-pointer">
+                  <Link to={item.to} className="flex flex-col items-start gap-0.5 py-2">
+                    <span className="text-sm font-medium text-foreground">{item.label}</span>
+                    <span className="text-xs text-muted-foreground">{item.desc}</span>
+                  </Link>
+                </DropdownMenuItem>
+              ))}
+            </DropdownMenuContent>
+          </DropdownMenu>
+        ),
+      )}
+    </>
+  );
+}
+
+function MobileNav({ onNavigate }: { onNavigate: () => void }) {
+  return (
+    <>
+      {NAV.map((entry) =>
+        entry.kind === "link" ? (
+          <Link
+            key={entry.to}
+            to={entry.to}
+            activeOptions={{ exact: entry.to === "/" }}
+            onClick={onNavigate}
+            activeProps={{ className: "text-primary bg-accent/60" }}
+            inactiveProps={{ className: "text-muted-foreground hover:text-foreground" }}
+            className="rounded-md px-3 py-2 text-sm font-medium"
+          >
+            {entry.label}
+          </Link>
+        ) : (
+          <div key={entry.label} className="mt-2">
+            <p className="px-3 pb-1 text-[11px] font-semibold uppercase tracking-wider text-muted-foreground/70">
+              {entry.label}
+            </p>
+            {entry.items.map((item) => (
+              <Link
+                key={item.to}
+                to={item.to}
+                onClick={onNavigate}
+                activeProps={{ className: "text-primary bg-accent/60" }}
+                inactiveProps={{ className: "text-muted-foreground hover:text-foreground" }}
+                className="block rounded-md px-3 py-2 text-sm font-medium"
+              >
+                {item.label}
+              </Link>
+            ))}
+          </div>
+        ),
+      )}
+    </>
+  );
+}
 
 function SiteHeader() {
   const [open, setOpen] = useState(false);
   const [email, setEmail] = useState<string | null>(null);
   const router = useRouter();
   const { isStaff } = useIsStaff();
+  const pathname = useRouterState({ select: (s) => s.location.pathname });
 
   useEffect(() => {
     supabase.auth.getSession().then(({ data }) => {
@@ -242,28 +363,13 @@ function SiteHeader() {
             alt="Severe Weather Slovakia"
             className="h-9 w-auto shrink-0"
           />
-          <span className="whitespace-nowrap text-sm font-bold tracking-tight 2xl:hidden">
+          <span className="whitespace-nowrap text-sm font-bold tracking-tight">
             Severe Weather Slovakia
           </span>
         </Link>
 
-        <nav className="hidden min-w-0 flex-1 flex-nowrap items-center justify-end gap-0.5 2xl:flex">
-          {NAV_LINKS.map((l) => (
-            <Link
-              key={l.to}
-              to={l.to}
-              activeOptions={{ exact: l.to === "/" }}
-              activeProps={{
-                className: "text-primary bg-accent/60",
-              }}
-              inactiveProps={{
-                className: "text-muted-foreground hover:text-foreground",
-              }}
-              className="whitespace-nowrap rounded-md px-1.5 py-2 text-[13px] font-medium transition-colors hover:bg-accent/40 2xl:px-2.5 2xl:text-sm"
-            >
-              {l.label}
-            </Link>
-          ))}
+        <nav className="hidden min-w-0 flex-1 flex-nowrap items-center justify-end gap-0.5 lg:flex">
+          <DesktopNav pathname={pathname} />
           {email ? (
             <div className="ml-1 flex shrink-0 items-center gap-1">
               <Link
@@ -283,7 +389,7 @@ function SiteHeader() {
                   className="inline-flex items-center gap-1.5 whitespace-nowrap rounded-md px-2 py-2 text-[13px] font-medium text-primary transition-colors hover:bg-accent/40 2xl:text-sm"
                 >
                   <ShieldCheck className="h-4 w-4" />
-                  <span className="hidden 2xl:inline">Admin</span>
+                  <span className="hidden xl:inline">Admin</span>
                 </Link>
               )}
               <Link
@@ -292,7 +398,7 @@ function SiteHeader() {
                 className="inline-flex items-center gap-1.5 whitespace-nowrap rounded-md px-2 py-2 text-[13px] font-medium text-muted-foreground transition-colors hover:bg-accent/40 hover:text-foreground 2xl:text-sm"
               >
                 <UserCircle2 className="h-4 w-4" />
-                <span className="hidden 2xl:inline">Profil</span>
+                <span className="hidden xl:inline">Profil</span>
               </Link>
               <button
                 type="button"
@@ -301,7 +407,7 @@ function SiteHeader() {
                 className="inline-flex items-center gap-1.5 whitespace-nowrap rounded-md px-2 py-2 text-[13px] font-medium text-muted-foreground transition-colors hover:bg-accent/40 hover:text-foreground 2xl:text-sm"
               >
                 <LogOut className="h-4 w-4" />
-                <span className="hidden 2xl:inline">Odhlásiť</span>
+                <span className="hidden xl:inline">Odhlásiť</span>
               </button>
             </div>
           ) : (
@@ -326,7 +432,7 @@ function SiteHeader() {
           )}
         </nav>
 
-        <div className="flex items-center gap-1 2xl:hidden">
+        <div className="flex items-center gap-1 lg:hidden">
           <Link
             to="/hladanie"
             search={{ q: "" }}
@@ -349,23 +455,9 @@ function SiteHeader() {
       </div>
 
       {open && (
-        <nav className="fixed inset-x-0 bottom-0 top-16 z-[2000] overflow-y-auto border-t border-border/60 bg-background 2xl:hidden">
+        <nav className="fixed inset-x-0 bottom-0 top-16 z-[2000] overflow-y-auto border-t border-border/60 bg-background lg:hidden">
           <div className="mx-auto flex min-h-full w-full max-w-7xl flex-col gap-1 bg-background px-4 py-3">
-            {NAV_LINKS.map((l) => (
-              <Link
-                key={l.to}
-                to={l.to}
-                activeOptions={{ exact: l.to === "/" }}
-                onClick={() => setOpen(false)}
-                activeProps={{ className: "text-primary bg-accent/60" }}
-                inactiveProps={{
-                  className: "text-muted-foreground hover:text-foreground",
-                }}
-                className="rounded-md px-3 py-2 text-sm font-medium"
-              >
-                {l.label}
-              </Link>
-            ))}
+            <MobileNav onNavigate={() => setOpen(false)} />
             {email ? (
               <>
                 {isStaff && (
