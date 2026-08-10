@@ -115,7 +115,7 @@ const MOUNTAIN_STATIONS = new Set([
  * Rozsah je nastavený s rezervou nad slovenské rekordy (+40,3 °C / −41 °C).
  */
 export function isPlausibleTemp(temp: number, stationName?: string): boolean {
-  if (!Number.isFinite(temp) || temp > 45 || temp < -45) return false;
+  if (!Number.isFinite(temp) || temp > 42 || temp < -45) return false;
   if (stationName && MOUNTAIN_STATIONS.has(stationName) && temp > 30) return false;
   return true;
 }
