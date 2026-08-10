@@ -100,3 +100,22 @@ export const SHMU_STATIONS: ShmuStation[] = [
 export const SHMU_STATION_MAP: Record<number, ShmuStation> = Object.fromEntries(
   SHMU_STATIONS.map((s) => [s.id, s]),
 );
+
+/** Vysokohorské stanice, kde by teplota nad 30 °C bola chybou senzora. */
+const MOUNTAIN_STATIONS = new Set([
+  "Chopok",
+  "Lomnický Štít",
+  "Skalnaté Pleso",
+  "Kasprov Vrch",
+  "Štrbské Pleso",
+]);
+
+/**
+ * Filter chybných meraní SHMÚ (občasné výpadky senzorov hlásia napr. 49,9 °C).
+ * Rozsah je nastavený s rezervou nad slovenské rekordy (+40,3 °C / −41 °C).
+ */
+export function isPlausibleTemp(temp: number, stationName?: string): boolean {
+  if (!Number.isFinite(temp) || temp > 42 || temp < -45) return false;
+  if (stationName && MOUNTAIN_STATIONS.has(stationName) && temp > 30) return false;
+  return true;
+}

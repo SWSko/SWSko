@@ -1,4 +1,4 @@
-import { SHMU_STATION_MAP } from "@/lib/shmu-stations";
+import { SHMU_STATION_MAP, isPlausibleTemp } from "@/lib/shmu-stations";
 import type { StationReading } from "@/lib/station-types";
 
 /** Server-only čítanie posledných 1-minútových meraní zo SHMÚ open data. */
@@ -76,6 +76,7 @@ export async function fetchShmuReadings(): Promise<StationReading[]> {
     for (const [ind, v] of latest) {
       const station = SHMU_STATION_MAP[ind];
       if (!station) continue;
+      if (!isPlausibleTemp(v.t, station.name)) continue;
       readings.push({
         id: `shmu-${ind}`,
         name: station.name,
