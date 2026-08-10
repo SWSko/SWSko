@@ -65,9 +65,16 @@ export async function toStoryImage(
   ctx.fillStyle = "rgba(93, 173, 226, 0.9)";
   ctx.font = "600 30px system-ui, -apple-system, Segoe UI, sans-serif";
   ctx.fillText("swsko.sk", STORY_W / 2, footerY + 82);
-  ctx.fillStyle = "rgba(148, 163, 184, 0.55)";
+  ctx.fillStyle = "rgba(148, 163, 184, 0.7)";
   ctx.font = "500 24px system-ui, -apple-system, Segoe UI, sans-serif";
-  ctx.fillText("Aktuálna poveternostná situácia na Slovensku", STORY_W / 2, footerY + 126);
+  ctx.fillText("info@swsko.sk", STORY_W / 2, footerY + 122);
+  ctx.fillStyle = "rgba(148, 163, 184, 0.5)";
+  ctx.font = "500 22px system-ui, -apple-system, Segoe UI, sans-serif";
+  ctx.fillText(
+    "Facebook: Severe Weather Slovakia  ·  IG: @severe_weather_slovakia",
+    STORY_W / 2,
+    footerY + 158,
+  );
   ctx.textAlign = "left";
 
   const blob = await new Promise<Blob>((resolve, reject) => {
