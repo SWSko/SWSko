@@ -1,5 +1,7 @@
+import { useState } from "react";
 import { createFileRoute } from "@tanstack/react-router";
 import StationTable from "@/components/StationTable";
+import TempHistoryTable from "@/components/TempHistoryTable";
 import TemperatureImageExport from "@/components/TemperatureImageExport";
 
 export const Route = createFileRoute("/pocasie")({
@@ -24,6 +26,8 @@ export const Route = createFileRoute("/pocasie")({
 });
 
 function PocasiePage() {
+  const [tab, setTab] = useState<"now" | "history">("now");
+
   return (
     <div className="mx-auto w-full max-w-7xl px-4 py-10 sm:px-6">
       <header className="mb-6 flex flex-wrap items-end justify-between gap-3">
@@ -36,7 +40,29 @@ function PocasiePage() {
         <TemperatureImageExport />
       </header>
 
-      <StationTable />
+      <div className="mb-5 inline-flex rounded-lg border border-border bg-card/60 p-1 backdrop-blur">
+        {(
+          [
+            ["now", "Aktuálne teploty"],
+            ["history", "Historické extrémy"],
+          ] as const
+        ).map(([key, label]) => (
+          <button
+            key={key}
+            type="button"
+            onClick={() => setTab(key)}
+            className={`rounded-md px-4 py-1.5 text-sm font-medium transition-colors ${
+              tab === key
+                ? "bg-primary text-primary-foreground"
+                : "text-muted-foreground hover:text-foreground"
+            }`}
+          >
+            {label}
+          </button>
+        ))}
+      </div>
+
+      {tab === "now" ? <StationTable /> : <TempHistoryTable />}
     </div>
   );
 }
