@@ -65,7 +65,7 @@ export async function renderTemperatureImage(
   );
 
   const mapBox = { x: 48, y: 196, w: W - 96, h: 640 };
-  const project = await drawBaseMap(ctx, geo, mapBox, () => PALETTE.bgLight);
+  const project = await drawBaseMap(ctx, geo, mapBox, () => "#2b3d59");
 
   // vykreslíme popisky bez prekrytia — prioritne najteplejšie a najchladnejšie stanice
   const priority = [...withCoords].sort(
@@ -76,15 +76,15 @@ export async function renderTemperatureImage(
 
   for (const s of priority) {
     const [px, py] = project(s.lon as number, s.lat as number);
-    if (placed.some((p) => Math.abs(p.x - px) < 62 && Math.abs(p.y - py) < 26)) continue;
+    if (placed.some((p) => Math.abs(p.x - px) < 48 && Math.abs(p.y - py) < 20)) continue;
     placed.push({ x: px, y: py });
 
     const color = tempColor(s.temp);
     const label = `${s.temp.toFixed(1)}°`;
-    ctx.font = "800 19px system-ui, -apple-system, Segoe UI, sans-serif";
+    ctx.font = "800 17px system-ui, -apple-system, Segoe UI, sans-serif";
     const tw = ctx.measureText(label).width;
-    const bw = tw + 20;
-    const bh = 28;
+    const bw = tw + 16;
+    const bh = 25;
 
     ctx.save();
     ctx.shadowColor = "rgba(0,0,0,0.55)";
@@ -101,7 +101,7 @@ export async function renderTemperatureImage(
     ctx.stroke();
 
     ctx.fillStyle = color;
-    ctx.font = "800 19px system-ui, -apple-system, Segoe UI, sans-serif";
+    ctx.font = "800 17px system-ui, -apple-system, Segoe UI, sans-serif";
     ctx.textAlign = "center";
     ctx.textBaseline = "middle";
     ctx.fillText(label, px, py + 1);
