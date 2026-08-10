@@ -28,8 +28,9 @@ export default function TempExtremes() {
   const { data: daily } = useQuery({
     queryKey: ["sk-daily-extremes"],
     queryFn: () => fetchDaily(),
-    refetchInterval: 30 * 60_000,
-    staleTime: 30 * 60_000,
+    refetchInterval: 10 * 60_000,
+    staleTime: 5 * 60_000,
+    retry: 2,
     refetchIntervalInBackground: false,
     refetchOnWindowFocus: false,
   });
