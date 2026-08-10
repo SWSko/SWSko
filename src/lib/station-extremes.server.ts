@@ -114,7 +114,7 @@ export async function updateStationDailyExtremes(
 /** Archív SHMÚ (1-min dáta) siaha približne 31 dní dozadu. */
 const MAX_DAYS_BACK = 31;
 /** Koľko dní spracujeme v jednom behu (limit externých volaní). */
-const MAX_DAYS_PER_RUN = 4;
+const MAX_DAYS_PER_RUN = 2;
 
 function skDayIso(offsetDays: number): string {
   return new Intl.DateTimeFormat("en-CA", {
