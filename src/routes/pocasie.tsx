@@ -49,7 +49,7 @@ function PocasiePage() {
         {(
           [
             ["now", "Aktuálne teploty"],
-            ["history", "Historické extrémy"],
+            ["history", "Historické záznamy"],
             ["map", "Mapa podľa dní"],
           ] as const
         ).map(([key, label]) => (
