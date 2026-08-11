@@ -3,15 +3,18 @@ import {
   Bell,
   BookOpen,
   CloudSun,
+  CloudRain,
   MapPin,
   MessageSquare,
   Newspaper,
   Radar,
   RefreshCw,
   Search,
+  Moon,
   Star,
   Thermometer,
   UserCircle2,
+  Wind,
   Zap,
 } from "lucide-react";
 import imgUvod from "@/assets/navod/uvod.png";
@@ -22,6 +25,10 @@ import imgBlesky from "@/assets/navod/blesky.png";
 import imgHlasenia from "@/assets/navod/hlasenia.png";
 import imgAktuality from "@/assets/navod/aktuality.png";
 import imgDiskusia from "@/assets/navod/diskusia.png";
+import imgZrazky from "@/assets/navod/zrazky.png";
+import imgVietor from "@/assets/navod/vietor.png";
+import imgObloha from "@/assets/navod/obloha.png";
+import imgHladanie from "@/assets/navod/hladanie.png";
 
 export const Route = createFileRoute("/navod")({
   head: () => ({
@@ -71,7 +78,9 @@ const SECTIONS: Section[] = [
       "Moje počasie — po prihlásení a nastavení domovského okresu vidíte prehľad pre svoj okres: blesky, nárazy vetra, hlásenia, teplotu najbližšej stanice a farebný pruh závažnosti.",
       "Mapa hlásení — priamo na úvode vidíte, kde sa práve hlási aké počasie.",
       "Obľúbené stanice — ak ste prihlásený, hneď na úvode uvidíte meteoúdaje zo staníc, ktoré ste si označili hviezdičkou, vrátane šípky trendu teploty.",
-      "Hornou navigáciou (na mobile ikonou menu) sa dostanete do všetkých ostatných sekcií.",
+      "Obloha dnes — východ a západ Slnka, fáza Mesiaca a najbližšia astronomická udalosť.",
+      "Navigácia je rozdelená do skupín: Domov, Počasie, Mapy, Obloha a Komunita. Na mobile ju otvoríte ikonou menu — najprv sa zobrazia skupiny, po klepnutí sa rozbalia položky.",
+      "V hornej lište nájdete aj lupu (vyhľadávanie), zvonček (upozornenia) a tlačidlo obnovenia aplikácie.",
     ],
   },
   {
@@ -101,6 +110,8 @@ const SECTIONS: Section[] = [
       "Kliknutím na stanicu otvoríte detail s teplotou, vlhkosťou, vetrom, tlakom, trendom teploty a grafom vývoja za posledných 24 hodín.",
       "Hviezdičkou pri stanici si ju pridáte medzi obľúbené (môžete ich mať viac). Obľúbené sa potom zobrazujú na úvodnej obrazovke.",
       "Tabuľku je možné zoradiť podľa teploty alebo názvu.",
+      "Záložka „Historické záznamy“ ukazuje najvyššiu a najnižšiu teplotu za jednotlivé dni aj s miestom merania.",
+      "V historických záznamoch si viete vybrať dátum a v mape zobraziť denné maximum alebo denné minimum priamo pri jednotlivých staniciach.",
     ],
   },
   {
@@ -134,6 +145,23 @@ const SECTIONS: Section[] = [
     ],
   },
   {
+    id: "zrazky",
+    title: "Zrážky",
+    icon: CloudRain,
+    image: imgZrazky,
+    to: "/zrazky",
+    linkLabel: "Otvoriť zrážky",
+    intro:
+      "Naša mapa okresov, na ktorej je vyfarbené len to územie, kde radar práve zachytáva zrážky.",
+    steps: [
+      "Farba rozlišuje intenzitu — od slabých zrážok cez dážď a výdatný dážď až po prívalový dážď s možnými krúpami.",
+      "Vyfarbujú sa len reálne zasiahnuté oblasti, nie celé okresy; slabý radarový šum je odfiltrovaný.",
+      "Nad mapou vidíte čas poslednej snímky, tlačidlom „Obnoviť“ si vyžiadate najnovšie dáta (inak sa obnovujú približne každých 5 minút).",
+      "Ak nad Slovenskom neprší, mapa to napíše — žiadne falošné oblasti sa nezobrazia.",
+      "Administrátori si môžu stiahnuť obrázok mapy zrážok pre Facebook aj pre Instagram Story.",
+    ],
+  },
+  {
     id: "blesky",
     title: "Blesky",
     icon: Zap,
@@ -154,8 +182,8 @@ const SECTIONS: Section[] = [
   {
     id: "vietor",
     title: "Vietor",
-    icon: Zap,
-    image: imgBlesky,
+    icon: Wind,
+    image: imgVietor,
     to: "/vietor",
     linkLabel: "Otvoriť mapu vetra",
     intro: "Mapa nameraných nárazov vetra zo staníc SHMÚ za poslednú hodinu.",
@@ -200,6 +228,21 @@ const SECTIONS: Section[] = [
     ],
   },
   {
+    id: "obloha",
+    title: "Obloha",
+    icon: Moon,
+    image: imgObloha,
+    to: "/obloha",
+    linkLabel: "Otvoriť oblohu",
+    intro: "Astronomické udalosti pozorovateľné z územia Slovenska.",
+    steps: [
+      "Východ a západ Slnka, súmraky a dĺžka dňa pre aktuálny deň.",
+      "Fáza Mesiaca s grafickým znázornením, jeho východ a západ.",
+      "Prehľad najbližších udalostí s presným dátumom aj rokom — spln, nov, meteorické roje, zatmenia a konjunkcie planét.",
+      "Pri zatmení Slnka nájdete tabuľku pre krajské mestá: začiatok, maximum, koniec a percento zakrytia slnečného kotúča.",
+    ],
+  },
+  {
     id: "diskusia",
     title: "Diskusia",
     icon: MessageSquare,
@@ -217,6 +260,7 @@ const SECTIONS: Section[] = [
     id: "hladanie",
     title: "Vyhľadávanie",
     icon: Search,
+    image: imgHladanie,
     to: "/hladanie",
     linkLabel: "Otvoriť vyhľadávanie",
     intro: "Jedno pole na prehľadanie celého obsahu webu.",
