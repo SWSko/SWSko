@@ -100,7 +100,11 @@ export async function renderWindImage(gusts: WindGust[]): Promise<ReportImageRes
     }
     const level = windLevel(g.gust);
     const color = level === "none" ? PALETTE.muted : WIND_LEVEL_COLOR[level];
-    drawStatCard(ctx, cx, y, cardW, cardH, g.name, `${toKmh(g.gust)} km/h`, color);
+    const time = new Date(g.measuredAt);
+    const stamp = Number.isNaN(time.getTime())
+      ? ""
+      : ` · ${time.toLocaleTimeString("sk-SK", { hour: "2-digit", minute: "2-digit" })}`;
+    drawStatCard(ctx, cx, y, cardW, cardH, g.name, `${toKmh(g.gust)} km/h${stamp}`, color);
     cx += cardW + gap;
   }
 
