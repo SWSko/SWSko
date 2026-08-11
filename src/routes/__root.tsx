@@ -576,7 +576,7 @@ function SiteFooter() {
             </li>
             <li>
               <Link to="/obloha" className="hover:text-foreground">
-                Obloha
+                Astronómia
               </Link>
             </li>
             <li>
