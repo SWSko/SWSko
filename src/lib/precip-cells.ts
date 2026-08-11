@@ -7,11 +7,13 @@ import { cellSizeKm, type PrecipGrid, type PrecipLevel } from "@/lib/precip-fiel
 const KM_PER_DEG_LAT = 111.32;
 const BUFFER_KM = 2;
 /** minimálny počet buniek mriežky nad SR, aby sme oblasť zobrazili */
-const MIN_CELLS = 12;
+const MIN_CELLS = 30;
 /** minimálna plocha oblasti (km²) – menšie sú spravidla radarový šum */
-const MIN_AREA_KM2 = 60;
-/** slabé zrážky zobrazíme až od väčšej plochy */
-const MIN_AREA_WEAK_KM2 = 150;
+const MIN_AREA_KM2 = 200;
+/** slabé zrážky (úroveň 1) zobrazíme až od podstatne väčšej plochy */
+const MIN_AREA_WEAK_KM2 = 700;
+/** mierne zrážky (úroveň 2) tiež potrebujú väčšiu súvislú plochu */
+const MIN_AREA_LIGHT_KM2 = 350;
 
 export type PrecipCell = {
   id: string;
@@ -120,7 +122,7 @@ export function analyzePrecip(
           if (raw[ny * cols + nx]) n++;
         }
       }
-      if (n >= 4) levels[i] = raw[i];
+      if (n >= 5) levels[i] = raw[i];
     }
   }
   const seen = new Uint8Array(cols * rows);
@@ -181,6 +183,7 @@ export function analyzePrecip(
     // odfiltruj drobné plôšky a osamotené slabé echo (radarový šum)
     if (area0 < MIN_AREA_KM2) continue;
     if (maxLvl0 <= 1 && area0 < MIN_AREA_WEAK_KM2) continue;
+    if (maxLvl0 === 2 && area0 < MIN_AREA_LIGHT_KM2) continue;
 
     for (const p of inside) {
       const prev = okresTally.get(p.okres) ?? { maxLevel: 0, cells: 0 };
