@@ -18,7 +18,7 @@ import {
   type SkyPlace,
 } from "@/lib/astro";
 
-const TITLE = "Astronomické udalosti nad Slovenskom — obloha, Mesiac, meteory";
+const TITLE = "Astronomické udalosti nad Slovenskom — astronómia, Mesiac, meteory";
 const DESC =
   "Východ a západ Slnka a Mesiaca, fázy Mesiaca, meteorické roje, zatmenia a viditeľnosť planét zo Slovenska.";
 

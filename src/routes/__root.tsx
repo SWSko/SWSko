@@ -229,7 +229,7 @@ const NAV: NavEntry[] = [
       { to: "/hlasenia", label: "Hlásenia", desc: "Javy nahlásené komunitou" },
     ],
   },
-  { kind: "link", to: "/obloha", label: "Obloha" },
+  { kind: "link", to: "/obloha", label: "Astronómia" },
   {
     kind: "group",
     label: "Komunita",
@@ -576,7 +576,7 @@ function SiteFooter() {
             </li>
             <li>
               <Link to="/obloha" className="hover:text-foreground">
-                Obloha
+                Astronómia
               </Link>
             </li>
             <li>
