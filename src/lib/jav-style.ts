@@ -10,6 +10,7 @@ export const JAV_STYLE: Record<string, { color: string; emoji: string }> = {
   Poľadovica: { color: "#7dd3fc", emoji: "🧊" },
   "Tornádo / húľava": { color: "#ef4444", emoji: "🌪️" },
   Hmla: { color: "#94a3b8", emoji: "🌫️" },
+  "Vysoké teploty": { color: "#f43f5e", emoji: "🌡️" },
   Iné: { color: "#f97316", emoji: "❗" },
 };
 
@@ -17,4 +18,7 @@ export function styleForJav(typ: string): { color: string; emoji: string } {
   return JAV_STYLE[typ] ?? { color: "#f97316", emoji: "❗" };
 }
 
-export const JAV_TYPES = Object.keys(JAV_STYLE);
+/** Javy, ktoré dopĺňa iba systém automaticky — používateľ ich nevie zvoliť. */
+export const AUTO_ONLY_JAV_TYPES = ["Vysoké teploty"];
+
+export const JAV_TYPES = Object.keys(JAV_STYLE).filter((t) => !AUTO_ONLY_JAV_TYPES.includes(t));
