@@ -280,6 +280,7 @@ const SECTIONS: Section[] = [
 ];
 
 const ACCOUNT_BLOCKS = [
+  // (bloky nižšie)
   {
     icon: UserCircle2,
     title: "Účet a profil",
