@@ -279,9 +279,27 @@ const SECTIONS: Section[] = [
   },
 ];
 
+const GUEST_FEATURES = [
+  "Flash news a upozornenia na búrky",
+  "Namerané teploty, denné maximá a minimá",
+  "Mapa hlásení s okresmi a javmi",
+  "Panel Obloha dnes (Slnko, Mesiac, udalosti)",
+  "Všetky mapy: radar, blesky, zrážky, vietor",
+  "Aktuality, predpovede, SWSkopédia a vyhľadávanie",
+  "Čítanie diskusie",
+];
+
+const USER_EXTRAS = [
+  "Panel „Moje počasie“ pre váš domovský okres priamo navrchu úvodu",
+  "Blok obľúbených staníc s meteoúdajmi a trendom teploty",
+  "Obľúbené mestá a nastavenie domovského okresu v profile",
+  "Push notifikácie na telefón (búrky vo vašom aj susednom okrese)",
+  "Zvonček s upozorneniami — flash news, predpovede, aktuality, hlásenia",
+  "Odosielanie vlastných hlásení o počasí",
+  "Písanie príspevkov a tém v diskusii",
+];
+
 const ACCOUNT_BLOCKS = [
-  // (bloky nižšie)
-  //
   {
     icon: UserCircle2,
     title: "Účet a profil",
