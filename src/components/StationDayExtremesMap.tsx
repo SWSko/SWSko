@@ -173,13 +173,13 @@ export default function StationDayExtremesMap() {
         </div>
       </div>
 
-      <div className="overflow-hidden rounded-xl border border-border bg-card/40">
+      <div className="relative w-full overflow-hidden rounded-xl border border-border bg-map-surface aspect-[2/1]">
         {geo ? (
           <MapContainer
             center={[48.7, 19.5]}
             zoom={7}
             scrollWheelZoom
-            style={{ height: "min(70vh, 560px)", width: "100%", background: "transparent" }}
+            style={{ height: "100%", width: "100%", background: "var(--map-surface)" }}
           >
             <FitToBounds data={geo} />
             <GeoJSON
