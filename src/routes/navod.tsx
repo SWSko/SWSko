@@ -442,6 +442,7 @@ function NavodPage() {
         ))}
 
         <section id="ucet" className="scroll-mt-24">
+          {null}
           <div className="flex items-center gap-3">
             <span className="inline-flex h-9 w-9 items-center justify-center rounded-xl bg-primary/15 text-primary">
               <UserCircle2 className="h-5 w-5" />
