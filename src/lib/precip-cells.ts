@@ -6,8 +6,12 @@ import { cellSizeKm, type PrecipGrid, type PrecipLevel } from "@/lib/precip-fiel
 
 const KM_PER_DEG_LAT = 111.32;
 const BUFFER_KM = 2;
-/** minimálny počet buniek mriežky, aby sme oblasť zobrazili (~15 km²) */
-const MIN_CELLS = 4;
+/** minimálny počet buniek mriežky nad SR, aby sme oblasť zobrazili */
+const MIN_CELLS = 12;
+/** minimálna plocha oblasti (km²) – menšie sú spravidla radarový šum */
+const MIN_AREA_KM2 = 60;
+/** slabé zrážky zobrazíme až od väčšej plochy */
+const MIN_AREA_WEAK_KM2 = 150;
 
 export type PrecipCell = {
   id: string;
