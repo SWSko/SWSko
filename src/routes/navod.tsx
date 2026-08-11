@@ -3,15 +3,18 @@ import {
   Bell,
   BookOpen,
   CloudSun,
+  CloudRain,
   MapPin,
   MessageSquare,
   Newspaper,
   Radar,
   RefreshCw,
   Search,
+  Moon,
   Star,
   Thermometer,
   UserCircle2,
+  Wind,
   Zap,
 } from "lucide-react";
 import imgUvod from "@/assets/navod/uvod.png";
@@ -22,6 +25,10 @@ import imgBlesky from "@/assets/navod/blesky.png";
 import imgHlasenia from "@/assets/navod/hlasenia.png";
 import imgAktuality from "@/assets/navod/aktuality.png";
 import imgDiskusia from "@/assets/navod/diskusia.png";
+import imgZrazky from "@/assets/navod/zrazky.png";
+import imgVietor from "@/assets/navod/vietor.png";
+import imgObloha from "@/assets/navod/obloha.png";
+import imgHladanie from "@/assets/navod/hladanie.png";
 
 export const Route = createFileRoute("/navod")({
   head: () => ({
