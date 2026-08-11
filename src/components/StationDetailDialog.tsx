@@ -1,0 +1,119 @@
+import { lazy, Suspense } from "react";
+import { Star } from "lucide-react";
+import {
+  Dialog,
+  DialogContent,
+  DialogDescription,
+  DialogHeader,
+  DialogTitle,
+} from "@/components/ui/dialog";
+import StationRecords from "@/components/StationRecords";
+import type { StationReading } from "@/lib/station-types";
+
+const StationHistoryChart = lazy(() => import("@/components/StationHistoryChart"));
+
+const DIRS = ["S", "SV", "SV", "V", "JV", "JV", "J", "JZ", "JZ", "Z", "SZ", "SZ"];
+
+function dirLabel(deg: number): string {
+  return DIRS[Math.round(deg / 30) % 12]!;
+}
+
+function Metric({ label, value }: { label: string; value: string }) {
+  return (
+    <div className="rounded-md bg-background/50 px-2 py-1.5">
+      <p className="text-[11px] uppercase tracking-wide text-muted-foreground">{label}</p>
+      <p className="text-sm font-medium text-foreground">{value}</p>
+    </div>
+  );
+}
+
+/** Detail meteostanice: aktuálne hodnoty, priebeh za 24 h a rekordy. */
+export default function StationDetailDialog({
+  reading,
+  open,
+  onOpenChange,
+  isFavorite,
+  onToggleFavorite,
+}: {
+  reading: StationReading | null;
+  open: boolean;
+  onOpenChange: (open: boolean) => void;
+  isFavorite: boolean;
+  onToggleFavorite: () => void;
+}) {
+  if (!reading) return null;
+  const r = reading;
+
+  const metrics: Array<[string, string]> = [["Teplota", `${r.temp.toFixed(1)} °C`]];
+  if (r.humidity != null) metrics.push(["Vlhkosť", `${r.humidity.toFixed(0)} %`]);
+  if (r.wind != null)
+    metrics.push([
+      "Vietor",
+      `${r.wind.toFixed(1)} m/s${r.windDir != null ? ` · ${dirLabel(r.windDir)}` : ""}`,
+    ]);
+  if (r.gust != null) metrics.push(["Nárazy", `${r.gust.toFixed(1)} m/s`]);
+  if (r.pressure != null) metrics.push(["Tlak", `${r.pressure.toFixed(0)} hPa`]);
+  if (r.rain != null) metrics.push(["Zrážky", `${r.rain.toFixed(1)} mm`]);
+  if (r.sunshine != null)
+    metrics.push([
+      "Slnečno",
+      r.sunshine >= 30 ? "jasno" : r.sunshine > 0 ? "polojasno" : "oblačno",
+    ]);
+  if (r.snow != null) metrics.push(["Sneh", `${r.snow.toFixed(0)} cm`]);
+  if (r.alt != null) metrics.push(["Nadm. výška", `${r.alt.toFixed(0)} m`]);
+
+  const time = new Intl.DateTimeFormat("sk-SK", {
+    day: "numeric",
+    month: "numeric",
+    hour: "2-digit",
+    minute: "2-digit",
+    timeZone: "Europe/Bratislava",
+  }).format(new Date(r.obsTime));
+
+  return (
+    <Dialog open={open} onOpenChange={onOpenChange}>
+      <DialogContent className="max-h-[85vh] overflow-y-auto sm:max-w-lg">
+        <DialogHeader>
+          <DialogTitle className="flex items-center gap-2">
+            {r.name}
+            <button
+              type="button"
+              onClick={onToggleFavorite}
+              aria-label={isFavorite ? "Odstrániť z obľúbených" : "Pridať medzi obľúbené"}
+              aria-pressed={isFavorite}
+              className={
+                isFavorite ? "text-amber-400" : "text-muted-foreground hover:text-amber-400"
+              }
+            >
+              <Star className={`h-4 w-4 ${isFavorite ? "fill-current" : ""}`} />
+            </button>
+          </DialogTitle>
+          <DialogDescription>
+            {r.source} · meranie {time}
+          </DialogDescription>
+        </DialogHeader>
+
+        <section>
+          <h3 className="mb-2 text-sm font-semibold">Aktuálne hodnoty</h3>
+          <div className="grid grid-cols-2 gap-2 sm:grid-cols-3">
+            {metrics.map(([l, v]) => (
+              <Metric key={l} label={l} value={v} />
+            ))}
+          </div>
+        </section>
+
+        <section>
+          <h3 className="mb-2 text-sm font-semibold">Priebeh za 24 hodín</h3>
+          <Suspense fallback={<div className="h-40 animate-pulse rounded-md bg-background/50" />}>
+            <StationHistoryChart stationId={r.id} />
+          </Suspense>
+        </section>
+
+        <section>
+          <h3 className="mb-2 text-sm font-semibold">Rekordy</h3>
+          <StationRecords stationId={r.id} />
+        </section>
+      </DialogContent>
+    </Dialog>
+  );
+}

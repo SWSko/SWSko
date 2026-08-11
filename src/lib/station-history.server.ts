@@ -21,6 +21,11 @@ export async function snapshotStations(
     temp: r.temp,
     wind: r.wind ?? null,
     gust: r.gust ?? null,
+    humidity: r.humidity ?? null,
+    pressure: r.pressure ?? null,
+    rain: r.rain ?? null,
+    snow: r.snow ?? null,
+    wind_dir: r.windDir ?? null,
   }));
 
   const { error } = await supabase
