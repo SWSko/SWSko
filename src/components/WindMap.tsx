@@ -121,6 +121,10 @@ export default function WindMap() {
         </div>
       </div>
 
+      <div className="flex justify-center">
+        <WindImageExport gusts={gusts} />
+      </div>
+
       <div className="flex flex-wrap items-center justify-between gap-3">
         <div className="flex flex-wrap items-center gap-4 text-xs text-muted-foreground">
           {(["report", "warning", "danger"] as const).map((lvl) => (
@@ -133,7 +137,6 @@ export default function WindMap() {
             </span>
           ))}
         </div>
-        {isStaff && <WindImageExport gusts={gusts} />}
       </div>
 
       <div className="rounded-xl border border-border bg-card/40 p-4">
