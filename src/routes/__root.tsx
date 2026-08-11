@@ -19,7 +19,7 @@ import { Toaster } from "sonner";
 import { supabase } from "@/integrations/supabase/client";
 import { NotificationBell } from "@/components/NotificationBell";
 import { CookieBanner } from "@/components/CookieBanner";
-import { UpdateChecker, ForceRefreshButton } from "@/components/UpdateChecker";
+import { UpdateChecker, WhatsNewDialog, ForceRefreshButton } from "@/components/UpdateChecker";
 import { useIsStaff } from "@/hooks/useIsStaff";
 import {
   DropdownMenu,
@@ -199,6 +199,7 @@ function RootComponent() {
       </div>
       <Toaster richColors position="top-right" />
       <UpdateChecker />
+      <WhatsNewDialog />
     </QueryClientProvider>
   );
 }
