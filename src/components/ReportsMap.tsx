@@ -199,6 +199,25 @@ export default function ReportsMap({
 
   return (
     <>
+      <svg aria-hidden="true" width="0" height="0" style={{ position: "absolute" }}>
+        <defs>
+          {patterns.map(({ id, colors }) => (
+            <pattern
+              key={id}
+              id={id}
+              width="18"
+              height="18"
+              patternUnits="userSpaceOnUse"
+              patternTransform="rotate(45)"
+            >
+              <rect width="18" height="18" fill={colors[0]} />
+              {colors.slice(1, 5).map((c, i) => (
+                <rect key={c + i} x={5 + i * 4} width="3" height="18" fill={c} opacity="0.6" />
+              ))}
+            </pattern>
+          ))}
+        </defs>
+      </svg>
       <div className="relative w-full overflow-hidden rounded-xl border border-border bg-map-surface aspect-[2/1]">
         <MapContainer
           center={[48.7, 19.7]}
@@ -283,6 +302,24 @@ export default function ReportsMap({
               Zavrieť
             </button>
           </div>
+          {selected.length ? (
+            <div className="mb-2 flex flex-wrap gap-1.5">
+              {javBreakdown(selectedOkres ? (reportsByOkres[selectedOkres] ?? []) : selected).map(
+                (b) => (
+                  <span
+                    key={b.typ}
+                    className="inline-flex items-center gap-1 rounded-full border border-border/60 bg-background/60 px-2 py-0.5 text-[11px]"
+                  >
+                    <span
+                      className="inline-block h-2.5 w-2.5 rounded-full"
+                      style={{ background: b.color }}
+                    />
+                    {b.typ} ({b.count})
+                  </span>
+                ),
+              )}
+            </div>
+          ) : null}
           {selected.length ? (
             <ul className="max-h-64 space-y-2 overflow-y-auto pr-1">
               {selected.map((r) => (
