@@ -13,10 +13,9 @@ export const CHANGELOG: ChangelogEntry[] = [
     version: "2026.08.12-1",
     date: "12. 8. 2026",
     items: [
-      "Upozornenie na novú verziu sa teraz zobrazí automaticky po každom nasadení.",
-      "Po aktualizácii sa zobrazí okno s prehľadom noviniek.",
       "Detail stanice na mobile: viditeľný názov aj tlačidlo zavrieť.",
       "Astronómia (pôvodne Obloha) a sťahovanie obrázkov pre všetkých.",
+      "Mapa historických teplôt podľa dní je dostupná len pre administrátorov.",
     ],
   },
   {
