@@ -78,7 +78,9 @@ const SECTIONS: Section[] = [
       "Moje počasie — po prihlásení a nastavení domovského okresu vidíte prehľad pre svoj okres: blesky, nárazy vetra, hlásenia, teplotu najbližšej stanice a farebný pruh závažnosti.",
       "Mapa hlásení — priamo na úvode vidíte, kde sa práve hlási aké počasie.",
       "Obľúbené stanice — ak ste prihlásený, hneď na úvode uvidíte meteoúdaje zo staníc, ktoré ste si označili hviezdičkou, vrátane šípky trendu teploty.",
-      "Hornou navigáciou (na mobile ikonou menu) sa dostanete do všetkých ostatných sekcií.",
+      "Obloha dnes — východ a západ Slnka, fáza Mesiaca a najbližšia astronomická udalosť.",
+      "Navigácia je rozdelená do skupín: Domov, Počasie, Mapy, Obloha a Komunita. Na mobile ju otvoríte ikonou menu — najprv sa zobrazia skupiny, po klepnutí sa rozbalia položky.",
+      "V hornej lište nájdete aj lupu (vyhľadávanie), zvonček (upozornenia) a tlačidlo obnovenia aplikácie.",
     ],
   },
   {
@@ -108,6 +110,8 @@ const SECTIONS: Section[] = [
       "Kliknutím na stanicu otvoríte detail s teplotou, vlhkosťou, vetrom, tlakom, trendom teploty a grafom vývoja za posledných 24 hodín.",
       "Hviezdičkou pri stanici si ju pridáte medzi obľúbené (môžete ich mať viac). Obľúbené sa potom zobrazujú na úvodnej obrazovke.",
       "Tabuľku je možné zoradiť podľa teploty alebo názvu.",
+      "Záložka „Historické záznamy“ ukazuje najvyššiu a najnižšiu teplotu za jednotlivé dni aj s miestom merania.",
+      "V historických záznamoch si viete vybrať dátum a v mape zobraziť denné maximum alebo denné minimum priamo pri jednotlivých staniciach.",
     ],
   },
   {
