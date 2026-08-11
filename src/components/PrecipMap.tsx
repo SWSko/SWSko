@@ -229,7 +229,11 @@ export default function PrecipMap() {
             )}
             {failed
               ? "Dáta nedostupné"
-              : `Zrážky nad ${analysis?.okresy.length ?? 0} okresmi${frameLabel ? ` · ${frameLabel}` : ""}`}
+              : `${
+                  analysis?.okresy.length
+                    ? `Zrážky nad ${analysis.okresy.length} okresmi`
+                    : "Aktuálne bez zrážok"
+                }${frameLabel ? ` · ${frameLabel}` : ""}`}
           </div>
         </div>
       </div>
