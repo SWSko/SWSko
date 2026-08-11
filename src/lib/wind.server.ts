@@ -73,7 +73,11 @@ export async function detectWind(
     const level = windLevel(g.gust);
     if (level === "none") continue;
     const kmh = toKmh(g.gust);
-    const text = `Silný vietor v okrese ${okres} — nárazy ${kmh} km/h, stanica ${g.name}.`;
+    const measured = new Date(g.measuredAt);
+    const stamp = Number.isNaN(measured.getTime())
+      ? ""
+      : ` o ${measured.toLocaleTimeString("sk-SK", { hour: "2-digit", minute: "2-digit", timeZone: "Europe/Bratislava" })}`;
+    const text = `Silný vietor v okrese ${okres} — nárazy ${kmh} km/h, stanica ${g.name}${stamp}.`;
 
     const { data: inserted, error: reportError } = await supabaseAdmin
       .from("reports")
@@ -112,7 +116,7 @@ export async function detectWind(
       throw new Error(`Wind flash news insert failed for ${okres}: ${flashError.message}`);
 
     const title = `Silný vietor v okrese ${okres}`;
-    const body = `Nárazy ${kmh} km/h, stanica ${g.name}.`;
+    const body = `Nárazy ${kmh} km/h, stanica ${g.name}${stamp}.`;
     await supabaseAdmin.from("notifications").insert({
       type: "wind",
       title,

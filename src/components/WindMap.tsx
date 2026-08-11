@@ -25,6 +25,13 @@ function radiusFor(gustMs: number): number {
   return 8 + Math.min(16, (gustMs - WIND_LEVELS.report + 2) * 1.4);
 }
 
+/** Čas merania v miestnom čase, napr. „21:35“. */
+function formatTime(iso: string): string {
+  const d = new Date(iso);
+  if (Number.isNaN(d.getTime())) return "";
+  return d.toLocaleTimeString("sk-SK", { hour: "2-digit", minute: "2-digit" });
+}
+
 export default function WindMap() {
   const [geo, setGeo] = useState<FeatureCollection | null>(null);
   const { isStaff } = useIsStaff();
@@ -62,7 +69,7 @@ export default function WindMap() {
           <span className="inline-flex items-center gap-1.5 rounded-lg border border-border/70 bg-card/60 px-3 py-1.5 font-medium text-foreground">
             <Wind className="h-3.5 w-3.5 text-primary" />
             {strongest
-              ? `Najsilnejší náraz ${toKmh(strongest.gust)} km/h · ${strongest.name}`
+              ? `Najsilnejší náraz ${toKmh(strongest.gust)} km/h · ${strongest.name} · ${formatTime(strongest.measuredAt)}`
               : "Aktuálne bez výrazných nárazov"}
           </span>
         </div>
@@ -105,7 +112,7 @@ export default function WindMap() {
                 >
                   <Tooltip direction="top">
                     <span className="text-xs font-medium">
-                      {g.name}: {toKmh(g.gust)} km/h
+                      {g.name}: {toKmh(g.gust)} km/h · {formatTime(g.measuredAt)}
                     </span>
                   </Tooltip>
                 </CircleMarker>
@@ -153,6 +160,7 @@ export default function WindMap() {
                   {g.okres ? (
                     <span className="text-muted-foreground"> · okres {g.okres}</span>
                   ) : null}
+                  <span className="text-muted-foreground"> · {formatTime(g.measuredAt)}</span>
                 </span>
                 <span
                   className="shrink-0 font-mono font-semibold"
