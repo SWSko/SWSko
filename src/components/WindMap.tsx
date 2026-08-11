@@ -10,6 +10,7 @@ import { listRecentGusts, type WindGust } from "@/lib/wind.functions";
 import { WIND_LEVELS, WIND_LEVEL_COLOR, toKmh, windLevel } from "@/lib/wind-constants";
 import { useIsStaff } from "@/hooks/useIsStaff";
 import WindImageExport from "@/components/WindImageExport";
+import { isDemo, demoGusts } from "@/lib/__demo";
 
 function FitToBounds({ data }: { data: FeatureCollection }) {
   const map = useMap();
@@ -45,7 +46,7 @@ export default function WindMap() {
 
   const { data } = useQuery({
     queryKey: ["wind-gusts"],
-    queryFn: () => fetchGusts(),
+    queryFn: () => (isDemo() ? Promise.resolve(demoGusts as any) : fetchGusts()),
     refetchInterval: 5 * 60_000,
     staleTime: 4 * 60_000,
     refetchOnWindowFocus: false,
