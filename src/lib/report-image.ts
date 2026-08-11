@@ -484,7 +484,7 @@ export async function drawBaseMap(
   for (const f of geo.features) {
     const name = (f.properties as { name?: string } | null)?.name ?? "";
     const fill = paint(name);
-    const active = fill !== PALETTE.bgLight && fill !== PALETTE.land;
+    const active = fill !== PALETTE.bgLight;
     const isSelected = !!options.highlight && normalize(name) === normalize(options.highlight);
     const glow = options.glow?.(name) ?? (active ? fill : null);
 
@@ -500,10 +500,6 @@ export async function drawBaseMap(
     } else if (isSelected) {
       path(f);
       ctx.fillStyle = "rgba(148,163,184,0.35)";
-      ctx.fill();
-    } else {
-      path(f);
-      ctx.fillStyle = fill;
       ctx.fill();
     }
 
