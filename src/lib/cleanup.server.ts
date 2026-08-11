@@ -3,6 +3,8 @@
  * so the bell never shows items that already disappeared from the site.
  */
 const REPORT_TTL_MS = 45 * 60 * 1000;
+/** Zvonček uchováva upozornenia najviac 24 hodín. */
+const NOTIFICATION_TTL_MS = 24 * 60 * 60 * 1000;
 
 let lastRun = 0;
 
@@ -27,6 +29,12 @@ export async function purgeExpired(): Promise<void> {
       .delete()
       .eq("type", "report")
       .lt("created_at", new Date(now - REPORT_TTL_MS).toISOString());
+
+    // 2b. Any notification older than 24 hours disappears from the bell.
+    await supabaseAdmin
+      .from("notifications")
+      .delete()
+      .lt("created_at", new Date(now - NOTIFICATION_TTL_MS).toISOString());
 
     // 3. Flash notifications without a still-valid flash news entry.
     const { data: flashNotifs } = await supabaseAdmin
