@@ -4,6 +4,7 @@ import { Loader2 } from "lucide-react";
 import StationTable from "@/components/StationTable";
 import TempHistoryTable from "@/components/TempHistoryTable";
 import TemperatureImageExport from "@/components/TemperatureImageExport";
+import { useIsStaff } from "@/hooks/useIsStaff";
 
 const StationDayExtremesMap = lazy(() => import("@/components/StationDayExtremesMap"));
 
@@ -32,6 +33,11 @@ function PocasiePage() {
   const [tab, setTab] = useState<"now" | "history" | "map">("now");
   const [mounted, setMounted] = useState(false);
   useEffect(() => setMounted(true), []);
+  const { isAdmin } = useIsStaff();
+
+  useEffect(() => {
+    if (!isAdmin && tab === "map") setTab("now");
+  }, [isAdmin, tab]);
 
   return (
     <div className="mx-auto w-full max-w-7xl px-4 py-10 sm:px-6">
@@ -50,8 +56,8 @@ function PocasiePage() {
           [
             ["now", "Aktuálne teploty"],
             ["history", "Historické záznamy"],
-            ["map", "Mapa podľa dní"],
-          ] as const
+            ...(isAdmin ? ([["map", "Mapa podľa dní"]] as const) : []),
+          ] as ReadonlyArray<readonly ["now" | "history" | "map", string]>
         ).map(([key, label]) => (
           <button
             key={key}
@@ -71,6 +77,7 @@ function PocasiePage() {
       {tab === "now" && <StationTable />}
       {tab === "history" && <TempHistoryTable />}
       {tab === "map" &&
+        isAdmin &&
         (mounted ? (
           <Suspense
             fallback={
