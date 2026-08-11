@@ -7,7 +7,7 @@ import markerIcon2x from "leaflet/dist/images/marker-icon-2x.png";
 import markerShadow from "leaflet/dist/images/marker-shadow.png";
 import type { Feature, FeatureCollection } from "geojson";
 import type { Report } from "@/lib/reports.functions";
-import { JAV_STYLE, styleForJav } from "@/lib/jav-style";
+import { JAV_STYLE, javBreakdown, styleForJav } from "@/lib/jav-style";
 import { useIsMobile } from "@/hooks/use-mobile";
 
 delete (L.Icon.Default.prototype as unknown as { _getIconUrl?: string })._getIconUrl;
@@ -66,17 +66,28 @@ function ZoomWatch({ onZoom }: { onZoom: (z: number) => void }) {
 }
 
 function clusterIcon(group: Report[]): L.DivIcon {
-  const { color, emoji } = styleForJav(group[0].typ_javu);
+  const breakdown = javBreakdown(group);
+  const shown = breakdown.slice(0, 3);
+  const rest = breakdown.length - shown.length;
+  const emojis =
+    shown.map((b) => `<span class="reports-jav-emoji">${b.emoji}</span>`).join("") +
+    (rest > 0 ? `<span class="reports-jav-more">+${rest}</span>` : "");
   const badge =
     group.length > 1
       ? `<span class="reports-jav-count">${group.length > 99 ? "99+" : group.length}</span>`
       : "";
+  const width = 26 + (shown.length - 1) * 16 + (rest > 0 ? 16 : 0);
   return L.divIcon({
     className: "reports-jav-marker",
-    html: `<span class="reports-jav-pin" style="--pin:${color}"><span class="reports-jav-emoji">${emoji}</span>${badge}</span>`,
-    iconSize: [26, 26],
-    iconAnchor: [13, 13],
+    html: `<span class="reports-jav-pin" style="--pin:${breakdown[0].color}">${emojis}${badge}</span>`,
+    iconSize: [width, 26],
+    iconAnchor: [width / 2, 13],
   });
+}
+
+/** Stabilné id SVG patternu pre kombináciu javov v okrese. */
+function patternId(colors: string[]): string {
+  return `jav-stripes-${colors.map((c) => c.replace("#", "")).join("-")}`;
 }
 
 export default function ReportsMap({
@@ -123,10 +134,26 @@ export default function ReportsMap({
     return m;
   }, [reports]);
 
+  /** Kombinácie farieb javov pre okresy s viacerými javmi → SVG patterny. */
+  const patterns = useMemo(() => {
+    const map = new Map<string, string[]>();
+    for (const list of Object.values(reportsByOkres)) {
+      const colors = javBreakdown(list).map((b) => b.color);
+      if (colors.length > 1) map.set(patternId(colors), colors);
+    }
+    return [...map.entries()].map(([id, colors]) => ({ id, colors }));
+  }, [reportsByOkres]);
+
+  const fillForOkres = (list: Report[]): string => {
+    if (!list.length) return BASE_COLOR;
+    const colors = javBreakdown(list).map((b) => b.color);
+    return colors.length > 1 ? `url(#${patternId(colors)})` : colors[0];
+  };
+
   const styleFn = (feature?: Feature) => {
     const name = (feature?.properties as { name?: string } | undefined)?.name ?? "";
     const list = reportsByOkres[normalize(name)] ?? [];
-    const fill = list.length ? styleForJav(list[0].typ_javu).color : BASE_COLOR;
+    const fill = fillForOkres(list);
     const isActive = selectedOkres !== null && normalize(name) === selectedOkres;
     return {
       color: "#ffffff",
