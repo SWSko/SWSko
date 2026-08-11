@@ -35,7 +35,7 @@ export default function HomeSkyToday() {
         <div className="mb-4 flex flex-wrap items-center justify-between gap-2">
           <h2 className="flex items-center gap-2 text-lg font-bold tracking-tight">
             <Sparkles className="h-5 w-5 text-primary" />
-            Obloha dnes
+            Astronómia dnes
           </h2>
           <Link
             to="/obloha"

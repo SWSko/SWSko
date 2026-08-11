@@ -76,13 +76,13 @@ const SECTIONS: Section[] = [
     steps: [
       "Flash news — krátke aktuálne správy a upozornenia na búrky. Zobrazujú sa posledné tri, tlačidlom „Zobraziť všetky“ rozbalíte zvyšok.",
       "Namerané teploty — najvyššia a najnižšia aktuálna teplota na Slovensku vrátane denného maxima a minima.",
-      "Bez prihlásenia (verejná verzia) vidíte: flash news, namerané teploty, mapu hlásení a panel Obloha dnes — teda všetko podstatné, čo sa práve deje.",
+      "Bez prihlásenia (verejná verzia) vidíte: flash news, namerané teploty, mapu hlásení a panel Astronómia dnes — teda všetko podstatné, čo sa práve deje.",
       "Moje počasie — po prihlásení a nastavení domovského okresu pribudne navrchu osobný panel pre váš okres: blesky, nárazy vetra, hlásenia, teplota najbližšej stanice a farebný pruh závažnosti.",
       "Mapa hlásení — priamo na úvode vidíte, kde sa práve hlási aké počasie.",
       "Obľúbené stanice — ak ste prihlásený, pribudne aj blok so stanicami, ktoré ste si označili hviezdičkou, vrátane šípky trendu teploty. Neprihlásený tento blok nevidí.",
       "Podrobné porovnanie oboch pohľadov nájdete nižšie v časti „Prihlásený vs. neprihlásený“.",
-      "Obloha dnes — východ a západ Slnka, fáza Mesiaca a najbližšia astronomická udalosť.",
-      "Navigácia je rozdelená do skupín: Domov, Počasie, Mapy, Obloha a Komunita. Na mobile ju otvoríte ikonou menu — najprv sa zobrazia skupiny, po klepnutí sa rozbalia položky.",
+      "Astronómia dnes — východ a západ Slnka, fáza Mesiaca a najbližšia astronomická udalosť.",
+      "Navigácia je rozdelená do skupín: Domov, Počasie, Mapy, Astronómia a Komunita. Na mobile ju otvoríte ikonou menu — najprv sa zobrazia skupiny, po klepnutí sa rozbalia položky.",
       "V hornej lište nájdete aj lupu (vyhľadávanie), zvonček (upozornenia) a tlačidlo obnovenia aplikácie.",
     ],
   },
@@ -236,11 +236,11 @@ const SECTIONS: Section[] = [
   },
   {
     id: "obloha",
-    title: "Obloha",
+    title: "Astronómia",
     icon: Moon,
     image: imgObloha,
     to: "/obloha",
-    linkLabel: "Otvoriť oblohu",
+    linkLabel: "Otvoriť astronómiu",
     intro: "Astronomické udalosti pozorovateľné z územia Slovenska.",
     steps: [
       "Východ a západ Slnka, súmraky a dĺžka dňa pre aktuálny deň.",
@@ -283,7 +283,7 @@ const GUEST_FEATURES = [
   "Flash news a upozornenia na búrky",
   "Namerané teploty, denné maximá a minimá",
   "Mapa hlásení s okresmi a javmi",
-  "Panel Obloha dnes (Slnko, Mesiac, udalosti)",
+  "Panel Astronómia dnes (Slnko, Mesiac, udalosti)",
   "Všetky mapy: radar, blesky, zrážky, vietor",
   "Aktuality, predpovede, SWSkopédia a vyhľadávanie",
   "Čítanie diskusie",
@@ -460,7 +460,7 @@ function NavodPage() {
             <div className="rounded-2xl border border-border bg-card/60 p-5">
               <h3 className="text-sm font-semibold">Neprihlásený návštevník</h3>
               <p className="mt-1 text-xs text-muted-foreground">
-                Úvod obsahuje: flash news → namerané teploty → mapa hlásení → Obloha dnes.
+                Úvod obsahuje: flash news → namerané teploty → mapa hlásení → Astronómia dnes.
               </p>
               <ul className="mt-3 space-y-2 text-sm text-muted-foreground">
                 {GUEST_FEATURES.map((f) => (
