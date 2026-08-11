@@ -183,12 +183,7 @@ export default function StationDayExtremesMap() {
             <FitToBounds data={geo} />
             <GeoJSON
               data={geo}
-              style={() => ({
-                color: "hsl(215 25% 40%)",
-                weight: 0.8,
-                fillColor: "hsl(217 33% 22%)",
-                fillOpacity: 0.7,
-              })}
+              style={() => ({ ...DISTRICT_BASE_STYLE })}
             />
             {withCoords.map((s) => {
               const t = (mode === "max" ? s.maxTemp : s.minTemp) as number;

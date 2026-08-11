@@ -92,12 +92,7 @@ export default function WindMap() {
             <FitToBounds data={geo} />
             <GeoJSON
               data={geo}
-              style={() => ({
-                color: "rgba(255,255,255,0.35)",
-                weight: 0.7,
-                fillColor: "#243244",
-                fillOpacity: 0.55,
-              })}
+              style={() => ({ ...DISTRICT_BASE_STYLE })}
             />
             {gusts.map((g) => {
               const level = windLevel(g.gust);
