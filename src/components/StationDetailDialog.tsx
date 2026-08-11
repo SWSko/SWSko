@@ -72,7 +72,7 @@ export default function StationDetailDialog({
 
   return (
     <Dialog open={open} onOpenChange={onOpenChange}>
-      <DialogContent className="max-h-[85dvh] w-[calc(100%-2rem)] overflow-y-auto p-4 sm:top-[50%] sm:max-w-lg sm:-translate-y-1/2 sm:p-6">
+      <DialogContent className="top-2 max-h-[calc(100dvh-1rem)] w-[calc(100%-1rem)] translate-y-0 overflow-y-auto p-4 sm:top-[50%] sm:max-h-[85dvh] sm:w-full sm:max-w-lg sm:-translate-y-1/2 sm:p-6">
         <DialogHeader className="sticky -top-4 z-10 -mx-4 mb-2 bg-background/95 px-4 pb-2 pt-4 backdrop-blur sm:-top-6 sm:-mx-6 sm:px-6 sm:pb-3 sm:pt-6">
           <DialogTitle className="flex flex-wrap items-center gap-2 break-words pr-8 text-left">
             {r.name}
