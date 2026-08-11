@@ -276,15 +276,13 @@ export default function PrecipMap() {
         </div>
       ) : null}
 
-      {isStaff ? (
-        <div className="mt-3 flex justify-end">
-          <PrecipImageExport
-            cells={cells}
-            okresy={analysis?.okresy ?? []}
-            frameTime={grid?.time ?? Date.now()}
-          />
-        </div>
-      ) : null}
+      <div className="mt-3 flex justify-center">
+        <PrecipImageExport
+          cells={cells}
+          okresy={analysis?.okresy ?? []}
+          frameTime={grid?.time ?? Date.now()}
+        />
+      </div>
 
       <div className="mt-3 rounded-lg border border-border/70 bg-background/60 px-3 py-2 text-xs">
         {analysis?.okresy.length ? (
