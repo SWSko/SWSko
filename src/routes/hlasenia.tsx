@@ -19,7 +19,6 @@ import ObecAutocomplete from "@/components/ObecAutocomplete";
 import { useCurrentUser } from "@/hooks/useCurrentUser";
 import { useIsStaff } from "@/hooks/useIsStaff";
 import { JAV_STYLE, JAV_TYPES, styleForJav } from "@/lib/jav-style";
-import { isDemo, demoReports, demoOkresCounts } from "@/lib/__demo";
 import { Filter } from "lucide-react";
 import {
   Dialog,
@@ -42,12 +41,8 @@ export const Route = createFileRoute("/hlasenia")({
   ssr: false,
   loader: async ({ context }) => {
     await Promise.all([
-      context.queryClient.ensureQueryData(
-        reportsQuery(() => (isDemo() ? Promise.resolve(demoReports as any) : listReports())),
-      ),
-      context.queryClient.ensureQueryData(
-        okresCountsQuery(() => (isDemo() ? Promise.resolve(demoOkresCounts) : listReportsByOkres())),
-      ),
+      context.queryClient.ensureQueryData(reportsQuery(() => listReports())),
+      context.queryClient.ensureQueryData(okresCountsQuery(() => listReportsByOkres())),
     ]);
   },
   head: () => ({
@@ -95,14 +90,14 @@ function ReportsPage() {
     dataUpdatedAt,
     isFetching,
   } = useSuspenseQuery({
-    ...reportsQuery(() => (isDemo() ? Promise.resolve(demoReports as any) : listFn())),
+    ...reportsQuery(() => listFn()),
     refetchInterval: 5 * 60_000,
     staleTime: 5 * 60_000,
     refetchIntervalInBackground: false,
     refetchOnWindowFocus: false,
   });
   const { data: okresCounts } = useSuspenseQuery({
-    ...okresCountsQuery(() => (isDemo() ? Promise.resolve(demoOkresCounts) : countsFn())),
+    ...okresCountsQuery(() => countsFn()),
     refetchInterval: 5 * 60_000,
     staleTime: 5 * 60_000,
     refetchIntervalInBackground: false,

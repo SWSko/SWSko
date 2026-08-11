@@ -18,7 +18,6 @@ import { useRadarMotion } from "@/hooks/useRadarMotion";
 import { radarMotionAt } from "@/lib/radar-motion";
 import { useIsStaff } from "@/hooks/useIsStaff";
 import LightningImageExport from "@/components/LightningImageExport";
-import { isDemo, demoStrikes } from "@/lib/__demo";
 
 const STORM_THRESHOLD = 5;
 const WINDOW_MS = 15 * 60 * 1000;
@@ -104,8 +103,7 @@ export default function LightningMap() {
     [geo],
   );
 
-  const liveStrikes = useLightning(!isDemo(), true, resolveOkres);
-  const strikes = isDemo() ? (demoStrikes() as typeof liveStrikes) : liveStrikes;
+  const strikes = useLightning(true, true, resolveOkres);
 
   useEffect(() => {
     let cancel = false;

@@ -12,7 +12,6 @@ import { radarMotionAt } from "@/lib/radar-motion";
 import { compassLabel } from "@/lib/storm-cells";
 import { useIsStaff } from "@/hooks/useIsStaff";
 import PrecipImageExport from "@/components/PrecipImageExport";
-import { isDemo, demoPrecipGrid } from "@/lib/__demo";
 
 function escapeHtml(s: string): string {
   return s
@@ -65,12 +64,6 @@ export default function PrecipMap() {
 
   const load = useCallback(() => {
     setLoading(true);
-    if (isDemo()) {
-      setGrid(demoPrecipGrid() as any);
-      setFailed(false);
-      setLoading(false);
-      return;
-    }
     fetchPrecipGrid()
       .then((g) => {
         setGrid(g);
