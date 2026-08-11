@@ -5,6 +5,7 @@ import { z } from "zod";
 import { requireSupabaseAuth } from "@/integrations/supabase/auth-middleware";
 import type { Database } from "@/integrations/supabase/types";
 import { createServerSupabaseClient } from "./supabase-helpers";
+import { AUTO_ONLY_JAV_TYPES } from "./jav-style";
 
 const reportSchema = z.object({
   id: z.string(),
