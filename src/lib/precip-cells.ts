@@ -74,6 +74,22 @@ function hullOf(latlons: [number, number][], buffer = BUFFER_KM): [number, numbe
 
 export type OkresPrecip = { name: string; maxLevel: PrecipLevel; cells: number };
 
+/**
+ * Koľko mriežkových buniek danej (alebo vyššej) intenzity musí oblasť obsahovať,
+ * aby sme ju takto označili. Bráni tomu, aby pár pixelov jadra spravilo
+ * z bežného dažďa „prívalový dážď“.
+ */
+const LEVEL_MIN_CELLS: Record<number, number> = { 1: 1, 2: 2, 3: 4, 4: 10, 5: 25 };
+
+/** Reprezentatívna intenzita oblasti — najvyššia dostatočne zastúpená úroveň. */
+function robustLevel(levels: number[]): PrecipLevel {
+  for (let lvl = 5; lvl >= 2; lvl--) {
+    const n = levels.reduce((s, v) => s + (v >= lvl ? 1 : 0), 0);
+    if (n >= LEVEL_MIN_CELLS[lvl]) return lvl as PrecipLevel;
+  }
+  return 1;
+}
+
 export type PrecipAnalysis = {
   cells: PrecipCell[];
   okresy: OkresPrecip[];
@@ -161,7 +177,7 @@ export function analyzePrecip(
     const cLat = latlons0.reduce((s, p) => s + p[0], 0) / latlons0.length;
     const size0 = cellSizeKm(cLat);
     const area0 = inside.length * size0.w * size0.h;
-    const maxLvl0 = Math.max(...inside.map((p) => p.level));
+    const maxLvl0 = robustLevel(inside.map((p) => p.level));
     // odfiltruj drobné plôšky a osamotené slabé echo (radarový šum)
     if (area0 < MIN_AREA_KM2) continue;
     if (maxLvl0 <= 1 && area0 < MIN_AREA_WEAK_KM2) continue;
@@ -169,7 +185,7 @@ export function analyzePrecip(
     for (const p of inside) {
       const prev = okresTally.get(p.okres) ?? { maxLevel: 0, cells: 0 };
       okresTally.set(p.okres, {
-        maxLevel: Math.max(prev.maxLevel, p.level),
+        maxLevel: Math.max(prev.maxLevel, Math.min(p.level, maxLvl0)),
         cells: prev.cells + 1,
       });
     }
@@ -180,7 +196,7 @@ export function analyzePrecip(
     const centerLat = latlons.reduce((s, p) => s + p[0], 0) / latlons.length;
     const centerLon = latlons.reduce((s, p) => s + p[1], 0) / latlons.length;
     const size = cellSizeKm(centerLat);
-    const maxLevel = Math.max(...inside.map((p) => p.level)) as PrecipLevel;
+    const maxLevel = maxLvl0;
 
     const tally = new Map<string, number>();
     for (const p of inside) tally.set(p.okres, (tally.get(p.okres) ?? 0) + 1);
