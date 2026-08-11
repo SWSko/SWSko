@@ -308,14 +308,6 @@ export function getNextLocalSolarEclipse(now: Date, withinDays = 14): LocalEclip
   }
 }
 
-type _PlanetItemLegacy = {
-  name: string;
-  magnitude: number;
-  eveningAltitude: number;
-  morningAltitude: number;
-  best: "večer" | "ráno" | "celú noc" | "nepozorovateľná";
-};
-
 const PLANETS: Array<{ body: Body; name: string }> = [
   { body: Body.Mercury, name: "Merkúr" },
   { body: Body.Venus, name: "Venuša" },
