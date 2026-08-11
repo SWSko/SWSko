@@ -9,7 +9,6 @@ import { useServerFn } from "@tanstack/react-start";
 import { Wind } from "lucide-react";
 import { listRecentGusts, type WindGust } from "@/lib/wind.functions";
 import { WIND_LEVELS, WIND_LEVEL_COLOR, toKmh, windLevel } from "@/lib/wind-constants";
-import { useIsStaff } from "@/hooks/useIsStaff";
 import WindImageExport from "@/components/WindImageExport";
 
 function FitToBounds({ data }: { data: FeatureCollection }) {
@@ -35,7 +34,6 @@ function formatTime(iso: string): string {
 
 export default function WindMap() {
   const [geo, setGeo] = useState<FeatureCollection | null>(null);
-  const { isStaff } = useIsStaff();
   const fetchGusts = useServerFn(listRecentGusts);
 
   useEffect(() => {

@@ -10,7 +10,6 @@ import { analyzePrecip, type PrecipAnalysis } from "@/lib/precip-cells";
 import { useRadarMotion } from "@/hooks/useRadarMotion";
 import { radarMotionAt } from "@/lib/radar-motion";
 import { compassLabel } from "@/lib/storm-cells";
-import { useIsStaff } from "@/hooks/useIsStaff";
 import PrecipImageExport from "@/components/PrecipImageExport";
 
 function escapeHtml(s: string): string {
@@ -46,7 +45,6 @@ export default function PrecipMap() {
   const [grid, setGrid] = useState<PrecipGrid | null>(null);
   const [loading, setLoading] = useState(true);
   const [failed, setFailed] = useState(false);
-  const { isStaff } = useIsStaff();
   const radarField = useRadarMotion(true);
 
   useEffect(() => {

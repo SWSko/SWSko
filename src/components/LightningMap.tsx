@@ -17,7 +17,6 @@ import { useLightning, type Strike } from "@/hooks/useLightning";
 import { computeStormCells, compassLabel, cellLabel, combineBearings } from "@/lib/storm-cells";
 import { useRadarMotion } from "@/hooks/useRadarMotion";
 import { radarMotionAt } from "@/lib/radar-motion";
-import { useIsStaff } from "@/hooks/useIsStaff";
 import LightningImageExport from "@/components/LightningImageExport";
 
 const STORM_THRESHOLD = 5;
@@ -93,7 +92,6 @@ function FitToBounds({ data }: { data: FeatureCollection }) {
 export default function LightningMap() {
   const [geo, setGeo] = useState<FeatureCollection | null>(null);
   const [tick, setTick] = useState(0);
-  const { isStaff } = useIsStaff();
 
   const resolveOkres = useCallback(
     (lat: number, lon: number): string | null => {
