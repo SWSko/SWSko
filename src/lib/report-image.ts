@@ -1,6 +1,6 @@
 import type { Feature, FeatureCollection, Position } from "geojson";
 import type { Report } from "@/lib/reports.functions";
-import { styleForJav } from "@/lib/jav-style";
+import { javBreakdown, styleForJav } from "@/lib/jav-style";
 import logoAsset from "@/assets/logo.png.asset.json";
 import cloudBg from "@/assets/cloud-bg.jpg";
 
@@ -447,7 +447,12 @@ export async function drawBaseMap(
   geo: FeatureCollection,
   box: { x: number; y: number; w: number; h: number },
   paint: (name: string) => string,
-  options: { highlight?: string | null; glow?: (name: string) => string | null } = {},
+  options: {
+    highlight?: string | null;
+    glow?: (name: string) => string | null;
+    /** Doplnkové farby javov pre jemné pruhovanie okresu (bez dominantnej farby). */
+    stripes?: (name: string) => string[] | null;
+  } = {},
 ): Promise<Projection> {
   const project = makeProjection(geo, {
     x: box.x + 12,
@@ -501,6 +506,26 @@ export async function drawBaseMap(
       path(f);
       ctx.fillStyle = "rgba(148,163,184,0.35)";
       ctx.fill();
+    }
+
+    const extra = options.stripes?.(name);
+    if (extra && extra.length) {
+      ctx.save();
+      path(f);
+      ctx.clip();
+      ctx.globalAlpha = 0.55;
+      ctx.lineWidth = 3;
+      const diag = box.w + box.h;
+      let i = 0;
+      for (let d = -diag; d < diag; d += 18) {
+        ctx.strokeStyle = extra[i % extra.length];
+        i += 1;
+        ctx.beginPath();
+        ctx.moveTo(box.x + d, box.y);
+        ctx.lineTo(box.x + d + box.h, box.y + box.h);
+        ctx.stroke();
+      }
+      ctx.restore();
     }
 
     path(f);
@@ -569,7 +594,14 @@ export async function renderReportsImage(reports: Report[]): Promise<ReportImage
     mapBox,
     (name) => {
       const list = reportsByOkresKey.get(normalize(name)) ?? [];
-      return list.length ? styleForJav(list[0].typ_javu).color : PALETTE.land;
+      return list.length ? javBreakdown(list)[0].color : PALETTE.land;
+    },
+    {
+      stripes: (name) => {
+        const list = reportsByOkresKey.get(normalize(name)) ?? [];
+        const colors = javBreakdown(list).map((b) => b.color);
+        return colors.length > 1 ? colors.slice(1) : null;
+      },
     },
   );
 

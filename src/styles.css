@@ -346,7 +346,9 @@ img.sws-cloud-layer {
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  width: 26px;
+  gap: 2px;
+  min-width: 26px;
+  padding: 0 5px;
   height: 26px;
   border-radius: 9999px;
   background: var(--pin, #ef4444);
@@ -375,6 +377,13 @@ img.sws-cloud-layer {
   font-size: 14px;
   line-height: 1;
   filter: drop-shadow(0 1px 1px rgba(0, 0, 0, 0.5));
+}
+.reports-jav-more {
+  font-size: 10px;
+  font-weight: 700;
+  line-height: 1;
+  color: #f8fafc;
+  text-shadow: 0 1px 1px rgba(0, 0, 0, 0.5);
 }
 
 /* ============ Leaflet: moderné ovládanie priblíženia ============ */

@@ -18,6 +18,29 @@ export function styleForJav(typ: string): { color: string; emoji: string } {
   return JAV_STYLE[typ] ?? { color: "#f97316", emoji: "❗" };
 }
 
+/**
+ * Zoradí javy v skupine hlásení podľa počtu (pri zhode vyhráva novšie hlásenie).
+ * Prvý prvok je dominantný jav.
+ */
+export function javBreakdown(
+  reports: { typ_javu: string; created_at: string }[],
+): { typ: string; count: number; color: string; emoji: string }[] {
+  const counts = new Map<string, { count: number; newest: number }>();
+  for (const r of reports) {
+    const t = new Date(r.created_at).getTime();
+    const prev = counts.get(r.typ_javu);
+    if (prev) {
+      prev.count += 1;
+      prev.newest = Math.max(prev.newest, t);
+    } else {
+      counts.set(r.typ_javu, { count: 1, newest: t });
+    }
+  }
+  return [...counts.entries()]
+    .sort((a, b) => b[1].count - a[1].count || b[1].newest - a[1].newest)
+    .map(([typ, v]) => ({ typ, count: v.count, ...styleForJav(typ) }));
+}
+
 /** Javy, ktoré dopĺňa iba systém automaticky — používateľ ich nevie zvoliť. */
 export const AUTO_ONLY_JAV_TYPES = ["Vysoké teploty"];
 
