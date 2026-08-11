@@ -6,8 +6,12 @@ import { cellSizeKm, type PrecipGrid, type PrecipLevel } from "@/lib/precip-fiel
 
 const KM_PER_DEG_LAT = 111.32;
 const BUFFER_KM = 2;
-/** minimálny počet buniek mriežky, aby sme oblasť zobrazili (~15 km²) */
-const MIN_CELLS = 4;
+/** minimálny počet buniek mriežky nad SR, aby sme oblasť zobrazili */
+const MIN_CELLS = 12;
+/** minimálna plocha oblasti (km²) – menšie sú spravidla radarový šum */
+const MIN_AREA_KM2 = 60;
+/** slabé zrážky zobrazíme až od väčšej plochy */
+const MIN_AREA_WEAK_KM2 = 150;
 
 export type PrecipCell = {
   id: string;
@@ -82,7 +86,27 @@ export function analyzePrecip(
   grid: PrecipGrid,
   resolveOkres: (lat: number, lon: number) => string | null,
 ): PrecipAnalysis {
-  const { cols, rows, levels } = grid;
+  const { cols, rows } = grid;
+  // erózia: bunku považujeme za mokrú len ak má aspoň 4 mokrých susedov z 8
+  const raw = grid.levels;
+  const levels = new Uint8Array(raw.length);
+  for (let y = 0; y < rows; y++) {
+    for (let x = 0; x < cols; x++) {
+      const i = y * cols + x;
+      if (!raw[i]) continue;
+      let n = 0;
+      for (let dy = -1; dy <= 1; dy++) {
+        for (let dx = -1; dx <= 1; dx++) {
+          if (!dx && !dy) continue;
+          const nx = x + dx;
+          const ny = y + dy;
+          if (nx < 0 || ny < 0 || nx >= cols || ny >= rows) continue;
+          if (raw[ny * cols + nx]) n++;
+        }
+      }
+      if (n >= 4) levels[i] = raw[i];
+    }
+  }
   const seen = new Uint8Array(cols * rows);
   const cells: PrecipCell[] = [];
   const okresTally = new Map<string, { maxLevel: number; cells: number }>();
@@ -132,6 +156,15 @@ export function analyzePrecip(
       inside.push({ lat, lon, level: levels[idx], okres });
     }
     if (inside.length < MIN_CELLS) continue;
+
+    const latlons0 = inside.map((p): [number, number] => [p.lat, p.lon]);
+    const cLat = latlons0.reduce((s, p) => s + p[0], 0) / latlons0.length;
+    const size0 = cellSizeKm(cLat);
+    const area0 = inside.length * size0.w * size0.h;
+    const maxLvl0 = Math.max(...inside.map((p) => p.level));
+    // odfiltruj drobné plôšky a osamotené slabé echo (radarový šum)
+    if (area0 < MIN_AREA_KM2) continue;
+    if (maxLvl0 <= 1 && area0 < MIN_AREA_WEAK_KM2) continue;
 
     for (const p of inside) {
       const prev = okresTally.get(p.okres) ?? { maxLevel: 0, cells: 0 };

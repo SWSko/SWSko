@@ -68,9 +68,10 @@ function loadTile(url: string): Promise<HTMLImageElement | null> {
  * modrá → zelená → žltá → oranžová/červená → fialová.
  */
 function classify(r: number, g: number, b: number, a: number): number {
-  if (a < 60) return 0;
+  // priehľadné a takmer priehľadné pixely = okraje dlaždíc / šum, nie zrážky
+  if (a < 150) return 0;
   const max = Math.max(r, g, b);
-  if (max < 40) return 0;
+  if (max < 70) return 0;
   // fialová / purpurová – extrémna intenzita
   if (r > 110 && b > 110 && g < Math.min(r, b) - 30) return 5;
   // červená / oranžová
