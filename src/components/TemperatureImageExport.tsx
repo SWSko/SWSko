@@ -14,11 +14,8 @@ import { toast } from "sonner";
 import SocialDownloadButtons from "@/components/SocialDownloadButtons";
 import { renderTemperatureImage, temperatureImageFilename } from "@/lib/temperature-image";
 import { getSkDailyExtremes, getSkObservations } from "@/lib/observations.functions";
-import { useIsStaff } from "@/hooks/useIsStaff";
-
-/** Admin nástroj: PNG grafika s aktuálnymi teplotami a dennými extrémami. */
+/** PNG grafika s aktuálnymi teplotami a dennými extrémami. */
 export default function TemperatureImageExport() {
-  const { isStaff } = useIsStaff();
   const fetchObs = useServerFn(getSkObservations);
   const fetchExtremes = useServerFn(getSkDailyExtremes);
   const [open, setOpen] = useState(false);
@@ -28,17 +25,13 @@ export default function TemperatureImageExport() {
   const { data: stations } = useQuery({
     queryKey: ["sk-observations"],
     queryFn: () => fetchObs(),
-    enabled: isStaff,
     staleTime: 10 * 60_000,
   });
   const { data: extremes } = useQuery({
     queryKey: ["sk-daily-extremes"],
     queryFn: () => fetchExtremes(),
-    enabled: isStaff,
     staleTime: 5 * 60_000,
   });
-
-  if (!isStaff) return null;
 
   const generate = async () => {
     setBusy(true);
