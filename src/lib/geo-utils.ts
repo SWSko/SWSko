@@ -34,3 +34,14 @@ export function featureContains(feature: Feature, lon: number, lat: number): boo
   }
   return false;
 }
+
+/**
+ * Jednotný vzhľad podkladovej mapy okresov pre všetky mapy
+ * (Blesky, Zrážky, Vietor, Historické záznamy) — nech je dizajn súmerný.
+ */
+export const DISTRICT_BASE_STYLE = {
+  color: "rgba(255,255,255,0.35)",
+  weight: 1,
+  fillColor: "#334155",
+  fillOpacity: 0.45,
+} as const;
