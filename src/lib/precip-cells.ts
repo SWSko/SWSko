@@ -86,7 +86,27 @@ export function analyzePrecip(
   grid: PrecipGrid,
   resolveOkres: (lat: number, lon: number) => string | null,
 ): PrecipAnalysis {
-  const { cols, rows, levels } = grid;
+  const { cols, rows } = grid;
+  // erózia: bunku považujeme za mokrú len ak má aspoň 4 mokrých susedov z 8
+  const raw = grid.levels;
+  const levels = new Uint8Array(raw.length);
+  for (let y = 0; y < rows; y++) {
+    for (let x = 0; x < cols; x++) {
+      const i = y * cols + x;
+      if (!raw[i]) continue;
+      let n = 0;
+      for (let dy = -1; dy <= 1; dy++) {
+        for (let dx = -1; dx <= 1; dx++) {
+          if (!dx && !dy) continue;
+          const nx = x + dx;
+          const ny = y + dy;
+          if (nx < 0 || ny < 0 || nx >= cols || ny >= rows) continue;
+          if (raw[ny * cols + nx]) n++;
+        }
+      }
+      if (n >= 4) levels[i] = raw[i];
+    }
+  }
   const seen = new Uint8Array(cols * rows);
   const cells: PrecipCell[] = [];
   const okresTally = new Map<string, { maxLevel: number; cells: number }>();
