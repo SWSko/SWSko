@@ -1,29 +1,35 @@
-# Radar SHMÚ (odrazivosť) ako druhý zdroj na stránke Radar
+# Zrážky na "našej mape" okresov
 
-## Čo som zistil
+Nová podstránka **/zrazky**, ktorá vyzerá a funguje ako mapa bleskov: podklad = naša mapa okresov Slovenska (nie cudzie dlaždice), a do nej sa vykresľujú plochy, kde práve prší — podľa dát z RainViewer.
 
-SHMÚ zverejňuje radarové dáta v dvoch podobách:
+## Čo pribudne
 
-- **Hotové PNG obrázky** (to, čo vidíš na shmu.sk) — zoznam sa dá načítať z verejného API SHMÚ. Produkty: *Maximum (CMAX — odrazivosť)*, *CAPPI 2 km*, *EchoTop*, *1h úhrn zrážok*, *Blesky*. Nové snímky pribúdajú každých 5 minút, k dispozícii je aj história (~3 dni). Obrázky sú priehľadné vrstvy 800×550 px.
-- **Surové HDF5 súbory** (ODIM) s presnými hodnotami dBZ — presnejšie, ale vyžadujú dekódovanie špeciálnou knižnicou; v prehliadači je to pomalé a náročné.
+**Podstránka Zrážky (/zrazky)**
+- Mapa okresov v rovnakom štýle ako Blesky a Hlásenia.
+- Vyfarbené len tie oblasti, kde reálne prší (nie celý okres) — bunky zrážok podľa intenzity:
+  slabý dážď (svetlomodrá) → dážď (modrá) → silný dážď (žltá/oranžová) → prívalový/krúpy (červená/fialová).
+- Odhad smeru pohybu zrážkového poľa (šípka + text „postupuje na SV“), rovnako ako pri búrkových bunkách.
+- Tooltip nad okresom: názov okresu, či tam prší a aká je najvyššia intenzita.
+- Zoznam pod mapou: okresy so zrážkami, zoradené podľa intenzity.
+- Automatická obnova každých ~5 minút (nový snímok RainViewer).
+- Legenda intenzity.
 
-Odporúčam prvú cestu: PNG vrstvy od SHMÚ položené na našu mapu.
+**Export obrázka pre adminov**
+- Tlačidlo „Stiahnuť obrázok“ (Facebook 1200x630 aj Instagram Story 1080x1920), v rovnakom vizuálnom štýle ako ostatné exporty (oblaky na pozadí, logo, kontaktné údaje, čas, prehľad okresov so zrážkami).
 
-Poznámka: RainViewer už zobrazuje odrazivosť, len prevedenú na „intenzitu dažďa“ v hrubšom rozlíšení. SHMÚ CMAX je nad Slovenskom detailnejší a je to presne to, čo poznáš zo shmu.sk.
+**Navigácia**
+- Položka „Zrážky“ v menu Mapy (vedľa Radar, Blesky, Vietor, Hlásenia), plus pätička a sitemap.
 
-## Čo navrhujem urobiť
+## Ako to bude fungovať technicky
 
-1. **Prepínač zdroja radaru** na stránke `/radar`: „RainViewer (Európa)“ / „SHMÚ (Slovensko)“. Predvolene zostáva RainViewer.
-2. **Vrstva SHMÚ CMAX (odrazivosť)** — PNG prekrytie mapy Slovenska s animáciou posledných ~10 snímok (cca 50 minút) a rovnakým ovládaním prehrávania ako teraz.
-3. **Voľba produktu** pri zdroji SHMÚ: Odrazivosť (CMAX), CAPPI 2 km, EchoTop, 1h úhrn zrážok.
-4. **Legenda dBZ** pri zapnutom SHMÚ radare a označenie zdroja („© SHMÚ“) vrátane času snímky.
-5. Vrstva oblačnosti (EUMETSAT) a popisky miest zostávajú funkčné pri oboch zdrojoch.
+- `src/lib/precip-field.ts` — z RainViewer sa stiahne najnovšia radarová mozaika pre výrez Slovenska (rovnaký postup ako už používame v `radar-motion.ts`), farby dlaždíc sa premapujú na hodnoty intenzity (dBZ pásma) namiesto surového jasu.
+- `src/lib/precip-cells.ts` — mriežkové zhlukovanie „mokrých“ pixelov do súvislých buniek, konvexný obal (hull) pre vykreslenie plochy, priradenie do okresov (bod-v-polygóne, rovnaká funkcia ako v `LightningMap.tsx`, vyčlení sa do `src/lib/geo-utils.ts` na zdieľanie).
+- Smer pohybu: existujúca funkcia `radarMotionAt` + hook `useRadarMotion`.
+- `src/components/PrecipMap.tsx` — react-leaflet mapa: GeoJSON okresov ako podklad + `Polygon` pre každú bunku, farba podľa intenzity, `Tooltip` s detailmi.
+- `src/components/PrecipImageExport.tsx` + `src/lib/precip-image.ts` — export cez zdieľané `social-image.ts` helpery (pozadie, logo, päta s kontaktmi).
+- `src/routes/zrazky.tsx` — `ssr: false`, lazy import mapy, vlastné `head()` meta (title, description, og, twitter).
 
-Ak chceš, viem SHMÚ vrstvu pridať aj do widgetu na úvodnej obrazovke — to by bol ďalší, samostatný krok.
+Poznámka: RainViewer je verejné API s vlastnými dlaždicami — dáta SHMÚ sa nepoužívajú.
 
-## Technické poznámky
-
-- Nový server fn `src/lib/radar-shmu.functions.ts`: načíta `https://www.shmu.sk/api/v1/meteo/getradardata`, vráti posledných N položiek pre zvolený produkt (URL + čas), s krátkou cache (60 s) cez existujúci `server-cache.ts`. Ide cez server, aby sme obišli prípadné CORS a šetrili volania.
-- V `RadarMap.tsx` pridať režim `source: "rainviewer" | "shmu"`; pri SHMÚ použiť `ImageOverlay` (react-leaflet) s pevným geografickým rámcom obrázka namiesto dlaždíc, s rovnakým predloadom a fade animáciou snímok.
-- Geografický rámec obrázkov SHMÚ nie je v API uvedený — pri implementácii ho jednorazovo kalibrujem porovnaním hraníc SR na snímke s podkladovou mapou a uložím ako konštantu.
-- Legenda dBZ ako malý statický komponent (farebná škála podľa palety SHMÚ).
+## Voliteľné rozšírenie (poviem, ak chceš)
+- Automatické hlásenie „silný dážď“ pri prekročení prahu intenzity v okrese, obdobne ako pri búrkach z bleskov.
