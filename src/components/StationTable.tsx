@@ -6,6 +6,8 @@ import { Input } from "@/components/ui/input";
 import { getSkObservations } from "@/lib/observations.functions";
 import { useFavoriteStations } from "@/hooks/useFavoriteStations";
 import StationDetailCard from "@/components/StationDetailCard";
+import StationDetailDialog from "@/components/StationDetailDialog";
+import type { StationReading } from "@/lib/station-types";
 
 function norm(s: string): string {
   return s
@@ -28,6 +30,7 @@ export default function StationTable() {
   const fetchObs = useServerFn(getSkObservations);
   const [q, setQ] = useState("");
   const { favorites, toggle, isFavorite } = useFavoriteStations();
+  const [detail, setDetail] = useState<StationReading | null>(null);
 
   const { data, isLoading } = useQuery({
     queryKey: ["sk-observations"],
@@ -74,8 +77,8 @@ export default function StationTable() {
                 : ""}
             </p>
             <p className="mt-1 text-xs text-muted-foreground">
-              Hviezdičkou si stanicu pridáš medzi obľúbené — uvidíš pri nej aj vlhkosť, vietor, tlak
-              a ďalšie údaje.
+              Klikni na stanicu pre detail — všetky namerané veličiny, priebeh za 24 hodín a
+              rekordy. Hviezdičkou si ju pridáš medzi obľúbené.
             </p>
           </div>
           <div className="relative w-full sm:w-64">
@@ -100,7 +103,7 @@ export default function StationTable() {
             {rows.map((r) => (
               <li
                 key={r.id}
-                className="flex items-center justify-between gap-2 rounded-lg border border-border bg-background/40 px-3 py-2"
+                className="flex items-center justify-between gap-2 rounded-lg border border-border bg-background/40 px-3 py-2 transition-colors hover:border-primary/60"
               >
                 <button
                   type="button"
@@ -119,15 +122,30 @@ export default function StationTable() {
                 >
                   <Star className={`h-4 w-4 ${isFavorite(r.id) ? "fill-current" : ""}`} />
                 </button>
-                <span className="flex-1 truncate text-sm">{r.name}</span>
-                <span className={`text-sm font-semibold ${tempClass(r.temp)}`}>
-                  {r.temp.toFixed(1)}°C
-                </span>
+                <button
+                  type="button"
+                  onClick={() => setDetail(r)}
+                  className="flex flex-1 items-center justify-between gap-2 text-left"
+                  aria-label={`Zobraziť detail stanice ${r.name}`}
+                >
+                  <span className="flex-1 truncate text-sm">{r.name}</span>
+                  <span className={`text-sm font-semibold ${tempClass(r.temp)}`}>
+                    {r.temp.toFixed(1)}°C
+                  </span>
+                </button>
               </li>
             ))}
           </ul>
         )}
       </section>
+
+      <StationDetailDialog
+        reading={detail}
+        open={detail != null}
+        onOpenChange={(o) => !o && setDetail(null)}
+        isFavorite={detail ? isFavorite(detail.id) : false}
+        onToggleFavorite={() => detail && toggle(detail.id)}
+      />
     </>
   );
 }
