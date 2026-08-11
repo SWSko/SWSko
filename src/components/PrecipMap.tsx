@@ -4,7 +4,7 @@ import L from "leaflet";
 import "leaflet/dist/leaflet.css";
 import type { Feature, FeatureCollection } from "geojson";
 import { CloudRain, Loader2, RefreshCw } from "lucide-react";
-import { featureContains } from "@/lib/geo-utils";
+import { featureContains, DISTRICT_BASE_STYLE } from "@/lib/geo-utils";
 import { fetchPrecipGrid, PRECIP_LEVELS, type PrecipGrid } from "@/lib/precip-field";
 import { analyzePrecip, type PrecipAnalysis } from "@/lib/precip-cells";
 import { useRadarMotion } from "@/hooks/useRadarMotion";
