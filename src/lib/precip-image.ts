@@ -100,11 +100,7 @@ export async function renderPrecipImage({
       ctx.fillStyle = PALETTE.text;
       const dir =
         cell.bearing != null ? `postupuje na ${compassLabel(cell.bearing)}` : "smer neurčený";
-      ctx.fillText(
-        `${cell.label} · ${PRECIP_LEVELS[cell.maxLevel].label} · ${cell.areaKm2} km² · ${dir}`,
-        76,
-        y,
-      );
+      ctx.fillText(`${cell.label} · ${PRECIP_LEVELS[cell.maxLevel].label} · ${dir}`, 76, y);
       y += 34;
     }
   } else {
