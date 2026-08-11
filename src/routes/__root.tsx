@@ -223,6 +223,7 @@ const NAV: NavEntry[] = [
     label: "Mapy",
     items: [
       { to: "/radar", label: "Radar", desc: "Zrážky, oblačnosť a vietor v reálnom čase" },
+      { to: "/zrazky", label: "Zrážky", desc: "Kde práve prší podľa okresov" },
       { to: "/blesky", label: "Blesky", desc: "Živá detekcia bleskov a smer búrok" },
       { to: "/vietor", label: "Vietor", desc: "Nárazy vetra na Slovensku" },
       { to: "/hlasenia", label: "Hlásenia", desc: "Javy nahlásené komunitou" },
@@ -531,6 +532,11 @@ function SiteFooter() {
             <li>
               <Link to="/blesky" className="hover:text-foreground">
                 Blesky
+              </Link>
+            </li>
+            <li>
+              <Link to="/zrazky" className="hover:text-foreground">
+                Zrážky
               </Link>
             </li>
             <li>
