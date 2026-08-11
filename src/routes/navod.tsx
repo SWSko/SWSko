@@ -59,6 +59,7 @@ type Section = {
   image?: string;
   intro: string;
   steps: string[];
+  imageNote?: string;
   to?: string;
   linkLabel?: string;
 };
@@ -149,6 +150,7 @@ const SECTIONS: Section[] = [
     title: "Zrážky",
     icon: CloudRain,
     image: imgZrazky,
+    imageNote: "Ukážka zobrazenia počas zrážok nad Slovenskom.",
     to: "/zrazky",
     linkLabel: "Otvoriť zrážky",
     intro:
@@ -166,6 +168,7 @@ const SECTIONS: Section[] = [
     title: "Blesky",
     icon: Zap,
     image: imgBlesky,
+    imageNote: "Ukážka zobrazenia počas búrkovej situácie s aktívnymi bunkami.",
     to: "/blesky",
     linkLabel: "Otvoriť blesky",
     intro: "Samostatná mapa bleskových výbojov v reálnom čase (zdroj Blitzortung).",
@@ -184,6 +187,7 @@ const SECTIONS: Section[] = [
     title: "Vietor",
     icon: Wind,
     image: imgVietor,
+    imageNote: "Ukážka zobrazenia pri silných nárazoch vetra.",
     to: "/vietor",
     linkLabel: "Otvoriť mapu vetra",
     intro: "Mapa nameraných nárazov vetra zo staníc SHMÚ za poslednú hodinu.",
@@ -201,6 +205,7 @@ const SECTIONS: Section[] = [
     title: "Hlásenia počasia",
     icon: MapPin,
     image: imgHlasenia,
+    imageNote: "Ukážka zobrazenia, keď je na mape viac hlásení z rôznych okresov.",
     to: "/hlasenia",
     linkLabel: "Otvoriť hlásenia",
     intro: "Komunitná mapa Slovenska, kde sa farebne vyznačujú nahlásené javy podľa okresov.",
@@ -375,6 +380,11 @@ function NavodPage() {
                   loading="lazy"
                   className="w-full"
                 />
+                {s.imageNote && (
+                  <figcaption className="border-t border-border px-4 py-2 text-xs text-muted-foreground">
+                    {s.imageNote}
+                  </figcaption>
+                )}
               </figure>
             )}
 
