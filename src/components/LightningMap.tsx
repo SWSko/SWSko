@@ -186,6 +186,12 @@ export default function LightningMap() {
 
   return (
     <>
+      <div className="mb-2 flex flex-wrap items-center gap-2 text-xs">
+        <span className="inline-flex items-center gap-1.5 rounded-lg border border-border/70 bg-card/60 px-3 py-1.5 font-medium text-foreground">
+          <Zap className="h-3.5 w-3.5 text-yellow-400" />
+          {recent.length} výbojov / 15 min
+        </span>
+      </div>
       <div className="relative w-full overflow-hidden rounded-xl border border-border bg-map-surface aspect-[2/1]">
         <MapContainer
           center={[48.7, 19.7]}
@@ -268,13 +274,6 @@ export default function LightningMap() {
             );
           })}
         </MapContainer>
-
-        <div className="pointer-events-none absolute left-2 top-2 z-[500] rounded-lg border border-border/70 bg-background/85 px-3 py-2 text-xs shadow-lg backdrop-blur">
-          <div className="flex items-center gap-1.5 font-medium text-foreground">
-            <Zap className="h-3.5 w-3.5 text-yellow-400" />
-            {recent.length} výbojov / 15 min
-          </div>
-        </div>
       </div>
 
       {cells.length ? (
