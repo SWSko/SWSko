@@ -84,7 +84,6 @@ function ReportsPage() {
   const listFn = useServerFn(listReports);
   const countsFn = useServerFn(listReportsByOkres);
   const qcTop = useQueryClient();
-  const { isStaff: isStaffTop } = useIsStaff();
   const {
     data: reports,
     dataUpdatedAt,
