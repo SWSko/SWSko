@@ -1,0 +1,63 @@
+import { createFileRoute } from "@tanstack/react-router";
+import { lazy, Suspense } from "react";
+import { CloudRain, Loader2 } from "lucide-react";
+
+const PrecipMap = lazy(() => import("@/components/PrecipMap"));
+
+export const Route = createFileRoute("/zrazky")({
+  ssr: false,
+  head: () => ({
+    meta: [
+      { title: "Mapa zrážok — Severe Weather Slovakia" },
+      {
+        name: "description",
+        content:
+          "Kde práve prší na Slovensku. Radarové zrážky premietnuté do mapy okresov, intenzita dažďa a odhad smeru pohybu zrážkových pásov.",
+      },
+      { property: "og:title", content: "Mapa zrážok — SWS" },
+      {
+        property: "og:description",
+        content: "Aktuálne zrážky nad Slovenskom podľa okresov, intenzita a smer pohybu.",
+      },
+      { property: "og:type", content: "website" },
+      { property: "og:url", content: "https://swsko.sk/zrazky" },
+      { name: "twitter:card", content: "summary_large_image" },
+    ],
+    links: [{ rel: "canonical", href: "https://swsko.sk/zrazky" }],
+  }),
+  component: PrecipPage,
+});
+
+function PrecipPage() {
+  return (
+    <div className="mx-auto w-full max-w-5xl px-4 py-10 sm:px-6 sm:py-14">
+      <div className="mb-6 flex items-center gap-3">
+        <span className="flex h-10 w-10 items-center justify-center rounded-xl bg-sky-400/15 text-sky-400">
+          <CloudRain className="h-5 w-5" />
+        </span>
+        <div>
+          <h1 className="text-2xl font-semibold tracking-tight sm:text-3xl">Mapa zrážok</h1>
+          <p className="text-sm text-muted-foreground">
+            Kde práve prší — radarové dáta premietnuté do mapy okresov.
+          </p>
+        </div>
+      </div>
+
+      <Suspense
+        fallback={
+          <div className="flex aspect-[2/1] w-full items-center justify-center rounded-xl border border-border bg-card/40">
+            <Loader2 className="h-8 w-8 animate-spin text-primary" />
+          </div>
+        }
+      >
+        <PrecipMap />
+      </Suspense>
+
+      <p className="mt-4 text-xs text-muted-foreground">
+        Zafarbené sú len oblasti, kde radar zaznamenal zrážky — nie celé okresy. Intenzita vychádza
+        z radarovej odrazivosti (dBZ) siete RainViewer a má orientačný charakter. Snímok sa
+        obnovuje približne každých 5 minút.
+      </p>
+    </div>
+  );
+}
