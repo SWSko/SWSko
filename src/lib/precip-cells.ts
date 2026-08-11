@@ -157,6 +157,15 @@ export function analyzePrecip(
     }
     if (inside.length < MIN_CELLS) continue;
 
+    const latlons0 = inside.map((p): [number, number] => [p.lat, p.lon]);
+    const cLat = latlons0.reduce((s, p) => s + p[0], 0) / latlons0.length;
+    const size0 = cellSizeKm(cLat);
+    const area0 = inside.length * size0.w * size0.h;
+    const maxLvl0 = Math.max(...inside.map((p) => p.level));
+    // odfiltruj drobné plôšky a osamotené slabé echo (radarový šum)
+    if (area0 < MIN_AREA_KM2) continue;
+    if (maxLvl0 <= 1 && area0 < MIN_AREA_WEAK_KM2) continue;
+
     for (const p of inside) {
       const prev = okresTally.get(p.okres) ?? { maxLevel: 0, cells: 0 };
       okresTally.set(p.okres, {
