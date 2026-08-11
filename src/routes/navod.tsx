@@ -441,8 +441,70 @@ function NavodPage() {
           </section>
         ))}
 
+        <section id="prihlaseny" className="scroll-mt-24">
+          <div className="flex items-center gap-3">
+            <span className="inline-flex h-9 w-9 items-center justify-center rounded-xl bg-primary/15 text-primary">
+              <UserCircle2 className="h-5 w-5" />
+            </span>
+            <h2 className="text-xl font-semibold tracking-tight sm:text-2xl">
+              Prihlásený vs. neprihlásený
+            </h2>
+          </div>
+          <p className="mt-3 text-sm text-muted-foreground">
+            Web je otvorený — bez registrácie uvidíte všetky mapy aj dáta. Prihlásenie z neho robí
+            osobný nástroj: úvodná obrazovka sa prispôsobí vášmu okresu a staniciam a upozornenia
+            chodia priamo na telefón.
+          </p>
+
+          <div className="mt-5 grid gap-4 md:grid-cols-2">
+            <div className="rounded-2xl border border-border bg-card/60 p-5">
+              <h3 className="text-sm font-semibold">Neprihlásený návštevník</h3>
+              <p className="mt-1 text-xs text-muted-foreground">
+                Úvod obsahuje: flash news → namerané teploty → mapa hlásení → Obloha dnes.
+              </p>
+              <ul className="mt-3 space-y-2 text-sm text-muted-foreground">
+                {GUEST_FEATURES.map((f) => (
+                  <li key={f} className="flex gap-2">
+                    <span className="mt-2 h-1 w-1 shrink-0 rounded-full bg-primary" />
+                    <span>{f}</span>
+                  </li>
+                ))}
+              </ul>
+              <p className="mt-4 text-xs text-muted-foreground">
+                Nevýhody: žiadne push notifikácie, nedá sa poslať hlásenie ani prispieť do diskusie
+                a úvod nie je prispôsobený vašej lokalite.
+              </p>
+            </div>
+
+            <div className="rounded-2xl border border-primary/40 bg-primary/5 p-5">
+              <h3 className="text-sm font-semibold">Prihlásený používateľ</h3>
+              <p className="mt-1 text-xs text-muted-foreground">
+                Úvod obsahuje navyše: „Moje počasie“ (hore) a blok obľúbených staníc.
+              </p>
+              <ul className="mt-3 space-y-2 text-sm text-muted-foreground">
+                {USER_EXTRAS.map((f) => (
+                  <li key={f} className="flex gap-2">
+                    <span className="mt-2 h-1 w-1 shrink-0 rounded-full bg-primary" />
+                    <span>{f}</span>
+                  </li>
+                ))}
+              </ul>
+              <p className="mt-4 text-xs text-muted-foreground">
+                Za čo to „stojí“: registrácia e-mailom alebo cez Google a povolenie notifikácií v
+                prehliadači. Účet je zdarma a kedykoľvek sa dá odhlásiť.
+              </p>
+            </div>
+          </div>
+
+          <Link
+            to="/auth"
+            className="mt-5 inline-flex items-center rounded-lg bg-primary px-4 py-2 text-sm font-semibold text-primary-foreground transition-colors hover:bg-primary/90"
+          >
+            Prihlásiť sa / registrovať
+          </Link>
+        </section>
+
         <section id="ucet" className="scroll-mt-24">
-          {null}
           <div className="flex items-center gap-3">
             <span className="inline-flex h-9 w-9 items-center justify-center rounded-xl bg-primary/15 text-primary">
               <UserCircle2 className="h-5 w-5" />
