@@ -2,6 +2,7 @@ export const JAV_STYLE: Record<string, { color: string; emoji: string }> = {
   Búrka: { color: "#8b5cf6", emoji: "⛈️" },
   Krupobitie: { color: "#22d3ee", emoji: "🧊" },
   "Silný vietor": { color: "#14b8a6", emoji: "🌬️" },
+  "Dážď": { color: "#60a5fa", emoji: "🌧️" },
   "Prívalový dážď": { color: "#3b82f6", emoji: "🌧️" },
   Záplava: { color: "#0ea5e9", emoji: "🌊" },
   "Blesk / bleskový výboj": { color: "#eab308", emoji: "⚡" },
