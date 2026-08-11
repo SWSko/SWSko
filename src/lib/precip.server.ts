@@ -104,9 +104,12 @@ async function fetchPrecipSamples(): Promise<Sample[]> {
 export async function detectPrecip(
   supabaseAdmin: AdminClient,
   origin: string,
-): Promise<{ samples: number; okresy: number; alerts: number }> {
+): Promise<{ samples: number; okresy: number; alerts: number; cleared: number }> {
   const samples = await fetchPrecipSamples();
-  if (!samples.length) return { samples: 0, okresy: 0, alerts: 0 };
+  if (!samples.length) {
+    const cleared = await clearStaleRain(supabaseAdmin, new Set<string>());
+    return { samples: 0, okresy: 0, alerts: 0, cleared };
+  }
 
   const districts = await loadDistricts(origin);
   const tally = new Map<
@@ -126,7 +129,9 @@ export async function detectPrecip(
   }
 
   const hits = [...tally.entries()].filter(([, v]) => v.count >= MIN_SAMPLES);
-  if (!hits.length) return { samples: samples.length, okresy: 0, alerts: 0 };
+  const raining = new Set(hits.map(([okres]) => okres));
+  const cleared = await clearStaleRain(supabaseAdmin, raining);
+  if (!hits.length) return { samples: samples.length, okresy: 0, alerts: 0, cleared };
 
   const cooldownSince = new Date(Date.now() - RAIN_COOLDOWN_MS).toISOString();
   const { data: existing } = await supabaseAdmin
@@ -169,5 +174,28 @@ export async function detectPrecip(
     alerts++;
   }
 
-  return { samples: samples.length, okresy: hits.length, alerts };
+  return { samples: samples.length, okresy: hits.length, alerts, cleared };
+}
+
+/** minimálny vek automatického hlásenia, kým ho smieme zmazať (aby nebliklo) */
+const CLEAR_GRACE_MS = 5 * 60 * 1000;
+
+/**
+ * Zmaže automatické hlásenia o daždi v okresoch, kde radar už zrážky nevidí,
+ * takže hlásenie zmizne z mapy skôr než po štandardných 45 minútach.
+ */
+async function clearStaleRain(
+  supabaseAdmin: AdminClient,
+  raining: Set<string>,
+): Promise<number> {
+  const { data } = await supabaseAdmin
+    .from("reports")
+    .select("id, okres")
+    .eq("is_auto", true)
+    .in("typ_javu", ["Dážď", "Prívalový dážď"])
+    .lt("created_at", new Date(Date.now() - CLEAR_GRACE_MS).toISOString());
+  const stale = (data ?? []).filter((r) => !r.okres || !raining.has(r.okres)).map((r) => r.id);
+  if (!stale.length) return 0;
+  await supabaseAdmin.from("reports").delete().in("id", stale);
+  return stale.length;
 }
