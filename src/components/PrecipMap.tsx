@@ -212,7 +212,7 @@ export default function PrecipMap() {
                     <Tooltip direction="top" opacity={0.95} sticky>
                       <span className="font-medium">{cell.label}</span>
                       <br />
-                      {PRECIP_LEVELS[cell.maxLevel].label} · {cell.areaKm2} km²
+                      {PRECIP_LEVELS[cell.maxLevel].label}
                       <br />
                       {cell.bearing != null
                         ? `postupuje na ${compassLabel(cell.bearing)}`
@@ -267,7 +267,7 @@ export default function PrecipMap() {
             {cells.slice(0, 8).map((cell) => (
               <li key={cell.id} className="text-muted-foreground">
                 <span className="font-medium text-sky-200">{cell.label}</span> ·{" "}
-                {PRECIP_LEVELS[cell.maxLevel].label} · {cell.areaKm2} km² ·{" "}
+                {PRECIP_LEVELS[cell.maxLevel].label} ·{" "}
                 {cell.bearing != null ? (
                   <>
                     postupuje na <span className="text-foreground">{compassLabel(cell.bearing)}</span>
