@@ -10,6 +10,7 @@ import {
 } from "react-leaflet";
 import L from "leaflet";
 import "leaflet/dist/leaflet.css";
+import { DISTRICT_BASE_STYLE } from "@/lib/geo-utils";
 import type { Feature, FeatureCollection, Polygon as GeoPolygon, MultiPolygon } from "geojson";
 import { Zap } from "lucide-react";
 import { useLightning, type Strike } from "@/hooks/useLightning";
