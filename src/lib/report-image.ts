@@ -569,7 +569,7 @@ export async function renderReportsImage(reports: Report[]): Promise<ReportImage
     mapBox,
     (name) => {
       const list = reportsByOkresKey.get(normalize(name)) ?? [];
-      return list.length ? styleForJav(list[0].typ_javu).color : PALETTE.bgLight;
+      return list.length ? styleForJav(list[0].typ_javu).color : PALETTE.land;
     },
   );
 
