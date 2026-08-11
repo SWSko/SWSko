@@ -76,9 +76,11 @@ const SECTIONS: Section[] = [
     steps: [
       "Flash news — krátke aktuálne správy a upozornenia na búrky. Zobrazujú sa posledné tri, tlačidlom „Zobraziť všetky“ rozbalíte zvyšok.",
       "Namerané teploty — najvyššia a najnižšia aktuálna teplota na Slovensku vrátane denného maxima a minima.",
-      "Moje počasie — po prihlásení a nastavení domovského okresu vidíte prehľad pre svoj okres: blesky, nárazy vetra, hlásenia, teplotu najbližšej stanice a farebný pruh závažnosti.",
+      "Bez prihlásenia (verejná verzia) vidíte: flash news, namerané teploty, mapu hlásení a panel Obloha dnes — teda všetko podstatné, čo sa práve deje.",
+      "Moje počasie — po prihlásení a nastavení domovského okresu pribudne navrchu osobný panel pre váš okres: blesky, nárazy vetra, hlásenia, teplota najbližšej stanice a farebný pruh závažnosti.",
       "Mapa hlásení — priamo na úvode vidíte, kde sa práve hlási aké počasie.",
-      "Obľúbené stanice — ak ste prihlásený, hneď na úvode uvidíte meteoúdaje zo staníc, ktoré ste si označili hviezdičkou, vrátane šípky trendu teploty.",
+      "Obľúbené stanice — ak ste prihlásený, pribudne aj blok so stanicami, ktoré ste si označili hviezdičkou, vrátane šípky trendu teploty. Neprihlásený tento blok nevidí.",
+      "Podrobné porovnanie oboch pohľadov nájdete nižšie v časti „Prihlásený vs. neprihlásený“.",
       "Obloha dnes — východ a západ Slnka, fáza Mesiaca a najbližšia astronomická udalosť.",
       "Navigácia je rozdelená do skupín: Domov, Počasie, Mapy, Obloha a Komunita. Na mobile ju otvoríte ikonou menu — najprv sa zobrazia skupiny, po klepnutí sa rozbalia položky.",
       "V hornej lište nájdete aj lupu (vyhľadávanie), zvonček (upozornenia) a tlačidlo obnovenia aplikácie.",
