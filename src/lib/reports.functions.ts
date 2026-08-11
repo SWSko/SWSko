@@ -67,7 +67,11 @@ export const listReportsByOkres = createServerFn({ method: "GET" }).handler(asyn
 });
 
 const createReportSchema = z.object({
-  typ_javu: z.string().min(1, "Typ javu je povinný").max(80),
+  typ_javu: z
+    .string()
+    .min(1, "Typ javu je povinný")
+    .max(80)
+    .refine((t) => !AUTO_ONLY_JAV_TYPES.includes(t), "Tento typ javu dopĺňa iba systém"),
   lokalita: z.string().trim().min(2, "Lokalita je povinná").max(120),
   okres: z.string().trim().max(80).optional().nullable(),
   text_hlasenia: z.string().trim().max(2000).optional().nullable(),
