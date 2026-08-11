@@ -2,6 +2,7 @@ import { useEffect, useMemo, useState } from "react";
 import { MapContainer, GeoJSON, CircleMarker, Popup, Tooltip, useMap } from "react-leaflet";
 import L from "leaflet";
 import "leaflet/dist/leaflet.css";
+import { DISTRICT_BASE_STYLE } from "@/lib/geo-utils";
 import type { FeatureCollection } from "geojson";
 import { useQuery } from "@tanstack/react-query";
 import { useServerFn } from "@tanstack/react-start";
@@ -172,23 +173,18 @@ export default function StationDayExtremesMap() {
         </div>
       </div>
 
-      <div className="overflow-hidden rounded-xl border border-border bg-card/40">
+      <div className="relative w-full overflow-hidden rounded-xl border border-border bg-map-surface aspect-[2/1]">
         {geo ? (
           <MapContainer
             center={[48.7, 19.5]}
             zoom={7}
             scrollWheelZoom
-            style={{ height: "min(70vh, 560px)", width: "100%", background: "transparent" }}
+            style={{ height: "100%", width: "100%", background: "var(--map-surface)" }}
           >
             <FitToBounds data={geo} />
             <GeoJSON
               data={geo}
-              style={() => ({
-                color: "hsl(215 25% 40%)",
-                weight: 0.8,
-                fillColor: "hsl(217 33% 22%)",
-                fillOpacity: 0.7,
-              })}
+              style={() => ({ ...DISTRICT_BASE_STYLE })}
             />
             {withCoords.map((s) => {
               const t = (mode === "max" ? s.maxTemp : s.minTemp) as number;

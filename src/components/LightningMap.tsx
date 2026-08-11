@@ -10,6 +10,7 @@ import {
 } from "react-leaflet";
 import L from "leaflet";
 import "leaflet/dist/leaflet.css";
+import { DISTRICT_BASE_STYLE } from "@/lib/geo-utils";
 import type { Feature, FeatureCollection, Polygon as GeoPolygon, MultiPolygon } from "geojson";
 import { Zap } from "lucide-react";
 import { useLightning, type Strike } from "@/hooks/useLightning";
@@ -151,7 +152,7 @@ export default function LightningMap() {
   const styleFn = (feature?: Feature) => {
     void feature;
     // okresy slúžia len ako podklad – vyfarbuje sa iba plocha búrkovej bunky
-    return { color: "#ffffff", weight: 1, fillColor: "#334155", fillOpacity: 0.45 };
+    return { ...DISTRICT_BASE_STYLE };
   };
 
   const onEach = (feature: Feature, layer: L.Layer) => {

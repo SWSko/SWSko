@@ -4,7 +4,7 @@ import L from "leaflet";
 import "leaflet/dist/leaflet.css";
 import type { Feature, FeatureCollection } from "geojson";
 import { CloudRain, Loader2, RefreshCw } from "lucide-react";
-import { featureContains } from "@/lib/geo-utils";
+import { featureContains, DISTRICT_BASE_STYLE } from "@/lib/geo-utils";
 import { fetchPrecipGrid, PRECIP_LEVELS, type PrecipGrid } from "@/lib/precip-field";
 import { analyzePrecip, type PrecipAnalysis } from "@/lib/precip-cells";
 import { useRadarMotion } from "@/hooks/useRadarMotion";
@@ -125,12 +125,7 @@ export default function PrecipMap() {
     return m;
   }, [analysis]);
 
-  const styleFn = () => ({
-    color: "#ffffff",
-    weight: 1,
-    fillColor: "#334155",
-    fillOpacity: 0.45,
-  });
+  const styleFn = () => ({ ...DISTRICT_BASE_STYLE });
 
   const onEach = (feature: Feature, layer: L.Layer) => {
     const name = (feature.properties as { name?: string } | undefined)?.name ?? "";
