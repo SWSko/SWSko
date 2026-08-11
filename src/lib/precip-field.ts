@@ -66,24 +66,33 @@ function loadTile(url: string): Promise<HTMLImageElement | null> {
 /**
  * Farebná schéma RainViewer č. 2 (Universal Blue-Green-Red):
  * modrá → zelená → žltá → oranžová/červená → fialová.
+ * Pixely mimo tejto palety (napr. béžová maska pokrytia radaru,
+ * polopriehľadné okraje dlaždíc) sa ignorujú.
  */
-function classify(r: number, g: number, b: number, a: number): number {
-  // priehľadné a takmer priehľadné pixely = okraje dlaždíc / šum, nie zrážky
-  if (a < 150) return 0;
+export function classifyPrecipPixel(r: number, g: number, b: number, a: number): number {
+  // priehľadné a takmer priehľadné pixely = okraje dlaždíc / maska, nie zrážky
+  if (a < 200) return 0;
   const max = Math.max(r, g, b);
+  const min = Math.min(r, g, b);
   if (max < 70) return 0;
+  // sivé/béžové odtiene (maska pokrytia, nie zrážky)
+  if (max - min < 60) return 0;
   // fialová / purpurová – extrémna intenzita
-  if (r > 110 && b > 110 && g < Math.min(r, b) - 30) return 5;
-  // červená / oranžová
-  if (r > 140 && g < 140 && b < 110) return r > 200 && g < 90 ? 5 : 4;
+  if (r > 110 && b > 110 && g < Math.min(r, b) - 60) return 5;
+  // sýta červená – prívalový dážď
+  if (r > 180 && g < 80 && b < 80) return 5;
+  // oranžová
+  if (r > 180 && g >= 80 && g < 170 && b < 90) return 4;
   // žltá
-  if (r > 170 && g > 150 && b < 120) return 4;
+  if (r > 190 && g > 170 && b < 110) return 4;
   // zelená
-  if (g > 110 && g >= r && g > b) return 3;
-  // modrá
-  if (b >= g && b > r) return b > 190 || g > 150 ? 1 : 2;
-  return 1;
+  if (g > 120 && g >= r + 20 && g > b + 20) return 3;
+  // modrá – slabé až mierne zrážky (svetlejšia modrá = slabšie)
+  if (b > 140 && b >= g + 20 && b > r + 40) return b > 200 && g > 180 ? 1 : 2;
+  return 0;
 }
+
+const classify = classifyPrecipPixel;
 
 type RainViewerMaps = {
   host: string;

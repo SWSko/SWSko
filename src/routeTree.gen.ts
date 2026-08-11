@@ -55,6 +55,7 @@ import { Route as ApiPublicHooksTempExtremesPollRouteImport } from './routes/api
 import { Route as ApiPublicHooksTempExtremesBackfillRouteImport } from './routes/api/public/hooks/temp-extremes-backfill'
 import { Route as ApiPublicHooksStationHistoryPollRouteImport } from './routes/api/public/hooks/station-history-poll'
 import { Route as ApiPublicHooksStationExtremesBackfillRouteImport } from './routes/api/public/hooks/station-extremes-backfill'
+import { Route as ApiPublicHooksPrecipPollRouteImport } from './routes/api/public/hooks/precip-poll'
 import { Route as ApiPublicHooksLightningPollRouteImport } from './routes/api/public/hooks/lightning-poll'
 import { Route as ApiPublicHooksHeatPollRouteImport } from './routes/api/public/hooks/heat-poll'
 import { Route as AuthenticatedAdminPredpovedeIdRouteImport } from './routes/_authenticated/admin.predpovede.$id'
@@ -297,6 +298,12 @@ const ApiPublicHooksStationExtremesBackfillRoute =
     path: '/api/public/hooks/station-extremes-backfill',
     getParentRoute: () => rootRouteImport,
   } as any)
+const ApiPublicHooksPrecipPollRoute =
+  ApiPublicHooksPrecipPollRouteImport.update({
+    id: '/api/public/hooks/precip-poll',
+    path: '/api/public/hooks/precip-poll',
+    getParentRoute: () => rootRouteImport,
+  } as any)
 const ApiPublicHooksLightningPollRoute =
   ApiPublicHooksLightningPollRouteImport.update({
     id: '/api/public/hooks/lightning-poll',
@@ -370,6 +377,7 @@ export interface FileRoutesByFullPath {
   '/admin/predpovede/$id': typeof AuthenticatedAdminPredpovedeIdRoute
   '/api/public/hooks/heat-poll': typeof ApiPublicHooksHeatPollRoute
   '/api/public/hooks/lightning-poll': typeof ApiPublicHooksLightningPollRoute
+  '/api/public/hooks/precip-poll': typeof ApiPublicHooksPrecipPollRoute
   '/api/public/hooks/station-extremes-backfill': typeof ApiPublicHooksStationExtremesBackfillRoute
   '/api/public/hooks/station-history-poll': typeof ApiPublicHooksStationHistoryPollRoute
   '/api/public/hooks/temp-extremes-backfill': typeof ApiPublicHooksTempExtremesBackfillRoute
@@ -417,6 +425,7 @@ export interface FileRoutesByTo {
   '/admin/predpovede/$id': typeof AuthenticatedAdminPredpovedeIdRoute
   '/api/public/hooks/heat-poll': typeof ApiPublicHooksHeatPollRoute
   '/api/public/hooks/lightning-poll': typeof ApiPublicHooksLightningPollRoute
+  '/api/public/hooks/precip-poll': typeof ApiPublicHooksPrecipPollRoute
   '/api/public/hooks/station-extremes-backfill': typeof ApiPublicHooksStationExtremesBackfillRoute
   '/api/public/hooks/station-history-poll': typeof ApiPublicHooksStationHistoryPollRoute
   '/api/public/hooks/temp-extremes-backfill': typeof ApiPublicHooksTempExtremesBackfillRoute
@@ -471,6 +480,7 @@ export interface FileRoutesById {
   '/_authenticated/admin/predpovede/$id': typeof AuthenticatedAdminPredpovedeIdRoute
   '/api/public/hooks/heat-poll': typeof ApiPublicHooksHeatPollRoute
   '/api/public/hooks/lightning-poll': typeof ApiPublicHooksLightningPollRoute
+  '/api/public/hooks/precip-poll': typeof ApiPublicHooksPrecipPollRoute
   '/api/public/hooks/station-extremes-backfill': typeof ApiPublicHooksStationExtremesBackfillRoute
   '/api/public/hooks/station-history-poll': typeof ApiPublicHooksStationHistoryPollRoute
   '/api/public/hooks/temp-extremes-backfill': typeof ApiPublicHooksTempExtremesBackfillRoute
@@ -525,6 +535,7 @@ export interface FileRouteTypes {
     | '/admin/predpovede/$id'
     | '/api/public/hooks/heat-poll'
     | '/api/public/hooks/lightning-poll'
+    | '/api/public/hooks/precip-poll'
     | '/api/public/hooks/station-extremes-backfill'
     | '/api/public/hooks/station-history-poll'
     | '/api/public/hooks/temp-extremes-backfill'
@@ -572,6 +583,7 @@ export interface FileRouteTypes {
     | '/admin/predpovede/$id'
     | '/api/public/hooks/heat-poll'
     | '/api/public/hooks/lightning-poll'
+    | '/api/public/hooks/precip-poll'
     | '/api/public/hooks/station-extremes-backfill'
     | '/api/public/hooks/station-history-poll'
     | '/api/public/hooks/temp-extremes-backfill'
@@ -625,6 +637,7 @@ export interface FileRouteTypes {
     | '/_authenticated/admin/predpovede/$id'
     | '/api/public/hooks/heat-poll'
     | '/api/public/hooks/lightning-poll'
+    | '/api/public/hooks/precip-poll'
     | '/api/public/hooks/station-extremes-backfill'
     | '/api/public/hooks/station-history-poll'
     | '/api/public/hooks/temp-extremes-backfill'
@@ -664,6 +677,7 @@ export interface RootRouteChildren {
   ApiPublicVersionRoute: typeof ApiPublicVersionRoute
   ApiPublicHooksHeatPollRoute: typeof ApiPublicHooksHeatPollRoute
   ApiPublicHooksLightningPollRoute: typeof ApiPublicHooksLightningPollRoute
+  ApiPublicHooksPrecipPollRoute: typeof ApiPublicHooksPrecipPollRoute
   ApiPublicHooksStationExtremesBackfillRoute: typeof ApiPublicHooksStationExtremesBackfillRoute
   ApiPublicHooksStationHistoryPollRoute: typeof ApiPublicHooksStationHistoryPollRoute
   ApiPublicHooksTempExtremesBackfillRoute: typeof ApiPublicHooksTempExtremesBackfillRoute
@@ -995,6 +1009,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof ApiPublicHooksStationExtremesBackfillRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/api/public/hooks/precip-poll': {
+      id: '/api/public/hooks/precip-poll'
+      path: '/api/public/hooks/precip-poll'
+      fullPath: '/api/public/hooks/precip-poll'
+      preLoaderRoute: typeof ApiPublicHooksPrecipPollRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/api/public/hooks/lightning-poll': {
       id: '/api/public/hooks/lightning-poll'
       path: '/api/public/hooks/lightning-poll'
@@ -1159,6 +1180,7 @@ const rootRouteChildren: RootRouteChildren = {
   ApiPublicVersionRoute: ApiPublicVersionRoute,
   ApiPublicHooksHeatPollRoute: ApiPublicHooksHeatPollRoute,
   ApiPublicHooksLightningPollRoute: ApiPublicHooksLightningPollRoute,
+  ApiPublicHooksPrecipPollRoute: ApiPublicHooksPrecipPollRoute,
   ApiPublicHooksStationExtremesBackfillRoute:
     ApiPublicHooksStationExtremesBackfillRoute,
   ApiPublicHooksStationHistoryPollRoute: ApiPublicHooksStationHistoryPollRoute,
