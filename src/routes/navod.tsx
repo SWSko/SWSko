@@ -27,7 +27,7 @@ import imgAktuality from "@/assets/navod/aktuality.png";
 import imgDiskusia from "@/assets/navod/diskusia.png";
 import imgZrazky from "@/assets/navod/zrazky.png";
 import imgVietor from "@/assets/navod/vietor.png";
-import imgObloha from "@/assets/navod/obloha.png";
+import imgAstronomia from "@/assets/navod/astronomia.png";
 import imgHladanie from "@/assets/navod/hladanie.png";
 
 export const Route = createFileRoute("/navod")({
@@ -238,7 +238,7 @@ const SECTIONS: Section[] = [
     id: "obloha",
     title: "Astronómia",
     icon: Moon,
-    image: imgObloha,
+    image: imgAstronomia,
     to: "/obloha",
     linkLabel: "Otvoriť astronómiu",
     intro: "Astronomické udalosti pozorovateľné z územia Slovenska.",
