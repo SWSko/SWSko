@@ -113,6 +113,7 @@ const SECTIONS: Section[] = [
       "Kliknutím na stanicu otvoríte detail s teplotou, vlhkosťou, vetrom, tlakom, trendom teploty a grafom vývoja za posledných 24 hodín.",
       "Hviezdičkou pri stanici si ju pridáte medzi obľúbené (môžete ich mať viac). Obľúbené sa potom zobrazujú na úvodnej obrazovke.",
       "Tabuľku je možné zoradiť podľa teploty alebo názvu.",
+      "Obrázok s aktuálnymi teplotami na mape a dennými extrémami si môže stiahnuť ktokoľvek — tlačidlo je nad tabuľkou (Facebook aj Instagram Story).",
       "Záložka „Historické záznamy“ ukazuje najvyššiu a najnižšiu teplotu za jednotlivé dni aj s miestom merania.",
       "V historických záznamoch si viete vybrať dátum a v mape zobraziť denné maximum alebo denné minimum priamo pri jednotlivých staniciach.",
     ],
@@ -162,7 +163,7 @@ const SECTIONS: Section[] = [
       "Vyfarbujú sa len reálne zasiahnuté oblasti, nie celé okresy; slabý radarový šum je odfiltrovaný.",
       "Nad mapou vidíte čas poslednej snímky, tlačidlom „Obnoviť“ si vyžiadate najnovšie dáta (inak sa obnovujú približne každých 5 minút).",
       "Ak nad Slovenskom neprší, mapa to napíše — žiadne falošné oblasti sa nezobrazia.",
-      "Administrátori si môžu stiahnuť obrázok mapy zrážok pre Facebook aj pre Instagram Story.",
+      "Obrázok mapy zrážok si môže stiahnuť ktokoľvek — vo formáte pre príspevok na Facebook aj pre Instagram Story. Tlačidlo nájdete pod mapou.",
     ],
   },
   {
@@ -180,7 +181,7 @@ const SECTIONS: Section[] = [
       "Výboje sa zoskupujú do búrkových buniek — na mape je vyfarbená len oblasť, kde blesky reálne udreli, nie celý okres.",
       "Bunky sú v zozname pod mapou pomenované podľa okresov, v ktorých sa vyskytujú (napr. „Pezinok / Senec“).",
       "Smer postupu bunky vzniká kombináciou pohybu zrážok z radarových snímok a smeru posledných 10 výbojov v danej bunke. Zobrazuje sa slovne (napr. „postupuje na SV“), bez rýchlosti a šípok.",
-      "Administrátori si môžu stiahnuť obrázok s prehľadom búrkových buniek — vo formáte pre príspevok na Facebook aj pre Instagram Story.",
+      "Obrázok s prehľadom búrkových buniek si môže stiahnuť ktokoľvek — tlačidlo je pod mapou, vo formáte pre Facebook aj pre Instagram Story.",
       "Ak sa v jednom okrese objaví 5 a viac výbojov krátko po sebe, vzniká hlásenie o búrke a flash news.",
     ],
   },
@@ -199,7 +200,7 @@ const SECTIONS: Section[] = [
       "Pod mapou je rebríček najsilnejších nárazov aj s okresom.",
       "Pri náraze nad 54 km/h vzniká hlásenie „Silný vietor“, nad 72 km/h aj flash news a upozornenie pre používateľov s daným alebo susedným okresom.",
       "Notifikácie o vetre si viete zapnúť či vypnúť v profile.",
-      "Administrátori si môžu stiahnuť obrázok s prehľadom nárazov — vo formáte pre Facebook aj pre Instagram Story.",
+      "Obrázok s prehľadom nárazov si môže stiahnuť ktokoľvek — tlačidlo je pod mapou, vo formáte pre Facebook aj pre Instagram Story.",
     ],
   },
   {
@@ -217,7 +218,7 @@ const SECTIONS: Section[] = [
       "Každý jav má vlastnú farbu — búrka, dážď, krupobitie, sneženie, vietor a ďalšie.",
       "Mapu viete približovať; pri veľkom počte hlásení sa ikony zoskupujú a po kliknutí sa detail otvorí v bočnom paneli.",
       "Hlásenia sú platné 45 minút, potom automaticky zmiznú z mapy.",
-      "Administrátori môžu hlásenia mazať a stiahnuť si súhrnný obrázok mapy — vo formáte pre príspevok na Facebook aj pre Instagram Story.",
+      "Súhrnný obrázok mapy hlásení si môže stiahnuť ktokoľvek — tlačidlo je pod mapou, vo formáte pre Facebook aj pre Instagram Story. Hlásenia mazať môžu len administrátori.",
     ],
   },
   {
@@ -287,6 +288,7 @@ const GUEST_FEATURES = [
   "Všetky mapy: radar, blesky, zrážky, vietor",
   "Aktuality, predpovede, SWSkopédia a vyhľadávanie",
   "Čítanie diskusie",
+  "Sťahovanie obrázkov máp pre Facebook a Instagram Story",
 ];
 
 const USER_EXTRAS = [
