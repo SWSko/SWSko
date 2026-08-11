@@ -134,13 +134,6 @@ function ReportsPage() {
         </div>
         <div className="ml-auto flex shrink-0 flex-col items-end gap-1">
           <div className="flex flex-wrap items-center justify-end gap-2">
-            {isStaffTop ? (
-              <ClientOnly fallback={null}>
-                <Suspense fallback={null}>
-                  <ReportsImageExport reports={filtered} />
-                </Suspense>
-              </ClientOnly>
-            ) : null}
             <Button
               variant="outline"
               size="sm"
@@ -172,6 +165,14 @@ function ReportsPage() {
           <ReportsMap reports={filtered} okresCounts={filteredCounts} />
         </Suspense>
       </ClientOnly>
+
+      <div className="mt-3 flex justify-center">
+        <ClientOnly fallback={null}>
+          <Suspense fallback={null}>
+            <ReportsImageExport reports={filtered} />
+          </Suspense>
+        </ClientOnly>
+      </div>
 
       <div className="mt-8">
         <RecentList
