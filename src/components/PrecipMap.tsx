@@ -10,7 +10,6 @@ import { analyzePrecip, type PrecipAnalysis } from "@/lib/precip-cells";
 import { useRadarMotion } from "@/hooks/useRadarMotion";
 import { radarMotionAt } from "@/lib/radar-motion";
 import { compassLabel } from "@/lib/storm-cells";
-import { useIsStaff } from "@/hooks/useIsStaff";
 import PrecipImageExport from "@/components/PrecipImageExport";
 
 function escapeHtml(s: string): string {
@@ -46,7 +45,6 @@ export default function PrecipMap() {
   const [grid, setGrid] = useState<PrecipGrid | null>(null);
   const [loading, setLoading] = useState(true);
   const [failed, setFailed] = useState(false);
-  const { isStaff } = useIsStaff();
   const radarField = useRadarMotion(true);
 
   useEffect(() => {
@@ -276,15 +274,13 @@ export default function PrecipMap() {
         </div>
       ) : null}
 
-      {isStaff ? (
-        <div className="mt-3 flex justify-end">
-          <PrecipImageExport
-            cells={cells}
-            okresy={analysis?.okresy ?? []}
-            frameTime={grid?.time ?? Date.now()}
-          />
-        </div>
-      ) : null}
+      <div className="mt-3 flex justify-center">
+        <PrecipImageExport
+          cells={cells}
+          okresy={analysis?.okresy ?? []}
+          frameTime={grid?.time ?? Date.now()}
+        />
+      </div>
 
       <div className="mt-3 rounded-lg border border-border/70 bg-background/60 px-3 py-2 text-xs">
         {analysis?.okresy.length ? (

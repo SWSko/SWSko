@@ -17,7 +17,6 @@ import { useLightning, type Strike } from "@/hooks/useLightning";
 import { computeStormCells, compassLabel, cellLabel, combineBearings } from "@/lib/storm-cells";
 import { useRadarMotion } from "@/hooks/useRadarMotion";
 import { radarMotionAt } from "@/lib/radar-motion";
-import { useIsStaff } from "@/hooks/useIsStaff";
 import LightningImageExport from "@/components/LightningImageExport";
 
 const STORM_THRESHOLD = 5;
@@ -93,7 +92,6 @@ function FitToBounds({ data }: { data: FeatureCollection }) {
 export default function LightningMap() {
   const [geo, setGeo] = useState<FeatureCollection | null>(null);
   const [tick, setTick] = useState(0);
-  const { isStaff } = useIsStaff();
 
   const resolveOkres = useCallback(
     (lat: number, lon: number): string | null => {
@@ -301,15 +299,13 @@ export default function LightningMap() {
         </div>
       ) : null}
 
-      {isStaff ? (
-        <div className="mt-3 flex justify-end">
-          <LightningImageExport
-            cells={cells}
-            strikes={recent.map((s) => ({ lat: s.lat, lon: s.lon, time: s.time }))}
-            windowMinutes={15}
-          />
-        </div>
-      ) : null}
+      <div className="mt-3 flex justify-center">
+        <LightningImageExport
+          cells={cells}
+          strikes={recent.map((s) => ({ lat: s.lat, lon: s.lon, time: s.time }))}
+          windowMinutes={15}
+        />
+      </div>
 
       <div className="mt-3 rounded-lg border border-border/70 bg-background/60 px-3 py-2 text-xs">
         {stormy.length ? (
