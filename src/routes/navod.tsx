@@ -76,9 +76,11 @@ const SECTIONS: Section[] = [
     steps: [
       "Flash news — krátke aktuálne správy a upozornenia na búrky. Zobrazujú sa posledné tri, tlačidlom „Zobraziť všetky“ rozbalíte zvyšok.",
       "Namerané teploty — najvyššia a najnižšia aktuálna teplota na Slovensku vrátane denného maxima a minima.",
-      "Moje počasie — po prihlásení a nastavení domovského okresu vidíte prehľad pre svoj okres: blesky, nárazy vetra, hlásenia, teplotu najbližšej stanice a farebný pruh závažnosti.",
+      "Bez prihlásenia (verejná verzia) vidíte: flash news, namerané teploty, mapu hlásení a panel Obloha dnes — teda všetko podstatné, čo sa práve deje.",
+      "Moje počasie — po prihlásení a nastavení domovského okresu pribudne navrchu osobný panel pre váš okres: blesky, nárazy vetra, hlásenia, teplota najbližšej stanice a farebný pruh závažnosti.",
       "Mapa hlásení — priamo na úvode vidíte, kde sa práve hlási aké počasie.",
-      "Obľúbené stanice — ak ste prihlásený, hneď na úvode uvidíte meteoúdaje zo staníc, ktoré ste si označili hviezdičkou, vrátane šípky trendu teploty.",
+      "Obľúbené stanice — ak ste prihlásený, pribudne aj blok so stanicami, ktoré ste si označili hviezdičkou, vrátane šípky trendu teploty. Neprihlásený tento blok nevidí.",
+      "Podrobné porovnanie oboch pohľadov nájdete nižšie v časti „Prihlásený vs. neprihlásený“.",
       "Obloha dnes — východ a západ Slnka, fáza Mesiaca a najbližšia astronomická udalosť.",
       "Navigácia je rozdelená do skupín: Domov, Počasie, Mapy, Obloha a Komunita. Na mobile ju otvoríte ikonou menu — najprv sa zobrazia skupiny, po klepnutí sa rozbalia položky.",
       "V hornej lište nájdete aj lupu (vyhľadávanie), zvonček (upozornenia) a tlačidlo obnovenia aplikácie.",
@@ -277,6 +279,26 @@ const SECTIONS: Section[] = [
   },
 ];
 
+const GUEST_FEATURES = [
+  "Flash news a upozornenia na búrky",
+  "Namerané teploty, denné maximá a minimá",
+  "Mapa hlásení s okresmi a javmi",
+  "Panel Obloha dnes (Slnko, Mesiac, udalosti)",
+  "Všetky mapy: radar, blesky, zrážky, vietor",
+  "Aktuality, predpovede, SWSkopédia a vyhľadávanie",
+  "Čítanie diskusie",
+];
+
+const USER_EXTRAS = [
+  "Panel „Moje počasie“ pre váš domovský okres priamo navrchu úvodu",
+  "Blok obľúbených staníc s meteoúdajmi a trendom teploty",
+  "Obľúbené mestá a nastavenie domovského okresu v profile",
+  "Push notifikácie na telefón (búrky vo vašom aj susednom okrese)",
+  "Zvonček s upozorneniami — flash news, predpovede, aktuality, hlásenia",
+  "Odosielanie vlastných hlásení o počasí",
+  "Písanie príspevkov a tém v diskusii",
+];
+
 const ACCOUNT_BLOCKS = [
   {
     icon: UserCircle2,
@@ -358,6 +380,15 @@ function NavodPage() {
               Účet, notifikácie a appka
             </a>
           </li>
+          <li>
+            <a
+              href="#prihlaseny"
+              className="inline-flex items-center gap-1.5 rounded-lg border border-border px-3 py-1.5 text-xs text-muted-foreground transition-colors hover:bg-accent/40 hover:text-foreground"
+            >
+              <UserCircle2 className="h-3.5 w-3.5" />
+              Prihlásený vs. neprihlásený
+            </a>
+          </li>
         </ul>
       </nav>
 
@@ -409,6 +440,69 @@ function NavodPage() {
             )}
           </section>
         ))}
+
+        <section id="prihlaseny" className="scroll-mt-24">
+          <div className="flex items-center gap-3">
+            <span className="inline-flex h-9 w-9 items-center justify-center rounded-xl bg-primary/15 text-primary">
+              <UserCircle2 className="h-5 w-5" />
+            </span>
+            <h2 className="text-xl font-semibold tracking-tight sm:text-2xl">
+              Prihlásený vs. neprihlásený
+            </h2>
+          </div>
+          <p className="mt-3 text-sm text-muted-foreground">
+            Web je otvorený — bez registrácie uvidíte všetky mapy aj dáta. Prihlásenie z neho robí
+            osobný nástroj: úvodná obrazovka sa prispôsobí vášmu okresu a staniciam a upozornenia
+            chodia priamo na telefón.
+          </p>
+
+          <div className="mt-5 grid gap-4 md:grid-cols-2">
+            <div className="rounded-2xl border border-border bg-card/60 p-5">
+              <h3 className="text-sm font-semibold">Neprihlásený návštevník</h3>
+              <p className="mt-1 text-xs text-muted-foreground">
+                Úvod obsahuje: flash news → namerané teploty → mapa hlásení → Obloha dnes.
+              </p>
+              <ul className="mt-3 space-y-2 text-sm text-muted-foreground">
+                {GUEST_FEATURES.map((f) => (
+                  <li key={f} className="flex gap-2">
+                    <span className="mt-2 h-1 w-1 shrink-0 rounded-full bg-primary" />
+                    <span>{f}</span>
+                  </li>
+                ))}
+              </ul>
+              <p className="mt-4 text-xs text-muted-foreground">
+                Nevýhody: žiadne push notifikácie, nedá sa poslať hlásenie ani prispieť do diskusie
+                a úvod nie je prispôsobený vašej lokalite.
+              </p>
+            </div>
+
+            <div className="rounded-2xl border border-primary/40 bg-primary/5 p-5">
+              <h3 className="text-sm font-semibold">Prihlásený používateľ</h3>
+              <p className="mt-1 text-xs text-muted-foreground">
+                Úvod obsahuje navyše: „Moje počasie“ (hore) a blok obľúbených staníc.
+              </p>
+              <ul className="mt-3 space-y-2 text-sm text-muted-foreground">
+                {USER_EXTRAS.map((f) => (
+                  <li key={f} className="flex gap-2">
+                    <span className="mt-2 h-1 w-1 shrink-0 rounded-full bg-primary" />
+                    <span>{f}</span>
+                  </li>
+                ))}
+              </ul>
+              <p className="mt-4 text-xs text-muted-foreground">
+                Za čo to „stojí“: registrácia e-mailom alebo cez Google a povolenie notifikácií v
+                prehliadači. Účet je zdarma a kedykoľvek sa dá odhlásiť.
+              </p>
+            </div>
+          </div>
+
+          <Link
+            to="/auth"
+            className="mt-5 inline-flex items-center rounded-lg bg-primary px-4 py-2 text-sm font-semibold text-primary-foreground transition-colors hover:bg-primary/90"
+          >
+            Prihlásiť sa / registrovať
+          </Link>
+        </section>
 
         <section id="ucet" className="scroll-mt-24">
           <div className="flex items-center gap-3">
