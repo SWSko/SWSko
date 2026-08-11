@@ -145,6 +145,23 @@ const SECTIONS: Section[] = [
     ],
   },
   {
+    id: "zrazky",
+    title: "Zrážky",
+    icon: CloudRain,
+    image: imgZrazky,
+    to: "/zrazky",
+    linkLabel: "Otvoriť zrážky",
+    intro:
+      "Naša mapa okresov, na ktorej je vyfarbené len to územie, kde radar práve zachytáva zrážky.",
+    steps: [
+      "Farba rozlišuje intenzitu — od slabých zrážok cez dážď a výdatný dážď až po prívalový dážď s možnými krúpami.",
+      "Vyfarbujú sa len reálne zasiahnuté oblasti, nie celé okresy; slabý radarový šum je odfiltrovaný.",
+      "Nad mapou vidíte čas poslednej snímky, tlačidlom „Obnoviť“ si vyžiadate najnovšie dáta (inak sa obnovujú približne každých 5 minút).",
+      "Ak nad Slovenskom neprší, mapa to napíše — žiadne falošné oblasti sa nezobrazia.",
+      "Administrátori si môžu stiahnuť obrázok mapy zrážok pre Facebook aj pre Instagram Story.",
+    ],
+  },
+  {
     id: "blesky",
     title: "Blesky",
     icon: Zap,
@@ -165,8 +182,8 @@ const SECTIONS: Section[] = [
   {
     id: "vietor",
     title: "Vietor",
-    icon: Zap,
-    image: imgBlesky,
+    icon: Wind,
+    image: imgVietor,
     to: "/vietor",
     linkLabel: "Otvoriť mapu vetra",
     intro: "Mapa nameraných nárazov vetra zo staníc SHMÚ za poslednú hodinu.",
