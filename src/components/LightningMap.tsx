@@ -301,15 +301,13 @@ export default function LightningMap() {
         </div>
       ) : null}
 
-      {isStaff ? (
-        <div className="mt-3 flex justify-end">
-          <LightningImageExport
-            cells={cells}
-            strikes={recent.map((s) => ({ lat: s.lat, lon: s.lon, time: s.time }))}
-            windowMinutes={15}
-          />
-        </div>
-      ) : null}
+      <div className="mt-3 flex justify-center">
+        <LightningImageExport
+          cells={cells}
+          strikes={recent.map((s) => ({ lat: s.lat, lon: s.lon, time: s.time }))}
+          windowMinutes={15}
+        />
+      </div>
 
       <div className="mt-3 rounded-lg border border-border/70 bg-background/60 px-3 py-2 text-xs">
         {stormy.length ? (
