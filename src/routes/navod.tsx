@@ -380,6 +380,15 @@ function NavodPage() {
               Účet, notifikácie a appka
             </a>
           </li>
+          <li>
+            <a
+              href="#prihlaseny"
+              className="inline-flex items-center gap-1.5 rounded-lg border border-border px-3 py-1.5 text-xs text-muted-foreground transition-colors hover:bg-accent/40 hover:text-foreground"
+            >
+              <UserCircle2 className="h-3.5 w-3.5" />
+              Prihlásený vs. neprihlásený
+            </a>
+          </li>
         </ul>
       </nav>
 
