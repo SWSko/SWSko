@@ -8,6 +8,7 @@ import markerShadow from "leaflet/dist/images/marker-shadow.png";
 import type { Feature, FeatureCollection } from "geojson";
 import type { Report } from "@/lib/reports.functions";
 import { JAV_STYLE, styleForJav } from "@/lib/jav-style";
+import { useIsMobile } from "@/hooks/use-mobile";
 
 delete (L.Icon.Default.prototype as unknown as { _getIconUrl?: string })._getIconUrl;
 L.Icon.Default.mergeOptions({
@@ -86,6 +87,7 @@ export default function ReportsMap({
 }) {
   const [geo, setGeo] = useState<FeatureCollection | null>(null);
   const [zoom, setZoom] = useState(7);
+  const isMobile = useIsMobile();
   const [selected, setSelected] = useState<Report[] | null>(null);
   const [selectedOkres, setSelectedOkres] = useState<string | null>(null);
   const [selectedLabel, setSelectedLabel] = useState<string | null>(null);
@@ -147,7 +149,8 @@ export default function ReportsMap({
 
   const clusters = useMemo(() => {
     const withCoords = reports.filter((r) => r.lat != null && r.lon != null);
-    const cell = 0.55 / Math.pow(2, Math.max(0, zoom - 7));
+    const baseCell = isMobile ? 2.2 : 0.55;
+    const cell = baseCell / Math.pow(2, Math.max(0, zoom - 7));
     const buckets = new Map<string, Report[]>();
     for (const r of withCoords) {
       const lat = Number(r.lat);
@@ -165,7 +168,7 @@ export default function ReportsMap({
       );
       return { key: k, lat, lon, group: sorted };
     });
-  }, [reports, zoom]);
+  }, [reports, zoom, isMobile]);
 
   return (
     <>
