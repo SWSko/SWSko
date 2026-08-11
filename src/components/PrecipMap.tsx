@@ -313,7 +313,7 @@ export default function PrecipMap() {
               ? "Načítavam radarové dáta…"
               : failed
                 ? "Radarové dáta sa nepodarilo načítať, skúste obnoviť."
-                : "Momentálne nad Slovenskom nepršía."}
+                : "Momentálne nad Slovenskom neprší."}
           </span>
         )}
       </div>
