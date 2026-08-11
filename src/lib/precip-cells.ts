@@ -192,7 +192,10 @@ export function analyzePrecip(
     wetInSk += inside.length;
 
     const latlons = inside.map((p): [number, number] => [p.lat, p.lon]);
-    const core = inside.filter((p) => p.level >= 4).map((p): [number, number] => [p.lat, p.lon]);
+    const core =
+      maxLvl0 >= 4
+        ? inside.filter((p) => p.level >= 4).map((p): [number, number] => [p.lat, p.lon])
+        : [];
     const centerLat = latlons.reduce((s, p) => s + p[0], 0) / latlons.length;
     const centerLon = latlons.reduce((s, p) => s + p[1], 0) / latlons.length;
     const size = cellSizeKm(centerLat);
