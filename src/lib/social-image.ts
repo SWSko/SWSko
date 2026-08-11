@@ -11,6 +11,53 @@ export const SOCIAL_LABELS: Record<SocialFormat, string> = {
 const STORY_W = 1080;
 const STORY_H = 1920;
 
+/** Pásma zdrojovej štvorcovej grafiky (v 1200-jednotkovom priestore). */
+const BANDS = [
+  { sy: 0, sh: 190 }, // hlavička + titulok
+  { sy: 190, sh: 652 }, // mapa
+  { sy: 842, sh: 288 }, // legenda / zoznam
+] as const;
+
+/** Vloží pásmo grafiky s mäkko vyblednutými okrajmi, aby splynulo s pozadím. */
+function drawFeatheredBand(
+  ctx: CanvasRenderingContext2D,
+  img: HTMLImageElement,
+  band: { sy: number; sh: number },
+  dy: number,
+  dh: number,
+) {
+  const f = img.width / 1200;
+  const off = document.createElement("canvas");
+  off.width = STORY_W;
+  off.height = Math.round(dh);
+  const octx = off.getContext("2d");
+  if (!octx) return;
+  octx.drawImage(img, 0, band.sy * f, img.width, band.sh * f, 0, 0, off.width, off.height);
+
+  // mäkké vyblednutie okrajov
+  octx.globalCompositeOperation = "destination-out";
+  const fade = 56;
+  const vert = octx.createLinearGradient(0, 0, 0, off.height);
+  const stop = Math.min(0.5, fade / off.height);
+  vert.addColorStop(0, "rgba(0,0,0,1)");
+  vert.addColorStop(stop, "rgba(0,0,0,0)");
+  vert.addColorStop(1 - stop, "rgba(0,0,0,0)");
+  vert.addColorStop(1, "rgba(0,0,0,1)");
+  octx.fillStyle = vert;
+  octx.fillRect(0, 0, off.width, off.height);
+
+  const horiz = octx.createLinearGradient(0, 0, off.width, 0);
+  horiz.addColorStop(0, "rgba(0,0,0,0.9)");
+  horiz.addColorStop(0.04, "rgba(0,0,0,0)");
+  horiz.addColorStop(0.96, "rgba(0,0,0,0)");
+  horiz.addColorStop(1, "rgba(0,0,0,0.9)");
+  octx.fillStyle = horiz;
+  octx.fillRect(0, 0, off.width, off.height);
+  octx.globalCompositeOperation = "source-over";
+
+  ctx.drawImage(off, 0, dy);
+}
+
 /** Prevedie štvorcovú grafiku na formát Instagram Story (1080×1920) s rovnakým dark storm vizuálnym jazykom. */
 export async function toStoryImage(
   squareDataUrl: string,
@@ -27,28 +74,22 @@ export async function toStoryImage(
   // pozadie so siluetou oblakov
   await drawCloudScape(ctx, STORY_W, STORY_H);
 
-  // hlavná grafika na plnú šírku (obsahuje logo, titulok, mapu aj legendu)
-  const size = STORY_W;
-  const gy = 300;
-  ctx.drawImage(img, 0, gy, size, size);
-
-  // mäkké prechody, aby grafika splynula s pozadím
-  const top = ctx.createLinearGradient(0, gy, 0, gy + 70);
-  top.addColorStop(0, "rgba(8,14,25,0.85)");
-  top.addColorStop(1, "rgba(8,14,25,0)");
-  ctx.fillStyle = top;
-  ctx.fillRect(0, gy, STORY_W, 70);
-
-  const bottom = ctx.createLinearGradient(0, gy + size - 70, 0, gy + size);
-  bottom.addColorStop(0, "rgba(8,14,25,0)");
-  bottom.addColorStop(1, "rgba(8,14,25,0.85)");
-  ctx.fillStyle = bottom;
-  ctx.fillRect(0, gy + size - 70, STORY_W, 70);
+  // obsah rozložený rovnomerne po celej výške: hlavička, mapa, legenda
+  const scale = STORY_W / 1200;
+  const heights = BANDS.map((b) => b.sh * scale);
+  const contentTop = 150;
+  const contentBottom = STORY_H - 380;
+  const gap = (contentBottom - contentTop - heights.reduce((a, b) => a + b, 0)) / (BANDS.length - 1);
+  let y = contentTop;
+  BANDS.forEach((band, i) => {
+    drawFeatheredBand(ctx, img, band, y, heights[i]);
+    y += heights[i] + gap;
+  });
 
   // pätička s logom a doménou
   ctx.textBaseline = "alphabetic";
   const logoSize = 84;
-  const footerY = STORY_H - 190;
+  const footerY = STORY_H - 170;
   if (logo) {
     ctx.save();
     roundRect(ctx, (STORY_W - logoSize) / 2, footerY - logoSize - 24, logoSize, logoSize, 18);
