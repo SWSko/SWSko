@@ -667,32 +667,92 @@ export type Database = {
         Row: {
           created_at: string
           gust: number | null
+          humidity: number | null
           id: string
           measured_at: string
+          pressure: number | null
+          rain: number | null
+          snow: number | null
           station_id: string
           station_name: string
           temp: number | null
           wind: number | null
+          wind_dir: number | null
         }
         Insert: {
           created_at?: string
           gust?: number | null
+          humidity?: number | null
           id?: string
           measured_at: string
+          pressure?: number | null
+          rain?: number | null
+          snow?: number | null
           station_id: string
           station_name: string
           temp?: number | null
           wind?: number | null
+          wind_dir?: number | null
         }
         Update: {
           created_at?: string
           gust?: number | null
+          humidity?: number | null
           id?: string
           measured_at?: string
+          pressure?: number | null
+          rain?: number | null
+          snow?: number | null
           station_id?: string
           station_name?: string
           temp?: number | null
           wind?: number | null
+          wind_dir?: number | null
+        }
+        Relationships: []
+      }
+      station_records: {
+        Row: {
+          max_gust: number | null
+          max_gust_at: string | null
+          max_rain_date: string | null
+          max_rain_day: number | null
+          max_temp: number | null
+          max_temp_at: string | null
+          min_temp: number | null
+          min_temp_at: string | null
+          since_day: string | null
+          station_id: string
+          station_name: string
+          updated_at: string
+        }
+        Insert: {
+          max_gust?: number | null
+          max_gust_at?: string | null
+          max_rain_date?: string | null
+          max_rain_day?: number | null
+          max_temp?: number | null
+          max_temp_at?: string | null
+          min_temp?: number | null
+          min_temp_at?: string | null
+          since_day?: string | null
+          station_id: string
+          station_name: string
+          updated_at?: string
+        }
+        Update: {
+          max_gust?: number | null
+          max_gust_at?: string | null
+          max_rain_date?: string | null
+          max_rain_day?: number | null
+          max_temp?: number | null
+          max_temp_at?: string | null
+          min_temp?: number | null
+          min_temp_at?: string | null
+          since_day?: string | null
+          station_id?: string
+          station_name?: string
+          updated_at?: string
         }
         Relationships: []
       }
