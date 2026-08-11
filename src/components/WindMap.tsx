@@ -53,18 +53,34 @@ export default function WindMap() {
 
   const gusts: WindGust[] = useMemo(() => data ?? [], [data]);
   const top = useMemo(() => [...gusts].sort((a, b) => b.gust - a.gust).slice(0, 10), [gusts]);
+  const strongest = top[0];
 
   return (
     <div className="space-y-4">
-      <div className="overflow-hidden rounded-xl border border-border bg-card/40">
+      <div>
+        <div className="mb-2 flex flex-wrap items-center gap-2 text-xs">
+          <span className="inline-flex items-center gap-1.5 rounded-lg border border-border/70 bg-card/60 px-3 py-1.5 font-medium text-foreground">
+            <Wind className="h-3.5 w-3.5 text-primary" />
+            {strongest
+              ? `Najsilnejší náraz ${toKmh(strongest.gust)} km/h · ${strongest.name}`
+              : "Aktuálne bez výrazných nárazov"}
+          </span>
+        </div>
+        <div className="relative w-full overflow-hidden rounded-xl border border-border bg-map-surface aspect-[2/1]">
         {geo ? (
           <MapContainer
             center={[48.7, 19.5]}
             zoom={7}
-            scrollWheelZoom
+            zoomControl={false}
             attributionControl={false}
-            className="aspect-[2/1] w-full"
-            style={{ background: "#0b1220" }}
+            dragging={false}
+            scrollWheelZoom={false}
+            doubleClickZoom={false}
+            touchZoom={false}
+            boxZoom={false}
+            keyboard={false}
+            zoomSnap={0.1}
+            style={{ height: "100%", width: "100%", background: "var(--map-surface)" }}
           >
             <FitToBounds data={geo} />
             <GeoJSON
@@ -97,8 +113,9 @@ export default function WindMap() {
             })}
           </MapContainer>
         ) : (
-          <div className="aspect-[2/1] w-full animate-pulse bg-muted/20" />
+          <div className="h-full w-full animate-pulse bg-muted/20" />
         )}
+        </div>
       </div>
 
       <div className="flex flex-wrap items-center justify-between gap-3">
