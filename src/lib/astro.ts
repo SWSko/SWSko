@@ -254,6 +254,68 @@ export type PlanetItem = {
   best: "večer" | "ráno" | "celú noc" | "nepozorovateľná";
 };
 
+export type LocalEclipseRow = {
+  place: SkyPlace;
+  begin: Date | null;
+  peak: Date;
+  end: Date | null;
+  obscuration: number;
+  peakAltitude: number;
+  sunset: Date | null;
+  /** zatmenie končí skôr, než Slnko zapadne */
+  endsBeforeSunset: boolean;
+};
+
+export type LocalEclipseInfo = {
+  kind: string;
+  date: Date;
+  rows: LocalEclipseRow[];
+};
+
+/**
+ * Najbližšie čiastočné/úplné zatmenie Slnka viditeľné zo Slovenska,
+ * s miestnymi okolnosťami pre jednotlivé mestá.
+ */
+export function getNextLocalSolarEclipse(now: Date, withinDays = 14): LocalEclipseInfo | null {
+  try {
+    const ref = SKY_PLACES[0]!;
+    const e = SearchLocalSolarEclipse(now, observerOf(ref));
+    const when = e.peak.time.date;
+    if (when.getTime() - now.getTime() > withinDays * 24 * 3600_000) return null;
+
+    const rows: LocalEclipseRow[] = SKY_PLACES.filter((p) => p.id !== "stred").map((place) => {
+      const obs = observerOf(place);
+      const local = SearchLocalSolarEclipse(new Date(when.getTime() - 12 * 3600_000), obs);
+      const dayStart = new Date(local.peak.time.date);
+      dayStart.setHours(0, 0, 0, 0);
+      const sunset = toDate(SearchRiseSet(Body.Sun, obs, -1, dayStart, 2));
+      const end = local.partial_end?.time.date ?? null;
+      return {
+        place,
+        begin: local.partial_begin?.time.date ?? null,
+        peak: local.peak.time.date,
+        end,
+        obscuration: local.obscuration,
+        peakAltitude: local.peak.altitude,
+        sunset,
+        endsBeforeSunset: !!(end && sunset && end.getTime() <= sunset.getTime()),
+      };
+    });
+
+    return { kind: SOLAR_KIND[String(e.kind)] ?? "Zatmenie Slnka", date: when, rows };
+  } catch {
+    return null;
+  }
+}
+
+type _PlanetItemLegacy = {
+  name: string;
+  magnitude: number;
+  eveningAltitude: number;
+  morningAltitude: number;
+  best: "večer" | "ráno" | "celú noc" | "nepozorovateľná";
+};
+
 const PLANETS: Array<{ body: Body; name: string }> = [
   { body: Body.Mercury, name: "Merkúr" },
   { body: Body.Venus, name: "Venuša" },
