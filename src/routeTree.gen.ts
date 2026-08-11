@@ -53,6 +53,7 @@ import { Route as AuthenticatedAdminArticlesIndexRouteImport } from './routes/_a
 import { Route as ApiPublicHooksWindPollRouteImport } from './routes/api/public/hooks/wind-poll'
 import { Route as ApiPublicHooksTempExtremesPollRouteImport } from './routes/api/public/hooks/temp-extremes-poll'
 import { Route as ApiPublicHooksTempExtremesBackfillRouteImport } from './routes/api/public/hooks/temp-extremes-backfill'
+import { Route as ApiPublicHooksStationRecordsRebuildRouteImport } from './routes/api/public/hooks/station-records-rebuild'
 import { Route as ApiPublicHooksStationHistoryPollRouteImport } from './routes/api/public/hooks/station-history-poll'
 import { Route as ApiPublicHooksStationExtremesBackfillRouteImport } from './routes/api/public/hooks/station-extremes-backfill'
 import { Route as ApiPublicHooksPrecipPollRouteImport } from './routes/api/public/hooks/precip-poll'
@@ -286,6 +287,12 @@ const ApiPublicHooksTempExtremesBackfillRoute =
     path: '/api/public/hooks/temp-extremes-backfill',
     getParentRoute: () => rootRouteImport,
   } as any)
+const ApiPublicHooksStationRecordsRebuildRoute =
+  ApiPublicHooksStationRecordsRebuildRouteImport.update({
+    id: '/api/public/hooks/station-records-rebuild',
+    path: '/api/public/hooks/station-records-rebuild',
+    getParentRoute: () => rootRouteImport,
+  } as any)
 const ApiPublicHooksStationHistoryPollRoute =
   ApiPublicHooksStationHistoryPollRouteImport.update({
     id: '/api/public/hooks/station-history-poll',
@@ -380,6 +387,7 @@ export interface FileRoutesByFullPath {
   '/api/public/hooks/precip-poll': typeof ApiPublicHooksPrecipPollRoute
   '/api/public/hooks/station-extremes-backfill': typeof ApiPublicHooksStationExtremesBackfillRoute
   '/api/public/hooks/station-history-poll': typeof ApiPublicHooksStationHistoryPollRoute
+  '/api/public/hooks/station-records-rebuild': typeof ApiPublicHooksStationRecordsRebuildRoute
   '/api/public/hooks/temp-extremes-backfill': typeof ApiPublicHooksTempExtremesBackfillRoute
   '/api/public/hooks/temp-extremes-poll': typeof ApiPublicHooksTempExtremesPollRoute
   '/api/public/hooks/wind-poll': typeof ApiPublicHooksWindPollRoute
@@ -428,6 +436,7 @@ export interface FileRoutesByTo {
   '/api/public/hooks/precip-poll': typeof ApiPublicHooksPrecipPollRoute
   '/api/public/hooks/station-extremes-backfill': typeof ApiPublicHooksStationExtremesBackfillRoute
   '/api/public/hooks/station-history-poll': typeof ApiPublicHooksStationHistoryPollRoute
+  '/api/public/hooks/station-records-rebuild': typeof ApiPublicHooksStationRecordsRebuildRoute
   '/api/public/hooks/temp-extremes-backfill': typeof ApiPublicHooksTempExtremesBackfillRoute
   '/api/public/hooks/temp-extremes-poll': typeof ApiPublicHooksTempExtremesPollRoute
   '/api/public/hooks/wind-poll': typeof ApiPublicHooksWindPollRoute
@@ -483,6 +492,7 @@ export interface FileRoutesById {
   '/api/public/hooks/precip-poll': typeof ApiPublicHooksPrecipPollRoute
   '/api/public/hooks/station-extremes-backfill': typeof ApiPublicHooksStationExtremesBackfillRoute
   '/api/public/hooks/station-history-poll': typeof ApiPublicHooksStationHistoryPollRoute
+  '/api/public/hooks/station-records-rebuild': typeof ApiPublicHooksStationRecordsRebuildRoute
   '/api/public/hooks/temp-extremes-backfill': typeof ApiPublicHooksTempExtremesBackfillRoute
   '/api/public/hooks/temp-extremes-poll': typeof ApiPublicHooksTempExtremesPollRoute
   '/api/public/hooks/wind-poll': typeof ApiPublicHooksWindPollRoute
@@ -538,6 +548,7 @@ export interface FileRouteTypes {
     | '/api/public/hooks/precip-poll'
     | '/api/public/hooks/station-extremes-backfill'
     | '/api/public/hooks/station-history-poll'
+    | '/api/public/hooks/station-records-rebuild'
     | '/api/public/hooks/temp-extremes-backfill'
     | '/api/public/hooks/temp-extremes-poll'
     | '/api/public/hooks/wind-poll'
@@ -586,6 +597,7 @@ export interface FileRouteTypes {
     | '/api/public/hooks/precip-poll'
     | '/api/public/hooks/station-extremes-backfill'
     | '/api/public/hooks/station-history-poll'
+    | '/api/public/hooks/station-records-rebuild'
     | '/api/public/hooks/temp-extremes-backfill'
     | '/api/public/hooks/temp-extremes-poll'
     | '/api/public/hooks/wind-poll'
@@ -640,6 +652,7 @@ export interface FileRouteTypes {
     | '/api/public/hooks/precip-poll'
     | '/api/public/hooks/station-extremes-backfill'
     | '/api/public/hooks/station-history-poll'
+    | '/api/public/hooks/station-records-rebuild'
     | '/api/public/hooks/temp-extremes-backfill'
     | '/api/public/hooks/temp-extremes-poll'
     | '/api/public/hooks/wind-poll'
@@ -680,6 +693,7 @@ export interface RootRouteChildren {
   ApiPublicHooksPrecipPollRoute: typeof ApiPublicHooksPrecipPollRoute
   ApiPublicHooksStationExtremesBackfillRoute: typeof ApiPublicHooksStationExtremesBackfillRoute
   ApiPublicHooksStationHistoryPollRoute: typeof ApiPublicHooksStationHistoryPollRoute
+  ApiPublicHooksStationRecordsRebuildRoute: typeof ApiPublicHooksStationRecordsRebuildRoute
   ApiPublicHooksTempExtremesBackfillRoute: typeof ApiPublicHooksTempExtremesBackfillRoute
   ApiPublicHooksTempExtremesPollRoute: typeof ApiPublicHooksTempExtremesPollRoute
   ApiPublicHooksWindPollRoute: typeof ApiPublicHooksWindPollRoute
@@ -995,6 +1009,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof ApiPublicHooksTempExtremesBackfillRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/api/public/hooks/station-records-rebuild': {
+      id: '/api/public/hooks/station-records-rebuild'
+      path: '/api/public/hooks/station-records-rebuild'
+      fullPath: '/api/public/hooks/station-records-rebuild'
+      preLoaderRoute: typeof ApiPublicHooksStationRecordsRebuildRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/api/public/hooks/station-history-poll': {
       id: '/api/public/hooks/station-history-poll'
       path: '/api/public/hooks/station-history-poll'
@@ -1184,6 +1205,8 @@ const rootRouteChildren: RootRouteChildren = {
   ApiPublicHooksStationExtremesBackfillRoute:
     ApiPublicHooksStationExtremesBackfillRoute,
   ApiPublicHooksStationHistoryPollRoute: ApiPublicHooksStationHistoryPollRoute,
+  ApiPublicHooksStationRecordsRebuildRoute:
+    ApiPublicHooksStationRecordsRebuildRoute,
   ApiPublicHooksTempExtremesBackfillRoute:
     ApiPublicHooksTempExtremesBackfillRoute,
   ApiPublicHooksTempExtremesPollRoute: ApiPublicHooksTempExtremesPollRoute,
@@ -1192,13 +1215,3 @@ const rootRouteChildren: RootRouteChildren = {
 export const routeTree = rootRouteImport
   ._addFileChildren(rootRouteChildren)
   ._addFileTypes<FileRouteTypes>()
-
-import type { getRouter } from './router.tsx'
-import type { startInstance } from './start.ts'
-declare module '@tanstack/react-start' {
-  interface Register {
-    ssr: true
-    router: Awaited<ReturnType<typeof getRouter>>
-    config: Awaited<ReturnType<typeof startInstance.getOptions>>
-  }
-}
