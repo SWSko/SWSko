@@ -11,6 +11,7 @@ import {
   getConjunctions,
   getEclipses,
   getMoonQuarters,
+  getNextLocalSolarEclipse,
   getPlanets,
   getSunMoon,
   getUpcomingShowers,
@@ -83,6 +84,7 @@ function SkyPage() {
       quarters: getMoonQuarters(now, 4),
       showers: getUpcomingShowers(now, 6),
       eclipses: getEclipses(place, now, 3),
+      localEclipse: getNextLocalSolarEclipse(now, 14),
       planets: getPlanets(place, now),
       conjunctions: getConjunctions(now, 45),
     };
@@ -165,6 +167,63 @@ function SkyPage() {
               ))}
             </ul>
           </Card>
+
+          {data.localEclipse && (
+            <div className="lg:col-span-2">
+              <Card
+                title={`${data.localEclipse.kind} — ${formatDateTime(data.localEclipse.date)}`}
+                icon={<Eclipse className="h-5 w-5 text-primary" />}
+              >
+                <p className="mb-3 text-sm text-muted-foreground">
+                  Miestne okolnosti pre krajské mestá. Časy sú v miestnom čase; Slnko bude nízko nad
+                  obzorom, preto treba voľný výhľad na severozápad až západ.
+                </p>
+                <div className="overflow-x-auto">
+                  <table className="w-full min-w-[560px] text-sm">
+                    <thead>
+                      <tr className="border-b border-border/50 text-left text-xs uppercase tracking-wide text-muted-foreground">
+                        <th className="py-2 pr-3 font-medium">Mesto</th>
+                        <th className="py-2 pr-3 font-medium">Začiatok</th>
+                        <th className="py-2 pr-3 font-medium">Maximum</th>
+                        <th className="py-2 pr-3 font-medium">Koniec / západ Slnka</th>
+                        <th className="py-2 font-medium">Zakrytie</th>
+                      </tr>
+                    </thead>
+                    <tbody>
+                      {data.localEclipse.rows.map((r) => (
+                        <tr key={r.place.id} className="border-b border-border/30 last:border-0">
+                          <td className="py-2 pr-3 font-semibold">{r.place.name}</td>
+                          <td className="py-2 pr-3">{formatTime(r.begin)}</td>
+                          <td className="py-2 pr-3">
+                            {formatTime(r.peak)}
+                            {r.peakAltitude <= 0 && (
+                              <span className="ml-1 text-xs text-muted-foreground">
+                                {" "}
+                                (Slnko už pod obzorom)
+                              </span>
+                            )}
+                          </td>
+                          <td className="py-2 pr-3">
+                            {r.endsBeforeSunset
+                              ? formatTime(r.end)
+                              : `západ Slnka ${formatTime(r.sunset)}`}
+                          </td>
+                          <td className="py-2 font-semibold">
+                            {(r.obscuration * 100).toFixed(0)} %
+                          </td>
+                        </tr>
+                      ))}
+                    </tbody>
+                  </table>
+                </div>
+                <p className="mt-3 text-xs text-muted-foreground">
+                  Uvedené zakrytie platí pre maximum fázy. Ak Slnko zapadne pred maximom, pozorovať
+                  sa dá len časť úkazu do západu Slnka. Nikdy nepozeraj na Slnko bez certifikovaného
+                  filtra na zatmenie.
+                </p>
+              </Card>
+            </div>
+          )}
 
           <Card title="Zatmenia" icon={<Eclipse className="h-5 w-5 text-primary" />}>
             <ul className="space-y-2">
