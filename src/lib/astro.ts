@@ -347,7 +347,7 @@ export function formatDate(d: Date): string {
 }
 
 export function formatDateTime(d: Date): string {
-  return `${d.toLocaleDateString("sk-SK", { day: "numeric", month: "long" })} · ${formatTime(d)}`;
+  return `${d.toLocaleDateString("sk-SK", { day: "numeric", month: "long", year: "numeric" })} · ${formatTime(d)}`;
 }
 
 export function formatDayLength(minutes: number | null): string {
