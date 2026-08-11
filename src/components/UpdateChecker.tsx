@@ -3,6 +3,28 @@ import { RefreshCw, Sparkles, X } from "lucide-react";
 import { APP_VERSION, CHANGELOG, type ChangelogEntry } from "@/lib/changelog";
 
 const POLL_MS = 5 * 60_000;
+const SEEN_KEY = "sws-seen-version";
+
+/** Zoznam hashovaných JS assetov v aktuálne načítanej stránke. */
+function currentAssets(): string[] {
+  return Array.from(document.querySelectorAll<HTMLScriptElement>("script[src]"))
+    .map((s) => s.getAttribute("src") ?? "")
+    .filter((s) => /\/assets\/.+\.js/.test(s))
+    .map((s) => s.split("?")[0]!)
+    .sort();
+}
+
+/** Zoznam hashovaných JS assetov v čerstvo stiahnutom HTML zo servera. */
+async function serverAssets(): Promise<string[]> {
+  const res = await fetch(`/?_v=${Date.now().toString(36)}`, {
+    cache: "no-store",
+    headers: { accept: "text/html" },
+  });
+  if (!res.ok) return [];
+  const html = await res.text();
+  const found = html.match(/\/assets\/[^"'\s]+?\.js/g) ?? [];
+  return Array.from(new Set(found)).sort();
+}
 
 async function hardReload() {
   try {
@@ -30,6 +52,21 @@ export function UpdateChecker() {
     if (checking.current) return;
     checking.current = true;
     try {
+      // 1) porovnanie nasadených assetov – funguje pri každom nasadení automaticky
+      const mine = currentAssets();
+      if (mine.length > 0) {
+        const theirs = await serverAssets();
+        if (theirs.length > 0 && theirs.some((a) => !mine.includes(a))) {
+          const res = await fetch("/api/public/version", { cache: "no-store" });
+          const data = res.ok
+            ? ((await res.json()) as { version: string; changelog: ChangelogEntry[] })
+            : { version: APP_VERSION, changelog: CHANGELOG };
+          setLatest(data);
+          setDismissed(false);
+          return;
+        }
+      }
+      // 2) záložné porovnanie čísla verzie
       const res = await fetch("/api/public/version", { cache: "no-store" });
       if (!res.ok) return;
       const data = (await res.json()) as { version: string; changelog: ChangelogEntry[] };
