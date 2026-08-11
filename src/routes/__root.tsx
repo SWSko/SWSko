@@ -292,7 +292,13 @@ function DesktopNav({ pathname }: { pathname: string }) {
   );
 }
 
-function MobileNav({ onNavigate }: { onNavigate: () => void }) {
+function MobileNav({ onNavigate, pathname }: { onNavigate: () => void; pathname: string }) {
+  const [openGroup, setOpenGroup] = useState<string | null>(
+    () =>
+      NAV.find(
+        (e) => e.kind === "group" && e.items.some((i) => pathname.startsWith(i.to)),
+      )?.label ?? null,
+  );
   return (
     <>
       {NAV.map((entry) =>
@@ -304,27 +310,46 @@ function MobileNav({ onNavigate }: { onNavigate: () => void }) {
             onClick={onNavigate}
             activeProps={{ className: "text-primary bg-accent/60" }}
             inactiveProps={{ className: "text-muted-foreground hover:text-foreground" }}
-            className="rounded-md px-3 py-2 text-sm font-medium"
+            className="block rounded-md px-3 py-2 text-sm font-medium"
           >
             {entry.label}
           </Link>
         ) : (
-          <div key={entry.label} className="mt-2">
-            <p className="px-3 pb-1 text-[11px] font-semibold uppercase tracking-wider text-muted-foreground/70">
+          <div key={entry.label}>
+            <button
+              type="button"
+              aria-expanded={openGroup === entry.label}
+              onClick={() => setOpenGroup((g) => (g === entry.label ? null : entry.label))}
+              className={`flex w-full items-center justify-between rounded-md px-3 py-2 text-sm font-medium transition-colors ${
+                entry.items.some((i) => pathname.startsWith(i.to))
+                  ? "bg-accent/60 text-primary"
+                  : "text-muted-foreground hover:text-foreground"
+              }`}
+            >
               {entry.label}
-            </p>
-            {entry.items.map((item) => (
-              <Link
-                key={item.to}
-                to={item.to}
-                onClick={onNavigate}
-                activeProps={{ className: "text-primary bg-accent/60" }}
-                inactiveProps={{ className: "text-muted-foreground hover:text-foreground" }}
-                className="block rounded-md px-3 py-2 text-sm font-medium"
-              >
-                {item.label}
-              </Link>
-            ))}
+              <ChevronDown
+                className={`h-4 w-4 transition-transform ${
+                  openGroup === entry.label ? "rotate-180" : ""
+                }`}
+              />
+            </button>
+            {openGroup === entry.label ? (
+              <div className="ml-3 mt-1 space-y-0.5 border-l border-border/60 pl-2">
+                {entry.items.map((item) => (
+                  <Link
+                    key={item.to}
+                    to={item.to}
+                    onClick={onNavigate}
+                    activeProps={{ className: "text-primary bg-accent/60" }}
+                    inactiveProps={{ className: "text-muted-foreground hover:text-foreground" }}
+                    className="block rounded-md px-3 py-2"
+                  >
+                    <span className="block text-sm font-medium">{item.label}</span>
+                    <span className="block text-xs text-muted-foreground">{item.desc}</span>
+                  </Link>
+                ))}
+              </div>
+            ) : null}
           </div>
         ),
       )}
@@ -458,7 +483,7 @@ function SiteHeader() {
       {open && (
         <nav className="fixed inset-x-0 bottom-0 top-16 z-[2000] overflow-y-auto border-t border-border/60 bg-background lg:hidden">
           <div className="mx-auto flex min-h-full w-full max-w-7xl flex-col gap-1 bg-background px-4 py-3">
-            <MobileNav onNavigate={() => setOpen(false)} />
+            <MobileNav onNavigate={() => setOpen(false)} pathname={pathname} />
             {email ? (
               <>
                 {isStaff && (
