@@ -198,7 +198,8 @@ function SkyPage() {
                             {formatTime(r.peak)}
                             {r.peakAltitude <= 0 && (
                               <span className="ml-1 text-xs text-muted-foreground">
-                                (pod obzorom)
+                                {" "}
+                                (Slnko už pod obzorom)
                               </span>
                             )}
                           </td>
