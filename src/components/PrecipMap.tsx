@@ -1,0 +1,322 @@
+import { Fragment, useCallback, useEffect, useMemo, useState } from "react";
+import { MapContainer, GeoJSON, Polygon as MapPolygon, Tooltip, useMap } from "react-leaflet";
+import L from "leaflet";
+import "leaflet/dist/leaflet.css";
+import type { Feature, FeatureCollection } from "geojson";
+import { CloudRain, Loader2, RefreshCw } from "lucide-react";
+import { featureContains } from "@/lib/geo-utils";
+import { fetchPrecipGrid, PRECIP_LEVELS, type PrecipGrid } from "@/lib/precip-field";
+import { analyzePrecip, type PrecipAnalysis } from "@/lib/precip-cells";
+import { useRadarMotion } from "@/hooks/useRadarMotion";
+import { radarMotionAt } from "@/lib/radar-motion";
+import { compassLabel } from "@/lib/storm-cells";
+import { useIsStaff } from "@/hooks/useIsStaff";
+import PrecipImageExport from "@/components/PrecipImageExport";
+
+function escapeHtml(s: string): string {
+  return s
+    .replace(/&/g, "&amp;")
+    .replace(/</g, "&lt;")
+    .replace(/>/g, "&gt;")
+    .replace(/"/g, "&quot;");
+}
+
+function normalize(s: string): string {
+  return s
+    .toLowerCase()
+    .normalize("NFD")
+    .replace(/[\u0300-\u036f]/g, "")
+    .trim();
+}
+
+function FitToBounds({ data }: { data: FeatureCollection }) {
+  const map = useMap();
+  useEffect(() => {
+    const bounds = L.geoJSON(data).getBounds();
+    map.fitBounds(bounds, { padding: [8, 8] });
+    map.setMaxBounds(bounds.pad(0.08));
+  }, [data, map]);
+  return null;
+}
+
+type Indexed = { feature: Feature; name: string; bbox: [number, number, number, number] };
+
+export default function PrecipMap() {
+  const [geo, setGeo] = useState<FeatureCollection | null>(null);
+  const [grid, setGrid] = useState<PrecipGrid | null>(null);
+  const [loading, setLoading] = useState(true);
+  const [failed, setFailed] = useState(false);
+  const { isStaff } = useIsStaff();
+  const radarField = useRadarMotion(true);
+
+  useEffect(() => {
+    let cancel = false;
+    fetch("/data/sk-districts.geojson")
+      .then((r) => r.json())
+      .then((d: FeatureCollection) => {
+        if (!cancel) setGeo(d);
+      })
+      .catch(() => {});
+    return () => {
+      cancel = true;
+    };
+  }, []);
+
+  const load = useCallback(() => {
+    setLoading(true);
+    fetchPrecipGrid()
+      .then((g) => {
+        setGrid(g);
+        setFailed(!g);
+      })
+      .finally(() => setLoading(false));
+  }, []);
+
+  useEffect(() => {
+    load();
+    const t = window.setInterval(load, 5 * 60 * 1000);
+    return () => window.clearInterval(t);
+  }, [load]);
+
+  // index okresov s bounding boxmi (rýchle vyhľadanie okresu pre bod)
+  const index = useMemo<Indexed[]>(() => {
+    if (!geo) return [];
+    return geo.features.map((feature) => {
+      const b = L.geoJSON(feature).getBounds();
+      return {
+        feature,
+        name: (feature.properties as { name?: string } | undefined)?.name ?? "",
+        bbox: [b.getSouth(), b.getWest(), b.getNorth(), b.getEast()] as [
+          number,
+          number,
+          number,
+          number,
+        ],
+      };
+    });
+  }, [geo]);
+
+  const resolveOkres = useCallback(
+    (lat: number, lon: number): string | null => {
+      for (const it of index) {
+        if (lat < it.bbox[0] || lat > it.bbox[2] || lon < it.bbox[1] || lon > it.bbox[3]) continue;
+        if (featureContains(it.feature, lon, lat)) return it.name || null;
+      }
+      return null;
+    },
+    [index],
+  );
+
+  const analysis = useMemo<PrecipAnalysis | null>(() => {
+    if (!grid || !index.length) return null;
+    const base = analyzePrecip(grid, resolveOkres);
+    return {
+      ...base,
+      cells: base.cells.map((c) => ({
+        ...c,
+        bearing: radarField ? (radarMotionAt(radarField, c.center[0], c.center[1])?.bearing ?? null) : null,
+      })),
+    };
+  }, [grid, index, resolveOkres, radarField]);
+
+  const okresLevel = useMemo(() => {
+    const m: Record<string, number> = {};
+    for (const o of analysis?.okresy ?? []) m[normalize(o.name)] = o.maxLevel;
+    return m;
+  }, [analysis]);
+
+  const styleFn = () => ({
+    color: "#ffffff",
+    weight: 1,
+    fillColor: "#334155",
+    fillOpacity: 0.45,
+  });
+
+  const onEach = (feature: Feature, layer: L.Layer) => {
+    const name = (feature.properties as { name?: string } | undefined)?.name ?? "";
+    const lvl = okresLevel[normalize(name)] ?? 0;
+    const desc = lvl ? PRECIP_LEVELS[lvl as 1 | 2 | 3 | 4 | 5].label : "Bez zrážok";
+    layer.bindTooltip(
+      `<div class="reports-tt">
+         <div class="reports-tt-title">🌧️ Okres ${escapeHtml(name)}</div>
+         <div class="reports-tt-sub">${escapeHtml(desc)}</div>
+       </div>`,
+      { sticky: true, direction: "top", opacity: 1, className: "reports-tooltip" },
+    );
+  };
+
+  const cells = analysis?.cells ?? [];
+  const frameLabel = grid
+    ? new Date(grid.time).toLocaleTimeString("sk-SK", { hour: "2-digit", minute: "2-digit" })
+    : "";
+
+  return (
+    <>
+      <div className="relative w-full overflow-hidden rounded-xl border border-border bg-map-surface aspect-[2/1]">
+        <MapContainer
+          center={[48.7, 19.7]}
+          zoom={7}
+          style={{ height: "100%", width: "100%", background: "var(--map-surface)" }}
+          zoomControl={false}
+          attributionControl={false}
+          dragging={false}
+          scrollWheelZoom={false}
+          doubleClickZoom={false}
+          touchZoom={false}
+          boxZoom={false}
+          keyboard={false}
+          zoomSnap={0.1}
+        >
+          {geo ? (
+            <>
+              <FitToBounds data={geo} />
+              <GeoJSON
+                key={`precip-${grid?.time ?? 0}`}
+                data={geo}
+                style={styleFn}
+                onEachFeature={onEach}
+              />
+            </>
+          ) : null}
+
+          {cells.map((cell) => {
+            const color = PRECIP_LEVELS[cell.maxLevel].color;
+            return (
+              <Fragment key={cell.id}>
+                {cell.hull.length >= 3 ? (
+                  <MapPolygon
+                    positions={cell.hull}
+                    pathOptions={{
+                      color,
+                      weight: 2,
+                      fillColor: color,
+                      fillOpacity: 0.35,
+                    }}
+                  >
+                    <Tooltip direction="top" opacity={0.95} sticky>
+                      <span className="font-medium">{cell.label}</span>
+                      <br />
+                      {PRECIP_LEVELS[cell.maxLevel].label} · {cell.areaKm2} km²
+                      <br />
+                      {cell.bearing != null
+                        ? `postupuje na ${compassLabel(cell.bearing)}`
+                        : "smer sa zatiaľ nedá určiť"}
+                    </Tooltip>
+                  </MapPolygon>
+                ) : null}
+                {cell.coreHull.length >= 3 ? (
+                  <MapPolygon
+                    positions={cell.coreHull}
+                    pathOptions={{
+                      color: PRECIP_LEVELS[5].color,
+                      weight: 1.5,
+                      fillColor: PRECIP_LEVELS[cell.maxLevel === 5 ? 5 : 4].color,
+                      fillOpacity: 0.55,
+                    }}
+                  />
+                ) : null}
+              </Fragment>
+            );
+          })}
+        </MapContainer>
+
+        <div className="pointer-events-none absolute left-2 top-2 z-[500] rounded-lg border border-border/70 bg-background/85 px-3 py-2 text-xs shadow-lg backdrop-blur">
+          <div className="flex items-center gap-1.5 font-medium text-foreground">
+            {loading ? (
+              <Loader2 className="h-3.5 w-3.5 animate-spin text-sky-400" />
+            ) : (
+              <CloudRain className="h-3.5 w-3.5 text-sky-400" />
+            )}
+            {failed
+              ? "Dáta nedostupné"
+              : `Zrážky nad ${analysis?.okresy.length ?? 0} okresmi${frameLabel ? ` · ${frameLabel}` : ""}`}
+          </div>
+        </div>
+      </div>
+
+      {/* legenda */}
+      <div className="mt-3 flex flex-wrap items-center gap-2 text-xs">
+        {([1, 2, 3, 4, 5] as const).map((lvl) => (
+          <span
+            key={lvl}
+            className="flex items-center gap-1.5 rounded-full border border-border px-2 py-0.5 text-muted-foreground"
+          >
+            <span
+              className="inline-block h-2.5 w-2.5 rounded-full"
+              style={{ backgroundColor: PRECIP_LEVELS[lvl].color }}
+            />
+            {PRECIP_LEVELS[lvl].label}
+          </span>
+        ))}
+        <button
+          type="button"
+          onClick={load}
+          className="ml-auto flex items-center gap-1.5 rounded-full border border-border px-2 py-0.5 text-muted-foreground hover:text-foreground"
+        >
+          <RefreshCw className={`h-3 w-3 ${loading ? "animate-spin" : ""}`} /> Obnoviť
+        </button>
+      </div>
+
+      {cells.length ? (
+        <div className="mt-3 rounded-lg border border-sky-400/40 bg-sky-400/5 px-3 py-2 text-xs">
+          <div className="mb-1.5 font-medium text-foreground/90">Oblasti so zrážkami</div>
+          <ul className="space-y-1">
+            {cells.slice(0, 8).map((cell) => (
+              <li key={cell.id} className="text-muted-foreground">
+                <span className="font-medium text-sky-200">{cell.label}</span> ·{" "}
+                {PRECIP_LEVELS[cell.maxLevel].label} · {cell.areaKm2} km² ·{" "}
+                {cell.bearing != null ? (
+                  <>
+                    postupuje na <span className="text-foreground">{compassLabel(cell.bearing)}</span>
+                  </>
+                ) : (
+                  "smer sa zatiaľ nedá určiť"
+                )}
+              </li>
+            ))}
+          </ul>
+        </div>
+      ) : null}
+
+      {isStaff ? (
+        <div className="mt-3 flex justify-end">
+          <PrecipImageExport
+            cells={cells}
+            okresy={analysis?.okresy ?? []}
+            frameTime={grid?.time ?? Date.now()}
+          />
+        </div>
+      ) : null}
+
+      <div className="mt-3 rounded-lg border border-border/70 bg-background/60 px-3 py-2 text-xs">
+        {analysis?.okresy.length ? (
+          <>
+            <div className="mb-1.5 font-medium text-foreground/90">Zrážky podľa okresov</div>
+            <div className="flex flex-wrap gap-1.5">
+              {analysis.okresy.map((o) => (
+                <span
+                  key={o.name}
+                  className="rounded-full border px-2 py-0.5"
+                  style={{
+                    borderColor: `${PRECIP_LEVELS[o.maxLevel].color}80`,
+                    color: PRECIP_LEVELS[o.maxLevel].color,
+                  }}
+                >
+                  {o.name}
+                </span>
+              ))}
+            </div>
+          </>
+        ) : (
+          <span className="text-muted-foreground">
+            {loading
+              ? "Načítavam radarové dáta…"
+              : failed
+                ? "Radarové dáta sa nepodarilo načítať, skúste obnoviť."
+                : "Momentálne nad Slovenskom neprší."}
+          </span>
+        )}
+      </div>
+    </>
+  );
+}
