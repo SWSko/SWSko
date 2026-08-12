@@ -574,6 +574,10 @@ function NavodPage() {
       <div className="mt-8 border-t border-border pt-4">
         <ViewCounter type="page" id="navod" />
       </div>
+
+      <div className="mt-6">
+        <ShareButtons url={shareUrl} title="Návod na použitie — Severe Weather Slovakia" variant="default" />
+      </div>
     </div>
   );
 }

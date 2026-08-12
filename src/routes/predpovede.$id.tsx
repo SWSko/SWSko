@@ -74,6 +74,8 @@ export const Route = createFileRoute("/predpovede/$id")({
 
 function ForecastDetailPage() {
   const { forecast } = Route.useLoaderData();
+  const location = useLocation();
+  const shareUrl = `https://swsko.sk${location.pathname}`;
 
   return (
     <main className="min-h-screen bg-background px-4 py-12 sm:px-6 lg:px-8">
@@ -114,6 +116,14 @@ function ForecastDetailPage() {
 
         <div className="mt-10 border-t border-border pt-4">
           <ViewCounter type="forecast" id={forecast.id} />
+        </div>
+
+        <div className="mt-6">
+          <ShareButtons
+            url={shareUrl}
+            title={forecast.title}
+            description={forecast.content?.replace(/<[^>]*>/g, "").slice(0, 160)}
+          />
         </div>
       </article>
     </main>

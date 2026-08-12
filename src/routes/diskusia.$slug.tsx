@@ -34,6 +34,8 @@ type Post = {
 
 function TopicPage() {
   const { slug } = useParams({ from: "/diskusia/$slug" });
+  const location = useLocation();
+  const shareUrl = `https://swsko.sk${location.pathname}`;
   const [topic, setTopic] = useState<Topic | null>(null);
   const [posts, setPosts] = useState<Post[]>([]);
   const [uid, setUid] = useState<string | null>(null);
@@ -115,14 +117,17 @@ function TopicPage() {
           {topic.description && (
             <p className="mt-2 text-sm text-muted-foreground">{topic.description}</p>
           )}
-          <p className="mt-2 text-xs text-muted-foreground">
-            {posts.length}{" "}
-            {posts.length === 1
-              ? "príspevok"
-              : posts.length >= 2 && posts.length <= 4
-                ? "príspevky"
-                : "príspevkov"}
-          </p>
+          <div className="mt-3 flex flex-wrap items-center justify-between gap-3">
+            <p className="text-xs text-muted-foreground">
+              {posts.length}{" "}
+              {posts.length === 1
+                ? "príspevok"
+                : posts.length >= 2 && posts.length <= 4
+                  ? "príspevky"
+                  : "príspevkov"}
+            </p>
+            <ShareButtons url={shareUrl} title={topic.title} variant="compact" />
+          </div>
 
           <div className="mt-8 space-y-3">
             {posts.length === 0 && (
