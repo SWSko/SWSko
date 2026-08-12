@@ -206,8 +206,10 @@ function RootComponent() {
 
 type NavItem = { to: string; label: string; desc: string };
 type NavEntry =
-  | { kind: "link"; to: string; label: string }
+  | { kind: "link"; to: string; label: string; activeOn?: string[]; highlight?: boolean }
   | { kind: "group"; label: string; items: NavItem[] };
+
+const MAP_PATHS = ["/zrazky", "/blesky", "/vietor", "/hlasenia"];
 
 const NAV: NavEntry[] = [
   { kind: "link", to: "/", label: "Domov" },
@@ -221,14 +223,11 @@ const NAV: NavEntry[] = [
   },
   { kind: "link", to: "/radar", label: "Radar" },
   {
-    kind: "group",
+    kind: "link",
+    to: "/zrazky",
     label: "Mapy",
-    items: [
-      { to: "/zrazky", label: "Zrážky", desc: "Kde práve prší podľa okresov" },
-      { to: "/blesky", label: "Blesky", desc: "Živá detekcia bleskov a smer búrok" },
-      { to: "/vietor", label: "Vietor", desc: "Nárazy vetra na Slovensku" },
-      { to: "/hlasenia", label: "Hlásenia", desc: "Javy nahlásené komunitou" },
-    ],
+    activeOn: MAP_PATHS,
+    highlight: true,
   },
   { kind: "link", to: "/obloha", label: "Astronómia" },
   {
@@ -243,8 +242,14 @@ const NAV: NavEntry[] = [
   },
 ];
 
+
 const linkClass =
   "whitespace-nowrap rounded-md px-2.5 py-2 text-sm font-medium transition-colors hover:bg-accent/40";
+
+function isLinkActive(entry: Extract<NavEntry, { kind: "link" }>, pathname: string) {
+  if (entry.to === "/") return pathname === "/";
+  return pathname.startsWith(entry.to) || entry.activeOn?.some((p) => pathname.startsWith(p));
+}
 
 function DesktopNav({ pathname }: { pathname: string }) {
   return (
@@ -254,10 +259,13 @@ function DesktopNav({ pathname }: { pathname: string }) {
           <Link
             key={entry.to}
             to={entry.to}
-            activeOptions={{ exact: entry.to === "/" }}
-            activeProps={{ className: "text-primary bg-accent/60" }}
-            inactiveProps={{ className: "text-muted-foreground hover:text-foreground" }}
-            className={linkClass}
+            className={`${linkClass} ${
+              isLinkActive(entry, pathname)
+                ? "bg-accent/60 text-primary"
+                : entry.highlight
+                  ? "text-primary hover:bg-primary/15"
+                  : "text-muted-foreground hover:text-foreground"
+            }`}
           >
             {entry.label}
           </Link>
@@ -293,6 +301,7 @@ function DesktopNav({ pathname }: { pathname: string }) {
   );
 }
 
+
 function MobileNav({ onNavigate, pathname }: { onNavigate: () => void; pathname: string }) {
   const [openGroup, setOpenGroup] = useState<string | null>(
     () =>
@@ -307,11 +316,14 @@ function MobileNav({ onNavigate, pathname }: { onNavigate: () => void; pathname:
           <Link
             key={entry.to}
             to={entry.to}
-            activeOptions={{ exact: entry.to === "/" }}
             onClick={onNavigate}
-            activeProps={{ className: "text-primary bg-accent/60" }}
-            inactiveProps={{ className: "text-muted-foreground hover:text-foreground" }}
-            className="block rounded-md px-3 py-2 text-sm font-medium"
+            className={`block rounded-md px-3 py-2 text-sm font-medium ${
+              isLinkActive(entry, pathname)
+                ? "bg-accent/60 text-primary"
+                : entry.highlight
+                  ? "text-primary hover:bg-primary/15"
+                  : "text-muted-foreground hover:text-foreground"
+            }`}
           >
             {entry.label}
           </Link>
@@ -357,6 +369,7 @@ function MobileNav({ onNavigate, pathname }: { onNavigate: () => void; pathname:
     </>
   );
 }
+
 
 function SiteHeader() {
   const [open, setOpen] = useState(false);
