@@ -68,62 +68,17 @@ function drawSmallLabel(
   ctx.textBaseline = "alphabetic";
 }
 
-/** Výrazný štítok pre hlavné dve lokality. */
+/** Výrazný štítok pre hlavné dve lokality — momentálne nepoužívaný. */
 function drawHeroLabel(
-  ctx: CanvasRenderingContext2D,
-  px: number,
-  py: number,
-  station: WindowStation,
-  color: string,
+  _ctx: CanvasRenderingContext2D,
+  _px: number,
+  _py: number,
+  _station: WindowStation,
+  _color: string,
 ) {
-  const value = `${station.temp.toFixed(1)} °C`;
-  ctx.font = `900 40px ${FONT}`;
-  const valueW = ctx.measureText(value).width;
-  ctx.font = `700 18px ${FONT}`;
-  const nameW = ctx.measureText(station.name).width;
-  const bw = Math.max(valueW, nameW) + 44;
-  const bh = 92;
-  const x = Math.min(Math.max(px - bw / 2, 56), W - 56 - bw);
-  const y = py - bh - 22;
-
-  // spojnica na bod stanice
-  ctx.save();
-  ctx.strokeStyle = color;
-  ctx.lineWidth = 2;
-  ctx.beginPath();
-  ctx.moveTo(px, py);
-  ctx.lineTo(px, y + bh);
-  ctx.stroke();
-  ctx.beginPath();
-  ctx.arc(px, py, 8, 0, Math.PI * 2);
-  ctx.fillStyle = color;
-  ctx.shadowColor = color;
-  ctx.shadowBlur = 18;
-  ctx.fill();
-  ctx.restore();
-
-  ctx.save();
-  ctx.shadowColor = color;
-  ctx.shadowBlur = 26;
-  roundRect(ctx, x, y, bw, bh, 18);
-  ctx.fillStyle = "rgba(7,11,20,0.92)";
-  ctx.fill();
-  ctx.restore();
-  roundRect(ctx, x, y, bw, bh, 18);
-  ctx.strokeStyle = color;
-  ctx.lineWidth = 3;
-  ctx.stroke();
-
-  ctx.textAlign = "center";
-  ctx.fillStyle = color;
-  ctx.font = `900 40px ${FONT}`;
-  ctx.textBaseline = "alphabetic";
-  ctx.fillText(value, x + bw / 2, y + 50);
-  ctx.fillStyle = PALETTE.text;
-  ctx.font = `700 18px ${FONT}`;
-  ctx.fillText(station.name, x + bw / 2, y + 76);
-  ctx.textAlign = "left";
+  // schválne prázdny — zvýrazňovanie extrémov na mape je vypnuté
 }
+
 
 function drawHeroCard(
   ctx: CanvasRenderingContext2D,
