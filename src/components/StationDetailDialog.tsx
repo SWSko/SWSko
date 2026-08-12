@@ -56,7 +56,7 @@ export default function StationDetailDialog({
   if (r.rain != null) metrics.push(["Zrážky", `${r.rain.toFixed(1)} mm`]);
   if (r.sunshine != null)
     metrics.push([
-      "Slnečno",
+      "Oblačnosť",
       r.sunshine >= 30 ? "jasno" : r.sunshine > 0 ? "polojasno" : "oblačno",
     ]);
   if (r.snow != null) metrics.push(["Sneh", `${r.snow.toFixed(0)} cm`]);
