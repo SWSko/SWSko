@@ -179,6 +179,20 @@ export async function generateDailySummary(
         topOkresy ? ` Najviac hlásení pribudlo v okresoch ${topOkresy}.` : ""
       }`,
     );
+
+    if (okresJav.size) {
+      const detail = [...okresJav.entries()]
+        .sort((a, b) => (byOkres.get(b[0]) ?? 0) - (byOkres.get(a[0]) ?? 0) || a[0].localeCompare(b[0], "sk"))
+        .map(([okres, javy]) => {
+          const list = [...javy.entries()]
+            .sort((a, b) => b[1] - a[1])
+            .map(([typ, count]) => (count > 1 ? `${typ} ×${count}` : typ))
+            .join(", ");
+          return `• ${okres}: ${list}`;
+        })
+        .join("\n");
+      paragraphs.push(`Hlásenia podľa okresov:\n${detail}`);
+    }
   } else {
     paragraphs.push("Počas dňa nepribudli žiadne hlásenia od komunity.");
   }
