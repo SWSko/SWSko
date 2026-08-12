@@ -10,12 +10,11 @@ import {
   drawTitle,
   loadImage,
   PALETTE,
-  roundRect,
   type ReportImageResult,
 } from "@/lib/report-image";
 import { tempColor } from "@/lib/temperature-image";
-import { featureContains } from "@/lib/geo-utils";
 import type { WindowExtremes, WindowStation } from "@/lib/temp-window.functions";
+
 
 const W = 1200;
 
