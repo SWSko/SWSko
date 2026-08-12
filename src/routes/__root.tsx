@@ -230,6 +230,7 @@ const NAV: NavEntry[] = [
     highlight: true,
   },
   { kind: "link", to: "/obloha", label: "Astronómia" },
+  { kind: "link", to: "/navod", label: "Návod" },
   {
     kind: "group",
     label: "Komunita",
@@ -237,7 +238,6 @@ const NAV: NavEntry[] = [
       { to: "/aktuality", label: "Aktuality", desc: "Články a novinky" },
       { to: "/encyklopedia", label: "SWSkopédia", desc: "Encyklopédia poveternostných javov" },
       { to: "/diskusia", label: "Diskusia", desc: "Fórum používateľov" },
-      { to: "/navod", label: "Návod", desc: "Ako stránku používať" },
     ],
   },
 ];

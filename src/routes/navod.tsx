@@ -83,7 +83,9 @@ const SECTIONS: Section[] = [
       "Obľúbené stanice — ak ste prihlásený, pribudne aj blok so stanicami, ktoré ste si označili hviezdičkou, vrátane šípky trendu teploty. Neprihlásený tento blok nevidí.",
       "Podrobné porovnanie oboch pohľadov nájdete nižšie v časti „Prihlásený vs. neprihlásený“.",
       "Astronómia dnes — východ a západ Slnka, fáza Mesiaca a najbližšia astronomická udalosť.",
-      "Navigácia je rozdelená do skupín: Domov, Počasie, Mapy, Astronómia a Komunita. Na mobile ju otvoríte ikonou menu — najprv sa zobrazia skupiny, po klepnutí sa rozbalia položky.",
+      "Hlavné menu má položky: Domov, Počasie, Radar, Mapy, Astronómia, Návod a Komunita. Zvýraznená položka „Mapy“ je hlavná funkcia webu.",
+      "Radar má vlastnú položku v menu. Ostatné mapy (Zrážky, Blesky, Vietor, Hlásenia) sú pod položkou „Mapy“ a prepínate ich lištou v hornej časti stránky.",
+      "Na mobile menu otvoríte ikonou menu — skupiny sa po klepnutí rozbalia; „Mapy“ aj „Návod“ sú priame odkazy.",
       "V hornej lište nájdete aj lupu (vyhľadávanie), zvonček (upozornenia) a tlačidlo obnovenia aplikácie.",
     ],
   },
@@ -150,11 +152,31 @@ const SECTIONS: Section[] = [
     ],
   },
   {
+    id: "mapy",
+    title: "Mapy a prepínanie medzi nimi",
+    icon: MapPin,
+    image: imgHlasenia,
+    imageNote:
+      "Lišta nad mapou: klepnutím prepnete medzi Zrážkami, Bleskami, Vetrom a Hláseniami.",
+    to: "/zrazky",
+    linkLabel: "Otvoriť mapy",
+    intro:
+      "Položka „Mapy“ v menu združuje štyri mapy nad našou mapou okresov Slovenska.",
+    steps: [
+      "Kliknutím na „Mapy“ v hlavnom menu sa otvoria Zrážky — odtiaľ sa lištou hore prepnete na Blesky, Vietor alebo Hlásenia.",
+      "Na mobile má lišta štyri dlaždice (ikona nad názvom), takže sa nikam neposúva a všetko je vidieť naraz.",
+      "Aktívna mapa je v lište farebne zvýraznená; položka „Mapy“ ostáva zvýraznená v menu na všetkých štyroch mapách.",
+      "Radar v tejto lište nie je — má vlastnú položku v hlavnom menu.",
+      "Každá z týchto máp má pod sebou tlačidlo na stiahnutie obrázka pre Facebook aj Instagram Story.",
+    ],
+  },
+  {
     id: "zrazky",
     title: "Zrážky",
     icon: CloudRain,
     image: imgZrazky,
-    imageNote: "Ukážka zobrazenia počas zrážok nad Slovenskom.",
+    imageNote:
+      "Hore vidno lištu na prepínanie máp — Zrážky, Blesky, Vietor a Hlásenia.",
     to: "/zrazky",
     linkLabel: "Otvoriť zrážky",
     intro:
