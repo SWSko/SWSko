@@ -14,8 +14,9 @@ import {
   type ReportImageResult,
 } from "@/lib/report-image";
 import { tempColor } from "@/lib/temperature-image";
-import { featureContains } from "@/lib/geo-utils";
 import type { WindowExtremes, WindowStation } from "@/lib/temp-window.functions";
+
+
 
 const W = 1200;
 
@@ -66,63 +67,6 @@ function drawSmallLabel(
   ctx.fillText(label, px, py + 1);
   ctx.textAlign = "left";
   ctx.textBaseline = "alphabetic";
-}
-
-/** Výrazný štítok pre hlavné dve lokality. */
-function drawHeroLabel(
-  ctx: CanvasRenderingContext2D,
-  px: number,
-  py: number,
-  station: WindowStation,
-  color: string,
-) {
-  const value = `${station.temp.toFixed(1)} °C`;
-  ctx.font = `900 40px ${FONT}`;
-  const valueW = ctx.measureText(value).width;
-  ctx.font = `700 18px ${FONT}`;
-  const nameW = ctx.measureText(station.name).width;
-  const bw = Math.max(valueW, nameW) + 44;
-  const bh = 92;
-  const x = Math.min(Math.max(px - bw / 2, 56), W - 56 - bw);
-  const y = py - bh - 22;
-
-  // spojnica na bod stanice
-  ctx.save();
-  ctx.strokeStyle = color;
-  ctx.lineWidth = 2;
-  ctx.beginPath();
-  ctx.moveTo(px, py);
-  ctx.lineTo(px, y + bh);
-  ctx.stroke();
-  ctx.beginPath();
-  ctx.arc(px, py, 8, 0, Math.PI * 2);
-  ctx.fillStyle = color;
-  ctx.shadowColor = color;
-  ctx.shadowBlur = 18;
-  ctx.fill();
-  ctx.restore();
-
-  ctx.save();
-  ctx.shadowColor = color;
-  ctx.shadowBlur = 26;
-  roundRect(ctx, x, y, bw, bh, 18);
-  ctx.fillStyle = "rgba(7,11,20,0.92)";
-  ctx.fill();
-  ctx.restore();
-  roundRect(ctx, x, y, bw, bh, 18);
-  ctx.strokeStyle = color;
-  ctx.lineWidth = 3;
-  ctx.stroke();
-
-  ctx.textAlign = "center";
-  ctx.fillStyle = color;
-  ctx.font = `900 40px ${FONT}`;
-  ctx.textBaseline = "alphabetic";
-  ctx.fillText(value, x + bw / 2, y + 50);
-  ctx.fillStyle = PALETTE.text;
-  ctx.font = `700 18px ${FONT}`;
-  ctx.fillText(station.name, x + bw / 2, y + 76);
-  ctx.textAlign = "left";
 }
 
 function drawHeroCard(
@@ -180,48 +124,24 @@ export async function renderTempWindowImage(data: WindowExtremes): Promise<Repor
 
   const mapBox = { x: 48, y: 200, w: W - 96, h: 620 };
 
-  // okresy oboch extrémov zvýrazníme farbou podľa teploty
-  const heroList = [warmest, coldest].filter(Boolean) as WindowStation[];
-  const heroOkres = new Map<string, string>();
-  for (const s of heroList) {
-    if (s.lat == null || s.lon == null) continue;
-    const feature = geo.features.find((f) => featureContains(f, s.lon as number, s.lat as number));
-    const name = (feature?.properties as { name?: string } | null)?.name;
-    if (name) heroOkres.set(name, tempColor(s.temp));
-  }
-
   const project = await drawBaseMap(
     ctx,
     geo,
     mapBox,
-    (name) => heroOkres.get(name) ?? PALETTE.land,
-    { glow: (name) => heroOkres.get(name) ?? null },
+    () => PALETTE.land,
+    { glow: () => null },
   );
 
   const withCoords = data.stations.filter((s) => s.lat != null && s.lon != null);
-  const heroes = heroList;
   const placed: Array<{ x: number; y: number }> = [];
 
-  // najprv rezervujeme miesto pre hlavné dve lokality
-  for (const s of heroes) {
-    if (s.lat == null || s.lon == null) continue;
-    const [px, py] = project(s.lon, s.lat);
-    placed.push({ x: px, y: py });
-  }
-
   for (const s of withCoords) {
-    if (heroes.includes(s)) continue;
     const [px, py] = project(s.lon as number, s.lat as number);
     if (placed.some((p) => Math.abs(p.x - px) < 50 && Math.abs(p.y - py) < 22)) continue;
     placed.push({ x: px, y: py });
     drawSmallLabel(ctx, px, py, s.temp);
   }
 
-  for (const s of heroes) {
-    if (s.lat == null || s.lon == null) continue;
-    const [px, py] = project(s.lon, s.lat);
-    drawHeroLabel(ctx, px, py, s, tempColor(s.temp));
-  }
 
   const cardY = mapBox.y + mapBox.h + 32;
   const cardW = (W - 96 - 20) / 2;
