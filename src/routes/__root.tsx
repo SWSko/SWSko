@@ -246,6 +246,11 @@ const NAV: NavEntry[] = [
 const linkClass =
   "whitespace-nowrap rounded-md px-2.5 py-2 text-sm font-medium transition-colors hover:bg-accent/40";
 
+function isLinkActive(entry: Extract<NavEntry, { kind: "link" }>, pathname: string) {
+  if (entry.to === "/") return pathname === "/";
+  return pathname.startsWith(entry.to) || entry.activeOn?.some((p) => pathname.startsWith(p));
+}
+
 function DesktopNav({ pathname }: { pathname: string }) {
   return (
     <>
@@ -254,10 +259,13 @@ function DesktopNav({ pathname }: { pathname: string }) {
           <Link
             key={entry.to}
             to={entry.to}
-            activeOptions={{ exact: entry.to === "/" }}
-            activeProps={{ className: "text-primary bg-accent/60" }}
-            inactiveProps={{ className: "text-muted-foreground hover:text-foreground" }}
-            className={linkClass}
+            className={`${linkClass} ${
+              isLinkActive(entry, pathname)
+                ? "bg-accent/60 text-primary"
+                : entry.highlight
+                  ? "text-primary hover:bg-primary/15"
+                  : "text-muted-foreground hover:text-foreground"
+            }`}
           >
             {entry.label}
           </Link>
@@ -292,6 +300,7 @@ function DesktopNav({ pathname }: { pathname: string }) {
     </>
   );
 }
+
 
 function MobileNav({ onNavigate, pathname }: { onNavigate: () => void; pathname: string }) {
   const [openGroup, setOpenGroup] = useState<string | null>(
