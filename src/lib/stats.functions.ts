@@ -35,7 +35,7 @@ export const getContentStats = createServerFn({ method: "GET" })
     const since = days === null ? null : new Date(Date.now() - days * 86_400_000).toISOString();
 
     const { data: rows, error } = await context.supabase.rpc("content_view_stats", {
-      _since: since,
+      _since: since as unknown as string,
     });
     if (error) throw error;
 
