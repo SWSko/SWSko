@@ -219,11 +219,11 @@ const NAV: NavEntry[] = [
       { to: "/predpovede", label: "Predpovede", desc: "Aktuálna predpoveď od našich autorov" },
     ],
   },
+  { kind: "link", to: "/radar", label: "Radar" },
   {
     kind: "group",
     label: "Mapy",
     items: [
-      { to: "/radar", label: "Radar", desc: "Zrážky, oblačnosť a vietor v reálnom čase" },
       { to: "/zrazky", label: "Zrážky", desc: "Kde práve prší podľa okresov" },
       { to: "/blesky", label: "Blesky", desc: "Živá detekcia bleskov a smer búrok" },
       { to: "/vietor", label: "Vietor", desc: "Nárazy vetra na Slovensku" },
