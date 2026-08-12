@@ -1,0 +1,102 @@
+import { createServerFn } from "@tanstack/react-start";
+import { requireSupabaseAuth } from "@/integrations/supabase/auth-middleware";
+
+export type StatsPeriod = "7d" | "30d" | "365d" | "all";
+
+export type StatsItem = {
+  type: string;
+  id: string;
+  title: string;
+  views: number;
+};
+
+export type ContentStats = {
+  period: StatsPeriod;
+  totals: { type: string; views: number }[];
+  total: number;
+  top: StatsItem[];
+  allTimeTotal: number;
+};
+
+const SINCE_DAYS: Record<StatsPeriod, number | null> = {
+  "7d": 7,
+  "30d": 30,
+  "365d": 365,
+  all: null,
+};
+
+export const getContentStats = createServerFn({ method: "GET" })
+  .middleware([requireSupabaseAuth])
+  .inputValidator((input: { period?: StatsPeriod }) => ({
+    period: (input?.period ?? "30d") as StatsPeriod,
+  }))
+  .handler(async ({ data, context }): Promise<ContentStats> => {
+    const days = SINCE_DAYS[data.period] ?? null;
+    const since = days === null ? null : new Date(Date.now() - days * 86_400_000).toISOString();
+
+    const { data: rows, error } = await context.supabase.rpc("content_view_stats", {
+      _since: since,
+    });
+    if (error) throw error;
+
+    const list = (rows ?? []).map((r) => ({
+      type: r.content_type as string,
+      id: r.content_id as string,
+      views: Number(r.views ?? 0),
+    }));
+
+    const totalsMap = new Map<string, number>();
+    for (const r of list) totalsMap.set(r.type, (totalsMap.get(r.type) ?? 0) + r.views);
+
+    const topRaw = [...list].sort((a, b) => b.views - a.views).slice(0, 20);
+
+    const ids = (type: string) => topRaw.filter((r) => r.type === type).map((r) => r.id);
+    const titles = new Map<string, string>();
+
+    const articleIds = ids("article");
+    const encIds = ids("encyclopedia");
+    const forecastIds = ids("forecast");
+
+    const [articles, entries, forecasts] = await Promise.all([
+      articleIds.length
+        ? context.supabase.from("articles").select("id, title").in("id", articleIds)
+        : Promise.resolve({ data: [] as { id: string; title: string }[] }),
+      encIds.length
+        ? context.supabase.from("encyclopedia_entries").select("id, title").in("id", encIds)
+        : Promise.resolve({ data: [] as { id: string; title: string }[] }),
+      forecastIds.length
+        ? context.supabase.from("forecasts").select("id, title").in("id", forecastIds)
+        : Promise.resolve({ data: [] as { id: string; title: string }[] }),
+    ]);
+
+    for (const [type, res] of [
+      ["article", articles],
+      ["encyclopedia", entries],
+      ["forecast", forecasts],
+    ] as const) {
+      for (const row of (res.data ?? []) as { id: string; title: string }[]) {
+        titles.set(`${type}:${row.id}`, row.title);
+      }
+    }
+
+    const top: StatsItem[] = topRaw.map((r) => ({
+      ...r,
+      title:
+        r.type === "page"
+          ? r.id === "navod"
+            ? "Návod na použitie"
+            : r.id
+          : (titles.get(`${r.type}:${r.id}`) ?? "Odstránený obsah"),
+    }));
+
+    const { data: allRows } = await context.supabase.from("content_views").select("views");
+    const allTimeTotal = (allRows ?? []).reduce((sum, r) => sum + Number(r.views ?? 0), 0);
+
+    return {
+      period: data.period,
+      totals: [...totalsMap.entries()].map(([type, views]) => ({ type, views })),
+      total: list.reduce((s, r) => s + r.views, 0),
+      top,
+      allTimeTotal,
+    };
+  });
