@@ -104,7 +104,9 @@ export const getTempWindowExtremes = createServerFn({ method: "GET" })
             const better =
               !prev || (data.mode === "night" ? temp < prev.temp : temp > prev.temp);
             if (!better) continue;
-            const meta = SHMU_STATION_MAP[Number(id)];
+            // id v histórii je v tvare "shmu-11800"
+            const numId = Number(id.replace(/\D+/g, ""));
+            const meta = Number.isFinite(numId) ? SHMU_STATION_MAP[numId] : undefined;
             best.set(id, {
               id,
               name: (r.station_name as string) ?? meta?.name ?? id,
