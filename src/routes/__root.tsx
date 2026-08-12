@@ -120,13 +120,11 @@ export const Route = createRootRouteWithContext<{ queryClient: QueryClient }>()(
       },
       {
         property: "og:image",
-        content:
-          "https://pub-bb2e103a32db4e198524a2e9ed8f35b4.r2.dev/0785e6b7-2ea1-4243-b48d-21d310aeeb62/id-preview-d77fd428--e046680f-efc3-4883-92fd-1b6478cc64bd.lovable.app-1784748073544.png",
+        content: `https://swsko.sk${ogImage.url}`,
       },
       {
         name: "twitter:image",
-        content:
-          "https://pub-bb2e103a32db4e198524a2e9ed8f35b4.r2.dev/0785e6b7-2ea1-4243-b48d-21d310aeeb62/id-preview-d77fd428--e046680f-efc3-4883-92fd-1b6478cc64bd.lovable.app-1784748073544.png",
+        content: `https://swsko.sk${ogImage.url}`,
       },
     ],
     links: [
