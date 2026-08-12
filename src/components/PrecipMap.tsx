@@ -49,6 +49,10 @@ export default function PrecipMap() {
   const radarField = useRadarMotion(true);
   const [frames, setFrames] = useState<number[]>([]);
   const [frameIndex, setFrameIndex] = useState(0);
+  const framesRef = useRef<number[]>([]);
+  const indexRef = useRef(0);
+  framesRef.current = frames;
+  indexRef.current = frameIndex;
   const isLive = frames.length === 0 || frameIndex >= frames.length - 1;
 
   // dostupné radarové snímky (~2 h dozadu)
