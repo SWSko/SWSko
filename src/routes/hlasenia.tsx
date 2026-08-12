@@ -93,6 +93,8 @@ function MapFallback() {
 
 function ReportsPage() {
   usePageView("page", "hlasenia");
+  const location = useLocation();
+  const shareUrl = `https://swsko.sk${location.pathname}`;
   const listFn = useServerFn(listReports);
   const countsFn = useServerFn(listReportsByOkres);
   const qcTop = useQueryClient();
@@ -180,6 +182,7 @@ function ReportsPage() {
         </div>
         <div className="ml-auto flex shrink-0 flex-col items-end gap-1">
           <div className="flex flex-wrap items-center justify-end gap-2">
+            <ShareButtons url={shareUrl} title="Hlásenia počasia — Severe Weather Slovakia" variant="compact" />
             <Button
               variant="outline"
               size="sm"

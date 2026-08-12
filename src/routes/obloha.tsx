@@ -71,6 +71,8 @@ function Row({ label, value }: { label: string; value: string }) {
 
 function SkyPage() {
   usePageView("page", "obloha");
+  const location = useLocation();
+  const shareUrl = `https://swsko.sk${location.pathname}`;
   const [place, setPlace] = useState<SkyPlace>(SKY_PLACES[0]!);
   const [now, setNow] = useState<Date | null>(null);
 
@@ -104,7 +106,10 @@ function SkyPage() {
             Výpočty pre zvolené miesto — Slnko, Mesiac, meteorické roje, zatmenia a planéty.
           </p>
         </div>
-        <SkyPlacePicker value={place} onChange={setPlace} />
+        <div className="flex flex-wrap items-center gap-2">
+          <SkyPlacePicker value={place} onChange={setPlace} />
+          <ShareButtons url={shareUrl} title="Astronomické udalosti nad Slovenskom — SWS" variant="compact" />
+        </div>
       </header>
 
       {!data ? (
