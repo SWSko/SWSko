@@ -38,7 +38,7 @@ function PrecipPage() {
   return (
     <div className="mx-auto w-full max-w-5xl px-4 py-10 sm:px-6 sm:py-14">
       <MapTabs />
-      <div className="mb-6 flex items-center justify-between gap-3">
+      <div className="mb-6">
         <div className="flex items-center gap-3">
           <span className="flex h-10 w-10 items-center justify-center rounded-xl bg-sky-400/15 text-sky-400">
             <CloudRain className="h-5 w-5" />
@@ -50,7 +50,6 @@ function PrecipPage() {
             </p>
           </div>
         </div>
-        <ShareButtons url={shareUrl} title="Mapa zrážok — Severe Weather Slovakia" variant="compact" />
       </div>
 
       <Suspense
@@ -68,6 +67,13 @@ function PrecipPage() {
         z radarovej odrazivosti (dBZ) siete RainViewer a má orientačný charakter. Snímok sa
         obnovuje približne každých 5 minút.
       </p>
+
+      <ShareButtons
+        url={shareUrl}
+        title="Mapa zrážok — Severe Weather Slovakia"
+        variant="compact"
+        className="mt-4 justify-start"
+      />
     </div>
   );
 }

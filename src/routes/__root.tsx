@@ -14,6 +14,7 @@ import appCss from "../styles.css?url";
 import { reportLovableError } from "../lib/lovable-error-reporting";
 import { Menu, LogOut, UserCircle2, Search, ChevronDown, BookOpen, ShieldCheck } from "lucide-react";
 import logoAsset from "@/assets/logo.png.asset.json";
+import ogImage from "@/assets/og-sws.jpg.asset.json";
 import { Toaster } from "sonner";
 import { supabase } from "@/integrations/supabase/client";
 import { NotificationBell } from "@/components/NotificationBell";
