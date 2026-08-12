@@ -1,8 +1,9 @@
-import { createFileRoute, Link, notFound } from "@tanstack/react-router";
+import { createFileRoute, Link, notFound, useLocation } from "@tanstack/react-router";
 import { getEncyclopediaEntryBySlug } from "@/lib/encyclopedia.functions";
 import { ArrowLeftIcon } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { ViewCounter } from "@/components/ViewCounter";
+import ShareButtons from "@/components/ShareButtons";
 
 export const Route = createFileRoute("/encyklopedia/$slug")({
   component: EncyclopediaDetailPage,
@@ -75,6 +76,8 @@ function EncyclopediaDetailPage() {
       category: { id: string; name: string; slug: string } | null;
     };
   };
+  const location = useLocation();
+  const shareUrl = `https://swsko.sk${location.pathname}`;
 
   return (
     <main className="min-h-screen bg-background px-4 py-12 sm:px-6 lg:px-8">
@@ -122,6 +125,10 @@ function EncyclopediaDetailPage() {
 
         <div className="mt-10 border-t border-border pt-4">
           <ViewCounter type="encyclopedia" id={entry.id} />
+        </div>
+
+        <div className="mt-6">
+          <ShareButtons url={shareUrl} title={entry.title} description={entry.content.slice(0, 160)} />
         </div>
       </article>
     </main>

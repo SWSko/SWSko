@@ -12,8 +12,7 @@ import { useEffect, useState, type ReactNode } from "react";
 
 import appCss from "../styles.css?url";
 import { reportLovableError } from "../lib/lovable-error-reporting";
-import { Menu, LogOut, UserCircle2, Search, ChevronDown } from "lucide-react";
-import { ShieldCheck } from "lucide-react";
+import { Menu, LogOut, UserCircle2, Search, ChevronDown, BookOpen, ShieldCheck } from "lucide-react";
 import logoAsset from "@/assets/logo.png.asset.json";
 import { Toaster } from "sonner";
 import { supabase } from "@/integrations/supabase/client";
@@ -248,12 +247,11 @@ const NAV: NavEntry[] = [
     highlight: true,
   },
   { kind: "link", to: "/obloha", label: "Astronómia" },
-  { kind: "link", to: "/navod", label: "Návod" },
+  { kind: "link", to: "/aktuality", label: "Aktuality" },
   {
     kind: "group",
     label: "Komunita",
     items: [
-      { to: "/aktuality", label: "Aktuality", desc: "Články a novinky" },
       { to: "/encyklopedia", label: "SWSkopédia", desc: "Encyklopédia poveternostných javov" },
       { to: "/diskusia", label: "Diskusia", desc: "Fórum používateľov" },
     ],
@@ -458,6 +456,14 @@ function SiteHeader() {
                 <UserCircle2 className="h-4 w-4" />
                 <span className="hidden xl:inline">Profil</span>
               </Link>
+              <Link
+                to="/navod"
+                title="Návod"
+                className="inline-flex items-center gap-1.5 whitespace-nowrap rounded-md px-2 py-2 text-[13px] font-medium text-muted-foreground transition-colors hover:bg-accent/40 hover:text-foreground 2xl:text-sm"
+              >
+                <BookOpen className="h-4 w-4" />
+                <span className="hidden xl:inline">Návod</span>
+              </Link>
               <button
                 type="button"
                 onClick={handleSignOut}
@@ -533,6 +539,13 @@ function SiteHeader() {
                   className="rounded-md px-3 py-2 text-sm font-medium text-muted-foreground hover:text-foreground"
                 >
                   Profil
+                </Link>
+                <Link
+                  to="/navod"
+                  onClick={() => setOpen(false)}
+                  className="rounded-md px-3 py-2 text-sm font-medium text-muted-foreground hover:text-foreground"
+                >
+                  Návod
                 </Link>
                 <button
                   type="button"

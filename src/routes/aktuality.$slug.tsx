@@ -1,8 +1,9 @@
-import { createFileRoute, Link, notFound } from "@tanstack/react-router";
+import { createFileRoute, Link, notFound, useLocation } from "@tanstack/react-router";
 import { getArticleBySlug } from "@/lib/articles.functions";
 import { CalendarIcon, ArrowLeftIcon } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { ViewCounter } from "@/components/ViewCounter";
+import ShareButtons from "@/components/ShareButtons";
 
 export const Route = createFileRoute("/aktuality/$slug")({
   component: ArticleDetailPage,
@@ -89,6 +90,8 @@ function ArticleDetailPage() {
       category: { id: string; name: string; slug: string } | null;
     };
   };
+  const location = useLocation();
+  const shareUrl = `https://swsko.sk${location.pathname}`;
 
   return (
     <main className="min-h-screen bg-background px-4 py-12 sm:px-6 lg:px-8">
@@ -155,6 +158,15 @@ function ArticleDetailPage() {
 
         <div className="mt-10 border-t border-border pt-4">
           <ViewCounter type="article" id={article.id} />
+        </div>
+
+        <div className="mt-6">
+          <ShareButtons
+            url={shareUrl}
+            title={article.title}
+            description={article.perex ?? undefined}
+            variant="default"
+          />
         </div>
       </article>
     </main>

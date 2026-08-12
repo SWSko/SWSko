@@ -1,8 +1,9 @@
-import { createFileRoute } from "@tanstack/react-router";
+import { createFileRoute, useLocation } from "@tanstack/react-router";
 import { lazy, Suspense } from "react";
 import { Wind, Loader2 } from "lucide-react";
 import { usePageView } from "@/components/ViewCounter";
 import MapTabs from "@/components/MapTabs";
+import ShareButtons from "@/components/ShareButtons";
 
 const WindMap = lazy(() => import("@/components/WindMap"));
 
@@ -31,19 +32,24 @@ export const Route = createFileRoute("/vietor")({
 
 function WindPage() {
   usePageView("page", "vietor");
+  const location = useLocation();
+  const shareUrl = `https://swsko.sk${location.pathname}`;
   return (
     <div className="mx-auto w-full max-w-5xl px-4 py-10 sm:px-6 sm:py-14">
       <MapTabs />
-      <div className="mb-6 flex items-center gap-3">
-        <span className="flex h-10 w-10 items-center justify-center rounded-xl bg-primary/15 text-primary">
-          <Wind className="h-5 w-5" />
-        </span>
-        <div>
-          <h1 className="text-2xl font-semibold tracking-tight sm:text-3xl">Mapa vetra</h1>
-          <p className="text-sm text-muted-foreground">
-            Nárazy vetra namerané stanicami SHMÚ za poslednú hodinu.
-          </p>
+      <div className="mb-6 flex items-center justify-between gap-3">
+        <div className="flex items-center gap-3">
+          <span className="flex h-10 w-10 items-center justify-center rounded-xl bg-primary/15 text-primary">
+            <Wind className="h-5 w-5" />
+          </span>
+          <div>
+            <h1 className="text-2xl font-semibold tracking-tight sm:text-3xl">Mapa vetra</h1>
+            <p className="text-sm text-muted-foreground">
+              Nárazy vetra namerané stanicami SHMÚ za poslednú hodinu.
+            </p>
+          </div>
         </div>
+        <ShareButtons url={shareUrl} title="Mapa vetra — Severe Weather Slovakia" variant="compact" />
       </div>
 
       <Suspense

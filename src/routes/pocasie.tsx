@@ -1,5 +1,5 @@
 import { lazy, Suspense, useEffect, useState } from "react";
-import { createFileRoute } from "@tanstack/react-router";
+import { createFileRoute, useLocation } from "@tanstack/react-router";
 import { Loader2 } from "lucide-react";
 import StationTable from "@/components/StationTable";
 import TempHistoryTable from "@/components/TempHistoryTable";
@@ -7,6 +7,7 @@ import TemperatureImageExport from "@/components/TemperatureImageExport";
 import TempWindowExport from "@/components/TempWindowExport";
 import { useIsStaff } from "@/hooks/useIsStaff";
 import { usePageView } from "@/components/ViewCounter";
+import ShareButtons from "@/components/ShareButtons";
 
 const StationDayExtremesMap = lazy(() => import("@/components/StationDayExtremesMap"));
 
@@ -33,6 +34,8 @@ export const Route = createFileRoute("/pocasie")({
 
 function PocasiePage() {
   usePageView("page", "pocasie");
+  const location = useLocation();
+  const shareUrl = `https://swsko.sk${location.pathname}`;
   const [tab, setTab] = useState<"now" | "history" | "map">("now");
   const [mounted, setMounted] = useState(false);
   useEffect(() => setMounted(true), []);
@@ -54,6 +57,7 @@ function PocasiePage() {
         <div className="flex flex-wrap items-center gap-2">
           <TemperatureImageExport />
           <TempWindowExport />
+          <ShareButtons url={shareUrl} title="Aktuálne teploty na Slovensku — SWS" variant="compact" />
         </div>
       </header>
 

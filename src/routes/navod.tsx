@@ -1,4 +1,4 @@
-import { createFileRoute, Link } from "@tanstack/react-router";
+import { createFileRoute, Link, useLocation } from "@tanstack/react-router";
 import {
   Bell,
   BookOpen,
@@ -30,6 +30,7 @@ import imgVietor from "@/assets/navod/vietor.png";
 import imgAstronomia from "@/assets/navod/astronomia.png";
 import imgHladanie from "@/assets/navod/hladanie.png";
 import { ViewCounter } from "@/components/ViewCounter";
+import ShareButtons from "@/components/ShareButtons";
 
 export const Route = createFileRoute("/navod")({
   head: () => ({
@@ -83,10 +84,11 @@ const SECTIONS: Section[] = [
       "Obľúbené stanice — ak ste prihlásený, pribudne aj blok so stanicami, ktoré ste si označili hviezdičkou, vrátane šípky trendu teploty. Neprihlásený tento blok nevidí.",
       "Podrobné porovnanie oboch pohľadov nájdete nižšie v časti „Prihlásený vs. neprihlásený“.",
       "Astronómia dnes — východ a západ Slnka, fáza Mesiaca a najbližšia astronomická udalosť.",
-      "Hlavné menu má položky: Domov, Počasie, Radar, Mapy, Astronómia, Návod a Komunita. Zvýraznená položka „Mapy“ je hlavná funkcia webu.",
+      "Hlavné menu má položky: Domov, Počasie, Radar, Mapy, Astronómia, Aktuality a Komunita. Zvýraznená položka „Mapy“ je hlavná funkcia webu.",
+      "Aktuality sú priamo v hlavnom menu — rýchly prístup k najnovším článkom a denným súhrnom.",
       "Radar má vlastnú položku v menu. Ostatné mapy (Zrážky, Blesky, Vietor, Hlásenia) sú pod položkou „Mapy“ a prepínate ich lištou v hornej časti stránky.",
-      "Na mobile menu otvoríte ikonou menu — skupiny sa po klepnutí rozbalia; „Mapy“ aj „Návod“ sú priame odkazy.",
-      "V hornej lište nájdete aj lupu (vyhľadávanie), zvonček (upozornenia) a tlačidlo obnovenia aplikácie.",
+      "Návod na použitie nájdete po prihlásení v používateľskom menu medzi Profil a Odhlásiť, alebo priamo cez tento odkaz.",
+      "Na mobile menu otvoríte ikonou menu — skupiny sa po klepnutí rozbalia; „Mapy“ a „Aktuality“ sú priame odkazy. Návod je v menu používateľa.",
     ],
   },
   {
@@ -369,15 +371,24 @@ const ACCOUNT_BLOCKS = [
 ];
 
 function NavodPage() {
+  const location = useLocation();
+  const shareUrl = `https://swsko.sk${location.pathname}`;
   return (
     <div className="mx-auto w-full max-w-5xl px-4 py-12 sm:px-6">
-      <header>
-        <p className="text-xs font-semibold uppercase tracking-wider text-primary">Nápoveda</p>
-        <h1 className="mt-2 text-3xl font-bold tracking-tight sm:text-4xl">Návod na použitie</h1>
-        <p className="mt-3 max-w-2xl text-muted-foreground">
-          Prehľad všetkého, čo sa dá v Severe Weather Slovakia robiť — od radaru a bleskov cez
-          komunitné hlásenia až po notifikácie na telefón.
-        </p>
+      <header className="flex flex-wrap items-end justify-between gap-4">
+        <div>
+          <p className="text-xs font-semibold uppercase tracking-wider text-primary">Nápoveda</p>
+          <h1 className="mt-2 text-3xl font-bold tracking-tight sm:text-4xl">Návod na použitie</h1>
+          <p className="mt-3 max-w-2xl text-muted-foreground">
+            Prehľad všetkého, čo sa dá v Severe Weather Slovakia robiť — od radaru a bleskov cez
+            komunitné hlásenia až po notifikácie na telefón.
+          </p>
+        </div>
+        <ShareButtons
+          url={shareUrl}
+          title="Návod na použitie — Severe Weather Slovakia"
+          variant="compact"
+        />
       </header>
 
       <nav className="mt-8 rounded-2xl border border-border bg-card/60 p-5">
@@ -572,6 +583,10 @@ function NavodPage() {
 
       <div className="mt-8 border-t border-border pt-4">
         <ViewCounter type="page" id="navod" />
+      </div>
+
+      <div className="mt-6">
+        <ShareButtons url={shareUrl} title="Návod na použitie — Severe Weather Slovakia" variant="default" />
       </div>
     </div>
   );
