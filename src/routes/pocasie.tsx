@@ -5,6 +5,7 @@ import StationTable from "@/components/StationTable";
 import TempHistoryTable from "@/components/TempHistoryTable";
 import TemperatureImageExport from "@/components/TemperatureImageExport";
 import { useIsStaff } from "@/hooks/useIsStaff";
+import { usePageView } from "@/components/ViewCounter";
 
 const StationDayExtremesMap = lazy(() => import("@/components/StationDayExtremesMap"));
 
@@ -30,6 +31,7 @@ export const Route = createFileRoute("/pocasie")({
 });
 
 function PocasiePage() {
+  usePageView("page", "pocasie");
   const [tab, setTab] = useState<"now" | "history" | "map">("now");
   const [mounted, setMounted] = useState(false);
   useEffect(() => setMounted(true), []);

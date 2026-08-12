@@ -1,6 +1,7 @@
 import { createFileRoute } from "@tanstack/react-router";
 import { lazy, Suspense } from "react";
 import { CloudRain, Loader2 } from "lucide-react";
+import { usePageView } from "@/components/ViewCounter";
 
 const PrecipMap = lazy(() => import("@/components/PrecipMap"));
 
@@ -29,6 +30,7 @@ export const Route = createFileRoute("/zrazky")({
 });
 
 function PrecipPage() {
+  usePageView("page", "zrazky");
   return (
     <div className="mx-auto w-full max-w-5xl px-4 py-10 sm:px-6 sm:py-14">
       <div className="mb-6 flex items-center gap-3">

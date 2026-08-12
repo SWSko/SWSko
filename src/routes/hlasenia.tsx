@@ -21,6 +21,7 @@ import { useIsStaff } from "@/hooks/useIsStaff";
 import { JAV_STYLE, JAV_TYPES, styleForJav } from "@/lib/jav-style";
 import { Filter } from "lucide-react";
 import {
+import { usePageView } from "@/components/ViewCounter";
   Dialog,
   DialogContent,
   DialogHeader,
@@ -81,6 +82,7 @@ function MapFallback() {
 }
 
 function ReportsPage() {
+  usePageView("page", "hlasenia");
   const listFn = useServerFn(listReports);
   const countsFn = useServerFn(listReportsByOkres);
   const qcTop = useQueryClient();

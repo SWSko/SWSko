@@ -4,6 +4,7 @@ import { Sunrise, Sunset, Moon, Stars, Eclipse, Orbit } from "lucide-react";
 import { MoonGlyph } from "@/components/MoonGlyph";
 import { SkyPlacePicker } from "@/components/SkyPlacePicker";
 import {
+import { usePageView } from "@/components/ViewCounter";
   SKY_PLACES,
   formatDateTime,
   formatDayLength,
@@ -68,6 +69,7 @@ function Row({ label, value }: { label: string; value: string }) {
 }
 
 function SkyPage() {
+  usePageView("page", "obloha");
   const [place, setPlace] = useState<SkyPlace>(SKY_PLACES[0]!);
   const [now, setNow] = useState<Date | null>(null);
 
