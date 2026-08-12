@@ -154,6 +154,24 @@ export const Route = createRootRouteWithContext<{ queryClient: QueryClient }>()(
       { rel: "manifest", href: "/manifest.webmanifest" },
       { rel: "apple-touch-icon", href: "/icons/apple-touch-icon.png" },
     ],
+    scripts: [
+      {
+        type: "application/ld+json",
+        children: JSON.stringify({
+          "@context": "https://schema.org",
+          "@type": "WebSite",
+          name: "Severe Weather Slovakia",
+          alternateName: "SWS",
+          url: "https://swsko.sk",
+          inLanguage: "sk-SK",
+          publisher: {
+            "@type": "Organization",
+            name: "Severe Weather Slovakia",
+            url: "https://swsko.sk",
+          },
+        }),
+      },
+    ],
   }),
   shellComponent: RootShell,
   component: RootComponent,

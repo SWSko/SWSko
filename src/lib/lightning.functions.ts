@@ -43,6 +43,26 @@ export const listRecentStrikes = createServerFn({ method: "GET" }).handler(async
   })) satisfies StoredStrike[];
 });
 
+/** História výbojov za posledné 3 hodiny pre časovú os na mape bleskov. */
+export const listStrikeHistory = createServerFn({ method: "GET" }).handler(async () => {
+  const supabase = createServerSupabaseClient();
+  const since = new Date(Date.now() - 3 * 60 * 60 * 1000).toISOString();
+  const { data, error } = await supabase
+    .from("lightning_strikes")
+    .select("id, struck_at, lat, lon, okres")
+    .gte("struck_at", since)
+    .order("struck_at", { ascending: true })
+    .limit(20000);
+  if (error) throw new Error(error.message);
+  return (data ?? []).map((row) => ({
+    id: row.id,
+    time: new Date(row.struck_at).getTime(),
+    lat: Number(row.lat),
+    lon: Number(row.lon),
+    okres: row.okres,
+  })) satisfies StoredStrike[];
+});
+
 /**
  * Stores a batch of live strikes reported by a browser. Duplicates coming from
  * several visitors watching the same storm are ignored. After writing, district

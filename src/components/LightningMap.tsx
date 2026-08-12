@@ -14,6 +14,9 @@ import { DISTRICT_BASE_STYLE } from "@/lib/geo-utils";
 import type { Feature, FeatureCollection, Polygon as GeoPolygon, MultiPolygon } from "geojson";
 import { Zap } from "lucide-react";
 import { useLightning, type Strike } from "@/hooks/useLightning";
+import { listStrikeHistory } from "@/lib/lightning.functions";
+import { useQuery } from "@tanstack/react-query";
+import MapTimeline from "@/components/MapTimeline";
 import { computeStormCells, compassLabel, cellLabel, combineBearings } from "@/lib/storm-cells";
 import { useRadarMotion } from "@/hooks/useRadarMotion";
 import { radarMotionAt } from "@/lib/radar-motion";
@@ -21,6 +24,9 @@ import LightningImageExport from "@/components/LightningImageExport";
 
 const STORM_THRESHOLD = 5;
 const WINDOW_MS = 15 * 60 * 1000;
+/** Časová os: 3 hodiny po 10 minútach. */
+const TL_STEP_MS = 10 * 60 * 1000;
+const TL_STEPS = 18;
 
 function normalize(s: string): string {
   return s
@@ -104,6 +110,27 @@ export default function LightningMap() {
 
   const strikes = useLightning(true, true, resolveOkres);
 
+  // --- časová os -------------------------------------------------------
+  const [frameIndex, setFrameIndex] = useState(TL_STEPS - 1);
+  const isLive = frameIndex >= TL_STEPS - 1;
+  const [anchor, setAnchor] = useState(() => Date.now());
+  useEffect(() => {
+    if (!isLive) return;
+    const t = window.setInterval(() => setAnchor(Date.now()), 60_000);
+    return () => window.clearInterval(t);
+  }, [isLive]);
+  const frames = useMemo(() => {
+    const end = Math.floor(anchor / 60_000) * 60_000;
+    return Array.from({ length: TL_STEPS }, (_, i) => end - (TL_STEPS - 1 - i) * TL_STEP_MS);
+  }, [anchor]);
+  const { data: history, isFetching: historyLoading } = useQuery({
+    queryKey: ["lightning", "history"],
+    queryFn: () => listStrikeHistory(),
+    enabled: !isLive,
+    staleTime: 5 * 60_000,
+  });
+  const atTime = frames[Math.min(frameIndex, frames.length - 1)];
+
   useEffect(() => {
     let cancel = false;
     fetch("/data/sk-districts.geojson")
@@ -124,10 +151,14 @@ export default function LightningMap() {
   }, []);
 
   const recent = useMemo(() => {
+    if (!isLive) {
+      const list = (history ?? []) as Strike[];
+      return list.filter((s) => s.time <= atTime && s.time >= atTime - WINDOW_MS);
+    }
     const cutoff = Date.now() - WINDOW_MS;
     return strikes.filter((s) => s.time >= cutoff);
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [strikes, tick]);
+  }, [strikes, tick, isLive, history, atTime]);
 
   // strike counts per okres
   const counts = useMemo(() => {
@@ -246,7 +277,7 @@ export default function LightningMap() {
           ))}
 
           {recent.map((s: Strike) => {
-            const ageMin = (Date.now() - s.time) / 60000;
+            const ageMin = ((isLive ? Date.now() : atTime) - s.time) / 60000;
             const opacity = Math.max(0.2, 1 - ageMin / 15);
             return (
               <CircleMarker
@@ -274,6 +305,13 @@ export default function LightningMap() {
           })}
         </MapContainer>
       </div>
+
+      <MapTimeline
+        frames={frames}
+        index={frameIndex}
+        onIndex={setFrameIndex}
+        loading={historyLoading}
+      />
 
       {cells.length ? (
         <div className="mt-3 rounded-lg border border-yellow-400/40 bg-yellow-400/5 px-3 py-2 text-xs">

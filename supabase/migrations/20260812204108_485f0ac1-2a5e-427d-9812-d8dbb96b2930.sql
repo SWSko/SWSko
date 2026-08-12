@@ -1,0 +1,1 @@
+select cron.alter_job((select jobid from cron.job where jobname='cleanup-lightning-strikes'), command := $$ DELETE FROM public.lightning_strikes WHERE struck_at < now() - interval '3 hours'; $$);

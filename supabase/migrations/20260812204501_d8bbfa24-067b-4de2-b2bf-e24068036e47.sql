@@ -1,0 +1,1 @@
+delete from public.articles where slug='suhrn-pocasia-2026-08-12';
