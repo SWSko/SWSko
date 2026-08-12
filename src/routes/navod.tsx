@@ -152,6 +152,25 @@ const SECTIONS: Section[] = [
     ],
   },
   {
+    id: "mapy",
+    title: "Mapy a prepínanie medzi nimi",
+    icon: MapPin,
+    image: imgHlasenia,
+    imageNote:
+      "Lišta nad mapou: klepnutím prepnete medzi Zrážkami, Bleskami, Vetrom a Hláseniami.",
+    to: "/zrazky",
+    linkLabel: "Otvoriť mapy",
+    intro:
+      "Položka „Mapy“ v menu združuje štyri mapy nad našou mapou okresov Slovenska.",
+    steps: [
+      "Kliknutím na „Mapy“ v hlavnom menu sa otvoria Zrážky — odtiaľ sa lištou hore prepnete na Blesky, Vietor alebo Hlásenia.",
+      "Na mobile má lišta štyri dlaždice (ikona nad názvom), takže sa nikam neposúva a všetko je vidieť naraz.",
+      "Aktívna mapa je v lište farebne zvýraznená; položka „Mapy“ ostáva zvýraznená v menu na všetkých štyroch mapách.",
+      "Radar v tejto lište nie je — má vlastnú položku v hlavnom menu.",
+      "Každá z týchto máp má pod sebou tlačidlo na stiahnutie obrázka pre Facebook aj Instagram Story.",
+    ],
+  },
+  {
     id: "zrazky",
     title: "Zrážky",
     icon: CloudRain,
