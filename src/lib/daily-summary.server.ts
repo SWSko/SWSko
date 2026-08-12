@@ -115,9 +115,15 @@ export async function generateDailySummary(
 
   const byJav = new Map<string, number>();
   const byOkres = new Map<string, number>();
+  const okresJav = new Map<string, Map<string, number>>();
   for (const r of reports) {
     byJav.set(r.typ_javu, (byJav.get(r.typ_javu) ?? 0) + 1);
-    if (r.okres) byOkres.set(r.okres, (byOkres.get(r.okres) ?? 0) + 1);
+    if (r.okres) {
+      byOkres.set(r.okres, (byOkres.get(r.okres) ?? 0) + 1);
+      const inner = okresJav.get(r.okres) ?? new Map<string, number>();
+      inner.set(r.typ_javu, (inner.get(r.typ_javu) ?? 0) + 1);
+      okresJav.set(r.okres, inner);
+    }
   }
 
   type HistRow = { station_name: string | null; gust: number | null; rain: number | null };
