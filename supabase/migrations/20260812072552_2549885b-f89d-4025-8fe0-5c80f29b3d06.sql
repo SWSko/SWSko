@@ -1,0 +1,1 @@
+UPDATE public.daily_temp_extremes SET max_temp = NULL, max_name = NULL, max_time = NULL, min_temp = NULL, min_name = NULL, min_time = NULL, processed_files = '{}'::text[] WHERE day = '2026-08-12';
