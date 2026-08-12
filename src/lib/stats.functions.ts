@@ -16,6 +16,7 @@ export type ContentStats = {
   totals: { type: string; views: number }[];
   total: number;
   top: StatsItem[];
+  pages: { id: string; title: string; views: number; allTime: number }[];
   allTimeTotal: number;
 };
 
@@ -88,14 +89,35 @@ export const getContentStats = createServerFn({ method: "GET" })
           : (titles.get(`${r.type}:${r.id}`) ?? "Odstránený obsah"),
     }));
 
-    const { data: allRows } = await context.supabase.from("content_views").select("views");
+    const { data: allRows } = await context.supabase
+      .from("content_views")
+      .select("content_type, content_id, views");
     const allTimeTotal = (allRows ?? []).reduce((sum, r) => sum + Number(r.views ?? 0), 0);
+
+    const periodPage = new Map<string, number>();
+    for (const r of list) if (r.type === "page") periodPage.set(r.id, r.views);
+    const allTimePage = new Map<string, number>();
+    for (const r of allRows ?? []) {
+      if (r.content_type === "page") allTimePage.set(r.content_id, Number(r.views ?? 0));
+    }
+    const pageIds = [
+      ...new Set([...Object.keys(PAGE_TITLES), ...periodPage.keys(), ...allTimePage.keys()]),
+    ];
+    const pages = pageIds
+      .map((id) => ({
+        id,
+        title: PAGE_TITLES[id] ?? id,
+        views: periodPage.get(id) ?? 0,
+        allTime: allTimePage.get(id) ?? 0,
+      }))
+      .sort((a, b) => b.views - a.views || b.allTime - a.allTime);
 
     return {
       period: data.period,
       totals: [...totalsMap.entries()].map(([type, views]) => ({ type, views })),
       total: list.reduce((s, r) => s + r.views, 0),
       top,
+      pages,
       allTimeTotal,
     };
   });

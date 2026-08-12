@@ -116,6 +116,33 @@ function StatsPage() {
             </div>
           </div>
 
+          <h2 className="mt-10 text-lg font-semibold">Mapy a stránky — jednotlivo</h2>
+          <div className="mt-3 overflow-hidden rounded-xl border border-border/60">
+            <table className="w-full text-sm">
+              <thead className="bg-card/60 text-left text-xs uppercase tracking-widest text-muted-foreground">
+                <tr>
+                  <th className="px-4 py-3">Stránka</th>
+                  <th className="px-4 py-3 text-right">Za obdobie</th>
+                  <th className="px-4 py-3 text-right">Celkovo</th>
+                </tr>
+              </thead>
+              <tbody>
+                {data.pages.map((p) => (
+                  <tr key={p.id} className="border-t border-border/50">
+                    <td className="px-4 py-3 font-medium">{p.title}</td>
+                    <td className="px-4 py-3 text-right">
+                      <span className="inline-flex items-center gap-1.5">
+                        <EyeIcon className="h-3.5 w-3.5 text-muted-foreground" />
+                        {p.views}
+                      </span>
+                    </td>
+                    <td className="px-4 py-3 text-right text-muted-foreground">{p.allTime}</td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+          </div>
+
           <h2 className="mt-10 text-lg font-semibold">Najčítanejší obsah</h2>
           {data.top.length === 0 ? (
             <p className="mt-3 text-sm text-muted-foreground">
