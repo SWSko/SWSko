@@ -2,9 +2,10 @@
 
 ## 1. Nový komponent ShareButtons
 Jeden znovupoužiteľný komponent (`src/components/ShareButtons.tsx`) s ikonami:
-- Facebook, X/Twitter, WhatsApp, Telegram, Messenger, E-mail
+- Facebook, WhatsApp, Messenger, E-mail
 - „Kopírovať odkaz“ (potvrdenie cez toast)
 - Na mobiloch navyše natívne systémové zdieľanie (Web Share API) — cez neho ide aj Instagram, keďže Instagram nemá webový share odkaz
+
 
 Varianty: kompaktný riadok ikon (pod obsahom) a menší inline variant.
 
