@@ -4,7 +4,6 @@ import { Sunrise, Sunset, Moon, Stars, Eclipse, Orbit } from "lucide-react";
 import { MoonGlyph } from "@/components/MoonGlyph";
 import { SkyPlacePicker } from "@/components/SkyPlacePicker";
 import {
-import { usePageView } from "@/components/ViewCounter";
   SKY_PLACES,
   formatDateTime,
   formatDayLength,
@@ -18,6 +17,7 @@ import { usePageView } from "@/components/ViewCounter";
   getUpcomingShowers,
   type SkyPlace,
 } from "@/lib/astro";
+import { usePageView } from "@/components/ViewCounter";
 
 const TITLE = "Astronomické udalosti nad Slovenskom — astronómia, Mesiac, meteory";
 const DESC =
