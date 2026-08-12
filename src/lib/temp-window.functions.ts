@@ -74,14 +74,9 @@ export const getTempWindowExtremes = createServerFn({ method: "GET" })
   .handler(async ({ data }): Promise<WindowExtremes> => {
     setResponseHeader("Cache-Control", "private, max-age=60");
     const now = new Date();
-    const from =
-      data.mode === "night"
-        ? localTime(now, now.getTime() < localTime(now, 0, 12).getTime() ? -1 : 0, 18)
-        : localTime(now, 0, 6);
-    const end =
-      data.mode === "night"
-        ? localTime(from, 1, 9)
-        : localTime(now, 0, 21);
+    // noc = uplynulá noc (včera 18:00 → dnes 09:00), deň = dnešok 06:00 → 21:00
+    const from = data.mode === "night" ? localTime(now, -1, 18) : localTime(now, 0, 6);
+    const end = data.mode === "night" ? localTime(now, 0, 9) : localTime(now, 0, 21);
     const to = new Date(Math.min(end.getTime(), now.getTime()));
 
     return cached(
