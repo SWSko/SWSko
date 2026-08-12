@@ -115,9 +115,15 @@ export async function generateDailySummary(
 
   const byJav = new Map<string, number>();
   const byOkres = new Map<string, number>();
+  const okresJav = new Map<string, Map<string, number>>();
   for (const r of reports) {
     byJav.set(r.typ_javu, (byJav.get(r.typ_javu) ?? 0) + 1);
-    if (r.okres) byOkres.set(r.okres, (byOkres.get(r.okres) ?? 0) + 1);
+    if (r.okres) {
+      byOkres.set(r.okres, (byOkres.get(r.okres) ?? 0) + 1);
+      const inner = okresJav.get(r.okres) ?? new Map<string, number>();
+      inner.set(r.typ_javu, (inner.get(r.typ_javu) ?? 0) + 1);
+      okresJav.set(r.okres, inner);
+    }
   }
 
   type HistRow = { station_name: string | null; gust: number | null; rain: number | null };
@@ -173,6 +179,20 @@ export async function generateDailySummary(
         topOkresy ? ` Najviac hlásení pribudlo v okresoch ${topOkresy}.` : ""
       }`,
     );
+
+    if (okresJav.size) {
+      const detail = [...okresJav.entries()]
+        .sort((a, b) => (byOkres.get(b[0]) ?? 0) - (byOkres.get(a[0]) ?? 0) || a[0].localeCompare(b[0], "sk"))
+        .map(([okres, javy]) => {
+          const list = [...javy.entries()]
+            .sort((a, b) => b[1] - a[1])
+            .map(([typ, count]) => (count > 1 ? `${typ} ×${count}` : typ))
+            .join(", ");
+          return `• ${okres}: ${list}`;
+        })
+        .join("\n");
+      paragraphs.push(`Hlásenia podľa okresov:\n${detail}`);
+    }
   } else {
     paragraphs.push("Počas dňa nepribudli žiadne hlásenia od komunity.");
   }
