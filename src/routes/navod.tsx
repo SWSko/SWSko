@@ -156,7 +156,8 @@ const SECTIONS: Section[] = [
     title: "Zrážky",
     icon: CloudRain,
     image: imgZrazky,
-    imageNote: "Ukážka zobrazenia počas zrážok nad Slovenskom.",
+    imageNote:
+      "Hore vidno lištu na prepínanie máp — Zrážky, Blesky, Vietor a Hlásenia.",
     to: "/zrazky",
     linkLabel: "Otvoriť zrážky",
     intro:
