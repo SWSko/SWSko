@@ -206,8 +206,10 @@ function RootComponent() {
 
 type NavItem = { to: string; label: string; desc: string };
 type NavEntry =
-  | { kind: "link"; to: string; label: string }
+  | { kind: "link"; to: string; label: string; activeOn?: string[]; highlight?: boolean }
   | { kind: "group"; label: string; items: NavItem[] };
+
+const MAP_PATHS = ["/zrazky", "/blesky", "/vietor", "/hlasenia"];
 
 const NAV: NavEntry[] = [
   { kind: "link", to: "/", label: "Domov" },
@@ -221,14 +223,11 @@ const NAV: NavEntry[] = [
   },
   { kind: "link", to: "/radar", label: "Radar" },
   {
-    kind: "group",
+    kind: "link",
+    to: "/zrazky",
     label: "Mapy",
-    items: [
-      { to: "/zrazky", label: "Zrážky", desc: "Kde práve prší podľa okresov" },
-      { to: "/blesky", label: "Blesky", desc: "Živá detekcia bleskov a smer búrok" },
-      { to: "/vietor", label: "Vietor", desc: "Nárazy vetra na Slovensku" },
-      { to: "/hlasenia", label: "Hlásenia", desc: "Javy nahlásené komunitou" },
-    ],
+    activeOn: MAP_PATHS,
+    highlight: true,
   },
   { kind: "link", to: "/obloha", label: "Astronómia" },
   {
@@ -242,6 +241,7 @@ const NAV: NavEntry[] = [
     ],
   },
 ];
+
 
 const linkClass =
   "whitespace-nowrap rounded-md px-2.5 py-2 text-sm font-medium transition-colors hover:bg-accent/40";
