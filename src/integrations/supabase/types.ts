@@ -109,6 +109,27 @@ export type Database = {
         }
         Relationships: []
       }
+      content_views: {
+        Row: {
+          content_id: string
+          content_type: string
+          updated_at: string
+          views: number
+        }
+        Insert: {
+          content_id: string
+          content_type: string
+          updated_at?: string
+          views?: number
+        }
+        Update: {
+          content_id?: string
+          content_type?: string
+          updated_at?: string
+          views?: number
+        }
+        Relationships: []
+      }
       daily_temp_extremes: {
         Row: {
           day: string
@@ -827,6 +848,10 @@ export type Database = {
           _user_id: string
         }
         Returns: boolean
+      }
+      increment_content_view: {
+        Args: { _id: string; _type: string }
+        Returns: number
       }
     }
     Enums: {
