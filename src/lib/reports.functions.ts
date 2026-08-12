@@ -34,31 +34,7 @@ const reportSchema = z.object({
 
 export type Report = z.infer<typeof reportSchema>;
 
-const DEMO_REPORTS = [
-  { typ_javu: "Búrka", lokalita: "Banská Bystrica", okres: "Banská Bystrica", lat: 48.734, lon: 19.117, text_hlasenia: "Silná búrka s hustým dažďom a častými bleskami." },
-  { typ_javu: "Krupobitie", lokalita: "Zvolen", okres: "Zvolen", lat: 48.574, lon: 19.126, text_hlasenia: "Krúpy do 2 cm, trvali asi 5 minút." },
-  { typ_javu: "Prívalový dážď", lokalita: "Poprad", okres: "Poprad", lat: 49.055, lon: 20.298, text_hlasenia: "Zatopená cesta pri centre." },
-  { typ_javu: "Silný vietor", lokalita: "Žilina", okres: "Žilina", lat: 49.223, lon: 18.739, text_hlasenia: "Polámané konáre, nárazy okolo 80 km/h." },
-  { typ_javu: "Dážď", lokalita: "Nitra", okres: "Nitra", lat: 48.307, lon: 18.086, text_hlasenia: "Trvalý mierny dážď." },
-  { typ_javu: "Búrka", lokalita: "Košice", okres: "Košice I", lat: 48.716, lon: 21.261, text_hlasenia: "Búrka s prietržou mračien." },
-  { typ_javu: "Blesk / bleskový výboj", lokalita: "Prešov", okres: "Prešov", lat: 48.998, lon: 21.239, text_hlasenia: "Blízky úder blesku." },
-  { typ_javu: "Hmla", lokalita: "Liptovský Mikuláš", okres: "Liptovský Mikuláš", lat: 49.084, lon: 19.62, text_hlasenia: "Hustá hmla, dohľadnosť do 100 m." },
-  { typ_javu: "Záplava", lokalita: "Michalovce", okres: "Michalovce", lat: 48.754, lon: 21.919, text_hlasenia: "Rozliaty potok pri obci." },
-  { typ_javu: "Búrka", lokalita: "Detva", okres: "Detva", lat: 48.559, lon: 19.418, text_hlasenia: "Búrková bunka nad mestom." },
-  { typ_javu: "Vysoké teploty", lokalita: "Hurbanovo", okres: "Komárno", lat: 47.874, lon: 18.193, text_hlasenia: "Nameraných 35,4 °C." },
-  { typ_javu: "Silný vietor", lokalita: "Brezno", okres: "Brezno", lat: 48.804, lon: 19.639, text_hlasenia: "Nárazy vetra na hrebeňoch." },
-].map((d, i) => ({
-  id: `demo-${i}`,
-  ...d,
-  obrazok_url: null,
-  author_id: null,
-  author_name: "SWS",
-  created_at: new Date(Date.now() - i * 4 * 60 * 1000).toISOString(),
-  is_auto: d.typ_javu === "Vysoké teploty",
-}));
-
 export const listReports = createServerFn({ method: "GET" }).handler(async () => {
-  return DEMO_REPORTS as unknown as Report[];
   const { supabaseAdmin: supabase } = await import("@/integrations/supabase/client.server");
   const cutoff = new Date(Date.now() - 45 * 60 * 1000).toISOString();
   const { data, error } = await supabase
@@ -74,11 +50,6 @@ export const listReports = createServerFn({ method: "GET" }).handler(async () =>
 });
 
 export const listReportsByOkres = createServerFn({ method: "GET" }).handler(async () => {
-  {
-    const counts: Record<string, number> = {};
-    for (const r of DEMO_REPORTS) counts[r.okres] = (counts[r.okres] ?? 0) + 1;
-    return counts;
-  }
   const { supabaseAdmin: supabase } = await import("@/integrations/supabase/client.server");
   const cutoff = new Date(Date.now() - 45 * 60 * 1000).toISOString();
   const { data, error } = await supabase

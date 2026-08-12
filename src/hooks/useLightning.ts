@@ -169,25 +169,5 @@ export function useLightning(
     };
   }, [enabled, persist]);
 
-  const now = Date.now();
-  const demo: Strike[] = [];
-  const centers = [
-    { lat: 48.75, lon: 19.15, n: 26 },
-    { lat: 49.05, lon: 20.35, n: 14 },
-    { lat: 48.35, lon: 21.4, n: 9 },
-  ];
-  let i = 0;
-  for (const c of centers) {
-    for (let k = 0; k < c.n; k++) {
-      const a = (k / c.n) * Math.PI * 2 * 3.3;
-      const rr = 0.06 + (k % 7) * 0.035;
-      demo.push({
-        id: `demo-${i++}`,
-        lat: c.lat + Math.sin(a) * rr,
-        lon: c.lon + Math.cos(a) * rr * 1.5,
-        time: now - (k % 12) * 60_000,
-      });
-    }
-  }
-  return demo;
+  return strikes;
 }

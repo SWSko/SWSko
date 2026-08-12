@@ -102,37 +102,6 @@ type RainViewerMaps = {
 /** Stiahne najnovší radarový snímok a prevedie ho na mriežku intenzity. */
 export async function fetchPrecipGrid(): Promise<PrecipGrid | null> {
   if (typeof document === "undefined") return null;
-  // DEMO_START
-  {
-    const cols = 240, rows = 120;
-    const levels = new Uint8Array(cols * rows);
-    const latOf = (row: number) => BBOX.maxLat - ((row + 0.5) / rows) * (BBOX.maxLat - BBOX.minLat);
-    const lonOf = (col: number) => BBOX.minLon + ((col + 0.5) / cols) * (BBOX.maxLon - BBOX.minLon);
-    const blobs = [
-      { lat: 48.72, lon: 19.15, r: 0.16, peak: 5 },
-      { lat: 48.66, lon: 19.42, r: 0.13, peak: 4 },
-      { lat: 49.02, lon: 20.3, r: 0.15, peak: 3 },
-      { lat: 48.9, lon: 20.62, r: 0.1, peak: 2 },
-      { lat: 48.35, lon: 21.35, r: 0.12, peak: 2 },
-      { lat: 48.52, lon: 17.6, r: 0.11, peak: 1 },
-    ];
-    for (let r = 0; r < rows; r++) {
-      for (let c = 0; c < cols; c++) {
-        const la = latOf(r), lo = lonOf(c);
-        let best = 0;
-        for (const b of blobs) {
-          const d = Math.hypot(la - b.lat, (lo - b.lon) * 0.66);
-          if (d < b.r) {
-            const v = Math.round(b.peak * (1 - d / b.r) + 0.5);
-            if (v > best) best = Math.min(b.peak, Math.max(1, v));
-          }
-        }
-        levels[r * cols + c] = best;
-      }
-    }
-    return { levels, cols, rows, latOf, lonOf, time: Date.now() };
-  }
-  // DEMO_END
   try {
     const res = await fetch("https://api.rainviewer.com/public/weather-maps.json");
     if (!res.ok) return null;
