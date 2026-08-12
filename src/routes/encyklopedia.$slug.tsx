@@ -2,6 +2,7 @@ import { createFileRoute, Link, notFound } from "@tanstack/react-router";
 import { getEncyclopediaEntryBySlug } from "@/lib/encyclopedia.functions";
 import { ArrowLeftIcon } from "lucide-react";
 import { Button } from "@/components/ui/button";
+import { ViewCounter } from "@/components/ViewCounter";
 
 export const Route = createFileRoute("/encyklopedia/$slug")({
   component: EncyclopediaDetailPage,
@@ -87,6 +88,10 @@ function EncyclopediaDetailPage() {
               {paragraph}
             </p>
           ))}
+        </div>
+
+        <div className="mt-10 border-t border-border pt-4">
+          <ViewCounter type="encyclopedia" id={entry.id} />
         </div>
       </article>
     </main>

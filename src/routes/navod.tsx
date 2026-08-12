@@ -29,6 +29,7 @@ import imgZrazky from "@/assets/navod/zrazky.png";
 import imgVietor from "@/assets/navod/vietor.png";
 import imgAstronomia from "@/assets/navod/astronomia.png";
 import imgHladanie from "@/assets/navod/hladanie.png";
+import { ViewCounter } from "@/components/ViewCounter";
 
 export const Route = createFileRoute("/navod")({
   head: () => ({
@@ -545,6 +546,10 @@ function NavodPage() {
         >
           Kontaktovať nás
         </Link>
+      </div>
+
+      <div className="mt-8 border-t border-border pt-4">
+        <ViewCounter type="page" id="navod" />
       </div>
     </div>
   );

@@ -2,6 +2,7 @@ import { createFileRoute, Link, notFound } from "@tanstack/react-router";
 import { getPublicForecastById } from "@/lib/forecasts.functions";
 import { ArrowLeftIcon } from "lucide-react";
 import { Button } from "@/components/ui/button";
+import { ViewCounter } from "@/components/ViewCounter";
 
 export const Route = createFileRoute("/predpovede/$id")({
   head: () => ({
@@ -69,6 +70,10 @@ function ForecastDetailPage() {
 
         <div className="whitespace-pre-wrap text-base leading-relaxed text-foreground/90">
           {forecast.content}
+        </div>
+
+        <div className="mt-10 border-t border-border pt-4">
+          <ViewCounter type="forecast" id={forecast.id} />
         </div>
       </article>
     </main>
