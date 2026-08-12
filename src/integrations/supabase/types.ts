@@ -109,6 +109,27 @@ export type Database = {
         }
         Relationships: []
       }
+      content_view_events: {
+        Row: {
+          content_id: string
+          content_type: string
+          id: number
+          viewed_at: string
+        }
+        Insert: {
+          content_id: string
+          content_type: string
+          id?: number
+          viewed_at?: string
+        }
+        Update: {
+          content_id?: string
+          content_type?: string
+          id?: number
+          viewed_at?: string
+        }
+        Relationships: []
+      }
       content_views: {
         Row: {
           content_id: string
@@ -842,6 +863,14 @@ export type Database = {
       [_ in never]: never
     }
     Functions: {
+      content_view_stats: {
+        Args: { _since: string }
+        Returns: {
+          content_id: string
+          content_type: string
+          views: number
+        }[]
+      }
       has_role: {
         Args: {
           _role: Database["public"]["Enums"]["app_role"]
