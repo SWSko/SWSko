@@ -30,6 +30,7 @@ import imgVietor from "@/assets/navod/vietor.png";
 import imgAstronomia from "@/assets/navod/astronomia.png";
 import imgHladanie from "@/assets/navod/hladanie.png";
 import { ViewCounter } from "@/components/ViewCounter";
+import MapLegendGuide from "@/components/MapLegendGuide";
 
 export const Route = createFileRoute("/navod")({
   head: () => ({
