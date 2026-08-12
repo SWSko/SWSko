@@ -2,6 +2,7 @@ import { createFileRoute, Link, notFound } from "@tanstack/react-router";
 import { getArticleBySlug } from "@/lib/articles.functions";
 import { CalendarIcon, ArrowLeftIcon } from "lucide-react";
 import { Button } from "@/components/ui/button";
+import { ViewCounter } from "@/components/ViewCounter";
 
 export const Route = createFileRoute("/aktuality/$slug")({
   component: ArticleDetailPage,
@@ -118,6 +119,10 @@ function ArticleDetailPage() {
             ))}
           </div>
         )}
+
+        <div className="mt-10 border-t border-border pt-4">
+          <ViewCounter type="article" id={article.id} />
+        </div>
       </article>
     </main>
   );
