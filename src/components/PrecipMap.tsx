@@ -57,11 +57,9 @@ export default function PrecipMap() {
     const loadFrames = () => {
       void fetchPrecipFrames().then((list) => {
         if (cancel || !list.length) return;
-        setFrames((prev) => {
-          const wasLive = prev.length === 0 || frameIndex >= prev.length - 1;
-          if (wasLive) setFrameIndex(list.length - 1);
-          return list;
-        });
+        const wasLive = framesRef.current.length === 0 || indexRef.current >= framesRef.current.length - 1;
+        setFrames(list);
+        if (wasLive) setFrameIndex(list.length - 1);
       });
     };
     loadFrames();
