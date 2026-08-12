@@ -42,12 +42,14 @@ function AdminArticleEditPage() {
 
   const [loading, setLoading] = useState(!isNew);
   const [saving, setSaving] = useState(false);
+  const [slugTouched, setSlugTouched] = useState(!isNew);
   const [form, setForm] = useState<Partial<ArticleDetail>>({
     title: "",
     slug: "",
     perex: "",
     content: "",
     image_url: "",
+    images: [],
     category_id: "",
     status: "draft",
     published_at: new Date().toISOString(),
@@ -66,6 +68,7 @@ function AdminArticleEditPage() {
               perex: article.perex || "",
               content: article.content,
               image_url: article.image_url || "",
+              images: article.images ?? [],
               category_id: article.category_id || "",
               status: article.status as "draft" | "published" | "archived",
               published_at: article.published_at || new Date().toISOString(),
@@ -79,10 +82,10 @@ function AdminArticleEditPage() {
 
   useEffect(() => {
     const title = form.title;
-    if (title && !form.slug && isNew) {
+    if (title && isNew && !slugTouched) {
       setForm((f) => ({ ...f, slug: slugify(title) }));
     }
-  }, [form.title, form.slug, isNew]);
+  }, [form.title, isNew, slugTouched]);
 
   async function handleSubmit(e: React.FormEvent) {
     e.preventDefault();
@@ -97,6 +100,7 @@ function AdminArticleEditPage() {
           perex: form.perex,
           content: form.content!,
           image_url: form.image_url,
+          images: form.images ?? [],
           category_id: form.category_id || undefined,
           status: form.status!,
           published_at: form.published_at || undefined,
@@ -164,7 +168,10 @@ function AdminArticleEditPage() {
                   <Input
                     id="slug"
                     value={form.slug}
-                    onChange={(e) => setForm({ ...form, slug: e.target.value })}
+                    onChange={(e) => {
+                      setSlugTouched(true);
+                      setForm({ ...form, slug: e.target.value });
+                    }}
                     required
                     className="bg-background"
                     pattern="[a-z0-9-]+"
@@ -195,6 +202,43 @@ function AdminArticleEditPage() {
                   value={form.image_url ?? ""}
                   onChange={(url) => setForm((f) => ({ ...f, image_url: url }))}
                 />
+                <div className="space-y-3 rounded-lg border border-border p-4">
+                  <p className="text-sm font-medium text-foreground">Ďalšie obrázky (galéria)</p>
+                  {(form.images ?? []).length > 0 && (
+                    <div className="grid grid-cols-2 gap-3 sm:grid-cols-3">
+                      {(form.images ?? []).map((url, i) => (
+                        <div key={url + i} className="relative">
+                          <img
+                            src={url}
+                            alt={`Obrázok ${i + 1}`}
+                            className="h-28 w-full rounded-md border border-border object-cover"
+                          />
+                          <button
+                            type="button"
+                            onClick={() =>
+                              setForm((f) => ({
+                                ...f,
+                                images: (f.images ?? []).filter((_, idx) => idx !== i),
+                              }))
+                            }
+                            className="absolute right-1 top-1 rounded-md bg-background/80 px-2 py-1 text-xs text-destructive"
+                          >
+                            Odstrániť
+                          </button>
+                        </div>
+                      ))}
+                    </div>
+                  )}
+                  <ImageUpload
+                    id="gallery-image"
+                    label="Pridať obrázok do galérie"
+                    value=""
+                    onChange={(url) => {
+                      if (!url) return;
+                      setForm((f) => ({ ...f, images: [...(f.images ?? []), url] }));
+                    }}
+                  />
+                </div>
                 <CategoryPicker
                   type="article"
                   value={form.category_id ?? ""}
