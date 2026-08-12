@@ -23,6 +23,17 @@ function num(v: unknown): number | null {
   return typeof v === "number" && Number.isFinite(v) ? v : null;
 }
 
+/**
+ * Senzor snehovej pokrývky (ultrazvukový diaľkomer) hlási aj v lete nezmyselné
+ * hodnoty (napr. 119 cm pri 23 °C). Sneh uznáme len ako aspoň 1 cm pri teplote
+ * do 3 °C, inak hodnotu zahodíme.
+ */
+function plausibleSnow(v: unknown, temp: number): number | null {
+  const s = num(v);
+  if (s == null || s < 1 || s > 600) return null;
+  return temp <= 3 ? s : null;
+}
+
 async function shmuFetch(path: string): Promise<Response | null> {
   for (const host of SHMU_HOSTS) {
     try {
@@ -93,7 +104,7 @@ export async function fetchShmuReadings(): Promise<StationReading[]> {
         pressure: num(v.tlak),
         rain: num(v.zra_uhrn),
         sunshine: num(v.sln_trv),
-        snow: num(v.sneh_pokr),
+        snow: plausibleSnow(v.sneh_pokr, v.t),
       });
     }
     if (readings.length) return readings;
