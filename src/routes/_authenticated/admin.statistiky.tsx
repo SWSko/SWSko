@@ -26,7 +26,7 @@ const SECTION_LABEL: Record<string, string> = {
   article: "Aktuality",
   encyclopedia: "SWSkopédia",
   forecast: "Predpovede",
-  page: "Stránky (návod)",
+  page: "Mapy a stránky",
 };
 
 function StatsPage() {

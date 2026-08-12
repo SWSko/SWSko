@@ -27,6 +27,7 @@ import {
   DialogTitle,
   DialogDescription,
 } from "@/components/ui/dialog";
+import { usePageView } from "@/components/ViewCounter";
 
 const ReportsMap = lazy(() => import("@/components/ReportsMap"));
 const ReportsImageExport = lazy(() => import("@/components/ReportsImageExport"));
@@ -81,6 +82,7 @@ function MapFallback() {
 }
 
 function ReportsPage() {
+  usePageView("page", "hlasenia");
   const listFn = useServerFn(listReports);
   const countsFn = useServerFn(listReportsByOkres);
   const qcTop = useQueryClient();

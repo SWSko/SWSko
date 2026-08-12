@@ -1,5 +1,6 @@
 import { createServerFn } from "@tanstack/react-start";
 import { requireSupabaseAuth } from "@/integrations/supabase/auth-middleware";
+import { PAGE_TITLES } from "@/lib/page-titles";
 
 export type StatsPeriod = "7d" | "30d" | "365d" | "all";
 
@@ -83,9 +84,7 @@ export const getContentStats = createServerFn({ method: "GET" })
       ...r,
       title:
         r.type === "page"
-          ? r.id === "navod"
-            ? "Návod na použitie"
-            : r.id
+          ? (PAGE_TITLES[r.id] ?? r.id)
           : (titles.get(`${r.type}:${r.id}`) ?? "Odstránený obsah"),
     }));
 

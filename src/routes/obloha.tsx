@@ -17,6 +17,7 @@ import {
   getUpcomingShowers,
   type SkyPlace,
 } from "@/lib/astro";
+import { usePageView } from "@/components/ViewCounter";
 
 const TITLE = "Astronomické udalosti nad Slovenskom — astronómia, Mesiac, meteory";
 const DESC =
@@ -68,6 +69,7 @@ function Row({ label, value }: { label: string; value: string }) {
 }
 
 function SkyPage() {
+  usePageView("page", "obloha");
   const [place, setPlace] = useState<SkyPlace>(SKY_PLACES[0]!);
   const [now, setNow] = useState<Date | null>(null);
 
