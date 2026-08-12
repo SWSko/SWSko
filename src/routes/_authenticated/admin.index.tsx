@@ -1,5 +1,5 @@
 import { createFileRoute, Link } from "@tanstack/react-router";
-import { RadioIcon, CloudSunIcon, NewspaperIcon, BookOpenIcon } from "lucide-react";
+import { RadioIcon, CloudSunIcon, NewspaperIcon, BookOpenIcon, BarChart3Icon } from "lucide-react";
 
 export const Route = createFileRoute("/_authenticated/admin/")({
   component: AdminHome,
@@ -33,6 +33,12 @@ const SECTIONS = [
     label: "SWSkopédia",
     desc: "Encyklopedické heslá",
     icon: BookOpenIcon,
+  },
+  {
+    to: "/admin/statistiky",
+    label: "Štatistiky čítanosti",
+    desc: "Top články a počty prečítaní podľa sekcií a obdobia",
+    icon: BarChart3Icon,
   },
 ] as const;
 

@@ -53,6 +53,7 @@ function ForecastDetailPage() {
         <header className="mb-8">
           <time className="text-xs uppercase tracking-widest text-muted-foreground">
             {new Date(forecast.published_at).toLocaleString("sk-SK", {
+              timeZone: "Europe/Bratislava",
               dateStyle: "long",
               timeStyle: "short",
             })}

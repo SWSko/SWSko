@@ -46,6 +46,7 @@ import { Route as AuthenticatedAdminIndexRouteImport } from './routes/_authentic
 import { Route as ApiPublicVersionRouteImport } from './routes/api/public/version'
 import { Route as ApiPublicMigrateUsersRouteImport } from './routes/api/public/migrate-users'
 import { Route as ApiPublicLegacyLoginRouteImport } from './routes/api/public/legacy-login'
+import { Route as AuthenticatedAdminStatistikyRouteImport } from './routes/_authenticated/admin.statistiky'
 import { Route as AuthenticatedAdminFlashRouteImport } from './routes/_authenticated/admin.flash'
 import { Route as AuthenticatedAdminPredpovedeIndexRouteImport } from './routes/_authenticated/admin.predpovede.index'
 import { Route as AuthenticatedAdminEncyklopediaIndexRouteImport } from './routes/_authenticated/admin.encyklopedia.index'
@@ -247,6 +248,12 @@ const ApiPublicLegacyLoginRoute = ApiPublicLegacyLoginRouteImport.update({
   path: '/api/public/legacy-login',
   getParentRoute: () => rootRouteImport,
 } as any)
+const AuthenticatedAdminStatistikyRoute =
+  AuthenticatedAdminStatistikyRouteImport.update({
+    id: '/statistiky',
+    path: '/statistiky',
+    getParentRoute: () => AuthenticatedAdminRoute,
+  } as any)
 const AuthenticatedAdminFlashRoute = AuthenticatedAdminFlashRouteImport.update({
   id: '/flash',
   path: '/flash',
@@ -375,6 +382,7 @@ export interface FileRoutesByFullPath {
   '/encyklopedia/': typeof EncyklopediaIndexRoute
   '/predpovede/': typeof PredpovedeIndexRoute
   '/admin/flash': typeof AuthenticatedAdminFlashRoute
+  '/admin/statistiky': typeof AuthenticatedAdminStatistikyRoute
   '/api/public/legacy-login': typeof ApiPublicLegacyLoginRoute
   '/api/public/migrate-users': typeof ApiPublicMigrateUsersRoute
   '/api/public/version': typeof ApiPublicVersionRoute
@@ -424,6 +432,7 @@ export interface FileRoutesByTo {
   '/encyklopedia': typeof EncyklopediaIndexRoute
   '/predpovede': typeof PredpovedeIndexRoute
   '/admin/flash': typeof AuthenticatedAdminFlashRoute
+  '/admin/statistiky': typeof AuthenticatedAdminStatistikyRoute
   '/api/public/legacy-login': typeof ApiPublicLegacyLoginRoute
   '/api/public/migrate-users': typeof ApiPublicMigrateUsersRoute
   '/api/public/version': typeof ApiPublicVersionRoute
@@ -480,6 +489,7 @@ export interface FileRoutesById {
   '/encyklopedia/': typeof EncyklopediaIndexRoute
   '/predpovede/': typeof PredpovedeIndexRoute
   '/_authenticated/admin/flash': typeof AuthenticatedAdminFlashRoute
+  '/_authenticated/admin/statistiky': typeof AuthenticatedAdminStatistikyRoute
   '/api/public/legacy-login': typeof ApiPublicLegacyLoginRoute
   '/api/public/migrate-users': typeof ApiPublicMigrateUsersRoute
   '/api/public/version': typeof ApiPublicVersionRoute
@@ -536,6 +546,7 @@ export interface FileRouteTypes {
     | '/encyklopedia/'
     | '/predpovede/'
     | '/admin/flash'
+    | '/admin/statistiky'
     | '/api/public/legacy-login'
     | '/api/public/migrate-users'
     | '/api/public/version'
@@ -585,6 +596,7 @@ export interface FileRouteTypes {
     | '/encyklopedia'
     | '/predpovede'
     | '/admin/flash'
+    | '/admin/statistiky'
     | '/api/public/legacy-login'
     | '/api/public/migrate-users'
     | '/api/public/version'
@@ -640,6 +652,7 @@ export interface FileRouteTypes {
     | '/encyklopedia/'
     | '/predpovede/'
     | '/_authenticated/admin/flash'
+    | '/_authenticated/admin/statistiky'
     | '/api/public/legacy-login'
     | '/api/public/migrate-users'
     | '/api/public/version'
@@ -960,6 +973,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof ApiPublicLegacyLoginRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/_authenticated/admin/statistiky': {
+      id: '/_authenticated/admin/statistiky'
+      path: '/statistiky'
+      fullPath: '/admin/statistiky'
+      preLoaderRoute: typeof AuthenticatedAdminStatistikyRouteImport
+      parentRoute: typeof AuthenticatedAdminRoute
+    }
     '/_authenticated/admin/flash': {
       id: '/_authenticated/admin/flash'
       path: '/flash'
@@ -1077,6 +1097,7 @@ declare module '@tanstack/react-router' {
 
 interface AuthenticatedAdminRouteChildren {
   AuthenticatedAdminFlashRoute: typeof AuthenticatedAdminFlashRoute
+  AuthenticatedAdminStatistikyRoute: typeof AuthenticatedAdminStatistikyRoute
   AuthenticatedAdminIndexRoute: typeof AuthenticatedAdminIndexRoute
   AuthenticatedAdminArticlesSlugRoute: typeof AuthenticatedAdminArticlesSlugRoute
   AuthenticatedAdminEncyklopediaSlugRoute: typeof AuthenticatedAdminEncyklopediaSlugRoute
@@ -1088,6 +1109,7 @@ interface AuthenticatedAdminRouteChildren {
 
 const AuthenticatedAdminRouteChildren: AuthenticatedAdminRouteChildren = {
   AuthenticatedAdminFlashRoute: AuthenticatedAdminFlashRoute,
+  AuthenticatedAdminStatistikyRoute: AuthenticatedAdminStatistikyRoute,
   AuthenticatedAdminIndexRoute: AuthenticatedAdminIndexRoute,
   AuthenticatedAdminArticlesSlugRoute: AuthenticatedAdminArticlesSlugRoute,
   AuthenticatedAdminEncyklopediaSlugRoute:

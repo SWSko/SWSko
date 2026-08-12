@@ -80,6 +80,7 @@ function ForecastsPage() {
               <div className="p-5">
                 <time className="text-xs uppercase tracking-widest text-muted-foreground">
                   {new Date(f.published_at).toLocaleString("sk-SK", {
+                    timeZone: "Europe/Bratislava",
                     dateStyle: "long",
                     timeStyle: "short",
                   })}
