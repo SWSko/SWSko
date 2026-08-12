@@ -46,6 +46,7 @@ function ArticleDetailPage() {
       perex: string | null;
       content: string;
       image_url: string | null;
+      images: string[] | null;
       status: string;
       published_at: string | null;
       created_at: string;
@@ -103,6 +104,20 @@ function ArticleDetailPage() {
             </p>
           ))}
         </div>
+
+        {article.images && article.images.length > 0 && (
+          <div className="mt-8 grid gap-4 sm:grid-cols-2">
+            {article.images.map((url, i) => (
+              <img
+                key={url + i}
+                src={url}
+                alt={`${article.title} – obrázok ${i + 1}`}
+                loading="lazy"
+                className="w-full rounded-2xl border border-border object-cover"
+              />
+            ))}
+          </div>
+        )}
       </article>
     </main>
   );
