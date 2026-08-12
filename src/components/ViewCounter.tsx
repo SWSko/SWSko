@@ -8,7 +8,7 @@ type Props = {
   className?: string;
 };
 
-export function ViewCounter({ type, id, className }: Props) {
+export function usePageView(type: Props["type"], id: string) {
   const [views, setViews] = useState<number | null>(null);
 
   useEffect(() => {
@@ -41,6 +41,12 @@ export function ViewCounter({ type, id, className }: Props) {
       cancelled = true;
     };
   }, [type, id]);
+
+  return views;
+}
+
+export function ViewCounter({ type, id, className }: Props) {
+  const views = usePageView(type, id);
 
   if (views === null) return null;
 
