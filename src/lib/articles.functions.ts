@@ -40,6 +40,7 @@ const articleListItemSchema = z.object({
 
 const articleDetailSchema = articleListItemSchema.extend({
   content: z.string(),
+  images: z.array(z.string()).nullable().default([]),
   author_id: z.string().nullable(),
   category_id: z.string().nullable(),
 });
@@ -65,7 +66,7 @@ export const getArticleBySlug = createServerFn({ method: "GET" })
     const { data: article, error } = await supabase
       .from("articles")
       .select(
-        "id, title, slug, perex, content, image_url, status, published_at, created_at, author_id, category_id, category:category_id(id, name, slug)",
+        "id, title, slug, perex, content, image_url, images, status, published_at, created_at, author_id, category_id, category:category_id(id, name, slug)",
       )
       .eq("slug", data.slug)
       .eq("status", "published")
@@ -111,6 +112,7 @@ const articleFormSchema = z.object({
   perex: z.string().optional(),
   content: z.string().min(1, "Obsah je povinný"),
   image_url: z.string().optional(),
+  images: z.array(z.string()).optional(),
   category_id: z.string().uuid().optional(),
   status: z.enum(["draft", "published", "archived"]),
   published_at: publishedAtField,
@@ -126,6 +128,7 @@ export const saveArticle = createServerFn({ method: "POST" })
       perex: data.perex || null,
       content: data.content,
       image_url: data.image_url || null,
+      images: data.images ?? [],
       category_id: data.category_id || null,
       status: data.status,
       published_at:
@@ -149,7 +152,12 @@ export const saveArticle = createServerFn({ method: "POST" })
       .insert(values)
       .select("slug")
       .single();
-    if (error) throw error;
+    if (error) {
+      if (error.code === "23505") {
+        throw new Error("Článok s týmto slugom už existuje. Zmeň slug (URL adresu) článku.");
+      }
+      throw error;
+    }
     return article;
   });
 
