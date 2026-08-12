@@ -428,6 +428,24 @@ function NavodPage() {
       </nav>
 
       <div className="mt-10 space-y-12">
+        <section id="vysvetlivky" className="scroll-mt-24">
+          <div className="flex items-center gap-3">
+            <span className="inline-flex h-9 w-9 items-center justify-center rounded-xl bg-primary/15 text-primary">
+              <MapPin className="h-5 w-5" />
+            </span>
+            <h2 className="text-xl font-semibold tracking-tight sm:text-2xl">
+              Vysvetlivky — ako to vyzerá na mapách
+            </h2>
+          </div>
+          <p className="mt-3 text-sm text-muted-foreground">
+            Vzorové ukážky farieb a značiek, aby ste hneď vedeli, čo na mapách vidíte — hlásenia,
+            zrážky, vietor, blesky aj teploty.
+          </p>
+          <div className="mt-5">
+            <MapLegendGuide />
+          </div>
+        </section>
+
         {SECTIONS.map((s) => (
           <section key={s.id} id={s.id} className="scroll-mt-24">
             <div className="flex items-center gap-3">
