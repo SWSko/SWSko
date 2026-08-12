@@ -179,10 +179,27 @@ export async function renderTempWindowImage(data: WindowExtremes): Promise<Repor
   );
 
   const mapBox = { x: 48, y: 200, w: W - 96, h: 620 };
-  const project = await drawBaseMap(ctx, geo, mapBox, () => PALETTE.land);
+
+  // okresy oboch extrémov zvýrazníme farbou podľa teploty
+  const heroList = [warmest, coldest].filter(Boolean) as WindowStation[];
+  const heroOkres = new Map<string, string>();
+  for (const s of heroList) {
+    if (s.lat == null || s.lon == null) continue;
+    const feature = geo.features.find((f) => featureContains(f, s.lon as number, s.lat as number));
+    const name = (feature?.properties as { name?: string } | null)?.name;
+    if (name) heroOkres.set(name, tempColor(s.temp));
+  }
+
+  const project = await drawBaseMap(
+    ctx,
+    geo,
+    mapBox,
+    (name) => heroOkres.get(name) ?? PALETTE.land,
+    { glow: (name) => heroOkres.get(name) ?? null },
+  );
 
   const withCoords = data.stations.filter((s) => s.lat != null && s.lon != null);
-  const heroes = [warmest, coldest].filter(Boolean) as WindowStation[];
+  const heroes = heroList;
   const placed: Array<{ x: number; y: number }> = [];
 
   // najprv rezervujeme miesto pre hlavné dve lokality
