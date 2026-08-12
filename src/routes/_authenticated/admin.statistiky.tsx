@@ -3,7 +3,7 @@ import { useState } from "react";
 import { useQuery } from "@tanstack/react-query";
 import { useServerFn } from "@tanstack/react-start";
 import { ArrowLeftIcon, BarChart3Icon, EyeIcon, Loader2Icon } from "lucide-react";
-import { getContentStats, type StatsPeriod } from "@/lib/stats.functions";
+import { getContentStats, getJobRuns, type StatsPeriod } from "@/lib/stats.functions";
 
 export const Route = createFileRoute("/_authenticated/admin/statistiky")({
   component: StatsPage,
@@ -181,6 +181,89 @@ function StatsPage() {
           )}
         </>
       )}
+
+      <JobRunsPanel />
     </div>
+  );
+}
+
+const JOB_LABEL: Record<string, string> = {
+  "lightning-poll": "Blesky",
+  "wind-poll": "Vietor",
+  "precip-poll": "Zrážky",
+  "heat-poll": "Vysoké teploty",
+  "temp-extremes-poll": "Denné extrémy",
+  "temp-extremes-backfill": "Dopĺňanie extrémov",
+  "station-history-poll": "História staníc",
+  "station-records-rebuild": "Rekordy staníc",
+  "station-extremes-backfill": "Extrémy staníc",
+};
+
+function relativeTime(iso: string): string {
+  const diff = Date.now() - new Date(iso).getTime();
+  const min = Math.round(diff / 60_000);
+  if (min < 1) return "pred chvíľou";
+  if (min < 60) return `pred ${min} min`;
+  const hod = Math.round(min / 60);
+  return `pred ${hod} h`;
+}
+
+/** Prehľad behov automatiky za posledných 24 hodín. */
+function JobRunsPanel() {
+  const fetchJobs = useServerFn(getJobRuns);
+  const { data, isLoading, error } = useQuery({
+    queryKey: ["job-runs"],
+    queryFn: () => fetchJobs(),
+    staleTime: 60_000,
+  });
+
+  return (
+    <section className="mt-12">
+      <h2 className="text-lg font-semibold">Automatika za 24 hodín</h2>
+      <p className="mt-1 text-sm text-muted-foreground">
+        Kedy naposledy zbehli pravidelné úlohy a či nezlyhali.
+      </p>
+
+      {isLoading && (
+        <div className="mt-6 flex justify-center">
+          <Loader2Icon className="h-5 w-5 animate-spin text-muted-foreground" />
+        </div>
+      )}
+      {error && (
+        <p className="mt-4 rounded-xl border border-destructive/40 bg-destructive/10 p-4 text-sm">
+          Prehľad automatiky sa nepodarilo načítať.
+        </p>
+      )}
+      {data && data.length === 0 && (
+        <p className="mt-4 rounded-xl border border-border bg-card/40 p-4 text-sm text-muted-foreground">
+          Za posledných 24 hodín zatiaľ nemáme žiadne záznamy.
+        </p>
+      )}
+      {data && data.length > 0 && (
+        <ul className="mt-4 grid gap-2 sm:grid-cols-2">
+          {data.map((j) => (
+            <li
+              key={j.job}
+              className="flex items-center justify-between gap-3 rounded-xl border border-border bg-card/50 px-4 py-3"
+            >
+              <div className="min-w-0">
+                <p className="truncate text-sm font-medium">{JOB_LABEL[j.job] ?? j.job}</p>
+                <p className="truncate text-xs text-muted-foreground">
+                  {relativeTime(j.last.created_at)} · {j.runs24h}× · chyby: {j.failures24h}
+                  {j.last.error ? ` · ${j.last.error}` : ""}
+                </p>
+              </div>
+              <span
+                className={`shrink-0 rounded-full px-2.5 py-1 text-xs font-medium ${
+                  j.last.ok ? "bg-primary/15 text-primary" : "bg-destructive/15 text-destructive"
+                }`}
+              >
+                {j.last.ok ? "OK" : "Chyba"}
+              </span>
+            </li>
+          ))}
+        </ul>
+      )}
+    </section>
   );
 }
