@@ -159,6 +159,15 @@ function ArticleDetailPage() {
         <div className="mt-10 border-t border-border pt-4">
           <ViewCounter type="article" id={article.id} />
         </div>
+
+        <div className="mt-6">
+          <ShareButtons
+            url={shareUrl}
+            title={article.title}
+            description={article.perex ?? undefined}
+            variant="default"
+          />
+        </div>
       </article>
     </main>
   );
