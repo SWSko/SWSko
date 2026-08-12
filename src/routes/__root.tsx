@@ -12,8 +12,7 @@ import { useEffect, useState, type ReactNode } from "react";
 
 import appCss from "../styles.css?url";
 import { reportLovableError } from "../lib/lovable-error-reporting";
-import { Menu, LogOut, UserCircle2, Search, ChevronDown } from "lucide-react";
-import { ShieldCheck } from "lucide-react";
+import { Menu, LogOut, UserCircle2, Search, ChevronDown, BookOpen } from "lucide-react";
 import logoAsset from "@/assets/logo.png.asset.json";
 import { Toaster } from "sonner";
 import { supabase } from "@/integrations/supabase/client";
