@@ -1,8 +1,9 @@
-import { createFileRoute, Link, notFound } from "@tanstack/react-router";
+import { createFileRoute, Link, notFound, useLocation } from "@tanstack/react-router";
 import { getArticleBySlug } from "@/lib/articles.functions";
 import { CalendarIcon, ArrowLeftIcon } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { ViewCounter } from "@/components/ViewCounter";
+import ShareButtons from "@/components/ShareButtons";
 
 export const Route = createFileRoute("/aktuality/$slug")({
   component: ArticleDetailPage,
