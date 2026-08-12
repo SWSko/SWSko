@@ -126,7 +126,9 @@ export async function detectWind(
 
     try {
       const { selectSubscribers } = await import("./push-targeting.server");
-      const subs = await selectSubscribers(supabaseAdmin, "wind", okres);
+      const subs = await selectSubscribers(supabaseAdmin, "wind", okres, {
+        severe: level === "danger",
+      });
       if (subs.length) {
         const { sendPushToAll } = await import("./notifications.server");
         const { removed } = await sendPushToAll(subs, { title, body, url: "/vietor" });

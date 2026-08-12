@@ -5,20 +5,58 @@ import { Button } from "@/components/ui/button";
 import { ViewCounter } from "@/components/ViewCounter";
 
 export const Route = createFileRoute("/predpovede/$id")({
-  head: () => ({
-    meta: [
-      { title: "Predpoveď počasia | Severe Weather Slovakia" },
-      { name: "description", content: "Detail predpovede počasia pre Slovensko." },
-      { property: "og:title", content: "Predpoveď počasia | Severe Weather Slovakia" },
-      { property: "og:description", content: "Detail predpovede počasia pre Slovensko." },
-      { property: "og:type", content: "article" },
-      { name: "twitter:card", content: "summary_large_image" },
-    ],
-  }),
   loader: async ({ params }) => {
     const forecast = await getPublicForecastById({ data: { id: params.id } });
     if (!forecast) throw notFound();
     return { forecast };
+  },
+  head: ({ loaderData }) => {
+    const f = loaderData?.forecast as
+      | { title?: string | null; content?: string | null; image_url?: string | null; published_at?: string }
+      | undefined;
+    if (!f) {
+      return {
+        meta: [
+          { title: "Predpoveď nie je dostupná | Severe Weather Slovakia" },
+          { name: "robots", content: "noindex" },
+        ],
+      };
+    }
+    const heading = f.title?.trim() || "Predpoveď počasia";
+    const description = (f.content ?? "").replace(/<[^>]*>/g, "").slice(0, 155) ||
+      "Aktuálna predpoveď počasia pre Slovensko.";
+    const image =
+      typeof f.image_url === "string" && f.image_url.startsWith("http") ? f.image_url : null;
+    return {
+      meta: [
+        { title: `${heading} | Severe Weather Slovakia` },
+        { name: "description", content: description },
+        { property: "og:title", content: heading },
+        { property: "og:description", content: description },
+        { property: "og:type", content: "article" },
+        { name: "twitter:card", content: "summary_large_image" },
+        ...(image
+          ? [
+              { property: "og:image", content: image },
+              { name: "twitter:image", content: image },
+            ]
+          : []),
+      ],
+      scripts: [
+        {
+          type: "application/ld+json",
+          children: JSON.stringify({
+            "@context": "https://schema.org",
+            "@type": "Article",
+            headline: heading,
+            description,
+            datePublished: f.published_at,
+            ...(image ? { image: [image] } : {}),
+            publisher: { "@type": "Organization", name: "Severe Weather Slovakia" },
+          }),
+        },
+      ],
+    };
   },
   component: ForecastDetailPage,
   errorComponent: () => (

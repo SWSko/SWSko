@@ -6,26 +6,59 @@ import { ViewCounter } from "@/components/ViewCounter";
 
 export const Route = createFileRoute("/aktuality/$slug")({
   component: ArticleDetailPage,
-  head: () => ({
-    meta: [
-      { title: "Článok | Severe Weather Slovakia" },
-      {
-        name: "description",
-        content: "Aktualita zo sveta extrémneho počasia na Slovensku.",
-      },
-      { property: "og:title", content: "Článok | Severe Weather Slovakia" },
-      {
-        property: "og:description",
-        content: "Aktualita zo sveta extrémneho počasia na Slovensku.",
-      },
-      { property: "og:type", content: "article" },
-      { name: "twitter:card", content: "summary_large_image" },
-    ],
-  }),
   loader: async ({ params }) => {
     const article = await getArticleBySlug({ data: { slug: params.slug } });
     if (!article) throw notFound();
     return { article };
+  },
+  head: ({ loaderData }) => {
+    const article = loaderData?.article;
+    if (!article) {
+      return {
+        meta: [
+          { title: "Článok nie je dostupný | Severe Weather Slovakia" },
+          { name: "robots", content: "noindex" },
+        ],
+      };
+    }
+    const title = `${article.title} | Severe Weather Slovakia`;
+    const description = (article.perex ?? article.content ?? "")
+      .replace(/<[^>]*>/g, "")
+      .slice(0, 155);
+    const image =
+      typeof article.image_url === "string" && article.image_url.startsWith("http")
+        ? article.image_url
+        : null;
+    return {
+      meta: [
+        { title },
+        { name: "description", content: description },
+        { property: "og:title", content: article.title },
+        { property: "og:description", content: description },
+        { property: "og:type", content: "article" },
+        { name: "twitter:card", content: "summary_large_image" },
+        ...(image
+          ? [
+              { property: "og:image", content: image },
+              { name: "twitter:image", content: image },
+            ]
+          : []),
+      ],
+      scripts: [
+        {
+          type: "application/ld+json",
+          children: JSON.stringify({
+            "@context": "https://schema.org",
+            "@type": "NewsArticle",
+            headline: article.title,
+            description,
+            datePublished: article.published_at ?? article.created_at,
+            ...(image ? { image: [image] } : {}),
+            publisher: { "@type": "Organization", name: "Severe Weather Slovakia" },
+          }),
+        },
+      ],
+    };
   },
 });
 

@@ -2,6 +2,7 @@ import { createFileRoute, ClientOnly } from "@tanstack/react-router";
 import { lazy, Suspense } from "react";
 import { Radar as RadarIcon, Loader2 } from "lucide-react";
 import { usePageView } from "@/components/ViewCounter";
+import MapTabs from "@/components/MapTabs";
 
 const RadarMap = lazy(() => import("@/components/RadarMap"));
 
@@ -39,6 +40,7 @@ function RadarPage() {
   usePageView("page", "radar");
   return (
     <div className="mx-auto w-full max-w-7xl px-4 py-10 sm:px-6 sm:py-14">
+      <MapTabs />
       <header className="mb-8 flex items-start gap-4">
         <span className="inline-flex h-12 w-12 items-center justify-center rounded-xl bg-gradient-primary text-primary-foreground shadow-glow">
           <RadarIcon className="h-6 w-6" />

@@ -28,6 +28,7 @@ import {
   DialogDescription,
 } from "@/components/ui/dialog";
 import { usePageView } from "@/components/ViewCounter";
+import MapTabs from "@/components/MapTabs";
 
 const ReportsMap = lazy(() => import("@/components/ReportsMap"));
 const ReportsImageExport = lazy(() => import("@/components/ReportsImageExport"));
@@ -123,6 +124,7 @@ function ReportsPage() {
 
   return (
     <div className="mx-auto w-full max-w-7xl px-4 py-10 sm:px-6 sm:py-14">
+      <MapTabs />
       <header className="mb-8 flex items-start gap-4">
         <span className="inline-flex h-12 w-12 items-center justify-center rounded-xl bg-gradient-primary text-primary-foreground shadow-glow">
           <MapPin className="h-6 w-6" />

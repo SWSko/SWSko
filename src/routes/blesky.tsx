@@ -2,6 +2,7 @@ import { createFileRoute } from "@tanstack/react-router";
 import { lazy, Suspense } from "react";
 import { Zap, Loader2 } from "lucide-react";
 import { usePageView } from "@/components/ViewCounter";
+import MapTabs from "@/components/MapTabs";
 
 const LightningMap = lazy(() => import("@/components/LightningMap"));
 
@@ -32,6 +33,7 @@ function LightningPage() {
   usePageView("page", "blesky");
   return (
     <div className="mx-auto w-full max-w-5xl px-4 py-10 sm:px-6 sm:py-14">
+      <MapTabs />
       <div className="mb-6 flex items-center gap-3">
         <span className="flex h-10 w-10 items-center justify-center rounded-xl bg-yellow-400/15 text-yellow-400">
           <Zap className="h-5 w-5" />

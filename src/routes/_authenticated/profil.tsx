@@ -120,6 +120,12 @@ function ProfilePage() {
     notif_storm_all: false,
     notif_wind: true,
   });
+  const [quiet, setQuiet] = useState({
+    quiet_hours_enabled: false,
+    quiet_from: 22,
+    quiet_to: 7,
+    quiet_allow_severe: true,
+  });
   const [saving, setSaving] = useState(false);
   const [saved, setSaved] = useState(false);
 
@@ -143,6 +149,12 @@ function ProfilePage() {
       notif_storm_all: profile.notif_storm_all,
       notif_wind: profile.notif_wind,
     });
+    setQuiet({
+      quiet_hours_enabled: profile.quiet_hours_enabled,
+      quiet_from: profile.quiet_from,
+      quiet_to: profile.quiet_to,
+      quiet_allow_severe: profile.quiet_allow_severe,
+    });
   }, [profile]);
 
   // Prepojí existujúci odber push správ s účtom, aby platili nastavenia nižšie.
@@ -163,7 +175,13 @@ function ProfilePage() {
     setSaved(false);
     try {
       await saveProfile({
-        data: { ...form, favorite_places: places, home_okres: homeOkres || null, ...notif },
+        data: {
+          ...form,
+          favorite_places: places,
+          home_okres: homeOkres || null,
+          ...notif,
+          ...quiet,
+        },
       });
       await queryClient.invalidateQueries({ queryKey: ["profile"] });
       setSaved(true);
@@ -412,6 +430,81 @@ function ProfilePage() {
                 />
               </div>
             ))}
+            <Button onClick={handleSubmit} disabled={saving} size="sm">
+              {saving ? (
+                <Loader2Icon className="mr-2 h-4 w-4 animate-spin" />
+              ) : (
+                <SaveIcon className="mr-2 h-4 w-4" />
+              )}
+              Uložiť
+            </Button>
+          </CardContent>
+        </Card>
+
+        <Card className="mt-6 border-border bg-surface">
+          <CardHeader>
+            <CardTitle className="text-xl text-foreground">Tiché hodiny</CardTitle>
+          </CardHeader>
+          <CardContent className="space-y-4">
+            <p className="text-sm text-muted-foreground">
+              V zvolenom čase ti push upozornenia neprídu do telefónu. Do zvončeka na stránke sa
+              pridávajú aj naďalej.
+            </p>
+            <div className="flex items-center justify-between gap-4">
+              <div>
+                <Label htmlFor="quiet_hours_enabled">Zapnúť tiché hodiny</Label>
+                <p className="text-xs text-muted-foreground">Napríklad cez noc.</p>
+              </div>
+              <Switch
+                id="quiet_hours_enabled"
+                checked={quiet.quiet_hours_enabled}
+                onCheckedChange={(v) => setQuiet((q) => ({ ...q, quiet_hours_enabled: v }))}
+              />
+            </div>
+            <div className="grid grid-cols-2 gap-4">
+              <div>
+                <Label htmlFor="quiet_from">Od</Label>
+                <select
+                  id="quiet_from"
+                  value={quiet.quiet_from}
+                  disabled={!quiet.quiet_hours_enabled}
+                  onChange={(e) => setQuiet((q) => ({ ...q, quiet_from: Number(e.target.value) }))}
+                  className="mt-1 w-full rounded-md border border-border bg-background px-3 py-2 text-sm text-foreground disabled:opacity-50"
+                >
+                  {Array.from({ length: 24 }).map((_, h) => (
+                    <option key={h} value={h}>{`${String(h).padStart(2, "0")}:00`}</option>
+                  ))}
+                </select>
+              </div>
+              <div>
+                <Label htmlFor="quiet_to">Do</Label>
+                <select
+                  id="quiet_to"
+                  value={quiet.quiet_to}
+                  disabled={!quiet.quiet_hours_enabled}
+                  onChange={(e) => setQuiet((q) => ({ ...q, quiet_to: Number(e.target.value) }))}
+                  className="mt-1 w-full rounded-md border border-border bg-background px-3 py-2 text-sm text-foreground disabled:opacity-50"
+                >
+                  {Array.from({ length: 24 }).map((_, h) => (
+                    <option key={h} value={h}>{`${String(h).padStart(2, "0")}:00`}</option>
+                  ))}
+                </select>
+              </div>
+            </div>
+            <div className="flex items-center justify-between gap-4">
+              <div>
+                <Label htmlFor="quiet_allow_severe">Najzávažnejšie aj v tichu</Label>
+                <p className="text-xs text-muted-foreground">
+                  Napríklad nárazy vetra nad 90 km/h prejdú aj počas tichých hodín.
+                </p>
+              </div>
+              <Switch
+                id="quiet_allow_severe"
+                checked={quiet.quiet_allow_severe}
+                disabled={!quiet.quiet_hours_enabled}
+                onCheckedChange={(v) => setQuiet((q) => ({ ...q, quiet_allow_severe: v }))}
+              />
+            </div>
             <Button onClick={handleSubmit} disabled={saving} size="sm">
               {saving ? (
                 <Loader2Icon className="mr-2 h-4 w-4 animate-spin" />

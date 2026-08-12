@@ -18,6 +18,23 @@ const PREF_COLUMN: Record<PushKind, string> = {
 
 const normalize = normalizeOkres;
 
+/** Aktuálna hodina v Bratislave (0–23). */
+function localHour(): number {
+  return Number(
+    new Intl.DateTimeFormat("en-GB", {
+      timeZone: "Europe/Bratislava",
+      hour: "2-digit",
+      hour12: false,
+    }).format(new Date()),
+  );
+}
+
+/** Je zadaná hodina v tichom okne (okno môže prechádzať cez polnoc)? */
+function inQuietWindow(hour: number, from: number, to: number): boolean {
+  if (from === to) return false;
+  return from < to ? hour >= from && hour < to : hour >= from || hour < to;
+}
+
 /**
  * Returns the push subscriptions that should receive a notification of the
  * given kind. Anonymous subscriptions get everything; signed-in users are
@@ -30,6 +47,7 @@ export async function selectSubscribers(
   supabaseAdmin: Admin,
   kind: PushKind,
   okres?: string | null,
+  options?: { severe?: boolean },
 ): Promise<PushRow[]> {
   const { data: subs } = await supabaseAdmin
     .from("push_subscriptions")
@@ -38,13 +56,18 @@ export async function selectSubscribers(
   if (!subs?.length) return [];
 
   const userIds = [...new Set(subs.map((s) => s.user_id).filter(Boolean))] as string[];
-  const prefs = new Map<string, { enabled: boolean; okresy: string[]; allOkresy: boolean }>();
+  const prefs = new Map<
+    string,
+    { enabled: boolean; okresy: string[]; allOkresy: boolean; quiet: boolean }
+  >();
+  const hour = localHour();
+  const severe = options?.severe === true;
 
   if (userIds.length) {
     const { data: profiles } = await supabaseAdmin
       .from("profiles")
       .select(
-        "id, favorite_places, home_okres, notif_flash, notif_forecast, notif_article, notif_storm, notif_report, notif_storm_all, notif_wind",
+        "id, favorite_places, home_okres, notif_flash, notif_forecast, notif_article, notif_storm, notif_report, notif_storm_all, notif_wind, quiet_hours_enabled, quiet_from, quiet_to, quiet_allow_severe",
       )
       .in("id", userIds);
     for (const p of profiles ?? []) {
@@ -56,6 +79,10 @@ export async function selectSubscribers(
       prefs.set(p.id, {
         enabled: row[PREF_COLUMN[kind]] !== false,
         allOkresy: row["notif_storm_all"] === true,
+        quiet:
+          row["quiet_hours_enabled"] === true &&
+          inQuietWindow(hour, Number(row["quiet_from"] ?? 22), Number(row["quiet_to"] ?? 7)) &&
+          !(severe && row["quiet_allow_severe"] !== false),
         okresy: home
           ? okresWithNeighbors(home)
           : places
@@ -73,6 +100,8 @@ export async function selectSubscribers(
       const pref = prefs.get(s.user_id);
       if (!pref) return true;
       if (!pref.enabled) return false;
+      // tiché hodiny: v nastavenom okne push nechodí (okrem najzávažnejších, ak je to povolené)
+      if (pref.quiet) return false;
       if (
         (kind === "storm" || kind === "report" || kind === "wind") &&
         pref.okresy.length > 0 &&
