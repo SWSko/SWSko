@@ -53,7 +53,7 @@ function PocasiePage() {
         </div>
         <div className="flex flex-wrap items-center gap-2">
           <TemperatureImageExport />
-          {isAdmin ? <TempWindowExport /> : null}
+          <TempWindowExport />
         </div>
       </header>
 
