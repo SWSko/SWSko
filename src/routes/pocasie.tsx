@@ -4,6 +4,7 @@ import { Loader2 } from "lucide-react";
 import StationTable from "@/components/StationTable";
 import TempHistoryTable from "@/components/TempHistoryTable";
 import TemperatureImageExport from "@/components/TemperatureImageExport";
+import TempWindowExport from "@/components/TempWindowExport";
 import { useIsStaff } from "@/hooks/useIsStaff";
 import { usePageView } from "@/components/ViewCounter";
 
@@ -50,7 +51,10 @@ function PocasiePage() {
             Reálne merania zo všetkých automatických meteostaníc SHMÚ. Dáta sa priebežne obnovujú.
           </p>
         </div>
-        <TemperatureImageExport />
+        <div className="flex flex-wrap items-center gap-2">
+          <TemperatureImageExport />
+          {isAdmin ? <TempWindowExport /> : null}
+        </div>
       </header>
 
       <div className="mb-5 inline-flex rounded-lg border border-border bg-card/60 p-1 backdrop-blur">
