@@ -23,6 +23,7 @@ export type Database = {
           created_at: string
           id: string
           image_url: string | null
+          images: string[]
           legacy_data: Json | null
           old_id: number | null
           perex: string | null
@@ -40,6 +41,7 @@ export type Database = {
           created_at?: string
           id?: string
           image_url?: string | null
+          images?: string[]
           legacy_data?: Json | null
           old_id?: number | null
           perex?: string | null
@@ -57,6 +59,7 @@ export type Database = {
           created_at?: string
           id?: string
           image_url?: string | null
+          images?: string[]
           legacy_data?: Json | null
           old_id?: number | null
           perex?: string | null
