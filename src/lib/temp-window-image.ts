@@ -69,18 +69,6 @@ function drawSmallLabel(
   ctx.textBaseline = "alphabetic";
 }
 
-/** Výrazný štítok pre hlavné dve lokality — momentálne nepoužívaný. */
-function drawHeroLabel(
-  _ctx: CanvasRenderingContext2D,
-  _px: number,
-  _py: number,
-  _station: WindowStation,
-  _color: string,
-) {
-  // schválne prázdny — zvýrazňovanie extrémov na mape je vypnuté
-}
-
-
 function drawHeroCard(
   ctx: CanvasRenderingContext2D,
   x: number,
