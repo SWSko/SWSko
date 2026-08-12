@@ -370,15 +370,24 @@ const ACCOUNT_BLOCKS = [
 ];
 
 function NavodPage() {
+  const location = useLocation();
+  const shareUrl = `https://swsko.sk${location.pathname}`;
   return (
     <div className="mx-auto w-full max-w-5xl px-4 py-12 sm:px-6">
-      <header>
-        <p className="text-xs font-semibold uppercase tracking-wider text-primary">Nápoveda</p>
-        <h1 className="mt-2 text-3xl font-bold tracking-tight sm:text-4xl">Návod na použitie</h1>
-        <p className="mt-3 max-w-2xl text-muted-foreground">
-          Prehľad všetkého, čo sa dá v Severe Weather Slovakia robiť — od radaru a bleskov cez
-          komunitné hlásenia až po notifikácie na telefón.
-        </p>
+      <header className="flex flex-wrap items-end justify-between gap-4">
+        <div>
+          <p className="text-xs font-semibold uppercase tracking-wider text-primary">Nápoveda</p>
+          <h1 className="mt-2 text-3xl font-bold tracking-tight sm:text-4xl">Návod na použitie</h1>
+          <p className="mt-3 max-w-2xl text-muted-foreground">
+            Prehľad všetkého, čo sa dá v Severe Weather Slovakia robiť — od radaru a bleskov cez
+            komunitné hlásenia až po notifikácie na telefón.
+          </p>
+        </div>
+        <ShareButtons
+          url={shareUrl}
+          title="Návod na použitie — Severe Weather Slovakia"
+          variant="compact"
+        />
       </header>
 
       <nav className="mt-8 rounded-2xl border border-border bg-card/60 p-5">
