@@ -98,6 +98,14 @@ export async function updateDailyExtremes(
         if (!isPlausibleTemp(r.t, station.name)) continue;
         // SHMÚ uvádza čas v SEČ (UTC+1) po celý rok
         const entry: Extreme = { name: station.name, temp: r.t, time: `${r.minuta}+01:00` };
+        // archív niekedy obsahuje aj merania z predchádzajúceho dňa — tie ignorujeme
+        const entryDay = new Intl.DateTimeFormat("en-CA", {
+          timeZone: "Europe/Bratislava",
+          year: "numeric",
+          month: "2-digit",
+          day: "2-digit",
+        }).format(new Date(entry.time));
+        if (entryDay !== iso) continue;
         if (!max || entry.temp > max.temp) max = entry;
         if (!min || entry.temp < min.temp) min = entry;
       }
