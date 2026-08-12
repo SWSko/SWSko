@@ -37,7 +37,7 @@ function WindPage() {
   return (
     <div className="mx-auto w-full max-w-5xl px-4 py-10 sm:px-6 sm:py-14">
       <MapTabs />
-      <div className="mb-6 flex items-center justify-between gap-3">
+      <div className="mb-6">
         <div className="flex items-center gap-3">
           <span className="flex h-10 w-10 items-center justify-center rounded-xl bg-primary/15 text-primary">
             <Wind className="h-5 w-5" />
@@ -49,7 +49,6 @@ function WindPage() {
             </p>
           </div>
         </div>
-        <ShareButtons url={shareUrl} title="Mapa vetra — Severe Weather Slovakia" variant="compact" />
       </div>
 
       <Suspense
@@ -67,6 +66,13 @@ function WindPage() {
         upozornenie pre používateľov s daným okresom v profile, nad 90 km/h má správa najvyššiu
         závažnosť. Dáta poskytuje SHMÚ open data a majú orientačný charakter.
       </p>
+
+      <ShareButtons
+        url={shareUrl}
+        title="Mapa vetra — Severe Weather Slovakia"
+        variant="compact"
+        className="mt-4 justify-start"
+      />
     </div>
   );
 }

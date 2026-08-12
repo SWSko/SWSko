@@ -182,7 +182,6 @@ function ReportsPage() {
         </div>
         <div className="ml-auto flex shrink-0 flex-col items-end gap-1">
           <div className="flex flex-wrap items-center justify-end gap-2">
-            <ShareButtons url={shareUrl} title="Hlásenia počasia — Severe Weather Slovakia" variant="compact" />
             <Button
               variant="outline"
               size="sm"
@@ -247,6 +246,18 @@ function ReportsPage() {
           onClear={() => setActiveTypes(new Set())}
         />
       </div>
+
+      <p className="mt-6 text-xs text-muted-foreground">
+        Hlásenia od komunity aj automatické hlásenia (búrky, vietor, teploty) sú na mape viditeľné
+        45 minút od vzniku. Údaje majú orientačný charakter.
+      </p>
+
+      <ShareButtons
+        url={shareUrl}
+        title="Hlásenia počasia — Severe Weather Slovakia"
+        variant="compact"
+        className="mt-4 justify-start"
+      />
 
       <button
         type="button"
