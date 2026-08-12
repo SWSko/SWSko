@@ -128,7 +128,7 @@ export type JobRun = {
   error: string | null;
   duration_ms: number | null;
   created_at: string;
-  detail: unknown;
+  detail: Record<string, number | string | boolean | null> | null;
 };
 
 export type JobSummary = {
