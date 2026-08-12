@@ -1,8 +1,9 @@
-import { createFileRoute, Link, notFound } from "@tanstack/react-router";
+import { createFileRoute, Link, notFound, useLocation } from "@tanstack/react-router";
 import { getEncyclopediaEntryBySlug } from "@/lib/encyclopedia.functions";
 import { ArrowLeftIcon } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { ViewCounter } from "@/components/ViewCounter";
+import ShareButtons from "@/components/ShareButtons";
 
 export const Route = createFileRoute("/encyklopedia/$slug")({
   component: EncyclopediaDetailPage,

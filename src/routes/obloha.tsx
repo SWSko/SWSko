@@ -1,5 +1,5 @@
 import { useEffect, useMemo, useState } from "react";
-import { createFileRoute } from "@tanstack/react-router";
+import { createFileRoute, useLocation } from "@tanstack/react-router";
 import { Sunrise, Sunset, Moon, Stars, Eclipse, Orbit } from "lucide-react";
 import { MoonGlyph } from "@/components/MoonGlyph";
 import { SkyPlacePicker } from "@/components/SkyPlacePicker";
@@ -18,6 +18,7 @@ import {
   type SkyPlace,
 } from "@/lib/astro";
 import { usePageView } from "@/components/ViewCounter";
+import ShareButtons from "@/components/ShareButtons";
 
 const TITLE = "Astronomické udalosti nad Slovenskom — astronómia, Mesiac, meteory";
 const DESC =

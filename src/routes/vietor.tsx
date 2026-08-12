@@ -1,8 +1,9 @@
-import { createFileRoute } from "@tanstack/react-router";
+import { createFileRoute, useLocation } from "@tanstack/react-router";
 import { lazy, Suspense } from "react";
 import { Wind, Loader2 } from "lucide-react";
 import { usePageView } from "@/components/ViewCounter";
 import MapTabs from "@/components/MapTabs";
+import ShareButtons from "@/components/ShareButtons";
 
 const WindMap = lazy(() => import("@/components/WindMap"));
 

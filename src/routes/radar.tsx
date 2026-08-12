@@ -1,7 +1,8 @@
-import { createFileRoute, ClientOnly } from "@tanstack/react-router";
+import { createFileRoute, ClientOnly, useLocation } from "@tanstack/react-router";
 import { lazy, Suspense } from "react";
 import { Radar as RadarIcon, Loader2 } from "lucide-react";
 import { usePageView } from "@/components/ViewCounter";
+import ShareButtons from "@/components/ShareButtons";
 
 const RadarMap = lazy(() => import("@/components/RadarMap"));
 

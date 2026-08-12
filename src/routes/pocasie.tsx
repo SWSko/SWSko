@@ -1,5 +1,5 @@
 import { lazy, Suspense, useEffect, useState } from "react";
-import { createFileRoute } from "@tanstack/react-router";
+import { createFileRoute, useLocation } from "@tanstack/react-router";
 import { Loader2 } from "lucide-react";
 import StationTable from "@/components/StationTable";
 import TempHistoryTable from "@/components/TempHistoryTable";
@@ -7,6 +7,7 @@ import TemperatureImageExport from "@/components/TemperatureImageExport";
 import TempWindowExport from "@/components/TempWindowExport";
 import { useIsStaff } from "@/hooks/useIsStaff";
 import { usePageView } from "@/components/ViewCounter";
+import ShareButtons from "@/components/ShareButtons";
 
 const StationDayExtremesMap = lazy(() => import("@/components/StationDayExtremesMap"));
 

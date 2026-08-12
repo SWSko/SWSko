@@ -31,6 +31,8 @@ import {
 import { usePageView } from "@/components/ViewCounter";
 import MapTabs from "@/components/MapTabs";
 import MapTimeline from "@/components/MapTimeline";
+import ShareButtons from "@/components/ShareButtons";
+import { useLocation } from "@tanstack/react-router";
 
 const ReportsMap = lazy(() => import("@/components/ReportsMap"));
 const ReportsImageExport = lazy(() => import("@/components/ReportsImageExport"));

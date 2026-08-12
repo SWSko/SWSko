@@ -1,4 +1,4 @@
-import { createFileRoute, Link, useParams } from "@tanstack/react-router";
+import { createFileRoute, Link, useParams, useLocation } from "@tanstack/react-router";
 import { useEffect, useState, useCallback, type ReactElement } from "react";
 import { supabase } from "@/integrations/supabase/client";
 import { Button } from "@/components/ui/button";
@@ -6,6 +6,7 @@ import { Textarea } from "@/components/ui/textarea";
 import { ArrowLeft, Trash2, Reply, X } from "lucide-react";
 import { toast } from "sonner";
 import { listTopicPosts } from "@/lib/discussion.functions";
+import ShareButtons from "@/components/ShareButtons";
 
 export const Route = createFileRoute("/diskusia/$slug")({
   head: ({ params }) => ({

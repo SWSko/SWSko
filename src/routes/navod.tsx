@@ -1,4 +1,4 @@
-import { createFileRoute, Link } from "@tanstack/react-router";
+import { createFileRoute, Link, useLocation } from "@tanstack/react-router";
 import {
   Bell,
   BookOpen,
@@ -30,6 +30,7 @@ import imgVietor from "@/assets/navod/vietor.png";
 import imgAstronomia from "@/assets/navod/astronomia.png";
 import imgHladanie from "@/assets/navod/hladanie.png";
 import { ViewCounter } from "@/components/ViewCounter";
+import ShareButtons from "@/components/ShareButtons";
 
 export const Route = createFileRoute("/navod")({
   head: () => ({
