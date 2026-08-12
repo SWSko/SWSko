@@ -42,7 +42,7 @@ function RadarPage() {
   const shareUrl = `https://swsko.sk${location.pathname}`;
   return (
     <div className="mx-auto w-full max-w-7xl px-4 py-10 sm:px-6 sm:py-14">
-      <header className="mb-8 flex items-center justify-between gap-4">
+      <header className="mb-8">
         <div className="flex items-start gap-4">
           <span className="inline-flex h-12 w-12 items-center justify-center rounded-xl bg-gradient-primary text-primary-foreground shadow-glow">
             <RadarIcon className="h-6 w-6" />
@@ -62,7 +62,6 @@ function RadarPage() {
             </p>
           </div>
         </div>
-        <ShareButtons url={shareUrl} title="Radar zrážok — Severe Weather Slovakia" variant="compact" />
       </header>
 
       <ClientOnly fallback={<LoadingFallback />}>
@@ -70,6 +69,18 @@ function RadarPage() {
           <RadarMap />
         </Suspense>
       </ClientOnly>
+
+      <p className="mt-4 text-xs text-muted-foreground">
+        Radarová animácia zobrazuje pohyb zrážkových pásov nad Slovenskom za posledné hodiny. Dáta
+        poskytuje RainViewer a majú orientačný charakter.
+      </p>
+
+      <ShareButtons
+        url={shareUrl}
+        title="Radar zrážok — Severe Weather Slovakia"
+        variant="compact"
+        className="mt-4 justify-start"
+      />
     </div>
   );
 }
