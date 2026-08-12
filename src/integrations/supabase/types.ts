@@ -405,6 +405,36 @@ export type Database = {
         }
         Relationships: []
       }
+      job_runs: {
+        Row: {
+          created_at: string
+          detail: Json | null
+          duration_ms: number | null
+          error: string | null
+          id: string
+          job: string
+          ok: boolean
+        }
+        Insert: {
+          created_at?: string
+          detail?: Json | null
+          duration_ms?: number | null
+          error?: string | null
+          id?: string
+          job: string
+          ok: boolean
+        }
+        Update: {
+          created_at?: string
+          detail?: Json | null
+          duration_ms?: number | null
+          error?: string | null
+          id?: string
+          job?: string
+          ok?: boolean
+        }
+        Relationships: []
+      }
       lightning_strikes: {
         Row: {
           created_at: string
@@ -482,6 +512,10 @@ export type Database = {
           notif_storm_all: boolean
           notif_wind: boolean
           old_id: number | null
+          quiet_allow_severe: boolean
+          quiet_from: number
+          quiet_hours_enabled: boolean
+          quiet_to: number
           updated_at: string
           username: string | null
         }
@@ -504,6 +538,10 @@ export type Database = {
           notif_storm_all?: boolean
           notif_wind?: boolean
           old_id?: number | null
+          quiet_allow_severe?: boolean
+          quiet_from?: number
+          quiet_hours_enabled?: boolean
+          quiet_to?: number
           updated_at?: string
           username?: string | null
         }
@@ -526,6 +564,10 @@ export type Database = {
           notif_storm_all?: boolean
           notif_wind?: boolean
           old_id?: number | null
+          quiet_allow_severe?: boolean
+          quiet_from?: number
+          quiet_hours_enabled?: boolean
+          quiet_to?: number
           updated_at?: string
           username?: string | null
         }

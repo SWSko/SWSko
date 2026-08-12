@@ -1,4 +1,5 @@
 import { createFileRoute } from "@tanstack/react-router";
+import { runJob } from "@/lib/job-runs.server";
 import {
   blitzDecode,
   dedupKey,
@@ -79,41 +80,29 @@ export const Route = createFileRoute("/api/public/hooks/lightning-poll")({
   server: {
     handlers: {
       POST: async ({ request }) => {
-        let strikes: Collected[] = [];
-        try {
+        return runJob("lightning-poll", async () => {
           const ws = await openSocket();
-          strikes = await collect(ws);
-        } catch (error) {
-          return Response.json({ ok: false, error: String(error) }, { status: 502 });
-        }
-
-        const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
-        let stored = 0;
-        if (strikes.length) {
-          const districts = await loadDistricts(new URL(request.url).origin);
-          const rows = strikes.map((s) => ({
-            struck_at: new Date(s.time).toISOString(),
-            lat: s.lat,
-            lon: s.lon,
-            okres: resolveOkres(districts, s.lat, s.lon),
-            dedup_key: dedupKey(s.time, s.lat, s.lon),
-          }));
-          const { error } = await supabaseAdmin
-            .from("lightning_strikes")
-            .upsert(rows, { onConflict: "dedup_key", ignoreDuplicates: true });
-          if (error) return Response.json({ ok: false, error: error.message }, { status: 500 });
-          stored = rows.length;
-        }
-
-        try {
+          const strikes = await collect(ws);
+          const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
+          let stored = 0;
+          if (strikes.length) {
+            const districts = await loadDistricts(new URL(request.url).origin);
+            const rows = strikes.map((s) => ({
+              struck_at: new Date(s.time).toISOString(),
+              lat: s.lat,
+              lon: s.lon,
+              okres: resolveOkres(districts, s.lat, s.lon),
+              dedup_key: dedupKey(s.time, s.lat, s.lon),
+            }));
+            const { error } = await supabaseAdmin
+              .from("lightning_strikes")
+              .upsert(rows, { onConflict: "dedup_key", ignoreDuplicates: true });
+            if (error) throw new Error(error.message);
+            stored = rows.length;
+          }
           await detectStorms(supabaseAdmin);
-        } catch (error) {
-          return Response.json(
-            { ok: false, error: error instanceof Error ? error.message : String(error) },
-            { status: 500 },
-          );
-        }
-        return Response.json({ ok: true, stored });
+          return { stored };
+        });
       },
     },
   },

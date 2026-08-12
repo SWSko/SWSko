@@ -25,6 +25,10 @@ const profileSchema = z.object({
   notif_report: z.boolean().default(true),
   notif_storm_all: z.boolean().default(false),
   notif_wind: z.boolean().default(true),
+  quiet_hours_enabled: z.boolean().default(false),
+  quiet_from: z.number().int().min(0).max(23).default(22),
+  quiet_to: z.number().int().min(0).max(23).default(7),
+  quiet_allow_severe: z.boolean().default(true),
 });
 
 export const getProfile = createServerFn({ method: "GET" })
@@ -33,7 +37,7 @@ export const getProfile = createServerFn({ method: "GET" })
     const { data, error } = await context.supabase
       .from("profiles")
       .select(
-        "id, username, display_name, avatar_url, bio, created_at, favorite_places, favorite_stations, home_okres, notif_flash, notif_forecast, notif_article, notif_storm, notif_report, notif_storm_all, notif_wind",
+        "id, username, display_name, avatar_url, bio, created_at, favorite_places, favorite_stations, home_okres, notif_flash, notif_forecast, notif_article, notif_storm, notif_report, notif_storm_all, notif_wind, quiet_hours_enabled, quiet_from, quiet_to, quiet_allow_severe",
       )
       .eq("id", context.userId)
       .maybeSingle();
@@ -64,6 +68,10 @@ export const getProfile = createServerFn({ method: "GET" })
         notif_report: true,
         notif_storm_all: false,
         notif_wind: true,
+        quiet_hours_enabled: false,
+        quiet_from: 22,
+        quiet_to: 7,
+        quiet_allow_severe: true,
       },
     );
   });
@@ -99,6 +107,10 @@ const profileFormSchema = z.object({
   notif_report: z.boolean().optional(),
   notif_storm_all: z.boolean().optional(),
   notif_wind: z.boolean().optional(),
+  quiet_hours_enabled: z.boolean().optional(),
+  quiet_from: z.number().int().min(0).max(23).optional(),
+  quiet_to: z.number().int().min(0).max(23).optional(),
+  quiet_allow_severe: z.boolean().optional(),
 });
 
 export const updateProfile = createServerFn({ method: "POST" })
@@ -124,6 +136,14 @@ export const updateProfile = createServerFn({ method: "POST" })
       ...(data.notif_report === undefined ? {} : { notif_report: data.notif_report }),
       ...(data.notif_storm_all === undefined ? {} : { notif_storm_all: data.notif_storm_all }),
       ...(data.notif_wind === undefined ? {} : { notif_wind: data.notif_wind }),
+      ...(data.quiet_hours_enabled === undefined
+        ? {}
+        : { quiet_hours_enabled: data.quiet_hours_enabled }),
+      ...(data.quiet_from === undefined ? {} : { quiet_from: data.quiet_from }),
+      ...(data.quiet_to === undefined ? {} : { quiet_to: data.quiet_to }),
+      ...(data.quiet_allow_severe === undefined
+        ? {}
+        : { quiet_allow_severe: data.quiet_allow_severe }),
     };
 
     const { error } = await context.supabase

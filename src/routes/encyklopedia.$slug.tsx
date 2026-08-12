@@ -6,26 +6,56 @@ import { ViewCounter } from "@/components/ViewCounter";
 
 export const Route = createFileRoute("/encyklopedia/$slug")({
   component: EncyclopediaDetailPage,
-  head: () => ({
-    meta: [
-      { title: "Heslo | SWSkopédia | Severe Weather Slovakia" },
-      {
-        name: "description",
-        content: "Detail hesla z meteorologickej encyklopédie SWSkopédia.",
-      },
-      { property: "og:title", content: "Heslo | SWSkopédia | Severe Weather Slovakia" },
-      {
-        property: "og:description",
-        content: "Detail hesla z meteorologickej encyklopédie SWSkopédia.",
-      },
-      { property: "og:type", content: "article" },
-      { name: "twitter:card", content: "summary_large_image" },
-    ],
-  }),
   loader: async ({ params }) => {
     const entry = await getEncyclopediaEntryBySlug({ data: { slug: params.slug } });
     if (!entry) throw notFound();
     return { entry };
+  },
+  head: ({ loaderData }) => {
+    const entry = loaderData?.entry;
+    if (!entry) {
+      return {
+        meta: [
+          { title: "Heslo nie je dostupné | SWSkopédia" },
+          { name: "robots", content: "noindex" },
+        ],
+      };
+    }
+    const description =
+      (entry.content ?? "").replace(/<[^>]*>/g, "").slice(0, 155) ||
+      "Heslo z meteorologickej encyklopédie SWSkopédia.";
+    const image =
+      typeof entry.image_url === "string" && entry.image_url.startsWith("http")
+        ? entry.image_url
+        : null;
+    return {
+      meta: [
+        { title: `${entry.title} | SWSkopédia | Severe Weather Slovakia` },
+        { name: "description", content: description },
+        { property: "og:title", content: entry.title },
+        { property: "og:description", content: description },
+        { property: "og:type", content: "article" },
+        { name: "twitter:card", content: "summary_large_image" },
+        ...(image
+          ? [
+              { property: "og:image", content: image },
+              { name: "twitter:image", content: image },
+            ]
+          : []),
+      ],
+      scripts: [
+        {
+          type: "application/ld+json",
+          children: JSON.stringify({
+            "@context": "https://schema.org",
+            "@type": "DefinedTerm",
+            name: entry.title,
+            description,
+            inDefinedTermSet: "SWSkopédia",
+          }),
+        },
+      ],
+    };
   },
 });
 

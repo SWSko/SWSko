@@ -121,3 +121,45 @@ export const getContentStats = createServerFn({ method: "GET" })
       allTimeTotal,
     };
   });
+
+export type JobRun = {
+  job: string;
+  ok: boolean;
+  error: string | null;
+  duration_ms: number | null;
+  created_at: string;
+  detail: Record<string, number | string | boolean | null> | null;
+};
+
+export type JobSummary = {
+  job: string;
+  last: JobRun;
+  failures24h: number;
+  runs24h: number;
+};
+
+/** Prehľad posledných behov automatiky (len pre adminov cez RLS). */
+export const getJobRuns = createServerFn({ method: "GET" })
+  .middleware([requireSupabaseAuth])
+  .handler(async ({ context }): Promise<JobSummary[]> => {
+    const since = new Date(Date.now() - 24 * 3600_000).toISOString();
+    const { data, error } = await context.supabase
+      .from("job_runs")
+      .select("job, ok, error, duration_ms, created_at, detail")
+      .gte("created_at", since)
+      .order("created_at", { ascending: false })
+      .limit(2000);
+    if (error) throw error;
+
+    const map = new Map<string, JobSummary>();
+    for (const row of (data ?? []) as JobRun[]) {
+      const entry = map.get(row.job);
+      if (!entry) {
+        map.set(row.job, { job: row.job, last: row, failures24h: row.ok ? 0 : 1, runs24h: 1 });
+      } else {
+        entry.runs24h += 1;
+        if (!row.ok) entry.failures24h += 1;
+      }
+    }
+    return [...map.values()].sort((a, b) => a.job.localeCompare(b.job));
+  });

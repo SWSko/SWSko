@@ -1,13 +1,14 @@
 import { useMemo, useState } from "react";
 import { useServerFn } from "@tanstack/react-start";
 import { useQuery } from "@tanstack/react-query";
-import { Loader2, Search, Star } from "lucide-react";
+import { Search, Star } from "lucide-react";
 import { Input } from "@/components/ui/input";
 import { getSkObservations } from "@/lib/observations.functions";
 import { useFavoriteStations } from "@/hooks/useFavoriteStations";
 import StationDetailCard from "@/components/StationDetailCard";
 import StationDetailDialog from "@/components/StationDetailDialog";
 import type { StationReading } from "@/lib/station-types";
+import { DataError, EmptyState, SkeletonList } from "@/components/DataState";
 
 function norm(s: string): string {
   return s
@@ -32,7 +33,7 @@ export default function StationTable() {
   const { favorites, toggle, isFavorite } = useFavoriteStations();
   const [detail, setDetail] = useState<StationReading | null>(null);
 
-  const { data, isLoading } = useQuery({
+  const { data, isLoading, isError } = useQuery({
     queryKey: ["sk-observations"],
     queryFn: () => fetchObs(),
     refetchInterval: 10 * 60_000,
@@ -93,11 +94,14 @@ export default function StationTable() {
         </div>
 
         {isLoading ? (
-          <div className="flex items-center gap-2 p-4 text-sm text-muted-foreground">
-            <Loader2 className="h-4 w-4 animate-spin" /> Načítavam merania…
-          </div>
+          <SkeletonList rows={12} />
+        ) : isError ? (
+          <DataError description="Merania zo SHMÚ sú momentálne nedostupné. Skúste to o chvíľu znova." />
         ) : rows.length === 0 ? (
-          <p className="p-4 text-sm text-muted-foreground">Žiadna stanica nezodpovedá hľadaniu.</p>
+          <EmptyState
+            title="Žiadna stanica nezodpovedá hľadaniu"
+            description="Skúste iný názov alebo vymažte vyhľadávanie."
+          />
         ) : (
           <ul className="grid gap-2 sm:grid-cols-2 lg:grid-cols-3">
             {rows.map((r) => (
