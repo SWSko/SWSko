@@ -135,48 +135,24 @@ export async function renderTempWindowImage(data: WindowExtremes): Promise<Repor
 
   const mapBox = { x: 48, y: 200, w: W - 96, h: 620 };
 
-  // okresy oboch extrémov zvýrazníme farbou podľa teploty
-  const heroList = [warmest, coldest].filter(Boolean) as WindowStation[];
-  const heroOkres = new Map<string, string>();
-  for (const s of heroList) {
-    if (s.lat == null || s.lon == null) continue;
-    const feature = geo.features.find((f) => featureContains(f, s.lon as number, s.lat as number));
-    const name = (feature?.properties as { name?: string } | null)?.name;
-    if (name) heroOkres.set(name, tempColor(s.temp));
-  }
-
   const project = await drawBaseMap(
     ctx,
     geo,
     mapBox,
-    (name) => heroOkres.get(name) ?? PALETTE.land,
-    { glow: (name) => heroOkres.get(name) ?? null },
+    () => PALETTE.land,
+    { glow: () => null },
   );
 
   const withCoords = data.stations.filter((s) => s.lat != null && s.lon != null);
-  const heroes = heroList;
   const placed: Array<{ x: number; y: number }> = [];
 
-  // najprv rezervujeme miesto pre hlavné dve lokality
-  for (const s of heroes) {
-    if (s.lat == null || s.lon == null) continue;
-    const [px, py] = project(s.lon, s.lat);
-    placed.push({ x: px, y: py });
-  }
-
   for (const s of withCoords) {
-    if (heroes.includes(s)) continue;
     const [px, py] = project(s.lon as number, s.lat as number);
     if (placed.some((p) => Math.abs(p.x - px) < 50 && Math.abs(p.y - py) < 22)) continue;
     placed.push({ x: px, y: py });
     drawSmallLabel(ctx, px, py, s.temp);
   }
 
-  for (const s of heroes) {
-    if (s.lat == null || s.lon == null) continue;
-    const [px, py] = project(s.lon, s.lat);
-    drawHeroLabel(ctx, px, py, s, tempColor(s.temp));
-  }
 
   const cardY = mapBox.y + mapBox.h + 32;
   const cardW = (W - 96 - 20) / 2;
