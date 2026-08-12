@@ -60,6 +60,7 @@ import { Route as ApiPublicHooksStationExtremesBackfillRouteImport } from './rou
 import { Route as ApiPublicHooksPrecipPollRouteImport } from './routes/api/public/hooks/precip-poll'
 import { Route as ApiPublicHooksLightningPollRouteImport } from './routes/api/public/hooks/lightning-poll'
 import { Route as ApiPublicHooksHeatPollRouteImport } from './routes/api/public/hooks/heat-poll'
+import { Route as ApiPublicHooksDailySummaryRouteImport } from './routes/api/public/hooks/daily-summary'
 import { Route as AuthenticatedAdminPredpovedeIdRouteImport } from './routes/_authenticated/admin.predpovede.$id'
 import { Route as AuthenticatedAdminEncyklopediaSlugRouteImport } from './routes/_authenticated/admin.encyklopedia.$slug'
 import { Route as AuthenticatedAdminArticlesSlugRouteImport } from './routes/_authenticated/admin.articles.$slug'
@@ -329,6 +330,12 @@ const ApiPublicHooksHeatPollRoute = ApiPublicHooksHeatPollRouteImport.update({
   path: '/api/public/hooks/heat-poll',
   getParentRoute: () => rootRouteImport,
 } as any)
+const ApiPublicHooksDailySummaryRoute =
+  ApiPublicHooksDailySummaryRouteImport.update({
+    id: '/api/public/hooks/daily-summary',
+    path: '/api/public/hooks/daily-summary',
+    getParentRoute: () => rootRouteImport,
+  } as any)
 const AuthenticatedAdminPredpovedeIdRoute =
   AuthenticatedAdminPredpovedeIdRouteImport.update({
     id: '/predpovede/$id',
@@ -390,6 +397,7 @@ export interface FileRoutesByFullPath {
   '/admin/articles/$slug': typeof AuthenticatedAdminArticlesSlugRoute
   '/admin/encyklopedia/$slug': typeof AuthenticatedAdminEncyklopediaSlugRoute
   '/admin/predpovede/$id': typeof AuthenticatedAdminPredpovedeIdRoute
+  '/api/public/hooks/daily-summary': typeof ApiPublicHooksDailySummaryRoute
   '/api/public/hooks/heat-poll': typeof ApiPublicHooksHeatPollRoute
   '/api/public/hooks/lightning-poll': typeof ApiPublicHooksLightningPollRoute
   '/api/public/hooks/precip-poll': typeof ApiPublicHooksPrecipPollRoute
@@ -440,6 +448,7 @@ export interface FileRoutesByTo {
   '/admin/articles/$slug': typeof AuthenticatedAdminArticlesSlugRoute
   '/admin/encyklopedia/$slug': typeof AuthenticatedAdminEncyklopediaSlugRoute
   '/admin/predpovede/$id': typeof AuthenticatedAdminPredpovedeIdRoute
+  '/api/public/hooks/daily-summary': typeof ApiPublicHooksDailySummaryRoute
   '/api/public/hooks/heat-poll': typeof ApiPublicHooksHeatPollRoute
   '/api/public/hooks/lightning-poll': typeof ApiPublicHooksLightningPollRoute
   '/api/public/hooks/precip-poll': typeof ApiPublicHooksPrecipPollRoute
@@ -497,6 +506,7 @@ export interface FileRoutesById {
   '/_authenticated/admin/articles/$slug': typeof AuthenticatedAdminArticlesSlugRoute
   '/_authenticated/admin/encyklopedia/$slug': typeof AuthenticatedAdminEncyklopediaSlugRoute
   '/_authenticated/admin/predpovede/$id': typeof AuthenticatedAdminPredpovedeIdRoute
+  '/api/public/hooks/daily-summary': typeof ApiPublicHooksDailySummaryRoute
   '/api/public/hooks/heat-poll': typeof ApiPublicHooksHeatPollRoute
   '/api/public/hooks/lightning-poll': typeof ApiPublicHooksLightningPollRoute
   '/api/public/hooks/precip-poll': typeof ApiPublicHooksPrecipPollRoute
@@ -554,6 +564,7 @@ export interface FileRouteTypes {
     | '/admin/articles/$slug'
     | '/admin/encyklopedia/$slug'
     | '/admin/predpovede/$id'
+    | '/api/public/hooks/daily-summary'
     | '/api/public/hooks/heat-poll'
     | '/api/public/hooks/lightning-poll'
     | '/api/public/hooks/precip-poll'
@@ -604,6 +615,7 @@ export interface FileRouteTypes {
     | '/admin/articles/$slug'
     | '/admin/encyklopedia/$slug'
     | '/admin/predpovede/$id'
+    | '/api/public/hooks/daily-summary'
     | '/api/public/hooks/heat-poll'
     | '/api/public/hooks/lightning-poll'
     | '/api/public/hooks/precip-poll'
@@ -660,6 +672,7 @@ export interface FileRouteTypes {
     | '/_authenticated/admin/articles/$slug'
     | '/_authenticated/admin/encyklopedia/$slug'
     | '/_authenticated/admin/predpovede/$id'
+    | '/api/public/hooks/daily-summary'
     | '/api/public/hooks/heat-poll'
     | '/api/public/hooks/lightning-poll'
     | '/api/public/hooks/precip-poll'
@@ -701,6 +714,7 @@ export interface RootRouteChildren {
   ApiPublicLegacyLoginRoute: typeof ApiPublicLegacyLoginRoute
   ApiPublicMigrateUsersRoute: typeof ApiPublicMigrateUsersRoute
   ApiPublicVersionRoute: typeof ApiPublicVersionRoute
+  ApiPublicHooksDailySummaryRoute: typeof ApiPublicHooksDailySummaryRoute
   ApiPublicHooksHeatPollRoute: typeof ApiPublicHooksHeatPollRoute
   ApiPublicHooksLightningPollRoute: typeof ApiPublicHooksLightningPollRoute
   ApiPublicHooksPrecipPollRoute: typeof ApiPublicHooksPrecipPollRoute
@@ -1071,6 +1085,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof ApiPublicHooksHeatPollRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/api/public/hooks/daily-summary': {
+      id: '/api/public/hooks/daily-summary'
+      path: '/api/public/hooks/daily-summary'
+      fullPath: '/api/public/hooks/daily-summary'
+      preLoaderRoute: typeof ApiPublicHooksDailySummaryRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/_authenticated/admin/predpovede/$id': {
       id: '/_authenticated/admin/predpovede/$id'
       path: '/predpovede/$id'
@@ -1221,6 +1242,7 @@ const rootRouteChildren: RootRouteChildren = {
   ApiPublicLegacyLoginRoute: ApiPublicLegacyLoginRoute,
   ApiPublicMigrateUsersRoute: ApiPublicMigrateUsersRoute,
   ApiPublicVersionRoute: ApiPublicVersionRoute,
+  ApiPublicHooksDailySummaryRoute: ApiPublicHooksDailySummaryRoute,
   ApiPublicHooksHeatPollRoute: ApiPublicHooksHeatPollRoute,
   ApiPublicHooksLightningPollRoute: ApiPublicHooksLightningPollRoute,
   ApiPublicHooksPrecipPollRoute: ApiPublicHooksPrecipPollRoute,

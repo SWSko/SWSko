@@ -67,6 +67,42 @@ export const listReportsByOkres = createServerFn({ method: "GET" }).handler(asyn
   return counts;
 });
 
+/**
+ * História hlásení za posledných 6 hodín (aktívne + archivované).
+ * Slúži pre časovú os na mape hlásení.
+ */
+export const listReportsHistory = createServerFn({ method: "GET" }).handler(async () => {
+  const { supabaseAdmin: supabase } = await import("@/integrations/supabase/client.server");
+  const cutoff = new Date(Date.now() - 6 * 60 * 60 * 1000).toISOString();
+  const cols =
+    "id, typ_javu, lokalita, okres, text_hlasenia, obrazok_url, author_name, lat, lon, created_at, is_auto";
+  const [live, archived] = await Promise.all([
+    supabase
+      .from("reports")
+      .select(cols)
+      .gte("created_at", cutoff)
+      .order("created_at", { ascending: false })
+      .limit(1000),
+    supabase
+      .from("reports_archive")
+      .select(cols)
+      .gte("created_at", cutoff)
+      .order("created_at", { ascending: false })
+      .limit(1000),
+  ]);
+  if (live.error) throw live.error;
+  if (archived.error) throw archived.error;
+  const byId = new Map<string, unknown>();
+  for (const row of [...(archived.data ?? []), ...(live.data ?? [])]) {
+    const r = row as { id: string };
+    byId.set(r.id, { ...(row as object), author_id: null });
+  }
+  return z
+    .array(reportSchema)
+    .parse([...byId.values()])
+    .sort((a, b) => new Date(b.created_at).getTime() - new Date(a.created_at).getTime());
+});
+
 const createReportSchema = z.object({
   typ_javu: z
     .string()

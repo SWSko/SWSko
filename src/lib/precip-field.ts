@@ -99,8 +99,23 @@ type RainViewerMaps = {
   radar?: { past?: { time: number; path: string }[] };
 };
 
-/** Stiahne najnovší radarový snímok a prevedie ho na mriežku intenzity. */
-export async function fetchPrecipGrid(): Promise<PrecipGrid | null> {
+/** Zoznam dostupných radarových snímkov (časy v ms) za posledné ~2 hodiny. */
+export async function fetchPrecipFrames(): Promise<number[]> {
+  try {
+    const res = await fetch("https://api.rainviewer.com/public/weather-maps.json");
+    if (!res.ok) return [];
+    const maps = (await res.json()) as RainViewerMaps;
+    return (maps.radar?.past ?? []).map((f) => f.time * 1000);
+  } catch {
+    return [];
+  }
+}
+
+/**
+ * Stiahne radarový snímok a prevedie ho na mriežku intenzity.
+ * Bez parametra vráti najnovší snímok, inak najbližší snímok k času `atTime`.
+ */
+export async function fetchPrecipGrid(atTime?: number): Promise<PrecipGrid | null> {
   if (typeof document === "undefined") return null;
   try {
     const res = await fetch("https://api.rainviewer.com/public/weather-maps.json");
@@ -108,7 +123,12 @@ export async function fetchPrecipGrid(): Promise<PrecipGrid | null> {
     const maps = (await res.json()) as RainViewerMaps;
     const past = maps.radar?.past ?? [];
     if (!past.length) return null;
-    const frame = past[past.length - 1];
+    const frame =
+      atTime == null
+        ? past[past.length - 1]
+        : past.reduce((best, f) =>
+            Math.abs(f.time * 1000 - atTime) < Math.abs(best.time * 1000 - atTime) ? f : best,
+          );
 
     const x0 = Math.floor(lonToPx(BBOX.minLon) / TILE);
     const x1 = Math.floor(lonToPx(BBOX.maxLon) / TILE);

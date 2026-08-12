@@ -5,7 +5,8 @@ import "leaflet/dist/leaflet.css";
 import type { Feature, FeatureCollection } from "geojson";
 import { CloudRain, Loader2, RefreshCw } from "lucide-react";
 import { featureContains, DISTRICT_BASE_STYLE } from "@/lib/geo-utils";
-import { fetchPrecipGrid, PRECIP_LEVELS, type PrecipGrid } from "@/lib/precip-field";
+import { fetchPrecipGrid, fetchPrecipFrames, PRECIP_LEVELS, type PrecipGrid } from "@/lib/precip-field";
+import MapTimeline from "@/components/MapTimeline";
 import { analyzePrecip, type PrecipAnalysis } from "@/lib/precip-cells";
 import { useRadarMotion } from "@/hooks/useRadarMotion";
 import { radarMotionAt } from "@/lib/radar-motion";
@@ -46,6 +47,31 @@ export default function PrecipMap() {
   const [loading, setLoading] = useState(true);
   const [failed, setFailed] = useState(false);
   const radarField = useRadarMotion(true);
+  const [frames, setFrames] = useState<number[]>([]);
+  const [frameIndex, setFrameIndex] = useState(0);
+  const isLive = frames.length === 0 || frameIndex >= frames.length - 1;
+
+  // dostupné radarové snímky (~2 h dozadu)
+  useEffect(() => {
+    let cancel = false;
+    const loadFrames = () => {
+      void fetchPrecipFrames().then((list) => {
+        if (cancel || !list.length) return;
+        setFrames((prev) => {
+          const wasLive = prev.length === 0 || frameIndex >= prev.length - 1;
+          if (wasLive) setFrameIndex(list.length - 1);
+          return list;
+        });
+      });
+    };
+    loadFrames();
+    const t = window.setInterval(loadFrames, 5 * 60 * 1000);
+    return () => {
+      cancel = true;
+      window.clearInterval(t);
+    };
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, []);
 
   useEffect(() => {
     let cancel = false;
@@ -60,15 +86,17 @@ export default function PrecipMap() {
     };
   }, []);
 
+  const activeTime = frames.length ? frames[Math.min(frameIndex, frames.length - 1)] : undefined;
+
   const load = useCallback(() => {
     setLoading(true);
-    fetchPrecipGrid()
+    fetchPrecipGrid(isLive ? undefined : activeTime)
       .then((g) => {
         setGrid(g);
         setFailed(!g);
       })
       .finally(() => setLoading(false));
-  }, []);
+  }, [isLive, activeTime]);
 
   useEffect(() => {
     load();
@@ -229,6 +257,13 @@ export default function PrecipMap() {
           })}
         </MapContainer>
       </div>
+
+      <MapTimeline
+        frames={frames}
+        index={frameIndex}
+        onIndex={setFrameIndex}
+        loading={loading}
+      />
 
       {/* legenda */}
       <div className="mt-3 flex flex-wrap items-center gap-2 text-xs">

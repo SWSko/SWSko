@@ -1,10 +1,11 @@
 import { createFileRoute, ClientOnly } from "@tanstack/react-router";
 import { useServerFn } from "@tanstack/react-start";
-import { useSuspenseQuery, useQueryClient, queryOptions } from "@tanstack/react-query";
+import { useSuspenseQuery, useQuery, useQueryClient, queryOptions } from "@tanstack/react-query";
 import { lazy, Suspense, useEffect, useMemo, useRef, useState } from "react";
 import {
   listReports,
   listReportsByOkres,
+  listReportsHistory,
   createReport,
   deleteReport,
   type Report,
@@ -29,6 +30,7 @@ import {
 } from "@/components/ui/dialog";
 import { usePageView } from "@/components/ViewCounter";
 import MapTabs from "@/components/MapTabs";
+import MapTimeline from "@/components/MapTimeline";
 
 const ReportsMap = lazy(() => import("@/components/ReportsMap"));
 const ReportsImageExport = lazy(() => import("@/components/ReportsImageExport"));
@@ -38,6 +40,11 @@ const reportsQuery = (fetcher: () => Promise<Report[]>) =>
 
 const okresCountsQuery = (fetcher: () => Promise<Record<string, number>>) =>
   queryOptions({ queryKey: ["reports", "okres-counts"], queryFn: fetcher });
+
+/** Časová os: 6 hodín po 10 minútach, posledný krok = teraz. */
+const TIMELINE_STEP_MS = 10 * 60 * 1000;
+const TIMELINE_STEPS = 36;
+const REPORT_WINDOW_MS = 45 * 60 * 1000;
 
 export const Route = createFileRoute("/hlasenia")({
   ssr: false,
@@ -108,19 +115,53 @@ function ReportsPage() {
 
   const [activeTypes, setActiveTypes] = useState<Set<string>>(new Set());
   const [formOpen, setFormOpen] = useState(false);
+
+  // --- časová os -------------------------------------------------------
+  const historyFn = useServerFn(listReportsHistory);
+  const [frameIndex, setFrameIndex] = useState(TIMELINE_STEPS - 1);
+  const isLive = frameIndex >= TIMELINE_STEPS - 1;
+  const [anchor, setAnchor] = useState(() => Date.now());
+  useEffect(() => {
+    if (!isLive) return;
+    const t = window.setInterval(() => setAnchor(Date.now()), 60_000);
+    return () => window.clearInterval(t);
+  }, [isLive]);
+  const frames = useMemo(() => {
+    const end = Math.floor(anchor / 60_000) * 60_000;
+    return Array.from(
+      { length: TIMELINE_STEPS },
+      (_, i) => end - (TIMELINE_STEPS - 1 - i) * TIMELINE_STEP_MS,
+    );
+  }, [anchor]);
+  const { data: history, isFetching: historyLoading } = useQuery({
+    queryKey: ["reports", "history"],
+    queryFn: () => historyFn(),
+    enabled: !isLive,
+    staleTime: 5 * 60_000,
+  });
+  const atTime = frames[Math.min(frameIndex, frames.length - 1)];
+  const baseReports = useMemo(() => {
+    if (isLive) return reports;
+    const list = history ?? [];
+    return list.filter((r) => {
+      const t = new Date(r.created_at).getTime();
+      return t <= atTime && t >= atTime - REPORT_WINDOW_MS;
+    });
+  }, [isLive, reports, history, atTime]);
+
   const filtered = useMemo(() => {
-    if (activeTypes.size === 0) return reports;
-    return reports.filter((r) => activeTypes.has(r.typ_javu));
-  }, [reports, activeTypes]);
+    if (activeTypes.size === 0) return baseReports;
+    return baseReports.filter((r) => activeTypes.has(r.typ_javu));
+  }, [baseReports, activeTypes]);
   const filteredCounts = useMemo(() => {
-    if (activeTypes.size === 0) return okresCounts;
+    if (activeTypes.size === 0 && isLive) return okresCounts;
     const m: Record<string, number> = {};
     for (const r of filtered) {
       if (!r.okres) continue;
       m[r.okres] = (m[r.okres] ?? 0) + 1;
     }
     return m;
-  }, [filtered, okresCounts, activeTypes]);
+  }, [filtered, okresCounts, activeTypes, isLive]);
 
   return (
     <div className="mx-auto w-full max-w-7xl px-4 py-10 sm:px-6 sm:py-14">
@@ -167,6 +208,15 @@ function ReportsPage() {
         <Suspense fallback={<MapFallback />}>
           <ReportsMap reports={filtered} okresCounts={filteredCounts} />
         </Suspense>
+      </ClientOnly>
+
+      <ClientOnly fallback={null}>
+        <MapTimeline
+          frames={frames}
+          index={frameIndex}
+          onIndex={setFrameIndex}
+          loading={historyLoading}
+        />
       </ClientOnly>
 
       <div className="mt-3 flex justify-center">
