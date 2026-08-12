@@ -1,4 +1,5 @@
 import type { SupabaseClient } from "@supabase/supabase-js";
+import { toKmh } from "./wind-constants";
 
 /** Kategória „pocasie“ – sem sa ukladajú automatické denné súhrny. */
 const CATEGORY_SLUG = "pocasie";
@@ -179,7 +180,7 @@ export async function generateDailySummary(
   const windRain: string[] = [];
   if (topGust && topGust.value > 0) {
     windRain.push(
-      `Najsilnejší nameraný náraz vetra dosiahol ${Math.round(topGust.value)} km/h (${topGust.name}).`,
+      `Najsilnejší nameraný náraz vetra dosiahol ${toKmh(topGust.value)} km/h (${topGust.name}).`,
     );
   }
   if (topRain && topRain.value > 0) {
@@ -207,6 +208,19 @@ export async function generateDailySummary(
     .eq("slug", CATEGORY_SLUG)
     .maybeSingle();
 
+  // náhľadový obrázok podľa prevládajúceho charakteru dňa
+  const javKeys = [...byJav.keys()].join(" ").toLowerCase();
+  let image = "/suhrn/pokojny-den.jpg";
+  if (javKeys.includes("búr") || javKeys.includes("blesk") || javKeys.includes("krúp")) {
+    image = "/suhrn/burka.jpg";
+  } else if (javKeys.includes("vietor") || (topGust?.value ?? 0) >= 15) {
+    image = "/suhrn/vietor.jpg";
+  } else if (javKeys.includes("dáž") || javKeys.includes("zráž") || (topRain?.value ?? 0) >= 5) {
+    image = "/suhrn/dazd.jpg";
+  } else if ((ex?.max_temp ?? 0) >= 30) {
+    image = "/suhrn/horuci-den.jpg";
+  }
+
   const { data: inserted, error } = await supabase
     .from("articles")
     .insert({
@@ -215,6 +229,7 @@ export async function generateDailySummary(
       perex,
       content,
       category_id: category?.id ?? null,
+      image_url: image,
       status: "published",
       published_at: new Date().toISOString(),
       author_name: "SWS",
