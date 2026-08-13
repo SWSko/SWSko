@@ -85,6 +85,8 @@ export const getTempWindowExtremes = createServerFn({ method: "GET" })
       async () => {
         const supabase = createServerSupabaseClient();
         const best = new Map<string, WindowStation>();
+        // pokrytie okna: prvé a posledné meranie stanice
+        const span = new Map<string, { first: number; last: number }>();
         const pageSize = 1000;
         for (let page = 0; page < 40; page++) {
           const { data: rows } = await supabase
@@ -100,6 +102,13 @@ export const getTempWindowExtremes = createServerFn({ method: "GET" })
             const temp = Number(r.temp);
             if (!Number.isFinite(temp)) continue;
             const id = String(r.station_id);
+            const ts = new Date(r.measured_at as string).getTime();
+            const s = span.get(id);
+            if (!s) span.set(id, { first: ts, last: ts });
+            else {
+              if (ts < s.first) s.first = ts;
+              if (ts > s.last) s.last = ts;
+            }
             const prev = best.get(id);
             const better =
               !prev || (data.mode === "night" ? temp < prev.temp : temp > prev.temp);
@@ -119,7 +128,17 @@ export const getTempWindowExtremes = createServerFn({ method: "GET" })
           if (rows.length < pageSize) break;
         }
 
-        const stations = [...best.values()].sort((a, b) => b.temp - a.temp);
+        // ponecháme len stanice, ktoré merali prakticky celé okno (tolerancia 60 min)
+        const tol = 60 * 60_000;
+        const complete = [...best.values()].filter((st) => {
+          const s = span.get(st.id);
+          return (
+            !!s && s.first <= from.getTime() + tol && s.last >= to.getTime() - tol
+          );
+        });
+        const stations = (complete.length ? complete : [...best.values()]).sort(
+          (a, b) => b.temp - a.temp,
+        );
         return { mode: data.mode, from: from.toISOString(), to: to.toISOString(), stations };
       },
     );
