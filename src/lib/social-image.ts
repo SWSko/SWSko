@@ -11,14 +11,10 @@ export const SOCIAL_LABELS: Record<SocialFormat, string> = {
 const STORY_W = 1080;
 const STORY_H = 1920;
 
-/** Pásma zdrojovej štvorcovej grafiky (v 1200-jednotkovom priestore). */
-const BANDS = [
-  { sy: 0, sh: 190 }, // hlavička + titulok
-  { sy: 190, sh: 652 }, // mapa
-  { sy: 842, sh: 288 }, // legenda / zoznam
-] as const;
+/** Zdrojová štvorcová grafika bez vlastnej pätičky (v 1200-jednotkovom priestore). */
+const SOURCE_CONTENT = { sy: 0, sh: 1110 } as const;
 
-/** Vloží pásmo grafiky s mäkko vyblednutými okrajmi, aby splynulo s pozadím. */
+/** Vloží grafiku s mäkko vyblednutými bočnými okrajmi, aby splynula s pozadím. */
 function drawFeatheredBand(
   ctx: CanvasRenderingContext2D,
   img: HTMLImageElement,
@@ -34,23 +30,13 @@ function drawFeatheredBand(
   if (!octx) return;
   octx.drawImage(img, 0, band.sy * f, img.width, band.sh * f, 0, 0, off.width, off.height);
 
-  // mäkké vyblednutie okrajov
+  // len jemné vyblednutie bočných okrajov — text ostáva plne čitateľný
   octx.globalCompositeOperation = "destination-out";
-  const fade = 56;
-  const vert = octx.createLinearGradient(0, 0, 0, off.height);
-  const stop = Math.min(0.5, fade / off.height);
-  vert.addColorStop(0, "rgba(0,0,0,1)");
-  vert.addColorStop(stop, "rgba(0,0,0,0)");
-  vert.addColorStop(1 - stop, "rgba(0,0,0,0)");
-  vert.addColorStop(1, "rgba(0,0,0,1)");
-  octx.fillStyle = vert;
-  octx.fillRect(0, 0, off.width, off.height);
-
   const horiz = octx.createLinearGradient(0, 0, off.width, 0);
-  horiz.addColorStop(0, "rgba(0,0,0,0.9)");
-  horiz.addColorStop(0.04, "rgba(0,0,0,0)");
-  horiz.addColorStop(0.96, "rgba(0,0,0,0)");
-  horiz.addColorStop(1, "rgba(0,0,0,0.9)");
+  horiz.addColorStop(0, "rgba(0,0,0,0.55)");
+  horiz.addColorStop(0.02, "rgba(0,0,0,0)");
+  horiz.addColorStop(0.98, "rgba(0,0,0,0)");
+  horiz.addColorStop(1, "rgba(0,0,0,0.55)");
   octx.fillStyle = horiz;
   octx.fillRect(0, 0, off.width, off.height);
   octx.globalCompositeOperation = "source-over";
@@ -74,17 +60,13 @@ export async function toStoryImage(
   // pozadie so siluetou oblakov
   await drawCloudScape(ctx, STORY_W, STORY_H);
 
-  // obsah rozložený rovnomerne po celej výške: hlavička, mapa, legenda
+  // celá grafika v jednom kuse (bez rezov cez texty), vycentrovaná medzi hlavičkou a pätičkou
   const scale = STORY_W / 1200;
-  const heights = BANDS.map((b) => b.sh * scale);
+  const contentH = SOURCE_CONTENT.sh * scale;
   const contentTop = 150;
   const contentBottom = STORY_H - 380;
-  const gap = (contentBottom - contentTop - heights.reduce((a, b) => a + b, 0)) / (BANDS.length - 1);
-  let y = contentTop;
-  BANDS.forEach((band, i) => {
-    drawFeatheredBand(ctx, img, band, y, heights[i]);
-    y += heights[i] + gap;
-  });
+  const dy = contentTop + Math.max(0, (contentBottom - contentTop - contentH) / 2);
+  drawFeatheredBand(ctx, img, SOURCE_CONTENT, dy, contentH);
 
   // pätička s logom a doménou
   ctx.textBaseline = "alphabetic";
