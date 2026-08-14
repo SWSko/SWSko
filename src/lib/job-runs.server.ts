@@ -1,11 +1,27 @@
 import type { SupabaseClient } from "@supabase/supabase-js";
 
+let cachedKey: { value: string; at: number } | null = null;
+
+/** Načíta tajný kľúč plánovača z databázy (s krátkou pamäťou). */
+async function loadCronKey(): Promise<string | null> {
+  if (cachedKey && Date.now() - cachedKey.at < 5 * 60_000) return cachedKey.value;
+  const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
+  const { data } = await supabaseAdmin
+    .from("cron_keys")
+    .select("key")
+    .eq("name", "default")
+    .maybeSingle();
+  const key = (data as { key?: string } | null)?.key ?? null;
+  if (key) cachedKey = { value: key, at: Date.now() };
+  return key;
+}
+
 /**
  * Overí, či požiadavka prišla od nášho plánovača (pg_cron) — porovnáva
  * tajný kľúč v hlavičke `x-cron-secret` v konštantnom čase.
  */
-function cronSecretOk(request: Request): boolean {
-  const expected = process.env["CRON_SECRET"];
+async function cronSecretOk(request: Request): Promise<boolean> {
+  const expected = process.env["CRON_SECRET"] ?? (await loadCronKey());
   if (!expected) return true; // kľúč zatiaľ nenastavený — nespôsobíme výpadok úloh
   const provided = request.headers.get("x-cron-secret") ?? "";
   const a = new TextEncoder().encode(provided);
@@ -25,7 +41,7 @@ export async function runJob(
   request: Request,
   fn: () => Promise<Record<string, unknown>>,
 ): Promise<Response> {
-  if (!cronSecretOk(request)) {
+  if (!(await cronSecretOk(request))) {
     return Response.json({ ok: false, error: "Unauthorized" }, { status: 401 });
   }
   const started = Date.now();
