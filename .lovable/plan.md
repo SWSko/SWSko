@@ -1,0 +1,52 @@
+Facebook prepojenie — dokončenie (appka SWS2)
+
+## Kde si teraz
+V Graph API Explorer máš appku **SWS2**, vybranú stránku **Severe Weather Slovakia o.z.** a tri správne oprávnenia: `pages_show_list`, `pages_read_engagement`, `pages_manage_posts`. V poli Access Token je vygenerovaný token. Zostáva už len zistiť Page ID a spraviť z tokenu trvalý.
+
+## Bezpečnostné upozornenie
+App ID a App Secret starej appky SWSko si poslal do chatu — sú prezradené. Pre appku SWS2 už App Secret nikam neposielaj; použiješ ho len sám v prehliadači v kroku 3.
+
+## Krok 1 — Zistiť Page ID
+1. V hornom riadku Exploreru nechaj `GET` a napíš do poľa: `me?fields=id,name`
+2. Stlač **Submit**.
+3. V ľavom paneli sa vypíše niečo ako:
+   `{ "id": "123456789012345", "name": "Severe Weather Slovakia o.z." }`
+4. To číslo je **Page ID** — odlož si ho.
+
+Ak by sa vypísalo tvoje meno namiesto názvu stránky, znamená to, že v poli **User or Page** nie je vybraná stránka — prepni ju a token vygeneruj znova.
+
+## Krok 2 — Overiť, či token vie publikovať
+1. Prepni metódu z `GET` na `POST`.
+2. Do poľa napíš: `me/feed`
+3. Vpravo pridaj parameter `message` s hodnotou napr. `test`.
+4. Stlač **Submit**. Ak sa vráti `{"id": "..."}`, token funguje a príspevok sa zverejnil — môžeš ho na stránke hneď zmazať.
+5. Ak sa vráti chyba o oprávneniach, treba vygenerovať token znova s tromi oprávneniami.
+
+## Krok 3 — Spraviť z tokenu trvalý
+Token z Exploreru platí len pár hodín. Postup:
+1. V Meta for Developers otvor **SWS2 → App Settings → Basic** a skopíruj **App ID** a **App Secret**.
+2. V prehliadači otvor (dosaď svoje hodnoty):
+   `https://graph.facebook.com/v22.0/oauth/access_token?grant_type=fb_exchange_token&client_id=APP_ID&client_secret=APP_SECRET&fb_exchange_token=TOKEN_Z_EXPLORERU`
+3. Dostaneš dlhodobý token (60 dní).
+4. Ním zavolaj: `https://graph.facebook.com/v22.0/me/accounts?access_token=DLHODOBY_TOKEN`
+5. V odpovedi nájdi stránku Severe Weather Slovakia a pri nej pole `access_token` — **toto je trvalý Page token**, ten použijeme.
+
+## Krok 4 — Uloženie do aplikácie
+Otvorím ti bezpečný formulár, kam vložíš:
+- `FB_PAGE_ID` — číslo z kroku 1
+- `FB_PAGE_ACCESS_TOKEN` — trvalý Page token z kroku 3
+
+Tieto hodnoty už neposielaj do chatu, formulár ich uloží priamo zašifrované.
+
+## Krok 5 — Čo doplním v kóde
+1. **Tlačidlo „Otestovať prepojenie“** v `/admin/suhrn` — overí token cez Graph API a zobrazí názov prepojenej stránky, bez publikovania.
+2. **Serverová funkcia** `testFacebookConnection` v `facebook.functions.ts` + helper v `facebook.server.ts`.
+3. **Aktualizovaná nápoveda** v admin UI — nahradí zastaraný postup týmto návodom vrátane správnych oprávnení.
+4. **Zrozumiteľné chybové hlášky** — pri expirovanom tokene sa zobrazí „Token vypršal, vygeneruj nový podľa návodu“ namiesto surovej chyby z Facebooku.
+5. **Zápis chýb do `job_runs`** pri nočnom automatickom zverejnení, aby sa dalo dohľadať, prečo príspevok prípadne nevyšiel.
+
+## Krok 6 — Ostrý test
+Vygenerujeme denný súhrn so zapnutým prepínačom „Zverejniť na Facebook“ a skontrolujeme, či sa príspevok objavil na stránke aj či sa uložilo `fb_post_id`.
+
+## Ak by krok 3 zlyhal
+Meta niekedy pri neoverených appkách blokuje výmenu tokenu. V tom prípade pridám do adminu tlačidlo „Zdieľať na Facebook“, ktoré otvorí bežný FB dialóg s predvyplneným odkazom — zverejníš jedným klikom ručne, bez tokenov.
