@@ -1,0 +1,48 @@
+import { createServerFn } from "@tanstack/react-start";
+import { z } from "zod";
+import { getFacebookCredentials, publishArticleToFacebook } from "./facebook.server";
+
+export const getFacebookStatus = createServerFn({ method: "GET" }).handler(async () => {
+  const { pageId, pageAccessToken } = getFacebookCredentials();
+  return {
+    configured: Boolean(pageId && pageAccessToken),
+    pageId: pageId ?? null,
+  };
+});
+
+export const publishToFacebook = createServerFn({ method: "POST" })
+  .inputValidator((input) =>
+    z
+      .object({
+        articleId: z.string().uuid(),
+        slug: z.string().min(1),
+        title: z.string().min(1),
+        message: z.string().min(1),
+        origin: z.string().url().optional(),
+      })
+      .parse(input),
+  )
+  .handler(async ({ data }) => {
+    const { pageId, pageAccessToken } = getFacebookCredentials();
+    if (!pageId || !pageAccessToken) {
+      return { ok: false, error: "Facebook credentials nie sú nastavené." } as const;
+    }
+
+    const link = `${(data.origin ?? "https://swsko.sk").replace(/\/$/, "")}/aktuality/${data.slug}`;
+    const result = await publishArticleToFacebook({
+      pageId,
+      pageAccessToken,
+      title: data.title,
+      message: data.message,
+      link,
+    });
+
+    if (!result.ok) {
+      return { ok: false, error: result.error } as const;
+    }
+
+    const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
+    await supabaseAdmin.from("articles").update({ fb_post_id: result.postId }).eq("id", data.articleId);
+
+    return { ok: true, postId: result.postId } as const;
+  });
