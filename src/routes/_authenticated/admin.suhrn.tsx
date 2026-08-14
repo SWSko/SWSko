@@ -37,7 +37,7 @@ function formatDate(iso: string | null) {
 function DailySummaryAdmin() {
   const queryClient = useQueryClient();
   const generate = useServerFn(generateDailySummaryFn);
-  const publishArticle = useServerFn(publishToFacebook);
+  const publishArticle = useServerFn(publishToFacebookFn);
   const [loading, setLoading] = useState(false);
   const [publishToFacebook, setPublishToFacebook] = useState(true);
   const [result, setResult] = useState<{
