@@ -9,7 +9,7 @@ export const Route = createFileRoute("/api/public/hooks/wind-poll")({
   server: {
     handlers: {
       POST: async ({ request }) => {
-        return runJob("wind-poll", async () => {
+        return runJob("wind-poll", request, async () => {
           const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
           const { detectWind } = await import("@/lib/wind.server");
           const result = await detectWind(supabaseAdmin, new URL(request.url).origin);

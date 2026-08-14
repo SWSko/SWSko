@@ -6,8 +6,8 @@ import { runJob } from "@/lib/job-runs.server";
 export const Route = createFileRoute("/api/public/hooks/daily-summary")({
   server: {
     handlers: {
-      POST: async () => {
-        return runJob("daily-summary", async () => {
+      POST: async ({ request }) => {
+        return runJob("daily-summary", request, async () => {
           const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
           const { generateDailySummary } = await import("@/lib/daily-summary.server");
           return generateDailySummary(supabaseAdmin, 0, {

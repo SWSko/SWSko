@@ -6,7 +6,7 @@ export const Route = createFileRoute("/api/public/hooks/station-extremes-backfil
   server: {
     handlers: {
       POST: async ({ request }) => {
-        return runJob("station-extremes-backfill", async () => {
+        return runJob("station-extremes-backfill", request, async () => {
           let day: string | null = null;
           try {
             const body = (await request.json()) as { day?: string };

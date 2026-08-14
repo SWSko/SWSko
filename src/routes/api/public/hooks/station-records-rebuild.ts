@@ -5,8 +5,8 @@ import { runJob } from "@/lib/job-runs.server";
 export const Route = createFileRoute("/api/public/hooks/station-records-rebuild")({
   server: {
     handlers: {
-      POST: async () => {
-        return runJob("station-records-rebuild", async () => {
+      POST: async ({ request }) => {
+        return runJob("station-records-rebuild", request, async () => {
           const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
           const { rebuildStationRecords } = await import("@/lib/station-records.server");
           const result = await rebuildStationRecords(supabaseAdmin);

@@ -5,8 +5,8 @@ import { runJob } from "@/lib/job-runs.server";
 export const Route = createFileRoute("/api/public/hooks/temp-extremes-backfill")({
   server: {
     handlers: {
-      POST: async () => {
-        return runJob("temp-extremes-backfill", async () => {
+      POST: async ({ request }) => {
+        return runJob("temp-extremes-backfill", request, async () => {
           const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
           const { backfillDailyExtremes } = await import("@/lib/temp-extremes-backfill.server");
           const result = await backfillDailyExtremes(supabaseAdmin);

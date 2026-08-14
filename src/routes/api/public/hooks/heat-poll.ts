@@ -6,7 +6,7 @@ export const Route = createFileRoute("/api/public/hooks/heat-poll")({
   server: {
     handlers: {
       POST: async ({ request }) => {
-        return runJob("heat-poll", async () => {
+        return runJob("heat-poll", request, async () => {
           const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
           const { detectHeat } = await import("@/lib/heat.server");
           const result = await detectHeat(supabaseAdmin, new URL(request.url).origin);
