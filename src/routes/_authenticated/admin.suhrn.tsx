@@ -189,6 +189,27 @@ function DailySummaryAdmin() {
               </div>
             </div>
             <div className="flex items-center gap-2">
+              {!a.fb_post_id && fbStatusQuery.data?.configured && (
+                <Button
+                  variant="outline"
+                  size="sm"
+                  onClick={() =>
+                    handlePublishArticle({
+                      id: a.id,
+                      title: a.title,
+                      slug: a.slug,
+                      perex: a.perex,
+                    })
+                  }
+                  disabled={publishingId === a.id}
+                >
+                  {publishingId === a.id && (
+                    <Loader2Icon className="mr-2 h-4 w-4 animate-spin" />
+                  )}
+                  <FacebookIcon className="mr-1 h-4 w-4 text-blue-500" />
+                  Zdieľať
+                </Button>
+              )}
               <Link
                 to="/aktuality/$slug"
                 params={{ slug: a.slug }}
@@ -198,6 +219,7 @@ function DailySummaryAdmin() {
                 Zobraziť
               </Link>
             </div>
+
           </div>
         ))}
       </div>
