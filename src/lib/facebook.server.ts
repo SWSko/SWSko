@@ -28,13 +28,39 @@ export type FacebookConnectionTest =
   | { ok: true; pageId: string; pageName: string }
   | { ok: false; error: string };
 
+/**
+ * Zistí skutočné Page ID priamo z tokenu. Ak je v nastaveniach uložené
+ * nesprávne ID (napr. App ID), použije sa ID stránky, ku ktorej token patrí.
+ */
+export async function resolveFacebookPageId(
+  pageAccessToken: string,
+  configuredPageId: string,
+): Promise<string> {
+  try {
+    const url = new URL(`https://graph.facebook.com/${FB_API_VERSION}/debug_token`);
+    url.searchParams.set("input_token", pageAccessToken);
+    url.searchParams.set("access_token", pageAccessToken);
+    const res = await fetch(url.toString(), { headers: { Accept: "application/json" } });
+    const json = (await res.json()) as {
+      data?: { type?: string; profile_id?: string };
+    };
+    if (json.data?.type === "PAGE" && json.data.profile_id) {
+      return json.data.profile_id;
+    }
+  } catch {
+    // ticho — použijeme nastavené ID
+  }
+  return configuredPageId;
+}
+
 /** Overí token bez publikovania — načíta názov prepojenej stránky. */
 export async function testFacebookConnection(params: {
   pageId: string;
   pageAccessToken: string;
 }): Promise<FacebookConnectionTest> {
+  const pageId = await resolveFacebookPageId(params.pageAccessToken, params.pageId);
   const url = new URL(
-    `https://graph.facebook.com/${FB_API_VERSION}/${encodeURIComponent(params.pageId)}`,
+    `https://graph.facebook.com/${FB_API_VERSION}/${encodeURIComponent(pageId)}`,
   );
   url.searchParams.set("fields", "id,name");
   url.searchParams.set("access_token", params.pageAccessToken);
@@ -71,8 +97,9 @@ export async function publishArticleToFacebook(params: {
   message: string;
   link: string;
 }): Promise<FacebookPublishResult> {
+  const pageId = await resolveFacebookPageId(params.pageAccessToken, params.pageId);
   const url = new URL(
-    `https://graph.facebook.com/${FB_API_VERSION}/${encodeURIComponent(params.pageId)}/feed`,
+    `https://graph.facebook.com/${FB_API_VERSION}/${encodeURIComponent(pageId)}/feed`,
   );
   url.searchParams.set("access_token", params.pageAccessToken);
   url.searchParams.set("message", `${params.title}\n\n${params.message}`);
