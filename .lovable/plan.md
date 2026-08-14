@@ -40,12 +40,8 @@ Token z Exploreru platí len pár hodín. Postup:
 ### Prečo prišla chyba „nonexisting field (accounts)“
 Tvoj token je **Page token** (v Exploreri máš v poli *User or Page* vybranú stránku). Zoznam `/me/accounts` existuje len pre používateľský token — na stránke také pole nie je. Chyba teda neznamená problém s právami: znamená, že Page token už máš a krok s `/me/accounts` preskočíš.
 
-## Krok 4 — Uloženie do aplikácie
-Otvorím ti bezpečný formulár, kam vložíš:
-- `FB_PAGE_ID` — číslo z kroku 1
-- `FB_PAGE_ACCESS_TOKEN` — trvalý Page token z kroku 3
-
-Tieto hodnoty už neposielaj do chatu, formulár ich uloží priamo zašifrované.
+## Krok 4 — Uloženie do aplikácie (HOTOVO)
+`FB_PAGE_ID` aj `FB_PAGE_ACCESS_TOKEN` sú uložené zašifrované v projekte. Ak by token neskôr vypršal, prepíšeme ho cez ten istý bezpečný formulár.
 
 ## Krok 5 — Čo doplním v kóde
 1. **Tlačidlo „Otestovať prepojenie“** v `/admin/suhrn` — overí token cez Graph API a zobrazí názov prepojenej stránky, bez publikovania.
