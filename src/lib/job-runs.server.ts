@@ -21,7 +21,7 @@ async function loadCronKey(): Promise<string | null> {
  * tajný kľúč v hlavičke `x-cron-secret` v konštantnom čase.
  */
 async function cronSecretOk(request: Request): Promise<boolean> {
-  const expected = process.env["CRON_SECRET"] ?? (await loadCronKey());
+  const expected = await loadCronKey();
   if (!expected) return true; // kľúč zatiaľ nenastavený — nespôsobíme výpadok úloh
   const provided = request.headers.get("x-cron-secret") ?? "";
   const a = new TextEncoder().encode(provided);
