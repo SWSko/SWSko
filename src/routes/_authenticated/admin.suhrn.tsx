@@ -5,6 +5,7 @@ import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { generateDailySummaryFn, getDailySummaryArticlesFn } from "@/lib/daily-summary.functions";
 import {
   getFacebookStatus,
+  publishDailyMaxFn,
   publishToFacebook as publishToFacebookFn,
   testFacebookConnectionFn,
 } from "@/lib/facebook.functions";
@@ -15,6 +16,7 @@ import {
   FacebookIcon,
   NewspaperIcon,
   ExternalLinkIcon,
+  ThermometerSunIcon,
 } from "lucide-react";
 
 
@@ -43,8 +45,10 @@ function DailySummaryAdmin() {
   const generate = useServerFn(generateDailySummaryFn);
   const publishArticle = useServerFn(publishToFacebookFn);
   const testConnection = useServerFn(testFacebookConnectionFn);
+  const publishDailyMax = useServerFn(publishDailyMaxFn);
   const [loading, setLoading] = useState(false);
   const [testing, setTesting] = useState(false);
+  const [postingMax, setPostingMax] = useState(false);
   const [publishToFacebook, setPublishToFacebook] = useState(true);
   const [result, setResult] = useState<{
     type: "success" | "info" | "error";
@@ -110,6 +114,38 @@ function DailySummaryAdmin() {
 
 
   async function handlePublishArticle(article: {
+    id: string;
+    title: string;
+    slug: string;
+    perex: string | null;
+  }) {
+    return handlePublishArticleInner(article);
+  }
+
+  async function handleDailyMax() {
+    setPostingMax(true);
+    setResult(null);
+    try {
+      const res = await publishDailyMax();
+      if (res.ok) {
+        setResult({
+          type: "success",
+          message: `Denné maximá boli zverejnené na Facebook (${res.stations} staníc, ID ${res.postId}).`,
+        });
+      } else {
+        setResult({ type: "error", message: res.error });
+      }
+    } catch (err) {
+      setResult({
+        type: "error",
+        message: err instanceof Error ? err.message : "Neznáma chyba",
+      });
+    } finally {
+      setPostingMax(false);
+    }
+  }
+
+  async function handlePublishArticleInner(article: {
     id: string;
     title: string;
     slug: string;
