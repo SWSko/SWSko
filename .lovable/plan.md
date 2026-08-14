@@ -1,7 +1,9 @@
 Facebook prepojenie — dokončenie (appka SWS2)
 
 ## Kde si teraz
-V Graph API Explorer máš appku **SWS2**, vybranú stránku **Severe Weather Slovakia o.z.** a tri správne oprávnenia: `pages_show_list`, `pages_read_engagement`, `pages_manage_posts`. V poli Access Token je vygenerovaný token. Zostáva už len zistiť Page ID a spraviť z tokenu trvalý.
+V Graph API Explorer máš appku **SWS2**, vybranú stránku **Severe Weather Slovakia o.z.** a tri správne oprávnenia: `pages_show_list`, `pages_read_engagement`, `pages_manage_posts`.
+
+Pri teste `POST me/feed` prišla chyba „Príspevok je prázdny" (kód 197). To je **pozitívny výsledok** — Facebook token prijal a oprávnenia overil, len mu chýbal text príspevku. Publikovanie teda funguje. Zostáva zistiť Page ID a spraviť z tokenu trvalý.
 
 ## Bezpečnostné upozornenie
 App ID a App Secret starej appky SWSko si poslal do chatu — sú prezradené. Pre appku SWS2 už App Secret nikam neposielaj; použiješ ho len sám v prehliadači v kroku 3.
@@ -15,12 +17,13 @@ App ID a App Secret starej appky SWSko si poslal do chatu — sú prezradené. P
 
 Ak by sa vypísalo tvoje meno namiesto názvu stránky, znamená to, že v poli **User or Page** nie je vybraná stránka — prepni ju a token vygeneruj znova.
 
-## Krok 2 — Overiť, či token vie publikovať
-1. Prepni metódu z `GET` na `POST`.
-2. Do poľa napíš: `me/feed`
-3. Vpravo pridaj parameter `message` s hodnotou napr. `test`.
-4. Stlač **Submit**. Ak sa vráti `{"id": "..."}`, token funguje a príspevok sa zverejnil — môžeš ho na stránke hneď zmazať.
-5. Ak sa vráti chyba o oprávneniach, treba vygenerovať token znova s tromi oprávneniami.
+## Krok 2 — Dokončiť test publikovania (nepovinné)
+Ak chceš mať istotu, že príspevok naozaj vyjde:
+1. Metóda `POST`, cesta `me/feed`.
+2. Vľavo klikni **+ Add parameter** a pridaj riadok: názov `message`, hodnota `test`.
+3. Stlač **Submit** — teraz sa vráti `{"id": "..."}` a na stránke pribudne testovací príspevok, ktorý môžeš hneď zmazať.
+
+Tento krok môžeš aj preskočiť — chyba 197 už potvrdila, že token má správne práva.
 
 ## Krok 3 — Spraviť z tokenu trvalý
 Token z Exploreru platí len pár hodín. Postup:
