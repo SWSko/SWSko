@@ -113,15 +113,6 @@ function DailySummaryAdmin() {
   }
 
 
-  async function handlePublishArticle(article: {
-    id: string;
-    title: string;
-    slug: string;
-    perex: string | null;
-  }) {
-    return handlePublishArticleInner(article);
-  }
-
   async function handleDailyMax() {
     setPostingMax(true);
     setResult(null);
@@ -145,7 +136,7 @@ function DailySummaryAdmin() {
     }
   }
 
-  async function handlePublishArticleInner(article: {
+  async function handlePublishArticle(article: {
     id: string;
     title: string;
     slug: string;
