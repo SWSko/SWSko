@@ -132,8 +132,9 @@ function DailySummaryAdmin() {
               <div className="text-sm text-muted-foreground">
                 {fbStatusQuery.data?.configured
                   ? `Facebook stránka je prepojená (Page ID ${fbStatusQuery.data.pageId}).`
-                  : "Facebook credentials zatiaľ nie sú nastavené."}
+                  : "Facebook zatiaľ nie je prepojený — súhrn sa vytvorí, ale nezverejní sa na FB."}
               </div>
+
             </div>
           </div>
           <div className="flex items-center gap-4">
