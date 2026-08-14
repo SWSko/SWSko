@@ -302,6 +302,13 @@ export async function generateDailySummary(
     } else {
       fbError = "Facebook credentials nie sú nastavené.";
     }
+
+    await supabase.from("job_runs").insert({
+      job: "daily-summary-facebook",
+      ok: Boolean(fbPostId),
+      error: fbError ?? null,
+      detail: { articleId, slug, day, fbPostId: fbPostId ?? null },
+    });
   }
 
   return { created: true, day, slug, id: articleId, fbPostId, fbError };

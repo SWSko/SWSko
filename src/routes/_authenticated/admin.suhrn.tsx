@@ -3,7 +3,11 @@ import { useServerFn } from "@tanstack/react-start";
 import { useState } from "react";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { generateDailySummaryFn, getDailySummaryArticlesFn } from "@/lib/daily-summary.functions";
-import { getFacebookStatus, publishToFacebook as publishToFacebookFn } from "@/lib/facebook.functions";
+import {
+  getFacebookStatus,
+  publishToFacebook as publishToFacebookFn,
+  testFacebookConnectionFn,
+} from "@/lib/facebook.functions";
 import { Button } from "@/components/ui/button";
 import { Switch } from "@/components/ui/switch";
 import {
@@ -38,7 +42,9 @@ function DailySummaryAdmin() {
   const queryClient = useQueryClient();
   const generate = useServerFn(generateDailySummaryFn);
   const publishArticle = useServerFn(publishToFacebookFn);
+  const testConnection = useServerFn(testFacebookConnectionFn);
   const [loading, setLoading] = useState(false);
+  const [testing, setTesting] = useState(false);
   const [publishToFacebook, setPublishToFacebook] = useState(true);
   const [result, setResult] = useState<{
     type: "success" | "info" | "error";
@@ -78,6 +84,30 @@ function DailySummaryAdmin() {
       setLoading(false);
     }
   }
+
+  async function handleTestConnection() {
+    setTesting(true);
+    setResult(null);
+    try {
+      const res = await testConnection();
+      if (res.ok) {
+        setResult({
+          type: "success",
+          message: `Prepojenie funguje — stránka „${res.pageName}“ (ID ${res.pageId}).`,
+        });
+      } else {
+        setResult({ type: "error", message: res.error });
+      }
+    } catch (err) {
+      setResult({
+        type: "error",
+        message: err instanceof Error ? err.message : "Neznáma chyba",
+      });
+    } finally {
+      setTesting(false);
+    }
+  }
+
 
   async function handlePublishArticle(article: {
     id: string;
@@ -153,6 +183,10 @@ function DailySummaryAdmin() {
               {loading && <Loader2Icon className="mr-2 h-4 w-4 animate-spin" />}
               Vygenerovať
             </Button>
+            <Button variant="outline" onClick={handleTestConnection} disabled={testing}>
+              {testing && <Loader2Icon className="mr-2 h-4 w-4 animate-spin" />}
+              Otestovať prepojenie
+            </Button>
 
           </div>
         </div>
@@ -171,30 +205,40 @@ function DailySummaryAdmin() {
           </div>
         )}
 
-        {fbStatusQuery.data && !fbStatusQuery.data.configured && (
-          <div className="mt-4 rounded-lg border border-amber-500/30 bg-amber-500/10 px-4 py-3 text-sm text-amber-200">
-            <p className="font-medium">Ako prepojiť Facebook</p>
-            <ol className="mt-2 list-decimal space-y-1 pl-5 text-xs text-amber-200/80">
-              <li>
-                Otvor{" "}
-                <a
-                  href="https://developers.facebook.com/tools/explorer/"
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  className="underline"
-                >
-                  Graph API Explorer
-                </a>{" "}
-                a vyber svoju aplikáciu (alebo vytvor novú).
-              </li>
-              <li>V pravom paneli klikni na <strong>Meta Business &rarr; Page Access Token</strong> a vyber stránku <strong>Severe Weather Slovakia</strong>.</li>
-              <li>Zkopíruj vygenerovaný token a ID stránky (napr. <code>123456789012345</code>).</li>
-              <li>
-                Vlož ich ako secrets <code>FB_PAGE_ID</code> a <code>FB_PAGE_ACCESS_TOKEN</code> a znova publikuj aplikáciu.
-              </li>
-            </ol>
-          </div>
-        )}
+        <div className="mt-4 rounded-lg border border-border/60 bg-muted/30 px-4 py-3 text-sm text-muted-foreground">
+          <p className="font-medium text-foreground">Ako obnoviť prepojenie s Facebookom</p>
+          <ol className="mt-2 list-decimal space-y-1 pl-5 text-xs">
+            <li>
+              Otvor{" "}
+              <a
+                href="https://developers.facebook.com/tools/explorer/"
+                target="_blank"
+                rel="noopener noreferrer"
+                className="underline"
+              >
+                Graph API Explorer
+              </a>{" "}
+              a vyber aplikáciu <strong>SWS2</strong>.
+            </li>
+            <li>
+              V poli <strong>User or Page</strong> vyber stránku <strong>Severe Weather Slovakia o.z.</strong> a
+              pridaj oprávnenia <code>pages_show_list</code>, <code>pages_read_engagement</code>,{" "}
+              <code>pages_manage_posts</code>.
+            </li>
+            <li>
+              Zisti Page ID cez <code>GET me?fields=id,name</code>.
+            </li>
+            <li>
+              Token predĺž na 60 dní cez{" "}
+              <code>/oauth/access_token?grant_type=fb_exchange_token</code> s App ID a App Secret. Ak
+              vrátený token pri <code>me?fields=id,name</code> ukáže názov stránky, je to už Page token.
+            </li>
+            <li>
+              Nové hodnoty ulož ako <code>FB_PAGE_ID</code> a <code>FB_PAGE_ACCESS_TOKEN</code> — potom
+              klikni <strong>Otestovať prepojenie</strong>.
+            </li>
+          </ol>
+        </div>
       </div>
 
 
