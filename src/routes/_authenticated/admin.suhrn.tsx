@@ -143,13 +143,16 @@ function DailySummaryAdmin() {
               <Switch
                 checked={publishToFacebook}
                 onCheckedChange={setPublishToFacebook}
-                disabled={loading || !fbStatusQuery.data?.configured}
+                disabled={
+                  loading || !fbStatusQuery.data?.configured || fbStatusQuery.isLoading
+                }
               />
             </label>
             <Button onClick={handleGenerate} disabled={loading}>
               {loading && <Loader2Icon className="mr-2 h-4 w-4 animate-spin" />}
               Vygenerovať
             </Button>
+
           </div>
         </div>
 
