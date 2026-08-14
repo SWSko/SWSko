@@ -223,7 +223,8 @@ export async function generateDailySummary(
       `Najsilnejší nameraný náraz vetra dosiahol ${toKmh(topGust.value)} km/h (${topGust.name}).`,
     );
   }
-  if (topRain && topRain.value > 0) {
+  // Hodnoty pod 1 mm sú zvyčajne šum senzora (rosa, kondenzácia) — nepovažujeme ich za dážď.
+  if (topRain && topRain.value >= 1) {
     windRain.push(`Najvyšší úhrn zrážok ${topRain.value.toFixed(1)} mm hlásila stanica ${topRain.name}.`);
   }
   if (windRain.length) paragraphs.push(windRain.join(" "));
