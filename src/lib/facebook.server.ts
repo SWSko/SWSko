@@ -6,6 +6,64 @@ export type FacebookPublishResult =
   | { ok: true; postId: string }
   | { ok: false; error: string };
 
+/** Prekladá surové chyby z Graph API do zrozumiteľných hlášok. */
+export function friendlyFacebookError(raw: string, code?: number): string {
+  const t = raw.toLowerCase();
+  if (code === 190 || t.includes("session has expired") || t.includes("access token")) {
+    return "Facebook token vypršal alebo je neplatný — vygeneruj nový podľa návodu a ulož ho znova.";
+  }
+  if (code === 200 || t.includes("permission")) {
+    return "Aplikácii chýbajú oprávnenia (pages_manage_posts, pages_read_engagement, pages_show_list).";
+  }
+  if (code === 100 && t.includes("nonexisting field")) {
+    return "Nesprávne Page ID alebo typ tokenu — skontroluj, že ide o Page token pre správnu stránku.";
+  }
+  if (code === 197) {
+    return "Facebook odmietol prázdny príspevok — chýba text správy.";
+  }
+  return raw;
+}
+
+export type FacebookConnectionTest =
+  | { ok: true; pageId: string; pageName: string }
+  | { ok: false; error: string };
+
+/** Overí token bez publikovania — načíta názov prepojenej stránky. */
+export async function testFacebookConnection(params: {
+  pageId: string;
+  pageAccessToken: string;
+}): Promise<FacebookConnectionTest> {
+  const url = new URL(
+    `https://graph.facebook.com/${FB_API_VERSION}/${encodeURIComponent(params.pageId)}`,
+  );
+  url.searchParams.set("fields", "id,name");
+  url.searchParams.set("access_token", params.pageAccessToken);
+
+  try {
+    const res = await fetch(url.toString(), { headers: { Accept: "application/json" } });
+    const json = (await res.json()) as {
+      id?: string;
+      name?: string;
+      error?: { message: string; code?: number };
+    };
+    if (!res.ok || json.error) {
+      return {
+        ok: false,
+        error: friendlyFacebookError(json.error?.message ?? `HTTP ${res.status}`, json.error?.code),
+      };
+    }
+    if (!json.id || !json.name) {
+      return { ok: false, error: "Facebook nevrátil údaje o stránke." };
+    }
+    return { ok: true, pageId: json.id, pageName: json.name };
+  } catch (err) {
+    return {
+      ok: false,
+      error: err instanceof Error ? err.message : "Nepodarilo sa spojiť s Facebookom.",
+    };
+  }
+}
+
 export async function publishArticleToFacebook(params: {
   pageId: string;
   pageAccessToken: string;
@@ -25,9 +83,15 @@ export async function publishArticleToFacebook(params: {
     headers: { Accept: "application/json" },
   });
 
-  const json = (await res.json()) as { id?: string; error?: { message: string } };
-  if (!res.ok) {
-    return { ok: false, error: json.error?.message ?? `HTTP ${res.status}` };
+  const json = (await res.json()) as {
+    id?: string;
+    error?: { message: string; code?: number };
+  };
+  if (!res.ok || json.error) {
+    return {
+      ok: false,
+      error: friendlyFacebookError(json.error?.message ?? `HTTP ${res.status}`, json.error?.code),
+    };
   }
   if (!json.id || typeof json.id !== "string") {
     return { ok: false, error: "Facebook nevrátil ID príspevku." };
