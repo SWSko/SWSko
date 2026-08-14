@@ -11,8 +11,8 @@ import {
   FacebookIcon,
   NewspaperIcon,
   ExternalLinkIcon,
-  ShareIcon,
 } from "lucide-react";
+
 
 
 export const Route = createFileRoute("/_authenticated/admin/suhrn")({
