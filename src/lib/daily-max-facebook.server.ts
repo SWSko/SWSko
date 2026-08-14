@@ -24,11 +24,14 @@ export type DailyMaxPostResult = {
  * Vygeneruje grafiku denných maxím a uverejní ju ako príspevok s fotkou na FB.
  * `force` preskočí kontrolu duplicity (ručné spustenie z adminu).
  */
-export async function publishDailyMaxToFacebook(options: {
+export async function publishTempWindowToFacebook(options: {
   origin: string;
   force?: boolean;
+  mode?: "day" | "night";
 }): Promise<DailyMaxPostResult> {
-  const { origin, force = false } = options;
+  const { origin, force = false, mode = "day" } = options;
+  const night = mode === "night";
+  const job = night ? "night-min-facebook" : "daily-max-facebook";
   const day = localDayIso();
   const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
 
@@ -36,7 +39,7 @@ export async function publishDailyMaxToFacebook(options: {
     const { data: previous } = await supabaseAdmin
       .from("job_runs")
       .select("id, detail")
-      .eq("job", "daily-max-facebook")
+      .eq("job", job)
       .eq("ok", true)
       .order("created_at", { ascending: false })
       .limit(5);
@@ -47,7 +50,7 @@ export async function publishDailyMaxToFacebook(options: {
     if (already) return { posted: false, day, stations: 0, reason: "already-posted" };
   }
 
-  const data = await computeTempWindowExtremes("day");
+  const data = await computeTempWindowExtremes(mode);
   if (!data.stations.length) {
     return { posted: false, day, stations: 0, reason: "no-data" };
   }
@@ -60,22 +63,42 @@ export async function publishDailyMaxToFacebook(options: {
   const png = await renderTempWindowPng(data, origin);
   const warmest = data.stations[0]!;
   const coldest = data.stations[data.stations.length - 1]!;
-  const caption =
-    `🌡️ Denné maximá — ${longDate(day)}\n\n` +
-    `Najvyššiu teplotu ${warmest.temp.toFixed(1)} °C namerali v stanici ${warmest.name}. ` +
-    `Najnižšie denné maximum ${coldest.temp.toFixed(1)} °C hlásila stanica ${coldest.name}. ` +
-    `Do prehľadu sme zahrnuli ${data.stations.length} staníc s meraniami počas celého dňa.\n\n` +
-    `Kompletné teploty a mapy nájdete na ${origin.replace(/\/$/, "")}/pocasie\n\n` +
-    `#pocasie #Slovensko #teploty #SHMU`;
+  const caption = night
+    ? `🌙 Nočné minimá — ${longDate(day)}\n\n` +
+      `Najnižšiu teplotu ${coldest.temp.toFixed(1)} °C namerali v stanici ${coldest.name}. ` +
+      `Najvyššie nočné minimum ${warmest.temp.toFixed(1)} °C hlásila stanica ${warmest.name}. ` +
+      `Do prehľadu sme zahrnuli ${data.stations.length} staníc s meraniami počas celej noci.\n\n` +
+      `Kompletné teploty a mapy nájdete na ${origin.replace(/\/$/, "")}/pocasie\n\n` +
+      `#pocasie #Slovensko #teploty #SHMU`
+    : `🌡️ Denné maximá — ${longDate(day)}\n\n` +
+      `Najvyššiu teplotu ${warmest.temp.toFixed(1)} °C namerali v stanici ${warmest.name}. ` +
+      `Najnižšie denné maximum ${coldest.temp.toFixed(1)} °C hlásila stanica ${coldest.name}. ` +
+      `Do prehľadu sme zahrnuli ${data.stations.length} staníc s meraniami počas celého dňa.\n\n` +
+      `Kompletné teploty a mapy nájdete na ${origin.replace(/\/$/, "")}/pocasie\n\n` +
+      `#pocasie #Slovensko #teploty #SHMU`;
 
   const result = await publishPhotoToFacebook({
     pageId,
     pageAccessToken,
     png,
     caption,
-    filename: `sws-denne-maxima-${day}.png`,
+    filename: `sws-${night ? "nocne-minima" : "denne-maxima"}-${day}.png`,
   });
   if (!result.ok) throw new Error(result.error);
 
   return { posted: true, day, stations: data.stations.length, postId: result.postId };
+}
+
+export function publishDailyMaxToFacebook(options: {
+  origin: string;
+  force?: boolean;
+}): Promise<DailyMaxPostResult> {
+  return publishTempWindowToFacebook({ ...options, mode: "day" });
+}
+
+export function publishNightMinToFacebook(options: {
+  origin: string;
+  force?: boolean;
+}): Promise<DailyMaxPostResult> {
+  return publishTempWindowToFacebook({ ...options, mode: "night" });
 }
