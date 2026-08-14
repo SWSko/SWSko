@@ -1,5 +1,12 @@
 import { createFileRoute, Link } from "@tanstack/react-router";
-import { RadioIcon, CloudSunIcon, NewspaperIcon, BookOpenIcon, BarChart3Icon } from "lucide-react";
+import {
+  RadioIcon,
+  CloudSunIcon,
+  NewspaperIcon,
+  BookOpenIcon,
+  BarChart3Icon,
+  CalendarSyncIcon,
+} from "lucide-react";
 
 export const Route = createFileRoute("/_authenticated/admin/")({
   component: AdminHome,
@@ -29,6 +36,12 @@ const SECTIONS = [
   },
   { to: "/admin/articles", label: "Aktuality", desc: "Články a novinky", icon: NewspaperIcon },
   {
+    to: "/admin/suhrn",
+    label: "Denný súhrn",
+    desc: "Automatické a manuálne generovanie súhrnu dňa",
+    icon: CalendarSyncIcon,
+  },
+  {
     to: "/admin/encyklopedia",
     label: "SWSkopédia",
     desc: "Encyklopedické heslá",
@@ -41,6 +54,7 @@ const SECTIONS = [
     icon: BarChart3Icon,
   },
 ] as const;
+
 
 function AdminHome() {
   return (

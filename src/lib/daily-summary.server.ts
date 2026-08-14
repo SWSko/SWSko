@@ -1,5 +1,7 @@
 import type { SupabaseClient } from "@supabase/supabase-js";
 import { toKmh } from "./wind-constants";
+import { getFacebookCredentials, publishArticleToFacebook } from "./facebook.server";
+
 
 /** Kategória „pocasie“ – sem sa ukladajú automatické denné súhrny. */
 const CATEGORY_SLUG = "pocasie";
@@ -51,7 +53,22 @@ function hlaseniaWord(n: number): string {
 
 export type DailySummaryResult =
   | { created: false; reason: string; day: string }
-  | { created: true; day: string; slug: string; id: string };
+  | {
+      created: true;
+      day: string;
+      slug: string;
+      id: string;
+      fbPostId?: string;
+      fbError?: string;
+    };
+
+export type DailySummaryOptions = {
+  /** Publish the generated article to the configured Facebook page. */
+  publishToFacebook?: boolean;
+  /** Site origin used for shared links. Defaults to https://swsko.sk. */
+  origin?: string;
+};
+
 
 /**
  * Vygeneruje textový súhrn dňa (teplotné extrémy, hlásenia, vietor, zrážky)
@@ -61,13 +78,15 @@ export type DailySummaryResult =
 export async function generateDailySummary(
   supabase: SupabaseClient,
   dayOffset = 0,
+  options: DailySummaryOptions = {},
 ): Promise<DailySummaryResult> {
+  const { publishToFacebook = false, origin = "https://swsko.sk" } = options;
   const day = skDayIso(dayOffset);
   const slug = `suhrn-pocasia-${day}`;
 
   const { data: existing } = await supabase
     .from("articles")
-    .select("id")
+    .select("id, fb_post_id")
     .eq("slug", slug)
     .maybeSingle();
   if (existing) return { created: false, reason: "already-exists", day };
@@ -75,6 +94,7 @@ export async function generateDailySummary(
   // hranice dňa v slovenskom čase (SR je UTC+1/+2 – použijeme offset z Date)
   const dayStart = new Date(`${day}T00:00:00+02:00`);
   const dayEnd = new Date(dayStart.getTime() + 86_400_000);
+
 
   const [extremesRes, liveReportsRes, archivedReportsRes, historyRes] = await Promise.all([
     supabase.from("daily_temp_extremes").select("*").eq("day", day).maybeSingle(),
@@ -258,5 +278,32 @@ export async function generateDailySummary(
     .single();
   if (error) throw new Error(error.message);
 
-  return { created: true, day, slug, id: (inserted as { id: string }).id };
+  const articleId = (inserted as { id: string }).id;
+  let fbPostId: string | undefined;
+  let fbError: string | undefined;
+
+  if (publishToFacebook) {
+    const { pageId, pageAccessToken } = getFacebookCredentials();
+    if (pageId && pageAccessToken) {
+      const link = `${origin.replace(/\/$/, "")}/aktuality/${slug}`;
+      const result = await publishArticleToFacebook({
+        pageId,
+        pageAccessToken,
+        title,
+        message: perex,
+        link,
+      });
+      if (result.ok) {
+        fbPostId = result.postId;
+        await supabase.from("articles").update({ fb_post_id: result.postId }).eq("id", articleId);
+      } else {
+        fbError = result.error;
+      }
+    } else {
+      fbError = "Facebook credentials nie sú nastavené.";
+    }
+  }
+
+  return { created: true, day, slug, id: articleId, fbPostId, fbError };
 }
+

@@ -21,6 +21,7 @@ export type Database = {
           category_id: string | null
           content: string
           created_at: string
+          fb_post_id: string | null
           id: string
           image_url: string | null
           images: string[]
@@ -39,6 +40,7 @@ export type Database = {
           category_id?: string | null
           content: string
           created_at?: string
+          fb_post_id?: string | null
           id?: string
           image_url?: string | null
           images?: string[]
@@ -57,6 +59,7 @@ export type Database = {
           category_id?: string | null
           content?: string
           created_at?: string
+          fb_post_id?: string | null
           id?: string
           image_url?: string | null
           images?: string[]
