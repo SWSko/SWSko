@@ -6,6 +6,7 @@ import { generateDailySummaryFn, getDailySummaryArticlesFn } from "@/lib/daily-s
 import {
   getFacebookStatus,
   publishDailyMaxFn,
+  publishNightMinFn,
   publishToFacebook as publishToFacebookFn,
   testFacebookConnectionFn,
 } from "@/lib/facebook.functions";
@@ -17,6 +18,7 @@ import {
   NewspaperIcon,
   ExternalLinkIcon,
   ThermometerSunIcon,
+  MoonIcon,
 } from "lucide-react";
 
 
@@ -46,9 +48,11 @@ function DailySummaryAdmin() {
   const publishArticle = useServerFn(publishToFacebookFn);
   const testConnection = useServerFn(testFacebookConnectionFn);
   const publishDailyMax = useServerFn(publishDailyMaxFn);
+  const publishNightMin = useServerFn(publishNightMinFn);
   const [loading, setLoading] = useState(false);
   const [testing, setTesting] = useState(false);
   const [postingMax, setPostingMax] = useState(false);
+  const [postingMin, setPostingMin] = useState(false);
   const [publishToFacebook, setPublishToFacebook] = useState(true);
   const [result, setResult] = useState<{
     type: "success" | "info" | "error";
@@ -133,6 +137,29 @@ function DailySummaryAdmin() {
       });
     } finally {
       setPostingMax(false);
+    }
+  }
+
+  async function handleNightMin() {
+    setPostingMin(true);
+    setResult(null);
+    try {
+      const res = await publishNightMin();
+      if (res.ok) {
+        setResult({
+          type: "success",
+          message: `Nočné minimá boli zverejnené na Facebook (${res.stations} staníc, ID ${res.postId}).`,
+        });
+      } else {
+        setResult({ type: "error", message: res.error });
+      }
+    } catch (err) {
+      setResult({
+        type: "error",
+        message: err instanceof Error ? err.message : "Neznáma chyba",
+      });
+    } finally {
+      setPostingMin(false);
     }
   }
 
@@ -249,6 +276,26 @@ function DailySummaryAdmin() {
           >
             {postingMax && <Loader2Icon className="mr-2 h-4 w-4 animate-spin" />}
             Zverejniť denné maximá
+          </Button>
+        </div>
+
+        <div className="mt-4 flex flex-col gap-3 rounded-lg border border-border/60 bg-muted/20 px-4 py-4 sm:flex-row sm:items-center sm:justify-between">
+          <div className="flex items-center gap-3">
+            <MoonIcon className="h-5 w-5 text-sky-300" />
+            <div>
+              <div className="font-semibold">Nočné minimá ako príspevok s fotkou</div>
+              <div className="text-sm text-muted-foreground">
+                Automaticky každé ráno o 8:00. Tu môžeš grafiku zverejniť aj ručne.
+              </div>
+            </div>
+          </div>
+          <Button
+            variant="outline"
+            onClick={handleNightMin}
+            disabled={postingMin || !fbStatusQuery.data?.configured}
+          >
+            {postingMin && <Loader2Icon className="mr-2 h-4 w-4 animate-spin" />}
+            Zverejniť nočné minimá
           </Button>
         </div>
 
