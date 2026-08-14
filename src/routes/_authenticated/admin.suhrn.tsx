@@ -5,6 +5,7 @@ import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { generateDailySummaryFn, getDailySummaryArticlesFn } from "@/lib/daily-summary.functions";
 import {
   getFacebookStatus,
+  publishDailyMaxFn,
   publishToFacebook as publishToFacebookFn,
   testFacebookConnectionFn,
 } from "@/lib/facebook.functions";
@@ -15,6 +16,7 @@ import {
   FacebookIcon,
   NewspaperIcon,
   ExternalLinkIcon,
+  ThermometerSunIcon,
 } from "lucide-react";
 
 
@@ -43,8 +45,10 @@ function DailySummaryAdmin() {
   const generate = useServerFn(generateDailySummaryFn);
   const publishArticle = useServerFn(publishToFacebookFn);
   const testConnection = useServerFn(testFacebookConnectionFn);
+  const publishDailyMax = useServerFn(publishDailyMaxFn);
   const [loading, setLoading] = useState(false);
   const [testing, setTesting] = useState(false);
+  const [postingMax, setPostingMax] = useState(false);
   const [publishToFacebook, setPublishToFacebook] = useState(true);
   const [result, setResult] = useState<{
     type: "success" | "info" | "error";
@@ -108,6 +112,29 @@ function DailySummaryAdmin() {
     }
   }
 
+
+  async function handleDailyMax() {
+    setPostingMax(true);
+    setResult(null);
+    try {
+      const res = await publishDailyMax();
+      if (res.ok) {
+        setResult({
+          type: "success",
+          message: `Denné maximá boli zverejnené na Facebook (${res.stations} staníc, ID ${res.postId}).`,
+        });
+      } else {
+        setResult({ type: "error", message: res.error });
+      }
+    } catch (err) {
+      setResult({
+        type: "error",
+        message: err instanceof Error ? err.message : "Neznáma chyba",
+      });
+    } finally {
+      setPostingMax(false);
+    }
+  }
 
   async function handlePublishArticle(article: {
     id: string;
@@ -204,6 +231,26 @@ function DailySummaryAdmin() {
             {result.message}
           </div>
         )}
+
+        <div className="mt-4 flex flex-col gap-3 rounded-lg border border-border/60 bg-muted/20 px-4 py-4 sm:flex-row sm:items-center sm:justify-between">
+          <div className="flex items-center gap-3">
+            <ThermometerSunIcon className="h-5 w-5 text-orange-400" />
+            <div>
+              <div className="font-semibold">Denné maximá ako príspevok s fotkou</div>
+              <div className="text-sm text-muted-foreground">
+                Automaticky každý deň o 22:00. Tu môžeš grafiku zverejniť aj ručne.
+              </div>
+            </div>
+          </div>
+          <Button
+            variant="outline"
+            onClick={handleDailyMax}
+            disabled={postingMax || !fbStatusQuery.data?.configured}
+          >
+            {postingMax && <Loader2Icon className="mr-2 h-4 w-4 animate-spin" />}
+            Zverejniť denné maximá
+          </Button>
+        </div>
 
         <div className="mt-4 rounded-lg border border-border/60 bg-muted/30 px-4 py-3 text-sm text-muted-foreground">
           <p className="font-medium text-foreground">Ako obnoviť prepojenie s Facebookom</p>

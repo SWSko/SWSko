@@ -1,5 +1,6 @@
 import { createServerFn } from "@tanstack/react-start";
 import { z } from "zod";
+import { requireSupabaseAuth } from "@/integrations/supabase/auth-middleware";
 import {
   getFacebookCredentials,
   publishArticleToFacebook,
@@ -60,3 +61,22 @@ export const publishToFacebook = createServerFn({ method: "POST" })
 
     return { ok: true, postId: result.postId } as const;
   });
+
+/** Ručné spustenie: grafika denných maxím ako FB príspevok s fotkou. */
+export const publishDailyMaxFn = createServerFn({ method: "POST" })
+  .middleware([requireSupabaseAuth])
+  .handler(async () => {
+  try {
+    const { publishDailyMaxToFacebook } = await import("@/lib/daily-max-facebook.server");
+    const res = await publishDailyMaxToFacebook({
+      origin: process.env["SITE_URL"] ?? "https://swsko.sk",
+      force: true,
+    });
+    if (!res.posted) {
+      return { ok: false, error: `Príspevok nebol vytvorený: ${res.reason ?? "neznámy dôvod"}` } as const;
+    }
+    return { ok: true, postId: res.postId!, stations: res.stations } as const;
+  } catch (err) {
+    return { ok: false, error: err instanceof Error ? err.message : "Neznáma chyba" } as const;
+  }
+});

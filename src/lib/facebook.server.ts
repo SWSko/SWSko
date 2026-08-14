@@ -136,3 +136,41 @@ export function getFacebookCredentials(): {
     pageAccessToken: process.env["FB_PAGE_ACCESS_TOKEN"] ?? null,
   };
 }
+
+/** Uverejní príspevok s fotkou (multipart upload) na FB stránku. */
+export async function publishPhotoToFacebook(params: {
+  pageId: string;
+  pageAccessToken: string;
+  png: Uint8Array;
+  caption: string;
+  filename?: string;
+}): Promise<FacebookPublishResult> {
+  const pageId = await resolveFacebookPageId(params.pageAccessToken, params.pageId);
+  const form = new FormData();
+  form.append("caption", params.caption);
+  form.append("access_token", params.pageAccessToken);
+  form.append(
+    "source",
+    new Blob([params.png as unknown as BlobPart], { type: "image/png" }),
+    params.filename ?? "sws.png",
+  );
+
+  const res = await fetch(
+    `https://graph.facebook.com/${FB_API_VERSION}/${encodeURIComponent(pageId)}/photos`,
+    { method: "POST", body: form, headers: { Accept: "application/json" } },
+  );
+  const json = (await res.json()) as {
+    id?: string;
+    post_id?: string;
+    error?: { message: string; code?: number };
+  };
+  if (!res.ok || json.error) {
+    return {
+      ok: false,
+      error: friendlyFacebookError(json.error?.message ?? `HTTP ${res.status}`, json.error?.code),
+    };
+  }
+  const id = json.post_id ?? json.id;
+  if (!id) return { ok: false, error: "Facebook nevrátil ID príspevku." };
+  return { ok: true, postId: id };
+}
