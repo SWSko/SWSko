@@ -80,3 +80,22 @@ export const publishDailyMaxFn = createServerFn({ method: "POST" })
     return { ok: false, error: err instanceof Error ? err.message : "Neznáma chyba" } as const;
   }
 });
+
+/** Ručné spustenie: grafika nočných miním ako FB príspevok s fotkou. */
+export const publishNightMinFn = createServerFn({ method: "POST" })
+  .middleware([requireSupabaseAuth])
+  .handler(async () => {
+  try {
+    const { publishNightMinToFacebook } = await import("@/lib/daily-max-facebook.server");
+    const res = await publishNightMinToFacebook({
+      origin: process.env["SITE_URL"] ?? "https://swsko.sk",
+      force: true,
+    });
+    if (!res.posted) {
+      return { ok: false, error: `Príspevok nebol vytvorený: ${res.reason ?? "neznámy dôvod"}` } as const;
+    }
+    return { ok: true, postId: res.postId!, stations: res.stations } as const;
+  } catch (err) {
+    return { ok: false, error: err instanceof Error ? err.message : "Neznáma chyba" } as const;
+  }
+});
