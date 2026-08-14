@@ -108,29 +108,6 @@ function DailySummaryAdmin() {
     }
   }
 
-  async function handleGenerateUnused() {
-    setLoading(true);
-    setResult(null);
-    try {
-      const res = await generate({ data: { dayOffset: 0, publishToFacebook } });
-      if (res.created) {
-        let message = `Súhrn pre ${res.day} bol vytvorený.`;
-        if (res.fbPostId) message += " Zverejnený aj na Facebook.";
-        else if (res.fbError) message += ` Facebook zdieľanie zlyhalo: ${res.fbError}`;
-        setResult({ type: res.fbError && !res.fbPostId ? "error" : "success", message });
-      } else {
-        setResult({ type: "info", message: `Súhrn nebol vytvorený: ${res.reason}` });
-      }
-      await queryClient.invalidateQueries({ queryKey: ["daily-summary-articles"] });
-    } catch (err) {
-      setResult({
-        type: "error",
-        message: err instanceof Error ? err.message : "Neznáma chyba",
-      });
-    } finally {
-      setLoading(false);
-    }
-  }
 
   async function handlePublishArticle(article: {
     id: string;
