@@ -170,7 +170,33 @@ function DailySummaryAdmin() {
             {result.message}
           </div>
         )}
+
+        {fbStatusQuery.data && !fbStatusQuery.data.configured && (
+          <div className="mt-4 rounded-lg border border-amber-500/30 bg-amber-500/10 px-4 py-3 text-sm text-amber-200">
+            <p className="font-medium">Ako prepojiť Facebook</p>
+            <ol className="mt-2 list-decimal space-y-1 pl-5 text-xs text-amber-200/80">
+              <li>
+                Otvor{" "}
+                <a
+                  href="https://developers.facebook.com/tools/explorer/"
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="underline"
+                >
+                  Graph API Explorer
+                </a>{" "}
+                a vyber svoju aplikáciu (alebo vytvor novú).
+              </li>
+              <li>V pravom paneli klikni na <strong>Meta Business &rarr; Page Access Token</strong> a vyber stránku <strong>Severe Weather Slovakia</strong>.</li>
+              <li>Zkopíruj vygenerovaný token a ID stránky (napr. <code>123456789012345</code>).</li>
+              <li>
+                Vlož ich ako secrets <code>FB_PAGE_ID</code> a <code>FB_PAGE_ACCESS_TOKEN</code> a znova publikuj aplikáciu.
+              </li>
+            </ol>
+          </div>
+        )}
       </div>
+
 
       <h2 className="mt-8 text-lg font-semibold">Posledné súhrny</h2>
       <div className="mt-3 divide-y divide-border/60 rounded-xl border border-border/60 bg-card/50">
