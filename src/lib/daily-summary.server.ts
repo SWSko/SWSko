@@ -278,5 +278,32 @@ export async function generateDailySummary(
     .single();
   if (error) throw new Error(error.message);
 
-  return { created: true, day, slug, id: (inserted as { id: string }).id };
+  const articleId = (inserted as { id: string }).id;
+  let fbPostId: string | undefined;
+  let fbError: string | undefined;
+
+  if (publishToFacebook) {
+    const { pageId, pageAccessToken } = getFacebookCredentials();
+    if (pageId && pageAccessToken) {
+      const link = `${origin.replace(/\/$/, "")}/aktuality/${slug}`;
+      const result = await publishArticleToFacebook({
+        pageId,
+        pageAccessToken,
+        title,
+        message: perex,
+        link,
+      });
+      if (result.ok) {
+        fbPostId = result.postId;
+        await supabase.from("articles").update({ fb_post_id: result.postId }).eq("id", articleId);
+      } else {
+        fbError = result.error;
+      }
+    } else {
+      fbError = "Facebook credentials nie sú nastavené.";
+    }
+  }
+
+  return { created: true, day, slug, id: articleId, fbPostId, fbError };
 }
+
