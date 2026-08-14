@@ -53,7 +53,22 @@ function hlaseniaWord(n: number): string {
 
 export type DailySummaryResult =
   | { created: false; reason: string; day: string }
-  | { created: true; day: string; slug: string; id: string };
+  | {
+      created: true;
+      day: string;
+      slug: string;
+      id: string;
+      fbPostId?: string;
+      fbError?: string;
+    };
+
+export type DailySummaryOptions = {
+  /** Publish the generated article to the configured Facebook page. */
+  publishToFacebook?: boolean;
+  /** Site origin used for shared links. Defaults to https://swsko.sk. */
+  origin?: string;
+};
+
 
 /**
  * Vygeneruje textový súhrn dňa (teplotné extrémy, hlásenia, vietor, zrážky)
