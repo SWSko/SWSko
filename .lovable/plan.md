@@ -1,41 +1,28 @@
-# Automatické zdieľanie Súhrnu dňa na Facebook
+# Kontrola: zobrazujú sa všetky stanice?
 
-Po vygenerovaní večerného článku „Počasie … — súhrn dňa“ sa príspevok automaticky uverejní na FB stránku Severe Weather Slovakia: náhľadová fotka + krátky text + odkaz na článok.
+Porovnal som aktuálny súbor SHMÚ (1-minútové merania, 14. 8. 2026 19:30) s naším katalógom staníc.
 
-## Ako to bude fungovať
+## Zistenie
 
-1. Večerný job vytvorí článok (ako doteraz).
-2. Hneď po úspešnom vytvorení sa zavolá publikovanie na Facebook cez oficiálne Graph API.
-3. Príspevok bude obsahovať:
-   - fotku súhrnu (búrka / vietor / dážď / horúčava / pokojný deň),
-   - text: nadpis + perex (max. cca 500 znakov),
-   - odkaz `https://swsko.sk/aktuality/suhrn-pocasia-YYYY-MM-DD`.
-4. Výsledok (ID príspevku alebo chyba) sa uloží k článku, takže sa nikdy neuverejní dvakrát a v admine bude vidieť stav.
-5. Ak FB zlyhá, článok ostane zverejnený na webe — job sa nepokazí, len sa zaznamená chyba.
+SHMÚ práve posiela dáta zo **94 staníc**, náš katalóg pozná **93** — ale nie sú to tie isté.
 
-## Čo potrebujem od teba (spravím ti návod krok za krokom)
+**6 staníc zo SHMÚ nemáme v katalógu, takže sa nezobrazujú nikde** (tabuľka, mapy, extrémy, exporty, denný súhrn):
+`11872, 11876, 11881, 11890, 11892, 11893`
 
-Na publikovanie treba dve hodnoty, ktoré uložím do zabezpečených tajomstiev projektu:
+**5 staníc máme v katalógu, ale práve teraz neposielajú dáta** (11801 Kuchyňa, 11810 Bratislava – Mlynská Dolina, 11903, 11953, 11955). To je bežný výpadok stanice, nie chyba nášho kódu — objavia sa hneď, ako SHMÚ dáta pošle.
 
-- `FB_PAGE_ID` — číselné ID stránky
-- `FB_PAGE_ACCESS_TOKEN` — dlhodobý token stránky (nikdy nevyprší, ak je vygenerovaný správne)
+## Zámerné výnimky (ostávajú)
 
-Postup (dám ti ho aj v chate pri realizácii):
-1. developers.facebook.com → Create App → typ „Business“.
-2. Pridať produkt **Facebook Login for Business**, appku prepojiť s Business účtom stránky.
-3. V **Graph API Exploreri** vybrať appku a stránku, povoliť oprávnenia `pages_manage_posts`, `pages_read_engagement`, `pages_show_list`.
-4. Vygenerovaný krátkodobý user token vymeniť za dlhodobý a z neho získať **Page token** (`/me/accounts`).
-5. Appka musí prejsť App Review na `pages_manage_posts`, ak má publikovať trvalo pre stránku, ktorú nevlastní appka — pri vlastnej stránke a rolách admina stačí režim Development + token stránky.
+- Teplota mimo rozsahu −45 až +42 °C sa zahodí; na vysokohorských staniciach (Chopok, Lomnický štít, Skalnaté pleso, Kasprovv vrch, Štrbské pleso) aj hodnoty nad 30 °C.
+- Sneh sa uzná len pri ≥ 1 cm a teplote do 3 °C.
+- Nočné/denné teplotné okná: berú sa len stanice, ktoré merali celé okno (tolerancia 60 min).
+- Rebríčky vetra zámerne ukazujú TOP 10 (mapa) a TOP 6 (obrázok).
+- Na obrázkových exportoch sa niektoré popisky vynechajú, ak by sa prekrývali — bod na mape tam ale je; ide len o čitateľnosť.
 
-## Technická časť
+## Čo navrhujem urobiť
 
-- Nový modul `src/lib/facebook.server.ts`: `publishPhotoPost({ imageUrl, message, link })` → `POST https://graph.facebook.com/v21.0/{PAGE_ID}/photos` s `url`, `caption`, `access_token`. (Fotka + text + odkaz v texte; FB neumožňuje link preview a fotku naraz, preto odkaz ide do textu.)
-- Obrázky sa musia dať načítať verejne — použijú sa absolútne URL `https://swsko.sk/suhrn/*.jpg`.
-- `src/lib/daily-summary.server.ts`: po `insert` článku zavolá publikovanie a vráti aj `fbPostId`.
-- Migrácia: do `articles` pridať stĺpce `fb_post_id text` a `fb_posted_at timestamptz` (idempotencia + prehľad v admine).
-- Tajomstvá `FB_PAGE_ID`, `FB_PAGE_ACCESS_TOKEN` čítané vnútri handlera.
-- V admine (`admin.index.tsx`) malý stav „Posledný FB príspevok“ + tlačidlo na manuálne doposlanie, ak automatika zlyhala.
+1. Dohľadať názvy a súradnice 6 chýbajúcich staníc a doplniť ich do `src/lib/shmu-stations.ts`.
+2. Overiť po doplnení, že sa objavia v tabuľke aj na mapách (počet staníc = počet staníc v feede).
+3. Doplniť jednoduchú admin kontrolu: v monitoringu ukázať, koľko staníc SHMÚ posiela vs. koľko poznáme, aby budúce nové stanice nezostali nepovšimnuté.
 
-## Rozšíriteľnosť
-
-Rovnaký modul sa neskôr dá použiť aj pre Flash News, výstrahy a Instagram (IG Graph API cez tú istú appku).
+Bod 3 je voliteľný — ak stačí len doplnenie staníc, spravím iba body 1–2.
