@@ -37,12 +37,14 @@ function formatDate(iso: string | null) {
 function DailySummaryAdmin() {
   const queryClient = useQueryClient();
   const generate = useServerFn(generateDailySummaryFn);
+  const publishArticle = useServerFn(publishToFacebook);
   const [loading, setLoading] = useState(false);
   const [publishToFacebook, setPublishToFacebook] = useState(true);
   const [result, setResult] = useState<{
     type: "success" | "info" | "error";
     message: string;
   } | null>(null);
+  const [publishingId, setPublishingId] = useState<string | null>(null);
 
   const articlesQuery = useQuery({
     queryKey: ["daily-summary-articles"],
@@ -76,6 +78,43 @@ function DailySummaryAdmin() {
       setLoading(false);
     }
   }
+
+  async function handlePublishArticle(article: {
+    id: string;
+    title: string;
+    slug: string;
+    perex: string | null;
+  }) {
+    setPublishingId(article.id);
+    setResult(null);
+    try {
+      const res = await publishArticle({
+        data: {
+          articleId: article.id,
+          slug: article.slug,
+          title: article.title,
+          message: article.perex ?? article.title,
+        },
+      });
+      if (res.ok) {
+        setResult({
+          type: "success",
+          message: `Príspevok bol zverejnený na Facebook (ID: ${res.postId}).`,
+        });
+      } else {
+        setResult({ type: "error", message: `Facebook zdieľanie zlyhalo: ${res.error}` });
+      }
+      await queryClient.invalidateQueries({ queryKey: ["daily-summary-articles"] });
+    } catch (err) {
+      setResult({
+        type: "error",
+        message: err instanceof Error ? err.message : "Neznáma chyba",
+      });
+    } finally {
+      setPublishingId(null);
+    }
+  }
+
 
   return (
     <div className="mx-auto w-full max-w-5xl px-4 py-10 sm:px-6">
