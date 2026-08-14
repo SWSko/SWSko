@@ -232,6 +232,26 @@ function DailySummaryAdmin() {
           </div>
         )}
 
+        <div className="mt-4 flex flex-col gap-3 rounded-lg border border-border/60 bg-muted/20 px-4 py-4 sm:flex-row sm:items-center sm:justify-between">
+          <div className="flex items-center gap-3">
+            <ThermometerSunIcon className="h-5 w-5 text-orange-400" />
+            <div>
+              <div className="font-semibold">Denné maximá ako príspevok s fotkou</div>
+              <div className="text-sm text-muted-foreground">
+                Automaticky každý deň o 22:00. Tu môžeš grafiku zverejniť aj ručne.
+              </div>
+            </div>
+          </div>
+          <Button
+            variant="outline"
+            onClick={handleDailyMax}
+            disabled={postingMax || !fbStatusQuery.data?.configured}
+          >
+            {postingMax && <Loader2Icon className="mr-2 h-4 w-4 animate-spin" />}
+            Zverejniť denné maximá
+          </Button>
+        </div>
+
         <div className="mt-4 rounded-lg border border-border/60 bg-muted/30 px-4 py-3 text-sm text-muted-foreground">
           <p className="font-medium text-foreground">Ako obnoviť prepojenie s Facebookom</p>
           <ol className="mt-2 list-decimal space-y-1 pl-5 text-xs">
