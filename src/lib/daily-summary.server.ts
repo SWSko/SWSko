@@ -78,13 +78,15 @@ export type DailySummaryOptions = {
 export async function generateDailySummary(
   supabase: SupabaseClient,
   dayOffset = 0,
+  options: DailySummaryOptions = {},
 ): Promise<DailySummaryResult> {
+  const { publishToFacebook = false, origin = "https://swsko.sk" } = options;
   const day = skDayIso(dayOffset);
   const slug = `suhrn-pocasia-${day}`;
 
   const { data: existing } = await supabase
     .from("articles")
-    .select("id")
+    .select("id, fb_post_id")
     .eq("slug", slug)
     .maybeSingle();
   if (existing) return { created: false, reason: "already-exists", day };
@@ -92,6 +94,7 @@ export async function generateDailySummary(
   // hranice dňa v slovenskom čase (SR je UTC+1/+2 – použijeme offset z Date)
   const dayStart = new Date(`${day}T00:00:00+02:00`);
   const dayEnd = new Date(dayStart.getTime() + 86_400_000);
+
 
   const [extremesRes, liveReportsRes, archivedReportsRes, historyRes] = await Promise.all([
     supabase.from("daily_temp_extremes").select("*").eq("day", day).maybeSingle(),
