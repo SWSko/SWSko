@@ -1,83 +1,52 @@
-Facebook zdieľanie bez Business Portfolio
+Facebook automatické zdieľanie — návod krok po kroku (bez Business Portfolio)
 
-## Cieľ
-Automaticky zverejňovať denný súhrn na Facebook stránku Severe Weather Slovakia, a to bez nutnosti zakladať Business Portfolio alebo Business Verification. Ak to z technických dôvodov nebude možné, pridať jednoduché tlačidlo na ručné zdieľanie, ktoré nepotrebuje žiadne API tokeny.
+## Bezpečnostné upozornenie (urob hneď)
+App Secret a token si poslal do chatu, takže sú prezradené. Po dokončení nastavenia:
+- Meta for Developers → SWSko → Settings → Basic → **Reset App Secret**.
+- Nový secret už nikam neposielaj — vloží sa len do bezpečného formulára na secrets.
 
-## Súčasný stav
-- Integrácia v kóde je hotová: cron, admin UI, Graph API helper, ukladanie `fb_post_id`.
-- V Graph API Explorer vyskočila chyba: `Invalid Scopes: manage_pages, pages_show_list` — aplikácia SWSko nemá priradené oprávnenia pre Pages.
-- Užívateľ je Admin na stránke Severe Weather Slovakia.
+## Prečo doteraz nefungoval Graph API Explorer
+V Exploreri boli pridané staré oprávnenia `manage_pages` a `pages_show_list`, ktoré Meta v novších verziách API premenovala. Business Portfolio na toto **nepotrebuješ** — stačí, že si admin stránky.
 
-## Plán
+## Návod krok po kroku
 
-### Vetva A: Plne automatické zdieľanie cez Meta API (bez Business Portfolio)
+### Krok 1 — Správne oprávnenia v Graph API Explorer
+1. Otvor Graph API Explorer.
+2. Vpravo hore **Meta App** = SWSko.
+3. V sekcii **Permissions** zmaž `manage_pages`, ak tam ostalo.
+4. Cez **Add a Permission** pridaj presne tieto tri:
+   - `pages_show_list`
+   - `pages_manage_posts`
+   - `pages_read_engagement`
+5. Klikni **Generate Access Token** a v okne Facebooku potvrď prístup k stránke Severe Weather Slovakia.
 
-1. **Vytvorenie novej jednoduchej Meta aplikácie**
-   - Prejsť na https://developers.facebook.com/apps/
-   - Kliknúť **Create App** → vybrať **Other** → **Business** (pozor, nie Business Portfolio, iba typ aplikácie „Business“).
-   - Zadať názov napr. **SWSko AutoPost** a kontaktný email.
-   - Po vytvorení aplikácie prejsť do **Dashboard** → **Add Product** → **Facebook Login** (alebo priamo **Graph API**).
+### Krok 2 — Prepnutie na Page token
+1. V rozbaľovacom poli **User or Page** vyber **Page Access Token** → Severe Weather Slovakia.
+2. Explorer vygeneruje token pre stránku (nie pre teba ako používateľa).
+3. Do políčka s dotazom napíš `me?fields=id,name` a stlač **Submit** — vypíše sa **Page ID** a názov stránky. Toto ID si odlož.
 
-2. **Pridanie oprávnení pre stránky**
-   - Prejsť do **App Settings** → **Basic** a skontrolovať, že aplikácia je v režime **Development** (nie Live).
-   - Prejsť do **Graph API Explorer** (https://developers.facebook.com/tools/explorer/).
-   - Vpravo hore vybrať novú aplikáciu **SWSko AutoPost**.
-   - V poli **User or Page** vybrať **Get Page Access Token** (nie Get User Access Token).
-   - Ak sa zobrazí výzva na prihlásenie, prihlásiť sa účtom, ktorý je adminom stránky.
-   - Ak sa zobrazí chyba oprávnení, vrátiť sa do app a v **Graph API Explorer** pridať oprávnenia: `pages_manage_posts`, `pages_read_user_content`, `pages_show_list`.
-   - Znovu kliknúť **Generate Access Token**.
+### Krok 3 — Predĺženie platnosti tokenu
+Token z Exploreru platí len pár hodín. Predĺžime ho na trvalý:
+1. V prehliadači otvor adresu (dosaď svoje hodnoty):
+   `https://graph.facebook.com/v22.0/oauth/access_token?grant_type=fb_exchange_token&client_id=APP_ID&client_secret=APP_SECRET&fb_exchange_token=KRATKY_TOKEN`
+2. Dostaneš dlhodobý používateľský token (60 dní).
+3. Ním zavolaj: `https://graph.facebook.com/v22.0/me/accounts?access_token=DLHODOBY_TOKEN`
+4. V odpovedi nájdeš stránku a pri nej `access_token` — **tento je trvalý Page token**.
 
-3. **Získanie Page ID a Page Access Token**
-   - V Graph API Explorer po úspešnom generovaní by malo vpravo pribudnúť pole s dostupnými stránkami.
-   - Vybrať stránku **Severe Weather Slovakia**.
-   - Skopírovať:
-     - **Page ID** (dlhé číslo, napr. `123456789012345`) — ak ho nevidíš, v Graph API Explorer zmeň query na `me?fields=id,name` a stlač Submit.
-     - **Page Access Token** (dlhý reťazec začínajúci `EAAL...` alebo podobne).
-   - **Dôležité:** Tento token z Graph API Exploreru je väčšinou krátkodobý (platí pár hodín). Na trvalý token si ho musíme vymeniť — na to budeme potrebovať krok 4, alebo použiť iný nástroj.
+### Krok 4 — Uloženie do aplikácie
+Cez bezpečný formulár uložíš:
+- `FB_PAGE_ID` — číselné ID stránky z kroku 2
+- `FB_PAGE_ACCESS_TOKEN` — trvalý Page token z kroku 3
 
-4. **Výmena krátkeho tokenu za dlhodobý (60 dní)**
-   - Otvoriť v prehliadači (v priečinku, kde nie je nikto iný):
-     ```
-     https://graph.facebook.com/v22.0/oauth/access_token?grant_type=fb_exchange_token&client_id=<APP_ID>&client_secret=<APP_SECRET>&fb_exchange_token=<KRÁTKY_TOKEN>
-     ```
-   - `<APP_ID>` a `<APP_SECRET>` nájdeš v **App Settings** → **Basic**.
-   - `<KRÁTKY_TOKEN>` je token skopírovaný z Graph API Exploreru.
-   - Výsledkom bude dlhší token (platí 60 dní).
-   - Facebook občas tento postup zablokuje, kým aplikácia nie je overená — ak sa to stane, automatizácia cez token nebude spoľahlivá a prejdeme na vetvu B.
+### Krok 5 — Overenie
+V admin sekcii Denný súhrn sa objaví hláška, že Facebook je prepojený, a odomkne sa prepínač „Zverejniť na Facebook“.
 
-5. **Uloženie credentials do projektu**
-   - Uložiť `FB_PAGE_ID` a `FB_PAGE_ACCESS_TOKEN` ako Lovable Cloud secrets.
-   - Overiť v admin UI, že sa zobrazí „Facebook je prepojený“.
+## Čo doplním v kóde
+1. **Tlačidlo „Otestovať prepojenie“** v `/admin/suhrn` — zavolá Graph API a overí, či token funguje a ku ktorej stránke patrí, bez toho, aby čokoľvek zverejnilo.
+2. **Nová serverová funkcia** `testFacebookConnection` v `facebook.functions.ts` + helper v `facebook.server.ts`.
+3. **Prepísaná nápoveda** v admin UI — nahradí súčasný zastaraný postup týmto návodom vrátane správnych názvov oprávnení.
+4. **Zrozumiteľnejšie chybové hlášky** — ak token expiruje, admin uvidí „Token vypršal, vygeneruj nový podľa návodu“ namiesto surovej chyby z Facebooku.
+5. **Zápis chyby do `job_runs`** pri nočnom automatickom zverejnení, aby si vedel dohľadať, prečo prípadne príspevok nevyšiel.
 
-6. **Testovanie**
-   - Vygenerovať testovací denný súhrn s zapnutým zdieľaním na Facebook.
-   - Skontrolovať, či sa príspevok objavil na stránke.
-
-### Vetva B: Jednoduché ručné zdieľanie (žiadne tokeny, žiadna app)
-
-1. **Pridanie tlačidla „Zdieľať na Facebook“**
-   - V detaile každého denného súhrnu (a prípadne aj článkov, predpovedí, máp) pridať tlačidlo, ktoré otvorí:
-     ```
-     https://www.facebook.com/sharer/sharer.php?u=<URL>&quote=<TEXT>
-     ```
-   - Toto nevyžaduje žiadnu registráciu, token ani Business Verification.
-   - Užívateľ klikne, otvorí sa Facebook, príspevok sa predvyplní URL a textom, a stačí ho potvrdiť.
-
-2. **Pridanie tlačidla „Zdieľať na WhatsApp, Messenger, Email“**
-   - Využiť existujúce `ShareButtons` alebo podobný komponent.
-
-3. **V admin UI pre denný súhrn**
-   - Ponechať možnosť „Zdieľať na Facebook“ aj ako ručné tlačidlo, aj ako automatický prepínač (ak je vetva A úspešná).
-
-### Vetva C: Pollingový fallback cez „najprv stránku, potom zdieľanie“
-
-1. **Ak vetva A zlyhá kvôli oprávneniam**, pridať do admin UI tlačidlo, ktoré vygeneruje príspevok s pripraveným textom a obrázkom do schránky/nového okna, aby užívateľ mohol obsah skopírovať a vložiť na Facebook ručne.
-
-## Očakávaný výsledok
-- Ideálne: Denný súhrn sa každý večer automaticky zverejní na Facebook stránke.
-- Fallback: Užívateľ má jedným klikom pripravený obsah na ručné zdieľanie na Facebook, bez potreby API tokenov.
-- Admin UI bude obsahovať jasný návod priamo na stránke, aby si to vedel nastaviť kedykoľvek znova.
-
-## Čo potrebujeme od teba
-- Potvrdiť, či chceš najprv skúsiť vetvu A (automatické cez Meta API, môže byť obmedzené) alebo rovno ísť vetvou B (ručné zdieľanie, žiadna appka).
-- Ak chceš vetvu A, potrebné je, aby si mal prístup na https://developers.facebook.com/apps/ s účtom, ktorý je adminom stránky.
+## Ak by krok 3 zlyhal
+Meta niekedy pri neoverených aplikáciách blokuje výmenu tokenu. V takom prípade pridám do admin rozhrania tlačidlo „Zdieľať na Facebook“, ktoré otvorí bežný Facebook dialóg s predvyplneným odkazom a textom — zverejníš jedným klikom ručne, bez tokenov a bez appky.
