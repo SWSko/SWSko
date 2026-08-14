@@ -15,6 +15,7 @@ export const SHMU_STATIONS: ShmuStation[] = [
   { id: 11817, name: "Kráľová pri Senci", lat: 48.1982, lon: 17.5135 },
   { id: 11818, name: "Gabčíkovo", lat: 47.8977, lon: 17.5662 },
   { id: 11819, name: "Jaslovské Bohunice", lat: 48.4861, lon: 17.6639 },
+  { id: 11820, name: "Žihárec", lat: 48.0714, lon: 17.8881 },
   { id: 11826, name: "Piešťany", lat: 48.6131, lon: 17.8317 },
   { id: 11833, name: "Modra - Piesok", lat: 48.3728, lon: 17.2739 },
   { id: 11835, name: "Moravský Svätý Ján", lat: 48.5817, lon: 16.9942 },
