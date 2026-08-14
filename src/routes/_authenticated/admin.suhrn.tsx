@@ -3,7 +3,11 @@ import { useServerFn } from "@tanstack/react-start";
 import { useState } from "react";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { generateDailySummaryFn, getDailySummaryArticlesFn } from "@/lib/daily-summary.functions";
-import { getFacebookStatus, publishToFacebook as publishToFacebookFn } from "@/lib/facebook.functions";
+import {
+  getFacebookStatus,
+  publishToFacebook as publishToFacebookFn,
+  testFacebookConnectionFn,
+} from "@/lib/facebook.functions";
 import { Button } from "@/components/ui/button";
 import { Switch } from "@/components/ui/switch";
 import {
@@ -38,7 +42,9 @@ function DailySummaryAdmin() {
   const queryClient = useQueryClient();
   const generate = useServerFn(generateDailySummaryFn);
   const publishArticle = useServerFn(publishToFacebookFn);
+  const testConnection = useServerFn(testFacebookConnectionFn);
   const [loading, setLoading] = useState(false);
+  const [testing, setTesting] = useState(false);
   const [publishToFacebook, setPublishToFacebook] = useState(true);
   const [result, setResult] = useState<{
     type: "success" | "info" | "error";
@@ -56,6 +62,53 @@ function DailySummaryAdmin() {
   });
 
   async function handleGenerate() {
+    setLoading(true);
+    setResult(null);
+    try {
+      const res = await generate({ data: { dayOffset: 0, publishToFacebook } });
+      if (res.created) {
+        let message = `Súhrn pre ${res.day} bol vytvorený.`;
+        if (res.fbPostId) message += " Zverejnený aj na Facebook.";
+        else if (res.fbError) message += ` Facebook zdieľanie zlyhalo: ${res.fbError}`;
+        setResult({ type: res.fbError && !res.fbPostId ? "error" : "success", message });
+      } else {
+        setResult({ type: "info", message: `Súhrn nebol vytvorený: ${res.reason}` });
+      }
+      await queryClient.invalidateQueries({ queryKey: ["daily-summary-articles"] });
+    } catch (err) {
+      setResult({
+        type: "error",
+        message: err instanceof Error ? err.message : "Neznáma chyba",
+      });
+    } finally {
+      setLoading(false);
+    }
+  }
+
+  async function handleTestConnection() {
+    setTesting(true);
+    setResult(null);
+    try {
+      const res = await testConnection();
+      if (res.ok) {
+        setResult({
+          type: "success",
+          message: `Prepojenie funguje — stránka „${res.pageName}“ (ID ${res.pageId}).`,
+        });
+      } else {
+        setResult({ type: "error", message: res.error });
+      }
+    } catch (err) {
+      setResult({
+        type: "error",
+        message: err instanceof Error ? err.message : "Neznáma chyba",
+      });
+    } finally {
+      setTesting(false);
+    }
+  }
+
+  async function handleGenerateUnused() {
     setLoading(true);
     setResult(null);
     try {
