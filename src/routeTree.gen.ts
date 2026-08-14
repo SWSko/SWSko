@@ -46,6 +46,7 @@ import { Route as AuthenticatedAdminIndexRouteImport } from './routes/_authentic
 import { Route as ApiPublicVersionRouteImport } from './routes/api/public/version'
 import { Route as ApiPublicMigrateUsersRouteImport } from './routes/api/public/migrate-users'
 import { Route as ApiPublicLegacyLoginRouteImport } from './routes/api/public/legacy-login'
+import { Route as AuthenticatedAdminSuhrnRouteImport } from './routes/_authenticated/admin.suhrn'
 import { Route as AuthenticatedAdminStatistikyRouteImport } from './routes/_authenticated/admin.statistiky'
 import { Route as AuthenticatedAdminFlashRouteImport } from './routes/_authenticated/admin.flash'
 import { Route as AuthenticatedAdminPredpovedeIndexRouteImport } from './routes/_authenticated/admin.predpovede.index'
@@ -249,6 +250,11 @@ const ApiPublicLegacyLoginRoute = ApiPublicLegacyLoginRouteImport.update({
   path: '/api/public/legacy-login',
   getParentRoute: () => rootRouteImport,
 } as any)
+const AuthenticatedAdminSuhrnRoute = AuthenticatedAdminSuhrnRouteImport.update({
+  id: '/suhrn',
+  path: '/suhrn',
+  getParentRoute: () => AuthenticatedAdminRoute,
+} as any)
 const AuthenticatedAdminStatistikyRoute =
   AuthenticatedAdminStatistikyRouteImport.update({
     id: '/statistiky',
@@ -390,6 +396,7 @@ export interface FileRoutesByFullPath {
   '/predpovede/': typeof PredpovedeIndexRoute
   '/admin/flash': typeof AuthenticatedAdminFlashRoute
   '/admin/statistiky': typeof AuthenticatedAdminStatistikyRoute
+  '/admin/suhrn': typeof AuthenticatedAdminSuhrnRoute
   '/api/public/legacy-login': typeof ApiPublicLegacyLoginRoute
   '/api/public/migrate-users': typeof ApiPublicMigrateUsersRoute
   '/api/public/version': typeof ApiPublicVersionRoute
@@ -441,6 +448,7 @@ export interface FileRoutesByTo {
   '/predpovede': typeof PredpovedeIndexRoute
   '/admin/flash': typeof AuthenticatedAdminFlashRoute
   '/admin/statistiky': typeof AuthenticatedAdminStatistikyRoute
+  '/admin/suhrn': typeof AuthenticatedAdminSuhrnRoute
   '/api/public/legacy-login': typeof ApiPublicLegacyLoginRoute
   '/api/public/migrate-users': typeof ApiPublicMigrateUsersRoute
   '/api/public/version': typeof ApiPublicVersionRoute
@@ -499,6 +507,7 @@ export interface FileRoutesById {
   '/predpovede/': typeof PredpovedeIndexRoute
   '/_authenticated/admin/flash': typeof AuthenticatedAdminFlashRoute
   '/_authenticated/admin/statistiky': typeof AuthenticatedAdminStatistikyRoute
+  '/_authenticated/admin/suhrn': typeof AuthenticatedAdminSuhrnRoute
   '/api/public/legacy-login': typeof ApiPublicLegacyLoginRoute
   '/api/public/migrate-users': typeof ApiPublicMigrateUsersRoute
   '/api/public/version': typeof ApiPublicVersionRoute
@@ -557,6 +566,7 @@ export interface FileRouteTypes {
     | '/predpovede/'
     | '/admin/flash'
     | '/admin/statistiky'
+    | '/admin/suhrn'
     | '/api/public/legacy-login'
     | '/api/public/migrate-users'
     | '/api/public/version'
@@ -608,6 +618,7 @@ export interface FileRouteTypes {
     | '/predpovede'
     | '/admin/flash'
     | '/admin/statistiky'
+    | '/admin/suhrn'
     | '/api/public/legacy-login'
     | '/api/public/migrate-users'
     | '/api/public/version'
@@ -665,6 +676,7 @@ export interface FileRouteTypes {
     | '/predpovede/'
     | '/_authenticated/admin/flash'
     | '/_authenticated/admin/statistiky'
+    | '/_authenticated/admin/suhrn'
     | '/api/public/legacy-login'
     | '/api/public/migrate-users'
     | '/api/public/version'
@@ -987,6 +999,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof ApiPublicLegacyLoginRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/_authenticated/admin/suhrn': {
+      id: '/_authenticated/admin/suhrn'
+      path: '/suhrn'
+      fullPath: '/admin/suhrn'
+      preLoaderRoute: typeof AuthenticatedAdminSuhrnRouteImport
+      parentRoute: typeof AuthenticatedAdminRoute
+    }
     '/_authenticated/admin/statistiky': {
       id: '/_authenticated/admin/statistiky'
       path: '/statistiky'
@@ -1119,6 +1138,7 @@ declare module '@tanstack/react-router' {
 interface AuthenticatedAdminRouteChildren {
   AuthenticatedAdminFlashRoute: typeof AuthenticatedAdminFlashRoute
   AuthenticatedAdminStatistikyRoute: typeof AuthenticatedAdminStatistikyRoute
+  AuthenticatedAdminSuhrnRoute: typeof AuthenticatedAdminSuhrnRoute
   AuthenticatedAdminIndexRoute: typeof AuthenticatedAdminIndexRoute
   AuthenticatedAdminArticlesSlugRoute: typeof AuthenticatedAdminArticlesSlugRoute
   AuthenticatedAdminEncyklopediaSlugRoute: typeof AuthenticatedAdminEncyklopediaSlugRoute
@@ -1131,6 +1151,7 @@ interface AuthenticatedAdminRouteChildren {
 const AuthenticatedAdminRouteChildren: AuthenticatedAdminRouteChildren = {
   AuthenticatedAdminFlashRoute: AuthenticatedAdminFlashRoute,
   AuthenticatedAdminStatistikyRoute: AuthenticatedAdminStatistikyRoute,
+  AuthenticatedAdminSuhrnRoute: AuthenticatedAdminSuhrnRoute,
   AuthenticatedAdminIndexRoute: AuthenticatedAdminIndexRoute,
   AuthenticatedAdminArticlesSlugRoute: AuthenticatedAdminArticlesSlugRoute,
   AuthenticatedAdminEncyklopediaSlugRoute:
