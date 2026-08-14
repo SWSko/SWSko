@@ -5,8 +5,8 @@ import { runJob } from "@/lib/job-runs.server";
 export const Route = createFileRoute("/api/public/hooks/temp-extremes-poll")({
   server: {
     handlers: {
-      POST: async () => {
-        return runJob("temp-extremes-poll", async () => {
+      POST: async ({ request }) => {
+        return runJob("temp-extremes-poll", request, async () => {
           const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
           const { updateDailyExtremes } = await import("@/lib/temp-extremes.server");
           const result = await updateDailyExtremes(supabaseAdmin);

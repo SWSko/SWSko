@@ -80,7 +80,7 @@ export const Route = createFileRoute("/api/public/hooks/lightning-poll")({
   server: {
     handlers: {
       POST: async ({ request }) => {
-        return runJob("lightning-poll", async () => {
+        return runJob("lightning-poll", request, async () => {
           const ws = await openSocket();
           const strikes = await collect(ws);
           const { supabaseAdmin } = await import("@/integrations/supabase/client.server");

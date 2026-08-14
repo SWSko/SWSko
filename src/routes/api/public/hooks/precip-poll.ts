@@ -6,7 +6,7 @@ export const Route = createFileRoute("/api/public/hooks/precip-poll")({
   server: {
     handlers: {
       POST: async ({ request }) => {
-        return runJob("precip-poll", async () => {
+        return runJob("precip-poll", request, async () => {
           const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
           const { detectPrecip } = await import("@/lib/precip.server");
           const result = await detectPrecip(supabaseAdmin, new URL(request.url).origin);

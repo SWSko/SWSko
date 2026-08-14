@@ -5,8 +5,8 @@ import { runJob } from "@/lib/job-runs.server";
 export const Route = createFileRoute("/api/public/hooks/station-history-poll")({
   server: {
     handlers: {
-      POST: async () => {
-        return runJob("station-history-poll", async () => {
+      POST: async ({ request }) => {
+        return runJob("station-history-poll", request, async () => {
           const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
           const { snapshotStations } = await import("@/lib/station-history.server");
           const result = await snapshotStations(supabaseAdmin);
