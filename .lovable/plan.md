@@ -31,8 +31,14 @@ Token z Exploreru platí len pár hodín. Postup:
 2. V prehliadači otvor (dosaď svoje hodnoty):
    `https://graph.facebook.com/v22.0/oauth/access_token?grant_type=fb_exchange_token&client_id=APP_ID&client_secret=APP_SECRET&fb_exchange_token=TOKEN_Z_EXPLORERU`
 3. Dostaneš dlhodobý token (60 dní).
-4. Ním zavolaj: `https://graph.facebook.com/v22.0/me/accounts?access_token=DLHODOBY_TOKEN`
-5. V odpovedi nájdi stránku Severe Weather Slovakia a pri nej pole `access_token` — **toto je trvalý Page token**, ten použijeme.
+4. Over, čo je to za token — otvor:
+   `https://graph.facebook.com/v22.0/me?fields=id,name&access_token=DLHODOBY_TOKEN`
+   - Ak sa vypíše **názov stránky** (Severe Weather Slovakia o.z.), je to už **Page token** a si hotový — tento token použijeme.
+   - Ak sa vypíše **tvoje meno**, je to používateľský token, pokračuj bodom 5.
+5. Len pre používateľský token: `https://graph.facebook.com/v22.0/me/accounts?access_token=DLHODOBY_TOKEN` — v odpovedi nájdi stránku a pri nej pole `access_token`, to je Page token.
+
+### Prečo prišla chyba „nonexisting field (accounts)“
+Tvoj token je **Page token** (v Exploreri máš v poli *User or Page* vybranú stránku). Zoznam `/me/accounts` existuje len pre používateľský token — na stránke také pole nie je. Chyba teda neznamená problém s právami: znamená, že Page token už máš a krok s `/me/accounts` preskočíš.
 
 ## Krok 4 — Uloženie do aplikácie
 Otvorím ti bezpečný formulár, kam vložíš:
