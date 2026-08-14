@@ -3,7 +3,7 @@ import { useServerFn } from "@tanstack/react-start";
 import { useState } from "react";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { generateDailySummaryFn, getDailySummaryArticlesFn } from "@/lib/daily-summary.functions";
-import { getFacebookStatus, publishToFacebook } from "@/lib/facebook.functions";
+import { getFacebookStatus, publishToFacebook as publishToFacebookFn } from "@/lib/facebook.functions";
 import { Button } from "@/components/ui/button";
 import { Switch } from "@/components/ui/switch";
 import {
