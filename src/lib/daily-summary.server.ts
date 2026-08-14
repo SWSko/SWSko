@@ -1,5 +1,7 @@
 import type { SupabaseClient } from "@supabase/supabase-js";
 import { toKmh } from "./wind-constants";
+import { getFacebookCredentials, publishArticleToFacebook } from "./facebook.server";
+
 
 /** Kategória „pocasie“ – sem sa ukladajú automatické denné súhrny. */
 const CATEGORY_SLUG = "pocasie";
