@@ -1,5 +1,6 @@
 import { createServerFn } from "@tanstack/react-start";
 import { z } from "zod";
+import { requireSupabaseAuth } from "@/integrations/supabase/auth-middleware";
 import {
   getFacebookCredentials,
   publishArticleToFacebook,
@@ -62,7 +63,9 @@ export const publishToFacebook = createServerFn({ method: "POST" })
   });
 
 /** Ručné spustenie: grafika denných maxím ako FB príspevok s fotkou. */
-export const publishDailyMaxFn = createServerFn({ method: "POST" }).handler(async () => {
+export const publishDailyMaxFn = createServerFn({ method: "POST" })
+  .middleware([requireSupabaseAuth])
+  .handler(async () => {
   try {
     const { publishDailyMaxToFacebook } = await import("@/lib/daily-max-facebook.server");
     const res = await publishDailyMaxToFacebook({
