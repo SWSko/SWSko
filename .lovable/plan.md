@@ -1,31 +1,39 @@
-# Automatické zverejňovanie denného súhrnu na Facebook
+Automatické zverejňovanie Súhrnu dňa na Facebook
 
-## Cieľ
-Po vygenerovaní automatického článku „Súhrn dňa“ sa na Facebook stránku zverejní príspevok s cover foto, krátkym textom a odkazom na článok. Systém zabráni duplicitným publikáciam.
+Cieľ: Keď sa večer vygeneruje článok „Súhrn počasia — dnes“, automaticky sa zverejní aj na Facebook stránku severe.weather.slovakia. Bez Business Portfolia, len s jedným tokenom, ktorý si raz skopíruješ.
 
-## Tvoje kroky (nastavíš raz)
-1. Vytvoriť Meta App v režime Developer na `developers.facebook.com`.
-2. Pridať produkt „Facebook Login“ a nakonfigurovať prístup k stránkam.
-3. Vygenerovať User Access Token so scope `pages_manage_posts`, `pages_read_engagement`.
-4. Konvertovať User Access Token na 60-dňový Page Access Token pre cieľovú FB stránku.
-5. Získať Facebook Page ID stránky, na ktorú sa bude zverejňovať.
-6. Poskytnúť mi Page ID a Page Access Token — uložím ich bezpečne ako projektové secrets, nikde sa nezobrazia v kóde.
+Tvoje kroky (max 10 minút, raz)
 
-## Moje kroky (implementujem)
-1. Vytvorím serverový modul `src/lib/facebook.server.ts` s volaním Graph API `/photos` a `/{page-id}/feed`.
-2. Pridám stĺpec `fb_post_id` do tabuľky článkov, aby sa príspevok neodosielal duplicitne.
-3. Prepojím generátor denného súhrnu s FB publikovaním: po úspešnom uložení článku sa automaticky pokúsi zverejniť na FB.
-4. Implementujem fallback: ak FB zlyhá (token, sieť, pravidlá), článok sa aj tak uloží a chyba sa zapíše do logov, aby sa dala diagnostikovať.
-5. Pridám jednoduchý admin panel / indikátor, ktorý zobrazí, či bol daný súhrn už zdieľaný na FB.
+1. Otvor https://developers.facebook.com/tools/explorer/ a prihlás sa rovnakým účtom, ako spravuješ stránku severe.weather.slovakia.
+2. Vpravo hore v rozbaľovači vyber svoju Meta Appku (ak nemáš, vytvorím ju krok za krokom v návode, ktorý ti dám). Ak ešte nemáš appku, najprv ju založíme — bude to jednoduchá „App for Pages“.
+3. V „User or Page Token“ prepni na „Page Token“ a vyber stránku severe.weather.slovakia.
+4. Skopíruj zobrazený token (dlhý reťazec).
+5. Odošleš mi ho cez bezpečné uloženie (Lovable secrets) a ja ho zapojím do projektu. Token platí 60 dní — pred koncom platnosti ti dám jednoduchý návod na obnovenie.
 
-## Technické detaily
-- Použijeme Facebook Graph API v22.0 (aktuálnu stabilnú verziu).
-- Príspevok bude obsahovať: cover photo článku, text max ~500 znakov, link `https://swsko.sk/suhrn/{slug}`.
-- Tokeny sa čítajú z `process.env` vo vnútri server function, nikdy nie v klientskom kóde alebo repo.
-- Pre idempotenciu sa pred odoslaním kontroluje, či článok už nemá `fb_post_id`.
-- Ak budeme chcieť neskôr rozšíriť na Instagram, bude potrebné použiť Content Publishing API, ale teraz riešime len Facebook.
+Moje kroky v projekte
 
-## Overenie
-- Testovací príspevok na Facebook stránke (po zadaní tokenov).
-- Kontrola, že pri opakovanom generovaní rovnakého dňa nevznikne duplikát.
-- Kontrola, že pri neplatnom alebo expirovanom tokeni sa článok stále uloží a chyba sa zaloguje.
+1. Databáza: pridám stĺpec `fb_post_id` do tabuľky `articles`, aby sme vedeli, ktorý súhrn už bol zdielený, a neposielali duplicitu.
+2. Serverový helper: vytvorím `src/lib/facebook.server.ts` s funkciou na publikovanie príspevku cez Meta Graph API. Bude posielať nadpis, krátky text, odkaz na článok a FB si sám stiahne aktuálny náhľadový obrázok (og:image) z našej stránky.
+3. Prepojenie so Súhrnom dňa:
+   - Cron, ktorý večer volá `/api/public/hooks/daily-summary`, po vytvorení článku automatický zavolá Facebook helper.
+   - Ak zverejnenie na FB z nejakého dôvodu zlyhá, článok sa aj tak uloží na web — nedôjde k strate súhrnu.
+4. Admin rozhranie: v sekcii na manuálne generovanie súhrnu pridám prepínač „Zverejniť aj na Facebook“ a indikátor, či už bol daný deň zdielený.
+5. Bezpečnosť: token a Page ID budú uložené ako `FB_PAGE_ACCESS_TOKEN` a `FB_PAGE_ID` v Lovable secrets, nie v kóde.
+6. Fallback: ak token chýba alebo je neplatný, súhrn sa normálne publikuje na webe a v adminovi sa zobrazí upozornenie, že FB zdieľanie zlyhalo.
+
+Ako bude príspevok vyzerať na Facebooku
+
+- Titulok a krátky text vygenerovaný zo súhrnu dňa.
+- Odkaz na článok napr. `https://swsko.sk/aktuality/suhrn-pocasia-2026-08-14`.
+- Facebook automaticky zobrazí náhľadový obrázok podľa nášho og:image (ten už máme nastavený a aktualizovaný s logom SWS).
+
+Čo nepotrebujeme riešiť
+
+- Nepotrebujeme Business Portfolio.
+- Nepotrebujeme platiť Meta — základné publikovanie na vlastnú stránku je zadarmo.
+- Nepotrebujeme robiť obrázok priamo cez API, stačí odkaz, z ktorého FB vezme og:image.
+
+Čo potrebujem od teba teraz
+
+- Potvrď, že chceme ísť týmto smerom.
+- Ak áno, pošlem ti presný návod s obrázkami, ako získať Page Access Token a ak ešte nemáš, ako založiť Meta Appku.
