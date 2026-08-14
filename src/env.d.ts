@@ -1,5 +1,10 @@
 /// <reference types="vite/client" />
 
+declare module "*.wasm?module" {
+  const mod: WebAssembly.Module;
+  export default mod;
+}
+
 declare global {
   namespace NodeJS {
     interface ProcessEnv {

@@ -14,9 +14,16 @@ let fonts: Promise<Uint8Array[]> | null = null;
 async function ensureWasm(): Promise<void> {
   if (!wasmReady) {
     wasmReady = (async () => {
-      const res = await fetch(WASM_URL);
-      if (!res.ok) throw new Error(`Nepodarilo sa načítať renderer (HTTP ${res.status}).`);
-      await initWasm(await res.arrayBuffer());
+      // Edge runtime (Cloudflare Worker) nedovolí kompilovať WASM z bajtov za behu,
+      // preto ho načítame ako modul zabalený pri builde. Fallback pre lokálny Node.
+      try {
+        const mod = await import("@resvg/resvg-wasm/index_bg.wasm?module");
+        await initWasm(mod.default);
+      } catch {
+        const res = await fetch(WASM_URL);
+        if (!res.ok) throw new Error(`Nepodarilo sa načítať renderer (HTTP ${res.status}).`);
+        await initWasm(await res.arrayBuffer());
+      }
     })().catch((err) => {
       wasmReady = null;
       throw err;
