@@ -118,6 +118,7 @@ function ReportsPage() {
   });
 
   const [activeTypes, setActiveTypes] = useState<Set<string>>(new Set());
+  const [activeOkres, setActiveOkres] = useState<string>("");
   const [formOpen, setFormOpen] = useState(false);
 
   // --- časová os -------------------------------------------------------
