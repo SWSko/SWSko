@@ -10,6 +10,7 @@ const STATIC_PATHS = [
   "/vietor",
   "/hlasenia",
   "/aktuality",
+  "/suhrny",
   "/encyklopedia",
   "/diskusia",
   "/navod",

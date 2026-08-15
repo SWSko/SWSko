@@ -1,5 +1,6 @@
 import { Link } from "@tanstack/react-router";
 import { CloudRain, MapPin, Wind, Zap } from "lucide-react";
+import StaleDataNotice from "@/components/StaleDataNotice";
 
 const TABS = [
   { to: "/zrazky", label: "Zrážky", icon: CloudRain },
@@ -11,6 +12,7 @@ const TABS = [
 /** Spoločný prepínač medzi mapami — rovnaké ovládanie na každej mapovej stránke. */
 export default function MapTabs() {
   return (
+    <>
     <nav
       aria-label="Prepínač máp"
       className="mb-5 grid grid-cols-4 gap-1.5 rounded-xl border border-primary/25 bg-card/80 p-1.5 shadow-elegant backdrop-blur sm:flex sm:flex-wrap"
@@ -27,5 +29,7 @@ export default function MapTabs() {
         </Link>
       ))}
     </nav>
+      <StaleDataNotice />
+    </>
   );
 }
