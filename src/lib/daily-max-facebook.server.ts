@@ -94,7 +94,7 @@ export async function publishTempWindowToFacebook(options: {
     caption,
     filename: `sws-${night ? "nocne-minima" : "denne-maxima"}-${day}.png`,
   });
-  if (!result.ok) throw new Error(result.error);
+  if (!result.ok) throw new Error(`Facebook: ${result.error}`);
 
   // Odkaz a hashtagy dávame do prvého komentára — v hlavnom texte znižujú dosah.
   await commentOnFacebookPost({
