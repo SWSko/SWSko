@@ -154,18 +154,28 @@ function ReportsPage() {
   }, [isLive, reports, history, atTime]);
 
   const filtered = useMemo(() => {
-    if (activeTypes.size === 0) return baseReports;
-    return baseReports.filter((r) => activeTypes.has(r.typ_javu));
-  }, [baseReports, activeTypes]);
+    return baseReports.filter(
+      (r) =>
+        (activeTypes.size === 0 || activeTypes.has(r.typ_javu)) &&
+        (activeOkres === "" || r.okres === activeOkres),
+    );
+  }, [baseReports, activeTypes, activeOkres]);
+  const okresOptions = useMemo(
+    () =>
+      [...new Set(baseReports.map((r) => r.okres).filter((o): o is string => !!o))].sort((a, b) =>
+        a.localeCompare(b, "sk"),
+      ),
+    [baseReports],
+  );
   const filteredCounts = useMemo(() => {
-    if (activeTypes.size === 0 && isLive) return okresCounts;
+    if (activeTypes.size === 0 && activeOkres === "" && isLive) return okresCounts;
     const m: Record<string, number> = {};
     for (const r of filtered) {
       if (!r.okres) continue;
       m[r.okres] = (m[r.okres] ?? 0) + 1;
     }
     return m;
-  }, [filtered, okresCounts, activeTypes, isLive]);
+  }, [filtered, okresCounts, activeTypes, activeOkres, isLive]);
 
   return (
     <div className="mx-auto w-full max-w-7xl px-4 py-10 sm:px-6 sm:py-14">
@@ -235,6 +245,9 @@ function ReportsPage() {
         <RecentList
           reports={filtered}
           activeTypes={activeTypes}
+          activeOkres={activeOkres}
+          okresOptions={okresOptions}
+          onOkres={setActiveOkres}
           onToggleType={(t) =>
             setActiveTypes((prev) => {
               const next = new Set(prev);
@@ -243,7 +256,10 @@ function ReportsPage() {
               return next;
             })
           }
-          onClear={() => setActiveTypes(new Set())}
+          onClear={() => {
+            setActiveTypes(new Set());
+            setActiveOkres("");
+          }}
         />
       </div>
 
