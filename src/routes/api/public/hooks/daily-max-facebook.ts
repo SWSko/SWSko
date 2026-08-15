@@ -9,7 +9,7 @@ export const Route = createFileRoute("/api/public/hooks/daily-max-facebook")({
         return runJob("daily-max-facebook", request, async () => {
           const { localHour } = await import("@/lib/temp-window.server");
           if (localHour() !== 22) {
-            return { posted: false, reason: "not-scheduled-hour" };
+            return { posted: false, reason: "not-scheduled-hour", quiet: true };
           }
           const { publishDailyMaxToFacebook } = await import("@/lib/daily-max-facebook.server");
           return { ...(await publishDailyMaxToFacebook({
