@@ -483,11 +483,17 @@ function ReportForm({ onSuccess }: { onSuccess?: () => void }) {
 function RecentList({
   reports,
   activeTypes,
+  activeOkres,
+  okresOptions,
+  onOkres,
   onToggleType,
   onClear,
 }: {
   reports: Report[];
   activeTypes: Set<string>;
+  activeOkres: string;
+  okresOptions: string[];
+  onOkres: (o: string) => void;
   onToggleType: (t: string) => void;
   onClear: () => void;
 }) {
@@ -517,9 +523,9 @@ function RecentList({
         <Button type="button" variant="outline" size="sm" onClick={() => setOpen((v) => !v)}>
           <Filter className="mr-2 h-4 w-4" />
           {open ? "Skryť filtre" : "Zobraziť filtre"}
-          {activeTypes.size > 0 && (
+          {(activeTypes.size > 0 || activeOkres !== "") && (
             <span className="ml-2 rounded-full bg-primary/20 px-2 text-xs text-primary">
-              {activeTypes.size}
+              {activeTypes.size + (activeOkres === "" ? 0 : 1)}
             </span>
           )}
         </Button>
@@ -528,7 +534,7 @@ function RecentList({
         <div className="mb-4 rounded-lg border border-border/60 bg-background/40 p-3">
           <div className="mb-2 flex items-center justify-between">
             <span className="text-xs text-muted-foreground">Filtruj podľa typu javu</span>
-            {activeTypes.size > 0 && (
+            {(activeTypes.size > 0 || activeOkres !== "") && (
               <button
                 type="button"
                 className="text-xs text-primary hover:underline"
@@ -537,6 +543,21 @@ function RecentList({
                 Zrušiť
               </button>
             )}
+          </div>
+          <div className="mb-3">
+            <select
+              value={activeOkres}
+              onChange={(e) => onOkres(e.target.value)}
+              aria-label="Filtruj podľa okresu"
+              className="w-full rounded-md border border-border bg-background/60 px-2.5 py-1.5 text-xs text-foreground sm:w-64"
+            >
+              <option value="">Všetky okresy</option>
+              {okresOptions.map((o) => (
+                <option key={o} value={o}>
+                  {o}
+                </option>
+              ))}
+            </select>
           </div>
           <div className="flex flex-wrap gap-1.5">
             {JAV_TYPES.map((t) => {
