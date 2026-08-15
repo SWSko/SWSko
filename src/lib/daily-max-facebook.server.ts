@@ -64,7 +64,14 @@ export async function publishTempWindowToFacebook(options: {
     throw new Error("Facebook credentials nie sú nastavené.");
   }
 
-  const png = await renderTempWindowPng(data, origin);
+  let png: Uint8Array;
+  try {
+    png = await renderTempWindowPng(data, origin);
+  } catch (err) {
+    throw new Error(
+      `Nepodarilo sa vygenerovať obrázok: ${err instanceof Error ? err.message : String(err)}`,
+    );
+  }
   const warmest = data.stations[0]!;
   const coldest = data.stations[data.stations.length - 1]!;
   const site = origin.replace(/\/$/, "");

@@ -211,5 +211,5 @@ export async function renderTempWindowPng(
   data: WindowExtremes,
   origin: string,
 ): Promise<Uint8Array> {
-  return svgToPng(await buildTempWindowSvg(data, origin), W);
+  return svgToPng(await buildTempWindowSvg(data, origin), W, origin);
 }
