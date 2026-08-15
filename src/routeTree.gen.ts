@@ -11,6 +11,7 @@
 import { Route as rootRouteImport } from './routes/__root'
 import { Route as ZrazkyRouteImport } from './routes/zrazky'
 import { Route as VietorRouteImport } from './routes/vietor'
+import { Route as SuhrnyRouteImport } from './routes/suhrny'
 import { Route as SitemapDotxmlRouteImport } from './routes/sitemap[.]xml'
 import { Route as RobotsDottxtRouteImport } from './routes/robots[.]txt'
 import { Route as ResetPasswordRouteImport } from './routes/reset-password'
@@ -76,6 +77,11 @@ const ZrazkyRoute = ZrazkyRouteImport.update({
 const VietorRoute = VietorRouteImport.update({
   id: '/vietor',
   path: '/vietor',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const SuhrnyRoute = SuhrnyRouteImport.update({
+  id: '/suhrny',
+  path: '/suhrny',
   getParentRoute: () => rootRouteImport,
 } as any)
 const SitemapDotxmlRoute = SitemapDotxmlRouteImport.update({
@@ -396,6 +402,7 @@ export interface FileRoutesByFullPath {
   '/reset-password': typeof ResetPasswordRoute
   '/robots.txt': typeof RobotsDottxtRoute
   '/sitemap.xml': typeof SitemapDotxmlRoute
+  '/suhrny': typeof SuhrnyRoute
   '/vietor': typeof VietorRoute
   '/zrazky': typeof ZrazkyRoute
   '/admin': typeof AuthenticatedAdminRouteWithChildren
@@ -451,6 +458,7 @@ export interface FileRoutesByTo {
   '/reset-password': typeof ResetPasswordRoute
   '/robots.txt': typeof RobotsDottxtRoute
   '/sitemap.xml': typeof SitemapDotxmlRoute
+  '/suhrny': typeof SuhrnyRoute
   '/vietor': typeof VietorRoute
   '/zrazky': typeof ZrazkyRoute
   '/profil': typeof AuthenticatedProfilRoute
@@ -511,6 +519,7 @@ export interface FileRoutesById {
   '/reset-password': typeof ResetPasswordRoute
   '/robots.txt': typeof RobotsDottxtRoute
   '/sitemap.xml': typeof SitemapDotxmlRoute
+  '/suhrny': typeof SuhrnyRoute
   '/vietor': typeof VietorRoute
   '/zrazky': typeof ZrazkyRoute
   '/_authenticated/admin': typeof AuthenticatedAdminRouteWithChildren
@@ -572,6 +581,7 @@ export interface FileRouteTypes {
     | '/reset-password'
     | '/robots.txt'
     | '/sitemap.xml'
+    | '/suhrny'
     | '/vietor'
     | '/zrazky'
     | '/admin'
@@ -627,6 +637,7 @@ export interface FileRouteTypes {
     | '/reset-password'
     | '/robots.txt'
     | '/sitemap.xml'
+    | '/suhrny'
     | '/vietor'
     | '/zrazky'
     | '/profil'
@@ -686,6 +697,7 @@ export interface FileRouteTypes {
     | '/reset-password'
     | '/robots.txt'
     | '/sitemap.xml'
+    | '/suhrny'
     | '/vietor'
     | '/zrazky'
     | '/_authenticated/admin'
@@ -747,6 +759,7 @@ export interface RootRouteChildren {
   ResetPasswordRoute: typeof ResetPasswordRoute
   RobotsDottxtRoute: typeof RobotsDottxtRoute
   SitemapDotxmlRoute: typeof SitemapDotxmlRoute
+  SuhrnyRoute: typeof SuhrnyRoute
   VietorRoute: typeof VietorRoute
   ZrazkyRoute: typeof ZrazkyRoute
   ApiPublicLegacyLoginRoute: typeof ApiPublicLegacyLoginRoute
@@ -780,6 +793,13 @@ declare module '@tanstack/react-router' {
       path: '/vietor'
       fullPath: '/vietor'
       preLoaderRoute: typeof VietorRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/suhrny': {
+      id: '/suhrny'
+      path: '/suhrny'
+      fullPath: '/suhrny'
+      preLoaderRoute: typeof SuhrnyRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/sitemap.xml': {
@@ -1300,6 +1320,7 @@ const rootRouteChildren: RootRouteChildren = {
   ResetPasswordRoute: ResetPasswordRoute,
   RobotsDottxtRoute: RobotsDottxtRoute,
   SitemapDotxmlRoute: SitemapDotxmlRoute,
+  SuhrnyRoute: SuhrnyRoute,
   VietorRoute: VietorRoute,
   ZrazkyRoute: ZrazkyRoute,
   ApiPublicLegacyLoginRoute: ApiPublicLegacyLoginRoute,
