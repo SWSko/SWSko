@@ -101,7 +101,7 @@ export const Route = createFileRoute("/api/public/hooks/lightning-poll")({
             stored = rows.length;
           }
           await detectStorms(supabaseAdmin);
-          return { stored };
+          return { stored, quiet: stored === 0 };
         });
       },
     },
