@@ -13,6 +13,8 @@ const WASM_FALLBACK_URL =
 
 let fonts: Promise<Uint8Array[]> | null = null;
 let wasm: Promise<void> | null = null;
+/** initResvg() sa v jednom prostredí smie zavolať len raz. */
+let wasmInitCalled = false;
 
 async function fetchWasm(url: string): Promise<ArrayBuffer> {
   const res = await fetch(url);
@@ -28,6 +30,7 @@ async function fetchWasm(url: string): Promise<ArrayBuffer> {
  */
 async function ensureWasm(origin?: string): Promise<void> {
   if (initResvg.ready) return;
+  if (wasmInitCalled && wasm) return wasm;
   if (!wasm) {
     const urls = [
       origin ? `${origin.replace(/\/$/, "")}/wasm/resvg.wasm` : null,
@@ -37,9 +40,14 @@ async function ensureWasm(origin?: string): Promise<void> {
       let last: unknown = null;
       for (const url of urls) {
         try {
-          await initResvg(await fetchWasm(url));
+          const bytes = await fetchWasm(url);
+          if (initResvg.ready) return;
+          wasmInitCalled = true;
+          await initResvg(bytes);
           return;
         } catch (err) {
+          // Ak už bolo jadro inicializované, ber to ako úspech.
+          if (err instanceof Error && /already called/i.test(err.message)) return;
           last = err;
         }
       }
@@ -48,9 +56,10 @@ async function ensureWasm(origin?: string): Promise<void> {
           last instanceof Error ? last.message : String(last)
         }`,
       );
-    })().catch((err) => {
-      wasm = null;
-      throw err;
+    })();
+    wasm.catch(() => {
+      // Reset len ak sa init nikdy nepodaril spustiť (napr. výpadok siete).
+      if (!wasmInitCalled) wasm = null;
     });
   }
   return wasm;
