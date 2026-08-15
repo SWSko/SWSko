@@ -8,6 +8,7 @@ import TempWindowExport from "@/components/TempWindowExport";
 import { useIsStaff } from "@/hooks/useIsStaff";
 import { usePageView } from "@/components/ViewCounter";
 import ShareButtons from "@/components/ShareButtons";
+import StaleDataNotice from "@/components/StaleDataNotice";
 
 const StationDayExtremesMap = lazy(() => import("@/components/StationDayExtremesMap"));
 
@@ -60,6 +61,8 @@ function PocasiePage() {
           <ShareButtons url={shareUrl} title="Aktuálne teploty na Slovensku — SWS" variant="compact" />
         </div>
       </header>
+
+      <StaleDataNotice />
 
       <div className="mb-5 inline-flex rounded-lg border border-border bg-card/60 p-1 backdrop-blur">
         {(
