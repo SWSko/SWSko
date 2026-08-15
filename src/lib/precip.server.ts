@@ -18,8 +18,12 @@ const STEP = 4;
 const BBOX = { minLat: 47.5, maxLat: 49.8, minLon: 16.6, maxLon: 22.8 };
 /** jedno automatické hlásenie o daždi na okres za 45 minút */
 const RAIN_COOLDOWN_MS = 45 * 60 * 1000;
-/** minimálny počet vzoriek nad okresom, aby sme dážď hlásili */
-const MIN_SAMPLES = 12;
+/** minimálny počet vzoriek (level ≥ 2) nad okresom, aby sme dážď hlásili */
+const MIN_SAMPLES = 20;
+/** ignorujeme najslabšie echo (level 1) – býva to virga, hmla či clutter, nie dážď na zemi */
+const MIN_LEVEL = 2;
+/** koľko vzoriek musí mať aspoň mierny dážď (level ≥ 3), aby sme jav potvrdili */
+const MODERATE_MIN_SAMPLES = 6;
 /** koľko vzoriek musí mať silné jadro, aby išlo o prívalový dážď */
 const HEAVY_MIN_SAMPLES = 10;
 
@@ -114,13 +118,15 @@ export async function detectPrecip(
   const districts = await loadDistricts(origin);
   const tally = new Map<
     string,
-    { count: number; heavy: number; maxLevel: number; lat: number; lon: number }
+    { count: number; moderate: number; heavy: number; maxLevel: number; lat: number; lon: number }
   >();
   for (const s of samples) {
+    if (s.level < MIN_LEVEL) continue;
     const okres = resolveOkres(districts, s.lat, s.lon);
     if (!okres) continue;
-    const prev = tally.get(okres) ?? { count: 0, heavy: 0, maxLevel: 0, lat: 0, lon: 0 };
+    const prev = tally.get(okres) ?? { count: 0, moderate: 0, heavy: 0, maxLevel: 0, lat: 0, lon: 0 };
     prev.count += 1;
+    if (s.level >= 3) prev.moderate += 1;
     if (s.level >= 4) prev.heavy += 1;
     prev.maxLevel = Math.max(prev.maxLevel, s.level);
     prev.lat += s.lat;
@@ -128,7 +134,9 @@ export async function detectPrecip(
     tally.set(okres, prev);
   }
 
-  const hits = [...tally.entries()].filter(([, v]) => v.count >= MIN_SAMPLES);
+  const hits = [...tally.entries()].filter(
+    ([, v]) => v.count >= MIN_SAMPLES && v.moderate >= MODERATE_MIN_SAMPLES,
+  );
   const raining = new Set(hits.map(([okres]) => okres));
   const cleared = await clearStaleRain(supabaseAdmin, raining);
   if (!hits.length) return { samples: samples.length, okresy: 0, alerts: 0, cleared };
