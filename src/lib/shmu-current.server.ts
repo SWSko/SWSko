@@ -75,45 +75,45 @@ export async function fetchShmuReadings(): Promise<StationReading[]> {
     const files = await shmuFiles(folder);
     // od najnovšieho súboru dozadu — prázdne (bez meraní) preskočíme
     for (const file of files.slice(-24).reverse()) {
-    const res = await shmuFetch(`/${folder}/${file}`);
-    if (!res) continue;
-    const payload = (await res.json()) as { data?: Array<ShmuRow> };
-    if (!payload.data?.length) continue;
-    const latest = new Map<number, ShmuRow & { minuta: string; t: number }>();
-    for (const r of payload.data ?? []) {
-      if (typeof r.ind_kli !== "number" || typeof r.t !== "number" || !r.minuta) continue;
-      const prev = latest.get(r.ind_kli);
-      if (!prev || prev.minuta < r.minuta) {
-        latest.set(r.ind_kli, { ...r, minuta: r.minuta, t: r.t });
+      const res = await shmuFetch(`/${folder}/${file}`);
+      if (!res) continue;
+      const payload = (await res.json()) as { data?: Array<ShmuRow> };
+      if (!payload.data?.length) continue;
+      const latest = new Map<number, ShmuRow & { minuta: string; t: number }>();
+      for (const r of payload.data ?? []) {
+        if (typeof r.ind_kli !== "number" || typeof r.t !== "number" || !r.minuta) continue;
+        const prev = latest.get(r.ind_kli);
+        if (!prev || prev.minuta < r.minuta) {
+          latest.set(r.ind_kli, { ...r, minuta: r.minuta, t: r.t });
+        }
       }
-    }
-    const readings: StationReading[] = [];
-    for (const [ind, v] of latest) {
-      const station = SHMU_STATION_MAP[ind];
-      if (!station) continue;
-      if (!isPlausibleTemp(v.t, station.name)) continue;
-      const obsTime = `${v.minuta}+01:00`;
-      if (Date.now() - new Date(obsTime).getTime() > MAX_AGE_MS) continue;
-      readings.push({
-        id: `shmu-${ind}`,
-        name: station.name,
-        temp: v.t,
-        // SHMÚ uvádza čas v SEČ (UTC+1) po celý rok
-        obsTime,
-        lat: station.lat,
-        lon: station.lon,
-        source: "SHMÚ",
-        humidity: num(v.vlh_rel),
-        wind: num(v.vie_pr_rych),
-        gust: num(v.vie_max_rych),
-        windDir: num(v.vie_pr_smer),
-        pressure: num(v.tlak),
-        rain: num(v.zra_uhrn),
-        sunshine: num(v.sln_trv),
-        snow: plausibleSnow(v.sneh_pokr, v.t),
-      });
-    }
-    if (readings.length) return readings;
+      const readings: StationReading[] = [];
+      for (const [ind, v] of latest) {
+        const station = SHMU_STATION_MAP[ind];
+        if (!station) continue;
+        if (!isPlausibleTemp(v.t, station.name)) continue;
+        const obsTime = `${v.minuta}+01:00`;
+        if (Date.now() - new Date(obsTime).getTime() > MAX_AGE_MS) continue;
+        readings.push({
+          id: `shmu-${ind}`,
+          name: station.name,
+          temp: v.t,
+          // SHMÚ uvádza čas v SEČ (UTC+1) po celý rok
+          obsTime,
+          lat: station.lat,
+          lon: station.lon,
+          source: "SHMÚ",
+          humidity: num(v.vlh_rel),
+          wind: num(v.vie_pr_rych),
+          gust: num(v.vie_max_rych),
+          windDir: num(v.vie_pr_smer),
+          pressure: num(v.tlak),
+          rain: num(v.zra_uhrn),
+          sunshine: num(v.sln_trv),
+          snow: plausibleSnow(v.sneh_pokr, v.t),
+        });
+      }
+      if (readings.length) return readings;
     }
   }
   return [];
