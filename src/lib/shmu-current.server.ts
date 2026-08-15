@@ -58,23 +58,27 @@ function skDayFolder(offsetDays = 0): string {
     .replaceAll("-", "");
 }
 
-async function latestShmuFile(folder: string): Promise<string | null> {
+async function shmuFiles(folder: string): Promise<string[]> {
   const res = await shmuFetch(`/${folder}/`);
-  if (!res) return null;
+  if (!res) return [];
   const html = await res.text();
-  const files = [...html.matchAll(/href="(aws1min[^"]+\.json)"/g)].map((m) => m[1]!);
-  return files.length ? files[files.length - 1]! : null;
+  return [...html.matchAll(/href="(aws1min[^"]+\.json)"/g)].map((m) => m[1]!);
 }
+
+/** SHMÚ občas zverejní prázdny súbor — merania nesmú byť staršie ako ~3 h. */
+const MAX_AGE_MS = 3 * 60 * 60_000;
 
 /** Oficiálne merania automatických staníc SHMÚ (1-min hodnoty). */
 export async function fetchShmuReadings(): Promise<StationReading[]> {
   for (const offset of [0, -1]) {
     const folder = skDayFolder(offset);
-    const file = await latestShmuFile(folder);
-    if (!file) continue;
+    const files = await shmuFiles(folder);
+    // od najnovšieho súboru dozadu — prázdne (bez meraní) preskočíme
+    for (const file of files.slice(-24).reverse()) {
     const res = await shmuFetch(`/${folder}/${file}`);
     if (!res) continue;
     const payload = (await res.json()) as { data?: Array<ShmuRow> };
+    if (!payload.data?.length) continue;
     const latest = new Map<number, ShmuRow & { minuta: string; t: number }>();
     for (const r of payload.data ?? []) {
       if (typeof r.ind_kli !== "number" || typeof r.t !== "number" || !r.minuta) continue;
@@ -88,12 +92,14 @@ export async function fetchShmuReadings(): Promise<StationReading[]> {
       const station = SHMU_STATION_MAP[ind];
       if (!station) continue;
       if (!isPlausibleTemp(v.t, station.name)) continue;
+      const obsTime = `${v.minuta}+01:00`;
+      if (Date.now() - new Date(obsTime).getTime() > MAX_AGE_MS) continue;
       readings.push({
         id: `shmu-${ind}`,
         name: station.name,
         temp: v.t,
         // SHMÚ uvádza čas v SEČ (UTC+1) po celý rok
-        obsTime: `${v.minuta}+01:00`,
+        obsTime,
         lat: station.lat,
         lon: station.lon,
         source: "SHMÚ",
@@ -108,6 +114,7 @@ export async function fetchShmuReadings(): Promise<StationReading[]> {
       });
     }
     if (readings.length) return readings;
+    }
   }
   return [];
 }
