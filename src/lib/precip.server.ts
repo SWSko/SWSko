@@ -118,7 +118,7 @@ export async function detectPrecip(
   const districts = await loadDistricts(origin);
   const tally = new Map<
     string,
-    { count: number; heavy: number; maxLevel: number; lat: number; lon: number }
+    { count: number; moderate: number; heavy: number; maxLevel: number; lat: number; lon: number }
   >();
   for (const s of samples) {
     if (s.level < MIN_LEVEL) continue;
