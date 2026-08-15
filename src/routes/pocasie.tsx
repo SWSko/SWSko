@@ -9,6 +9,7 @@ import { useIsStaff } from "@/hooks/useIsStaff";
 import { usePageView } from "@/components/ViewCounter";
 import ShareButtons from "@/components/ShareButtons";
 import StaleDataNotice from "@/components/StaleDataNotice";
+import TopStations from "@/components/TopStations";
 
 const StationDayExtremesMap = lazy(() => import("@/components/StationDayExtremesMap"));
 
@@ -87,7 +88,12 @@ function PocasiePage() {
         ))}
       </div>
 
-      {tab === "now" && <StationTable />}
+      {tab === "now" && (
+        <>
+          <TopStations />
+          <StationTable />
+        </>
+      )}
       {tab === "history" && <TempHistoryTable />}
       {tab === "map" &&
         isAdmin &&
