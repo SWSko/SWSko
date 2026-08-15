@@ -1,6 +1,10 @@
 import { computeTempWindowExtremes, localDayIso } from "@/lib/temp-window.server";
 import { renderTempWindowPng } from "@/lib/temp-window-image.server";
-import { getFacebookCredentials, publishPhotoToFacebook } from "@/lib/facebook.server";
+import {
+  commentOnFacebookPost,
+  getFacebookCredentials,
+  publishPhotoToFacebook,
+} from "@/lib/facebook.server";
 
 const MONTHS = [
   "januára","februára","marca","apríla","mája","júna",
@@ -63,19 +67,18 @@ export async function publishTempWindowToFacebook(options: {
   const png = await renderTempWindowPng(data, origin);
   const warmest = data.stations[0]!;
   const coldest = data.stations[data.stations.length - 1]!;
+  const site = origin.replace(/\/$/, "");
   const caption = night
     ? `🌙 Nočné minimá — ${longDate(day)}\n\n` +
       `Najnižšiu teplotu ${coldest.temp.toFixed(1)} °C namerali v stanici ${coldest.name}. ` +
       `Najvyššie nočné minimum ${warmest.temp.toFixed(1)} °C hlásila stanica ${warmest.name}. ` +
       `Do prehľadu sme zahrnuli ${data.stations.length} staníc s meraniami počas celej noci.\n\n` +
-      `Kompletné teploty a mapy nájdete na ${origin.replace(/\/$/, "")}/pocasie\n\n` +
-      `#pocasie #Slovensko #teploty #SHMU`
+      `Aké minimum ste namerali u vás? Napíšte do komentárov. 👇`
     : `🌡️ Denné maximá — ${longDate(day)}\n\n` +
       `Najvyššiu teplotu ${warmest.temp.toFixed(1)} °C namerali v stanici ${warmest.name}. ` +
       `Najnižšie denné maximum ${coldest.temp.toFixed(1)} °C hlásila stanica ${coldest.name}. ` +
       `Do prehľadu sme zahrnuli ${data.stations.length} staníc s meraniami počas celého dňa.\n\n` +
-      `Kompletné teploty a mapy nájdete na ${origin.replace(/\/$/, "")}/pocasie\n\n` +
-      `#pocasie #Slovensko #teploty #SHMU`;
+      `Koľko ukázal teplomer u vás? Napíšte do komentárov. 👇`;
 
   const result = await publishPhotoToFacebook({
     pageId,
@@ -85,6 +88,13 @@ export async function publishTempWindowToFacebook(options: {
     filename: `sws-${night ? "nocne-minima" : "denne-maxima"}-${day}.png`,
   });
   if (!result.ok) throw new Error(result.error);
+
+  // Odkaz a hashtagy dávame do prvého komentára — v hlavnom texte znižujú dosah.
+  await commentOnFacebookPost({
+    pageAccessToken,
+    postId: result.postId,
+    message: `Kompletné teploty, mapy a história staníc: ${site}/pocasie\n\n#pocasie #Slovensko #teploty #SHMU`,
+  });
 
   return { posted: true, day, stations: data.stations.length, postId: result.postId };
 }

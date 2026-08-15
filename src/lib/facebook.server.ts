@@ -174,3 +174,35 @@ export async function publishPhotoToFacebook(params: {
   if (!id) return { ok: false, error: "Facebook nevrátil ID príspevku." };
   return { ok: true, postId: id };
 }
+
+/**
+ * Pridá komentár pod príspevok. Používame na odkaz a hashtagy, ktoré
+ * v hlavnom texte znižujú dosah príspevku.
+ */
+export async function commentOnFacebookPost(params: {
+  pageAccessToken: string;
+  postId: string;
+  message: string;
+}): Promise<{ ok: boolean; error?: string }> {
+  try {
+    const url = new URL(
+      `https://graph.facebook.com/${FB_API_VERSION}/${encodeURIComponent(params.postId)}/comments`,
+    );
+    url.searchParams.set("access_token", params.pageAccessToken);
+    url.searchParams.set("message", params.message);
+    const res = await fetch(url.toString(), {
+      method: "POST",
+      headers: { Accept: "application/json" },
+    });
+    const json = (await res.json()) as { id?: string; error?: { message: string; code?: number } };
+    if (!res.ok || json.error) {
+      return {
+        ok: false,
+        error: friendlyFacebookError(json.error?.message ?? `HTTP ${res.status}`, json.error?.code),
+      };
+    }
+    return { ok: true };
+  } catch (err) {
+    return { ok: false, error: err instanceof Error ? err.message : "Komentár sa nepodarilo pridať." };
+  }
+}
