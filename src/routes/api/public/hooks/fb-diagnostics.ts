@@ -18,7 +18,7 @@ export const Route = createFileRoute("/api/public/hooks/fb-diagnostics")({
           );
           url.searchParams.set(
             "fields",
-            "id,created_time,is_published,is_hidden,is_expired,privacy,admin_creator{name},targeting,message,insights.metric(post_impressions_unique,post_impressions_organic_unique)",
+            "id,created_time,is_published,is_hidden,is_expired,privacy,admin_creator{name},targeting,message",
           );
           url.searchParams.set("limit", "6");
           url.searchParams.set("access_token", pageAccessToken);
