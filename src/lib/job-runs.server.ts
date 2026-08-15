@@ -67,7 +67,10 @@ export async function runJob(
 
   try {
     const result = await fn();
-    await log(supabaseAdmin, true, result, null);
+    // Úspešné „prázdne" behy nelogujeme, aby tabuľka zbytočne nerástla.
+    const quiet =
+      result["quiet"] === true || result["reason"] === "not-scheduled-hour";
+    if (!quiet) await log(supabaseAdmin, true, result, null);
     return Response.json({ ok: true, ...result });
   } catch (error) {
     const message = error instanceof Error ? error.message : String(error);
