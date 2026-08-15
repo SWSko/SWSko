@@ -1,5 +1,5 @@
 /** Serverové rasterizovanie SVG na PNG (beží aj v edge runtime). */
-import { Resvg } from "@cf-wasm/resvg";
+import { Resvg, initResvg } from "@cf-wasm/resvg/others";
 
 const FONT_URLS = [
   "https://cdn.jsdelivr.net/npm/@expo-google-fonts/inter@0.2.3/Inter_400Regular.ttf",
@@ -7,7 +7,54 @@ const FONT_URLS = [
   "https://cdn.jsdelivr.net/npm/@expo-google-fonts/inter@0.2.3/Inter_900Black.ttf",
 ];
 
+/** Záložný zdroj WASM, ak by vlastná doména nebola dostupná. */
+const WASM_FALLBACK_URL =
+  "https://cdn.jsdelivr.net/npm/@cf-wasm/resvg@0.4.0/dist/lib/resvg.wasm";
+
 let fonts: Promise<Uint8Array[]> | null = null;
+let wasm: Promise<void> | null = null;
+
+async function fetchWasm(url: string): Promise<ArrayBuffer> {
+  const res = await fetch(url);
+  if (!res.ok) throw new Error(`HTTP ${res.status}`);
+  const buf = await res.arrayBuffer();
+  if (buf.byteLength < 100_000) throw new Error("neplatný WASM súbor");
+  return buf;
+}
+
+/**
+ * Načíta rasterizačné jadro (WASM) až za behu — v nasadenom prostredí sa
+ * nedá spoľahnúť na to, že sa priloží k zostavenému kódu.
+ */
+async function ensureWasm(origin?: string): Promise<void> {
+  if (initResvg.ready) return;
+  if (!wasm) {
+    const urls = [
+      origin ? `${origin.replace(/\/$/, "")}/wasm/resvg.wasm` : null,
+      WASM_FALLBACK_URL,
+    ].filter(Boolean) as string[];
+    wasm = (async () => {
+      let last: unknown = null;
+      for (const url of urls) {
+        try {
+          await initResvg(await fetchWasm(url));
+          return;
+        } catch (err) {
+          last = err;
+        }
+      }
+      throw new Error(
+        `Nepodarilo sa načítať rasterizačné jadro (WASM): ${
+          last instanceof Error ? last.message : String(last)
+        }`,
+      );
+    })().catch((err) => {
+      wasm = null;
+      throw err;
+    });
+  }
+  return wasm;
+}
 
 async function ensureFonts(): Promise<Uint8Array[]> {
   if (!fonts) {
@@ -26,8 +73,12 @@ async function ensureFonts(): Promise<Uint8Array[]> {
 }
 
 /** Prevedie SVG reťazec na PNG bajty. */
-export async function svgToPng(svg: string, width: number): Promise<Uint8Array> {
-  const fontBuffers = await ensureFonts();
+export async function svgToPng(
+  svg: string,
+  width: number,
+  origin?: string,
+): Promise<Uint8Array> {
+  const [fontBuffers] = await Promise.all([ensureFonts(), ensureWasm(origin)]);
   const resvg = new Resvg(svg, {
     fitTo: { mode: "width", value: width },
     font: { fontBuffers, defaultFontFamily: "Inter", loadSystemFonts: false },
