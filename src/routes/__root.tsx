@@ -235,6 +235,7 @@ const NAV: NavEntry[] = [
     items: [
       { to: "/pocasie", label: "Aktuálne teploty", desc: "Merania staníc a historické záznamy" },
       { to: "/predpovede", label: "Predpovede", desc: "Aktuálna predpoveď od našich autorov" },
+      { to: "/suhrny", label: "Súhrny dňa", desc: "Archív denných súhrnov počasia" },
     ],
   },
   { kind: "link", to: "/radar", label: "Radar" },
