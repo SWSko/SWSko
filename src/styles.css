@@ -265,6 +265,24 @@ img.sws-cloud-layer {
     padding: 2px 5px;
   }
 }
+/* tmavý popup pre teplotnú mapu */
+.leaflet-popup.sws-temp-popup .leaflet-popup-content-wrapper {
+  background: rgba(15, 23, 33, 0.98);
+  color: #f8fafc;
+  border: 1px solid rgba(255, 255, 255, 0.12);
+  border-radius: 12px;
+  box-shadow: 0 12px 32px rgba(0, 0, 0, 0.5);
+}
+.leaflet-popup.sws-temp-popup .leaflet-popup-tip {
+  background: rgba(15, 23, 33, 0.98);
+}
+.leaflet-popup.sws-temp-popup .leaflet-popup-content {
+  margin: 10px 12px;
+  font-size: 12px;
+}
+.leaflet-popup.sws-temp-popup a.leaflet-popup-close-button {
+  color: #cbd5e1;
+}
 
 .leaflet-popup.reports-popup .leaflet-popup-content-wrapper {
   background: rgba(15, 23, 33, 0.98);
