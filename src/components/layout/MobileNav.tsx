@@ -1,7 +1,7 @@
 import { Link } from "@tanstack/react-router";
 import { ChevronDown } from "lucide-react";
 import { useState } from "react";
-import { MAP_LINKS, NAV, isLinkActive } from "./nav-config";
+import { MAP_BAR_LINKS, NAV, isLinkActive } from "./nav-config";
 
 export default function MobileNav({
   onNavigate,
@@ -23,7 +23,7 @@ export default function MobileNav({
           Mapy
         </p>
         <div className="grid grid-cols-2 gap-1">
-          {MAP_LINKS.map(({ to, label, icon: Icon }) => (
+          {MAP_BAR_LINKS.map(({ to, label, icon: Icon }) => (
             <Link
               key={to}
               to={to}

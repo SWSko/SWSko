@@ -1,7 +1,7 @@
 import { Link } from "@tanstack/react-router";
-import { MAP_LINKS } from "./nav-config";
+import { MAP_BAR_LINKS } from "./nav-config";
 
-/** Stály pás máp pod hlavičkou — päť samostatných odkazov, dostupných z každej stránky. */
+/** Stály pás máp pod hlavičkou — štyri samostatné odkazy, dostupných z každej stránky. */
 export default function MapBar() {
   return (
     <div className="border-t border-border/60 bg-card/40">
@@ -12,7 +12,7 @@ export default function MapBar() {
         <span className="mr-1 hidden shrink-0 text-[11px] font-semibold uppercase tracking-wider text-muted-foreground lg:inline">
           Mapy
         </span>
-        {MAP_LINKS.map(({ to, label, icon: Icon }) => (
+        {MAP_BAR_LINKS.map(({ to, label, icon: Icon }) => (
           <Link
             key={to}
             to={to}
