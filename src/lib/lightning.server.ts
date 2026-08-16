@@ -176,7 +176,7 @@ export async function detectStorms(supabaseAdmin: AdminClient): Promise<void> {
     blocked.add(okres);
 
     const { error: flashError } = await supabaseAdmin.from("flash_news").insert({
-      message: `Búrka v okrese ${okres} — ${info.count} výbojov za posledných 15 minút.`,
+      message: `Búrka — ${place}, ${info.count} výbojov za posledných 15 minút.`,
       severity: "warning",
       is_active: true,
       author_name: "SWS",
