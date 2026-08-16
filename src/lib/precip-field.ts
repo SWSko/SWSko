@@ -16,11 +16,11 @@ export const PRECIP_LEVELS: Record<
   PrecipLevel,
   { label: string; color: string; dbz: string }
 > = {
-  1: { label: "Slabé zrážky", color: "#67e8f9", dbz: "do ~20 dBZ" },
-  2: { label: "Dážď", color: "#38bdf8", dbz: "~20–30 dBZ" },
-  3: { label: "Výdatný dážď", color: "#4ade80", dbz: "~30–40 dBZ" },
-  4: { label: "Silný dážď / prehánky", color: "#facc15", dbz: "~40–50 dBZ" },
-  5: { label: "Prívalový dážď, možné krúpy", color: "#f43f5e", dbz: "nad ~50 dBZ" },
+  1: { label: "Mrholenie / veľmi slabý dážď", color: "#67e8f9", dbz: "do ~20 dBZ" },
+  2: { label: "Slabý dážď", color: "#38bdf8", dbz: "~20–30 dBZ" },
+  3: { label: "Mierny dážď", color: "#4ade80", dbz: "~30–40 dBZ" },
+  4: { label: "Výdatný dážď / prehánky", color: "#facc15", dbz: "~40–50 dBZ" },
+  5: { label: "Silný až prívalový dážď, možné krúpy", color: "#f43f5e", dbz: "nad ~50 dBZ" },
 };
 
 export type PrecipGrid = {
