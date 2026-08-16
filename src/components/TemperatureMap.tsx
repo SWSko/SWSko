@@ -136,7 +136,7 @@ export default function TemperatureMap({
               <Tooltip
                 direction="center"
                 offset={[0, 0]}
-                permanent={showLabels}
+                permanent={true}
                 className="sws-temp-label"
               >
                 <span style={{ color: tempColor(r.temp), fontWeight: 800 }}>
