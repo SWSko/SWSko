@@ -3,15 +3,17 @@
  * a ich priradenie k okresom.
  */
 import { cellSizeKm, type PrecipGrid, type PrecipLevel } from "@/lib/precip-field";
+import {
+  erodeLevels,
+  forEachCluster,
+  robustLevel,
+  MIN_CELLS,
+  MIN_AREA_KM2,
+  MIN_AREA_STRONG_KM2,
+} from "@/lib/precip-clusters";
 
 const KM_PER_DEG_LAT = 111.32;
 const BUFFER_KM = 2;
-/** minimálny počet buniek mriežky nad SR, aby sme oblasť zobrazili */
-const MIN_CELLS = 70;
-/** minimálna plocha oblasti (km²) – menšie sú spravidla radarový šum */
-const MIN_AREA_KM2 = 450;
-/** silný dážď potrebuje väčšiu súvislú plochu aj jadro */
-const MIN_AREA_STRONG_KM2 = 800;
 
 export type PrecipCell = {
   id: string;
