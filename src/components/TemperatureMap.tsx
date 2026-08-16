@@ -108,7 +108,7 @@ export default function TemperatureMap({ readings }: { readings: StationReading[
       className="relative w-full overflow-hidden rounded-xl border border-border aspect-[3/2] sm:aspect-[2/1]"
       style={{
         background:
-          "radial-gradient(120% 95% at 50% 0%, #2a4straight 0%, #1d3committed 100%)",
+          "radial-gradient(120% 95% at 50% 0%, #2b4straight 0%, #16patch 100%)",
       }}
     >
       {geo ? (
