@@ -3,7 +3,7 @@ import { lazy, type ComponentType } from "react";
 const RELOAD_KEY = "sws-chunk-reload";
 
 /** Lazy import odolný voči zastaraným chunkom po nasadení novej verzie. */
-export function lazyRetry<T extends ComponentType<unknown>>(factory: () => Promise<{ default: T }>) {
+export function lazyRetry<T extends ComponentType<never>>(factory: () => Promise<{ default: T }>) {
   return lazy(async () => {
     try {
       const mod = await factory();
