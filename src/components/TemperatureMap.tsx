@@ -74,6 +74,7 @@ function thinStations(list: StationReading[], limit: number): StationReading[] {
 /** Interaktívna mapa Slovenska s aktuálnymi teplotami zo staníc. */
 export default function TemperatureMap({ readings }: { readings: StationReading[] }) {
   const [geo, setGeo] = useState<FeatureCollection | null>(null);
+  const [zoom, setZoom] = useState(7);
   const wrapperRef = useRef<HTMLDivElement>(null);
 
   useEffect(() => {
@@ -93,8 +94,10 @@ export default function TemperatureMap({ readings }: { readings: StationReading[
     const coords = readings.filter(
       (r) => typeof r.lat === "number" && typeof r.lon === "number",
     );
+    // Pri nízkom priblížení prehľadných ~25 staníc; po priblížení všetky.
+    if (zoom >= 9) return coords;
     return thinStations(coords, 25);
-  }, [readings]);
+  }, [readings, zoom]);
 
   return (
     <div
