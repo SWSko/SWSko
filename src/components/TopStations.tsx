@@ -29,7 +29,7 @@ export default function TopStations() {
 
   const { hottest, coldest } = useMemo(() => {
     const list = [...(data ?? [])].sort((a, b) => b.temp - a.temp);
-    return { hottest: list.slice(0, 10), coldest: [...list].reverse().slice(0, 10) };
+    return { hottest: list.slice(0, 5), coldest: [...list].reverse().slice(0, 5) };
   }, [data]);
 
   if (hottest.length === 0) return null;
