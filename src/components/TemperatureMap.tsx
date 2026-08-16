@@ -36,6 +36,11 @@ function FitToBounds({ data }: { data: FeatureCollection }) {
   return null;
 }
 
+function ZoomListener({ onZoom }: { onZoom: (z: number) => void }) {
+  useMapEvent("zoomend", (e) => onZoom(e.target.getZoom()));
+  return null;
+}
+
 /**
  * Preriedi stanice tak, aby bolo rovnomerne pokryté celé územie (farthest-point
  * sampling) — na prehľadnej mape zobrazíme len obmedzený počet staníc.
