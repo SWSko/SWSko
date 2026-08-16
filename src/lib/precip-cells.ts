@@ -85,22 +85,26 @@ export function analyzePrecip(
 
   forEachCluster(levels, cols, rows, (members, start) => {
     // len body nad územím SR (podľa okresov)
+    // veľkosť oblasti sa počíta z celého zhluku (aj za hranicou),
+    // priradenie k okresom len z bodov nad SR
     const inside: { lat: number; lon: number; level: number; okres: string; idx: number }[] = [];
+    let clusterLatSum = 0;
     for (const idx of members) {
       const cx = idx % cols;
       const cy = (idx - cx) / cols;
       const lat = grid.latOf(cy);
       const lon = grid.lonOf(cx);
+      clusterLatSum += lat;
       const okres = resolveOkres(lat, lon);
       if (!okres) continue;
       inside.push({ lat, lon, level: levels[idx], okres, idx });
     }
-    if (inside.length < MIN_CELLS) return;
+    if (!inside.length) return;
+    if (members.length < MIN_CELLS) return;
 
-    const latlons0 = inside.map((p): [number, number] => [p.lat, p.lon]);
-    const cLat = latlons0.reduce((s, p) => s + p[0], 0) / latlons0.length;
+    const cLat = clusterLatSum / members.length;
     const size0 = cellSizeKm(cLat);
-    const area0 = inside.length * size0.w * size0.h;
+    const area0 = members.length * size0.w * size0.h;
     const maxLvl0 = robustLevel(inside.map((p) => p.level));
     // odfiltruj drobné plôšky a osamotené echo (radarový šum)
     if (area0 < MIN_AREA_KM2) return;
