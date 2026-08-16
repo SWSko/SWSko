@@ -106,7 +106,7 @@ function drawHeroCard(
 }
 
 /** PNG grafika s nočnými minimami alebo dennými maximami. */
-export async function renderTempWindowImage(data: WindowExtremes): Promise<ReportImageResult> {
+export async function renderTempWindowImage(data: RenderTempWindowInput): Promise<ReportImageResult> {
   const { canvas, ctx } = createCanvas();
   await drawAtmosphericBackground(ctx);
 
@@ -116,7 +116,7 @@ export async function renderTempWindowImage(data: WindowExtremes): Promise<Repor
   ]);
 
   const night = data.mode === "night";
-  drawHeader(ctx, logo, night ? "Nočné teploty" : "Denné teploty");
+  drawHeader(ctx, logo, data.header ?? (night ? "Nočné teploty" : "Denné teploty"));
 
   const sorted = [...data.stations].sort((a, b) => b.temp - a.temp);
   const warmest = sorted[0];
@@ -125,10 +125,11 @@ export async function renderTempWindowImage(data: WindowExtremes): Promise<Repor
 
   drawTitle(
     ctx,
-    night ? "Nočné minimá" : "Denné maximá",
+    data.title ?? (night ? "Nočné minimá" : "Denné maximá"),
     `${fmtDate(data.from)} ${fmtTime(data.from)} – ${fmtDate(data.to)} ${fmtTime(data.to)} · ${data.stations.length} staníc`,
     accent,
   );
+
 
   const mapBox = { x: 48, y: 200, w: W - 96, h: 620 };
 
