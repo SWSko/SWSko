@@ -155,6 +155,10 @@ export default function StationDayExtremesMap() {
           from: `${day}T00:00:00+02:00`,
           to: `${day}T23:59:00+02:00`,
           stations: list,
+          title: mode === "max" ? "Denné maximá" : "Denné minimá",
+          header: mode === "max" ? "Denné teploty" : "Denné teploty",
+          coldestLabel: mode === "max" ? "Najnižšie denné maximum" : "Najchladnejšie počas dňa",
+          warmestLabel: mode === "max" ? "Najvyššia denná teplota" : "Najteplejšie počas dňa",
         }),
       );
       setExportOpen(true);
@@ -164,6 +168,7 @@ export default function StationDayExtremesMap() {
       setExportBusy(false);
     }
   };
+
 
   return (
     <div className="space-y-4">
