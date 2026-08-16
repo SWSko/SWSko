@@ -85,29 +85,29 @@ export default function HomeTemperatureMap() {
           </Suspense>
         </ClientOnly>
 
-        <div className="flex flex-col gap-4">
-          <div className="flex flex-1 flex-col justify-between rounded-xl border border-border bg-card p-5">
-            <div className="flex items-center gap-2 text-xs font-medium uppercase tracking-wider text-muted-foreground">
-              <ArrowUp className="h-4 w-4 text-orange-400" />
+        <div className="grid grid-cols-2 gap-3 sm:flex sm:flex-col sm:gap-4">
+          <div className="flex flex-col justify-between rounded-xl border border-border bg-card p-4 sm:flex-1 sm:p-5">
+            <div className="flex items-center gap-2 text-[10px] font-medium uppercase tracking-wider text-muted-foreground sm:text-xs">
+              <ArrowUp className="h-3.5 w-3.5 text-orange-400 sm:h-4 sm:w-4" />
               Najvyššia teplota
             </div>
             <div>
-              <p className="mt-2 text-4xl font-extrabold text-orange-400">{max.temp.toFixed(1)}°C</p>
-              <p className="text-sm text-muted-foreground">{max.name}</p>
+              <p className="mt-1 text-2xl font-extrabold text-orange-400 sm:mt-2 sm:text-4xl">{max.temp.toFixed(1)}°C</p>
+              <p className="truncate text-sm text-muted-foreground">{max.name}</p>
             </div>
-            <p className="text-[11px] text-muted-foreground">meranie o {hhmm(max.obsTime)}</p>
+            <p className="text-[10px] text-muted-foreground sm:text-[11px]">meranie o {hhmm(max.obsTime)}</p>
           </div>
 
-          <div className="flex flex-1 flex-col justify-between rounded-xl border border-border bg-card p-5">
-            <div className="flex items-center gap-2 text-xs font-medium uppercase tracking-wider text-muted-foreground">
-              <ArrowDown className="h-4 w-4 text-sky-400" />
+          <div className="flex flex-col justify-between rounded-xl border border-border bg-card p-4 sm:flex-1 sm:p-5">
+            <div className="flex items-center gap-2 text-[10px] font-medium uppercase tracking-wider text-muted-foreground sm:text-xs">
+              <ArrowDown className="h-3.5 w-3.5 text-sky-400 sm:h-4 sm:w-4" />
               Najnižšia teplota
             </div>
             <div>
-              <p className="mt-2 text-4xl font-extrabold text-sky-400">{min.temp.toFixed(1)}°C</p>
-              <p className="text-sm text-muted-foreground">{min.name}</p>
+              <p className="mt-1 text-2xl font-extrabold text-sky-400 sm:mt-2 sm:text-4xl">{min.temp.toFixed(1)}°C</p>
+              <p className="truncate text-sm text-muted-foreground">{min.name}</p>
             </div>
-            <p className="text-[11px] text-muted-foreground">meranie o {hhmm(min.obsTime)}</p>
+            <p className="text-[10px] text-muted-foreground sm:text-[11px]">meranie o {hhmm(min.obsTime)}</p>
           </div>
         </div>
       </div>
