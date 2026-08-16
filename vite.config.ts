@@ -6,12 +6,8 @@
 // You can pass additional config via defineConfig({ vite: { ... }, etc... }) if needed.
 import { defineConfig } from "@lovable.dev/vite-tanstack-config";
 
-/**
- * Worker beží s `no_bundle`, takže sa nahrávajú len moduly, ktoré sú uvedené
- * v pravidlách. Bez pravidla pre .wasm padne nasadenie na
- * `No such module "wasm/....wasm"`.
- */
-function wranglerWasmRule() {
+/** Zaistí, že Wrangler zahrnie skompilovaný WASM medzi worker moduly. */
+function wranglerWasmSupport() {
   let root = process.cwd();
   return {
     name: "sws-wrangler-wasm-rule",
@@ -56,6 +52,6 @@ export default defineConfig({
     server: { entry: "server" },
   },
   vite: {
-    plugins: [wranglerWasmRule()],
+    plugins: [wranglerWasmSupport()],
   },
 });
