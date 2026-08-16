@@ -46,18 +46,24 @@ function pxToLat(py: number): number {
   return (180 / Math.PI) * Math.atan(0.5 * (Math.exp(n) - Math.exp(-n)));
 }
 
-type Sample = { lat: number; lon: number; level: number };
+type ServerGrid = {
+  levels: Uint8Array;
+  cols: number;
+  rows: number;
+  latOf: (row: number) => number;
+  lonOf: (col: number) => number;
+};
 
-/** Stiahne najnovší snímok a vráti vzorky pixelov so zrážkami nad výrezom SR. */
-async function fetchPrecipSamples(): Promise<Sample[]> {
+/** Stiahne najnovší snímok a prevedie ho na mriežku intenzity nad výrezom SR. */
+async function fetchPrecipGridServer(): Promise<ServerGrid | null> {
   const res = await fetch("https://api.rainviewer.com/public/weather-maps.json");
-  if (!res.ok) return [];
+  if (!res.ok) return null;
   const maps = (await res.json()) as {
     host: string;
     radar?: { past?: { time: number; path: string }[] };
   };
   const past = maps.radar?.past ?? [];
-  if (!past.length) return [];
+  if (!past.length) return null;
   const frame = past[past.length - 1];
 
   const x0 = Math.floor(lonToPx(BBOX.minLon) / TILE);
@@ -65,21 +71,28 @@ async function fetchPrecipSamples(): Promise<Sample[]> {
   const y0 = Math.floor(latToPx(BBOX.maxLat) / TILE);
   const y1 = Math.floor(latToPx(BBOX.minLat) / TILE);
 
-  const jobs: Promise<Sample[]>[] = [];
+  const width = (x1 - x0 + 1) * TILE;
+  const height = (y1 - y0 + 1) * TILE;
+  const cols = Math.floor(width / STEP);
+  const rows = Math.floor(height / STEP);
+  const levels = new Uint8Array(cols * rows);
+
+  const jobs: Promise<void>[] = [];
   for (let ty = y0; ty <= y1; ty++) {
     for (let tx = x0; tx <= x1; tx++) {
       const url = `${maps.host}${frame.path}/${TILE}/${ZOOM}/${tx}/${ty}/2/0_0.png`;
       jobs.push(
         (async () => {
-          const out: Sample[] = [];
           try {
             const r = await fetch(url);
-            if (!r.ok) return out;
+            if (!r.ok) return;
             const img = decodePng(new Uint8Array(await r.arrayBuffer()));
             const ch = img.channels;
             const data = img.data as Uint8Array | Uint16Array;
-            for (let py = 0; py < img.height; py += STEP) {
-              for (let px = 0; px < img.width; px += STEP) {
+            const offX = (tx - x0) * TILE;
+            const offY = (ty - y0) * TILE;
+            for (let py = 0; py < img.height; py++) {
+              for (let px = 0; px < img.width; px++) {
                 const i = (py * img.width + px) * ch;
                 const rr = Number(data[i]);
                 const gg = ch >= 3 ? Number(data[i + 1]) : rr;
@@ -87,22 +100,32 @@ async function fetchPrecipSamples(): Promise<Sample[]> {
                 const aa = ch === 4 ? Number(data[i + 3]) : ch === 2 ? Number(data[i + 1]) : 255;
                 const level = classifyPrecipPixel(rr, gg, bb, aa);
                 if (!level) continue;
-                out.push({
-                  lat: pxToLat(ty * TILE + py),
-                  lon: pxToLon(tx * TILE + px),
-                  level,
-                });
+                // maximum z bloku STEP×STEP, aby sa nestratili jadrá zrážok
+                const rx = Math.floor((offX + px) / STEP);
+                const ry = Math.floor((offY + py) / STEP);
+                if (rx >= cols || ry >= rows) continue;
+                const gi = ry * cols + rx;
+                if (level > levels[gi]) levels[gi] = level;
               }
             }
           } catch {
             /* preskoč chybnú dlaždicu */
           }
-          return out;
         })(),
       );
     }
   }
-  return (await Promise.all(jobs)).flat();
+  await Promise.all(jobs);
+
+  const originX = x0 * TILE;
+  const originY = y0 * TILE;
+  return {
+    levels,
+    cols,
+    rows,
+    latOf: (row: number) => pxToLat(originY + (row + 0.5) * STEP),
+    lonOf: (col: number) => pxToLon(originX + (col + 0.5) * STEP),
+  };
 }
 
 /**
