@@ -155,6 +155,9 @@ export default function TemperatureMap({ readings }: { readings: StationReading[
                   >
                     {r.temp.toFixed(1)}°C
                   </span>
+                  <span className="mt-0.5 block">
+                    <TempTrend delta={trends[r.id]} withLabel />
+                  </span>
                 </div>
               </Popup>
             </Marker>
