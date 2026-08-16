@@ -55,7 +55,7 @@ const DEFAULT_CLASSIFY = {
   rainYellow: { rMin: 190, gMin: 170, bMax: 110 },
   rainGreen: { gMin: 120, gLeadMin: 20, bLeadMin: 20 },
   rainBlue: { bMin: 140, bLeadMin: 20, rLeadMin: 40 },
-} as const;
+} satisfies PrecipClassifyOptions;
 
 type ResolvedClassifyOptions = typeof DEFAULT_CLASSIFY;
 
@@ -78,6 +78,7 @@ function resolveClassifyOptions(
 
 /** Predvolené prahy používané na verejnej mape aj serverovej detekcii. */
 export const DEFAULT_PRECIP_CLASSIFY: PrecipClassifyOptions = DEFAULT_CLASSIFY;
+
 
 function lonToPx(lon: number): number {
   return ((lon + 180) / 360) * TILE * 2 ** ZOOM;
