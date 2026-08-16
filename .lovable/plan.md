@@ -1,49 +1,42 @@
-# Čo ešte reálne chýba — overený zoznam
+# Body E a F — teplotný trend a predpovedané upozornenie na búrku
 
-Predošlý zoznam bol zlý, ospravedlňujem sa. Prešiel som kód aj plánovač a väčšina vecí je naozaj hotová. Tu je stav a už len to, čo skutočne chýba.
+## Odpoveď na tvoju otázku k bodu F
 
-## Už hotové (overené, netreba robiť)
+Máš pravdu, čiastočne to už funguje. Overil som `src/lib/push-targeting.server.ts`:
 
-- **Nočné blesky** — `poll-lightning` beží `* * * * *`, teda nepretržite 24/7 celý rok. Sezónne obmedzenie už neplatí.
-- **Prehľad automatiky** — je v admine na stránke Štatistiky (behy úloh za 24 h, chyby).
-- **Archív denných súhrnov** — `/suhrny` existuje, zoskupené po mesiacoch.
-- **Tiché hodiny** — v profile: zapnutie, od–do a výnimka pre závažné javy.
-- **Vyhľadávanie v hlavičke** — ikona lupy vedie na `/hladanie` v desktop aj mobilnom menu.
-- **OG obrázky** — aktuality aj predpovede posielajú `og:image` a `twitter:image`.
-- **Prázdne a chybové stavy** — `DataState` (EmptyState, DataError, SkeletonList) sa už používa.
-- **Filtre hlásení** — filter podľa javu a okresu nad mapou je hotový.
-- **Mazanie hlásení adminom** — funguje na stránke `/hlasenia`.
-- **Prepínač máp** — `MapTabs` je na všetkých mapových stránkach.
+- Ak má používateľ nastavený domovský okres, notifikácia mu príde z jeho okresu **aj zo všetkých priamo susediacich okresov** (`okresWithNeighbors`).
+- Platí to pre búrky, hlásenia aj vietor. Kto má zapnuté „Búrky z celého Slovenska“, dostane všetko.
 
-## Čo naozaj chýba — návrhy
+Rozdiel oproti bodu F je v tom, **kedy** upozornenie príde:
 
-### A. Štruktúrované dáta (JSON-LD)
-V žiadnej šablóne nie je `application/ld+json`. Google tak nevie, že aktuality sú články ani kto je vydavateľ. Doplniť `Article` pre aktuality a SWSkopédiu, `BreadcrumbList` pre navigáciu a `Organization` v koreni. Prínos: bohatšie výsledky vo vyhľadávaní.
+- **Dnes (reaktívne):** búrka už musí byť v tvojom alebo susednom okrese. V susednom okrese môže byť aj taká, ktorá od teba odchádza preč — dostaneš zbytočné upozornenie. A ak sa blíži zo vzdialenejšieho okresu, dozvieš sa o nej až tesne pred príchodom.
+- **Bod F (predpovedané):** použije sa už existujúci výpočet búrkových buniek (`storm-cells.ts` počíta stred bunky a smer pohybu z radaru + výbojov). Ak bunka mieri na tvoju polohu, príde upozornenie s predstihom aj vtedy, keď je ešte dva okresy ďaleko — a naopak, keď od teba odchádza, nepošle sa nič.
 
-### B. Stránky okresov (`/okres/<nazov>`)
-Dnes neexistuje žiadna stránka pre konkrétny okres. Vytvoriť pre každý okres prehľad: aktuálna teplota z najbližšej stanice, aktívne hlásenia, dnešné extrémy, história. Prínos: dlhodobý zdroj návštevnosti z vyhľadávania („počasie Prešov“) a používatelia si môžu stránku uložiť.
+Ak ti stačí to, čo je dnes, bod F pokojne vynecháme. Nižšie je návrh, ak chceš aj predikciu.
 
-### C. Porovnanie staníc
-Dnes sa dá otvoriť len detail jednej stanice. Umožniť vybrať 2–3 stanice a vidieť ich 24 h grafy teploty v jednom grafe s farebným rozlíšením.
+## E. Trend teploty pri staniciach
 
-### D. Moderovanie hlásení priamo z mapy
-Mazať sa dá len v zozname pod mapou. Pridať adminovi tlačidlo priamo do bublinky na mape a do bočného panelu, aby sa nesprávne hlásenie odstránilo jedným klikom tam, kde ho vidíš.
+Pri každej stanici ukázať zmenu za poslednú hodinu, napríklad „+1,8 °C za hodinu“ so šípkou hore/dole a farbou (oteplenie / ochladenie / bez zmeny).
 
-### E. Trend teploty pri staniciach
-Ku každej stanici malá šípka a hodnota „za poslednú hodinu +1,8 °C“ (dáta v `station_history` už sú). Rýchlo ukáže, či sa otepľuje alebo ochladzuje — užitočné pri frontálnych prechodoch.
+- Zdroj dát: tabuľka `station_history`, ktorá už merania ukladá — nové zbieranie netreba.
+- Kde sa zobrazí: v detaile stanice, v bubline na teplotnej mape a v paneli obľúbených staníc na úvodnej stránke.
+- Prah: zmena menšia než 0,3 °C sa berie ako „bez zmeny“, aby nešumeli senzory.
 
-### F. Notifikácia „búrka sa blíži k tebe“
-Dnes upozornenie príde, až keď je búrka v tvojom okrese. Z pohybu búrkových buniek (`storm-cells.ts` už existuje) sa dá odhadnúť smer a poslať upozornenie s predstihom 15–30 minút.
+## F. Upozornenie „búrka sa blíži k tebe“
 
-### G. Mesačné a ročné rekordy na webe
-`station-records` sa prepočítavajú každú noc, ale verejne sú viditeľné len v detaile stanice. Pridať na `/pocasie` prehľad „rekordy mesiaca“ za celé Slovensko + zdieľateľný obrázok.
+Rozšírenie súčasného upozornenia o odhad pohybu bunky.
+
+- Pri každom cykle sledovania bleskov sa pre každú búrkovú bunku vezme jej stred a smer pohybu a odhadne sa poloha o 30 minút dopredu.
+- Ak predpovedaná dráha pretne domovský okres používateľa, príde upozornenie typu „Búrka sa blíži — dorazí približne o 25 minút, postupuje na SV“.
+- Ak bunka od okresu odchádza (vzdialenosť rastie), upozornenie sa nepošle — tým sa odfiltrujú dnešné zbytočné notifikácie zo susedného okresu.
+- Ochrana pred spamom: pre jednu bunku a jeden okres najviac jedno upozornenie za 60 minút; rešpektujú sa tiché hodiny aj existujúci prepínač notifikácií.
+- V profile pribudne prepínač „Upozorniť vopred, keď sa búrka blíži“, aby si to vedel vypnúť.
 
 ## Technická poznámka
 
-- A, B sú hlavne routy a `head()` — najrýchlejšie na dodanie.
-- C, D, E sú frontend nad existujúcimi serverovými funkciami.
-- F a G potrebujú novú serverovú logiku a cron úpravu.
+- E: nová serverová funkcia, ktorá vráti teplotu spred hodiny pre zoznam staníc, a malý komponent so šípkou. Bez zmeny databázy.
+- F: rozšírenie `lightning.server.ts` o predikciu polohy bunky, pomocná tabuľka pre záznam už odoslaných predpovedaných upozornení (kvôli limitu opakovania) a jeden nový stĺpec v profile pre prepínač.
 
-## Čo potrebujem od teba
+## Otázka pred realizáciou
 
-Napíš písmená (A–G), ktoré chceš. Nemusíš brať všetko.
+Pri bode F: má nové predpovedané upozornenie **nahradiť** dnešné upozornenie zo susedného okresu, alebo majú fungovať obe vedľa seba?
