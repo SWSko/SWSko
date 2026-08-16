@@ -11,7 +11,6 @@
 import { Route as rootRouteImport } from './routes/__root'
 import { Route as ZrazkyRouteImport } from './routes/zrazky'
 import { Route as VietorRouteImport } from './routes/vietor'
-import { Route as SuhrnyRouteImport } from './routes/suhrny'
 import { Route as SitemapDotxmlRouteImport } from './routes/sitemap[.]xml'
 import { Route as RobotsDottxtRouteImport } from './routes/robots[.]txt'
 import { Route as ResetPasswordRouteImport } from './routes/reset-password'
@@ -47,7 +46,6 @@ import { Route as AuthenticatedAdminIndexRouteImport } from './routes/_authentic
 import { Route as ApiPublicVersionRouteImport } from './routes/api/public/version'
 import { Route as ApiPublicMigrateUsersRouteImport } from './routes/api/public/migrate-users'
 import { Route as ApiPublicLegacyLoginRouteImport } from './routes/api/public/legacy-login'
-import { Route as AuthenticatedAdminSuhrnRouteImport } from './routes/_authenticated/admin.suhrn'
 import { Route as AuthenticatedAdminStatistikyRouteImport } from './routes/_authenticated/admin.statistiky'
 import { Route as AuthenticatedAdminRadarTuningRouteImport } from './routes/_authenticated/admin.radar-tuning'
 import { Route as AuthenticatedAdminFlashRouteImport } from './routes/_authenticated/admin.flash'
@@ -65,7 +63,6 @@ import { Route as ApiPublicHooksPrecipPollRouteImport } from './routes/api/publi
 import { Route as ApiPublicHooksNightMinFacebookRouteImport } from './routes/api/public/hooks/night-min-facebook'
 import { Route as ApiPublicHooksLightningPollRouteImport } from './routes/api/public/hooks/lightning-poll'
 import { Route as ApiPublicHooksHeatPollRouteImport } from './routes/api/public/hooks/heat-poll'
-import { Route as ApiPublicHooksDailySummaryRouteImport } from './routes/api/public/hooks/daily-summary'
 import { Route as ApiPublicHooksDailyMaxFacebookRouteImport } from './routes/api/public/hooks/daily-max-facebook'
 import { Route as AuthenticatedAdminPredpovedeIdRouteImport } from './routes/_authenticated/admin.predpovede.$id'
 import { Route as AuthenticatedAdminEncyklopediaSlugRouteImport } from './routes/_authenticated/admin.encyklopedia.$slug'
@@ -79,11 +76,6 @@ const ZrazkyRoute = ZrazkyRouteImport.update({
 const VietorRoute = VietorRouteImport.update({
   id: '/vietor',
   path: '/vietor',
-  getParentRoute: () => rootRouteImport,
-} as any)
-const SuhrnyRoute = SuhrnyRouteImport.update({
-  id: '/suhrny',
-  path: '/suhrny',
   getParentRoute: () => rootRouteImport,
 } as any)
 const SitemapDotxmlRoute = SitemapDotxmlRouteImport.update({
@@ -260,11 +252,6 @@ const ApiPublicLegacyLoginRoute = ApiPublicLegacyLoginRouteImport.update({
   path: '/api/public/legacy-login',
   getParentRoute: () => rootRouteImport,
 } as any)
-const AuthenticatedAdminSuhrnRoute = AuthenticatedAdminSuhrnRouteImport.update({
-  id: '/suhrn',
-  path: '/suhrn',
-  getParentRoute: () => AuthenticatedAdminRoute,
-} as any)
 const AuthenticatedAdminStatistikyRoute =
   AuthenticatedAdminStatistikyRouteImport.update({
     id: '/statistiky',
@@ -364,12 +351,6 @@ const ApiPublicHooksHeatPollRoute = ApiPublicHooksHeatPollRouteImport.update({
   path: '/api/public/hooks/heat-poll',
   getParentRoute: () => rootRouteImport,
 } as any)
-const ApiPublicHooksDailySummaryRoute =
-  ApiPublicHooksDailySummaryRouteImport.update({
-    id: '/api/public/hooks/daily-summary',
-    path: '/api/public/hooks/daily-summary',
-    getParentRoute: () => rootRouteImport,
-  } as any)
 const ApiPublicHooksDailyMaxFacebookRoute =
   ApiPublicHooksDailyMaxFacebookRouteImport.update({
     id: '/api/public/hooks/daily-max-facebook',
@@ -416,7 +397,6 @@ export interface FileRoutesByFullPath {
   '/reset-password': typeof ResetPasswordRoute
   '/robots.txt': typeof RobotsDottxtRoute
   '/sitemap.xml': typeof SitemapDotxmlRoute
-  '/suhrny': typeof SuhrnyRoute
   '/vietor': typeof VietorRoute
   '/zrazky': typeof ZrazkyRoute
   '/admin': typeof AuthenticatedAdminRouteWithChildren
@@ -432,7 +412,6 @@ export interface FileRoutesByFullPath {
   '/admin/flash': typeof AuthenticatedAdminFlashRoute
   '/admin/radar-tuning': typeof AuthenticatedAdminRadarTuningRoute
   '/admin/statistiky': typeof AuthenticatedAdminStatistikyRoute
-  '/admin/suhrn': typeof AuthenticatedAdminSuhrnRoute
   '/api/public/legacy-login': typeof ApiPublicLegacyLoginRoute
   '/api/public/migrate-users': typeof ApiPublicMigrateUsersRoute
   '/api/public/version': typeof ApiPublicVersionRoute
@@ -441,7 +420,6 @@ export interface FileRoutesByFullPath {
   '/admin/encyklopedia/$slug': typeof AuthenticatedAdminEncyklopediaSlugRoute
   '/admin/predpovede/$id': typeof AuthenticatedAdminPredpovedeIdRoute
   '/api/public/hooks/daily-max-facebook': typeof ApiPublicHooksDailyMaxFacebookRoute
-  '/api/public/hooks/daily-summary': typeof ApiPublicHooksDailySummaryRoute
   '/api/public/hooks/heat-poll': typeof ApiPublicHooksHeatPollRoute
   '/api/public/hooks/lightning-poll': typeof ApiPublicHooksLightningPollRoute
   '/api/public/hooks/night-min-facebook': typeof ApiPublicHooksNightMinFacebookRoute
@@ -474,7 +452,6 @@ export interface FileRoutesByTo {
   '/reset-password': typeof ResetPasswordRoute
   '/robots.txt': typeof RobotsDottxtRoute
   '/sitemap.xml': typeof SitemapDotxmlRoute
-  '/suhrny': typeof SuhrnyRoute
   '/vietor': typeof VietorRoute
   '/zrazky': typeof ZrazkyRoute
   '/profil': typeof AuthenticatedProfilRoute
@@ -489,7 +466,6 @@ export interface FileRoutesByTo {
   '/admin/flash': typeof AuthenticatedAdminFlashRoute
   '/admin/radar-tuning': typeof AuthenticatedAdminRadarTuningRoute
   '/admin/statistiky': typeof AuthenticatedAdminStatistikyRoute
-  '/admin/suhrn': typeof AuthenticatedAdminSuhrnRoute
   '/api/public/legacy-login': typeof ApiPublicLegacyLoginRoute
   '/api/public/migrate-users': typeof ApiPublicMigrateUsersRoute
   '/api/public/version': typeof ApiPublicVersionRoute
@@ -498,7 +474,6 @@ export interface FileRoutesByTo {
   '/admin/encyklopedia/$slug': typeof AuthenticatedAdminEncyklopediaSlugRoute
   '/admin/predpovede/$id': typeof AuthenticatedAdminPredpovedeIdRoute
   '/api/public/hooks/daily-max-facebook': typeof ApiPublicHooksDailyMaxFacebookRoute
-  '/api/public/hooks/daily-summary': typeof ApiPublicHooksDailySummaryRoute
   '/api/public/hooks/heat-poll': typeof ApiPublicHooksHeatPollRoute
   '/api/public/hooks/lightning-poll': typeof ApiPublicHooksLightningPollRoute
   '/api/public/hooks/night-min-facebook': typeof ApiPublicHooksNightMinFacebookRoute
@@ -537,7 +512,6 @@ export interface FileRoutesById {
   '/reset-password': typeof ResetPasswordRoute
   '/robots.txt': typeof RobotsDottxtRoute
   '/sitemap.xml': typeof SitemapDotxmlRoute
-  '/suhrny': typeof SuhrnyRoute
   '/vietor': typeof VietorRoute
   '/zrazky': typeof ZrazkyRoute
   '/_authenticated/admin': typeof AuthenticatedAdminRouteWithChildren
@@ -553,7 +527,6 @@ export interface FileRoutesById {
   '/_authenticated/admin/flash': typeof AuthenticatedAdminFlashRoute
   '/_authenticated/admin/radar-tuning': typeof AuthenticatedAdminRadarTuningRoute
   '/_authenticated/admin/statistiky': typeof AuthenticatedAdminStatistikyRoute
-  '/_authenticated/admin/suhrn': typeof AuthenticatedAdminSuhrnRoute
   '/api/public/legacy-login': typeof ApiPublicLegacyLoginRoute
   '/api/public/migrate-users': typeof ApiPublicMigrateUsersRoute
   '/api/public/version': typeof ApiPublicVersionRoute
@@ -562,7 +535,6 @@ export interface FileRoutesById {
   '/_authenticated/admin/encyklopedia/$slug': typeof AuthenticatedAdminEncyklopediaSlugRoute
   '/_authenticated/admin/predpovede/$id': typeof AuthenticatedAdminPredpovedeIdRoute
   '/api/public/hooks/daily-max-facebook': typeof ApiPublicHooksDailyMaxFacebookRoute
-  '/api/public/hooks/daily-summary': typeof ApiPublicHooksDailySummaryRoute
   '/api/public/hooks/heat-poll': typeof ApiPublicHooksHeatPollRoute
   '/api/public/hooks/lightning-poll': typeof ApiPublicHooksLightningPollRoute
   '/api/public/hooks/night-min-facebook': typeof ApiPublicHooksNightMinFacebookRoute
@@ -601,7 +573,6 @@ export interface FileRouteTypes {
     | '/reset-password'
     | '/robots.txt'
     | '/sitemap.xml'
-    | '/suhrny'
     | '/vietor'
     | '/zrazky'
     | '/admin'
@@ -617,7 +588,6 @@ export interface FileRouteTypes {
     | '/admin/flash'
     | '/admin/radar-tuning'
     | '/admin/statistiky'
-    | '/admin/suhrn'
     | '/api/public/legacy-login'
     | '/api/public/migrate-users'
     | '/api/public/version'
@@ -626,7 +596,6 @@ export interface FileRouteTypes {
     | '/admin/encyklopedia/$slug'
     | '/admin/predpovede/$id'
     | '/api/public/hooks/daily-max-facebook'
-    | '/api/public/hooks/daily-summary'
     | '/api/public/hooks/heat-poll'
     | '/api/public/hooks/lightning-poll'
     | '/api/public/hooks/night-min-facebook'
@@ -659,7 +628,6 @@ export interface FileRouteTypes {
     | '/reset-password'
     | '/robots.txt'
     | '/sitemap.xml'
-    | '/suhrny'
     | '/vietor'
     | '/zrazky'
     | '/profil'
@@ -674,7 +642,6 @@ export interface FileRouteTypes {
     | '/admin/flash'
     | '/admin/radar-tuning'
     | '/admin/statistiky'
-    | '/admin/suhrn'
     | '/api/public/legacy-login'
     | '/api/public/migrate-users'
     | '/api/public/version'
@@ -683,7 +650,6 @@ export interface FileRouteTypes {
     | '/admin/encyklopedia/$slug'
     | '/admin/predpovede/$id'
     | '/api/public/hooks/daily-max-facebook'
-    | '/api/public/hooks/daily-summary'
     | '/api/public/hooks/heat-poll'
     | '/api/public/hooks/lightning-poll'
     | '/api/public/hooks/night-min-facebook'
@@ -721,7 +687,6 @@ export interface FileRouteTypes {
     | '/reset-password'
     | '/robots.txt'
     | '/sitemap.xml'
-    | '/suhrny'
     | '/vietor'
     | '/zrazky'
     | '/_authenticated/admin'
@@ -737,7 +702,6 @@ export interface FileRouteTypes {
     | '/_authenticated/admin/flash'
     | '/_authenticated/admin/radar-tuning'
     | '/_authenticated/admin/statistiky'
-    | '/_authenticated/admin/suhrn'
     | '/api/public/legacy-login'
     | '/api/public/migrate-users'
     | '/api/public/version'
@@ -746,7 +710,6 @@ export interface FileRouteTypes {
     | '/_authenticated/admin/encyklopedia/$slug'
     | '/_authenticated/admin/predpovede/$id'
     | '/api/public/hooks/daily-max-facebook'
-    | '/api/public/hooks/daily-summary'
     | '/api/public/hooks/heat-poll'
     | '/api/public/hooks/lightning-poll'
     | '/api/public/hooks/night-min-facebook'
@@ -785,14 +748,12 @@ export interface RootRouteChildren {
   ResetPasswordRoute: typeof ResetPasswordRoute
   RobotsDottxtRoute: typeof RobotsDottxtRoute
   SitemapDotxmlRoute: typeof SitemapDotxmlRoute
-  SuhrnyRoute: typeof SuhrnyRoute
   VietorRoute: typeof VietorRoute
   ZrazkyRoute: typeof ZrazkyRoute
   ApiPublicLegacyLoginRoute: typeof ApiPublicLegacyLoginRoute
   ApiPublicMigrateUsersRoute: typeof ApiPublicMigrateUsersRoute
   ApiPublicVersionRoute: typeof ApiPublicVersionRoute
   ApiPublicHooksDailyMaxFacebookRoute: typeof ApiPublicHooksDailyMaxFacebookRoute
-  ApiPublicHooksDailySummaryRoute: typeof ApiPublicHooksDailySummaryRoute
   ApiPublicHooksHeatPollRoute: typeof ApiPublicHooksHeatPollRoute
   ApiPublicHooksLightningPollRoute: typeof ApiPublicHooksLightningPollRoute
   ApiPublicHooksNightMinFacebookRoute: typeof ApiPublicHooksNightMinFacebookRoute
@@ -820,13 +781,6 @@ declare module '@tanstack/react-router' {
       path: '/vietor'
       fullPath: '/vietor'
       preLoaderRoute: typeof VietorRouteImport
-      parentRoute: typeof rootRouteImport
-    }
-    '/suhrny': {
-      id: '/suhrny'
-      path: '/suhrny'
-      fullPath: '/suhrny'
-      preLoaderRoute: typeof SuhrnyRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/sitemap.xml': {
@@ -1074,13 +1028,6 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof ApiPublicLegacyLoginRouteImport
       parentRoute: typeof rootRouteImport
     }
-    '/_authenticated/admin/suhrn': {
-      id: '/_authenticated/admin/suhrn'
-      path: '/suhrn'
-      fullPath: '/admin/suhrn'
-      preLoaderRoute: typeof AuthenticatedAdminSuhrnRouteImport
-      parentRoute: typeof AuthenticatedAdminRoute
-    }
     '/_authenticated/admin/statistiky': {
       id: '/_authenticated/admin/statistiky'
       path: '/statistiky'
@@ -1200,13 +1147,6 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof ApiPublicHooksHeatPollRouteImport
       parentRoute: typeof rootRouteImport
     }
-    '/api/public/hooks/daily-summary': {
-      id: '/api/public/hooks/daily-summary'
-      path: '/api/public/hooks/daily-summary'
-      fullPath: '/api/public/hooks/daily-summary'
-      preLoaderRoute: typeof ApiPublicHooksDailySummaryRouteImport
-      parentRoute: typeof rootRouteImport
-    }
     '/api/public/hooks/daily-max-facebook': {
       id: '/api/public/hooks/daily-max-facebook'
       path: '/api/public/hooks/daily-max-facebook'
@@ -1242,7 +1182,6 @@ interface AuthenticatedAdminRouteChildren {
   AuthenticatedAdminFlashRoute: typeof AuthenticatedAdminFlashRoute
   AuthenticatedAdminRadarTuningRoute: typeof AuthenticatedAdminRadarTuningRoute
   AuthenticatedAdminStatistikyRoute: typeof AuthenticatedAdminStatistikyRoute
-  AuthenticatedAdminSuhrnRoute: typeof AuthenticatedAdminSuhrnRoute
   AuthenticatedAdminIndexRoute: typeof AuthenticatedAdminIndexRoute
   AuthenticatedAdminArticlesSlugRoute: typeof AuthenticatedAdminArticlesSlugRoute
   AuthenticatedAdminEncyklopediaSlugRoute: typeof AuthenticatedAdminEncyklopediaSlugRoute
@@ -1256,7 +1195,6 @@ const AuthenticatedAdminRouteChildren: AuthenticatedAdminRouteChildren = {
   AuthenticatedAdminFlashRoute: AuthenticatedAdminFlashRoute,
   AuthenticatedAdminRadarTuningRoute: AuthenticatedAdminRadarTuningRoute,
   AuthenticatedAdminStatistikyRoute: AuthenticatedAdminStatistikyRoute,
-  AuthenticatedAdminSuhrnRoute: AuthenticatedAdminSuhrnRoute,
   AuthenticatedAdminIndexRoute: AuthenticatedAdminIndexRoute,
   AuthenticatedAdminArticlesSlugRoute: AuthenticatedAdminArticlesSlugRoute,
   AuthenticatedAdminEncyklopediaSlugRoute:
@@ -1363,14 +1301,12 @@ const rootRouteChildren: RootRouteChildren = {
   ResetPasswordRoute: ResetPasswordRoute,
   RobotsDottxtRoute: RobotsDottxtRoute,
   SitemapDotxmlRoute: SitemapDotxmlRoute,
-  SuhrnyRoute: SuhrnyRoute,
   VietorRoute: VietorRoute,
   ZrazkyRoute: ZrazkyRoute,
   ApiPublicLegacyLoginRoute: ApiPublicLegacyLoginRoute,
   ApiPublicMigrateUsersRoute: ApiPublicMigrateUsersRoute,
   ApiPublicVersionRoute: ApiPublicVersionRoute,
   ApiPublicHooksDailyMaxFacebookRoute: ApiPublicHooksDailyMaxFacebookRoute,
-  ApiPublicHooksDailySummaryRoute: ApiPublicHooksDailySummaryRoute,
   ApiPublicHooksHeatPollRoute: ApiPublicHooksHeatPollRoute,
   ApiPublicHooksLightningPollRoute: ApiPublicHooksLightningPollRoute,
   ApiPublicHooksNightMinFacebookRoute: ApiPublicHooksNightMinFacebookRoute,

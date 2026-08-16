@@ -5,7 +5,6 @@ import {
   NewspaperIcon,
   BookOpenIcon,
   BarChart3Icon,
-  CalendarSyncIcon,
   RadarIcon,
 } from "lucide-react";
 
@@ -37,12 +36,6 @@ const SECTIONS = [
     icon: CloudSunIcon,
   },
   { to: "/admin/articles", label: "Aktuality", desc: "Články a novinky", icon: NewspaperIcon },
-  {
-    to: "/admin/suhrn",
-    label: "Denný súhrn",
-    desc: "Automatické a manuálne generovanie súhrnu dňa",
-    icon: CalendarSyncIcon,
-  },
   {
     to: "/admin/encyklopedia",
     label: "SWSkopédia",
