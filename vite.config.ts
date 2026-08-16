@@ -11,19 +11,15 @@ import { defineConfig } from "@lovable.dev/vite-tanstack-config";
  * cestu, ktorú Nitro pri no_bundle výstupe generuje z `_libs` mimo server root.
  */
 function wranglerWasmSupport() {
-  let root = process.cwd();
   return {
     name: "sws-wrangler-wasm-rule",
     apply: "build" as const,
-    configResolved(config: { root: string }) {
-      root = config.root;
-    },
     buildApp: {
       order: "post" as const,
       handler: async () => {
         const { readFile, readdir, writeFile } = await import("node:fs/promises");
-        const { join } = await import("node:path");
-        const path = join(root, "dist/server/wrangler.json");
+        const { dirname, join } = await import("node:path");
+        const path = join(process.cwd(), "dist/server/wrangler.json");
         let config: Record<string, unknown>;
         try {
           config = JSON.parse(await readFile(path, "utf8"));
@@ -45,7 +41,7 @@ function wranglerWasmSupport() {
           await writeFile(path, JSON.stringify({ ...config, rules }, null, 2));
         }
 
-        const libsDir = join(root, "dist/server/_libs");
+        const libsDir = join(dirname(path), "_libs");
         let files: string[];
         try {
           files = await readdir(libsDir);
