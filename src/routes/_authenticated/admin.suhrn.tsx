@@ -7,6 +7,8 @@ import {
   getFacebookStatus,
   publishDailyMaxFn,
   publishNightMinFn,
+  publishReportsFn,
+  previewReportsImageFn,
   publishToFacebook as publishToFacebookFn,
   testFacebookConnectionFn,
 } from "@/lib/facebook.functions";
@@ -19,6 +21,7 @@ import {
   ExternalLinkIcon,
   ThermometerSunIcon,
   MoonIcon,
+  MapPinnedIcon,
 } from "lucide-react";
 
 
@@ -49,10 +52,15 @@ function DailySummaryAdmin() {
   const testConnection = useServerFn(testFacebookConnectionFn);
   const publishDailyMax = useServerFn(publishDailyMaxFn);
   const publishNightMin = useServerFn(publishNightMinFn);
+  const publishReports = useServerFn(publishReportsFn);
+  const previewReports = useServerFn(previewReportsImageFn);
   const [loading, setLoading] = useState(false);
   const [testing, setTesting] = useState(false);
   const [postingMax, setPostingMax] = useState(false);
   const [postingMin, setPostingMin] = useState(false);
+  const [postingReports, setPostingReports] = useState(false);
+  const [previewing, setPreviewing] = useState(false);
+  const [reportsPreview, setReportsPreview] = useState<string | null>(null);
   const [publishToFacebook, setPublishToFacebook] = useState(true);
   const [result, setResult] = useState<{
     type: "success" | "info" | "error";
@@ -160,6 +168,53 @@ function DailySummaryAdmin() {
       });
     } finally {
       setPostingMin(false);
+    }
+  }
+
+  async function handleReports() {
+    setPostingReports(true);
+    setResult(null);
+    try {
+      const res = await publishReports();
+      if (res.ok) {
+        setResult({
+          type: "success",
+          message: `Mapa hlásení bola zverejnená (${res.okresy} okresov, ${res.reports} hlásení, ID ${res.postId}).`,
+        });
+      } else {
+        setResult({ type: "error", message: res.error });
+      }
+    } catch (err) {
+      setResult({
+        type: "error",
+        message: err instanceof Error ? err.message : "Neznáma chyba",
+      });
+    } finally {
+      setPostingReports(false);
+    }
+  }
+
+  async function handleReportsPreview() {
+    setPreviewing(true);
+    setResult(null);
+    try {
+      const res = await previewReports();
+      if (res.ok) {
+        setReportsPreview(res.dataUrl);
+        setResult({
+          type: "info",
+          message: `Náhľad vytvorený (${res.okresy} okresov, ${res.reports} hlásení). Nič sa neodoslalo.`,
+        });
+      } else {
+        setResult({ type: "error", message: res.error });
+      }
+    } catch (err) {
+      setResult({
+        type: "error",
+        message: err instanceof Error ? err.message : "Neznáma chyba",
+      });
+    } finally {
+      setPreviewing(false);
     }
   }
 
@@ -298,6 +353,40 @@ function DailySummaryAdmin() {
             Zverejniť nočné minimá
           </Button>
         </div>
+
+        <div className="mt-4 flex flex-col gap-3 rounded-lg border border-border/60 bg-muted/20 px-4 py-4 sm:flex-row sm:items-center sm:justify-between">
+          <div className="flex items-center gap-3">
+            <MapPinnedIcon className="h-5 w-5 text-violet-400" />
+            <div>
+              <div className="font-semibold">Mapa hlásení ako príspevok s fotkou</div>
+              <div className="text-sm text-muted-foreground">
+                Automaticky raz za hodinu, ak je aspoň 5 okresov s hlásením. Tu ju zverejníš aj ručne.
+              </div>
+            </div>
+          </div>
+          <div className="flex flex-wrap items-center gap-2">
+            <Button variant="ghost" onClick={handleReportsPreview} disabled={previewing}>
+              {previewing && <Loader2Icon className="mr-2 h-4 w-4 animate-spin" />}
+              Náhľad
+            </Button>
+            <Button
+              variant="outline"
+              onClick={handleReports}
+              disabled={postingReports || !fbStatusQuery.data?.configured}
+            >
+              {postingReports && <Loader2Icon className="mr-2 h-4 w-4 animate-spin" />}
+              Zverejniť mapu hlásení
+            </Button>
+          </div>
+        </div>
+
+        {reportsPreview && (
+          <img
+            src={reportsPreview}
+            alt="Náhľad grafiky s aktuálnymi hláseniami"
+            className="mt-4 w-full rounded-lg border border-border/60"
+          />
+        )}
 
         <div className="mt-4 rounded-lg border border-border/60 bg-muted/30 px-4 py-3 text-sm text-muted-foreground">
           <p className="font-medium text-foreground">Ako obnoviť prepojenie s Facebookom</p>
