@@ -54,8 +54,11 @@ type ServerGrid = {
   lonOf: (col: number) => number;
 };
 
-/** Stiahne najnovší snímok a prevedie ho na mriežku intenzity nad výrezom SR. */
-async function fetchPrecipGridServer(): Promise<ServerGrid | null> {
+/**
+ * Stiahne radarový snímok (0 = najnovší, 1 = predchádzajúci)
+ * a prevedie ho na mriežku intenzity nad výrezom SR.
+ */
+async function fetchPrecipGridServer(back = 0): Promise<ServerGrid | null> {
   const res = await fetch("https://api.rainviewer.com/public/weather-maps.json");
   if (!res.ok) return null;
   const maps = (await res.json()) as {
@@ -63,8 +66,8 @@ async function fetchPrecipGridServer(): Promise<ServerGrid | null> {
     radar?: { past?: { time: number; path: string }[] };
   };
   const past = maps.radar?.past ?? [];
-  if (!past.length) return null;
-  const frame = past[past.length - 1];
+  if (past.length <= back) return null;
+  const frame = past[past.length - 1 - back];
 
   const x0 = Math.floor(lonToPx(BBOX.minLon) / TILE);
   const x1 = Math.floor(lonToPx(BBOX.maxLon) / TILE);
