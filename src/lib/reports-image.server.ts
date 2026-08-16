@@ -8,7 +8,7 @@ import { styleForJav } from "@/lib/jav-style";
 import logoAsset from "@/assets/logo.png.asset.json";
 
 const W = 1200;
-const H = 1200;
+const MAP_H = 600;
 
 export type OkresSummary = {
   okres: string;
@@ -132,11 +132,12 @@ export async function buildReportsSvg(data: ReportsImageData, origin: string): P
   ]);
 
   const byOkres = new Map(data.okresy.map((o) => [normalize(o.okres), o]));
-  const mapBox = { x: 48, y: 196, w: W - 96, h: 600 };
+  const mapBox = { x: 48, y: 196, w: W - 96, h: MAP_H };
   const project = makeProjection(geo, mapBox);
 
   const paths: string[] = [];
   const marks: string[] = [];
+  const placed: { x: number; y: number; name: string; jav: string }[] = [];
   for (const f of geo.features) {
     const name = (f.properties?.["name"] as string | undefined) ?? "";
     const hit = byOkres.get(normalize(name));
@@ -155,15 +156,30 @@ export async function buildReportsSvg(data: ReportsImageData, origin: string): P
     );
     if (hit) {
       const c = centroid(f, project);
-      if (c) {
-        const label = esc(name);
-        const bw = label.length * 8.2 + 18;
-        marks.push(
-          `<g><rect x="${(c[0] - bw / 2).toFixed(1)}" y="${(c[1] - 13).toFixed(1)}" width="${bw.toFixed(1)}" height="26" rx="13" fill="rgba(7,11,20,0.82)" stroke="${styleForJav(hit.jav).color}" stroke-width="1.2"/>` +
-            `<text x="${c[0].toFixed(1)}" y="${(c[1] + 5).toFixed(1)}" text-anchor="middle" fill="#f8fafc" font-family="Inter" font-weight="700" font-size="14">${label}</text></g>`,
-        );
-      }
+      if (c) placed.push({ x: c[0], y: c[1], name, jav: hit.jav });
     }
+  }
+
+  // popisky okresov — pri veľkom počte zabraňujeme prekrytiu (kolízne body → bodka)
+  placed.sort((a, b) => a.y - b.y || a.x - b.x);
+  const taken: { x: number; y: number; w: number }[] = [];
+  for (const p of placed) {
+    const label = esc(p.name);
+    const bw = label.length * 8.2 + 18;
+    const collides = taken.some(
+      (t) => Math.abs(t.y - p.y) < 28 && Math.abs(t.x - p.x) < (t.w + bw) / 2 + 6,
+    );
+    if (collides) {
+      marks.push(
+        `<circle cx="${p.x.toFixed(1)}" cy="${p.y.toFixed(1)}" r="7" fill="${styleForJav(p.jav).color}" stroke="rgba(7,11,20,0.85)" stroke-width="2"/>`,
+      );
+      continue;
+    }
+    taken.push({ x: p.x, y: p.y, w: bw });
+    marks.push(
+      `<g><rect x="${(p.x - bw / 2).toFixed(1)}" y="${(p.y - 13).toFixed(1)}" width="${bw.toFixed(1)}" height="26" rx="13" fill="rgba(7,11,20,0.82)" stroke="${styleForJav(p.jav).color}" stroke-width="1.2"/>` +
+        `<text x="${p.x.toFixed(1)}" y="${(p.y + 5).toFixed(1)}" text-anchor="middle" fill="#f8fafc" font-family="Inter" font-weight="700" font-size="14">${label}</text></g>`,
+    );
   }
 
   // legenda javov
@@ -172,38 +188,59 @@ export async function buildReportsSvg(data: ReportsImageData, origin: string): P
   const legend = [...javCounts.entries()].sort((a, b) => b[1] - a[1]);
   const legendY = mapBox.y + mapBox.h + 34;
   let lx = 48;
+  let legendLine = 0;
   const legendItems = legend
     .map(([jav, count]) => {
       const w = jav.length * 9 + 74;
+      if (lx + w > W - 48) {
+        lx = 48;
+        legendLine += 1;
+      }
+      const y = legendY + legendLine * 48;
       const item =
-        `<g><rect x="${lx}" y="${legendY}" width="${w}" height="38" rx="19" fill="rgba(15,23,42,0.62)" stroke="rgba(255,255,255,0.09)"/>` +
-        `<circle cx="${lx + 22}" cy="${legendY + 19}" r="8" fill="${styleForJav(jav).color}"/>` +
-        `<text x="${lx + 38}" y="${legendY + 25}" fill="#f8fafc" font-family="Inter" font-weight="700" font-size="16">${esc(jav)} · ${count}</text></g>`;
+        `<g><rect x="${lx}" y="${y}" width="${w}" height="38" rx="19" fill="rgba(15,23,42,0.62)" stroke="rgba(255,255,255,0.09)"/>` +
+        `<circle cx="${lx + 22}" cy="${y + 19}" r="8" fill="${styleForJav(jav).color}"/>` +
+        `<text x="${lx + 38}" y="${y + 25}" fill="#f8fafc" font-family="Inter" font-weight="700" font-size="16">${esc(jav)} · ${count}</text></g>`;
       lx += w + 12;
       return item;
     })
     .join("");
+  const legendBottom = legendY + legendLine * 48 + 38;
 
-  // zoznam okresov s hodnotami
-  const rowsY = legendY + 62;
-  const rows = data.okresy
-    .slice(0, 8)
+  // zoznam okresov s hodnotami — pri väčšom počte dva stĺpce
+  const rowsY = legendBottom + 40;
+  const MAX_ROWS = 24;
+  const shown = data.okresy.slice(0, MAX_ROWS);
+  const twoCols = shown.length > 8;
+  const perCol = twoCols ? Math.ceil(shown.length / 2) : shown.length;
+  const colW = twoCols ? (W - 96 - 24) / 2 : W - 96;
+  const rowH = twoCols ? 30 : 34;
+  const rows = shown
     .map((o, i) => {
-      const y = rowsY + i * 34;
+      const col = twoCols && i >= perCol ? 1 : 0;
+      const x0 = 48 + col * (colW + 24);
+      const y = rowsY + (i - col * perCol) * rowH;
       const vals = [
         o.temp != null ? `${o.temp.toFixed(1)} °C` : null,
         o.gust != null ? `${Math.round(o.gust * 3.6)} km/h` : null,
       ]
         .filter(Boolean)
         .join(" · ");
+      const fs = twoCols ? 15 : 17;
       return (
-        `<g><circle cx="58" cy="${y - 5}" r="6" fill="${styleForJav(o.jav).color}"/>` +
-        `<text x="76" y="${y}" fill="#f8fafc" font-family="Inter" font-weight="700" font-size="17">${esc(o.okres)}</text>` +
-        `<text x="330" y="${y}" fill="#94a3b8" font-family="Inter" font-weight="400" font-size="16">${esc(o.jav)} · ${fmtTime(o.newest)}</text>` +
-        `<text x="${W - 48}" y="${y}" text-anchor="end" fill="#94a3b8" font-family="Inter" font-weight="700" font-size="16">${esc(vals)}</text></g>`
+        `<g><circle cx="${x0 + 10}" cy="${y - 5}" r="6" fill="${styleForJav(o.jav).color}"/>` +
+        `<text x="${x0 + 28}" y="${y}" fill="#f8fafc" font-family="Inter" font-weight="700" font-size="${fs}">${esc(o.okres)}</text>` +
+        `<text x="${x0 + colW * 0.48}" y="${y}" fill="#94a3b8" font-family="Inter" font-weight="400" font-size="${fs - 1}">${esc(o.jav)} · ${fmtTime(o.newest)}</text>` +
+        `<text x="${x0 + colW}" y="${y}" text-anchor="end" fill="#94a3b8" font-family="Inter" font-weight="700" font-size="${fs - 1}">${esc(vals)}</text></g>`
       );
     })
     .join("");
+  const rest = data.okresy.length - shown.length;
+  const rowsBottom = rowsY + perCol * rowH;
+  const moreLine = rest > 0
+    ? `<text x="48" y="${rowsBottom + 10}" fill="#5dade2" font-family="Inter" font-weight="700" font-size="15">+ ${rest} ďalších okresov — celý zoznam na swsko.sk/hlasenia</text>`
+    : "";
+  const H = Math.max(1200, Math.round(rowsBottom + (rest > 0 ? 34 : 10) + 74));
 
   const subtitle = `${data.okresy.length} okresov · ${data.reports} hlásení · posledných ${data.windowMinutes} min · ${fmtTime(data.generatedAt)}`;
 
@@ -225,6 +262,7 @@ export async function buildReportsSvg(data: ReportsImageData, origin: string): P
   ${marks.join("")}
   ${legendItems}
   ${rows}
+  ${moreLine}
   <text x="48" y="${H - 40}" fill="#94a3b8" font-family="Inter" font-weight="400" font-size="16">Hlásenia používateľov a automatická detekcia</text>
   <text x="${W - 48}" y="${H - 40}" text-anchor="end" fill="#94a3b8" font-family="Inter" font-weight="700" font-size="16">swsko.sk</text>
 </svg>`;

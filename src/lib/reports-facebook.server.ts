@@ -189,15 +189,33 @@ export async function publishReportsToFacebook(options: {
     .map(([jav, n]) => `${styleForJav(jav).emoji} ${jav} v ${n} okresoch`)
     .join(", ");
 
-  const lines = okresy.slice(0, 12).map((o) => {
-    const vals = [
-      o.temp != null ? `${o.temp.toFixed(1)} °C` : null,
-      o.gust != null ? `nárazy ${Math.round(o.gust * 3.6)} km/h` : null,
-    ]
-      .filter(Boolean)
-      .join(", ");
-    return `${styleForJav(o.jav).emoji} ${o.okres} — ${o.jav} (${fmtTime(o.newest)})${vals ? ` · ${vals}` : ""}`;
-  });
+  // pri veľa okresoch zoskupíme podľa javu, inak detailný riadok na okres
+  let lines: string[];
+  if (okresy.length > 12) {
+    const byJav = new Map<string, string[]>();
+    for (const o of okresy) {
+      const arr = byJav.get(o.jav) ?? [];
+      arr.push(o.okres);
+      byJav.set(o.jav, arr);
+    }
+    lines = [...byJav.entries()]
+      .sort((a, b) => b[1].length - a[1].length)
+      .map(([jav, list]) => {
+        const head = list.slice(0, 10).join(", ");
+        const rest = list.length - 10;
+        return `${styleForJav(jav).emoji} ${jav}: ${head}${rest > 0 ? ` a ďalších ${rest}` : ""}`;
+      });
+  } else {
+    lines = okresy.map((o) => {
+      const vals = [
+        o.temp != null ? `${o.temp.toFixed(1)} °C` : null,
+        o.gust != null ? `nárazy ${Math.round(o.gust * 3.6)} km/h` : null,
+      ]
+        .filter(Boolean)
+        .join(", ");
+      return `${styleForJav(o.jav).emoji} ${o.okres} — ${o.jav} (${fmtTime(o.newest)})${vals ? ` · ${vals}` : ""}`;
+    });
+  }
 
   const site = origin.replace(/\/$/, "");
   const caption =
