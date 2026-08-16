@@ -136,34 +136,58 @@ export async function detectPrecip(
   supabaseAdmin: AdminClient,
   origin: string,
 ): Promise<{ samples: number; okresy: number; alerts: number; cleared: number }> {
-  const samples = await fetchPrecipSamples();
-  if (!samples.length) {
+  const grid = await fetchPrecipGridServer();
+  if (!grid) {
     const cleared = await clearStaleRain(supabaseAdmin, new Set<string>());
     return { samples: 0, okresy: 0, alerts: 0, cleared };
   }
 
   const districts = await loadDistricts(origin);
+  const { cols, rows } = grid;
+  // rovnaká erózia šumu ako na mape zrážok
+  const levels = erodeLevels(grid.levels, cols, rows);
+  let wetCells = 0;
   const tally = new Map<
     string,
     { count: number; heavy: number; maxLevel: number; lat: number; lon: number }
   >();
-  for (const s of samples) {
-    if (s.level < MIN_LEVEL) continue;
-    const okres = resolveOkres(districts, s.lat, s.lon);
-    if (!okres) continue;
-    const prev = tally.get(okres) ?? { count: 0, heavy: 0, maxLevel: 0, lat: 0, lon: 0 };
-    prev.count += 1;
-    if (s.level >= 2) prev.heavy += 1;
-    prev.maxLevel = Math.max(prev.maxLevel, s.level);
-    prev.lat += s.lat;
-    prev.lon += s.lon;
-    tally.set(okres, prev);
-  }
+  // len súvislé oblasti, ktoré prejdú rovnakými prahmi ako mapa
+  forEachCluster(levels, cols, rows, (members) => {
+    const inside: { lat: number; lon: number; level: number; okres: string }[] = [];
+    for (const idx of members) {
+      const cx = idx % cols;
+      const cy = (idx - cx) / cols;
+      const lat = grid.latOf(cy);
+      const lon = grid.lonOf(cx);
+      const okres = resolveOkres(districts, lat, lon);
+      if (!okres) continue;
+      inside.push({ lat, lon, level: levels[idx], okres });
+    }
+    if (inside.length < MIN_CELLS) return;
+    const cLat = inside.reduce((s, p) => s + p.lat, 0) / inside.length;
+    const size = cellSizeKm(cLat);
+    const area = inside.length * size.w * size.h;
+    if (area < MIN_AREA_KM2) return;
+    const clusterLevel = robustLevel(inside.map((p) => p.level));
+    if (clusterLevel === 2 && area < MIN_AREA_STRONG_KM2) return;
 
-  const hits = [...tally.entries()].filter(([, v]) => v.count >= MIN_SAMPLES);
+    wetCells += inside.length;
+    for (const p of inside) {
+      const lvl = Math.min(p.level, clusterLevel);
+      const prev = tally.get(p.okres) ?? { count: 0, heavy: 0, maxLevel: 0, lat: 0, lon: 0 };
+      prev.count += 1;
+      if (lvl >= 2) prev.heavy += 1;
+      prev.maxLevel = Math.max(prev.maxLevel, lvl);
+      prev.lat += p.lat;
+      prev.lon += p.lon;
+      tally.set(p.okres, prev);
+    }
+  });
+
+  const hits = [...tally.entries()].filter(([, v]) => v.count >= MIN_OKRES_CELLS);
   const raining = new Set(hits.map(([okres]) => okres));
   const cleared = await clearStaleRain(supabaseAdmin, raining);
-  if (!hits.length) return { samples: samples.length, okresy: 0, alerts: 0, cleared };
+  if (!hits.length) return { samples: wetCells, okresy: 0, alerts: 0, cleared };
 
   const cooldownSince = new Date(Date.now() - RAIN_COOLDOWN_MS).toISOString();
   const { data: existing } = await supabaseAdmin
