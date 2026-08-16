@@ -39,7 +39,7 @@ export default function TopStations() {
       <div className="rounded-xl border border-border bg-card/60 p-4">
         <h2 className="mb-2 flex items-center gap-2 text-sm font-semibold">
           <Flame className="h-4 w-4 text-orange-400" />
-          Top 10 najteplejších staníc
+          Top 5 najteplejších staníc
         </h2>
         <ol>
           {hottest.map((r, i) => (
@@ -50,7 +50,7 @@ export default function TopStations() {
       <div className="rounded-xl border border-border bg-card/60 p-4">
         <h2 className="mb-2 flex items-center gap-2 text-sm font-semibold">
           <Snowflake className="h-4 w-4 text-sky-400" />
-          Top 10 najchladnejších staníc
+          Top 5 najchladnejších staníc
         </h2>
         <ol>
           {coldest.map((r, i) => (
