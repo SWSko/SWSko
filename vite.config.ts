@@ -7,11 +7,11 @@
 import { defineConfig } from "@lovable.dev/vite-tanstack-config";
 
 /**
- * Worker beží s `no_bundle`, takže sa nahrávajú len moduly, ktoré sú uvedené
- * v pravidlách. Bez pravidla pre .wasm padne nasadenie na
- * `No such module "wasm/....wasm"`.
+ * Nitro uloží WASM do `dist/server/wasm`, no import v module pod `_libs`
+ * občas vygeneruje ako `../../wasm` namiesto `../wasm`. Opravíme cestu a
+ * zároveň zaistíme, že Wrangler zahrnie skompilovaný WASM medzi moduly.
  */
-function wranglerWasmRule() {
+function wranglerWasmSupport() {
   let root = process.cwd();
   return {
     name: "sws-wrangler-wasm-rule",
@@ -22,7 +22,7 @@ function wranglerWasmRule() {
     buildApp: {
       order: "post" as const,
       handler: async () => {
-        const { readFile, writeFile } = await import("node:fs/promises");
+        const { readFile, readdir, writeFile } = await import("node:fs/promises");
         const { join } = await import("node:path");
         const path = join(root, "dist/server/wrangler.json");
         let config: Record<string, unknown>;
@@ -41,9 +41,31 @@ function wranglerWasmRule() {
               (glob) => typeof glob === "string" && glob.endsWith(".wasm"),
             ),
         );
-        if (hasWasm) return;
-        rules.push({ type: "CompiledWasm", globs: ["**/*.wasm"] });
-        await writeFile(path, JSON.stringify({ ...config, rules }, null, 2));
+        if (!hasWasm) {
+          rules.push({ type: "CompiledWasm", globs: ["**/*.wasm"] });
+          await writeFile(path, JSON.stringify({ ...config, rules }, null, 2));
+        }
+
+        const libsDir = join(root, "dist/server/_libs");
+        let files: string[] = [];
+        try {
+          files = await readdir(libsDir);
+        } catch {
+          return;
+        }
+        await Promise.all(
+          files
+            .filter((file) => file.endsWith(".mjs") || file.endsWith(".js"))
+            .map(async (file) => {
+              const modulePath = join(libsDir, file);
+              const source = await readFile(modulePath, "utf8");
+              const corrected = source.replaceAll(
+                'import("../../wasm/',
+                'import("../wasm/',
+              );
+              if (corrected !== source) await writeFile(modulePath, corrected);
+            }),
+        );
       },
     },
   };
@@ -56,6 +78,6 @@ export default defineConfig({
     server: { entry: "server" },
   },
   vite: {
-    plugins: [wranglerWasmRule()],
+    plugins: [wranglerWasmSupport()],
   },
 });
