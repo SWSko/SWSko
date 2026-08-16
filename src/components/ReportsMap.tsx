@@ -129,32 +129,46 @@ export default function ReportsMap({
     return m;
   }, [reports]);
 
-  /** Kombinácie farieb javov pre okresy s viacerými javmi → SVG patterny. */
-  const patterns = useMemo(() => {
-    const map = new Map<string, string[]>();
-    for (const list of Object.values(reportsByOkres)) {
-      const colors = javBreakdown(list).map((b) => b.color);
-      if (colors.length > 1) map.set(patternId(colors), colors);
+  /** ťažiská okresov — fallback pre hlásenia bez súradníc */
+  const okresCenters = useMemo(() => {
+    const m: Record<string, [number, number]> = {};
+    for (const f of geo?.features ?? []) {
+      const name = (f.properties as { name?: string } | undefined)?.name ?? "";
+      if (!name) continue;
+      const c = L.geoJSON(f).getBounds().getCenter();
+      m[normalize(name)] = [c.lat, c.lng];
     }
-    return [...map.entries()].map(([id, colors]) => ({ id, colors }));
-  }, [reportsByOkres]);
+    return m;
+  }, [geo]);
 
-  const fillForOkres = (list: Report[]): string => {
-    if (!list.length) return BASE_COLOR;
-    const colors = javBreakdown(list).map((b) => b.color);
-    return colors.length > 1 ? `url(#${patternId(colors)})` : colors[0];
-  };
+  /** plochy dosahu javov — presné okolie hlásenia, nie celý okres */
+  const areas = useMemo(() => {
+    return reports.map((r) => {
+      const hasCoords = r.lat != null && r.lon != null;
+      const center: [number, number] | null = hasCoords
+        ? [Number(r.lat), Number(r.lon)]
+        : (okresCenters[normalize(r.okres ?? "")] ?? null);
+      if (!center) return null;
+      const { color } = styleForJav(r.typ_javu);
+      return {
+        id: r.id,
+        center,
+        color,
+        radiusKm: hasCoords ? radiusKmForJav(r.typ_javu) : FALLBACK_RADIUS_KM,
+        opacity: hasCoords ? 0.3 : FALLBACK_OPACITY,
+      };
+    });
+  }, [reports, okresCenters]);
 
   const styleFn = (feature?: Feature) => {
     const name = (feature?.properties as { name?: string } | undefined)?.name ?? "";
-    const list = reportsByOkres[normalize(name)] ?? [];
-    const fill = fillForOkres(list);
     const isActive = selectedOkres !== null && normalize(name) === selectedOkres;
+    // okresy sú len podklad — jav sa kreslí presnou plochou navrch
     return {
-      color: "#ffffff",
-      weight: isActive ? 2 : 1,
-      fillColor: isActive ? "#9aa4b2" : fill,
-      fillOpacity: isActive ? 0.85 : list.length ? 0.8 : 0.55,
+      ...DISTRICT_BASE_STYLE,
+      weight: isActive ? 2 : DISTRICT_BASE_STYLE.weight,
+      fillColor: isActive ? "#9aa4b2" : DISTRICT_BASE_STYLE.fillColor,
+      fillOpacity: isActive ? 0.6 : DISTRICT_BASE_STYLE.fillOpacity,
     };
   };
 
