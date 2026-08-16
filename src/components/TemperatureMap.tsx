@@ -35,32 +35,34 @@ function FitToBounds({ data }: { data: FeatureCollection }) {
   return null;
 }
 
-/** Prepína class na wrapperi podľa priblíženia — na mobile schová štítky pri oddialení. */
-function LabelZoomHandler({
-  wrapperRef,
-  threshold,
-}: {
-  wrapperRef: React.RefObject<HTMLDivElement | null>;
-  threshold: number;
-}) {
-  const map = useMap();
-  useEffect(() => {
-    const update = () => {
-      const show = map.getZoom() >= threshold;
-      const el = wrapperRef.current;
-      if (!el) return;
-      el.classList.toggle("show-labels", show);
-      el.classList.toggle("hide-labels", !show);
-    };
-    update();
-    map.on("zoomend", update);
-    map.on("moveend", update);
-    return () => {
-      map.off("zoomend", update);
-      map.off("moveend", update);
-    };
-  }, [map, threshold, wrapperRef]);
-  return null;
+/**
+ * Preriedi stanice tak, aby bolo rovnomerne pokryté celé územie (farthest-point
+ * sampling) — na prehľadnej mape zobrazíme len obmedzený počet staníc.
+ */
+function thinStations(list: StationReading[], limit: number): StationReading[] {
+  if (list.length <= limit) return list;
+  const dist2 = (a: StationReading, b: StationReading) => {
+    const dx = ((a.lon as number) - (b.lon as number)) * 0.67;
+    const dy = (a.lat as number) - (b.lat as number);
+    return dx * dx + dy * dy;
+  };
+  // začneme najzápadnejšou stanicou, aby bol výber deterministický
+  const rest = [...list].sort((a, b) => (a.lon as number) - (b.lon as number));
+  const picked: StationReading[] = [rest.shift()!];
+  while (picked.length < limit && rest.length) {
+    let bestIdx = 0;
+    let bestDist = -1;
+    rest.forEach((cand, i) => {
+      let nearest = Infinity;
+      for (const p of picked) nearest = Math.min(nearest, dist2(cand, p));
+      if (nearest > bestDist) {
+        bestDist = nearest;
+        bestIdx = i;
+      }
+    });
+    picked.push(rest.splice(bestIdx, 1)[0]!);
+  }
+  return picked;
 }
 
 /** Interaktívna mapa Slovenska s aktuálnymi teplotami zo staníc. */
@@ -81,15 +83,17 @@ export default function TemperatureMap({ readings }: { readings: StationReading[
     };
   }, []);
 
-  const withCoords = useMemo(
-    () => readings.filter((r) => typeof r.lat === "number" && typeof r.lon === "number"),
-    [readings],
-  );
+  const withCoords = useMemo(() => {
+    const coords = readings.filter(
+      (r) => typeof r.lat === "number" && typeof r.lon === "number",
+    );
+    return thinStations(coords, 25);
+  }, [readings]);
 
   return (
     <div
       ref={wrapperRef}
-      className="relative w-full overflow-hidden rounded-xl border border-border bg-map-surface aspect-[3/2] sm:aspect-[2/1] hide-labels"
+      className="relative w-full overflow-hidden rounded-xl border border-border bg-map-surface aspect-[3/2] sm:aspect-[2/1]"
     >
       {geo ? (
         <MapContainer
@@ -105,7 +109,6 @@ export default function TemperatureMap({ readings }: { readings: StationReading[
           maxZoom={12}
         >
           <FitToBounds data={geo} />
-          <LabelZoomHandler wrapperRef={wrapperRef} threshold={9} />
           <GeoJSON data={geo} style={() => ({ ...DISTRICT_BASE_STYLE })} />
           {withCoords.map((r) => (
             <CircleMarker
@@ -144,9 +147,6 @@ export default function TemperatureMap({ readings }: { readings: StationReading[
         </div>
       )}
 
-      <div className="temp-map-hint pointer-events-none absolute bottom-2 right-2 z-[500] rounded-lg border border-border/50 bg-card/80 px-2.5 py-1.5 text-[10px] text-muted-foreground backdrop-blur">
-        Priblíž pre teploty
-      </div>
     </div>
   );
 }
