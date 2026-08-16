@@ -6,14 +6,19 @@ const FLAT = 0.3;
 /**
  * Zmena teploty za poslednú hodinu — šípka, hodnota a farba.
  * Ak dáta chýbajú, nezobrazí sa nič.
+ *
+ * - `compact` zobrazí len šípku (hodnota je v tooltip-e).
+ * - `withLabel` doplní text "za hodinu".
  */
 export default function TempTrend({
   delta,
   withLabel = false,
+  compact = false,
   className = "",
 }: {
   delta: number | undefined | null;
   withLabel?: boolean;
+  compact?: boolean;
   className?: string;
 }) {
   if (delta == null || !Number.isFinite(delta)) return null;
@@ -32,8 +37,13 @@ export default function TempTrend({
       title={`Zmena teploty za poslednú hodinu: ${value}`}
     >
       <Icon className="h-3.5 w-3.5" aria-hidden />
-      {value}
-      {withLabel ? <span className="text-muted-foreground"> za hodinu</span> : null}
+      {!compact ? (
+        <>
+          {value}
+          {withLabel ? <span className="text-muted-foreground"> za hodinu</span> : null}
+        </>
+      ) : null}
     </span>
   );
 }
+
