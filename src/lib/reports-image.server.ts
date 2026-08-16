@@ -152,7 +152,8 @@ export async function buildReportsSvg(data: ReportsImageData, origin: string): P
   for (const f of geo.features) {
     const name = (f.properties?.["name"] as string | undefined) ?? "";
     const hit = byOkres.get(normalize(name));
-    const color = hit ? styleForJav(hit.jav).color : "#2b3d59";
+    // okresy sú len podklad — jav sa kreslí presnou plochou navrch
+    const color = "#2b3d59";
     const d = polygonsOf(f)
       .map((ring) => {
         const pts = (ring as [number, number][]).map(([lon, lat]) => {
@@ -163,13 +164,28 @@ export async function buildReportsSvg(data: ReportsImageData, origin: string): P
       })
       .join(" ");
     paths.push(
-      `<path d="${d}" fill="${color}" fill-opacity="${hit ? 0.85 : 0.55}" stroke="rgba(148,163,184,${hit ? 0.75 : 0.3})" stroke-width="${hit ? 1.6 : 1}"/>`,
+      `<path d="${d}" fill="${color}" fill-opacity="0.55" stroke="rgba(148,163,184,${hit ? 0.6 : 0.3})" stroke-width="${hit ? 1.4 : 1}"/>`,
     );
     if (hit) {
       const c = centroid(f, project);
       if (c) placed.push({ x: c[0], y: c[1], name, jav: hit.jav });
     }
   }
+
+  // plochy dosahu javov okolo miesta hlásenia
+  const areas: string[] = [];
+  for (const p of data.points ?? []) {
+    const [px, py] = project(p.lon, p.lat);
+    const [, py10] = project(p.lon, p.lat + 0.09); // ~10 km na sever
+    const pxPerKm = Math.abs(py10 - py) / 10;
+    const km = p.approx ? FALLBACK_RADIUS_KM : radiusKmForJav(p.jav);
+    const r = Math.max(5, km * pxPerKm);
+    const color = styleForJav(p.jav).color;
+    areas.push(
+      `<circle cx="${px.toFixed(1)}" cy="${py.toFixed(1)}" r="${r.toFixed(1)}" fill="${color}" fill-opacity="${p.approx ? 0.16 : 0.38}" stroke="${color}" stroke-opacity="0.85" stroke-width="1.5"/>`,
+    );
+  }
+  paths.push(...areas);
 
   // popisky okresov — pri veľkom počte zabraňujeme prekrytiu (kolízne body → bodka)
   placed.sort((a, b) => a.y - b.y || a.x - b.x);
