@@ -1,6 +1,6 @@
 import { Star } from "lucide-react";
 import { lazyRetry } from "@/lib/lazy-retry";
-import { lazy, Suspense, useState } from "react";
+import { Suspense, useState } from "react";
 import type { StationReading } from "@/lib/observations.functions";
 
 const StationHistoryChart = lazyRetry(() => import("@/components/StationHistoryChart"));

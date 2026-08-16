@@ -1,4 +1,4 @@
-import { lazy, Suspense } from "react";
+import { Suspense } from "react";
 import { lazyRetry } from "@/lib/lazy-retry";
 import { Star } from "lucide-react";
 import {

@@ -1,4 +1,4 @@
-import { lazy, Suspense, useEffect, useState } from "react";
+import { Suspense, useEffect, useState } from "react";
 import { lazyRetry } from "@/lib/lazy-retry";
 import { createFileRoute, useLocation } from "@tanstack/react-router";
 import { Loader2 } from "lucide-react";
