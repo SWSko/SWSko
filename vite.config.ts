@@ -17,7 +17,7 @@ function wranglerWasmSupport() {
     buildApp: {
       order: "post" as const,
       handler: async () => {
-        const { readFile, readdir, writeFile } = await import("node:fs/promises");
+        const { readFile, readdir, stat, writeFile } = await import("node:fs/promises");
         const { dirname, join } = await import("node:path");
         const path = join(process.cwd(), "dist/server/wrangler.json");
         let config: Record<string, unknown>;
@@ -42,25 +42,28 @@ function wranglerWasmSupport() {
         }
 
         const libsDir = join(dirname(path), "_libs");
-        let files: string[];
+        async function patchModules(directory: string): Promise<void> {
+          const entries = await readdir(directory);
+          await Promise.all(entries.map(async (entry) => {
+            const modulePath = join(directory, entry);
+            if ((await stat(modulePath)).isDirectory()) return patchModules(modulePath);
+            if (!entry.endsWith(".mjs") && !entry.endsWith(".js")) return;
+            const source = await readFile(modulePath, "utf8");
+            const depth = modulePath.slice(libsDir.length + 1).split(/[\\/]/).length;
+            const currentPrefix = "../".repeat(depth + 1);
+            const wantedPrefix = "../".repeat(depth);
+            const corrected = source.replaceAll(
+              `import("${currentPrefix}wasm/`,
+              `import("${wantedPrefix}wasm/`,
+            );
+            if (corrected !== source) await writeFile(modulePath, corrected);
+          }));
+        }
         try {
-          files = await readdir(libsDir);
+          await patchModules(libsDir);
         } catch {
           return;
         }
-        await Promise.all(
-          files
-            .filter((file) => file.endsWith(".mjs") || file.endsWith(".js"))
-            .map(async (file) => {
-              const modulePath = join(libsDir, file);
-              const source = await readFile(modulePath, "utf8");
-              const corrected = source.replaceAll(
-                'import("../../wasm/',
-                'import("../wasm/',
-              );
-              if (corrected !== source) await writeFile(modulePath, corrected);
-            }),
-        );
       },
     },
   };
