@@ -1,14 +1,27 @@
-import { createFileRoute, Link } from "@tanstack/react-router";
+import { Suspense } from "react";
+import { createFileRoute, ClientOnly, Link } from "@tanstack/react-router";
 import { ArrowRight } from "lucide-react";
+import { lazyRetry } from "@/lib/lazy-retry";
 import FlashNews from "@/components/FlashNews";
 import HomeMyWeather from "@/components/HomeMyWeather";
 import StaleDataNotice from "@/components/StaleDataNotice";
 import HomeTemperatureMap from "@/components/HomeTemperatureMap";
-import HomeFavoriteStations from "@/components/HomeFavoriteStations";
-import HomeReportsMap from "@/components/HomeReportsMap";
-import HomeSkyToday from "@/components/HomeSkyToday";
 import { listActiveFlashNews } from "@/lib/flash-news.functions";
 import { getSkObservations } from "@/lib/observations.functions";
+
+const HomeReportsMap = lazyRetry(() => import("@/components/HomeReportsMap"));
+const HomeFavoriteStations = lazyRetry(() => import("@/components/HomeFavoriteStations"));
+const HomeSkyToday = lazyRetry(() => import("@/components/HomeSkyToday"));
+
+function SectionSkeleton({ tall = false }: { tall?: boolean }) {
+  return (
+    <div className="mx-auto w-full max-w-7xl px-4 py-6 sm:px-6">
+      <div
+        className={`w-full animate-pulse rounded-xl border border-border bg-card/40 ${tall ? "aspect-[2/1]" : "h-40"}`}
+      />
+    </div>
+  );
+}
 
 export const Route = createFileRoute("/")({
   loader: async ({ context }) => {
