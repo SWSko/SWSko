@@ -7,6 +7,7 @@ import {
   getFacebookStatus,
   publishDailyMaxFn,
   publishNightMinFn,
+  publishReportsFn,
   publishToFacebook as publishToFacebookFn,
   testFacebookConnectionFn,
 } from "@/lib/facebook.functions";
@@ -19,6 +20,7 @@ import {
   ExternalLinkIcon,
   ThermometerSunIcon,
   MoonIcon,
+  MapPinnedIcon,
 } from "lucide-react";
 
 
@@ -49,10 +51,12 @@ function DailySummaryAdmin() {
   const testConnection = useServerFn(testFacebookConnectionFn);
   const publishDailyMax = useServerFn(publishDailyMaxFn);
   const publishNightMin = useServerFn(publishNightMinFn);
+  const publishReports = useServerFn(publishReportsFn);
   const [loading, setLoading] = useState(false);
   const [testing, setTesting] = useState(false);
   const [postingMax, setPostingMax] = useState(false);
   const [postingMin, setPostingMin] = useState(false);
+  const [postingReports, setPostingReports] = useState(false);
   const [publishToFacebook, setPublishToFacebook] = useState(true);
   const [result, setResult] = useState<{
     type: "success" | "info" | "error";
@@ -160,6 +164,29 @@ function DailySummaryAdmin() {
       });
     } finally {
       setPostingMin(false);
+    }
+  }
+
+  async function handleReports() {
+    setPostingReports(true);
+    setResult(null);
+    try {
+      const res = await publishReports();
+      if (res.ok) {
+        setResult({
+          type: "success",
+          message: `Mapa hlásení bola zverejnená (${res.okresy} okresov, ${res.reports} hlásení, ID ${res.postId}).`,
+        });
+      } else {
+        setResult({ type: "error", message: res.error });
+      }
+    } catch (err) {
+      setResult({
+        type: "error",
+        message: err instanceof Error ? err.message : "Neznáma chyba",
+      });
+    } finally {
+      setPostingReports(false);
     }
   }
 
@@ -296,6 +323,26 @@ function DailySummaryAdmin() {
           >
             {postingMin && <Loader2Icon className="mr-2 h-4 w-4 animate-spin" />}
             Zverejniť nočné minimá
+          </Button>
+        </div>
+
+        <div className="mt-4 flex flex-col gap-3 rounded-lg border border-border/60 bg-muted/20 px-4 py-4 sm:flex-row sm:items-center sm:justify-between">
+          <div className="flex items-center gap-3">
+            <MapPinnedIcon className="h-5 w-5 text-violet-400" />
+            <div>
+              <div className="font-semibold">Mapa hlásení ako príspevok s fotkou</div>
+              <div className="text-sm text-muted-foreground">
+                Automaticky raz za hodinu, ak je aspoň 5 okresov s hlásením. Tu ju zverejníš aj ručne.
+              </div>
+            </div>
+          </div>
+          <Button
+            variant="outline"
+            onClick={handleReports}
+            disabled={postingReports || !fbStatusQuery.data?.configured}
+          >
+            {postingReports && <Loader2Icon className="mr-2 h-4 w-4 animate-spin" />}
+            Zverejniť mapu hlásení
           </Button>
         </div>
 
