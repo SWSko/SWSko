@@ -56,7 +56,7 @@ export default function StationDetailCard({
         <div>
           <h3 className="text-sm font-semibold text-foreground">{r.name}</h3>
           <p className="text-xs text-muted-foreground">{r.source}</p>
-          <TempTrend delta={trend} withLabel className="mt-0.5" />
+          <TempTrend delta={trend} compact className="mt-0.5" />
         </div>
         <div className="flex items-center gap-2">
           <span className="text-lg font-bold text-foreground">{r.temp.toFixed(1)}°C</span>

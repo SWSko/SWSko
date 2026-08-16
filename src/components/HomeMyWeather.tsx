@@ -166,7 +166,7 @@ export default function HomeMyWeather() {
                 value={`${nearest.temp.toFixed(1)} °C`}
                 hint={nearest.name}
                 to="/pocasie"
-                extra={<TempTrend delta={trends[nearest.id]} />}
+                extra={<TempTrend delta={trends[nearest.id]} compact />}
               />
             ) : null}
           </div>
