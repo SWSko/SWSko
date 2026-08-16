@@ -16,6 +16,14 @@ import {
 import { tempColor } from "@/lib/temperature-image";
 import type { WindowExtremes, WindowStation } from "@/lib/temp-window.functions";
 
+export type RenderTempWindowInput = WindowExtremes & {
+  title?: string;
+  header?: string;
+  coldestLabel?: string;
+  warmestLabel?: string;
+};
+
+
 
 
 const W = 1200;
