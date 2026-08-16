@@ -1,42 +1,87 @@
-# Body E a F — teplotný trend a predpovedané upozornenie na búrku
+# Výkonnostné vylepšenia — vyber si
 
-## Odpoveď na tvoju otázku k bodu F
+Prebral som kód aj databázu a pripravil zoznam zmien, ktoré by najviac zrýchlili načítanie stránky, znížili počet dotazov na backend a zlepšili zážitok na mobile. Každý bod je samostatný, takže si môžeš vybrať len tie, ktoré chceš.
 
-Máš pravdu, čiastočne to už funguje. Overil som `src/lib/push-targeting.server.ts`:
+Napíš písmená (A–F), ktoré mám spraviť. Nemusíš brať všetko.
 
-- Ak má používateľ nastavený domovský okres, notifikácia mu príde z jeho okresu **aj zo všetkých priamo susediacich okresov** (`okresWithNeighbors`).
-- Platí to pre búrky, hlásenia aj vietor. Kto má zapnuté „Búrky z celého Slovenska“, dostane všetko.
+## A. Centrálne nastavenia cache pre React Query
 
-Rozdiel oproti bodu F je v tom, **kedy** upozornenie príde:
+Dnes má `QueryClient` v `src/router.tsx` predvolenú hodnotu `staleTime: 0`, takže každý dotaz považuje za okamžite zastaralý. Mnohé komponenty si to rátajú ručne (`staleTime: 5 * 60_000`, `staleTime: 10 * 60_000`), iné nie a refetchujú zbytočne.
 
-- **Dnes (reaktívne):** búrka už musí byť v tvojom alebo susednom okrese. V susednom okrese môže byť aj taká, ktorá od teba odchádza preč — dostaneš zbytočné upozornenie. A ak sa blíži zo vzdialenejšieho okresu, dozvieš sa o nej až tesne pred príchodom.
-- **Bod F (predpovedané):** použije sa už existujúci výpočet búrkových buniek (`storm-cells.ts` počíta stred bunky a smer pohybu z radaru + výbojov). Ak bunka mieri na tvoju polohu, príde upozornenie s predstihom aj vtedy, keď je ešte dva okresy ďaleko — a naopak, keď od teba odchádza, nepošle sa nič.
+**Čo sa zmení:**
+- V `src/router.tsx` sa nastavia centrálne hodnoty: `staleTime: 2 * 60_000` a `gcTime: 10 * 60_000`.
+- Pre loadera na úvodnej stránke zostane `staleTime: 5 * 60_000` pre aktuálne teploty a flash news.
+- Zníži sa počet opakovaných requestov pri prepínaní stránok a obnove okna.
 
-Ak ti stačí to, čo je dnes, bod F pokojne vynecháme. Nižšie je návrh, ak chceš aj predikciu.
+**Vplyv:** stredný — menej serverových volaní, rýchlejšie prechody medzi stránkami.
 
-## E. Trend teploty pri staniciach
+## B. Odolný serverový cache namiesto neobmedzeného in-memory Map
 
-Pri každej stanici ukázať zmenu za poslednú hodinu, napríklad „+1,8 °C za hodinu“ so šípkou hore/dole a farbou (oteplenie / ochladenie / bez zmeny).
+Aktuálny `src/lib/server-cache.ts` je obyčajný `Map`, ktorý:
+- nevyhadzuje staré záznamy proaktívne (rastie do nekonečna),
+- neprežije cold-start serverless inštancie,
+- nezabezpečuje zdielanie medzi viacerými inštanciami.
 
-- Zdroj dát: tabuľka `station_history`, ktorá už merania ukladá — nové zbieranie netreba.
-- Kde sa zobrazí: v detaile stanice, v bubline na teplotnej mape a v paneli obľúbených staníc na úvodnej stránke.
-- Prah: zmena menšia než 0,3 °C sa berie ako „bez zmeny“, aby nešumeli senzory.
+**Čo sa zmení:**
+- Pridá sa TTL (time-to-live) + maximálny počet kľúčov + LRU evikcia.
+- Pridá sa strop na veľkosť hodnoty, aby sa necacheovali obrovské dáta (napr. pol roka histórie staníc).
+- Zachová sa existujúce API, takže sa nebudú musieť meniť volajúce funkcie.
 
-## F. Upozornenie „búrka sa blíži k tebe“
+**Vplyv:** stredný až vysoký — stabilnejšia pamäť na serveri, rýchlejšie opakované volania, menšia záťaž Supabase.
 
-Rozšírenie súčasného upozornenia o odhad pohybu bunky.
+## C. Lazy-loading pre časti úvodnej stránky, ktoré sú "pod čiarou"
 
-- Pri každom cykle sledovania bleskov sa pre každú búrkovú bunku vezme jej stred a smer pohybu a odhadne sa poloha o 30 minút dopredu.
-- Ak predpovedaná dráha pretne domovský okres používateľa, príde upozornenie typu „Búrka sa blíži — dorazí približne o 25 minút, postupuje na SV“.
-- Ak bunka od okresu odchádza (vzdialenosť rastie), upozornenie sa nepošle — tým sa odfiltrujú dnešné zbytočné notifikácie zo susedného okresu.
-- Ochrana pred spamom: pre jednu bunku a jeden okres najviac jedno upozornenie za 60 minút; rešpektujú sa tiché hodiny aj existujúci prepínač notifikácií.
-- V profile pribudne prepínač „Upozorniť vopred, keď sa búrka blíži“, aby si to vedel vypnúť.
+Úvodná stránka (`src/routes/index.tsx`) okamžite načítava všetky sekcie: `HomeTemperatureMap`, `HomeReportsMap`, `HomeFavoriteStations`, `HomeSkyToday`. Väčšina z nich je pod prvou obrazovkou a zdržiava prvotné renderovanie.
 
-## Technická poznámka
+**Čo sa zmení:**
+- Sekcie pod čiarou (`HomeReportsMap`, `HomeFavoriteStations`, `HomeSkyToday`) sa prevedú na `React.lazy` s `Suspense` skeletonmi.
+- Hlavný obsah (flash news, Moje počasie, teplotná mapa) sa vykreslí hneď.
+- Zníži sa počet dátových volaní v prvom načítaní, kým používateľ ešte nescrolloval.
 
-- E: nová serverová funkcia, ktorá vráti teplotu spred hodiny pre zoznam staníc, a malý komponent so šípkou. Bez zmeny databázy.
-- F: rozšírenie `lightning.server.ts` o predikciu polohy bunky, pomocná tabuľka pre záznam už odoslaných predpovedaných upozornení (kvôli limitu opakovania) a jeden nový stĺpec v profile pre prepínač.
+**Vplyv:** vysoký — rýchlejšie prvé načítanie, lepší LCP na mobile.
+
+## D. Optimalizácia databázových indexov na horúcich cestách
+
+V databáze chýbajú indexy na často čítaných stĺpcoch. Kontrola z `src/lib/` ukazuje, že tieto dotazy bežia na plných tabuľkách:
+- `station_history` — dotazy podľa `station_id` a `measured_at` (história, rekordy, extrémy).
+- `lightning_strikes` — dotazy podľa `struck_at` (posledných 15 minút).
+- `wind_gusts` — dotazy podľa `measured_at` a `okres`.
+- `reports` — dotazy podľa `created_at`, `okres` a `is_auto` (aktuálne hlásenia).
+- `station_daily_extremes` — dotazy podľa `day` a `station_id`.
+
+**Čo sa zmení:**
+- Pridá sa nová migrácia s indexmi na uvedené stĺpce/kombinácie.
+- Indexy sa navrhnú tak, aby pokryli konkrétne WHERE/ORDER BY v existujúcich dotazoch.
+
+**Vplyv:** vysoký — najmä pre históriu staníc a blesky, kde tabuľky rastú najrýchlejšie.
+
+## E. Lepšie code-splitting pre ťažké mapové stránky
+
+Mapové stránky (`/zrazky`, `/blesky`, `/vietor`, `/hlasenia`, `/pocasie`) ťahajú Leaflet a veľké komponenty. Dnes sú zrejme súčasťou hlavného balíčka, takže sa načítavajú aj vtedy, keď používateľ ide na úvodnú stránku.
+
+**Čo sa zmení:**
+- Overí sa a doplní sa dynamický import mapových komponentov v rámci trasy, aby sa načítali až pri prvom otvorení danej mapy.
+- Leaflet až po hydration, keď je to potrebné.
+
+**Vplyv:** stredný — menší hlavný JS bundle, rýchlejšia úvodná stránka.
+
+## F. Optimalizácia ukladaných obrázkov (predpovede, exporty)
+
+Nahraté obrázky predpovedí a exportné mapy pravdepodobne nie sú komprimované alebo prevedené do moderného formátu (WebP/AVIF). Pre väčšie obrázky to môže znamenať zbytočné stovky kB na mobile.
+
+**Čo sa zmení:**
+- Pri ukladaní do bucketu `forecast-images` sa automaticky vyrobí aj WebP variant (ak to Lovable Cloud storage podporuje) alebo sa aspoň zníži kvalita JPEG na 85 %.
+- Pre exporty sa použije kompresia PNG (napr. `pngquant` nemôže bežať na edge, takže sa využije canvas `toBlob` s nižšou kvalitou pre JPEG exporty a WebP tam, kde podporuje prehliadač).
+
+**Vplyv:** stredný — rýchlejšie načítanie stránok s predpoveďami, menej dát na mobile.
+
+## Technické poznámky
+
+- Body A, B a C sú čisto frontend/kódové zmeny bez rizika pre dáta.
+- Bod D vyžaduje novú databázovú migráciu — indexy sa dajú pridať bez výpadku (vytvorenie indexu neblokuje čítanie, iba krátko zápis).
+- Bod E si vyžaduje kontrolu existujúcich `lazyRetry` importov, aby sme nezlomili SSR pre verejné trasy.
+- Bod F závisí od toho, či sa ti páči komprimácia — dá sa obmedziť len na nové nahraté obrázky.
 
 ## Otázka pred realizáciou
 
-Pri bode F: má nové predpovedané upozornenie **nahradiť** dnešné upozornenie zo susedného okresu, alebo majú fungovať obe vedľa seba?
+Napíš písmená (A–F), ktoré chceš. Odporúčam začať kombináciou **A + C + D**, pretože to prinesie najviditeľnejšie zrýchlenie pri najmenšej zmene kódu. Ak chceš, môžem spraviť aj všetky naraz.
