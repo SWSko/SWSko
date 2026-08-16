@@ -84,7 +84,7 @@ async function collectOkresy(origin: string): Promise<{
   const since = new Date(Date.now() - WINDOW_MINUTES * 60_000).toISOString();
   const { data: reports, error } = await supabaseAdmin
     .from("reports")
-    .select("typ_javu, okres, created_at, lat, lon")
+    .select("typ_javu, okres, lokalita, created_at, lat, lon")
     .gte("created_at", since)
     .not("okres", "is", null)
     .order("created_at", { ascending: false })
@@ -92,11 +92,18 @@ async function collectOkresy(origin: string): Promise<{
   if (error) throw new Error(error.message);
 
   // dominantný jav na okres
-  const groups = new Map<string, { counts: Map<string, number>; newest: string }>();
+  const groups = new Map<
+    string,
+    { counts: Map<string, number>; newest: string; miesta: Set<string> }
+  >();
   for (const r of reports ?? []) {
     const okres = r.okres as string;
-    const g = groups.get(okres) ?? { counts: new Map<string, number>(), newest: r.created_at };
+    const g =
+      groups.get(okres) ??
+      { counts: new Map<string, number>(), newest: r.created_at, miesta: new Set<string>() };
     g.counts.set(r.typ_javu, (g.counts.get(r.typ_javu) ?? 0) + 1);
+    const lok = (r.lokalita as string | null)?.trim();
+    if (lok && lok.toLowerCase() !== okres.toLowerCase()) g.miesta.add(lok);
     if (r.created_at > g.newest) g.newest = r.created_at;
     groups.set(okres, g);
   }
@@ -104,7 +111,7 @@ async function collectOkresy(origin: string): Promise<{
   const base = [...groups.entries()]
     .map(([okres, g]) => {
       const [jav, count] = [...g.counts.entries()].sort((a, b) => b[1] - a[1])[0]!;
-      return { okres, jav, count, newest: g.newest };
+      return { okres, jav, count, newest: g.newest, miesta: [...g.miesta].slice(0, 4) };
     })
     .sort((a, b) => (a.newest < b.newest ? 1 : -1));
 
@@ -222,7 +229,8 @@ export async function publishReportsToFacebook(options: {
       ]
         .filter(Boolean)
         .join(", ");
-      return `${styleForJav(o.jav).emoji} ${o.okres} — ${o.jav} (${fmtTime(o.newest)})${vals ? ` · ${vals}` : ""}`;
+      const miesta = o.miesta?.length ? ` — ${o.miesta.join(", ")}` : "";
+      return `${styleForJav(o.jav).emoji} okres ${o.okres}${miesta} — ${o.jav} (${fmtTime(o.newest)})${vals ? ` · ${vals}` : ""}`;
     });
   }
 

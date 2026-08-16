@@ -127,6 +127,8 @@ export async function detectStorms(supabaseAdmin: AdminClient): Promise<void> {
     const entry = byOkres.get(name);
     if (entry) {
       entry.count += 1;
+      entry.lat += Number(row.lat);
+      entry.lon += Number(row.lon);
     } else {
       byOkres.set(name, { count: 1, lat: Number(row.lat), lon: Number(row.lon) });
     }
@@ -145,18 +147,23 @@ export async function detectStorms(supabaseAdmin: AdminClient): Promise<void> {
 
   for (const [okres, info] of hot) {
     if (blocked.has(okres)) continue;
+    const cLat = info.lat / info.count;
+    const cLon = info.lon / info.count;
+    const { describePlace } = await import("@/lib/obce.server");
+    const place = await describePlace(PUBLIC_ORIGIN, cLat, cLon, okres);
+    const placeLabel = place.replace(/\s*\(okres .*\)$/, "");
     const { data: inserted, error: insertError } = await supabaseAdmin
       .from("reports")
       .upsert(
         {
           typ_javu: "Búrka",
-          lokalita: okres,
+          lokalita: placeLabel || okres,
           okres,
-          text_hlasenia: `Búrka v okrese ${okres} — ${info.count} výbojov za posledných 15 minút.`,
+          text_hlasenia: `Búrka — ${place}, ${info.count} výbojov za posledných 15 minút.`,
           author_id: null,
           author_name: "SWS",
-          lat: info.lat,
-          lon: info.lon,
+          lat: cLat,
+          lon: cLon,
           is_auto: true,
           auto_key: autoKey(okres),
         },
@@ -169,7 +176,7 @@ export async function detectStorms(supabaseAdmin: AdminClient): Promise<void> {
     blocked.add(okres);
 
     const { error: flashError } = await supabaseAdmin.from("flash_news").insert({
-      message: `Búrka v okrese ${okres} — ${info.count} výbojov za posledných 15 minút.`,
+      message: `Búrka — ${place}, ${info.count} výbojov za posledných 15 minút.`,
       severity: "warning",
       is_active: true,
       author_name: "SWS",

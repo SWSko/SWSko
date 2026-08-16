@@ -18,6 +18,8 @@ export type OkresSummary = {
   newest: string;
   temp: number | null;
   gust: number | null;
+  /** konkrétne miesta (obce/stanice) hlásení v okrese */
+  miesta?: string[];
 };
 
 /** konkrétne miesto hlásenia — kreslí sa presná plocha dosahu javu */
@@ -254,10 +256,13 @@ export async function buildReportsSvg(data: ReportsImageData, origin: string): P
         .filter(Boolean)
         .join(" · ");
       const fs = twoCols ? 15 : 17;
+      const miesta = (o.miesta ?? []).slice(0, 2).join(", ");
+      const extra = (o.miesta?.length ?? 0) > 2 ? ` +${(o.miesta?.length ?? 0) - 2}` : "";
+      const mid = miesta ? `${miesta}${extra} · ${o.jav}` : `${o.jav} · ${fmtTime(o.newest)}`;
       return (
         `<g><circle cx="${x0 + 10}" cy="${y - 5}" r="6" fill="${styleForJav(o.jav).color}"/>` +
         `<text x="${x0 + 28}" y="${y}" fill="#f8fafc" font-family="Inter" font-weight="700" font-size="${fs}">${esc(o.okres)}</text>` +
-        `<text x="${x0 + colW * 0.48}" y="${y}" fill="#94a3b8" font-family="Inter" font-weight="400" font-size="${fs - 1}">${esc(o.jav)} · ${fmtTime(o.newest)}</text>` +
+        `<text x="${x0 + colW * 0.44}" y="${y}" fill="#94a3b8" font-family="Inter" font-weight="400" font-size="${fs - 1}">${esc(mid)}</text>` +
         `<text x="${x0 + colW}" y="${y}" text-anchor="end" fill="#94a3b8" font-family="Inter" font-weight="700" font-size="${fs - 1}">${esc(vals)}</text></g>`
       );
     })
