@@ -85,11 +85,6 @@ function clusterIcon(group: Report[]): L.DivIcon {
   });
 }
 
-/** Stabilné id SVG patternu pre kombináciu javov v okrese. */
-function patternId(colors: string[]): string {
-  return `jav-stripes-${colors.map((c) => c.replace("#", "")).join("-")}`;
-}
-
 export default function ReportsMap({
   reports,
 }: {
