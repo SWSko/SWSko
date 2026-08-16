@@ -71,8 +71,13 @@ export default function TemperatureMap({ readings }: { readings: StationReading[
             <CircleMarker
               key={r.id}
               center={[r.lat as number, r.lon as number]}
-              radius={0}
-              pathOptions={{ opacity: 0, fillOpacity: 0, weight: 0 }}
+              radius={6}
+              pathOptions={{
+                fillColor: tempColor(r.temp),
+                fillOpacity: 0.9,
+                color: "rgba(255, 255, 255, 0.5)",
+                weight: 1,
+              }}
             >
               <Tooltip direction="center" offset={[0, 0]} permanent className="sws-temp-label">
                 <span style={{ color: tempColor(r.temp), fontWeight: 800 }}>{r.temp.toFixed(1)}°</span>
