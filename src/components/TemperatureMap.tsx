@@ -2,9 +2,8 @@ import { useEffect, useMemo, useRef, useState } from "react";
 import {
   MapContainer,
   GeoJSON,
-  CircleMarker,
   Popup,
-  Tooltip,
+  Marker,
   useMap,
   useMapEvent,
 } from "react-leaflet";
