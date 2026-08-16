@@ -1,4 +1,5 @@
 import { lazy, Suspense, useEffect, useState } from "react";
+import { lazyRetry } from "@/lib/lazy-retry";
 import { createFileRoute, useLocation } from "@tanstack/react-router";
 import { Loader2 } from "lucide-react";
 import StationTable from "@/components/StationTable";
@@ -11,7 +12,7 @@ import ShareButtons from "@/components/ShareButtons";
 import StaleDataNotice from "@/components/StaleDataNotice";
 import TopStations from "@/components/TopStations";
 
-const StationDayExtremesMap = lazy(() => import("@/components/StationDayExtremesMap"));
+const StationDayExtremesMap = lazyRetry(() => import("@/components/StationDayExtremesMap"));
 
 export const Route = createFileRoute("/pocasie")({
   head: () => ({
