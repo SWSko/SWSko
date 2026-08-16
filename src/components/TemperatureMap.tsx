@@ -94,22 +94,28 @@ export default function TemperatureMap({ readings }: { readings: StationReading[
     const coords = readings.filter(
       (r) => typeof r.lat === "number" && typeof r.lon === "number",
     );
-    // Pri nízkom priblížení prehľadných ~25 staníc; po priblížení všetky.
-    if (zoom >= 9) return coords;
-    return thinStations(coords, 25);
+    // Postupné zahusťovanie — každé priblíženie pridá ďalšie stanice.
+    const limit =
+      zoom <= 7 ? 25 : zoom === 8 ? 45 : zoom === 9 ? 80 : zoom === 10 ? 140 : Infinity;
+    if (!Number.isFinite(limit)) return coords;
+    return thinStations(coords, limit as number);
   }, [readings, zoom]);
 
   return (
     <div
       ref={wrapperRef}
-      className="relative w-full overflow-hidden rounded-xl border border-border bg-map-surface aspect-[3/2] sm:aspect-[2/1]"
+      className="relative w-full overflow-hidden rounded-xl border border-border aspect-[3/2] sm:aspect-[2/1]"
+      style={{
+        background:
+          "radial-gradient(120% 90% at 50% 0%, #111c2e 0%, #0b1220 45%, #070b14 100%)",
+      }}
     >
       {geo ? (
         <MapContainer
           center={[48.7, 19.5]}
           zoom={7}
           scrollWheelZoom
-          style={{ height: "100%", width: "100%", background: "var(--map-surface)" }}
+          style={{ height: "100%", width: "100%", background: "transparent" }}
           zoomControl
           attributionControl={false}
           dragging
@@ -119,7 +125,16 @@ export default function TemperatureMap({ readings }: { readings: StationReading[
         >
           <FitToBounds data={geo} />
           <ZoomListener onZoom={setZoom} />
-          <GeoJSON data={geo} style={() => ({ ...DISTRICT_BASE_STYLE })} />
+          <GeoJSON
+            data={geo}
+            style={() => ({
+              ...DISTRICT_BASE_STYLE,
+              fillColor: "#2b3d59",
+              fillOpacity: 0.75,
+              color: "rgba(255,255,255,0.18)",
+              weight: 1,
+            })}
+          />
           {withCoords.map((r) => (
             <CircleMarker
               key={r.id}
