@@ -1,58 +1,49 @@
-# Ďalšie vylepšenia SWS — výber na schválenie
+# Čo ešte reálne chýba — overený zoznam
 
-Tu je zoznam vecí, ktoré by web posunuli ďalej. Na konci si vyberieš, ktoré chceš, a ktoré nie. Ide len o návrh, nič sa zatiaľ nemení.
+Predošlý zoznam bol zlý, ospravedlňujem sa. Prešiel som kód aj plánovač a väčšina vecí je naozaj hotová. Tu je stav a už len to, čo skutočne chýba.
 
-## 1. Oprava nočných bleskov (kritická chyba)
+## Už hotové (overené, netreba robiť)
 
-Dnes sa blesky zbierajú len 8:00–23:59 apríl–september. Nočné búrky (00:00–10:00) unikajú: chýbajú body na mape, nevznikajú automatické hlásenia a nepúchodzajú notifikácie. Navrhujem prejsť na nepretržitý zber s nízkou frekvenciou v zime.
+- **Nočné blesky** — `poll-lightning` beží `* * * * *`, teda nepretržite 24/7 celý rok. Sezónne obmedzenie už neplatí.
+- **Prehľad automatiky** — je v admine na stránke Štatistiky (behy úloh za 24 h, chyby).
+- **Archív denných súhrnov** — `/suhrny` existuje, zoskupené po mesiacoch.
+- **Tiché hodiny** — v profile: zapnutie, od–do a výnimka pre závažné javy.
+- **Vyhľadávanie v hlavičke** — ikona lupy vedie na `/hladanie` v desktop aj mobilnom menu.
+- **OG obrázky** — aktuality aj predpovede posielajú `og:image` a `twitter:image`.
+- **Prázdne a chybové stavy** — `DataState` (EmptyState, DataError, SkeletonList) sa už používa.
+- **Filtre hlásení** — filter podľa javu a okresu nad mapou je hotový.
+- **Mazanie hlásení adminom** — funguje na stránke `/hlasenia`.
+- **Prepínač máp** — `MapTabs` je na všetkých mapových stránkach.
 
-## 2. Prehľad zdravia automatiky pre admina
+## Čo naozaj chýba — návrhy
 
-Jednoduchá stránka v admine, kde vidíš:
-- kedy naposledy zbehli jednotlivé cron úlohy (blesky, vietor, teploty, história, Facebook),
-- či skončili úspešne alebo chybou,
-- posledných pár chýb.
+### A. Štruktúrované dáta (JSON-LD)
+V žiadnej šablóne nie je `application/ld+json`. Google tak nevie, že aktuality sú články ani kto je vydavateľ. Doplniť `Article` pre aktuality a SWSkopédiu, `BreadcrumbList` pre navigáciu a `Organization` v koreni. Prínos: bohatšie výsledky vo vyhľadávaní.
 
-Nebudeš sa musieť pýtať, prečo niečo nevyšlo.
+### B. Stránky okresov (`/okres/<nazov>`)
+Dnes neexistuje žiadna stránka pre konkrétny okres. Vytvoriť pre každý okres prehľad: aktuálna teplota z najbližšej stanice, aktívne hlásenia, dnešné extrémy, história. Prínos: dlhodobý zdroj návštevnosti z vyhľadávania („počasie Prešov“) a používatelia si môžu stránku uložiť.
 
-## 3. Archív denných súhrnov
+### C. Porovnanie staníc
+Dnes sa dá otvoriť len detail jednej stanice. Umožniť vybrať 2–3 stanice a vidieť ich 24 h grafy teploty v jednom grafe s farebným rozlíšením.
 
-Súhrny dňa sa teraz ukladajú, ale nemajú vlastný prehľad. Pridať stránku `/suhrny` (alebo vylepšiť existujúcu) s kalendárom, aby sa dalo rýchlo prekliknúť na minulé dni. Pomôže to návštevníkom aj vyhľadávačom.
+### D. Moderovanie hlásení priamo z mapy
+Mazať sa dá len v zozname pod mapou. Pridať adminovi tlačidlo priamo do bublinky na mape a do bočného panelu, aby sa nesprávne hlásenie odstránilo jedným klikom tam, kde ho vidíš.
 
-## 4. Tiché hodiny pre push notifikácie
+### E. Trend teploty pri staniciach
+Ku každej stanici malá šípka a hodnota „za poslednú hodinu +1,8 °C“ (dáta v `station_history` už sú). Rýchlo ukáže, či sa otepľuje alebo ochladzuje — užitočné pri frontálnych prechodoch.
 
-V profile si používateľ nastaví, v ktorých hodinách nechce dostávať upozornenia (napr. 22:00–07:00). Búrka v noci ho neprebudí, ak nechce. Nepôjde to adminom a kritickým výstrahám, len bežným automatickým hláseniam.
+### F. Notifikácia „búrka sa blíži k tebe“
+Dnes upozornenie príde, až keď je búrka v tvojom okrese. Z pohybu búrkových buniek (`storm-cells.ts` už existuje) sa dá odhadnúť smer a poslať upozornenie s predstihom 15–30 minút.
 
-## 5. Vyhľadávanie priamo v hlavičke
-
-Stránka `/hladanie` už existuje, ale pole chýba priamo v menu. Pridať rýchle vyhľadávanie s napovedaním pre aktuality, SWSkopédiu, predpovede a stanice. Na mobile sa rozbalí z ikony lupy.
-
-## 6. Lepšie prázdne a chybové stavy
-
-Jednotná hláška miesto prázdneho miesta — napr. „žiadne hlásenia v poslednej hodine“, „radar dočasne nedostupný“, „SHMÚ merania sa načítavajú“. Zároveň skeletony pri načítaní úvodnej stránky a tabuliek.
-
-## 7. OG obrázky pre články a predpovede
-
-Keď zdieľaš aktualitu alebo predpoveď na Facebooku, zobrazí sa náhľadový obrázok s nadpisom. Vytvorí sa automaticky z existujúcich obrázkov alebo generovaným kartičkám. Zvyšuje klikateľnosť.
-
-## 8. Zjednotená stránka „Mapy“ s vrstvami
-
-Radar, blesky, zrážky, vietor a hlásenia dnes majú samostatné podstránky. Vytvoriť jednu stránku `/mapy` s prepínačom vrstiev v hornej lište — menej klikania, jednotné ovládanie. Staré odkazy zostanú fungovať ako presmerovania.
-
-## 9. Rekordy a zaujímavosti na stránke počasia
-
-Automaticky generovaný pás: „najteplejšie miesto dnes“, „najchladnejšie miesto dnes“, „najsilnejší náraz vetra“, „najviac zrážok“. Viditeľné na `/pocasie` aj ako zdieľateľný obrázok.
-
-## 10. Moderovanie hlásení priamo z mapy
-
-Pre admina tlačidlá na skrytie/zmazanie nesprávneho hlásenia priamo v bublinke na mape. Dnes musíš ísť do databázy alebo čakať na expiráciu.
+### G. Mesačné a ročné rekordy na webe
+`station-records` sa prepočítavajú každú noc, ale verejne sú viditeľné len v detaile stanice. Pridať na `/pocasie` prehľad „rekordy mesiaca“ za celé Slovensko + zdieľateľný obrázok.
 
 ## Technická poznámka
 
-- Body 1, 2, 4, 7, 9, 10 sú najmä serverové úpravy a cron.
-- Body 5, 6, 8 sú frontend komponenty v existujúcom štýle.
-- Každý bod sa dá robiť samostatne; nie sú závislé jeden od druhého.
+- A, B sú hlavne routy a `head()` — najrýchlejšie na dodanie.
+- C, D, E sú frontend nad existujúcimi serverovými funkciami.
+- F a G potrebujú novú serverovú logiku a cron úpravu.
 
 ## Čo potrebujem od teba
 
-Napíš mi čísla, ktoré chceš spraviť, prípadne v akom poradí. Môžeš aj povedať „určite nie“ k niektorým bodom.
+Napíš písmená (A–G), ktoré chceš. Nemusíš brať všetko.
