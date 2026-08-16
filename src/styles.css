@@ -253,9 +253,17 @@ img.sws-cloud-layer {
   line-height: 1;
   padding: 3px 7px;
   white-space: nowrap;
+  text-shadow: 0 1px 2px rgba(0, 0, 0, 0.6);
 }
 .leaflet-tooltip.sws-temp-label::before {
   display: none;
+}
+
+@media (max-width: 640px) {
+  .leaflet-tooltip.sws-temp-label {
+    font-size: 10px;
+    padding: 2px 5px;
+  }
 }
 
 .leaflet-popup.reports-popup .leaflet-popup-content-wrapper {
