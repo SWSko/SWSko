@@ -158,7 +158,7 @@ export default function PrecipMap() {
   const onEach = (feature: Feature, layer: L.Layer) => {
     const name = (feature.properties as { name?: string } | undefined)?.name ?? "";
     const lvl = okresLevel[normalize(name)] ?? 0;
-    const desc = lvl ? PRECIP_LEVELS[lvl as 1 | 2 | 3 | 4 | 5].label : "Bez zrážok";
+    const desc = lvl ? PRECIP_LEVELS[lvl as 1 | 2].label : "Bez zrážok";
     layer.bindTooltip(
       `<div class="reports-tt">
          <div class="reports-tt-title">🌧️ Okres ${escapeHtml(name)}</div>
@@ -247,9 +247,9 @@ export default function PrecipMap() {
                   <MapPolygon
                     positions={cell.coreHull}
                     pathOptions={{
-                      color: PRECIP_LEVELS[5].color,
+                      color: PRECIP_LEVELS[2].color,
                       weight: 1.5,
-                      fillColor: PRECIP_LEVELS[cell.maxLevel === 5 ? 5 : 4].color,
+                      fillColor: PRECIP_LEVELS[2].color,
                       fillOpacity: 0.55,
                     }}
                   />
@@ -269,7 +269,7 @@ export default function PrecipMap() {
 
       {/* legenda */}
       <div className="mt-3 flex flex-wrap items-center gap-2 text-xs">
-        {([1, 2, 3, 4, 5] as const).map((lvl) => (
+        {([1, 2] as const).map((lvl) => (
           <span
             key={lvl}
             className="flex items-center gap-1.5 rounded-full border border-border px-2 py-0.5 text-muted-foreground"
