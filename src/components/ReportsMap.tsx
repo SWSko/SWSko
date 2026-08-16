@@ -208,25 +208,6 @@ export default function ReportsMap({
 
   return (
     <>
-      <svg aria-hidden="true" width="0" height="0" style={{ position: "absolute" }}>
-        <defs>
-          {patterns.map(({ id, colors }) => (
-            <pattern
-              key={id}
-              id={id}
-              width="18"
-              height="18"
-              patternUnits="userSpaceOnUse"
-              patternTransform="rotate(45)"
-            >
-              <rect width="18" height="18" fill={colors[0]} />
-              {colors.slice(1, 5).map((c, i) => (
-                <rect key={c + i} x={5 + i * 4} width="3" height="18" fill={c} opacity="0.6" />
-              ))}
-            </pattern>
-          ))}
-        </defs>
-      </svg>
       <div className="relative w-full overflow-hidden rounded-xl border border-border bg-map-surface aspect-[2/1]">
         <MapContainer
           center={[48.7, 19.7]}
@@ -255,6 +236,22 @@ export default function ReportsMap({
               />
             </>
           ) : null}
+          {areas.map((a) =>
+            a ? (
+              <Circle
+                key={`area-${a.id}`}
+                center={a.center}
+                radius={a.radiusKm * 1000}
+                pathOptions={{
+                  color: a.color,
+                  weight: 1.5,
+                  fillColor: a.color,
+                  fillOpacity: a.opacity,
+                  opacity: 0.8,
+                }}
+              />
+            ) : null,
+          )}
           {clusters.map((c) => (
             <Marker
               key={c.key}
