@@ -35,11 +35,37 @@ async function ensureWasm(origin?: string): Promise<void> {
     return;
   }
   if (!wasm) {
+    wasm = (async () => {
+      // 1) Edge runtime (Cloudflare) nedovoľuje kompilovať WASM zo stiahnutých
+      // bajtov („Wasm code generation disallowed by embedder“). Modul sa preto
+      // musí priložiť už pri zostavení — to rieši variant „workerd“.
+      try {
+        await import("@cf-wasm/resvg/workerd");
+        await initResvg.ensure();
+        return;
+      } catch (err) {
+        if (initResvg.initialized) {
+          await initResvg.ensure();
+          return;
+        }
+        void err;
+      }
+      // 2) Záloha pre prostredia, kde sa WASM modul nedá priložiť.
+      return fetchAndInit(origin);
+    })();
+    wasm.catch(() => {
+      // Výpadok siete dovolí ďalšiemu requestu skúsiť načítanie znova.
+      if (!initResvg.initialized) wasm = null;
+    });
+  }
+  return wasm;
+}
+
+async function fetchAndInit(origin?: string): Promise<void> {
     const urls = [
       origin ? `${origin.replace(/\/$/, "")}/wasm/resvg.wasm` : null,
       WASM_FALLBACK_URL,
     ].filter(Boolean) as string[];
-    wasm = (async () => {
       let last: unknown = null;
       for (const url of urls) {
         try {
@@ -66,13 +92,6 @@ async function ensureWasm(origin?: string): Promise<void> {
           last instanceof Error ? last.message : String(last)
         }`,
       );
-    })();
-    wasm.catch(() => {
-      // Výpadok siete dovolí ďalšiemu requestu skúsiť načítanie znova.
-      if (!initResvg.initialized) wasm = null;
-    });
-  }
-  return wasm;
 }
 
 async function ensureFonts(): Promise<Uint8Array[]> {
