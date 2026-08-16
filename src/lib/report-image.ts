@@ -1,6 +1,6 @@
 import type { Feature, FeatureCollection, Position } from "geojson";
 import type { Report } from "@/lib/reports.functions";
-import { javBreakdown, styleForJav } from "@/lib/jav-style";
+import { styleForJav } from "@/lib/jav-style";
 import { radiusKmForJav } from "@/lib/report-extent";
 import logoAsset from "@/assets/logo.png.asset.json";
 import cloudBg from "@/assets/cloud-bg.jpg";
@@ -556,15 +556,8 @@ export async function renderReportsImage(reports: Report[]): Promise<ReportImage
 
   // agregácie
   const byType = new Map<string, number>();
-  const reportsByOkresKey = new Map<string, Report[]>();
   for (const r of reports) {
     byType.set(r.typ_javu, (byType.get(r.typ_javu) ?? 0) + 1);
-    if (r.okres) {
-      const key = normalize(r.okres);
-      const arr = reportsByOkresKey.get(key) ?? [];
-      arr.push(r);
-      reportsByOkresKey.set(key, arr);
-    }
   }
   const typeList = [...byType.entries()].sort((a, b) => b[1] - a[1]);
   const dominant = typeList[0];
