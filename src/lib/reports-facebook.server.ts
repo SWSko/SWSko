@@ -229,7 +229,8 @@ export async function publishReportsToFacebook(options: {
       ]
         .filter(Boolean)
         .join(", ");
-      return `${styleForJav(o.jav).emoji} ${o.okres} — ${o.jav} (${fmtTime(o.newest)})${vals ? ` · ${vals}` : ""}`;
+      const miesta = o.miesta?.length ? ` — ${o.miesta.join(", ")}` : "";
+      return `${styleForJav(o.jav).emoji} okres ${o.okres}${miesta} — ${o.jav} (${fmtTime(o.newest)})${vals ? ` · ${vals}` : ""}`;
     });
   }
 
