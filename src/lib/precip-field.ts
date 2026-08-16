@@ -32,6 +32,53 @@ export type PrecipGrid = {
   time: number;
 };
 
+/** Prahové hodnoty pre klasifikáciu pixelov radarovej mozaiky. */
+export type PrecipClassifyOptions = {
+  alphaMin?: number;
+  intensityMin?: number;
+  saturationMin?: number;
+  heavyPurple?: { rMin: number; bMin: number; gDelta: number };
+  heavyRed?: { rMin: number; gMax: number; bMax: number };
+  rainOrange?: { rMin: number; gMin: number; gMax: number; bMax: number };
+  rainYellow?: { rMin: number; gMin: number; bMax: number };
+  rainGreen?: { gMin: number; gLeadMin: number; bLeadMin: number };
+  rainBlue?: { bMin: number; bLeadMin: number; rLeadMin: number };
+};
+
+const DEFAULT_CLASSIFY = {
+  alphaMin: 200,
+  intensityMin: 80,
+  saturationMin: 60,
+  heavyPurple: { rMin: 110, bMin: 110, gDelta: 60 },
+  heavyRed: { rMin: 210, gMax: 80, bMax: 80 },
+  rainOrange: { rMin: 180, gMin: 85, gMax: 170, bMax: 90 },
+  rainYellow: { rMin: 190, gMin: 170, bMax: 110 },
+  rainGreen: { gMin: 120, gLeadMin: 20, bLeadMin: 20 },
+  rainBlue: { bMin: 140, bLeadMin: 20, rLeadMin: 40 },
+} as const;
+
+type ResolvedClassifyOptions = typeof DEFAULT_CLASSIFY;
+
+function resolveClassifyOptions(
+  options?: PrecipClassifyOptions,
+): ResolvedClassifyOptions {
+  if (!options) return DEFAULT_CLASSIFY;
+  return {
+    alphaMin: options.alphaMin ?? DEFAULT_CLASSIFY.alphaMin,
+    intensityMin: options.intensityMin ?? DEFAULT_CLASSIFY.intensityMin,
+    saturationMin: options.saturationMin ?? DEFAULT_CLASSIFY.saturationMin,
+    heavyPurple: { ...DEFAULT_CLASSIFY.heavyPurple, ...options.heavyPurple },
+    heavyRed: { ...DEFAULT_CLASSIFY.heavyRed, ...options.heavyRed },
+    rainOrange: { ...DEFAULT_CLASSIFY.rainOrange, ...options.rainOrange },
+    rainYellow: { ...DEFAULT_CLASSIFY.rainYellow, ...options.rainYellow },
+    rainGreen: { ...DEFAULT_CLASSIFY.rainGreen, ...options.rainGreen },
+    rainBlue: { ...DEFAULT_CLASSIFY.rainBlue, ...options.rainBlue },
+  };
+}
+
+/** Predvolené prahy používané na verejnej mape aj serverovej detekcii. */
+export const DEFAULT_PRECIP_CLASSIFY: PrecipClassifyOptions = DEFAULT_CLASSIFY;
+
 function lonToPx(lon: number): number {
   return ((lon + 180) / 360) * TILE * 2 ** ZOOM;
 }
@@ -64,31 +111,50 @@ function loadTile(url: string): Promise<HTMLImageElement | null> {
  * Zjednodušená dvojúrovňová stupnica z radarovej mozaiky RainViewer:
  * 1 = bežný dážď (modrá/zelená/žltá/oranžová)
  * 2 = silný dážď s vysokou odrazivosťou (sýta červená a fialová)
+ *
+ * Prahy sú parametrizovateľné, aby sa dali v admin paneli doladiť.
  */
-export function classifyPrecipPixel(r: number, g: number, b: number, a: number): number {
+export function classifyPrecipPixel(
+  r: number,
+  g: number,
+  b: number,
+  a: number,
+  options?: PrecipClassifyOptions,
+): number {
+  const o = resolveClassifyOptions(options);
+
   // priehľadné a takmer priehľadné pixely = okraje dlaždíc / maska, nie zrážky
-  if (a < 200) return 0;
+  if (a < o.alphaMin) return 0;
   const max = Math.max(r, g, b);
   const min = Math.min(r, g, b);
-  if (max < 70) return 0;
+  if (max < o.intensityMin) return 0;
   // sivé/béžové odtiene (maska pokrytia, nie zrážky)
-  if (max - min < 60) return 0;
+  if (max - min < o.saturationMin) return 0;
+
+  const hp = o.heavyPurple;
   // fialová / purpurová – extrémna intenzita
-  if (r > 110 && b > 110 && g < Math.min(r, b) - 60) return 2;
-  // sýta červená – vysoká odrazivosť, ale iba priozdžne nasýtená
-  if (r > 210 && g < 80 && b < 80) return 2;
+  if (r > hp.rMin && b > hp.bMin && g < Math.min(r, b) - hp.gDelta) return 2;
+
+  const hr = o.heavyRed;
+  // sýta červená – vysoká odrazivosť, ale iba pri dostatočne nasýtených farbách
+  if (r > hr.rMin && g < hr.gMax && b < hr.bMax) return 2;
+
+  const ro = o.rainOrange;
+  const ry = o.rainYellow;
+  const rg = o.rainGreen;
+  const rb = o.rainBlue;
+
   // oranžová, žltá, zelená, modrá – všetko klasický dážď
   if (
-    (r > 180 && g >= 80 && g < 170 && b < 90) ||
-    (r > 190 && g > 170 && b < 110) ||
-    (g > 120 && g >= r + 20 && g > b + 20) ||
-    (b > 140 && b >= g + 20 && b > r + 40)
+    (r > ro.rMin && g >= ro.gMin && g < ro.gMax && b < ro.bMax) ||
+    (r > ry.rMin && g > ry.gMin && b < ry.bMax) ||
+    (g > rg.gMin && g >= r + rg.gLeadMin && g > b + rg.bLeadMin) ||
+    (b > rb.bMin && b >= g + rb.bLeadMin && b > r + rb.rLeadMin)
   )
     return 1;
+
   return 0;
 }
-
-const classify = classifyPrecipPixel;
 
 type RainViewerMaps = {
   host: string;
@@ -110,8 +176,13 @@ export async function fetchPrecipFrames(): Promise<number[]> {
 /**
  * Stiahne radarový snímok a prevedie ho na mriežku intenzity.
  * Bez parametra vráti najnovší snímok, inak najbližší snímok k času `atTime`.
+ *
+ * `classifyOptions` umožňuje zmeniť prahy klasifikácie pixelov (napr. admin panel).
  */
-export async function fetchPrecipGrid(atTime?: number): Promise<PrecipGrid | null> {
+export async function fetchPrecipGrid(
+  atTime?: number,
+  classifyOptions?: PrecipClassifyOptions,
+): Promise<PrecipGrid | null> {
   if (typeof document === "undefined") return null;
   try {
     const res = await fetch("https://api.rainviewer.com/public/weather-maps.json");
@@ -171,11 +242,12 @@ export async function fetchPrecipGrid(atTime?: number): Promise<PrecipGrid | nul
           for (let dx = 0; dx < STEP; dx++) {
             const px = rx * STEP + dx;
             const i = (py * width + px) * 4;
-            const v = classify(
+            const v = classifyPrecipPixel(
               pixels.data[i],
               pixels.data[i + 1],
               pixels.data[i + 2],
               pixels.data[i + 3],
+              classifyOptions,
             );
             if (v > best) best = v;
           }
