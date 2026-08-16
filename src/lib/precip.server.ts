@@ -7,23 +7,29 @@ import type { SupabaseClient } from "@supabase/supabase-js";
 import { decode as decodePng } from "fast-png";
 import type { Database } from "@/integrations/supabase/types";
 import { loadDistricts, resolveOkres } from "./lightning.server";
-import { classifyPrecipPixel } from "./precip-field";
+import { classifyPrecipPixel, cellSizeKm } from "./precip-field";
+import {
+  erodeLevels,
+  forEachCluster,
+  robustLevel,
+  MIN_CELLS,
+  MIN_AREA_KM2,
+  MIN_AREA_STRONG_KM2,
+} from "./precip-clusters";
 
 type AdminClient = SupabaseClient<Database>;
 
 const ZOOM = 7;
 const TILE = 256;
-/** krok vzorkovania dlaždice v pixeloch */
-const STEP = 4;
+/** krok vzorkovania dlaždice v pixeloch – rovnaký ako na mape zrážok */
+const STEP = 3;
 const BBOX = { minLat: 47.5, maxLat: 49.8, minLon: 16.6, maxLon: 22.8 };
 /** jedno automatické hlásenie o daždi na okres za 45 minút */
 const RAIN_COOLDOWN_MS = 45 * 60 * 1000;
-/** minimálny počet vzoriek (level ≥ 1) nad okresom, aby sme dážď hlásili */
-const MIN_SAMPLES = 20;
-/** ignorujeme najslabšie echo (level 0) – maska, hmla, clutter */
-const MIN_LEVEL = 1;
-/** koľko vzoriek musí mať silný dážď (level 2), aby sme jav označili ako silný */
-const HEAVY_MIN_SAMPLES = 20;
+/** minimálny počet buniek súvislej oblasti nad okresom (~70 km²) */
+const MIN_OKRES_CELLS = 12;
+/** koľko buniek silného dažďa musí okres mať, aby sme jav označili ako silný */
+const HEAVY_MIN_CELLS = 12;
 
 function lonToPx(lon: number): number {
   return ((lon + 180) / 360) * TILE * 2 ** ZOOM;
@@ -40,18 +46,24 @@ function pxToLat(py: number): number {
   return (180 / Math.PI) * Math.atan(0.5 * (Math.exp(n) - Math.exp(-n)));
 }
 
-type Sample = { lat: number; lon: number; level: number };
+type ServerGrid = {
+  levels: Uint8Array;
+  cols: number;
+  rows: number;
+  latOf: (row: number) => number;
+  lonOf: (col: number) => number;
+};
 
-/** Stiahne najnovší snímok a vráti vzorky pixelov so zrážkami nad výrezom SR. */
-async function fetchPrecipSamples(): Promise<Sample[]> {
+/** Stiahne najnovší snímok a prevedie ho na mriežku intenzity nad výrezom SR. */
+async function fetchPrecipGridServer(): Promise<ServerGrid | null> {
   const res = await fetch("https://api.rainviewer.com/public/weather-maps.json");
-  if (!res.ok) return [];
+  if (!res.ok) return null;
   const maps = (await res.json()) as {
     host: string;
     radar?: { past?: { time: number; path: string }[] };
   };
   const past = maps.radar?.past ?? [];
-  if (!past.length) return [];
+  if (!past.length) return null;
   const frame = past[past.length - 1];
 
   const x0 = Math.floor(lonToPx(BBOX.minLon) / TILE);
@@ -59,21 +71,28 @@ async function fetchPrecipSamples(): Promise<Sample[]> {
   const y0 = Math.floor(latToPx(BBOX.maxLat) / TILE);
   const y1 = Math.floor(latToPx(BBOX.minLat) / TILE);
 
-  const jobs: Promise<Sample[]>[] = [];
+  const width = (x1 - x0 + 1) * TILE;
+  const height = (y1 - y0 + 1) * TILE;
+  const cols = Math.floor(width / STEP);
+  const rows = Math.floor(height / STEP);
+  const levels = new Uint8Array(cols * rows);
+
+  const jobs: Promise<void>[] = [];
   for (let ty = y0; ty <= y1; ty++) {
     for (let tx = x0; tx <= x1; tx++) {
       const url = `${maps.host}${frame.path}/${TILE}/${ZOOM}/${tx}/${ty}/2/0_0.png`;
       jobs.push(
         (async () => {
-          const out: Sample[] = [];
           try {
             const r = await fetch(url);
-            if (!r.ok) return out;
+            if (!r.ok) return;
             const img = decodePng(new Uint8Array(await r.arrayBuffer()));
             const ch = img.channels;
             const data = img.data as Uint8Array | Uint16Array;
-            for (let py = 0; py < img.height; py += STEP) {
-              for (let px = 0; px < img.width; px += STEP) {
+            const offX = (tx - x0) * TILE;
+            const offY = (ty - y0) * TILE;
+            for (let py = 0; py < img.height; py++) {
+              for (let px = 0; px < img.width; px++) {
                 const i = (py * img.width + px) * ch;
                 const rr = Number(data[i]);
                 const gg = ch >= 3 ? Number(data[i + 1]) : rr;
@@ -81,22 +100,32 @@ async function fetchPrecipSamples(): Promise<Sample[]> {
                 const aa = ch === 4 ? Number(data[i + 3]) : ch === 2 ? Number(data[i + 1]) : 255;
                 const level = classifyPrecipPixel(rr, gg, bb, aa);
                 if (!level) continue;
-                out.push({
-                  lat: pxToLat(ty * TILE + py),
-                  lon: pxToLon(tx * TILE + px),
-                  level,
-                });
+                // maximum z bloku STEP×STEP, aby sa nestratili jadrá zrážok
+                const rx = Math.floor((offX + px) / STEP);
+                const ry = Math.floor((offY + py) / STEP);
+                if (rx >= cols || ry >= rows) continue;
+                const gi = ry * cols + rx;
+                if (level > levels[gi]) levels[gi] = level;
               }
             }
           } catch {
             /* preskoč chybnú dlaždicu */
           }
-          return out;
         })(),
       );
     }
   }
-  return (await Promise.all(jobs)).flat();
+  await Promise.all(jobs);
+
+  const originX = x0 * TILE;
+  const originY = y0 * TILE;
+  return {
+    levels,
+    cols,
+    rows,
+    latOf: (row: number) => pxToLat(originY + (row + 0.5) * STEP),
+    lonOf: (col: number) => pxToLon(originX + (col + 0.5) * STEP),
+  };
 }
 
 /**
@@ -107,34 +136,58 @@ export async function detectPrecip(
   supabaseAdmin: AdminClient,
   origin: string,
 ): Promise<{ samples: number; okresy: number; alerts: number; cleared: number }> {
-  const samples = await fetchPrecipSamples();
-  if (!samples.length) {
+  const grid = await fetchPrecipGridServer();
+  if (!grid) {
     const cleared = await clearStaleRain(supabaseAdmin, new Set<string>());
     return { samples: 0, okresy: 0, alerts: 0, cleared };
   }
 
   const districts = await loadDistricts(origin);
+  const { cols, rows } = grid;
+  // rovnaká erózia šumu ako na mape zrážok
+  const levels = erodeLevels(grid.levels, cols, rows);
+  let wetCells = 0;
   const tally = new Map<
     string,
     { count: number; heavy: number; maxLevel: number; lat: number; lon: number }
   >();
-  for (const s of samples) {
-    if (s.level < MIN_LEVEL) continue;
-    const okres = resolveOkres(districts, s.lat, s.lon);
-    if (!okres) continue;
-    const prev = tally.get(okres) ?? { count: 0, heavy: 0, maxLevel: 0, lat: 0, lon: 0 };
-    prev.count += 1;
-    if (s.level >= 2) prev.heavy += 1;
-    prev.maxLevel = Math.max(prev.maxLevel, s.level);
-    prev.lat += s.lat;
-    prev.lon += s.lon;
-    tally.set(okres, prev);
-  }
+  // len súvislé oblasti, ktoré prejdú rovnakými prahmi ako mapa
+  forEachCluster(levels, cols, rows, (members) => {
+    const inside: { lat: number; lon: number; level: number; okres: string }[] = [];
+    for (const idx of members) {
+      const cx = idx % cols;
+      const cy = (idx - cx) / cols;
+      const lat = grid.latOf(cy);
+      const lon = grid.lonOf(cx);
+      const okres = resolveOkres(districts, lat, lon);
+      if (!okres) continue;
+      inside.push({ lat, lon, level: levels[idx], okres });
+    }
+    if (inside.length < MIN_CELLS) return;
+    const cLat = inside.reduce((s, p) => s + p.lat, 0) / inside.length;
+    const size = cellSizeKm(cLat);
+    const area = inside.length * size.w * size.h;
+    if (area < MIN_AREA_KM2) return;
+    const clusterLevel = robustLevel(inside.map((p) => p.level));
+    if (clusterLevel === 2 && area < MIN_AREA_STRONG_KM2) return;
 
-  const hits = [...tally.entries()].filter(([, v]) => v.count >= MIN_SAMPLES);
+    wetCells += inside.length;
+    for (const p of inside) {
+      const lvl = Math.min(p.level, clusterLevel);
+      const prev = tally.get(p.okres) ?? { count: 0, heavy: 0, maxLevel: 0, lat: 0, lon: 0 };
+      prev.count += 1;
+      if (lvl >= 2) prev.heavy += 1;
+      prev.maxLevel = Math.max(prev.maxLevel, lvl);
+      prev.lat += p.lat;
+      prev.lon += p.lon;
+      tally.set(p.okres, prev);
+    }
+  });
+
+  const hits = [...tally.entries()].filter(([, v]) => v.count >= MIN_OKRES_CELLS);
   const raining = new Set(hits.map(([okres]) => okres));
   const cleared = await clearStaleRain(supabaseAdmin, raining);
-  if (!hits.length) return { samples: samples.length, okresy: 0, alerts: 0, cleared };
+  if (!hits.length) return { samples: wetCells, okresy: 0, alerts: 0, cleared };
 
   const cooldownSince = new Date(Date.now() - RAIN_COOLDOWN_MS).toISOString();
   const { data: existing } = await supabaseAdmin
@@ -148,7 +201,7 @@ export async function detectPrecip(
   let alerts = 0;
   for (const [okres, v] of hits) {
     if (blocked.has(okres)) continue;
-    const heavy = v.heavy >= HEAVY_MIN_SAMPLES;
+    const heavy = v.heavy >= HEAVY_MIN_CELLS;
     const typ = heavy ? "Silný dážď" : "Dážď";
     const text = heavy
       ? `Radar zaznamenal intenzívne zrážky nad okresom ${okres}.`
@@ -177,7 +230,7 @@ export async function detectPrecip(
     alerts++;
   }
 
-  return { samples: samples.length, okresy: hits.length, alerts, cleared };
+  return { samples: wetCells, okresy: hits.length, alerts, cleared };
 }
 
 /** minimálny vek automatického hlásenia, kým ho smieme zmazať (aby nebliklo) */

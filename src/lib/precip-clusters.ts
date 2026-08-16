@@ -1,0 +1,89 @@
+/**
+ * Spoločná logika pre mapu zrážok aj serverovú detekciu:
+ * erózia šumu, hľadanie súvislých zhlukov a plošné prahy.
+ * Vďaka tomu platí: čo je na mape, to je aj v hláseniach.
+ */
+
+/** bunka platí, len ak má aspoň toľko mokrých susedov z 8 */
+export const ERODE_MIN_NEIGHBORS = 6;
+/** minimálny počet buniek mriežky nad SR, aby sme oblasť zobrazili */
+export const MIN_CELLS = 70;
+/** minimálna plocha oblasti (km²) – menšie sú spravidla radarový šum */
+export const MIN_AREA_KM2 = 450;
+/** silný dážď potrebuje väčšiu súvislú plochu aj jadro */
+export const MIN_AREA_STRONG_KM2 = 800;
+/** koľko buniek danej intenzity musí oblasť obsahovať */
+export const LEVEL_MIN_CELLS: Record<number, number> = { 1: 1, 2: 25 };
+
+/** Odstráni osamotené echo – ponechá bunku len s dostatkom mokrých susedov. */
+export function erodeLevels(raw: Uint8Array, cols: number, rows: number): Uint8Array {
+  const out = new Uint8Array(raw.length);
+  for (let y = 0; y < rows; y++) {
+    for (let x = 0; x < cols; x++) {
+      const i = y * cols + x;
+      if (!raw[i]) continue;
+      let n = 0;
+      for (let dy = -1; dy <= 1; dy++) {
+        for (let dx = -1; dx <= 1; dx++) {
+          if (!dx && !dy) continue;
+          const nx = x + dx;
+          const ny = y + dy;
+          if (nx < 0 || ny < 0 || nx >= cols || ny >= rows) continue;
+          if (raw[ny * cols + nx]) n++;
+        }
+      }
+      if (n >= ERODE_MIN_NEIGHBORS) out[i] = raw[i];
+    }
+  }
+  return out;
+}
+
+/** Reprezentatívna intenzita oblasti — 2 len ak má dostatok silných buniek. */
+export function robustLevel(levels: number[]): 1 | 2 {
+  const n2 = levels.reduce((s, v) => s + (v === 2 ? 1 : 0), 0);
+  return n2 >= LEVEL_MIN_CELLS[2] ? 2 : 1;
+}
+
+/**
+ * Prejde všetky súvislé zhluky (8-okolie) erodovanej mriežky
+ * a pre každý zavolá `visit` so zoznamom indexov buniek.
+ */
+export function forEachCluster(
+  levels: Uint8Array,
+  cols: number,
+  rows: number,
+  visit: (members: number[], startIndex: number) => void,
+): void {
+  const seen = new Uint8Array(cols * rows);
+  const stack: number[] = [];
+  for (let start = 0; start < levels.length; start++) {
+    if (seen[start]) continue;
+    if (!levels[start]) {
+      seen[start] = 1;
+      continue;
+    }
+    seen[start] = 1;
+    stack.length = 0;
+    stack.push(start);
+    const members: number[] = [];
+    while (stack.length) {
+      const idx = stack.pop() as number;
+      members.push(idx);
+      const cx = idx % cols;
+      const cy = (idx - cx) / cols;
+      for (let dy = -1; dy <= 1; dy++) {
+        for (let dx = -1; dx <= 1; dx++) {
+          if (!dx && !dy) continue;
+          const nx = cx + dx;
+          const ny = cy + dy;
+          if (nx < 0 || ny < 0 || nx >= cols || ny >= rows) continue;
+          const ni = ny * cols + nx;
+          if (seen[ni] || !levels[ni]) continue;
+          seen[ni] = 1;
+          stack.push(ni);
+        }
+      }
+    }
+    visit(members, start);
+  }
+}

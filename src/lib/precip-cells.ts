@@ -3,15 +3,17 @@
  * a ich priradenie k okresom.
  */
 import { cellSizeKm, type PrecipGrid, type PrecipLevel } from "@/lib/precip-field";
+import {
+  erodeLevels,
+  forEachCluster,
+  robustLevel,
+  MIN_CELLS,
+  MIN_AREA_KM2,
+  MIN_AREA_STRONG_KM2,
+} from "@/lib/precip-clusters";
 
 const KM_PER_DEG_LAT = 111.32;
 const BUFFER_KM = 2;
-/** minimálny počet buniek mriežky nad SR, aby sme oblasť zobrazili */
-const MIN_CELLS = 70;
-/** minimálna plocha oblasti (km²) – menšie sú spravidla radarový šum */
-const MIN_AREA_KM2 = 450;
-/** silný dážď potrebuje väčšiu súvislú plochu aj jadro */
-const MIN_AREA_STRONG_KM2 = 800;
 
 export type PrecipCell = {
   id: string;
@@ -61,20 +63,6 @@ function hullOf(points: [number, number][], bufferKm = BUFFER_KM): [number, numb
 
 export type OkresPrecip = { name: string; maxLevel: PrecipLevel; cells: number };
 
-/**
- * Koľko mriežkových buniek danej intenzity musí oblasť obsahovať,
- * aby sme ju takto označili. Pre silný dážď potrebujeme dostatočne
- * veľké jadro – inak pár pixelov spraví z bežného dažďa „silný dážď“.
- */
-const LEVEL_MIN_CELLS: Record<number, number> = { 1: 1, 2: 25 };
-
-/** Reprezentatívna intenzita oblasti — 2 len ak má dostatok silných buniek. */
-function robustLevel(levels: number[]): PrecipLevel {
-  const n2 = levels.reduce((s, v) => s + (v === 2 ? 1 : 0), 0);
-  if (n2 >= LEVEL_MIN_CELLS[2]) return 2;
-  return 1;
-}
-
 export type PrecipAnalysis = {
   cells: PrecipCell[];
   okresy: OkresPrecip[];
@@ -88,63 +76,14 @@ export function analyzePrecip(
   resolveOkres: (lat: number, lon: number) => string | null,
 ): PrecipAnalysis {
   const { cols, rows } = grid;
-  // erózia: bunku považujeme za mokrú len ak má aspoň 4 mokrých susedov z 8
-  const raw = grid.levels;
-  const levels = new Uint8Array(raw.length);
-  for (let y = 0; y < rows; y++) {
-    for (let x = 0; x < cols; x++) {
-      const i = y * cols + x;
-      if (!raw[i]) continue;
-      let n = 0;
-      for (let dy = -1; dy <= 1; dy++) {
-        for (let dx = -1; dx <= 1; dx++) {
-          if (!dx && !dy) continue;
-          const nx = x + dx;
-          const ny = y + dy;
-          if (nx < 0 || ny < 0 || nx >= cols || ny >= rows) continue;
-          if (raw[ny * cols + nx]) n++;
-        }
-      }
-      if (n >= 6) levels[i] = raw[i];
-    }
-  }
-  const seen = new Uint8Array(cols * rows);
+  // erózia šumu (spoločná s serverovou detekciou)
+  const levels = erodeLevels(grid.levels, cols, rows);
   const cells: PrecipCell[] = [];
   const okresTally = new Map<string, { maxLevel: number; cells: number }>();
   let wetInSk = 0;
   let totalInSk = 0;
 
-  const stack: number[] = [];
-  for (let start = 0; start < levels.length; start++) {
-    if (seen[start]) continue;
-    if (!levels[start]) {
-      seen[start] = 1;
-      continue;
-    }
-    // flood fill (8-okolie)
-    seen[start] = 1;
-    stack.length = 0;
-    stack.push(start);
-    const members: number[] = [];
-    while (stack.length) {
-      const idx = stack.pop() as number;
-      members.push(idx);
-      const cx = idx % cols;
-      const cy = (idx - cx) / cols;
-      for (let dy = -1; dy <= 1; dy++) {
-        for (let dx = -1; dx <= 1; dx++) {
-          if (!dx && !dy) continue;
-          const nx = cx + dx;
-          const ny = cy + dy;
-          if (nx < 0 || ny < 0 || nx >= cols || ny >= rows) continue;
-          const ni = ny * cols + nx;
-          if (seen[ni] || !levels[ni]) continue;
-          seen[ni] = 1;
-          stack.push(ni);
-        }
-      }
-    }
-
+  forEachCluster(levels, cols, rows, (members, start) => {
     // len body nad územím SR (podľa okresov)
     const inside: { lat: number; lon: number; level: number; okres: string; idx: number }[] = [];
     for (const idx of members) {
@@ -156,7 +95,7 @@ export function analyzePrecip(
       if (!okres) continue;
       inside.push({ lat, lon, level: levels[idx], okres, idx });
     }
-    if (inside.length < MIN_CELLS) continue;
+    if (inside.length < MIN_CELLS) return;
 
     const latlons0 = inside.map((p): [number, number] => [p.lat, p.lon]);
     const cLat = latlons0.reduce((s, p) => s + p[0], 0) / latlons0.length;
@@ -164,9 +103,9 @@ export function analyzePrecip(
     const area0 = inside.length * size0.w * size0.h;
     const maxLvl0 = robustLevel(inside.map((p) => p.level));
     // odfiltruj drobné plôšky a osamotené echo (radarový šum)
-    if (area0 < MIN_AREA_KM2) continue;
+    if (area0 < MIN_AREA_KM2) return;
     // silný dážď potrebuje väčšiu plochu aj počet buniek
-    if (maxLvl0 === 2 && area0 < MIN_AREA_STRONG_KM2) continue;
+    if (maxLvl0 === 2 && area0 < MIN_AREA_STRONG_KM2) return;
 
     for (const p of inside) {
       const prev = okresTally.get(p.okres) ?? { maxLevel: 0, cells: 0 };
@@ -205,7 +144,7 @@ export function analyzePrecip(
       label: label || "neurčená oblasť",
       points: latlons,
     });
-  }
+  });
 
   // hrubý odhad pokrytia: koľko mriežkových buniek nad SR je mokrých
   for (let idx = 0; idx < levels.length; idx += 7) {
