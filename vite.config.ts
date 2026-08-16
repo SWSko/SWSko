@@ -6,7 +6,10 @@
 // You can pass additional config via defineConfig({ vite: { ... }, etc... }) if needed.
 import { defineConfig } from "@lovable.dev/vite-tanstack-config";
 
-/** Zaistí, že Wrangler zahrnie skompilovaný WASM medzi worker moduly. */
+/**
+ * Zaistí, že Wrangler zahrnie skompilovaný WASM medzi worker moduly a opraví
+ * cestu, ktorú Nitro pri no_bundle výstupe generuje z `_libs` mimo server root.
+ */
 function wranglerWasmSupport() {
   let root = process.cwd();
   return {
@@ -18,7 +21,7 @@ function wranglerWasmSupport() {
     buildApp: {
       order: "post" as const,
       handler: async () => {
-        const { readFile, writeFile } = await import("node:fs/promises");
+        const { readFile, readdir, writeFile } = await import("node:fs/promises");
         const { join } = await import("node:path");
         const path = join(root, "dist/server/wrangler.json");
         let config: Record<string, unknown>;
@@ -37,9 +40,31 @@ function wranglerWasmSupport() {
               (glob) => typeof glob === "string" && glob.endsWith(".wasm"),
             ),
         );
-        if (hasWasm) return;
-        rules.push({ type: "CompiledWasm", globs: ["**/*.wasm"] });
-        await writeFile(path, JSON.stringify({ ...config, rules }, null, 2));
+        if (!hasWasm) {
+          rules.push({ type: "CompiledWasm", globs: ["**/*.wasm"] });
+          await writeFile(path, JSON.stringify({ ...config, rules }, null, 2));
+        }
+
+        const libsDir = join(root, "dist/server/_libs");
+        let files: string[];
+        try {
+          files = await readdir(libsDir);
+        } catch {
+          return;
+        }
+        await Promise.all(
+          files
+            .filter((file) => file.endsWith(".mjs") || file.endsWith(".js"))
+            .map(async (file) => {
+              const modulePath = join(libsDir, file);
+              const source = await readFile(modulePath, "utf8");
+              const corrected = source.replaceAll(
+                'import("../../wasm/',
+                'import("../wasm/',
+              );
+              if (corrected !== source) await writeFile(modulePath, corrected);
+            }),
+        );
       },
     },
   };
