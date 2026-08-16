@@ -126,3 +126,18 @@ export function isPlausibleTemp(temp: number, stationName?: string): boolean {
   if (stationName && MOUNTAIN_STATIONS.has(stationName) && temp > 30) return false;
   return true;
 }
+
+/**
+ * Stanice vylúčené z nočných miním – merajú spoľahlivo len denné maximá,
+ * v noci posielajú nesprávne (neaktualizované) hodnoty.
+ */
+const NIGHT_MIN_EXCLUDED_IDS = new Set([11953]); // Revúca
+const NIGHT_MIN_EXCLUDED_NAMES = new Set(["Revúca"]);
+
+/** True, ak sa stanica nemá započítavať do nočných miním. */
+export function isExcludedFromNightMin(stationId?: number | string | null, stationName?: string | null): boolean {
+  const num = Number(String(stationId ?? "").replace(/\D+/g, ""));
+  if (Number.isFinite(num) && NIGHT_MIN_EXCLUDED_IDS.has(num)) return true;
+  if (stationName && NIGHT_MIN_EXCLUDED_NAMES.has(stationName.trim())) return true;
+  return false;
+}
