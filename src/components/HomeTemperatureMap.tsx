@@ -69,14 +69,14 @@ export default function HomeTemperatureMap() {
       <div className="grid gap-4 lg:grid-cols-[1fr_280px]">
         <ClientOnly
           fallback={
-            <div className="flex aspect-[2/1] w-full items-center justify-center rounded-xl border border-border bg-card/40">
+            <div className="flex aspect-[3/2] sm:aspect-[2/1] w-full items-center justify-center rounded-xl border border-border bg-card/40">
               <Loader2 className="h-8 w-8 animate-spin text-primary" />
             </div>
           }
         >
           <Suspense
             fallback={
-              <div className="flex aspect-[2/1] w-full items-center justify-center rounded-xl border border-border bg-card/40">
+              <div className="flex aspect-[3/2] sm:aspect-[2/1] w-full items-center justify-center rounded-xl border border-border bg-card/40">
                 <Loader2 className="h-8 w-8 animate-spin text-primary" />
               </div>
             }
