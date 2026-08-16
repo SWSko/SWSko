@@ -15,8 +15,30 @@ export const MIN_AREA_STRONG_KM2 = 500;
 /** koľko buniek danej intenzity musí oblasť obsahovať */
 export const LEVEL_MIN_CELLS: Record<number, number> = { 1: 1, 2: 25 };
 
+/** Konfigurovateľné prahy zhlukovania. */
+export type PrecipClusterOptions = {
+  erodeMinNeighbors?: number;
+  minCells?: number;
+  minAreaKm2?: number;
+  minAreaStrongKm2?: number;
+  levelMinCells?: Record<number, number>;
+};
+
+export const DEFAULT_CLUSTER_OPTIONS: PrecipClusterOptions = {
+  erodeMinNeighbors: ERODE_MIN_NEIGHBORS,
+  minCells: MIN_CELLS,
+  minAreaKm2: MIN_AREA_KM2,
+  minAreaStrongKm2: MIN_AREA_STRONG_KM2,
+  levelMinCells: LEVEL_MIN_CELLS,
+};
+
 /** Odstráni osamotené echo – ponechá bunku len s dostatkom mokrých susedov. */
-export function erodeLevels(raw: Uint8Array, cols: number, rows: number): Uint8Array {
+export function erodeLevels(
+  raw: Uint8Array,
+  cols: number,
+  rows: number,
+  minNeighbors = ERODE_MIN_NEIGHBORS,
+): Uint8Array {
   const out = new Uint8Array(raw.length);
   for (let y = 0; y < rows; y++) {
     for (let x = 0; x < cols; x++) {
@@ -32,16 +54,19 @@ export function erodeLevels(raw: Uint8Array, cols: number, rows: number): Uint8A
           if (raw[ny * cols + nx]) n++;
         }
       }
-      if (n >= ERODE_MIN_NEIGHBORS) out[i] = raw[i];
+      if (n >= minNeighbors) out[i] = raw[i];
     }
   }
   return out;
 }
 
 /** Reprezentatívna intenzita oblasti — 2 len ak má dostatok silných buniek. */
-export function robustLevel(levels: number[]): 1 | 2 {
+export function robustLevel(
+  levels: number[],
+  levelMinCells: Record<number, number> = LEVEL_MIN_CELLS,
+): 1 | 2 {
   const n2 = levels.reduce((s, v) => s + (v === 2 ? 1 : 0), 0);
-  return n2 >= LEVEL_MIN_CELLS[2] ? 2 : 1;
+  return n2 >= levelMinCells[2] ? 2 : 1;
 }
 
 /**

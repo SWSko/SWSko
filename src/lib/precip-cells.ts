@@ -7,9 +7,8 @@ import {
   erodeLevels,
   forEachCluster,
   robustLevel,
-  MIN_CELLS,
-  MIN_AREA_KM2,
-  MIN_AREA_STRONG_KM2,
+  DEFAULT_CLUSTER_OPTIONS,
+  type PrecipClusterOptions,
 } from "@/lib/precip-clusters";
 
 const KM_PER_DEG_LAT = 111.32;
@@ -74,10 +73,12 @@ export type PrecipAnalysis = {
 export function analyzePrecip(
   grid: PrecipGrid,
   resolveOkres: (lat: number, lon: number) => string | null,
+  thresholds: PrecipClusterOptions = {},
 ): PrecipAnalysis {
+  const opts = { ...DEFAULT_CLUSTER_OPTIONS, ...thresholds };
   const { cols, rows } = grid;
   // erózia šumu (spoločná s serverovou detekciou)
-  const levels = erodeLevels(grid.levels, cols, rows);
+  const levels = erodeLevels(grid.levels, cols, rows, opts.erodeMinNeighbors);
   const cells: PrecipCell[] = [];
   const okresTally = new Map<string, { maxLevel: number; cells: number }>();
   let wetInSk = 0;
@@ -100,16 +101,16 @@ export function analyzePrecip(
       inside.push({ lat, lon, level: levels[idx], okres, idx });
     }
     if (!inside.length) return;
-    if (members.length < MIN_CELLS) return;
+    if (members.length < (opts.minCells ?? 0)) return;
 
     const cLat = clusterLatSum / members.length;
     const size0 = cellSizeKm(cLat);
     const area0 = members.length * size0.w * size0.h;
-    const maxLvl0 = robustLevel(inside.map((p) => p.level));
+    const maxLvl0 = robustLevel(inside.map((p) => p.level), opts.levelMinCells);
     // odfiltruj drobné plôšky a osamotené echo (radarový šum)
-    if (area0 < MIN_AREA_KM2) return;
+    if (area0 < (opts.minAreaKm2 ?? 0)) return;
     // silný dážď potrebuje väčšiu plochu aj počet buniek
-    if (maxLvl0 === 2 && area0 < MIN_AREA_STRONG_KM2) return;
+    if (maxLvl0 === 2 && area0 < (opts.minAreaStrongKm2 ?? 0)) return;
 
     for (const p of inside) {
       const prev = okresTally.get(p.okres) ?? { maxLevel: 0, cells: 0 };
