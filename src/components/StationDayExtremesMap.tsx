@@ -6,7 +6,19 @@ import { DISTRICT_BASE_STYLE } from "@/lib/geo-utils";
 import type { FeatureCollection } from "geojson";
 import { useQuery } from "@tanstack/react-query";
 import { useServerFn } from "@tanstack/react-start";
-import { ChevronLeft, ChevronRight, Loader2 } from "lucide-react";
+import { ChevronLeft, ChevronRight, ImageDown, Loader2 } from "lucide-react";
+import { toast } from "sonner";
+import { Button } from "@/components/ui/button";
+import {
+  Dialog,
+  DialogContent,
+  DialogDescription,
+  DialogHeader,
+  DialogTitle,
+} from "@/components/ui/dialog";
+import SocialDownloadButtons from "@/components/SocialDownloadButtons";
+import { renderTempWindowImage } from "@/lib/temp-window-image";
+import { useIsStaff } from "@/hooks/useIsStaff";
 import {
   getStationDayExtremes,
   listStationExtremeDays,
@@ -55,9 +67,13 @@ function timeLabel(iso: string | null): string {
 export default function StationDayExtremesMap() {
   const fetchDays = useServerFn(listStationExtremeDays);
   const fetchDay = useServerFn(getStationDayExtremes);
+  const { isAdmin } = useIsStaff();
   const [geo, setGeo] = useState<FeatureCollection | null>(null);
   const [day, setDay] = useState<string>("");
   const [mode, setMode] = useState<"max" | "min">("max");
+  const [exportBusy, setExportBusy] = useState(false);
+  const [exportOpen, setExportOpen] = useState(false);
+  const [preview, setPreview] = useState<{ dataUrl: string; blob: Blob } | null>(null);
 
   useEffect(() => {
     let alive = true;
@@ -113,6 +129,39 @@ export default function StationDayExtremesMap() {
     if (!days || idx < 0) return;
     const next = days[idx + delta];
     if (next) setDay(next);
+  };
+
+  const exportImage = async () => {
+    setExportBusy(true);
+    try {
+      const list = stations
+        .filter((s) => (mode === "max" ? s.maxTemp : s.minTemp) != null)
+        .map((s) => ({
+          id: String(s.stationId),
+          name: s.name,
+          lat: s.lat,
+          lon: s.lon,
+          temp: (mode === "max" ? s.maxTemp : s.minTemp) as number,
+          time: (mode === "max" ? s.maxTime : s.minTime) ?? `${day}T12:00:00+02:00`,
+        }));
+      if (!list.length) {
+        toast.error("Pre zvolený deň nemáme merania.");
+        return;
+      }
+      setPreview(
+        await renderTempWindowImage({
+          mode: mode === "max" ? "day" : "night",
+          from: `${day}T00:00:00+02:00`,
+          to: `${day}T23:59:00+02:00`,
+          stations: list,
+        }),
+      );
+      setExportOpen(true);
+    } catch (e) {
+      toast.error(e instanceof Error ? e.message : "Obrázok sa nepodarilo vytvoriť.");
+    } finally {
+      setExportBusy(false);
+    }
   };
 
   return (
@@ -171,7 +220,53 @@ export default function StationDayExtremesMap() {
             </button>
           ))}
         </div>
+
+        {isAdmin ? (
+          <Button
+            variant="outline"
+            size="sm"
+            disabled={exportBusy || !stations.length}
+            onClick={() => void exportImage()}
+          >
+            {exportBusy ? (
+              <Loader2 className="mr-2 h-4 w-4 animate-spin" />
+            ) : (
+              <ImageDown className="mr-2 h-4 w-4" />
+            )}
+            Stiahnuť obrázok
+          </Button>
+        ) : null}
       </div>
+
+      <Dialog open={exportOpen} onOpenChange={setExportOpen}>
+        <DialogContent className="max-w-2xl">
+          <DialogHeader>
+            <DialogTitle>
+              {mode === "max" ? "Denné maximá" : "Denné minimá"} — {dayLabel(day)}
+            </DialogTitle>
+            <DialogDescription>
+              Náhľad grafiky pre zvolený deň. Stiahnuť môžete vo formáte pre Facebook (1200 × 1200)
+              alebo Instagram Story (1080 × 1920).
+            </DialogDescription>
+          </DialogHeader>
+          {preview ? (
+            <img
+              src={preview.dataUrl}
+              alt="Náhľad grafiky s dennými extrémami staníc"
+              className="w-full rounded-lg border border-border"
+            />
+          ) : null}
+          <div className="flex flex-wrap justify-end gap-2">
+            <Button variant="ghost" onClick={() => setExportOpen(false)}>
+              Zavrieť
+            </Button>
+            <SocialDownloadButtons
+              preview={preview}
+              filename={`sws-${mode === "max" ? "denne-maxima" : "denne-minima"}-${day}.png`}
+            />
+          </div>
+        </DialogContent>
+      </Dialog>
 
       <div className="relative w-full overflow-hidden rounded-xl border border-border bg-map-surface aspect-[2/1]">
         {geo ? (
