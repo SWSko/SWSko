@@ -10,21 +10,18 @@ const TILE = 256;
 const STEP = 3;
 const BBOX = { minLat: 47.5, maxLat: 49.8, minLon: 16.6, maxLon: 22.8 };
 
-export type PrecipLevel = 1 | 2 | 3 | 4 | 5;
+export type PrecipLevel = 1 | 2;
 
 export const PRECIP_LEVELS: Record<
   PrecipLevel,
   { label: string; color: string; dbz: string }
 > = {
-  1: { label: "Mrholenie / veľmi slabý dážď", color: "#67e8f9", dbz: "do ~20 dBZ" },
-  2: { label: "Slabý dážď", color: "#38bdf8", dbz: "~20–30 dBZ" },
-  3: { label: "Mierny dážď", color: "#4ade80", dbz: "~30–40 dBZ" },
-  4: { label: "Výdatný dážď / prehánky", color: "#facc15", dbz: "~40–50 dBZ" },
-  5: { label: "Silný až prívalový dážď, možné krúpy", color: "#f43f5e", dbz: "nad ~50 dBZ" },
+  1: { label: "Dážď", color: "#38bdf8", dbz: "do ~50 dBZ" },
+  2: { label: "Silný dážď", color: "#f43f5e", dbz: "nad ~50 dBZ" },
 };
 
 export type PrecipGrid = {
-  /** intenzita 0–5 pre každú bunku mriežky */
+  /** intenzita 0–2 pre každú bunku mriežky (0 = sucho, 1 = dážď, 2 = silný dážď) */
   levels: Uint8Array;
   cols: number;
   rows: number;
@@ -64,10 +61,9 @@ function loadTile(url: string): Promise<HTMLImageElement | null> {
 }
 
 /**
- * Farebná schéma RainViewer č. 2 (Universal Blue-Green-Red):
- * modrá → zelená → žltá → oranžová/červená → fialová.
- * Pixely mimo tejto palety (napr. béžová maska pokrytia radaru,
- * polopriehľadné okraje dlaždíc) sa ignorujú.
+ * Zjednodušená dvojúrovňová stupnica z radarovej mozaiky RainViewer:
+ * 1 = bežný dážď (modrá/zelená/žltá/oranžová)
+ * 2 = silný dážď s vysokou odrazivosťou (sýta červená a fialová)
  */
 export function classifyPrecipPixel(r: number, g: number, b: number, a: number): number {
   // priehľadné a takmer priehľadné pixely = okraje dlaždíc / maska, nie zrážky
@@ -78,17 +74,17 @@ export function classifyPrecipPixel(r: number, g: number, b: number, a: number):
   // sivé/béžové odtiene (maska pokrytia, nie zrážky)
   if (max - min < 60) return 0;
   // fialová / purpurová – extrémna intenzita
-  if (r > 110 && b > 110 && g < Math.min(r, b) - 60) return 5;
-  // sýta červená – prívalový dážď
-  if (r > 180 && g < 80 && b < 80) return 5;
-  // oranžová
-  if (r > 180 && g >= 80 && g < 170 && b < 90) return 4;
-  // žltá
-  if (r > 190 && g > 170 && b < 110) return 4;
-  // zelená
-  if (g > 120 && g >= r + 20 && g > b + 20) return 3;
-  // modrá – slabé až mierne zrážky (svetlejšia modrá = slabšie)
-  if (b > 140 && b >= g + 20 && b > r + 40) return b > 200 && g > 180 ? 1 : 2;
+  if (r > 110 && b > 110 && g < Math.min(r, b) - 60) return 2;
+  // sýta červená – vysoká odrazivosť, ale iba priozdžne nasýtená
+  if (r > 210 && g < 80 && b < 80) return 2;
+  // oranžová, žltá, zelená, modrá – všetko klasický dážď
+  if (
+    (r > 180 && g >= 80 && g < 170 && b < 90) ||
+    (r > 190 && g > 170 && b < 110) ||
+    (g > 120 && g >= r + 20 && g > b + 20) ||
+    (b > 140 && b >= g + 20 && b > r + 40)
+  )
+    return 1;
   return 0;
 }
 
