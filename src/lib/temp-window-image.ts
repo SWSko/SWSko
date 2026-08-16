@@ -162,7 +162,7 @@ export async function renderTempWindowImage(data: RenderTempWindowInput): Promis
       cardY,
       cardW,
       cardH,
-      night ? "Najchladnejšie v noci" : "Najnižšie denné maximum",
+      data.coldestLabel ?? (night ? "Najchladnejšie v noci" : "Najnižšie denné maximum"),
       coldest,
     );
   }
@@ -173,7 +173,7 @@ export async function renderTempWindowImage(data: RenderTempWindowInput): Promis
       cardY,
       cardW,
       cardH,
-      night ? "Najteplejšie v noci" : "Najvyššia denná teplota",
+      data.warmestLabel ?? (night ? "Najteplejšie v noci" : "Najvyššia denná teplota"),
       warmest,
     );
   }
@@ -185,6 +185,7 @@ export async function renderTempWindowImage(data: RenderTempWindowInput): Promis
   });
   return { dataUrl: canvas.toDataURL("image/png"), blob };
 }
+
 
 export function tempWindowFilename(mode: "night" | "day"): string {
   const d = new Date();
