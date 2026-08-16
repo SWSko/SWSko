@@ -1,75 +1,32 @@
-# Ďalšie vylepšenia SWS — administrácia diskusie, navigácia, porovnanie miest
+# Sprehľadnenie navigácie
 
-Cieľom je doplniť zázemie pre komunitu (moderovanie diskusie), zprehľadniť hlavnú navigáciu a pridať jednu používateľskú funkciu, ktorá zvýši angažovanosť.
+Cieľ: rozdeliť preplnený `__root.tsx` (695 riadkov) na menšie súbory a spraviť z máp jednu prehľadnú položku v menu namiesto dnešnej skratky na `/zrazky`.
 
-## 1. Admin panel pre moderovanie diskusie
+## Čo sa zmení pre používateľa
 
-Dnes existuje verejná časť `/diskusia`, ale admin nemá priamo v aplikácii nástroj na správu tém a príspevkov. Pridáme novú sekciu pod `/admin/diskusia`.
+- V hlavnom menu bude položka **Mapy** rozbaľovacia (rovnako ako Počasie a Komunita) so zoznamom: Radar, Zrážky, Blesky, Vietor, Hlásenia — každá s krátkym popisom.
+- Dnešný samostatný odkaz „Radar“ sa presunie pod Mapy, takže horné menu bude kratšie a prehľadnejšie.
+- Na mobile bude Mapy rozbaľovacia skupina s rovnakým zoznamom.
+- Skupina bude zvýraznená ako aktívna na ktorejkoľvek mapovej stránke.
+- Pätička dostane rovnaké poradie odkazov (blok Mapy oddelený od blokov Počasie/Komunita), aby zodpovedala menu.
+- Prepínač máp priamo na mapových stránkach (`MapTabs`) sa doplní o Radar, aby sa dalo prepínať medzi všetkými piatimi mapami.
 
-### Čo sa spraví
-- Vytvorí sa nová trasa `src/routes/_authenticated/admin.diskusia.index.tsx` — prehľad tém s vyhľadávaním, stavom (uzamknuté/pripnuté) a počtom príspevkov.
-- Vytvorí sa `src/routes/_authenticated/admin.diskusia.$slug.tsx` — detail témy so zoznamom príspevkov, kde moderátor môže:
-  - zmazať príspevok,
-  - uzamknúť/odomknúť celú tému,
-  - pripnúť/odpripnúť tému,
-  - upraviť nadpis/popis témy.
-- Do `src/lib/discussion.functions.ts` sa pridajú chránené server funkcie (`deletePost`, `deleteTopic`, `updateTopic`, `toggleTopicLock`, `toggleTopicPin`) s kontrolou `has_role(auth.uid(), 'admin')` alebo `moderator`.
-- Rozšíri sa tabuľka `discussion_topics` o stĺpce `is_locked boolean default false` a `is_pinned boolean default false` (migrácia s GRANT a RLS aktualizáciou).
-- Verejná trasa `diskusia.index.tsx` bude zobrazovať pripnuté témy hore a uzamknuté označené ikonkou zámky.
-- Pridá sa odkaz „Diskusia“ do admin dashboardu `src/routes/_authenticated/admin.index.tsx`.
+Vzhľad, farby ani správanie hlavičky sa inak nemenia.
 
-### Úspech
-- Moderátor/admin vidí všetky témy a príspevky, môže ich upravovať a mazať bez toho, aby šiel do databázy.
-- Verejná diskusia reflektuje pripnutie/uzamknutie.
+## Technické detaily
 
-## 2. Prehľadná hlavná navigácia (refactor `__root.tsx`)
+Nové súbory:
 
-`src/routes/__root.tsx` má teraz 695 riadkov a mieša SEO, autentifikáciu, desktopovú aj mobilnú navigáciu. Znižuje to prehľadnosť a komplikuje úpravy.
+```text
+src/components/layout/nav-config.ts   -> typy NavEntry/NavItem + pole NAV + MAP_PATHS + isLinkActive
+src/components/layout/DesktopNav.tsx  -> desktopové menu (dropdowny)
+src/components/layout/MobileNav.tsx   -> mobilné rozbaľovacie menu
+src/components/layout/SiteHeader.tsx  -> hlavička vrátane auth časti a mobilného panela
+src/components/layout/SiteFooter.tsx  -> pätička
+```
 
-### Čo sa spraví
-- Vytvorí sa `src/components/layout/SiteHeader.tsx` — desktop + mobilná navigácia, vyhľadávanie, notifikácie, profil, admin odkaz.
-- Vytvorí sa `src/components/layout/SiteFooter.tsx` — pätička, právne odkazy, PWA odkazy.
-- Vytvorí sa `src/lib/nav-config.ts` — centrálna definícia navigačných skupín (Počasie, Mapy, Aktuality, Komunita, Astronómia), aby sa mobilné a desktopové menu držali z jedného zdroja.
-- Aktualizuje sa `__root.tsx` tak, aby používal nové komponenty a obsahoval len root layout, providery, SEO meta a chybové stavy.
-- Mapy sa rozdelia do jasnejšej skupiny: `/radar` a `/zrazky` zostanú spolu, `/blesky`, `/vietor` a `/hlasenia` sa buď zobrazia ako samostatné položky, alebo sa pridá dropdown „Mapy“ so všetkými piatimi — podľa toho, čo lepšie zapadne do šírky menu.
+`src/routes/__root.tsx` si ponechá len: `head()` metadáta, `RootShell`, `RootComponent`, `NotFoundComponent`, `ErrorComponent` a importy hlavičky/pätičky. Očakávaná veľkosť ~230 riadkov.
 
-### Úspech
-- `__root.tsx` klesne pod 150 riadkov.
-- Mobilné a desktopové menu majú rovnaké odkazy z jedného configu.
-- Používateľ rýchlejšie nájde konkrétnu mapu.
+Zmena v `NAV`: dnešná dvojica `{ link "/radar" }` + `{ link "/zrazky", label "Mapy" }` sa nahradí jednou skupinou `Mapy` s piatimi položkami; `MAP_PATHS` sa rozšíri o `/radar`. `MapTabs.tsx` dostane piatu záložku Radar a mriežka sa upraví na 5 stĺpcov na mobile.
 
-## 3. Porovnanie obľúbených miest
-
-Na úvodnej stránke a/alebo stránke `/pocasie` sa pridá malý panel, ktorý porovná aktuálne údaje z obľúbených staníc používateľa.
-
-### Čo sa spraví
-- Vytvorí sa komponent `src/components/FavoritePlacesCompare.tsx` — tabuľka/karty s obľúbenými mestami, teplotou, vetrom, vlhkosťou, zrážkami a trendom šípky za poslednú hodinu.
-- Použije sa existujúci `useFavoriteStations` hook a `station-trends.functions.ts` pre trendy.
-- Vloží sa do `src/routes/index.tsx` pod „Moje počasie“ alebo do `src/routes/pocasie.tsx` ako samostatná sekcia.
-- Ak používateľ nemá nastavené obľúbené miesta, zobrazí sa výzva s odkazom na profil.
-
-### Úspech
-- Prihlásený používateľ vidí na jednom mieste aktuálne počasie vo všetkých svojich obľúbených lokalitách.
-- Neprihlásený používateľ vidí výzvu na registráciu/nastavenie miest.
-
-## 4. Technické detaily
-
-- **Tabuľky/migrácia:** `discussion_topics` + `is_locked`, `is_pinned`; GRANT na `authenticated` a `service_role`; RLS politiky pre admin/moderator update/delete.
-- **Server funkcie:** `src/lib/discussion.functions.ts` — middleware `requireSupabaseAuth`, kontrola role cez `public.has_role`.
-- **Komponenty:** `DataTable`, `ConfirmButton` z existujúcich UI prvkov; nové `AdminDiscussionList`, `AdminDiscussionDetail`.
-- **Refactor:** `__root.tsx` → `SiteHeader`, `SiteFooter`, `nav-config.ts`; žiadne zmeny v routing alebo funkcionalite, len presun kódu.
-- **Testy:** pridá sa prvý test `src/lib/geo-utils.test.ts` (vitest) pre kontrolu výpočtu vzdialeností a okresov — ako základ pre budúcu testovaciu sadu.
-
-## Postup
-1. Migrácia `discussion_topics` + RLS.
-2. Server funkcie pre moderovanie.
-3. Admin trasy `/admin/diskusia`.
-4. Refactor `__root.tsx` → `SiteHeader`, `SiteFooter`, `nav-config.ts`.
-5. Komponent `FavoritePlacesCompare` a jeho zaradenie na domov/stránku počasia.
-6. Prvý test `geo-utils`.
-7. Build a vizuálna kontrola.
-
-## Čo nebude súčasťou tejto fázy
-- Generovanie sociálnych obrázkov (zostáva v backlogu).
-- Veľký refaktor `src/lib` do podsúborov (zostáva v backlogu).
-- Čistenie legacy migrácie používateľov (zostáva v backlogu, kým nepotvrdíš, že všetci už prešli).
+Žiadne zmeny v routách, dátach ani na backende — iba presun a preskupenie prezentačného kódu.
