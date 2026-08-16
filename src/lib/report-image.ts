@@ -630,15 +630,54 @@ export async function renderReportsImage(reports: Report[]): Promise<ReportImage
     lx += drawChip(ctx, lx, legendY, label, styleForJav(typ).color) + 12;
   }
 
-  // okresy
+  // rozpis podľa javov: názov javu + počet, pod tým vymenované okresy
+  const okresByType = new Map<string, string[]>();
+  for (const r of reports) {
+    if (!r.okres) continue;
+    const arr = okresByType.get(r.typ_javu) ?? [];
+    if (!arr.some((o) => normalize(o) === normalize(r.okres as string))) arr.push(r.okres);
+    okresByType.set(r.typ_javu, arr);
+  }
+
   const districtsY = legendY + 86;
-  drawSectionTitle(ctx, "Okresy s hláseniami", 48, districtsY);
-  ctx.fillStyle = PALETTE.text;
-  ctx.font = "500 21px system-ui, -apple-system, Segoe UI, sans-serif";
-  const okresText = okresList.length
-    ? okresList.map(([name, v]) => `${name} (${v.count})`).join("   ·   ")
-    : "Zatiaľ bez priradeného okresu.";
-  drawWrapped(ctx, okresText, 48, districtsY + 32, W - 96, 30, 2);
+  drawSectionTitle(ctx, "Rozpis hlásení", 48, districtsY);
+  let cy = districtsY + 34;
+  const limit = H - 110;
+
+  if (!typeList.length) {
+    ctx.fillStyle = PALETTE.text;
+    ctx.font = "500 21px system-ui, -apple-system, Segoe UI, sans-serif";
+    ctx.fillText("Zatiaľ žiadne hlásenia.", 48, cy);
+  }
+
+  for (const [typ, count] of typeList) {
+    if (cy > limit) break;
+    const color = styleForJav(typ).color;
+    ctx.beginPath();
+    ctx.arc(56, cy - 7, 7, 0, Math.PI * 2);
+    ctx.fillStyle = color;
+    ctx.fill();
+
+    ctx.fillStyle = PALETTE.text;
+    ctx.font = "800 21px system-ui, -apple-system, Segoe UI, sans-serif";
+    const word = count === 1 ? "hlásenie" : count <= 4 ? "hlásenia" : "hlásení";
+    ctx.fillText(`${typ} — ${count} ${word}`, 74, cy);
+    cy += 26;
+
+    const okresy = okresByType.get(typ) ?? [];
+    ctx.fillStyle = PALETTE.muted;
+    ctx.font = "500 19px system-ui, -apple-system, Segoe UI, sans-serif";
+    cy = drawWrapped(
+      ctx,
+      okresy.length ? okresy.join("   ·   ") : "bez priradeného okresu",
+      74,
+      cy,
+      W - 122,
+      26,
+      2,
+    );
+    cy += 12;
+  }
 
   drawFooter(ctx, "Severe Weather Slovakia");
 
