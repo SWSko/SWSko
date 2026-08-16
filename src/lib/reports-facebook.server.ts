@@ -70,6 +70,26 @@ async function attachMeasurements(
   }
 }
 
+/** Zostaví údaje pre grafiku + PNG bez odoslania na Facebook (náhľad v admine). */
+export async function renderReportsPreview(origin: string): Promise<{
+  png: Uint8Array;
+  okresy: number;
+  reports: number;
+}> {
+  const { okresy, totalReports } = await collectOkresy(origin);
+  if (!okresy.length) throw new Error("Momentálne nie sú žiadne hlásenia.");
+  const png = await renderReportsPng(
+    {
+      okresy,
+      reports: totalReports,
+      windowMinutes: WINDOW_MINUTES,
+      generatedAt: new Date().toISOString(),
+    },
+    origin,
+  );
+  return { png, okresy: okresy.length, reports: totalReports };
+}
+
 export async function publishReportsToFacebook(options: {
   origin: string;
   force?: boolean;
