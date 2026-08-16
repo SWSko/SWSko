@@ -12,6 +12,7 @@ import { useRadarMotion } from "@/hooks/useRadarMotion";
 import { radarMotionAt } from "@/lib/radar-motion";
 import { compassLabel } from "@/lib/storm-cells";
 import PrecipImageExport from "@/components/PrecipImageExport";
+import { loadRadarTuning, type RadarTuningConfig } from "@/lib/radar-tuning";
 
 function escapeHtml(s: string): string {
   return s
@@ -39,6 +40,21 @@ function FitToBounds({ data }: { data: FeatureCollection }) {
   return null;
 }
 
+function applyPersistenceGrid(
+  current: PrecipGrid,
+  previous: PrecipGrid | null,
+): PrecipGrid {
+  if (!previous || previous.cols !== current.cols || previous.rows !== current.rows) return current;
+  const levels = new Uint8Array(current.levels);
+  for (let i = 0; i < levels.length; i++) {
+    // ak dážď v aktuálnom snímku nebol prítomný v predchádzajúcom, považuj ho za šum
+    if (levels[i] && !previous.levels[i]) levels[i] = 0;
+  }
+  return { ...current, levels };
+}
+
+const WEAK_SMALL_AREA_KM2 = 300;
+
 type Indexed = { feature: Feature; name: string; bbox: [number, number, number, number] };
 
 export default function PrecipMap() {
@@ -46,14 +62,24 @@ export default function PrecipMap() {
   const [grid, setGrid] = useState<PrecipGrid | null>(null);
   const [loading, setLoading] = useState(true);
   const [failed, setFailed] = useState(false);
+  const [config, setConfig] = useState<RadarTuningConfig>({
+    classify: {},
+    cluster: {},
+    persistence: true,
+  });
   const radarField = useRadarMotion(true);
   const [frames, setFrames] = useState<number[]>([]);
   const [frameIndex, setFrameIndex] = useState(0);
   const framesRef = useRef<number[]>([]);
   const indexRef = useRef(0);
+  const prevGridRef = useRef<PrecipGrid | null>(null);
   framesRef.current = frames;
   indexRef.current = frameIndex;
   const isLive = frames.length === 0 || frameIndex >= frames.length - 1;
+
+  useEffect(() => {
+    setConfig(loadRadarTuning());
+  }, []);
 
   // dostupné radarové snímky (~2 h dozadu)
   useEffect(() => {
@@ -92,13 +118,24 @@ export default function PrecipMap() {
 
   const load = useCallback(() => {
     setLoading(true);
-    fetchPrecipGrid(isLive ? undefined : activeTime)
+    fetchPrecipGrid(isLive ? undefined : activeTime, config.classify)
       .then((g) => {
-        setGrid(g);
-        setFailed(!g);
+        if (!g) {
+          setGrid(null);
+          setFailed(true);
+          return;
+        }
+        setFailed(false);
+        if (isLive && config.persistence) {
+          const persisted = applyPersistenceGrid(g, prevGridRef.current);
+          setGrid(persisted);
+          prevGridRef.current = g;
+        } else {
+          setGrid(g);
+        }
       })
       .finally(() => setLoading(false));
-  }, [isLive, activeTime]);
+  }, [isLive, activeTime, config]);
 
   useEffect(() => {
     load();
@@ -137,7 +174,7 @@ export default function PrecipMap() {
 
   const analysis = useMemo<PrecipAnalysis | null>(() => {
     if (!grid || !index.length) return null;
-    const base = analyzePrecip(grid, resolveOkres);
+    const base = analyzePrecip(grid, resolveOkres, config.cluster);
     return {
       ...base,
       cells: base.cells.map((c) => ({
@@ -145,7 +182,7 @@ export default function PrecipMap() {
         bearing: radarField ? (radarMotionAt(radarField, c.center[0], c.center[1])?.bearing ?? null) : null,
       })),
     };
-  }, [grid, index, resolveOkres, radarField]);
+  }, [grid, index, resolveOkres, radarField, config.cluster]);
 
   const okresLevel = useMemo(() => {
     const m: Record<string, number> = {};
@@ -190,6 +227,11 @@ export default function PrecipMap() {
                   : "Aktuálne bez zrážok"
               }${frameLabel ? ` · ${frameLabel}` : ""}`}
         </span>
+        {config.persistence && (
+          <span className="rounded-lg border border-border/70 bg-card/60 px-3 py-1.5 text-muted-foreground">
+            Zapnutá dvoj-snímková kontrola (odfiltruje prechodný šum)
+          </span>
+        )}
       </div>
       <div className="relative w-full overflow-hidden rounded-xl border border-border bg-map-surface aspect-[2/1]">
         <MapContainer
@@ -220,17 +262,29 @@ export default function PrecipMap() {
 
           {cells.map((cell) => {
             const color = PRECIP_LEVELS[cell.maxLevel].color;
+            const isWeak = cell.maxLevel === 1;
+            const isSmall = cell.areaKm2 < WEAK_SMALL_AREA_KM2;
             return (
               <Fragment key={cell.id}>
                 {cell.hull.length ? (
                   <MapPolygon
                     positions={cell.hull}
-                    pathOptions={{
-                      color,
-                      weight: 2,
-                      fillColor: color,
-                      fillOpacity: 0.35,
-                    }}
+                    pathOptions={
+                      isWeak
+                        ? {
+                            color,
+                            weight: isSmall ? 1 : 1.5,
+                            fillColor: color,
+                            fillOpacity: isSmall ? 0.05 : 0.18,
+                            dashArray: "4 6",
+                          }
+                        : {
+                            color,
+                            weight: 2,
+                            fillColor: color,
+                            fillOpacity: 0.35,
+                          }
+                    }
                   >
                     <Tooltip direction="top" opacity={0.95} sticky>
                       <span className="font-medium">{cell.label}</span>
@@ -276,9 +330,14 @@ export default function PrecipMap() {
           >
             <span
               className="inline-block h-2.5 w-2.5 rounded-full"
-              style={{ backgroundColor: PRECIP_LEVELS[lvl].color }}
+              style={{
+                backgroundColor: PRECIP_LEVELS[lvl].color,
+                border: lvl === 1 ? "1px dashed currentColor" : undefined,
+                opacity: lvl === 1 ? 0.7 : 1,
+              }}
             />
             {PRECIP_LEVELS[lvl].label}
+            {lvl === 1 && " (slabšie = tenšia/čiarkovaná plocha)"}
           </span>
         ))}
         <button
