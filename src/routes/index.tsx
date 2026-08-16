@@ -109,9 +109,21 @@ function Home() {
       <StaleDataNotice />
       <HomeMyWeather />
       <HomeTemperatureMap />
-      <HomeReportsMap />
-      <HomeFavoriteStations />
-      <HomeSkyToday />
+      <ClientOnly fallback={<SectionSkeleton tall />}>
+        <Suspense fallback={<SectionSkeleton tall />}>
+          <HomeReportsMap />
+        </Suspense>
+      </ClientOnly>
+      <ClientOnly fallback={<SectionSkeleton />}>
+        <Suspense fallback={<SectionSkeleton />}>
+          <HomeFavoriteStations />
+        </Suspense>
+      </ClientOnly>
+      <ClientOnly fallback={<SectionSkeleton />}>
+        <Suspense fallback={<SectionSkeleton />}>
+          <HomeSkyToday />
+        </Suspense>
+      </ClientOnly>
     </>
   );
 }
