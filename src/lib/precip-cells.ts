@@ -63,20 +63,6 @@ function hullOf(points: [number, number][], bufferKm = BUFFER_KM): [number, numb
 
 export type OkresPrecip = { name: string; maxLevel: PrecipLevel; cells: number };
 
-/**
- * Koľko mriežkových buniek danej intenzity musí oblasť obsahovať,
- * aby sme ju takto označili. Pre silný dážď potrebujeme dostatočne
- * veľké jadro – inak pár pixelov spraví z bežného dažďa „silný dážď“.
- */
-const LEVEL_MIN_CELLS: Record<number, number> = { 1: 1, 2: 25 };
-
-/** Reprezentatívna intenzita oblasti — 2 len ak má dostatok silných buniek. */
-function robustLevel(levels: number[]): PrecipLevel {
-  const n2 = levels.reduce((s, v) => s + (v === 2 ? 1 : 0), 0);
-  if (n2 >= LEVEL_MIN_CELLS[2]) return 2;
-  return 1;
-}
-
 export type PrecipAnalysis = {
   cells: PrecipCell[];
   okresy: OkresPrecip[];
