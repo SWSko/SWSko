@@ -10,17 +10,15 @@ const BUFFER_KM = 2;
 const MIN_CELLS = 30;
 /** minimálna plocha oblasti (km²) – menšie sú spravidla radarový šum */
 const MIN_AREA_KM2 = 200;
-/** slabé zrážky (úroveň 1) zobrazíme až od podstatne väčšej plochy */
-const MIN_AREA_WEAK_KM2 = 700;
-/** mierne zrážky (úroveň 2) tiež potrebujú väčšiu súvislú plochu */
-const MIN_AREA_LIGHT_KM2 = 350;
+/** silný dážď potrebuje väčšiu súvislú plochu aj jadro */
+const MIN_AREA_STRONG_KM2 = 500;
 
 export type PrecipCell = {
   id: string;
   center: [number, number];
   /** obrys oblasti so zrážkami */
   hull: [number, number][];
-  /** obrys jadra (silné zrážky), ak existuje */
+  /** obrys jadra (silný dážď), ak existuje */
   coreHull: [number, number][];
   maxLevel: PrecipLevel;
   areaKm2: number;
@@ -77,18 +75,16 @@ function hullOf(latlons: [number, number][], buffer = BUFFER_KM): [number, numbe
 export type OkresPrecip = { name: string; maxLevel: PrecipLevel; cells: number };
 
 /**
- * Koľko mriežkových buniek danej (alebo vyššej) intenzity musí oblasť obsahovať,
- * aby sme ju takto označili. Bráni tomu, aby pár pixelov jadra spravilo
- * z bežného dažďa „prívalový dážď“.
+ * Koľko mriežkových buniek danej intenzity musí oblasť obsahovať,
+ * aby sme ju takto označili. Pre silný dážď potrebujeme dostatočne
+ * veľké jadro – inak pár pixelov spraví z bežného dažďa „silný dážď“.
  */
-const LEVEL_MIN_CELLS: Record<number, number> = { 1: 1, 2: 2, 3: 4, 4: 10, 5: 25 };
+const LEVEL_MIN_CELLS: Record<number, number> = { 1: 1, 2: 25 };
 
-/** Reprezentatívna intenzita oblasti — najvyššia dostatočne zastúpená úroveň. */
+/** Reprezentatívna intenzita oblasti — 2 len ak má dostatok silných buniek. */
 function robustLevel(levels: number[]): PrecipLevel {
-  for (let lvl = 5; lvl >= 2; lvl--) {
-    const n = levels.reduce((s, v) => s + (v >= lvl ? 1 : 0), 0);
-    if (n >= LEVEL_MIN_CELLS[lvl]) return lvl as PrecipLevel;
-  }
+  const n2 = levels.reduce((s, v) => s + (v === 2 ? 1 : 0), 0);
+  if (n2 >= LEVEL_MIN_CELLS[2]) return 2;
   return 1;
 }
 
@@ -180,10 +176,10 @@ export function analyzePrecip(
     const size0 = cellSizeKm(cLat);
     const area0 = inside.length * size0.w * size0.h;
     const maxLvl0 = robustLevel(inside.map((p) => p.level));
-    // odfiltruj drobné plôšky a osamotené slabé echo (radarový šum)
+    // odfiltruj drobné plôšky a osamotené echo (radarový šum)
     if (area0 < MIN_AREA_KM2) continue;
-    if (maxLvl0 <= 1 && area0 < MIN_AREA_WEAK_KM2) continue;
-    if (maxLvl0 === 2 && area0 < MIN_AREA_LIGHT_KM2) continue;
+    // silný dážď potrebuje väčšiu plochu aj počet buniek
+    if (maxLvl0 === 2 && area0 < MIN_AREA_STRONG_KM2) continue;
 
     for (const p of inside) {
       const prev = okresTally.get(p.okres) ?? { maxLevel: 0, cells: 0 };
@@ -196,8 +192,8 @@ export function analyzePrecip(
 
     const latlons = inside.map((p): [number, number] => [p.lat, p.lon]);
     const core =
-      maxLvl0 >= 4
-        ? inside.filter((p) => p.level >= 4).map((p): [number, number] => [p.lat, p.lon])
+      maxLvl0 === 2
+        ? inside.filter((p) => p.level === 2).map((p): [number, number] => [p.lat, p.lon])
         : [];
     const centerLat = latlons.reduce((s, p) => s + p[0], 0) / latlons.length;
     const centerLon = latlons.reduce((s, p) => s + p[1], 0) / latlons.length;
