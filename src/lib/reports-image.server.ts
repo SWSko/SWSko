@@ -288,7 +288,7 @@ export async function buildReportsSvg(data: ReportsImageData, origin: string): P
   ${logo ? `<image href="${logo}" x="48" y="46" width="72" height="72" preserveAspectRatio="xMidYMid meet"/>` : ""}
   <text x="${logo ? 136 : 48}" y="82" fill="#f8fafc" font-family="Inter" font-weight="700" font-size="26">Severe Weather Slovakia</text>
   <text x="${logo ? 136 : 48}" y="108" fill="#94a3b8" font-family="Inter" font-weight="400" font-size="17">Mapa hlásení</text>
-  <text x="48" y="158" fill="#f8fafc" font-family="Inter" font-weight="900" font-size="40">Aktuálne hlásenia</text>
+  <text x="48" y="158" fill="#f8fafc" font-family="Inter" font-weight="900" font-size="40">Prehľad aktuálnych hlásení</text>
   <text x="48" y="184" fill="#5dade2" font-family="Inter" font-weight="700" font-size="17">${esc(subtitle)}</text>
   ${paths.join("")}
   ${marks.join("")}
