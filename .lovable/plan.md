@@ -1,32 +1,37 @@
-# Sprehľadnenie navigácie
+# Sprehľadnenie menu s dôrazom na mapy
 
-Cieľ: rozdeliť preplnený `__root.tsx` (695 riadkov) na menšie súbory a spraviť z máp jednu prehľadnú položku v menu namiesto dnešnej skratky na `/zrazky`.
+Mapy zostanú samostatné a plne viditeľné — nič sa neschová do rozbaľovačky. Sprehľadní sa iba zvyšok menu.
 
-## Čo sa zmení pre používateľa
+## Nová hlavička (dva riadky)
 
-- V hlavnom menu bude položka **Mapy** rozbaľovacia (rovnako ako Počasie a Komunita) so zoznamom: Radar, Zrážky, Blesky, Vietor, Hlásenia — každá s krátkym popisom.
-- Dnešný samostatný odkaz „Radar“ sa presunie pod Mapy, takže horné menu bude kratšie a prehľadnejšie.
-- Na mobile bude Mapy rozbaľovacia skupina s rovnakým zoznamom.
-- Skupina bude zvýraznená ako aktívna na ktorejkoľvek mapovej stránke.
-- Pätička dostane rovnaké poradie odkazov (blok Mapy oddelený od blokov Počasie/Komunita), aby zodpovedala menu.
-- Prepínač máp priamo na mapových stránkach (`MapTabs`) sa doplní o Radar, aby sa dalo prepínať medzi všetkými piatimi mapami.
+```text
+Riadok 1:  [logo]  Domov · Počasie ▾ · Astronómia · Aktuality · Komunita ▾      [hľadanie 🔍 · zvonček · obnoviť · Admin/Profil/Návod/Odhlásiť]
+Riadok 2 (mapový pás):  Radar · Zrážky · Blesky · Vietor · Hlásenia
+```
 
-Vzhľad, farby ani správanie hlavičky sa inak nemenia.
+- Druhý riadok je samostatný „mapový pás“ pod hlavičkou, viditeľný na každej stránke — päť samostatných odkazov s ikonami, žiadne dropdowny.
+- Pás je súčasťou sticky hlavičky, takže mapy sú dostupné na jeden klik odkiaľkoľvek.
+- Aktívna mapa je zvýraznená (rovnaký štýl ako dnešný `MapTabs`).
+- Na mobile je pás vodorovne posuvný riadok ikon s popiskom — vždy viditeľný, netreba otvárať hamburger.
+- Zoskupené ostávajú len nemapové sekcie: **Počasie** (Aktuálne teploty, Predpovede, Súhrny dňa) a **Komunita** (SWSkopédia, Diskusia, Návod).
+
+## Ďalšie drobnosti
+
+- V hamburger menu na mobile budú mapy tiež ako samostatná sekcia hore (nie zbalená skupina).
+- `MapTabs` na mapových stránkach sa doplní o Radar (dnes tam chýba), aby prepínač obsahoval všetkých päť máp; keďže mapový pás je v hlavičke, `MapTabs` ostáva ako sekundárny prepínač na stránke.
+- Pätička dostane mapy ako vlastný blok „Mapy“ oddelený od ostatných sekcií.
 
 ## Technické detaily
 
-Nové súbory:
+`src/routes/__root.tsx` (695 riadkov) sa rozdelí na:
 
 ```text
-src/components/layout/nav-config.ts   -> typy NavEntry/NavItem + pole NAV + MAP_PATHS + isLinkActive
-src/components/layout/DesktopNav.tsx  -> desktopové menu (dropdowny)
-src/components/layout/MobileNav.tsx   -> mobilné rozbaľovacie menu
-src/components/layout/SiteHeader.tsx  -> hlavička vrátane auth časti a mobilného panela
+src/components/layout/nav-config.ts   -> NAV (nemapové položky), MAP_LINKS (5 máp + ikony), isLinkActive
+src/components/layout/DesktopNav.tsx  -> horný riadok (2 dropdowny + linky)
+src/components/layout/MapBar.tsx      -> mapový pás (desktop aj mobil)
+src/components/layout/MobileNav.tsx   -> obsah hamburgeru
+src/components/layout/SiteHeader.tsx  -> hlavička + auth časť
 src/components/layout/SiteFooter.tsx  -> pätička
 ```
 
-`src/routes/__root.tsx` si ponechá len: `head()` metadáta, `RootShell`, `RootComponent`, `NotFoundComponent`, `ErrorComponent` a importy hlavičky/pätičky. Očakávaná veľkosť ~230 riadkov.
-
-Zmena v `NAV`: dnešná dvojica `{ link "/radar" }` + `{ link "/zrazky", label "Mapy" }` sa nahradí jednou skupinou `Mapy` s piatimi položkami; `MAP_PATHS` sa rozšíri o `/radar`. `MapTabs.tsx` dostane piatu záložku Radar a mriežka sa upraví na 5 stĺpcov na mobile.
-
-Žiadne zmeny v routách, dátach ani na backende — iba presun a preskupenie prezentačného kódu.
+V `__root.tsx` ostane len `head()`, `RootShell`, `RootComponent`, `NotFound` a `ErrorComponent` (~230 riadkov). Žiadne zmeny URL, dát ani backendu.
