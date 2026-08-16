@@ -145,7 +145,10 @@ export async function detectPrecip(
   cleared: number;
   radarOutage?: boolean;
 }> {
-  const grid = await fetchPrecipGridServer();
+  const [grid, prevGrid] = await Promise.all([
+    fetchPrecipGridServer(0),
+    fetchPrecipGridServer(1).catch(() => null),
+  ]);
   if (!grid) {
     // výpadok radaru – existujúce hlásenia nemažeme, nech vypršia štandardne
     return { samples: 0, okresy: 0, alerts: 0, cleared: 0, radarOutage: true };
@@ -153,8 +156,17 @@ export async function detectPrecip(
 
   const districts = await loadDistricts(origin);
   const { cols, rows } = grid;
+  // dvoj-snímkový filter ako na mape: echo musí byť aj v predchádzajúcom snímku
+  const persisted = new Uint8Array(grid.levels);
+  if (prevGrid && prevGrid.cols === cols && prevGrid.rows === rows) {
+    let prevWet = 0;
+    for (let i = 0; i < prevGrid.levels.length; i++) if (prevGrid.levels[i]) prevWet++;
+    if (prevWet > 0) {
+      for (let i = 0; i < persisted.length; i++) if (!prevGrid.levels[i]) persisted[i] = 0;
+    }
+  }
   // rovnaká erózia šumu ako na mape zrážok
-  const levels = erodeLevels(grid.levels, cols, rows);
+  const levels = erodeLevels(persisted, cols, rows);
   let wetCells = 0;
   const tally = new Map<
     string,
