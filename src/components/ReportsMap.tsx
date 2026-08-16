@@ -1,5 +1,5 @@
 import { useEffect, useMemo, useState } from "react";
-import { MapContainer, GeoJSON, Marker, useMap, useMapEvents } from "react-leaflet";
+import { MapContainer, GeoJSON, Marker, Circle, useMap, useMapEvents } from "react-leaflet";
 import L from "leaflet";
 import "leaflet/dist/leaflet.css";
 import markerIcon from "leaflet/dist/images/marker-icon.png";
@@ -8,6 +8,8 @@ import markerShadow from "leaflet/dist/images/marker-shadow.png";
 import type { Feature, FeatureCollection } from "geojson";
 import type { Report } from "@/lib/reports.functions";
 import { JAV_STYLE, javBreakdown, styleForJav } from "@/lib/jav-style";
+import { DISTRICT_BASE_STYLE } from "@/lib/geo-utils";
+import { radiusKmForJav, FALLBACK_RADIUS_KM, FALLBACK_OPACITY } from "@/lib/report-extent";
 import { useIsMobile } from "@/hooks/use-mobile";
 
 delete (L.Icon.Default.prototype as unknown as { _getIconUrl?: string })._getIconUrl;
@@ -25,8 +27,6 @@ function normalize(s: string): string {
     .replace(/\s+/g, " ")
     .trim();
 }
-
-const BASE_COLOR = "#334155";
 
 function hlaseniaWord(n: number): string {
   if (n === 1) return "hlásenie";
@@ -85,11 +85,6 @@ function clusterIcon(group: Report[]): L.DivIcon {
   });
 }
 
-/** Stabilné id SVG patternu pre kombináciu javov v okrese. */
-function patternId(colors: string[]): string {
-  return `jav-stripes-${colors.map((c) => c.replace("#", "")).join("-")}`;
-}
-
 export default function ReportsMap({
   reports,
 }: {
@@ -134,32 +129,46 @@ export default function ReportsMap({
     return m;
   }, [reports]);
 
-  /** Kombinácie farieb javov pre okresy s viacerými javmi → SVG patterny. */
-  const patterns = useMemo(() => {
-    const map = new Map<string, string[]>();
-    for (const list of Object.values(reportsByOkres)) {
-      const colors = javBreakdown(list).map((b) => b.color);
-      if (colors.length > 1) map.set(patternId(colors), colors);
+  /** ťažiská okresov — fallback pre hlásenia bez súradníc */
+  const okresCenters = useMemo(() => {
+    const m: Record<string, [number, number]> = {};
+    for (const f of geo?.features ?? []) {
+      const name = (f.properties as { name?: string } | undefined)?.name ?? "";
+      if (!name) continue;
+      const c = L.geoJSON(f).getBounds().getCenter();
+      m[normalize(name)] = [c.lat, c.lng];
     }
-    return [...map.entries()].map(([id, colors]) => ({ id, colors }));
-  }, [reportsByOkres]);
+    return m;
+  }, [geo]);
 
-  const fillForOkres = (list: Report[]): string => {
-    if (!list.length) return BASE_COLOR;
-    const colors = javBreakdown(list).map((b) => b.color);
-    return colors.length > 1 ? `url(#${patternId(colors)})` : colors[0];
-  };
+  /** plochy dosahu javov — presné okolie hlásenia, nie celý okres */
+  const areas = useMemo(() => {
+    return reports.map((r) => {
+      const hasCoords = r.lat != null && r.lon != null;
+      const center: [number, number] | null = hasCoords
+        ? [Number(r.lat), Number(r.lon)]
+        : (okresCenters[normalize(r.okres ?? "")] ?? null);
+      if (!center) return null;
+      const { color } = styleForJav(r.typ_javu);
+      return {
+        id: r.id,
+        center,
+        color,
+        radiusKm: hasCoords ? radiusKmForJav(r.typ_javu) : FALLBACK_RADIUS_KM,
+        opacity: hasCoords ? 0.3 : FALLBACK_OPACITY,
+      };
+    });
+  }, [reports, okresCenters]);
 
   const styleFn = (feature?: Feature) => {
     const name = (feature?.properties as { name?: string } | undefined)?.name ?? "";
-    const list = reportsByOkres[normalize(name)] ?? [];
-    const fill = fillForOkres(list);
     const isActive = selectedOkres !== null && normalize(name) === selectedOkres;
+    // okresy sú len podklad — jav sa kreslí presnou plochou navrch
     return {
-      color: "#ffffff",
-      weight: isActive ? 2 : 1,
-      fillColor: isActive ? "#9aa4b2" : fill,
-      fillOpacity: isActive ? 0.85 : list.length ? 0.8 : 0.55,
+      ...DISTRICT_BASE_STYLE,
+      weight: isActive ? 2 : DISTRICT_BASE_STYLE.weight,
+      fillColor: isActive ? "#9aa4b2" : DISTRICT_BASE_STYLE.fillColor,
+      fillOpacity: isActive ? 0.6 : DISTRICT_BASE_STYLE.fillOpacity,
     };
   };
 
@@ -199,25 +208,6 @@ export default function ReportsMap({
 
   return (
     <>
-      <svg aria-hidden="true" width="0" height="0" style={{ position: "absolute" }}>
-        <defs>
-          {patterns.map(({ id, colors }) => (
-            <pattern
-              key={id}
-              id={id}
-              width="18"
-              height="18"
-              patternUnits="userSpaceOnUse"
-              patternTransform="rotate(45)"
-            >
-              <rect width="18" height="18" fill={colors[0]} />
-              {colors.slice(1, 5).map((c, i) => (
-                <rect key={c + i} x={5 + i * 4} width="3" height="18" fill={c} opacity="0.6" />
-              ))}
-            </pattern>
-          ))}
-        </defs>
-      </svg>
       <div className="relative w-full overflow-hidden rounded-xl border border-border bg-map-surface aspect-[2/1]">
         <MapContainer
           center={[48.7, 19.7]}
@@ -246,6 +236,22 @@ export default function ReportsMap({
               />
             </>
           ) : null}
+          {areas.map((a) =>
+            a ? (
+              <Circle
+                key={`area-${a.id}`}
+                center={a.center}
+                radius={a.radiusKm * 1000}
+                pathOptions={{
+                  color: a.color,
+                  weight: 1.5,
+                  fillColor: a.color,
+                  fillOpacity: a.opacity,
+                  opacity: 0.8,
+                }}
+              />
+            ) : null,
+          )}
           {clusters.map((c) => (
             <Marker
               key={c.key}

@@ -1,6 +1,7 @@
 import type { Feature, FeatureCollection, Position } from "geojson";
 import type { Report } from "@/lib/reports.functions";
-import { javBreakdown, styleForJav } from "@/lib/jav-style";
+import { styleForJav } from "@/lib/jav-style";
+import { radiusKmForJav } from "@/lib/report-extent";
 import logoAsset from "@/assets/logo.png.asset.json";
 import cloudBg from "@/assets/cloud-bg.jpg";
 
@@ -555,15 +556,8 @@ export async function renderReportsImage(reports: Report[]): Promise<ReportImage
 
   // agregácie
   const byType = new Map<string, number>();
-  const reportsByOkresKey = new Map<string, Report[]>();
   for (const r of reports) {
     byType.set(r.typ_javu, (byType.get(r.typ_javu) ?? 0) + 1);
-    if (r.okres) {
-      const key = normalize(r.okres);
-      const arr = reportsByOkresKey.get(key) ?? [];
-      arr.push(r);
-      reportsByOkresKey.set(key, arr);
-    }
   }
   const typeList = [...byType.entries()].sort((a, b) => b[1] - a[1]);
   const dominant = typeList[0];
@@ -588,18 +582,31 @@ export async function renderReportsImage(reports: Report[]): Promise<ReportImage
     ctx,
     geoRes,
     mapBox,
-    (name) => {
-      const list = reportsByOkresKey.get(normalize(name)) ?? [];
-      return list.length ? javBreakdown(list)[0].color : PALETTE.land;
-    },
-    {
-      stripes: (name) => {
-        const list = reportsByOkresKey.get(normalize(name)) ?? [];
-        const colors = javBreakdown(list).map((b) => b.color);
-        return colors.length > 1 ? colors.slice(1) : null;
-      },
-    },
+    // okresy sú len podklad — jav sa kreslí presnou plochou navrch
+    () => PALETTE.land,
   );
+
+  // plochy dosahu javov okolo miesta hlásenia
+  for (const r of reports) {
+    if (r.lat == null || r.lon == null) continue;
+    const lat = Number(r.lat);
+    const lon = Number(r.lon);
+    const [px, py] = project(lon, lat);
+    const [, py10] = project(lon, lat + 0.09); // ~10 km na sever
+    const pxPerKm = Math.abs(py10 - py) / 10;
+    const { color } = styleForJav(r.typ_javu);
+    ctx.save();
+    ctx.beginPath();
+    ctx.arc(px, py, Math.max(6, radiusKmForJav(r.typ_javu) * pxPerKm), 0, Math.PI * 2);
+    ctx.globalAlpha = 0.35;
+    ctx.fillStyle = color;
+    ctx.fill();
+    ctx.globalAlpha = 0.9;
+    ctx.lineWidth = 1.5;
+    ctx.strokeStyle = color;
+    ctx.stroke();
+    ctx.restore();
+  }
 
   // značky s presnou polohou
   for (const r of reports) {

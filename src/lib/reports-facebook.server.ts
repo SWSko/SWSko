@@ -8,7 +8,11 @@ import {
   getFacebookCredentials,
   publishPhotoToFacebook,
 } from "@/lib/facebook.server";
-import { renderReportsPng, type OkresSummary } from "@/lib/reports-image.server";
+import {
+  renderReportsPng,
+  type OkresSummary,
+  type ReportPoint,
+} from "@/lib/reports-image.server";
 import { styleForJav } from "@/lib/jav-style";
 
 /** minimálny počet okresov s hlásením, aby sa príspevok uverejnil */
@@ -73,13 +77,14 @@ async function attachMeasurements(
 /** Načíta hlásenia z okna, zoskupí ich podľa okresu a doplní merania. */
 async function collectOkresy(origin: string): Promise<{
   okresy: OkresSummary[];
+  points: ReportPoint[];
   totalReports: number;
 }> {
   const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
   const since = new Date(Date.now() - WINDOW_MINUTES * 60_000).toISOString();
   const { data: reports, error } = await supabaseAdmin
     .from("reports")
-    .select("typ_javu, okres, created_at")
+    .select("typ_javu, okres, created_at, lat, lon")
     .gte("created_at", since)
     .not("okres", "is", null)
     .order("created_at", { ascending: false })
@@ -104,7 +109,10 @@ async function collectOkresy(origin: string): Promise<{
     .sort((a, b) => (a.newest < b.newest ? 1 : -1));
 
   const okresy = base.length ? await attachMeasurements(base, origin) : [];
-  return { okresy, totalReports: (reports ?? []).length };
+  const points: ReportPoint[] = (reports ?? [])
+    .filter((r) => r.lat != null && r.lon != null)
+    .map((r) => ({ lat: Number(r.lat), lon: Number(r.lon), jav: r.typ_javu }));
+  return { okresy, points, totalReports: (reports ?? []).length };
 }
 
 /** Zostaví údaje pre grafiku + PNG bez odoslania na Facebook (náhľad v admine). */
@@ -113,11 +121,12 @@ export async function renderReportsPreview(origin: string): Promise<{
   okresy: number;
   reports: number;
 }> {
-  const { okresy, totalReports } = await collectOkresy(origin);
+  const { okresy, points, totalReports } = await collectOkresy(origin);
   if (!okresy.length) throw new Error("Momentálne nie sú žiadne hlásenia.");
   const png = await renderReportsPng(
     {
       okresy,
+      points,
       reports: totalReports,
       windowMinutes: WINDOW_MINUTES,
       generatedAt: new Date().toISOString(),
@@ -134,7 +143,7 @@ export async function publishReportsToFacebook(options: {
   const { origin, force = false } = options;
   const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
 
-  const { okresy, totalReports } = await collectOkresy(origin);
+  const { okresy, points, totalReports } = await collectOkresy(origin);
 
   if (!okresy.length) {
     return { posted: false, okresy: 0, reports: 0, reason: "no-reports" };
@@ -178,7 +187,7 @@ export async function publishReportsToFacebook(options: {
 
   const generatedAt = new Date().toISOString();
   const png = await renderReportsPng(
-    { okresy, reports: totalReports, windowMinutes: WINDOW_MINUTES, generatedAt },
+    { okresy, points, reports: totalReports, windowMinutes: WINDOW_MINUTES, generatedAt },
     origin,
   );
 
