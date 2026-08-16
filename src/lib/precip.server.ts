@@ -26,8 +26,8 @@ const STEP = 3;
 const BBOX = { minLat: 47.5, maxLat: 49.8, minLon: 16.6, maxLon: 22.8 };
 /** jedno automatické hlásenie o daždi na okres za 45 minút */
 const RAIN_COOLDOWN_MS = 45 * 60 * 1000;
-/** minimálny počet buniek súvislej oblasti nad okresom (~70 km²) */
-const MIN_OKRES_CELLS = 12;
+/** minimálny počet buniek súvislej oblasti nad okresom */
+const MIN_OKRES_CELLS = 6;
 /** koľko buniek silného dažďa musí okres mať, aby sme jav označili ako silný */
 const HEAVY_MIN_CELLS = 12;
 
@@ -138,8 +138,8 @@ export async function detectPrecip(
 ): Promise<{ samples: number; okresy: number; alerts: number; cleared: number }> {
   const grid = await fetchPrecipGridServer();
   if (!grid) {
-    const cleared = await clearStaleRain(supabaseAdmin, new Set<string>());
-    return { samples: 0, okresy: 0, alerts: 0, cleared };
+    // výpadok radaru – existujúce hlásenia nemažeme, nech vypršia štandardne
+    return { samples: 0, okresy: 0, alerts: 0, cleared: 0, radarOutage: true };
   }
 
   const districts = await loadDistricts(origin);
@@ -154,19 +154,22 @@ export async function detectPrecip(
   // len súvislé oblasti, ktoré prejdú rovnakými prahmi ako mapa
   forEachCluster(levels, cols, rows, (members) => {
     const inside: { lat: number; lon: number; level: number; okres: string }[] = [];
+    let clusterLatSum = 0;
     for (const idx of members) {
       const cx = idx % cols;
       const cy = (idx - cx) / cols;
       const lat = grid.latOf(cy);
       const lon = grid.lonOf(cx);
+      clusterLatSum += lat;
       const okres = resolveOkres(districts, lat, lon);
       if (!okres) continue;
       inside.push({ lat, lon, level: levels[idx], okres });
     }
-    if (inside.length < MIN_CELLS) return;
-    const cLat = inside.reduce((s, p) => s + p.lat, 0) / inside.length;
+    if (!inside.length) return;
+    if (members.length < MIN_CELLS) return;
+    const cLat = clusterLatSum / members.length;
     const size = cellSizeKm(cLat);
-    const area = inside.length * size.w * size.h;
+    const area = members.length * size.w * size.h;
     if (area < MIN_AREA_KM2) return;
     const clusterLevel = robustLevel(inside.map((p) => p.level));
     if (clusterLevel === 2 && area < MIN_AREA_STRONG_KM2) return;
