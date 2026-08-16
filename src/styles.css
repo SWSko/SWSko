@@ -264,7 +264,20 @@ img.sws-cloud-layer {
     font-size: 10px;
     padding: 2px 5px;
   }
+  .hide-labels .leaflet-tooltip.sws-temp-label {
+    display: none !important;
+  }
+  .show-labels .temp-map-hint {
+    display: none;
+  }
 }
+
+@media (min-width: 641px) {
+  .temp-map-hint {
+    display: none;
+  }
+}
+
 /* tmavý popup pre teplotnú mapu */
 .leaflet-popup.sws-temp-popup .leaflet-popup-content-wrapper {
   background: rgba(15, 23, 33, 0.98);
