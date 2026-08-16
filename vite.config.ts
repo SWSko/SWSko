@@ -6,21 +6,19 @@
 // You can pass additional config via defineConfig({ vite: { ... }, etc... }) if needed.
 import { defineConfig } from "@lovable.dev/vite-tanstack-config";
 
-/** Zaistí, že Wrangler zahrnie skompilovaný WASM medzi worker moduly. */
+/**
+ * Zaistí, že Wrangler zahrnie skompilovaný WASM medzi worker moduly.
+ */
 function wranglerWasmSupport() {
-  let root = process.cwd();
   return {
     name: "sws-wrangler-wasm-rule",
     apply: "build" as const,
-    configResolved(config: { root: string }) {
-      root = config.root;
-    },
     buildApp: {
       order: "post" as const,
       handler: async () => {
         const { readFile, writeFile } = await import("node:fs/promises");
         const { join } = await import("node:path");
-        const path = join(root, "dist/server/wrangler.json");
+        const path = join(process.cwd(), "dist/server/wrangler.json");
         let config: Record<string, unknown>;
         try {
           config = JSON.parse(await readFile(path, "utf8"));
@@ -37,9 +35,11 @@ function wranglerWasmSupport() {
               (glob) => typeof glob === "string" && glob.endsWith(".wasm"),
             ),
         );
-        if (hasWasm) return;
-        rules.push({ type: "CompiledWasm", globs: ["**/*.wasm"] });
-        await writeFile(path, JSON.stringify({ ...config, rules }, null, 2));
+        if (!hasWasm) {
+          rules.push({ type: "CompiledWasm", globs: ["**/*.wasm"] });
+          await writeFile(path, JSON.stringify({ ...config, rules }, null, 2));
+        }
+
       },
     },
   };
