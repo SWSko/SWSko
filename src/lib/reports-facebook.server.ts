@@ -121,11 +121,12 @@ export async function renderReportsPreview(origin: string): Promise<{
   okresy: number;
   reports: number;
 }> {
-  const { okresy, totalReports } = await collectOkresy(origin);
+  const { okresy, points, totalReports } = await collectOkresy(origin);
   if (!okresy.length) throw new Error("Momentálne nie sú žiadne hlásenia.");
   const png = await renderReportsPng(
     {
       okresy,
+      points,
       reports: totalReports,
       windowMinutes: WINDOW_MINUTES,
       generatedAt: new Date().toISOString(),
@@ -142,7 +143,7 @@ export async function publishReportsToFacebook(options: {
   const { origin, force = false } = options;
   const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
 
-  const { okresy, totalReports } = await collectOkresy(origin);
+  const { okresy, points, totalReports } = await collectOkresy(origin);
 
   if (!okresy.length) {
     return { posted: false, okresy: 0, reports: 0, reason: "no-reports" };
@@ -186,7 +187,7 @@ export async function publishReportsToFacebook(options: {
 
   const generatedAt = new Date().toISOString();
   const png = await renderReportsPng(
-    { okresy, reports: totalReports, windowMinutes: WINDOW_MINUTES, generatedAt },
+    { okresy, points, reports: totalReports, windowMinutes: WINDOW_MINUTES, generatedAt },
     origin,
   );
 
