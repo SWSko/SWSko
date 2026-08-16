@@ -637,8 +637,13 @@ export async function renderReportsImage(reports: Report[]): Promise<ReportImage
   const okresByType = new Map<string, string[]>();
   for (const r of reports) {
     if (!r.okres) continue;
+    const lok = (r.lokalita ?? "").trim();
+    const label =
+      lok && normalize(lok) !== normalize(r.okres)
+        ? `${lok} (okres ${r.okres})`
+        : `okres ${r.okres}`;
     const arr = okresByType.get(r.typ_javu) ?? [];
-    if (!arr.some((o) => normalize(o) === normalize(r.okres as string))) arr.push(r.okres);
+    if (!arr.some((o) => normalize(o) === normalize(label))) arr.push(label);
     okresByType.set(r.typ_javu, arr);
   }
 
