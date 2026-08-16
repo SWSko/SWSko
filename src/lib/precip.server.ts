@@ -230,21 +230,26 @@ export async function detectPrecip(
     if (blocked.has(okres)) continue;
     const heavy = v.heavy >= HEAVY_MIN_CELLS;
     const typ = heavy ? "Silný dážď" : "Dážď";
+    const cLat = v.lat / v.count;
+    const cLon = v.lon / v.count;
+    const { describePlace } = await import("@/lib/obce.server");
+    const place = await describePlace(origin, cLat, cLon, okres);
+    const placeLabel = place.replace(/\s*\(okres .*\)$/, "");
     const text = heavy
-      ? `Radar zaznamenal intenzívne zrážky nad okresom ${okres}.`
-      : `Radar zaznamenal zrážky nad okresom ${okres}.`;
+      ? `Radar zaznamenal intenzívne zrážky — ${place}.`
+      : `Radar zaznamenal zrážky — ${place}.`;
     const { data: inserted, error } = await supabaseAdmin
       .from("reports")
       .upsert(
         {
           typ_javu: typ,
-          lokalita: okres,
+          lokalita: placeLabel || okres,
           okres,
           text_hlasenia: text,
           author_id: null,
           author_name: "SWS",
-          lat: v.lat / v.count,
-          lon: v.lon / v.count,
+          lat: cLat,
+          lon: cLon,
           is_auto: true,
           auto_key: `dazd:${okres}:${Math.floor(Date.now() / RAIN_COOLDOWN_MS)}`,
         },
