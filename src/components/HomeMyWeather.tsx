@@ -7,6 +7,8 @@ import { getMyWeather } from "@/lib/my-weather.functions";
 import { getProfile } from "@/lib/profiles.functions";
 import { getSkObservations } from "@/lib/observations.functions";
 import { useCurrentUser } from "@/hooks/useCurrentUser";
+import { useStationTrends } from "@/hooks/useStationTrends";
+import TempTrend from "@/components/TempTrend";
 import { toKmh, WIND_LEVELS } from "@/lib/wind-constants";
 import { styleForJav } from "@/lib/jav-style";
 
@@ -30,6 +32,7 @@ export default function HomeMyWeather() {
   const fetchProfile = useServerFn(getProfile);
   const fetchMy = useServerFn(getMyWeather);
   const fetchObs = useServerFn(getSkObservations);
+  const trends = useStationTrends();
 
   const { data: profile } = useQuery({
     queryKey: ["profile-home-okres"],
@@ -163,6 +166,7 @@ export default function HomeMyWeather() {
                 value={`${nearest.temp.toFixed(1)} °C`}
                 hint={nearest.name}
                 to="/pocasie"
+                extra={<TempTrend delta={trends[nearest.id]} />}
               />
             ) : null}
           </div>
