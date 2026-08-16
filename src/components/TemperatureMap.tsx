@@ -6,6 +6,7 @@ import {
   Popup,
   Tooltip,
   useMap,
+  useMapEvent,
 } from "react-leaflet";
 import L from "leaflet";
 import "leaflet/dist/leaflet.css";
@@ -32,6 +33,11 @@ function FitToBounds({ data }: { data: FeatureCollection }) {
     map.fitBounds(bounds, { padding: [8, 8] });
     map.setMaxBounds(bounds.pad(0.12));
   }, [data, map]);
+  return null;
+}
+
+function ZoomListener({ onZoom }: { onZoom: (z: number) => void }) {
+  useMapEvent("zoomend", (e) => onZoom(e.target.getZoom()));
   return null;
 }
 
@@ -68,6 +74,7 @@ function thinStations(list: StationReading[], limit: number): StationReading[] {
 /** Interaktívna mapa Slovenska s aktuálnymi teplotami zo staníc. */
 export default function TemperatureMap({ readings }: { readings: StationReading[] }) {
   const [geo, setGeo] = useState<FeatureCollection | null>(null);
+  const [zoom, setZoom] = useState(7);
   const wrapperRef = useRef<HTMLDivElement>(null);
 
   useEffect(() => {
@@ -87,8 +94,10 @@ export default function TemperatureMap({ readings }: { readings: StationReading[
     const coords = readings.filter(
       (r) => typeof r.lat === "number" && typeof r.lon === "number",
     );
+    // Pri nízkom priblížení prehľadných ~25 staníc; po priblížení všetky.
+    if (zoom >= 9) return coords;
     return thinStations(coords, 25);
-  }, [readings]);
+  }, [readings, zoom]);
 
   return (
     <div
@@ -109,6 +118,7 @@ export default function TemperatureMap({ readings }: { readings: StationReading[
           maxZoom={12}
         >
           <FitToBounds data={geo} />
+          <ZoomListener onZoom={setZoom} />
           <GeoJSON data={geo} style={() => ({ ...DISTRICT_BASE_STYLE })} />
           {withCoords.map((r) => (
             <CircleMarker
