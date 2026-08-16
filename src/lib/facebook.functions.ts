@@ -99,3 +99,25 @@ export const publishNightMinFn = createServerFn({ method: "POST" })
     return { ok: false, error: err instanceof Error ? err.message : "Neznáma chyba" } as const;
   }
 });
+
+/** Ručné spustenie: mapa aktuálnych hlásení ako FB príspevok s fotkou. */
+export const publishReportsFn = createServerFn({ method: "POST" })
+  .middleware([requireSupabaseAuth])
+  .handler(async () => {
+    try {
+      const { publishReportsToFacebook } = await import("@/lib/reports-facebook.server");
+      const res = await publishReportsToFacebook({
+        origin: process.env["SITE_URL"] ?? "https://swsko.sk",
+        force: true,
+      });
+      if (!res.posted) {
+        return {
+          ok: false,
+          error: `Príspevok nebol vytvorený: ${res.reason ?? "neznámy dôvod"}`,
+        } as const;
+      }
+      return { ok: true, postId: res.postId!, okresy: res.okresy, reports: res.reports } as const;
+    } catch (err) {
+      return { ok: false, error: err instanceof Error ? err.message : "Neznáma chyba" } as const;
+    }
+  });

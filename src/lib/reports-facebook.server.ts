@@ -24,6 +24,7 @@ export type ReportsPostResult = {
   reports: number;
   postId?: string;
   reason?: string;
+  okresList?: string[];
 };
 
 function fmtTime(iso: string): string {
@@ -197,6 +198,6 @@ export async function publishReportsToFacebook(options: {
     okresy: okresy.length,
     reports: totalReports,
     postId: result.postId,
-    ...({ okresList: okresy.map((o) => o.okres) } as Record<string, unknown>),
+    okresList: okresy.map((o) => o.okres),
   };
 }
