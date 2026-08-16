@@ -59,23 +59,6 @@ export const listArticles = createServerFn({ method: "GET" }).handler(async () =
   return z.array(articleListItemSchema).parse(data ?? []);
 });
 
-/** Archív automatických denných súhrnov (články so slugom `suhrn-pocasia-…`). */
-export const listDailySummaries = createServerFn({ method: "GET" }).handler(async () => {
-  const supabase = createServerSupabaseClient();
-  const { data, error } = await supabase
-    .from("articles")
-    .select(
-      "id, title, slug, perex, image_url, status, published_at, created_at, category:category_id(id, name, slug)",
-    )
-    .eq("status", "published")
-    .like("slug", "suhrn-pocasia-%")
-    .order("published_at", { ascending: false })
-    .limit(200);
-
-  if (error) throw error;
-  return z.array(articleListItemSchema).parse(data ?? []);
-});
-
 export const getArticleBySlug = createServerFn({ method: "GET" })
   .inputValidator((input: { slug: string }) => input)
   .handler(async ({ data }) => {
