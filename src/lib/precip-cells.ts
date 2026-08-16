@@ -4,20 +4,22 @@
  */
 import { cellSizeKm, type PrecipGrid, type PrecipLevel } from "@/lib/precip-field";
 
+const KM_PER_DEG_LAT = 111.32;
+const BUFFER_KM = 2;
 /** minimálny počet buniek mriežky nad SR, aby sme oblasť zobrazili */
-const MIN_CELLS = 30;
+const MIN_CELLS = 70;
 /** minimálna plocha oblasti (km²) – menšie sú spravidla radarový šum */
-const MIN_AREA_KM2 = 200;
+const MIN_AREA_KM2 = 450;
 /** silný dážď potrebuje väčšiu súvislú plochu aj jadro */
-const MIN_AREA_STRONG_KM2 = 500;
+const MIN_AREA_STRONG_KM2 = 800;
 
 export type PrecipCell = {
   id: string;
   center: [number, number];
-  /** presné obrysy oblasti so zrážkami (viac prstencov, kopírujú tvar echa) */
-  rings: [number, number][][];
-  /** obrysy jadra (silný dážď), ak existuje */
-  coreRings: [number, number][][];
+  /** obrys oblasti so zrážkami */
+  hull: [number, number][];
+  /** obrys jadra (silný dážď), ak existuje */
+  coreHull: [number, number][];
   maxLevel: PrecipLevel;
   areaKm2: number;
   bearing: number | null;
@@ -26,69 +28,35 @@ export type PrecipCell = {
   points: [number, number][];
 };
 
-/**
- * Presný obrys množiny mriežkových buniek – obchádza hranu masky,
- * takže plocha zodpovedá skutočnému echu (bez vypĺňania medzier ako pri konvexnom obale).
- */
-function ringsOf(
-  indices: number[],
-  cols: number,
-  latOf: (row: number) => number,
-  lonOf: (col: number) => number,
-): [number, number][][] {
-  if (indices.length < 2) return [];
-  const set = new Set(indices);
-  const key = (x: number, y: number) => `${x},${y}`;
-  const edges = new Map<string, [number, number][]>();
-  const push = (a: [number, number], b: [number, number]) => {
-    const k = key(a[0], a[1]);
-    const list = edges.get(k);
-    if (list) list.push(b);
-    else edges.set(k, [b]);
-  };
-  for (const idx of set) {
-    const x = idx % cols;
-    const y = (idx - x) / cols;
-    if (!set.has(idx - cols) || y === 0) push([x, y], [x + 1, y]);
-    if (!set.has(idx + 1) || x === cols - 1) push([x + 1, y], [x + 1, y + 1]);
-    if (!set.has(idx + cols)) push([x + 1, y + 1], [x, y + 1]);
-    if (!set.has(idx - 1) || x === 0) push([x, y + 1], [x, y]);
+/** Konvexný obal množiny bodov s malým odstupom (v km). */
+function hullOf(points: [number, number][], bufferKm = BUFFER_KM): [number, number][] {
+  if (points.length < 3) return points;
+  const pts = [...points].sort((a, b) => a[1] - b[1] || a[0] - b[0]);
+  const cross = (o: [number, number], a: [number, number], b: [number, number]) =>
+    (a[1] - o[1]) * (b[0] - o[0]) - (a[0] - o[0]) * (b[1] - o[1]);
+  const lower: [number, number][] = [];
+  for (const p of pts) {
+    while (lower.length >= 2 && cross(lower[lower.length - 2], lower[lower.length - 1], p) <= 0) lower.pop();
+    lower.push(p);
   }
-
-  const rings: [number, number][][] = [];
-  while (edges.size) {
-    const startKey = edges.keys().next().value as string;
-    const [sx, sy] = startKey.split(",").map(Number);
-    let cur: [number, number] = [sx, sy];
-    const path: [number, number][] = [];
-    let guard = 0;
-    while (guard++ < 200000) {
-      const k = key(cur[0], cur[1]);
-      const list = edges.get(k);
-      if (!list || !list.length) break;
-      const next = list.pop() as [number, number];
-      if (!list.length) edges.delete(k);
-      path.push(cur);
-      cur = next;
-      if (cur[0] === sx && cur[1] === sy) break;
-    }
-    if (path.length < 4) continue;
-    // odstráň kolineárne body (dlhé rovné úseky)
-    const simple: [number, number][] = [];
-    for (let i = 0; i < path.length; i++) {
-      const p = path[(i - 1 + path.length) % path.length];
-      const c = path[i];
-      const n = path[(i + 1) % path.length];
-      const collinear = (c[0] - p[0]) * (n[1] - c[1]) === (c[1] - p[1]) * (n[0] - c[0]);
-      if (!collinear) simple.push(c);
-    }
-    const ring = (simple.length >= 3 ? simple : path).map(
-      ([x, y]): [number, number] => [latOf(y - 0.5), lonOf(x - 0.5)],
-    );
-    if (ring.length >= 3) rings.push(ring);
+  const upper: [number, number][] = [];
+  for (let i = pts.length - 1; i >= 0; i--) {
+    const p = pts[i];
+    while (upper.length >= 2 && cross(upper[upper.length - 2], upper[upper.length - 1], p) <= 0) upper.pop();
+    upper.push(p);
   }
-  // najväčšie prstence najprv, drobné dierky ignoruj
-  return rings.sort((a, b) => b.length - a.length).slice(0, 40);
+  const hull = lower.slice(0, -1).concat(upper.slice(0, -1));
+  if (hull.length < 3) return hull;
+  const cLat = hull.reduce((s, p) => s + p[0], 0) / hull.length;
+  const cLon = hull.reduce((s, p) => s + p[1], 0) / hull.length;
+  const dLat = bufferKm / KM_PER_DEG_LAT;
+  const dLon = bufferKm / (KM_PER_DEG_LAT * Math.cos((cLat * Math.PI) / 180));
+  return hull.map(([lat, lon]): [number, number] => {
+    const vy = lat - cLat;
+    const vx = lon - cLon;
+    const len = Math.hypot(vy, vx) || 1;
+    return [lat + (vy / len) * dLat, lon + (vx / len) * dLon];
+  });
 }
 
 export type OkresPrecip = { name: string; maxLevel: PrecipLevel; cells: number };
@@ -137,7 +105,7 @@ export function analyzePrecip(
           if (raw[ny * cols + nx]) n++;
         }
       }
-      if (n >= 5) levels[i] = raw[i];
+      if (n >= 6) levels[i] = raw[i];
     }
   }
   const seen = new Uint8Array(cols * rows);
@@ -210,8 +178,10 @@ export function analyzePrecip(
     wetInSk += inside.length;
 
     const latlons = inside.map((p): [number, number] => [p.lat, p.lon]);
-    const insideIdx = inside.map((p) => p.idx);
-    const coreIdx = maxLvl0 === 2 ? inside.filter((p) => p.level === 2).map((p) => p.idx) : [];
+    const coreLatLons =
+      maxLvl0 === 2
+        ? inside.filter((p) => p.level === 2).map((p): [number, number] => [p.lat, p.lon])
+        : [];
     const centerLat = latlons.reduce((s, p) => s + p[0], 0) / latlons.length;
     const centerLon = latlons.reduce((s, p) => s + p[1], 0) / latlons.length;
     const size = cellSizeKm(centerLat);
@@ -226,8 +196,8 @@ export function analyzePrecip(
     cells.push({
       id: `precip-${start}-${inside.length}`,
       center: [centerLat, centerLon],
-      rings: ringsOf(insideIdx, cols, grid.latOf, grid.lonOf),
-      coreRings: coreIdx.length >= 4 ? ringsOf(coreIdx, cols, grid.latOf, grid.lonOf) : [],
+      hull: hullOf(latlons),
+      coreHull: coreLatLons.length >= 4 ? hullOf(coreLatLons, 1) : [],
       maxLevel,
       areaKm2: Math.round(inside.length * size.w * size.h),
       bearing: null,
