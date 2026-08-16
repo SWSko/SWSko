@@ -47,6 +47,7 @@ function FitToBounds({ data }: { data: FeatureCollection }) {
 }
 
 function dayLabel(iso: string): string {
+  if (!/^\d{4}-\d{2}-\d{2}$/.test(iso)) return "";
   return new Intl.DateTimeFormat("sk-SK", {
     weekday: "long",
     day: "numeric",
