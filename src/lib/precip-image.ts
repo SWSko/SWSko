@@ -75,7 +75,7 @@ export async function renderPrecipImage({
 
   for (const cell of cells) {
     drawHull(cell.hull, PRECIP_LEVELS[cell.maxLevel].color, 0.35, 2.5);
-    drawHull(cell.coreHull, PRECIP_LEVELS[cell.maxLevel === 5 ? 5 : 4].color, 0.55, 1.5);
+    drawHull(cell.coreHull, PRECIP_LEVELS[2].color, 0.55, 1.5);
   }
 
   let y = mapBox.y + mapBox.h + 18;

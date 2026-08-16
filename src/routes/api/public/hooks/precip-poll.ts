@@ -1,7 +1,7 @@
 import { createFileRoute } from "@tanstack/react-router";
 import { runJob } from "@/lib/job-runs.server";
 
-/** Pravidelná kontrola radarových zrážok a automatické hlásenia „Dážď“. */
+/** Pravidelná kontrola radarových zrážok a automatické hlásenia „Dážď“ / „Silný dážď“. */
 export const Route = createFileRoute("/api/public/hooks/precip-poll")({
   server: {
     handlers: {
