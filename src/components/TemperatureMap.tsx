@@ -37,7 +37,7 @@ function FitToBounds({ data }: { data: FeatureCollection }) {
 }
 
 function ZoomListener({ onZoom }: { onZoom: (z: number) => void }) {
-  useMapEvent("zoomend", (e) => onZoom(e.target.getZoom()));
+  useMapEvent("zoomend", (e) => onZoom(Math.floor(e.target.getZoom())));
   return null;
 }
 
@@ -95,8 +95,9 @@ export default function TemperatureMap({ readings }: { readings: StationReading[
       (r) => typeof r.lat === "number" && typeof r.lon === "number",
     );
     // Postupné zahusťovanie — každé priblíženie pridá ďalšie stanice.
+    const z = Math.floor(zoom);
     const limit =
-      zoom <= 7 ? 25 : zoom === 8 ? 45 : zoom === 9 ? 80 : zoom === 10 ? 140 : Infinity;
+      z <= 7 ? 25 : z === 8 ? 45 : z === 9 ? 80 : z === 10 ? 140 : Infinity;
     if (!Number.isFinite(limit)) return coords;
     return thinStations(coords, limit as number);
   }, [readings, zoom]);
@@ -107,7 +108,7 @@ export default function TemperatureMap({ readings }: { readings: StationReading[
       className="relative w-full overflow-hidden rounded-xl border border-border aspect-[3/2] sm:aspect-[2/1]"
       style={{
         background:
-          "radial-gradient(120% 90% at 50% 0%, #111c2e 0%, #0b1220 45%, #070b14 100%)",
+          "radial-gradient(120% 95% at 50% 0%, #1b2b45 0%, #142138 40%, #0b1424 75%, #070d18 100%)",
       }}
     >
       {geo ? (
