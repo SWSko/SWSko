@@ -118,6 +118,7 @@ export default function TemperatureMap({ readings }: { readings: StationReading[
           maxZoom={12}
         >
           <FitToBounds data={geo} />
+          <ZoomListener onZoom={setZoom} />
           <GeoJSON data={geo} style={() => ({ ...DISTRICT_BASE_STYLE })} />
           {withCoords.map((r) => (
             <CircleMarker
