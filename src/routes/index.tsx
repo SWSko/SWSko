@@ -3,12 +3,12 @@ import { ArrowRight } from "lucide-react";
 import FlashNews from "@/components/FlashNews";
 import HomeMyWeather from "@/components/HomeMyWeather";
 import StaleDataNotice from "@/components/StaleDataNotice";
-import TempExtremes from "@/components/TempExtremes";
+import HomeTemperatureMap from "@/components/HomeTemperatureMap";
 import HomeFavoriteStations from "@/components/HomeFavoriteStations";
 import HomeReportsMap from "@/components/HomeReportsMap";
 import HomeSkyToday from "@/components/HomeSkyToday";
 import { listActiveFlashNews } from "@/lib/flash-news.functions";
-import { getSkDailyExtremes, getSkObservations } from "@/lib/observations.functions";
+import { getSkObservations } from "@/lib/observations.functions";
 
 export const Route = createFileRoute("/")({
   loader: async ({ context }) => {
