@@ -44,7 +44,6 @@ import { Route as AktualitySlugRouteImport } from './routes/aktuality.$slug'
 import { Route as AuthenticatedProfilRouteImport } from './routes/_authenticated/profil'
 import { Route as AuthenticatedAdminRouteImport } from './routes/_authenticated/admin'
 import { Route as AuthenticatedAdminIndexRouteImport } from './routes/_authenticated/admin.index'
-import { Route as ApiPublicWasmtestRouteImport } from './routes/api/public/wasmtest'
 import { Route as ApiPublicVersionRouteImport } from './routes/api/public/version'
 import { Route as ApiPublicMigrateUsersRouteImport } from './routes/api/public/migrate-users'
 import { Route as ApiPublicLegacyLoginRouteImport } from './routes/api/public/legacy-login'
@@ -245,11 +244,6 @@ const AuthenticatedAdminIndexRoute = AuthenticatedAdminIndexRouteImport.update({
   path: '/',
   getParentRoute: () => AuthenticatedAdminRoute,
 } as any)
-const ApiPublicWasmtestRoute = ApiPublicWasmtestRouteImport.update({
-  id: '/api/public/wasmtest',
-  path: '/api/public/wasmtest',
-  getParentRoute: () => rootRouteImport,
-} as any)
 const ApiPublicVersionRoute = ApiPublicVersionRouteImport.update({
   id: '/api/public/version',
   path: '/api/public/version',
@@ -434,7 +428,6 @@ export interface FileRoutesByFullPath {
   '/api/public/legacy-login': typeof ApiPublicLegacyLoginRoute
   '/api/public/migrate-users': typeof ApiPublicMigrateUsersRoute
   '/api/public/version': typeof ApiPublicVersionRoute
-  '/api/public/wasmtest': typeof ApiPublicWasmtestRoute
   '/admin/': typeof AuthenticatedAdminIndexRoute
   '/admin/articles/$slug': typeof AuthenticatedAdminArticlesSlugRoute
   '/admin/encyklopedia/$slug': typeof AuthenticatedAdminEncyklopediaSlugRoute
@@ -491,7 +484,6 @@ export interface FileRoutesByTo {
   '/api/public/legacy-login': typeof ApiPublicLegacyLoginRoute
   '/api/public/migrate-users': typeof ApiPublicMigrateUsersRoute
   '/api/public/version': typeof ApiPublicVersionRoute
-  '/api/public/wasmtest': typeof ApiPublicWasmtestRoute
   '/admin': typeof AuthenticatedAdminIndexRoute
   '/admin/articles/$slug': typeof AuthenticatedAdminArticlesSlugRoute
   '/admin/encyklopedia/$slug': typeof AuthenticatedAdminEncyklopediaSlugRoute
@@ -555,7 +547,6 @@ export interface FileRoutesById {
   '/api/public/legacy-login': typeof ApiPublicLegacyLoginRoute
   '/api/public/migrate-users': typeof ApiPublicMigrateUsersRoute
   '/api/public/version': typeof ApiPublicVersionRoute
-  '/api/public/wasmtest': typeof ApiPublicWasmtestRoute
   '/_authenticated/admin/': typeof AuthenticatedAdminIndexRoute
   '/_authenticated/admin/articles/$slug': typeof AuthenticatedAdminArticlesSlugRoute
   '/_authenticated/admin/encyklopedia/$slug': typeof AuthenticatedAdminEncyklopediaSlugRoute
@@ -619,7 +610,6 @@ export interface FileRouteTypes {
     | '/api/public/legacy-login'
     | '/api/public/migrate-users'
     | '/api/public/version'
-    | '/api/public/wasmtest'
     | '/admin/'
     | '/admin/articles/$slug'
     | '/admin/encyklopedia/$slug'
@@ -676,7 +666,6 @@ export interface FileRouteTypes {
     | '/api/public/legacy-login'
     | '/api/public/migrate-users'
     | '/api/public/version'
-    | '/api/public/wasmtest'
     | '/admin'
     | '/admin/articles/$slug'
     | '/admin/encyklopedia/$slug'
@@ -739,7 +728,6 @@ export interface FileRouteTypes {
     | '/api/public/legacy-login'
     | '/api/public/migrate-users'
     | '/api/public/version'
-    | '/api/public/wasmtest'
     | '/_authenticated/admin/'
     | '/_authenticated/admin/articles/$slug'
     | '/_authenticated/admin/encyklopedia/$slug'
@@ -790,7 +778,6 @@ export interface RootRouteChildren {
   ApiPublicLegacyLoginRoute: typeof ApiPublicLegacyLoginRoute
   ApiPublicMigrateUsersRoute: typeof ApiPublicMigrateUsersRoute
   ApiPublicVersionRoute: typeof ApiPublicVersionRoute
-  ApiPublicWasmtestRoute: typeof ApiPublicWasmtestRoute
   ApiPublicHooksDailyMaxFacebookRoute: typeof ApiPublicHooksDailyMaxFacebookRoute
   ApiPublicHooksDailySummaryRoute: typeof ApiPublicHooksDailySummaryRoute
   ApiPublicHooksHeatPollRoute: typeof ApiPublicHooksHeatPollRoute
@@ -1052,13 +1039,6 @@ declare module '@tanstack/react-router' {
       fullPath: '/admin/'
       preLoaderRoute: typeof AuthenticatedAdminIndexRouteImport
       parentRoute: typeof AuthenticatedAdminRoute
-    }
-    '/api/public/wasmtest': {
-      id: '/api/public/wasmtest'
-      path: '/api/public/wasmtest'
-      fullPath: '/api/public/wasmtest'
-      preLoaderRoute: typeof ApiPublicWasmtestRouteImport
-      parentRoute: typeof rootRouteImport
     }
     '/api/public/version': {
       id: '/api/public/version'
@@ -1367,7 +1347,6 @@ const rootRouteChildren: RootRouteChildren = {
   ApiPublicLegacyLoginRoute: ApiPublicLegacyLoginRoute,
   ApiPublicMigrateUsersRoute: ApiPublicMigrateUsersRoute,
   ApiPublicVersionRoute: ApiPublicVersionRoute,
-  ApiPublicWasmtestRoute: ApiPublicWasmtestRoute,
   ApiPublicHooksDailyMaxFacebookRoute: ApiPublicHooksDailyMaxFacebookRoute,
   ApiPublicHooksDailySummaryRoute: ApiPublicHooksDailySummaryRoute,
   ApiPublicHooksHeatPollRoute: ApiPublicHooksHeatPollRoute,
