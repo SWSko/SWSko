@@ -6,7 +6,19 @@ import { DISTRICT_BASE_STYLE } from "@/lib/geo-utils";
 import type { FeatureCollection } from "geojson";
 import { useQuery } from "@tanstack/react-query";
 import { useServerFn } from "@tanstack/react-start";
-import { ChevronLeft, ChevronRight, Loader2 } from "lucide-react";
+import { ChevronLeft, ChevronRight, ImageDown, Loader2 } from "lucide-react";
+import { toast } from "sonner";
+import { Button } from "@/components/ui/button";
+import {
+  Dialog,
+  DialogContent,
+  DialogDescription,
+  DialogHeader,
+  DialogTitle,
+} from "@/components/ui/dialog";
+import SocialDownloadButtons from "@/components/SocialDownloadButtons";
+import { renderTempWindowImage } from "@/lib/temp-window-image";
+import { useIsStaff } from "@/hooks/useIsStaff";
 import {
   getStationDayExtremes,
   listStationExtremeDays,
