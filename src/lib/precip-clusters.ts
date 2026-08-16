@@ -6,12 +6,12 @@
 
 /** bunka platí, len ak má aspoň toľko mokrých susedov z 8 */
 export const ERODE_MIN_NEIGHBORS = 6;
-/** minimálny počet buniek mriežky nad SR, aby sme oblasť zobrazili */
-export const MIN_CELLS = 70;
+/** minimálny počet buniek súvislej oblasti, aby sme ju zobrazili */
+export const MIN_CELLS = 30;
 /** minimálna plocha oblasti (km²) – menšie sú spravidla radarový šum */
-export const MIN_AREA_KM2 = 450;
+export const MIN_AREA_KM2 = 250;
 /** silný dážď potrebuje väčšiu súvislú plochu aj jadro */
-export const MIN_AREA_STRONG_KM2 = 800;
+export const MIN_AREA_STRONG_KM2 = 500;
 /** koľko buniek danej intenzity musí oblasť obsahovať */
 export const LEVEL_MIN_CELLS: Record<number, number> = { 1: 1, 2: 25 };
 
