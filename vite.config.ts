@@ -16,6 +16,18 @@ function wranglerWasmSupport() {
   return {
     name: "sws-wrangler-wasm-rule",
     apply: "build" as const,
+    generateBundle(
+      _options: unknown,
+      bundle: Record<string, { type: string; code?: string }>,
+    ) {
+      for (const output of Object.values(bundle)) {
+        if (output.type !== "chunk" || !output.code) continue;
+        output.code = output.code.replaceAll(
+          'import("../../wasm/',
+          'import("../wasm/',
+        );
+      }
+    },
     configResolved(config: { root: string }) {
       root = config.root;
     },
