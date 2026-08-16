@@ -1,4 +1,5 @@
-import { lazy, Suspense } from "react";
+import { Suspense } from "react";
+import { lazyRetry } from "@/lib/lazy-retry";
 import { Star } from "lucide-react";
 import {
   Dialog,
@@ -10,7 +11,7 @@ import {
 import StationRecords from "@/components/StationRecords";
 import type { StationReading } from "@/lib/station-types";
 
-const StationHistoryChart = lazy(() => import("@/components/StationHistoryChart"));
+const StationHistoryChart = lazyRetry(() => import("@/components/StationHistoryChart"));
 
 const DIRS = ["S", "SV", "SV", "V", "JV", "JV", "J", "JZ", "JZ", "Z", "SZ", "SZ"];
 

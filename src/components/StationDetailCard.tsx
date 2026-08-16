@@ -1,8 +1,9 @@
 import { Star } from "lucide-react";
-import { lazy, Suspense, useState } from "react";
+import { lazyRetry } from "@/lib/lazy-retry";
+import { Suspense, useState } from "react";
 import type { StationReading } from "@/lib/observations.functions";
 
-const StationHistoryChart = lazy(() => import("@/components/StationHistoryChart"));
+const StationHistoryChart = lazyRetry(() => import("@/components/StationHistoryChart"));
 
 const DIRS = ["S", "SV", "SV", "V", "JV", "JV", "J", "JZ", "JZ", "Z", "SZ", "SZ"];
 

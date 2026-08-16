@@ -1,11 +1,12 @@
-import { lazy, Suspense } from "react";
+import { Suspense } from "react";
+import { lazyRetry } from "@/lib/lazy-retry";
 import { ClientOnly, Link } from "@tanstack/react-router";
 import { useQuery } from "@tanstack/react-query";
 import { useServerFn } from "@tanstack/react-start";
 import { Loader2, ArrowRight } from "lucide-react";
 import { listReports } from "@/lib/reports.functions";
 
-const ReportsMap = lazy(() => import("@/components/ReportsMap"));
+const ReportsMap = lazyRetry(() => import("@/components/ReportsMap"));
 
 function MapFallback() {
   return (
