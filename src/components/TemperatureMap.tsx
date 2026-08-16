@@ -2,9 +2,8 @@ import { useEffect, useMemo, useRef, useState } from "react";
 import {
   MapContainer,
   GeoJSON,
-  CircleMarker,
   Popup,
-  Tooltip,
+  Marker,
   useMap,
   useMapEvent,
 } from "react-leaflet";
@@ -137,22 +136,16 @@ export default function TemperatureMap({ readings }: { readings: StationReading[
             })}
           />
           {withCoords.map((r) => (
-            <CircleMarker
+            <Marker
               key={r.id}
-              center={[r.lat as number, r.lon as number]}
-              radius={6}
-              pathOptions={{
-                fillColor: tempColor(r.temp),
-                fillOpacity: 0.9,
-                color: "rgba(255, 255, 255, 0.5)",
-                weight: 1,
-              }}
+              position={[r.lat as number, r.lon as number]}
+              icon={L.divIcon({
+                className: "sws-temp-label",
+                html: `<span style="color:${tempColor(r.temp)};font-weight:800">${r.temp.toFixed(1)}°</span>`,
+                iconSize: [44, 20],
+                iconAnchor: [22, 10],
+              })}
             >
-              <Tooltip direction="center" offset={[0, 0]} permanent className="sws-temp-label">
-                <span style={{ color: tempColor(r.temp), fontWeight: 800 }}>
-                  {r.temp.toFixed(1)}°
-                </span>
-              </Tooltip>
               <Popup className="sws-temp-popup">
                 <div className="text-center">
                   <strong className="block text-sm">{r.name}</strong>
@@ -164,7 +157,7 @@ export default function TemperatureMap({ readings }: { readings: StationReading[
                   </span>
                 </div>
               </Popup>
-            </CircleMarker>
+            </Marker>
           ))}
         </MapContainer>
       ) : (
