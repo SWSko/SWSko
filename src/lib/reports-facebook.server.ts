@@ -70,6 +70,43 @@ async function attachMeasurements(
   }
 }
 
+/** Načíta hlásenia z okna, zoskupí ich podľa okresu a doplní merania. */
+async function collectOkresy(origin: string): Promise<{
+  okresy: OkresSummary[];
+  totalReports: number;
+}> {
+  const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
+  const since = new Date(Date.now() - WINDOW_MINUTES * 60_000).toISOString();
+  const { data: reports, error } = await supabaseAdmin
+    .from("reports")
+    .select("typ_javu, okres, created_at")
+    .gte("created_at", since)
+    .not("okres", "is", null)
+    .order("created_at", { ascending: false })
+    .limit(500);
+  if (error) throw new Error(error.message);
+
+  // dominantný jav na okres
+  const groups = new Map<string, { counts: Map<string, number>; newest: string }>();
+  for (const r of reports ?? []) {
+    const okres = r.okres as string;
+    const g = groups.get(okres) ?? { counts: new Map<string, number>(), newest: r.created_at };
+    g.counts.set(r.typ_javu, (g.counts.get(r.typ_javu) ?? 0) + 1);
+    if (r.created_at > g.newest) g.newest = r.created_at;
+    groups.set(okres, g);
+  }
+
+  const base = [...groups.entries()]
+    .map(([okres, g]) => {
+      const [jav, count] = [...g.counts.entries()].sort((a, b) => b[1] - a[1])[0]!;
+      return { okres, jav, count, newest: g.newest };
+    })
+    .sort((a, b) => (a.newest < b.newest ? 1 : -1));
+
+  const okresy = base.length ? await attachMeasurements(base, origin) : [];
+  return { okresy, totalReports: (reports ?? []).length };
+}
+
 /** Zostaví údaje pre grafiku + PNG bez odoslania na Facebook (náhľad v admine). */
 export async function renderReportsPreview(origin: string): Promise<{
   png: Uint8Array;
@@ -97,41 +134,18 @@ export async function publishReportsToFacebook(options: {
   const { origin, force = false } = options;
   const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
 
-  const since = new Date(Date.now() - WINDOW_MINUTES * 60_000).toISOString();
-  const { data: reports, error } = await supabaseAdmin
-    .from("reports")
-    .select("typ_javu, okres, created_at")
-    .gte("created_at", since)
-    .not("okres", "is", null)
-    .order("created_at", { ascending: false })
-    .limit(500);
-  if (error) throw new Error(error.message);
+  const { okresy, totalReports } = await collectOkresy(origin);
 
-  // dominantný jav na okres
-  const groups = new Map<string, { counts: Map<string, number>; newest: string; total: number }>();
-  for (const r of reports ?? []) {
-    const okres = r.okres as string;
-    const g = groups.get(okres) ?? { counts: new Map(), newest: r.created_at, total: 0 };
-    g.counts.set(r.typ_javu, (g.counts.get(r.typ_javu) ?? 0) + 1);
-    g.total += 1;
-    if (r.created_at > g.newest) g.newest = r.created_at;
-    groups.set(okres, g);
-  }
-
-  const base = [...groups.entries()]
-    .map(([okres, g]) => {
-      const [jav, count] = [...g.counts.entries()].sort((a, b) => b[1] - a[1])[0]!;
-      return { okres, jav, count, newest: g.newest, total: g.total };
-    })
-    .sort((a, b) => (a.newest < b.newest ? 1 : -1));
-
-  const totalReports = (reports ?? []).length;
-
-  if (!force && base.length < MIN_OKRESY) {
-    return { posted: false, okresy: base.length, reports: totalReports, reason: "below-threshold" };
-  }
-  if (!base.length) {
+  if (!okresy.length) {
     return { posted: false, okresy: 0, reports: 0, reason: "no-reports" };
+  }
+  if (!force && okresy.length < MIN_OKRESY) {
+    return {
+      posted: false,
+      okresy: okresy.length,
+      reports: totalReports,
+      reason: "below-threshold",
+    };
   }
 
   // duplicita — porovnáme zloženie okresov s posledným úspešným príspevkom
@@ -143,28 +157,21 @@ export async function publishReportsToFacebook(options: {
       .eq("ok", true)
       .order("created_at", { ascending: false })
       .limit(10);
-    const last = (previous ?? []).find(
-      (r) => (r.detail as { posted?: boolean } | null)?.posted,
-    );
+    const last = (previous ?? []).find((r) => (r.detail as { posted?: boolean } | null)?.posted);
     const lastList = ((last?.detail as { okresList?: string[] } | null)?.okresList ?? []) as string[];
     if (lastList.length) {
       const prev = new Set(lastList);
-      const fresh = base.filter((o) => !prev.has(o.okres)).length;
+      const fresh = okresy.filter((o) => !prev.has(o.okres)).length;
       if (fresh < MIN_NEW_OKRESY) {
         return {
           posted: false,
-          okresy: base.length,
+          okresy: okresy.length,
           reports: totalReports,
           reason: "no-significant-change",
         };
       }
     }
   }
-
-  const okresy = await attachMeasurements(
-    base.map(({ okres, jav, count, newest }) => ({ okres, jav, count, newest })),
-    origin,
-  );
 
   const { pageId, pageAccessToken } = getFacebookCredentials();
   if (!pageId || !pageAccessToken) throw new Error("Facebook credentials nie sú nastavené.");
