@@ -6,10 +6,56 @@
 // You can pass additional config via defineConfig({ vite: { ... }, etc... }) if needed.
 import { defineConfig } from "@lovable.dev/vite-tanstack-config";
 
+/**
+ * Worker beží s `no_bundle`, takže sa nahrávajú len moduly, ktoré sú uvedené
+ * v pravidlách. Bez pravidla pre .wasm padne nasadenie na
+ * `No such module "wasm/....wasm"`.
+ */
+function wranglerWasmRule() {
+  let root = process.cwd();
+  return {
+    name: "sws-wrangler-wasm-rule",
+    apply: "build" as const,
+    configResolved(config: { root: string }) {
+      root = config.root;
+    },
+    buildApp: {
+      order: "post" as const,
+      handler: async () => {
+        const { readFile, writeFile } = await import("node:fs/promises");
+        const { join } = await import("node:path");
+        const path = join(root, "dist/server/wrangler.json");
+        let config: Record<string, unknown>;
+        try {
+          config = JSON.parse(await readFile(path, "utf8"));
+        } catch {
+          return;
+        }
+        const rules = Array.isArray(config["rules"]) ? [...(config["rules"] as unknown[])] : [];
+        const hasWasm = rules.some(
+          (rule) =>
+            typeof rule === "object" &&
+            rule !== null &&
+            Array.isArray((rule as { globs?: unknown }).globs) &&
+            ((rule as { globs: unknown[] }).globs as unknown[]).some(
+              (glob) => typeof glob === "string" && glob.endsWith(".wasm"),
+            ),
+        );
+        if (hasWasm) return;
+        rules.push({ type: "CompiledWasm", globs: ["**/*.wasm"] });
+        await writeFile(path, JSON.stringify({ ...config, rules }, null, 2));
+      },
+    },
+  };
+}
+
 export default defineConfig({
   tanstackStart: {
     // Redirect TanStack Start's bundled server entry to src/server.ts (our SSR error wrapper).
     // nitro/vite builds from this
     server: { entry: "server" },
+  },
+  vite: {
+    plugins: [wranglerWasmRule()],
   },
 });
