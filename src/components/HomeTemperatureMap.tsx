@@ -1,9 +1,8 @@
 import { Suspense, useMemo } from "react";
 import { useServerFn } from "@tanstack/react-start";
 import { useQuery } from "@tanstack/react-query";
-import { Link } from "@tanstack/react-router";
+import { Link, ClientOnly } from "@tanstack/react-router";
 import { ArrowUp, ArrowDown, Loader2 } from "lucide-react";
-import { ClientOnly } from "@tanstack/react-router";
 import { lazyRetry } from "@/lib/lazy-retry";
 import { getSkObservations } from "@/lib/observations.functions";
 
@@ -34,6 +33,10 @@ export default function HomeTemperatureMap() {
   const max = sorted[0];
   const min = sorted[sorted.length - 1];
 
+  const sourceNote = max?.source === "SHMÚ"
+    ? "Zdroj: SHMÚ open data — automatické meteostanice, reálne namerané hodnoty."
+    : "Zdroj: letiskové meteostanice (METAR) — záložný zdroj reálnych meraní.";
+
   return (
     <section className="mx-auto w-full max-w-7xl px-4 py-6 sm:px-6">
       <div className="mb-3 flex items-end justify-between gap-3">
@@ -58,57 +61,55 @@ export default function HomeTemperatureMap() {
           Údaje o teplote sa nepodarilo načítať.
         </div>
       ) : (
-        <div className="grid gap-4 lg:grid-cols-[1fr_280px]">
-          <ClientOnly
-            fallback={
-              <div className="flex aspect-[2/1] w-full items-center justify-center rounded-xl border border-border bg-card/40">
-                <Loader2 className="h-8 w-8 animate-spin text-primary" />
-              </div>
-            }
-          >
-            <Suspense
+        <>
+          <div className="grid gap-4 lg:grid-cols-[1fr_280px]">
+            <ClientOnly
               fallback={
                 <div className="flex aspect-[2/1] w-full items-center justify-center rounded-xl border border-border bg-card/40">
                   <Loader2 className="h-8 w-8 animate-spin text-primary" />
                 </div>
               }
             >
-              <TemperatureMap readings={readings} />
-            </Suspense>
-          </ClientOnly>
+              <Suspense
+                fallback={
+                  <div className="flex aspect-[2/1] w-full items-center justify-center rounded-xl border border-border bg-card/40">
+                    <Loader2 className="h-8 w-8 animate-spin text-primary" />
+                  </div>
+                }
+              >
+                <TemperatureMap readings={readings} />
+              </Suspense>
+            </ClientOnly>
 
-          <div className="flex flex-col gap-4">
-            <div className="flex flex-1 flex-col justify-between rounded-xl border border-border bg-card p-5">
-              <div className="flex items-center gap-2 text-xs font-medium uppercase tracking-wider text-muted-foreground">
-                <ArrowUp className="h-4 w-4 text-orange-400" />
-                Najvyššia teplota
+            <div className="flex flex-col gap-4">
+              <div className="flex flex-1 flex-col justify-between rounded-xl border border-border bg-card p-5">
+                <div className="flex items-center gap-2 text-xs font-medium uppercase tracking-wider text-muted-foreground">
+                  <ArrowUp className="h-4 w-4 text-orange-400" />
+                  Najvyššia teplota
+                </div>
+                <div>
+                  <p className="mt-2 text-4xl font-extrabold text-orange-400">{max.temp.toFixed(1)}°C</p>
+                  <p className="text-sm text-muted-foreground">{max.name}</p>
+                </div>
+                <p className="text-[11px] text-muted-foreground">meranie o {hhmm(max.obsTime)}</p>
               </div>
-              <div>
-                <p className="mt-2 text-4xl font-extrabold text-orange-400">{max.temp.toFixed(1)}°C</p>
-                <p className="text-sm text-muted-foreground">{max.name}</p>
-              </div>
-              <p className="text-[11px] text-muted-foreground">meranie o {hhmm(max.obsTime)}</p>
-            </div>
 
-            <div className="flex flex-1 flex-col justify-between rounded-xl border border-border bg-card p-5">
-              <div className="flex items-center gap-2 text-xs font-medium uppercase tracking-wider text-muted-foreground">
-                <ArrowDown className="h-4 w-4 text-sky-400" />
-                Najnižšia teplota
+              <div className="flex flex-1 flex-col justify-between rounded-xl border border-border bg-card p-5">
+                <div className="flex items-center gap-2 text-xs font-medium uppercase tracking-wider text-muted-foreground">
+                  <ArrowDown className="h-4 w-4 text-sky-400" />
+                  Najnižšia teplota
+                </div>
+                <div>
+                  <p className="mt-2 text-4xl font-extrabold text-sky-400">{min.temp.toFixed(1)}°C</p>
+                  <p className="text-sm text-muted-foreground">{min.name}</p>
+                </div>
+                <p className="text-[11px] text-muted-foreground">meranie o {hhmm(min.obsTime)}</p>
               </div>
-              <div>
-                <p className="mt-2 text-4xl font-extrabold text-sky-400">{min.temp.toFixed(1)}°C</p>
-                <p className="text-sm text-muted-foreground">{min.name}</p>
-              </div>
-              <p className="text-[11px] text-muted-foreground">meranie o {hhmm(min.obsTime)}</p>
             </div>
           </div>
-        </div>
+          <p className="mt-2 text-[11px] text-muted-foreground">{sourceNote}</p>
+        </>
       )}
-      <p className="mt-2 text-[11px] text-muted-foreground">
-        {max.source === "SHMÚ"
-          ? "Zdroj: SHMÚ open data — automatické meteostanice, reálne namerané hodnoty."
-          : "Zdroj: letiskové meteostanice (METAR) — záložný zdroj reálnych meraní."}
-      </p>
     </section>
   );
 }
