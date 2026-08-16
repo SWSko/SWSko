@@ -1,6 +1,7 @@
 import type { Feature, FeatureCollection, Position } from "geojson";
 import type { Report } from "@/lib/reports.functions";
 import { javBreakdown, styleForJav } from "@/lib/jav-style";
+import { radiusKmForJav } from "@/lib/report-extent";
 import logoAsset from "@/assets/logo.png.asset.json";
 import cloudBg from "@/assets/cloud-bg.jpg";
 
