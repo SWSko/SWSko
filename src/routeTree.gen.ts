@@ -49,6 +49,7 @@ import { Route as ApiPublicMigrateUsersRouteImport } from './routes/api/public/m
 import { Route as ApiPublicLegacyLoginRouteImport } from './routes/api/public/legacy-login'
 import { Route as AuthenticatedAdminSuhrnRouteImport } from './routes/_authenticated/admin.suhrn'
 import { Route as AuthenticatedAdminStatistikyRouteImport } from './routes/_authenticated/admin.statistiky'
+import { Route as AuthenticatedAdminRadarTuningRouteImport } from './routes/_authenticated/admin.radar-tuning'
 import { Route as AuthenticatedAdminFlashRouteImport } from './routes/_authenticated/admin.flash'
 import { Route as AuthenticatedAdminPredpovedeIndexRouteImport } from './routes/_authenticated/admin.predpovede.index'
 import { Route as AuthenticatedAdminEncyklopediaIndexRouteImport } from './routes/_authenticated/admin.encyklopedia.index'
@@ -270,6 +271,12 @@ const AuthenticatedAdminStatistikyRoute =
     path: '/statistiky',
     getParentRoute: () => AuthenticatedAdminRoute,
   } as any)
+const AuthenticatedAdminRadarTuningRoute =
+  AuthenticatedAdminRadarTuningRouteImport.update({
+    id: '/radar-tuning',
+    path: '/radar-tuning',
+    getParentRoute: () => AuthenticatedAdminRoute,
+  } as any)
 const AuthenticatedAdminFlashRoute = AuthenticatedAdminFlashRouteImport.update({
   id: '/flash',
   path: '/flash',
@@ -423,6 +430,7 @@ export interface FileRoutesByFullPath {
   '/encyklopedia/': typeof EncyklopediaIndexRoute
   '/predpovede/': typeof PredpovedeIndexRoute
   '/admin/flash': typeof AuthenticatedAdminFlashRoute
+  '/admin/radar-tuning': typeof AuthenticatedAdminRadarTuningRoute
   '/admin/statistiky': typeof AuthenticatedAdminStatistikyRoute
   '/admin/suhrn': typeof AuthenticatedAdminSuhrnRoute
   '/api/public/legacy-login': typeof ApiPublicLegacyLoginRoute
@@ -479,6 +487,7 @@ export interface FileRoutesByTo {
   '/encyklopedia': typeof EncyklopediaIndexRoute
   '/predpovede': typeof PredpovedeIndexRoute
   '/admin/flash': typeof AuthenticatedAdminFlashRoute
+  '/admin/radar-tuning': typeof AuthenticatedAdminRadarTuningRoute
   '/admin/statistiky': typeof AuthenticatedAdminStatistikyRoute
   '/admin/suhrn': typeof AuthenticatedAdminSuhrnRoute
   '/api/public/legacy-login': typeof ApiPublicLegacyLoginRoute
@@ -542,6 +551,7 @@ export interface FileRoutesById {
   '/encyklopedia/': typeof EncyklopediaIndexRoute
   '/predpovede/': typeof PredpovedeIndexRoute
   '/_authenticated/admin/flash': typeof AuthenticatedAdminFlashRoute
+  '/_authenticated/admin/radar-tuning': typeof AuthenticatedAdminRadarTuningRoute
   '/_authenticated/admin/statistiky': typeof AuthenticatedAdminStatistikyRoute
   '/_authenticated/admin/suhrn': typeof AuthenticatedAdminSuhrnRoute
   '/api/public/legacy-login': typeof ApiPublicLegacyLoginRoute
@@ -605,6 +615,7 @@ export interface FileRouteTypes {
     | '/encyklopedia/'
     | '/predpovede/'
     | '/admin/flash'
+    | '/admin/radar-tuning'
     | '/admin/statistiky'
     | '/admin/suhrn'
     | '/api/public/legacy-login'
@@ -661,6 +672,7 @@ export interface FileRouteTypes {
     | '/encyklopedia'
     | '/predpovede'
     | '/admin/flash'
+    | '/admin/radar-tuning'
     | '/admin/statistiky'
     | '/admin/suhrn'
     | '/api/public/legacy-login'
@@ -723,6 +735,7 @@ export interface FileRouteTypes {
     | '/encyklopedia/'
     | '/predpovede/'
     | '/_authenticated/admin/flash'
+    | '/_authenticated/admin/radar-tuning'
     | '/_authenticated/admin/statistiky'
     | '/_authenticated/admin/suhrn'
     | '/api/public/legacy-login'
@@ -1075,6 +1088,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AuthenticatedAdminStatistikyRouteImport
       parentRoute: typeof AuthenticatedAdminRoute
     }
+    '/_authenticated/admin/radar-tuning': {
+      id: '/_authenticated/admin/radar-tuning'
+      path: '/radar-tuning'
+      fullPath: '/admin/radar-tuning'
+      preLoaderRoute: typeof AuthenticatedAdminRadarTuningRouteImport
+      parentRoute: typeof AuthenticatedAdminRoute
+    }
     '/_authenticated/admin/flash': {
       id: '/_authenticated/admin/flash'
       path: '/flash'
@@ -1220,6 +1240,7 @@ declare module '@tanstack/react-router' {
 
 interface AuthenticatedAdminRouteChildren {
   AuthenticatedAdminFlashRoute: typeof AuthenticatedAdminFlashRoute
+  AuthenticatedAdminRadarTuningRoute: typeof AuthenticatedAdminRadarTuningRoute
   AuthenticatedAdminStatistikyRoute: typeof AuthenticatedAdminStatistikyRoute
   AuthenticatedAdminSuhrnRoute: typeof AuthenticatedAdminSuhrnRoute
   AuthenticatedAdminIndexRoute: typeof AuthenticatedAdminIndexRoute
@@ -1233,6 +1254,7 @@ interface AuthenticatedAdminRouteChildren {
 
 const AuthenticatedAdminRouteChildren: AuthenticatedAdminRouteChildren = {
   AuthenticatedAdminFlashRoute: AuthenticatedAdminFlashRoute,
+  AuthenticatedAdminRadarTuningRoute: AuthenticatedAdminRadarTuningRoute,
   AuthenticatedAdminStatistikyRoute: AuthenticatedAdminStatistikyRoute,
   AuthenticatedAdminSuhrnRoute: AuthenticatedAdminSuhrnRoute,
   AuthenticatedAdminIndexRoute: AuthenticatedAdminIndexRoute,

@@ -6,7 +6,9 @@ import {
   BookOpenIcon,
   BarChart3Icon,
   CalendarSyncIcon,
+  RadarIcon,
 } from "lucide-react";
+
 
 export const Route = createFileRoute("/_authenticated/admin/")({
   component: AdminHome,
