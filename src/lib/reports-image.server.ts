@@ -5,6 +5,7 @@
 import type { Feature, FeatureCollection, Position } from "geojson";
 import { svgToPng } from "@/lib/svg-render.server";
 import { styleForJav } from "@/lib/jav-style";
+import { radiusKmForJav, FALLBACK_RADIUS_KM } from "@/lib/report-extent";
 import logoAsset from "@/assets/logo.png.asset.json";
 
 const W = 1200;
@@ -19,8 +20,18 @@ export type OkresSummary = {
   gust: number | null;
 };
 
+/** konkrétne miesto hlásenia — kreslí sa presná plocha dosahu javu */
+export type ReportPoint = {
+  lat: number;
+  lon: number;
+  jav: string;
+  /** true, ak ide len o ťažisko okresu (hlásenie bez súradníc) */
+  approx?: boolean;
+};
+
 export type ReportsImageData = {
   okresy: OkresSummary[];
+  points?: ReportPoint[];
   reports: number;
   windowMinutes: number;
   generatedAt: string;
