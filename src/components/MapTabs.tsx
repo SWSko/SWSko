@@ -1,13 +1,6 @@
-import { Link } from "@tanstack/react-router";
-import { CloudRain, MapPin, Wind, Zap } from "lucide-react";
 import StaleDataNotice from "@/components/StaleDataNotice";
-
-const TABS = [
-  { to: "/zrazky", label: "Zrážky", icon: CloudRain },
-  { to: "/blesky", label: "Blesky", icon: Zap },
-  { to: "/vietor", label: "Vietor", icon: Wind },
-  { to: "/hlasenia", label: "Hlásenia", icon: MapPin },
-] as const;
+import { Link } from "@tanstack/react-router";
+import { MAP_LINKS } from "@/components/layout/nav-config";
 
 /** Spoločný prepínač medzi mapami — rovnaké ovládanie na každej mapovej stránke. */
 export default function MapTabs() {
@@ -15,9 +8,9 @@ export default function MapTabs() {
     <>
     <nav
       aria-label="Prepínač máp"
-      className="mb-5 grid grid-cols-4 gap-1.5 rounded-xl border border-primary/25 bg-card/80 p-1.5 shadow-elegant backdrop-blur sm:flex sm:flex-wrap"
+      className="mb-5 grid grid-cols-5 gap-1.5 rounded-xl border border-primary/25 bg-card/80 p-1.5 shadow-elegant backdrop-blur sm:flex sm:flex-wrap"
     >
-      {TABS.map(({ to, label, icon: Icon }) => (
+      {MAP_LINKS.map(({ to, label, icon: Icon }) => (
         <Link
           key={to}
           to={to}
