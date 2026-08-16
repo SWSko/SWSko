@@ -4,20 +4,22 @@
  */
 import { cellSizeKm, type PrecipGrid, type PrecipLevel } from "@/lib/precip-field";
 
+const KM_PER_DEG_LAT = 111.32;
+const BUFFER_KM = 2;
 /** minimálny počet buniek mriežky nad SR, aby sme oblasť zobrazili */
-const MIN_CELLS = 30;
+const MIN_CELLS = 70;
 /** minimálna plocha oblasti (km²) – menšie sú spravidla radarový šum */
-const MIN_AREA_KM2 = 200;
+const MIN_AREA_KM2 = 450;
 /** silný dážď potrebuje väčšiu súvislú plochu aj jadro */
-const MIN_AREA_STRONG_KM2 = 500;
+const MIN_AREA_STRONG_KM2 = 800;
 
 export type PrecipCell = {
   id: string;
   center: [number, number];
-  /** presné obrysy oblasti so zrážkami (viac prstencov, kopírujú tvar echa) */
-  rings: [number, number][][];
-  /** obrysy jadra (silný dážď), ak existuje */
-  coreRings: [number, number][][];
+  /** obrys oblasti so zrážkami */
+  hull: [number, number][];
+  /** obrys jadra (silný dážď), ak existuje */
+  coreHull: [number, number][];
   maxLevel: PrecipLevel;
   areaKm2: number;
   bearing: number | null;
