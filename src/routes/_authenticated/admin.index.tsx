@@ -55,7 +55,14 @@ const SECTIONS = [
     desc: "Top články a počty prečítaní podľa sekcií a obdobia",
     icon: BarChart3Icon,
   },
+  {
+    to: "/admin/radar-tuning",
+    label: "Doladenie radaru",
+    desc: "Live nastavenie prahov zobrazenia zrážok",
+    icon: RadarIcon,
+  },
 ] as const;
+
 
 
 function AdminHome() {
