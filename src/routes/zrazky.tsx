@@ -1,11 +1,12 @@
 import { createFileRoute, useLocation } from "@tanstack/react-router";
-import { lazy, Suspense } from "react";
+import { Suspense } from "react";
+import { lazyRetry } from "@/lib/lazy-retry";
 import { CloudRain, Loader2 } from "lucide-react";
 import { usePageView } from "@/components/ViewCounter";
 import MapTabs from "@/components/MapTabs";
 import ShareButtons from "@/components/ShareButtons";
 
-const PrecipMap = lazy(() => import("@/components/PrecipMap"));
+const PrecipMap = lazyRetry(() => import("@/components/PrecipMap"));
 
 export const Route = createFileRoute("/zrazky")({
   ssr: false,

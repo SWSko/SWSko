@@ -2,6 +2,7 @@ import { useState } from "react";
 import { Loader2Icon, UploadIcon, XIcon } from "lucide-react";
 import { Label } from "@/components/ui/label";
 import { supabase } from "@/integrations/supabase/client";
+import { compressImage } from "@/lib/image-compress";
 
 type Props = {
   value: string;
@@ -25,11 +26,12 @@ export function ImageUpload({
   const [error, setError] = useState<string | null>(null);
 
   async function handleFileChange(e: React.ChangeEvent<HTMLInputElement>) {
-    const file = e.target.files?.[0];
-    if (!file) return;
+    const original = e.target.files?.[0];
+    if (!original) return;
     setUploading(true);
     setError(null);
     try {
+      const file = await compressImage(original);
       const ext = file.name.split(".").pop() ?? "jpg";
       const path = `${folder ? `${folder}/` : ""}${crypto.randomUUID()}.${ext}`;
       const { error: upErr } = await supabase.storage

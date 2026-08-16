@@ -1,7 +1,8 @@
 import { createFileRoute, ClientOnly } from "@tanstack/react-router";
 import { useServerFn } from "@tanstack/react-start";
 import { useSuspenseQuery, useQuery, useQueryClient, queryOptions } from "@tanstack/react-query";
-import { lazy, Suspense, useEffect, useMemo, useRef, useState } from "react";
+import { Suspense, useEffect, useMemo, useRef, useState } from "react";
+import { lazyRetry } from "@/lib/lazy-retry";
 import {
   listReports,
   listReportsByOkres,
@@ -34,8 +35,8 @@ import MapTimeline from "@/components/MapTimeline";
 import ShareButtons from "@/components/ShareButtons";
 import { useLocation } from "@tanstack/react-router";
 
-const ReportsMap = lazy(() => import("@/components/ReportsMap"));
-const ReportsImageExport = lazy(() => import("@/components/ReportsImageExport"));
+const ReportsMap = lazyRetry(() => import("@/components/ReportsMap"));
+const ReportsImageExport = lazyRetry(() => import("@/components/ReportsImageExport"));
 
 const reportsQuery = (fetcher: () => Promise<Report[]>) =>
   queryOptions({ queryKey: ["reports", "list"], queryFn: fetcher });

@@ -1,11 +1,12 @@
 import { createFileRoute, useLocation } from "@tanstack/react-router";
-import { lazy, Suspense } from "react";
+import { Suspense } from "react";
+import { lazyRetry } from "@/lib/lazy-retry";
 import { Zap, Loader2 } from "lucide-react";
 import { usePageView } from "@/components/ViewCounter";
 import MapTabs from "@/components/MapTabs";
 import ShareButtons from "@/components/ShareButtons";
 
-const LightningMap = lazy(() => import("@/components/LightningMap"));
+const LightningMap = lazyRetry(() => import("@/components/LightningMap"));
 
 export const Route = createFileRoute("/blesky")({
   ssr: false,
