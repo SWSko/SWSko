@@ -222,9 +222,9 @@ export default function PrecipMap() {
             const color = PRECIP_LEVELS[cell.maxLevel].color;
             return (
               <Fragment key={cell.id}>
-                {cell.hull.length >= 3 ? (
+                {cell.rings.length ? (
                   <MapPolygon
-                    positions={cell.hull}
+                    positions={cell.rings}
                     pathOptions={{
                       color,
                       weight: 2,
@@ -243,9 +243,9 @@ export default function PrecipMap() {
                     </Tooltip>
                   </MapPolygon>
                 ) : null}
-                {cell.coreHull.length >= 3 ? (
+                {cell.coreRings.length ? (
                   <MapPolygon
-                    positions={cell.coreHull}
+                    positions={cell.coreRings}
                     pathOptions={{
                       color: PRECIP_LEVELS[2].color,
                       weight: 1.5,
