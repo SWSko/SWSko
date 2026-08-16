@@ -135,7 +135,13 @@ async function fetchPrecipGridServer(): Promise<ServerGrid | null> {
 export async function detectPrecip(
   supabaseAdmin: AdminClient,
   origin: string,
-): Promise<{ samples: number; okresy: number; alerts: number; cleared: number }> {
+): Promise<{
+  samples: number;
+  okresy: number;
+  alerts: number;
+  cleared: number;
+  radarOutage?: boolean;
+}> {
   const grid = await fetchPrecipGridServer();
   if (!grid) {
     // výpadok radaru – existujúce hlásenia nemažeme, nech vypršia štandardne
@@ -189,8 +195,11 @@ export async function detectPrecip(
 
   const hits = [...tally.entries()].filter(([, v]) => v.count >= MIN_OKRES_CELLS);
   const raining = new Set(hits.map(([okres]) => okres));
-  const cleared = await clearStaleRain(supabaseAdmin, raining);
-  if (!hits.length) return { samples: wetCells, okresy: 0, alerts: 0, cleared };
+  // prázdna mriežka po nedávnom nenulovom behu = pravdepodobný výpadok dlaždíc,
+  // vtedy hlásenia nemažeme
+  const outage = grid.levels.every((v) => v === 0) && (await hadRecentRadarData(supabaseAdmin));
+  const cleared = outage ? 0 : await clearStaleRain(supabaseAdmin, raining);
+  if (!hits.length) return { samples: wetCells, okresy: 0, alerts: 0, cleared, radarOutage: outage };
 
   const cooldownSince = new Date(Date.now() - RAIN_COOLDOWN_MS).toISOString();
   const { data: existing } = await supabaseAdmin
@@ -238,6 +247,18 @@ export async function detectPrecip(
 
 /** minimálny vek automatického hlásenia, kým ho smieme zmazať (aby nebliklo) */
 const CLEAR_GRACE_MS = 5 * 60 * 1000;
+
+/** Mal predchádzajúci beh radarové dáta? (rozlíši výpadok od naozaj suchého počasia) */
+async function hadRecentRadarData(supabaseAdmin: AdminClient): Promise<boolean> {
+  const { data } = await supabaseAdmin
+    .from("job_runs")
+    .select("detail")
+    .eq("job", "precip-poll")
+    .order("created_at", { ascending: false })
+    .limit(1);
+  const detail = (data?.[0]?.detail ?? null) as { samples?: number } | null;
+  return (detail?.samples ?? 0) > 0;
+}
 
 /**
  * Zmaže automatické hlásenia o daždi v okresoch, kde radar už zrážky nevidí,
