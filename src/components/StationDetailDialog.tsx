@@ -9,6 +9,8 @@ import {
   DialogTitle,
 } from "@/components/ui/dialog";
 import StationRecords from "@/components/StationRecords";
+import TempTrend from "@/components/TempTrend";
+import { useStationTrends } from "@/hooks/useStationTrends";
 import type { StationReading } from "@/lib/station-types";
 
 const StationHistoryChart = lazyRetry(() => import("@/components/StationHistoryChart"));
@@ -42,8 +44,10 @@ export default function StationDetailDialog({
   isFavorite: boolean;
   onToggleFavorite: () => void;
 }) {
+  const trends = useStationTrends();
   if (!reading) return null;
   const r = reading;
+  const trend = trends[r.id];
 
   const metrics: Array<[string, string]> = [["Teplota", `${r.temp.toFixed(1)} °C`]];
   if (r.humidity != null) metrics.push(["Vlhkosť", `${r.humidity.toFixed(0)} %`]);
@@ -95,7 +99,10 @@ export default function StationDetailDialog({
         </DialogHeader>
 
         <section>
-          <h3 className="mb-2 text-sm font-semibold">Aktuálne hodnoty</h3>
+          <div className="mb-2 flex flex-wrap items-center justify-between gap-2">
+            <h3 className="text-sm font-semibold">Aktuálne hodnoty</h3>
+            <TempTrend delta={trend} withLabel />
+          </div>
           <div className="grid grid-cols-2 gap-2 sm:grid-cols-3">
             {metrics.map(([l, v]) => (
               <Metric key={l} label={l} value={v} />

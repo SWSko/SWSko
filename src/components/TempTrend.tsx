@@ -1,0 +1,39 @@
+import { ArrowDownRight, ArrowUpRight, Minus } from "lucide-react";
+
+/** Prah, pod ktorým zmenu považujeme za šum senzora. */
+const FLAT = 0.3;
+
+/**
+ * Zmena teploty za poslednú hodinu — šípka, hodnota a farba.
+ * Ak dáta chýbajú, nezobrazí sa nič.
+ */
+export default function TempTrend({
+  delta,
+  withLabel = false,
+  className = "",
+}: {
+  delta: number | undefined | null;
+  withLabel?: boolean;
+  className?: string;
+}) {
+  if (delta == null || !Number.isFinite(delta)) return null;
+
+  const flat = Math.abs(delta) < FLAT;
+  const up = delta > 0;
+  const color = flat ? "text-muted-foreground" : up ? "text-orange-400" : "text-sky-400";
+  const Icon = flat ? Minus : up ? ArrowUpRight : ArrowDownRight;
+  const value = flat
+    ? "bez zmeny"
+    : `${up ? "+" : "−"}${Math.abs(delta).toFixed(1)} °C`;
+
+  return (
+    <span
+      className={`inline-flex items-center gap-0.5 text-xs font-medium ${color} ${className}`}
+      title={`Zmena teploty za poslednú hodinu: ${value}`}
+    >
+      <Icon className="h-3.5 w-3.5" aria-hidden />
+      {value}
+      {withLabel ? <span className="text-muted-foreground"> za hodinu</span> : null}
+    </span>
+  );
+}

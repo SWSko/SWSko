@@ -1,6 +1,8 @@
 import { Star } from "lucide-react";
 import { lazyRetry } from "@/lib/lazy-retry";
 import { Suspense, useState } from "react";
+import TempTrend from "@/components/TempTrend";
+import { useStationTrends } from "@/hooks/useStationTrends";
 import type { StationReading } from "@/lib/observations.functions";
 
 const StationHistoryChart = lazyRetry(() => import("@/components/StationHistoryChart"));
@@ -29,6 +31,8 @@ export default function StationDetailCard({
   onToggle: () => void;
 }) {
   const [showChart, setShowChart] = useState(false);
+  const trends = useStationTrends();
+  const trend = trends[r.id];
   const metrics: Array<[string, string]> = [];
   if (r.humidity != null) metrics.push(["Vlhkosť", `${r.humidity.toFixed(0)} %`]);
   if (r.wind != null)
@@ -52,6 +56,7 @@ export default function StationDetailCard({
         <div>
           <h3 className="text-sm font-semibold text-foreground">{r.name}</h3>
           <p className="text-xs text-muted-foreground">{r.source}</p>
+          <TempTrend delta={trend} withLabel className="mt-0.5" />
         </div>
         <div className="flex items-center gap-2">
           <span className="text-lg font-bold text-foreground">{r.temp.toFixed(1)}°C</span>

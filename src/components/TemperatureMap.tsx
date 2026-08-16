@@ -10,6 +10,8 @@ import {
 import L from "leaflet";
 import "leaflet/dist/leaflet.css";
 import { DISTRICT_BASE_STYLE } from "@/lib/geo-utils";
+import TempTrend from "@/components/TempTrend";
+import { useStationTrends } from "@/hooks/useStationTrends";
 import type { FeatureCollection } from "geojson";
 import type { StationReading } from "@/lib/station-types";
 import { Loader2 } from "lucide-react";
@@ -101,6 +103,8 @@ export default function TemperatureMap({ readings }: { readings: StationReading[
     return thinStations(coords, limit as number);
   }, [readings, zoom]);
 
+  const trends = useStationTrends();
+
   return (
     <div
       ref={wrapperRef}
@@ -154,6 +158,9 @@ export default function TemperatureMap({ readings }: { readings: StationReading[
                     style={{ color: tempColor(r.temp) }}
                   >
                     {r.temp.toFixed(1)}°C
+                  </span>
+                  <span className="mt-0.5 block">
+                    <TempTrend delta={trends[r.id]} withLabel />
                   </span>
                 </div>
               </Popup>
