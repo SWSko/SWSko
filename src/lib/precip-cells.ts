@@ -4,8 +4,6 @@
  */
 import { cellSizeKm, type PrecipGrid, type PrecipLevel } from "@/lib/precip-field";
 
-const KM_PER_DEG_LAT = 111.32;
-const BUFFER_KM = 2;
 /** minimálny počet buniek mriežky nad SR, aby sme oblasť zobrazili */
 const MIN_CELLS = 30;
 /** minimálna plocha oblasti (km²) – menšie sú spravidla radarový šum */
@@ -16,10 +14,10 @@ const MIN_AREA_STRONG_KM2 = 500;
 export type PrecipCell = {
   id: string;
   center: [number, number];
-  /** obrys oblasti so zrážkami */
-  hull: [number, number][];
-  /** obrys jadra (silný dážď), ak existuje */
-  coreHull: [number, number][];
+  /** presné obrysy oblasti so zrážkami (viac prstencov, kopírujú tvar echa) */
+  rings: [number, number][][];
+  /** obrysy jadra (silný dážď), ak existuje */
+  coreRings: [number, number][][];
   maxLevel: PrecipLevel;
   areaKm2: number;
   bearing: number | null;
@@ -28,48 +26,69 @@ export type PrecipCell = {
   points: [number, number][];
 };
 
-function kmPerDegLon(lat: number): number {
-  return KM_PER_DEG_LAT * Math.cos((lat * Math.PI) / 180);
-}
-
-function convexHull(points: [number, number][]): [number, number][] {
-  if (points.length < 3) return points;
-  const pts = [...points].sort((p, q) => (p[0] === q[0] ? p[1] - q[1] : p[0] - q[0]));
-  const cross = (o: [number, number], a: [number, number], b: [number, number]) =>
-    (a[0] - o[0]) * (b[1] - o[1]) - (a[1] - o[1]) * (b[0] - o[0]);
-  const lower: [number, number][] = [];
-  for (const p of pts) {
-    while (lower.length >= 2 && cross(lower[lower.length - 2], lower[lower.length - 1], p) <= 0)
-      lower.pop();
-    lower.push(p);
+/**
+ * Presný obrys množiny mriežkových buniek – obchádza hranu masky,
+ * takže plocha zodpovedá skutočnému echu (bez vypĺňania medzier ako pri konvexnom obale).
+ */
+function ringsOf(
+  indices: number[],
+  cols: number,
+  latOf: (row: number) => number,
+  lonOf: (col: number) => number,
+): [number, number][][] {
+  if (indices.length < 2) return [];
+  const set = new Set(indices);
+  const key = (x: number, y: number) => `${x},${y}`;
+  const edges = new Map<string, [number, number][]>();
+  const push = (a: [number, number], b: [number, number]) => {
+    const k = key(a[0], a[1]);
+    const list = edges.get(k);
+    if (list) list.push(b);
+    else edges.set(k, [b]);
+  };
+  for (const idx of set) {
+    const x = idx % cols;
+    const y = (idx - x) / cols;
+    if (!set.has(idx - cols) || y === 0) push([x, y], [x + 1, y]);
+    if (!set.has(idx + 1) || x === cols - 1) push([x + 1, y], [x + 1, y + 1]);
+    if (!set.has(idx + cols)) push([x + 1, y + 1], [x, y + 1]);
+    if (!set.has(idx - 1) || x === 0) push([x, y + 1], [x, y]);
   }
-  const upper: [number, number][] = [];
-  for (let i = pts.length - 1; i >= 0; i--) {
-    const p = pts[i];
-    while (upper.length >= 2 && cross(upper[upper.length - 2], upper[upper.length - 1], p) <= 0)
-      upper.pop();
-    upper.push(p);
-  }
-  lower.pop();
-  upper.pop();
-  return [...lower, ...upper];
-}
 
-/** Konvexný obal zo zoznamu [lat, lon] bodov s malou rezervou. */
-function hullOf(latlons: [number, number][], buffer = BUFFER_KM): [number, number][] {
-  if (latlons.length < 3) return [];
-  const lat0 = latlons.reduce((s, p) => s + p[0], 0) / latlons.length;
-  const lon0 = latlons.reduce((s, p) => s + p[1], 0) / latlons.length;
-  const kx = kmPerDegLon(lat0);
-  const planar = latlons.map(
-    ([lat, lon]): [number, number] => [(lon - lon0) * kx, (lat - lat0) * KM_PER_DEG_LAT],
-  );
-  const hull = convexHull(planar);
-  if (hull.length < 3) return [];
-  return hull.map(([x, y]) => {
-    const len = Math.hypot(x, y) || 1;
-    return [lat0 + (y + (y / len) * buffer) / KM_PER_DEG_LAT, lon0 + (x + (x / len) * buffer) / kx];
-  });
+  const rings: [number, number][][] = [];
+  while (edges.size) {
+    const startKey = edges.keys().next().value as string;
+    const [sx, sy] = startKey.split(",").map(Number);
+    let cur: [number, number] = [sx, sy];
+    const path: [number, number][] = [];
+    let guard = 0;
+    while (guard++ < 200000) {
+      const k = key(cur[0], cur[1]);
+      const list = edges.get(k);
+      if (!list || !list.length) break;
+      const next = list.pop() as [number, number];
+      if (!list.length) edges.delete(k);
+      path.push(cur);
+      cur = next;
+      if (cur[0] === sx && cur[1] === sy) break;
+    }
+    if (path.length < 4) continue;
+    // odstráň kolineárne body (dlhé rovné úseky)
+    const simple: [number, number][] = [];
+    for (let i = 0; i < path.length; i++) {
+      const p = path[(i - 1 + path.length) % path.length];
+      const c = path[i];
+      const n = path[(i + 1) % path.length];
+      const collinear = (c[0] - p[0]) * (n[1] - c[1]) === (c[1] - p[1]) * (n[0] - c[0]);
+      if (!collinear) simple.push(c);
+    }
+    const ring = (simple.length >= 3 ? simple : path).map(
+      ([x, y]): [number, number] => [latOf(y - 0.5), lonOf(x - 0.5)],
+    );
+    if (ring.length >= 3) rings.push(ring);
+  }
+  // najväčšie prstence najprv, drobné dierky ignoruj
+  return rings.sort((a, b) => b.length - a.length).slice(0, 40);
 }
 
 export type OkresPrecip = { name: string; maxLevel: PrecipLevel; cells: number };
@@ -159,7 +178,7 @@ export function analyzePrecip(
     }
 
     // len body nad územím SR (podľa okresov)
-    const inside: { lat: number; lon: number; level: number; okres: string }[] = [];
+    const inside: { lat: number; lon: number; level: number; okres: string; idx: number }[] = [];
     for (const idx of members) {
       const cx = idx % cols;
       const cy = (idx - cx) / cols;
@@ -167,7 +186,7 @@ export function analyzePrecip(
       const lon = grid.lonOf(cx);
       const okres = resolveOkres(lat, lon);
       if (!okres) continue;
-      inside.push({ lat, lon, level: levels[idx], okres });
+      inside.push({ lat, lon, level: levels[idx], okres, idx });
     }
     if (inside.length < MIN_CELLS) continue;
 
@@ -191,10 +210,8 @@ export function analyzePrecip(
     wetInSk += inside.length;
 
     const latlons = inside.map((p): [number, number] => [p.lat, p.lon]);
-    const core =
-      maxLvl0 === 2
-        ? inside.filter((p) => p.level === 2).map((p): [number, number] => [p.lat, p.lon])
-        : [];
+    const insideIdx = inside.map((p) => p.idx);
+    const coreIdx = maxLvl0 === 2 ? inside.filter((p) => p.level === 2).map((p) => p.idx) : [];
     const centerLat = latlons.reduce((s, p) => s + p[0], 0) / latlons.length;
     const centerLon = latlons.reduce((s, p) => s + p[1], 0) / latlons.length;
     const size = cellSizeKm(centerLat);
@@ -209,8 +226,8 @@ export function analyzePrecip(
     cells.push({
       id: `precip-${start}-${inside.length}`,
       center: [centerLat, centerLon],
-      hull: hullOf(latlons),
-      coreHull: core.length >= 4 ? hullOf(core, 1) : [],
+      rings: ringsOf(insideIdx, cols, grid.latOf, grid.lonOf),
+      coreRings: coreIdx.length >= 4 ? ringsOf(coreIdx, cols, grid.latOf, grid.lonOf) : [],
       maxLevel,
       areaKm2: Math.round(inside.length * size.w * size.h),
       bearing: null,
