@@ -588,18 +588,31 @@ export async function renderReportsImage(reports: Report[]): Promise<ReportImage
     ctx,
     geoRes,
     mapBox,
-    (name) => {
-      const list = reportsByOkresKey.get(normalize(name)) ?? [];
-      return list.length ? javBreakdown(list)[0].color : PALETTE.land;
-    },
-    {
-      stripes: (name) => {
-        const list = reportsByOkresKey.get(normalize(name)) ?? [];
-        const colors = javBreakdown(list).map((b) => b.color);
-        return colors.length > 1 ? colors.slice(1) : null;
-      },
-    },
+    // okresy sú len podklad — jav sa kreslí presnou plochou navrch
+    () => PALETTE.land,
   );
+
+  // plochy dosahu javov okolo miesta hlásenia
+  for (const r of reports) {
+    if (r.lat == null || r.lon == null) continue;
+    const lat = Number(r.lat);
+    const lon = Number(r.lon);
+    const [px, py] = project(lon, lat);
+    const [, py10] = project(lon, lat + 0.09); // ~10 km na sever
+    const pxPerKm = Math.abs(py10 - py) / 10;
+    const { color } = styleForJav(r.typ_javu);
+    ctx.save();
+    ctx.beginPath();
+    ctx.arc(px, py, Math.max(6, radiusKmForJav(r.typ_javu) * pxPerKm), 0, Math.PI * 2);
+    ctx.globalAlpha = 0.35;
+    ctx.fillStyle = color;
+    ctx.fill();
+    ctx.globalAlpha = 0.9;
+    ctx.lineWidth = 1.5;
+    ctx.strokeStyle = color;
+    ctx.stroke();
+    ctx.restore();
+  }
 
   // značky s presnou polohou
   for (const r of reports) {
