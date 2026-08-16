@@ -1,5 +1,5 @@
 import { useEffect, useMemo, useState } from "react";
-import { MapContainer, GeoJSON, Marker, useMap, useMapEvents } from "react-leaflet";
+import { MapContainer, GeoJSON, Marker, Circle, useMap, useMapEvents } from "react-leaflet";
 import L from "leaflet";
 import "leaflet/dist/leaflet.css";
 import markerIcon from "leaflet/dist/images/marker-icon.png";
@@ -8,6 +8,8 @@ import markerShadow from "leaflet/dist/images/marker-shadow.png";
 import type { Feature, FeatureCollection } from "geojson";
 import type { Report } from "@/lib/reports.functions";
 import { JAV_STYLE, javBreakdown, styleForJav } from "@/lib/jav-style";
+import { DISTRICT_BASE_STYLE } from "@/lib/geo-utils";
+import { radiusKmForJav, FALLBACK_RADIUS_KM, FALLBACK_OPACITY } from "@/lib/report-extent";
 import { useIsMobile } from "@/hooks/use-mobile";
 
 delete (L.Icon.Default.prototype as unknown as { _getIconUrl?: string })._getIconUrl;
@@ -25,8 +27,6 @@ function normalize(s: string): string {
     .replace(/\s+/g, " ")
     .trim();
 }
-
-const BASE_COLOR = "#334155";
 
 function hlaseniaWord(n: number): string {
   if (n === 1) return "hlásenie";
