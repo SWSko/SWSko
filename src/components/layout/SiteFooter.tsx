@@ -46,11 +46,6 @@ export default function SiteFooter() {
               </Link>
             </li>
             <li>
-              <Link to="/suhrny" className="hover:text-foreground">
-                Súhrny dňa
-              </Link>
-            </li>
-            <li>
               <Link to="/obloha" className="hover:text-foreground">
                 Astronómia
               </Link>
