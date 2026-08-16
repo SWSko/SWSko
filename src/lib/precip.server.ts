@@ -201,7 +201,7 @@ export async function detectPrecip(
   let alerts = 0;
   for (const [okres, v] of hits) {
     if (blocked.has(okres)) continue;
-    const heavy = v.heavy >= HEAVY_MIN_SAMPLES;
+    const heavy = v.heavy >= HEAVY_MIN_CELLS;
     const typ = heavy ? "Silný dážď" : "Dážď";
     const text = heavy
       ? `Radar zaznamenal intenzívne zrážky nad okresom ${okres}.`
@@ -230,7 +230,7 @@ export async function detectPrecip(
     alerts++;
   }
 
-  return { samples: samples.length, okresy: hits.length, alerts, cleared };
+  return { samples: wetCells, okresy: hits.length, alerts, cleared };
 }
 
 /** minimálny vek automatického hlásenia, kým ho smieme zmazať (aby nebliklo) */
