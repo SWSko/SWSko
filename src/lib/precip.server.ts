@@ -7,23 +7,29 @@ import type { SupabaseClient } from "@supabase/supabase-js";
 import { decode as decodePng } from "fast-png";
 import type { Database } from "@/integrations/supabase/types";
 import { loadDistricts, resolveOkres } from "./lightning.server";
-import { classifyPrecipPixel } from "./precip-field";
+import { classifyPrecipPixel, cellSizeKm } from "./precip-field";
+import {
+  erodeLevels,
+  forEachCluster,
+  robustLevel,
+  MIN_CELLS,
+  MIN_AREA_KM2,
+  MIN_AREA_STRONG_KM2,
+} from "./precip-clusters";
 
 type AdminClient = SupabaseClient<Database>;
 
 const ZOOM = 7;
 const TILE = 256;
-/** krok vzorkovania dlaždice v pixeloch */
-const STEP = 4;
+/** krok vzorkovania dlaždice v pixeloch – rovnaký ako na mape zrážok */
+const STEP = 3;
 const BBOX = { minLat: 47.5, maxLat: 49.8, minLon: 16.6, maxLon: 22.8 };
 /** jedno automatické hlásenie o daždi na okres za 45 minút */
 const RAIN_COOLDOWN_MS = 45 * 60 * 1000;
-/** minimálny počet vzoriek (level ≥ 1) nad okresom, aby sme dážď hlásili */
-const MIN_SAMPLES = 20;
-/** ignorujeme najslabšie echo (level 0) – maska, hmla, clutter */
-const MIN_LEVEL = 1;
-/** koľko vzoriek musí mať silný dážď (level 2), aby sme jav označili ako silný */
-const HEAVY_MIN_SAMPLES = 20;
+/** minimálny počet buniek súvislej oblasti nad okresom (~70 km²) */
+const MIN_OKRES_CELLS = 12;
+/** koľko buniek silného dažďa musí okres mať, aby sme jav označili ako silný */
+const HEAVY_MIN_CELLS = 12;
 
 function lonToPx(lon: number): number {
   return ((lon + 180) / 360) * TILE * 2 ** ZOOM;
