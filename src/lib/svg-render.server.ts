@@ -13,8 +13,6 @@ const WASM_FALLBACK_URL =
 
 let fonts: Promise<Uint8Array[]> | null = null;
 let wasm: Promise<void> | null = null;
-/** initResvg() sa v jednom prostredí smie zavolať len raz. */
-let wasmInitCalled = false;
 
 async function fetchWasm(url: string): Promise<ArrayBuffer> {
   const res = await fetch(url);
@@ -30,7 +28,12 @@ async function fetchWasm(url: string): Promise<ArrayBuffer> {
  */
 async function ensureWasm(origin?: string): Promise<void> {
   if (initResvg.ready) return;
-  if (wasmInitCalled && wasm) return wasm;
+  // Modul môže byť v jednom workeri načítaný vo viacerých bundloch. Stav
+  // knižnice je preto spoľahlivejší než vlastný príznak v tomto module.
+  if (initResvg.initialized) {
+    await initResvg.ensure();
+    return;
+  }
   if (!wasm) {
     const urls = [
       origin ? `${origin.replace(/\/$/, "")}/wasm/resvg.wasm` : null,
@@ -42,12 +45,19 @@ async function ensureWasm(origin?: string): Promise<void> {
         try {
           const bytes = await fetchWasm(url);
           if (initResvg.ready) return;
-          wasmInitCalled = true;
+          if (initResvg.initialized) {
+            await initResvg.ensure();
+            return;
+          }
           await initResvg(bytes);
           return;
         } catch (err) {
-          // Ak už bolo jadro inicializované, ber to ako úspech.
-          if (err instanceof Error && /already called/i.test(err.message)) return;
+          // Súbežný bundle mohol inicializáciu začať medzi kontrolou a volaním.
+          // Počkáme na jeho promise; nesmieme pokračovať skôr, než je WASM ready.
+          if (err instanceof Error && /already called/i.test(err.message)) {
+            await initResvg.ensure();
+            return;
+          }
           last = err;
         }
       }
@@ -58,8 +68,8 @@ async function ensureWasm(origin?: string): Promise<void> {
       );
     })();
     wasm.catch(() => {
-      // Reset len ak sa init nikdy nepodaril spustiť (napr. výpadok siete).
-      if (!wasmInitCalled) wasm = null;
+      // Výpadok siete dovolí ďalšiemu requestu skúsiť načítanie znova.
+      if (!initResvg.initialized) wasm = null;
     });
   }
   return wasm;
@@ -88,7 +98,9 @@ export async function svgToPng(
   origin?: string,
 ): Promise<Uint8Array> {
   const [fontBuffers] = await Promise.all([ensureFonts(), ensureWasm(origin)]);
-  const resvg = new Resvg(svg, {
+  // async() vždy počká na dokončenie initResvg; konštruktor priamo je pri
+  // súbežných requestoch náchylný na „Resvg is not yet ready“.
+  const resvg = await Resvg.async(svg, {
     fitTo: { mode: "width", value: width },
     font: { fontBuffers, defaultFontFamily: "Inter", loadSystemFonts: false },
   });
