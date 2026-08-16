@@ -1,0 +1,1 @@
+select cron.unschedule('daily-summary-article');
