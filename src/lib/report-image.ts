@@ -571,7 +571,7 @@ export async function renderReportsImage(reports: Report[]): Promise<ReportImage
   }`;
   drawTitle(
     ctx,
-    dominant ? dominant[0] : "Bez hlásení",
+    "Prehľad aktuálnych hlásení",
     `${totalLabel} za posledných 45 minút`,
     dominant ? styleForJav(dominant[0]).color : PALETTE.accent,
   );
