@@ -555,13 +555,10 @@ export async function renderReportsImage(reports: Report[]): Promise<ReportImage
 
   // agregácie
   const byType = new Map<string, number>();
-  const byOkres = new Map<string, { count: number; typ: string }>();
   const reportsByOkresKey = new Map<string, Report[]>();
   for (const r of reports) {
     byType.set(r.typ_javu, (byType.get(r.typ_javu) ?? 0) + 1);
     if (r.okres) {
-      const prev = byOkres.get(r.okres);
-      byOkres.set(r.okres, { count: (prev?.count ?? 0) + 1, typ: prev?.typ ?? r.typ_javu });
       const key = normalize(r.okres);
       const arr = reportsByOkresKey.get(key) ?? [];
       arr.push(r);
@@ -569,7 +566,6 @@ export async function renderReportsImage(reports: Report[]): Promise<ReportImage
     }
   }
   const typeList = [...byType.entries()].sort((a, b) => b[1] - a[1]);
-  const okresList = [...byOkres.entries()].sort((a, b) => b[1].count - a[1].count);
   const dominant = typeList[0];
 
   const totalLabel = `${reports.length} ${
