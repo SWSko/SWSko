@@ -687,35 +687,6 @@ export async function renderReportsImage(reports: Report[]): Promise<ReportImage
   const listH = H - 96 - listY;
   drawGlassPanel(ctx, listX, listY, listW, listH, 16);
 
-  const stripOkres = (s: string) => normalize(s).replace(/^okres\s+/, "");
-  const typeOrder = new Map(typeList.map(([typ], i) => [typ, i] as const));
-  type Entry = { label: string; color: string; typ: string };
-
-  const buildEntries = (list: Report[], withPlace: boolean): Entry[] => {
-    const seen = new Set<string>();
-    const out: Entry[] = [];
-    for (const r of list) {
-      if (!r.okres) continue;
-      const lok = (r.lokalita ?? "").trim();
-      const label =
-        withPlace && lok && stripOkres(lok) !== stripOkres(r.okres)
-          ? `${lok} (${r.okres})`
-          : r.okres;
-      const key = `${r.typ_javu}|${normalize(label)}`;
-      if (seen.has(key)) continue;
-      seen.add(key);
-      out.push({ label, color: styleForJav(r.typ_javu).color, typ: r.typ_javu });
-    }
-    return out.sort(
-      (a, b) =>
-        (typeOrder.get(a.typ) ?? 99) - (typeOrder.get(b.typ) ?? 99) ||
-        a.label.localeCompare(b.label, "sk"),
-    );
-  };
-
-  const autoEntries = buildEntries(reports.filter((r) => r.is_auto), false);
-  const userEntries = buildEntries(reports.filter((r) => !r.is_auto), true);
-
   const districtsY = listY + 24;
   drawSectionTitle(ctx, "Rozpis hlásení", listX + 24, districtsY);
   let cy = districtsY + 28;
