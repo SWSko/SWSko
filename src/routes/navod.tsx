@@ -337,7 +337,8 @@ const GUEST_FEATURES = [
   "Panel Astronómia dnes (Slnko, Mesiac, udalosti)",
   "Všetky mapy: radar, blesky, zrážky, vietor",
   "Aktuality, predpovede, SWSkopédia a vyhľadávanie",
-  "Čítanie diskusie",
+  "Čítanie diskusie a živého chatu",
+  "Odoslanie hlásenia aj bez registrácie (kratší text, bez notifikácie ostatným)",
   "Sťahovanie obrázkov máp pre Facebook a Instagram Story",
 ];
 
@@ -347,8 +348,9 @@ const USER_EXTRAS = [
   "Obľúbené mestá a nastavenie domovského okresu v profile",
   "Push notifikácie na telefón (búrky vo vašom aj susednom okrese)",
   "Zvonček s upozorneniami — flash news, predpovede, aktuality, hlásenia",
-  "Odosielanie vlastných hlásení o počasí",
-  "Písanie príspevkov a tém v diskusii",
+  "Hlásenia podpísané vaším menom, bez obmedzenia dĺžky textu",
+  "Písanie príspevkov a tém v diskusii aj v živom chate",
+  "Tiché hodiny — notifikácie vás v noci nezobudia",
 ];
 
 const ACCOUNT_BLOCKS = [
@@ -371,6 +373,7 @@ const ACCOUNT_BLOCKS = [
       "Push notifikácie na telefón povolíte priamo v profile (prehliadač sa opýta na povolenie).",
       "Vyberte si domovský okres — upozornenia na hlásenia a búrky vám prídu z vášho okresu aj zo susedných okresov.",
       "Prepínač „Búrky z celého Slovenska“ zapnete, ak chcete búrkové upozornenia z celej krajiny.",
+      "Tiché hodiny: nastavíte si čas (napr. 22:00 – 7:00), počas ktorého notifikácie nechodia. Výnimku pre nebezpečné javy si viete ponechať zapnutú.",
     ],
   },
   {
