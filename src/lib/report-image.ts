@@ -729,22 +729,8 @@ export async function renderReportsImage(reports: Report[]): Promise<ReportImage
     return w;
   };
 
-  // Zvolíme počet stĺpcov tak, aby sa všetky riadky pohodlne zmestili do panelu.
-  const titleSpace = 48;
-  const spacingBetween = 12;
-  const minCols = 3;
-  const maxCols = 5;
-  const totalAvailable = Math.max(0, limit - cy - titleSpace - spacingBetween);
-  let COLS = minCols;
-  for (let c = minCols; c <= maxCols; c++) {
-    const rows =
-      Math.ceil(autoEntries.length / c) + Math.ceil(userEntries.length / c);
-    const rowH = rows > 0 ? Math.floor(totalAvailable / rows) : 22;
-    if (rowH >= 18) {
-      COLS = c;
-      break;
-    }
-  }
+  // Vždy tri stĺpce — priestor sa rieši zmenšením mapy.
+  const totalAvailable = Math.max(0, limit - cy - 48 - 12);
   const COL_W = (listW - 56) / COLS;
 
   const drawGroup = (
@@ -787,18 +773,14 @@ export async function renderReportsImage(reports: Report[]): Promise<ReportImage
   };
 
   // Vypíšeme všetky hlásenia — výšku riadku prispôsobíme počtu záznamov.
-  const rowsAuto = Math.ceil(autoEntries.length / COLS);
-  const rowsUser = Math.ceil(userEntries.length / COLS);
   const totalRows = rowsAuto + rowsUser;
-  const ROW_H =
-    totalRows > 0
-      ? Math.max(16, Math.min(22, Math.floor(totalAvailable / totalRows)))
-      : 22;
-  const FONT_SIZE = Math.max(12, Math.min(17, ROW_H - 5));
+  const rowH =
+    totalRows > 0 ? Math.max(16, Math.min(ROW_H, Math.floor(totalAvailable / totalRows))) : ROW_H;
+  const FONT_SIZE = Math.max(12, Math.min(17, rowH - 5));
 
   let gy = cy;
-  gy = drawGroup("Automatické hlásenia (Okresy)", autoEntries, gy, ROW_H, FONT_SIZE);
-  drawGroup("Hlásenia používateľov", userEntries, gy, ROW_H, FONT_SIZE);
+  gy = drawGroup("Automatické hlásenia (Okresy)", autoEntries, gy, rowH, FONT_SIZE);
+  drawGroup("Hlásenia používateľov", userEntries, gy, rowH, FONT_SIZE);
 
   drawFooter(ctx, "Severe Weather Slovakia");
 
