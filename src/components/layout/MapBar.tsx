@@ -7,9 +7,9 @@ export default function MapBar() {
     <div className="border-t border-border/60 bg-card/40">
       <nav
         aria-label="Mapy"
-        className="mx-auto flex w-full max-w-[1600px] items-center gap-1 overflow-x-auto px-3 py-1.5 sm:px-6 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden"
+        className="relative mx-auto flex w-full max-w-[1600px] items-center gap-1 overflow-x-auto px-3 py-1.5 sm:px-6 lg:justify-center lg:overflow-visible [scrollbar-width:none] [&::-webkit-scrollbar]:hidden"
       >
-        <span className="mr-1 hidden shrink-0 text-[11px] font-semibold uppercase tracking-wider text-muted-foreground lg:inline">
+        <span className="mr-1 hidden shrink-0 text-[11px] font-semibold uppercase tracking-wider text-muted-foreground lg:inline lg:absolute lg:left-6 lg:top-1/2 lg:-translate-y-1/2">
           Mapy
         </span>
         {MAP_BAR_LINKS.map(({ to, label, icon: Icon }) => (
