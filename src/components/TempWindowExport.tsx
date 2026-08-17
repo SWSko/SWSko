@@ -12,7 +12,8 @@ import { Loader2, Moon, Sun } from "lucide-react";
 import { toast } from "sonner";
 import SocialDownloadButtons from "@/components/SocialDownloadButtons";
 import { getTempWindowExtremes } from "@/lib/temp-window.functions";
-import { renderTempWindowImage, tempWindowFilename } from "@/lib/temp-window-image";
+import { renderTempWindowImage, tempWindowFilename, type RenderTempWindowInput } from "@/lib/temp-window-image";
+import { renderTempWindowStoryImage } from "@/lib/temp-window-image-story";
 
 /** Admin export: nočné minimá (ráno) a denné maximá (večer) s dvoma zvýraznenými lokalitami. */
 export default function TempWindowExport() {
@@ -21,6 +22,7 @@ export default function TempWindowExport() {
   const [busy, setBusy] = useState<"night" | "day" | null>(null);
   const [open, setOpen] = useState(false);
   const [preview, setPreview] = useState<{ dataUrl: string; blob: Blob } | null>(null);
+  const [input, setInput] = useState<RenderTempWindowInput | null>(null);
 
   const generate = async (next: "night" | "day") => {
     setBusy(next);
@@ -31,6 +33,7 @@ export default function TempWindowExport() {
         return;
       }
       setMode(next);
+      setInput(data);
       setPreview(await renderTempWindowImage(data));
       setOpen(true);
     } catch (e) {
@@ -89,7 +92,11 @@ export default function TempWindowExport() {
             <Button variant="ghost" onClick={() => setOpen(false)}>
               Zavrieť
             </Button>
-            <SocialDownloadButtons preview={preview} filename={tempWindowFilename(mode)} />
+            <SocialDownloadButtons
+              preview={preview}
+              filename={tempWindowFilename(mode)}
+              renderStory={input ? () => renderTempWindowStoryImage(input) : undefined}
+            />
           </div>
         </DialogContent>
       </Dialog>
