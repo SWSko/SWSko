@@ -111,10 +111,10 @@ export async function renderLightningImage({
     ctx,
     48,
     y,
-    `${cells.length} ${
-      cells.length === 1
+    `${sortedCells.length} ${
+      sortedCells.length === 1
         ? "búrková bunka"
-        : cells.length >= 2 && cells.length <= 4
+        : sortedCells.length >= 2 && sortedCells.length <= 4
           ? "búrkové bunky"
           : "búrkových buniek"
     }`,
@@ -122,7 +122,7 @@ export async function renderLightningImage({
   );
   y += 92;
 
-  if (cells.length) {
+  if (sortedCells.length) {
     // Vypíšeme všetky bunky – rozvrhnutie sa prispôsobí ich počtu.
     const bottom = H - 96;
     const available = Math.max(60, bottom - y);
