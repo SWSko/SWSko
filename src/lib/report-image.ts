@@ -562,6 +562,47 @@ export async function renderReportsImage(reports: Report[]): Promise<ReportImage
   const typeList = [...byType.entries()].sort((a, b) => b[1] - a[1]);
   const dominant = typeList[0];
 
+  // rozpis pripravíme vopred — podľa počtu riadkov prispôsobíme výšku mapy
+  const stripOkres = (s: string) => normalize(s).replace(/^okres\s+/, "");
+  const typeOrder = new Map(typeList.map(([typ], i) => [typ, i] as const));
+  type Entry = { label: string; color: string; typ: string };
+
+  const buildEntries = (list: Report[], withPlace: boolean): Entry[] => {
+    const seen = new Set<string>();
+    const out: Entry[] = [];
+    for (const r of list) {
+      if (!r.okres) continue;
+      const lok = (r.lokalita ?? "").trim();
+      const label =
+        withPlace && lok && stripOkres(lok) !== stripOkres(r.okres)
+          ? `${lok} (${r.okres})`
+          : r.okres;
+      const key = `${r.typ_javu}|${normalize(label)}`;
+      if (seen.has(key)) continue;
+      seen.add(key);
+      out.push({ label, color: styleForJav(r.typ_javu).color, typ: r.typ_javu });
+    }
+    return out.sort(
+      (a, b) =>
+        (typeOrder.get(a.typ) ?? 99) - (typeOrder.get(b.typ) ?? 99) ||
+        a.label.localeCompare(b.label, "sk"),
+    );
+  };
+
+  const autoEntries = buildEntries(reports.filter((r) => r.is_auto), false);
+  const userEntries = buildEntries(reports.filter((r) => !r.is_auto), true);
+
+  const COLS = 3;
+  const ROW_H = 22;
+  const rowsAuto = Math.ceil(autoEntries.length / COLS);
+  const rowsUser = Math.ceil(userEntries.length / COLS);
+  // potrebná výška panelu: názov rozpisu + nadpisy skupín + riadky + rezervy
+  const neededListH =
+    28 +
+    (autoEntries.length ? 24 + rowsAuto * ROW_H + 10 : 0) +
+    (userEntries.length ? 24 + rowsUser * ROW_H + 10 : 0) +
+    38;
+
   const totalLabel = `${reports.length} ${
     reports.length === 1
       ? "hlásenie"
@@ -588,7 +629,13 @@ export async function renderReportsImage(reports: Report[]): Promise<ReportImage
   }
 
   // mapa – veľká, cez celú šírku
-  const mapBox = { x: 48, y: legendY + 56, w: W - 96, h: 560 };
+  const MAP_H_MAX = 560;
+  const MAP_H_MIN = 360;
+  const mapY = legendY + 56;
+  const availableForList = H - 96 - (mapY + MAP_H_MAX + 14);
+  const shrink = Math.max(0, neededListH - availableForList);
+  const mapH = Math.max(MAP_H_MIN, MAP_H_MAX - shrink);
+  const mapBox = { x: 48, y: mapY, w: W - 96, h: mapH };
   const project = await drawBaseMap(
     ctx,
     geoRes,
