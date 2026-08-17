@@ -32,8 +32,12 @@ export async function renderLightningImage({
   strikes,
   windowMinutes,
 }: LightningImageInput): Promise<ReportImageResult> {
+  const sortedCells = [...cells].sort(
+    (a, b) => new Intl.Collator("sk").compare(a.label ?? "", b.label ?? ""),
+  );
   const { canvas, ctx } = createCanvas();
   await drawAtmosphericBackground(ctx);
+
 
   const [logo, geo] = await Promise.all([
     loadImage(logoAsset.url),
@@ -43,7 +47,7 @@ export async function renderLightningImage({
   drawHeader(ctx, logo, "Búrkové bunky a smer pohybu");
   drawTitle(
     ctx,
-    cells.length ? "Búrky nad Slovenskom" : "Bez búrkovej aktivity",
+    sortedCells.length ? "Búrky nad Slovenskom" : "Bez búrkovej aktivity",
     `${strikes.length} výbojov za posledných ${windowMinutes} minút`,
     STORM,
   );
@@ -52,7 +56,7 @@ export async function renderLightningImage({
   const project = await drawBaseMap(ctx, geo, mapBox, () => PALETTE.land);
 
   // búrkové bunky
-  cells.forEach((cell, idx) => {
+  sortedCells.forEach((cell, idx) => {
     const pts = cell.hull.length >= 3 ? cell.hull : [];
     ctx.beginPath();
     if (pts.length) {
@@ -107,10 +111,10 @@ export async function renderLightningImage({
     ctx,
     48,
     y,
-    `${cells.length} ${
-      cells.length === 1
+    `${sortedCells.length} ${
+      sortedCells.length === 1
         ? "búrková bunka"
-        : cells.length >= 2 && cells.length <= 4
+        : sortedCells.length >= 2 && sortedCells.length <= 4
           ? "búrkové bunky"
           : "búrkových buniek"
     }`,
@@ -118,18 +122,18 @@ export async function renderLightningImage({
   );
   y += 92;
 
-  if (cells.length) {
+  if (sortedCells.length) {
     // Vypíšeme všetky bunky – rozvrhnutie sa prispôsobí ich počtu.
     const bottom = H - 96;
     const available = Math.max(60, bottom - y);
-    const cols = cells.length > 12 ? 3 : cells.length > 5 ? 2 : 1;
-    const rows = Math.ceil(cells.length / cols);
+    const cols = sortedCells.length > 12 ? 3 : sortedCells.length > 5 ? 2 : 1;
+    const rows = Math.ceil(sortedCells.length / cols);
     const rowH = Math.max(18, Math.min(34, available / rows));
     const fontSize = Math.max(12, Math.min(22, Math.round(rowH * 0.62)));
     const colW = (W - 96) / cols;
     ctx.font = `500 ${fontSize}px system-ui, -apple-system, Segoe UI, sans-serif`;
 
-    cells.forEach((cell, i) => {
+    sortedCells.forEach((cell, i) => {
       const col = Math.floor(i / rows);
       const row = i % rows;
       const x = 48 + col * colW;
