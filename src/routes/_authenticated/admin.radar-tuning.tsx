@@ -1,6 +1,9 @@
 import { createFileRoute, Link } from "@tanstack/react-router";
-import { Suspense, lazy } from "react";
+import { Suspense, lazy, useEffect, useState } from "react";
 import { ArrowLeftIcon, RadarIcon, Loader2 } from "lucide-react";
+import { Button } from "@/components/ui/button";
+import { toast } from "sonner";
+import { fetchRadarSource, saveRadarSource, type RadarSource } from "@/lib/site-settings";
 
 const RadarTuningPanel = lazy(() => import("@/components/RadarTuningPanel"));
 
@@ -39,6 +42,10 @@ function RadarTuningPage() {
           </p>
         </div>
       </header>
+
+      <div className="mt-6">
+        <RadarSourceSwitch />
+      </div>
 
       <div className="mt-6">
         <Suspense
