@@ -159,12 +159,13 @@ export async function fetchStationDayGusts(day: string): Promise<StationDayGust[
     for (const r of rows) {
       const gust = Number(r.gust);
       if (!Number.isFinite(gust) || gust <= 0) continue;
-      const prev = best.get(r.station_id);
-      if (prev && prev.gust >= gust) continue;
       const numeric = Number(String(r.station_id).replace(/\D/g, ""));
+      const key = Number.isFinite(numeric) && numeric > 0 ? String(numeric) : r.station_id;
+      const prev = best.get(key);
+      if (prev && prev.gust >= gust) continue;
       const station = SHMU_STATION_MAP[numeric];
-      best.set(r.station_id, {
-        stationId: r.station_id,
+      best.set(key, {
+        stationId: key,
         name: r.station_name,
         lat: station?.lat ?? null,
         lon: station?.lon ?? null,
