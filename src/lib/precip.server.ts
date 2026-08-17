@@ -12,9 +12,8 @@ import {
   erodeLevels,
   forEachCluster,
   robustLevel,
-  MIN_CELLS,
-  MIN_AREA_KM2,
-  MIN_AREA_STRONG_KM2,
+  clusterPasses,
+  applyPersistence,
 } from "./precip-clusters";
 
 type AdminClient = SupabaseClient<Database>;
@@ -157,13 +156,12 @@ export async function detectPrecip(
   const districts = await loadDistricts(origin);
   const { cols, rows } = grid;
   // dvoj-snímkový filter ako na mape: echo musí byť aj v predchádzajúcom snímku
-  const persisted = new Uint8Array(grid.levels);
+  let persisted = new Uint8Array(grid.levels);
   if (prevGrid && prevGrid.cols === cols && prevGrid.rows === rows) {
     let prevWet = 0;
     for (let i = 0; i < prevGrid.levels.length; i++) if (prevGrid.levels[i]) prevWet++;
-    if (prevWet > 0) {
-      for (let i = 0; i < persisted.length; i++) if (!prevGrid.levels[i]) persisted[i] = 0;
-    }
+    // tolerantne – bunka sa medzi snímkami posunie
+    if (prevWet > 0) persisted = applyPersistence(persisted, prevGrid.levels, cols, rows);
   }
   // rovnaká erózia šumu ako na mape zrážok
   const levels = erodeLevels(persisted, cols, rows);
@@ -187,13 +185,13 @@ export async function detectPrecip(
       inside.push({ lat, lon, level: levels[idx], okres });
     }
     if (!inside.length) return;
-    if (members.length < MIN_CELLS) return;
     const cLat = clusterLatSum / members.length;
     const size = cellSizeKm(cLat);
     const area = members.length * size.w * size.h;
-    if (area < MIN_AREA_KM2) return;
     const clusterLevel = robustLevel(inside.map((p) => p.level));
-    if (clusterLevel === 2 && area < MIN_AREA_STRONG_KM2) return;
+    const strongCells = inside.reduce((s, p) => s + (p.level >= 2 ? 1 : 0), 0);
+    if (!clusterPasses({ cells: members.length, areaKm2: area, strongCells, level: clusterLevel }))
+      return;
 
     wetCells += inside.length;
     for (const p of inside) {
