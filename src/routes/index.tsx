@@ -25,18 +25,31 @@ function SectionSkeleton({ tall = false }: { tall?: boolean }) {
 
 export const Route = createFileRoute("/")({
   loader: async ({ context }) => {
-    // dáta úvodnej stránky sa pripravia už na serveri, aby sa zobrazili okamžite
+    // Dáta úvodnej stránky pripravíme na serveri, aby sa zobrazili okamžite.
+    // Ak však zdroj (SHMÚ) mešká, stránku neblokujeme — dobehne v prehliadači.
+    const withDeadline = (p: Promise<unknown>, ms: number) =>
+      Promise.race([
+        p,
+        new Promise<void>((resolve) => setTimeout(resolve, ms)),
+      ]).catch(() => undefined);
+
     await Promise.all([
-      context.queryClient.ensureQueryData({
-        queryKey: ["flash-news"],
-        queryFn: () => listActiveFlashNews(),
-        staleTime: 5 * 60_000,
-      }),
-      context.queryClient.ensureQueryData({
-        queryKey: ["sk-observations"],
-        queryFn: () => getSkObservations(),
-        staleTime: 10 * 60_000,
-      }),
+      withDeadline(
+        context.queryClient.ensureQueryData({
+          queryKey: ["flash-news"],
+          queryFn: () => listActiveFlashNews(),
+          staleTime: 5 * 60_000,
+        }),
+        1500,
+      ),
+      withDeadline(
+        context.queryClient.ensureQueryData({
+          queryKey: ["sk-observations"],
+          queryFn: () => getSkObservations(),
+          staleTime: 10 * 60_000,
+        }),
+        1500,
+      ),
     ]);
   },
   errorComponent: () => (
