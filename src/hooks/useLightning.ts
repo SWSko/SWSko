@@ -37,12 +37,16 @@ export function useLightning(
   enabled: boolean,
   persist = false,
   resolveOkres?: (lat: number, lon: number) => string | null,
+  /** doplnkový filter – necháme len výboje nad SR (alebo tesne pri hranici) */
+  accept?: (lat: number, lon: number) => boolean,
 ): Strike[] {
   const [strikes, setStrikes] = useState<Strike[]>([]);
   const wsRef = useRef<WebSocket | null>(null);
   const bufferRef = useRef<Strike[]>([]);
   const resolveRef = useRef(resolveOkres);
   resolveRef.current = resolveOkres;
+  const acceptRef = useRef(accept);
+  acceptRef.current = accept;
 
   // history from the server so a page refresh does not start from an empty map
   useEffect(() => {
@@ -53,7 +57,10 @@ export function useLightning(
         if (cancelled) return;
         setStrikes((prev) => {
           const merged = new Map<string, Strike>();
-          for (const r of rows) merged.set(strikeKey(r.time, r.lat, r.lon), r as Strike);
+          for (const r of rows) {
+            if (acceptRef.current && !acceptRef.current(r.lat, r.lon)) continue;
+            merged.set(strikeKey(r.time, r.lat, r.lon), r as Strike);
+          }
           for (const s of prev) merged.set(strikeKey(s.time, s.lat, s.lon), s);
           return [...merged.values()].sort((a, b) => a.time - b.time);
         });
@@ -121,6 +128,7 @@ export function useLightning(
           if (typeof obj.lat !== "number" || typeof obj.lon !== "number") return;
           if (obj.lat < LIGHTNING_BBOX.minLat || obj.lat > LIGHTNING_BBOX.maxLat) return;
           if (obj.lon < LIGHTNING_BBOX.minLon || obj.lon > LIGHTNING_BBOX.maxLon) return;
+          if (acceptRef.current && !acceptRef.current(obj.lat, obj.lon)) return;
           const t = obj.time ? Math.floor(obj.time / 1_000_000) : Date.now();
           const id = strikeKey(t, obj.lat, obj.lon);
           const strike: Strike = { id, lat: obj.lat, lon: obj.lon, time: t };
