@@ -562,6 +562,47 @@ export async function renderReportsImage(reports: Report[]): Promise<ReportImage
   const typeList = [...byType.entries()].sort((a, b) => b[1] - a[1]);
   const dominant = typeList[0];
 
+  // rozpis pripravíme vopred — podľa počtu riadkov prispôsobíme výšku mapy
+  const stripOkres = (s: string) => normalize(s).replace(/^okres\s+/, "");
+  const typeOrder = new Map(typeList.map(([typ], i) => [typ, i] as const));
+  type Entry = { label: string; color: string; typ: string };
+
+  const buildEntries = (list: Report[], withPlace: boolean): Entry[] => {
+    const seen = new Set<string>();
+    const out: Entry[] = [];
+    for (const r of list) {
+      if (!r.okres) continue;
+      const lok = (r.lokalita ?? "").trim();
+      const label =
+        withPlace && lok && stripOkres(lok) !== stripOkres(r.okres)
+          ? `${lok} (${r.okres})`
+          : r.okres;
+      const key = `${r.typ_javu}|${normalize(label)}`;
+      if (seen.has(key)) continue;
+      seen.add(key);
+      out.push({ label, color: styleForJav(r.typ_javu).color, typ: r.typ_javu });
+    }
+    return out.sort(
+      (a, b) =>
+        (typeOrder.get(a.typ) ?? 99) - (typeOrder.get(b.typ) ?? 99) ||
+        a.label.localeCompare(b.label, "sk"),
+    );
+  };
+
+  const autoEntries = buildEntries(reports.filter((r) => r.is_auto), false);
+  const userEntries = buildEntries(reports.filter((r) => !r.is_auto), true);
+
+  const COLS = 3;
+  const ROW_H = 22;
+  const rowsAuto = Math.ceil(autoEntries.length / COLS);
+  const rowsUser = Math.ceil(userEntries.length / COLS);
+  // potrebná výška panelu: názov rozpisu + nadpisy skupín + riadky + rezervy
+  const neededListH =
+    28 +
+    (autoEntries.length ? 24 + rowsAuto * ROW_H + 10 : 0) +
+    (userEntries.length ? 24 + rowsUser * ROW_H + 10 : 0) +
+    38;
+
   const totalLabel = `${reports.length} ${
     reports.length === 1
       ? "hlásenie"
@@ -588,7 +629,13 @@ export async function renderReportsImage(reports: Report[]): Promise<ReportImage
   }
 
   // mapa – veľká, cez celú šírku
-  const mapBox = { x: 48, y: legendY + 56, w: W - 96, h: 560 };
+  const MAP_H_MAX = 560;
+  const MAP_H_MIN = 360;
+  const mapY = legendY + 56;
+  const availableForList = H - 96 - (mapY + MAP_H_MAX + 14);
+  const shrink = Math.max(0, neededListH - availableForList);
+  const mapH = Math.max(MAP_H_MIN, MAP_H_MAX - shrink);
+  const mapBox = { x: 48, y: mapY, w: W - 96, h: mapH };
   const project = await drawBaseMap(
     ctx,
     geoRes,
@@ -640,35 +687,6 @@ export async function renderReportsImage(reports: Report[]): Promise<ReportImage
   const listH = H - 96 - listY;
   drawGlassPanel(ctx, listX, listY, listW, listH, 16);
 
-  const stripOkres = (s: string) => normalize(s).replace(/^okres\s+/, "");
-  const typeOrder = new Map(typeList.map(([typ], i) => [typ, i] as const));
-  type Entry = { label: string; color: string; typ: string };
-
-  const buildEntries = (list: Report[], withPlace: boolean): Entry[] => {
-    const seen = new Set<string>();
-    const out: Entry[] = [];
-    for (const r of list) {
-      if (!r.okres) continue;
-      const lok = (r.lokalita ?? "").trim();
-      const label =
-        withPlace && lok && stripOkres(lok) !== stripOkres(r.okres)
-          ? `${lok} (${r.okres})`
-          : r.okres;
-      const key = `${r.typ_javu}|${normalize(label)}`;
-      if (seen.has(key)) continue;
-      seen.add(key);
-      out.push({ label, color: styleForJav(r.typ_javu).color, typ: r.typ_javu });
-    }
-    return out.sort(
-      (a, b) =>
-        (typeOrder.get(a.typ) ?? 99) - (typeOrder.get(b.typ) ?? 99) ||
-        a.label.localeCompare(b.label, "sk"),
-    );
-  };
-
-  const autoEntries = buildEntries(reports.filter((r) => r.is_auto), false);
-  const userEntries = buildEntries(reports.filter((r) => !r.is_auto), true);
-
   const districtsY = listY + 24;
   drawSectionTitle(ctx, "Rozpis hlásení", listX + 24, districtsY);
   let cy = districtsY + 28;
@@ -711,22 +729,8 @@ export async function renderReportsImage(reports: Report[]): Promise<ReportImage
     return w;
   };
 
-  // Zvolíme počet stĺpcov tak, aby sa všetky riadky pohodlne zmestili do panelu.
-  const titleSpace = 48;
-  const spacingBetween = 12;
-  const minCols = 3;
-  const maxCols = 5;
-  const totalAvailable = Math.max(0, limit - cy - titleSpace - spacingBetween);
-  let COLS = minCols;
-  for (let c = minCols; c <= maxCols; c++) {
-    const rows =
-      Math.ceil(autoEntries.length / c) + Math.ceil(userEntries.length / c);
-    const rowH = rows > 0 ? Math.floor(totalAvailable / rows) : 22;
-    if (rowH >= 18) {
-      COLS = c;
-      break;
-    }
-  }
+  // Vždy tri stĺpce — priestor sa rieši zmenšením mapy.
+  const totalAvailable = Math.max(0, limit - cy - 48 - 12);
   const COL_W = (listW - 56) / COLS;
 
   const drawGroup = (
@@ -769,18 +773,14 @@ export async function renderReportsImage(reports: Report[]): Promise<ReportImage
   };
 
   // Vypíšeme všetky hlásenia — výšku riadku prispôsobíme počtu záznamov.
-  const rowsAuto = Math.ceil(autoEntries.length / COLS);
-  const rowsUser = Math.ceil(userEntries.length / COLS);
   const totalRows = rowsAuto + rowsUser;
-  const ROW_H =
-    totalRows > 0
-      ? Math.max(16, Math.min(22, Math.floor(totalAvailable / totalRows)))
-      : 22;
-  const FONT_SIZE = Math.max(12, Math.min(17, ROW_H - 5));
+  const rowH =
+    totalRows > 0 ? Math.max(16, Math.min(ROW_H, Math.floor(totalAvailable / totalRows))) : ROW_H;
+  const FONT_SIZE = Math.max(12, Math.min(17, rowH - 5));
 
   let gy = cy;
-  gy = drawGroup("Automatické hlásenia (Okresy)", autoEntries, gy, ROW_H, FONT_SIZE);
-  drawGroup("Hlásenia používateľov", userEntries, gy, ROW_H, FONT_SIZE);
+  gy = drawGroup("Automatické hlásenia (Okresy)", autoEntries, gy, rowH, FONT_SIZE);
+  drawGroup("Hlásenia používateľov", userEntries, gy, rowH, FONT_SIZE);
 
   drawFooter(ctx, "Severe Weather Slovakia");
 
