@@ -27,15 +27,16 @@ Menšie veci:
 - V `public/` zostali nepoužívané súbory po zrušenom „Súhrne dňa“ (`public/suhrn/`, `vzor-suhrn-dna.jpg`) — cca 650 kB zbytočne v nasadení.
 - Interný log naplánovaných úloh (`cron.job_run_details`) má 20 MB a nie je čistený — je to najväčšia tabuľka v databáze.
 
-## Návrh opráv (na schválenie po bodoch)
+## Schválené opravy
 
-1. **Oprava generovania obrázkov pre Facebook (priorita).** Zabaliť WASM súbor priamo do serverového balíka namiesto načítavania cez cestu/URL, aby fungoval aj po nasadení; overiť spustením úlohy ručne.
-2. **Zrýchlenie úvodnej stránky.** Skrátiť čakanie na dáta pred odoslaním stránky (kratší časový limit pre SHMÚ + doťahovanie zvyšku v prehliadači), cieľ pod ~0,5 s.
-3. **Upratanie nepoužívaných súborov** po zrušenom Súhrne dňa.
-4. **Čistenie logu naplánovaných úloh** — pridať pravidelné mazanie záznamov starších ako 7 dní.
+1. **Zrýchlenie úvodnej stránky.** Skrátiť čakanie na dáta pred odoslaním stránky (časový limit ~1,5 s pre SHMÚ + doťahovanie zvyšku v prehliadači), cieľ pod ~0,5 s.
+2. **Upratanie nepoužívaných súborov** po zrušenom Súhrne dňa (`public/suhrn/`, `vzor-suhrn-dna.jpg`) — overené, že na ne nič neodkazuje.
+3. **Čistenie logu naplánovaných úloh** — pravidelné mazanie záznamov starších ako 7 dní.
+
+Generovanie obrázkov pre Facebook (chyba WASM) sa zatiaľ **nerieši** — podľa dohody počká na neskôr.
 
 ## Technické detaily
 
-- Bod 1: `src/lib/svg-render.server.ts` — nahradiť načítanie `/wasm/resvg.wasm` cez URL/`origin` importom WASM ako modulu (`?module` / `@cf-wasm/resvg/workerd` s bundlovaným binárom), pravidlo v `vite.config.ts` už `CompiledWasm` obsahuje.
-- Bod 2: `src/routes/index.tsx` loader — `Promise.race` s timeoutom, ostatné sekcie cez `useQuery` po hydratácii.
-- Bod 4: nový `pg_cron` job `delete from cron.job_run_details where end_time < now() - interval '7 days'`.
+- Bod 1: `src/routes/index.tsx` loader — `Promise.race` s časovým limitom, dáta dobehnú v prehliadači cez existujúce query kľúče.
+- Bod 2: zmazanie `public/suhrn/` a `public/vzor-suhrn-dna.jpg`.
+- Bod 3: nový `pg_cron` job `delete from cron.job_run_details where end_time < now() - interval '7 days'`.
