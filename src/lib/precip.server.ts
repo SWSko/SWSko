@@ -161,7 +161,8 @@ export async function detectPrecip(
     let prevWet = 0;
     for (let i = 0; i < prevGrid.levels.length; i++) if (prevGrid.levels[i]) prevWet++;
     // tolerantne – bunka sa medzi snímkami posunie
-    if (prevWet > 0) persisted = applyPersistence(persisted, prevGrid.levels, cols, rows);
+    if (prevWet > 0)
+      persisted = new Uint8Array(applyPersistence(persisted, prevGrid.levels, cols, rows));
   }
   // rovnaká erózia šumu ako na mape zrážok
   const levels = erodeLevels(persisted, cols, rows);
