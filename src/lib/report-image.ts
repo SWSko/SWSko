@@ -547,12 +547,10 @@ export async function renderReportsImage(reports: Report[]): Promise<ReportImage
   const { canvas, ctx } = createCanvas();
   await drawAtmosphericBackground(ctx);
 
-  console.log("[report-image] assets", logoAsset.url, cloudBg);
   const [logo, geoRes] = await Promise.all([
     loadImage(logoAsset.url),
     fetch("/data/sk-districts.geojson").then((r) => r.json() as Promise<FeatureCollection>),
   ]);
-  console.log("[report-image] loaded", { logoOk: !!logo, geoFeatures: geoRes?.features?.length });
 
   drawHeader(ctx, logo, "Prehľad aktuálnych hlásení");
 
