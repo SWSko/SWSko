@@ -13,7 +13,7 @@ import {
   type ReportImageResult,
 } from "@/lib/report-image";
 import { compassLabel } from "@/lib/storm-cells";
-import { fetchRadarMotionField, radarMotionAt } from "@/lib/radar-motion";
+import { fetchRadarMotionField, radarIntensityAt, radarMotionAt } from "@/lib/radar-motion";
 
 const W = 1200;
 const ACCENT = "#38bdf8";
@@ -21,7 +21,12 @@ const ACCENT = "#38bdf8";
 /** Rovnaké hranice, aké používa radarová vrstva SHMÚ na mape. */
 export const SHMU_BOUNDS = { south: 46.04688049237037, west: 13.6, north: 50.7, east: 23.804495372410756 };
 
-export type RadarArrow = { lat: number; lon: number; bearing: number };
+export type RadarArrow = { lat: number; lon: number; bearing: number; strength: number };
+
+/** Maximálny počet vyznačených buniek. */
+const MAX_ARROWS = 5;
+/** Minimálny odstup dvoch vyznačených buniek v stupňoch. */
+const MIN_SEP = 0.9;
 
 /** Načíta najnovší snímok radaru SHMÚ (PNG + čas). */
 export async function loadLatestRadarFrame(): Promise<{
@@ -40,18 +45,28 @@ export async function loadLatestRadarFrame(): Promise<{
   }
 }
 
-/** Body v mriežke nad SR, kde sa dá určiť smer pohybu zrážkového poľa. */
+/** Najsilnejšie zrážkové bunky nad SR a smer ich pohybu (max 5). */
 export async function computeRadarArrows(): Promise<RadarArrow[]> {
   const field = await fetchRadarMotionField();
   if (!field) return [];
-  const arrows: RadarArrow[] = [];
-  for (let lat = 47.85; lat <= 49.55; lat += 0.32) {
-    for (let lon = 17.0; lon <= 22.5; lon += 0.5) {
+  const candidates: RadarArrow[] = [];
+  for (let lat = 47.75; lat <= 49.65; lat += 0.15) {
+    for (let lon = 16.9; lon <= 22.6; lon += 0.22) {
+      const strength = radarIntensityAt(field, lat, lon);
+      if (strength < 25) continue;
       const m = radarMotionAt(field, lat, lon);
-      if (m) arrows.push({ lat, lon, bearing: m.bearing });
+      if (!m) continue;
+      candidates.push({ lat, lon, bearing: m.bearing, strength });
     }
   }
-  return arrows;
+  candidates.sort((a, b) => b.strength - a.strength);
+  const picked: RadarArrow[] = [];
+  for (const c of candidates) {
+    if (picked.length >= MAX_ARROWS) break;
+    if (picked.some((p) => Math.hypot(p.lat - c.lat, (p.lon - c.lon) * 0.66) < MIN_SEP)) continue;
+    picked.push(c);
+  }
+  return picked;
 }
 
 /** Vykreslí šípku smeru pohybu (bearing 0 = na sever). */
@@ -60,7 +75,7 @@ export function drawMotionArrow(
   x: number,
   y: number,
   bearing: number,
-  len = 34,
+  len = 78,
 ) {
   const rad = (bearing * Math.PI) / 180;
   const dx = Math.sin(rad);
@@ -74,12 +89,12 @@ export function drawMotionArrow(
   ctx.strokeStyle = "rgba(255,255,255,0.95)";
   ctx.shadowColor = "rgba(0,0,0,0.8)";
   ctx.shadowBlur = 6;
-  ctx.lineWidth = 3;
+  ctx.lineWidth = 5;
   ctx.beginPath();
   ctx.moveTo(x0, y0);
   ctx.lineTo(x1, y1);
   ctx.stroke();
-  const head = 11;
+  const head = 16;
   const a = Math.atan2(dy, dx);
   ctx.beginPath();
   ctx.moveTo(x1, y1);
@@ -150,6 +165,15 @@ export async function renderRadarImage(): Promise<ReportImageResult> {
 
   for (const a of arrows) {
     const [ax, ay] = project(a.lon, a.lat);
+    ctx.save();
+    ctx.beginPath();
+    ctx.arc(ax, ay, 9, 0, Math.PI * 2);
+    ctx.fillStyle = "rgba(15,23,42,0.55)";
+    ctx.fill();
+    ctx.strokeStyle = "rgba(255,255,255,0.9)";
+    ctx.lineWidth = 2;
+    ctx.stroke();
+    ctx.restore();
     drawMotionArrow(ctx, ax, ay, a.bearing);
   }
 

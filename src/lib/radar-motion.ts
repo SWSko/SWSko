@@ -198,3 +198,20 @@ export function radarMotionAt(
   const bearing = ((Math.atan2(bestDx, -bestDy) * 180) / Math.PI + 360) % 360;
   return { bearing };
 }
+
+/** Priemerná intenzita radarového echa v okolí bodu (0 = sucho). */
+export function radarIntensityAt(field: RadarMotionField, lat: number, lon: number): number {
+  const cx = Math.round(lonToPx(lon) - field.originX);
+  const cy = Math.round(latToPx(lat) - field.originY);
+  const pad = WIN + MAX_SHIFT + 1;
+  if (cx < pad || cy < pad || cx >= field.width - pad || cy >= field.height - pad) return 0;
+  let sum = 0;
+  let n = 0;
+  for (let y = cy - WIN; y <= cy + WIN; y += 2) {
+    for (let x = cx - WIN; x <= cx + WIN; x += 2) {
+      sum += field.newer[y * field.width + x];
+      n++;
+    }
+  }
+  return n ? sum / n : 0;
+}
