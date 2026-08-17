@@ -47,7 +47,7 @@ export async function renderLightningImage({
   drawHeader(ctx, logo, "Búrkové bunky a smer pohybu");
   drawTitle(
     ctx,
-    cells.length ? "Búrky nad Slovenskom" : "Bez búrkovej aktivity",
+    sortedCells.length ? "Búrky nad Slovenskom" : "Bez búrkovej aktivity",
     `${strikes.length} výbojov za posledných ${windowMinutes} minút`,
     STORM,
   );
