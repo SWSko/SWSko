@@ -186,8 +186,8 @@ export async function renderReportsStoryImage(reports: Report[]): Promise<Report
     lx += drawChip(ctx, lx, ly, label, styleForJav(typ).color) + 12;
   }
 
-  const MAP_H_MAX = 760;
-  const MAP_H_MIN = 480;
+  const MAP_H_MAX = 560;
+  const MAP_H_MIN = 400;
   const mapY = ly + 72;
   const availableForList = H - 136 - (mapY + MAP_H_MAX + 14);
   const shrink = Math.max(0, neededListH - availableForList);
@@ -232,7 +232,8 @@ export async function renderReportsStoryImage(reports: Report[]): Promise<Report
   const listX = M;
   const listY = mapBox.y + mapBox.h + 14;
   const listW = W - M * 2;
-  const listH = H - 136 - listY;
+  const availH = H - 136 - listY;
+  const listH = Math.max(180, Math.min(availH, neededListH + 24));
   drawGlassPanel(ctx, listX, listY, listW, listH, 16);
 
   const districtsY = listY + 24;
