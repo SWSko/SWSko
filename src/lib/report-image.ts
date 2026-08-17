@@ -576,8 +576,19 @@ export async function renderReportsImage(reports: Report[]): Promise<ReportImage
     dominant ? styleForJav(dominant[0]).color : PALETTE.accent,
   );
 
+  // legenda javov nad mapou
+  const legendY = 196;
+  let lx = 48;
+  for (const [typ, count] of typeList.slice(0, 5)) {
+    const label = `${typ} ${count}`;
+    ctx.font = "700 20px system-ui, -apple-system, Segoe UI, sans-serif";
+    const need = ctx.measureText(label).width + 54;
+    if (lx + need > W - 48) break;
+    lx += drawChip(ctx, lx, legendY, label, styleForJav(typ).color) + 12;
+  }
+
   // mapa – veľká, cez celú šírku
-  const mapBox = { x: 48, y: 196, w: W - 96, h: 560 };
+  const mapBox = { x: 48, y: legendY + 56, w: W - 96, h: 560 };
   const project = await drawBaseMap(
     ctx,
     geoRes,
@@ -622,20 +633,9 @@ export async function renderReportsImage(reports: Report[]): Promise<ReportImage
     ctx.stroke();
   }
 
-  // legenda javov pod mapou
-  let lx = 48;
-  const legendY = mapBox.y + mapBox.h + 10;
-  for (const [typ, count] of typeList.slice(0, 5)) {
-    const label = `${typ} ${count}`;
-    ctx.font = "700 20px system-ui, -apple-system, Segoe UI, sans-serif";
-    const need = ctx.measureText(label).width + 54;
-    if (lx + need > mapBox.x + mapBox.w) break;
-    lx += drawChip(ctx, lx, legendY, label, styleForJav(typ).color) + 12;
-  }
-
   // rozpis hlásení – kompaktný pás pod mapou
   const listX = 48;
-  const listY = legendY + 60;
+  const listY = mapBox.y + mapBox.h + 14;
   const listW = W - 96;
   const listH = H - 96 - listY;
   drawGlassPanel(ctx, listX, listY, listW, listH, 16);
