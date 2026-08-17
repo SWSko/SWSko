@@ -1,5 +1,5 @@
-import { Fragment, useCallback, useEffect, useMemo, useRef, useState } from "react";
-import { MapContainer, GeoJSON, Polygon as MapPolygon, Tooltip, useMap } from "react-leaflet";
+import { useCallback, useEffect, useMemo, useRef, useState } from "react";
+import { MapContainer, GeoJSON, useMap } from "react-leaflet";
 import L from "leaflet";
 import "leaflet/dist/leaflet.css";
 import type { Feature, FeatureCollection } from "geojson";
@@ -37,6 +37,53 @@ function FitToBounds({ data }: { data: FeatureCollection }) {
     map.fitBounds(bounds, { padding: [8, 8] });
     map.setMaxBounds(bounds.pad(0.08));
   }, [data, map]);
+  return null;
+}
+
+/**
+ * Radarové echo vykreslené presne tak, ako ho vidí radar — bunka po bunke,
+ * nie ako obal celej oblasti.
+ */
+function PrecipRaster({
+  grid,
+  analysis,
+}: {
+  grid: PrecipGrid | null;
+  analysis: PrecipAnalysis | null;
+}) {
+  const map = useMap();
+  useEffect(() => {
+    if (!grid || !analysis) return;
+    const canvas = document.createElement("canvas");
+    canvas.width = grid.cols;
+    canvas.height = grid.rows;
+    const ctx = canvas.getContext("2d");
+    if (!ctx) return;
+    const img = ctx.createImageData(grid.cols, grid.rows);
+    const paint = (idx: number, level: number) => {
+      const [r, g, b] = level === 2 ? [244, 63, 94] : [56, 189, 248];
+      const o = idx * 4;
+      img.data[o] = r;
+      img.data[o + 1] = g;
+      img.data[o + 2] = b;
+      img.data[o + 3] = level === 2 ? 215 : 165;
+    };
+    for (const cell of analysis.cells) for (const p of cell.pixels) paint(p.idx, p.level);
+    ctx.putImageData(img, 0, 0);
+
+    const bounds = L.latLngBounds(
+      [grid.latOf(grid.rows - 0.5), grid.lonOf(-0.5)],
+      [grid.latOf(-0.5), grid.lonOf(grid.cols - 0.5)],
+    );
+    const overlay = L.imageOverlay(canvas.toDataURL(), bounds, {
+      opacity: 1,
+      interactive: false,
+      className: "precip-raster",
+    }).addTo(map);
+    return () => {
+      overlay.remove();
+    };
+  }, [grid, analysis, map]);
   return null;
 }
 
