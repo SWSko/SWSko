@@ -13,7 +13,7 @@ import {
   type ReportImageResult,
 } from "@/lib/report-image";
 import { toKmh } from "@/lib/wind-constants";
-import type { StationDayGust } from "@/lib/wind-day.server";
+import type { StationDayGust } from "@/lib/wind-day.functions";
 
 const W = 1200;
 
