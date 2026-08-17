@@ -30,6 +30,10 @@ const MIN_OKRES_CELLS = 6;
 /** koľko buniek silného dažďa musí okres mať, aby sme jav označili ako silný */
 const HEAVY_MIN_CELLS = 12;
 
+/** prahy odrazivosti radaru SHMÚ (dBZ) pre naše dve úrovne zrážok */
+const SHMU_DBZ_RAIN = 22;
+const SHMU_DBZ_HEAVY = 47;
+
 function lonToPx(lon: number): number {
   return ((lon + 180) / 360) * TILE * 2 ** ZOOM;
 }
@@ -45,6 +49,11 @@ function pxToLat(py: number): number {
   return (180 / Math.PI) * Math.atan(0.5 * (Math.exp(n) - Math.exp(-n)));
 }
 
+function mercY(lat: number): number {
+  const s = Math.sin((lat * Math.PI) / 180);
+  return 0.5 * Math.log((1 + s) / (1 - s));
+}
+
 type ServerGrid = {
   levels: Uint8Array;
   cols: number;
@@ -52,6 +61,76 @@ type ServerGrid = {
   latOf: (row: number) => number;
   lonOf: (col: number) => number;
 };
+
+/** Geometria mriežky (zhodná pre oba zdroje radaru), aby prahy zhlukov platili rovnako. */
+function gridGeometry() {
+  const x0 = Math.floor(lonToPx(BBOX.minLon) / TILE);
+  const x1 = Math.floor(lonToPx(BBOX.maxLon) / TILE);
+  const y0 = Math.floor(latToPx(BBOX.maxLat) / TILE);
+  const y1 = Math.floor(latToPx(BBOX.minLat) / TILE);
+  const cols = Math.floor(((x1 - x0 + 1) * TILE) / STEP);
+  const rows = Math.floor(((y1 - y0 + 1) * TILE) / STEP);
+  const originX = x0 * TILE;
+  const originY = y0 * TILE;
+  return {
+    x0,
+    x1,
+    y0,
+    y1,
+    cols,
+    rows,
+    latOf: (row: number) => pxToLat(originY + (row + 0.5) * STEP),
+    lonOf: (col: number) => pxToLon(originX + (col + 0.5) * STEP),
+  };
+}
+
+/**
+ * Prevzorkuje radarovú mozaiku SHMÚ (dBZ) na našu mriežku.
+ * `back` = 0 najnovší snímok, 1 predchádzajúci.
+ */
+async function fetchShmuPrecipGrid(back = 0): Promise<ServerGrid | null> {
+  const { listShmuFrames, fetchShmuGrid } = await import("./shmu-radar.server");
+  const frames = await listShmuFrames(4);
+  if (frames.length <= back) return null;
+  const frame = frames[frames.length - 1 - back];
+  const src = await fetchShmuGrid(frame.file);
+
+  const geo = gridGeometry();
+  const levels = new Uint8Array(geo.cols * geo.rows);
+  const yTop = mercY(src.bounds.north);
+  const yBottom = mercY(src.bounds.south);
+  // koľko zdrojových pixelov pripadá na jednu našu bunku (berieme z nich maximum)
+  const blockX = Math.max(1, Math.round(src.cols / geo.cols / 2));
+  const blockY = Math.max(1, Math.round(src.rows / geo.rows / 2));
+
+  for (let row = 0; row < geo.rows; row++) {
+    const lat = geo.latOf(row);
+    if (lat > src.bounds.north || lat < src.bounds.south) continue;
+    const sy = Math.floor(((yTop - mercY(lat)) / (yTop - yBottom)) * src.rows);
+    for (let col = 0; col < geo.cols; col++) {
+      const lon = geo.lonOf(col);
+      if (lon < src.bounds.west || lon > src.bounds.east) continue;
+      const sx = Math.floor(
+        ((lon - src.bounds.west) / (src.bounds.east - src.bounds.west)) * src.cols,
+      );
+      let best = Number.NaN;
+      for (let dy = -blockY; dy <= blockY; dy++) {
+        const py = sy + dy;
+        if (py < 0 || py >= src.rows) continue;
+        for (let dx = -blockX; dx <= blockX; dx++) {
+          const px = sx + dx;
+          if (px < 0 || px >= src.cols) continue;
+          const v = src.dbz[py * src.cols + px];
+          if (Number.isFinite(v) && (!Number.isFinite(best) || v > best)) best = v;
+        }
+      }
+      if (!Number.isFinite(best) || best < SHMU_DBZ_RAIN) continue;
+      levels[row * geo.cols + col] = best >= SHMU_DBZ_HEAVY ? 2 : 1;
+    }
+  }
+
+  return { levels, cols: geo.cols, rows: geo.rows, latOf: geo.latOf, lonOf: geo.lonOf };
+}
 
 /**
  * Stiahne radarový snímok (0 = najnovší, 1 = predchádzajúci)
@@ -144,10 +223,17 @@ export async function detectPrecip(
   cleared: number;
   radarOutage?: boolean;
 }> {
-  const [grid, prevGrid] = await Promise.all([
-    fetchPrecipGridServer(0),
-    fetchPrecipGridServer(1).catch(() => null),
+  // primárny zdroj: radarová mozaika SHMÚ (dBZ), záloha: RainViewer
+  let [grid, prevGrid] = await Promise.all([
+    fetchShmuPrecipGrid(0).catch(() => null),
+    fetchShmuPrecipGrid(1).catch(() => null),
   ]);
+  if (!grid) {
+    [grid, prevGrid] = await Promise.all([
+      fetchPrecipGridServer(0),
+      fetchPrecipGridServer(1).catch(() => null),
+    ]);
+  }
   if (!grid) {
     // výpadok radaru – existujúce hlásenia nemažeme, nech vypršia štandardne
     return { samples: 0, okresy: 0, alerts: 0, cleared: 0, radarOutage: true };
