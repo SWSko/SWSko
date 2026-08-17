@@ -35,23 +35,23 @@ export default function SiteHeader() {
 
   return (
     <header className="sticky top-0 z-[2000] border-b border-border/60 bg-background">
-      <div className="grid h-16 w-full max-w-[1600px] grid-cols-[auto_1fr_auto] items-center gap-4 px-4 sm:px-6 lg:gap-8">
-        <Link to="/" className="group flex shrink-0 items-center gap-2">
+      <div className="grid h-16 w-full max-w-[1600px] grid-cols-[1fr_auto_1fr] items-center gap-4 px-4 sm:px-6 lg:gap-8">
+        <Link to="/" className="group flex min-w-0 shrink-0 items-center gap-2">
           <img
             src={logoAsset.url}
             alt="Severe Weather Slovakia"
             className="h-9 w-auto shrink-0"
           />
-          <span className="hidden whitespace-nowrap text-sm font-bold tracking-tight sm:inline">
+          <span className="hidden truncate whitespace-nowrap text-sm font-bold tracking-tight sm:inline">
             Severe Weather Slovakia
           </span>
         </Link>
 
-        <nav className="hidden min-w-0 items-center justify-center gap-0.5 lg:flex">
+        <nav className="hidden items-center justify-center gap-0.5 lg:flex">
           <DesktopNav pathname={pathname} />
         </nav>
 
-        <div className="flex items-center justify-end gap-1">
+        <div className="flex min-w-0 items-center justify-end gap-1">
           <div className="hidden shrink-0 items-center gap-1 lg:flex">
             <Link
               to="/hladanie"
