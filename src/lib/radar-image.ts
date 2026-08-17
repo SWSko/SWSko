@@ -12,7 +12,6 @@ import {
   PALETTE,
   type ReportImageResult,
 } from "@/lib/report-image";
-import { compassLabel } from "@/lib/storm-cells";
 import { fetchRadarMotionField, radarIntensityAt, radarMotionAt } from "@/lib/radar-motion";
 
 const W = 1200;
