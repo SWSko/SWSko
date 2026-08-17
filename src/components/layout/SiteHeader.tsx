@@ -35,21 +35,24 @@ export default function SiteHeader() {
 
   return (
     <header className="sticky top-0 z-[2000] border-b border-border/60 bg-background">
-      <div className="mx-auto flex h-16 w-full max-w-[1600px] items-center justify-between px-4 sm:px-6">
+      <div className="grid h-16 w-full max-w-[1600px] grid-cols-[auto_1fr_auto] items-center gap-4 px-4 sm:px-6 lg:gap-8">
         <Link to="/" className="group flex shrink-0 items-center gap-2">
           <img
             src={logoAsset.url}
             alt="Severe Weather Slovakia"
             className="h-9 w-auto shrink-0"
           />
-          <span className="whitespace-nowrap text-sm font-bold tracking-tight">
+          <span className="hidden whitespace-nowrap text-sm font-bold tracking-tight sm:inline">
             Severe Weather Slovakia
           </span>
         </Link>
 
-        <nav className="hidden min-w-0 flex-1 flex-nowrap items-center justify-end gap-0.5 lg:flex">
+        <nav className="hidden min-w-0 items-center justify-center gap-0.5 lg:flex">
           <DesktopNav pathname={pathname} />
-          <div className="ml-1 flex shrink-0 items-center gap-1">
+        </nav>
+
+        <div className="flex items-center justify-end gap-1">
+          <div className="hidden shrink-0 items-center gap-1 lg:flex">
             <Link
               to="/hladanie"
               search={{ q: "" }}
@@ -99,29 +102,30 @@ export default function SiteHeader() {
               </Link>
             )}
           </div>
-        </nav>
 
-        <div className="flex items-center gap-1 lg:hidden">
-          <Link
-            to="/hladanie"
-            search={{ q: "" }}
-            aria-label="Vyhľadávanie"
-            className="inline-flex h-9 w-9 items-center justify-center rounded-md text-muted-foreground hover:text-foreground"
-          >
-            <Search className="h-4 w-4" />
-          </Link>
-          <NotificationBell />
-          <ForceRefreshButton />
-          <button
-            type="button"
-            aria-label="Menu"
-            onClick={() => setOpen((v) => !v)}
-            className="inline-flex h-9 w-9 items-center justify-center rounded-md border border-border text-muted-foreground hover:text-foreground"
-          >
-            <Menu className="h-5 w-5" />
-          </button>
+          <div className="flex items-center gap-1 lg:hidden">
+            <Link
+              to="/hladanie"
+              search={{ q: "" }}
+              aria-label="Vyhľadávanie"
+              className="inline-flex h-9 w-9 items-center justify-center rounded-md text-muted-foreground hover:text-foreground"
+            >
+              <Search className="h-4 w-4" />
+            </Link>
+            <NotificationBell />
+            <ForceRefreshButton />
+            <button
+              type="button"
+              aria-label="Menu"
+              onClick={() => setOpen((v) => !v)}
+              className="inline-flex h-9 w-9 items-center justify-center rounded-md border border-border text-muted-foreground hover:text-foreground"
+            >
+              <Menu className="h-5 w-5" />
+            </button>
+          </div>
         </div>
       </div>
+
 
       <MapBar />
 
