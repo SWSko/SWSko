@@ -16,12 +16,14 @@ const SHMU_HOSTS = ["http://opendata.shmu.sk", "https://opendata.shmu.sk"];
 const SHMU_DIR = "/meteorology/climate/now/data";
 
 async function shmuFetch(path: string): Promise<Response | null> {
-  for (const host of SHMU_HOSTS) {
-    try {
-      const res = await fetch(`${host}${SHMU_DIR}${path}`);
-      if (res.ok) return res;
-    } catch {
-      /* skúsime ďalší protokol */
+  for (let attempt = 0; attempt < 2; attempt += 1) {
+    for (const host of SHMU_HOSTS) {
+      try {
+        const res = await fetch(`${host}${SHMU_DIR}${path}`);
+        if (res.ok) return res;
+      } catch {
+        /* skúsime ďalší protokol / pokus */
+      }
     }
   }
   return null;
