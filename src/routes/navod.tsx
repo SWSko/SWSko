@@ -116,12 +116,12 @@ const SECTIONS: Section[] = [
     intro: "Živé merania zo staníc SHMÚ, aktualizované každú minútu.",
     steps: [
       "Vo vyhľadávacom poli napíšte názov obce alebo stanice. Diakritika nie je potrebná — „Kopcany“ nájde aj „Kopčany“.",
-      "Kliknutím na stanicu otvoríte detail s teplotou, vlhkosťou, vetrom, tlakom, trendom teploty a grafom vývoja za posledných 24 hodín.",
+      "Kliknutím na stanicu otvoríte detail s teplotou, vlhkosťou, vetrom, tlakom, zrážkami, trendom teploty, grafom za posledných 24 hodín a rekordmi stanice (najvyššia a najnižšia teplota, najsilnejší náraz vetra, najvýdatnejší denný úhrn).",
       "Hviezdičkou pri stanici si ju pridáte medzi obľúbené (môžete ich mať viac). Obľúbené sa potom zobrazujú na úvodnej obrazovke.",
       "Tabuľku je možné zoradiť podľa teploty alebo názvu.",
       "Obrázok s aktuálnymi teplotami na mape a dennými extrémami si môže stiahnuť ktokoľvek — tlačidlo je nad tabuľkou (Facebook aj Instagram Story).",
       "Záložka „Historické záznamy“ ukazuje najvyššiu a najnižšiu teplotu za jednotlivé dni aj s miestom merania.",
-      "V historických záznamoch si viete vybrať dátum a v mape zobraziť denné maximum alebo denné minimum priamo pri jednotlivých staniciach.",
+      "Mapa denných maxím a miním podľa staníc je dostupná administrátorom; verejnosti zostáva prehľad staníc a historické záznamy po dňoch.",
     ],
   },
   {
@@ -145,13 +145,14 @@ const SECTIONS: Section[] = [
     image: imgRadar,
     to: "/radar",
     linkLabel: "Otvoriť radar",
-    intro: "Animovaný radar zrážok nad Slovenskom a okolím z posledných 20 minút.",
+    intro:
+      "Radarová mozaika SHMÚ (opendata) nad statickou mapou Slovenska — najnovšia snímka aj krátka animácia.",
     steps: [
-      "Animácia sa prehráva zo štyroch posledných snímok, takže vidíte smer pohybu zrážok.",
-      "Prehrávanie viete pozastaviť a posúvať sa po jednotlivých snímkach.",
-      "Intenzita zrážok je farebne odlíšená — od slabého dažďa po prívalové zrážky.",
-      "Prepínačom si viete zapnúť aj vrstvu oblačnosti zo satelitu (EUMETSAT).",
-      "Mapu je možné približovať a posúvať na svoj región.",
+      "Zdrojom je radarová mozaika SHMÚ s 5-minútovým krokom; nad mapou vždy vidíte čas zobrazenej snímky (slovenský čas).",
+      "Časovou osou pod mapou sa posuniete po posledných snímkach alebo si pustíte animáciu a uvidíte, kadiaľ zrážky postupujú.",
+      "Intenzita je farebne odlíšená — od slabých zrážok po prívalové jadrá s možnými krúpami.",
+      "Mapa má rovnaký vzhľad ako ostatné naše mapy (obrysy okresov), takže sa v nej ľahko zorientujete.",
+      "Obrázok najaktuálnejšej radarovej snímky si môže stiahnuť ktokoľvek — pre Facebook aj Instagram Story.",
     ],
   },
   {
