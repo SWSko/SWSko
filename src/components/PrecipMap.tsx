@@ -332,7 +332,7 @@ export default function PrecipMap() {
               }}
             />
             {PRECIP_LEVELS[lvl].label}
-            {lvl === 1 && " (slabšie = tenšia/čiarkovaná plocha)"}
+            {lvl === 1 && " (presné radarové echo)"}
           </span>
         ))}
         <button
