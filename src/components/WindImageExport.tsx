@@ -11,6 +11,7 @@ import { ImageDown, Loader2 } from "lucide-react";
 import { toast } from "sonner";
 import SocialDownloadButtons from "@/components/SocialDownloadButtons";
 import { renderWindImage, windImageFilename } from "@/lib/wind-image";
+import { renderWindStoryImage } from "@/lib/wind-image-story";
 import type { WindGust } from "@/lib/wind.functions";
 
 /** Admin nástroj: PNG grafika s nameranými nárazmi vetra. */
@@ -62,7 +63,11 @@ export default function WindImageExport({ gusts }: { gusts: WindGust[] }) {
             <Button variant="ghost" onClick={() => setOpen(false)}>
               Zavrieť
             </Button>
-            <SocialDownloadButtons preview={preview} filename={windImageFilename()} />
+            <SocialDownloadButtons
+              preview={preview}
+              filename={windImageFilename()}
+              renderStory={() => renderWindStoryImage(gusts)}
+            />
           </div>
         </DialogContent>
       </Dialog>

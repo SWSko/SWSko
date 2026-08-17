@@ -13,6 +13,7 @@ import { ImageDown, Loader2 } from "lucide-react";
 import { toast } from "sonner";
 import SocialDownloadButtons from "@/components/SocialDownloadButtons";
 import { renderTemperatureImage, temperatureImageFilename } from "@/lib/temperature-image";
+import { renderTemperatureStoryImage } from "@/lib/temperature-image-story";
 import { getSkDailyExtremes, getSkObservations } from "@/lib/observations.functions";
 /** PNG grafika s aktuálnymi teplotami a dennými extrémami. */
 export default function TemperatureImageExport() {
@@ -81,7 +82,11 @@ export default function TemperatureImageExport() {
             <Button variant="ghost" onClick={() => setOpen(false)}>
               Zavrieť
             </Button>
-            <SocialDownloadButtons preview={preview} filename={temperatureImageFilename()} />
+            <SocialDownloadButtons
+              preview={preview}
+              filename={temperatureImageFilename()}
+              renderStory={() => renderTemperatureStoryImage(stations ?? [], extremes ?? null)}
+            />
           </div>
         </DialogContent>
       </Dialog>

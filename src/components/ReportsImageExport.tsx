@@ -12,6 +12,7 @@ import { toast } from "sonner";
 import SocialDownloadButtons from "@/components/SocialDownloadButtons";
 import type { Report } from "@/lib/reports.functions";
 import { renderReportsImage, reportsImageFilename } from "@/lib/report-image";
+import { renderReportsStoryImage } from "@/lib/report-image-story";
 
 /** Admin nástroj: vygeneruje PNG prehľad hlásení na zdieľanie (FB). */
 export default function ReportsImageExport({ reports }: { reports: Report[] }) {
@@ -63,7 +64,11 @@ export default function ReportsImageExport({ reports }: { reports: Report[] }) {
             <Button variant="ghost" onClick={() => setOpen(false)}>
               Zavrieť
             </Button>
-            <SocialDownloadButtons preview={preview} filename={reportsImageFilename()} />
+            <SocialDownloadButtons
+              preview={preview}
+              filename={reportsImageFilename()}
+              renderStory={() => renderReportsStoryImage(reports)}
+            />
           </div>
         </DialogContent>
       </Dialog>
