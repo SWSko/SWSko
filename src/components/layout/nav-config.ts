@@ -45,6 +45,7 @@ export const NAV: NavEntry[] = [
     label: "Komunita",
     items: [
       { to: "/encyklopedia", label: "SWSkopédia", desc: "Encyklopédia poveternostných javov" },
+      { to: "/chat", label: "Živý chat", desc: "Komunikácia naživo, správy miznú po 24 h" },
       { to: "/diskusia", label: "Diskusia", desc: "Fórum používateľov" },
       { to: "/navod", label: "Návod", desc: "Ako web používať naplno" },
     ],

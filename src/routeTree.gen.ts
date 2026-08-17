@@ -27,6 +27,7 @@ import { Route as GdprRouteImport } from './routes/gdpr'
 import { Route as EncyklopediaRouteImport } from './routes/encyklopedia'
 import { Route as DiskusiaRouteImport } from './routes/diskusia'
 import { Route as CookiesRouteImport } from './routes/cookies'
+import { Route as ChatRouteImport } from './routes/chat'
 import { Route as BleskyRouteImport } from './routes/blesky'
 import { Route as AuthRouteImport } from './routes/auth'
 import { Route as AktualityRouteImport } from './routes/aktuality'
@@ -156,6 +157,11 @@ const DiskusiaRoute = DiskusiaRouteImport.update({
 const CookiesRoute = CookiesRouteImport.update({
   id: '/cookies',
   path: '/cookies',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const ChatRoute = ChatRouteImport.update({
+  id: '/chat',
+  path: '/chat',
   getParentRoute: () => rootRouteImport,
 } as any)
 const BleskyRoute = BleskyRouteImport.update({
@@ -381,6 +387,7 @@ export interface FileRoutesByFullPath {
   '/aktuality': typeof AktualityRouteWithChildren
   '/auth': typeof AuthRoute
   '/blesky': typeof BleskyRoute
+  '/chat': typeof ChatRoute
   '/cookies': typeof CookiesRoute
   '/diskusia': typeof DiskusiaRouteWithChildren
   '/encyklopedia': typeof EncyklopediaRouteWithChildren
@@ -439,6 +446,7 @@ export interface FileRoutesByTo {
   '/': typeof IndexRoute
   '/auth': typeof AuthRoute
   '/blesky': typeof BleskyRoute
+  '/chat': typeof ChatRoute
   '/cookies': typeof CookiesRoute
   '/gdpr': typeof GdprRoute
   '/hladanie': typeof HladanieRoute
@@ -496,6 +504,7 @@ export interface FileRoutesById {
   '/aktuality': typeof AktualityRouteWithChildren
   '/auth': typeof AuthRoute
   '/blesky': typeof BleskyRoute
+  '/chat': typeof ChatRoute
   '/cookies': typeof CookiesRoute
   '/diskusia': typeof DiskusiaRouteWithChildren
   '/encyklopedia': typeof EncyklopediaRouteWithChildren
@@ -557,6 +566,7 @@ export interface FileRouteTypes {
     | '/aktuality'
     | '/auth'
     | '/blesky'
+    | '/chat'
     | '/cookies'
     | '/diskusia'
     | '/encyklopedia'
@@ -615,6 +625,7 @@ export interface FileRouteTypes {
     | '/'
     | '/auth'
     | '/blesky'
+    | '/chat'
     | '/cookies'
     | '/gdpr'
     | '/hladanie'
@@ -671,6 +682,7 @@ export interface FileRouteTypes {
     | '/aktuality'
     | '/auth'
     | '/blesky'
+    | '/chat'
     | '/cookies'
     | '/diskusia'
     | '/encyklopedia'
@@ -732,6 +744,7 @@ export interface RootRouteChildren {
   AktualityRoute: typeof AktualityRouteWithChildren
   AuthRoute: typeof AuthRoute
   BleskyRoute: typeof BleskyRoute
+  ChatRoute: typeof ChatRoute
   CookiesRoute: typeof CookiesRoute
   DiskusiaRoute: typeof DiskusiaRouteWithChildren
   EncyklopediaRoute: typeof EncyklopediaRouteWithChildren
@@ -893,6 +906,13 @@ declare module '@tanstack/react-router' {
       path: '/cookies'
       fullPath: '/cookies'
       preLoaderRoute: typeof CookiesRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/chat': {
+      id: '/chat'
+      path: '/chat'
+      fullPath: '/chat'
+      preLoaderRoute: typeof ChatRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/blesky': {
@@ -1285,6 +1305,7 @@ const rootRouteChildren: RootRouteChildren = {
   AktualityRoute: AktualityRouteWithChildren,
   AuthRoute: AuthRoute,
   BleskyRoute: BleskyRoute,
+  ChatRoute: ChatRoute,
   CookiesRoute: CookiesRoute,
   DiskusiaRoute: DiskusiaRouteWithChildren,
   EncyklopediaRoute: EncyklopediaRouteWithChildren,
