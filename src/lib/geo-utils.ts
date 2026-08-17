@@ -35,6 +35,72 @@ export function featureContains(feature: Feature, lon: number, lat: number): boo
   return false;
 }
 
+const KM_PER_DEG_LAT = 111.32;
+
+/** Vzdialenosť bodu od úsečky v km (lokálna rovinná aproximácia). */
+function segDistKm(
+  lon: number,
+  lat: number,
+  ax: number,
+  ay: number,
+  bx: number,
+  by: number,
+): number {
+  const kx = KM_PER_DEG_LAT * Math.cos((lat * Math.PI) / 180);
+  const px = (lon - ax) * kx;
+  const py = (lat - ay) * KM_PER_DEG_LAT;
+  const vx = (bx - ax) * kx;
+  const vy = (by - ay) * KM_PER_DEG_LAT;
+  const len2 = vx * vx + vy * vy;
+  const t = len2 ? Math.max(0, Math.min(1, (px * vx + py * vy) / len2)) : 0;
+  return Math.hypot(px - vx * t, py - vy * t);
+}
+
+function ringsOf(feature: Feature): number[][][] {
+  const geom = feature.geometry as GeoPolygon | MultiPolygon | undefined;
+  if (!geom) return [];
+  if (geom.type === "Polygon") return geom.coordinates as number[][][];
+  if (geom.type === "MultiPolygon") return (geom.coordinates as number[][][][]).flat();
+  return [];
+}
+
+/**
+ * Je bod nad územím (v niektorom z polygónov) alebo najviac `maxKm` od jeho hranice?
+ * Slúži na odfiltrovanie javov ďaleko za hranicami SR.
+ */
+export function isNearFeatures(
+  features: Feature[],
+  lat: number,
+  lon: number,
+  maxKm = 15,
+): boolean {
+  const dLat = maxKm / KM_PER_DEG_LAT;
+  const dLon = maxKm / (KM_PER_DEG_LAT * Math.cos((lat * Math.PI) / 180) || 1);
+  for (const f of features) {
+    if (featureContains(f, lon, lat)) return true;
+    for (const ring of ringsOf(f)) {
+      // rýchly predfilter podľa obálky prstenca
+      let minX = Infinity;
+      let maxX = -Infinity;
+      let minY = Infinity;
+      let maxY = -Infinity;
+      for (const [x, y] of ring) {
+        if (x < minX) minX = x;
+        if (x > maxX) maxX = x;
+        if (y < minY) minY = y;
+        if (y > maxY) maxY = y;
+      }
+      if (lon < minX - dLon || lon > maxX + dLon || lat < minY - dLat || lat > maxY + dLat) continue;
+      for (let i = 1; i < ring.length; i++) {
+        const a = ring[i - 1];
+        const b = ring[i];
+        if (segDistKm(lon, lat, a[0], a[1], b[0], b[1]) <= maxKm) return true;
+      }
+    }
+  }
+  return false;
+}
+
 /**
  * Jednotný vzhľad podkladovej mapy okresov pre všetky mapy
  * (Blesky, Zrážky, Vietor, Historické záznamy) — nech je dizajn súmerný.
