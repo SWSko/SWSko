@@ -183,6 +183,7 @@ export async function renderRadarImage(): Promise<ReportImageResult> {
   const time = new Date(frame.time ?? Date.now()).toLocaleTimeString("sk-SK", {
     hour: "2-digit",
     minute: "2-digit",
+    timeZone: "Europe/Bratislava",
   });
   drawHeader(ctx, logo, "Radar zrážok nad Slovenskom");
   drawTitle(ctx, "Radarový snímok", `Snímok o ${time}`, ACCENT);
