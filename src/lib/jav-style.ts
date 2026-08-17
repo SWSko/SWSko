@@ -6,7 +6,6 @@ export const JAV_STYLE: Record<string, { color: string; emoji: string }> = {
   "Prívalový dážď": { color: "#3b82f6", emoji: "🌧️" },
   "Silný dážď": { color: "#f43f5e", emoji: "🌧️" },
   Záplava: { color: "#0ea5e9", emoji: "🌊" },
-  "Blesk / bleskový výboj": { color: "#eab308", emoji: "⚡" },
   Sneženie: { color: "#e2e8f0", emoji: "❄️" },
   Poľadovica: { color: "#7dd3fc", emoji: "🧊" },
   "Tornádo / húľava": { color: "#ef4444", emoji: "🌪️" },
@@ -46,7 +45,7 @@ export function javBreakdown(
 export const AUTO_ONLY_JAV_TYPES = ["Vysoké teploty"];
 
 /** Javy vyradené z ponuky (staré hlásenia ich ešte môžu obsahovať). */
-export const HIDDEN_JAV_TYPES = ["Blesk / bleskový výboj"];
+export const HIDDEN_JAV_TYPES: string[] = [];
 
 export const JAV_TYPES = Object.keys(JAV_STYLE).filter(
   (t) => !AUTO_ONLY_JAV_TYPES.includes(t) && !HIDDEN_JAV_TYPES.includes(t),

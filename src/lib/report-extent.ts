@@ -12,7 +12,6 @@ const JAV_RADIUS_KM: Record<string, number> = {
   "Prívalový dážď": 9,
   "Silný dážď": 9,
   Záplava: 7,
-  "Blesk / bleskový výboj": 8,
   Sneženie: 12,
   Poľadovica: 10,
   "Tornádo / húľava": 5,
