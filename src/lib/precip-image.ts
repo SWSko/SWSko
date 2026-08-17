@@ -76,7 +76,8 @@ export async function renderPrecipImage({
   };
 
   for (const cell of cells) {
-    drawPoints(cell.points, cell.cellDeg, PRECIP_LEVELS[cell.maxLevel].color, 0.55);
+    // základ vždy modrou (bežný dážď) — červená len tam, kde je skutočne silné echo
+    drawPoints(cell.points, cell.cellDeg, PRECIP_LEVELS[1].color, 0.55);
     drawPoints(cell.corePoints, cell.cellDeg, PRECIP_LEVELS[2].color, 0.8);
   }
 
