@@ -56,7 +56,7 @@ export async function renderLightningImage({
   const project = await drawBaseMap(ctx, geo, mapBox, () => PALETTE.land);
 
   // búrkové bunky
-  cells.forEach((cell, idx) => {
+  sortedCells.forEach((cell, idx) => {
     const pts = cell.hull.length >= 3 ? cell.hull : [];
     ctx.beginPath();
     if (pts.length) {
