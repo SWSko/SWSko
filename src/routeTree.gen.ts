@@ -68,6 +68,9 @@ import { Route as ApiPublicHooksDailyMaxFacebookRouteImport } from './routes/api
 import { Route as AuthenticatedAdminPredpovedeIdRouteImport } from './routes/_authenticated/admin.predpovede.$id'
 import { Route as AuthenticatedAdminEncyklopediaSlugRouteImport } from './routes/_authenticated/admin.encyklopedia.$slug'
 import { Route as AuthenticatedAdminArticlesSlugRouteImport } from './routes/_authenticated/admin.articles.$slug'
+import { Route as ApiPublicRadarShmuInfoRouteImport } from './routes/api/public/radar/shmu/info'
+import { Route as ApiPublicRadarShmuImageRouteImport } from './routes/api/public/radar/shmu/image'
+import { Route as ApiPublicRadarShmuFramesRouteImport } from './routes/api/public/radar/shmu/frames'
 
 const ZrazkyRoute = ZrazkyRouteImport.update({
   id: '/zrazky',
@@ -381,6 +384,22 @@ const AuthenticatedAdminArticlesSlugRoute =
     path: '/articles/$slug',
     getParentRoute: () => AuthenticatedAdminRoute,
   } as any)
+const ApiPublicRadarShmuInfoRoute = ApiPublicRadarShmuInfoRouteImport.update({
+  id: '/api/public/radar/shmu/info',
+  path: '/api/public/radar/shmu/info',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const ApiPublicRadarShmuImageRoute = ApiPublicRadarShmuImageRouteImport.update({
+  id: '/api/public/radar/shmu/image',
+  path: '/api/public/radar/shmu/image',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const ApiPublicRadarShmuFramesRoute =
+  ApiPublicRadarShmuFramesRouteImport.update({
+    id: '/api/public/radar/shmu/frames',
+    path: '/api/public/radar/shmu/frames',
+    getParentRoute: () => rootRouteImport,
+  } as any)
 
 export interface FileRoutesByFullPath {
   '/': typeof IndexRoute
@@ -441,6 +460,9 @@ export interface FileRoutesByFullPath {
   '/admin/articles/': typeof AuthenticatedAdminArticlesIndexRoute
   '/admin/encyklopedia/': typeof AuthenticatedAdminEncyklopediaIndexRoute
   '/admin/predpovede/': typeof AuthenticatedAdminPredpovedeIndexRoute
+  '/api/public/radar/shmu/frames': typeof ApiPublicRadarShmuFramesRoute
+  '/api/public/radar/shmu/image': typeof ApiPublicRadarShmuImageRoute
+  '/api/public/radar/shmu/info': typeof ApiPublicRadarShmuInfoRoute
 }
 export interface FileRoutesByTo {
   '/': typeof IndexRoute
@@ -496,6 +518,9 @@ export interface FileRoutesByTo {
   '/admin/articles': typeof AuthenticatedAdminArticlesIndexRoute
   '/admin/encyklopedia': typeof AuthenticatedAdminEncyklopediaIndexRoute
   '/admin/predpovede': typeof AuthenticatedAdminPredpovedeIndexRoute
+  '/api/public/radar/shmu/frames': typeof ApiPublicRadarShmuFramesRoute
+  '/api/public/radar/shmu/image': typeof ApiPublicRadarShmuImageRoute
+  '/api/public/radar/shmu/info': typeof ApiPublicRadarShmuInfoRoute
 }
 export interface FileRoutesById {
   __root__: typeof rootRouteImport
@@ -558,6 +583,9 @@ export interface FileRoutesById {
   '/_authenticated/admin/articles/': typeof AuthenticatedAdminArticlesIndexRoute
   '/_authenticated/admin/encyklopedia/': typeof AuthenticatedAdminEncyklopediaIndexRoute
   '/_authenticated/admin/predpovede/': typeof AuthenticatedAdminPredpovedeIndexRoute
+  '/api/public/radar/shmu/frames': typeof ApiPublicRadarShmuFramesRoute
+  '/api/public/radar/shmu/image': typeof ApiPublicRadarShmuImageRoute
+  '/api/public/radar/shmu/info': typeof ApiPublicRadarShmuInfoRoute
 }
 export interface FileRouteTypes {
   fileRoutesByFullPath: FileRoutesByFullPath
@@ -620,6 +648,9 @@ export interface FileRouteTypes {
     | '/admin/articles/'
     | '/admin/encyklopedia/'
     | '/admin/predpovede/'
+    | '/api/public/radar/shmu/frames'
+    | '/api/public/radar/shmu/image'
+    | '/api/public/radar/shmu/info'
   fileRoutesByTo: FileRoutesByTo
   to:
     | '/'
@@ -675,6 +706,9 @@ export interface FileRouteTypes {
     | '/admin/articles'
     | '/admin/encyklopedia'
     | '/admin/predpovede'
+    | '/api/public/radar/shmu/frames'
+    | '/api/public/radar/shmu/image'
+    | '/api/public/radar/shmu/info'
   id:
     | '__root__'
     | '/'
@@ -736,6 +770,9 @@ export interface FileRouteTypes {
     | '/_authenticated/admin/articles/'
     | '/_authenticated/admin/encyklopedia/'
     | '/_authenticated/admin/predpovede/'
+    | '/api/public/radar/shmu/frames'
+    | '/api/public/radar/shmu/image'
+    | '/api/public/radar/shmu/info'
   fileRoutesById: FileRoutesById
 }
 export interface RootRouteChildren {
@@ -778,6 +815,9 @@ export interface RootRouteChildren {
   ApiPublicHooksTempExtremesBackfillRoute: typeof ApiPublicHooksTempExtremesBackfillRoute
   ApiPublicHooksTempExtremesPollRoute: typeof ApiPublicHooksTempExtremesPollRoute
   ApiPublicHooksWindPollRoute: typeof ApiPublicHooksWindPollRoute
+  ApiPublicRadarShmuFramesRoute: typeof ApiPublicRadarShmuFramesRoute
+  ApiPublicRadarShmuImageRoute: typeof ApiPublicRadarShmuImageRoute
+  ApiPublicRadarShmuInfoRoute: typeof ApiPublicRadarShmuInfoRoute
 }
 
 declare module '@tanstack/react-router' {
@@ -1195,6 +1235,27 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AuthenticatedAdminArticlesSlugRouteImport
       parentRoute: typeof AuthenticatedAdminRoute
     }
+    '/api/public/radar/shmu/info': {
+      id: '/api/public/radar/shmu/info'
+      path: '/api/public/radar/shmu/info'
+      fullPath: '/api/public/radar/shmu/info'
+      preLoaderRoute: typeof ApiPublicRadarShmuInfoRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/api/public/radar/shmu/image': {
+      id: '/api/public/radar/shmu/image'
+      path: '/api/public/radar/shmu/image'
+      fullPath: '/api/public/radar/shmu/image'
+      preLoaderRoute: typeof ApiPublicRadarShmuImageRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/api/public/radar/shmu/frames': {
+      id: '/api/public/radar/shmu/frames'
+      path: '/api/public/radar/shmu/frames'
+      fullPath: '/api/public/radar/shmu/frames'
+      preLoaderRoute: typeof ApiPublicRadarShmuFramesRouteImport
+      parentRoute: typeof rootRouteImport
+    }
   }
 }
 
@@ -1342,6 +1403,9 @@ const rootRouteChildren: RootRouteChildren = {
     ApiPublicHooksTempExtremesBackfillRoute,
   ApiPublicHooksTempExtremesPollRoute: ApiPublicHooksTempExtremesPollRoute,
   ApiPublicHooksWindPollRoute: ApiPublicHooksWindPollRoute,
+  ApiPublicRadarShmuFramesRoute: ApiPublicRadarShmuFramesRoute,
+  ApiPublicRadarShmuImageRoute: ApiPublicRadarShmuImageRoute,
+  ApiPublicRadarShmuInfoRoute: ApiPublicRadarShmuInfoRoute,
 }
 export const routeTree = rootRouteImport
   ._addFileChildren(rootRouteChildren)
