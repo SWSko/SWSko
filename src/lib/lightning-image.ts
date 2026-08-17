@@ -118,26 +118,38 @@ export async function renderLightningImage({
   );
   y += 92;
 
-  ctx.font = "500 22px system-ui, -apple-system, Segoe UI, sans-serif";
   if (cells.length) {
-    for (const [i, cell] of cells.slice(0, 4).entries()) {
+    // Vypíšeme všetky bunky – rozvrhnutie sa prispôsobí ich počtu.
+    const bottom = H - 96;
+    const available = Math.max(60, bottom - y);
+    const cols = cells.length > 12 ? 3 : cells.length > 5 ? 2 : 1;
+    const rows = Math.ceil(cells.length / cols);
+    const rowH = Math.max(18, Math.min(34, available / rows));
+    const fontSize = Math.max(12, Math.min(22, Math.round(rowH * 0.62)));
+    const colW = (W - 96) / cols;
+    ctx.font = `500 ${fontSize}px system-ui, -apple-system, Segoe UI, sans-serif`;
+
+    cells.forEach((cell, i) => {
+      const col = Math.floor(i / rows);
+      const row = i % rows;
+      const x = 48 + col * colW;
+      const ly = y + row * rowH;
       ctx.fillStyle = STORM;
       ctx.beginPath();
-      ctx.arc(56, y - 8, 7, 0, Math.PI * 2);
+      ctx.arc(x + 8, ly - fontSize * 0.35, Math.max(4, fontSize * 0.28), 0, Math.PI * 2);
       ctx.fill();
       ctx.fillStyle = PALETTE.text;
       const dir =
-        cell.bearing != null
-          ? `postupuje na ${compassLabel(cell.bearing)}`
-          : "smer zatiaľ neurčený";
-      ctx.fillText(
-        `${i + 1}. ${cell.label ?? "neurčená oblasť"} · ${cell.count} výbojov · ${dir}`,
-        76,
-        y,
-      );
-      y += 34;
-    }
+        cell.bearing != null ? `→ ${compassLabel(cell.bearing)}` : "→ ?";
+      let text = `${i + 1}. ${cell.label ?? "neurčená oblasť"} · ${cell.count} výb. ${dir}`;
+      const maxW = colW - 44;
+      while (ctx.measureText(text).width > maxW && text.length > 6) {
+        text = `${text.slice(0, -2)}…`;
+      }
+      ctx.fillText(text, x + 26, ly);
+    });
   } else {
+    ctx.font = "500 22px system-ui, -apple-system, Segoe UI, sans-serif";
     ctx.fillStyle = PALETTE.muted;
     ctx.fillText("Momentálne nie sú nad Slovenskom zaznamenané búrkové bunky.", 48, y);
   }
