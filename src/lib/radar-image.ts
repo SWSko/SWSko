@@ -12,7 +12,6 @@ import {
   PALETTE,
   type ReportImageResult,
 } from "@/lib/report-image";
-import { compassLabel } from "@/lib/storm-cells";
 import { fetchRadarMotionField, radarIntensityAt, radarMotionAt } from "@/lib/radar-motion";
 
 const W = 1200;
@@ -180,23 +179,13 @@ export async function renderRadarImage(): Promise<ReportImageResult> {
     fetch("/data/sk-districts.geojson").then((r) => r.json() as Promise<FeatureCollection>),
     loadLatestRadarFrame(),
   ]);
-  const arrows = await computeRadarArrows(frame.image);
 
   const time = new Date(frame.time ?? Date.now()).toLocaleTimeString("sk-SK", {
     hour: "2-digit",
     minute: "2-digit",
   });
-  const avg = averageBearing(arrows);
-
   drawHeader(ctx, logo, "Radar zrážok nad Slovenskom");
-  drawTitle(
-    ctx,
-    "Radarový snímok",
-    avg != null
-      ? `Snímok o ${time} · zrážky postupujú na ${compassLabel(avg)}`
-      : `Snímok o ${time} · smer pohybu neurčený`,
-    ACCENT,
-  );
+  drawTitle(ctx, "Radarový snímok", `Snímok o ${time}`, ACCENT);
 
   const mapBox = { x: 48, y: 196, w: W - 96, h: 700 };
   const project = await drawBaseMap(ctx, geo, mapBox, () => PALETTE.land);
@@ -214,29 +203,8 @@ export async function renderRadarImage(): Promise<ReportImageResult> {
     ctx.restore();
   }
 
-  for (const a of arrows) {
-    const [ax, ay] = project(a.lon, a.lat);
-    ctx.save();
-    ctx.beginPath();
-    ctx.arc(ax, ay, 9, 0, Math.PI * 2);
-    ctx.fillStyle = "rgba(15,23,42,0.55)";
-    ctx.fill();
-    ctx.strokeStyle = "rgba(255,255,255,0.9)";
-    ctx.lineWidth = 2;
-    ctx.stroke();
-    ctx.restore();
-    drawMotionArrow(ctx, ax, ay, a.bearing);
-  }
-
   const y = mapBox.y + mapBox.h + 18;
-  const chipW = drawChip(ctx, 48, y, `Radar SHMÚ · ${time}`, ACCENT);
-  drawChip(
-    ctx,
-    48 + chipW + 14,
-    y,
-    avg != null ? `Smer pohybu: ${compassLabel(avg)}` : "Smer pohybu neurčený",
-    "#a78bfa",
-  );
+  drawChip(ctx, 48, y, `Radar SHMÚ · ${time}`, ACCENT);
 
   drawFooter(ctx, "Dáta: SHMÚ · RainViewer");
 
