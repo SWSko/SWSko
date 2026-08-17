@@ -186,8 +186,8 @@ export async function renderReportsStoryImage(reports: Report[]): Promise<Report
     lx += drawChip(ctx, lx, ly, label, styleForJav(typ).color) + 12;
   }
 
-  const MAP_H_MAX = 560;
-  const MAP_H_MIN = 400;
+  const MAP_H_MAX = 520;
+  const MAP_H_MIN = 380;
   const mapY = ly + 72;
   const availableForList = H - 136 - (mapY + MAP_H_MAX + 14);
   const shrink = Math.max(0, neededListH - availableForList);
