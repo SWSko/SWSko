@@ -186,17 +186,16 @@ export async function renderReportsStoryImage(reports: Report[]): Promise<Report
     lx += drawChip(ctx, lx, ly, label, styleForJav(typ).color) + 12;
   }
 
-  const MAP_H_MAX = 520;
+  const MAP_H_MAX = 560;
   const MAP_H_MIN = 380;
-  const mapY = ly + 72;
-  const availableForList = H - 136 - (mapY + MAP_H_MAX + 14);
-  const shrink = Math.max(0, neededListH - availableForList);
-  const mapH = Math.max(MAP_H_MIN, MAP_H_MAX - shrink);
-  // mapa má šírkový pomer Slovenska — blok mapa+rozpis vycentrujeme vo voľnej ploche
-  const listNeeded = Math.max(180, Math.min(H - 136 - (mapY + mapH + 14), neededListH + 24));
-  const leftover = Math.max(0, H - 136 - (mapY + mapH + 14 + listNeeded));
-  const offsetY = Math.round(leftover / 2);
-  const mapBox = { x: M, y: mapY + offsetY, w: W - M * 2, h: mapH };
+  const topY = ly + 72; // pod legendou
+  const bottomY = H - 136; // nad pätičkou
+  // rozpis je ukotvený nad pätičkou, mapa vyplní priestor medzi legendou a rozpisom
+  const listH = Math.max(180, Math.min(bottomY - topY - MAP_H_MIN - 14, neededListH + 24));
+  const listYPos = bottomY - listH;
+  const mapH = Math.max(MAP_H_MIN, Math.min(MAP_H_MAX, listYPos - 14 - topY));
+  const mapY = topY + Math.max(0, Math.round((listYPos - 14 - topY - mapH) / 2));
+  const mapBox = { x: M, y: mapY, w: W - M * 2, h: mapH };
   const project = await drawBaseMap(ctx, geoRes, mapBox, () => PALETTE.land);
 
   for (const r of reports) {
@@ -234,9 +233,8 @@ export async function renderReportsStoryImage(reports: Report[]): Promise<Report
   }
 
   const listX = M;
-  const listY = mapBox.y + mapBox.h + 14;
+  const listY = listYPos;
   const listW = W - M * 2;
-  const listH = listNeeded;
   drawGlassPanel(ctx, listX, listY, listW, listH, 16);
 
   const districtsY = listY + 24;
