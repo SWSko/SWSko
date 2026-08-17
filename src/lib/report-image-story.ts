@@ -1,114 +1,41 @@
-import type { FeatureCollection } from "geojson";
 import type { Report } from "@/lib/reports.functions";
 import { styleForJav } from "@/lib/jav-style";
 import { radiusKmForJav } from "@/lib/report-extent";
-import logoAsset from "@/assets/logo.png.asset.json";
 import {
   PALETTE,
   drawBaseMap,
   drawChip,
-  drawCloudScape,
   drawGlassPanel,
   drawSectionTitle,
-  loadImage,
   normalize,
   roundRect,
   type ReportImageResult,
 } from "@/lib/report-image";
+import {
+  STORY_H,
+  STORY_M,
+  STORY_W,
+  canvasToResult,
+  createStoryCanvas,
+  drawStoryFooter as drawFooter,
+  drawStoryHeader as drawHeader,
+  drawStoryTitle as drawTitle,
+  loadStoryAssets,
+  storyBackground,
+} from "@/lib/story-image";
 
-/** Instagram Story formát — rovnaký dizajn ako FB export, len na výšku. */
-const W = 1080;
-const H = 1920;
-const SCALE = 2;
-const M = 48;
+const W = STORY_W;
+const H = STORY_H;
+const M = STORY_M;
 
-export const STORY_W = W;
-export const STORY_H = H;
-
-function createCanvas() {
-  const canvas = document.createElement("canvas");
-  canvas.width = W * SCALE;
-  canvas.height = H * SCALE;
-  const ctx = canvas.getContext("2d");
-  if (!ctx) throw new Error("Canvas nie je dostupný.");
-  ctx.scale(SCALE, SCALE);
-  return { canvas, ctx };
-}
-
-function drawHeader(ctx: CanvasRenderingContext2D, logo: HTMLImageElement | null, subtitle: string) {
-  const logoSize = 56;
-  const logoX = M;
-  const logoY = 80;
-  if (logo) {
-    ctx.save();
-    roundRect(ctx, logoX, logoY, logoSize, logoSize, 12);
-    ctx.clip();
-    ctx.drawImage(logo, logoX, logoY, logoSize, logoSize);
-    ctx.restore();
-  }
-  ctx.textBaseline = "alphabetic";
-  ctx.fillStyle = PALETTE.text;
-  ctx.font = "800 20px system-ui, -apple-system, Segoe UI, sans-serif";
-  ctx.letterSpacing = "2px";
-  ctx.fillText("SEVERE WEATHER SLOVAKIA", logoX + logoSize + 16, logoY + 26);
-  ctx.letterSpacing = "0px";
-  ctx.fillStyle = PALETTE.subtle;
-  ctx.font = "500 15px system-ui, -apple-system, Segoe UI, sans-serif";
-  ctx.fillText(subtitle, logoX + logoSize + 16, logoY + 48);
-
-  const now = new Date();
-  const dateStr = now.toLocaleDateString("sk-SK", { day: "numeric", month: "long", year: "numeric" });
-  const timeStr = now.toLocaleTimeString("sk-SK", { hour: "2-digit", minute: "2-digit" });
-  ctx.textAlign = "right";
-  ctx.fillStyle = PALETTE.text;
-  ctx.font = "800 34px system-ui, -apple-system, Segoe UI, sans-serif";
-  ctx.fillText(timeStr, W - M, logoY + 30);
-  ctx.fillStyle = PALETTE.subtle;
-  ctx.font = "500 15px system-ui, -apple-system, Segoe UI, sans-serif";
-  ctx.fillText(dateStr, W - M, logoY + 52);
-  ctx.textAlign = "left";
-}
-
-function drawTitle(ctx: CanvasRenderingContext2D, title: string, meta: string, accent: string, y: number) {
-  ctx.textBaseline = "alphabetic";
-  ctx.beginPath();
-  ctx.roundRect(M, y - 34, 6, 44, 3);
-  ctx.fillStyle = accent;
-  ctx.fill();
-  ctx.fillStyle = PALETTE.text;
-  ctx.font = "900 46px system-ui, -apple-system, Segoe UI, sans-serif";
-  ctx.letterSpacing = "-1px";
-  ctx.fillText(title.toUpperCase(), M + 22, y);
-  ctx.letterSpacing = "0px";
-  ctx.fillStyle = PALETTE.muted;
-  ctx.font = "600 19px system-ui, -apple-system, Segoe UI, sans-serif";
-  ctx.fillText(meta, M + 22, y + 30);
-}
-
-function drawFooter(ctx: CanvasRenderingContext2D, rightText: string) {
-  ctx.fillStyle = "rgba(255,255,255,0.06)";
-  ctx.fillRect(M, H - 116, W - M * 2, 1);
-  ctx.fillStyle = PALETTE.subtle;
-  ctx.font = "600 17px system-ui, -apple-system, Segoe UI, sans-serif";
-  ctx.textBaseline = "alphabetic";
-  ctx.fillText("swsko.sk  ·  info@swsko.sk", M, H - 86);
-  ctx.font = "500 14px system-ui, -apple-system, Segoe UI, sans-serif";
-  ctx.fillText("Facebook: Severe Weather Slovakia  ·  Instagram: @severe_weather_slovakia", M, H - 64);
-  ctx.textAlign = "right";
-  ctx.font = "600 17px system-ui, -apple-system, Segoe UI, sans-serif";
-  ctx.fillText(rightText, W - M, H - 80);
-  ctx.textAlign = "left";
-}
+export { STORY_W, STORY_H };
 
 /** Story verzia prehľadu hlásení (1080 × 1920). */
 export async function renderReportsStoryImage(reports: Report[]): Promise<ReportImageResult> {
-  const { canvas, ctx } = createCanvas();
-  await drawCloudScape(ctx, W, H);
+  const { canvas, ctx } = createStoryCanvas();
+  await storyBackground(ctx);
 
-  const [logo, geoRes] = await Promise.all([
-    loadImage(logoAsset.url),
-    fetch("/data/sk-districts.geojson").then((r) => r.json() as Promise<FeatureCollection>),
-  ]);
+  const { logo, geo: geoRes } = await loadStoryAssets();
 
   drawHeader(ctx, logo, "Prehľad aktuálnych hlásení");
 
@@ -311,8 +238,5 @@ export async function renderReportsStoryImage(reports: Report[]): Promise<Report
 
   drawFooter(ctx, "Severe Weather Slovakia");
 
-  const blob = await new Promise<Blob>((resolve, reject) => {
-    canvas.toBlob((b) => (b ? resolve(b) : reject(new Error("Export zlyhal."))), "image/png");
-  });
-  return { dataUrl: canvas.toDataURL("image/png"), blob };
+  return canvasToResult(canvas);
 }
