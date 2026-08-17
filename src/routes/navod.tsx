@@ -6,6 +6,7 @@ import {
   CloudRain,
   MapPin,
   MessageSquare,
+  MessagesSquare,
   Newspaper,
   Radar,
   RefreshCw,
