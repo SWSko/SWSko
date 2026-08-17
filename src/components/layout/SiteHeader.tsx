@@ -35,7 +35,7 @@ export default function SiteHeader() {
 
   return (
     <header className="sticky top-0 z-[2000] border-b border-border/60 bg-background">
-      <div className="grid h-16 w-full max-w-[1600px] grid-cols-[1fr_auto_1fr] items-center gap-4 px-4 sm:px-6 lg:gap-8">
+      <div className="mx-auto grid h-16 w-full max-w-[1600px] grid-cols-[minmax(0,1fr)_auto_minmax(0,1fr)] items-center gap-4 px-4 sm:px-6 lg:gap-8">
         <Link to="/" className="group flex min-w-0 shrink-0 items-center gap-2">
           <img
             src={logoAsset.url}
