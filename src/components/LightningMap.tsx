@@ -10,7 +10,7 @@ import {
 } from "react-leaflet";
 import L from "leaflet";
 import "leaflet/dist/leaflet.css";
-import { DISTRICT_BASE_STYLE } from "@/lib/geo-utils";
+import { DISTRICT_BASE_STYLE, isNearFeatures } from "@/lib/geo-utils";
 import type { Feature, FeatureCollection, Polygon as GeoPolygon, MultiPolygon } from "geojson";
 import { Zap } from "lucide-react";
 import { useLightning, type Strike } from "@/hooks/useLightning";
@@ -21,6 +21,9 @@ import { computeStormCells, compassLabel, cellLabel, combineBearings } from "@/l
 import { useRadarMotion } from "@/hooks/useRadarMotion";
 import { radarMotionAt } from "@/lib/radar-motion";
 import LightningImageExport from "@/components/LightningImageExport";
+
+/** koľko km od hraníc SR ešte výboj zobrazíme */
+const NEAR_BORDER_KM = 15;
 
 const STORM_THRESHOLD = 5;
 const WINDOW_MS = 15 * 60 * 1000;
@@ -108,7 +111,14 @@ export default function LightningMap() {
     [geo],
   );
 
-  const strikes = useLightning(true, true, resolveOkres);
+  /** necháme len výboje nad SR alebo najviac 15 km od hraníc */
+  const nearSlovakia = useCallback(
+    (lat: number, lon: number): boolean =>
+      !geo || isNearFeatures(geo.features, lat, lon, NEAR_BORDER_KM),
+    [geo],
+  );
+
+  const strikes = useLightning(true, true, resolveOkres, nearSlovakia);
 
   // --- časová os -------------------------------------------------------
   const [frameIndex, setFrameIndex] = useState(TL_STEPS - 1);
@@ -153,12 +163,14 @@ export default function LightningMap() {
   const recent = useMemo(() => {
     if (!isLive) {
       const list = (history ?? []) as Strike[];
-      return list.filter((s) => s.time <= atTime && s.time >= atTime - WINDOW_MS);
+      return list.filter(
+        (s) => s.time <= atTime && s.time >= atTime - WINDOW_MS && nearSlovakia(s.lat, s.lon),
+      );
     }
     const cutoff = Date.now() - WINDOW_MS;
-    return strikes.filter((s) => s.time >= cutoff);
+    return strikes.filter((s) => s.time >= cutoff && nearSlovakia(s.lat, s.lon));
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [strikes, tick, isLive, history, atTime]);
+  }, [strikes, tick, isLive, history, atTime, nearSlovakia]);
 
   // strike counts per okres
   const counts = useMemo(() => {
