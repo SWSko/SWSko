@@ -1,5 +1,5 @@
-import { Fragment, useCallback, useEffect, useMemo, useRef, useState } from "react";
-import { MapContainer, GeoJSON, Polygon as MapPolygon, Tooltip, useMap } from "react-leaflet";
+import { useCallback, useEffect, useMemo, useRef, useState } from "react";
+import { MapContainer, GeoJSON, useMap } from "react-leaflet";
 import L from "leaflet";
 import "leaflet/dist/leaflet.css";
 import type { Feature, FeatureCollection } from "geojson";
@@ -40,6 +40,53 @@ function FitToBounds({ data }: { data: FeatureCollection }) {
   return null;
 }
 
+/**
+ * Radarové echo vykreslené presne tak, ako ho vidí radar — bunka po bunke,
+ * nie ako obal celej oblasti.
+ */
+function PrecipRaster({
+  grid,
+  analysis,
+}: {
+  grid: PrecipGrid | null;
+  analysis: PrecipAnalysis | null;
+}) {
+  const map = useMap();
+  useEffect(() => {
+    if (!grid || !analysis) return;
+    const canvas = document.createElement("canvas");
+    canvas.width = grid.cols;
+    canvas.height = grid.rows;
+    const ctx = canvas.getContext("2d");
+    if (!ctx) return;
+    const img = ctx.createImageData(grid.cols, grid.rows);
+    const paint = (idx: number, level: number) => {
+      const [r, g, b] = level === 2 ? [244, 63, 94] : [56, 189, 248];
+      const o = idx * 4;
+      img.data[o] = r;
+      img.data[o + 1] = g;
+      img.data[o + 2] = b;
+      img.data[o + 3] = level === 2 ? 215 : 165;
+    };
+    for (const cell of analysis.cells) for (const p of cell.pixels) paint(p.idx, p.level);
+    ctx.putImageData(img, 0, 0);
+
+    const bounds = L.latLngBounds(
+      [grid.latOf(grid.rows - 0.5), grid.lonOf(-0.5)],
+      [grid.latOf(-0.5), grid.lonOf(grid.cols - 0.5)],
+    );
+    const overlay = L.imageOverlay(canvas.toDataURL(), bounds, {
+      opacity: 1,
+      interactive: false,
+      className: "precip-raster",
+    }).addTo(map);
+    return () => {
+      overlay.remove();
+    };
+  }, [grid, analysis, map]);
+  return null;
+}
+
 function applyPersistenceGrid(
   current: PrecipGrid,
   previous: PrecipGrid | null,
@@ -52,8 +99,6 @@ function applyPersistenceGrid(
   }
   return { ...current, levels };
 }
-
-const WEAK_SMALL_AREA_KM2 = 300;
 
 type Indexed = { feature: Feature; name: string; bbox: [number, number, number, number] };
 
@@ -260,57 +305,7 @@ export default function PrecipMap() {
             </>
           ) : null}
 
-          {cells.map((cell) => {
-            const color = PRECIP_LEVELS[cell.maxLevel].color;
-            const isWeak = cell.maxLevel === 1;
-            const isSmall = cell.areaKm2 < WEAK_SMALL_AREA_KM2;
-            return (
-              <Fragment key={cell.id}>
-                {cell.hull.length ? (
-                  <MapPolygon
-                    positions={cell.hull}
-                    pathOptions={
-                      isWeak
-                        ? {
-                            color,
-                            weight: isSmall ? 1 : 1.5,
-                            fillColor: color,
-                            fillOpacity: isSmall ? 0.05 : 0.18,
-                            dashArray: "4 6",
-                          }
-                        : {
-                            color,
-                            weight: 2,
-                            fillColor: color,
-                            fillOpacity: 0.35,
-                          }
-                    }
-                  >
-                    <Tooltip direction="top" opacity={0.95} sticky>
-                      <span className="font-medium">{cell.label}</span>
-                      <br />
-                      {PRECIP_LEVELS[cell.maxLevel].label}
-                      <br />
-                      {cell.bearing != null
-                        ? `postupuje na ${compassLabel(cell.bearing)}`
-                        : "smer sa zatiaľ nedá určiť"}
-                    </Tooltip>
-                  </MapPolygon>
-                ) : null}
-                {cell.coreHull.length ? (
-                  <MapPolygon
-                    positions={cell.coreHull}
-                    pathOptions={{
-                      color: PRECIP_LEVELS[2].color,
-                      weight: 1.5,
-                      fillColor: PRECIP_LEVELS[2].color,
-                      fillOpacity: 0.55,
-                    }}
-                  />
-                ) : null}
-              </Fragment>
-            );
-          })}
+          <PrecipRaster grid={grid} analysis={analysis} />
         </MapContainer>
       </div>
 
@@ -337,7 +332,7 @@ export default function PrecipMap() {
               }}
             />
             {PRECIP_LEVELS[lvl].label}
-            {lvl === 1 && " (slabšie = tenšia/čiarkovaná plocha)"}
+            {lvl === 1 && " (presné radarové echo)"}
           </span>
         ))}
         <button
