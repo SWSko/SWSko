@@ -10,6 +10,22 @@ import { encode as encodePng } from "fast-png";
 const BASE = "https://opendata.shmu.sk/meteorology/weather/radar/composite/skcomp";
 export const SHMU_PRODUCT = "zmax";
 
+/**
+ * Server SHMÚ neposiela úplný certifikačný reťazec, takže niektoré runtime
+ * prostredia HTTPS odmietnu. Skúsime HTTPS a pri chybe TLS spadneme na HTTP
+ * (ide o verejné, needitovateľné dátové súbory).
+ */
+async function fetchOpen(url: string): Promise<Response> {
+  try {
+    const res = await fetch(url);
+    if (res.ok) return res;
+    if (res.status >= 500) throw new Error(`HTTP ${res.status}`);
+    return res;
+  } catch {
+    return fetch(url.replace("https://", "http://"));
+  }
+}
+
 export type ShmuFrameMeta = {
   /** názov súboru na opendata */
   file: string;
@@ -47,7 +63,7 @@ export async function listShmuFrames(limit = 8): Promise<ShmuFrameMeta[]> {
   const files: string[] = [];
   for (const day of days) {
     try {
-      const res = await fetch(`${BASE}/${SHMU_PRODUCT}/${day}/`);
+      const res = await fetchOpen(`${BASE}/${SHMU_PRODUCT}/${day}/`);
       if (!res.ok) continue;
       const html = await res.text();
       for (const m of html.matchAll(/href="(T_[A-Z0-9_]+\d{14}\.hdf)"/g)) {
@@ -72,7 +88,7 @@ function num(v: number | string | undefined, fallback: number): number {
 
 /** Stiahne a dekóduje jeden snímok na mriežku dBZ. */
 export async function fetchShmuGrid(file: string): Promise<ShmuGrid> {
-  const res = await fetch(`${BASE}/${SHMU_PRODUCT}/${file}`);
+  const res = await fetchOpen(`${BASE}/${SHMU_PRODUCT}/${file}`);
   if (!res.ok) throw new Error(`SHMÚ radar: HTTP ${res.status}`);
   const buf = await res.arrayBuffer();
   const f = new hdf5.File(buf, "r");
