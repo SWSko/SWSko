@@ -688,7 +688,6 @@ export async function renderReportsImage(reports: Report[]): Promise<ReportImage
 
   const COLS = 3;
   const COL_W = (listW - 56) / COLS;
-  const ROW_H = 22;
 
   const ellipsize = (text: string, max: number) => {
     if (ctx.measureText(text).width <= max) return text;
@@ -697,8 +696,8 @@ export async function renderReportsImage(reports: Report[]): Promise<ReportImage
     return `${t}…`;
   };
 
-  const drawGroup = (title: string, entries: Entry[], startY: number, maxRows: number): number => {
-    if (!entries.length || maxRows < 1) return startY;
+  const drawGroup = (title: string, entries: Entry[], startY: number, rowH: number, fontSize: number): number => {
+    if (!entries.length || rowH < 1) return startY;
     ctx.fillStyle = PALETTE.muted;
     ctx.font = "700 14px system-ui, -apple-system, Segoe UI, sans-serif";
     ctx.letterSpacing = "1.5px";
@@ -706,19 +705,13 @@ export async function renderReportsImage(reports: Report[]): Promise<ReportImage
     ctx.letterSpacing = "0px";
     const rowsY = startY + 24;
 
-    const capacity = maxRows * COLS;
-    const shown = entries.length > capacity ? entries.slice(0, capacity - 1) : entries;
-    const rest = entries.length - shown.length;
-    const items: { label: string; color: string }[] =
-      rest > 0 ? [...shown, { label: `+ ${rest} ďalších`, color: PALETTE.muted }] : shown;
-    const rows = Math.min(maxRows, Math.ceil(items.length / COLS));
-
-    ctx.font = "500 17px system-ui, -apple-system, Segoe UI, sans-serif";
-    items.forEach((item, i) => {
+    const rows = Math.ceil(entries.length / COLS);
+    ctx.font = `500 ${fontSize}px system-ui, -apple-system, Segoe UI, sans-serif`;
+    entries.forEach((item, i) => {
       const col = Math.floor(i / rows);
       const row = i % rows;
       const x = listX + 24 + col * COL_W;
-      const y = rowsY + row * ROW_H;
+      const y = rowsY + row * rowH;
       ctx.beginPath();
       ctx.arc(x + 6, y - 6, 5, 0, Math.PI * 2);
       ctx.fillStyle = item.color;
@@ -726,23 +719,22 @@ export async function renderReportsImage(reports: Report[]): Promise<ReportImage
       ctx.fillStyle = PALETTE.text;
       ctx.fillText(ellipsize(item.label, COL_W - 34), x + 20, y);
     });
-    return rowsY + rows * ROW_H + 10;
+    return rowsY + rows * rowH + 10;
   };
 
-  // dostupné riadky rozdelíme medzi obe skupiny podľa potreby
-  const totalRows = Math.max(1, Math.floor((limit - cy - 48) / ROW_H));
-  const needAuto = Math.ceil(autoEntries.length / COLS);
-  const needUser = Math.ceil(userEntries.length / COLS);
-  let rowsAuto = needAuto;
-  let rowsUser = needUser;
-  if (needAuto + needUser > totalRows) {
-    rowsAuto = Math.max(1, Math.min(needAuto, Math.floor(totalRows / 2)));
-    rowsUser = Math.max(1, totalRows - rowsAuto);
-  }
+  // Vypíšeme všetky hlásenia — bez "+ N ďalších". Výšku riadku prispôsobíme
+  // počtu záznamov, aby sa všetky zmestili do panelu.
+  const rowsAuto = Math.ceil(autoEntries.length / COLS);
+  const rowsUser = Math.ceil(userEntries.length / COLS);
+  const spacingBetween = 16;
+  const available = limit - cy - 48 - spacingBetween; // 48 = dva nadpisy
+  const totalRows = rowsAuto + rowsUser;
+  const ROW_H = totalRows > 0 ? Math.max(16, Math.min(22, Math.floor(available / totalRows))) : 22;
+  const FONT_SIZE = Math.max(12, Math.min(17, ROW_H - 5));
 
   let gy = cy;
-  gy = drawGroup("Automatické hlásenia (okresy)", autoEntries, gy, rowsAuto);
-  drawGroup("Hlásenia používateľov", userEntries, gy, rowsUser);
+  gy = drawGroup("Automatické hlásenia (okresy)", autoEntries, gy, ROW_H, FONT_SIZE);
+  drawGroup("Hlásenia používateľov", userEntries, gy, ROW_H, FONT_SIZE);
 
   drawFooter(ctx, "Severe Weather Slovakia");
 
