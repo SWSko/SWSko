@@ -161,17 +161,17 @@ const SECTIONS: Section[] = [
     icon: MapPin,
     image: imgHlasenia,
     imageNote:
-      "Lišta nad mapou: klepnutím prepnete medzi Zrážkami, Bleskami, Vetrom a Hláseniami.",
+      "Lišta nad mapou: klepnutím prepnete medzi Radarom, Zrážkami, Bleskami, Vetrom a Hláseniami.",
     to: "/zrazky",
     linkLabel: "Otvoriť mapy",
     intro:
-      "Položka „Mapy“ v menu združuje štyri mapy nad našou mapou okresov Slovenska.",
+      "Web má päť máp — Radar, Zrážky, Blesky, Vietor a Hlásenia — všetky nad rovnakou mapou okresov Slovenska.",
     steps: [
-      "Kliknutím na „Mapy“ v hlavnom menu sa otvoria Zrážky — odtiaľ sa lištou hore prepnete na Blesky, Vietor alebo Hlásenia.",
-      "Na mobile má lišta štyri dlaždice (ikona nad názvom), takže sa nikam neposúva a všetko je vidieť naraz.",
-      "Aktívna mapa je v lište farebne zvýraznená; položka „Mapy“ ostáva zvýraznená v menu na všetkých štyroch mapách.",
-      "Radar v tejto lište nie je — má vlastnú položku v hlavnom menu.",
-      "Každá z týchto máp má pod sebou tlačidlo na stiahnutie obrázka pre Facebook aj Instagram Story.",
+      "Pod hlavičkou webu je stály pás so štyrmi mapami (Vietor, Zrážky, Blesky, Hlásenia) — dostupný z každej stránky.",
+      "Priamo na mapovej stránke je lišta so všetkými piatimi mapami vrátane Radaru, takže sa medzi nimi prepínate jedným klepnutím.",
+      "Aktívna mapa je vždy farebne zvýraznená; na mobile sú mapy dlaždice s ikonou, takže sa nikam neposúvajú.",
+      "Každá mapa má tlačidlo na stiahnutie obrázka — vo formáte pre príspevok na Facebook aj pre Instagram Story (1080 × 1920).",
+      "Všetky mapy majú jednotný vzhľad: rovnaké obrysy okresov, rovnaké farby javov a rovnaký štýl exportovaného obrázka.",
     ],
   },
   {
