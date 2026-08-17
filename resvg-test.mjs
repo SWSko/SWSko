@@ -1,4 +1,4 @@
-import { Resvg, initResvg } from '@cf-wasm/resvg/others';
+import { Resvg, initResvg } from '@cf-wasm/resvg/node';
 async function main() {
   try {
     await initResvg();
@@ -6,6 +6,7 @@ async function main() {
     const resvg = await Resvg.async(svg, { fitTo: { mode: 'width', value: 100 } });
     const png = resvg.render().asPng();
     console.log('png length', png.length);
+    require('fs').writeFileSync('/tmp/resvg-test.png', Buffer.from(png));
   } catch (e) {
     console.error('ERR', e.message);
   }
