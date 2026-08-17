@@ -55,27 +55,29 @@ export async function renderPrecipImage({
   const mapBox = { x: 48, y: 196, w: W - 96, h: 640 };
   const project = await drawBaseMap(ctx, geo, mapBox, () => PALETTE.land);
 
-  const drawHull = (hull: [number, number][], color: string, alpha: number, line: number) => {
-    if (hull.length < 3) return;
-    ctx.beginPath();
-    hull.forEach(([lat, lon], i) => {
-      const [px, py] = project(lon, lat);
-      if (i === 0) ctx.moveTo(px, py);
-      else ctx.lineTo(px, py);
-    });
-    ctx.closePath();
+  // presné radarové body (nie obal celej oblasti)
+  const drawPoints = (
+    points: [number, number][],
+    deg: { lat: number; lon: number },
+    color: string,
+    alpha: number,
+  ) => {
+    if (!points.length) return;
     ctx.fillStyle = color;
     ctx.globalAlpha = alpha;
-    ctx.fill();
+    for (const [lat, lon] of points) {
+      const [x0, y0] = project(lon - deg.lon / 2, lat + deg.lat / 2);
+      const [x1, y1] = project(lon + deg.lon / 2, lat - deg.lat / 2);
+      const w = Math.max(1.2, x1 - x0);
+      const h = Math.max(1.2, y1 - y0);
+      ctx.fillRect(x0, y0, w, h);
+    }
     ctx.globalAlpha = 1;
-    ctx.strokeStyle = color;
-    ctx.lineWidth = line;
-    ctx.stroke();
   };
 
   for (const cell of cells) {
-    drawHull(cell.hull, PRECIP_LEVELS[cell.maxLevel].color, 0.35, 2);
-    drawHull(cell.coreHull, PRECIP_LEVELS[2].color, 0.55, 1.5);
+    drawPoints(cell.points, cell.cellDeg, PRECIP_LEVELS[cell.maxLevel].color, 0.55);
+    drawPoints(cell.corePoints, cell.cellDeg, PRECIP_LEVELS[2].color, 0.8);
   }
 
   let y = mapBox.y + mapBox.h + 18;

@@ -27,6 +27,12 @@ export type PrecipCell = {
   okresy: string[];
   label: string;
   points: [number, number][];
+  /** presné radarové body zhluku (index v mriežke + úroveň) */
+  pixels: { idx: number; level: number }[];
+  /** body so silným dažďom */
+  corePoints: [number, number][];
+  /** približná veľkosť jednej radarovej bunky v stupňoch */
+  cellDeg: { lat: number; lon: number };
 };
 
 /** Konvexný obal množiny bodov s malým odstupom (v km). */
@@ -148,6 +154,12 @@ export function analyzePrecip(
       okresy,
       label: label || "neurčená oblasť",
       points: latlons,
+      pixels: inside.map((p) => ({ idx: p.idx, level: Math.min(p.level, maxLvl0) })),
+      corePoints: coreLatLons,
+      cellDeg: {
+        lat: size.h / KM_PER_DEG_LAT,
+        lon: size.w / (KM_PER_DEG_LAT * Math.cos((centerLat * Math.PI) / 180)),
+      },
     });
   });
 
