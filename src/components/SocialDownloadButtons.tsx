@@ -8,9 +8,12 @@ import { downloadBlob, toStoryImage, withFormatSuffix } from "@/lib/social-image
 export default function SocialDownloadButtons({
   preview,
   filename,
+  renderStory,
 }: {
   preview: { dataUrl: string; blob: Blob } | null;
   filename: string;
+  /** Natívny Story generátor (1080 × 1920). Bez neho sa FB obrázok len doplní na formát. */
+  renderStory?: () => Promise<{ dataUrl: string; blob: Blob }>;
 }) {
   const [busy, setBusy] = useState(false);
 
@@ -24,7 +27,7 @@ export default function SocialDownloadButtons({
     if (!preview) return;
     setBusy(true);
     try {
-      const story = await toStoryImage(preview.dataUrl);
+      const story = renderStory ? await renderStory() : await toStoryImage(preview.dataUrl);
       downloadBlob(story.blob, withFormatSuffix(filename, "story"));
       toast.success("Obrázok pre Instagram Story stiahnutý.");
     } catch (e) {

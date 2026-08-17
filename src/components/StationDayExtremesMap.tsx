@@ -17,7 +17,8 @@ import {
   DialogTitle,
 } from "@/components/ui/dialog";
 import SocialDownloadButtons from "@/components/SocialDownloadButtons";
-import { renderTempWindowImage } from "@/lib/temp-window-image";
+import { renderTempWindowImage, type RenderTempWindowInput } from "@/lib/temp-window-image";
+import { renderTempWindowStoryImage } from "@/lib/temp-window-image-story";
 import { useIsStaff } from "@/hooks/useIsStaff";
 import {
   getStationDayExtremes,
@@ -75,6 +76,7 @@ export default function StationDayExtremesMap() {
   const [exportBusy, setExportBusy] = useState(false);
   const [exportOpen, setExportOpen] = useState(false);
   const [preview, setPreview] = useState<{ dataUrl: string; blob: Blob } | null>(null);
+  const [exportInput, setExportInput] = useState<RenderTempWindowInput | null>(null);
 
   useEffect(() => {
     let alive = true;
@@ -149,18 +151,18 @@ export default function StationDayExtremesMap() {
         toast.error("Pre zvolený deň nemáme merania.");
         return;
       }
-      setPreview(
-        await renderTempWindowImage({
-          mode: mode === "max" ? "day" : "night",
-          from: `${day}T00:00:00+02:00`,
-          to: `${day}T23:59:00+02:00`,
-          stations: list,
-          title: mode === "max" ? "Denné maximá" : "Denné minimá",
-          header: mode === "max" ? "Denné teploty" : "Denné teploty",
-          coldestLabel: mode === "max" ? "Najnižšie denné maximum" : "Najchladnejšie počas dňa",
-          warmestLabel: mode === "max" ? "Najvyššia denná teplota" : "Najteplejšie počas dňa",
-        }),
-      );
+      const input: RenderTempWindowInput = {
+        mode: mode === "max" ? "day" : "night",
+        from: `${day}T00:00:00+02:00`,
+        to: `${day}T23:59:00+02:00`,
+        stations: list,
+        title: mode === "max" ? "Denné maximá" : "Denné minimá",
+        header: "Denné teploty",
+        coldestLabel: mode === "max" ? "Najnižšie denné maximum" : "Najchladnejšie počas dňa",
+        warmestLabel: mode === "max" ? "Najvyššia denná teplota" : "Najteplejšie počas dňa",
+      };
+      setExportInput(input);
+      setPreview(await renderTempWindowImage(input));
       setExportOpen(true);
     } catch (e) {
       toast.error(e instanceof Error ? e.message : "Obrázok sa nepodarilo vytvoriť.");
@@ -269,6 +271,7 @@ export default function StationDayExtremesMap() {
             <SocialDownloadButtons
               preview={preview}
               filename={`sws-${mode === "max" ? "denne-maxima" : "denne-minima"}-${day}.png`}
+              renderStory={exportInput ? () => renderTempWindowStoryImage(exportInput) : undefined}
             />
           </div>
         </DialogContent>

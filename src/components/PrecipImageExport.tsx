@@ -11,6 +11,7 @@ import { ImageDown, Loader2 } from "lucide-react";
 import { toast } from "sonner";
 import SocialDownloadButtons from "@/components/SocialDownloadButtons";
 import { renderPrecipImage, precipImageFilename } from "@/lib/precip-image";
+import { renderPrecipStoryImage } from "@/lib/precip-image-story";
 import type { OkresPrecip, PrecipCell } from "@/lib/precip-cells";
 
 /** Admin nástroj: PNG grafika s oblasťami zrážok. */
@@ -71,7 +72,11 @@ export default function PrecipImageExport({
             <Button variant="ghost" onClick={() => setOpen(false)}>
               Zavrieť
             </Button>
-            <SocialDownloadButtons preview={preview} filename={precipImageFilename()} />
+            <SocialDownloadButtons
+              preview={preview}
+              filename={precipImageFilename()}
+              renderStory={() => renderPrecipStoryImage({ cells, okresy, frameTime })}
+            />
           </div>
         </DialogContent>
       </Dialog>

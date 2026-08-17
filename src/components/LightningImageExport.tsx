@@ -11,6 +11,7 @@ import { ImageDown, Loader2 } from "lucide-react";
 import { toast } from "sonner";
 import SocialDownloadButtons from "@/components/SocialDownloadButtons";
 import { renderLightningImage, lightningImageFilename } from "@/lib/lightning-image";
+import { renderLightningStoryImage } from "@/lib/lightning-image-story";
 import type { StormCell } from "@/lib/storm-cells";
 
 /** Admin nástroj: PNG grafika s búrkovými bunkami a smerom pohybu. */
@@ -71,7 +72,11 @@ export default function LightningImageExport({
             <Button variant="ghost" onClick={() => setOpen(false)}>
               Zavrieť
             </Button>
-            <SocialDownloadButtons preview={preview} filename={lightningImageFilename()} />
+            <SocialDownloadButtons
+              preview={preview}
+              filename={lightningImageFilename()}
+              renderStory={() => renderLightningStoryImage({ cells, strikes, windowMinutes })}
+            />
           </div>
         </DialogContent>
       </Dialog>
