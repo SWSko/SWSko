@@ -1,5 +1,5 @@
 import { useEffect, useMemo, useRef, useState } from "react";
-import { MapContainer, TileLayer, LayerGroup, WMSTileLayer } from "react-leaflet";
+import { MapContainer, TileLayer, LayerGroup, WMSTileLayer, ImageOverlay } from "react-leaflet";
 import L from "leaflet";
 import "leaflet/dist/leaflet.css";
 import markerIcon from "leaflet/dist/images/marker-icon.png";
@@ -21,6 +21,9 @@ type ApiResp = {
   radar: { past: Frame[]; nowcast: Frame[] };
 };
 
+type ShmuFrame = { file: string; time: string };
+type RadarSource = "shmu" | "rainviewer";
+
 const SLOVAKIA_CENTER: [number, number] = [48.7, 19.7];
 const COLOR_SCHEME = 2; // Universal Blue-Green-Red
 /** RainViewer má radarové dlaždice natívne po zoom 8 — vyššie ich Leaflet doťahuje škálovaním */
@@ -41,6 +44,37 @@ export default function RadarMap() {
   const [clouds, setClouds] = useState(false);
   const [satTime, setSatTime] = useState(() => latestSatTime());
   const timerRef = useRef<number | null>(null);
+  const [source, setSource] = useState<RadarSource>("shmu");
+  const [shmuFrames, setShmuFrames] = useState<ShmuFrame[]>([]);
+  const [shmuIndex, setShmuIndex] = useState(0);
+
+  // radarová mozaika SHMÚ (opendata) – presnejšia nad územím SR
+  useEffect(() => {
+    let cancelled = false;
+    const load = () => {
+      fetch("/api/public/radar/shmu/frames")
+        .then((r) => r.json() as Promise<{ frames?: ShmuFrame[] }>)
+        .then((d) => {
+          if (cancelled) return;
+          const list = (d.frames ?? []).slice(-5);
+          if (!list.length) {
+            setSource("rainviewer");
+            return;
+          }
+          setShmuFrames(list);
+          setShmuIndex(list.length - 1);
+        })
+        .catch(() => {
+          if (!cancelled) setSource("rainviewer");
+        });
+    };
+    load();
+    const id = window.setInterval(load, 5 * 60 * 1000);
+    return () => {
+      cancelled = true;
+      window.clearInterval(id);
+    };
+  }, []);
 
   // satelitná vrstva sa obnovuje každých 5 minút (a čas v URL rozbíja cache)
   useEffect(() => {
@@ -80,23 +114,44 @@ export default function RadarMap() {
   }, []);
 
   useEffect(() => {
-    if (!playing || frames.length === 0) return;
+    const count = source === "shmu" ? shmuFrames.length : frames.length;
+    if (!playing || count === 0) return;
     timerRef.current = window.setInterval(() => {
-      setIndex((i) => (i + 1) % frames.length);
+      if (source === "shmu") setShmuIndex((i) => (i + 1) % count);
+      else setIndex((i) => (i + 1) % count);
     }, 600);
     return () => {
       if (timerRef.current) window.clearInterval(timerRef.current);
     };
-  }, [playing, frames.length]);
+  }, [playing, frames.length, shmuFrames.length, source]);
 
   const current = frames[index];
   const label = useMemo(() => {
+    if (source === "shmu") {
+      const f = shmuFrames[shmuIndex];
+      if (!f) return "";
+      return new Date(f.time).toLocaleTimeString("sk-SK", {
+        hour: "2-digit",
+        minute: "2-digit",
+      });
+    }
     if (!current) return "";
     return new Date(current.time * 1000).toLocaleTimeString("sk-SK", {
       hour: "2-digit",
       minute: "2-digit",
     });
-  }, [current]);
+  }, [current, source, shmuFrames, shmuIndex]);
+
+  const step = (dir: 1 | -1) => {
+    setPlaying(false);
+    if (source === "shmu") {
+      const n = shmuFrames.length;
+      if (n) setShmuIndex((i) => (i + dir + n) % n);
+    } else {
+      const n = frames.length;
+      if (n) setIndex((i) => (i + dir + n) % n);
+    }
+  };
 
   return (
     <div className="relative">
@@ -125,7 +180,20 @@ export default function RadarMap() {
             attribution="&copy; EUMETSAT"
           />
         )}
-        {host && (
+        {source === "shmu" &&
+          shmuFrames.map((f, i) => (
+            <ImageOverlay
+              key={f.file}
+              url={`/api/public/radar/shmu/image?f=${encodeURIComponent(f.file)}`}
+              bounds={[
+                [46.04688049237037, 13.6],
+                [50.7, 23.804495372410756],
+              ]}
+              opacity={i === shmuIndex ? 0.8 : 0}
+              zIndex={400 + i}
+            />
+          ))}
+        {source === "rainviewer" && host && (
           <LayerGroup>
             {frames.map((f, i) => (
               <TileLayer
@@ -147,6 +215,22 @@ export default function RadarMap() {
       </MapContainer>
 
       <div className="pointer-events-none absolute right-3 top-3 z-[500] flex flex-col gap-2">
+        <div className="pointer-events-auto inline-flex overflow-hidden rounded-full border border-border bg-background/80 text-xs font-medium shadow-lg backdrop-blur">
+          <button
+            type="button"
+            onClick={() => setSource("shmu")}
+            className={`px-3 py-1.5 ${source === "shmu" ? "bg-primary text-primary-foreground" : "text-muted-foreground"}`}
+          >
+            SHMÚ
+          </button>
+          <button
+            type="button"
+            onClick={() => setSource("rainviewer")}
+            className={`px-3 py-1.5 ${source === "rainviewer" ? "bg-primary text-primary-foreground" : "text-muted-foreground"}`}
+          >
+            RainViewer
+          </button>
+        </div>
         <button
           type="button"
           onClick={() => setClouds((c) => !c)}
@@ -165,10 +249,7 @@ export default function RadarMap() {
           <button
             type="button"
             aria-label="Predchádzajúci"
-            onClick={() => {
-              setPlaying(false);
-              setIndex((i) => (i - 1 + frames.length) % frames.length);
-            }}
+            onClick={() => step(-1)}
             className="rounded-md p-1.5 text-muted-foreground hover:bg-accent hover:text-foreground"
           >
             <StepBack className="h-4 w-4" />
@@ -184,10 +265,7 @@ export default function RadarMap() {
           <button
             type="button"
             aria-label="Ďalší"
-            onClick={() => {
-              setPlaying(false);
-              setIndex((i) => (i + 1) % frames.length);
-            }}
+            onClick={() => step(1)}
             className="rounded-md p-1.5 text-muted-foreground hover:bg-accent hover:text-foreground"
           >
             <StepForward className="h-4 w-4" />
