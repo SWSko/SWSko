@@ -577,7 +577,7 @@ export async function renderReportsImage(reports: Report[]): Promise<ReportImage
   );
 
   // mapa – veľká, cez celú šírku
-  const mapBox = { x: 48, y: 196, w: W - 96, h: 646 };
+  const mapBox = { x: 48, y: 196, w: W - 96, h: 560 };
   const project = await drawBaseMap(
     ctx,
     geoRes,
@@ -653,7 +653,7 @@ export async function renderReportsImage(reports: Report[]): Promise<ReportImage
       const label =
         withPlace && lok && stripOkres(lok) !== stripOkres(r.okres)
           ? `${lok} (${r.okres})`
-          : `okres ${r.okres}`;
+          : r.okres;
       const key = `${r.typ_javu}|${normalize(label)}`;
       if (seen.has(key)) continue;
       seen.add(key);
@@ -666,14 +666,8 @@ export async function renderReportsImage(reports: Report[]): Promise<ReportImage
     );
   };
 
-  const autoEntries = buildEntries(
-    reports.filter((r) => r.is_auto),
-    false,
-  );
-  const userEntries = buildEntries(
-    reports.filter((r) => !r.is_auto),
-    true,
-  );
+  const autoEntries = buildEntries(reports.filter((r) => r.is_auto), false);
+  const userEntries = buildEntries(reports.filter((r) => !r.is_auto), true);
 
   const districtsY = listY + 24;
   drawSectionTitle(ctx, "Rozpis hlásení", listX + 24, districtsY);
@@ -686,9 +680,6 @@ export async function renderReportsImage(reports: Report[]): Promise<ReportImage
     ctx.fillText("Zatiaľ žiadne hlásenia.", listX + 24, cy);
   }
 
-  const COLS = 3;
-  const COL_W = (listW - 56) / COLS;
-
   const ellipsize = (text: string, max: number) => {
     if (ctx.measureText(text).width <= max) return text;
     let t = text;
@@ -696,7 +687,55 @@ export async function renderReportsImage(reports: Report[]): Promise<ReportImage
     return `${t}…`;
   };
 
-  const drawGroup = (title: string, entries: Entry[], startY: number, rowH: number, fontSize: number): number => {
+  const drawTypeBadge = (
+    ctx: CanvasRenderingContext2D,
+    x: number,
+    y: number,
+    text: string,
+    color: string,
+  ): number => {
+    ctx.font = "700 10px system-ui, -apple-system, Segoe UI, sans-serif";
+    const textW = ctx.measureText(text).width;
+    const padX = 6;
+    const h = 14;
+    const w = Math.round(textW + padX * 2);
+    const bx = x;
+    const by = y - h / 2;
+    roundRect(ctx, bx, by, w, h, h / 2);
+    ctx.fillStyle = color;
+    ctx.fill();
+    ctx.fillStyle = "#ffffff";
+    ctx.textBaseline = "middle";
+    ctx.fillText(text, bx + padX, y + 1);
+    ctx.textBaseline = "alphabetic";
+    return w;
+  };
+
+  // Zvolíme počet stĺpcov tak, aby sa všetky riadky pohodlne zmestili do panelu.
+  const titleSpace = 48;
+  const spacingBetween = 12;
+  const minCols = 3;
+  const maxCols = 5;
+  const totalAvailable = Math.max(0, limit - cy - titleSpace - spacingBetween);
+  let COLS = minCols;
+  for (let c = minCols; c <= maxCols; c++) {
+    const rows =
+      Math.ceil(autoEntries.length / c) + Math.ceil(userEntries.length / c);
+    const rowH = rows > 0 ? Math.floor(totalAvailable / rows) : 22;
+    if (rowH >= 18) {
+      COLS = c;
+      break;
+    }
+  }
+  const COL_W = (listW - 56) / COLS;
+
+  const drawGroup = (
+    title: string,
+    entries: Entry[],
+    startY: number,
+    rowH: number,
+    fontSize: number,
+  ): number => {
     if (!entries.length || rowH < 1) return startY;
     ctx.fillStyle = PALETTE.muted;
     ctx.font = "700 14px system-ui, -apple-system, Segoe UI, sans-serif";
@@ -706,34 +745,41 @@ export async function renderReportsImage(reports: Report[]): Promise<ReportImage
     const rowsY = startY + 24;
 
     const rows = Math.ceil(entries.length / COLS);
-    ctx.font = `500 ${fontSize}px system-ui, -apple-system, Segoe UI, sans-serif`;
+    const labelFont = `500 ${fontSize}px system-ui, -apple-system, Segoe UI, sans-serif`;
+    const badgeFont = "700 10px system-ui, -apple-system, Segoe UI, sans-serif";
+
     entries.forEach((item, i) => {
       const col = Math.floor(i / rows);
       const row = i % rows;
       const x = listX + 24 + col * COL_W;
       const y = rowsY + row * rowH;
-      ctx.beginPath();
-      ctx.arc(x + 6, y - 6, 5, 0, Math.PI * 2);
-      ctx.fillStyle = item.color;
-      ctx.fill();
+
+      ctx.font = badgeFont;
+      const badgeW = drawTypeBadge(ctx, x, y, item.typ, item.color);
+
+      ctx.font = labelFont;
+      ctx.textBaseline = "middle";
       ctx.fillStyle = PALETTE.text;
-      ctx.fillText(ellipsize(item.label, COL_W - 34), x + 20, y);
+      const maxLabelW = Math.max(20, COL_W - badgeW - 24);
+      const label = ellipsize(item.label, maxLabelW);
+      ctx.fillText(label, x + badgeW + 10, y + 1);
+      ctx.textBaseline = "alphabetic";
     });
     return rowsY + rows * rowH + 10;
   };
 
-  // Vypíšeme všetky hlásenia — bez "+ N ďalších". Výšku riadku prispôsobíme
-  // počtu záznamov, aby sa všetky zmestili do panelu.
+  // Vypíšeme všetky hlásenia — výšku riadku prispôsobíme počtu záznamov.
   const rowsAuto = Math.ceil(autoEntries.length / COLS);
   const rowsUser = Math.ceil(userEntries.length / COLS);
-  const spacingBetween = 16;
-  const available = limit - cy - 48 - spacingBetween; // 48 = dva nadpisy
   const totalRows = rowsAuto + rowsUser;
-  const ROW_H = totalRows > 0 ? Math.max(16, Math.min(22, Math.floor(available / totalRows))) : 22;
+  const ROW_H =
+    totalRows > 0
+      ? Math.max(16, Math.min(22, Math.floor(totalAvailable / totalRows)))
+      : 22;
   const FONT_SIZE = Math.max(12, Math.min(17, ROW_H - 5));
 
   let gy = cy;
-  gy = drawGroup("Automatické hlásenia (okresy)", autoEntries, gy, ROW_H, FONT_SIZE);
+  gy = drawGroup("Automatické hlásenia (Okresy)", autoEntries, gy, ROW_H, FONT_SIZE);
   drawGroup("Hlásenia používateľov", userEntries, gy, ROW_H, FONT_SIZE);
 
   drawFooter(ctx, "Severe Weather Slovakia");
