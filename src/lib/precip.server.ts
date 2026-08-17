@@ -88,7 +88,7 @@ function gridGeometry() {
  * Prevzorkuje radarovú mozaiku SHMÚ (dBZ) na našu mriežku.
  * `back` = 0 najnovší snímok, 1 predchádzajúci.
  */
-async function fetchShmuPrecipGrid(back = 0): Promise<ServerGrid | null> {
+export async function fetchShmuPrecipGrid(back = 0): Promise<ServerGrid | null> {
   const { listShmuFrames, fetchShmuGrid } = await import("./shmu-radar.server");
   const frames = await listShmuFrames(4);
   if (frames.length <= back) return null;
