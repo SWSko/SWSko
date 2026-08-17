@@ -100,8 +100,6 @@ function applyPersistenceGrid(
   return { ...current, levels };
 }
 
-const WEAK_SMALL_AREA_KM2 = 300;
-
 type Indexed = { feature: Feature; name: string; bbox: [number, number, number, number] };
 
 export default function PrecipMap() {
