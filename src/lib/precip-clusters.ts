@@ -6,14 +6,20 @@
 
 /** bunka platí, len ak má aspoň toľko mokrých susedov z 8 */
 export const ERODE_MIN_NEIGHBORS = 6;
+/** jadrá silného dažďa sú malé a ostré – stačí im menej susedov */
+export const ERODE_MIN_NEIGHBORS_STRONG = 3;
 /** minimálny počet buniek súvislej oblasti, aby sme ju zobrazili */
 export const MIN_CELLS = 30;
 /** minimálna plocha oblasti (km²) – menšie sú spravidla radarový šum */
 export const MIN_AREA_KM2 = 250;
 /** silný dážď potrebuje väčšiu súvislú plochu aj jadro */
 export const MIN_AREA_STRONG_KM2 = 500;
+/** intenzívne jadro prejde aj pri menšej ploche (búrková bunka) */
+export const MIN_AREA_INTENSE_KM2 = 80;
+/** koľko buniek silného dažďa robí zo zhluku „intenzívne jadro“ */
+export const INTENSE_CORE_CELLS = 8;
 /** koľko buniek danej intenzity musí oblasť obsahovať */
-export const LEVEL_MIN_CELLS: Record<number, number> = { 1: 1, 2: 25 };
+export const LEVEL_MIN_CELLS: Record<number, number> = { 1: 1, 2: 10 };
 
 /** Konfigurovateľné prahy zhlukovania. */
 export type PrecipClusterOptions = {
@@ -31,6 +37,56 @@ export const DEFAULT_CLUSTER_OPTIONS: PrecipClusterOptions = {
   minAreaStrongKm2: MIN_AREA_STRONG_KM2,
   levelMinCells: LEVEL_MIN_CELLS,
 };
+
+/**
+ * Rozhodne, či zhluk prejde plošnými prahmi.
+ * Malá, ale intenzívna búrková bunka prejde vďaka výnimke pre jadro.
+ */
+export function clusterPasses(
+  args: { cells: number; areaKm2: number; strongCells: number; level: 1 | 2 },
+  opts: PrecipClusterOptions = DEFAULT_CLUSTER_OPTIONS,
+): boolean {
+  const intense = args.strongCells >= INTENSE_CORE_CELLS;
+  if (intense) return args.areaKm2 >= MIN_AREA_INTENSE_KM2;
+  if (args.cells < (opts.minCells ?? 0)) return false;
+  if (args.areaKm2 < (opts.minAreaKm2 ?? 0)) return false;
+  if (args.level === 2 && args.areaKm2 < (opts.minAreaStrongKm2 ?? 0)) return false;
+  return true;
+}
+
+/**
+ * Tolerantná kontrola persistencie: echo platí, ak bolo v predošlom snímku
+ * na tom istom mieste alebo v jeho okolí (bunka sa medzi snímkami posúva).
+ */
+export function applyPersistence(
+  current: Uint8Array,
+  previous: Uint8Array,
+  cols: number,
+  rows: number,
+  radius = 2,
+): Uint8Array {
+  const out = new Uint8Array(current);
+  for (let y = 0; y < rows; y++) {
+    for (let x = 0; x < cols; x++) {
+      const i = y * cols + x;
+      if (!out[i]) continue;
+      let near = false;
+      for (let dy = -radius; dy <= radius && !near; dy++) {
+        for (let dx = -radius; dx <= radius; dx++) {
+          const nx = x + dx;
+          const ny = y + dy;
+          if (nx < 0 || ny < 0 || nx >= cols || ny >= rows) continue;
+          if (previous[ny * cols + nx]) {
+            near = true;
+            break;
+          }
+        }
+      }
+      if (!near) out[i] = 0;
+    }
+  }
+  return out;
+}
 
 /** Odstráni osamotené echo – ponechá bunku len s dostatkom mokrých susedov. */
 export function erodeLevels(
@@ -54,7 +110,8 @@ export function erodeLevels(
           if (raw[ny * cols + nx]) n++;
         }
       }
-      if (n >= minNeighbors) out[i] = raw[i];
+      const need = raw[i] >= 2 ? Math.min(minNeighbors, ERODE_MIN_NEIGHBORS_STRONG) : minNeighbors;
+      if (n >= need) out[i] = raw[i];
     }
   }
   return out;
