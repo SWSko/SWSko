@@ -47,6 +47,7 @@ import { Route as AuthenticatedAdminIndexRouteImport } from './routes/_authentic
 import { Route as ApiPublicVersionRouteImport } from './routes/api/public/version'
 import { Route as ApiPublicMigrateUsersRouteImport } from './routes/api/public/migrate-users'
 import { Route as ApiPublicLegacyLoginRouteImport } from './routes/api/public/legacy-login'
+import { Route as AuthenticatedAdminVietorRouteImport } from './routes/_authenticated/admin.vietor'
 import { Route as AuthenticatedAdminStatistikyRouteImport } from './routes/_authenticated/admin.statistiky'
 import { Route as AuthenticatedAdminRadarTuningRouteImport } from './routes/_authenticated/admin.radar-tuning'
 import { Route as AuthenticatedAdminFlashRouteImport } from './routes/_authenticated/admin.flash'
@@ -261,6 +262,12 @@ const ApiPublicLegacyLoginRoute = ApiPublicLegacyLoginRouteImport.update({
   path: '/api/public/legacy-login',
   getParentRoute: () => rootRouteImport,
 } as any)
+const AuthenticatedAdminVietorRoute =
+  AuthenticatedAdminVietorRouteImport.update({
+    id: '/vietor',
+    path: '/vietor',
+    getParentRoute: () => AuthenticatedAdminRoute,
+  } as any)
 const AuthenticatedAdminStatistikyRoute =
   AuthenticatedAdminStatistikyRouteImport.update({
     id: '/statistiky',
@@ -438,6 +445,7 @@ export interface FileRoutesByFullPath {
   '/admin/flash': typeof AuthenticatedAdminFlashRoute
   '/admin/radar-tuning': typeof AuthenticatedAdminRadarTuningRoute
   '/admin/statistiky': typeof AuthenticatedAdminStatistikyRoute
+  '/admin/vietor': typeof AuthenticatedAdminVietorRoute
   '/api/public/legacy-login': typeof ApiPublicLegacyLoginRoute
   '/api/public/migrate-users': typeof ApiPublicMigrateUsersRoute
   '/api/public/version': typeof ApiPublicVersionRoute
@@ -496,6 +504,7 @@ export interface FileRoutesByTo {
   '/admin/flash': typeof AuthenticatedAdminFlashRoute
   '/admin/radar-tuning': typeof AuthenticatedAdminRadarTuningRoute
   '/admin/statistiky': typeof AuthenticatedAdminStatistikyRoute
+  '/admin/vietor': typeof AuthenticatedAdminVietorRoute
   '/api/public/legacy-login': typeof ApiPublicLegacyLoginRoute
   '/api/public/migrate-users': typeof ApiPublicMigrateUsersRoute
   '/api/public/version': typeof ApiPublicVersionRoute
@@ -561,6 +570,7 @@ export interface FileRoutesById {
   '/_authenticated/admin/flash': typeof AuthenticatedAdminFlashRoute
   '/_authenticated/admin/radar-tuning': typeof AuthenticatedAdminRadarTuningRoute
   '/_authenticated/admin/statistiky': typeof AuthenticatedAdminStatistikyRoute
+  '/_authenticated/admin/vietor': typeof AuthenticatedAdminVietorRoute
   '/api/public/legacy-login': typeof ApiPublicLegacyLoginRoute
   '/api/public/migrate-users': typeof ApiPublicMigrateUsersRoute
   '/api/public/version': typeof ApiPublicVersionRoute
@@ -626,6 +636,7 @@ export interface FileRouteTypes {
     | '/admin/flash'
     | '/admin/radar-tuning'
     | '/admin/statistiky'
+    | '/admin/vietor'
     | '/api/public/legacy-login'
     | '/api/public/migrate-users'
     | '/api/public/version'
@@ -684,6 +695,7 @@ export interface FileRouteTypes {
     | '/admin/flash'
     | '/admin/radar-tuning'
     | '/admin/statistiky'
+    | '/admin/vietor'
     | '/api/public/legacy-login'
     | '/api/public/migrate-users'
     | '/api/public/version'
@@ -748,6 +760,7 @@ export interface FileRouteTypes {
     | '/_authenticated/admin/flash'
     | '/_authenticated/admin/radar-tuning'
     | '/_authenticated/admin/statistiky'
+    | '/_authenticated/admin/vietor'
     | '/api/public/legacy-login'
     | '/api/public/migrate-users'
     | '/api/public/version'
@@ -1088,6 +1101,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof ApiPublicLegacyLoginRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/_authenticated/admin/vietor': {
+      id: '/_authenticated/admin/vietor'
+      path: '/vietor'
+      fullPath: '/admin/vietor'
+      preLoaderRoute: typeof AuthenticatedAdminVietorRouteImport
+      parentRoute: typeof AuthenticatedAdminRoute
+    }
     '/_authenticated/admin/statistiky': {
       id: '/_authenticated/admin/statistiky'
       path: '/statistiky'
@@ -1263,6 +1283,7 @@ interface AuthenticatedAdminRouteChildren {
   AuthenticatedAdminFlashRoute: typeof AuthenticatedAdminFlashRoute
   AuthenticatedAdminRadarTuningRoute: typeof AuthenticatedAdminRadarTuningRoute
   AuthenticatedAdminStatistikyRoute: typeof AuthenticatedAdminStatistikyRoute
+  AuthenticatedAdminVietorRoute: typeof AuthenticatedAdminVietorRoute
   AuthenticatedAdminIndexRoute: typeof AuthenticatedAdminIndexRoute
   AuthenticatedAdminArticlesSlugRoute: typeof AuthenticatedAdminArticlesSlugRoute
   AuthenticatedAdminEncyklopediaSlugRoute: typeof AuthenticatedAdminEncyklopediaSlugRoute
@@ -1276,6 +1297,7 @@ const AuthenticatedAdminRouteChildren: AuthenticatedAdminRouteChildren = {
   AuthenticatedAdminFlashRoute: AuthenticatedAdminFlashRoute,
   AuthenticatedAdminRadarTuningRoute: AuthenticatedAdminRadarTuningRoute,
   AuthenticatedAdminStatistikyRoute: AuthenticatedAdminStatistikyRoute,
+  AuthenticatedAdminVietorRoute: AuthenticatedAdminVietorRoute,
   AuthenticatedAdminIndexRoute: AuthenticatedAdminIndexRoute,
   AuthenticatedAdminArticlesSlugRoute: AuthenticatedAdminArticlesSlugRoute,
   AuthenticatedAdminEncyklopediaSlugRoute:

@@ -6,6 +6,7 @@ import {
   BookOpenIcon,
   BarChart3Icon,
   RadarIcon,
+  WindIcon,
 } from "lucide-react";
 
 
@@ -53,6 +54,12 @@ const SECTIONS = [
     label: "Doladenie radaru",
     desc: "Live nastavenie prahov zobrazenia zrážok",
     icon: RadarIcon,
+  },
+  {
+    to: "/admin/vietor",
+    label: "Denné nárazy vetra",
+    desc: "Mapa s maximálnymi nárazmi staníc za zvolený deň na stiahnutie",
+    icon: WindIcon,
   },
 ] as const;
 
