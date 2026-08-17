@@ -72,17 +72,10 @@ function DebugReportsExport() {
   const [error, setError] = useState<string | null>(null);
 
   useEffect(() => {
-    console.log("[debug] effect running, window?", typeof window);
     if (typeof window === "undefined") return;
     renderReportsImage(MOCK_REPORTS)
-      .then((res) => {
-        console.log("[debug] renderReportsImage resolved", res.dataUrl.length);
-        setDataUrl(res.dataUrl);
-      })
-      .catch((e) => {
-        console.error("[debug] renderReportsImage error", e);
-        setError(e instanceof Error ? e.message : "Chyba");
-      });
+      .then((res) => setDataUrl(res.dataUrl))
+      .catch((e) => setError(e instanceof Error ? e.message : "Chyba"));
   }, []);
 
   return (
