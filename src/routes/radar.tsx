@@ -4,8 +4,11 @@ import { lazyRetry } from "@/lib/lazy-retry";
 import { Radar as RadarIcon, Loader2 } from "lucide-react";
 import { usePageView } from "@/components/ViewCounter";
 import ShareButtons from "@/components/ShareButtons";
+import { useRadarSource } from "@/lib/site-settings";
 
+/** Záložné zobrazenie (RainViewer) – zapína sa iba v administrácii. */
 const RadarMap = lazyRetry(() => import("@/components/RadarMap"));
+const RadarStaticMap = lazyRetry(() => import("@/components/RadarStaticMap"));
 
 export const Route = createFileRoute("/radar")({
   ssr: false,
@@ -14,7 +17,7 @@ export const Route = createFileRoute("/radar")({
       { title: "Radar zrážok — Severe Weather Slovakia" },
       {
         name: "description",
-        content: "Živý radar zrážok a animácia pohybu búrok nad Slovenskom. Dáta RainViewer.",
+        content: "Živý radar zrážok a animácia pohybu búrok nad Slovenskom. Dáta SHMÚ.",
       },
       { property: "og:title", content: "Radar zrážok — SWS" },
       {
@@ -31,7 +34,7 @@ export const Route = createFileRoute("/radar")({
 
 function LoadingFallback() {
   return (
-    <div className="flex h-[70vh] min-h-[500px] w-full items-center justify-center rounded-xl border border-border bg-card/40">
+    <div className="flex aspect-[2/1] w-full items-center justify-center rounded-xl border border-border bg-card/40">
       <Loader2 className="h-8 w-8 animate-spin text-primary" />
     </div>
   );
@@ -41,6 +44,7 @@ function RadarPage() {
   usePageView("page", "radar");
   const location = useLocation();
   const shareUrl = `https://swsko.sk${location.pathname}`;
+  const { source } = useRadarSource();
   return (
     <div className="mx-auto w-full max-w-7xl px-4 py-10 sm:px-6 sm:py-14">
       <header className="mb-8">
@@ -59,15 +63,6 @@ function RadarPage() {
                 className="text-primary hover:underline"
               >
                 SHMÚ
-              </a>{" "}
-              a{" "}
-              <a
-                href="https://www.rainviewer.com/"
-                target="_blank"
-                rel="noopener noreferrer"
-                className="text-primary hover:underline"
-              >
-                RainViewer
               </a>
             </p>
           </div>
@@ -76,14 +71,13 @@ function RadarPage() {
 
       <ClientOnly fallback={<LoadingFallback />}>
         <Suspense fallback={<LoadingFallback />}>
-          <RadarMap />
+          {source === "rainviewer" ? <RadarMap /> : <RadarStaticMap />}
         </Suspense>
       </ClientOnly>
 
       <p className="mt-4 text-xs text-muted-foreground">
-        Radarová animácia zobrazuje pohyb zrážkových pásov nad Slovenskom. Predvolený zdroj je
-        radarová mozaika SHMÚ (opendata, 5-minútový krok), prepnúť sa dá aj na RainViewer. Dáta majú
-        orientačný charakter.
+        Radarová animácia zobrazuje pohyb zrážkových pásov nad Slovenskom. Zdrojom je radarová
+        mozaika SHMÚ (opendata, 5-minútový krok). Dáta majú orientačný charakter.
       </p>
 
       <ShareButtons

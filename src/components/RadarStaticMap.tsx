@@ -1,0 +1,155 @@
+import { useEffect, useMemo, useState } from "react";
+import { MapContainer, GeoJSON, ImageOverlay, useMap } from "react-leaflet";
+import L from "leaflet";
+import "leaflet/dist/leaflet.css";
+import type { FeatureCollection } from "geojson";
+import { Loader2, RefreshCw, Radar as RadarIcon } from "lucide-react";
+import { DISTRICT_BASE_STYLE } from "@/lib/geo-utils";
+import MapTimeline from "@/components/MapTimeline";
+import RadarImageExport from "@/components/RadarImageExport";
+import { SHMU_BOUNDS } from "@/lib/radar-image";
+
+type ShmuFrame = { file: string; time: string };
+
+const SHMU_LATLNG_BOUNDS: L.LatLngBoundsExpression = [
+  [SHMU_BOUNDS.south, SHMU_BOUNDS.west],
+  [SHMU_BOUNDS.north, SHMU_BOUNDS.east],
+];
+
+function FitToBounds({ data }: { data: FeatureCollection }) {
+  const map = useMap();
+  useEffect(() => {
+    const bounds = L.geoJSON(data).getBounds();
+    map.fitBounds(bounds, { padding: [8, 8] });
+    map.setMaxBounds(bounds.pad(0.08));
+  }, [data, map]);
+  return null;
+}
+
+/** Radar SHMÚ na našej statickej mape okresov (rovnaký vzhľad ako blesky/vietor/hlásenia). */
+export default function RadarStaticMap() {
+  const [geo, setGeo] = useState<FeatureCollection | null>(null);
+  const [frames, setFrames] = useState<ShmuFrame[]>([]);
+  const [index, setIndex] = useState(0);
+  const [loading, setLoading] = useState(true);
+  const [failed, setFailed] = useState(false);
+
+  useEffect(() => {
+    let cancel = false;
+    fetch("/data/sk-districts.geojson")
+      .then((r) => r.json())
+      .then((d: FeatureCollection) => {
+        if (!cancel) setGeo(d);
+      })
+      .catch(() => {});
+    return () => {
+      cancel = true;
+    };
+  }, []);
+
+  const load = () => {
+    setLoading(true);
+    fetch("/api/public/radar/shmu/frames")
+      .then((r) => r.json() as Promise<{ frames?: ShmuFrame[] }>)
+      .then((d) => {
+        const list = (d.frames ?? []).slice(-12);
+        if (!list.length) {
+          setFailed(true);
+          return;
+        }
+        setFailed(false);
+        setFrames(list);
+        setIndex(list.length - 1);
+      })
+      .catch(() => setFailed(true))
+      .finally(() => setLoading(false));
+  };
+
+  useEffect(() => {
+    load();
+    const t = window.setInterval(load, 5 * 60 * 1000);
+    return () => window.clearInterval(t);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, []);
+
+  const times = useMemo(() => frames.map((f) => new Date(f.time).getTime()), [frames]);
+  const activeTime = times.length ? times[Math.min(index, times.length - 1)] : null;
+  const label = activeTime
+    ? new Date(activeTime).toLocaleTimeString("sk-SK", { hour: "2-digit", minute: "2-digit" })
+    : "";
+
+  return (
+    <>
+      <div className="mb-2 flex flex-wrap items-center gap-2 text-xs">
+        <span className="inline-flex items-center gap-1.5 rounded-lg border border-border/70 bg-card/60 px-3 py-1.5 font-medium text-foreground">
+          {loading ? (
+            <Loader2 className="h-3.5 w-3.5 animate-spin text-sky-400" />
+          ) : (
+            <RadarIcon className="h-3.5 w-3.5 text-sky-400" />
+          )}
+          {failed ? "Radarové dáta nedostupné" : `Radarová mozaika SHMÚ${label ? ` · ${label}` : ""}`}
+        </span>
+        <button
+          type="button"
+          onClick={load}
+          className="ml-auto flex items-center gap-1.5 rounded-full border border-border px-2 py-0.5 text-muted-foreground hover:text-foreground"
+        >
+          <RefreshCw className={`h-3 w-3 ${loading ? "animate-spin" : ""}`} /> Obnoviť
+        </button>
+      </div>
+
+      <div className="relative w-full overflow-hidden rounded-xl border border-border bg-map-surface aspect-[2/1]">
+        <MapContainer
+          center={[48.7, 19.7]}
+          zoom={7}
+          style={{ height: "100%", width: "100%", background: "var(--map-surface)" }}
+          zoomControl={false}
+          attributionControl={false}
+          dragging={false}
+          scrollWheelZoom={false}
+          doubleClickZoom={false}
+          touchZoom={false}
+          boxZoom={false}
+          keyboard={false}
+          zoomSnap={0.1}
+        >
+          {geo ? (
+            <>
+              <FitToBounds data={geo} />
+              <GeoJSON data={geo} style={() => ({ ...DISTRICT_BASE_STYLE })} />
+            </>
+          ) : null}
+
+          {frames.map((f, i) => (
+            <ImageOverlay
+              key={f.file}
+              url={`/api/public/radar/shmu/image?f=${encodeURIComponent(f.file)}`}
+              bounds={SHMU_LATLNG_BOUNDS}
+              opacity={i === index ? 0.85 : 0}
+              zIndex={400 + i}
+            />
+          ))}
+
+          {geo ? (
+            <GeoJSON
+              key="outline"
+              data={geo}
+              interactive={false}
+              style={() => ({
+                color: "rgba(255,255,255,0.35)",
+                weight: 1,
+                fill: false,
+              })}
+            />
+          ) : null}
+        </MapContainer>
+      </div>
+
+      <MapTimeline frames={times} index={index} onIndex={setIndex} loading={loading} />
+
+      <div className="mt-3 flex justify-center">
+        <RadarImageExport />
+      </div>
+    </>
+  );
+}

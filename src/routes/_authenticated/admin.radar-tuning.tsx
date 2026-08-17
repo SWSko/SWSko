@@ -1,6 +1,9 @@
 import { createFileRoute, Link } from "@tanstack/react-router";
-import { Suspense, lazy } from "react";
+import { Suspense, lazy, useEffect, useState } from "react";
 import { ArrowLeftIcon, RadarIcon, Loader2 } from "lucide-react";
+import { Button } from "@/components/ui/button";
+import { toast } from "sonner";
+import { fetchRadarSource, saveRadarSource, type RadarSource } from "@/lib/site-settings";
 
 const RadarTuningPanel = lazy(() => import("@/components/RadarTuningPanel"));
 
@@ -41,6 +44,10 @@ function RadarTuningPage() {
       </header>
 
       <div className="mt-6">
+        <RadarSourceSwitch />
+      </div>
+
+      <div className="mt-6">
         <Suspense
           fallback={
             <div className="flex aspect-[2/1] w-full items-center justify-center rounded-xl border border-border bg-card/40">
@@ -50,6 +57,60 @@ function RadarTuningPage() {
         >
           <RadarTuningPanel />
         </Suspense>
+      </div>
+    </div>
+  );
+}
+
+/** Prepínač zdroja radaru pre celú stránku (verejné zobrazenie). */
+function RadarSourceSwitch() {
+  const [source, setSource] = useState<RadarSource>("shmu");
+  const [loading, setLoading] = useState(true);
+  const [busy, setBusy] = useState(false);
+
+  useEffect(() => {
+    void fetchRadarSource().then((s) => {
+      setSource(s);
+      setLoading(false);
+    });
+  }, []);
+
+  const change = async (next: RadarSource) => {
+    setBusy(true);
+    try {
+      await saveRadarSource(next);
+      setSource(next);
+      toast.success(
+        next === "shmu"
+          ? "Radar zobrazuje mozaiku SHMÚ na mape okresov."
+          : "Radar prepnutý na záložný RainViewer.",
+      );
+    } catch {
+      toast.error("Nastavenie sa nepodarilo uložiť.");
+    } finally {
+      setBusy(false);
+    }
+  };
+
+  return (
+    <div className="rounded-xl border border-border bg-card/60 p-4">
+      <h2 className="text-sm font-semibold">Zdroj radaru na stránke /radar</h2>
+      <p className="mt-1 text-xs text-muted-foreground">
+        Predvolene sa zobrazuje radar SHMÚ na našej statickej mape okresov. RainViewer je len
+        záložné riešenie pri výpadku dát SHMÚ.
+      </p>
+      <div className="mt-3 flex flex-wrap gap-2">
+        {(["shmu", "rainviewer"] as const).map((opt) => (
+          <Button
+            key={opt}
+            size="sm"
+            disabled={loading || busy}
+            variant={source === opt ? "default" : "outline"}
+            onClick={() => void change(opt)}
+          >
+            {opt === "shmu" ? "SHMÚ (naša mapa)" : "RainViewer (záloha)"}
+          </Button>
+        ))}
       </div>
     </div>
   );
