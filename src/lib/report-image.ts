@@ -576,8 +576,8 @@ export async function renderReportsImage(reports: Report[]): Promise<ReportImage
     dominant ? styleForJav(dominant[0]).color : PALETTE.accent,
   );
 
-  // mapa
-  const mapBox = { x: 48, y: 232, w: 620, h: 620 };
+  // mapa – veľká, cez celú šírku
+  const mapBox = { x: 48, y: 196, w: W - 96, h: 646 };
   const project = await drawBaseMap(
     ctx,
     geoRes,
@@ -624,7 +624,7 @@ export async function renderReportsImage(reports: Report[]): Promise<ReportImage
 
   // legenda javov pod mapou
   let lx = 48;
-  const legendY = mapBox.y + mapBox.h + 28;
+  const legendY = mapBox.y + mapBox.h + 10;
   for (const [typ, count] of typeList.slice(0, 5)) {
     const label = `${typ} ${count}`;
     ctx.font = "700 20px system-ui, -apple-system, Segoe UI, sans-serif";
@@ -633,11 +633,11 @@ export async function renderReportsImage(reports: Report[]): Promise<ReportImage
     lx += drawChip(ctx, lx, legendY, label, styleForJav(typ).color) + 12;
   }
 
-  // rozpis podľa javov v pravom paneli
-  const listX = 696;
-  const listY = 232;
-  const listW = 456;
-  const listH = 880;
+  // rozpis hlásení – kompaktný pás pod mapou
+  const listX = 48;
+  const listY = legendY + 60;
+  const listW = W - 96;
+  const listH = H - 96 - listY;
   drawGlassPanel(ctx, listX, listY, listW, listH, 16);
 
   const stripOkres = (s: string) => normalize(s).replace(/^okres\s+/, "");
@@ -654,10 +654,10 @@ export async function renderReportsImage(reports: Report[]): Promise<ReportImage
   }
   for (const arr of okresByType.values()) arr.sort((a, b) => a.localeCompare(b, "sk"));
 
-  const districtsY = listY + 26;
+  const districtsY = listY + 24;
   drawSectionTitle(ctx, "Rozpis hlásení", listX + 24, districtsY);
-  let cy = districtsY + 34;
-  const limit = listY + listH - 34;
+  let cy = districtsY + 28;
+  const limit = listY + listH - 14;
 
   if (!typeList.length) {
     ctx.fillStyle = PALETTE.text;
@@ -665,9 +665,9 @@ export async function renderReportsImage(reports: Report[]): Promise<ReportImage
     ctx.fillText("Zatiaľ žiadne hlásenia.", listX + 24, cy);
   }
 
-  const COLS = 2;
-  const COL_W = (listW - 60) / COLS;
-  const ROW_H = 24;
+  const COLS = 4;
+  const COL_W = (listW - 56) / COLS;
+  const ROW_H = 22;
 
   const ellipsize = (text: string, max: number) => {
     if (ctx.measureText(text).width <= max) return text;
@@ -676,45 +676,33 @@ export async function renderReportsImage(reports: Report[]): Promise<ReportImage
     return `${t}…`;
   };
 
-  for (const [typ, count] of typeList) {
-    if (cy > limit) break;
+  // jeden plochý zoznam: farebný bod = jav, text = lokalita (okres)
+  const entries: { label: string; color: string }[] = [];
+  for (const [typ] of typeList) {
     const color = styleForJav(typ).color;
-    ctx.beginPath();
-    ctx.arc(listX + 30, cy - 7, 7, 0, Math.PI * 2);
-    ctx.fillStyle = color;
-    ctx.fill();
-
-    ctx.fillStyle = PALETTE.text;
-    ctx.font = "800 21px system-ui, -apple-system, Segoe UI, sans-serif";
-    const word = count === 1 ? "hlásenie" : count <= 4 ? "hlásenia" : "hlásení";
-    ctx.fillText(`${typ} — ${count} ${word}`, listX + 48, cy);
-    cy += 28;
-
-    const okresy = okresByType.get(typ) ?? [];
-    ctx.fillStyle = PALETTE.muted;
-    ctx.font = "500 17px system-ui, -apple-system, Segoe UI, sans-serif";
-
-    if (!okresy.length) {
-      ctx.fillText("bez priradeného okresu", listX + 48, cy);
-      cy += ROW_H + 12;
-      continue;
-    }
-
-    const maxRows = Math.max(1, Math.floor((limit - cy) / ROW_H));
-    const capacity = maxRows * COLS;
-    const shown = okresy.length > capacity ? okresy.slice(0, capacity - 1) : okresy;
-    const rest = okresy.length - shown.length;
-    const items = rest > 0 ? [...shown, `+ ${rest} ďalších`] : shown;
-    const rows = Math.ceil(items.length / COLS);
-
-    items.forEach((label, i) => {
-      const col = i % COLS;
-      const row = Math.floor(i / COLS);
-      ctx.fillText(ellipsize(label, COL_W - 14), listX + 48 + col * COL_W, cy + row * ROW_H);
-    });
-
-    cy += rows * ROW_H + 16;
+    for (const label of okresByType.get(typ) ?? []) entries.push({ label, color });
   }
+
+  const maxRows = Math.max(1, Math.floor((limit - cy) / ROW_H));
+  const capacity = maxRows * COLS;
+  const shown = entries.length > capacity ? entries.slice(0, capacity - 1) : entries;
+  const rest = entries.length - shown.length;
+  const items =
+    rest > 0 ? [...shown, { label: `+ ${rest} ďalších`, color: PALETTE.muted }] : shown;
+
+  ctx.font = "500 17px system-ui, -apple-system, Segoe UI, sans-serif";
+  items.forEach((item, i) => {
+    const col = Math.floor(i / maxRows);
+    const row = i % maxRows;
+    const x = listX + 24 + col * COL_W;
+    const y = cy + row * ROW_H;
+    ctx.beginPath();
+    ctx.arc(x + 6, y - 6, 5, 0, Math.PI * 2);
+    ctx.fillStyle = item.color;
+    ctx.fill();
+    ctx.fillStyle = PALETTE.text;
+    ctx.fillText(ellipsize(item.label, COL_W - 34), x + 20, y);
+  });
 
   drawFooter(ctx, "Severe Weather Slovakia");
 
