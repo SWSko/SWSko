@@ -45,15 +45,66 @@ export async function loadLatestRadarFrame(): Promise<{
   }
 }
 
-/** Najsilnejšie zrážkové bunky nad SR a smer ich pohybu (max 5). */
-export async function computeRadarArrows(): Promise<RadarArrow[]> {
+/**
+ * Sampler odrazivosti priamo zo snímku SHMÚ.
+ * Vracia skóre 0–255, kde vysoké hodnoty = oranžové/červené jadrá.
+ */
+function buildReflectivitySampler(image: HTMLImageElement): (lat: number, lon: number) => number {
+  const w = image.naturalWidth || image.width;
+  const h = image.naturalHeight || image.height;
+  const off = document.createElement("canvas");
+  off.width = w;
+  off.height = h;
+  const octx = off.getContext("2d", { willReadFrequently: true });
+  if (!octx) return () => 0;
+  octx.drawImage(image, 0, 0, w, h);
+  const data = octx.getImageData(0, 0, w, h).data;
+
+  /** Skóre jedného pixelu: modrá/zelená = slabé, žltá/oranžová/červená = silné. */
+  const pixelScore = (i: number) => {
+    const r = data[i];
+    const g = data[i + 1];
+    const b = data[i + 2];
+    const a = data[i + 3];
+    if (a < 40) return 0;
+    // fialová/purpurová (extrémne jadrá) aj červená/oranžová majú r výrazne nad b/g
+    const warm = r - Math.max(g, b) * 0.7;
+    if (warm <= 30) return 0;
+    return Math.min(255, warm) * (a / 255);
+  };
+
+  return (lat: number, lon: number) => {
+    const fx = (lon - SHMU_BOUNDS.west) / (SHMU_BOUNDS.east - SHMU_BOUNDS.west);
+    const fy = (SHMU_BOUNDS.north - lat) / (SHMU_BOUNDS.north - SHMU_BOUNDS.south);
+    const cx = Math.round(fx * w);
+    const cy = Math.round(fy * h);
+    const rad = Math.max(2, Math.round(w / 220));
+    let sum = 0;
+    let n = 0;
+    for (let y = cy - rad; y <= cy + rad; y++) {
+      if (y < 0 || y >= h) continue;
+      for (let x = cx - rad; x <= cx + rad; x++) {
+        if (x < 0 || x >= w) continue;
+        sum += pixelScore((y * w + x) * 4);
+        n++;
+      }
+    }
+    return n ? sum / n : 0;
+  };
+}
+
+/** Najsilnejšie zrážkové bunky (oranžové/červené jadrá) nad SR a smer ich pohybu (max 5). */
+export async function computeRadarArrows(image?: HTMLImageElement | null): Promise<RadarArrow[]> {
   const field = await fetchRadarMotionField();
   if (!field) return [];
+  const sampleFrame = image ? buildReflectivitySampler(image) : null;
   const candidates: RadarArrow[] = [];
-  for (let lat = 47.75; lat <= 49.65; lat += 0.15) {
-    for (let lon = 16.9; lon <= 22.6; lon += 0.22) {
-      const strength = radarIntensityAt(field, lat, lon);
-      if (strength < 25) continue;
+  for (let lat = 47.7; lat <= 49.7; lat += 0.08) {
+    for (let lon = 16.8; lon <= 22.7; lon += 0.12) {
+      const strength = sampleFrame
+        ? sampleFrame(lat, lon)
+        : radarIntensityAt(field, lat, lon);
+      if (strength < (sampleFrame ? 45 : 25)) continue;
       const m = radarMotionAt(field, lat, lon);
       if (!m) continue;
       candidates.push({ lat, lon, bearing: m.bearing, strength });
@@ -124,12 +175,12 @@ export async function renderRadarImage(): Promise<ReportImageResult> {
   const { canvas, ctx } = createCanvas();
   await drawAtmosphericBackground(ctx);
 
-  const [logo, geo, frame, arrows] = await Promise.all([
+  const [logo, geo, frame] = await Promise.all([
     loadImage(logoAsset.url),
     fetch("/data/sk-districts.geojson").then((r) => r.json() as Promise<FeatureCollection>),
     loadLatestRadarFrame(),
-    computeRadarArrows(),
   ]);
+  const arrows = await computeRadarArrows(frame.image);
 
   const time = new Date(frame.time ?? Date.now()).toLocaleTimeString("sk-SK", {
     hour: "2-digit",
