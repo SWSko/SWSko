@@ -192,7 +192,11 @@ export async function renderReportsStoryImage(reports: Report[]): Promise<Report
   const availableForList = H - 136 - (mapY + MAP_H_MAX + 14);
   const shrink = Math.max(0, neededListH - availableForList);
   const mapH = Math.max(MAP_H_MIN, MAP_H_MAX - shrink);
-  const mapBox = { x: M, y: mapY, w: W - M * 2, h: mapH };
+  // mapa má šírkový pomer Slovenska — blok mapa+rozpis vycentrujeme vo voľnej ploche
+  const listNeeded = Math.max(180, Math.min(H - 136 - (mapY + mapH + 14), neededListH + 24));
+  const leftover = Math.max(0, H - 136 - (mapY + mapH + 14 + listNeeded));
+  const offsetY = Math.round(leftover / 2);
+  const mapBox = { x: M, y: mapY + offsetY, w: W - M * 2, h: mapH };
   const project = await drawBaseMap(ctx, geoRes, mapBox, () => PALETTE.land);
 
   for (const r of reports) {
@@ -232,8 +236,7 @@ export async function renderReportsStoryImage(reports: Report[]): Promise<Report
   const listX = M;
   const listY = mapBox.y + mapBox.h + 14;
   const listW = W - M * 2;
-  const availH = H - 136 - listY;
-  const listH = Math.max(180, Math.min(availH, neededListH + 24));
+  const listH = listNeeded;
   drawGlassPanel(ctx, listX, listY, listW, listH, 16);
 
   const districtsY = listY + 24;
