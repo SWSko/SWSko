@@ -220,7 +220,18 @@ function ReportsPage() {
         </div>
       </header>
 
+      <div className="mb-4 flex justify-center sm:hidden">
+        <Button
+          onClick={() => setFormOpen(true)}
+          className="gap-2 rounded-full bg-gradient-primary text-primary-foreground shadow-glow"
+        >
+          <Plus className="h-4 w-4" />
+          Pridať hlásenie
+        </Button>
+      </div>
+
       <ClientOnly fallback={<MapFallback />}>
+
         <Suspense fallback={<MapFallback />}>
           <ReportsMap reports={filtered} okresCounts={filteredCounts} />
         </Suspense>
