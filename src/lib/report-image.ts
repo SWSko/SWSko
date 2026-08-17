@@ -577,7 +577,7 @@ export async function renderReportsImage(reports: Report[]): Promise<ReportImage
   );
 
   // mapa
-  const mapBox = { x: 48, y: 232, w: W - 96, h: 476 };
+  const mapBox = { x: 48, y: 232, w: 620, h: 620 };
   const project = await drawBaseMap(
     ctx,
     geoRes,
@@ -597,7 +597,7 @@ export async function renderReportsImage(reports: Report[]): Promise<ReportImage
     const { color } = styleForJav(r.typ_javu);
     ctx.save();
     ctx.beginPath();
-    ctx.arc(px, py, Math.max(6, radiusKmForJav(r.typ_javu) * pxPerKm), 0, Math.PI * 2);
+    ctx.arc(px, py, Math.max(5, radiusKmForJav(r.typ_javu) * pxPerKm), 0, Math.PI * 2);
     ctx.globalAlpha = 0.35;
     ctx.fillStyle = color;
     ctx.fill();
@@ -614,7 +614,7 @@ export async function renderReportsImage(reports: Report[]): Promise<ReportImage
     const [px, py] = project(Number(r.lon), Number(r.lat));
     const { color } = styleForJav(r.typ_javu);
     ctx.beginPath();
-    ctx.arc(px, py, 6, 0, Math.PI * 2);
+    ctx.arc(px, py, 5, 0, Math.PI * 2);
     ctx.fillStyle = color;
     ctx.fill();
     ctx.lineWidth = 2;
@@ -622,18 +622,24 @@ export async function renderReportsImage(reports: Report[]): Promise<ReportImage
     ctx.stroke();
   }
 
-  // legenda javov
+  // legenda javov pod mapou
   let lx = 48;
-  const legendY = mapBox.y + mapBox.h + 34;
+  const legendY = mapBox.y + mapBox.h + 28;
   for (const [typ, count] of typeList.slice(0, 5)) {
     const label = `${typ} ${count}`;
     ctx.font = "700 20px system-ui, -apple-system, Segoe UI, sans-serif";
     const need = ctx.measureText(label).width + 54;
-    if (lx + need > W - 48) break;
+    if (lx + need > mapBox.x + mapBox.w) break;
     lx += drawChip(ctx, lx, legendY, label, styleForJav(typ).color) + 12;
   }
 
-  // rozpis podľa javov: názov javu + počet, pod tým vymenované miesta v stĺpcoch
+  // rozpis podľa javov v pravom paneli
+  const listX = 696;
+  const listY = 232;
+  const listW = 456;
+  const listH = 880;
+  drawGlassPanel(ctx, listX, listY, listW, listH, 16);
+
   const stripOkres = (s: string) => normalize(s).replace(/^okres\s+/, "");
   const okresByType = new Map<string, string[]>();
   for (const r of reports) {
@@ -648,19 +654,19 @@ export async function renderReportsImage(reports: Report[]): Promise<ReportImage
   }
   for (const arr of okresByType.values()) arr.sort((a, b) => a.localeCompare(b, "sk"));
 
-  const districtsY = legendY + 74;
-  drawSectionTitle(ctx, "Rozpis hlásení", 48, districtsY);
+  const districtsY = listY + 26;
+  drawSectionTitle(ctx, "Rozpis hlásení", listX + 24, districtsY);
   let cy = districtsY + 34;
-  const limit = H - 110;
+  const limit = listY + listH - 34;
 
   if (!typeList.length) {
     ctx.fillStyle = PALETTE.text;
     ctx.font = "500 21px system-ui, -apple-system, Segoe UI, sans-serif";
-    ctx.fillText("Zatiaľ žiadne hlásenia.", 48, cy);
+    ctx.fillText("Zatiaľ žiadne hlásenia.", listX + 24, cy);
   }
 
-  const COLS = 3;
-  const COL_W = (W - 122) / COLS;
+  const COLS = 2;
+  const COL_W = (listW - 60) / COLS;
   const ROW_H = 24;
 
   const ellipsize = (text: string, max: number) => {
@@ -674,22 +680,22 @@ export async function renderReportsImage(reports: Report[]): Promise<ReportImage
     if (cy > limit) break;
     const color = styleForJav(typ).color;
     ctx.beginPath();
-    ctx.arc(56, cy - 7, 7, 0, Math.PI * 2);
+    ctx.arc(listX + 30, cy - 7, 7, 0, Math.PI * 2);
     ctx.fillStyle = color;
     ctx.fill();
 
     ctx.fillStyle = PALETTE.text;
     ctx.font = "800 21px system-ui, -apple-system, Segoe UI, sans-serif";
     const word = count === 1 ? "hlásenie" : count <= 4 ? "hlásenia" : "hlásení";
-    ctx.fillText(`${typ} — ${count} ${word}`, 74, cy);
+    ctx.fillText(`${typ} — ${count} ${word}`, listX + 48, cy);
     cy += 28;
 
     const okresy = okresByType.get(typ) ?? [];
     ctx.fillStyle = PALETTE.muted;
-    ctx.font = "500 18px system-ui, -apple-system, Segoe UI, sans-serif";
+    ctx.font = "500 17px system-ui, -apple-system, Segoe UI, sans-serif";
 
     if (!okresy.length) {
-      ctx.fillText("bez priradeného okresu", 74, cy);
+      ctx.fillText("bez priradeného okresu", listX + 48, cy);
       cy += ROW_H + 12;
       continue;
     }
@@ -704,7 +710,7 @@ export async function renderReportsImage(reports: Report[]): Promise<ReportImage
     items.forEach((label, i) => {
       const col = i % COLS;
       const row = Math.floor(i / COLS);
-      ctx.fillText(ellipsize(label, COL_W - 18), 74 + col * COL_W, cy + row * ROW_H);
+      ctx.fillText(ellipsize(label, COL_W - 14), listX + 48 + col * COL_W, cy + row * ROW_H);
     });
 
     cy += rows * ROW_H + 16;
