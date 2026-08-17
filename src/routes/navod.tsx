@@ -244,11 +244,14 @@ const SECTIONS: Section[] = [
     intro: "Komunitná mapa Slovenska, kde sa farebne vyznačujú nahlásené javy podľa okresov.",
     steps: [
       "Vo formulári vyberte obec (stačí začať písať, mestá ako Bratislava a Košice sú rozdelené na mestské časti), zvoľte jav a prípadne pridajte poznámku.",
+      "Na výber sú javy: búrka, dážď, silný a prívalový dážď, krupobitie, silný vietor, sneženie, poľadovica, hmla, záplava, tornádo/húľava a iné.",
       "Po odoslaní dostanete potvrdenie a hlásenie sa hneď premietne na mape.",
-      "Každý jav má vlastnú farbu — búrka, dážď, krupobitie, sneženie, vietor a ďalšie.",
+      "Každý jav má vlastnú farbu; okrem hlásení od ľudí sa na mape objavujú aj automatické hlásenia podpísané ako „SWS“ (z radaru, bleskov, vetra a horúčav).",
       "Mapu viete približovať; pri veľkom počte hlásení sa ikony zoskupujú a po kliknutí sa detail otvorí v bočnom paneli.",
+      "Pod mapou je časová os — viete si pozrieť, ako hlásenia pribúdali počas posledných 6 hodín.",
       "Hlásenia sú platné 45 minút, potom automaticky zmiznú z mapy.",
       "Súhrnný obrázok mapy hlásení si môže stiahnuť ktokoľvek — tlačidlo je pod mapou, vo formáte pre Facebook aj pre Instagram Story. Hlásenia mazať môžu len administrátori.",
+      "V exportovanom obrázku je nad mapou súhrn javov a pod mapou zoznam všetkých hlásení — zvlášť automatické (podľa okresov) a zvlášť od používateľov (miesto a okres).",
     ],
   },
   {
@@ -262,7 +265,10 @@ const SECTIONS: Section[] = [
     steps: [
       "Aktuality sú rozdelené do kategórií — filtrovať môžete kliknutím na kategóriu.",
       "V zozname vidíte len náhľad; celý článok sa otvorí po rozkliknutí.",
+      "Články môžu obsahovať aj viac obrázkov — v detaile ich prelistujete pod textom.",
       "SWSkopédia vysvetľuje odborné pojmy — od superciel po tlakové výše.",
+      "Pod každým článkom, heslom SWSkopédie, predpoveďou aj týmto návodom je drobný údaj o počte prečítaní.",
+      "Každý článok sa dá zdieľať tlačidlami na Facebook, X alebo skopírovaním odkazu.",
     ],
   },
   {
