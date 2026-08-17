@@ -119,6 +119,7 @@ export async function detectStorms(supabaseAdmin: AdminClient): Promise<void> {
     .not("okres", "is", null)
     .limit(5000);
   if (error) throw new Error(`Lightning detection read failed: ${error.message}`);
+  await clearStaleStorms(supabaseAdmin);
   if (!recent?.length) return;
 
   const byOkres = new Map<string, { count: number; lat: number; lon: number }>();
