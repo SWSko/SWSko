@@ -12,6 +12,69 @@ export type StationDayGust = {
 };
 
 const TZ = "Europe/Bratislava";
+const SHMU_HOSTS = ["http://opendata.shmu.sk", "https://opendata.shmu.sk"];
+const SHMU_DIR = "/meteorology/climate/now/data";
+
+async function shmuFetch(path: string): Promise<Response | null> {
+  for (const host of SHMU_HOSTS) {
+    try {
+      const res = await fetch(`${host}${SHMU_DIR}${path}`);
+      if (res.ok) return res;
+    } catch {
+      /* skúsime ďalší protokol */
+    }
+  }
+  return null;
+}
+
+/** Zoznam 1-minútových súborov pre daný deň (YYYYMMDD). */
+async function listMinuteFiles(folder: string): Promise<string[]> {
+  const res = await shmuFetch(`/${folder}/`);
+  if (!res) return [];
+  const html = await res.text();
+  return [...html.matchAll(/href="(aws1min[^"]+\.json)"/g)].map((m) => m[1]!);
+}
+
+/**
+ * Denné maximá nárazov priamo zo SHMÚ 1-minútových meraní.
+ * Snímky v histórii staníc sú len 10-minútové, preto skutočné špičky často unikli.
+ */
+async function fetchShmuDayGusts(day: string): Promise<Map<number, { gust: number; time: string }>> {
+  const folder = day.replaceAll("-", "");
+  const files = await listMinuteFiles(folder);
+  const best = new Map<number, { gust: number; time: string }>();
+  if (!files.length) return best;
+
+  const CONCURRENCY = 8;
+  let index = 0;
+  const worker = async () => {
+    for (;;) {
+      const i = index++;
+      if (i >= files.length) return;
+      const res = await shmuFetch(`/${folder}/${files[i]}`);
+      if (!res) continue;
+      let payload: {
+        data?: Array<{ ind_kli?: number; minuta?: string; vie_max_rych?: number | null }>;
+      };
+      try {
+        payload = await res.json();
+      } catch {
+        continue;
+      }
+      for (const r of payload.data ?? []) {
+        const gust = r.vie_max_rych;
+        if (typeof r.ind_kli !== "number" || typeof gust !== "number" || !r.minuta) continue;
+        if (!Number.isFinite(gust) || gust <= 0) continue;
+        const prev = best.get(r.ind_kli);
+        if (prev && prev.gust >= gust) continue;
+        // SHMÚ uvádza čas v SEČ (UTC+1) po celý rok
+        best.set(r.ind_kli, { gust, time: new Date(`${r.minuta}+01:00`).toISOString() });
+      }
+    }
+  };
+  await Promise.all(Array.from({ length: CONCURRENCY }, worker));
+  return best;
+}
 
 function localDayKey(d: Date): string {
   return new Intl.DateTimeFormat("en-CA", {
@@ -47,13 +110,19 @@ export async function listGustDays(): Promise<string[]> {
   ]);
   const a = first?.[0]?.measured_at;
   const b = last?.[0]?.measured_at;
-  if (!a || !b) return [];
   const days: string[] = [];
-  for (let t = new Date(a).getTime(); t <= new Date(b).getTime() + 3600_000; t += 3600_000) {
-    const key = localDayKey(new Date(t));
+  if (a && b) {
+    for (let t = new Date(a).getTime(); t <= new Date(b).getTime() + 3600_000; t += 3600_000) {
+      const key = localDayKey(new Date(t));
+      if (!days.includes(key)) days.push(key);
+    }
+  }
+  // SHMÚ archív 1-minútových dát siaha ~30 dní dozadu
+  for (let i = 0; i < 30; i += 1) {
+    const key = localDayKey(new Date(Date.now() - i * 86_400_000));
     if (!days.includes(key)) days.push(key);
   }
-  return days.reverse();
+  return days.sort().reverse();
 }
 
 /** Maximálny náraz vetra každej stanice v zadaný deň. */
@@ -61,6 +130,20 @@ export async function fetchStationDayGusts(day: string): Promise<StationDayGust[
   const supabase = createServerSupabaseClient();
   const { from, to } = dayRange(day);
   const best = new Map<string, StationDayGust>();
+
+  // 1) primárny zdroj: 1-minútové merania SHMÚ (skutočné špičky, všetky stanice)
+  const shmu = await fetchShmuDayGusts(day);
+  for (const [ind, v] of shmu) {
+    const station = SHMU_STATION_MAP[ind];
+    best.set(String(ind), {
+      stationId: String(ind),
+      name: station?.name ?? `Stanica ${ind}`,
+      lat: station?.lat ?? null,
+      lon: station?.lon ?? null,
+      gust: v.gust,
+      time: v.time,
+    });
+  }
 
   for (let page = 0; page < 40; page += 1) {
     const { data, error } = await supabase
