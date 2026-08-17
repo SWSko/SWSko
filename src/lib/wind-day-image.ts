@@ -98,7 +98,7 @@ export async function renderWindDayImage(
       const [px, py] = project(s.lon as number, s.lat as number);
       return { ...s, px, py };
     });
-  const visible = declutter(placed, 58);
+  const visible = declutter(placed, 62);
 
   for (const s of visible) {
     const kmh = toKmh(s.gust);
@@ -125,9 +125,28 @@ export async function renderWindDayImage(
     ctx.textBaseline = "middle";
     ctx.fillText(String(kmh), s.px, s.py + 1);
 
-    ctx.fillStyle = PALETTE.muted;
-    ctx.font = "600 12px system-ui, -apple-system, Segoe UI, sans-serif";
-    ctx.fillText(s.name, s.px, s.py + r + 11);
+    // názov stanice na tmavom štítku, aby bol dobre čitateľný aj nad mapou
+    ctx.font = "700 14px system-ui, -apple-system, Segoe UI, sans-serif";
+    const label = s.name;
+    const tw = ctx.measureText(label).width;
+    const padX = 7;
+    const bw = tw + padX * 2;
+    const bh = 20;
+    const bx = s.px - bw / 2;
+    const by = s.py + r + 4;
+    ctx.save();
+    ctx.globalAlpha = 0.88;
+    ctx.fillStyle = "#0b1220";
+    ctx.beginPath();
+    ctx.roundRect(bx, by, bw, bh, 6);
+    ctx.fill();
+    ctx.globalAlpha = 1;
+    ctx.strokeStyle = color;
+    ctx.lineWidth = 1.2;
+    ctx.stroke();
+    ctx.restore();
+    ctx.fillStyle = "#e2e8f0";
+    ctx.fillText(label, s.px, by + bh / 2 + 1);
     ctx.textAlign = "left";
     ctx.textBaseline = "alphabetic";
   }
