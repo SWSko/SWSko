@@ -92,11 +92,10 @@ function applyPersistenceGrid(
   previous: PrecipGrid | null,
 ): PrecipGrid {
   if (!previous || previous.cols !== current.cols || previous.rows !== current.rows) return current;
-  const levels = new Uint8Array(current.levels);
-  for (let i = 0; i < levels.length; i++) {
-    // ak dážď v aktuálnom snímku nebol prítomný v predchádzajúcom, považuj ho za šum
-    if (levels[i] && !previous.levels[i]) levels[i] = 0;
-  }
+  // echo platí, ak bolo v predošlom snímku aj v blízkom okolí (bunka sa posúva)
+  const levels = new Uint8Array(
+    applyPersistence(current.levels, previous.levels, current.cols, current.rows),
+  );
   return { ...current, levels };
 }
 
