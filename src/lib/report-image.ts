@@ -577,7 +577,7 @@ export async function renderReportsImage(reports: Report[]): Promise<ReportImage
   );
 
   // mapa – veľká, cez celú šírku
-  const mapBox = { x: 48, y: 196, w: W - 96, h: 646 };
+  const mapBox = { x: 48, y: 196, w: W - 96, h: 560 };
   const project = await drawBaseMap(
     ctx,
     geoRes,
