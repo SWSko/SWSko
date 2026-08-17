@@ -110,6 +110,35 @@ function autoKey(okres: string): string {
   return `${okres}:${Math.floor(Date.now() / STORM_COOLDOWN_MS)}`;
 }
 
+/** ak v okrese 10 minút nepribudol výboj, búrka skončila */
+const STORM_QUIET_MS = 10 * 60 * 1000;
+
+/**
+ * Zmaže automatické hlásenia o búrke v okresoch, kde už 10 minút nepribudol
+ * žiadny výboj, aby hlásenie zmizlo z mapy skôr než po 45 minútach.
+ */
+async function clearStaleStorms(supabaseAdmin: AdminClient): Promise<number> {
+  const quietSince = new Date(Date.now() - STORM_QUIET_MS).toISOString();
+  const { data: strikes } = await supabaseAdmin
+    .from("lightning_strikes")
+    .select("okres")
+    .gte("struck_at", quietSince)
+    .not("okres", "is", null)
+    .limit(5000);
+  const active = new Set((strikes ?? []).map((s) => s.okres as string));
+
+  const { data: reports } = await supabaseAdmin
+    .from("reports")
+    .select("id, okres")
+    .eq("is_auto", true)
+    .eq("typ_javu", "Búrka")
+    .lt("created_at", quietSince);
+  const stale = (reports ?? []).filter((r) => !r.okres || !active.has(r.okres)).map((r) => r.id);
+  if (!stale.length) return 0;
+  await supabaseAdmin.from("reports").delete().in("id", stale);
+  return stale.length;
+}
+
 export async function detectStorms(supabaseAdmin: AdminClient): Promise<void> {
   const since = new Date(Date.now() - LIGHTNING_WINDOW_MS).toISOString();
   const { data: recent, error } = await supabaseAdmin
@@ -119,6 +148,7 @@ export async function detectStorms(supabaseAdmin: AdminClient): Promise<void> {
     .not("okres", "is", null)
     .limit(5000);
   if (error) throw new Error(`Lightning detection read failed: ${error.message}`);
+  await clearStaleStorms(supabaseAdmin);
   if (!recent?.length) return;
 
   const byOkres = new Map<string, { count: number; lat: number; lon: number }>();
