@@ -186,10 +186,11 @@ const SECTIONS: Section[] = [
     intro:
       "Naša mapa okresov, na ktorej je vyfarbené len to územie, kde radar práve zachytáva zrážky.",
     steps: [
-      "Farba rozlišuje intenzitu — od slabých zrážok cez dážď a výdatný dážď až po prívalový dážď s možnými krúpami.",
-      "Vyfarbujú sa len reálne zasiahnuté oblasti, nie celé okresy; slabý radarový šum je odfiltrovaný.",
+      "Máme dve úrovne: bežný dážď a silný dážď — bez zbytočne rozdrobenej stupnice.",
+      "Vykresľujú sa presné radarové bunky, nie celé okresy, takže plocha zodpovedá tomu, čo je reálne na radare; slabý šum je odfiltrovaný.",
       "Nad mapou vidíte čas poslednej snímky, tlačidlom „Obnoviť“ si vyžiadate najnovšie dáta (inak sa obnovujú približne každých 5 minút).",
       "Ak nad Slovenskom neprší, mapa to napíše — žiadne falošné oblasti sa nezobrazia.",
+      "Zo zrážok vznikajú aj automatické hlásenia „Dážď“ a „Silný dážď“ pre zasiahnuté okresy.",
       "Obrázok mapy zrážok si môže stiahnuť ktokoľvek — vo formáte pre príspevok na Facebook aj pre Instagram Story. Tlačidlo nájdete pod mapou.",
     ],
   },
@@ -204,12 +205,14 @@ const SECTIONS: Section[] = [
     intro: "Samostatná mapa bleskových výbojov v reálnom čase (zdroj Blitzortung).",
     steps: [
       "Nové výboje sa objavujú okamžite, ako sú zaznamenané.",
+      "Zobrazujeme len výboje nad Slovenskom a do 15 km od hraníc — vzdialené búrky mapu nerušia.",
       "Staršie výboje postupne blednú, takže hneď vidíte, kde je búrka najaktívnejšia.",
       "Výboje sa zoskupujú do búrkových buniek — na mape je vyfarbená len oblasť, kde blesky reálne udreli, nie celý okres.",
       "Bunky sú v zozname pod mapou pomenované podľa okresov, v ktorých sa vyskytujú (napr. „Pezinok / Senec“).",
       "Smer postupu bunky vzniká kombináciou pohybu zrážok z radarových snímok a smeru posledných 10 výbojov v danej bunke. Zobrazuje sa slovne (napr. „postupuje na SV“), bez rýchlosti a šípok.",
-      "Obrázok s prehľadom búrkových buniek si môže stiahnuť ktokoľvek — tlačidlo je pod mapou, vo formáte pre Facebook aj pre Instagram Story.",
+      "Obrázok s prehľadom všetkých búrkových buniek si môže stiahnuť ktokoľvek — tlačidlo je pod mapou, vo formáte pre Facebook aj pre Instagram Story.",
       "Ak sa v jednom okrese objaví 5 a viac výbojov krátko po sebe, vzniká hlásenie o búrke a flash news.",
+      "Keď v danej lokalite 10 minút neudrie žiadny výboj, automatické hlásenie o búrke sa samo zruší.",
     ],
   },
   {
