@@ -53,6 +53,15 @@ function RadarPage() {
             <p className="mt-2 text-sm text-muted-foreground">
               Živá animácia zrážok nad Slovenskom · dáta{" "}
               <a
+                href="https://opendata.shmu.sk/"
+                target="_blank"
+                rel="noopener noreferrer"
+                className="text-primary hover:underline"
+              >
+                SHMÚ
+              </a>{" "}
+              a{" "}
+              <a
                 href="https://www.rainviewer.com/"
                 target="_blank"
                 rel="noopener noreferrer"
@@ -72,8 +81,9 @@ function RadarPage() {
       </ClientOnly>
 
       <p className="mt-4 text-xs text-muted-foreground">
-        Radarová animácia zobrazuje pohyb zrážkových pásov nad Slovenskom za posledné hodiny. Dáta
-        poskytuje RainViewer a majú orientačný charakter.
+        Radarová animácia zobrazuje pohyb zrážkových pásov nad Slovenskom. Predvolený zdroj je
+        radarová mozaika SHMÚ (opendata, 5-minútový krok), prepnúť sa dá aj na RainViewer. Dáta majú
+        orientačný charakter.
       </p>
 
       <ShareButtons
