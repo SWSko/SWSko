@@ -307,57 +307,7 @@ export default function PrecipMap() {
             </>
           ) : null}
 
-          {cells.map((cell) => {
-            const color = PRECIP_LEVELS[cell.maxLevel].color;
-            const isWeak = cell.maxLevel === 1;
-            const isSmall = cell.areaKm2 < WEAK_SMALL_AREA_KM2;
-            return (
-              <Fragment key={cell.id}>
-                {cell.hull.length ? (
-                  <MapPolygon
-                    positions={cell.hull}
-                    pathOptions={
-                      isWeak
-                        ? {
-                            color,
-                            weight: isSmall ? 1 : 1.5,
-                            fillColor: color,
-                            fillOpacity: isSmall ? 0.05 : 0.18,
-                            dashArray: "4 6",
-                          }
-                        : {
-                            color,
-                            weight: 2,
-                            fillColor: color,
-                            fillOpacity: 0.35,
-                          }
-                    }
-                  >
-                    <Tooltip direction="top" opacity={0.95} sticky>
-                      <span className="font-medium">{cell.label}</span>
-                      <br />
-                      {PRECIP_LEVELS[cell.maxLevel].label}
-                      <br />
-                      {cell.bearing != null
-                        ? `postupuje na ${compassLabel(cell.bearing)}`
-                        : "smer sa zatiaľ nedá určiť"}
-                    </Tooltip>
-                  </MapPolygon>
-                ) : null}
-                {cell.coreHull.length ? (
-                  <MapPolygon
-                    positions={cell.coreHull}
-                    pathOptions={{
-                      color: PRECIP_LEVELS[2].color,
-                      weight: 1.5,
-                      fillColor: PRECIP_LEVELS[2].color,
-                      fillOpacity: 0.55,
-                    }}
-                  />
-                ) : null}
-              </Fragment>
-            );
-          })}
+          <PrecipRaster grid={grid} analysis={analysis} />
         </MapContainer>
       </div>
 
