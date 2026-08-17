@@ -22,6 +22,9 @@ import { useRadarMotion } from "@/hooks/useRadarMotion";
 import { radarMotionAt } from "@/lib/radar-motion";
 import LightningImageExport from "@/components/LightningImageExport";
 
+/** koľko km od hraníc SR ešte výboj zobrazíme */
+const NEAR_BORDER_KM = 15;
+
 const STORM_THRESHOLD = 5;
 const WINDOW_MS = 15 * 60 * 1000;
 /** Časová os: 3 hodiny po 10 minútach. */
