@@ -32,8 +32,12 @@ export async function renderLightningImage({
   strikes,
   windowMinutes,
 }: LightningImageInput): Promise<ReportImageResult> {
+  const sortedCells = [...cells].sort(
+    (a, b) => new Intl.Collator("sk").compare(a.label ?? "", b.label ?? ""),
+  );
   const { canvas, ctx } = createCanvas();
   await drawAtmosphericBackground(ctx);
+
 
   const [logo, geo] = await Promise.all([
     loadImage(logoAsset.url),
