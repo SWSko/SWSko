@@ -45,4 +45,9 @@ export function javBreakdown(
 /** Javy, ktoré dopĺňa iba systém automaticky — používateľ ich nevie zvoliť. */
 export const AUTO_ONLY_JAV_TYPES = ["Vysoké teploty"];
 
-export const JAV_TYPES = Object.keys(JAV_STYLE).filter((t) => !AUTO_ONLY_JAV_TYPES.includes(t));
+/** Javy vyradené z ponuky (staré hlásenia ich ešte môžu obsahovať). */
+export const HIDDEN_JAV_TYPES = ["Blesk / bleskový výboj"];
+
+export const JAV_TYPES = Object.keys(JAV_STYLE).filter(
+  (t) => !AUTO_ONLY_JAV_TYPES.includes(t) && !HIDDEN_JAV_TYPES.includes(t),
+);
