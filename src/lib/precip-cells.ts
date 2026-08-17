@@ -7,6 +7,7 @@ import {
   erodeLevels,
   forEachCluster,
   robustLevel,
+  clusterPasses,
   DEFAULT_CLUSTER_OPTIONS,
   type PrecipClusterOptions,
 } from "@/lib/precip-clusters";
@@ -107,16 +108,15 @@ export function analyzePrecip(
       inside.push({ lat, lon, level: levels[idx], okres, idx });
     }
     if (!inside.length) return;
-    if (members.length < (opts.minCells ?? 0)) return;
 
     const cLat = clusterLatSum / members.length;
     const size0 = cellSizeKm(cLat);
     const area0 = members.length * size0.w * size0.h;
     const maxLvl0 = robustLevel(inside.map((p) => p.level), opts.levelMinCells);
-    // odfiltruj drobné plôšky a osamotené echo (radarový šum)
-    if (area0 < (opts.minAreaKm2 ?? 0)) return;
-    // silný dážď potrebuje väčšiu plochu aj počet buniek
-    if (maxLvl0 === 2 && area0 < (opts.minAreaStrongKm2 ?? 0)) return;
+    const strongCells = inside.reduce((s, p) => s + (p.level >= 2 ? 1 : 0), 0);
+    // drobné plôšky sú šum; intenzívne jadro prejde aj pri menšej ploche
+    if (!clusterPasses({ cells: members.length, areaKm2: area0, strongCells, level: maxLvl0 }, opts))
+      return;
 
     for (const p of inside) {
       const prev = okresTally.get(p.okres) ?? { maxLevel: 0, cells: 0 };
