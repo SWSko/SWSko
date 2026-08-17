@@ -126,14 +126,14 @@ export async function renderLightningImage({
     // Vypíšeme všetky bunky – rozvrhnutie sa prispôsobí ich počtu.
     const bottom = H - 96;
     const available = Math.max(60, bottom - y);
-    const cols = cells.length > 12 ? 3 : cells.length > 5 ? 2 : 1;
-    const rows = Math.ceil(cells.length / cols);
+    const cols = sortedCells.length > 12 ? 3 : sortedCells.length > 5 ? 2 : 1;
+    const rows = Math.ceil(sortedCells.length / cols);
     const rowH = Math.max(18, Math.min(34, available / rows));
     const fontSize = Math.max(12, Math.min(22, Math.round(rowH * 0.62)));
     const colW = (W - 96) / cols;
     ctx.font = `500 ${fontSize}px system-ui, -apple-system, Segoe UI, sans-serif`;
 
-    cells.forEach((cell, i) => {
+    sortedCells.forEach((cell, i) => {
       const col = Math.floor(i / rows);
       const row = i % rows;
       const x = 48 + col * colW;
