@@ -220,7 +220,18 @@ function ReportsPage() {
         </div>
       </header>
 
+      <div className="mb-4 flex justify-center sm:hidden">
+        <Button
+          onClick={() => setFormOpen(true)}
+          className="gap-2 rounded-full bg-gradient-primary text-primary-foreground shadow-glow"
+        >
+          <Plus className="h-4 w-4" />
+          Pridať hlásenie
+        </Button>
+      </div>
+
       <ClientOnly fallback={<MapFallback />}>
+
         <Suspense fallback={<MapFallback />}>
           <ReportsMap reports={filtered} okresCounts={filteredCounts} />
         </Suspense>
@@ -281,7 +292,7 @@ function ReportsPage() {
         type="button"
         onClick={() => setFormOpen(true)}
         aria-label="Pridať hlásenie"
-        className="fixed bottom-6 right-6 z-40 inline-flex h-14 w-14 items-center justify-center rounded-full bg-gradient-primary text-primary-foreground shadow-glow transition hover:scale-105 active:scale-95 sm:h-16 sm:w-16"
+        className="fixed bottom-6 left-1/2 z-40 -translate-x-1/2 inline-flex h-14 w-14 items-center justify-center rounded-full bg-gradient-primary text-primary-foreground shadow-glow transition hover:scale-105 active:scale-95 sm:left-auto sm:right-6 sm:translate-x-0 sm:h-16 sm:w-16"
       >
         <Plus className="h-7 w-7" />
       </button>
