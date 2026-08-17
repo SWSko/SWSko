@@ -6,6 +6,7 @@ import type { Feature, FeatureCollection } from "geojson";
 import { CloudRain, Loader2, RefreshCw } from "lucide-react";
 import { featureContains, DISTRICT_BASE_STYLE } from "@/lib/geo-utils";
 import { fetchPrecipGrid, fetchPrecipFrames, PRECIP_LEVELS, type PrecipGrid } from "@/lib/precip-field";
+import { applyPersistence } from "@/lib/precip-clusters";
 import MapTimeline from "@/components/MapTimeline";
 import { analyzePrecip, type PrecipAnalysis } from "@/lib/precip-cells";
 import { useRadarMotion } from "@/hooks/useRadarMotion";
