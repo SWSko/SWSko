@@ -577,7 +577,7 @@ export async function renderReportsImage(reports: Report[]): Promise<ReportImage
   );
 
   // mapa
-  const mapBox = { x: 48, y: 240, w: W - 96, h: 540 };
+  const mapBox = { x: 48, y: 232, w: W - 96, h: 476 };
   const project = await drawBaseMap(
     ctx,
     geoRes,
@@ -624,7 +624,7 @@ export async function renderReportsImage(reports: Report[]): Promise<ReportImage
 
   // legenda javov
   let lx = 48;
-  const legendY = mapBox.y + mapBox.h + 60;
+  const legendY = mapBox.y + mapBox.h + 34;
   for (const [typ, count] of typeList.slice(0, 5)) {
     const label = `${typ} ${count}`;
     ctx.font = "700 20px system-ui, -apple-system, Segoe UI, sans-serif";
@@ -633,21 +633,22 @@ export async function renderReportsImage(reports: Report[]): Promise<ReportImage
     lx += drawChip(ctx, lx, legendY, label, styleForJav(typ).color) + 12;
   }
 
-  // rozpis podľa javov: názov javu + počet, pod tým vymenované okresy
+  // rozpis podľa javov: názov javu + počet, pod tým vymenované miesta v stĺpcoch
+  const stripOkres = (s: string) => normalize(s).replace(/^okres\s+/, "");
   const okresByType = new Map<string, string[]>();
   for (const r of reports) {
     if (!r.okres) continue;
     const lok = (r.lokalita ?? "").trim();
+    // ak nie je uvedená konkrétna obec (alebo je to len názov okresu), píšeme okres raz
     const label =
-      lok && normalize(lok) !== normalize(r.okres)
-        ? `${lok} (okres ${r.okres})`
-        : `okres ${r.okres}`;
+      lok && stripOkres(lok) !== stripOkres(r.okres) ? `${lok} (${r.okres})` : `okres ${r.okres}`;
     const arr = okresByType.get(r.typ_javu) ?? [];
     if (!arr.some((o) => normalize(o) === normalize(label))) arr.push(label);
     okresByType.set(r.typ_javu, arr);
   }
+  for (const arr of okresByType.values()) arr.sort((a, b) => a.localeCompare(b, "sk"));
 
-  const districtsY = legendY + 86;
+  const districtsY = legendY + 74;
   drawSectionTitle(ctx, "Rozpis hlásení", 48, districtsY);
   let cy = districtsY + 34;
   const limit = H - 110;
@@ -657,6 +658,17 @@ export async function renderReportsImage(reports: Report[]): Promise<ReportImage
     ctx.font = "500 21px system-ui, -apple-system, Segoe UI, sans-serif";
     ctx.fillText("Zatiaľ žiadne hlásenia.", 48, cy);
   }
+
+  const COLS = 3;
+  const COL_W = (W - 122) / COLS;
+  const ROW_H = 24;
+
+  const ellipsize = (text: string, max: number) => {
+    if (ctx.measureText(text).width <= max) return text;
+    let t = text;
+    while (t.length > 1 && ctx.measureText(`${t}…`).width > max) t = t.slice(0, -1);
+    return `${t}…`;
+  };
 
   for (const [typ, count] of typeList) {
     if (cy > limit) break;
@@ -670,21 +682,32 @@ export async function renderReportsImage(reports: Report[]): Promise<ReportImage
     ctx.font = "800 21px system-ui, -apple-system, Segoe UI, sans-serif";
     const word = count === 1 ? "hlásenie" : count <= 4 ? "hlásenia" : "hlásení";
     ctx.fillText(`${typ} — ${count} ${word}`, 74, cy);
-    cy += 26;
+    cy += 28;
 
     const okresy = okresByType.get(typ) ?? [];
     ctx.fillStyle = PALETTE.muted;
-    ctx.font = "500 19px system-ui, -apple-system, Segoe UI, sans-serif";
-    cy = drawWrapped(
-      ctx,
-      okresy.length ? okresy.join("   ·   ") : "bez priradeného okresu",
-      74,
-      cy,
-      W - 122,
-      26,
-      2,
-    );
-    cy += 12;
+    ctx.font = "500 18px system-ui, -apple-system, Segoe UI, sans-serif";
+
+    if (!okresy.length) {
+      ctx.fillText("bez priradeného okresu", 74, cy);
+      cy += ROW_H + 12;
+      continue;
+    }
+
+    const maxRows = Math.max(1, Math.floor((limit - cy) / ROW_H));
+    const capacity = maxRows * COLS;
+    const shown = okresy.length > capacity ? okresy.slice(0, capacity - 1) : okresy;
+    const rest = okresy.length - shown.length;
+    const items = rest > 0 ? [...shown, `+ ${rest} ďalších`] : shown;
+    const rows = Math.ceil(items.length / COLS);
+
+    items.forEach((label, i) => {
+      const col = i % COLS;
+      const row = Math.floor(i / COLS);
+      ctx.fillText(ellipsize(label, COL_W - 18), 74 + col * COL_W, cy + row * ROW_H);
+    });
+
+    cy += rows * ROW_H + 16;
   }
 
   drawFooter(ctx, "Severe Weather Slovakia");
