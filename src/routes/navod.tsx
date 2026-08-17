@@ -301,6 +301,20 @@ const SECTIONS: Section[] = [
     ],
   },
   {
+    id: "chat",
+    title: "Živý chat",
+    icon: MessagesSquare,
+    to: "/chat",
+    linkLabel: "Otvoriť chat",
+    intro: "Rýchla komunikácia naživo počas búrkových situácií.",
+    steps: [
+      "Správy pribúdajú okamžite, bez obnovovania stránky.",
+      "Na čítanie stačí otvoriť stránku, na písanie je potrebné prihlásenie.",
+      "Správy sa po 24 hodinách automaticky mažú — chat nie je archív, na dlhšie témy použite diskusiu.",
+      "Svoju správu si viete zmazať; administrátori môžu odstrániť ktorúkoľvek.",
+    ],
+  },
+  {
     id: "hladanie",
     title: "Vyhľadávanie",
     icon: Search,
