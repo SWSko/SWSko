@@ -127,7 +127,7 @@ export async function renderRadarImage(): Promise<ReportImageResult> {
     ctx,
     "Radarový snímok",
     avg != null
-      ? `Snímok o ${time} · zrážky ${compassLabel(avg).startsWith("postupuje") ? compassLabel(avg) : `postupujú na ${compassLabel(avg)}`}`
+      ? `Snímok o ${time} · zrážky postupujú na ${compassLabel(avg)}`
       : `Snímok o ${time} · smer pohybu neurčený`,
     ACCENT,
   );
@@ -159,7 +159,7 @@ export async function renderRadarImage(): Promise<ReportImageResult> {
     ctx,
     48 + chipW + 14,
     y,
-    avg != null ? `Smer pohybu: ${compassLabel(avg).replace("postupuje na ", "")}` : "Smer pohybu neurčený",
+    avg != null ? `Smer pohybu: ${compassLabel(avg)}` : "Smer pohybu neurčený",
     "#a78bfa",
   );
 
