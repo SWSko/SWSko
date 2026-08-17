@@ -112,7 +112,13 @@ export async function fetchShmuGrid(file: string): Promise<ShmuGrid> {
   const dbz = new Float32Array(rows * cols);
   for (let i = 0; i < dbz.length; i++) {
     const v = raw[i];
-    dbz[i] = v === nodata || v === undetect ? Number.NaN : offset + gain * v;
+    // mimo dosahu radaru je maximum stupnice (255) – nekreslíme ho
+    if (v === nodata || v === undetect || v >= 254) {
+      dbz[i] = Number.NaN;
+      continue;
+    }
+    const d = offset + gain * v;
+    dbz[i] = d > 75 ? Number.NaN : d;
   }
 
   return {
