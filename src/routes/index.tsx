@@ -4,6 +4,7 @@ import { ArrowRight } from "lucide-react";
 import { lazyRetry } from "@/lib/lazy-retry";
 import FlashNews from "@/components/FlashNews";
 import HomeMyWeather from "@/components/HomeMyWeather";
+import HereNow from "@/components/HereNow";
 import StaleDataNotice from "@/components/StaleDataNotice";
 import HomeTemperatureMap from "@/components/HomeTemperatureMap";
 import { listActiveFlashNews } from "@/lib/flash-news.functions";
@@ -120,6 +121,7 @@ function Home() {
 
       <FlashNews />
       <StaleDataNotice />
+      <HereNow />
       <HomeMyWeather />
       <HomeTemperatureMap />
       <ClientOnly fallback={<SectionSkeleton tall />}>

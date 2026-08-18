@@ -53,6 +53,7 @@ export default function FlashNews() {
               {new Date(n.published_at).toLocaleTimeString("sk-SK", {
                 hour: "2-digit",
                 minute: "2-digit",
+                timeZone: "Europe/Bratislava",
               })}
             </span>
             <span className="min-w-0 flex-1">{n.message}</span>
