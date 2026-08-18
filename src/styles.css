@@ -63,8 +63,85 @@
   --color-map-surface: var(--map-surface);
 }
 
+/* Svetlá téma „Studená oceľová" — predvolená pre :root, tmavá cez .dark */
 :root {
-  /* SWS is dark-first — :root IS the dark theme. */
+  --radius: 0.75rem;
+
+  /* Svetlomodrošedé pozadie (#eef3f8) */
+  --background: oklch(0.96 0.008 240);
+  --foreground: oklch(0.22 0.025 250);
+
+  /* Podklad máp */
+  --map-surface: #e4ecf4;
+
+  /* Karty, hlavička, menu — biela */
+  --card: oklch(1 0 0);
+  --card-foreground: oklch(0.22 0.025 250);
+  --popover: oklch(1 0 0);
+  --popover-foreground: oklch(0.22 0.025 250);
+
+  /* Akcent (#0f6ea8) */
+  --primary: oklch(0.53 0.11 240);
+  --primary-foreground: oklch(0.99 0 0);
+  --primary-glow: oklch(0.66 0.11 235);
+
+  --secondary: oklch(0.93 0.012 240);
+  --secondary-foreground: oklch(0.25 0.025 250);
+
+  --muted: oklch(0.94 0.01 240);
+  --muted-foreground: oklch(0.48 0.02 245);
+
+  --accent: oklch(0.92 0.02 240);
+  --accent-foreground: oklch(0.25 0.025 250);
+
+  --destructive: oklch(0.55 0.21 25);
+  --destructive-foreground: oklch(0.99 0 0);
+
+  --warning: oklch(0.62 0.15 70);
+  --warning-foreground: oklch(0.99 0 0);
+
+  --success: oklch(0.55 0.14 155);
+  --success-foreground: oklch(0.99 0 0);
+
+  --border: oklch(0.88 0.015 240);
+  --input: oklch(0.9 0.015 240);
+  --ring: oklch(0.53 0.11 240);
+
+  --chart-1: oklch(0.53 0.11 240);
+  --chart-2: oklch(0.62 0.15 70);
+  --chart-3: oklch(0.55 0.21 25);
+  --chart-4: oklch(0.55 0.14 155);
+  --chart-5: oklch(0.66 0.11 235);
+
+  --sidebar: oklch(1 0 0);
+  --sidebar-foreground: oklch(0.22 0.025 250);
+  --sidebar-primary: oklch(0.53 0.11 240);
+  --sidebar-primary-foreground: oklch(0.99 0 0);
+  --sidebar-accent: oklch(0.93 0.012 240);
+  --sidebar-accent-foreground: oklch(0.25 0.025 250);
+  --sidebar-border: oklch(0.88 0.015 240);
+  --sidebar-ring: oklch(0.53 0.11 240);
+
+  --gradient-hero:
+    radial-gradient(ellipse 90% 60% at 50% 0%, oklch(0.53 0.11 240 / 0.18), transparent 60%),
+    linear-gradient(180deg, oklch(0.98 0.006 240), oklch(0.94 0.012 240));
+  --gradient-primary: linear-gradient(135deg, oklch(0.53 0.11 240), oklch(0.66 0.11 235));
+  --shadow-glow: 0 20px 60px -24px oklch(0.53 0.11 240 / 0.35);
+  --shadow-elegant: 0 10px 30px -14px oklch(0.35 0.03 250 / 0.25);
+
+  /* Mapa: obrysy okresov */
+  --district-stroke: rgba(30, 41, 59, 0.35);
+  --district-fill: #b9c8d8;
+
+  /* Leaflet povrchy (popupy, tooltipy, ovládanie) */
+  --map-panel: rgba(255, 255, 255, 0.97);
+  --map-panel-border: rgba(15, 23, 42, 0.12);
+  --map-panel-fg: #0f172a;
+  --map-panel-muted: #475569;
+  --map-panel-shadow: 0 12px 32px rgba(15, 23, 42, 0.18);
+}
+
+.dark {
   --radius: 0.75rem;
 
   /* Deep navy background (#0b1015) */
@@ -129,6 +206,16 @@
   --gradient-primary: linear-gradient(135deg, oklch(0.72 0.12 235), oklch(0.82 0.1 225));
   --shadow-glow: 0 20px 60px -20px oklch(0.72 0.12 235 / 0.45);
   --shadow-elegant: 0 10px 30px -12px oklch(0.05 0 0 / 0.6);
+
+  /* Mapa: obrysy okresov */
+  --district-stroke: rgba(255, 255, 255, 0.35);
+  --district-fill: #334155;
+
+  --map-panel: rgba(15, 23, 33, 0.97);
+  --map-panel-border: rgba(255, 255, 255, 0.12);
+  --map-panel-fg: #f8fafc;
+  --map-panel-muted: #94a3b8;
+  --map-panel-shadow: 0 12px 32px rgba(0, 0, 0, 0.5);
 }
 
 @layer base {
