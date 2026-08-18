@@ -137,7 +137,7 @@ export default function SiteHeader() {
         <nav className="fixed inset-x-0 bottom-0 top-16 z-[2000] overflow-y-auto border-t border-border/60 bg-background lg:hidden">
           <div className="mx-auto flex min-h-full w-full max-w-7xl flex-col gap-1 bg-background px-4 py-3">
             <Link to="/" onClick={() => setOpen(false)} className="flex items-center gap-2 py-2">
-              <img src={logoAsset.url} alt="Severe Weather Slovakia" className="h-9 w-auto shrink-0" />
+              <img src={logoAsset.url} alt="Severe Weather Slovakia" className="h-12 w-auto shrink-0" />
               <span className="text-sm font-bold tracking-tight">Severe Weather Slovakia</span>
             </Link>
             <MobileNav onNavigate={() => setOpen(false)} pathname={pathname} />
