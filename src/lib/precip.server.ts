@@ -31,7 +31,7 @@ const MIN_OKRES_CELLS = 8;
 const HEAVY_MIN_CELLS = 12;
 
 /** prahy odrazivosti radaru SHMÚ (dBZ) pre naše dve úrovne zrážok */
-export const SHMU_DBZ_RAIN = 25;
+export const SHMU_DBZ_RAIN = 23;
 export const SHMU_DBZ_HEAVY = 50;
 
 function lonToPx(lon: number): number {

@@ -567,3 +567,8 @@ img.sws-cloud-layer {
   background: var(--map-panel);
   color: var(--map-panel-muted);
 }
+
+/* Radarová snímka SHMÚ — výraznejšie zobrazenie na mape radaru. */
+.radar-overlay-vivid {
+  filter: saturate(1.35) contrast(1.2) brightness(1.05);
+}
