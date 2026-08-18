@@ -195,7 +195,7 @@ export function renderShmuPng(grid: ShmuGrid, scale = 2): Uint8Array {
       out[o + 1] = g;
       out[o + 2] = b;
       // slabé echo je jemnejšie, silné plne kryje
-      out[o + 3] = Math.round(Math.min(1, 0.45 + (best - DBZ_MIN_DRAW) / 40) * 255);
+      out[o + 3] = Math.round(Math.min(1, 0.6 + (best - DBZ_MIN_DRAW) / 32) * 255);
     }
   }
   return encodePng({ width: w, height: h, data: out, channels: 4, depth: 8 });
