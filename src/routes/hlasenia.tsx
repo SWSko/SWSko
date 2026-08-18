@@ -180,7 +180,7 @@ function ReportsPage() {
   }, [filtered, okresCounts, activeTypes, activeOkres, isLive]);
 
   return (
-    <div className="mx-auto w-full max-w-7xl px-4 py-10 sm:px-6 sm:py-14">
+    <div className="mx-auto w-full max-w-5xl px-4 py-10 sm:px-6 sm:py-14">
       <MapTabs />
       <header className="mb-8 flex items-start gap-4">
         <span className="inline-flex h-12 w-12 items-center justify-center rounded-xl bg-gradient-primary text-primary-foreground shadow-glow">

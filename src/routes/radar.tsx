@@ -47,8 +47,9 @@ function RadarPage() {
   const shareUrl = `https://swsko.sk${location.pathname}`;
   const { source } = useRadarSource();
   return (
-    <div className="mx-auto w-full max-w-7xl px-4 py-10 sm:px-6 sm:py-14">
-      <header className="mb-8">
+    <div className="mx-auto w-full max-w-5xl px-4 py-10 sm:px-6 sm:py-14">
+      <MapTabs />
+      <header className="mb-6">
         <div className="flex items-start gap-4">
           <span className="inline-flex h-12 w-12 items-center justify-center rounded-xl bg-gradient-primary text-primary-foreground shadow-glow">
             <RadarIcon className="h-6 w-6" />
@@ -69,8 +70,6 @@ function RadarPage() {
           </div>
         </div>
       </header>
-
-      <MapTabs />
 
       <ClientOnly fallback={<LoadingFallback />}>
         <Suspense fallback={<LoadingFallback />}>
