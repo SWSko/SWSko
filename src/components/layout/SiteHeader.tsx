@@ -43,7 +43,7 @@ export default function SiteHeader() {
           <img
             src={logoAsset.url}
             alt="Severe Weather Slovakia"
-            className="h-9 w-auto shrink-0"
+            className="h-12 w-auto shrink-0"
           />
           <span className="hidden truncate whitespace-nowrap text-sm font-bold tracking-tight sm:inline">
             Severe Weather Slovakia
