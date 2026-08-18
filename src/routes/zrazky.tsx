@@ -65,8 +65,8 @@ function PrecipPage() {
 
       <p className="mt-4 text-xs text-muted-foreground">
         Zafarbené sú len oblasti, kde radar zaznamenal zrážky — nie celé okresy. Intenzita vychádza
-        z radarovej odrazivosti (dBZ) siete RainViewer a má orientačný charakter. Snímok sa
-        obnovuje približne každých 5 minút.
+        z radarovej odrazivosti (dBZ) rádiolokátorov SHMÚ (pri výpadku sa použije RainViewer) a má
+        orientačný charakter. Snímok sa obnovuje približne každých 5 minút.
       </p>
 
       <ShareButtons
