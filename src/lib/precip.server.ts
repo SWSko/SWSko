@@ -26,13 +26,13 @@ const BBOX = { minLat: 47.5, maxLat: 49.8, minLon: 16.6, maxLon: 22.8 };
 /** jedno automatické hlásenie o daždi na okres za 45 minút */
 const RAIN_COOLDOWN_MS = 45 * 60 * 1000;
 /** minimálny počet buniek súvislej oblasti nad okresom */
-const MIN_OKRES_CELLS = 6;
+const MIN_OKRES_CELLS = 8;
 /** koľko buniek silného dažďa musí okres mať, aby sme jav označili ako silný */
 const HEAVY_MIN_CELLS = 12;
 
 /** prahy odrazivosti radaru SHMÚ (dBZ) pre naše dve úrovne zrážok */
-const SHMU_DBZ_RAIN = 22;
-const SHMU_DBZ_HEAVY = 47;
+export const SHMU_DBZ_RAIN = 25;
+export const SHMU_DBZ_HEAVY = 50;
 
 function lonToPx(lon: number): number {
   return ((lon + 180) / 360) * TILE * 2 ** ZOOM;
@@ -85,15 +85,14 @@ function gridGeometry() {
 }
 
 /**
- * Prevzorkuje radarovú mozaiku SHMÚ (dBZ) na našu mriežku.
- * `back` = 0 najnovší snímok, 1 predchádzajúci.
+ * Prevzorkuje konkrétny radarový snímok SHMÚ (dBZ) na našu mriežku.
+ * Rovnaký výpočet používa mapa zrážok aj automatické hlásenia.
  */
-export async function fetchShmuPrecipGrid(back = 0): Promise<ServerGrid | null> {
-  const { listShmuFrames, fetchShmuGrid } = await import("./shmu-radar.server");
-  const frames = await listShmuFrames(4);
-  if (frames.length <= back) return null;
-  const frame = frames[frames.length - 1 - back];
-  const src = await fetchShmuGrid(frame.file);
+export async function buildShmuPrecipGrid(
+  file: string,
+): Promise<(ServerGrid & { time: string }) | null> {
+  const { fetchShmuGrid } = await import("./shmu-radar.server");
+  const src = await fetchShmuGrid(file);
 
   const geo = gridGeometry();
   const levels = new Uint8Array(geo.cols * geo.rows);
@@ -129,7 +128,26 @@ export async function fetchShmuPrecipGrid(back = 0): Promise<ServerGrid | null> 
     }
   }
 
-  return { levels, cols: geo.cols, rows: geo.rows, latOf: geo.latOf, lonOf: geo.lonOf };
+  return {
+    levels,
+    cols: geo.cols,
+    rows: geo.rows,
+    latOf: geo.latOf,
+    lonOf: geo.lonOf,
+    time: src.time,
+  };
+}
+
+/**
+ * Prevzorkuje radarovú mozaiku SHMÚ (dBZ) na našu mriežku.
+ * `back` = 0 najnovší snímok, 1 predchádzajúci.
+ */
+export async function fetchShmuPrecipGrid(back = 0): Promise<ServerGrid | null> {
+  const { listShmuFrames } = await import("./shmu-radar.server");
+  const frames = await listShmuFrames(4);
+  if (frames.length <= back) return null;
+  const frame = frames[frames.length - 1 - back];
+  return await buildShmuPrecipGrid(frame.file);
 }
 
 /**
