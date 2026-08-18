@@ -72,6 +72,7 @@ import { Route as AuthenticatedAdminEncyklopediaSlugRouteImport } from './routes
 import { Route as AuthenticatedAdminArticlesSlugRouteImport } from './routes/_authenticated/admin.articles.$slug'
 import { Route as ApiPublicRadarShmuInfoRouteImport } from './routes/api/public/radar/shmu/info'
 import { Route as ApiPublicRadarShmuImageRouteImport } from './routes/api/public/radar/shmu/image'
+import { Route as ApiPublicRadarShmuGridRouteImport } from './routes/api/public/radar/shmu/grid'
 import { Route as ApiPublicRadarShmuFramesRouteImport } from './routes/api/public/radar/shmu/frames'
 
 const ZrazkyRoute = ZrazkyRouteImport.update({
@@ -407,6 +408,11 @@ const ApiPublicRadarShmuImageRoute = ApiPublicRadarShmuImageRouteImport.update({
   path: '/api/public/radar/shmu/image',
   getParentRoute: () => rootRouteImport,
 } as any)
+const ApiPublicRadarShmuGridRoute = ApiPublicRadarShmuGridRouteImport.update({
+  id: '/api/public/radar/shmu/grid',
+  path: '/api/public/radar/shmu/grid',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const ApiPublicRadarShmuFramesRoute =
   ApiPublicRadarShmuFramesRouteImport.update({
     id: '/api/public/radar/shmu/frames',
@@ -476,6 +482,7 @@ export interface FileRoutesByFullPath {
   '/admin/encyklopedia/': typeof AuthenticatedAdminEncyklopediaIndexRoute
   '/admin/predpovede/': typeof AuthenticatedAdminPredpovedeIndexRoute
   '/api/public/radar/shmu/frames': typeof ApiPublicRadarShmuFramesRoute
+  '/api/public/radar/shmu/grid': typeof ApiPublicRadarShmuGridRoute
   '/api/public/radar/shmu/image': typeof ApiPublicRadarShmuImageRoute
   '/api/public/radar/shmu/info': typeof ApiPublicRadarShmuInfoRoute
 }
@@ -536,6 +543,7 @@ export interface FileRoutesByTo {
   '/admin/encyklopedia': typeof AuthenticatedAdminEncyklopediaIndexRoute
   '/admin/predpovede': typeof AuthenticatedAdminPredpovedeIndexRoute
   '/api/public/radar/shmu/frames': typeof ApiPublicRadarShmuFramesRoute
+  '/api/public/radar/shmu/grid': typeof ApiPublicRadarShmuGridRoute
   '/api/public/radar/shmu/image': typeof ApiPublicRadarShmuImageRoute
   '/api/public/radar/shmu/info': typeof ApiPublicRadarShmuInfoRoute
 }
@@ -603,6 +611,7 @@ export interface FileRoutesById {
   '/_authenticated/admin/encyklopedia/': typeof AuthenticatedAdminEncyklopediaIndexRoute
   '/_authenticated/admin/predpovede/': typeof AuthenticatedAdminPredpovedeIndexRoute
   '/api/public/radar/shmu/frames': typeof ApiPublicRadarShmuFramesRoute
+  '/api/public/radar/shmu/grid': typeof ApiPublicRadarShmuGridRoute
   '/api/public/radar/shmu/image': typeof ApiPublicRadarShmuImageRoute
   '/api/public/radar/shmu/info': typeof ApiPublicRadarShmuInfoRoute
 }
@@ -670,6 +679,7 @@ export interface FileRouteTypes {
     | '/admin/encyklopedia/'
     | '/admin/predpovede/'
     | '/api/public/radar/shmu/frames'
+    | '/api/public/radar/shmu/grid'
     | '/api/public/radar/shmu/image'
     | '/api/public/radar/shmu/info'
   fileRoutesByTo: FileRoutesByTo
@@ -730,6 +740,7 @@ export interface FileRouteTypes {
     | '/admin/encyklopedia'
     | '/admin/predpovede'
     | '/api/public/radar/shmu/frames'
+    | '/api/public/radar/shmu/grid'
     | '/api/public/radar/shmu/image'
     | '/api/public/radar/shmu/info'
   id:
@@ -796,6 +807,7 @@ export interface FileRouteTypes {
     | '/_authenticated/admin/encyklopedia/'
     | '/_authenticated/admin/predpovede/'
     | '/api/public/radar/shmu/frames'
+    | '/api/public/radar/shmu/grid'
     | '/api/public/radar/shmu/image'
     | '/api/public/radar/shmu/info'
   fileRoutesById: FileRoutesById
@@ -842,6 +854,7 @@ export interface RootRouteChildren {
   ApiPublicHooksTempExtremesPollRoute: typeof ApiPublicHooksTempExtremesPollRoute
   ApiPublicHooksWindPollRoute: typeof ApiPublicHooksWindPollRoute
   ApiPublicRadarShmuFramesRoute: typeof ApiPublicRadarShmuFramesRoute
+  ApiPublicRadarShmuGridRoute: typeof ApiPublicRadarShmuGridRoute
   ApiPublicRadarShmuImageRoute: typeof ApiPublicRadarShmuImageRoute
   ApiPublicRadarShmuInfoRoute: typeof ApiPublicRadarShmuInfoRoute
 }
@@ -1289,6 +1302,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof ApiPublicRadarShmuImageRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/api/public/radar/shmu/grid': {
+      id: '/api/public/radar/shmu/grid'
+      path: '/api/public/radar/shmu/grid'
+      fullPath: '/api/public/radar/shmu/grid'
+      preLoaderRoute: typeof ApiPublicRadarShmuGridRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/api/public/radar/shmu/frames': {
       id: '/api/public/radar/shmu/frames'
       path: '/api/public/radar/shmu/frames'
@@ -1447,6 +1467,7 @@ const rootRouteChildren: RootRouteChildren = {
   ApiPublicHooksTempExtremesPollRoute: ApiPublicHooksTempExtremesPollRoute,
   ApiPublicHooksWindPollRoute: ApiPublicHooksWindPollRoute,
   ApiPublicRadarShmuFramesRoute: ApiPublicRadarShmuFramesRoute,
+  ApiPublicRadarShmuGridRoute: ApiPublicRadarShmuGridRoute,
   ApiPublicRadarShmuImageRoute: ApiPublicRadarShmuImageRoute,
   ApiPublicRadarShmuInfoRoute: ApiPublicRadarShmuInfoRoute,
 }
