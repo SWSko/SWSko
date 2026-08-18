@@ -133,9 +133,9 @@ export default function TemperatureMap({ readings }: { readings: StationReading[
             data={geo}
             style={() => ({
               ...DISTRICT_BASE_STYLE,
-              fillColor: "#3b5273",
+              fillColor: "var(--district-fill)",
               fillOpacity: 0.75,
-              color: "rgba(255,255,255,0.18)",
+              color: "var(--district-stroke)",
               weight: 1,
             })}
           />

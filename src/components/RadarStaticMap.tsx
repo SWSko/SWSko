@@ -136,7 +136,7 @@ export default function RadarStaticMap() {
               data={geo}
               interactive={false}
               style={() => ({
-                color: "rgba(255,255,255,0.35)",
+                color: "var(--district-stroke)",
                 weight: 1,
                 fill: false,
               })}
