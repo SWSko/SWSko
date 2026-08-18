@@ -50,13 +50,13 @@ function RadarPage() {
     <div className="mx-auto w-full max-w-5xl px-4 py-10 sm:px-6 sm:py-14">
       <MapTabs />
       <header className="mb-6">
-        <div className="flex items-start gap-4">
-          <span className="inline-flex h-12 w-12 items-center justify-center rounded-xl bg-gradient-primary text-primary-foreground shadow-glow">
-            <RadarIcon className="h-6 w-6" />
+        <div className="flex items-center gap-3">
+          <span className="flex h-10 w-10 items-center justify-center rounded-xl bg-gradient-primary text-primary-foreground shadow-glow">
+            <RadarIcon className="h-5 w-5" />
           </span>
           <div>
-            <h1 className="text-3xl font-bold tracking-tight sm:text-4xl">Radar zrážok</h1>
-            <p className="mt-2 text-sm text-muted-foreground">
+            <h1 className="text-2xl font-semibold tracking-tight sm:text-3xl">Radar zrážok</h1>
+            <p className="text-sm text-muted-foreground">
               Živá animácia zrážok nad Slovenskom · dáta{" "}
               <a
                 href="https://opendata.shmu.sk/"
