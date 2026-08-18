@@ -189,36 +189,18 @@ export async function buildHereNow(
       const km = roundKm(best.km);
       const what = best.level >= 2 ? "silné zrážky" : "zrážky";
 
-      // najviac zasiahnutý okres v okolí najbližšieho zrážkového jadra
-      let topOkres: string | null = null;
-      if (districts.length) {
-        const score = new Map<string, number>();
-        const near = cells.filter((c) => distKm(best!.lat, best!.lon, c.lat, c.lon) <= 40);
-        const step = Math.max(1, Math.ceil(near.length / 400));
-        for (let i = 0; i < near.length; i += step) {
-          const c = near[i]!;
-          const o = resolveOkres(districts, c.lat, c.lon);
-          if (!o) continue;
-          score.set(o, (score.get(o) ?? 0) + c.level);
-        }
-        for (const [o, v] of score) {
-          if (!topOkres || v > (score.get(topOkres) ?? 0)) topOkres = o;
-        }
-      }
-
       const far = best.km > RAIN_RADIUS_KM;
-      const okresPart = topOkres ? ` — najviac zasiahnutý okres ${topOkres}` : "";
       hints.push({
         kind: "rain",
         km,
         dir,
-        okres: topOkres,
+        okres: null,
         text:
           km <= 3
-            ? `Zrážky sú priamo nad tebou${okresPart}.`
+            ? "Zrážky sú priamo nad tebou."
             : far
-              ? `Najbližšie zrážky sú ${km} km ${dir} od teba${okresPart}.`
-              : `${km} km ${dir} od teba sú ${what}${okresPart}.`,
+              ? `Najbližšie zrážky sú ${km} km ${dir} od teba.`
+              : `${km} km ${dir} od teba sú ${what}.`,
       });
     }
   } else {

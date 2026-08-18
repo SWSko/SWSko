@@ -125,8 +125,9 @@ export default function RadarStaticMap() {
               key={f.file}
               url={`/api/public/radar/shmu/image?f=${encodeURIComponent(f.file)}`}
               bounds={SHMU_LATLNG_BOUNDS}
-              opacity={i === index ? 0.85 : 0}
+              opacity={i === index ? 1 : 0}
               zIndex={400 + i}
+              className="radar-overlay-vivid"
             />
           ))}
 
