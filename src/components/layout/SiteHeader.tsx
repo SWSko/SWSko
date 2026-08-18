@@ -65,8 +65,8 @@ export default function SiteHeader() {
               <Search className="h-4 w-4" />
             </Link>
             <NotificationBell />
-            <ForceRefreshButton />
             <ThemeToggle />
+            <ForceRefreshButton />
             {email ? (
               <>
                 {isStaff && (
@@ -117,6 +117,7 @@ export default function SiteHeader() {
               <Search className="h-4 w-4" />
             </Link>
             <NotificationBell />
+            <ThemeToggle />
             <ForceRefreshButton />
             <button
               type="button"
