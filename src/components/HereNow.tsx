@@ -130,7 +130,7 @@ function Result({ data }: { data: HereNowData }) {
 
         <div className="rounded-lg border border-border bg-background/60 p-3">
           <div className="flex items-center gap-2 text-xs uppercase tracking-wider text-muted-foreground">
-            <Wind className="h-4 w-4 text-primary" /> Vietor — dve najbližšie stanice
+            <Wind className="h-4 w-4 text-primary" /> Vietor — najbližšia stanica
           </div>
           {data.stations.length ? (
             <ul className="mt-1 space-y-1 text-sm">
