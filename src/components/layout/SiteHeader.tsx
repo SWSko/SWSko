@@ -10,6 +10,7 @@ import ThemeToggle from "@/components/ThemeToggle";
 import DesktopNav from "./DesktopNav";
 import MobileNav from "./MobileNav";
 import MapBar from "./MapBar";
+import { MAP_PATHS } from "./nav-config";
 
 export default function SiteHeader() {
   const [open, setOpen] = useState(false);
@@ -17,6 +18,7 @@ export default function SiteHeader() {
   const router = useRouter();
   const { isStaff } = useIsStaff();
   const pathname = useRouterState({ select: (s) => s.location.pathname });
+  const onMapPage = MAP_PATHS.some((p) => pathname === p || pathname.startsWith(`${p}/`));
 
   useEffect(() => {
     supabase.auth.getSession().then(({ data }) => {
@@ -130,7 +132,7 @@ export default function SiteHeader() {
       </div>
 
 
-      <MapBar />
+      {!onMapPage && <MapBar />}
 
       {open && (
         <nav className="fixed inset-x-0 bottom-0 top-16 z-[2000] overflow-y-auto border-t border-border/60 bg-background lg:hidden">
