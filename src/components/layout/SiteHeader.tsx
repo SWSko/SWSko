@@ -38,8 +38,8 @@ export default function SiteHeader() {
 
   return (
     <header className="sticky top-0 z-[2000] border-b border-border/60 bg-background">
-      <div className="mx-auto grid h-16 w-full max-w-[1600px] grid-cols-[minmax(0,1fr)_auto_minmax(0,1fr)] items-center gap-4 px-4 sm:px-6 lg:gap-8">
-        <Link to="/" className="group flex min-w-0 shrink-0 items-center gap-2">
+      <div className="mx-auto flex h-16 w-full max-w-[1600px] items-center justify-end gap-4 px-4 sm:px-6 lg:grid lg:grid-cols-[minmax(0,1fr)_auto_minmax(0,1fr)] lg:justify-normal lg:gap-8">
+        <Link to="/" className="group hidden min-w-0 shrink-0 items-center gap-2 lg:flex">
           <img
             src={logoAsset.url}
             alt="Severe Weather Slovakia"
@@ -118,7 +118,6 @@ export default function SiteHeader() {
             </Link>
             <NotificationBell />
             <ForceRefreshButton />
-            <ThemeToggle />
             <button
               type="button"
               aria-label="Menu"
@@ -137,6 +136,10 @@ export default function SiteHeader() {
       {open && (
         <nav className="fixed inset-x-0 bottom-0 top-16 z-[2000] overflow-y-auto border-t border-border/60 bg-background lg:hidden">
           <div className="mx-auto flex min-h-full w-full max-w-7xl flex-col gap-1 bg-background px-4 py-3">
+            <Link to="/" onClick={() => setOpen(false)} className="flex items-center gap-2 py-2">
+              <img src={logoAsset.url} alt="Severe Weather Slovakia" className="h-9 w-auto shrink-0" />
+              <span className="text-sm font-bold tracking-tight">Severe Weather Slovakia</span>
+            </Link>
             <MobileNav onNavigate={() => setOpen(false)} pathname={pathname} />
             {email ? (
               <>
