@@ -153,6 +153,7 @@ const SECTIONS: Section[] = [
       "Intenzita je farebne odlíšená — od slabých zrážok po prívalové jadrá s možnými krúpami.",
       "Mapa má rovnaký vzhľad ako ostatné naše mapy (obrysy okresov), takže sa v nej ľahko zorientujete.",
       "Obrázok najaktuálnejšej radarovej snímky si môže stiahnuť ktokoľvek — pre Facebook aj Instagram Story.",
+      "Pod mapou je odkaz „Widget na celú obrazovku“ (/widget/radar) — radar bez menu a pätičky, vhodný na telefón či tablet v aute alebo na vloženie do iného webu; podporuje ?anim=1, ?ui=0 a ?dark=1.",
     ],
   },
   {

@@ -80,6 +80,15 @@ function RadarPage() {
         mozaika SHMÚ (opendata, 5-minútový krok). Dáta majú orientačný charakter.
       </p>
 
+      <p className="mt-2 text-xs text-muted-foreground">
+        <a href="/widget/radar" className="text-primary hover:underline">
+          Widget na celú obrazovku
+        </a>{" "}
+        — radar bez menu, vhodný na telefón či tablet v aute alebo na vloženie do iného webu.
+        Voliteľne <code>?anim=1</code> (animácia), <code>?ui=0</code> (čistý obraz),{" "}
+        <code>?dark=1</code> (tmavý podklad).
+      </p>
+
       <ShareButtons
         url={shareUrl}
         title="Radar zrážok — Severe Weather Slovakia"
