@@ -133,6 +133,7 @@
   --district-stroke: rgba(30, 41, 59, 0.35);
   --district-fill: #b9c8d8;
   --district-active-fill: #7f93a8;
+  --map-canvas: radial-gradient(120% 95% at 50% 0%, #f4f8fc 0%, #e4ecf4 45%, #d3e0ec 100%);
 
   /* Leaflet povrchy (popupy, tooltipy, ovládanie) */
   --map-panel: rgba(255, 255, 255, 0.97);
@@ -212,6 +213,7 @@
   --district-stroke: rgba(255, 255, 255, 0.35);
   --district-fill: #334155;
   --district-active-fill: #9aa4b2;
+  --map-canvas: radial-gradient(120% 95% at 50% 0%, #24486f 0%, #16304f 45%, #0c1c30 100%);
 
   --map-panel: rgba(15, 23, 33, 0.97);
   --map-panel-border: rgba(255, 255, 255, 0.12);
