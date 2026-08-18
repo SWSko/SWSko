@@ -37,6 +37,7 @@ import { Route as PredpovedeIndexRouteImport } from './routes/predpovede.index'
 import { Route as EncyklopediaIndexRouteImport } from './routes/encyklopedia.index'
 import { Route as DiskusiaIndexRouteImport } from './routes/diskusia.index'
 import { Route as AktualityIndexRouteImport } from './routes/aktuality.index'
+import { Route as WidgetRadarRouteImport } from './routes/widget.radar'
 import { Route as PredpovedeIdRouteImport } from './routes/predpovede.$id'
 import { Route as EncyklopediaSlugRouteImport } from './routes/encyklopedia.$slug'
 import { Route as DiskusiaSlugRouteImport } from './routes/diskusia.$slug'
@@ -211,6 +212,11 @@ const AktualityIndexRoute = AktualityIndexRouteImport.update({
   id: '/',
   path: '/',
   getParentRoute: () => AktualityRoute,
+} as any)
+const WidgetRadarRoute = WidgetRadarRouteImport.update({
+  id: '/widget/radar',
+  path: '/widget/radar',
+  getParentRoute: () => rootRouteImport,
 } as any)
 const PredpovedeIdRoute = PredpovedeIdRouteImport.update({
   id: '/$id',
@@ -438,6 +444,7 @@ export interface FileRoutesByFullPath {
   '/diskusia/$slug': typeof DiskusiaSlugRoute
   '/encyklopedia/$slug': typeof EncyklopediaSlugRoute
   '/predpovede/$id': typeof PredpovedeIdRoute
+  '/widget/radar': typeof WidgetRadarRoute
   '/aktuality/': typeof AktualityIndexRoute
   '/diskusia/': typeof DiskusiaIndexRoute
   '/encyklopedia/': typeof EncyklopediaIndexRoute
@@ -497,6 +504,7 @@ export interface FileRoutesByTo {
   '/diskusia/$slug': typeof DiskusiaSlugRoute
   '/encyklopedia/$slug': typeof EncyklopediaSlugRoute
   '/predpovede/$id': typeof PredpovedeIdRoute
+  '/widget/radar': typeof WidgetRadarRoute
   '/aktuality': typeof AktualityIndexRoute
   '/diskusia': typeof DiskusiaIndexRoute
   '/encyklopedia': typeof EncyklopediaIndexRoute
@@ -563,6 +571,7 @@ export interface FileRoutesById {
   '/diskusia/$slug': typeof DiskusiaSlugRoute
   '/encyklopedia/$slug': typeof EncyklopediaSlugRoute
   '/predpovede/$id': typeof PredpovedeIdRoute
+  '/widget/radar': typeof WidgetRadarRoute
   '/aktuality/': typeof AktualityIndexRoute
   '/diskusia/': typeof DiskusiaIndexRoute
   '/encyklopedia/': typeof EncyklopediaIndexRoute
@@ -629,6 +638,7 @@ export interface FileRouteTypes {
     | '/diskusia/$slug'
     | '/encyklopedia/$slug'
     | '/predpovede/$id'
+    | '/widget/radar'
     | '/aktuality/'
     | '/diskusia/'
     | '/encyklopedia/'
@@ -688,6 +698,7 @@ export interface FileRouteTypes {
     | '/diskusia/$slug'
     | '/encyklopedia/$slug'
     | '/predpovede/$id'
+    | '/widget/radar'
     | '/aktuality'
     | '/diskusia'
     | '/encyklopedia'
@@ -753,6 +764,7 @@ export interface FileRouteTypes {
     | '/diskusia/$slug'
     | '/encyklopedia/$slug'
     | '/predpovede/$id'
+    | '/widget/radar'
     | '/aktuality/'
     | '/diskusia/'
     | '/encyklopedia/'
@@ -813,6 +825,7 @@ export interface RootRouteChildren {
   SitemapDotxmlRoute: typeof SitemapDotxmlRoute
   VietorRoute: typeof VietorRoute
   ZrazkyRoute: typeof ZrazkyRoute
+  WidgetRadarRoute: typeof WidgetRadarRoute
   ApiPublicLegacyLoginRoute: typeof ApiPublicLegacyLoginRoute
   ApiPublicMigrateUsersRoute: typeof ApiPublicMigrateUsersRoute
   ApiPublicVersionRoute: typeof ApiPublicVersionRoute
@@ -1030,6 +1043,13 @@ declare module '@tanstack/react-router' {
       fullPath: '/aktuality/'
       preLoaderRoute: typeof AktualityIndexRouteImport
       parentRoute: typeof AktualityRoute
+    }
+    '/widget/radar': {
+      id: '/widget/radar'
+      path: '/widget/radar'
+      fullPath: '/widget/radar'
+      preLoaderRoute: typeof WidgetRadarRouteImport
+      parentRoute: typeof rootRouteImport
     }
     '/predpovede/$id': {
       id: '/predpovede/$id'
@@ -1407,6 +1427,7 @@ const rootRouteChildren: RootRouteChildren = {
   SitemapDotxmlRoute: SitemapDotxmlRoute,
   VietorRoute: VietorRoute,
   ZrazkyRoute: ZrazkyRoute,
+  WidgetRadarRoute: WidgetRadarRoute,
   ApiPublicLegacyLoginRoute: ApiPublicLegacyLoginRoute,
   ApiPublicMigrateUsersRoute: ApiPublicMigrateUsersRoute,
   ApiPublicVersionRoute: ApiPublicVersionRoute,
