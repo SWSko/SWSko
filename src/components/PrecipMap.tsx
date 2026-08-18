@@ -7,6 +7,7 @@ import { CloudRain, Loader2, RefreshCw } from "lucide-react";
 import { featureContains, DISTRICT_BASE_STYLE } from "@/lib/geo-utils";
 import { fetchPrecipGrid, fetchPrecipFrames, PRECIP_LEVELS, type PrecipGrid } from "@/lib/precip-field";
 import { applyPersistence } from "@/lib/precip-clusters";
+import { fetchShmuFrames, fetchShmuPrecipGridClient, type ShmuFrame } from "@/lib/precip-shmu";
 import MapTimeline from "@/components/MapTimeline";
 import { analyzePrecip, type PrecipAnalysis } from "@/lib/precip-cells";
 import { useRadarMotion } from "@/hooks/useRadarMotion";
@@ -115,6 +116,7 @@ export default function PrecipMap() {
   const radarField = useRadarMotion(true);
   const [frames, setFrames] = useState<number[]>([]);
   const [frameIndex, setFrameIndex] = useState(0);
+  const shmuFramesRef = useRef<ShmuFrame[]>([]);
   const framesRef = useRef<number[]>([]);
   const indexRef = useRef(0);
   const prevGridRef = useRef<PrecipGrid | null>(null);
@@ -130,12 +132,17 @@ export default function PrecipMap() {
   useEffect(() => {
     let cancel = false;
     const loadFrames = () => {
-      void fetchPrecipFrames().then((list) => {
+      void (async () => {
+        // primárny zdroj: radar SHMÚ, záloha: RainViewer
+        const shmu = await fetchShmuFrames();
+        shmuFramesRef.current = shmu;
+        const list = shmu.length ? shmu.map((f) => f.time) : await fetchPrecipFrames();
         if (cancel || !list.length) return;
-        const wasLive = framesRef.current.length === 0 || indexRef.current >= framesRef.current.length - 1;
+        const wasLive =
+          framesRef.current.length === 0 || indexRef.current >= framesRef.current.length - 1;
         setFrames(list);
         if (wasLive) setFrameIndex(list.length - 1);
-      });
+      })();
     };
     loadFrames();
     const t = window.setInterval(loadFrames, 5 * 60 * 1000);
@@ -163,7 +170,23 @@ export default function PrecipMap() {
 
   const load = useCallback(() => {
     setLoading(true);
-    fetchPrecipGrid(isLive ? undefined : activeTime, config.classify)
+    const loadGrid = async () => {
+      const shmu = shmuFramesRef.current;
+      if (shmu.length) {
+        const frame = isLive
+          ? shmu[shmu.length - 1]
+          : shmu.reduce((best, f) =>
+              Math.abs(f.time - (activeTime ?? 0)) < Math.abs(best.time - (activeTime ?? 0))
+                ? f
+                : best,
+            );
+        const g = await fetchShmuPrecipGridClient(frame.file);
+        if (g) return g;
+      }
+      // záloha: farebné dlaždice RainViewer
+      return await fetchPrecipGrid(isLive ? undefined : activeTime, config.classify);
+    };
+    loadGrid()
       .then((g) => {
         if (!g) {
           setGrid(null);

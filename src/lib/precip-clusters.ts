@@ -9,11 +9,11 @@ export const ERODE_MIN_NEIGHBORS = 6;
 /** jadrá silného dažďa sú malé a ostré – stačí im menej susedov */
 export const ERODE_MIN_NEIGHBORS_STRONG = 3;
 /** minimálny počet buniek súvislej oblasti, aby sme ju zobrazili */
-export const MIN_CELLS = 30;
+export const MIN_CELLS = 38;
 /** minimálna plocha oblasti (km²) – menšie sú spravidla radarový šum */
-export const MIN_AREA_KM2 = 250;
+export const MIN_AREA_KM2 = 320;
 /** silný dážď potrebuje väčšiu súvislú plochu aj jadro */
-export const MIN_AREA_STRONG_KM2 = 500;
+export const MIN_AREA_STRONG_KM2 = 600;
 /** intenzívne jadro prejde aj pri menšej ploche (búrková bunka) */
 export const MIN_AREA_INTENSE_KM2 = 80;
 /** koľko buniek silného dažďa robí zo zhluku „intenzívne jadro“ */
