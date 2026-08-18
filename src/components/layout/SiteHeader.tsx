@@ -38,8 +38,8 @@ export default function SiteHeader() {
 
   return (
     <header className="sticky top-0 z-[2000] border-b border-border/60 bg-background">
-      <div className="mx-auto flex h-16 w-full max-w-[1600px] items-center justify-end gap-4 px-4 sm:px-6 lg:grid lg:grid-cols-[minmax(0,1fr)_auto_minmax(0,1fr)] lg:justify-normal lg:gap-8">
-        <Link to="/" className="group hidden min-w-0 shrink-0 items-center gap-2 lg:flex">
+      <div className="mx-auto flex h-16 w-full max-w-[1600px] items-center justify-between gap-4 px-4 sm:px-6 lg:grid lg:grid-cols-[minmax(0,1fr)_auto_minmax(0,1fr)] lg:justify-normal lg:gap-8">
+        <Link to="/" className="group flex min-w-0 shrink-0 items-center gap-2">
           <img
             src={logoAsset.url}
             alt="Severe Weather Slovakia"
