@@ -106,8 +106,8 @@ export function isNearFeatures(
  * (Blesky, Zrážky, Vietor, Historické záznamy) — nech je dizajn súmerný.
  */
 export const DISTRICT_BASE_STYLE = {
-  color: "rgba(255,255,255,0.35)",
+  color: "var(--district-stroke)",
   weight: 1,
-  fillColor: "#334155",
+  fillColor: "var(--district-fill)",
   fillOpacity: 0.45,
 } as const;
