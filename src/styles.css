@@ -63,8 +63,88 @@
   --color-map-surface: var(--map-surface);
 }
 
+/* Svetlá téma „Studená oceľová" — predvolená pre :root, tmavá cez .dark */
 :root {
-  /* SWS is dark-first — :root IS the dark theme. */
+  --radius: 0.75rem;
+
+  /* Svetlomodrošedé pozadie (#eef3f8) */
+  --background: oklch(0.96 0.008 240);
+  --foreground: oklch(0.22 0.025 250);
+
+  /* Podklad máp */
+  --map-surface: #e4ecf4;
+
+  /* Karty, hlavička, menu — biela */
+  --card: oklch(1 0 0);
+  --card-foreground: oklch(0.22 0.025 250);
+  --popover: oklch(1 0 0);
+  --popover-foreground: oklch(0.22 0.025 250);
+
+  /* Akcent (#0f6ea8) */
+  --primary: oklch(0.53 0.11 240);
+  --primary-foreground: oklch(0.99 0 0);
+  --primary-glow: oklch(0.66 0.11 235);
+
+  --secondary: oklch(0.93 0.012 240);
+  --secondary-foreground: oklch(0.25 0.025 250);
+
+  --muted: oklch(0.94 0.01 240);
+  --muted-foreground: oklch(0.48 0.02 245);
+
+  --accent: oklch(0.92 0.02 240);
+  --accent-foreground: oklch(0.25 0.025 250);
+
+  --destructive: oklch(0.55 0.21 25);
+  --destructive-foreground: oklch(0.99 0 0);
+
+  --warning: oklch(0.62 0.15 70);
+  --warning-foreground: oklch(0.99 0 0);
+
+  --success: oklch(0.55 0.14 155);
+  --success-foreground: oklch(0.99 0 0);
+
+  --border: oklch(0.88 0.015 240);
+  --input: oklch(0.9 0.015 240);
+  --ring: oklch(0.53 0.11 240);
+
+  --chart-1: oklch(0.53 0.11 240);
+  --chart-2: oklch(0.62 0.15 70);
+  --chart-3: oklch(0.55 0.21 25);
+  --chart-4: oklch(0.55 0.14 155);
+  --chart-5: oklch(0.66 0.11 235);
+
+  --sidebar: oklch(1 0 0);
+  --sidebar-foreground: oklch(0.22 0.025 250);
+  --sidebar-primary: oklch(0.53 0.11 240);
+  --sidebar-primary-foreground: oklch(0.99 0 0);
+  --sidebar-accent: oklch(0.93 0.012 240);
+  --sidebar-accent-foreground: oklch(0.25 0.025 250);
+  --sidebar-border: oklch(0.88 0.015 240);
+  --sidebar-ring: oklch(0.53 0.11 240);
+
+  --gradient-hero:
+    radial-gradient(ellipse 90% 60% at 50% 0%, oklch(0.53 0.11 240 / 0.18), transparent 60%),
+    linear-gradient(180deg, oklch(0.98 0.006 240), oklch(0.94 0.012 240));
+  --gradient-primary: linear-gradient(135deg, oklch(0.53 0.11 240), oklch(0.66 0.11 235));
+  --shadow-glow: 0 20px 60px -24px oklch(0.53 0.11 240 / 0.35);
+  --shadow-elegant: 0 10px 30px -14px oklch(0.35 0.03 250 / 0.25);
+
+  /* Mapa: obrysy okresov */
+  --district-stroke: rgba(30, 41, 59, 0.35);
+  --district-fill: #b9c8d8;
+  --district-active-fill: #7f93a8;
+  --map-canvas: radial-gradient(120% 95% at 50% 0%, #f4f8fc 0%, #e4ecf4 45%, #d3e0ec 100%);
+
+  /* Leaflet povrchy (popupy, tooltipy, ovládanie) */
+  --map-panel: rgba(255, 255, 255, 0.97);
+  --map-panel-border: rgba(15, 23, 42, 0.12);
+  --map-panel-fg: #0f172a;
+  --map-panel-muted: #475569;
+  --map-panel-shadow: 0 12px 32px rgba(15, 23, 42, 0.18);
+  --map-label-shadow: 0 1px 2px rgba(255, 255, 255, 0.8);
+}
+
+.dark {
   --radius: 0.75rem;
 
   /* Deep navy background (#0b1015) */
@@ -129,6 +209,19 @@
   --gradient-primary: linear-gradient(135deg, oklch(0.72 0.12 235), oklch(0.82 0.1 225));
   --shadow-glow: 0 20px 60px -20px oklch(0.72 0.12 235 / 0.45);
   --shadow-elegant: 0 10px 30px -12px oklch(0.05 0 0 / 0.6);
+
+  /* Mapa: obrysy okresov */
+  --district-stroke: rgba(255, 255, 255, 0.35);
+  --district-fill: #334155;
+  --district-active-fill: #9aa4b2;
+  --map-canvas: radial-gradient(120% 95% at 50% 0%, #24486f 0%, #16304f 45%, #0c1c30 100%);
+
+  --map-panel: rgba(15, 23, 33, 0.97);
+  --map-panel-border: rgba(255, 255, 255, 0.12);
+  --map-panel-fg: #f8fafc;
+  --map-panel-muted: #94a3b8;
+  --map-panel-shadow: 0 12px 32px rgba(0, 0, 0, 0.5);
+  --map-label-shadow: 0 1px 2px rgba(0, 0, 0, 0.6);
 }
 
 @layer base {
@@ -175,13 +268,13 @@
 
 /* ============ Leaflet: reports map tooltips & popups ============ */
 .leaflet-tooltip.reports-tooltip {
-  background: rgba(15, 23, 33, 0.95);
-  border: 1px solid rgba(255, 255, 255, 0.12);
-  color: #f8fafc;
+  background: var(--map-panel);
+  border: 1px solid var(--map-panel-border);
+  color: var(--map-panel-fg);
   padding: 6px 10px;
   border-radius: 8px;
   font-size: 12px;
-  box-shadow: 0 8px 24px rgba(0, 0, 0, 0.4);
+  box-shadow: var(--map-panel-shadow);
 }
 .leaflet-tooltip.reports-tooltip::before {
   display: none;
@@ -194,7 +287,7 @@
 }
 .reports-tt-sub {
   margin-top: 2px;
-  color: #cbd5e1;
+  color: var(--map-panel-muted);
 }
 .reports-tt-dot {
   display: inline-block;
@@ -245,15 +338,15 @@ img.sws-cloud-layer {
 }
 
 .leaflet-tooltip.sws-temp-label {
-  background: rgba(7, 11, 20, 0.82);
-  border: 1px solid rgba(255, 255, 255, 0.14);
+  background: var(--map-panel);
+  border: 1px solid var(--map-panel-border);
   border-radius: 999px;
   box-shadow: 0 2px 8px rgba(0, 0, 0, 0.45);
   font-size: 11px;
   line-height: 1;
   padding: 3px 7px;
   white-space: nowrap;
-  text-shadow: 0 1px 2px rgba(0, 0, 0, 0.6);
+  text-shadow: var(--map-label-shadow);
 }
 .leaflet-tooltip.sws-temp-label::before {
   display: none;
@@ -261,8 +354,8 @@ img.sws-cloud-layer {
 
 /* Teplotné štítky priamo na mape (bez gulôčiek) */
 .sws-temp-label {
-  background: rgba(7, 11, 20, 0.82);
-  border: 1px solid rgba(255, 255, 255, 0.14);
+  background: var(--map-panel);
+  border: 1px solid var(--map-panel-border);
   border-radius: 999px;
   box-shadow: 0 2px 8px rgba(0, 0, 0, 0.45);
   display: flex !important;
@@ -272,7 +365,7 @@ img.sws-cloud-layer {
   line-height: 1;
   padding: 3px 7px;
   white-space: nowrap;
-  text-shadow: 0 1px 2px rgba(0, 0, 0, 0.6);
+  text-shadow: var(--map-label-shadow);
 }
 
 @media (max-width: 640px) {
@@ -288,39 +381,39 @@ img.sws-cloud-layer {
 
 /* tmavý popup pre teplotnú mapu */
 .leaflet-popup.sws-temp-popup .leaflet-popup-content-wrapper {
-  background: rgba(15, 23, 33, 0.98);
-  color: #f8fafc;
-  border: 1px solid rgba(255, 255, 255, 0.12);
+  background: var(--map-panel);
+  color: var(--map-panel-fg);
+  border: 1px solid var(--map-panel-border);
   border-radius: 12px;
-  box-shadow: 0 12px 32px rgba(0, 0, 0, 0.5);
+  box-shadow: var(--map-panel-shadow);
 }
 .leaflet-popup.sws-temp-popup .leaflet-popup-tip {
-  background: rgba(15, 23, 33, 0.98);
+  background: var(--map-panel);
 }
 .leaflet-popup.sws-temp-popup .leaflet-popup-content {
   margin: 10px 12px;
   font-size: 12px;
 }
 .leaflet-popup.sws-temp-popup a.leaflet-popup-close-button {
-  color: #cbd5e1;
+  color: var(--map-panel-muted);
 }
 
 .leaflet-popup.reports-popup .leaflet-popup-content-wrapper {
-  background: rgba(15, 23, 33, 0.98);
-  color: #f8fafc;
-  border: 1px solid rgba(255, 255, 255, 0.12);
+  background: var(--map-panel);
+  color: var(--map-panel-fg);
+  border: 1px solid var(--map-panel-border);
   border-radius: 12px;
-  box-shadow: 0 12px 32px rgba(0, 0, 0, 0.5);
+  box-shadow: var(--map-panel-shadow);
 }
 .leaflet-popup.reports-popup .leaflet-popup-tip {
-  background: rgba(15, 23, 33, 0.98);
+  background: var(--map-panel);
 }
 .leaflet-popup.reports-popup .leaflet-popup-content {
   margin: 12px 14px;
   font-size: 12.5px;
 }
 .leaflet-popup.reports-popup a.leaflet-popup-close-button {
-  color: #cbd5e1;
+  color: var(--map-panel-muted);
 }
 .reports-pop-head {
   display: flex;
@@ -333,7 +426,7 @@ img.sws-cloud-layer {
   font-size: 14px;
 }
 .reports-pop-count {
-  color: #94a3b8;
+  color: var(--map-panel-muted);
   font-size: 11.5px;
 }
 .reports-pop-list {
@@ -345,7 +438,7 @@ img.sws-cloud-layer {
 }
 .reports-pop-list li {
   padding: 6px 0;
-  border-top: 1px solid rgba(255, 255, 255, 0.07);
+  border-top: 1px solid var(--map-panel-border);
 }
 .reports-pop-list li:first-child {
   border-top: 0;
@@ -357,31 +450,31 @@ img.sws-cloud-layer {
   align-items: baseline;
 }
 .reports-pop-time {
-  color: #94a3b8;
+  color: var(--map-panel-muted);
   font-size: 11px;
   white-space: nowrap;
 }
 .reports-pop-loc {
-  color: #e2e8f0;
+  color: var(--map-panel-fg);
   margin-top: 1px;
 }
 .reports-pop-text {
-  color: #cbd5e1;
+  color: var(--map-panel-muted);
   margin-top: 3px;
 }
 .reports-pop-author {
-  color: #94a3b8;
+  color: var(--map-panel-muted);
   font-size: 11px;
   margin-top: 3px;
 }
 .reports-pop-more {
-  color: #94a3b8;
+  color: var(--map-panel-muted);
   font-size: 11px;
   margin-top: 6px;
   text-align: center;
 }
 .reports-pop-empty {
-  color: #94a3b8;
+  color: var(--map-panel-muted);
   font-size: 12px;
 }
 
@@ -412,8 +505,8 @@ img.sws-cloud-layer {
   padding: 0 3px;
   height: 16px;
   border-radius: 9999px;
-  background: var(--map-surface);
-  color: #f8fafc;
+  background: var(--map-panel);
+  color: var(--map-panel-fg);
   font-size: 10px;
   font-weight: 700;
   line-height: 16px;
@@ -435,10 +528,10 @@ img.sws-cloud-layer {
 
 /* ============ Leaflet: moderné ovládanie priblíženia ============ */
 .leaflet-control-zoom.leaflet-bar {
-  border: 1px solid rgba(255, 255, 255, 0.12);
+  border: 1px solid var(--map-panel-border);
   border-radius: 10px;
   overflow: hidden;
-  box-shadow: 0 6px 18px rgba(0, 0, 0, 0.45);
+  box-shadow: var(--map-panel-shadow);
   backdrop-filter: blur(8px);
 }
 .leaflet-control-zoom a.leaflet-control-zoom-in,
@@ -446,8 +539,8 @@ img.sws-cloud-layer {
   width: 30px;
   height: 30px;
   line-height: 28px;
-  background: rgba(15, 23, 33, 0.72);
-  color: rgba(226, 232, 240, 0.9);
+  background: var(--map-panel);
+  color: var(--map-panel-fg);
   border: none;
   font-size: 17px;
   font-weight: 500;
@@ -456,21 +549,21 @@ img.sws-cloud-layer {
     color 0.15s ease;
 }
 .leaflet-control-zoom a.leaflet-control-zoom-in {
-  border-bottom: 1px solid rgba(255, 255, 255, 0.1);
-  color: rgba(226, 232, 240, 0.95);
+  border-bottom: 1px solid var(--map-panel-border);
+  color: var(--map-panel-fg);
 }
 .leaflet-control-zoom a.leaflet-control-zoom-out {
-  color: rgba(148, 163, 184, 0.85);
+  color: var(--map-panel-muted);
 }
 .leaflet-control-zoom a.leaflet-control-zoom-in:hover {
-  background: rgba(30, 41, 59, 0.9);
-  color: #ffffff;
+  background: var(--map-panel);
+  color: var(--color-primary);
 }
 .leaflet-control-zoom a.leaflet-control-zoom-out:hover {
-  background: rgba(30, 41, 59, 0.9);
-  color: rgba(226, 232, 240, 0.95);
+  background: var(--map-panel);
+  color: var(--color-primary);
 }
 .leaflet-control-zoom a.leaflet-disabled {
-  background: rgba(15, 23, 33, 0.45);
-  color: rgba(148, 163, 184, 0.5);
+  background: var(--map-panel);
+  color: var(--map-panel-muted);
 }

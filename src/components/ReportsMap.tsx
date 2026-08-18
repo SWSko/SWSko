@@ -167,7 +167,7 @@ export default function ReportsMap({
     return {
       ...DISTRICT_BASE_STYLE,
       weight: isActive ? 2 : DISTRICT_BASE_STYLE.weight,
-      fillColor: isActive ? "#9aa4b2" : DISTRICT_BASE_STYLE.fillColor,
+      fillColor: isActive ? "var(--district-active-fill)" : DISTRICT_BASE_STYLE.fillColor,
       fillOpacity: isActive ? 0.6 : DISTRICT_BASE_STYLE.fillOpacity,
     };
   };
