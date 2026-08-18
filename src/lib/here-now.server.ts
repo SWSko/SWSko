@@ -31,7 +31,13 @@ export type HereNowReport = {
   isAuto: boolean;
 };
 
-export type HereNowHint = { kind: "rain" | "storm"; km: number; dir: string; text: string };
+export type HereNowHint = {
+  kind: "rain" | "storm";
+  km: number;
+  dir: string;
+  text: string;
+  okres?: string | null;
+};
 
 export type HereNow = {
   place: { name: string; okres: string; km: number } | null;
@@ -105,7 +111,7 @@ export async function buildHereNow(
     .map((r) => ({ r, km: distKm(lat, lon, r.lat as number, r.lon as number) }))
     .sort((a, b) => a.km - b.km);
 
-  const stations: HereNowStation[] = withDist.slice(0, 2).map(({ r, km }) => ({
+  const stations: HereNowStation[] = withDist.slice(0, 1).map(({ r, km }) => ({
     name: r.name,
     km: Math.round(km),
     dir: bearingWord(lat, lon, r.lat as number, r.lon as number),
@@ -164,28 +170,55 @@ export async function buildHereNow(
   let radarOutage = false;
   if (grid) {
     const levels = erodeLevels(grid.levels, grid.cols, grid.rows);
+    const cells: Array<{ km: number; lat: number; lon: number; level: number }> = [];
     let best: { km: number; lat: number; lon: number; level: number } | null = null;
     for (let row = 0; row < grid.rows; row++) {
       const cLat = grid.latOf(row);
-      if (Math.abs(cLat - lat) * KM_LAT > RAIN_RADIUS_KM) continue;
       for (let col = 0; col < grid.cols; col++) {
         const level = levels[row * grid.cols + col];
         if (!level) continue;
         const cLon = grid.lonOf(col);
         const km = distKm(lat, lon, cLat, cLon);
-        if (km > RAIN_RADIUS_KM) continue;
-        if (!best || km < best.km) best = { km, lat: cLat, lon: cLon, level };
+        const cell = { km, lat: cLat, lon: cLon, level };
+        cells.push(cell);
+        if (!best || km < best.km) best = cell;
       }
     }
     if (best) {
       const dir = bearingWord(lat, lon, best.lat, best.lon);
       const km = roundKm(best.km);
       const what = best.level >= 2 ? "silné zrážky" : "zrážky";
+
+      // najviac zasiahnutý okres v okolí najbližšieho zrážkového jadra
+      let topOkres: string | null = null;
+      if (districts.length) {
+        const score = new Map<string, number>();
+        const near = cells.filter((c) => distKm(best!.lat, best!.lon, c.lat, c.lon) <= 40);
+        const step = Math.max(1, Math.ceil(near.length / 400));
+        for (let i = 0; i < near.length; i += step) {
+          const c = near[i]!;
+          const o = resolveOkres(districts, c.lat, c.lon);
+          if (!o) continue;
+          score.set(o, (score.get(o) ?? 0) + c.level);
+        }
+        for (const [o, v] of score) {
+          if (!topOkres || v > (score.get(topOkres) ?? 0)) topOkres = o;
+        }
+      }
+
+      const far = best.km > RAIN_RADIUS_KM;
+      const okresPart = topOkres ? ` — najviac zasiahnutý okres ${topOkres}` : "";
       hints.push({
         kind: "rain",
         km,
         dir,
-        text: km <= 3 ? `Zrážky sú priamo nad tebou.` : `${km} km ${dir} od teba sú ${what}.`,
+        okres: topOkres,
+        text:
+          km <= 3
+            ? `Zrážky sú priamo nad tebou${okresPart}.`
+            : far
+              ? `Najbližšie zrážky sú ${km} km ${dir} od teba${okresPart}.`
+              : `${km} km ${dir} od teba sú ${what}${okresPart}.`,
       });
     }
   } else {
