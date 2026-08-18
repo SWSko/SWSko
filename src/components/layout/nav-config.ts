@@ -17,13 +17,8 @@ export const MAP_LINKS: { to: string; label: string; icon: LucideIcon }[] = [
 /** Päť máp vrátane Radaru — sekundárne prepínače na mapových stránkach. */
 export const MAP_TABS_LINKS = MAP_LINKS;
 
-/** Stály pás máp v hlavičke — bez Radaru, ktorý má vlastnú sekciu na úvodnej stránke. */
-export const MAP_BAR_LINKS: { to: string; label: string; icon: LucideIcon }[] = [
-  { to: "/vietor", label: "Vietor", icon: Wind },
-  { to: "/zrazky", label: "Zrážky", icon: CloudRain },
-  { to: "/blesky", label: "Blesky", icon: Zap },
-  { to: "/hlasenia", label: "Hlásenia", icon: MapPin },
-];
+/** Pás máp v hlavičke — všetkých päť máp; zobrazuje sa len mimo mapových stránok. */
+export const MAP_BAR_LINKS = MAP_LINKS;
 
 export const MAP_PATHS = MAP_LINKS.map((m) => m.to);
 export const MAP_BAR_PATHS = MAP_BAR_LINKS.map((m) => m.to);
