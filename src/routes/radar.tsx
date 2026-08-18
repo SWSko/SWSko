@@ -4,6 +4,7 @@ import { lazyRetry } from "@/lib/lazy-retry";
 import { Radar as RadarIcon, Loader2 } from "lucide-react";
 import { usePageView } from "@/components/ViewCounter";
 import ShareButtons from "@/components/ShareButtons";
+import MapTabs from "@/components/MapTabs";
 import { useRadarSource } from "@/lib/site-settings";
 
 /** Záložné zobrazenie (RainViewer) – zapína sa iba v administrácii. */
@@ -68,6 +69,8 @@ function RadarPage() {
           </div>
         </div>
       </header>
+
+      <MapTabs />
 
       <ClientOnly fallback={<LoadingFallback />}>
         <Suspense fallback={<LoadingFallback />}>
