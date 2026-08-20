@@ -141,6 +141,7 @@ export async function collectSituation(origin: string): Promise<HourlySituation>
 
   return {
     reportOkresy: [...reportOkresy],
+    reportCount: reportsRes.data?.length ?? 0,
     javy: [...javMap.entries()]
       .map(([jav, set]) => ({ jav, okresy: [...set] }))
       .sort((a, b) => b.okresy.length - a.okresy.length),
