@@ -166,7 +166,7 @@ export async function buildSocialFrameSvg(
 
   ${logo ? `<image href="${logo}" x="48" y="42" width="56" height="56" clip-path="url(#logoClip)" preserveAspectRatio="xMidYMid slice"/>` : ""}
   <text x="120" y="68" fill="${PALETTE.text}" font-family="Inter" font-weight="700" font-size="20" letter-spacing="2">SEVERE WEATHER SLOVAKIA</text>
-  <text x="120" y="90" fill="${PALETTE.subtle}" font-family="Inter" font-weight="400" font-size="15">${esc(options.subtitle)}</text>
+  <text x="120" y="90" fill="${PALETTE.subtle}" font-family="Inter" font-weight="400" font-size="15">${esc(options.title)}</text>
   <text x="${W - 48}" y="72" text-anchor="end" fill="${PALETTE.text}" font-family="Inter" font-weight="900" font-size="34">${esc(timeStr)}</text>
   <text x="${W - 48}" y="94" text-anchor="end" fill="${PALETTE.subtle}" font-family="Inter" font-weight="400" font-size="15">${esc(dateStr)}</text>
 
