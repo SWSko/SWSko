@@ -84,10 +84,10 @@ export async function cutoutMapFromImage(
       if (y < h - 1) push(x, y + 1);
     }
 
-    // Ponechaj iba najväčší súvislý objekt. Na hotovej grafike je ním mapa
-    // Slovenska; titulky, logo, legenda a vysvetlivky sú menšie oddelené objekty.
+    // Ponechaj mapu aj jej oddelené časti (napr. východ oddelený frontálnou
+    // čiarou). Drobné objekty (titulky, logo, legenda) vyhodíme podľa veľkosti.
     const componentVisited = new Uint8Array(w * h);
-    let largest: number[] = [];
+    const components: number[][] = [];
     for (let seed = 0; seed < w * h; seed++) {
       if (removed[seed] || componentVisited[seed]) continue;
       const component: number[] = [];
@@ -112,11 +112,16 @@ export async function cutoutMapFromImage(
           }
         }
       }
-      if (component.length > largest.length) largest = component;
+      components.push(component);
     }
-    if (!largest.length) return null;
+    if (!components.length) return null;
+    const largestSize = components.reduce((m, c) => Math.max(m, c.length), 0);
+    const minSize = largestSize * 0.03;
     const keep = new Uint8Array(w * h);
-    for (const i of largest) keep[i] = 1;
+    for (const c of components) {
+      if (c.length < minSize) continue;
+      for (const i of c) keep[i] = 1;
+    }
     for (let i = 0; i < w * h; i++) {
       if (!keep[i]) px[i * 4 + 3] = 0;
     }
