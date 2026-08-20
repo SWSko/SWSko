@@ -142,6 +142,51 @@ export async function cutoutMapFromImage(
         if (boundary[i] || !outside[i]) keep[i] = 1;
       }
     }
+
+    // Odstránenie čiernych/šedých zvyškov (tieň, antialiasing) vnútri masky.
+    for (let i = 0; i < w * h; i++) {
+      if (!keep[i]) continue;
+      const o = i * 4;
+      const hi = Math.max(px[o], px[o + 1], px[o + 2]);
+      const lo = Math.min(px[o], px[o + 1], px[o + 2]);
+      if (hi < 70 && hi - lo < 22) keep[i] = 0;
+    }
+
+    // Zahodenie drobných izolovaných úlomkov (flakov) mimo hlavnej plochy.
+    {
+      const seen = new Uint8Array(w * h);
+      let best: number[] = [];
+      const comps: number[][] = [];
+      for (let s = 0; s < w * h; s++) {
+        if (!keep[s] || seen[s]) continue;
+        const comp: number[] = [];
+        const st = [s];
+        seen[s] = 1;
+        while (st.length) {
+          const i = st.pop() as number;
+          comp.push(i);
+          const x = i % w;
+          const y = (i - x) / w;
+          for (let dy = -1; dy <= 1; dy++) {
+            for (let dx = -1; dx <= 1; dx++) {
+              const nx = x + dx;
+              const ny = y + dy;
+              if (nx < 0 || nx >= w || ny < 0 || ny >= h) continue;
+              const n = ny * w + nx;
+              if (keep[n] && !seen[n]) { seen[n] = 1; st.push(n); }
+            }
+          }
+        }
+        comps.push(comp);
+        if (comp.length > best.length) best = comp;
+      }
+      const minSize = Math.max(40, best.length * 0.005);
+      for (const comp of comps) {
+        if (comp === best || comp.length >= minSize) continue;
+        for (const i of comp) keep[i] = 0;
+      }
+    }
+
     for (let i = 0; i < w * h; i++) {
       if (!keep[i]) {
         const o = i * 4;
