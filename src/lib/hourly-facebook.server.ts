@@ -166,7 +166,7 @@ export function buildCaption(s: HourlySituation, now = new Date()): string {
       .slice(0, 3)
       .map((w) => `${w.okres} ${w.kmh} km/h`)
       .join(", ");
-    blocks.push(`💨 Najsilnejšie nárazy vetra: ${wind}.`);
+    blocks.push(`💨 Najvyššie nárazy vetra: ${wind}.`);
   }
 
   if (s.javCounts.length) {
