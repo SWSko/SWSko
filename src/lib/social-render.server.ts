@@ -5,7 +5,7 @@
  * radar-image, lightning-image) — len ho spúšťa nad shimom Canvas 2D API,
  * takže automatické príspevky vyzerajú identicky ako ručné exporty.
  */
-import { installCanvasEnv } from "@/lib/canvas2d.server";
+import { installCanvasEnv, uninstallCanvasEnv } from "@/lib/canvas2d.server";
 import { computeStormCells, cellLabel, type StormCell, type StrikePoint } from "@/lib/storm-cells";
 import type { Report } from "@/lib/reports.functions";
 
@@ -83,19 +83,27 @@ function stamp(prefix: string): string {
 /** Radarová grafika – identická s tlačidlom „Stiahnuť obrázok“ na /radar. */
 export async function renderRadarPng(origin: string): Promise<RenderedPng> {
   await installCanvasEnv(origin);
-  const { renderRadarImage } = await import("@/lib/radar-image");
-  return { png: await toPng(await renderRadarImage()), filename: stamp("radar"), label: "radar" };
+  try {
+    const { renderRadarImage } = await import("@/lib/radar-image");
+    return { png: await toPng(await renderRadarImage()), filename: stamp("radar"), label: "radar" };
+  } finally {
+    uninstallCanvasEnv();
+  }
 }
 
 /** Prehľad hlásení – identický s exportom na mape hlásení. */
 export async function renderReportsPng(origin: string, reports: Report[]): Promise<RenderedPng> {
   await installCanvasEnv(origin);
-  const { renderReportsImage } = await import("@/lib/report-image");
-  return {
-    png: await toPng(await renderReportsImage(reports)),
-    filename: stamp("hlasenia"),
-    label: "hlásenia",
-  };
+  try {
+    const { renderReportsImage } = await import("@/lib/report-image");
+    return {
+      png: await toPng(await renderReportsImage(reports)),
+      filename: stamp("hlasenia"),
+      label: "hlásenia",
+    };
+  } finally {
+    uninstallCanvasEnv();
+  }
 }
 
 /** Mapa bleskov a búrkových buniek – identická s exportom na /blesky. */
@@ -104,16 +112,21 @@ export async function renderLightningPng(
   input: { cells: StormCell[]; strikes: StrikePoint[] },
 ): Promise<RenderedPng> {
   await installCanvasEnv(origin);
-  const { renderLightningImage } = await import("@/lib/lightning-image");
-  return {
-    png: await toPng(
-      await renderLightningImage({
-        cells: input.cells,
-        strikes: input.strikes,
-        windowMinutes: LIGHTNING_WINDOW_MIN,
-      }),
-    ),
-    filename: stamp("blesky"),
-    label: "blesky",
-  };
+  try {
+    const { renderLightningImage } = await import("@/lib/lightning-image");
+    return {
+      png: await toPng(
+        await renderLightningImage({
+          cells: input.cells,
+          strikes: input.strikes,
+          windowMinutes: LIGHTNING_WINDOW_MIN,
+        }),
+      ),
+      filename: stamp("blesky"),
+      label: "blesky",
+    };
+  } finally {
+    uninstallCanvasEnv();
+  }
 }
+
