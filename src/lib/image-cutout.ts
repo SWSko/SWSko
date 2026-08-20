@@ -135,6 +135,7 @@ export async function cutoutMapFromImage(
     for (const c of components) if (c.length > main.length) main = c;
     const mb = bbox(main);
     const keep = new Uint8Array(w * h);
+    for (const i of main) keep[i] = 1;
     const rowMin = new Int32Array(h).fill(w);
     const rowMax = new Int32Array(h).fill(-1);
     for (const i of main) {
@@ -146,8 +147,13 @@ export async function cutoutMapFromImage(
     for (let y = mb.y0; y <= mb.y1; y++) {
       if (rowMax[y] < 0) continue;
       for (let x = rowMin[y]; x <= rowMax[y]; x++) {
-        keep[y * w + x] = 1;
-        px[at(x, y) + 3] = 255;
+        const i = y * w + x;
+        // Obnovujeme iba pixely, ktoré predtým flood-fill označil ako
+        // pozadie. Samostatné farebné body či logo zostanú mimo masky.
+        if (removed[i]) {
+          keep[i] = 1;
+          px[at(x, y) + 3] = 255;
+        }
       }
     }
     for (let i = 0; i < w * h; i++) {
