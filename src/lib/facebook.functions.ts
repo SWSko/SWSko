@@ -144,3 +144,31 @@ export const previewReportsImageFn = createServerFn({ method: "POST" })
       return { ok: false, error: err instanceof Error ? err.message : "Neznáma chyba" } as const;
     }
   });
+
+/** Stav prepínača automatického uverejňovania na Facebook. */
+export const getFbAutoEnabledFn = createServerFn({ method: "GET" })
+  .middleware([requireSupabaseAuth])
+  .handler(async ({ context }) => {
+    const { FB_AUTO_KEY } = await import("@/lib/fb-auto.server");
+    const { data } = await context.supabase
+      .from("site_settings")
+      .select("value")
+      .eq("key", FB_AUTO_KEY)
+      .maybeSingle();
+    return { enabled: !(data?.value === false || data?.value === "false") };
+  });
+
+/** Zapne alebo vypne automatické uverejňovanie na Facebook. */
+export const setFbAutoEnabledFn = createServerFn({ method: "POST" })
+  .middleware([requireSupabaseAuth])
+  .inputValidator((input: unknown) => z.object({ enabled: z.boolean() }).parse(input))
+  .handler(async ({ data, context }) => {
+    const { FB_AUTO_KEY } = await import("@/lib/fb-auto.server");
+    const { error } = await context.supabase.from("site_settings").upsert({
+      key: FB_AUTO_KEY,
+      value: data.enabled,
+      updated_at: new Date().toISOString(),
+    });
+    if (error) throw error;
+    return { enabled: data.enabled };
+  });

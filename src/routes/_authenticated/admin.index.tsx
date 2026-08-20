@@ -8,6 +8,7 @@ import {
   BarChart3Icon,
   RadarIcon,
   WindIcon,
+  Share2Icon,
 } from "lucide-react";
 
 
@@ -61,6 +62,12 @@ const SECTIONS = [
     label: "Doladenie radaru",
     desc: "Live nastavenie prahov zobrazenia zrážok",
     icon: RadarIcon,
+  },
+  {
+    to: "/admin/facebook",
+    label: "Facebook",
+    desc: "Zapnutie/vypnutie automatického uverejňovania a ručné zverejnenie",
+    icon: Share2Icon,
   },
   {
     to: "/admin/vietor",
