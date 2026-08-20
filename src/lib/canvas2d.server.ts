@@ -1066,10 +1066,15 @@ export type ServerImageLike = ServerImage | ServerCanvas;
 /* ------------------------- inštalácia DOM shimov ------------------------ */
 
 let installed = false;
+let originalFetch: typeof fetch | null = null;
 
 /**
  * Sprístupní `document.createElement("canvas")`, `Image` a relatívne URL vo
  * `fetch`, aby sa dal na serveri spustiť kód písaný pre prehliadač.
+ *
+ * DÔLEŽITÉ: shim sa musí po dokončení kreslenia odstrániť
+ * (`uninstallCanvasEnv`), inak by SSR považoval server za prehliadač
+ * (globálny `document`) a stránky by padali / zle hydratovali.
  */
 export async function installCanvasEnv(origin: string) {
   const g = globalThis as unknown as Record<string, unknown>;
@@ -1084,18 +1089,30 @@ export async function installCanvasEnv(origin: string) {
   if (!installed) {
     installed = true;
     g["Image"] = ServerImage;
-    // Knižnice (napr. TanStack Router) detegujú prehliadač cez `document` a
-    // následne siahajú na `self`. Bez tohto by SSR padalo na `self is not defined`.
     if (typeof g["self"] === "undefined") g["self"] = globalThis;
     g["document"] = {
       createElement: (tag: string) => (tag === "canvas" ? new ServerCanvas() : {}),
     };
-
     const base = origin.replace(/\/$/, "");
     const original = globalThis.fetch.bind(globalThis);
+    originalFetch = original;
     g["fetch"] = ((input: RequestInfo | URL, init?: RequestInit) => {
       if (typeof input === "string" && input.startsWith("/")) return original(base + input, init);
       return original(input as RequestInfo, init);
     }) as typeof fetch;
   }
 }
+
+/** Odstráni DOM shimy, aby SSR opäť bežalo v čistom serverovom prostredí. */
+export function uninstallCanvasEnv() {
+  if (!installed) return;
+  installed = false;
+  const g = globalThis as unknown as Record<string, unknown>;
+  delete g["document"];
+  delete g["Image"];
+  if (originalFetch) {
+    g["fetch"] = originalFetch;
+    originalFetch = null;
+  }
+}
+
