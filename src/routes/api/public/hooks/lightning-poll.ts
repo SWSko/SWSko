@@ -8,7 +8,9 @@ import {
   loadDistricts,
 } from "@/lib/lightning.server";
 
-const BBOX = { minLat: 47.4, maxLat: 49.8, minLon: 16.5, maxLon: 22.8 };
+// Širšia oblasť ako samotné Slovensko — blesky z prihraničia (napr. okolie Viedne)
+// potrebujeme pre sekciu „Tu a teraz“. Na mape SR sa aj tak kreslia len tie doma.
+const BBOX = { minLat: 46.4, maxLat: 50.6, minLon: 14.5, maxLon: 24.5 };
 /** how long a single poll listens on the Blitzortung stream */
 const LISTEN_MS = 25_000;
 
