@@ -63,6 +63,12 @@ const SECTIONS = [
     icon: RadarIcon,
   },
   {
+    to: "/admin/facebook",
+    label: "Facebook",
+    desc: "Zapnutie/vypnutie automatického uverejňovania a ručné zverejnenie",
+    icon: Share2Icon,
+  },
+  {
     to: "/admin/vietor",
     label: "Denné nárazy vetra",
     desc: "Mapa s maximálnymi nárazmi staníc za zvolený deň na stiahnutie",

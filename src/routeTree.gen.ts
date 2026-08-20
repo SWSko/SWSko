@@ -52,6 +52,7 @@ import { Route as AuthenticatedAdminVietorRouteImport } from './routes/_authenti
 import { Route as AuthenticatedAdminStatistikyRouteImport } from './routes/_authenticated/admin.statistiky'
 import { Route as AuthenticatedAdminRadarTuningRouteImport } from './routes/_authenticated/admin.radar-tuning'
 import { Route as AuthenticatedAdminFlashRouteImport } from './routes/_authenticated/admin.flash'
+import { Route as AuthenticatedAdminFacebookRouteImport } from './routes/_authenticated/admin.facebook'
 import { Route as AuthenticatedAdminBurkyRouteImport } from './routes/_authenticated/admin.burky'
 import { Route as AuthenticatedAdminPredpovedeIndexRouteImport } from './routes/_authenticated/admin.predpovede.index'
 import { Route as AuthenticatedAdminEncyklopediaIndexRouteImport } from './routes/_authenticated/admin.encyklopedia.index'
@@ -293,6 +294,12 @@ const AuthenticatedAdminFlashRoute = AuthenticatedAdminFlashRouteImport.update({
   path: '/flash',
   getParentRoute: () => AuthenticatedAdminRoute,
 } as any)
+const AuthenticatedAdminFacebookRoute =
+  AuthenticatedAdminFacebookRouteImport.update({
+    id: '/facebook',
+    path: '/facebook',
+    getParentRoute: () => AuthenticatedAdminRoute,
+  } as any)
 const AuthenticatedAdminBurkyRoute = AuthenticatedAdminBurkyRouteImport.update({
   id: '/burky',
   path: '/burky',
@@ -462,6 +469,7 @@ export interface FileRoutesByFullPath {
   '/encyklopedia/': typeof EncyklopediaIndexRoute
   '/predpovede/': typeof PredpovedeIndexRoute
   '/admin/burky': typeof AuthenticatedAdminBurkyRoute
+  '/admin/facebook': typeof AuthenticatedAdminFacebookRoute
   '/admin/flash': typeof AuthenticatedAdminFlashRoute
   '/admin/radar-tuning': typeof AuthenticatedAdminRadarTuningRoute
   '/admin/statistiky': typeof AuthenticatedAdminStatistikyRoute
@@ -524,6 +532,7 @@ export interface FileRoutesByTo {
   '/encyklopedia': typeof EncyklopediaIndexRoute
   '/predpovede': typeof PredpovedeIndexRoute
   '/admin/burky': typeof AuthenticatedAdminBurkyRoute
+  '/admin/facebook': typeof AuthenticatedAdminFacebookRoute
   '/admin/flash': typeof AuthenticatedAdminFlashRoute
   '/admin/radar-tuning': typeof AuthenticatedAdminRadarTuningRoute
   '/admin/statistiky': typeof AuthenticatedAdminStatistikyRoute
@@ -593,6 +602,7 @@ export interface FileRoutesById {
   '/encyklopedia/': typeof EncyklopediaIndexRoute
   '/predpovede/': typeof PredpovedeIndexRoute
   '/_authenticated/admin/burky': typeof AuthenticatedAdminBurkyRoute
+  '/_authenticated/admin/facebook': typeof AuthenticatedAdminFacebookRoute
   '/_authenticated/admin/flash': typeof AuthenticatedAdminFlashRoute
   '/_authenticated/admin/radar-tuning': typeof AuthenticatedAdminRadarTuningRoute
   '/_authenticated/admin/statistiky': typeof AuthenticatedAdminStatistikyRoute
@@ -662,6 +672,7 @@ export interface FileRouteTypes {
     | '/encyklopedia/'
     | '/predpovede/'
     | '/admin/burky'
+    | '/admin/facebook'
     | '/admin/flash'
     | '/admin/radar-tuning'
     | '/admin/statistiky'
@@ -724,6 +735,7 @@ export interface FileRouteTypes {
     | '/encyklopedia'
     | '/predpovede'
     | '/admin/burky'
+    | '/admin/facebook'
     | '/admin/flash'
     | '/admin/radar-tuning'
     | '/admin/statistiky'
@@ -792,6 +804,7 @@ export interface FileRouteTypes {
     | '/encyklopedia/'
     | '/predpovede/'
     | '/_authenticated/admin/burky'
+    | '/_authenticated/admin/facebook'
     | '/_authenticated/admin/flash'
     | '/_authenticated/admin/radar-tuning'
     | '/_authenticated/admin/statistiky'
@@ -1174,6 +1187,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AuthenticatedAdminFlashRouteImport
       parentRoute: typeof AuthenticatedAdminRoute
     }
+    '/_authenticated/admin/facebook': {
+      id: '/_authenticated/admin/facebook'
+      path: '/facebook'
+      fullPath: '/admin/facebook'
+      preLoaderRoute: typeof AuthenticatedAdminFacebookRouteImport
+      parentRoute: typeof AuthenticatedAdminRoute
+    }
     '/_authenticated/admin/burky': {
       id: '/_authenticated/admin/burky'
       path: '/burky'
@@ -1340,6 +1360,7 @@ declare module '@tanstack/react-router' {
 
 interface AuthenticatedAdminRouteChildren {
   AuthenticatedAdminBurkyRoute: typeof AuthenticatedAdminBurkyRoute
+  AuthenticatedAdminFacebookRoute: typeof AuthenticatedAdminFacebookRoute
   AuthenticatedAdminFlashRoute: typeof AuthenticatedAdminFlashRoute
   AuthenticatedAdminRadarTuningRoute: typeof AuthenticatedAdminRadarTuningRoute
   AuthenticatedAdminStatistikyRoute: typeof AuthenticatedAdminStatistikyRoute
@@ -1355,6 +1376,7 @@ interface AuthenticatedAdminRouteChildren {
 
 const AuthenticatedAdminRouteChildren: AuthenticatedAdminRouteChildren = {
   AuthenticatedAdminBurkyRoute: AuthenticatedAdminBurkyRoute,
+  AuthenticatedAdminFacebookRoute: AuthenticatedAdminFacebookRoute,
   AuthenticatedAdminFlashRoute: AuthenticatedAdminFlashRoute,
   AuthenticatedAdminRadarTuningRoute: AuthenticatedAdminRadarTuningRoute,
   AuthenticatedAdminStatistikyRoute: AuthenticatedAdminStatistikyRoute,
