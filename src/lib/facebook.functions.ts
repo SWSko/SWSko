@@ -155,13 +155,30 @@ export const getFbAutoEnabledFn = createServerFn({ method: "GET" })
       .select("value")
       .eq("key", FB_AUTO_KEY)
       .maybeSingle();
-    return { enabled: !(data?.value === false || data?.value === "false") };
+    const { FB_INTERVAL_KEY } = await import("@/lib/fb-auto.server");
+    const { data: iv } = await context.supabase
+      .from("site_settings")
+      .select("value")
+      .eq("key", FB_INTERVAL_KEY)
+      .maybeSingle();
+    const interval = Number(iv?.value);
+    return {
+      enabled: !(data?.value === false || data?.value === "false"),
+      interval: [30, 60, 120, 180, 360].includes(interval) ? interval : 30,
+    };
   });
 
 /** Zapne alebo vypne automatické uverejňovanie na Facebook. */
 export const setFbAutoEnabledFn = createServerFn({ method: "POST" })
   .middleware([requireSupabaseAuth])
-  .inputValidator((input: unknown) => z.object({ enabled: z.boolean() }).parse(input))
+  .inputValidator((input: unknown) =>
+    z
+      .object({
+        enabled: z.boolean(),
+        interval: z.union([z.literal(30), z.literal(60), z.literal(120), z.literal(180), z.literal(360)]).optional(),
+      })
+      .parse(input),
+  )
   .handler(async ({ data, context }) => {
     const { FB_AUTO_KEY } = await import("@/lib/fb-auto.server");
     const { error } = await context.supabase.from("site_settings").upsert({
@@ -170,5 +187,14 @@ export const setFbAutoEnabledFn = createServerFn({ method: "POST" })
       updated_at: new Date().toISOString(),
     });
     if (error) throw error;
-    return { enabled: data.enabled };
+    if (data.interval) {
+      const { FB_INTERVAL_KEY } = await import("@/lib/fb-auto.server");
+      const { error: e2 } = await context.supabase.from("site_settings").upsert({
+        key: FB_INTERVAL_KEY,
+        value: data.interval,
+        updated_at: new Date().toISOString(),
+      });
+      if (e2) throw e2;
+    }
+    return { enabled: data.enabled, interval: data.interval ?? 30 };
   });
