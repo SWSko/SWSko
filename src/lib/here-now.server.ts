@@ -251,14 +251,19 @@ export async function buildHereNow(
       const near = strikes.filter((s) => distKm(best!.lat, best!.lon, s.lat, s.lon) <= 20).length;
       const dir = bearingWord(lat, lon, best.lat, best.lon);
       const km = roundKm(best.km);
+      const stormOkres = districts.length ? resolveOkres(districts, best.lat, best.lon) : null;
+      const abroad = districts.length > 0 && !stormOkres;
       hints.push({
         kind: "storm",
         km,
         dir,
+        okres: stormOkres,
         text:
           km <= 5
             ? `Búrka je priamo nad tebou (${near} výbojov za 15 min).`
-            : `${km} km ${dir} od teba je búrka (${near} výbojov za 15 min).`,
+            : abroad
+              ? `${km} km ${dir} od teba je búrka za hranicami SR (${near} výbojov za 15 min).`
+              : `${km} km ${dir} od teba je búrka (${near} výbojov za 15 min).`,
       });
     }
   }
