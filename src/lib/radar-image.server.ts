@@ -138,8 +138,36 @@ export type RadarImageResult = {
   radarTime: string | null;
 };
 
-/** Vykreslí mapu okresov s radarovým prekryvom. */
-export async function renderRadarMapPng(origin: string): Promise<RadarImageResult> {
+export type MapRenderOptions = {
+  /** prekryť mapu aktuálnou radarovou snímkou */
+  radar?: boolean;
+  /** výplň okresov farbou (hex `#rrggbb`) — napr. podľa javu hlásenia */
+  okresFill?: Record<string, string>;
+  /** bodové značky (napr. blesky) */
+  dots?: { lat: number; lon: number; color: string; r?: number }[];
+};
+
+function hexToRgb(hex: string): [number, number, number] {
+  const h = hex.replace("#", "");
+  const n = parseInt(
+    h.length === 3
+      ? h
+          .split("")
+          .map((c) => c + c)
+          .join("")
+      : h,
+    16,
+  );
+  return [(n >> 16) & 255, (n >> 8) & 255, n & 255];
+}
+
+/** Vykreslí mapu okresov (voliteľne s radarom, výplňou okresov a bodmi). */
+export async function renderRadarMapPng(
+  origin: string,
+  options: MapRenderOptions = { radar: true },
+): Promise<RadarImageResult> {
+  const withRadar = options.radar !== false;
+
   const features = await loadDistricts(origin);
   const canvas = new Canvas();
   canvas.fill(BG);
