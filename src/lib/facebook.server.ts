@@ -206,3 +206,80 @@ export async function commentOnFacebookPost(params: {
     return { ok: false, error: err instanceof Error ? err.message : "Komentár sa nepodarilo pridať." };
   }
 }
+
+/** Nahrá fotku bez uverejnenia — vráti media_fbid pre album/viacfotkový post. */
+export async function uploadUnpublishedPhoto(params: {
+  pageId: string;
+  pageAccessToken: string;
+  png: Uint8Array;
+  filename?: string;
+}): Promise<{ ok: true; id: string } | { ok: false; error: string }> {
+  const form = new FormData();
+  form.append("published", "false");
+  form.append("access_token", params.pageAccessToken);
+  form.append(
+    "source",
+    new Blob([params.png as unknown as BlobPart], { type: "image/png" }),
+    params.filename ?? "sws.png",
+  );
+  const res = await fetch(
+    `https://graph.facebook.com/${FB_API_VERSION}/${encodeURIComponent(params.pageId)}/photos`,
+    { method: "POST", body: form, headers: { Accept: "application/json" } },
+  );
+  const json = (await res.json()) as { id?: string; error?: { message: string; code?: number } };
+  if (!res.ok || json.error || !json.id) {
+    return {
+      ok: false,
+      error: friendlyFacebookError(json.error?.message ?? `HTTP ${res.status}`, json.error?.code),
+    };
+  }
+  return { ok: true, id: json.id };
+}
+
+/** Uverejní jeden príspevok s viacerými fotkami naraz. */
+export async function publishMultiPhotoPost(params: {
+  pageId: string;
+  pageAccessToken: string;
+  photos: { png: Uint8Array; filename?: string }[];
+  message: string;
+}): Promise<FacebookPublishResult> {
+  const pageId = await resolveFacebookPageId(params.pageAccessToken, params.pageId);
+  if (!params.photos.length) return { ok: false, error: "Žiadne fotky na uverejnenie." };
+
+  const ids: string[] = [];
+  for (const p of params.photos) {
+    const up = await uploadUnpublishedPhoto({
+      pageId,
+      pageAccessToken: params.pageAccessToken,
+      png: p.png,
+      filename: p.filename,
+    });
+    if (!up.ok) return { ok: false, error: up.error };
+    ids.push(up.id);
+  }
+
+  const body = new URLSearchParams();
+  body.set("access_token", params.pageAccessToken);
+  body.set("message", params.message);
+  ids.forEach((id, i) => body.set(`attached_media[${i}]`, JSON.stringify({ media_fbid: id })));
+
+  const res = await fetch(
+    `https://graph.facebook.com/${FB_API_VERSION}/${encodeURIComponent(pageId)}/feed`,
+    {
+      method: "POST",
+      body,
+      headers: { Accept: "application/json", "content-type": "application/x-www-form-urlencoded" },
+    },
+  );
+  const json = (await res.json()) as {
+    id?: string;
+    error?: { message: string; code?: number };
+  };
+  if (!res.ok || json.error || !json.id) {
+    return {
+      ok: false,
+      error: friendlyFacebookError(json.error?.message ?? `HTTP ${res.status}`, json.error?.code),
+    };
+  }
+  return { ok: true, postId: json.id };
+}
