@@ -247,7 +247,7 @@ export async function publishHourlyToFacebook(options: {
   if (!pageId || !pageAccessToken) throw new Error("Facebook credentials nie sú nastavené.");
 
   if (!force) {
-    const { isFacebookAutoEnabled } = await import("@/lib/fb-auto.server");
+    const { isFacebookAutoEnabled, isFacebookIntervalDue } = await import("@/lib/fb-auto.server");
     if (!(await isFacebookAutoEnabled())) {
       return {
         posted: false,
@@ -255,6 +255,16 @@ export async function publishHourlyToFacebook(options: {
         storms: 0,
         windOkresy: 0,
         reason: "Automatické uverejňovanie je vypnuté v administrácii.",
+      };
+    }
+    const { due, interval } = await isFacebookIntervalDue();
+    if (!due) {
+      return {
+        posted: false,
+        okresy: 0,
+        storms: 0,
+        windOkresy: 0,
+        reason: `Interval ${interval} min ešte neuplynul — príspevok sa preskakuje.`,
       };
     }
   }
@@ -287,6 +297,11 @@ export async function publishHourlyToFacebook(options: {
     postId: result.postId,
     message: `Živý radar, mapy a hlásenia: ${site}/radar\n\n#pocasie #Slovensko #radar #burky #SWS`,
   });
+
+  {
+    const { markFacebookPublished } = await import("@/lib/fb-auto.server");
+    await markFacebookPublished();
+  }
 
   return {
     posted: true,
