@@ -11,13 +11,6 @@ import { Textarea } from "@/components/ui/textarea";
 import { Switch } from "@/components/ui/switch";
 import { ImageUpload } from "@/components/ImageUpload";
 import { StormForecastView } from "@/components/StormForecastBanner";
-import StormForecastMap, {
-  INTENSITY_LEVELS,
-  PROBABILITY_LEVELS,
-  intensityColor,
-  probabilityColor,
-  type DistrictLevels,
-} from "@/components/StormForecastMap";
 import {
   EMPTY_STORM_FORECAST,
   getStormForecastAdmin,
@@ -57,8 +50,6 @@ function AdminStormForecast() {
   const [from, setFrom] = useState("");
   const [to, setTo] = useState("");
   const [saving, setSaving] = useState(false);
-  const [brushP, setBrushP] = useState(2);
-  const [brushI, setBrushI] = useState(2);
 
   const { data, isLoading } = useQuery({
     queryKey: ["storm-forecast-admin"],
@@ -73,8 +64,8 @@ function AdminStormForecast() {
   }, [data]);
 
   const submit = async () => {
-    if (form.enabled && !form.image_url && Object.keys(form.districts).length === 0) {
-      toast.error("Najprv vyfarbi okresy alebo nahraj mapu.");
+    if (form.enabled && !form.image_url) {
+      toast.error("Najprv nahraj mapu.");
       return;
     }
     setSaving(true);
@@ -86,7 +77,6 @@ function AdminStormForecast() {
           valid_from: fromLocalInput(from),
           valid_to: fromLocalInput(to),
           note: form.note,
-          districts: form.districts,
         },
       });
       toast.success("Uložené.");
@@ -103,24 +93,12 @@ function AdminStormForecast() {
     valid_to: fromLocalInput(to),
   };
 
-  const paint = (name: string) => {
-    setForm((f) => {
-      const districts: DistrictLevels = { ...f.districts };
-      const current = districts[name];
-      if (brushP === 0) delete districts[name];
-      else if (current && current.p === brushP && current.i === brushI) delete districts[name];
-      else districts[name] = { p: brushP, i: brushI };
-      return { ...f, districts };
-    });
-  };
-
   return (
     <div className="mx-auto w-full max-w-5xl px-4 py-10 sm:px-6">
       <h1 className="text-2xl font-bold tracking-tight">Predpoveď búrok</h1>
       <p className="mt-1 text-sm text-muted-foreground">
-        Vyklikaj okresy do našej mapy — web ju zobrazí na úvodnej stránke v našom vizuáli aj s
-        vysvetlivkami. Nahratý obrázok slúži ako predloha (a použije sa, ak žiadny okres
-        nevyfarbíš). Po uplynutí platnosti sa blok skryje automaticky.
+        Nahraj hotovú mapu — web z nej automaticky vyreže Slovensko a zasadí ho do nášho
+        vizuálu. Po uplynutí platnosti sa blok skryje automaticky.
       </p>
 
       {isLoading ? (
@@ -132,86 +110,10 @@ function AdminStormForecast() {
           <div className="space-y-5 rounded-xl border border-border bg-card/50 p-5">
             <ImageUpload
               id="storm-map"
-              label="Predloha (obrázok z Facebooku, voliteľné)"
+              label="Mapa predpovede búrok"
               value={form.image_url}
               onChange={(url) => setForm((f) => ({ ...f, image_url: url }))}
             />
-
-            <div className="space-y-3">
-              <Label>Mapa okresov</Label>
-              <div className="flex flex-wrap gap-4">
-                <div>
-                  <div className="mb-1 text-xs text-muted-foreground">Pravdepodobnosť</div>
-                  <div className="flex flex-wrap gap-1">
-                    {PROBABILITY_LEVELS.map((l) => (
-                      <button
-                        key={l.value}
-                        type="button"
-                        onClick={() => setBrushP(l.value)}
-                        className={`rounded-md border px-2.5 py-1 text-xs ${brushP === l.value ? "border-primary" : "border-border"}`}
-                      >
-                        <span
-                          className="mr-1.5 inline-block h-2.5 w-2.5 rounded-full border border-border/60 align-middle"
-                          style={{ background: probabilityColor(l.value) }}
-                        />
-                        {l.label}
-                      </button>
-                    ))}
-                  </div>
-                </div>
-                <div>
-                  <div className="mb-1 text-xs text-muted-foreground">Intenzita</div>
-                  <div className="flex flex-wrap gap-1">
-                    {INTENSITY_LEVELS.map((l) => (
-                      <button
-                        key={l.value}
-                        type="button"
-                        onClick={() => setBrushI(l.value)}
-                        className={`rounded-md border px-2.5 py-1 text-xs ${brushI === l.value ? "border-primary" : "border-border"}`}
-                      >
-                        <span
-                          className="mr-1.5 inline-block h-2.5 w-2.5 rounded-full border-2 align-middle"
-                          style={{ borderColor: intensityColor(l.value) }}
-                        />
-                        {l.label}
-                      </button>
-                    ))}
-                  </div>
-                </div>
-              </div>
-
-              <div className="grid gap-4 lg:grid-cols-2">
-                <div className="rounded-lg border border-border/60 bg-background/40 p-2">
-                  <StormForecastMap levels={form.districts} onDistrictClick={paint} />
-                  <p className="px-1 pb-1 text-xs text-muted-foreground">
-                    Klikni na okres — opätovné kliknutie rovnakou farbou ho vymaže.
-                  </p>
-                </div>
-                {form.image_url && (
-                  <div className="rounded-lg border border-border/60 bg-background/40 p-2">
-                    <img
-                      src={form.image_url}
-                      alt="Predloha mapy predpovede búrok"
-                      className="h-auto w-full rounded"
-                    />
-                    <p className="px-1 pb-1 pt-1 text-xs text-muted-foreground">
-                      Predloha na porovnanie.
-                    </p>
-                  </div>
-                )}
-              </div>
-
-              {Object.keys(form.districts).length > 0 && (
-                <Button
-                  type="button"
-                  variant="outline"
-                  size="sm"
-                  onClick={() => setForm((f) => ({ ...f, districts: {} }))}
-                >
-                  Vymazať vyfarbenie ({Object.keys(form.districts).length})
-                </Button>
-              )}
-            </div>
 
             <div className="grid gap-4 sm:grid-cols-2">
               <div className="space-y-2">
@@ -273,12 +175,10 @@ function AdminStormForecast() {
             <h2 className="mb-3 text-sm font-semibold uppercase tracking-wider text-muted-foreground">
               Náhľad
             </h2>
-            {form.image_url || Object.keys(form.districts).length > 0 ? (
+            {form.image_url ? (
               <StormForecastView value={preview} />
             ) : (
-              <p className="text-sm text-muted-foreground">
-                Náhľad sa zobrazí po vyfarbení okresov alebo nahratí mapy.
-              </p>
+              <p className="text-sm text-muted-foreground">Náhľad sa zobrazí po nahratí mapy.</p>
             )}
           </div>
         </div>

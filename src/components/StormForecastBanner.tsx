@@ -1,15 +1,9 @@
-import { useMemo, useState } from "react";
+import { useEffect, useState } from "react";
 import { useQuery } from "@tanstack/react-query";
 import { useServerFn } from "@tanstack/react-start";
 import { CloudLightning, X } from "lucide-react";
 import { getStormForecast, type StormForecast } from "@/lib/storm-forecast.functions";
-import StormForecastMap, {
-  INTENSITY_LEVELS,
-  PROBABILITY_LEVELS,
-} from "@/components/StormForecastMap";
-
-const PROBABILITY = PROBABILITY_LEVELS.filter((l) => l.value > 0);
-const INTENSITY = INTENSITY_LEVELS.filter((l) => l.value > 0);
+import { cutoutMapFromImage } from "@/lib/image-cutout";
 
 function formatRange(from: string | null, to: string | null): string | null {
   const fmt = (iso: string) =>
@@ -30,8 +24,22 @@ function formatRange(from: string | null, to: string | null): string | null {
 /** Zobrazenie predpovede búrok v našom vizuáli (používa sa aj v náhľade v admine). */
 export function StormForecastView({ value }: { value: StormForecast }) {
   const [zoom, setZoom] = useState(false);
+  const [cutout, setCutout] = useState<string | null>(null);
   const range = formatRange(value.valid_from, value.valid_to);
-  const hasMap = useMemo(() => Object.keys(value.districts ?? {}).length > 0, [value.districts]);
+
+  useEffect(() => {
+    let active = true;
+    setCutout(null);
+    if (!value.image_url) return;
+    cutoutMapFromImage(value.image_url).then((url) => {
+      if (active) setCutout(url);
+    });
+    return () => {
+      active = false;
+    };
+  }, [value.image_url]);
+
+  const shown = cutout ?? value.image_url;
 
   return (
     <div className="overflow-hidden rounded-xl border border-border bg-card/60 shadow-sm">
@@ -43,68 +51,22 @@ export function StormForecastView({ value }: { value: StormForecast }) {
         {range && <span className="text-xs font-medium text-muted-foreground">{range}</span>}
       </div>
 
-      {hasMap ? (
-        <div className="bg-background/40 px-2 py-3">
-          <StormForecastMap levels={value.districts} />
-        </div>
-      ) : (
-        <button
-          type="button"
-          onClick={() => setZoom(true)}
-          className="block w-full cursor-zoom-in bg-background"
-          aria-label="Zväčšiť mapu predpovede búrok"
-        >
-          <img
-            src={value.image_url}
-            alt="Mapa predpovede búrok nad Slovenskom"
-            className="h-auto w-full"
-            loading="lazy"
-          />
-        </button>
-      )}
+      <button
+        type="button"
+        onClick={() => setZoom(true)}
+        className="block w-full cursor-zoom-in bg-gradient-hero px-3 py-4"
+        aria-label="Zväčšiť mapu predpovede búrok"
+      >
+        <img
+          src={shown}
+          alt="Mapa predpovede búrok nad Slovenskom"
+          className="mx-auto h-auto w-full max-w-2xl drop-shadow-[0_6px_18px_rgba(0,0,0,0.35)]"
+          loading="lazy"
+        />
+      </button>
 
       <div className="space-y-3 px-4 py-4">
         {value.note && <p className="text-sm text-foreground">{value.note}</p>}
-
-        <div className="grid gap-4 sm:grid-cols-2">
-          <div>
-            <div className="text-xs font-semibold uppercase tracking-wider text-muted-foreground">
-              Pravdepodobnosť výskytu
-            </div>
-            <ul className="mt-2 space-y-1.5">
-              {PROBABILITY.map((p) => (
-                <li key={p.label} className="flex items-center gap-2 text-sm">
-                  <span
-                    className="h-3.5 w-3.5 shrink-0 rounded-full border border-border/60"
-                    style={{ background: p.color }}
-                  />
-                  {p.label}
-                </li>
-              ))}
-            </ul>
-          </div>
-
-          <div>
-            <div className="text-xs font-semibold uppercase tracking-wider text-muted-foreground">
-              Intenzita búrok
-            </div>
-            <ul className="mt-2 space-y-1.5">
-              {INTENSITY.map((i) => (
-                <li key={i.label} className="flex gap-2 text-sm">
-                  <span
-                    className="mt-1 h-3.5 w-3.5 shrink-0 rounded-full border-2 bg-primary/30"
-                    style={{ borderColor: i.color }}
-                  />
-                  <span>
-                    <span className="font-semibold">{i.label}</span>
-                    <span className="text-muted-foreground"> — {i.desc}</span>
-                  </span>
-                </li>
-              ))}
-            </ul>
-          </div>
-        </div>
-
         <p className="border-t border-border/60 pt-3 text-xs text-muted-foreground">
           Predpovedaná mapa vydaná združením Severe Weather Slovakia. Toto nie je oficiálne
           varovanie — oficiálne výstrahy nájdete na stránke SHMÚ.
@@ -126,7 +88,7 @@ export function StormForecastView({ value }: { value: StormForecast }) {
             <X className="h-4 w-4" />
           </button>
           <img
-            src={value.image_url}
+            src={shown}
             alt="Mapa predpovede búrok nad Slovenskom"
             className="max-h-full max-w-full rounded-lg"
           />
