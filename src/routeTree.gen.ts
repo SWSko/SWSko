@@ -66,6 +66,7 @@ import { Route as ApiPublicHooksReportsFacebookRouteImport } from './routes/api/
 import { Route as ApiPublicHooksPrecipPollRouteImport } from './routes/api/public/hooks/precip-poll'
 import { Route as ApiPublicHooksNightMinFacebookRouteImport } from './routes/api/public/hooks/night-min-facebook'
 import { Route as ApiPublicHooksLightningPollRouteImport } from './routes/api/public/hooks/lightning-poll'
+import { Route as ApiPublicHooksHourlyFacebookRouteImport } from './routes/api/public/hooks/hourly-facebook'
 import { Route as ApiPublicHooksHeatPollRouteImport } from './routes/api/public/hooks/heat-poll'
 import { Route as ApiPublicHooksDailyMaxFacebookRouteImport } from './routes/api/public/hooks/daily-max-facebook'
 import { Route as AuthenticatedAdminPredpovedeIdRouteImport } from './routes/_authenticated/admin.predpovede.$id'
@@ -375,6 +376,12 @@ const ApiPublicHooksLightningPollRoute =
     path: '/api/public/hooks/lightning-poll',
     getParentRoute: () => rootRouteImport,
   } as any)
+const ApiPublicHooksHourlyFacebookRoute =
+  ApiPublicHooksHourlyFacebookRouteImport.update({
+    id: '/api/public/hooks/hourly-facebook',
+    path: '/api/public/hooks/hourly-facebook',
+    getParentRoute: () => rootRouteImport,
+  } as any)
 const ApiPublicHooksHeatPollRoute = ApiPublicHooksHeatPollRouteImport.update({
   id: '/api/public/hooks/heat-poll',
   path: '/api/public/hooks/heat-poll',
@@ -475,6 +482,7 @@ export interface FileRoutesByFullPath {
   '/admin/predpovede/$id': typeof AuthenticatedAdminPredpovedeIdRoute
   '/api/public/hooks/daily-max-facebook': typeof ApiPublicHooksDailyMaxFacebookRoute
   '/api/public/hooks/heat-poll': typeof ApiPublicHooksHeatPollRoute
+  '/api/public/hooks/hourly-facebook': typeof ApiPublicHooksHourlyFacebookRoute
   '/api/public/hooks/lightning-poll': typeof ApiPublicHooksLightningPollRoute
   '/api/public/hooks/night-min-facebook': typeof ApiPublicHooksNightMinFacebookRoute
   '/api/public/hooks/precip-poll': typeof ApiPublicHooksPrecipPollRoute
@@ -537,6 +545,7 @@ export interface FileRoutesByTo {
   '/admin/predpovede/$id': typeof AuthenticatedAdminPredpovedeIdRoute
   '/api/public/hooks/daily-max-facebook': typeof ApiPublicHooksDailyMaxFacebookRoute
   '/api/public/hooks/heat-poll': typeof ApiPublicHooksHeatPollRoute
+  '/api/public/hooks/hourly-facebook': typeof ApiPublicHooksHourlyFacebookRoute
   '/api/public/hooks/lightning-poll': typeof ApiPublicHooksLightningPollRoute
   '/api/public/hooks/night-min-facebook': typeof ApiPublicHooksNightMinFacebookRoute
   '/api/public/hooks/precip-poll': typeof ApiPublicHooksPrecipPollRoute
@@ -606,6 +615,7 @@ export interface FileRoutesById {
   '/_authenticated/admin/predpovede/$id': typeof AuthenticatedAdminPredpovedeIdRoute
   '/api/public/hooks/daily-max-facebook': typeof ApiPublicHooksDailyMaxFacebookRoute
   '/api/public/hooks/heat-poll': typeof ApiPublicHooksHeatPollRoute
+  '/api/public/hooks/hourly-facebook': typeof ApiPublicHooksHourlyFacebookRoute
   '/api/public/hooks/lightning-poll': typeof ApiPublicHooksLightningPollRoute
   '/api/public/hooks/night-min-facebook': typeof ApiPublicHooksNightMinFacebookRoute
   '/api/public/hooks/precip-poll': typeof ApiPublicHooksPrecipPollRoute
@@ -675,6 +685,7 @@ export interface FileRouteTypes {
     | '/admin/predpovede/$id'
     | '/api/public/hooks/daily-max-facebook'
     | '/api/public/hooks/heat-poll'
+    | '/api/public/hooks/hourly-facebook'
     | '/api/public/hooks/lightning-poll'
     | '/api/public/hooks/night-min-facebook'
     | '/api/public/hooks/precip-poll'
@@ -737,6 +748,7 @@ export interface FileRouteTypes {
     | '/admin/predpovede/$id'
     | '/api/public/hooks/daily-max-facebook'
     | '/api/public/hooks/heat-poll'
+    | '/api/public/hooks/hourly-facebook'
     | '/api/public/hooks/lightning-poll'
     | '/api/public/hooks/night-min-facebook'
     | '/api/public/hooks/precip-poll'
@@ -805,6 +817,7 @@ export interface FileRouteTypes {
     | '/_authenticated/admin/predpovede/$id'
     | '/api/public/hooks/daily-max-facebook'
     | '/api/public/hooks/heat-poll'
+    | '/api/public/hooks/hourly-facebook'
     | '/api/public/hooks/lightning-poll'
     | '/api/public/hooks/night-min-facebook'
     | '/api/public/hooks/precip-poll'
@@ -855,6 +868,7 @@ export interface RootRouteChildren {
   ApiPublicVersionRoute: typeof ApiPublicVersionRoute
   ApiPublicHooksDailyMaxFacebookRoute: typeof ApiPublicHooksDailyMaxFacebookRoute
   ApiPublicHooksHeatPollRoute: typeof ApiPublicHooksHeatPollRoute
+  ApiPublicHooksHourlyFacebookRoute: typeof ApiPublicHooksHourlyFacebookRoute
   ApiPublicHooksLightningPollRoute: typeof ApiPublicHooksLightningPollRoute
   ApiPublicHooksNightMinFacebookRoute: typeof ApiPublicHooksNightMinFacebookRoute
   ApiPublicHooksPrecipPollRoute: typeof ApiPublicHooksPrecipPollRoute
@@ -1272,6 +1286,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof ApiPublicHooksLightningPollRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/api/public/hooks/hourly-facebook': {
+      id: '/api/public/hooks/hourly-facebook'
+      path: '/api/public/hooks/hourly-facebook'
+      fullPath: '/api/public/hooks/hourly-facebook'
+      preLoaderRoute: typeof ApiPublicHooksHourlyFacebookRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/api/public/hooks/heat-poll': {
       id: '/api/public/hooks/heat-poll'
       path: '/api/public/hooks/heat-poll'
@@ -1474,6 +1495,7 @@ const rootRouteChildren: RootRouteChildren = {
   ApiPublicVersionRoute: ApiPublicVersionRoute,
   ApiPublicHooksDailyMaxFacebookRoute: ApiPublicHooksDailyMaxFacebookRoute,
   ApiPublicHooksHeatPollRoute: ApiPublicHooksHeatPollRoute,
+  ApiPublicHooksHourlyFacebookRoute: ApiPublicHooksHourlyFacebookRoute,
   ApiPublicHooksLightningPollRoute: ApiPublicHooksLightningPollRoute,
   ApiPublicHooksNightMinFacebookRoute: ApiPublicHooksNightMinFacebookRoute,
   ApiPublicHooksPrecipPollRoute: ApiPublicHooksPrecipPollRoute,

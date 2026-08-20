@@ -100,13 +100,13 @@ export const publishNightMinFn = createServerFn({ method: "POST" })
   }
 });
 
-/** Ručné spustenie: mapa aktuálnych hlásení ako FB príspevok s fotkou. */
+/** Ručné spustenie: hodinový príspevok (radar + situácia) na Facebook. */
 export const publishReportsFn = createServerFn({ method: "POST" })
   .middleware([requireSupabaseAuth])
   .handler(async () => {
     try {
-      const { publishReportsToFacebook } = await import("@/lib/reports-facebook.server");
-      const res = await publishReportsToFacebook({
+      const { publishHourlyToFacebook } = await import("@/lib/hourly-facebook.server");
+      const res = await publishHourlyToFacebook({
         origin: process.env["SITE_URL"] ?? "https://swsko.sk",
         force: true,
       });
@@ -116,7 +116,7 @@ export const publishReportsFn = createServerFn({ method: "POST" })
           error: `Príspevok nebol vytvorený: ${res.reason ?? "neznámy dôvod"}`,
         } as const;
       }
-      return { ok: true, postId: res.postId!, okresy: res.okresy, reports: res.reports } as const;
+      return { ok: true, postId: res.postId!, okresy: res.okresy, reports: res.storms } as const;
     } catch (err) {
       return { ok: false, error: err instanceof Error ? err.message : "Neznáma chyba" } as const;
     }
