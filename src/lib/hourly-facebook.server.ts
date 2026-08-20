@@ -28,28 +28,22 @@ export type HourlyPostResult = {
   reason?: string;
 };
 
-function fmtDateTime(d: Date): string {
-  const date = d.toLocaleDateString("sk-SK", {
-    day: "numeric",
-    month: "numeric",
-    year: "numeric",
-    timeZone: "Europe/Bratislava",
-  });
-  const time = d.toLocaleTimeString("sk-SK", {
-    hour: "2-digit",
-    minute: "2-digit",
-    timeZone: "Europe/Bratislava",
-  });
-  return `${date}, ${time}`;
+function fmtParts(d: Date): { date: string; time: string } {
+  return {
+    date: d.toLocaleDateString("sk-SK", {
+      day: "numeric",
+      month: "numeric",
+      year: "numeric",
+      timeZone: "Europe/Bratislava",
+    }),
+    time: d.toLocaleTimeString("sk-SK", {
+      hour: "2-digit",
+      minute: "2-digit",
+      timeZone: "Europe/Bratislava",
+    }),
+  };
 }
 
-function listOkresy(list: string[], max = 4): string {
-  const shown = list.slice(0, max);
-  const rest = list.length - shown.length;
-  const joined =
-    shown.length > 1 ? `${shown.slice(0, -1).join(", ")} a ${shown[shown.length - 1]}` : shown[0]!;
-  return rest > 0 ? `${joined} a ďalších ${rest}` : joined;
-}
 
 export type HourlySituation = {
   /** okresy s hlásením za poslednú hodinu */
