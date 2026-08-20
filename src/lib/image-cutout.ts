@@ -188,6 +188,29 @@ export async function cutoutMapFromImage(
       }
     }
 
+    // Zacelenie dier vnútri mapy (tmavé mestá/značky boli odstránené a robili
+    // biele bodky) – všetko, čo nie je spojené s okolím mapy, vrátime späť.
+    {
+      const outer = new Uint8Array(w * h);
+      const st: number[] = [];
+      const push = (x: number, y: number) => {
+        const i = y * w + x;
+        if (!keep[i] && !outer[i]) { outer[i] = 1; st.push(i); }
+      };
+      for (let x = 0; x < w; x++) { push(x, 0); push(x, h - 1); }
+      for (let y = 0; y < h; y++) { push(0, y); push(w - 1, y); }
+      while (st.length) {
+        const i = st.pop() as number;
+        const x = i % w;
+        const y = (i - x) / w;
+        if (x > 0) push(x - 1, y);
+        if (x < w - 1) push(x + 1, y);
+        if (y > 0) push(x, y - 1);
+        if (y < h - 1) push(x, y + 1);
+      }
+      for (let i = 0; i < w * h; i++) if (!keep[i] && !outer[i]) keep[i] = 1;
+    }
+
     for (let i = 0; i < w * h; i++) {
       if (!keep[i]) {
         const o = i * 4;
