@@ -167,24 +167,42 @@ export async function buildHereNow(
 
   const hints: HereNowHint[] = [];
 
-  // najbližšie zrážkové echo z radaru SHMÚ
+  // najbližšie zrážkové echo z radaru SHMÚ — zohľadňujeme iba zhluky,
+  // ktoré prejdú rovnakými plošnými prahmi ako na mape zrážok
   let radarOutage = false;
   if (grid) {
     const levels = erodeLevels(grid.levels, grid.cols, grid.rows);
-    const cells: Array<{ km: number; lat: number; lon: number; level: number }> = [];
     let best: { km: number; lat: number; lon: number; level: number } | null = null;
-    for (let row = 0; row < grid.rows; row++) {
-      const cLat = grid.latOf(row);
-      for (let col = 0; col < grid.cols; col++) {
-        const level = levels[row * grid.cols + col];
-        if (!level) continue;
-        const cLon = grid.lonOf(col);
-        const km = distKm(lat, lon, cLat, cLon);
-        const cell = { km, lat: cLat, lon: cLon, level };
-        cells.push(cell);
-        if (!best || km < best.km) best = cell;
+
+    forEachCluster(levels, grid.cols, grid.rows, (members) => {
+      let latSum = 0;
+      let strongCells = 0;
+      const clusterLevels: number[] = [];
+      for (const idx of members) {
+        const cx = idx % grid.cols;
+        const cy = (idx - cx) / grid.cols;
+        latSum += grid.latOf(cy);
+        const level = levels[idx];
+        clusterLevels.push(level);
+        if (level >= 2) strongCells++;
       }
-    }
+      const cLat = latSum / members.length;
+      const size = cellSizeKm(cLat);
+      const areaKm2 = members.length * size.w * size.h;
+      const level = robustLevel(clusterLevels);
+      if (!clusterPasses({ cells: members.length, areaKm2, strongCells, level })) return;
+
+      for (const idx of members) {
+        const cx = idx % grid.cols;
+        const cy = (idx - cx) / grid.cols;
+        const cellLat = grid.latOf(cy);
+        const cellLon = grid.lonOf(cx);
+        const km = distKm(lat, lon, cellLat, cellLon);
+        const cellLevel = levels[idx];
+        if (!best || km < best.km) best = { km, lat: cellLat, lon: cellLon, level: cellLevel };
+      }
+    });
+
     if (best) {
       const dir = bearingWord(lat, lon, best.lat, best.lon);
       const km = roundKm(best.km);
