@@ -103,7 +103,7 @@ export default function WindMap() {
                 <CircleMarker
                   key={g.id}
                   center={[g.lat, g.lon]}
-                  radius={radiusFor(g.gust)}
+                  radius={radiusFor(g.gust, !!isMobile)}
                   pathOptions={{ color, weight: 2, fillColor: color, fillOpacity: 0.35 }}
                 >
                   <Tooltip direction="top">
