@@ -1,0 +1,223 @@
+/**
+ * Hodinový príspevok na Facebook: vždy náš radar (mapa okresov + radarová
+ * snímka SHMÚ) a krátky text s aktuálnou situáciou na Slovensku.
+ */
+import {
+  commentOnFacebookPost,
+  getFacebookCredentials,
+  publishPhotoToFacebook,
+} from "@/lib/facebook.server";
+import { renderRadarMapPng } from "@/lib/radar-image.server";
+import { LIGHTNING_WINDOW_MS } from "@/lib/lightning-constants";
+import { WIND_LEVELS, toKmh } from "@/lib/wind-constants";
+
+/** hlásenia sa počítajú za poslednú hodinu */
+const REPORTS_WINDOW_MIN = 60;
+/** od koľkých zasiahnutých okresov spomenieme hlásenia v texte */
+export const MIN_OKRESY = 5;
+/** koľko výbojov v okrese považujeme za búrku */
+const STORM_MIN_STRIKES = 3;
+
+export type HourlyPostResult = {
+  posted: boolean;
+  okresy: number;
+  storms: number;
+  windOkresy: number;
+  postId?: string;
+  reason?: string;
+};
+
+function fmtDateTime(d: Date): string {
+  const date = d.toLocaleDateString("sk-SK", {
+    day: "numeric",
+    month: "numeric",
+    year: "numeric",
+    timeZone: "Europe/Bratislava",
+  });
+  const time = d.toLocaleTimeString("sk-SK", {
+    hour: "2-digit",
+    minute: "2-digit",
+    timeZone: "Europe/Bratislava",
+  });
+  return `${date}, ${time}`;
+}
+
+function listOkresy(list: string[], max = 4): string {
+  const shown = list.slice(0, max);
+  const rest = list.length - shown.length;
+  const joined =
+    shown.length > 1 ? `${shown.slice(0, -1).join(", ")} a ${shown[shown.length - 1]}` : shown[0]!;
+  return rest > 0 ? `${joined} a ďalších ${rest}` : joined;
+}
+
+export type HourlySituation = {
+  /** okresy s hlásením za poslednú hodinu */
+  reportOkresy: string[];
+  /** dominantné javy podľa počtu okresov */
+  javy: { jav: string; okresy: string[] }[];
+  /** okresy s búrkou (aspoň 3 výboje za 15 minút) */
+  stormOkresy: string[];
+  /** okresy so silným vetrom aspoň druhého (oranžového) stupňa */
+  windOkresy: { okres: string; kmh: number }[];
+};
+
+/** Zozbiera aktuálnu situáciu — hlásenia, búrky, vietor. */
+export async function collectSituation(origin: string): Promise<HourlySituation> {
+  const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
+  const since = new Date(Date.now() - REPORTS_WINDOW_MIN * 60_000).toISOString();
+  const strikesSince = new Date(Date.now() - LIGHTNING_WINDOW_MS).toISOString();
+
+  const [reportsRes, strikesRes, gusts] = await Promise.all([
+    supabaseAdmin
+      .from("reports")
+      .select("typ_javu, okres, created_at")
+      .gte("created_at", since)
+      .not("okres", "is", null)
+      .limit(500),
+    supabaseAdmin
+      .from("lightning_strikes")
+      .select("okres")
+      .gte("struck_at", strikesSince)
+      .not("okres", "is", null)
+      .limit(5000),
+    import("@/lib/shmu-wind.server")
+      .then((m) => m.fetchLatestGusts())
+      .catch(() => []),
+  ]);
+
+  const javMap = new Map<string, Set<string>>();
+  const reportOkresy = new Set<string>();
+  for (const r of reportsRes.data ?? []) {
+    const okres = r.okres as string;
+    reportOkresy.add(okres);
+    const set = javMap.get(r.typ_javu) ?? new Set<string>();
+    set.add(okres);
+    javMap.set(r.typ_javu, set);
+  }
+
+  const strikeCounts = new Map<string, number>();
+  for (const s of strikesRes.data ?? []) {
+    const okres = s.okres as string;
+    strikeCounts.set(okres, (strikeCounts.get(okres) ?? 0) + 1);
+  }
+  const stormOkresy = [...strikeCounts.entries()]
+    .filter(([, n]) => n >= STORM_MIN_STRIKES)
+    .sort((a, b) => b[1] - a[1])
+    .map(([okres]) => okres);
+
+  // vietor — aspoň oranžový (druhý) stupeň
+  let windOkresy: { okres: string; kmh: number }[] = [];
+  const strong = gusts.filter((g) => g.gust >= WIND_LEVELS.warning);
+  if (strong.length) {
+    try {
+      const { loadDistricts, resolveOkres } = await import("@/lib/lightning.server");
+      const districts = await loadDistricts(origin);
+      const best = new Map<string, number>();
+      for (const g of strong) {
+        const okres = resolveOkres(districts, g.lat, g.lon) ?? g.name;
+        best.set(okres, Math.max(best.get(okres) ?? 0, g.gust));
+      }
+      windOkresy = [...best.entries()]
+        .sort((a, b) => b[1] - a[1])
+        .map(([okres, ms]) => ({ okres, kmh: toKmh(ms) }));
+    } catch {
+      windOkresy = [];
+    }
+  }
+
+  return {
+    reportOkresy: [...reportOkresy],
+    javy: [...javMap.entries()]
+      .map(([jav, set]) => ({ jav, okresy: [...set] }))
+      .sort((a, b) => b.okresy.length - a.okresy.length),
+    stormOkresy,
+    windOkresy,
+  };
+}
+
+/** Zostaví text príspevku — nadpis, čas a najviac dve vety o nebezpečenstvách. */
+export function buildCaption(s: HourlySituation, now = new Date()): string {
+  const sentences: string[] = [];
+
+  if (s.stormOkresy.length) {
+    sentences.push(
+      s.stormOkresy.length === 1
+        ? `Búrka zasahuje okres ${s.stormOkresy[0]}.`
+        : `Búrky zasahujú okresy ${listOkresy(s.stormOkresy)}.`,
+    );
+  }
+
+  if (s.windOkresy.length) {
+    const top = s.windOkresy[0]!;
+    sentences.push(
+      `Silný vietor s nárazmi do ${top.kmh} km/h evidujeme v okrese ${top.okres}` +
+        (s.windOkresy.length > 1 ? ` a v ďalších ${s.windOkresy.length - 1} okresoch.` : "."),
+    );
+  }
+
+  if (sentences.length < 2 && s.reportOkresy.length >= MIN_OKRESY) {
+    const jav = s.javy[0];
+    sentences.push(
+      jav
+        ? `Za poslednú hodinu máme hlásenia z ${s.reportOkresy.length} okresov, najčastejšie ide o jav „${jav.jav}“ (${listOkresy(jav.okresy)}).`
+        : `Za poslednú hodinu máme hlásenia z ${s.reportOkresy.length} okresov.`,
+    );
+  }
+
+  if (!sentences.length) {
+    sentences.push("Momentálne neevidujeme výraznejšie nebezpečné javy, situácia je pokojná.");
+  }
+
+  return (
+    `Aktuálna situácia na našom území\n${fmtDateTime(now)}\n\n` + sentences.slice(0, 2).join(" ")
+  );
+}
+
+/** Vygeneruje obrázok a text bez odoslania (náhľad). */
+export async function renderHourlyPreview(origin: string): Promise<{
+  png: Uint8Array;
+  caption: string;
+  situation: HourlySituation;
+}> {
+  const [situation, radar] = await Promise.all([
+    collectSituation(origin),
+    renderRadarMapPng(origin),
+  ]);
+  return { png: radar.png, caption: buildCaption(situation), situation };
+}
+
+/** Uverejní hodinový príspevok s radarom na Facebook. */
+export async function publishHourlyToFacebook(options: {
+  origin: string;
+  force?: boolean;
+}): Promise<HourlyPostResult> {
+  const { origin } = options;
+  const { pageId, pageAccessToken } = getFacebookCredentials();
+  if (!pageId || !pageAccessToken) throw new Error("Facebook credentials nie sú nastavené.");
+
+  const { png, caption, situation } = await renderHourlyPreview(origin);
+  const site = origin.replace(/\/$/, "");
+
+  const result = await publishPhotoToFacebook({
+    pageId,
+    pageAccessToken,
+    png,
+    caption,
+    filename: `sws-radar-${Date.now()}.png`,
+  });
+  if (!result.ok) throw new Error(`Facebook: ${result.error}`);
+
+  await commentOnFacebookPost({
+    pageAccessToken,
+    postId: result.postId,
+    message: `Živý radar, mapy a hlásenia: ${site}/radar\n\n#pocasie #Slovensko #radar #burky #SWS`,
+  });
+
+  return {
+    posted: true,
+    okresy: situation.reportOkresy.length,
+    storms: situation.stormOkresy.length,
+    windOkresy: situation.windOkresy.length,
+    postId: result.postId,
+  };
+}
