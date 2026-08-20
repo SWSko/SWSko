@@ -3,11 +3,13 @@ import { createFileRoute, ClientOnly, Link } from "@tanstack/react-router";
 import { ArrowRight } from "lucide-react";
 import { lazyRetry } from "@/lib/lazy-retry";
 import FlashNews from "@/components/FlashNews";
+import StormForecastBanner from "@/components/StormForecastBanner";
 import HomeMyWeather from "@/components/HomeMyWeather";
 import HereNow from "@/components/HereNow";
 import StaleDataNotice from "@/components/StaleDataNotice";
 import HomeTemperatureMap from "@/components/HomeTemperatureMap";
 import { listActiveFlashNews } from "@/lib/flash-news.functions";
+import { getStormForecast } from "@/lib/storm-forecast.functions";
 import { getSkObservations } from "@/lib/observations.functions";
 
 const HomeReportsMap = lazyRetry(() => import("@/components/HomeReportsMap"));
@@ -48,6 +50,14 @@ export const Route = createFileRoute("/")({
           queryKey: ["sk-observations"],
           queryFn: () => getSkObservations(),
           staleTime: 10 * 60_000,
+        }),
+        1500,
+      ),
+      withDeadline(
+        context.queryClient.ensureQueryData({
+          queryKey: ["storm-forecast"],
+          queryFn: () => getStormForecast(),
+          staleTime: 5 * 60_000,
         }),
         1500,
       ),
@@ -120,6 +130,7 @@ function Home() {
       </section>
 
       <FlashNews />
+      <StormForecastBanner />
       <StaleDataNotice />
       <HereNow />
       <HomeMyWeather />
