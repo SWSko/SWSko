@@ -31,6 +31,7 @@ export const listRecentStrikes = createServerFn({ method: "GET" }).handler(async
     .from("lightning_strikes")
     .select("id, struck_at, lat, lon, okres")
     .gte("struck_at", since)
+    .not("okres", "is", null)
     .order("struck_at", { ascending: true })
     .limit(2000);
   if (error) throw new Error(error.message);
@@ -51,6 +52,7 @@ export const listStrikeHistory = createServerFn({ method: "GET" }).handler(async
     .from("lightning_strikes")
     .select("id, struck_at, lat, lon, okres")
     .gte("struck_at", since)
+    .not("okres", "is", null)
     .order("struck_at", { ascending: true })
     .limit(20000);
   if (error) throw new Error(error.message);
