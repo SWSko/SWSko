@@ -144,6 +144,9 @@ export async function collectSituation(origin: string): Promise<HourlySituation>
     javy: [...javMap.entries()]
       .map(([jav, set]) => ({ jav, okresy: [...set] }))
       .sort((a, b) => b.okresy.length - a.okresy.length),
+    javCounts: [...javCountMap.entries()]
+      .map(([jav, count]) => ({ jav, count }))
+      .sort((a, b) => b.count - a.count),
     okresFill,
     stormOkresy,
     strikes,
@@ -151,6 +154,7 @@ export async function collectSituation(origin: string): Promise<HourlySituation>
   };
 
 }
+
 
 /** Zostaví text príspevku — nadpis, čas a najviac dve vety o nebezpečenstvách. */
 export function buildCaption(s: HourlySituation, now = new Date()): string {
