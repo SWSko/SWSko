@@ -138,8 +138,36 @@ export type RadarImageResult = {
   radarTime: string | null;
 };
 
-/** Vykreslí mapu okresov s radarovým prekryvom. */
-export async function renderRadarMapPng(origin: string): Promise<RadarImageResult> {
+export type MapRenderOptions = {
+  /** prekryť mapu aktuálnou radarovou snímkou */
+  radar?: boolean;
+  /** výplň okresov farbou (hex `#rrggbb`) — napr. podľa javu hlásenia */
+  okresFill?: Record<string, string>;
+  /** bodové značky (napr. blesky) */
+  dots?: { lat: number; lon: number; color: string; r?: number }[];
+};
+
+function hexToRgb(hex: string): [number, number, number] {
+  const h = hex.replace("#", "");
+  const n = parseInt(
+    h.length === 3
+      ? h
+          .split("")
+          .map((c) => c + c)
+          .join("")
+      : h,
+    16,
+  );
+  return [(n >> 16) & 255, (n >> 8) & 255, n & 255];
+}
+
+/** Vykreslí mapu okresov (voliteľne s radarom, výplňou okresov a bodmi). */
+export async function renderRadarMapPng(
+  origin: string,
+  options: MapRenderOptions = { radar: true },
+): Promise<RadarImageResult> {
+  const withRadar = options.radar !== false;
+
   const features = await loadDistricts(origin);
   const canvas = new Canvas();
   canvas.fill(BG);
@@ -184,9 +212,20 @@ export async function renderRadarMapPng(origin: string): Promise<RadarImageResul
   );
   for (const rings of projected) fillRings(canvas, rings, LAND);
 
+  // farebná výplň okresov (hlásenia)
+  if (options.okresFill) {
+    features.forEach((f, i) => {
+      const name = f.properties?.name;
+      const hex = name ? options.okresFill![name] : undefined;
+      if (!hex) return;
+      fillRings(canvas, projected[i]!, hexToRgb(hex));
+    });
+  }
+
   // radarový prekryv len nad pevninou (mimo mapy nekreslíme)
-  const grid = await latestGrid();
+  const grid = withRadar ? await latestGrid() : null;
   if (grid) {
+
     const yN = mercY(grid.bounds.north);
     const yS = mercY(grid.bounds.south);
     const insideLand = new Uint8Array(W * H);
@@ -243,5 +282,20 @@ export async function renderRadarMapPng(origin: string): Promise<RadarImageResul
     }
   }
 
+  // bodové značky (blesky)
+  for (const d of options.dots ?? []) {
+    const [cx, cy] = project(d.lon, d.lat);
+    const rgb = hexToRgb(d.color);
+    const r = d.r ?? 3;
+    for (let dy = -r; dy <= r; dy++) {
+      for (let dx = -r; dx <= r; dx++) {
+        const dist = Math.hypot(dx, dy);
+        if (dist > r) continue;
+        canvas.blend(Math.round(cx + dx), Math.round(cy + dy), rgb, dist > r - 1 ? 0.5 : 1);
+      }
+    }
+  }
+
   return { png: canvas.png(), radarTime: grid?.time ?? null };
+
 }

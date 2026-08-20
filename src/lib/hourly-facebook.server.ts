@@ -1,15 +1,16 @@
 /**
- * Hodinový príspevok na Facebook: vždy náš radar (mapa okresov + radarová
- * snímka SHMÚ) a krátky text s aktuálnou situáciou na Slovensku.
+ * Hodinový príspevok na Facebook: vždy radar a mapa hlásení, pri búrke aj
+ * mapa bleskov — všetko v jednom príspevku s krátkym textom.
  */
 import {
   commentOnFacebookPost,
   getFacebookCredentials,
-  publishPhotoToFacebook,
+  publishMultiPhotoPost,
 } from "@/lib/facebook.server";
 import { renderRadarMapPng } from "@/lib/radar-image.server";
 import { LIGHTNING_WINDOW_MS } from "@/lib/lightning-constants";
 import { WIND_LEVELS, toKmh } from "@/lib/wind-constants";
+import { styleForJav } from "@/lib/jav-style";
 
 /** hlásenia sa počítajú za poslednú hodinu */
 const REPORTS_WINDOW_MIN = 60;
@@ -17,6 +18,7 @@ const REPORTS_WINDOW_MIN = 60;
 export const MIN_OKRESY = 5;
 /** koľko výbojov v okrese považujeme za búrku */
 const STORM_MIN_STRIKES = 3;
+
 
 export type HourlyPostResult = {
   posted: boolean;
@@ -55,8 +57,12 @@ export type HourlySituation = {
   reportOkresy: string[];
   /** dominantné javy podľa počtu okresov */
   javy: { jav: string; okresy: string[] }[];
+  /** farba okresu podľa dominantného javu (pre mapu hlásení) */
+  okresFill: Record<string, string>;
   /** okresy s búrkou (aspoň 3 výboje za 15 minút) */
   stormOkresy: string[];
+  /** súradnice výbojov pre mapu bleskov */
+  strikes: { lat: number; lon: number }[];
   /** okresy so silným vetrom aspoň druhého (oranžového) stupňa */
   windOkresy: { okres: string; kmh: number }[];
 };
@@ -76,9 +82,8 @@ export async function collectSituation(origin: string): Promise<HourlySituation>
       .limit(500),
     supabaseAdmin
       .from("lightning_strikes")
-      .select("okres")
+      .select("okres, lat, lon")
       .gte("struck_at", strikesSince)
-      .not("okres", "is", null)
       .limit(5000),
     import("@/lib/shmu-wind.server")
       .then((m) => m.fetchLatestGusts())
@@ -87,19 +92,27 @@ export async function collectSituation(origin: string): Promise<HourlySituation>
 
   const javMap = new Map<string, Set<string>>();
   const reportOkresy = new Set<string>();
+  const okresJav = new Map<string, string>();
   for (const r of reportsRes.data ?? []) {
     const okres = r.okres as string;
     reportOkresy.add(okres);
+    if (!okresJav.has(okres)) okresJav.set(okres, r.typ_javu);
     const set = javMap.get(r.typ_javu) ?? new Set<string>();
     set.add(okres);
     javMap.set(r.typ_javu, set);
   }
+  const okresFill: Record<string, string> = {};
+  for (const [okres, jav] of okresJav) okresFill[okres] = styleForJav(jav).color;
 
   const strikeCounts = new Map<string, number>();
+  const strikes: { lat: number; lon: number }[] = [];
   for (const s of strikesRes.data ?? []) {
-    const okres = s.okres as string;
+    strikes.push({ lat: s.lat, lon: s.lon });
+    const okres = s.okres;
+    if (!okres) continue;
     strikeCounts.set(okres, (strikeCounts.get(okres) ?? 0) + 1);
   }
+
   const stormOkresy = [...strikeCounts.entries()]
     .filter(([, n]) => n >= STORM_MIN_STRIKES)
     .sort((a, b) => b[1] - a[1])
@@ -130,9 +143,12 @@ export async function collectSituation(origin: string): Promise<HourlySituation>
     javy: [...javMap.entries()]
       .map(([jav, set]) => ({ jav, okresy: [...set] }))
       .sort((a, b) => b.okresy.length - a.okresy.length),
+    okresFill,
     stormOkresy,
+    strikes,
     windOkresy,
   };
+
 }
 
 /** Zostaví text príspevku — nadpis, čas a najviac dve vety o nebezpečenstvách. */
@@ -177,20 +193,56 @@ export function buildCaption(s: HourlySituation, now = new Date()): string {
   );
 }
 
-/** Vygeneruje obrázok a text bez odoslania (náhľad). */
+export type HourlyPhoto = { png: Uint8Array; filename: string; label: string };
+
+/** Vygeneruje sadu obrázkov — vždy radar a hlásenia, pri búrke aj blesky. */
+export async function renderHourlyPhotos(
+  origin: string,
+  situation: HourlySituation,
+): Promise<HourlyPhoto[]> {
+  const stamp = Date.now();
+  const tasks: Promise<HourlyPhoto>[] = [
+    renderRadarMapPng(origin, { radar: true }).then((r) => ({
+      png: r.png,
+      filename: `sws-radar-${stamp}.png`,
+      label: "radar",
+    })),
+    renderRadarMapPng(origin, { radar: false, okresFill: situation.okresFill }).then((r) => ({
+      png: r.png,
+      filename: `sws-hlasenia-${stamp}.png`,
+      label: "hlásenia",
+    })),
+  ];
+
+  if (situation.stormOkresy.length && situation.strikes.length) {
+    tasks.push(
+      renderRadarMapPng(origin, {
+        radar: true,
+        dots: situation.strikes.map((s) => ({ lat: s.lat, lon: s.lon, color: "#fde047", r: 3 })),
+      }).then((r) => ({
+        png: r.png,
+        filename: `sws-blesky-${stamp}.png`,
+        label: "blesky",
+      })),
+    );
+  }
+
+  return Promise.all(tasks);
+}
+
+/** Vygeneruje obrázky a text bez odoslania (náhľad). */
 export async function renderHourlyPreview(origin: string): Promise<{
   png: Uint8Array;
+  photos: HourlyPhoto[];
   caption: string;
   situation: HourlySituation;
 }> {
-  const [situation, radar] = await Promise.all([
-    collectSituation(origin),
-    renderRadarMapPng(origin),
-  ]);
-  return { png: radar.png, caption: buildCaption(situation), situation };
+  const situation = await collectSituation(origin);
+  const photos = await renderHourlyPhotos(origin, situation);
+  return { png: photos[0]!.png, photos, caption: buildCaption(situation), situation };
 }
 
-/** Uverejní hodinový príspevok s radarom na Facebook. */
+/** Uverejní hodinový príspevok (radar + hlásenia + prípadne blesky) na Facebook. */
 export async function publishHourlyToFacebook(options: {
   origin: string;
   force?: boolean;
@@ -199,15 +251,14 @@ export async function publishHourlyToFacebook(options: {
   const { pageId, pageAccessToken } = getFacebookCredentials();
   if (!pageId || !pageAccessToken) throw new Error("Facebook credentials nie sú nastavené.");
 
-  const { png, caption, situation } = await renderHourlyPreview(origin);
+  const { photos, caption, situation } = await renderHourlyPreview(origin);
   const site = origin.replace(/\/$/, "");
 
-  const result = await publishPhotoToFacebook({
+  const result = await publishMultiPhotoPost({
     pageId,
     pageAccessToken,
-    png,
-    caption,
-    filename: `sws-radar-${Date.now()}.png`,
+    photos: photos.map((p) => ({ png: p.png, filename: p.filename })),
+    message: caption,
   });
   if (!result.ok) throw new Error(`Facebook: ${result.error}`);
 
@@ -225,3 +276,4 @@ export async function publishHourlyToFacebook(options: {
     postId: result.postId,
   };
 }
+
