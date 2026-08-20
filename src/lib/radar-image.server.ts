@@ -212,9 +212,20 @@ export async function renderRadarMapPng(
   );
   for (const rings of projected) fillRings(canvas, rings, LAND);
 
+  // farebná výplň okresov (hlásenia)
+  if (options.okresFill) {
+    features.forEach((f, i) => {
+      const name = f.properties?.name;
+      const hex = name ? options.okresFill![name] : undefined;
+      if (!hex) return;
+      fillRings(canvas, projected[i]!, hexToRgb(hex));
+    });
+  }
+
   // radarový prekryv len nad pevninou (mimo mapy nekreslíme)
-  const grid = await latestGrid();
+  const grid = withRadar ? await latestGrid() : null;
   if (grid) {
+
     const yN = mercY(grid.bounds.north);
     const yS = mercY(grid.bounds.south);
     const insideLand = new Uint8Array(W * H);
