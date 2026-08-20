@@ -1,15 +1,16 @@
 /**
- * Hodinový príspevok na Facebook: vždy náš radar (mapa okresov + radarová
- * snímka SHMÚ) a krátky text s aktuálnou situáciou na Slovensku.
+ * Hodinový príspevok na Facebook: vždy radar a mapa hlásení, pri búrke aj
+ * mapa bleskov — všetko v jednom príspevku s krátkym textom.
  */
 import {
   commentOnFacebookPost,
   getFacebookCredentials,
-  publishPhotoToFacebook,
+  publishMultiPhotoPost,
 } from "@/lib/facebook.server";
 import { renderRadarMapPng } from "@/lib/radar-image.server";
 import { LIGHTNING_WINDOW_MS } from "@/lib/lightning-constants";
 import { WIND_LEVELS, toKmh } from "@/lib/wind-constants";
+import { styleForJav } from "@/lib/jav-style";
 
 /** hlásenia sa počítajú za poslednú hodinu */
 const REPORTS_WINDOW_MIN = 60;
@@ -17,6 +18,7 @@ const REPORTS_WINDOW_MIN = 60;
 export const MIN_OKRESY = 5;
 /** koľko výbojov v okrese považujeme za búrku */
 const STORM_MIN_STRIKES = 3;
+
 
 export type HourlyPostResult = {
   posted: boolean;
