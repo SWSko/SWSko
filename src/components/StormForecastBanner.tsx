@@ -1,46 +1,29 @@
-import { useState } from "react";
+import { useMemo, useState } from "react";
 import { useQuery } from "@tanstack/react-query";
 import { useServerFn } from "@tanstack/react-start";
 import { CloudLightning, X } from "lucide-react";
 import { getStormForecast, type StormForecast } from "@/lib/storm-forecast.functions";
+import StormForecastMap, {
+  INTENSITY_LEVELS,
+  PROBABILITY_LEVELS,
+} from "@/components/StormForecastMap";
 
-/** Pravdepodobnosť výskytu búrok — farby zodpovedajú legende na mape. */
-const PROBABILITY = [
-  { label: "Nízka", color: "#31d3e8" },
-  { label: "Stredná", color: "#2438d8" },
-  { label: "Vysoká", color: "#7b2a86" },
-] as const;
-
-/** Intenzita búrok — orámovanie zodpovedá legende na mape. */
-const INTENSITY = [
-  {
-    label: "Nevýrazné",
-    border: "#8b93c9",
-    desc: "prechodne silnejšie zrážky, mierne zosilnenie vetra a krúpy do 2 cm",
-  },
-  {
-    label: "Silné",
-    border: "#f59e0b",
-    desc: "intenzívnejšie zrážky, výraznejšie zosilnenie vetra a krúpy 2 – 5 cm",
-  },
-  {
-    label: "Intenzívne",
-    border: "#ef4444",
-    desc: "výdatné zrážky, výrazné nárazy vetra a krúpy s priemerom aj viac ako 5 cm",
-  },
-] as const;
+const PROBABILITY = PROBABILITY_LEVELS.filter((l) => l.value > 0);
+const INTENSITY = INTENSITY_LEVELS.filter((l) => l.value > 0);
 
 function formatRange(from: string | null, to: string | null): string | null {
   const fmt = (iso: string) =>
     new Intl.DateTimeFormat("sk-SK", {
+      timeZone: "Europe/Bratislava",
       day: "numeric",
       month: "numeric",
       hour: "2-digit",
       minute: "2-digit",
+      hour12: false,
     }).format(new Date(iso));
-  if (from && to) return `platí ${fmt(from)} – ${fmt(to)}`;
-  if (from) return `platí od ${fmt(from)}`;
-  if (to) return `platí do ${fmt(to)}`;
+  if (from && to) return `platí ${fmt(from)} – ${fmt(to)} h`;
+  if (from) return `platí od ${fmt(from)} h`;
+  if (to) return `platí do ${fmt(to)} h`;
   return null;
 }
 
@@ -48,6 +31,7 @@ function formatRange(from: string | null, to: string | null): string | null {
 export function StormForecastView({ value }: { value: StormForecast }) {
   const [zoom, setZoom] = useState(false);
   const range = formatRange(value.valid_from, value.valid_to);
+  const hasMap = useMemo(() => Object.keys(value.districts ?? {}).length > 0, [value.districts]);
 
   return (
     <div className="overflow-hidden rounded-xl border border-border bg-card/60 shadow-sm">
@@ -59,19 +43,25 @@ export function StormForecastView({ value }: { value: StormForecast }) {
         {range && <span className="text-xs font-medium text-muted-foreground">{range}</span>}
       </div>
 
-      <button
-        type="button"
-        onClick={() => setZoom(true)}
-        className="block w-full cursor-zoom-in bg-background"
-        aria-label="Zväčšiť mapu predpovede búrok"
-      >
-        <img
-          src={value.image_url}
-          alt="Mapa predpovede búrok nad Slovenskom"
-          className="h-auto w-full"
-          loading="lazy"
-        />
-      </button>
+      {hasMap ? (
+        <div className="bg-background/40 px-2 py-3">
+          <StormForecastMap levels={value.districts} />
+        </div>
+      ) : (
+        <button
+          type="button"
+          onClick={() => setZoom(true)}
+          className="block w-full cursor-zoom-in bg-background"
+          aria-label="Zväčšiť mapu predpovede búrok"
+        >
+          <img
+            src={value.image_url}
+            alt="Mapa predpovede búrok nad Slovenskom"
+            className="h-auto w-full"
+            loading="lazy"
+          />
+        </button>
+      )}
 
       <div className="space-y-3 px-4 py-4">
         {value.note && <p className="text-sm text-foreground">{value.note}</p>}
@@ -103,7 +93,7 @@ export function StormForecastView({ value }: { value: StormForecast }) {
                 <li key={i.label} className="flex gap-2 text-sm">
                   <span
                     className="mt-1 h-3.5 w-3.5 shrink-0 rounded-full border-2 bg-primary/30"
-                    style={{ borderColor: i.border }}
+                    style={{ borderColor: i.color }}
                   />
                   <span>
                     <span className="font-semibold">{i.label}</span>
