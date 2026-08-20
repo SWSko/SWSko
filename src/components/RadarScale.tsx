@@ -32,11 +32,11 @@ export default function RadarScale({ className = "" }: { className?: string }) {
         častice v oblaku — teda spravidla intenzívnejšie zrážky.
       </p>
 
-      <div className="mt-3 flex h-3 w-full overflow-hidden rounded-full">
-        {BANDS.map((b) => (
-          <div key={b.dbz} className="flex-1" style={{ backgroundColor: b.color }} />
-        ))}
-      </div>
+      <div
+        className="mt-3 h-3 w-full rounded-full"
+        style={{ backgroundImage: `linear-gradient(to right, ${BANDS.map((b) => b.color).join(", ")})` }}
+      />
+
 
       <ul className="mt-3 grid gap-1.5 sm:grid-cols-2">
         {BANDS.map((b) => (
