@@ -12,6 +12,7 @@ import {
   PALETTE,
   type ReportImageResult,
 } from "@/lib/report-image";
+import { drawDbzScale } from "@/lib/dbz-scale";
 import { fetchRadarMotionField, radarIntensityAt, radarMotionAt } from "@/lib/radar-motion";
 
 const W = 1200;
@@ -206,6 +207,8 @@ export async function renderRadarImage(): Promise<ReportImageResult> {
 
   const y = mapBox.y + mapBox.h + 18;
   drawChip(ctx, 48, y, `Radar SHMÚ · ${time}`, ACCENT);
+
+  drawDbzScale(ctx, 48, y + 76, W - 96);
 
   drawFooter(ctx, "Dáta: SHMÚ · RainViewer");
 
