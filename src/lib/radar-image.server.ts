@@ -282,5 +282,20 @@ export async function renderRadarMapPng(
     }
   }
 
+  // bodové značky (blesky)
+  for (const d of options.dots ?? []) {
+    const [cx, cy] = project(d.lon, d.lat);
+    const rgb = hexToRgb(d.color);
+    const r = d.r ?? 3;
+    for (let dy = -r; dy <= r; dy++) {
+      for (let dx = -r; dx <= r; dx++) {
+        const dist = Math.hypot(dx, dy);
+        if (dist > r) continue;
+        canvas.blend(Math.round(cx + dx), Math.round(cy + dy), rgb, dist > r - 1 ? 0.5 : 1);
+      }
+    }
+  }
+
   return { png: canvas.png(), radarTime: grid?.time ?? null };
+
 }
