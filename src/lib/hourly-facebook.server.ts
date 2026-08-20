@@ -239,7 +239,6 @@ export async function renderHourlyPhotos(
           }`,
           mapPng: r.png,
           legend: RADAR_LEGEND,
-          source: "Dáta: SHMÚ – rádiolokačná odrazivosť",
           accent: "#38bdf8",
         }),
       )
@@ -255,7 +254,6 @@ export async function renderHourlyPhotos(
           legend: situation.javy
             .slice(0, 8)
             .map((j) => ({ color: styleForJav(j.jav).color, label: `${j.jav} (${j.okresy.length})` })),
-          source: "Dáta: hlásenia používateľov SWS",
           accent: "#fb923c",
         }),
       )
@@ -279,7 +277,6 @@ export async function renderHourlyPhotos(
               { color: "#fde047", label: "výboj za posledných 15 min" },
               ...RADAR_LEGEND.slice(2, 5),
             ],
-            source: "Dáta: Blitzortung.org, radar SHMÚ",
             accent: "#fde047",
           }),
         )
