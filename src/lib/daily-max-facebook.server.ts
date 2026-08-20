@@ -40,6 +40,10 @@ export async function publishTempWindowToFacebook(options: {
   const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
 
   if (!force) {
+    const { isFacebookAutoEnabled } = await import("@/lib/fb-auto.server");
+    if (!(await isFacebookAutoEnabled())) {
+      return { posted: false, day, stations: 0, reason: "auto-disabled" };
+    }
     const { data: previous } = await supabaseAdmin
       .from("job_runs")
       .select("id, detail")
