@@ -56,6 +56,8 @@ export type HourlySituation = {
   reportOkresy: string[];
   /** dominantné javy podľa počtu okresov */
   javy: { jav: string; okresy: string[] }[];
+  /** javy podľa počtu hlásení */
+  javCounts: { jav: string; count: number }[];
   /** farba okresu podľa dominantného javu (pre mapu hlásení) */
   okresFill: Record<string, string>;
   /** okresy s búrkou (aspoň 3 výboje za 15 minút) */
