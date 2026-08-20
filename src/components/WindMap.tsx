@@ -23,9 +23,9 @@ function FitToBounds({ data }: { data: FeatureCollection }) {
 }
 
 function radiusFor(gustMs: number, isMobile: boolean): number {
-  const base = isMobile ? 4 : 6;
-  const max = isMobile ? 9 : 13;
-  return base + Math.min(max, (gustMs - WIND_LEVELS.report + 2) * 0.8);
+  const base = isMobile ? 3 : 6;
+  const max = isMobile ? 7 : 13;
+  return base + Math.min(max, (gustMs - WIND_LEVELS.report + 2) * 0.55);
 }
 
 /** Čas merania v miestnom čase, napr. „21:35“. */
