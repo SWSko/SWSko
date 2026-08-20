@@ -38,10 +38,12 @@ export function drawDbzScale(
 
   const barY = y + 12;
   const seg = w / DBZ_BANDS.length;
+  const grad = ctx.createLinearGradient(x, barY, x + w, barY);
   DBZ_BANDS.forEach((b, i) => {
-    ctx.fillStyle = b.color;
-    ctx.fillRect(x + i * seg, barY, Math.ceil(seg) + 1, barH);
+    grad.addColorStop(DBZ_BANDS.length === 1 ? 0 : i / (DBZ_BANDS.length - 1), b.color);
   });
+  ctx.fillStyle = grad;
+  ctx.fillRect(x, barY, w, barH);
   ctx.strokeStyle = "rgba(255,255,255,0.15)";
   ctx.lineWidth = 1;
   ctx.strokeRect(x, barY, w, barH);
@@ -54,15 +56,14 @@ export function drawDbzScale(
     ctx.fillText(b.dbz, x + i * seg + seg / 2, barY + barH + tickSize + 4);
   });
 
-  // slovné popisy krajných a stredných kategórií
+  // slovné popisy krajných kategórií
   ctx.fillStyle = PALETTE.muted;
   ctx.font = `600 ${labelSize}px system-ui, -apple-system, Segoe UI, sans-serif`;
   ctx.textAlign = "left";
   ctx.fillText("slabý dážď", x, barY + barH + tickSize + labelSize + 12);
-  ctx.textAlign = "center";
-  ctx.fillText("búrka", x + w / 2, barY + barH + tickSize + labelSize + 12);
   ctx.textAlign = "right";
   ctx.fillText("krúpy, extrém", x + w, barY + barH + tickSize + labelSize + 12);
+
 
   let bottom = barY + barH + tickSize + labelSize + 12;
   const note =
