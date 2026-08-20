@@ -12,6 +12,10 @@ const stormForecastSchema = z.object({
   valid_to: z.string().nullable().default(null),
   note: z.string().default(""),
   updated_at: z.string().nullable().default(null),
+  /** Okresy prekreslené do nášho vizuálu: názov okresu -> pravdepodobnosť/intenzita. */
+  districts: z
+    .record(z.string(), z.object({ p: z.number().int().min(0).max(3), i: z.number().int().min(0).max(3) }))
+    .default({}),
 });
 
 export type StormForecast = z.infer<typeof stormForecastSchema>;
@@ -23,6 +27,7 @@ export const EMPTY_STORM_FORECAST: StormForecast = {
   valid_to: null,
   note: "",
   updated_at: null,
+  districts: {},
 };
 
 function parseSetting(value: unknown): StormForecast {
@@ -39,7 +44,8 @@ export const getStormForecast = createServerFn({ method: "GET" }).handler(async 
     .eq("key", STORM_FORECAST_KEY)
     .maybeSingle();
   const setting = parseSetting(data?.value);
-  if (!setting.enabled || !setting.image_url) return null;
+  const hasContent = setting.image_url || Object.keys(setting.districts).length > 0;
+  if (!setting.enabled || !hasContent) return null;
   if (setting.valid_to && new Date(setting.valid_to).getTime() < Date.now()) return null;
   return setting;
 });
@@ -63,6 +69,10 @@ const saveSchema = z.object({
   valid_from: z.string().nullable(),
   valid_to: z.string().nullable(),
   note: z.string().max(400),
+  districts: z.record(
+    z.string(),
+    z.object({ p: z.number().int().min(0).max(3), i: z.number().int().min(0).max(3) }),
+  ),
 });
 
 export const saveStormForecast = createServerFn({ method: "POST" })
@@ -76,6 +86,7 @@ export const saveStormForecast = createServerFn({ method: "POST" })
       valid_to: data.valid_to || null,
       note: data.note.trim(),
       updated_at: new Date().toISOString(),
+      districts: data.districts,
     };
     const { error } = await context.supabase.from("site_settings").upsert({
       key: STORM_FORECAST_KEY,
