@@ -1084,9 +1084,13 @@ export async function installCanvasEnv(origin: string) {
   if (!installed) {
     installed = true;
     g["Image"] = ServerImage;
+    // Knižnice (napr. TanStack Router) detegujú prehliadač cez `document` a
+    // následne siahajú na `self`. Bez tohto by SSR padalo na `self is not defined`.
+    if (typeof g["self"] === "undefined") g["self"] = globalThis;
     g["document"] = {
       createElement: (tag: string) => (tag === "canvas" ? new ServerCanvas() : {}),
     };
+
     const base = origin.replace(/\/$/, "");
     const original = globalThis.fetch.bind(globalThis);
     g["fetch"] = ((input: RequestInfo | URL, init?: RequestInit) => {
