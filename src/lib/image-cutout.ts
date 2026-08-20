@@ -127,35 +127,43 @@ export async function cutoutMapFromImage(
       }
       return { x0, y0, x1, y1 };
     };
-    // Najväčší objekt = telo mapy. K nemu pridáme len oddelené kúsky mapy,
-    // t. j. tie, ktoré ležia v jeho blízkosti (napr. východ za frontálnou
-    // čiarou). Logo, nadpis a legenda sú mimo — tie zahodíme.
+    // Najväčší objekt = obrys mapy. Ostatné samostatné objekty (farebné body,
+    // logo, nadpis či legenda) vždy zahodíme. Pôvodné pixely vo vnútri obrysu
+    // následne obnovíme, aby flood-fill neodstránil svetlomodré územie, ktorého
+    // farba môže byť podobná pozadiu.
     let main = components[0];
     for (const c of components) if (c.length > main.length) main = c;
     const mb = bbox(main);
-    const minSize = main.length * 0.0015;
     const keep = new Uint8Array(w * h);
-    for (const c of components) {
-      if (c !== main) {
-        if (c.length < minSize) continue;
-        const b = bbox(c);
-        // Iba kúsky, ktoré ležia priamo v ploche mapy (prekrývajú jej obálku).
-        // Logo a blesk sú nad mapou / mimo nej — tie vypadnú.
-        // Kúsky mapy sa prekrývajú s jej obálkou a nevytŕčajú výrazne von.
-        // Logo a blesk sú nad mapou / mimo nej — tie vypadnú.
-        const mw = mb.x1 - mb.x0 + 1;
-        const mh = mb.y1 - mb.y0 + 1;
-        const overlaps =
-          b.x0 <= mb.x1 && b.x1 >= mb.x0 && b.y0 <= mb.y1 && b.y1 >= mb.y0;
-        const outside =
-          Math.max(0, mb.x0 - b.x0) + Math.max(0, b.x1 - mb.x1) > mw * 0.2 ||
-          Math.max(0, mb.y0 - b.y0) + Math.max(0, b.y1 - mb.y1) > mh * 0.2;
-        if (!overlaps || outside) continue;
+    for (const i of main) keep[i] = 1;
+    const rowMin = new Int32Array(h).fill(w);
+    const rowMax = new Int32Array(h).fill(-1);
+    for (const i of main) {
+      const x = i % w;
+      const y = (i - x) / w;
+      if (x < rowMin[y]) rowMin[y] = x;
+      if (x > rowMax[y]) rowMax[y] = x;
+    }
+    for (let y = mb.y0; y <= mb.y1; y++) {
+      if (rowMax[y] < 0) continue;
+      for (let x = rowMin[y]; x <= rowMax[y]; x++) {
+        const i = y * w + x;
+        // Obnovujeme iba pixely, ktoré predtým flood-fill označil ako
+        // pozadie. Samostatné farebné body či logo zostanú mimo masky.
+        if (removed[i]) {
+          keep[i] = 1;
+          px[at(x, y) + 3] = 255;
+        }
       }
-      for (const i of c) keep[i] = 1;
     }
     for (let i = 0; i < w * h; i++) {
-      if (!keep[i]) px[i * 4 + 3] = 0;
+      if (!keep[i]) {
+        const o = i * 4;
+        px[o] = 0;
+        px[o + 1] = 0;
+        px[o + 2] = 0;
+        px[o + 3] = 0;
+      }
     }
 
     // Orez priehľadných okrajov najväčšieho objektu
