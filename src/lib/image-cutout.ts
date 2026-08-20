@@ -180,9 +180,10 @@ export async function cutoutMapFromImage(
         comps.push(comp);
         if (comp.length > best.length) best = comp;
       }
-      const minSize = Math.max(40, best.length * 0.005);
+      // Ponecháme iba jednu súvislú plochu mapy – všetko ostatné (tmavé fľaky
+      // pod mapou, tiene, útržky) zahodíme.
       for (const comp of comps) {
-        if (comp === best || comp.length >= minSize) continue;
+        if (comp === best) continue;
         for (const i of comp) keep[i] = 0;
       }
     }
