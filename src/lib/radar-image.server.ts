@@ -115,7 +115,7 @@ function fillRings(canvas: Canvas, rings: Ring[], rgb: [number, number, number])
     for (let k = 0; k + 1 < xs.length; k += 2) {
       const from = Math.max(0, Math.round(xs[k]!));
       const to = Math.min(W - 1, Math.round(xs[k + 1]!));
-      for (let x = from; x <= to; x++) this.blendPixel?.(x, y);
+      
       for (let x = from; x <= to; x++) canvas.blend(x, y, rgb, 1);
     }
   }
