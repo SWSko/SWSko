@@ -33,6 +33,12 @@ import {
   type PrecipCell,
 } from "@/lib/precip-cells";
 import {
+  MIN_CELLS,
+  MIN_AREA_KM2,
+  MIN_AREA_STRONG_KM2,
+  LEVEL_MIN_CELLS,
+} from "@/lib/precip-clusters";
+import {
   DEFAULT_RADAR_TUNING,
   loadRadarTuning,
   saveRadarTuning,
