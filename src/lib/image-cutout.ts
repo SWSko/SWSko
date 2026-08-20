@@ -133,20 +133,24 @@ export async function cutoutMapFromImage(
     let main = components[0];
     for (const c of components) if (c.length > main.length) main = c;
     const mb = bbox(main);
-    const padX = (mb.x1 - mb.x0 + 1) * 0.12;
-    const padY = (mb.y1 - mb.y0 + 1) * 0.12;
-    const minSize = main.length * 0.01;
+    const minSize = main.length * 0.0015;
     const keep = new Uint8Array(w * h);
     for (const c of components) {
       if (c !== main) {
         if (c.length < minSize) continue;
         const b = bbox(c);
-        const near =
-          b.x0 <= mb.x1 + padX &&
-          b.x1 >= mb.x0 - padX &&
-          b.y0 <= mb.y1 + padY &&
-          b.y1 >= mb.y0 - padY;
-        if (!near) continue;
+        // Iba kúsky, ktoré ležia priamo v ploche mapy (prekrývajú jej obálku).
+        // Logo a blesk sú nad mapou / mimo nej — tie vypadnú.
+        // Kúsky mapy sa prekrývajú s jej obálkou a nevytŕčajú výrazne von.
+        // Logo a blesk sú nad mapou / mimo nej — tie vypadnú.
+        const mw = mb.x1 - mb.x0 + 1;
+        const mh = mb.y1 - mb.y0 + 1;
+        const overlaps =
+          b.x0 <= mb.x1 && b.x1 >= mb.x0 && b.y0 <= mb.y1 && b.y1 >= mb.y0;
+        const outside =
+          Math.max(0, mb.x0 - b.x0) + Math.max(0, b.x1 - mb.x1) > mw * 0.2 ||
+          Math.max(0, mb.y0 - b.y0) + Math.max(0, b.y1 - mb.y1) > mh * 0.2;
+        if (!overlaps || outside) continue;
       }
       for (const i of c) keep[i] = 1;
     }
