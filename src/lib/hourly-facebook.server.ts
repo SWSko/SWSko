@@ -8,6 +8,7 @@ import {
   publishMultiPhotoPost,
 } from "@/lib/facebook.server";
 import { renderRadarMapPng } from "@/lib/radar-image.server";
+import { renderSocialFramePng } from "@/lib/social-frame.server";
 import { LIGHTNING_WINDOW_MS } from "@/lib/lightning-constants";
 import { WIND_LEVELS, toKmh } from "@/lib/wind-constants";
 import { styleForJav } from "@/lib/jav-style";
