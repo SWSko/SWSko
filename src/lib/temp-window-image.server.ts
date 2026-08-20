@@ -1,6 +1,12 @@
 import type { Feature, FeatureCollection, Position } from "geojson";
 import type { WindowExtremes, WindowStation } from "@/lib/temp-window.server";
-import { svgToPng } from "@/lib/svg-render.server";
+import {
+  Raster,
+  color,
+  drawText,
+  fetchImage,
+  loadFont,
+} from "@/lib/raster.server";
 import logoAsset from "@/assets/logo.png.asset.json";
 
 const W = 1200;
@@ -211,5 +217,136 @@ export async function renderTempWindowPng(
   data: WindowExtremes,
   origin: string,
 ): Promise<Uint8Array> {
-  return svgToPng(await buildTempWindowSvg(data, origin), W, origin);
+  const base = origin.replace(/\/$/, "");
+  const [geo, logo, f400, f700, f900] = await Promise.all([
+    fetch(`${base}/data/sk-districts.geojson`).then(
+      (r) => r.json() as Promise<FeatureCollection>,
+    ),
+    fetchImage(`${base}${logoAsset.url}`),
+    loadFont(400),
+    loadFont(700),
+    loadFont(900),
+  ]);
+
+  const night = data.mode === "night";
+  const accent = color(night ? "#38bdf8" : "#fb923c");
+  const white = color("#f8fafc");
+  const muted = color("#94a3b8");
+  const mapBox = { x: 48, y: 200, w: W - 96, h: 620 };
+  const project = makeProjection(geo, mapBox);
+
+  const r = new Raster(W, H);
+  r.linearGradientY(0, 0, W, H, [
+    { at: 0, color: color("#111c2e") },
+    { at: 0.55, color: color("#0b1220") },
+    { at: 1, color: color("#070b14") },
+  ]);
+
+  // okresy
+  const land = color("#2b3d59", 0.85);
+  const border = color("rgba(148,163,184,0.35)");
+  for (const f of geo.features) {
+    for (const ring of polygonsOf(f)) {
+      const pts = (ring as [number, number][]).map(([lon, lat]) => project(lon, lat));
+      if (pts.length < 3) continue;
+      r.fillPolygons([pts], land);
+      for (let i = 0; i < pts.length; i++) {
+        const a = pts[i]!;
+        const b = pts[(i + 1) % pts.length]!;
+        r.fillPolygons(
+          [
+            [
+              [a[0], a[1]],
+              [b[0], b[1]],
+              [b[0] + 1, b[1] + 1],
+              [a[0] + 1, a[1] + 1],
+            ],
+          ],
+          border,
+        );
+      }
+    }
+  }
+
+  // hlavička
+  if (logo) r.drawImage(logo, 48, 46, 72, 72);
+  const hx = logo ? 136 : 48;
+  drawText(r, f700, "Severe Weather Slovakia", hx, 82, { size: 26, color: white });
+  drawText(r, f400, night ? "Nočné teploty" : "Denné teploty", hx, 108, {
+    size: 17,
+    color: muted,
+  });
+  drawText(r, f900, night ? "Nočné minimá" : "Denné maximá", 48, 158, {
+    size: 40,
+    color: white,
+  });
+  const subtitle = `${fmtDate(data.from)} ${fmtTime(data.from)} – ${fmtDate(data.to)} ${fmtTime(data.to)} · ${data.stations.length} staníc`;
+  drawText(r, f700, subtitle, 48, 184, { size: 17, color: accent });
+
+  // štítky staníc
+  const placed: Array<{ x: number; y: number }> = [];
+  for (const s of data.stations) {
+    if (s.lat == null || s.lon == null) continue;
+    const [px, py] = project(s.lon, s.lat);
+    if (placed.some((p) => Math.abs(p.x - px) < 50 && Math.abs(p.y - py) < 22)) continue;
+    placed.push({ x: px, y: py });
+    const label = `${s.temp.toFixed(1)}°`;
+    const bw = label.length * 10 + 16;
+    r.fillRect(px - bw / 2, py - 12, bw, 24, color("rgba(7,11,20,0.82)"), 12);
+    r.strokeRect(px - bw / 2, py - 12, bw, 24, color("rgba(255,255,255,0.14)"), 12, 1);
+    drawText(r, f700, label, px, py + 5, {
+      size: 16,
+      color: color(tempColor(s.temp)),
+      align: "center",
+    });
+  }
+
+  // karty s extrémami
+  const sorted = [...data.stations].sort((a, b) => b.temp - a.temp);
+  const warmest = sorted[0];
+  const coldest = sorted[sorted.length - 1];
+  const cardY = mapBox.y + mapBox.h + 32;
+  const cardW = (W - 96 - 20) / 2;
+  const cardH = 176;
+
+  const drawCard = (x: number, label: string, station: WindowStation) => {
+    const c = color(tempColor(station.temp));
+    r.fillRect(x, cardY, cardW, cardH, color("rgba(15,23,42,0.62)"), 18);
+    r.strokeRect(x, cardY, cardW, cardH, color("rgba(255,255,255,0.09)"), 18, 1);
+    r.fillRect(x, cardY, 6, cardH, c, 3);
+    drawText(r, f700, label.toUpperCase(), x + 26, cardY + 38, {
+      size: 15,
+      color: c,
+      letterSpacing: 1.5,
+    });
+    drawText(r, f900, `${station.temp.toFixed(1)} °C`, x + 26, cardY + 96, {
+      size: 54,
+      color: white,
+    });
+    drawText(r, f700, station.name, x + 26, cardY + 128, { size: 22, color: white });
+    drawText(r, f400, `o ${fmtTime(station.time)}`, x + 26, cardY + 154, {
+      size: 16,
+      color: muted,
+    });
+  };
+
+  if (coldest) {
+    drawCard(48, night ? "Najchladnejšie v noci" : "Najnižšie denné maximum", coldest);
+  }
+  if (warmest && warmest !== coldest) {
+    drawCard(
+      48 + cardW + 20,
+      night ? "Najteplejšie v noci" : "Najvyššia denná teplota",
+      warmest,
+    );
+  }
+
+  drawText(r, f400, "Dáta: SHMÚ open data", 48, H - 40, { size: 16, color: muted });
+  drawText(r, f700, "swsko.sk", W - 48, H - 40, {
+    size: 16,
+    color: muted,
+    align: "right",
+  });
+
+  return r.toPng();
 }
