@@ -298,6 +298,11 @@ export async function publishHourlyToFacebook(options: {
     message: `Živý radar, mapy a hlásenia: ${site}/radar\n\n#pocasie #Slovensko #radar #burky #SWS`,
   });
 
+  {
+    const { markFacebookPublished } = await import("@/lib/fb-auto.server");
+    await markFacebookPublished();
+  }
+
   return {
     posted: true,
     okresy: situation.reportOkresy.length,
