@@ -84,11 +84,48 @@ export async function cutoutMapFromImage(
       if (y < h - 1) push(x, y + 1);
     }
 
-    // Orez priehľadných okrajov
+    // Ponechaj iba najväčší súvislý objekt. Na hotovej grafike je ním mapa
+    // Slovenska; titulky, logo, legenda a vysvetlivky sú menšie oddelené objekty.
+    const componentVisited = new Uint8Array(w * h);
+    let largest: number[] = [];
+    for (let seed = 0; seed < w * h; seed++) {
+      if (removed[seed] || componentVisited[seed]) continue;
+      const component: number[] = [];
+      const componentStack = [seed];
+      componentVisited[seed] = 1;
+      while (componentStack.length) {
+        const i = componentStack.pop();
+        if (i === undefined) continue;
+        component.push(i);
+        const x = i % w;
+        const y = (i - x) / w;
+        const neighbors = [
+          x > 0 ? i - 1 : -1,
+          x < w - 1 ? i + 1 : -1,
+          y > 0 ? i - w : -1,
+          y < h - 1 ? i + w : -1,
+        ];
+        for (const next of neighbors) {
+          if (next >= 0 && !removed[next] && !componentVisited[next]) {
+            componentVisited[next] = 1;
+            componentStack.push(next);
+          }
+        }
+      }
+      if (component.length > largest.length) largest = component;
+    }
+    if (!largest.length) return null;
+    const keep = new Uint8Array(w * h);
+    for (const i of largest) keep[i] = 1;
+    for (let i = 0; i < w * h; i++) {
+      if (!keep[i]) px[i * 4 + 3] = 0;
+    }
+
+    // Orez priehľadných okrajov najväčšieho objektu
     let minX = w, minY = h, maxX = -1, maxY = -1;
     for (let y = 0; y < h; y++) {
       for (let x = 0; x < w; x++) {
-        if (!removed[y * w + x]) {
+        if (keep[y * w + x]) {
           if (x < minX) minX = x;
           if (x > maxX) maxX = x;
           if (y < minY) minY = y;

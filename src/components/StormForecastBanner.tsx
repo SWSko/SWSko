@@ -67,6 +67,28 @@ export function StormForecastView({ value }: { value: StormForecast }) {
 
       <div className="space-y-3 px-4 py-4">
         {value.note && <p className="text-sm text-foreground">{value.note}</p>}
+        <div className="grid gap-4 border-t border-border/60 pt-4 md:grid-cols-2">
+          <div>
+            <h3 className="mb-2 text-xs font-semibold uppercase text-muted-foreground">
+              Pravdepodobnosť výskytu
+            </h3>
+            <div className="flex flex-wrap gap-x-4 gap-y-2 text-xs font-medium">
+              <span className="flex items-center gap-2"><i className="h-3 w-3 rounded-full bg-storm-low" />Nízka</span>
+              <span className="flex items-center gap-2"><i className="h-3 w-3 rounded-full bg-storm-medium" />Stredná</span>
+              <span className="flex items-center gap-2"><i className="h-3 w-3 rounded-full bg-storm-high" />Vysoká</span>
+            </div>
+          </div>
+          <div>
+            <h3 className="mb-2 text-xs font-semibold uppercase text-muted-foreground">
+              Intenzita búrok
+            </h3>
+            <div className="space-y-2 text-xs text-muted-foreground">
+              <p><strong className="text-foreground">Nevýrazné búrky</strong> – prechodne silnejšie zrážky, mierne zosilnenie vetra a krúpy do 2 cm</p>
+              <p><strong className="text-storm-strong">Silné búrky</strong> – intenzívnejšie zrážky, výraznejšie zosilnenie vetra a krúpy do 2 až 5 cm</p>
+              <p><strong className="text-storm-intense">Intenzívne búrky</strong> – výdatné zrážky, výrazné nárazy vetra a krúpy s priemerom aj viac ako 5 cm</p>
+            </div>
+          </div>
+        </div>
         <p className="border-t border-border/60 pt-3 text-xs text-muted-foreground">
           Predpovedaná mapa vydaná združením Severe Weather Slovakia. Toto nie je oficiálne
           varovanie — oficiálne výstrahy nájdete na stránke SHMÚ.
