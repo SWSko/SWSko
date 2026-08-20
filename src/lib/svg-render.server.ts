@@ -44,10 +44,8 @@ async function ensureWasm(origin?: string): Promise<void> {
         await initResvg.ensure();
         return;
       } catch (err) {
-        if (initResvg.initialized) {
-          await initResvg.ensure();
-          return;
-        }
+        // Ak sa priložený modul nenačíta (napr. „No such module wasm/...“),
+        // nesmieme skončiť chybou — skúsime ešte stiahnutie WASM.
         void err;
       }
       // 2) Záloha pre prostredia, kde sa WASM modul nedá priložiť.
