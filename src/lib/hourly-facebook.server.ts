@@ -8,6 +8,7 @@ import {
   publishMultiPhotoPost,
 } from "@/lib/facebook.server";
 import { renderRadarMapPng } from "@/lib/radar-image.server";
+import { renderSocialFramePng } from "@/lib/social-frame.server";
 import { LIGHTNING_WINDOW_MS } from "@/lib/lightning-constants";
 import { WIND_LEVELS, toKmh } from "@/lib/wind-constants";
 import { styleForJav } from "@/lib/jav-style";
@@ -195,23 +196,70 @@ export function buildCaption(s: HourlySituation, now = new Date()): string {
 
 export type HourlyPhoto = { png: Uint8Array; filename: string; label: string };
 
+/** Vysvetlivky radarovej stupnice — rovnaké ako na webe. */
+const RADAR_LEGEND = [
+  { color: "#3884ff", label: "slabý dážď" },
+  { color: "#22c55e", label: "dážď" },
+  { color: "#facc15", label: "silný dážď" },
+  { color: "#f97316", label: "prehánky / búrka" },
+  { color: "#f43f5e", label: "intenzívne jadro" },
+  { color: "#d946ef", label: "extrém / krupobitie" },
+];
+
+function fmtClock(d = new Date()): string {
+  return d.toLocaleTimeString("sk-SK", {
+    hour: "2-digit",
+    minute: "2-digit",
+    timeZone: "Europe/Bratislava",
+  });
+}
+
 /** Vygeneruje sadu obrázkov — vždy radar a hlásenia, pri búrke aj blesky. */
 export async function renderHourlyPhotos(
   origin: string,
   situation: HourlySituation,
 ): Promise<HourlyPhoto[]> {
   const stamp = Date.now();
+  const now = new Date();
+  const clock = fmtClock(now);
+  const date = now.toLocaleDateString("sk-SK", {
+    day: "numeric",
+    month: "numeric",
+    year: "numeric",
+    timeZone: "Europe/Bratislava",
+  });
+
   const tasks: Promise<HourlyPhoto>[] = [
-    renderRadarMapPng(origin, { radar: true }).then((r) => ({
-      png: r.png,
-      filename: `sws-radar-${stamp}.png`,
-      label: "radar",
-    })),
-    renderRadarMapPng(origin, { radar: false, okresFill: situation.okresFill }).then((r) => ({
-      png: r.png,
-      filename: `sws-hlasenia-${stamp}.png`,
-      label: "hlásenia",
-    })),
+    renderRadarMapPng(origin, { radar: true })
+      .then((r) =>
+        renderSocialFramePng(origin, {
+          title: "Radar zrážok",
+          subtitle: `${date} · ${
+            r.radarTime ? `snímka o ${fmtClock(new Date(r.radarTime))}` : `stav o ${clock}`
+          }`,
+          mapPng: r.png,
+          legend: RADAR_LEGEND,
+          source: "Dáta: SHMÚ – rádiolokačná odrazivosť",
+          accent: "#38bdf8",
+        }),
+      )
+      .then((png) => ({ png, filename: `sws-radar-${stamp}.png`, label: "radar" })),
+    renderRadarMapPng(origin, { radar: false, okresFill: situation.okresFill })
+      .then((r) =>
+        renderSocialFramePng(origin, {
+          title: "Aktuálne hlásenia",
+          subtitle: `${date} · ${clock} · ${situation.reportOkresy.length} ${
+            situation.reportOkresy.length === 1 ? "okres" : "okresov"
+          } za poslednú hodinu`,
+          mapPng: r.png,
+          legend: situation.javy
+            .slice(0, 8)
+            .map((j) => ({ color: styleForJav(j.jav).color, label: `${j.jav} (${j.okresy.length})` })),
+          source: "Dáta: hlásenia používateľov SWS",
+          accent: "#fb923c",
+        }),
+      )
+      .then((png) => ({ png, filename: `sws-hlasenia-${stamp}.png`, label: "hlásenia" })),
   ];
 
   if (situation.stormOkresy.length && situation.strikes.length) {
@@ -219,11 +267,23 @@ export async function renderHourlyPhotos(
       renderRadarMapPng(origin, {
         radar: true,
         dots: situation.strikes.map((s) => ({ lat: s.lat, lon: s.lon, color: "#fde047", r: 3 })),
-      }).then((r) => ({
-        png: r.png,
-        filename: `sws-blesky-${stamp}.png`,
-        label: "blesky",
-      })),
+      })
+        .then((r) =>
+          renderSocialFramePng(origin, {
+            title: "Blesky a búrky",
+            subtitle: `${date} · ${clock} · ${situation.strikes.length} výbojov, ${
+              situation.stormOkresy.length
+            } ${situation.stormOkresy.length === 1 ? "okres s búrkou" : "okresov s búrkou"}`,
+            mapPng: r.png,
+            legend: [
+              { color: "#fde047", label: "výboj za posledných 15 min" },
+              ...RADAR_LEGEND.slice(2, 5),
+            ],
+            source: "Dáta: Blitzortung.org, radar SHMÚ",
+            accent: "#fde047",
+          }),
+        )
+        .then((png) => ({ png, filename: `sws-blesky-${stamp}.png`, label: "blesky" })),
     );
   }
 
