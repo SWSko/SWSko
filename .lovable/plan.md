@@ -1,6 +1,6 @@
 # Predpoveď búrok na úvodnej obrazovke
 
-Admin nahrá mapu predpovede búrok (tú istú, čo ide na Facebook), zadá platnosť a zapne zobrazenie. Na úvodnej stránke sa objaví blok s mapou, časovou platnosťou a vysvetlivkami (pravdepodobnosť + intenzita) priamo ako text na webe — nielen v obrázku.
+Admin nahrá hotovú mapu predpovede búrok (tú istú, čo ide na Facebook), zadá platnosť a zapne zobrazenie. Na úvodnej stránke sa objaví blok v našom vizuáli: rám a hlavička v štýle webu, mapa ako nahratý obrázok a pod ňou naše textové vysvetlivky (pravdepodobnosť + intenzita). Obrázok sa needituje, len sa zasadí do nášho rámu, ktorý funguje v svetlej aj tmavej téme.
 
 ## Ako to bude vyzerať
 
