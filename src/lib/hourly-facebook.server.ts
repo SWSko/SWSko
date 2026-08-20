@@ -90,6 +90,7 @@ export async function collectSituation(origin: string): Promise<HourlySituation>
   ]);
 
   const javMap = new Map<string, Set<string>>();
+  const javCountMap = new Map<string, number>();
   const reportOkresy = new Set<string>();
   const okresJav = new Map<string, string>();
   for (const r of reportsRes.data ?? []) {
@@ -99,6 +100,7 @@ export async function collectSituation(origin: string): Promise<HourlySituation>
     const set = javMap.get(r.typ_javu) ?? new Set<string>();
     set.add(okres);
     javMap.set(r.typ_javu, set);
+    javCountMap.set(r.typ_javu, (javCountMap.get(r.typ_javu) ?? 0) + 1);
   }
   const okresFill: Record<string, string> = {};
   for (const [okres, jav] of okresJav) okresFill[okres] = styleForJav(jav).color;
