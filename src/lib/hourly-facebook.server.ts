@@ -67,7 +67,7 @@ export type HourlySituation = {
 };
 
 /** Zozbiera aktuálnu situáciu — hlásenia, búrky, vietor. */
-export async function collectSituation(origin: string): Promise<HourlySituation> {
+export async function collectSituation(_origin?: string): Promise<HourlySituation> {
   const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
   const since = new Date(Date.now() - REPORTS_WINDOW_MIN * 60_000).toISOString();
   const strikesSince = new Date(Date.now() - LIGHTNING_WINDOW_MS).toISOString();
@@ -123,20 +123,14 @@ export async function collectSituation(origin: string): Promise<HourlySituation>
   let windOkresy: { okres: string; kmh: number }[] = [];
   const strong = gusts.filter((g) => g.gust >= WIND_LEVELS.warning);
   if (strong.length) {
-    try {
-      const { loadDistricts, resolveOkres } = await import("@/lib/lightning.server");
-      const districts = await loadDistricts(origin);
-      const best = new Map<string, number>();
-      for (const g of strong) {
-        const okres = resolveOkres(districts, g.lat, g.lon) ?? g.name;
-        best.set(okres, Math.max(best.get(okres) ?? 0, g.gust));
-      }
-      windOkresy = [...best.entries()]
-        .sort((a, b) => b[1] - a[1])
-        .map(([okres, ms]) => ({ okres, kmh: toKmh(ms) }));
-    } catch {
-      windOkresy = [];
+    // v texte uvádzame konkrétnu lokalitu (stanicu), nie okres
+    const best = new Map<string, number>();
+    for (const g of strong) {
+      best.set(g.name, Math.max(best.get(g.name) ?? 0, g.gust));
     }
+    windOkresy = [...best.entries()]
+      .sort((a, b) => b[1] - a[1])
+      .map(([okres, ms]) => ({ okres, kmh: toKmh(ms) }));
   }
 
   return {
