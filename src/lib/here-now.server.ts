@@ -164,6 +164,7 @@ export async function buildHereNow(
     });
   }
   reports.sort((a, b) => a.km - b.km);
+  reports.splice(5);
 
   const hints: HereNowHint[] = [];
 
