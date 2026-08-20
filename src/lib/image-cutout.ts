@@ -141,9 +141,16 @@ export async function cutoutMapFromImage(
         const b = bbox(c);
         // Iba kúsky, ktoré ležia priamo v ploche mapy (prekrývajú jej obálku).
         // Logo a blesk sú nad mapou / mimo nej — tie vypadnú.
-        const inside =
-          b.x0 >= mb.x0 && b.x1 <= mb.x1 && b.y0 >= mb.y0 && b.y1 <= mb.y1;
-        if (!inside) continue;
+        // Kúsky mapy sa prekrývajú s jej obálkou a nevytŕčajú výrazne von.
+        // Logo a blesk sú nad mapou / mimo nej — tie vypadnú.
+        const mw = mb.x1 - mb.x0 + 1;
+        const mh = mb.y1 - mb.y0 + 1;
+        const overlaps =
+          b.x0 <= mb.x1 && b.x1 >= mb.x0 && b.y0 <= mb.y1 && b.y1 >= mb.y0;
+        const outside =
+          Math.max(0, mb.x0 - b.x0) + Math.max(0, b.x1 - mb.x1) > mw * 0.2 ||
+          Math.max(0, mb.y0 - b.y0) + Math.max(0, b.y1 - mb.y1) > mh * 0.2;
+        if (!overlaps || outside) continue;
       }
       for (const i of c) keep[i] = 1;
     }
