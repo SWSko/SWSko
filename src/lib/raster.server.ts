@@ -8,7 +8,14 @@
  */
 import { decode as decodePng, encode as encodePng } from "fast-png";
 import jpeg from "jpeg-js";
-import { parse as parseFont, type Font } from "opentype.js";
+import * as opentypeNs from "opentype.js";
+import type { Font } from "opentype.js";
+
+// opentype.js sa v dev (CJS) a v produkčnom builde (ESM) rieši rôzne — podporíme oba tvary.
+const opentypeMod = ((opentypeNs as unknown as { default?: unknown }).default ??
+  opentypeNs) as { parse: (b: ArrayBuffer) => Font };
+const parseFont = opentypeMod.parse ?? (opentypeNs as unknown as { parse: (b: ArrayBuffer) => Font }).parse;
+
 
 
 
