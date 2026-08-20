@@ -8,7 +8,10 @@
  */
 import { decode as decodePng, encode as encodePng } from "fast-png";
 import jpeg from "jpeg-js";
-import { parse as parseFont, type Font } from "opentype.js";
+import opentype, { type Font } from "opentype.js";
+
+const parseFont = (opentype as unknown as { parse: (b: ArrayBuffer) => Font }).parse;
+
 
 export type RGBA = [number, number, number, number];
 

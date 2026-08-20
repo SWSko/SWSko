@@ -723,6 +723,14 @@ export class ServerCanvasContext2D {
     this.fillPolys([poly], this.paintOf(this.s.fill), false);
   }
 
+  strokeRect(x: number, y: number, w: number, h: number) {
+    this.beginPath();
+    this.rect(x, y, w, h);
+    this.stroke();
+  }
+
+
+
   clearRect(x: number, y: number, w: number, h: number) {
     const x0 = Math.max(0, Math.floor(this.tx(x)));
     const y0 = Math.max(0, Math.floor(this.ty(y)));
