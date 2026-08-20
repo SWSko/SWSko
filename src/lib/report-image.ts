@@ -286,8 +286,13 @@ export function drawHeader(
     day: "numeric",
     month: "long",
     year: "numeric",
+    timeZone: "Europe/Bratislava",
   });
-  const timeStr = now.toLocaleTimeString("sk-SK", { hour: "2-digit", minute: "2-digit" });
+  const timeStr = now.toLocaleTimeString("sk-SK", {
+    hour: "2-digit",
+    minute: "2-digit",
+    timeZone: "Europe/Bratislava",
+  });
 
   ctx.textAlign = "right";
   ctx.fillStyle = PALETTE.text;
