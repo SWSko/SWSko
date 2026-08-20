@@ -1063,6 +1063,26 @@ export class ServerImage {
 
 export type ServerImageLike = ServerImage | ServerCanvas;
 
+/** Izolované prostredie pre serverový export bez zásahu do globálneho DOM/fetch. */
+export async function createServerCanvasEnvironment(origin: string) {
+  await preloadCanvasFonts();
+  const base = origin.replace(/\/$/, "");
+  const resolve = (input: string) => (input.startsWith("/") ? base + input : input);
+  return {
+    createCanvas: () => new ServerCanvas() as unknown as HTMLCanvasElement,
+    loadImage: (src: string) =>
+      new Promise<HTMLImageElement | null>((resolveImage) => {
+        const image = new ServerImage();
+        image.onload = () => resolveImage(image as unknown as HTMLImageElement);
+        image.onerror = () => resolveImage(null);
+        image.src = resolve(src);
+      }),
+    fetch: (input: string) => fetch(resolve(input)),
+    exportScale: 1,
+    skipDataUrl: true,
+  };
+}
+
 /* ------------------------- inštalácia DOM shimov ------------------------ */
 
 let installed = false;
