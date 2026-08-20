@@ -157,7 +157,13 @@ export async function cutoutMapFromImage(
       }
     }
     for (let i = 0; i < w * h; i++) {
-      if (!keep[i]) px[i * 4 + 3] = 0;
+      if (!keep[i]) {
+        const o = i * 4;
+        px[o] = 0;
+        px[o + 1] = 0;
+        px[o + 2] = 0;
+        px[o + 3] = 0;
+      }
     }
 
     // Orez priehľadných okrajov najväčšieho objektu
