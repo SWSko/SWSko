@@ -15,6 +15,8 @@ import { styleForJav } from "@/lib/jav-style";
 const REPORTS_WINDOW_MIN = 60;
 /** od koľkých zasiahnutých okresov spomenieme hlásenia v texte */
 export const MIN_OKRESY = 5;
+/** minimálny počet hlásení (ručných aj automatických), inak sa nepubliku­je */
+export const MIN_REPORTS = 5;
 /** koľko výbojov v okrese považujeme za búrku */
 const STORM_MIN_STRIKES = 3;
 
@@ -48,6 +50,8 @@ function fmtParts(d: Date): { date: string; time: string } {
 export type HourlySituation = {
   /** okresy s hlásením za poslednú hodinu */
   reportOkresy: string[];
+  /** celkový počet hlásení za poslednú hodinu (ručné aj automatické) */
+  reportCount: number;
   /** dominantné javy podľa počtu okresov */
   javy: { jav: string; okresy: string[] }[];
   /** javy podľa počtu hlásení */
@@ -137,6 +141,7 @@ export async function collectSituation(origin: string): Promise<HourlySituation>
 
   return {
     reportOkresy: [...reportOkresy],
+    reportCount: reportsRes.data?.length ?? 0,
     javy: [...javMap.entries()]
       .map(([jav, set]) => ({ jav, okresy: [...set] }))
       .sort((a, b) => b.okresy.length - a.okresy.length),
@@ -237,11 +242,23 @@ export async function publishHourlyToFacebook(options: {
   origin: string;
   force?: boolean;
 }): Promise<HourlyPostResult> {
-  const { origin } = options;
+  const { origin, force } = options;
   const { pageId, pageAccessToken } = getFacebookCredentials();
   if (!pageId || !pageAccessToken) throw new Error("Facebook credentials nie sú nastavené.");
 
-  const { photos, caption, situation } = await renderHourlyPreview(origin);
+  const situation = await collectSituation(origin);
+  if (!force && situation.reportCount < MIN_REPORTS) {
+    return {
+      posted: false,
+      okresy: situation.reportOkresy.length,
+      storms: situation.stormOkresy.length,
+      windOkresy: situation.windOkresy.length,
+      reason: `Málo hlásení (${situation.reportCount} < ${MIN_REPORTS}) — príspevok sa nezverejňuje.`,
+    };
+  }
+
+  const photos = await renderHourlyPhotos(origin, situation);
+  const caption = buildCaption(situation);
   const site = origin.replace(/\/$/, "");
 
   const result = await publishMultiPhotoPost({
