@@ -77,7 +77,7 @@ export async function detectWind(
     const stamp = Number.isNaN(measured.getTime())
       ? ""
       : ` o ${measured.toLocaleTimeString("sk-SK", { hour: "2-digit", minute: "2-digit", timeZone: "Europe/Bratislava" })}`;
-    const text = `Silný vietor v okrese ${okres} — nárazy ${kmh} km/h, stanica ${g.name}${stamp}.`;
+    const text = `Silný vietor — ${g.name} — nárazy ${kmh} km/h${stamp}.`;
 
     const { data: inserted, error: reportError } = await supabaseAdmin
       .from("reports")
@@ -115,8 +115,8 @@ export async function detectWind(
     if (flashError)
       throw new Error(`Wind flash news insert failed for ${okres}: ${flashError.message}`);
 
-    const title = `Silný vietor v okrese ${okres}`;
-    const body = `Nárazy ${kmh} km/h, stanica ${g.name}${stamp}.`;
+    const title = `Silný vietor — ${g.name}`;
+    const body = `Nárazy ${kmh} km/h${stamp}.`;
     await supabaseAdmin.from("notifications").insert({
       type: "wind",
       title,
