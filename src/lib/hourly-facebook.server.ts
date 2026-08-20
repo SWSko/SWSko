@@ -242,11 +242,23 @@ export async function publishHourlyToFacebook(options: {
   origin: string;
   force?: boolean;
 }): Promise<HourlyPostResult> {
-  const { origin } = options;
+  const { origin, force } = options;
   const { pageId, pageAccessToken } = getFacebookCredentials();
   if (!pageId || !pageAccessToken) throw new Error("Facebook credentials nie sú nastavené.");
 
-  const { photos, caption, situation } = await renderHourlyPreview(origin);
+  const situation = await collectSituation(origin);
+  if (!force && situation.reportCount < MIN_REPORTS) {
+    return {
+      posted: false,
+      okresy: situation.reportOkresy.length,
+      storms: situation.stormOkresy.length,
+      windOkresy: situation.windOkresy.length,
+      reason: `Málo hlásení (${situation.reportCount} < ${MIN_REPORTS}) — príspevok sa nezverejňuje.`,
+    };
+  }
+
+  const photos = await renderHourlyPhotos(origin, situation);
+  const caption = buildCaption(situation);
   const site = origin.replace(/\/$/, "");
 
   const result = await publishMultiPhotoPost({
