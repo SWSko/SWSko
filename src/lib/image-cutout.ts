@@ -35,125 +35,111 @@ export async function cutoutMapFromImage(
     const px = data.data;
 
     const at = (x: number, y: number) => (y * w + x) * 4;
-    // Referenčná farba pozadia = priemer rohov
-    const corners = [at(0, 0), at(w - 1, 0), at(0, h - 1), at(w - 1, h - 1)];
-    let br = 0, bg = 0, bb = 0;
-    for (const c of corners) {
-      br += px[c];
-      bg += px[c + 1];
-      bb += px[c + 2];
+
+    // Mapa je najväčšia súvislá farebná plocha. Na rozdiel od porovnávania
+    // s farbou pozadia sa tak nestratí svetlomodrý východ a čierny tieň sa
+    // nepovažuje za súčasť Slovenska.
+    const colored = new Uint8Array(w * h);
+    const minChroma = Math.max(24, Math.round(tolerance * 0.7));
+    for (let i = 0; i < w * h; i++) {
+      const o = i * 4;
+      const hi = Math.max(px[o], px[o + 1], px[o + 2]);
+      const lo = Math.min(px[o], px[o + 1], px[o + 2]);
+      if (px[o + 3] > 0 && hi >= 48 && hi - lo >= minChroma) colored[i] = 1;
     }
-    br /= 4;
-    bg /= 4;
-    bb /= 4;
+
+    // Jemné uzavretie jednobodových medzier v červenom obryse mapy.
+    const dilated = new Uint8Array(w * h);
+    for (let y = 1; y < h - 1; y++) {
+      for (let x = 1; x < w - 1; x++) {
+        let hit = false;
+        for (let dy = -1; dy <= 1 && !hit; dy++) {
+          for (let dx = -1; dx <= 1; dx++) {
+            if (colored[(y + dy) * w + x + dx]) { hit = true; break; }
+          }
+        }
+        if (hit) dilated[y * w + x] = 1;
+      }
+    }
+    const closed = new Uint8Array(w * h);
+    for (let y = 1; y < h - 1; y++) {
+      for (let x = 1; x < w - 1; x++) {
+        let full = true;
+        for (let dy = -1; dy <= 1 && full; dy++) {
+          for (let dx = -1; dx <= 1; dx++) {
+            if (!dilated[(y + dy) * w + x + dx]) { full = false; break; }
+          }
+        }
+        if (full) closed[y * w + x] = 1;
+      }
+    }
 
     const visited = new Uint8Array(w * h);
-    const stack: number[] = [];
-    const push = (x: number, y: number) => {
-      const i = y * w + x;
-      if (!visited[i]) {
-        visited[i] = 1;
-        stack.push(i);
-      }
-    };
-    for (let x = 0; x < w; x++) {
-      push(x, 0);
-      push(x, h - 1);
-    }
-    for (let y = 0; y < h; y++) {
-      push(0, y);
-      push(w - 1, y);
-    }
-
-    const tol2 = tolerance * tolerance * 3;
-    const removed = new Uint8Array(w * h);
-    while (stack.length) {
-      const i = stack.pop() as number;
-      const o = i * 4;
-      const dr = px[o] - br;
-      const dg = px[o + 1] - bg;
-      const db = px[o + 2] - bb;
-      if (dr * dr + dg * dg + db * db > tol2) continue;
-      removed[i] = 1;
-      px[o + 3] = 0;
-      const x = i % w;
-      const y = (i - x) / w;
-      if (x > 0) push(x - 1, y);
-      if (x < w - 1) push(x + 1, y);
-      if (y > 0) push(x, y - 1);
-      if (y < h - 1) push(x, y + 1);
-    }
-
-    // Ponechaj mapu aj jej oddelené časti (napr. východ oddelený frontálnou
-    // čiarou). Drobné objekty (titulky, logo, legenda) vyhodíme podľa veľkosti.
-    const componentVisited = new Uint8Array(w * h);
-    const components: number[][] = [];
+    let main: number[] = [];
     for (let seed = 0; seed < w * h; seed++) {
-      if (removed[seed] || componentVisited[seed]) continue;
+      if (!closed[seed] || visited[seed]) continue;
       const component: number[] = [];
-      const componentStack = [seed];
-      componentVisited[seed] = 1;
-      while (componentStack.length) {
-        const i = componentStack.pop();
+      const stack = [seed];
+      visited[seed] = 1;
+      while (stack.length) {
+        const i = stack.pop();
         if (i === undefined) continue;
         component.push(i);
         const x = i % w;
         const y = (i - x) / w;
-        const neighbors = [
-          x > 0 ? i - 1 : -1,
-          x < w - 1 ? i + 1 : -1,
-          y > 0 ? i - w : -1,
-          y < h - 1 ? i + w : -1,
-        ];
-        for (const next of neighbors) {
-          if (next >= 0 && !removed[next] && !componentVisited[next]) {
-            componentVisited[next] = 1;
-            componentStack.push(next);
+        for (let dy = -1; dy <= 1; dy++) {
+          for (let dx = -1; dx <= 1; dx++) {
+            if (!dx && !dy) continue;
+            const nx = x + dx;
+            const ny = y + dy;
+            if (nx < 0 || nx >= w || ny < 0 || ny >= h) continue;
+            const next = ny * w + nx;
+            if (closed[next] && !visited[next]) {
+              visited[next] = 1;
+              stack.push(next);
+            }
           }
         }
       }
-      components.push(component);
+      if (component.length > main.length) main = component;
     }
-    if (!components.length) return null;
-    const bbox = (c: number[]) => {
-      let x0 = w, y0 = h, x1 = -1, y1 = -1;
-      for (const i of c) {
-        const x = i % w;
-        const y = (i - x) / w;
-        if (x < x0) x0 = x;
-        if (x > x1) x1 = x;
-        if (y < y0) y0 = y;
-        if (y > y1) y1 = y;
-      }
-      return { x0, y0, x1, y1 };
-    };
-    // Najväčší objekt = obrys mapy. Ostatné samostatné objekty (farebné body,
-    // logo, nadpis či legenda) vždy zahodíme. Pôvodné pixely vo vnútri obrysu
-    // následne obnovíme, aby flood-fill neodstránil svetlomodré územie, ktorého
-    // farba môže byť podobná pozadiu.
-    let main = components[0];
-    for (const c of components) if (c.length > main.length) main = c;
-    const mb = bbox(main);
-    const keep = new Uint8Array(w * h);
-    for (const i of main) keep[i] = 1;
-    const rowMin = new Int32Array(h).fill(w);
-    const rowMax = new Int32Array(h).fill(-1);
+    if (!main.length) return null;
+
+    let bx0 = w, by0 = h, bx1 = -1, by1 = -1;
+    const boundary = new Uint8Array(w * h);
     for (const i of main) {
+      boundary[i] = 1;
       const x = i % w;
       const y = (i - x) / w;
-      if (x < rowMin[y]) rowMin[y] = x;
-      if (x > rowMax[y]) rowMax[y] = x;
+      bx0 = Math.min(bx0, x); bx1 = Math.max(bx1, x);
+      by0 = Math.min(by0, y); by1 = Math.max(by1, y);
     }
-    for (let y = mb.y0; y <= mb.y1; y++) {
-      if (rowMax[y] < 0) continue;
-      for (let x = rowMin[y]; x <= rowMax[y]; x++) {
+
+    // Vyplníme iba vnútro uzavretého obrysu. Zachová to všetky okresné čiary
+    // a obe farebné územia, ale nie vonkajší tieň, logo ani legendu.
+    const outside = new Uint8Array(w * h);
+    const outsideStack: number[] = [];
+    const addOutside = (x: number, y: number) => {
+      const i = y * w + x;
+      if (!boundary[i] && !outside[i]) { outside[i] = 1; outsideStack.push(i); }
+    };
+    for (let x = bx0; x <= bx1; x++) { addOutside(x, by0); addOutside(x, by1); }
+    for (let y = by0; y <= by1; y++) { addOutside(bx0, y); addOutside(bx1, y); }
+    while (outsideStack.length) {
+      const i = outsideStack.pop();
+      if (i === undefined) continue;
+      const x = i % w;
+      const y = (i - x) / w;
+      if (x > bx0) addOutside(x - 1, y);
+      if (x < bx1) addOutside(x + 1, y);
+      if (y > by0) addOutside(x, y - 1);
+      if (y < by1) addOutside(x, y + 1);
+    }
+    const keep = new Uint8Array(w * h);
+    for (let y = by0; y <= by1; y++) {
+      for (let x = bx0; x <= bx1; x++) {
         const i = y * w + x;
-        // Obnovujeme iba pixely, ktoré predtým flood-fill označil ako
-        // pozadie. Samostatné farebné body či logo zostanú mimo masky.
-        if (removed[i]) {
-          keep[i] = 1;
-          px[at(x, y) + 3] = 255;
-        }
+        if (boundary[i] || !outside[i]) keep[i] = 1;
       }
     }
     for (let i = 0; i < w * h; i++) {
