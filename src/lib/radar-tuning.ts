@@ -1,4 +1,10 @@
 import type { PrecipClassifyOptions } from "@/lib/precip-field";
+import {
+  MIN_CELLS,
+  MIN_AREA_KM2,
+  MIN_AREA_STRONG_KM2,
+  LEVEL_MIN_CELLS,
+} from "@/lib/precip-clusters";
 import type { PrecipClusterOptions } from "@/lib/precip-clusters";
 
 export const RADAR_TUNING_KEY = "sws-radar-tuning";
@@ -11,7 +17,12 @@ export type RadarTuningConfig = {
 
 export const DEFAULT_RADAR_TUNING: RadarTuningConfig = {
   classify: {},
-  cluster: {},
+  cluster: {
+    minCells: MIN_CELLS,
+    minAreaKm2: MIN_AREA_KM2,
+    minAreaStrongKm2: MIN_AREA_STRONG_KM2,
+    levelMinCells: LEVEL_MIN_CELLS,
+  },
   persistence: true,
 };
 

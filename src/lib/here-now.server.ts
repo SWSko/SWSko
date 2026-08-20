@@ -2,7 +2,8 @@
  * Serverový výpočet prehľadu „Tu a teraz“ pre zadané GPS súradnice.
  * Poloha sa nikam neukladá — použije sa len na výpočet vzdialeností.
  */
-import { erodeLevels } from "./precip-clusters";
+import { erodeLevels, forEachCluster, clusterPasses, robustLevel } from "./precip-clusters";
+import { cellSizeKm } from "./precip-field";
 import { fetchShmuPrecipGrid } from "./precip.server";
 import { loadObce, nearestObec } from "./obce.server";
 import { loadDistricts, resolveOkres } from "./lightning.server";
@@ -166,30 +167,60 @@ export async function buildHereNow(
 
   const hints: HereNowHint[] = [];
 
-  // najbližšie zrážkové echo z radaru SHMÚ
+  // najbližšie zrážkové echo z radaru SHMÚ — zohľadňujeme iba zhluky,
+  // ktoré prejdú rovnakými plošnými prahmi ako na mape zrážok
   let radarOutage = false;
   if (grid) {
     const levels = erodeLevels(grid.levels, grid.cols, grid.rows);
-    const cells: Array<{ km: number; lat: number; lon: number; level: number }> = [];
-    let best: { km: number; lat: number; lon: number; level: number } | null = null;
-    for (let row = 0; row < grid.rows; row++) {
-      const cLat = grid.latOf(row);
-      for (let col = 0; col < grid.cols; col++) {
-        const level = levels[row * grid.cols + col];
-        if (!level) continue;
-        const cLon = grid.lonOf(col);
-        const km = distKm(lat, lon, cLat, cLon);
-        const cell = { km, lat: cLat, lon: cLon, level };
-        cells.push(cell);
-        if (!best || km < best.km) best = cell;
-      }
-    }
-    if (best) {
-      const dir = bearingWord(lat, lon, best.lat, best.lon);
-      const km = roundKm(best.km);
-      const what = best.level >= 2 ? "silné zrážky" : "zrážky";
+    const best = { current: null as { km: number; lat: number; lon: number; level: number } | null };
+    const hasDistricts = districts.length > 0;
 
-      const far = best.km > RAIN_RADIUS_KM;
+    forEachCluster(levels, grid.cols, grid.rows, (members) => {
+      let latSum = 0;
+      let strongCells = 0;
+      const clusterLevels: number[] = [];
+      let insideSk = !hasDistricts;
+      for (const idx of members) {
+        const cx = idx % grid.cols;
+        const cy = (idx - cx) / grid.cols;
+        const cLat = grid.latOf(cy);
+        const cLon = grid.lonOf(cx);
+        latSum += cLat;
+        const level = levels[idx];
+        clusterLevels.push(level);
+        if (level >= 2) strongCells++;
+        if (!insideSk && resolveOkres(districts, cLat, cLon)) {
+          insideSk = true;
+        }
+      }
+      if (!insideSk) return;
+
+      const cLat = latSum / members.length;
+      const size = cellSizeKm(cLat);
+      const areaKm2 = members.length * size.w * size.h;
+      const level = robustLevel(clusterLevels);
+      if (!clusterPasses({ cells: members.length, areaKm2, strongCells, level })) return;
+
+      for (const idx of members) {
+        const cx = idx % grid.cols;
+        const cy = (idx - cx) / grid.cols;
+        const cellLat = grid.latOf(cy);
+        const cellLon = grid.lonOf(cx);
+        const km = distKm(lat, lon, cellLat, cellLon);
+        const cellLevel = levels[idx];
+        if (!best.current || km < best.current.km) {
+          best.current = { km, lat: cellLat, lon: cellLon, level: cellLevel };
+        }
+      }
+    });
+
+    if (best.current) {
+      const b = best.current;
+      const dir = bearingWord(lat, lon, b.lat, b.lon);
+      const km = roundKm(b.km);
+      const what = b.level >= 2 ? "silné zrážky" : "zrážky";
+
+      const far = b.km > RAIN_RADIUS_KM;
       hints.push({
         kind: "rain",
         km,

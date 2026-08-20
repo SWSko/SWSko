@@ -33,6 +33,12 @@ import {
   type PrecipCell,
 } from "@/lib/precip-cells";
 import {
+  MIN_CELLS,
+  MIN_AREA_KM2,
+  MIN_AREA_STRONG_KM2,
+  LEVEL_MIN_CELLS,
+} from "@/lib/precip-clusters";
+import {
   DEFAULT_RADAR_TUNING,
   loadRadarTuning,
   saveRadarTuning,
@@ -356,7 +362,7 @@ export default function RadarTuningPanel() {
           />
           <SliderField
             label="Minimálny počet buniek zhluku"
-            value={getNested(config, "cluster.minCells", defaults.cluster?.minCells ?? 30)}
+            value={getNested(config, "cluster.minCells", defaults.cluster?.minCells ?? MIN_CELLS)}
             min={10}
             max={100}
             step={5}
@@ -364,7 +370,7 @@ export default function RadarTuningPanel() {
           />
           <SliderField
             label="Minimálna plocha zhluku (km²)"
-            value={getNested(config, "cluster.minAreaKm2", defaults.cluster?.minAreaKm2 ?? 250)}
+            value={getNested(config, "cluster.minAreaKm2", defaults.cluster?.minAreaKm2 ?? MIN_AREA_KM2)}
             min={100}
             max={600}
             step={25}
@@ -372,7 +378,7 @@ export default function RadarTuningPanel() {
           />
           <SliderField
             label="Minimálna plocha silného dažďa (km²)"
-            value={getNested(config, "cluster.minAreaStrongKm2", defaults.cluster?.minAreaStrongKm2 ?? 500)}
+            value={getNested(config, "cluster.minAreaStrongKm2", defaults.cluster?.minAreaStrongKm2 ?? MIN_AREA_STRONG_KM2)}
             min={300}
             max={1200}
             step={50}
@@ -380,7 +386,7 @@ export default function RadarTuningPanel() {
           />
           <SliderField
             label="Minimálny počet silných buniek pre level 2"
-            value={getNested(config, "cluster.levelMinCells.2", defaults.cluster?.levelMinCells?.[2] ?? 25)}
+            value={getNested(config, "cluster.levelMinCells.2", defaults.cluster?.levelMinCells?.[2] ?? LEVEL_MIN_CELLS[2])}
             min={5}
             max={60}
             step={5}
