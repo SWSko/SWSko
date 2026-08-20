@@ -2,6 +2,7 @@ import { createFileRoute, Link } from "@tanstack/react-router";
 import {
   RadioIcon,
   CloudSunIcon,
+  CloudLightningIcon,
   NewspaperIcon,
   BookOpenIcon,
   BarChart3Icon,
@@ -35,6 +36,12 @@ const SECTIONS = [
     label: "Predpovede",
     desc: "Text a obrázok aktuálnej predpovede",
     icon: CloudSunIcon,
+  },
+  {
+    to: "/admin/burky",
+    label: "Predpoveď búrok",
+    desc: "Mapa predpovede búrok na úvodnej stránke a jej platnosť",
+    icon: CloudLightningIcon,
   },
   { to: "/admin/articles", label: "Aktuality", desc: "Články a novinky", icon: NewspaperIcon },
   {
