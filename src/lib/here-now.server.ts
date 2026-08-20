@@ -73,7 +73,7 @@ export function roundKm(km: number): number {
   return km < 5 ? Math.round(km) : Math.round(km / 5) * 5;
 }
 
-const REPORT_RADIUS_KM = 100;
+const REPORT_RADIUS_KM = 50;
 const RAIN_RADIUS_KM = 100;
 const STORM_RADIUS_KM = 150;
 
@@ -164,6 +164,7 @@ export async function buildHereNow(
     });
   }
   reports.sort((a, b) => a.km - b.km);
+  reports.splice(5);
 
   const hints: HereNowHint[] = [];
 

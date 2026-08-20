@@ -177,7 +177,7 @@ function Result({ data }: { data: HereNowData }) {
 
       <div className="rounded-lg border border-border bg-background/60 p-3">
         <div className="text-xs uppercase tracking-wider text-muted-foreground">
-          Hlásenia v okolí 100 km
+          Hlásenia v okolí 50 km
         </div>
         {data.reports.length ? (
           <ul className="mt-2 space-y-1 text-sm">
