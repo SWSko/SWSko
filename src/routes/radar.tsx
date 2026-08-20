@@ -5,6 +5,7 @@ import { Radar as RadarIcon, Loader2 } from "lucide-react";
 import { usePageView } from "@/components/ViewCounter";
 import ShareButtons from "@/components/ShareButtons";
 import MapTabs from "@/components/MapTabs";
+import RadarScale from "@/components/RadarScale";
 import { useRadarSource } from "@/lib/site-settings";
 
 /** Záložné zobrazenie (RainViewer) – zapína sa iba v administrácii. */
@@ -76,6 +77,8 @@ function RadarPage() {
           {source === "rainviewer" ? <RadarMap /> : <RadarStaticMap />}
         </Suspense>
       </ClientOnly>
+
+      <RadarScale className="mt-4" />
 
       <p className="mt-4 text-xs text-muted-foreground">
         Radarová animácia zobrazuje pohyb zrážkových pásov nad Slovenskom. Zdrojom je radarová
