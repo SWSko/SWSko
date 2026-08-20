@@ -5,7 +5,7 @@
  * radar-image, lightning-image) — len ho spúšťa nad shimom Canvas 2D API,
  * takže automatické príspevky vyzerajú identicky ako ručné exporty.
  */
-import { installCanvasEnv } from "@/lib/canvas2d.server";
+import { installCanvasEnv, uninstallCanvasEnv } from "@/lib/canvas2d.server";
 import { computeStormCells, cellLabel, type StormCell, type StrikePoint } from "@/lib/storm-cells";
 import type { Report } from "@/lib/reports.functions";
 
