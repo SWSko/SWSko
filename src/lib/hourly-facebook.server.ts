@@ -57,8 +57,12 @@ export type HourlySituation = {
   reportOkresy: string[];
   /** dominantné javy podľa počtu okresov */
   javy: { jav: string; okresy: string[] }[];
+  /** farba okresu podľa dominantného javu (pre mapu hlásení) */
+  okresFill: Record<string, string>;
   /** okresy s búrkou (aspoň 3 výboje za 15 minút) */
   stormOkresy: string[];
+  /** súradnice výbojov pre mapu bleskov */
+  strikes: { lat: number; lon: number }[];
   /** okresy so silným vetrom aspoň druhého (oranžového) stupňa */
   windOkresy: { okres: string; kmh: number }[];
 };
@@ -78,9 +82,8 @@ export async function collectSituation(origin: string): Promise<HourlySituation>
       .limit(500),
     supabaseAdmin
       .from("lightning_strikes")
-      .select("okres")
+      .select("okres, lat, lon")
       .gte("struck_at", strikesSince)
-      .not("okres", "is", null)
       .limit(5000),
     import("@/lib/shmu-wind.server")
       .then((m) => m.fetchLatestGusts())
@@ -89,19 +92,27 @@ export async function collectSituation(origin: string): Promise<HourlySituation>
 
   const javMap = new Map<string, Set<string>>();
   const reportOkresy = new Set<string>();
+  const okresJav = new Map<string, string>();
   for (const r of reportsRes.data ?? []) {
     const okres = r.okres as string;
     reportOkresy.add(okres);
+    if (!okresJav.has(okres)) okresJav.set(okres, r.typ_javu);
     const set = javMap.get(r.typ_javu) ?? new Set<string>();
     set.add(okres);
     javMap.set(r.typ_javu, set);
   }
+  const okresFill: Record<string, string> = {};
+  for (const [okres, jav] of okresJav) okresFill[okres] = styleForJav(jav).color;
 
   const strikeCounts = new Map<string, number>();
+  const strikes: { lat: number; lon: number }[] = [];
   for (const s of strikesRes.data ?? []) {
-    const okres = s.okres as string;
+    strikes.push({ lat: s.lat, lon: s.lon });
+    const okres = s.okres;
+    if (!okres) continue;
     strikeCounts.set(okres, (strikeCounts.get(okres) ?? 0) + 1);
   }
+
   const stormOkresy = [...strikeCounts.entries()]
     .filter(([, n]) => n >= STORM_MIN_STRIKES)
     .sort((a, b) => b[1] - a[1])
