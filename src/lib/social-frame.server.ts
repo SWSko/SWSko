@@ -8,7 +8,15 @@
  */
 import logoAsset from "@/assets/logo.png.asset.json";
 import cloudBg from "@/assets/cloud-bg.jpg";
-import { svgToPng } from "@/lib/svg-render.server";
+import {
+  Raster,
+  color,
+  decodeImage,
+  drawText,
+  fetchImage,
+  loadFont,
+  measureText,
+} from "@/lib/raster.server";
 
 const W = 1200;
 const H = 1200;
@@ -195,16 +203,136 @@ export async function buildSocialFrameSvg(
 }
 
 /**
- * Vykreslí brandovanú grafiku. Ak rasterizácia SVG zlyhá (WASM nedostupný),
- * vráti aspoň samotnú mapu, aby príspevok nespadol.
+ * Vykreslí brandovanú grafiku úplne v JS (bez WASM rasterizácie SVG), aby to
+ * spoľahlivo fungovalo aj v edge runtime. Layout kopíruje SVG verziu vyššie.
+ * Ak by čokoľvek zlyhalo, vráti aspoň samotnú mapu, nech príspevok nespadne.
  */
 export async function renderSocialFramePng(
   origin: string,
   options: SocialFrameOptions,
 ): Promise<Uint8Array> {
   try {
-    return await svgToPng(await buildSocialFrameSvg(origin, options), W, origin);
+    return await drawSocialFrame(origin, options);
   } catch {
     return options.mapPng;
   }
+}
+
+async function drawSocialFrame(
+  origin: string,
+  options: SocialFrameOptions,
+): Promise<Uint8Array> {
+  const base = origin.replace(/\/$/, "");
+  const accent = color(options.accent ?? PALETTE.accent);
+  const text = color(PALETTE.text);
+  const muted = color(PALETTE.muted);
+  const subtle = color(PALETTE.subtle);
+
+  const [logo, cloud, map, f400, f700, f900] = await Promise.all([
+    fetchImage(`${base}${logoAsset.url}`),
+    fetchImage(cloudBg.startsWith("http") ? cloudBg : `${base}${cloudBg}`),
+    Promise.resolve(decodeImage(options.mapPng)),
+    loadFont(400),
+    loadFont(700),
+    loadFont(900),
+  ]);
+
+  const r = new Raster(W, H);
+
+  // pozadie: základný prechod + fotka oblakov + tmavý nádych + vineta
+  r.linearGradientY(0, 0, W, H, [
+    { at: 0, color: color("#0d1626") },
+    { at: 0.35, color: color("#0a1120") },
+    { at: 1, color: color("#04070d") },
+  ]);
+  if (cloud) r.drawImage(cloud, 0, 0, W, H, { opacity: 0.95 });
+  r.linearGradientY(0, 0, W, H, [
+    { at: 0, color: color("rgba(7,15,30,0.62)") },
+    { at: 0.5, color: color("rgba(6,12,24,0.72)") },
+    { at: 1, color: color("rgba(4,7,13,0.86)") },
+  ]);
+  r.vignette(0.35, 1, 0.55);
+
+  const now = new Date();
+  const dateStr = now.toLocaleDateString("sk-SK", {
+    day: "numeric",
+    month: "long",
+    year: "numeric",
+    timeZone: "Europe/Bratislava",
+  });
+  const timeStr = now.toLocaleTimeString("sk-SK", {
+    hour: "2-digit",
+    minute: "2-digit",
+    timeZone: "Europe/Bratislava",
+  });
+
+  // hlavička
+  if (logo) r.drawImage(logo, 48, 42, 56, 56, { radius: 12 });
+  drawText(r, f700, "SEVERE WEATHER SLOVAKIA", 120, 68, {
+    size: 20,
+    color: text,
+    letterSpacing: 2,
+  });
+  drawText(r, f400, options.title, 120, 90, { size: 15, color: subtle });
+  drawText(r, f900, timeStr, W - 48, 72, { size: 34, color: text, align: "right" });
+  drawText(r, f400, dateStr, W - 48, 94, { size: 15, color: subtle, align: "right" });
+
+  // titulok
+  r.fillRect(48, 114, 6, 44, accent, 3);
+  drawText(r, f900, options.title.toUpperCase(), 70, 148, {
+    size: 46,
+    color: text,
+    letterSpacing: -1,
+  });
+  drawText(r, f700, options.subtitle, 70, 178, { size: 19, color: muted });
+
+  // čipy s vysvetlivkami
+  if (options.legend?.length) {
+    let cx = 48;
+    let cy = 196;
+    for (const item of options.legend) {
+      const label = item.label;
+      const w = Math.round(measureText(f700, label, { size: 20, color: text })) + 54;
+      if (cx + w > W - 48) {
+        if (cx === 48) break;
+        cx = 48;
+        cy += 54;
+        if (cy > 196 + 54) break;
+      }
+      r.fillRect(cx, cy, w, 44, color("rgba(255,255,255,0.06)"), 22);
+      r.strokeRect(cx, cy, w, 44, color("rgba(255,255,255,0.1)"), 22, 1);
+      r.fillCircle(cx + 22, cy + 22, 10, color(item.color, 0.3));
+      r.fillCircle(cx + 22, cy + 22, 8, color(item.color));
+      drawText(r, f700, label, cx + 40, cy + 29, { size: 20, color: text });
+      cx += w + 12;
+    }
+  }
+
+  // sklenený panel s mapou
+  const mapX = 48;
+  const mapY = 252;
+  const mapW = W - 96;
+  const mapH = Math.round((mapW * 2) / 3);
+  r.fillRect(mapX, mapY, mapW, mapH, color(PALETTE.panel), 16);
+  if (map) r.drawImage(map, mapX, mapY, mapW, mapH, { radius: 16 });
+  r.strokeRect(mapX, mapY, mapW, mapH, color(PALETTE.panelBorder), 16, 1);
+
+  // pätička
+  r.fillRect(48, H - 76, W - 96, 1, color("rgba(255,255,255,0.06)"));
+  drawText(r, f700, "swsko.sk  ·  info@swsko.sk", 48, H - 46, { size: 17, color: subtle });
+  drawText(
+    r,
+    f400,
+    "Facebook: Severe Weather Slovakia  ·  Instagram: @severe_weather_slovakia",
+    48,
+    H - 24,
+    { size: 14, color: subtle },
+  );
+  drawText(r, f700, options.source ?? "Severe Weather Slovakia", W - 48, H - 40, {
+    size: 17,
+    color: subtle,
+    align: "right",
+  });
+
+  return r.toPng();
 }
