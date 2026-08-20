@@ -163,7 +163,9 @@ export async function renderLightningImage({
   const blob = await new Promise<Blob>((resolve, reject) => {
     canvas.toBlob((b) => (b ? resolve(b) : reject(new Error("Export zlyhal."))), "image/png");
   });
-  return { dataUrl: canvas.toDataURL("image/png"), blob };
+  const skipDataUrl = (globalThis as { __SWS_SKIP_EXPORT_DATA_URL__?: boolean })
+    .__SWS_SKIP_EXPORT_DATA_URL__;
+  return { dataUrl: skipDataUrl ? "" : canvas.toDataURL("image/png"), blob };
 }
 
 export function lightningImageFilename(): string {

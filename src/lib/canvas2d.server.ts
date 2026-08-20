@@ -1065,6 +1065,13 @@ let installed = false;
  */
 export async function installCanvasEnv(origin: string) {
   const g = globalThis as unknown as Record<string, unknown>;
+  // Facebook potrebuje výsledných 1200 × 1200 px. Ručný export používa 2×
+  // canvas pre ostrejší lokálny náhľad, čo je v serverless úlohe zbytočne
+  // náročné. Kresliaci kód a rozloženie zostávajú totožné.
+  g["__SWS_SOCIAL_EXPORT_SCALE__"] = 1;
+  // Klient potrebuje data URL pre náhľad, automatizácia odosiela Blob. Bez
+  // tohto príznaku by sa každý veľký PNG súbor komprimoval dvakrát.
+  g["__SWS_SKIP_EXPORT_DATA_URL__"] = true;
   await preloadCanvasFonts();
   if (!installed) {
     installed = true;

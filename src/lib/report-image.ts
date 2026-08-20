@@ -143,12 +143,15 @@ export function createCanvas(): {
   canvas: HTMLCanvasElement;
   ctx: CanvasRenderingContext2D;
 } {
+  const serverScale = (globalThis as { __SWS_SOCIAL_EXPORT_SCALE__?: number })
+    .__SWS_SOCIAL_EXPORT_SCALE__;
+  const scale = serverScale === 1 ? 1 : SCALE;
   const canvas = document.createElement("canvas");
-  canvas.width = W * SCALE;
-  canvas.height = H * SCALE;
+  canvas.width = W * scale;
+  canvas.height = H * scale;
   const ctx = canvas.getContext("2d");
   if (!ctx) throw new Error("Canvas nie je dostupný.");
-  ctx.scale(SCALE, SCALE);
+  ctx.scale(scale, scale);
   return { canvas, ctx };
 }
 
@@ -792,7 +795,9 @@ export async function renderReportsImage(reports: Report[]): Promise<ReportImage
   const blob = await new Promise<Blob>((resolve, reject) => {
     canvas.toBlob((b) => (b ? resolve(b) : reject(new Error("Export zlyhal."))), "image/png");
   });
-  return { dataUrl: canvas.toDataURL("image/png"), blob };
+  const skipDataUrl = (globalThis as { __SWS_SKIP_EXPORT_DATA_URL__?: boolean })
+    .__SWS_SKIP_EXPORT_DATA_URL__;
+  return { dataUrl: skipDataUrl ? "" : canvas.toDataURL("image/png"), blob };
 }
 
 export function reportsImageFilename(): string {
