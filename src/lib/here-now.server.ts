@@ -173,19 +173,28 @@ export async function buildHereNow(
   if (grid) {
     const levels = erodeLevels(grid.levels, grid.cols, grid.rows);
     const best = { current: null as { km: number; lat: number; lon: number; level: number } | null };
+    const hasDistricts = districts.length > 0;
 
     forEachCluster(levels, grid.cols, grid.rows, (members) => {
       let latSum = 0;
       let strongCells = 0;
       const clusterLevels: number[] = [];
+      let insideSk = !hasDistricts;
       for (const idx of members) {
         const cx = idx % grid.cols;
         const cy = (idx - cx) / grid.cols;
-        latSum += grid.latOf(cy);
+        const cLat = grid.latOf(cy);
+        const cLon = grid.lonOf(cx);
+        latSum += cLat;
         const level = levels[idx];
         clusterLevels.push(level);
         if (level >= 2) strongCells++;
+        if (!insideSk && resolveOkres(districts, cLat, cLon)) {
+          insideSk = true;
+        }
       }
+      if (!insideSk) return;
+
       const cLat = latSum / members.length;
       const size = cellSizeKm(cLat);
       const areaKm2 = members.length * size.w * size.h;
