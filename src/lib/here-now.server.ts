@@ -205,12 +205,13 @@ export async function buildHereNow(
       }
     });
 
-    if (best) {
-      const dir = bearingWord(lat, lon, best.lat, best.lon);
-      const km = roundKm(best.km);
-      const what = best.level >= 2 ? "silné zrážky" : "zrážky";
+    if (best.current) {
+      const b = best.current;
+      const dir = bearingWord(lat, lon, b.lat, b.lon);
+      const km = roundKm(b.km);
+      const what = b.level >= 2 ? "silné zrážky" : "zrážky";
 
-      const far = best.km > RAIN_RADIUS_KM;
+      const far = b.km > RAIN_RADIUS_KM;
       hints.push({
         kind: "rain",
         km,
