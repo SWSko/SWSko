@@ -2,6 +2,7 @@ import { useQuery } from "@tanstack/react-query";
 import { useServerFn } from "@tanstack/react-start";
 import { Radio } from "lucide-react";
 import { useState } from "react";
+import { useHydrated } from "@tanstack/react-router";
 import { listActiveFlashNews } from "@/lib/flash-news.functions";
 
 const TONE: Record<string, string> = {
@@ -28,7 +29,11 @@ export default function FlashNews() {
     refetchOnWindowFocus: false,
   });
 
-  if (!data || data.length === 0) return null;
+  const hydrated = useHydrated();
+
+  // Počas SSR nič nevykresľujeme — dáta prídu až v prehliadači, inak by
+  // sa serverové a klientske HTML nezhodovali (hydration mismatch).
+  if (!hydrated || !data || data.length === 0) return null;
 
   const visible = showAll ? data : data.slice(0, 3);
 
