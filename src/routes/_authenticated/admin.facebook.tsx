@@ -39,10 +39,10 @@ function AdminFacebook() {
     queryFn: () => load(),
   });
 
-  async function toggle(enabled: boolean) {
+  async function toggle(enabled: boolean, interval?: number) {
     setSaving(true);
     try {
-      await save({ data: { enabled } });
+      await save({ data: { enabled, interval: (interval ?? data?.interval ?? 30) as 30 } });
       await qc.invalidateQueries({ queryKey: ["fb-auto-enabled"] });
       toast.success(
         enabled ? "Automatické uverejňovanie je zapnuté." : "Automatické uverejňovanie je vypnuté.",
@@ -95,6 +95,28 @@ function AdminFacebook() {
               disabled={saving}
               onCheckedChange={(v) => void toggle(v)}
             />
+          </div>
+        )}
+        {data?.enabled && (
+          <div className="mt-5 border-t border-border/60 pt-4">
+            <Label className="text-sm font-semibold">Interval uverejňovania</Label>
+            <p className="mt-1 text-sm text-muted-foreground">
+              Ako často sa má automaticky zverejňovať hodinový príspevok.
+            </p>
+            <div className="mt-3 flex flex-wrap gap-2">
+              {[30, 60, 120, 180, 360].map((m) => (
+                <Button
+                  key={m}
+                  type="button"
+                  size="sm"
+                  variant={(data?.interval ?? 30) === m ? "default" : "outline"}
+                  disabled={saving}
+                  onClick={() => void toggle(true, m)}
+                >
+                  {m < 60 ? `${m} min` : `${m / 60} h`}
+                </Button>
+              ))}
+            </div>
           </div>
         )}
       </div>
