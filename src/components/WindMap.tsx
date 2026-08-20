@@ -10,6 +10,7 @@ import { Wind } from "lucide-react";
 import { listRecentGusts, type WindGust } from "@/lib/wind.functions";
 import { WIND_LEVELS, WIND_LEVEL_COLOR, toKmh, windLevel } from "@/lib/wind-constants";
 import WindImageExport from "@/components/WindImageExport";
+import { useIsMobile } from "@/hooks/use-mobile";
 
 function FitToBounds({ data }: { data: FeatureCollection }) {
   const map = useMap();
