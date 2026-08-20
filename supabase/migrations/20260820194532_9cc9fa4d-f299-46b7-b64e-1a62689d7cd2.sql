@@ -1,0 +1,1 @@
+select cron.alter_job(21, active := false); select cron.alter_job(33, active := false);
