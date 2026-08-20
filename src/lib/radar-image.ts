@@ -10,6 +10,7 @@ import {
   drawTitle,
   loadImage,
   PALETTE,
+  type ImageRenderEnvironment,
   type ReportImageResult,
 } from "@/lib/report-image";
 import { drawDbzScale } from "@/lib/dbz-scale";
@@ -29,16 +30,20 @@ const MAX_ARROWS = 5;
 const MIN_SEP = 0.9;
 
 /** Načíta najnovší snímok radaru SHMÚ (PNG + čas). */
-export async function loadLatestRadarFrame(): Promise<{
+export async function loadLatestRadarFrame(environment?: ImageRenderEnvironment): Promise<{
   image: HTMLImageElement | null;
   time: number | null;
 }> {
   try {
-    const res = await fetch("/api/public/radar/shmu/frames");
+    const res = await (environment?.fetch("/api/public/radar/shmu/frames") ??
+      fetch("/api/public/radar/shmu/frames"));
     const data = (await res.json()) as { frames?: { file: string; time: string }[] };
     const frame = (data.frames ?? []).at(-1);
     if (!frame) return { image: null, time: null };
-    const image = await loadImage(`/api/public/radar/shmu/image?f=${encodeURIComponent(frame.file)}`);
+    const image = await loadImage(
+      `/api/public/radar/shmu/image?f=${encodeURIComponent(frame.file)}`,
+      environment,
+    );
     return { image, time: new Date(frame.time).getTime() };
   } catch {
     return { image: null, time: null };
@@ -171,14 +176,18 @@ export function averageBearing(arrows: RadarArrow[]): number | null {
 }
 
 /** Zdieľateľná PNG grafika s najaktuálnejším radarovým snímkom a smerom pohybu. */
-export async function renderRadarImage(): Promise<ReportImageResult> {
-  const { canvas, ctx } = createCanvas();
-  await drawAtmosphericBackground(ctx);
+export async function renderRadarImage(
+  environment?: ImageRenderEnvironment,
+): Promise<ReportImageResult> {
+  const { canvas, ctx } = createCanvas(environment);
+  await drawAtmosphericBackground(ctx, environment);
 
   const [logo, geo, frame] = await Promise.all([
-    loadImage(logoAsset.url),
-    fetch("/data/sk-districts.geojson").then((r) => r.json() as Promise<FeatureCollection>),
-    loadLatestRadarFrame(),
+    loadImage(logoAsset.url, environment),
+    (environment?.fetch("/data/sk-districts.geojson") ?? fetch("/data/sk-districts.geojson")).then(
+      (r) => r.json() as Promise<FeatureCollection>,
+    ),
+    loadLatestRadarFrame(environment),
   ]);
 
   const time = new Date(frame.time ?? Date.now()).toLocaleTimeString("sk-SK", {
@@ -215,8 +224,7 @@ export async function renderRadarImage(): Promise<ReportImageResult> {
   const blob = await new Promise<Blob>((resolve, reject) => {
     canvas.toBlob((b) => (b ? resolve(b) : reject(new Error("Export zlyhal."))), "image/png");
   });
-  const skipDataUrl = (globalThis as { __SWS_SKIP_EXPORT_DATA_URL__?: boolean })
-    .__SWS_SKIP_EXPORT_DATA_URL__;
+  const skipDataUrl = environment?.skipDataUrl;
   return { dataUrl: skipDataUrl ? "" : canvas.toDataURL("image/png"), blob };
 }
 

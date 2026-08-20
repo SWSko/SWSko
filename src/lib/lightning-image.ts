@@ -10,6 +10,7 @@ import {
   drawTitle,
   loadImage,
   PALETTE,
+  type ImageRenderEnvironment,
   type ReportImageResult,
 } from "@/lib/report-image";
 import { compassLabel, type StormCell } from "@/lib/storm-cells";
@@ -31,17 +32,19 @@ export async function renderLightningImage({
   cells,
   strikes,
   windowMinutes,
-}: LightningImageInput): Promise<ReportImageResult> {
+}: LightningImageInput, environment?: ImageRenderEnvironment): Promise<ReportImageResult> {
   const sortedCells = [...cells].sort(
     (a, b) => new Intl.Collator("sk").compare(a.label ?? "", b.label ?? ""),
   );
-  const { canvas, ctx } = createCanvas();
-  await drawAtmosphericBackground(ctx);
+  const { canvas, ctx } = createCanvas(environment);
+  await drawAtmosphericBackground(ctx, environment);
 
 
   const [logo, geo] = await Promise.all([
-    loadImage(logoAsset.url),
-    fetch("/data/sk-districts.geojson").then((r) => r.json() as Promise<FeatureCollection>),
+    loadImage(logoAsset.url, environment),
+    (environment?.fetch("/data/sk-districts.geojson") ?? fetch("/data/sk-districts.geojson")).then(
+      (r) => r.json() as Promise<FeatureCollection>,
+    ),
   ]);
 
   drawHeader(ctx, logo, "Búrkové bunky a smer pohybu");
@@ -163,8 +166,7 @@ export async function renderLightningImage({
   const blob = await new Promise<Blob>((resolve, reject) => {
     canvas.toBlob((b) => (b ? resolve(b) : reject(new Error("Export zlyhal."))), "image/png");
   });
-  const skipDataUrl = (globalThis as { __SWS_SKIP_EXPORT_DATA_URL__?: boolean })
-    .__SWS_SKIP_EXPORT_DATA_URL__;
+  const skipDataUrl = environment?.skipDataUrl;
   return { dataUrl: skipDataUrl ? "" : canvas.toDataURL("image/png"), blob };
 }
 

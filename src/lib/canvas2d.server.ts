@@ -1063,56 +1063,24 @@ export class ServerImage {
 
 export type ServerImageLike = ServerImage | ServerCanvas;
 
-/* ------------------------- inštalácia DOM shimov ------------------------ */
-
-let installed = false;
-let originalFetch: typeof fetch | null = null;
-
-/**
- * Sprístupní `document.createElement("canvas")`, `Image` a relatívne URL vo
- * `fetch`, aby sa dal na serveri spustiť kód písaný pre prehliadač.
- *
- * DÔLEŽITÉ: shim sa musí po dokončení kreslenia odstrániť
- * (`uninstallCanvasEnv`), inak by SSR považoval server za prehliadač
- * (globálny `document`) a stránky by padali / zle hydratovali.
- */
-export async function installCanvasEnv(origin: string) {
-  const g = globalThis as unknown as Record<string, unknown>;
-  // Facebook potrebuje výsledných 1200 × 1200 px. Ručný export používa 2×
-  // canvas pre ostrejší lokálny náhľad, čo je v serverless úlohe zbytočne
-  // náročné. Kresliaci kód a rozloženie zostávajú totožné.
-  g["__SWS_SOCIAL_EXPORT_SCALE__"] = 1;
-  // Klient potrebuje data URL pre náhľad, automatizácia odosiela Blob. Bez
-  // tohto príznaku by sa každý veľký PNG súbor komprimoval dvakrát.
-  g["__SWS_SKIP_EXPORT_DATA_URL__"] = true;
+/** Izolované prostredie pre serverový export bez zásahu do globálneho DOM/fetch. */
+export async function createServerCanvasEnvironment(origin: string) {
   await preloadCanvasFonts();
-  if (!installed) {
-    installed = true;
-    g["Image"] = ServerImage;
-    if (typeof g["self"] === "undefined") g["self"] = globalThis;
-    g["document"] = {
-      createElement: (tag: string) => (tag === "canvas" ? new ServerCanvas() : {}),
-    };
-    const base = origin.replace(/\/$/, "");
-    const original = globalThis.fetch.bind(globalThis);
-    originalFetch = original;
-    g["fetch"] = ((input: RequestInfo | URL, init?: RequestInit) => {
-      if (typeof input === "string" && input.startsWith("/")) return original(base + input, init);
-      return original(input as RequestInfo, init);
-    }) as typeof fetch;
-  }
+  const base = origin.replace(/\/$/, "");
+  const resolve = (input: string) => (input.startsWith("/") ? base + input : input);
+  return {
+    createCanvas: () => new ServerCanvas() as unknown as HTMLCanvasElement,
+    loadImage: (src: string) =>
+      new Promise<HTMLImageElement | null>((resolveImage) => {
+        const image = new ServerImage();
+        image.onload = () => resolveImage(image as unknown as HTMLImageElement);
+        image.onerror = () => resolveImage(null);
+        image.src = resolve(src);
+      }),
+    fetch: (input: string) => fetch(resolve(input)),
+    exportScale: 1,
+    skipDataUrl: true,
+  };
 }
 
-/** Odstráni DOM shimy, aby SSR opäť bežalo v čistom serverovom prostredí. */
-export function uninstallCanvasEnv() {
-  if (!installed) return;
-  installed = false;
-  const g = globalThis as unknown as Record<string, unknown>;
-  delete g["document"];
-  delete g["Image"];
-  if (originalFetch) {
-    g["fetch"] = originalFetch;
-    originalFetch = null;
-  }
-}
 

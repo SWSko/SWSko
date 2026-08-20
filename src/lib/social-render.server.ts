@@ -5,7 +5,7 @@
  * radar-image, lightning-image) — len ho spúšťa nad shimom Canvas 2D API,
  * takže automatické príspevky vyzerajú identicky ako ručné exporty.
  */
-import { installCanvasEnv, uninstallCanvasEnv } from "@/lib/canvas2d.server";
+import { createServerCanvasEnvironment } from "@/lib/canvas2d.server";
 import { computeStormCells, cellLabel, type StormCell, type StrikePoint } from "@/lib/storm-cells";
 import type { Report } from "@/lib/reports.functions";
 
@@ -82,28 +82,24 @@ function stamp(prefix: string): string {
 
 /** Radarová grafika – identická s tlačidlom „Stiahnuť obrázok“ na /radar. */
 export async function renderRadarPng(origin: string): Promise<RenderedPng> {
-  await installCanvasEnv(origin);
-  try {
-    const { renderRadarImage } = await import("@/lib/radar-image");
-    return { png: await toPng(await renderRadarImage()), filename: stamp("radar"), label: "radar" };
-  } finally {
-    uninstallCanvasEnv();
-  }
+  const environment = await createServerCanvasEnvironment(origin);
+  const { renderRadarImage } = await import("@/lib/radar-image");
+  return {
+    png: await toPng(await renderRadarImage(environment)),
+    filename: stamp("radar"),
+    label: "radar",
+  };
 }
 
 /** Prehľad hlásení – identický s exportom na mape hlásení. */
 export async function renderReportsPng(origin: string, reports: Report[]): Promise<RenderedPng> {
-  await installCanvasEnv(origin);
-  try {
-    const { renderReportsImage } = await import("@/lib/report-image");
-    return {
-      png: await toPng(await renderReportsImage(reports)),
-      filename: stamp("hlasenia"),
-      label: "hlásenia",
-    };
-  } finally {
-    uninstallCanvasEnv();
-  }
+  const environment = await createServerCanvasEnvironment(origin);
+  const { renderReportsImage } = await import("@/lib/report-image");
+  return {
+    png: await toPng(await renderReportsImage(reports, environment)),
+    filename: stamp("hlasenia"),
+    label: "hlásenia",
+  };
 }
 
 /** Mapa bleskov a búrkových buniek – identická s exportom na /blesky. */
@@ -111,22 +107,21 @@ export async function renderLightningPng(
   origin: string,
   input: { cells: StormCell[]; strikes: StrikePoint[] },
 ): Promise<RenderedPng> {
-  await installCanvasEnv(origin);
-  try {
-    const { renderLightningImage } = await import("@/lib/lightning-image");
-    return {
-      png: await toPng(
-        await renderLightningImage({
+  const environment = await createServerCanvasEnvironment(origin);
+  const { renderLightningImage } = await import("@/lib/lightning-image");
+  return {
+    png: await toPng(
+      await renderLightningImage(
+        {
           cells: input.cells,
           strikes: input.strikes,
           windowMinutes: LIGHTNING_WINDOW_MIN,
-        }),
+        },
+        environment,
       ),
-      filename: stamp("blesky"),
-      label: "blesky",
-    };
-  } finally {
-    uninstallCanvasEnv();
-  }
+    ),
+    filename: stamp("blesky"),
+    label: "blesky",
+  };
 }
 

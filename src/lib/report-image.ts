@@ -13,6 +13,14 @@ export const IMG_W = W;
 export const IMG_H = H;
 export const IMG_SCALE = SCALE;
 
+export type ImageRenderEnvironment = {
+  createCanvas: () => HTMLCanvasElement;
+  loadImage: (src: string) => Promise<HTMLImageElement | null>;
+  fetch: (input: string) => Promise<Response>;
+  exportScale?: number;
+  skipDataUrl?: boolean;
+};
+
 export const PALETTE = {
   bg: "#070b14",
   bgMid: "#0b1220",
@@ -38,7 +46,11 @@ export function normalize(s: string): string {
     .trim();
 }
 
-export function loadImage(src: string): Promise<HTMLImageElement | null> {
+export function loadImage(
+  src: string,
+  environment?: ImageRenderEnvironment,
+): Promise<HTMLImageElement | null> {
+  if (environment) return environment.loadImage(src);
   return new Promise((resolve) => {
     const img = new Image();
     img.crossOrigin = "anonymous";
@@ -139,14 +151,13 @@ export function drawWrapped(
 
 export type ReportImageResult = { dataUrl: string; blob: Blob };
 
-export function createCanvas(): {
+export function createCanvas(environment?: ImageRenderEnvironment): {
   canvas: HTMLCanvasElement;
   ctx: CanvasRenderingContext2D;
 } {
-  const serverScale = (globalThis as { __SWS_SOCIAL_EXPORT_SCALE__?: number })
-    .__SWS_SOCIAL_EXPORT_SCALE__;
+  const serverScale = environment?.exportScale;
   const scale = serverScale === 1 ? 1 : SCALE;
-  const canvas = document.createElement("canvas");
+  const canvas = environment?.createCanvas() ?? document.createElement("canvas");
   canvas.width = W * scale;
   canvas.height = H * scale;
   const ctx = canvas.getContext("2d");
@@ -155,21 +166,30 @@ export function createCanvas(): {
   return { canvas, ctx };
 }
 
-export async function drawAtmosphericBackground(ctx: CanvasRenderingContext2D) {
-  await drawCloudScape(ctx, W, H);
+export async function drawAtmosphericBackground(
+  ctx: CanvasRenderingContext2D,
+  environment?: ImageRenderEnvironment,
+) {
+  await drawCloudScape(ctx, W, H, environment);
 }
 
-let cloudPhotoPromise: Promise<HTMLImageElement | null> | null = null;
-function loadCloudPhoto() {
-  cloudPhotoPromise ??= loadImage(cloudBg);
-  return cloudPhotoPromise;
+let browserCloudPhotoPromise: Promise<HTMLImageElement | null> | null = null;
+function loadCloudPhoto(environment?: ImageRenderEnvironment) {
+  if (environment) return loadImage(cloudBg, environment);
+  browserCloudPhotoPromise ??= loadImage(cloudBg);
+  return browserCloudPhotoPromise;
 }
 
 /**
  * Silueta oblakov: vrstvy prekrývajúcich sa kupovitých tvarov s mäkkým
  * presvetlením zhora. Kreslí sa deterministicky, aby export vyzeral vždy rovnako.
  */
-export async function drawCloudScape(ctx: CanvasRenderingContext2D, w: number, h: number) {
+export async function drawCloudScape(
+  ctx: CanvasRenderingContext2D,
+  w: number,
+  h: number,
+  environment?: ImageRenderEnvironment,
+) {
   const base = ctx.createLinearGradient(0, 0, 0, h);
   base.addColorStop(0, "#0d1626");
   base.addColorStop(0.35, "#0a1120");
@@ -178,7 +198,7 @@ export async function drawCloudScape(ctx: CanvasRenderingContext2D, w: number, h
   ctx.fillRect(0, 0, w, h);
 
   // reálna fotografia búrkových oblakov ako pozadie (cover fit)
-  const photo = await loadCloudPhoto();
+  const photo = await loadCloudPhoto(environment);
   if (photo) {
     const scale = Math.max(w / photo.width, h / photo.height);
     const dw = photo.width * scale;
@@ -551,13 +571,18 @@ export async function drawBaseMap(
 }
 
 /** Modernizovaný PNG prehľad hlásení. */
-export async function renderReportsImage(reports: Report[]): Promise<ReportImageResult> {
-  const { canvas, ctx } = createCanvas();
-  await drawAtmosphericBackground(ctx);
+export async function renderReportsImage(
+  reports: Report[],
+  environment?: ImageRenderEnvironment,
+): Promise<ReportImageResult> {
+  const { canvas, ctx } = createCanvas(environment);
+  await drawAtmosphericBackground(ctx, environment);
 
   const [logo, geoRes] = await Promise.all([
-    loadImage(logoAsset.url),
-    fetch("/data/sk-districts.geojson").then((r) => r.json() as Promise<FeatureCollection>),
+    loadImage(logoAsset.url, environment),
+    (environment?.fetch("/data/sk-districts.geojson") ?? fetch("/data/sk-districts.geojson")).then(
+      (r) => r.json() as Promise<FeatureCollection>,
+    ),
   ]);
 
   drawHeader(ctx, logo, "Prehľad aktuálnych hlásení");
@@ -795,8 +820,7 @@ export async function renderReportsImage(reports: Report[]): Promise<ReportImage
   const blob = await new Promise<Blob>((resolve, reject) => {
     canvas.toBlob((b) => (b ? resolve(b) : reject(new Error("Export zlyhal."))), "image/png");
   });
-  const skipDataUrl = (globalThis as { __SWS_SKIP_EXPORT_DATA_URL__?: boolean })
-    .__SWS_SKIP_EXPORT_DATA_URL__;
+  const skipDataUrl = environment?.skipDataUrl;
   return { dataUrl: skipDataUrl ? "" : canvas.toDataURL("image/png"), blob };
 }
 
