@@ -122,13 +122,13 @@ export const publishReportsFn = createServerFn({ method: "POST" })
     }
   });
 
-/** Náhľad grafiky hlásení bez odoslania na Facebook. */
+/** Náhľad hodinového príspevku (radar + text) bez odoslania na Facebook. */
 export const previewReportsImageFn = createServerFn({ method: "POST" })
   .middleware([requireSupabaseAuth])
   .handler(async () => {
     try {
-      const { renderReportsPreview } = await import("@/lib/reports-facebook.server");
-      const res = await renderReportsPreview(process.env["SITE_URL"] ?? "https://swsko.sk");
+      const { renderHourlyPreview } = await import("@/lib/hourly-facebook.server");
+      const res = await renderHourlyPreview(process.env["SITE_URL"] ?? "https://swsko.sk");
       let bin = "";
       for (let i = 0; i < res.png.length; i += 0x8000) {
         bin += String.fromCharCode(...res.png.subarray(i, i + 0x8000));
@@ -136,8 +136,9 @@ export const previewReportsImageFn = createServerFn({ method: "POST" })
       return {
         ok: true,
         dataUrl: `data:image/png;base64,${btoa(bin)}`,
-        okresy: res.okresy,
-        reports: res.reports,
+        caption: res.caption,
+        okresy: res.situation.reportOkresy.length,
+        reports: res.situation.stormOkresy.length,
       } as const;
     } catch (err) {
       return { ok: false, error: err instanceof Error ? err.message : "Neznáma chyba" } as const;
