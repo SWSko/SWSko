@@ -28,34 +28,30 @@ export type HourlyPostResult = {
   reason?: string;
 };
 
-function fmtDateTime(d: Date): string {
-  const date = d.toLocaleDateString("sk-SK", {
-    day: "numeric",
-    month: "numeric",
-    year: "numeric",
-    timeZone: "Europe/Bratislava",
-  });
-  const time = d.toLocaleTimeString("sk-SK", {
-    hour: "2-digit",
-    minute: "2-digit",
-    timeZone: "Europe/Bratislava",
-  });
-  return `${date}, ${time}`;
+function fmtParts(d: Date): { date: string; time: string } {
+  return {
+    date: d.toLocaleDateString("sk-SK", {
+      day: "numeric",
+      month: "numeric",
+      year: "numeric",
+      timeZone: "Europe/Bratislava",
+    }),
+    time: d.toLocaleTimeString("sk-SK", {
+      hour: "2-digit",
+      minute: "2-digit",
+      timeZone: "Europe/Bratislava",
+    }),
+  };
 }
 
-function listOkresy(list: string[], max = 4): string {
-  const shown = list.slice(0, max);
-  const rest = list.length - shown.length;
-  const joined =
-    shown.length > 1 ? `${shown.slice(0, -1).join(", ")} a ${shown[shown.length - 1]}` : shown[0]!;
-  return rest > 0 ? `${joined} a ďalších ${rest}` : joined;
-}
 
 export type HourlySituation = {
   /** okresy s hlásením za poslednú hodinu */
   reportOkresy: string[];
   /** dominantné javy podľa počtu okresov */
   javy: { jav: string; okresy: string[] }[];
+  /** javy podľa počtu hlásení */
+  javCounts: { jav: string; count: number }[];
   /** farba okresu podľa dominantného javu (pre mapu hlásení) */
   okresFill: Record<string, string>;
   /** okresy s búrkou (aspoň 3 výboje za 15 minút) */
@@ -90,6 +86,7 @@ export async function collectSituation(origin: string): Promise<HourlySituation>
   ]);
 
   const javMap = new Map<string, Set<string>>();
+  const javCountMap = new Map<string, number>();
   const reportOkresy = new Set<string>();
   const okresJav = new Map<string, string>();
   for (const r of reportsRes.data ?? []) {
@@ -99,6 +96,7 @@ export async function collectSituation(origin: string): Promise<HourlySituation>
     const set = javMap.get(r.typ_javu) ?? new Set<string>();
     set.add(okres);
     javMap.set(r.typ_javu, set);
+    javCountMap.set(r.typ_javu, (javCountMap.get(r.typ_javu) ?? 0) + 1);
   }
   const okresFill: Record<string, string> = {};
   for (const [okres, jav] of okresJav) okresFill[okres] = styleForJav(jav).color;
@@ -142,6 +140,9 @@ export async function collectSituation(origin: string): Promise<HourlySituation>
     javy: [...javMap.entries()]
       .map(([jav, set]) => ({ jav, okresy: [...set] }))
       .sort((a, b) => b.okresy.length - a.okresy.length),
+    javCounts: [...javCountMap.entries()]
+      .map(([jav, count]) => ({ jav, count }))
+      .sort((a, b) => b.count - a.count),
     okresFill,
     stormOkresy,
     strikes,
@@ -150,47 +151,49 @@ export async function collectSituation(origin: string): Promise<HourlySituation>
 
 }
 
-/** Zostaví text príspevku — nadpis, čas a najviac dve vety o nebezpečenstvách. */
+
+/** Zostaví text príspevku — dátum, čas a krátke odstavce o situácii. */
 export function buildCaption(s: HourlySituation, now = new Date()): string {
-  const sentences: string[] = [];
+  const { date, time } = fmtParts(now);
+  const blocks: string[] = [`📅 ${date}`, `🕐 ${time}`];
 
   if (s.stormOkresy.length) {
-    sentences.push(
-      s.stormOkresy.length === 1
-        ? `Búrka zasahuje okres ${s.stormOkresy[0]}.`
-        : `Búrky zasahujú okresy ${listOkresy(s.stormOkresy)}.`,
-    );
+    blocks.push(`⛈️ Najaktívnejšie búrky sú v okresoch ${joinSk(s.stormOkresy.slice(0, 5))}.`);
   }
 
   if (s.windOkresy.length) {
-    const top = s.windOkresy[0]!;
-    sentences.push(
-      `Silný vietor s nárazmi do ${top.kmh} km/h evidujeme v okrese ${top.okres}` +
-        (s.windOkresy.length > 1 ? ` a v ďalších ${s.windOkresy.length - 1} okresoch.` : "."),
-    );
+    const wind = s.windOkresy
+      .slice(0, 3)
+      .map((w) => `${w.okres} ${w.kmh} km/h`)
+      .join(", ");
+    blocks.push(`💨 Najsilnejšie nárazy vetra: ${wind}.`);
   }
 
-  if (sentences.length < 2 && s.reportOkresy.length >= MIN_OKRESY) {
-    const jav = s.javy[0];
-    const detail =
-      jav && jav.okresy.length <= 4
-        ? `, ide najmä o jav „${jav.jav}“ (${listOkresy(jav.okresy)})`
-        : jav
-          ? `, najčastejšie hláseným javom je „${jav.jav}“ (${jav.okresy.length} okresov)`
-          : "";
-    sentences.push(
-      `Za poslednú hodinu máme hlásenia zo ${s.reportOkresy.length} okresov${detail}.`,
-    );
+  if (s.javCounts.length) {
+    const list = s.javCounts
+      .slice(0, 4)
+      .map((j) => `${j.jav} ${j.count} ${plural(j.count)}`)
+      .join(", ");
+    blocks.push(`📣 Najčastejšie hlásenia: ${list}. Viac informácií v našich mapách.`);
   }
 
-  if (!sentences.length) {
-    sentences.push("Momentálne neevidujeme výraznejšie nebezpečné javy, situácia je pokojná.");
-  }
+  blocks.push("✍️ SWS");
+  blocks.push("Zdroje: www.swsko.sk, SHMÚ");
 
-  return (
-    `Aktuálna situácia na našom území\n${fmtDateTime(now)}\n\n` + sentences.slice(0, 2).join(" ")
-  );
+  return blocks.join("\n\n");
 }
+
+function plural(n: number): string {
+  if (n === 1) return "hlásenie";
+  if (n >= 2 && n <= 4) return "hlásenia";
+  return "hlásení";
+}
+
+function joinSk(list: string[]): string {
+  if (list.length <= 1) return list[0] ?? "";
+  return `${list.slice(0, -1).join(", ")} a ${list[list.length - 1]}`;
+}
+
 
 export type HourlyPhoto = { png: Uint8Array; filename: string; label: string };
 
