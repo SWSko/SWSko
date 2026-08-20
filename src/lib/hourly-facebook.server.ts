@@ -67,7 +67,7 @@ export type HourlySituation = {
 };
 
 /** Zozbiera aktuálnu situáciu — hlásenia, búrky, vietor. */
-export async function collectSituation(origin: string): Promise<HourlySituation> {
+export async function collectSituation(_origin?: string): Promise<HourlySituation> {
   const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
   const since = new Date(Date.now() - REPORTS_WINDOW_MIN * 60_000).toISOString();
   const strikesSince = new Date(Date.now() - LIGHTNING_WINDOW_MS).toISOString();
