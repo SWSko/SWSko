@@ -172,7 +172,7 @@ export async function buildHereNow(
   let radarOutage = false;
   if (grid) {
     const levels = erodeLevels(grid.levels, grid.cols, grid.rows);
-    let best: { km: number; lat: number; lon: number; level: number } | null = null;
+    const best = { current: null as { km: number; lat: number; lon: number; level: number } | null };
 
     forEachCluster(levels, grid.cols, grid.rows, (members) => {
       let latSum = 0;
@@ -199,7 +199,9 @@ export async function buildHereNow(
         const cellLon = grid.lonOf(cx);
         const km = distKm(lat, lon, cellLat, cellLon);
         const cellLevel = levels[idx];
-        if (!best || km < best.km) best = { km, lat: cellLat, lon: cellLon, level: cellLevel };
+        if (!best.current || km < best.current.km) {
+          best.current = { km, lat: cellLat, lon: cellLon, level: cellLevel };
+        }
       }
     });
 
