@@ -178,7 +178,7 @@ export function buildCaption(s: HourlySituation, now = new Date()): string {
   }
 
   blocks.push("✍️ SWS");
-  blocks.push("Zdroje: www.swsko.sk, SHMÚ");
+  blocks.push("Zdroj: www.swsko.sk, SHMÚ");
 
   return blocks.join("\n\n");
 }
