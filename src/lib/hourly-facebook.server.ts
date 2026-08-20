@@ -50,6 +50,8 @@ function fmtParts(d: Date): { date: string; time: string } {
 export type HourlySituation = {
   /** okresy s hlásením za poslednú hodinu */
   reportOkresy: string[];
+  /** celkový počet hlásení za poslednú hodinu (ručné aj automatické) */
+  reportCount: number;
   /** dominantné javy podľa počtu okresov */
   javy: { jav: string; okresy: string[] }[];
   /** javy podľa počtu hlásení */
