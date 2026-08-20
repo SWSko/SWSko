@@ -15,6 +15,8 @@ import { styleForJav } from "@/lib/jav-style";
 const REPORTS_WINDOW_MIN = 60;
 /** od koľkých zasiahnutých okresov spomenieme hlásenia v texte */
 export const MIN_OKRESY = 5;
+/** minimálny počet hlásení (ručných aj automatických), inak sa nepubliku­je */
+export const MIN_REPORTS = 5;
 /** koľko výbojov v okrese považujeme za búrku */
 const STORM_MIN_STRIKES = 3;
 
