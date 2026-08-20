@@ -157,10 +157,14 @@ export function buildCaption(s: HourlySituation, now = new Date()): string {
 
   if (sentences.length < 2 && s.reportOkresy.length >= MIN_OKRESY) {
     const jav = s.javy[0];
+    const detail =
+      jav && jav.okresy.length <= 4
+        ? `, ide najmä o jav „${jav.jav}“ (${listOkresy(jav.okresy)})`
+        : jav
+          ? `, najčastejšie hláseným javom je „${jav.jav}“ (${jav.okresy.length} okresov)`
+          : "";
     sentences.push(
-      jav
-        ? `Za poslednú hodinu máme hlásenia z ${s.reportOkresy.length} okresov, najčastejšie ide o jav „${jav.jav}“ (${listOkresy(jav.okresy)}).`
-        : `Za poslednú hodinu máme hlásenia z ${s.reportOkresy.length} okresov.`,
+      `Za poslednú hodinu máme hlásenia zo ${s.reportOkresy.length} okresov${detail}.`,
     );
   }
 
