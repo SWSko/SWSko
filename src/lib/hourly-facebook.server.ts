@@ -143,9 +143,12 @@ export async function collectSituation(origin: string): Promise<HourlySituation>
     javy: [...javMap.entries()]
       .map(([jav, set]) => ({ jav, okresy: [...set] }))
       .sort((a, b) => b.okresy.length - a.okresy.length),
+    okresFill,
     stormOkresy,
+    strikes,
     windOkresy,
   };
+
 }
 
 /** Zostaví text príspevku — nadpis, čas a najviac dve vety o nebezpečenstvách. */
