@@ -115,11 +115,39 @@ export async function cutoutMapFromImage(
       components.push(component);
     }
     if (!components.length) return null;
-    const largestSize = components.reduce((m, c) => Math.max(m, c.length), 0);
-    const minSize = largestSize * 0.03;
+    const bbox = (c: number[]) => {
+      let x0 = w, y0 = h, x1 = -1, y1 = -1;
+      for (const i of c) {
+        const x = i % w;
+        const y = (i - x) / w;
+        if (x < x0) x0 = x;
+        if (x > x1) x1 = x;
+        if (y < y0) y0 = y;
+        if (y > y1) y1 = y;
+      }
+      return { x0, y0, x1, y1 };
+    };
+    // Najväčší objekt = telo mapy. K nemu pridáme len oddelené kúsky mapy,
+    // t. j. tie, ktoré ležia v jeho blízkosti (napr. východ za frontálnou
+    // čiarou). Logo, nadpis a legenda sú mimo — tie zahodíme.
+    let main = components[0];
+    for (const c of components) if (c.length > main.length) main = c;
+    const mb = bbox(main);
+    const padX = (mb.x1 - mb.x0 + 1) * 0.12;
+    const padY = (mb.y1 - mb.y0 + 1) * 0.12;
+    const minSize = main.length * 0.01;
     const keep = new Uint8Array(w * h);
     for (const c of components) {
-      if (c.length < minSize) continue;
+      if (c !== main) {
+        if (c.length < minSize) continue;
+        const b = bbox(c);
+        const near =
+          b.x0 <= mb.x1 + padX &&
+          b.x1 >= mb.x0 - padX &&
+          b.y0 <= mb.y1 + padY &&
+          b.y1 >= mb.y0 - padY;
+        if (!near) continue;
+      }
       for (const i of c) keep[i] = 1;
     }
     for (let i = 0; i < w * h; i++) {
