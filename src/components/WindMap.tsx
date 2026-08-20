@@ -10,6 +10,7 @@ import { Wind } from "lucide-react";
 import { listRecentGusts, type WindGust } from "@/lib/wind.functions";
 import { WIND_LEVELS, WIND_LEVEL_COLOR, toKmh, windLevel } from "@/lib/wind-constants";
 import WindImageExport from "@/components/WindImageExport";
+import { useIsMobile } from "@/hooks/use-mobile";
 
 function FitToBounds({ data }: { data: FeatureCollection }) {
   const map = useMap();
@@ -21,8 +22,10 @@ function FitToBounds({ data }: { data: FeatureCollection }) {
   return null;
 }
 
-function radiusFor(gustMs: number): number {
-  return 8 + Math.min(16, (gustMs - WIND_LEVELS.report + 2) * 1.4);
+function radiusFor(gustMs: number, isMobile: boolean): number {
+  const base = isMobile ? 4 : 6;
+  const max = isMobile ? 9 : 13;
+  return base + Math.min(max, (gustMs - WIND_LEVELS.report + 2) * 0.8);
 }
 
 /** Čas merania v miestnom čase, napr. „21:35“. */
@@ -34,6 +37,7 @@ function formatTime(iso: string): string {
 
 export default function WindMap() {
   const [geo, setGeo] = useState<FeatureCollection | null>(null);
+  const isMobile = useIsMobile();
   const fetchGusts = useServerFn(listRecentGusts);
 
   useEffect(() => {
@@ -101,7 +105,7 @@ export default function WindMap() {
                 <CircleMarker
                   key={g.id}
                   center={[g.lat, g.lon]}
-                  radius={radiusFor(g.gust)}
+                  radius={radiusFor(g.gust, !!isMobile)}
                   pathOptions={{ color, weight: 2, fillColor: color, fillOpacity: 0.35 }}
                 >
                   <Tooltip direction="top">
