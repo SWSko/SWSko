@@ -193,20 +193,56 @@ export function buildCaption(s: HourlySituation, now = new Date()): string {
   );
 }
 
-/** Vygeneruje obrázok a text bez odoslania (náhľad). */
+export type HourlyPhoto = { png: Uint8Array; filename: string; label: string };
+
+/** Vygeneruje sadu obrázkov — vždy radar a hlásenia, pri búrke aj blesky. */
+export async function renderHourlyPhotos(
+  origin: string,
+  situation: HourlySituation,
+): Promise<HourlyPhoto[]> {
+  const stamp = Date.now();
+  const tasks: Promise<HourlyPhoto>[] = [
+    renderRadarMapPng(origin, { radar: true }).then((r) => ({
+      png: r.png,
+      filename: `sws-radar-${stamp}.png`,
+      label: "radar",
+    })),
+    renderRadarMapPng(origin, { radar: false, okresFill: situation.okresFill }).then((r) => ({
+      png: r.png,
+      filename: `sws-hlasenia-${stamp}.png`,
+      label: "hlásenia",
+    })),
+  ];
+
+  if (situation.stormOkresy.length && situation.strikes.length) {
+    tasks.push(
+      renderRadarMapPng(origin, {
+        radar: true,
+        dots: situation.strikes.map((s) => ({ lat: s.lat, lon: s.lon, color: "#fde047", r: 3 })),
+      }).then((r) => ({
+        png: r.png,
+        filename: `sws-blesky-${stamp}.png`,
+        label: "blesky",
+      })),
+    );
+  }
+
+  return Promise.all(tasks);
+}
+
+/** Vygeneruje obrázky a text bez odoslania (náhľad). */
 export async function renderHourlyPreview(origin: string): Promise<{
   png: Uint8Array;
+  photos: HourlyPhoto[];
   caption: string;
   situation: HourlySituation;
 }> {
-  const [situation, radar] = await Promise.all([
-    collectSituation(origin),
-    renderRadarMapPng(origin),
-  ]);
-  return { png: radar.png, caption: buildCaption(situation), situation };
+  const situation = await collectSituation(origin);
+  const photos = await renderHourlyPhotos(origin, situation);
+  return { png: photos[0]!.png, photos, caption: buildCaption(situation), situation };
 }
 
-/** Uverejní hodinový príspevok s radarom na Facebook. */
+/** Uverejní hodinový príspevok (radar + hlásenia + prípadne blesky) na Facebook. */
 export async function publishHourlyToFacebook(options: {
   origin: string;
   force?: boolean;
@@ -215,15 +251,14 @@ export async function publishHourlyToFacebook(options: {
   const { pageId, pageAccessToken } = getFacebookCredentials();
   if (!pageId || !pageAccessToken) throw new Error("Facebook credentials nie sú nastavené.");
 
-  const { png, caption, situation } = await renderHourlyPreview(origin);
+  const { photos, caption, situation } = await renderHourlyPreview(origin);
   const site = origin.replace(/\/$/, "");
 
-  const result = await publishPhotoToFacebook({
+  const result = await publishMultiPhotoPost({
     pageId,
     pageAccessToken,
-    png,
-    caption,
-    filename: `sws-radar-${Date.now()}.png`,
+    photos: photos.map((p) => ({ png: p.png, filename: p.filename })),
+    message: caption,
   });
   if (!result.ok) throw new Error(`Facebook: ${result.error}`);
 
@@ -241,3 +276,4 @@ export async function publishHourlyToFacebook(options: {
     postId: result.postId,
   };
 }
+
