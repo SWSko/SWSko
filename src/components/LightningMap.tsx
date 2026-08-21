@@ -215,7 +215,10 @@ export default function LightningMap() {
   // búrkové bunky (zhluky výbojov) + odhad smeru pohybu
   const radarField = useRadarMotion(true);
   const cells = useMemo(() => {
-    const base = computeStormCells(recent);
+    const base = computeStormCells(recent.filter((s) => isNearSlovakia(s.lat, s.lon))).filter((c) =>
+      isNearSlovakia(c.center[0], c.center[1]),
+    );
+
     return base.map((cell) => {
       const motion = radarField ? radarMotionAt(radarField, cell.center[0], cell.center[1]) : null;
       return {
