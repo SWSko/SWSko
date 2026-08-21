@@ -145,7 +145,26 @@ export async function collectSituation(_origin?: string): Promise<HourlySituatio
       .map(([okres, ms]) => ({ okres, kmh: toKmh(ms) }));
   }
 
+  // oblasti so zrážkami podľa hlásení dažďa (ručných aj automatických)
+  const rainOkresy = new Set<string>();
+  for (const r of reportsRes.data ?? []) {
+    if (RAIN_JAVY.includes(r.typ_javu) && r.okres) rainOkresy.add(r.okres);
+  }
+  const precipRegions = regionsForOkresy([...rainOkresy]);
+
+  // aktuálne teplotné extrémy zo staníc SHMÚ
+  let tempMax: { name: string; temp: number } | null = null;
+  let tempMin: { name: string; temp: number } | null = null;
+  for (const r of readings) {
+    if (typeof r.temp !== "number") continue;
+    if (!tempMax || r.temp > tempMax.temp) tempMax = { name: r.name, temp: r.temp };
+    if (!tempMin || r.temp < tempMin.temp) tempMin = { name: r.name, temp: r.temp };
+  }
+
   return {
+    precipRegions,
+    tempMax,
+    tempMin,
     reportOkresy: [...reportOkresy],
     reportCount: reportsRes.data?.length ?? 0,
     javy: [...javMap.entries()]
