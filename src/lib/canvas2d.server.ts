@@ -1068,6 +1068,8 @@ export async function createServerCanvasEnvironment(origin: string) {
   await preloadCanvasFonts();
   const base = origin.replace(/\/$/, "");
   const resolve = (input: string) => (input.startsWith("/") ? base + input : input);
+  const fetchWithTimeout = (input: string) =>
+    fetch(resolve(input), { signal: AbortSignal.timeout(12_000) });
   return {
     createCanvas: () => new ServerCanvas() as unknown as HTMLCanvasElement,
     loadImage: (src: string) =>
@@ -1077,7 +1079,7 @@ export async function createServerCanvasEnvironment(origin: string) {
         image.onerror = () => resolveImage(null);
         image.src = resolve(src);
       }),
-    fetch: (input: string) => fetch(resolve(input)),
+    fetch: fetchWithTimeout,
     exportScale: 1,
     skipDataUrl: true,
   };
