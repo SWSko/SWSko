@@ -42,8 +42,15 @@ async function listMinuteFiles(folder: string): Promise<string[]> {
  * Snímky v histórii staníc sú len 10-minútové, preto skutočné špičky často unikli.
  */
 async function fetchShmuDayGusts(day: string): Promise<Map<number, { gust: number; time: string }>> {
-  const folder = day.replaceAll("-", "");
-  const files = await listMinuteFiles(folder);
+  // SHMÚ archivuje priečinky podľa SEČ, lokálny deň (SELČ) preto presahuje do
+  // susedných priečinkov — načítame predchádzajúci aj nasledujúci deň a merania
+  // prefiltrujeme podľa skutočného lokálneho dňa.
+  const dayMs = Date.parse(`${day}T12:00:00Z`);
+  const folders = [-1, 0, 1].map((off) =>
+    localDayKey(new Date(dayMs + off * 86_400_000)).replaceAll("-", ""),
+  );
+  const lists = await Promise.all(folders.map((f) => listMinuteFiles(f)));
+  const files = folders.flatMap((folder, i) => lists[i]!.map((f) => `${folder}/${f}`));
   const best = new Map<number, { gust: number; time: string }>();
   if (!files.length) return best;
 
@@ -53,7 +60,7 @@ async function fetchShmuDayGusts(day: string): Promise<Map<number, { gust: numbe
     for (;;) {
       const i = index++;
       if (i >= files.length) return;
-      const res = await shmuFetch(`/${folder}/${files[i]}`);
+      const res = await shmuFetch(`/${files[i]}`);
       if (!res) continue;
       let payload: {
         data?: Array<{ ind_kli?: number; minuta?: string; vie_max_rych?: number | null }>;
@@ -70,7 +77,9 @@ async function fetchShmuDayGusts(day: string): Promise<Map<number, { gust: numbe
         const prev = best.get(r.ind_kli);
         if (prev && prev.gust >= gust) continue;
         // SHMÚ uvádza čas v SEČ (UTC+1) po celý rok
-        best.set(r.ind_kli, { gust, time: new Date(`${r.minuta}+01:00`).toISOString() });
+        const at = new Date(`${r.minuta}+01:00`);
+        if (Number.isNaN(at.getTime()) || localDayKey(at) !== day) continue;
+        best.set(r.ind_kli, { gust, time: at.toISOString() });
       }
     }
   };
