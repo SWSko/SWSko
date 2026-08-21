@@ -46,6 +46,17 @@ export async function runJob(
   }
   const started = Date.now();
   const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
+  const { data: startedRun } = await supabaseAdmin
+    .from("job_runs")
+    .insert({
+      job,
+      ok: false,
+      detail: { status: "running" },
+      error: "Úloha sa spustila, ale zatiaľ sa nedokončila.",
+      duration_ms: 0,
+    })
+    .select("id")
+    .single();
   const log = async (
     client: SupabaseClient,
     ok: boolean,
@@ -53,13 +64,18 @@ export async function runJob(
     error: string | null,
   ) => {
     try {
-      await client.from("job_runs").insert({
+      const values = {
         job,
         ok,
         detail,
         error,
         duration_ms: Date.now() - started,
-      });
+      };
+      if (startedRun?.id) {
+        await client.from("job_runs").update(values).eq("id", startedRun.id);
+      } else {
+        await client.from("job_runs").insert(values);
+      }
     } catch {
       // logovanie nesmie zhodiť samotnú úlohu
     }
@@ -71,6 +87,7 @@ export async function runJob(
     const quiet =
       result["quiet"] === true || result["reason"] === "not-scheduled-hour";
     if (!quiet) await log(supabaseAdmin, true, result, null);
+    else if (startedRun?.id) await supabaseAdmin.from("job_runs").delete().eq("id", startedRun.id);
     return Response.json({ ok: true, ...result });
   } catch (error) {
     const message = error instanceof Error ? error.message : String(error);
