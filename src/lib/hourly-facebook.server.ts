@@ -81,7 +81,7 @@ export async function collectSituation(_origin?: string): Promise<HourlySituatio
   const since = new Date(Date.now() - REPORTS_WINDOW_MIN * 60_000).toISOString();
   const strikesSince = new Date(Date.now() - LIGHTNING_WINDOW_MS).toISOString();
 
-  const [reportsRes, strikesRes, gusts] = await Promise.all([
+  const [reportsRes, strikesRes, gusts, readings] = await Promise.all([
     supabaseAdmin
       .from("reports")
       .select("typ_javu, okres, created_at")
