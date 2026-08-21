@@ -136,7 +136,9 @@ function Home() {
       <StaleDataNotice />
       <HereNow />
       <HomeMyWeather />
-      <HomeTemperatureMap />
+      <ClientOnly fallback={<SectionSkeleton tall />}>
+        <HomeTemperatureMap />
+      </ClientOnly>
       <ClientOnly fallback={<SectionSkeleton tall />}>
         <Suspense fallback={<SectionSkeleton tall />}>
           <HomeReportsMap />

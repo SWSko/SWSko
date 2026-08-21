@@ -278,15 +278,9 @@ async function renderOne(
       filename: res.headers.get("x-filename") ?? `sws-${kind}.png`,
       label: res.headers.get("x-label") ?? kind,
     };
-  } catch {
-    const render = await import("@/lib/social-render.server");
-    if (kind === "reports") {
-      return await render.renderReportsPng(origin, await render.loadRecentReports());
-    }
-    if (kind === "lightning") {
-      return await render.renderLightningPng(origin, await render.loadLightning(origin));
-    }
-    return await render.renderRadarPng(origin);
+  } catch (error) {
+    const message = error instanceof Error ? error.message : String(error);
+    throw new Error(`Generovanie obrázka „${kind}“ zlyhalo: ${message}`);
   }
 }
 
