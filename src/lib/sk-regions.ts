@@ -224,3 +224,34 @@ export function regionsForOkresy(okresy: string[]): string[] {
   return result;
 }
 
+
+/** Akuzatívne tvary oblastí pre spojenia typu „zasahujú Oravu“. */
+const REGION_ACCUSATIVE: Record<string, string> = {
+  Záhorie: "Záhorie",
+  "Podunajská nížina": "Podunajskú nížinu",
+  Považie: "Považie",
+  Ponitrie: "Ponitrie",
+  "horná Nitra": "hornú Nitru",
+  Kysuce: "Kysuce",
+  Orava: "Oravu",
+  Turiec: "Turiec",
+  Liptov: "Liptov",
+  Pohronie: "Pohronie",
+  Horehronie: "Horehronie",
+  "Tekov a Hont": "Tekov a Hont",
+  Novohrad: "Novohrad",
+  Gemer: "Gemer",
+  Spiš: "Spiš",
+  Šariš: "Šariš",
+  Zemplín: "Zemplín",
+  "Košická kotlina": "Košickú kotlinu",
+  "Bratislava a okolie": "Bratislavu a okolie",
+};
+
+/**
+ * Prevedie názov oblasti do akuzatívu („Orava“ → „Oravu“).
+ * Tvary so smerom („sever Zemplína“) ostávajú nezmenené — akuzatív je rovnaký.
+ */
+export function regionAccusative(label: string): string {
+  return REGION_ACCUSATIVE[label] ?? label;
+}
