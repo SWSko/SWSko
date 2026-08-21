@@ -4,6 +4,7 @@ import { useQuery } from "@tanstack/react-query";
 import { Flame, Snowflake } from "lucide-react";
 import { getSkObservations } from "@/lib/observations.functions";
 import type { StationReading } from "@/lib/station-types";
+import { isExcludedFromTemp } from "@/lib/shmu-stations";
 
 function Row({ r, rank }: { r: StationReading; rank: number }) {
   return (
@@ -28,7 +29,7 @@ export default function TopStations() {
   });
 
   const { hottest, coldest } = useMemo(() => {
-    const list = [...(data ?? [])].sort((a, b) => b.temp - a.temp);
+    const list = (data ?? []).filter((r) => !isExcludedFromTemp(r.name)).sort((a, b) => b.temp - a.temp);
     return { hottest: list.slice(0, 5), coldest: [...list].reverse().slice(0, 5) };
   }, [data]);
 
