@@ -310,16 +310,9 @@ export async function publishHourlyToFacebook(options: {
     }
   }
 
+  // Príspevok vychádza vždy — aj pri pokojnej situácii (radar + krátky text).
   const situation = await collectSituation(origin);
-  if (!force && situation.reportCount < MIN_REPORTS) {
-    return {
-      posted: false,
-      okresy: situation.reportOkresy.length,
-      storms: situation.stormOkresy.length,
-      windOkresy: situation.windOkresy.length,
-      reason: `Málo hlásení (${situation.reportCount} < ${MIN_REPORTS}) — príspevok sa nezverejňuje.`,
-    };
-  }
+
 
   const photos = await renderHourlyPhotos(origin, situation);
   const caption = buildCaption(situation);
