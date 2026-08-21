@@ -104,37 +104,79 @@ type PublishReportsResult =
   | { ok: true; postId: string; okresy: number; reports: number; windOkresy: number }
   | { ok: false; error: string; okresy: number; reports: number; windOkresy: number; reason?: string };
 
-/** Ručné spustenie: hodinový príspevok (radar + situácia) na Facebook. */
+/**
+ * Ručné spustenie: hodinový príspevok (radar + situácia) na Facebook.
+ *
+ * Volá presne ten istý hook ako cron (`/api/public/hooks/hourly-facebook`),
+ * takže sa beh zapíše do denníka úloh a správa sa identicky ako automatický.
+ */
 export const publishReportsFn = createServerFn({ method: "POST" })
   .middleware([requireSupabaseAuth])
   .handler(async (): Promise<PublishReportsResult> => {
+    const fail = (error: string, reason?: string): PublishReportsResult => ({
+      ok: false,
+      error,
+      okresy: 0,
+      reports: 0,
+      windOkresy: 0,
+      ...(reason ? { reason } : {}),
+    });
     try {
-      const { publishHourlyToFacebook } = await import("@/lib/hourly-facebook.server");
-      const res = await publishHourlyToFacebook({
-        origin: process.env["SITE_URL"] ?? "https://swsko.sk",
-        force: true,
+      const site = (process.env["SITE_URL"] ?? "https://swsko.sk").replace(/\/$/, "");
+      const { loadCronKey } = await import("@/lib/job-runs.server");
+      const key = await loadCronKey();
+      const response = await fetch(`${site}/api/public/hooks/hourly-facebook`, {
+        method: "POST",
+        headers: {
+          "content-type": "application/json",
+          ...(key ? { "x-cron-secret": key } : {}),
+        },
+        body: JSON.stringify({ force: true }),
       });
+      const text = await response.text();
+      let payload: {
+        ok?: boolean;
+        error?: string;
+        result?: {
+          posted?: boolean;
+          reason?: string;
+          postId?: string;
+          okresy?: number;
+          storms?: number;
+          windOkresy?: number;
+        };
+      };
+      try {
+        payload = JSON.parse(text) as typeof payload;
+      } catch {
+        return fail(`Server vrátil neplatnú odpoveď (HTTP ${response.status}).`);
+      }
+      if (!response.ok || payload.ok === false) {
+        return fail(payload.error ?? `Úloha zlyhala (HTTP ${response.status}).`);
+      }
+      const res = payload.result ?? {};
       if (!res.posted) {
         return {
           ok: false,
           error: `Príspevok nebol vytvorený: ${res.reason ?? "neznámy dôvod"}`,
-          okresy: res.okresy,
-          reports: res.storms,
-          windOkresy: res.windOkresy,
-          reason: res.reason,
+          okresy: res.okresy ?? 0,
+          reports: res.storms ?? 0,
+          windOkresy: res.windOkresy ?? 0,
+          ...(res.reason ? { reason: res.reason } : {}),
         };
       }
       return {
         ok: true,
         postId: res.postId!,
-        okresy: res.okresy,
-        reports: res.storms,
-        windOkresy: res.windOkresy,
+        okresy: res.okresy ?? 0,
+        reports: res.storms ?? 0,
+        windOkresy: res.windOkresy ?? 0,
       };
     } catch (err) {
-      return { ok: false, error: err instanceof Error ? err.message : "Neznáma chyba", okresy: 0, reports: 0, windOkresy: 0 };
+      return fail(err instanceof Error ? err.message : "Neznáma chyba");
     }
   });
+
 
 /** Náhľad hodinového príspevku (radar + text) bez odoslania na Facebook. */
 export const previewReportsImageFn = createServerFn({ method: "POST" })
