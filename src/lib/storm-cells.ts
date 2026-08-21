@@ -26,9 +26,24 @@ const CLUSTER_RADIUS_KM = 18;
 const BUFFER_KM = 4;
 const KM_PER_DEG_LAT = 111.32;
 
+/** Hranica SR + tesné okolie (~35 km) – do grafiky nechceme vzdialené búrky. */
+const SK_BOUNDS = { minLat: 47.73, maxLat: 49.61, minLon: 16.83, maxLon: 22.57 };
+const SK_MARGIN_DEG = 0.35;
+
+/** Je bod nad Slovenskom alebo tesne pri jeho hranici? */
+export function isNearSlovakia(lat: number, lon: number): boolean {
+  return (
+    lat >= SK_BOUNDS.minLat - SK_MARGIN_DEG &&
+    lat <= SK_BOUNDS.maxLat + SK_MARGIN_DEG &&
+    lon >= SK_BOUNDS.minLon - SK_MARGIN_DEG &&
+    lon <= SK_BOUNDS.maxLon + SK_MARGIN_DEG
+  );
+}
+
 function kmPerDegLon(lat: number): number {
   return KM_PER_DEG_LAT * Math.cos((lat * Math.PI) / 180);
 }
+
 
 export function distanceKm(a: StrikePoint, b: { lat: number; lon: number }): number {
   const dy = (a.lat - b.lat) * KM_PER_DEG_LAT;
