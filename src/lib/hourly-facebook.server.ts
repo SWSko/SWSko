@@ -10,6 +10,7 @@ import {
 import { LIGHTNING_WINDOW_MS } from "@/lib/lightning-constants";
 import { WIND_LEVELS, toKmh } from "@/lib/wind-constants";
 import { styleForJav } from "@/lib/jav-style";
+import { regionsForOkresy } from "@/lib/sk-regions";
 
 /** hlásenia sa počítajú za poslednú hodinu */
 const REPORTS_WINDOW_MIN = 60;
@@ -191,6 +192,17 @@ export function buildCaption(s: HourlySituation, now = new Date()): string {
     blocks.push(`⛈️ Najaktívnejšie búrky sú v okresoch ${joinSk(s.stormOkresy.slice(0, 5))}.`);
   }
 
+  if (s.precipRegions.length) {
+    blocks.push(`🌧️ Zrážky zasahujú: ${joinSk(s.precipRegions.slice(0, 5))}.`);
+  }
+
+  if (s.tempMax || s.tempMin) {
+    const parts: string[] = [];
+    if (s.tempMax) parts.push(`najteplejšie ${s.tempMax.name} ${fmtTemp(s.tempMax.temp)}`);
+    if (s.tempMin) parts.push(`najchladnejšie ${s.tempMin.name} ${fmtTemp(s.tempMin.temp)}`);
+    blocks.push(`🌡️ Teploty: ${parts.join(", ")}.`);
+  }
+
   if (s.windOkresy.length) {
     const wind = s.windOkresy
       .slice(0, 3)
@@ -211,6 +223,10 @@ export function buildCaption(s: HourlySituation, now = new Date()): string {
   blocks.push("Zdroj: www.swsko.sk, SHMÚ");
 
   return blocks.join("\n\n");
+}
+
+function fmtTemp(t: number): string {
+  return `${t.toFixed(1).replace(".", ",")} °C`;
 }
 
 function plural(n: number): string {
