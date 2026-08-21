@@ -200,13 +200,10 @@ export function buildCaption(s: HourlySituation, now = new Date()): string {
   }
 
   if (s.precipRegions.length) {
-    const list = s.precipRegions.slice(0, 5);
-    blocks.push(
-      list.length === 1
-        ? `🌧️ Zrážky zasahujú ${list[0]}.`
-        : `🌧️ Zrážky zasahujú: ${joinSk(list)}.`,
-    );
+    const list = s.precipRegions.slice(0, 5).map(regionAccusative);
+    blocks.push(`🌧️ Zrážky zasahujú ${joinSk(list)}.`);
   }
+
 
   if (s.tempMax || s.tempMin) {
     const parts: string[] = [];
