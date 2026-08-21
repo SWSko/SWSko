@@ -17,7 +17,7 @@ import { useLightning, type Strike } from "@/hooks/useLightning";
 import { listStrikeHistory } from "@/lib/lightning.functions";
 import { useQuery } from "@tanstack/react-query";
 import MapTimeline from "@/components/MapTimeline";
-import { computeStormCells, compassLabel, cellLabel, combineBearings } from "@/lib/storm-cells";
+import { computeStormCells, compassLabel, cellLabel, combineBearings, isNearSlovakia } from "@/lib/storm-cells";
 import { useRadarMotion } from "@/hooks/useRadarMotion";
 import { radarMotionAt } from "@/lib/radar-motion";
 import LightningImageExport from "@/components/LightningImageExport";

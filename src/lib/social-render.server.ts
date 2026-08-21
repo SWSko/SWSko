@@ -6,7 +6,7 @@
  * takže automatické príspevky vyzerajú identicky ako ručné exporty.
  */
 import { createServerCanvasEnvironment } from "@/lib/canvas2d.server";
-import { computeStormCells, cellLabel, type StormCell, type StrikePoint } from "@/lib/storm-cells";
+import { computeStormCells, cellLabel, isNearSlovakia, type StormCell, type StrikePoint } from "@/lib/storm-cells";
 import type { Report } from "@/lib/reports.functions";
 
 const REPORTS_WINDOW_MIN = 45;
