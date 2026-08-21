@@ -96,6 +96,9 @@ export async function collectSituation(_origin?: string): Promise<HourlySituatio
     import("@/lib/shmu-wind.server")
       .then((m) => m.fetchLatestGusts())
       .catch(() => []),
+    import("@/lib/shmu-current.server")
+      .then((m) => m.fetchShmuReadings())
+      .catch(() => []),
   ]);
 
   const javMap = new Map<string, Set<string>>();
