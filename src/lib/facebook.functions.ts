@@ -100,10 +100,14 @@ export const publishNightMinFn = createServerFn({ method: "POST" })
   }
 });
 
+type PublishReportsResult =
+  | { ok: true; postId: string; okresy: number; reports: number; windOkresy: number }
+  | { ok: false; error: string; okresy: number; reports: number; windOkresy: number; reason?: string };
+
 /** Ručné spustenie: hodinový príspevok (radar + situácia) na Facebook. */
 export const publishReportsFn = createServerFn({ method: "POST" })
   .middleware([requireSupabaseAuth])
-  .handler(async () => {
+  .handler(async (): Promise<PublishReportsResult> => {
     try {
       const { publishHourlyToFacebook } = await import("@/lib/hourly-facebook.server");
       const res = await publishHourlyToFacebook({
@@ -114,11 +118,21 @@ export const publishReportsFn = createServerFn({ method: "POST" })
         return {
           ok: false,
           error: `Príspevok nebol vytvorený: ${res.reason ?? "neznámy dôvod"}`,
-        } as const;
+          okresy: res.okresy,
+          reports: res.storms,
+          windOkresy: res.windOkresy,
+          reason: res.reason,
+        };
       }
-      return { ok: true, postId: res.postId!, okresy: res.okresy, reports: res.storms } as const;
+      return {
+        ok: true,
+        postId: res.postId!,
+        okresy: res.okresy,
+        reports: res.storms,
+        windOkresy: res.windOkresy,
+      };
     } catch (err) {
-      return { ok: false, error: err instanceof Error ? err.message : "Neznáma chyba" } as const;
+      return { ok: false, error: err instanceof Error ? err.message : "Neznáma chyba", okresy: 0, reports: 0, windOkresy: 0 };
     }
   });
 

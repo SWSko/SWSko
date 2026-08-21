@@ -2,7 +2,7 @@ import { createFileRoute } from "@tanstack/react-router";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { useServerFn } from "@tanstack/react-start";
 import { useState } from "react";
-import { Loader2, Send } from "lucide-react";
+import { Loader2, Send, AlertCircle, CheckCircle2 } from "lucide-react";
 import { toast } from "sonner";
 import { Button } from "@/components/ui/button";
 import { Switch } from "@/components/ui/switch";
@@ -33,6 +33,12 @@ function AdminFacebook() {
   const qc = useQueryClient();
   const [saving, setSaving] = useState(false);
   const [publishing, setPublishing] = useState(false);
+  const [lastResult, setLastResult] = useState<
+    | { type: "success"; message: string }
+    | { type: "info"; message: string }
+    | { type: "error"; message: string }
+    | null
+  >(null);
 
   const { data, isLoading } = useQuery({
     queryKey: ["fb-auto-enabled"],
@@ -56,12 +62,26 @@ function AdminFacebook() {
 
   async function publishNow() {
     setPublishing(true);
+    setLastResult(null);
     try {
       const res = await publish();
-      if (res.ok) toast.success("Príspevok bol zverejnený.");
-      else toast.error(res.error);
+      if (res.ok) {
+        setLastResult({
+          type: "success",
+          message: `Príspevok bol zverejnený. Hlásené okresy: ${res.okresy ?? 0}, búrky: ${res.reports ?? 0}, vietor: ${res.windOkresy ?? 0}.`,
+        });
+        toast.success("Príspevok bol zverejnený.");
+      } else {
+        setLastResult({
+          type: "info",
+          message: res.reason ?? res.error ?? "Príspevok nebol zverejnený.",
+        });
+        toast.error(res.error ?? res.reason ?? "Príspevok nebol zverejnený.");
+      }
     } catch (err) {
-      toast.error(err instanceof Error ? err.message : "Nepodarilo sa zverejniť príspevok.");
+      const message = err instanceof Error ? err.message : "Nepodarilo sa zverejniť príspevok.";
+      setLastResult({ type: "error", message });
+      toast.error(message);
     } finally {
       setPublishing(false);
     }
@@ -135,6 +155,25 @@ function AdminFacebook() {
           )}
           Zverejniť teraz
         </Button>
+
+        {lastResult && (
+          <div
+            className={`mt-4 flex items-start gap-3 rounded-lg border p-4 text-sm ${
+              lastResult.type === "success"
+                ? "border-green-500/30 bg-green-500/10 text-green-700"
+                : lastResult.type === "info"
+                  ? "border-yellow-500/30 bg-yellow-500/10 text-yellow-700"
+                  : "border-red-500/30 bg-red-500/10 text-red-700"
+            }`}
+          >
+            {lastResult.type === "success" ? (
+              <CheckCircle2 className="mt-0.5 h-4 w-4 shrink-0" />
+            ) : (
+              <AlertCircle className="mt-0.5 h-4 w-4 shrink-0" />
+            )}
+            <span>{lastResult.message}</span>
+          </div>
+        )}
       </div>
     </div>
   );
