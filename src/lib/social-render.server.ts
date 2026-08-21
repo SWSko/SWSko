@@ -9,6 +9,9 @@ import { computeStormCells, cellLabel, type StormCell, type StrikePoint } from "
 import type { Report } from "@/lib/reports.functions";
 
 const REPORTS_WINDOW_MIN = 45;
+/** okno pre blesky – rovnaké ako na mape bleskov */
+const LIGHTNING_WINDOW_MIN = 15;
+
 export type RenderedPng = { png: Uint8Array; filename: string; label: string };
 
 /** Hlásenia za posledných 45 minút (rovnaký výber ako na webe). */
