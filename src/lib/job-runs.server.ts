@@ -33,18 +33,16 @@ export async function cronSecretOk(request: Request): Promise<boolean> {
 }
 
 /**
- * Spustí automatickú úlohu a zapíše výsledok do tabuľky job_runs,
- * aby admin videl, kedy naposledy zbehla a či nezlyhala.
+ * Spustí úlohu a zapíše výsledok do tabuľky job_runs (bez overovania kľúča).
+ * Používa sa aj pri ručnom spustení z administrácie, aby beh prebehol
+ * priamo — bez ďalšieho HTTP skoku, ktorý úlohu predčasne ukončoval.
  */
-export async function runJob(
+export async function runJobLogged(
   job: string,
-  request: Request,
   fn: () => Promise<Record<string, unknown>>,
-): Promise<Response> {
-  if (!(await cronSecretOk(request))) {
-    return Response.json({ ok: false, error: "Unauthorized" }, { status: 401 });
-  }
+): Promise<{ ok: true; result: Record<string, unknown> } | { ok: false; error: string }> {
   const started = Date.now();
+
   const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
   const { data: startedRun } = await supabaseAdmin
     .from("job_runs")
