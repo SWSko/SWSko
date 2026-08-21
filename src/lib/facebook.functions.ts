@@ -122,21 +122,16 @@ export const publishReportsFn = createServerFn({ method: "POST" })
       ...(reason ? { reason } : {}),
     });
     try {
-      const site = (process.env["SITE_URL"] ?? "https://swsko.sk").replace(/\/$/, "");
-      const { loadCronKey } = await import("@/lib/job-runs.server");
-      const key = await loadCronKey();
-      const response = await fetch(`${site}/api/public/hooks/hourly-facebook`, {
-        method: "POST",
-        headers: {
-          "content-type": "application/json",
-          ...(key ? { "x-cron-secret": key } : {}),
-        },
-        body: JSON.stringify({ force: true }),
+      const { runJobLogged } = await import("@/lib/job-runs.server");
+      const outcome = await runJobLogged("hourly-facebook", async () => {
+        const { publishHourlyToFacebook } = await import("@/lib/hourly-facebook.server");
+        return await publishHourlyToFacebook({
+          origin: process.env["SITE_URL"] ?? "https://swsko.sk",
+          force: true,
+        });
       });
-      const text = await response.text();
-      let payload: {
-        ok?: boolean;
-        error?: string;
+      if (!outcome.ok) return fail(outcome.error);
+      const res = outcome.result as {
         posted?: boolean;
         reason?: string;
         postId?: string;
@@ -144,15 +139,6 @@ export const publishReportsFn = createServerFn({ method: "POST" })
         storms?: number;
         windOkresy?: number;
       };
-      try {
-        payload = JSON.parse(text) as typeof payload;
-      } catch {
-        return fail(`Server vrátil neplatnú odpoveď (HTTP ${response.status}).`);
-      }
-      if (!response.ok || payload.ok === false) {
-        return fail(payload.error ?? `Úloha zlyhala (HTTP ${response.status}).`);
-      }
-      const res = payload;
       if (!res.posted) {
         return {
           ok: false,
@@ -173,6 +159,7 @@ export const publishReportsFn = createServerFn({ method: "POST" })
     } catch (err) {
       return fail(err instanceof Error ? err.message : "Neznáma chyba");
     }
+
   });
 
 

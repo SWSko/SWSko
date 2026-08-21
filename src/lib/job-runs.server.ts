@@ -33,18 +33,16 @@ export async function cronSecretOk(request: Request): Promise<boolean> {
 }
 
 /**
- * Spustí automatickú úlohu a zapíše výsledok do tabuľky job_runs,
- * aby admin videl, kedy naposledy zbehla a či nezlyhala.
+ * Spustí úlohu a zapíše výsledok do tabuľky job_runs (bez overovania kľúča).
+ * Používa sa aj pri ručnom spustení z administrácie, aby beh prebehol
+ * priamo — bez ďalšieho HTTP skoku, ktorý úlohu predčasne ukončoval.
  */
-export async function runJob(
+export async function runJobLogged(
   job: string,
-  request: Request,
   fn: () => Promise<Record<string, unknown>>,
-): Promise<Response> {
-  if (!(await cronSecretOk(request))) {
-    return Response.json({ ok: false, error: "Unauthorized" }, { status: 401 });
-  }
+): Promise<{ ok: true; result: Record<string, unknown> } | { ok: false; error: string }> {
   const started = Date.now();
+
   const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
   const { data: startedRun } = await supabaseAdmin
     .from("job_runs")
@@ -88,10 +86,28 @@ export async function runJob(
       result["quiet"] === true || result["reason"] === "not-scheduled-hour";
     if (!quiet) await log(supabaseAdmin, true, result, null);
     else if (startedRun?.id) await supabaseAdmin.from("job_runs").delete().eq("id", startedRun.id);
-    return Response.json({ ok: true, ...result });
+    return { ok: true, result };
   } catch (error) {
     const message = error instanceof Error ? error.message : String(error);
     await log(supabaseAdmin, false, null, message);
-    return Response.json({ ok: false, error: message }, { status: 500 });
+    return { ok: false, error: message };
   }
 }
+
+/**
+ * Spustí automatickú úlohu z plánovača — overí tajný kľúč a zapíše výsledok
+ * do denníka úloh.
+ */
+export async function runJob(
+  job: string,
+  request: Request,
+  fn: () => Promise<Record<string, unknown>>,
+): Promise<Response> {
+  if (!(await cronSecretOk(request))) {
+    return Response.json({ ok: false, error: "Unauthorized" }, { status: 401 });
+  }
+  const outcome = await runJobLogged(job, fn);
+  if (!outcome.ok) return Response.json({ ok: false, error: outcome.error }, { status: 500 });
+  return Response.json({ ok: true, ...outcome.result });
+}
+
