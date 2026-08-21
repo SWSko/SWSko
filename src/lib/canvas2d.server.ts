@@ -1071,7 +1071,7 @@ export async function createServerCanvasEnvironment(origin: string) {
   const base = origin.replace(/\/$/, "");
   const resolve = (input: string) => (input.startsWith("/") ? base + input : input);
   const fetchWithTimeout = (input: string) =>
-    fetch(resolve(input), { signal: AbortSignal.timeout(12_000) });
+    fetch(resolve(input), { signal: AbortSignal.timeout(6_000) });
   return {
     createCanvas: () => new ServerCanvas() as unknown as HTMLCanvasElement,
     loadImage: (src: string) =>
