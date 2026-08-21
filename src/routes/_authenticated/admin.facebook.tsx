@@ -145,8 +145,8 @@ function AdminFacebook() {
       <div className="mt-4 rounded-xl border border-border/60 bg-card/50 p-5">
         <div className="text-base font-semibold">Ručné zverejnenie</div>
         <p className="mt-1 text-sm text-muted-foreground">
-          Okamžite pošle aktuálny príspevok (radar, hlásenia, prípadne blesky) bez ohľadu na
-          prepínač.
+          Okamžite odošle aktuálny príspevok (radar, hlásenia, prípadne blesky) bez ohľadu na
+          prepínač. Príspevok sa zverejní len pri aspoň 5 hlásených javoch.
         </p>
         <Button className="mt-3" onClick={() => void publishNow()} disabled={publishing}>
           {publishing ? (
