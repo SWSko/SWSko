@@ -3,7 +3,7 @@ import type { SupabaseClient } from "@supabase/supabase-js";
 let cachedKey: { value: string; at: number } | null = null;
 
 /** Načíta tajný kľúč plánovača z databázy (s krátkou pamäťou). */
-async function loadCronKey(): Promise<string | null> {
+export async function loadCronKey(): Promise<string | null> {
   if (cachedKey && Date.now() - cachedKey.at < 5 * 60_000) return cachedKey.value;
   const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
   const { data } = await supabaseAdmin
@@ -20,7 +20,7 @@ async function loadCronKey(): Promise<string | null> {
  * Overí, či požiadavka prišla od nášho plánovača (pg_cron) — porovnáva
  * tajný kľúč v hlavičke `x-cron-secret` v konštantnom čase.
  */
-async function cronSecretOk(request: Request): Promise<boolean> {
+export async function cronSecretOk(request: Request): Promise<boolean> {
   const expected = await loadCronKey();
   if (!expected) return true; // kľúč zatiaľ nenastavený — nespôsobíme výpadok úloh
   const provided = request.headers.get("x-cron-secret") ?? "";
