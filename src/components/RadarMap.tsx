@@ -47,6 +47,10 @@ export default function RadarMap() {
   const [source, setSource] = useState<RadarSource>("shmu");
   const [shmuFrames, setShmuFrames] = useState<ShmuFrame[]>([]);
   const [shmuIndex, setShmuIndex] = useState(0);
+  // po načítaní zoznamu krátko počkáme, kým sa stiahne najnovší snímok,
+  // a až potom pripojíme historické snímky (paralelne sa nesťahujú všetky)
+  const [historyReady, setHistoryReady] = useState(false);
+
 
   // radarová mozaika SHMÚ (opendata) – presnejšia nad územím SR
   useEffect(() => {
@@ -63,6 +67,11 @@ export default function RadarMap() {
           }
           setShmuFrames(list);
           setShmuIndex(list.length - 1);
+          // história až po krátkej pauze, nech server najprv doručí najnovší snímok
+          window.setTimeout(() => {
+            if (!cancelled) setHistoryReady(true);
+          }, 1200);
+
         })
         .catch(() => {
           if (!cancelled) setSource("rainviewer");
@@ -115,7 +124,9 @@ export default function RadarMap() {
 
   useEffect(() => {
     const count = source === "shmu" ? shmuFrames.length : frames.length;
+    if (source === "shmu" && !historyReady) return; // čakáme na históriu
     if (!playing || count === 0) return;
+
     timerRef.current = window.setInterval(() => {
       if (source === "shmu") setShmuIndex((i) => (i + 1) % count);
       else setIndex((i) => (i + 1) % count);
@@ -123,7 +134,7 @@ export default function RadarMap() {
     return () => {
       if (timerRef.current) window.clearInterval(timerRef.current);
     };
-  }, [playing, frames.length, shmuFrames.length, source]);
+  }, [playing, frames.length, shmuFrames.length, source, historyReady]);
 
   const current = frames[index];
   const label = useMemo(() => {
@@ -181,18 +192,26 @@ export default function RadarMap() {
           />
         )}
         {source === "shmu" &&
-          shmuFrames.map((f, i) => (
-            <ImageOverlay
-              key={f.file}
-              url={`/api/public/radar/shmu/image?f=${encodeURIComponent(f.file)}`}
-              bounds={[
-                [46.04688049237037, 13.6],
-                [50.7, 23.804495372410756],
-              ]}
-              opacity={i === shmuIndex ? 0.8 : 0}
-              zIndex={400 + i}
-            />
-          ))}
+          shmuFrames
+            // najskôr len najnovší snímok – história sa dotiahne až potom,
+            // aby prvé zobrazenie nečakalo na dekódovanie piatich snímkov
+            .filter((_, i) => historyReady || i === shmuFrames.length - 1)
+            .map((f) => {
+              const i = shmuFrames.indexOf(f);
+              return (
+                <ImageOverlay
+                  key={f.file}
+                  url={`/api/public/radar/shmu/image?f=${encodeURIComponent(f.file)}`}
+                  bounds={[
+                    [46.04688049237037, 13.6],
+                    [50.7, 23.804495372410756],
+                  ]}
+                  opacity={i === shmuIndex ? 0.8 : 0}
+                  zIndex={400 + i}
+                />
+              );
+            })}
+
         {source === "rainviewer" && host && (
           <LayerGroup>
             {frames.map((f, i) => (
