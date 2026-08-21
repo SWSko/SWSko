@@ -1,5 +1,5 @@
 import { createServerSupabaseClient } from "@/lib/supabase-helpers";
-import { SHMU_STATION_MAP, isExcludedFromNightMin } from "@/lib/shmu-stations";
+import { SHMU_STATION_MAP, isExcludedFromNightMin, isExcludedFromTemp } from "@/lib/shmu-stations";
 
 const TZ = "Europe/Bratislava";
 
@@ -109,6 +109,7 @@ export async function computeTempWindowExtremes(
       const id = String(r.station_id);
       // Revúca a spol. merajú len denné maximá – do nočných miním nepatria
       if (mode === "night" && isExcludedFromNightMin(id, r.station_name as string | null)) continue;
+      if (isExcludedFromTemp(r.station_name as string | null)) continue;
       const ts = new Date(r.measured_at as string).getTime();
       const s = span.get(id);
       if (!s) span.set(id, { first: ts, last: ts });
