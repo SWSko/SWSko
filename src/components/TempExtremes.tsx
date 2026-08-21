@@ -3,6 +3,7 @@ import { useServerFn } from "@tanstack/react-start";
 import { useQuery } from "@tanstack/react-query";
 import { ArrowDown, ArrowUp } from "lucide-react";
 import { getSkDailyExtremes, getSkObservations } from "@/lib/observations.functions";
+import { isExcludedFromTemp } from "@/lib/shmu-stations";
 
 function hhmm(iso: string): string {
   return new Date(iso).toLocaleTimeString("sk-SK", {
@@ -39,7 +40,7 @@ export default function TempExtremes() {
   useEffect(() => setMounted(true), []);
 
   const readings = data ?? [];
-  const sorted = [...readings].sort((a, b) => b.temp - a.temp);
+  const sorted = readings.filter((r) => !isExcludedFromTemp(r.name)).sort((a, b) => b.temp - a.temp);
   const max = sorted[0];
   const min = sorted[sorted.length - 1];
   const obsTime = max && mounted ? new Date(max.obsTime) : null;

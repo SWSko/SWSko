@@ -156,8 +156,10 @@ export async function collectSituation(_origin?: string): Promise<HourlySituatio
   // aktuálne teplotné extrémy zo staníc SHMÚ
   let tempMax: { name: string; temp: number } | null = null;
   let tempMin: { name: string; temp: number } | null = null;
+  const { isExcludedFromTemp } = await import("@/lib/shmu-stations");
   for (const r of readings) {
     if (typeof r.temp !== "number") continue;
+    if (isExcludedFromTemp(r.name)) continue;
     if (!tempMax || r.temp > tempMax.temp) tempMax = { name: r.name, temp: r.temp };
     if (!tempMin || r.temp < tempMin.temp) tempMin = { name: r.name, temp: r.temp };
   }

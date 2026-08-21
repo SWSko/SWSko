@@ -141,3 +141,20 @@ export function isExcludedFromNightMin(stationId?: number | string | null, stati
   if (stationName && NIGHT_MIN_EXCLUDED_NAMES.has(stationName.trim())) return true;
   return false;
 }
+
+/**
+ * Vysokohorské stanice vylúčené zo všetkých teplotných prehľadov a textov
+ * (zostávajú v databáze, používajú sa napr. pri vetre).
+ */
+const TEMP_EXCLUDED_NAMES = new Set([
+  "Lomnický Štít",
+  "Chopok",
+  "Skalnaté Pleso",
+  "Tatranská Javorina",
+  "Štrbské Pleso",
+]);
+
+/** True, ak sa stanica nemá zobrazovať v teplotných prehľadoch a extrémoch. */
+export function isExcludedFromTemp(stationName?: string | null): boolean {
+  return !!stationName && TEMP_EXCLUDED_NAMES.has(stationName.trim());
+}

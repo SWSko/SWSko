@@ -1,5 +1,5 @@
 import type { SupabaseClient } from "@supabase/supabase-js";
-import { SHMU_STATION_MAP, isPlausibleTemp } from "@/lib/shmu-stations";
+import { SHMU_STATION_MAP, isExcludedFromTemp, isPlausibleTemp } from "@/lib/shmu-stations";
 
 const SHMU_HOSTS = ["https://opendata.shmu.sk", "http://opendata.shmu.sk"];
 const SHMU_PATH = "/meteorology/climate/now/data";
@@ -96,6 +96,7 @@ export async function updateDailyExtremes(
         const station = SHMU_STATION_MAP[r.ind_kli];
         if (!station) continue;
         if (!isPlausibleTemp(r.t, station.name)) continue;
+        if (isExcludedFromTemp(station.name)) continue;
         // SHMÚ uvádza čas v SEČ (UTC+1) po celý rok
         const entry: Extreme = { name: station.name, temp: r.t, time: `${r.minuta}+01:00` };
         // archív niekedy obsahuje aj merania z predchádzajúceho dňa — tie ignorujeme
