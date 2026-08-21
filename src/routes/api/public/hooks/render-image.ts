@@ -32,7 +32,20 @@ export const Route = createFileRoute("/api/public/hooks/render-image")({
           } else if (kind === "lightning") {
             out = await render.renderLightningPng(origin, await render.loadLightning(origin));
           } else if (kind === "radar") {
-            out = await render.renderRadarPng(origin);
+            try {
+              out = await render.renderRadarPng(origin);
+            } catch (radarError) {
+              console.warn("Full radar render failed, using reliable fallback", {
+                message: radarError instanceof Error ? radarError.message : String(radarError),
+              });
+              const { renderRadarMapPng } = await import("@/lib/radar-image.server");
+              const fallback = await renderRadarMapPng(origin, { radar: true });
+              out = {
+                png: fallback.png,
+                filename: `sws-radar-${Date.now()}.png`,
+                label: "radar",
+              };
+            }
           } else {
             return Response.json({ ok: false, error: "Neznámy typ obrázka." }, { status: 400 });
           }
