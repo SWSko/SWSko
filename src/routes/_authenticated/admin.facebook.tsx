@@ -158,22 +158,17 @@ function AdminFacebook() {
         </Button>
 
         {lastResult && (
-          <div
-            className={`mt-4 flex items-start gap-3 rounded-lg border p-4 text-sm ${
-              lastResult.type === "success"
-                ? "border-green-500/30 bg-green-500/10 text-green-700"
-                : lastResult.type === "info"
-                  ? "border-yellow-500/30 bg-yellow-500/10 text-yellow-700"
-                  : "border-red-500/30 bg-red-500/10 text-red-700"
-            }`}
+          <Alert
+            variant={lastResult.type === "error" ? "destructive" : "default"}
+            className="mt-4"
           >
             {lastResult.type === "success" ? (
-              <CheckCircle2 className="mt-0.5 h-4 w-4 shrink-0" />
+              <CheckCircle2 className="h-4 w-4" />
             ) : (
-              <AlertCircle className="mt-0.5 h-4 w-4 shrink-0" />
+              <AlertCircle className="h-4 w-4" />
             )}
-            <span>{lastResult.message}</span>
-          </div>
+            <AlertDescription>{lastResult.message}</AlertDescription>
+          </Alert>
         )}
       </div>
     </div>
