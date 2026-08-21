@@ -54,8 +54,14 @@ export async function renderReportsStoryImage(reports: Report[]): Promise<Report
     for (const r of list) {
       if (!r.okres) continue;
       const lok = (r.lokalita ?? "").trim();
+      // pri vetre uvádzame konkrétnu stanicu, nie okres
+      const isWind = /vietor/i.test(r.typ_javu);
       const label =
-        withPlace && lok && stripOkres(lok) !== stripOkres(r.okres) ? `${lok} (${r.okres})` : r.okres;
+        isWind && lok
+          ? lok
+          : withPlace && lok && stripOkres(lok) !== stripOkres(r.okres)
+            ? `${lok} (${r.okres})`
+            : r.okres;
       const key = `${r.typ_javu}|${normalize(label)}`;
       if (seen.has(key)) continue;
       seen.add(key);
