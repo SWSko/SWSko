@@ -10,7 +10,7 @@ import {
 import { LIGHTNING_WINDOW_MS } from "@/lib/lightning-constants";
 import { WIND_LEVELS, toKmh } from "@/lib/wind-constants";
 import { styleForJav } from "@/lib/jav-style";
-import { regionsForOkresy } from "@/lib/sk-regions";
+import { regionAccusative, regionsForOkresy } from "@/lib/sk-regions";
 
 /** hlásenia sa počítajú za poslednú hodinu */
 const REPORTS_WINDOW_MIN = 60;
