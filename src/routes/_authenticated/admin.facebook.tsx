@@ -2,11 +2,12 @@ import { createFileRoute } from "@tanstack/react-router";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { useServerFn } from "@tanstack/react-start";
 import { useState } from "react";
-import { Loader2, Send } from "lucide-react";
+import { Loader2, Send, AlertCircle, CheckCircle2 } from "lucide-react";
 import { toast } from "sonner";
 import { Button } from "@/components/ui/button";
 import { Switch } from "@/components/ui/switch";
 import { Label } from "@/components/ui/label";
+import { Alert, AlertDescription } from "@/components/ui/alert";
 import {
   getFbAutoEnabledFn,
   setFbAutoEnabledFn,
@@ -33,6 +34,12 @@ function AdminFacebook() {
   const qc = useQueryClient();
   const [saving, setSaving] = useState(false);
   const [publishing, setPublishing] = useState(false);
+  const [lastResult, setLastResult] = useState<
+    | { type: "success"; message: string }
+    | { type: "info"; message: string }
+    | { type: "error"; message: string }
+    | null
+  >(null);
 
   const { data, isLoading } = useQuery({
     queryKey: ["fb-auto-enabled"],
@@ -56,12 +63,26 @@ function AdminFacebook() {
 
   async function publishNow() {
     setPublishing(true);
+    setLastResult(null);
     try {
       const res = await publish();
-      if (res.ok) toast.success("Príspevok bol zverejnený.");
-      else toast.error(res.error);
+      if (res.ok) {
+        setLastResult({
+          type: "success",
+          message: `Príspevok bol zverejnený. Hlásené okresy: ${res.okresy ?? 0}, búrky: ${res.reports ?? 0}, vietor: ${res.windOkresy ?? 0}.`,
+        });
+        toast.success("Príspevok bol zverejnený.");
+      } else {
+        setLastResult({
+          type: "info",
+          message: res.reason ?? res.error ?? "Príspevok nebol zverejnený.",
+        });
+        toast.error(res.error ?? res.reason ?? "Príspevok nebol zverejnený.");
+      }
     } catch (err) {
-      toast.error(err instanceof Error ? err.message : "Nepodarilo sa zverejniť príspevok.");
+      const message = err instanceof Error ? err.message : "Nepodarilo sa zverejniť príspevok.";
+      setLastResult({ type: "error", message });
+      toast.error(message);
     } finally {
       setPublishing(false);
     }
@@ -124,8 +145,8 @@ function AdminFacebook() {
       <div className="mt-4 rounded-xl border border-border/60 bg-card/50 p-5">
         <div className="text-base font-semibold">Ručné zverejnenie</div>
         <p className="mt-1 text-sm text-muted-foreground">
-          Okamžite pošle aktuálny príspevok (radar, hlásenia, prípadne blesky) bez ohľadu na
-          prepínač.
+          Okamžite odošle aktuálny príspevok (radar, hlásenia, prípadne blesky) bez ohľadu na
+          prepínač. Príspevok sa zverejní len pri aspoň 5 hlásených javoch.
         </p>
         <Button className="mt-3" onClick={() => void publishNow()} disabled={publishing}>
           {publishing ? (
@@ -135,6 +156,20 @@ function AdminFacebook() {
           )}
           Zverejniť teraz
         </Button>
+
+        {lastResult && (
+          <Alert
+            variant={lastResult.type === "error" ? "destructive" : "default"}
+            className="mt-4"
+          >
+            {lastResult.type === "success" ? (
+              <CheckCircle2 className="h-4 w-4" />
+            ) : (
+              <AlertCircle className="h-4 w-4" />
+            )}
+            <AlertDescription>{lastResult.message}</AlertDescription>
+          </Alert>
+        )}
       </div>
     </div>
   );
