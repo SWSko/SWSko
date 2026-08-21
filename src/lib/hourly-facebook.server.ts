@@ -188,7 +188,7 @@ export async function collectSituation(_origin?: string): Promise<HourlySituatio
 /** Zostaví text príspevku — dátum, čas a krátke odstavce o situácii. */
 export function buildCaption(s: HourlySituation, now = new Date()): string {
   const { date, time } = fmtParts(now);
-  const blocks: string[] = [`📅 ${date}`, `🕐 ${time}`];
+  const blocks: string[] = [`📅 ${date}\n🕐 ${time}`];
 
   if (s.stormOkresy.length) {
     const list = s.stormOkresy.slice(0, 5);
