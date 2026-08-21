@@ -249,20 +249,56 @@ export type HourlyPhoto = { png: Uint8Array; filename: string; label: string };
  * Vygeneruje sadu obrázkov — vždy radar a hlásenia, pri búrke aj blesky.
  * Používa presne ten istý renderer ako ručné sťahovanie na webe.
  */
+/**
+ * Každá grafika sa kreslí v samostatnej požiadavke — kreslenie viacerých máp
+ * v jednom behu prekračovalo výpočtový limit servera a úloha spadla bez záznamu.
+ * Ak sa samostatná požiadavka nepodarí, obrázok sa vykreslí priamo tu.
+ */
+async function renderOne(
+  origin: string,
+  kind: "radar" | "reports" | "lightning",
+): Promise<HourlyPhoto> {
+  const site = origin.replace(/\/$/, "");
+  try {
+    const { loadCronKey } = await import("@/lib/job-runs.server");
+    const key = await loadCronKey();
+    const res = await fetch(`${site}/api/public/hooks/render-image`, {
+      method: "POST",
+      headers: {
+        "content-type": "application/json",
+        ...(key ? { "x-cron-secret": key } : {}),
+      },
+      body: JSON.stringify({ kind }),
+    });
+    if (!res.ok) throw new Error(`render ${kind}: HTTP ${res.status}`);
+    const buf = new Uint8Array(await res.arrayBuffer());
+    if (buf.byteLength < 1000) throw new Error(`render ${kind}: prázdny obrázok`);
+    return {
+      png: buf,
+      filename: res.headers.get("x-filename") ?? `sws-${kind}.png`,
+      label: res.headers.get("x-label") ?? kind,
+    };
+  } catch {
+    const render = await import("@/lib/social-render.server");
+    if (kind === "reports") {
+      return await render.renderReportsPng(origin, await render.loadRecentReports());
+    }
+    if (kind === "lightning") {
+      return await render.renderLightningPng(origin, await render.loadLightning(origin));
+    }
+    return await render.renderRadarPng(origin);
+  }
+}
+
 export async function renderHourlyPhotos(
   origin: string,
   situation: HourlySituation,
 ): Promise<HourlyPhoto[]> {
-  const { renderRadarPng, renderReportsPng, renderLightningPng, loadRecentReports, loadLightning } =
-    await import("@/lib/social-render.server");
-
-  const [reports, lightning] = await Promise.all([loadRecentReports(), loadLightning(origin)]);
-
   const photos: HourlyPhoto[] = [];
-  photos.push(await renderRadarPng(origin));
-  photos.push(await renderReportsPng(origin, reports));
-  if (situation.stormOkresy.length && lightning.cells.length) {
-    photos.push(await renderLightningPng(origin, lightning));
+  photos.push(await renderOne(origin, "radar"));
+  photos.push(await renderOne(origin, "reports"));
+  if (situation.stormOkresy.length && situation.strikes.length) {
+    photos.push(await renderOne(origin, "lightning"));
   }
   return photos;
 }

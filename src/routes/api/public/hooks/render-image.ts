@@ -1,0 +1,48 @@
+import { createFileRoute } from "@tanstack/react-router";
+import { cronSecretOk } from "@/lib/job-runs.server";
+
+/**
+ * Vygeneruje jednu grafiku (radar / hlásenia / blesky) a vráti PNG.
+ *
+ * Existuje preto, aby sa každý obrázok kreslil vo vlastnej požiadavke —
+ * generovanie viacerých máp naraz prekračovalo výpočtový limit servera
+ * a celá úloha spadla bez záznamu.
+ */
+export const Route = createFileRoute("/api/public/hooks/render-image")({
+  server: {
+    handlers: {
+      POST: async ({ request }) => {
+        if (!(await cronSecretOk(request))) {
+          return Response.json({ ok: false, error: "Unauthorized" }, { status: 401 });
+        }
+        let kind = "radar";
+        try {
+          const body = (await request.json()) as { kind?: string };
+          kind = body.kind ?? "radar";
+        } catch {
+          /* prázdne telo — necháme radar */
+        }
+        const origin = process.env["SITE_URL"] ?? "https://swsko.sk";
+        const render = await import("@/lib/social-render.server");
+
+        let out: { png: Uint8Array; filename: string; label: string };
+        if (kind === "reports") {
+          out = await render.renderReportsPng(origin, await render.loadRecentReports());
+        } else if (kind === "lightning") {
+          out = await render.renderLightningPng(origin, await render.loadLightning(origin));
+        } else {
+          out = await render.renderRadarPng(origin);
+        }
+
+        return new Response(new Uint8Array(out.png), {
+          headers: {
+            "content-type": "image/png",
+            "x-filename": out.filename,
+            "x-label": out.label,
+            "cache-control": "no-store",
+          },
+        });
+      },
+    },
+  },
+});
