@@ -191,11 +191,21 @@ export function buildCaption(s: HourlySituation, now = new Date()): string {
   const blocks: string[] = [`📅 ${date}`, `🕐 ${time}`];
 
   if (s.stormOkresy.length) {
-    blocks.push(`⛈️ Najaktívnejšie búrky sú v okresoch ${joinSk(s.stormOkresy.slice(0, 5))}.`);
+    const list = s.stormOkresy.slice(0, 5);
+    blocks.push(
+      list.length === 1
+        ? `⛈️ Najaktívnejšia búrka je v okrese ${list[0]}.`
+        : `⛈️ Najaktívnejšie búrky sú v okresoch ${joinSk(list)}.`,
+    );
   }
 
   if (s.precipRegions.length) {
-    blocks.push(`🌧️ Zrážky zasahujú: ${joinSk(s.precipRegions.slice(0, 5))}.`);
+    const list = s.precipRegions.slice(0, 5);
+    blocks.push(
+      list.length === 1
+        ? `🌧️ Zrážky zasahujú ${list[0]}.`
+        : `🌧️ Zrážky zasahujú: ${joinSk(list)}.`,
+    );
   }
 
   if (s.tempMax || s.tempMin) {
