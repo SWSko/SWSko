@@ -38,10 +38,11 @@ export default function TopStations() {
   return (
     <div className="mb-6 grid gap-4 sm:grid-cols-2">
       <div className="rounded-xl border border-border bg-card/60 p-4">
-        <h2 className="mb-2 flex items-center gap-2 text-sm font-semibold">
+        <h2 className="mb-0.5 flex items-center gap-2 text-sm font-semibold">
           <Flame className="h-4 w-4 text-orange-400" />
           Top 5 najteplejších staníc
         </h2>
+        <p className="mb-2 text-[11px] text-muted-foreground">mimo horských staníc</p>
         <ol>
           {hottest.map((r, i) => (
             <Row key={r.id} r={r} rank={i + 1} />
@@ -49,10 +50,11 @@ export default function TopStations() {
         </ol>
       </div>
       <div className="rounded-xl border border-border bg-card/60 p-4">
-        <h2 className="mb-2 flex items-center gap-2 text-sm font-semibold">
+        <h2 className="mb-0.5 flex items-center gap-2 text-sm font-semibold">
           <Snowflake className="h-4 w-4 text-sky-400" />
           Top 5 najchladnejších staníc
         </h2>
+        <p className="mb-2 text-[11px] text-muted-foreground">mimo horských staníc</p>
         <ol>
           {coldest.map((r, i) => (
             <Row key={r.id} r={r} rank={i + 1} />
