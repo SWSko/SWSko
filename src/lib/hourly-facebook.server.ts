@@ -10,6 +10,7 @@ import {
 import { LIGHTNING_WINDOW_MS } from "@/lib/lightning-constants";
 import { WIND_LEVELS, toKmh } from "@/lib/wind-constants";
 import { styleForJav } from "@/lib/jav-style";
+import { regionsForOkresy } from "@/lib/sk-regions";
 
 /** hlásenia sa počítajú za poslednú hodinu */
 const REPORTS_WINDOW_MIN = 60;
@@ -64,7 +65,16 @@ export type HourlySituation = {
   strikes: { lat: number; lon: number }[];
   /** okresy so silným vetrom aspoň druhého (oranžového) stupňa */
   windOkresy: { okres: string; kmh: number }[];
+  /** oblasti Slovenska so zrážkami (podľa hlásení dažďa) */
+  precipRegions: string[];
+  /** najvyššia aktuálna teplota */
+  tempMax: { name: string; temp: number } | null;
+  /** najnižšia aktuálna teplota */
+  tempMin: { name: string; temp: number } | null;
 };
+
+/** typy javov, ktoré považujeme za zrážky */
+const RAIN_JAVY = ["Dážď", "Silný dážď", "Prívalový dážď"];
 
 /** Zozbiera aktuálnu situáciu — hlásenia, búrky, vietor. */
 export async function collectSituation(_origin?: string): Promise<HourlySituation> {
@@ -72,7 +82,7 @@ export async function collectSituation(_origin?: string): Promise<HourlySituatio
   const since = new Date(Date.now() - REPORTS_WINDOW_MIN * 60_000).toISOString();
   const strikesSince = new Date(Date.now() - LIGHTNING_WINDOW_MS).toISOString();
 
-  const [reportsRes, strikesRes, gusts] = await Promise.all([
+  const [reportsRes, strikesRes, gusts, readings] = await Promise.all([
     supabaseAdmin
       .from("reports")
       .select("typ_javu, okres, created_at")
@@ -86,6 +96,9 @@ export async function collectSituation(_origin?: string): Promise<HourlySituatio
       .limit(5000),
     import("@/lib/shmu-wind.server")
       .then((m) => m.fetchLatestGusts())
+      .catch(() => []),
+    import("@/lib/shmu-current.server")
+      .then((m) => m.fetchShmuReadings())
       .catch(() => []),
   ]);
 
@@ -133,7 +146,26 @@ export async function collectSituation(_origin?: string): Promise<HourlySituatio
       .map(([okres, ms]) => ({ okres, kmh: toKmh(ms) }));
   }
 
+  // oblasti so zrážkami podľa hlásení dažďa (ručných aj automatických)
+  const rainOkresy = new Set<string>();
+  for (const r of reportsRes.data ?? []) {
+    if (RAIN_JAVY.includes(r.typ_javu) && r.okres) rainOkresy.add(r.okres);
+  }
+  const precipRegions = regionsForOkresy([...rainOkresy]);
+
+  // aktuálne teplotné extrémy zo staníc SHMÚ
+  let tempMax: { name: string; temp: number } | null = null;
+  let tempMin: { name: string; temp: number } | null = null;
+  for (const r of readings) {
+    if (typeof r.temp !== "number") continue;
+    if (!tempMax || r.temp > tempMax.temp) tempMax = { name: r.name, temp: r.temp };
+    if (!tempMin || r.temp < tempMin.temp) tempMin = { name: r.name, temp: r.temp };
+  }
+
   return {
+    precipRegions,
+    tempMax,
+    tempMin,
     reportOkresy: [...reportOkresy],
     reportCount: reportsRes.data?.length ?? 0,
     javy: [...javMap.entries()]
@@ -160,6 +192,17 @@ export function buildCaption(s: HourlySituation, now = new Date()): string {
     blocks.push(`⛈️ Najaktívnejšie búrky sú v okresoch ${joinSk(s.stormOkresy.slice(0, 5))}.`);
   }
 
+  if (s.precipRegions.length) {
+    blocks.push(`🌧️ Zrážky zasahujú: ${joinSk(s.precipRegions.slice(0, 5))}.`);
+  }
+
+  if (s.tempMax || s.tempMin) {
+    const parts: string[] = [];
+    if (s.tempMax) parts.push(`najteplejšie ${s.tempMax.name} ${fmtTemp(s.tempMax.temp)}`);
+    if (s.tempMin) parts.push(`najchladnejšie ${s.tempMin.name} ${fmtTemp(s.tempMin.temp)}`);
+    blocks.push(`🌡️ Teploty: ${parts.join(", ")}.`);
+  }
+
   if (s.windOkresy.length) {
     const wind = s.windOkresy
       .slice(0, 3)
@@ -180,6 +223,10 @@ export function buildCaption(s: HourlySituation, now = new Date()): string {
   blocks.push("Zdroj: www.swsko.sk, SHMÚ");
 
   return blocks.join("\n\n");
+}
+
+function fmtTemp(t: number): string {
+  return `${t.toFixed(1).replace(".", ",")} °C`;
 }
 
 function plural(n: number): string {
