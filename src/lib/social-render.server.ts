@@ -5,19 +5,11 @@
  * radar-image, lightning-image) — len ho spúšťa nad shimom Canvas 2D API,
  * takže automatické príspevky vyzerajú identicky ako ručné exporty.
  */
-import { createServerCanvasEnvironment } from "@/lib/canvas2d.server";
 import { computeStormCells, cellLabel, type StormCell, type StrikePoint } from "@/lib/storm-cells";
 import type { Report } from "@/lib/reports.functions";
 
 const REPORTS_WINDOW_MIN = 45;
-/** okno pre blesky – rovnaké ako na mape bleskov */
-const LIGHTNING_WINDOW_MIN = 15;
-
 export type RenderedPng = { png: Uint8Array; filename: string; label: string };
-
-async function toPng(result: { blob: Blob }): Promise<Uint8Array> {
-  return new Uint8Array(await result.blob.arrayBuffer());
-}
 
 /** Hlásenia za posledných 45 minút (rovnaký výber ako na webe). */
 export async function loadRecentReports(): Promise<Report[]> {
