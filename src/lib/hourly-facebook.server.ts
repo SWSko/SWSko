@@ -216,19 +216,21 @@ export function buildCaption(s: HourlySituation, now = new Date()): string {
   }
 
   if (s.windOkresy.length) {
-    const wind = s.windOkresy
-      .slice(0, 3)
-      .map((w) => `${w.okres} ${w.kmh} km/h`)
-      .join(", ");
-    blocks.push(`💨 Najvyššie nárazy vetra: ${wind}.`);
+    const top = s.windOkresy.slice(0, 3);
+    const wind = top.map((w) => `${w.okres} ${w.kmh} km/h`).join(", ");
+    blocks.push(
+      top.length === 1 ? `💨 Najvyšší náraz vetra: ${wind}.` : `💨 Najvyššie nárazy vetra: ${wind}.`,
+    );
   }
 
   if (s.javCounts.length) {
-    const list = s.javCounts
-      .slice(0, 4)
-      .map((j) => `${j.jav} ${j.count} ${plural(j.count)}`)
-      .join(", ");
-    blocks.push(`📣 Najčastejšie hlásenia: ${list}. Viac informácií v našich mapách.`);
+    const top = s.javCounts.slice(0, 4);
+    const list = top.map((j) => `${j.jav} ${j.count} ${plural(j.count)}`).join(", ");
+    blocks.push(
+      top.length === 1
+        ? `📣 Najčastejšie hlásenie: ${list}. Viac informácií v našich mapách.`
+        : `📣 Najčastejšie hlásenia: ${list}. Viac informácií v našich mapách.`,
+    );
   }
 
   blocks.push("✍️ SWS");
