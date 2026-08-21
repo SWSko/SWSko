@@ -140,6 +140,20 @@ function AdminFacebook() {
             </div>
           </div>
         )}
+
+        {lastResult && (
+          <Alert
+            variant={lastResult.type === "error" ? "destructive" : "default"}
+            className="mt-5"
+          >
+            {lastResult.type === "success" ? (
+              <CheckCircle2 className="h-4 w-4" />
+            ) : (
+              <AlertCircle className="h-4 w-4" />
+            )}
+            <AlertDescription>{lastResult.message}</AlertDescription>
+          </Alert>
+        )}
       </div>
 
       <div className="mt-4 rounded-xl border border-border/60 bg-card/50 p-5">
