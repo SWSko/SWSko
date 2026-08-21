@@ -64,7 +64,16 @@ export type HourlySituation = {
   strikes: { lat: number; lon: number }[];
   /** okresy so silným vetrom aspoň druhého (oranžového) stupňa */
   windOkresy: { okres: string; kmh: number }[];
+  /** oblasti Slovenska so zrážkami (podľa hlásení dažďa) */
+  precipRegions: string[];
+  /** najvyššia aktuálna teplota */
+  tempMax: { name: string; temp: number } | null;
+  /** najnižšia aktuálna teplota */
+  tempMin: { name: string; temp: number } | null;
 };
+
+/** typy javov, ktoré považujeme za zrážky */
+const RAIN_JAVY = ["Dážď", "Silný dážď", "Prívalový dážď"];
 
 /** Zozbiera aktuálnu situáciu — hlásenia, búrky, vietor. */
 export async function collectSituation(_origin?: string): Promise<HourlySituation> {
