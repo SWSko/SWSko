@@ -6,7 +6,7 @@
  * takže automatické príspevky vyzerajú identicky ako ručné exporty.
  */
 import { createServerCanvasEnvironment } from "@/lib/canvas2d.server";
-import { computeStormCells, cellLabel, type StormCell, type StrikePoint } from "@/lib/storm-cells";
+import { computeStormCells, cellLabel, isNearSlovakia, type StormCell, type StrikePoint } from "@/lib/storm-cells";
 import type { Report } from "@/lib/reports.functions";
 
 const REPORTS_WINDOW_MIN = 45;
@@ -45,13 +45,17 @@ export async function loadLightning(
     .select("lat, lon, struck_at")
     .gte("struck_at", cutoff)
     .limit(8000);
-  const strikes: StrikePoint[] = (data ?? []).map((s) => ({
-    lat: Number(s.lat),
-    lon: Number(s.lon),
-    time: new Date(s.struck_at as string).getTime(),
-  }));
+  const strikes: StrikePoint[] = (data ?? [])
+    .map((s) => ({
+      lat: Number(s.lat),
+      lon: Number(s.lon),
+      time: new Date(s.struck_at as string).getTime(),
+    }))
+    // do grafiky len výboje nad SR a tesne pri hraniciach
+    .filter((s) => isNearSlovakia(s.lat, s.lon));
 
-  let cells = computeStormCells(strikes);
+  let cells = computeStormCells(strikes).filter((c) => isNearSlovakia(c.center[0], c.center[1]));
+
   try {
     const { loadDistricts, resolveOkres } = await import("@/lib/lightning.server");
     const districts = await loadDistricts(origin);
