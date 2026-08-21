@@ -20,8 +20,16 @@ export const getStationDayGusts = createServerFn({ method: "GET" })
     return { day: input.day };
   })
   .handler(async ({ data }) => {
-    setResponseHeader("Cache-Control", "private, max-age=60");
-    return cached(`wind-day-gusts:${data.day}`, 10 * 60_000, async () => {
+    const today = new Intl.DateTimeFormat("en-CA", {
+      timeZone: "Europe/Bratislava",
+      year: "numeric",
+      month: "2-digit",
+      day: "2-digit",
+    }).format(new Date());
+    const isToday = data.day === today;
+    const ttl = isToday ? 60_000 : 10 * 60_000;
+    setResponseHeader("Cache-Control", `private, max-age=${isToday ? 30 : 60}`);
+    return cached(`wind-day-gusts:${data.day}:${isToday ? Math.floor(Date.now() / ttl) : "final"}`, ttl, async () => {
       const { fetchStationDayGusts } = await import("@/lib/wind-day.server");
       return fetchStationDayGusts(data.day);
     });
