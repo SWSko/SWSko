@@ -212,7 +212,9 @@ export function buildCaption(s: HourlySituation, now = new Date()): string {
     const parts: string[] = [];
     if (s.tempMax) parts.push(`najteplejšie ${s.tempMax.name} ${fmtTemp(s.tempMax.temp)}`);
     if (s.tempMin) parts.push(`najchladnejšie ${s.tempMin.name} ${fmtTemp(s.tempMin.temp)}`);
-    blocks.push(`🌡️ Teploty: ${parts.join(", ")}.`);
+    blocks.push(
+      parts.length === 1 ? `🌡️ Teplota: ${parts[0]}.` : `🌡️ Teploty: ${parts.join(", ")}.`,
+    );
   }
 
   if (s.windOkresy.length) {
