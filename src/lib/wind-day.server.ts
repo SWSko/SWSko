@@ -52,6 +52,8 @@ async function fetchShmuDayGusts(day: string): Promise<Map<number, { gust: numbe
   const lists = await Promise.all(folders.map((f) => listMinuteFiles(f)));
   const files = folders.flatMap((folder, i) => lists[i]!.map((f) => `${folder}/${f}`));
   const best = new Map<number, { gust: number; time: string }>();
+  const nowMs = Date.now();
+  const isToday = day === localDayKey(new Date(nowMs));
   if (!files.length) return best;
 
   const CONCURRENCY = 8;
@@ -79,6 +81,9 @@ async function fetchShmuDayGusts(day: string): Promise<Map<number, { gust: numbe
         // SHMÚ uvádza čas v SEČ (UTC+1) po celý rok
         const at = new Date(`${r.minuta}+01:00`);
         if (Number.isNaN(at.getTime()) || localDayKey(at) !== day) continue;
+        // Priečinok môže vopred obsahovať súhrnné hodnoty s časom, ktorý dnes
+        // ešte nenastal. Do priebežných denných maxím patria iba minulé merania.
+        if (isToday && at.getTime() > nowMs) continue;
         best.set(r.ind_kli, { gust, time: at.toISOString() });
       }
     }
@@ -141,6 +146,8 @@ export async function fetchStationDayGusts(day: string): Promise<StationDayGust[
   const supabase = createServerSupabaseClient();
   const { from, to } = dayRange(day);
   const best = new Map<string, StationDayGust>();
+  const nowMs = Date.now();
+  const isToday = day === localDayKey(new Date(nowMs));
 
   // 1) primárny zdroj: 1-minútové merania SHMÚ (skutočné špičky, všetky stanice)
   const shmu = await fetchShmuDayGusts(day);
@@ -168,6 +175,8 @@ export async function fetchStationDayGusts(day: string): Promise<StationDayGust[
     if (error) throw new Error(error.message);
     const rows = data ?? [];
     for (const r of rows) {
+      const measuredAt = new Date(r.measured_at).getTime();
+      if (!Number.isFinite(measuredAt) || (isToday && measuredAt > nowMs)) continue;
       const gust = Number(r.gust);
       if (!Number.isFinite(gust) || gust <= 0) continue;
       const numeric = Number(String(r.station_id).replace(/\D/g, ""));
