@@ -63,6 +63,7 @@ import { Route as ApiPublicHooksTempExtremesBackfillRouteImport } from './routes
 import { Route as ApiPublicHooksStationRecordsRebuildRouteImport } from './routes/api/public/hooks/station-records-rebuild'
 import { Route as ApiPublicHooksStationHistoryPollRouteImport } from './routes/api/public/hooks/station-history-poll'
 import { Route as ApiPublicHooksStationExtremesBackfillRouteImport } from './routes/api/public/hooks/station-extremes-backfill'
+import { Route as ApiPublicHooksRenderImageRouteImport } from './routes/api/public/hooks/render-image'
 import { Route as ApiPublicHooksPrecipPollRouteImport } from './routes/api/public/hooks/precip-poll'
 import { Route as ApiPublicHooksNightMinFacebookRouteImport } from './routes/api/public/hooks/night-min-facebook'
 import { Route as ApiPublicHooksLightningPollRouteImport } from './routes/api/public/hooks/lightning-poll'
@@ -358,6 +359,12 @@ const ApiPublicHooksStationExtremesBackfillRoute =
     path: '/api/public/hooks/station-extremes-backfill',
     getParentRoute: () => rootRouteImport,
   } as any)
+const ApiPublicHooksRenderImageRoute =
+  ApiPublicHooksRenderImageRouteImport.update({
+    id: '/api/public/hooks/render-image',
+    path: '/api/public/hooks/render-image',
+    getParentRoute: () => rootRouteImport,
+  } as any)
 const ApiPublicHooksPrecipPollRoute =
   ApiPublicHooksPrecipPollRouteImport.update({
     id: '/api/public/hooks/precip-poll',
@@ -487,6 +494,7 @@ export interface FileRoutesByFullPath {
   '/api/public/hooks/lightning-poll': typeof ApiPublicHooksLightningPollRoute
   '/api/public/hooks/night-min-facebook': typeof ApiPublicHooksNightMinFacebookRoute
   '/api/public/hooks/precip-poll': typeof ApiPublicHooksPrecipPollRoute
+  '/api/public/hooks/render-image': typeof ApiPublicHooksRenderImageRoute
   '/api/public/hooks/station-extremes-backfill': typeof ApiPublicHooksStationExtremesBackfillRoute
   '/api/public/hooks/station-history-poll': typeof ApiPublicHooksStationHistoryPollRoute
   '/api/public/hooks/station-records-rebuild': typeof ApiPublicHooksStationRecordsRebuildRoute
@@ -550,6 +558,7 @@ export interface FileRoutesByTo {
   '/api/public/hooks/lightning-poll': typeof ApiPublicHooksLightningPollRoute
   '/api/public/hooks/night-min-facebook': typeof ApiPublicHooksNightMinFacebookRoute
   '/api/public/hooks/precip-poll': typeof ApiPublicHooksPrecipPollRoute
+  '/api/public/hooks/render-image': typeof ApiPublicHooksRenderImageRoute
   '/api/public/hooks/station-extremes-backfill': typeof ApiPublicHooksStationExtremesBackfillRoute
   '/api/public/hooks/station-history-poll': typeof ApiPublicHooksStationHistoryPollRoute
   '/api/public/hooks/station-records-rebuild': typeof ApiPublicHooksStationRecordsRebuildRoute
@@ -620,6 +629,7 @@ export interface FileRoutesById {
   '/api/public/hooks/lightning-poll': typeof ApiPublicHooksLightningPollRoute
   '/api/public/hooks/night-min-facebook': typeof ApiPublicHooksNightMinFacebookRoute
   '/api/public/hooks/precip-poll': typeof ApiPublicHooksPrecipPollRoute
+  '/api/public/hooks/render-image': typeof ApiPublicHooksRenderImageRoute
   '/api/public/hooks/station-extremes-backfill': typeof ApiPublicHooksStationExtremesBackfillRoute
   '/api/public/hooks/station-history-poll': typeof ApiPublicHooksStationHistoryPollRoute
   '/api/public/hooks/station-records-rebuild': typeof ApiPublicHooksStationRecordsRebuildRoute
@@ -690,6 +700,7 @@ export interface FileRouteTypes {
     | '/api/public/hooks/lightning-poll'
     | '/api/public/hooks/night-min-facebook'
     | '/api/public/hooks/precip-poll'
+    | '/api/public/hooks/render-image'
     | '/api/public/hooks/station-extremes-backfill'
     | '/api/public/hooks/station-history-poll'
     | '/api/public/hooks/station-records-rebuild'
@@ -753,6 +764,7 @@ export interface FileRouteTypes {
     | '/api/public/hooks/lightning-poll'
     | '/api/public/hooks/night-min-facebook'
     | '/api/public/hooks/precip-poll'
+    | '/api/public/hooks/render-image'
     | '/api/public/hooks/station-extremes-backfill'
     | '/api/public/hooks/station-history-poll'
     | '/api/public/hooks/station-records-rebuild'
@@ -822,6 +834,7 @@ export interface FileRouteTypes {
     | '/api/public/hooks/lightning-poll'
     | '/api/public/hooks/night-min-facebook'
     | '/api/public/hooks/precip-poll'
+    | '/api/public/hooks/render-image'
     | '/api/public/hooks/station-extremes-backfill'
     | '/api/public/hooks/station-history-poll'
     | '/api/public/hooks/station-records-rebuild'
@@ -872,6 +885,7 @@ export interface RootRouteChildren {
   ApiPublicHooksLightningPollRoute: typeof ApiPublicHooksLightningPollRoute
   ApiPublicHooksNightMinFacebookRoute: typeof ApiPublicHooksNightMinFacebookRoute
   ApiPublicHooksPrecipPollRoute: typeof ApiPublicHooksPrecipPollRoute
+  ApiPublicHooksRenderImageRoute: typeof ApiPublicHooksRenderImageRoute
   ApiPublicHooksStationExtremesBackfillRoute: typeof ApiPublicHooksStationExtremesBackfillRoute
   ApiPublicHooksStationHistoryPollRoute: typeof ApiPublicHooksStationHistoryPollRoute
   ApiPublicHooksStationRecordsRebuildRoute: typeof ApiPublicHooksStationRecordsRebuildRoute
@@ -1264,6 +1278,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof ApiPublicHooksStationExtremesBackfillRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/api/public/hooks/render-image': {
+      id: '/api/public/hooks/render-image'
+      path: '/api/public/hooks/render-image'
+      fullPath: '/api/public/hooks/render-image'
+      preLoaderRoute: typeof ApiPublicHooksRenderImageRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/api/public/hooks/precip-poll': {
       id: '/api/public/hooks/precip-poll'
       path: '/api/public/hooks/precip-poll'
@@ -1500,6 +1521,7 @@ const rootRouteChildren: RootRouteChildren = {
   ApiPublicHooksLightningPollRoute: ApiPublicHooksLightningPollRoute,
   ApiPublicHooksNightMinFacebookRoute: ApiPublicHooksNightMinFacebookRoute,
   ApiPublicHooksPrecipPollRoute: ApiPublicHooksPrecipPollRoute,
+  ApiPublicHooksRenderImageRoute: ApiPublicHooksRenderImageRoute,
   ApiPublicHooksStationExtremesBackfillRoute:
     ApiPublicHooksStationExtremesBackfillRoute,
   ApiPublicHooksStationHistoryPollRoute: ApiPublicHooksStationHistoryPollRoute,
