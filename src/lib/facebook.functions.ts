@@ -137,14 +137,12 @@ export const publishReportsFn = createServerFn({ method: "POST" })
       let payload: {
         ok?: boolean;
         error?: string;
-        result?: {
-          posted?: boolean;
-          reason?: string;
-          postId?: string;
-          okresy?: number;
-          storms?: number;
-          windOkresy?: number;
-        };
+        posted?: boolean;
+        reason?: string;
+        postId?: string;
+        okresy?: number;
+        storms?: number;
+        windOkresy?: number;
       };
       try {
         payload = JSON.parse(text) as typeof payload;
@@ -154,7 +152,7 @@ export const publishReportsFn = createServerFn({ method: "POST" })
       if (!response.ok || payload.ok === false) {
         return fail(payload.error ?? `Úloha zlyhala (HTTP ${response.status}).`);
       }
-      const res = payload.result ?? {};
+      const res = payload;
       if (!res.posted) {
         return {
           ok: false,
