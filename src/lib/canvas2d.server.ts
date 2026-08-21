@@ -1028,7 +1028,7 @@ export class ServerImage {
   onerror: (() => void) | null = null;
   private _src = "";
 
-  constructor(private readonly fetcher: typeof fetch = fetch) {}
+  constructor(private readonly fetcher: (input: string) => Promise<Response> = (input) => fetch(input)) {}
 
   get width() {
     return this.bitmap?.width ?? 0;
