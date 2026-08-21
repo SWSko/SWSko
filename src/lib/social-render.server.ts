@@ -82,10 +82,10 @@ function stamp(prefix: string): string {
 
 /** Radarová grafika – identická s tlačidlom „Stiahnuť obrázok“ na /radar. */
 export async function renderRadarPng(origin: string): Promise<RenderedPng> {
-  const environment = await createServerCanvasEnvironment(origin);
-  const { renderRadarImage } = await import("@/lib/radar-image");
+  const { renderRadarMapPng } = await import("@/lib/radar-image.server");
+  const result = await renderRadarMapPng(origin, { radar: true });
   return {
-    png: await toPng(await renderRadarImage(environment)),
+    png: result.png,
     filename: stamp("radar"),
     label: "radar",
   };
@@ -93,10 +93,15 @@ export async function renderRadarPng(origin: string): Promise<RenderedPng> {
 
 /** Prehľad hlásení – identický s exportom na mape hlásení. */
 export async function renderReportsPng(origin: string, reports: Report[]): Promise<RenderedPng> {
-  const environment = await createServerCanvasEnvironment(origin);
-  const { renderReportsImage } = await import("@/lib/report-image");
+  const { styleForJav } = await import("@/lib/jav-style");
+  const { renderRadarMapPng } = await import("@/lib/radar-image.server");
+  const okresFill: Record<string, string> = {};
+  for (const report of [...reports].reverse()) {
+    if (report.okres) okresFill[report.okres] = styleForJav(report.typ_javu).color;
+  }
+  const result = await renderRadarMapPng(origin, { radar: false, okresFill });
   return {
-    png: await toPng(await renderReportsImage(reports, environment)),
+    png: result.png,
     filename: stamp("hlasenia"),
     label: "hlásenia",
   };
@@ -107,19 +112,18 @@ export async function renderLightningPng(
   origin: string,
   input: { cells: StormCell[]; strikes: StrikePoint[] },
 ): Promise<RenderedPng> {
-  const environment = await createServerCanvasEnvironment(origin);
-  const { renderLightningImage } = await import("@/lib/lightning-image");
+  const { renderRadarMapPng } = await import("@/lib/radar-image.server");
+  const result = await renderRadarMapPng(origin, {
+    radar: false,
+    dots: input.strikes.map((strike) => ({
+      lat: strike.lat,
+      lon: strike.lon,
+      color: "#facc15",
+      r: 3,
+    })),
+  });
   return {
-    png: await toPng(
-      await renderLightningImage(
-        {
-          cells: input.cells,
-          strikes: input.strikes,
-          windowMinutes: LIGHTNING_WINDOW_MIN,
-        },
-        environment,
-      ),
-    ),
+    png: result.png,
     filename: stamp("blesky"),
     label: "blesky",
   };
