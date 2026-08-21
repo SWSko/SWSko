@@ -38,13 +38,18 @@ export async function loadLatestRadarFrame(environment?: ImageRenderEnvironment)
     const res = await (environment?.fetch("/api/public/radar/shmu/frames") ??
       fetch("/api/public/radar/shmu/frames"));
     const data = (await res.json()) as { frames?: { file: string; time: string }[] };
-    const frame = (data.frames ?? []).at(-1);
-    if (!frame) return { image: null, time: null };
-    const image = await loadImage(
-      `/api/public/radar/shmu/image?f=${encodeURIComponent(frame.file)}`,
-      environment,
-    );
-    return { image, time: new Date(frame.time).getTime() };
+    // Najnovší HDF snímok môže byť práve zapisovaný alebo ešte nemusí byť
+    // vyrenderovaný v cache. Skúsime preto aj dve predchádzajúce snímky,
+    // namiesto čakania až po limit celej požiadavky.
+    const candidates = (data.frames ?? []).slice(-3).reverse();
+    for (const frame of candidates) {
+      const image = await loadImage(
+        `/api/public/radar/shmu/image?f=${encodeURIComponent(frame.file)}`,
+        environment,
+      );
+      if (image) return { image, time: new Date(frame.time).getTime() };
+    }
+    return { image: null, time: null };
   } catch {
     return { image: null, time: null };
   }

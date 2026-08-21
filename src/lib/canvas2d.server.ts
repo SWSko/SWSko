@@ -1028,6 +1028,8 @@ export class ServerImage {
   onerror: (() => void) | null = null;
   private _src = "";
 
+  constructor(private readonly fetcher: (input: string) => Promise<Response> = (input) => fetch(input)) {}
+
   get width() {
     return this.bitmap?.width ?? 0;
   }
@@ -1048,7 +1050,7 @@ export class ServerImage {
     this._src = url;
     void (async () => {
       try {
-        const res = await fetch(url);
+        const res = await this.fetcher(url);
         if (!res.ok) throw new Error(`HTTP ${res.status}`);
         const bmp = decodeImage(new Uint8Array(await res.arrayBuffer()));
         if (!bmp) throw new Error("decode");
@@ -1068,16 +1070,18 @@ export async function createServerCanvasEnvironment(origin: string) {
   await preloadCanvasFonts();
   const base = origin.replace(/\/$/, "");
   const resolve = (input: string) => (input.startsWith("/") ? base + input : input);
+  const fetchWithTimeout = (input: string) =>
+    fetch(resolve(input), { signal: AbortSignal.timeout(12_000) });
   return {
     createCanvas: () => new ServerCanvas() as unknown as HTMLCanvasElement,
     loadImage: (src: string) =>
       new Promise<HTMLImageElement | null>((resolveImage) => {
-        const image = new ServerImage();
+        const image = new ServerImage(fetchWithTimeout);
         image.onload = () => resolveImage(image as unknown as HTMLImageElement);
         image.onerror = () => resolveImage(null);
         image.src = resolve(src);
       }),
-    fetch: (input: string) => fetch(resolve(input)),
+    fetch: fetchWithTimeout,
     exportScale: 1,
     skipDataUrl: true,
   };

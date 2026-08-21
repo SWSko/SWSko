@@ -44,6 +44,27 @@ export async function runJobLogged(
   const started = Date.now();
 
   const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
+  // Opakované kliknutia a plánovač sa nesmú prekryť. Viac súbežných renderov
+  // radaru vyčerpávalo časový limit a zanechávalo nedokončené záznamy.
+  const runningSince = new Date(started - 8 * 60_000).toISOString();
+  const { data: running } = await supabaseAdmin
+    .from("job_runs")
+    .select("id")
+    .eq("job", job)
+    .eq("detail->>status", "running")
+    .gte("created_at", runningSince)
+    .limit(1)
+    .maybeSingle();
+  if (running?.id) {
+    return {
+      ok: true,
+      result: {
+        posted: false,
+        quiet: true,
+        reason: "Úloha už prebieha — ďalšie súbežné spustenie bolo preskočené.",
+      },
+    };
+  }
   const { data: startedRun } = await supabaseAdmin
     .from("job_runs")
     .insert({
