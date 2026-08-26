@@ -167,7 +167,18 @@ export default function RadarStaticMap() {
         </MapContainer>
       </div>
 
-      <MapTimeline frames={times} index={index} onIndex={setIndex} loading={loading} />
+      <MapTimeline
+        frames={times}
+        index={index}
+        onIndex={setIndex}
+        loading={loading || (frames.length > 0 && ready < frames.length)}
+        holdLastMs={1200}
+      />
+      {frames.length > 0 && ready < frames.length ? (
+        <p className="mt-1 text-center text-[11px] text-muted-foreground">
+          Pripravujem animáciu… {ready}/{frames.length}
+        </p>
+      ) : null}
 
       <div className="mt-3 flex justify-center">
         <RadarImageExport />
