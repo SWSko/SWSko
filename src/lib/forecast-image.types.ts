@@ -32,18 +32,18 @@ export const FORECAST_ICON_COLORS: Record<ForecastIconKind, string> = {
   hmla: "#cbd5e1",
 };
 
-/** Ikona umiestnená do ťažiska okresu. */
+/** Ikona umiestnená kliknutím na mapu (relatívne súradnice 0–1 v rámci plátna). */
 export type ForecastIconPlacement = {
   id: string;
   kind: ForecastIconKind;
-  /** Názov okresu podľa DISTRICT_CENTERS. */
-  district: string;
-  /** Voliteľná teplota zobrazená pri ikone. */
+  /** Vodorovná pozícia 0–1 v rámci plátna. */
+  x: number;
+  /** Zvislá pozícia 0–1 v rámci plátna. */
+  y: number;
+  /** Teplota od. */
   temp?: number | null;
-  /** Horná hranica rozmedzia („od 20 do 22 °C“). */
+  /** Teplota do (rozmedzie). */
   tempTo?: number | null;
-  /** true = ikona bola odvodená automaticky z textu predpovede. */
-  auto?: boolean;
 };
 
 export type ForecastImageInput = {
