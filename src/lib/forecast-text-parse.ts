@@ -1,9 +1,9 @@
 /**
  * Jednoduchý parser slovenského textu predpovede.
  * Z textu vytiahne javy (oblačnosť, zrážky…), oblasti a teploty
- * a priradí ich k okresom, aby sa dali automaticky vykresliť na mapu.
+ * a priradí ich k niekoľkým reprezentatívnym bodom na mape (nie ku každému okresu).
  */
-import { DISTRICT_CENTERS } from "@/lib/district-centers";
+import { DISTRICT_CENTERS, type DistrictCenter } from "@/lib/district-centers";
 import { OKRES_REGION } from "@/lib/sk-regions";
 import type { ForecastIconKind, ForecastIconPlacement } from "@/lib/forecast-image.types";
 
@@ -18,8 +18,8 @@ export function fold(s: string): string {
 /** Kľúčové slová javov – poradie určuje prioritu (skôr = silnejší jav). */
 const PHENOMENA: { kind: ForecastIconKind; words: string[] }[] = [
   { kind: "burky", words: ["burk", "burac", "blesk"] },
-  { kind: "snezenie", words: ["snez", "sneh", "snah", "snezen"] },
-  { kind: "prehanky", words: ["prehank", "prehan", "dazdov prehank"] },
+  { kind: "snezenie", words: ["snez", "sneh", "snezen"] },
+  { kind: "prehanky", words: ["prehank", "prehan"] },
   { kind: "dazd", words: ["dazd", "dazdiv", "zrazk", "prsat", "prsi", "mrhol"] },
   { kind: "hmla", words: ["hmla", "hmly", "hmlist"] },
   { kind: "oblacno", words: ["zamracen", "oblacno", "zatiahnut", "vela oblacnosti"] },
@@ -27,47 +27,86 @@ const PHENOMENA: { kind: ForecastIconKind; words: string[] }[] = [
   { kind: "jasno", words: ["jasno", "slnecno", "bez oblac", "vyjasnen"] },
 ];
 
-type AreaFilter = (d: { name: string; lat: number; lon: number }) => boolean;
+type AreaFilter = (d: DistrictCenter) => boolean;
 
-/** Slovné oblasti → filter okresov. */
-const AREAS: { words: string[]; filter: AreaFilter }[] = [
-  { words: ["na zapade", "zapadne slovensko", "zapad slovenska", "zapadnej polovici"], filter: (d) => d.lon < 18.6 },
-  { words: ["na strede", "v strede", "stredne slovensko", "stred slovenska", "strednom slovensku"], filter: (d) => d.lon >= 18.6 && d.lon < 20.6 },
-  { words: ["na vychode", "vychodne slovensko", "vychod slovenska", "vychodnej polovici"], filter: (d) => d.lon >= 20.6 },
-  { words: ["na severe", "severne slovensko", "sever slovenska", "severnej polovici"], filter: (d) => d.lat >= 48.95 },
-  { words: ["na juhu", "juzne slovensko", "juh slovenska", "juznej polovici"], filter: (d) => d.lat < 48.6 },
+/**
+ * Slovné oblasti → filter okresov a počet ikon, ktoré sa v oblasti vykreslia.
+ * Zložené smery (severovýchod…) musia byť pred jednoduchými.
+ */
+const AREAS: { words: string[]; filter: AreaFilter; spots: number }[] = [
+  // zložené smery
+  { words: ["severovychod"], filter: (d) => d.lat >= 48.85 && d.lon >= 20.6, spots: 2 },
+  { words: ["juhovychod"], filter: (d) => d.lat < 48.85 && d.lon >= 20.4, spots: 2 },
+  { words: ["severozapad"], filter: (d) => d.lat >= 48.85 && d.lon < 19.3, spots: 2 },
+  { words: ["juhozapad"], filter: (d) => d.lat < 48.85 && d.lon < 19.0, spots: 2 },
+  // hlavné smery
+  { words: ["zapade", "zapadne slovensk", "zapad slovenska", "zapadnej polovic"], filter: (d) => d.lon < 18.6, spots: 2 },
+  { words: ["strede", "stredne slovensk", "stred slovenska", "strednom slovensku"], filter: (d) => d.lon >= 18.6 && d.lon < 20.6, spots: 2 },
+  { words: ["vychode", "vychodne slovensk", "vychod slovenska", "vychodnej polovic"], filter: (d) => d.lon >= 20.6, spots: 2 },
+  { words: ["severe", "severne slovensk", "sever slovenska", "severnej polovic"], filter: (d) => d.lat >= 48.95, spots: 3 },
+  { words: ["juhu", "juzne slovensk", "juh slovenska", "juznej polovic"], filter: (d) => d.lat < 48.6, spots: 3 },
 ];
 
-const ALL_AREA_WORDS = ["celom uzemi", "celom slovensku", "vsade", "na slovensku", "miestami", "ojedinele"];
+const ALL_AREA_WORDS = [
+  "celom uzemi",
+  "celom slovensku",
+  "vsade",
+  "na slovensku",
+  "miestami",
+  "ojedinele",
+  "vacsine uzemia",
+];
 
 const DISTRICT_INDEX = DISTRICT_CENTERS.map((d) => ({ d, key: fold(d.name) }));
 const REGION_INDEX = Array.from(new Set(Object.values(OKRES_REGION))).map((region) => ({
   region,
   key: fold(region),
-  districts: Object.entries(OKRES_REGION)
-    .filter(([, r]) => r === region)
-    .map(([name]) => name),
+  districts: DISTRICT_CENTERS.filter((d) => OKRES_REGION[d.name] === region),
 }));
 
-/** Nájde okresy spomenuté v úseku textu (oblasť, región alebo priamo okres). */
-function districtsForSegment(segFolded: string): string[] {
-  const out = new Set<string>();
+/** Vyberie n dobre rozmiestnených okresov zo skupiny (najprv stredový, potom najvzdialenejšie). */
+function pickSpots(list: DistrictCenter[], n: number): DistrictCenter[] {
+  if (list.length <= n) return list;
+  const cx = list.reduce((s, d) => s + d.lon, 0) / list.length;
+  const cy = list.reduce((s, d) => s + d.lat, 0) / list.length;
+  const dist = (a: DistrictCenter, x: number, y: number) => (a.lon - x) ** 2 + (a.lat - y) ** 2;
+  const picked: DistrictCenter[] = [
+    list.reduce((best, d) => (dist(d, cx, cy) < dist(best, cx, cy) ? d : best), list[0]!),
+  ];
+  while (picked.length < n) {
+    const next = list
+      .filter((d) => !picked.includes(d))
+      .reduce((best, d) => {
+        const score = Math.min(...picked.map((p) => dist(d, p.lon, p.lat)));
+        const bestScore = Math.min(...picked.map((p) => dist(best, p.lon, p.lat)));
+        return score > bestScore ? d : best;
+      });
+    picked.push(next);
+  }
+  return picked;
+}
+
+/** Nájde reprezentatívne okresy pre úsek textu (priamy okres, región alebo svetová strana). */
+function spotsForSegment(segFolded: string): DistrictCenter[] {
+  const out = new Map<string, DistrictCenter>();
 
   for (const { d, key } of DISTRICT_INDEX) {
-    if (segFolded.includes(key)) out.add(d.name);
+    if (segFolded.includes(key)) out.set(d.name, d);
   }
   for (const r of REGION_INDEX) {
-    if (segFolded.includes(r.key)) r.districts.forEach((n) => out.add(n));
+    if (segFolded.includes(r.key)) {
+      pickSpots(r.districts, 1).forEach((d) => out.set(d.name, d));
+    }
   }
   for (const a of AREAS) {
     if (a.words.some((w) => segFolded.includes(w))) {
-      DISTRICT_CENTERS.filter(a.filter).forEach((d) => out.add(d.name));
+      pickSpots(DISTRICT_CENTERS.filter(a.filter), a.spots).forEach((d) => out.set(d.name, d));
     }
   }
   if (!out.size && ALL_AREA_WORDS.some((w) => segFolded.includes(w))) {
-    DISTRICT_CENTERS.forEach((d) => out.add(d.name));
+    pickSpots([...DISTRICT_CENTERS], 5).forEach((d) => out.set(d.name, d));
   }
-  return [...out];
+  return [...out.values()];
 }
 
 function phenomenonFor(segFolded: string): ForecastIconKind | null {
@@ -77,12 +116,29 @@ function phenomenonFor(segFolded: string): ForecastIconKind | null {
   return null;
 }
 
-/** Teploty v úseku: „24 až 28“, „okolo 25“, „-3 °C“. */
-function tempsFor(seg: string): number[] {
-  const matches = seg.match(/-?\d{1,2}(?:[.,]\d)?\s*(?:°\s*c|st\.?\s*c)?/gi) ?? [];
-  return matches
-    .map((m) => Number(m.replace(/[^\d,.\-]/g, "").replace(",", ".")))
-    .filter((n) => Number.isFinite(n) && n >= -40 && n <= 45);
+const NUM = "-?\\d{1,2}(?:[.,]\\d)?";
+
+/** Teploty v úseku – rozsah („od 20 do 22“, „24 až 28“) alebo jedna hodnota. */
+function tempsFor(seg: string): { from: number | null; to: number | null; all: number[] } {
+  const ok = (n: number) => Number.isFinite(n) && n >= -40 && n <= 45;
+  const toNum = (s: string) => Number(s.replace(",", "."));
+
+  const range =
+    seg.match(new RegExp(`od\\s*(${NUM})\\s*(?:°?\\s*c|stup\\w*)?\\s*do\\s*(${NUM})`, "i")) ??
+    seg.match(new RegExp(`(${NUM})\\s*(?:az|do|-|–)\\s*(${NUM})\\s*(?:°|stup)`, "i")) ??
+    seg.match(new RegExp(`(${NUM})\\s*az\\s*(${NUM})`, "i"));
+
+  const all = (seg.match(new RegExp(`${NUM}\\s*(?:°\\s*c|stup\\w*)?`, "gi")) ?? [])
+    .map((m) => toNum(m.replace(/[^\d,.\-]/g, "")))
+    .filter(ok);
+
+  if (range) {
+    const a = toNum(range[1]!);
+    const b = toNum(range[2]!);
+    if (ok(a) && ok(b)) return { from: Math.min(a, b), to: Math.max(a, b), all };
+  }
+  const single = all.length ? all[all.length - 1]! : null;
+  return { from: single, to: null, all };
 }
 
 export type ParsedForecastText = {
@@ -93,59 +149,71 @@ export type ParsedForecastText = {
 
 /**
  * Rozdelí text na úseky (veta / čiarka) a z každého odvodí jav + oblasť + teplotu.
- * Vracia ikony pre okresy a globálne min/max teploty.
+ * Vracia niekoľko ikon pre kľúčové oblasti a globálne min/max teploty.
  */
 export function parseForecastText(text: string): ParsedForecastText {
   const clean = text.replace(/\s+/g, " ").trim();
   if (!clean) return { icons: [], tempMin: null, tempMax: null };
 
   const segments = clean
-    .split(/[.;!?]|,(?=[^,]*\b)/g)
+    .split(/[.;!?]|,/g)
     .map((s) => s.trim())
     .filter(Boolean);
 
-  const byDistrict = new Map<string, { kind: ForecastIconKind; temp: number | null }>();
+  const spots = new Map<
+    string,
+    { kind: ForecastIconKind; temp: number | null; tempTo: number | null }
+  >();
   const allTemps: number[] = [];
   let lastKind: ForecastIconKind | null = null;
+  let lastRange: { from: number; to: number } | null = null;
 
   for (const seg of segments) {
     const f = fold(seg);
-    const temps = tempsFor(seg);
-    allTemps.push(...temps);
+    const t = tempsFor(seg);
+    allTemps.push(...t.all);
+    if (t.from !== null && t.to !== null) lastRange = { from: t.from, to: t.to };
 
-    const found: ForecastIconKind | null = phenomenonFor(f);
+    const found = phenomenonFor(f);
     const kind: ForecastIconKind | null = found ?? lastKind;
-    if (!kind) continue;
     if (found) lastKind = found;
+    if (!kind) continue;
 
-    const districts = districtsForSegment(f);
-    if (!districts.length) continue;
+    const list = spotsForSegment(f);
+    if (!list.length) continue;
 
-    const segTemp = temps.length ? Math.round(Math.max(...temps)) : null;
-    for (const name of districts) {
-      const prev = byDistrict.get(name);
-      const strongerKind =
-        prev && PHENOMENA.findIndex((p) => p.kind === prev.kind) <
-          PHENOMENA.findIndex((p) => p.kind === kind)
-          ? prev.kind
-          : kind;
-      byDistrict.set(name, {
+    for (const d of list) {
+      const prev = spots.get(d.name);
+      const rank = (k: ForecastIconKind) => PHENOMENA.findIndex((p) => p.kind === k);
+      const strongerKind = prev && rank(prev.kind) < rank(kind) ? prev.kind : kind;
+      spots.set(d.name, {
         kind: strongerKind,
-        temp: segTemp ?? prev?.temp ?? null,
+        temp: t.from ?? prev?.temp ?? null,
+        tempTo: t.to ?? prev?.tempTo ?? null,
       });
     }
   }
 
-  // ak nikde nebola oblasť, ale je jav → aplikuj na celé Slovensko
-  if (!byDistrict.size && lastKind) {
-    for (const d of DISTRICT_CENTERS) byDistrict.set(d.name, { kind: lastKind, temp: null });
+  // jav bez oblasti → rozmiestni ho po celom území
+  if (!spots.size && lastKind) {
+    for (const d of pickSpots([...DISTRICT_CENTERS], 5)) {
+      spots.set(d.name, { kind: lastKind, temp: null, tempTo: null });
+    }
   }
 
-  const icons: ForecastIconPlacement[] = [...byDistrict.entries()].map(([district, v]) => ({
+  // ak text obsahuje rozmedzie teplôt, doplň ho k ikonám bez teploty
+  if (lastRange) {
+    for (const [name, v] of spots) {
+      if (v.temp === null) spots.set(name, { ...v, temp: lastRange.from, tempTo: lastRange.to });
+    }
+  }
+
+  const icons: ForecastIconPlacement[] = [...spots.entries()].map(([district, v]) => ({
     id: `auto-${district}`,
     kind: v.kind,
     district,
     temp: v.temp,
+    tempTo: v.tempTo,
     auto: true,
   }));
 
