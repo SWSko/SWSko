@@ -213,7 +213,10 @@ export async function renderForecastImage(
     drawWeatherIcon(ctx, icon.kind, px, py - 4);
 
     if (typeof icon.temp === "number" && Number.isFinite(icon.temp)) {
-      const label = `${icon.temp.toFixed(0)}°`;
+      const hasRange = typeof icon.tempTo === "number" && Number.isFinite(icon.tempTo);
+      const label = hasRange
+        ? `${icon.temp.toFixed(0)}–${icon.tempTo!.toFixed(0)}°`
+        : `${icon.temp.toFixed(0)}°`;
       ctx.font = `800 16px ${FONT}`;
       const tw = ctx.measureText(label).width;
       const bw = tw + 14;
