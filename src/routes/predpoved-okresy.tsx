@@ -2,7 +2,7 @@ import { useEffect, useMemo } from "react";
 import { createFileRoute, useLocation } from "@tanstack/react-router";
 import { useServerFn } from "@tanstack/react-start";
 import { useQuery } from "@tanstack/react-query";
-import { CloudSun, Loader2, RotateCw } from "lucide-react";
+import { CloudSun, Gauge, Loader2, RotateCw } from "lucide-react";
 import { DISTRICT_CENTERS, districtCenter } from "@/lib/district-centers";
 import { fetchDistrictForecast } from "@/lib/district-forecast.data";
 import {
