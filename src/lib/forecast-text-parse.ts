@@ -42,11 +42,11 @@ const AREAS: { words: string[]; filter: AreaFilter; spots: number; compound?: bo
   { compound: true, words: ["severozapad"], filter: (d) => d.lat >= 48.9 && d.lon < 19.3, spots: 2 },
   { compound: true, words: ["juhozapad"], filter: (d) => d.lat < 48.65 && d.lon < 18.6, spots: 2 },
   // hlavné smery
-  { words: ["zapade", "zapadne slovensk", "zapad slovenska", "zapadnej polovic"], filter: (d) => d.lon < 18.6, spots: 2 },
-  { words: ["strede", "stredne slovensk", "stred slovenska", "strednom slovensku"], filter: (d) => d.lon >= 18.6 && d.lon < 20.6, spots: 2 },
-  { words: ["vychode", "vychodne slovensk", "vychod slovenska", "vychodnej polovic"], filter: (d) => d.lon >= 20.6, spots: 2 },
-  { words: ["severe", "severne slovensk", "sever slovenska", "severnej polovic"], filter: (d) => d.lat >= 48.95, spots: 3 },
-  { words: ["juhu", "juzne slovensk", "juh slovenska", "juznej polovic"], filter: (d) => d.lat < 48.6, spots: 3 },
+  { words: ["zapade", "zapadne slovensk", "zapadnom slovensk", "zapad slovenska", "zapadnej polovic"], filter: (d) => d.lon < 18.6, spots: 2 },
+  { words: ["strede", "stredne slovensk", "strednom slovensk", "stred slovenska"], filter: (d) => d.lon >= 18.6 && d.lon < 20.6, spots: 2 },
+  { words: ["vychode", "vychodne slovensk", "vychodnom slovensk", "vychod slovenska", "vychodnej polovic"], filter: (d) => d.lon >= 20.6, spots: 2 },
+  { words: ["severe", "severne slovensk", "severnom slovensk", "sever slovenska", "severnej polovic"], filter: (d) => d.lat >= 48.95, spots: 3 },
+  { words: ["juhu", "juzne slovensk", "juznom slovensk", "juh slovenska", "juznej polovic"], filter: (d) => d.lat < 48.6, spots: 3 },
 ];
 
 const ALL_AREA_WORDS = [
