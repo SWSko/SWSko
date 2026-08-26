@@ -272,6 +272,22 @@ function DistrictForecastPage() {
           </section>
 
           <section className="mt-8">
+            <ClientOnly
+              fallback={<div className="h-64 animate-pulse rounded-xl border border-border bg-card/40" />}
+            >
+              <Suspense
+                fallback={
+                  <div className="h-64 animate-pulse rounded-xl border border-border bg-card/40" />
+                }
+              >
+                <HourlyForecast okres={okres} />
+              </Suspense>
+            </ClientOnly>
+          </section>
+
+
+
+          <section className="mt-8">
             <h2 className="mb-3 text-lg font-semibold">Porovnanie modelov</h2>
             <div className="overflow-x-auto rounded-xl border border-border bg-card/60">
               <table className="w-full min-w-[720px] text-sm">
