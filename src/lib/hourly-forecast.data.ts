@@ -31,7 +31,7 @@ function num(value: unknown): number | null {
   return typeof value === "number" && Number.isFinite(value) ? value : null;
 }
 
-/** Načíta hodinovú predpoveď a aktuálne podmienky z Open-Meteo (model ICON-D2 so záložným seamless). */
+/** Načíta hodinovú predpoveď a aktuálne podmienky z Open-Meteo (najlepší dostupný model pre dané miesto). */
 export async function fetchHourlyForecast(center: DistrictCenter): Promise<HourlyForecast> {
   const url =
     `https://api.open-meteo.com/v1/forecast?latitude=${center.lat}&longitude=${center.lon}` +
