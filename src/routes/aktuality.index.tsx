@@ -7,6 +7,7 @@ export const Route = createFileRoute("/aktuality/")({
   component: AktualityPage,
   head: () => ({
     meta: [
+      { property: "og:url", content: "https://swsko.sk/aktuality" },
       { title: "Aktuality | Severe Weather Slovakia" },
       {
         name: "description",
@@ -21,8 +22,8 @@ export const Route = createFileRoute("/aktuality/")({
       },
       { property: "og:type", content: "website" },
       { name: "twitter:card", content: "summary_large_image" },
-      { name: "canonical", content: "https://severe-weather.sk/aktuality" },
     ],
+    links: [{ rel: "canonical", href: "https://swsko.sk/aktuality" }],
   }),
   loader: async () => ({ articles: await listArticles() }),
 });

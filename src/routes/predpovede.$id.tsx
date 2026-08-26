@@ -11,7 +11,7 @@ export const Route = createFileRoute("/predpovede/$id")({
     if (!forecast) throw notFound();
     return { forecast };
   },
-  head: ({ loaderData }) => {
+  head: ({ params, loaderData }) => {
     const f = loaderData?.forecast as
       | { title?: string | null; content?: string | null; image_url?: string | null; published_at?: string }
       | undefined;
@@ -36,6 +36,7 @@ export const Route = createFileRoute("/predpovede/$id")({
         { property: "og:description", content: description },
         { property: "og:type", content: "article" },
         { name: "twitter:card", content: "summary_large_image" },
+        { property: "og:url", content: `https://swsko.sk/predpovede/${params.id}` },
         ...(image
           ? [
               { property: "og:image", content: image },
@@ -43,6 +44,7 @@ export const Route = createFileRoute("/predpovede/$id")({
             ]
           : []),
       ],
+      links: [{ rel: "canonical", href: `https://swsko.sk/predpovede/${params.id}` }],
       scripts: [
         {
           type: "application/ld+json",

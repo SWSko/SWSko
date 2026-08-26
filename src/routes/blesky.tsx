@@ -12,6 +12,7 @@ export const Route = createFileRoute("/blesky")({
   ssr: false,
   head: () => ({
     meta: [
+      { property: "og:url", content: "https://swsko.sk/blesky" },
       { title: "Mapa bleskov — Severe Weather Slovakia" },
       {
         name: "description",
@@ -26,7 +27,7 @@ export const Route = createFileRoute("/blesky")({
       { property: "og:type", content: "website" },
       { name: "twitter:card", content: "summary_large_image" },
     ],
-    links: [{ rel: "canonical", href: "/blesky" }],
+    links: [{ rel: "canonical", href: "https://swsko.sk/blesky" }],
   }),
   component: LightningPage,
 });

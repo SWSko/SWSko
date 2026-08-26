@@ -17,6 +17,7 @@ const StationDayExtremesMap = lazyRetry(() => import("@/components/StationDayExt
 export const Route = createFileRoute("/pocasie")({
   head: () => ({
     meta: [
+      { property: "og:url", content: "https://swsko.sk/pocasie" },
       { title: "Aktuálne teploty na Slovensku — meteostanice | SWS" },
       {
         name: "description",
@@ -31,6 +32,7 @@ export const Route = createFileRoute("/pocasie")({
       { property: "og:type", content: "website" },
       { name: "twitter:card", content: "summary_large_image" },
     ],
+    links: [{ rel: "canonical", href: "https://swsko.sk/pocasie" }],
   }),
   component: PocasiePage,
 });

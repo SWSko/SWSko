@@ -3,6 +3,7 @@ import { createFileRoute } from "@tanstack/react-router";
 export const Route = createFileRoute("/gdpr")({
   head: () => ({
     meta: [
+      { property: "og:url", content: "https://swsko.sk/gdpr" },
       { title: "Ochrana súkromia (GDPR) — Severe Weather Slovakia" },
       {
         name: "description",
@@ -11,6 +12,7 @@ export const Route = createFileRoute("/gdpr")({
       { property: "og:title", content: "Ochrana súkromia (GDPR) — Severe Weather Slovakia" },
       { property: "og:description", content: "Ako spracúvame vaše osobné údaje." },
     ],
+    links: [{ rel: "canonical", href: "https://swsko.sk/gdpr" }],
   }),
   component: GdprPage,
 });

@@ -27,6 +27,7 @@ export const Route = createFileRoute("/predpoved-okresy")({
   }),
   head: () => ({
     meta: [
+      { property: "og:url", content: "https://swsko.sk/predpoved-okresy" },
       { title: "Predpoveď na 3 dni podľa okresov — modely | SWS" },
       {
         name: "description",
@@ -41,6 +42,7 @@ export const Route = createFileRoute("/predpoved-okresy")({
       { property: "og:type", content: "website" },
       { name: "twitter:card", content: "summary_large_image" },
     ],
+    links: [{ rel: "canonical", href: "https://swsko.sk/predpoved-okresy" }],
   }),
   component: DistrictForecastPage,
 });

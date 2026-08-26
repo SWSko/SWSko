@@ -10,6 +10,8 @@ export const Route = createFileRoute("/hladanie")({
   }),
   head: () => ({
     meta: [
+      { name: "robots", content: "noindex, follow" },
+      { property: "og:url", content: "https://swsko.sk/hladanie" },
       { title: "Vyhľadávanie | Severe Weather Slovakia" },
       {
         name: "description",

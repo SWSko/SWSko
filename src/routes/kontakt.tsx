@@ -4,11 +4,13 @@ import { Facebook, Instagram, Mail, Landmark } from "lucide-react";
 export const Route = createFileRoute("/kontakt")({
   head: () => ({
     meta: [
+      { property: "og:url", content: "https://swsko.sk/kontakt" },
       { title: "Kontakt — Severe Weather Slovakia" },
       { name: "description", content: "Kontaktné údaje na tím Severe Weather Slovakia." },
       { property: "og:title", content: "Kontakt — Severe Weather Slovakia" },
       { property: "og:description", content: "Ako nás môžete kontaktovať." },
     ],
+    links: [{ rel: "canonical", href: "https://swsko.sk/kontakt" }],
   }),
   component: KontaktPage,
 });

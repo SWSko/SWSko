@@ -12,7 +12,7 @@ export const Route = createFileRoute("/encyklopedia/$slug")({
     if (!entry) throw notFound();
     return { entry };
   },
-  head: ({ loaderData }) => {
+  head: ({ params, loaderData }) => {
     const entry = loaderData?.entry;
     if (!entry) {
       return {
@@ -37,6 +37,7 @@ export const Route = createFileRoute("/encyklopedia/$slug")({
         { property: "og:description", content: description },
         { property: "og:type", content: "article" },
         { name: "twitter:card", content: "summary_large_image" },
+        { property: "og:url", content: `https://swsko.sk/encyklopedia/${params.slug}` },
         ...(image
           ? [
               { property: "og:image", content: image },
@@ -44,6 +45,7 @@ export const Route = createFileRoute("/encyklopedia/$slug")({
             ]
           : []),
       ],
+      links: [{ rel: "canonical", href: `https://swsko.sk/encyklopedia/${params.slug}` }],
       scripts: [
         {
           type: "application/ld+json",

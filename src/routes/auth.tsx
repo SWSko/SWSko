@@ -12,6 +12,8 @@ export const Route = createFileRoute("/auth")({
   component: AuthPage,
   head: () => ({
     meta: [
+      { name: "robots", content: "noindex, follow" },
+      { property: "og:url", content: "https://swsko.sk/auth" },
       { title: "Prihlásenie | Severe Weather Slovakia" },
       {
         name: "description",

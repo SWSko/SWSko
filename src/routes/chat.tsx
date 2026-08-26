@@ -11,6 +11,7 @@ import { useIsStaff } from "@/hooks/useIsStaff";
 export const Route = createFileRoute("/chat")({
   head: () => ({
     meta: [
+      { property: "og:url", content: "https://swsko.sk/chat" },
       { title: "Živý chat — Severe Weather Slovakia" },
       {
         name: "description",
@@ -25,6 +26,7 @@ export const Route = createFileRoute("/chat")({
       { property: "og:type", content: "website" },
       { name: "twitter:card", content: "summary_large_image" },
     ],
+    links: [{ rel: "canonical", href: "https://swsko.sk/chat" }],
   }),
   component: ChatPage,
 });

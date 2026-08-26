@@ -3,11 +3,13 @@ import { createFileRoute } from "@tanstack/react-router";
 export const Route = createFileRoute("/podmienky")({
   head: () => ({
     meta: [
+      { property: "og:url", content: "https://swsko.sk/podmienky" },
       { title: "Podmienky používania — Severe Weather Slovakia" },
       { name: "description", content: "Podmienky používania portálu Severe Weather Slovakia." },
       { property: "og:title", content: "Podmienky používania — Severe Weather Slovakia" },
       { property: "og:description", content: "Pravidlá používania portálu SWS." },
     ],
+    links: [{ rel: "canonical", href: "https://swsko.sk/podmienky" }],
   }),
   component: TermsPage,
 });

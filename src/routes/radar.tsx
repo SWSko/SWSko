@@ -16,6 +16,7 @@ export const Route = createFileRoute("/radar")({
   ssr: false,
   head: () => ({
     meta: [
+      { property: "og:url", content: "https://swsko.sk/radar" },
       { title: "Radar zrážok — Severe Weather Slovakia" },
       {
         name: "description",
@@ -29,7 +30,7 @@ export const Route = createFileRoute("/radar")({
       { property: "og:type", content: "website" },
       { name: "twitter:card", content: "summary_large_image" },
     ],
-    links: [{ rel: "canonical", href: "/radar" }],
+    links: [{ rel: "canonical", href: "https://swsko.sk/radar" }],
   }),
   component: RadarPage,
 });

@@ -10,6 +10,8 @@ export const Route = createFileRoute("/reset-password")({
   component: ResetPasswordPage,
   head: () => ({
     meta: [
+      { name: "robots", content: "noindex, follow" },
+      { property: "og:url", content: "https://swsko.sk/reset-password" },
       { title: "Zmena hesla | Severe Weather Slovakia" },
       { name: "description", content: "Nastav si nové heslo do komunity Severe Weather Slovakia." },
       { property: "og:title", content: "Zmena hesla | Severe Weather Slovakia" },
