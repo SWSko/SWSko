@@ -247,11 +247,16 @@ export default function ForecastComposer() {
               {form.icons.map((i) => (
                 <li
                   key={i.id}
-                  className="flex items-center gap-2 rounded-full border border-border/60 bg-background/60 px-3 py-1 text-xs"
+                  className={`flex items-center gap-2 rounded-full border px-3 py-1 text-xs ${
+                    i.auto
+                      ? "border-primary/40 bg-primary/10"
+                      : "border-border/60 bg-background/60"
+                  }`}
                 >
                   <span>
                     {i.district} · {FORECAST_ICON_LABELS[i.kind]}
                     {typeof i.temp === "number" ? ` · ${i.temp} °C` : ""}
+                    {i.auto ? " · auto" : ""}
                   </span>
                   <button
                     type="button"
