@@ -255,7 +255,9 @@ export default function ForecastComposer() {
                 >
                   <span>
                     {i.district} · {FORECAST_ICON_LABELS[i.kind]}
-                    {typeof i.temp === "number" ? ` · ${i.temp} °C` : ""}
+                    {typeof i.temp === "number"
+                      ? ` · ${i.temp}${typeof i.tempTo === "number" ? `–${i.tempTo}` : ""} °C`
+                      : ""}
                     {i.auto ? " · auto" : ""}
                   </span>
                   <button

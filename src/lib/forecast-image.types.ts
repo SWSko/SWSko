@@ -40,6 +40,8 @@ export type ForecastIconPlacement = {
   district: string;
   /** Voliteľná teplota zobrazená pri ikone. */
   temp?: number | null;
+  /** Horná hranica rozmedzia („od 20 do 22 °C“). */
+  tempTo?: number | null;
   /** true = ikona bola odvodená automaticky z textu predpovede. */
   auto?: boolean;
 };
