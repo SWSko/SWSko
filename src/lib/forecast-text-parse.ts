@@ -33,12 +33,14 @@ type AreaFilter = (d: DistrictCenter) => boolean;
  * Slovné oblasti → filter okresov a počet ikon, ktoré sa v oblasti vykreslia.
  * Zložené smery (severovýchod…) musia byť pred jednoduchými.
  */
-const AREAS: { words: string[]; filter: AreaFilter; spots: number }[] = [
+const COMPOUND_WORDS = ["severovychod", "juhovychod", "severozapad", "juhozapad"];
+
+const AREAS: { words: string[]; filter: AreaFilter; spots: number; compound?: boolean }[] = [
   // zložené smery
-  { words: ["severovychod"], filter: (d) => d.lat >= 48.85 && d.lon >= 20.6, spots: 2 },
-  { words: ["juhovychod"], filter: (d) => d.lat < 48.85 && d.lon >= 20.4, spots: 2 },
-  { words: ["severozapad"], filter: (d) => d.lat >= 48.85 && d.lon < 19.3, spots: 2 },
-  { words: ["juhozapad"], filter: (d) => d.lat < 48.85 && d.lon < 19.0, spots: 2 },
+  { compound: true, words: ["severovychod"], filter: (d) => d.lat >= 48.85 && d.lon >= 20.6, spots: 2 },
+  { compound: true, words: ["juhovychod"], filter: (d) => d.lat < 48.85 && d.lon >= 20.4, spots: 2 },
+  { compound: true, words: ["severozapad"], filter: (d) => d.lat >= 48.85 && d.lon < 19.3, spots: 2 },
+  { compound: true, words: ["juhozapad"], filter: (d) => d.lat < 48.85 && d.lon < 19.0, spots: 2 },
   // hlavné smery
   { words: ["zapade", "zapadne slovensk", "zapad slovenska", "zapadnej polovic"], filter: (d) => d.lon < 18.6, spots: 2 },
   { words: ["strede", "stredne slovensk", "stred slovenska", "strednom slovensku"], filter: (d) => d.lon >= 18.6 && d.lon < 20.6, spots: 2 },
@@ -63,6 +65,11 @@ const REGION_INDEX = Array.from(new Set(Object.values(OKRES_REGION))).map((regio
   key: fold(region),
   districts: DISTRICT_CENTERS.filter((d) => OKRES_REGION[d.name] === region),
 }));
+
+/** Kmeň slova bez koncovky, aby sedeli aj pády („Orava“ ↔ „na Orave“). */
+function stem(key: string): string {
+  return key.length > 4 ? key.replace(/[aeiouy]$/, "") : key;
+}
 
 /** Vyberie n dobre rozmiestnených okresov zo skupiny (najprv stredový, potom najvzdialenejšie). */
 function pickSpots(list: DistrictCenter[], n: number): DistrictCenter[] {
@@ -91,14 +98,16 @@ function spotsForSegment(segFolded: string): DistrictCenter[] {
   const out = new Map<string, DistrictCenter>();
 
   for (const { d, key } of DISTRICT_INDEX) {
-    if (segFolded.includes(key)) out.set(d.name, d);
+    if (segFolded.includes(stem(key))) out.set(d.name, d);
   }
   for (const r of REGION_INDEX) {
-    if (segFolded.includes(r.key)) {
+    if (segFolded.includes(stem(r.key))) {
       pickSpots(r.districts, 1).forEach((d) => out.set(d.name, d));
     }
   }
+  const hasCompound = COMPOUND_WORDS.some((w) => segFolded.includes(w));
   for (const a of AREAS) {
+    if (hasCompound && !a.compound) continue;
     if (a.words.some((w) => segFolded.includes(w))) {
       pickSpots(DISTRICT_CENTERS.filter(a.filter), a.spots).forEach((d) => out.set(d.name, d));
     }
@@ -170,7 +179,7 @@ export function parseForecastText(text: string): ParsedForecastText {
 
   for (const seg of segments) {
     const f = fold(seg);
-    const t = tempsFor(seg);
+    const t = tempsFor(f);
     allTemps.push(...t.all);
     if (t.from !== null && t.to !== null) lastRange = { from: t.from, to: t.to };
 
