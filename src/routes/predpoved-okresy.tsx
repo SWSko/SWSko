@@ -2,7 +2,7 @@ import { useEffect, useMemo } from "react";
 import { createFileRoute, useLocation } from "@tanstack/react-router";
 import { useServerFn } from "@tanstack/react-start";
 import { useQuery } from "@tanstack/react-query";
-import { CloudSun, Loader2, RotateCw } from "lucide-react";
+import { CloudSun, Gauge, Loader2, RotateCw } from "lucide-react";
 import { DISTRICT_CENTERS, districtCenter } from "@/lib/district-centers";
 import { fetchDistrictForecast } from "@/lib/district-forecast.data";
 import {
@@ -73,6 +73,48 @@ function stormLabel(chance: number | null): { text: string; className: string } 
   return { text: "žiadna", className: "text-muted-foreground" };
 }
 
+/** Zhoda modelov pre daný deň: rozptyl teplôt + jednotnosť v zrážkach a búrkach. */
+function agreement(days: ModelDay[]) {
+  const temps = days
+    .map((d) => d.tempMax)
+    .filter((v): v is number => typeof v === "number" && Number.isFinite(v));
+  if (temps.length < 2) return null;
+
+  const spread = Math.max(...temps) - Math.min(...temps);
+  const tempScore = Math.max(0, Math.min(1, (6 - spread) / 4));
+
+  const wet = days.filter((d) => (d.precipProb ?? 0) >= 40 || (d.precipSum ?? 0) >= 1).length;
+  const wetRatio = wet / days.length;
+  const precipScore = Math.max(0, (Math.max(wetRatio, 1 - wetRatio) - 0.5) * 2);
+
+  const stormy = days.filter((d) => (d.stormChance ?? 0) >= 30).length;
+  const stormRatio = stormy / days.length;
+  const stormScore = Math.max(0, (Math.max(stormRatio, 1 - stormRatio) - 0.5) * 2);
+
+  const score = 0.45 * tempScore + 0.35 * precipScore + 0.2 * stormScore;
+  const level = score >= 0.7 ? "high" : score >= 0.4 ? "mid" : "low";
+  return {
+    level,
+    score,
+    spread,
+    wet,
+    stormy,
+    total: days.length,
+  } as const;
+}
+
+const AGREEMENT_STYLE = {
+  high: { text: "Vysoká zhoda modelov", className: "border-primary/40 bg-primary/10 text-primary" },
+  mid: {
+    text: "Čiastočná zhoda modelov",
+    className: "border-amber-500/40 bg-amber-500/10 text-amber-500",
+  },
+  low: {
+    text: "Modely sa rozchádzajú",
+    className: "border-destructive/40 bg-destructive/10 text-destructive",
+  },
+} as const;
+
 function dayLabel(date: string, index: number): string {
   if (index === 0) return "Dnes";
   if (index === 1) return "Zajtra";
@@ -141,6 +183,7 @@ function DistrictForecastPage() {
         storm: agg(days, "stormChance"),
         wind: agg(days, "windMax"),
         gust: agg(days, "gustMax"),
+        agree: agreement(days),
       };
     });
   }, [data]);
@@ -243,6 +286,21 @@ function DistrictForecastPage() {
                       modely {fmt(s.tempMax.min, "")}–{fmt(s.tempMax.max, " °C")} (max),{" "}
                       {fmt(s.tempMin?.min, "")}–{fmt(s.tempMin?.max, " °C")} (min)
                     </p>
+                  ) : null}
+                  {s.agree ? (
+                    <div className="mt-3">
+                      <span
+                        className={`inline-flex items-center gap-1.5 rounded-full border px-2.5 py-1 text-[11px] font-semibold ${AGREEMENT_STYLE[s.agree.level].className}`}
+                        title={`Rozptyl max. teploty ${s.agree.spread.toFixed(1)} °C · ${s.agree.wet} zo ${s.agree.total} modelov hlási zrážky · ${s.agree.stormy} zo ${s.agree.total} búrky`}
+                      >
+                        <Gauge className="h-3.5 w-3.5" />
+                        {AGREEMENT_STYLE[s.agree.level].text} · {Math.round(s.agree.score * 100)} %
+                      </span>
+                      <p className="mt-1 text-[11px] text-muted-foreground">
+                        rozptyl {s.agree.spread.toFixed(1)} °C · zrážky {s.agree.wet}/
+                        {s.agree.total} modelov · búrky {s.agree.stormy}/{s.agree.total}
+                      </p>
+                    </div>
                   ) : null}
                   <dl className="mt-3 space-y-1.5 text-sm">
                     <div className="flex justify-between gap-2">
