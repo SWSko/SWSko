@@ -14,6 +14,11 @@ import { useCurrentUser } from "@/hooks/useCurrentUser";
 import { usePageView } from "@/components/ViewCounter";
 import ShareButtons from "@/components/ShareButtons";
 import { Button } from "@/components/ui/button";
+import { lazyRetry } from "@/lib/lazy-retry";
+import { ClientOnly } from "@tanstack/react-router";
+import { Suspense } from "react";
+
+const HourlyForecast = lazyRetry(() => import("@/components/HourlyForecast"));
 
 export const Route = createFileRoute("/predpoved-okresy")({
   validateSearch: (search: Record<string, unknown>) => ({
