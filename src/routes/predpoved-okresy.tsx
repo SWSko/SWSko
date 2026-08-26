@@ -183,6 +183,7 @@ function DistrictForecastPage() {
         storm: agg(days, "stormChance"),
         wind: agg(days, "windMax"),
         gust: agg(days, "gustMax"),
+        agree: agreement(days),
       };
     });
   }, [data]);
