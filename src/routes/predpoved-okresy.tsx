@@ -212,6 +212,12 @@ function DistrictForecastPage() {
         </div>
       ) : (
         <>
+          <section className="mt-6">
+            <ClientOnly fallback={null}>
+              <RainNowcast okres={okres} />
+            </ClientOnly>
+          </section>
+
           <section className="mt-8">
             <h2 className="mb-3 text-lg font-semibold">
               Okres {data.okres} – zhoda modelov
