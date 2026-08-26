@@ -134,6 +134,20 @@ export default function ForecastComposer() {
             onChange={(e) => setForm((f) => ({ ...f, text: e.target.value }))}
             placeholder="Cez deň prevažne polooblačno, popoludní na strede a východe ojedinele búrky…"
           />
+          <div className="flex items-center justify-between gap-3 rounded-lg border border-border/60 px-3 py-2">
+            <div>
+              <div className="text-sm font-medium">Automaticky vyznačiť na mape</div>
+              <p className="text-xs text-muted-foreground">
+                Z textu odvodí oblačnosť, zrážky aj teploty pre okresy (napr. „na východe búrky,
+                na juhu jasno, teploty 24 až 29 °C“).
+              </p>
+            </div>
+            <Switch
+              checked={autoFromText}
+              onCheckedChange={setAutoFromText}
+              aria-label="Automaticky vyznačiť na mape podľa textu"
+            />
+          </div>
           <p className="text-xs text-muted-foreground">Do obrázka sa zmestia 3 riadky.</p>
         </div>
 
