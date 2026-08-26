@@ -7,4 +7,5 @@ export const PAGE_TITLES: Record<string, string> = {
   hlasenia: "Mapa – Hlásenia",
   pocasie: "Aktuálne teploty",
   obloha: "Obloha / astronómia",
+  "predpoved-okresy": "Predpoveď podľa okresov",
 };
