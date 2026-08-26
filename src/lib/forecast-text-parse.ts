@@ -49,6 +49,21 @@ const AREAS: { words: string[]; filter: AreaFilter; spots: number; compound?: bo
   { words: ["juhu", "juzne slovensk", "juznom slovensk", "juh slovenska", "juznej polovic"], filter: (d) => d.lat < 48.6, spots: 3 },
 ];
 
+const districtsNamed = (names: string[]): DistrictCenter[] =>
+  names
+    .map((name) => DISTRICT_CENTERS.find((district) => district.name === name))
+    .filter((district): district is DistrictCenter => Boolean(district));
+
+function addArea(
+  members: Map<string, DistrictCenter>,
+  spots: Map<string, DistrictCenter>,
+  areaMembers: DistrictCenter[],
+  areaSpots: DistrictCenter[],
+) {
+  areaMembers.forEach((district) => members.set(district.name, district));
+  areaSpots.forEach((district) => spots.set(district.name, district));
+}
+
 const ALL_AREA_WORDS = [
   "celom uzemi",
   "celom slovensku",
@@ -117,21 +132,34 @@ function areaForSegment(segFolded: string): AreaMatch {
     }
   }
   const hasCompound = COMPOUND_WORDS.some((w) => segFolded.includes(w));
-  const southOfCentral = /juh\w*\s+(?:cast\w*\s+)?stredn\w*\s+slovensk/.test(segFolded);
+  const southOfCentral = /juh\w*\s+(?:cast\w*\s+)?stredn\w*(?:ho|e|om)?\s+slovensk/.test(segFolded);
+  const southOfEast = /juh\w*\s+(?:cast\w*\s+)?vychodn\w*(?:ho|e|om)?\s+slovensk/.test(segFolded);
   if (southOfCentral) {
     const areaMembers = DISTRICT_CENTERS.filter(
       (d) => d.lon >= 18.6 && d.lon < 20.6 && d.lat < 48.75,
     );
-    areaMembers.forEach((d) => members.set(d.name, d));
-    pickSpots(areaMembers, 2).forEach((d) => spots.set(d.name, d));
-    return { members: [...members.values()], spots: [...spots.values()], broad: false };
+    addArea(members, spots, areaMembers, pickSpots(areaMembers, 2));
+  }
+  if (southOfEast) {
+    const areaMembers = DISTRICT_CENTERS.filter((d) => d.lon >= 20.6 && d.lat < 48.85);
+    addArea(members, spots, areaMembers, pickSpots(areaMembers, 2));
+  }
+
+  // Vysoké Tatry nie sú okres, preto ich reprezentujú body Poprad a Kežmarok.
+  if (/vysok\w*\s+tatr/.test(segFolded)) {
+    const areaMembers = districtsNamed(["Poprad", "Kežmarok"]);
+    addArea(members, spots, areaMembers, districtsNamed(["Poprad"]));
   }
   for (const a of AREAS) {
     if (hasCompound && !a.compound) continue;
     if (a.words.some((w) => segFolded.includes(w))) {
       const areaMembers = DISTRICT_CENTERS.filter(a.filter);
-      areaMembers.forEach((d) => members.set(d.name, d));
-      pickSpots(areaMembers, a.spots).forEach((d) => spots.set(d.name, d));
+      const isWest = a.words.includes("zapade");
+      // Pri západnom Slovensku musí byť jeden bod priamo na Záhorí.
+      const areaSpots = isWest
+        ? [...districtsNamed(["Malacky"]), ...pickSpots(areaMembers.filter((d) => d.name !== "Malacky"), 1)]
+        : pickSpots(areaMembers, a.spots);
+      addArea(members, spots, areaMembers, areaSpots);
     }
   }
   const broad = ALL_AREA_WORDS.some((w) => segFolded.includes(w));
@@ -181,15 +209,16 @@ export type ParsedForecastText = {
 };
 
 /**
- * Rozdelí text na úseky (veta / čiarka) a z každého odvodí jav + oblasť + teplotu.
+ * Každú vetu spracuje ako samostatnú oblasť. Čiarkou oddelené časti používa
+ * iba na rozlíšenie viacerých javov v jednej vete.
  * Vracia niekoľko ikon pre kľúčové oblasti a globálne min/max teploty.
  */
 export function parseForecastText(text: string): ParsedForecastText {
   const clean = text.replace(/\s+/g, " ").trim();
   if (!clean) return { icons: [], tempMin: null, tempMax: null };
 
-  const segments = clean
-    .split(/[.;!?]|,/g)
+  const sentences = clean
+    .split(/[.!?;]+/g)
     .map((s) => s.trim())
     .filter(Boolean);
 
@@ -197,47 +226,31 @@ export function parseForecastText(text: string): ParsedForecastText {
   const temperatures: Array<{ area: AreaMatch; from: number; to: number | null }> = [];
   const allTemps: number[] = [];
 
-  for (const seg of segments) {
-    const f = fold(seg);
+  for (const sentence of sentences) {
+    const f = fold(sentence);
     const t = tempsFor(f);
     allTemps.push(...t.all);
 
-    const found = phenomenonFor(f);
-    if (found) {
-      let area = areaForSegment(f);
-      if (!area.members.length) {
-        area = {
-          members: [...DISTRICT_CENTERS],
-          spots: pickSpots([...DISTRICT_CENTERS], 5),
-          broad: true,
-        };
+    const clauses = f.split(/,/g).map((clause) => clause.trim()).filter(Boolean);
+    for (const clause of clauses) {
+      const found = phenomenonFor(clause);
+      if (found) {
+        let area = areaForSegment(clause);
+        if (!area.members.length) area = areaForSegment(f);
+        if (!area.members.length) {
+          area = {
+            members: [...DISTRICT_CENTERS],
+            spots: pickSpots([...DISTRICT_CENTERS], 5),
+            broad: true,
+          };
+        }
+        conditions.push({ kind: found, area });
       }
-      conditions.push({ kind: found, area });
     }
 
-    const rangePattern = /(?:od\s*)?(-?\d{1,2}(?:[.,]\d)?)\s*(?:°?\s*c|stup[a-z]*)?\s*(?:do|az|-|–)\s*(-?\d{1,2}(?:[.,]\d)?)\s*(?:°?\s*c|stup[a-z]*)?/gi;
-    const ranges = [...f.matchAll(rangePattern)];
-    if (ranges.length) {
-      let previousEnd = 0;
-      ranges.forEach((range, index) => {
-        const start = range.index ?? 0;
-        const areaText = ranges.length === 1 ? f : f.slice(previousEnd, start);
-        previousEnd = start + range[0].length;
-        const area = areaForSegment(areaText);
-        const first = range[1] ? Number(range[1].replace(",", ".")) : Number.NaN;
-        const second = range[2] ? Number(range[2].replace(",", ".")) : Number.NaN;
-        if (area.spots.length && Number.isFinite(first) && Number.isFinite(second)) {
-          temperatures.push({
-            area,
-            from: Math.min(first, second),
-            to: Math.max(first, second),
-          });
-        }
-        if (index === ranges.length - 1) previousEnd = f.length;
-      });
-    } else if (t.from !== null) {
+    if (t.from !== null) {
       const area = areaForSegment(f);
-      if (area.spots.length) temperatures.push({ area, from: t.from, to: null });
+      if (area.spots.length) temperatures.push({ area, from: t.from, to: t.to });
     }
   }
 
