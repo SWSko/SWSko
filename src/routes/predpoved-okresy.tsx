@@ -287,6 +287,21 @@ function DistrictForecastPage() {
                       {fmt(s.tempMin?.min, "")}–{fmt(s.tempMin?.max, " °C")} (min)
                     </p>
                   ) : null}
+                  {s.agree ? (
+                    <div className="mt-3">
+                      <span
+                        className={`inline-flex items-center gap-1.5 rounded-full border px-2.5 py-1 text-[11px] font-semibold ${AGREEMENT_STYLE[s.agree.level].className}`}
+                        title={`Rozptyl max. teploty ${s.agree.spread.toFixed(1)} °C · ${s.agree.wet} zo ${s.agree.total} modelov hlási zrážky · ${s.agree.stormy} zo ${s.agree.total} búrky`}
+                      >
+                        <Gauge className="h-3.5 w-3.5" />
+                        {AGREEMENT_STYLE[s.agree.level].text} · {Math.round(s.agree.score * 100)} %
+                      </span>
+                      <p className="mt-1 text-[11px] text-muted-foreground">
+                        rozptyl {s.agree.spread.toFixed(1)} °C · zrážky {s.agree.wet}/
+                        {s.agree.total} modelov · búrky {s.agree.stormy}/{s.agree.total}
+                      </p>
+                    </div>
+                  ) : null}
                   <dl className="mt-3 space-y-1.5 text-sm">
                     <div className="flex justify-between gap-2">
                       <dt className="text-muted-foreground">Zrážky</dt>
