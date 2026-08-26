@@ -40,7 +40,24 @@ export default function ForecastComposer() {
   const [district, setDistrict] = useState(DISTRICT_CENTERS[0]?.name ?? "");
   const [kind, setKind] = useState<ForecastIconKind>("jasno");
   const [iconTemp, setIconTemp] = useState("");
+  const [autoFromText, setAutoFromText] = useState(true);
   const runId = useRef(0);
+
+  // z textu automaticky odvodí javy a teploty pre jednotlivé okresy
+  useEffect(() => {
+    if (!autoFromText) return;
+    const parsed = parseForecastText(form.text);
+    setForm((f) => {
+      const manual = f.icons.filter((i) => !i.auto);
+      const taken = new Set(manual.map((i) => i.district));
+      return {
+        ...f,
+        icons: [...manual, ...parsed.icons.filter((i) => !taken.has(i.district))],
+        tempMin: parsed.tempMin ?? f.tempMin,
+        tempMax: parsed.tempMax ?? f.tempMax,
+      };
+    });
+  }, [form.text, autoFromText]);
 
   const districts = useMemo(
     () => [...DISTRICT_CENTERS].sort((a, b) => a.name.localeCompare(b.name, "sk")),
