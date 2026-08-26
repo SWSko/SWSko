@@ -1,10 +1,18 @@
-import { useEffect, useMemo, useRef, useState } from "react";
-import { Loader2, Plus, Trash2 } from "lucide-react";
+import { useEffect, useRef, useState } from "react";
+import { Loader2, Trash2 } from "lucide-react";
 import { toast } from "sonner";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Textarea } from "@/components/ui/textarea";
+import {
+  Dialog,
+  DialogContent,
+  DialogDescription,
+  DialogFooter,
+  DialogHeader,
+  DialogTitle,
+} from "@/components/ui/dialog";
 import {
   Select,
   SelectContent,
@@ -13,15 +21,11 @@ import {
   SelectValue,
 } from "@/components/ui/select";
 import SocialDownloadButtons from "@/components/SocialDownloadButtons";
-import { Switch } from "@/components/ui/switch";
-import { DISTRICT_CENTERS } from "@/lib/district-centers";
 import { forecastImageFilename, renderForecastImage } from "@/lib/forecast-image";
-import { parseForecastText } from "@/lib/forecast-text-parse";
 import {
   EMPTY_FORECAST_INPUT,
   FORECAST_ICON_LABELS,
   type ForecastIconKind,
-  type ForecastIconPlacement,
   type ForecastImageInput,
 } from "@/lib/forecast-image.types";
 
@@ -32,37 +36,15 @@ function num(v: string): number | null {
   return v.trim() === "" || Number.isNaN(n) ? null : n;
 }
 
+type Draft = { x: number; y: number; kind: ForecastIconKind; from: string; to: string };
+
 /** Admin nástroj: ručné zadanie predpovede a export brandovanej grafiky. */
 export default function ForecastComposer() {
   const [form, setForm] = useState<ForecastImageInput>(EMPTY_FORECAST_INPUT);
   const [preview, setPreview] = useState<{ dataUrl: string; blob: Blob } | null>(null);
   const [busy, setBusy] = useState(false);
-  const [district, setDistrict] = useState(DISTRICT_CENTERS[0]?.name ?? "");
-  const [kind, setKind] = useState<ForecastIconKind>("jasno");
-  const [iconTemp, setIconTemp] = useState("");
-  const [autoFromText, setAutoFromText] = useState(true);
+  const [draft, setDraft] = useState<Draft | null>(null);
   const runId = useRef(0);
-
-  // z textu automaticky odvodí javy a teploty pre jednotlivé okresy
-  useEffect(() => {
-    if (!autoFromText) return;
-    const parsed = parseForecastText(form.text);
-    setForm((f) => {
-      const manual = f.icons.filter((i) => !i.auto);
-      const taken = new Set(manual.map((i) => i.district));
-      return {
-        ...f,
-        icons: [...manual, ...parsed.icons.filter((i) => !taken.has(i.district))],
-        tempMin: parsed.tempMin ?? f.tempMin,
-        tempMax: parsed.tempMax ?? f.tempMax,
-      };
-    });
-  }, [form.text, autoFromText]);
-
-  const districts = useMemo(
-    () => [...DISTRICT_CENTERS].sort((a, b) => a.name.localeCompare(b.name, "sk")),
-    [],
-  );
 
   // živý náhľad – prekresľuje sa po každej zmene (s krátkym oneskorením)
   useEffect(() => {
@@ -83,19 +65,30 @@ export default function ForecastComposer() {
     return () => clearTimeout(t);
   }, [form]);
 
-  const addIcon = () => {
-    if (!district) return;
-    const placement: ForecastIconPlacement = {
-      id: `${district}-${Date.now()}`,
-      kind,
-      district,
-      temp: num(iconTemp),
-    };
+  const onPreviewClick = (e: React.MouseEvent<HTMLImageElement>) => {
+    const rect = e.currentTarget.getBoundingClientRect();
+    const x = (e.clientX - rect.left) / rect.width;
+    const y = (e.clientY - rect.top) / rect.height;
+    setDraft({ x, y, kind: "jasno", from: "", to: "" });
+  };
+
+  const saveDraft = () => {
+    if (!draft) return;
     setForm((f) => ({
       ...f,
-      icons: [...f.icons.filter((i) => i.district !== district), placement],
+      icons: [
+        ...f.icons,
+        {
+          id: `p-${Date.now()}`,
+          kind: draft.kind,
+          x: draft.x,
+          y: draft.y,
+          temp: num(draft.from),
+          tempTo: num(draft.to),
+        },
+      ],
     }));
-    setIconTemp("");
+    setDraft(null);
   };
 
   const removeIcon = (id: string) =>
@@ -132,23 +125,12 @@ export default function ForecastComposer() {
             rows={3}
             value={form.text}
             onChange={(e) => setForm((f) => ({ ...f, text: e.target.value }))}
-            placeholder="Cez deň prevažne polooblačno, popoludní na strede a východe ojedinele búrky…"
+            placeholder="Cez deň prevažne polooblačno, popoludní ojedinele búrky…"
           />
-          <div className="flex items-center justify-between gap-3 rounded-lg border border-border/60 px-3 py-2">
-            <div>
-              <div className="text-sm font-medium">Automaticky vyznačiť na mape</div>
-              <p className="text-xs text-muted-foreground">
-                Z textu odvodí oblačnosť, zrážky aj teploty pre okresy (napr. „na východe búrky,
-                na juhu jasno, teploty 24 až 29 °C“).
-              </p>
-            </div>
-            <Switch
-              checked={autoFromText}
-              onCheckedChange={setAutoFromText}
-              aria-label="Automaticky vyznačiť na mape podľa textu"
-            />
-          </div>
-          <p className="text-xs text-muted-foreground">Do obrázka sa zmestia 3 riadky.</p>
+          <p className="text-xs text-muted-foreground">
+            Text je len sprievodný — teploty a oblačnosť zadávaš kliknutím do mapy v náhľade. Do
+            obrázka sa zmestia 3 riadky.
+          </p>
         </div>
 
         <div className="grid gap-4 sm:grid-cols-2">
@@ -203,66 +185,27 @@ export default function ForecastComposer() {
         </div>
 
         <div className="space-y-3 rounded-lg border border-border/60 p-4">
-          <div className="text-sm font-semibold">Ikony počasia na mape</div>
-          <div className="grid gap-3 sm:grid-cols-[minmax(0,1fr)_minmax(0,140px)_minmax(0,110px)_auto]">
-            <Select value={district} onValueChange={setDistrict}>
-              <SelectTrigger aria-label="Okres">
-                <SelectValue placeholder="Okres" />
-              </SelectTrigger>
-              <SelectContent className="max-h-72">
-                {districts.map((d) => (
-                  <SelectItem key={d.name} value={d.name}>
-                    {d.name}
-                  </SelectItem>
-                ))}
-              </SelectContent>
-            </Select>
-            <Select value={kind} onValueChange={(v) => setKind(v as ForecastIconKind)}>
-              <SelectTrigger aria-label="Jav">
-                <SelectValue />
-              </SelectTrigger>
-              <SelectContent>
-                {ICON_KINDS.map((k) => (
-                  <SelectItem key={k} value={k}>
-                    {FORECAST_ICON_LABELS[k]}
-                  </SelectItem>
-                ))}
-              </SelectContent>
-            </Select>
-            <Input
-              value={iconTemp}
-              inputMode="decimal"
-              placeholder="°C"
-              aria-label="Teplota pri ikone"
-              onChange={(e) => setIconTemp(e.target.value)}
-            />
-            <Button type="button" onClick={addIcon}>
-              <Plus className="mr-1 h-4 w-4" />
-              Pridať
-            </Button>
-          </div>
-
+          <div className="text-sm font-semibold">Body na mape</div>
           {form.icons.length ? (
             <ul className="flex flex-wrap gap-2">
               {form.icons.map((i) => (
                 <li
                   key={i.id}
-                  className={`flex items-center gap-2 rounded-full border px-3 py-1 text-xs ${
-                    i.auto
-                      ? "border-primary/40 bg-primary/10"
-                      : "border-border/60 bg-background/60"
-                  }`}
+                  className="flex items-center gap-2 rounded-full border border-border/60 bg-background/60 px-3 py-1 text-xs"
                 >
                   <span>
-                    {i.district} · {FORECAST_ICON_LABELS[i.kind]}
-                    {typeof i.temp === "number"
-                      ? ` · ${i.temp}${typeof i.tempTo === "number" ? `–${i.tempTo}` : ""} °C`
+                    {FORECAST_ICON_LABELS[i.kind]}
+                    {typeof i.temp === "number" || typeof i.tempTo === "number"
+                      ? ` · ${i.temp ?? i.tempTo}${
+                          typeof i.tempTo === "number" && i.tempTo !== i.temp
+                            ? ` až ${i.tempTo}`
+                            : ""
+                        } °C`
                       : ""}
-                    {i.auto ? " · auto" : ""}
                   </span>
                   <button
                     type="button"
-                    aria-label={`Odstrániť ${i.district}`}
+                    aria-label="Odstrániť bod"
                     onClick={() => removeIcon(i.id)}
                     className="text-muted-foreground hover:text-destructive"
                   >
@@ -273,7 +216,7 @@ export default function ForecastComposer() {
             </ul>
           ) : (
             <p className="text-xs text-muted-foreground">
-              Zatiaľ žiadne ikony. Vyber okres, jav a prípadne teplotu.
+              Klikni kdekoľvek do mapy v náhľade a zadaj teploty a oblačnosť.
             </p>
           )}
         </div>
@@ -282,7 +225,12 @@ export default function ForecastComposer() {
       <div className="space-y-4">
         <div className="relative overflow-hidden rounded-xl border border-border/60 bg-card/50">
           {preview ? (
-            <img src={preview.dataUrl} alt="Náhľad grafiky predpovede" className="w-full" />
+            <img
+              src={preview.dataUrl}
+              alt="Náhľad grafiky predpovede"
+              className="w-full cursor-crosshair"
+              onClick={onPreviewClick}
+            />
           ) : (
             <div className="flex h-72 items-center justify-center text-sm text-muted-foreground">
               Pripravujem náhľad…
@@ -294,6 +242,9 @@ export default function ForecastComposer() {
             </div>
           ) : null}
         </div>
+        <p className="text-xs text-muted-foreground">
+          Tip: klikni priamo do mapy v náhľade — otvorí sa okno na zadanie teplôt a oblačnosti.
+        </p>
         <div className="flex flex-wrap justify-end gap-2">
           <SocialDownloadButtons
             preview={preview}
@@ -301,6 +252,67 @@ export default function ForecastComposer() {
           />
         </div>
       </div>
+
+      <Dialog open={!!draft} onOpenChange={(o) => !o && setDraft(null)}>
+        <DialogContent>
+          <DialogHeader>
+            <DialogTitle>Nový bod na mape</DialogTitle>
+            <DialogDescription>
+              Zadaj rozmedzie teplôt a oblačnosť pre vybrané miesto.
+            </DialogDescription>
+          </DialogHeader>
+          {draft ? (
+            <div className="space-y-4">
+              <div className="grid gap-3 sm:grid-cols-2">
+                <div className="space-y-2">
+                  <Label htmlFor="fc-p-from">Teplota od (°C)</Label>
+                  <Input
+                    id="fc-p-from"
+                    inputMode="decimal"
+                    value={draft.from}
+                    onChange={(e) => setDraft({ ...draft, from: e.target.value })}
+                  />
+                </div>
+                <div className="space-y-2">
+                  <Label htmlFor="fc-p-to">Teplota do (°C)</Label>
+                  <Input
+                    id="fc-p-to"
+                    inputMode="decimal"
+                    value={draft.to}
+                    onChange={(e) => setDraft({ ...draft, to: e.target.value })}
+                  />
+                </div>
+              </div>
+              <div className="space-y-2">
+                <Label>Oblačnosť / jav</Label>
+                <Select
+                  value={draft.kind}
+                  onValueChange={(v) => setDraft({ ...draft, kind: v as ForecastIconKind })}
+                >
+                  <SelectTrigger aria-label="Oblačnosť">
+                    <SelectValue />
+                  </SelectTrigger>
+                  <SelectContent>
+                    {ICON_KINDS.map((k) => (
+                      <SelectItem key={k} value={k}>
+                        {FORECAST_ICON_LABELS[k]}
+                      </SelectItem>
+                    ))}
+                  </SelectContent>
+                </Select>
+              </div>
+            </div>
+          ) : null}
+          <DialogFooter>
+            <Button type="button" variant="outline" onClick={() => setDraft(null)}>
+              Zrušiť
+            </Button>
+            <Button type="button" onClick={saveDraft}>
+              Pridať do mapy
+            </Button>
+          </DialogFooter>
+        </DialogContent>
+      </Dialog>
     </div>
   );
 }

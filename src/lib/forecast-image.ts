@@ -15,7 +15,6 @@ import {
   PALETTE,
   type ReportImageResult,
 } from "@/lib/report-image";
-import { districtCenter } from "@/lib/district-centers";
 import { tempColor } from "@/lib/temperature-image";
 import {
   FORECAST_ICON_COLORS,
@@ -92,9 +91,13 @@ export function drawWeatherIcon(
   kind: ForecastIconKind,
   x: number,
   y: number,
+  scale = 1,
 ) {
   const color = FORECAST_ICON_COLORS[kind];
   ctx.save();
+  ctx.translate(x, y);
+  ctx.scale(scale, scale);
+  ctx.translate(-x, -y);
   switch (kind) {
     case "jasno":
       drawSun(ctx, x, y, 12, color);
@@ -199,37 +202,47 @@ export async function renderForecastImage(
   );
 
   const mapBox = { x: 48, y: 196, w: W - 96, h: 600 };
-  const project = await drawBaseMap(ctx, geo, mapBox, () => PALETTE.land);
+  await drawBaseMap(ctx, geo, mapBox, () => PALETTE.land);
 
-  // ikony počasia v ťažiskách okresov (bez prekrývania)
-  const placed: Array<{ x: number; y: number }> = [];
+  // ikony počasia umiestnené kliknutím admina
   for (const icon of input.icons) {
-    const center = districtCenter(icon.district);
-    if (!center) continue;
-    const [px, py] = project(center.lon, center.lat);
-    if (placed.some((p) => Math.abs(p.x - px) < 40 && Math.abs(p.y - py) < 36)) continue;
-    placed.push({ x: px, y: py });
+    const px = icon.x * W;
+    const py = icon.y * H;
 
-    drawWeatherIcon(ctx, icon.kind, px, py - 4);
+    // jemný podklad pod ikonou, aby bola čitateľná nad mapou
+    ctx.save();
+    ctx.beginPath();
+    ctx.arc(px, py - 6, 34, 0, Math.PI * 2);
+    ctx.fillStyle = "rgba(7,11,20,0.55)";
+    ctx.fill();
+    ctx.strokeStyle = "rgba(255,255,255,0.16)";
+    ctx.lineWidth = 2;
+    ctx.stroke();
+    ctx.restore();
 
-    if (typeof icon.temp === "number" && Number.isFinite(icon.temp)) {
-      const hasRange = typeof icon.tempTo === "number" && Number.isFinite(icon.tempTo);
-      const label = hasRange
-        ? `${icon.temp.toFixed(0)}–${icon.tempTo!.toFixed(0)}°`
-        : `${icon.temp.toFixed(0)}°`;
-      ctx.font = `800 16px ${FONT}`;
+    drawWeatherIcon(ctx, icon.kind, px, py - 8, 1.9);
+
+    const hasFrom = typeof icon.temp === "number" && Number.isFinite(icon.temp);
+    const hasTo = typeof icon.tempTo === "number" && Number.isFinite(icon.tempTo);
+    if (hasFrom || hasTo) {
+      const from = hasFrom ? icon.temp! : icon.tempTo!;
+      const label =
+        hasFrom && hasTo && icon.temp !== icon.tempTo
+          ? `${icon.temp!.toFixed(0)} až ${icon.tempTo!.toFixed(0)} °C`
+          : `${from.toFixed(0)} °C`;
+      ctx.font = `800 22px ${FONT}`;
       const tw = ctx.measureText(label).width;
-      const bw = tw + 14;
-      const bh = 23;
-      const by = py + 24;
+      const bw = tw + 22;
+      const bh = 34;
+      const by = py + 44;
       ctx.beginPath();
-      ctx.roundRect(px - bw / 2, by - bh / 2, bw, bh, 12);
-      ctx.fillStyle = "rgba(7,11,20,0.85)";
+      ctx.roundRect(px - bw / 2, by - bh / 2, bw, bh, 17);
+      ctx.fillStyle = "rgba(7,11,20,0.88)";
       ctx.fill();
-      ctx.strokeStyle = tempColor(icon.temp);
-      ctx.lineWidth = 2;
+      ctx.strokeStyle = tempColor(from);
+      ctx.lineWidth = 2.5;
       ctx.stroke();
-      ctx.fillStyle = tempColor(icon.temp);
+      ctx.fillStyle = tempColor(from);
       ctx.textAlign = "center";
       ctx.textBaseline = "middle";
       ctx.fillText(label, px, by + 1);
@@ -297,6 +310,11 @@ export async function renderForecastImage(
     ctx.textBaseline = "alphabetic";
     drawWrapped(ctx, text, 48, ty + 12, W - 96, 29, 3);
   }
+
+  ctx.fillStyle = PALETTE.muted;
+  ctx.font = `600 16px ${FONT}`;
+  ctx.textBaseline = "alphabetic";
+  ctx.fillText("Teploty platia pre nadmorské výšky do 600 m.", 48, H - 100);
 
   drawFooter(ctx, "Predpoveď: tím SWS");
 
