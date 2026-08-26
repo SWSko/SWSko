@@ -31,6 +31,11 @@ export const NAV: NavEntry[] = [
     items: [
       { to: "/pocasie", label: "Aktuálne teploty", desc: "Merania staníc a historické záznamy" },
       { to: "/predpovede", label: "Predpovede", desc: "Aktuálna predpoveď od našich autorov" },
+      {
+        to: "/predpoved-okresy",
+        label: "Predpoveď podľa okresov",
+        desc: "3 dni dopredu, porovnanie modelov",
+      },
     ],
   },
   { kind: "link", to: "/obloha", label: "Astronómia" },

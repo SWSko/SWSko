@@ -1,0 +1,337 @@
+import { Suspense, useEffect, useMemo, useState } from "react";
+import { createFileRoute, useLocation } from "@tanstack/react-router";
+import { useServerFn } from "@tanstack/react-start";
+import { useQuery } from "@tanstack/react-query";
+import { CloudSun, Loader2, MapPin } from "lucide-react";
+import { lazyRetry } from "@/lib/lazy-retry";
+import { DISTRICT_CENTERS } from "@/lib/district-centers";
+import {
+  getDistrictForecast,
+  type DistrictForecast,
+  type ModelDay,
+} from "@/lib/district-forecast.functions";
+import { getProfile } from "@/lib/profiles.functions";
+import { useCurrentUser } from "@/hooks/useCurrentUser";
+import { usePageView } from "@/components/ViewCounter";
+import ShareButtons from "@/components/ShareButtons";
+
+const DistrictPickerMap = lazyRetry(() => import("@/components/DistrictPickerMap"));
+
+export const Route = createFileRoute("/predpoved-okresy")({
+  validateSearch: (search: Record<string, unknown>) => ({
+    okres: typeof search["okres"] === "string" ? (search["okres"] as string) : undefined,
+  }),
+  head: () => ({
+    meta: [
+      { title: "Predpoveď na 3 dni podľa okresov — modely | SWS" },
+      {
+        name: "description",
+        content:
+          "Klikni na svoj okres a porovnaj predpovedné modely: teploty, zrážky, šanca na búrky a vietor na najbližšie 3 dni.",
+      },
+      { property: "og:title", content: "Predpoveď na 3 dni pre každý okres" },
+      {
+        property: "og:description",
+        content: "Porovnanie modelov ICON, ECMWF, GFS, ARPEGE, UKMO a HARMONIE pre okresy SR.",
+      },
+      { property: "og:type", content: "website" },
+      { name: "twitter:card", content: "summary_large_image" },
+    ],
+  }),
+  component: DistrictForecastPage,
+});
+
+function median(values: number[]): number | null {
+  if (!values.length) return null;
+  const s = [...values].sort((a, b) => a - b);
+  const mid = Math.floor(s.length / 2);
+  return s.length % 2 ? s[mid]! : (s[mid - 1]! + s[mid]!) / 2;
+}
+
+function agg(days: ModelDay[], key: keyof ModelDay) {
+  const values = days
+    .map((d) => d[key])
+    .filter((v): v is number => typeof v === "number" && Number.isFinite(v));
+  if (!values.length) return null;
+  return { med: median(values)!, min: Math.min(...values), max: Math.max(...values) };
+}
+
+function fmt(v: number | null | undefined, unit = "", digits = 0): string {
+  if (v == null) return "–";
+  return `${v.toFixed(digits)}${unit}`;
+}
+
+function stormLabel(chance: number | null): { text: string; className: string } {
+  if (chance == null) return { text: "–", className: "text-muted-foreground" };
+  if (chance >= 60) return { text: `vysoká (${chance} %)`, className: "text-destructive" };
+  if (chance >= 30) return { text: `stredná (${chance} %)`, className: "text-amber-500" };
+  if (chance >= 10) return { text: `nízka (${chance} %)`, className: "text-primary" };
+  return { text: "žiadna", className: "text-muted-foreground" };
+}
+
+function dayLabel(date: string, index: number): string {
+  if (index === 0) return "Dnes";
+  if (index === 1) return "Zajtra";
+  return new Date(`${date}T12:00:00`).toLocaleDateString("sk-SK", {
+    weekday: "long",
+    day: "numeric",
+    month: "numeric",
+  });
+}
+
+function DistrictForecastPage() {
+  usePageView("page", "predpoved-okresy");
+  const location = useLocation();
+  const search = Route.useSearch();
+  const navigate = Route.useNavigate();
+  const { isAuthed } = useCurrentUser();
+  const fetchProfile = useServerFn(getProfile);
+  const fetchForecast = useServerFn(getDistrictForecast);
+  const [mounted, setMounted] = useState(false);
+  useEffect(() => setMounted(true), []);
+
+  const { data: profile } = useQuery({
+    queryKey: ["profile-home-okres"],
+    queryFn: () => fetchProfile(),
+    enabled: isAuthed,
+  });
+
+  const okres = search.okres ?? null;
+
+  useEffect(() => {
+    const home = (profile as { home_okres?: string | null } | undefined)?.home_okres;
+    if (!okres && home) {
+      void navigate({ search: { okres: home }, replace: true });
+    }
+  }, [profile, okres, navigate]);
+
+  const setOkres = (name: string) => {
+    void navigate({ search: { okres: name }, replace: true });
+  };
+
+  const { data, isLoading, isError } = useQuery<DistrictForecast>({
+    queryKey: ["district-forecast", okres],
+    queryFn: () => fetchForecast({ data: { okres: okres! } }),
+    enabled: !!okres,
+    staleTime: 30 * 60_000,
+  });
+
+  const summary = useMemo(() => {
+    if (!data) return [];
+    return data.dates.map((date, i) => {
+      const days = data.models.map((m) => m.days[i]).filter(Boolean) as ModelDay[];
+      return {
+        date,
+        tempMax: agg(days, "tempMax"),
+        tempMin: agg(days, "tempMin"),
+        precipProb: agg(days, "precipProb"),
+        precipSum: agg(days, "precipSum"),
+        storm: agg(days, "stormChance"),
+        wind: agg(days, "windMax"),
+        gust: agg(days, "gustMax"),
+      };
+    });
+  }, [data]);
+
+  return (
+    <div className="mx-auto w-full max-w-6xl px-4 py-10 sm:px-6">
+      <header className="mb-6 flex flex-wrap items-start justify-between gap-4">
+        <div className="flex items-start gap-4">
+          <span className="inline-flex h-12 w-12 items-center justify-center rounded-xl bg-gradient-primary text-primary-foreground shadow-glow">
+            <CloudSun className="h-6 w-6" />
+          </span>
+          <div>
+            <h1 className="text-3xl font-bold tracking-tight sm:text-4xl">
+              Predpoveď na 3 dni podľa okresov
+            </h1>
+            <p className="mt-2 max-w-2xl text-sm text-muted-foreground">
+              Vyber si okres a porovnaj, čo hovoria jednotlivé predpovedné modely – teploty, zrážky,
+              šanca na búrky a vietor. Dáta sa obnovujú trikrát denne.
+            </p>
+          </div>
+        </div>
+        <ShareButtons
+          url={`https://swsko.sk${location.pathname}`}
+          title="Predpoveď na 3 dni podľa okresov — SWS"
+          variant="compact"
+        />
+      </header>
+
+      <div className="grid gap-6 lg:grid-cols-[1fr_320px]">
+        <div className="order-2 lg:order-1">
+          {mounted ? (
+            <Suspense
+              fallback={
+                <div className="flex aspect-[2/1] w-full items-center justify-center rounded-xl border border-border bg-card/40">
+                  <Loader2 className="h-8 w-8 animate-spin text-primary" />
+                </div>
+              }
+            >
+              <DistrictPickerMap selected={okres} onSelect={setOkres} />
+            </Suspense>
+          ) : (
+            <div className="aspect-[2/1] w-full rounded-xl border border-border bg-card/40" />
+          )}
+        </div>
+
+        <div className="order-1 lg:order-2">
+          <label
+            htmlFor="okres-select"
+            className="mb-1.5 block text-xs font-semibold uppercase tracking-wider text-muted-foreground"
+          >
+            Okres
+          </label>
+          <select
+            id="okres-select"
+            value={okres ?? ""}
+            onChange={(e) => setOkres(e.target.value)}
+            className="w-full rounded-lg border border-border bg-card px-3 py-2 text-sm outline-none focus:border-primary"
+          >
+            <option value="" disabled>
+              Vyber okres…
+            </option>
+            {DISTRICT_CENTERS.map((d) => (
+              <option key={d.name} value={d.name}>
+                {d.name}
+              </option>
+            ))}
+          </select>
+          <p className="mt-2 flex items-start gap-1.5 text-xs text-muted-foreground">
+            <MapPin className="mt-0.5 h-3.5 w-3.5 shrink-0" />
+            Klikni do mapy alebo vyber okres zo zoznamu.
+          </p>
+        </div>
+      </div>
+
+      {!okres ? (
+        <div className="mt-8 rounded-xl border border-border bg-card/60 p-10 text-center text-muted-foreground">
+          Vyber okres a zobrazíme predpoveď na najbližšie tri dni.
+        </div>
+      ) : isLoading ? (
+        <div className="mt-8 flex items-center justify-center rounded-xl border border-border bg-card/60 p-10">
+          <Loader2 className="h-6 w-6 animate-spin text-primary" />
+        </div>
+      ) : isError || !data ? (
+        <div className="mt-8 rounded-xl border border-border bg-card/60 p-10 text-center text-muted-foreground">
+          Predpoveď sa nepodarilo načítať. Skús to prosím o chvíľu znova.
+        </div>
+      ) : (
+        <>
+          <section className="mt-8">
+            <h2 className="mb-3 text-lg font-semibold">
+              Okres {data.okres} – zhoda modelov
+            </h2>
+            <div className="grid gap-4 sm:grid-cols-3">
+              {summary.map((s, i) => (
+                <div key={s.date} className="rounded-xl border border-border bg-card/60 p-4">
+                  <p className="text-xs uppercase tracking-widest text-muted-foreground">
+                    {dayLabel(s.date, i)}
+                  </p>
+                  <p className="mt-2 text-2xl font-bold">
+                    {fmt(s.tempMax?.med, " °C")}
+                    <span className="ml-2 text-base font-medium text-muted-foreground">
+                      / {fmt(s.tempMin?.med, " °C")}
+                    </span>
+                  </p>
+                  {s.tempMax ? (
+                    <p className="text-xs text-muted-foreground">
+                      modely {fmt(s.tempMax.min, "")}–{fmt(s.tempMax.max, " °C")} (max),{" "}
+                      {fmt(s.tempMin?.min, "")}–{fmt(s.tempMin?.max, " °C")} (min)
+                    </p>
+                  ) : null}
+                  <dl className="mt-3 space-y-1.5 text-sm">
+                    <div className="flex justify-between gap-2">
+                      <dt className="text-muted-foreground">Zrážky</dt>
+                      <dd className="text-right">
+                        {fmt(s.precipProb?.med, " %")}
+                        <span className="text-muted-foreground">
+                          {" "}
+                          · {fmt(s.precipSum?.med, " mm", 1)}
+                        </span>
+                      </dd>
+                    </div>
+                    <div className="flex justify-between gap-2">
+                      <dt className="text-muted-foreground">Búrky</dt>
+                      <dd
+                        className={`text-right font-medium ${
+                          stormLabel(s.storm ? Math.round(s.storm.med) : null).className
+                        }`}
+                      >
+                        {stormLabel(s.storm ? Math.round(s.storm.med) : null).text}
+                      </dd>
+                    </div>
+                    <div className="flex justify-between gap-2">
+                      <dt className="text-muted-foreground">Vietor</dt>
+                      <dd className="text-right">
+                        {fmt(s.wind?.med, " km/h")}
+                        <span className="text-muted-foreground">
+                          {" "}
+                          · nárazy {fmt(s.gust?.med, " km/h")}
+                        </span>
+                      </dd>
+                    </div>
+                  </dl>
+                </div>
+              ))}
+            </div>
+          </section>
+
+          <section className="mt-8">
+            <h2 className="mb-3 text-lg font-semibold">Porovnanie modelov</h2>
+            <div className="overflow-x-auto rounded-xl border border-border bg-card/60">
+              <table className="w-full min-w-[720px] text-sm">
+                <thead>
+                  <tr className="border-b border-border text-left text-xs uppercase tracking-wider text-muted-foreground">
+                    <th className="px-4 py-3">Model</th>
+                    {data.dates.map((d, i) => (
+                      <th key={d} className="px-4 py-3">
+                        {dayLabel(d, i)}
+                      </th>
+                    ))}
+                  </tr>
+                </thead>
+                <tbody>
+                  {data.models.map((m) => (
+                    <tr key={m.id} className="border-b border-border/60 last:border-0">
+                      <th scope="row" className="px-4 py-3 text-left font-medium">
+                        {m.label}
+                      </th>
+                      {data.dates.map((date, i) => {
+                        const d = m.days[i];
+                        const storm = stormLabel(d?.stormChance ?? null);
+                        return (
+                          <td key={date} className="px-4 py-3 align-top">
+                            <div className="font-semibold">
+                              {fmt(d?.tempMax, " °C")} / {fmt(d?.tempMin, " °C")}
+                            </div>
+                            <div className="text-xs text-muted-foreground">
+                              zrážky {fmt(d?.precipProb, " %")} · {fmt(d?.precipSum, " mm", 1)}
+                            </div>
+                            <div className={`text-xs ${storm.className}`}>búrky {storm.text}</div>
+                            <div className="text-xs text-muted-foreground">
+                              vietor {fmt(d?.windMax, " km/h")} · nárazy {fmt(d?.gustMax, " km/h")}
+                            </div>
+                          </td>
+                        );
+                      })}
+                    </tr>
+                  ))}
+                </tbody>
+              </table>
+            </div>
+            <p className="mt-3 text-xs text-muted-foreground">
+              Zdroj dát: Open-Meteo (ICON/DWD, ECMWF IFS, GFS/NOAA, ARPEGE, UKMO, HARMONIE). Šanca
+              na búrky je odhad z modelovej energie CAPE a zrážok. Aktualizované{" "}
+              {new Date(data.updatedAt).toLocaleString("sk-SK", {
+                timeZone: "Europe/Bratislava",
+                dateStyle: "short",
+                timeStyle: "short",
+              })}
+              .
+            </p>
+          </section>
+        </>
+      )}
+    </div>
+  );
+}
