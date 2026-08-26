@@ -9,6 +9,7 @@ import {
   RadarIcon,
   WindIcon,
   Share2Icon,
+  PencilRulerIcon,
 } from "lucide-react";
 
 
@@ -37,6 +38,12 @@ const SECTIONS = [
     label: "Predpovede",
     desc: "Text a obrázok aktuálnej predpovede",
     icon: CloudSunIcon,
+  },
+  {
+    to: "/admin/tvorba-predpovede",
+    label: "Tvorba predpovede",
+    desc: "Vygeneruj grafiku predpovede s mapou, teplotami a vetrom",
+    icon: PencilRulerIcon,
   },
   {
     to: "/admin/burky",
