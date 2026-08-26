@@ -15,7 +15,11 @@ export const Route = createFileRoute("/diskusia/$slug")({
       { name: "description", content: "Komunitná diskusia — Severe Weather Slovakia." },
       { property: "og:title", content: "Diskusia — Severe Weather Slovakia" },
       { property: "og:description", content: "Komunitná diskusia o počasí." },
+      { property: "og:type", content: "website" },
+      { name: "twitter:card", content: "summary" },
+      { property: "og:url", content: `https://swsko.sk/diskusia/${params.slug}` },
     ],
+    links: [{ rel: "canonical", href: `https://swsko.sk/diskusia/${params.slug}` }],
   }),
   component: TopicPage,
 });
