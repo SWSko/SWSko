@@ -79,7 +79,12 @@ export async function fetchHourlyForecast(center: DistrictCenter): Promise<Hourl
   const hours = all.filter((h) => new Date(h.time).getTime() >= nowMs).slice(0, 24);
 
   const current = json.current ?? {};
-  const uvList = (json.daily?.["uv_index_max"] as unknown[] | undefined) ?? [];
+  // pri zvolenom modeli Open-Meteo pridáva do názvu stĺpca príponu modelu
+  const daily = json.daily ?? {};
+  const uvList =
+    (daily["uv_index_max"] as unknown[] | undefined) ??
+    (daily["uv_index_max_icon_seamless"] as unknown[] | undefined) ??
+    [];
 
   return {
     okres: center.name,
