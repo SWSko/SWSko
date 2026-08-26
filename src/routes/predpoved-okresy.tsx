@@ -1,21 +1,17 @@
-import { Suspense, useEffect, useMemo, useState } from "react";
+import { useEffect, useMemo } from "react";
 import { createFileRoute, useLocation } from "@tanstack/react-router";
 import { useServerFn } from "@tanstack/react-start";
 import { useQuery } from "@tanstack/react-query";
-import { CloudSun, Loader2, MapPin } from "lucide-react";
-import { lazyRetry } from "@/lib/lazy-retry";
+import { CloudSun, Loader2, RotateCw } from "lucide-react";
 import { DISTRICT_CENTERS } from "@/lib/district-centers";
 import {
   getDistrictForecast,
-  type DistrictForecast,
-  type ModelDay,
 } from "@/lib/district-forecast.functions";
+import type { DistrictForecast, ModelDay } from "@/lib/district-forecast.types";
 import { getProfile } from "@/lib/profiles.functions";
 import { useCurrentUser } from "@/hooks/useCurrentUser";
 import { usePageView } from "@/components/ViewCounter";
 import ShareButtons from "@/components/ShareButtons";
-
-const DistrictPickerMap = lazyRetry(() => import("@/components/DistrictPickerMap"));
 
 export const Route = createFileRoute("/predpoved-okresy")({
   validateSearch: (search: Record<string, unknown>) => ({
@@ -87,9 +83,6 @@ function DistrictForecastPage() {
   const { isAuthed } = useCurrentUser();
   const fetchProfile = useServerFn(getProfile);
   const fetchForecast = useServerFn(getDistrictForecast);
-  const [mounted, setMounted] = useState(false);
-  useEffect(() => setMounted(true), []);
-
   const { data: profile } = useQuery({
     queryKey: ["profile-home-okres"],
     queryFn: () => fetchProfile(),
@@ -111,9 +104,14 @@ function DistrictForecastPage() {
 
   const { data, isLoading, isError } = useQuery<DistrictForecast>({
     queryKey: ["district-forecast", okres],
-    queryFn: () => fetchForecast({ data: { okres: okres! } }),
+    queryFn: () => {
+      if (!okres) throw new Error("Okres nie je vybraný.");
+      return fetchForecast({ data: { okres } });
+    },
     enabled: !!okres,
     staleTime: 30 * 60_000,
+    retry: 2,
+    retryDelay: (attempt) => Math.min(1_000 * 2 ** attempt, 4_000),
   });
 
   const summary = useMemo(() => {
@@ -157,24 +155,8 @@ function DistrictForecastPage() {
         />
       </header>
 
-      <div className="grid gap-6 lg:grid-cols-[1fr_320px]">
-        <div className="order-2 lg:order-1">
-          {mounted ? (
-            <Suspense
-              fallback={
-                <div className="flex aspect-[2/1] w-full items-center justify-center rounded-xl border border-border bg-card/40">
-                  <Loader2 className="h-8 w-8 animate-spin text-primary" />
-                </div>
-              }
-            >
-              <DistrictPickerMap selected={okres} onSelect={setOkres} />
-            </Suspense>
-          ) : (
-            <div className="aspect-[2/1] w-full rounded-xl border border-border bg-card/40" />
-          )}
-        </div>
-
-        <div className="order-1 lg:order-2">
+      <div className="max-w-md">
+        <div>
           <label
             htmlFor="okres-select"
             className="mb-1.5 block text-xs font-semibold uppercase tracking-wider text-muted-foreground"
@@ -196,10 +178,6 @@ function DistrictForecastPage() {
               </option>
             ))}
           </select>
-          <p className="mt-2 flex items-start gap-1.5 text-xs text-muted-foreground">
-            <MapPin className="mt-0.5 h-3.5 w-3.5 shrink-0" />
-            Klikni do mapy alebo vyber okres zo zoznamu.
-          </p>
         </div>
       </div>
 
@@ -213,7 +191,15 @@ function DistrictForecastPage() {
         </div>
       ) : isError || !data ? (
         <div className="mt-8 rounded-xl border border-border bg-card/60 p-10 text-center text-muted-foreground">
-          Predpoveď sa nepodarilo načítať. Skús to prosím o chvíľu znova.
+          <p>Predpoveď sa nepodarilo načítať.</p>
+          <button
+            type="button"
+            onClick={() => window.location.reload()}
+            className="mt-4 inline-flex items-center gap-2 text-sm font-medium text-primary hover:underline"
+          >
+            <RotateCw className="h-4 w-4" />
+            Skúsiť znova
+          </button>
         </div>
       ) : (
         <>
