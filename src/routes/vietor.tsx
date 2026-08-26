@@ -12,6 +12,7 @@ export const Route = createFileRoute("/vietor")({
   ssr: false,
   head: () => ({
     meta: [
+      { property: "og:url", content: "https://swsko.sk/vietor" },
       { title: "Mapa vetra — Severe Weather Slovakia" },
       {
         name: "description",
@@ -26,7 +27,7 @@ export const Route = createFileRoute("/vietor")({
       { property: "og:type", content: "website" },
       { name: "twitter:card", content: "summary_large_image" },
     ],
-    links: [{ rel: "canonical", href: "/vietor" }],
+    links: [{ rel: "canonical", href: "https://swsko.sk/vietor" }],
   }),
   component: WindPage,
 });

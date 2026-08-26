@@ -7,6 +7,7 @@ export const Route = createFileRoute("/encyklopedia/")({
   component: EncyclopediaPage,
   head: () => ({
     meta: [
+      { property: "og:url", content: "https://swsko.sk/encyklopedia" },
       { title: "SWSkopédia | Severe Weather Slovakia" },
       {
         name: "description",
@@ -21,8 +22,8 @@ export const Route = createFileRoute("/encyklopedia/")({
       },
       { property: "og:type", content: "website" },
       { name: "twitter:card", content: "summary_large_image" },
-      { name: "canonical", content: "https://severe-weather.sk/encyklopedia" },
     ],
+    links: [{ rel: "canonical", href: "https://swsko.sk/encyklopedia" }],
   }),
   loader: async () => ({ entries: await listEncyclopediaEntries() }),
 });

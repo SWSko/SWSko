@@ -13,6 +13,7 @@ export const Route = createFileRoute("/predpovede/")({
   },
   head: () => ({
     meta: [
+      { property: "og:url", content: "https://swsko.sk/predpovede" },
       { title: "Predpovede počasia | Severe Weather Slovakia" },
       {
         name: "description",
@@ -26,6 +27,7 @@ export const Route = createFileRoute("/predpovede/")({
       { property: "og:type", content: "website" },
       { name: "twitter:card", content: "summary_large_image" },
     ],
+    links: [{ rel: "canonical", href: "https://swsko.sk/predpovede" }],
   }),
   component: ForecastsPage,
   errorComponent: () => (

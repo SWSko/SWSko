@@ -11,6 +11,7 @@ import { listTopicPostCounts } from "@/lib/discussion.functions";
 export const Route = createFileRoute("/diskusia/")({
   head: () => ({
     meta: [
+      { property: "og:url", content: "https://swsko.sk/diskusia" },
       { title: "Diskusia — Severe Weather Slovakia" },
       {
         name: "description",
@@ -19,6 +20,7 @@ export const Route = createFileRoute("/diskusia/")({
       { property: "og:title", content: "Diskusia — Severe Weather Slovakia" },
       { property: "og:description", content: "Komunitná diskusia o počasí na Slovensku." },
     ],
+    links: [{ rel: "canonical", href: "https://swsko.sk/diskusia" }],
   }),
   component: DiscussionList,
 });

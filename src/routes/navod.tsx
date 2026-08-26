@@ -36,6 +36,7 @@ import ShareButtons from "@/components/ShareButtons";
 export const Route = createFileRoute("/navod")({
   head: () => ({
     meta: [
+      { property: "og:url", content: "https://swsko.sk/navod" },
       { title: "Návod na použitie — Severe Weather Slovakia" },
       {
         name: "description",
@@ -51,6 +52,7 @@ export const Route = createFileRoute("/navod")({
       { property: "og:type", content: "article" },
       { name: "twitter:card", content: "summary_large_image" },
     ],
+    links: [{ rel: "canonical", href: "https://swsko.sk/navod" }],
   }),
   component: NavodPage,
 });

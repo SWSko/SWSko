@@ -3,6 +3,7 @@ import { createFileRoute } from "@tanstack/react-router";
 export const Route = createFileRoute("/cookies")({
   head: () => ({
     meta: [
+      { property: "og:url", content: "https://swsko.sk/cookies" },
       { title: "Cookies — Severe Weather Slovakia" },
       {
         name: "description",
@@ -11,6 +12,7 @@ export const Route = createFileRoute("/cookies")({
       { property: "og:title", content: "Cookies — Severe Weather Slovakia" },
       { property: "og:description", content: "Ako používame cookies." },
     ],
+    links: [{ rel: "canonical", href: "https://swsko.sk/cookies" }],
   }),
   component: CookiesPage,
 });

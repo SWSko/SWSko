@@ -59,6 +59,7 @@ export const Route = createFileRoute("/hlasenia")({
   },
   head: () => ({
     meta: [
+      { property: "og:url", content: "https://swsko.sk/hlasenia" },
       { title: "Hlásenia počasia | Severe Weather Slovakia" },
       {
         name: "description",
@@ -73,7 +74,7 @@ export const Route = createFileRoute("/hlasenia")({
       { property: "og:type", content: "website" },
       { name: "twitter:card", content: "summary_large_image" },
     ],
-    links: [{ rel: "canonical", href: "/hlasenia" }],
+    links: [{ rel: "canonical", href: "https://swsko.sk/hlasenia" }],
   }),
   component: ReportsPage,
   errorComponent: () => (
