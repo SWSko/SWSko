@@ -39,6 +39,12 @@ const SECTIONS = [
     icon: CloudSunIcon,
   },
   {
+    to: "/admin/tvorba-predpovede",
+    label: "Tvorba predpovede",
+    desc: "Vygeneruj grafiku predpovede s mapou, teplotami a vetrom",
+    icon: PencilRulerIcon,
+  },
+  {
     to: "/admin/burky",
     label: "Predpoveď búrok",
     desc: "Mapa predpovede búrok na úvodnej stránke a jej platnosť",
