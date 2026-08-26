@@ -16,6 +16,7 @@ import { Route as RobotsDottxtRouteImport } from './routes/robots[.]txt'
 import { Route as ResetPasswordRouteImport } from './routes/reset-password'
 import { Route as RadarRouteImport } from './routes/radar'
 import { Route as PredpovedeRouteImport } from './routes/predpovede'
+import { Route as PredpovedOkresyRouteImport } from './routes/predpoved-okresy'
 import { Route as PodmienkyRouteImport } from './routes/podmienky'
 import { Route as PocasieRouteImport } from './routes/pocasie'
 import { Route as OblohaRouteImport } from './routes/obloha'
@@ -111,6 +112,11 @@ const RadarRoute = RadarRouteImport.update({
 const PredpovedeRoute = PredpovedeRouteImport.update({
   id: '/predpovede',
   path: '/predpovede',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const PredpovedOkresyRoute = PredpovedOkresyRouteImport.update({
+  id: '/predpoved-okresy',
+  path: '/predpoved-okresy',
   getParentRoute: () => rootRouteImport,
 } as any)
 const PodmienkyRoute = PodmienkyRouteImport.update({
@@ -457,6 +463,7 @@ export interface FileRoutesByFullPath {
   '/obloha': typeof OblohaRoute
   '/pocasie': typeof PocasieRoute
   '/podmienky': typeof PodmienkyRoute
+  '/predpoved-okresy': typeof PredpovedOkresyRoute
   '/predpovede': typeof PredpovedeRouteWithChildren
   '/radar': typeof RadarRoute
   '/reset-password': typeof ResetPasswordRoute
@@ -523,6 +530,7 @@ export interface FileRoutesByTo {
   '/obloha': typeof OblohaRoute
   '/pocasie': typeof PocasieRoute
   '/podmienky': typeof PodmienkyRoute
+  '/predpoved-okresy': typeof PredpovedOkresyRoute
   '/radar': typeof RadarRoute
   '/reset-password': typeof ResetPasswordRoute
   '/robots.txt': typeof RobotsDottxtRoute
@@ -592,6 +600,7 @@ export interface FileRoutesById {
   '/obloha': typeof OblohaRoute
   '/pocasie': typeof PocasieRoute
   '/podmienky': typeof PodmienkyRoute
+  '/predpoved-okresy': typeof PredpovedOkresyRoute
   '/predpovede': typeof PredpovedeRouteWithChildren
   '/radar': typeof RadarRoute
   '/reset-password': typeof ResetPasswordRoute
@@ -663,6 +672,7 @@ export interface FileRouteTypes {
     | '/obloha'
     | '/pocasie'
     | '/podmienky'
+    | '/predpoved-okresy'
     | '/predpovede'
     | '/radar'
     | '/reset-password'
@@ -729,6 +739,7 @@ export interface FileRouteTypes {
     | '/obloha'
     | '/pocasie'
     | '/podmienky'
+    | '/predpoved-okresy'
     | '/radar'
     | '/reset-password'
     | '/robots.txt'
@@ -797,6 +808,7 @@ export interface FileRouteTypes {
     | '/obloha'
     | '/pocasie'
     | '/podmienky'
+    | '/predpoved-okresy'
     | '/predpovede'
     | '/radar'
     | '/reset-password'
@@ -868,6 +880,7 @@ export interface RootRouteChildren {
   OblohaRoute: typeof OblohaRoute
   PocasieRoute: typeof PocasieRoute
   PodmienkyRoute: typeof PodmienkyRoute
+  PredpovedOkresyRoute: typeof PredpovedOkresyRoute
   PredpovedeRoute: typeof PredpovedeRouteWithChildren
   RadarRoute: typeof RadarRoute
   ResetPasswordRoute: typeof ResetPasswordRoute
@@ -947,6 +960,13 @@ declare module '@tanstack/react-router' {
       path: '/predpovede'
       fullPath: '/predpovede'
       preLoaderRoute: typeof PredpovedeRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/predpoved-okresy': {
+      id: '/predpoved-okresy'
+      path: '/predpoved-okresy'
+      fullPath: '/predpoved-okresy'
+      preLoaderRoute: typeof PredpovedOkresyRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/podmienky': {
@@ -1504,6 +1524,7 @@ const rootRouteChildren: RootRouteChildren = {
   OblohaRoute: OblohaRoute,
   PocasieRoute: PocasieRoute,
   PodmienkyRoute: PodmienkyRoute,
+  PredpovedOkresyRoute: PredpovedOkresyRoute,
   PredpovedeRoute: PredpovedeRouteWithChildren,
   RadarRoute: RadarRoute,
   ResetPasswordRoute: ResetPasswordRoute,
