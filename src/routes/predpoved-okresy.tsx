@@ -12,6 +12,7 @@ import { getProfile } from "@/lib/profiles.functions";
 import { useCurrentUser } from "@/hooks/useCurrentUser";
 import { usePageView } from "@/components/ViewCounter";
 import ShareButtons from "@/components/ShareButtons";
+import { Button } from "@/components/ui/button";
 
 export const Route = createFileRoute("/predpoved-okresy")({
   validateSearch: (search: Record<string, unknown>) => ({
@@ -102,7 +103,7 @@ function DistrictForecastPage() {
     void navigate({ search: { okres: name }, replace: true });
   };
 
-  const { data, isLoading, isError } = useQuery<DistrictForecast>({
+  const { data, isLoading, isError, isFetching, refetch } = useQuery<DistrictForecast>({
     queryKey: ["district-forecast", okres],
     queryFn: () => {
       if (!okres) throw new Error("Okres nie je vybraný.");
@@ -192,14 +193,10 @@ function DistrictForecastPage() {
       ) : isError || !data ? (
         <div className="mt-8 rounded-xl border border-border bg-card/60 p-10 text-center text-muted-foreground">
           <p>Predpoveď sa nepodarilo načítať.</p>
-          <button
-            type="button"
-            onClick={() => window.location.reload()}
-            className="mt-4 inline-flex items-center gap-2 text-sm font-medium text-primary hover:underline"
-          >
-            <RotateCw className="h-4 w-4" />
+          <Button type="button" variant="outline" className="mt-4" onClick={() => void refetch()}>
+            <RotateCw className={`h-4 w-4 ${isFetching ? "animate-spin" : ""}`} />
             Skúsiť znova
-          </button>
+          </Button>
         </div>
       ) : (
         <>
