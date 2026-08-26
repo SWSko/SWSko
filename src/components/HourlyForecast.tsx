@@ -199,7 +199,7 @@ export default function HourlyForecast({ okres }: { okres: string }) {
           </div>
           <p className="mt-2 text-xs text-muted-foreground">
             Plná čiara je teplota, čiarkovaná pocitová teplota, stĺpce ukazujú pravdepodobnosť zrážok.
-            Zdroj: Open-Meteo (ICON).
+            Zdroj: Open-Meteo.
           </p>
         </div>
       </div>

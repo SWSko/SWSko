@@ -36,7 +36,7 @@ export async function fetchHourlyForecast(center: DistrictCenter): Promise<Hourl
   const url =
     `https://api.open-meteo.com/v1/forecast?latitude=${center.lat}&longitude=${center.lon}` +
     `&hourly=${HOURLY_VARS}&current=${CURRENT_VARS}&daily=uv_index_max` +
-    `&models=icon_seamless&timezone=Europe%2FBratislava&forecast_days=2`;
+    `&timezone=Europe%2FBratislava&forecast_days=2`;
 
   const response = await fetch(url, { signal: AbortSignal.timeout(15_000) });
   if (!response.ok) throw new Error("Hodinovú predpoveď sa nepodarilo načítať.");
