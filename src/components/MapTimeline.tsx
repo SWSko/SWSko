@@ -11,6 +11,7 @@ export default function MapTimeline({
   onIndex,
   loading = false,
   className = "",
+  holdLastMs = 0,
 }: {
   /** časy snímkov v ms, vzostupne (posledný = najnovší) */
   frames: number[];
@@ -18,6 +19,8 @@ export default function MapTimeline({
   onIndex: (i: number) => void;
   loading?: boolean;
   className?: string;
+  /** pauza (ms) navyše na poslednom snímku pred návratom na začiatok */
+  holdLastMs?: number;
 }) {
   const [playing, setPlaying] = useState(false);
   const [speed, setSpeed] = useState<1 | 2>(1);
@@ -31,11 +34,16 @@ export default function MapTimeline({
   useEffect(() => {
     if (!playing || count < 2) return;
     const step = 900 / speed;
-    const t = window.setInterval(() => {
-      onIndexRef.current((indexRef.current + 1) % count);
-    }, step);
-    return () => window.clearInterval(t);
-  }, [playing, speed, count]);
+    let timer = 0;
+    const tick = () => {
+      const next = (indexRef.current + 1) % count;
+      const atLast = indexRef.current === count - 1;
+      onIndexRef.current(next);
+      timer = window.setTimeout(tick, atLast ? step + holdLastMs / speed : step);
+    };
+    timer = window.setTimeout(tick, step);
+    return () => window.clearTimeout(timer);
+  }, [playing, speed, count, holdLastMs]);
 
   if (count < 2) return null;
 
