@@ -117,6 +117,15 @@ function areaForSegment(segFolded: string): AreaMatch {
     }
   }
   const hasCompound = COMPOUND_WORDS.some((w) => segFolded.includes(w));
+  const southOfCentral = /juh\w*\s+(?:cast\w*\s+)?stredn\w*\s+slovensk/.test(segFolded);
+  if (southOfCentral) {
+    const areaMembers = DISTRICT_CENTERS.filter(
+      (d) => d.lon >= 18.6 && d.lon < 20.6 && d.lat < 48.75,
+    );
+    areaMembers.forEach((d) => members.set(d.name, d));
+    pickSpots(areaMembers, 2).forEach((d) => spots.set(d.name, d));
+    return { members: [...members.values()], spots: [...spots.values()], broad: false };
+  }
   for (const a of AREAS) {
     if (hasCompound && !a.compound) continue;
     if (a.words.some((w) => segFolded.includes(w))) {
@@ -206,7 +215,7 @@ export function parseForecastText(text: string): ParsedForecastText {
       conditions.push({ kind: found, area });
     }
 
-    const rangePattern = /(?:od\s*)?(-?\d{1,2}(?:[.,]\d)?)\s*(?:°?\s*c|stup\w*)?\s*(?:do|az|-|–)\s*(-?\d{1,2}(?:[.,]\d)?)\s*(?:°?\s*c|stup\w*)?/gi;
+    const rangePattern = /(?:od\s*)?(-?\d{1,2}(?:[.,]\d)?)\s*(?:°?\s*c|stup[a-z]*)?\s*(?:do|az|-|–)\s*(-?\d{1,2}(?:[.,]\d)?)\s*(?:°?\s*c|stup[a-z]*)?/gi;
     const ranges = [...f.matchAll(rangePattern)];
     if (ranges.length) {
       let previousEnd = 0;
