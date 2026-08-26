@@ -14,6 +14,11 @@ import { useCurrentUser } from "@/hooks/useCurrentUser";
 import { usePageView } from "@/components/ViewCounter";
 import ShareButtons from "@/components/ShareButtons";
 import { Button } from "@/components/ui/button";
+import { lazyRetry } from "@/lib/lazy-retry";
+import { ClientOnly } from "@tanstack/react-router";
+import { Suspense } from "react";
+
+const HourlyForecast = lazyRetry(() => import("@/components/HourlyForecast"));
 
 export const Route = createFileRoute("/predpoved-okresy")({
   validateSearch: (search: Record<string, unknown>) => ({
@@ -265,6 +270,22 @@ function DistrictForecastPage() {
               ))}
             </div>
           </section>
+
+          <section className="mt-8">
+            <ClientOnly
+              fallback={<div className="h-64 animate-pulse rounded-xl border border-border bg-card/40" />}
+            >
+              <Suspense
+                fallback={
+                  <div className="h-64 animate-pulse rounded-xl border border-border bg-card/40" />
+                }
+              >
+                <HourlyForecast okres={okres} />
+              </Suspense>
+            </ClientOnly>
+          </section>
+
+
 
           <section className="mt-8">
             <h2 className="mb-3 text-lg font-semibold">Porovnanie modelov</h2>
