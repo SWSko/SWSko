@@ -122,6 +122,14 @@ function ReportsPage() {
   const [activeOkres, setActiveOkres] = useState<string>("");
   const [formOpen, setFormOpen] = useState(false);
 
+  // Skratka z domovskej obrazovky (PWA): /hlasenia?nove=1 rovno otvorí formulár
+  useEffect(() => {
+    if (typeof window === "undefined") return;
+    if (new URLSearchParams(window.location.search).get("nove") === "1") {
+      setFormOpen(true);
+    }
+  }, []);
+
   // --- časová os -------------------------------------------------------
   const historyFn = useServerFn(listReportsHistory);
   const [frameIndex, setFrameIndex] = useState(TIMELINE_STEPS - 1);
