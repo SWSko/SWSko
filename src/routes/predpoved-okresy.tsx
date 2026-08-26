@@ -19,6 +19,7 @@ import { ClientOnly } from "@tanstack/react-router";
 import { Suspense } from "react";
 
 const HourlyForecast = lazyRetry(() => import("@/components/HourlyForecast"));
+const RainNowcast = lazyRetry(() => import("@/components/RainNowcast"));
 
 export const Route = createFileRoute("/predpoved-okresy")({
   validateSearch: (search: Record<string, unknown>) => ({
@@ -212,6 +213,15 @@ function DistrictForecastPage() {
         </div>
       ) : (
         <>
+          <section className="mt-6">
+            <ClientOnly fallback={null}>
+              <Suspense fallback={null}>
+                <RainNowcast okres={okres} />
+              </Suspense>
+            </ClientOnly>
+          </section>
+
+
           <section className="mt-8">
             <h2 className="mb-3 text-lg font-semibold">
               Okres {data.okres} – zhoda modelov

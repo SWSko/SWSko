@@ -9,6 +9,7 @@ import { getSkObservations } from "@/lib/observations.functions";
 import { useCurrentUser } from "@/hooks/useCurrentUser";
 import { useStationTrends } from "@/hooks/useStationTrends";
 import TempTrend from "@/components/TempTrend";
+import RainNowcast from "@/components/RainNowcast";
 import { toKmh, WIND_LEVELS } from "@/lib/wind-constants";
 import { styleForJav } from "@/lib/jav-style";
 
@@ -171,6 +172,9 @@ export default function HomeMyWeather() {
             ) : null}
           </div>
 
+          <div className="mt-3">
+            <RainNowcast okres={data.okres} />
+          </div>
         </div>
       </div>
     </section>
