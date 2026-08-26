@@ -39,8 +39,8 @@ const AREAS: { words: string[]; filter: AreaFilter; spots: number; compound?: bo
   // zložené smery
   { compound: true, words: ["severovychod"], filter: (d) => d.lat >= 48.85 && d.lon >= 20.6, spots: 2 },
   { compound: true, words: ["juhovychod"], filter: (d) => d.lat < 48.85 && d.lon >= 20.4, spots: 2 },
-  { compound: true, words: ["severozapad"], filter: (d) => d.lat >= 48.85 && d.lon < 19.3, spots: 2 },
-  { compound: true, words: ["juhozapad"], filter: (d) => d.lat < 48.85 && d.lon < 19.0, spots: 2 },
+  { compound: true, words: ["severozapad"], filter: (d) => d.lat >= 48.9 && d.lon < 19.3, spots: 2 },
+  { compound: true, words: ["juhozapad"], filter: (d) => d.lat < 48.65 && d.lon < 18.9, spots: 2 },
   // hlavné smery
   { words: ["zapade", "zapadne slovensk", "zapad slovenska", "zapadnej polovic"], filter: (d) => d.lon < 18.6, spots: 2 },
   { words: ["strede", "stredne slovensk", "stred slovenska", "strednom slovensku"], filter: (d) => d.lon >= 18.6 && d.lon < 20.6, spots: 2 },
