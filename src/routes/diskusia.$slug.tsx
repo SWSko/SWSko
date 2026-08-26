@@ -252,4 +252,3 @@ function TopicPage() {
     </div>
   );
 }
-{ property: "og:url", content: `https://swsko.sk/diskusia/${params.slug}` },
