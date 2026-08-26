@@ -3,7 +3,8 @@ import { createFileRoute, useLocation } from "@tanstack/react-router";
 import { useServerFn } from "@tanstack/react-start";
 import { useQuery } from "@tanstack/react-query";
 import { CloudSun, Loader2, RotateCw } from "lucide-react";
-import { DISTRICT_CENTERS } from "@/lib/district-centers";
+import { DISTRICT_CENTERS, districtCenter } from "@/lib/district-centers";
+import { fetchDistrictForecast } from "@/lib/district-forecast.data";
 import {
   getDistrictForecast,
 } from "@/lib/district-forecast.functions";
@@ -105,9 +106,15 @@ function DistrictForecastPage() {
 
   const { data, isLoading, isError, isFetching, refetch } = useQuery<DistrictForecast>({
     queryKey: ["district-forecast", okres],
-    queryFn: () => {
+    queryFn: async () => {
       if (!okres) throw new Error("Okres nie je vybraný.");
-      return fetchForecast({ data: { okres } });
+      try {
+        return await fetchForecast({ data: { okres } });
+      } catch {
+        const center = districtCenter(okres);
+        if (!center) throw new Error("Okres sa nenašiel.");
+        return fetchDistrictForecast(center);
+      }
     },
     enabled: !!okres,
     staleTime: 30 * 60_000,
