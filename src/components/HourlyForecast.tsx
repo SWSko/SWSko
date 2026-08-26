@@ -129,17 +129,17 @@ export default function HourlyForecast({ okres }: { okres: string }) {
           <div className="h-72 w-full">
             <ResponsiveContainer width="100%" height="100%">
               <ComposedChart data={points} margin={{ top: 8, right: 8, bottom: 0, left: -18 }}>
-                <CartesianGrid stroke="hsl(var(--border))" strokeDasharray="3 3" vertical={false} />
+                <CartesianGrid stroke="var(--border)" strokeDasharray="3 3" vertical={false} />
                 <XAxis
                   dataKey="label"
-                  tick={{ fontSize: 11, fill: "hsl(var(--muted-foreground))" }}
+                  tick={{ fontSize: 11, fill: "var(--muted-foreground)" }}
                   interval={2}
                   tickLine={false}
                   axisLine={false}
                 />
                 <YAxis
                   yAxisId="temp"
-                  tick={{ fontSize: 11, fill: "hsl(var(--muted-foreground))" }}
+                  tick={{ fontSize: 11, fill: "var(--muted-foreground)" }}
                   tickLine={false}
                   axisLine={false}
                   unit="°"
@@ -152,8 +152,8 @@ export default function HourlyForecast({ okres }: { okres: string }) {
                 />
                 <Tooltip
                   contentStyle={{
-                    background: "hsl(var(--card))",
-                    border: "1px solid hsl(var(--border))",
+                    background: "var(--card)",
+                    border: "1px solid var(--border)",
                     borderRadius: 12,
                     fontSize: 12,
                   }}
@@ -169,7 +169,7 @@ export default function HourlyForecast({ okres }: { okres: string }) {
                   yAxisId="prob"
                   dataKey="prob"
                   name="Pravdepodobnosť"
-                  fill="hsl(var(--primary))"
+                  fill="var(--primary)"
                   opacity={0.22}
                   radius={[4, 4, 0, 0]}
                 />
@@ -178,8 +178,8 @@ export default function HourlyForecast({ okres }: { okres: string }) {
                   type="monotone"
                   dataKey="apparent"
                   name="Pocitová"
-                  stroke="hsl(var(--muted-foreground))"
-                  fill="hsl(var(--muted-foreground))"
+                  stroke="var(--muted-foreground)"
+                  fill="var(--muted-foreground)"
                   fillOpacity={0.08}
                   strokeDasharray="4 4"
                   strokeWidth={1.5}
@@ -190,7 +190,7 @@ export default function HourlyForecast({ okres }: { okres: string }) {
                   type="monotone"
                   dataKey="temp"
                   name="Teplota"
-                  stroke="hsl(var(--primary))"
+                  stroke="var(--primary)"
                   strokeWidth={2.5}
                   dot={false}
                 />
