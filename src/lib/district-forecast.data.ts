@@ -7,6 +7,7 @@ import type {
 
 const FORECAST_MODELS = [
   { id: "icon_seamless", label: "ICON (DWD)" },
+  { id: "icon_d2", label: "ICON-D2 (2,2 km)" },
   { id: "ecmwf_ifs025", label: "ECMWF IFS" },
   { id: "gfs_seamless", label: "GFS (NOAA)" },
   { id: "meteofrance_arpege_europe", label: "ARPEGE (Météo-France)" },

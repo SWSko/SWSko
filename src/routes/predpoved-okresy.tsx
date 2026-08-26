@@ -30,7 +30,7 @@ export const Route = createFileRoute("/predpoved-okresy")({
       { property: "og:title", content: "Predpoveď na 3 dni pre každý okres" },
       {
         property: "og:description",
-        content: "Porovnanie modelov ICON, ECMWF, GFS, ARPEGE, UKMO a HARMONIE pre okresy SR.",
+        content: "Porovnanie modelov ICON, ICON-D2, ECMWF, GFS, ARPEGE, UKMO a HARMONIE pre okresy SR.",
       },
       { property: "og:type", content: "website" },
       { name: "twitter:card", content: "summary_large_image" },
@@ -310,7 +310,7 @@ function DistrictForecastPage() {
               </table>
             </div>
             <p className="mt-3 text-xs text-muted-foreground">
-              Zdroj dát: Open-Meteo (ICON/DWD, ECMWF IFS, GFS/NOAA, ARPEGE, UKMO, HARMONIE). Šanca
+              Zdroj dát: Open-Meteo (ICON/DWD, ICON-D2, ECMWF IFS, GFS/NOAA, ARPEGE, UKMO, HARMONIE). Šanca
               na búrky je odhad z modelovej energie CAPE a zrážok. Aktualizované{" "}
               {new Date(data.updatedAt).toLocaleString("sk-SK", {
                 timeZone: "Europe/Bratislava",
