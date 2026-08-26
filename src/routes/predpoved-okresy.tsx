@@ -73,6 +73,48 @@ function stormLabel(chance: number | null): { text: string; className: string } 
   return { text: "žiadna", className: "text-muted-foreground" };
 }
 
+/** Zhoda modelov pre daný deň: rozptyl teplôt + jednotnosť v zrážkach a búrkach. */
+function agreement(days: ModelDay[]) {
+  const temps = days
+    .map((d) => d.tempMax)
+    .filter((v): v is number => typeof v === "number" && Number.isFinite(v));
+  if (temps.length < 2) return null;
+
+  const spread = Math.max(...temps) - Math.min(...temps);
+  const tempScore = Math.max(0, Math.min(1, (6 - spread) / 4));
+
+  const wet = days.filter((d) => (d.precipProb ?? 0) >= 40 || (d.precipSum ?? 0) >= 1).length;
+  const wetRatio = wet / days.length;
+  const precipScore = Math.max(0, (Math.max(wetRatio, 1 - wetRatio) - 0.5) * 2);
+
+  const stormy = days.filter((d) => (d.stormChance ?? 0) >= 30).length;
+  const stormRatio = stormy / days.length;
+  const stormScore = Math.max(0, (Math.max(stormRatio, 1 - stormRatio) - 0.5) * 2);
+
+  const score = 0.45 * tempScore + 0.35 * precipScore + 0.2 * stormScore;
+  const level = score >= 0.7 ? "high" : score >= 0.4 ? "mid" : "low";
+  return {
+    level,
+    score,
+    spread,
+    wet,
+    stormy,
+    total: days.length,
+  } as const;
+}
+
+const AGREEMENT_STYLE = {
+  high: { text: "Vysoká zhoda modelov", className: "border-primary/40 bg-primary/10 text-primary" },
+  mid: {
+    text: "Čiastočná zhoda modelov",
+    className: "border-amber-500/40 bg-amber-500/10 text-amber-500",
+  },
+  low: {
+    text: "Modely sa rozchádzajú",
+    className: "border-destructive/40 bg-destructive/10 text-destructive",
+  },
+} as const;
+
 function dayLabel(date: string, index: number): string {
   if (index === 0) return "Dnes";
   if (index === 1) return "Zajtra";
