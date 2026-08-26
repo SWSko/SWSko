@@ -19,6 +19,7 @@ import { ClientOnly } from "@tanstack/react-router";
 import { Suspense } from "react";
 
 const HourlyForecast = lazyRetry(() => import("@/components/HourlyForecast"));
+const RainNowcast = lazyRetry(() => import("@/components/RainNowcast"));
 
 export const Route = createFileRoute("/predpoved-okresy")({
   validateSearch: (search: Record<string, unknown>) => ({
