@@ -73,6 +73,26 @@ export default function RadarStaticMap() {
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
 
+  // Predné načítanie všetkých snímkov, aby bola animácia plynulá
+  useEffect(() => {
+    if (!frames.length) return;
+    let cancel = false;
+    setReady(0);
+    let done = 0;
+    for (const f of frames) {
+      const img = new Image();
+      img.onload = img.onerror = () => {
+        done += 1;
+        if (!cancel) setReady(done);
+      };
+      img.src = `/api/public/radar/shmu/image?f=${encodeURIComponent(f.file)}`;
+    }
+    return () => {
+      cancel = true;
+    };
+  }, [frames]);
+
+
   const times = useMemo(() => frames.map((f) => new Date(f.time).getTime()), [frames]);
   const activeTime = times.length ? times[Math.min(index, times.length - 1)] : null;
   const label = activeTime
