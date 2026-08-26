@@ -33,6 +33,7 @@ export default function RadarStaticMap() {
   const [index, setIndex] = useState(0);
   const [loading, setLoading] = useState(true);
   const [failed, setFailed] = useState(false);
+  const [ready, setReady] = useState(0);
 
   useEffect(() => {
     let cancel = false;
