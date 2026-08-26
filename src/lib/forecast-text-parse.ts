@@ -113,9 +113,10 @@ export function parseForecastText(text: string): ParsedForecastText {
     const temps = tempsFor(seg);
     allTemps.push(...temps);
 
-    const kind = phenomenonFor(f) ?? lastKind;
+    const found: ForecastIconKind | null = phenomenonFor(f);
+    const kind: ForecastIconKind | null = found ?? lastKind;
     if (!kind) continue;
-    if (phenomenonFor(f)) lastKind = kind;
+    if (found) lastKind = found;
 
     const districts = districtsForSegment(f);
     if (!districts.length) continue;
