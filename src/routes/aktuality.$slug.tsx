@@ -12,7 +12,7 @@ export const Route = createFileRoute("/aktuality/$slug")({
     if (!article) throw notFound();
     return { article };
   },
-  head: ({ loaderData }) => {
+  head: ({ params, loaderData }) => {
     const article = loaderData?.article;
     if (!article) {
       return {
@@ -38,6 +38,7 @@ export const Route = createFileRoute("/aktuality/$slug")({
         { property: "og:description", content: description },
         { property: "og:type", content: "article" },
         { name: "twitter:card", content: "summary_large_image" },
+        { property: "og:url", content: `https://swsko.sk/aktuality/${params.slug}` },
         ...(image
           ? [
               { property: "og:image", content: image },
@@ -45,6 +46,7 @@ export const Route = createFileRoute("/aktuality/$slug")({
             ]
           : []),
       ],
+      links: [{ rel: "canonical", href: `https://swsko.sk/aktuality/${params.slug}` }],
       scripts: [
         {
           type: "application/ld+json",
