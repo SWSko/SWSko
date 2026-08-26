@@ -40,6 +40,8 @@ export type ForecastIconPlacement = {
   district: string;
   /** Voliteľná teplota zobrazená pri ikone. */
   temp?: number | null;
+  /** true = ikona bola odvodená automaticky z textu predpovede. */
+  auto?: boolean;
 };
 
 export type ForecastImageInput = {

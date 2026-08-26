@@ -13,8 +13,10 @@ import {
   SelectValue,
 } from "@/components/ui/select";
 import SocialDownloadButtons from "@/components/SocialDownloadButtons";
+import { Switch } from "@/components/ui/switch";
 import { DISTRICT_CENTERS } from "@/lib/district-centers";
 import { forecastImageFilename, renderForecastImage } from "@/lib/forecast-image";
+import { parseForecastText } from "@/lib/forecast-text-parse";
 import {
   EMPTY_FORECAST_INPUT,
   FORECAST_ICON_LABELS,
@@ -38,7 +40,24 @@ export default function ForecastComposer() {
   const [district, setDistrict] = useState(DISTRICT_CENTERS[0]?.name ?? "");
   const [kind, setKind] = useState<ForecastIconKind>("jasno");
   const [iconTemp, setIconTemp] = useState("");
+  const [autoFromText, setAutoFromText] = useState(true);
   const runId = useRef(0);
+
+  // z textu automaticky odvodí javy a teploty pre jednotlivé okresy
+  useEffect(() => {
+    if (!autoFromText) return;
+    const parsed = parseForecastText(form.text);
+    setForm((f) => {
+      const manual = f.icons.filter((i) => !i.auto);
+      const taken = new Set(manual.map((i) => i.district));
+      return {
+        ...f,
+        icons: [...manual, ...parsed.icons.filter((i) => !taken.has(i.district))],
+        tempMin: parsed.tempMin ?? f.tempMin,
+        tempMax: parsed.tempMax ?? f.tempMax,
+      };
+    });
+  }, [form.text, autoFromText]);
 
   const districts = useMemo(
     () => [...DISTRICT_CENTERS].sort((a, b) => a.name.localeCompare(b.name, "sk")),
@@ -115,6 +134,20 @@ export default function ForecastComposer() {
             onChange={(e) => setForm((f) => ({ ...f, text: e.target.value }))}
             placeholder="Cez deň prevažne polooblačno, popoludní na strede a východe ojedinele búrky…"
           />
+          <div className="flex items-center justify-between gap-3 rounded-lg border border-border/60 px-3 py-2">
+            <div>
+              <div className="text-sm font-medium">Automaticky vyznačiť na mape</div>
+              <p className="text-xs text-muted-foreground">
+                Z textu odvodí oblačnosť, zrážky aj teploty pre okresy (napr. „na východe búrky,
+                na juhu jasno, teploty 24 až 29 °C“).
+              </p>
+            </div>
+            <Switch
+              checked={autoFromText}
+              onCheckedChange={setAutoFromText}
+              aria-label="Automaticky vyznačiť na mape podľa textu"
+            />
+          </div>
           <p className="text-xs text-muted-foreground">Do obrázka sa zmestia 3 riadky.</p>
         </div>
 
@@ -214,11 +247,16 @@ export default function ForecastComposer() {
               {form.icons.map((i) => (
                 <li
                   key={i.id}
-                  className="flex items-center gap-2 rounded-full border border-border/60 bg-background/60 px-3 py-1 text-xs"
+                  className={`flex items-center gap-2 rounded-full border px-3 py-1 text-xs ${
+                    i.auto
+                      ? "border-primary/40 bg-primary/10"
+                      : "border-border/60 bg-background/60"
+                  }`}
                 >
                   <span>
                     {i.district} · {FORECAST_ICON_LABELS[i.kind]}
                     {typeof i.temp === "number" ? ` · ${i.temp} °C` : ""}
+                    {i.auto ? " · auto" : ""}
                   </span>
                   <button
                     type="button"
