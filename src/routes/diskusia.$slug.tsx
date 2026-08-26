@@ -1,5 +1,4 @@
-import {      links: [{ rel: "canonical", href: `https://swsko.sk/diskusia/${params.slug}` }],
- createFileRoute, Link, useParams, useLocation } from "@tanstack/react-router";
+import { createFileRoute, Link, useParams, useLocation } from "@tanstack/react-router";
 import { useEffect, useState, useCallback, type ReactElement } from "react";
 import { supabase } from "@/integrations/supabase/client";
 import { Button } from "@/components/ui/button";
