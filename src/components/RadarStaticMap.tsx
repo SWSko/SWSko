@@ -33,6 +33,7 @@ export default function RadarStaticMap() {
   const [index, setIndex] = useState(0);
   const [loading, setLoading] = useState(true);
   const [failed, setFailed] = useState(false);
+  const [ready, setReady] = useState(0);
 
   useEffect(() => {
     let cancel = false;
@@ -71,6 +72,26 @@ export default function RadarStaticMap() {
     return () => window.clearInterval(t);
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
+
+  // Predné načítanie všetkých snímkov, aby bola animácia plynulá
+  useEffect(() => {
+    if (!frames.length) return;
+    let cancel = false;
+    setReady(0);
+    let done = 0;
+    for (const f of frames) {
+      const img = new Image();
+      img.onload = img.onerror = () => {
+        done += 1;
+        if (!cancel) setReady(done);
+      };
+      img.src = `/api/public/radar/shmu/image?f=${encodeURIComponent(f.file)}`;
+    }
+    return () => {
+      cancel = true;
+    };
+  }, [frames]);
+
 
   const times = useMemo(() => frames.map((f) => new Date(f.time).getTime()), [frames]);
   const activeTime = times.length ? times[Math.min(index, times.length - 1)] : null;
@@ -146,7 +167,18 @@ export default function RadarStaticMap() {
         </MapContainer>
       </div>
 
-      <MapTimeline frames={times} index={index} onIndex={setIndex} loading={loading} />
+      <MapTimeline
+        frames={times}
+        index={index}
+        onIndex={setIndex}
+        loading={loading || (frames.length > 0 && ready < frames.length)}
+        holdLastMs={1200}
+      />
+      {frames.length > 0 && ready < frames.length ? (
+        <p className="mt-1 text-center text-[11px] text-muted-foreground">
+          Pripravujem animáciu… {ready}/{frames.length}
+        </p>
+      ) : null}
 
       <div className="mt-3 flex justify-center">
         <RadarImageExport />
