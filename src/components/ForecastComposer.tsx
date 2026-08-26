@@ -13,8 +13,10 @@ import {
   SelectValue,
 } from "@/components/ui/select";
 import SocialDownloadButtons from "@/components/SocialDownloadButtons";
+import { Switch } from "@/components/ui/switch";
 import { DISTRICT_CENTERS } from "@/lib/district-centers";
 import { forecastImageFilename, renderForecastImage } from "@/lib/forecast-image";
+import { parseForecastText } from "@/lib/forecast-text-parse";
 import {
   EMPTY_FORECAST_INPUT,
   FORECAST_ICON_LABELS,
