@@ -152,6 +152,7 @@ function areaForSegment(segFolded: string): AreaMatch {
   }
   for (const a of AREAS) {
     if (hasCompound && !a.compound) continue;
+    if ((southOfCentral || southOfEast) && a.words.includes("juhu")) continue;
     if (a.words.some((w) => segFolded.includes(w))) {
       const areaMembers = DISTRICT_CENTERS.filter(a.filter);
       const isWest = a.words.includes("zapade");
