@@ -257,6 +257,8 @@ export default function MapConsole() {
             center={[48.7, 19.5]}
             zoom={7}
             zoomControl={false}
+            zoomSnap={0.1}
+            zoomDelta={0.5}
             attributionControl={false}
             style={{ position: "absolute", inset: 0, background: "transparent" }}
             className="reports-map"
