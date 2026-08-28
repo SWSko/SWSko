@@ -45,36 +45,15 @@ export function FitToBounds({ data }: { data: FeatureCollection }) {
   return null;
 }
 
-/** Radarová mozaika SHMÚ vrátane extrapolovaných (predpovedaných) snímok. */
+/** Radarová mozaika SHMÚ — len skutočné (historické) snímky. */
 export function RadarLayer({
   frames,
   index,
-  forecast,
 }: {
   frames: ShmuFrameFile[];
   index: number;
-  /** posun poslednej snímky pre budúci čas (v stupňoch), null = história */
-  forecast: { dLat: number; dLon: number } | null;
 }) {
   if (!frames.length) return null;
-  const last = frames[frames.length - 1];
-
-  if (forecast) {
-    const bounds: L.LatLngBoundsExpression = [
-      [SHMU_BOUNDS.south + forecast.dLat, SHMU_BOUNDS.west + forecast.dLon],
-      [SHMU_BOUNDS.north + forecast.dLat, SHMU_BOUNDS.east + forecast.dLon],
-    ];
-    return (
-      <ImageOverlay
-        key="radar-forecast"
-        url={`/api/public/radar/shmu/image?f=${encodeURIComponent(last.file)}`}
-        bounds={bounds}
-        opacity={0.65}
-        zIndex={450}
-        className="radar-overlay-vivid"
-      />
-    );
-  }
 
   return (
     <>
