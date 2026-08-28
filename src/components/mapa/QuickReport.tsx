@@ -132,13 +132,13 @@ export default function QuickReport({
             })}
           </div>
 
-          <Link
-            to="/hlasenia"
-            search={{ nove: "1" }}
+          <a
+            href="/hlasenia?nove=1"
             className="mt-2 block text-center text-xs font-medium text-primary hover:underline"
           >
             Rozšírené hlásenie (foto, popis) →
-          </Link>
+          </a>
+
         </div>
       ) : null}
 
