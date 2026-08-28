@@ -20,8 +20,6 @@ import {
   type ShmuFrameFile,
 } from "@/components/mapa/layers";
 import { useLightning } from "@/hooks/useLightning";
-import { useRadarMotion } from "@/hooks/useRadarMotion";
-import { radarDrift } from "@/lib/radar-motion";
 import { computeStormCells, isNearSlovakia } from "@/lib/storm-cells";
 import { listReports, type Report } from "@/lib/reports.functions";
 import { listRecentGusts, type WindGust } from "@/lib/wind.functions";
@@ -29,8 +27,6 @@ import { fetchShmuPrecipGridClient } from "@/lib/precip-shmu";
 import { analyzePrecip, type PrecipAnalysis } from "@/lib/precip-cells";
 import type { PrecipGrid } from "@/lib/precip-field";
 import { styleForJav } from "@/lib/jav-style";
-
-const FORECAST_STEPS = [15, 30, 45, 60];
 
 /** Zachytáva klik do mapy pri výbere polohy pre rýchle hlásenie. */
 function ClickPicker({ active, onPoint }: { active: boolean; onPoint: (p: L.LatLng) => void }) {
@@ -77,8 +73,6 @@ export default function MapConsole() {
   const [picking, setPicking] = useState(false);
   const [point, setPoint] = useState<{ lat: number; lon: number } | null>(null);
   const [loading, setLoading] = useState(true);
-
-  const radarField = useRadarMotion(true);
 
   useEffect(() => {
     fetch("/data/sk-districts.geojson")
@@ -153,7 +147,6 @@ export default function MapConsole() {
 
   // mriežka zrážok pre vrstvu „Zrážky“
   const wantPrecip = has("zrazky");
-  const wantRadar = has("radar");
   useEffect(() => {
     if (!wantPrecip || !frames.length) return;
     let cancel = false;
@@ -172,25 +165,12 @@ export default function MapConsole() {
     return analyzePrecip(grid, resolveOkres);
   }, [grid, index2, resolveOkres]);
 
-  const drift = useMemo(() => (radarField ? radarDrift(radarField) : null), [radarField]);
+  const timelineFrames = useMemo(
+    () => frames.map((f) => new Date(f.time).getTime()),
+    [frames],
+  );
 
-  const timelineFrames = useMemo(() => {
-    const past = frames.map((f) => new Date(f.time).getTime());
-    if (!past.length) return [];
-    const last = past[past.length - 1];
-    if (!wantRadar || !drift) return past;
-    return [...past, ...FORECAST_STEPS.map((m) => last + m * 60_000)];
-  }, [frames, drift, wantRadar]);
-
-
-  const historyCount = frames.length;
   const safeIndex = Math.min(index, Math.max(0, timelineFrames.length - 1));
-  const forecastMinutes =
-    safeIndex >= historyCount ? FORECAST_STEPS[safeIndex - historyCount] ?? 0 : 0;
-  const forecastShift =
-    forecastMinutes && drift
-      ? { dLat: drift.dLatPerMin * forecastMinutes, dLon: drift.dLonPerMin * forecastMinutes }
-      : null;
 
   const storms = useMemo(() => computeStormCells(strikes).length, [strikes]);
 
@@ -276,7 +256,7 @@ export default function MapConsole() {
             <GeoJSON data={geo} style={() => ({ ...DISTRICT_BASE_STYLE })} />
 
             {has("radar") && (
-              <RadarLayer frames={frames} index={safeIndex} forecast={forecastShift} />
+              <RadarLayer frames={frames} index={safeIndex} />
             )}
             {has("zrazky") && <PrecipLayer grid={grid} analysis={analysis} />}
             {has("blesky") && <LightningLayer strikes={strikes} />}
@@ -300,7 +280,7 @@ export default function MapConsole() {
           />
         </div>
 
-        {/* časová os s nowcastom */}
+        {/* časová os radaru */}
         {has("radar") && timelineFrames.length > 1 && (
           <div className="border-t border-border bg-background/80 px-3 py-2 backdrop-blur">
             <div className="mx-auto max-w-2xl">
@@ -312,11 +292,7 @@ export default function MapConsole() {
                 holdLastMs={800}
               />
               <p className="mt-1 text-center text-[11px] text-muted-foreground">
-                {forecastMinutes
-                  ? `Predpoveď posunu radaru +${forecastMinutes} min${
-                      drift ? ` · ${Math.round(drift.speedKmh)} km/h` : ""
-                    }`
-                  : "História radaru SHMÚ"}
+                História radaru SHMÚ
               </p>
             </div>
           </div>
