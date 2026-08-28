@@ -147,7 +147,6 @@ export default function MapConsole() {
 
   // mriežka zrážok pre vrstvu „Zrážky“
   const wantPrecip = has("zrazky");
-  const wantRadar = has("radar");
   useEffect(() => {
     if (!wantPrecip || !frames.length) return;
     let cancel = false;
