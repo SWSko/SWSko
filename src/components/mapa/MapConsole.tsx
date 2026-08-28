@@ -258,7 +258,7 @@ export default function MapConsole() {
             zoom={7}
             zoomControl={false}
             attributionControl={false}
-            style={{ height: "100%", width: "100%", background: "transparent" }}
+            style={{ position: "absolute", inset: 0, background: "transparent" }}
             className="reports-map"
           >
             <FitToBounds data={geo} />
