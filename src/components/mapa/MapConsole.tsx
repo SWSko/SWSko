@@ -220,8 +220,8 @@ export default function MapConsole() {
   return (
     <div className="relative flex min-h-[calc(100dvh-4rem)] w-full flex-col lg:h-[calc(100dvh-4rem)] lg:flex-row">
       <div className="flex min-h-0 flex-1 flex-col">
-        {/* výber vrstiev — dá sa zapnúť ľubovoľná kombinácia */}
-        <div className="flex items-center gap-1 overflow-x-auto border-b border-border bg-background/80 px-2 py-2 backdrop-blur">
+        {/* výber vrstiev — dá sa zapnúť ľubovoľná kombinácia; bez posúvania na mobile */}
+        <div className="grid grid-cols-5 gap-1 border-b border-border bg-background/80 p-1.5 backdrop-blur sm:flex sm:items-center sm:gap-1.5 sm:px-2 sm:py-2">
           {LAYERS.map((l) => {
             const on = has(l.key);
             return (
@@ -230,14 +230,14 @@ export default function MapConsole() {
                 type="button"
                 aria-pressed={on}
                 onClick={() => toggleLayer(l.key)}
-                className={`inline-flex shrink-0 items-center gap-1.5 rounded-full border px-3 py-1.5 text-xs font-medium transition ${
+                className={`inline-flex flex-col items-center justify-center gap-1 rounded-lg border px-1 py-1.5 text-[10px] font-medium leading-none transition sm:flex-row sm:gap-1.5 sm:rounded-full sm:px-3 sm:py-1.5 sm:text-xs ${
                   on
                     ? "border-primary bg-primary text-primary-foreground"
                     : "border-border text-muted-foreground hover:bg-accent/50"
                 }`}
               >
-                <l.icon className="h-3.5 w-3.5" />
-                {l.label}
+                <l.icon className="h-4 w-4 sm:h-3.5 sm:w-3.5" />
+                <span className="truncate">{l.label}</span>
               </button>
             );
           })}
@@ -245,7 +245,8 @@ export default function MapConsole() {
             <button
               type="button"
               onClick={() => setActive([])}
-              className="ml-auto shrink-0 rounded-full px-2 py-1.5 text-xs text-muted-foreground hover:text-foreground"
+              title="Zrušiť všetky vrstvy"
+              className="col-span-5 mx-auto mt-0.5 rounded-full px-2 py-1 text-[10px] text-muted-foreground hover:text-foreground sm:col-span-1 sm:ml-auto sm:mt-0 sm:text-xs"
             >
               Zrušiť
             </button>
