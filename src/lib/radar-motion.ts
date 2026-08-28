@@ -137,15 +137,12 @@ export async function fetchRadarMotionField(): Promise<RadarMotionField | null> 
 
 export type RadarMotion = { bearing: number };
 
-/**
- * Nájde posun zrážkového poľa v okolí bodu a prepočíta ho na smer (0 = sever).
- * Vracia null, ak je v okolí málo zrážok alebo sa posun nedá spoľahlivo určiť.
- */
-export function radarMotionAt(
+/** Pixelový posun zrážkového poľa v okolí bodu medzi dvoma snímkami. */
+export function radarShiftAt(
   field: RadarMotionField,
   lat: number,
   lon: number,
-): RadarMotion | null {
+): { dx: number; dy: number } | null {
   const cx = Math.round(lonToPx(lon) - field.originX);
   const cy = Math.round(latToPx(lat) - field.originY);
   const pad = WIN + MAX_SHIFT + 1;
@@ -190,14 +187,67 @@ export function radarMotionAt(
     }
   }
 
-  const shiftPx = Math.hypot(bestDx, bestDy);
-  if (shiftPx < 2) return null; // stojace pole
+  if (Math.hypot(bestDx, bestDy) < 2) return null; // stojace pole
   if (!(bestScore < secondBest * 0.999)) return null;
+  return { dx: bestDx, dy: bestDy };
+}
 
+/**
+ * Nájde posun zrážkového poľa v okolí bodu a prepočíta ho na smer (0 = sever).
+ * Vracia null, ak je v okolí málo zrážok alebo sa posun nedá spoľahlivo určiť.
+ */
+export function radarMotionAt(
+  field: RadarMotionField,
+  lat: number,
+  lon: number,
+): RadarMotion | null {
+  const shift = radarShiftAt(field, lat, lon);
+  if (!shift) return null;
   // dx = na východ, dy = na juh (pixelové súradnice)
-  const bearing = ((Math.atan2(bestDx, -bestDy) * 180) / Math.PI + 360) % 360;
+  const bearing = ((Math.atan2(shift.dx, -shift.dy) * 180) / Math.PI + 360) % 360;
   return { bearing };
 }
+
+export type RadarDrift = {
+  /** posun poľa za minútu v stupňoch */
+  dLatPerMin: number;
+  dLonPerMin: number;
+  /** smer pohybu (0 = na sever) a rýchlosť v km/h */
+  bearing: number;
+  speedKmh: number;
+};
+
+/**
+ * Priemerný posun celého zrážkového poľa nad Slovenskom.
+ * Slúži na jednoduchú extrapoláciu radaru (nowcast do +60 minút).
+ */
+export function radarDrift(field: RadarMotionField): RadarDrift | null {
+  const samples: { dx: number; dy: number; lat: number }[] = [];
+  for (let lat = 47.9; lat <= 49.5; lat += 0.4) {
+    for (let lon = 17.0; lon <= 22.3; lon += 0.6) {
+      const s = radarShiftAt(field, lat, lon);
+      if (s) samples.push({ ...s, lat });
+    }
+  }
+  if (samples.length < 3 || !field.minutes) return null;
+
+  const dx = samples.reduce((a, s) => a + s.dx, 0) / samples.length;
+  const dy = samples.reduce((a, s) => a + s.dy, 0) / samples.length;
+  const lat = samples.reduce((a, s) => a + s.lat, 0) / samples.length;
+
+  const degPerPx = 360 / (TILE * 2 ** ZOOM);
+  const dLon = dx * degPerPx;
+  const dLat = -dy * degPerPx * Math.cos((lat * Math.PI) / 180);
+
+  const km = Math.hypot(dLon * 111.32 * Math.cos((lat * Math.PI) / 180), dLat * 111.32);
+  return {
+    dLatPerMin: dLat / field.minutes,
+    dLonPerMin: dLon / field.minutes,
+    bearing: ((Math.atan2(dx, -dy) * 180) / Math.PI + 360) % 360,
+    speedKmh: (km / field.minutes) * 60,
+  };
+}
+
 
 /** Priemerná intenzita radarového echa v okolí bodu (0 = sucho). */
 export function radarIntensityAt(field: RadarMotionField, lat: number, lon: number): number {
