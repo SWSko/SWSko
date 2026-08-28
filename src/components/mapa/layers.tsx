@@ -22,21 +22,26 @@ export function FitToBounds({ data }: { data: FeatureCollection }) {
     const bounds = L.geoJSON(data).getBounds();
     const fit = () => {
       map.invalidateSize({ animate: false });
+      const size = map.getSize();
+      if (!size.x || !size.y) return; // kontajner ešte nemá rozmery
       map.setMinZoom(0);
-      map.setMaxBounds(undefined as unknown as L.LatLngBoundsExpression);
+      map.setMaxBounds(null as unknown as L.LatLngBoundsExpression);
       map.fitBounds(bounds, { padding: [10, 10], animate: false });
       map.setMaxBounds(bounds.pad(0.4));
       map.setMinZoom(map.getZoom());
     };
     fit();
     const t = window.setTimeout(fit, 200);
+    const t2 = window.setTimeout(fit, 900);
     const ro = new ResizeObserver(() => fit());
     ro.observe(map.getContainer());
     return () => {
       window.clearTimeout(t);
+      window.clearTimeout(t2);
       ro.disconnect();
     };
   }, [data, map]);
+
   return null;
 }
 
