@@ -218,63 +218,89 @@ export default function MapConsole() {
   }
 
   return (
-    <div className="relative flex h-[calc(100dvh-4rem)] w-full flex-col lg:flex-row">
-      <div className="relative min-h-0 flex-1">
-        {/* prepínač vrstiev */}
-        <div className="pointer-events-none absolute inset-x-0 top-2 z-[600] flex justify-center px-2">
-          <div className="pointer-events-auto flex gap-1 overflow-x-auto rounded-xl border border-border bg-background/90 p-1 shadow-lg backdrop-blur">
-            {LAYERS.map((l) => (
+    <div className="relative flex min-h-[calc(100dvh-4rem)] w-full flex-col lg:h-[calc(100dvh-4rem)] lg:flex-row">
+      <div className="flex min-h-0 flex-1 flex-col">
+        {/* výber vrstiev — dá sa zapnúť ľubovoľná kombinácia */}
+        <div className="flex items-center gap-1 overflow-x-auto border-b border-border bg-background/80 px-2 py-2 backdrop-blur">
+          {LAYERS.map((l) => {
+            const on = has(l.key);
+            return (
               <button
                 key={l.key}
                 type="button"
-                onClick={() => setLayer(l.key)}
-                className={`inline-flex shrink-0 items-center gap-1.5 rounded-lg px-3 py-1.5 text-xs font-medium transition ${
-                  layer === l.key
-                    ? "bg-primary text-primary-foreground"
-                    : "text-muted-foreground hover:bg-accent/50"
+                aria-pressed={on}
+                onClick={() => toggleLayer(l.key)}
+                className={`inline-flex shrink-0 items-center gap-1.5 rounded-full border px-3 py-1.5 text-xs font-medium transition ${
+                  on
+                    ? "border-primary bg-primary text-primary-foreground"
+                    : "border-border text-muted-foreground hover:bg-accent/50"
                 }`}
               >
                 <l.icon className="h-3.5 w-3.5" />
                 {l.label}
               </button>
-            ))}
-          </div>
+            );
+          })}
+          {active.length > 0 && (
+            <button
+              type="button"
+              onClick={() => setActive([])}
+              className="ml-auto shrink-0 rounded-full px-2 py-1.5 text-xs text-muted-foreground hover:text-foreground"
+            >
+              Zrušiť
+            </button>
+          )}
         </div>
 
-        <MapContainer
-          center={[48.7, 19.5]}
-          zoom={7}
-          zoomControl={false}
-          attributionControl={false}
-          style={{ height: "100%", width: "100%", background: "transparent" }}
-          className="reports-map"
-        >
-          <FitToBounds data={geo} />
-          <ZoomWatch onZoom={setZoom} />
-          <ClickPicker
-            active={picking}
-            onPoint={(p) => {
-              setPoint({ lat: p.lat, lon: p.lng });
-              setPicking(false);
-            }}
-          />
-          <GeoJSON data={geo} style={() => ({ ...DISTRICT_BASE_STYLE })} />
+        <div className="relative min-h-[52dvh] flex-1">
+          <MapContainer
+            center={[48.7, 19.5]}
+            zoom={7}
+            zoomControl={false}
+            attributionControl={false}
+            style={{ height: "100%", width: "100%", background: "transparent" }}
+            className="reports-map"
+          >
+            <FitToBounds data={geo} />
+            <ZoomWatch onZoom={setZoom} />
+            <ClickPicker
+              active={picking}
+              onPoint={(p) => {
+                setPoint({ lat: p.lat, lon: p.lng });
+                setPicking(false);
+              }}
+            />
+            <GeoJSON data={geo} style={() => ({ ...DISTRICT_BASE_STYLE })} />
 
-          {layer === "radar" && (
-            <RadarLayer frames={frames} index={safeIndex} forecast={forecastShift} />
-          )}
-          {layer === "zrazky" && <PrecipLayer grid={grid} analysis={analysis} />}
-          {layer === "blesky" && <LightningLayer strikes={strikes} />}
-          {layer === "vietor" && <WindLayer gusts={gusts} />}
-          {layer === "hlasenia" && (
-            <ReportsLayer reports={reports} zoom={zoom} onSelect={setSelected} />
-          )}
-        </MapContainer>
+            {has("radar") && (
+              <RadarLayer frames={frames} index={safeIndex} forecast={forecastShift} />
+            )}
+            {has("zrazky") && <PrecipLayer grid={grid} analysis={analysis} />}
+            {has("blesky") && <LightningLayer strikes={strikes} />}
+            {has("vietor") && <WindLayer gusts={gusts} />}
+            {has("hlasenia") && (
+              <ReportsLayer reports={reports} zoom={zoom} onSelect={setSelected} />
+            )}
+          </MapContainer>
+
+          <QuickReport
+            point={point}
+            picking={picking}
+            onPick={setPicking}
+            onUseGps={useGps}
+            onDone={() => {
+              setPoint(null);
+              loadReports();
+              showLayer("hlasenia");
+            }}
+            resolveOkres={resolveOkres}
+          />
+        </div>
 
         {/* časová os s nowcastom */}
-        {layer === "radar" && timelineFrames.length > 1 && (
-          <div className="pointer-events-none absolute inset-x-0 bottom-20 z-[600] px-3">
-            <div className="pointer-events-auto mx-auto max-w-2xl rounded-xl border border-border bg-background/90 p-2 shadow-lg backdrop-blur">
+        {has("radar") && timelineFrames.length > 1 && (
+          <div className="border-t border-border bg-background/80 px-3 py-2 backdrop-blur">
+            <div className="mx-auto max-w-2xl">
               <MapTimeline
                 frames={timelineFrames}
                 index={safeIndex}
@@ -292,25 +318,13 @@ export default function MapConsole() {
             </div>
           </div>
         )}
-
-        <QuickReport
-          point={point}
-          picking={picking}
-          onPick={setPicking}
-          onUseGps={useGps}
-          onDone={() => {
-            setPoint(null);
-            loadReports();
-            setLayer("hlasenia");
-          }}
-          resolveOkres={resolveOkres}
-        />
       </div>
 
       {/* bočný panel */}
       <aside className="w-full shrink-0 overflow-y-auto border-t border-border bg-background/60 p-3 lg:h-full lg:w-80 lg:border-l lg:border-t-0">
-        <NowPanel storms={storms} strikes={strikes.length} reports={reports} onLayer={setLayer} />
+        <NowPanel storms={storms} strikes={strikes.length} reports={reports} onLayer={showLayer} />
       </aside>
+
 
       {/* detail vybraných hlásení */}
       {selected && (
