@@ -61,7 +61,12 @@ function ZoomWatch({ onZoom }: { onZoom: (z: number) => void }) {
 /** Celoobrazovková mapová konzola — vrstvy, časová os s nowcastom a rýchle hlásenie. */
 export default function MapConsole() {
   const [geo, setGeo] = useState<FeatureCollection | null>(null);
-  const [layer, setLayer] = useState<LayerKey>("radar");
+  const [active, setActive] = useState<LayerKey[]>(["radar"]);
+  const has = (k: LayerKey) => active.includes(k);
+  const toggleLayer = (k: LayerKey) =>
+    setActive((prev) => (prev.includes(k) ? prev.filter((x) => x !== k) : [...prev, k]));
+  const showLayer = (k: LayerKey) => setActive((prev) => (prev.includes(k) ? prev : [...prev, k]));
+
   const [frames, setFrames] = useState<ShmuFrameFile[]>([]);
   const [index, setIndex] = useState(0);
   const [zoom, setZoom] = useState(7);
