@@ -32,10 +32,12 @@ export function FitToBounds({ data }: { data: FeatureCollection }) {
     };
     fit();
     const t = window.setTimeout(fit, 200);
+    const t2 = window.setTimeout(fit, 900);
     const ro = new ResizeObserver(() => fit());
     ro.observe(map.getContainer());
     return () => {
       window.clearTimeout(t);
+      window.clearTimeout(t2);
       ro.disconnect();
     };
   }, [data, map]);
