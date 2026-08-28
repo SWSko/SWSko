@@ -152,8 +152,10 @@ export default function MapConsole() {
   }, []);
 
   // mriežka zrážok pre vrstvu „Zrážky“
+  const wantPrecip = has("zrazky");
+  const wantRadar = has("radar");
   useEffect(() => {
-    if (layer !== "zrazky" || !frames.length) return;
+    if (!wantPrecip || !frames.length) return;
     let cancel = false;
     fetchShmuPrecipGridClient(frames[frames.length - 1].file)
       .then((g) => {
@@ -163,7 +165,7 @@ export default function MapConsole() {
     return () => {
       cancel = true;
     };
-  }, [layer, frames]);
+  }, [wantPrecip, frames]);
 
   const analysis = useMemo<PrecipAnalysis | null>(() => {
     if (!grid || !index2.length) return null;
@@ -176,9 +178,10 @@ export default function MapConsole() {
     const past = frames.map((f) => new Date(f.time).getTime());
     if (!past.length) return [];
     const last = past[past.length - 1];
-    if (layer !== "radar" || !drift) return past;
+    if (!wantRadar || !drift) return past;
     return [...past, ...FORECAST_STEPS.map((m) => last + m * 60_000)];
-  }, [frames, drift, layer]);
+  }, [frames, drift, wantRadar]);
+
 
   const historyCount = frames.length;
   const safeIndex = Math.min(index, Math.max(0, timelineFrames.length - 1));
