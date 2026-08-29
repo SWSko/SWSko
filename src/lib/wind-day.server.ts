@@ -54,7 +54,7 @@ async function fetchShmuDayGusts(day: string): Promise<Map<number, { gust: numbe
   const fromMs = Date.parse(from) - 15 * 60_000;
   const toMs = Date.parse(to) + 15 * 60_000;
   // Sťahujeme len súbory, ktoré časom spadajú do lokálneho dňa — inak by sme
-  // robili takmer 900 requestov a časť z nich by v produkcii tichro zlyhala.
+  // robili takmer 900 requestov a časť z nich by v produkcii ticho zlyhala.
   const files = folders
     .flatMap((folder, i) => lists[i]!.map((f) => `${folder}/${f}`))
     .filter((path) => {
