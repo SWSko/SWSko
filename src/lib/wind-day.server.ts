@@ -50,46 +50,73 @@ async function fetchShmuDayGusts(day: string): Promise<Map<number, { gust: numbe
     localDayKey(new Date(dayMs + off * 86_400_000)).replaceAll("-", ""),
   );
   const lists = await Promise.all(folders.map((f) => listMinuteFiles(f)));
-  const files = folders.flatMap((folder, i) => lists[i]!.map((f) => `${folder}/${f}`));
+  const { from, to } = dayRange(day);
+  const fromMs = Date.parse(from) - 15 * 60_000;
+  const toMs = Date.parse(to) + 15 * 60_000;
+  // Sťahujeme len súbory, ktoré časom spadajú do lokálneho dňa — inak by sme
+  // robili takmer 900 requestov a časť z nich by v produkcii ticho zlyhala.
+  const files = folders
+    .flatMap((folder, i) => lists[i]!.map((f) => `${folder}/${f}`))
+    .filter((path) => {
+      const m = decodeURIComponent(path).match(/(\d{4}-\d{2}-\d{2}) (\d{2})-(\d{2})-\d{2}\.json$/);
+      if (!m) return true;
+      // čas v názve je v SEČ (UTC+1)
+      const t = Date.parse(`${m[1]}T${m[2]}:${m[3]}:00+01:00`);
+      return Number.isFinite(t) && t >= fromMs && t <= toMs;
+    });
   const best = new Map<number, { gust: number; time: string }>();
   const nowMs = Date.now();
   const isToday = day === localDayKey(new Date(nowMs));
   if (!files.length) return best;
 
-  const CONCURRENCY = 8;
-  let index = 0;
-  const worker = async () => {
-    for (;;) {
-      const i = index++;
-      if (i >= files.length) return;
-      const res = await shmuFetch(`/${files[i]}`);
-      if (!res) continue;
-      let payload: {
-        data?: Array<{ ind_kli?: number; minuta?: string; vie_max_rych?: number | null }>;
-      };
-      try {
-        payload = await res.json();
-      } catch {
-        continue;
-      }
-      for (const r of payload.data ?? []) {
-        const gust = r.vie_max_rych;
-        if (typeof r.ind_kli !== "number" || typeof gust !== "number" || !r.minuta) continue;
-        if (!Number.isFinite(gust) || gust <= 0) continue;
-        const prev = best.get(r.ind_kli);
-        if (prev && prev.gust >= gust) continue;
-        // SHMÚ uvádza čas v SEČ (UTC+1) po celý rok
-        const at = new Date(`${r.minuta}+01:00`);
-        if (Number.isNaN(at.getTime()) || localDayKey(at) !== day) continue;
-        // Priečinok môže vopred obsahovať súhrnné hodnoty s časom, ktorý dnes
-        // ešte nenastal. Do priebežných denných maxím patria iba minulé merania.
-        if (isToday && at.getTime() > nowMs) continue;
-        best.set(r.ind_kli, { gust, time: at.toISOString() });
-      }
+  const consume = (payload: {
+    data?: Array<{ ind_kli?: number; minuta?: string; vie_max_rych?: number | null }>;
+  }) => {
+    for (const r of payload.data ?? []) {
+      const gust = r.vie_max_rych;
+      if (typeof r.ind_kli !== "number" || typeof gust !== "number" || !r.minuta) continue;
+      if (!Number.isFinite(gust) || gust <= 0) continue;
+      const prev = best.get(r.ind_kli);
+      if (prev && prev.gust >= gust) continue;
+      // SHMÚ uvádza čas v SEČ (UTC+1) po celý rok
+      const at = new Date(`${r.minuta}+01:00`);
+      if (Number.isNaN(at.getTime()) || localDayKey(at) !== day) continue;
+      // Priečinok môže vopred obsahovať súhrnné hodnoty s časom, ktorý dnes
+      // ešte nenastal. Do priebežných denných maxím patria iba minulé merania.
+      if (isToday && at.getTime() > nowMs) continue;
+      best.set(r.ind_kli, { gust, time: at.toISOString() });
     }
   };
-  await Promise.all(Array.from({ length: CONCURRENCY }, worker));
+
+  const CONCURRENCY = 8;
+  const run = async (queue: string[]): Promise<string[]> => {
+    const failed: string[] = [];
+    let index = 0;
+    const worker = async () => {
+      for (;;) {
+        const i = index++;
+        if (i >= queue.length) return;
+        const path = queue[i]!;
+        const res = await shmuFetch(`/${path}`);
+        if (!res) {
+          failed.push(path);
+          continue;
+        }
+        try {
+          consume(await res.json());
+        } catch {
+          failed.push(path);
+        }
+      }
+    };
+    await Promise.all(Array.from({ length: CONCURRENCY }, worker));
+    return failed;
+  };
+
+  const failed = await run(files);
+  if (failed.length) await run(failed);
   return best;
+
 }
 
 function localDayKey(d: Date): string {
