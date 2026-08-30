@@ -28,6 +28,7 @@ import { Route as HladanieRouteImport } from './routes/hladanie'
 import { Route as GdprRouteImport } from './routes/gdpr'
 import { Route as EncyklopediaRouteImport } from './routes/encyklopedia'
 import { Route as DiskusiaRouteImport } from './routes/diskusia'
+import { Route as DetiRouteImport } from './routes/deti'
 import { Route as CookiesRouteImport } from './routes/cookies'
 import { Route as ChatRouteImport } from './routes/chat'
 import { Route as BleskyRouteImport } from './routes/blesky'
@@ -38,11 +39,15 @@ import { Route as IndexRouteImport } from './routes/index'
 import { Route as PredpovedeIndexRouteImport } from './routes/predpovede.index'
 import { Route as EncyklopediaIndexRouteImport } from './routes/encyklopedia.index'
 import { Route as DiskusiaIndexRouteImport } from './routes/diskusia.index'
+import { Route as DetiIndexRouteImport } from './routes/deti.index'
 import { Route as AktualityIndexRouteImport } from './routes/aktuality.index'
 import { Route as WidgetRadarRouteImport } from './routes/widget.radar'
 import { Route as PredpovedeIdRouteImport } from './routes/predpovede.$id'
 import { Route as EncyklopediaSlugRouteImport } from './routes/encyklopedia.$slug'
 import { Route as DiskusiaSlugRouteImport } from './routes/diskusia.$slug'
+import { Route as DetiPreUcitelkyRouteImport } from './routes/deti.pre-ucitelky'
+import { Route as DetiKvizRouteImport } from './routes/deti.kviz'
+import { Route as DetiTemaRouteImport } from './routes/deti.$tema'
 import { Route as AktualitySlugRouteImport } from './routes/aktuality.$slug'
 import { Route as AuthenticatedProfilRouteImport } from './routes/_authenticated/profil'
 import { Route as AuthenticatedAdminRouteImport } from './routes/_authenticated/admin'
@@ -176,6 +181,11 @@ const DiskusiaRoute = DiskusiaRouteImport.update({
   path: '/diskusia',
   getParentRoute: () => rootRouteImport,
 } as any)
+const DetiRoute = DetiRouteImport.update({
+  id: '/deti',
+  path: '/deti',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const CookiesRoute = CookiesRouteImport.update({
   id: '/cookies',
   path: '/cookies',
@@ -225,6 +235,11 @@ const DiskusiaIndexRoute = DiskusiaIndexRouteImport.update({
   path: '/',
   getParentRoute: () => DiskusiaRoute,
 } as any)
+const DetiIndexRoute = DetiIndexRouteImport.update({
+  id: '/',
+  path: '/',
+  getParentRoute: () => DetiRoute,
+} as any)
 const AktualityIndexRoute = AktualityIndexRouteImport.update({
   id: '/',
   path: '/',
@@ -249,6 +264,21 @@ const DiskusiaSlugRoute = DiskusiaSlugRouteImport.update({
   id: '/$slug',
   path: '/$slug',
   getParentRoute: () => DiskusiaRoute,
+} as any)
+const DetiPreUcitelkyRoute = DetiPreUcitelkyRouteImport.update({
+  id: '/pre-ucitelky',
+  path: '/pre-ucitelky',
+  getParentRoute: () => DetiRoute,
+} as any)
+const DetiKvizRoute = DetiKvizRouteImport.update({
+  id: '/kviz',
+  path: '/kviz',
+  getParentRoute: () => DetiRoute,
+} as any)
+const DetiTemaRoute = DetiTemaRouteImport.update({
+  id: '/$tema',
+  path: '/$tema',
+  getParentRoute: () => DetiRoute,
 } as any)
 const AktualitySlugRoute = AktualitySlugRouteImport.update({
   id: '/$slug',
@@ -466,6 +496,7 @@ export interface FileRoutesByFullPath {
   '/blesky': typeof BleskyRoute
   '/chat': typeof ChatRoute
   '/cookies': typeof CookiesRoute
+  '/deti': typeof DetiRouteWithChildren
   '/diskusia': typeof DiskusiaRouteWithChildren
   '/encyklopedia': typeof EncyklopediaRouteWithChildren
   '/gdpr': typeof GdprRoute
@@ -488,11 +519,15 @@ export interface FileRoutesByFullPath {
   '/admin': typeof AuthenticatedAdminRouteWithChildren
   '/profil': typeof AuthenticatedProfilRoute
   '/aktuality/$slug': typeof AktualitySlugRoute
+  '/deti/$tema': typeof DetiTemaRoute
+  '/deti/kviz': typeof DetiKvizRoute
+  '/deti/pre-ucitelky': typeof DetiPreUcitelkyRoute
   '/diskusia/$slug': typeof DiskusiaSlugRoute
   '/encyklopedia/$slug': typeof EncyklopediaSlugRoute
   '/predpovede/$id': typeof PredpovedeIdRoute
   '/widget/radar': typeof WidgetRadarRoute
   '/aktuality/': typeof AktualityIndexRoute
+  '/deti/': typeof DetiIndexRoute
   '/diskusia/': typeof DiskusiaIndexRoute
   '/encyklopedia/': typeof EncyklopediaIndexRoute
   '/predpovede/': typeof PredpovedeIndexRoute
@@ -555,11 +590,15 @@ export interface FileRoutesByTo {
   '/zrazky': typeof ZrazkyRoute
   '/profil': typeof AuthenticatedProfilRoute
   '/aktuality/$slug': typeof AktualitySlugRoute
+  '/deti/$tema': typeof DetiTemaRoute
+  '/deti/kviz': typeof DetiKvizRoute
+  '/deti/pre-ucitelky': typeof DetiPreUcitelkyRoute
   '/diskusia/$slug': typeof DiskusiaSlugRoute
   '/encyklopedia/$slug': typeof EncyklopediaSlugRoute
   '/predpovede/$id': typeof PredpovedeIdRoute
   '/widget/radar': typeof WidgetRadarRoute
   '/aktuality': typeof AktualityIndexRoute
+  '/deti': typeof DetiIndexRoute
   '/diskusia': typeof DiskusiaIndexRoute
   '/encyklopedia': typeof EncyklopediaIndexRoute
   '/predpovede': typeof PredpovedeIndexRoute
@@ -607,6 +646,7 @@ export interface FileRoutesById {
   '/blesky': typeof BleskyRoute
   '/chat': typeof ChatRoute
   '/cookies': typeof CookiesRoute
+  '/deti': typeof DetiRouteWithChildren
   '/diskusia': typeof DiskusiaRouteWithChildren
   '/encyklopedia': typeof EncyklopediaRouteWithChildren
   '/gdpr': typeof GdprRoute
@@ -629,11 +669,15 @@ export interface FileRoutesById {
   '/_authenticated/admin': typeof AuthenticatedAdminRouteWithChildren
   '/_authenticated/profil': typeof AuthenticatedProfilRoute
   '/aktuality/$slug': typeof AktualitySlugRoute
+  '/deti/$tema': typeof DetiTemaRoute
+  '/deti/kviz': typeof DetiKvizRoute
+  '/deti/pre-ucitelky': typeof DetiPreUcitelkyRoute
   '/diskusia/$slug': typeof DiskusiaSlugRoute
   '/encyklopedia/$slug': typeof EncyklopediaSlugRoute
   '/predpovede/$id': typeof PredpovedeIdRoute
   '/widget/radar': typeof WidgetRadarRoute
   '/aktuality/': typeof AktualityIndexRoute
+  '/deti/': typeof DetiIndexRoute
   '/diskusia/': typeof DiskusiaIndexRoute
   '/encyklopedia/': typeof EncyklopediaIndexRoute
   '/predpovede/': typeof PredpovedeIndexRoute
@@ -681,6 +725,7 @@ export interface FileRouteTypes {
     | '/blesky'
     | '/chat'
     | '/cookies'
+    | '/deti'
     | '/diskusia'
     | '/encyklopedia'
     | '/gdpr'
@@ -703,11 +748,15 @@ export interface FileRouteTypes {
     | '/admin'
     | '/profil'
     | '/aktuality/$slug'
+    | '/deti/$tema'
+    | '/deti/kviz'
+    | '/deti/pre-ucitelky'
     | '/diskusia/$slug'
     | '/encyklopedia/$slug'
     | '/predpovede/$id'
     | '/widget/radar'
     | '/aktuality/'
+    | '/deti/'
     | '/diskusia/'
     | '/encyklopedia/'
     | '/predpovede/'
@@ -770,11 +819,15 @@ export interface FileRouteTypes {
     | '/zrazky'
     | '/profil'
     | '/aktuality/$slug'
+    | '/deti/$tema'
+    | '/deti/kviz'
+    | '/deti/pre-ucitelky'
     | '/diskusia/$slug'
     | '/encyklopedia/$slug'
     | '/predpovede/$id'
     | '/widget/radar'
     | '/aktuality'
+    | '/deti'
     | '/diskusia'
     | '/encyklopedia'
     | '/predpovede'
@@ -821,6 +874,7 @@ export interface FileRouteTypes {
     | '/blesky'
     | '/chat'
     | '/cookies'
+    | '/deti'
     | '/diskusia'
     | '/encyklopedia'
     | '/gdpr'
@@ -843,11 +897,15 @@ export interface FileRouteTypes {
     | '/_authenticated/admin'
     | '/_authenticated/profil'
     | '/aktuality/$slug'
+    | '/deti/$tema'
+    | '/deti/kviz'
+    | '/deti/pre-ucitelky'
     | '/diskusia/$slug'
     | '/encyklopedia/$slug'
     | '/predpovede/$id'
     | '/widget/radar'
     | '/aktuality/'
+    | '/deti/'
     | '/diskusia/'
     | '/encyklopedia/'
     | '/predpovede/'
@@ -895,6 +953,7 @@ export interface RootRouteChildren {
   BleskyRoute: typeof BleskyRoute
   ChatRoute: typeof ChatRoute
   CookiesRoute: typeof CookiesRoute
+  DetiRoute: typeof DetiRouteWithChildren
   DiskusiaRoute: typeof DiskusiaRouteWithChildren
   EncyklopediaRoute: typeof EncyklopediaRouteWithChildren
   GdprRoute: typeof GdprRoute
@@ -1072,6 +1131,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof DiskusiaRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/deti': {
+      id: '/deti'
+      path: '/deti'
+      fullPath: '/deti'
+      preLoaderRoute: typeof DetiRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/cookies': {
       id: '/cookies'
       path: '/cookies'
@@ -1142,6 +1208,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof DiskusiaIndexRouteImport
       parentRoute: typeof DiskusiaRoute
     }
+    '/deti/': {
+      id: '/deti/'
+      path: '/'
+      fullPath: '/deti/'
+      preLoaderRoute: typeof DetiIndexRouteImport
+      parentRoute: typeof DetiRoute
+    }
     '/aktuality/': {
       id: '/aktuality/'
       path: '/'
@@ -1176,6 +1249,27 @@ declare module '@tanstack/react-router' {
       fullPath: '/diskusia/$slug'
       preLoaderRoute: typeof DiskusiaSlugRouteImport
       parentRoute: typeof DiskusiaRoute
+    }
+    '/deti/pre-ucitelky': {
+      id: '/deti/pre-ucitelky'
+      path: '/pre-ucitelky'
+      fullPath: '/deti/pre-ucitelky'
+      preLoaderRoute: typeof DetiPreUcitelkyRouteImport
+      parentRoute: typeof DetiRoute
+    }
+    '/deti/kviz': {
+      id: '/deti/kviz'
+      path: '/kviz'
+      fullPath: '/deti/kviz'
+      preLoaderRoute: typeof DetiKvizRouteImport
+      parentRoute: typeof DetiRoute
+    }
+    '/deti/$tema': {
+      id: '/deti/$tema'
+      path: '/$tema'
+      fullPath: '/deti/$tema'
+      preLoaderRoute: typeof DetiTemaRouteImport
+      parentRoute: typeof DetiRoute
     }
     '/aktuality/$slug': {
       id: '/aktuality/$slug'
@@ -1507,6 +1601,22 @@ const AktualityRouteWithChildren = AktualityRoute._addFileChildren(
   AktualityRouteChildren,
 )
 
+interface DetiRouteChildren {
+  DetiTemaRoute: typeof DetiTemaRoute
+  DetiKvizRoute: typeof DetiKvizRoute
+  DetiPreUcitelkyRoute: typeof DetiPreUcitelkyRoute
+  DetiIndexRoute: typeof DetiIndexRoute
+}
+
+const DetiRouteChildren: DetiRouteChildren = {
+  DetiTemaRoute: DetiTemaRoute,
+  DetiKvizRoute: DetiKvizRoute,
+  DetiPreUcitelkyRoute: DetiPreUcitelkyRoute,
+  DetiIndexRoute: DetiIndexRoute,
+}
+
+const DetiRouteWithChildren = DetiRoute._addFileChildren(DetiRouteChildren)
+
 interface DiskusiaRouteChildren {
   DiskusiaSlugRoute: typeof DiskusiaSlugRoute
   DiskusiaIndexRoute: typeof DiskusiaIndexRoute
@@ -1557,6 +1667,7 @@ const rootRouteChildren: RootRouteChildren = {
   BleskyRoute: BleskyRoute,
   ChatRoute: ChatRoute,
   CookiesRoute: CookiesRoute,
+  DetiRoute: DetiRouteWithChildren,
   DiskusiaRoute: DiskusiaRouteWithChildren,
   EncyklopediaRoute: EncyklopediaRouteWithChildren,
   GdprRoute: GdprRoute,
