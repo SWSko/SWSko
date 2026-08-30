@@ -100,6 +100,14 @@ function TopicPage() {
           ← Počasie pre deti
         </Link>
 
+        <img
+          src={KIDS_IMAGES[topic.slug]}
+          alt={`Ilustrácia — ${topic.title}`}
+          width={1024}
+          height={576}
+          className="mt-4 h-52 w-full rounded-3xl object-cover sm:h-72"
+        />
+
         <header className="mt-4 rounded-3xl border border-border bg-card p-6 sm:p-8">
           <span className="inline-flex h-14 w-14 items-center justify-center rounded-2xl bg-primary/15 text-primary">
             <Icon className="h-8 w-8" />
