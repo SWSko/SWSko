@@ -1,57 +1,23 @@
-import {
-  AlertTriangle,
-  Backpack,
-  Bike,
-  Building2,
-  Car,
-  Cloud,
-  CloudFog,
-  CloudHail,
-  CloudRain,
-  CloudSun,
-  Droplets,
-  Eye,
-  Flashlight,
-  Footprints,
-  GlassWater,
-  Home,
-  Lightbulb,
-  Mountain,
-  Phone,
-  Shirt,
-  ShowerHead,
-  Snowflake,
-  Sun,
-  Thermometer,
-  Timer,
-  TrafficCone,
-  TreePine,
-  Umbrella,
-  Waves,
-  Wind,
-  Zap,
-  type LucideIcon,
-} from "lucide-react";
+import { KIDS_QUIZ_IMAGES } from "@/lib/kids-quiz-images";
 
 export type QuizQuestion = {
   q: string;
   options: string[];
   correct: number;
   why: string;
-  /** Ilustrácia k otázke. */
-  icon: LucideIcon;
+  image: string;
+  imageAlt: string;
   /** Farebný nádych ilustrácie. */
   tone?: "safe" | "danger" | "info";
 };
 
-export const KIDS_QUIZ: Record<string, QuizQuestion[]> = {
+const KIDS_QUIZ_DATA: Record<string, Omit<QuizQuestion, "image" | "imageAlt">[]> = {
   burka: [
     {
       q: "Prečo počuješ hrom neskôr, ako vidíš blesk?",
       options: ["Lebo hrom je ďalej", "Lebo zvuk je pomalší ako svetlo", "Lebo hrom sa najprv nadýchne"],
       correct: 1,
       why: "Svetlo letí veľmi rýchlo, zvuk oveľa pomalšie — preto ho počuješ až po chvíli.",
-      icon: Timer,
       tone: "info",
     },
     {
@@ -63,7 +29,6 @@ export const KIDS_QUIZ: Record<string, QuizQuestion[]> = {
       ],
       correct: 0,
       why: "Teplý vlhký vzduch stúpa, vo výške chladne a vzniká vysoký búrkový mrak.",
-      icon: Cloud,
       tone: "info",
     },
     {
@@ -71,7 +36,6 @@ export const KIDS_QUIZ: Record<string, QuizQuestion[]> = {
       options: ["Pod osamelý strom", "V dome", "V aute so zatvorenými oknami"],
       correct: 0,
       why: "Do vysokého osamelého stromu udrie blesk najľahšie.",
-      icon: TreePine,
       tone: "danger",
     },
     {
@@ -79,7 +43,6 @@ export const KIDS_QUIZ: Record<string, QuizQuestion[]> = {
       options: ["Doplávam ešte jedno kolo", "Hneď vyjdem z vody a idem do budovy", "Ľahnem si na lehátko"],
       correct: 1,
       why: "Voda vedie elektrinu, preto treba z vody okamžite von.",
-      icon: Waves,
       tone: "danger",
     },
     {
@@ -87,7 +50,6 @@ export const KIDS_QUIZ: Record<string, QuizQuestion[]> = {
       options: ["Zatvoriť okno", "Sprchovať sa", "Čítať knihu"],
       correct: 1,
       why: "Voda a potrubie vedú elektrinu, so sprchou počkaj po búrke.",
-      icon: ShowerHead,
       tone: "danger",
     },
     {
@@ -99,7 +61,6 @@ export const KIDS_QUIZ: Record<string, QuizQuestion[]> = {
       ],
       correct: 1,
       why: "Čupni si čo najnižšie s nohami pri sebe — nechceš byť najvyšší bod, ale ani sa dotýkať zeme celým telom.",
-      icon: AlertTriangle,
       tone: "safe",
     },
     {
@@ -107,7 +68,6 @@ export const KIDS_QUIZ: Record<string, QuizQuestion[]> = {
       options: ["Kovovú tyč alebo dáždnik", "Vreckovku", "Plyšovú hračku"],
       correct: 0,
       why: "Vysoké kovové veci priťahujú blesk. Odlož ich a schovaj sa.",
-      icon: Umbrella,
       tone: "danger",
     },
     {
@@ -115,7 +75,6 @@ export const KIDS_QUIZ: Record<string, QuizQuestion[]> = {
       options: ["9 kilometrov", "3 kilometre", "90 metrov"],
       correct: 1,
       why: "Sekundy vydelíš tromi: 9 : 3 = 3 kilometre. Búrka je blízko, hneď choď dnu.",
-      icon: Lightbulb,
       tone: "info",
     },
     {
@@ -123,7 +82,6 @@ export const KIDS_QUIZ: Record<string, QuizQuestion[]> = {
       options: ["Hneď, keď prestane pršať", "Asi 30 minút po poslednom hrome", "Keď zbadám dúhu"],
       correct: 1,
       why: "Blesk môže udrieť aj z odchádzajúceho mraku. Počkaj približne pol hodiny po poslednom hrmení.",
-      icon: CloudSun,
       tone: "safe",
     },
     {
@@ -131,7 +89,6 @@ export const KIDS_QUIZ: Record<string, QuizQuestion[]> = {
       options: ["Že mu podržím telefón", "Že to nie je bezpečné a nech ostane v izbe", "Že nech ide, ale rýchlo"],
       correct: 1,
       why: "Na balkóne si nechránený. Blesky si odfoť radšej z okna, alebo si ich pozri na mape bleskov.",
-      icon: Home,
       tone: "safe",
     },
   ],
@@ -141,7 +98,6 @@ export const KIDS_QUIZ: Record<string, QuizQuestion[]> = {
       options: ["Z vaty", "Z maličkých kvapôčok vody a ľadu", "Z dymu"],
       correct: 1,
       why: "Mrak tvoria drobné kvapôčky vody a kryštáliky ľadu.",
-      icon: Cloud,
       tone: "info",
     },
     {
@@ -149,7 +105,6 @@ export const KIDS_QUIZ: Record<string, QuizQuestion[]> = {
       options: ["Vyparí sa zo zeme a z riek", "Prinesú ju vtáky", "Vyrobí ju vietor"],
       correct: 0,
       why: "Slnko odparí vodu, tá stúpa hore a vytvorí mrak.",
-      icon: Droplets,
       tone: "info",
     },
     {
@@ -157,7 +112,6 @@ export const KIDS_QUIZ: Record<string, QuizQuestion[]> = {
       options: ["Jemné mrholenie celý deň", "Veľmi veľa vody za krátky čas", "Dážď v zime"],
       correct: 1,
       why: "Prívalový dážď spadne rýchlo a voda sa nestihne vsiaknuť — vtedy vznikajú záplavy.",
-      icon: CloudRain,
       tone: "info",
     },
     {
@@ -165,7 +119,6 @@ export const KIDS_QUIZ: Record<string, QuizQuestion[]> = {
       options: ["Prejdem rýchlo cez vodu", "Nájdem inú cestu", "Skúsim, aká je hlboká"],
       correct: 1,
       why: "Pod vodou môže byť otvorený kanál alebo hlboká jama. Nikdy do nej nevstupuj.",
-      icon: TrafficCone,
       tone: "danger",
     },
     {
@@ -173,7 +126,6 @@ export const KIDS_QUIZ: Record<string, QuizQuestion[]> = {
       options: ["Pustím do neho papierovú loďku", "Odídem ďalej od brehu", "Prebrodím sa na druhú stranu"],
       correct: 1,
       why: "Rozvodnený potok má silný prúd a podmytý breh. Drž sa ďaleko.",
-      icon: Waves,
       tone: "danger",
     },
     {
@@ -181,7 +133,6 @@ export const KIDS_QUIZ: Record<string, QuizQuestion[]> = {
       options: ["Lebo je tam smrad", "Lebo voda ťa môže strhnúť dovnútra", "Lebo je tam veľa listov"],
       correct: 1,
       why: "Do kanála sa valí veľa vody. Mreža môže chýbať a prúd je silnejší, ako vyzerá.",
-      icon: AlertTriangle,
       tone: "danger",
     },
     {
@@ -189,7 +140,6 @@ export const KIDS_QUIZ: Record<string, QuizQuestion[]> = {
       options: ["Idem to vytrieť sám", "Hneď to poviem dospelému", "Zapnem tam svetlo a pozriem sa"],
       correct: 1,
       why: "Do zatopenej pivnice nechoď — voda a elektrina sú spolu veľmi nebezpečné. Zavolaj dospelého.",
-      icon: Home,
       tone: "safe",
     },
     {
@@ -197,7 +147,6 @@ export const KIDS_QUIZ: Record<string, QuizQuestion[]> = {
       options: ["Pršiplášť a topánky, ktoré nepremoknú", "Sandále", "Iba tričko, veď rýchlo uschne"],
       correct: 0,
       why: "V mokrom oblečení rýchlo prechladneš. Pršiplášť je lepší ako dáždnik, keď fúka.",
-      icon: Shirt,
       tone: "safe",
     },
     {
@@ -209,7 +158,6 @@ export const KIDS_QUIZ: Record<string, QuizQuestion[]> = {
       ],
       correct: 1,
       why: "Mokrá cesta kĺže a v daždi ťa vodiči zle vidia. Bezpečnejšie je počkať.",
-      icon: Bike,
       tone: "safe",
     },
     {
@@ -217,7 +165,6 @@ export const KIDS_QUIZ: Record<string, QuizQuestion[]> = {
       options: ["Zmizne navždy", "Do riek, morí a späť do mrakov", "Vypije ju slnko"],
       correct: 1,
       why: "Voda chodí dokola — to je kolobeh vody. Je to stále tá istá voda ako pred miliónmi rokov.",
-      icon: GlassWater,
       tone: "info",
     },
   ],
@@ -227,7 +174,6 @@ export const KIDS_QUIZ: Record<string, QuizQuestion[]> = {
       options: ["Vzduch, ktorý sa presúva", "Dych oblakov", "Studená voda vo vzduchu"],
       correct: 0,
       why: "Vietor je jednoducho vzduch v pohybe.",
-      icon: Wind,
       tone: "info",
     },
     {
@@ -235,7 +181,6 @@ export const KIDS_QUIZ: Record<string, QuizQuestion[]> = {
       options: ["Náraz vetra", "Prehánka", "Fujavica"],
       correct: 0,
       why: "Krátke zosilnenie vetra sa volá náraz vetra.",
-      icon: Wind,
       tone: "info",
     },
     {
@@ -243,7 +188,6 @@ export const KIDS_QUIZ: Record<string, QuizQuestion[]> = {
       options: ["Skratkou cez park", "Po chodníku ďalej od stromov", "Popri lešení"],
       correct: 1,
       why: "Stromy, konáre a lešenie sú pri silnom vetre najnebezpečnejšie.",
-      icon: Footprints,
       tone: "danger",
     },
     {
@@ -251,7 +195,6 @@ export const KIDS_QUIZ: Record<string, QuizQuestion[]> = {
       options: ["Odhodím ho palicou", "Nedotknem sa ho a poviem to dospelému", "Preskočím ho"],
       correct: 1,
       why: "Spadnutý drôt môže byť pod prúdom. Drž sa ďaleko a zavolaj pomoc.",
-      icon: Zap,
       tone: "danger",
     },
     {
@@ -259,7 +202,6 @@ export const KIDS_QUIZ: Record<string, QuizQuestion[]> = {
       options: ["V izbe", "Pod veľkou reklamnou tabuľou", "V telocvični"],
       correct: 1,
       why: "Tabule, plechy a strešné škridly vietor odtrhne a padajú dole.",
-      icon: Building2,
       tone: "danger",
     },
     {
@@ -271,7 +213,6 @@ export const KIDS_QUIZ: Record<string, QuizQuestion[]> = {
       ],
       correct: 1,
       why: "Všetko ľahké sa vo vetre zmení na lietajúci predmet. Treba to upratať dnu.",
-      icon: Home,
       tone: "safe",
     },
     {
@@ -279,7 +220,6 @@ export const KIDS_QUIZ: Record<string, QuizQuestion[]> = {
       options: ["Lebo je to nudné", "Lebo šnúrka môže viesť prúd a je to smrteľné", "Lebo šarkan zle lieta"],
       correct: 1,
       why: "Mokrá šnúrka vedie elektrinu. Šarkan púšťaj na voľnej lúke ďaleko od drôtov.",
-      icon: AlertTriangle,
       tone: "danger",
     },
     {
@@ -287,7 +227,6 @@ export const KIDS_QUIZ: Record<string, QuizQuestion[]> = {
       options: ["Ísť, ale rýchlo", "Výlet odložiť na iný deň", "Ísť a schovať sa pod veľký smrek"],
       correct: 1,
       why: "V lese padajú konáre a celé stromy. Pri víchrici do lesa nechoď.",
-      icon: Mountain,
       tone: "safe",
     },
     {
@@ -295,7 +234,6 @@ export const KIDS_QUIZ: Record<string, QuizQuestion[]> = {
       options: ["Pomaly, pevne a stredom chodníka", "Bežím a skáčem", "Držím sa plota"],
       correct: 0,
       why: "Náraz vetra ťa môže zhodiť. Choď pokojne a ďalej od plotov, striech a stromov.",
-      icon: Backpack,
       tone: "safe",
     },
     {
@@ -303,7 +241,6 @@ export const KIDS_QUIZ: Record<string, QuizQuestion[]> = {
       options: ["Nič zvláštne", "Lámať stromy a odtrhnúť strechu", "Len zafúkať do okna"],
       correct: 1,
       why: "Nad 90 km/h už vietor láme stromy a poškodzuje strechy. Vtedy patríš dnu.",
-      icon: TreePine,
       tone: "info",
     },
   ],
@@ -313,7 +250,6 @@ export const KIDS_QUIZ: Record<string, QuizQuestion[]> = {
       options: ["Kúsky ľadu z búrkového mraku", "Zmrznutý sneh z ulice", "Kamienky, ktoré zdvihol vietor"],
       correct: 0,
       why: "Krúpy vznikajú v búrkovom mraku, kde kvapka postupne primŕza do ľadovej guľky.",
-      icon: CloudHail,
       tone: "info",
     },
     {
@@ -325,7 +261,6 @@ export const KIDS_QUIZ: Record<string, QuizQuestion[]> = {
       ],
       correct: 0,
       why: "Každé kolečko v mraku pridá jednu vrstvu ľadu.",
-      icon: Snowflake,
       tone: "info",
     },
     {
@@ -333,7 +268,6 @@ export const KIDS_QUIZ: Record<string, QuizQuestion[]> = {
       options: ["Zbieram ich do vrecka", "Bežím do budovy a chránim si hlavu", "Fotím ich"],
       correct: 1,
       why: "Krúpy padajú veľmi rýchlo a bolí to. Hlava je najdôležitejšia — chráň si ju a bež do úkrytu.",
-      icon: Backpack,
       tone: "safe",
     },
     {
@@ -341,7 +275,6 @@ export const KIDS_QUIZ: Record<string, QuizQuestion[]> = {
       options: ["Pod sklenený prístrešok", "Do školy", "Do auta"],
       correct: 0,
       why: "Sklo a plastové prístrešky krúpy rozbijú a črepiny padajú dole.",
-      icon: AlertTriangle,
       tone: "danger",
     },
     {
@@ -349,7 +282,6 @@ export const KIDS_QUIZ: Record<string, QuizQuestion[]> = {
       options: ["Prilepím si nos na sklo", "Odstúpim od okna a zatiahnem roletu", "Otvorím okno a chytím jednu"],
       correct: 1,
       why: "Veľké krúpy dokážu sklo rozbiť. Od okien treba odstúpiť.",
-      icon: Home,
       tone: "safe",
     },
     {
@@ -357,7 +289,6 @@ export const KIDS_QUIZ: Record<string, QuizQuestion[]> = {
       options: ["Na jasnej oblohe", "Na tmavom búrkovom mraku a hrmení", "Na hmle"],
       correct: 1,
       why: "Krúpy padajú iba z búrkových mrakov — tie sú tmavé, vysoké a hrmí z nich.",
-      icon: Cloud,
       tone: "info",
     },
     {
@@ -365,7 +296,6 @@ export const KIDS_QUIZ: Record<string, QuizQuestion[]> = {
       options: ["Na klzkú zem", "Na nič, ľad nekĺže", "Na to, aby som sa neopálil"],
       correct: 0,
       why: "Vrstva krúp kĺže ako v zime — ľahko sa pošmykneš.",
-      icon: Footprints,
       tone: "safe",
     },
     {
@@ -377,7 +307,6 @@ export const KIDS_QUIZ: Record<string, QuizQuestion[]> = {
       ],
       correct: 0,
       why: "Auto je dobrý úkryt. Vodič zastaví, kým nie je vidieť, a von sa nechodí.",
-      icon: Car,
       tone: "safe",
     },
     {
@@ -385,7 +314,6 @@ export const KIDS_QUIZ: Record<string, QuizQuestion[]> = {
       options: ["Ako makové zrnko", "Ako pomaranč", "Ako futbalová lopta u nás bežne"],
       correct: 1,
       why: "Najväčšie krúpy na svete mali veľkosť pomaranča. Aj krúpa ako orech dokáže ublížiť.",
-      icon: Lightbulb,
       tone: "info",
     },
     {
@@ -393,7 +321,6 @@ export const KIDS_QUIZ: Record<string, QuizQuestion[]> = {
       options: ["Pôjdem, je to zábava", "Počkáme, kým prestanú padať", "Pôjdem, ale bez čiapky"],
       correct: 1,
       why: "Kým padajú, si vonku v nebezpečenstve. Pozbierať ich môžeš potom.",
-      icon: CloudHail,
       tone: "safe",
     },
   ],
@@ -407,7 +334,6 @@ export const KIDS_QUIZ: Record<string, QuizQuestion[]> = {
       ],
       correct: 0,
       why: "Vo výške pri mraze sa para mení priamo na ľadové kryštáliky — z nich je vločka.",
-      icon: Snowflake,
       tone: "info",
     },
     {
@@ -415,7 +341,6 @@ export const KIDS_QUIZ: Record<string, QuizQuestion[]> = {
       options: ["Aby sme boli hrubší", "Medzi vrstvami je vzduch, ktorý hreje", "Aby sme sa ťažšie hýbali"],
       correct: 1,
       why: "Vzduch medzi vrstvami je najlepšia deka. Tri tenké vrstvy hrejú lepšie ako jedna hrubá.",
-      icon: Shirt,
       tone: "info",
     },
     {
@@ -423,7 +348,6 @@ export const KIDS_QUIZ: Record<string, QuizQuestion[]> = {
       options: ["Pôjdem tiež", "Nevkročím na ľad a poviem to dospelému", "Vyskúšam, či ľad drží"],
       correct: 1,
       why: "Nikdy nevieš, kde je ľad tenký. Na zamrznutú vodu sa nikdy nechodí.",
-      icon: AlertTriangle,
       tone: "danger",
     },
     {
@@ -431,7 +355,6 @@ export const KIDS_QUIZ: Record<string, QuizQuestion[]> = {
       options: ["Môže spadnúť sneh a cencúle", "Lebo je tam tma", "Lebo tam býva pes"],
       correct: 0,
       why: "Ťažký sneh a ľadové cencúle padajú zo strechy bez varovania. Choď ďalej od budovy.",
-      icon: Building2,
       tone: "danger",
     },
     {
@@ -443,7 +366,6 @@ export const KIDS_QUIZ: Record<string, QuizQuestion[]> = {
       ],
       correct: 0,
       why: "Bledá koža a strata citu sú signál: hneď do tepla a povedať to dospelému.",
-      icon: Thermometer,
       tone: "safe",
     },
     {
@@ -451,7 +373,6 @@ export const KIDS_QUIZ: Record<string, QuizQuestion[]> = {
       options: ["Na kopci pri ceste", "Na kopci ďaleko od cesty a stromov", "V zákrute cesty"],
       correct: 1,
       why: "Sánky sa nedajú zabrzdiť. Vyber si svah, ktorý nekončí na ceste ani pri strome.",
-      icon: Mountain,
       tone: "safe",
     },
     {
@@ -459,7 +380,6 @@ export const KIDS_QUIZ: Record<string, QuizQuestion[]> = {
       options: ["Tenká vrstva ľadu na chodníku a ceste", "Sneh na streche", "Hustá hmla"],
       correct: 0,
       why: "Poľadovica je priehľadná a takmer ju nevidno — chodí sa krátkymi krokmi a opatrne.",
-      icon: TrafficCone,
       tone: "info",
     },
     {
@@ -467,7 +387,6 @@ export const KIDS_QUIZ: Record<string, QuizQuestion[]> = {
       options: ["Čiapku, rukavice a nepremokavé topánky", "Slnečník", "Sandále"],
       correct: 0,
       why: "Najviac tepla stráca nechránená hlava a ruky.",
-      icon: Shirt,
       tone: "safe",
     },
     {
@@ -475,7 +394,6 @@ export const KIDS_QUIZ: Record<string, QuizQuestion[]> = {
       options: ["Tmavá bunda", "Reflexné prvky alebo svetielko", "Kapucňa cez oči"],
       correct: 1,
       why: "S reflexnými prvkami ťa vodič uvidí niekoľkokrát skôr.",
-      icon: Flashlight,
       tone: "safe",
     },
     {
@@ -483,7 +401,6 @@ export const KIDS_QUIZ: Record<string, QuizQuestion[]> = {
       options: ["Všetky sú rovnaké", "Žiadne dve nie sú úplne rovnaké", "Rovnaké sú tie z jedného mraku"],
       correct: 1,
       why: "Každá vločka rástla inou cestou cez mrak, preto má vlastný tvar.",
-      icon: Lightbulb,
       tone: "info",
     },
   ],
@@ -497,7 +414,6 @@ export const KIDS_QUIZ: Record<string, QuizQuestion[]> = {
       ],
       correct: 0,
       why: "V lete sú lúče strmšie a deň dlhší, tak sa zem viac zohreje.",
-      icon: Sun,
       tone: "info",
     },
     {
@@ -505,7 +421,6 @@ export const KIDS_QUIZ: Record<string, QuizQuestion[]> = {
       options: ["Piť vodu po celý deň", "Piť sladenú kolu", "Nepiť, aby sa nechcelo na WC"],
       correct: 0,
       why: "Telo sa chladí potením a vodu treba dopĺňať skôr, než dostaneš smäd.",
-      icon: GlassWater,
       tone: "safe",
     },
     {
@@ -513,7 +428,6 @@ export const KIDS_QUIZ: Record<string, QuizQuestion[]> = {
       options: ["Ráno o 8:00", "Medzi 11:00 a 15:00", "Večer o 19:00"],
       correct: 1,
       why: "Cez obed sa radšej hraj v tieni — vtedy sa spáliš najrýchlejšie.",
-      icon: Thermometer,
       tone: "info",
     },
     {
@@ -521,7 +435,6 @@ export const KIDS_QUIZ: Record<string, QuizQuestion[]> = {
       options: ["Krém s ochranným faktorom, čiapka a tričko", "Iba voda", "Nič, opálenie je zdravé"],
       correct: 0,
       why: "Spálenie je popálenina od slnka. Krém, čiapka a tieň sú najlepšia ochrana.",
-      icon: Shirt,
       tone: "safe",
     },
     {
@@ -529,7 +442,6 @@ export const KIDS_QUIZ: Record<string, QuizQuestion[]> = {
       options: ["Príjemne chladno", "Aj cez 50 °C a je to životu nebezpečné", "Rovnako ako vonku"],
       correct: 1,
       why: "V aute sa vzduch zohreje veľmi rýchlo. Nikdy tam nezostávaj — ani so psom.",
-      icon: Car,
       tone: "danger",
     },
     {
@@ -541,7 +453,6 @@ export const KIDS_QUIZ: Record<string, QuizQuestion[]> = {
       ],
       correct: 0,
       why: "Toto sú príznaky prehriatia. Tieň, voda a dospelý — hneď.",
-      icon: AlertTriangle,
       tone: "danger",
     },
     {
@@ -549,7 +460,6 @@ export const KIDS_QUIZ: Record<string, QuizQuestion[]> = {
       options: ["Je hlboko a nikto nie je", "Je dospelý a je to povolené miesto", "Je najsilnejší prúd"],
       correct: 1,
       why: "Do neznámej vody sa neskáče a nikdy sa nekúpeš sám.",
-      icon: Waves,
       tone: "safe",
     },
     {
@@ -561,7 +471,6 @@ export const KIDS_QUIZ: Record<string, QuizQuestion[]> = {
       ],
       correct: 0,
       why: "Vetrá sa ráno a večer, cez deň sa horúčava zaclonením drží vonku.",
-      icon: Home,
       tone: "safe",
     },
     {
@@ -569,7 +478,6 @@ export const KIDS_QUIZ: Record<string, QuizQuestion[]> = {
       options: ["Malé deti a starí ľudia", "Iba športovci", "Nikto"],
       correct: 0,
       why: "Ich telo sa chladí ťažšie. Skontroluj babku či susedu, či majú vodu.",
-      icon: Phone,
       tone: "info",
     },
     {
@@ -577,7 +485,6 @@ export const KIDS_QUIZ: Record<string, QuizQuestion[]> = {
       options: ["Betón a asfalt sa zohrejú a dlho hrejú", "Lebo je tam viac ľudí", "Lebo tam svieti iné slnko"],
       correct: 0,
       why: "Mesto je tepelný ostrov — tvrdé povrchy sálajú teplo ešte aj v noci.",
-      icon: Building2,
       tone: "info",
     },
   ],
@@ -587,7 +494,6 @@ export const KIDS_QUIZ: Record<string, QuizQuestion[]> = {
       options: ["Mrak, ktorý leží pri zemi", "Dym z komínov", "Prach vo vzduchu"],
       correct: 0,
       why: "Hmla je vlastne mrak z drobných kvapôčok, len je priamo pri zemi.",
-      icon: CloudFog,
       tone: "info",
     },
     {
@@ -595,7 +501,6 @@ export const KIDS_QUIZ: Record<string, QuizQuestion[]> = {
       options: ["Za pokojnej chladnej noci a nad ránom", "Napoludnie v horúčave", "Počas víchrice"],
       correct: 0,
       why: "V noci sa vzduch pri zemi ochladí a para sa zmení na kvapôčky.",
-      icon: Timer,
       tone: "info",
     },
     {
@@ -603,7 +508,6 @@ export const KIDS_QUIZ: Record<string, QuizQuestion[]> = {
       options: ["Vidia rovnako dobre", "Vidia oveľa neskôr", "Vidia lepšie"],
       correct: 1,
       why: "V hustej hmle vodič vidí len pár desiatok metrov. Preto sa oblečieš svetlo a s reflexnými prvkami.",
-      icon: Eye,
       tone: "danger",
     },
     {
@@ -615,7 +519,6 @@ export const KIDS_QUIZ: Record<string, QuizQuestion[]> = {
       ],
       correct: 0,
       why: "V hmle vždy použi priechod, zastav sa a počúvaj aj ušami.",
-      icon: TrafficCone,
       tone: "safe",
     },
     {
@@ -623,7 +526,6 @@ export const KIDS_QUIZ: Record<string, QuizQuestion[]> = {
       options: ["Reflexné prvky a svetlé oblečenie", "Čierna mikina", "Slnečné okuliare"],
       correct: 0,
       why: "Reflexné pásiky odrážajú svetlá áut a vodič ťa uvidí oveľa skôr.",
-      icon: Flashlight,
       tone: "safe",
     },
     {
@@ -631,7 +533,6 @@ export const KIDS_QUIZ: Record<string, QuizQuestion[]> = {
       options: ["Zapnem svetlá a idem pomaly", "Idem bez svetiel, veď je deň", "Idem stredom cesty"],
       correct: 0,
       why: "Svetlá a pomalá jazda sú v hmle povinnosť aj cez deň.",
-      icon: Bike,
       tone: "safe",
     },
     {
@@ -639,7 +540,6 @@ export const KIDS_QUIZ: Record<string, QuizQuestion[]> = {
       options: ["Vlhký vzduch odoberá telu teplo rýchlejšie", "Lebo hmla je zo snehu", "Lebo je noc"],
       correct: 0,
       why: "Vo vlhku prechladneš rýchlejšie — obleč si vetrovku.",
-      icon: Thermometer,
       tone: "info",
     },
     {
@@ -651,7 +551,6 @@ export const KIDS_QUIZ: Record<string, QuizQuestion[]> = {
       ],
       correct: 0,
       why: "V hmle sa v horách ľahko stratíš. Drž sa skupiny a značeného chodníka.",
-      icon: Mountain,
       tone: "danger",
     },
     {
@@ -659,7 +558,6 @@ export const KIDS_QUIZ: Record<string, QuizQuestion[]> = {
       options: ["V dolinách a pri riekach", "Na vrcholkoch kopcov vždy", "V púšti"],
       correct: 0,
       why: "Do dolín steká studený vzduch a pri riekach je vlhko — ideálne pre hmlu.",
-      icon: Waves,
       tone: "info",
     },
     {
@@ -667,11 +565,21 @@ export const KIDS_QUIZ: Record<string, QuizQuestion[]> = {
       options: ["Keď slnko zohreje vzduch", "Keď zapadne slnko", "Nikdy"],
       correct: 0,
       why: "Slnko vzduch ohreje, kvapôčky sa vyparia a hmla zmizne.",
-      icon: Sun,
       tone: "info",
     },
   ],
 };
+
+export const KIDS_QUIZ: Record<string, QuizQuestion[]> = Object.fromEntries(
+  Object.entries(KIDS_QUIZ_DATA).map(([slug, questions]) => [
+    slug,
+    questions.map((question, index) => ({
+      ...question,
+      image: KIDS_QUIZ_IMAGES[slug]?.[index] ?? "",
+      imageAlt: `Obrázková ilustrácia k otázke: ${question.q}`,
+    })),
+  ]),
+);
 
 export function getQuiz(slug: string): QuizQuestion[] {
   return KIDS_QUIZ[slug] ?? [];
