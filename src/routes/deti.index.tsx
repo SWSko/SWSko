@@ -88,16 +88,26 @@ function KidsHome() {
                 key={t.slug}
                 to="/deti/$tema"
                 params={{ tema: t.slug }}
-                className="group rounded-2xl border border-border bg-card p-5 transition hover:border-primary hover:shadow-lg"
+                className="group overflow-hidden rounded-2xl border border-border bg-card transition hover:border-primary hover:shadow-lg"
               >
-                <span className="inline-flex h-12 w-12 items-center justify-center rounded-2xl bg-primary/15 text-primary">
-                  <Icon className="h-6 w-6" />
-                </span>
-                <h3 className="mt-4 text-xl font-bold text-foreground group-hover:text-primary">
-                  {t.title}
-                </h3>
-                <p className="mt-1 text-sm font-medium text-primary/80">{t.short}</p>
-                <p className="mt-2 text-base text-muted-foreground">{t.lead}</p>
+                <img
+                  src={KIDS_IMAGES[t.slug]}
+                  alt={`Ilustrácia — ${t.title}`}
+                  loading="lazy"
+                  width={1024}
+                  height={576}
+                  className="h-40 w-full object-cover"
+                />
+                <div className="p-5">
+                  <span className="inline-flex h-12 w-12 items-center justify-center rounded-2xl bg-primary/15 text-primary">
+                    <Icon className="h-6 w-6" />
+                  </span>
+                  <h3 className="mt-4 text-xl font-bold text-foreground group-hover:text-primary">
+                    {t.title}
+                  </h3>
+                  <p className="mt-1 text-sm font-medium text-primary/80">{t.short}</p>
+                  <p className="mt-2 text-base text-muted-foreground">{t.lead}</p>
+                </div>
               </Link>
             );
           })}
