@@ -47,11 +47,12 @@ import { Route as EncyklopediaSlugRouteImport } from './routes/encyklopedia.$slu
 import { Route as DiskusiaSlugRouteImport } from './routes/diskusia.$slug'
 import { Route as DetiPreUcitelkyRouteImport } from './routes/deti.pre-ucitelky'
 import { Route as DetiKvizRouteImport } from './routes/deti.kviz'
-import { Route as DetiTemaRouteImport } from './routes/deti.$tema'
 import { Route as AktualitySlugRouteImport } from './routes/aktuality.$slug'
 import { Route as AuthenticatedProfilRouteImport } from './routes/_authenticated/profil'
 import { Route as AuthenticatedAdminRouteImport } from './routes/_authenticated/admin'
+import { Route as DetiTemaIndexRouteImport } from './routes/deti.$tema.index'
 import { Route as AuthenticatedAdminIndexRouteImport } from './routes/_authenticated/admin.index'
+import { Route as DetiTemaKvizRouteImport } from './routes/deti.$tema.kviz'
 import { Route as ApiPublicVersionRouteImport } from './routes/api/public/version'
 import { Route as ApiPublicMigrateUsersRouteImport } from './routes/api/public/migrate-users'
 import { Route as ApiPublicLegacyLoginRouteImport } from './routes/api/public/legacy-login'
@@ -275,11 +276,6 @@ const DetiKvizRoute = DetiKvizRouteImport.update({
   path: '/kviz',
   getParentRoute: () => DetiRoute,
 } as any)
-const DetiTemaRoute = DetiTemaRouteImport.update({
-  id: '/$tema',
-  path: '/$tema',
-  getParentRoute: () => DetiRoute,
-} as any)
 const AktualitySlugRoute = AktualitySlugRouteImport.update({
   id: '/$slug',
   path: '/$slug',
@@ -295,10 +291,20 @@ const AuthenticatedAdminRoute = AuthenticatedAdminRouteImport.update({
   path: '/admin',
   getParentRoute: () => AuthenticatedRouteRoute,
 } as any)
+const DetiTemaIndexRoute = DetiTemaIndexRouteImport.update({
+  id: '/$tema/',
+  path: '/$tema/',
+  getParentRoute: () => DetiRoute,
+} as any)
 const AuthenticatedAdminIndexRoute = AuthenticatedAdminIndexRouteImport.update({
   id: '/',
   path: '/',
   getParentRoute: () => AuthenticatedAdminRoute,
+} as any)
+const DetiTemaKvizRoute = DetiTemaKvizRouteImport.update({
+  id: '/$tema/kviz',
+  path: '/$tema/kviz',
+  getParentRoute: () => DetiRoute,
 } as any)
 const ApiPublicVersionRoute = ApiPublicVersionRouteImport.update({
   id: '/api/public/version',
@@ -519,7 +525,6 @@ export interface FileRoutesByFullPath {
   '/admin': typeof AuthenticatedAdminRouteWithChildren
   '/profil': typeof AuthenticatedProfilRoute
   '/aktuality/$slug': typeof AktualitySlugRoute
-  '/deti/$tema': typeof DetiTemaRoute
   '/deti/kviz': typeof DetiKvizRoute
   '/deti/pre-ucitelky': typeof DetiPreUcitelkyRoute
   '/diskusia/$slug': typeof DiskusiaSlugRoute
@@ -541,7 +546,9 @@ export interface FileRoutesByFullPath {
   '/api/public/legacy-login': typeof ApiPublicLegacyLoginRoute
   '/api/public/migrate-users': typeof ApiPublicMigrateUsersRoute
   '/api/public/version': typeof ApiPublicVersionRoute
+  '/deti/$tema/kviz': typeof DetiTemaKvizRoute
   '/admin/': typeof AuthenticatedAdminIndexRoute
+  '/deti/$tema/': typeof DetiTemaIndexRoute
   '/admin/articles/$slug': typeof AuthenticatedAdminArticlesSlugRoute
   '/admin/encyklopedia/$slug': typeof AuthenticatedAdminEncyklopediaSlugRoute
   '/admin/predpovede/$id': typeof AuthenticatedAdminPredpovedeIdRoute
@@ -590,7 +597,6 @@ export interface FileRoutesByTo {
   '/zrazky': typeof ZrazkyRoute
   '/profil': typeof AuthenticatedProfilRoute
   '/aktuality/$slug': typeof AktualitySlugRoute
-  '/deti/$tema': typeof DetiTemaRoute
   '/deti/kviz': typeof DetiKvizRoute
   '/deti/pre-ucitelky': typeof DetiPreUcitelkyRoute
   '/diskusia/$slug': typeof DiskusiaSlugRoute
@@ -612,7 +618,9 @@ export interface FileRoutesByTo {
   '/api/public/legacy-login': typeof ApiPublicLegacyLoginRoute
   '/api/public/migrate-users': typeof ApiPublicMigrateUsersRoute
   '/api/public/version': typeof ApiPublicVersionRoute
+  '/deti/$tema/kviz': typeof DetiTemaKvizRoute
   '/admin': typeof AuthenticatedAdminIndexRoute
+  '/deti/$tema': typeof DetiTemaIndexRoute
   '/admin/articles/$slug': typeof AuthenticatedAdminArticlesSlugRoute
   '/admin/encyklopedia/$slug': typeof AuthenticatedAdminEncyklopediaSlugRoute
   '/admin/predpovede/$id': typeof AuthenticatedAdminPredpovedeIdRoute
@@ -669,7 +677,6 @@ export interface FileRoutesById {
   '/_authenticated/admin': typeof AuthenticatedAdminRouteWithChildren
   '/_authenticated/profil': typeof AuthenticatedProfilRoute
   '/aktuality/$slug': typeof AktualitySlugRoute
-  '/deti/$tema': typeof DetiTemaRoute
   '/deti/kviz': typeof DetiKvizRoute
   '/deti/pre-ucitelky': typeof DetiPreUcitelkyRoute
   '/diskusia/$slug': typeof DiskusiaSlugRoute
@@ -691,7 +698,9 @@ export interface FileRoutesById {
   '/api/public/legacy-login': typeof ApiPublicLegacyLoginRoute
   '/api/public/migrate-users': typeof ApiPublicMigrateUsersRoute
   '/api/public/version': typeof ApiPublicVersionRoute
+  '/deti/$tema/kviz': typeof DetiTemaKvizRoute
   '/_authenticated/admin/': typeof AuthenticatedAdminIndexRoute
+  '/deti/$tema/': typeof DetiTemaIndexRoute
   '/_authenticated/admin/articles/$slug': typeof AuthenticatedAdminArticlesSlugRoute
   '/_authenticated/admin/encyklopedia/$slug': typeof AuthenticatedAdminEncyklopediaSlugRoute
   '/_authenticated/admin/predpovede/$id': typeof AuthenticatedAdminPredpovedeIdRoute
@@ -748,7 +757,6 @@ export interface FileRouteTypes {
     | '/admin'
     | '/profil'
     | '/aktuality/$slug'
-    | '/deti/$tema'
     | '/deti/kviz'
     | '/deti/pre-ucitelky'
     | '/diskusia/$slug'
@@ -770,7 +778,9 @@ export interface FileRouteTypes {
     | '/api/public/legacy-login'
     | '/api/public/migrate-users'
     | '/api/public/version'
+    | '/deti/$tema/kviz'
     | '/admin/'
+    | '/deti/$tema/'
     | '/admin/articles/$slug'
     | '/admin/encyklopedia/$slug'
     | '/admin/predpovede/$id'
@@ -819,7 +829,6 @@ export interface FileRouteTypes {
     | '/zrazky'
     | '/profil'
     | '/aktuality/$slug'
-    | '/deti/$tema'
     | '/deti/kviz'
     | '/deti/pre-ucitelky'
     | '/diskusia/$slug'
@@ -841,7 +850,9 @@ export interface FileRouteTypes {
     | '/api/public/legacy-login'
     | '/api/public/migrate-users'
     | '/api/public/version'
+    | '/deti/$tema/kviz'
     | '/admin'
+    | '/deti/$tema'
     | '/admin/articles/$slug'
     | '/admin/encyklopedia/$slug'
     | '/admin/predpovede/$id'
@@ -897,7 +908,6 @@ export interface FileRouteTypes {
     | '/_authenticated/admin'
     | '/_authenticated/profil'
     | '/aktuality/$slug'
-    | '/deti/$tema'
     | '/deti/kviz'
     | '/deti/pre-ucitelky'
     | '/diskusia/$slug'
@@ -919,7 +929,9 @@ export interface FileRouteTypes {
     | '/api/public/legacy-login'
     | '/api/public/migrate-users'
     | '/api/public/version'
+    | '/deti/$tema/kviz'
     | '/_authenticated/admin/'
+    | '/deti/$tema/'
     | '/_authenticated/admin/articles/$slug'
     | '/_authenticated/admin/encyklopedia/$slug'
     | '/_authenticated/admin/predpovede/$id'
@@ -1264,13 +1276,6 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof DetiKvizRouteImport
       parentRoute: typeof DetiRoute
     }
-    '/deti/$tema': {
-      id: '/deti/$tema'
-      path: '/$tema'
-      fullPath: '/deti/$tema'
-      preLoaderRoute: typeof DetiTemaRouteImport
-      parentRoute: typeof DetiRoute
-    }
     '/aktuality/$slug': {
       id: '/aktuality/$slug'
       path: '/$slug'
@@ -1292,12 +1297,26 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AuthenticatedAdminRouteImport
       parentRoute: typeof AuthenticatedRouteRoute
     }
+    '/deti/$tema/': {
+      id: '/deti/$tema/'
+      path: '/$tema'
+      fullPath: '/deti/$tema/'
+      preLoaderRoute: typeof DetiTemaIndexRouteImport
+      parentRoute: typeof DetiRoute
+    }
     '/_authenticated/admin/': {
       id: '/_authenticated/admin/'
       path: '/'
       fullPath: '/admin/'
       preLoaderRoute: typeof AuthenticatedAdminIndexRouteImport
       parentRoute: typeof AuthenticatedAdminRoute
+    }
+    '/deti/$tema/kviz': {
+      id: '/deti/$tema/kviz'
+      path: '/$tema/kviz'
+      fullPath: '/deti/$tema/kviz'
+      preLoaderRoute: typeof DetiTemaKvizRouteImport
+      parentRoute: typeof DetiRoute
     }
     '/api/public/version': {
       id: '/api/public/version'
@@ -1602,17 +1621,19 @@ const AktualityRouteWithChildren = AktualityRoute._addFileChildren(
 )
 
 interface DetiRouteChildren {
-  DetiTemaRoute: typeof DetiTemaRoute
   DetiKvizRoute: typeof DetiKvizRoute
   DetiPreUcitelkyRoute: typeof DetiPreUcitelkyRoute
   DetiIndexRoute: typeof DetiIndexRoute
+  DetiTemaKvizRoute: typeof DetiTemaKvizRoute
+  DetiTemaIndexRoute: typeof DetiTemaIndexRoute
 }
 
 const DetiRouteChildren: DetiRouteChildren = {
-  DetiTemaRoute: DetiTemaRoute,
   DetiKvizRoute: DetiKvizRoute,
   DetiPreUcitelkyRoute: DetiPreUcitelkyRoute,
   DetiIndexRoute: DetiIndexRoute,
+  DetiTemaKvizRoute: DetiTemaKvizRoute,
+  DetiTemaIndexRoute: DetiTemaIndexRoute,
 }
 
 const DetiRouteWithChildren = DetiRoute._addFileChildren(DetiRouteChildren)

@@ -9,12 +9,6 @@ import {
   type LucideIcon,
 } from "lucide-react";
 
-export type QuizQuestion = {
-  q: string;
-  options: string[];
-  correct: number;
-  why: string;
-};
 
 export type KidsTopic = {
   slug: string;
@@ -34,7 +28,6 @@ export type KidsTopic = {
     discussion: string[];
     experiment: string;
   };
-  quiz: QuizQuestion[];
 };
 
 export const KIDS_TOPICS: KidsTopic[] = [
@@ -102,42 +95,6 @@ export const KIDS_TOPICS: KidsTopic[] = [
       experiment:
         "Odmeraj vzdialenosť búrky: pri najbližšej búrke (z okna!) počítajte sekundy od blesku po hrom a delte tromi — dostanete kilometre.",
     },
-    quiz: [
-      {
-        q: "Prečo počuješ hrom neskôr ako vidíš blesk?",
-        options: ["Lebo hrom je ďalej", "Lebo zvuk je pomalší ako svetlo", "Lebo hrom sa najprv nadýchne"],
-        correct: 1,
-        why: "Svetlo letí veľmi rýchlo, zvuk oveľa pomalšie — preto ho počuješ až po chvíli.",
-      },
-      {
-        q: "Kde sa počas búrky určite NEschováš?",
-        options: ["Pod osamelý strom", "V dome", "V aute so zatvorenými oknami"],
-        correct: 0,
-        why: "Do vysokého osamelého stromu udrie blesk najľahšie.",
-      },
-      {
-        q: "Si na kúpalisku a zahrmí. Čo urobíš?",
-        options: ["Doplávam ešte jedno kolo", "Hneď vyjdem z vody a idem do budovy", "Ľahnem si na lehátko"],
-        correct: 1,
-        why: "Voda vedie elektrinu, preto treba z vody okamžite von.",
-      },
-      {
-        q: "Čo doma počas búrky radšej nerob?",
-        options: ["Zatvoriť okno", "Sprchovať sa", "Čítať knihu"],
-        correct: 1,
-        why: "Voda a potrubie vedú elektrinu, so sprchou počkaj po búrke.",
-      },
-      {
-        q: "Ako vzniká búrkový mrak?",
-        options: [
-          "Teplý vzduch stúpa hore a vo výške sa mení na kvapky a ľad",
-          "Niekto ho nafúka",
-          "Vyfúkne ho vietor z hôr",
-        ],
-        correct: 0,
-        why: "Teplý vlhký vzduch stúpa, vo výške chladne a vzniká vysoký búrkový mrak.",
-      },
-    ],
   },
   {
     slug: "dazd",
@@ -190,32 +147,6 @@ export const KIDS_TOPICS: KidsTopic[] = [
       experiment:
         "Kolobeh v pohári: do pohára daj trochu teplej vody, prikry tanierikom s kockou ľadu a sleduj, ako sa zospodu tvoria kvapky — mini dážď.",
     },
-    quiz: [
-      {
-        q: "Z čoho je mrak?",
-        options: ["Z vaty", "Z maličkých kvapôčok vody a ľadu", "Z dymu"],
-        correct: 1,
-        why: "Mrak tvoria drobné kvapôčky vody a kryštáliky ľadu.",
-      },
-      {
-        q: "Prší veľmi silno a v podchode stojí voda. Čo urobíš?",
-        options: ["Prejdem rýchlo cez vodu", "Nájdem inú cestu", "Skúsim, aká je hlboká"],
-        correct: 1,
-        why: "Pod vodou môže byť otvorený kanál alebo hlboká jama. Nikdy do nej nevstupuj.",
-      },
-      {
-        q: "Odkiaľ sa voda dostane do mraku?",
-        options: ["Vyparí sa zo zeme a z riek", "Prinesú ju vtáky", "Vyrobí ju vietor"],
-        correct: 0,
-        why: "Slnko odparí vodu, tá stúpa hore a vytvorí mrak.",
-      },
-      {
-        q: "Prívalový dážď znamená…",
-        options: ["Jemné mrholenie celý deň", "Veľmi veľa vody za krátky čas", "Dážď v zime"],
-        correct: 1,
-        why: "Prívalový dážď spadne rýchlo a voda sa nestihne vsiaknuť — vtedy vznikajú záplavy.",
-      },
-    ],
   },
   {
     slug: "vietor",
@@ -269,32 +200,6 @@ export const KIDS_TOPICS: KidsTopic[] = [
       experiment:
         "Vyrobte veterník z papiera a skúšajte, kde na školskom dvore sa točí najrýchlejšie. Nakreslite si jednoduchú mapu vetra.",
     },
-    quiz: [
-      {
-        q: "Čo je vietor?",
-        options: ["Vzduch, ktorý sa presúva", "Dych oblakov", "Studená voda vo vzduchu"],
-        correct: 0,
-        why: "Vietor je jednoducho vzduch v pohybe.",
-      },
-      {
-        q: "Vonku je víchrica. Kadiaľ pôjdeš domov?",
-        options: ["Skratkou cez park", "Po chodníku ďalej od stromov", "Popri lešení"],
-        correct: 1,
-        why: "Stromy, konáre a lešenie sú pri silnom vetre najnebezpečnejšie.",
-      },
-      {
-        q: "Našiel si na zemi spadnutý elektrický drôt. Čo urobíš?",
-        options: ["Odhodím ho palicou", "Nedotknem sa ho a poviem to dospelému", "Preskočím ho"],
-        correct: 1,
-        why: "Spadnutý drôt môže byť pod prúdom. Drž sa ďaleko a zavolaj pomoc.",
-      },
-      {
-        q: "Ako sa volá krátke silné zafúkanie?",
-        options: ["Náraz vetra", "Prehánka", "Fujavica"],
-        correct: 0,
-        why: "Krátke zosilnenie vetra sa volá náraz vetra.",
-      },
-    ],
   },
   {
     slug: "krupy",
@@ -343,30 +248,6 @@ export const KIDS_TOPICS: KidsTopic[] = [
       experiment:
         "Ak nabudúce padajú krúpy, po skončení pozbierajte niekoľko kusov do pohára, odmerajte pravítkom a rozrežte jednu na polovicu — hľadajte vrstvy.",
     },
-    quiz: [
-      {
-        q: "Prečo majú krúpy vrstvy ako cibuľa?",
-        options: [
-          "Lebo sa v mraku vozia hore-dole a nabaľujú ľad",
-          "Lebo ich niekto natrel",
-          "Lebo sa zlepia z viacerých snehových vločiek",
-        ],
-        correct: 0,
-        why: "Každá vrstva vznikne pri jednom kolečku hore a dole v búrkovom mraku.",
-      },
-      {
-        q: "Padajú veľké krúpy a ty si vonku. Čo urobíš?",
-        options: ["Chránim si hlavu a bežím do budovy", "Ostanem stáť a natáčam video", "Skryjem sa pod sklenený prístrešok"],
-        correct: 0,
-        why: "Krúpy môžu poriadne udrieť. Chráň si hlavu a hľadaj pevný úkryt.",
-      },
-      {
-        q: "Z akého mraku padajú krúpy?",
-        options: ["Z búrkového", "Z hmly", "Z rannej oblačnosti"],
-        correct: 0,
-        why: "Krúpy vznikajú len vo veľkých búrkových mrakoch so silným prúdom vzduchu.",
-      },
-    ],
   },
   {
     slug: "sneh-mraz",
@@ -410,26 +291,6 @@ export const KIDS_TOPICS: KidsTopic[] = [
       experiment:
         "Chyť vločku na tmavý studený papier a pozri si ju cez lupu — spočítajte ramená (vždy ich je šesť).",
     },
-    quiz: [
-      {
-        q: "Koľko ramien má snehová vločka?",
-        options: ["Štyri", "Šesť", "Osem"],
-        correct: 1,
-        why: "Ľadové kryštáliky rastú vždy do šiestich ramien.",
-      },
-      {
-        q: "Čo je poľadovica?",
-        options: ["Hrubý sneh", "Tenký klzký ľad na zemi", "Hmla v zime"],
-        correct: 1,
-        why: "Dážď primrzne na studenú zem a vznikne veľmi klzká vrstvička ľadu.",
-      },
-      {
-        q: "Kamarát ťa volá na zamrznutý rybník. Čo urobíš?",
-        options: ["Pôjdem, keď pôjde prvý", "Nepôjdem a poviem to dospelému", "Skúsim, či ľad drží"],
-        correct: 1,
-        why: "Ľad na rybníku môže kdekoľvek prasknúť. Nikdy naň nechoď.",
-      },
-    ],
   },
   {
     slug: "horucava",
@@ -473,26 +334,6 @@ export const KIDS_TOPICS: KidsTopic[] = [
       experiment:
         "Polož teplomer na slnko na asfalt, na trávu a do tieňa. Po 10 minútach porovnajte hodnoty a nakreslite stĺpcový graf.",
     },
-    quiz: [
-      {
-        q: "Kedy býva vonku najteplejšie?",
-        options: ["Na obed o 12:00", "Popoludní okolo 15:00", "Ráno o 9:00"],
-        correct: 1,
-        why: "Zem sa najprv musí zohriať, preto vrchol teploty príde až popoludní.",
-      },
-      {
-        q: "Čo je najlepšie piť v horúčave?",
-        options: ["Vodu", "Sladkú kolu", "Energetický nápoj"],
-        correct: 0,
-        why: "Voda telu najlepšie doplní to, čo stratí potením.",
-      },
-      {
-        q: "Prečo nesmie nikto ostať v zaparkovanom aute na slnku?",
-        options: ["Lebo sa nudí", "Lebo sa vnútri rýchlo zohreje na nebezpečnú teplotu", "Lebo sa vybije batéria"],
-        correct: 1,
-        why: "Auto na slnku sa za pol hodinu zohreje aj na 60 °C.",
-      },
-    ],
   },
   {
     slug: "hmla",
@@ -530,26 +371,6 @@ export const KIDS_TOPICS: KidsTopic[] = [
       experiment:
         "Dýchni na studené okno alebo zrkadlo — para sa zrazí na kvapôčky. To isté sa deje pri vzniku hmly.",
     },
-    quiz: [
-      {
-        q: "Čo je hmla?",
-        options: ["Dym z komínov", "Mrak, ktorý leží na zemi", "Jemný dážď"],
-        correct: 1,
-        why: "Hmla je oblak z drobných kvapôčok vody priamo pri zemi.",
-      },
-      {
-        q: "Ideš ráno v hmle do školy. Čo je najdôležitejšie?",
-        options: ["Byť dobre viditeľný — svetlé oblečenie a reflexné prvky", "Ísť rýchlejšie", "Ísť skratkou cez cestu"],
-        correct: 0,
-        why: "V hmle je hlavné, aby ťa vodiči videli včas.",
-      },
-      {
-        q: "Kedy sa hmla najčastejšie rozplynie?",
-        options: ["Keď ju slnko cez deň zohreje", "Keď sa zotmie", "Keď zafúka od juhu ráno"],
-        correct: 0,
-        why: "Slnko vzduch zohreje a kvapôčky sa vyparia.",
-      },
-    ],
   },
 ];
 
