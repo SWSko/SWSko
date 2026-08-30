@@ -50,6 +50,11 @@ export const NAV: NavEntry[] = [
       { to: "/chat", label: "Živý chat", desc: "Komunikácia naživo, správy miznú po 24 h" },
       { to: "/diskusia", label: "Diskusia", desc: "Fórum používateľov" },
       { to: "/navod", label: "Návod", desc: "Ako web používať naplno" },
+      {
+        to: "/deti",
+        label: "Pre deti",
+        desc: "Počasie zrozumiteľne, kvíz a podklady pre školy",
+      },
     ],
   },
 ];

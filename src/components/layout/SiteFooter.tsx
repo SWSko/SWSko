@@ -75,6 +75,11 @@ export default function SiteFooter() {
                 Návod na použitie
               </Link>
             </li>
+            <li>
+              <Link to="/deti" className="hover:text-foreground">
+                Počasie pre deti
+              </Link>
+            </li>
           </ul>
         </div>
         <div>
