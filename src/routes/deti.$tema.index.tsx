@@ -174,11 +174,18 @@ function TopicPage() {
           </div>
         </section>
 
-        <section className="mt-10">
+        <section className="mt-10 rounded-3xl border border-primary/40 bg-primary/10 p-6 text-center">
           <h2 className="text-2xl font-bold text-foreground">Otestuj sa</h2>
-          <div className="mt-3">
-            <KidsQuiz questions={topic.quiz} title={`Kvíz — ${topic.title}`} />
-          </div>
+          <p className="mt-2 text-lg text-muted-foreground">
+            10 otázok k téme {topic.title} — hlavne o tom, ako sa správať bezpečne.
+          </p>
+          <Link
+            to="/deti/$tema/kviz"
+            params={{ tema: topic.slug }}
+            className="mt-4 inline-flex items-center gap-2 rounded-xl bg-primary px-6 py-3 text-lg font-bold text-primary-foreground transition hover:opacity-90"
+          >
+            Spustiť kvíz <ArrowRight className="h-5 w-5" />
+          </Link>
         </section>
 
         <div className="mt-8 flex flex-wrap gap-3">
