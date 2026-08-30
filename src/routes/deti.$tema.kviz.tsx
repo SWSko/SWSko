@@ -53,7 +53,7 @@ function TopicQuizPage() {
     <main className="min-h-screen bg-background px-4 py-8 sm:px-6 lg:px-8">
       <div className="mx-auto max-w-3xl">
         <Link
-          to="/deti/$tema/"
+          to="/deti/$tema"
           params={{ tema: slug }}
           className="text-sm font-semibold text-primary hover:underline"
         >
