@@ -1,7 +1,7 @@
 import { useMemo, useState } from "react";
 import { Check, RotateCcw, X } from "lucide-react";
 import { Button } from "@/components/ui/button";
-import type { QuizQuestion } from "@/lib/kids-content";
+import type { QuizQuestion } from "@/lib/kids-quiz";
 
 function shuffle<T>(arr: T[]): T[] {
   const a = [...arr];
@@ -95,6 +95,22 @@ export default function KidsQuiz({
           style={{ width: `${((index + (picked !== null ? 1 : 0)) / list.length) * 100}%` }}
         />
       </div>
+
+      {(() => {
+        const QIcon = current.icon;
+        const tone = current.tone ?? "info";
+        const toneClass =
+          tone === "danger"
+            ? "bg-destructive/10 text-destructive"
+            : tone === "safe"
+              ? "bg-success/10 text-success"
+              : "bg-primary/10 text-primary";
+        return (
+          <div className={`mb-4 flex h-28 items-center justify-center rounded-2xl ${toneClass}`}>
+            <QIcon className="h-16 w-16" strokeWidth={1.6} aria-hidden="true" />
+          </div>
+        );
+      })()}
 
       <p className="text-xl font-bold leading-snug text-foreground sm:text-2xl">{current.q}</p>
 
