@@ -67,7 +67,7 @@ function TopicQuizPage() {
         </p>
 
         <div className="mt-6">
-          <KidsQuiz questions={questions} title={`Kvíz — ${topic.title}`} />
+          <KidsQuiz key={slug} questions={questions} title={`Kvíz — ${topic.title}`} />
         </div>
 
         <div className="mt-8 flex flex-wrap gap-3">
