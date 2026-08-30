@@ -96,21 +96,17 @@ export default function KidsQuiz({
         />
       </div>
 
-      {(() => {
-        const QIcon = current.icon;
-        const tone = current.tone ?? "info";
-        const toneClass =
-          tone === "danger"
-            ? "bg-destructive/10 text-destructive"
-            : tone === "safe"
-              ? "bg-success/10 text-success"
-              : "bg-primary/10 text-primary";
-        return (
-          <div className={`mb-4 flex h-28 items-center justify-center rounded-2xl ${toneClass}`}>
-            <QIcon className="h-16 w-16" strokeWidth={1.6} aria-hidden="true" />
-          </div>
-        );
-      })()}
+      <div className="mb-5 aspect-[16/9] overflow-hidden rounded-2xl bg-muted">
+        <img
+          key={current.image}
+          src={current.image}
+          alt={current.imageAlt}
+          width={384}
+          height={384}
+          loading={index === 0 ? "eager" : "lazy"}
+          className="h-full w-full object-cover"
+        />
+      </div>
 
       <p className="text-xl font-bold leading-snug text-foreground sm:text-2xl">{current.q}</p>
 

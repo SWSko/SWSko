@@ -1,50 +1,17 @@
-import {
-  AlertTriangle,
-  Backpack,
-  Bike,
-  Building2,
-  Car,
-  Cloud,
-  CloudFog,
-  CloudHail,
-  CloudRain,
-  CloudSun,
-  Droplets,
-  Eye,
-  Flashlight,
-  Footprints,
-  GlassWater,
-  Home,
-  Lightbulb,
-  Mountain,
-  Phone,
-  Shirt,
-  ShowerHead,
-  Snowflake,
-  Sun,
-  Thermometer,
-  Timer,
-  TrafficCone,
-  TreePine,
-  Umbrella,
-  Waves,
-  Wind,
-  Zap,
-  type LucideIcon,
-} from "lucide-react";
+import { KIDS_QUIZ_IMAGES } from "@/lib/kids-quiz-images";
 
 export type QuizQuestion = {
   q: string;
   options: string[];
   correct: number;
   why: string;
-  /** Ilustrácia k otázke. */
-  icon: LucideIcon;
+  image: string;
+  imageAlt: string;
   /** Farebný nádych ilustrácie. */
   tone?: "safe" | "danger" | "info";
 };
 
-export const KIDS_QUIZ: Record<string, QuizQuestion[]> = {
+const KIDS_QUIZ_DATA: Record<string, Omit<QuizQuestion, "image" | "imageAlt">[]> = {
   burka: [
     {
       q: "Prečo počuješ hrom neskôr, ako vidíš blesk?",
@@ -672,6 +639,17 @@ export const KIDS_QUIZ: Record<string, QuizQuestion[]> = {
     },
   ],
 };
+
+export const KIDS_QUIZ: Record<string, QuizQuestion[]> = Object.fromEntries(
+  Object.entries(KIDS_QUIZ_DATA).map(([slug, questions]) => [
+    slug,
+    questions.map((question, index) => ({
+      ...question,
+      image: KIDS_QUIZ_IMAGES[slug]?.[index] ?? "",
+      imageAlt: `Obrázková ilustrácia k otázke: ${question.q}`,
+    })),
+  ]),
+);
 
 export function getQuiz(slug: string): QuizQuestion[] {
   return KIDS_QUIZ[slug] ?? [];
