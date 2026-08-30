@@ -2,6 +2,7 @@ import { createFileRoute, Link, notFound } from "@tanstack/react-router";
 import { ArrowRight, Check, Home, Lightbulb, TreePine, X } from "lucide-react";
 import KidsQuiz from "@/components/kids/KidsQuiz";
 import { KIDS_TOPICS, getTopic } from "@/lib/kids-content";
+import { KIDS_IMAGES } from "@/lib/kids-images";
 
 export const Route = createFileRoute("/deti/$tema")({
   loader: ({ params }) => {

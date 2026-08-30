@@ -1,6 +1,7 @@
 import { createFileRoute, Link } from "@tanstack/react-router";
 import { GraduationCap, HelpCircle, ShieldCheck, Sparkles } from "lucide-react";
 import { KIDS_TOPICS, SAFETY_BASICS } from "@/lib/kids-content";
+import { KIDS_IMAGES } from "@/lib/kids-images";
 
 export const Route = createFileRoute("/deti/")({
   head: () => ({
