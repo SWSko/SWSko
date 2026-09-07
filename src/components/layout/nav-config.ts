@@ -1,4 +1,4 @@
-import { CloudRain, Layers, MapPin, Radar, Wind, Zap, type LucideIcon } from "lucide-react";
+import { CloudRain, MapPin, Radar, Wind, Zap, type LucideIcon } from "lucide-react";
 
 export type NavItem = { to: string; label: string; desc: string };
 export type NavEntry =
