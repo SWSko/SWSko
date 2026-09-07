@@ -180,8 +180,8 @@ export default function HomeMyWeather() {
 
           <div className="mt-3 text-right">
             <Link
-              to="/okres/$okres"
-              params={{ okres: okresToSlug(data.okres) }}
+              to="/predpoved-okresy"
+              search={{ okres: data.okres }}
               className="text-xs font-semibold text-primary hover:underline"
             >
               Celý prehľad okresu {data.okres} →
