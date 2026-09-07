@@ -192,6 +192,7 @@ const JOB_LABEL: Record<string, string> = {
   "wind-poll": "Vietor",
   "precip-poll": "Zrážky",
   "heat-poll": "Vysoké teploty",
+  "frost-poll": "Mráz",
   "temp-extremes-poll": "Denné extrémy",
   "temp-extremes-backfill": "Dopĺňanie extrémov",
   "station-history-poll": "História staníc",
