@@ -1,5 +1,9 @@
 /** Verzia aplikácie – zvýš pri každom nasadení, ktoré chceš používateľom oznámiť. */
-export const APP_VERSION = "2026.08.12-1";
+export const APP_VERSION = "2026.09.07-1";
+
+/** Identifikátor buildu – mení sa automaticky pri každom nasadení. */
+export const BUILD_ID: string =
+  typeof __SWS_BUILD_ID__ === "string" ? __SWS_BUILD_ID__ : "dev";
 
 export type ChangelogEntry = {
   version: string;
