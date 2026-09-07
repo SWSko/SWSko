@@ -53,5 +53,9 @@ export default defineConfig({
   },
   vite: {
     plugins: [wranglerWasmSupport()],
+    define: {
+      // Jedinečné pri každom builde – slúži na detekciu novej verzie u používateľa.
+      __SWS_BUILD_ID__: JSON.stringify(Date.now().toString(36)),
+    },
   },
 });

@@ -1,6 +1,6 @@
 import { useCallback, useEffect, useRef, useState } from "react";
 import { RefreshCw, Sparkles, X } from "lucide-react";
-import { APP_VERSION, CHANGELOG, type ChangelogEntry } from "@/lib/changelog";
+import { APP_VERSION, BUILD_ID, CHANGELOG, type ChangelogEntry } from "@/lib/changelog";
 
 const POLL_MS = 5 * 60_000;
 const SEEN_KEY = "sws-seen-version";
@@ -33,8 +33,15 @@ export function UpdateChecker() {
     try {
       const res = await fetch("/api/public/version", { cache: "no-store" });
       if (!res.ok) return;
-      const data = (await res.json()) as { version: string; changelog: ChangelogEntry[] };
-      if (data.version && data.version !== APP_VERSION) {
+      const data = (await res.json()) as {
+        version: string;
+        buildId?: string;
+        changelog: ChangelogEntry[];
+      };
+      const outdated =
+        (!!data.buildId && data.buildId !== BUILD_ID) ||
+        (!!data.version && data.version !== APP_VERSION);
+      if (outdated) {
         setLatest(data);
         setDismissed(false);
       }

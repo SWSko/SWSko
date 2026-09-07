@@ -1,5 +1,9 @@
 /** Verzia aplikácie – zvýš pri každom nasadení, ktoré chceš používateľom oznámiť. */
-export const APP_VERSION = "2026.08.12-1";
+export const APP_VERSION = "2026.09.07-1";
+
+/** Identifikátor buildu – mení sa automaticky pri každom nasadení. */
+export const BUILD_ID: string =
+  typeof __SWS_BUILD_ID__ === "string" ? __SWS_BUILD_ID__ : "dev";
 
 export type ChangelogEntry = {
   version: string;
@@ -9,6 +13,17 @@ export type ChangelogEntry = {
 
 /** Novinky zobrazované v paneli aktualizácie (najnovšie hore). */
 export const CHANGELOG: ChangelogEntry[] = [
+  {
+    version: "2026.09.07-1",
+    date: "7. 9. 2026",
+    items: [
+      "Nové hlásenie „Mráz“ vrátane automatického vyznačenia pri teplote pod 0 °C.",
+      "Prehľad okresov: presnejšie nárazy vetra a teploty z najbližšej stanice.",
+      "Denné rekordy počítame z reálnych meraní, blesky len pre územie Slovenska.",
+      "Vzdelávacia sekcia pre deti s teóriou, kvízmi a ilustráciami.",
+      "Upratané ovládanie máp na mobile a menšia úvodná sekcia.",
+    ],
+  },
   {
     version: "2026.08.12-1",
     date: "12. 8. 2026",
