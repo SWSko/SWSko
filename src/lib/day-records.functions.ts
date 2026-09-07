@@ -4,6 +4,10 @@ import { cached } from "@/lib/server-cache";
 import { createServerSupabaseClient } from "@/lib/supabase-helpers";
 import { isExcludedFromTemp } from "@/lib/shmu-stations";
 
+/** Hranica SR + tesné okolie (~35 km) – rovnako ako na mape bleskov. */
+const SK_BOUNDS = { minLat: 47.73, maxLat: 49.61, minLon: 16.83, maxLon: 22.57 };
+const SK_MARGIN = 0.35;
+
 export type DayRecords = {
   day: string;
   maxTemp: { name: string; value: number; time: string | null } | null;
