@@ -7,7 +7,6 @@ export type NavEntry =
 
 /** Mapy — najdôležitejšia časť webu, vždy samostatné odkazy (nikdy v rozbaľovačke). */
 export const MAP_LINKS: { to: string; label: string; icon: LucideIcon }[] = [
-  { to: "/mapa", label: "Mapa", icon: Layers },
   { to: "/radar", label: "Radar", icon: Radar },
   { to: "/zrazky", label: "Zrážky", icon: CloudRain },
   { to: "/blesky", label: "Blesky", icon: Zap },
