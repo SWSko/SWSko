@@ -75,4 +75,4 @@ Napriek dennému čisteniu má log naplánovaných úloh 13 MB a náš vlastný 
 
 ## Ďalší krok
 
-Napíš, ktoré body (1a–1c, 2.1–2.7) chceš spraviť — urobím len tie.
+Napíš, ktoré body chceš spraviť — urobím len tie. Môžeš ich označiť číslami alebo písmenami (napr. 1a, 2.3, 8, 17).
