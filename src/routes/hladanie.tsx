@@ -1,4 +1,5 @@
 import { createFileRoute, Link } from "@tanstack/react-router";
+import { EmptyState } from "@/components/DataState";
 import { useState } from "react";
 import { useQuery } from "@tanstack/react-query";
 import { searchSite } from "@/lib/search.functions";
@@ -82,7 +83,10 @@ function SearchPage() {
           <Loader2 className="h-6 w-6 animate-spin text-muted-foreground" />
         </div>
       ) : !data || data.length === 0 ? (
-        <p className="text-sm text-muted-foreground">Pre „{q}“ sme nič nenašli.</p>
+        <EmptyState
+          title={`Pre „${q}" sme nič nenašli`}
+          description="Skús iné slovo alebo kratší výraz."
+        />
       ) : (
         <ul className="space-y-2">
           {data.map((hit) => (

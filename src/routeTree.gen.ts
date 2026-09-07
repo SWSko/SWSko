@@ -37,17 +37,20 @@ import { Route as AktualityRouteImport } from './routes/aktuality'
 import { Route as AuthenticatedRouteRouteImport } from './routes/_authenticated/route'
 import { Route as IndexRouteImport } from './routes/index'
 import { Route as PredpovedeIndexRouteImport } from './routes/predpovede.index'
+import { Route as OkresIndexRouteImport } from './routes/okres.index'
 import { Route as EncyklopediaIndexRouteImport } from './routes/encyklopedia.index'
 import { Route as DiskusiaIndexRouteImport } from './routes/diskusia.index'
 import { Route as DetiIndexRouteImport } from './routes/deti.index'
 import { Route as AktualityIndexRouteImport } from './routes/aktuality.index'
 import { Route as WidgetRadarRouteImport } from './routes/widget.radar'
 import { Route as PredpovedeIdRouteImport } from './routes/predpovede.$id'
+import { Route as OkresOkresRouteImport } from './routes/okres.$okres'
 import { Route as EncyklopediaSlugRouteImport } from './routes/encyklopedia.$slug'
 import { Route as DiskusiaSlugRouteImport } from './routes/diskusia.$slug'
 import { Route as DetiPreUcitelkyRouteImport } from './routes/deti.pre-ucitelky'
 import { Route as DetiKvizRouteImport } from './routes/deti.kviz'
 import { Route as AktualitySlugRouteImport } from './routes/aktuality.$slug'
+import { Route as AuthenticatedVitajRouteImport } from './routes/_authenticated/vitaj'
 import { Route as AuthenticatedProfilRouteImport } from './routes/_authenticated/profil'
 import { Route as AuthenticatedAdminRouteImport } from './routes/_authenticated/admin'
 import { Route as DetiTemaIndexRouteImport } from './routes/deti.$tema.index'
@@ -226,6 +229,11 @@ const PredpovedeIndexRoute = PredpovedeIndexRouteImport.update({
   path: '/',
   getParentRoute: () => PredpovedeRoute,
 } as any)
+const OkresIndexRoute = OkresIndexRouteImport.update({
+  id: '/okres/',
+  path: '/okres/',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const EncyklopediaIndexRoute = EncyklopediaIndexRouteImport.update({
   id: '/',
   path: '/',
@@ -256,6 +264,11 @@ const PredpovedeIdRoute = PredpovedeIdRouteImport.update({
   path: '/$id',
   getParentRoute: () => PredpovedeRoute,
 } as any)
+const OkresOkresRoute = OkresOkresRouteImport.update({
+  id: '/okres/$okres',
+  path: '/okres/$okres',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const EncyklopediaSlugRoute = EncyklopediaSlugRouteImport.update({
   id: '/$slug',
   path: '/$slug',
@@ -280,6 +293,11 @@ const AktualitySlugRoute = AktualitySlugRouteImport.update({
   id: '/$slug',
   path: '/$slug',
   getParentRoute: () => AktualityRoute,
+} as any)
+const AuthenticatedVitajRoute = AuthenticatedVitajRouteImport.update({
+  id: '/vitaj',
+  path: '/vitaj',
+  getParentRoute: () => AuthenticatedRouteRoute,
 } as any)
 const AuthenticatedProfilRoute = AuthenticatedProfilRouteImport.update({
   id: '/profil',
@@ -524,17 +542,20 @@ export interface FileRoutesByFullPath {
   '/zrazky': typeof ZrazkyRoute
   '/admin': typeof AuthenticatedAdminRouteWithChildren
   '/profil': typeof AuthenticatedProfilRoute
+  '/vitaj': typeof AuthenticatedVitajRoute
   '/aktuality/$slug': typeof AktualitySlugRoute
   '/deti/kviz': typeof DetiKvizRoute
   '/deti/pre-ucitelky': typeof DetiPreUcitelkyRoute
   '/diskusia/$slug': typeof DiskusiaSlugRoute
   '/encyklopedia/$slug': typeof EncyklopediaSlugRoute
+  '/okres/$okres': typeof OkresOkresRoute
   '/predpovede/$id': typeof PredpovedeIdRoute
   '/widget/radar': typeof WidgetRadarRoute
   '/aktuality/': typeof AktualityIndexRoute
   '/deti/': typeof DetiIndexRoute
   '/diskusia/': typeof DiskusiaIndexRoute
   '/encyklopedia/': typeof EncyklopediaIndexRoute
+  '/okres/': typeof OkresIndexRoute
   '/predpovede/': typeof PredpovedeIndexRoute
   '/admin/burky': typeof AuthenticatedAdminBurkyRoute
   '/admin/facebook': typeof AuthenticatedAdminFacebookRoute
@@ -596,17 +617,20 @@ export interface FileRoutesByTo {
   '/vietor': typeof VietorRoute
   '/zrazky': typeof ZrazkyRoute
   '/profil': typeof AuthenticatedProfilRoute
+  '/vitaj': typeof AuthenticatedVitajRoute
   '/aktuality/$slug': typeof AktualitySlugRoute
   '/deti/kviz': typeof DetiKvizRoute
   '/deti/pre-ucitelky': typeof DetiPreUcitelkyRoute
   '/diskusia/$slug': typeof DiskusiaSlugRoute
   '/encyklopedia/$slug': typeof EncyklopediaSlugRoute
+  '/okres/$okres': typeof OkresOkresRoute
   '/predpovede/$id': typeof PredpovedeIdRoute
   '/widget/radar': typeof WidgetRadarRoute
   '/aktuality': typeof AktualityIndexRoute
   '/deti': typeof DetiIndexRoute
   '/diskusia': typeof DiskusiaIndexRoute
   '/encyklopedia': typeof EncyklopediaIndexRoute
+  '/okres': typeof OkresIndexRoute
   '/predpovede': typeof PredpovedeIndexRoute
   '/admin/burky': typeof AuthenticatedAdminBurkyRoute
   '/admin/facebook': typeof AuthenticatedAdminFacebookRoute
@@ -676,17 +700,20 @@ export interface FileRoutesById {
   '/zrazky': typeof ZrazkyRoute
   '/_authenticated/admin': typeof AuthenticatedAdminRouteWithChildren
   '/_authenticated/profil': typeof AuthenticatedProfilRoute
+  '/_authenticated/vitaj': typeof AuthenticatedVitajRoute
   '/aktuality/$slug': typeof AktualitySlugRoute
   '/deti/kviz': typeof DetiKvizRoute
   '/deti/pre-ucitelky': typeof DetiPreUcitelkyRoute
   '/diskusia/$slug': typeof DiskusiaSlugRoute
   '/encyklopedia/$slug': typeof EncyklopediaSlugRoute
+  '/okres/$okres': typeof OkresOkresRoute
   '/predpovede/$id': typeof PredpovedeIdRoute
   '/widget/radar': typeof WidgetRadarRoute
   '/aktuality/': typeof AktualityIndexRoute
   '/deti/': typeof DetiIndexRoute
   '/diskusia/': typeof DiskusiaIndexRoute
   '/encyklopedia/': typeof EncyklopediaIndexRoute
+  '/okres/': typeof OkresIndexRoute
   '/predpovede/': typeof PredpovedeIndexRoute
   '/_authenticated/admin/burky': typeof AuthenticatedAdminBurkyRoute
   '/_authenticated/admin/facebook': typeof AuthenticatedAdminFacebookRoute
@@ -756,17 +783,20 @@ export interface FileRouteTypes {
     | '/zrazky'
     | '/admin'
     | '/profil'
+    | '/vitaj'
     | '/aktuality/$slug'
     | '/deti/kviz'
     | '/deti/pre-ucitelky'
     | '/diskusia/$slug'
     | '/encyklopedia/$slug'
+    | '/okres/$okres'
     | '/predpovede/$id'
     | '/widget/radar'
     | '/aktuality/'
     | '/deti/'
     | '/diskusia/'
     | '/encyklopedia/'
+    | '/okres/'
     | '/predpovede/'
     | '/admin/burky'
     | '/admin/facebook'
@@ -828,17 +858,20 @@ export interface FileRouteTypes {
     | '/vietor'
     | '/zrazky'
     | '/profil'
+    | '/vitaj'
     | '/aktuality/$slug'
     | '/deti/kviz'
     | '/deti/pre-ucitelky'
     | '/diskusia/$slug'
     | '/encyklopedia/$slug'
+    | '/okres/$okres'
     | '/predpovede/$id'
     | '/widget/radar'
     | '/aktuality'
     | '/deti'
     | '/diskusia'
     | '/encyklopedia'
+    | '/okres'
     | '/predpovede'
     | '/admin/burky'
     | '/admin/facebook'
@@ -907,17 +940,20 @@ export interface FileRouteTypes {
     | '/zrazky'
     | '/_authenticated/admin'
     | '/_authenticated/profil'
+    | '/_authenticated/vitaj'
     | '/aktuality/$slug'
     | '/deti/kviz'
     | '/deti/pre-ucitelky'
     | '/diskusia/$slug'
     | '/encyklopedia/$slug'
+    | '/okres/$okres'
     | '/predpovede/$id'
     | '/widget/radar'
     | '/aktuality/'
     | '/deti/'
     | '/diskusia/'
     | '/encyklopedia/'
+    | '/okres/'
     | '/predpovede/'
     | '/_authenticated/admin/burky'
     | '/_authenticated/admin/facebook'
@@ -985,7 +1021,9 @@ export interface RootRouteChildren {
   SitemapDotxmlRoute: typeof SitemapDotxmlRoute
   VietorRoute: typeof VietorRoute
   ZrazkyRoute: typeof ZrazkyRoute
+  OkresOkresRoute: typeof OkresOkresRoute
   WidgetRadarRoute: typeof WidgetRadarRoute
+  OkresIndexRoute: typeof OkresIndexRoute
   ApiPublicLegacyLoginRoute: typeof ApiPublicLegacyLoginRoute
   ApiPublicMigrateUsersRoute: typeof ApiPublicMigrateUsersRoute
   ApiPublicVersionRoute: typeof ApiPublicVersionRoute
@@ -1206,6 +1244,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof PredpovedeIndexRouteImport
       parentRoute: typeof PredpovedeRoute
     }
+    '/okres/': {
+      id: '/okres/'
+      path: '/okres'
+      fullPath: '/okres/'
+      preLoaderRoute: typeof OkresIndexRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/encyklopedia/': {
       id: '/encyklopedia/'
       path: '/'
@@ -1248,6 +1293,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof PredpovedeIdRouteImport
       parentRoute: typeof PredpovedeRoute
     }
+    '/okres/$okres': {
+      id: '/okres/$okres'
+      path: '/okres/$okres'
+      fullPath: '/okres/$okres'
+      preLoaderRoute: typeof OkresOkresRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/encyklopedia/$slug': {
       id: '/encyklopedia/$slug'
       path: '/$slug'
@@ -1282,6 +1334,13 @@ declare module '@tanstack/react-router' {
       fullPath: '/aktuality/$slug'
       preLoaderRoute: typeof AktualitySlugRouteImport
       parentRoute: typeof AktualityRoute
+    }
+    '/_authenticated/vitaj': {
+      id: '/_authenticated/vitaj'
+      path: '/vitaj'
+      fullPath: '/vitaj'
+      preLoaderRoute: typeof AuthenticatedVitajRouteImport
+      parentRoute: typeof AuthenticatedRouteRoute
     }
     '/_authenticated/profil': {
       id: '/_authenticated/profil'
@@ -1596,11 +1655,13 @@ const AuthenticatedAdminRouteWithChildren =
 interface AuthenticatedRouteRouteChildren {
   AuthenticatedAdminRoute: typeof AuthenticatedAdminRouteWithChildren
   AuthenticatedProfilRoute: typeof AuthenticatedProfilRoute
+  AuthenticatedVitajRoute: typeof AuthenticatedVitajRoute
 }
 
 const AuthenticatedRouteRouteChildren: AuthenticatedRouteRouteChildren = {
   AuthenticatedAdminRoute: AuthenticatedAdminRouteWithChildren,
   AuthenticatedProfilRoute: AuthenticatedProfilRoute,
+  AuthenticatedVitajRoute: AuthenticatedVitajRoute,
 }
 
 const AuthenticatedRouteRouteWithChildren =
@@ -1708,7 +1769,9 @@ const rootRouteChildren: RootRouteChildren = {
   SitemapDotxmlRoute: SitemapDotxmlRoute,
   VietorRoute: VietorRoute,
   ZrazkyRoute: ZrazkyRoute,
+  OkresOkresRoute: OkresOkresRoute,
   WidgetRadarRoute: WidgetRadarRoute,
+  OkresIndexRoute: OkresIndexRoute,
   ApiPublicLegacyLoginRoute: ApiPublicLegacyLoginRoute,
   ApiPublicMigrateUsersRoute: ApiPublicMigrateUsersRoute,
   ApiPublicVersionRoute: ApiPublicVersionRoute,

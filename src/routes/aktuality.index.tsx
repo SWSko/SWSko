@@ -1,4 +1,5 @@
 import { createFileRoute, Link } from "@tanstack/react-router";
+import { EmptyState } from "@/components/DataState";
 import { listArticles, type ArticleListItem } from "@/lib/articles.functions";
 import { Card, CardContent, CardHeader } from "@/components/ui/card";
 import { CalendarIcon } from "lucide-react";
@@ -54,11 +55,10 @@ function AktualityPage() {
         </header>
 
         {articles.length === 0 ? (
-          <div className="rounded-xl border border-border bg-surface p-8 text-center">
-            <p className="text-muted-foreground">
-              Zatiaľ tu nie sú žiadne články. Vráť sa čoskoro späť.
-            </p>
-          </div>
+          <EmptyState
+            title="Zatiaľ tu nie sú žiadne články"
+            description="Pracujeme na nových. Vráť sa čoskoro späť."
+          />
         ) : (
           <div className="grid gap-6 sm:grid-cols-2 lg:grid-cols-3">
             {articles.map((article) => (

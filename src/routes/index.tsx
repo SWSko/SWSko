@@ -7,6 +7,8 @@ import StormForecastBanner from "@/components/StormForecastBanner";
 import HomeMyWeather from "@/components/HomeMyWeather";
 import HereNow from "@/components/HereNow";
 import StaleDataNotice from "@/components/StaleDataNotice";
+import HomeDayRecords from "@/components/HomeDayRecords";
+
 import HomeTemperatureMap from "@/components/HomeTemperatureMap";
 import { listActiveFlashNews } from "@/lib/flash-news.functions";
 import { getStormForecast } from "@/lib/storm-forecast.functions";
@@ -137,6 +139,10 @@ function Home() {
       <StaleDataNotice />
       <HereNow />
       <HomeMyWeather />
+      <ClientOnly fallback={null}>
+        <HomeDayRecords />
+      </ClientOnly>
+
       <ClientOnly fallback={<SectionSkeleton tall />}>
         <HomeTemperatureMap />
       </ClientOnly>

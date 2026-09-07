@@ -89,7 +89,8 @@ function AuthPage() {
         });
         if (error) throw error;
         if (data.session) {
-          await router.navigate({ to: "/profil", replace: true });
+          await router.navigate({ to: "/vitaj", replace: true });
+
         } else if (data.user && data.user.identities?.length === 0) {
           setMessage("Tento e-mail je už zaregistrovaný. Skús sa prihlásiť alebo si obnov heslo.");
         } else {

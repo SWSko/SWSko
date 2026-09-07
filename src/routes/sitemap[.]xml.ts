@@ -1,4 +1,7 @@
 import { createFileRoute } from "@tanstack/react-router";
+import { OKRES_SLUGS } from "@/lib/okres-slug";
+
+
 
 const STATIC_PATHS = [
   "/",
@@ -34,7 +37,10 @@ const STATIC_PATHS = [
   "/podmienky",
   "/gdpr",
   "/cookies",
+  "/okres",
+  ...OKRES_SLUGS.map((o) => `/okres/${o.slug}`),
 ];
+
 
 export const Route = createFileRoute("/sitemap.xml")({
   server: {
