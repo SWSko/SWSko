@@ -3,7 +3,7 @@ import { loadDistrictForecast } from "@/lib/district-forecast.server";
 import type { DistrictForecast } from "@/lib/district-forecast.types";
 
 export const getDistrictForecast = createServerFn({ method: "GET" })
-  .validator((input: { okres: string }) => {
+  .inputValidator((input: { okres: string }) => {
     const okres = String(input?.okres ?? "").trim();
     if (!okres || okres.length > 80) throw new Error("Neplatný okres.");
     return { okres };
