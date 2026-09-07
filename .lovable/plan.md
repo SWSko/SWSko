@@ -23,7 +23,42 @@ Napriek dennému čisteniu má log naplánovaných úloh 13 MB a náš vlastný 
 6. **Jednotné prázdne a chybové stavy** — namiesto prázdnych blokov jasná hláška „dáta zo SHMÚ sú momentálne nedostupné".
 7. **Vlastné náhľadové obrázky pre sociálne siete** pre hlavné stránky (radar, mapa, deti) — dnes majú všetky rovnaký spoločný obrázok.
 
-## 3. Čo som overil a je v poriadku
+## 3. Ďalšie návrhy (ďalšia várka)
+
+### Používateľská skúsenosť a obsah
+
+8. **Archív denných súhrnov a významných udalostí** — dnes zmiznú po 45 minútach. Prehľad „čo bolo dnes / tento týždeň" s mapou a filtrom podľa okresu a javu priláka návštevnosť z vyhľadávania.
+9. **„Moje počasie" na úvodnej obrazovke** — jedna karta pre domovský okres: aktuálna teplota, či prší/hrmí z radaru a bleskov, aktívne hlásenia v okolí a najblišia predpoveď.
+10. **Rekordy dňa na úvode** — malý pás „najteplejšie / najchladnejšie / najveternejšie práve teraz".
+11. **Onboarding po registrácii** — krátky sprievodca: vyber okres, vyber obľúbené stanice, zapni upozornenia.
+12. **Zdieľanie článkov a predpovedí** — tlačidlo zdieľať + obrázkový náhľad, aby odkaz na Facebooku vyzeral dobre.
+
+### Kvalita dát a moderovanie
+
+13. **Moderovanie hlásení priamo z mapy** — rýchle skrytie/zmazanie nesprávneho hlásenia pre admina bez nutnosti hľadať ho v zozname.
+14. **Kontrola nových staníc SHMÚ** — upozornenie v admine, ak SHMÚ začne posielať novú stanicu, ktorú ešte nemáme v katalógu.
+15. **Automatický výpadok dát** — banner o zastaraných meraniach aj na stránkach máp a teplôt (dnes je len na úvode).
+16. **História meraní stanice** — pri každej stanici viditeľný jednoduchý graf teploty a vetra za posledných 24 hodín.
+
+### Mobil a prístupnosť
+
+17. **Kontrola dotykových plôch a kontrastu** — niektoré tlačidlá v mape sú príliš malé na mobil; overiť veľkosť a kontrast podľa štandardov.
+18. **Skeletony namiesto prázdnych miest** pri načítaní úvodnej stránky a tabuliek staníc.
+19. **PWA skratky** — na mobilnom telefóne pridať rýchle odkazy „Radar", „Blesky", „Hlásenie" priamo z domovskej obrazovky.
+
+### SEO a nájditeľnosť
+
+20. **Stránky „Počasie okres X"** — generovať statické stránky pre každý okres s aktuálnou predpoveďou a históriou hlásení.
+21. **JSON-LD pre články a SWSkopédiu** — štruktúrované dáta pre vyhľadávače.
+22. **Sitemap pre okresné stránky a deti** — rozšíriť existujúcu sitemapu.
+
+### Komunita a monetizácia
+
+23. **Notifikácie pre obľúbené okresy** — používateľ si vyberie tri mestá/okresy a dostane upozornenie len pre tie.
+24. **Partneri a sponzori** — malý banner pre podporovateľov v pätičke, ak by si chcel pokryť náklady na prevádzku.
+25. **Newsletter** — týždenný súhrn toho, čo sa udialo (najväčšie búrky, teplotné rekordy).
+
+## 4. Čo som overil a je v poriadku
 
 - Zber bleskov, vetra, zrážok, teplôt aj extrémov beží bez chýb.
 - Automatické uverejňovanie na Facebook beží spoľahlivo (84 behov bez chyby).
