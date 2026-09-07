@@ -1,4 +1,5 @@
 import { createFileRoute, Link } from "@tanstack/react-router";
+import { EmptyState } from "@/components/DataState";
 import { listEncyclopediaEntries, type EncyclopediaListItem } from "@/lib/encyclopedia.functions";
 import { Card, CardContent, CardHeader } from "@/components/ui/card";
 import { BookOpenIcon } from "lucide-react";
@@ -45,11 +46,10 @@ function EncyclopediaPage() {
         </header>
 
         {entries.length === 0 ? (
-          <div className="rounded-xl border border-border bg-surface p-8 text-center">
-            <p className="text-muted-foreground">
-              Encyklopédia zatiaľ neobsahuje žiadne záznamy. Vráť sa čoskoro späť.
-            </p>
-          </div>
+          <EmptyState
+            title="Encyklopédia je zatiaľ prázdna"
+            description="Prvé heslá pribudnú čoskoro."
+          />
         ) : (
           <div className="grid gap-6 sm:grid-cols-2 lg:grid-cols-3">
             {entries.map((entry) => (

@@ -1,5 +1,7 @@
 import { createFileRoute, ClientOnly } from "@tanstack/react-router";
 import MapConsole from "@/components/mapa/MapConsole";
+import StaleDataNotice from "@/components/StaleDataNotice";
+
 
 const TITLE = "Mapová konzola | Severe Weather Slovakia";
 const DESC =
@@ -25,9 +27,13 @@ function MapaPage() {
   return (
     <>
       <h1 className="sr-only">Mapová konzola počasia na Slovensku</h1>
+      <ClientOnly fallback={null}>
+        <StaleDataNotice />
+      </ClientOnly>
       <ClientOnly fallback={<div className="h-[70vh]" />}>
         <MapConsole />
       </ClientOnly>
     </>
   );
 }
+

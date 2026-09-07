@@ -1,4 +1,5 @@
 import { createFileRoute, Link } from "@tanstack/react-router";
+import { EmptyState, LoadingState } from "@/components/DataState";
 import { useEffect, useState } from "react";
 import { supabase } from "@/integrations/supabase/client";
 import { Button } from "@/components/ui/button";
@@ -185,9 +186,9 @@ function DiscussionList() {
       )}
 
       {loading ? (
-        <p className="text-sm text-muted-foreground">Načítavam…</p>
+        <LoadingState />
       ) : topics.length === 0 ? (
-        <p className="text-sm text-muted-foreground">Zatiaľ žiadne témy.</p>
+        <EmptyState title="Zatiaľ tu nie je žiadna téma" description="Založ prvú diskusiu." />
       ) : (
         <ul className="space-y-3">
           {topics.map((t) => (

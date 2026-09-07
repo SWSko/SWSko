@@ -1,4 +1,5 @@
 import { createFileRoute, Link } from "@tanstack/react-router";
+import { EmptyState } from "@/components/DataState";
 import { useServerFn } from "@tanstack/react-start";
 import { useSuspenseQuery, queryOptions } from "@tanstack/react-query";
 import { listPublishedForecasts, type Forecast } from "@/lib/forecasts.functions";
@@ -57,9 +58,10 @@ function ForecastsPage() {
       </header>
 
       {data.length === 0 ? (
-        <div className="rounded-xl border border-border bg-card/60 p-10 text-center text-muted-foreground">
-          Momentálne nie sú publikované žiadne predpovede.
-        </div>
+        <EmptyState
+          title="Momentálne nie je publikovaná žiadna predpoveď"
+          description="Novú predpoveď pridáme hneď, ako bude hotová."
+        />
       ) : (
         <div className="grid gap-6 sm:grid-cols-2 lg:grid-cols-3">
           {data.map((f) => (
