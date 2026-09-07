@@ -5,6 +5,8 @@ import { createServerSupabaseClient } from "./supabase-helpers";
 import { LIGHTNING_WINDOW_MS } from "./lightning-constants";
 import { WIND_WINDOW_MS } from "./wind-constants";
 import { OKRES_NEIGHBORS } from "./okres-neighbors";
+import { SHMU_STATIONS } from "./shmu-stations";
+import { DISTRICT_CENTERS } from "./district-centers";
 
 export type MyWeather = {
   okres: string;
