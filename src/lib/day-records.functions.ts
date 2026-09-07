@@ -29,7 +29,15 @@ export const getDayRecords = createServerFn({ method: "GET" }).handler(
     const day = skToday();
     return cached(`day-records:${day}`, 5 * 60_000, async () => {
       const supabase = createServerSupabaseClient();
-      const dayStart = new Date(`${day}T00:00:00+01:00`).toISOString();
+      // Letný čas: odsadenie zisťujeme pre konkrétny deň, nie natvrdo.
+      const summer = new Intl.DateTimeFormat("en-US", {
+        timeZone: "Europe/Bratislava",
+        timeZoneName: "shortOffset",
+      })
+        .format(new Date(`${day}T12:00:00Z`))
+        .includes("GMT+2");
+      const dayStart = new Date(`${day}T00:00:00${summer ? "+02:00" : "+01:00"}`).toISOString();
+
 
       const [temps, gusts, strikes] = await Promise.all([
         supabase
