@@ -53,10 +53,15 @@ export const getDayRecords = createServerFn({ method: "GET" }).handler(
           .not("gust", "is", null)
           .order("gust", { ascending: false })
           .limit(1),
+        // Počítame len výboje nad SR a tesne pri hranici (rovnaký filter ako mapa/grafika).
         supabase
           .from("lightning_strikes")
           .select("id", { count: "exact", head: true })
-          .gte("struck_at", dayStart),
+          .gte("struck_at", dayStart)
+          .gte("lat", SK_BOUNDS.minLat - SK_MARGIN)
+          .lte("lat", SK_BOUNDS.maxLat + SK_MARGIN)
+          .gte("lon", SK_BOUNDS.minLon - SK_MARGIN)
+          .lte("lon", SK_BOUNDS.maxLon + SK_MARGIN),
       ]);
 
       let maxTemp: DayRecords["maxTemp"] = null;
