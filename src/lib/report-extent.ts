@@ -17,6 +17,7 @@ const JAV_RADIUS_KM: Record<string, number> = {
   "Tornádo / húľava": 5,
   Hmla: 12,
   "Vysoké teploty": 15,
+  "Mráz": 15,
   Iné: 8,
 };
 

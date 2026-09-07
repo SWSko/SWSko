@@ -11,6 +11,7 @@ export const JAV_STYLE: Record<string, { color: string; emoji: string }> = {
   "Tornádo / húľava": { color: "#ef4444", emoji: "🌪️" },
   Hmla: { color: "#94a3b8", emoji: "🌫️" },
   "Vysoké teploty": { color: "#f43f5e", emoji: "🌡️" },
+  "Mráz": { color: "#93c5fd", emoji: "🥶" },
   Iné: { color: "#f97316", emoji: "❗" },
 };
 
