@@ -12,7 +12,6 @@ import TempTrend from "@/components/TempTrend";
 import RainNowcast from "@/components/RainNowcast";
 import { toKmh, WIND_LEVELS } from "@/lib/wind-constants";
 import { styleForJav } from "@/lib/jav-style";
-import { okresToSlug } from "@/lib/okres-slug";
 
 
 type Severity = "calm" | "watch" | "danger";
@@ -180,8 +179,8 @@ export default function HomeMyWeather() {
 
           <div className="mt-3 text-right">
             <Link
-              to="/okres/$okres"
-              params={{ okres: okresToSlug(data.okres) }}
+              to="/predpoved-okresy"
+              search={{ okres: data.okres }}
               className="text-xs font-semibold text-primary hover:underline"
             >
               Celý prehľad okresu {data.okres} →
