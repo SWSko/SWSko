@@ -39,16 +39,18 @@ export const getDayRecords = createServerFn({ method: "GET" }).handler(
       const dayStart = new Date(`${day}T00:00:00${summer ? "+02:00" : "+01:00"}`).toISOString();
 
 
-      const [temps, gusts, strikes] = await Promise.all([
+      const [temps, gustRows, strikes] = await Promise.all([
         supabase
           .from("station_daily_extremes")
           .select("station_name, max_temp, max_time, min_temp, min_time")
           .eq("day", day)
           .limit(1000),
+        // wind_gusts drží len silné nárazy (od 15 m/s), preto berieme reálne merania
         supabase
-          .from("wind_gusts")
+          .from("station_history")
           .select("station_name, gust, measured_at")
           .gte("measured_at", dayStart)
+          .not("gust", "is", null)
           .order("gust", { ascending: false })
           .limit(1),
         supabase
@@ -72,33 +74,44 @@ export const getDayRecords = createServerFn({ method: "GET" }).handler(
         }
       }
 
-      // Kým sa denné extrémy nedopočítajú, siahneme priamo po nameraných hodnotách.
-      let fallbackGust: DayRecords["maxGust"] = null;
-      if (!maxTemp || !minTemp) {
-        const { data: hist } = await supabase
+      // Denné extrémy sa dopočítavajú s odstupom, preto vždy doplníme aj
+      // najnovšie namerané hodnoty z priebehu dňa.
+      const [hiRows, loRows] = await Promise.all([
+        supabase
           .from("station_history")
-          .select("station_name, temp, gust, measured_at")
+          .select("station_name, temp, measured_at")
           .gte("measured_at", dayStart)
           .not("temp", "is", null)
-          .limit(20000);
-        for (const r of hist ?? []) {
-          const name = r.station_name as string;
-          const t = r.temp === null ? null : Number(r.temp);
-          const gv = r.gust === null ? null : Number(r.gust);
-          if (gv !== null && (!fallbackGust || gv > fallbackGust.value)) {
-            fallbackGust = { name, value: gv, time: r.measured_at as string };
-          }
-          if (t === null || isExcludedFromTemp(name)) continue;
-          if (!maxTemp || t > maxTemp.value) {
-            maxTemp = { name, value: t, time: r.measured_at as string };
-          }
-          if (!minTemp || t < minTemp.value) {
-            minTemp = { name, value: t, time: r.measured_at as string };
-          }
+          .order("temp", { ascending: false })
+          .limit(30),
+        supabase
+          .from("station_history")
+          .select("station_name, temp, measured_at")
+          .gte("measured_at", dayStart)
+          .not("temp", "is", null)
+          .order("temp", { ascending: true })
+          .limit(30),
+      ]);
+      for (const r of hiRows.data ?? []) {
+        const name = r.station_name as string;
+        if (isExcludedFromTemp(name)) continue;
+        const t = Number(r.temp);
+        if (!maxTemp || t > maxTemp.value) {
+          maxTemp = { name, value: t, time: r.measured_at as string };
         }
+        break;
+      }
+      for (const r of loRows.data ?? []) {
+        const name = r.station_name as string;
+        if (isExcludedFromTemp(name)) continue;
+        const t = Number(r.temp);
+        if (!minTemp || t < minTemp.value) {
+          minTemp = { name, value: t, time: r.measured_at as string };
+        }
+        break;
       }
 
-      const g = gusts.data?.[0];
+      const g = gustRows.data?.[0];
 
       return {
         day,
@@ -110,8 +123,7 @@ export const getDayRecords = createServerFn({ method: "GET" }).handler(
               value: Number(g.gust),
               time: g.measured_at as string,
             }
-          : fallbackGust,
-
+          : null,
         strikes: strikes.count ?? 0,
       } satisfies DayRecords;
     });
