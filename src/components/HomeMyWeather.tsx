@@ -12,7 +12,6 @@ import TempTrend from "@/components/TempTrend";
 import RainNowcast from "@/components/RainNowcast";
 import { toKmh, WIND_LEVELS } from "@/lib/wind-constants";
 import { styleForJav } from "@/lib/jav-style";
-import { okresToSlug } from "@/lib/okres-slug";
 
 
 type Severity = "calm" | "watch" | "danger";
