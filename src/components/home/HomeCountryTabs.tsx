@@ -1,4 +1,4 @@
-import type { CountryCode } from "@/lib/reports.functions";
+import type { CountryCode } from "@/lib/countries";
 
 const ITEMS: { code: CountryCode; label: string; title: string }[] = [
   { code: "SK", label: "SK", title: "Slovensko" },

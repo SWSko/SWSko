@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useState } from "react";
-import type { CountryCode } from "@/lib/reports.functions";
+import type { CountryCode } from "@/lib/countries";
 
 const KEY = "sws.home.country";
 
