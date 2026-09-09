@@ -35,16 +35,38 @@ import {
 type Country = "SK" | "CZ";
 type Point = { lat: number; lon: number };
 
-const CONF: Record<Country, { label: string; geo: string; center: [number, number] }> = {
+const CONF: Record<
+  Country,
+  {
+    label: string;
+    geo: string;
+    center: [number, number];
+    frames: string;
+    image: string;
+    bounds: L.LatLngBoundsExpression;
+  }
+> = {
   SK: {
     label: "Slovensko",
     geo: "/data/sk-districts.geojson",
     center: [48.7, 19.5],
+    frames: "/api/public/radar/shmu/frames",
+    image: "/api/public/radar/shmu/image?f=",
+    bounds: [
+      [SHMU_BOUNDS.south, SHMU_BOUNDS.west],
+      [SHMU_BOUNDS.north, SHMU_BOUNDS.east],
+    ],
   },
   CZ: {
     label: "Česko",
     geo: "/data/cz-districts.geojson",
     center: [49.8, 15.4],
+    frames: "/api/public/radar/chmi/frames",
+    image: "/api/public/radar/chmi/image?f=",
+    bounds: [
+      [CHMI_RADAR_BOUNDS.south, CHMI_RADAR_BOUNDS.west],
+      [CHMI_RADAR_BOUNDS.north, CHMI_RADAR_BOUNDS.east],
+    ],
   },
 };
 
