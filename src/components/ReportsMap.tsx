@@ -65,6 +65,23 @@ function ZoomWatch({ onZoom }: { onZoom: (z: number) => void }) {
   return null;
 }
 
+/** Klik do mapy pri výbere polohy pre rýchle hlásenie. */
+function ClickPicker({
+  active,
+  onPoint,
+}: {
+  active: boolean;
+  onPoint: (p: { lat: number; lon: number }) => void;
+}) {
+  useMapEvents({
+    click: (e) => {
+      if (active) onPoint({ lat: e.latlng.lat, lon: e.latlng.lng });
+    },
+  });
+  return null;
+}
+
+
 function clusterIcon(group: Report[]): L.DivIcon {
   const breakdown = javBreakdown(group);
   const shown = breakdown.slice(0, 3);
