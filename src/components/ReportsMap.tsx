@@ -87,9 +87,24 @@ function clusterIcon(group: Report[]): L.DivIcon {
 
 export default function ReportsMap({
   reports,
+  geoUrl = "/data/sk-districts.geojson",
+  center = [48.7, 19.7],
+  picking = false,
+  onPoint,
+  point = null,
+  children,
 }: {
   reports: Report[];
   okresCounts?: Record<string, number>;
+  /** okresy krajiny — SK, CZ alebo AT */
+  geoUrl?: string;
+  center?: [number, number];
+  /** výber polohy klikom do mapy (rýchle hlásenie) */
+  picking?: boolean;
+  onPoint?: (p: { lat: number; lon: number }) => void;
+  point?: { lat: number; lon: number } | null;
+  /** prekrytie nad mapou (napr. rýchle hlásenie) */
+  children?: React.ReactNode;
 }) {
   const [geo, setGeo] = useState<FeatureCollection | null>(null);
   const [zoom, setZoom] = useState(7);
@@ -104,7 +119,7 @@ export default function ReportsMap({
 
   useEffect(() => {
     let cancel = false;
-    fetch("/data/sk-districts.geojson")
+    fetch(geoUrl)
       .then((r) => r.json())
       .then((d: FeatureCollection) => {
         if (!cancel) setGeo(d);
@@ -113,7 +128,8 @@ export default function ReportsMap({
     return () => {
       cancel = true;
     };
-  }, []);
+  }, [geoUrl]);
+
 
   const reportsByOkres = useMemo(() => {
     const m: Record<string, Report[]> = {};
