@@ -1,6 +1,7 @@
 import type { SupabaseClient } from "@supabase/supabase-js";
 import type { Database } from "@/integrations/supabase/types";
 import { fetchChmiReadings } from "./chmi-current.server";
+import type { StationReading } from "./station-types";
 import { CHMI_STATIONS, CZ_TEMP_MAX_ELEV } from "./chmi-stations";
 import { FROST_THRESHOLD_C } from "./frost-constants";
 import { HEAT_THRESHOLD_C } from "./heat-constants";
@@ -117,8 +118,9 @@ async function notify(
  */
 export async function detectCzWeather(
   supabaseAdmin: AdminClient,
+  input?: StationReading[],
 ): Promise<{ wind: number; frost: number; heat: number }> {
-  const readings = await fetchChmiReadings();
+  const readings = input ?? (await fetchChmiReadings());
   const rows: Row[] = readings
     .filter((r) => r.lat != null && r.lon != null && OKRES_BY_ID.get(r.id))
     .map((r) => ({

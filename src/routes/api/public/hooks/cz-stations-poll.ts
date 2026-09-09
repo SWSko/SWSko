@@ -32,7 +32,7 @@ export const Route = createFileRoute("/api/public/hooks/cz-stations-poll")({
           if (error) throw new Error(error.message);
 
           const { detectCzWeather } = await import("@/lib/cz-auto.server");
-          const auto = await detectCzWeather(supabaseAdmin);
+          const auto = await detectCzWeather(supabaseAdmin, readings);
 
           return { stations: readings.length, saved: rows.length, auto };
         });
