@@ -104,7 +104,7 @@ export async function renderReportsStoryImage(
   const titleY = 220;
   drawTitle(
     ctx,
-    "Prehľad aktuálnych hlásení",
+    conf.title,
     `${totalLabel} za posledných 45 minút`,
     dominant ? styleForJav(dominant[0]).color : PALETTE.accent,
     titleY,
