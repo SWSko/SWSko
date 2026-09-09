@@ -18,7 +18,11 @@ export default function SiteHeader() {
   const router = useRouter();
   const { isStaff } = useIsStaff();
   const pathname = useRouterState({ select: (s) => s.location.pathname });
-  const onMapPage = MAP_PATHS.some((p) => pathname === p || pathname.startsWith(`${p}/`));
+  const onMapPage =
+    MAP_PATHS.some((p) => pathname === p || pathname.startsWith(`${p}/`)) ||
+    pathname.startsWith("/cz") ||
+    pathname.startsWith("/at") ||
+    pathname.startsWith("/sk-a-okolie");
 
   useEffect(() => {
     supabase.auth.getSession().then(({ data }) => {
