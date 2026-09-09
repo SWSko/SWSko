@@ -31,13 +31,18 @@ const M = STORY_M;
 export { STORY_W, STORY_H };
 
 /** Story verzia prehľadu hlásení (1080 × 1920). */
-export async function renderReportsStoryImage(reports: Report[]): Promise<ReportImageResult> {
+export async function renderReportsStoryImage(
+  reports: Report[],
+  country: "SK" | "CZ" | "AT" = "SK",
+): Promise<ReportImageResult> {
+  const conf = REPORTS_IMAGE_COUNTRY[country];
   const { canvas, ctx } = createStoryCanvas();
   await storyBackground(ctx);
 
-  const { logo, geo: geoRes } = await loadStoryAssets();
+  const { logo, geo: geoRes } = await loadStoryAssets(conf.geo);
 
-  drawHeader(ctx, logo, "Prehľad aktuálnych hlásení");
+  drawHeader(ctx, logo, conf.title);
+
 
   const byType = new Map<string, number>();
   for (const r of reports) byType.set(r.typ_javu, (byType.get(r.typ_javu) ?? 0) + 1);

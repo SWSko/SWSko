@@ -662,7 +662,7 @@ export async function renderReportsImage(
   }`;
   drawTitle(
     ctx,
-    "Prehľad aktuálnych hlásení",
+    conf.title,
     `${totalLabel} za posledných 45 minút`,
     dominant ? styleForJav(dominant[0]).color : PALETTE.accent,
   );
@@ -841,8 +841,10 @@ export async function renderReportsImage(
   return { dataUrl: skipDataUrl ? "" : canvas.toDataURL("image/png"), blob };
 }
 
-export function reportsImageFilename(): string {
+export function reportsImageFilename(country: "SK" | "CZ" | "AT" = "SK"): string {
   const d = new Date();
   const pad = (n: number) => String(n).padStart(2, "0");
-  return `sws-hlasenia-${d.getFullYear()}${pad(d.getMonth() + 1)}${pad(d.getDate())}-${pad(d.getHours())}${pad(d.getMinutes())}.png`;
+  const prefix = country === "SK" ? "sws-hlasenia" : `sws-${country.toLowerCase()}-hlasenia`;
+  return `${prefix}-${d.getFullYear()}${pad(d.getMonth() + 1)}${pad(d.getDate())}-${pad(d.getHours())}${pad(d.getMinutes())}.png`;
 }
+
