@@ -155,7 +155,7 @@ function AtWeatherPage() {
             </div>
           </div>
 
-          <div className="mt-6 h-[46dvh] w-full sm:h-[58dvh]">
+          <div className="mt-6 h-[40dvh] w-full sm:aspect-[2/1] sm:h-auto">
             <ClientOnly fallback={<MapFallback />}>
               <Suspense fallback={<MapFallback />}>
                 <CountryTemperatureMap
