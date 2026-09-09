@@ -97,6 +97,7 @@ import { Route as ApiPublicRadarShmuInfoRouteImport } from './routes/api/public/
 import { Route as ApiPublicRadarShmuImageRouteImport } from './routes/api/public/radar/shmu/image'
 import { Route as ApiPublicRadarShmuGridRouteImport } from './routes/api/public/radar/shmu/grid'
 import { Route as ApiPublicRadarShmuFramesRouteImport } from './routes/api/public/radar/shmu/frames'
+import { Route as ApiPublicRadarIncaFramesRouteImport } from './routes/api/public/radar/inca/frames'
 import { Route as ApiPublicRadarChmiImageRouteImport } from './routes/api/public/radar/chmi/image'
 import { Route as ApiPublicRadarChmiFramesRouteImport } from './routes/api/public/radar/chmi/frames'
 
@@ -563,6 +564,12 @@ const ApiPublicRadarShmuFramesRoute =
     path: '/api/public/radar/shmu/frames',
     getParentRoute: () => rootRouteImport,
   } as any)
+const ApiPublicRadarIncaFramesRoute =
+  ApiPublicRadarIncaFramesRouteImport.update({
+    id: '/api/public/radar/inca/frames',
+    path: '/api/public/radar/inca/frames',
+    getParentRoute: () => rootRouteImport,
+  } as any)
 const ApiPublicRadarChmiImageRoute = ApiPublicRadarChmiImageRouteImport.update({
   id: '/api/public/radar/chmi/image',
   path: '/api/public/radar/chmi/image',
@@ -661,6 +668,7 @@ export interface FileRoutesByFullPath {
   '/admin/predpovede/': typeof AuthenticatedAdminPredpovedeIndexRoute
   '/api/public/radar/chmi/frames': typeof ApiPublicRadarChmiFramesRoute
   '/api/public/radar/chmi/image': typeof ApiPublicRadarChmiImageRoute
+  '/api/public/radar/inca/frames': typeof ApiPublicRadarIncaFramesRoute
   '/api/public/radar/shmu/frames': typeof ApiPublicRadarShmuFramesRoute
   '/api/public/radar/shmu/grid': typeof ApiPublicRadarShmuGridRoute
   '/api/public/radar/shmu/image': typeof ApiPublicRadarShmuImageRoute
@@ -746,6 +754,7 @@ export interface FileRoutesByTo {
   '/admin/predpovede': typeof AuthenticatedAdminPredpovedeIndexRoute
   '/api/public/radar/chmi/frames': typeof ApiPublicRadarChmiFramesRoute
   '/api/public/radar/chmi/image': typeof ApiPublicRadarChmiImageRoute
+  '/api/public/radar/inca/frames': typeof ApiPublicRadarIncaFramesRoute
   '/api/public/radar/shmu/frames': typeof ApiPublicRadarShmuFramesRoute
   '/api/public/radar/shmu/grid': typeof ApiPublicRadarShmuGridRoute
   '/api/public/radar/shmu/image': typeof ApiPublicRadarShmuImageRoute
@@ -839,6 +848,7 @@ export interface FileRoutesById {
   '/_authenticated/admin/predpovede/': typeof AuthenticatedAdminPredpovedeIndexRoute
   '/api/public/radar/chmi/frames': typeof ApiPublicRadarChmiFramesRoute
   '/api/public/radar/chmi/image': typeof ApiPublicRadarChmiImageRoute
+  '/api/public/radar/inca/frames': typeof ApiPublicRadarIncaFramesRoute
   '/api/public/radar/shmu/frames': typeof ApiPublicRadarShmuFramesRoute
   '/api/public/radar/shmu/grid': typeof ApiPublicRadarShmuGridRoute
   '/api/public/radar/shmu/image': typeof ApiPublicRadarShmuImageRoute
@@ -932,6 +942,7 @@ export interface FileRouteTypes {
     | '/admin/predpovede/'
     | '/api/public/radar/chmi/frames'
     | '/api/public/radar/chmi/image'
+    | '/api/public/radar/inca/frames'
     | '/api/public/radar/shmu/frames'
     | '/api/public/radar/shmu/grid'
     | '/api/public/radar/shmu/image'
@@ -1017,6 +1028,7 @@ export interface FileRouteTypes {
     | '/admin/predpovede'
     | '/api/public/radar/chmi/frames'
     | '/api/public/radar/chmi/image'
+    | '/api/public/radar/inca/frames'
     | '/api/public/radar/shmu/frames'
     | '/api/public/radar/shmu/grid'
     | '/api/public/radar/shmu/image'
@@ -1109,6 +1121,7 @@ export interface FileRouteTypes {
     | '/_authenticated/admin/predpovede/'
     | '/api/public/radar/chmi/frames'
     | '/api/public/radar/chmi/image'
+    | '/api/public/radar/inca/frames'
     | '/api/public/radar/shmu/frames'
     | '/api/public/radar/shmu/grid'
     | '/api/public/radar/shmu/image'
@@ -1172,6 +1185,7 @@ export interface RootRouteChildren {
   ApiPublicHooksWindPollRoute: typeof ApiPublicHooksWindPollRoute
   ApiPublicRadarChmiFramesRoute: typeof ApiPublicRadarChmiFramesRoute
   ApiPublicRadarChmiImageRoute: typeof ApiPublicRadarChmiImageRoute
+  ApiPublicRadarIncaFramesRoute: typeof ApiPublicRadarIncaFramesRoute
   ApiPublicRadarShmuFramesRoute: typeof ApiPublicRadarShmuFramesRoute
   ApiPublicRadarShmuGridRoute: typeof ApiPublicRadarShmuGridRoute
   ApiPublicRadarShmuImageRoute: typeof ApiPublicRadarShmuImageRoute
@@ -1796,6 +1810,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof ApiPublicRadarShmuFramesRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/api/public/radar/inca/frames': {
+      id: '/api/public/radar/inca/frames'
+      path: '/api/public/radar/inca/frames'
+      fullPath: '/api/public/radar/inca/frames'
+      preLoaderRoute: typeof ApiPublicRadarIncaFramesRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/api/public/radar/chmi/image': {
       id: '/api/public/radar/chmi/image'
       path: '/api/public/radar/chmi/image'
@@ -2003,6 +2024,7 @@ const rootRouteChildren: RootRouteChildren = {
   ApiPublicHooksWindPollRoute: ApiPublicHooksWindPollRoute,
   ApiPublicRadarChmiFramesRoute: ApiPublicRadarChmiFramesRoute,
   ApiPublicRadarChmiImageRoute: ApiPublicRadarChmiImageRoute,
+  ApiPublicRadarIncaFramesRoute: ApiPublicRadarIncaFramesRoute,
   ApiPublicRadarShmuFramesRoute: ApiPublicRadarShmuFramesRoute,
   ApiPublicRadarShmuGridRoute: ApiPublicRadarShmuGridRoute,
   ApiPublicRadarShmuImageRoute: ApiPublicRadarShmuImageRoute,
