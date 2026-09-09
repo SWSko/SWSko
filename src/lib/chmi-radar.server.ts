@@ -4,6 +4,7 @@
  * takže dekódovanú mriežku vieme prekresliť na PNG prekryv mapy.
  */
 import * as hdf5 from "jsfive";
+import { encode as encodePng } from "fast-png";
 import { dbzColor, DBZ_MIN_DRAW } from "@/lib/shmu-radar.server";
 
 const BASE = "https://opendata.chmi.cz/meteorology/weather/radar/composite/maxz/hdf5";
@@ -104,14 +105,6 @@ export async function fetchChmiGrid(file: string): Promise<ChmiGrid> {
 
 /** Vykreslí mriežku do PNG s priehľadným pozadím (rovnaká škála ako slovenský radar). */
 export function renderChmiPng(grid: ChmiGrid, scale = 1): Uint8Array {
-  // Import až tu, aby sa kodér nenačítal pri obyčajnom čítaní metadát.
-  // eslint-disable-next-line @typescript-eslint/no-var-requires
-  return renderInternal(grid, scale);
-}
-
-import { encode as encodePng } from "fast-png";
-
-function renderInternal(grid: ChmiGrid, scale: number): Uint8Array {
   const w = Math.max(1, Math.floor(grid.cols / scale));
   const h = Math.max(1, Math.floor(grid.rows / scale));
   const out = new Uint8Array(w * h * 4);
