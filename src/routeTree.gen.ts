@@ -15,6 +15,7 @@ import { Route as SkAOkolieRouteImport } from './routes/sk-a-okolie'
 import { Route as SitemapDotxmlRouteImport } from './routes/sitemap[.]xml'
 import { Route as RobotsDottxtRouteImport } from './routes/robots[.]txt'
 import { Route as ResetPasswordRouteImport } from './routes/reset-password'
+import { Route as RadarEuropaRouteImport } from './routes/radar-europa'
 import { Route as RadarRouteImport } from './routes/radar'
 import { Route as PredpovedeRouteImport } from './routes/predpovede'
 import { Route as PredpovedOkresyRouteImport } from './routes/predpoved-okresy'
@@ -142,6 +143,11 @@ const RobotsDottxtRoute = RobotsDottxtRouteImport.update({
 const ResetPasswordRoute = ResetPasswordRouteImport.update({
   id: '/reset-password',
   path: '/reset-password',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const RadarEuropaRoute = RadarEuropaRouteImport.update({
+  id: '/radar-europa',
+  path: '/radar-europa',
   getParentRoute: () => rootRouteImport,
 } as any)
 const RadarRoute = RadarRouteImport.update({
@@ -687,6 +693,7 @@ export interface FileRoutesByFullPath {
   '/predpoved-okresy': typeof PredpovedOkresyRoute
   '/predpovede': typeof PredpovedeRouteWithChildren
   '/radar': typeof RadarRoute
+  '/radar-europa': typeof RadarEuropaRoute
   '/reset-password': typeof ResetPasswordRoute
   '/robots.txt': typeof RobotsDottxtRoute
   '/sitemap.xml': typeof SitemapDotxmlRoute
@@ -787,6 +794,7 @@ export interface FileRoutesByTo {
   '/podmienky': typeof PodmienkyRoute
   '/predpoved-okresy': typeof PredpovedOkresyRoute
   '/radar': typeof RadarRoute
+  '/radar-europa': typeof RadarEuropaRoute
   '/reset-password': typeof ResetPasswordRoute
   '/robots.txt': typeof RobotsDottxtRoute
   '/sitemap.xml': typeof SitemapDotxmlRoute
@@ -893,6 +901,7 @@ export interface FileRoutesById {
   '/predpoved-okresy': typeof PredpovedOkresyRoute
   '/predpovede': typeof PredpovedeRouteWithChildren
   '/radar': typeof RadarRoute
+  '/radar-europa': typeof RadarEuropaRoute
   '/reset-password': typeof ResetPasswordRoute
   '/robots.txt': typeof RobotsDottxtRoute
   '/sitemap.xml': typeof SitemapDotxmlRoute
@@ -1000,6 +1009,7 @@ export interface FileRouteTypes {
     | '/predpoved-okresy'
     | '/predpovede'
     | '/radar'
+    | '/radar-europa'
     | '/reset-password'
     | '/robots.txt'
     | '/sitemap.xml'
@@ -1100,6 +1110,7 @@ export interface FileRouteTypes {
     | '/podmienky'
     | '/predpoved-okresy'
     | '/radar'
+    | '/radar-europa'
     | '/reset-password'
     | '/robots.txt'
     | '/sitemap.xml'
@@ -1205,6 +1216,7 @@ export interface FileRouteTypes {
     | '/predpoved-okresy'
     | '/predpovede'
     | '/radar'
+    | '/radar-europa'
     | '/reset-password'
     | '/robots.txt'
     | '/sitemap.xml'
@@ -1312,6 +1324,7 @@ export interface RootRouteChildren {
   PredpovedOkresyRoute: typeof PredpovedOkresyRoute
   PredpovedeRoute: typeof PredpovedeRouteWithChildren
   RadarRoute: typeof RadarRoute
+  RadarEuropaRoute: typeof RadarEuropaRoute
   ResetPasswordRoute: typeof ResetPasswordRoute
   RobotsDottxtRoute: typeof RobotsDottxtRoute
   SitemapDotxmlRoute: typeof SitemapDotxmlRoute
@@ -1407,6 +1420,13 @@ declare module '@tanstack/react-router' {
       path: '/reset-password'
       fullPath: '/reset-password'
       preLoaderRoute: typeof ResetPasswordRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/radar-europa': {
+      id: '/radar-europa'
+      path: '/radar-europa'
+      fullPath: '/radar-europa'
+      preLoaderRoute: typeof RadarEuropaRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/radar': {
@@ -2253,6 +2273,7 @@ const rootRouteChildren: RootRouteChildren = {
   PredpovedOkresyRoute: PredpovedOkresyRoute,
   PredpovedeRoute: PredpovedeRouteWithChildren,
   RadarRoute: RadarRoute,
+  RadarEuropaRoute: RadarEuropaRoute,
   ResetPasswordRoute: ResetPasswordRoute,
   RobotsDottxtRoute: RobotsDottxtRoute,
   SitemapDotxmlRoute: SitemapDotxmlRoute,
