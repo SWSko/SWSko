@@ -1,5 +1,12 @@
 import { useEffect, useMemo, useRef, useState } from "react";
-import { MapContainer, GeoJSON, Polyline, CircleMarker, useMapEvents } from "react-leaflet";
+import {
+  MapContainer,
+  GeoJSON,
+  Polyline,
+  CircleMarker,
+  ImageOverlay,
+  useMapEvents,
+} from "react-leaflet";
 import L from "leaflet";
 import "leaflet/dist/leaflet.css";
 import type { FeatureCollection } from "geojson";
@@ -9,6 +16,8 @@ import { Loader2, LineChart, RotateCcw, ImageDown } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { toast } from "sonner";
 import { DISTRICT_BASE_STYLE } from "@/lib/geo-utils";
+import { SHMU_BOUNDS } from "@/lib/radar-image";
+import { CHMI_RADAR_BOUNDS } from "@/lib/cz-radar-bounds";
 import { getCrossSection } from "@/lib/cross-section.functions";
 import {
   crossSectionFilename,
@@ -28,16 +37,38 @@ import {
 type Country = "SK" | "CZ";
 type Point = { lat: number; lon: number };
 
-const CONF: Record<Country, { label: string; geo: string; center: [number, number] }> = {
+const CONF: Record<
+  Country,
+  {
+    label: string;
+    geo: string;
+    center: [number, number];
+    frames: string;
+    image: string;
+    bounds: L.LatLngBoundsExpression;
+  }
+> = {
   SK: {
     label: "Slovensko",
     geo: "/data/sk-districts.geojson",
     center: [48.7, 19.5],
+    frames: "/api/public/radar/shmu/frames",
+    image: "/api/public/radar/shmu/image?f=",
+    bounds: [
+      [SHMU_BOUNDS.south, SHMU_BOUNDS.west],
+      [SHMU_BOUNDS.north, SHMU_BOUNDS.east],
+    ],
   },
   CZ: {
     label: "Česko",
     geo: "/data/cz-districts.geojson",
     center: [49.8, 15.4],
+    frames: "/api/public/radar/chmi/frames",
+    image: "/api/public/radar/chmi/image?f=",
+    bounds: [
+      [CHMI_RADAR_BOUNDS.south, CHMI_RADAR_BOUNDS.west],
+      [CHMI_RADAR_BOUNDS.north, CHMI_RADAR_BOUNDS.east],
+    ],
   },
 };
 
@@ -62,6 +93,7 @@ export default function CrossSectionPanel() {
   const [exportOpen, setExportOpen] = useState(false);
   const [busy, setBusy] = useState(false);
   const [preview, setPreview] = useState<{ dataUrl: string; blob: Blob } | null>(null);
+  const [radarFile, setRadarFile] = useState<string | null>(null);
 
   const run = useServerFn(getCrossSection);
   const mutation = useMutation({
@@ -75,6 +107,22 @@ export default function CrossSectionPanel() {
       .then((r) => r.json())
       .then((d: FeatureCollection) => {
         if (!cancel) setGeo(d);
+      })
+      .catch(() => {});
+    return () => {
+      cancel = true;
+    };
+  }, [country]);
+
+  // najnovšia radarová snímka ako podklad pod čiaru rezu
+  useEffect(() => {
+    let cancel = false;
+    setRadarFile(null);
+    fetch(CONF[country].frames)
+      .then((r) => r.json() as Promise<{ frames?: { file: string }[] }>)
+      .then((d) => {
+        const last = d.frames?.[d.frames.length - 1]?.file ?? null;
+        if (!cancel) setRadarFile(last);
       })
       .catch(() => {});
     return () => {
@@ -190,6 +238,15 @@ export default function CrossSectionPanel() {
             className="h-full w-full bg-background"
             attributionControl={false}
           >
+            {radarFile ? (
+              <ImageOverlay
+                url={`${CONF[country].image}${encodeURIComponent(radarFile)}`}
+                bounds={CONF[country].bounds}
+                opacity={0.9}
+                zIndex={410}
+                className="radar-overlay-vivid"
+              />
+            ) : null}
             <GeoJSON data={geo} style={() => DISTRICT_BASE_STYLE} />
             <ClickPicker onPick={pick} />
             {from ? (
