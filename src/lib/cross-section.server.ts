@@ -27,14 +27,19 @@ const gridCache = new Map<string, CacheEntry>();
 async function latestGrid(
   country: LevelCountry,
   product: LevelProduct,
+  frame?: string,
 ): Promise<LevelGrid | null> {
-  const key = `${country}:${product}`;
+  const key = `${country}:${product}:${frame ?? "latest"}`;
   const hit = gridCache.get(key);
   if (hit && hit.expiresAt > Date.now()) return hit.grid;
   try {
-    const frames = await listLevelFrames(country, product, 1);
-    if (!frames.length) return null;
-    const grid = await fetchLevelGrid(country, product, frames[frames.length - 1].file);
+    let file = frame;
+    if (!file) {
+      const frames = await listLevelFrames(country, product, 1);
+      if (!frames.length) return null;
+      file = frames[frames.length - 1].file;
+    }
+    const grid = await fetchLevelGrid(country, product, file);
     gridCache.set(key, { grid, expiresAt: Date.now() + 4 * 60 * 1000 });
     while (gridCache.size > 8) {
       const oldest = gridCache.keys().next();
@@ -112,11 +117,12 @@ export async function buildCrossSection(
   country: LevelCountry,
   from: { lat: number; lon: number },
   to: { lat: number; lon: number },
+  frame?: string,
 ): Promise<CrossSectionResult> {
   const [zmaxGrid, cappiGrid, etopGrid] = await Promise.all([
-    latestGrid(country, "zmax"),
-    latestGrid(country, "cappi"),
-    latestGrid(country, "etop"),
+    latestGrid(country, "zmax", frame),
+    latestGrid(country, "cappi", frame),
+    latestGrid(country, "etop", frame),
   ]);
 
   const missing: string[] = [];

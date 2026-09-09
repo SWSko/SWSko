@@ -13,7 +13,7 @@ export const Route = createFileRoute("/api/public/radar/level/frames")({
           const { cached } = await import("@/lib/server-cache");
           const { listLevelFrames } = await import("@/lib/radar-levels.server");
           const frames = await cached(`level-frames:${country}:${product}`, 60 * 1000, () =>
-            listLevelFrames(country, product, 8),
+            listLevelFrames(country, product, 150),
           );
           return Response.json(
             { frames },
