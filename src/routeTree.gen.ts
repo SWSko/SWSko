@@ -47,6 +47,7 @@ import { Route as EncyklopediaSlugRouteImport } from './routes/encyklopedia.$slu
 import { Route as DiskusiaSlugRouteImport } from './routes/diskusia.$slug'
 import { Route as DetiPreUcitelkyRouteImport } from './routes/deti.pre-ucitelky'
 import { Route as DetiKvizRouteImport } from './routes/deti.kviz'
+import { Route as CzRadarRouteImport } from './routes/cz.radar'
 import { Route as CzPredpovedOkresyRouteImport } from './routes/cz.predpoved-okresy'
 import { Route as CzPocasieRouteImport } from './routes/cz.pocasie'
 import { Route as AktualitySlugRouteImport } from './routes/aktuality.$slug'
@@ -90,6 +91,8 @@ import { Route as ApiPublicRadarShmuInfoRouteImport } from './routes/api/public/
 import { Route as ApiPublicRadarShmuImageRouteImport } from './routes/api/public/radar/shmu/image'
 import { Route as ApiPublicRadarShmuGridRouteImport } from './routes/api/public/radar/shmu/grid'
 import { Route as ApiPublicRadarShmuFramesRouteImport } from './routes/api/public/radar/shmu/frames'
+import { Route as ApiPublicRadarChmiImageRouteImport } from './routes/api/public/radar/chmi/image'
+import { Route as ApiPublicRadarChmiFramesRouteImport } from './routes/api/public/radar/chmi/frames'
 
 const ZrazkyRoute = ZrazkyRouteImport.update({
   id: '/zrazky',
@@ -279,6 +282,11 @@ const DetiKvizRoute = DetiKvizRouteImport.update({
   id: '/kviz',
   path: '/kviz',
   getParentRoute: () => DetiRoute,
+} as any)
+const CzRadarRoute = CzRadarRouteImport.update({
+  id: '/cz/radar',
+  path: '/cz/radar',
+  getParentRoute: () => rootRouteImport,
 } as any)
 const CzPredpovedOkresyRoute = CzPredpovedOkresyRouteImport.update({
   id: '/cz/predpoved-okresy',
@@ -519,6 +527,17 @@ const ApiPublicRadarShmuFramesRoute =
     path: '/api/public/radar/shmu/frames',
     getParentRoute: () => rootRouteImport,
   } as any)
+const ApiPublicRadarChmiImageRoute = ApiPublicRadarChmiImageRouteImport.update({
+  id: '/api/public/radar/chmi/image',
+  path: '/api/public/radar/chmi/image',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const ApiPublicRadarChmiFramesRoute =
+  ApiPublicRadarChmiFramesRouteImport.update({
+    id: '/api/public/radar/chmi/frames',
+    path: '/api/public/radar/chmi/frames',
+    getParentRoute: () => rootRouteImport,
+  } as any)
 
 export interface FileRoutesByFullPath {
   '/': typeof IndexRoute
@@ -553,6 +572,7 @@ export interface FileRoutesByFullPath {
   '/aktuality/$slug': typeof AktualitySlugRoute
   '/cz/pocasie': typeof CzPocasieRoute
   '/cz/predpoved-okresy': typeof CzPredpovedOkresyRoute
+  '/cz/radar': typeof CzRadarRoute
   '/deti/kviz': typeof DetiKvizRoute
   '/deti/pre-ucitelky': typeof DetiPreUcitelkyRoute
   '/diskusia/$slug': typeof DiskusiaSlugRoute
@@ -597,6 +617,8 @@ export interface FileRoutesByFullPath {
   '/admin/articles/': typeof AuthenticatedAdminArticlesIndexRoute
   '/admin/encyklopedia/': typeof AuthenticatedAdminEncyklopediaIndexRoute
   '/admin/predpovede/': typeof AuthenticatedAdminPredpovedeIndexRoute
+  '/api/public/radar/chmi/frames': typeof ApiPublicRadarChmiFramesRoute
+  '/api/public/radar/chmi/image': typeof ApiPublicRadarChmiImageRoute
   '/api/public/radar/shmu/frames': typeof ApiPublicRadarShmuFramesRoute
   '/api/public/radar/shmu/grid': typeof ApiPublicRadarShmuGridRoute
   '/api/public/radar/shmu/image': typeof ApiPublicRadarShmuImageRoute
@@ -629,6 +651,7 @@ export interface FileRoutesByTo {
   '/aktuality/$slug': typeof AktualitySlugRoute
   '/cz/pocasie': typeof CzPocasieRoute
   '/cz/predpoved-okresy': typeof CzPredpovedOkresyRoute
+  '/cz/radar': typeof CzRadarRoute
   '/deti/kviz': typeof DetiKvizRoute
   '/deti/pre-ucitelky': typeof DetiPreUcitelkyRoute
   '/diskusia/$slug': typeof DiskusiaSlugRoute
@@ -673,6 +696,8 @@ export interface FileRoutesByTo {
   '/admin/articles': typeof AuthenticatedAdminArticlesIndexRoute
   '/admin/encyklopedia': typeof AuthenticatedAdminEncyklopediaIndexRoute
   '/admin/predpovede': typeof AuthenticatedAdminPredpovedeIndexRoute
+  '/api/public/radar/chmi/frames': typeof ApiPublicRadarChmiFramesRoute
+  '/api/public/radar/chmi/image': typeof ApiPublicRadarChmiImageRoute
   '/api/public/radar/shmu/frames': typeof ApiPublicRadarShmuFramesRoute
   '/api/public/radar/shmu/grid': typeof ApiPublicRadarShmuGridRoute
   '/api/public/radar/shmu/image': typeof ApiPublicRadarShmuImageRoute
@@ -713,6 +738,7 @@ export interface FileRoutesById {
   '/aktuality/$slug': typeof AktualitySlugRoute
   '/cz/pocasie': typeof CzPocasieRoute
   '/cz/predpoved-okresy': typeof CzPredpovedOkresyRoute
+  '/cz/radar': typeof CzRadarRoute
   '/deti/kviz': typeof DetiKvizRoute
   '/deti/pre-ucitelky': typeof DetiPreUcitelkyRoute
   '/diskusia/$slug': typeof DiskusiaSlugRoute
@@ -757,6 +783,8 @@ export interface FileRoutesById {
   '/_authenticated/admin/articles/': typeof AuthenticatedAdminArticlesIndexRoute
   '/_authenticated/admin/encyklopedia/': typeof AuthenticatedAdminEncyklopediaIndexRoute
   '/_authenticated/admin/predpovede/': typeof AuthenticatedAdminPredpovedeIndexRoute
+  '/api/public/radar/chmi/frames': typeof ApiPublicRadarChmiFramesRoute
+  '/api/public/radar/chmi/image': typeof ApiPublicRadarChmiImageRoute
   '/api/public/radar/shmu/frames': typeof ApiPublicRadarShmuFramesRoute
   '/api/public/radar/shmu/grid': typeof ApiPublicRadarShmuGridRoute
   '/api/public/radar/shmu/image': typeof ApiPublicRadarShmuImageRoute
@@ -797,6 +825,7 @@ export interface FileRouteTypes {
     | '/aktuality/$slug'
     | '/cz/pocasie'
     | '/cz/predpoved-okresy'
+    | '/cz/radar'
     | '/deti/kviz'
     | '/deti/pre-ucitelky'
     | '/diskusia/$slug'
@@ -841,6 +870,8 @@ export interface FileRouteTypes {
     | '/admin/articles/'
     | '/admin/encyklopedia/'
     | '/admin/predpovede/'
+    | '/api/public/radar/chmi/frames'
+    | '/api/public/radar/chmi/image'
     | '/api/public/radar/shmu/frames'
     | '/api/public/radar/shmu/grid'
     | '/api/public/radar/shmu/image'
@@ -873,6 +904,7 @@ export interface FileRouteTypes {
     | '/aktuality/$slug'
     | '/cz/pocasie'
     | '/cz/predpoved-okresy'
+    | '/cz/radar'
     | '/deti/kviz'
     | '/deti/pre-ucitelky'
     | '/diskusia/$slug'
@@ -917,6 +949,8 @@ export interface FileRouteTypes {
     | '/admin/articles'
     | '/admin/encyklopedia'
     | '/admin/predpovede'
+    | '/api/public/radar/chmi/frames'
+    | '/api/public/radar/chmi/image'
     | '/api/public/radar/shmu/frames'
     | '/api/public/radar/shmu/grid'
     | '/api/public/radar/shmu/image'
@@ -956,6 +990,7 @@ export interface FileRouteTypes {
     | '/aktuality/$slug'
     | '/cz/pocasie'
     | '/cz/predpoved-okresy'
+    | '/cz/radar'
     | '/deti/kviz'
     | '/deti/pre-ucitelky'
     | '/diskusia/$slug'
@@ -1000,6 +1035,8 @@ export interface FileRouteTypes {
     | '/_authenticated/admin/articles/'
     | '/_authenticated/admin/encyklopedia/'
     | '/_authenticated/admin/predpovede/'
+    | '/api/public/radar/chmi/frames'
+    | '/api/public/radar/chmi/image'
     | '/api/public/radar/shmu/frames'
     | '/api/public/radar/shmu/grid'
     | '/api/public/radar/shmu/image'
@@ -1036,6 +1073,7 @@ export interface RootRouteChildren {
   ZrazkyRoute: typeof ZrazkyRoute
   CzPocasieRoute: typeof CzPocasieRoute
   CzPredpovedOkresyRoute: typeof CzPredpovedOkresyRoute
+  CzRadarRoute: typeof CzRadarRoute
   WidgetRadarRoute: typeof WidgetRadarRoute
   ApiPublicLegacyLoginRoute: typeof ApiPublicLegacyLoginRoute
   ApiPublicMigrateUsersRoute: typeof ApiPublicMigrateUsersRoute
@@ -1054,6 +1092,8 @@ export interface RootRouteChildren {
   ApiPublicHooksTempExtremesBackfillRoute: typeof ApiPublicHooksTempExtremesBackfillRoute
   ApiPublicHooksTempExtremesPollRoute: typeof ApiPublicHooksTempExtremesPollRoute
   ApiPublicHooksWindPollRoute: typeof ApiPublicHooksWindPollRoute
+  ApiPublicRadarChmiFramesRoute: typeof ApiPublicRadarChmiFramesRoute
+  ApiPublicRadarChmiImageRoute: typeof ApiPublicRadarChmiImageRoute
   ApiPublicRadarShmuFramesRoute: typeof ApiPublicRadarShmuFramesRoute
   ApiPublicRadarShmuGridRoute: typeof ApiPublicRadarShmuGridRoute
   ApiPublicRadarShmuImageRoute: typeof ApiPublicRadarShmuImageRoute
@@ -1327,6 +1367,13 @@ declare module '@tanstack/react-router' {
       fullPath: '/deti/kviz'
       preLoaderRoute: typeof DetiKvizRouteImport
       parentRoute: typeof DetiRoute
+    }
+    '/cz/radar': {
+      id: '/cz/radar'
+      path: '/cz/radar'
+      fullPath: '/cz/radar'
+      preLoaderRoute: typeof CzRadarRouteImport
+      parentRoute: typeof rootRouteImport
     }
     '/cz/predpoved-okresy': {
       id: '/cz/predpoved-okresy'
@@ -1629,6 +1676,20 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof ApiPublicRadarShmuFramesRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/api/public/radar/chmi/image': {
+      id: '/api/public/radar/chmi/image'
+      path: '/api/public/radar/chmi/image'
+      fullPath: '/api/public/radar/chmi/image'
+      preLoaderRoute: typeof ApiPublicRadarChmiImageRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/api/public/radar/chmi/frames': {
+      id: '/api/public/radar/chmi/frames'
+      path: '/api/public/radar/chmi/frames'
+      fullPath: '/api/public/radar/chmi/frames'
+      preLoaderRoute: typeof ApiPublicRadarChmiFramesRouteImport
+      parentRoute: typeof rootRouteImport
+    }
   }
 }
 
@@ -1792,6 +1853,7 @@ const rootRouteChildren: RootRouteChildren = {
   ZrazkyRoute: ZrazkyRoute,
   CzPocasieRoute: CzPocasieRoute,
   CzPredpovedOkresyRoute: CzPredpovedOkresyRoute,
+  CzRadarRoute: CzRadarRoute,
   WidgetRadarRoute: WidgetRadarRoute,
   ApiPublicLegacyLoginRoute: ApiPublicLegacyLoginRoute,
   ApiPublicMigrateUsersRoute: ApiPublicMigrateUsersRoute,
@@ -1813,6 +1875,8 @@ const rootRouteChildren: RootRouteChildren = {
     ApiPublicHooksTempExtremesBackfillRoute,
   ApiPublicHooksTempExtremesPollRoute: ApiPublicHooksTempExtremesPollRoute,
   ApiPublicHooksWindPollRoute: ApiPublicHooksWindPollRoute,
+  ApiPublicRadarChmiFramesRoute: ApiPublicRadarChmiFramesRoute,
+  ApiPublicRadarChmiImageRoute: ApiPublicRadarChmiImageRoute,
   ApiPublicRadarShmuFramesRoute: ApiPublicRadarShmuFramesRoute,
   ApiPublicRadarShmuGridRoute: ApiPublicRadarShmuGridRoute,
   ApiPublicRadarShmuImageRoute: ApiPublicRadarShmuImageRoute,

@@ -12,7 +12,6 @@
 - [x] Základ krajín (SK/CZ), 76 českých okresov so stredmi
 - [x] Predpoveď po českých okresoch /cz/predpoved-okresy (modely, hodinovka, nowcast)
 - [x] České staničné dáta ČHMÚ: /cz/pocasie, 127 staníc, história v DB, poller */30
-- [ ] České stanice ČHMÚ (aktuálne teploty a vietor, obnova 30 min)
-- [ ] Český radar ČHMÚ (obnova 10 min)
+- [x] Český radar ČHMÚ: /cz/radar (mozaika maxz, mapa 76 českých okresov)
 - [ ] České mapy okresov, hlásenia a blesky pre ČR
 - [ ] Notifikácie a automatické javy pre ČR
