@@ -90,6 +90,24 @@ function parseSounding(html: string): { levels: SoundingLevel[]; indices: Soundi
   return { levels, indices, title };
 }
 
+const MANDATORY = [1000, 925, 850, 700, 500, 400, 300, 250, 200, 150, 100];
+
+/** Zredukuje vysokorozlišovací profil (tisíce hladín) na čitateľných ~400 bodov. */
+function thin(levels: SoundingLevel[]): SoundingLevel[] {
+  if (levels.length <= 400) return levels;
+  const out: SoundingLevel[] = [];
+  let lastP = Infinity;
+  levels.forEach((l, i) => {
+    const near = MANDATORY.some((p) => Math.abs(l.p - p) < 1.5);
+    const step = l.p > 500 ? 3 : l.p > 200 ? 2 : 1;
+    if (i === 0 || i === levels.length - 1 || near || lastP - l.p >= step) {
+      out.push(l);
+      lastP = l.p;
+    }
+  });
+  return out;
+}
+
 async function fetchSounding(stationId: string, day: string, hour: number): Promise<SoundingResult> {
   const hh = String(hour).padStart(2, "0");
   return cached(`sounding:${stationId}:${day}:${hh}`, 30 * 60_000, async () => {
