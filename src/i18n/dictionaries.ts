@@ -5,8 +5,10 @@ import * as pages from "./parts/pages";
 import * as kids from "./parts/kids";
 import * as profile from "./parts/profile";
 import * as jav from "./parts/jav";
+import * as pages2 from "./parts/pages2";
+import * as pages3 from "./parts/pages3";
 
-const PARTS = [core, home, maps, pages, kids, profile, jav];
+const PARTS = [core, home, maps, pages, kids, profile, jav, pages2, pages3];
 
 export const sk = {
   ...core.sk,
@@ -16,6 +18,8 @@ export const sk = {
   ...kids.sk,
   ...profile.sk,
   ...jav.sk,
+  ...pages2.sk,
+  ...pages3.sk,
 };
 
 export type TranslationKey = keyof typeof sk;
