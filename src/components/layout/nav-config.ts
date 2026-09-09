@@ -2,8 +2,8 @@ import { CloudRain, MapPin, Radar, Wind, Zap, type LucideIcon } from "lucide-rea
 
 export type NavItem = { to: string; label: string; desc: string };
 export type NavEntry =
-  | { kind: "link"; to: string; label: string; activeOn?: string[] }
-  | { kind: "group"; label: string; items: NavItem[] };
+  | { kind: "link"; to: string; label: string; shortLabel?: string; activeOn?: string[] }
+  | { kind: "group"; label: string; shortLabel?: string; items: NavItem[] };
 
 /** Mapy — najdôležitejšia časť webu, vždy samostatné odkazy (nikdy v rozbaľovačke). */
 export const MAP_LINKS: { to: string; label: string; icon: LucideIcon }[] = [
