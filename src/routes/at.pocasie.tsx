@@ -1,7 +1,18 @@
-import { createFileRoute } from "@tanstack/react-router";
+import { createFileRoute, ClientOnly } from "@tanstack/react-router";
 import { useServerFn } from "@tanstack/react-start";
 import { useQuery } from "@tanstack/react-query";
-import { useMemo, useState } from "react";
+import { Suspense, useMemo, useState } from "react";
+import { lazyRetry } from "@/lib/lazy-retry";
+
+const CountryTemperatureMap = lazyRetry(() => import("@/components/CountryTemperatureMap"));
+
+function MapFallback() {
+  return (
+    <div className="flex aspect-[3/2] w-full items-center justify-center rounded-xl border border-border bg-card/40 sm:aspect-[2/1]">
+      <Loader2 className="h-8 w-8 animate-spin text-primary" />
+    </div>
+  );
+}
 import { Loader2, RotateCw, Thermometer, Snowflake, Wind } from "lucide-react";
 import { getAtStations } from "@/lib/at-stations.functions";
 import type { AtStationsPayload } from "@/lib/at-stations.server";
@@ -132,6 +143,18 @@ function AtWeatherPage() {
                 {data.windiest ? `${data.windiest.name} · ${data.windiest.okres}` : ""}
               </p>
             </div>
+          </div>
+
+          <div className="mt-6">
+            <ClientOnly fallback={<MapFallback />}>
+              <Suspense fallback={<MapFallback />}>
+                <CountryTemperatureMap
+                  readings={data.stations}
+                  geoUrl="/data/at-districts.geojson"
+                  center={[47.6, 13.3]}
+                />
+              </Suspense>
+            </ClientOnly>
           </div>
 
           <div className="mt-6 max-w-sm">
