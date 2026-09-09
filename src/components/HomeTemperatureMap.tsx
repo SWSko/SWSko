@@ -66,51 +66,49 @@ export default function HomeTemperatureMap() {
         </Link>
       </div>
 
-      <div className="grid gap-4 lg:grid-cols-[1fr_280px]">
-        <ClientOnly
+      <div className="mb-4 grid grid-cols-2 gap-3">
+        <div className="flex items-center justify-between gap-3 rounded-xl border border-border bg-card p-4">
+          <div className="min-w-0">
+            <div className="flex items-center gap-2 text-[10px] font-medium uppercase tracking-wider text-muted-foreground sm:text-xs">
+              <ArrowUp className="h-3.5 w-3.5 text-orange-400 sm:h-4 sm:w-4" />
+              Najvyššia teplota
+            </div>
+            <p className="mt-1 text-2xl font-extrabold text-orange-400 sm:text-3xl">{max.temp.toFixed(1)}°C</p>
+            <p className="truncate text-sm text-muted-foreground">{max.name}</p>
+            <p className="text-[10px] text-muted-foreground sm:text-[11px]">meranie o {hhmm(max.obsTime)}</p>
+          </div>
+        </div>
+
+        <div className="flex items-center justify-between gap-3 rounded-xl border border-border bg-card p-4">
+          <div className="min-w-0">
+            <div className="flex items-center gap-2 text-[10px] font-medium uppercase tracking-wider text-muted-foreground sm:text-xs">
+              <ArrowDown className="h-3.5 w-3.5 text-sky-400 sm:h-4 sm:w-4" />
+              Najnižšia teplota
+            </div>
+            <p className="mt-1 text-2xl font-extrabold text-sky-400 sm:text-3xl">{min.temp.toFixed(1)}°C</p>
+            <p className="truncate text-sm text-muted-foreground">{min.name}</p>
+            <p className="text-[10px] text-muted-foreground sm:text-[11px]">meranie o {hhmm(min.obsTime)}</p>
+          </div>
+        </div>
+      </div>
+
+      <ClientOnly
+        fallback={
+          <div className="flex aspect-[3/2] sm:aspect-[2/1] w-full items-center justify-center rounded-xl border border-border bg-card/40">
+            <Loader2 className="h-8 w-8 animate-spin text-primary" />
+          </div>
+        }
+      >
+        <Suspense
           fallback={
             <div className="flex aspect-[3/2] sm:aspect-[2/1] w-full items-center justify-center rounded-xl border border-border bg-card/40">
               <Loader2 className="h-8 w-8 animate-spin text-primary" />
             </div>
           }
         >
-          <Suspense
-            fallback={
-              <div className="flex aspect-[3/2] sm:aspect-[2/1] w-full items-center justify-center rounded-xl border border-border bg-card/40">
-                <Loader2 className="h-8 w-8 animate-spin text-primary" />
-              </div>
-            }
-          >
-            <TemperatureMap readings={readings} />
-          </Suspense>
-        </ClientOnly>
-
-        <div className="grid grid-cols-2 gap-3 sm:flex sm:flex-col sm:gap-4">
-          <div className="flex flex-col justify-between rounded-xl border border-border bg-card p-4 sm:flex-1 sm:p-5">
-            <div className="flex items-center gap-2 text-[10px] font-medium uppercase tracking-wider text-muted-foreground sm:text-xs">
-              <ArrowUp className="h-3.5 w-3.5 text-orange-400 sm:h-4 sm:w-4" />
-              Najvyššia teplota
-            </div>
-            <div>
-              <p className="mt-1 text-2xl font-extrabold text-orange-400 sm:mt-2 sm:text-4xl">{max.temp.toFixed(1)}°C</p>
-              <p className="truncate text-sm text-muted-foreground">{max.name}</p>
-            </div>
-            <p className="text-[10px] text-muted-foreground sm:text-[11px]">meranie o {hhmm(max.obsTime)}</p>
-          </div>
-
-          <div className="flex flex-col justify-between rounded-xl border border-border bg-card p-4 sm:flex-1 sm:p-5">
-            <div className="flex items-center gap-2 text-[10px] font-medium uppercase tracking-wider text-muted-foreground sm:text-xs">
-              <ArrowDown className="h-3.5 w-3.5 text-sky-400 sm:h-4 sm:w-4" />
-              Najnižšia teplota
-            </div>
-            <div>
-              <p className="mt-1 text-2xl font-extrabold text-sky-400 sm:mt-2 sm:text-4xl">{min.temp.toFixed(1)}°C</p>
-              <p className="truncate text-sm text-muted-foreground">{min.name}</p>
-            </div>
-            <p className="text-[10px] text-muted-foreground sm:text-[11px]">meranie o {hhmm(min.obsTime)}</p>
-          </div>
-        </div>
-      </div>
+          <TemperatureMap readings={readings} />
+        </Suspense>
+      </ClientOnly>
       <p className="mt-2 text-[11px] text-muted-foreground">{sourceNote}</p>
     </section>
   );
