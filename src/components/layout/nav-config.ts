@@ -2,8 +2,8 @@ import { CloudRain, MapPin, Radar, Wind, Zap, type LucideIcon } from "lucide-rea
 
 export type NavItem = { to: string; label: string; desc: string };
 export type NavEntry =
-  | { kind: "link"; to: string; label: string; activeOn?: string[] }
-  | { kind: "group"; label: string; items: NavItem[] };
+  | { kind: "link"; to: string; label: string; shortLabel?: string; activeOn?: string[] }
+  | { kind: "group"; label: string; shortLabel?: string; items: NavItem[] };
 
 /** Mapy — najdôležitejšia časť webu, vždy samostatné odkazy (nikdy v rozbaľovačke). */
 export const MAP_LINKS: { to: string; label: string; icon: LucideIcon }[] = [
@@ -49,11 +49,12 @@ export const MAP_BAR_PATHS = MAP_BAR_LINKS.map((m) => m.to);
 
 export const NAV: NavEntry[] = [
   { kind: "link", to: "/", label: "Domov" },
-  { kind: "link", to: "/sk-a-okolie", label: "Počasie SK a okolie" },
+  { kind: "link", to: "/sk-a-okolie", label: "Počasie SK a okolie", shortLabel: "SK a okolie" },
 
   {
     kind: "group",
     label: "Počasie SK",
+    shortLabel: "SK",
     items: [
       { to: "/pocasie", label: "Aktuálne teploty", desc: "Merania staníc a historické záznamy" },
       { to: "/predpovede", label: "Predpovede", desc: "Aktuálna predpoveď od našich autorov" },
@@ -67,6 +68,7 @@ export const NAV: NavEntry[] = [
   {
     kind: "group",
     label: "Počasie CZ",
+    shortLabel: "CZ",
     items: [
       {
         to: "/cz/pocasie",
@@ -103,6 +105,7 @@ export const NAV: NavEntry[] = [
   {
     kind: "group",
     label: "Počasie AT",
+    shortLabel: "AT",
     items: [
       {
         to: "/at/pocasie",
@@ -156,7 +159,7 @@ export const NAV: NavEntry[] = [
 ];
 
 export const linkClass =
-  "whitespace-nowrap rounded-md px-2.5 py-2 text-sm font-medium transition-colors hover:bg-accent/40";
+  "min-w-0 truncate whitespace-nowrap rounded-md px-2 py-2 text-[13px] font-medium transition-colors hover:bg-accent/40 lg:px-2.5 lg:text-sm";
 
 export function isLinkActive(entry: Extract<NavEntry, { kind: "link" }>, pathname: string) {
   if (entry.to === "/") return pathname === "/";

@@ -22,7 +22,14 @@ export default function DesktopNav({ pathname }: { pathname: string }) {
                 : "text-muted-foreground hover:text-foreground"
             }`}
           >
-            {entry.label}
+            {entry.shortLabel ? (
+              <>
+                <span className="2xl:hidden">{entry.shortLabel}</span>
+                <span className="hidden 2xl:inline">{entry.label}</span>
+              </>
+            ) : (
+              entry.label
+            )}
           </Link>
         ) : (
           <DropdownMenu key={entry.label}>
@@ -33,8 +40,15 @@ export default function DesktopNav({ pathname }: { pathname: string }) {
                   : "text-muted-foreground hover:text-foreground"
               }`}
             >
-              {entry.label}
-              <ChevronDown className="h-3.5 w-3.5" />
+              {entry.shortLabel ? (
+                <>
+                  <span className="2xl:hidden">{entry.shortLabel}</span>
+                  <span className="hidden 2xl:inline">{entry.label}</span>
+                </>
+              ) : (
+                entry.label
+              )}
+              <ChevronDown className="h-3.5 w-3.5 shrink-0" />
             </DropdownMenuTrigger>
             <DropdownMenuContent
               align="start"

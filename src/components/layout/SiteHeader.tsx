@@ -42,7 +42,7 @@ export default function SiteHeader() {
 
   return (
     <header className="sticky top-0 z-[2000] border-b border-border/60 bg-background">
-      <div className="mx-auto flex h-16 w-full max-w-[1600px] items-center justify-between gap-4 px-4 sm:px-6 lg:grid lg:grid-cols-[minmax(0,1fr)_auto_minmax(0,1fr)] lg:justify-normal lg:gap-8">
+      <div className="mx-auto flex h-16 w-full max-w-[1600px] items-center justify-between gap-4 px-4 sm:px-6 lg:grid lg:grid-cols-[auto_minmax(0,1fr)_auto] lg:justify-normal lg:gap-4 xl:gap-6">
         <Link to="/" className="group flex min-w-0 shrink-0 items-center gap-2">
           <img
             src={logoAsset.url}
@@ -54,11 +54,11 @@ export default function SiteHeader() {
           </span>
         </Link>
 
-        <nav className="hidden items-center justify-center gap-0.5 lg:flex">
+        <nav className="hidden min-w-0 max-w-full items-center justify-center gap-0.5 overflow-hidden lg:flex">
           <DesktopNav pathname={pathname} />
         </nav>
 
-        <div className="flex min-w-0 items-center justify-end gap-1">
+        <div className="flex shrink-0 items-center justify-end gap-1">
           <div className="hidden shrink-0 items-center gap-1 lg:flex">
             <Link
               to="/hladanie"
