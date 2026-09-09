@@ -10,6 +10,7 @@ import {
   WindIcon,
   Share2Icon,
   PencilRulerIcon,
+  LineChartIcon,
 } from "lucide-react";
 
 
