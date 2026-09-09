@@ -6,6 +6,7 @@ import type { FeatureCollection } from "geojson";
 import { Loader2, RefreshCw, Radar as RadarIcon } from "lucide-react";
 import { DISTRICT_BASE_STYLE } from "@/lib/geo-utils";
 import MapTimeline from "@/components/MapTimeline";
+import CountryMapImageExport from "@/components/CountryMapImageExport";
 import { CHMI_RADAR_BOUNDS } from "@/lib/cz-radar-bounds";
 
 type Frame = { file: string; time: string };
@@ -178,6 +179,10 @@ export default function CzRadarMap() {
           Pripravujem animáciu… {ready}/{frames.length}
         </p>
       ) : null}
+
+      <div className="mt-3 flex justify-center">
+        <CountryMapImageExport country="CZ" kind="radar" />
+      </div>
     </>
   );
 }
