@@ -1,44 +1,38 @@
-# Čo ešte chýba Česku a Rakúsku oproti Slovensku
+# Česko a Rakúsko: detail stanice, sťahovanie obrázkov, automatický dážď
 
-Prešiel som stránky, dátové moduly a automatiku. Nižšie je zoznam rozdielov, ktoré som naozaj našiel v kóde. Vyber si, ktoré body mám urobiť — nič nerobím bez tvojho odsúhlasenia.
+Doplním tri veci, ktoré CZ a AT oproti Slovensku chýbajú.
 
-## 1. Detail stanice a história (chýba v CZ aj AT)
-Na Slovensku sa stanica dá rozkliknúť: 24-hodinový graf, denné extrémy, rekordy. České a rakúske stanice sa zobrazujú len ako zoznam a body na mape, bez detailu a bez tabuľky historických záznamov.
+## 1. Detail stanice a história
 
-## 2. Rekordy dňa a denné extrémy (chýba)
-Slovenská stránka teplôt má tabuľku denných záznamov, mapu denných extrémov (pre adminov) a „Rekordy dňa“. CZ/AT majú len aktuálne merania a rebríčky.
+- Stanicu v zozname aj na mape teplôt pôjde rozkliknúť rovnako ako na Slovensku.
+- V detaile bude 24-hodinový graf teploty, vetra a nárazov, dnešné minimum a maximum a čas posledného merania.
+- Keďže české a rakúske merania sa ukladajú každých 30 minút, graf bude mať menej bodov ako slovenský — to je očakávané.
+- Pribudne aj tabuľka denných záznamov pre danú stanicu.
 
-## 3. Sťahovanie obrázkov (chýba)
-Pre Slovensko sa dajú stiahnuť brandované obrázky (teploty, teplotné okno, vietor, hlásenia, radar, verzia pre Instagram Stories). V CZ a AT sa nedá stiahnuť nič.
+## 2. Sťahovanie obrázkov
 
-## 4. Automatický dážď a zrážkové hlásenia (chýba)
-CZ/AT majú automaticky búrky, vietor, mráz a horúčavu. Automatické hlásenie dažďa podľa radaru beží zatiaľ len pre Slovensko. Rovnako chýba samostatná zrážková stránka — CZ aj AT majú len radar.
+- Na stránkach `/cz/pocasie`, `/at/pocasie`, `/cz/vietor`, `/at/vietor`, `/cz/hlasenia`, `/at/hlasenia` pribudne tlačidlo na stiahnutie brandovaného obrázka — rovnaký vzhľad ako na Slovensku, len s obrysom a okresmi príslušnej krajiny.
+- Bude aj varianta pre Instagram Stories, tak ako na SK.
+- V pätičke obrázka bude uvedený správny zdroj (ČHMÚ, resp. GeoSphere Austria).
+- Facebook automatika zostáva len pre Slovensko, ako sme sa dohodli.
 
-## 5. Hodinová predpoveď a „Tu a teraz“ (chýba)
-Slovensko má hodinovú predpoveď, prehľad podľa GPS polohy a sekciu „Moje počasie“. Tieto časti sú viazané na slovenské okresy a stanice.
+## 3. Automatický dážď a zrážková stránka
 
-## 6. Vyhľadávanie a sitemap (chýba)
-Vyhľadávanie na webe pozná len slovenské obce, okresy a stanice. Do sitemap sa české a rakúske stránky nepridávajú, takže ich vyhľadávače horšie nájdu.
+- Pribudnú stránky `/cz/zrazky` a `/at/zrazky` s dvoma úrovňami „Dážď" a „Silný dážď", rovnako ako na SK.
+- Automatické hlásenie dažďa sa bude vytvárať aj pre české a rakúske okresy — z českej radarovej mozaiky a z rakúskeho zrážkového poľa INCA.
+- Rovnaké pravidlá ako na SK: hlásenie najviac raz za okres za 45 minút a automatické odstránenie, keď zrážky ustanú.
+- Odkaz na Zrážky pridám do prepínača máp aj do menu pre obe krajiny.
 
-## 7. Predpovede od autorov, aktuality a zdieľanie
-Textové predpovede admina, počítadlá prečítaní a tlačidlá zdieľania sú len na slovenských stránkach.
+## Poradie prác
 
-## 8. Facebook (zámerne vypnuté)
-Automatické príspevky sú podľa dohody len pre Slovensko. Dá sa zapnúť aj pre CZ/AT, ale je to najdrahšia časť.
+1. Detail stanice a história pre CZ a AT
+2. Sťahovanie obrázkov pre CZ a AT
+3. Zrážkové stránky a automatický dážď
 
-## 9. Frekvencia dát
-SK sa obnovuje každých 10 minút, CZ a AT každých 30 minút (radar 10 minút). To bola tvoja voľba kvôli nákladom — pripomínam len pre úplnosť.
+## Technické detaily
 
-## Odporúčané poradie
-1. Detail stanice a história (najviditeľnejší rozdiel)
-2. Rekordy dňa a denné extrémy
-3. Sťahovanie obrázkov
-4. Automatický dážď + zrážková stránka
-5. Vyhľadávanie a sitemap
-6. Hodinová predpoveď a „Tu a teraz“
-
-## Technické poznámky
-- `cz_station_history` / rakúsky ekvivalent už zbierajú merania, takže detail stanice je hlavne UI + country parameter v `station-history.server.ts`, `station-records.server.ts` a `day-records.functions.ts`.
-- Exporty obrázkov si vyžiadajú country-aware obrys a okresné polygóny v `social-render.server.ts`, `temperature-image.ts`, `wind-image.ts`, `report-image.ts`.
-- Automatický dážď potrebuje prepojiť `precip.server.ts` na `chmi-radar.server.ts` a `inca-radar.server.ts` namiesto pevného SHMÚ zdroja.
-- `search.functions.ts` a `sitemap.xml.ts` potrebujú registre CZ/AT okresov a staníc.
+- `station-history.server.ts` / `.functions.ts` a `station-records.server.ts` dostanú parameter krajiny a budú čítať `cz_station_history` / rakúsky ekvivalent; `StationDetail` komponent sa parametrizuje namiesto kopírovania.
+- Exporty: `temperature-image.ts`, `wind-image.ts`, `report-image.ts` a story varianty dostanú country-aware obrys (`cz-outline.geojson`, `at-outline.geojson`), okresné polygóny a text zdroja; render beží cez existujúci `social-render.server.ts`.
+- Dážď: `precip.server.ts` sa parametrizuje podľa zdroja poľa — `chmi-radar.server.ts` pre CZ a `inca-radar.server.ts` pre AT — a napojí sa na `cz-auto.server.ts` / `at-auto.server.ts` s existujúcim cooldownom a čistením.
+- Nové trasy `cz.zrazky.tsx` a `at.zrazky.tsx`, doplnenie do `CZ_MAP_LINKS`, `AT_MAP_LINKS` a `nav-config.ts`.
+- Cron: dažďová kontrola pobeží spolu s existujúcimi 30-minútovými CZ/AT úlohami, zrážkové polia sa naďalej obnovujú každých 10 minút.
