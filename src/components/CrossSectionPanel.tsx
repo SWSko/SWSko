@@ -238,6 +238,15 @@ export default function CrossSectionPanel() {
             className="h-full w-full bg-background"
             attributionControl={false}
           >
+            {radarFile ? (
+              <ImageOverlay
+                url={`${CONF[country].image}${encodeURIComponent(radarFile)}`}
+                bounds={CONF[country].bounds}
+                opacity={0.9}
+                zIndex={410}
+                className="radar-overlay-vivid"
+              />
+            ) : null}
             <GeoJSON data={geo} style={() => DISTRICT_BASE_STYLE} />
             <ClickPicker onPick={pick} />
             {from ? (
