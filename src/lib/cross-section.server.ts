@@ -134,7 +134,7 @@ export async function buildCrossSection(
 
   if (zmaxGrid && etopGrid) {
     for (let i = 0; i < XS_COLUMNS; i++) {
-      const t = XS_COLUMNS === 1 ? 0 : i / (XS_COLUMNS - 1);
+      const t = i / (XS_COLUMNS - 1);
       const lat = from.lat + (to.lat - from.lat) * t;
       const lon = from.lon + (to.lon - from.lon) * t;
       const zmax = sampleLevel(zmaxGrid, lat, lon);
