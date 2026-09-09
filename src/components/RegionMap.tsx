@@ -18,6 +18,8 @@ import { INCA_BOUNDS } from "@/lib/at-radar-bounds";
 import { WIND_LEVELS } from "@/lib/wind-constants";
 import { styleForJav } from "@/lib/jav-style";
 import type { StationReading } from "@/lib/station-types";
+import RegionImageExport from "@/components/RegionImageExport";
+
 
 type LayerKey = "radar" | "blesky" | "vietor" | "hlasenia" | "teploty";
 
@@ -247,7 +249,28 @@ export default function RegionMap() {
             </button>
           );
         })}
+        <RegionImageExport
+          input={() => ({
+            layers: active,
+            reports,
+            gusts: gusts
+              .filter((g) => g.lat != null && g.lon != null)
+              .map((g) => ({
+                lat: Number(g.lat),
+                lon: Number(g.lon),
+                gust: Number(g.gust),
+                name: g.name,
+              })),
+            strikes: strikes.map((s) => ({ lat: s.lat, lon: s.lon })),
+            temps: shownTemps.map((t) => ({
+              lat: t.lat as number,
+              lon: t.lon as number,
+              temp: t.temp,
+            })),
+          })}
+        />
       </div>
+
 
       <div className="relative h-[62dvh] sm:h-[72dvh]">
         <MapContainer
