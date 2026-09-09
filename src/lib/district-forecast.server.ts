@@ -1,8 +1,9 @@
 import { setResponseHeader } from "@tanstack/react-start/server";
 import { cached } from "@/lib/server-cache";
-import { districtCenter } from "@/lib/district-centers";
+import { findDistrict } from "@/lib/district-lookup";
 import { fetchDistrictForecast } from "@/lib/district-forecast.data";
 import type { DistrictForecast } from "@/lib/district-forecast.types";
+import type { CountryCode } from "@/lib/countries";
 
 function slotKey(now = new Date()): string {
   const parts = new Intl.DateTimeFormat("en-CA", {
@@ -17,12 +18,15 @@ function slotKey(now = new Date()): string {
   return `${get("year")}-${get("month")}-${get("day")}-${Math.floor(Number(get("hour")) / 8)}`;
 }
 
-export async function loadDistrictForecast(okres: string): Promise<DistrictForecast> {
+export async function loadDistrictForecast(
+  okres: string,
+  country: CountryCode = "SK",
+): Promise<DistrictForecast> {
   setResponseHeader("Cache-Control", "public, max-age=1800, s-maxage=7200");
-  const center = districtCenter(okres);
+  const center = findDistrict(country, okres);
   if (!center) throw new Error("Okres sa nenašiel.");
 
-  return cached(`district-forecast:${center.name}:${slotKey()}`, 8 * 60 * 60_000, () =>
+  return cached(`district-forecast:${country}:${center.name}:${slotKey()}`, 8 * 60 * 60_000, () =>
     fetchDistrictForecast(center),
   );
 }
