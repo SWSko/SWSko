@@ -125,7 +125,20 @@ export default function CountryImageExport({
             <Button variant="ghost" onClick={() => setOpen(false)}>
               Zavrieť
             </Button>
-            <SocialDownloadButtons preview={preview} filename={countryImageFilename(country, kind)} />
+            <SocialDownloadButtons
+              preview={preview}
+              filename={
+                kind === "hlasenia"
+                  ? reportsImageFilename(country)
+                  : countryImageFilename(country, kind)
+              }
+              renderStory={
+                kind === "hlasenia"
+                  ? () => renderReportsStoryImage(reportList, country)
+                  : undefined
+              }
+            />
+
           </div>
         </DialogContent>
       </Dialog>
