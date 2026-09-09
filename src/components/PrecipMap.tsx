@@ -422,13 +422,12 @@ export default function PrecipMap({ country = "SK" }: { country?: CountryCode } 
       ) : null}
 
       <div className="mt-3 flex justify-center">
-        {country === "SK" ? (
         <PrecipImageExport
           cells={cells}
           okresy={analysis?.okresy ?? []}
           frameTime={grid?.time ?? Date.now()}
+          country={country}
         />
-        ) : null}
       </div>
 
       <div className="mt-3 rounded-lg border border-border/70 bg-background/60 px-3 py-2 text-xs">

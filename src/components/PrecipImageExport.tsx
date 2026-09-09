@@ -19,10 +19,12 @@ export default function PrecipImageExport({
   cells,
   okresy,
   frameTime,
+  country = "SK",
 }: {
   cells: PrecipCell[];
   okresy: OkresPrecip[];
   frameTime: number;
+  country?: "SK" | "CZ" | "AT";
 }) {
   const [open, setOpen] = useState(false);
   const [busy, setBusy] = useState(false);
@@ -31,7 +33,7 @@ export default function PrecipImageExport({
   const generate = async () => {
     setBusy(true);
     try {
-      const result = await renderPrecipImage({ cells, okresy, frameTime });
+      const result = await renderPrecipImage({ cells, okresy, frameTime, country });
       setPreview(result);
       setOpen(true);
     } catch (e) {
@@ -74,8 +76,8 @@ export default function PrecipImageExport({
             </Button>
             <SocialDownloadButtons
               preview={preview}
-              filename={precipImageFilename()}
-              renderStory={() => renderPrecipStoryImage({ cells, okresy, frameTime })}
+              filename={precipImageFilename(country)}
+              renderStory={() => renderPrecipStoryImage({ cells, okresy, frameTime, country })}
             />
           </div>
         </DialogContent>
