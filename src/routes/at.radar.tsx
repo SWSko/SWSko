@@ -4,6 +4,7 @@ import { lazyRetry } from "@/lib/lazy-retry";
 import { Radar as RadarIcon, Loader2 } from "lucide-react";
 import { usePageView } from "@/components/ViewCounter";
 import ShareButtons from "@/components/ShareButtons";
+import MapTabs from "@/components/MapTabs";
 
 const AtRadarMap = lazyRetry(() => import("@/components/AtRadarMap"));
 
@@ -42,6 +43,7 @@ function AtRadarPage() {
 
   return (
     <div className="mx-auto w-full max-w-5xl px-4 py-10 sm:px-6 sm:py-14">
+      <MapTabs country="AT" />
       <header className="mb-6">
         <div className="flex items-center gap-3">
           <span className="flex h-10 w-10 items-center justify-center rounded-xl bg-gradient-primary text-primary-foreground shadow-glow">
