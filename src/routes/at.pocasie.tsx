@@ -134,6 +134,18 @@ function AtWeatherPage() {
             </div>
           </div>
 
+          <div className="mt-6">
+            <ClientOnly fallback={<MapFallback />}>
+              <Suspense fallback={<MapFallback />}>
+                <CountryTemperatureMap
+                  readings={data.stations}
+                  geoUrl="/data/at-districts.geojson"
+                  center={[47.6, 13.3]}
+                />
+              </Suspense>
+            </ClientOnly>
+          </div>
+
           <div className="mt-6 max-w-sm">
             <input
               type="search"
