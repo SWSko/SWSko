@@ -629,6 +629,7 @@ export type Database = {
           display_name: string | null
           favorite_places: Json
           favorite_stations: Json
+          home_country: string
           home_okres: string | null
           id: string
           legacy_data: Json | null
@@ -655,6 +656,7 @@ export type Database = {
           display_name?: string | null
           favorite_places?: Json
           favorite_stations?: Json
+          home_country?: string
           home_okres?: string | null
           id: string
           legacy_data?: Json | null
@@ -681,6 +683,7 @@ export type Database = {
           display_name?: string | null
           favorite_places?: Json
           favorite_stations?: Json
+          home_country?: string
           home_okres?: string | null
           id?: string
           legacy_data?: Json | null

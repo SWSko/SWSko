@@ -103,7 +103,7 @@ async function notify(
   });
   try {
     const { selectSubscribers } = await import("./push-targeting.server");
-    const subs = await selectSubscribers(supabaseAdmin, kind, okres, { severe });
+    const subs = await selectSubscribers(supabaseAdmin, kind, okres, { severe, country: "AT" });
     if (!subs.length) return;
     const { sendPushToAll } = await import("./notifications.server");
     const { removed } = await sendPushToAll(subs, content);
