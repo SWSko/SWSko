@@ -49,6 +49,28 @@ Nie je to „prepnúť vypínač“. Dnes je celý web postavený na Slovensku: 
 - Zoznamy staníc a okresov presunúť z jednotlivých `*-stations.ts` do jednotného registra podľa krajiny.
 - Licencie: ČHMÚ a GeoSphere vyžadujú uvedenie zdroja — doplniť do pätičky a do exportovaných obrázkov.
 
+## Vplyv na kredity a rýchlosť
+
+### Kredity
+
+- **Predpovede po okresoch a hodinová predpoveď** sú takmer zadarmo — používame Open-Meteo, ktoré je bezplatné a nemáme s ním denné limity. Cache na serveri drží odpoveď 15 minút, takže aj pri veľkom nápore platíme raz za časový slot.
+- **Aktuálne merania staníc** zvyšujú náklady najviac: dnes sťahujeme SHMÚ každých 10 minút. Ak pridáme Česko a Rakúsko s rovnakou frekvenciou, počet automatických stiahnutí sa ztrojnásobí. Poľsko je lacnejšie — API je jednoduchšie, ale dáta sú len raz za hodinu.
+- **Radar** je najobjemnejší dátovo: jeden snímok má ~550 kB a z neho sa ešte renderuje PNG. Ak pôjdeme na viac krajín, každý bude mať vlastný kompozit. Česko by malo fungovať rovnakou cestou ako Slovensko; Rakúsko a Poľsko by mohli vyžadovať iný formát, čo znamená nový parser.
+- **Blesky** sa dnes sťahujú každú minútu pre výrez okolo Slovenska. Rozšírenie výrezu na ČR/AT/PL nezvýši počet volaní, len množstvo spracovaných dát — to je CPU, nie kredity.
+- **Facebook obrázky** sú dnes najdrahšia operácia (renderovanie cez WASM). Ak budeme robiť rovnaké príspevky pre nové krajiny, každý príspevok znásobuje túto záťaž.
+- Celkovo: **predpovede sú bezpečné**, **radar a stanice zdražia lineárne s počtom krajín**, **Poľsko je najslabšie pokryté, takže pomer cena/výkon tam nie je dobrý**.
+
+### Rýchlosť webu
+
+- **Pre používateľa na stránke** sa rýchlosť takmer nezmení: mapy a predpovede sa načítavajú až na svojej stránke, každá krajina má vlastný endpoint. Úvodná stránka zostane slovenská, kým ju neprehodíme na multi-krajiny.
+- **Pre server** pribudne práca: viac cron úloh, viac cache kľúčov, väčšie mapové dáta. Dnešná cache má strop 200 kľúčov, to by pri troch krajinách nestačilo — treba ju zväčšiť alebo rozdeliť podľa krajiny.
+- **Najpomalšie miesto** by boli stránky, ktoré čakajú na aktuálne dáta staníc (`/pocasie`, `/vietor`). Dnes `/pocasie` čaká na SHMÚ. Ak by sme mali tri zdroje, museli by sme buď načítavať len aktívnu krajinu, alebo zaviesť agresívnejšiu cache a načítavanie na pozadí.
+- **Radar** by mal zostať rýchly, ak ho necháme per-krajina a nepúšťame naraz všetky kompozity.
+
+### Záver pre rozhodnutie
+
+Ak chceš začať bezpečne a lacno: **najprv Česko**. Má najlepšie otvorené dáta, rovnaký radarový formát, podobnú administratívnu štruktúru a podobný jazyk. Rakúsko je dobré pre stanice, ale radar je neistý. Poľsko by som nechal na neskôr — dáta sú slabšie a administratívne delenie je veľké (380 powiatov).
+
 ## Čo potrebujem od teba
 
 Ktorú krajinu chceš ako prvú a či ide o plnú funkcionalitu, alebo najprv len predpovede. Podľa toho pripravím podrobný plán prvej etapy.
