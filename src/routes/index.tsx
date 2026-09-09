@@ -12,6 +12,7 @@ import HomeDayRecords from "@/components/HomeDayRecords";
 import HomeTemperatureMap from "@/components/HomeTemperatureMap";
 import HomeCountryTabs from "@/components/home/HomeCountryTabs";
 import { useHomeCountry } from "@/hooks/useHomeCountry";
+import { useT } from "@/i18n";
 import { listActiveFlashNews } from "@/lib/flash-news.functions";
 import { getStormForecast } from "@/lib/storm-forecast.functions";
 import { getSkObservations } from "@/lib/observations.functions";
@@ -102,28 +103,14 @@ export const Route = createFileRoute("/")({
   component: Home,
 });
 
-const HERO: Record<
-  "SK" | "CZ" | "AT",
-  { badge: string; forecast: string; reports: string }
-> = {
-  SK: {
-    badge: "Živé sledovanie počasia nad Slovenskom",
-    forecast: "/predpovede",
-    reports: "/hlasenia",
-  },
-  CZ: {
-    badge: "Živé sledovanie počasia nad Českom",
-    forecast: "/cz/predpoved-okresy",
-    reports: "/cz/hlasenia",
-  },
-  AT: {
-    badge: "Živé sledovanie počasia nad Rakúskom",
-    forecast: "/at/predpoved-okresy",
-    reports: "/at/hlasenia",
-  },
+const HERO: Record<"SK" | "CZ" | "AT", { forecast: string; reports: string }> = {
+  SK: { forecast: "/predpovede", reports: "/hlasenia" },
+  CZ: { forecast: "/cz/predpoved-okresy", reports: "/cz/hlasenia" },
+  AT: { forecast: "/at/predpoved-okresy", reports: "/at/hlasenia" },
 };
 
 function Home() {
+  const t = useT();
   const [country, setCountry] = useHomeCountry();
   const hero = HERO[country];
 
@@ -133,13 +120,13 @@ function Home() {
         <div className="mx-auto flex w-full max-w-7xl flex-col items-center gap-2 px-4 py-5 text-center sm:px-6 sm:py-6">
           <span className="inline-flex items-center gap-1.5 rounded-full border border-border/60 bg-card/60 px-2.5 py-0.5 text-[11px] font-medium text-muted-foreground backdrop-blur">
             <span className="h-1 w-1 animate-pulse rounded-full bg-primary" />
-            {hero.badge}
+            {t(`home.badge.${country}`)}
           </span>
           <h1 className="max-w-4xl text-xl font-extrabold leading-tight tracking-tight sm:text-2xl">
             Severe Weather <span className="text-gradient-primary">Slovakia</span>
           </h1>
           <p className="max-w-xl text-xs text-muted-foreground sm:text-sm">
-            Predpovede, radar a komunitné hlásenia na jednom mieste.
+            {t("home.subtitle")}
           </p>
           <HomeCountryTabs value={country} onChange={setCountry} />
           <div className="flex flex-wrap justify-center gap-2 pt-1">
@@ -147,14 +134,14 @@ function Home() {
               to={hero.forecast}
               className="inline-flex items-center gap-1.5 rounded-md bg-gradient-primary px-3 py-1.5 text-xs font-semibold text-primary-foreground shadow-glow transition-transform hover:scale-[1.02]"
             >
-              Predpovede
+              {t("home.cta.forecast")}
               <ArrowRight className="h-3 w-3" />
             </Link>
             <Link
               to={hero.reports}
               className="inline-flex items-center gap-1.5 rounded-md border border-border bg-card/60 px-3 py-1.5 text-xs font-semibold text-foreground backdrop-blur transition-colors hover:bg-accent"
             >
-              Hlásenia
+              {t("home.cta.reports")}
             </Link>
           </div>
         </div>

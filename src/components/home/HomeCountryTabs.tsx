@@ -1,10 +1,5 @@
 import type { CountryCode } from "@/lib/countries";
-
-const ITEMS: { code: CountryCode; label: string; title: string }[] = [
-  { code: "SK", label: "SK", title: "Slovensko" },
-  { code: "CZ", label: "CZ", title: "Česko" },
-  { code: "AT", label: "AT", title: "Rakúsko" },
-];
+import { useT } from "@/i18n";
 
 /** Prepínač krajiny na úvodnej obrazovke. */
 export default function HomeCountryTabs({
@@ -14,10 +9,16 @@ export default function HomeCountryTabs({
   value: CountryCode;
   onChange: (c: CountryCode) => void;
 }) {
+  const t = useT();
+  const ITEMS: { code: CountryCode; label: string; title: string }[] = [
+    { code: "SK", label: "SK", title: t("home.countryTabs.sk") },
+    { code: "CZ", label: "CZ", title: t("home.countryTabs.cz") },
+    { code: "AT", label: "AT", title: t("home.countryTabs.at") },
+  ];
   return (
     <div
       role="tablist"
-      aria-label="Krajina"
+      aria-label={t("home.countryTabs.aria")}
       className="inline-flex items-center gap-1 rounded-full border border-border/60 bg-card/60 p-1 backdrop-blur"
     >
       {ITEMS.map((it) => {

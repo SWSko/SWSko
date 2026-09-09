@@ -3,6 +3,7 @@ import { useQuery } from "@tanstack/react-query";
 import { Flame, Snowflake, Wind, Zap } from "lucide-react";
 import { getDayRecords } from "@/lib/day-records.functions";
 import { toKmh } from "@/lib/wind-constants";
+import { useT, useLanguage } from "@/i18n";
 
 function timeText(iso: string | null): string | null {
   if (!iso) return null;
@@ -45,6 +46,8 @@ function Tile({
 
 /** Pás s rekordmi dnešného dňa na Slovensku. */
 export default function HomeDayRecords() {
+  const t = useT();
+  const { lang } = useLanguage();
   const fetchRecords = useServerFn(getDayRecords);
   const { data, isLoading } = useQuery({
     queryKey: ["day-records"],
@@ -73,12 +76,12 @@ export default function HomeDayRecords() {
 
   return (
     <section className="mx-auto w-full max-w-7xl px-4 pt-6 sm:px-6">
-      <h2 className="mb-2 text-sm font-semibold text-muted-foreground">Rekordy dňa na Slovensku</h2>
+      <h2 className="mb-2 text-sm font-semibold text-muted-foreground">{t("home.dayRecordsSk")}</h2>
       <div className="grid grid-cols-2 gap-2 sm:grid-cols-4">
         <Tile
           icon={Flame}
           color="text-orange-400"
-          label="Najvyššia teplota"
+          label={t("home.highestTemp")}
           value={data.maxTemp ? `${data.maxTemp.value.toFixed(1)} °C` : "—"}
           place={data.maxTemp?.name}
           time={timeText(data.maxTemp?.time ?? null)}
@@ -86,7 +89,7 @@ export default function HomeDayRecords() {
         <Tile
           icon={Snowflake}
           color="text-sky-400"
-          label="Najnižšia teplota"
+          label={t("home.lowestTemp")}
           value={data.minTemp ? `${data.minTemp.value.toFixed(1)} °C` : "—"}
           place={data.minTemp?.name}
           time={timeText(data.minTemp?.time ?? null)}
@@ -94,7 +97,7 @@ export default function HomeDayRecords() {
         <Tile
           icon={Wind}
           color="text-emerald-400"
-          label="Najsilnejší náraz"
+          label={t("home.strongestGust")}
           value={data.maxGust ? `${Math.round(toKmh(data.maxGust.value))} km/h` : "—"}
           place={data.maxGust?.name}
           time={timeText(data.maxGust?.time ?? null)}
@@ -102,12 +105,12 @@ export default function HomeDayRecords() {
         <Tile
           icon={Zap}
           color="text-amber-400"
-          label="Blesky dnes"
-          value={data.strikes.toLocaleString("sk-SK")}
-          place="celé Slovensko"
+          label={t("home.lightningToday")}
+          value={data.strikes.toLocaleString(lang === "sk" ? "sk-SK" : lang)}
+          place={t("home.wholeCountry")}
         />
       </div>
-      <p className="mt-1 text-[11px] text-muted-foreground">Teploty mimo horských staníc.</p>
+      <p className="mt-1 text-[11px] text-muted-foreground">{t("home.tempsExcludeMountains")}</p>
     </section>
   );
 }

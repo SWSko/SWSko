@@ -5,6 +5,7 @@ import { Link, ClientOnly } from "@tanstack/react-router";
 import { ArrowUp, ArrowDown, Loader2 } from "lucide-react";
 import { lazyRetry } from "@/lib/lazy-retry";
 import { getSkObservations } from "@/lib/observations.functions";
+import { useT } from "@/i18n";
 
 const TemperatureMap = lazyRetry(() => import("@/components/TemperatureMap"));
 
@@ -18,6 +19,7 @@ function hhmm(iso: string): string {
 
 /** Mapa aktuálnych teplôt na úvodnej obrazovke s najvyšším a najnižším meraním. */
 export default function HomeTemperatureMap() {
+  const t = useT();
   const fetchObs = useServerFn(getSkObservations);
   const { data } = useSuspenseQuery({
     queryKey: ["sk-observations"],
@@ -33,23 +35,21 @@ export default function HomeTemperatureMap() {
   const max = sorted[0];
   const min = sorted[sorted.length - 1];
 
-  const sourceNote = max?.source === "SHMÚ"
-    ? "Zdroj: SHMÚ open data — automatické meteostanice, reálne namerané hodnoty."
-    : "Zdroj: letiskové meteostanice (METAR) — záložný zdroj reálnych meraní.";
+  const sourceNote = max?.source === "SHMÚ" ? t("home.source.shmu") : t("home.source.metar");
 
   if (!max || !min) {
     return (
       <section className="mx-auto w-full max-w-7xl px-4 py-6 sm:px-6">
         <div className="mb-3 flex items-end justify-between gap-3">
           <h2 className="text-sm font-semibold uppercase tracking-wider text-muted-foreground">
-            Aktuálne teploty na Slovensku
+            {t("home.currentTempsSk")}
           </h2>
           <Link to="/pocasie" className="text-xs text-primary hover:underline">
-            Všetky stanice
+            {t("home.allStations")}
           </Link>
         </div>
         <div className="rounded-xl border border-border bg-card p-6 text-sm text-muted-foreground">
-          Údaje o teplote sa nepodarilo načítať.
+          {t("home.tempsDataError")}
         </div>
       </section>
     );
@@ -60,10 +60,10 @@ export default function HomeTemperatureMap() {
       <div className="mx-auto w-full max-w-7xl px-4 sm:px-6">
         <div className="mb-3 flex items-end justify-between gap-3">
           <h2 className="text-sm font-semibold uppercase tracking-wider text-muted-foreground">
-            Aktuálne teploty na Slovensku
+            {t("home.currentTempsSk")}
           </h2>
           <Link to="/pocasie" className="text-xs text-primary hover:underline">
-            Všetky stanice
+            {t("home.allStations")}
           </Link>
         </div>
 
@@ -72,11 +72,11 @@ export default function HomeTemperatureMap() {
             <div className="min-w-0">
               <div className="flex items-center gap-2 text-[10px] font-medium uppercase tracking-wider text-muted-foreground sm:text-xs">
                 <ArrowUp className="h-3.5 w-3.5 text-orange-400 sm:h-4 sm:w-4" />
-                Najvyššia teplota
+                {t("home.highestTemp")}
               </div>
               <p className="mt-1 text-2xl font-extrabold text-orange-400 sm:text-3xl">{max.temp.toFixed(1)}°C</p>
               <p className="truncate text-sm text-muted-foreground">{max.name}</p>
-              <p className="text-[10px] text-muted-foreground sm:text-[11px]">meranie o {hhmm(max.obsTime)}</p>
+              <p className="text-[10px] text-muted-foreground sm:text-[11px]">{t("home.measuredAt", { time: hhmm(max.obsTime) })}</p>
             </div>
           </div>
 
@@ -84,11 +84,11 @@ export default function HomeTemperatureMap() {
             <div className="min-w-0">
               <div className="flex items-center gap-2 text-[10px] font-medium uppercase tracking-wider text-muted-foreground sm:text-xs">
                 <ArrowDown className="h-3.5 w-3.5 text-sky-400 sm:h-4 sm:w-4" />
-                Najnižšia teplota
+                {t("home.lowestTemp")}
               </div>
               <p className="mt-1 text-2xl font-extrabold text-sky-400 sm:text-3xl">{min.temp.toFixed(1)}°C</p>
               <p className="truncate text-sm text-muted-foreground">{min.name}</p>
-              <p className="text-[10px] text-muted-foreground sm:text-[11px]">meranie o {hhmm(min.obsTime)}</p>
+              <p className="text-[10px] text-muted-foreground sm:text-[11px]">{t("home.measuredAt", { time: hhmm(min.obsTime) })}</p>
             </div>
           </div>
         </div>

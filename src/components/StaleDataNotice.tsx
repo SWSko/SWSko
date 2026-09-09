@@ -3,6 +3,7 @@ import { useServerFn } from "@tanstack/react-start";
 import { useQuery } from "@tanstack/react-query";
 import { AlertTriangle } from "lucide-react";
 import { getSkObservations } from "@/lib/observations.functions";
+import { useT } from "@/i18n";
 
 /** Po koľkých minútach bez nových meraní zobrazíme upozornenie. */
 const STALE_MINUTES = 60;
@@ -12,6 +13,7 @@ const STALE_MINUTES = 60;
  * Zmizne automaticky, hneď ako dáta začnú znova tiecť.
  */
 export default function StaleDataNotice() {
+  const t = useT();
   const fetchObs = useServerFn(getSkObservations);
   const [mounted, setMounted] = useState(false);
   useEffect(() => setMounted(true), []);
@@ -42,12 +44,12 @@ export default function StaleDataNotice() {
       <div className="flex items-start gap-3 rounded-xl border border-amber-500/40 bg-amber-500/10 p-4">
         <AlertTriangle className="mt-0.5 h-5 w-5 shrink-0 text-amber-400" />
         <div className="text-sm">
-          <p className="font-semibold text-amber-200">Merania nie sú aktuálne</p>
+          <p className="font-semibold text-amber-200">{t("home.stale.title")}</p>
           <p className="mt-1 text-muted-foreground">
             {readings.length === 0
-              ? "Zo SHMÚ sa momentálne nedarí načítať žiadne merania. Zobrazené hodnoty môžu chýbať alebo byť neúplné."
-              : `SHMÚ práve nezverejňuje nové merania — posledné údaje sú spred ${agoText}. Zobrazené teploty preto nemusia zodpovedať skutočnosti.`}{" "}
-            Upozornenie zmizne samo, len čo dáta začnú znova pribúdať.
+              ? t("home.stale.noData")
+              : t("home.stale.oldData", { ago: agoText ?? "" })}
+            {t("home.stale.willDisappear")}
           </p>
         </div>
       </div>

@@ -21,6 +21,7 @@ import { computeStormCells, compassLabel, cellLabel, combineBearings, isNearSlov
 import { useRadarMotion } from "@/hooks/useRadarMotion";
 import { radarMotionAt } from "@/lib/radar-motion";
 import LightningImageExport from "@/components/LightningImageExport";
+import { useT, useLanguage, translate } from "@/i18n";
 
 /** koľko km od hraníc SR ešte výboj zobrazíme */
 const NEAR_BORDER_KM = 15;
@@ -99,6 +100,8 @@ function FitToBounds({ data }: { data: FeatureCollection }) {
 }
 
 export default function LightningMap() {
+  const t = useT();
+  const { lang } = useLanguage();
   const [geo, setGeo] = useState<FeatureCollection | null>(null);
   const [tick, setTick] = useState(0);
 
@@ -201,8 +204,8 @@ export default function LightningMap() {
     const count = counts[normalize(name)]?.count ?? 0;
     layer.bindTooltip(
       `<div class="reports-tt">
-         <div class="reports-tt-title">⚡ Okres ${escapeHtml(name)}</div>
-         <div class="reports-tt-sub">${count} výbojov za 15 min</div>
+         <div class="reports-tt-title">⚡ ${translate(lang, "map.precip.district")} ${escapeHtml(name)}</div>
+         <div class="reports-tt-sub">${translate(lang, "map.lightning.strikesPer15", { count })}</div>
        </div>`,
       { sticky: true, direction: "top", opacity: 1, className: "reports-tooltip" },
     );
@@ -234,7 +237,7 @@ export default function LightningMap() {
       <div className="mb-2 flex flex-wrap items-center gap-2 text-xs">
         <span className="inline-flex items-center gap-1.5 rounded-lg border border-border/70 bg-card/60 px-3 py-1.5 font-medium text-foreground">
           <Zap className="h-3.5 w-3.5 text-yellow-400" />
-          {recent.length} výbojov / 15 min
+          {t("map.lightning.strikesPer15Short", { count: recent.length })}
         </span>
       </div>
       <div className="relative w-full overflow-hidden rounded-xl border border-border bg-map-surface aspect-[2/1]">
@@ -330,21 +333,21 @@ export default function LightningMap() {
 
       {cells.length ? (
         <div className="mt-3 rounded-lg border border-yellow-400/40 bg-yellow-400/5 px-3 py-2 text-xs">
-          <div className="mb-1.5 font-medium text-foreground/90">Búrkové bunky a smer pohybu</div>
+          <div className="mb-1.5 font-medium text-foreground/90">{t("map.lightning.cellsAndDirection")}</div>
           <ul className="space-y-1">
             {cells.map((cell, i) => (
               <li key={cell.id} className="text-muted-foreground">
                 <span className="font-medium text-yellow-200">
-                  {cell.label ?? `Bunka ${i + 1}`}
+                  {cell.label ?? t("map.lightning.cellN", { n: i + 1 })}
                 </span>{" "}
-                · {cell.count} výbojov ·{" "}
+                · {t("map.lightning.strikesCount", { count: cell.count })} ·{" "}
                 {cell.bearing != null ? (
                   <>
-                    postupuje na{" "}
+                    {t("map.precip.movingTo")}{" "}
                     <span className="text-foreground">{compassLabel(cell.bearing)}</span>
                   </>
                 ) : (
-                  "smer sa zatiaľ nedá určiť"
+                  t("map.precip.directionUnknown")
                 )}
               </li>
             ))}
@@ -364,7 +367,7 @@ export default function LightningMap() {
         {stormy.length ? (
           <>
             <div className="mb-1.5 font-medium text-foreground/90">
-              Búrková aktivita podľa okresov
+              {t("map.lightning.activityByDistrict")}
             </div>
             <div className="flex flex-wrap gap-1.5">
               {stormy.map((s) => (
@@ -383,7 +386,7 @@ export default function LightningMap() {
           </>
         ) : (
           <span className="text-muted-foreground">
-            Momentálne nie sú nad Slovenskom zaznamenané žiadne blesky.
+            {t("map.lightning.noneCurrently")}
           </span>
         )}
       </div>

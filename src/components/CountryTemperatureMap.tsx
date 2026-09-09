@@ -6,6 +6,7 @@ import { DISTRICT_BASE_STYLE } from "@/lib/geo-utils";
 import type { FeatureCollection } from "geojson";
 import type { StationReading } from "@/lib/station-types";
 import { Loader2 } from "lucide-react";
+import { useT } from "@/i18n";
 
 /** Farba podľa teploty — rovnaká škála ako na slovenskej mape. */
 function tempColor(t: number): string {
@@ -70,6 +71,7 @@ type Props = {
 
 /** Mapa aktuálnych teplôt pre zvolenú krajinu (CZ/AT). */
 export default function CountryTemperatureMap({ readings, geoUrl, center, onSelect, className }: Props) {
+  const t = useT();
   const [geo, setGeo] = useState<FeatureCollection | null>(null);
   const [zoom, setZoom] = useState(7);
 
@@ -153,7 +155,7 @@ export default function CountryTemperatureMap({ readings, geoUrl, center, onSele
                       onClick={() => onSelect(r)}
                       className="mt-1 block w-full text-xs font-semibold text-primary hover:underline"
                     >
-                      Detail stanice
+                      {t("map.stationDetail")}
                     </button>
                   ) : null}
                 </div>

@@ -4,6 +4,7 @@ import { useQuery } from "@tanstack/react-query";
 import { ArrowDown, ArrowUp } from "lucide-react";
 import { getSkDailyExtremes, getSkObservations } from "@/lib/observations.functions";
 import { isExcludedFromTemp } from "@/lib/shmu-stations";
+import { useT } from "@/i18n";
 
 function hhmm(iso: string): string {
   return new Date(iso).toLocaleTimeString("sk-SK", {
@@ -14,6 +15,7 @@ function hhmm(iso: string): string {
 }
 
 export default function TempExtremes() {
+  const t = useT();
   const fetchObs = useServerFn(getSkObservations);
   const fetchDaily = useServerFn(getSkDailyExtremes);
 
@@ -49,15 +51,16 @@ export default function TempExtremes() {
     <section className="mx-auto w-full max-w-7xl px-4 py-10 sm:px-6">
       <div className="mb-3 flex items-end justify-between gap-3">
         <h2 className="text-sm font-semibold uppercase tracking-wider text-muted-foreground">
-          Namerané teploty na Slovensku
+          {t("home.extremes.title")}
         </h2>
         {obsTime && (
           <p className="text-xs text-muted-foreground">
-            meranie{" "}
-            {obsTime.toLocaleTimeString("sk-SK", {
-              hour: "2-digit",
-              minute: "2-digit",
-              timeZone: "Europe/Bratislava",
+            {t("home.extremes.measuredAt", {
+              time: obsTime.toLocaleTimeString("sk-SK", {
+                hour: "2-digit",
+                minute: "2-digit",
+                timeZone: "Europe/Bratislava",
+              }),
             })}
           </p>
         )}
@@ -76,7 +79,7 @@ export default function TempExtremes() {
         </div>
       ) : !max || !min ? (
         <div className="rounded-xl border border-border bg-card p-6 text-sm text-muted-foreground">
-          Údaje o teplote sa nepodarilo načítať.
+          {t("home.extremes.dataError")}
         </div>
       ) : (
         <>
@@ -84,7 +87,7 @@ export default function TempExtremes() {
             <div className="rounded-xl border border-border bg-card p-5">
               <div className="flex items-center gap-2 text-xs font-medium uppercase tracking-wider text-muted-foreground">
                 <ArrowUp className="h-4 w-4 text-orange-400" />
-                Najvyššia aktuálna teplota
+                {t("home.extremes.highestNow")}
               </div>
               <p className="mt-3 text-4xl font-extrabold text-orange-400">
                 {max.temp.toFixed(1)}°C
@@ -92,36 +95,34 @@ export default function TempExtremes() {
               <p className="mt-1 text-sm text-muted-foreground">{max.name}</p>
               {daily?.max && (
                 <p className="mt-2 text-[11px] leading-relaxed text-muted-foreground">
-                  Denné maximum:{" "}
+                  {t("home.extremes.dailyMax")}
                   <span className="font-semibold text-foreground">
                     {daily.max.temp.toFixed(1)}°C
-                  </span>{" "}
-                  — {daily.max.name}, o {hhmm(daily.max.time)}
+                  </span>
+                  {t("home.extremes.at", { name: daily.max.name, time: hhmm(daily.max.time) })}
                 </p>
               )}
             </div>
             <div className="rounded-xl border border-border bg-card p-5">
               <div className="flex items-center gap-2 text-xs font-medium uppercase tracking-wider text-muted-foreground">
                 <ArrowDown className="h-4 w-4 text-sky-400" />
-                Najnižšia aktuálna teplota
+                {t("home.extremes.lowestNow")}
               </div>
               <p className="mt-3 text-4xl font-extrabold text-sky-400">{min.temp.toFixed(1)}°C</p>
               <p className="mt-1 text-sm text-muted-foreground">{min.name}</p>
               {daily?.min && (
                 <p className="mt-2 text-[11px] leading-relaxed text-muted-foreground">
-                  Denné minimum:{" "}
+                  {t("home.extremes.dailyMin")}
                   <span className="font-semibold text-foreground">
                     {daily.min.temp.toFixed(1)}°C
-                  </span>{" "}
-                  — {daily.min.name}, o {hhmm(daily.min.time)}
+                  </span>
+                  {t("home.extremes.at", { name: daily.min.name, time: hhmm(daily.min.time) })}
                 </p>
               )}
             </div>
           </div>
           <p className="mt-2 text-[11px] text-muted-foreground">
-            {max.source === "SHMÚ"
-              ? "Zdroj: SHMÚ open data — automatické meteostanice, reálne namerané hodnoty."
-              : "Zdroj: letiskové meteostanice (METAR) — záložný zdroj reálnych meraní."}
+            {max.source === "SHMÚ" ? t("home.source.shmu") : t("home.source.metar")}
           </p>
         </>
       )}

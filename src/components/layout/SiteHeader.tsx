@@ -10,11 +10,14 @@ import ThemeToggle from "@/components/ThemeToggle";
 import DesktopNav from "./DesktopNav";
 import MobileNav from "./MobileNav";
 import MapBar from "./MapBar";
+import LanguageSwitcher from "./LanguageSwitcher";
+import { useT } from "@/i18n";
 import { MAP_PATHS } from "./nav-config";
 
 export default function SiteHeader() {
   const [open, setOpen] = useState(false);
   const [email, setEmail] = useState<string | null>(null);
+  const t = useT();
   const router = useRouter();
   const { isStaff } = useIsStaff();
   const pathname = useRouterState({ select: (s) => s.location.pathname });
@@ -64,42 +67,43 @@ export default function SiteHeader() {
             <Link
               to="/hladanie"
               search={{ q: "" }}
-              aria-label="Vyhľadávanie"
+              aria-label={t("common.search")}
               className="inline-flex h-9 w-9 items-center justify-center rounded-md text-muted-foreground transition-colors hover:bg-accent/40 hover:text-foreground"
             >
               <Search className="h-4 w-4" />
             </Link>
             <NotificationBell />
             <ThemeToggle />
+            <LanguageSwitcher />
             <ForceRefreshButton />
             {email ? (
               <>
                 {isStaff && (
                   <Link
                     to="/admin"
-                    title="Admin"
+                    title={t("common.admin")}
                     className="inline-flex items-center gap-1.5 whitespace-nowrap rounded-md px-2 py-2 text-[13px] font-medium text-primary transition-colors hover:bg-accent/40 2xl:text-sm"
                   >
                     <ShieldCheck className="h-4 w-4" />
-                    <span className="hidden xl:inline">Admin</span>
+                    <span className="hidden xl:inline">{t("common.admin")}</span>
                   </Link>
                 )}
                 <Link
                   to="/profil"
-                  title="Profil"
+                  title={t("common.profile")}
                   className="inline-flex items-center gap-1.5 whitespace-nowrap rounded-md px-2 py-2 text-[13px] font-medium text-muted-foreground transition-colors hover:bg-accent/40 hover:text-foreground 2xl:text-sm"
                 >
                   <UserCircle2 className="h-4 w-4" />
-                  <span className="hidden xl:inline">Profil</span>
+                  <span className="hidden xl:inline">{t("common.profile")}</span>
                 </Link>
                 <button
                   type="button"
                   onClick={handleSignOut}
-                  title="Odhlásiť"
+                  title={t("common.signOut")}
                   className="inline-flex items-center gap-1.5 whitespace-nowrap rounded-md px-2 py-2 text-[13px] font-medium text-muted-foreground transition-colors hover:bg-accent/40 hover:text-foreground 2xl:text-sm"
                 >
                   <LogOut className="h-4 w-4" />
-                  <span className="hidden xl:inline">Odhlásiť</span>
+                  <span className="hidden xl:inline">{t("common.signOut")}</span>
                 </button>
               </>
             ) : (
@@ -107,7 +111,7 @@ export default function SiteHeader() {
                 to="/auth"
                 className="inline-flex items-center whitespace-nowrap rounded-md bg-primary px-3 py-2 text-[13px] font-semibold text-primary-foreground shadow-glow transition-colors hover:bg-primary/90 xl:text-sm"
               >
-                Prihlásiť sa
+                {t("common.signIn")}
               </Link>
             )}
           </div>
@@ -116,17 +120,18 @@ export default function SiteHeader() {
             <Link
               to="/hladanie"
               search={{ q: "" }}
-              aria-label="Vyhľadávanie"
+              aria-label={t("common.search")}
               className="inline-flex h-9 w-9 items-center justify-center rounded-md text-muted-foreground hover:text-foreground"
             >
               <Search className="h-4 w-4" />
             </Link>
             <NotificationBell />
             <ThemeToggle />
+            <LanguageSwitcher />
             <ForceRefreshButton />
             <button
               type="button"
-              aria-label="Menu"
+              aria-label={t("common.menu")}
               onClick={() => setOpen((v) => !v)}
               className="inline-flex h-9 w-9 items-center justify-center rounded-md border border-border text-muted-foreground hover:text-foreground"
             >
@@ -155,7 +160,7 @@ export default function SiteHeader() {
                     onClick={() => setOpen(false)}
                     className="rounded-md px-3 py-2 text-sm font-medium text-primary"
                   >
-                    Admin
+                    {t("common.admin")}
                   </Link>
                 )}
                 <Link
@@ -163,14 +168,14 @@ export default function SiteHeader() {
                   onClick={() => setOpen(false)}
                   className="rounded-md px-3 py-2 text-sm font-medium text-muted-foreground hover:text-foreground"
                 >
-                  Profil
+                  {t("common.profile")}
                 </Link>
                 <button
                   type="button"
                   onClick={handleSignOut}
                   className="rounded-md px-3 py-2 text-left text-sm font-medium text-muted-foreground hover:text-foreground"
                 >
-                  Odhlásiť
+                  {t("common.signOut")}
                 </button>
               </>
             ) : (
@@ -179,7 +184,7 @@ export default function SiteHeader() {
                 onClick={() => setOpen(false)}
                 className="rounded-md bg-primary px-3 py-2 text-sm font-semibold text-primary-foreground"
               >
-                Prihlásiť sa
+                {t("common.signIn")}
               </Link>
             )}
           </div>

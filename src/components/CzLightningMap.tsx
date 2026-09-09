@@ -6,6 +6,7 @@ import type { Feature, FeatureCollection } from "geojson";
 import { Zap } from "lucide-react";
 import CountryMapImageExport from "@/components/CountryMapImageExport";
 import { DISTRICT_BASE_STYLE, featureContains, isNearFeatures } from "@/lib/geo-utils";
+import { useT, translate } from "@/i18n";
 import { useLightning, CZ_LIGHTNING_BBOX } from "@/hooks/useLightning";
 
 /** koľko km od hraníc ČR ešte výboj zobrazíme */
@@ -25,6 +26,7 @@ function FitToBounds({ data }: { data: FeatureCollection }) {
 
 /** Živá mapa bleskových výbojov nad Českom (Blitzortung). */
 export default function CzLightningMap() {
+  const t = useT();
   const [geo, setGeo] = useState<FeatureCollection | null>(null);
   const [, setTick] = useState(0);
 
@@ -97,12 +99,11 @@ export default function CzLightningMap() {
       <div className="mb-2 flex flex-wrap items-center gap-2 text-xs">
         <span className="inline-flex items-center gap-1.5 rounded-lg border border-border/70 bg-card/60 px-3 py-1.5 font-medium text-foreground">
           <Zap className="h-3.5 w-3.5 text-yellow-400" />
-          {fresh.length} {fresh.length === 1 ? "výboj" : fresh.length < 5 ? "výboje" : "výbojov"} za
-          posledných 15 minút
+          {t("map.lightning.strikesLast15", { count: fresh.length })}
         </span>
         {storms.length > 0 ? (
           <span className="inline-flex items-center gap-1.5 rounded-lg border border-purple-400/40 bg-purple-500/10 px-3 py-1.5 font-medium text-purple-200">
-            Búrka: {storms.map(([name, n]) => `${name} (${n})`).join(", ")}
+            {t("map.lightning.storm")}: {storms.map(([name, n]) => `${name} (${n})`).join(", ")}
           </span>
         ) : null}
       </div>
@@ -121,7 +122,7 @@ export default function CzLightningMap() {
             <>
               <FitToBounds data={geo} />
               <GeoJSON key={counts.size} data={geo} style={styleFor as never}>
-                <Tooltip sticky>Okresy ČR</Tooltip>
+                <Tooltip sticky>{t("map.lightning.districts.CZ")}</Tooltip>
               </GeoJSON>
             </>
           ) : null}
@@ -163,13 +164,13 @@ export default function CzLightningMap() {
               className="flex items-center justify-between rounded-lg border border-border bg-card/60 px-3 py-2 text-sm"
             >
               <span className="font-medium">{name}</span>
-              <span className="text-muted-foreground">{n} výbojov / 15 min</span>
+              <span className="text-muted-foreground">{t("map.lightning.strikesPer15Short", { count: n })}</span>
             </li>
           ))}
         </ul>
       ) : (
         <p className="mt-4 text-sm text-muted-foreground">
-          Momentálne nad Českom neevidujeme žiadnu búrkovú aktivitu.
+          {t("map.lightning.noneCurrently.CZ")}
         </p>
       )}
     </>
