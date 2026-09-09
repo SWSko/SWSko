@@ -12,6 +12,8 @@ import { useCurrentUser } from "@/hooks/useCurrentUser";
 import { JAV_TYPES } from "@/lib/jav-style";
 import { createReport } from "@/lib/reports.functions";
 import type { CountryCode } from "@/lib/countries";
+import { useT } from "@/i18n";
+import { javLabel } from "@/lib/jav-i18n";
 
 /** Formulár na pridanie hlásenia — spoločný pre SK, ČR aj Rakúsko. */
 export default function ReportForm({
@@ -21,6 +23,7 @@ export default function ReportForm({
   onSuccess?: () => void;
   country?: CountryCode;
 }) {
+  const t = useT();
   const qc = useQueryClient();
   const createFn = useServerFn(createReport);
   const [submitting, setSubmitting] = useState(false);
@@ -46,7 +49,7 @@ export default function ReportForm({
     e.preventDefault();
     if (isSubmittingRef.current) return;
     if (form.lokalita.trim().length < 2) {
-      toast.error("Zadaj lokalitu (aspoň 2 znaky).");
+      toast.error(t("report.form.errLocality"));
       return;
     }
 
@@ -55,13 +58,13 @@ export default function ReportForm({
     try {
       const submittedName = form.author_name.trim();
       if (isAuthed && submittedName && submittedName.length < 2) {
-        toast.error("Meno musí mať aspoň 2 znaky (alebo ho nechaj prázdne).");
+        toast.error(t("report.form.errName"));
         isSubmittingRef.current = false;
         setSubmitting(false);
         return;
       }
       if (form.lat == null || form.lon == null) {
-        toast.error("Vyber obec zo zoznamu (kliknutím na návrh).");
+        toast.error(t("report.form.errSelectPlace"));
         isSubmittingRef.current = false;
         setSubmitting(false);
         return;
@@ -79,8 +82,8 @@ export default function ReportForm({
           country,
         },
       });
-      toast.success("Hlásenie bolo pridané", {
-        description: "Mapa aj zoznam posledných hlásení boli obnovené.",
+      toast.success(t("report.form.successTitle"), {
+        description: t("report.form.successDesc"),
       });
       setForm({
         typ_javu: JAV_TYPES[0],
@@ -99,7 +102,7 @@ export default function ReportForm({
       ]);
       onSuccess?.();
     } catch (err) {
-      toast.error(err instanceof Error ? err.message : "Nepodarilo sa uložiť hlásenie.");
+      toast.error(err instanceof Error ? err.message : t("report.form.errSave"));
     } finally {
       isSubmittingRef.current = false;
       setSubmitting(false);
@@ -110,7 +113,7 @@ export default function ReportForm({
     <form onSubmit={onSubmit} aria-busy={submitting} className="space-y-4">
       <div className="grid gap-4 sm:grid-cols-2">
         <div>
-          <Label htmlFor="typ">Typ javu</Label>
+          <Label htmlFor="typ">{t("report.form.type")}</Label>
           <select
             id="typ"
             disabled={submitting}
@@ -118,15 +121,15 @@ export default function ReportForm({
             value={form.typ_javu}
             onChange={(e) => setForm({ ...form, typ_javu: e.target.value })}
           >
-            {JAV_TYPES.map((t) => (
-              <option key={t} value={t}>
-                {t}
+            {JAV_TYPES.map((typ) => (
+              <option key={typ} value={typ}>
+                {javLabel(typ, t)}
               </option>
             ))}
           </select>
         </div>
         <div>
-          <Label htmlFor="lokalita">Lokalita *</Label>
+          <Label htmlFor="lokalita">{t("report.form.locality")}</Label>
           <ObecAutocomplete
             id="lokalita"
             country={country}
@@ -136,46 +139,42 @@ export default function ReportForm({
               setForm((f) => ({ ...f, lokalita: o.n, okres: o.o, lat: o.lat, lon: o.lon }))
             }
             placeholder={
-              country === "SK" ? "Začni písať obec/mesto…" : "Začni písať názov obce/mesta…"
+              country === "SK" ? t("report.form.placeholderSk") : t("report.form.placeholderOther")
             }
             required
             disabled={submitting}
           />
-          <p className="mt-1 text-xs text-muted-foreground">
-            Vyber obec zo zoznamu — okres sa doplní automaticky.
-          </p>
+          <p className="mt-1 text-xs text-muted-foreground">{t("report.form.hintOkres")}</p>
         </div>
         <div>
-          <Label htmlFor="okres">Okres</Label>
+          <Label htmlFor="okres">{t("report.form.okres")}</Label>
           <Input
             id="okres"
             value={form.okres}
             disabled={submitting}
             onChange={(e) => setForm({ ...form, okres: e.target.value })}
-            placeholder="napr. Košice I"
+            placeholder={t("report.form.okresPlaceholder")}
             maxLength={80}
             readOnly
           />
         </div>
         <div>
-          <Label htmlFor="meno">Tvoje meno</Label>
+          <Label htmlFor="meno">{t("report.form.yourName")}</Label>
           <Input
             id="meno"
             value={form.author_name}
             disabled={submitting || !isAuthed}
             onChange={(e) => setForm({ ...form, author_name: e.target.value })}
-            placeholder={isAuthed ? "napr. Peter (nepovinné)" : "Iba pre prihlásených"}
+            placeholder={isAuthed ? t("report.form.namePlaceholder") : t("report.form.namePlaceholderGuest")}
             maxLength={60}
           />
           <p className="mt-1 text-xs text-muted-foreground">
-            {isAuthed
-              ? "Nepovinné — ak necháš prázdne, použije sa tvoj profil."
-              : "Anonymné hlásenie. Ak sa chceš podpísať, prihlás sa."}
+            {isAuthed ? t("report.form.nameHintAuthed") : t("report.form.nameHintGuest")}
           </p>
         </div>
       </div>
       <div>
-        <Label htmlFor="text">Popis</Label>
+        <Label htmlFor="text">{t("report.form.description")}</Label>
         <Textarea
           id="text"
           value={form.text_hlasenia}
@@ -183,19 +182,19 @@ export default function ReportForm({
           onChange={(e) => setForm({ ...form, text_hlasenia: e.target.value })}
           rows={4}
           maxLength={2000}
-          placeholder="Krátky popis pozorovania..."
+          placeholder={t("report.form.descPlaceholder")}
         />
       </div>
       <Button type="submit" disabled={submitting} className="w-full sm:w-auto">
         {submitting ? (
           <>
             <Loader2 className="mr-2 h-4 w-4 animate-spin" />
-            Ukladám...
+            {t("report.form.saving")}
           </>
         ) : (
           <>
             <Send className="mr-2 h-4 w-4" />
-            Odoslať hlásenie
+            {t("report.form.submit")}
           </>
         )}
       </Button>
