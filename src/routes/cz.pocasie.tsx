@@ -145,6 +145,18 @@ function CzWeatherPage() {
             </div>
           </div>
 
+          <div className="mt-6">
+            <ClientOnly fallback={<MapFallback />}>
+              <Suspense fallback={<MapFallback />}>
+                <CountryTemperatureMap
+                  readings={data.stations}
+                  geoUrl="/data/cz-districts.geojson"
+                  center={[49.8, 15.5]}
+                />
+              </Suspense>
+            </ClientOnly>
+          </div>
+
           <div className="mt-6 max-w-sm">
             <input
               type="search"
