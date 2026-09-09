@@ -52,8 +52,8 @@ const CONF: Record<
     label: "Slovensko",
     geo: "/data/sk-districts.geojson",
     center: [48.7, 19.5],
-    frames: "/api/public/radar/shmu/frames",
-    image: "/api/public/radar/shmu/image?f=",
+    frames: "/api/public/radar/level/frames?c=SK&p=zmax",
+    image: "/api/public/radar/level/image?c=SK&p=zmax&f=",
     bounds: [
       [SHMU_BOUNDS.south, SHMU_BOUNDS.west],
       [SHMU_BOUNDS.north, SHMU_BOUNDS.east],
@@ -63,8 +63,8 @@ const CONF: Record<
     label: "Česko",
     geo: "/data/cz-districts.geojson",
     center: [49.8, 15.4],
-    frames: "/api/public/radar/chmi/frames",
-    image: "/api/public/radar/chmi/image?f=",
+    frames: "/api/public/radar/level/frames?c=CZ&p=zmax",
+    image: "/api/public/radar/level/image?c=CZ&p=zmax&f=",
     bounds: [
       [CHMI_RADAR_BOUNDS.south, CHMI_RADAR_BOUNDS.west],
       [CHMI_RADAR_BOUNDS.north, CHMI_RADAR_BOUNDS.east],
@@ -94,10 +94,12 @@ export default function CrossSectionPanel() {
   const [busy, setBusy] = useState(false);
   const [preview, setPreview] = useState<{ dataUrl: string; blob: Blob } | null>(null);
   const [radarFile, setRadarFile] = useState<string | null>(null);
+  const [frames, setFrames] = useState<{ file: string; time: string }[]>([]);
 
   const run = useServerFn(getCrossSection);
   const mutation = useMutation({
-    mutationFn: (v: { country: Country; from: Point; to: Point }) => run({ data: v }),
+    mutationFn: (v: { country: Country; from: Point; to: Point; frame?: string }) =>
+      run({ data: v }),
   });
   const result = mutation.data;
 
@@ -114,15 +116,18 @@ export default function CrossSectionPanel() {
     };
   }, [country]);
 
-  // najnovšia radarová snímka ako podklad pod čiaru rezu
+  // zoznam dostupných snímok (zvyčajne posledné 1–2 dni), predvolene najnovšia
   useEffect(() => {
     let cancel = false;
     setRadarFile(null);
+    setFrames([]);
     fetch(CONF[country].frames)
-      .then((r) => r.json() as Promise<{ frames?: { file: string }[] }>)
+      .then((r) => r.json() as Promise<{ frames?: { file: string; time: string }[] }>)
       .then((d) => {
-        const last = d.frames?.[d.frames.length - 1]?.file ?? null;
-        if (!cancel) setRadarFile(last);
+        const list = d.frames ?? [];
+        if (cancel) return;
+        setFrames(list);
+        setRadarFile(list[list.length - 1]?.file ?? null);
       })
       .catch(() => {});
     return () => {
@@ -138,7 +143,12 @@ export default function CrossSectionPanel() {
       return;
     }
     setTo(p);
-    mutation.mutate({ country, from, to: p });
+    mutation.mutate({ country, from, to: p, frame: radarFile ?? undefined });
+  };
+
+  const changeFrame = (file: string) => {
+    setRadarFile(file);
+    if (from && to) mutation.mutate({ country, from, to, frame: file });
   };
 
   const renderData: CrossSectionRender | null = useMemo(() => {
