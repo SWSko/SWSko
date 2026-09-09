@@ -52,6 +52,10 @@ import { Route as CzPredpovedOkresyRouteImport } from './routes/cz.predpoved-okr
 import { Route as CzPocasieRouteImport } from './routes/cz.pocasie'
 import { Route as CzHlaseniaRouteImport } from './routes/cz.hlasenia'
 import { Route as CzBleskyRouteImport } from './routes/cz.blesky'
+import { Route as AtPredpovedOkresyRouteImport } from './routes/at.predpoved-okresy'
+import { Route as AtPocasieRouteImport } from './routes/at.pocasie'
+import { Route as AtHlaseniaRouteImport } from './routes/at.hlasenia'
+import { Route as AtBleskyRouteImport } from './routes/at.blesky'
 import { Route as AktualitySlugRouteImport } from './routes/aktuality.$slug'
 import { Route as AuthenticatedVitajRouteImport } from './routes/_authenticated/vitaj'
 import { Route as AuthenticatedProfilRouteImport } from './routes/_authenticated/profil'
@@ -308,6 +312,26 @@ const CzHlaseniaRoute = CzHlaseniaRouteImport.update({
 const CzBleskyRoute = CzBleskyRouteImport.update({
   id: '/cz/blesky',
   path: '/cz/blesky',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const AtPredpovedOkresyRoute = AtPredpovedOkresyRouteImport.update({
+  id: '/at/predpoved-okresy',
+  path: '/at/predpoved-okresy',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const AtPocasieRoute = AtPocasieRouteImport.update({
+  id: '/at/pocasie',
+  path: '/at/pocasie',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const AtHlaseniaRoute = AtHlaseniaRouteImport.update({
+  id: '/at/hlasenia',
+  path: '/at/hlasenia',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const AtBleskyRoute = AtBleskyRouteImport.update({
+  id: '/at/blesky',
+  path: '/at/blesky',
   getParentRoute: () => rootRouteImport,
 } as any)
 const AktualitySlugRoute = AktualitySlugRouteImport.update({
@@ -582,6 +606,10 @@ export interface FileRoutesByFullPath {
   '/profil': typeof AuthenticatedProfilRoute
   '/vitaj': typeof AuthenticatedVitajRoute
   '/aktuality/$slug': typeof AktualitySlugRoute
+  '/at/blesky': typeof AtBleskyRoute
+  '/at/hlasenia': typeof AtHlaseniaRoute
+  '/at/pocasie': typeof AtPocasieRoute
+  '/at/predpoved-okresy': typeof AtPredpovedOkresyRoute
   '/cz/blesky': typeof CzBleskyRoute
   '/cz/hlasenia': typeof CzHlaseniaRoute
   '/cz/pocasie': typeof CzPocasieRoute
@@ -663,6 +691,10 @@ export interface FileRoutesByTo {
   '/profil': typeof AuthenticatedProfilRoute
   '/vitaj': typeof AuthenticatedVitajRoute
   '/aktuality/$slug': typeof AktualitySlugRoute
+  '/at/blesky': typeof AtBleskyRoute
+  '/at/hlasenia': typeof AtHlaseniaRoute
+  '/at/pocasie': typeof AtPocasieRoute
+  '/at/predpoved-okresy': typeof AtPredpovedOkresyRoute
   '/cz/blesky': typeof CzBleskyRoute
   '/cz/hlasenia': typeof CzHlaseniaRoute
   '/cz/pocasie': typeof CzPocasieRoute
@@ -752,6 +784,10 @@ export interface FileRoutesById {
   '/_authenticated/profil': typeof AuthenticatedProfilRoute
   '/_authenticated/vitaj': typeof AuthenticatedVitajRoute
   '/aktuality/$slug': typeof AktualitySlugRoute
+  '/at/blesky': typeof AtBleskyRoute
+  '/at/hlasenia': typeof AtHlaseniaRoute
+  '/at/pocasie': typeof AtPocasieRoute
+  '/at/predpoved-okresy': typeof AtPredpovedOkresyRoute
   '/cz/blesky': typeof CzBleskyRoute
   '/cz/hlasenia': typeof CzHlaseniaRoute
   '/cz/pocasie': typeof CzPocasieRoute
@@ -841,6 +877,10 @@ export interface FileRouteTypes {
     | '/profil'
     | '/vitaj'
     | '/aktuality/$slug'
+    | '/at/blesky'
+    | '/at/hlasenia'
+    | '/at/pocasie'
+    | '/at/predpoved-okresy'
     | '/cz/blesky'
     | '/cz/hlasenia'
     | '/cz/pocasie'
@@ -922,6 +962,10 @@ export interface FileRouteTypes {
     | '/profil'
     | '/vitaj'
     | '/aktuality/$slug'
+    | '/at/blesky'
+    | '/at/hlasenia'
+    | '/at/pocasie'
+    | '/at/predpoved-okresy'
     | '/cz/blesky'
     | '/cz/hlasenia'
     | '/cz/pocasie'
@@ -1010,6 +1054,10 @@ export interface FileRouteTypes {
     | '/_authenticated/profil'
     | '/_authenticated/vitaj'
     | '/aktuality/$slug'
+    | '/at/blesky'
+    | '/at/hlasenia'
+    | '/at/pocasie'
+    | '/at/predpoved-okresy'
     | '/cz/blesky'
     | '/cz/hlasenia'
     | '/cz/pocasie'
@@ -1095,6 +1143,10 @@ export interface RootRouteChildren {
   SitemapDotxmlRoute: typeof SitemapDotxmlRoute
   VietorRoute: typeof VietorRoute
   ZrazkyRoute: typeof ZrazkyRoute
+  AtBleskyRoute: typeof AtBleskyRoute
+  AtHlaseniaRoute: typeof AtHlaseniaRoute
+  AtPocasieRoute: typeof AtPocasieRoute
+  AtPredpovedOkresyRoute: typeof AtPredpovedOkresyRoute
   CzBleskyRoute: typeof CzBleskyRoute
   CzHlaseniaRoute: typeof CzHlaseniaRoute
   CzPocasieRoute: typeof CzPocasieRoute
@@ -1427,6 +1479,34 @@ declare module '@tanstack/react-router' {
       path: '/cz/blesky'
       fullPath: '/cz/blesky'
       preLoaderRoute: typeof CzBleskyRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/at/predpoved-okresy': {
+      id: '/at/predpoved-okresy'
+      path: '/at/predpoved-okresy'
+      fullPath: '/at/predpoved-okresy'
+      preLoaderRoute: typeof AtPredpovedOkresyRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/at/pocasie': {
+      id: '/at/pocasie'
+      path: '/at/pocasie'
+      fullPath: '/at/pocasie'
+      preLoaderRoute: typeof AtPocasieRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/at/hlasenia': {
+      id: '/at/hlasenia'
+      path: '/at/hlasenia'
+      fullPath: '/at/hlasenia'
+      preLoaderRoute: typeof AtHlaseniaRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/at/blesky': {
+      id: '/at/blesky'
+      path: '/at/blesky'
+      fullPath: '/at/blesky'
+      preLoaderRoute: typeof AtBleskyRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/aktuality/$slug': {
@@ -1891,6 +1971,10 @@ const rootRouteChildren: RootRouteChildren = {
   SitemapDotxmlRoute: SitemapDotxmlRoute,
   VietorRoute: VietorRoute,
   ZrazkyRoute: ZrazkyRoute,
+  AtBleskyRoute: AtBleskyRoute,
+  AtHlaseniaRoute: AtHlaseniaRoute,
+  AtPocasieRoute: AtPocasieRoute,
+  AtPredpovedOkresyRoute: AtPredpovedOkresyRoute,
   CzBleskyRoute: CzBleskyRoute,
   CzHlaseniaRoute: CzHlaseniaRoute,
   CzPocasieRoute: CzPocasieRoute,
