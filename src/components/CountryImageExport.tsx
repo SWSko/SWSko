@@ -79,8 +79,10 @@ export default function CountryImageExport({
         result = await renderCountryWindImage(country, gusts);
       } else {
         const reports = await fetchReports({ data: { country } });
-        result = await renderCountryReportsImage(country, reports);
+        setReportList(reports as Report[]);
+        result = await renderReportsImage(reports as Report[], undefined, country);
       }
+
       setPreview(result);
       setOpen(true);
     } catch (e) {
