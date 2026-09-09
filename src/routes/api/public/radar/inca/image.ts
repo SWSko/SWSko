@@ -2,6 +2,15 @@ import { createFileRoute } from "@tanstack/react-router";
 
 const TIME_RE = /^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}(\+\d{2}:?\d{2}|Z)?$/;
 
+/** Priehľadný 1×1 PNG – použije sa, keď GeoSphere dočasne neodpovie. */
+const BLANK_PNG = Uint8Array.from(
+  atob(
+    "iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mNk+M9QDwADhgGAWjR9awAAAABJRU5ErkJggg==",
+  ),
+  (c) => c.charCodeAt(0),
+);
+
+
 /** PNG prekryv jedného zrážkového snímku INCA (s cache v pamäti servera). */
 export const Route = createFileRoute("/api/public/radar/inca/image")({
   server: {
@@ -19,8 +28,16 @@ export const Route = createFileRoute("/api/public/radar/inca/image")({
             `at-inca-png:${key}`,
             explicit ? 6 * 60 * 60 * 1000 : 10 * 60 * 1000,
             async () => {
-              const grid = await fetchIncaGrid(explicit ? param : undefined);
-              return { value: renderIncaPng(grid), meta: { time: grid.time } };
+              let lastErr: unknown;
+              for (let attempt = 0; attempt < 2; attempt++) {
+                try {
+                  const grid = await fetchIncaGrid(explicit ? param : undefined);
+                  return { value: renderIncaPng(grid), meta: { time: grid.time } };
+                } catch (err) {
+                  lastErr = err;
+                }
+              }
+              throw lastErr;
             },
           );
 
@@ -40,8 +57,18 @@ export const Route = createFileRoute("/api/public/radar/inca/image")({
             },
           });
         } catch (e) {
-          return new Response(e instanceof Error ? e.message : "chyba", { status: 502 });
+          console.error("[inca/image] zlyhalo", param, e);
+          // Radšej prázdny priehľadný snímok než chyba, ktorá zhodí mapu.
+          return new Response(BLANK_PNG.slice().buffer as unknown as BodyInit, {
+            status: 200,
+            headers: {
+              "content-type": "image/png",
+              "cache-control": "public, max-age=60",
+              "x-radar-error": "1",
+            },
+          });
         }
+
       },
     },
   },
