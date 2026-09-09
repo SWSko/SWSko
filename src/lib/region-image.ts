@@ -1,4 +1,4 @@
-import type { FeatureCollection } from "geojson";
+import type { Feature, FeatureCollection } from "geojson";
 import logoAsset from "@/assets/logo.png.asset.json";
 import {
   createCanvas,
@@ -10,6 +10,7 @@ import {
   drawTitle,
   loadImage,
   PALETTE,
+  polygonsOf,
   type ReportImageResult,
 } from "@/lib/report-image";
 import { drawDbzScale } from "@/lib/dbz-scale";
@@ -38,6 +39,12 @@ const GEO_URLS = [
   "/data/sk-districts.geojson",
   "/data/cz-districts.geojson",
   "/data/at-districts.geojson",
+];
+
+const OUTLINE_URLS = [
+  "/data/sk-outline.geojson",
+  "/data/cz-outline.geojson",
+  "/data/at-outline.geojson",
 ];
 
 const RADARS = [
