@@ -132,6 +132,7 @@ const createReportSchema = z.object({
   author_name: z.string().trim().min(2).max(60).optional().nullable(),
   lat: z.number().min(-90).max(90).optional().nullable(),
   lon: z.number().min(-180).max(180).optional().nullable(),
+  country: z.enum(["SK", "CZ", "AT"]).optional(),
 });
 
 // Anonymous-friendly submit: uses anon client so anyone can insert.
@@ -202,6 +203,7 @@ export const createReport = createServerFn({ method: "POST" })
       author_name: authorName,
       lat: data.lat ?? null,
       lon: data.lon ?? null,
+      country: data.country ?? "SK",
     };
 
     let row: { id: string } | null = null;
@@ -220,7 +222,7 @@ export const createReport = createServerFn({ method: "POST" })
     }
 
     // Upozorni používateľov z daného okresu a z priamo susediacich okresov.
-    if (values.okres) {
+    if (values.okres && values.country === "SK") {
       try {
         const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
         const title = `${values.typ_javu} v okrese ${values.okres}`;
