@@ -164,7 +164,7 @@ export default function CountryHome({ country }: { country: Country }) {
           </div>
         </div>
 
-        <div className="h-[46dvh] w-full sm:h-[58dvh]">
+        <div className="h-[40dvh] w-full sm:mx-auto sm:aspect-[2/1] sm:h-auto sm:max-w-7xl sm:px-6">
           <ClientOnly fallback={<MapFallback />}>
             <Suspense fallback={<MapFallback />}>
               {stations.length > 0 ? (
@@ -172,7 +172,7 @@ export default function CountryHome({ country }: { country: Country }) {
                   readings={stations}
                   geoUrl={conf.geoUrl}
                   center={conf.center}
-                  className="rounded-none"
+                  className="sm:rounded-xl"
                 />
               ) : (
                 <MapFallback />
