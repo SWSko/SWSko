@@ -98,7 +98,7 @@ export default function CountryTemperatureMap({ readings, geoUrl, center, onSele
 
   return (
     <div
-      className="relative aspect-[3/2] w-full overflow-hidden rounded-xl border border-border sm:aspect-[2/1]"
+      className="relative h-full w-full overflow-hidden rounded-xl border border-border"
       style={{ background: "var(--map-canvas)" }}
     >
       {geo ? (

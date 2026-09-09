@@ -108,7 +108,7 @@ export default function TemperatureMap({ readings }: { readings: StationReading[
   return (
     <div
       ref={wrapperRef}
-      className="relative w-full overflow-hidden rounded-xl border border-border aspect-[3/2] sm:aspect-[2/1]"
+      className="relative h-full w-full overflow-hidden rounded-xl border border-border"
       style={{
         background: "var(--map-canvas)",
       }}
