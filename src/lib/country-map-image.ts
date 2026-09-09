@@ -163,10 +163,9 @@ export async function renderCountryLightningImage(
 
   const mapBox = { x: 48, y: 196, w: W - 96, h: 640 };
   const stormNames = new Set(districts.map(([name]) => name));
-  const project = await drawBaseMap(ctx, geo, mapBox, (feature) => {
-    const name = (feature?.properties as { name?: string } | undefined)?.name;
-    return name && stormNames.has(name) ? "rgba(245,158,11,0.35)" : PALETTE.land;
-  });
+  const project = await drawBaseMap(ctx, geo, mapBox, (name) =>
+    name && stormNames.has(name) ? "rgba(245,158,11,0.35)" : PALETTE.land,
+  );
 
   for (const s of strikes) {
     const [px, py] = project(s.lon, s.lat);
