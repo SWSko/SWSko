@@ -14,7 +14,7 @@ export default function MapBar() {
     <div className="border-t border-border/60 bg-card/40">
       <nav
         aria-label="Mapy"
-        className="mx-auto grid w-full max-w-[1600px] grid-cols-6 items-stretch gap-1 px-1.5 py-1.5 sm:flex sm:items-center sm:justify-center sm:gap-1 sm:px-6 sm:py-1.5"
+        className="mx-auto grid w-full max-w-[1600px] grid-cols-5 items-stretch gap-1 px-1.5 py-1.5 sm:flex sm:items-center sm:justify-center sm:gap-1 sm:px-6 sm:py-1.5"
       >
         {links.map(({ to, label, icon: Icon }) => (
           <Link
