@@ -226,7 +226,7 @@ export default function RegionMap() {
   }
 
   return (
-    <div className="relative flex min-h-[calc(100dvh-4rem)] w-full flex-col">
+    <div className="relative flex w-full flex-col">
       <div className="grid grid-cols-5 gap-1 border-b border-border bg-background/80 p-1.5 backdrop-blur sm:flex sm:items-center sm:gap-1.5 sm:px-2 sm:py-2">
         {LAYERS.map((l) => {
           const on = has(l.key);
@@ -249,7 +249,7 @@ export default function RegionMap() {
         })}
       </div>
 
-      <div className="relative min-h-[70dvh] flex-1">
+      <div className="relative h-[62dvh] sm:h-[72dvh]">
         <MapContainer
           center={[48.6, 15.5]}
           zoom={6}
