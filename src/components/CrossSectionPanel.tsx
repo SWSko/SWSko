@@ -1,5 +1,5 @@
 import { useEffect, useMemo, useRef, useState } from "react";
-import { MapContainer, GeoJSON, ImageOverlay, Polyline, CircleMarker, useMapEvents } from "react-leaflet";
+import { MapContainer, GeoJSON, Polyline, CircleMarker, useMapEvents } from "react-leaflet";
 import L from "leaflet";
 import "leaflet/dist/leaflet.css";
 import type { FeatureCollection } from "geojson";
@@ -28,26 +28,16 @@ import {
 type Country = "SK" | "CZ";
 type Point = { lat: number; lon: number };
 
-const CONF: Record<Country, { label: string; geo: string; center: [number, number]; radar: string; bounds: L.LatLngBoundsExpression }> = {
+const CONF: Record<Country, { label: string; geo: string; center: [number, number] }> = {
   SK: {
     label: "Slovensko",
     geo: "/data/sk-districts.geojson",
     center: [48.7, 19.5],
-    radar: "/api/public/radar/shmu/image",
-    bounds: [
-      [46.0469, 13.6],
-      [50.7, 23.8045],
-    ],
   },
   CZ: {
     label: "Česko",
     geo: "/data/cz-districts.geojson",
     center: [49.8, 15.4],
-    radar: "/api/public/radar/chmi/image",
-    bounds: [
-      [48.047275, 11.266869],
-      [51.458369, 19.623974],
-    ],
   },
 };
 
@@ -201,7 +191,6 @@ export default function CrossSectionPanel() {
             attributionControl={false}
           >
             <GeoJSON data={geo} style={() => DISTRICT_BASE_STYLE} />
-            <ImageOverlay url={CONF[country].radar} bounds={CONF[country].bounds} opacity={0.75} />
             <ClickPicker onPick={pick} />
             {from ? (
               <CircleMarker center={[from.lat, from.lon]} radius={5} pathOptions={{ color: "#38bdf8" }} />
