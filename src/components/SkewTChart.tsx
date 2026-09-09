@@ -225,6 +225,9 @@ export default function SkewTChart({
           const diffA = a.t - ea;
           const diffB = b.t - eb;
           if (positive ? diffA <= 0 || diffB <= 0 : diffA >= 0 || diffB >= 0) continue;
+          // CIN kreslíme len pod hladinou voľnej konvekcie
+          if (!positive && stats.lfcP != null && b.p < stats.lfcP) continue;
+          if (positive && stats.elP != null && b.p < stats.elP) continue;
           ctx.beginPath();
           ctx.moveTo(xOf(a.t, a.p), yOf(a.p));
           ctx.lineTo(xOf(b.t, b.p), yOf(b.p));
