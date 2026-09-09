@@ -22,7 +22,9 @@ export default function SiteHeader() {
     MAP_PATHS.some((p) => pathname === p || pathname.startsWith(`${p}/`)) ||
     pathname.startsWith("/cz") ||
     pathname.startsWith("/at") ||
-    pathname.startsWith("/sk-a-okolie");
+    pathname.startsWith("/sk-a-okolie") ||
+    pathname.startsWith("/radar-europa");
+
 
   useEffect(() => {
     supabase.auth.getSession().then(({ data }) => {
