@@ -205,16 +205,20 @@ function AerologyPage() {
           {data.indices.length ? (
             <div className="mt-4 rounded-xl border border-border/60 bg-card/50 p-3">
               <h3 className="mb-2 text-sm font-semibold">Indexy zo sondáže</h3>
-              <div className="grid gap-x-6 gap-y-1 text-sm sm:grid-cols-2 lg:grid-cols-3">
+              <div className="grid grid-cols-[minmax(0,1fr)] gap-x-6 gap-y-1 text-sm sm:grid-cols-2 lg:grid-cols-3">
                 {data.indices.map((i) => (
-                  <div key={i.code} className="flex justify-between gap-3 border-b border-border/40 py-1">
-                    <span className="truncate text-muted-foreground" title={i.label}>
+                  <div
+                    key={i.code}
+                    className="flex min-w-0 items-baseline justify-between gap-3 border-b border-border/40 py-1"
+                  >
+                    <span className="min-w-0 flex-1 break-words text-muted-foreground" title={i.label}>
                       {i.label}
                     </span>
                     <span className="shrink-0 font-medium">{i.value}</span>
                   </div>
                 ))}
               </div>
+
             </div>
           ) : null}
 
