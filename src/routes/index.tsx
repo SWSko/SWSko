@@ -19,6 +19,7 @@ import { getSkObservations } from "@/lib/observations.functions";
 const HomeReportsMap = lazyRetry(() => import("@/components/HomeReportsMap"));
 const HomeFavoriteStations = lazyRetry(() => import("@/components/HomeFavoriteStations"));
 const HomeSkyToday = lazyRetry(() => import("@/components/HomeSkyToday"));
+const CountryHome = lazyRetry(() => import("@/components/home/CountryHome"));
 
 function SectionSkeleton({ tall = false }: { tall?: boolean }) {
   return (
