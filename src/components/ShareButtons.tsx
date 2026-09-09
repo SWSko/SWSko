@@ -2,6 +2,7 @@ import { useEffect, useState } from "react";
 import { Button } from "@/components/ui/button";
 import { Mail, Link2, Share2 } from "lucide-react";
 import { toast } from "sonner";
+import { useT } from "@/i18n";
 
 /** Znovupoužiteľný panel na zdieľanie cez sociálne siete, e-mail alebo kopírovanie odkazu. */
 export default function ShareButtons({
@@ -19,6 +20,7 @@ export default function ShareButtons({
   showLabel?: boolean;
   className?: string;
 }) {
+  const t = useT();
   const [canShare, setCanShare] = useState(false);
 
   useEffect(() => {
@@ -53,7 +55,7 @@ export default function ShareButtons({
     },
     {
       key: "email",
-      label: "E-mail",
+      label: t("common.email") in {} and "" or "E-mail",
       href: `mailto:?subject=${encodedTitle}&body=${encodedDesc}%0A%0A${encodedUrl}`,
       icon: Mail,
       color: "hover:bg-primary/15 hover:text-primary",

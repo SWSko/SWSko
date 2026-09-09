@@ -534,6 +534,28 @@ function ProfilePage() {
           </CardContent>
         </Card>
 
+        <Card className="mt-6 border-border bg-surface">
+          <CardHeader>
+            <CardTitle className="text-xl text-foreground">{t("profile.languageTitle")}</CardTitle>
+          </CardHeader>
+          <CardContent className="space-y-4">
+            <p className="text-sm text-muted-foreground">{t("profile.languageHint")}</p>
+            <div className="flex flex-wrap gap-2">
+              {LANGS.map((l) => (
+                <Button
+                  key={l}
+                  type="button"
+                  variant={lang === l ? "default" : "outline"}
+                  size="sm"
+                  onClick={() => setLang(l)}
+                >
+                  {LANG_NAMES[l]}
+                </Button>
+              ))}
+            </div>
+          </CardContent>
+        </Card>
+
         <div className="mt-6">
           <Button variant="outline" onClick={handleSignOut} className="w-full sm:w-auto">
             <LogOutIcon className="mr-2 h-4 w-4" />
