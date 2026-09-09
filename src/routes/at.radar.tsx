@@ -103,7 +103,7 @@ function AtRadarPage() {
 
       <ShareButtons
         url={shareUrl}
-        title="Zrážky v Rakúsku — SWS"
+        title={t("map.page.at.radar.title") + " — SWS"}
         variant="compact"
         className="mt-4 justify-start"
       />

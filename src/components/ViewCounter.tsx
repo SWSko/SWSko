@@ -1,4 +1,5 @@
 import { useEffect, useState } from "react";
+import { useT } from "@/i18n";
 import { Eye } from "lucide-react";
 import { supabase } from "@/integrations/supabase/client";
 
@@ -50,7 +51,10 @@ export function ViewCounter({ type, id, className }: Props) {
 
   if (views === null) return null;
 
-  const label = views === 1 ? "prečítanie" : views < 5 ? "prečítania" : "prečítaní";
+  const t = useT();
+  const label = t(
+    `component.viewCounter.${views === 1 ? "one" : views > 0 && views < 5 ? "few" : "many"}`
+  );
 
   return (
     <p className={`inline-flex items-center gap-1.5 text-xs text-muted-foreground ${className ?? ""}`}>

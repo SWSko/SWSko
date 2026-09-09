@@ -297,7 +297,7 @@ function ReportsPage() {
 
       <ShareButtons
         url={shareUrl}
-        title="Hlásenia počasia — Severe Weather Slovakia"
+        title={t("map.page.reports.title") + " — Severe Weather Slovakia"}
         variant="compact"
         className="mt-4 justify-start"
       />

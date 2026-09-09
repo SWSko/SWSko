@@ -73,7 +73,7 @@ function LightningPage() {
 
       <ShareButtons
         url={shareUrl}
-        title="Mapa bleskov — Severe Weather Slovakia"
+        title={t("map.page.lightning.title") + " — Severe Weather Slovakia"}
         variant="compact"
         className="mt-4 justify-start"
       />

@@ -99,7 +99,7 @@ function RadarPage() {
 
       <ShareButtons
         url={shareUrl}
-        title="Radar zrážok — Severe Weather Slovakia"
+        title={t("map.page.radar.title") + " — Severe Weather Slovakia"}
         variant="compact"
         className="mt-4 justify-start"
       />

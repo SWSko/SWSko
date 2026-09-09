@@ -84,7 +84,7 @@ function CzRadarPage() {
 
       <ShareButtons
         url={shareUrl}
-        title="Radar zrážok v Česku — SWS"
+        title={t("map.page.cz.radar.title") + " — SWS"}
         variant="compact"
         className="mt-4 justify-start"
       />

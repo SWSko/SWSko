@@ -73,7 +73,7 @@ function WindPage() {
 
       <ShareButtons
         url={shareUrl}
-        title="Mapa vetra — Severe Weather Slovakia"
+        title={t("map.page.wind.title") + " — Severe Weather Slovakia"}
         variant="compact"
         className="mt-4 justify-start"
       />

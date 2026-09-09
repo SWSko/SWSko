@@ -65,7 +65,7 @@ export default function StationDetailCard({
           <button
             type="button"
             onClick={onToggle}
-            aria-label={`Odstrániť ${r.name} z obľúbených`}
+            aria-label={t("map.station.removeFavorite", { name: r.name })}
             className="text-amber-400 hover:text-amber-300"
           >
             <Star className="h-4 w-4 fill-current" />
@@ -79,7 +79,7 @@ export default function StationDetailCard({
           ))}
         </div>
       ) : (
-        <p className="text-xs text-muted-foreground">Ďalšie veličiny nie sú dostupné.</p>
+        <p className="text-xs text-muted-foreground">{t("map.station.noOtherMetrics")}</p>
       )}
 
       <button
@@ -88,7 +88,7 @@ export default function StationDetailCard({
         className="mt-2 text-xs font-medium text-primary hover:underline"
         aria-expanded={showChart}
       >
-        {showChart ? "Skryť priebeh za 24 h" : "Zobraziť priebeh za 24 h"}
+        {showChart ? t("map.station.hideChart") : t("map.station.showChart")}
       </button>
       {showChart && (
         <div className="mt-2">

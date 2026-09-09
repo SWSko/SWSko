@@ -64,7 +64,7 @@ function AtPrecipPage() {
 
       <ShareButtons
         url={`https://swsko.sk${location.pathname}`}
-        title="Mapa zrážok v Rakúsku — SWS"
+        title={t("map.page.at.precip.title") + " — SWS"}
         variant="compact"
         className="mt-4 justify-start"
       />

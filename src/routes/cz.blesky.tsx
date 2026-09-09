@@ -65,7 +65,7 @@ function CzLightningPage() {
 
       <ShareButtons
         url={`https://swsko.sk${location.pathname}`}
-        title="Mapa bleskov v Česku — SWS"
+        title={t("map.page.cz.lightning.title") + " — SWS"}
         variant="compact"
         className="mt-4 justify-start"
       />

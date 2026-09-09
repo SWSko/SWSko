@@ -1,4 +1,5 @@
 import { useCallback, useEffect, useRef, useState } from "react";
+import { useT } from "@/i18n";
 import { RefreshCw, Sparkles, X } from "lucide-react";
 import { APP_VERSION, BUILD_ID, CHANGELOG, type ChangelogEntry } from "@/lib/changelog";
 
@@ -20,6 +21,7 @@ async function hardReload() {
 }
 
 export function UpdateChecker() {
+  const t = useT();
   const [latest, setLatest] = useState<{ version: string; changelog: ChangelogEntry[] } | null>(
     null,
   );
@@ -74,7 +76,7 @@ export function UpdateChecker() {
           <Sparkles className="mt-0.5 h-5 w-5 shrink-0 text-primary" />
           <div className="min-w-0 flex-1">
             <p className="text-sm font-semibold text-foreground">
-              K dispozícii je nová verzia stránky
+              {t("component.updateChecker.available")}
             </p>
             {entry && (
               <ul className="mt-2 space-y-1 text-xs text-muted-foreground">
@@ -97,20 +99,20 @@ export function UpdateChecker() {
                 className="inline-flex items-center gap-2 rounded-lg bg-gradient-primary px-3 py-2 text-xs font-semibold text-primary-foreground transition-transform hover:scale-[1.02] disabled:opacity-60"
               >
                 <RefreshCw className={`h-3.5 w-3.5 ${busy ? "animate-spin" : ""}`} />
-                Aktualizovať teraz
+                {t("component.updateChecker.updateNow")}
               </button>
               <button
                 type="button"
                 onClick={() => setDismissed(true)}
                 className="rounded-lg border border-border px-3 py-2 text-xs font-medium text-muted-foreground transition-colors hover:text-foreground"
               >
-                Neskôr
+                {t("component.updateChecker.later")}
               </button>
             </div>
           </div>
           <button
             type="button"
-            aria-label="Zavrieť"
+            aria-label={t("component.updateChecker.close")}
             onClick={() => setDismissed(true)}
             className="text-muted-foreground transition-colors hover:text-foreground"
           >
@@ -124,6 +126,7 @@ export function UpdateChecker() {
 
 /** Tlačidlo v hlavičke – vynúti načítanie najnovšej verzie. */
 export function WhatsNewDialog() {
+  const t = useT();
   const [open, setOpen] = useState(false);
 
   useEffect(() => {
@@ -147,9 +150,9 @@ export function WhatsNewDialog() {
         <div className="flex items-start gap-3">
           <Sparkles className="mt-0.5 h-5 w-5 shrink-0 text-primary" />
           <div className="min-w-0 flex-1">
-            <h2 className="text-base font-semibold text-foreground">Čo je nové</h2>
+            <h2 className="text-base font-semibold text-foreground">{t("component.updateChecker.whatsNew")}</h2>
             <p className="text-xs text-muted-foreground">
-              Verzia {APP_VERSION}
+              {t("component.updateChecker.version", { version: APP_VERSION })}
               {entry ? ` · ${entry.date}` : ""}
             </p>
             {entry && (
@@ -167,12 +170,12 @@ export function WhatsNewDialog() {
               onClick={() => setOpen(false)}
               className="mt-4 inline-flex items-center gap-2 rounded-lg bg-gradient-primary px-4 py-2 text-sm font-semibold text-primary-foreground"
             >
-              Rozumiem
+              {t("component.updateChecker.gotIt")}
             </button>
           </div>
           <button
             type="button"
-            aria-label="Zavrieť"
+            aria-label={t("component.updateChecker.close")}
             onClick={() => setOpen(false)}
             className="text-muted-foreground transition-colors hover:text-foreground"
           >
@@ -186,12 +189,13 @@ export function WhatsNewDialog() {
 
 /** Tlačidlo v hlavičke – vynúti načítanie najnovšej verzie. */
 export function ForceRefreshButton({ className = "" }: { className?: string }) {
+  const t = useT();
   const [busy, setBusy] = useState(false);
   return (
     <button
       type="button"
-      title="Aktualizovať stránku (načíta najnovšiu verziu)"
-      aria-label="Aktualizovať stránku"
+      title={t("component.updateChecker.forceRefreshTitle")}
+      aria-label={t("component.updateChecker.forceRefreshAria")}
       disabled={busy}
       onClick={() => {
         setBusy(true);

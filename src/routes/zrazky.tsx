@@ -73,7 +73,7 @@ function PrecipPage() {
 
       <ShareButtons
         url={shareUrl}
-        title="Mapa zrážok — Severe Weather Slovakia"
+        title={t("map.page.precip.title") + " — Severe Weather Slovakia"}
         variant="compact"
         className="mt-4 justify-start"
       />

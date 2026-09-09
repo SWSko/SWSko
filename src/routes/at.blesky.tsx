@@ -65,7 +65,7 @@ function AtLightningPage() {
 
       <ShareButtons
         url={`https://swsko.sk${location.pathname}`}
-        title="Mapa bleskov v Rakúsku — SWS"
+        title={t("map.page.at.lightning.title") + " — SWS"}
         variant="compact"
         className="mt-4 justify-start"
       />
