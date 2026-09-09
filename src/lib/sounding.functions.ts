@@ -123,7 +123,15 @@ async function fetchSounding(stationId: string, day: string, hour: number): Prom
 
     const { levels, indices, title } = parseSounding(html);
     if (levels.length < 5) return empty;
-    return { available: true, stationId, stationTitle: title, day, hour, levels, indices };
+    return {
+      available: true,
+      stationId,
+      stationTitle: title,
+      day,
+      hour,
+      levels: thin(levels),
+      indices,
+    };
   });
 }
 
