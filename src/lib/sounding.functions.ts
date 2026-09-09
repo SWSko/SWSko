@@ -1,0 +1,181 @@
+import { createServerFn } from "@tanstack/react-start";
+import { requireSupabaseAuth } from "@/integrations/supabase/auth-middleware";
+import { setResponseHeader } from "@tanstack/react-start/server";
+import { cached } from "@/lib/server-cache";
+
+export type SoundingLevel = {
+  p: number;
+  h: number | null;
+  t: number | null;
+  td: number | null;
+  rh: number | null;
+  mixr: number | null;
+  dir: number | null;
+  spd: number | null;
+};
+
+export type SoundingIndex = { code: string; label: string; value: number; unit: string };
+
+export type SoundingResult = {
+  available: boolean;
+  stationId: string;
+  stationTitle: string;
+  day: string;
+  hour: number;
+  levels: SoundingLevel[];
+  indices: SoundingIndex[];
+};
+
+const STATION_IDS = new Set([
+  "11035",
+  "11747",
+  "11520",
+  "12843",
+  "11952",
+  "12425",
+  "14015",
+  "14240",
+]);
+
+function num(raw: string): number | null {
+  const v = Number(raw.trim());
+  return Number.isFinite(v) ? v : null;
+}
+
+function decode(s: string): string {
+  return s
+    .replace(/<[^>]*>/g, "")
+    .replace(/&amp;/g, "&")
+    .replace(/&nbsp;/g, " ")
+    .trim();
+}
+
+function parseSounding(html: string): { levels: SoundingLevel[]; indices: SoundingIndex[]; title: string } {
+  const title = decode(/<H3>([^<]*)<\/H3>/i.exec(html)?.[1] ?? "");
+
+  const block = /<PRE>([\s\S]*?)<\/PRE>/i.exec(html)?.[1] ?? "";
+  const levels: SoundingLevel[] = [];
+  for (const line of block.split("\n")) {
+    if (line.length < 40) continue;
+    const cols = line.trim().split(/\s+/);
+    if (cols.length < 8) continue;
+    const p = num(cols[0]!);
+    if (p == null || p <= 0 || p > 1100) continue;
+    levels.push({
+      p,
+      h: num(cols[1]!),
+      t: num(cols[2]!),
+      td: num(cols[3]!),
+      rh: num(cols[4]!),
+      mixr: num(cols[5]!),
+      dir: num(cols[6]!),
+      spd: num(cols[7]!),
+    });
+  }
+
+  const indices: SoundingIndex[] = [];
+  const rowRe = /<TR>\s*<TD>([^<]*)<\/TD>\s*<TD>([^<]*)<\/TD>\s*<TD[^>]*>([^<]*)<\/TD>\s*<TD>([^<]*)<\/TD>/gi;
+  let m: RegExpExecArray | null;
+  while ((m = rowRe.exec(html))) {
+    const value = num(m[3] ?? "");
+    if (value == null) continue;
+    indices.push({
+      code: decode(m[1] ?? ""),
+      label: decode(m[2] ?? ""),
+      value,
+      unit: decode(m[4] ?? ""),
+    });
+  }
+
+  return { levels, indices, title };
+}
+
+async function fetchSounding(stationId: string, day: string, hour: number): Promise<SoundingResult> {
+  const hh = String(hour).padStart(2, "0");
+  return cached(`sounding:${stationId}:${day}:${hh}`, 30 * 60_000, async () => {
+    const url = `https://weather.uwyo.edu/wsgi/sounding?datetime=${encodeURIComponent(
+      `${day} ${hh}:00:00`,
+    )}&id=${stationId}&type=TEXT:LIST&src=BUFR`;
+
+    const empty: SoundingResult = {
+      available: false,
+      stationId,
+      stationTitle: "",
+      day,
+      hour,
+      levels: [],
+      indices: [],
+    };
+
+    let html = "";
+    for (let attempt = 0; attempt < 2; attempt++) {
+      try {
+        const res = await fetch(url, { headers: { accept: "text/html" } });
+        if (res.ok) {
+          html = await res.text();
+          break;
+        }
+      } catch {
+        // skúsime znova
+      }
+    }
+    if (!html || /Unable to retrieve the data/i.test(html)) return empty;
+
+    const { levels, indices, title } = parseSounding(html);
+    if (levels.length < 5) return empty;
+    return { available: true, stationId, stationTitle: title, day, hour, levels, indices };
+  });
+}
+
+async function assertStaff(context: { supabase: { rpc: Function }; userId: string }) {
+  const [admin, moderator] = await Promise.all([
+    context.supabase.rpc("has_role", { _user_id: context.userId, _role: "admin" }),
+    context.supabase.rpc("has_role", { _user_id: context.userId, _role: "moderator" }),
+  ]);
+  if (!admin?.data && !moderator?.data) throw new Error("Nemáš oprávnenie.");
+}
+
+function validate(input: { stationId: string; day: string; hour: number }) {
+  if (!STATION_IDS.has(input?.stationId)) throw new Error("Neznáma stanica.");
+  if (!/^\d{4}-\d{2}-\d{2}$/.test(input?.day ?? "")) throw new Error("Neplatný dátum.");
+  const hour = Number(input.hour);
+  if (hour !== 0 && hour !== 12) throw new Error("Podporované sú len termíny 00Z a 12Z.");
+  return { stationId: input.stationId, day: input.day, hour };
+}
+
+/** Jedno konkrétne meranie (stanica + deň + termín). */
+export const getSounding = createServerFn({ method: "GET" })
+  .middleware([requireSupabaseAuth])
+  .inputValidator(validate)
+  .handler(async ({ data, context }): Promise<SoundingResult> => {
+    await assertStaff(context as never);
+    setResponseHeader("Cache-Control", "private, max-age=300");
+    return fetchSounding(data.stationId, data.day, data.hour);
+  });
+
+/** Najnovšie dostupné meranie — skúsi posledné 4 termíny dozadu. */
+export const getLatestSounding = createServerFn({ method: "GET" })
+  .middleware([requireSupabaseAuth])
+  .inputValidator((input: { stationId: string }) => {
+    if (!STATION_IDS.has(input?.stationId)) throw new Error("Neznáma stanica.");
+    return { stationId: input.stationId };
+  })
+  .handler(async ({ data, context }): Promise<SoundingResult> => {
+    await assertStaff(context as never);
+    setResponseHeader("Cache-Control", "private, max-age=300");
+
+    const now = new Date();
+    let slot = new Date(Date.UTC(now.getUTCFullYear(), now.getUTCMonth(), now.getUTCDate()));
+    slot.setUTCHours(now.getUTCHours() >= 12 ? 12 : 0);
+
+    let last: SoundingResult | null = null;
+    for (let i = 0; i < 4; i++) {
+      const day = slot.toISOString().slice(0, 10);
+      const hour = slot.getUTCHours();
+      const res = await fetchSounding(data.stationId, day, hour);
+      if (res.available) return res;
+      last = res;
+      slot = new Date(slot.getTime() - 12 * 3600_000);
+    }
+    return last!;
+  });
