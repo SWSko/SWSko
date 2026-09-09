@@ -28,7 +28,7 @@ export const NAV: NavEntry[] = [
   { kind: "link", to: "/", label: "Domov" },
   {
     kind: "group",
-    label: "Počasie",
+    label: "Počasie SK",
     items: [
       { to: "/pocasie", label: "Aktuálne teploty", desc: "Merania staníc a historické záznamy" },
       { to: "/predpovede", label: "Predpovede", desc: "Aktuálna predpoveď od našich autorov" },
@@ -37,29 +37,35 @@ export const NAV: NavEntry[] = [
         label: "Predpoveď podľa okresov",
         desc: "3 dni dopredu, porovnanie modelov",
       },
+    ],
+  },
+  {
+    kind: "group",
+    label: "Počasie CZ",
+    items: [
       {
         to: "/cz/pocasie",
-        label: "Česko — aktuálne teploty",
+        label: "Aktuálne teploty",
         desc: "Stanice ČHMÚ, obnova každých 30 minút",
       },
       {
         to: "/cz/radar",
-        label: "Česko — radar zrážok",
+        label: "Radar zrážok",
         desc: "Radarová mozaika ČHMÚ, krok 5 minút",
       },
       {
         to: "/cz/blesky",
-        label: "Česko — mapa bleskov",
+        label: "Mapa bleskov",
         desc: "Živé výboje nad Českom",
       },
       {
         to: "/cz/hlasenia",
-        label: "Česko — hlásenia",
+        label: "Hlásenia",
         desc: "Aktuálne hlásenia počasia z ČR",
       },
       {
         to: "/cz/predpoved-okresy",
-        label: "Česko — predpoveď po okresoch",
+        label: "Predpoveď po okresoch",
         desc: "76 českých okresov, 3 dni dopredu",
       },
     ],
