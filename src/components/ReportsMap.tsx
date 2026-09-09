@@ -65,6 +65,23 @@ function ZoomWatch({ onZoom }: { onZoom: (z: number) => void }) {
   return null;
 }
 
+/** Klik do mapy pri výbere polohy pre rýchle hlásenie. */
+function ClickPicker({
+  active,
+  onPoint,
+}: {
+  active: boolean;
+  onPoint: (p: { lat: number; lon: number }) => void;
+}) {
+  useMapEvents({
+    click: (e) => {
+      if (active) onPoint({ lat: e.latlng.lat, lon: e.latlng.lng });
+    },
+  });
+  return null;
+}
+
+
 function clusterIcon(group: Report[]): L.DivIcon {
   const breakdown = javBreakdown(group);
   const shown = breakdown.slice(0, 3);
@@ -87,9 +104,24 @@ function clusterIcon(group: Report[]): L.DivIcon {
 
 export default function ReportsMap({
   reports,
+  geoUrl = "/data/sk-districts.geojson",
+  center = [48.7, 19.7],
+  picking = false,
+  onPoint,
+  point = null,
+  children,
 }: {
   reports: Report[];
   okresCounts?: Record<string, number>;
+  /** okresy krajiny — SK, CZ alebo AT */
+  geoUrl?: string;
+  center?: [number, number];
+  /** výber polohy klikom do mapy (rýchle hlásenie) */
+  picking?: boolean;
+  onPoint?: (p: { lat: number; lon: number }) => void;
+  point?: { lat: number; lon: number } | null;
+  /** prekrytie nad mapou (napr. rýchle hlásenie) */
+  children?: React.ReactNode;
 }) {
   const [geo, setGeo] = useState<FeatureCollection | null>(null);
   const [zoom, setZoom] = useState(7);
@@ -104,7 +136,7 @@ export default function ReportsMap({
 
   useEffect(() => {
     let cancel = false;
-    fetch("/data/sk-districts.geojson")
+    fetch(geoUrl)
       .then((r) => r.json())
       .then((d: FeatureCollection) => {
         if (!cancel) setGeo(d);
@@ -113,7 +145,8 @@ export default function ReportsMap({
     return () => {
       cancel = true;
     };
-  }, []);
+  }, [geoUrl]);
+
 
   const reportsByOkres = useMemo(() => {
     const m: Record<string, Report[]> = {};
@@ -210,7 +243,8 @@ export default function ReportsMap({
     <>
       <div className="relative w-full overflow-hidden rounded-xl border border-border bg-map-surface aspect-[2/1]">
         <MapContainer
-          center={[48.7, 19.7]}
+          center={center}
+
           zoom={7}
           style={{ height: "100%", width: "100%", background: "var(--map-surface)" }}
           zoomControl={true}
@@ -266,7 +300,17 @@ export default function ReportsMap({
               }}
             />
           ))}
+          <ClickPicker active={picking} onPoint={(p) => onPoint?.(p)} />
+          {point ? (
+            <Circle
+              center={[point.lat, point.lon]}
+              radius={2500}
+              pathOptions={{ color: "#38bdf8", fillColor: "#38bdf8", fillOpacity: 0.45 }}
+            />
+          ) : null}
         </MapContainer>
+        {children}
+
 
         <div className="pointer-events-none absolute bottom-2 right-2 z-[500] hidden max-w-[260px] rounded-lg border border-border/70 bg-background/85 px-3 py-2 text-[11px] shadow-lg backdrop-blur sm:block">
           <div className="mb-1 font-medium text-foreground/90">Typy javov</div>

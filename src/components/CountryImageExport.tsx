@@ -13,15 +13,18 @@ import { toast } from "sonner";
 import SocialDownloadButtons from "@/components/SocialDownloadButtons";
 import {
   countryImageFilename,
-  renderCountryReportsImage,
+
   renderCountryTemperatureImage,
   renderCountryWindImage,
   type CountryGust,
   type ImgCountry,
 } from "@/lib/country-image";
+import { renderReportsImage, reportsImageFilename } from "@/lib/report-image";
+import { renderReportsStoryImage } from "@/lib/report-image-story";
 import { getCzStations } from "@/lib/cz-stations.functions";
 import { getAtStations } from "@/lib/at-stations.functions";
-import { listReports } from "@/lib/reports.functions";
+import { listReports, type Report } from "@/lib/reports.functions";
+
 import { WIND_LEVELS } from "@/lib/wind-constants";
 import type { StationReading } from "@/lib/station-types";
 
@@ -47,6 +50,8 @@ export default function CountryImageExport({
   const [open, setOpen] = useState(false);
   const [busy, setBusy] = useState(false);
   const [preview, setPreview] = useState<{ dataUrl: string; blob: Blob } | null>(null);
+  const [reportList, setReportList] = useState<Report[]>([]);
+
   const fetchCz = useServerFn(getCzStations);
   const fetchAt = useServerFn(getAtStations);
   const fetchReports = useServerFn(listReports);
@@ -76,8 +81,10 @@ export default function CountryImageExport({
         result = await renderCountryWindImage(country, gusts);
       } else {
         const reports = await fetchReports({ data: { country } });
-        result = await renderCountryReportsImage(country, reports);
+        setReportList(reports as Report[]);
+        result = await renderReportsImage(reports as Report[], undefined, country);
       }
+
       setPreview(result);
       setOpen(true);
     } catch (e) {
@@ -118,7 +125,20 @@ export default function CountryImageExport({
             <Button variant="ghost" onClick={() => setOpen(false)}>
               Zavrieť
             </Button>
-            <SocialDownloadButtons preview={preview} filename={countryImageFilename(country, kind)} />
+            <SocialDownloadButtons
+              preview={preview}
+              filename={
+                kind === "hlasenia"
+                  ? reportsImageFilename(country)
+                  : countryImageFilename(country, kind)
+              }
+              renderStory={
+                kind === "hlasenia"
+                  ? () => renderReportsStoryImage(reportList, country)
+                  : undefined
+              }
+            />
+
           </div>
         </DialogContent>
       </Dialog>

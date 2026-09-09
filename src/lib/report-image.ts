@@ -570,22 +570,35 @@ export async function drawBaseMap(
   return project;
 }
 
+/** Krajinové varianty prehľadu hlásení — grafika je pre všetky rovnaká. */
+export const REPORTS_IMAGE_COUNTRY: Record<
+  "SK" | "CZ" | "AT",
+  { geo: string; title: string }
+> = {
+  SK: { geo: "/data/sk-districts.geojson", title: "Prehľad aktuálnych hlásení" },
+  CZ: { geo: "/data/cz-districts.geojson", title: "Prehľad aktuálnych hlásení — Česko" },
+  AT: { geo: "/data/at-districts.geojson", title: "Prehľad aktuálnych hlásení — Rakúsko" },
+};
+
 /** Modernizovaný PNG prehľad hlásení. */
 export async function renderReportsImage(
   reports: Report[],
   environment?: ImageRenderEnvironment,
+  country: "SK" | "CZ" | "AT" = "SK",
 ): Promise<ReportImageResult> {
+  const conf = REPORTS_IMAGE_COUNTRY[country];
   const { canvas, ctx } = createCanvas(environment);
   await drawAtmosphericBackground(ctx, environment);
 
   const [logo, geoRes] = await Promise.all([
     loadImage(logoAsset.url, environment),
-    (environment?.fetch("/data/sk-districts.geojson") ?? fetch("/data/sk-districts.geojson")).then(
+    (environment?.fetch(conf.geo) ?? fetch(conf.geo)).then(
       (r) => r.json() as Promise<FeatureCollection>,
     ),
   ]);
 
-  drawHeader(ctx, logo, "Prehľad aktuálnych hlásení");
+  drawHeader(ctx, logo, conf.title);
+
 
   // agregácie
   const byType = new Map<string, number>();
@@ -649,7 +662,7 @@ export async function renderReportsImage(
   }`;
   drawTitle(
     ctx,
-    "Prehľad aktuálnych hlásení",
+    conf.title,
     `${totalLabel} za posledných 45 minút`,
     dominant ? styleForJav(dominant[0]).color : PALETTE.accent,
   );
@@ -828,8 +841,10 @@ export async function renderReportsImage(
   return { dataUrl: skipDataUrl ? "" : canvas.toDataURL("image/png"), blob };
 }
 
-export function reportsImageFilename(): string {
+export function reportsImageFilename(country: "SK" | "CZ" | "AT" = "SK"): string {
   const d = new Date();
   const pad = (n: number) => String(n).padStart(2, "0");
-  return `sws-hlasenia-${d.getFullYear()}${pad(d.getMonth() + 1)}${pad(d.getDate())}-${pad(d.getHours())}${pad(d.getMinutes())}.png`;
+  const prefix = country === "SK" ? "sws-hlasenia" : `sws-${country.toLowerCase()}-hlasenia`;
+  return `${prefix}-${d.getFullYear()}${pad(d.getMonth() + 1)}${pad(d.getDate())}-${pad(d.getHours())}${pad(d.getMinutes())}.png`;
 }
+
