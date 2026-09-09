@@ -6,6 +6,12 @@ import { requireSupabaseAuth } from "@/integrations/supabase/auth-middleware";
 import type { Database } from "@/integrations/supabase/types";
 import { createServerSupabaseClient } from "./supabase-helpers";
 import { AUTO_ONLY_JAV_TYPES } from "./jav-style";
+import type { CountryCode } from "./countries";
+
+/** Vstup zoznamov: krajina, ktorej hlásenia chceme (SK je predvolená). */
+const countryInput = (input?: { country?: CountryCode } | undefined): { country: CountryCode } => ({
+  country: input?.country ?? "SK",
+});
 
 const reportSchema = z.object({
   id: z.string(),
@@ -34,27 +40,33 @@ const reportSchema = z.object({
 
 export type Report = z.infer<typeof reportSchema>;
 
-export const listReports = createServerFn({ method: "GET" }).handler(async () => {
+export const listReports = createServerFn({ method: "GET" })
+  .inputValidator(countryInput)
+  .handler(async ({ data: input }) => {
   const { supabaseAdmin: supabase } = await import("@/integrations/supabase/client.server");
   const cutoff = new Date(Date.now() - 45 * 60 * 1000).toISOString();
-  const { data, error } = await supabase
+  const { data: rows, error } = await supabase
     .from("reports")
     .select(
       "id, typ_javu, lokalita, okres, text_hlasenia, obrazok_url, author_id, author_name, lat, lon, created_at, is_auto",
     )
+    .eq("country", input.country)
     .gte("created_at", cutoff)
     .order("created_at", { ascending: false })
     .limit(200);
   if (error) throw error;
-  return z.array(reportSchema).parse(data ?? []);
+  return z.array(reportSchema).parse(rows ?? []);
 });
 
-export const listReportsByOkres = createServerFn({ method: "GET" }).handler(async () => {
+export const listReportsByOkres = createServerFn({ method: "GET" })
+  .inputValidator(countryInput)
+  .handler(async ({ data: input }) => {
   const { supabaseAdmin: supabase } = await import("@/integrations/supabase/client.server");
   const cutoff = new Date(Date.now() - 45 * 60 * 1000).toISOString();
   const { data, error } = await supabase
     .from("reports")
     .select("okres")
+    .eq("country", input.country)
     .gte("created_at", cutoff)
     .not("okres", "is", null);
   if (error) throw error;
@@ -71,7 +83,9 @@ export const listReportsByOkres = createServerFn({ method: "GET" }).handler(asyn
  * História hlásení za posledných 6 hodín (aktívne + archivované).
  * Slúži pre časovú os na mape hlásení.
  */
-export const listReportsHistory = createServerFn({ method: "GET" }).handler(async () => {
+export const listReportsHistory = createServerFn({ method: "GET" })
+  .inputValidator(countryInput)
+  .handler(async ({ data: input }) => {
   const { supabaseAdmin: supabase } = await import("@/integrations/supabase/client.server");
   const cutoff = new Date(Date.now() - 6 * 60 * 60 * 1000).toISOString();
   const cols =
@@ -80,12 +94,14 @@ export const listReportsHistory = createServerFn({ method: "GET" }).handler(asyn
     supabase
       .from("reports")
       .select(cols)
+      .eq("country", input.country)
       .gte("created_at", cutoff)
       .order("created_at", { ascending: false })
       .limit(1000),
     supabase
       .from("reports_archive")
       .select(cols)
+      .eq("country", input.country)
       .gte("created_at", cutoff)
       .order("created_at", { ascending: false })
       .limit(1000),
@@ -116,6 +132,7 @@ const createReportSchema = z.object({
   author_name: z.string().trim().min(2).max(60).optional().nullable(),
   lat: z.number().min(-90).max(90).optional().nullable(),
   lon: z.number().min(-180).max(180).optional().nullable(),
+  country: z.enum(["SK", "CZ", "AT"]).optional(),
 });
 
 // Anonymous-friendly submit: uses anon client so anyone can insert.
@@ -186,6 +203,7 @@ export const createReport = createServerFn({ method: "POST" })
       author_name: authorName,
       lat: data.lat ?? null,
       lon: data.lon ?? null,
+      country: data.country ?? "SK",
     };
 
     let row: { id: string } | null = null;
@@ -204,7 +222,7 @@ export const createReport = createServerFn({ method: "POST" })
     }
 
     // Upozorni používateľov z daného okresu a z priamo susediacich okresov.
-    if (values.okres) {
+    if (values.okres && values.country === "SK") {
       try {
         const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
         const title = `${values.typ_javu} v okrese ${values.okres}`;

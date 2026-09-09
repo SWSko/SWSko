@@ -50,6 +50,7 @@ async function blockedOkresy(
   const { data } = await supabaseAdmin
     .from("reports")
     .select("okres")
+    .eq("country", "AT")
     .eq("is_auto", true)
     .eq("typ_javu", typ)
     .gte("created_at", since);
@@ -76,6 +77,7 @@ async function insertReport(
         lat: r.lat,
         lon: r.lon,
         is_auto: true,
+        country: "AT",
         auto_key: autoKey(kind, r.okres),
       },
       { onConflict: "auto_key", ignoreDuplicates: true },

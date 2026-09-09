@@ -47,11 +47,13 @@ import { Route as EncyklopediaSlugRouteImport } from './routes/encyklopedia.$slu
 import { Route as DiskusiaSlugRouteImport } from './routes/diskusia.$slug'
 import { Route as DetiPreUcitelkyRouteImport } from './routes/deti.pre-ucitelky'
 import { Route as DetiKvizRouteImport } from './routes/deti.kviz'
+import { Route as CzVietorRouteImport } from './routes/cz.vietor'
 import { Route as CzRadarRouteImport } from './routes/cz.radar'
 import { Route as CzPredpovedOkresyRouteImport } from './routes/cz.predpoved-okresy'
 import { Route as CzPocasieRouteImport } from './routes/cz.pocasie'
 import { Route as CzHlaseniaRouteImport } from './routes/cz.hlasenia'
 import { Route as CzBleskyRouteImport } from './routes/cz.blesky'
+import { Route as AtVietorRouteImport } from './routes/at.vietor'
 import { Route as AtRadarRouteImport } from './routes/at.radar'
 import { Route as AtPredpovedOkresyRouteImport } from './routes/at.predpoved-okresy'
 import { Route as AtPocasieRouteImport } from './routes/at.pocasie'
@@ -293,6 +295,11 @@ const DetiKvizRoute = DetiKvizRouteImport.update({
   path: '/kviz',
   getParentRoute: () => DetiRoute,
 } as any)
+const CzVietorRoute = CzVietorRouteImport.update({
+  id: '/cz/vietor',
+  path: '/cz/vietor',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const CzRadarRoute = CzRadarRouteImport.update({
   id: '/cz/radar',
   path: '/cz/radar',
@@ -316,6 +323,11 @@ const CzHlaseniaRoute = CzHlaseniaRouteImport.update({
 const CzBleskyRoute = CzBleskyRouteImport.update({
   id: '/cz/blesky',
   path: '/cz/blesky',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const AtVietorRoute = AtVietorRouteImport.update({
+  id: '/at/vietor',
+  path: '/at/vietor',
   getParentRoute: () => rootRouteImport,
 } as any)
 const AtRadarRoute = AtRadarRouteImport.update({
@@ -637,11 +649,13 @@ export interface FileRoutesByFullPath {
   '/at/pocasie': typeof AtPocasieRoute
   '/at/predpoved-okresy': typeof AtPredpovedOkresyRoute
   '/at/radar': typeof AtRadarRoute
+  '/at/vietor': typeof AtVietorRoute
   '/cz/blesky': typeof CzBleskyRoute
   '/cz/hlasenia': typeof CzHlaseniaRoute
   '/cz/pocasie': typeof CzPocasieRoute
   '/cz/predpoved-okresy': typeof CzPredpovedOkresyRoute
   '/cz/radar': typeof CzRadarRoute
+  '/cz/vietor': typeof CzVietorRoute
   '/deti/kviz': typeof DetiKvizRoute
   '/deti/pre-ucitelky': typeof DetiPreUcitelkyRoute
   '/diskusia/$slug': typeof DiskusiaSlugRoute
@@ -726,11 +740,13 @@ export interface FileRoutesByTo {
   '/at/pocasie': typeof AtPocasieRoute
   '/at/predpoved-okresy': typeof AtPredpovedOkresyRoute
   '/at/radar': typeof AtRadarRoute
+  '/at/vietor': typeof AtVietorRoute
   '/cz/blesky': typeof CzBleskyRoute
   '/cz/hlasenia': typeof CzHlaseniaRoute
   '/cz/pocasie': typeof CzPocasieRoute
   '/cz/predpoved-okresy': typeof CzPredpovedOkresyRoute
   '/cz/radar': typeof CzRadarRoute
+  '/cz/vietor': typeof CzVietorRoute
   '/deti/kviz': typeof DetiKvizRoute
   '/deti/pre-ucitelky': typeof DetiPreUcitelkyRoute
   '/diskusia/$slug': typeof DiskusiaSlugRoute
@@ -823,11 +839,13 @@ export interface FileRoutesById {
   '/at/pocasie': typeof AtPocasieRoute
   '/at/predpoved-okresy': typeof AtPredpovedOkresyRoute
   '/at/radar': typeof AtRadarRoute
+  '/at/vietor': typeof AtVietorRoute
   '/cz/blesky': typeof CzBleskyRoute
   '/cz/hlasenia': typeof CzHlaseniaRoute
   '/cz/pocasie': typeof CzPocasieRoute
   '/cz/predpoved-okresy': typeof CzPredpovedOkresyRoute
   '/cz/radar': typeof CzRadarRoute
+  '/cz/vietor': typeof CzVietorRoute
   '/deti/kviz': typeof DetiKvizRoute
   '/deti/pre-ucitelky': typeof DetiPreUcitelkyRoute
   '/diskusia/$slug': typeof DiskusiaSlugRoute
@@ -920,11 +938,13 @@ export interface FileRouteTypes {
     | '/at/pocasie'
     | '/at/predpoved-okresy'
     | '/at/radar'
+    | '/at/vietor'
     | '/cz/blesky'
     | '/cz/hlasenia'
     | '/cz/pocasie'
     | '/cz/predpoved-okresy'
     | '/cz/radar'
+    | '/cz/vietor'
     | '/deti/kviz'
     | '/deti/pre-ucitelky'
     | '/diskusia/$slug'
@@ -1009,11 +1029,13 @@ export interface FileRouteTypes {
     | '/at/pocasie'
     | '/at/predpoved-okresy'
     | '/at/radar'
+    | '/at/vietor'
     | '/cz/blesky'
     | '/cz/hlasenia'
     | '/cz/pocasie'
     | '/cz/predpoved-okresy'
     | '/cz/radar'
+    | '/cz/vietor'
     | '/deti/kviz'
     | '/deti/pre-ucitelky'
     | '/diskusia/$slug'
@@ -1105,11 +1127,13 @@ export interface FileRouteTypes {
     | '/at/pocasie'
     | '/at/predpoved-okresy'
     | '/at/radar'
+    | '/at/vietor'
     | '/cz/blesky'
     | '/cz/hlasenia'
     | '/cz/pocasie'
     | '/cz/predpoved-okresy'
     | '/cz/radar'
+    | '/cz/vietor'
     | '/deti/kviz'
     | '/deti/pre-ucitelky'
     | '/diskusia/$slug'
@@ -1198,11 +1222,13 @@ export interface RootRouteChildren {
   AtPocasieRoute: typeof AtPocasieRoute
   AtPredpovedOkresyRoute: typeof AtPredpovedOkresyRoute
   AtRadarRoute: typeof AtRadarRoute
+  AtVietorRoute: typeof AtVietorRoute
   CzBleskyRoute: typeof CzBleskyRoute
   CzHlaseniaRoute: typeof CzHlaseniaRoute
   CzPocasieRoute: typeof CzPocasieRoute
   CzPredpovedOkresyRoute: typeof CzPredpovedOkresyRoute
   CzRadarRoute: typeof CzRadarRoute
+  CzVietorRoute: typeof CzVietorRoute
   WidgetRadarRoute: typeof WidgetRadarRoute
   ApiPublicLegacyLoginRoute: typeof ApiPublicLegacyLoginRoute
   ApiPublicMigrateUsersRoute: typeof ApiPublicMigrateUsersRoute
@@ -1500,6 +1526,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof DetiKvizRouteImport
       parentRoute: typeof DetiRoute
     }
+    '/cz/vietor': {
+      id: '/cz/vietor'
+      path: '/cz/vietor'
+      fullPath: '/cz/vietor'
+      preLoaderRoute: typeof CzVietorRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/cz/radar': {
       id: '/cz/radar'
       path: '/cz/radar'
@@ -1533,6 +1566,13 @@ declare module '@tanstack/react-router' {
       path: '/cz/blesky'
       fullPath: '/cz/blesky'
       preLoaderRoute: typeof CzBleskyRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/at/vietor': {
+      id: '/at/vietor'
+      path: '/at/vietor'
+      fullPath: '/at/vietor'
+      preLoaderRoute: typeof AtVietorRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/at/radar': {
@@ -2058,11 +2098,13 @@ const rootRouteChildren: RootRouteChildren = {
   AtPocasieRoute: AtPocasieRoute,
   AtPredpovedOkresyRoute: AtPredpovedOkresyRoute,
   AtRadarRoute: AtRadarRoute,
+  AtVietorRoute: AtVietorRoute,
   CzBleskyRoute: CzBleskyRoute,
   CzHlaseniaRoute: CzHlaseniaRoute,
   CzPocasieRoute: CzPocasieRoute,
   CzPredpovedOkresyRoute: CzPredpovedOkresyRoute,
   CzRadarRoute: CzRadarRoute,
+  CzVietorRoute: CzVietorRoute,
   WidgetRadarRoute: WidgetRadarRoute,
   ApiPublicLegacyLoginRoute: ApiPublicLegacyLoginRoute,
   ApiPublicMigrateUsersRoute: ApiPublicMigrateUsersRoute,

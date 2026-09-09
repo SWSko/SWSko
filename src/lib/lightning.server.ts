@@ -177,16 +177,20 @@ export async function detectStorms(supabaseAdmin: AdminClient): Promise<void> {
 
   const { CZ_DISTRICT_CENTERS } = await import("@/lib/cz-districts");
   const czNames = new Set(CZ_DISTRICT_CENTERS.map((d) => d.name));
+  const { AT_DISTRICT_CENTERS } = await import("@/lib/at-districts");
+  const atNames = new Set(AT_DISTRICT_CENTERS.map((d) => d.name));
 
   for (const [okres, info] of hot) {
     if (blocked.has(okres)) continue;
     const cLat = info.lat / info.count;
     const cLon = info.lon / info.count;
     const isCz = czNames.has(okres);
-    const url = isCz ? "/cz/blesky" : "/blesky";
+    const isAt = !isCz && atNames.has(okres);
+    const country = isCz ? "CZ" : isAt ? "AT" : "SK";
+    const url = isCz ? "/cz/blesky" : isAt ? "/at/blesky" : "/blesky";
     let place = okres;
     let placeLabel = okres;
-    if (!isCz) {
+    if (!isCz && !isAt) {
       const { describePlace } = await import("@/lib/obce.server");
       place = await describePlace(PUBLIC_ORIGIN, cLat, cLon, okres);
       placeLabel = place.replace(/\s*\(okres .*\)$/, "");
@@ -204,6 +208,7 @@ export async function detectStorms(supabaseAdmin: AdminClient): Promise<void> {
           lat: cLat,
           lon: cLon,
           is_auto: true,
+          country,
           auto_key: autoKey(okres),
         },
         { onConflict: "auto_key", ignoreDuplicates: true },
@@ -215,7 +220,7 @@ export async function detectStorms(supabaseAdmin: AdminClient): Promise<void> {
     blocked.add(okres);
 
     const { error: flashError } = await supabaseAdmin.from("flash_news").insert({
-      message: `Búrka — ${place}${isCz ? " (Česko)" : ""}, ${info.count} výbojov za posledných 15 minút.`,
+      message: `Búrka — ${place}${isCz ? " (Česko)" : isAt ? " (Rakúsko)" : ""}, ${info.count} výbojov za posledných 15 minút.`,
       severity: "warning",
       is_active: true,
       author_name: "SWS",
@@ -225,7 +230,7 @@ export async function detectStorms(supabaseAdmin: AdminClient): Promise<void> {
       throw new Error(`Automatic flash news insert failed for ${okres}: ${flashError.message}`);
 
     // bell entry for everyone + targeted push for users who follow this district
-    const title = `Búrka v okrese ${okres}${isCz ? " (ČR)" : ""}`;
+    const title = `Búrka v okrese ${okres}${isCz ? " (ČR)" : isAt ? " (AT)" : ""}`;
     const body = `${info.count} výbojov za posledných 15 minút.`;
     await supabaseAdmin.from("notifications").insert({
       type: "storm",

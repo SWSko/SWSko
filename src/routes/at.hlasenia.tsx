@@ -4,6 +4,7 @@ import { lazyRetry } from "@/lib/lazy-retry";
 import { MapPin, Loader2 } from "lucide-react";
 import { usePageView } from "@/components/ViewCounter";
 import ShareButtons from "@/components/ShareButtons";
+import MapTabs from "@/components/MapTabs";
 
 const AtReportsMap = lazyRetry(() => import("@/components/AtReportsMap"));
 
@@ -33,6 +34,7 @@ function AtReportsPage() {
   const location = useLocation();
   return (
     <div className="mx-auto w-full max-w-5xl px-4 py-10 sm:px-6 sm:py-14">
+      <MapTabs country="AT" />
       <header className="mb-6 flex items-center gap-3">
         <span className="flex h-10 w-10 items-center justify-center rounded-xl bg-orange-500/15 text-orange-400">
           <MapPin className="h-5 w-5" />

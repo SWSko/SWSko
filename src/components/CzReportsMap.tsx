@@ -55,7 +55,7 @@ export default function CzReportsMap() {
 
   const { data: allReports = [], refetch } = useQuery({
     queryKey: ["reports", "cz"],
-    queryFn: () => listReports(),
+    queryFn: () => listReports({ data: { country: "CZ" } }),
     refetchInterval: 60_000,
   });
 
@@ -158,6 +158,7 @@ export default function CzReportsMap() {
         </MapContainer>
 
         <QuickReport
+          country="CZ"
           point={point}
           picking={picking}
           onPick={setPicking}

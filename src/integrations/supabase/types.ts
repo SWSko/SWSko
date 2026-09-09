@@ -737,6 +737,7 @@ export type Database = {
           author_id: string | null
           author_name: string | null
           auto_key: string | null
+          country: string
           created_at: string
           downvotes: number
           id: string
@@ -757,6 +758,7 @@ export type Database = {
           author_id?: string | null
           author_name?: string | null
           auto_key?: string | null
+          country?: string
           created_at?: string
           downvotes?: number
           id?: string
@@ -777,6 +779,7 @@ export type Database = {
           author_id?: string | null
           author_name?: string | null
           auto_key?: string | null
+          country?: string
           created_at?: string
           downvotes?: number
           id?: string
@@ -799,6 +802,7 @@ export type Database = {
         Row: {
           archived_at: string
           author_name: string | null
+          country: string
           created_at: string
           id: string
           is_auto: boolean
@@ -813,6 +817,7 @@ export type Database = {
         Insert: {
           archived_at?: string
           author_name?: string | null
+          country?: string
           created_at: string
           id: string
           is_auto?: boolean
@@ -827,6 +832,7 @@ export type Database = {
         Update: {
           archived_at?: string
           author_name?: string | null
+          country?: string
           created_at?: string
           id?: string
           is_auto?: boolean
