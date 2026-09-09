@@ -22,7 +22,7 @@ import {
 } from "@/lib/story-image";
 import { compassLabel } from "@/lib/storm-cells";
 import { PRECIP_LEVELS } from "@/lib/precip-field";
-import type { PrecipImageInput } from "@/lib/precip-image";
+import { PRECIP_COUNTRY, type PrecipImageInput } from "@/lib/precip-image";
 
 const ACCENT = "#38bdf8";
 
@@ -31,17 +31,20 @@ export async function renderPrecipStoryImage({
   cells,
   okresy,
   frameTime,
+  country = "SK",
 }: PrecipImageInput): Promise<ReportImageResult> {
+  const conf = PRECIP_COUNTRY[country];
   const { canvas, ctx } = createStoryCanvas();
   await storyBackground(ctx);
-  const { logo, geo } = await loadStoryAssets();
+  const { logo, geo } = await loadStoryAssets(conf.geo);
 
   const time = new Date(frameTime).toLocaleTimeString("sk-SK", {
     hour: "2-digit",
     minute: "2-digit",
+    timeZone: conf.tz,
   });
 
-  drawStoryHeader(ctx, logo, "Zrážky nad Slovenskom");
+  drawStoryHeader(ctx, logo, `Zrážky ${conf.over}`);
   const titleY = 220;
   drawStoryTitle(
     ctx,
@@ -58,7 +61,7 @@ export async function renderPrecipStoryImage({
     legendY,
     cells.length
       ? `${okresy.length} ${okresy.length === 1 ? "okres so zrážkami" : "okresov so zrážkami"}`
-      : "Bez zrážok nad Slovenskom",
+      : `Bez zrážok ${conf.over}`,
     ACCENT,
   );
 
@@ -105,7 +108,7 @@ export async function renderPrecipStoryImage({
   if (!cells.length) {
     ctx.fillStyle = PALETTE.muted;
     ctx.font = `500 21px ${FONT}`;
-    ctx.fillText("Radar momentálne nad Slovenskom nezaznamenáva zrážky.", M + 24, startY);
+    ctx.fillText(`Radar momentálne ${conf.over} nezaznamenáva zrážky.`, M + 24, startY);
   } else {
     const available = Math.max(40, limit - startY);
     const rowH = Math.max(16, Math.min(ROW_H, Math.floor(available / Math.max(1, rows))));
@@ -129,6 +132,6 @@ export async function renderPrecipStoryImage({
     });
   }
 
-  drawStoryFooter(ctx, "Dáta: RainViewer");
+  drawStoryFooter(ctx, conf.source);
   return canvasToResult(canvas);
 }

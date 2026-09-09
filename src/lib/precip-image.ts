@@ -23,6 +23,35 @@ export type PrecipImageInput = {
   cells: PrecipCell[];
   okresy: OkresPrecip[];
   frameTime: number;
+  country?: "SK" | "CZ" | "AT";
+};
+
+/** Krajinové nastavenie grafiky zrážok (mapa, texty, zdroj). */
+export const PRECIP_COUNTRY: Record<
+  "SK" | "CZ" | "AT",
+  { geo: string; over: string; tz: string; source: string; slug: string }
+> = {
+  SK: {
+    geo: "/data/sk-districts.geojson",
+    over: "nad Slovenskom",
+    tz: "Europe/Bratislava",
+    source: "Dáta: RainViewer",
+    slug: "zrazky",
+  },
+  CZ: {
+    geo: "/data/cz-districts.geojson",
+    over: "nad Českom",
+    tz: "Europe/Prague",
+    source: "Dáta: RainViewer · ČHMÚ",
+    slug: "cz-zrazky",
+  },
+  AT: {
+    geo: "/data/at-districts.geojson",
+    over: "nad Rakúskom",
+    tz: "Europe/Vienna",
+    source: "Dáta: RainViewer · GeoSphere Austria",
+    slug: "at-zrazky",
+  },
 };
 
 /** Zdieľateľná PNG grafika s oblasťami zrážok nad Slovenskom. */
@@ -30,21 +59,24 @@ export async function renderPrecipImage({
   cells,
   okresy,
   frameTime,
+  country = "SK",
 }: PrecipImageInput): Promise<ReportImageResult> {
+  const conf = PRECIP_COUNTRY[country];
   const { canvas, ctx } = createCanvas();
   await drawAtmosphericBackground(ctx);
 
   const [logo, geo] = await Promise.all([
     loadImage(logoAsset.url),
-    fetch("/data/sk-districts.geojson").then((r) => r.json() as Promise<FeatureCollection>),
+    fetch(conf.geo).then((r) => r.json() as Promise<FeatureCollection>),
   ]);
 
   const time = new Date(frameTime).toLocaleTimeString("sk-SK", {
     hour: "2-digit",
     minute: "2-digit",
+    timeZone: conf.tz,
   });
 
-  drawHeader(ctx, logo, "Zrážky nad Slovenskom");
+  drawHeader(ctx, logo, `Zrážky ${conf.over}`);
   drawTitle(
     ctx,
     cells.length ? "Kde práve prší" : "Bez zrážok",
@@ -88,7 +120,7 @@ export async function renderPrecipImage({
     y,
     cells.length
       ? `${okresy.length} ${okresy.length === 1 ? "okres so zrážkami" : "okresov so zrážkami"}`
-      : "Bez zrážok nad Slovenskom",
+      : `Bez zrážok ${conf.over}`,
     ACCENT,
   );
   y += 92;
@@ -108,10 +140,10 @@ export async function renderPrecipImage({
     }
   } else {
     ctx.fillStyle = PALETTE.muted;
-    ctx.fillText("Radar momentálne nad Slovenskom nezaznamenáva zrážky.", 48, y);
+    ctx.fillText(`Radar momentálne ${conf.over} nezaznamenáva zrážky.`, 48, y);
   }
 
-  drawFooter(ctx, "Dáta: RainViewer");
+  drawFooter(ctx, conf.source);
 
   const blob = await new Promise<Blob>((resolve, reject) => {
     canvas.toBlob((b) => (b ? resolve(b) : reject(new Error("Export zlyhal."))), "image/png");
@@ -119,8 +151,8 @@ export async function renderPrecipImage({
   return { dataUrl: canvas.toDataURL("image/png"), blob };
 }
 
-export function precipImageFilename(): string {
+export function precipImageFilename(country: "SK" | "CZ" | "AT" = "SK"): string {
   const d = new Date();
   const pad = (n: number) => String(n).padStart(2, "0");
-  return `sws-zrazky-${d.getFullYear()}${pad(d.getMonth() + 1)}${pad(d.getDate())}-${pad(d.getHours())}${pad(d.getMinutes())}.png`;
+  return `sws-${PRECIP_COUNTRY[country].slug}-${d.getFullYear()}${pad(d.getMonth() + 1)}${pad(d.getDate())}-${pad(d.getHours())}${pad(d.getMinutes())}.png`;
 }

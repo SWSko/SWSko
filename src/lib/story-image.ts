@@ -100,13 +100,13 @@ export function drawStoryFooter(ctx: CanvasRenderingContext2D, rightText: string
 }
 
 /** Načíta logo + okresy naraz (rovnako ako FB export). */
-export async function loadStoryAssets(): Promise<{
+export async function loadStoryAssets(geoUrl = "/data/sk-districts.geojson"): Promise<{
   logo: HTMLImageElement | null;
   geo: FeatureCollection;
 }> {
   const [logo, geo] = await Promise.all([
     loadImage(logoAsset.url),
-    fetch("/data/sk-districts.geojson").then((r) => r.json() as Promise<FeatureCollection>),
+    fetch(geoUrl).then((r) => r.json() as Promise<FeatureCollection>),
   ]);
   return { logo, geo };
 }
