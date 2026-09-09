@@ -1,0 +1,159 @@
+import { useEffect, useMemo, useState } from "react";
+import { MapContainer, GeoJSON, Popup, Marker, useMap, useMapEvent } from "react-leaflet";
+import L from "leaflet";
+import "leaflet/dist/leaflet.css";
+import { DISTRICT_BASE_STYLE } from "@/lib/geo-utils";
+import type { FeatureCollection } from "geojson";
+import type { StationReading } from "@/lib/station-types";
+import { Loader2 } from "lucide-react";
+
+/** Farba podľa teploty — rovnaká škála ako na slovenskej mape. */
+function tempColor(t: number): string {
+  if (t <= -10) return "#818cf8";
+  if (t <= 0) return "#38bdf8";
+  if (t <= 10) return "#22d3ee";
+  if (t <= 18) return "#34d399";
+  if (t <= 25) return "#fbbf24";
+  if (t <= 32) return "#fb923c";
+  return "#ef4444";
+}
+
+function FitToBounds({ data }: { data: FeatureCollection }) {
+  const map = useMap();
+  useEffect(() => {
+    const bounds = L.geoJSON(data).getBounds();
+    map.fitBounds(bounds, { padding: [8, 8] });
+    map.setMaxBounds(bounds.pad(0.12));
+  }, [data, map]);
+  return null;
+}
+
+function ZoomListener({ onZoom }: { onZoom: (z: number) => void }) {
+  useMapEvent("zoomend", (e) => onZoom(Math.floor(e.target.getZoom())));
+  return null;
+}
+
+/** Rovnomerné preriedenie staníc (farthest-point sampling). */
+function thinStations(list: StationReading[], limit: number): StationReading[] {
+  if (list.length <= limit) return list;
+  const dist2 = (a: StationReading, b: StationReading) => {
+    const dx = ((a.lon as number) - (b.lon as number)) * 0.67;
+    const dy = (a.lat as number) - (b.lat as number);
+    return dx * dx + dy * dy;
+  };
+  const rest = [...list].sort((a, b) => (a.lon as number) - (b.lon as number));
+  const picked: StationReading[] = [rest.shift()!];
+  while (picked.length < limit && rest.length) {
+    let bestIdx = 0;
+    let bestDist = -1;
+    rest.forEach((cand, i) => {
+      let nearest = Infinity;
+      for (const p of picked) nearest = Math.min(nearest, dist2(cand, p));
+      if (nearest > bestDist) {
+        bestDist = nearest;
+        bestIdx = i;
+      }
+    });
+    picked.push(rest.splice(bestIdx, 1)[0]!);
+  }
+  return picked;
+}
+
+type Props = {
+  readings: StationReading[];
+  geoUrl: string;
+  center: [number, number];
+};
+
+/** Mapa aktuálnych teplôt pre zvolenú krajinu (CZ/AT). */
+export default function CountryTemperatureMap({ readings, geoUrl, center }: Props) {
+  const [geo, setGeo] = useState<FeatureCollection | null>(null);
+  const [zoom, setZoom] = useState(7);
+
+  useEffect(() => {
+    let alive = true;
+    setGeo(null);
+    fetch(geoUrl)
+      .then((r) => r.json())
+      .then((d: FeatureCollection) => {
+        if (alive) setGeo(d);
+      })
+      .catch(() => undefined);
+    return () => {
+      alive = false;
+    };
+  }, [geoUrl]);
+
+  const withCoords = useMemo(() => {
+    const coords = readings.filter(
+      (r) => typeof r.lat === "number" && typeof r.lon === "number",
+    );
+    const z = Math.floor(zoom);
+    const limit = z <= 7 ? 25 : z === 8 ? 45 : z === 9 ? 80 : z === 10 ? 140 : Infinity;
+    if (!Number.isFinite(limit)) return coords;
+    return thinStations(coords, limit as number);
+  }, [readings, zoom]);
+
+  return (
+    <div
+      className="relative aspect-[3/2] w-full overflow-hidden rounded-xl border border-border sm:aspect-[2/1]"
+      style={{ background: "var(--map-canvas)" }}
+    >
+      {geo ? (
+        <MapContainer
+          center={center}
+          zoom={7}
+          scrollWheelZoom
+          style={{ height: "100%", width: "100%", background: "transparent" }}
+          zoomControl
+          attributionControl={false}
+          dragging
+          doubleClickZoom
+          touchZoom
+          maxZoom={12}
+        >
+          <FitToBounds data={geo} />
+          <ZoomListener onZoom={setZoom} />
+          <GeoJSON
+            data={geo}
+            style={() => ({
+              ...DISTRICT_BASE_STYLE,
+              fillColor: "var(--district-fill)",
+              fillOpacity: 0.75,
+              color: "var(--district-stroke)",
+              weight: 1,
+            })}
+          />
+          {withCoords.map((r) => (
+            <Marker
+              key={r.id}
+              position={[r.lat as number, r.lon as number]}
+              icon={L.divIcon({
+                className: "sws-temp-label",
+                html: `<span style="color:${tempColor(r.temp)};font-weight:800">${r.temp.toFixed(1)}°</span>`,
+                iconSize: [44, 20],
+                iconAnchor: [22, 10],
+              })}
+            >
+              <Popup className="sws-temp-popup">
+                <div className="text-center">
+                  <strong className="block text-sm">{r.name}</strong>
+                  <span
+                    className="text-lg font-extrabold"
+                    style={{ color: tempColor(r.temp) }}
+                  >
+                    {r.temp.toFixed(1)}°C
+                  </span>
+                </div>
+              </Popup>
+            </Marker>
+          ))}
+        </MapContainer>
+      ) : (
+        <div className="flex h-full items-center justify-center">
+          <Loader2 className="h-8 w-8 animate-spin text-primary" />
+        </div>
+      )}
+    </div>
+  );
+}
