@@ -82,6 +82,11 @@ export const NAV: NavEntry[] = [
         desc: "Živé výboje nad Českom",
       },
       {
+        to: "/cz/vietor",
+        label: "Mapa vetra",
+        desc: "Nárazy vetra na staniciach ČHMÚ",
+      },
+      {
         to: "/cz/hlasenia",
         label: "Hlásenia",
         desc: "Aktuálne hlásenia počasia z ČR",
@@ -111,6 +116,11 @@ export const NAV: NavEntry[] = [
         to: "/at/blesky",
         label: "Mapa bleskov",
         desc: "Živé výboje nad Rakúskom",
+      },
+      {
+        to: "/at/vietor",
+        label: "Mapa vetra",
+        desc: "Nárazy vetra na staniciach GeoSphere",
       },
       {
         to: "/at/hlasenia",

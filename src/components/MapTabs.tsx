@@ -1,16 +1,18 @@
 import StaleDataNotice from "@/components/StaleDataNotice";
 import { Link } from "@tanstack/react-router";
-import { MAP_LINKS } from "@/components/layout/nav-config";
+import { mapLinksFor } from "@/components/layout/nav-config";
+import type { CountryCode } from "@/lib/countries";
 
 /** Spoločný prepínač medzi mapami — rovnaké ovládanie na každej mapovej stránke. */
-export default function MapTabs() {
+export default function MapTabs({ country = "SK" }: { country?: CountryCode } = {}) {
+  const links = mapLinksFor(country);
   return (
     <>
     <nav
       aria-label="Prepínač máp"
-      className="mb-5 grid grid-cols-5 gap-1.5 rounded-xl border border-primary/25 bg-card/80 p-1.5 shadow-elegant backdrop-blur sm:flex sm:flex-wrap"
+      className={`mb-5 grid ${links.length === 4 ? "grid-cols-4" : "grid-cols-5"} gap-1.5 rounded-xl border border-primary/25 bg-card/80 p-1.5 shadow-elegant backdrop-blur sm:flex sm:flex-wrap`}
     >
-      {MAP_LINKS.map(({ to, label, icon: Icon }) => (
+      {links.map(({ to, label, icon: Icon }) => (
         <Link
           key={to}
           to={to}
@@ -22,7 +24,7 @@ export default function MapTabs() {
         </Link>
       ))}
     </nav>
-      <StaleDataNotice />
+      {country === "SK" ? <StaleDataNotice /> : null}
     </>
   );
 }
