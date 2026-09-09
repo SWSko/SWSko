@@ -397,9 +397,9 @@ function ProfilePage() {
                   }}
                   className="h-10 w-full rounded-md border border-border bg-background px-3 text-sm text-foreground"
                 >
-                  {COUNTRIES.map((c) => (
+                  {COUNTRY_KEYS.map((c) => (
                     <option key={c.value} value={c.value}>
-                      {c.label}
+                      {t(c.key)}
                     </option>
                   ))}
                 </select>
