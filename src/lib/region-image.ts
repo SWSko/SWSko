@@ -1,4 +1,4 @@
-import type { FeatureCollection } from "geojson";
+import type { Feature, FeatureCollection } from "geojson";
 import logoAsset from "@/assets/logo.png.asset.json";
 import {
   createCanvas,
@@ -10,6 +10,7 @@ import {
   drawTitle,
   loadImage,
   PALETTE,
+  polygonsOf,
   type ReportImageResult,
 } from "@/lib/report-image";
 import { drawDbzScale } from "@/lib/dbz-scale";
@@ -38,6 +39,12 @@ const GEO_URLS = [
   "/data/sk-districts.geojson",
   "/data/cz-districts.geojson",
   "/data/at-districts.geojson",
+];
+
+const OUTLINE_URLS = [
+  "/data/sk-outline.geojson",
+  "/data/cz-outline.geojson",
+  "/data/at-outline.geojson",
 ];
 
 const RADARS = [
@@ -101,9 +108,10 @@ export async function renderRegionImage(input: RegionImageInput): Promise<Report
 
   const has = (k: RegionLayer) => input.layers.includes(k);
 
-  const [logo, sets, radars] = await Promise.all([
+  const [logo, sets, outlines, radars] = await Promise.all([
     loadImage(logoAsset.url),
     Promise.all(GEO_URLS.map((u) => fetch(u).then((r) => r.json() as Promise<FeatureCollection>))),
+    Promise.all(OUTLINE_URLS.map((u) => fetch(u).then((r) => r.json() as Promise<FeatureCollection>))),
     has("radar") ? loadRadarFrames() : Promise.resolve([]),
   ]);
 
@@ -202,6 +210,29 @@ export async function renderRegionImage(input: RegionImageInput): Promise<Report
     }
     ctx.textAlign = "left";
   }
+
+  // hranice štátov — zvýraznené, ale jemnejšie ako na živej mape
+  ctx.save();
+  ctx.strokeStyle = "rgba(255,255,255,0.75)";
+  ctx.lineWidth = 2.4;
+  ctx.lineJoin = "round";
+  ctx.shadowColor = "rgba(2,6,23,0.9)";
+  ctx.shadowBlur = 4;
+  for (const o of outlines) {
+    for (const f of (o.features ?? []) as Feature[]) {
+      ctx.beginPath();
+      for (const ring of polygonsOf(f)) {
+        ring.forEach(([lon, lat], i) => {
+          const [px, py] = project(lon as number, lat as number);
+          if (i === 0) ctx.moveTo(px, py);
+          else ctx.lineTo(px, py);
+        });
+        ctx.closePath();
+      }
+      ctx.stroke();
+    }
+  }
+  ctx.restore();
 
   ctx.restore();
 
