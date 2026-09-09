@@ -13,6 +13,22 @@ function normalize(s: string): string {
 
 let cache: Obec[] | null = null;
 
+/** Vzdialené vyhľadanie obce pre Česko/Rakúsko (Open-Meteo geocoding). */
+async function searchRemote(q: string, country: "CZ" | "AT"): Promise<Obec[]> {
+  const url = `https://geocoding-api.open-meteo.com/v1/search?name=${encodeURIComponent(q)}&count=8&language=${country === "CZ" ? "cs" : "de"}&countryCode=${country}`;
+  const res = await fetch(url);
+  if (!res.ok) return [];
+  const json = (await res.json()) as {
+    results?: { name: string; admin2?: string; admin1?: string; latitude: number; longitude: number }[];
+  };
+  return (json.results ?? []).map((r) => ({
+    n: r.name,
+    o: r.admin2 ?? r.admin1 ?? "",
+    lat: r.latitude,
+    lon: r.longitude,
+  }));
+}
+
 export default function ObecAutocomplete({
   value,
   onChange,
@@ -21,6 +37,7 @@ export default function ObecAutocomplete({
   placeholder,
   required,
   disabled,
+  country = "SK",
 }: {
   value: string;
   onChange: (v: string) => void;
@@ -29,14 +46,21 @@ export default function ObecAutocomplete({
   placeholder?: string;
   required?: boolean;
   disabled?: boolean;
+  /** krajina, z ktorej ponúkame obce */
+  country?: "SK" | "CZ" | "AT";
 }) {
-  const [obce, setObce] = useState<Obec[]>(() => cache ?? []);
+  const [obce, setObce] = useState<Obec[]>(() => (country === "SK" ? (cache ?? []) : []));
+  const [remote, setRemote] = useState<Obec[]>([]);
   const [open, setOpen] = useState(false);
   const [active, setActive] = useState(0);
   const wrapRef = useRef<HTMLDivElement>(null);
 
   useEffect(() => {
-    if (cache) return;
+    if (country !== "SK") return;
+    if (cache) {
+      setObce(cache);
+      return;
+    }
     let cancel = false;
     fetch("/data/sk-obce.json")
       .then((r) => r.json())
@@ -49,7 +73,27 @@ export default function ObecAutocomplete({
     return () => {
       cancel = true;
     };
-  }, []);
+  }, [country]);
+
+  // CZ/AT: obce hľadáme online, s krátkym oneskorením po písaní
+  useEffect(() => {
+    if (country === "SK") return;
+    const q = value.trim();
+    if (q.length < 2) {
+      setRemote([]);
+      return;
+    }
+    let cancel = false;
+    const t = setTimeout(() => {
+      void searchRemote(q, country).then((list) => {
+        if (!cancel) setRemote(list);
+      });
+    }, 250);
+    return () => {
+      cancel = true;
+      clearTimeout(t);
+    };
+  }, [value, country]);
 
   useEffect(() => {
     function onDoc(e: MouseEvent) {
@@ -61,6 +105,7 @@ export default function ObecAutocomplete({
   }, []);
 
   const suggestions = useMemo(() => {
+    if (country !== "SK") return remote.slice(0, 8);
     const q = normalize(value);
     if (q.length < 2 || obce.length === 0) return [];
     const starts: Obec[] = [];
@@ -73,7 +118,7 @@ export default function ObecAutocomplete({
       if (starts.length >= 8) break;
     }
     return [...starts, ...contains].slice(0, 8);
-  }, [value, obce]);
+  }, [value, obce, remote, country]);
 
   function pick(o: Obec) {
     onChange(o.n);
@@ -129,7 +174,7 @@ export default function ObecAutocomplete({
               }`}
             >
               <span className="font-medium">{s.n}</span>
-              <span className="text-xs text-muted-foreground">okres {s.o}</span>
+              <span className="text-xs text-muted-foreground">{s.o ? `okres ${s.o}` : ""}</span>
             </li>
           ))}
         </ul>
