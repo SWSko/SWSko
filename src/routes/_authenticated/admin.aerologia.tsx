@@ -1,5 +1,5 @@
 import { createFileRoute } from "@tanstack/react-router";
-import { useMemo, useState } from "react";
+import { useEffect, useMemo, useState } from "react";
 import { useQuery } from "@tanstack/react-query";
 import { useServerFn } from "@tanstack/react-start";
 import { Loader2Icon } from "lucide-react";
@@ -52,6 +52,14 @@ function AerologyPage() {
   });
 
   const data = query.data;
+
+  // Po načítaní „posledného dostupného“ zosúladíme dátum a termín v ovládacích prvkoch.
+  useEffect(() => {
+    if (!latest || !data?.available) return;
+    setDay(data.day);
+    setHour(data.hour);
+  }, [latest, data?.available, data?.day, data?.hour]);
+
   const levels = data?.levels ?? [];
 
   const derived = useMemo(() => {
@@ -119,7 +127,18 @@ function AerologyPage() {
               {String(h).padStart(2, "0")}Z
             </Button>
           ))}
-          <Button size="sm" variant={latest ? "default" : "outline"} onClick={() => setLatest(true)}>
+          <Button
+            size="sm"
+            variant={latest ? "default" : "outline"}
+            disabled={query.isFetching}
+            onClick={() => {
+              if (latest) void query.refetch();
+              else setLatest(true);
+            }}
+          >
+            {latest && query.isFetching ? (
+              <Loader2Icon className="mr-1.5 h-3.5 w-3.5 animate-spin" />
+            ) : null}
             Posledné dostupné
           </Button>
         </div>
