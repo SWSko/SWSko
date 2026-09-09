@@ -35,7 +35,7 @@ type DistrictFeature = {
   geometry?: { type: string; coordinates: unknown };
 };
 
-let districtCache: { at: number; features: DistrictFeature[] } | null = null;
+const districtCache = new Map<string, { at: number; features: DistrictFeature[] }>();
 
 /** public origin used as a fallback when the worker cannot fetch its own host */
 const PUBLIC_ORIGIN = "https://swsko.sk";
@@ -46,30 +46,30 @@ const PUBLIC_ORIGIN = "https://swsko.sk";
  * public domain is used as a fallback — without polygons every strike would be
  * stored without a district and storm detection could never trigger.
  */
-export async function loadDistricts(origin: string): Promise<DistrictFeature[]> {
-  if (
-    districtCache &&
-    Date.now() - districtCache.at < 60 * 60 * 1000 &&
-    districtCache.features.length
-  )
-    return districtCache.features;
+export async function loadDistricts(
+  origin: string,
+  file: "sk-districts" | "cz-districts" = "sk-districts",
+): Promise<DistrictFeature[]> {
+  const hit = districtCache.get(file);
+  if (hit && Date.now() - hit.at < 60 * 60 * 1000 && hit.features.length) return hit.features;
   const origins = [origin, PUBLIC_ORIGIN].filter((o, i, a) => o && a.indexOf(o) === i);
   for (const base of origins) {
     try {
-      const res = await fetch(`${base}/data/sk-districts.geojson`);
+      const res = await fetch(`${base}/data/${file}.geojson`);
       if (!res.ok) continue;
       const json = (await res.json()) as { features?: DistrictFeature[] };
       if (json.features?.length) {
-        districtCache = { at: Date.now(), features: json.features };
-        return districtCache.features;
+        districtCache.set(file, { at: Date.now(), features: json.features });
+        return json.features;
       }
     } catch {
       /* try next origin */
     }
   }
-  districtCache = { at: Date.now(), features: [] };
-  return districtCache.features;
+  districtCache.set(file, { at: Date.now(), features: [] });
+  return [];
 }
+
 
 function ringContains(ring: number[][], lon: number, lat: number): boolean {
   let inside = false;
@@ -175,13 +175,22 @@ export async function detectStorms(supabaseAdmin: AdminClient): Promise<void> {
     .gte("created_at", cooldownSince);
   const blocked = new Set((existing ?? []).map((r) => r.okres));
 
+  const { CZ_DISTRICT_CENTERS } = await import("@/lib/cz-districts");
+  const czNames = new Set(CZ_DISTRICT_CENTERS.map((d) => d.name));
+
   for (const [okres, info] of hot) {
     if (blocked.has(okres)) continue;
     const cLat = info.lat / info.count;
     const cLon = info.lon / info.count;
-    const { describePlace } = await import("@/lib/obce.server");
-    const place = await describePlace(PUBLIC_ORIGIN, cLat, cLon, okres);
-    const placeLabel = place.replace(/\s*\(okres .*\)$/, "");
+    const isCz = czNames.has(okres);
+    const url = isCz ? "/cz/blesky" : "/blesky";
+    let place = okres;
+    let placeLabel = okres;
+    if (!isCz) {
+      const { describePlace } = await import("@/lib/obce.server");
+      place = await describePlace(PUBLIC_ORIGIN, cLat, cLon, okres);
+      placeLabel = place.replace(/\s*\(okres .*\)$/, "");
+    }
     const { data: inserted, error: insertError } = await supabaseAdmin
       .from("reports")
       .upsert(
@@ -206,7 +215,7 @@ export async function detectStorms(supabaseAdmin: AdminClient): Promise<void> {
     blocked.add(okres);
 
     const { error: flashError } = await supabaseAdmin.from("flash_news").insert({
-      message: `Búrka — ${place}, ${info.count} výbojov za posledných 15 minút.`,
+      message: `Búrka — ${place}${isCz ? " (Česko)" : ""}, ${info.count} výbojov za posledných 15 minút.`,
       severity: "warning",
       is_active: true,
       author_name: "SWS",
@@ -216,23 +225,25 @@ export async function detectStorms(supabaseAdmin: AdminClient): Promise<void> {
       throw new Error(`Automatic flash news insert failed for ${okres}: ${flashError.message}`);
 
     // bell entry for everyone + targeted push for users who follow this district
-    const title = `Búrka v okrese ${okres}`;
+    const title = `Búrka v okrese ${okres}${isCz ? " (ČR)" : ""}`;
     const body = `${info.count} výbojov za posledných 15 minút.`;
     await supabaseAdmin.from("notifications").insert({
       type: "storm",
       title,
       body,
-      url: "/blesky",
+      url,
     });
 
     try {
       const { selectSubscribers } = await import("./push-targeting.server");
       // district-targeted; users with "storm alerts from all of Slovakia" are
       // included by selectSubscribers itself
-      const subs = await selectSubscribers(supabaseAdmin, "storm", okres);
+      const subs = await selectSubscribers(supabaseAdmin, "storm", okres, {
+        ignoreAllOkresy: isCz,
+      });
       if (subs.length) {
         const { sendPushToAll } = await import("./notifications.server");
-        const { removed } = await sendPushToAll(subs, { title, body, url: "/blesky" });
+        const { removed } = await sendPushToAll(subs, { title, body, url });
         if (removed.length) {
           await supabaseAdmin.from("push_subscriptions").delete().in("id", removed);
         }
@@ -240,5 +251,6 @@ export async function detectStorms(supabaseAdmin: AdminClient): Promise<void> {
     } catch (pushError) {
       console.error("storm push failed", pushError);
     }
+
   }
 }

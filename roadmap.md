@@ -14,4 +14,4 @@
 - [x] České staničné dáta ČHMÚ: /cz/pocasie, 127 staníc, história v DB, poller */30
 - [x] Český radar ČHMÚ: /cz/radar (mozaika maxz, mapa 76 českých okresov)
 - [x] České mapy: /cz/blesky (živé výboje) a /cz/hlasenia (hlásenia + rýchle nahlásenie)
-- [ ] Notifikácie a automatické javy pre ČR
+- [x] Notifikácie a automatické javy pre ČR (vietor, mráz, horúčava, búrky + push)

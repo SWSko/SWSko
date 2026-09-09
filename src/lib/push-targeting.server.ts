@@ -47,7 +47,7 @@ export async function selectSubscribers(
   supabaseAdmin: Admin,
   kind: PushKind,
   okres?: string | null,
-  options?: { severe?: boolean },
+  options?: { severe?: boolean; ignoreAllOkresy?: boolean },
 ): Promise<PushRow[]> {
   const { data: subs } = await supabaseAdmin
     .from("push_subscriptions")
@@ -108,7 +108,7 @@ export async function selectSubscribers(
         target
       ) {
         // "Búrky z celého Slovenska" obchádza okresový filter, ale len pre búrky
-        if (kind === "storm" && pref.allOkresy) return true;
+        if (kind === "storm" && pref.allOkresy && options?.ignoreAllOkresy !== true) return true;
         return pref.okresy.includes(target);
       }
       return true;
