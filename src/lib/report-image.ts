@@ -570,22 +570,35 @@ export async function drawBaseMap(
   return project;
 }
 
+/** Krajinové varianty prehľadu hlásení — grafika je pre všetky rovnaká. */
+export const REPORTS_IMAGE_COUNTRY: Record<
+  "SK" | "CZ" | "AT",
+  { geo: string; title: string }
+> = {
+  SK: { geo: "/data/sk-districts.geojson", title: "Prehľad aktuálnych hlásení" },
+  CZ: { geo: "/data/cz-districts.geojson", title: "Prehľad aktuálnych hlásení — Česko" },
+  AT: { geo: "/data/at-districts.geojson", title: "Prehľad aktuálnych hlásení — Rakúsko" },
+};
+
 /** Modernizovaný PNG prehľad hlásení. */
 export async function renderReportsImage(
   reports: Report[],
   environment?: ImageRenderEnvironment,
+  country: "SK" | "CZ" | "AT" = "SK",
 ): Promise<ReportImageResult> {
+  const conf = REPORTS_IMAGE_COUNTRY[country];
   const { canvas, ctx } = createCanvas(environment);
   await drawAtmosphericBackground(ctx, environment);
 
   const [logo, geoRes] = await Promise.all([
     loadImage(logoAsset.url, environment),
-    (environment?.fetch("/data/sk-districts.geojson") ?? fetch("/data/sk-districts.geojson")).then(
+    (environment?.fetch(conf.geo) ?? fetch(conf.geo)).then(
       (r) => r.json() as Promise<FeatureCollection>,
     ),
   ]);
 
-  drawHeader(ctx, logo, "Prehľad aktuálnych hlásení");
+  drawHeader(ctx, logo, conf.title);
+
 
   // agregácie
   const byType = new Map<string, number>();
