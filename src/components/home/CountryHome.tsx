@@ -12,7 +12,6 @@ import type { StationReading } from "@/lib/station-types";
 const CountryTemperatureMap = lazyRetry(() => import("@/components/CountryTemperatureMap"));
 const CzReportsMap = lazyRetry(() => import("@/components/CzReportsMap"));
 const AtReportsMap = lazyRetry(() => import("@/components/AtReportsMap"));
-const HomeSkyToday = lazyRetry(() => import("@/components/HomeSkyToday"));
 
 type Country = "CZ" | "AT";
 
@@ -244,12 +243,6 @@ export default function CountryHome({ country }: { country: Country }) {
           </Suspense>
         </ClientOnly>
       </section>
-
-      <ClientOnly fallback={<SectionSkeleton />}>
-        <Suspense fallback={<SectionSkeleton />}>
-          <HomeSkyToday />
-        </Suspense>
-      </ClientOnly>
     </>
   );
 }
