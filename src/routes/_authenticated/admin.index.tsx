@@ -89,7 +89,14 @@ const SECTIONS = [
     desc: "Skew-T diagramy rádiosondáží (Viedeň, Prostějov, Budapešť a ďalšie)",
     icon: LineChartIcon,
   },
+  {
+    to: "/admin/vertikalny-rez",
+    label: "Vertikálny rez odrazivosťou",
+    desc: "Výškový profil zrážok pozdĺž čiary a mapy výšky vrcholu ozveny",
+    icon: LineChartIcon,
+  },
 ] as const;
+
 
 
 

@@ -74,6 +74,7 @@ import { Route as ApiPublicVersionRouteImport } from './routes/api/public/versio
 import { Route as ApiPublicMigrateUsersRouteImport } from './routes/api/public/migrate-users'
 import { Route as ApiPublicLegacyLoginRouteImport } from './routes/api/public/legacy-login'
 import { Route as AuthenticatedAdminVietorRouteImport } from './routes/_authenticated/admin.vietor'
+import { Route as AuthenticatedAdminVertikalnyRezRouteImport } from './routes/_authenticated/admin.vertikalny-rez'
 import { Route as AuthenticatedAdminTvorbaPredpovedeRouteImport } from './routes/_authenticated/admin.tvorba-predpovede'
 import { Route as AuthenticatedAdminStatistikyRouteImport } from './routes/_authenticated/admin.statistiky'
 import { Route as AuthenticatedAdminRadarTuningRouteImport } from './routes/_authenticated/admin.radar-tuning'
@@ -108,6 +109,8 @@ import { Route as ApiPublicRadarShmuInfoRouteImport } from './routes/api/public/
 import { Route as ApiPublicRadarShmuImageRouteImport } from './routes/api/public/radar/shmu/image'
 import { Route as ApiPublicRadarShmuGridRouteImport } from './routes/api/public/radar/shmu/grid'
 import { Route as ApiPublicRadarShmuFramesRouteImport } from './routes/api/public/radar/shmu/frames'
+import { Route as ApiPublicRadarLevelImageRouteImport } from './routes/api/public/radar/level/image'
+import { Route as ApiPublicRadarLevelFramesRouteImport } from './routes/api/public/radar/level/frames'
 import { Route as ApiPublicRadarIncaImageRouteImport } from './routes/api/public/radar/inca/image'
 import { Route as ApiPublicRadarIncaFramesRouteImport } from './routes/api/public/radar/inca/frames'
 import { Route as ApiPublicRadarEuroImageRouteImport } from './routes/api/public/radar/euro/image'
@@ -440,6 +443,12 @@ const AuthenticatedAdminVietorRoute =
     path: '/vietor',
     getParentRoute: () => AuthenticatedAdminRoute,
   } as any)
+const AuthenticatedAdminVertikalnyRezRoute =
+  AuthenticatedAdminVertikalnyRezRouteImport.update({
+    id: '/vertikalny-rez',
+    path: '/vertikalny-rez',
+    getParentRoute: () => AuthenticatedAdminRoute,
+  } as any)
 const AuthenticatedAdminTvorbaPredpovedeRoute =
   AuthenticatedAdminTvorbaPredpovedeRouteImport.update({
     id: '/tvorba-predpovede',
@@ -637,6 +646,18 @@ const ApiPublicRadarShmuFramesRoute =
     path: '/api/public/radar/shmu/frames',
     getParentRoute: () => rootRouteImport,
   } as any)
+const ApiPublicRadarLevelImageRoute =
+  ApiPublicRadarLevelImageRouteImport.update({
+    id: '/api/public/radar/level/image',
+    path: '/api/public/radar/level/image',
+    getParentRoute: () => rootRouteImport,
+  } as any)
+const ApiPublicRadarLevelFramesRoute =
+  ApiPublicRadarLevelFramesRouteImport.update({
+    id: '/api/public/radar/level/frames',
+    path: '/api/public/radar/level/frames',
+    getParentRoute: () => rootRouteImport,
+  } as any)
 const ApiPublicRadarIncaImageRoute = ApiPublicRadarIncaImageRouteImport.update({
   id: '/api/public/radar/inca/image',
   path: '/api/public/radar/inca/image',
@@ -736,6 +757,7 @@ export interface FileRoutesByFullPath {
   '/admin/radar-tuning': typeof AuthenticatedAdminRadarTuningRoute
   '/admin/statistiky': typeof AuthenticatedAdminStatistikyRoute
   '/admin/tvorba-predpovede': typeof AuthenticatedAdminTvorbaPredpovedeRoute
+  '/admin/vertikalny-rez': typeof AuthenticatedAdminVertikalnyRezRoute
   '/admin/vietor': typeof AuthenticatedAdminVietorRoute
   '/api/public/legacy-login': typeof ApiPublicLegacyLoginRoute
   '/api/public/migrate-users': typeof ApiPublicMigrateUsersRoute
@@ -772,6 +794,8 @@ export interface FileRoutesByFullPath {
   '/api/public/radar/euro/image': typeof ApiPublicRadarEuroImageRoute
   '/api/public/radar/inca/frames': typeof ApiPublicRadarIncaFramesRoute
   '/api/public/radar/inca/image': typeof ApiPublicRadarIncaImageRoute
+  '/api/public/radar/level/frames': typeof ApiPublicRadarLevelFramesRoute
+  '/api/public/radar/level/image': typeof ApiPublicRadarLevelImageRoute
   '/api/public/radar/shmu/frames': typeof ApiPublicRadarShmuFramesRoute
   '/api/public/radar/shmu/grid': typeof ApiPublicRadarShmuGridRoute
   '/api/public/radar/shmu/image': typeof ApiPublicRadarShmuImageRoute
@@ -836,6 +860,7 @@ export interface FileRoutesByTo {
   '/admin/radar-tuning': typeof AuthenticatedAdminRadarTuningRoute
   '/admin/statistiky': typeof AuthenticatedAdminStatistikyRoute
   '/admin/tvorba-predpovede': typeof AuthenticatedAdminTvorbaPredpovedeRoute
+  '/admin/vertikalny-rez': typeof AuthenticatedAdminVertikalnyRezRoute
   '/admin/vietor': typeof AuthenticatedAdminVietorRoute
   '/api/public/legacy-login': typeof ApiPublicLegacyLoginRoute
   '/api/public/migrate-users': typeof ApiPublicMigrateUsersRoute
@@ -872,6 +897,8 @@ export interface FileRoutesByTo {
   '/api/public/radar/euro/image': typeof ApiPublicRadarEuroImageRoute
   '/api/public/radar/inca/frames': typeof ApiPublicRadarIncaFramesRoute
   '/api/public/radar/inca/image': typeof ApiPublicRadarIncaImageRoute
+  '/api/public/radar/level/frames': typeof ApiPublicRadarLevelFramesRoute
+  '/api/public/radar/level/image': typeof ApiPublicRadarLevelImageRoute
   '/api/public/radar/shmu/frames': typeof ApiPublicRadarShmuFramesRoute
   '/api/public/radar/shmu/grid': typeof ApiPublicRadarShmuGridRoute
   '/api/public/radar/shmu/image': typeof ApiPublicRadarShmuImageRoute
@@ -944,6 +971,7 @@ export interface FileRoutesById {
   '/_authenticated/admin/radar-tuning': typeof AuthenticatedAdminRadarTuningRoute
   '/_authenticated/admin/statistiky': typeof AuthenticatedAdminStatistikyRoute
   '/_authenticated/admin/tvorba-predpovede': typeof AuthenticatedAdminTvorbaPredpovedeRoute
+  '/_authenticated/admin/vertikalny-rez': typeof AuthenticatedAdminVertikalnyRezRoute
   '/_authenticated/admin/vietor': typeof AuthenticatedAdminVietorRoute
   '/api/public/legacy-login': typeof ApiPublicLegacyLoginRoute
   '/api/public/migrate-users': typeof ApiPublicMigrateUsersRoute
@@ -980,6 +1008,8 @@ export interface FileRoutesById {
   '/api/public/radar/euro/image': typeof ApiPublicRadarEuroImageRoute
   '/api/public/radar/inca/frames': typeof ApiPublicRadarIncaFramesRoute
   '/api/public/radar/inca/image': typeof ApiPublicRadarIncaImageRoute
+  '/api/public/radar/level/frames': typeof ApiPublicRadarLevelFramesRoute
+  '/api/public/radar/level/image': typeof ApiPublicRadarLevelImageRoute
   '/api/public/radar/shmu/frames': typeof ApiPublicRadarShmuFramesRoute
   '/api/public/radar/shmu/grid': typeof ApiPublicRadarShmuGridRoute
   '/api/public/radar/shmu/image': typeof ApiPublicRadarShmuImageRoute
@@ -1052,6 +1082,7 @@ export interface FileRouteTypes {
     | '/admin/radar-tuning'
     | '/admin/statistiky'
     | '/admin/tvorba-predpovede'
+    | '/admin/vertikalny-rez'
     | '/admin/vietor'
     | '/api/public/legacy-login'
     | '/api/public/migrate-users'
@@ -1088,6 +1119,8 @@ export interface FileRouteTypes {
     | '/api/public/radar/euro/image'
     | '/api/public/radar/inca/frames'
     | '/api/public/radar/inca/image'
+    | '/api/public/radar/level/frames'
+    | '/api/public/radar/level/image'
     | '/api/public/radar/shmu/frames'
     | '/api/public/radar/shmu/grid'
     | '/api/public/radar/shmu/image'
@@ -1152,6 +1185,7 @@ export interface FileRouteTypes {
     | '/admin/radar-tuning'
     | '/admin/statistiky'
     | '/admin/tvorba-predpovede'
+    | '/admin/vertikalny-rez'
     | '/admin/vietor'
     | '/api/public/legacy-login'
     | '/api/public/migrate-users'
@@ -1188,6 +1222,8 @@ export interface FileRouteTypes {
     | '/api/public/radar/euro/image'
     | '/api/public/radar/inca/frames'
     | '/api/public/radar/inca/image'
+    | '/api/public/radar/level/frames'
+    | '/api/public/radar/level/image'
     | '/api/public/radar/shmu/frames'
     | '/api/public/radar/shmu/grid'
     | '/api/public/radar/shmu/image'
@@ -1259,6 +1295,7 @@ export interface FileRouteTypes {
     | '/_authenticated/admin/radar-tuning'
     | '/_authenticated/admin/statistiky'
     | '/_authenticated/admin/tvorba-predpovede'
+    | '/_authenticated/admin/vertikalny-rez'
     | '/_authenticated/admin/vietor'
     | '/api/public/legacy-login'
     | '/api/public/migrate-users'
@@ -1295,6 +1332,8 @@ export interface FileRouteTypes {
     | '/api/public/radar/euro/image'
     | '/api/public/radar/inca/frames'
     | '/api/public/radar/inca/image'
+    | '/api/public/radar/level/frames'
+    | '/api/public/radar/level/image'
     | '/api/public/radar/shmu/frames'
     | '/api/public/radar/shmu/grid'
     | '/api/public/radar/shmu/image'
@@ -1372,6 +1411,8 @@ export interface RootRouteChildren {
   ApiPublicRadarEuroImageRoute: typeof ApiPublicRadarEuroImageRoute
   ApiPublicRadarIncaFramesRoute: typeof ApiPublicRadarIncaFramesRoute
   ApiPublicRadarIncaImageRoute: typeof ApiPublicRadarIncaImageRoute
+  ApiPublicRadarLevelFramesRoute: typeof ApiPublicRadarLevelFramesRoute
+  ApiPublicRadarLevelImageRoute: typeof ApiPublicRadarLevelImageRoute
   ApiPublicRadarShmuFramesRoute: typeof ApiPublicRadarShmuFramesRoute
   ApiPublicRadarShmuGridRoute: typeof ApiPublicRadarShmuGridRoute
   ApiPublicRadarShmuImageRoute: typeof ApiPublicRadarShmuImageRoute
@@ -1835,6 +1876,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AuthenticatedAdminVietorRouteImport
       parentRoute: typeof AuthenticatedAdminRoute
     }
+    '/_authenticated/admin/vertikalny-rez': {
+      id: '/_authenticated/admin/vertikalny-rez'
+      path: '/vertikalny-rez'
+      fullPath: '/admin/vertikalny-rez'
+      preLoaderRoute: typeof AuthenticatedAdminVertikalnyRezRouteImport
+      parentRoute: typeof AuthenticatedAdminRoute
+    }
     '/_authenticated/admin/tvorba-predpovede': {
       id: '/_authenticated/admin/tvorba-predpovede'
       path: '/tvorba-predpovede'
@@ -2073,6 +2121,20 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof ApiPublicRadarShmuFramesRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/api/public/radar/level/image': {
+      id: '/api/public/radar/level/image'
+      path: '/api/public/radar/level/image'
+      fullPath: '/api/public/radar/level/image'
+      preLoaderRoute: typeof ApiPublicRadarLevelImageRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/api/public/radar/level/frames': {
+      id: '/api/public/radar/level/frames'
+      path: '/api/public/radar/level/frames'
+      fullPath: '/api/public/radar/level/frames'
+      preLoaderRoute: typeof ApiPublicRadarLevelFramesRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/api/public/radar/inca/image': {
       id: '/api/public/radar/inca/image'
       path: '/api/public/radar/inca/image'
@@ -2126,6 +2188,7 @@ interface AuthenticatedAdminRouteChildren {
   AuthenticatedAdminRadarTuningRoute: typeof AuthenticatedAdminRadarTuningRoute
   AuthenticatedAdminStatistikyRoute: typeof AuthenticatedAdminStatistikyRoute
   AuthenticatedAdminTvorbaPredpovedeRoute: typeof AuthenticatedAdminTvorbaPredpovedeRoute
+  AuthenticatedAdminVertikalnyRezRoute: typeof AuthenticatedAdminVertikalnyRezRoute
   AuthenticatedAdminVietorRoute: typeof AuthenticatedAdminVietorRoute
   AuthenticatedAdminIndexRoute: typeof AuthenticatedAdminIndexRoute
   AuthenticatedAdminArticlesSlugRoute: typeof AuthenticatedAdminArticlesSlugRoute
@@ -2145,6 +2208,7 @@ const AuthenticatedAdminRouteChildren: AuthenticatedAdminRouteChildren = {
   AuthenticatedAdminStatistikyRoute: AuthenticatedAdminStatistikyRoute,
   AuthenticatedAdminTvorbaPredpovedeRoute:
     AuthenticatedAdminTvorbaPredpovedeRoute,
+  AuthenticatedAdminVertikalnyRezRoute: AuthenticatedAdminVertikalnyRezRoute,
   AuthenticatedAdminVietorRoute: AuthenticatedAdminVietorRoute,
   AuthenticatedAdminIndexRoute: AuthenticatedAdminIndexRoute,
   AuthenticatedAdminArticlesSlugRoute: AuthenticatedAdminArticlesSlugRoute,
@@ -2324,6 +2388,8 @@ const rootRouteChildren: RootRouteChildren = {
   ApiPublicRadarEuroImageRoute: ApiPublicRadarEuroImageRoute,
   ApiPublicRadarIncaFramesRoute: ApiPublicRadarIncaFramesRoute,
   ApiPublicRadarIncaImageRoute: ApiPublicRadarIncaImageRoute,
+  ApiPublicRadarLevelFramesRoute: ApiPublicRadarLevelFramesRoute,
+  ApiPublicRadarLevelImageRoute: ApiPublicRadarLevelImageRoute,
   ApiPublicRadarShmuFramesRoute: ApiPublicRadarShmuFramesRoute,
   ApiPublicRadarShmuGridRoute: ApiPublicRadarShmuGridRoute,
   ApiPublicRadarShmuImageRoute: ApiPublicRadarShmuImageRoute,
