@@ -1,40 +1,12 @@
 import { useCallback, useEffect, useMemo, useState } from "react";
-import { MapContainer, GeoJSON, CircleMarker, Tooltip, useMap, useMapEvents } from "react-leaflet";
-import L from "leaflet";
-import "leaflet/dist/leaflet.css";
-import type { Feature, FeatureCollection } from "geojson";
+import type { FeatureCollection } from "geojson";
 import { useQuery } from "@tanstack/react-query";
 import { listReports, type Report } from "@/lib/reports.functions";
-import { styleForJav } from "@/lib/jav-style";
-import { DISTRICT_BASE_STYLE, featureContains } from "@/lib/geo-utils";
+import { featureContains } from "@/lib/geo-utils";
 import QuickReport from "@/components/mapa/QuickReport";
+import ReportsMap from "@/components/ReportsMap";
 
-function FitToBounds({ data }: { data: FeatureCollection }) {
-  const map = useMap();
-  useEffect(() => {
-    const bounds = L.geoJSON(data).getBounds();
-    map.fitBounds(bounds, { padding: [8, 8] });
-    map.setMaxBounds(bounds.pad(0.1));
-  }, [data, map]);
-  return null;
-}
-
-function ClickPicker({
-  active,
-  onPoint,
-}: {
-  active: boolean;
-  onPoint: (p: { lat: number; lon: number }) => void;
-}) {
-  useMapEvents({
-    click: (e) => {
-      if (active) onPoint({ lat: e.latlng.lat, lon: e.latlng.lng });
-    },
-  });
-  return null;
-}
-
-/** Mapa hlásení pre Česko — okresy ČR, aktívne hlásenia a rýchle nahlásenie. */
+/** Mapa hlásení pre Česko — rovnaká grafika ako slovenská mapa hlásení. */
 export default function CzReportsMap() {
   const [geo, setGeo] = useState<FeatureCollection | null>(null);
   const [picking, setPicking] = useState(false);
@@ -71,29 +43,9 @@ export default function CzReportsMap() {
   const reports = useMemo(
     () =>
       (allReports as Report[]).filter(
-        (r) => r.lat != null && r.lon != null && resolveOkres(r.lat, r.lon) !== null,
+        (r) => r.lat == null || r.lon == null || resolveOkres(r.lat, r.lon) !== null,
       ),
     [allReports, resolveOkres],
-  );
-
-  const counts = useMemo(() => {
-    const m = new Map<string, number>();
-    for (const r of reports) {
-      const name = r.lat != null && r.lon != null ? resolveOkres(r.lat, r.lon) : null;
-      if (name) m.set(name, (m.get(name) ?? 0) + 1);
-    }
-    return m;
-  }, [reports, resolveOkres]);
-
-  const styleFor = useCallback(
-    (feature?: Feature) => {
-      const name = (feature?.properties as { name?: string } | undefined)?.name ?? "";
-      const n = counts.get(name) ?? 0;
-      return n > 0
-        ? { ...DISTRICT_BASE_STYLE, fillColor: "#f97316", fillOpacity: 0.25 }
-        : { ...DISTRICT_BASE_STYLE };
-    },
-    [counts],
   );
 
   const useGps = () => {
@@ -111,52 +63,17 @@ export default function CzReportsMap() {
         Aktívne hlásenia z Česka za posledných 45 minút: <strong>{reports.length}</strong>
       </div>
 
-      <div className="relative w-full overflow-hidden rounded-xl border border-border bg-map-surface aspect-[3/2]">
-        <MapContainer
-          center={[49.8, 15.5]}
-          zoom={7}
-          style={{ height: "100%", width: "100%", background: "var(--map-surface)" }}
-          zoomControl={false}
-          attributionControl={false}
-          scrollWheelZoom
-          zoomSnap={0.25}
-        >
-          {geo ? (
-            <>
-              <FitToBounds data={geo} />
-              <GeoJSON key={counts.size} data={geo} style={styleFor as never} />
-            </>
-          ) : null}
-
-          <ClickPicker active={picking} onPoint={setPoint} />
-
-          {reports.map((r) => {
-            const s = styleForJav(r.typ_javu);
-            return (
-              <CircleMarker
-                key={r.id}
-                center={[r.lat as number, r.lon as number]}
-                radius={7}
-                pathOptions={{ color: s.color, fillColor: s.color, fillOpacity: 0.8, weight: 1 }}
-              >
-                <Tooltip>
-                  <span className="text-xs font-medium">
-                    {s.emoji} {r.typ_javu} — {r.lokalita}
-                  </span>
-                </Tooltip>
-              </CircleMarker>
-            );
-          })}
-
-          {point ? (
-            <CircleMarker
-              center={[point.lat, point.lon]}
-              radius={8}
-              pathOptions={{ color: "#38bdf8", fillColor: "#38bdf8", fillOpacity: 0.5 }}
-            />
-          ) : null}
-        </MapContainer>
-
+      <ReportsMap
+        reports={reports}
+        geoUrl="/data/cz-districts.geojson"
+        center={[49.8, 15.5]}
+        picking={picking}
+        point={point}
+        onPoint={(p) => {
+          setPoint(p);
+          setPicking(false);
+        }}
+      >
         <QuickReport
           country="CZ"
           point={point}
@@ -171,41 +88,7 @@ export default function CzReportsMap() {
           resolveOkres={resolveOkres}
           outsideMessage="Poloha je mimo Česka."
         />
-      </div>
-
-      {reports.length > 0 ? (
-        <ul className="mt-4 grid gap-2 sm:grid-cols-2">
-          {reports.map((r) => {
-            const s = styleForJav(r.typ_javu);
-            return (
-              <li
-                key={r.id}
-                className="flex items-center gap-2 rounded-lg border border-border bg-card/60 px-3 py-2 text-sm"
-              >
-                <span
-                  className="inline-flex h-6 w-6 shrink-0 items-center justify-center rounded-full text-xs"
-                  style={{ background: s.color }}
-                >
-                  {s.emoji}
-                </span>
-                <span className="min-w-0 truncate">
-                  <strong>{r.typ_javu}</strong> — {r.lokalita}
-                </span>
-                <span className="ml-auto shrink-0 text-xs text-muted-foreground">
-                  {new Date(r.created_at).toLocaleTimeString("sk-SK", {
-                    hour: "2-digit",
-                    minute: "2-digit",
-                  })}
-                </span>
-              </li>
-            );
-          })}
-        </ul>
-      ) : (
-        <p className="mt-4 text-sm text-muted-foreground">
-          Z Česka momentálne nemáme žiadne aktívne hlásenie. Nahlásiť počasie môžete priamo z mapy.
-        </p>
-      )}
+      </ReportsMap>
     </>
   );
 }
