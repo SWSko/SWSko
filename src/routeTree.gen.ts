@@ -108,6 +108,7 @@ import { Route as ApiPublicRadarShmuInfoRouteImport } from './routes/api/public/
 import { Route as ApiPublicRadarShmuImageRouteImport } from './routes/api/public/radar/shmu/image'
 import { Route as ApiPublicRadarShmuGridRouteImport } from './routes/api/public/radar/shmu/grid'
 import { Route as ApiPublicRadarShmuFramesRouteImport } from './routes/api/public/radar/shmu/frames'
+import { Route as ApiPublicRadarLevelFramesRouteImport } from './routes/api/public/radar/level/frames'
 import { Route as ApiPublicRadarIncaImageRouteImport } from './routes/api/public/radar/inca/image'
 import { Route as ApiPublicRadarIncaFramesRouteImport } from './routes/api/public/radar/inca/frames'
 import { Route as ApiPublicRadarEuroImageRouteImport } from './routes/api/public/radar/euro/image'
@@ -637,6 +638,12 @@ const ApiPublicRadarShmuFramesRoute =
     path: '/api/public/radar/shmu/frames',
     getParentRoute: () => rootRouteImport,
   } as any)
+const ApiPublicRadarLevelFramesRoute =
+  ApiPublicRadarLevelFramesRouteImport.update({
+    id: '/api/public/radar/level/frames',
+    path: '/api/public/radar/level/frames',
+    getParentRoute: () => rootRouteImport,
+  } as any)
 const ApiPublicRadarIncaImageRoute = ApiPublicRadarIncaImageRouteImport.update({
   id: '/api/public/radar/inca/image',
   path: '/api/public/radar/inca/image',
@@ -772,6 +779,7 @@ export interface FileRoutesByFullPath {
   '/api/public/radar/euro/image': typeof ApiPublicRadarEuroImageRoute
   '/api/public/radar/inca/frames': typeof ApiPublicRadarIncaFramesRoute
   '/api/public/radar/inca/image': typeof ApiPublicRadarIncaImageRoute
+  '/api/public/radar/level/frames': typeof ApiPublicRadarLevelFramesRoute
   '/api/public/radar/shmu/frames': typeof ApiPublicRadarShmuFramesRoute
   '/api/public/radar/shmu/grid': typeof ApiPublicRadarShmuGridRoute
   '/api/public/radar/shmu/image': typeof ApiPublicRadarShmuImageRoute
@@ -872,6 +880,7 @@ export interface FileRoutesByTo {
   '/api/public/radar/euro/image': typeof ApiPublicRadarEuroImageRoute
   '/api/public/radar/inca/frames': typeof ApiPublicRadarIncaFramesRoute
   '/api/public/radar/inca/image': typeof ApiPublicRadarIncaImageRoute
+  '/api/public/radar/level/frames': typeof ApiPublicRadarLevelFramesRoute
   '/api/public/radar/shmu/frames': typeof ApiPublicRadarShmuFramesRoute
   '/api/public/radar/shmu/grid': typeof ApiPublicRadarShmuGridRoute
   '/api/public/radar/shmu/image': typeof ApiPublicRadarShmuImageRoute
@@ -980,6 +989,7 @@ export interface FileRoutesById {
   '/api/public/radar/euro/image': typeof ApiPublicRadarEuroImageRoute
   '/api/public/radar/inca/frames': typeof ApiPublicRadarIncaFramesRoute
   '/api/public/radar/inca/image': typeof ApiPublicRadarIncaImageRoute
+  '/api/public/radar/level/frames': typeof ApiPublicRadarLevelFramesRoute
   '/api/public/radar/shmu/frames': typeof ApiPublicRadarShmuFramesRoute
   '/api/public/radar/shmu/grid': typeof ApiPublicRadarShmuGridRoute
   '/api/public/radar/shmu/image': typeof ApiPublicRadarShmuImageRoute
@@ -1088,6 +1098,7 @@ export interface FileRouteTypes {
     | '/api/public/radar/euro/image'
     | '/api/public/radar/inca/frames'
     | '/api/public/radar/inca/image'
+    | '/api/public/radar/level/frames'
     | '/api/public/radar/shmu/frames'
     | '/api/public/radar/shmu/grid'
     | '/api/public/radar/shmu/image'
@@ -1188,6 +1199,7 @@ export interface FileRouteTypes {
     | '/api/public/radar/euro/image'
     | '/api/public/radar/inca/frames'
     | '/api/public/radar/inca/image'
+    | '/api/public/radar/level/frames'
     | '/api/public/radar/shmu/frames'
     | '/api/public/radar/shmu/grid'
     | '/api/public/radar/shmu/image'
@@ -1295,6 +1307,7 @@ export interface FileRouteTypes {
     | '/api/public/radar/euro/image'
     | '/api/public/radar/inca/frames'
     | '/api/public/radar/inca/image'
+    | '/api/public/radar/level/frames'
     | '/api/public/radar/shmu/frames'
     | '/api/public/radar/shmu/grid'
     | '/api/public/radar/shmu/image'
@@ -1372,6 +1385,7 @@ export interface RootRouteChildren {
   ApiPublicRadarEuroImageRoute: typeof ApiPublicRadarEuroImageRoute
   ApiPublicRadarIncaFramesRoute: typeof ApiPublicRadarIncaFramesRoute
   ApiPublicRadarIncaImageRoute: typeof ApiPublicRadarIncaImageRoute
+  ApiPublicRadarLevelFramesRoute: typeof ApiPublicRadarLevelFramesRoute
   ApiPublicRadarShmuFramesRoute: typeof ApiPublicRadarShmuFramesRoute
   ApiPublicRadarShmuGridRoute: typeof ApiPublicRadarShmuGridRoute
   ApiPublicRadarShmuImageRoute: typeof ApiPublicRadarShmuImageRoute
@@ -2073,6 +2087,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof ApiPublicRadarShmuFramesRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/api/public/radar/level/frames': {
+      id: '/api/public/radar/level/frames'
+      path: '/api/public/radar/level/frames'
+      fullPath: '/api/public/radar/level/frames'
+      preLoaderRoute: typeof ApiPublicRadarLevelFramesRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/api/public/radar/inca/image': {
       id: '/api/public/radar/inca/image'
       path: '/api/public/radar/inca/image'
@@ -2324,6 +2345,7 @@ const rootRouteChildren: RootRouteChildren = {
   ApiPublicRadarEuroImageRoute: ApiPublicRadarEuroImageRoute,
   ApiPublicRadarIncaFramesRoute: ApiPublicRadarIncaFramesRoute,
   ApiPublicRadarIncaImageRoute: ApiPublicRadarIncaImageRoute,
+  ApiPublicRadarLevelFramesRoute: ApiPublicRadarLevelFramesRoute,
   ApiPublicRadarShmuFramesRoute: ApiPublicRadarShmuFramesRoute,
   ApiPublicRadarShmuGridRoute: ApiPublicRadarShmuGridRoute,
   ApiPublicRadarShmuImageRoute: ApiPublicRadarShmuImageRoute,
