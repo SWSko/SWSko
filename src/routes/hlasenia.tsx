@@ -80,7 +80,7 @@ export const Route = createFileRoute("/hlasenia")({
   }),
   component: ReportsPage,
   errorComponent: () => {
-    const { t } = useT();
+    const t = useT();
     return (
       <div className="mx-auto max-w-3xl px-4 py-16 text-center text-muted-foreground">
         {t("map.page.reports.loadError")}
@@ -99,7 +99,7 @@ function MapFallback() {
 }
 
 function ReportsPage() {
-  const { t } = useT();
+  const t = useT();
   usePageView("page", "hlasenia");
   const location = useLocation();
   const shareUrl = `https://swsko.sk${location.pathname}`;
@@ -344,7 +344,7 @@ function RecentList({
   onToggleType: (t: string) => void;
   onClear: () => void;
 }) {
-  const { t } = useT();
+  const t = useT();
   const [open, setOpen] = useState(false);
   const { isStaff } = useIsStaff();
   const qc = useQueryClient();

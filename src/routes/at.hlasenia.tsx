@@ -44,7 +44,7 @@ export const Route = createFileRoute("/at/hlasenia")({
 });
 
 function AtReportsPage() {
-  const { t } = useT();
+  const t = useT();
   usePageView("page", "at-hlasenia");
   const { isAdmin } = useIsStaff();
   const location = useLocation();

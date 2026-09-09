@@ -23,7 +23,7 @@ export const Route = createFileRoute("/sk-a-okolie")({
 });
 
 function RegionPage() {
-  const { t } = useT();
+  const t = useT();
   return (
     <>
       <h1 className="sr-only">{t("map.page.region.title")}</h1>

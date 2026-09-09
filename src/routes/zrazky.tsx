@@ -34,7 +34,7 @@ export const Route = createFileRoute("/zrazky")({
 });
 
 function PrecipPage() {
-  const { t } = useT();
+  const t = useT();
   usePageView("page", "zrazky");
   const location = useLocation();
   const shareUrl = `https://swsko.sk${location.pathname}`;

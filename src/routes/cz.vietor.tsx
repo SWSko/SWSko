@@ -32,7 +32,7 @@ export const Route = createFileRoute("/cz/vietor")({
 });
 
 function CzWindPage() {
-  const { t } = useT();
+  const t = useT();
   usePageView("page", "cz-vietor");
   const { isAdmin } = useIsStaff();
   const location = useLocation();

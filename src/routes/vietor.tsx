@@ -34,7 +34,7 @@ export const Route = createFileRoute("/vietor")({
 });
 
 function WindPage() {
-  const { t } = useT();
+  const t = useT();
   usePageView("page", "vietor");
   const location = useLocation();
   const shareUrl = `https://swsko.sk${location.pathname}`;

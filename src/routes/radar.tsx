@@ -45,7 +45,7 @@ function LoadingFallback() {
 }
 
 function RadarPage() {
-  const { t } = useT();
+  const t = useT();
   usePageView("page", "radar");
   const location = useLocation();
   const shareUrl = `https://swsko.sk${location.pathname}`;
