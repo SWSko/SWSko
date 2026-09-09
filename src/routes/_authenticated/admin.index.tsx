@@ -82,6 +82,12 @@ const SECTIONS = [
     desc: "Mapa s maximálnymi nárazmi staníc za zvolený deň na stiahnutie",
     icon: WindIcon,
   },
+  {
+    to: "/admin/aerologia",
+    label: "Aerologické merania",
+    desc: "Skew-T diagramy rádiosondáží (Viedeň, Prostějov, Budapešť a ďalšie)",
+    icon: LineChartIcon,
+  },
 ] as const;
 
 
