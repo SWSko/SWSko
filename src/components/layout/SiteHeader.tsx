@@ -54,11 +54,11 @@ export default function SiteHeader() {
           </span>
         </Link>
 
-        <nav className="hidden items-center justify-center gap-0.5 lg:flex">
+        <nav className="hidden min-w-0 max-w-full items-center justify-center gap-0.5 overflow-hidden lg:flex">
           <DesktopNav pathname={pathname} />
         </nav>
 
-        <div className="flex min-w-0 items-center justify-end gap-1">
+        <div className="flex shrink-0 items-center justify-end gap-1">
           <div className="hidden shrink-0 items-center gap-1 lg:flex">
             <Link
               to="/hladanie"
