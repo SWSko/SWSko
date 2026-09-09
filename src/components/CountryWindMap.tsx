@@ -5,8 +5,9 @@ import "leaflet/dist/leaflet.css";
 import { useQuery } from "@tanstack/react-query";
 import { useServerFn } from "@tanstack/react-start";
 import type { FeatureCollection } from "geojson";
+import { Wind } from "lucide-react";
 import { DISTRICT_BASE_STYLE } from "@/lib/geo-utils";
-import { WIND_LEVEL_COLOR, toKmh, windLevel } from "@/lib/wind-constants";
+import { WIND_LEVELS, WIND_LEVEL_COLOR, toKmh, windLevel } from "@/lib/wind-constants";
 import { useIsMobile } from "@/hooks/use-mobile";
 import { getCzStations } from "@/lib/cz-stations.functions";
 import { getAtStations } from "@/lib/at-stations.functions";
@@ -17,9 +18,22 @@ function FitToBounds({ data }: { data: FeatureCollection }) {
   useEffect(() => {
     const bounds = L.geoJSON(data).getBounds();
     map.fitBounds(bounds, { padding: [8, 8] });
-    map.setMaxBounds(bounds.pad(0.1));
+    map.setMaxBounds(bounds.pad(0.08));
   }, [data, map]);
   return null;
+}
+
+/** Rovnaký výpočet veľkosti bodu ako na slovenskej mape vetra. */
+function radiusFor(gustMs: number, isMobile: boolean): number {
+  const base = isMobile ? 3 : 6;
+  const max = isMobile ? 7 : 13;
+  return base + Math.min(max, (gustMs - WIND_LEVELS.report + 2) * 0.55);
+}
+
+function formatTime(iso: string): string {
+  const d = new Date(iso);
+  if (Number.isNaN(d.getTime())) return "";
+  return d.toLocaleTimeString("sk-SK", { hour: "2-digit", minute: "2-digit" });
 }
 
 type Row = {
@@ -28,11 +42,13 @@ type Row = {
   lat?: number;
   lon?: number;
   gust?: number | null;
-  wind?: number | null;
   obsTime: string;
 };
 
-/** Mapa nárazov vetra pre Česko alebo Rakúsko — hodnoty z meraní staníc. */
+/**
+ * Mapa nárazov vetra pre Česko/Rakúsko — rovnaké prahy, farby aj vzhľad
+ * ako slovenská mapa vetra (zobrazujú sa len nárazy nad prahom hlásenia).
+ */
 export default function CountryWindMap({ country }: { country: Exclude<CountryCode, "SK"> }) {
   const [geo, setGeo] = useState<FeatureCollection | null>(null);
   const isMobile = useIsMobile();
@@ -40,15 +56,15 @@ export default function CountryWindMap({ country }: { country: Exclude<CountryCo
   const fetchAt = useServerFn(getAtStations);
 
   useEffect(() => {
-    let cancel = false;
+    let alive = true;
     fetch(country === "CZ" ? "/data/cz-districts.geojson" : "/data/at-districts.geojson")
       .then((r) => r.json())
       .then((d: FeatureCollection) => {
-        if (!cancel) setGeo(d);
+        if (alive) setGeo(d);
       })
-      .catch(() => {});
+      .catch(() => undefined);
     return () => {
-      cancel = true;
+      alive = false;
     };
   }, [country]);
 
@@ -57,57 +73,130 @@ export default function CountryWindMap({ country }: { country: Exclude<CountryCo
     queryFn: () => (country === "CZ" ? fetchCz() : fetchAt()),
     refetchInterval: 15 * 60_000,
     staleTime: 10 * 60_000,
+    refetchOnWindowFocus: false,
   });
 
-  const rows = useMemo(() => {
+  const gusts = useMemo(() => {
     const list = (data?.stations ?? []) as Row[];
     return list
-      .filter((s) => s.lat != null && s.lon != null && (s.gust ?? 0) > 0)
+      .filter(
+        (s) =>
+          s.lat != null &&
+          s.lon != null &&
+          s.gust != null &&
+          windLevel(s.gust as number) !== "none",
+      )
       .sort((a, b) => (b.gust ?? 0) - (a.gust ?? 0));
   }, [data]);
 
-  if (!geo) {
-    return <div className="aspect-[3/2] w-full animate-pulse rounded-xl bg-card/50" />;
-  }
+  const strongest = gusts[0];
+  const top = gusts.slice(0, 10);
 
   return (
-    <div className="overflow-hidden rounded-xl border border-border bg-card/40">
-      <MapContainer
-        style={{ aspectRatio: "3 / 2", width: "100%", background: "transparent" }}
-        zoomControl
-        scrollWheelZoom
-        attributionControl={false}
-      >
-        <FitToBounds data={geo} />
-        <GeoJSON data={geo} style={() => DISTRICT_BASE_STYLE} />
-        {rows.map((s) => {
-          const gust = s.gust ?? 0;
-          const level = windLevel(gust);
-          const color = level === "none" ? "#64748b" : WIND_LEVEL_COLOR[level];
-          const r = (isMobile ? 3 : 5) + Math.min(isMobile ? 6 : 10, gust * 0.35);
-          return (
-            <CircleMarker
-              key={s.id}
-              center={[s.lat as number, s.lon as number]}
-              radius={r}
-              pathOptions={{ color, fillColor: color, fillOpacity: 0.75, weight: 1 }}
+    <div className="space-y-4">
+      <div>
+        <div className="mb-2 flex flex-wrap items-center gap-2 text-xs">
+          <span className="inline-flex items-center gap-1.5 rounded-lg border border-border/70 bg-card/60 px-3 py-1.5 font-medium text-foreground">
+            <Wind className="h-3.5 w-3.5 text-primary" />
+            {strongest
+              ? `Najsilnejší náraz ${toKmh(strongest.gust as number)} km/h · ${strongest.name} · ${formatTime(strongest.obsTime)}`
+              : "Aktuálne bez výrazných nárazov"}
+          </span>
+        </div>
+        <div className="relative aspect-[2/1] w-full overflow-hidden rounded-xl border border-border bg-map-surface">
+          {geo ? (
+            <MapContainer
+              zoomControl={false}
+              attributionControl={false}
+              dragging={false}
+              scrollWheelZoom={false}
+              doubleClickZoom={false}
+              touchZoom={false}
+              boxZoom={false}
+              keyboard={false}
+              zoomSnap={0.1}
+              style={{ height: "100%", width: "100%", background: "var(--map-surface)" }}
             >
-              <Tooltip direction="top" offset={[0, -4]}>
-                <div className="text-xs">
-                  <strong>{s.name}</strong>
-                  <br />
-                  náraz {Math.round(toKmh(gust))} km/h
-                </div>
-              </Tooltip>
-            </CircleMarker>
-          );
-        })}
-      </MapContainer>
-      {rows.length === 0 ? (
-        <p className="border-t border-border/60 p-3 text-center text-xs text-muted-foreground">
-          Momentálne nemáme žiadne merania nárazov vetra.
-        </p>
-      ) : null}
+              <FitToBounds data={geo} />
+              <GeoJSON data={geo} style={() => ({ ...DISTRICT_BASE_STYLE })} />
+              {gusts.map((s) => {
+                const gust = s.gust as number;
+                const level = windLevel(gust);
+                if (level === "none") return null;
+                const color = WIND_LEVEL_COLOR[level];
+                return (
+                  <CircleMarker
+                    key={s.id}
+                    center={[s.lat as number, s.lon as number]}
+                    radius={radiusFor(gust, !!isMobile)}
+                    pathOptions={{ color, weight: 2, fillColor: color, fillOpacity: 0.35 }}
+                  >
+                    <Tooltip direction="top">
+                      <span className="text-xs font-medium">
+                        {s.name}: {toKmh(gust)} km/h · {formatTime(s.obsTime)}
+                      </span>
+                    </Tooltip>
+                  </CircleMarker>
+                );
+              })}
+            </MapContainer>
+          ) : (
+            <div className="h-full w-full animate-pulse bg-muted/20" />
+          )}
+        </div>
+      </div>
+
+      <div className="flex flex-wrap items-center gap-4 text-xs text-muted-foreground">
+        {(["report", "warning", "danger"] as const).map((lvl) => (
+          <span key={lvl} className="flex items-center gap-1.5">
+            <span
+              className="h-2.5 w-2.5 rounded-full"
+              style={{ background: WIND_LEVEL_COLOR[lvl] }}
+            />
+            nad {toKmh(WIND_LEVELS[lvl])} km/h
+          </span>
+        ))}
+      </div>
+
+      <div className="rounded-xl border border-border bg-card/40 p-4">
+        <div className="mb-3 flex items-center gap-2">
+          <Wind className="h-4 w-4 text-primary" />
+          <h2 className="text-sm font-semibold uppercase tracking-wider text-muted-foreground">
+            Najsilnejšie nárazy
+          </h2>
+        </div>
+        {top.length === 0 ? (
+          <p className="text-sm text-muted-foreground">
+            Momentálne nie sú namerané výrazné nárazy vetra.
+          </p>
+        ) : (
+          <ul className="divide-y divide-border/60">
+            {top.map((s) => {
+              const gust = s.gust as number;
+              const lvl = windLevel(gust);
+              return (
+                <li key={s.id} className="flex items-center justify-between gap-3 py-2 text-sm">
+                  <span className="min-w-0 truncate">
+                    {s.name}
+                    <span className="text-muted-foreground"> · {formatTime(s.obsTime)}</span>
+                  </span>
+                  <span
+                    className="shrink-0 font-mono font-semibold"
+                    style={{
+                      color:
+                        WIND_LEVEL_COLOR[
+                          lvl === "none" ? "report" : (lvl as "report" | "warning" | "danger")
+                        ],
+                    }}
+                  >
+                    {toKmh(gust)} km/h
+                  </span>
+                </li>
+              );
+            })}
+          </ul>
+        )}
+      </div>
     </div>
   );
 }
