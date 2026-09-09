@@ -4,6 +4,7 @@ import L from "leaflet";
 import "leaflet/dist/leaflet.css";
 import type { Feature, FeatureCollection } from "geojson";
 import { Zap } from "lucide-react";
+import CountryMapImageExport from "@/components/CountryMapImageExport";
 import { DISTRICT_BASE_STYLE, featureContains, isNearFeatures } from "@/lib/geo-utils";
 import { useLightning, AT_LIGHTNING_BBOX } from "@/hooks/useLightning";
 
@@ -142,6 +143,16 @@ export default function AtLightningMap() {
             );
           })}
         </MapContainer>
+      </div>
+
+      <div className="mt-3 flex justify-center">
+        <CountryMapImageExport
+          country="AT"
+          kind="blesky"
+          strikes={fresh.map((s) => ({ lat: s.lat, lon: s.lon, time: s.time }))}
+          districts={storms}
+          windowMinutes={15}
+        />
       </div>
 
       {storms.length > 0 ? (
