@@ -50,6 +50,8 @@ export default function CountryImageExport({
   const [open, setOpen] = useState(false);
   const [busy, setBusy] = useState(false);
   const [preview, setPreview] = useState<{ dataUrl: string; blob: Blob } | null>(null);
+  const [reportList, setReportList] = useState<Report[]>([]);
+
   const fetchCz = useServerFn(getCzStations);
   const fetchAt = useServerFn(getAtStations);
   const fetchReports = useServerFn(listReports);
