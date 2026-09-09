@@ -1,5 +1,12 @@
 import { useEffect, useMemo, useRef, useState } from "react";
-import { MapContainer, GeoJSON, Polyline, CircleMarker, useMapEvents } from "react-leaflet";
+import {
+  MapContainer,
+  GeoJSON,
+  Polyline,
+  CircleMarker,
+  ImageOverlay,
+  useMapEvents,
+} from "react-leaflet";
 import L from "leaflet";
 import "leaflet/dist/leaflet.css";
 import type { FeatureCollection } from "geojson";
