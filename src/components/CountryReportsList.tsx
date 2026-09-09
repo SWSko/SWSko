@@ -7,9 +7,12 @@ import { Button } from "@/components/ui/button";
 import { listReports, deleteReport } from "@/lib/reports.functions";
 import { styleForJav } from "@/lib/jav-style";
 import { useIsStaff } from "@/hooks/useIsStaff";
+import { useT } from "@/i18n";
+import { javLabel } from "@/lib/jav-i18n";
 
 /** Zoznam posledných hlásení pre danú krajinu s možnosťou mazania pre adminov. */
 export default function CountryReportsList({ country }: { country: "CZ" | "AT" }) {
+  const t = useT();
   const key = country.toLowerCase();
   const { isStaff } = useIsStaff();
   const qc = useQueryClient();
@@ -23,14 +26,14 @@ export default function CountryReportsList({ country }: { country: "CZ" | "AT" }
   });
 
   const handleDelete = async (id: string) => {
-    if (!window.confirm("Naozaj zmazať toto hlásenie?")) return;
+    if (!window.confirm(t("report.list.confirmDelete"))) return;
     setDeletingId(id);
     try {
       await removeFn({ data: { id } });
       await qc.invalidateQueries({ queryKey: ["reports", key] });
-      toast.success("Hlásenie bolo zmazané.");
+      toast.success(t("report.list.deleted"));
     } catch {
-      toast.error("Hlásenie sa nepodarilo zmazať.");
+      toast.error(t("report.list.deleteFailed"));
     } finally {
       setDeletingId(null);
     }
@@ -38,9 +41,9 @@ export default function CountryReportsList({ country }: { country: "CZ" | "AT" }
 
   return (
     <div className="mt-6 rounded-xl border border-border bg-card/60 p-5 sm:p-6">
-      <h2 className="mb-4 text-lg font-semibold">Posledné hlásenia</h2>
+      <h2 className="mb-4 text-lg font-semibold">{t("report.list.title")}</h2>
       {reports.length === 0 ? (
-        <p className="text-sm text-muted-foreground">Zatiaľ neboli pridané žiadne hlásenia.</p>
+        <p className="text-sm text-muted-foreground">{t("report.list.empty")}</p>
       ) : (
         <ul className="max-h-[600px] space-y-3 overflow-y-auto pr-1">
           {reports.slice(0, 30).map((r) => {
@@ -57,7 +60,7 @@ export default function CountryReportsList({ country }: { country: "CZ" | "AT" }
                     style={{ background: `${s.color}22`, color: s.color }}
                   >
                     <span>{s.emoji}</span>
-                    {r.typ_javu}
+                    {javLabel(r.typ_javu, t)}
                   </strong>
                   <time className="text-xs text-muted-foreground">
                     {new Date(r.created_at).toLocaleString("sk-SK", {
@@ -72,7 +75,7 @@ export default function CountryReportsList({ country }: { country: "CZ" | "AT" }
                 </div>
                 {r.text_hlasenia && <p className="mt-1 text-muted-foreground">{r.text_hlasenia}</p>}
                 <div className="mt-1 flex items-center justify-between gap-2 text-xs text-muted-foreground">
-                  <span>— {r.author_name ?? "Anonym"}</span>
+                  <span>— {r.author_name ?? t("map.reports.anonymous")}</span>
                   {isStaff && (
                     <Button
                       type="button"
@@ -87,7 +90,7 @@ export default function CountryReportsList({ country }: { country: "CZ" | "AT" }
                       ) : (
                         <Trash2 className="h-3.5 w-3.5" />
                       )}
-                      <span className="ml-1">Zmazať</span>
+                      <span className="ml-1">{t("report.list.deleteBtn")}</span>
                     </Button>
                   )}
                 </div>
