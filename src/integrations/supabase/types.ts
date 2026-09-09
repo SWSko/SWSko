@@ -82,6 +82,48 @@ export type Database = {
           },
         ]
       }
+      at_station_history: {
+        Row: {
+          created_at: string
+          gust: number | null
+          humidity: number | null
+          measured_at: string
+          pressure: number | null
+          rain: number | null
+          station_id: string
+          station_name: string
+          temp: number | null
+          wind: number | null
+          wind_dir: number | null
+        }
+        Insert: {
+          created_at?: string
+          gust?: number | null
+          humidity?: number | null
+          measured_at: string
+          pressure?: number | null
+          rain?: number | null
+          station_id: string
+          station_name: string
+          temp?: number | null
+          wind?: number | null
+          wind_dir?: number | null
+        }
+        Update: {
+          created_at?: string
+          gust?: number | null
+          humidity?: number | null
+          measured_at?: string
+          pressure?: number | null
+          rain?: number | null
+          station_id?: string
+          station_name?: string
+          temp?: number | null
+          wind?: number | null
+          wind_dir?: number | null
+        }
+        Relationships: []
+      }
       categories: {
         Row: {
           created_at: string
