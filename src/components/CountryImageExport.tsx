@@ -19,9 +19,12 @@ import {
   type CountryGust,
   type ImgCountry,
 } from "@/lib/country-image";
+import { renderReportsImage, reportsImageFilename } from "@/lib/report-image";
+import { renderReportsStoryImage } from "@/lib/report-image-story";
 import { getCzStations } from "@/lib/cz-stations.functions";
 import { getAtStations } from "@/lib/at-stations.functions";
-import { listReports } from "@/lib/reports.functions";
+import { listReports, type Report } from "@/lib/reports.functions";
+
 import { WIND_LEVELS } from "@/lib/wind-constants";
 import type { StationReading } from "@/lib/station-types";
 
