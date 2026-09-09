@@ -35,7 +35,7 @@ type DistrictFeature = {
   geometry?: { type: string; coordinates: unknown };
 };
 
-let districtCache: { at: number; features: DistrictFeature[] } | null = null;
+const districtCache = new Map<string, { at: number; features: DistrictFeature[] }>();
 
 /** public origin used as a fallback when the worker cannot fetch its own host */
 const PUBLIC_ORIGIN = "https://swsko.sk";
@@ -46,30 +46,30 @@ const PUBLIC_ORIGIN = "https://swsko.sk";
  * public domain is used as a fallback — without polygons every strike would be
  * stored without a district and storm detection could never trigger.
  */
-export async function loadDistricts(origin: string): Promise<DistrictFeature[]> {
-  if (
-    districtCache &&
-    Date.now() - districtCache.at < 60 * 60 * 1000 &&
-    districtCache.features.length
-  )
-    return districtCache.features;
+export async function loadDistricts(
+  origin: string,
+  file: "sk-districts" | "cz-districts" = "sk-districts",
+): Promise<DistrictFeature[]> {
+  const hit = districtCache.get(file);
+  if (hit && Date.now() - hit.at < 60 * 60 * 1000 && hit.features.length) return hit.features;
   const origins = [origin, PUBLIC_ORIGIN].filter((o, i, a) => o && a.indexOf(o) === i);
   for (const base of origins) {
     try {
-      const res = await fetch(`${base}/data/sk-districts.geojson`);
+      const res = await fetch(`${base}/data/${file}.geojson`);
       if (!res.ok) continue;
       const json = (await res.json()) as { features?: DistrictFeature[] };
       if (json.features?.length) {
-        districtCache = { at: Date.now(), features: json.features };
-        return districtCache.features;
+        districtCache.set(file, { at: Date.now(), features: json.features });
+        return json.features;
       }
     } catch {
       /* try next origin */
     }
   }
-  districtCache = { at: Date.now(), features: [] };
-  return districtCache.features;
+  districtCache.set(file, { at: Date.now(), features: [] });
+  return [];
 }
+
 
 function ringContains(ring: number[][], lon: number, lat: number): boolean {
   let inside = false;
