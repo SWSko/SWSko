@@ -155,7 +155,7 @@ function CzWeatherPage() {
             </div>
           </div>
 
-          <div className="mt-6">
+          <div className="mt-6 h-[46dvh] w-full sm:h-[58dvh]">
             <ClientOnly fallback={<MapFallback />}>
               <Suspense fallback={<MapFallback />}>
                 <CountryTemperatureMap
