@@ -42,15 +42,15 @@ export type Report = z.infer<typeof reportSchema>;
 
 export const listReports = createServerFn({ method: "GET" })
   .inputValidator(countryInput)
-  .handler(async ({ data }) => {
+  .handler(async ({ data: input }) => {
   const { supabaseAdmin: supabase } = await import("@/integrations/supabase/client.server");
   const cutoff = new Date(Date.now() - 45 * 60 * 1000).toISOString();
-  const { data, error } = await supabase
+  const { data: rows, error } = await supabase
     .from("reports")
     .select(
       "id, typ_javu, lokalita, okres, text_hlasenia, obrazok_url, author_id, author_name, lat, lon, created_at, is_auto",
     )
-    .eq("country", data.country)
+    .eq("country", input.country)
     .gte("created_at", cutoff)
     .order("created_at", { ascending: false })
     .limit(200);
@@ -60,13 +60,13 @@ export const listReports = createServerFn({ method: "GET" })
 
 export const listReportsByOkres = createServerFn({ method: "GET" })
   .inputValidator(countryInput)
-  .handler(async ({ data }) => {
+  .handler(async ({ data: input }) => {
   const { supabaseAdmin: supabase } = await import("@/integrations/supabase/client.server");
   const cutoff = new Date(Date.now() - 45 * 60 * 1000).toISOString();
   const { data, error } = await supabase
     .from("reports")
     .select("okres")
-    .eq("country", data.country)
+    .eq("country", input.country)
     .gte("created_at", cutoff)
     .not("okres", "is", null);
   if (error) throw error;
@@ -85,7 +85,7 @@ export const listReportsByOkres = createServerFn({ method: "GET" })
  */
 export const listReportsHistory = createServerFn({ method: "GET" })
   .inputValidator(countryInput)
-  .handler(async ({ data }) => {
+  .handler(async ({ data: input }) => {
   const { supabaseAdmin: supabase } = await import("@/integrations/supabase/client.server");
   const cutoff = new Date(Date.now() - 6 * 60 * 60 * 1000).toISOString();
   const cols =
@@ -94,12 +94,14 @@ export const listReportsHistory = createServerFn({ method: "GET" })
     supabase
       .from("reports")
       .select(cols)
+      .eq("country", input.country)
       .gte("created_at", cutoff)
       .order("created_at", { ascending: false })
       .limit(1000),
     supabase
       .from("reports_archive")
       .select(cols)
+      .eq("country", input.country)
       .gte("created_at", cutoff)
       .order("created_at", { ascending: false })
       .limit(1000),
