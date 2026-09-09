@@ -6,6 +6,7 @@ import { usePageView } from "@/components/ViewCounter";
 import ShareButtons from "@/components/ShareButtons";
 import MapTabs from "@/components/MapTabs";
 import ReportForm from "@/components/ReportForm";
+import CountryReportsList from "@/components/CountryReportsList";
 import { Plus } from "lucide-react";
 import { useState } from "react";
 import {
@@ -67,6 +68,8 @@ function AtReportsPage() {
       >
         <AtReportsMap />
       </Suspense>
+
+      <CountryReportsList country="AT" />
 
       <button
         type="button"
