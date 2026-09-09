@@ -14,7 +14,8 @@ import {
 } from "recharts";
 import { Droplets, Gauge, Sun, Thermometer, Waves, Wind } from "lucide-react";
 import { getHourlyForecast } from "@/lib/hourly-forecast.functions";
-import { districtCenter } from "@/lib/district-centers";
+import { findDistrict } from "@/lib/district-lookup";
+import type { CountryCode } from "@/lib/countries";
 import { fetchHourlyForecast } from "@/lib/hourly-forecast.data";
 import type { HourlyForecast as HourlyForecastData } from "@/lib/hourly-forecast.types";
 
@@ -41,16 +42,22 @@ function uvLabel(uv: number | null): string {
 type Tile = { icon: typeof Thermometer; label: string; value: string; hint?: string };
 
 /** Hodinová predpoveď a rozšírené aktuálne podmienky pre vybraný okres. */
-export default function HourlyForecast({ okres }: { okres: string }) {
+export default function HourlyForecast({
+  okres,
+  country = "SK",
+}: {
+  okres: string;
+  country?: CountryCode;
+}) {
   const fetchHourly = useServerFn(getHourlyForecast);
 
   const { data, isLoading, isError } = useQuery<HourlyForecastData>({
-    queryKey: ["hourly-forecast", okres],
+    queryKey: ["hourly-forecast", country, okres],
     queryFn: async () => {
       try {
-        return await fetchHourly({ data: { okres } });
+        return await fetchHourly({ data: { okres, country } });
       } catch {
-        const center = districtCenter(okres);
+        const center = findDistrict(country, okres);
         if (!center) throw new Error("Okres sa nenašiel.");
         return fetchHourlyForecast(center);
       }

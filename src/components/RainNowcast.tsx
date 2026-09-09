@@ -2,6 +2,7 @@ import { useServerFn } from "@tanstack/react-start";
 import { useQuery } from "@tanstack/react-query";
 import { CloudRain, CloudSun, Umbrella } from "lucide-react";
 import { getNowcast } from "@/lib/nowcast.functions";
+import type { CountryCode } from "@/lib/countries";
 
 function intensityLabel(mmH: number): string {
   if (mmH >= 20) return "prívalový dážď";
@@ -11,11 +12,17 @@ function intensityLabel(mmH: number): string {
 }
 
 /** Krátkodobé upozornenie na zrážky pre okres (horizont 2 hodiny, krok 15 min). */
-export default function RainNowcast({ okres }: { okres: string }) {
+export default function RainNowcast({
+  okres,
+  country = "SK",
+}: {
+  okres: string;
+  country?: CountryCode;
+}) {
   const fetchNow = useServerFn(getNowcast);
   const { data } = useQuery({
-    queryKey: ["nowcast", okres],
-    queryFn: () => fetchNow({ data: { okres } }),
+    queryKey: ["nowcast", country, okres],
+    queryFn: () => fetchNow({ data: { okres, country } }),
     enabled: !!okres,
     staleTime: 5 * 60_000,
     refetchInterval: 5 * 60_000,
