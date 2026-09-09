@@ -2,9 +2,12 @@ import { createServerFn } from "@tanstack/react-start";
 import { z } from "zod";
 import { requireSupabaseAuth } from "@/integrations/supabase/auth-middleware";
 
+const countrySchema = z.enum(["SK", "CZ", "AT"]);
+
 const placeSchema = z.object({
   name: z.string().min(1).max(80),
   okres: z.string().min(1).max(80),
+  country: countrySchema.default("SK"),
 });
 export type FavoritePlace = z.infer<typeof placeSchema>;
 
@@ -18,6 +21,7 @@ const profileSchema = z.object({
   favorite_places: z.array(placeSchema).default([]),
   favorite_stations: z.array(z.string().min(1).max(64)).default([]),
   home_okres: z.string().nullable().default(null),
+  home_country: countrySchema.default("SK"),
   notif_flash: z.boolean().default(true),
   notif_forecast: z.boolean().default(true),
   notif_article: z.boolean().default(true),
@@ -37,7 +41,7 @@ export const getProfile = createServerFn({ method: "GET" })
     const { data, error } = await context.supabase
       .from("profiles")
       .select(
-        "id, username, display_name, avatar_url, bio, created_at, favorite_places, favorite_stations, home_okres, notif_flash, notif_forecast, notif_article, notif_storm, notif_report, notif_storm_all, notif_wind, quiet_hours_enabled, quiet_from, quiet_to, quiet_allow_severe",
+        "id, username, display_name, avatar_url, bio, created_at, favorite_places, favorite_stations, home_okres, home_country, notif_flash, notif_forecast, notif_article, notif_storm, notif_report, notif_storm_all, notif_wind, quiet_hours_enabled, quiet_from, quiet_to, quiet_allow_severe",
       )
       .eq("id", context.userId)
       .maybeSingle();
@@ -46,7 +50,10 @@ export const getProfile = createServerFn({ method: "GET" })
     if (data) {
       const row = data as unknown as Record<string, unknown>;
       const raw = Array.isArray(row["favorite_places"]) ? row["favorite_places"] : [];
-      row["favorite_places"] = raw.filter((p) => placeSchema.safeParse(p).success);
+      row["favorite_places"] = raw
+        .map((p) => placeSchema.safeParse(p))
+        .filter((r) => r.success)
+        .map((r) => r.data);
       const rawStations = Array.isArray(row["favorite_stations"]) ? row["favorite_stations"] : [];
       row["favorite_stations"] = rawStations.filter((s) => typeof s === "string");
     }
@@ -61,6 +68,7 @@ export const getProfile = createServerFn({ method: "GET" })
         favorite_places: [],
         favorite_stations: [],
         home_okres: null,
+        home_country: "SK",
         notif_flash: true,
         notif_forecast: true,
         notif_article: true,
@@ -100,6 +108,7 @@ const profileFormSchema = z.object({
   favorite_places: z.array(placeSchema).max(3).optional(),
   favorite_stations: z.array(z.string().min(1).max(64)).max(30).optional(),
   home_okres: z.preprocess(emptyToNull, z.string().max(80).nullable().optional()),
+  home_country: countrySchema.optional(),
   notif_flash: z.boolean().optional(),
   notif_forecast: z.boolean().optional(),
   notif_article: z.boolean().optional(),
@@ -129,6 +138,7 @@ export const updateProfile = createServerFn({ method: "POST" })
         ? {}
         : { favorite_stations: data.favorite_stations }),
       ...(data.home_okres === undefined ? {} : { home_okres: data.home_okres }),
+      ...(data.home_country === undefined ? {} : { home_country: data.home_country }),
       ...(data.notif_flash === undefined ? {} : { notif_flash: data.notif_flash }),
       ...(data.notif_forecast === undefined ? {} : { notif_forecast: data.notif_forecast }),
       ...(data.notif_article === undefined ? {} : { notif_article: data.notif_article }),

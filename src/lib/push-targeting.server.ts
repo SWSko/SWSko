@@ -47,7 +47,7 @@ export async function selectSubscribers(
   supabaseAdmin: Admin,
   kind: PushKind,
   okres?: string | null,
-  options?: { severe?: boolean; ignoreAllOkresy?: boolean },
+  options?: { severe?: boolean; ignoreAllOkresy?: boolean; country?: "SK" | "CZ" | "AT" },
 ): Promise<PushRow[]> {
   const { data: subs } = await supabaseAdmin
     .from("push_subscriptions")
@@ -67,15 +67,23 @@ export async function selectSubscribers(
     const { data: profiles } = await supabaseAdmin
       .from("profiles")
       .select(
-        "id, favorite_places, home_okres, notif_flash, notif_forecast, notif_article, notif_storm, notif_report, notif_storm_all, notif_wind, quiet_hours_enabled, quiet_from, quiet_to, quiet_allow_severe",
+        "id, favorite_places, home_okres, home_country, notif_flash, notif_forecast, notif_article, notif_storm, notif_report, notif_storm_all, notif_wind, quiet_hours_enabled, quiet_from, quiet_to, quiet_allow_severe",
       )
       .in("id", userIds);
     for (const p of profiles ?? []) {
       const row = p as unknown as Record<string, unknown>;
-      const places = Array.isArray(row["favorite_places"])
-        ? (row["favorite_places"] as { okres?: string }[])
-        : [];
-      const home = typeof row["home_okres"] === "string" ? (row["home_okres"] as string) : "";
+      const eventCountry = options?.country ?? "SK";
+      const places = (
+        Array.isArray(row["favorite_places"])
+          ? (row["favorite_places"] as { okres?: string; country?: string }[])
+          : []
+      ).filter((pl) => (pl?.country ?? "SK") === eventCountry);
+      const homeCountry =
+        typeof row["home_country"] === "string" ? (row["home_country"] as string) : "SK";
+      const home =
+        homeCountry === eventCountry && typeof row["home_okres"] === "string"
+          ? (row["home_okres"] as string)
+          : "";
       prefs.set(p.id, {
         enabled: row[PREF_COLUMN[kind]] !== false,
         allOkresy: row["notif_storm_all"] === true,
@@ -84,7 +92,9 @@ export async function selectSubscribers(
           inQuietWindow(hour, Number(row["quiet_from"] ?? 22), Number(row["quiet_to"] ?? 7)) &&
           !(severe && row["quiet_allow_severe"] !== false),
         okresy: home
-          ? okresWithNeighbors(home)
+          ? eventCountry === "SK"
+            ? okresWithNeighbors(home)
+            : [normalize(home)]
           : places
               .map((pl) => (typeof pl?.okres === "string" ? normalize(pl.okres) : ""))
               .filter(Boolean),
