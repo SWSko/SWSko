@@ -43,6 +43,11 @@ export const NAV: NavEntry[] = [
         desc: "Stanice ČHMÚ, obnova každých 30 minút",
       },
       {
+        to: "/cz/radar",
+        label: "Česko — radar zrážok",
+        desc: "Radarová mozaika ČHMÚ, krok 5 minút",
+      },
+      {
         to: "/cz/predpoved-okresy",
         label: "Česko — predpoveď po okresoch",
         desc: "76 českých okresov, 3 dni dopredu",
