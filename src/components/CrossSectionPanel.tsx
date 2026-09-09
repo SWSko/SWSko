@@ -93,6 +93,7 @@ export default function CrossSectionPanel() {
   const [exportOpen, setExportOpen] = useState(false);
   const [busy, setBusy] = useState(false);
   const [preview, setPreview] = useState<{ dataUrl: string; blob: Blob } | null>(null);
+  const [radarFile, setRadarFile] = useState<string | null>(null);
 
   const run = useServerFn(getCrossSection);
   const mutation = useMutation({
