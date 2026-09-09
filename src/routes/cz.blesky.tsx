@@ -31,7 +31,7 @@ export const Route = createFileRoute("/cz/blesky")({
 });
 
 function CzLightningPage() {
-  const { t } = useT();
+  const t = useT();
   usePageView("page", "cz-blesky");
   const location = useLocation();
   return (

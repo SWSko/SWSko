@@ -34,7 +34,7 @@ export const Route = createFileRoute("/blesky")({
 });
 
 function LightningPage() {
-  const { t } = useT();
+  const t = useT();
   usePageView("page", "blesky");
   const location = useLocation();
   const shareUrl = `https://swsko.sk${location.pathname}`;

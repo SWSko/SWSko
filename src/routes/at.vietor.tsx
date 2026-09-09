@@ -33,7 +33,7 @@ export const Route = createFileRoute("/at/vietor")({
 });
 
 function AtWindPage() {
-  const { t } = useT();
+  const t = useT();
   usePageView("page", "at-vietor");
   const { isAdmin } = useIsStaff();
   const location = useLocation();

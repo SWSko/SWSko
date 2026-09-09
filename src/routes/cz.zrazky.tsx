@@ -34,7 +34,7 @@ export const Route = createFileRoute("/cz/zrazky")({
 });
 
 function CzPrecipPage() {
-  const { t } = useT();
+  const t = useT();
   usePageView("page", "cz-zrazky");
   const location = useLocation();
   return (

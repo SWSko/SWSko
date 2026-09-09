@@ -39,7 +39,7 @@ function LoadingFallback() {
 }
 
 function CzRadarPage() {
-  const { t } = useT();
+  const t = useT();
   usePageView("page", "cz-radar");
   const location = useLocation();
   const shareUrl = `https://swsko.sk${location.pathname}`;

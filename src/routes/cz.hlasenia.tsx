@@ -44,7 +44,7 @@ export const Route = createFileRoute("/cz/hlasenia")({
 });
 
 function CzReportsPage() {
-  const { t } = useT();
+  const t = useT();
   usePageView("page", "cz-hlasenia");
   const { isAdmin } = useIsStaff();
   const location = useLocation();

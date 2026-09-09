@@ -25,7 +25,7 @@ export const Route = createFileRoute("/mapa")({
 });
 
 function MapaPage() {
-  const { t } = useT();
+  const t = useT();
   return (
     <>
       <h1 className="sr-only">{t("map.page.console.title")}</h1>
