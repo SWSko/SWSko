@@ -183,12 +183,11 @@ function SkHome() {
       <StaleDataNotice />
       <HereNow />
       <HomeMyWeather />
-      <ClientOnly fallback={null}>
-        <HomeDayRecords />
-      </ClientOnly>
-
       <ClientOnly fallback={<SectionSkeleton tall />}>
         <HomeTemperatureMap />
+      </ClientOnly>
+      <ClientOnly fallback={null}>
+        <HomeDayRecords />
       </ClientOnly>
       <ClientOnly fallback={<SectionSkeleton tall />}>
         <Suspense fallback={<SectionSkeleton tall />}>
