@@ -131,7 +131,7 @@ const DWD_PALETTE: { rgb: [number, number, number]; dbz: number }[] = [
   { rgb: [72, 72, 255], dbz: 62 },
   { rgb: [0, 0, 202], dbz: 66 },
   { rgb: [153, 0, 153], dbz: 70 },
-  { rgb: [255, 51, 255], dbz: 74 },
+  { rgb: [255, 51, 255], dbz: Number.NaN }, // hranica pokrytia / bez dát
   { rgb: [0, 0, 0], dbz: 78 },
 ];
 
@@ -286,8 +286,13 @@ export async function renderEuroComposite(timeIso?: string): Promise<EuroComposi
     {
       name: "GeoSphere Austria",
       run: async () => {
-        const f = await nearest(() => listIncaFrames(6), target);
-        const grid = await fetchIncaGrid(f?.file);
+        let file: string | undefined;
+        try {
+          file = (await nearest(() => listIncaFrames(6), target))?.file;
+        } catch {
+          /* metadáta GeoSphere občas neodpovedia – vezmeme poslednú analýzu */
+        }
+        const grid = await fetchIncaGrid(file);
         const cells = grid.rows * grid.cols;
         for (let i = 0; i < cells; i++) {
           const mm = grid.values[i]!;
