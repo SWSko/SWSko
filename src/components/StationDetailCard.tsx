@@ -44,13 +44,13 @@ export default function StationDetailCard({
     ]);
   if (r.gust != null) metrics.push([t("map.station.gusts"), `${r.gust.toFixed(1)} m/s`]);
   if (r.pressure != null) metrics.push([t("map.station.pressure"), `${r.pressure.toFixed(0)} hPa`]);
-  if (r.rain != null) metrics.push([t("common.precipitation") if False else "Zrážky", `${r.rain.toFixed(1)} mm`]);
+  if (r.rain != null) metrics.push([t("map.layer.precip"), `${r.rain.toFixed(1)} mm`]);
   if (r.sunshine != null)
     metrics.push([
-      "Oblačnosť",
-      r.sunshine >= 30 ? "jasno" : r.sunshine > 0 ? "polojasno" : "oblačno",
+      t("map.clouds"),
+      r.sunshine >= 30 ? t("map.station.clear") : r.sunshine > 0 ? t("map.station.partlyCloudy") : t("map.station.cloudy"),
     ]);
-  if (r.snow != null) metrics.push(["Sneh", `${r.snow.toFixed(0)} cm`]);
+  if (r.snow != null) metrics.push([t("map.station.snow"), `${r.snow.toFixed(0)} cm`]);
 
   return (
     <article className="rounded-lg border border-border bg-background/40 p-3">

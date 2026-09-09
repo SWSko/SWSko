@@ -1,4 +1,5 @@
 import { createFileRoute, Link, notFound } from "@tanstack/react-router";
+import { useT } from "@/i18n";
 import { ArrowRight, Check, Home, Lightbulb, TreePine, X } from "lucide-react";
 import { KIDS_TOPICS, getTopic } from "@/lib/kids-content";
 import { KIDS_IMAGES } from "@/lib/kids-images";
@@ -51,11 +52,12 @@ export const Route = createFileRoute("/deti/$tema/")({
 });
 
 function TopicNotFound() {
+  const t = useT();
   return (
     <main className="mx-auto max-w-3xl px-4 py-16 text-center">
-      <h1 className="text-2xl font-bold text-foreground">Takú tému tu nemáme</h1>
+      <h1 className="text-2xl font-bold text-foreground">{t("kids.topicNotFoundTitle")}</h1>
       <Link to="/deti" className="mt-4 inline-block text-primary underline">
-        Späť na Počasie pre deti
+        {t("kids.backToKidsLink")}
       </Link>
     </main>
   );
@@ -86,6 +88,7 @@ function RuleList({ items, kind }: { items: string[]; kind: "yes" | "no" }) {
 }
 
 function TopicPage() {
+  const t = useT();
   const { slug } = Route.useLoaderData();
   const topic = getTopic(slug)!;
   const Icon = topic.icon;
@@ -96,12 +99,12 @@ function TopicPage() {
     <main className="min-h-screen bg-background px-4 py-8 sm:px-6 lg:px-8">
       <div className="mx-auto max-w-4xl">
         <Link to="/deti" className="text-sm font-semibold text-primary hover:underline">
-          ← Počasie pre deti
+          {t("kids.backToKids")}
         </Link>
 
         <img
           src={KIDS_IMAGES[topic.slug]}
-          alt={`Ilustrácia — ${topic.title}`}
+          alt={t("kids.illustrationAlt", { title: topic.title })}
           width={1024}
           height={576}
           className="mt-4 h-52 w-full rounded-3xl object-cover sm:h-72"
@@ -118,7 +121,7 @@ function TopicPage() {
         </header>
 
         <section className="mt-8">
-          <h2 className="text-2xl font-bold text-foreground">Čo to vlastne je?</h2>
+          <h2 className="text-2xl font-bold text-foreground">{t("kids.whatIsIt")}</h2>
           <div className="mt-3 grid gap-3">
             {topic.whatIsIt.map((p) => (
               <p key={p} className="text-lg leading-relaxed text-foreground">
@@ -129,7 +132,7 @@ function TopicPage() {
         </section>
 
         <section className="mt-8">
-          <h2 className="text-2xl font-bold text-foreground">Ako to vzniká — krok za krokom</h2>
+          <h2 className="text-2xl font-bold text-foreground">{t("kids.howItWorks")}</h2>
           <ol className="mt-4 grid gap-3 sm:grid-cols-2">
             {topic.howItWorks.map((s, i) => (
               <li key={s.step} className="rounded-2xl border border-border bg-card p-4">
@@ -147,7 +150,7 @@ function TopicPage() {
 
         <section className="mt-8 rounded-2xl border border-primary/40 bg-primary/10 p-5">
           <h2 className="flex items-center gap-2 text-xl font-bold text-foreground">
-            <Lightbulb className="h-6 w-6 text-primary" /> Vedel si, že…
+            <Lightbulb className="h-6 w-6 text-primary" /> {t("kids.didYouKnow")}
           </h2>
           <p className="mt-2 text-lg text-foreground">{topic.wow}</p>
         </section>
@@ -155,7 +158,7 @@ function TopicPage() {
         <section className="mt-8 grid gap-6 md:grid-cols-2">
           <div>
             <h2 className="flex items-center gap-2 text-2xl font-bold text-foreground">
-              <TreePine className="h-6 w-6 text-primary" /> Keď si vonku
+              <TreePine className="h-6 w-6 text-primary" /> {t("kids.whenOutside")}
             </h2>
             <div className="mt-3 grid gap-3">
               <RuleList items={topic.outdoor.yes} kind="yes" />
@@ -164,7 +167,7 @@ function TopicPage() {
           </div>
           <div>
             <h2 className="flex items-center gap-2 text-2xl font-bold text-foreground">
-              <Home className="h-6 w-6 text-primary" /> Keď si doma
+              <Home className="h-6 w-6 text-primary" /> {t("kids.whenHome")}
             </h2>
             <div className="mt-3 grid gap-3">
               <RuleList items={topic.indoor.yes} kind="yes" />
@@ -174,16 +177,16 @@ function TopicPage() {
         </section>
 
         <section className="mt-10 rounded-3xl border border-primary/40 bg-primary/10 p-6 text-center">
-          <h2 className="text-2xl font-bold text-foreground">Otestuj sa</h2>
+          <h2 className="text-2xl font-bold text-foreground">{t("kids.testYourself")}</h2>
           <p className="mt-2 text-lg text-muted-foreground">
-            10 otázok k téme {topic.title} — hlavne o tom, ako sa správať bezpečne.
+            {t("kids.testYourselfDesc", { topic: topic.title })}
           </p>
           <Link
             to="/deti/$tema/kviz"
             params={{ tema: topic.slug }}
             className="mt-4 inline-flex items-center gap-2 rounded-xl bg-primary px-6 py-3 text-lg font-bold text-primary-foreground transition hover:opacity-90"
           >
-            Spustiť kvíz <ArrowRight className="h-5 w-5" />
+            {t("kids.startQuiz")} <ArrowRight className="h-5 w-5" />
           </Link>
         </section>
 
@@ -201,7 +204,7 @@ function TopicPage() {
             params={{ tema: next.slug }}
             className="inline-flex items-center gap-2 rounded-xl bg-primary px-5 py-3 text-base font-semibold text-primary-foreground transition hover:opacity-90"
           >
-            Ďalšia téma: {next.title} <ArrowRight className="h-4 w-4" />
+            {t("kids.nextTopic", { topic: next.title })} <ArrowRight className="h-4 w-4" />
           </Link>
         </div>
       </div>
