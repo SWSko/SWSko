@@ -1,78 +1,54 @@
-# Čo by som na webe zmenil, doplnil a opravil
+# Rozšírenie webu o Rakúsko, Česko a Poľsko
 
-Prešiel som beh automatiky za posledných 48 hodín, veľkosti tabuliek v databáze a stránky webu. Dobrá správa: **žiadna automatická úloha teraz nezlyháva** (0 chýb za 24 h vo všetkých 18 naplánovaných úlohách).
+## Krátka odpoveď
 
-## 1. Drobné chyby, ktoré by som opravil
+Áno, ale nie rovnomerne. Predpovede po okresoch vieme spraviť pre všetky tri krajiny prakticky hneď a v rovnakej kvalite ako dnes (používame Open-Meteo, ktoré pokrýva celú Európu). Aktuálne merania staníc vieme spraviť pre všetky tri, len z troch rôznych zdrojov s rôznymi údajmi. Radar vieme spraviť plnohodnotne pre Česko, čiastočne pre Rakúsko a v Poľsku je to najslabšie.
 
-**a) Nočné príspevky na Facebook**
-Príspevok „o celej" sa spúšťa 24 hodín denne, teda aj o 1:00, 2:00, 3:00 a 4:00 ráno. Príspevok „o pol" beží len od 6:30 do 23:30. Navrhujem zjednotiť: obidva len v čase 6:00–23:30.
+## Čo som naživo overil (dnes ráno)
 
-**b) Tri nedokončené behy zberu histórie staníc**
-Úloha `station-history-poll` má za 48 h tri behy, ktoré sa spustili a nikdy sa neuzavreli (zostali v stave „nedokončené"). Nič sa nestratilo, ale v prehľade to vyzerá ako chyba — doplním časový limit a korektné ukončenie.
+- **Česko — ČHMÚ opendata:** funguje bez registrácie. Radarový kompozit v tom istom formáte a s tou istou logikou názvov ako SHMÚ (`T_PABV23_C_OKPR_...hdf`), takže náš existujúci radarový kód sa dá znovupoužiť takmer bez zmeny. Aj 10-minútové dáta staníc sú verejné.
+- **Poľsko — IMGW:** verejné API vracia merania synoptických staníc (teplota, vietor, vlhkosť, zrážky, tlak) — ale len raz za hodinu a bez nárazov vetra. Radar je dostupný v obmedzenej podobe, treba ho ešte preveriť.
+- **Rakúsko — GeoSphere Austria:** moderné otvorené API, stanice TAWES každých 10 minút vrátane nárazov vetra. Radarový obraz cez toto API priamo nie je; existuje mriežka zrážok (INCA), tú treba samostatne preveriť.
 
-**c) Interné logy sa čistia málo**
-Napriek dennému čisteniu má log naplánovaných úloh 13 MB a náš vlastný log 5,5 MB — spolu skoro tretina databázy. Tabuľka odpovedí `_http_response` (1,4 MB) sa nečistí vôbec. Skrátim retenciu.
+## Čo by sa dalo pre ktorú krajinu
 
-## 2. Čo by som doplnil (podľa prínosu)
+| Funkcia | Česko | Rakúsko | Poľsko |
+|---|---|---|---|
+| Predpoveď po okresoch (3 dni, modely) | plne | plne | plne |
+| Hodinová predpoveď, „Tu a teraz“ | plne | plne | plne |
+| Aktuálne teploty staníc na mape | plne (10 min) | plne (10 min) | slabšie (1 hodina) |
+| Nárazy vetra + automatické hlásenia vetra | plne | plne | nie (chýba údaj) |
+| Radar zrážok | plne, ako máme dnes | čiastočne (iná technológia) | neisté |
+| Blesky | plne (rozšírenie výrezu) | plne | plne |
+| Hlásenia používateľov, mráz, horúčava | plne | plne | plne |
+| Denné rekordy, história staníc | plne | plne | obmedzene |
 
-1. **Tiché hodiny pre upozornenia** — nedostávať push v noci, prípadne len pri najvyššom stupni.
-2. **Prehľad zdravia automatiky v admine** — jedna stránka: kedy naposledy zbehla každá úloha, či skončila úspešne a posledná chyba.
-3. **Porovnanie staníc** — vybrať 2–3 stanice a vidieť ich 24-hodinové grafy v jednom grafe.
-4. **Rýchle vyhľadávanie v hlavičke** — stránka hľadania existuje, chýba pole s napovedaním priamo v menu.
-5. **Filtrovanie hlásení** — podľa javu a okresu nad mapou hlásení.
-6. **Jednotné prázdne a chybové stavy** — namiesto prázdnych blokov jasná hláška „dáta zo SHMÚ sú momentálne nedostupné".
-7. **Vlastné náhľadové obrázky pre sociálne siete** pre hlavné stránky (radar, mapa, deti) — dnes majú všetky rovnaký spoločný obrázok.
+## Čo to znamená prakticky (rozsah práce)
 
-## 3. Ďalšie návrhy (ďalšia várka)
+Nie je to „prepnúť vypínač“. Dnes je celý web postavený na Slovensku: zoznam okresov, mapa okresov, zoznam staníc, slovenské skloňovanie, výrez pre blesky a radar, texty na Facebook. Rozšírenie znamená:
 
-### Používateľská skúsenosť a obsah
+1. **Zaviesť pojem krajiny** naprieč webom — voľba krajiny v hlavičke a v profile, adresy typu `/cz/predpoved-okresy`, oddelené mapy a zoznamy.
+2. **Mapové podklady** pre okresy: ČR 76 okresov, Rakúsko 94, Poľsko 380 powiatov. To sú nové mapy a nové ťažiská obcí — najväčší kus „tichej“ práce, hlavne Poľsko.
+3. **Nové zdroje dát** — pre každú krajinu vlastné čítanie staníc, prevod jednotiek a názvov, vlastná cache a vlastné automatické úlohy.
+4. **Jazyk.** Web je po slovensky. Buď to necháme po slovensky (najlacnejšie, dáva zmysel pre Čechov a Slovákov v pohraničí), alebo pridáme preklady — to je samostatný veľký balík.
+5. **Náklady a záťaž.** Počet staníc a úloh na pozadí sa zhruba zštvornásobí. Treba predĺžiť cache a spúšťať sťahovanie pre danú krajinu len vtedy, keď ju niekto naozaj používa.
 
-8. **Archív denných súhrnov a významných udalostí** — dnes zmiznú po 45 minútach. Prehľad „čo bolo dnes / tento týždeň" s mapou a filtrom podľa okresu a javu priláka návštevnosť z vyhľadávania.
-9. **„Moje počasie" na úvodnej obrazovke** — jedna karta pre domovský okres: aktuálna teplota, či prší/hrmí z radaru a bleskov, aktívne hlásenia v okolí a najblišia predpoveď.
-10. **Rekordy dňa na úvode** — malý pás „najteplejšie / najchladnejšie / najveternejšie práve teraz".
-11. **Onboarding po registrácii** — krátky sprievodca: vyber okres, vyber obľúbené stanice, zapni upozornenia.
-12. **Zdieľanie článkov a predpovedí** — tlačidlo zdieľať + obrázkový náhľad, aby odkaz na Facebooku vyzeral dobre.
+## Odporúčaný postup po etapách
 
-### Kvalita dát a moderovanie
+- **Etapa 1 (rýchla, malé riziko):** predpoveď po okresoch + hodinová predpoveď pre ČR, AT, PL. Bez nových zdrojov, len okresné mapy a ťažiská.
+- **Etapa 2:** aktuálne merania staníc pre Česko a Rakúsko (mapa teplôt, vietor, detail stanice, denné rekordy).
+- **Etapa 3:** český radar (najbližšie k tomu, čo už máme) a rozšírenie mapy bleskov na celý región.
+- **Etapa 4:** Poľsko v obmedzenom režime (hodinové stanice, bez nárazov), radar podľa výsledku preverenia.
+- **Etapa 5:** hlásenia používateľov, automatické javy a Facebook texty pre nové krajiny.
 
-13. **Moderovanie hlásení priamo z mapy** — rýchle skrytie/zmazanie nesprávneho hlásenia pre admina bez nutnosti hľadať ho v zozname.
-14. **Kontrola nových staníc SHMÚ** — upozornenie v admine, ak SHMÚ začne posielať novú stanicu, ktorú ešte nemáme v katalógu.
-15. **Automatický výpadok dát** — banner o zastaraných meraniach aj na stránkach máp a teplôt (dnes je len na úvode).
-16. **História meraní stanice** — pri každej stanici viditeľný jednoduchý graf teploty a vetra za posledných 24 hodín.
+## Technické detaily
 
-### Mobil a prístupnosť
+- Zdroje: ČHMÚ `opendata.chmi.cz` (ODIM_H5 radar `composite/maxz`, `climate/now/data` 10-min stanice), GeoSphere `dataset.api.hub.geosphere.at/v1/station/current/tawes-v1-10min`, IMGW `danepubliczne.imgw.pl/api/data/synop`.
+- Existujúci `shmu-radar.server.ts` / `precip.server.ts` sa dá parametrizovať na iný kompozit; georeferencovanie číta z atribútov súboru, takže ČR by mala prejsť bez nového kódu na dekódovanie.
+- Zaviesť `country` do tabuliek `reports`, `station_history`, `station_daily_extremes`, `lightning_strikes`, `wind_gusts` a do profilových preferencií; existujúce riadky doplniť na `SK`.
+- Zoznamy staníc a okresov presunúť z jednotlivých `*-stations.ts` do jednotného registra podľa krajiny.
+- Licencie: ČHMÚ a GeoSphere vyžadujú uvedenie zdroja — doplniť do pätičky a do exportovaných obrázkov.
 
-17. **Kontrola dotykových plôch a kontrastu** — niektoré tlačidlá v mape sú príliš malé na mobil; overiť veľkosť a kontrast podľa štandardov.
-18. **Skeletony namiesto prázdnych miest** pri načítaní úvodnej stránky a tabuliek staníc.
-19. **PWA skratky** — na mobilnom telefóne pridať rýchle odkazy „Radar", „Blesky", „Hlásenie" priamo z domovskej obrazovky.
+## Čo potrebujem od teba
 
-### SEO a nájditeľnosť
-
-20. **Stránky „Počasie okres X"** — generovať statické stránky pre každý okres s aktuálnou predpoveďou a históriou hlásení.
-21. **JSON-LD pre články a SWSkopédiu** — štruktúrované dáta pre vyhľadávače.
-22. **Sitemap pre okresné stránky a deti** — rozšíriť existujúcu sitemapu.
-
-### Komunita a monetizácia
-
-23. **Notifikácie pre obľúbené okresy** — používateľ si vyberie tri mestá/okresy a dostane upozornenie len pre tie.
-24. **Partneri a sponzori** — malý banner pre podporovateľov v pätičke, ak by si chcel pokryť náklady na prevádzku.
-25. **Newsletter** — týždenný súhrn toho, čo sa udialo (najväčšie búrky, teplotné rekordy).
-
-## 4. Čo som overil a je v poriadku
-
-- Zber bleskov, vetra, zrážok, teplôt aj extrémov beží bez chýb.
-- Automatické uverejňovanie na Facebook beží spoľahlivo (84 behov bez chyby).
-- Články, predpovede a SWSkopédia majú vlastné náhľadové obrázky a popisy pre vyhľadávače.
-- Priečinok `public/` je upratený (1,6 MB).
-
-## Technické poznámky
-
-- Bod 1a: úprava `cron.schedule` pre `hourly-facebook` na `0 4-21 * * *`.
-- Bod 1b: `runJobLogged` v `src/lib/job-runs.server.ts` — `finally` vetva + timeout v `station-history-poll`.
-- Bod 1c: existujúce cron úlohy `job-runs-cleanup` / `cron-history-cleanup` na 3 dni + nová na `net._http_response`.
-- Bod 2.1: dve polia v profile + kontrola v `push-targeting.server.ts`.
-- Bod 2.2: čítanie z `job_runs` v novej admin podstránke.
-
-## Ďalší krok
-
-Napíš, ktoré body chceš spraviť — urobím len tie. Môžeš ich označiť číslami alebo písmenami (napr. 1a, 2.3, 8, 17).
+Ktorú krajinu chceš ako prvú a či ide o plnú funkcionalitu, alebo najprv len predpovede. Podľa toho pripravím podrobný plán prvej etapy.
