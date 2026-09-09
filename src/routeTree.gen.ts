@@ -47,6 +47,7 @@ import { Route as EncyklopediaSlugRouteImport } from './routes/encyklopedia.$slu
 import { Route as DiskusiaSlugRouteImport } from './routes/diskusia.$slug'
 import { Route as DetiPreUcitelkyRouteImport } from './routes/deti.pre-ucitelky'
 import { Route as DetiKvizRouteImport } from './routes/deti.kviz'
+import { Route as CzVietorRouteImport } from './routes/cz.vietor'
 import { Route as CzRadarRouteImport } from './routes/cz.radar'
 import { Route as CzPredpovedOkresyRouteImport } from './routes/cz.predpoved-okresy'
 import { Route as CzPocasieRouteImport } from './routes/cz.pocasie'
@@ -292,6 +293,11 @@ const DetiKvizRoute = DetiKvizRouteImport.update({
   id: '/kviz',
   path: '/kviz',
   getParentRoute: () => DetiRoute,
+} as any)
+const CzVietorRoute = CzVietorRouteImport.update({
+  id: '/cz/vietor',
+  path: '/cz/vietor',
+  getParentRoute: () => rootRouteImport,
 } as any)
 const CzRadarRoute = CzRadarRouteImport.update({
   id: '/cz/radar',
@@ -642,6 +648,7 @@ export interface FileRoutesByFullPath {
   '/cz/pocasie': typeof CzPocasieRoute
   '/cz/predpoved-okresy': typeof CzPredpovedOkresyRoute
   '/cz/radar': typeof CzRadarRoute
+  '/cz/vietor': typeof CzVietorRoute
   '/deti/kviz': typeof DetiKvizRoute
   '/deti/pre-ucitelky': typeof DetiPreUcitelkyRoute
   '/diskusia/$slug': typeof DiskusiaSlugRoute
@@ -731,6 +738,7 @@ export interface FileRoutesByTo {
   '/cz/pocasie': typeof CzPocasieRoute
   '/cz/predpoved-okresy': typeof CzPredpovedOkresyRoute
   '/cz/radar': typeof CzRadarRoute
+  '/cz/vietor': typeof CzVietorRoute
   '/deti/kviz': typeof DetiKvizRoute
   '/deti/pre-ucitelky': typeof DetiPreUcitelkyRoute
   '/diskusia/$slug': typeof DiskusiaSlugRoute
@@ -828,6 +836,7 @@ export interface FileRoutesById {
   '/cz/pocasie': typeof CzPocasieRoute
   '/cz/predpoved-okresy': typeof CzPredpovedOkresyRoute
   '/cz/radar': typeof CzRadarRoute
+  '/cz/vietor': typeof CzVietorRoute
   '/deti/kviz': typeof DetiKvizRoute
   '/deti/pre-ucitelky': typeof DetiPreUcitelkyRoute
   '/diskusia/$slug': typeof DiskusiaSlugRoute
@@ -925,6 +934,7 @@ export interface FileRouteTypes {
     | '/cz/pocasie'
     | '/cz/predpoved-okresy'
     | '/cz/radar'
+    | '/cz/vietor'
     | '/deti/kviz'
     | '/deti/pre-ucitelky'
     | '/diskusia/$slug'
@@ -1014,6 +1024,7 @@ export interface FileRouteTypes {
     | '/cz/pocasie'
     | '/cz/predpoved-okresy'
     | '/cz/radar'
+    | '/cz/vietor'
     | '/deti/kviz'
     | '/deti/pre-ucitelky'
     | '/diskusia/$slug'
@@ -1110,6 +1121,7 @@ export interface FileRouteTypes {
     | '/cz/pocasie'
     | '/cz/predpoved-okresy'
     | '/cz/radar'
+    | '/cz/vietor'
     | '/deti/kviz'
     | '/deti/pre-ucitelky'
     | '/diskusia/$slug'
@@ -1203,6 +1215,7 @@ export interface RootRouteChildren {
   CzPocasieRoute: typeof CzPocasieRoute
   CzPredpovedOkresyRoute: typeof CzPredpovedOkresyRoute
   CzRadarRoute: typeof CzRadarRoute
+  CzVietorRoute: typeof CzVietorRoute
   WidgetRadarRoute: typeof WidgetRadarRoute
   ApiPublicLegacyLoginRoute: typeof ApiPublicLegacyLoginRoute
   ApiPublicMigrateUsersRoute: typeof ApiPublicMigrateUsersRoute
@@ -1499,6 +1512,13 @@ declare module '@tanstack/react-router' {
       fullPath: '/deti/kviz'
       preLoaderRoute: typeof DetiKvizRouteImport
       parentRoute: typeof DetiRoute
+    }
+    '/cz/vietor': {
+      id: '/cz/vietor'
+      path: '/cz/vietor'
+      fullPath: '/cz/vietor'
+      preLoaderRoute: typeof CzVietorRouteImport
+      parentRoute: typeof rootRouteImport
     }
     '/cz/radar': {
       id: '/cz/radar'
@@ -2063,6 +2083,7 @@ const rootRouteChildren: RootRouteChildren = {
   CzPocasieRoute: CzPocasieRoute,
   CzPredpovedOkresyRoute: CzPredpovedOkresyRoute,
   CzRadarRoute: CzRadarRoute,
+  CzVietorRoute: CzVietorRoute,
   WidgetRadarRoute: WidgetRadarRoute,
   ApiPublicLegacyLoginRoute: ApiPublicLegacyLoginRoute,
   ApiPublicMigrateUsersRoute: ApiPublicMigrateUsersRoute,
