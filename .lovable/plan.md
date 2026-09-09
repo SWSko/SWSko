@@ -27,7 +27,7 @@ Cieľ: Česko dostane to isté, čo má dnes Slovensko — aktuálne teploty a v
 ### Radar
 
 - Nový český zdroj popri slovenskom, s rovnakým vykresľovaním, farebnou škálou aj animáciou.
-- Cache 30 minút. To znamená, že český radar bude ukazovať snímok starý až pol hodiny — pri radare je to citeľné, preto to spomínam otvorene. Ak by ti to prekážalo, radar sa dá vyňať z pravidla a nechať na 10 minút; poviem si to pred nasadením.
+- **Výnimka z pravidla:** radar sa obnovuje **každých 10 minút**, aby zrážky nemeškali. Všetko ostatné (stanice, teploty, vietor) ide raz za 30 minút.
 
 ### Predpoveď po okresoch
 
@@ -67,9 +67,5 @@ Cieľ: Česko dostane to isté, čo má dnes Slovensko — aktuálne teploty a v
 - Nové moduly `src/lib/chmi-stations.ts`, `chmi-current.server.ts`, `chmi-radar.server.ts`; existujúce `shmu-radar.server.ts` a `precip.server.ts` sa parametrizujú podľa zdroja kompozitu namiesto kopírovania.
 - Stĺpec `country` (`SK` / `CZ`, predvolene `SK`) do tabuliek `reports`, `station_history`, `station_daily_extremes`, `station_records`, `lightning_strikes`, `wind_gusts`, plus preferencia domovskej krajiny v `profiles`. Existujúce riadky sa doplnia na `SK`.
 - Registre okresov a staníc presunúť do jednotného tvaru s kľúčom krajiny; `district-centers.ts` a `sk-regions.ts` dostanú české protipoly.
-- Cron úlohy pre ČR na `*/30`; slovenské intervaly zostávajú nezmenené.
+- Cron úlohy pre ČR: stanice a odvodené javy `*/30`, radar `*/10`. Slovenské intervaly zostávajú nezmenené.
 - Licencia ČHMÚ vyžaduje uvedenie zdroja — doplniť do pätičky a do exportovaných obrázkov.
-
-## Otvorená otázka pred štartom
-
-Radar: nechať ho pri 30 minútach ako všetko ostatné, alebo pre radar spraviť výnimku na 10 minút? Pri radare je polhodinové oneskorenie dosť viditeľné.
