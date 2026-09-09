@@ -72,8 +72,13 @@ function thinStations(list: StationReading[], limit: number): StationReading[] {
   return picked;
 }
 
+type TemperatureMapProps = {
+  readings: StationReading[];
+  className?: string;
+};
+
 /** Interaktívna mapa Slovenska s aktuálnymi teplotami zo staníc. */
-export default function TemperatureMap({ readings }: { readings: StationReading[] }) {
+export default function TemperatureMap({ readings, className }: TemperatureMapProps) {
   const [geo, setGeo] = useState<FeatureCollection | null>(null);
   const [zoom, setZoom] = useState(7);
   const wrapperRef = useRef<HTMLDivElement>(null);
@@ -108,7 +113,7 @@ export default function TemperatureMap({ readings }: { readings: StationReading[
   return (
     <div
       ref={wrapperRef}
-      className="relative w-full overflow-hidden rounded-xl border border-border aspect-[3/2] sm:aspect-[2/1]"
+      className={`relative h-full w-full overflow-hidden rounded-xl border border-border ${className ?? ""}`}
       style={{
         background: "var(--map-canvas)",
       }}

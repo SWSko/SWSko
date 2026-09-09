@@ -9,7 +9,7 @@ const CountryTemperatureMap = lazyRetry(() => import("@/components/CountryTemper
 
 function MapFallback() {
   return (
-    <div className="flex aspect-[3/2] w-full items-center justify-center rounded-xl border border-border bg-card/40 sm:aspect-[2/1]">
+    <div className="flex h-full w-full items-center justify-center rounded-xl border border-border bg-card/40">
       <Loader2 className="h-8 w-8 animate-spin text-primary" />
     </div>
   );
@@ -155,7 +155,7 @@ function CzWeatherPage() {
             </div>
           </div>
 
-          <div className="mt-6">
+          <div className="mt-6 h-[46dvh] w-full sm:h-[58dvh]">
             <ClientOnly fallback={<MapFallback />}>
               <Suspense fallback={<MapFallback />}>
                 <CountryTemperatureMap
