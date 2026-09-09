@@ -55,7 +55,7 @@ export default function AtReportsMap() {
 
   const { data: allReports = [], refetch } = useQuery({
     queryKey: ["reports", "at"],
-    queryFn: () => listReports(),
+    queryFn: () => listReports({ data: { country: "AT" } }),
     refetchInterval: 60_000,
   });
 
@@ -158,6 +158,7 @@ export default function AtReportsMap() {
         </MapContainer>
 
         <QuickReport
+          country="AT"
           point={point}
           picking={picking}
           onPick={setPicking}

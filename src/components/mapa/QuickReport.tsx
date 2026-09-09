@@ -4,6 +4,7 @@ import { Crosshair, Loader2, MapPin, Megaphone, X } from "lucide-react";
 import { toast } from "sonner";
 import { createReport } from "@/lib/reports.functions";
 import { styleForJav } from "@/lib/jav-style";
+import type { CountryCode } from "@/lib/countries";
 
 const QUICK_TYPES = ["Dážď", "Prívalový dážď", "Silný vietor", "Búrka", "Krupobitie"] as const;
 
@@ -16,6 +17,7 @@ export default function QuickReport({
   onDone,
   resolveOkres,
   outsideMessage = "Poloha je mimo Slovenska.",
+  country = "SK",
 }: {
   /** vybraná poloha (GPS alebo klik do mapy) */
   point: { lat: number; lon: number } | null;
@@ -26,6 +28,8 @@ export default function QuickReport({
   resolveOkres: (lat: number, lon: number) => string | null;
   /** hláška, keď vybraná poloha nepatrí do pokrytého územia */
   outsideMessage?: string;
+  /** krajina, do ktorej hlásenie patrí */
+  country?: CountryCode;
 }) {
   const [open, setOpen] = useState(false);
   const [busy, setBusy] = useState(false);
@@ -51,6 +55,7 @@ export default function QuickReport({
           okres,
           lat: point.lat,
           lon: point.lon,
+          country,
         },
       });
       toast.success("Ďakujeme, hlásenie sme prijali.");
@@ -135,7 +140,7 @@ export default function QuickReport({
           </div>
 
           <a
-            href="/hlasenia?nove=1"
+            href={`${country === "CZ" ? "/cz" : country === "AT" ? "/at" : ""}/hlasenia?nove=1`}
             className="mt-2 block text-center text-xs font-medium text-primary hover:underline"
           >
             Rozšírené hlásenie (foto, popis) →
