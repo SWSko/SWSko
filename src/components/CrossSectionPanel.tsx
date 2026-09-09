@@ -114,6 +114,22 @@ export default function CrossSectionPanel() {
     };
   }, [country]);
 
+  // najnovšia radarová snímka ako podklad pod čiaru rezu
+  useEffect(() => {
+    let cancel = false;
+    setRadarFile(null);
+    fetch(CONF[country].frames)
+      .then((r) => r.json() as Promise<{ frames?: { file: string }[] }>)
+      .then((d) => {
+        const last = d.frames?.[d.frames.length - 1]?.file ?? null;
+        if (!cancel) setRadarFile(last);
+      })
+      .catch(() => {});
+    return () => {
+      cancel = true;
+    };
+  }, [country]);
+
   const pick = (p: Point) => {
     if (!from || (from && to)) {
       setFrom(p);
