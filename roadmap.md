@@ -27,3 +27,6 @@
 - Detail stanice s 24h grafom a dennými záznamami (/cz/pocasie, /at/pocasie)
 - Stiahnutie brandovaných obrázkov (teploty, vietor, hlásenia) pre CZ a AT — pre adminov
 - Mapa zrážok /cz/zrazky a /at/zrazky + automatické hlásenia dažďa každých 30 minút
+
+## Admin
+- [x] Aerologické merania (/admin/aerologia) — Skew-T, hodograf a indexy pre 8 staníc strednej Európy

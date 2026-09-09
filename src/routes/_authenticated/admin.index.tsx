@@ -10,6 +10,7 @@ import {
   WindIcon,
   Share2Icon,
   PencilRulerIcon,
+  LineChartIcon,
 } from "lucide-react";
 
 
@@ -81,6 +82,12 @@ const SECTIONS = [
     label: "Denné nárazy vetra",
     desc: "Mapa s maximálnymi nárazmi staníc za zvolený deň na stiahnutie",
     icon: WindIcon,
+  },
+  {
+    to: "/admin/aerologia",
+    label: "Aerologické merania",
+    desc: "Skew-T diagramy rádiosondáží (Viedeň, Prostějov, Budapešť a ďalšie)",
+    icon: LineChartIcon,
   },
 ] as const;
 
