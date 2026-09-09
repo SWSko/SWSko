@@ -5,7 +5,14 @@ import "leaflet/dist/leaflet.css";
 import type { Feature, FeatureCollection } from "geojson";
 import { CloudRain, Loader2, RefreshCw } from "lucide-react";
 import { featureContains, DISTRICT_BASE_STYLE } from "@/lib/geo-utils";
-import { fetchPrecipGrid, fetchPrecipFrames, PRECIP_LEVELS, type PrecipGrid } from "@/lib/precip-field";
+import {
+  fetchPrecipGrid,
+  fetchPrecipFrames,
+  PRECIP_LEVELS,
+  type PrecipGrid,
+  type PrecipBBox,
+} from "@/lib/precip-field";
+import type { CountryCode } from "@/lib/countries";
 import { applyPersistence } from "@/lib/precip-clusters";
 import { fetchShmuFrames, fetchShmuPrecipGridClient, type ShmuFrame } from "@/lib/precip-shmu";
 import MapTimeline from "@/components/MapTimeline";
@@ -103,7 +110,33 @@ function applyPersistenceGrid(
 
 type Indexed = { feature: Feature; name: string; bbox: [number, number, number, number] };
 
-export default function PrecipMap() {
+/** Výrez, mapové podklady a texty pre jednotlivé krajiny. */
+const COUNTRY: Record<
+  CountryCode,
+  { geo: string; center: [number, number]; bbox: PrecipBBox; over: string }
+> = {
+  SK: {
+    geo: "/data/sk-districts.geojson",
+    center: [48.7, 19.7],
+    bbox: { minLat: 47.5, maxLat: 49.8, minLon: 16.6, maxLon: 22.8 },
+    over: "nad Slovenskom",
+  },
+  CZ: {
+    geo: "/data/cz-districts.geojson",
+    center: [49.8, 15.5],
+    bbox: { minLat: 48.5, maxLat: 51.1, minLon: 12.0, maxLon: 18.9 },
+    over: "nad Českom",
+  },
+  AT: {
+    geo: "/data/at-districts.geojson",
+    center: [47.6, 13.6],
+    bbox: { minLat: 46.3, maxLat: 49.1, minLon: 9.4, maxLon: 17.2 },
+    over: "nad Rakúskom",
+  },
+};
+
+export default function PrecipMap({ country = "SK" }: { country?: CountryCode } = {}) {
+  const conf = COUNTRY[country];
   const [geo, setGeo] = useState<FeatureCollection | null>(null);
   const [grid, setGrid] = useState<PrecipGrid | null>(null);
   const [loading, setLoading] = useState(true);
@@ -133,8 +166,8 @@ export default function PrecipMap() {
     let cancel = false;
     const loadFrames = () => {
       void (async () => {
-        // primárny zdroj: radar SHMÚ, záloha: RainViewer
-        const shmu = await fetchShmuFrames();
+        // primárny zdroj: radar SHMÚ (len SK), záloha: RainViewer
+        const shmu = country === "SK" ? await fetchShmuFrames() : [];
         shmuFramesRef.current = shmu;
         const list = shmu.length ? shmu.map((f) => f.time) : await fetchPrecipFrames();
         if (cancel || !list.length) return;
@@ -155,7 +188,7 @@ export default function PrecipMap() {
 
   useEffect(() => {
     let cancel = false;
-    fetch("/data/sk-districts.geojson")
+    fetch(conf.geo)
       .then((r) => r.json())
       .then((d: FeatureCollection) => {
         if (!cancel) setGeo(d);
@@ -164,7 +197,7 @@ export default function PrecipMap() {
     return () => {
       cancel = true;
     };
-  }, []);
+  }, [conf.geo]);
 
   const activeTime = frames.length ? frames[Math.min(frameIndex, frames.length - 1)] : undefined;
 
@@ -184,7 +217,7 @@ export default function PrecipMap() {
         if (g) return g;
       }
       // záloha: farebné dlaždice RainViewer
-      return await fetchPrecipGrid(isLive ? undefined : activeTime, config.classify);
+      return await fetchPrecipGrid(isLive ? undefined : activeTime, config.classify, conf.bbox);
     };
     loadGrid()
       .then((g) => {
@@ -203,7 +236,7 @@ export default function PrecipMap() {
         }
       })
       .finally(() => setLoading(false));
-  }, [isLive, activeTime, config]);
+  }, [isLive, activeTime, config, conf.bbox]);
 
   useEffect(() => {
     load();
@@ -303,7 +336,7 @@ export default function PrecipMap() {
       </div>
       <div className="relative w-full overflow-hidden rounded-xl border border-border bg-map-surface aspect-[2/1]">
         <MapContainer
-          center={[48.7, 19.7]}
+          center={conf.center}
           zoom={7}
           style={{ height: "100%", width: "100%", background: "var(--map-surface)" }}
           zoomControl={false}
@@ -389,11 +422,13 @@ export default function PrecipMap() {
       ) : null}
 
       <div className="mt-3 flex justify-center">
+        {country === "SK" ? (
         <PrecipImageExport
           cells={cells}
           okresy={analysis?.okresy ?? []}
           frameTime={grid?.time ?? Date.now()}
         />
+        ) : null}
       </div>
 
       <div className="mt-3 rounded-lg border border-border/70 bg-background/60 px-3 py-2 text-xs">
@@ -421,7 +456,7 @@ export default function PrecipMap() {
               ? "Načítavam radarové dáta…"
               : failed
                 ? "Radarové dáta sa nepodarilo načítať, skúste obnoviť."
-                : "Momentálne nad Slovenskom neprší."}
+                : `Momentálne ${conf.over} neprší.`}
           </span>
         )}
       </div>

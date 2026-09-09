@@ -48,7 +48,7 @@ const PUBLIC_ORIGIN = "https://swsko.sk";
  */
 export async function loadDistricts(
   origin: string,
-  file: "sk-districts" | "cz-districts" = "sk-districts",
+  file: "sk-districts" | "cz-districts" | "at-districts" = "sk-districts",
 ): Promise<DistrictFeature[]> {
   const hit = districtCache.get(file);
   if (hit && Date.now() - hit.at < 60 * 60 * 1000 && hit.features.length) return hit.features;

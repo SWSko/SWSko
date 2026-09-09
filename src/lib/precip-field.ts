@@ -180,9 +180,12 @@ export async function fetchPrecipFrames(): Promise<number[]> {
  *
  * `classifyOptions` umožňuje zmeniť prahy klasifikácie pixelov (napr. admin panel).
  */
+export type PrecipBBox = { minLat: number; maxLat: number; minLon: number; maxLon: number };
+
 export async function fetchPrecipGrid(
   atTime?: number,
   classifyOptions?: PrecipClassifyOptions,
+  bbox: PrecipBBox = BBOX,
 ): Promise<PrecipGrid | null> {
   if (typeof document === "undefined") return null;
   try {
@@ -198,10 +201,10 @@ export async function fetchPrecipGrid(
             Math.abs(f.time * 1000 - atTime) < Math.abs(best.time * 1000 - atTime) ? f : best,
           );
 
-    const x0 = Math.floor(lonToPx(BBOX.minLon) / TILE);
-    const x1 = Math.floor(lonToPx(BBOX.maxLon) / TILE);
-    const y0 = Math.floor(latToPx(BBOX.maxLat) / TILE);
-    const y1 = Math.floor(latToPx(BBOX.minLat) / TILE);
+    const x0 = Math.floor(lonToPx(bbox.minLon) / TILE);
+    const x1 = Math.floor(lonToPx(bbox.maxLon) / TILE);
+    const y0 = Math.floor(latToPx(bbox.maxLat) / TILE);
+    const y1 = Math.floor(latToPx(bbox.minLat) / TILE);
     const width = (x1 - x0 + 1) * TILE;
     const height = (y1 - y0 + 1) * TILE;
 

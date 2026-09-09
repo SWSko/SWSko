@@ -18,6 +18,7 @@ export const MAP_LINKS: { to: string; label: string; icon: LucideIcon }[] = [
 /** Mapy pre Česko a Rakúsko — radar je zároveň zrážková mapa. */
 export const CZ_MAP_LINKS: { to: string; label: string; icon: LucideIcon }[] = [
   { to: "/cz/radar", label: "Radar", icon: Radar },
+  { to: "/cz/zrazky", label: "Zrážky", icon: CloudRain },
   { to: "/cz/blesky", label: "Blesky", icon: Zap },
   { to: "/cz/vietor", label: "Vietor", icon: Wind },
   { to: "/cz/hlasenia", label: "Hlásenia", icon: MapPin },
@@ -25,6 +26,7 @@ export const CZ_MAP_LINKS: { to: string; label: string; icon: LucideIcon }[] = [
 
 export const AT_MAP_LINKS: { to: string; label: string; icon: LucideIcon }[] = [
   { to: "/at/radar", label: "Radar", icon: Radar },
+  { to: "/at/zrazky", label: "Zrážky", icon: CloudRain },
   { to: "/at/blesky", label: "Blesky", icon: Zap },
   { to: "/at/vietor", label: "Vietor", icon: Wind },
   { to: "/at/hlasenia", label: "Hlásenia", icon: MapPin },
@@ -81,6 +83,11 @@ export const NAV: NavEntry[] = [
         desc: "Radarová mozaika ČHMÚ, krok 5 minút",
       },
       {
+        to: "/cz/zrazky",
+        label: "Mapa zrážok",
+        desc: "Kde práve prší podľa okresov",
+      },
+      {
         to: "/cz/blesky",
         label: "Mapa bleskov",
         desc: "Živé výboje nad Českom",
@@ -116,6 +123,11 @@ export const NAV: NavEntry[] = [
         to: "/at/radar",
         label: "Zrážky INCA",
         desc: "Zrážkové pole 1 km, krok 15 minút",
+      },
+      {
+        to: "/at/zrazky",
+        label: "Mapa zrážok",
+        desc: "Kde práve prší podľa okresov",
       },
       {
         to: "/at/blesky",
