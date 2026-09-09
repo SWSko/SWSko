@@ -105,6 +105,7 @@ function useLatestFrame(url: string): Frame | null {
 /** Veľká spoločná mapa Slovenska, Česka a Rakúska so všetkými vrstvami. */
 export default function RegionMap() {
   const [geo, setGeo] = useState<FeatureCollection | null>(null);
+  const [outlines, setOutlines] = useState<FeatureCollection | null>(null);
   const [active, setActive] = useState<LayerKey[]>([
     "radar",
     "blesky",
@@ -128,6 +129,17 @@ export default function RegionMap() {
       .then((sets) => {
         if (!alive) return;
         setGeo({
+          type: "FeatureCollection",
+          features: sets.flatMap((s) => s.features ?? []),
+        });
+      })
+      .catch(() => {});
+    Promise.all(
+      OUTLINE_URLS.map((u) => fetch(u).then((r) => r.json() as Promise<FeatureCollection>)),
+    )
+      .then((sets) => {
+        if (!alive) return;
+        setOutlines({
           type: "FeatureCollection",
           features: sets.flatMap((s) => s.features ?? []),
         });
