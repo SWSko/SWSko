@@ -66,8 +66,9 @@ function FitRegion({ data }: { data: FeatureCollection }) {
   const map = useMap();
   useEffect(() => {
     const bounds = L.geoJSON(data).getBounds();
-    map.fitBounds(bounds, { padding: [10, 10], animate: false });
-    map.setMaxBounds(bounds.pad(0.25));
+    map.fitBounds(bounds, { padding: [24, 24], animate: false });
+    map.setMinZoom(map.getZoom());
+    map.setMaxBounds(bounds.pad(0.15));
   }, [data, map]);
   return null;
 }
@@ -262,6 +263,18 @@ export default function RegionMap() {
           <FitRegion data={geo} />
           <ZoomWatch onZoom={setZoom} />
           <GeoJSON data={geo} style={() => ({ ...DISTRICT_BASE_STYLE })} />
+          {outlines && (
+            <GeoJSON
+              data={outlines}
+              interactive={false}
+              style={() => ({
+                color: "#ffffff",
+                weight: 2.5,
+                opacity: 0.9,
+                fill: false,
+              })}
+            />
+          )}
 
           {has("radar") && shmu ? (
             <ImageOverlay
