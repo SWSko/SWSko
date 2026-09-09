@@ -159,7 +159,7 @@ export const NAV: NavEntry[] = [
 ];
 
 export const linkClass =
-  "whitespace-nowrap rounded-md px-2.5 py-2 text-sm font-medium transition-colors hover:bg-accent/40";
+  "min-w-0 truncate whitespace-nowrap rounded-md px-2 py-2 text-[13px] font-medium transition-colors hover:bg-accent/40 lg:px-2.5 lg:text-sm";
 
 export function isLinkActive(entry: Extract<NavEntry, { kind: "link" }>, pathname: string) {
   if (entry.to === "/") return pathname === "/";
