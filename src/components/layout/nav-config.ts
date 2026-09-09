@@ -48,6 +48,16 @@ export const NAV: NavEntry[] = [
         desc: "Radarová mozaika ČHMÚ, krok 5 minút",
       },
       {
+        to: "/cz/blesky",
+        label: "Česko — mapa bleskov",
+        desc: "Živé výboje nad Českom",
+      },
+      {
+        to: "/cz/hlasenia",
+        label: "Česko — hlásenia",
+        desc: "Aktuálne hlásenia počasia z ČR",
+      },
+      {
         to: "/cz/predpoved-okresy",
         label: "Česko — predpoveď po okresoch",
         desc: "76 českých okresov, 3 dni dopredu",
