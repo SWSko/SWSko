@@ -56,60 +56,66 @@ export default function HomeTemperatureMap() {
   }
 
   return (
-    <section className="mx-auto w-full max-w-7xl px-4 py-6 sm:px-6">
-      <div className="mb-3 flex items-end justify-between gap-3">
-        <h2 className="text-sm font-semibold uppercase tracking-wider text-muted-foreground">
-          Aktuálne teploty na Slovensku
-        </h2>
-        <Link to="/pocasie" className="text-xs text-primary hover:underline">
-          Všetky stanice
-        </Link>
-      </div>
-
-      <div className="mb-4 grid grid-cols-2 gap-3">
-        <div className="flex items-center justify-between gap-3 rounded-xl border border-border bg-card p-4">
-          <div className="min-w-0">
-            <div className="flex items-center gap-2 text-[10px] font-medium uppercase tracking-wider text-muted-foreground sm:text-xs">
-              <ArrowUp className="h-3.5 w-3.5 text-orange-400 sm:h-4 sm:w-4" />
-              Najvyššia teplota
-            </div>
-            <p className="mt-1 text-2xl font-extrabold text-orange-400 sm:text-3xl">{max.temp.toFixed(1)}°C</p>
-            <p className="truncate text-sm text-muted-foreground">{max.name}</p>
-            <p className="text-[10px] text-muted-foreground sm:text-[11px]">meranie o {hhmm(max.obsTime)}</p>
-          </div>
+    <section className="w-full py-6">
+      <div className="mx-auto w-full max-w-7xl px-4 sm:px-6">
+        <div className="mb-3 flex items-end justify-between gap-3">
+          <h2 className="text-sm font-semibold uppercase tracking-wider text-muted-foreground">
+            Aktuálne teploty na Slovensku
+          </h2>
+          <Link to="/pocasie" className="text-xs text-primary hover:underline">
+            Všetky stanice
+          </Link>
         </div>
 
-        <div className="flex items-center justify-between gap-3 rounded-xl border border-border bg-card p-4">
-          <div className="min-w-0">
-            <div className="flex items-center gap-2 text-[10px] font-medium uppercase tracking-wider text-muted-foreground sm:text-xs">
-              <ArrowDown className="h-3.5 w-3.5 text-sky-400 sm:h-4 sm:w-4" />
-              Najnižšia teplota
+        <div className="mb-4 grid grid-cols-2 gap-3">
+          <div className="flex items-center justify-between gap-3 rounded-xl border border-border bg-card p-4">
+            <div className="min-w-0">
+              <div className="flex items-center gap-2 text-[10px] font-medium uppercase tracking-wider text-muted-foreground sm:text-xs">
+                <ArrowUp className="h-3.5 w-3.5 text-orange-400 sm:h-4 sm:w-4" />
+                Najvyššia teplota
+              </div>
+              <p className="mt-1 text-2xl font-extrabold text-orange-400 sm:text-3xl">{max.temp.toFixed(1)}°C</p>
+              <p className="truncate text-sm text-muted-foreground">{max.name}</p>
+              <p className="text-[10px] text-muted-foreground sm:text-[11px]">meranie o {hhmm(max.obsTime)}</p>
             </div>
-            <p className="mt-1 text-2xl font-extrabold text-sky-400 sm:text-3xl">{min.temp.toFixed(1)}°C</p>
-            <p className="truncate text-sm text-muted-foreground">{min.name}</p>
-            <p className="text-[10px] text-muted-foreground sm:text-[11px]">meranie o {hhmm(min.obsTime)}</p>
+          </div>
+
+          <div className="flex items-center justify-between gap-3 rounded-xl border border-border bg-card p-4">
+            <div className="min-w-0">
+              <div className="flex items-center gap-2 text-[10px] font-medium uppercase tracking-wider text-muted-foreground sm:text-xs">
+                <ArrowDown className="h-3.5 w-3.5 text-sky-400 sm:h-4 sm:w-4" />
+                Najnižšia teplota
+              </div>
+              <p className="mt-1 text-2xl font-extrabold text-sky-400 sm:text-3xl">{min.temp.toFixed(1)}°C</p>
+              <p className="truncate text-sm text-muted-foreground">{min.name}</p>
+              <p className="text-[10px] text-muted-foreground sm:text-[11px]">meranie o {hhmm(min.obsTime)}</p>
+            </div>
           </div>
         </div>
       </div>
 
-      <ClientOnly
-        fallback={
-          <div className="flex aspect-[3/2] sm:aspect-[2/1] w-full items-center justify-center rounded-xl border border-border bg-card/40">
-            <Loader2 className="h-8 w-8 animate-spin text-primary" />
-          </div>
-        }
-      >
-        <Suspense
+      <div className="h-[46dvh] w-full sm:h-[58dvh]">
+        <ClientOnly
           fallback={
-            <div className="flex aspect-[3/2] sm:aspect-[2/1] w-full items-center justify-center rounded-xl border border-border bg-card/40">
+            <div className="flex h-full w-full items-center justify-center rounded-xl border border-border bg-card/40">
               <Loader2 className="h-8 w-8 animate-spin text-primary" />
             </div>
           }
         >
-          <TemperatureMap readings={readings} />
-        </Suspense>
-      </ClientOnly>
-      <p className="mt-2 text-[11px] text-muted-foreground">{sourceNote}</p>
+          <Suspense
+            fallback={
+              <div className="flex h-full w-full items-center justify-center rounded-xl border border-border bg-card/40">
+                <Loader2 className="h-8 w-8 animate-spin text-primary" />
+              </div>
+            }
+          >
+            <TemperatureMap readings={readings} />
+          </Suspense>
+        </ClientOnly>
+      </div>
+      <p className="mx-auto mt-2 w-full max-w-7xl px-4 text-[11px] text-muted-foreground sm:px-6">
+        {sourceNote}
+      </p>
     </section>
   );
 }
