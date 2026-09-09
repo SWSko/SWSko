@@ -68,6 +68,7 @@ export const NAV: NavEntry[] = [
   {
     kind: "group",
     label: "Počasie CZ",
+    shortLabel: "CZ",
     items: [
       {
         to: "/cz/pocasie",
