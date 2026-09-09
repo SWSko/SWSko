@@ -22,8 +22,7 @@ export default function SiteHeader() {
     MAP_PATHS.some((p) => pathname === p || pathname.startsWith(`${p}/`)) ||
     pathname.startsWith("/cz") ||
     pathname.startsWith("/at") ||
-    pathname.startsWith("/sk-a-okolie") ||
-    pathname.startsWith("/radar-europa");
+    pathname.startsWith("/sk-a-okolie");
 
 
   useEffect(() => {
