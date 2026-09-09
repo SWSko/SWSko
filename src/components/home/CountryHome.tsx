@@ -58,13 +58,6 @@ function MapFallback() {
   );
 }
 
-function SectionSkeleton() {
-  return (
-    <div className="mx-auto w-full max-w-7xl px-4 py-6 sm:px-6">
-      <div className="h-40 w-full animate-pulse rounded-xl border border-border bg-card/40" />
-    </div>
-  );
-}
 
 function Tile({
   icon: Icon,
