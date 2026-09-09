@@ -13,5 +13,5 @@
 - [x] Predpoveď po českých okresoch /cz/predpoved-okresy (modely, hodinovka, nowcast)
 - [x] České staničné dáta ČHMÚ: /cz/pocasie, 127 staníc, história v DB, poller */30
 - [x] Český radar ČHMÚ: /cz/radar (mozaika maxz, mapa 76 českých okresov)
-- [ ] České mapy okresov, hlásenia a blesky pre ČR
+- [x] České mapy: /cz/blesky (živé výboje) a /cz/hlasenia (hlásenia + rýchle nahlásenie)
 - [ ] Notifikácie a automatické javy pre ČR
