@@ -139,10 +139,10 @@ export async function fetchLevelGrid(
   const buf = await res.arrayBuffer();
   const f = new hdf5.File(buf, "r");
 
-  const where = attrs(f.get("where"));
+  const where = attrs(safeGet(f, "where"));
   // metadáta môžu byť na úrovni datasetu aj samotných dát
-  const dsWhat = attrs(f.get("dataset1/what"));
-  const dataWhat = attrs(f.get("dataset1/data1/what"));
+  const dsWhat = attrs(safeGet(f, "dataset1/what"));
+  const dataWhat = attrs(safeGet(f, "dataset1/data1/what"));
   const pick = (k: string, fb: number) =>
     num((dataWhat[k] ?? dsWhat[k]) as number | undefined, fb);
   const gain = pick("gain", product === "etop" ? 0.0708661 : 0.5);
@@ -150,7 +150,7 @@ export async function fetchLevelGrid(
   const nodata = pick("nodata", -1);
   const undetect = pick("undetect", 0);
 
-  const ds = f.get("dataset1/data1/data") as unknown as {
+  const ds = safeGet(f, "dataset1/data1/data") as unknown as {
     shape: number[];
     value: ArrayLike<number>;
   } | null;
