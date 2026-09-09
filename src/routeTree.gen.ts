@@ -50,6 +50,7 @@ import { Route as DetiKvizRouteImport } from './routes/deti.kviz'
 import { Route as CzRadarRouteImport } from './routes/cz.radar'
 import { Route as CzPredpovedOkresyRouteImport } from './routes/cz.predpoved-okresy'
 import { Route as CzPocasieRouteImport } from './routes/cz.pocasie'
+import { Route as CzBleskyRouteImport } from './routes/cz.blesky'
 import { Route as AktualitySlugRouteImport } from './routes/aktuality.$slug'
 import { Route as AuthenticatedVitajRouteImport } from './routes/_authenticated/vitaj'
 import { Route as AuthenticatedProfilRouteImport } from './routes/_authenticated/profil'
@@ -296,6 +297,11 @@ const CzPredpovedOkresyRoute = CzPredpovedOkresyRouteImport.update({
 const CzPocasieRoute = CzPocasieRouteImport.update({
   id: '/cz/pocasie',
   path: '/cz/pocasie',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const CzBleskyRoute = CzBleskyRouteImport.update({
+  id: '/cz/blesky',
+  path: '/cz/blesky',
   getParentRoute: () => rootRouteImport,
 } as any)
 const AktualitySlugRoute = AktualitySlugRouteImport.update({
@@ -570,6 +576,7 @@ export interface FileRoutesByFullPath {
   '/profil': typeof AuthenticatedProfilRoute
   '/vitaj': typeof AuthenticatedVitajRoute
   '/aktuality/$slug': typeof AktualitySlugRoute
+  '/cz/blesky': typeof CzBleskyRoute
   '/cz/pocasie': typeof CzPocasieRoute
   '/cz/predpoved-okresy': typeof CzPredpovedOkresyRoute
   '/cz/radar': typeof CzRadarRoute
@@ -649,6 +656,7 @@ export interface FileRoutesByTo {
   '/profil': typeof AuthenticatedProfilRoute
   '/vitaj': typeof AuthenticatedVitajRoute
   '/aktuality/$slug': typeof AktualitySlugRoute
+  '/cz/blesky': typeof CzBleskyRoute
   '/cz/pocasie': typeof CzPocasieRoute
   '/cz/predpoved-okresy': typeof CzPredpovedOkresyRoute
   '/cz/radar': typeof CzRadarRoute
@@ -736,6 +744,7 @@ export interface FileRoutesById {
   '/_authenticated/profil': typeof AuthenticatedProfilRoute
   '/_authenticated/vitaj': typeof AuthenticatedVitajRoute
   '/aktuality/$slug': typeof AktualitySlugRoute
+  '/cz/blesky': typeof CzBleskyRoute
   '/cz/pocasie': typeof CzPocasieRoute
   '/cz/predpoved-okresy': typeof CzPredpovedOkresyRoute
   '/cz/radar': typeof CzRadarRoute
@@ -823,6 +832,7 @@ export interface FileRouteTypes {
     | '/profil'
     | '/vitaj'
     | '/aktuality/$slug'
+    | '/cz/blesky'
     | '/cz/pocasie'
     | '/cz/predpoved-okresy'
     | '/cz/radar'
@@ -902,6 +912,7 @@ export interface FileRouteTypes {
     | '/profil'
     | '/vitaj'
     | '/aktuality/$slug'
+    | '/cz/blesky'
     | '/cz/pocasie'
     | '/cz/predpoved-okresy'
     | '/cz/radar'
@@ -988,6 +999,7 @@ export interface FileRouteTypes {
     | '/_authenticated/profil'
     | '/_authenticated/vitaj'
     | '/aktuality/$slug'
+    | '/cz/blesky'
     | '/cz/pocasie'
     | '/cz/predpoved-okresy'
     | '/cz/radar'
@@ -1071,6 +1083,7 @@ export interface RootRouteChildren {
   SitemapDotxmlRoute: typeof SitemapDotxmlRoute
   VietorRoute: typeof VietorRoute
   ZrazkyRoute: typeof ZrazkyRoute
+  CzBleskyRoute: typeof CzBleskyRoute
   CzPocasieRoute: typeof CzPocasieRoute
   CzPredpovedOkresyRoute: typeof CzPredpovedOkresyRoute
   CzRadarRoute: typeof CzRadarRoute
@@ -1387,6 +1400,13 @@ declare module '@tanstack/react-router' {
       path: '/cz/pocasie'
       fullPath: '/cz/pocasie'
       preLoaderRoute: typeof CzPocasieRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/cz/blesky': {
+      id: '/cz/blesky'
+      path: '/cz/blesky'
+      fullPath: '/cz/blesky'
+      preLoaderRoute: typeof CzBleskyRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/aktuality/$slug': {
@@ -1851,6 +1871,7 @@ const rootRouteChildren: RootRouteChildren = {
   SitemapDotxmlRoute: SitemapDotxmlRoute,
   VietorRoute: VietorRoute,
   ZrazkyRoute: ZrazkyRoute,
+  CzBleskyRoute: CzBleskyRoute,
   CzPocasieRoute: CzPocasieRoute,
   CzPredpovedOkresyRoute: CzPredpovedOkresyRoute,
   CzRadarRoute: CzRadarRoute,
