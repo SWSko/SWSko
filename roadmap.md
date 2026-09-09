@@ -15,3 +15,10 @@
 - [x] Český radar ČHMÚ: /cz/radar (mozaika maxz, mapa 76 českých okresov)
 - [x] České mapy: /cz/blesky (živé výboje) a /cz/hlasenia (hlásenia + rýchle nahlásenie)
 - [x] Notifikácie a automatické javy pre ČR (vietor, mráz, horúčava, búrky + push)
+
+## Rakúsko (hotové)
+- [x] 94 okresov, mapové podklady, predpoveď na 3 dni
+- [x] Stanice GeoSphere TAWES (279 aktívnych), obnova 30 min + história
+- [x] Zrážky INCA (1 km, krok 15 min), obnova 10 min
+- [x] Mapa bleskov a hlásení, automatické hlásenia (vietor, mráz, horúčava)
+- [x] Samostatná sekcia „Počasie AT" v menu, sitemap

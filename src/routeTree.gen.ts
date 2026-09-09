@@ -52,6 +52,11 @@ import { Route as CzPredpovedOkresyRouteImport } from './routes/cz.predpoved-okr
 import { Route as CzPocasieRouteImport } from './routes/cz.pocasie'
 import { Route as CzHlaseniaRouteImport } from './routes/cz.hlasenia'
 import { Route as CzBleskyRouteImport } from './routes/cz.blesky'
+import { Route as AtRadarRouteImport } from './routes/at.radar'
+import { Route as AtPredpovedOkresyRouteImport } from './routes/at.predpoved-okresy'
+import { Route as AtPocasieRouteImport } from './routes/at.pocasie'
+import { Route as AtHlaseniaRouteImport } from './routes/at.hlasenia'
+import { Route as AtBleskyRouteImport } from './routes/at.blesky'
 import { Route as AktualitySlugRouteImport } from './routes/aktuality.$slug'
 import { Route as AuthenticatedVitajRouteImport } from './routes/_authenticated/vitaj'
 import { Route as AuthenticatedProfilRouteImport } from './routes/_authenticated/profil'
@@ -86,6 +91,7 @@ import { Route as ApiPublicHooksHourlyFacebookRouteImport } from './routes/api/p
 import { Route as ApiPublicHooksHeatPollRouteImport } from './routes/api/public/hooks/heat-poll'
 import { Route as ApiPublicHooksDailyMaxFacebookRouteImport } from './routes/api/public/hooks/daily-max-facebook'
 import { Route as ApiPublicHooksCzStationsPollRouteImport } from './routes/api/public/hooks/cz-stations-poll'
+import { Route as ApiPublicHooksAtStationsPollRouteImport } from './routes/api/public/hooks/at-stations-poll'
 import { Route as AuthenticatedAdminPredpovedeIdRouteImport } from './routes/_authenticated/admin.predpovede.$id'
 import { Route as AuthenticatedAdminEncyklopediaSlugRouteImport } from './routes/_authenticated/admin.encyklopedia.$slug'
 import { Route as AuthenticatedAdminArticlesSlugRouteImport } from './routes/_authenticated/admin.articles.$slug'
@@ -93,6 +99,8 @@ import { Route as ApiPublicRadarShmuInfoRouteImport } from './routes/api/public/
 import { Route as ApiPublicRadarShmuImageRouteImport } from './routes/api/public/radar/shmu/image'
 import { Route as ApiPublicRadarShmuGridRouteImport } from './routes/api/public/radar/shmu/grid'
 import { Route as ApiPublicRadarShmuFramesRouteImport } from './routes/api/public/radar/shmu/frames'
+import { Route as ApiPublicRadarIncaImageRouteImport } from './routes/api/public/radar/inca/image'
+import { Route as ApiPublicRadarIncaFramesRouteImport } from './routes/api/public/radar/inca/frames'
 import { Route as ApiPublicRadarChmiImageRouteImport } from './routes/api/public/radar/chmi/image'
 import { Route as ApiPublicRadarChmiFramesRouteImport } from './routes/api/public/radar/chmi/frames'
 
@@ -310,6 +318,31 @@ const CzBleskyRoute = CzBleskyRouteImport.update({
   path: '/cz/blesky',
   getParentRoute: () => rootRouteImport,
 } as any)
+const AtRadarRoute = AtRadarRouteImport.update({
+  id: '/at/radar',
+  path: '/at/radar',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const AtPredpovedOkresyRoute = AtPredpovedOkresyRouteImport.update({
+  id: '/at/predpoved-okresy',
+  path: '/at/predpoved-okresy',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const AtPocasieRoute = AtPocasieRouteImport.update({
+  id: '/at/pocasie',
+  path: '/at/pocasie',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const AtHlaseniaRoute = AtHlaseniaRouteImport.update({
+  id: '/at/hlasenia',
+  path: '/at/hlasenia',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const AtBleskyRoute = AtBleskyRouteImport.update({
+  id: '/at/blesky',
+  path: '/at/blesky',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const AktualitySlugRoute = AktualitySlugRouteImport.update({
   id: '/$slug',
   path: '/$slug',
@@ -500,6 +533,12 @@ const ApiPublicHooksCzStationsPollRoute =
     path: '/api/public/hooks/cz-stations-poll',
     getParentRoute: () => rootRouteImport,
   } as any)
+const ApiPublicHooksAtStationsPollRoute =
+  ApiPublicHooksAtStationsPollRouteImport.update({
+    id: '/api/public/hooks/at-stations-poll',
+    path: '/api/public/hooks/at-stations-poll',
+    getParentRoute: () => rootRouteImport,
+  } as any)
 const AuthenticatedAdminPredpovedeIdRoute =
   AuthenticatedAdminPredpovedeIdRouteImport.update({
     id: '/predpovede/$id',
@@ -537,6 +576,17 @@ const ApiPublicRadarShmuFramesRoute =
   ApiPublicRadarShmuFramesRouteImport.update({
     id: '/api/public/radar/shmu/frames',
     path: '/api/public/radar/shmu/frames',
+    getParentRoute: () => rootRouteImport,
+  } as any)
+const ApiPublicRadarIncaImageRoute = ApiPublicRadarIncaImageRouteImport.update({
+  id: '/api/public/radar/inca/image',
+  path: '/api/public/radar/inca/image',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const ApiPublicRadarIncaFramesRoute =
+  ApiPublicRadarIncaFramesRouteImport.update({
+    id: '/api/public/radar/inca/frames',
+    path: '/api/public/radar/inca/frames',
     getParentRoute: () => rootRouteImport,
   } as any)
 const ApiPublicRadarChmiImageRoute = ApiPublicRadarChmiImageRouteImport.update({
@@ -582,6 +632,11 @@ export interface FileRoutesByFullPath {
   '/profil': typeof AuthenticatedProfilRoute
   '/vitaj': typeof AuthenticatedVitajRoute
   '/aktuality/$slug': typeof AktualitySlugRoute
+  '/at/blesky': typeof AtBleskyRoute
+  '/at/hlasenia': typeof AtHlaseniaRoute
+  '/at/pocasie': typeof AtPocasieRoute
+  '/at/predpoved-okresy': typeof AtPredpovedOkresyRoute
+  '/at/radar': typeof AtRadarRoute
   '/cz/blesky': typeof CzBleskyRoute
   '/cz/hlasenia': typeof CzHlaseniaRoute
   '/cz/pocasie': typeof CzPocasieRoute
@@ -614,6 +669,7 @@ export interface FileRoutesByFullPath {
   '/admin/articles/$slug': typeof AuthenticatedAdminArticlesSlugRoute
   '/admin/encyklopedia/$slug': typeof AuthenticatedAdminEncyklopediaSlugRoute
   '/admin/predpovede/$id': typeof AuthenticatedAdminPredpovedeIdRoute
+  '/api/public/hooks/at-stations-poll': typeof ApiPublicHooksAtStationsPollRoute
   '/api/public/hooks/cz-stations-poll': typeof ApiPublicHooksCzStationsPollRoute
   '/api/public/hooks/daily-max-facebook': typeof ApiPublicHooksDailyMaxFacebookRoute
   '/api/public/hooks/heat-poll': typeof ApiPublicHooksHeatPollRoute
@@ -633,6 +689,8 @@ export interface FileRoutesByFullPath {
   '/admin/predpovede/': typeof AuthenticatedAdminPredpovedeIndexRoute
   '/api/public/radar/chmi/frames': typeof ApiPublicRadarChmiFramesRoute
   '/api/public/radar/chmi/image': typeof ApiPublicRadarChmiImageRoute
+  '/api/public/radar/inca/frames': typeof ApiPublicRadarIncaFramesRoute
+  '/api/public/radar/inca/image': typeof ApiPublicRadarIncaImageRoute
   '/api/public/radar/shmu/frames': typeof ApiPublicRadarShmuFramesRoute
   '/api/public/radar/shmu/grid': typeof ApiPublicRadarShmuGridRoute
   '/api/public/radar/shmu/image': typeof ApiPublicRadarShmuImageRoute
@@ -663,6 +721,11 @@ export interface FileRoutesByTo {
   '/profil': typeof AuthenticatedProfilRoute
   '/vitaj': typeof AuthenticatedVitajRoute
   '/aktuality/$slug': typeof AktualitySlugRoute
+  '/at/blesky': typeof AtBleskyRoute
+  '/at/hlasenia': typeof AtHlaseniaRoute
+  '/at/pocasie': typeof AtPocasieRoute
+  '/at/predpoved-okresy': typeof AtPredpovedOkresyRoute
+  '/at/radar': typeof AtRadarRoute
   '/cz/blesky': typeof CzBleskyRoute
   '/cz/hlasenia': typeof CzHlaseniaRoute
   '/cz/pocasie': typeof CzPocasieRoute
@@ -695,6 +758,7 @@ export interface FileRoutesByTo {
   '/admin/articles/$slug': typeof AuthenticatedAdminArticlesSlugRoute
   '/admin/encyklopedia/$slug': typeof AuthenticatedAdminEncyklopediaSlugRoute
   '/admin/predpovede/$id': typeof AuthenticatedAdminPredpovedeIdRoute
+  '/api/public/hooks/at-stations-poll': typeof ApiPublicHooksAtStationsPollRoute
   '/api/public/hooks/cz-stations-poll': typeof ApiPublicHooksCzStationsPollRoute
   '/api/public/hooks/daily-max-facebook': typeof ApiPublicHooksDailyMaxFacebookRoute
   '/api/public/hooks/heat-poll': typeof ApiPublicHooksHeatPollRoute
@@ -714,6 +778,8 @@ export interface FileRoutesByTo {
   '/admin/predpovede': typeof AuthenticatedAdminPredpovedeIndexRoute
   '/api/public/radar/chmi/frames': typeof ApiPublicRadarChmiFramesRoute
   '/api/public/radar/chmi/image': typeof ApiPublicRadarChmiImageRoute
+  '/api/public/radar/inca/frames': typeof ApiPublicRadarIncaFramesRoute
+  '/api/public/radar/inca/image': typeof ApiPublicRadarIncaImageRoute
   '/api/public/radar/shmu/frames': typeof ApiPublicRadarShmuFramesRoute
   '/api/public/radar/shmu/grid': typeof ApiPublicRadarShmuGridRoute
   '/api/public/radar/shmu/image': typeof ApiPublicRadarShmuImageRoute
@@ -752,6 +818,11 @@ export interface FileRoutesById {
   '/_authenticated/profil': typeof AuthenticatedProfilRoute
   '/_authenticated/vitaj': typeof AuthenticatedVitajRoute
   '/aktuality/$slug': typeof AktualitySlugRoute
+  '/at/blesky': typeof AtBleskyRoute
+  '/at/hlasenia': typeof AtHlaseniaRoute
+  '/at/pocasie': typeof AtPocasieRoute
+  '/at/predpoved-okresy': typeof AtPredpovedOkresyRoute
+  '/at/radar': typeof AtRadarRoute
   '/cz/blesky': typeof CzBleskyRoute
   '/cz/hlasenia': typeof CzHlaseniaRoute
   '/cz/pocasie': typeof CzPocasieRoute
@@ -784,6 +855,7 @@ export interface FileRoutesById {
   '/_authenticated/admin/articles/$slug': typeof AuthenticatedAdminArticlesSlugRoute
   '/_authenticated/admin/encyklopedia/$slug': typeof AuthenticatedAdminEncyklopediaSlugRoute
   '/_authenticated/admin/predpovede/$id': typeof AuthenticatedAdminPredpovedeIdRoute
+  '/api/public/hooks/at-stations-poll': typeof ApiPublicHooksAtStationsPollRoute
   '/api/public/hooks/cz-stations-poll': typeof ApiPublicHooksCzStationsPollRoute
   '/api/public/hooks/daily-max-facebook': typeof ApiPublicHooksDailyMaxFacebookRoute
   '/api/public/hooks/heat-poll': typeof ApiPublicHooksHeatPollRoute
@@ -803,6 +875,8 @@ export interface FileRoutesById {
   '/_authenticated/admin/predpovede/': typeof AuthenticatedAdminPredpovedeIndexRoute
   '/api/public/radar/chmi/frames': typeof ApiPublicRadarChmiFramesRoute
   '/api/public/radar/chmi/image': typeof ApiPublicRadarChmiImageRoute
+  '/api/public/radar/inca/frames': typeof ApiPublicRadarIncaFramesRoute
+  '/api/public/radar/inca/image': typeof ApiPublicRadarIncaImageRoute
   '/api/public/radar/shmu/frames': typeof ApiPublicRadarShmuFramesRoute
   '/api/public/radar/shmu/grid': typeof ApiPublicRadarShmuGridRoute
   '/api/public/radar/shmu/image': typeof ApiPublicRadarShmuImageRoute
@@ -841,6 +915,11 @@ export interface FileRouteTypes {
     | '/profil'
     | '/vitaj'
     | '/aktuality/$slug'
+    | '/at/blesky'
+    | '/at/hlasenia'
+    | '/at/pocasie'
+    | '/at/predpoved-okresy'
+    | '/at/radar'
     | '/cz/blesky'
     | '/cz/hlasenia'
     | '/cz/pocasie'
@@ -873,6 +952,7 @@ export interface FileRouteTypes {
     | '/admin/articles/$slug'
     | '/admin/encyklopedia/$slug'
     | '/admin/predpovede/$id'
+    | '/api/public/hooks/at-stations-poll'
     | '/api/public/hooks/cz-stations-poll'
     | '/api/public/hooks/daily-max-facebook'
     | '/api/public/hooks/heat-poll'
@@ -892,6 +972,8 @@ export interface FileRouteTypes {
     | '/admin/predpovede/'
     | '/api/public/radar/chmi/frames'
     | '/api/public/radar/chmi/image'
+    | '/api/public/radar/inca/frames'
+    | '/api/public/radar/inca/image'
     | '/api/public/radar/shmu/frames'
     | '/api/public/radar/shmu/grid'
     | '/api/public/radar/shmu/image'
@@ -922,6 +1004,11 @@ export interface FileRouteTypes {
     | '/profil'
     | '/vitaj'
     | '/aktuality/$slug'
+    | '/at/blesky'
+    | '/at/hlasenia'
+    | '/at/pocasie'
+    | '/at/predpoved-okresy'
+    | '/at/radar'
     | '/cz/blesky'
     | '/cz/hlasenia'
     | '/cz/pocasie'
@@ -954,6 +1041,7 @@ export interface FileRouteTypes {
     | '/admin/articles/$slug'
     | '/admin/encyklopedia/$slug'
     | '/admin/predpovede/$id'
+    | '/api/public/hooks/at-stations-poll'
     | '/api/public/hooks/cz-stations-poll'
     | '/api/public/hooks/daily-max-facebook'
     | '/api/public/hooks/heat-poll'
@@ -973,6 +1061,8 @@ export interface FileRouteTypes {
     | '/admin/predpovede'
     | '/api/public/radar/chmi/frames'
     | '/api/public/radar/chmi/image'
+    | '/api/public/radar/inca/frames'
+    | '/api/public/radar/inca/image'
     | '/api/public/radar/shmu/frames'
     | '/api/public/radar/shmu/grid'
     | '/api/public/radar/shmu/image'
@@ -1010,6 +1100,11 @@ export interface FileRouteTypes {
     | '/_authenticated/profil'
     | '/_authenticated/vitaj'
     | '/aktuality/$slug'
+    | '/at/blesky'
+    | '/at/hlasenia'
+    | '/at/pocasie'
+    | '/at/predpoved-okresy'
+    | '/at/radar'
     | '/cz/blesky'
     | '/cz/hlasenia'
     | '/cz/pocasie'
@@ -1042,6 +1137,7 @@ export interface FileRouteTypes {
     | '/_authenticated/admin/articles/$slug'
     | '/_authenticated/admin/encyklopedia/$slug'
     | '/_authenticated/admin/predpovede/$id'
+    | '/api/public/hooks/at-stations-poll'
     | '/api/public/hooks/cz-stations-poll'
     | '/api/public/hooks/daily-max-facebook'
     | '/api/public/hooks/heat-poll'
@@ -1061,6 +1157,8 @@ export interface FileRouteTypes {
     | '/_authenticated/admin/predpovede/'
     | '/api/public/radar/chmi/frames'
     | '/api/public/radar/chmi/image'
+    | '/api/public/radar/inca/frames'
+    | '/api/public/radar/inca/image'
     | '/api/public/radar/shmu/frames'
     | '/api/public/radar/shmu/grid'
     | '/api/public/radar/shmu/image'
@@ -1095,6 +1193,11 @@ export interface RootRouteChildren {
   SitemapDotxmlRoute: typeof SitemapDotxmlRoute
   VietorRoute: typeof VietorRoute
   ZrazkyRoute: typeof ZrazkyRoute
+  AtBleskyRoute: typeof AtBleskyRoute
+  AtHlaseniaRoute: typeof AtHlaseniaRoute
+  AtPocasieRoute: typeof AtPocasieRoute
+  AtPredpovedOkresyRoute: typeof AtPredpovedOkresyRoute
+  AtRadarRoute: typeof AtRadarRoute
   CzBleskyRoute: typeof CzBleskyRoute
   CzHlaseniaRoute: typeof CzHlaseniaRoute
   CzPocasieRoute: typeof CzPocasieRoute
@@ -1104,6 +1207,7 @@ export interface RootRouteChildren {
   ApiPublicLegacyLoginRoute: typeof ApiPublicLegacyLoginRoute
   ApiPublicMigrateUsersRoute: typeof ApiPublicMigrateUsersRoute
   ApiPublicVersionRoute: typeof ApiPublicVersionRoute
+  ApiPublicHooksAtStationsPollRoute: typeof ApiPublicHooksAtStationsPollRoute
   ApiPublicHooksCzStationsPollRoute: typeof ApiPublicHooksCzStationsPollRoute
   ApiPublicHooksDailyMaxFacebookRoute: typeof ApiPublicHooksDailyMaxFacebookRoute
   ApiPublicHooksHeatPollRoute: typeof ApiPublicHooksHeatPollRoute
@@ -1120,6 +1224,8 @@ export interface RootRouteChildren {
   ApiPublicHooksWindPollRoute: typeof ApiPublicHooksWindPollRoute
   ApiPublicRadarChmiFramesRoute: typeof ApiPublicRadarChmiFramesRoute
   ApiPublicRadarChmiImageRoute: typeof ApiPublicRadarChmiImageRoute
+  ApiPublicRadarIncaFramesRoute: typeof ApiPublicRadarIncaFramesRoute
+  ApiPublicRadarIncaImageRoute: typeof ApiPublicRadarIncaImageRoute
   ApiPublicRadarShmuFramesRoute: typeof ApiPublicRadarShmuFramesRoute
   ApiPublicRadarShmuGridRoute: typeof ApiPublicRadarShmuGridRoute
   ApiPublicRadarShmuImageRoute: typeof ApiPublicRadarShmuImageRoute
@@ -1429,6 +1535,41 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof CzBleskyRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/at/radar': {
+      id: '/at/radar'
+      path: '/at/radar'
+      fullPath: '/at/radar'
+      preLoaderRoute: typeof AtRadarRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/at/predpoved-okresy': {
+      id: '/at/predpoved-okresy'
+      path: '/at/predpoved-okresy'
+      fullPath: '/at/predpoved-okresy'
+      preLoaderRoute: typeof AtPredpovedOkresyRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/at/pocasie': {
+      id: '/at/pocasie'
+      path: '/at/pocasie'
+      fullPath: '/at/pocasie'
+      preLoaderRoute: typeof AtPocasieRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/at/hlasenia': {
+      id: '/at/hlasenia'
+      path: '/at/hlasenia'
+      fullPath: '/at/hlasenia'
+      preLoaderRoute: typeof AtHlaseniaRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/at/blesky': {
+      id: '/at/blesky'
+      path: '/at/blesky'
+      fullPath: '/at/blesky'
+      preLoaderRoute: typeof AtBleskyRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/aktuality/$slug': {
       id: '/aktuality/$slug'
       path: '/$slug'
@@ -1667,6 +1808,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof ApiPublicHooksCzStationsPollRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/api/public/hooks/at-stations-poll': {
+      id: '/api/public/hooks/at-stations-poll'
+      path: '/api/public/hooks/at-stations-poll'
+      fullPath: '/api/public/hooks/at-stations-poll'
+      preLoaderRoute: typeof ApiPublicHooksAtStationsPollRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/_authenticated/admin/predpovede/$id': {
       id: '/_authenticated/admin/predpovede/$id'
       path: '/predpovede/$id'
@@ -1714,6 +1862,20 @@ declare module '@tanstack/react-router' {
       path: '/api/public/radar/shmu/frames'
       fullPath: '/api/public/radar/shmu/frames'
       preLoaderRoute: typeof ApiPublicRadarShmuFramesRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/api/public/radar/inca/image': {
+      id: '/api/public/radar/inca/image'
+      path: '/api/public/radar/inca/image'
+      fullPath: '/api/public/radar/inca/image'
+      preLoaderRoute: typeof ApiPublicRadarIncaImageRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/api/public/radar/inca/frames': {
+      id: '/api/public/radar/inca/frames'
+      path: '/api/public/radar/inca/frames'
+      fullPath: '/api/public/radar/inca/frames'
+      preLoaderRoute: typeof ApiPublicRadarIncaFramesRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/api/public/radar/chmi/image': {
@@ -1891,6 +2053,11 @@ const rootRouteChildren: RootRouteChildren = {
   SitemapDotxmlRoute: SitemapDotxmlRoute,
   VietorRoute: VietorRoute,
   ZrazkyRoute: ZrazkyRoute,
+  AtBleskyRoute: AtBleskyRoute,
+  AtHlaseniaRoute: AtHlaseniaRoute,
+  AtPocasieRoute: AtPocasieRoute,
+  AtPredpovedOkresyRoute: AtPredpovedOkresyRoute,
+  AtRadarRoute: AtRadarRoute,
   CzBleskyRoute: CzBleskyRoute,
   CzHlaseniaRoute: CzHlaseniaRoute,
   CzPocasieRoute: CzPocasieRoute,
@@ -1900,6 +2067,7 @@ const rootRouteChildren: RootRouteChildren = {
   ApiPublicLegacyLoginRoute: ApiPublicLegacyLoginRoute,
   ApiPublicMigrateUsersRoute: ApiPublicMigrateUsersRoute,
   ApiPublicVersionRoute: ApiPublicVersionRoute,
+  ApiPublicHooksAtStationsPollRoute: ApiPublicHooksAtStationsPollRoute,
   ApiPublicHooksCzStationsPollRoute: ApiPublicHooksCzStationsPollRoute,
   ApiPublicHooksDailyMaxFacebookRoute: ApiPublicHooksDailyMaxFacebookRoute,
   ApiPublicHooksHeatPollRoute: ApiPublicHooksHeatPollRoute,
@@ -1919,6 +2087,8 @@ const rootRouteChildren: RootRouteChildren = {
   ApiPublicHooksWindPollRoute: ApiPublicHooksWindPollRoute,
   ApiPublicRadarChmiFramesRoute: ApiPublicRadarChmiFramesRoute,
   ApiPublicRadarChmiImageRoute: ApiPublicRadarChmiImageRoute,
+  ApiPublicRadarIncaFramesRoute: ApiPublicRadarIncaFramesRoute,
+  ApiPublicRadarIncaImageRoute: ApiPublicRadarIncaImageRoute,
   ApiPublicRadarShmuFramesRoute: ApiPublicRadarShmuFramesRoute,
   ApiPublicRadarShmuGridRoute: ApiPublicRadarShmuGridRoute,
   ApiPublicRadarShmuImageRoute: ApiPublicRadarShmuImageRoute,

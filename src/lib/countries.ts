@@ -1,5 +1,5 @@
 /** Podporované krajiny webu. Slovensko je predvolené, Česko pribudlo ako druhé. */
-export type CountryCode = "SK" | "CZ";
+export type CountryCode = "SK" | "CZ" | "AT";
 
 export const DEFAULT_COUNTRY: CountryCode = "SK";
 
@@ -34,12 +34,20 @@ export const COUNTRIES: Record<CountryCode, CountryConfig> = {
     districtLabel: "okres",
     dataSource: "ČHMÚ",
   },
+  AT: {
+    code: "AT",
+    short: "AT",
+    name: "Rakúsko",
+    prefix: "/at",
+    districtLabel: "okres",
+    dataSource: "GeoSphere Austria",
+  },
 };
 
 export const COUNTRY_LIST = Object.values(COUNTRIES);
 
 export function isCountryCode(value: unknown): value is CountryCode {
-  return value === "SK" || value === "CZ";
+  return value === "SK" || value === "CZ" || value === "AT";
 }
 
 export function parseCountry(value: unknown): CountryCode {
@@ -55,5 +63,7 @@ export function countryPath(country: CountryCode, path: string): string {
 
 /** Z aktuálnej cesty zistí, v ktorej krajine používateľ je. */
 export function countryFromPath(pathname: string): CountryCode {
-  return pathname === "/cz" || pathname.startsWith("/cz/") ? "CZ" : "SK";
+  if (pathname === "/cz" || pathname.startsWith("/cz/")) return "CZ";
+  if (pathname === "/at" || pathname.startsWith("/at/")) return "AT";
+  return "SK";
 }
