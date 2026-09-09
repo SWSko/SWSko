@@ -1,3 +1,4 @@
+import { useT } from "@/i18n";
 import { createFileRoute, useLocation } from "@tanstack/react-router";
 import { Suspense } from "react";
 import { lazyRetry } from "@/lib/lazy-retry";
@@ -43,6 +44,7 @@ export const Route = createFileRoute("/at/hlasenia")({
 });
 
 function AtReportsPage() {
+  const { t } = useT();
   usePageView("page", "at-hlasenia");
   const { isAdmin } = useIsStaff();
   const location = useLocation();
@@ -55,9 +57,9 @@ function AtReportsPage() {
           <MapPin className="h-5 w-5" />
         </span>
         <div>
-          <h1 className="text-2xl font-semibold tracking-tight sm:text-3xl">Hlásenia — Rakúsko</h1>
+          <h1 className="text-2xl font-semibold tracking-tight sm:text-3xl">{t("map.page.at.reports.title")}</h1>
           <p className="text-sm text-muted-foreground">
-            Aktuálne hlásenia počasia z Rakúska za posledných 45 minút.
+            {t("map.page.at.reports.intro")}
           </p>
         </div>
       </header>
@@ -92,9 +94,9 @@ function AtReportsPage() {
       <Dialog open={formOpen} onOpenChange={setFormOpen}>
         <DialogContent className="max-h-[90vh] overflow-y-auto sm:max-w-2xl">
           <DialogHeader>
-            <DialogTitle>Pridať hlásenie</DialogTitle>
+            <DialogTitle>{t("map.page.reports.addBtn")}</DialogTitle>
             <DialogDescription>
-              Hlásiť môže ktokoľvek. Ak nie si prihlásený, uveď svoje meno.
+              {t("map.page.reports.formDesc")}
             </DialogDescription>
           </DialogHeader>
           <ReportForm country="AT" onSuccess={() => setFormOpen(false)} />

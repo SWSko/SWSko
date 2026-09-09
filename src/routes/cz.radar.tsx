@@ -1,3 +1,4 @@
+import { useT } from "@/i18n";
 import { createFileRoute, ClientOnly, useLocation } from "@tanstack/react-router";
 import { Suspense } from "react";
 import { lazyRetry } from "@/lib/lazy-retry";
@@ -38,6 +39,7 @@ function LoadingFallback() {
 }
 
 function CzRadarPage() {
+  const { t } = useT();
   usePageView("page", "cz-radar");
   const location = useLocation();
   const shareUrl = `https://swsko.sk${location.pathname}`;
@@ -51,11 +53,9 @@ function CzRadarPage() {
             <RadarIcon className="h-5 w-5" />
           </span>
           <div>
-            <h1 className="text-2xl font-semibold tracking-tight sm:text-3xl">
-              Radar zrážok — Česko
-            </h1>
+            <h1 className="text-2xl font-semibold tracking-tight sm:text-3xl">{t("map.page.cz.radar.title")}</h1>
             <p className="text-sm text-muted-foreground">
-              Živá animácia zrážok nad Českom · dáta{" "}
+              {t("map.page.cz.radar.intro")}{" "}
               <a
                 href="https://opendata.chmi.cz/"
                 target="_blank"

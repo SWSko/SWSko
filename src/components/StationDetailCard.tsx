@@ -4,6 +4,7 @@ import { Suspense, useState } from "react";
 import TempTrend from "@/components/TempTrend";
 import { useStationTrends } from "@/hooks/useStationTrends";
 import type { StationReading } from "@/lib/observations.functions";
+import { useT } from "@/i18n";
 
 const StationHistoryChart = lazyRetry(() => import("@/components/StationHistoryChart"));
 
@@ -30,19 +31,20 @@ export default function StationDetailCard({
   r: StationReading;
   onToggle: () => void;
 }) {
+  const t = useT();
   const [showChart, setShowChart] = useState(false);
   const trends = useStationTrends();
   const trend = trends[r.id];
   const metrics: Array<[string, string]> = [];
-  if (r.humidity != null) metrics.push(["Vlhkosť", `${r.humidity.toFixed(0)} %`]);
+  if (r.humidity != null) metrics.push([t("map.station.humidity"), `${r.humidity.toFixed(0)} %`]);
   if (r.wind != null)
     metrics.push([
-      "Vietor",
+      t("map.station.wind"),
       `${r.wind.toFixed(1)} m/s${r.windDir != null ? ` · ${dirLabel(r.windDir)}` : ""}`,
     ]);
-  if (r.gust != null) metrics.push(["Nárazy", `${r.gust.toFixed(1)} m/s`]);
-  if (r.pressure != null) metrics.push(["Tlak", `${r.pressure.toFixed(0)} hPa`]);
-  if (r.rain != null) metrics.push(["Zrážky", `${r.rain.toFixed(1)} mm`]);
+  if (r.gust != null) metrics.push([t("map.station.gusts"), `${r.gust.toFixed(1)} m/s`]);
+  if (r.pressure != null) metrics.push([t("map.station.pressure"), `${r.pressure.toFixed(0)} hPa`]);
+  if (r.rain != null) metrics.push([t("common.precipitation") if False else "Zrážky", `${r.rain.toFixed(1)} mm`]);
   if (r.sunshine != null)
     metrics.push([
       "Oblačnosť",

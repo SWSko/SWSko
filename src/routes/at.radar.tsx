@@ -1,3 +1,4 @@
+import { useT } from "@/i18n";
 import { createFileRoute, ClientOnly, useLocation } from "@tanstack/react-router";
 import { Suspense } from "react";
 import { lazyRetry } from "@/lib/lazy-retry";
@@ -37,6 +38,7 @@ function LoadingFallback() {
 }
 
 function AtRadarPage() {
+  const { t } = useT();
   usePageView("page", "at-radar");
   const location = useLocation();
   const shareUrl = `https://swsko.sk${location.pathname}`;
@@ -50,11 +52,9 @@ function AtRadarPage() {
             <RadarIcon className="h-5 w-5" />
           </span>
           <div>
-            <h1 className="text-2xl font-semibold tracking-tight sm:text-3xl">
-              Zrážky — Rakúsko
-            </h1>
+            <h1 className="text-2xl font-semibold tracking-tight sm:text-3xl">{t("map.page.at.radar.title")}</h1>
             <p className="text-sm text-muted-foreground">
-              Animácia zrážok nad Rakúskom · dáta{" "}
+              {t("map.page.at.radar.intro")}{" "}
               <a
                 href="https://data.hub.geosphere.at/"
                 target="_blank"
@@ -75,16 +75,16 @@ function AtRadarPage() {
       </ClientOnly>
 
       <div className="mt-4 rounded-xl border border-border bg-card/50 p-4">
-        <p className="text-sm font-semibold">Intenzita zrážok (mm za 15 minút)</p>
+        <p className="text-sm font-semibold">{t("map.page.at.radar.intensity")}</p>
         <ul className="mt-2 grid gap-1.5 text-xs text-muted-foreground sm:grid-cols-2">
           {[
-            ["#2a94d6", "0,2 – 0,5 mm — slabé zrážky"],
-            ["#48c45a", "0,5 – 1 mm — mierny dážď"],
-            ["#f2e23e", "1 – 1,8 mm — výdatný dážď"],
-            ["#f4b028", "1,8 – 3 mm — silný dážď"],
-            ["#f26a20", "3 – 5 mm — prehánka až búrka"],
-            ["#d61e3c", "5 – 8 mm — silná búrka"],
-            ["#a820c8", "nad 8 mm — extrémne zrážky"],
+            ["#2a94d6", "{t("map.page.at.radar.scale.light")}"],
+            ["#48c45a", "{t("map.page.at.radar.scale.moderate")}"],
+            ["#f2e23e", "{t("map.page.at.radar.scale.heavy")}"],
+            ["#f4b028", "{t("map.page.at.radar.scale.intense")}"],
+            ["#f26a20", "{t("map.page.at.radar.scale.shower")}"],
+            ["#d61e3c", "{t("map.page.at.radar.scale.storm")}"],
+            ["#a820c8", "{t("map.page.at.radar.scale.extreme")}"],
           ].map(([color, label]) => (
             <li key={label} className="flex items-center gap-2">
               <span
@@ -98,7 +98,7 @@ function AtRadarPage() {
       </div>
 
       <p className="mt-4 text-xs text-muted-foreground">
-        Rakúsko nemá verejný radarový kompozit, preto zobrazujeme analyzované zrážky INCA v rozlíšení 1 km s krokom 15 minút. Obnova každých 10 minút, dáta majú orientačný charakter.
+        {t("map.page.at.radar.note")}
       </p>
 
       <ShareButtons
