@@ -29,6 +29,7 @@ function blitzDecode(b: string): string {
 }
 
 // Approximate bounding box for Slovakia + okolie
+export const CZ_LIGHTNING_BBOX = { minLat: 48.2, maxLat: 51.3, minLon: 11.8, maxLon: 19.2 };
 export const LIGHTNING_BBOX = { minLat: 47.4, maxLat: 49.8, minLon: 16.5, maxLon: 22.8 };
 export const STRIKE_TTL_MS = 15 * 60 * 1000;
 
@@ -39,6 +40,8 @@ export function useLightning(
   resolveOkres?: (lat: number, lon: number) => string | null,
   /** doplnkový filter – necháme len výboje nad SR (alebo tesne pri hranici) */
   accept?: (lat: number, lon: number) => boolean,
+  /** vlastný rámec oblasti (predvolene Slovensko a okolie) */
+  bbox: { minLat: number; maxLat: number; minLon: number; maxLon: number } = LIGHTNING_BBOX,
 ): Strike[] {
   const [strikes, setStrikes] = useState<Strike[]>([]);
   const wsRef = useRef<WebSocket | null>(null);
@@ -47,6 +50,8 @@ export function useLightning(
   resolveRef.current = resolveOkres;
   const acceptRef = useRef(accept);
   acceptRef.current = accept;
+  const boxRef = useRef(bbox);
+  boxRef.current = bbox;
 
   // history from the server so a page refresh does not start from an empty map
   useEffect(() => {
@@ -126,8 +131,8 @@ export function useLightning(
           const decoded = blitzDecode(typeof ev.data === "string" ? ev.data : "");
           const obj = JSON.parse(decoded) as { lat?: number; lon?: number; time?: number };
           if (typeof obj.lat !== "number" || typeof obj.lon !== "number") return;
-          if (obj.lat < LIGHTNING_BBOX.minLat || obj.lat > LIGHTNING_BBOX.maxLat) return;
-          if (obj.lon < LIGHTNING_BBOX.minLon || obj.lon > LIGHTNING_BBOX.maxLon) return;
+          if (obj.lat < boxRef.current.minLat || obj.lat > boxRef.current.maxLat) return;
+          if (obj.lon < boxRef.current.minLon || obj.lon > boxRef.current.maxLon) return;
           if (acceptRef.current && !acceptRef.current(obj.lat, obj.lon)) return;
           const t = obj.time ? Math.floor(obj.time / 1_000_000) : Date.now();
           const id = strikeKey(t, obj.lat, obj.lon);
