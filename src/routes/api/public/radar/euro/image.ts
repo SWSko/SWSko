@@ -10,6 +10,11 @@ const BLANK_PNG = Uint8Array.from(
   (c) => c.charCodeAt(0),
 );
 
+/** Hlavičky HTTP zvládnu len ASCII, preto z názvov zdrojov odstránime diakritiku. */
+function ascii(value: string | undefined): string {
+  return (value ?? "").normalize("NFD").replace(/[\u0300-\u036f]/g, "").replace(/[^\x20-\x7e]/g, "");
+}
+
 /** PNG prekryv jednej snímky mozaiky strednej Európy. */
 export const Route = createFileRoute("/api/public/radar/euro/image")({
   server: {
@@ -52,8 +57,8 @@ export const Route = createFileRoute("/api/public/radar/euro/image")({
                 ? "public, max-age=21600, immutable"
                 : "public, max-age=180, stale-while-revalidate=600",
               "x-radar-time": meta["time"] ?? "",
-              "x-radar-sources": meta["sources"] ?? "",
-              "x-radar-missing": meta["missing"] ?? "",
+              "x-radar-sources": ascii(meta["sources"]),
+              "x-radar-missing": ascii(meta["missing"]),
             },
           });
         } catch (e) {
