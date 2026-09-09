@@ -52,7 +52,6 @@ export const MAP_BAR_PATHS = MAP_BAR_LINKS.map((m) => m.to);
 export const NAV: NavEntry[] = [
   { kind: "link", to: "/", label: "Domov" },
   { kind: "link", to: "/sk-a-okolie", label: "Počasie SK a okolie", shortLabel: "SK a okolie" },
-  { kind: "link", to: "/radar-europa", label: "Radar Európa", shortLabel: "Radar EU" },
 
 
   {
