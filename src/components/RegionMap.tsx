@@ -18,6 +18,8 @@ import { INCA_BOUNDS } from "@/lib/at-radar-bounds";
 import { WIND_LEVELS } from "@/lib/wind-constants";
 import { styleForJav } from "@/lib/jav-style";
 import type { StationReading } from "@/lib/station-types";
+import RegionImageExport from "@/components/RegionImageExport";
+
 
 type LayerKey = "radar" | "blesky" | "vietor" | "hlasenia" | "teploty";
 
