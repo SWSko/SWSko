@@ -69,6 +69,8 @@ function CzReportsPage() {
         <CzReportsMap />
       </Suspense>
 
+      <CountryReportsList country="CZ" />
+
       <button
         type="button"
         onClick={() => setFormOpen(true)}

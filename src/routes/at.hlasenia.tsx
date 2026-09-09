@@ -69,6 +69,8 @@ function AtReportsPage() {
         <AtReportsMap />
       </Suspense>
 
+      <CountryReportsList country="AT" />
+
       <button
         type="button"
         onClick={() => setFormOpen(true)}
