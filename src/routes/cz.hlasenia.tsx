@@ -1,3 +1,4 @@
+import { useT } from "@/i18n";
 import { createFileRoute, useLocation } from "@tanstack/react-router";
 import { Suspense } from "react";
 import { lazyRetry } from "@/lib/lazy-retry";
@@ -43,6 +44,7 @@ export const Route = createFileRoute("/cz/hlasenia")({
 });
 
 function CzReportsPage() {
+  const { t } = useT();
   usePageView("page", "cz-hlasenia");
   const { isAdmin } = useIsStaff();
   const location = useLocation();
@@ -55,9 +57,9 @@ function CzReportsPage() {
           <MapPin className="h-5 w-5" />
         </span>
         <div>
-          <h1 className="text-2xl font-semibold tracking-tight sm:text-3xl">Hlásenia — Česko</h1>
+          <h1 className="text-2xl font-semibold tracking-tight sm:text-3xl">{t("map.page.cz.reports.title")}</h1>
           <p className="text-sm text-muted-foreground">
-            Aktuálne hlásenia počasia z Česka za posledných 45 minút.
+            {t("map.page.cz.reports.intro")}
           </p>
         </div>
       </header>
@@ -83,7 +85,7 @@ function CzReportsPage() {
       <button
         type="button"
         onClick={() => setFormOpen(true)}
-        aria-label="Pridať hlásenie"
+        aria-label={t("map.page.reports.addBtn")}
         className="fixed bottom-6 left-1/2 z-40 -translate-x-1/2 inline-flex h-14 w-14 items-center justify-center rounded-full bg-gradient-primary text-primary-foreground shadow-glow transition hover:scale-105 active:scale-95 sm:left-auto sm:right-6 sm:translate-x-0 sm:h-16 sm:w-16"
       >
         <Plus className="h-7 w-7" />
@@ -92,9 +94,9 @@ function CzReportsPage() {
       <Dialog open={formOpen} onOpenChange={setFormOpen}>
         <DialogContent className="max-h-[90vh] overflow-y-auto sm:max-w-2xl">
           <DialogHeader>
-            <DialogTitle>Pridať hlásenie</DialogTitle>
+            <DialogTitle>{t("map.page.reports.addBtn")}</DialogTitle>
             <DialogDescription>
-              Hlásiť môže ktokoľvek. Ak nie si prihlásený, uveď svoje meno.
+              {t("map.page.reports.formDesc")}
             </DialogDescription>
           </DialogHeader>
           <ReportForm country="CZ" onSuccess={() => setFormOpen(false)} />
@@ -103,7 +105,7 @@ function CzReportsPage() {
 
       <ShareButtons
         url={`https://swsko.sk${location.pathname}`}
-        title="Hlásenia počasia v Česku — SWS"
+        title={t("map.page.cz.reports.title") + " — SWS"}
         variant="compact"
         className="mt-4 justify-start"
       />

@@ -1,3 +1,4 @@
+import { useT } from "@/i18n";
 import { createFileRoute, useLocation } from "@tanstack/react-router";
 import { Suspense } from "react";
 import { lazyRetry } from "@/lib/lazy-retry";
@@ -33,6 +34,7 @@ export const Route = createFileRoute("/at/zrazky")({
 });
 
 function AtPrecipPage() {
+  const { t } = useT();
   usePageView("page", "at-zrazky");
   const location = useLocation();
   return (
@@ -43,11 +45,9 @@ function AtPrecipPage() {
           <CloudRain className="h-5 w-5" />
         </span>
         <div>
-          <h1 className="text-2xl font-semibold tracking-tight sm:text-3xl">
-            Mapa zrážok — Rakúsko
-          </h1>
+          <h1 className="text-2xl font-semibold tracking-tight sm:text-3xl">{t("map.page.at.precip.title")}</h1>
           <p className="text-sm text-muted-foreground">
-            Kde práve prší — radarové dáta premietnuté do mapy rakúskych okresov.
+            {t("map.page.at.precip.intro")}
           </p>
         </div>
       </header>
@@ -64,7 +64,7 @@ function AtPrecipPage() {
 
       <ShareButtons
         url={`https://swsko.sk${location.pathname}`}
-        title="Mapa zrážok v Rakúsku — SWS"
+        title={t("map.page.at.precip.title") + " — SWS"}
         variant="compact"
         className="mt-4 justify-start"
       />

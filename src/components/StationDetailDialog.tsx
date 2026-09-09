@@ -12,6 +12,7 @@ import StationRecords from "@/components/StationRecords";
 import TempTrend from "@/components/TempTrend";
 import { useStationTrends } from "@/hooks/useStationTrends";
 import type { StationReading } from "@/lib/station-types";
+import { useT } from "@/i18n";
 
 const StationHistoryChart = lazyRetry(() => import("@/components/StationHistoryChart"));
 
@@ -44,28 +45,29 @@ export default function StationDetailDialog({
   isFavorite: boolean;
   onToggleFavorite: () => void;
 }) {
+  const t = useT();
   const trends = useStationTrends();
   if (!reading) return null;
   const r = reading;
   const trend = trends[r.id];
 
-  const metrics: Array<[string, string]> = [["Teplota", `${r.temp.toFixed(1)} °C`]];
-  if (r.humidity != null) metrics.push(["Vlhkosť", `${r.humidity.toFixed(0)} %`]);
+  const metrics: Array<[string, string]> = [[t("map.station.temp"), `${r.temp.toFixed(1)} °C`]];
+  if (r.humidity != null) metrics.push([t("map.station.humidity"), `${r.humidity.toFixed(0)} %`]);
   if (r.wind != null)
     metrics.push([
-      "Vietor",
+      t("map.station.wind"),
       `${r.wind.toFixed(1)} m/s${r.windDir != null ? ` · ${dirLabel(r.windDir)}` : ""}`,
     ]);
-  if (r.gust != null) metrics.push(["Nárazy", `${r.gust.toFixed(1)} m/s`]);
-  if (r.pressure != null) metrics.push(["Tlak", `${r.pressure.toFixed(0)} hPa`]);
-  if (r.rain != null) metrics.push(["Zrážky", `${r.rain.toFixed(1)} mm`]);
+  if (r.gust != null) metrics.push([t("map.station.gusts"), `${r.gust.toFixed(1)} m/s`]);
+  if (r.pressure != null) metrics.push([t("map.station.pressure"), `${r.pressure.toFixed(0)} hPa`]);
+  if (r.rain != null) metrics.push([t("map.layer.precip"), `${r.rain.toFixed(1)} mm`]);
   if (r.sunshine != null)
     metrics.push([
-      "Oblačnosť",
-      r.sunshine >= 30 ? "jasno" : r.sunshine > 0 ? "polojasno" : "oblačno",
+      t("map.clouds"),
+      r.sunshine >= 30 ? t("map.station.clear") : r.sunshine > 0 ? t("map.station.partlyCloudy") : t("map.station.cloudy"),
     ]);
-  if (r.snow != null) metrics.push(["Sneh", `${r.snow.toFixed(0)} cm`]);
-  if (r.alt != null) metrics.push(["Nadm. výška", `${r.alt.toFixed(0)} m`]);
+  if (r.snow != null) metrics.push([t("map.station.snow"), `${r.snow.toFixed(0)} cm`]);
+  if (r.alt != null) metrics.push([t("map.station.altitude"), `${r.alt.toFixed(0)} m`]);
 
   const time = new Intl.DateTimeFormat("sk-SK", {
     day: "numeric",
@@ -84,7 +86,7 @@ export default function StationDetailDialog({
             <button
               type="button"
               onClick={onToggleFavorite}
-              aria-label={isFavorite ? "Odstrániť z obľúbených" : "Pridať medzi obľúbené"}
+              aria-label={isFavorite ? t("map.station.removeFavoriteShort") : t("map.station.addFavoriteShort")}
               aria-pressed={isFavorite}
               className={
                 isFavorite ? "text-amber-400" : "text-muted-foreground hover:text-amber-400"
@@ -94,13 +96,13 @@ export default function StationDetailDialog({
             </button>
           </DialogTitle>
           <DialogDescription className="text-left">
-            {r.source} · meranie {time}
+            {r.source} · {t("map.station.measuredAt", { time })}
           </DialogDescription>
         </DialogHeader>
 
         <section>
           <div className="mb-2 flex flex-wrap items-center justify-between gap-2">
-            <h3 className="text-sm font-semibold">Aktuálne hodnoty</h3>
+            <h3 className="text-sm font-semibold">{t("map.station.currentValues")}</h3>
             <TempTrend delta={trend} withLabel />
           </div>
           <div className="grid grid-cols-2 gap-2 sm:grid-cols-3">
@@ -111,14 +113,14 @@ export default function StationDetailDialog({
         </section>
 
         <section>
-          <h3 className="mb-2 text-sm font-semibold">Priebeh za 24 hodín</h3>
+          <h3 className="mb-2 text-sm font-semibold">{t("map.station.chart24h")}</h3>
           <Suspense fallback={<div className="h-40 animate-pulse rounded-md bg-background/50" />}>
             <StationHistoryChart stationId={r.id} />
           </Suspense>
         </section>
 
         <section>
-          <h3 className="mb-2 text-sm font-semibold">Rekordy</h3>
+          <h3 className="mb-2 text-sm font-semibold">{t("map.station.records")}</h3>
           <StationRecords stationId={r.id} />
         </section>
       </DialogContent>

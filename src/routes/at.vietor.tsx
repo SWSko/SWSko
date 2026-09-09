@@ -1,3 +1,4 @@
+import { useT } from "@/i18n";
 import { createFileRoute, useLocation } from "@tanstack/react-router";
 import { Suspense } from "react";
 import { lazyRetry } from "@/lib/lazy-retry";
@@ -32,6 +33,7 @@ export const Route = createFileRoute("/at/vietor")({
 });
 
 function AtWindPage() {
+  const { t } = useT();
   usePageView("page", "at-vietor");
   const { isAdmin } = useIsStaff();
   const location = useLocation();
@@ -43,9 +45,9 @@ function AtWindPage() {
           <Wind className="h-5 w-5" />
         </span>
         <div>
-          <h1 className="text-2xl font-semibold tracking-tight sm:text-3xl">Mapa vetra — Rakúsko</h1>
+          <h1 className="text-2xl font-semibold tracking-tight sm:text-3xl">{t("map.page.at.wind.title")}</h1>
           <p className="text-sm text-muted-foreground">
-            Nárazy vetra namerané stanicami GeoSphere, obnova každých 30 minút.
+            {t("map.page.at.wind.intro")}
           </p>
         </div>
       </header>
@@ -68,7 +70,7 @@ function AtWindPage() {
 
       <ShareButtons
         url={`https://swsko.sk${location.pathname}`}
-        title="Mapa vetra v Rakúsku — SWS"
+        title={t("map.page.at.wind.title") + " — SWS"}
         variant="compact"
         className="mt-4 justify-start"
       />

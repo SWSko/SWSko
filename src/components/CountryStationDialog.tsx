@@ -10,6 +10,7 @@ import {
 } from "@/components/ui/dialog";
 import { getStationDailyLog } from "@/lib/station-history.functions";
 import type { StationReading } from "@/lib/station-types";
+import { useT } from "@/i18n";
 
 const StationHistoryChart = lazyRetry(() => import("@/components/StationHistoryChart"));
 
@@ -44,6 +45,7 @@ export default function CountryStationDialog({
   open: boolean;
   onOpenChange: (open: boolean) => void;
 }) {
+  const t = useT();
   const s = station;
   const { data: daily, isLoading: dailyLoading } = useQuery({
     queryKey: ["country-station-daily", country, s?.id],
@@ -55,18 +57,18 @@ export default function CountryStationDialog({
 
   if (!s) return null;
 
-  const metrics: Array<[string, string]> = [["Teplota", `${s.temp.toFixed(1)} °C`]];
-  if (s.humidity != null) metrics.push(["Vlhkosť", `${s.humidity.toFixed(0)} %`]);
+  const metrics: Array<[string, string]> = [[t("map.station.temp"), `${s.temp.toFixed(1)} °C`]];
+  if (s.humidity != null) metrics.push([t("map.station.humidity"), `${s.humidity.toFixed(0)} %`]);
   if (s.wind != null)
     metrics.push([
-      "Vietor",
+      t("map.station.wind"),
       `${s.wind.toFixed(1)} m/s${s.windDir != null ? ` · ${dirLabel(s.windDir)}` : ""}`,
     ]);
   if (s.gust != null)
-    metrics.push(["Nárazy", `${s.gust.toFixed(1)} m/s (${Math.round(s.gust * 3.6)} km/h)`]);
-  if (s.pressure != null) metrics.push(["Tlak", `${s.pressure.toFixed(0)} hPa`]);
-  if (s.rain != null) metrics.push(["Zrážky", `${s.rain.toFixed(1)} mm`]);
-  if (s.alt != null) metrics.push(["Nadm. výška", `${s.alt.toFixed(0)} m`]);
+    metrics.push([t("map.station.gusts"), `${s.gust.toFixed(1)} m/s (${Math.round(s.gust * 3.6)} km/h)`]);
+  if (s.pressure != null) metrics.push([t("map.station.pressure"), `${s.pressure.toFixed(0)} hPa`]);
+  if (s.rain != null) metrics.push([t("map.layer.precip"), `${s.rain.toFixed(1)} mm`]);
+  if (s.alt != null) metrics.push([t("map.station.altitude"), `${s.alt.toFixed(0)} m`]);
 
   const time = new Intl.DateTimeFormat("sk-SK", {
     day: "numeric",
@@ -88,12 +90,12 @@ export default function CountryStationDialog({
           <DialogTitle className="break-words pr-8 text-left">{s.name}</DialogTitle>
           <DialogDescription className="text-left">
             {s.source}
-            {s.okres ? ` · okres ${s.okres}` : ""} · meranie {time}
+            {s.okres ? ` · ${t("map.district")} ${s.okres}` : ""} · {t("map.station.measuredAt", { time })}
           </DialogDescription>
         </DialogHeader>
 
         <section>
-          <h3 className="mb-2 text-sm font-semibold">Aktuálne hodnoty</h3>
+          <h3 className="mb-2 text-sm font-semibold">{t("map.station.currentValues")}</h3>
           <div className="grid grid-cols-2 gap-2 sm:grid-cols-3">
             {metrics.map(([l, v]) => (
               <Metric key={l} label={l} value={v} />
@@ -102,32 +104,32 @@ export default function CountryStationDialog({
         </section>
 
         <section>
-          <h3 className="mb-2 text-sm font-semibold">Priebeh za 24 hodín</h3>
+          <h3 className="mb-2 text-sm font-semibold">{t("map.station.chart24h")}</h3>
           <Suspense fallback={<div className="h-40 animate-pulse rounded-md bg-background/50" />}>
             <StationHistoryChart stationId={s.id} country={country} timeZone={timeZone} />
           </Suspense>
           <p className="mt-1 text-[11px] text-muted-foreground">
-            Merania sa ukladajú každých 30 minút, graf má preto menej bodov ako slovenský.
+            {t("map.station.measurementNote30")}
           </p>
         </section>
 
         <section>
-          <h3 className="mb-2 text-sm font-semibold">Denné záznamy (7 dní)</h3>
+          <h3 className="mb-2 text-sm font-semibold">{t("map.station.dailyRecords7")}</h3>
           {dailyLoading ? (
             <div className="h-24 animate-pulse rounded-md bg-background/50" />
           ) : !daily || daily.length === 0 ? (
             <p className="text-xs text-muted-foreground">
-              História sa práve zbiera — záznamy pribudnú v najbližších dňoch.
+              {t("map.station.historyCollecting")}
             </p>
           ) : (
             <div className="overflow-x-auto rounded-md border border-border">
               <table className="w-full text-sm">
                 <thead>
                   <tr className="border-b border-border text-left text-[11px] uppercase tracking-wide text-muted-foreground">
-                    <th className="px-3 py-2">Deň</th>
-                    <th className="px-3 py-2">Min.</th>
-                    <th className="px-3 py-2">Max.</th>
-                    <th className="px-3 py-2">Náraz</th>
+                    <th className="px-3 py-2">{t("map.station.day")}</th>
+                    <th className="px-3 py-2">{t("map.station.min")}</th>
+                    <th className="px-3 py-2">{t("map.station.max")}</th>
+                    <th className="px-3 py-2">{t("map.station.gust")}</th>
                   </tr>
                 </thead>
                 <tbody>

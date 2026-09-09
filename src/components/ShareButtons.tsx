@@ -2,6 +2,7 @@ import { useEffect, useState } from "react";
 import { Button } from "@/components/ui/button";
 import { Mail, Link2, Share2 } from "lucide-react";
 import { toast } from "sonner";
+import { useT } from "@/i18n";
 
 /** Znovupoužiteľný panel na zdieľanie cez sociálne siete, e-mail alebo kopírovanie odkazu. */
 export default function ShareButtons({
@@ -19,6 +20,7 @@ export default function ShareButtons({
   showLabel?: boolean;
   className?: string;
 }) {
+  const t = useT();
   const [canShare, setCanShare] = useState(false);
 
   useEffect(() => {
@@ -63,9 +65,9 @@ export default function ShareButtons({
   async function copyLink() {
     try {
       await navigator.clipboard.writeText(url);
-      toast.success("Odkaz bol skopírovaný do schránky.");
+      toast.success(t("report.share.copied"));
     } catch {
-      toast.error("Kopírovanie zlyhalo.");
+      toast.error(t("report.share.copyFailed"));
     }
   }
 
@@ -76,7 +78,7 @@ export default function ShareButtons({
     } catch (err) {
       // Užívateľ zrušil zdieľanie — netreba hlásiť chybu.
       if (err instanceof Error && err.name === "AbortError") return;
-      toast.error("Zdieľanie zlyhalo.");
+      toast.error(t("report.share.shareFailed"));
     }
   }
 
@@ -90,7 +92,7 @@ export default function ShareButtons({
   return (
     <div className={`${baseWrap} ${className ?? ""}`}>
       {showLabel && !isInline && (
-        <span className="text-sm text-muted-foreground">{isCompact ? "" : "Zdieľať:"}</span>
+        <span className="text-sm text-muted-foreground">{isCompact ? "" : t("report.share.label")}</span>
       )}
 
       {canShare && (
@@ -98,12 +100,12 @@ export default function ShareButtons({
           type="button"
           variant="outline"
           size="icon"
-          title="Zdieľať"
+          title={t("report.share.share")}
           onClick={handleNativeShare}
           className="border-border/60 bg-card/60 hover:bg-primary/15 hover:text-primary"
         >
           <Share2 className="h-4 w-4" />
-          <span className="sr-only">Zdieľať</span>
+          <span className="sr-only">{t("report.share.share")}</span>
         </Button>
       )}
 
@@ -117,7 +119,7 @@ export default function ShareButtons({
           title={label}
           className={`border-border/60 bg-card/60 ${color} ${isCompact ? "h-8 w-8" : ""}`}
         >
-          <a href={href} target="_blank" rel="noopener noreferrer" aria-label={`Zdieľať na ${label}`}>
+          <a href={href} target="_blank" rel="noopener noreferrer" aria-label={t("report.share.shareOn", { name: label })}>
             <Icon className="h-4 w-4" />
             <span className="sr-only">{label}</span>
           </a>
@@ -128,12 +130,12 @@ export default function ShareButtons({
         type="button"
         variant="outline"
         size="icon"
-        title="Kopírovať odkaz"
+        title={t("report.share.copyLink")}
         onClick={copyLink}
         className={`border-border/60 bg-card/60 hover:bg-primary/15 hover:text-primary ${isCompact ? "h-8 w-8" : ""}`}
       >
         <Link2 className="h-4 w-4" />
-        <span className="sr-only">Kopírovať odkaz</span>
+        <span className="sr-only">{t("report.share.copyLink")}</span>
       </Button>
     </div>
   );

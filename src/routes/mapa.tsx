@@ -1,3 +1,4 @@
+import { useT } from "@/i18n";
 import { createFileRoute, ClientOnly } from "@tanstack/react-router";
 import MapConsole from "@/components/mapa/MapConsole";
 import StaleDataNotice from "@/components/StaleDataNotice";
@@ -24,9 +25,10 @@ export const Route = createFileRoute("/mapa")({
 });
 
 function MapaPage() {
+  const { t } = useT();
   return (
     <>
-      <h1 className="sr-only">Mapová konzola počasia na Slovensku</h1>
+      <h1 className="sr-only">{t("map.page.console.title")}</h1>
       <ClientOnly fallback={null}>
         <StaleDataNotice />
       </ClientOnly>

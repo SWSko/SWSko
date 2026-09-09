@@ -1,3 +1,4 @@
+import { useT } from "@/i18n";
 import { createFileRoute, useLocation } from "@tanstack/react-router";
 import { Suspense } from "react";
 import { lazyRetry } from "@/lib/lazy-retry";
@@ -33,6 +34,7 @@ export const Route = createFileRoute("/zrazky")({
 });
 
 function PrecipPage() {
+  const { t } = useT();
   usePageView("page", "zrazky");
   const location = useLocation();
   const shareUrl = `https://swsko.sk${location.pathname}`;
@@ -45,9 +47,9 @@ function PrecipPage() {
             <CloudRain className="h-5 w-5" />
           </span>
           <div>
-            <h1 className="text-2xl font-semibold tracking-tight sm:text-3xl">Mapa zrážok</h1>
+            <h1 className="text-2xl font-semibold tracking-tight sm:text-3xl">{t("map.page.precip.title")}</h1>
             <p className="text-sm text-muted-foreground">
-              Kde práve prší — radarové dáta premietnuté do mapy okresov.
+              {t("map.page.precip.intro")}
             </p>
           </div>
         </div>
@@ -64,14 +66,12 @@ function PrecipPage() {
       </Suspense>
 
       <p className="mt-4 text-xs text-muted-foreground">
-        Zafarbené sú len oblasti, kde radar zaznamenal zrážky — nie celé okresy. Intenzita vychádza
-        z radarovej odrazivosti (dBZ) rádiolokátorov SHMÚ (pri výpadku sa použije RainViewer) a má
-        orientačný charakter. Snímok sa obnovuje približne každých 5 minút.
+        {t("map.page.precip.note")}
       </p>
 
       <ShareButtons
         url={shareUrl}
-        title="Mapa zrážok — Severe Weather Slovakia"
+        title={t("map.page.precip.title") + " — Severe Weather Slovakia"}
         variant="compact"
         className="mt-4 justify-start"
       />

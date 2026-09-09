@@ -1,4 +1,6 @@
 import { useEffect, useMemo, useState } from "react";
+import type { TranslationKey } from "@/i18n/dictionaries";
+type TFn = (k: TranslationKey, vars?: Record<string, string | number>) => string;
 import { MapContainer, GeoJSON, Marker, Circle, useMap, useMapEvents } from "react-leaflet";
 import L from "leaflet";
 import "leaflet/dist/leaflet.css";
@@ -30,7 +32,7 @@ function normalize(s: string): string {
     .trim();
 }
 
-function hlaseniaWord(n: number, t: (k: string, vars?: Record<string, string | number>) => string): string {
+function hlaseniaWord(n: number, t: TFn): string {
   if (n === 1) return t("map.reports.wordSingular");
   if (n >= 2 && n <= 4) return t("map.reports.wordFew");
   return t("map.reports.wordMany");

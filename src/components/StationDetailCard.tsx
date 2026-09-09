@@ -4,6 +4,7 @@ import { Suspense, useState } from "react";
 import TempTrend from "@/components/TempTrend";
 import { useStationTrends } from "@/hooks/useStationTrends";
 import type { StationReading } from "@/lib/observations.functions";
+import { useT } from "@/i18n";
 
 const StationHistoryChart = lazyRetry(() => import("@/components/StationHistoryChart"));
 
@@ -30,25 +31,26 @@ export default function StationDetailCard({
   r: StationReading;
   onToggle: () => void;
 }) {
+  const t = useT();
   const [showChart, setShowChart] = useState(false);
   const trends = useStationTrends();
   const trend = trends[r.id];
   const metrics: Array<[string, string]> = [];
-  if (r.humidity != null) metrics.push(["Vlhkosť", `${r.humidity.toFixed(0)} %`]);
+  if (r.humidity != null) metrics.push([t("map.station.humidity"), `${r.humidity.toFixed(0)} %`]);
   if (r.wind != null)
     metrics.push([
-      "Vietor",
+      t("map.station.wind"),
       `${r.wind.toFixed(1)} m/s${r.windDir != null ? ` · ${dirLabel(r.windDir)}` : ""}`,
     ]);
-  if (r.gust != null) metrics.push(["Nárazy", `${r.gust.toFixed(1)} m/s`]);
-  if (r.pressure != null) metrics.push(["Tlak", `${r.pressure.toFixed(0)} hPa`]);
-  if (r.rain != null) metrics.push(["Zrážky", `${r.rain.toFixed(1)} mm`]);
+  if (r.gust != null) metrics.push([t("map.station.gusts"), `${r.gust.toFixed(1)} m/s`]);
+  if (r.pressure != null) metrics.push([t("map.station.pressure"), `${r.pressure.toFixed(0)} hPa`]);
+  if (r.rain != null) metrics.push([t("map.layer.precip"), `${r.rain.toFixed(1)} mm`]);
   if (r.sunshine != null)
     metrics.push([
-      "Oblačnosť",
-      r.sunshine >= 30 ? "jasno" : r.sunshine > 0 ? "polojasno" : "oblačno",
+      t("map.clouds"),
+      r.sunshine >= 30 ? t("map.station.clear") : r.sunshine > 0 ? t("map.station.partlyCloudy") : t("map.station.cloudy"),
     ]);
-  if (r.snow != null) metrics.push(["Sneh", `${r.snow.toFixed(0)} cm`]);
+  if (r.snow != null) metrics.push([t("map.station.snow"), `${r.snow.toFixed(0)} cm`]);
 
   return (
     <article className="rounded-lg border border-border bg-background/40 p-3">
@@ -63,7 +65,7 @@ export default function StationDetailCard({
           <button
             type="button"
             onClick={onToggle}
-            aria-label={`Odstrániť ${r.name} z obľúbených`}
+            aria-label={t("map.station.removeFavorite", { name: r.name })}
             className="text-amber-400 hover:text-amber-300"
           >
             <Star className="h-4 w-4 fill-current" />
@@ -77,7 +79,7 @@ export default function StationDetailCard({
           ))}
         </div>
       ) : (
-        <p className="text-xs text-muted-foreground">Ďalšie veličiny nie sú dostupné.</p>
+        <p className="text-xs text-muted-foreground">{t("map.station.noOtherMetrics")}</p>
       )}
 
       <button
@@ -86,7 +88,7 @@ export default function StationDetailCard({
         className="mt-2 text-xs font-medium text-primary hover:underline"
         aria-expanded={showChart}
       >
-        {showChart ? "Skryť priebeh za 24 h" : "Zobraziť priebeh za 24 h"}
+        {showChart ? t("map.station.hideChart") : t("map.station.showChart")}
       </button>
       {showChart && (
         <div className="mt-2">

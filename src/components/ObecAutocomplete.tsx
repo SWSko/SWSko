@@ -1,5 +1,6 @@
 import { useEffect, useMemo, useRef, useState } from "react";
 import { Input } from "@/components/ui/input";
+import { useT } from "@/i18n";
 
 type Obec = { n: string; o: string; lat: number; lon: number };
 
@@ -54,6 +55,7 @@ export default function ObecAutocomplete({
   const [open, setOpen] = useState(false);
   const [active, setActive] = useState(0);
   const wrapRef = useRef<HTMLDivElement>(null);
+  const t = useT();
 
   useEffect(() => {
     if (country !== "SK") return;
@@ -174,7 +176,7 @@ export default function ObecAutocomplete({
               }`}
             >
               <span className="font-medium">{s.n}</span>
-              <span className="text-xs text-muted-foreground">{s.o ? `okres ${s.o}` : ""}</span>
+              <span className="text-xs text-muted-foreground">{s.o ? `${t("map.district")} ${s.o}` : ""}</span>
             </li>
           ))}
         </ul>

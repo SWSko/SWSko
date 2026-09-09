@@ -1,3 +1,4 @@
+import { useT } from "@/i18n";
 import { createFileRoute, useLocation } from "@tanstack/react-router";
 import { Suspense } from "react";
 import { lazyRetry } from "@/lib/lazy-retry";
@@ -33,6 +34,7 @@ export const Route = createFileRoute("/vietor")({
 });
 
 function WindPage() {
+  const { t } = useT();
   usePageView("page", "vietor");
   const location = useLocation();
   const shareUrl = `https://swsko.sk${location.pathname}`;
@@ -45,9 +47,9 @@ function WindPage() {
             <Wind className="h-5 w-5" />
           </span>
           <div>
-            <h1 className="text-2xl font-semibold tracking-tight sm:text-3xl">Mapa vetra</h1>
+            <h1 className="text-2xl font-semibold tracking-tight sm:text-3xl">{t("map.page.wind.title")}</h1>
             <p className="text-sm text-muted-foreground">
-              Nárazy vetra namerané stanicami SHMÚ za poslednú hodinu.
+              {t("map.page.wind.intro")}
             </p>
           </div>
         </div>
@@ -64,14 +66,12 @@ function WindPage() {
       </Suspense>
 
       <p className="mt-4 text-xs text-muted-foreground">
-        Pri náraze nad 54 km/h vzniká hlásenie „Silný vietor“, nad 72 km/h aj flash správa a
-        upozornenie pre používateľov s daným okresom v profile, nad 90 km/h má správa najvyššiu
-        závažnosť. Dáta poskytuje SHMÚ open data a majú orientačný charakter.
+        {t("map.page.wind.note")}
       </p>
 
       <ShareButtons
         url={shareUrl}
-        title="Mapa vetra — Severe Weather Slovakia"
+        title={t("map.page.wind.title") + " — Severe Weather Slovakia"}
         variant="compact"
         className="mt-4 justify-start"
       />

@@ -1,6 +1,7 @@
 import { createFileRoute, Link, notFound } from "@tanstack/react-router";
 import { ArrowRight } from "lucide-react";
 import KidsQuiz from "@/components/kids/KidsQuiz";
+import { useT } from "@/i18n";
 import { KIDS_TOPICS, getTopic } from "@/lib/kids-content";
 import { getQuiz } from "@/lib/kids-quiz";
 
@@ -31,18 +32,24 @@ export const Route = createFileRoute("/deti/$tema/kviz")({
       links: [{ rel: "canonical", href: url }],
     };
   },
-  notFoundComponent: () => (
-    <main className="mx-auto max-w-3xl px-4 py-16 text-center">
-      <h1 className="text-2xl font-bold text-foreground">Takú tému tu nemáme</h1>
-      <Link to="/deti" className="mt-4 inline-block text-primary underline">
-        Späť na Počasie pre deti
-      </Link>
-    </main>
-  ),
+  notFoundComponent: TopicQuizNotFound,
   component: TopicQuizPage,
 });
 
+function TopicQuizNotFound() {
+  const t = useT();
+  return (
+    <main className="mx-auto max-w-3xl px-4 py-16 text-center">
+      <h1 className="text-2xl font-bold text-foreground">{t("kids.topicNotFoundTitle")}</h1>
+      <Link to="/deti" className="mt-4 inline-block text-primary underline">
+        {t("kids.backToKidsLink")}
+      </Link>
+    </main>
+  );
+}
+
 function TopicQuizPage() {
+  const t = useT();
   const { slug } = Route.useLoaderData();
   const topic = getTopic(slug)!;
   const questions = getQuiz(slug);
@@ -57,17 +64,17 @@ function TopicQuizPage() {
           params={{ tema: slug }}
           className="text-sm font-semibold text-primary hover:underline"
         >
-          ← Teória: {topic.title}
+          {t("kids.theoryBack", { topic: topic.title })}
         </Link>
         <h1 className="mt-4 text-3xl font-extrabold tracking-tight text-foreground sm:text-4xl">
-          Kvíz — {topic.title}
+          {t("kids.quizTitlePrefix", { topic: topic.title })}
         </h1>
         <p className="mt-3 text-lg text-muted-foreground">
-          {questions.length} otázok. Po každej odpovedi sa dozvieš, prečo je správna.
+          {t("kids.quizQuestionsCount", { count: questions.length })}
         </p>
 
         <div className="mt-6">
-          <KidsQuiz key={slug} questions={questions} title={`Kvíz — ${topic.title}`} />
+          <KidsQuiz key={slug} questions={questions} title={t("kids.quizTitlePrefix", { topic: topic.title })} />
         </div>
 
         <div className="mt-8 flex flex-wrap gap-3">
@@ -75,14 +82,14 @@ function TopicQuizPage() {
             to="/deti/kviz"
             className="rounded-xl border border-border bg-card px-5 py-3 text-base font-semibold text-foreground transition hover:border-primary"
           >
-            Veľký kvíz zo všetkých tém
+            {t("kids.bigQuizAllTopics")}
           </Link>
           <Link
             to="/deti/$tema/kviz"
             params={{ tema: next.slug }}
             className="inline-flex items-center gap-2 rounded-xl bg-primary px-5 py-3 text-base font-semibold text-primary-foreground transition hover:opacity-90"
           >
-            Kvíz: {next.title} <ArrowRight className="h-4 w-4" />
+            {t("kids.nextTopicQuiz", { topic: next.title })} <ArrowRight className="h-4 w-4" />
           </Link>
         </div>
       </div>

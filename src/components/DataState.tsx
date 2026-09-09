@@ -1,10 +1,11 @@
 import type { ReactNode } from "react";
 import { CloudOff, Inbox, Loader2 } from "lucide-react";
+import { useT } from "@/i18n";
 
 /** Jednotné prázdne, chybové a načítavacie stavy naprieč stránkou. */
 
 export function EmptyState({
-  title = "Zatiaľ tu nič nie je",
+  title,
   description,
   action,
 }: {
@@ -12,10 +13,12 @@ export function EmptyState({
   description?: ReactNode;
   action?: ReactNode;
 }) {
+  const t = useT();
+  const resolvedTitle = title ?? t("page.state.emptyTitle");
   return (
     <div className="flex flex-col items-center gap-2 rounded-xl border border-dashed border-border bg-card/40 p-8 text-center">
       <Inbox className="h-6 w-6 text-muted-foreground" aria-hidden />
-      <p className="text-sm font-medium text-foreground">{title}</p>
+      <p className="text-sm font-medium text-foreground">{resolvedTitle}</p>
       {description ? <p className="text-sm text-muted-foreground">{description}</p> : null}
       {action}
     </div>
@@ -23,29 +26,33 @@ export function EmptyState({
 }
 
 export function DataError({
-  title = "Dáta sa nepodarilo načítať",
-  description = "Zdroj údajov je momentálne nedostupný. Skúste to o chvíľu znova.",
+  title,
+  description,
   action,
 }: {
   title?: string;
   description?: ReactNode;
   action?: ReactNode;
 }) {
+  const t = useT();
+  const resolvedTitle = title ?? t("page.state.errorTitle");
+  const resolvedDescription = description ?? t("page.state.errorDesc");
   return (
     <div className="flex flex-col items-center gap-2 rounded-xl border border-border bg-card/40 p-8 text-center">
       <CloudOff className="h-6 w-6 text-muted-foreground" aria-hidden />
-      <p className="text-sm font-medium text-foreground">{title}</p>
-      <p className="text-sm text-muted-foreground">{description}</p>
+      <p className="text-sm font-medium text-foreground">{resolvedTitle}</p>
+      <p className="text-sm text-muted-foreground">{resolvedDescription}</p>
       {action}
     </div>
   );
 }
 
-export function LoadingState({ label = "Načítavam…" }: { label?: string }) {
+export function LoadingState({ label }: { label?: string }) {
+  const t = useT();
   return (
     <div className="flex items-center justify-center gap-2 p-8 text-sm text-muted-foreground">
       <Loader2 className="h-4 w-4 animate-spin" aria-hidden />
-      {label}
+      {label ?? t("common.loading")}
     </div>
   );
 }

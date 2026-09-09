@@ -3,12 +3,17 @@ import { useQuery } from "@tanstack/react-query";
 import { CloudRain, CloudSun, Umbrella } from "lucide-react";
 import { getNowcast } from "@/lib/nowcast.functions";
 import type { CountryCode } from "@/lib/countries";
+import { useT } from "@/i18n";
+import type { TranslationKey } from "@/i18n/dictionaries";
 
-function intensityLabel(mmH: number): string {
-  if (mmH >= 20) return "prívalový dážď";
-  if (mmH >= 7) return "výdatný dážď";
-  if (mmH >= 2) return "mierny dážď";
-  return "slabý dážď";
+function intensityLabel(
+  mmH: number,
+  t: (k: TranslationKey, vars?: Record<string, string | number>) => string,
+): string {
+  if (mmH >= 20) return t("map.nowcast.intensity.torrential");
+  if (mmH >= 7) return t("map.nowcast.intensity.heavy");
+  if (mmH >= 2) return t("map.nowcast.intensity.moderate");
+  return t("map.nowcast.intensity.light");
 }
 
 /** Krátkodobé upozornenie na zrážky pre okres (horizont 2 hodiny, krok 15 min). */
@@ -19,6 +24,7 @@ export default function RainNowcast({
   okres: string;
   country?: CountryCode;
 }) {
+  const t = useT();
   const fetchNow = useServerFn(getNowcast);
   const { data } = useQuery({
     queryKey: ["nowcast", country, okres],
@@ -35,13 +41,19 @@ export default function RainNowcast({
 
   const text = data.rainingNow
     ? data.endsInMin !== null
-      ? `Prší (${intensityLabel(data.peakMmH)}) · zrážky by mali ustať približne o ${data.endsInMin} min`
-      : `Prší (${intensityLabel(data.peakMmH)}) · zrážky pretrvávajú aj v najbližších 2 hodinách`
+      ? t("map.nowcast.rainingEndsIn", {
+          intensity: intensityLabel(data.peakMmH, t),
+          min: data.endsInMin,
+        })
+      : t("map.nowcast.rainingContinues", { intensity: intensityLabel(data.peakMmH, t) })
     : data.startsInMin !== null
       ? data.startsInMin === 0
-        ? `Zrážky začínajú práve teraz · očakávaný ${intensityLabel(data.peakMmH)}`
-        : `Zrážky očakávame približne o ${data.startsInMin} min · ${intensityLabel(data.peakMmH)}`
-      : "V najbližších 2 hodinách sa zrážky neočakávajú";
+        ? t("map.nowcast.startingNow", { intensity: intensityLabel(data.peakMmH, t) })
+        : t("map.nowcast.startingIn", {
+            min: data.startsInMin,
+            intensity: intensityLabel(data.peakMmH, t),
+          })
+      : t("map.nowcast.noneExpected");
 
   const Icon = dry ? CloudSun : data.rainingNow ? Umbrella : CloudRain;
 
@@ -71,8 +83,8 @@ export default function RainNowcast({
             ))}
           </div>
           <div className="mt-1 flex justify-between text-[10px] text-muted-foreground">
-            <span>teraz</span>
-            <span>+2 h · zdroj Open-Meteo, krok 15 min</span>
+            <span>{t("map.nowcast.now")}</span>
+            <span>{t("map.nowcast.footer")}</span>
           </div>
         </>
       ) : null}

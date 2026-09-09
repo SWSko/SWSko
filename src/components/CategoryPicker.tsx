@@ -1,4 +1,5 @@
 import { useCallback, useEffect, useState } from "react";
+import { useT } from "@/i18n";
 import { useServerFn } from "@tanstack/react-start";
 import { listCategories, saveCategory } from "@/lib/categories.functions";
 import { slugify } from "@/lib/supabase-helpers";
@@ -14,6 +15,7 @@ type Props = {
 };
 
 export function CategoryPicker({ value, onChange, type }: Props) {
+  const t = useT();
   const fetchCategories = useServerFn(listCategories);
   const create = useServerFn(saveCategory);
 
@@ -45,7 +47,7 @@ export function CategoryPicker({ value, onChange, type }: Props) {
       setName("");
       setAdding(false);
     } catch (err) {
-      setError(err instanceof Error ? err.message : "Kategóriu sa nepodarilo vytvoriť.");
+      setError(err instanceof Error ? err.message : t("component.categoryPicker.createError"));
     } finally {
       setBusy(false);
     }
@@ -53,7 +55,7 @@ export function CategoryPicker({ value, onChange, type }: Props) {
 
   return (
     <div className="space-y-2">
-      <Label htmlFor="category_id">Kategória</Label>
+      <Label htmlFor="category_id">{t("component.categoryPicker.label")}</Label>
       <div className="flex gap-2">
         <select
           id="category_id"
@@ -61,7 +63,7 @@ export function CategoryPicker({ value, onChange, type }: Props) {
           onChange={(e) => onChange(e.target.value)}
           className="w-full rounded-md border border-input bg-background px-3 py-2 text-sm"
         >
-          <option value="">Bez kategórie</option>
+          <option value="">{t("component.categoryPicker.none")}</option>
           {categories.map((c) => (
             <option key={c.id} value={c.id}>
               {c.name}
@@ -77,7 +79,7 @@ export function CategoryPicker({ value, onChange, type }: Props) {
           <Input
             value={name}
             onChange={(e) => setName(e.target.value)}
-            placeholder="Názov novej kategórie"
+            placeholder={t("component.categoryPicker.namePlaceholder")}
             className="bg-background"
             onKeyDown={(e) => {
               if (e.key === "Enter") {
@@ -87,7 +89,7 @@ export function CategoryPicker({ value, onChange, type }: Props) {
             }}
           />
           <Button type="button" onClick={handleCreate} disabled={busy}>
-            {busy ? <Loader2Icon className="h-4 w-4 animate-spin" /> : "Vytvoriť"}
+            {busy ? <Loader2Icon className="h-4 w-4 animate-spin" /> : t("component.categoryPicker.create")}
           </Button>
         </div>
       )}

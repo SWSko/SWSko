@@ -2,6 +2,7 @@ import { useMemo, useState } from "react";
 import { Check, RotateCcw, X } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import type { QuizQuestion } from "@/lib/kids-quiz";
+import { useT } from "@/i18n";
 
 function shuffle<T>(arr: T[]): T[] {
   const a = [...arr];
@@ -14,13 +15,15 @@ function shuffle<T>(arr: T[]): T[] {
 
 export default function KidsQuiz({
   questions,
-  title = "Kvíz",
+  title,
   randomize = false,
 }: {
   questions: QuizQuestion[];
   title?: string;
   randomize?: boolean;
 }) {
+  const t = useT();
+  const quizTitle = title ?? t("kids.quizDefaultTitle");
   const [round, setRound] = useState(0);
   const list = useMemo(
     () => (randomize ? shuffle(questions) : questions),
@@ -61,21 +64,21 @@ export default function KidsQuiz({
     const pct = Math.round((score / list.length) * 100);
     const message =
       pct === 100
-        ? "Perfektne! Si malý meteorológ."
+        ? t("kids.perfectMsg")
         : pct >= 60
-          ? "Veľmi dobre! Ešte kúsok a budeš expert."
-          : "Skús to znova — prečítaj si tému ešte raz.";
+          ? t("kids.goodMsg")
+          : t("kids.tryAgainMsg");
     return (
       <div className="rounded-2xl border border-border bg-card p-6 text-center">
         <p className="text-sm font-semibold uppercase tracking-wider text-muted-foreground">
-          Výsledok
+          {t("kids.result")}
         </p>
         <p className="mt-2 text-4xl font-extrabold text-foreground">
           {score} / {list.length}
         </p>
         <p className="mt-2 text-lg text-muted-foreground">{message}</p>
         <Button onClick={restart} className="mt-5" size="lg">
-          <RotateCcw className="mr-2 h-4 w-4" /> Skúsiť znova
+          <RotateCcw className="mr-2 h-4 w-4" /> {t("kids.tryAgain")}
         </Button>
       </div>
     );
@@ -84,9 +87,9 @@ export default function KidsQuiz({
   return (
     <div className="rounded-2xl border border-border bg-card p-5 sm:p-6">
       <div className="mb-3 flex items-center justify-between text-sm font-semibold text-muted-foreground">
-        <span>{title}</span>
+        <span>{quizTitle}</span>
         <span>
-          Otázka {index + 1} / {list.length}
+          {t("kids.questionCounter", { current: index + 1, total: list.length })}
         </span>
       </div>
       <div className="mb-4 h-2 w-full overflow-hidden rounded-full bg-muted">
@@ -148,11 +151,11 @@ export default function KidsQuiz({
       {picked !== null && (
         <div className="mt-4 rounded-xl bg-muted/60 p-4">
           <p className="text-base text-foreground">
-            {picked === current.correct ? "Správne! " : "Správna odpoveď je iná. "}
+            {picked === current.correct ? t("kids.correctPrefix") : t("kids.wrongPrefix")}
             {current.why}
           </p>
           <Button onClick={next} className="mt-4" size="lg">
-            {index + 1 >= list.length ? "Ukázať výsledok" : "Ďalšia otázka"}
+            {index + 1 >= list.length ? t("kids.showResult") : t("kids.nextQuestion")}
           </Button>
         </div>
       )}

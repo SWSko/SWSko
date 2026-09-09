@@ -1,6 +1,7 @@
 import { createFileRoute, Link, notFound, useLocation } from "@tanstack/react-router";
 import { getPublicForecastById } from "@/lib/forecasts.functions";
 import { ArrowLeftIcon } from "lucide-react";
+import { useT } from "@/i18n";
 import { Button } from "@/components/ui/button";
 import { ViewCounter } from "@/components/ViewCounter";
 import ShareButtons from "@/components/ShareButtons";
@@ -62,22 +63,33 @@ export const Route = createFileRoute("/predpovede/$id")({
     };
   },
   component: ForecastDetailPage,
-  errorComponent: () => (
-    <div className="mx-auto max-w-3xl px-4 py-16 text-center text-muted-foreground">
-      Predpoveď sa nepodarilo načítať.
-    </div>
-  ),
-  notFoundComponent: () => (
-    <div className="mx-auto max-w-3xl px-4 py-16 text-center text-muted-foreground">
-      Takáto predpoveď neexistuje.
-    </div>
-  ),
+  errorComponent: ForecastErrorComponent,
+  notFoundComponent: ForecastNotFoundComponent,
 });
+
+function ForecastErrorComponent() {
+  const t = useT();
+  return (
+    <div className="mx-auto max-w-3xl px-4 py-16 text-center text-muted-foreground">
+      {t("page.predpovede.detail.error")}
+    </div>
+  );
+}
+
+function ForecastNotFoundComponent() {
+  const t = useT();
+  return (
+    <div className="mx-auto max-w-3xl px-4 py-16 text-center text-muted-foreground">
+      {t("page.predpovede.detail.notFound")}
+    </div>
+  );
+}
 
 function ForecastDetailPage() {
   const { forecast } = Route.useLoaderData();
   const location = useLocation();
   const shareUrl = `https://swsko.sk${location.pathname}`;
+  const t = useT();
 
   return (
     <main className="min-h-screen bg-background px-4 py-12 sm:px-6 lg:px-8">
@@ -89,7 +101,7 @@ function ForecastDetailPage() {
         >
           <Link to="/predpovede" className="inline-flex items-center gap-2">
             <ArrowLeftIcon className="h-4 w-4" />
-            Späť na predpovede
+            {t("page.predpovede.back")}
           </Link>
         </Button>
 

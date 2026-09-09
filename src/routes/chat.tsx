@@ -7,6 +7,7 @@ import { Button } from "@/components/ui/button";
 import { Textarea } from "@/components/ui/textarea";
 import { useCurrentUser } from "@/hooks/useCurrentUser";
 import { useIsStaff } from "@/hooks/useIsStaff";
+import { useT } from "@/i18n";
 
 export const Route = createFileRoute("/chat")({
   head: () => ({
@@ -46,6 +47,7 @@ function formatTime(iso: string) {
 }
 
 function ChatPage() {
+  const t = useT();
   const { user, isAuthed, loading } = useCurrentUser();
   const { isStaff } = useIsStaff();
   const [messages, setMessages] = useState<ChatMessage[]>([]);
@@ -55,7 +57,7 @@ function ChatPage() {
   const listRef = useRef<HTMLDivElement>(null);
 
   const authorName = useMemo(
-    () => user?.displayName || user?.username || user?.email?.split("@")[0] || "Používateľ",
+    () => user?.displayName || user?.username || user?.email?.split("@")[0] || t("page.chat.defaultUser"),
     [user],
   );
 
@@ -71,7 +73,7 @@ function ChatPage() {
         .order("created_at", { ascending: true })
         .limit(300);
       if (!active) return;
-      if (error) toast.error("Chat sa nepodarilo načítať.");
+      if (error) toast.error(t("page.chat.loadError"));
       setMessages((data as ChatMessage[]) ?? []);
       setLoadingMessages(false);
     }
@@ -118,7 +120,7 @@ function ChatPage() {
       .insert({ user_id: user.id, author_name: authorName, body: body.slice(0, 1000) });
     setSending(false);
     if (error) {
-      toast.error("Správu sa nepodarilo odoslať.");
+      toast.error(t("page.chat.sendError"));
       return;
     }
     setText("");
@@ -127,7 +129,7 @@ function ChatPage() {
   async function remove(id: string) {
     const { error } = await supabase.from("chat_messages").delete().eq("id", id);
     if (error) {
-      toast.error("Správu sa nepodarilo zmazať.");
+      toast.error(t("page.chat.deleteError"));
       return;
     }
     setMessages((prev) => prev.filter((m) => m.id !== id));
@@ -138,21 +140,17 @@ function ChatPage() {
       <header className="mb-6">
         <h1 className="flex items-center gap-2 text-2xl font-bold tracking-tight">
           <MessagesSquare className="h-6 w-6 text-primary" />
-          Živý chat
+          {t("page.chat.title")}
         </h1>
-        <p className="mt-2 text-sm text-muted-foreground">
-          Píšte o aktuálnom počasí v reálnom čase. Správy sa automaticky mažú po 24 hodinách.
-        </p>
+        <p className="mt-2 text-sm text-muted-foreground">{t("page.chat.subtitle")}</p>
       </header>
 
       <div className="rounded-xl border border-border/60 bg-card/40">
         <div ref={listRef} className="h-[60vh] space-y-3 overflow-y-auto p-4">
           {loadingMessages ? (
-            <p className="text-sm text-muted-foreground">Načítavam správy…</p>
+            <p className="text-sm text-muted-foreground">{t("page.chat.loadingMessages")}</p>
           ) : messages.length === 0 ? (
-            <p className="text-sm text-muted-foreground">
-              Zatiaľ tu nie je žiadna správa. Buďte prvý.
-            </p>
+            <p className="text-sm text-muted-foreground">{t("page.chat.empty")}</p>
           ) : (
             messages.map((m) => {
               const mine = m.user_id === user?.id;
@@ -171,7 +169,7 @@ function ChatPage() {
                       {(mine || isStaff) && (
                         <button
                           type="button"
-                          aria-label="Zmazať správu"
+                          aria-label={t("page.chat.deleteAria")}
                           onClick={() => remove(m.id)}
                           className="opacity-0 transition-opacity group-hover:opacity-100"
                         >
@@ -201,7 +199,7 @@ function ChatPage() {
                 }}
                 maxLength={1000}
                 rows={2}
-                placeholder="Napíšte správu…"
+                placeholder={t("page.chat.placeholder")}
                 className="min-h-[44px] resize-none"
               />
               <Button type="button" onClick={() => void send()} disabled={sending || !text.trim()}>
@@ -210,9 +208,9 @@ function ChatPage() {
             </div>
           ) : (
             <p className="text-sm text-muted-foreground">
-              Ak chcete písať do chatu,{" "}
+              {t("page.chat.signInPrefix")}{" "}
               <Link to="/auth" className="font-semibold text-primary hover:underline">
-                prihláste sa
+                {t("page.chat.signIn")}
               </Link>
               .
             </p>

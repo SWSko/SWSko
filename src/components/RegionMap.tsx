@@ -1,4 +1,6 @@
 import { useCallback, useEffect, useMemo, useState } from "react";
+import type { TranslationKey } from "@/i18n/dictionaries";
+type TFn = (k: TranslationKey, vars?: Record<string, string | number>) => string;
 import { MapContainer, GeoJSON, ImageOverlay, Marker, useMap, useMapEvents } from "react-leaflet";
 import L from "leaflet";
 import "leaflet/dist/leaflet.css";
@@ -25,7 +27,7 @@ import { javLabel } from "@/lib/jav-i18n";
 
 type LayerKey = "radar" | "blesky" | "vietor" | "hlasenia" | "teploty";
 
-function useLayers(t: (k: string, vars?: Record<string, string | number>) => string): { key: LayerKey; label: string; icon: typeof Wind }[] {
+function useLayers(t: TFn): { key: LayerKey; label: string; icon: typeof Wind }[] {
   return [
     { key: "radar", label: t("map.layer.precip"), icon: CloudRain },
     { key: "blesky", label: t("map.layer.lightning"), icon: Zap },

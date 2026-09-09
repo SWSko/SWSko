@@ -20,13 +20,15 @@ import { linkPushSubscription } from "@/lib/notifications.functions";
 import { OKRESY, OKRES_NEIGHBORS } from "@/lib/okres-neighbors";
 import { CZ_DISTRICT_CENTERS } from "@/lib/cz-districts";
 import { AT_DISTRICT_CENTERS } from "@/lib/at-districts";
+import { useLanguage } from "@/i18n";
+import { LANG_NAMES, LANGS } from "@/i18n";
 
 type Country = "SK" | "CZ" | "AT";
 
-const COUNTRIES: { value: Country; label: string }[] = [
-  { value: "SK", label: "Slovensko" },
-  { value: "CZ", label: "Česko" },
-  { value: "AT", label: "Rakúsko" },
+const COUNTRY_KEYS: { value: Country; key: "profile.countrySK" | "profile.countryCZ" | "profile.countryAT" }[] = [
+  { value: "SK", key: "profile.countrySK" },
+  { value: "CZ", key: "profile.countryCZ" },
+  { value: "AT", key: "profile.countryAT" },
 ];
 
 const DISTRICTS: Record<Country, string[]> = {
@@ -36,41 +38,13 @@ const DISTRICTS: Record<Country, string[]> = {
 };
 
 const NOTIF_FIELDS = [
-  {
-    key: "notif_flash",
-    label: "Flash news",
-    hint: "Krátke aktuálne správy (manuálne alebo automatické). Prídu okamžite, ako vzniknú.",
-  },
-  {
-    key: "notif_forecast",
-    label: "Predpovede",
-    hint: "Keď admini pridajú novú textovú predpoveď počasia s obrázkom.",
-  },
-  {
-    key: "notif_article",
-    label: "Aktuality",
-    hint: "Keď vyjde nový článok na webe.",
-  },
-  {
-    key: "notif_storm",
-    label: "Upozornenia na búrky",
-    hint: "Automaticky, keď systém zaznamená búrku v tvojom okrese alebo susedných okresoch (podľa „Môj okres“).",
-  },
-  {
-    key: "notif_report",
-    label: "Hlásenia z okolia",
-    hint: "Keď niekto nahlási búrku, dážď či iný jav z tvojho okresu alebo susedných okresov.",
-  },
-  {
-    key: "notif_storm_all",
-    label: "Búrky z celého Slovenska",
-    hint: "Automatická detekcia búrok bez ohľadu na okres. Pre užívateľov, ktorí chcú vedieť o všetkých búrkach na Slovensku.",
-  },
-  {
-    key: "notif_wind",
-    label: "Silný vietor",
-    hint: "Keď SHMÚ zaznamená náraz vetra nad 72 km/h v tvojom okrese alebo susedných okresoch.",
-  },
+  { key: "notif_flash", labelKey: "profile.notifFlashLabel", hintKey: "profile.notifFlashHint" },
+  { key: "notif_forecast", labelKey: "profile.notifForecastLabel", hintKey: "profile.notifForecastHint" },
+  { key: "notif_article", labelKey: "profile.notifArticleLabel", hintKey: "profile.notifArticleHint" },
+  { key: "notif_storm", labelKey: "profile.notifStormLabel", hintKey: "profile.notifStormHint" },
+  { key: "notif_report", labelKey: "profile.notifReportLabel", hintKey: "profile.notifReportHint" },
+  { key: "notif_storm_all", labelKey: "profile.notifStormAllLabel", hintKey: "profile.notifStormAllHint" },
+  { key: "notif_wind", labelKey: "profile.notifWindLabel", hintKey: "profile.notifWindHint" },
 ] as const;
 
 export const Route = createFileRoute("/_authenticated/profil")({
@@ -95,6 +69,7 @@ export const Route = createFileRoute("/_authenticated/profil")({
 
 function ProfilePage() {
   const router = useRouter();
+  const { t, lang, setLang } = useLanguage();
   const queryClient = useQueryClient();
   const fetchProfile = useServerFn(getProfile);
   const saveProfile = useServerFn(updateProfile);
@@ -205,10 +180,10 @@ function ProfilePage() {
       });
       await queryClient.invalidateQueries({ queryKey: ["profile"] });
       setSaved(true);
-      toast.success("Profil bol uložený.");
+      toast.success(t("profile.saveSuccess"));
     } catch (err) {
       console.error(err);
-      toast.error(err instanceof Error ? err.message : "Profil sa nepodarilo uložiť.");
+      toast.error(err instanceof Error ? err.message : t("profile.saveError"));
     } finally {
       setSaving(false);
     }
@@ -234,15 +209,15 @@ function ProfilePage() {
       <main className="flex min-h-screen items-center justify-center bg-background px-4">
         <Card className="w-full max-w-md border-border bg-surface">
           <CardHeader>
-            <CardTitle className="text-xl text-foreground">Profil sa nepodarilo načítať</CardTitle>
+            <CardTitle className="text-xl text-foreground">{t("profile.loadErrorTitle")}</CardTitle>
           </CardHeader>
           <CardContent className="space-y-4">
             <p role="alert" className="text-sm text-muted-foreground">
-              Tvoje uložené údaje zostali zachované. Skús ich načítať znova.
+              {t("profile.loadErrorHint")}
             </p>
             {error instanceof Error && <p className="text-xs text-destructive">{error.message}</p>}
             <Button type="button" onClick={() => void refetch()}>
-              Načítať profil znova
+              {t("profile.retry")}
             </Button>
           </CardContent>
         </Card>
@@ -253,49 +228,49 @@ function ProfilePage() {
   return (
     <main className="min-h-screen bg-background px-4 py-12 sm:px-6 lg:px-8">
       <div className="mx-auto max-w-2xl">
-        <h1 className="mb-6 text-3xl font-bold text-foreground">Môj profil</h1>
+        <h1 className="mb-6 text-3xl font-bold text-foreground">{t("profile.title")}</h1>
 
         <Card className="border-border bg-surface">
           <CardHeader>
-            <CardTitle className="text-xl text-foreground">Údaje profilu</CardTitle>
+            <CardTitle className="text-xl text-foreground">{t("profile.dataTitle")}</CardTitle>
           </CardHeader>
           <CardContent>
             <form onSubmit={handleSubmit} className="space-y-4">
               <div className="space-y-2">
-                <Label htmlFor="username">Používateľské meno</Label>
+                <Label htmlFor="username">{t("profile.username")}</Label>
                 <Input
                   id="username"
                   value={form.username}
                   onChange={(e) => setForm({ ...form, username: e.target.value })}
-                  placeholder="tvoj_username"
+                  placeholder={t("profile.usernamePlaceholder")}
                   className="bg-background"
                 />
               </div>
               <div className="space-y-2">
-                <Label htmlFor="display_name">Zobrazované meno</Label>
+                <Label htmlFor="display_name">{t("profile.displayName")}</Label>
                 <Input
                   id="display_name"
                   value={form.display_name}
                   onChange={(e) => setForm({ ...form, display_name: e.target.value })}
-                  placeholder="Tvoje meno"
+                  placeholder={t("profile.displayNamePlaceholder")}
                   className="bg-background"
                 />
               </div>
               <ImageUpload
                 id="avatar"
-                label="Avatar"
+                label={t("profile.avatar")}
                 bucket="avatars"
                 folder={profile?.id}
                 value={form.avatar_url}
                 onChange={(url) => setForm((f) => ({ ...f, avatar_url: url }))}
               />
               <div className="space-y-2">
-                <Label htmlFor="bio">Bio</Label>
+                <Label htmlFor="bio">{t("profile.bio")}</Label>
                 <Textarea
                   id="bio"
                   value={form.bio}
                   onChange={(e) => setForm({ ...form, bio: e.target.value })}
-                  placeholder="Pár slov o tebe..."
+                  placeholder={t("profile.bioPlaceholder")}
                   className="bg-background"
                   rows={4}
                 />
@@ -307,9 +282,9 @@ function ProfilePage() {
                   ) : (
                     <SaveIcon className="mr-2 h-4 w-4" />
                   )}
-                  Uložiť zmeny
+                  {t("profile.save")}
                 </Button>
-                {saved && <span className="text-sm text-accent">Zmeny boli uložené.</span>}
+                {saved && <span className="text-sm text-accent">{t("profile.savedNotice")}</span>}
               </div>
             </form>
           </CardContent>
@@ -317,16 +292,12 @@ function ProfilePage() {
 
         <Card className="mt-6 border-border bg-surface">
           <CardHeader>
-            <CardTitle className="text-xl text-foreground">Môj okres</CardTitle>
+            <CardTitle className="text-xl text-foreground">{t("profile.homeDistrictTitle")}</CardTitle>
           </CardHeader>
           <CardContent className="space-y-4">
-            <p className="text-sm text-muted-foreground">
-              Tvoje hlavné bydlisko. Podľa neho ti budú chodiť upozornenia na búrky, silný vietor a
-              hlásenia <strong>z tvojho okresu aj zo susedných okresov</strong>. Toto nastavenie má
-              prednosť pred obľúbenými mestami.
-            </p>
+            <p className="text-sm text-muted-foreground">{t("profile.homeDistrictHint")}</p>
             <div className="space-y-2">
-              <Label htmlFor="home_country">Krajina</Label>
+              <Label htmlFor="home_country">{t("profile.country")}</Label>
               <select
                 id="home_country"
                 value={homeCountry}
@@ -336,22 +307,22 @@ function ProfilePage() {
                 }}
                 className="h-10 w-full rounded-md border border-border bg-background px-3 text-sm text-foreground"
               >
-                {COUNTRIES.map((c) => (
+                {COUNTRY_KEYS.map((c) => (
                   <option key={c.value} value={c.value}>
-                    {c.label}
+                    {t(c.key)}
                   </option>
                 ))}
               </select>
             </div>
             <div className="space-y-2">
-              <Label htmlFor="home_okres">Okres bydliska</Label>
+              <Label htmlFor="home_okres">{t("profile.homeDistrict")}</Label>
               <select
                 id="home_okres"
                 value={homeOkres}
                 onChange={(e) => setHomeOkres(e.target.value)}
                 className="h-10 w-full rounded-md border border-border bg-background px-3 text-sm text-foreground"
               >
-                <option value="">— nevybraté (použijú sa obľúbené mestá) —</option>
+                <option value="">{t("profile.homeDistrictNone")}</option>
                 {DISTRICTS[homeCountry].map((o) => (
                   <option key={o} value={o}>
                     {o}
@@ -361,11 +332,9 @@ function ProfilePage() {
             </div>
             {homeOkres && homeCountry === "SK" && (
               <div className="rounded-md border border-border bg-background/50 p-3 text-xs text-muted-foreground">
-                <strong className="text-foreground">Susedné okresy:</strong>{" "}
+                <strong className="text-foreground">{t("profile.neighborDistricts")}</strong>{" "}
                 {(OKRES_NEIGHBORS[homeOkres] ?? []).join(", ")}
-                <p className="mt-1">
-                  Upozornenia prídu z okresu {homeOkres} aj z vymenovaných susedných okresov.
-                </p>
+                <p className="mt-1">{t("profile.neighborHint", { okres: homeOkres })}</p>
               </div>
             )}
             <Button onClick={handleSubmit} disabled={saving} size="sm">
@@ -374,22 +343,17 @@ function ProfilePage() {
               ) : (
                 <SaveIcon className="mr-2 h-4 w-4" />
               )}
-              Uložiť
+              {t("profile.saveShort")}
             </Button>
           </CardContent>
         </Card>
 
         <Card className="mt-6 border-border bg-surface">
           <CardHeader>
-            <CardTitle className="text-xl text-foreground">Obľúbené mestá</CardTitle>
+            <CardTitle className="text-xl text-foreground">{t("profile.favoritePlacesTitle")}</CardTitle>
           </CardHeader>
           <CardContent className="space-y-4">
-            <p className="text-sm text-muted-foreground">
-              Miesta, ktoré chceš mať rýchlo poruke na úvodnej obrazovke (teploty, počasie). Ak{" "}
-              <strong>okres bydliska nemáš vybratý</strong>, slúžia aj ako náhrada — upozornenia na
-              búrky a hlásenia ti prídu z okresov týchto miest. Ak máš okres bydliska vybratý,
-              obľúbené mestá ovplyvnia len dashboard.
-            </p>
+            <p className="text-sm text-muted-foreground">{t("profile.favoritePlacesHint")}</p>
             <div className="flex flex-wrap gap-2">
               {places.map((p) => (
                 <span
@@ -402,7 +366,7 @@ function ProfilePage() {
                   </span>
                   <button
                     type="button"
-                    aria-label={`Odstrániť ${p.name}`}
+                    aria-label={t("profile.removePlace", { name: p.name })}
                     onClick={() =>
                       setPlaces((prev) =>
                         prev.filter(
@@ -418,12 +382,12 @@ function ProfilePage() {
                 </span>
               ))}
               {places.length === 0 && (
-                <span className="text-sm text-muted-foreground">Zatiaľ žiadne mesto.</span>
+                <span className="text-sm text-muted-foreground">{t("profile.noPlaces")}</span>
               )}
             </div>
             {places.length < 3 && (
               <div className="space-y-2">
-                <Label htmlFor="favorite-country">Krajina</Label>
+                <Label htmlFor="favorite-country">{t("profile.favoriteCountry")}</Label>
                 <select
                   id="favorite-country"
                   value={placeCountry}
@@ -433,9 +397,9 @@ function ProfilePage() {
                   }}
                   className="h-10 w-full rounded-md border border-border bg-background px-3 text-sm text-foreground"
                 >
-                  {COUNTRIES.map((c) => (
+                  {COUNTRY_KEYS.map((c) => (
                     <option key={c.value} value={c.value}>
-                      {c.label}
+                      {t(c.key)}
                     </option>
                   ))}
                 </select>
@@ -444,7 +408,7 @@ function ProfilePage() {
                   country={placeCountry}
                   value={placeInput}
                   onChange={setPlaceInput}
-                  placeholder="Zadaj mesto alebo obec…"
+                  placeholder={t("profile.placePlaceholder")}
                   onSelect={(obec) => {
                     setPlaces((prev) =>
                       prev.some(
@@ -465,26 +429,22 @@ function ProfilePage() {
               ) : (
                 <SaveIcon className="mr-2 h-4 w-4" />
               )}
-              Uložiť
+              {t("profile.saveShort")}
             </Button>
           </CardContent>
         </Card>
 
         <Card className="mt-6 border-border bg-surface">
           <CardHeader>
-            <CardTitle className="text-xl text-foreground">Push upozornenia do telefónu</CardTitle>
+            <CardTitle className="text-xl text-foreground">{t("profile.pushTitle")}</CardTitle>
           </CardHeader>
           <CardContent className="space-y-4">
-            <p className="text-sm text-muted-foreground">
-              Vyber si, ktoré udalosti ti majú prísť priamo ako push notifikáciu do telefónu/na
-              plochu. Do zvončeka na stránke sa pridávajú všetky upozornenia automaticky, tu si
-              nastavíš, čo ti bude vibrovať v mobile.
-            </p>
+            <p className="text-sm text-muted-foreground">{t("profile.pushHint")}</p>
             {NOTIF_FIELDS.map((f) => (
               <div key={f.key} className="flex items-center justify-between gap-4">
                 <div>
-                  <Label htmlFor={f.key}>{f.label}</Label>
-                  <p className="text-xs text-muted-foreground">{f.hint}</p>
+                  <Label htmlFor={f.key}>{t(f.labelKey)}</Label>
+                  <p className="text-xs text-muted-foreground">{t(f.hintKey)}</p>
                 </div>
                 <Switch
                   id={f.key}
@@ -499,24 +459,21 @@ function ProfilePage() {
               ) : (
                 <SaveIcon className="mr-2 h-4 w-4" />
               )}
-              Uložiť
+              {t("profile.saveShort")}
             </Button>
           </CardContent>
         </Card>
 
         <Card className="mt-6 border-border bg-surface">
           <CardHeader>
-            <CardTitle className="text-xl text-foreground">Tiché hodiny</CardTitle>
+            <CardTitle className="text-xl text-foreground">{t("profile.quietHoursTitle")}</CardTitle>
           </CardHeader>
           <CardContent className="space-y-4">
-            <p className="text-sm text-muted-foreground">
-              V zvolenom čase ti push upozornenia neprídu do telefónu. Do zvončeka na stránke sa
-              pridávajú aj naďalej.
-            </p>
+            <p className="text-sm text-muted-foreground">{t("profile.quietHoursHint")}</p>
             <div className="flex items-center justify-between gap-4">
               <div>
-                <Label htmlFor="quiet_hours_enabled">Zapnúť tiché hodiny</Label>
-                <p className="text-xs text-muted-foreground">Napríklad cez noc.</p>
+                <Label htmlFor="quiet_hours_enabled">{t("profile.quietHoursEnable")}</Label>
+                <p className="text-xs text-muted-foreground">{t("profile.quietHoursEnableHint")}</p>
               </div>
               <Switch
                 id="quiet_hours_enabled"
@@ -526,7 +483,7 @@ function ProfilePage() {
             </div>
             <div className="grid grid-cols-2 gap-4">
               <div>
-                <Label htmlFor="quiet_from">Od</Label>
+                <Label htmlFor="quiet_from">{t("profile.quietFrom")}</Label>
                 <select
                   id="quiet_from"
                   value={quiet.quiet_from}
@@ -540,7 +497,7 @@ function ProfilePage() {
                 </select>
               </div>
               <div>
-                <Label htmlFor="quiet_to">Do</Label>
+                <Label htmlFor="quiet_to">{t("profile.quietTo")}</Label>
                 <select
                   id="quiet_to"
                   value={quiet.quiet_to}
@@ -556,10 +513,8 @@ function ProfilePage() {
             </div>
             <div className="flex items-center justify-between gap-4">
               <div>
-                <Label htmlFor="quiet_allow_severe">Najzávažnejšie aj v tichu</Label>
-                <p className="text-xs text-muted-foreground">
-                  Napríklad nárazy vetra nad 90 km/h prejdú aj počas tichých hodín.
-                </p>
+                <Label htmlFor="quiet_allow_severe">{t("profile.quietAllowSevere")}</Label>
+                <p className="text-xs text-muted-foreground">{t("profile.quietAllowSevereHint")}</p>
               </div>
               <Switch
                 id="quiet_allow_severe"
@@ -574,15 +529,37 @@ function ProfilePage() {
               ) : (
                 <SaveIcon className="mr-2 h-4 w-4" />
               )}
-              Uložiť
+              {t("profile.saveShort")}
             </Button>
+          </CardContent>
+        </Card>
+
+        <Card className="mt-6 border-border bg-surface">
+          <CardHeader>
+            <CardTitle className="text-xl text-foreground">{t("profile.languageTitle")}</CardTitle>
+          </CardHeader>
+          <CardContent className="space-y-4">
+            <p className="text-sm text-muted-foreground">{t("profile.languageHint")}</p>
+            <div className="flex flex-wrap gap-2">
+              {LANGS.map((l) => (
+                <Button
+                  key={l}
+                  type="button"
+                  variant={lang === l ? "default" : "outline"}
+                  size="sm"
+                  onClick={() => setLang(l)}
+                >
+                  {LANG_NAMES[l]}
+                </Button>
+              ))}
+            </div>
           </CardContent>
         </Card>
 
         <div className="mt-6">
           <Button variant="outline" onClick={handleSignOut} className="w-full sm:w-auto">
             <LogOutIcon className="mr-2 h-4 w-4" />
-            Odhlásiť sa
+            {t("profile.signOut")}
           </Button>
         </div>
       </div>

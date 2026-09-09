@@ -1,4 +1,5 @@
 import { useState } from "react";
+import { useT } from "@/i18n";
 import { Loader2Icon, UploadIcon, XIcon } from "lucide-react";
 import { Label } from "@/components/ui/label";
 import { supabase } from "@/integrations/supabase/client";
@@ -17,11 +18,12 @@ type Props = {
 export function ImageUpload({
   value,
   onChange,
-  label = "Obrázok",
+  label,
   id = "image",
   bucket = "forecast-images",
   folder,
 }: Props) {
+  const t = useT();
   const [uploading, setUploading] = useState(false);
   const [error, setError] = useState<string | null>(null);
 
@@ -44,7 +46,7 @@ export function ImageUpload({
       if (signErr) throw signErr;
       onChange(signed.signedUrl);
     } catch (err) {
-      setError(err instanceof Error ? err.message : "Nepodarilo sa nahrať obrázok");
+      setError(err instanceof Error ? err.message : t("component.imageUpload.error"));
     } finally {
       setUploading(false);
       e.target.value = "";
@@ -53,7 +55,7 @@ export function ImageUpload({
 
   return (
     <div className="space-y-2">
-      <Label htmlFor={id}>{label}</Label>
+      <Label htmlFor={id}>{label ?? t("component.imageUpload.label")}</Label>
       <div className="flex flex-wrap items-center gap-3">
         <label className="inline-flex cursor-pointer items-center gap-2 rounded-md border border-border bg-card px-4 py-2 text-sm font-medium hover:border-accent/50">
           {uploading ? (
@@ -61,7 +63,7 @@ export function ImageUpload({
           ) : (
             <UploadIcon className="h-4 w-4" />
           )}
-          {uploading ? "Nahráva sa…" : value ? "Nahrať iný obrázok" : "Nahrať obrázok"}
+          {uploading ? t("component.imageUpload.uploading") : value ? t("component.imageUpload.replace") : t("component.imageUpload.upload")}
           <input
             id={id}
             type="file"
@@ -78,14 +80,14 @@ export function ImageUpload({
             className="inline-flex items-center gap-1 rounded-md border border-border px-3 py-2 text-sm text-muted-foreground hover:text-foreground"
           >
             <XIcon className="h-4 w-4" />
-            Odstrániť
+            {t("component.imageUpload.remove")}
           </button>
         )}
       </div>
       {value && (
         <img
           src={value}
-          alt="Náhľad"
+          alt={t("component.imageUpload.preview")}
           className="mt-2 max-h-64 rounded-lg border border-border object-cover"
         />
       )}

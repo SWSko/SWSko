@@ -2,6 +2,7 @@ import { createFileRoute, Link } from "@tanstack/react-router";
 import { GraduationCap, HelpCircle, ShieldCheck, Sparkles } from "lucide-react";
 import { KIDS_TOPICS, SAFETY_BASICS } from "@/lib/kids-content";
 import { KIDS_IMAGES } from "@/lib/kids-images";
+import { useT } from "@/i18n";
 
 export const Route = createFileRoute("/deti/")({
   head: () => ({
@@ -43,19 +44,19 @@ export const Route = createFileRoute("/deti/")({
 });
 
 function KidsHome() {
+  const t = useT();
   return (
     <main className="min-h-screen bg-background px-4 py-10 sm:px-6 lg:px-8">
       <div className="mx-auto max-w-6xl">
         <header className="rounded-3xl border border-border bg-card p-6 sm:p-10">
           <p className="inline-flex items-center gap-2 rounded-full bg-primary/15 px-3 py-1 text-sm font-semibold text-primary">
-            <Sparkles className="h-4 w-4" /> Pre deti 7–10 rokov
+            <Sparkles className="h-4 w-4" /> {t("kids.badge")}
           </p>
           <h1 className="mt-4 text-3xl font-extrabold tracking-tight text-foreground sm:text-5xl">
-            Počasie pre deti
+            {t("kids.homeTitle")}
           </h1>
           <p className="mt-4 max-w-2xl text-lg text-muted-foreground sm:text-xl">
-            Prečo blýska? Odkiaľ padá dážď? Čo robiť, keď fúka silný vietor? Tu to vysvetľujeme
-            polopate — a na konci každej témy je kvíz.
+            {t("kids.homeLead")}
           </p>
           <div className="mt-6 flex flex-wrap gap-3">
             <Link
@@ -63,37 +64,37 @@ function KidsHome() {
               params={{ tema: "burka" }}
               className="rounded-xl bg-primary px-5 py-3 text-base font-semibold text-primary-foreground transition hover:opacity-90"
             >
-              Začni témou Búrka
+              {t("kids.startTopic")}
             </Link>
             <Link
               to="/deti/kviz"
               className="rounded-xl border border-border bg-background px-5 py-3 text-base font-semibold text-foreground transition hover:bg-accent/40"
             >
-              Veľký kvíz
+              {t("kids.bigQuiz")}
             </Link>
             <Link
               to="/deti/pre-ucitelky"
               className="rounded-xl border border-border bg-background px-5 py-3 text-base font-semibold text-foreground transition hover:bg-accent/40"
             >
-              Pre učiteľky
+              {t("kids.forTeachers")}
             </Link>
           </div>
         </header>
 
-        <h2 className="mt-10 text-2xl font-bold text-foreground">Vyber si tému</h2>
+        <h2 className="mt-10 text-2xl font-bold text-foreground">{t("kids.chooseTopic")}</h2>
         <div className="mt-4 grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
-          {KIDS_TOPICS.map((t) => {
-            const Icon = t.icon;
+          {KIDS_TOPICS.map((topic) => {
+            const Icon = topic.icon;
             return (
               <Link
-                key={t.slug}
+                key={topic.slug}
                 to="/deti/$tema"
-                params={{ tema: t.slug }}
+                params={{ tema: topic.slug }}
                 className="group overflow-hidden rounded-2xl border border-border bg-card transition hover:border-primary hover:shadow-lg"
               >
                 <img
-                  src={KIDS_IMAGES[t.slug]}
-                  alt={`Ilustrácia — ${t.title}`}
+                  src={KIDS_IMAGES[topic.slug]}
+                  alt={t("kids.illustrationAlt", { title: topic.title })}
                   loading="lazy"
                   width={1024}
                   height={576}
@@ -104,10 +105,10 @@ function KidsHome() {
                     <Icon className="h-6 w-6" />
                   </span>
                   <h3 className="mt-4 text-xl font-bold text-foreground group-hover:text-primary">
-                    {t.title}
+                    {topic.title}
                   </h3>
-                  <p className="mt-1 text-sm font-medium text-primary/80">{t.short}</p>
-                  <p className="mt-2 text-base text-muted-foreground">{t.lead}</p>
+                  <p className="mt-1 text-sm font-medium text-primary/80">{topic.short}</p>
+                  <p className="mt-2 text-base text-muted-foreground">{topic.lead}</p>
                 </div>
               </Link>
             );
@@ -116,7 +117,7 @@ function KidsHome() {
 
         <section className="mt-10 rounded-2xl border border-border bg-card p-6">
           <h2 className="flex items-center gap-2 text-2xl font-bold text-foreground">
-            <ShieldCheck className="h-6 w-6 text-success" /> Päť pravidiel, ktoré platia vždy
+            <ShieldCheck className="h-6 w-6 text-success" /> {t("kids.fiveRules")}
           </h2>
           <ul className="mt-4 grid gap-3 sm:grid-cols-2">
             {SAFETY_BASICS.map((s) => (
@@ -134,8 +135,8 @@ function KidsHome() {
           >
             <HelpCircle className="h-8 w-8 text-primary" />
             <span>
-              <span className="block text-lg font-bold text-foreground">Veľký kvíz</span>
-              <span className="text-sm text-muted-foreground">Otázky zo všetkých tém dokopy</span>
+              <span className="block text-lg font-bold text-foreground">{t("kids.bigQuiz")}</span>
+              <span className="text-sm text-muted-foreground">{t("kids.bigQuizDesc")}</span>
             </span>
           </Link>
           <Link
@@ -144,9 +145,9 @@ function KidsHome() {
           >
             <GraduationCap className="h-8 w-8 text-primary" />
             <span>
-              <span className="block text-lg font-bold text-foreground">Pre učiteľky</span>
+              <span className="block text-lg font-bold text-foreground">{t("kids.forTeachers")}</span>
               <span className="text-sm text-muted-foreground">
-                Ciele hodiny, otázky do diskusie, pokusy a tlač
+                {t("kids.forTeachersDesc")}
               </span>
             </span>
           </Link>

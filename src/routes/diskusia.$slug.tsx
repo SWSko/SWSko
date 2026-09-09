@@ -7,6 +7,7 @@ import { ArrowLeft, Trash2, Reply, X } from "lucide-react";
 import { toast } from "sonner";
 import { listTopicPosts } from "@/lib/discussion.functions";
 import ShareButtons from "@/components/ShareButtons";
+import { useT } from "@/i18n";
 
 export const Route = createFileRoute("/diskusia/$slug")({
   head: ({ params }) => ({
@@ -37,6 +38,7 @@ type Post = {
 };
 
 function TopicPage() {
+  const t = useT();
   const { slug } = useParams({ from: "/diskusia/$slug" });
   const location = useLocation();
   const shareUrl = `https://swsko.sk${location.pathname}`;
@@ -89,12 +91,12 @@ function TopicPage() {
     }
     setContent("");
     setReplyTo(null);
-    toast.success("Príspevok pridaný.");
+    toast.success(t("page.diskusia.postAdded"));
     load();
   }
 
   async function del(id: string) {
-    if (!confirm("Zmazať príspevok?")) return;
+    if (!confirm(t("page.diskusia.deleteConfirm"))) return;
     const { error } = await supabase.from("discussion_posts").delete().eq("id", id);
     if (error) {
       toast.error(error.message);
@@ -109,12 +111,12 @@ function TopicPage() {
         to="/diskusia"
         className="mb-6 inline-flex items-center gap-1.5 text-sm text-muted-foreground hover:text-foreground"
       >
-        <ArrowLeft className="h-4 w-4" /> Späť na diskusiu
+        <ArrowLeft className="h-4 w-4" /> {t("page.diskusia.back")}
       </Link>
       {loading ? (
-        <p className="text-sm text-muted-foreground">Načítavam…</p>
+        <p className="text-sm text-muted-foreground">{t("page.diskusia.loading")}</p>
       ) : !topic ? (
-        <p className="text-sm text-muted-foreground">Téma neexistuje.</p>
+        <p className="text-sm text-muted-foreground">{t("page.diskusia.topicNotFound")}</p>
       ) : (
         <>
           <h1 className="text-2xl font-bold tracking-tight sm:text-3xl">{topic.title}</h1>
@@ -125,17 +127,17 @@ function TopicPage() {
             <p className="text-xs text-muted-foreground">
               {posts.length}{" "}
               {posts.length === 1
-                ? "príspevok"
+                ? t("page.diskusia.post.one")
                 : posts.length >= 2 && posts.length <= 4
-                  ? "príspevky"
-                  : "príspevkov"}
+                  ? t("page.diskusia.post.few")
+                  : t("page.diskusia.post.many")}
             </p>
             <ShareButtons url={shareUrl} title={topic.title} variant="compact" />
           </div>
 
           <div className="mt-8 space-y-3">
             {posts.length === 0 && (
-              <p className="text-sm text-muted-foreground">Zatiaľ žiadne príspevky. Buďte prví!</p>
+              <p className="text-sm text-muted-foreground">{t("page.diskusia.noPosts")}</p>
             )}
             {(() => {
               const byParent = new Map<string | null, Post[]>();
@@ -145,7 +147,7 @@ function TopicPage() {
                 byParent.get(key)!.push(p);
               });
               const renderPost = (p: Post, depth: number): ReactElement => {
-                const author = p.author || "Používateľ";
+                const author = p.author || t("page.diskusia.defaultUser");
                 const children = byParent.get(p.id) ?? [];
                 return (
                   <div
@@ -168,16 +170,16 @@ function TopicPage() {
                                   ?.scrollIntoView({ behavior: "smooth", block: "center" });
                               }}
                               className="inline-flex items-center gap-1 text-xs text-muted-foreground hover:text-primary"
-                              title="Odpovedať"
+                              title={t("page.diskusia.reply")}
                             >
-                              <Reply className="h-3.5 w-3.5" /> Odpovedať
+                              <Reply className="h-3.5 w-3.5" /> {t("page.diskusia.reply")}
                             </button>
                           )}
                           {p.is_mine && (
                             <button
                               onClick={() => del(p.id)}
                               className="text-muted-foreground hover:text-destructive"
-                              title="Zmazať"
+                              title={t("page.diskusia.delete")}
                             >
                               <Trash2 className="h-4 w-4" />
                             </button>
@@ -214,7 +216,7 @@ function TopicPage() {
                   <div className="flex items-start justify-between gap-3 rounded-lg border border-border bg-accent/40 p-3 text-xs">
                     <div className="min-w-0">
                       <div className="mb-1 font-semibold text-foreground">
-                        Odpovedáte: {replyTo.author || "Používateľ"}
+                        {t("page.diskusia.replyingTo", { author: replyTo.author || t("page.diskusia.defaultUser") })}
                       </div>
                       <p className="line-clamp-2 text-muted-foreground">{replyTo.content}</p>
                     </div>
@@ -222,14 +224,14 @@ function TopicPage() {
                       type="button"
                       onClick={() => setReplyTo(null)}
                       className="shrink-0 text-muted-foreground hover:text-foreground"
-                      title="Zrušiť odpoveď"
+                      title={t("page.diskusia.cancelReply")}
                     >
                       <X className="h-4 w-4" />
                     </button>
                   </div>
                 )}
                 <Textarea
-                  placeholder="Napíšte príspevok…"
+                  placeholder={t("page.diskusia.postPlaceholder")}
                   value={content}
                   onChange={(e) => setContent(e.target.value)}
                   rows={4}
@@ -238,16 +240,16 @@ function TopicPage() {
                 />
                 <div className="flex justify-end">
                   <Button type="submit" disabled={submitting || !content.trim()}>
-                    {submitting ? "Odosielam…" : replyTo ? "Odoslať odpoveď" : "Pridať príspevok"}
+                    {submitting ? t("page.diskusia.sending") : replyTo ? t("page.diskusia.sendReply") : t("page.diskusia.addPost")}
                   </Button>
                 </div>
               </form>
             ) : (
               <div className="rounded-xl border border-border bg-card p-4 text-sm text-muted-foreground">
                 <Link to="/auth" className="text-primary hover:underline">
-                  Prihláste sa
+                  {t("page.diskusia.signInToPost2")}
                 </Link>
-                , aby ste mohli pridať príspevok.
+                {t("page.diskusia.signInToPostSuffix")}
               </div>
             )}
           </div>

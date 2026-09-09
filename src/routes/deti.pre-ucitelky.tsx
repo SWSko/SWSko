@@ -1,6 +1,7 @@
 import { createFileRoute, Link } from "@tanstack/react-router";
 import { FlaskConical, MessageCircleQuestion, Printer, Target } from "lucide-react";
 import { KIDS_TOPICS, SAFETY_BASICS } from "@/lib/kids-content";
+import { useT } from "@/i18n";
 
 export const Route = createFileRoute("/deti/pre-ucitelky")({
   head: () => ({
@@ -26,23 +27,22 @@ export const Route = createFileRoute("/deti/pre-ucitelky")({
 });
 
 function TeachersPage() {
+  const t = useT();
   return (
     <main className="min-h-screen bg-background px-4 py-8 sm:px-6 lg:px-8 print:py-0">
       <div className="mx-auto max-w-4xl">
         <div className="print:hidden">
           <Link to="/deti" className="text-sm font-semibold text-primary hover:underline">
-            ← Počasie pre deti
+            {t("kids.backToKids")}
           </Link>
         </div>
 
         <header className="mt-4">
           <h1 className="text-3xl font-extrabold tracking-tight text-foreground sm:text-4xl">
-            Podklady pre učiteľky
+            {t("kids.teachersTitle")}
           </h1>
           <p className="mt-3 text-lg text-muted-foreground">
-            Sekcia „Počasie pre deti“ je určená žiakom 1. stupňa (približne 7–10 rokov). Každá téma
-            vystačí na 20–30 minút: vysvetlenie javu, pravidlá bezpečnosti vonku a doma a krátky
-            kvíz. Obsah je zadarmo a môžete ho premietať aj vytlačiť.
+            {t("kids.teachersIntro")}
           </p>
           <div className="mt-5 flex flex-wrap gap-3 print:hidden">
             <button
@@ -50,68 +50,68 @@ function TeachersPage() {
               onClick={() => window.print()}
               className="inline-flex items-center gap-2 rounded-xl bg-primary px-5 py-3 text-base font-semibold text-primary-foreground transition hover:opacity-90"
             >
-              <Printer className="h-4 w-4" /> Vytlačiť podklady
+              <Printer className="h-4 w-4" /> {t("kids.printMaterials")}
             </button>
             <Link
               to="/deti/kviz"
               className="rounded-xl border border-border bg-card px-5 py-3 text-base font-semibold text-foreground transition hover:border-primary"
             >
-              Kvíz na premietanie
+              {t("kids.quizForDisplay")}
             </Link>
           </div>
         </header>
 
         <section className="mt-8 rounded-2xl border border-border bg-card p-5 print:border-0 print:p-0">
-          <h2 className="text-xl font-bold text-foreground">Ako hodinu viesť</h2>
+          <h2 className="text-xl font-bold text-foreground">{t("kids.howToLead")}</h2>
           <ol className="mt-3 grid list-decimal gap-2 pl-5 text-base text-foreground">
-            <li>Otvorte tému a spoločne prečítajte časť „Čo to vlastne je“ (5 min).</li>
-            <li>Prejdite krokmi vzniku javu — deti ich môžu zahrať alebo nakresliť (10 min).</li>
-            <li>Vysvetlite pravidlá vonku a doma; nechajte deti pridať vlastné príklady (5 min).</li>
-            <li>Spustite kvíz — každý žiak hlasuje rukou, potom sa ukáže správna odpoveď (5–10 min).</li>
+            <li>{t("kids.leadStep1")}</li>
+            <li>{t("kids.leadStep2")}</li>
+            <li>{t("kids.leadStep3")}</li>
+            <li>{t("kids.leadStep4")}</li>
           </ol>
         </section>
 
         <section className="mt-8">
-          <h2 className="text-2xl font-bold text-foreground">Prehľad tém</h2>
+          <h2 className="text-2xl font-bold text-foreground">{t("kids.topicsOverview")}</h2>
           <div className="mt-4 grid gap-5">
-            {KIDS_TOPICS.map((t) => (
+            {KIDS_TOPICS.map((topic) => (
               <article
-                key={t.slug}
+                key={topic.slug}
                 className="rounded-2xl border border-border bg-card p-5 print:break-inside-avoid"
               >
-                <h3 className="text-xl font-bold text-foreground">{t.title}</h3>
-                <p className="mt-1 text-base text-muted-foreground">{t.lead}</p>
+                <h3 className="text-xl font-bold text-foreground">{topic.title}</h3>
+                <p className="mt-1 text-base text-muted-foreground">{topic.lead}</p>
 
                 <h4 className="mt-4 flex items-center gap-2 text-sm font-semibold uppercase tracking-wider text-muted-foreground">
-                  <Target className="h-4 w-4" /> Ciele
+                  <Target className="h-4 w-4" /> {t("kids.goals")}
                 </h4>
                 <ul className="mt-1 list-disc pl-5 text-base text-foreground">
-                  {t.teacher.goals.map((g) => (
+                  {topic.teacher.goals.map((g) => (
                     <li key={g}>{g}</li>
                   ))}
                 </ul>
 
                 <h4 className="mt-4 flex items-center gap-2 text-sm font-semibold uppercase tracking-wider text-muted-foreground">
-                  <MessageCircleQuestion className="h-4 w-4" /> Otázky do diskusie
+                  <MessageCircleQuestion className="h-4 w-4" /> {t("kids.discussionQuestions")}
                 </h4>
                 <ul className="mt-1 list-disc pl-5 text-base text-foreground">
-                  {t.teacher.discussion.map((d) => (
+                  {topic.teacher.discussion.map((d) => (
                     <li key={d}>{d}</li>
                   ))}
                 </ul>
 
                 <h4 className="mt-4 flex items-center gap-2 text-sm font-semibold uppercase tracking-wider text-muted-foreground">
-                  <FlaskConical className="h-4 w-4" /> Pokus
+                  <FlaskConical className="h-4 w-4" /> {t("kids.experiment")}
                 </h4>
-                <p className="mt-1 text-base text-foreground">{t.teacher.experiment}</p>
+                <p className="mt-1 text-base text-foreground">{topic.teacher.experiment}</p>
 
                 <div className="mt-4 print:hidden">
                   <Link
                     to="/deti/$tema"
-                    params={{ tema: t.slug }}
+                    params={{ tema: topic.slug }}
                     className="text-sm font-semibold text-primary hover:underline"
                   >
-                    Otvoriť tému {t.title} →
+                    {t("kids.openTopic", { topic: topic.title })} →
                   </Link>
                 </div>
               </article>
@@ -120,7 +120,7 @@ function TeachersPage() {
         </section>
 
         <section className="mt-8 rounded-2xl border border-border bg-card p-5 print:break-inside-avoid">
-          <h2 className="text-xl font-bold text-foreground">Pravidlá, ktoré platia vždy</h2>
+          <h2 className="text-xl font-bold text-foreground">{t("kids.rulesAlways")}</h2>
           <ul className="mt-3 list-disc pl-5 text-base text-foreground">
             {SAFETY_BASICS.map((s) => (
               <li key={s}>{s}</li>
@@ -129,8 +129,7 @@ function TeachersPage() {
         </section>
 
         <p className="mt-8 text-sm text-muted-foreground">
-          Materiál pripravila komunita Severe Weather Slovakia. Ak vám v podkladoch niečo chýba,
-          napíšte nám na info@swsko.sk.
+          {t("kids.teachersFooter")}
         </p>
       </div>
     </main>

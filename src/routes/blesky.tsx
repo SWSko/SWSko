@@ -1,3 +1,4 @@
+import { useT } from "@/i18n";
 import { createFileRoute, useLocation } from "@tanstack/react-router";
 import { Suspense } from "react";
 import { lazyRetry } from "@/lib/lazy-retry";
@@ -33,6 +34,7 @@ export const Route = createFileRoute("/blesky")({
 });
 
 function LightningPage() {
+  const { t } = useT();
   usePageView("page", "blesky");
   const location = useLocation();
   const shareUrl = `https://swsko.sk${location.pathname}`;
@@ -45,9 +47,9 @@ function LightningPage() {
             <Zap className="h-5 w-5" />
           </span>
           <div>
-            <h1 className="text-2xl font-semibold tracking-tight sm:text-3xl">Mapa bleskov</h1>
+            <h1 className="text-2xl font-semibold tracking-tight sm:text-3xl">{t("map.page.lightning.title")}</h1>
             <p className="text-sm text-muted-foreground">
-              Živé výboje zo siete Blitzortung za posledných 15 minút.
+              {t("map.page.lightning.intro")}
             </p>
           </div>
         </div>
@@ -64,14 +66,12 @@ function LightningPage() {
       </Suspense>
 
       <p className="mt-4 text-xs text-muted-foreground">
-        Ak sa v jednom okrese vyskytne 5 alebo viac výbojov za 15 minút, vzniká hlásenie o búrke,
-        ktoré nájdete v sekcii Hlásenia. Dáta poskytuje komunitná sieť Blitzortung.org a majú
-        orientačný charakter.
+        {t("map.page.lightning.note")}
       </p>
 
       <ShareButtons
         url={shareUrl}
-        title="Mapa bleskov — Severe Weather Slovakia"
+        title={t("map.page.lightning.title") + " — Severe Weather Slovakia"}
         variant="compact"
         className="mt-4 justify-start"
       />

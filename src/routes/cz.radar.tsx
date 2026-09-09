@@ -1,3 +1,4 @@
+import { useT } from "@/i18n";
 import { createFileRoute, ClientOnly, useLocation } from "@tanstack/react-router";
 import { Suspense } from "react";
 import { lazyRetry } from "@/lib/lazy-retry";
@@ -38,6 +39,7 @@ function LoadingFallback() {
 }
 
 function CzRadarPage() {
+  const { t } = useT();
   usePageView("page", "cz-radar");
   const location = useLocation();
   const shareUrl = `https://swsko.sk${location.pathname}`;
@@ -51,11 +53,9 @@ function CzRadarPage() {
             <RadarIcon className="h-5 w-5" />
           </span>
           <div>
-            <h1 className="text-2xl font-semibold tracking-tight sm:text-3xl">
-              Radar zrážok — Česko
-            </h1>
+            <h1 className="text-2xl font-semibold tracking-tight sm:text-3xl">{t("map.page.cz.radar.title")}</h1>
             <p className="text-sm text-muted-foreground">
-              Živá animácia zrážok nad Českom · dáta{" "}
+              {t("map.page.cz.radar.intro")}{" "}
               <a
                 href="https://opendata.chmi.cz/"
                 target="_blank"
@@ -78,13 +78,12 @@ function CzRadarPage() {
       <RadarScale className="mt-4" />
 
       <p className="mt-4 text-xs text-muted-foreground">
-        Radarová mozaika ČHMÚ (opendata) s 5-minútovým krokom, na našej stránke sa obnovuje každých
-        10 minút. Dáta majú orientačný charakter.
+        {t("map.page.cz.radar.note")}
       </p>
 
       <ShareButtons
         url={shareUrl}
-        title="Radar zrážok v Česku — SWS"
+        title={t("map.page.cz.radar.title") + " — SWS"}
         variant="compact"
         className="mt-4 justify-start"
       />

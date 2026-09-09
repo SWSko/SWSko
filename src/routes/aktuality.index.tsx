@@ -1,4 +1,5 @@
 import { createFileRoute, Link } from "@tanstack/react-router";
+import { useT } from "@/i18n";
 import { EmptyState } from "@/components/DataState";
 import { listArticles, type ArticleListItem } from "@/lib/articles.functions";
 import { Card, CardContent, CardHeader } from "@/components/ui/card";
@@ -40,24 +41,22 @@ function formatDate(date: string | null) {
 
 function AktualityPage() {
   const { articles } = Route.useLoaderData() as { articles: ArticleListItem[] };
+  const t = useT();
 
   return (
     <main className="min-h-screen bg-background px-4 py-12 sm:px-6 lg:px-8">
       <div className="mx-auto max-w-7xl">
         <header className="mb-10">
           <h1 className="text-3xl font-bold tracking-tight text-foreground sm:text-4xl">
-            Aktuality
+            {t("page.aktuality.title")}
           </h1>
-          <p className="mt-3 max-w-2xl text-lg text-muted-foreground">
-            Najnovšie správy, analýzy a informácie o extrémnych meteorologických javoch na
-            Slovensku.
-          </p>
+          <p className="mt-3 max-w-2xl text-lg text-muted-foreground">{t("page.aktuality.subtitle")}</p>
         </header>
 
         {articles.length === 0 ? (
           <EmptyState
-            title="Zatiaľ tu nie sú žiadne články"
-            description="Pracujeme na nových. Vráť sa čoskoro späť."
+            title={t("page.aktuality.empty.title")}
+            description={t("page.aktuality.empty.desc")}
           />
         ) : (
           <div className="grid gap-6 sm:grid-cols-2 lg:grid-cols-3">
@@ -79,7 +78,7 @@ function AktualityPage() {
                 <CardHeader className="pb-2">
                   <div className="mb-2 flex items-center gap-2 text-xs text-accent">
                     <span className="rounded-full bg-accent/10 px-2 py-1 font-medium">
-                      {article.category?.name ?? "Všeobecné"}
+                      {article.category?.name ?? t("page.aktuality.category.default")}
                     </span>
                     <span className="flex items-center gap-1 text-muted-foreground">
                       <CalendarIcon className="h-3 w-3" />
@@ -96,7 +95,7 @@ function AktualityPage() {
                 </CardHeader>
                 <CardContent>
                   <p className="line-clamp-3 text-sm text-muted-foreground">
-                    {article.perex || "Prečítajte si viac v článku."}
+                    {article.perex || t("page.aktuality.perexFallback")}
                   </p>
                 </CardContent>
               </Card>

@@ -1,3 +1,4 @@
+import { useT } from "@/i18n";
 import { createFileRoute, ClientOnly, useLocation } from "@tanstack/react-router";
 import { Suspense } from "react";
 import { lazyRetry } from "@/lib/lazy-retry";
@@ -44,6 +45,7 @@ function LoadingFallback() {
 }
 
 function RadarPage() {
+  const { t } = useT();
   usePageView("page", "radar");
   const location = useLocation();
   const shareUrl = `https://swsko.sk${location.pathname}`;
@@ -57,9 +59,9 @@ function RadarPage() {
             <RadarIcon className="h-5 w-5" />
           </span>
           <div>
-            <h1 className="text-2xl font-semibold tracking-tight sm:text-3xl">Radar zrážok</h1>
+            <h1 className="text-2xl font-semibold tracking-tight sm:text-3xl">{t("map.page.radar.title")}</h1>
             <p className="text-sm text-muted-foreground">
-              Živá animácia zrážok nad Slovenskom · dáta{" "}
+              {t("map.page.radar.intro")}{" "}
               <a
                 href="https://opendata.shmu.sk/"
                 target="_blank"
@@ -81,14 +83,11 @@ function RadarPage() {
 
       <RadarScale className="mt-4" />
 
-      <p className="mt-4 text-xs text-muted-foreground">
-        Radarová animácia zobrazuje pohyb zrážkových pásov nad Slovenskom. Zdrojom je radarová
-        mozaika SHMÚ (opendata, 5-minútový krok). Dáta majú orientačný charakter.
-      </p>
+      <p className="mt-4 text-xs text-muted-foreground">{t("map.page.radar.note")}</p>
 
       <p className="mt-2 text-xs text-muted-foreground">
         <a href="/widget/radar" className="text-primary hover:underline">
-          Widget na celú obrazovku
+          {t("map.page.radar.widgetLink")}
         </a>{" "}
         — radar bez menu, vhodný na telefón či tablet v aute alebo na vloženie do iného webu.
         Voliteľne <code>?anim=1</code> (animácia), <code>?ui=0</code> (čistý obraz),{" "}
@@ -97,7 +96,7 @@ function RadarPage() {
 
       <ShareButtons
         url={shareUrl}
-        title="Radar zrážok — Severe Weather Slovakia"
+        title={t("map.page.radar.title") + " — Severe Weather Slovakia"}
         variant="compact"
         className="mt-4 justify-start"
       />

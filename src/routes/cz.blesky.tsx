@@ -1,3 +1,4 @@
+import { useT } from "@/i18n";
 import { createFileRoute, useLocation } from "@tanstack/react-router";
 import { Suspense } from "react";
 import { lazyRetry } from "@/lib/lazy-retry";
@@ -30,6 +31,7 @@ export const Route = createFileRoute("/cz/blesky")({
 });
 
 function CzLightningPage() {
+  const { t } = useT();
   usePageView("page", "cz-blesky");
   const location = useLocation();
   return (
@@ -40,11 +42,9 @@ function CzLightningPage() {
           <Zap className="h-5 w-5" />
         </span>
         <div>
-          <h1 className="text-2xl font-semibold tracking-tight sm:text-3xl">
-            Mapa bleskov — Česko
-          </h1>
+          <h1 className="text-2xl font-semibold tracking-tight sm:text-3xl">{t("map.page.cz.lightning.title")}</h1>
           <p className="text-sm text-muted-foreground">
-            Živé výboje zo siete Blitzortung za posledných 15 minút.
+            {t("map.page.lightning.intro")}
           </p>
         </div>
       </header>
@@ -60,12 +60,12 @@ function CzLightningPage() {
       </Suspense>
 
       <p className="mt-4 text-xs text-muted-foreground">
-        Výboje sa zobrazujú živo, kým máte stránku otvorenú. Dáta majú orientačný charakter.
+        {t("map.page.cz.lightning.note")}
       </p>
 
       <ShareButtons
         url={`https://swsko.sk${location.pathname}`}
-        title="Mapa bleskov v Česku — SWS"
+        title={t("map.page.cz.lightning.title") + " — SWS"}
         variant="compact"
         className="mt-4 justify-start"
       />

@@ -4,6 +4,7 @@ import { useState } from "react";
 import { useQuery } from "@tanstack/react-query";
 import { searchSite } from "@/lib/search.functions";
 import { Search, Loader2 } from "lucide-react";
+import { useT } from "@/i18n";
 
 export const Route = createFileRoute("/hladanie")({
   validateSearch: (search: Record<string, unknown>) => ({
@@ -30,13 +31,13 @@ export const Route = createFileRoute("/hladanie")({
   component: SearchPage,
 });
 
-const KIND_LABEL: Record<string, string> = {
-  article: "Aktualita",
-  encyclopedia: "SWSkopédia",
-  forecast: "Predpoveď",
-};
-
 function SearchPage() {
+  const t = useT();
+  const KIND_LABEL: Record<string, string> = {
+    article: t("page.hladanie.kind.article"),
+    encyclopedia: t("page.hladanie.kind.encyclopedia"),
+    forecast: t("page.hladanie.kind.forecast"),
+  };
   const { q } = Route.useSearch();
   const navigate = Route.useNavigate();
   const [term, setTerm] = useState(q);
@@ -50,7 +51,7 @@ function SearchPage() {
 
   return (
     <div className="mx-auto w-full max-w-3xl px-4 py-8 sm:px-6">
-      <h1 className="mb-4 text-2xl font-bold tracking-tight">Vyhľadávanie</h1>
+      <h1 className="mb-4 text-2xl font-bold tracking-tight">{t("page.hladanie.title")}</h1>
       <form
         onSubmit={(e) => {
           e.preventDefault();
@@ -63,8 +64,8 @@ function SearchPage() {
           <input
             value={term}
             onChange={(e) => setTerm(e.target.value)}
-            placeholder="Hľadaj v aktualitách, SWSkopédii a predpovediach…"
-            aria-label="Hľadaný výraz"
+            placeholder={t("page.hladanie.placeholder")}
+            aria-label={t("page.hladanie.ariaLabel")}
             className="w-full rounded-md border border-border bg-background py-2 pl-9 pr-3 text-sm"
           />
         </div>
@@ -72,20 +73,20 @@ function SearchPage() {
           type="submit"
           className="rounded-md bg-primary px-4 py-2 text-sm font-semibold text-primary-foreground"
         >
-          Hľadať
+          {t("page.hladanie.submit")}
         </button>
       </form>
 
       {q.trim().length < 2 ? (
-        <p className="text-sm text-muted-foreground">Zadaj aspoň dva znaky.</p>
+        <p className="text-sm text-muted-foreground">{t("page.hladanie.minChars")}</p>
       ) : isFetching ? (
         <div className="flex justify-center py-12">
           <Loader2 className="h-6 w-6 animate-spin text-muted-foreground" />
         </div>
       ) : !data || data.length === 0 ? (
         <EmptyState
-          title={`Pre „${q}" sme nič nenašli`}
-          description="Skús iné slovo alebo kratší výraz."
+          title={t("page.hladanie.empty.title", { q })}
+          description={t("page.hladanie.empty.desc")}
         />
       ) : (
         <ul className="space-y-2">
