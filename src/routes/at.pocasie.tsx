@@ -17,8 +17,11 @@ import { Loader2, RotateCw, Thermometer, Snowflake, Wind } from "lucide-react";
 import { getAtStations } from "@/lib/at-stations.functions";
 import type { AtStationsPayload } from "@/lib/at-stations.server";
 import { usePageView } from "@/components/ViewCounter";
+import CountryImageExport from "@/components/CountryImageExport";
+import { useIsStaff } from "@/hooks/useIsStaff";
 import ShareButtons from "@/components/ShareButtons";
 import { Button } from "@/components/ui/button";
+import CountryStationDialog, { type CountryStation } from "@/components/CountryStationDialog";
 
 export const Route = createFileRoute("/at/pocasie")({
   head: () => ({
@@ -60,6 +63,8 @@ function AtWeatherPage() {
   usePageView("page", "at-pocasie");
   const fetchStations = useServerFn(getAtStations);
   const [query, setQuery] = useState("");
+  const [selected, setSelected] = useState<CountryStation | null>(null);
+  const { isAdmin } = useIsStaff();
 
   const { data, isLoading, isError, isFetching, refetch } = useQuery<AtStationsPayload>({
     queryKey: ["at-stations"],
@@ -90,11 +95,16 @@ function AtWeatherPage() {
             obnovujú každých 30 minút.
           </p>
         </div>
+        <div className="flex flex-wrap items-center gap-2">
+        {isAdmin ? (
+          <CountryImageExport country="AT" kind="teploty" stations={data?.stations ?? []} />
+        ) : null}
         <ShareButtons
           url="https://swsko.sk/at/pocasie"
           title="Aktuálne teploty v Rakúsku — SWS"
           variant="compact"
         />
+        </div>
       </header>
 
       {isLoading ? (
@@ -149,6 +159,7 @@ function AtWeatherPage() {
             <ClientOnly fallback={<MapFallback />}>
               <Suspense fallback={<MapFallback />}>
                 <CountryTemperatureMap
+                  onSelect={(r) => setSelected(r as CountryStation)}
                   readings={data.stations}
                   geoUrl="/data/at-districts.geojson"
                   center={[47.6, 13.3]}
@@ -183,9 +194,15 @@ function AtWeatherPage() {
               </thead>
               <tbody>
                 {rows.map((s) => (
-                  <tr key={s.id} className="border-b border-border/60 last:border-0">
+                  <tr
+                    key={s.id}
+                    onClick={() => setSelected(s)}
+                    className="cursor-pointer border-b border-border/60 last:border-0 hover:bg-accent/30"
+                  >
                     <th scope="row" className="px-4 py-2.5 text-left font-medium">
-                      {s.name}
+                      <span className="underline decoration-dotted underline-offset-2">
+                        {s.name}
+                      </span>
                       {!s.tempRanked ? (
                         <span className="ml-2 text-[11px] text-muted-foreground">horská</span>
                       ) : null}
@@ -206,7 +223,7 @@ function AtWeatherPage() {
           </div>
 
           <p className="mt-3 text-xs text-muted-foreground">
-            Zdroj dát: Český hydrometeorologický ústav (opendata.chmi.cz). Stanice nad 1000 m n. m.
+            Zdroj dát: GeoSphere Austria (TAWES). Stanice nad 1000 m n. m.
             sa nezapočítavajú do teplotných rekordov. Aktualizované{" "}
             {new Date(data.updatedAt).toLocaleString("sk-SK", {
               timeZone: "Europe/Vienna",
@@ -217,6 +234,13 @@ function AtWeatherPage() {
           </p>
         </>
       )}
+      <CountryStationDialog
+        station={selected}
+        country="AT"
+        timeZone="Europe/Vienna"
+        open={!!selected}
+        onOpenChange={(o) => !o && setSelected(null)}
+      />
     </div>
   );
 }

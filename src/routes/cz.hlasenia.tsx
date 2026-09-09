@@ -3,6 +3,8 @@ import { Suspense } from "react";
 import { lazyRetry } from "@/lib/lazy-retry";
 import { MapPin, Loader2 } from "lucide-react";
 import { usePageView } from "@/components/ViewCounter";
+import CountryImageExport from "@/components/CountryImageExport";
+import { useIsStaff } from "@/hooks/useIsStaff";
 import ShareButtons from "@/components/ShareButtons";
 import MapTabs from "@/components/MapTabs";
 import ReportForm from "@/components/ReportForm";
@@ -42,6 +44,7 @@ export const Route = createFileRoute("/cz/hlasenia")({
 
 function CzReportsPage() {
   usePageView("page", "cz-hlasenia");
+  const { isAdmin } = useIsStaff();
   const location = useLocation();
   const [formOpen, setFormOpen] = useState(false);
   return (
@@ -58,6 +61,12 @@ function CzReportsPage() {
           </p>
         </div>
       </header>
+
+      {isAdmin ? (
+        <div className="mb-4 flex justify-end">
+          <CountryImageExport country="CZ" kind="hlasenia" />
+        </div>
+      ) : null}
 
       <Suspense
         fallback={

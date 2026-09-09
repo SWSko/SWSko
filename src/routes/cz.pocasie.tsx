@@ -17,8 +17,11 @@ function MapFallback() {
 import { getCzStations } from "@/lib/cz-stations.functions";
 import type { CzStationsPayload } from "@/lib/cz-stations.server";
 import { usePageView } from "@/components/ViewCounter";
+import CountryImageExport from "@/components/CountryImageExport";
+import { useIsStaff } from "@/hooks/useIsStaff";
 import ShareButtons from "@/components/ShareButtons";
 import { Button } from "@/components/ui/button";
+import CountryStationDialog, { type CountryStation } from "@/components/CountryStationDialog";
 
 export const Route = createFileRoute("/cz/pocasie")({
   head: () => ({
@@ -60,6 +63,8 @@ function CzWeatherPage() {
   usePageView("page", "cz-pocasie");
   const fetchStations = useServerFn(getCzStations);
   const [query, setQuery] = useState("");
+  const [selected, setSelected] = useState<CountryStation | null>(null);
+  const { isAdmin } = useIsStaff();
 
   const { data, isLoading, isError, isFetching, refetch } = useQuery<CzStationsPayload>({
     queryKey: ["cz-stations"],
@@ -90,11 +95,16 @@ function CzWeatherPage() {
             obnovujú každých 30 minút.
           </p>
         </div>
+        <div className="flex flex-wrap items-center gap-2">
+        {isAdmin ? (
+          <CountryImageExport country="CZ" kind="teploty" stations={data?.stations ?? []} />
+        ) : null}
         <ShareButtons
           url="https://swsko.sk/cz/pocasie"
           title="Aktuálne teploty v Česku — SWS"
           variant="compact"
         />
+        </div>
       </header>
 
       {isLoading ? (
@@ -149,6 +159,7 @@ function CzWeatherPage() {
             <ClientOnly fallback={<MapFallback />}>
               <Suspense fallback={<MapFallback />}>
                 <CountryTemperatureMap
+                  onSelect={(r) => setSelected(r as CountryStation)}
                   readings={data.stations}
                   geoUrl="/data/cz-districts.geojson"
                   center={[49.8, 15.5]}
@@ -183,9 +194,15 @@ function CzWeatherPage() {
               </thead>
               <tbody>
                 {rows.map((s) => (
-                  <tr key={s.id} className="border-b border-border/60 last:border-0">
+                  <tr
+                    key={s.id}
+                    onClick={() => setSelected(s)}
+                    className="cursor-pointer border-b border-border/60 last:border-0 hover:bg-accent/30"
+                  >
                     <th scope="row" className="px-4 py-2.5 text-left font-medium">
-                      {s.name}
+                      <span className="underline decoration-dotted underline-offset-2">
+                        {s.name}
+                      </span>
                       {!s.tempRanked ? (
                         <span className="ml-2 text-[11px] text-muted-foreground">horská</span>
                       ) : null}
@@ -217,6 +234,13 @@ function CzWeatherPage() {
           </p>
         </>
       )}
+      <CountryStationDialog
+        station={selected}
+        country="CZ"
+        timeZone="Europe/Prague"
+        open={!!selected}
+        onOpenChange={(o) => !o && setSelected(null)}
+      />
     </div>
   );
 }

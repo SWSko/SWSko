@@ -63,10 +63,12 @@ type Props = {
   readings: StationReading[];
   geoUrl: string;
   center: [number, number];
+  /** kliknutie na „Detail stanice“ v bubline */
+  onSelect?: (reading: StationReading) => void;
 };
 
 /** Mapa aktuálnych teplôt pre zvolenú krajinu (CZ/AT). */
-export default function CountryTemperatureMap({ readings, geoUrl, center }: Props) {
+export default function CountryTemperatureMap({ readings, geoUrl, center, onSelect }: Props) {
   const [geo, setGeo] = useState<FeatureCollection | null>(null);
   const [zoom, setZoom] = useState(7);
 
@@ -144,6 +146,15 @@ export default function CountryTemperatureMap({ readings, geoUrl, center }: Prop
                   >
                     {r.temp.toFixed(1)}°C
                   </span>
+                  {onSelect ? (
+                    <button
+                      type="button"
+                      onClick={() => onSelect(r)}
+                      className="mt-1 block w-full text-xs font-semibold text-primary hover:underline"
+                    >
+                      Detail stanice
+                    </button>
+                  ) : null}
                 </div>
               </Popup>
             </Marker>

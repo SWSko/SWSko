@@ -22,3 +22,8 @@
 - [x] Zrážky INCA (1 km, krok 15 min), obnova 10 min
 - [x] Mapa bleskov a hlásení, automatické hlásenia (vietor, mráz, horúčava)
 - [x] Samostatná sekcia „Počasie AT" v menu, sitemap
+
+## CZ/AT rozšírenie (hotové)
+- Detail stanice s 24h grafom a dennými záznamami (/cz/pocasie, /at/pocasie)
+- Stiahnutie brandovaných obrázkov (teploty, vietor, hlásenia) pre CZ a AT — pre adminov
+- Mapa zrážok /cz/zrazky a /at/zrazky + automatické hlásenia dažďa každých 30 minút

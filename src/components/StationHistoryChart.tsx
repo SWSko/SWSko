@@ -10,19 +10,27 @@ import {
 } from "recharts";
 import { getStationHistory } from "@/lib/station-history.functions";
 
-function hour(iso: string): string {
+function hour(iso: string, timeZone: string): string {
   return new Intl.DateTimeFormat("sk-SK", {
     hour: "2-digit",
     minute: "2-digit",
-    timeZone: "Europe/Bratislava",
+    timeZone,
   }).format(new Date(iso));
 }
 
 /** Priebeh teploty a nárazov vetra stanice za posledných 24 hodín. */
-export default function StationHistoryChart({ stationId }: { stationId: string }) {
+export default function StationHistoryChart({
+  stationId,
+  country = "SK",
+  timeZone = "Europe/Bratislava",
+}: {
+  stationId: string;
+  country?: "SK" | "CZ" | "AT";
+  timeZone?: string;
+}) {
   const { data, isLoading } = useQuery({
-    queryKey: ["station-history", stationId],
-    queryFn: () => getStationHistory({ data: { stationId } }),
+    queryKey: ["station-history", country, stationId],
+    queryFn: () => getStationHistory({ data: { stationId, country } }),
     staleTime: 10 * 60_000,
   });
 
@@ -38,7 +46,7 @@ export default function StationHistoryChart({ stationId }: { stationId: string }
   }
 
   const points = data.map((p) => ({
-    t: hour(p.measured_at),
+    t: hour(p.measured_at, timeZone),
     temp: p.temp,
     gust: p.gust,
   }));

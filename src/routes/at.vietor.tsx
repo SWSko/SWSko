@@ -3,6 +3,8 @@ import { Suspense } from "react";
 import { lazyRetry } from "@/lib/lazy-retry";
 import { Wind, Loader2 } from "lucide-react";
 import { usePageView } from "@/components/ViewCounter";
+import CountryImageExport from "@/components/CountryImageExport";
+import { useIsStaff } from "@/hooks/useIsStaff";
 import MapTabs from "@/components/MapTabs";
 import ShareButtons from "@/components/ShareButtons";
 
@@ -31,6 +33,7 @@ export const Route = createFileRoute("/at/vietor")({
 
 function AtWindPage() {
   usePageView("page", "at-vietor");
+  const { isAdmin } = useIsStaff();
   const location = useLocation();
   return (
     <div className="mx-auto w-full max-w-5xl px-4 py-10 sm:px-6 sm:py-14">
@@ -46,6 +49,12 @@ function AtWindPage() {
           </p>
         </div>
       </header>
+
+      {isAdmin ? (
+        <div className="mb-4 flex justify-end">
+          <CountryImageExport country="AT" kind="vietor" />
+        </div>
+      ) : null}
 
       <Suspense
         fallback={

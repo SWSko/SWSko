@@ -22,7 +22,24 @@ const ZOOM = 7;
 const TILE = 256;
 /** krok vzorkovania dlaždice v pixeloch – rovnaký ako na mape zrážok */
 const STEP = 3;
-const BBOX = { minLat: 47.5, maxLat: 49.8, minLon: 16.6, maxLon: 22.8 };
+type Bbox = { minLat: number; maxLat: number; minLon: number; maxLon: number };
+const BBOX: Bbox = { minLat: 47.5, maxLat: 49.8, minLon: 16.6, maxLon: 22.8 };
+
+/** Výrez a mapové podklady pre jednotlivé krajiny. */
+const COUNTRY_CONF: Record<
+  "SK" | "CZ" | "AT",
+  { bbox: Bbox; districts: "sk-districts" | "cz-districts" | "at-districts" }
+> = {
+  SK: { bbox: BBOX, districts: "sk-districts" },
+  CZ: {
+    bbox: { minLat: 48.5, maxLat: 51.1, minLon: 12.0, maxLon: 18.9 },
+    districts: "cz-districts",
+  },
+  AT: {
+    bbox: { minLat: 46.3, maxLat: 49.1, minLon: 9.4, maxLon: 17.2 },
+    districts: "at-districts",
+  },
+};
 /** jedno automatické hlásenie o daždi na okres za 45 minút */
 const RAIN_COOLDOWN_MS = 45 * 60 * 1000;
 /** minimálny počet buniek súvislej oblasti nad okresom */
@@ -154,7 +171,7 @@ export async function fetchShmuPrecipGrid(back = 0): Promise<ServerGrid | null> 
  * Stiahne radarový snímok (0 = najnovší, 1 = predchádzajúci)
  * a prevedie ho na mriežku intenzity nad výrezom SR.
  */
-async function fetchPrecipGridServer(back = 0): Promise<ServerGrid | null> {
+async function fetchPrecipGridServer(back = 0, bbox: Bbox = BBOX): Promise<ServerGrid | null> {
   const res = await fetch("https://api.rainviewer.com/public/weather-maps.json");
   if (!res.ok) return null;
   const maps = (await res.json()) as {
@@ -165,10 +182,10 @@ async function fetchPrecipGridServer(back = 0): Promise<ServerGrid | null> {
   if (past.length <= back) return null;
   const frame = past[past.length - 1 - back];
 
-  const x0 = Math.floor(lonToPx(BBOX.minLon) / TILE);
-  const x1 = Math.floor(lonToPx(BBOX.maxLon) / TILE);
-  const y0 = Math.floor(latToPx(BBOX.maxLat) / TILE);
-  const y1 = Math.floor(latToPx(BBOX.minLat) / TILE);
+  const x0 = Math.floor(lonToPx(bbox.minLon) / TILE);
+  const x1 = Math.floor(lonToPx(bbox.maxLon) / TILE);
+  const y0 = Math.floor(latToPx(bbox.maxLat) / TILE);
+  const y1 = Math.floor(latToPx(bbox.minLat) / TILE);
 
   const width = (x1 - x0 + 1) * TILE;
   const height = (y1 - y0 + 1) * TILE;
@@ -234,6 +251,7 @@ async function fetchPrecipGridServer(back = 0): Promise<ServerGrid | null> {
 export async function detectPrecip(
   supabaseAdmin: AdminClient,
   origin: string,
+  country: "SK" | "CZ" | "AT" = "SK",
 ): Promise<{
   samples: number;
   okresy: number;
@@ -241,15 +259,20 @@ export async function detectPrecip(
   cleared: number;
   radarOutage?: boolean;
 }> {
-  // primárny zdroj: radarová mozaika SHMÚ (dBZ), záloha: RainViewer
-  let [grid, prevGrid] = await Promise.all([
-    fetchShmuPrecipGrid(0).catch(() => null),
-    fetchShmuPrecipGrid(1).catch(() => null),
-  ]);
+  const conf = COUNTRY_CONF[country];
+  // primárny zdroj: radarová mozaika SHMÚ (dBZ, len SK), záloha: RainViewer
+  let grid: ServerGrid | null = null;
+  let prevGrid: ServerGrid | null = null;
+  if (country === "SK") {
+    [grid, prevGrid] = await Promise.all([
+      fetchShmuPrecipGrid(0).catch(() => null),
+      fetchShmuPrecipGrid(1).catch(() => null),
+    ]);
+  }
   if (!grid) {
     [grid, prevGrid] = await Promise.all([
-      fetchPrecipGridServer(0),
-      fetchPrecipGridServer(1).catch(() => null),
+      fetchPrecipGridServer(0, conf.bbox),
+      fetchPrecipGridServer(1, conf.bbox).catch(() => null),
     ]);
   }
   if (!grid) {
@@ -257,7 +280,7 @@ export async function detectPrecip(
     return { samples: 0, okresy: 0, alerts: 0, cleared: 0, radarOutage: true };
   }
 
-  const districts = await loadDistricts(origin);
+  const districts = await loadDistricts(origin, conf.districts);
   const { cols, rows } = grid;
   // dvoj-snímkový filter ako na mape: echo musí byť aj v predchádzajúcom snímku
   let persisted = new Uint8Array(grid.levels);
@@ -315,8 +338,9 @@ export async function detectPrecip(
   const raining = new Set(hits.map(([okres]) => okres));
   // prázdna mriežka po nedávnom nenulovom behu = pravdepodobný výpadok dlaždíc,
   // vtedy hlásenia nemažeme
-  const outage = grid.levels.every((v) => v === 0) && (await hadRecentRadarData(supabaseAdmin));
-  const cleared = outage ? 0 : await clearStaleRain(supabaseAdmin, raining);
+  const outage =
+    grid.levels.every((v) => v === 0) && (await hadRecentRadarData(supabaseAdmin, country));
+  const cleared = outage ? 0 : await clearStaleRain(supabaseAdmin, raining, country);
   if (!hits.length) return { samples: wetCells, okresy: 0, alerts: 0, cleared, radarOutage: outage };
 
   const cooldownSince = new Date(Date.now() - RAIN_COOLDOWN_MS).toISOString();
@@ -325,6 +349,7 @@ export async function detectPrecip(
     .select("okres")
     .eq("is_auto", true)
     .in("typ_javu", ["Dážď", "Silný dážď"])
+    .eq("country", country)
     .gte("created_at", cooldownSince);
   const blocked = new Set((existing ?? []).map((r) => r.okres));
 
@@ -336,7 +361,8 @@ export async function detectPrecip(
     const cLat = v.lat / v.count;
     const cLon = v.lon / v.count;
     const { describePlace } = await import("@/lib/obce.server");
-    const place = await describePlace(origin, cLat, cLon, okres);
+    const place =
+      country === "SK" ? await describePlace(origin, cLat, cLon, okres) : `okres ${okres}`;
     const placeLabel = place.replace(/\s*\(okres .*\)$/, "");
     const text = heavy
       ? `Radar zaznamenal intenzívne zrážky — ${place}.`
@@ -354,7 +380,8 @@ export async function detectPrecip(
           lat: cLat,
           lon: cLon,
           is_auto: true,
-          auto_key: `dazd:${okres}:${Math.floor(Date.now() / RAIN_COOLDOWN_MS)}`,
+          country,
+          auto_key: `dazd:${country}:${okres}:${Math.floor(Date.now() / RAIN_COOLDOWN_MS)}`,
         },
         { onConflict: "auto_key", ignoreDuplicates: true },
       )
@@ -372,11 +399,14 @@ export async function detectPrecip(
 const CLEAR_GRACE_MS = 5 * 60 * 1000;
 
 /** Mal predchádzajúci beh radarové dáta? (rozlíši výpadok od naozaj suchého počasia) */
-async function hadRecentRadarData(supabaseAdmin: AdminClient): Promise<boolean> {
+async function hadRecentRadarData(
+  supabaseAdmin: AdminClient,
+  country: "SK" | "CZ" | "AT",
+): Promise<boolean> {
   const { data } = await supabaseAdmin
     .from("job_runs")
     .select("detail")
-    .eq("job", "precip-poll")
+    .eq("job", country === "SK" ? "precip-poll" : `precip-poll-${country.toLowerCase()}`)
     .order("created_at", { ascending: false })
     .limit(1);
   const detail = (data?.[0]?.detail ?? null) as { samples?: number } | null;
@@ -390,12 +420,14 @@ async function hadRecentRadarData(supabaseAdmin: AdminClient): Promise<boolean> 
 async function clearStaleRain(
   supabaseAdmin: AdminClient,
   raining: Set<string>,
+  country: "SK" | "CZ" | "AT",
 ): Promise<number> {
   const { data } = await supabaseAdmin
     .from("reports")
     .select("id, okres")
     .eq("is_auto", true)
     .in("typ_javu", ["Dážď", "Silný dážď"])
+    .eq("country", country)
     .lt("created_at", new Date(Date.now() - CLEAR_GRACE_MS).toISOString());
   const stale = (data ?? []).filter((r) => !r.okres || !raining.has(r.okres)).map((r) => r.id);
   if (!stale.length) return 0;
