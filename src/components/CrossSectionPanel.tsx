@@ -16,6 +16,8 @@ import { Loader2, LineChart, RotateCcw, ImageDown } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { toast } from "sonner";
 import { DISTRICT_BASE_STYLE } from "@/lib/geo-utils";
+import { SHMU_BOUNDS } from "@/lib/radar-image";
+import { CHMI_RADAR_BOUNDS } from "@/lib/cz-radar-bounds";
 import { getCrossSection } from "@/lib/cross-section.functions";
 import {
   crossSectionFilename,
