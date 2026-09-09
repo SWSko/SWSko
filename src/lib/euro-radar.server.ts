@@ -159,26 +159,50 @@ async function drawDwd(best: Float32Array, timeIso: string): Promise<void> {
   const miny = mercMeters(EURO_BOUNDS.south);
   const maxy = mercMeters(EURO_BOUNDS.north);
 
-  const url = new URL(DWD_WMS);
-  url.searchParams.set("service", "WMS");
-  url.searchParams.set("version", "1.3.0");
-  url.searchParams.set("request", "GetMap");
-  url.searchParams.set("layers", DWD_LAYER);
-  url.searchParams.set("styles", "");
-  url.searchParams.set("format", "image/png");
-  url.searchParams.set("transparent", "true");
-  url.searchParams.set("crs", "EPSG:3857");
-  url.searchParams.set("bbox", `${minx},${miny},${maxx},${maxy}`);
-  url.searchParams.set("width", String(W));
-  url.searchParams.set("height", String(H));
-  url.searchParams.set("time", timeIso.replace(/\.\d{3}Z$/, "Z"));
+  const base = new URL(DWD_WMS);
+  base.searchParams.set("service", "WMS");
+  base.searchParams.set("version", "1.3.0");
+  base.searchParams.set("request", "GetMap");
+  base.searchParams.set("layers", DWD_LAYER);
+  base.searchParams.set("styles", "");
+  base.searchParams.set("format", "image/png");
+  base.searchParams.set("transparent", "true");
+  base.searchParams.set("crs", "EPSG:3857");
+  base.searchParams.set("bbox", `${minx},${miny},${maxx},${maxy}`);
+  base.searchParams.set("width", String(W));
+  base.searchParams.set("height", String(H));
 
-  const res = await fetch(url, { signal: AbortSignal.timeout(25_000) });
-  if (!res.ok) throw new Error(`DWD WMS: HTTP ${res.status}`);
-  const type = res.headers.get("content-type") ?? "";
-  if (!type.includes("image/png")) throw new Error("DWD WMS: neobrázková odpoveď");
+  // Skúsime presný čas; DWD zverejňuje snímky s oneskorením, preto pri
+  // nenájdenom termíne krokujeme dozadu a nakoniec vezmeme poslednú dostupnú.
+  const wanted = new Date(timeIso).getTime();
+  const attempts: (string | null)[] = [
+    new Date(wanted).toISOString().replace(/\.\d{3}Z$/, "Z"),
+    new Date(wanted - STEP_MS).toISOString().replace(/\.\d{3}Z$/, "Z"),
+    new Date(wanted - 2 * STEP_MS).toISOString().replace(/\.\d{3}Z$/, "Z"),
+    Date.now() - wanted < 30 * 60 * 1000 ? null : undefined,
+  ].filter((v) => v !== undefined) as (string | null)[];
 
-  const img = decodePng(new Uint8Array(await res.arrayBuffer()));
+  let buf: ArrayBuffer | null = null;
+  let lastErr: unknown = new Error("DWD WMS: bez snímky");
+  for (const t of attempts) {
+    const url = new URL(base);
+    if (t) url.searchParams.set("time", t);
+    try {
+      const res = await fetch(url, { signal: AbortSignal.timeout(25_000) });
+      if (!res.ok) throw new Error(`DWD WMS: HTTP ${res.status}`);
+      if (!(res.headers.get("content-type") ?? "").includes("image/png")) {
+        throw new Error("DWD WMS: termín nie je dostupný");
+      }
+      buf = await res.arrayBuffer();
+      break;
+    } catch (err) {
+      lastErr = err;
+    }
+  }
+  if (!buf) throw lastErr;
+
+  const img = decodePng(new Uint8Array(buf));
+
   const { width, height, channels, data } = img as unknown as {
     width: number;
     height: number;
