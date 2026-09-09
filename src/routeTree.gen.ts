@@ -91,6 +91,7 @@ import { Route as ApiPublicHooksHourlyFacebookRouteImport } from './routes/api/p
 import { Route as ApiPublicHooksHeatPollRouteImport } from './routes/api/public/hooks/heat-poll'
 import { Route as ApiPublicHooksDailyMaxFacebookRouteImport } from './routes/api/public/hooks/daily-max-facebook'
 import { Route as ApiPublicHooksCzStationsPollRouteImport } from './routes/api/public/hooks/cz-stations-poll'
+import { Route as ApiPublicHooksAtStationsPollRouteImport } from './routes/api/public/hooks/at-stations-poll'
 import { Route as AuthenticatedAdminPredpovedeIdRouteImport } from './routes/_authenticated/admin.predpovede.$id'
 import { Route as AuthenticatedAdminEncyklopediaSlugRouteImport } from './routes/_authenticated/admin.encyklopedia.$slug'
 import { Route as AuthenticatedAdminArticlesSlugRouteImport } from './routes/_authenticated/admin.articles.$slug'
@@ -532,6 +533,12 @@ const ApiPublicHooksCzStationsPollRoute =
     path: '/api/public/hooks/cz-stations-poll',
     getParentRoute: () => rootRouteImport,
   } as any)
+const ApiPublicHooksAtStationsPollRoute =
+  ApiPublicHooksAtStationsPollRouteImport.update({
+    id: '/api/public/hooks/at-stations-poll',
+    path: '/api/public/hooks/at-stations-poll',
+    getParentRoute: () => rootRouteImport,
+  } as any)
 const AuthenticatedAdminPredpovedeIdRoute =
   AuthenticatedAdminPredpovedeIdRouteImport.update({
     id: '/predpovede/$id',
@@ -662,6 +669,7 @@ export interface FileRoutesByFullPath {
   '/admin/articles/$slug': typeof AuthenticatedAdminArticlesSlugRoute
   '/admin/encyklopedia/$slug': typeof AuthenticatedAdminEncyklopediaSlugRoute
   '/admin/predpovede/$id': typeof AuthenticatedAdminPredpovedeIdRoute
+  '/api/public/hooks/at-stations-poll': typeof ApiPublicHooksAtStationsPollRoute
   '/api/public/hooks/cz-stations-poll': typeof ApiPublicHooksCzStationsPollRoute
   '/api/public/hooks/daily-max-facebook': typeof ApiPublicHooksDailyMaxFacebookRoute
   '/api/public/hooks/heat-poll': typeof ApiPublicHooksHeatPollRoute
@@ -750,6 +758,7 @@ export interface FileRoutesByTo {
   '/admin/articles/$slug': typeof AuthenticatedAdminArticlesSlugRoute
   '/admin/encyklopedia/$slug': typeof AuthenticatedAdminEncyklopediaSlugRoute
   '/admin/predpovede/$id': typeof AuthenticatedAdminPredpovedeIdRoute
+  '/api/public/hooks/at-stations-poll': typeof ApiPublicHooksAtStationsPollRoute
   '/api/public/hooks/cz-stations-poll': typeof ApiPublicHooksCzStationsPollRoute
   '/api/public/hooks/daily-max-facebook': typeof ApiPublicHooksDailyMaxFacebookRoute
   '/api/public/hooks/heat-poll': typeof ApiPublicHooksHeatPollRoute
@@ -846,6 +855,7 @@ export interface FileRoutesById {
   '/_authenticated/admin/articles/$slug': typeof AuthenticatedAdminArticlesSlugRoute
   '/_authenticated/admin/encyklopedia/$slug': typeof AuthenticatedAdminEncyklopediaSlugRoute
   '/_authenticated/admin/predpovede/$id': typeof AuthenticatedAdminPredpovedeIdRoute
+  '/api/public/hooks/at-stations-poll': typeof ApiPublicHooksAtStationsPollRoute
   '/api/public/hooks/cz-stations-poll': typeof ApiPublicHooksCzStationsPollRoute
   '/api/public/hooks/daily-max-facebook': typeof ApiPublicHooksDailyMaxFacebookRoute
   '/api/public/hooks/heat-poll': typeof ApiPublicHooksHeatPollRoute
@@ -942,6 +952,7 @@ export interface FileRouteTypes {
     | '/admin/articles/$slug'
     | '/admin/encyklopedia/$slug'
     | '/admin/predpovede/$id'
+    | '/api/public/hooks/at-stations-poll'
     | '/api/public/hooks/cz-stations-poll'
     | '/api/public/hooks/daily-max-facebook'
     | '/api/public/hooks/heat-poll'
@@ -1030,6 +1041,7 @@ export interface FileRouteTypes {
     | '/admin/articles/$slug'
     | '/admin/encyklopedia/$slug'
     | '/admin/predpovede/$id'
+    | '/api/public/hooks/at-stations-poll'
     | '/api/public/hooks/cz-stations-poll'
     | '/api/public/hooks/daily-max-facebook'
     | '/api/public/hooks/heat-poll'
@@ -1125,6 +1137,7 @@ export interface FileRouteTypes {
     | '/_authenticated/admin/articles/$slug'
     | '/_authenticated/admin/encyklopedia/$slug'
     | '/_authenticated/admin/predpovede/$id'
+    | '/api/public/hooks/at-stations-poll'
     | '/api/public/hooks/cz-stations-poll'
     | '/api/public/hooks/daily-max-facebook'
     | '/api/public/hooks/heat-poll'
@@ -1194,6 +1207,7 @@ export interface RootRouteChildren {
   ApiPublicLegacyLoginRoute: typeof ApiPublicLegacyLoginRoute
   ApiPublicMigrateUsersRoute: typeof ApiPublicMigrateUsersRoute
   ApiPublicVersionRoute: typeof ApiPublicVersionRoute
+  ApiPublicHooksAtStationsPollRoute: typeof ApiPublicHooksAtStationsPollRoute
   ApiPublicHooksCzStationsPollRoute: typeof ApiPublicHooksCzStationsPollRoute
   ApiPublicHooksDailyMaxFacebookRoute: typeof ApiPublicHooksDailyMaxFacebookRoute
   ApiPublicHooksHeatPollRoute: typeof ApiPublicHooksHeatPollRoute
@@ -1794,6 +1808,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof ApiPublicHooksCzStationsPollRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/api/public/hooks/at-stations-poll': {
+      id: '/api/public/hooks/at-stations-poll'
+      path: '/api/public/hooks/at-stations-poll'
+      fullPath: '/api/public/hooks/at-stations-poll'
+      preLoaderRoute: typeof ApiPublicHooksAtStationsPollRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/_authenticated/admin/predpovede/$id': {
       id: '/_authenticated/admin/predpovede/$id'
       path: '/predpovede/$id'
@@ -2046,6 +2067,7 @@ const rootRouteChildren: RootRouteChildren = {
   ApiPublicLegacyLoginRoute: ApiPublicLegacyLoginRoute,
   ApiPublicMigrateUsersRoute: ApiPublicMigrateUsersRoute,
   ApiPublicVersionRoute: ApiPublicVersionRoute,
+  ApiPublicHooksAtStationsPollRoute: ApiPublicHooksAtStationsPollRoute,
   ApiPublicHooksCzStationsPollRoute: ApiPublicHooksCzStationsPollRoute,
   ApiPublicHooksDailyMaxFacebookRoute: ApiPublicHooksDailyMaxFacebookRoute,
   ApiPublicHooksHeatPollRoute: ApiPublicHooksHeatPollRoute,
