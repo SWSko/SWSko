@@ -7,7 +7,7 @@ export type StationReading = {
   lat?: number;
   lon?: number;
   alt?: number;
-  source: "SHMÚ" | "METAR";
+  source: "SHMÚ" | "METAR" | "ČHMÚ";
   /** relatívna vlhkosť [%] */
   humidity?: number | null;
   /** priemerná rýchlosť vetra [m/s] */
