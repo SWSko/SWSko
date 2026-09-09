@@ -195,11 +195,11 @@ function DiscussionList() {
         <EmptyState title={t("page.diskusia.empty.title")} description={t("page.diskusia.empty.desc")} />
       ) : (
         <ul className="space-y-3">
-          {topics.map((t) => (
-            <li key={t.id}>
+          {topics.map((t2) => (
+            <li key={t2.id}>
               <Link
                 to="/diskusia/$slug"
-                params={{ slug: t.slug }}
+                params={{ slug: t2.slug }}
                 className="group flex items-start gap-4 rounded-xl border border-border bg-card p-5 transition-all hover:-translate-y-0.5 hover:border-primary/50 hover:shadow-elegant"
               >
                 <div className="mt-0.5 inline-flex h-10 w-10 shrink-0 items-center justify-center rounded-lg bg-accent text-primary">
@@ -207,15 +207,15 @@ function DiscussionList() {
                 </div>
                 <div className="min-w-0 flex-1">
                   <h2 className="text-base font-semibold text-foreground group-hover:text-primary">
-                    {t.title}
+                    {t2.title}
                   </h2>
-                  {t.description && (
+                  {t2.description && (
                     <p className="mt-1 text-sm text-muted-foreground line-clamp-2">
-                      {t.description}
+                      {t2.description}
                     </p>
                   )}
                   <p className="mt-2 text-xs text-muted-foreground">
-                    {new Date(t.created_at).toLocaleDateString("sk-SK")} · {t.postCount}{" "}
+                    {new Date(t2.created_at).toLocaleDateString("sk-SK")} · {t2.postCount}{" "}
                     {t2.postCount === 1
                       ? t("page.diskusia.post.one")
                       : t2.postCount >= 2 && t2.postCount <= 4
@@ -224,7 +224,7 @@ function DiscussionList() {
                   </p>
                 </div>
                 <div className="shrink-0 self-center rounded-lg bg-accent px-3 py-1.5 text-sm font-semibold text-primary">
-                  {t.postCount}
+                  {t2.postCount}
                 </div>
               </Link>
             </li>
