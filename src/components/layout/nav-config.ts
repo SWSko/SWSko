@@ -49,11 +49,11 @@ export const MAP_BAR_PATHS = MAP_BAR_LINKS.map((m) => m.to);
 
 export const NAV: NavEntry[] = [
   { kind: "link", to: "/", label: "Domov" },
-  { kind: "link", to: "/sk-a-okolie", label: "SK a okolie" },
+  { kind: "link", to: "/sk-a-okolie", label: "Počasie SK a okolie" },
 
   {
     kind: "group",
-    label: "Počasie SK a okolie",
+    label: "Počasie SK",
     items: [
       { to: "/pocasie", label: "Aktuálne teploty", desc: "Merania staníc a historické záznamy" },
       { to: "/predpovede", label: "Predpovede", desc: "Aktuálna predpoveď od našich autorov" },

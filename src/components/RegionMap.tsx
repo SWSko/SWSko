@@ -37,6 +37,12 @@ const GEO_URLS = [
   "/data/at-districts.geojson",
 ];
 
+const OUTLINE_URLS = [
+  "/data/sk-outline.geojson",
+  "/data/cz-outline.geojson",
+  "/data/at-outline.geojson",
+];
+
 function tempColor(t: number): string {
   if (t <= -10) return "#818cf8";
   if (t <= 0) return "#38bdf8";
@@ -60,8 +66,9 @@ function FitRegion({ data }: { data: FeatureCollection }) {
   const map = useMap();
   useEffect(() => {
     const bounds = L.geoJSON(data).getBounds();
-    map.fitBounds(bounds, { padding: [10, 10], animate: false });
-    map.setMaxBounds(bounds.pad(0.25));
+    map.fitBounds(bounds, { padding: [24, 24], animate: false });
+    map.setMinZoom(map.getZoom());
+    map.setMaxBounds(bounds.pad(0.15));
   }, [data, map]);
   return null;
 }
@@ -99,6 +106,7 @@ function useLatestFrame(url: string): Frame | null {
 /** Veľká spoločná mapa Slovenska, Česka a Rakúska so všetkými vrstvami. */
 export default function RegionMap() {
   const [geo, setGeo] = useState<FeatureCollection | null>(null);
+  const [outlines, setOutlines] = useState<FeatureCollection | null>(null);
   const [active, setActive] = useState<LayerKey[]>([
     "radar",
     "blesky",
@@ -122,6 +130,17 @@ export default function RegionMap() {
       .then((sets) => {
         if (!alive) return;
         setGeo({
+          type: "FeatureCollection",
+          features: sets.flatMap((s) => s.features ?? []),
+        });
+      })
+      .catch(() => {});
+    Promise.all(
+      OUTLINE_URLS.map((u) => fetch(u).then((r) => r.json() as Promise<FeatureCollection>)),
+    )
+      .then((sets) => {
+        if (!alive) return;
+        setOutlines({
           type: "FeatureCollection",
           features: sets.flatMap((s) => s.features ?? []),
         });
@@ -207,7 +226,7 @@ export default function RegionMap() {
   }
 
   return (
-    <div className="relative flex min-h-[calc(100dvh-4rem)] w-full flex-col">
+    <div className="relative flex w-full flex-col">
       <div className="grid grid-cols-5 gap-1 border-b border-border bg-background/80 p-1.5 backdrop-blur sm:flex sm:items-center sm:gap-1.5 sm:px-2 sm:py-2">
         {LAYERS.map((l) => {
           const on = has(l.key);
@@ -230,7 +249,7 @@ export default function RegionMap() {
         })}
       </div>
 
-      <div className="relative min-h-[70dvh] flex-1">
+      <div className="relative h-[62dvh] sm:h-[72dvh]">
         <MapContainer
           center={[48.6, 15.5]}
           zoom={6}
@@ -244,6 +263,18 @@ export default function RegionMap() {
           <FitRegion data={geo} />
           <ZoomWatch onZoom={setZoom} />
           <GeoJSON data={geo} style={() => ({ ...DISTRICT_BASE_STYLE })} />
+          {outlines && (
+            <GeoJSON
+              data={outlines}
+              interactive={false}
+              style={() => ({
+                color: "#ffffff",
+                weight: 2.5,
+                opacity: 0.9,
+                fill: false,
+              })}
+            />
+          )}
 
           {has("radar") && shmu ? (
             <ImageOverlay
