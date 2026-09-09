@@ -4,6 +4,8 @@ import { Crosshair, Loader2, MapPin, RefreshCw, Thermometer, Wind } from "lucide
 import { getHereNow, type HereNow as HereNowData } from "@/lib/here-now.functions";
 import { toKmh } from "@/lib/wind-constants";
 import { styleForJav } from "@/lib/jav-style";
+import { useT, useLanguage, HTML_LANG, type Lang } from "@/i18n";
+import { javLabel } from "@/lib/jav-i18n";
 
 type State =
   | { kind: "idle" }
@@ -11,8 +13,8 @@ type State =
   | { kind: "error"; message: string }
   | { kind: "ready"; data: HereNowData };
 
-function timeSk(iso: string): string {
-  return new Date(iso).toLocaleTimeString("sk-SK", {
+function timeLocalized(iso: string, lang: Lang): string {
+  return new Date(iso).toLocaleTimeString(HTML_LANG[lang] || "sk-SK", {
     hour: "2-digit",
     minute: "2-digit",
     timeZone: "Europe/Bratislava",
@@ -21,12 +23,13 @@ function timeSk(iso: string): string {
 
 /** „Tu a teraz“ — situácia okolo používateľa podľa GPS (poloha sa neukladá). */
 export default function HereNow() {
+  const t = useT();
   const fetchHereNow = useServerFn(getHereNow);
   const [state, setState] = useState<State>({ kind: "idle" });
 
   const run = useCallback(() => {
     if (typeof navigator === "undefined" || !navigator.geolocation) {
-      setState({ kind: "error", message: "Tvoj prehliadač nepodporuje zisťovanie polohy." });
+      setState({ kind: "error", message: t("home.hereNow.noGeoSupport") });
       return;
     }
     setState({ kind: "loading" });
@@ -43,20 +46,18 @@ export default function HereNow() {
         } catch {
           setState({
             kind: "error",
-            message:
-              "Údaje sa nepodarilo načítať. Ak si mimo Slovenska, prehľad zatiaľ nedokážeme zostaviť.",
+            message: t("home.hereNow.loadError"),
           });
         }
       },
       () =>
         setState({
           kind: "error",
-          message:
-            "Polohu sa nepodarilo zistiť. Povoľ prístup k polohe v prehliadači a skús to znova.",
+          message: t("home.hereNow.geoError"),
         }),
       { enableHighAccuracy: false, timeout: 12_000, maximumAge: 5 * 60_000 },
     );
-  }, [fetchHereNow]);
+  }, [fetchHereNow, t]);
 
   return (
     <section className="mx-auto w-full max-w-7xl px-4 pt-6 sm:px-6">
@@ -64,11 +65,10 @@ export default function HereNow() {
         <div className="flex flex-wrap items-center justify-between gap-3">
           <div className="min-w-0">
             <h2 className="text-sm font-semibold uppercase tracking-wider text-muted-foreground">
-              Tu a teraz
+              {t("home.hereNow.title")}
             </h2>
             <p className="mt-1 text-xs text-muted-foreground">
-              Podľa tvojej polohy ukážeme teplotu, vietor a čo sa deje v okolí. Polohu nikam
-              neukladáme.
+              {t("home.hereNow.desc")}
             </p>
           </div>
           <button
@@ -84,7 +84,7 @@ export default function HereNow() {
             ) : (
               <Crosshair className="h-4 w-4" />
             )}
-            {state.kind === "ready" ? "Obnoviť" : "Tu a teraz"}
+            {state.kind === "ready" ? t("home.hereNow.refresh") : t("home.hereNow.title")}
           </button>
         </div>
 
@@ -101,36 +101,38 @@ export default function HereNow() {
 }
 
 function Result({ data }: { data: HereNowData }) {
+  const t = useT();
+  const { lang } = useLanguage();
   return (
     <div className="mt-4 space-y-4">
       <div className="flex items-center gap-2 text-sm">
         <MapPin className="h-4 w-4 text-primary" />
         <span className="font-medium">
-          {data.place ? data.place.name : "Neznáme miesto"}
-          {data.okres ? ` (okres ${data.okres})` : ""}
+          {data.place ? data.place.name : t("home.hereNow.unknownPlace")}
+          {data.okres ? t("home.hereNow.district", { okres: data.okres }) : ""}
         </span>
       </div>
 
       <div className="grid gap-3 sm:grid-cols-2">
         <div className="rounded-lg border border-border bg-background/60 p-3">
           <div className="flex items-center gap-2 text-xs uppercase tracking-wider text-muted-foreground">
-            <Thermometer className="h-4 w-4 text-primary" /> Teplota
+            <Thermometer className="h-4 w-4 text-primary" /> {t("home.hereNow.temperature")}
           </div>
           {data.temp ? (
             <p className="mt-1 text-sm">
               <span className="text-2xl font-bold">{data.temp.value.toFixed(1)} °C</span>
               <span className="ml-2 text-muted-foreground">
-                {data.temp.station} · {data.temp.km} km · {timeSk(data.temp.obsTime)}
+                {data.temp.station} · {data.temp.km} km · {timeLocalized(data.temp.obsTime, lang)}
               </span>
             </p>
           ) : (
-            <p className="mt-1 text-sm text-muted-foreground">Merania nie sú dostupné.</p>
+            <p className="mt-1 text-sm text-muted-foreground">{t("home.hereNow.measurementsUnavailable")}</p>
           )}
         </div>
 
         <div className="rounded-lg border border-border bg-background/60 p-3">
           <div className="flex items-center gap-2 text-xs uppercase tracking-wider text-muted-foreground">
-            <Wind className="h-4 w-4 text-primary" /> Vietor — najbližšia stanica
+            <Wind className="h-4 w-4 text-primary" /> {t("home.hereNow.windNearestStation")}
           </div>
           {data.stations.length ? (
             <ul className="mt-1 space-y-1 text-sm">
@@ -142,20 +144,20 @@ function Result({ data }: { data: HereNowData }) {
                   </span>
                   <span>
                     {s.wind != null ? `${toKmh(s.wind)} km/h` : "—"}
-                    {s.gust != null ? ` (nárazy ${toKmh(s.gust)} km/h)` : ""}
+                    {s.gust != null ? t("home.hereNow.gusts", { gust: toKmh(s.gust) }) : ""}
                   </span>
                 </li>
               ))}
             </ul>
           ) : (
-            <p className="mt-1 text-sm text-muted-foreground">Merania nie sú dostupné.</p>
+            <p className="mt-1 text-sm text-muted-foreground">{t("home.hereNow.measurementsUnavailable")}</p>
           )}
         </div>
       </div>
 
       <div className="rounded-lg border border-border bg-background/60 p-3">
         <div className="text-xs uppercase tracking-wider text-muted-foreground">
-          Zrážky a búrky okolo teba
+          {t("home.hereNow.precipStormsAround")}
         </div>
         {data.hints.length ? (
           <ul className="mt-1 space-y-1 text-sm">
@@ -169,15 +171,15 @@ function Result({ data }: { data: HereNowData }) {
         ) : (
           <p className="mt-1 text-sm text-muted-foreground">
             {data.radarOutage
-              ? "Radarové dáta sú momentálne nedostupné."
-              : "V okolí nevidíme žiadne zrážky ani búrky."}
+              ? t("home.hereNow.radarOutage")
+              : t("home.hereNow.noPrecipStorms")}
           </p>
         )}
       </div>
 
       <div className="rounded-lg border border-border bg-background/60 p-3">
         <div className="text-xs uppercase tracking-wider text-muted-foreground">
-          Hlásenia v okolí 50 km
+          {t("home.hereNow.reportsAround")}
         </div>
         {data.reports.length ? (
           <ul className="mt-2 space-y-1 text-sm">
@@ -189,20 +191,20 @@ function Result({ data }: { data: HereNowData }) {
                     className="rounded px-1.5 py-0.5 text-xs font-semibold"
                     style={{ backgroundColor: `${st.color}33`, color: st.color }}
                   >
-                    {st.emoji} {r.typ}
+                    {st.emoji} {javLabel(r.typ, t)}
                   </span>
                   <span>
-                    {r.km <= 3 ? "priamo tu" : `${r.km} km ${r.dir}`}
-                    {r.lokalita ? ` · ${r.lokalita}` : r.okres ? ` · okres ${r.okres}` : ""}
+                    {r.km <= 3 ? t("home.hereNow.rightHere") : `${r.km} km ${r.dir}`}
+                    {r.lokalita ? ` · ${r.lokalita}` : r.okres ? t("home.hereNow.districtLabel", { okres: r.okres }) : ""}
                   </span>
-                  <span className="text-xs text-muted-foreground">{timeSk(r.createdAt)}</span>
+                  <span className="text-xs text-muted-foreground">{timeLocalized(r.createdAt, lang)}</span>
                 </li>
               );
             })}
           </ul>
         ) : (
           <p className="mt-1 text-sm text-muted-foreground">
-            V okruhu 100 km nemáme žiadne aktívne hlásenia.
+            {t("home.hereNow.noReportsAround")}
           </p>
         )}
       </div>

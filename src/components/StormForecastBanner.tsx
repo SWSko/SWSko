@@ -4,10 +4,11 @@ import { useServerFn } from "@tanstack/react-start";
 import { CloudLightning, X } from "lucide-react";
 import { getStormForecast, type StormForecast } from "@/lib/storm-forecast.functions";
 import { cutoutMapFromImage } from "@/lib/image-cutout";
+import { useT, useLanguage, HTML_LANG } from "@/i18n";
 
-function formatRange(from: string | null, to: string | null): string | null {
+function formatRange(from: string | null, to: string | null, lang: string, t: any): string | null {
   const fmt = (iso: string) =>
-    new Intl.DateTimeFormat("sk-SK", {
+    new Intl.DateTimeFormat(lang, {
       timeZone: "Europe/Bratislava",
       day: "numeric",
       month: "numeric",
@@ -15,17 +16,20 @@ function formatRange(from: string | null, to: string | null): string | null {
       minute: "2-digit",
       hour12: false,
     }).format(new Date(iso));
-  if (from && to) return `platí ${fmt(from)} – ${fmt(to)} h`;
-  if (from) return `platí od ${fmt(from)} h`;
-  if (to) return `platí do ${fmt(to)} h`;
+
+  if (from && to) return t("home.storm.validRange", { from: fmt(from), to: fmt(to) });
+  if (from) return t("home.storm.validFrom", { from: fmt(from) });
+  if (to) return t("home.storm.validTo", { to: fmt(to) });
   return null;
 }
 
 /** Zobrazenie predpovede búrok v našom vizuáli (používa sa aj v náhľade v admine). */
 export function StormForecastView({ value }: { value: StormForecast }) {
+  const t = useT();
+  const { lang } = useLanguage();
   const [zoom, setZoom] = useState(false);
   const [cutout, setCutout] = useState<string | null>(null);
-  const range = formatRange(value.valid_from, value.valid_to);
+  const range = formatRange(value.valid_from, value.valid_to, HTML_LANG[lang] || "sk-SK", t);
 
   useEffect(() => {
     let active = true;
@@ -46,7 +50,7 @@ export function StormForecastView({ value }: { value: StormForecast }) {
       <div className="flex flex-wrap items-center justify-between gap-2 border-b border-border/60 bg-gradient-hero px-4 py-3">
         <div className="flex items-center gap-2">
           <CloudLightning className="h-5 w-5 text-primary" />
-          <h2 className="text-sm font-bold uppercase tracking-wider">Predpoveď búrok</h2>
+          <h2 className="text-sm font-bold uppercase tracking-wider">{t("home.storm.title")}</h2>
         </div>
         {range && <span className="text-xs font-medium text-muted-foreground">{range}</span>}
       </div>
@@ -55,11 +59,11 @@ export function StormForecastView({ value }: { value: StormForecast }) {
         type="button"
         onClick={() => setZoom(true)}
         className="block w-full cursor-zoom-in bg-gradient-hero px-3 py-4"
-        aria-label="Zväčšiť mapu predpovede búrok"
+        aria-label={t("home.storm.zoomAlt")}
       >
         <img
           src={shown}
-          alt="Mapa predpovede búrok nad Slovenskom"
+          alt={t("home.storm.mapAlt")}
           className="mx-auto h-auto w-full max-w-2xl drop-shadow-[0_6px_18px_rgba(0,0,0,0.35)]"
           loading="lazy"
         />
@@ -70,28 +74,27 @@ export function StormForecastView({ value }: { value: StormForecast }) {
         <div className="grid gap-4 border-t border-border/60 pt-4 md:grid-cols-2">
           <div>
             <h3 className="mb-2 text-xs font-semibold uppercase text-muted-foreground">
-              Pravdepodobnosť výskytu
+              {t("home.storm.probabilityTitle")}
             </h3>
             <div className="flex flex-wrap gap-x-4 gap-y-2 text-xs font-medium">
-              <span className="flex items-center gap-2"><i className="h-3 w-3 rounded-full bg-storm-low" />Nízka</span>
-              <span className="flex items-center gap-2"><i className="h-3 w-3 rounded-full bg-storm-medium" />Stredná</span>
-              <span className="flex items-center gap-2"><i className="h-3 w-3 rounded-full bg-storm-high" />Vysoká</span>
+              <span className="flex items-center gap-2"><i className="h-3 w-3 rounded-full bg-storm-low" />{t("home.storm.probabilityLow")}</span>
+              <span className="flex items-center gap-2"><i className="h-3 w-3 rounded-full bg-storm-medium" />{t("home.storm.probabilityMedium")}</span>
+              <span className="flex items-center gap-2"><i className="h-3 w-3 rounded-full bg-storm-high" />{t("home.storm.probabilityHigh")}</span>
             </div>
           </div>
           <div>
             <h3 className="mb-2 text-xs font-semibold uppercase text-muted-foreground">
-              Intenzita búrok
+              {t("home.storm.intensityTitle")}
             </h3>
             <div className="space-y-2 text-xs text-muted-foreground">
-              <p><strong className="text-foreground">Nevýrazné búrky</strong> – prechodne silnejšie zrážky, mierne zosilnenie vetra a krúpy do 2 cm</p>
-              <p><strong className="text-storm-strong">Silné búrky</strong> – intenzívnejšie zrážky, výraznejšie zosilnenie vetra a krúpy do 2 až 5 cm</p>
-              <p><strong className="text-storm-intense">Intenzívne búrky</strong> – výdatné zrážky, výrazné nárazy vetra a krúpy s priemerom aj viac ako 5 cm</p>
+              <p><strong className="text-foreground">{t("home.storm.mild")}</strong>{t("home.storm.mildDesc")}</p>
+              <p><strong className="text-storm-strong">{t("home.storm.strong")}</strong>{t("home.storm.strongDesc")}</p>
+              <p><strong className="text-storm-intense">{t("home.storm.intense")}</strong>{t("home.storm.intenseDesc")}</p>
             </div>
           </div>
         </div>
         <p className="border-t border-border/60 pt-3 text-xs text-muted-foreground">
-          Predpovedaná mapa vydaná združením Severe Weather Slovakia. Toto nie je oficiálne
-          varovanie — oficiálne výstrahy nájdete na stránke SHMÚ.
+          {t("home.storm.disclaimer")}
         </p>
       </div>
 
@@ -103,7 +106,7 @@ export function StormForecastView({ value }: { value: StormForecast }) {
         >
           <button
             type="button"
-            aria-label="Zavrieť"
+            aria-label={t("home.storm.close")}
             onClick={() => setZoom(false)}
             className="absolute right-4 top-4 inline-flex h-9 w-9 items-center justify-center rounded-md border border-border bg-card text-foreground"
           >
@@ -111,7 +114,7 @@ export function StormForecastView({ value }: { value: StormForecast }) {
           </button>
           <img
             src={shown}
-            alt="Mapa predpovede búrok nad Slovenskom"
+            alt={t("home.storm.mapAlt")}
             className="max-h-full max-w-full rounded-lg"
           />
         </div>

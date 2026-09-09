@@ -8,6 +8,7 @@ import { DISTRICT_BASE_STYLE } from "@/lib/geo-utils";
 import MapTimeline from "@/components/MapTimeline";
 import RadarImageExport from "@/components/RadarImageExport";
 import { SHMU_BOUNDS } from "@/lib/radar-image";
+import { useT } from "@/i18n";
 
 type ShmuFrame = { file: string; time: string };
 
@@ -28,6 +29,7 @@ function FitToBounds({ data }: { data: FeatureCollection }) {
 
 /** Radar SHMÚ na našej statickej mape okresov (rovnaký vzhľad ako blesky/vietor/hlásenia). */
 export default function RadarStaticMap() {
+  const t = useT();
   const [geo, setGeo] = useState<FeatureCollection | null>(null);
   const [frames, setFrames] = useState<ShmuFrame[]>([]);
   const [index, setIndex] = useState(0);
@@ -108,14 +110,14 @@ export default function RadarStaticMap() {
           ) : (
             <RadarIcon className="h-3.5 w-3.5 text-sky-400" />
           )}
-          {failed ? "Radarové dáta nedostupné" : `Radarová mozaika SHMÚ${label ? ` · ${label}` : ""}`}
+          {failed ? t("map.radar.dataUnavailable") : `${t("map.radar.shmuMosaic")}${label ? ` · ${label}` : ""}`}
         </span>
         <button
           type="button"
           onClick={load}
           className="ml-auto flex items-center gap-1.5 rounded-full border border-border px-2 py-0.5 text-muted-foreground hover:text-foreground"
         >
-          <RefreshCw className={`h-3 w-3 ${loading ? "animate-spin" : ""}`} /> Obnoviť
+          <RefreshCw className={`h-3 w-3 ${loading ? "animate-spin" : ""}`} /> {t("common.refresh")}
         </button>
       </div>
 
@@ -176,7 +178,7 @@ export default function RadarStaticMap() {
       />
       {frames.length > 0 && ready < frames.length ? (
         <p className="mt-1 text-center text-[11px] text-muted-foreground">
-          Pripravujem animáciu… {ready}/{frames.length}
+          {t("map.radar.preparingAnimation")} {ready}/{frames.length}
         </p>
       ) : null}
 

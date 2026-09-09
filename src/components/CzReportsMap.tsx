@@ -5,9 +5,11 @@ import { listReports, type Report } from "@/lib/reports.functions";
 import { featureContains } from "@/lib/geo-utils";
 import QuickReport from "@/components/mapa/QuickReport";
 import ReportsMap from "@/components/ReportsMap";
+import { useT } from "@/i18n";
 
 /** Mapa hlásení pre Česko — rovnaká grafika ako slovenská mapa hlásení. */
 export default function CzReportsMap() {
+  const t = useT();
   const [geo, setGeo] = useState<FeatureCollection | null>(null);
   const [picking, setPicking] = useState(false);
   const [point, setPoint] = useState<{ lat: number; lon: number } | null>(null);
@@ -60,7 +62,7 @@ export default function CzReportsMap() {
   return (
     <>
       <div className="mb-2 text-xs text-muted-foreground">
-        Aktívne hlásenia z Česka za posledných 45 minút: <strong>{reports.length}</strong>
+        {t("map.reports.activeCz")} <strong>{reports.length}</strong>
       </div>
 
       <ReportsMap
@@ -86,7 +88,7 @@ export default function CzReportsMap() {
             void refetch();
           }}
           resolveOkres={resolveOkres}
-          outsideMessage="Poloha je mimo Česka."
+          outsideMessage={t("map.reports.outsideCz")}
         />
       </ReportsMap>
     </>

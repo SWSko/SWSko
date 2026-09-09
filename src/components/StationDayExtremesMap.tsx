@@ -25,6 +25,7 @@ import {
   listStationExtremeDays,
   type StationDayExtreme,
 } from "@/lib/observations.functions";
+import { useT } from "@/i18n";
 
 /** Farba podľa teploty — zhodná so škálou v exportovaných obrázkoch. */
 function tempColor(t: number): string {
@@ -47,9 +48,9 @@ function FitToBounds({ data }: { data: FeatureCollection }) {
   return null;
 }
 
-function dayLabel(iso: string): string {
+function dayLabel(iso: string, locale = "sk-SK"): string {
   if (!/^\d{4}-\d{2}-\d{2}$/.test(iso)) return "";
-  return new Intl.DateTimeFormat("sk-SK", {
+  return new Intl.DateTimeFormat(locale, {
     weekday: "long",
     day: "numeric",
     month: "numeric",
@@ -57,9 +58,9 @@ function dayLabel(iso: string): string {
   }).format(new Date(`${iso}T12:00:00Z`));
 }
 
-function timeLabel(iso: string | null): string {
+function timeLabel(iso: string | null, locale = "sk-SK"): string {
   if (!iso) return "";
-  return new Intl.DateTimeFormat("sk-SK", {
+  return new Intl.DateTimeFormat(locale, {
     hour: "2-digit",
     minute: "2-digit",
     timeZone: "Europe/Bratislava",
@@ -67,6 +68,7 @@ function timeLabel(iso: string | null): string {
 }
 
 export default function StationDayExtremesMap() {
+  const t = useT();
   const fetchDays = useServerFn(listStationExtremeDays);
   const fetchDay = useServerFn(getStationDayExtremes);
   const { isAdmin } = useIsStaff();
@@ -148,7 +150,7 @@ export default function StationDayExtremesMap() {
           time: (mode === "max" ? s.maxTime : s.minTime) ?? `${day}T12:00:00+02:00`,
         }));
       if (!list.length) {
-        toast.error("Pre zvolený deň nemáme merania.");
+        toast.error(t("map.stationExtremes.noDataForDay"));
         return;
       }
       const input: RenderTempWindowInput = {
@@ -165,7 +167,7 @@ export default function StationDayExtremesMap() {
       setPreview(await renderTempWindowImage(input));
       setExportOpen(true);
     } catch (e) {
-      toast.error(e instanceof Error ? e.message : "Obrázok sa nepodarilo vytvoriť.");
+      toast.error(e instanceof Error ? e.message : t("map.stationExtremes.imageCreateFailed"));
     } finally {
       setExportBusy(false);
     }
@@ -178,7 +180,7 @@ export default function StationDayExtremesMap() {
         <div className="flex items-center gap-2">
           <button
             type="button"
-            aria-label="Predchádzajúci deň"
+            aria-label={t("map.stationExtremes.prevDay")}
             onClick={() => goto(1)}
             disabled={!days || idx < 0 || idx >= days.length - 1}
             className="rounded-md border border-border bg-card/60 p-2 text-muted-foreground transition-colors hover:text-foreground disabled:opacity-40"
@@ -198,7 +200,7 @@ export default function StationDayExtremesMap() {
           </select>
           <button
             type="button"
-            aria-label="Nasledujúci deň"
+            aria-label={t("map.stationExtremes.nextDay")}
             onClick={() => goto(-1)}
             disabled={!days || idx <= 0}
             className="rounded-md border border-border bg-card/60 p-2 text-muted-foreground transition-colors hover:text-foreground disabled:opacity-40"
@@ -210,8 +212,8 @@ export default function StationDayExtremesMap() {
         <div className="inline-flex rounded-lg border border-border bg-card/60 p-1">
           {(
             [
-              ["max", "Denné maximum"],
-              ["min", "Denné minimum"],
+              ["max", t("map.stationExtremes.dailyMax")],
+              ["min", t("map.stationExtremes.dailyMin")],
             ] as const
           ).map(([key, label]) => (
             <button
@@ -241,7 +243,7 @@ export default function StationDayExtremesMap() {
             ) : (
               <ImageDown className="mr-2 h-4 w-4" />
             )}
-            Stiahnuť obrázok
+            {t("map.stationExtremes.downloadImage")}
           </Button>
         ) : null}
       </div>
@@ -250,23 +252,22 @@ export default function StationDayExtremesMap() {
         <DialogContent className="max-w-2xl">
           <DialogHeader>
             <DialogTitle>
-              {mode === "max" ? "Denné maximá" : "Denné minimá"} — {dayLabel(day)}
+              {mode === "max" ? t("map.stationExtremes.dailyMaxima") : t("map.stationExtremes.dailyMinima")} — {dayLabel(day)}
             </DialogTitle>
             <DialogDescription>
-              Náhľad grafiky pre zvolený deň. Stiahnuť môžete vo formáte pre Facebook (1200 × 1200)
-              alebo Instagram Story (1080 × 1920).
+              {t("map.stationExtremes.previewDescription")}
             </DialogDescription>
           </DialogHeader>
           {preview ? (
             <img
               src={preview.dataUrl}
-              alt="Náhľad grafiky s dennými extrémami staníc"
+              alt={t("map.stationExtremes.previewAlt")}
               className="w-full rounded-lg border border-border"
             />
           ) : null}
           <div className="flex flex-wrap justify-end gap-2">
             <Button variant="ghost" onClick={() => setExportOpen(false)}>
-              Zavrieť
+              {t("common.close")}
             </Button>
             <SocialDownloadButtons
               preview={preview}
@@ -291,7 +292,7 @@ export default function StationDayExtremesMap() {
               style={() => ({ ...DISTRICT_BASE_STYLE })}
             />
             {withCoords.map((s) => {
-              const t = (mode === "max" ? s.maxTemp : s.minTemp) as number;
+              const temp = (mode === "max" ? s.maxTemp : s.minTemp) as number;
               const time = mode === "max" ? s.maxTime : s.minTime;
               return (
                 <CircleMarker
@@ -305,12 +306,12 @@ export default function StationDayExtremesMap() {
                   }}
                 >
                   <Tooltip direction="center" offset={[0, 0]} permanent className="sws-temp-label">
-                    <span style={{ color: tempColor(t), fontWeight: 800 }}>{t.toFixed(1)}°</span>
+                    <span style={{ color: tempColor(temp), fontWeight: 800 }}>{temp.toFixed(1)}°</span>
                   </Tooltip>
                   <Popup>
                     <strong>{s.name}</strong>
                     <br />
-                    {mode === "max" ? "Denné maximum" : "Denné minimum"}: {t.toFixed(1)} °C ·{" "}
+                    {mode === "max" ? t("map.stationExtremes.dailyMax") : t("map.stationExtremes.dailyMin")}: {temp.toFixed(1)} °C ·{" "}
                     {timeLabel(time)}
                   </Popup>
                 </CircleMarker>
@@ -326,20 +327,20 @@ export default function StationDayExtremesMap() {
 
       {isLoading ? (
         <div className="flex items-center justify-center gap-2 py-8 text-sm text-muted-foreground">
-          <Loader2 className="h-4 w-4 animate-spin" /> Načítavam merania…
+          <Loader2 className="h-4 w-4 animate-spin" /> {t("map.stationExtremes.loadingMeasurements")}
         </div>
       ) : !stations.length ? (
         <p className="py-6 text-center text-sm text-muted-foreground">
-          Pre zvolený deň zatiaľ nemáme prepočítané merania.
+          {t("map.stationExtremes.noProcessedMeasurements")}
         </p>
       ) : (
         <div className="overflow-hidden rounded-xl border border-border bg-card/60">
           <table className="w-full text-sm">
             <thead className="bg-muted/40 text-xs uppercase tracking-wide text-muted-foreground">
               <tr>
-                <th className="px-3 py-2 text-left font-medium">Stanica</th>
-                <th className="px-3 py-2 text-left font-medium">Maximum</th>
-                <th className="px-3 py-2 text-left font-medium">Minimum</th>
+                <th className="px-3 py-2 text-left font-medium">{t("map.stationExtremes.station")}</th>
+                <th className="px-3 py-2 text-left font-medium">{t("map.stationExtremes.maximum")}</th>
+                <th className="px-3 py-2 text-left font-medium">{t("map.stationExtremes.minimum")}</th>
               </tr>
             </thead>
             <tbody>

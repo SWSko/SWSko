@@ -6,6 +6,7 @@ import type { FeatureCollection } from "geojson";
 import { Loader2 } from "lucide-react";
 import { DISTRICT_BASE_STYLE } from "@/lib/geo-utils";
 import MapTimeline from "@/components/MapTimeline";
+import { useT } from "@/i18n";
 
 type Frame = { file: string; time: string };
 export type LevelCountry = "SK" | "CZ";
@@ -45,6 +46,7 @@ export default function LevelMap({
   country: LevelCountry;
   product: LevelProduct;
 }) {
+  const t = useT();
   const [geo, setGeo] = useState<FeatureCollection | null>(null);
   const [frames, setFrames] = useState<Frame[]>([]);
   const [index, setIndex] = useState(0);
@@ -110,7 +112,7 @@ export default function LevelMap({
           </MapContainer>
         ) : (
           <div className="flex h-full items-center justify-center text-sm text-muted-foreground">
-            <Loader2 className="mr-2 h-4 w-4 animate-spin" /> Načítavam mapu…
+            <Loader2 className="mr-2 h-4 w-4 animate-spin" /> {t("map.loadingMap")}
           </div>
         )}
       </div>
@@ -123,7 +125,7 @@ export default function LevelMap({
       <div className="mt-2 flex flex-wrap items-center gap-2 text-[11px] text-muted-foreground">
         {product === "etop" ? (
           <>
-            <span>Výška vrcholu ozveny:</span>
+            <span>{t("map.level.echoTopHeight")}</span>
             {[
               ["2 km", "#3884ff"],
               ["4 km", "#38bdf8"],
@@ -143,7 +145,7 @@ export default function LevelMap({
             ))}
           </>
         ) : (
-          <span>Odrazivosť v hladine 2 km n. m. – rovnaká dBZ stupnica ako radar.</span>
+          <span>{t("map.level.reflectivity2km")}</span>
         )}
       </div>
     </div>
