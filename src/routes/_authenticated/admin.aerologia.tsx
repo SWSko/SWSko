@@ -52,6 +52,14 @@ function AerologyPage() {
   });
 
   const data = query.data;
+
+  // Po načítaní „posledného dostupného“ zosúladíme dátum a termín v ovládacích prvkoch.
+  useEffect(() => {
+    if (!latest || !data?.available) return;
+    setDay(data.day);
+    setHour(data.hour);
+  }, [latest, data?.available, data?.day, data?.hour]);
+
   const levels = data?.levels ?? [];
 
   const derived = useMemo(() => {
