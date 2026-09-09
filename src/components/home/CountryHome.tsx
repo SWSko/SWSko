@@ -172,6 +172,7 @@ export default function CountryHome({ country }: { country: Country }) {
                   readings={stations}
                   geoUrl={conf.geoUrl}
                   center={conf.center}
+                  className="rounded-none"
                 />
               ) : (
                 <MapFallback />

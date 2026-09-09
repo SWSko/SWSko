@@ -109,7 +109,7 @@ export default function HomeTemperatureMap() {
               </div>
             }
           >
-            <TemperatureMap readings={readings} />
+            <TemperatureMap readings={readings} className="rounded-none" />
           </Suspense>
         </ClientOnly>
       </div>
