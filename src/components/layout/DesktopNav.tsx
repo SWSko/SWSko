@@ -42,8 +42,8 @@ export default function DesktopNav({ pathname }: { pathname: string }) {
             >
               {entry.shortLabel ? (
                 <>
-                  <span className="xl:hidden">{entry.shortLabel}</span>
-                  <span className="hidden xl:inline">{entry.label}</span>
+                  <span className="2xl:hidden">{entry.shortLabel}</span>
+                  <span className="hidden 2xl:inline">{entry.label}</span>
                 </>
               ) : (
                 entry.label
