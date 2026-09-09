@@ -15,14 +15,37 @@ export const MAP_LINKS: { to: string; label: string; icon: LucideIcon }[] = [
 ];
 
 
+/** Mapy pre Česko a Rakúsko — radar je zároveň zrážková mapa. */
+export const CZ_MAP_LINKS: { to: string; label: string; icon: LucideIcon }[] = [
+  { to: "/cz/radar", label: "Zrážky", icon: Radar },
+  { to: "/cz/blesky", label: "Blesky", icon: Zap },
+  { to: "/cz/vietor", label: "Vietor", icon: Wind },
+  { to: "/cz/hlasenia", label: "Hlásenia", icon: MapPin },
+];
+
+export const AT_MAP_LINKS: { to: string; label: string; icon: LucideIcon }[] = [
+  { to: "/at/radar", label: "Zrážky", icon: Radar },
+  { to: "/at/blesky", label: "Blesky", icon: Zap },
+  { to: "/at/vietor", label: "Vietor", icon: Wind },
+  { to: "/at/hlasenia", label: "Hlásenia", icon: MapPin },
+];
+
+/** Prepínač máp pre zvolenú krajinu. */
+export function mapLinksFor(country: "SK" | "CZ" | "AT") {
+  if (country === "CZ") return CZ_MAP_LINKS;
+  if (country === "AT") return AT_MAP_LINKS;
+  return MAP_LINKS;
+}
+
 /** Päť máp vrátane Radaru — sekundárne prepínače na mapových stránkach. */
 export const MAP_TABS_LINKS = MAP_LINKS;
 
 /** Pás máp v hlavičke — všetkých päť máp; zobrazuje sa len mimo mapových stránok. */
 export const MAP_BAR_LINKS = MAP_LINKS;
 
-export const MAP_PATHS = MAP_LINKS.map((m) => m.to);
+export const MAP_PATHS = [...MAP_LINKS, ...CZ_MAP_LINKS, ...AT_MAP_LINKS].map((m) => m.to);
 export const MAP_BAR_PATHS = MAP_BAR_LINKS.map((m) => m.to);
+
 
 export const NAV: NavEntry[] = [
   { kind: "link", to: "/", label: "Domov" },
