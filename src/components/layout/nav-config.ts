@@ -38,6 +38,11 @@ export const NAV: NavEntry[] = [
         desc: "3 dni dopredu, porovnanie modelov",
       },
       {
+        to: "/cz/pocasie",
+        label: "Česko — aktuálne teploty",
+        desc: "Stanice ČHMÚ, obnova každých 30 minút",
+      },
+      {
         to: "/cz/predpoved-okresy",
         label: "Česko — predpoveď po okresoch",
         desc: "76 českých okresov, 3 dni dopredu",

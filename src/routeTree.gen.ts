@@ -48,6 +48,7 @@ import { Route as DiskusiaSlugRouteImport } from './routes/diskusia.$slug'
 import { Route as DetiPreUcitelkyRouteImport } from './routes/deti.pre-ucitelky'
 import { Route as DetiKvizRouteImport } from './routes/deti.kviz'
 import { Route as CzPredpovedOkresyRouteImport } from './routes/cz.predpoved-okresy'
+import { Route as CzPocasieRouteImport } from './routes/cz.pocasie'
 import { Route as AktualitySlugRouteImport } from './routes/aktuality.$slug'
 import { Route as AuthenticatedVitajRouteImport } from './routes/_authenticated/vitaj'
 import { Route as AuthenticatedProfilRouteImport } from './routes/_authenticated/profil'
@@ -81,6 +82,7 @@ import { Route as ApiPublicHooksLightningPollRouteImport } from './routes/api/pu
 import { Route as ApiPublicHooksHourlyFacebookRouteImport } from './routes/api/public/hooks/hourly-facebook'
 import { Route as ApiPublicHooksHeatPollRouteImport } from './routes/api/public/hooks/heat-poll'
 import { Route as ApiPublicHooksDailyMaxFacebookRouteImport } from './routes/api/public/hooks/daily-max-facebook'
+import { Route as ApiPublicHooksCzStationsPollRouteImport } from './routes/api/public/hooks/cz-stations-poll'
 import { Route as AuthenticatedAdminPredpovedeIdRouteImport } from './routes/_authenticated/admin.predpovede.$id'
 import { Route as AuthenticatedAdminEncyklopediaSlugRouteImport } from './routes/_authenticated/admin.encyklopedia.$slug'
 import { Route as AuthenticatedAdminArticlesSlugRouteImport } from './routes/_authenticated/admin.articles.$slug'
@@ -283,6 +285,11 @@ const CzPredpovedOkresyRoute = CzPredpovedOkresyRouteImport.update({
   path: '/cz/predpoved-okresy',
   getParentRoute: () => rootRouteImport,
 } as any)
+const CzPocasieRoute = CzPocasieRouteImport.update({
+  id: '/cz/pocasie',
+  path: '/cz/pocasie',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const AktualitySlugRoute = AktualitySlugRouteImport.update({
   id: '/$slug',
   path: '/$slug',
@@ -467,6 +474,12 @@ const ApiPublicHooksDailyMaxFacebookRoute =
     path: '/api/public/hooks/daily-max-facebook',
     getParentRoute: () => rootRouteImport,
   } as any)
+const ApiPublicHooksCzStationsPollRoute =
+  ApiPublicHooksCzStationsPollRouteImport.update({
+    id: '/api/public/hooks/cz-stations-poll',
+    path: '/api/public/hooks/cz-stations-poll',
+    getParentRoute: () => rootRouteImport,
+  } as any)
 const AuthenticatedAdminPredpovedeIdRoute =
   AuthenticatedAdminPredpovedeIdRouteImport.update({
     id: '/predpovede/$id',
@@ -538,6 +551,7 @@ export interface FileRoutesByFullPath {
   '/profil': typeof AuthenticatedProfilRoute
   '/vitaj': typeof AuthenticatedVitajRoute
   '/aktuality/$slug': typeof AktualitySlugRoute
+  '/cz/pocasie': typeof CzPocasieRoute
   '/cz/predpoved-okresy': typeof CzPredpovedOkresyRoute
   '/deti/kviz': typeof DetiKvizRoute
   '/deti/pre-ucitelky': typeof DetiPreUcitelkyRoute
@@ -566,6 +580,7 @@ export interface FileRoutesByFullPath {
   '/admin/articles/$slug': typeof AuthenticatedAdminArticlesSlugRoute
   '/admin/encyklopedia/$slug': typeof AuthenticatedAdminEncyklopediaSlugRoute
   '/admin/predpovede/$id': typeof AuthenticatedAdminPredpovedeIdRoute
+  '/api/public/hooks/cz-stations-poll': typeof ApiPublicHooksCzStationsPollRoute
   '/api/public/hooks/daily-max-facebook': typeof ApiPublicHooksDailyMaxFacebookRoute
   '/api/public/hooks/heat-poll': typeof ApiPublicHooksHeatPollRoute
   '/api/public/hooks/hourly-facebook': typeof ApiPublicHooksHourlyFacebookRoute
@@ -612,6 +627,7 @@ export interface FileRoutesByTo {
   '/profil': typeof AuthenticatedProfilRoute
   '/vitaj': typeof AuthenticatedVitajRoute
   '/aktuality/$slug': typeof AktualitySlugRoute
+  '/cz/pocasie': typeof CzPocasieRoute
   '/cz/predpoved-okresy': typeof CzPredpovedOkresyRoute
   '/deti/kviz': typeof DetiKvizRoute
   '/deti/pre-ucitelky': typeof DetiPreUcitelkyRoute
@@ -640,6 +656,7 @@ export interface FileRoutesByTo {
   '/admin/articles/$slug': typeof AuthenticatedAdminArticlesSlugRoute
   '/admin/encyklopedia/$slug': typeof AuthenticatedAdminEncyklopediaSlugRoute
   '/admin/predpovede/$id': typeof AuthenticatedAdminPredpovedeIdRoute
+  '/api/public/hooks/cz-stations-poll': typeof ApiPublicHooksCzStationsPollRoute
   '/api/public/hooks/daily-max-facebook': typeof ApiPublicHooksDailyMaxFacebookRoute
   '/api/public/hooks/heat-poll': typeof ApiPublicHooksHeatPollRoute
   '/api/public/hooks/hourly-facebook': typeof ApiPublicHooksHourlyFacebookRoute
@@ -694,6 +711,7 @@ export interface FileRoutesById {
   '/_authenticated/profil': typeof AuthenticatedProfilRoute
   '/_authenticated/vitaj': typeof AuthenticatedVitajRoute
   '/aktuality/$slug': typeof AktualitySlugRoute
+  '/cz/pocasie': typeof CzPocasieRoute
   '/cz/predpoved-okresy': typeof CzPredpovedOkresyRoute
   '/deti/kviz': typeof DetiKvizRoute
   '/deti/pre-ucitelky': typeof DetiPreUcitelkyRoute
@@ -722,6 +740,7 @@ export interface FileRoutesById {
   '/_authenticated/admin/articles/$slug': typeof AuthenticatedAdminArticlesSlugRoute
   '/_authenticated/admin/encyklopedia/$slug': typeof AuthenticatedAdminEncyklopediaSlugRoute
   '/_authenticated/admin/predpovede/$id': typeof AuthenticatedAdminPredpovedeIdRoute
+  '/api/public/hooks/cz-stations-poll': typeof ApiPublicHooksCzStationsPollRoute
   '/api/public/hooks/daily-max-facebook': typeof ApiPublicHooksDailyMaxFacebookRoute
   '/api/public/hooks/heat-poll': typeof ApiPublicHooksHeatPollRoute
   '/api/public/hooks/hourly-facebook': typeof ApiPublicHooksHourlyFacebookRoute
@@ -776,6 +795,7 @@ export interface FileRouteTypes {
     | '/profil'
     | '/vitaj'
     | '/aktuality/$slug'
+    | '/cz/pocasie'
     | '/cz/predpoved-okresy'
     | '/deti/kviz'
     | '/deti/pre-ucitelky'
@@ -804,6 +824,7 @@ export interface FileRouteTypes {
     | '/admin/articles/$slug'
     | '/admin/encyklopedia/$slug'
     | '/admin/predpovede/$id'
+    | '/api/public/hooks/cz-stations-poll'
     | '/api/public/hooks/daily-max-facebook'
     | '/api/public/hooks/heat-poll'
     | '/api/public/hooks/hourly-facebook'
@@ -850,6 +871,7 @@ export interface FileRouteTypes {
     | '/profil'
     | '/vitaj'
     | '/aktuality/$slug'
+    | '/cz/pocasie'
     | '/cz/predpoved-okresy'
     | '/deti/kviz'
     | '/deti/pre-ucitelky'
@@ -878,6 +900,7 @@ export interface FileRouteTypes {
     | '/admin/articles/$slug'
     | '/admin/encyklopedia/$slug'
     | '/admin/predpovede/$id'
+    | '/api/public/hooks/cz-stations-poll'
     | '/api/public/hooks/daily-max-facebook'
     | '/api/public/hooks/heat-poll'
     | '/api/public/hooks/hourly-facebook'
@@ -931,6 +954,7 @@ export interface FileRouteTypes {
     | '/_authenticated/profil'
     | '/_authenticated/vitaj'
     | '/aktuality/$slug'
+    | '/cz/pocasie'
     | '/cz/predpoved-okresy'
     | '/deti/kviz'
     | '/deti/pre-ucitelky'
@@ -959,6 +983,7 @@ export interface FileRouteTypes {
     | '/_authenticated/admin/articles/$slug'
     | '/_authenticated/admin/encyklopedia/$slug'
     | '/_authenticated/admin/predpovede/$id'
+    | '/api/public/hooks/cz-stations-poll'
     | '/api/public/hooks/daily-max-facebook'
     | '/api/public/hooks/heat-poll'
     | '/api/public/hooks/hourly-facebook'
@@ -1009,11 +1034,13 @@ export interface RootRouteChildren {
   SitemapDotxmlRoute: typeof SitemapDotxmlRoute
   VietorRoute: typeof VietorRoute
   ZrazkyRoute: typeof ZrazkyRoute
+  CzPocasieRoute: typeof CzPocasieRoute
   CzPredpovedOkresyRoute: typeof CzPredpovedOkresyRoute
   WidgetRadarRoute: typeof WidgetRadarRoute
   ApiPublicLegacyLoginRoute: typeof ApiPublicLegacyLoginRoute
   ApiPublicMigrateUsersRoute: typeof ApiPublicMigrateUsersRoute
   ApiPublicVersionRoute: typeof ApiPublicVersionRoute
+  ApiPublicHooksCzStationsPollRoute: typeof ApiPublicHooksCzStationsPollRoute
   ApiPublicHooksDailyMaxFacebookRoute: typeof ApiPublicHooksDailyMaxFacebookRoute
   ApiPublicHooksHeatPollRoute: typeof ApiPublicHooksHeatPollRoute
   ApiPublicHooksHourlyFacebookRoute: typeof ApiPublicHooksHourlyFacebookRoute
@@ -1308,6 +1335,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof CzPredpovedOkresyRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/cz/pocasie': {
+      id: '/cz/pocasie'
+      path: '/cz/pocasie'
+      fullPath: '/cz/pocasie'
+      preLoaderRoute: typeof CzPocasieRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/aktuality/$slug': {
       id: '/aktuality/$slug'
       path: '/$slug'
@@ -1539,6 +1573,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof ApiPublicHooksDailyMaxFacebookRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/api/public/hooks/cz-stations-poll': {
+      id: '/api/public/hooks/cz-stations-poll'
+      path: '/api/public/hooks/cz-stations-poll'
+      fullPath: '/api/public/hooks/cz-stations-poll'
+      preLoaderRoute: typeof ApiPublicHooksCzStationsPollRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/_authenticated/admin/predpovede/$id': {
       id: '/_authenticated/admin/predpovede/$id'
       path: '/predpovede/$id'
@@ -1749,11 +1790,13 @@ const rootRouteChildren: RootRouteChildren = {
   SitemapDotxmlRoute: SitemapDotxmlRoute,
   VietorRoute: VietorRoute,
   ZrazkyRoute: ZrazkyRoute,
+  CzPocasieRoute: CzPocasieRoute,
   CzPredpovedOkresyRoute: CzPredpovedOkresyRoute,
   WidgetRadarRoute: WidgetRadarRoute,
   ApiPublicLegacyLoginRoute: ApiPublicLegacyLoginRoute,
   ApiPublicMigrateUsersRoute: ApiPublicMigrateUsersRoute,
   ApiPublicVersionRoute: ApiPublicVersionRoute,
+  ApiPublicHooksCzStationsPollRoute: ApiPublicHooksCzStationsPollRoute,
   ApiPublicHooksDailyMaxFacebookRoute: ApiPublicHooksDailyMaxFacebookRoute,
   ApiPublicHooksHeatPollRoute: ApiPublicHooksHeatPollRoute,
   ApiPublicHooksHourlyFacebookRoute: ApiPublicHooksHourlyFacebookRoute,
