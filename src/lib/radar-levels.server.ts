@@ -109,10 +109,20 @@ export async function listLevelFrames(
   return uniq.slice(-limit).map((f) => ({ file: f, time: fileToIso(f) }));
 }
 
+/** jsfive vyhodí výnimku, ak cesta v súbore neexistuje – preto bezpečné čítanie. */
+function safeGet(f: { get: (p: string) => unknown }, path: string): unknown {
+  try {
+    return f.get(path);
+  } catch {
+    return null;
+  }
+}
+
 function attrs(node: unknown): Record<string, number | string> {
   return ((node as { attrs?: Record<string, number | string> } | null)?.attrs ??
     {}) as Record<string, number | string>;
 }
+
 
 function num(v: number | string | undefined, fallback: number): number {
   return typeof v === "number" && Number.isFinite(v) ? v : fallback;
