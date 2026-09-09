@@ -145,7 +145,7 @@ export async function renderCrossSectionImage(
 ): Promise<ReportImageResult> {
   const { canvas, ctx } = createCanvas();
   await drawAtmosphericBackground(ctx);
-  const logo = await loadImage(logoAsset.src).catch(() => null);
+  const logo = await loadImage(logoAsset.url).catch(() => null);
   drawHeader(ctx, logo, "Vertikálny profil zrážok");
 
   const timeLabel = data.time
