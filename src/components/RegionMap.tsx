@@ -37,6 +37,12 @@ const GEO_URLS = [
   "/data/at-districts.geojson",
 ];
 
+const OUTLINE_URLS = [
+  "/data/sk-outline.geojson",
+  "/data/cz-outline.geojson",
+  "/data/at-outline.geojson",
+];
+
 function tempColor(t: number): string {
   if (t <= -10) return "#818cf8";
   if (t <= 0) return "#38bdf8";
