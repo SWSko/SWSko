@@ -47,6 +47,7 @@ import { Route as EncyklopediaSlugRouteImport } from './routes/encyklopedia.$slu
 import { Route as DiskusiaSlugRouteImport } from './routes/diskusia.$slug'
 import { Route as DetiPreUcitelkyRouteImport } from './routes/deti.pre-ucitelky'
 import { Route as DetiKvizRouteImport } from './routes/deti.kviz'
+import { Route as CzPredpovedOkresyRouteImport } from './routes/cz.predpoved-okresy'
 import { Route as AktualitySlugRouteImport } from './routes/aktuality.$slug'
 import { Route as AuthenticatedVitajRouteImport } from './routes/_authenticated/vitaj'
 import { Route as AuthenticatedProfilRouteImport } from './routes/_authenticated/profil'
@@ -276,6 +277,11 @@ const DetiKvizRoute = DetiKvizRouteImport.update({
   id: '/kviz',
   path: '/kviz',
   getParentRoute: () => DetiRoute,
+} as any)
+const CzPredpovedOkresyRoute = CzPredpovedOkresyRouteImport.update({
+  id: '/cz/predpoved-okresy',
+  path: '/cz/predpoved-okresy',
+  getParentRoute: () => rootRouteImport,
 } as any)
 const AktualitySlugRoute = AktualitySlugRouteImport.update({
   id: '/$slug',
@@ -532,6 +538,7 @@ export interface FileRoutesByFullPath {
   '/profil': typeof AuthenticatedProfilRoute
   '/vitaj': typeof AuthenticatedVitajRoute
   '/aktuality/$slug': typeof AktualitySlugRoute
+  '/cz/predpoved-okresy': typeof CzPredpovedOkresyRoute
   '/deti/kviz': typeof DetiKvizRoute
   '/deti/pre-ucitelky': typeof DetiPreUcitelkyRoute
   '/diskusia/$slug': typeof DiskusiaSlugRoute
@@ -605,6 +612,7 @@ export interface FileRoutesByTo {
   '/profil': typeof AuthenticatedProfilRoute
   '/vitaj': typeof AuthenticatedVitajRoute
   '/aktuality/$slug': typeof AktualitySlugRoute
+  '/cz/predpoved-okresy': typeof CzPredpovedOkresyRoute
   '/deti/kviz': typeof DetiKvizRoute
   '/deti/pre-ucitelky': typeof DetiPreUcitelkyRoute
   '/diskusia/$slug': typeof DiskusiaSlugRoute
@@ -686,6 +694,7 @@ export interface FileRoutesById {
   '/_authenticated/profil': typeof AuthenticatedProfilRoute
   '/_authenticated/vitaj': typeof AuthenticatedVitajRoute
   '/aktuality/$slug': typeof AktualitySlugRoute
+  '/cz/predpoved-okresy': typeof CzPredpovedOkresyRoute
   '/deti/kviz': typeof DetiKvizRoute
   '/deti/pre-ucitelky': typeof DetiPreUcitelkyRoute
   '/diskusia/$slug': typeof DiskusiaSlugRoute
@@ -767,6 +776,7 @@ export interface FileRouteTypes {
     | '/profil'
     | '/vitaj'
     | '/aktuality/$slug'
+    | '/cz/predpoved-okresy'
     | '/deti/kviz'
     | '/deti/pre-ucitelky'
     | '/diskusia/$slug'
@@ -840,6 +850,7 @@ export interface FileRouteTypes {
     | '/profil'
     | '/vitaj'
     | '/aktuality/$slug'
+    | '/cz/predpoved-okresy'
     | '/deti/kviz'
     | '/deti/pre-ucitelky'
     | '/diskusia/$slug'
@@ -920,6 +931,7 @@ export interface FileRouteTypes {
     | '/_authenticated/profil'
     | '/_authenticated/vitaj'
     | '/aktuality/$slug'
+    | '/cz/predpoved-okresy'
     | '/deti/kviz'
     | '/deti/pre-ucitelky'
     | '/diskusia/$slug'
@@ -997,6 +1009,7 @@ export interface RootRouteChildren {
   SitemapDotxmlRoute: typeof SitemapDotxmlRoute
   VietorRoute: typeof VietorRoute
   ZrazkyRoute: typeof ZrazkyRoute
+  CzPredpovedOkresyRoute: typeof CzPredpovedOkresyRoute
   WidgetRadarRoute: typeof WidgetRadarRoute
   ApiPublicLegacyLoginRoute: typeof ApiPublicLegacyLoginRoute
   ApiPublicMigrateUsersRoute: typeof ApiPublicMigrateUsersRoute
@@ -1287,6 +1300,13 @@ declare module '@tanstack/react-router' {
       fullPath: '/deti/kviz'
       preLoaderRoute: typeof DetiKvizRouteImport
       parentRoute: typeof DetiRoute
+    }
+    '/cz/predpoved-okresy': {
+      id: '/cz/predpoved-okresy'
+      path: '/cz/predpoved-okresy'
+      fullPath: '/cz/predpoved-okresy'
+      preLoaderRoute: typeof CzPredpovedOkresyRouteImport
+      parentRoute: typeof rootRouteImport
     }
     '/aktuality/$slug': {
       id: '/aktuality/$slug'
@@ -1729,6 +1749,7 @@ const rootRouteChildren: RootRouteChildren = {
   SitemapDotxmlRoute: SitemapDotxmlRoute,
   VietorRoute: VietorRoute,
   ZrazkyRoute: ZrazkyRoute,
+  CzPredpovedOkresyRoute: CzPredpovedOkresyRoute,
   WidgetRadarRoute: WidgetRadarRoute,
   ApiPublicLegacyLoginRoute: ApiPublicLegacyLoginRoute,
   ApiPublicMigrateUsersRoute: ApiPublicMigrateUsersRoute,
