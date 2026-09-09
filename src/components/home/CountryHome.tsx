@@ -118,64 +118,70 @@ export default function CountryHome({ country }: { country: Country }) {
 
   return (
     <>
-      <section className="mx-auto w-full max-w-7xl px-4 py-6 sm:px-6">
-        <div className="mb-3 flex items-end justify-between gap-3">
-          <h2 className="text-sm font-semibold uppercase tracking-wider text-muted-foreground">
-            Aktuálne teploty — {conf.name}
-          </h2>
-          <Link to={conf.weatherPath} className="text-xs text-primary hover:underline">
-            Všetky stanice
-          </Link>
-        </div>
-
-        <div className="mb-4 grid grid-cols-2 gap-3">
-          <div className="flex items-center justify-between gap-3 rounded-xl border border-border bg-card p-4">
-            <div className="min-w-0">
-              <div className="flex items-center gap-2 text-[10px] font-medium uppercase tracking-wider text-muted-foreground sm:text-xs">
-                <ArrowUp className="h-3.5 w-3.5 text-orange-400 sm:h-4 sm:w-4" />
-                Najvyššia teplota
-              </div>
-              <p className="mt-1 text-2xl font-extrabold text-orange-400 sm:text-3xl">
-                {warmest ? `${warmest.temp.toFixed(1)}°C` : "—"}
-              </p>
-              <p className="truncate text-sm text-muted-foreground">{warmest?.name ?? "—"}</p>
-              <p className="text-[10px] text-muted-foreground sm:text-[11px]">
-                {warmest ? `meranie o ${hhmm(warmest.obsTime)}` : ""}
-              </p>
-            </div>
+      <section className="w-full py-6">
+        <div className="mx-auto w-full max-w-7xl px-4 sm:px-6">
+          <div className="mb-3 flex items-end justify-between gap-3">
+            <h2 className="text-sm font-semibold uppercase tracking-wider text-muted-foreground">
+              Aktuálne teploty — {conf.name}
+            </h2>
+            <Link to={conf.weatherPath} className="text-xs text-primary hover:underline">
+              Všetky stanice
+            </Link>
           </div>
 
-          <div className="flex items-center justify-between gap-3 rounded-xl border border-border bg-card p-4">
-            <div className="min-w-0">
-              <div className="flex items-center gap-2 text-[10px] font-medium uppercase tracking-wider text-muted-foreground sm:text-xs">
-                <ArrowDown className="h-3.5 w-3.5 text-sky-400 sm:h-4 sm:w-4" />
-                Najnižšia teplota
+          <div className="mb-4 grid grid-cols-2 gap-3">
+            <div className="flex items-center justify-between gap-3 rounded-xl border border-border bg-card p-4">
+              <div className="min-w-0">
+                <div className="flex items-center gap-2 text-[10px] font-medium uppercase tracking-wider text-muted-foreground sm:text-xs">
+                  <ArrowUp className="h-3.5 w-3.5 text-orange-400 sm:h-4 sm:w-4" />
+                  Najvyššia teplota
+                </div>
+                <p className="mt-1 text-2xl font-extrabold text-orange-400 sm:text-3xl">
+                  {warmest ? `${warmest.temp.toFixed(1)}°C` : "—"}
+                </p>
+                <p className="truncate text-sm text-muted-foreground">{warmest?.name ?? "—"}</p>
+                <p className="text-[10px] text-muted-foreground sm:text-[11px]">
+                  {warmest ? `meranie o ${hhmm(warmest.obsTime)}` : ""}
+                </p>
               </div>
-              <p className="mt-1 text-2xl font-extrabold text-sky-400 sm:text-3xl">
-                {coldest ? `${coldest.temp.toFixed(1)}°C` : "—"}
-              </p>
-              <p className="truncate text-sm text-muted-foreground">{coldest?.name ?? "—"}</p>
-              <p className="text-[10px] text-muted-foreground sm:text-[11px]">
-                {coldest ? `meranie o ${hhmm(coldest.obsTime)}` : ""}
-              </p>
+            </div>
+
+            <div className="flex items-center justify-between gap-3 rounded-xl border border-border bg-card p-4">
+              <div className="min-w-0">
+                <div className="flex items-center gap-2 text-[10px] font-medium uppercase tracking-wider text-muted-foreground sm:text-xs">
+                  <ArrowDown className="h-3.5 w-3.5 text-sky-400 sm:h-4 sm:w-4" />
+                  Najnižšia teplota
+                </div>
+                <p className="mt-1 text-2xl font-extrabold text-sky-400 sm:text-3xl">
+                  {coldest ? `${coldest.temp.toFixed(1)}°C` : "—"}
+                </p>
+                <p className="truncate text-sm text-muted-foreground">{coldest?.name ?? "—"}</p>
+                <p className="text-[10px] text-muted-foreground sm:text-[11px]">
+                  {coldest ? `meranie o ${hhmm(coldest.obsTime)}` : ""}
+                </p>
+              </div>
             </div>
           </div>
         </div>
 
-        <ClientOnly fallback={<MapFallback />}>
-          <Suspense fallback={<MapFallback />}>
-            {stations.length > 0 ? (
-              <CountryTemperatureMap
-                readings={stations}
-                geoUrl={conf.geoUrl}
-                center={conf.center}
-              />
-            ) : (
-              <MapFallback />
-            )}
-          </Suspense>
-        </ClientOnly>
-        <p className="mt-2 text-[11px] text-muted-foreground">{conf.source}</p>
+        <div className="h-[46dvh] w-full sm:h-[58dvh]">
+          <ClientOnly fallback={<MapFallback />}>
+            <Suspense fallback={<MapFallback />}>
+              {stations.length > 0 ? (
+                <CountryTemperatureMap
+                  readings={stations}
+                  geoUrl={conf.geoUrl}
+                  center={conf.center}
+                />
+              ) : (
+                <MapFallback />
+              )}
+            </Suspense>
+          </ClientOnly>
+        </div>
+        <p className="mx-auto mt-2 w-full max-w-7xl px-4 text-[11px] text-muted-foreground sm:px-6">
+          {conf.source}
+        </p>
       </section>
 
       <section className="mx-auto w-full max-w-7xl px-4 py-6 sm:px-6">
