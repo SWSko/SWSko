@@ -12,14 +12,15 @@ import TempTrend from "@/components/TempTrend";
 import RainNowcast from "@/components/RainNowcast";
 import { toKmh, WIND_LEVELS } from "@/lib/wind-constants";
 import { styleForJav } from "@/lib/jav-style";
+import { useT } from "@/i18n";
 
 
 type Severity = "calm" | "watch" | "danger";
 
-const SEVERITY_STYLE: Record<Severity, { bar: string; label: string }> = {
-  calm: { bar: "bg-emerald-500/70", label: "Pokoj" },
-  watch: { bar: "bg-amber-500/80", label: "Sledovať" },
-  danger: { bar: "bg-destructive", label: "Nebezpečenstvo" },
+const SEVERITY_BAR: Record<Severity, string> = {
+  calm: "bg-emerald-500/70",
+  watch: "bg-amber-500/80",
+  danger: "bg-destructive",
 };
 
 function distanceKm(aLat: number, aLon: number, bLat: number, bLon: number): number {
@@ -30,6 +31,7 @@ function distanceKm(aLat: number, aLon: number, bLat: number, bLon: number): num
 
 /** Osobný prehľad situácie v domovskom okrese prihláseného používateľa. */
 export default function HomeMyWeather() {
+  const t = useT();
   const { isAuthed } = useCurrentUser();
   const fetchProfile = useServerFn(getProfile);
   const fetchMy = useServerFn(getMyWeather);
@@ -82,9 +84,9 @@ export default function HomeMyWeather() {
       <section className="mx-auto w-full max-w-7xl px-4 pt-6 sm:px-6">
         <div className="flex flex-wrap items-center gap-2 rounded-lg border border-border bg-card/40 px-4 py-3 text-sm text-muted-foreground">
           <MapPin className="h-4 w-4 text-primary" />
-          Nastav si okres bydliska a uvidíš tu svoje počasie.
+          {t("home.myWeather.setDistrict")}
           <Link to="/profil" className="font-semibold text-primary hover:underline">
-            Otvoriť profil
+            {t("home.myWeather.openProfile")}
           </Link>
         </div>
       </section>
@@ -109,34 +111,39 @@ export default function HomeMyWeather() {
           (data.gust && data.gust.gust >= WIND_LEVELS.warning)
         ? "watch"
         : "calm";
-  const sev = SEVERITY_STYLE[severity];
+  const severityLabel = {
+    calm: t("home.myWeather.severity.calm"),
+    watch: t("home.myWeather.severity.watch"),
+    danger: t("home.myWeather.severity.danger"),
+  }[severity];
+  const sevBar = SEVERITY_BAR[severity];
 
   return (
     <section className="mx-auto w-full max-w-7xl px-4 pt-6 sm:px-6">
       <div className="overflow-hidden rounded-xl border border-border bg-card/50">
-        <div className={`h-1 w-full ${sev.bar}`} aria-hidden />
+        <div className={`h-1 w-full ${sevBar}`} aria-hidden />
         <div className="p-4">
           <div className="mb-3 flex flex-wrap items-baseline justify-between gap-2">
             <h2 className="text-lg font-semibold">
-              Moje počasie — okres {data.okres}
+              {t("home.myWeather.title", { okres: data.okres })}
             </h2>
-            <span className="text-xs font-medium text-muted-foreground">{sev.label}</span>
+            <span className="text-xs font-medium text-muted-foreground">{severityLabel}</span>
           </div>
 
           <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
             <Tile
               icon={<CloudLightning className="h-4 w-4" />}
-              label="Búrka"
+              label={t("home.myWeather.storm")}
               value={
                 data.strikesHome > 0
-                  ? `${data.strikesHome} bleskov / 15 min`
+                  ? t("home.myWeather.strikesPer15min", { count: data.strikesHome })
                   : data.strikesNear > 0
-                    ? `V okolí ${data.strikesNear} bleskov`
-                    : "Bez búrkovej aktivity"
+                    ? t("home.myWeather.strikesNear", { count: data.strikesNear })
+                    : t("home.myWeather.noStorm")
               }
               hint={
                 data.strikesHome > 0 && data.strikesNear > 0
-                  ? `v susedných okresoch ${data.strikesNear}`
+                  ? t("home.myWeather.strikesNeighboring", { count: data.strikesNear })
                   : undefined
               }
               to="/blesky"
@@ -144,7 +151,7 @@ export default function HomeMyWeather() {
             {gustKmh !== null && data.gust ? (
               <Tile
                 icon={<Wind className="h-4 w-4" />}
-                label="Najsilnejší náraz"
+                label={t("home.strongestGust")}
                 value={`${gustKmh} km/h`}
                 hint={data.gust.station}
                 to="/vietor"
@@ -152,8 +159,8 @@ export default function HomeMyWeather() {
             ) : null}
             <Tile
               icon={<MessageSquareWarning className="h-4 w-4" />}
-              label="Hlásenia"
-              value={data.reportCount > 0 ? `${data.reportCount} aktívnych` : "Žiadne hlásenia"}
+              label={t("home.myWeather.reports")}
+              value={data.reportCount > 0 ? t("home.myWeather.activeReports", { count: data.reportCount }) : t("home.myWeather.noReports")}
               hint={
                 data.lastReport
                   ? `${styleForJav(data.lastReport.typ).emoji} ${data.lastReport.typ} — ${data.lastReport.lokalita}`
@@ -164,7 +171,7 @@ export default function HomeMyWeather() {
             {nearest ? (
               <Tile
                 icon={<Thermometer className="h-4 w-4" />}
-                label="Teplota"
+                label={t("home.myWeather.temperature")}
                 value={`${nearest.temp.toFixed(1)} °C`}
                 hint={nearest.name}
                 to="/pocasie"
@@ -183,7 +190,7 @@ export default function HomeMyWeather() {
               search={{ okres: data.okres }}
               className="text-xs font-semibold text-primary hover:underline"
             >
-              Celý prehľad okresu {data.okres} →
+              {t("home.myWeather.fullOverview", { okres: data.okres })}
             </Link>
           </div>
 
