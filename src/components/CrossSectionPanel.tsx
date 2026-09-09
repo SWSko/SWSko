@@ -218,6 +218,25 @@ export default function CrossSectionPanel() {
             {CONF[c].label}
           </Button>
         ))}
+        {frames.length ? (
+          <select
+            className="h-9 rounded-md border border-border bg-background px-2 text-sm"
+            value={radarFile ?? ""}
+            onChange={(e) => changeFrame(e.target.value)}
+            title="Čas snímky"
+          >
+            {frames.map((f) => (
+              <option key={f.file} value={f.file}>
+                {new Date(f.time).toLocaleString("sk-SK", {
+                  day: "numeric",
+                  month: "numeric",
+                  hour: "2-digit",
+                  minute: "2-digit",
+                })}
+              </option>
+            ))}
+          </select>
+        ) : null}
         <Button
           size="sm"
           variant="ghost"
