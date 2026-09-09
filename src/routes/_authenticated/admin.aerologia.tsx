@@ -127,7 +127,18 @@ function AerologyPage() {
               {String(h).padStart(2, "0")}Z
             </Button>
           ))}
-          <Button size="sm" variant={latest ? "default" : "outline"} onClick={() => setLatest(true)}>
+          <Button
+            size="sm"
+            variant={latest ? "default" : "outline"}
+            disabled={query.isFetching}
+            onClick={() => {
+              if (latest) void query.refetch();
+              else setLatest(true);
+            }}
+          >
+            {latest && query.isFetching ? (
+              <Loader2Icon className="mr-1.5 h-3.5 w-3.5 animate-spin" />
+            ) : null}
             Posledné dostupné
           </Button>
         </div>
