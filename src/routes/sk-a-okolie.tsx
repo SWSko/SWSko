@@ -1,3 +1,4 @@
+import { useT } from "@/i18n";
 import { createFileRoute, ClientOnly } from "@tanstack/react-router";
 import RegionMap from "@/components/RegionMap";
 
@@ -22,9 +23,10 @@ export const Route = createFileRoute("/sk-a-okolie")({
 });
 
 function RegionPage() {
+  const { t } = useT();
   return (
     <>
-      <h1 className="sr-only">Počasie SK a okolie — spoločná mapa Slovenska, Česka a Rakúska</h1>
+      <h1 className="sr-only">{t("map.page.region.title")}</h1>
       <ClientOnly fallback={<div className="h-[70vh]" />}>
         <RegionMap />
       </ClientOnly>

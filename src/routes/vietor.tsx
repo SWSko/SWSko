@@ -1,3 +1,4 @@
+import { useT } from "@/i18n";
 import { createFileRoute, useLocation } from "@tanstack/react-router";
 import { Suspense } from "react";
 import { lazyRetry } from "@/lib/lazy-retry";
@@ -33,6 +34,7 @@ export const Route = createFileRoute("/vietor")({
 });
 
 function WindPage() {
+  const { t } = useT();
   usePageView("page", "vietor");
   const location = useLocation();
   const shareUrl = `https://swsko.sk${location.pathname}`;
@@ -45,9 +47,9 @@ function WindPage() {
             <Wind className="h-5 w-5" />
           </span>
           <div>
-            <h1 className="text-2xl font-semibold tracking-tight sm:text-3xl">Mapa vetra</h1>
+            <h1 className="text-2xl font-semibold tracking-tight sm:text-3xl">{t("map.page.wind.title")}</h1>
             <p className="text-sm text-muted-foreground">
-              Nárazy vetra namerané stanicami SHMÚ za poslednú hodinu.
+              {t("map.page.wind.intro")}
             </p>
           </div>
         </div>

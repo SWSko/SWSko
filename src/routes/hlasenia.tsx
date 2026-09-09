@@ -1,3 +1,4 @@
+import { useT } from "@/i18n";
 import { createFileRoute, ClientOnly } from "@tanstack/react-router";
 import { useServerFn } from "@tanstack/react-start";
 import { useSuspenseQuery, useQuery, useQueryClient, queryOptions } from "@tanstack/react-query";
@@ -78,9 +79,11 @@ export const Route = createFileRoute("/hlasenia")({
     links: [{ rel: "canonical", href: "https://swsko.sk/hlasenia" }],
   }),
   component: ReportsPage,
-  errorComponent: () => (
+  errorComponent: () => {
+    const { t } = useT();
+    return (
     <div className="mx-auto max-w-3xl px-4 py-16 text-center text-muted-foreground">
-      Hlásenia sa nepodarilo načítať.
+      {t("map.page.reports.loadError")}
     </div>
   ),
   notFoundComponent: () => null,
@@ -95,6 +98,7 @@ function MapFallback() {
 }
 
 function ReportsPage() {
+  const { t } = useT();
   usePageView("page", "hlasenia");
   const location = useLocation();
   const shareUrl = `https://swsko.sk${location.pathname}`;
@@ -197,9 +201,9 @@ function ReportsPage() {
           <MapPin className="h-5 w-5" />
         </span>
         <div className="min-w-0">
-          <h1 className="text-2xl font-semibold tracking-tight sm:text-3xl">Hlásenia počasia</h1>
+          <h1 className="text-2xl font-semibold tracking-tight sm:text-3xl">{t("map.page.reports.title")}</h1>
           <p className="text-sm text-muted-foreground">
-            Mapa okresov Slovenska s aktuálnymi hláseniami od komunity.
+            {t("map.page.reports.intro")}
           </p>
         </div>
         <div className="ml-auto flex shrink-0 flex-col items-end gap-1">
@@ -217,11 +221,11 @@ function ReportsPage() {
               ) : (
                 <RefreshCw className="mr-2 h-4 w-4" />
               )}
-              Obnoviť
+              {t("common.refresh")}
             </Button>
           </div>
           <span className="text-[11px] text-muted-foreground">
-            Aktualizované{" "}
+            {t("map.page.reports.updatedAt")}{" "}
             {new Date(dataUpdatedAt).toLocaleTimeString("sk-SK", {
               hour: "2-digit",
               minute: "2-digit",
@@ -236,7 +240,7 @@ function ReportsPage() {
           className="gap-2 rounded-full bg-gradient-primary text-primary-foreground shadow-glow"
         >
           <Plus className="h-4 w-4" />
-          Pridať hlásenie
+          {t("map.page.reports.addBtn")}
         </Button>
       </div>
 
@@ -301,7 +305,7 @@ function ReportsPage() {
       <button
         type="button"
         onClick={() => setFormOpen(true)}
-        aria-label="Pridať hlásenie"
+        aria-label="{t("map.page.reports.addBtn")}"
         className="fixed bottom-6 left-1/2 z-40 -translate-x-1/2 inline-flex h-14 w-14 items-center justify-center rounded-full bg-gradient-primary text-primary-foreground shadow-glow transition hover:scale-105 active:scale-95 sm:left-auto sm:right-6 sm:translate-x-0 sm:h-16 sm:w-16"
       >
         <Plus className="h-7 w-7" />
@@ -310,9 +314,9 @@ function ReportsPage() {
       <Dialog open={formOpen} onOpenChange={setFormOpen}>
         <DialogContent className="max-h-[90vh] overflow-y-auto sm:max-w-2xl">
           <DialogHeader>
-            <DialogTitle>Pridať hlásenie</DialogTitle>
+            <DialogTitle>{t("map.page.reports.addBtn")}</DialogTitle>
             <DialogDescription>
-              Hlásiť môže ktokoľvek. Ak nie si prihlásený, uveď svoje meno.
+              {t("map.page.reports.formDesc")}
             </DialogDescription>
           </DialogHeader>
           <ReportForm onSuccess={() => setFormOpen(false)} />
@@ -340,6 +344,23 @@ function RecentList({
   onToggleType: (t: string) => void;
   onClear: () => void;
 }) {
+  const { t } = useT();
+  reports,
+  activeTypes,
+  activeOkres,
+  okresOptions,
+  onOkres,
+  onToggleType,
+  onClear,
+}: {
+  reports: Report[];
+  activeTypes: Set<string>;
+  activeOkres: string;
+  okresOptions: string[];
+  onOkres: (o: string) => void;
+  onToggleType: (t: string) => void;
+  onClear: () => void;
+}) {
   const [open, setOpen] = useState(false);
   const { isStaff } = useIsStaff();
   const qc = useQueryClient();
@@ -347,14 +368,14 @@ function RecentList({
   const [deletingId, setDeletingId] = useState<string | null>(null);
 
   const handleDelete = async (id: string) => {
-    if (!window.confirm("Naozaj zmazať toto hlásenie?")) return;
+    if (!window.confirm("t("report.list.confirmDelete")")) return;
     setDeletingId(id);
     try {
       await removeFn({ data: { id } });
       await qc.invalidateQueries({ queryKey: ["reports"] });
-      toast.success("Hlásenie bolo zmazané.");
+      toast.success(t("report.list.deleted"));
     } catch {
-      toast.error("Hlásenie sa nepodarilo zmazať.");
+      toast.error(t("report.list.deleteFailed"));
     } finally {
       setDeletingId(null);
     }
@@ -362,10 +383,10 @@ function RecentList({
   return (
     <div className="rounded-xl border border-border bg-card/60 p-5 sm:p-6">
       <div className="mb-4 flex items-center justify-between gap-3">
-        <h2 className="text-lg font-semibold">Posledné hlásenia</h2>
+        <h2 className="text-lg font-semibold">{t("report.list.title")}</h2>
         <Button type="button" variant="outline" size="sm" onClick={() => setOpen((v) => !v)}>
           <Filter className="mr-2 h-4 w-4" />
-          {open ? "Skryť filtre" : "Zobraziť filtre"}
+          {open ? t("map.page.reports.hideFilters") : t("map.page.reports.showFilters")}
           {(activeTypes.size > 0 || activeOkres !== "") && (
             <span className="ml-2 rounded-full bg-primary/20 px-2 text-xs text-primary">
               {activeTypes.size + (activeOkres === "" ? 0 : 1)}
@@ -376,14 +397,14 @@ function RecentList({
       {open && (
         <div className="mb-4 rounded-lg border border-border/60 bg-background/40 p-3">
           <div className="mb-2 flex items-center justify-between">
-            <span className="text-xs text-muted-foreground">Filtruj podľa typu javu</span>
+            <span className="text-xs text-muted-foreground">{t("map.page.reports.filterByType")}</span>
             {(activeTypes.size > 0 || activeOkres !== "") && (
               <button
                 type="button"
                 className="text-xs text-primary hover:underline"
                 onClick={onClear}
               >
-                Zrušiť
+                {t("map.console.clear")}
               </button>
             )}
           </div>
@@ -391,10 +412,10 @@ function RecentList({
             <select
               value={activeOkres}
               onChange={(e) => onOkres(e.target.value)}
-              aria-label="Filtruj podľa okresu"
+              aria-label="{t("map.page.reports.filterByDistrict")}"
               className="w-full rounded-md border border-border bg-background/60 px-2.5 py-1.5 text-xs text-foreground sm:w-64"
             >
-              <option value="">Všetky okresy</option>
+              <option value="">{t("map.page.reports.allDistricts")}</option>
               {okresOptions.map((o) => (
                 <option key={o} value={o}>
                   {o}
@@ -432,7 +453,7 @@ function RecentList({
         </div>
       )}
       {reports.length === 0 ? (
-        <p className="text-sm text-muted-foreground">Zatiaľ neboli pridané žiadne hlásenia.</p>
+        <p className="text-sm text-muted-foreground">{t("report.list.empty")}</p>
       ) : (
         <ul className="max-h-[600px] space-y-3 overflow-y-auto pr-1">
           {reports.slice(0, 30).map((r) => {
@@ -464,7 +485,7 @@ function RecentList({
                 </div>
                 {r.text_hlasenia && <p className="mt-1 text-muted-foreground">{r.text_hlasenia}</p>}
                 <div className="mt-1 flex items-center justify-between gap-2 text-xs text-muted-foreground">
-                  <span>— {r.author_name ?? "Anonym"}</span>
+                  <span>— {r.author_name ?? t("map.reports.anonymous")}</span>
                   {isStaff && (
                     <Button
                       type="button"

@@ -9,14 +9,15 @@ import { OKRESY } from "@/lib/okres-neighbors";
 import { Button } from "@/components/ui/button";
 import { Switch } from "@/components/ui/switch";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
+import { useT } from "@/i18n";
 
 const NOTIFS = [
-  { key: "notif_storm", label: "Búrky v mojom okrese" },
-  { key: "notif_wind", label: "Silný vietor v mojom okrese" },
-  { key: "notif_report", label: "Hlásenia z okolia" },
-  { key: "notif_flash", label: "Flash news" },
-  { key: "notif_forecast", label: "Nové predpovede" },
-  { key: "notif_article", label: "Nové aktuality" },
+  { key: "notif_storm", labelKey: "profile.onNotifStorm" },
+  { key: "notif_wind", labelKey: "profile.onNotifWind" },
+  { key: "notif_report", labelKey: "profile.onNotifReport" },
+  { key: "notif_flash", labelKey: "profile.onNotifFlash" },
+  { key: "notif_forecast", labelKey: "profile.onNotifForecast" },
+  { key: "notif_article", labelKey: "profile.onNotifArticle" },
 ] as const;
 
 export const Route = createFileRoute("/_authenticated/vitaj")({
@@ -42,6 +43,7 @@ export const Route = createFileRoute("/_authenticated/vitaj")({
 
 function WelcomePage() {
   const router = useRouter();
+  const t = useT();
   const qc = useQueryClient();
   const fetchProfile = useServerFn(getProfile);
   const saveProfile = useServerFn(updateProfile);
@@ -76,10 +78,10 @@ function WelcomePage() {
         },
       });
       await qc.invalidateQueries({ queryKey: ["profile"] });
-      toast.success("Hotovo, máš nastavené.");
+      toast.success(t("profile.onboardingSuccess"));
       await router.navigate({ to: "/", replace: true });
     } catch {
-      toast.error("Nastavenie sa nepodarilo uložiť. Skús to znova.");
+      toast.error(t("profile.onboardingError"));
     } finally {
       setSaving(false);
     }
@@ -87,36 +89,31 @@ function WelcomePage() {
 
   return (
     <main className="mx-auto w-full max-w-2xl px-4 py-10 sm:px-6">
-      <h1 className="text-2xl font-bold">Vitaj v Severe Weather Slovakia</h1>
-      <p className="mt-1 text-sm text-muted-foreground">
-        Dve rýchle otázky a budeš dostávať presne to počasie, ktoré ťa zaujíma.
-      </p>
+      <h1 className="text-2xl font-bold">{t("profile.onboardingTitle")}</h1>
+      <p className="mt-1 text-sm text-muted-foreground">{t("profile.onboardingSubtitle")}</p>
 
       <div className="mt-4 flex items-center gap-2 text-xs text-muted-foreground">
-        <span className={step >= 1 ? "font-semibold text-primary" : ""}>1. Okres</span>
+        <span className={step >= 1 ? "font-semibold text-primary" : ""}>{t("profile.onboardingStep1")}</span>
         <span>—</span>
-        <span className={step >= 2 ? "font-semibold text-primary" : ""}>2. Upozornenia</span>
+        <span className={step >= 2 ? "font-semibold text-primary" : ""}>{t("profile.onboardingStep2")}</span>
       </div>
 
       {step === 1 ? (
         <Card className="mt-4">
           <CardHeader>
             <CardTitle className="flex items-center gap-2 text-base">
-              <MapPinIcon className="h-4 w-4 text-primary" /> Kde bývaš?
+              <MapPinIcon className="h-4 w-4 text-primary" /> {t("profile.onboardingWhereTitle")}
             </CardTitle>
           </CardHeader>
           <CardContent>
-            <p className="mb-3 text-sm text-muted-foreground">
-              Podľa okresu ti ukážeme „Moje počasie“ na úvodnej stránke a pošleme upozornenia len
-              na to, čo sa deje u teba a v susedstve.
-            </p>
+            <p className="mb-3 text-sm text-muted-foreground">{t("profile.onboardingWhereHint")}</p>
             <select
-              aria-label="Okres bydliska"
+              aria-label={t("profile.onboardingDistrictAria")}
               value={currentOkres}
               onChange={(e) => setOkres(e.target.value)}
               className="w-full rounded-lg border border-border bg-background px-3 py-2 text-sm"
             >
-              <option value="">Vyber okres…</option>
+              <option value="">{t("profile.onboardingDistrictPlaceholder")}</option>
               {OKRESY.map((o) => (
                 <option key={o} value={o}>
                   {o}
@@ -125,10 +122,10 @@ function WelcomePage() {
             </select>
             <div className="mt-4 flex gap-2">
               <Button onClick={() => setStep(2)} disabled={!currentOkres}>
-                Pokračovať
+                {t("profile.continue")}
               </Button>
               <Button variant="ghost" onClick={() => setStep(2)}>
-                Preskočiť
+                {t("profile.skip")}
               </Button>
             </div>
           </CardContent>
@@ -137,25 +134,23 @@ function WelcomePage() {
         <Card className="mt-4">
           <CardHeader>
             <CardTitle className="flex items-center gap-2 text-base">
-              <BellIcon className="h-4 w-4 text-primary" /> Čo ti máme posielať?
+              <BellIcon className="h-4 w-4 text-primary" /> {t("profile.onboardingNotifTitle")}
             </CardTitle>
           </CardHeader>
           <CardContent>
             <ul className="divide-y divide-border">
               {NOTIFS.map((n) => (
                 <li key={n.key} className="flex items-center justify-between gap-3 py-2.5">
-                  <span className="text-sm">{n.label}</span>
+                  <span className="text-sm">{t(n.labelKey)}</span>
                   <Switch
                     checked={!!notifs[n.key]}
                     onCheckedChange={(v) => setNotifs((s) => ({ ...s, [n.key]: v }))}
-                    aria-label={n.label}
+                    aria-label={t(n.labelKey)}
                   />
                 </li>
               ))}
             </ul>
-            <p className="mt-3 text-xs text-muted-foreground">
-              Všetko sa dá kedykoľvek zmeniť v profile, vrátane tichých hodín.
-            </p>
+            <p className="mt-3 text-xs text-muted-foreground">{t("profile.onboardingNotifHint")}</p>
             <div className="mt-4 flex gap-2">
               <Button onClick={finish} disabled={saving}>
                 {saving ? (
@@ -163,10 +158,10 @@ function WelcomePage() {
                 ) : (
                   <CheckIcon className="mr-2 h-4 w-4" />
                 )}
-                Dokončiť
+                {t("profile.finish")}
               </Button>
               <Button variant="ghost" onClick={() => setStep(1)} disabled={saving}>
-                Späť
+                {t("profile.back")}
               </Button>
             </div>
           </CardContent>
