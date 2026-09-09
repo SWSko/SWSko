@@ -7,3 +7,11 @@
 - [x] 11 — onboarding po registrácii (/vitaj)
 - [x] 15 — upozornenie o neaktuálnych dátach aj v mapovej konzole
 - [x] 20 — stránky „Počasie okres X" (/okres a /okres/nazov) + mapa stránok
+
+## Česko (rozšírenie)
+- [x] Základ krajín (SK/CZ), 76 českých okresov so stredmi
+- [x] Predpoveď po českých okresoch /cz/predpoved-okresy (modely, hodinovka, nowcast)
+- [ ] České stanice ČHMÚ (aktuálne teploty a vietor, obnova 30 min)
+- [ ] Český radar ČHMÚ (obnova 10 min)
+- [ ] České mapy okresov, hlásenia a blesky pre ČR
+- [ ] Notifikácie a automatické javy pre ČR
