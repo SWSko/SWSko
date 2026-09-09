@@ -13,7 +13,7 @@ import { toast } from "sonner";
 import SocialDownloadButtons from "@/components/SocialDownloadButtons";
 import {
   countryImageFilename,
-  renderCountryReportsImage,
+
   renderCountryTemperatureImage,
   renderCountryWindImage,
   type CountryGust,
