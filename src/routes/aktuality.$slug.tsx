@@ -1,4 +1,5 @@
 import { createFileRoute, Link, notFound, useLocation } from "@tanstack/react-router";
+import { useT } from "@/i18n";
 import { getArticleBySlug } from "@/lib/articles.functions";
 import { CalendarIcon, ArrowLeftIcon } from "lucide-react";
 import { Button } from "@/components/ui/button";
@@ -94,6 +95,7 @@ function ArticleDetailPage() {
   };
   const location = useLocation();
   const shareUrl = `https://swsko.sk${location.pathname}`;
+  const t = useT();
 
   return (
     <main className="min-h-screen bg-background px-4 py-12 sm:px-6 lg:px-8">
@@ -105,14 +107,14 @@ function ArticleDetailPage() {
         >
           <Link to="/aktuality" className="inline-flex items-center gap-2">
             <ArrowLeftIcon className="h-4 w-4" />
-            Späť na aktuality
+            {t("page.aktuality.back")}
           </Link>
         </Button>
 
         <header className="mb-8">
           <div className="mb-4 flex items-center gap-3 text-sm text-accent">
             <span className="rounded-full bg-accent/10 px-3 py-1 font-medium">
-              {article.category?.name ?? "Všeobecné"}
+              {article.category?.name ?? t("page.aktuality.category.default")}
             </span>
             <span className="flex items-center gap-1 text-muted-foreground">
               <CalendarIcon className="h-4 w-4" />
@@ -150,7 +152,7 @@ function ArticleDetailPage() {
               <img
                 key={url + i}
                 src={url}
-                alt={`${article.title} – obrázok ${i + 1}`}
+                alt={t("page.aktuality.imageAlt", { title: article.title, n: i + 1 })}
                 loading="lazy"
                 className="w-full rounded-2xl border border-border object-cover"
               />

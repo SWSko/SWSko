@@ -6,6 +6,7 @@ import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Textarea } from "@/components/ui/textarea";
 import { MessageSquare, Plus } from "lucide-react";
+import { useT } from "@/i18n";
 import { toast } from "sonner";
 import { listTopicPostCounts } from "@/lib/discussion.functions";
 
@@ -67,6 +68,7 @@ function slugify(s: string) {
 }
 
 function DiscussionList() {
+  const t = useT();
   const [topics, setTopics] = useState<TopicWithCount[]>([]);
   const [loading, setLoading] = useState(true);
   const [email, setEmail] = useState<string | null>(null);
@@ -99,7 +101,7 @@ function DiscussionList() {
     const { data: session } = await supabase.auth.getSession();
     const uid = session.session?.user?.id;
     if (!uid) {
-      toast.error("Musíte byť prihlásený.");
+      toast.error(t("page.diskusia.mustSignIn"));
       setSubmitting(false);
       return;
     }
@@ -116,7 +118,7 @@ function DiscussionList() {
       toast.error(error.message);
       return;
     }
-    toast.success("Téma vytvorená.");
+    toast.success(t("page.diskusia.topicCreated"));
     setTitle("");
     setDesc("");
     setShowForm(false);
@@ -127,30 +129,32 @@ function DiscussionList() {
     <div className="mx-auto w-full max-w-5xl px-4 py-10 sm:px-6">
       <div className="mb-8 flex flex-wrap items-end justify-between gap-4">
         <div>
-          <h1 className="text-3xl font-bold tracking-tight sm:text-4xl">Diskusia</h1>
+          <h1 className="text-3xl font-bold tracking-tight sm:text-4xl">{t("page.diskusia.title")}</h1>
           <p className="mt-2 text-sm text-muted-foreground">
-            Komunitné témy o počasí, búrkach a predpovediach.
+            {t("page.diskusia.subtitle")}
             {!loading && (
               <span className="ml-1">
                 · {topics.length}{" "}
                 {topics.length === 1
-                  ? "vlákno"
+                  ? t("page.diskusia.thread.one")
                   : topics.length >= 2 && topics.length <= 4
-                    ? "vlákna"
-                    : "vlákien"}
+                    ? t("page.diskusia.thread.few")
+                    : t("page.diskusia.thread.many")}
                 {" · "}
-                {topics.reduce((s, t) => s + t.postCount, 0)} príspevkov
+                {t("page.diskusia.postsCount", {
+                  count: topics.reduce((sum, top) => sum + top.postCount, 0),
+                })}
               </span>
             )}
           </p>
         </div>
         {email ? (
           <Button onClick={() => setShowForm((v) => !v)} className="gap-2">
-            <Plus className="h-4 w-4" /> Nová téma
+            <Plus className="h-4 w-4" /> {t("page.diskusia.newTopic")}
           </Button>
         ) : (
           <Link to="/auth" className="text-sm text-primary hover:underline">
-            Prihláste sa pre pridanie témy
+            {t("page.diskusia.signInToPost")}
           </Link>
         )}
       </div>
@@ -161,14 +165,14 @@ function DiscussionList() {
           className="mb-8 space-y-3 rounded-xl border border-border bg-card p-5"
         >
           <Input
-            placeholder="Názov témy"
+            placeholder={t("page.diskusia.form.titlePlaceholder")}
             value={title}
             onChange={(e) => setTitle(e.target.value)}
             required
             maxLength={120}
           />
           <Textarea
-            placeholder="Krátky popis (voliteľné)"
+            placeholder={t("page.diskusia.form.descPlaceholder")}
             value={desc}
             onChange={(e) => setDesc(e.target.value)}
             rows={3}
@@ -176,10 +180,10 @@ function DiscussionList() {
           />
           <div className="flex gap-2">
             <Button type="submit" disabled={submitting}>
-              {submitting ? "Ukladám…" : "Vytvoriť tému"}
+              {submitting ? t("page.diskusia.form.saving") : t("page.diskusia.form.create")}
             </Button>
             <Button type="button" variant="ghost" onClick={() => setShowForm(false)}>
-              Zrušiť
+              {t("page.diskusia.form.cancel")}
             </Button>
           </div>
         </form>
@@ -188,7 +192,7 @@ function DiscussionList() {
       {loading ? (
         <LoadingState />
       ) : topics.length === 0 ? (
-        <EmptyState title="Zatiaľ tu nie je žiadna téma" description="Založ prvú diskusiu." />
+        <EmptyState title={t("page.diskusia.empty.title")} description={t("page.diskusia.empty.desc")} />
       ) : (
         <ul className="space-y-3">
           {topics.map((t) => (
@@ -212,11 +216,11 @@ function DiscussionList() {
                   )}
                   <p className="mt-2 text-xs text-muted-foreground">
                     {new Date(t.created_at).toLocaleDateString("sk-SK")} · {t.postCount}{" "}
-                    {t.postCount === 1
-                      ? "príspevok"
-                      : t.postCount >= 2 && t.postCount <= 4
-                        ? "príspevky"
-                        : "príspevkov"}
+                    {t2.postCount === 1
+                      ? t("page.diskusia.post.one")
+                      : t2.postCount >= 2 && t2.postCount <= 4
+                        ? t("page.diskusia.post.few")
+                        : t("page.diskusia.post.many")}
                   </p>
                 </div>
                 <div className="shrink-0 self-center rounded-lg bg-accent px-3 py-1.5 text-sm font-semibold text-primary">

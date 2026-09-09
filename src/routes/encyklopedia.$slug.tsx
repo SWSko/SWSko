@@ -1,4 +1,5 @@
 import { createFileRoute, Link, notFound, useLocation } from "@tanstack/react-router";
+import { useT } from "@/i18n";
 import { getEncyclopediaEntryBySlug } from "@/lib/encyclopedia.functions";
 import { ArrowLeftIcon } from "lucide-react";
 import { Button } from "@/components/ui/button";
@@ -80,6 +81,7 @@ function EncyclopediaDetailPage() {
   };
   const location = useLocation();
   const shareUrl = `https://swsko.sk${location.pathname}`;
+  const t = useT();
 
   return (
     <main className="min-h-screen bg-background px-4 py-12 sm:px-6 lg:px-8">
@@ -91,14 +93,14 @@ function EncyclopediaDetailPage() {
         >
           <Link to="/encyklopedia" className="inline-flex items-center gap-2">
             <ArrowLeftIcon className="h-4 w-4" />
-            Späť do SWSkopédie
+            {t("page.encyklopedia.back")}
           </Link>
         </Button>
 
         <header className="mb-8">
           <div className="mb-4 inline-flex items-center gap-2 text-sm text-accent">
             <span className="rounded-full bg-accent/10 px-3 py-1 font-medium">
-              {entry.category?.name ?? "Všeobecné"}
+              {entry.category?.name ?? t("page.encyklopedia.category.default")}
             </span>
           </div>
           <h1 className="text-3xl font-bold tracking-tight text-foreground sm:text-4xl lg:text-5xl">

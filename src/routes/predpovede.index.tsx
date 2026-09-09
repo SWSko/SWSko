@@ -4,6 +4,7 @@ import { useServerFn } from "@tanstack/react-start";
 import { useSuspenseQuery, queryOptions } from "@tanstack/react-query";
 import { listPublishedForecasts, type Forecast } from "@/lib/forecasts.functions";
 import { CloudSun } from "lucide-react";
+import { useT } from "@/i18n";
 
 const forecastsQuery = (fetcher: () => Promise<Forecast[]>) =>
   queryOptions({ queryKey: ["forecasts", "published"], queryFn: fetcher });
@@ -31,15 +32,21 @@ export const Route = createFileRoute("/predpovede/")({
     links: [{ rel: "canonical", href: "https://swsko.sk/predpovede" }],
   }),
   component: ForecastsPage,
-  errorComponent: () => (
-    <div className="mx-auto max-w-3xl px-4 py-16 text-center text-muted-foreground">
-      Predpovede sa nepodarilo načítať.
-    </div>
-  ),
+  errorComponent: ForecastsErrorComponent,
   notFoundComponent: () => null,
 });
 
+function ForecastsErrorComponent() {
+  const t = useT();
+  return (
+    <div className="mx-auto max-w-3xl px-4 py-16 text-center text-muted-foreground">
+      {t("page.predpovede.error")}
+    </div>
+  );
+}
+
 function ForecastsPage() {
+  const t = useT();
   const fetcher = useServerFn(listPublishedForecasts);
   const { data } = useSuspenseQuery(forecastsQuery(() => fetcher()));
 
@@ -50,17 +57,15 @@ function ForecastsPage() {
           <CloudSun className="h-6 w-6" />
         </span>
         <div>
-          <h1 className="text-3xl font-bold tracking-tight sm:text-4xl">Predpovede počasia</h1>
-          <p className="mt-2 text-sm text-muted-foreground">
-            Aktuálne predpovede od tímu Severe Weather Slovakia.
-          </p>
+          <h1 className="text-3xl font-bold tracking-tight sm:text-4xl">{t("page.predpovede.title")}</h1>
+          <p className="mt-2 text-sm text-muted-foreground">{t("page.predpovede.subtitle")}</p>
         </div>
       </header>
 
       {data.length === 0 ? (
         <EmptyState
-          title="Momentálne nie je publikovaná žiadna predpoveď"
-          description="Novú predpoveď pridáme hneď, ako bude hotová."
+          title={t("page.predpovede.empty.title")}
+          description={t("page.predpovede.empty.desc")}
         />
       ) : (
         <div className="grid gap-6 sm:grid-cols-2 lg:grid-cols-3">

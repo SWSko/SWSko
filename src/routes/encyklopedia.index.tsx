@@ -1,4 +1,5 @@
 import { createFileRoute, Link } from "@tanstack/react-router";
+import { useT } from "@/i18n";
 import { EmptyState } from "@/components/DataState";
 import { listEncyclopediaEntries, type EncyclopediaListItem } from "@/lib/encyclopedia.functions";
 import { Card, CardContent, CardHeader } from "@/components/ui/card";
@@ -31,24 +32,22 @@ export const Route = createFileRoute("/encyklopedia/")({
 
 function EncyclopediaPage() {
   const { entries } = Route.useLoaderData() as { entries: EncyclopediaListItem[] };
+  const t = useT();
 
   return (
     <main className="min-h-screen bg-background px-4 py-12 sm:px-6 lg:px-8">
       <div className="mx-auto max-w-7xl">
         <header className="mb-10">
           <h1 className="text-3xl font-bold tracking-tight text-foreground sm:text-4xl">
-            SWSkopédia
+            {t("page.encyklopedia.title")}
           </h1>
-          <p className="mt-3 max-w-2xl text-lg text-muted-foreground">
-            Encyklopédia meteorologických javov, pojmov a konceptov. Všetko dôležité na jednom
-            mieste.
-          </p>
+          <p className="mt-3 max-w-2xl text-lg text-muted-foreground">{t("page.encyklopedia.subtitle")}</p>
         </header>
 
         {entries.length === 0 ? (
           <EmptyState
-            title="Encyklopédia je zatiaľ prázdna"
-            description="Prvé heslá pribudnú čoskoro."
+            title={t("page.encyklopedia.empty.title")}
+            description={t("page.encyklopedia.empty.desc")}
           />
         ) : (
           <div className="grid gap-6 sm:grid-cols-2 lg:grid-cols-3">
@@ -70,7 +69,7 @@ function EncyclopediaPage() {
                 <CardHeader className="pb-2">
                   <div className="mb-2 flex items-center gap-2 text-xs text-accent">
                     <span className="rounded-full bg-accent/10 px-2 py-1 font-medium">
-                      {entry.category?.name ?? "Všeobecné"}
+                      {entry.category?.name ?? t("page.encyklopedia.category.default")}
                     </span>
                   </div>
                   <Link
