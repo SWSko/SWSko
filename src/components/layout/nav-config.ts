@@ -53,7 +53,7 @@ export const NAV: NavEntry[] = [
 
   {
     kind: "group",
-    label: "Počasie SK",
+    label: "Počasie SK a okolie",
     items: [
       { to: "/pocasie", label: "Aktuálne teploty", desc: "Merania staníc a historické záznamy" },
       { to: "/predpovede", label: "Predpovede", desc: "Aktuálna predpoveď od našich autorov" },
