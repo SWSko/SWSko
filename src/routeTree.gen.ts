@@ -11,6 +11,7 @@
 import { Route as rootRouteImport } from './routes/__root'
 import { Route as ZrazkyRouteImport } from './routes/zrazky'
 import { Route as VietorRouteImport } from './routes/vietor'
+import { Route as SkAOkolieRouteImport } from './routes/sk-a-okolie'
 import { Route as SitemapDotxmlRouteImport } from './routes/sitemap[.]xml'
 import { Route as RobotsDottxtRouteImport } from './routes/robots[.]txt'
 import { Route as ResetPasswordRouteImport } from './routes/reset-password'
@@ -114,6 +115,11 @@ const ZrazkyRoute = ZrazkyRouteImport.update({
 const VietorRoute = VietorRouteImport.update({
   id: '/vietor',
   path: '/vietor',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const SkAOkolieRoute = SkAOkolieRouteImport.update({
+  id: '/sk-a-okolie',
+  path: '/sk-a-okolie',
   getParentRoute: () => rootRouteImport,
 } as any)
 const SitemapDotxmlRoute = SitemapDotxmlRouteImport.update({
@@ -638,6 +644,7 @@ export interface FileRoutesByFullPath {
   '/reset-password': typeof ResetPasswordRoute
   '/robots.txt': typeof RobotsDottxtRoute
   '/sitemap.xml': typeof SitemapDotxmlRoute
+  '/sk-a-okolie': typeof SkAOkolieRoute
   '/vietor': typeof VietorRoute
   '/zrazky': typeof ZrazkyRoute
   '/admin': typeof AuthenticatedAdminRouteWithChildren
@@ -730,6 +737,7 @@ export interface FileRoutesByTo {
   '/reset-password': typeof ResetPasswordRoute
   '/robots.txt': typeof RobotsDottxtRoute
   '/sitemap.xml': typeof SitemapDotxmlRoute
+  '/sk-a-okolie': typeof SkAOkolieRoute
   '/vietor': typeof VietorRoute
   '/zrazky': typeof ZrazkyRoute
   '/profil': typeof AuthenticatedProfilRoute
@@ -828,6 +836,7 @@ export interface FileRoutesById {
   '/reset-password': typeof ResetPasswordRoute
   '/robots.txt': typeof RobotsDottxtRoute
   '/sitemap.xml': typeof SitemapDotxmlRoute
+  '/sk-a-okolie': typeof SkAOkolieRoute
   '/vietor': typeof VietorRoute
   '/zrazky': typeof ZrazkyRoute
   '/_authenticated/admin': typeof AuthenticatedAdminRouteWithChildren
@@ -927,6 +936,7 @@ export interface FileRouteTypes {
     | '/reset-password'
     | '/robots.txt'
     | '/sitemap.xml'
+    | '/sk-a-okolie'
     | '/vietor'
     | '/zrazky'
     | '/admin'
@@ -1019,6 +1029,7 @@ export interface FileRouteTypes {
     | '/reset-password'
     | '/robots.txt'
     | '/sitemap.xml'
+    | '/sk-a-okolie'
     | '/vietor'
     | '/zrazky'
     | '/profil'
@@ -1116,6 +1127,7 @@ export interface FileRouteTypes {
     | '/reset-password'
     | '/robots.txt'
     | '/sitemap.xml'
+    | '/sk-a-okolie'
     | '/vietor'
     | '/zrazky'
     | '/_authenticated/admin'
@@ -1215,6 +1227,7 @@ export interface RootRouteChildren {
   ResetPasswordRoute: typeof ResetPasswordRoute
   RobotsDottxtRoute: typeof RobotsDottxtRoute
   SitemapDotxmlRoute: typeof SitemapDotxmlRoute
+  SkAOkolieRoute: typeof SkAOkolieRoute
   VietorRoute: typeof VietorRoute
   ZrazkyRoute: typeof ZrazkyRoute
   AtBleskyRoute: typeof AtBleskyRoute
@@ -1272,6 +1285,13 @@ declare module '@tanstack/react-router' {
       path: '/vietor'
       fullPath: '/vietor'
       preLoaderRoute: typeof VietorRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/sk-a-okolie': {
+      id: '/sk-a-okolie'
+      path: '/sk-a-okolie'
+      fullPath: '/sk-a-okolie'
+      preLoaderRoute: typeof SkAOkolieRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/sitemap.xml': {
@@ -2091,6 +2111,7 @@ const rootRouteChildren: RootRouteChildren = {
   ResetPasswordRoute: ResetPasswordRoute,
   RobotsDottxtRoute: RobotsDottxtRoute,
   SitemapDotxmlRoute: SitemapDotxmlRoute,
+  SkAOkolieRoute: SkAOkolieRoute,
   VietorRoute: VietorRoute,
   ZrazkyRoute: ZrazkyRoute,
   AtBleskyRoute: AtBleskyRoute,
