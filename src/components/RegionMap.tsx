@@ -1,0 +1,349 @@
+import { useCallback, useEffect, useMemo, useState } from "react";
+import { MapContainer, GeoJSON, ImageOverlay, Marker, useMap, useMapEvents } from "react-leaflet";
+import L from "leaflet";
+import "leaflet/dist/leaflet.css";
+import type { FeatureCollection } from "geojson";
+import { CloudRain, Loader2, MapPin, Thermometer, Wind, Zap, X } from "lucide-react";
+import { DISTRICT_BASE_STYLE } from "@/lib/geo-utils";
+import { LightningLayer, ReportsLayer, WindLayer } from "@/components/mapa/layers";
+import { useLightning } from "@/hooks/useLightning";
+import { listReports, type Report } from "@/lib/reports.functions";
+import { listRecentGusts, type WindGust } from "@/lib/wind.functions";
+import { getSkObservations } from "@/lib/observations.functions";
+import { getCzStations } from "@/lib/cz-stations.functions";
+import { getAtStations } from "@/lib/at-stations.functions";
+import { SHMU_BOUNDS } from "@/lib/radar-image";
+import { CHMI_RADAR_BOUNDS } from "@/lib/cz-radar-bounds";
+import { INCA_BOUNDS } from "@/lib/at-radar-bounds";
+import { WIND_LEVELS } from "@/lib/wind-constants";
+import { styleForJav } from "@/lib/jav-style";
+import type { StationReading } from "@/lib/station-types";
+
+type LayerKey = "radar" | "blesky" | "vietor" | "hlasenia" | "teploty";
+
+const LAYERS: { key: LayerKey; label: string; icon: typeof Wind }[] = [
+  { key: "radar", label: "Zrážky", icon: CloudRain },
+  { key: "blesky", label: "Blesky", icon: Zap },
+  { key: "vietor", label: "Vietor", icon: Wind },
+  { key: "hlasenia", label: "Hlásenia", icon: MapPin },
+  { key: "teploty", label: "Teploty", icon: Thermometer },
+];
+
+const REGION_BBOX = { minLat: 45.8, maxLat: 51.6, minLon: 8.8, maxLon: 22.9 };
+
+const GEO_URLS = [
+  "/data/sk-districts.geojson",
+  "/data/cz-districts.geojson",
+  "/data/at-districts.geojson",
+];
+
+function tempColor(t: number): string {
+  if (t <= -10) return "#818cf8";
+  if (t <= 0) return "#38bdf8";
+  if (t <= 10) return "#22d3ee";
+  if (t <= 18) return "#34d399";
+  if (t <= 25) return "#fbbf24";
+  if (t <= 32) return "#fb923c";
+  return "#ef4444";
+}
+
+/** Rovnomerné preriedenie staníc, aby mapa ostala čitateľná. */
+function thin(list: StationReading[], limit: number): StationReading[] {
+  if (list.length <= limit) return list;
+  const step = list.length / limit;
+  const out: StationReading[] = [];
+  for (let i = 0; i < limit; i++) out.push(list[Math.floor(i * step)]);
+  return out;
+}
+
+function FitRegion({ data }: { data: FeatureCollection }) {
+  const map = useMap();
+  useEffect(() => {
+    const bounds = L.geoJSON(data).getBounds();
+    map.fitBounds(bounds, { padding: [10, 10], animate: false });
+    map.setMaxBounds(bounds.pad(0.25));
+  }, [data, map]);
+  return null;
+}
+
+function ZoomWatch({ onZoom }: { onZoom: (z: number) => void }) {
+  useMapEvents({ zoomend: (e) => onZoom(e.target.getZoom()) });
+  return null;
+}
+
+type Frame = { file: string; time: string };
+
+function useLatestFrame(url: string): Frame | null {
+  const [frame, setFrame] = useState<Frame | null>(null);
+  useEffect(() => {
+    let cancel = false;
+    const load = () => {
+      fetch(url)
+        .then((r) => r.json() as Promise<{ frames?: Frame[] }>)
+        .then((d) => {
+          const list = d.frames ?? [];
+          if (!cancel && list.length) setFrame(list[list.length - 1]);
+        })
+        .catch(() => {});
+    };
+    load();
+    const t = window.setInterval(load, 10 * 60_000);
+    return () => {
+      cancel = true;
+      window.clearInterval(t);
+    };
+  }, [url]);
+  return frame;
+}
+
+/** Veľká spoločná mapa Slovenska, Česka a Rakúska so všetkými vrstvami. */
+export default function RegionMap() {
+  const [geo, setGeo] = useState<FeatureCollection | null>(null);
+  const [active, setActive] = useState<LayerKey[]>([
+    "radar",
+    "blesky",
+    "vietor",
+    "hlasenia",
+    "teploty",
+  ]);
+  const has = (k: LayerKey) => active.includes(k);
+  const toggle = (k: LayerKey) =>
+    setActive((prev) => (prev.includes(k) ? prev.filter((x) => x !== k) : [...prev, k]));
+
+  const [zoom, setZoom] = useState(6);
+  const [reports, setReports] = useState<Report[]>([]);
+  const [gusts, setGusts] = useState<WindGust[]>([]);
+  const [temps, setTemps] = useState<StationReading[]>([]);
+  const [selected, setSelected] = useState<Report[] | null>(null);
+
+  useEffect(() => {
+    let alive = true;
+    Promise.all(GEO_URLS.map((u) => fetch(u).then((r) => r.json() as Promise<FeatureCollection>)))
+      .then((sets) => {
+        if (!alive) return;
+        setGeo({
+          type: "FeatureCollection",
+          features: sets.flatMap((s) => s.features ?? []),
+        });
+      })
+      .catch(() => {});
+    return () => {
+      alive = false;
+    };
+  }, []);
+
+  const strikes = useLightning(true, false, undefined, undefined, REGION_BBOX);
+
+  const loadReports = useCallback(() => {
+    Promise.all([
+      listReports({ data: { country: "SK" } }),
+      listReports({ data: { country: "CZ" } }),
+      listReports({ data: { country: "AT" } }),
+    ])
+      .then((sets) => setReports(sets.flat()))
+      .catch(() => {});
+  }, []);
+
+  useEffect(() => {
+    loadReports();
+    const t = window.setInterval(loadReports, 60_000);
+    return () => window.clearInterval(t);
+  }, [loadReports]);
+
+  useEffect(() => {
+    let alive = true;
+    const load = () => {
+      Promise.all([listRecentGusts(), getCzStations(), getAtStations(), getSkObservations()])
+        .then(([sk, cz, at, obs]) => {
+          if (!alive) return;
+          const foreign: WindGust[] = [...cz.stations, ...at.stations]
+            .filter((s) => s.lat != null && s.lon != null && (s.gust ?? 0) >= WIND_LEVELS.report)
+            .map((s) => ({
+              id: `${s.id}`,
+              stationId: 0,
+              name: s.name,
+              lat: Number(s.lat),
+              lon: Number(s.lon),
+              okres: s.okres || null,
+              gust: Number(s.gust),
+              measuredAt: s.obsTime,
+            }) as unknown as WindGust);
+          setGusts([...sk, ...foreign]);
+
+          const all: StationReading[] = [
+            ...obs,
+            ...cz.stations.filter((s) => s.tempRanked),
+            ...at.stations.filter((s) => s.tempRanked),
+          ].filter((s) => typeof s.lat === "number" && typeof s.lon === "number");
+          setTemps(all);
+        })
+        .catch(() => {});
+    };
+    load();
+    const t = window.setInterval(load, 10 * 60_000);
+    return () => {
+      alive = false;
+      window.clearInterval(t);
+    };
+  }, []);
+
+  const shmu = useLatestFrame("/api/public/radar/shmu/frames");
+  const chmi = useLatestFrame("/api/public/radar/chmi/frames");
+  const inca = useLatestFrame("/api/public/radar/inca/frames");
+
+  const shownTemps = useMemo(() => {
+    const z = Math.floor(zoom);
+    const limit = z <= 6 ? 40 : z === 7 ? 70 : z === 8 ? 120 : z === 9 ? 200 : Infinity;
+    if (!Number.isFinite(limit)) return temps;
+    return thin(temps, limit as number);
+  }, [temps, zoom]);
+
+  if (!geo) {
+    return (
+      <div className="flex h-[70vh] items-center justify-center">
+        <Loader2 className="h-6 w-6 animate-spin text-muted-foreground" />
+      </div>
+    );
+  }
+
+  return (
+    <div className="relative flex min-h-[calc(100dvh-4rem)] w-full flex-col">
+      <div className="grid grid-cols-5 gap-1 border-b border-border bg-background/80 p-1.5 backdrop-blur sm:flex sm:items-center sm:gap-1.5 sm:px-2 sm:py-2">
+        {LAYERS.map((l) => {
+          const on = has(l.key);
+          return (
+            <button
+              key={l.key}
+              type="button"
+              aria-pressed={on}
+              onClick={() => toggle(l.key)}
+              className={`inline-flex flex-col items-center justify-center gap-1 rounded-lg border px-1 py-1.5 text-[10px] font-medium leading-none transition sm:flex-row sm:gap-1.5 sm:rounded-full sm:px-3 sm:py-1.5 sm:text-xs ${
+                on
+                  ? "border-primary bg-primary text-primary-foreground"
+                  : "border-border text-muted-foreground hover:bg-accent/50"
+              }`}
+            >
+              <l.icon className="h-4 w-4 sm:h-3.5 sm:w-3.5" />
+              <span className="truncate">{l.label}</span>
+            </button>
+          );
+        })}
+      </div>
+
+      <div className="relative min-h-[70dvh] flex-1">
+        <MapContainer
+          center={[48.6, 15.5]}
+          zoom={6}
+          zoomControl
+          zoomSnap={0.1}
+          zoomDelta={0.5}
+          attributionControl={false}
+          style={{ position: "absolute", inset: 0, background: "var(--map-canvas)" }}
+          className="reports-map"
+        >
+          <FitRegion data={geo} />
+          <ZoomWatch onZoom={setZoom} />
+          <GeoJSON data={geo} style={() => ({ ...DISTRICT_BASE_STYLE })} />
+
+          {has("radar") && shmu ? (
+            <ImageOverlay
+              url={`/api/public/radar/shmu/image?f=${encodeURIComponent(shmu.file)}`}
+              bounds={[
+                [SHMU_BOUNDS.south, SHMU_BOUNDS.west],
+                [SHMU_BOUNDS.north, SHMU_BOUNDS.east],
+              ]}
+              opacity={1}
+              zIndex={410}
+              className="radar-overlay-vivid"
+            />
+          ) : null}
+          {has("radar") && chmi ? (
+            <ImageOverlay
+              url={`/api/public/radar/chmi/image?f=${encodeURIComponent(chmi.file)}`}
+              bounds={[
+                [CHMI_RADAR_BOUNDS.south, CHMI_RADAR_BOUNDS.west],
+                [CHMI_RADAR_BOUNDS.north, CHMI_RADAR_BOUNDS.east],
+              ]}
+              opacity={0.9}
+              zIndex={409}
+              className="radar-overlay-vivid"
+            />
+          ) : null}
+          {has("radar") && inca ? (
+            <ImageOverlay
+              url={`/api/public/radar/inca/image?f=${encodeURIComponent(inca.file)}`}
+              bounds={[
+                [INCA_BOUNDS.south, INCA_BOUNDS.west],
+                [INCA_BOUNDS.north, INCA_BOUNDS.east],
+              ]}
+              opacity={0.9}
+              zIndex={408}
+              className="radar-overlay-vivid"
+            />
+          ) : null}
+
+          {has("blesky") && <LightningLayer strikes={strikes} />}
+          {has("vietor") && <WindLayer gusts={gusts} />}
+          {has("hlasenia") && (
+            <ReportsLayer reports={reports} zoom={zoom} onSelect={setSelected} />
+          )}
+          {has("teploty") &&
+            shownTemps.map((r) => (
+              <Marker
+                key={`t-${r.id}`}
+                position={[r.lat as number, r.lon as number]}
+                icon={L.divIcon({
+                  className: "sws-temp-label",
+                  html: `<span style="color:${tempColor(r.temp)};font-weight:800">${r.temp.toFixed(0)}°</span>`,
+                  iconSize: [40, 18],
+                  iconAnchor: [20, 9],
+                })}
+              />
+            ))}
+        </MapContainer>
+      </div>
+
+      {selected && (
+        <div className="absolute inset-y-0 right-0 z-[700] w-full max-w-sm overflow-y-auto border-l border-border bg-background/95 p-4 shadow-2xl backdrop-blur">
+          <div className="mb-3 flex items-center justify-between">
+            <h2 className="text-sm font-semibold">
+              {selected.length === 1 ? "Hlásenie" : `${selected.length} hlásení`}
+            </h2>
+            <button
+              type="button"
+              aria-label="Zavrieť"
+              onClick={() => setSelected(null)}
+              className="rounded-md p-1 text-muted-foreground hover:text-foreground"
+            >
+              <X className="h-4 w-4" />
+            </button>
+          </div>
+          <ul className="space-y-3">
+            {selected.map((r) => {
+              const s = styleForJav(r.typ_javu);
+              return (
+                <li key={r.id} className="rounded-xl border border-border bg-card/70 p-3">
+                  <div className="flex items-center gap-2 text-sm font-medium">
+                    <span>{s.emoji}</span>
+                    <span>{r.typ_javu}</span>
+                    <span className="ml-auto text-xs text-muted-foreground">
+                      {new Date(r.created_at).toLocaleTimeString("sk-SK", {
+                        hour: "2-digit",
+                        minute: "2-digit",
+                      })}
+                    </span>
+                  </div>
+                  <p className="mt-1 text-xs text-muted-foreground">
+                    {r.lokalita}
+                    {r.okres ? ` · okres ${r.okres}` : ""}
+                  </p>
+                  {r.text_hlasenia ? <p className="mt-2 text-sm">{r.text_hlasenia}</p> : null}
+                </li>
+              );
+            })}
+          </ul>
+        </div>
+      )}
+    </div>
+  );
+}
