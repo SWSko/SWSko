@@ -11,6 +11,7 @@ import { listRecentGusts, type WindGust } from "@/lib/wind.functions";
 import { WIND_LEVELS, WIND_LEVEL_COLOR, toKmh, windLevel } from "@/lib/wind-constants";
 import WindImageExport from "@/components/WindImageExport";
 import { useIsMobile } from "@/hooks/use-mobile";
+import { useT } from "@/i18n";
 
 function FitToBounds({ data }: { data: FeatureCollection }) {
   const map = useMap();
@@ -36,6 +37,7 @@ function formatTime(iso: string): string {
 }
 
 export default function WindMap() {
+  const t = useT();
   const [geo, setGeo] = useState<FeatureCollection | null>(null);
   const isMobile = useIsMobile();
   const fetchGusts = useServerFn(listRecentGusts);
@@ -72,8 +74,8 @@ export default function WindMap() {
           <span className="inline-flex items-center gap-1.5 rounded-lg border border-border/70 bg-card/60 px-3 py-1.5 font-medium text-foreground">
             <Wind className="h-3.5 w-3.5 text-primary" />
             {strongest
-              ? `Najsilnejší náraz ${toKmh(strongest.gust)} km/h · ${strongest.name} · ${formatTime(strongest.measuredAt)}`
-              : "Aktuálne bez výrazných nárazov"}
+              ? t("map.wind.strongestGust", { speed: toKmh(strongest.gust), name: strongest.name, time: formatTime(strongest.measuredAt) })
+              : t("map.wind.noneNotable")}
           </span>
         </div>
         <div className="relative w-full overflow-hidden rounded-xl border border-border bg-map-surface aspect-[2/1]">
@@ -135,7 +137,7 @@ export default function WindMap() {
                 className="h-2.5 w-2.5 rounded-full"
                 style={{ background: WIND_LEVEL_COLOR[lvl] }}
               />
-              nad {toKmh(WIND_LEVELS[lvl])} km/h
+              {t("map.wind.above", { speed: toKmh(WIND_LEVELS[lvl]) })}
             </span>
           ))}
         </div>
@@ -145,12 +147,12 @@ export default function WindMap() {
         <div className="mb-3 flex items-center gap-2">
           <Wind className="h-4 w-4 text-primary" />
           <h2 className="text-sm font-semibold uppercase tracking-wider text-muted-foreground">
-            Najsilnejšie nárazy za poslednú hodinu
+            {t("map.wind.strongestLastHour")}
           </h2>
         </div>
         {top.length === 0 ? (
           <p className="text-sm text-muted-foreground">
-            Momentálne nie sú namerané výrazné nárazy vetra.
+            {t("map.wind.noneMeasured")}
           </p>
         ) : (
           <ul className="divide-y divide-border/60">
@@ -159,7 +161,7 @@ export default function WindMap() {
                 <span className="min-w-0 truncate">
                   {g.name}
                   {g.okres ? (
-                    <span className="text-muted-foreground"> · okres {g.okres}</span>
+                    <span className="text-muted-foreground"> · {t("map.precip.district").toLowerCase()} {g.okres}</span>
                   ) : null}
                   <span className="text-muted-foreground"> · {formatTime(g.measuredAt)}</span>
                 </span>

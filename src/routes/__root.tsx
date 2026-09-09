@@ -18,6 +18,7 @@ import { supabase } from "@/integrations/supabase/client";
 import { UpdateChecker, WhatsNewDialog } from "@/components/UpdateChecker";
 import SiteHeader from "@/components/layout/SiteHeader";
 import SiteFooter from "@/components/layout/SiteFooter";
+import { LanguageProvider } from "@/i18n";
 
 function NotFoundComponent() {
   return (
@@ -174,7 +175,7 @@ export const Route = createRootRouteWithContext<{ queryClient: QueryClient }>()(
 
 function RootShell({ children }: { children: ReactNode }) {
   return (
-    <html lang="en" suppressHydrationWarning>
+    <html lang="sk-SK" suppressHydrationWarning>
       <head>
         <HeadContent />
       </head>
@@ -204,16 +205,19 @@ function RootComponent() {
   if (bare) {
     return (
       <QueryClientProvider client={queryClient}>
+        <LanguageProvider>
         <div className="bg-background text-foreground">
           <Outlet />
         </div>
         <Toaster richColors position="top-right" />
+        </LanguageProvider>
       </QueryClientProvider>
     );
   }
 
   return (
     <QueryClientProvider client={queryClient}>
+      <LanguageProvider>
       <div className="flex min-h-screen flex-col bg-background text-foreground">
         <SiteHeader />
         <main className="flex-1">
@@ -224,6 +228,7 @@ function RootComponent() {
       <Toaster richColors position="top-right" />
       <UpdateChecker />
       <WhatsNewDialog />
+      </LanguageProvider>
     </QueryClientProvider>
   );
 }

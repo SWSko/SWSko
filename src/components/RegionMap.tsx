@@ -19,17 +19,21 @@ import { WIND_LEVELS } from "@/lib/wind-constants";
 import { styleForJav } from "@/lib/jav-style";
 import type { StationReading } from "@/lib/station-types";
 import RegionImageExport from "@/components/RegionImageExport";
+import { useT } from "@/i18n";
+import { javLabel } from "@/lib/jav-i18n";
 
 
 type LayerKey = "radar" | "blesky" | "vietor" | "hlasenia" | "teploty";
 
-const LAYERS: { key: LayerKey; label: string; icon: typeof Wind }[] = [
-  { key: "radar", label: "Zrážky", icon: CloudRain },
-  { key: "blesky", label: "Blesky", icon: Zap },
-  { key: "vietor", label: "Vietor", icon: Wind },
-  { key: "hlasenia", label: "Hlásenia", icon: MapPin },
-  { key: "teploty", label: "Teploty", icon: Thermometer },
-];
+function useLayers(t: (k: string, vars?: Record<string, string | number>) => string): { key: LayerKey; label: string; icon: typeof Wind }[] {
+  return [
+    { key: "radar", label: t("map.layer.precip"), icon: CloudRain },
+    { key: "blesky", label: t("map.layer.lightning"), icon: Zap },
+    { key: "vietor", label: t("map.layer.wind"), icon: Wind },
+    { key: "hlasenia", label: t("map.layer.reports"), icon: MapPin },
+    { key: "teploty", label: t("map.layer.temps"), icon: Thermometer },
+  ];
+}
 
 const REGION_BBOX = { minLat: 45.8, maxLat: 51.6, minLon: 8.8, maxLon: 22.9 };
 
@@ -107,6 +111,8 @@ function useLatestFrame(url: string): Frame | null {
 
 /** Veľká spoločná mapa Slovenska, Česka a Rakúska so všetkými vrstvami. */
 export default function RegionMap() {
+  const t = useT();
+  const LAYERS = useLayers(t);
   const [geo, setGeo] = useState<FeatureCollection | null>(null);
   const [outlines, setOutlines] = useState<FeatureCollection | null>(null);
   const [active, setActive] = useState<LayerKey[]>([
@@ -361,11 +367,11 @@ export default function RegionMap() {
         <div className="absolute inset-y-0 right-0 z-[700] w-full max-w-sm overflow-y-auto border-l border-border bg-background/95 p-4 shadow-2xl backdrop-blur">
           <div className="mb-3 flex items-center justify-between">
             <h2 className="text-sm font-semibold">
-              {selected.length === 1 ? "Hlásenie" : `${selected.length} hlásení`}
+              {selected.length === 1 ? t("map.report") : t("map.reportsCount", { count: selected.length })}
             </h2>
             <button
               type="button"
-              aria-label="Zavrieť"
+              aria-label={t("common.close")}
               onClick={() => setSelected(null)}
               className="rounded-md p-1 text-muted-foreground hover:text-foreground"
             >
@@ -379,7 +385,7 @@ export default function RegionMap() {
                 <li key={r.id} className="rounded-xl border border-border bg-card/70 p-3">
                   <div className="flex items-center gap-2 text-sm font-medium">
                     <span>{s.emoji}</span>
-                    <span>{r.typ_javu}</span>
+                    <span>{javLabel(r.typ_javu, t)}</span>
                     <span className="ml-auto text-xs text-muted-foreground">
                       {new Date(r.created_at).toLocaleTimeString("sk-SK", {
                         hour: "2-digit",
@@ -389,7 +395,7 @@ export default function RegionMap() {
                   </div>
                   <p className="mt-1 text-xs text-muted-foreground">
                     {r.lokalita}
-                    {r.okres ? ` · okres ${r.okres}` : ""}
+                    {r.okres ? ` · ${t("map.district")} ${r.okres}` : ""}
                   </p>
                   {r.text_hlasenia ? <p className="mt-2 text-sm">{r.text_hlasenia}</p> : null}
                 </li>

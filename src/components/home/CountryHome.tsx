@@ -8,6 +8,7 @@ import { lazyRetry } from "@/lib/lazy-retry";
 import { getCzStations } from "@/lib/cz-stations.functions";
 import { getAtStations } from "@/lib/at-stations.functions";
 import type { StationReading } from "@/lib/station-types";
+import { useT } from "@/i18n";
 
 const CountryTemperatureMap = lazyRetry(() => import("@/components/CountryTemperatureMap"));
 const CzReportsMap = lazyRetry(() => import("@/components/CzReportsMap"));
@@ -23,7 +24,7 @@ const CONF: Record<
     tz: string;
     geoUrl: string;
     center: [number, number];
-    source: string;
+    sourceKey: "home.source.chmu" | "home.source.geosphere";
     weatherPath: string;
     reportsPath: string;
   }
@@ -34,7 +35,7 @@ const CONF: Record<
     tz: "Europe/Prague",
     geoUrl: "/data/cz-districts.geojson",
     center: [49.8, 15.4],
-    source: "Zdroj: ČHMÚ — automatické stanice, obnova každých 30 minút.",
+    sourceKey: "home.source.chmu",
     weatherPath: "/cz/pocasie",
     reportsPath: "/cz/hlasenia",
   },
@@ -44,7 +45,7 @@ const CONF: Record<
     tz: "Europe/Vienna",
     geoUrl: "/data/at-districts.geojson",
     center: [47.6, 13.3],
-    source: "Zdroj: GeoSphere Austria (TAWES) — obnova každých 30 minút.",
+    sourceKey: "home.source.geosphere",
     weatherPath: "/at/pocasie",
     reportsPath: "/at/hlasenia",
   },
@@ -91,6 +92,7 @@ function Tile({
 
 /** Úvodná obrazovka pre Česko a Rakúsko — rovnaká skladba ako slovenská verzia. */
 export default function CountryHome({ country }: { country: Country }) {
+  const t = useT();
   const conf = CONF[country];
   const fetchCz = useServerFn(getCzStations);
   const fetchAt = useServerFn(getAtStations);
@@ -122,10 +124,10 @@ export default function CountryHome({ country }: { country: Country }) {
         <div className="mx-auto w-full max-w-7xl px-4 sm:px-6">
           <div className="mb-3 flex items-end justify-between gap-3">
             <h2 className="text-sm font-semibold uppercase tracking-wider text-muted-foreground">
-              Aktuálne teploty — {conf.name}
+              {t("home.currentTemps", { name: conf.name })}
             </h2>
             <Link to={conf.weatherPath} className="text-xs text-primary hover:underline">
-              Všetky stanice
+              {t("home.allStations")}
             </Link>
           </div>
 
@@ -134,14 +136,14 @@ export default function CountryHome({ country }: { country: Country }) {
               <div className="min-w-0">
                 <div className="flex items-center gap-2 text-[10px] font-medium uppercase tracking-wider text-muted-foreground sm:text-xs">
                   <ArrowUp className="h-3.5 w-3.5 text-orange-400 sm:h-4 sm:w-4" />
-                  Najvyššia teplota
+                  {t("home.highestTemp")}
                 </div>
                 <p className="mt-1 text-2xl font-extrabold text-orange-400 sm:text-3xl">
                   {warmest ? `${warmest.temp.toFixed(1)}°C` : "—"}
                 </p>
                 <p className="truncate text-sm text-muted-foreground">{warmest?.name ?? "—"}</p>
                 <p className="text-[10px] text-muted-foreground sm:text-[11px]">
-                  {warmest ? `meranie o ${hhmm(warmest.obsTime)}` : ""}
+                  {warmest ? t("home.measuredAt", { time: hhmm(warmest.obsTime) }) : ""}
                 </p>
               </div>
             </div>
@@ -150,14 +152,14 @@ export default function CountryHome({ country }: { country: Country }) {
               <div className="min-w-0">
                 <div className="flex items-center gap-2 text-[10px] font-medium uppercase tracking-wider text-muted-foreground sm:text-xs">
                   <ArrowDown className="h-3.5 w-3.5 text-sky-400 sm:h-4 sm:w-4" />
-                  Najnižšia teplota
+                  {t("home.lowestTemp")}
                 </div>
                 <p className="mt-1 text-2xl font-extrabold text-sky-400 sm:text-3xl">
                   {coldest ? `${coldest.temp.toFixed(1)}°C` : "—"}
                 </p>
                 <p className="truncate text-sm text-muted-foreground">{coldest?.name ?? "—"}</p>
                 <p className="text-[10px] text-muted-foreground sm:text-[11px]">
-                  {coldest ? `meranie o ${hhmm(coldest.obsTime)}` : ""}
+                  {coldest ? t("home.measuredAt", { time: hhmm(coldest.obsTime) }) : ""}
                 </p>
               </div>
             </div>
@@ -181,13 +183,13 @@ export default function CountryHome({ country }: { country: Country }) {
           </ClientOnly>
         </div>
         <p className="mx-auto mt-2 w-full max-w-7xl px-4 text-[11px] text-muted-foreground sm:px-6">
-          {conf.source}
+          {t(conf.sourceKey)}
         </p>
       </section>
 
       <section className="mx-auto w-full max-w-7xl px-4 py-6 sm:px-6">
         <h2 className="mb-2 text-sm font-semibold text-muted-foreground">
-          Rekordy dňa {conf.inCountry}
+          {t("home.dayRecords", { place: conf.inCountry })}
         </h2>
         {isLoading ? (
           <div className="grid grid-cols-2 gap-2 sm:grid-cols-3" aria-hidden>
@@ -200,7 +202,7 @@ export default function CountryHome({ country }: { country: Country }) {
             <Tile
               icon={ArrowUp}
               color="text-orange-400"
-              label="Najvyššia teplota"
+              label={t("home.highestTemp")}
               value={warmest ? `${warmest.temp.toFixed(1)} °C` : "—"}
               place={warmest?.name}
               time={warmest ? hhmm(warmest.obsTime) : null}
@@ -208,7 +210,7 @@ export default function CountryHome({ country }: { country: Country }) {
             <Tile
               icon={ArrowDown}
               color="text-sky-400"
-              label="Najnižšia teplota"
+              label={t("home.lowestTemp")}
               value={coldest ? `${coldest.temp.toFixed(1)} °C` : "—"}
               place={coldest?.name}
               time={coldest ? hhmm(coldest.obsTime) : null}
@@ -216,7 +218,7 @@ export default function CountryHome({ country }: { country: Country }) {
             <Tile
               icon={Wind}
               color="text-emerald-400"
-              label="Najsilnejší náraz"
+              label={t("home.strongestGust")}
               value={
                 windiest?.gust != null ? `${Math.round(windiest.gust * 3.6)} km/h` : "—"
               }
@@ -230,10 +232,10 @@ export default function CountryHome({ country }: { country: Country }) {
       <section className="mx-auto w-full max-w-7xl px-4 py-6 sm:px-6">
         <div className="mb-3 flex items-end justify-between gap-3">
           <h2 className="text-sm font-semibold uppercase tracking-wider text-muted-foreground">
-            Aktuálne hlásenia
+            {t("home.currentReports")}
           </h2>
           <Link to={conf.reportsPath} className="text-xs font-semibold text-primary hover:underline">
-            Všetky hlásenia
+            {t("home.allReports")}
           </Link>
         </div>
         <ClientOnly fallback={<MapFallback />}>

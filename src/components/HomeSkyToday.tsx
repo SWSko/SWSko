@@ -10,9 +10,11 @@ import {
   getSunMoon,
   getUpcomingShowers,
 } from "@/lib/astro";
+import { useT } from "@/i18n";
 
 /** Kompaktný prehľad oblohy na úvodnej stránke. */
 export default function HomeSkyToday() {
+  const t = useT();
   const [now, setNow] = useState<Date | null>(null);
   useEffect(() => {
     setNow(new Date());
@@ -35,13 +37,13 @@ export default function HomeSkyToday() {
         <div className="mb-4 flex flex-wrap items-center justify-between gap-2">
           <h2 className="flex items-center gap-2 text-lg font-bold tracking-tight">
             <Sparkles className="h-5 w-5 text-primary" />
-            Astronómia dnes
+            {t("home.sky.title")}
           </h2>
           <Link
             to="/obloha"
             className="inline-flex items-center gap-1 text-sm font-medium text-primary hover:underline"
           >
-            Zobraziť všetko
+            {t("home.sky.showAll")}
             <ArrowRight className="h-4 w-4" />
           </Link>
         </div>
@@ -52,13 +54,13 @@ export default function HomeSkyToday() {
           <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
             <div className="rounded-xl border border-border/50 bg-background/40 p-3">
               <p className="flex items-center gap-1.5 text-xs text-muted-foreground">
-                <Sunrise className="h-3.5 w-3.5" /> Východ Slnka
+                <Sunrise className="h-3.5 w-3.5" /> {t("home.sky.sunrise")}
               </p>
               <p className="mt-1 text-xl font-semibold">{formatTime(data.sunMoon.sunrise)}</p>
             </div>
             <div className="rounded-xl border border-border/50 bg-background/40 p-3">
               <p className="flex items-center gap-1.5 text-xs text-muted-foreground">
-                <Sunset className="h-3.5 w-3.5" /> Západ Slnka
+                <Sunset className="h-3.5 w-3.5" /> {t("home.sky.sunset")}
               </p>
               <p className="mt-1 text-xl font-semibold">{formatTime(data.sunMoon.sunset)}</p>
             </div>
@@ -69,7 +71,7 @@ export default function HomeSkyToday() {
                   <Moon className="h-3.5 w-3.5" /> {data.sunMoon.moonPhaseName}
                 </p>
                 <p className="mt-1 text-sm font-semibold">
-                  osvetlenie {(data.sunMoon.moonIllumination * 100).toFixed(0)} %
+                  {t("home.sky.illumination", { percent: (data.sunMoon.moonIllumination * 100).toFixed(0) })}
                 </p>
                 <p className="text-xs text-muted-foreground">
                   {data.quarter.name}: {formatDateTime(data.quarter.time)}
@@ -77,12 +79,12 @@ export default function HomeSkyToday() {
               </div>
             </div>
             <div className="rounded-xl border border-border/50 bg-background/40 p-3">
-              <p className="text-xs text-muted-foreground">Najbližší meteorický roj</p>
+              <p className="text-xs text-muted-foreground">{t("home.sky.nextMeteorShower")}</p>
               {data.shower ? (
                 <>
                   <p className="mt-1 text-sm font-semibold">{data.shower.shower.name}</p>
                   <p className="text-xs text-muted-foreground">
-                    maximum {formatDateTime(data.shower.peak)} · {data.shower.condition} podmienky
+                    {t("home.sky.peak", { time: formatDateTime(data.shower.peak), condition: data.shower.condition })}
                   </p>
                 </>
               ) : (

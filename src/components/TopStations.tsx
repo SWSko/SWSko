@@ -5,6 +5,7 @@ import { Flame, Snowflake } from "lucide-react";
 import { getSkObservations } from "@/lib/observations.functions";
 import type { StationReading } from "@/lib/station-types";
 import { isExcludedFromTemp } from "@/lib/shmu-stations";
+import { useT } from "@/i18n";
 
 function Row({ r, rank }: { r: StationReading; rank: number }) {
   return (
@@ -18,6 +19,7 @@ function Row({ r, rank }: { r: StationReading; rank: number }) {
 
 /** Rebríček aktuálne najteplejších a najchladnejších staníc na Slovensku. */
 export default function TopStations() {
+  const t = useT();
   const fetchObs = useServerFn(getSkObservations);
   const { data } = useQuery({
     queryKey: ["sk-observations"],
@@ -40,9 +42,9 @@ export default function TopStations() {
       <div className="rounded-xl border border-border bg-card/60 p-4">
         <h2 className="mb-0.5 flex items-center gap-2 text-sm font-semibold">
           <Flame className="h-4 w-4 text-orange-400" />
-          Top 5 najteplejších staníc
+          {t("home.top.hottestTitle")}
         </h2>
-        <p className="mb-2 text-[11px] text-muted-foreground">mimo horských staníc</p>
+        <p className="mb-2 text-[11px] text-muted-foreground">{t("home.top.excludeMountains")}</p>
         <ol>
           {hottest.map((r, i) => (
             <Row key={r.id} r={r} rank={i + 1} />
@@ -52,9 +54,9 @@ export default function TopStations() {
       <div className="rounded-xl border border-border bg-card/60 p-4">
         <h2 className="mb-0.5 flex items-center gap-2 text-sm font-semibold">
           <Snowflake className="h-4 w-4 text-sky-400" />
-          Top 5 najchladnejších staníc
+          {t("home.top.coldestTitle")}
         </h2>
-        <p className="mb-2 text-[11px] text-muted-foreground">mimo horských staníc</p>
+        <p className="mb-2 text-[11px] text-muted-foreground">{t("home.top.excludeMountains")}</p>
         <ol>
           {coldest.map((r, i) => (
             <Row key={r.id} r={r} rank={i + 1} />

@@ -2,9 +2,11 @@ import { Link, useRouterState } from "@tanstack/react-router";
 import { mapLinksFor } from "./nav-config";
 import { countryFromPath } from "@/lib/countries";
 import { useHomeCountry } from "@/hooks/useHomeCountry";
+import { useT } from "@/i18n";
 
 /** Stály pás máp pod hlavičkou — odkazy vždy pre krajinu, v ktorej používateľ je. */
 export default function MapBar() {
+  const t = useT();
   const pathname = useRouterState({ select: (s) => s.location.pathname });
   const [homeCountry] = useHomeCountry();
   const country = pathname === "/" ? homeCountry : countryFromPath(pathname);
@@ -13,10 +15,10 @@ export default function MapBar() {
   return (
     <div className="border-t border-border/60 bg-card/40">
       <nav
-        aria-label="Mapy"
+        aria-label={t("common.maps")}
         className="mx-auto grid w-full max-w-[1600px] grid-cols-5 items-stretch gap-1 px-1.5 py-1.5 sm:flex sm:items-center sm:justify-center sm:gap-1 sm:px-6 sm:py-1.5"
       >
-        {links.map(({ to, label, icon: Icon }) => (
+        {links.map(({ to, labelKey, icon: Icon }) => (
           <Link
             key={to}
             to={to}
@@ -26,7 +28,7 @@ export default function MapBar() {
             }}
           >
             <Icon className="h-4 w-4 shrink-0" />
-            <span className="truncate">{label}</span>
+            <span className="truncate">{t(labelKey)}</span>
           </Link>
         ))}
       </nav>

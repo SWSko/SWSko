@@ -7,8 +7,11 @@ import {
   DropdownMenuTrigger,
 } from "@/components/ui/dropdown-menu";
 import { NAV, isLinkActive, linkClass } from "./nav-config";
+import { useT } from "@/i18n";
 
 export default function DesktopNav({ pathname }: { pathname: string }) {
+  const t = useT();
+
   return (
     <>
       {NAV.map((entry) =>
@@ -22,17 +25,17 @@ export default function DesktopNav({ pathname }: { pathname: string }) {
                 : "text-muted-foreground hover:text-foreground"
             }`}
           >
-            {entry.shortLabel ? (
+            {entry.shortLabelKey ? (
               <>
-                <span className="2xl:hidden">{entry.shortLabel}</span>
-                <span className="hidden 2xl:inline">{entry.label}</span>
+                <span className="2xl:hidden">{t(entry.shortLabelKey)}</span>
+                <span className="hidden 2xl:inline">{t(entry.labelKey)}</span>
               </>
             ) : (
-              entry.label
+              t(entry.labelKey)
             )}
           </Link>
         ) : (
-          <DropdownMenu key={entry.label}>
+          <DropdownMenu key={entry.id}>
             <DropdownMenuTrigger
               className={`${linkClass} inline-flex items-center gap-1 outline-none ${
                 entry.items.some((i) => pathname.startsWith(i.to))
@@ -40,13 +43,13 @@ export default function DesktopNav({ pathname }: { pathname: string }) {
                   : "text-muted-foreground hover:text-foreground"
               }`}
             >
-              {entry.shortLabel ? (
+              {entry.shortLabelKey ? (
                 <>
-                  <span className="2xl:hidden">{entry.shortLabel}</span>
-                  <span className="hidden 2xl:inline">{entry.label}</span>
+                  <span className="2xl:hidden">{t(entry.shortLabelKey)}</span>
+                  <span className="hidden 2xl:inline">{t(entry.labelKey)}</span>
                 </>
               ) : (
-                entry.label
+                t(entry.labelKey)
               )}
               <ChevronDown className="h-3.5 w-3.5 shrink-0" />
             </DropdownMenuTrigger>
@@ -57,8 +60,8 @@ export default function DesktopNav({ pathname }: { pathname: string }) {
               {entry.items.map((item) => (
                 <DropdownMenuItem key={item.to} asChild className="cursor-pointer">
                   <Link to={item.to} className="flex flex-col items-start gap-0.5 py-2">
-                    <span className="text-sm font-medium text-foreground">{item.label}</span>
-                    <span className="text-xs text-muted-foreground">{item.desc}</span>
+                    <span className="text-sm font-medium text-foreground">{t(item.labelKey)}</span>
+                    <span className="text-xs text-muted-foreground">{t(item.descKey)}</span>
                   </Link>
                 </DropdownMenuItem>
               ))}

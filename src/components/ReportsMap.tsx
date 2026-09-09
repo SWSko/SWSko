@@ -11,6 +11,8 @@ import { JAV_STYLE, javBreakdown, styleForJav } from "@/lib/jav-style";
 import { DISTRICT_BASE_STYLE } from "@/lib/geo-utils";
 import { radiusKmForJav, FALLBACK_RADIUS_KM, FALLBACK_OPACITY } from "@/lib/report-extent";
 import { useIsMobile } from "@/hooks/use-mobile";
+import { useT } from "@/i18n";
+import { javLabel } from "@/lib/jav-i18n";
 
 delete (L.Icon.Default.prototype as unknown as { _getIconUrl?: string })._getIconUrl;
 L.Icon.Default.mergeOptions({
@@ -28,10 +30,10 @@ function normalize(s: string): string {
     .trim();
 }
 
-function hlaseniaWord(n: number): string {
-  if (n === 1) return "hlásenie";
-  if (n >= 2 && n <= 4) return "hlásenia";
-  return "hlásení";
+function hlaseniaWord(n: number, t: (k: string, vars?: Record<string, string | number>) => string): string {
+  if (n === 1) return t("map.reports.wordSingular");
+  if (n >= 2 && n <= 4) return t("map.reports.wordFew");
+  return t("map.reports.wordMany");
 }
 
 function FitToBounds({ data }: { data: FeatureCollection }) {
@@ -123,6 +125,7 @@ export default function ReportsMap({
   /** prekrytie nad mapou (napr. rýchle hlásenie) */
   children?: React.ReactNode;
 }) {
+  const t = useT();
   const [geo, setGeo] = useState<FeatureCollection | null>(null);
   const [zoom, setZoom] = useState(7);
   const isMobile = useIsMobile();
@@ -313,7 +316,7 @@ export default function ReportsMap({
 
 
         <div className="pointer-events-none absolute bottom-2 right-2 z-[500] hidden max-w-[260px] rounded-lg border border-border/70 bg-background/85 px-3 py-2 text-[11px] shadow-lg backdrop-blur sm:block">
-          <div className="mb-1 font-medium text-foreground/90">Typy javov</div>
+          <div className="mb-1 font-medium text-foreground/90">{t("map.reports.phenomenonTypes")}</div>
           <div className="grid grid-cols-2 gap-x-3 gap-y-1">
             {Object.entries(JAV_STYLE).map(([name, s]) => (
               <span key={name} className="flex items-center gap-1.5 text-muted-foreground">
@@ -323,7 +326,7 @@ export default function ReportsMap({
                 >
                   {s.emoji}
                 </span>
-                <span className="truncate">{name}</span>
+                <span className="truncate">{javLabel(name, t)}</span>
               </span>
             ))}
           </div>
@@ -333,12 +336,12 @@ export default function ReportsMap({
         <div className="mt-2 rounded-lg border border-border bg-card/80 p-3">
           <div className="mb-2 flex items-center justify-between gap-2">
             <div className="text-sm font-semibold">
-              {selectedLabel ? `Okres ${selectedLabel} — ` : ""}
+              {selectedLabel ? `${t("map.district")} ${selectedLabel} — ` : ""}
               {selectedOkres
-                ? `${(reportsByOkres[selectedOkres] ?? []).length} ${hlaseniaWord((reportsByOkres[selectedOkres] ?? []).length)}`
+                ? `${(reportsByOkres[selectedOkres] ?? []).length} ${hlaseniaWord((reportsByOkres[selectedOkres] ?? []).length, t)}`
                 : selected.length
-                  ? `${selected.length} ${hlaseniaWord(selected.length)}`
-                  : "Žiadne hlásenia"}
+                  ? `${selected.length} ${hlaseniaWord(selected.length, t)}`
+                  : t("map.reports.none")}
             </div>
             <button
               type="button"
@@ -349,7 +352,7 @@ export default function ReportsMap({
               }}
               className="rounded-md border border-border px-2 py-1 text-xs text-muted-foreground hover:text-foreground"
             >
-              Zavrieť
+              {t("common.close")}
             </button>
           </div>
           {selected.length ? (
@@ -364,7 +367,7 @@ export default function ReportsMap({
                       className="inline-block h-2.5 w-2.5 rounded-full"
                       style={{ background: b.color }}
                     />
-                    {b.typ} ({b.count})
+                    {javLabel(b.typ, t)} ({b.count})
                   </span>
                 ),
               )}
@@ -382,7 +385,7 @@ export default function ReportsMap({
                       >
                         {styleForJav(r.typ_javu).emoji}
                       </span>
-                      {r.typ_javu}
+                      {javLabel(r.typ_javu, t)}
                     </span>
                     <span className="whitespace-nowrap text-[11px] text-muted-foreground">
                       {new Date(r.created_at).toLocaleString("sk-SK", {
@@ -393,31 +396,31 @@ export default function ReportsMap({
                   </div>
                   <div className="text-xs text-foreground/90">
                     {r.lokalita}
-                    {r.okres ? `, okres ${r.okres}` : ""}
+                    {r.okres ? `, ${t("map.district")} ${r.okres}` : ""}
                   </div>
                   {r.text_hlasenia ? (
                     <div className="text-xs text-muted-foreground">{r.text_hlasenia}</div>
                   ) : null}
                   <div className="text-[11px] text-muted-foreground">
-                    — {r.author_name ?? "Anonym"}
+                    — {r.author_name ?? t("map.reports.anonymous")}
                   </div>
                 </li>
               ))}
             </ul>
           ) : (
             <div className="text-xs text-muted-foreground">
-              Zatiaľ žiadne hlásenia z tohto okresu.
+              {t("map.reports.noneInDistrict")}
             </div>
           )}
           {selectedOkres && (reportsByOkres[selectedOkres] ?? []).length > 3 ? (
             <div className="mt-2 text-[11px] text-muted-foreground">
-              Zobrazené 3 najnovšie z {(reportsByOkres[selectedOkres] ?? []).length}.
+              {t("map.reports.showingLatest", { count: (reportsByOkres[selectedOkres] ?? []).length })}
             </div>
           ) : null}
         </div>
       ) : null}
       <div className="mt-2 rounded-lg border border-border/70 bg-background/85 px-3 py-2 text-[11px] sm:hidden">
-        <div className="mb-1 font-medium text-foreground/90">Typy javov</div>
+        <div className="mb-1 font-medium text-foreground/90">{t("map.reports.phenomenonTypes")}</div>
         <div className="grid grid-cols-2 gap-x-3 gap-y-1">
           {Object.entries(JAV_STYLE).map(([name, s]) => (
             <span key={name} className="flex items-center gap-1.5 text-muted-foreground">
@@ -427,7 +430,7 @@ export default function ReportsMap({
               >
                 {s.emoji}
               </span>
-              <span className="truncate">{name}</span>
+              <span className="truncate">{javLabel(name, t)}</span>
             </span>
           ))}
         </div>

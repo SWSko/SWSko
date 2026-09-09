@@ -1,5 +1,6 @@
 import { useEffect, useRef, useState } from "react";
 import { Pause, Play, SkipForward } from "lucide-react";
+import { useT } from "@/i18n";
 
 /**
  * Spoločná časová os pre mapy (hlásenia, blesky, zrážky).
@@ -22,6 +23,7 @@ export default function MapTimeline({
   /** pauza (ms) navyše na poslednom snímku pred návratom na začiatok */
   holdLastMs?: number;
 }) {
+  const t = useT();
   const [playing, setPlaying] = useState(false);
   const [speed, setSpeed] = useState<1 | 2>(1);
   const onIndexRef = useRef(onIndex);
@@ -61,7 +63,7 @@ export default function MapTimeline({
         <button
           type="button"
           onClick={() => setPlaying((p) => !p)}
-          aria-label={playing ? "Pozastaviť prehrávanie" : "Prehrať časovú os"}
+          aria-label={playing ? t("map.timeline.pause") : t("map.timeline.play")}
           className="inline-flex h-7 w-7 shrink-0 items-center justify-center rounded-md bg-gradient-primary text-primary-foreground shadow-glow transition hover:brightness-110 sm:h-9 sm:w-9 sm:rounded-lg"
         >
           {playing ? <Pause className="h-3.5 w-3.5 sm:h-4 sm:w-4" /> : <Play className="h-3.5 w-3.5 sm:h-4 sm:w-4" />}
@@ -73,7 +75,7 @@ export default function MapTimeline({
           max={count - 1}
           step={1}
           value={Math.min(index, count - 1)}
-          aria-label="Čas snímku"
+          aria-label={t("map.timeline.frameTime")}
           onChange={(e) => {
             setPlaying(false);
             onIndex(Number(e.target.value));
@@ -84,7 +86,7 @@ export default function MapTimeline({
         <button
           type="button"
           onClick={() => setSpeed((s) => (s === 1 ? 2 : 1))}
-          aria-label="Rýchlosť prehrávania"
+          aria-label={t("map.timeline.speed")}
           className="shrink-0 rounded-md border border-border px-1.5 py-0.5 text-[10px] text-muted-foreground hover:text-foreground sm:rounded-lg sm:px-2 sm:py-1 sm:text-xs"
         >
           {speed}×
@@ -102,8 +104,8 @@ export default function MapTimeline({
           <span
             className={`inline-block h-1.5 w-1.5 rounded-full sm:h-2 sm:w-2 ${isLive ? "bg-primary" : "bg-amber-400"}`}
           />
-          {isLive ? `Teraz · ${label}` : `História · ${label}`}
-          {loading ? <span className="text-muted-foreground">· načítava sa…</span> : null}
+          {isLive ? `${t("map.timeline.now")} · ${label}` : `${t("map.timeline.history")} · ${label}`}
+          {loading ? <span className="text-muted-foreground">· {t("map.timeline.loading")}</span> : null}
         </span>
         {!isLive ? (
           <button
@@ -115,7 +117,7 @@ export default function MapTimeline({
             className="inline-flex items-center gap-1 rounded-md border border-border px-1.5 py-0.5 text-muted-foreground hover:text-foreground sm:px-2 sm:py-1"
           >
             <SkipForward className="h-3 w-3" />
-            Späť na teraz
+            {t("map.timeline.backToNow")}
           </button>
         ) : null}
       </div>

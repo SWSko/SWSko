@@ -1,35 +1,49 @@
 import { CloudRain, MapPin, Radar, Wind, Zap, type LucideIcon } from "lucide-react";
+import type { TranslationKey } from "@/i18n";
 
-export type NavItem = { to: string; label: string; desc: string };
+export type NavItem = { to: string; labelKey: TranslationKey; descKey: TranslationKey };
 export type NavEntry =
-  | { kind: "link"; to: string; label: string; shortLabel?: string; activeOn?: string[] }
-  | { kind: "group"; label: string; shortLabel?: string; items: NavItem[] };
+  | {
+      kind: "link";
+      to: string;
+      labelKey: TranslationKey;
+      shortLabelKey?: TranslationKey;
+      activeOn?: string[];
+    }
+  | {
+      kind: "group";
+      id: string;
+      labelKey: TranslationKey;
+      shortLabelKey?: TranslationKey;
+      items: NavItem[];
+    };
+
+export type MapLink = { to: string; labelKey: TranslationKey; icon: LucideIcon };
 
 /** Mapy — najdôležitejšia časť webu, vždy samostatné odkazy (nikdy v rozbaľovačke). */
-export const MAP_LINKS: { to: string; label: string; icon: LucideIcon }[] = [
-  { to: "/radar", label: "Radar", icon: Radar },
-  { to: "/zrazky", label: "Zrážky", icon: CloudRain },
-  { to: "/blesky", label: "Blesky", icon: Zap },
-  { to: "/vietor", label: "Vietor", icon: Wind },
-  { to: "/hlasenia", label: "Hlásenia", icon: MapPin },
+export const MAP_LINKS: MapLink[] = [
+  { to: "/radar", labelKey: "map.radar", icon: Radar },
+  { to: "/zrazky", labelKey: "map.precip", icon: CloudRain },
+  { to: "/blesky", labelKey: "map.lightning", icon: Zap },
+  { to: "/vietor", labelKey: "map.wind", icon: Wind },
+  { to: "/hlasenia", labelKey: "map.reports", icon: MapPin },
 ];
-
 
 /** Mapy pre Česko a Rakúsko — radar je zároveň zrážková mapa. */
-export const CZ_MAP_LINKS: { to: string; label: string; icon: LucideIcon }[] = [
-  { to: "/cz/radar", label: "Radar", icon: Radar },
-  { to: "/cz/zrazky", label: "Zrážky", icon: CloudRain },
-  { to: "/cz/blesky", label: "Blesky", icon: Zap },
-  { to: "/cz/vietor", label: "Vietor", icon: Wind },
-  { to: "/cz/hlasenia", label: "Hlásenia", icon: MapPin },
+export const CZ_MAP_LINKS: MapLink[] = [
+  { to: "/cz/radar", labelKey: "map.radar", icon: Radar },
+  { to: "/cz/zrazky", labelKey: "map.precip", icon: CloudRain },
+  { to: "/cz/blesky", labelKey: "map.lightning", icon: Zap },
+  { to: "/cz/vietor", labelKey: "map.wind", icon: Wind },
+  { to: "/cz/hlasenia", labelKey: "map.reports", icon: MapPin },
 ];
 
-export const AT_MAP_LINKS: { to: string; label: string; icon: LucideIcon }[] = [
-  { to: "/at/radar", label: "Radar", icon: Radar },
-  { to: "/at/zrazky", label: "Zrážky", icon: CloudRain },
-  { to: "/at/blesky", label: "Blesky", icon: Zap },
-  { to: "/at/vietor", label: "Vietor", icon: Wind },
-  { to: "/at/hlasenia", label: "Hlásenia", icon: MapPin },
+export const AT_MAP_LINKS: MapLink[] = [
+  { to: "/at/radar", labelKey: "map.radar", icon: Radar },
+  { to: "/at/zrazky", labelKey: "map.precip", icon: CloudRain },
+  { to: "/at/blesky", labelKey: "map.lightning", icon: Zap },
+  { to: "/at/vietor", labelKey: "map.wind", icon: Wind },
+  { to: "/at/hlasenia", labelKey: "map.reports", icon: MapPin },
 ];
 
 /** Prepínač máp pre zvolenú krajinu. */
@@ -48,125 +62,74 @@ export const MAP_BAR_LINKS = MAP_LINKS;
 export const MAP_PATHS = [...MAP_LINKS, ...CZ_MAP_LINKS, ...AT_MAP_LINKS].map((m) => m.to);
 export const MAP_BAR_PATHS = MAP_BAR_LINKS.map((m) => m.to);
 
-
 export const NAV: NavEntry[] = [
-  { kind: "link", to: "/", label: "Domov" },
-  { kind: "link", to: "/sk-a-okolie", label: "Počasie SK a okolie", shortLabel: "SK a okolie" },
-
+  { kind: "link", to: "/", labelKey: "nav.home" },
+  {
+    kind: "link",
+    to: "/sk-a-okolie",
+    labelKey: "nav.skAround",
+    shortLabelKey: "nav.skAround.short",
+  },
 
   {
     kind: "group",
-    label: "Počasie SK",
-    shortLabel: "SK",
+    id: "sk",
+    labelKey: "nav.weatherSK",
+    shortLabelKey: "nav.weatherSK",
     items: [
-      { to: "/pocasie", label: "Aktuálne teploty", desc: "Merania staníc a historické záznamy" },
-      { to: "/predpovede", label: "Predpovede", desc: "Aktuálna predpoveď od našich autorov" },
-      {
-        to: "/predpoved-okresy",
-        label: "Predpoveď podľa okresov",
-        desc: "3 dni dopredu, porovnanie modelov",
-      },
+      { to: "/pocasie", labelKey: "nav.temps", descKey: "nav.temps.desc" },
+      { to: "/predpovede", labelKey: "nav.forecasts", descKey: "nav.forecasts.desc" },
+      { to: "/predpoved-okresy", labelKey: "nav.districts", descKey: "nav.districts.desc" },
     ],
   },
   {
     kind: "group",
-    label: "Počasie CZ",
-    shortLabel: "CZ",
+    id: "cz",
+    labelKey: "nav.weatherCZ",
     items: [
-      {
-        to: "/cz/pocasie",
-        label: "Aktuálne teploty",
-        desc: "Stanice ČHMÚ, obnova každých 30 minút",
-      },
-      {
-        to: "/cz/radar",
-        label: "Radar zrážok",
-        desc: "Radarová mozaika ČHMÚ, krok 5 minút",
-      },
-      {
-        to: "/cz/zrazky",
-        label: "Mapa zrážok",
-        desc: "Kde práve prší podľa okresov",
-      },
-      {
-        to: "/cz/blesky",
-        label: "Mapa bleskov",
-        desc: "Živé výboje nad Českom",
-      },
-      {
-        to: "/cz/vietor",
-        label: "Mapa vetra",
-        desc: "Nárazy vetra na staniciach ČHMÚ",
-      },
-      {
-        to: "/cz/hlasenia",
-        label: "Hlásenia",
-        desc: "Aktuálne hlásenia počasia z ČR",
-      },
+      { to: "/cz/pocasie", labelKey: "nav.temps", descKey: "nav.cz.temps.desc" },
+      { to: "/cz/radar", labelKey: "nav.cz.radar", descKey: "nav.cz.radar.desc" },
+      { to: "/cz/zrazky", labelKey: "nav.cz.precip", descKey: "nav.cz.precip.desc" },
+      { to: "/cz/blesky", labelKey: "nav.cz.lightning", descKey: "nav.cz.lightning.desc" },
+      { to: "/cz/vietor", labelKey: "nav.cz.wind", descKey: "nav.cz.wind.desc" },
+      { to: "/cz/hlasenia", labelKey: "map.reports", descKey: "nav.cz.reports.desc" },
       {
         to: "/cz/predpoved-okresy",
-        label: "Predpoveď po okresoch",
-        desc: "76 českých okresov, 3 dni dopredu",
+        labelKey: "nav.cz.districts",
+        descKey: "nav.cz.districts.desc",
       },
     ],
   },
   {
     kind: "group",
-    label: "Počasie AT",
-    shortLabel: "AT",
+    id: "at",
+    labelKey: "nav.weatherAT",
     items: [
-      {
-        to: "/at/pocasie",
-        label: "Aktuálne teploty",
-        desc: "Stanice GeoSphere, obnova každých 30 minút",
-      },
-      {
-        to: "/at/radar",
-        label: "Zrážky INCA",
-        desc: "Zrážkové pole 1 km, krok 15 minút",
-      },
-      {
-        to: "/at/zrazky",
-        label: "Mapa zrážok",
-        desc: "Kde práve prší podľa okresov",
-      },
-      {
-        to: "/at/blesky",
-        label: "Mapa bleskov",
-        desc: "Živé výboje nad Rakúskom",
-      },
-      {
-        to: "/at/vietor",
-        label: "Mapa vetra",
-        desc: "Nárazy vetra na staniciach GeoSphere",
-      },
-      {
-        to: "/at/hlasenia",
-        label: "Hlásenia",
-        desc: "Aktuálne hlásenia počasia z Rakúska",
-      },
+      { to: "/at/pocasie", labelKey: "nav.temps", descKey: "nav.at.temps.desc" },
+      { to: "/at/radar", labelKey: "nav.at.radar", descKey: "nav.at.radar.desc" },
+      { to: "/at/zrazky", labelKey: "nav.at.precip", descKey: "nav.at.precip.desc" },
+      { to: "/at/blesky", labelKey: "nav.at.lightning", descKey: "nav.at.lightning.desc" },
+      { to: "/at/vietor", labelKey: "nav.at.wind", descKey: "nav.at.wind.desc" },
+      { to: "/at/hlasenia", labelKey: "map.reports", descKey: "nav.at.reports.desc" },
       {
         to: "/at/predpoved-okresy",
-        label: "Predpoveď po okresoch",
-        desc: "94 rakúskych okresov, 3 dni dopredu",
+        labelKey: "nav.at.districts",
+        descKey: "nav.at.districts.desc",
       },
     ],
   },
-  { kind: "link", to: "/obloha", label: "Astronómia" },
-  { kind: "link", to: "/aktuality", label: "Aktuality" },
+  { kind: "link", to: "/obloha", labelKey: "nav.astronomy" },
+  { kind: "link", to: "/aktuality", labelKey: "nav.news" },
   {
     kind: "group",
-    label: "Komunita",
+    id: "komunita",
+    labelKey: "nav.community",
     items: [
-      { to: "/encyklopedia", label: "SWSkopédia", desc: "Encyklopédia poveternostných javov" },
-      { to: "/chat", label: "Živý chat", desc: "Komunikácia naživo, správy miznú po 24 h" },
-      { to: "/diskusia", label: "Diskusia", desc: "Fórum používateľov" },
-      { to: "/navod", label: "Návod", desc: "Ako web používať naplno" },
-      {
-        to: "/deti",
-        label: "Pre deti",
-        desc: "Počasie zrozumiteľne, kvíz a podklady pre školy",
-      },
+      { to: "/encyklopedia", labelKey: "nav.encyclopedia", descKey: "nav.encyclopedia.desc" },
+      { to: "/chat", labelKey: "nav.chat", descKey: "nav.chat.desc" },
+      { to: "/diskusia", labelKey: "nav.forum", descKey: "nav.forum.desc" },
+      { to: "/navod", labelKey: "nav.guide", descKey: "nav.guide.desc" },
+      { to: "/deti", labelKey: "nav.kids", descKey: "nav.kids.desc" },
     ],
   },
 ];

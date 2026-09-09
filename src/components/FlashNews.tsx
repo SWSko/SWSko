@@ -4,6 +4,7 @@ import { Radio } from "lucide-react";
 import { useState } from "react";
 import { useHydrated } from "@tanstack/react-router";
 import { listActiveFlashNews } from "@/lib/flash-news.functions";
+import { useT } from "@/i18n";
 
 const TONE: Record<string, string> = {
   info: "border-primary/40 bg-primary/10 text-foreground",
@@ -18,6 +19,7 @@ const DOT: Record<string, string> = {
 };
 
 export default function FlashNews() {
+  const t = useT();
   const fetchNews = useServerFn(listActiveFlashNews);
   const [showAll, setShowAll] = useState(false);
   const { data } = useQuery({
@@ -42,7 +44,7 @@ export default function FlashNews() {
       <div className="mb-3 flex items-center gap-2">
         <Radio className="h-4 w-4 text-primary" />
         <h2 className="text-sm font-semibold uppercase tracking-wider text-muted-foreground">
-          Flash news
+          {t("home.flashNews.title")}
         </h2>
       </div>
       <ul className="space-y-2">
@@ -71,7 +73,7 @@ export default function FlashNews() {
           onClick={() => setShowAll((v) => !v)}
           className="mt-3 rounded-lg border border-border px-4 py-2 text-xs font-medium text-muted-foreground transition-colors hover:bg-muted/40 hover:text-foreground"
         >
-          {showAll ? "Zobraziť menej" : `Zobraziť všetky (${data.length})`}
+          {showAll ? t("home.flashNews.showLess") : t("home.flashNews.showAll", { count: data.length })}
         </button>
       )}
     </section>

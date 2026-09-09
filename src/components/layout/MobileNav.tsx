@@ -2,6 +2,7 @@ import { Link } from "@tanstack/react-router";
 import { ChevronDown } from "lucide-react";
 import { useState } from "react";
 import { MAP_BAR_LINKS, NAV, isLinkActive } from "./nav-config";
+import { useT } from "@/i18n";
 
 export default function MobileNav({
   onNavigate,
@@ -10,20 +11,22 @@ export default function MobileNav({
   onNavigate: () => void;
   pathname: string;
 }) {
-  const [openGroup, setOpenGroup] = useState<string | null>(
-    () =>
-      NAV.find((e) => e.kind === "group" && e.items.some((i) => pathname.startsWith(i.to)))
-        ?.label ?? null,
-  );
+  const t = useT();
+  const [openGroup, setOpenGroup] = useState<string | null>(() => {
+    const found = NAV.find(
+      (e) => e.kind === "group" && e.items.some((i) => pathname.startsWith(i.to)),
+    );
+    return found && found.kind === "group" ? found.id : null;
+  });
 
   return (
     <>
       <div className="mb-1">
         <p className="px-3 pb-1 text-[11px] font-semibold uppercase tracking-wider text-muted-foreground">
-          Mapy
+          {t("common.maps")}
         </p>
         <div className="grid grid-cols-2 gap-1">
-          {MAP_BAR_LINKS.map(({ to, label, icon: Icon }) => (
+          {MAP_BAR_LINKS.map(({ to, labelKey, icon: Icon }) => (
             <Link
               key={to}
               to={to}
@@ -34,7 +37,7 @@ export default function MobileNav({
               }}
             >
               <Icon className="h-4 w-4 shrink-0" />
-              {label}
+              {t(labelKey)}
             </Link>
           ))}
         </div>
@@ -52,28 +55,28 @@ export default function MobileNav({
                 : "text-muted-foreground hover:text-foreground"
             }`}
           >
-            {entry.label}
+            {t(entry.labelKey)}
           </Link>
         ) : (
-          <div key={entry.label}>
+          <div key={entry.id}>
             <button
               type="button"
-              aria-expanded={openGroup === entry.label}
-              onClick={() => setOpenGroup((g) => (g === entry.label ? null : entry.label))}
+              aria-expanded={openGroup === entry.id}
+              onClick={() => setOpenGroup((g) => (g === entry.id ? null : entry.id))}
               className={`flex w-full items-center justify-between rounded-md px-3 py-2 text-sm font-medium transition-colors ${
                 entry.items.some((i) => pathname.startsWith(i.to))
                   ? "bg-accent/60 text-primary"
                   : "text-muted-foreground hover:text-foreground"
               }`}
             >
-              {entry.label}
+              {t(entry.labelKey)}
               <ChevronDown
                 className={`h-4 w-4 transition-transform ${
-                  openGroup === entry.label ? "rotate-180" : ""
+                  openGroup === entry.id ? "rotate-180" : ""
                 }`}
               />
             </button>
-            {openGroup === entry.label ? (
+            {openGroup === entry.id ? (
               <div className="ml-3 mt-1 space-y-0.5 border-l border-border/60 pl-2">
                 {entry.items.map((item) => (
                   <Link
@@ -84,8 +87,8 @@ export default function MobileNav({
                     inactiveProps={{ className: "text-muted-foreground hover:text-foreground" }}
                     className="block rounded-md px-3 py-2"
                   >
-                    <span className="block text-sm font-medium">{item.label}</span>
-                    <span className="block text-xs text-muted-foreground">{item.desc}</span>
+                    <span className="block text-sm font-medium">{t(item.labelKey)}</span>
+                    <span className="block text-xs text-muted-foreground">{t(item.descKey)}</span>
                   </Link>
                 ))}
               </div>

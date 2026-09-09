@@ -12,6 +12,7 @@ import { useIsMobile } from "@/hooks/use-mobile";
 import { getCzStations } from "@/lib/cz-stations.functions";
 import { getAtStations } from "@/lib/at-stations.functions";
 import type { CountryCode } from "@/lib/countries";
+import { useT } from "@/i18n";
 
 function FitToBounds({ data }: { data: FeatureCollection }) {
   const map = useMap();
@@ -50,6 +51,7 @@ type Row = {
  * ako slovenská mapa vetra (zobrazujú sa len nárazy nad prahom hlásenia).
  */
 export default function CountryWindMap({ country }: { country: Exclude<CountryCode, "SK"> }) {
+  const t = useT();
   const [geo, setGeo] = useState<FeatureCollection | null>(null);
   const isMobile = useIsMobile();
   const fetchCz = useServerFn(getCzStations);
@@ -99,8 +101,8 @@ export default function CountryWindMap({ country }: { country: Exclude<CountryCo
           <span className="inline-flex items-center gap-1.5 rounded-lg border border-border/70 bg-card/60 px-3 py-1.5 font-medium text-foreground">
             <Wind className="h-3.5 w-3.5 text-primary" />
             {strongest
-              ? `Najsilnejší náraz ${toKmh(strongest.gust as number)} km/h · ${strongest.name} · ${formatTime(strongest.obsTime)}`
-              : "Aktuálne bez výrazných nárazov"}
+              ? t("map.wind.strongestGust", { speed: toKmh(strongest.gust as number), name: strongest.name, time: formatTime(strongest.obsTime) })
+              : t("map.wind.noneNotable")}
           </span>
         </div>
         <div className="relative aspect-[2/1] w-full overflow-hidden rounded-xl border border-border bg-map-surface">
@@ -153,7 +155,7 @@ export default function CountryWindMap({ country }: { country: Exclude<CountryCo
               className="h-2.5 w-2.5 rounded-full"
               style={{ background: WIND_LEVEL_COLOR[lvl] }}
             />
-            nad {toKmh(WIND_LEVELS[lvl])} km/h
+            {t("map.wind.above", { speed: toKmh(WIND_LEVELS[lvl]) })}
           </span>
         ))}
       </div>
@@ -162,12 +164,12 @@ export default function CountryWindMap({ country }: { country: Exclude<CountryCo
         <div className="mb-3 flex items-center gap-2">
           <Wind className="h-4 w-4 text-primary" />
           <h2 className="text-sm font-semibold uppercase tracking-wider text-muted-foreground">
-            Najsilnejšie nárazy
+            {t("map.wind.strongest")}
           </h2>
         </div>
         {top.length === 0 ? (
           <p className="text-sm text-muted-foreground">
-            Momentálne nie sú namerané výrazné nárazy vetra.
+            {t("map.wind.noneMeasured")}
           </p>
         ) : (
           <ul className="divide-y divide-border/60">

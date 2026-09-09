@@ -6,9 +6,11 @@ import { getSkObservations } from "@/lib/observations.functions";
 import { useFavoriteStations } from "@/hooks/useFavoriteStations";
 import { useCurrentUser } from "@/hooks/useCurrentUser";
 import StationDetailCard from "@/components/StationDetailCard";
+import { useT } from "@/i18n";
 
 /** Obľúbené meteostanice prihláseného používateľa na úvodnej obrazovke. */
 export default function HomeFavoriteStations() {
+  const t = useT();
   const { isAuthed } = useCurrentUser();
   const { favorites, toggle } = useFavoriteStations();
   const fetchObs = useServerFn(getSkObservations);
@@ -33,9 +35,9 @@ export default function HomeFavoriteStations() {
   return (
     <section className="mx-auto w-full max-w-7xl px-4 py-6 sm:px-6">
       <div className="mb-3 flex items-baseline justify-between gap-3">
-        <h2 className="text-lg font-semibold">Moje obľúbené stanice</h2>
+        <h2 className="text-lg font-semibold">{t("home.favorites.title")}</h2>
         <Link to="/pocasie" className="text-xs text-primary hover:underline">
-          Všetky stanice
+          {t("home.allStations")}
         </Link>
       </div>
       <div className="grid gap-3 lg:grid-cols-2">

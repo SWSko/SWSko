@@ -22,6 +22,7 @@ import { radarMotionAt } from "@/lib/radar-motion";
 import { compassLabel } from "@/lib/storm-cells";
 import PrecipImageExport from "@/components/PrecipImageExport";
 import { loadRadarTuning, type RadarTuningConfig } from "@/lib/radar-tuning";
+import { useT, useLanguage, translate } from "@/i18n";
 
 function escapeHtml(s: string): string {
   return s
@@ -136,6 +137,8 @@ const COUNTRY: Record<
 };
 
 export default function PrecipMap({ country = "SK" }: { country?: CountryCode } = {}) {
+  const t = useT();
+  const { lang } = useLanguage();
   const conf = COUNTRY[country];
   const [geo, setGeo] = useState<FeatureCollection | null>(null);
   const [grid, setGrid] = useState<PrecipGrid | null>(null);
@@ -296,10 +299,10 @@ export default function PrecipMap({ country = "SK" }: { country?: CountryCode } 
   const onEach = (feature: Feature, layer: L.Layer) => {
     const name = (feature.properties as { name?: string } | undefined)?.name ?? "";
     const lvl = okresLevel[normalize(name)] ?? 0;
-    const desc = lvl ? PRECIP_LEVELS[lvl as 1 | 2].label : "Bez zrážok";
+    const desc = lvl ? PRECIP_LEVELS[lvl as 1 | 2].label : translate(lang, "map.precip.none");
     layer.bindTooltip(
       `<div class="reports-tt">
-         <div class="reports-tt-title">🌧️ Okres ${escapeHtml(name)}</div>
+         <div class="reports-tt-title">🌧️ ${translate(lang, "map.precip.district")} ${escapeHtml(name)}</div>
          <div class="reports-tt-sub">${escapeHtml(desc)}</div>
        </div>`,
       { sticky: true, direction: "top", opacity: 1, className: "reports-tooltip" },
@@ -321,16 +324,16 @@ export default function PrecipMap({ country = "SK" }: { country?: CountryCode } 
             <CloudRain className="h-3.5 w-3.5 text-sky-400" />
           )}
           {failed
-            ? "Dáta nedostupné"
+            ? t("map.precip.unavailable")
             : `${
                 analysis?.okresy.length
-                  ? `Zrážky nad ${analysis.okresy.length} okresmi`
-                  : "Aktuálne bez zrážok"
+                  ? t("map.precip.overDistricts", { count: analysis.okresy.length })
+                  : t("map.precip.currentlyNone")
               }${frameLabel ? ` · ${frameLabel}` : ""}`}
         </span>
         {config.persistence && (
           <span className="rounded-lg border border-border/70 bg-card/60 px-3 py-1.5 text-muted-foreground">
-            Zapnutá dvoj-snímková kontrola (odfiltruje prechodný šum)
+            {t("map.precip.persistenceOn")}
           </span>
         )}
       </div>
@@ -388,7 +391,7 @@ export default function PrecipMap({ country = "SK" }: { country?: CountryCode } 
               }}
             />
             {PRECIP_LEVELS[lvl].label}
-            {lvl === 1 && " (presné radarové echo)"}
+            {lvl === 1 && ` (${t("map.precip.exactEcho")})`}
           </span>
         ))}
         <button
@@ -396,13 +399,13 @@ export default function PrecipMap({ country = "SK" }: { country?: CountryCode } 
           onClick={load}
           className="ml-auto flex items-center gap-1.5 rounded-full border border-border px-2 py-0.5 text-muted-foreground hover:text-foreground"
         >
-          <RefreshCw className={`h-3 w-3 ${loading ? "animate-spin" : ""}`} /> Obnoviť
+          <RefreshCw className={`h-3 w-3 ${loading ? "animate-spin" : ""}`} /> {t("common.refresh")}
         </button>
       </div>
 
       {cells.length ? (
         <div className="mt-3 rounded-lg border border-sky-400/40 bg-sky-400/5 px-3 py-2 text-xs">
-          <div className="mb-1.5 font-medium text-foreground/90">Oblasti so zrážkami</div>
+          <div className="mb-1.5 font-medium text-foreground/90">{t("map.precip.areas")}</div>
           <ul className="space-y-1">
             {cells.slice(0, 8).map((cell) => (
               <li key={cell.id} className="text-muted-foreground">
@@ -410,10 +413,10 @@ export default function PrecipMap({ country = "SK" }: { country?: CountryCode } 
                 {PRECIP_LEVELS[cell.maxLevel].label} ·{" "}
                 {cell.bearing != null ? (
                   <>
-                    postupuje na <span className="text-foreground">{compassLabel(cell.bearing)}</span>
+                    {t("map.precip.movingTo")} <span className="text-foreground">{compassLabel(cell.bearing)}</span>
                   </>
                 ) : (
-                  "smer sa zatiaľ nedá určiť"
+                  t("map.precip.directionUnknown")
                 )}
               </li>
             ))}
@@ -433,7 +436,7 @@ export default function PrecipMap({ country = "SK" }: { country?: CountryCode } 
       <div className="mt-3 rounded-lg border border-border/70 bg-background/60 px-3 py-2 text-xs">
         {analysis?.okresy.length ? (
           <>
-            <div className="mb-1.5 font-medium text-foreground/90">Zrážky podľa okresov</div>
+            <div className="mb-1.5 font-medium text-foreground/90">{t("map.precip.byDistrict")}</div>
             <div className="flex flex-wrap gap-1.5">
               {analysis.okresy.map((o) => (
                 <span
@@ -452,10 +455,10 @@ export default function PrecipMap({ country = "SK" }: { country?: CountryCode } 
         ) : (
           <span className="text-muted-foreground">
             {loading
-              ? "Načítavam radarové dáta…"
+              ? t("map.precip.loadingData")
               : failed
-                ? "Radarové dáta sa nepodarilo načítať, skúste obnoviť."
-                : `Momentálne ${conf.over} neprší.`}
+                ? t("map.precip.loadFailed")
+                : t("map.precip.currentlyDry", { over: translate(lang, `map.precip.over.${country}`) })}
           </span>
         )}
       </div>

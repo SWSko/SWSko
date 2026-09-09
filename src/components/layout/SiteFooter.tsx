@@ -2,8 +2,11 @@ import { Link } from "@tanstack/react-router";
 import logoAsset from "@/assets/logo.png.asset.json";
 import { CookieBanner } from "@/components/CookieBanner";
 import { MAP_LINKS } from "./nav-config";
+import { useT } from "@/i18n";
 
 export default function SiteFooter() {
+  const t = useT();
+
   return (
     <footer className="mt-12 border-t border-border/60 bg-card/40">
       <div className="mx-auto grid w-full max-w-7xl gap-8 px-4 py-10 sm:px-6 md:grid-cols-5">
@@ -12,19 +15,17 @@ export default function SiteFooter() {
             <img src={logoAsset.url} alt="Severe Weather Slovakia" className="h-8 w-auto" />
             <span className="text-sm font-bold">Severe Weather Slovakia</span>
           </div>
-          <p className="mt-3 text-xs text-muted-foreground">
-            Komunitná sieť pre radar, predpovede a hlásenia počasia zo Slovenska.
-          </p>
+          <p className="mt-3 text-xs text-muted-foreground">{t("footer.tagline")}</p>
         </div>
         <div>
           <h4 className="mb-3 text-xs font-semibold uppercase tracking-wider text-foreground">
-            Mapy
+            {t("common.maps")}
           </h4>
           <ul className="space-y-1.5 text-xs text-muted-foreground">
             {MAP_LINKS.map((m) => (
               <li key={m.to}>
                 <Link to={m.to} className="hover:text-foreground">
-                  {m.label}
+                  {t(m.labelKey)}
                 </Link>
               </li>
             ))}
@@ -32,97 +33,97 @@ export default function SiteFooter() {
         </div>
         <div>
           <h4 className="mb-3 text-xs font-semibold uppercase tracking-wider text-foreground">
-            Sekcie
+            {t("common.sections")}
           </h4>
           <ul className="space-y-1.5 text-xs text-muted-foreground">
             <li>
               <Link to="/pocasie" className="hover:text-foreground">
-                Aktuálne teploty
+                {t("nav.temps")}
               </Link>
             </li>
             <li>
               <Link to="/predpovede" className="hover:text-foreground">
-                Predpovede
+                {t("nav.forecasts")}
               </Link>
             </li>
             <li>
               <Link to="/obloha" className="hover:text-foreground">
-                Astronómia
+                {t("nav.astronomy")}
               </Link>
             </li>
             <li>
               <Link to="/aktuality" className="hover:text-foreground">
-                Aktuality
+                {t("nav.news")}
               </Link>
             </li>
             <li>
               <Link to="/encyklopedia" className="hover:text-foreground">
-                SWSkopédia
+                {t("nav.encyclopedia")}
               </Link>
             </li>
             <li>
               <Link to="/diskusia" className="hover:text-foreground">
-                Diskusia
+                {t("nav.forum")}
               </Link>
             </li>
             <li>
               <Link to="/chat" className="hover:text-foreground">
-                Živý chat
+                {t("nav.chat")}
               </Link>
             </li>
             <li>
               <Link to="/navod" className="hover:text-foreground">
-                Návod na použitie
+                {t("footer.guideFull")}
               </Link>
             </li>
             <li>
               <Link to="/deti" className="hover:text-foreground">
-                Počasie pre deti
+                {t("footer.kidsFull")}
               </Link>
             </li>
           </ul>
         </div>
         <div>
           <h4 className="mb-3 text-xs font-semibold uppercase tracking-wider text-foreground">
-            Právne
+            {t("common.legal")}
           </h4>
           <ul className="space-y-1.5 text-xs text-muted-foreground">
             <li>
               <Link to="/podmienky" className="hover:text-foreground">
-                Podmienky používania
+                {t("footer.terms")}
               </Link>
             </li>
             <li>
               <Link to="/gdpr" className="hover:text-foreground">
-                Ochrana súkromia (GDPR)
+                {t("footer.gdpr")}
               </Link>
             </li>
             <li>
               <Link to="/cookies" className="hover:text-foreground">
-                Cookies
+                {t("footer.cookies")}
               </Link>
             </li>
             <li>
               <Link to="/kontakt" className="hover:text-foreground">
-                Kontakt
+                {t("common.contact")}
               </Link>
             </li>
           </ul>
         </div>
         <div>
           <h4 className="mb-3 text-xs font-semibold uppercase tracking-wider text-foreground">
-            Kontakt
+            {t("common.contact")}
           </h4>
           <ul className="space-y-1.5 text-xs text-muted-foreground">
             <li>info@swsko.sk</li>
-            <li>Slovensko</li>
+            <li>{t("footer.country")}</li>
           </ul>
         </div>
       </div>
       <div className="border-t border-border/60">
         <div className="mx-auto flex w-full max-w-7xl flex-col items-center justify-between gap-2 px-4 py-4 text-[11px] text-muted-foreground sm:flex-row sm:px-6">
           <p>© {new Date().getFullYear()} Severe Weather Slovakia</p>
-          <p>Všetky práva vyhradené.</p>
+          <p>{t("footer.rights")}</p>
         </div>
       </div>
       <CookieBanner />

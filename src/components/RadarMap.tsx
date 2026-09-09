@@ -6,6 +6,7 @@ import markerIcon from "leaflet/dist/images/marker-icon.png";
 import markerIcon2x from "leaflet/dist/images/marker-icon-2x.png";
 import markerShadow from "leaflet/dist/images/marker-shadow.png";
 import { Play, Pause, StepBack, StepForward, Cloud } from "lucide-react";
+import { useT } from "@/i18n";
 
 // Fix default icon
 delete (L.Icon.Default.prototype as unknown as { _getIconUrl?: string })._getIconUrl;
@@ -37,6 +38,7 @@ function latestSatTime(now = Date.now()): string {
 }
 
 export default function RadarMap() {
+  const t = useT();
   const [host, setHost] = useState<string>("");
   const [frames, setFrames] = useState<Frame[]>([]);
   const [index, setIndex] = useState(0);
@@ -259,7 +261,7 @@ export default function RadarMap() {
           }`}
         >
           <Cloud className="h-3.5 w-3.5" />
-          Oblačnosť
+          {t("map.clouds")}
         </button>
       </div>
 
@@ -267,7 +269,7 @@ export default function RadarMap() {
         <div className="pointer-events-auto flex items-center gap-2 rounded-full border border-border bg-background/80 px-3 py-2 shadow-lg backdrop-blur">
           <button
             type="button"
-            aria-label="Predchádzajúci"
+            aria-label={t("map.prev")}
             onClick={() => step(-1)}
             className="rounded-md p-1.5 text-muted-foreground hover:bg-accent hover:text-foreground"
           >
@@ -275,7 +277,7 @@ export default function RadarMap() {
           </button>
           <button
             type="button"
-            aria-label={playing ? "Pauza" : "Prehrať"}
+            aria-label={playing ? t("map.pause") : t("map.play")}
             onClick={() => setPlaying((p) => !p)}
             className="rounded-md bg-primary p-1.5 text-primary-foreground hover:bg-primary/90"
           >
@@ -283,7 +285,7 @@ export default function RadarMap() {
           </button>
           <button
             type="button"
-            aria-label="Ďalší"
+            aria-label={t("map.next")}
             onClick={() => step(1)}
             className="rounded-md p-1.5 text-muted-foreground hover:bg-accent hover:text-foreground"
           >

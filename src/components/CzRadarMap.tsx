@@ -8,6 +8,7 @@ import { DISTRICT_BASE_STYLE } from "@/lib/geo-utils";
 import MapTimeline from "@/components/MapTimeline";
 import CountryMapImageExport from "@/components/CountryMapImageExport";
 import { CHMI_RADAR_BOUNDS } from "@/lib/cz-radar-bounds";
+import { useT } from "@/i18n";
 
 type Frame = { file: string; time: string };
 
@@ -28,6 +29,7 @@ function FitToBounds({ data }: { data: FeatureCollection }) {
 
 /** Radar ČHMÚ na mape českých okresov (rovnaký vzhľad ako slovenský radar). */
 export default function CzRadarMap() {
+  const t = useT();
   const [geo, setGeo] = useState<FeatureCollection | null>(null);
   const [frames, setFrames] = useState<Frame[]>([]);
   const [index, setIndex] = useState(0);
@@ -111,15 +113,15 @@ export default function CzRadarMap() {
             <RadarIcon className="h-3.5 w-3.5 text-sky-400" />
           )}
           {failed
-            ? "Radarové dáta nedostupné"
-            : `Radarová mozaika ČHMÚ${label ? ` · ${label}` : ""}`}
+            ? t("map.radar.dataUnavailable")
+            : `${t("map.radar.chmiMosaic")}${label ? ` · ${label}` : ""}`}
         </span>
         <button
           type="button"
           onClick={load}
           className="ml-auto flex items-center gap-1.5 rounded-full border border-border px-2 py-0.5 text-muted-foreground hover:text-foreground"
         >
-          <RefreshCw className={`h-3 w-3 ${loading ? "animate-spin" : ""}`} /> Obnoviť
+          <RefreshCw className={`h-3 w-3 ${loading ? "animate-spin" : ""}`} /> {t("common.refresh")}
         </button>
       </div>
 
@@ -176,7 +178,7 @@ export default function CzRadarMap() {
       />
       {frames.length > 0 && ready < frames.length ? (
         <p className="mt-1 text-center text-[11px] text-muted-foreground">
-          Pripravujem animáciu… {ready}/{frames.length}
+          {t("map.radar.preparingAnimation")} {ready}/{frames.length}
         </p>
       ) : null}
 
