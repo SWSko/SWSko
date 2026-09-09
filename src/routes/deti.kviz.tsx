@@ -2,6 +2,7 @@ import { createFileRoute, Link } from "@tanstack/react-router";
 import KidsQuiz from "@/components/kids/KidsQuiz";
 import { KIDS_TOPICS } from "@/lib/kids-content";
 import { ALL_KIDS_QUESTIONS } from "@/lib/kids-quiz";
+import { useT } from "@/i18n";
 
 export const Route = createFileRoute("/deti/kviz")({
   head: () => ({
@@ -27,32 +28,33 @@ export const Route = createFileRoute("/deti/kviz")({
 });
 
 function BigQuizPage() {
+  const t = useT();
   return (
     <main className="min-h-screen bg-background px-4 py-8 sm:px-6 lg:px-8">
       <div className="mx-auto max-w-3xl">
         <Link to="/deti" className="text-sm font-semibold text-primary hover:underline">
-          ← Počasie pre deti
+          {t("kids.backToKids")}
         </Link>
         <h1 className="mt-4 text-3xl font-extrabold tracking-tight text-foreground sm:text-4xl">
-          Veľký kvíz o počasí
+          {t("kids.bigQuizTitle")}
         </h1>
         <p className="mt-3 text-lg text-muted-foreground">
-          Otázky zo všetkých tém v náhodnom poradí. Po každej odpovedi sa dozvieš, prečo je správna.
+          {t("kids.bigQuizIntro")}
         </p>
         <div className="mt-6">
-          <KidsQuiz questions={ALL_KIDS_QUESTIONS} title="Veľký kvíz" randomize />
+          <KidsQuiz questions={ALL_KIDS_QUESTIONS} title={t("kids.bigQuiz")} randomize />
         </div>
 
-        <h2 className="mt-10 text-xl font-bold text-foreground">Kvízy podľa tém</h2>
+        <h2 className="mt-10 text-xl font-bold text-foreground">{t("kids.quizzesByTopic")}</h2>
         <div className="mt-3 flex flex-wrap gap-2">
-          {KIDS_TOPICS.map((t) => (
+          {KIDS_TOPICS.map((topic) => (
             <Link
-              key={t.slug}
+              key={topic.slug}
               to="/deti/$tema/kviz"
-              params={{ tema: t.slug }}
+              params={{ tema: topic.slug }}
               className="rounded-full border border-border bg-card px-4 py-2 text-sm font-semibold text-foreground transition hover:border-primary"
             >
-              {t.title}
+              {topic.title}
             </Link>
           ))}
         </div>

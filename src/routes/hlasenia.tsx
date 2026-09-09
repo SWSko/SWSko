@@ -82,10 +82,11 @@ export const Route = createFileRoute("/hlasenia")({
   errorComponent: () => {
     const { t } = useT();
     return (
-    <div className="mx-auto max-w-3xl px-4 py-16 text-center text-muted-foreground">
-      {t("map.page.reports.loadError")}
-    </div>
-  ),
+      <div className="mx-auto max-w-3xl px-4 py-16 text-center text-muted-foreground">
+        {t("map.page.reports.loadError")}
+      </div>
+    );
+  },
   notFoundComponent: () => null,
 });
 
@@ -291,8 +292,7 @@ function ReportsPage() {
       </div>
 
       <p className="mt-6 text-xs text-muted-foreground">
-        Hlásenia od komunity aj automatické hlásenia (búrky, vietor, teploty) sú na mape viditeľné
-        45 minút od vzniku. Údaje majú orientačný charakter.
+        {t("map.page.reports.note")}
       </p>
 
       <ShareButtons
@@ -305,7 +305,7 @@ function ReportsPage() {
       <button
         type="button"
         onClick={() => setFormOpen(true)}
-        aria-label="{t("map.page.reports.addBtn")}"
+        aria-label={t("map.page.reports.addBtn")}
         className="fixed bottom-6 left-1/2 z-40 -translate-x-1/2 inline-flex h-14 w-14 items-center justify-center rounded-full bg-gradient-primary text-primary-foreground shadow-glow transition hover:scale-105 active:scale-95 sm:left-auto sm:right-6 sm:translate-x-0 sm:h-16 sm:w-16"
       >
         <Plus className="h-7 w-7" />
@@ -345,22 +345,6 @@ function RecentList({
   onClear: () => void;
 }) {
   const { t } = useT();
-  reports,
-  activeTypes,
-  activeOkres,
-  okresOptions,
-  onOkres,
-  onToggleType,
-  onClear,
-}: {
-  reports: Report[];
-  activeTypes: Set<string>;
-  activeOkres: string;
-  okresOptions: string[];
-  onOkres: (o: string) => void;
-  onToggleType: (t: string) => void;
-  onClear: () => void;
-}) {
   const [open, setOpen] = useState(false);
   const { isStaff } = useIsStaff();
   const qc = useQueryClient();
@@ -368,7 +352,7 @@ function RecentList({
   const [deletingId, setDeletingId] = useState<string | null>(null);
 
   const handleDelete = async (id: string) => {
-    if (!window.confirm("t("report.list.confirmDelete")")) return;
+    if (!window.confirm(t("report.list.confirmDelete"))) return;
     setDeletingId(id);
     try {
       await removeFn({ data: { id } });
@@ -412,7 +396,7 @@ function RecentList({
             <select
               value={activeOkres}
               onChange={(e) => onOkres(e.target.value)}
-              aria-label="{t("map.page.reports.filterByDistrict")}"
+              aria-label={t("map.page.reports.filterByDistrict")}
               className="w-full rounded-md border border-border bg-background/60 px-2.5 py-1.5 text-xs text-foreground sm:w-64"
             >
               <option value="">{t("map.page.reports.allDistricts")}</option>

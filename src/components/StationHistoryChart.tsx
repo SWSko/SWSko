@@ -9,6 +9,7 @@ import {
   CartesianGrid,
 } from "recharts";
 import { getStationHistory } from "@/lib/station-history.functions";
+import { useT } from "@/i18n";
 
 function hour(iso: string, timeZone: string): string {
   return new Intl.DateTimeFormat("sk-SK", {
@@ -28,6 +29,7 @@ export default function StationHistoryChart({
   country?: "SK" | "CZ" | "AT";
   timeZone?: string;
 }) {
+  const t = useT();
   const { data, isLoading } = useQuery({
     queryKey: ["station-history", country, stationId],
     queryFn: () => getStationHistory({ data: { stationId, country } }),
@@ -40,7 +42,7 @@ export default function StationHistoryChart({
   if (!data || data.length < 2) {
     return (
       <p className="text-xs text-muted-foreground">
-        História sa práve zbiera — graf sa zobrazí po niekoľkých meraniach.
+        {t("map.station.historyCollectingShort")}
       </p>
     );
   }
@@ -82,7 +84,7 @@ export default function StationHistoryChart({
               fontSize: 12,
             }}
             formatter={(value: number | string, name) =>
-              name === "temp" ? [`${value} °C`, "Teplota"] : [`${value} m/s`, "Nárazy"]
+              name === "temp" ? [`${value} °C`, t("map.station.temp")] : [`${value} m/s`, t("map.station.gusts")]
             }
           />
           <Area

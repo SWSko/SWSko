@@ -53,7 +53,7 @@ export function ViewCounter({ type, id, className }: Props) {
 
   const t = useT();
   const label = t(
-    `component.viewCounter.${views === 1 ? "one" : views > 0 && views < 5 ? "few" : "many"}`
+    `component.viewCounter.${views === 1 ? "one" : views < 5 ? "few" : "many"}`
   );
 
   return (

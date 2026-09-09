@@ -83,10 +83,7 @@ function RadarPage() {
 
       <RadarScale className="mt-4" />
 
-      <p className="mt-4 text-xs text-muted-foreground">
-        Radarová animácia zobrazuje pohyb zrážkových pásov nad Slovenskom. Zdrojom je radarová
-        mozaika SHMÚ (opendata, 5-minútový krok). Dáta majú orientačný charakter.
-      </p>
+      <p className="mt-4 text-xs text-muted-foreground">{t("map.page.radar.note")}</p>
 
       <p className="mt-2 text-xs text-muted-foreground">
         <a href="/widget/radar" className="text-primary hover:underline">

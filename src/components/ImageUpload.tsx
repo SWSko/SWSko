@@ -16,7 +16,6 @@ type Props = {
 };
 
 export function ImageUpload({
-  const t = useT();
   value,
   onChange,
   label,
@@ -24,6 +23,7 @@ export function ImageUpload({
   bucket = "forecast-images",
   folder,
 }: Props) {
+  const t = useT();
   const [uploading, setUploading] = useState(false);
   const [error, setError] = useState<string | null>(null);
 

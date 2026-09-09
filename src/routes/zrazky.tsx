@@ -66,9 +66,7 @@ function PrecipPage() {
       </Suspense>
 
       <p className="mt-4 text-xs text-muted-foreground">
-        Zafarbené sú len oblasti, kde radar zaznamenal zrážky — nie celé okresy. Intenzita vychádza
-        z radarovej odrazivosti (dBZ) rádiolokátorov SHMÚ (pri výpadku sa použije RainViewer) a má
-        orientačný charakter. Snímok sa obnovuje približne každých 5 minút.
+        {t("map.page.precip.note")}
       </p>
 
       <ShareButtons

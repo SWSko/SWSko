@@ -9,6 +9,7 @@ import StationDetailCard from "@/components/StationDetailCard";
 import StationDetailDialog from "@/components/StationDetailDialog";
 import type { StationReading } from "@/lib/station-types";
 import { DataError, EmptyState, SkeletonList } from "@/components/DataState";
+import { useT } from "@/i18n";
 
 function norm(s: string): string {
   return s
@@ -28,6 +29,7 @@ function tempClass(t: number): string {
 }
 
 export default function StationTable() {
+  const t = useT();
   const fetchObs = useServerFn(getSkObservations);
   const [q, setQ] = useState("");
   const { favorites, toggle, isFavorite } = useFavoriteStations();
@@ -59,7 +61,7 @@ export default function StationTable() {
     <>
       {favRows.length > 0 && (
         <section className="mb-4 rounded-xl border border-border bg-card p-4 sm:p-5">
-          <h2 className="mb-3 text-lg font-semibold">Obľúbené stanice</h2>
+          <h2 className="mb-3 text-lg font-semibold">{t("map.station.favoritesTitle")}</h2>
           <div className="grid gap-3 lg:grid-cols-2">
             {favRows.map((r) => (
               <StationDetailCard key={r.id} r={r} onToggle={() => toggle(r.id)} />
@@ -70,16 +72,15 @@ export default function StationTable() {
       <section className="rounded-xl border border-border bg-card p-4 sm:p-5">
         <div className="mb-4 flex flex-wrap items-end justify-between gap-3">
           <div>
-            <h2 className="text-lg font-semibold">Aktuálne teploty — meteostanice SHMÚ</h2>
+            <h2 className="text-lg font-semibold">{t("map.station.currentTempsTitle")}</h2>
             <p className="text-xs text-muted-foreground">
-              {rows.length} staníc
+              {t("map.station.countStations", { count: rows.length })}
               {obsTime
                 ? ` · meranie ${obsTime.toLocaleTimeString("sk-SK", { hour: "2-digit", minute: "2-digit", timeZone: "Europe/Bratislava" })}`
                 : ""}
             </p>
             <p className="mt-1 text-xs text-muted-foreground">
-              Klikni na stanicu pre detail — všetky namerané veličiny, priebeh za 24 hodín a
-              rekordy. Hviezdičkou si ju pridáš medzi obľúbené.
+              {t("map.station.helpText")}
             </p>
           </div>
           <div className="relative w-full sm:w-64">
@@ -87,7 +88,7 @@ export default function StationTable() {
             <Input
               value={q}
               onChange={(e) => setQ(e.target.value)}
-              placeholder="Hľadať stanicu…"
+              placeholder={t("map.station.searchPlaceholder")}
               className="pl-9"
             />
           </div>
@@ -96,11 +97,11 @@ export default function StationTable() {
         {isLoading ? (
           <SkeletonList rows={12} />
         ) : isError ? (
-          <DataError description="Merania zo SHMÚ sú momentálne nedostupné. Skúste to o chvíľu znova." />
+          <DataError description={t("map.station.errorDesc")} />
         ) : rows.length === 0 ? (
           <EmptyState
-            title="Žiadna stanica nezodpovedá hľadaniu"
-            description="Skúste iný názov alebo vymažte vyhľadávanie."
+            title={t("map.station.noMatchTitle")}
+            description={t("map.station.noMatchDesc")}
           />
         ) : (
           <ul className="grid gap-2 sm:grid-cols-2 lg:grid-cols-3">
@@ -114,8 +115,8 @@ export default function StationTable() {
                   onClick={() => toggle(r.id)}
                   aria-label={
                     isFavorite(r.id)
-                      ? `Odstrániť ${r.name} z obľúbených`
-                      : `Pridať ${r.name} medzi obľúbené`
+                      ? t("map.station.removeFavorite", { name: r.name })
+                      : t("map.station.addFavorite", { name: r.name })
                   }
                   aria-pressed={isFavorite(r.id)}
                   className={
@@ -130,7 +131,7 @@ export default function StationTable() {
                   type="button"
                   onClick={() => setDetail(r)}
                   className="flex flex-1 items-center justify-between gap-2 text-left"
-                  aria-label={`Zobraziť detail stanice ${r.name}`}
+                  aria-label={r.name}
                 >
                   <span className="flex-1 truncate text-sm">{r.name}</span>
                   <span className={`text-sm font-semibold ${tempClass(r.temp)}`}>

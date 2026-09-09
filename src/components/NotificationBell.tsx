@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState } from "react";
-import { useT, useLanguage } from "@/i18n";
+import { useT, useLanguage, HTML_LANG } from "@/i18n";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { useServerFn } from "@tanstack/react-start";
 import { BellIcon, BellRingIcon, BellOffIcon, Loader2Icon, TrashIcon } from "lucide-react";
@@ -35,20 +35,21 @@ function urlBase64ToUint8Array(base64String: string) {
   return output;
 }
 
-function formatTime(iso: string) {
-  const d = new Date(iso);
-  const diff = Date.now() - d.getTime();
-  const mins = Math.round(diff / 60000);
-  if (mins < 1) return "teraz";
-  if (mins < 60) return `pred ${mins} min`;
-  const hours = Math.round(mins / 60);
-  if (hours < 24) return `pred ${hours} h`;
-  return d.toLocaleDateString("sk-SK", { day: "numeric", month: "numeric" });
-}
+
 
 export function NotificationBell() {
   const t = useT();
   const { lang } = useLanguage();
+  const formatTime = (iso: string) => {
+    const d = new Date(iso);
+    const diff = Date.now() - d.getTime();
+    const mins = Math.round(diff / 60000);
+    if (mins < 1) return t("component.notificationBell.timeNow");
+    if (mins < 60) return t("component.notificationBell.timeMinsAgo", { mins });
+    const hours = Math.round(mins / 60);
+    if (hours < 24) return t("component.notificationBell.timeHoursAgo", { hours });
+    return d.toLocaleDateString(HTML_LANG[lang], { day: "numeric", month: "numeric" });
+  };
   const fetchList = useServerFn(listNotifications);
   const fetchKey = useServerFn(getPushPublicKey);
   const subscribe = useServerFn(subscribePush);

@@ -78,8 +78,7 @@ function CzRadarPage() {
       <RadarScale className="mt-4" />
 
       <p className="mt-4 text-xs text-muted-foreground">
-        Radarová mozaika ČHMÚ (opendata) s 5-minútovým krokom, na našej stránke sa obnovuje každých
-        10 minút. Dáta majú orientačný charakter.
+        {t("map.page.cz.radar.note")}
       </p>
 
       <ShareButtons

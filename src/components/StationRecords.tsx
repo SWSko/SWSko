@@ -1,5 +1,6 @@
 import { useQuery } from "@tanstack/react-query";
 import { getStationRecords } from "@/lib/station-records.functions";
+import { useT } from "@/i18n";
 
 function dt(iso: string | null): string {
   if (!iso) return "";
@@ -37,6 +38,7 @@ function Row({ label, value, when }: { label: string; value: string; when: strin
 
 /** Rekordy stanice od začiatku zberu dát. */
 export default function StationRecords({ stationId }: { stationId: string }) {
+  const t = useT();
   const { data, isLoading } = useQuery({
     queryKey: ["station-records", stationId],
     queryFn: () => getStationRecords({ data: { stationId } }),
@@ -47,31 +49,31 @@ export default function StationRecords({ stationId }: { stationId: string }) {
   if (!data) {
     return (
       <p className="text-xs text-muted-foreground">
-        Rekordy sa prepočítavajú raz denne — pre túto stanicu zatiaľ nie sú k dispozícii.
+        {t("map.station.recordsUnavailable")}
       </p>
     );
   }
 
   const rows: Array<[string, string, string]> = [];
   if (data.maxTemp != null)
-    rows.push(["Najvyššia teplota", `${data.maxTemp.toFixed(1)} °C`, dt(data.maxTempAt)]);
+    rows.push([t("map.station.recordMaxTemp"), `${data.maxTemp.toFixed(1)} °C`, dt(data.maxTempAt)]);
   if (data.minTemp != null)
-    rows.push(["Najnižšia teplota", `${data.minTemp.toFixed(1)} °C`, dt(data.minTempAt)]);
+    rows.push([t("map.station.recordMinTemp"), `${data.minTemp.toFixed(1)} °C`, dt(data.minTempAt)]);
   if (data.maxGust != null)
     rows.push([
-      "Najsilnejší náraz vetra",
+      t("map.station.recordMaxGust"),
       `${data.maxGust.toFixed(1)} m/s (${Math.round(data.maxGust * 3.6)} km/h)`,
       dt(data.maxGustAt),
     ]);
   if (data.maxRainDay != null)
     rows.push([
-      "Najvyšší denný úhrn zrážok",
+      t("map.station.recordMaxRainDay"),
       `${data.maxRainDay.toFixed(1)} mm`,
       d(data.maxRainDate),
     ]);
 
   if (!rows.length) {
-    return <p className="text-xs text-muted-foreground">Zatiaľ nemáme dosť nameraných dát.</p>;
+    return <p className="text-xs text-muted-foreground">{t("map.station.notEnoughData")}</p>;
   }
 
   return (
@@ -81,8 +83,7 @@ export default function StationRecords({ stationId }: { stationId: string }) {
       ))}
       {data.sinceDay && (
         <p className="pt-1 text-[11px] text-muted-foreground">
-          Rekordy sú počítané z našich záznamov od {d(data.sinceDay)}. Denný úhrn zrážok je
-          orientačný (10-minútové vzorkovanie).
+          {t("map.station.recordsSince", { date: d(data.sinceDay) })}
         </p>
       )}
     </div>

@@ -66,9 +66,7 @@ function LightningPage() {
       </Suspense>
 
       <p className="mt-4 text-xs text-muted-foreground">
-        Ak sa v jednom okrese vyskytne 5 alebo viac výbojov za 15 minút, vzniká hlásenie o búrke,
-        ktoré nájdete v sekcii Hlásenia. Dáta poskytuje komunitná sieť Blitzortung.org a majú
-        orientačný charakter.
+        {t("map.page.lightning.note")}
       </p>
 
       <ShareButtons
