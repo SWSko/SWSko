@@ -94,8 +94,8 @@ export default function ReportForm({
       await Promise.all([
         qc.invalidateQueries({ queryKey: ["reports", "list"] }),
         qc.invalidateQueries({ queryKey: ["reports", "okres-counts"] }),
-        qc.invalidateQueries({ queryKey: ["cz-reports"] }),
-        qc.invalidateQueries({ queryKey: ["at-reports"] }),
+        qc.invalidateQueries({ queryKey: ["reports", "cz"] }),
+        qc.invalidateQueries({ queryKey: ["reports", "at"] }),
       ]);
       onSuccess?.();
     } catch (err) {
