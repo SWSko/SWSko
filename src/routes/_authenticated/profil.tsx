@@ -18,6 +18,22 @@ import { XIcon } from "lucide-react";
 import type { FavoritePlace } from "@/lib/profiles.functions";
 import { linkPushSubscription } from "@/lib/notifications.functions";
 import { OKRESY, OKRES_NEIGHBORS } from "@/lib/okres-neighbors";
+import { CZ_DISTRICT_CENTERS } from "@/lib/cz-districts";
+import { AT_DISTRICT_CENTERS } from "@/lib/at-districts";
+
+type Country = "SK" | "CZ" | "AT";
+
+const COUNTRIES: { value: Country; label: string }[] = [
+  { value: "SK", label: "Slovensko" },
+  { value: "CZ", label: "Česko" },
+  { value: "AT", label: "Rakúsko" },
+];
+
+const DISTRICTS: Record<Country, string[]> = {
+  SK: [...OKRESY],
+  CZ: CZ_DISTRICT_CENTERS.map((d) => d.name),
+  AT: AT_DISTRICT_CENTERS.map((d) => d.name),
+};
 
 const NOTIF_FIELDS = [
   {
@@ -111,6 +127,8 @@ function ProfilePage() {
   const [places, setPlaces] = useState<FavoritePlace[]>([]);
   const [placeInput, setPlaceInput] = useState("");
   const [homeOkres, setHomeOkres] = useState("");
+  const [homeCountry, setHomeCountry] = useState<Country>("SK");
+  const [placeCountry, setPlaceCountry] = useState<Country>("SK");
   const [notif, setNotif] = useState({
     notif_flash: true,
     notif_forecast: true,
@@ -140,6 +158,7 @@ function ProfilePage() {
     });
     setPlaces(profile.favorite_places ?? []);
     setHomeOkres(profile.home_okres ?? "");
+    setHomeCountry((profile.home_country ?? "SK") as Country);
     setNotif({
       notif_flash: profile.notif_flash,
       notif_forecast: profile.notif_forecast,
@@ -179,6 +198,7 @@ function ProfilePage() {
           ...form,
           favorite_places: places,
           home_okres: homeOkres || null,
+          home_country: homeCountry,
           ...notif,
           ...quiet,
         },
@@ -306,6 +326,24 @@ function ProfilePage() {
               prednosť pred obľúbenými mestami.
             </p>
             <div className="space-y-2">
+              <Label htmlFor="home_country">Krajina</Label>
+              <select
+                id="home_country"
+                value={homeCountry}
+                onChange={(e) => {
+                  setHomeCountry(e.target.value as Country);
+                  setHomeOkres("");
+                }}
+                className="h-10 w-full rounded-md border border-border bg-background px-3 text-sm text-foreground"
+              >
+                {COUNTRIES.map((c) => (
+                  <option key={c.value} value={c.value}>
+                    {c.label}
+                  </option>
+                ))}
+              </select>
+            </div>
+            <div className="space-y-2">
               <Label htmlFor="home_okres">Okres bydliska</Label>
               <select
                 id="home_okres"
@@ -313,17 +351,15 @@ function ProfilePage() {
                 onChange={(e) => setHomeOkres(e.target.value)}
                 className="h-10 w-full rounded-md border border-border bg-background px-3 text-sm text-foreground"
               >
-                <option value="">
-                  — nevybraté (použijú sa obľúbené mestá, inak celé Slovensko) —
-                </option>
-                {OKRESY.map((o) => (
+                <option value="">— nevybraté (použijú sa obľúbené mestá) —</option>
+                {DISTRICTS[homeCountry].map((o) => (
                   <option key={o} value={o}>
                     {o}
                   </option>
                 ))}
               </select>
             </div>
-            {homeOkres && (
+            {homeOkres && homeCountry === "SK" && (
               <div className="rounded-md border border-border bg-background/50 p-3 text-xs text-muted-foreground">
                 <strong className="text-foreground">Susedné okresy:</strong>{" "}
                 {(OKRES_NEIGHBORS[homeOkres] ?? []).join(", ")}
@@ -357,17 +393,22 @@ function ProfilePage() {
             <div className="flex flex-wrap gap-2">
               {places.map((p) => (
                 <span
-                  key={`${p.name}-${p.okres}`}
+                  key={`${p.country}-${p.name}-${p.okres}`}
                   className="inline-flex items-center gap-2 rounded-full border border-border bg-background px-3 py-1 text-sm text-foreground"
                 >
                   {p.name}
-                  <span className="text-xs text-muted-foreground">{p.okres}</span>
+                  <span className="text-xs text-muted-foreground">
+                    {p.okres} · {p.country}
+                  </span>
                   <button
                     type="button"
                     aria-label={`Odstrániť ${p.name}`}
                     onClick={() =>
                       setPlaces((prev) =>
-                        prev.filter((x) => x.name !== p.name || x.okres !== p.okres),
+                        prev.filter(
+                          (x) =>
+                            x.name !== p.name || x.okres !== p.okres || x.country !== p.country,
+                        ),
                       )
                     }
                     className="text-muted-foreground hover:text-destructive"
@@ -381,20 +422,42 @@ function ProfilePage() {
               )}
             </div>
             {places.length < 3 && (
-              <ObecAutocomplete
-                id="favorite-place"
-                value={placeInput}
-                onChange={setPlaceInput}
-                placeholder="Zadaj mesto alebo obec…"
-                onSelect={(obec) => {
-                  setPlaces((prev) =>
-                    prev.some((x) => x.name === obec.n && x.okres === obec.o) || prev.length >= 3
-                      ? prev
-                      : [...prev, { name: obec.n, okres: obec.o }],
-                  );
-                  setPlaceInput("");
-                }}
-              />
+              <div className="space-y-2">
+                <Label htmlFor="favorite-country">Krajina</Label>
+                <select
+                  id="favorite-country"
+                  value={placeCountry}
+                  onChange={(e) => {
+                    setPlaceCountry(e.target.value as Country);
+                    setPlaceInput("");
+                  }}
+                  className="h-10 w-full rounded-md border border-border bg-background px-3 text-sm text-foreground"
+                >
+                  {COUNTRIES.map((c) => (
+                    <option key={c.value} value={c.value}>
+                      {c.label}
+                    </option>
+                  ))}
+                </select>
+                <ObecAutocomplete
+                  id="favorite-place"
+                  country={placeCountry}
+                  value={placeInput}
+                  onChange={setPlaceInput}
+                  placeholder="Zadaj mesto alebo obec…"
+                  onSelect={(obec) => {
+                    setPlaces((prev) =>
+                      prev.some(
+                        (x) =>
+                          x.name === obec.n && x.okres === obec.o && x.country === placeCountry,
+                      ) || prev.length >= 3
+                        ? prev
+                        : [...prev, { name: obec.n, okres: obec.o, country: placeCountry }],
+                    );
+                    setPlaceInput("");
+                  }}
+                />
+              </div>
             )}
             <Button onClick={handleSubmit} disabled={saving} size="sm">
               {saving ? (
