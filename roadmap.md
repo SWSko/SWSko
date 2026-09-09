@@ -11,6 +11,7 @@
 ## Česko (rozšírenie)
 - [x] Základ krajín (SK/CZ), 76 českých okresov so stredmi
 - [x] Predpoveď po českých okresoch /cz/predpoved-okresy (modely, hodinovka, nowcast)
+- [x] České staničné dáta ČHMÚ: /cz/pocasie, 127 staníc, história v DB, poller */30
 - [ ] České stanice ČHMÚ (aktuálne teploty a vietor, obnova 30 min)
 - [ ] Český radar ČHMÚ (obnova 10 min)
 - [ ] České mapy okresov, hlásenia a blesky pre ČR
