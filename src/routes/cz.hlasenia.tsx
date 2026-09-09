@@ -5,6 +5,16 @@ import { MapPin, Loader2 } from "lucide-react";
 import { usePageView } from "@/components/ViewCounter";
 import ShareButtons from "@/components/ShareButtons";
 import MapTabs from "@/components/MapTabs";
+import ReportForm from "@/components/ReportForm";
+import { Plus } from "lucide-react";
+import { useState } from "react";
+import {
+  Dialog,
+  DialogContent,
+  DialogHeader,
+  DialogTitle,
+  DialogDescription,
+} from "@/components/ui/dialog";
 
 const CzReportsMap = lazyRetry(() => import("@/components/CzReportsMap"));
 

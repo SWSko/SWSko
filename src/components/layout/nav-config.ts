@@ -17,14 +17,14 @@ export const MAP_LINKS: { to: string; label: string; icon: LucideIcon }[] = [
 
 /** Mapy pre Česko a Rakúsko — radar je zároveň zrážková mapa. */
 export const CZ_MAP_LINKS: { to: string; label: string; icon: LucideIcon }[] = [
-  { to: "/cz/radar", label: "Zrážky", icon: Radar },
+  { to: "/cz/radar", label: "Radar", icon: Radar },
   { to: "/cz/blesky", label: "Blesky", icon: Zap },
   { to: "/cz/vietor", label: "Vietor", icon: Wind },
   { to: "/cz/hlasenia", label: "Hlásenia", icon: MapPin },
 ];
 
 export const AT_MAP_LINKS: { to: string; label: string; icon: LucideIcon }[] = [
-  { to: "/at/radar", label: "Zrážky", icon: Radar },
+  { to: "/at/radar", label: "Radar", icon: Radar },
   { to: "/at/blesky", label: "Blesky", icon: Zap },
   { to: "/at/vietor", label: "Vietor", icon: Wind },
   { to: "/at/hlasenia", label: "Hlásenia", icon: MapPin },
