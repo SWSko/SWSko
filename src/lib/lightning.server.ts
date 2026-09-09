@@ -175,13 +175,22 @@ export async function detectStorms(supabaseAdmin: AdminClient): Promise<void> {
     .gte("created_at", cooldownSince);
   const blocked = new Set((existing ?? []).map((r) => r.okres));
 
+  const { CZ_DISTRICT_CENTERS } = await import("@/lib/cz-districts");
+  const czNames = new Set(CZ_DISTRICT_CENTERS.map((d) => d.name));
+
   for (const [okres, info] of hot) {
     if (blocked.has(okres)) continue;
     const cLat = info.lat / info.count;
     const cLon = info.lon / info.count;
-    const { describePlace } = await import("@/lib/obce.server");
-    const place = await describePlace(PUBLIC_ORIGIN, cLat, cLon, okres);
-    const placeLabel = place.replace(/\s*\(okres .*\)$/, "");
+    const isCz = czNames.has(okres);
+    const url = isCz ? "/cz/blesky" : "/blesky";
+    let place = okres;
+    let placeLabel = okres;
+    if (!isCz) {
+      const { describePlace } = await import("@/lib/obce.server");
+      place = await describePlace(PUBLIC_ORIGIN, cLat, cLon, okres);
+      placeLabel = place.replace(/\s*\(okres .*\)$/, "");
+    }
     const { data: inserted, error: insertError } = await supabaseAdmin
       .from("reports")
       .upsert(
@@ -206,7 +215,7 @@ export async function detectStorms(supabaseAdmin: AdminClient): Promise<void> {
     blocked.add(okres);
 
     const { error: flashError } = await supabaseAdmin.from("flash_news").insert({
-      message: `Búrka — ${place}, ${info.count} výbojov za posledných 15 minút.`,
+      message: `Búrka — ${place}${isCz ? " (Česko)" : ""}, ${info.count} výbojov za posledných 15 minút.`,
       severity: "warning",
       is_active: true,
       author_name: "SWS",
@@ -216,13 +225,13 @@ export async function detectStorms(supabaseAdmin: AdminClient): Promise<void> {
       throw new Error(`Automatic flash news insert failed for ${okres}: ${flashError.message}`);
 
     // bell entry for everyone + targeted push for users who follow this district
-    const title = `Búrka v okrese ${okres}`;
+    const title = `Búrka v okrese ${okres}${isCz ? " (ČR)" : ""}`;
     const body = `${info.count} výbojov za posledných 15 minút.`;
     await supabaseAdmin.from("notifications").insert({
       type: "storm",
       title,
       body,
-      url: "/blesky",
+      url,
     });
 
     try {
@@ -232,7 +241,7 @@ export async function detectStorms(supabaseAdmin: AdminClient): Promise<void> {
       const subs = await selectSubscribers(supabaseAdmin, "storm", okres);
       if (subs.length) {
         const { sendPushToAll } = await import("./notifications.server");
-        const { removed } = await sendPushToAll(subs, { title, body, url: "/blesky" });
+        const { removed } = await sendPushToAll(subs, { title, body, url });
         if (removed.length) {
           await supabaseAdmin.from("push_subscriptions").delete().in("id", removed);
         }
@@ -240,5 +249,6 @@ export async function detectStorms(supabaseAdmin: AdminClient): Promise<void> {
     } catch (pushError) {
       console.error("storm push failed", pushError);
     }
+
   }
 }
