@@ -22,7 +22,14 @@ export default function DesktopNav({ pathname }: { pathname: string }) {
                 : "text-muted-foreground hover:text-foreground"
             }`}
           >
-            {entry.label}
+            {entry.shortLabel ? (
+              <>
+                <span className="xl:hidden">{entry.shortLabel}</span>
+                <span className="hidden xl:inline">{entry.label}</span>
+              </>
+            ) : (
+              entry.label
+            )}
           </Link>
         ) : (
           <DropdownMenu key={entry.label}>
