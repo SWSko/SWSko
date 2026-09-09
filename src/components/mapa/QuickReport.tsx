@@ -15,6 +15,7 @@ export default function QuickReport({
   onUseGps,
   onDone,
   resolveOkres,
+  outsideMessage = "Poloha je mimo Slovenska.",
 }: {
   /** vybraná poloha (GPS alebo klik do mapy) */
   point: { lat: number; lon: number } | null;
@@ -23,6 +24,8 @@ export default function QuickReport({
   onUseGps: () => void;
   onDone: () => void;
   resolveOkres: (lat: number, lon: number) => string | null;
+  /** hláška, keď vybraná poloha nepatrí do pokrytého územia */
+  outsideMessage?: string;
 }) {
   const [open, setOpen] = useState(false);
   const [busy, setBusy] = useState(false);
@@ -36,7 +39,7 @@ export default function QuickReport({
       return;
     }
     if (!okres) {
-      toast.error("Poloha je mimo Slovenska.");
+      toast.error(outsideMessage);
       return;
     }
     setBusy(true);
