@@ -167,9 +167,12 @@ export async function fetchLevelGrid(
       values[i] = Number.NaN;
       continue;
     }
-    const val = offset + gain * v;
+    let val = offset + gain * v;
+    // niektoré služby udávajú výšku v metroch (ČHMÚ), iné v kilometroch (SHMÚ)
+    if (unit === "km" && val > 50) val /= 1000;
     if (unit === "dBZ") values[i] = val > 75 ? Number.NaN : val;
     else values[i] = val > 0 && val < 22 ? val : Number.NaN;
+
   }
 
   const defaults =
