@@ -37,6 +37,11 @@ export const NAV: NavEntry[] = [
         label: "Predpoveď podľa okresov",
         desc: "3 dni dopredu, porovnanie modelov",
       },
+      {
+        to: "/cz/predpoved-okresy",
+        label: "Česko — predpoveď po okresoch",
+        desc: "76 českých okresov, 3 dni dopredu",
+      },
     ],
   },
   { kind: "link", to: "/obloha", label: "Astronómia" },

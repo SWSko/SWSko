@@ -88,3 +88,12 @@ const BY_NAME = new Map(DISTRICT_CENTERS.map((d) => [d.name.toLowerCase(), d]));
 export function districtCenter(name: string): DistrictCenter | undefined {
   return BY_NAME.get(name.trim().toLowerCase());
 }
+
+/** Zoznam okresov pre zvolenú krajinu. */
+export async function districtsOf(country: "SK" | "CZ"): Promise<DistrictCenter[]> {
+  if (country === "CZ") {
+    const { CZ_DISTRICT_CENTERS } = await import("@/lib/cz-districts");
+    return CZ_DISTRICT_CENTERS;
+  }
+  return DISTRICT_CENTERS;
+}
