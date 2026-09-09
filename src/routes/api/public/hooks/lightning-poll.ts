@@ -10,7 +10,8 @@ import {
 
 // Širšia oblasť ako samotné Slovensko — blesky z prihraničia (napr. okolie Viedne)
 // potrebujeme pre sekciu „Tu a teraz“. Na mape SR sa aj tak kreslia len tie doma.
-const BBOX = { minLat: 46.4, maxLat: 50.6, minLon: 14.5, maxLon: 24.5 };
+// Zahŕňa aj Česko — z rovnakého behu vieme vyhodnotiť búrky pre obe krajiny.
+const BBOX = { minLat: 46.4, maxLat: 51.3, minLon: 11.8, maxLon: 24.5 };
 /** how long a single poll listens on the Blitzortung stream */
 const LISTEN_MS = 25_000;
 
@@ -88,12 +89,17 @@ export const Route = createFileRoute("/api/public/hooks/lightning-poll")({
           const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
           let stored = 0;
           if (strikes.length) {
-            const districts = await loadDistricts(new URL(request.url).origin);
+            const origin = new URL(request.url).origin;
+            const [districts, czDistricts] = await Promise.all([
+              loadDistricts(origin),
+              loadDistricts(origin, "cz-districts"),
+            ]);
             const rows = strikes.map((s) => ({
               struck_at: new Date(s.time).toISOString(),
               lat: s.lat,
               lon: s.lon,
-              okres: resolveOkres(districts, s.lat, s.lon),
+              okres:
+                resolveOkres(districts, s.lat, s.lon) ?? resolveOkres(czDistricts, s.lat, s.lon),
               dedup_key: dedupKey(s.time, s.lat, s.lon),
             }));
             const { error } = await supabaseAdmin

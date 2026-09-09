@@ -238,7 +238,9 @@ export async function detectStorms(supabaseAdmin: AdminClient): Promise<void> {
       const { selectSubscribers } = await import("./push-targeting.server");
       // district-targeted; users with "storm alerts from all of Slovakia" are
       // included by selectSubscribers itself
-      const subs = await selectSubscribers(supabaseAdmin, "storm", okres);
+      const subs = await selectSubscribers(supabaseAdmin, "storm", okres, {
+        ignoreAllOkresy: isCz,
+      });
       if (subs.length) {
         const { sendPushToAll } = await import("./notifications.server");
         const { removed } = await sendPushToAll(subs, { title, body, url });

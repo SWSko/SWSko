@@ -31,7 +31,10 @@ export const Route = createFileRoute("/api/public/hooks/cz-stations-poll")({
             .upsert(rows, { onConflict: "station_id,measured_at" });
           if (error) throw new Error(error.message);
 
-          return { stations: readings.length, saved: rows.length };
+          const { detectCzWeather } = await import("@/lib/cz-auto.server");
+          const auto = await detectCzWeather(supabaseAdmin);
+
+          return { stations: readings.length, saved: rows.length, auto };
         });
       },
     },
