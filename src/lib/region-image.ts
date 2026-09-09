@@ -84,7 +84,8 @@ async function loadRadarFrames() {
         const frame = (data.frames ?? []).at(-1);
         if (!frame) return;
         const img = await loadImage(`${r.image}${encodeURIComponent(frame.file)}`);
-        out.push({ img, bounds: r.bounds });
+        if (img) out.push({ img, bounds: r.bounds });
+
       } catch {
         /* radar bez snímky sa preskočí */
       }
