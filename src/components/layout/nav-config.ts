@@ -70,6 +70,37 @@ export const NAV: NavEntry[] = [
       },
     ],
   },
+  {
+    kind: "group",
+    label: "Počasie AT",
+    items: [
+      {
+        to: "/at/pocasie",
+        label: "Aktuálne teploty",
+        desc: "Stanice GeoSphere, obnova každých 30 minút",
+      },
+      {
+        to: "/at/radar",
+        label: "Zrážky INCA",
+        desc: "Zrážkové pole 1 km, krok 15 minút",
+      },
+      {
+        to: "/at/blesky",
+        label: "Mapa bleskov",
+        desc: "Živé výboje nad Rakúskom",
+      },
+      {
+        to: "/at/hlasenia",
+        label: "Hlásenia",
+        desc: "Aktuálne hlásenia počasia z Rakúska",
+      },
+      {
+        to: "/at/predpoved-okresy",
+        label: "Predpoveď po okresoch",
+        desc: "94 rakúskych okresov, 3 dni dopredu",
+      },
+    ],
+  },
   { kind: "link", to: "/obloha", label: "Astronómia" },
   { kind: "link", to: "/aktuality", label: "Aktuality" },
   {
