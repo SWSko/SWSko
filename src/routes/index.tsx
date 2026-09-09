@@ -10,6 +10,8 @@ import StaleDataNotice from "@/components/StaleDataNotice";
 import HomeDayRecords from "@/components/HomeDayRecords";
 
 import HomeTemperatureMap from "@/components/HomeTemperatureMap";
+import HomeCountryTabs from "@/components/home/HomeCountryTabs";
+import { useHomeCountry } from "@/hooks/useHomeCountry";
 import { listActiveFlashNews } from "@/lib/flash-news.functions";
 import { getStormForecast } from "@/lib/storm-forecast.functions";
 import { getSkObservations } from "@/lib/observations.functions";
