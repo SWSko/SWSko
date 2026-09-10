@@ -305,7 +305,7 @@ export default function SkewTChart({
     ctx.fillText("teplota (°C)", box.x + box.w / 2, box.y + box.h + 30);
 
     // vetrové zástavky vpravo
-    const barbX = box.x + box.w + 26;
+    const barbX = box.x + box.w + 18;
     let lastY = Infinity;
     for (const l of levels) {
       if (l.dir == null || l.spd == null || l.p < P_TOP) continue;
