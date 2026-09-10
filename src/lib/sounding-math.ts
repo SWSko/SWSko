@@ -109,6 +109,8 @@ export function parcelStats(levels: SoundingLevel[]): ParcelStats | null {
   let cin = 0;
   let lfcP: number | null = null;
   let elP: number | null = null;
+  let pendingCin = 0;
+  let inPositiveLayer = false;
 
   for (let i = 1; i < path.length; i++) {
     const a = path[i - 1]!;
@@ -120,13 +122,40 @@ export function parcelStats(levels: SoundingLevel[]): ParcelStats | null {
     const dB = b.t - envB;
     const dlnp = Math.log(a.p) - Math.log(b.p);
     const contrib = RD * ((dA + dB) / 2) * dlnp;
+
+    if (lfcP == null) {
+      if (b.p >= lclP) {
+        if (contrib < 0) pendingCin += contrib;
+        continue;
+      }
+      if (dB > 0 && contrib > 0) {
+        lfcP = b.p;
+        cin = pendingCin;
+        inPositiveLayer = true;
+        cape += contrib;
+      } else if (contrib < 0) {
+        pendingCin += contrib;
+      }
+      continue;
+    }
+
     if (contrib > 0) {
-      if (lfcP == null && b.p < lclP + 1) lfcP = b.p;
+      inPositiveLayer = true;
       cape += contrib;
       elP = b.p;
-    } else if (lfcP == null) {
-      cin += contrib;
+    } else if (inPositiveLayer) {
+      // Prvý návrat častice do chladnejšej oblasti je rovnovážna hladina.
+      elP = a.p;
+      break;
     }
+  }
+
+  // Bez hladiny voľnej konvekcie sa CAPE/CIN pre túto povrchovú časticu
+  // nepovažujú za definovanú kladnú konvekčnú vrstvu.
+  if (lfcP == null) {
+    cape = 0;
+    cin = 0;
+    elP = null;
   }
   return { cape, cin, lclP, lfcP, elP, path };
 }
