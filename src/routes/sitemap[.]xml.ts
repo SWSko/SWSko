@@ -8,6 +8,9 @@ const STATIC_PATHS = [
   "/pocasie",
   "/predpovede",
   "/radar",
+  "/radar-europa",
+  "/cz/radar",
+  "/at/radar",
 
   "/blesky",
   "/zrazky",

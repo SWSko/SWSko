@@ -118,6 +118,7 @@ export const NAV: NavEntry[] = [
       },
     ],
   },
+  { kind: "link", to: "/radar-europa", labelKey: "nav.euroRadar" },
   { kind: "link", to: "/obloha", labelKey: "nav.astronomy" },
   { kind: "link", to: "/aktuality", labelKey: "nav.news" },
   {
