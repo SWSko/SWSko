@@ -5,7 +5,6 @@ import { lazyRetry } from "@/lib/lazy-retry";
 import { Radar as RadarIcon, Loader2 } from "lucide-react";
 import { usePageView } from "@/components/ViewCounter";
 import ShareButtons from "@/components/ShareButtons";
-import MapTabs from "@/components/MapTabs";
 import RadarScale from "@/components/RadarScale";
 
 /** Celoeurópsky radarový kompozit OPERA (EUMETNET / MeteoGate). */
