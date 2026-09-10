@@ -77,7 +77,7 @@ function AerologyPage() {
   }, [levels]);
 
   return (
-    <div className="mx-auto w-full max-w-6xl px-4 py-10 sm:px-6">
+    <div className="mx-auto w-full max-w-[1600px] px-3 py-8 sm:px-6 sm:py-10">
       <h1 className="text-2xl font-bold tracking-tight">Aerologické merania</h1>
       <p className="mt-1 text-sm text-muted-foreground">
         Vertikálny profil atmosféry (Skew-T) z rádiosondáží strednej Európy.
@@ -164,7 +164,7 @@ function AerologyPage() {
             {fmtDay(data.day)}
           </h2>
 
-          <div className="mt-4 grid gap-4 lg:grid-cols-[minmax(0,1fr)_300px]">
+          <div className="mt-4 grid gap-4 lg:grid-cols-[minmax(0,1fr)_360px]">
             <div className="min-w-0 rounded-xl border border-border/60 bg-card/50 p-3">
               <SkewTChart levels={levels} />
               <div className="mt-2 flex flex-wrap gap-4 text-[11px] text-muted-foreground">
