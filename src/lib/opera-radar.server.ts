@@ -196,6 +196,16 @@ export async function fetchOperaGrid(file: string, level = 1): Promise<OperaGrid
   return { cols, rows, dbz, left, top, scale, time: fileToIso(file) };
 }
 
+/** Odrazivosť (dBZ) v danom bode; NaN mimo mriežky. */
+export function sampleOperaDbz(grid: OperaGrid, lat: number, lon: number): number {
+  const [x, y] = laeaForward(lat, lon);
+  if (!Number.isFinite(x)) return Number.NaN;
+  const col = Math.floor((x - grid.left) / grid.scale);
+  const row = Math.floor((grid.top - y) / grid.scale);
+  if (col < 0 || row < 0 || col >= grid.cols || row >= grid.rows) return Number.NaN;
+  return grid.dbz[row * grid.cols + col];
+}
+
 // ---------- prekreslenie do Web Mercator ----------
 function latToMercY(lat: number): number {
   const r = (lat * Math.PI) / 180;
@@ -210,8 +220,9 @@ export function renderOperaPng(
   grid: OperaGrid,
   width = 1400,
   mode: "mercator" | "equirect" = "mercator",
+  viewBounds: { south: number; west: number; north: number; east: number } = OPERA_VIEW_BOUNDS,
 ): Uint8Array {
-  const b = OPERA_VIEW_BOUNDS;
+  const b = viewBounds;
   const merc = mode === "mercator";
   const yTop = merc ? latToMercY(b.north) : b.north;
   const yBottom = merc ? latToMercY(b.south) : b.south;
