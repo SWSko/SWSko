@@ -1,8 +1,7 @@
 import { useEffect, useMemo, useState } from "react";
-import { MapContainer, GeoJSON, ImageOverlay, TileLayer, useMap, useMapEvents } from "react-leaflet";
+import { MapContainer, ImageOverlay, TileLayer, useMap, useMapEvents } from "react-leaflet";
 import L from "leaflet";
 import "leaflet/dist/leaflet.css";
-import type { FeatureCollection } from "geojson";
 import { Loader2, RefreshCw, Radar as RadarIcon } from "lucide-react";
 import MapTimeline from "@/components/MapTimeline";
 import EuroRadarImageExport from "@/components/EuroRadarImageExport";
