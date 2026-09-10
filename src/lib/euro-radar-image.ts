@@ -57,8 +57,8 @@ export async function renderEuroRadarImage(
   const [logo, geo, frame] = await Promise.all([
     loadImage(logoAsset.url, environment),
     (
-      environment?.fetch("/data/europe-countries.geojson") ??
-      fetch("/data/europe-countries.geojson")
+      environment?.fetch("/data/europe-view.geojson") ??
+      fetch("/data/europe-view.geojson")
     ).then((r) => r.json() as Promise<FeatureCollection>),
     loadLatestOperaFrame(environment),
   ]);
