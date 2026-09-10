@@ -16,6 +16,7 @@ export const sk = {
   "map.radar.dataUnavailable": "Radarové dáta nedostupné",
   "map.radar.shmuMosaic": "Radarová mozaika SHMÚ",
   "map.radar.chmiMosaic": "Radarová mozaika ČHMÚ",
+  "map.radar.operaMosaic": "Radarová mozaika OPERA (Európa)",
   "map.radar.precipDataUnavailable": "Zrážkové dáta nedostupné",
   "map.radar.incaPrecip": "Zrážky INCA (GeoSphere)",
   "map.radar.preparingAnimation": "Pripravujem animáciu…",
@@ -235,9 +236,9 @@ export const sk = {
   "map.quick.reportButton": "Nahlásiť počasie",
 
   // Map pages
-  "map.page.radar.title": "Radar zrážok",
-  "map.page.radar.intro": "Živá animácia zrážok nad Slovenskom · dáta",
-  "map.page.radar.note": "Radarová animácia zobrazuje pohyb zrážkových pásov nad Slovenskom. Zdrojom je radarová mozaika SHMÚ (opendata, 5-minútový krok). Dáta majú orientačný charakter.",
+  "map.page.radar.title": "Radar zrážok nad Európou",
+  "map.page.radar.intro": "Živá animácia zrážok nad celou Európou · dáta",
+  "map.page.radar.note": "Radarová animácia zobrazuje pohyb zrážkových pásov nad Európou. Zdrojom je celoeurópsky kompozit EUMETNET OPERA (MeteoGate, 5-minútový krok, licencia CC BY 4.0). Dáta majú orientačný charakter.",
   "map.page.radar.widgetLink": "Widget na celú obrazovku",
   "map.page.radar.widgetDesc": "radar bez menu, vhodný na telefón či tablet v aute alebo na vloženie do iného webu. Voliteľne {anim} (animácia), {ui} (čistý obraz), {dark} (tmavý podklad).",
   "map.page.precip.title": "Mapa zrážok",
@@ -295,9 +296,9 @@ export const sk = {
 } as const;
 
 export const en: Partial<Record<keyof typeof sk, string>> = {
-  "map.page.radar.title": "Rain Radar",
-  "map.page.radar.intro": "Live precipitation animation over Slovakia · data",
-  "map.page.radar.note": "Radar animation shows the movement of precipitation bands over Slovakia. The source is the SHMÚ radar mosaic (opendata, 5-minute step). Data are for guidance only.",
+  "map.page.radar.title": "Rain Radar over Europe",
+  "map.page.radar.intro": "Live precipitation animation over all of Europe · data",
+  "map.page.radar.note": "Radar animation shows the movement of precipitation bands over Europe. The source is the EUMETNET OPERA composite (MeteoGate, 5-minute step, CC BY 4.0). Data are for guidance only.",
   "map.page.radar.widgetLink": "Full screen widget",
   "map.page.radar.widgetDesc": "radar without menu, suitable for phone or tablet in a car or for embedding in another website. Optionally {anim} (animation), {ui} (clean image), {dark} (dark background).",
   "map.page.precip.title": "Precipitation Map",
@@ -368,6 +369,7 @@ export const en: Partial<Record<keyof typeof sk, string>> = {
   "map.radar.dataUnavailable": "Radar data unavailable",
   "map.radar.shmuMosaic": "SHMÚ radar mosaic",
   "map.radar.chmiMosaic": "ČHMÚ radar mosaic",
+  "map.radar.operaMosaic": "OPERA radar mosaic (Europe)",
   "map.radar.precipDataUnavailable": "Precipitation data unavailable",
   "map.radar.incaPrecip": "INCA precipitation (GeoSphere)",
   "map.radar.preparingAnimation": "Preparing animation…",
@@ -588,9 +590,9 @@ export const en: Partial<Record<keyof typeof sk, string>> = {
 };
 
 export const de: Partial<Record<keyof typeof sk, string>> = {
-  "map.page.radar.title": "Regenradar",
-  "map.page.radar.intro": "Live-Niederschlagsanimation über der Slowakei · Daten",
-  "map.page.radar.note": "Die Radaranimation zeigt die Bewegung von Niederschlagsbändern über der Slowakei. Quelle ist das SHMÚ-Radarmosaik (Opendata, 5-Minuten-Schritt). Die Daten dienen nur zur Orientierung.",
+  "map.page.radar.title": "Regenradar über Europa",
+  "map.page.radar.intro": "Live-Niederschlagsanimation über ganz Europa · Daten",
+  "map.page.radar.note": "Die Radaranimation zeigt die Bewegung von Niederschlagsbändern über Europa. Quelle ist das EUMETNET-OPERA-Komposit (MeteoGate, 5-Minuten-Schritt, CC BY 4.0). Die Daten dienen nur zur Orientierung.",
   "map.page.radar.widgetLink": "Vollbild-Widget",
   "map.page.radar.widgetDesc": "Radar ohne Menü, geeignet für Handy oder Tablet im Auto oder zum Einbetten in eine andere Website. Optional {anim} (Animation), {ui} (sauberes Bild), {dark} (dunkler Hintergrund).",
   "map.page.precip.title": "Niederschlagskarte",
@@ -661,6 +663,7 @@ export const de: Partial<Record<keyof typeof sk, string>> = {
   "map.radar.dataUnavailable": "Radardaten nicht verfügbar",
   "map.radar.shmuMosaic": "SHMÚ-Radarmosaik",
   "map.radar.chmiMosaic": "ČHMÚ-Radarmosaik",
+  "map.radar.operaMosaic": "OPERA-Radarmosaik (Europa)",
   "map.radar.precipDataUnavailable": "Niederschlagsdaten nicht verfügbar",
   "map.radar.incaPrecip": "INCA-Niederschlag (GeoSphere)",
   "map.radar.preparingAnimation": "Animation wird vorbereitet…",
