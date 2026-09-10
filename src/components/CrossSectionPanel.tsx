@@ -340,9 +340,9 @@ export default function CrossSectionPanel() {
           </div>
         )}
         <p className="mt-2 text-[11px] text-muted-foreground">
-          Profil je odborný odhad zložený z troch verejných kompozitov (maximálna odrazivosť,
-          odrazivosť v 2 km a výška vrcholu ozveny). Meteoslužby nezverejňujú úplné objemové
-          merania, preto nejde o priamy rez surovými dátami.
+          Výška je zobrazená od zeme (0 km) po 16 km. Profil je odborný odhad zložený z troch
+          verejných kompozitov (maximálna odrazivosť, odrazivosť v 2 km a výška vrcholu ozveny),
+          preto nejde o priamy rez surovými objemovými dátami.
         </p>
       </div>
 
