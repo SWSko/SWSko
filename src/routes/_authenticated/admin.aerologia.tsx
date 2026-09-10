@@ -165,7 +165,7 @@ function AerologyPage() {
           </h2>
 
           <div className="mt-4 grid gap-4 lg:grid-cols-[minmax(0,1fr)_300px]">
-            <div className="overflow-x-auto rounded-xl border border-border/60 bg-card/50 p-3">
+            <div className="min-w-0 rounded-xl border border-border/60 bg-card/50 p-3">
               <SkewTChart levels={levels} />
               <div className="mt-2 flex flex-wrap gap-4 text-[11px] text-muted-foreground">
                 <span className="text-red-400">teplota</span>

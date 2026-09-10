@@ -316,5 +316,11 @@ export default function SkewTChart({
     }
   }, [levels, width, height]);
 
-  return <canvas ref={ref} style={{ width, height }} className="max-w-full rounded-lg" />;
+  return (
+    <canvas
+      ref={ref}
+      style={{ width: "100%", maxWidth: width, aspectRatio: `${width} / ${height}` }}
+      className="block h-auto rounded-lg"
+    />
+  );
 }
