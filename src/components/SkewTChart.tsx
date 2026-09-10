@@ -1,4 +1,5 @@
 import { useEffect, useRef } from "react";
+import { useIsMobile } from "@/hooks/use-mobile";
 import type { SoundingLevel } from "@/lib/sounding.functions";
 import { dewpointFromMixr, dryAdiabat, moistAdiabatStep, parcelStats } from "@/lib/sounding-math";
 
@@ -92,14 +93,18 @@ function drawBarb(
 /** Skew-T log-p diagram vertikálneho profilu atmosféry. */
 export default function SkewTChart({
   levels,
-  width = 1100,
-  height = 700,
+  width: widthProp,
+  height: heightProp,
 }: {
   levels: SoundingLevel[];
   width?: number;
   height?: number;
 }) {
   const ref = useRef<HTMLCanvasElement | null>(null);
+  const isMobile = useIsMobile();
+  // Na mobile vyšší (portrétový) pomer, na PC široký ako v referenčnom diagrame.
+  const width = widthProp ?? (isMobile ? 800 : 1200);
+  const height = heightProp ?? (isMobile ? 900 : 820);
 
   useEffect(() => {
     const canvas = ref.current;
