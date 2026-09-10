@@ -101,7 +101,7 @@ export function drawCrossSection(
   ctx.lineWidth = 2;
   ctx.stroke();
 
-  // mriežka výšok
+  // mriežka výšok (0 až 16 km)
   ctx.font = "600 13px system-ui, -apple-system, Segoe UI, sans-serif";
   ctx.textBaseline = "middle";
   for (let km = 0; km <= data.topKm; km += 2) {
@@ -191,7 +191,7 @@ export async function renderCrossSectionImage(
     H - 110,
   );
 
-  drawFooter(ctx, "Dáta: SHMÚ · ČHMÚ");
+  drawFooter(ctx, "Dáta: verejné radarové kompozity");
 
   const dataUrl = canvas.toDataURL("image/png");
   const blob = await new Promise<Blob>((resolve, reject) =>
