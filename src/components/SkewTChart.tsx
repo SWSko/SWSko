@@ -134,7 +134,7 @@ export default function SkewTChart({
     }
 
     // izotermy (šikmé)
-    for (let t = -140; t <= 60; t += 10) {
+    for (let t = -40; t <= 40; t += 10) {
       ctx.strokeStyle = t === 0 ? "rgba(56,189,248,0.65)" : "rgba(148,163,184,0.22)";
       ctx.lineWidth = t === 0 ? 1.3 : 0.8;
       ctx.beginPath();
