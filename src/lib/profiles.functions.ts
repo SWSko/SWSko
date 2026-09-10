@@ -22,6 +22,7 @@ const profileSchema = z.object({
   favorite_stations: z.array(z.string().min(1).max(64)).default([]),
   home_okres: z.string().nullable().default(null),
   home_country: countrySchema.default("SK"),
+  notif_countries: z.array(countrySchema).default(["SK"]),
   notif_flash: z.boolean().default(true),
   notif_forecast: z.boolean().default(true),
   notif_article: z.boolean().default(true),
@@ -41,7 +42,7 @@ export const getProfile = createServerFn({ method: "GET" })
     const { data, error } = await context.supabase
       .from("profiles")
       .select(
-        "id, username, display_name, avatar_url, bio, created_at, favorite_places, favorite_stations, home_okres, home_country, notif_flash, notif_forecast, notif_article, notif_storm, notif_report, notif_storm_all, notif_wind, quiet_hours_enabled, quiet_from, quiet_to, quiet_allow_severe",
+        "id, username, display_name, avatar_url, bio, created_at, favorite_places, favorite_stations, home_okres, home_country, notif_countries, notif_flash, notif_forecast, notif_article, notif_storm, notif_report, notif_storm_all, notif_wind, quiet_hours_enabled, quiet_from, quiet_to, quiet_allow_severe",
       )
       .eq("id", context.userId)
       .maybeSingle();
@@ -69,6 +70,7 @@ export const getProfile = createServerFn({ method: "GET" })
         favorite_stations: [],
         home_okres: null,
         home_country: "SK",
+        notif_countries: ["SK"],
         notif_flash: true,
         notif_forecast: true,
         notif_article: true,
@@ -109,6 +111,7 @@ const profileFormSchema = z.object({
   favorite_stations: z.array(z.string().min(1).max(64)).max(30).optional(),
   home_okres: z.preprocess(emptyToNull, z.string().max(80).nullable().optional()),
   home_country: countrySchema.optional(),
+  notif_countries: z.array(countrySchema).min(1).max(3).optional(),
   notif_flash: z.boolean().optional(),
   notif_forecast: z.boolean().optional(),
   notif_article: z.boolean().optional(),
@@ -126,6 +129,18 @@ export const updateProfile = createServerFn({ method: "POST" })
   .middleware([requireSupabaseAuth])
   .inputValidator((input) => profileFormSchema.parse(input))
   .handler(async ({ data, context }) => {
+    // Voľbu krajín upozornení môžu meniť len admini/moderátori; bežný používateľ
+    // dostáva upozornenia podľa svojej domovskej krajiny.
+    let notifCountries: ("SK" | "CZ" | "AT")[] | undefined;
+    if (data.notif_countries !== undefined) {
+      const { data: roles } = await context.supabase
+        .from("user_roles")
+        .select("role")
+        .eq("user_id", context.userId);
+      const isStaff = (roles ?? []).some((r) => r.role === "admin" || r.role === "moderator");
+      notifCountries = isStaff ? [...new Set(data.notif_countries)] : undefined;
+    }
+
     const changes = {
       // Aktualizuj len polia, ktoré prišli v požiadavke – inak by čiastočné
       // uloženie (napr. len obľúbené stanice) vymazalo meno či avatar.
@@ -139,6 +154,7 @@ export const updateProfile = createServerFn({ method: "POST" })
         : { favorite_stations: data.favorite_stations }),
       ...(data.home_okres === undefined ? {} : { home_okres: data.home_okres }),
       ...(data.home_country === undefined ? {} : { home_country: data.home_country }),
+      ...(notifCountries === undefined ? {} : { notif_countries: notifCountries }),
       ...(data.notif_flash === undefined ? {} : { notif_flash: data.notif_flash }),
       ...(data.notif_forecast === undefined ? {} : { notif_forecast: data.notif_forecast }),
       ...(data.notif_article === undefined ? {} : { notif_article: data.notif_article }),
