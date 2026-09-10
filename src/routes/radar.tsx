@@ -7,11 +7,10 @@ import { usePageView } from "@/components/ViewCounter";
 import ShareButtons from "@/components/ShareButtons";
 import MapTabs from "@/components/MapTabs";
 import RadarScale from "@/components/RadarScale";
-import { useRadarSource } from "@/lib/site-settings";
 
-/** Záložné zobrazenie (RainViewer) – zapína sa iba v administrácii. */
-const RadarMap = lazyRetry(() => import("@/components/RadarMap"));
-const RadarStaticMap = lazyRetry(() => import("@/components/RadarStaticMap"));
+/** Celoeurópsky radarový kompozit OPERA (EUMETNET / MeteoGate). */
+const EuroRadarMap = lazyRetry(() => import("@/components/EuroRadarMap"));
+
 
 export const Route = createFileRoute("/radar")({
   ssr: false,
