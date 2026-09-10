@@ -1,5 +1,5 @@
 /**
- * Serverová detekcia zrážok z radarovej mozaiky RainViewer.
+ * Serverová detekcia zrážok: SHMÚ (SK), OPERA (AT), RainViewer ako záloha.
  * Dlaždice sa dekódujú bez canvasu (fast-png), pixely sa klasifikujú
  * rovnakou paletou ako na mape zrážok a agregujú podľa okresov.
  */
@@ -168,6 +168,42 @@ export async function fetchShmuPrecipGrid(back = 0): Promise<ServerGrid | null> 
 }
 
 /**
+ * Prevzorkuje celoeurópsky kompozit OPERA (dBZ) na našu mriežku nad daným výrezom.
+ * Používa sa pre Rakúsko, kde je OPERA hlavným radarovým zdrojom.
+ */
+export async function fetchOperaPrecipGrid(back = 0, bbox: Bbox = BBOX): Promise<ServerGrid | null> {
+  const { listOperaFrames, fetchOperaGrid, sampleOperaDbz } = await import(
+    "./opera-radar.server"
+  );
+  const frames = await listOperaFrames(4);
+  if (frames.length <= back) return null;
+  const frame = frames[frames.length - 1 - back];
+  const src = await fetchOperaGrid(frame.file, 1);
+
+  const x0 = Math.floor(lonToPx(bbox.minLon) / TILE);
+  const x1 = Math.floor(lonToPx(bbox.maxLon) / TILE);
+  const y0 = Math.floor(latToPx(bbox.maxLat) / TILE);
+  const y1 = Math.floor(latToPx(bbox.minLat) / TILE);
+  const cols = Math.floor(((x1 - x0 + 1) * TILE) / STEP);
+  const rows = Math.floor(((y1 - y0 + 1) * TILE) / STEP);
+  const originX = x0 * TILE;
+  const originY = y0 * TILE;
+  const latOf = (row: number) => pxToLat(originY + (row + 0.5) * STEP);
+  const lonOf = (col: number) => pxToLon(originX + (col + 0.5) * STEP);
+
+  const levels = new Uint8Array(cols * rows);
+  for (let row = 0; row < rows; row++) {
+    const lat = latOf(row);
+    for (let col = 0; col < cols; col++) {
+      const v = sampleOperaDbz(src, lat, lonOf(col));
+      if (!Number.isFinite(v) || v < SHMU_DBZ_RAIN) continue;
+      levels[row * cols + col] = v >= SHMU_DBZ_HEAVY ? 2 : 1;
+    }
+  }
+  return { levels, cols, rows, latOf, lonOf };
+}
+
+/**
  * Stiahne radarový snímok (0 = najnovší, 1 = predchádzajúci)
  * a prevedie ho na mriežku intenzity nad výrezom SR.
  */
@@ -267,6 +303,13 @@ export async function detectPrecip(
     [grid, prevGrid] = await Promise.all([
       fetchShmuPrecipGrid(0).catch(() => null),
       fetchShmuPrecipGrid(1).catch(() => null),
+    ]);
+  }
+  if (country === "AT") {
+    // Rakúsko používa celoeurópsky kompozit OPERA (rovnaký zdroj ako mapa radaru)
+    [grid, prevGrid] = await Promise.all([
+      fetchOperaPrecipGrid(0, conf.bbox).catch(() => null),
+      fetchOperaPrecipGrid(1, conf.bbox).catch(() => null),
     ]);
   }
   if (!grid) {

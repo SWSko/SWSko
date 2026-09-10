@@ -50,7 +50,7 @@ const OUTLINE_URLS = [
 const RADARS = [
   { frames: "/api/public/radar/shmu/frames", image: "/api/public/radar/shmu/image?f=", bounds: SHMU_BOUNDS },
   { frames: "/api/public/radar/chmi/frames", image: "/api/public/radar/chmi/image?f=", bounds: CHMI_RADAR_BOUNDS },
-  { frames: "/api/public/radar/inca/frames", image: "/api/public/radar/inca/image?f=", bounds: INCA_BOUNDS },
+  { frames: "/api/public/radar/opera/frames", image: "/api/public/radar/opera/image?b=at&f=", bounds: INCA_BOUNDS },
 ];
 
 const LAYER_LABEL: Record<RegionLayer, string> = {

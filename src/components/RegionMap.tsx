@@ -218,7 +218,7 @@ export default function RegionMap() {
 
   const shmu = useLatestFrame("/api/public/radar/shmu/frames");
   const chmi = useLatestFrame("/api/public/radar/chmi/frames");
-  const inca = useLatestFrame("/api/public/radar/inca/frames");
+  const inca = useLatestFrame("/api/public/radar/opera/frames");
 
   const shownTemps = useMemo(() => {
     const z = Math.floor(zoom);
@@ -333,7 +333,7 @@ export default function RegionMap() {
           ) : null}
           {has("radar") && inca ? (
             <ImageOverlay
-              url={`/api/public/radar/inca/image?f=${encodeURIComponent(inca.file)}`}
+              url={`/api/public/radar/opera/image?b=at&f=${encodeURIComponent(inca.file)}`}
               bounds={[
                 [INCA_BOUNDS.south, INCA_BOUNDS.west],
                 [INCA_BOUNDS.north, INCA_BOUNDS.east],

@@ -54,10 +54,10 @@ const CONF: Record<
     inCountry: "v Rakúsku",
     geo: "/data/at-districts.geojson",
     tz: "Europe/Vienna",
-    radarFrames: "/api/public/radar/inca/frames",
-    radarImage: "/api/public/radar/inca/image?f=",
+    radarFrames: "/api/public/radar/opera/frames",
+    radarImage: "/api/public/radar/opera/image?b=at&f=",
     bounds: INCA_BOUNDS,
-    radarSource: "Dáta: GeoSphere Austria (INCA)",
+    radarSource: "Dáta: EUMETNET OPERA / MeteoGate",
   },
 };
 

@@ -52,7 +52,7 @@ export default function AtRadarMap() {
 
   const load = () => {
     setLoading(true);
-    fetch("/api/public/radar/inca/frames")
+    fetch("/api/public/radar/opera/frames")
       .then((r) => r.json() as Promise<{ frames?: Frame[] }>)
       .then((d) => {
         const list = (d.frames ?? []).slice(-6);
@@ -86,7 +86,7 @@ export default function AtRadarMap() {
         done += 1;
         if (!cancel) setReady(done);
       };
-      img.src = `/api/public/radar/inca/image?f=${encodeURIComponent(f.file)}`;
+      img.src = `/api/public/radar/opera/image?b=at&f=${encodeURIComponent(f.file)}`;
     }
     return () => {
       cancel = true;
@@ -150,7 +150,7 @@ export default function AtRadarMap() {
           {frames.map((f, i) => (
             <ImageOverlay
               key={f.file}
-              url={`/api/public/radar/inca/image?f=${encodeURIComponent(f.file)}`}
+              url={`/api/public/radar/opera/image?b=at&f=${encodeURIComponent(f.file)}`}
               bounds={RADAR_BOUNDS}
               opacity={i === index ? 1 : 0}
               zIndex={400 + i}

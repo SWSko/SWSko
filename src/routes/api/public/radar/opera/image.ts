@@ -18,12 +18,15 @@ export const Route = createFileRoute("/api/public/radar/opera/image")({
         const url = new URL(request.url);
         const param = url.searchParams.get("f") ?? "";
         const mode = url.searchParams.get("p") === "eq" ? "equirect" : "mercator";
+        const view = url.searchParams.get("b") === "at" ? "at" : "eu";
         const explicit = FILE_RE.test(param);
         try {
           const { cachedBinary } = await import("@/lib/binary-cache.server");
-          const { listOperaFrames, fetchOperaGrid, renderOperaPng } = await import(
-            "@/lib/opera-radar.server"
-          );
+          const { listOperaFrames, fetchOperaGrid, renderOperaPng, OPERA_VIEW_BOUNDS } =
+            await import("@/lib/opera-radar.server");
+          const { INCA_BOUNDS } = await import("@/lib/at-radar-bounds");
+          const bounds = view === "at" ? INCA_BOUNDS : OPERA_VIEW_BOUNDS;
+          const width = view === "at" ? 1100 : 1400;
           let file = param;
           if (!explicit) {
             const frames = await listOperaFrames(1);
@@ -32,15 +35,15 @@ export const Route = createFileRoute("/api/public/radar/opera/image")({
           }
 
           const { value, meta } = await cachedBinary(
-            `opera-radar-png:${mode}:${file}`,
+            `opera-radar-png:${view}:${mode}:${file}`,
             60 * 60 * 1000,
             async () => {
               const grid = await fetchOperaGrid(file, 1);
-              return { value: renderOperaPng(grid, 1400, mode), meta: { time: grid.time } };
+              return { value: renderOperaPng(grid, width, mode, bounds), meta: { time: grid.time } };
             },
           );
 
-          const etag = `W/"${mode}:${file}"`;
+          const etag = `W/"${view}:${mode}:${file}"`;
 
           if (request.headers.get("if-none-match") === etag) {
             return new Response(null, { status: 304, headers: { etag } });
