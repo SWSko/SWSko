@@ -1,5 +1,5 @@
 import { useEffect, useMemo, useState } from "react";
-import { MapContainer, GeoJSON, ImageOverlay, TileLayer, useMap } from "react-leaflet";
+import { MapContainer, GeoJSON, ImageOverlay, TileLayer, useMap, useMapEvents } from "react-leaflet";
 import L from "leaflet";
 import "leaflet/dist/leaflet.css";
 import type { FeatureCollection } from "geojson";
@@ -7,6 +7,7 @@ import { Loader2, RefreshCw, Radar as RadarIcon } from "lucide-react";
 import MapTimeline from "@/components/MapTimeline";
 import EuroRadarImageExport from "@/components/EuroRadarImageExport";
 import { OPERA_VIEW_BOUNDS } from "@/lib/euro-radar-bounds";
+import type { ViewBounds } from "@/lib/euro-radar-image";
 import { useT } from "@/i18n";
 
 type Frame = { file: string; time: string };
@@ -31,6 +32,26 @@ function FitEurope() {
 
 
 
+/** Sleduje aktuálny výrez mapy, aby export stiahol presne to, čo je priblížené. */
+function ViewWatcher({ onView }: { onView: (v: ViewBounds) => void }) {
+  const map = useMap();
+  const report = () => {
+    const b = map.getBounds();
+    onView({
+      south: b.getSouth(),
+      west: b.getWest(),
+      north: b.getNorth(),
+      east: b.getEast(),
+    });
+  };
+  useMapEvents({ moveend: report, zoomend: report, load: report });
+  useEffect(() => {
+    report();
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [map]);
+  return null;
+}
+
 /** Celoeurópsky radar OPERA – animovaný prekryv na mape Európy. */
 export default function EuroRadarMap() {
   const t = useT();
@@ -40,6 +61,7 @@ export default function EuroRadarMap() {
   const [loading, setLoading] = useState(true);
   const [failed, setFailed] = useState(false);
   const [ready, setReady] = useState(0);
+  const [view, setView] = useState<ViewBounds | undefined>(undefined);
 
   useEffect(() => {
     let cancel = false;
@@ -137,6 +159,7 @@ export default function EuroRadarMap() {
           scrollWheelZoom
         >
           <FitEurope />
+          <ViewWatcher onView={setView} />
           <TileLayer
             url="https://services.arcgisonline.com/ArcGIS/rest/services/Canvas/World_Dark_Gray_Base/MapServer/tile/{z}/{y}/{x}"
             attribution="&copy; Esri, HERE, Garmin, &copy; OpenStreetMap contributors"
@@ -184,7 +207,7 @@ export default function EuroRadarMap() {
       ) : null}
 
       <div className="mt-3 flex justify-center">
-        <EuroRadarImageExport />
+        <EuroRadarImageExport view={view} />
       </div>
     </>
   );

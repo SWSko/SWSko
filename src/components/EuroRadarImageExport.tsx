@@ -10,10 +10,14 @@ import {
 import { ImageDown, Loader2 } from "lucide-react";
 import { toast } from "sonner";
 import SocialDownloadButtons from "@/components/SocialDownloadButtons";
-import { renderEuroRadarImage, euroRadarImageFilename } from "@/lib/euro-radar-image";
+import {
+  renderEuroRadarImage,
+  euroRadarImageFilename,
+  type ViewBounds,
+} from "@/lib/euro-radar-image";
 
 /** Stiahnutie celoeurópskeho radarového snímku ako grafiky. */
-export default function EuroRadarImageExport() {
+export default function EuroRadarImageExport({ view }: { view?: ViewBounds }) {
   const [open, setOpen] = useState(false);
   const [busy, setBusy] = useState(false);
   const [preview, setPreview] = useState<{ dataUrl: string; blob: Blob } | null>(null);
@@ -21,7 +25,7 @@ export default function EuroRadarImageExport() {
   const generate = async () => {
     setBusy(true);
     try {
-      setPreview(await renderEuroRadarImage());
+      setPreview(await renderEuroRadarImage(view));
       setOpen(true);
     } catch (e) {
       toast.error(e instanceof Error ? e.message : "Obrázok sa nepodarilo vytvoriť.");
@@ -46,7 +50,7 @@ export default function EuroRadarImageExport() {
           <DialogHeader>
             <DialogTitle>Radar Európy ako obrázok</DialogTitle>
             <DialogDescription>
-              Najaktuálnejší celoeurópsky radarový kompozit OPERA v jednotnom dizajne SWS.
+              Najaktuálnejší radarový kompozit OPERA presne z výrezu, ktorý máte priblížený na mape.
             </DialogDescription>
           </DialogHeader>
           {preview ? (
