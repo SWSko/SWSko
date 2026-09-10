@@ -70,6 +70,17 @@ export async function selectSubscribers(
   const hour = localHour();
   const severe = options?.severe === true;
 
+  const staffIds = new Set<string>();
+  if (userIds.length) {
+    const { data: roles } = await supabaseAdmin
+      .from("user_roles")
+      .select("user_id, role")
+      .in("user_id", userIds);
+    for (const r of roles ?? []) {
+      if (r.role === "admin" || r.role === "moderator") staffIds.add(r.user_id);
+    }
+  }
+
   if (userIds.length) {
     const { data: profiles } = await supabaseAdmin
       .from("profiles")
@@ -101,7 +112,8 @@ export async function selectSubscribers(
         : [];
       // Krajiny upozornení volí len personál; bežný používateľ dostáva len
       // upozornenia z krajiny, ktorú má nastavenú ako domovskú.
-      const allowedCountries = rawCountries.length ? rawCountries : [homeCountry];
+      const allowedCountries =
+        staffIds.has(p.id) && rawCountries.length ? rawCountries : [homeCountry];
       prefs.set(p.id, {
         countryAllowed: allowedCountries.includes(eventCountry),
         hasAnyLocation:
@@ -127,7 +139,8 @@ export async function selectSubscribers(
 
   return subs
     .filter((s) => {
-      if (!s.user_id) return true;
+      // Neprihlásené odbery dostávajú len slovenské upozornenia.
+      if (!s.user_id) return (options?.country ?? "SK") === "SK";
       const pref = prefs.get(s.user_id);
       if (!pref) return true;
       if (!pref.enabled) return false;
