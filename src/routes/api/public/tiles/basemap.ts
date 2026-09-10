@@ -39,8 +39,15 @@ export const Route = createFileRoute("/api/public/tiles/basemap")({
           });
         }
         try {
-          const res = await fetch(`${SOURCES[layer]}/${z}/${x}/${y}.png`, {
-            headers: { accept: "image/png,image/*" },
+          const tileUrl =
+            layer === "ref"
+              ? `${SOURCES.ref}/${z}/${y}/${x}`
+              : `${SOURCES.base}/${z}/${x}/${y}.png`;
+          const res = await fetch(tileUrl, {
+            headers: {
+              accept: "image/png,image/*",
+              "user-agent": "SevereWeatherSlovakia/1.0 (contact: swsko.sk)",
+            },
           });
           if (!res.ok) throw new Error(String(res.status));
           const buf = await res.arrayBuffer();
