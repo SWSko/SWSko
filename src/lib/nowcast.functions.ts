@@ -9,6 +9,11 @@ export const getNowcast = createServerFn({ method: "GET" })
     if (!okres || okres.length > 80) throw new Error("Neplatný okres.");
     return { okres, country: parseCountry(input?.country) };
   })
-  .handler(async ({ data }): Promise<Nowcast> => {
-    return loadNowcast(data.okres, data.country);
+  .handler(async ({ data }): Promise<Nowcast | null> => {
+    try {
+      return await loadNowcast(data.okres, data.country);
+    } catch {
+      // Zdroj dát je dočasne nedostupný – radšej nič nezobrazíme, než rozbiť stránku.
+      return null;
+    }
   });
