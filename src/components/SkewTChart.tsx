@@ -90,7 +90,7 @@ function drawBarb(
 /** Skew-T log-p diagram vertikálneho profilu atmosféry. */
 export default function SkewTChart({
   levels,
-  width = 900,
+  width = 1100,
   height = 700,
 }: {
   levels: SoundingLevel[];
