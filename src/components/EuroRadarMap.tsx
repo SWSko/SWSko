@@ -1,8 +1,7 @@
 import { useEffect, useMemo, useState } from "react";
-import { MapContainer, GeoJSON, ImageOverlay, TileLayer, useMap, useMapEvents } from "react-leaflet";
+import { MapContainer, ImageOverlay, TileLayer, useMap, useMapEvents } from "react-leaflet";
 import L from "leaflet";
 import "leaflet/dist/leaflet.css";
-import type { FeatureCollection } from "geojson";
 import { Loader2, RefreshCw, Radar as RadarIcon } from "lucide-react";
 import MapTimeline from "@/components/MapTimeline";
 import EuroRadarImageExport from "@/components/EuroRadarImageExport";
@@ -55,7 +54,6 @@ function ViewWatcher({ onView }: { onView: (v: ViewBounds) => void }) {
 /** Celoeurópsky radar OPERA – animovaný prekryv na mape Európy. */
 export default function EuroRadarMap() {
   const t = useT();
-  const [geo, setGeo] = useState<FeatureCollection | null>(null);
   const [frames, setFrames] = useState<Frame[]>([]);
   const [index, setIndex] = useState(0);
   const [loading, setLoading] = useState(true);
@@ -63,18 +61,6 @@ export default function EuroRadarMap() {
   const [ready, setReady] = useState(0);
   const [view, setView] = useState<ViewBounds | undefined>(undefined);
 
-  useEffect(() => {
-    let cancel = false;
-    fetch("/data/europe-countries.geojson")
-      .then((r) => r.json())
-      .then((d: FeatureCollection) => {
-        if (!cancel) setGeo(d);
-      })
-      .catch(() => {});
-    return () => {
-      cancel = true;
-    };
-  }, []);
 
   const load = () => {
     setLoading(true);
@@ -177,17 +163,9 @@ export default function EuroRadarMap() {
             />
           ))}
 
-          {geo ? (
-            <GeoJSON
-              key="outline"
-              data={geo}
-              interactive={false}
-              style={() => ({ color: "rgba(255,255,255,0.5)", weight: 1, fill: false })}
-            />
-          ) : null}
-
+          {/* Presné hranice štátov a názvy miest priamo z Esri – bez hranatého GeoJSON obrysu. */}
           <TileLayer
-            url="https://services.arcgisonline.com/ArcGIS/rest/services/Canvas/World_Dark_Gray_Reference/MapServer/tile/{z}/{y}/{x}"
+            url="https://services.arcgisonline.com/ArcGIS/rest/services/Reference/World_Boundaries_and_Places/MapServer/tile/{z}/{y}/{x}"
             zIndex={650}
           />
         </MapContainer>

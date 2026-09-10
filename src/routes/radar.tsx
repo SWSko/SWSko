@@ -8,25 +8,24 @@ import ShareButtons from "@/components/ShareButtons";
 import MapTabs from "@/components/MapTabs";
 import RadarScale from "@/components/RadarScale";
 
-/** Celoeurópsky radarový kompozit OPERA (EUMETNET / MeteoGate). */
-const EuroRadarMap = lazyRetry(() => import("@/components/EuroRadarMap"));
-
+/** Národný radar SHMÚ nad Slovenskom. */
+const RadarMap = lazyRetry(() => import("@/components/RadarMap"));
 
 export const Route = createFileRoute("/radar")({
   ssr: false,
   head: () => ({
     meta: [
       { property: "og:url", content: "https://swsko.sk/radar" },
-      { title: "Radar zrážok nad Európou — Severe Weather Slovakia" },
+      { title: "Radar zrážok nad Slovenskom — Severe Weather Slovakia" },
       {
         name: "description",
         content:
-          "Živý radar zrážok nad celou Európou a animácia pohybu zrážkových pásov. Kompozit EUMETNET OPERA.",
+          "Živý radar zrážok nad Slovenskom a animácia pohybu zrážkových pásov. Dáta SHMÚ, krok 5 minút.",
       },
-      { property: "og:title", content: "Radar zrážok nad Európou — SWS" },
+      { property: "og:title", content: "Radar zrážok nad Slovenskom — SWS" },
       {
         property: "og:description",
-        content: "Živý celoeurópsky radar zrážok z kompozitu OPERA.",
+        content: "Živá radarová animácia zrážok nad Slovenskom z dát SHMÚ.",
       },
       { property: "og:type", content: "website" },
       { name: "twitter:card", content: "summary_large_image" },
@@ -39,7 +38,7 @@ export const Route = createFileRoute("/radar")({
 
 function LoadingFallback() {
   return (
-    <div className="flex aspect-[2/1] w-full items-center justify-center rounded-xl border border-border bg-card/40">
+    <div className="flex aspect-[3/2] w-full items-center justify-center rounded-xl border border-border bg-card/40">
       <Loader2 className="h-8 w-8 animate-spin text-primary" />
     </div>
   );
@@ -52,6 +51,7 @@ function RadarPage() {
   const shareUrl = `https://swsko.sk${location.pathname}`;
   return (
     <div className="mx-auto w-full max-w-6xl px-4 py-10 sm:px-6 sm:py-14">
+      <MapTabs country="SK" />
       <header className="mb-6">
         <div className="flex items-center gap-3">
           <span className="flex h-10 w-10 items-center justify-center rounded-xl bg-gradient-primary text-primary-foreground shadow-glow">
@@ -64,12 +64,12 @@ function RadarPage() {
             <p className="text-sm text-muted-foreground">
               {t("map.page.radar.intro")}{" "}
               <a
-                href="https://eumetnet.github.io/openradardata-documentation/"
+                href="https://opendata.shmu.sk/"
                 target="_blank"
                 rel="noopener noreferrer"
                 className="text-primary hover:underline"
               >
-                EUMETNET OPERA
+                SHMÚ
               </a>
             </p>
           </div>
@@ -78,12 +78,11 @@ function RadarPage() {
 
       <ClientOnly fallback={<LoadingFallback />}>
         <Suspense fallback={<LoadingFallback />}>
-          <EuroRadarMap />
+          <RadarMap />
         </Suspense>
       </ClientOnly>
 
       <RadarScale className="mt-4" />
-
 
       <p className="mt-4 text-xs text-muted-foreground">{t("map.page.radar.note")}</p>
 
@@ -105,4 +104,3 @@ function RadarPage() {
     </div>
   );
 }
-
