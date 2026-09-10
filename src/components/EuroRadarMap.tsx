@@ -138,8 +138,8 @@ export default function EuroRadarMap() {
         >
           <FitEurope />
           <TileLayer
-            url="https://{s}.basemaps.cartocdn.com/dark_nolabels/{z}/{x}/{y}{r}.png"
-            attribution='&copy; <a href="https://carto.com/">Carto</a> &middot; <a href="https://openstreetmap.org">OSM</a>'
+            url="https://services.arcgisonline.com/ArcGIS/rest/services/Canvas/World_Dark_Gray_Base/MapServer/tile/{z}/{y}/{x}"
+            attribution="&copy; Esri, HERE, Garmin, &copy; OpenStreetMap contributors"
             zIndex={100}
           />
 
@@ -164,7 +164,7 @@ export default function EuroRadarMap() {
           ) : null}
 
           <TileLayer
-            url="https://{s}.basemaps.cartocdn.com/dark_only_labels/{z}/{x}/{y}{r}.png"
+            url="https://services.arcgisonline.com/ArcGIS/rest/services/Canvas/World_Dark_Gray_Reference/MapServer/tile/{z}/{y}/{x}"
             zIndex={650}
           />
         </MapContainer>
