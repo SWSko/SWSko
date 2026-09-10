@@ -39,7 +39,7 @@ export const Route = createFileRoute("/api/public/tiles/basemap")({
           });
         }
         try {
-          const res = await fetch(`${SOURCES[layer]}/${z}/${y}/${x}`, {
+          const res = await fetch(`${SOURCES[layer]}/${z}/${x}/${y}.png`, {
             headers: { accept: "image/png,image/*" },
           });
           if (!res.ok) throw new Error(String(res.status));
