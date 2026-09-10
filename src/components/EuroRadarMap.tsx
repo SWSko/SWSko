@@ -1,5 +1,5 @@
 import { useEffect, useMemo, useState } from "react";
-import { MapContainer, GeoJSON, ImageOverlay, useMap } from "react-leaflet";
+import { MapContainer, GeoJSON, ImageOverlay, TileLayer, useMap } from "react-leaflet";
 import L from "leaflet";
 import "leaflet/dist/leaflet.css";
 import type { FeatureCollection } from "geojson";
@@ -137,18 +137,11 @@ export default function EuroRadarMap() {
           scrollWheelZoom
         >
           <FitEurope />
-          {geo ? (
-            <GeoJSON
-              data={geo}
-              interactive={false}
-              style={() => ({
-                color: "rgba(255,255,255,0.55)",
-                weight: 1,
-                fillColor: "#0b1424",
-                fillOpacity: 0.9,
-              })}
-            />
-          ) : null}
+          <TileLayer
+            url="https://services.arcgisonline.com/ArcGIS/rest/services/Canvas/World_Dark_Gray_Base/MapServer/tile/{z}/{y}/{x}"
+            attribution="&copy; Esri, HERE, Garmin, &copy; OpenStreetMap contributors"
+            zIndex={100}
+          />
 
           {frames.map((f, i) => (
             <ImageOverlay
@@ -166,9 +159,14 @@ export default function EuroRadarMap() {
               key="outline"
               data={geo}
               interactive={false}
-              style={() => ({ color: "rgba(255,255,255,0.7)", weight: 1.2, fill: false })}
+              style={() => ({ color: "rgba(255,255,255,0.5)", weight: 1, fill: false })}
             />
           ) : null}
+
+          <TileLayer
+            url="https://services.arcgisonline.com/ArcGIS/rest/services/Canvas/World_Dark_Gray_Reference/MapServer/tile/{z}/{y}/{x}"
+            zIndex={650}
+          />
         </MapContainer>
       </div>
 
