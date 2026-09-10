@@ -17,7 +17,9 @@ function makeScales(box: Box) {
   const xOf = (t: number, p: number) => {
     const y = yOf(p);
     const frac = (box.y + box.h - y) / box.h;
-    return box.x + ((t - T_MIN + SKEW * frac) / (T_MAX - T_MIN + SKEW)) * box.w;
+    // Spodná teplotná os musí využiť celú šírku grafu. Skew sa pridáva
+    // až s výškou a všetko mimo zobrazenej oblasti oreže clipPath.
+    return box.x + ((t - T_MIN + SKEW * frac) / (T_MAX - T_MIN)) * box.w;
   };
   return { yOf, xOf };
 }
