@@ -230,7 +230,7 @@ export default function RadarMap() {
           </LayerGroup>
         )}
         <TileLayer
-          url="https://{s}.basemaps.cartocdn.com/dark_only_labels/{z}/{x}/{y}{r}.png"
+          url="https://services.arcgisonline.com/ArcGIS/rest/services/Canvas/World_Dark_Gray_Reference/MapServer/tile/{z}/{y}/{x}"
           zIndex={650}
         />
       </MapContainer>
