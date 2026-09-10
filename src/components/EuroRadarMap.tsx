@@ -177,17 +177,9 @@ export default function EuroRadarMap() {
             />
           ))}
 
-          {geo ? (
-            <GeoJSON
-              key="outline"
-              data={geo}
-              interactive={false}
-              style={() => ({ color: "rgba(255,255,255,0.5)", weight: 1, fill: false })}
-            />
-          ) : null}
-
+          {/* Presné hranice štátov a názvy miest priamo z Esri – bez hranatého GeoJSON obrysu. */}
           <TileLayer
-            url="https://services.arcgisonline.com/ArcGIS/rest/services/Canvas/World_Dark_Gray_Reference/MapServer/tile/{z}/{y}/{x}"
+            url="https://services.arcgisonline.com/ArcGIS/rest/services/Reference/World_Boundaries_and_Places/MapServer/tile/{z}/{y}/{x}"
             zIndex={650}
           />
         </MapContainer>
