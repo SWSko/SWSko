@@ -590,9 +590,9 @@ export const en: Partial<Record<keyof typeof sk, string>> = {
 };
 
 export const de: Partial<Record<keyof typeof sk, string>> = {
-  "map.page.radar.title": "Regenradar",
-  "map.page.radar.intro": "Live-Niederschlagsanimation über der Slowakei · Daten",
-  "map.page.radar.note": "Die Radaranimation zeigt die Bewegung von Niederschlagsbändern über der Slowakei. Quelle ist das SHMÚ-Radarmosaik (Opendata, 5-Minuten-Schritt). Die Daten dienen nur zur Orientierung.",
+  "map.page.radar.title": "Regenradar über Europa",
+  "map.page.radar.intro": "Live-Niederschlagsanimation über ganz Europa · Daten",
+  "map.page.radar.note": "Die Radaranimation zeigt die Bewegung von Niederschlagsbändern über Europa. Quelle ist das EUMETNET-OPERA-Komposit (MeteoGate, 5-Minuten-Schritt, CC BY 4.0). Die Daten dienen nur zur Orientierung.",
   "map.page.radar.widgetLink": "Vollbild-Widget",
   "map.page.radar.widgetDesc": "Radar ohne Menü, geeignet für Handy oder Tablet im Auto oder zum Einbetten in eine andere Website. Optional {anim} (Animation), {ui} (sauberes Bild), {dark} (dunkler Hintergrund).",
   "map.page.precip.title": "Niederschlagskarte",
