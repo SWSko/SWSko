@@ -5,6 +5,7 @@ import { Link, ClientOnly } from "@tanstack/react-router";
 import { ArrowUp, ArrowDown, Loader2 } from "lucide-react";
 import { lazyRetry } from "@/lib/lazy-retry";
 import { getSkObservations } from "@/lib/observations.functions";
+import { isExcludedFromTemp } from "@/lib/shmu-stations";
 import { useT } from "@/i18n";
 
 const TemperatureMap = lazyRetry(() => import("@/components/TemperatureMap"));
@@ -31,7 +32,11 @@ export default function HomeTemperatureMap() {
   });
 
   const readings = data ?? [];
-  const sorted = useMemo(() => [...readings].sort((a, b) => b.temp - a.temp), [readings]);
+  const sorted = useMemo(
+    () =>
+      readings.filter((r) => !isExcludedFromTemp(r.name)).sort((a, b) => b.temp - a.temp),
+    [readings],
+  );
   const max = sorted[0];
   const min = sorted[sorted.length - 1];
 

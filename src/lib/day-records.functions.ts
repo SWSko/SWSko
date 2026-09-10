@@ -92,14 +92,14 @@ export const getDayRecords = createServerFn({ method: "GET" }).handler(
           .gte("measured_at", dayStart)
           .not("temp", "is", null)
           .order("temp", { ascending: false })
-          .limit(30),
+          .limit(2000),
         supabase
           .from("station_history")
           .select("station_name, temp, measured_at")
           .gte("measured_at", dayStart)
           .not("temp", "is", null)
           .order("temp", { ascending: true })
-          .limit(30),
+          .limit(2000),
       ]);
       for (const r of hiRows.data ?? []) {
         const name = r.station_name as string;
