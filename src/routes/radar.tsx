@@ -17,21 +17,23 @@ export const Route = createFileRoute("/radar")({
   head: () => ({
     meta: [
       { property: "og:url", content: "https://swsko.sk/radar" },
-      { title: "Radar zrážok — Severe Weather Slovakia" },
+      { title: "Radar zrážok nad Európou — Severe Weather Slovakia" },
       {
         name: "description",
-        content: "Živý radar zrážok a animácia pohybu búrok nad Slovenskom. Dáta SHMÚ.",
+        content:
+          "Živý radar zrážok nad celou Európou a animácia pohybu zrážkových pásov. Kompozit EUMETNET OPERA.",
       },
-      { property: "og:title", content: "Radar zrážok — SWS" },
+      { property: "og:title", content: "Radar zrážok nad Európou — SWS" },
       {
         property: "og:description",
-        content: "Živý radar zrážok nad Slovenskom.",
+        content: "Živý celoeurópsky radar zrážok z kompozitu OPERA.",
       },
       { property: "og:type", content: "website" },
       { name: "twitter:card", content: "summary_large_image" },
     ],
     links: [{ rel: "canonical", href: "https://swsko.sk/radar" }],
   }),
+
   component: RadarPage,
 });
 
