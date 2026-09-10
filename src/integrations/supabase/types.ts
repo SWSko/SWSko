@@ -635,6 +635,7 @@ export type Database = {
           legacy_data: Json | null
           legacy_password_hash: string | null
           notif_article: boolean
+          notif_countries: string[]
           notif_flash: boolean
           notif_forecast: boolean
           notif_report: boolean
@@ -662,6 +663,7 @@ export type Database = {
           legacy_data?: Json | null
           legacy_password_hash?: string | null
           notif_article?: boolean
+          notif_countries?: string[]
           notif_flash?: boolean
           notif_forecast?: boolean
           notif_report?: boolean
@@ -689,6 +691,7 @@ export type Database = {
           legacy_data?: Json | null
           legacy_password_hash?: string | null
           notif_article?: boolean
+          notif_countries?: string[]
           notif_flash?: boolean
           notif_forecast?: boolean
           notif_report?: boolean

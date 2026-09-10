@@ -1,0 +1,1 @@
+ALTER TABLE public.profiles ADD COLUMN IF NOT EXISTS notif_countries text[] NOT NULL DEFAULT '{SK}';

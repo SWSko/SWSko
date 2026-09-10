@@ -21,6 +21,7 @@ import { OKRESY, OKRES_NEIGHBORS } from "@/lib/okres-neighbors";
 import { CZ_DISTRICT_CENTERS } from "@/lib/cz-districts";
 import { AT_DISTRICT_CENTERS } from "@/lib/at-districts";
 import { useLanguage } from "@/i18n";
+import { useIsStaff } from "@/hooks/useIsStaff";
 import { LANG_NAMES, LANGS } from "@/i18n";
 
 type Country = "SK" | "CZ" | "AT";
@@ -70,6 +71,7 @@ export const Route = createFileRoute("/_authenticated/profil")({
 function ProfilePage() {
   const router = useRouter();
   const { t, lang, setLang } = useLanguage();
+  const { isStaff } = useIsStaff();
   const queryClient = useQueryClient();
   const fetchProfile = useServerFn(getProfile);
   const saveProfile = useServerFn(updateProfile);
@@ -103,6 +105,7 @@ function ProfilePage() {
   const [placeInput, setPlaceInput] = useState("");
   const [homeOkres, setHomeOkres] = useState("");
   const [homeCountry, setHomeCountry] = useState<Country>("SK");
+  const [notifCountries, setNotifCountries] = useState<Country[]>(["SK"]);
   const [placeCountry, setPlaceCountry] = useState<Country>("SK");
   const [notif, setNotif] = useState({
     notif_flash: true,
@@ -134,6 +137,9 @@ function ProfilePage() {
     setPlaces(profile.favorite_places ?? []);
     setHomeOkres(profile.home_okres ?? "");
     setHomeCountry((profile.home_country ?? "SK") as Country);
+    setNotifCountries(
+      ((profile.notif_countries?.length ? profile.notif_countries : ["SK"]) as Country[]),
+    );
     setNotif({
       notif_flash: profile.notif_flash,
       notif_forecast: profile.notif_forecast,
@@ -174,6 +180,7 @@ function ProfilePage() {
           favorite_places: places,
           home_okres: homeOkres || null,
           home_country: homeCountry,
+          ...(isStaff ? { notif_countries: notifCountries } : {}),
           ...notif,
           ...quiet,
         },
@@ -440,6 +447,32 @@ function ProfilePage() {
           </CardHeader>
           <CardContent className="space-y-4">
             <p className="text-sm text-muted-foreground">{t("profile.pushHint")}</p>
+            {isStaff && (
+              <div className="space-y-2 rounded-md border border-border bg-background/50 p-3">
+                <Label>{t("profile.notifCountriesTitle")}</Label>
+                <p className="text-xs text-muted-foreground">{t("profile.notifCountriesHint")}</p>
+                <div className="flex flex-wrap gap-4 pt-1">
+                  {COUNTRY_KEYS.map((c) => (
+                    <label key={c.value} className="flex items-center gap-2 text-sm text-foreground">
+                      <input
+                        type="checkbox"
+                        className="h-4 w-4 accent-accent"
+                        checked={notifCountries.includes(c.value)}
+                        onChange={(e) =>
+                          setNotifCountries((prev) => {
+                            const next = e.target.checked
+                              ? [...new Set([...prev, c.value])]
+                              : prev.filter((x) => x !== c.value);
+                            return next.length ? next : prev;
+                          })
+                        }
+                      />
+                      {t(c.key)}
+                    </label>
+                  ))}
+                </div>
+              </div>
+            )}
             {NOTIF_FIELDS.map((f) => (
               <div key={f.key} className="flex items-center justify-between gap-4">
                 <div>
