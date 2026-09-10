@@ -29,8 +29,19 @@ export async function fetchNowcast(center: DistrictCenter): Promise<Nowcast> {
     `https://api.open-meteo.com/v1/forecast?latitude=${center.lat}&longitude=${center.lon}` +
     `&minutely_15=precipitation&forecast_minutely_15=12&timezone=Europe%2FBratislava`;
 
-  const res = await fetch(url, { signal: AbortSignal.timeout(10_000) });
-  if (!res.ok) throw new Error(`Open-Meteo ${res.status}`);
+  // Open-Meteo občas vráti dočasnú 5xx chybu – skúsime to ešte dvakrát.
+  let res: Response | null = null;
+  for (let attempt = 0; attempt < 3; attempt += 1) {
+    try {
+      res = await fetch(url, { signal: AbortSignal.timeout(10_000) });
+      if (res.ok) break;
+      if (res.status < 500 && res.status !== 429) break;
+    } catch {
+      res = null;
+    }
+    if (attempt < 2) await new Promise((r) => setTimeout(r, 400 * (attempt + 1)));
+  }
+  if (!res?.ok) throw new Error(`Open-Meteo ${res?.status ?? "nedostupné"}`);
   const json = (await res.json()) as {
     minutely_15?: { time?: string[]; precipitation?: (number | null)[] };
   };
