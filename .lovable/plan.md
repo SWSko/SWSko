@@ -1,32 +1,45 @@
-# Čo by som doplnil, zmenil, opravil
+# Ranný automatický príspevok na Facebook
 
-Web má dnes: SK/CZ/AT počasie, radary (vrátane európskeho OPERA), blesky, hlásenia, diskusiu, deti, aerológiu, exporty, i18n, push. Nižšie návrhy zoradené podľa prínosu — **vyber si, ktoré body sa urobia**.
+## Čo vieme ráno vygenerovať z dát, ktoré už máme
 
-## 1. Drobné opravy a doladenie
-- 1a — Atribúcia mapových podkladov: európsky radar má `attributionControl={false}`, ale používame OSM + Esri dlaždice — doplniť viditeľnú atribúciu (licenčná povinnosť OSM).
-- 1b — `/radar-europa`: pri zlyhaní snímok zobraziť jednotný chybový stav s tlačidlom „Skúsiť znova“ namiesto len textu v lište.
-- 1c — Prejsť hlavné stránky na mobile (375 px) a opraviť prípadné odrezané tabuľky/prekrývanie.
-- 1d — OG obrázok pre `/radar-europa` a `/sk-a-okolie` (dnes chýba og:image, pri zdieľaní na FB nie je náhľad).
+Všetky údaje na to už na webe existujú, takže sa príspevok zostaví úplne sám — bez ručného zásahu.
 
-## 2. Rýchlosť a náklady
-- 2a — Kešovanie odpovedí `/api/public/radar/opera/frames` a národných radarov s ETag + stale-while-revalidate (už čiastočne je; overiť a zjednotiť).
-- 2b — Lazy načítanie ťažkých komponentov (Leaflet mapy, grafy) aj na úvodnej stránke — rýchlejšie prvé otvorenie na mobile.
-- 2c — Audit vyžiadaných dát pri načítaní úvodu: zlúčiť viacero serverových volaní do jedného (menej requestov = menej kreditov).
+### Možnosti obsahu (vyber, ktoré chceš)
 
-## 3. Nový obsah / funkcie
-- 3a — **Archív udalostí**: „Čo bolo dnes / tento týždeň“ — mapa a zoznam hlásení, búrok a extrémov za deň (hlásenia sa archivujú, len chýba verejný prehľad). Silné pre SEO aj zdieľanie. *(Pozn.: archív bol raz odstránený ako zbytočný — pridám len na vyžiadanie.)*
-- 3b — **Porovnanie staníc**: vybrať 2–3 stanice a vidieť ich 24 h grafy vedľa seba.
-- 3c — **Rekordy dňa aj pre CZ a AT** na ich úvodných stránkach (dnes len SK).
-- 3d — **Hodinová predpoveď v „Moje počasie“** pre domovský okres (dnes len aktuálny stav + link).
+1. **Ranný súhrn + predpoveď na dnes** (odporúčané ako hlavný príspevok)
+   - Obrázok: mapa Slovenska s dennými teplotami na dnes (štýl, aký už sťahuješ ručne).
+   - Text: nočné minimum z nameraných hodnôt, očakávané denné maximum, vietor, šanca na zrážky/búrky podľa modelov, 2–3 vety.
+   - Príklad: „Dobré ráno! V noci bolo najchladnejšie v Poprade (4,2 °C). Dnes sa oteplí na 26–30 °C, na západe popoludní hrozia búrky.“
 
-## 4. Admin a údržba
-- 4a — Prehľad zdravia automatiky v `/admin`: posledné behy pollerov (stanice, radary, blesky, facebook) s indikáciou zlyhania na jednom mieste (job_runs už existujú).
-- 4b — Rýchle skrytie/zmazanie hlásenia priamo z mapy (klik na hlásenie → admin akcia), bez chodenia do zoznamu.
+2. **Nočné minimá** (grafika už existuje — nočné minima sme mali, len sme ich vypli)
+   - Môže sa vrátiť ako súčasť ranného príspevku, nie samostatne.
 
-## Technické poznámky
-- Body 1a/1b/1d sú malé úpravy v `EuroRadarMap.tsx`, `src/routes/radar-europa.tsx` a `head()` metadátach.
-- 2c: spojiť napr. teploty+rekordy+moje počasie do jednej server fn.
-- 3a: číta `reports_archive` + `job_runs`, nová routa so sitemap záznamom.
-- 4a: read-only pohľad nad `job_runs` v existujúcom admin layoute.
+3. **Predpoveď búrok na dnes**
+   - Ak modely ukazujú zvýšenú šancu búrok, ráno vyjde samostatný krátky príspevok s mapou rizika.
+   - Ak je deň pokojný, príspevok sa preskočí (nechceme spamovať).
 
-**Postup:** označ body (napr. „1a, 1d, 4a“) a urobím presne tie.
+4. **Rekordy včerajšieho dňa**
+   - „Včera bolo najteplejšie v…, najsilnejší náraz vetra namerali v…, spadlo najviac zrážok v…“ — z údajov staníc.
+
+### Navrhované nastavenie
+
+- **Jeden ranný príspevok o 7:00** (Bratislava): ranný súhrn + predpoveď dňa (bod 1), voliteľne doplnený rekordami včerajška (bod 4) v texte.
+- **Búrkový príspevok len keď to dáva zmysel** (bod 3) — napr. o 7:30, len pri výraznom riziku.
+- Odkaz na web a hashtagy do prvého komentára, ako doteraz.
+- Funguje len pre Slovensko (CZ/AT zatiaľ na FB nechodí).
+- V adminovi pri Facebooku pribudne samostatný prepínač „Ranný príspevok“ a tlačidlo „Zverejniť teraz“ na vyskúšanie.
+- Ak zlyhá, zapíše sa do prehľadu úloh s dôvodom — rovnako ako pri hodinových príspevkoch.
+
+## Technická časť
+
+- Nový `src/lib/morning-facebook.server.ts` — zber dát: nočné minimá (`temp-window.server`), predpoveď modelov (`district-forecast`), rekordy včerajška (`station_daily_extremes` / `day-records`).
+- Obrázok: existujúci renderer teplotnej mapy (`country-map-image` / `forecast-image`), žiadna nová grafika.
+- Nový hook `src/routes/api/public/hooks/morning-facebook.ts` cez `runJob("morning-facebook", ...)`; pg_cron napr. `0 5 * * *` UTC (= 7:00 SEČ).
+- Admin: prepínač + manuálne spustenie v `src/routes/_authenticated/admin.facebook.tsx`.
+- Duplicitná ochrana: raz za deň, kontrola cez `job_runs` ako pri ostatných úlohách.
+
+## Otázky pred schválením
+
+1. Má to byť jeden príspevok (súhrn + predpoveď + rekordy včera), alebo radšej viac samostatných počas rána?
+2. O ktorú hodinu? (návrh 7:00)
+3. Zapracovať do textu aj aktuálnu textovú predpoveď od adminov, ak existuje čerstvá?
