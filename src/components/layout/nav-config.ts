@@ -31,7 +31,7 @@ export const MAP_LINKS: MapLink[] = [
 
 /** Mapy pre Česko a Rakúsko — radar je zároveň zrážková mapa. */
 export const CZ_MAP_LINKS: MapLink[] = [
-  { to: "/radar", labelKey: "map.radar", icon: Radar },
+  { to: "/cz/radar", labelKey: "map.radar", icon: Radar },
   { to: "/cz/zrazky", labelKey: "map.precip", icon: CloudRain },
   { to: "/cz/blesky", labelKey: "map.lightning", icon: Zap },
   { to: "/cz/vietor", labelKey: "map.wind", icon: Wind },
@@ -39,7 +39,7 @@ export const CZ_MAP_LINKS: MapLink[] = [
 ];
 
 export const AT_MAP_LINKS: MapLink[] = [
-  { to: "/radar", labelKey: "map.radar", icon: Radar },
+  { to: "/at/radar", labelKey: "map.radar", icon: Radar },
   { to: "/at/zrazky", labelKey: "map.precip", icon: CloudRain },
   { to: "/at/blesky", labelKey: "map.lightning", icon: Zap },
   { to: "/at/vietor", labelKey: "map.wind", icon: Wind },
@@ -88,6 +88,7 @@ export const NAV: NavEntry[] = [
     labelKey: "nav.weatherCZ",
     items: [
       { to: "/cz/pocasie", labelKey: "nav.temps", descKey: "nav.cz.temps.desc" },
+      { to: "/cz/radar", labelKey: "nav.cz.radar", descKey: "nav.cz.radar.desc" },
       { to: "/cz/zrazky", labelKey: "nav.cz.precip", descKey: "nav.cz.precip.desc" },
       { to: "/cz/blesky", labelKey: "nav.cz.lightning", descKey: "nav.cz.lightning.desc" },
       { to: "/cz/vietor", labelKey: "nav.cz.wind", descKey: "nav.cz.wind.desc" },
@@ -105,6 +106,7 @@ export const NAV: NavEntry[] = [
     labelKey: "nav.weatherAT",
     items: [
       { to: "/at/pocasie", labelKey: "nav.temps", descKey: "nav.at.temps.desc" },
+      { to: "/at/radar", labelKey: "nav.at.radar", descKey: "nav.at.radar.desc" },
       { to: "/at/zrazky", labelKey: "nav.at.precip", descKey: "nav.at.precip.desc" },
       { to: "/at/blesky", labelKey: "nav.at.lightning", descKey: "nav.at.lightning.desc" },
       { to: "/at/vietor", labelKey: "nav.at.wind", descKey: "nav.at.wind.desc" },
