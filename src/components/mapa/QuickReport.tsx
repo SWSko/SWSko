@@ -69,7 +69,7 @@ export default function QuickReport({
   };
 
   return (
-    <div className="pointer-events-none absolute inset-x-0 bottom-3 z-[600] flex flex-col items-center gap-2 px-3">
+    <div className="pointer-events-none absolute inset-x-0 bottom-3 z-[600] hidden flex-col items-center gap-2 px-3 sm:flex">
       {open ? (
         <div className="pointer-events-auto w-full max-w-sm rounded-2xl border border-border bg-background/95 p-3 shadow-xl backdrop-blur">
           <div className="mb-2 flex items-center justify-between">
