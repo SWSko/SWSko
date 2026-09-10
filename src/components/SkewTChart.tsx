@@ -297,7 +297,7 @@ export default function SkewTChart({
     ctx.restore();
 
     ctx.textAlign = "center";
-    for (let t = -80; t <= 40; t += 20) {
+    for (let t = -40; t <= 40; t += 10) {
       const x = xOf(t, P_BOT);
       if (x < box.x || x > box.x + box.w) continue;
       ctx.fillText(`${t}`, x, box.y + box.h + 15);
