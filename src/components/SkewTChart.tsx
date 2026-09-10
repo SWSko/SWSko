@@ -90,7 +90,7 @@ function drawBarb(
 /** Skew-T log-p diagram vertikálneho profilu atmosféry. */
 export default function SkewTChart({
   levels,
-  width = 760,
+  width = 1100,
   height = 700,
 }: {
   levels: SoundingLevel[];
@@ -110,7 +110,7 @@ export default function SkewTChart({
     ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
     ctx.clearRect(0, 0, width, height);
 
-    const box: Box = { x: 52, y: 18, w: width - 52 - 56, h: height - 18 - 34 };
+    const box: Box = { x: 36, y: 18, w: width - 36 - 40, h: height - 18 - 34 };
     const { xOf, yOf } = makeScales(box);
 
     ctx.fillStyle = "#0b1220";
@@ -305,7 +305,7 @@ export default function SkewTChart({
     ctx.fillText("teplota (°C)", box.x + box.w / 2, box.y + box.h + 30);
 
     // vetrové zástavky vpravo
-    const barbX = box.x + box.w + 26;
+    const barbX = box.x + box.w + 18;
     let lastY = Infinity;
     for (const l of levels) {
       if (l.dir == null || l.spd == null || l.p < P_TOP) continue;
