@@ -202,21 +202,30 @@ function latToMercY(lat: number): number {
   return Math.log(Math.tan(Math.PI / 4 + r / 2));
 }
 
-/** Vykreslí mriežku do priehľadného PNG v Web Mercator výreze `OPERA_VIEW_BOUNDS`. */
-export function renderOperaPng(grid: OperaGrid, width = 1400): Uint8Array {
+/**
+ * Vykreslí mriežku do priehľadného PNG vo výreze `OPERA_VIEW_BOUNDS`.
+ * `mode = "mercator"` pre Leaflet prekryv, `"equirect"` pre naše exportné grafiky.
+ */
+export function renderOperaPng(
+  grid: OperaGrid,
+  width = 1400,
+  mode: "mercator" | "equirect" = "mercator",
+): Uint8Array {
   const b = OPERA_VIEW_BOUNDS;
-  const yTop = latToMercY(b.north);
-  const yBottom = latToMercY(b.south);
+  const merc = mode === "mercator";
+  const yTop = merc ? latToMercY(b.north) : b.north;
+  const yBottom = merc ? latToMercY(b.south) : b.south;
   const lonSpan = b.east - b.west;
   const height = Math.max(
     1,
-    Math.round((width * (yTop - yBottom)) / ((lonSpan * Math.PI) / 180)),
+    Math.round((width * (yTop - yBottom)) / (merc ? (lonSpan * Math.PI) / 180 : lonSpan)),
   );
   const out = new Uint8Array(width * height * 4);
 
   for (let py = 0; py < height; py++) {
     const my = yTop - ((py + 0.5) / height) * (yTop - yBottom);
-    const lat = (2 * Math.atan(Math.exp(my)) - Math.PI / 2) * (180 / Math.PI);
+    const lat = merc ? (2 * Math.atan(Math.exp(my)) - Math.PI / 2) * (180 / Math.PI) : my;
+
     for (let px = 0; px < width; px++) {
       const lon = b.west + ((px + 0.5) / width) * lonSpan;
       const [x, y] = laeaForward(lat, lon);
