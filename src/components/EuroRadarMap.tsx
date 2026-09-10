@@ -55,7 +55,6 @@ function ViewWatcher({ onView }: { onView: (v: ViewBounds) => void }) {
 /** Celoeurópsky radar OPERA – animovaný prekryv na mape Európy. */
 export default function EuroRadarMap() {
   const t = useT();
-  const [geo, setGeo] = useState<FeatureCollection | null>(null);
   const [frames, setFrames] = useState<Frame[]>([]);
   const [index, setIndex] = useState(0);
   const [loading, setLoading] = useState(true);
@@ -63,18 +62,6 @@ export default function EuroRadarMap() {
   const [ready, setReady] = useState(0);
   const [view, setView] = useState<ViewBounds | undefined>(undefined);
 
-  useEffect(() => {
-    let cancel = false;
-    fetch("/data/europe-countries.geojson")
-      .then((r) => r.json())
-      .then((d: FeatureCollection) => {
-        if (!cancel) setGeo(d);
-      })
-      .catch(() => {});
-    return () => {
-      cancel = true;
-    };
-  }, []);
 
   const load = () => {
     setLoading(true);
