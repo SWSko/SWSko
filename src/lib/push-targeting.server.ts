@@ -58,7 +58,14 @@ export async function selectSubscribers(
   const userIds = [...new Set(subs.map((s) => s.user_id).filter(Boolean))] as string[];
   const prefs = new Map<
     string,
-    { enabled: boolean; okresy: string[]; allOkresy: boolean; quiet: boolean }
+    {
+      enabled: boolean;
+      okresy: string[];
+      allOkresy: boolean;
+      quiet: boolean;
+      countryAllowed: boolean;
+      hasAnyLocation: boolean;
+    }
   >();
   const hour = localHour();
   const severe = options?.severe === true;
@@ -67,7 +74,7 @@ export async function selectSubscribers(
     const { data: profiles } = await supabaseAdmin
       .from("profiles")
       .select(
-        "id, favorite_places, home_okres, home_country, notif_flash, notif_forecast, notif_article, notif_storm, notif_report, notif_storm_all, notif_wind, quiet_hours_enabled, quiet_from, quiet_to, quiet_allow_severe",
+        "id, favorite_places, home_okres, home_country, notif_countries, notif_flash, notif_forecast, notif_article, notif_storm, notif_report, notif_storm_all, notif_wind, quiet_hours_enabled, quiet_from, quiet_to, quiet_allow_severe",
       )
       .in("id", userIds);
     for (const p of profiles ?? []) {
@@ -84,7 +91,21 @@ export async function selectSubscribers(
         homeCountry === eventCountry && typeof row["home_okres"] === "string"
           ? (row["home_okres"] as string)
           : "";
+      const allPlaces = Array.isArray(row["favorite_places"])
+        ? (row["favorite_places"] as { okres?: string; country?: string }[])
+        : [];
+      const rawCountries = Array.isArray(row["notif_countries"])
+        ? (row["notif_countries"] as unknown[]).filter(
+            (c): c is string => c === "SK" || c === "CZ" || c === "AT",
+          )
+        : [];
+      // Krajiny upozornení volí len personál; bežný používateľ dostáva len
+      // upozornenia z krajiny, ktorú má nastavenú ako domovskú.
+      const allowedCountries = rawCountries.length ? rawCountries : [homeCountry];
       prefs.set(p.id, {
+        countryAllowed: allowedCountries.includes(eventCountry),
+        hasAnyLocation:
+          allPlaces.length > 0 || (typeof row["home_okres"] === "string" && !!row["home_okres"]),
         enabled: row[PREF_COLUMN[kind]] !== false,
         allOkresy: row["notif_storm_all"] === true,
         quiet:
@@ -110,13 +131,16 @@ export async function selectSubscribers(
       const pref = prefs.get(s.user_id);
       if (!pref) return true;
       if (!pref.enabled) return false;
+      // upozornenia len z krajín, ktoré má používateľ zvolené
+      if (!pref.countryAllowed) return false;
       // tiché hodiny: v nastavenom okne push nechodí (okrem najzávažnejších, ak je to povolené)
       if (pref.quiet) return false;
-      if (
-        (kind === "storm" || kind === "report" || kind === "wind") &&
-        pref.okresy.length > 0 &&
-        target
-      ) {
+      if ((kind === "storm" || kind === "report" || kind === "wind") && target) {
+        if (pref.okresy.length === 0) {
+          // Má nastavené miesta, ale v inej krajine → nič mu z tejto krajiny nechodí.
+          if (pref.hasAnyLocation) return kind === "storm" && pref.allOkresy;
+          return true;
+        }
         // "Búrky z celého Slovenska" obchádza okresový filter, ale len pre búrky
         if (kind === "storm" && pref.allOkresy && options?.ignoreAllOkresy !== true) return true;
         return pref.okresy.includes(target);

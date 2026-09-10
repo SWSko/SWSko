@@ -57,6 +57,9 @@ export const getProfile = createServerFn({ method: "GET" })
         .map((r) => r.data);
       const rawStations = Array.isArray(row["favorite_stations"]) ? row["favorite_stations"] : [];
       row["favorite_stations"] = rawStations.filter((s) => typeof s === "string");
+      const rawCountries = Array.isArray(row["notif_countries"]) ? row["notif_countries"] : [];
+      const cleaned = rawCountries.filter((c) => c === "SK" || c === "CZ" || c === "AT");
+      row["notif_countries"] = cleaned.length ? cleaned : ["SK"];
     }
     return profileSchema.parse(
       data ?? {
