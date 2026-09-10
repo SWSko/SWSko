@@ -1,6 +1,6 @@
 import { useEffect, useMemo, useState } from "react";
-import { MapContainer, GeoJSON, ImageOverlay } from "react-leaflet";
-import type L from "leaflet";
+import { MapContainer, GeoJSON, ImageOverlay, useMap } from "react-leaflet";
+import L from "leaflet";
 import "leaflet/dist/leaflet.css";
 import type { FeatureCollection } from "geojson";
 import { Loader2, RefreshCw, Radar as RadarIcon } from "lucide-react";
@@ -17,6 +17,19 @@ const RADAR_BOUNDS: L.LatLngBoundsExpression = [
 ];
 
 const imgUrl = (file: string) => `/api/public/radar/opera/image?f=${encodeURIComponent(file)}`;
+
+/** Počiatočný pohľad: celý európsky výrez, ďalej sa dá voľne približovať. */
+function FitEurope() {
+  const map = useMap();
+  useEffect(() => {
+    const bounds = L.latLngBounds([36, -13], [69, 34]);
+    map.fitBounds(bounds, { padding: [4, 4] });
+    map.setMaxBounds(L.latLngBounds(RADAR_BOUNDS).pad(0.1));
+  }, [map]);
+  return null;
+}
+
+
 
 /** Celoeurópsky radar OPERA – animovaný prekryv na mape Európy. */
 export default function EuroRadarMap() {
