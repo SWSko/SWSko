@@ -33,6 +33,9 @@ export const sk = {
   "profile.removePlace": "Odstrániť {name}",
   "profile.favoriteCountry": "Krajina",
   "profile.placePlaceholder": "Zadaj mesto alebo obec…",
+  "profile.notifCountriesTitle": "Krajiny upozornení (len pre adminov)",
+  "profile.notifCountriesHint":
+    "Vyber, z ktorých krajín ti majú chodiť upozornenia. Bežným používateľom chodia len z krajiny bydliska.",
   "profile.pushTitle": "Push upozornenia do telefónu",
   "profile.pushHint":
     "Vyber si, ktoré udalosti ti majú prísť priamo ako push notifikáciu do telefónu/na plochu. Do zvončeka na stránke sa pridávajú všetky upozornenia automaticky, tu si nastavíš, čo ti bude vibrovať v mobile.",
@@ -126,6 +129,9 @@ export const en: Partial<Record<keyof typeof sk, string>> = {
   "profile.removePlace": "Remove {name}",
   "profile.favoriteCountry": "Country",
   "profile.placePlaceholder": "Enter a town or village…",
+  "profile.notifCountriesTitle": "Alert countries (admins only)",
+  "profile.notifCountriesHint":
+    "Choose which countries you want alerts from. Regular users only get alerts from their home country.",
   "profile.pushTitle": "Push notifications to your phone",
   "profile.pushHint":
     "Choose which events should be sent as a push notification straight to your phone/desktop. All alerts are added automatically to the bell on the site — here you set what will vibrate on your phone.",
@@ -218,6 +224,9 @@ export const de: Partial<Record<keyof typeof sk, string>> = {
   "profile.removePlace": "{name} entfernen",
   "profile.favoriteCountry": "Land",
   "profile.placePlaceholder": "Stadt oder Gemeinde eingeben…",
+  "profile.notifCountriesTitle": "Länder für Benachrichtigungen (nur Admins)",
+  "profile.notifCountriesHint":
+    "Wähle, aus welchen Ländern du Benachrichtigungen erhalten willst. Normale Nutzer erhalten nur Meldungen aus ihrem Heimatland.",
   "profile.pushTitle": "Push-Benachrichtigungen aufs Handy",
   "profile.pushHint":
     "Wähle, welche Ereignisse direkt als Push-Benachrichtigung auf dein Handy/deinen Desktop kommen sollen. Zur Glocke auf der Seite werden alle Benachrichtigungen automatisch hinzugefügt, hier legst du fest, was auf deinem Handy vibriert.",
