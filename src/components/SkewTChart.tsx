@@ -4,8 +4,8 @@ import { dewpointFromMixr, dryAdiabat, moistAdiabatStep, parcelStats } from "@/l
 
 const P_BOT = 1050;
 const P_TOP = 100;
-const T_MIN = -80;
-const T_MAX = 45;
+const T_MIN = -40;
+const T_MAX = 40;
 const SKEW = 95; // o koľko °C sa posunie izoterma medzi spodkom a vrchom
 
 type Box = { x: number; y: number; w: number; h: number };
