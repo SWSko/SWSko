@@ -90,7 +90,19 @@ async function drawTileBasemap(
           `/api/public/tiles/basemap?l=${layer}&z=${z}&x=${wrapped}&y=${ty}`,
           environment,
         ).then((img) => {
-          if (img) ctx.drawImage(img, dx, dy, tilePx + 1, tilePx + 1);
+          if (!img) return;
+          // Podklad OSM vykresľujeme tmavým filtrom, rovnako ako v živej mape.
+          if (layer === "base") {
+            try {
+              ctx.filter = "invert(1) hue-rotate(180deg) brightness(0.95) contrast(0.9) saturate(0.5)";
+              ctx.drawImage(img, dx, dy, tilePx + 1, tilePx + 1);
+              ctx.filter = "none";
+              return;
+            } catch {
+              ctx.filter = "none";
+            }
+          }
+          ctx.drawImage(img, dx, dy, tilePx + 1, tilePx + 1);
         }),
       );
     }

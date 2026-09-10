@@ -147,8 +147,9 @@ export default function EuroRadarMap() {
           <FitEurope />
           <ViewWatcher onView={setView} />
           <TileLayer
-            url="https://services.arcgisonline.com/ArcGIS/rest/services/Canvas/World_Dark_Gray_Base/MapServer/tile/{z}/{y}/{x}"
-            attribution="&copy; Esri, HERE, Garmin, &copy; OpenStreetMap contributors"
+            url="https://tile.openstreetmap.org/{z}/{x}/{y}.png"
+            attribution="&copy; OpenStreetMap contributors"
+            className="osm-dark-tiles"
             zIndex={100}
           />
 
@@ -163,9 +164,10 @@ export default function EuroRadarMap() {
             />
           ))}
 
-          {/* Presné hranice štátov a názvy miest priamo z Esri – bez hranatého GeoJSON obrysu. */}
+          {/* Ostré hranice štátov a názvy miest nad radarom – priehľadná Esri referenčná vrstva. */}
           <TileLayer
             url="https://services.arcgisonline.com/ArcGIS/rest/services/Reference/World_Boundaries_and_Places/MapServer/tile/{z}/{y}/{x}"
+            attribution="Esri, HERE, Garmin"
             zIndex={650}
           />
         </MapContainer>

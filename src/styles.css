@@ -582,3 +582,8 @@ img.sws-cloud-layer {
 .radar-overlay-vivid {
   filter: saturate(1.35) contrast(1.2) brightness(1.05);
 }
+
+/* OSM podklad európskeho radaru — tmavý režim cez CSS filter. */
+.osm-dark-tiles {
+  filter: invert(1) hue-rotate(180deg) brightness(0.95) contrast(0.9) saturate(0.5);
+}
