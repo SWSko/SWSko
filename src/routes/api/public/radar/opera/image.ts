@@ -17,6 +17,7 @@ export const Route = createFileRoute("/api/public/radar/opera/image")({
       GET: async ({ request }) => {
         const url = new URL(request.url);
         const param = url.searchParams.get("f") ?? "";
+        const mode = url.searchParams.get("p") === "eq" ? "equirect" : "mercator";
         const explicit = FILE_RE.test(param);
         try {
           const { cachedBinary } = await import("@/lib/binary-cache.server");
@@ -31,15 +32,16 @@ export const Route = createFileRoute("/api/public/radar/opera/image")({
           }
 
           const { value, meta } = await cachedBinary(
-            `opera-radar-png:${file}`,
+            `opera-radar-png:${mode}:${file}`,
             60 * 60 * 1000,
             async () => {
               const grid = await fetchOperaGrid(file, 1);
-              return { value: renderOperaPng(grid, 1400), meta: { time: grid.time } };
+              return { value: renderOperaPng(grid, 1400, mode), meta: { time: grid.time } };
             },
           );
 
-          const etag = `W/"${file}"`;
+          const etag = `W/"${mode}:${file}"`;
+
           if (request.headers.get("if-none-match") === etag) {
             return new Response(null, { status: 304, headers: { etag } });
           }
