@@ -252,7 +252,7 @@ export default function ReportsMap({
 
           zoom={7}
           style={{ height: "100%", width: "100%", background: "var(--map-surface)" }}
-          zoomControl={true}
+          zoomControl={!isMobile}
           attributionControl={false}
           dragging={true}
           scrollWheelZoom={true}
