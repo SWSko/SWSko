@@ -11,7 +11,7 @@ import { useT } from "@/i18n";
 
 type Frame = { file: string; time: string };
 
-const RADAR_BOUNDS: L.LatLngBoundsExpression = [
+const RADAR_BOUNDS: [[number, number], [number, number]] = [
   [OPERA_VIEW_BOUNDS.south, OPERA_VIEW_BOUNDS.west],
   [OPERA_VIEW_BOUNDS.north, OPERA_VIEW_BOUNDS.east],
 ];
@@ -136,6 +136,7 @@ export default function EuroRadarMap() {
           attributionControl={false}
           scrollWheelZoom
         >
+          <FitEurope />
           {geo ? (
             <GeoJSON
               data={geo}
