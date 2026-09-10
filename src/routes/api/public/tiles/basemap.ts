@@ -1,8 +1,8 @@
 import { createFileRoute } from "@tanstack/react-router";
 
 const SOURCES: Record<string, string> = {
-  base: "https://services.arcgisonline.com/ArcGIS/rest/services/Canvas/World_Dark_Gray_Base/MapServer/tile",
-  ref: "https://services.arcgisonline.com/ArcGIS/rest/services/Reference/World_Boundaries_and_Places/MapServer/tile",
+  base: "https://basemaps.cartocdn.com/dark_all",
+  ref: "https://basemaps.cartocdn.com/dark_only_labels",
 };
 
 /** Priehľadné 1×1 PNG – fallback pri nedostupnej dlaždici. */
