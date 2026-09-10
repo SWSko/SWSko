@@ -110,7 +110,7 @@ export default function SkewTChart({
     ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
     ctx.clearRect(0, 0, width, height);
 
-    const box: Box = { x: 52, y: 18, w: width - 52 - 56, h: height - 18 - 34 };
+    const box: Box = { x: 40, y: 18, w: width - 40 - 44, h: height - 18 - 34 };
     const { xOf, yOf } = makeScales(box);
 
     ctx.fillStyle = "#0b1220";
