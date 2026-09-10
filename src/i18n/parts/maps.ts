@@ -236,9 +236,14 @@ export const sk = {
   "map.quick.reportButton": "Nahlásiť počasie",
 
   // Map pages
-  "map.page.radar.title": "Radar zrážok nad Európou",
-  "map.page.radar.intro": "Živá animácia zrážok nad celou Európou · dáta",
-  "map.page.radar.note": "Radarová animácia zobrazuje pohyb zrážkových pásov nad Európou. Zdrojom je celoeurópsky kompozit EUMETNET OPERA (MeteoGate, 5-minútový krok, licencia CC BY 4.0). Dáta majú orientačný charakter.",
+  "map.page.radar.title": "Radar zrážok",
+  "map.page.radar.intro": "Živá animácia zrážok nad Slovenskom · dáta",
+  "map.page.radar.note": "Radarová animácia zobrazuje pohyb zrážkových pásov nad Slovenskom. Zdrojom je radarová mozaika SHMÚ (opendata, 5-minútový krok). Dáta majú orientačný charakter.",
+  "map.page.euroRadar.title": "Radar Európa",
+  "map.page.euroRadar.intro": "Živá animácia zrážok nad celou Európou · dáta",
+  "map.page.euroRadar.note": "Celoeurópsky radarový kompozit EUMETNET OPERA (MeteoGate, 5-minútový krok, licencia CC BY 4.0). Dáta majú orientačný charakter.",
+  "nav.euroRadar": "Radar Európa",
+  "nav.euroRadar.desc": "Zrážky nad celou Európou z kompozitu OPERA",
   "map.page.radar.widgetLink": "Widget na celú obrazovku",
   "map.page.radar.widgetDesc": "radar bez menu, vhodný na telefón či tablet v aute alebo na vloženie do iného webu. Voliteľne {anim} (animácia), {ui} (čistý obraz), {dark} (tmavý podklad).",
   "map.page.precip.title": "Mapa zrážok",
@@ -296,9 +301,14 @@ export const sk = {
 } as const;
 
 export const en: Partial<Record<keyof typeof sk, string>> = {
-  "map.page.radar.title": "Rain Radar over Europe",
-  "map.page.radar.intro": "Live precipitation animation over all of Europe · data",
-  "map.page.radar.note": "Radar animation shows the movement of precipitation bands over Europe. The source is the EUMETNET OPERA composite (MeteoGate, 5-minute step, CC BY 4.0). Data are for guidance only.",
+  "map.page.radar.title": "Rain Radar",
+  "map.page.radar.intro": "Live precipitation animation over Slovakia · data",
+  "map.page.radar.note": "Radar animation shows the movement of precipitation bands over Slovakia. The source is the SHMÚ radar mosaic (opendata, 5-minute step). Data are for guidance only.",
+  "map.page.euroRadar.title": "Europe Radar",
+  "map.page.euroRadar.intro": "Live precipitation animation over all of Europe · data",
+  "map.page.euroRadar.note": "Pan-European EUMETNET OPERA radar composite (MeteoGate, 5-minute step, CC BY 4.0). Data are for guidance only.",
+  "nav.euroRadar": "Europe Radar",
+  "nav.euroRadar.desc": "Precipitation over all of Europe from the OPERA composite",
   "map.page.radar.widgetLink": "Full screen widget",
   "map.page.radar.widgetDesc": "radar without menu, suitable for phone or tablet in a car or for embedding in another website. Optionally {anim} (animation), {ui} (clean image), {dark} (dark background).",
   "map.page.precip.title": "Precipitation Map",
@@ -590,9 +600,14 @@ export const en: Partial<Record<keyof typeof sk, string>> = {
 };
 
 export const de: Partial<Record<keyof typeof sk, string>> = {
-  "map.page.radar.title": "Regenradar über Europa",
-  "map.page.radar.intro": "Live-Niederschlagsanimation über ganz Europa · Daten",
-  "map.page.radar.note": "Die Radaranimation zeigt die Bewegung von Niederschlagsbändern über Europa. Quelle ist das EUMETNET-OPERA-Komposit (MeteoGate, 5-Minuten-Schritt, CC BY 4.0). Die Daten dienen nur zur Orientierung.",
+  "map.page.radar.title": "Regenradar",
+  "map.page.radar.intro": "Live-Niederschlagsanimation über der Slowakei · Daten",
+  "map.page.radar.note": "Die Radaranimation zeigt die Bewegung von Niederschlagsbändern über der Slowakei. Quelle ist das SHMÚ-Radarmosaik (Opendata, 5-Minuten-Schritt). Die Daten dienen nur zur Orientierung.",
+  "map.page.euroRadar.title": "Europa-Radar",
+  "map.page.euroRadar.intro": "Live-Niederschlagsanimation über ganz Europa · Daten",
+  "map.page.euroRadar.note": "Europaweites EUMETNET-OPERA-Radarkomposit (MeteoGate, 5-Minuten-Schritt, CC BY 4.0). Die Daten dienen nur zur Orientierung.",
+  "nav.euroRadar": "Europa-Radar",
+  "nav.euroRadar.desc": "Niederschlag über ganz Europa aus dem OPERA-Komposit",
   "map.page.radar.widgetLink": "Vollbild-Widget",
   "map.page.radar.widgetDesc": "Radar ohne Menü, geeignet für Handy oder Tablet im Auto oder zum Einbetten in eine andere Website. Optional {anim} (Animation), {ui} (sauberes Bild), {dark} (dunkler Hintergrund).",
   "map.page.precip.title": "Niederschlagskarte",
