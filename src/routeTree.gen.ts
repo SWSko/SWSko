@@ -74,7 +74,6 @@ import { Route as ApiPublicVersionRouteImport } from './routes/api/public/versio
 import { Route as ApiPublicMigrateUsersRouteImport } from './routes/api/public/migrate-users'
 import { Route as ApiPublicLegacyLoginRouteImport } from './routes/api/public/legacy-login'
 import { Route as AuthenticatedAdminVietorRouteImport } from './routes/_authenticated/admin.vietor'
-import { Route as AuthenticatedAdminVertikalnyRezRouteImport } from './routes/_authenticated/admin.vertikalny-rez'
 import { Route as AuthenticatedAdminTvorbaPredpovedeRouteImport } from './routes/_authenticated/admin.tvorba-predpovede'
 import { Route as AuthenticatedAdminStatistikyRouteImport } from './routes/_authenticated/admin.statistiky'
 import { Route as AuthenticatedAdminRadarTuningRouteImport } from './routes/_authenticated/admin.radar-tuning'
@@ -444,12 +443,6 @@ const AuthenticatedAdminVietorRoute =
     path: '/vietor',
     getParentRoute: () => AuthenticatedAdminRoute,
   } as any)
-const AuthenticatedAdminVertikalnyRezRoute =
-  AuthenticatedAdminVertikalnyRezRouteImport.update({
-    id: '/vertikalny-rez',
-    path: '/vertikalny-rez',
-    getParentRoute: () => AuthenticatedAdminRoute,
-  } as any)
 const AuthenticatedAdminTvorbaPredpovedeRoute =
   AuthenticatedAdminTvorbaPredpovedeRouteImport.update({
     id: '/tvorba-predpovede',
@@ -764,7 +757,6 @@ export interface FileRoutesByFullPath {
   '/admin/radar-tuning': typeof AuthenticatedAdminRadarTuningRoute
   '/admin/statistiky': typeof AuthenticatedAdminStatistikyRoute
   '/admin/tvorba-predpovede': typeof AuthenticatedAdminTvorbaPredpovedeRoute
-  '/admin/vertikalny-rez': typeof AuthenticatedAdminVertikalnyRezRoute
   '/admin/vietor': typeof AuthenticatedAdminVietorRoute
   '/api/public/legacy-login': typeof ApiPublicLegacyLoginRoute
   '/api/public/migrate-users': typeof ApiPublicMigrateUsersRoute
@@ -868,7 +860,6 @@ export interface FileRoutesByTo {
   '/admin/radar-tuning': typeof AuthenticatedAdminRadarTuningRoute
   '/admin/statistiky': typeof AuthenticatedAdminStatistikyRoute
   '/admin/tvorba-predpovede': typeof AuthenticatedAdminTvorbaPredpovedeRoute
-  '/admin/vertikalny-rez': typeof AuthenticatedAdminVertikalnyRezRoute
   '/admin/vietor': typeof AuthenticatedAdminVietorRoute
   '/api/public/legacy-login': typeof ApiPublicLegacyLoginRoute
   '/api/public/migrate-users': typeof ApiPublicMigrateUsersRoute
@@ -980,7 +971,6 @@ export interface FileRoutesById {
   '/_authenticated/admin/radar-tuning': typeof AuthenticatedAdminRadarTuningRoute
   '/_authenticated/admin/statistiky': typeof AuthenticatedAdminStatistikyRoute
   '/_authenticated/admin/tvorba-predpovede': typeof AuthenticatedAdminTvorbaPredpovedeRoute
-  '/_authenticated/admin/vertikalny-rez': typeof AuthenticatedAdminVertikalnyRezRoute
   '/_authenticated/admin/vietor': typeof AuthenticatedAdminVietorRoute
   '/api/public/legacy-login': typeof ApiPublicLegacyLoginRoute
   '/api/public/migrate-users': typeof ApiPublicMigrateUsersRoute
@@ -1092,7 +1082,6 @@ export interface FileRouteTypes {
     | '/admin/radar-tuning'
     | '/admin/statistiky'
     | '/admin/tvorba-predpovede'
-    | '/admin/vertikalny-rez'
     | '/admin/vietor'
     | '/api/public/legacy-login'
     | '/api/public/migrate-users'
@@ -1196,7 +1185,6 @@ export interface FileRouteTypes {
     | '/admin/radar-tuning'
     | '/admin/statistiky'
     | '/admin/tvorba-predpovede'
-    | '/admin/vertikalny-rez'
     | '/admin/vietor'
     | '/api/public/legacy-login'
     | '/api/public/migrate-users'
@@ -1307,7 +1295,6 @@ export interface FileRouteTypes {
     | '/_authenticated/admin/radar-tuning'
     | '/_authenticated/admin/statistiky'
     | '/_authenticated/admin/tvorba-predpovede'
-    | '/_authenticated/admin/vertikalny-rez'
     | '/_authenticated/admin/vietor'
     | '/api/public/legacy-login'
     | '/api/public/migrate-users'
@@ -1890,13 +1877,6 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AuthenticatedAdminVietorRouteImport
       parentRoute: typeof AuthenticatedAdminRoute
     }
-    '/_authenticated/admin/vertikalny-rez': {
-      id: '/_authenticated/admin/vertikalny-rez'
-      path: '/vertikalny-rez'
-      fullPath: '/admin/vertikalny-rez'
-      preLoaderRoute: typeof AuthenticatedAdminVertikalnyRezRouteImport
-      parentRoute: typeof AuthenticatedAdminRoute
-    }
     '/_authenticated/admin/tvorba-predpovede': {
       id: '/_authenticated/admin/tvorba-predpovede'
       path: '/tvorba-predpovede'
@@ -2209,7 +2189,6 @@ interface AuthenticatedAdminRouteChildren {
   AuthenticatedAdminRadarTuningRoute: typeof AuthenticatedAdminRadarTuningRoute
   AuthenticatedAdminStatistikyRoute: typeof AuthenticatedAdminStatistikyRoute
   AuthenticatedAdminTvorbaPredpovedeRoute: typeof AuthenticatedAdminTvorbaPredpovedeRoute
-  AuthenticatedAdminVertikalnyRezRoute: typeof AuthenticatedAdminVertikalnyRezRoute
   AuthenticatedAdminVietorRoute: typeof AuthenticatedAdminVietorRoute
   AuthenticatedAdminIndexRoute: typeof AuthenticatedAdminIndexRoute
   AuthenticatedAdminArticlesSlugRoute: typeof AuthenticatedAdminArticlesSlugRoute
@@ -2229,7 +2208,6 @@ const AuthenticatedAdminRouteChildren: AuthenticatedAdminRouteChildren = {
   AuthenticatedAdminStatistikyRoute: AuthenticatedAdminStatistikyRoute,
   AuthenticatedAdminTvorbaPredpovedeRoute:
     AuthenticatedAdminTvorbaPredpovedeRoute,
-  AuthenticatedAdminVertikalnyRezRoute: AuthenticatedAdminVertikalnyRezRoute,
   AuthenticatedAdminVietorRoute: AuthenticatedAdminVietorRoute,
   AuthenticatedAdminIndexRoute: AuthenticatedAdminIndexRoute,
   AuthenticatedAdminArticlesSlugRoute: AuthenticatedAdminArticlesSlugRoute,
