@@ -72,7 +72,7 @@ export default function SiteHeader() {
         </div>
 
         <div className="flex shrink-0 items-center justify-end gap-1">
-          <div className="hidden shrink-0 items-center gap-1 lg:flex">
+          <div className="hidden shrink-0 items-center gap-1 sm:flex">
             <Link
               to="/hladanie"
               search={{ q: "" }}
@@ -125,7 +125,7 @@ export default function SiteHeader() {
             )}
           </div>
 
-          <div className="flex items-center gap-1 lg:hidden">
+          <div className="flex items-center gap-1 sm:hidden">
             <Link
               to="/hladanie"
               search={{ q: "" }}
@@ -138,14 +138,6 @@ export default function SiteHeader() {
             <ThemeToggle />
             <LanguageSwitcher />
             <ForceRefreshButton />
-            <button
-              type="button"
-              aria-label={t("common.menu")}
-              onClick={() => setOpen((v) => !v)}
-              className="inline-flex h-9 w-9 items-center justify-center rounded-md border border-border text-muted-foreground hover:text-foreground"
-            >
-              <Menu className="h-5 w-5" />
-            </button>
           </div>
         </div>
       </div>
@@ -154,9 +146,16 @@ export default function SiteHeader() {
       {!onMapPage && <MapBar />}
 
       {open && (
-        <nav className="fixed inset-x-0 bottom-0 top-16 z-[2000] overflow-y-auto border-t border-border/60 bg-background lg:hidden">
-          <div className="mx-auto flex min-h-full w-full max-w-7xl flex-col gap-1 bg-background px-4 py-3">
-            <Link to="/" onClick={() => setOpen(false)} className="flex items-center gap-2 py-2">
+        <>
+          <button
+            type="button"
+            aria-label={t("common.menu")}
+            onClick={() => setOpen(false)}
+            className="fixed inset-0 top-16 z-[1990] hidden bg-background/60 backdrop-blur-sm sm:block"
+          />
+          <nav className="fixed inset-x-0 bottom-0 top-16 z-[2000] overflow-y-auto border-t border-border/60 bg-background sm:inset-x-auto sm:left-0 sm:w-[340px] sm:border-r sm:border-t-0 sm:shadow-2xl">
+            <div className="mx-auto flex min-h-full w-full max-w-7xl flex-col gap-1 bg-background px-4 py-3">
+              <Link to="/" onClick={() => setOpen(false)} className="flex items-center gap-2 py-2">
               <img src={logoAsset.url} alt="Severe Weather Slovakia" className="h-12 w-auto shrink-0" />
               <span className="text-sm font-bold tracking-tight">Severe Weather Slovakia</span>
             </Link>
