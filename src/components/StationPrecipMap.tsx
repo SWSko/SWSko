@@ -1,0 +1,217 @@
+import { useCallback, useEffect, useMemo, useState } from "react";
+import { MapContainer, GeoJSON, Marker, Popup, useMap } from "react-leaflet";
+import L from "leaflet";
+import "leaflet/dist/leaflet.css";
+import type { FeatureCollection } from "geojson";
+import { useServerFn } from "@tanstack/react-start";
+import { CloudRain, Loader2, RefreshCw } from "lucide-react";
+import { DISTRICT_BASE_STYLE } from "@/lib/geo-utils";
+import { SHMU_STATIONS } from "@/lib/shmu-stations";
+import { getStationPrecipSums, type StationPrecipSum } from "@/lib/station-precip.functions";
+import { useT } from "@/i18n";
+
+type Hours = 1 | 6 | 24;
+
+/** Farba bodu podľa úhrnu zrážok [mm]. */
+function mmColor(mm: number): string {
+  if (mm <= 0) return "#64748b";
+  if (mm <= 1) return "#7dd3fc";
+  if (mm <= 5) return "#38bdf8";
+  if (mm <= 15) return "#facc15";
+  if (mm <= 30) return "#fb923c";
+  return "#ef4444";
+}
+
+function FitToBounds({ data }: { data: FeatureCollection }) {
+  const map = useMap();
+  useEffect(() => {
+    const bounds = L.geoJSON(data).getBounds();
+    map.fitBounds(bounds, { padding: [8, 8] });
+    map.setMaxBounds(bounds.pad(0.08));
+  }, [data, map]);
+  return null;
+}
+
+function fmtMm(mm: number): string {
+  return mm >= 10 ? String(Math.round(mm)) : mm.toFixed(1).replace(".", ",");
+}
+
+/** Mapa nameraných zrážok zo staníc SHMÚ (úhrn v mm za 1/6/24 h). */
+export default function StationPrecipMap() {
+  const t = useT();
+  const fetchSums = useServerFn(getStationPrecipSums);
+  const [geo, setGeo] = useState<FeatureCollection | null>(null);
+  const [hours, setHours] = useState<Hours>(24);
+  const [sums, setSums] = useState<Map<string, StationPrecipSum>>(new Map());
+  const [loading, setLoading] = useState(true);
+  const [failed, setFailed] = useState(false);
+
+  useEffect(() => {
+    let cancel = false;
+    fetch("/data/sk-districts.geojson")
+      .then((r) => r.json())
+      .then((d: FeatureCollection) => {
+        if (!cancel) setGeo(d);
+      })
+      .catch(() => {});
+    return () => {
+      cancel = true;
+    };
+  }, []);
+
+  const load = useCallback(() => {
+    setLoading(true);
+    fetchSums({ data: { hours } })
+      .then((rows) => {
+        setFailed(false);
+        setSums(new Map(rows.map((r) => [r.stationId, r])));
+      })
+      .catch(() => setFailed(true))
+      .finally(() => setLoading(false));
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [hours]);
+
+  useEffect(() => {
+    load();
+    const timer = window.setInterval(load, 10 * 60 * 1000);
+    return () => window.clearInterval(timer);
+  }, [load]);
+
+  const periodText = t(`map.stprecip.hours.${hours}` as "map.stprecip.hours.24");
+
+  const stations = useMemo(
+    () =>
+      SHMU_STATIONS.map((s) => {
+        const sum = sums.get(`shmu-${s.id}`);
+        return { ...s, mm: sum?.mm ?? 0, lastAt: sum?.lastAt ?? null };
+      }),
+    [sums],
+  );
+
+  const wettest = useMemo(
+    () => stations.reduce((best, s) => (s.mm > (best?.mm ?? 0) ? s : best), stations[0]),
+    [stations],
+  );
+
+  return (
+    <>
+      <div className="mb-2 flex flex-wrap items-center gap-2 text-xs">
+        {([1, 6, 24] as const).map((h) => (
+          <button
+            key={h}
+            type="button"
+            onClick={() => setHours(h)}
+            className={`rounded-lg border px-3 py-1.5 font-medium ${
+              hours === h
+                ? "border-sky-400/60 bg-sky-400/15 text-sky-300"
+                : "border-border/70 bg-card/60 text-muted-foreground hover:text-foreground"
+            }`}
+          >
+            {t(`map.stprecip.period.${h}` as "map.stprecip.period.24")}
+          </button>
+        ))}
+        <span className="inline-flex items-center gap-1.5 rounded-lg border border-border/70 bg-card/60 px-3 py-1.5 font-medium text-foreground">
+          {loading ? (
+            <Loader2 className="h-3.5 w-3.5 animate-spin text-sky-400" />
+          ) : (
+            <CloudRain className="h-3.5 w-3.5 text-sky-400" />
+          )}
+          {failed
+            ? t("map.precip.unavailable")
+            : wettest && wettest.mm > 0
+              ? t("map.stprecip.most", { name: wettest.name, mm: fmtMm(wettest.mm) })
+              : t("map.stprecip.none")}
+        </span>
+      </div>
+
+      <div className="relative aspect-[2/1] w-full overflow-hidden rounded-xl border border-border bg-map-surface">
+        <MapContainer
+          center={[48.7, 19.7]}
+          zoom={7}
+          style={{ height: "100%", width: "100%", background: "var(--map-surface)" }}
+          zoomControl={false}
+          attributionControl={false}
+          dragging={false}
+          scrollWheelZoom={false}
+          doubleClickZoom={false}
+          touchZoom={false}
+          boxZoom={false}
+          keyboard={false}
+          zoomSnap={0.1}
+        >
+          {geo ? (
+            <>
+              <FitToBounds data={geo} />
+              <GeoJSON data={geo} style={() => ({ ...DISTRICT_BASE_STYLE })} />
+            </>
+          ) : null}
+          {stations.map((s) => (
+            <Marker
+              key={s.id}
+              position={[s.lat, s.lon]}
+              icon={L.divIcon({
+                className: "sws-temp-label",
+                html:
+                  s.mm > 0
+                    ? `<span style="color:${mmColor(s.mm)};font-weight:800">${fmtMm(s.mm)}</span>`
+                    : `<span style="display:inline-block;width:7px;height:7px;border-radius:9999px;background:${mmColor(0)};opacity:.55"></span>`,
+                iconSize: s.mm > 0 ? [36, 18] : [7, 7],
+                iconAnchor: s.mm > 0 ? [18, 9] : [3.5, 3.5],
+              })}
+            >
+              <Popup className="sws-temp-popup">
+                <div className="text-center">
+                  <strong className="block text-sm">{s.name}</strong>
+                  <span className="text-lg font-extrabold" style={{ color: mmColor(s.mm) }}>
+                    {fmtMm(s.mm)} mm
+                  </span>
+                  <span className="block text-[11px] opacity-70">
+                    {t("map.stprecip.sumFor", { period: periodText })}
+                    {s.lastAt
+                      ? ` · ${t("map.stprecip.lastMeasured", {
+                          time: new Date(s.lastAt).toLocaleTimeString("sk-SK", {
+                            hour: "2-digit",
+                            minute: "2-digit",
+                          }),
+                        })}`
+                      : ""}
+                  </span>
+                </div>
+              </Popup>
+            </Marker>
+          ))}
+        </MapContainer>
+      </div>
+
+      {/* legenda */}
+      <div className="mt-3 flex flex-wrap items-center gap-2 text-xs">
+        {[
+          { label: t("map.stprecip.legend.dry"), color: mmColor(0) },
+          { label: "≤ 1 mm", color: mmColor(0.5) },
+          { label: "1–5 mm", color: mmColor(3) },
+          { label: "5–15 mm", color: mmColor(10) },
+          { label: "15–30 mm", color: mmColor(20) },
+          { label: "> 30 mm", color: mmColor(40) },
+        ].map((item) => (
+          <span
+            key={item.label}
+            className="flex items-center gap-1.5 rounded-full border border-border px-2 py-0.5 text-muted-foreground"
+          >
+            <span
+              className="inline-block h-2.5 w-2.5 rounded-full"
+              style={{ backgroundColor: item.color }}
+            />
+            {item.label}
+          </span>
+        ))}
+        <button
+          type="button"
+          onClick={load}
+          className="ml-auto flex items-center gap-1.5 rounded-full border border-border px-2 py-0.5 text-muted-foreground hover:text-foreground"
+        >
+          <RefreshCw className={`h-3 w-3 ${loading ? "animate-spin" : ""}`} /> {t("common.refresh")}
+        </button>
+      </div>
+    </>
+  );
+}
