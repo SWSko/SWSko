@@ -29,13 +29,21 @@ export const getStationPrecipSums = createServerFn({ method: "GET" })
       .select("station_id, rain, measured_at")
       .gte("measured_at", since)
       .gt("rain", 0)
+      .order("measured_at", { ascending: true })
       .limit(20000);
     if (error) throw error;
 
     const acc = new Map<string, StationPrecipSum>();
+    // každý záznam je úhrn za posledných ~10 minút — záznamy bližšie
+    // ako 9 minút by sa prekrývali, preto ich preskočíme
+    const lastCounted = new Map<string, number>();
     for (const r of rows ?? []) {
       const rain = Number(r.rain);
       if (!Number.isFinite(rain) || rain <= 0) continue;
+      const ts = Date.parse(r.measured_at);
+      const prevTs = lastCounted.get(r.station_id);
+      if (prevTs != null && ts - prevTs < 9 * 60_000) continue;
+      lastCounted.set(r.station_id, ts);
       const cur =
         acc.get(r.station_id) ??
         ({ stationId: r.station_id, mm: 0, lastAt: r.measured_at } as StationPrecipSum);

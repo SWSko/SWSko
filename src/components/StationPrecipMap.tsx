@@ -132,15 +132,17 @@ export default function StationPrecipMap() {
     [stations],
   );
 
-  // pri oddialení len hlavné stanice, každé priblíženie odkryje ďalšie
+  // pri oddialení len hlavné stanice rovnomerne po celom území,
+  // každé priblíženie odkryje ďalšie
   const visible = useMemo(() => {
-    const limit = zoom <= 7 ? 25 : zoom === 8 ? 45 : zoom === 9 ? 80 : zoom === 10 ? 140 : Infinity;
+    const limit = zoom <= 7 ? 30 : zoom === 8 ? 50 : zoom === 9 ? 85 : zoom === 10 ? 140 : Infinity;
     if (!Number.isFinite(limit)) return stations;
-    const wet = stations.filter((s) => s.mm > 0).sort((a, b) => b.mm - a.mm);
-    const picked = wet.slice(0, limit as number);
-    if (picked.length >= (limit as number)) return picked;
-    const dry = stations.filter((s) => s.mm <= 0);
-    return [...picked, ...thinStations(dry, (limit as number) - picked.length)];
+    const cap = limit as number;
+    // pár najvýdatnejších staníc vždy, zvyšok rovnomerne po celej mape
+    const top = [...stations].filter((s) => s.mm > 0).sort((a, b) => b.mm - a.mm).slice(0, 5);
+    const topIds = new Set(top.map((s) => s.id));
+    const rest = stations.filter((s) => !topIds.has(s.id));
+    return [...top, ...thinStations(rest, Math.max(0, cap - top.length))];
   }, [stations, zoom]);
 
   return (
