@@ -261,6 +261,10 @@ export default function StationPrecipMap() {
           <RefreshCw className={`h-3 w-3 ${loading ? "animate-spin" : ""}`} /> {t("common.refresh")}
         </button>
       </div>
+
+      <div className="mt-3 flex justify-center">
+        <StationPrecipImageExport stations={stations} hours={hours} />
+      </div>
     </>
   );
 }
