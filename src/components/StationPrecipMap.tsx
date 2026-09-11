@@ -33,6 +33,7 @@ function FitToBounds({ data }: { data: FeatureCollection }) {
 }
 
 function fmtMm(mm: number): string {
+  if (mm > 0 && mm < 0.1) return "<0,1";
   return mm >= 10 ? String(Math.round(mm)) : mm.toFixed(1).replace(".", ",");
 }
 
@@ -150,7 +151,7 @@ export default function StationPrecipMap() {
               key={s.id}
               position={[s.lat, s.lon]}
               icon={L.divIcon({
-                className: "sws-temp-label",
+                className: s.mm > 0 ? "sws-temp-label" : "sws-bare-icon",
                 html:
                   s.mm > 0
                     ? `<span style="color:${mmColor(s.mm)};font-weight:800">${fmtMm(s.mm)}</span>`

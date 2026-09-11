@@ -362,6 +362,13 @@ img.sws-cloud-layer {
   display: none;
 }
 
+/* Malé body bez pozadia (napr. stanice bez zrážok) */
+.leaflet-div-icon.sws-bare-icon {
+  background: transparent;
+  border: none;
+  box-shadow: none;
+}
+
 /* Teplotné štítky priamo na mape (bez gulôčiek) */
 .sws-temp-label {
   background: var(--map-panel);
