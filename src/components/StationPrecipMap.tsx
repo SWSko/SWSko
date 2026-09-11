@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useMemo, useState } from "react";
-import { MapContainer, GeoJSON, Marker, Popup, useMap } from "react-leaflet";
+import { MapContainer, GeoJSON, Marker, Popup, useMap, useMapEvent } from "react-leaflet";
 import L from "leaflet";
 import "leaflet/dist/leaflet.css";
 import type { FeatureCollection } from "geojson";
@@ -8,7 +8,44 @@ import { CloudRain, Loader2, RefreshCw } from "lucide-react";
 import { DISTRICT_BASE_STYLE } from "@/lib/geo-utils";
 import { SHMU_STATIONS } from "@/lib/shmu-stations";
 import { getStationPrecipSums, type StationPrecipSum } from "@/lib/station-precip.functions";
+import StationPrecipImageExport from "@/components/StationPrecipImageExport";
 import { useT } from "@/i18n";
+
+type MapStation = { id: number; name: string; lat: number; lon: number; mm: number; lastAt: string | null };
+
+/**
+ * Preriedi stanice tak, aby bolo rovnomerne pokryté celé územie
+ * (farthest-point sampling) — pri oddialení ukážeme len hlavné stanice.
+ */
+function thinStations(list: MapStation[], limit: number): MapStation[] {
+  if (list.length <= limit) return list;
+  const dist2 = (a: MapStation, b: MapStation) => {
+    const dx = (a.lon - b.lon) * 0.67;
+    const dy = a.lat - b.lat;
+    return dx * dx + dy * dy;
+  };
+  const rest = [...list].sort((a, b) => a.lon - b.lon);
+  const picked: MapStation[] = [rest.shift()!];
+  while (picked.length < limit && rest.length) {
+    let bestIdx = 0;
+    let bestDist = -1;
+    rest.forEach((cand, i) => {
+      let nearest = Infinity;
+      for (const p of picked) nearest = Math.min(nearest, dist2(cand, p));
+      if (nearest > bestDist) {
+        bestDist = nearest;
+        bestIdx = i;
+      }
+    });
+    picked.push(rest.splice(bestIdx, 1)[0]!);
+  }
+  return picked;
+}
+
+function ZoomListener({ onZoom }: { onZoom: (z: number) => void }) {
+  useMapEvent("zoomend", (e) => onZoom(Math.floor(e.target.getZoom())));
+  return null;
+}
 
 type Hours = 1 | 6 | 24;
 
