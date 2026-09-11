@@ -179,15 +179,13 @@ export default function StationPrecipMap() {
           center={[48.7, 19.7]}
           zoom={7}
           style={{ height: "100%", width: "100%", background: "var(--map-surface)" }}
-          zoomControl={false}
+          zoomControl
           attributionControl={false}
-          dragging={false}
-          scrollWheelZoom={false}
-          doubleClickZoom={false}
-          touchZoom={false}
-          boxZoom={false}
-          keyboard={false}
-          zoomSnap={0.1}
+          dragging
+          scrollWheelZoom
+          doubleClickZoom
+          touchZoom
+          maxZoom={12}
         >
           {geo ? (
             <>
@@ -195,7 +193,8 @@ export default function StationPrecipMap() {
               <GeoJSON data={geo} style={() => ({ ...DISTRICT_BASE_STYLE })} />
             </>
           ) : null}
-          {stations.map((s) => (
+          <ZoomListener onZoom={setZoom} />
+          {visible.map((s) => (
             <Marker
               key={s.id}
               position={[s.lat, s.lon]}
