@@ -47,21 +47,29 @@ export default function SiteHeader() {
 
   return (
     <header className="sticky top-0 z-[2000] border-b border-border/60 bg-background">
-      <div className="mx-auto flex h-16 w-full max-w-[1600px] items-center justify-between gap-4 px-4 sm:px-6 lg:grid lg:grid-cols-[auto_minmax(0,1fr)_auto] lg:justify-normal lg:gap-4 xl:gap-6">
-        <Link to="/" className="group flex min-w-0 shrink-0 items-center gap-2">
-          <img
-            src={logoAsset.url}
-            alt="Severe Weather Slovakia"
-            className="h-12 w-auto shrink-0"
-          />
-          <span className="hidden truncate whitespace-nowrap text-sm font-bold tracking-tight sm:inline">
-            Severe Weather Slovakia
-          </span>
-        </Link>
-
-        <nav className="hidden min-w-0 max-w-full items-center justify-center gap-0.5 overflow-hidden lg:flex">
-          <DesktopNav pathname={pathname} />
-        </nav>
+      <div className="mx-auto flex h-16 w-full max-w-[1600px] items-center justify-between gap-4 px-4 sm:px-6">
+        <div className="flex min-w-0 items-center gap-2">
+          <button
+            type="button"
+            aria-label={t("common.menu")}
+            aria-expanded={open}
+            onClick={() => setOpen((v) => !v)}
+            className="inline-flex h-9 items-center gap-1.5 rounded-md border border-border px-2.5 text-sm font-medium text-muted-foreground hover:text-foreground"
+          >
+            <Menu className="h-5 w-5" />
+            <span className="hidden sm:inline">{t("common.menu")}</span>
+          </button>
+          <Link to="/" className="group flex min-w-0 shrink-0 items-center gap-2">
+            <img
+              src={logoAsset.url}
+              alt="Severe Weather Slovakia"
+              className="h-12 w-auto shrink-0"
+            />
+            <span className="hidden truncate whitespace-nowrap text-sm font-bold tracking-tight sm:inline">
+              Severe Weather Slovakia
+            </span>
+          </Link>
+        </div>
 
         <div className="flex shrink-0 items-center justify-end gap-1">
           <div className="hidden shrink-0 items-center gap-1 lg:flex">
