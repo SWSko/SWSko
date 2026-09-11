@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useMemo, useState } from "react";
-import { MapContainer, GeoJSON, Marker, Popup, useMap } from "react-leaflet";
+import { MapContainer, GeoJSON, Marker, Popup, useMap, useMapEvent } from "react-leaflet";
 import L from "leaflet";
 import "leaflet/dist/leaflet.css";
 import type { FeatureCollection } from "geojson";
@@ -8,7 +8,44 @@ import { CloudRain, Loader2, RefreshCw } from "lucide-react";
 import { DISTRICT_BASE_STYLE } from "@/lib/geo-utils";
 import { SHMU_STATIONS } from "@/lib/shmu-stations";
 import { getStationPrecipSums, type StationPrecipSum } from "@/lib/station-precip.functions";
+import StationPrecipImageExport from "@/components/StationPrecipImageExport";
 import { useT } from "@/i18n";
+
+type MapStation = { id: number; name: string; lat: number; lon: number; mm: number; lastAt: string | null };
+
+/**
+ * Preriedi stanice tak, aby bolo rovnomerne pokryté celé územie
+ * (farthest-point sampling) — pri oddialení ukážeme len hlavné stanice.
+ */
+function thinStations(list: MapStation[], limit: number): MapStation[] {
+  if (list.length <= limit) return list;
+  const dist2 = (a: MapStation, b: MapStation) => {
+    const dx = (a.lon - b.lon) * 0.67;
+    const dy = a.lat - b.lat;
+    return dx * dx + dy * dy;
+  };
+  const rest = [...list].sort((a, b) => a.lon - b.lon);
+  const picked: MapStation[] = [rest.shift()!];
+  while (picked.length < limit && rest.length) {
+    let bestIdx = 0;
+    let bestDist = -1;
+    rest.forEach((cand, i) => {
+      let nearest = Infinity;
+      for (const p of picked) nearest = Math.min(nearest, dist2(cand, p));
+      if (nearest > bestDist) {
+        bestDist = nearest;
+        bestIdx = i;
+      }
+    });
+    picked.push(rest.splice(bestIdx, 1)[0]!);
+  }
+  return picked;
+}
+
+function ZoomListener({ onZoom }: { onZoom: (z: number) => void }) {
+  useMapEvent("zoomend", (e) => onZoom(Math.floor(e.target.getZoom())));
+  return null;
+}
 
 type Hours = 1 | 6 | 24;
 
@@ -43,6 +80,7 @@ export default function StationPrecipMap() {
   const fetchSums = useServerFn(getStationPrecipSums);
   const [geo, setGeo] = useState<FeatureCollection | null>(null);
   const [hours, setHours] = useState<Hours>(24);
+  const [zoom, setZoom] = useState(7);
   const [sums, setSums] = useState<Map<string, StationPrecipSum>>(new Map());
   const [loading, setLoading] = useState(true);
   const [failed, setFailed] = useState(false);
@@ -94,6 +132,17 @@ export default function StationPrecipMap() {
     [stations],
   );
 
+  // pri oddialení len hlavné stanice, každé priblíženie odkryje ďalšie
+  const visible = useMemo(() => {
+    const limit = zoom <= 7 ? 25 : zoom === 8 ? 45 : zoom === 9 ? 80 : zoom === 10 ? 140 : Infinity;
+    if (!Number.isFinite(limit)) return stations;
+    const wet = stations.filter((s) => s.mm > 0).sort((a, b) => b.mm - a.mm);
+    const picked = wet.slice(0, limit as number);
+    if (picked.length >= (limit as number)) return picked;
+    const dry = stations.filter((s) => s.mm <= 0);
+    return [...picked, ...thinStations(dry, (limit as number) - picked.length)];
+  }, [stations, zoom]);
+
   return (
     <>
       <div className="mb-2 flex flex-wrap items-center gap-2 text-xs">
@@ -130,15 +179,13 @@ export default function StationPrecipMap() {
           center={[48.7, 19.7]}
           zoom={7}
           style={{ height: "100%", width: "100%", background: "var(--map-surface)" }}
-          zoomControl={false}
+          zoomControl
           attributionControl={false}
-          dragging={false}
-          scrollWheelZoom={false}
-          doubleClickZoom={false}
-          touchZoom={false}
-          boxZoom={false}
-          keyboard={false}
-          zoomSnap={0.1}
+          dragging
+          scrollWheelZoom
+          doubleClickZoom
+          touchZoom
+          maxZoom={12}
         >
           {geo ? (
             <>
@@ -146,7 +193,8 @@ export default function StationPrecipMap() {
               <GeoJSON data={geo} style={() => ({ ...DISTRICT_BASE_STYLE })} />
             </>
           ) : null}
-          {stations.map((s) => (
+          <ZoomListener onZoom={setZoom} />
+          {visible.map((s) => (
             <Marker
               key={s.id}
               position={[s.lat, s.lon]}
@@ -212,6 +260,10 @@ export default function StationPrecipMap() {
         >
           <RefreshCw className={`h-3 w-3 ${loading ? "animate-spin" : ""}`} /> {t("common.refresh")}
         </button>
+      </div>
+
+      <div className="mt-3 flex justify-center">
+        <StationPrecipImageExport stations={stations} hours={hours} />
       </div>
     </>
   );
