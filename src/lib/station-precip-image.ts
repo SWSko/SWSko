@@ -16,7 +16,7 @@ import {
 const W = 1200;
 
 export type PrecipStation = {
-  id: number;
+  id: string;
   name: string;
   lat: number;
   lon: number;
