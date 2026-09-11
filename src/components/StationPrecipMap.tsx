@@ -128,7 +128,8 @@ export default function StationPrecipMap() {
   // pri oddialení len hlavné stanice rovnomerne po celom území,
   // každé priblíženie odkryje ďalšie
   const visible = useMemo(() => {
-    const limit = zoom <= 7 ? 30 : zoom === 8 ? 50 : zoom === 9 ? 85 : zoom === 10 ? 140 : Infinity;
+    const limit =
+      zoom <= 7 ? 45 : zoom === 8 ? 90 : zoom === 9 ? 170 : zoom === 10 ? 300 : Infinity;
     if (!Number.isFinite(limit)) return stations;
     const cap = limit as number;
     // pár najvýdatnejších staníc vždy, zvyšok rovnomerne po celej mape
@@ -167,6 +168,11 @@ export default function StationPrecipMap() {
               ? t("map.stprecip.most", { name: wettest.name, mm: fmtMm(wettest.mm) })
               : t("map.stprecip.none")}
         </span>
+        {label ? (
+          <span className="text-muted-foreground">
+            {label} · {stations.length} staníc
+          </span>
+        ) : null}
       </div>
 
       <div className="relative aspect-[2/1] w-full overflow-hidden rounded-xl border border-border bg-map-surface">
