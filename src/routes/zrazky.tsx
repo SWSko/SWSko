@@ -89,7 +89,7 @@ function PrecipPage() {
       </Suspense>
 
       <p className="mt-4 text-xs text-muted-foreground">
-        {t("map.page.precip.note")}
+        {view === "radar" ? t("map.page.precip.note") : t("map.stprecip.note")}
       </p>
 
       <ShareButtons
