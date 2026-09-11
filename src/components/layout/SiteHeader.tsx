@@ -195,8 +195,9 @@ export default function SiteHeader() {
                 {t("common.signIn")}
               </Link>
             )}
-          </div>
-        </nav>
+            </div>
+          </nav>
+        </>
       )}
     </header>
   );
