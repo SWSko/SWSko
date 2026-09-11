@@ -6,12 +6,11 @@ import type { FeatureCollection } from "geojson";
 import { useServerFn } from "@tanstack/react-start";
 import { CloudRain, Loader2, RefreshCw } from "lucide-react";
 import { DISTRICT_BASE_STYLE } from "@/lib/geo-utils";
-import { SHMU_STATIONS } from "@/lib/shmu-stations";
 import { getStationPrecipSums, type StationPrecipSum } from "@/lib/station-precip.functions";
 import StationPrecipImageExport from "@/components/StationPrecipImageExport";
 import { useT } from "@/i18n";
 
-type MapStation = { id: number; name: string; lat: number; lon: number; mm: number; lastAt: string | null };
+type MapStation = StationPrecipSum;
 
 /**
  * Preriedi stanice tak, aby bolo rovnomerne pokryté celé územie
@@ -81,7 +80,8 @@ export default function StationPrecipMap() {
   const [geo, setGeo] = useState<FeatureCollection | null>(null);
   const [hours, setHours] = useState<Hours>(24);
   const [zoom, setZoom] = useState(7);
-  const [sums, setSums] = useState<Map<string, StationPrecipSum>>(new Map());
+  const [stations, setStations] = useState<MapStation[]>([]);
+  const [label, setLabel] = useState<string | null>(null);
   const [loading, setLoading] = useState(true);
   const [failed, setFailed] = useState(false);
 
@@ -101,9 +101,10 @@ export default function StationPrecipMap() {
   const load = useCallback(() => {
     setLoading(true);
     fetchSums({ data: { hours } })
-      .then((rows) => {
+      .then((res) => {
         setFailed(false);
-        setSums(new Map(rows.map((r) => [r.stationId, r])));
+        setStations(res.stations);
+        setLabel(res.label);
       })
       .catch(() => setFailed(true))
       .finally(() => setLoading(false));
@@ -118,14 +119,6 @@ export default function StationPrecipMap() {
 
   const periodText = t(`map.stprecip.hours.${hours}` as "map.stprecip.hours.24");
 
-  const stations = useMemo(
-    () =>
-      SHMU_STATIONS.map((s) => {
-        const sum = sums.get(`shmu-${s.id}`);
-        return { ...s, mm: sum?.mm ?? 0, lastAt: sum?.lastAt ?? null };
-      }),
-    [sums],
-  );
 
   const wettest = useMemo(
     () => stations.reduce((best, s) => (s.mm > (best?.mm ?? 0) ? s : best), stations[0]),
@@ -135,7 +128,8 @@ export default function StationPrecipMap() {
   // pri oddialení len hlavné stanice rovnomerne po celom území,
   // každé priblíženie odkryje ďalšie
   const visible = useMemo(() => {
-    const limit = zoom <= 7 ? 30 : zoom === 8 ? 50 : zoom === 9 ? 85 : zoom === 10 ? 140 : Infinity;
+    const limit =
+      zoom <= 7 ? 45 : zoom === 8 ? 90 : zoom === 9 ? 170 : zoom === 10 ? 300 : Infinity;
     if (!Number.isFinite(limit)) return stations;
     const cap = limit as number;
     // pár najvýdatnejších staníc vždy, zvyšok rovnomerne po celej mape
@@ -174,6 +168,11 @@ export default function StationPrecipMap() {
               ? t("map.stprecip.most", { name: wettest.name, mm: fmtMm(wettest.mm) })
               : t("map.stprecip.none")}
         </span>
+        {label ? (
+          <span className="text-muted-foreground">
+            {label} · {stations.length} staníc
+          </span>
+        ) : null}
       </div>
 
       <div className="relative aspect-[2/1] w-full overflow-hidden rounded-xl border border-border bg-map-surface">
@@ -218,14 +217,6 @@ export default function StationPrecipMap() {
                   </span>
                   <span className="block text-[11px] opacity-70">
                     {t("map.stprecip.sumFor", { period: periodText })}
-                    {s.lastAt
-                      ? ` · ${t("map.stprecip.lastMeasured", {
-                          time: new Date(s.lastAt).toLocaleTimeString("sk-SK", {
-                            hour: "2-digit",
-                            minute: "2-digit",
-                          }),
-                        })}`
-                      : ""}
                   </span>
                 </div>
               </Popup>
