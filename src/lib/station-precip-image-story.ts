@@ -1,0 +1,79 @@
+import { PALETTE, drawBaseMap, drawStatCard, type ReportImageResult } from "@/lib/report-image";
+import {
+  STORY_H,
+  STORY_M as M,
+  STORY_W as W,
+  canvasToResult,
+  createStoryCanvas,
+  drawStoryFooter,
+  drawStoryHeader,
+  drawStoryTitle,
+  loadStoryAssets,
+  storyBackground,
+} from "@/lib/story-image";
+import {
+  drawStationLabels,
+  fmtMm,
+  periodLabel,
+  precipColor,
+  type PrecipStation,
+} from "@/lib/station-precip-image";
+
+/** Instagram Story verzia mapy nameraných zrážok (1080 × 1920). */
+export async function renderStationPrecipStoryImage(
+  stations: PrecipStation[],
+  hours: 1 | 6 | 24,
+): Promise<ReportImageResult> {
+  const { canvas, ctx } = createStoryCanvas();
+  await storyBackground(ctx);
+  const { logo, geo } = await loadStoryAssets();
+
+  const wet = stations.filter((s) => s.mm > 0).sort((a, b) => b.mm - a.mm);
+  const time = new Date().toLocaleTimeString("sk-SK", {
+    hour: "2-digit",
+    minute: "2-digit",
+    timeZone: "Europe/Bratislava",
+  });
+  const date = new Date().toLocaleDateString("sk-SK", { timeZone: "Europe/Bratislava" });
+
+  drawStoryHeader(ctx, logo, "Namerané zrážky");
+
+  const titleY = 220;
+  drawStoryTitle(
+    ctx,
+    `Úhrn zrážok za ${periodLabel(hours)}`,
+    `${wet.length} staníc so zrážkami · stav ${time} · ${date}`,
+    wet[0] ? precipColor(wet[0].mm) : PALETTE.accent,
+    titleY,
+  );
+
+  const cardH = 84;
+  const gap = 16;
+  const rows = Math.min(3, wet.length);
+  const cardsH = rows > 0 ? rows * cardH + (rows - 1) * gap : 0;
+  const bottomY = STORY_H - 136;
+  const cardsY = bottomY - cardsH;
+  const topY = titleY + 60;
+  const mapH = Math.max(420, Math.min(720, cardsY - 24 - topY));
+  const mapY = topY + Math.max(0, Math.round((cardsY - 24 - topY - mapH) / 2));
+  const mapBox = { x: M, y: mapY, w: W - M * 2, h: mapH };
+
+  const project = await drawBaseMap(ctx, geo, mapBox, () => PALETTE.land);
+  drawStationLabels(ctx, stations, project);
+
+  wet.slice(0, rows).forEach((s, i) => {
+    drawStatCard(
+      ctx,
+      M,
+      cardsY + i * (cardH + gap),
+      W - M * 2,
+      cardH,
+      s.name,
+      `${fmtMm(s.mm)} mm`,
+      precipColor(s.mm),
+    );
+  });
+
+  drawStoryFooter(ctx, "Dáta: SHMÚ open data");
+  return canvasToResult(canvas);
+}
