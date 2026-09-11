@@ -137,7 +137,7 @@ export async function fetchShmuReadings(): Promise<StationReading[]> {
           gust: num(v.vie_max_rych),
           windDir: num(v.vie_pr_smer),
           pressure: num(v.tlak),
-          rain: num(v.zra_uhrn),
+          rain: Math.round((rain10.get(ind) ?? 0) * 100) / 100,
           sunshine: num(v.sln_trv),
           snow: plausibleSnow(v.sneh_pokr, v.t),
         });
