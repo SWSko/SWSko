@@ -7,7 +7,7 @@ import { NotificationBell } from "@/components/NotificationBell";
 import { ForceRefreshButton } from "@/components/UpdateChecker";
 import { useIsStaff } from "@/hooks/useIsStaff";
 import ThemeToggle from "@/components/ThemeToggle";
-import DesktopNav from "./DesktopNav";
+
 import MobileNav from "./MobileNav";
 import MapBar from "./MapBar";
 import LanguageSwitcher from "./LanguageSwitcher";
