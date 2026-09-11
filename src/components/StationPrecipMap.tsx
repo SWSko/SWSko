@@ -80,6 +80,7 @@ export default function StationPrecipMap() {
   const fetchSums = useServerFn(getStationPrecipSums);
   const [geo, setGeo] = useState<FeatureCollection | null>(null);
   const [hours, setHours] = useState<Hours>(24);
+  const [zoom, setZoom] = useState(7);
   const [sums, setSums] = useState<Map<string, StationPrecipSum>>(new Map());
   const [loading, setLoading] = useState(true);
   const [failed, setFailed] = useState(false);
