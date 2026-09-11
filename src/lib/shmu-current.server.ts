@@ -79,6 +79,18 @@ export async function fetchShmuReadings(): Promise<StationReading[]> {
       if (!res) continue;
       const payload = (await res.json()) as { data?: Array<ShmuRow> };
       if (!payload.data?.length) continue;
+
+      // zra_uhrn je úhrn za JEDNU minútu — pre 10-minútový úhrn potrebujeme
+      // aj predchádzajúce súbory (jeden súbor pokrýva ~5 minút)
+      const idx = files.indexOf(file);
+      const rows: ShmuRow[] = [...payload.data];
+      for (const prevFile of files.slice(Math.max(0, idx - 2), idx)) {
+        const pr = await shmuFetch(`/${folder}/${prevFile}`);
+        if (!pr) continue;
+        const pp = (await pr.json()) as { data?: Array<ShmuRow> };
+        if (pp.data?.length) rows.push(...pp.data);
+      }
+
       const latest = new Map<number, ShmuRow & { minuta: string; t: number }>();
       for (const r of payload.data ?? []) {
         if (typeof r.ind_kli !== "number" || typeof r.t !== "number" || !r.minuta) continue;
@@ -86,6 +98,23 @@ export async function fetchShmuReadings(): Promise<StationReading[]> {
         if (!prev || prev.minuta < r.minuta) {
           latest.set(r.ind_kli, { ...r, minuta: r.minuta, t: r.t });
         }
+      }
+
+      // úhrn zrážok za posledných 10 minút pred časom posledného merania
+      const rain10 = new Map<number, number>();
+      const seen = new Set<string>();
+      for (const r of rows) {
+        if (typeof r.ind_kli !== "number" || !r.minuta) continue;
+        const mm = num(r.zra_uhrn);
+        if (mm == null || mm <= 0) continue;
+        const last = latest.get(r.ind_kli);
+        if (!last) continue;
+        const dt = new Date(`${last.minuta}+01:00`).getTime() - new Date(`${r.minuta}+01:00`).getTime();
+        if (dt < 0 || dt >= 10 * 60_000) continue;
+        const key = `${r.ind_kli}|${r.minuta}`;
+        if (seen.has(key)) continue;
+        seen.add(key);
+        rain10.set(r.ind_kli, (rain10.get(r.ind_kli) ?? 0) + mm);
       }
       const readings: StationReading[] = [];
       for (const [ind, v] of latest) {
