@@ -7,7 +7,7 @@ import { NotificationBell } from "@/components/NotificationBell";
 import { ForceRefreshButton } from "@/components/UpdateChecker";
 import { useIsStaff } from "@/hooks/useIsStaff";
 import ThemeToggle from "@/components/ThemeToggle";
-import DesktopNav from "./DesktopNav";
+
 import MobileNav from "./MobileNav";
 import MapBar from "./MapBar";
 import LanguageSwitcher from "./LanguageSwitcher";
@@ -47,24 +47,32 @@ export default function SiteHeader() {
 
   return (
     <header className="sticky top-0 z-[2000] border-b border-border/60 bg-background">
-      <div className="mx-auto flex h-16 w-full max-w-[1600px] items-center justify-between gap-4 px-4 sm:px-6 lg:grid lg:grid-cols-[auto_minmax(0,1fr)_auto] lg:justify-normal lg:gap-4 xl:gap-6">
-        <Link to="/" className="group flex min-w-0 shrink-0 items-center gap-2">
-          <img
-            src={logoAsset.url}
-            alt="Severe Weather Slovakia"
-            className="h-12 w-auto shrink-0"
-          />
-          <span className="hidden truncate whitespace-nowrap text-sm font-bold tracking-tight sm:inline">
-            Severe Weather Slovakia
-          </span>
-        </Link>
-
-        <nav className="hidden min-w-0 max-w-full items-center justify-center gap-0.5 overflow-hidden lg:flex">
-          <DesktopNav pathname={pathname} />
-        </nav>
+      <div className="mx-auto flex h-16 w-full max-w-[1600px] items-center justify-between gap-4 px-4 sm:px-6">
+        <div className="flex min-w-0 items-center gap-2">
+          <button
+            type="button"
+            aria-label={t("common.menu")}
+            aria-expanded={open}
+            onClick={() => setOpen((v) => !v)}
+            className="inline-flex h-9 items-center gap-1.5 rounded-md border border-border px-2.5 text-sm font-medium text-muted-foreground hover:text-foreground"
+          >
+            <Menu className="h-5 w-5" />
+            <span className="hidden sm:inline">{t("common.menu")}</span>
+          </button>
+          <Link to="/" className="group flex min-w-0 shrink-0 items-center gap-2">
+            <img
+              src={logoAsset.url}
+              alt="Severe Weather Slovakia"
+              className="h-12 w-auto shrink-0"
+            />
+            <span className="hidden truncate whitespace-nowrap text-sm font-bold tracking-tight sm:inline">
+              Severe Weather Slovakia
+            </span>
+          </Link>
+        </div>
 
         <div className="flex shrink-0 items-center justify-end gap-1">
-          <div className="hidden shrink-0 items-center gap-1 lg:flex">
+          <div className="hidden shrink-0 items-center gap-1 sm:flex">
             <Link
               to="/hladanie"
               search={{ q: "" }}
@@ -117,7 +125,7 @@ export default function SiteHeader() {
             )}
           </div>
 
-          <div className="flex items-center gap-1 lg:hidden">
+          <div className="flex items-center gap-1 sm:hidden">
             <Link
               to="/hladanie"
               search={{ q: "" }}
@@ -130,14 +138,6 @@ export default function SiteHeader() {
             <ThemeToggle />
             <LanguageSwitcher />
             <ForceRefreshButton />
-            <button
-              type="button"
-              aria-label={t("common.menu")}
-              onClick={() => setOpen((v) => !v)}
-              className="inline-flex h-9 w-9 items-center justify-center rounded-md border border-border text-muted-foreground hover:text-foreground"
-            >
-              <Menu className="h-5 w-5" />
-            </button>
           </div>
         </div>
       </div>
@@ -146,9 +146,16 @@ export default function SiteHeader() {
       {!onMapPage && <MapBar />}
 
       {open && (
-        <nav className="fixed inset-x-0 bottom-0 top-16 z-[2000] overflow-y-auto border-t border-border/60 bg-background lg:hidden">
-          <div className="mx-auto flex min-h-full w-full max-w-7xl flex-col gap-1 bg-background px-4 py-3">
-            <Link to="/" onClick={() => setOpen(false)} className="flex items-center gap-2 py-2">
+        <>
+          <button
+            type="button"
+            aria-label={t("common.menu")}
+            onClick={() => setOpen(false)}
+            className="fixed inset-0 top-16 z-[1990] hidden bg-background/60 backdrop-blur-sm sm:block"
+          />
+          <nav className="fixed inset-x-0 bottom-0 top-16 z-[2000] overflow-y-auto border-t border-border/60 bg-background sm:inset-x-auto sm:left-0 sm:w-[340px] sm:border-r sm:border-t-0 sm:shadow-2xl">
+            <div className="mx-auto flex min-h-full w-full max-w-7xl flex-col gap-1 bg-background px-4 py-3">
+              <Link to="/" onClick={() => setOpen(false)} className="flex items-center gap-2 py-2">
               <img src={logoAsset.url} alt="Severe Weather Slovakia" className="h-12 w-auto shrink-0" />
               <span className="text-sm font-bold tracking-tight">Severe Weather Slovakia</span>
             </Link>
@@ -188,8 +195,9 @@ export default function SiteHeader() {
                 {t("common.signIn")}
               </Link>
             )}
-          </div>
-        </nav>
+            </div>
+          </nav>
+        </>
       )}
     </header>
   );
