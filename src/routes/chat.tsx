@@ -68,14 +68,17 @@ function ChatPage() {
       const since = new Date(Date.now() - DAY_MS).toISOString();
       const { data, error } = await supabase
         .from("chat_messages")
-        .select("id, user_id, author_name, body, created_at")
+        .select(
+          user ? "id, user_id, author_name, body, created_at" : "id, author_name, body, created_at",
+        )
         .gte("created_at", since)
         .order("created_at", { ascending: true })
         .limit(300);
       if (!active) return;
       if (error) toast.error(t("page.chat.loadError"));
-      setMessages((data as ChatMessage[]) ?? []);
+      setMessages((data as unknown as ChatMessage[]) ?? []);
       setLoadingMessages(false);
+
     }
 
     load();
