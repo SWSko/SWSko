@@ -324,7 +324,12 @@ export default function RegionMap({
         scope === "SK"
           ? Promise.resolve([{ stations: [] }, { stations: [] }] as const)
           : Promise.all([getCzStations(), getAtStations()]);
-      Promise.all([listRecentGusts(), foreignReq, getSkObservations(), eu])
+      Promise.all([
+        listRecentGusts().catch(() => [] as WindGust[]),
+        foreignReq.catch(() => [{ stations: [] }, { stations: [] }] as const),
+        getSkObservations().catch(() => [] as StationReading[]),
+        eu.catch(() => [] as EuObservationDto[]),
+      ])
         .then(([sk, [cz, at], obs, euRows]) => {
           if (!alive) return;
           const foreign: WindGust[] = [...cz.stations, ...at.stations]
