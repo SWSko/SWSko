@@ -365,7 +365,19 @@ export default function RegionMap({
     };
   }, [scope]);
 
+  const fitBox = useMemo<L.LatLngBoundsExpression | undefined>(
+    () =>
+      scope === "EU"
+        ? [
+            [SCOPE_BBOX.EU.minLat, SCOPE_BBOX.EU.minLon],
+            [SCOPE_BBOX.EU.maxLat, SCOPE_BBOX.EU.maxLon],
+          ]
+        : undefined,
+    [scope],
+  );
+
   const shmu = useLatestFrame("/api/public/radar/shmu/frames");
+
   const chmi = useLatestFrame("/api/public/radar/chmi/frames");
   const inca = useLatestFrame("/api/public/radar/opera/frames");
   const opera = scope === "EU" ? inca : null;
