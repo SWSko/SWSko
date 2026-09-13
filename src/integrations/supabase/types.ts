@@ -462,6 +462,7 @@ export type Database = {
           message: string
           published_at: string
           severity: string
+          source: string
           updated_at: string
         }
         Insert: {
@@ -475,6 +476,7 @@ export type Database = {
           message: string
           published_at?: string
           severity?: string
+          source?: string
           updated_at?: string
         }
         Update: {
@@ -488,6 +490,7 @@ export type Database = {
           message?: string
           published_at?: string
           severity?: string
+          source?: string
           updated_at?: string
         }
         Relationships: []
