@@ -1,4 +1,4 @@
-import { CloudRain, MapPin, Radar, Wind, Zap, type LucideIcon } from "lucide-react";
+import { MapPin, Radar, Thermometer, Wind, Zap, type LucideIcon } from "lucide-react";
 import type { TranslationKey } from "@/i18n";
 
 export type NavItem = { to: string; labelKey: TranslationKey; descKey: TranslationKey };
@@ -23,33 +23,14 @@ export type MapLink = { to: string; labelKey: TranslationKey; icon: LucideIcon }
 /** Mapy — najdôležitejšia časť webu, vždy samostatné odkazy (nikdy v rozbaľovačke). */
 export const MAP_LINKS: MapLink[] = [
   { to: "/radar", labelKey: "map.radar", icon: Radar },
-  { to: "/zrazky", labelKey: "map.precip", icon: CloudRain },
+  { to: "/teploty", labelKey: "map.layer.temps", icon: Thermometer },
   { to: "/blesky", labelKey: "map.lightning", icon: Zap },
   { to: "/vietor", labelKey: "map.wind", icon: Wind },
   { to: "/hlasenia", labelKey: "map.reports", icon: MapPin },
 ];
 
-/** Mapy pre Česko a Rakúsko — radar je zároveň zrážková mapa. */
-export const CZ_MAP_LINKS: MapLink[] = [
-  { to: "/cz/radar", labelKey: "map.radar", icon: Radar },
-  { to: "/cz/zrazky", labelKey: "map.precip", icon: CloudRain },
-  { to: "/cz/blesky", labelKey: "map.lightning", icon: Zap },
-  { to: "/cz/vietor", labelKey: "map.wind", icon: Wind },
-  { to: "/cz/hlasenia", labelKey: "map.reports", icon: MapPin },
-];
-
-export const AT_MAP_LINKS: MapLink[] = [
-  { to: "/at/radar", labelKey: "map.radar", icon: Radar },
-  { to: "/at/zrazky", labelKey: "map.precip", icon: CloudRain },
-  { to: "/at/blesky", labelKey: "map.lightning", icon: Zap },
-  { to: "/at/vietor", labelKey: "map.wind", icon: Wind },
-  { to: "/at/hlasenia", labelKey: "map.reports", icon: MapPin },
-];
-
-/** Prepínač máp pre zvolenú krajinu. */
-export function mapLinksFor(country: "SK" | "CZ" | "AT") {
-  if (country === "CZ") return CZ_MAP_LINKS;
-  if (country === "AT") return AT_MAP_LINKS;
+/** Prepínač máp — oblasť sa volí priamo na mapovej stránke. */
+export function mapLinksFor(_country?: "SK" | "CZ" | "AT") {
   return MAP_LINKS;
 }
 
@@ -59,7 +40,7 @@ export const MAP_TABS_LINKS = MAP_LINKS;
 /** Pás máp v hlavičke — všetkých päť máp; zobrazuje sa len mimo mapových stránok. */
 export const MAP_BAR_LINKS = MAP_LINKS;
 
-export const MAP_PATHS = [...MAP_LINKS, ...CZ_MAP_LINKS, ...AT_MAP_LINKS].map((m) => m.to);
+export const MAP_PATHS = MAP_LINKS.map((m) => m.to);
 export const MAP_BAR_PATHS = MAP_BAR_LINKS.map((m) => m.to);
 
 export const NAV: NavEntry[] = [
@@ -77,6 +58,7 @@ export const NAV: NavEntry[] = [
     labelKey: "nav.weatherSK",
     shortLabelKey: "nav.weatherSK",
     items: [
+      { to: "/teploty", labelKey: "map.layer.temps", descKey: "nav.temps.desc" },
       { to: "/pocasie", labelKey: "nav.temps", descKey: "nav.temps.desc" },
       { to: "/predpovede", labelKey: "nav.forecasts", descKey: "nav.forecasts.desc" },
       { to: "/predpoved-okresy", labelKey: "nav.districts", descKey: "nav.districts.desc" },
@@ -88,10 +70,6 @@ export const NAV: NavEntry[] = [
     labelKey: "nav.weatherCZ",
     items: [
       { to: "/cz/pocasie", labelKey: "nav.temps", descKey: "nav.cz.temps.desc" },
-      { to: "/cz/radar", labelKey: "nav.cz.radar", descKey: "nav.cz.radar.desc" },
-      { to: "/cz/zrazky", labelKey: "nav.cz.precip", descKey: "nav.cz.precip.desc" },
-      { to: "/cz/blesky", labelKey: "nav.cz.lightning", descKey: "nav.cz.lightning.desc" },
-      { to: "/cz/vietor", labelKey: "nav.cz.wind", descKey: "nav.cz.wind.desc" },
       { to: "/cz/hlasenia", labelKey: "map.reports", descKey: "nav.cz.reports.desc" },
       {
         to: "/cz/predpoved-okresy",
@@ -106,10 +84,6 @@ export const NAV: NavEntry[] = [
     labelKey: "nav.weatherAT",
     items: [
       { to: "/at/pocasie", labelKey: "nav.temps", descKey: "nav.at.temps.desc" },
-      { to: "/at/radar", labelKey: "nav.at.radar", descKey: "nav.at.radar.desc" },
-      { to: "/at/zrazky", labelKey: "nav.at.precip", descKey: "nav.at.precip.desc" },
-      { to: "/at/blesky", labelKey: "nav.at.lightning", descKey: "nav.at.lightning.desc" },
-      { to: "/at/vietor", labelKey: "nav.at.wind", descKey: "nav.at.wind.desc" },
       { to: "/at/hlasenia", labelKey: "map.reports", descKey: "nav.at.reports.desc" },
       {
         to: "/at/predpoved-okresy",
