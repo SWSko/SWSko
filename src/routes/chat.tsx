@@ -34,7 +34,7 @@ export const Route = createFileRoute("/chat")({
 
 type ChatMessage = {
   id: string;
-  user_id: string;
+  user_id?: string | null;
   author_name: string;
   body: string;
   created_at: string;
@@ -89,9 +89,11 @@ function ChatPage() {
         "postgres_changes",
         { event: "INSERT", schema: "public", table: "chat_messages" },
         (payload) => {
-          const msg = payload.new as ChatMessage;
+          const raw = payload.new as ChatMessage;
+          const msg: ChatMessage = user ? raw : { ...raw, user_id: null };
           setMessages((prev) => (prev.some((m) => m.id === msg.id) ? prev : [...prev, msg]));
         },
+
       )
       .on(
         "postgres_changes",
