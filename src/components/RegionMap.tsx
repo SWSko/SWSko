@@ -66,12 +66,109 @@ function tempColor(t: number): string {
   return "#ef4444";
 }
 
-/** Rovnomerné preriedenie staníc, aby mapa ostala čitateľná. */
-function thin(list: StationReading[], limit: number): StationReading[] {
+/** Najdôležitejšie európske mestá — zobrazujú sa ako prvé aj pri veľkom oddialení. */
+const MAJOR_CITIES = new Set([
+  "London",
+  "Paris",
+  "Madrid",
+  "Lisbon",
+  "Barcelona",
+  "Rome",
+  "Milan",
+  "Naples",
+  "Berlin",
+  "Munich",
+  "Hamburg",
+  "Frankfurt am Main",
+  "Cologne",
+  "Amsterdam",
+  "Brussels",
+  "Zürich",
+  "Geneva",
+  "Vienna",
+  "Prague",
+  "Bratislava",
+  "Budapest",
+  "Warsaw",
+  "Kraków",
+  "Gdańsk",
+  "Ljubljana",
+  "Zagreb",
+  "Belgrade",
+  "Sarajevo",
+  "Skopje",
+  "Tirana",
+  "Athens",
+  "Thessaloniki",
+  "Sofia",
+  "Bucharest",
+  "Chisinau",
+  "Kyiv",
+  "Lviv",
+  "Odessa",
+  "Minsk",
+  "Vilnius",
+  "Riga",
+  "Tallinn",
+  "Helsinki",
+  "Stockholm",
+  "Göteborg",
+  "Oslo",
+  "Bergen",
+  "Copenhagen",
+  "Dublin",
+  "Edinburgh",
+  "Manchester",
+  "Reykjavík",
+  "Moscow",
+  "Saint Petersburg",
+  "Istanbul",
+  "Ankara",
+  "Valletta",
+  "Palermo",
+  "Seville",
+  "Bilbao",
+  "Porto",
+  "Toulouse",
+  "Marseille",
+  "Lyon",
+  "Nantes",
+  "Bordeaux",
+  "Tromsø",
+  "Murmansk",
+  "Rovaniemi",
+]);
+
+/**
+ * Priestorovo rovnomerný výber staníc — mapa sa nezahltí a body pokryjú celú oblasť.
+ * Najdôležitejšie mestá majú prednosť pred ostatnými v tej istej bunke mriežky.
+ */
+function spread(list: StationReading[], limit: number): StationReading[] {
   if (list.length <= limit) return list;
-  const step = list.length / limit;
-  const out: StationReading[] = [];
-  for (let i = 0; i < limit; i++) out.push(list[Math.floor(i * step)]);
+  const lats = list.map((s) => s.lat as number);
+  const lons = list.map((s) => s.lon as number);
+  const minLat = Math.min(...lats);
+  const maxLat = Math.max(...lats);
+  const minLon = Math.min(...lons);
+  const maxLon = Math.max(...lons);
+  const cells = Math.max(2, Math.ceil(Math.sqrt(limit * 1.6)));
+  const dLat = (maxLat - minLat) / cells || 1;
+  const dLon = (maxLon - minLon) / cells || 1;
+  const ranked = [...list].sort(
+    (a, b) => Number(MAJOR_CITIES.has(b.name)) - Number(MAJOR_CITIES.has(a.name)),
+  );
+  const taken = new Map<string, StationReading>();
+  const rest: StationReading[] = [];
+  for (const s of ranked) {
+    const key = `${Math.floor(((s.lat as number) - minLat) / dLat)}:${Math.floor(((s.lon as number) - minLon) / dLon)}`;
+    if (!taken.has(key)) taken.set(key, s);
+    else rest.push(s);
+  }
+  const out = [...taken.values()].slice(0, limit);
+  for (const s of rest) {
+    if (out.length >= limit) break;
+    out.push(s);
+  }
   return out;
 }
 
