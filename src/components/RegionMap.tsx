@@ -67,14 +67,14 @@ function thin(list: StationReading[], limit: number): StationReading[] {
   return out;
 }
 
-function FitRegion({ data }: { data: FeatureCollection }) {
+function FitRegion({ data, box }: { data: FeatureCollection; box?: L.LatLngBoundsExpression }) {
   const map = useMap();
   useEffect(() => {
-    const bounds = L.geoJSON(data).getBounds();
+    const bounds = box ? L.latLngBounds(box as L.LatLngBoundsLiteral) : L.geoJSON(data).getBounds();
     map.fitBounds(bounds, { padding: [24, 24], animate: false });
     map.setMinZoom(map.getZoom());
     map.setMaxBounds(bounds.pad(0.15));
-  }, [data, map]);
+  }, [data, box, map]);
   return null;
 }
 
@@ -323,7 +323,17 @@ export default function RegionMap({
           style={{ position: "absolute", inset: 0, background: "var(--map-canvas)" }}
           className="reports-map"
         >
-          <FitRegion data={geo} />
+          <FitRegion
+            data={geo}
+            box={
+              scope === "EU"
+                ? [
+                    [SCOPE_BBOX.EU.minLat, SCOPE_BBOX.EU.minLon],
+                    [SCOPE_BBOX.EU.maxLat, SCOPE_BBOX.EU.maxLon],
+                  ]
+                : undefined
+            }
+          />
           <ZoomWatch onZoom={setZoom} />
           <GeoJSON data={geo} style={() => ({ ...DISTRICT_BASE_STYLE })} />
           {outlines && (
