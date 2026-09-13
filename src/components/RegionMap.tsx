@@ -359,10 +359,15 @@ export default function RegionMap({
 
   const shownTemps = useMemo(() => {
     const z = Math.floor(zoom);
-    const base = z <= 4 ? 90 : z <= 6 ? 130 : z === 7 ? 170 : z === 8 ? 240 : z === 9 ? 320 : Infinity;
-    const limit = scope === "EU" ? base : z <= 6 ? 40 : z === 7 ? 70 : z === 8 ? 120 : z === 9 ? 200 : Infinity;
+    if (scope === "EU") {
+      // Pri oddialení len európske mestá, po priblížení pribúdajú aj národné stanice.
+      const pool = z <= 5 ? temps.filter((s) => String(s.id).startsWith("eu-")) : temps;
+      const limit = z <= 3 ? 40 : z === 4 ? 65 : z === 5 ? 110 : z === 6 ? 170 : z === 7 ? 260 : z === 8 ? 380 : Infinity;
+      return Number.isFinite(limit) ? spread(pool, limit as number) : pool;
+    }
+    const limit = z <= 6 ? 40 : z === 7 ? 70 : z === 8 ? 120 : z === 9 ? 200 : Infinity;
     if (!Number.isFinite(limit)) return temps;
-    return thin(temps, limit as number);
+    return spread(temps, limit as number);
   }, [temps, zoom, scope]);
 
 
