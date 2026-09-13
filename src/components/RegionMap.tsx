@@ -447,7 +447,30 @@ export default function RegionMap({
             }
           />
           <ZoomWatch onZoom={setZoom} />
-          <GeoJSON data={geo} style={() => ({ ...DISTRICT_BASE_STYLE })} />
+          {scope === "EU" && (
+            <TileLayer
+              url="https://tile.openstreetmap.org/{z}/{x}/{y}.png"
+              attribution="&copy; OpenStreetMap contributors"
+              className="osm-dark-tiles"
+              zIndex={100}
+            />
+          )}
+          <GeoJSON
+            data={geo}
+            style={() =>
+              scope === "EU"
+                ? { color: "#94a3b8", weight: 0.8, opacity: 0.7, fill: false }
+                : { ...DISTRICT_BASE_STYLE }
+            }
+            interactive={scope !== "EU"}
+          />
+          {scope === "EU" && (
+            <TileLayer
+              url="https://services.arcgisonline.com/ArcGIS/rest/services/Reference/World_Boundaries_and_Places/MapServer/tile/{z}/{y}/{x}"
+              attribution="Esri, HERE, Garmin"
+              zIndex={650}
+            />
+          )}
           {outlines && (
             <GeoJSON
               data={outlines}
