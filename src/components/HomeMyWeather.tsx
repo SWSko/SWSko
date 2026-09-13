@@ -122,90 +122,95 @@ export default function HomeMyWeather() {
 
   return (
     <section className="mx-auto w-full max-w-7xl px-4 pt-6 sm:px-6">
-      <Dialog>
-        <DialogTrigger asChild>
-          <Button variant="outline" className="h-auto w-full justify-start gap-3 whitespace-normal rounded-lg px-4 py-4 text-left">
-            <MapPin className="h-5 w-5 shrink-0 text-primary" />
-            <span>Zobraziť počasie v okrese {data.okres}</span>
-          </Button>
-        </DialogTrigger>
-        <DialogContent className="max-h-[85dvh] w-[calc(100%-2rem)] max-w-3xl gap-0 overflow-y-auto rounded-lg p-0">
-        <div className={`h-1 w-full ${sevBar}`} aria-hidden />
-        <div className="p-4">
-          <div className="mb-3 flex flex-wrap items-baseline justify-between gap-2 pr-8">
-            <DialogTitle className="text-lg font-semibold leading-normal">
-              {t("home.myWeather.title", { okres: data.okres })}
-            </DialogTitle>
-            <DialogDescription className="text-xs font-medium text-muted-foreground">{severityLabel}</DialogDescription>
-          </div>
+      <div className="flex flex-col gap-1">
+        <Dialog>
+          <DialogTrigger asChild>
+            <Button variant="outline" className="h-auto w-full justify-start gap-3 whitespace-normal rounded-lg px-4 py-4 text-left">
+              <MapPin className="h-5 w-5 shrink-0 text-primary" />
+              <span>Zobraziť počasie v okrese {data.okres}</span>
+            </Button>
+          </DialogTrigger>
+          <DialogContent className="max-h-[85dvh] w-[calc(100%-2rem)] max-w-3xl gap-0 overflow-y-auto rounded-lg p-0">
+          <div className={`h-1 w-full ${sevBar}`} aria-hidden />
+          <div className="p-4">
+            <div className="mb-3 flex flex-wrap items-baseline justify-between gap-2 pr-8">
+              <DialogTitle className="text-lg font-semibold leading-normal">
+                {t("home.myWeather.title", { okres: data.okres })}
+              </DialogTitle>
+              <DialogDescription className="text-xs font-medium text-muted-foreground">{severityLabel}</DialogDescription>
+            </div>
 
-          <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
-            <Tile
-              icon={<CloudLightning className="h-4 w-4" />}
-              label={t("home.myWeather.storm")}
-              value={
-                data.strikesHome > 0
-                  ? t("home.myWeather.strikesPer15min", { count: data.strikesHome })
-                  : data.strikesNear > 0
-                    ? t("home.myWeather.strikesNear", { count: data.strikesNear })
-                    : t("home.myWeather.noStorm")
-              }
-              hint={
-                data.strikesHome > 0 && data.strikesNear > 0
-                  ? t("home.myWeather.strikesNeighboring", { count: data.strikesNear })
-                  : undefined
-              }
-              to="/blesky"
-            />
-            {gustKmh !== null && data.gust ? (
+            <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
               <Tile
-                icon={<Wind className="h-4 w-4" />}
-                label={t("home.strongestGust")}
-                value={`${gustKmh} km/h`}
-                hint={data.gust.station}
-                to="/vietor"
+                icon={<CloudLightning className="h-4 w-4" />}
+                label={t("home.myWeather.storm")}
+                value={
+                  data.strikesHome > 0
+                    ? t("home.myWeather.strikesPer15min", { count: data.strikesHome })
+                    : data.strikesNear > 0
+                      ? t("home.myWeather.strikesNear", { count: data.strikesNear })
+                      : t("home.myWeather.noStorm")
+                }
+                hint={
+                  data.strikesHome > 0 && data.strikesNear > 0
+                    ? t("home.myWeather.strikesNeighboring", { count: data.strikesNear })
+                    : undefined
+                }
+                to="/blesky"
               />
-            ) : null}
-            <Tile
-              icon={<MessageSquareWarning className="h-4 w-4" />}
-              label={t("home.myWeather.reports")}
-              value={data.reportCount > 0 ? t("home.myWeather.activeReports", { count: data.reportCount }) : t("home.myWeather.noReports")}
-              hint={
-                data.lastReport
-                  ? `${styleForJav(data.lastReport.typ).emoji} ${data.lastReport.typ} — ${data.lastReport.lokalita}`
-                  : undefined
-              }
-              to="/hlasenia"
-            />
-            {nearest ? (
+              {gustKmh !== null && data.gust ? (
+                <Tile
+                  icon={<Wind className="h-4 w-4" />}
+                  label={t("home.strongestGust")}
+                  value={`${gustKmh} km/h`}
+                  hint={data.gust.station}
+                  to="/vietor"
+                />
+              ) : null}
               <Tile
-                icon={<Thermometer className="h-4 w-4" />}
-                label={t("home.myWeather.temperature")}
-                value={`${nearest.temp.toFixed(1)} °C`}
-                hint={nearest.name}
-                to="/pocasie"
-                extra={<TempTrend delta={trends[nearest.id]} compact />}
+                icon={<MessageSquareWarning className="h-4 w-4" />}
+                label={t("home.myWeather.reports")}
+                value={data.reportCount > 0 ? t("home.myWeather.activeReports", { count: data.reportCount }) : t("home.myWeather.noReports")}
+                hint={
+                  data.lastReport
+                    ? `${styleForJav(data.lastReport.typ).emoji} ${data.lastReport.typ} — ${data.lastReport.lokalita}`
+                    : undefined
+                }
+                to="/hlasenia"
               />
-            ) : null}
-          </div>
+              {nearest ? (
+                <Tile
+                  icon={<Thermometer className="h-4 w-4" />}
+                  label={t("home.myWeather.temperature")}
+                  value={`${nearest.temp.toFixed(1)} °C`}
+                  hint={nearest.name}
+                  to="/pocasie"
+                  extra={<TempTrend delta={trends[nearest.id]} compact />}
+                />
+              ) : null}
+            </div>
 
-          <div className="mt-3">
-            <RainNowcast okres={data.okres} />
-          </div>
+            <div className="mt-3">
+              <RainNowcast okres={data.okres} />
+            </div>
 
-          <div className="mt-3 text-right">
-            <Link
-              to="/predpoved-okresy"
-              search={{ okres: data.okres }}
-              className="text-xs font-semibold text-primary hover:underline"
-            >
-              {t("home.myWeather.fullOverview", { okres: data.okres })}
-            </Link>
-          </div>
+            <div className="mt-3 text-right">
+              <Link
+                to="/predpoved-okresy"
+                search={{ okres: data.okres }}
+                className="text-xs font-semibold text-primary hover:underline"
+              >
+                {t("home.myWeather.fullOverview", { okres: data.okres })}
+              </Link>
+            </div>
 
-        </div>
-        </DialogContent>
-      </Dialog>
+          </div>
+          </DialogContent>
+        </Dialog>
+        <p className="px-1 text-[11px] text-muted-foreground">
+          {t("home.myWeather.fromProfileDistrict")}
+        </p>
+      </div>
     </section>
   );
 }
