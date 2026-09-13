@@ -115,6 +115,11 @@ export const saveForecast = createServerFn({ method: "POST" })
       author_id: context.userId,
     };
     if (data.id) {
+      const { data: prev } = await context.supabase
+        .from("forecasts")
+        .select("is_published")
+        .eq("id", data.id)
+        .maybeSingle();
       const { data: row, error } = await context.supabase
         .from("forecasts")
         .update(values)
@@ -122,6 +127,9 @@ export const saveForecast = createServerFn({ method: "POST" })
         .select("id")
         .single();
       if (error) throw error;
+      if (data.is_published && !prev?.is_published) {
+        await flashForPublishedForecast(context.supabase, data.title, data.id, context.userId);
+      }
       return row;
     }
     const { data: row, error } = await context.supabase
@@ -130,6 +138,9 @@ export const saveForecast = createServerFn({ method: "POST" })
       .select("id")
       .single();
     if (error) throw error;
+    if (data.is_published) {
+      await flashForPublishedForecast(context.supabase, data.title, row.id as string, context.userId);
+    }
     return row;
   });
 
