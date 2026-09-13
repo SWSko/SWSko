@@ -37,6 +37,11 @@ export function useMapScope(): [MapScope, (s: MapScope) => void] {
       else {
         const saved = window.localStorage.getItem(KEY);
         if (isMapScope(saved)) next = saved;
+        else {
+          // Bez uloženej voľby sa riadime krajinou zvolenou na úvodnej obrazovke.
+          const home = window.localStorage.getItem("sws.home.country");
+          if (home === "CZ" || home === "AT") next = "CE";
+        }
       }
     } catch {
       /* localStorage nemusí byť dostupný */
