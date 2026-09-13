@@ -21,6 +21,9 @@ import { WIND_LEVELS } from "@/lib/wind-constants";
 import { styleForJav } from "@/lib/jav-style";
 import type { StationReading } from "@/lib/station-types";
 import RegionImageExport from "@/components/RegionImageExport";
+import { OPERA_VIEW_BOUNDS } from "@/lib/euro-radar-bounds";
+import { SCOPE_BBOX, SCOPE_GEO, type MapScope } from "@/lib/map-scope";
+import { getEuObservations } from "@/lib/eu-observations.functions";
 import { useT } from "@/i18n";
 import { javLabel } from "@/lib/jav-i18n";
 
@@ -37,19 +40,13 @@ function useLayers(t: TFn): { key: LayerKey; label: string; icon: typeof Wind }[
   ];
 }
 
-const REGION_BBOX = { minLat: 45.8, maxLat: 51.6, minLon: 8.8, maxLon: 22.9 };
+const SCOPE_CENTER: Record<MapScope, [number, number]> = {
+  SK: [48.7, 19.5],
+  CE: [48.6, 15.5],
+  EU: [52, 15],
+};
 
-const GEO_URLS = [
-  "/data/sk-districts.geojson",
-  "/data/cz-districts.geojson",
-  "/data/at-districts.geojson",
-];
-
-const OUTLINE_URLS = [
-  "/data/sk-outline.geojson",
-  "/data/cz-outline.geojson",
-  "/data/at-outline.geojson",
-];
+const SCOPE_ZOOM: Record<MapScope, number> = { SK: 7, CE: 6, EU: 4 };
 
 function tempColor(t: number): string {
   if (t <= -10) return "#818cf8";
@@ -111,19 +108,21 @@ function useLatestFrame(url: string): Frame | null {
   return frame;
 }
 
-/** Veľká spoločná mapa Slovenska, Česka a Rakúska so všetkými vrstvami. */
-export default function RegionMap() {
+/** Veľká spoločná mapa pre zvolenú oblasť (Slovensko, Stredná Európa, celá Európa). */
+export default function RegionMap({
+  scope = "CE",
+  focus,
+}: {
+  scope?: MapScope;
+  focus?: LayerKey;
+} = {}) {
   const t = useT();
   const LAYERS = useLayers(t);
   const [geo, setGeo] = useState<FeatureCollection | null>(null);
   const [outlines, setOutlines] = useState<FeatureCollection | null>(null);
-  const [active, setActive] = useState<LayerKey[]>([
-    "radar",
-    "blesky",
-    "vietor",
-    "hlasenia",
-    "teploty",
-  ]);
+  const [active, setActive] = useState<LayerKey[]>(
+    focus ? [focus] : ["radar", "blesky", "vietor", "hlasenia", "teploty"],
+  );
   const has = (k: LayerKey) => active.includes(k);
   const toggle = (k: LayerKey) =>
     setActive((prev) => (prev.includes(k) ? prev.filter((x) => x !== k) : [...prev, k]));
@@ -134,9 +133,14 @@ export default function RegionMap() {
   const [temps, setTemps] = useState<StationReading[]>([]);
   const [selected, setSelected] = useState<Report[] | null>(null);
 
+  const geoUrls = SCOPE_GEO[scope].districts;
+  const outlineUrls = SCOPE_GEO[scope].outlines;
+
   useEffect(() => {
     let alive = true;
-    Promise.all(GEO_URLS.map((u) => fetch(u).then((r) => r.json() as Promise<FeatureCollection>)))
+    setGeo(null);
+    setOutlines(null);
+    Promise.all(geoUrls.map((u) => fetch(u).then((r) => r.json() as Promise<FeatureCollection>)))
       .then((sets) => {
         if (!alive) return;
         setGeo({
@@ -146,7 +150,7 @@ export default function RegionMap() {
       })
       .catch(() => {});
     Promise.all(
-      OUTLINE_URLS.map((u) => fetch(u).then((r) => r.json() as Promise<FeatureCollection>)),
+      outlineUrls.map((u) => fetch(u).then((r) => r.json() as Promise<FeatureCollection>)),
     )
       .then((sets) => {
         if (!alive) return;
@@ -159,19 +163,17 @@ export default function RegionMap() {
     return () => {
       alive = false;
     };
-  }, []);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [scope]);
 
-  const strikes = useLightning(true, false, undefined, undefined, REGION_BBOX);
+  const strikes = useLightning(true, false, undefined, undefined, SCOPE_BBOX[scope]);
 
   const loadReports = useCallback(() => {
-    Promise.all([
-      listReports({ data: { country: "SK" } }),
-      listReports({ data: { country: "CZ" } }),
-      listReports({ data: { country: "AT" } }),
-    ])
+    const countries = scope === "SK" ? (["SK"] as const) : (["SK", "CZ", "AT"] as const);
+    Promise.all(countries.map((c) => listReports({ data: { country: c } })))
       .then((sets) => setReports(sets.flat()))
       .catch(() => {});
-  }, []);
+  }, [scope]);
 
   useEffect(() => {
     loadReports();
@@ -182,8 +184,13 @@ export default function RegionMap() {
   useEffect(() => {
     let alive = true;
     const load = () => {
-      Promise.all([listRecentGusts(), getCzStations(), getAtStations(), getSkObservations()])
-        .then(([sk, cz, at, obs]) => {
+      const eu = scope === "EU" ? getEuObservations() : Promise.resolve([]);
+      const foreignReq =
+        scope === "SK"
+          ? Promise.resolve([{ stations: [] }, { stations: [] }] as const)
+          : Promise.all([getCzStations(), getAtStations()]);
+      Promise.all([listRecentGusts(), foreignReq, getSkObservations(), eu])
+        .then(([sk, [cz, at], obs, euRows]) => {
           if (!alive) return;
           const foreign: WindGust[] = [...cz.stations, ...at.stations]
             .filter((s) => s.lat != null && s.lon != null && (s.gust ?? 0) >= WIND_LEVELS.report)
@@ -197,12 +204,36 @@ export default function RegionMap() {
               gust: Number(s.gust),
               measuredAt: s.obsTime,
             }) as unknown as WindGust);
-          setGusts([...sk, ...foreign]);
+          const euGusts: WindGust[] = euRows
+            .filter((r) => (r.gust ?? 0) >= WIND_LEVELS.report)
+            .map((r) => ({
+              id: `eu-${r.id}`,
+              stationId: 0,
+              name: r.name,
+              lat: r.lat,
+              lon: r.lon,
+              okres: null,
+              gust: Number(r.gust),
+              measuredAt: r.time ?? new Date().toISOString(),
+            }) as unknown as WindGust);
+          setGusts([...sk, ...foreign, ...euGusts]);
 
+          const euTemps: StationReading[] = euRows
+            .filter((r) => r.temp != null)
+            .map((r) => ({
+              id: `eu-${r.id}`,
+              name: r.name,
+              temp: Number(r.temp),
+              obsTime: r.time ?? new Date().toISOString(),
+              lat: r.lat,
+              lon: r.lon,
+              source: "METAR" as const,
+            }));
           const all: StationReading[] = [
             ...obs,
             ...cz.stations.filter((s) => s.tempRanked),
             ...at.stations.filter((s) => s.tempRanked),
+            ...euTemps,
           ].filter((s) => typeof s.lat === "number" && typeof s.lon === "number");
           setTemps(all);
         })
@@ -214,7 +245,7 @@ export default function RegionMap() {
       alive = false;
       window.clearInterval(t);
     };
-  }, []);
+  }, [scope]);
 
   const shmu = useLatestFrame("/api/public/radar/shmu/frames");
   const chmi = useLatestFrame("/api/public/radar/chmi/frames");
