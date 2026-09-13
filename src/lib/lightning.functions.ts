@@ -101,7 +101,7 @@ export const ingestStrikes = createServerFn({ method: "POST" })
         struck_at: new Date(s.time).toISOString(),
         lat: s.lat,
         lon: s.lon,
-        okres: s.okres ?? null,
+        okres: okresForPoint(s.lat, s.lon),
         dedup_key: dedupKey(s.time, s.lat, s.lon),
       }));
     if (!rows.length) return { stored: 0 };
