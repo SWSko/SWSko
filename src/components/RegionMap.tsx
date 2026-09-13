@@ -184,7 +184,15 @@ function FitRegion({ data, box }: { data: FeatureCollection; box?: L.LatLngBound
 }
 
 function ZoomWatch({ onZoom }: { onZoom: (z: number) => void }) {
-  useMapEvents({ zoomend: (e) => onZoom(e.target.getZoom()) });
+  const map = useMapEvents({ zoomend: (e) => onZoom(e.target.getZoom()) });
+  useEffect(() => {
+    onZoom(map.getZoom());
+    const report = () => onZoom(map.getZoom());
+    map.on("moveend", report);
+    return () => {
+      map.off("moveend", report);
+    };
+  }, [map, onZoom]);
   return null;
 }
 
