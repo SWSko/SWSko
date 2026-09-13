@@ -13,6 +13,17 @@ function broadcast(s: MapScope) {
   for (const fn of listeners) fn(s);
 }
 
+/** Nastaví oblasť mimo komponentu (napr. pri prepnutí krajiny na úvodnej obrazovke). */
+export function setMapScope(s: MapScope) {
+  if (s === current) return;
+  broadcast(s);
+  try {
+    window.localStorage.setItem(KEY, s);
+  } catch {
+    /* ignorujeme */
+  }
+}
+
 /** Zvolená oblasť mapy (adresa ?oblast=…, inak uložená v prehliadači). */
 export function useMapScope(): [MapScope, (s: MapScope) => void] {
   const [scope, setScope] = useState<MapScope>(current);
