@@ -70,8 +70,13 @@ export default function FlashNews() {
               <span className="min-w-0 flex-1">
                 {n.message}
               </span>
+              <span
+                className={`inline-flex shrink-0 items-center rounded-full px-2 py-0.5 text-[10px] font-semibold uppercase tracking-wide ring-1 ${SOURCE_BADGE[n.source] ?? SOURCE_BADGE["manual"]}`}
+              >
+                {t(`home.flashNews.source.${n.source}` as const)}
+              </span>
               {n.link && (
-                <span className="inline-flex shrink-0 items-center gap-1 rounded-full bg-background/70 px-2.5 py-1 text-xs font-semibold text-primary ring-1 ring-primary/30 group-hover:bg-primary group-hover:text-primary-foreground transition-colors">
+                <span className="inline-flex shrink-0 items-center gap-1 rounded-full bg-background/70 px-2.5 py-1 text-xs font-semibold text-primary ring-1 ring-primary/30 transition-colors group-hover:bg-primary group-hover:text-primary-foreground">
                   {t("home.flashNews.readMore")}
                   <ArrowRight className="h-3 w-3" />
                 </span>
