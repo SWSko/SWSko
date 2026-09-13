@@ -31,9 +31,26 @@ import type { StationReading } from "@/lib/station-types";
 import RegionImageExport from "@/components/RegionImageExport";
 import { OPERA_VIEW_BOUNDS } from "@/lib/euro-radar-bounds";
 import { SCOPE_BBOX, SCOPE_GEO, type MapScope } from "@/lib/map-scope";
-import { getEuObservations } from "@/lib/eu-observations.functions";
 import { useT } from "@/i18n";
 import { javLabel } from "@/lib/jav-i18n";
+
+type EuObservationDto = {
+  id: string;
+  name: string;
+  country: string;
+  lat: number;
+  lon: number;
+  temp: number | null;
+  gust: number | null;
+  time: string | null;
+};
+
+async function loadEuObservations(): Promise<EuObservationDto[]> {
+  const response = await fetch("/api/public/weather/europe");
+  if (!response.ok) throw new Error(`European observations returned ${response.status}`);
+  const data: unknown = await response.json();
+  return Array.isArray(data) ? (data as EuObservationDto[]) : [];
+}
 
 
 type LayerKey = "radar" | "blesky" | "vietor" | "hlasenia" | "teploty";
@@ -302,7 +319,7 @@ export default function RegionMap({
   useEffect(() => {
     let alive = true;
     const load = () => {
-      const eu = scope === "EU" ? getEuObservations() : Promise.resolve([]);
+      const eu = scope === "EU" ? loadEuObservations() : Promise.resolve([] as EuObservationDto[]);
       const foreignReq =
         scope === "SK"
           ? Promise.resolve([{ stations: [] }, { stations: [] }] as const)
