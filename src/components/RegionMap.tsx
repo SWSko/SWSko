@@ -1,7 +1,15 @@
 import { useCallback, useEffect, useMemo, useState } from "react";
 import type { TranslationKey } from "@/i18n/dictionaries";
 type TFn = (k: TranslationKey, vars?: Record<string, string | number>) => string;
-import { MapContainer, GeoJSON, ImageOverlay, Marker, useMap, useMapEvents } from "react-leaflet";
+import {
+  MapContainer,
+  GeoJSON,
+  ImageOverlay,
+  Marker,
+  TileLayer,
+  useMap,
+  useMapEvents,
+} from "react-leaflet";
 import L from "leaflet";
 import "leaflet/dist/leaflet.css";
 import type { FeatureCollection } from "geojson";
