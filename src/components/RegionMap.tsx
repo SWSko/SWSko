@@ -250,6 +250,7 @@ export default function RegionMap({
   const shmu = useLatestFrame("/api/public/radar/shmu/frames");
   const chmi = useLatestFrame("/api/public/radar/chmi/frames");
   const inca = useLatestFrame("/api/public/radar/opera/frames");
+  const opera = scope === "EU" ? inca : null;
 
   const shownTemps = useMemo(() => {
     const z = Math.floor(zoom);
@@ -313,8 +314,8 @@ export default function RegionMap({
 
       <div className="relative h-[62dvh] sm:h-[72dvh]">
         <MapContainer
-          center={[48.6, 15.5]}
-          zoom={6}
+          center={SCOPE_CENTER[scope]}
+          zoom={SCOPE_ZOOM[scope]}
           zoomControl
           zoomSnap={0.1}
           zoomDelta={0.5}
@@ -338,7 +339,19 @@ export default function RegionMap({
             />
           )}
 
-          {has("radar") && shmu ? (
+          {has("radar") && opera ? (
+            <ImageOverlay
+              url={`/api/public/radar/opera/image?f=${encodeURIComponent(opera.file)}`}
+              bounds={[
+                [OPERA_VIEW_BOUNDS.south, OPERA_VIEW_BOUNDS.west],
+                [OPERA_VIEW_BOUNDS.north, OPERA_VIEW_BOUNDS.east],
+              ]}
+              opacity={0.95}
+              zIndex={407}
+              className="radar-overlay-vivid"
+            />
+          ) : null}
+          {has("radar") && scope !== "EU" && shmu ? (
             <ImageOverlay
               url={`/api/public/radar/shmu/image?f=${encodeURIComponent(shmu.file)}`}
               bounds={[
@@ -350,7 +363,7 @@ export default function RegionMap({
               className="radar-overlay-vivid"
             />
           ) : null}
-          {has("radar") && chmi ? (
+          {has("radar") && scope === "CE" && chmi ? (
             <ImageOverlay
               url={`/api/public/radar/chmi/image?f=${encodeURIComponent(chmi.file)}`}
               bounds={[
@@ -362,7 +375,7 @@ export default function RegionMap({
               className="radar-overlay-vivid"
             />
           ) : null}
-          {has("radar") && inca ? (
+          {has("radar") && scope === "CE" && inca ? (
             <ImageOverlay
               url={`/api/public/radar/opera/image?b=at&f=${encodeURIComponent(inca.file)}`}
               bounds={[
