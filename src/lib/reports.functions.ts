@@ -20,7 +20,7 @@ const reportSchema = z.object({
   okres: z.string().nullable(),
   text_hlasenia: z.string().nullable(),
   obrazok_url: z.string().nullable(),
-  author_id: z.string().nullable(),
+  // Pozn.: `author_id` sa zámerne neposiela do prehliadača (ochrana identity autora).
   author_name: z.string().nullable(),
   lat: z
     .union([z.number(), z.string()])
@@ -48,8 +48,9 @@ export const listReports = createServerFn({ method: "GET" })
   const { data: rows, error } = await supabase
     .from("reports")
     .select(
-      "id, typ_javu, lokalita, okres, text_hlasenia, obrazok_url, author_id, author_name, lat, lon, created_at, is_auto",
+      "id, typ_javu, lokalita, okres, text_hlasenia, obrazok_url, author_name, lat, lon, created_at, is_auto",
     )
+
     .eq("country", input.country)
     .gte("created_at", cutoff)
     .order("created_at", { ascending: false })
@@ -111,7 +112,7 @@ export const listReportsHistory = createServerFn({ method: "GET" })
   const byId = new Map<string, unknown>();
   for (const row of [...(archived.data ?? []), ...(live.data ?? [])]) {
     const r = row as { id: string };
-    byId.set(r.id, { ...(row as object), author_id: null });
+    byId.set(r.id, { ...(row as object) });
   }
   return z
     .array(reportSchema)
