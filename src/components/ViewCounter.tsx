@@ -2,6 +2,8 @@ import { useEffect, useState } from "react";
 import { useT } from "@/i18n";
 import { Eye } from "lucide-react";
 import { supabase } from "@/integrations/supabase/client";
+import { incrementContentView } from "@/lib/views.functions";
+
 
 type Props = {
   type: "article" | "encyclopedia" | "forecast" | "page";
