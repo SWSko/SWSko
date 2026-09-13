@@ -174,14 +174,19 @@ function spread(list: StationReading[], limit: number): StationReading[] {
 
 function FitRegion({ data, box }: { data: FeatureCollection; box?: L.LatLngBoundsExpression }) {
   const map = useMap();
+  const done = useRef<string>("");
   useEffect(() => {
     const bounds = box ? L.latLngBounds(box as L.LatLngBoundsLiteral) : L.geoJSON(data).getBounds();
+    const sig = bounds.toBBoxString();
+    if (done.current === sig) return; // prispôsobiť výrez len raz pre danú oblasť
+    done.current = sig;
     map.fitBounds(bounds, { padding: [24, 24], animate: false });
-    map.setMinZoom(map.getZoom());
-    map.setMaxBounds(bounds.pad(0.15));
+    map.setMinZoom(Math.max(2, map.getZoom() - 0.5));
+    map.setMaxBounds(bounds.pad(0.5));
   }, [data, box, map]);
   return null;
 }
+
 
 function ZoomWatch({ onZoom }: { onZoom: (z: number) => void }) {
   const map = useMapEvents({ zoomend: (e) => onZoom(e.target.getZoom()) });
