@@ -55,32 +55,36 @@ export default function FlashNews() {
       </div>
       <ul className="space-y-2">
         {visible.map((n) => {
-          const body = (
+          const content = (
             <>
               <span
                 className={`mt-1.5 h-2 w-2 shrink-0 animate-pulse rounded-full ${DOT[n.severity] ?? DOT["info"]}`}
               />
-              <span className="font-mono text-xs text-muted-foreground">
-                {new Date(n.published_at).toLocaleTimeString("sk-SK", {
-                  hour: "2-digit",
-                  minute: "2-digit",
-                  timeZone: "Europe/Bratislava",
-                })}
-              </span>
-              <span className="min-w-0 flex-1">
-                {n.message}
-              </span>
-              <span
-                className={`inline-flex shrink-0 items-center rounded-full px-2 py-0.5 text-[10px] font-semibold uppercase tracking-wide ring-1 ${SOURCE_BADGE[n.source] ?? SOURCE_BADGE["manual"]}`}
-              >
-                {t(`home.flashNews.source.${n.source}` as const)}
-              </span>
-              {n.link && (
-                <span className="inline-flex shrink-0 items-center gap-1 rounded-full bg-background/70 px-2.5 py-1 text-xs font-semibold text-primary ring-1 ring-primary/30 transition-colors group-hover:bg-primary group-hover:text-primary-foreground">
-                  {t("home.flashNews.readMore")}
-                  <ArrowRight className="h-3 w-3" />
-                </span>
-              )}
+              <div className="min-w-0 flex-1">
+                <p className="text-sm leading-snug">
+                  <span className="mr-2 font-mono text-xs text-muted-foreground">
+                    {new Date(n.published_at).toLocaleTimeString("sk-SK", {
+                      hour: "2-digit",
+                      minute: "2-digit",
+                      timeZone: "Europe/Bratislava",
+                    })}
+                  </span>
+                  {n.message}
+                </p>
+                <div className="mt-1.5 flex flex-wrap items-center gap-2">
+                  <span
+                    className={`inline-flex items-center rounded-full px-2 py-0.5 text-[10px] font-semibold uppercase tracking-wide ring-1 ${SOURCE_BADGE[n.source] ?? SOURCE_BADGE["manual"]}`}
+                  >
+                    {t(`home.flashNews.source.${n.source}` as const)}
+                  </span>
+                  {n.link && (
+                    <span className="inline-flex items-center gap-1 rounded-full bg-background/70 px-2.5 py-1 text-xs font-semibold text-primary ring-1 ring-primary/30 transition-colors group-hover:bg-primary group-hover:text-primary-foreground">
+                      {t("home.flashNews.readMore")}
+                      <ArrowRight className="h-3 w-3" />
+                    </span>
+                  )}
+                </div>
+              </div>
             </>
           );
           return (
@@ -88,15 +92,15 @@ export default function FlashNews() {
               {n.link ? (
                 <a
                   href={n.link}
-                  className={`group flex items-start gap-3 rounded-lg border px-4 py-3 text-sm transition-colors hover:bg-accent/40 ${TONE[n.severity] ?? TONE["info"]}`}
+                  className={`group flex items-start gap-3 rounded-lg border px-4 py-3 transition-colors hover:bg-accent/40 ${TONE[n.severity] ?? TONE["info"]}`}
                 >
-                  {body}
+                  {content}
                 </a>
               ) : (
                 <div
-                  className={`flex items-start gap-3 rounded-lg border px-4 py-3 text-sm ${TONE[n.severity] ?? TONE["info"]}`}
+                  className={`flex items-start gap-3 rounded-lg border px-4 py-3 ${TONE[n.severity] ?? TONE["info"]}`}
                 >
-                  {body}
+                  {content}
                 </div>
               )}
             </li>
