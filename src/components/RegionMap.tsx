@@ -460,17 +460,8 @@ export default function RegionMap({
           style={{ position: "absolute", inset: 0, background: "var(--map-canvas)" }}
           className="reports-map"
         >
-          <FitRegion
-            data={geo}
-            box={
-              scope === "EU"
-                ? [
-                    [SCOPE_BBOX.EU.minLat, SCOPE_BBOX.EU.minLon],
-                    [SCOPE_BBOX.EU.maxLat, SCOPE_BBOX.EU.maxLon],
-                  ]
-                : undefined
-            }
-          />
+          <FitRegion data={geo} box={fitBox} />
+
           <ZoomWatch onZoom={setZoom} />
           {scope === "EU" && (
             <TileLayer
