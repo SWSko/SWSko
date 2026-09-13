@@ -69,12 +69,12 @@ export default function FlashNews() {
           return (
             <li key={n.id}>
               {n.link ? (
-                <Link
-                  to={n.link}
+                <a
+                  href={n.link}
                   className={`group flex items-start gap-3 rounded-lg border px-4 py-3 text-sm transition-colors hover:bg-accent/40 ${TONE[n.severity] ?? TONE["info"]}`}
                 >
                   {body}
-                </Link>
+                </a>
               ) : (
                 <div
                   className={`flex items-start gap-3 rounded-lg border px-4 py-3 text-sm ${TONE[n.severity] ?? TONE["info"]}`}
