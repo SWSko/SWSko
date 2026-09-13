@@ -7,6 +7,7 @@ import { usePageView } from "@/components/ViewCounter";
 import ShareButtons from "@/components/ShareButtons";
 import MapTabs from "@/components/MapTabs";
 import RadarScale from "@/components/RadarScale";
+import ScopedMapSection from "@/components/maps/ScopedMapSection";
 import { useRadarSource } from "@/lib/site-settings";
 
 /** Záložné zobrazenie (RainViewer) – zapína sa iba v administrácii. */
@@ -75,11 +76,16 @@ function RadarPage() {
         </div>
       </header>
 
-      <ClientOnly fallback={<LoadingFallback />}>
-        <Suspense fallback={<LoadingFallback />}>
-          {source === "rainviewer" ? <RadarMap /> : <RadarStaticMap />}
-        </Suspense>
-      </ClientOnly>
+      <ScopedMapSection
+        focus="radar"
+        skView={
+          <ClientOnly fallback={<LoadingFallback />}>
+            <Suspense fallback={<LoadingFallback />}>
+              {source === "rainviewer" ? <RadarMap /> : <RadarStaticMap />}
+            </Suspense>
+          </ClientOnly>
+        }
+      />
 
       <RadarScale className="mt-4" />
 

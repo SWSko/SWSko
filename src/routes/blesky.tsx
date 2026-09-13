@@ -6,6 +6,7 @@ import { Zap, Loader2 } from "lucide-react";
 import { usePageView } from "@/components/ViewCounter";
 import MapTabs from "@/components/MapTabs";
 import ShareButtons from "@/components/ShareButtons";
+import ScopedMapSection from "@/components/maps/ScopedMapSection";
 
 const LightningMap = lazyRetry(() => import("@/components/LightningMap"));
 
@@ -55,15 +56,20 @@ function LightningPage() {
         </div>
       </div>
 
-      <Suspense
-        fallback={
-          <div className="flex aspect-[2/1] w-full items-center justify-center rounded-xl border border-border bg-card/40">
-            <Loader2 className="h-8 w-8 animate-spin text-primary" />
-          </div>
+      <ScopedMapSection
+        focus="blesky"
+        skView={
+          <Suspense
+            fallback={
+              <div className="flex aspect-[2/1] w-full items-center justify-center rounded-xl border border-border bg-card/40">
+                <Loader2 className="h-8 w-8 animate-spin text-primary" />
+              </div>
+            }
+          >
+            <LightningMap />
+          </Suspense>
         }
-      >
-        <LightningMap />
-      </Suspense>
+      />
 
       <p className="mt-4 text-xs text-muted-foreground">
         {t("map.page.lightning.note")}
