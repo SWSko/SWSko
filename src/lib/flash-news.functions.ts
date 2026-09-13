@@ -3,10 +3,14 @@ import { z } from "zod";
 import { requireSupabaseAuth } from "@/integrations/supabase/auth-middleware";
 import { createServerSupabaseClient } from "./supabase-helpers";
 
+export const FLASH_SOURCES = ["manual", "article", "forecast"] as const;
+export type FlashSource = (typeof FLASH_SOURCES)[number];
+
 const flashSchema = z.object({
   id: z.string(),
   message: z.string(),
   severity: z.string(),
+  source: z.enum(FLASH_SOURCES).default("manual"),
   is_active: z.boolean(),
   author_name: z.string().nullable(),
   published_at: z.string(),
@@ -16,7 +20,7 @@ const flashSchema = z.object({
 
 export type FlashNews = z.infer<typeof flashSchema>;
 
-const SELECT = "id, message, severity, is_active, author_name, published_at, expires_at, link";
+const SELECT = "id, message, severity, source, is_active, author_name, published_at, expires_at, link";
 
 export const listActiveFlashNews = createServerFn({ method: "GET" }).handler(async () => {
   const { purgeExpired } = await import("@/lib/cleanup.server");
@@ -54,6 +58,7 @@ const upsertSchema = z.object({
   id: z.string().optional(),
   message: z.string().min(3, "Správa je príliš krátka").max(300),
   severity: z.enum(["info", "warning", "danger"]),
+  source: z.enum(FLASH_SOURCES).default("manual").optional(),
   is_active: z.boolean(),
   expires_at: z.string().nullable().optional(),
 });
@@ -65,6 +70,7 @@ export const saveFlashNews = createServerFn({ method: "POST" })
     const payload = {
       message: data.message.trim(),
       severity: data.severity,
+      source: data.source ?? "manual",
       is_active: data.is_active,
       expires_at: data.expires_at || null,
       author_id: context.userId,

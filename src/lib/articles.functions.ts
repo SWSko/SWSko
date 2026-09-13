@@ -138,6 +138,7 @@ async function flashForPublishedArticle(
   await supabase.from("flash_news").insert({
     message: title,
     severity: "info",
+    source: "article",
     is_active: true,
     expires_at: new Date(Date.now() + 6 * 3600_000).toISOString(),
     link,

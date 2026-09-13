@@ -171,7 +171,7 @@ function AdminFlashPage() {
                         dateStyle: "short",
                         timeStyle: "short",
                       })}{" "}
-                      • {n.severity} • {n.is_active ? "aktívna" : "skrytá"}
+                      • {n.severity} • {n.source} • {n.is_active ? "aktívna" : "skrytá"}
                       {n.expires_at
                         ? ` • do ${new Date(n.expires_at).toLocaleString("sk-SK", { dateStyle: "short", timeStyle: "short" })}`
                         : ""}

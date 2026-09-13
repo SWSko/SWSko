@@ -65,6 +65,34 @@ export const getForecastById = createServerFn({ method: "GET" })
     return row;
   });
 
+// Po zverejnení predpovede vytvoríme flash správu na úvodnej stránke (platnosť 6 h),
+// ktorá po kliknutí otvorí danú predpoveď.
+async function flashForPublishedForecast(
+  supabase: { from: (t: string) => any },
+  title: string,
+  id: string,
+  authorId: string,
+) {
+  const link = `/predpovede/${id}`;
+  const { data: existing } = await supabase
+    .from("flash_news")
+    .select("id")
+    .eq("link", link)
+    .eq("is_active", true)
+    .gt("expires_at", new Date().toISOString())
+    .limit(1);
+  if (existing && existing.length > 0) return;
+  await supabase.from("flash_news").insert({
+    message: title,
+    severity: "info",
+    source: "forecast",
+    is_active: true,
+    expires_at: new Date(Date.now() + 6 * 3600_000).toISOString(),
+    link,
+    author_id: authorId,
+  });
+}
+
 const forecastFormSchema = z.object({
   id: z.string().optional(),
   title: z.string().min(1, "Nadpis je povinný"),
@@ -87,6 +115,11 @@ export const saveForecast = createServerFn({ method: "POST" })
       author_id: context.userId,
     };
     if (data.id) {
+      const { data: prev } = await context.supabase
+        .from("forecasts")
+        .select("is_published")
+        .eq("id", data.id)
+        .maybeSingle();
       const { data: row, error } = await context.supabase
         .from("forecasts")
         .update(values)
@@ -94,6 +127,9 @@ export const saveForecast = createServerFn({ method: "POST" })
         .select("id")
         .single();
       if (error) throw error;
+      if (data.is_published && !prev?.is_published) {
+        await flashForPublishedForecast(context.supabase, data.title, data.id, context.userId);
+      }
       return row;
     }
     const { data: row, error } = await context.supabase
@@ -102,6 +138,9 @@ export const saveForecast = createServerFn({ method: "POST" })
       .select("id")
       .single();
     if (error) throw error;
+    if (data.is_published) {
+      await flashForPublishedForecast(context.supabase, data.title, row.id as string, context.userId);
+    }
     return row;
   });
 
