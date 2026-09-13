@@ -39,6 +39,8 @@ export const sk = {
   "home.myWeather.noReports": "Žiadne hlásenia",
   "home.myWeather.temperature": "Teplota",
   "home.myWeather.fullOverview": "Celý prehľad okresu {okres} →",
+  "home.myWeather.fromProfileDistrict": "Údaje pochádzajú z okresu, ktorý máš nastavený v profile.",
+
 
   "home.hereNow.title": "Tu a teraz",
   "home.hereNow.desc": "Podľa tvojej polohy ukážeme teplotu, vietor a čo sa deje v okolí. Polohu nikam neukladáme.",
@@ -161,6 +163,8 @@ export const en: Partial<Record<keyof typeof sk, string>> = {
   "home.myWeather.noReports": "No reports",
   "home.myWeather.temperature": "Temperature",
   "home.myWeather.fullOverview": "Full overview for {okres} district →",
+  "home.myWeather.fromProfileDistrict": "Data comes from the district set in your profile.",
+
 
   "home.hereNow.title": "Here and now",
   "home.hereNow.desc": "Based on your location we'll show temperature, wind and what's happening nearby. Your location is never stored.",
@@ -283,6 +287,8 @@ export const de: Partial<Record<keyof typeof sk, string>> = {
   "home.myWeather.noReports": "Keine Meldungen",
   "home.myWeather.temperature": "Temperatur",
   "home.myWeather.fullOverview": "Vollständige Übersicht für Bezirk {okres} →",
+  "home.myWeather.fromProfileDistrict": "Daten stammen aus dem Bezirk, den du im Profil eingestellt hast.",
+
 
   "home.hereNow.title": "Hier und jetzt",
   "home.hereNow.desc": "Basierend auf deinem Standort zeigen wir Temperatur, Wind und was in der Nähe passiert. Dein Standort wird nirgends gespeichert.",
