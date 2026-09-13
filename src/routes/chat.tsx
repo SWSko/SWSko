@@ -109,7 +109,7 @@ function ChatPage() {
       active = false;
       supabase.removeChannel(channel);
     };
-  }, []);
+  }, [user?.id]);
 
   useEffect(() => {
     const el = listRef.current;
