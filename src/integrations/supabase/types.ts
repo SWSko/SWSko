@@ -1082,30 +1082,7 @@ export type Database = {
       }
     }
     Views: {
-      chat_messages_public: {
-        Row: {
-          author_name: string | null
-          body: string | null
-          created_at: string | null
-          id: string | null
-          mine: boolean | null
-        }
-        Insert: {
-          author_name?: string | null
-          body?: string | null
-          created_at?: string | null
-          id?: string | null
-          mine?: never
-        }
-        Update: {
-          author_name?: string | null
-          body?: string | null
-          created_at?: string | null
-          id?: string | null
-          mine?: never
-        }
-        Relationships: []
-      }
+      [_ in never]: never
     }
     Functions: {
       content_view_stats: {
