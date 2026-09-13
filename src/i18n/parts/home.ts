@@ -74,6 +74,9 @@ export const sk = {
   "home.flashNews.showLess": "Zobraziť menej",
   "home.flashNews.showAll": "Zobraziť všetky ({count})",
   "home.flashNews.readMore": "Čítať ďalej",
+  "home.flashNews.source.article": "Aktualita",
+  "home.flashNews.source.forecast": "Predpoveď",
+  "home.flashNews.source.manual": "Flash",
 
   "home.storm.title": "Predpoveď búrok",
   "home.storm.validRange": "platí {from} – {to} h",
@@ -193,6 +196,9 @@ export const en: Partial<Record<keyof typeof sk, string>> = {
   "home.flashNews.showLess": "Show less",
   "home.flashNews.showAll": "Show all ({count})",
   "home.flashNews.readMore": "Read more",
+  "home.flashNews.source.article": "News",
+  "home.flashNews.source.forecast": "Forecast",
+  "home.flashNews.source.manual": "Flash",
 
   "home.storm.title": "Storm forecast",
   "home.storm.validRange": "valid {from} – {to}",
@@ -312,6 +318,9 @@ export const de: Partial<Record<keyof typeof sk, string>> = {
   "home.flashNews.showLess": "Weniger anzeigen",
   "home.flashNews.showAll": "Alle anzeigen ({count})",
   "home.flashNews.readMore": "Weiterlesen",
+  "home.flashNews.source.article": "Neuigkeit",
+  "home.flashNews.source.forecast": "Vorhersage",
+  "home.flashNews.source.manual": "Flash",
 
   "home.storm.title": "Gewittervorhersage",
   "home.storm.validRange": "gültig {from} – {to} Uhr",
