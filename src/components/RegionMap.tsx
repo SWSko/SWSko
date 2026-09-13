@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useMemo, useState } from "react";
+import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import type { TranslationKey } from "@/i18n/dictionaries";
 type TFn = (k: TranslationKey, vars?: Record<string, string | number>) => string;
 import {
@@ -174,14 +174,19 @@ function spread(list: StationReading[], limit: number): StationReading[] {
 
 function FitRegion({ data, box }: { data: FeatureCollection; box?: L.LatLngBoundsExpression }) {
   const map = useMap();
+  const done = useRef<string>("");
   useEffect(() => {
     const bounds = box ? L.latLngBounds(box as L.LatLngBoundsLiteral) : L.geoJSON(data).getBounds();
+    const sig = bounds.toBBoxString();
+    if (done.current === sig) return; // prispôsobiť výrez len raz pre danú oblasť
+    done.current = sig;
     map.fitBounds(bounds, { padding: [24, 24], animate: false });
-    map.setMinZoom(map.getZoom());
-    map.setMaxBounds(bounds.pad(0.15));
+    map.setMinZoom(Math.max(2, map.getZoom() - 0.5));
+    map.setMaxBounds(bounds.pad(0.5));
   }, [data, box, map]);
   return null;
 }
+
 
 function ZoomWatch({ onZoom }: { onZoom: (z: number) => void }) {
   const map = useMapEvents({ zoomend: (e) => onZoom(e.target.getZoom()) });
@@ -360,7 +365,19 @@ export default function RegionMap({
     };
   }, [scope]);
 
+  const fitBox = useMemo<L.LatLngBoundsExpression | undefined>(
+    () =>
+      scope === "EU"
+        ? [
+            [SCOPE_BBOX.EU.minLat, SCOPE_BBOX.EU.minLon],
+            [SCOPE_BBOX.EU.maxLat, SCOPE_BBOX.EU.maxLon],
+          ]
+        : undefined,
+    [scope],
+  );
+
   const shmu = useLatestFrame("/api/public/radar/shmu/frames");
+
   const chmi = useLatestFrame("/api/public/radar/chmi/frames");
   const inca = useLatestFrame("/api/public/radar/opera/frames");
   const opera = scope === "EU" ? inca : null;
@@ -443,17 +460,8 @@ export default function RegionMap({
           style={{ position: "absolute", inset: 0, background: "var(--map-canvas)" }}
           className="reports-map"
         >
-          <FitRegion
-            data={geo}
-            box={
-              scope === "EU"
-                ? [
-                    [SCOPE_BBOX.EU.minLat, SCOPE_BBOX.EU.minLon],
-                    [SCOPE_BBOX.EU.maxLat, SCOPE_BBOX.EU.maxLon],
-                  ]
-                : undefined
-            }
-          />
+          <FitRegion data={geo} box={fitBox} />
+
           <ZoomWatch onZoom={setZoom} />
           {scope === "EU" && (
             <TileLayer
