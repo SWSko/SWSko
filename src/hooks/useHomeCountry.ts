@@ -1,5 +1,6 @@
 import { useCallback, useEffect, useState } from "react";
 import type { CountryCode } from "@/lib/countries";
+import { setMapScope } from "@/hooks/useMapScope";
 
 const KEY = "sws.home.country";
 
