@@ -1,6 +1,6 @@
 import { useQuery } from "@tanstack/react-query";
 import { useServerFn } from "@tanstack/react-start";
-import { Radio } from "lucide-react";
+import { ArrowRight, Radio } from "lucide-react";
 import { useState } from "react";
 import { useHydrated } from "@tanstack/react-router";
 import { listActiveFlashNews } from "@/lib/flash-news.functions";
