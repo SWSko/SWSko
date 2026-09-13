@@ -1,7 +1,15 @@
 import { useCallback, useEffect, useMemo, useState } from "react";
 import type { TranslationKey } from "@/i18n/dictionaries";
 type TFn = (k: TranslationKey, vars?: Record<string, string | number>) => string;
-import { MapContainer, GeoJSON, ImageOverlay, Marker, useMap, useMapEvents } from "react-leaflet";
+import {
+  MapContainer,
+  GeoJSON,
+  ImageOverlay,
+  Marker,
+  TileLayer,
+  useMap,
+  useMapEvents,
+} from "react-leaflet";
 import L from "leaflet";
 import "leaflet/dist/leaflet.css";
 import type { FeatureCollection } from "geojson";
@@ -58,12 +66,109 @@ function tempColor(t: number): string {
   return "#ef4444";
 }
 
-/** Rovnomerné preriedenie staníc, aby mapa ostala čitateľná. */
-function thin(list: StationReading[], limit: number): StationReading[] {
+/** Najdôležitejšie európske mestá — zobrazujú sa ako prvé aj pri veľkom oddialení. */
+const MAJOR_CITIES = new Set([
+  "London",
+  "Paris",
+  "Madrid",
+  "Lisbon",
+  "Barcelona",
+  "Rome",
+  "Milan",
+  "Naples",
+  "Berlin",
+  "Munich",
+  "Hamburg",
+  "Frankfurt am Main",
+  "Cologne",
+  "Amsterdam",
+  "Brussels",
+  "Zürich",
+  "Geneva",
+  "Vienna",
+  "Prague",
+  "Bratislava",
+  "Budapest",
+  "Warsaw",
+  "Kraków",
+  "Gdańsk",
+  "Ljubljana",
+  "Zagreb",
+  "Belgrade",
+  "Sarajevo",
+  "Skopje",
+  "Tirana",
+  "Athens",
+  "Thessaloniki",
+  "Sofia",
+  "Bucharest",
+  "Chisinau",
+  "Kyiv",
+  "Lviv",
+  "Odessa",
+  "Minsk",
+  "Vilnius",
+  "Riga",
+  "Tallinn",
+  "Helsinki",
+  "Stockholm",
+  "Göteborg",
+  "Oslo",
+  "Bergen",
+  "Copenhagen",
+  "Dublin",
+  "Edinburgh",
+  "Manchester",
+  "Reykjavík",
+  "Moscow",
+  "Saint Petersburg",
+  "Istanbul",
+  "Ankara",
+  "Valletta",
+  "Palermo",
+  "Seville",
+  "Bilbao",
+  "Porto",
+  "Toulouse",
+  "Marseille",
+  "Lyon",
+  "Nantes",
+  "Bordeaux",
+  "Tromsø",
+  "Murmansk",
+  "Rovaniemi",
+]);
+
+/**
+ * Priestorovo rovnomerný výber staníc — mapa sa nezahltí a body pokryjú celú oblasť.
+ * Najdôležitejšie mestá majú prednosť pred ostatnými v tej istej bunke mriežky.
+ */
+function spread(list: StationReading[], limit: number): StationReading[] {
   if (list.length <= limit) return list;
-  const step = list.length / limit;
-  const out: StationReading[] = [];
-  for (let i = 0; i < limit; i++) out.push(list[Math.floor(i * step)]);
+  const lats = list.map((s) => s.lat as number);
+  const lons = list.map((s) => s.lon as number);
+  const minLat = Math.min(...lats);
+  const maxLat = Math.max(...lats);
+  const minLon = Math.min(...lons);
+  const maxLon = Math.max(...lons);
+  const cells = Math.max(2, Math.ceil(Math.sqrt(limit * 1.6)));
+  const dLat = (maxLat - minLat) / cells || 1;
+  const dLon = (maxLon - minLon) / cells || 1;
+  const ranked = [...list].sort(
+    (a, b) => Number(MAJOR_CITIES.has(b.name)) - Number(MAJOR_CITIES.has(a.name)),
+  );
+  const taken = new Map<string, StationReading>();
+  const rest: StationReading[] = [];
+  for (const s of ranked) {
+    const key = `${Math.floor(((s.lat as number) - minLat) / dLat)}:${Math.floor(((s.lon as number) - minLon) / dLon)}`;
+    if (!taken.has(key)) taken.set(key, s);
+    else rest.push(s);
+  }
+  const out = [...taken.values()].slice(0, limit);
+  for (const s of rest) {
+    if (out.length >= limit) break;
+    out.push(s);
+  }
   return out;
 }
 
@@ -79,7 +184,15 @@ function FitRegion({ data, box }: { data: FeatureCollection; box?: L.LatLngBound
 }
 
 function ZoomWatch({ onZoom }: { onZoom: (z: number) => void }) {
-  useMapEvents({ zoomend: (e) => onZoom(e.target.getZoom()) });
+  const map = useMapEvents({ zoomend: (e) => onZoom(e.target.getZoom()) });
+  useEffect(() => {
+    onZoom(map.getZoom());
+    const report = () => onZoom(map.getZoom());
+    map.on("moveend", report);
+    return () => {
+      map.off("moveend", report);
+    };
+  }, [map, onZoom]);
   return null;
 }
 
@@ -254,10 +367,15 @@ export default function RegionMap({
 
   const shownTemps = useMemo(() => {
     const z = Math.floor(zoom);
-    const base = z <= 4 ? 90 : z <= 6 ? 130 : z === 7 ? 170 : z === 8 ? 240 : z === 9 ? 320 : Infinity;
-    const limit = scope === "EU" ? base : z <= 6 ? 40 : z === 7 ? 70 : z === 8 ? 120 : z === 9 ? 200 : Infinity;
+    if (scope === "EU") {
+      // Pri oddialení len európske mestá, po priblížení pribúdajú aj národné stanice.
+      const pool = z <= 5 ? temps.filter((s) => String(s.id).startsWith("eu-")) : temps;
+      const limit = z <= 3 ? 40 : z === 4 ? 65 : z === 5 ? 110 : z === 6 ? 170 : z === 7 ? 260 : z === 8 ? 380 : Infinity;
+      return Number.isFinite(limit) ? spread(pool, limit as number) : pool;
+    }
+    const limit = z <= 6 ? 40 : z === 7 ? 70 : z === 8 ? 120 : z === 9 ? 200 : Infinity;
     if (!Number.isFinite(limit)) return temps;
-    return thin(temps, limit as number);
+    return spread(temps, limit as number);
   }, [temps, zoom, scope]);
 
 
@@ -337,7 +455,30 @@ export default function RegionMap({
             }
           />
           <ZoomWatch onZoom={setZoom} />
-          <GeoJSON data={geo} style={() => ({ ...DISTRICT_BASE_STYLE })} />
+          {scope === "EU" && (
+            <TileLayer
+              url="https://tile.openstreetmap.org/{z}/{x}/{y}.png"
+              attribution="&copy; OpenStreetMap contributors"
+              className="osm-dark-tiles"
+              zIndex={100}
+            />
+          )}
+          <GeoJSON
+            data={geo}
+            style={() =>
+              scope === "EU"
+                ? { color: "#94a3b8", weight: 0.8, opacity: 0.7, fill: false }
+                : { ...DISTRICT_BASE_STYLE }
+            }
+            interactive={scope !== "EU"}
+          />
+          {scope === "EU" && (
+            <TileLayer
+              url="https://services.arcgisonline.com/ArcGIS/rest/services/Reference/World_Boundaries_and_Places/MapServer/tile/{z}/{y}/{x}"
+              attribution="Esri, HERE, Garmin"
+              zIndex={650}
+            />
+          )}
           {outlines && (
             <GeoJSON
               data={outlines}
