@@ -118,6 +118,33 @@ const articleFormSchema = z.object({
   published_at: publishedAtField,
 });
 
+// Po zverejnení aktuality vytvoríme flash správu na úvodnej stránke (platnosť 6 h),
+// ktorá po kliknutí otvorí článok.
+async function flashForPublishedArticle(
+  supabase: { from: (t: string) => any },
+  title: string,
+  slug: string,
+  authorId: string,
+) {
+  const link = `/aktuality/${slug}`;
+  const { data: existing } = await supabase
+    .from("flash_news")
+    .select("id")
+    .eq("link", link)
+    .eq("is_active", true)
+    .gt("expires_at", new Date().toISOString())
+    .limit(1);
+  if (existing && existing.length > 0) return;
+  await supabase.from("flash_news").insert({
+    message: title,
+    severity: "info",
+    is_active: true,
+    expires_at: new Date(Date.now() + 6 * 3600_000).toISOString(),
+    link,
+    author_id: authorId,
+  });
+}
+
 export const saveArticle = createServerFn({ method: "POST" })
   .middleware([requireSupabaseAuth])
   .inputValidator((input) => articleFormSchema.parse(input))
@@ -137,6 +164,11 @@ export const saveArticle = createServerFn({ method: "POST" })
     };
 
     if (data.id) {
+      const { data: prev } = await context.supabase
+        .from("articles")
+        .select("status")
+        .eq("id", data.id)
+        .maybeSingle();
       const { data: article, error } = await context.supabase
         .from("articles")
         .update(values)
@@ -144,6 +176,9 @@ export const saveArticle = createServerFn({ method: "POST" })
         .select("slug")
         .single();
       if (error) throw error;
+      if (data.status === "published" && prev?.status !== "published") {
+        await flashForPublishedArticle(context.supabase, data.title, data.slug, context.userId);
+      }
       return article;
     }
 
@@ -157,6 +192,9 @@ export const saveArticle = createServerFn({ method: "POST" })
         throw new Error("Článok s týmto slugom už existuje. Zmeň slug (URL adresu) článku.");
       }
       throw error;
+    }
+    if (data.status === "published") {
+      await flashForPublishedArticle(context.supabase, data.title, data.slug, context.userId);
     }
     return article;
   });

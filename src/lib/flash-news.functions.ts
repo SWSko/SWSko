@@ -11,11 +11,12 @@ const flashSchema = z.object({
   author_name: z.string().nullable(),
   published_at: z.string(),
   expires_at: z.string().nullable(),
+  link: z.string().nullable().default(null),
 });
 
 export type FlashNews = z.infer<typeof flashSchema>;
 
-const SELECT = "id, message, severity, is_active, author_name, published_at, expires_at";
+const SELECT = "id, message, severity, is_active, author_name, published_at, expires_at, link";
 
 export const listActiveFlashNews = createServerFn({ method: "GET" }).handler(async () => {
   const { purgeExpired } = await import("@/lib/cleanup.server");

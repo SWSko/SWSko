@@ -458,6 +458,7 @@ export type Database = {
           expires_at: string | null
           id: string
           is_active: boolean
+          link: string | null
           message: string
           published_at: string
           severity: string
@@ -470,6 +471,7 @@ export type Database = {
           expires_at?: string | null
           id?: string
           is_active?: boolean
+          link?: string | null
           message: string
           published_at?: string
           severity?: string
@@ -482,6 +484,7 @@ export type Database = {
           expires_at?: string | null
           id?: string
           is_active?: boolean
+          link?: string | null
           message?: string
           published_at?: string
           severity?: string
