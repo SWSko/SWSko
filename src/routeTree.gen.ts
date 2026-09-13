@@ -85,6 +85,7 @@ import { Route as AuthenticatedAdminAerologiaRouteImport } from './routes/_authe
 import { Route as AuthenticatedAdminPredpovedeIndexRouteImport } from './routes/_authenticated/admin.predpovede.index'
 import { Route as AuthenticatedAdminEncyklopediaIndexRouteImport } from './routes/_authenticated/admin.encyklopedia.index'
 import { Route as AuthenticatedAdminArticlesIndexRouteImport } from './routes/_authenticated/admin.articles.index'
+import { Route as ApiPublicWeatherEuropeRouteImport } from './routes/api/public/weather/europe'
 import { Route as ApiPublicTilesBasemapRouteImport } from './routes/api/public/tiles/basemap'
 import { Route as ApiPublicHooksWindPollRouteImport } from './routes/api/public/hooks/wind-poll'
 import { Route as ApiPublicHooksTempExtremesPollRouteImport } from './routes/api/public/hooks/temp-extremes-poll'
@@ -507,6 +508,11 @@ const AuthenticatedAdminArticlesIndexRoute =
     path: '/articles/',
     getParentRoute: () => AuthenticatedAdminRoute,
   } as any)
+const ApiPublicWeatherEuropeRoute = ApiPublicWeatherEuropeRouteImport.update({
+  id: '/api/public/weather/europe',
+  path: '/api/public/weather/europe',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const ApiPublicTilesBasemapRoute = ApiPublicTilesBasemapRouteImport.update({
   id: '/api/public/tiles/basemap',
   path: '/api/public/tiles/basemap',
@@ -792,6 +798,7 @@ export interface FileRoutesByFullPath {
   '/api/public/hooks/temp-extremes-poll': typeof ApiPublicHooksTempExtremesPollRoute
   '/api/public/hooks/wind-poll': typeof ApiPublicHooksWindPollRoute
   '/api/public/tiles/basemap': typeof ApiPublicTilesBasemapRoute
+  '/api/public/weather/europe': typeof ApiPublicWeatherEuropeRoute
   '/admin/articles/': typeof AuthenticatedAdminArticlesIndexRoute
   '/admin/encyklopedia/': typeof AuthenticatedAdminEncyklopediaIndexRoute
   '/admin/predpovede/': typeof AuthenticatedAdminPredpovedeIndexRoute
@@ -896,6 +903,7 @@ export interface FileRoutesByTo {
   '/api/public/hooks/temp-extremes-poll': typeof ApiPublicHooksTempExtremesPollRoute
   '/api/public/hooks/wind-poll': typeof ApiPublicHooksWindPollRoute
   '/api/public/tiles/basemap': typeof ApiPublicTilesBasemapRoute
+  '/api/public/weather/europe': typeof ApiPublicWeatherEuropeRoute
   '/admin/articles': typeof AuthenticatedAdminArticlesIndexRoute
   '/admin/encyklopedia': typeof AuthenticatedAdminEncyklopediaIndexRoute
   '/admin/predpovede': typeof AuthenticatedAdminPredpovedeIndexRoute
@@ -1008,6 +1016,7 @@ export interface FileRoutesById {
   '/api/public/hooks/temp-extremes-poll': typeof ApiPublicHooksTempExtremesPollRoute
   '/api/public/hooks/wind-poll': typeof ApiPublicHooksWindPollRoute
   '/api/public/tiles/basemap': typeof ApiPublicTilesBasemapRoute
+  '/api/public/weather/europe': typeof ApiPublicWeatherEuropeRoute
   '/_authenticated/admin/articles/': typeof AuthenticatedAdminArticlesIndexRoute
   '/_authenticated/admin/encyklopedia/': typeof AuthenticatedAdminEncyklopediaIndexRoute
   '/_authenticated/admin/predpovede/': typeof AuthenticatedAdminPredpovedeIndexRoute
@@ -1120,6 +1129,7 @@ export interface FileRouteTypes {
     | '/api/public/hooks/temp-extremes-poll'
     | '/api/public/hooks/wind-poll'
     | '/api/public/tiles/basemap'
+    | '/api/public/weather/europe'
     | '/admin/articles/'
     | '/admin/encyklopedia/'
     | '/admin/predpovede/'
@@ -1224,6 +1234,7 @@ export interface FileRouteTypes {
     | '/api/public/hooks/temp-extremes-poll'
     | '/api/public/hooks/wind-poll'
     | '/api/public/tiles/basemap'
+    | '/api/public/weather/europe'
     | '/admin/articles'
     | '/admin/encyklopedia'
     | '/admin/predpovede'
@@ -1335,6 +1346,7 @@ export interface FileRouteTypes {
     | '/api/public/hooks/temp-extremes-poll'
     | '/api/public/hooks/wind-poll'
     | '/api/public/tiles/basemap'
+    | '/api/public/weather/europe'
     | '/_authenticated/admin/articles/'
     | '/_authenticated/admin/encyklopedia/'
     | '/_authenticated/admin/predpovede/'
@@ -1419,6 +1431,7 @@ export interface RootRouteChildren {
   ApiPublicHooksTempExtremesPollRoute: typeof ApiPublicHooksTempExtremesPollRoute
   ApiPublicHooksWindPollRoute: typeof ApiPublicHooksWindPollRoute
   ApiPublicTilesBasemapRoute: typeof ApiPublicTilesBasemapRoute
+  ApiPublicWeatherEuropeRoute: typeof ApiPublicWeatherEuropeRoute
   ApiPublicRadarChmiFramesRoute: typeof ApiPublicRadarChmiFramesRoute
   ApiPublicRadarChmiImageRoute: typeof ApiPublicRadarChmiImageRoute
   ApiPublicRadarIncaFramesRoute: typeof ApiPublicRadarIncaFramesRoute
@@ -1967,6 +1980,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AuthenticatedAdminArticlesIndexRouteImport
       parentRoute: typeof AuthenticatedAdminRoute
     }
+    '/api/public/weather/europe': {
+      id: '/api/public/weather/europe'
+      path: '/api/public/weather/europe'
+      fullPath: '/api/public/weather/europe'
+      preLoaderRoute: typeof ApiPublicWeatherEuropeRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/api/public/tiles/basemap': {
       id: '/api/public/tiles/basemap'
       path: '/api/public/tiles/basemap'
@@ -2403,6 +2423,7 @@ const rootRouteChildren: RootRouteChildren = {
   ApiPublicHooksTempExtremesPollRoute: ApiPublicHooksTempExtremesPollRoute,
   ApiPublicHooksWindPollRoute: ApiPublicHooksWindPollRoute,
   ApiPublicTilesBasemapRoute: ApiPublicTilesBasemapRoute,
+  ApiPublicWeatherEuropeRoute: ApiPublicWeatherEuropeRoute,
   ApiPublicRadarChmiFramesRoute: ApiPublicRadarChmiFramesRoute,
   ApiPublicRadarChmiImageRoute: ApiPublicRadarChmiImageRoute,
   ApiPublicRadarIncaFramesRoute: ApiPublicRadarIncaFramesRoute,
