@@ -48,24 +48,43 @@ export default function FlashNews() {
         </h2>
       </div>
       <ul className="space-y-2">
-        {visible.map((n) => (
-          <li
-            key={n.id}
-            className={`flex items-start gap-3 rounded-lg border px-4 py-3 text-sm ${TONE[n.severity] ?? TONE["info"]}`}
-          >
-            <span
-              className={`mt-1.5 h-2 w-2 shrink-0 animate-pulse rounded-full ${DOT[n.severity] ?? DOT["info"]}`}
-            />
-            <span className="font-mono text-xs text-muted-foreground">
-              {new Date(n.published_at).toLocaleTimeString("sk-SK", {
-                hour: "2-digit",
-                minute: "2-digit",
-                timeZone: "Europe/Bratislava",
-              })}
-            </span>
-            <span className="min-w-0 flex-1">{n.message}</span>
-          </li>
-        ))}
+        {visible.map((n) => {
+          const body = (
+            <>
+              <span
+                className={`mt-1.5 h-2 w-2 shrink-0 animate-pulse rounded-full ${DOT[n.severity] ?? DOT["info"]}`}
+              />
+              <span className="font-mono text-xs text-muted-foreground">
+                {new Date(n.published_at).toLocaleTimeString("sk-SK", {
+                  hour: "2-digit",
+                  minute: "2-digit",
+                  timeZone: "Europe/Bratislava",
+                })}
+              </span>
+              <span className={`min-w-0 flex-1 ${n.link ? "underline-offset-4 group-hover:underline" : ""}`}>
+                {n.message}
+              </span>
+            </>
+          );
+          return (
+            <li key={n.id}>
+              {n.link ? (
+                <Link
+                  to={n.link}
+                  className={`group flex items-start gap-3 rounded-lg border px-4 py-3 text-sm transition-colors hover:bg-accent/40 ${TONE[n.severity] ?? TONE["info"]}`}
+                >
+                  {body}
+                </Link>
+              ) : (
+                <div
+                  className={`flex items-start gap-3 rounded-lg border px-4 py-3 text-sm ${TONE[n.severity] ?? TONE["info"]}`}
+                >
+                  {body}
+                </div>
+              )}
+            </li>
+          );
+        })}
       </ul>
       {data.length > 3 && (
         <button
