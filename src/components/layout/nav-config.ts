@@ -46,13 +46,6 @@ export const MAP_BAR_PATHS = MAP_BAR_LINKS.map((m) => m.to);
 export const NAV: NavEntry[] = [
   { kind: "link", to: "/", labelKey: "nav.home" },
   {
-    kind: "link",
-    to: "/sk-a-okolie",
-    labelKey: "nav.skAround",
-    shortLabelKey: "nav.skAround.short",
-  },
-
-  {
     kind: "group",
     id: "sk",
     labelKey: "nav.weatherSK",
@@ -60,6 +53,7 @@ export const NAV: NavEntry[] = [
     items: [
       { to: "/teploty", labelKey: "map.layer.temps", descKey: "nav.temps.desc" },
       { to: "/pocasie", labelKey: "nav.temps", descKey: "nav.temps.desc" },
+      { to: "/zrazky", labelKey: "map.precip", descKey: "nav.temps.desc" },
       { to: "/predpovede", labelKey: "nav.forecasts", descKey: "nav.forecasts.desc" },
       { to: "/predpoved-okresy", labelKey: "nav.districts", descKey: "nav.districts.desc" },
     ],
@@ -92,7 +86,6 @@ export const NAV: NavEntry[] = [
       },
     ],
   },
-  { kind: "link", to: "/radar-europa", labelKey: "nav.euroRadar" },
   { kind: "link", to: "/obloha", labelKey: "nav.astronomy" },
   { kind: "link", to: "/aktuality", labelKey: "nav.news" },
   {
