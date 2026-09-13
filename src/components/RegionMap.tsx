@@ -254,10 +254,12 @@ export default function RegionMap({
 
   const shownTemps = useMemo(() => {
     const z = Math.floor(zoom);
-    const limit = z <= 6 ? 40 : z === 7 ? 70 : z === 8 ? 120 : z === 9 ? 200 : Infinity;
+    const base = z <= 4 ? 90 : z <= 6 ? 130 : z === 7 ? 170 : z === 8 ? 240 : z === 9 ? 320 : Infinity;
+    const limit = scope === "EU" ? base : z <= 6 ? 40 : z === 7 ? 70 : z === 8 ? 120 : z === 9 ? 200 : Infinity;
     if (!Number.isFinite(limit)) return temps;
     return thin(temps, limit as number);
-  }, [temps, zoom]);
+  }, [temps, zoom, scope]);
+
 
   if (!geo) {
     return (
