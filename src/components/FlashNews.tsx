@@ -18,6 +18,12 @@ const DOT: Record<string, string> = {
   danger: "bg-destructive",
 };
 
+const SOURCE_BADGE: Record<string, string> = {
+  article: "bg-sky-500/15 text-sky-700 ring-sky-500/30 dark:bg-sky-400/15 dark:text-sky-300",
+  forecast: "bg-emerald-500/15 text-emerald-700 ring-emerald-500/30 dark:bg-emerald-400/15 dark:text-emerald-300",
+  manual: "bg-muted text-muted-foreground ring-border",
+};
+
 export default function FlashNews() {
   const t = useT();
   const fetchNews = useServerFn(listActiveFlashNews);
