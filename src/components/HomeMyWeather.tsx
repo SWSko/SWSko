@@ -13,6 +13,8 @@ import RainNowcast from "@/components/RainNowcast";
 import { toKmh, WIND_LEVELS } from "@/lib/wind-constants";
 import { styleForJav } from "@/lib/jav-style";
 import { useT } from "@/i18n";
+import { Button } from "@/components/ui/button";
+import { Dialog, DialogTrigger, DialogContent, DialogTitle, DialogDescription } from "@/components/ui/dialog";
 
 
 type Severity = "calm" | "watch" | "danger";
@@ -120,14 +122,21 @@ export default function HomeMyWeather() {
 
   return (
     <section className="mx-auto w-full max-w-7xl px-4 pt-6 sm:px-6">
-      <div className="overflow-hidden rounded-xl border border-border bg-card/50">
+      <Dialog>
+        <DialogTrigger asChild>
+          <Button variant="outline" className="h-auto w-full justify-start gap-3 whitespace-normal rounded-lg px-4 py-4 text-left">
+            <MapPin className="h-5 w-5 shrink-0 text-primary" />
+            <span>Zobraziť počasie v okrese {data.okres}</span>
+          </Button>
+        </DialogTrigger>
+        <DialogContent className="max-h-[85dvh] w-[calc(100%-2rem)] max-w-3xl gap-0 overflow-y-auto rounded-lg p-0">
         <div className={`h-1 w-full ${sevBar}`} aria-hidden />
         <div className="p-4">
-          <div className="mb-3 flex flex-wrap items-baseline justify-between gap-2">
-            <h2 className="text-lg font-semibold">
+          <div className="mb-3 flex flex-wrap items-baseline justify-between gap-2 pr-8">
+            <DialogTitle className="text-lg font-semibold leading-normal">
               {t("home.myWeather.title", { okres: data.okres })}
-            </h2>
-            <span className="text-xs font-medium text-muted-foreground">{severityLabel}</span>
+            </DialogTitle>
+            <DialogDescription className="text-xs font-medium text-muted-foreground">{severityLabel}</DialogDescription>
           </div>
 
           <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
@@ -195,7 +204,8 @@ export default function HomeMyWeather() {
           </div>
 
         </div>
-      </div>
+        </DialogContent>
+      </Dialog>
     </section>
   );
 }
