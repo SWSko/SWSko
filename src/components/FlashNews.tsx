@@ -1,6 +1,6 @@
 import { useQuery } from "@tanstack/react-query";
 import { useServerFn } from "@tanstack/react-start";
-import { Radio } from "lucide-react";
+import { ArrowRight, Radio } from "lucide-react";
 import { useState } from "react";
 import { useHydrated } from "@tanstack/react-router";
 import { listActiveFlashNews } from "@/lib/flash-news.functions";
@@ -61,9 +61,15 @@ export default function FlashNews() {
                   timeZone: "Europe/Bratislava",
                 })}
               </span>
-              <span className={`min-w-0 flex-1 ${n.link ? "underline-offset-4 group-hover:underline" : ""}`}>
+              <span className="min-w-0 flex-1">
                 {n.message}
               </span>
+              {n.link && (
+                <span className="inline-flex shrink-0 items-center gap-1 rounded-full bg-background/70 px-2.5 py-1 text-xs font-semibold text-primary ring-1 ring-primary/30 group-hover:bg-primary group-hover:text-primary-foreground transition-colors">
+                  {t("home.flashNews.readMore")}
+                  <ArrowRight className="h-3 w-3" />
+                </span>
+              )}
             </>
           );
           return (
