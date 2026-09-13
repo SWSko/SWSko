@@ -1,31 +1,40 @@
 import { createServerFn } from "@tanstack/react-start";
 import { z } from "zod";
 import { requireSupabaseAuth } from "@/integrations/supabase/auth-middleware";
+import { assertStaff } from "@/lib/require-staff";
+
 import {
   getFacebookCredentials,
   publishArticleToFacebook,
   testFacebookConnection,
 } from "./facebook.server";
 
-export const getFacebookStatus = createServerFn({ method: "GET" }).handler(async () => {
-  const { pageId, pageAccessToken } = getFacebookCredentials();
-  return {
-    configured: Boolean(pageId && pageAccessToken),
-    pageId: pageId ?? null,
-  };
-});
+export const getFacebookStatus = createServerFn({ method: "GET" })
+  .middleware([requireSupabaseAuth])
+  .handler(async ({ context }) => {
+    await assertStaff(context.supabase, context.userId);
+    const { pageId, pageAccessToken } = getFacebookCredentials();
+    return {
+      configured: Boolean(pageId && pageAccessToken),
+      pageId: pageId ?? null,
+    };
+  });
 
-export const testFacebookConnectionFn = createServerFn({ method: "POST" }).handler(async () => {
-  const { pageId, pageAccessToken } = getFacebookCredentials();
-  if (!pageId || !pageAccessToken) {
-    return { ok: false, error: "Facebook credentials nie sú nastavené." } as const;
-  }
-  const res = await testFacebookConnection({ pageId, pageAccessToken });
-  if (!res.ok) return { ok: false, error: res.error } as const;
-  return { ok: true, pageId: res.pageId, pageName: res.pageName } as const;
-});
+export const testFacebookConnectionFn = createServerFn({ method: "POST" })
+  .middleware([requireSupabaseAuth])
+  .handler(async ({ context }) => {
+    await assertStaff(context.supabase, context.userId);
+    const { pageId, pageAccessToken } = getFacebookCredentials();
+    if (!pageId || !pageAccessToken) {
+      return { ok: false, error: "Facebook credentials nie sú nastavené." } as const;
+    }
+    const res = await testFacebookConnection({ pageId, pageAccessToken });
+    if (!res.ok) return { ok: false, error: res.error } as const;
+    return { ok: true, pageId: res.pageId, pageName: res.pageName } as const;
+  });
 
 export const publishToFacebook = createServerFn({ method: "POST" })
+  .middleware([requireSupabaseAuth])
   .inputValidator((input) =>
     z
       .object({
@@ -37,7 +46,9 @@ export const publishToFacebook = createServerFn({ method: "POST" })
       })
       .parse(input),
   )
-  .handler(async ({ data }) => {
+  .handler(async ({ data, context }) => {
+    await assertStaff(context.supabase, context.userId);
+
     const { pageId, pageAccessToken } = getFacebookCredentials();
     if (!pageId || !pageAccessToken) {
       return { ok: false, error: "Facebook credentials nie sú nastavené." } as const;

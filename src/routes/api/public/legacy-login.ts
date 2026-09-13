@@ -49,32 +49,30 @@ export const Route = createFileRoute("/api/public/legacy-login")({
 
         if (!authUser) return Response.json({ upgraded: false });
 
-        const { data: profile } = await supabaseAdmin
-          .from("profiles")
-          .select("id, legacy_password_hash")
-          .eq("id", authUser.id)
+        const { data: legacy } = await supabaseAdmin
+          .from("legacy_credentials")
+          .select("user_id, password_hash")
+          .eq("user_id", authUser.id)
           .maybeSingle();
 
-        if (!profile || !profile.legacy_password_hash) {
+        if (!legacy || !legacy.password_hash) {
           return Response.json({ upgraded: false });
         }
 
         // Normalise $2y$ to $2a$ (bcryptjs handles $2a/$2b/$2y in recent versions but be safe)
-        const hash = profile.legacy_password_hash.replace(/^\$2y\$/, "$2a$");
+        const hash = legacy.password_hash.replace(/^\$2y\$/, "$2a$");
         const ok = await bcrypt.compare(password, hash);
         if (!ok) return Response.json({ upgraded: false }, { status: 200 });
 
-        const { error: updErr } = await supabaseAdmin.auth.admin.updateUserById(profile.id, {
+        const { error: updErr } = await supabaseAdmin.auth.admin.updateUserById(legacy.user_id, {
           password,
         });
         if (updErr) {
           return Response.json({ upgraded: false, error: updErr.message }, { status: 500 });
         }
 
-        await supabaseAdmin
-          .from("profiles")
-          .update({ legacy_password_hash: null })
-          .eq("id", profile.id);
+        await supabaseAdmin.from("legacy_credentials").delete().eq("user_id", legacy.user_id);
+
 
         return Response.json({ upgraded: true });
       },
