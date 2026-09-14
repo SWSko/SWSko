@@ -45,6 +45,20 @@ import { Route as DetiIndexRouteImport } from './routes/deti.index'
 import { Route as AktualityIndexRouteImport } from './routes/aktuality.index'
 import { Route as WidgetRadarRouteImport } from './routes/widget.radar'
 import { Route as PredpovedeIdRouteImport } from './routes/predpovede.$id'
+import { Route as PlZrazkyRouteImport } from './routes/pl.zrazky'
+import { Route as PlVietorRouteImport } from './routes/pl.vietor'
+import { Route as PlRadarRouteImport } from './routes/pl.radar'
+import { Route as PlPredpovedOkresyRouteImport } from './routes/pl.predpoved-okresy'
+import { Route as PlPocasieRouteImport } from './routes/pl.pocasie'
+import { Route as PlHlaseniaRouteImport } from './routes/pl.hlasenia'
+import { Route as PlBleskyRouteImport } from './routes/pl.blesky'
+import { Route as HuZrazkyRouteImport } from './routes/hu.zrazky'
+import { Route as HuVietorRouteImport } from './routes/hu.vietor'
+import { Route as HuRadarRouteImport } from './routes/hu.radar'
+import { Route as HuPredpovedOkresyRouteImport } from './routes/hu.predpoved-okresy'
+import { Route as HuPocasieRouteImport } from './routes/hu.pocasie'
+import { Route as HuHlaseniaRouteImport } from './routes/hu.hlasenia'
+import { Route as HuBleskyRouteImport } from './routes/hu.blesky'
 import { Route as EncyklopediaSlugRouteImport } from './routes/encyklopedia.$slug'
 import { Route as DiskusiaSlugRouteImport } from './routes/diskusia.$slug'
 import { Route as DetiPreUcitelkyRouteImport } from './routes/deti.pre-ucitelky'
@@ -92,11 +106,15 @@ import { Route as ApiPublicHooksStationRecordsRebuildRouteImport } from './route
 import { Route as ApiPublicHooksStationHistoryPollRouteImport } from './routes/api/public/hooks/station-history-poll'
 import { Route as ApiPublicHooksStationExtremesBackfillRouteImport } from './routes/api/public/hooks/station-extremes-backfill'
 import { Route as ApiPublicHooksRenderImageRouteImport } from './routes/api/public/hooks/render-image'
+import { Route as ApiPublicHooksPrecipPollPlRouteImport } from './routes/api/public/hooks/precip-poll-pl'
+import { Route as ApiPublicHooksPrecipPollHuRouteImport } from './routes/api/public/hooks/precip-poll-hu'
 import { Route as ApiPublicHooksPrecipPollCzRouteImport } from './routes/api/public/hooks/precip-poll-cz'
 import { Route as ApiPublicHooksPrecipPollAtRouteImport } from './routes/api/public/hooks/precip-poll-at'
 import { Route as ApiPublicHooksPrecipPollRouteImport } from './routes/api/public/hooks/precip-poll'
+import { Route as ApiPublicHooksPlStationsPollRouteImport } from './routes/api/public/hooks/pl-stations-poll'
 import { Route as ApiPublicHooksNightMinFacebookRouteImport } from './routes/api/public/hooks/night-min-facebook'
 import { Route as ApiPublicHooksLightningPollRouteImport } from './routes/api/public/hooks/lightning-poll'
+import { Route as ApiPublicHooksHuStationsPollRouteImport } from './routes/api/public/hooks/hu-stations-poll'
 import { Route as ApiPublicHooksHourlyFacebookRouteImport } from './routes/api/public/hooks/hourly-facebook'
 import { Route as ApiPublicHooksHeatPollRouteImport } from './routes/api/public/hooks/heat-poll'
 import { Route as ApiPublicHooksDailyMaxFacebookRouteImport } from './routes/api/public/hooks/daily-max-facebook'
@@ -296,6 +314,76 @@ const PredpovedeIdRoute = PredpovedeIdRouteImport.update({
   id: '/$id',
   path: '/$id',
   getParentRoute: () => PredpovedeRoute,
+} as any)
+const PlZrazkyRoute = PlZrazkyRouteImport.update({
+  id: '/pl/zrazky',
+  path: '/pl/zrazky',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const PlVietorRoute = PlVietorRouteImport.update({
+  id: '/pl/vietor',
+  path: '/pl/vietor',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const PlRadarRoute = PlRadarRouteImport.update({
+  id: '/pl/radar',
+  path: '/pl/radar',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const PlPredpovedOkresyRoute = PlPredpovedOkresyRouteImport.update({
+  id: '/pl/predpoved-okresy',
+  path: '/pl/predpoved-okresy',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const PlPocasieRoute = PlPocasieRouteImport.update({
+  id: '/pl/pocasie',
+  path: '/pl/pocasie',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const PlHlaseniaRoute = PlHlaseniaRouteImport.update({
+  id: '/pl/hlasenia',
+  path: '/pl/hlasenia',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const PlBleskyRoute = PlBleskyRouteImport.update({
+  id: '/pl/blesky',
+  path: '/pl/blesky',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const HuZrazkyRoute = HuZrazkyRouteImport.update({
+  id: '/hu/zrazky',
+  path: '/hu/zrazky',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const HuVietorRoute = HuVietorRouteImport.update({
+  id: '/hu/vietor',
+  path: '/hu/vietor',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const HuRadarRoute = HuRadarRouteImport.update({
+  id: '/hu/radar',
+  path: '/hu/radar',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const HuPredpovedOkresyRoute = HuPredpovedOkresyRouteImport.update({
+  id: '/hu/predpoved-okresy',
+  path: '/hu/predpoved-okresy',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const HuPocasieRoute = HuPocasieRouteImport.update({
+  id: '/hu/pocasie',
+  path: '/hu/pocasie',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const HuHlaseniaRoute = HuHlaseniaRouteImport.update({
+  id: '/hu/hlasenia',
+  path: '/hu/hlasenia',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const HuBleskyRoute = HuBleskyRouteImport.update({
+  id: '/hu/blesky',
+  path: '/hu/blesky',
+  getParentRoute: () => rootRouteImport,
 } as any)
 const EncyklopediaSlugRoute = EncyklopediaSlugRouteImport.update({
   id: '/$slug',
@@ -547,6 +635,18 @@ const ApiPublicHooksRenderImageRoute =
     path: '/api/public/hooks/render-image',
     getParentRoute: () => rootRouteImport,
   } as any)
+const ApiPublicHooksPrecipPollPlRoute =
+  ApiPublicHooksPrecipPollPlRouteImport.update({
+    id: '/api/public/hooks/precip-poll-pl',
+    path: '/api/public/hooks/precip-poll-pl',
+    getParentRoute: () => rootRouteImport,
+  } as any)
+const ApiPublicHooksPrecipPollHuRoute =
+  ApiPublicHooksPrecipPollHuRouteImport.update({
+    id: '/api/public/hooks/precip-poll-hu',
+    path: '/api/public/hooks/precip-poll-hu',
+    getParentRoute: () => rootRouteImport,
+  } as any)
 const ApiPublicHooksPrecipPollCzRoute =
   ApiPublicHooksPrecipPollCzRouteImport.update({
     id: '/api/public/hooks/precip-poll-cz',
@@ -565,6 +665,12 @@ const ApiPublicHooksPrecipPollRoute =
     path: '/api/public/hooks/precip-poll',
     getParentRoute: () => rootRouteImport,
   } as any)
+const ApiPublicHooksPlStationsPollRoute =
+  ApiPublicHooksPlStationsPollRouteImport.update({
+    id: '/api/public/hooks/pl-stations-poll',
+    path: '/api/public/hooks/pl-stations-poll',
+    getParentRoute: () => rootRouteImport,
+  } as any)
 const ApiPublicHooksNightMinFacebookRoute =
   ApiPublicHooksNightMinFacebookRouteImport.update({
     id: '/api/public/hooks/night-min-facebook',
@@ -575,6 +681,12 @@ const ApiPublicHooksLightningPollRoute =
   ApiPublicHooksLightningPollRouteImport.update({
     id: '/api/public/hooks/lightning-poll',
     path: '/api/public/hooks/lightning-poll',
+    getParentRoute: () => rootRouteImport,
+  } as any)
+const ApiPublicHooksHuStationsPollRoute =
+  ApiPublicHooksHuStationsPollRouteImport.update({
+    id: '/api/public/hooks/hu-stations-poll',
+    path: '/api/public/hooks/hu-stations-poll',
     getParentRoute: () => rootRouteImport,
   } as any)
 const ApiPublicHooksHourlyFacebookRoute =
@@ -743,6 +855,20 @@ export interface FileRoutesByFullPath {
   '/deti/pre-ucitelky': typeof DetiPreUcitelkyRoute
   '/diskusia/$slug': typeof DiskusiaSlugRoute
   '/encyklopedia/$slug': typeof EncyklopediaSlugRoute
+  '/hu/blesky': typeof HuBleskyRoute
+  '/hu/hlasenia': typeof HuHlaseniaRoute
+  '/hu/pocasie': typeof HuPocasieRoute
+  '/hu/predpoved-okresy': typeof HuPredpovedOkresyRoute
+  '/hu/radar': typeof HuRadarRoute
+  '/hu/vietor': typeof HuVietorRoute
+  '/hu/zrazky': typeof HuZrazkyRoute
+  '/pl/blesky': typeof PlBleskyRoute
+  '/pl/hlasenia': typeof PlHlaseniaRoute
+  '/pl/pocasie': typeof PlPocasieRoute
+  '/pl/predpoved-okresy': typeof PlPredpovedOkresyRoute
+  '/pl/radar': typeof PlRadarRoute
+  '/pl/vietor': typeof PlVietorRoute
+  '/pl/zrazky': typeof PlZrazkyRoute
   '/predpovede/$id': typeof PredpovedeIdRoute
   '/widget/radar': typeof WidgetRadarRoute
   '/aktuality/': typeof AktualityIndexRoute
@@ -772,11 +898,15 @@ export interface FileRoutesByFullPath {
   '/api/public/hooks/daily-max-facebook': typeof ApiPublicHooksDailyMaxFacebookRoute
   '/api/public/hooks/heat-poll': typeof ApiPublicHooksHeatPollRoute
   '/api/public/hooks/hourly-facebook': typeof ApiPublicHooksHourlyFacebookRoute
+  '/api/public/hooks/hu-stations-poll': typeof ApiPublicHooksHuStationsPollRoute
   '/api/public/hooks/lightning-poll': typeof ApiPublicHooksLightningPollRoute
   '/api/public/hooks/night-min-facebook': typeof ApiPublicHooksNightMinFacebookRoute
+  '/api/public/hooks/pl-stations-poll': typeof ApiPublicHooksPlStationsPollRoute
   '/api/public/hooks/precip-poll': typeof ApiPublicHooksPrecipPollRoute
   '/api/public/hooks/precip-poll-at': typeof ApiPublicHooksPrecipPollAtRoute
   '/api/public/hooks/precip-poll-cz': typeof ApiPublicHooksPrecipPollCzRoute
+  '/api/public/hooks/precip-poll-hu': typeof ApiPublicHooksPrecipPollHuRoute
+  '/api/public/hooks/precip-poll-pl': typeof ApiPublicHooksPrecipPollPlRoute
   '/api/public/hooks/render-image': typeof ApiPublicHooksRenderImageRoute
   '/api/public/hooks/station-extremes-backfill': typeof ApiPublicHooksStationExtremesBackfillRoute
   '/api/public/hooks/station-history-poll': typeof ApiPublicHooksStationHistoryPollRoute
@@ -846,6 +976,20 @@ export interface FileRoutesByTo {
   '/deti/pre-ucitelky': typeof DetiPreUcitelkyRoute
   '/diskusia/$slug': typeof DiskusiaSlugRoute
   '/encyklopedia/$slug': typeof EncyklopediaSlugRoute
+  '/hu/blesky': typeof HuBleskyRoute
+  '/hu/hlasenia': typeof HuHlaseniaRoute
+  '/hu/pocasie': typeof HuPocasieRoute
+  '/hu/predpoved-okresy': typeof HuPredpovedOkresyRoute
+  '/hu/radar': typeof HuRadarRoute
+  '/hu/vietor': typeof HuVietorRoute
+  '/hu/zrazky': typeof HuZrazkyRoute
+  '/pl/blesky': typeof PlBleskyRoute
+  '/pl/hlasenia': typeof PlHlaseniaRoute
+  '/pl/pocasie': typeof PlPocasieRoute
+  '/pl/predpoved-okresy': typeof PlPredpovedOkresyRoute
+  '/pl/radar': typeof PlRadarRoute
+  '/pl/vietor': typeof PlVietorRoute
+  '/pl/zrazky': typeof PlZrazkyRoute
   '/predpovede/$id': typeof PredpovedeIdRoute
   '/widget/radar': typeof WidgetRadarRoute
   '/aktuality': typeof AktualityIndexRoute
@@ -875,11 +1019,15 @@ export interface FileRoutesByTo {
   '/api/public/hooks/daily-max-facebook': typeof ApiPublicHooksDailyMaxFacebookRoute
   '/api/public/hooks/heat-poll': typeof ApiPublicHooksHeatPollRoute
   '/api/public/hooks/hourly-facebook': typeof ApiPublicHooksHourlyFacebookRoute
+  '/api/public/hooks/hu-stations-poll': typeof ApiPublicHooksHuStationsPollRoute
   '/api/public/hooks/lightning-poll': typeof ApiPublicHooksLightningPollRoute
   '/api/public/hooks/night-min-facebook': typeof ApiPublicHooksNightMinFacebookRoute
+  '/api/public/hooks/pl-stations-poll': typeof ApiPublicHooksPlStationsPollRoute
   '/api/public/hooks/precip-poll': typeof ApiPublicHooksPrecipPollRoute
   '/api/public/hooks/precip-poll-at': typeof ApiPublicHooksPrecipPollAtRoute
   '/api/public/hooks/precip-poll-cz': typeof ApiPublicHooksPrecipPollCzRoute
+  '/api/public/hooks/precip-poll-hu': typeof ApiPublicHooksPrecipPollHuRoute
+  '/api/public/hooks/precip-poll-pl': typeof ApiPublicHooksPrecipPollPlRoute
   '/api/public/hooks/render-image': typeof ApiPublicHooksRenderImageRoute
   '/api/public/hooks/station-extremes-backfill': typeof ApiPublicHooksStationExtremesBackfillRoute
   '/api/public/hooks/station-history-poll': typeof ApiPublicHooksStationHistoryPollRoute
@@ -957,6 +1105,20 @@ export interface FileRoutesById {
   '/deti/pre-ucitelky': typeof DetiPreUcitelkyRoute
   '/diskusia/$slug': typeof DiskusiaSlugRoute
   '/encyklopedia/$slug': typeof EncyklopediaSlugRoute
+  '/hu/blesky': typeof HuBleskyRoute
+  '/hu/hlasenia': typeof HuHlaseniaRoute
+  '/hu/pocasie': typeof HuPocasieRoute
+  '/hu/predpoved-okresy': typeof HuPredpovedOkresyRoute
+  '/hu/radar': typeof HuRadarRoute
+  '/hu/vietor': typeof HuVietorRoute
+  '/hu/zrazky': typeof HuZrazkyRoute
+  '/pl/blesky': typeof PlBleskyRoute
+  '/pl/hlasenia': typeof PlHlaseniaRoute
+  '/pl/pocasie': typeof PlPocasieRoute
+  '/pl/predpoved-okresy': typeof PlPredpovedOkresyRoute
+  '/pl/radar': typeof PlRadarRoute
+  '/pl/vietor': typeof PlVietorRoute
+  '/pl/zrazky': typeof PlZrazkyRoute
   '/predpovede/$id': typeof PredpovedeIdRoute
   '/widget/radar': typeof WidgetRadarRoute
   '/aktuality/': typeof AktualityIndexRoute
@@ -986,11 +1148,15 @@ export interface FileRoutesById {
   '/api/public/hooks/daily-max-facebook': typeof ApiPublicHooksDailyMaxFacebookRoute
   '/api/public/hooks/heat-poll': typeof ApiPublicHooksHeatPollRoute
   '/api/public/hooks/hourly-facebook': typeof ApiPublicHooksHourlyFacebookRoute
+  '/api/public/hooks/hu-stations-poll': typeof ApiPublicHooksHuStationsPollRoute
   '/api/public/hooks/lightning-poll': typeof ApiPublicHooksLightningPollRoute
   '/api/public/hooks/night-min-facebook': typeof ApiPublicHooksNightMinFacebookRoute
+  '/api/public/hooks/pl-stations-poll': typeof ApiPublicHooksPlStationsPollRoute
   '/api/public/hooks/precip-poll': typeof ApiPublicHooksPrecipPollRoute
   '/api/public/hooks/precip-poll-at': typeof ApiPublicHooksPrecipPollAtRoute
   '/api/public/hooks/precip-poll-cz': typeof ApiPublicHooksPrecipPollCzRoute
+  '/api/public/hooks/precip-poll-hu': typeof ApiPublicHooksPrecipPollHuRoute
+  '/api/public/hooks/precip-poll-pl': typeof ApiPublicHooksPrecipPollPlRoute
   '/api/public/hooks/render-image': typeof ApiPublicHooksRenderImageRoute
   '/api/public/hooks/station-extremes-backfill': typeof ApiPublicHooksStationExtremesBackfillRoute
   '/api/public/hooks/station-history-poll': typeof ApiPublicHooksStationHistoryPollRoute
@@ -1068,6 +1234,20 @@ export interface FileRouteTypes {
     | '/deti/pre-ucitelky'
     | '/diskusia/$slug'
     | '/encyklopedia/$slug'
+    | '/hu/blesky'
+    | '/hu/hlasenia'
+    | '/hu/pocasie'
+    | '/hu/predpoved-okresy'
+    | '/hu/radar'
+    | '/hu/vietor'
+    | '/hu/zrazky'
+    | '/pl/blesky'
+    | '/pl/hlasenia'
+    | '/pl/pocasie'
+    | '/pl/predpoved-okresy'
+    | '/pl/radar'
+    | '/pl/vietor'
+    | '/pl/zrazky'
     | '/predpovede/$id'
     | '/widget/radar'
     | '/aktuality/'
@@ -1097,11 +1277,15 @@ export interface FileRouteTypes {
     | '/api/public/hooks/daily-max-facebook'
     | '/api/public/hooks/heat-poll'
     | '/api/public/hooks/hourly-facebook'
+    | '/api/public/hooks/hu-stations-poll'
     | '/api/public/hooks/lightning-poll'
     | '/api/public/hooks/night-min-facebook'
+    | '/api/public/hooks/pl-stations-poll'
     | '/api/public/hooks/precip-poll'
     | '/api/public/hooks/precip-poll-at'
     | '/api/public/hooks/precip-poll-cz'
+    | '/api/public/hooks/precip-poll-hu'
+    | '/api/public/hooks/precip-poll-pl'
     | '/api/public/hooks/render-image'
     | '/api/public/hooks/station-extremes-backfill'
     | '/api/public/hooks/station-history-poll'
@@ -1171,6 +1355,20 @@ export interface FileRouteTypes {
     | '/deti/pre-ucitelky'
     | '/diskusia/$slug'
     | '/encyklopedia/$slug'
+    | '/hu/blesky'
+    | '/hu/hlasenia'
+    | '/hu/pocasie'
+    | '/hu/predpoved-okresy'
+    | '/hu/radar'
+    | '/hu/vietor'
+    | '/hu/zrazky'
+    | '/pl/blesky'
+    | '/pl/hlasenia'
+    | '/pl/pocasie'
+    | '/pl/predpoved-okresy'
+    | '/pl/radar'
+    | '/pl/vietor'
+    | '/pl/zrazky'
     | '/predpovede/$id'
     | '/widget/radar'
     | '/aktuality'
@@ -1200,11 +1398,15 @@ export interface FileRouteTypes {
     | '/api/public/hooks/daily-max-facebook'
     | '/api/public/hooks/heat-poll'
     | '/api/public/hooks/hourly-facebook'
+    | '/api/public/hooks/hu-stations-poll'
     | '/api/public/hooks/lightning-poll'
     | '/api/public/hooks/night-min-facebook'
+    | '/api/public/hooks/pl-stations-poll'
     | '/api/public/hooks/precip-poll'
     | '/api/public/hooks/precip-poll-at'
     | '/api/public/hooks/precip-poll-cz'
+    | '/api/public/hooks/precip-poll-hu'
+    | '/api/public/hooks/precip-poll-pl'
     | '/api/public/hooks/render-image'
     | '/api/public/hooks/station-extremes-backfill'
     | '/api/public/hooks/station-history-poll'
@@ -1281,6 +1483,20 @@ export interface FileRouteTypes {
     | '/deti/pre-ucitelky'
     | '/diskusia/$slug'
     | '/encyklopedia/$slug'
+    | '/hu/blesky'
+    | '/hu/hlasenia'
+    | '/hu/pocasie'
+    | '/hu/predpoved-okresy'
+    | '/hu/radar'
+    | '/hu/vietor'
+    | '/hu/zrazky'
+    | '/pl/blesky'
+    | '/pl/hlasenia'
+    | '/pl/pocasie'
+    | '/pl/predpoved-okresy'
+    | '/pl/radar'
+    | '/pl/vietor'
+    | '/pl/zrazky'
     | '/predpovede/$id'
     | '/widget/radar'
     | '/aktuality/'
@@ -1310,11 +1526,15 @@ export interface FileRouteTypes {
     | '/api/public/hooks/daily-max-facebook'
     | '/api/public/hooks/heat-poll'
     | '/api/public/hooks/hourly-facebook'
+    | '/api/public/hooks/hu-stations-poll'
     | '/api/public/hooks/lightning-poll'
     | '/api/public/hooks/night-min-facebook'
+    | '/api/public/hooks/pl-stations-poll'
     | '/api/public/hooks/precip-poll'
     | '/api/public/hooks/precip-poll-at'
     | '/api/public/hooks/precip-poll-cz'
+    | '/api/public/hooks/precip-poll-hu'
+    | '/api/public/hooks/precip-poll-pl'
     | '/api/public/hooks/render-image'
     | '/api/public/hooks/station-extremes-backfill'
     | '/api/public/hooks/station-history-poll'
@@ -1384,6 +1604,20 @@ export interface RootRouteChildren {
   CzRadarRoute: typeof CzRadarRoute
   CzVietorRoute: typeof CzVietorRoute
   CzZrazkyRoute: typeof CzZrazkyRoute
+  HuBleskyRoute: typeof HuBleskyRoute
+  HuHlaseniaRoute: typeof HuHlaseniaRoute
+  HuPocasieRoute: typeof HuPocasieRoute
+  HuPredpovedOkresyRoute: typeof HuPredpovedOkresyRoute
+  HuRadarRoute: typeof HuRadarRoute
+  HuVietorRoute: typeof HuVietorRoute
+  HuZrazkyRoute: typeof HuZrazkyRoute
+  PlBleskyRoute: typeof PlBleskyRoute
+  PlHlaseniaRoute: typeof PlHlaseniaRoute
+  PlPocasieRoute: typeof PlPocasieRoute
+  PlPredpovedOkresyRoute: typeof PlPredpovedOkresyRoute
+  PlRadarRoute: typeof PlRadarRoute
+  PlVietorRoute: typeof PlVietorRoute
+  PlZrazkyRoute: typeof PlZrazkyRoute
   WidgetRadarRoute: typeof WidgetRadarRoute
   ApiPublicLegacyLoginRoute: typeof ApiPublicLegacyLoginRoute
   ApiPublicMigrateUsersRoute: typeof ApiPublicMigrateUsersRoute
@@ -1393,11 +1627,15 @@ export interface RootRouteChildren {
   ApiPublicHooksDailyMaxFacebookRoute: typeof ApiPublicHooksDailyMaxFacebookRoute
   ApiPublicHooksHeatPollRoute: typeof ApiPublicHooksHeatPollRoute
   ApiPublicHooksHourlyFacebookRoute: typeof ApiPublicHooksHourlyFacebookRoute
+  ApiPublicHooksHuStationsPollRoute: typeof ApiPublicHooksHuStationsPollRoute
   ApiPublicHooksLightningPollRoute: typeof ApiPublicHooksLightningPollRoute
   ApiPublicHooksNightMinFacebookRoute: typeof ApiPublicHooksNightMinFacebookRoute
+  ApiPublicHooksPlStationsPollRoute: typeof ApiPublicHooksPlStationsPollRoute
   ApiPublicHooksPrecipPollRoute: typeof ApiPublicHooksPrecipPollRoute
   ApiPublicHooksPrecipPollAtRoute: typeof ApiPublicHooksPrecipPollAtRoute
   ApiPublicHooksPrecipPollCzRoute: typeof ApiPublicHooksPrecipPollCzRoute
+  ApiPublicHooksPrecipPollHuRoute: typeof ApiPublicHooksPrecipPollHuRoute
+  ApiPublicHooksPrecipPollPlRoute: typeof ApiPublicHooksPrecipPollPlRoute
   ApiPublicHooksRenderImageRoute: typeof ApiPublicHooksRenderImageRoute
   ApiPublicHooksStationExtremesBackfillRoute: typeof ApiPublicHooksStationExtremesBackfillRoute
   ApiPublicHooksStationHistoryPollRoute: typeof ApiPublicHooksStationHistoryPollRoute
@@ -1673,6 +1911,104 @@ declare module '@tanstack/react-router' {
       fullPath: '/predpovede/$id'
       preLoaderRoute: typeof PredpovedeIdRouteImport
       parentRoute: typeof PredpovedeRoute
+    }
+    '/pl/zrazky': {
+      id: '/pl/zrazky'
+      path: '/pl/zrazky'
+      fullPath: '/pl/zrazky'
+      preLoaderRoute: typeof PlZrazkyRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/pl/vietor': {
+      id: '/pl/vietor'
+      path: '/pl/vietor'
+      fullPath: '/pl/vietor'
+      preLoaderRoute: typeof PlVietorRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/pl/radar': {
+      id: '/pl/radar'
+      path: '/pl/radar'
+      fullPath: '/pl/radar'
+      preLoaderRoute: typeof PlRadarRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/pl/predpoved-okresy': {
+      id: '/pl/predpoved-okresy'
+      path: '/pl/predpoved-okresy'
+      fullPath: '/pl/predpoved-okresy'
+      preLoaderRoute: typeof PlPredpovedOkresyRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/pl/pocasie': {
+      id: '/pl/pocasie'
+      path: '/pl/pocasie'
+      fullPath: '/pl/pocasie'
+      preLoaderRoute: typeof PlPocasieRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/pl/hlasenia': {
+      id: '/pl/hlasenia'
+      path: '/pl/hlasenia'
+      fullPath: '/pl/hlasenia'
+      preLoaderRoute: typeof PlHlaseniaRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/pl/blesky': {
+      id: '/pl/blesky'
+      path: '/pl/blesky'
+      fullPath: '/pl/blesky'
+      preLoaderRoute: typeof PlBleskyRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/hu/zrazky': {
+      id: '/hu/zrazky'
+      path: '/hu/zrazky'
+      fullPath: '/hu/zrazky'
+      preLoaderRoute: typeof HuZrazkyRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/hu/vietor': {
+      id: '/hu/vietor'
+      path: '/hu/vietor'
+      fullPath: '/hu/vietor'
+      preLoaderRoute: typeof HuVietorRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/hu/radar': {
+      id: '/hu/radar'
+      path: '/hu/radar'
+      fullPath: '/hu/radar'
+      preLoaderRoute: typeof HuRadarRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/hu/predpoved-okresy': {
+      id: '/hu/predpoved-okresy'
+      path: '/hu/predpoved-okresy'
+      fullPath: '/hu/predpoved-okresy'
+      preLoaderRoute: typeof HuPredpovedOkresyRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/hu/pocasie': {
+      id: '/hu/pocasie'
+      path: '/hu/pocasie'
+      fullPath: '/hu/pocasie'
+      preLoaderRoute: typeof HuPocasieRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/hu/hlasenia': {
+      id: '/hu/hlasenia'
+      path: '/hu/hlasenia'
+      fullPath: '/hu/hlasenia'
+      preLoaderRoute: typeof HuHlaseniaRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/hu/blesky': {
+      id: '/hu/blesky'
+      path: '/hu/blesky'
+      fullPath: '/hu/blesky'
+      preLoaderRoute: typeof HuBleskyRouteImport
+      parentRoute: typeof rootRouteImport
     }
     '/encyklopedia/$slug': {
       id: '/encyklopedia/$slug'
@@ -2003,6 +2339,20 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof ApiPublicHooksRenderImageRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/api/public/hooks/precip-poll-pl': {
+      id: '/api/public/hooks/precip-poll-pl'
+      path: '/api/public/hooks/precip-poll-pl'
+      fullPath: '/api/public/hooks/precip-poll-pl'
+      preLoaderRoute: typeof ApiPublicHooksPrecipPollPlRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/api/public/hooks/precip-poll-hu': {
+      id: '/api/public/hooks/precip-poll-hu'
+      path: '/api/public/hooks/precip-poll-hu'
+      fullPath: '/api/public/hooks/precip-poll-hu'
+      preLoaderRoute: typeof ApiPublicHooksPrecipPollHuRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/api/public/hooks/precip-poll-cz': {
       id: '/api/public/hooks/precip-poll-cz'
       path: '/api/public/hooks/precip-poll-cz'
@@ -2024,6 +2374,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof ApiPublicHooksPrecipPollRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/api/public/hooks/pl-stations-poll': {
+      id: '/api/public/hooks/pl-stations-poll'
+      path: '/api/public/hooks/pl-stations-poll'
+      fullPath: '/api/public/hooks/pl-stations-poll'
+      preLoaderRoute: typeof ApiPublicHooksPlStationsPollRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/api/public/hooks/night-min-facebook': {
       id: '/api/public/hooks/night-min-facebook'
       path: '/api/public/hooks/night-min-facebook'
@@ -2036,6 +2393,13 @@ declare module '@tanstack/react-router' {
       path: '/api/public/hooks/lightning-poll'
       fullPath: '/api/public/hooks/lightning-poll'
       preLoaderRoute: typeof ApiPublicHooksLightningPollRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/api/public/hooks/hu-stations-poll': {
+      id: '/api/public/hooks/hu-stations-poll'
+      path: '/api/public/hooks/hu-stations-poll'
+      fullPath: '/api/public/hooks/hu-stations-poll'
+      preLoaderRoute: typeof ApiPublicHooksHuStationsPollRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/api/public/hooks/hourly-facebook': {
@@ -2357,6 +2721,20 @@ const rootRouteChildren: RootRouteChildren = {
   CzRadarRoute: CzRadarRoute,
   CzVietorRoute: CzVietorRoute,
   CzZrazkyRoute: CzZrazkyRoute,
+  HuBleskyRoute: HuBleskyRoute,
+  HuHlaseniaRoute: HuHlaseniaRoute,
+  HuPocasieRoute: HuPocasieRoute,
+  HuPredpovedOkresyRoute: HuPredpovedOkresyRoute,
+  HuRadarRoute: HuRadarRoute,
+  HuVietorRoute: HuVietorRoute,
+  HuZrazkyRoute: HuZrazkyRoute,
+  PlBleskyRoute: PlBleskyRoute,
+  PlHlaseniaRoute: PlHlaseniaRoute,
+  PlPocasieRoute: PlPocasieRoute,
+  PlPredpovedOkresyRoute: PlPredpovedOkresyRoute,
+  PlRadarRoute: PlRadarRoute,
+  PlVietorRoute: PlVietorRoute,
+  PlZrazkyRoute: PlZrazkyRoute,
   WidgetRadarRoute: WidgetRadarRoute,
   ApiPublicLegacyLoginRoute: ApiPublicLegacyLoginRoute,
   ApiPublicMigrateUsersRoute: ApiPublicMigrateUsersRoute,
@@ -2366,11 +2744,15 @@ const rootRouteChildren: RootRouteChildren = {
   ApiPublicHooksDailyMaxFacebookRoute: ApiPublicHooksDailyMaxFacebookRoute,
   ApiPublicHooksHeatPollRoute: ApiPublicHooksHeatPollRoute,
   ApiPublicHooksHourlyFacebookRoute: ApiPublicHooksHourlyFacebookRoute,
+  ApiPublicHooksHuStationsPollRoute: ApiPublicHooksHuStationsPollRoute,
   ApiPublicHooksLightningPollRoute: ApiPublicHooksLightningPollRoute,
   ApiPublicHooksNightMinFacebookRoute: ApiPublicHooksNightMinFacebookRoute,
+  ApiPublicHooksPlStationsPollRoute: ApiPublicHooksPlStationsPollRoute,
   ApiPublicHooksPrecipPollRoute: ApiPublicHooksPrecipPollRoute,
   ApiPublicHooksPrecipPollAtRoute: ApiPublicHooksPrecipPollAtRoute,
   ApiPublicHooksPrecipPollCzRoute: ApiPublicHooksPrecipPollCzRoute,
+  ApiPublicHooksPrecipPollHuRoute: ApiPublicHooksPrecipPollHuRoute,
+  ApiPublicHooksPrecipPollPlRoute: ApiPublicHooksPrecipPollPlRoute,
   ApiPublicHooksRenderImageRoute: ApiPublicHooksRenderImageRoute,
   ApiPublicHooksStationExtremesBackfillRoute:
     ApiPublicHooksStationExtremesBackfillRoute,

@@ -132,7 +132,7 @@ const createReportSchema = z.object({
   author_name: z.string().trim().min(2).max(60).optional().nullable(),
   lat: z.number().min(-90).max(90).optional().nullable(),
   lon: z.number().min(-180).max(180).optional().nullable(),
-  country: z.enum(["SK", "CZ", "AT"]).optional(),
+  country: z.enum(["SK", "CZ", "AT", "PL", "HU"]).optional(),
 });
 
 // Anonymous-friendly submit: uses anon client so anyone can insert.
