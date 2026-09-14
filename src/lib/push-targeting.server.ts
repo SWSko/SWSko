@@ -145,8 +145,10 @@ export async function selectSubscribers(
       const pref = prefs.get(s.user_id);
       if (!pref) return true;
       if (!pref.enabled) return false;
-      // upozornenia len z krajín, ktoré má používateľ zvolené
-      if (!pref.countryAllowed) return false;
+      // Krajina sa uplatňuje len pri javoch viazaných na miesto; redakčný obsah
+      // (flash, predpoveď, aktualita) chodí všetkým, ktorí ho majú zapnutý.
+      const locationBound = kind === "storm" || kind === "report" || kind === "wind";
+      if (locationBound && !pref.countryAllowed) return false;
       // tiché hodiny: v nastavenom okne push nechodí (okrem najzávažnejších, ak je to povolené)
       if (pref.quiet) return false;
       if ((kind === "storm" || kind === "report" || kind === "wind") && target) {
