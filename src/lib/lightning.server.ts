@@ -195,11 +195,16 @@ export async function detectStorms(supabaseAdmin: AdminClient): Promise<void> {
     const cLon = info.lon / info.count;
     const isCz = czNames.has(okres);
     const isAt = !isCz && atNames.has(okres);
-    const country = isCz ? "CZ" : isAt ? "AT" : "SK";
-    const url = isCz ? "/cz/blesky" : isAt ? "/at/blesky" : "/blesky";
+    const isPl = !isCz && !isAt && plNames.has(okres);
+    const isHu = !isCz && !isAt && !isPl && huNames.has(okres);
+    const country = isCz ? "CZ" : isAt ? "AT" : isPl ? "PL" : isHu ? "HU" : "SK";
+    const url =
+      country === "SK" ? "/blesky" : `/${country.toLowerCase()}/blesky`;
+    const suffix =
+      country === "SK" ? "" : ` (${{ CZ: "Česko", AT: "Rakúsko", PL: "Poľsko", HU: "Maďarsko" }[country as "CZ" | "AT" | "PL" | "HU"]})`;
     let place = okres;
     let placeLabel = okres;
-    if (!isCz && !isAt) {
+    if (country === "SK") {
       const { describePlace } = await import("@/lib/obce.server");
       place = await describePlace(PUBLIC_ORIGIN, cLat, cLon, okres);
       placeLabel = place.replace(/\s*\(okres .*\)$/, "");
