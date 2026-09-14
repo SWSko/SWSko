@@ -8,7 +8,7 @@ import { DISTRICT_BASE_STYLE } from "@/lib/geo-utils";
 import MapTimeline from "@/components/MapTimeline";
 import CountryMapImageExport from "@/components/CountryMapImageExport";
 import { PL_RADAR_BOUNDS } from "@/lib/pl-districts";
-import { HU_RADAR_BOUNDS } from "@/lib/hu-districts";
+import { OMSZ_BOUNDS } from "@/lib/hu-radar-bounds";
 import { useT } from "@/i18n";
 
 type Frame = { file: string; time: string };
@@ -23,6 +23,9 @@ const CONF: Record<
     center: [number, number];
     zoom: number;
     bounds: { south: number; west: number; north: number; east: number };
+    framesUrl: string;
+    imageUrl: (file: string) => string;
+    sourceKey: "operaPrecip" | "omszPrecip";
   }
 > = {
   PL: {
@@ -32,6 +35,9 @@ const CONF: Record<
     center: [52.1, 19.4],
     zoom: 6,
     bounds: PL_RADAR_BOUNDS,
+    framesUrl: "/api/public/radar/opera/frames",
+    imageUrl: (file) => `/api/public/radar/opera/image?b=pl&f=${encodeURIComponent(file)}`,
+    sourceKey: "operaPrecip",
   },
   HU: {
     geoUrl: "/data/hu-districts.geojson",
@@ -39,7 +45,10 @@ const CONF: Record<
     tz: "Europe/Budapest",
     center: [47.1, 19.4],
     zoom: 7,
-    bounds: HU_RADAR_BOUNDS,
+    bounds: OMSZ_BOUNDS,
+    framesUrl: "/api/public/radar/omsz/frames",
+    imageUrl: (file) => `/api/public/radar/omsz/image?f=${encodeURIComponent(file)}`,
+    sourceKey: "omszPrecip",
   },
 };
 
@@ -69,8 +78,7 @@ export default function CountryRadarMap({ country }: { country: Country }) {
     [conf.bounds.north, conf.bounds.east],
   ];
 
-  const imgUrl = (file: string) =>
-    `/api/public/radar/opera/image?b=${conf.view}&f=${encodeURIComponent(file)}`;
+  const imgUrl = (file: string) => conf.imageUrl(file);
 
   useEffect(() => {
     let cancel = false;
@@ -88,7 +96,7 @@ export default function CountryRadarMap({ country }: { country: Country }) {
 
   const load = () => {
     setLoading(true);
-    fetch("/api/public/radar/opera/frames")
+    fetch(conf.framesUrl)
       .then((r) => r.json() as Promise<{ frames?: Frame[] }>)
       .then((d) => {
         const list = (d.frames ?? []).slice(-6);
@@ -106,10 +114,10 @@ export default function CountryRadarMap({ country }: { country: Country }) {
 
   useEffect(() => {
     load();
-    const timer = window.setInterval(load, 10 * 60 * 1000);
+    const timer = window.setInterval(load, (country === "HU" ? 5 : 10) * 60 * 1000);
     return () => window.clearInterval(timer);
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, []);
+  }, [country]);
 
   useEffect(() => {
     if (!frames.length) return;
@@ -151,7 +159,7 @@ export default function CountryRadarMap({ country }: { country: Country }) {
           )}
           {failed
             ? t("map.radar.precipDataUnavailable")
-            : `${t("map.radar.operaPrecip")}${label ? ` · ${label}` : ""}`}
+            : `${t(`map.radar.${conf.sourceKey}`)}${label ? ` · ${label}` : ""}`}
         </span>
         <button
           type="button"

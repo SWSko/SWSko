@@ -16,7 +16,7 @@ import { drawDbzScale } from "@/lib/dbz-scale";
 import { CHMI_RADAR_BOUNDS } from "@/lib/cz-radar-bounds";
 import { INCA_BOUNDS } from "@/lib/at-radar-bounds";
 import { PL_RADAR_BOUNDS } from "@/lib/pl-districts";
-import { HU_RADAR_BOUNDS } from "@/lib/hu-districts";
+import { OMSZ_BOUNDS } from "@/lib/hu-radar-bounds";
 
 export type MapCountry = "CZ" | "AT" | "PL" | "HU";
 
@@ -78,10 +78,10 @@ const CONF: Record<
     inCountry: "v Maďarsku",
     geo: "/data/hu-districts.geojson",
     tz: "Europe/Budapest",
-    radarFrames: "/api/public/radar/opera/frames",
-    radarImage: "/api/public/radar/opera/image?b=hu&f=",
-    bounds: HU_RADAR_BOUNDS,
-    radarSource: "Dáta: EUMETNET OPERA / MeteoGate",
+    radarFrames: "/api/public/radar/omsz/frames",
+    radarImage: "/api/public/radar/omsz/image?p=eq&f=",
+    bounds: OMSZ_BOUNDS,
+    radarSource: "Dáta: HungaroMet (OMSZ)",
   },
 };
 
