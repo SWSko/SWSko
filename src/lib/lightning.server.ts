@@ -184,6 +184,10 @@ export async function detectStorms(supabaseAdmin: AdminClient): Promise<void> {
   const czNames = new Set(CZ_DISTRICT_CENTERS.map((d) => d.name));
   const { AT_DISTRICT_CENTERS } = await import("@/lib/at-districts");
   const atNames = new Set(AT_DISTRICT_CENTERS.map((d) => d.name));
+  const { PL_DISTRICT_CENTERS } = await import("@/lib/pl-districts");
+  const plNames = new Set(PL_DISTRICT_CENTERS.map((d) => d.name));
+  const { HU_DISTRICT_CENTERS } = await import("@/lib/hu-districts");
+  const huNames = new Set(HU_DISTRICT_CENTERS.map((d) => d.name));
 
   for (const [okres, info] of hot) {
     if (blocked.has(okres)) continue;
@@ -191,11 +195,16 @@ export async function detectStorms(supabaseAdmin: AdminClient): Promise<void> {
     const cLon = info.lon / info.count;
     const isCz = czNames.has(okres);
     const isAt = !isCz && atNames.has(okres);
-    const country = isCz ? "CZ" : isAt ? "AT" : "SK";
-    const url = isCz ? "/cz/blesky" : isAt ? "/at/blesky" : "/blesky";
+    const isPl = !isCz && !isAt && plNames.has(okres);
+    const isHu = !isCz && !isAt && !isPl && huNames.has(okres);
+    const country = isCz ? "CZ" : isAt ? "AT" : isPl ? "PL" : isHu ? "HU" : "SK";
+    const url =
+      country === "SK" ? "/blesky" : `/${country.toLowerCase()}/blesky`;
+    const suffix =
+      country === "SK" ? "" : ` (${{ CZ: "Česko", AT: "Rakúsko", PL: "Poľsko", HU: "Maďarsko" }[country as "CZ" | "AT" | "PL" | "HU"]})`;
     let place = okres;
     let placeLabel = okres;
-    if (!isCz && !isAt) {
+    if (country === "SK") {
       const { describePlace } = await import("@/lib/obce.server");
       place = await describePlace(PUBLIC_ORIGIN, cLat, cLon, okres);
       placeLabel = place.replace(/\s*\(okres .*\)$/, "");
@@ -225,8 +234,8 @@ export async function detectStorms(supabaseAdmin: AdminClient): Promise<void> {
     blocked.add(okres);
 
     const { error: flashError } = await supabaseAdmin.from("flash_news").insert({
-      message: `Búrka — ${place}${isCz ? " (Česko)" : isAt ? " (Rakúsko)" : ""}, ${info.count} výbojov za posledných 15 minút.`,
-      severity: "warning",
+      message: `Búrka — ${place}${suffix}, ${info.count} výbojov za posledných 15 minút.`,
+      severity: info.count >= STORM_THRESHOLD * 3 ? "danger" : "warning",
       is_active: true,
       author_name: "SWS",
       expires_at: new Date(Date.now() + 45 * 60 * 1000).toISOString(),
@@ -235,7 +244,7 @@ export async function detectStorms(supabaseAdmin: AdminClient): Promise<void> {
       throw new Error(`Automatic flash news insert failed for ${okres}: ${flashError.message}`);
 
     // bell entry for everyone + targeted push for users who follow this district
-    const title = `Búrka v okrese ${okres}${isCz ? " (ČR)" : isAt ? " (AT)" : ""}`;
+    const title = `Búrka v okrese ${okres}${country === "SK" ? "" : ` (${country})`}`;
     const body = `${info.count} výbojov za posledných 15 minút.`;
     await supabaseAdmin.from("notifications").insert({
       type: "storm",
@@ -249,7 +258,11 @@ export async function detectStorms(supabaseAdmin: AdminClient): Promise<void> {
       // district-targeted; users with "storm alerts from all of Slovakia" are
       // included by selectSubscribers itself
       const subs = await selectSubscribers(supabaseAdmin, "storm", okres, {
-        ignoreAllOkresy: isCz,
+        // „Búrky z celého Slovenska" platí len pre SK; v ostatných krajinách
+        // ostáva prísne okresové cielenie
+        ignoreAllOkresy: country !== "SK",
+        country,
+        severe: info.count >= STORM_THRESHOLD * 3,
       });
       if (subs.length) {
         const { sendPushToAll } = await import("./notifications.server");
