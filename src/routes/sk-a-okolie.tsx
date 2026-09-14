@@ -2,9 +2,9 @@ import { useT } from "@/i18n";
 import { createFileRoute, ClientOnly } from "@tanstack/react-router";
 import RegionMap from "@/components/RegionMap";
 
-const TITLE = "Počasie SK a okolie — spoločná mapa SK, CZ, AT | SWS";
+const TITLE = "Počasie SK a okolie — spoločná mapa SK, CZ, AT, PL, HU | SWS";
 const DESC =
-  "Veľká mapa Slovenska, Česka a Rakúska naraz: zrážky z radarov, blesky, nárazy vetra, hlásenia a aktuálne teploty, ktoré sa dajú vypnúť.";
+  "Veľká mapa Slovenska, Česka, Rakúska, Poľska a Maďarska naraz: zrážky z radarov, blesky, nárazy vetra, hlásenia a aktuálne teploty, ktoré sa dajú vypnúť.";
 
 export const Route = createFileRoute("/sk-a-okolie")({
   component: RegionPage,
