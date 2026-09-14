@@ -1,3 +1,4 @@
+import type { CountryCode } from "@/lib/countries";
 import { Suspense } from "react";
 import { useQuery } from "@tanstack/react-query";
 import { lazyRetry } from "@/lib/lazy-retry";
@@ -40,7 +41,7 @@ export default function CountryStationDialog({
   onOpenChange,
 }: {
   station: CountryStation | null;
-  country: "CZ" | "AT";
+  country: Exclude<CountryCode, "SK">;
   timeZone: string;
   open: boolean;
   onOpenChange: (open: boolean) => void;

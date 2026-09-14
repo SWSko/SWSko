@@ -5,6 +5,8 @@ export const sk = {
   "home.countryTabs.sk": "Slovensko",
   "home.countryTabs.cz": "Česko",
   "home.countryTabs.at": "Rakúsko",
+  "home.countryTabs.pl": "Poľsko",
+  "home.countryTabs.hu": "Maďarsko",
 
   "home.currentTemps": "Aktuálne teploty — {name}",
   "home.currentTempsSk": "Aktuálne teploty na Slovensku",
@@ -131,6 +133,8 @@ export const en: Partial<Record<keyof typeof sk, string>> = {
   "home.countryTabs.sk": "Slovakia",
   "home.countryTabs.cz": "Czechia",
   "home.countryTabs.at": "Austria",
+  "home.countryTabs.pl": "Poland",
+  "home.countryTabs.hu": "Hungary",
 
   "home.currentTemps": "Current temperatures — {name}",
   "home.currentTempsSk": "Current temperatures in Slovakia",
@@ -257,6 +261,8 @@ export const de: Partial<Record<keyof typeof sk, string>> = {
   "home.countryTabs.sk": "Slowakei",
   "home.countryTabs.cz": "Tschechien",
   "home.countryTabs.at": "Österreich",
+  "home.countryTabs.pl": "Polen",
+  "home.countryTabs.hu": "Ungarn",
 
   "home.currentTemps": "Aktuelle Temperaturen — {name}",
   "home.currentTempsSk": "Aktuelle Temperaturen in der Slowakei",

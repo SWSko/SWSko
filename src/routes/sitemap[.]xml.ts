@@ -11,6 +11,8 @@ const STATIC_PATHS = [
   "/radar-europa",
   "/cz/radar",
   "/at/radar",
+  "/pl/radar",
+  "/hu/radar",
 
   "/blesky",
   "/zrazky",
@@ -51,6 +53,18 @@ const STATIC_PATHS = [
   "/at/blesky",
   "/at/hlasenia",
   "/at/predpoved-okresy",
+  "/pl/pocasie",
+  "/pl/blesky",
+  "/pl/hlasenia",
+  "/pl/zrazky",
+  "/pl/vietor",
+  "/pl/predpoved-okresy",
+  "/hu/pocasie",
+  "/hu/blesky",
+  "/hu/hlasenia",
+  "/hu/zrazky",
+  "/hu/vietor",
+  "/hu/predpoved-okresy",
 ];
 
 

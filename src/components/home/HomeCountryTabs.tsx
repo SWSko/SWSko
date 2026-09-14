@@ -14,6 +14,8 @@ export default function HomeCountryTabs({
     { code: "SK", label: "SK", title: t("home.countryTabs.sk") },
     { code: "CZ", label: "CZ", title: t("home.countryTabs.cz") },
     { code: "AT", label: "AT", title: t("home.countryTabs.at") },
+    { code: "PL", label: "PL", title: t("home.countryTabs.pl") },
+    { code: "HU", label: "HU", title: t("home.countryTabs.hu") },
   ];
   return (
     <div
