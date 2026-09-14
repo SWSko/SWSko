@@ -184,6 +184,10 @@ export async function detectStorms(supabaseAdmin: AdminClient): Promise<void> {
   const czNames = new Set(CZ_DISTRICT_CENTERS.map((d) => d.name));
   const { AT_DISTRICT_CENTERS } = await import("@/lib/at-districts");
   const atNames = new Set(AT_DISTRICT_CENTERS.map((d) => d.name));
+  const { PL_DISTRICT_CENTERS } = await import("@/lib/pl-districts");
+  const plNames = new Set(PL_DISTRICT_CENTERS.map((d) => d.name));
+  const { HU_DISTRICT_CENTERS } = await import("@/lib/hu-districts");
+  const huNames = new Set(HU_DISTRICT_CENTERS.map((d) => d.name));
 
   for (const [okres, info] of hot) {
     if (blocked.has(okres)) continue;
