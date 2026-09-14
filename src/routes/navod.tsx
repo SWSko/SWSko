@@ -13,11 +13,12 @@ import {
   UserCircle2,
   Zap,
 } from "lucide-react";
-import imgWeather from "@/assets/navod/weather-guide.jpg";
-import imgMaps from "@/assets/navod/maps-guide.jpg";
-import imgStorm from "@/assets/navod/storm-guide.jpg";
-import imgCommunity from "@/assets/navod/community-guide.jpg";
-import imgSky from "@/assets/navod/sky-guide.jpg";
+import imgWeather from "@/assets/navod/temperatures-sample.webp";
+import imgMaps from "@/assets/navod/radar-sample.webp";
+import imgCommunity from "@/assets/navod/reports-sample.webp";
+import imgForecast from "@/assets/navod/forecast-sample.webp";
+import imgProfile from "@/assets/navod/profile-sample.webp";
+import imgNotifications from "@/assets/navod/notifications-sample.webp";
 import { Button } from "@/components/ui/button";
 import { ViewCounter } from "@/components/ViewCounter";
 import ShareButtons from "@/components/ShareButtons";
@@ -72,7 +73,7 @@ const SECTIONS: Section[] = [
     ],
   },
   {
-    id: "moje-pocasie", title: "Moje počasie a profil", icon: UserCircle2,
+    id: "moje-pocasie", title: "Moje počasie a profil", icon: UserCircle2, image: imgProfile,
     to: "/profil", linkLabel: "Otvoriť profil",
     intro: "Osobné počasie vychádza z domovského okresu uloženého vo vašom profile.",
     steps: [
@@ -95,7 +96,7 @@ const SECTIONS: Section[] = [
     ],
   },
   {
-    id: "predpovede", title: "Predpovede počasia", icon: Newspaper,
+    id: "predpovede", title: "Predpovede počasia", icon: Newspaper, image: imgForecast,
     to: "/predpovede", linkLabel: "Otvoriť predpovede SWS",
     intro: "Rozlišujte redakčné predpovede tímu SWS a modelovú predpoveď pre okresy.",
     steps: [
@@ -130,7 +131,7 @@ const SECTIONS: Section[] = [
     ],
   },
   {
-    id: "blesky", title: "Blesky a vietor", icon: Zap, image: imgStorm,
+    id: "blesky", title: "Blesky a vietor", icon: Zap,
     to: "/blesky", linkLabel: "Otvoriť blesky SK",
     intro: "Samostatné mapy pomáhajú sledovať búrkovú aktivitu a silné nárazy vetra vo všetkých piatich krajinách.",
     steps: [
@@ -193,7 +194,7 @@ const SECTIONS: Section[] = [
     ],
   },
   {
-    id: "obloha", title: "Astronómia a detský kútik", icon: Moon, image: imgSky,
+    id: "obloha", title: "Astronómia a detský kútik", icon: Moon,
     to: "/obloha", linkLabel: "Otvoriť astronómiu",
     intro: "Pozorovanie oblohy a učenie o počasí pre malých aj veľkých.",
     steps: [
@@ -319,14 +320,14 @@ function NavodPage() {
               <figure className="mt-5 overflow-hidden rounded-lg border border-border bg-card/60">
                 <img
                   src={s.image}
-                  alt={`AI ilustrácia témy: ${s.title}; nejde o skutočné merania`}
-                  width={1536}
-                  height={1024}
+                  alt={`Ukážka webu: ${s.title}, doplnená o vymyslené vzorové údaje`}
+                  width={s.image === imgProfile ? 768 : 1280}
+                  height={s.image === imgProfile ? 1145 : 1030}
                   loading="lazy"
                   className="h-auto w-full"
                 />
                 <figcaption className="border-t border-border px-4 py-2 text-xs text-muted-foreground">
-                  Ilustračný obrázok vytvorený pomocou AI — nejde o aktuálne merania.
+                  Ukážka nášho webu upravená pomocou AI so vzorovými údajmi — nejde o aktuálne počasie ani platnú predpoveď.
                 </figcaption>
               </figure>
             )}
@@ -419,6 +420,10 @@ function NavodPage() {
               Účet, notifikácie a aplikácia v telefóne
             </h2>
           </div>
+          <figure className="mt-5 max-w-2xl overflow-hidden rounded-lg border border-border">
+            <img src={imgNotifications} alt="Vzorové nastavenie upozornení a tichých hodín od 22:00 do 7:00" width={768} height={1145} loading="lazy" className="h-auto w-full" />
+            <figcaption className="border-t border-border px-4 py-2 text-xs text-muted-foreground">Ukážka nastavení upravená pomocou AI — nejde o nastavenia vášho účtu.</figcaption>
+          </figure>
           <div className="mt-5 grid gap-8 sm:grid-cols-2">
             {ACCOUNT_BLOCKS.map((b) => (
               <div key={b.title} className="border-t border-border pt-5">
