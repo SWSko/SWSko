@@ -56,12 +56,12 @@ function HuRadarPage() {
             <p className="text-sm text-muted-foreground">
               {t("map.page.hu.radar.intro")}{" "}
               <a
-                href="https://data.hub.geosphere.at/"
+                href="https://www.eumetnet.eu/activities/observations-programme/current-activities/opera/"
                 target="_blank"
                 rel="noopener noreferrer"
                 className="text-primary hover:underline"
               >
-                HungaroMet
+                EUMETNET OPERA
               </a>
             </p>
           </div>
