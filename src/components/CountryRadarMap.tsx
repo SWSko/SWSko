@@ -159,7 +159,7 @@ export default function CountryRadarMap({ country }: { country: Country }) {
           )}
           {failed
             ? t("map.radar.precipDataUnavailable")
-            : `${t("map.radar.operaPrecip")}${label ? ` · ${label}` : ""}`}
+            : `${t(`map.radar.${conf.sourceKey}`)}${label ? ` · ${label}` : ""}`}
         </span>
         <button
           type="button"
