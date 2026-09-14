@@ -34,4 +34,4 @@
 ## Aktuálny návod
 - [x] Texty podľa súčasných máp, piatich krajín, profilu a upozornení
 - [x] Nové AI ilustrácie označené ako ilustračné, bez živých meraní
-- [ ] Overenie odkazov, obrázkov a zobrazenia na telefóne aj počítači
+- [x] Overenie odkazov, obrázkov a zobrazenia na telefóne aj počítači
