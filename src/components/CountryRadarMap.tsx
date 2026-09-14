@@ -78,8 +78,7 @@ export default function CountryRadarMap({ country }: { country: Country }) {
     [conf.bounds.north, conf.bounds.east],
   ];
 
-  const imgUrl = (file: string) =>
-    `/api/public/radar/opera/image?b=${conf.view}&f=${encodeURIComponent(file)}`;
+  const imgUrl = (file: string) => conf.imageUrl(file);
 
   useEffect(() => {
     let cancel = false;
@@ -97,7 +96,7 @@ export default function CountryRadarMap({ country }: { country: Country }) {
 
   const load = () => {
     setLoading(true);
-    fetch("/api/public/radar/opera/frames")
+    fetch(conf.framesUrl)
       .then((r) => r.json() as Promise<{ frames?: Frame[] }>)
       .then((d) => {
         const list = (d.frames ?? []).slice(-6);
@@ -115,10 +114,10 @@ export default function CountryRadarMap({ country }: { country: Country }) {
 
   useEffect(() => {
     load();
-    const timer = window.setInterval(load, 10 * 60 * 1000);
+    const timer = window.setInterval(load, (country === "HU" ? 5 : 10) * 60 * 1000);
     return () => window.clearInterval(timer);
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, []);
+  }, [country]);
 
   useEffect(() => {
     if (!frames.length) return;
