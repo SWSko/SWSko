@@ -258,7 +258,11 @@ export async function detectStorms(supabaseAdmin: AdminClient): Promise<void> {
       // district-targeted; users with "storm alerts from all of Slovakia" are
       // included by selectSubscribers itself
       const subs = await selectSubscribers(supabaseAdmin, "storm", okres, {
-        ignoreAllOkresy: isCz,
+        // „Búrky z celého Slovenska" platí len pre SK; v ostatných krajinách
+        // ostáva prísne okresové cielenie
+        ignoreAllOkresy: country !== "SK",
+        country,
+        severe: info.count >= STORM_THRESHOLD * 3,
       });
       if (subs.length) {
         const { sendPushToAll } = await import("./notifications.server");
