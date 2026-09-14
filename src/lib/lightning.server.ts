@@ -244,7 +244,7 @@ export async function detectStorms(supabaseAdmin: AdminClient): Promise<void> {
       throw new Error(`Automatic flash news insert failed for ${okres}: ${flashError.message}`);
 
     // bell entry for everyone + targeted push for users who follow this district
-    const title = `Búrka v okrese ${okres}${isCz ? " (ČR)" : isAt ? " (AT)" : ""}`;
+    const title = `Búrka v okrese ${okres}${country === "SK" ? "" : ` (${country})`}`;
     const body = `${info.count} výbojov za posledných 15 minút.`;
     await supabaseAdmin.from("notifications").insert({
       type: "storm",
