@@ -23,6 +23,9 @@ const CONF: Record<
     center: [number, number];
     zoom: number;
     bounds: { south: number; west: number; north: number; east: number };
+    framesUrl: string;
+    imageUrl: (file: string) => string;
+    sourceKey: "operaPrecip" | "omszPrecip";
   }
 > = {
   PL: {
@@ -32,6 +35,9 @@ const CONF: Record<
     center: [52.1, 19.4],
     zoom: 6,
     bounds: PL_RADAR_BOUNDS,
+    framesUrl: "/api/public/radar/opera/frames",
+    imageUrl: (file) => `/api/public/radar/opera/image?b=pl&f=${encodeURIComponent(file)}`,
+    sourceKey: "operaPrecip",
   },
   HU: {
     geoUrl: "/data/hu-districts.geojson",
@@ -39,7 +45,10 @@ const CONF: Record<
     tz: "Europe/Budapest",
     center: [47.1, 19.4],
     zoom: 7,
-    bounds: HU_RADAR_BOUNDS,
+    bounds: OMSZ_BOUNDS,
+    framesUrl: "/api/public/radar/omsz/frames",
+    imageUrl: (file) => `/api/public/radar/omsz/image?f=${encodeURIComponent(file)}`,
+    sourceKey: "omszPrecip",
   },
 };
 
