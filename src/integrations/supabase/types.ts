@@ -570,24 +570,6 @@ export type Database = {
         }
         Relationships: []
       }
-      legacy_credentials: {
-        Row: {
-          created_at: string
-          password_hash: string
-          user_id: string
-        }
-        Insert: {
-          created_at?: string
-          password_hash: string
-          user_id: string
-        }
-        Update: {
-          created_at?: string
-          password_hash?: string
-          user_id?: string
-        }
-        Relationships: []
-      }
       lightning_strikes: {
         Row: {
           created_at: string
@@ -657,6 +639,7 @@ export type Database = {
           home_okres: string | null
           id: string
           legacy_data: Json | null
+          legacy_password_hash: string | null
           notif_article: boolean
           notif_countries: string[]
           notif_flash: boolean
@@ -684,6 +667,7 @@ export type Database = {
           home_okres?: string | null
           id: string
           legacy_data?: Json | null
+          legacy_password_hash?: string | null
           notif_article?: boolean
           notif_countries?: string[]
           notif_flash?: boolean
@@ -711,6 +695,7 @@ export type Database = {
           home_okres?: string | null
           id?: string
           legacy_data?: Json | null
+          legacy_password_hash?: string | null
           notif_article?: boolean
           notif_countries?: string[]
           notif_flash?: boolean

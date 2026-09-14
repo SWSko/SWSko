@@ -1,8 +1,6 @@
 import { createServerFn } from "@tanstack/react-start";
 import { z } from "zod";
 import { requireSupabaseAuth } from "@/integrations/supabase/auth-middleware";
-import { assertStaff } from "@/lib/require-staff";
-
 import { createServerSupabaseClient, slugify } from "./supabase-helpers";
 
 const slugField = z
@@ -152,8 +150,6 @@ export const saveArticle = createServerFn({ method: "POST" })
   .middleware([requireSupabaseAuth])
   .inputValidator((input) => articleFormSchema.parse(input))
   .handler(async ({ data, context }) => {
-    await assertStaff(context.supabase, context.userId);
-
     const values = {
       title: data.title,
       slug: data.slug,
@@ -208,9 +204,7 @@ export const deleteArticle = createServerFn({ method: "POST" })
   .middleware([requireSupabaseAuth])
   .inputValidator((input: { id: string }) => input)
   .handler(async ({ data, context }) => {
-    await assertStaff(context.supabase, context.userId);
     const { error } = await context.supabase.from("articles").delete().eq("id", data.id);
-
     if (error) throw error;
     return { ok: true };
   });

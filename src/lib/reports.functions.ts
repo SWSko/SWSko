@@ -20,7 +20,7 @@ const reportSchema = z.object({
   okres: z.string().nullable(),
   text_hlasenia: z.string().nullable(),
   obrazok_url: z.string().nullable(),
-  // Pozn.: `author_id` sa zámerne neposiela do prehliadača (ochrana identity autora).
+  author_id: z.string().nullable(),
   author_name: z.string().nullable(),
   lat: z
     .union([z.number(), z.string()])
@@ -48,9 +48,8 @@ export const listReports = createServerFn({ method: "GET" })
   const { data: rows, error } = await supabase
     .from("reports")
     .select(
-      "id, typ_javu, lokalita, okres, text_hlasenia, obrazok_url, author_name, lat, lon, created_at, is_auto",
+      "id, typ_javu, lokalita, okres, text_hlasenia, obrazok_url, author_id, author_name, lat, lon, created_at, is_auto",
     )
-
     .eq("country", input.country)
     .gte("created_at", cutoff)
     .order("created_at", { ascending: false })
@@ -112,7 +111,7 @@ export const listReportsHistory = createServerFn({ method: "GET" })
   const byId = new Map<string, unknown>();
   for (const row of [...(archived.data ?? []), ...(live.data ?? [])]) {
     const r = row as { id: string };
-    byId.set(r.id, { ...(row as object) });
+    byId.set(r.id, { ...(row as object), author_id: null });
   }
   return z
     .array(reportSchema)
@@ -262,10 +261,53 @@ export const deleteReport = createServerFn({ method: "POST" })
     return { ok: true };
   });
 
-/*
- * Poznámka k bezpečnosti: verejný endpoint `reportStormDetection` bol
- * odstránený. Automatické hlásenia o búrke vytvára výhradne server v
- * `detectStorms()` na základe skutočne uložených výbojov, takže sa nedajú
- * vyvolať podvrhnutými údajmi z prehliadača.
- */
+const stormSchema = z.object({
+  okres: z.string().trim().min(2).max(80),
+  strikeCount: z.number().int().min(5).max(10000),
+  lat: z.number().min(-90).max(90).nullable().optional(),
+  lon: z.number().min(-180).max(180).nullable().optional(),
+});
 
+/**
+ * Creates an automatic storm report for a district when enough lightning
+ * strikes were detected there. Server-side de-duplication: at most one
+ * automatic report per district per 30 minutes, no matter how many browsers
+ * report the same storm.
+ */
+export const reportStormDetection = createServerFn({ method: "POST" })
+  .inputValidator((input: unknown) => stormSchema.parse(input))
+  .handler(async ({ data }) => {
+    const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
+    const bucket = Math.floor(Date.now() / (30 * 60 * 1000));
+
+    const { data: inserted, error } = await supabaseAdmin
+      .from("reports")
+      .upsert(
+        {
+          typ_javu: "Búrka",
+          lokalita: data.okres,
+          okres: data.okres,
+          text_hlasenia: `Búrka v okrese ${data.okres} — ${data.strikeCount} výbojov za posledných 15 minút.`,
+          author_id: null,
+          author_name: "SWS",
+          lat: data.lat ?? null,
+          lon: data.lon ?? null,
+          is_auto: true,
+          auto_key: `${data.okres}:${bucket}`,
+        },
+        { onConflict: "auto_key", ignoreDuplicates: true },
+      )
+      .select("id");
+    if (error) throw new Error(error.message);
+    if (!inserted?.length) return { created: false as const };
+
+    await supabaseAdmin.from("flash_news").insert({
+      message: `Búrka v okrese ${data.okres} — ${data.strikeCount} výbojov za posledných 15 minút.`,
+      severity: "warning",
+      is_active: true,
+      author_name: "SWS",
+      expires_at: new Date(Date.now() + 45 * 60 * 1000).toISOString(),
+    });
+
+    return { created: true as const };
+  });

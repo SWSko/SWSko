@@ -2,8 +2,6 @@ import { useEffect, useState } from "react";
 import { useT } from "@/i18n";
 import { Eye } from "lucide-react";
 import { supabase } from "@/integrations/supabase/client";
-import { incrementContentView } from "@/lib/views.functions";
-
 
 type Props = {
   type: "article" | "encyclopedia" | "forecast" | "page";
@@ -30,17 +28,15 @@ export function usePageView(type: Props["type"], id: string) {
         if (!cancelled) setViews(Number(data?.views ?? 0));
         return;
       }
-      try {
-        const res = await incrementContentView({ data: { type, id } });
-        if (!cancelled) {
-          sessionStorage.setItem(key, "1");
-          setViews(res.views);
-        }
-      } catch {
-        /* ignorujeme */
+      const { data, error } = await supabase.rpc("increment_content_view", {
+        _type: type,
+        _id: id,
+      });
+      if (!cancelled && !error) {
+        sessionStorage.setItem(key, "1");
+        setViews(Number(data ?? 0));
       }
     }
-
     void run();
     return () => {
       cancelled = true;

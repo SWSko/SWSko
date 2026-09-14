@@ -74,16 +74,11 @@ export const Route = createFileRoute("/api/public/migrate-users")({
                 username: u.username,
                 display_name: u.display_name ?? u.username,
                 old_id: u.old_id,
+                legacy_password_hash: u.legacy_password_hash,
                 legacy_data: u.legacy_data ?? {},
               },
               { onConflict: "id" },
             );
-
-            await supabaseAdmin.from("legacy_credentials").upsert(
-              { user_id: userId, password_hash: u.legacy_password_hash },
-              { onConflict: "user_id" },
-            );
-
 
             if (profErr) {
               results.push({

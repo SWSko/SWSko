@@ -1,15 +1,7 @@
-import { useCallback, useEffect, useMemo, useRef, useState } from "react";
+import { useCallback, useEffect, useMemo, useState } from "react";
 import type { TranslationKey } from "@/i18n/dictionaries";
 type TFn = (k: TranslationKey, vars?: Record<string, string | number>) => string;
-import {
-  MapContainer,
-  GeoJSON,
-  ImageOverlay,
-  Marker,
-  TileLayer,
-  useMap,
-  useMapEvents,
-} from "react-leaflet";
+import { MapContainer, GeoJSON, ImageOverlay, Marker, useMap, useMapEvents } from "react-leaflet";
 import L from "leaflet";
 import "leaflet/dist/leaflet.css";
 import type { FeatureCollection } from "geojson";
@@ -31,26 +23,9 @@ import type { StationReading } from "@/lib/station-types";
 import RegionImageExport from "@/components/RegionImageExport";
 import { OPERA_VIEW_BOUNDS } from "@/lib/euro-radar-bounds";
 import { SCOPE_BBOX, SCOPE_GEO, type MapScope } from "@/lib/map-scope";
+import { getEuObservations } from "@/lib/eu-observations.functions";
 import { useT } from "@/i18n";
 import { javLabel } from "@/lib/jav-i18n";
-
-type EuObservationDto = {
-  id: string;
-  name: string;
-  country: string;
-  lat: number;
-  lon: number;
-  temp: number | null;
-  gust: number | null;
-  time: string | null;
-};
-
-async function loadEuObservations(): Promise<EuObservationDto[]> {
-  const response = await fetch("/api/public/weather/europe");
-  if (!response.ok) throw new Error(`European observations returned ${response.status}`);
-  const data: unknown = await response.json();
-  return Array.isArray(data) ? (data as EuObservationDto[]) : [];
-}
 
 
 type LayerKey = "radar" | "blesky" | "vietor" | "hlasenia" | "teploty";
@@ -83,138 +58,28 @@ function tempColor(t: number): string {
   return "#ef4444";
 }
 
-/** Najdôležitejšie európske mestá — zobrazujú sa ako prvé aj pri veľkom oddialení. */
-const MAJOR_CITIES = new Set([
-  "London",
-  "Paris",
-  "Madrid",
-  "Lisbon",
-  "Barcelona",
-  "Rome",
-  "Milan",
-  "Naples",
-  "Berlin",
-  "Munich",
-  "Hamburg",
-  "Frankfurt am Main",
-  "Cologne",
-  "Amsterdam",
-  "Brussels",
-  "Zürich",
-  "Geneva",
-  "Vienna",
-  "Prague",
-  "Bratislava",
-  "Budapest",
-  "Warsaw",
-  "Kraków",
-  "Gdańsk",
-  "Ljubljana",
-  "Zagreb",
-  "Belgrade",
-  "Sarajevo",
-  "Skopje",
-  "Tirana",
-  "Athens",
-  "Thessaloniki",
-  "Sofia",
-  "Bucharest",
-  "Chisinau",
-  "Kyiv",
-  "Lviv",
-  "Odessa",
-  "Minsk",
-  "Vilnius",
-  "Riga",
-  "Tallinn",
-  "Helsinki",
-  "Stockholm",
-  "Göteborg",
-  "Oslo",
-  "Bergen",
-  "Copenhagen",
-  "Dublin",
-  "Edinburgh",
-  "Manchester",
-  "Reykjavík",
-  "Moscow",
-  "Saint Petersburg",
-  "Istanbul",
-  "Ankara",
-  "Valletta",
-  "Palermo",
-  "Seville",
-  "Bilbao",
-  "Porto",
-  "Toulouse",
-  "Marseille",
-  "Lyon",
-  "Nantes",
-  "Bordeaux",
-  "Tromsø",
-  "Murmansk",
-  "Rovaniemi",
-]);
-
-/**
- * Priestorovo rovnomerný výber staníc — mapa sa nezahltí a body pokryjú celú oblasť.
- * Najdôležitejšie mestá majú prednosť pred ostatnými v tej istej bunke mriežky.
- */
-function spread(list: StationReading[], limit: number): StationReading[] {
+/** Rovnomerné preriedenie staníc, aby mapa ostala čitateľná. */
+function thin(list: StationReading[], limit: number): StationReading[] {
   if (list.length <= limit) return list;
-  const lats = list.map((s) => s.lat as number);
-  const lons = list.map((s) => s.lon as number);
-  const minLat = Math.min(...lats);
-  const maxLat = Math.max(...lats);
-  const minLon = Math.min(...lons);
-  const maxLon = Math.max(...lons);
-  const cells = Math.max(2, Math.ceil(Math.sqrt(limit * 1.6)));
-  const dLat = (maxLat - minLat) / cells || 1;
-  const dLon = (maxLon - minLon) / cells || 1;
-  const ranked = [...list].sort(
-    (a, b) => Number(MAJOR_CITIES.has(b.name)) - Number(MAJOR_CITIES.has(a.name)),
-  );
-  const taken = new Map<string, StationReading>();
-  const rest: StationReading[] = [];
-  for (const s of ranked) {
-    const key = `${Math.floor(((s.lat as number) - minLat) / dLat)}:${Math.floor(((s.lon as number) - minLon) / dLon)}`;
-    if (!taken.has(key)) taken.set(key, s);
-    else rest.push(s);
-  }
-  const out = [...taken.values()].slice(0, limit);
-  for (const s of rest) {
-    if (out.length >= limit) break;
-    out.push(s);
-  }
+  const step = list.length / limit;
+  const out: StationReading[] = [];
+  for (let i = 0; i < limit; i++) out.push(list[Math.floor(i * step)]);
   return out;
 }
 
 function FitRegion({ data, box }: { data: FeatureCollection; box?: L.LatLngBoundsExpression }) {
   const map = useMap();
-  const done = useRef<string>("");
   useEffect(() => {
     const bounds = box ? L.latLngBounds(box as L.LatLngBoundsLiteral) : L.geoJSON(data).getBounds();
-    const sig = bounds.toBBoxString();
-    if (done.current === sig) return; // prispôsobiť výrez len raz pre danú oblasť
-    done.current = sig;
     map.fitBounds(bounds, { padding: [24, 24], animate: false });
-    map.setMinZoom(Math.max(2, map.getZoom() - 0.5));
-    map.setMaxBounds(bounds.pad(0.5));
+    map.setMinZoom(map.getZoom());
+    map.setMaxBounds(bounds.pad(0.15));
   }, [data, box, map]);
   return null;
 }
 
-
 function ZoomWatch({ onZoom }: { onZoom: (z: number) => void }) {
-  const map = useMapEvents({ zoomend: (e) => onZoom(e.target.getZoom()) });
-  useEffect(() => {
-    onZoom(map.getZoom());
-    const report = () => onZoom(map.getZoom());
-    map.on("moveend", report);
-    return () => {
-      map.off("moveend", report);
-    };
-  }, [map, onZoom]);
+  useMapEvents({ zoomend: (e) => onZoom(e.target.getZoom()) });
   return null;
 }
 
@@ -319,17 +184,12 @@ export default function RegionMap({
   useEffect(() => {
     let alive = true;
     const load = () => {
-      const eu = scope === "EU" ? loadEuObservations() : Promise.resolve([] as EuObservationDto[]);
+      const eu = scope === "EU" ? getEuObservations() : Promise.resolve([]);
       const foreignReq =
         scope === "SK"
           ? Promise.resolve([{ stations: [] }, { stations: [] }] as const)
           : Promise.all([getCzStations(), getAtStations()]);
-      Promise.all([
-        listRecentGusts().catch(() => [] as WindGust[]),
-        foreignReq.catch(() => [{ stations: [] }, { stations: [] }] as const),
-        getSkObservations().catch(() => [] as StationReading[]),
-        eu.catch(() => [] as EuObservationDto[]),
-      ])
+      Promise.all([listRecentGusts(), foreignReq, getSkObservations(), eu])
         .then(([sk, [cz, at], obs, euRows]) => {
           if (!alive) return;
           const foreign: WindGust[] = [...cz.stations, ...at.stations]
@@ -387,34 +247,17 @@ export default function RegionMap({
     };
   }, [scope]);
 
-  const fitBox = useMemo<L.LatLngBoundsExpression | undefined>(
-    () =>
-      scope === "EU"
-        ? [
-            [SCOPE_BBOX.EU.minLat, SCOPE_BBOX.EU.minLon],
-            [SCOPE_BBOX.EU.maxLat, SCOPE_BBOX.EU.maxLon],
-          ]
-        : undefined,
-    [scope],
-  );
-
   const shmu = useLatestFrame("/api/public/radar/shmu/frames");
-
   const chmi = useLatestFrame("/api/public/radar/chmi/frames");
   const inca = useLatestFrame("/api/public/radar/opera/frames");
   const opera = scope === "EU" ? inca : null;
 
   const shownTemps = useMemo(() => {
     const z = Math.floor(zoom);
-    if (scope === "EU") {
-      // Pri oddialení len európske mestá, po priblížení pribúdajú aj národné stanice.
-      const pool = z <= 5 ? temps.filter((s) => String(s.id).startsWith("eu-")) : temps;
-      const limit = z <= 3 ? 40 : z === 4 ? 65 : z === 5 ? 110 : z === 6 ? 170 : z === 7 ? 260 : z === 8 ? 380 : Infinity;
-      return Number.isFinite(limit) ? spread(pool, limit as number) : pool;
-    }
-    const limit = z <= 6 ? 40 : z === 7 ? 70 : z === 8 ? 120 : z === 9 ? 200 : Infinity;
+    const base = z <= 4 ? 90 : z <= 6 ? 130 : z === 7 ? 170 : z === 8 ? 240 : z === 9 ? 320 : Infinity;
+    const limit = scope === "EU" ? base : z <= 6 ? 40 : z === 7 ? 70 : z === 8 ? 120 : z === 9 ? 200 : Infinity;
     if (!Number.isFinite(limit)) return temps;
-    return spread(temps, limit as number);
+    return thin(temps, limit as number);
   }, [temps, zoom, scope]);
 
 
@@ -482,33 +325,19 @@ export default function RegionMap({
           style={{ position: "absolute", inset: 0, background: "var(--map-canvas)" }}
           className="reports-map"
         >
-          <FitRegion data={geo} box={fitBox} />
-
-          <ZoomWatch onZoom={setZoom} />
-          {scope === "EU" && (
-            <TileLayer
-              url="https://tile.openstreetmap.org/{z}/{x}/{y}.png"
-              attribution="&copy; OpenStreetMap contributors"
-              className="osm-dark-tiles"
-              zIndex={100}
-            />
-          )}
-          <GeoJSON
+          <FitRegion
             data={geo}
-            style={() =>
+            box={
               scope === "EU"
-                ? { color: "#94a3b8", weight: 0.8, opacity: 0.7, fill: false }
-                : { ...DISTRICT_BASE_STYLE }
+                ? [
+                    [SCOPE_BBOX.EU.minLat, SCOPE_BBOX.EU.minLon],
+                    [SCOPE_BBOX.EU.maxLat, SCOPE_BBOX.EU.maxLon],
+                  ]
+                : undefined
             }
-            interactive={scope !== "EU"}
           />
-          {scope === "EU" && (
-            <TileLayer
-              url="https://services.arcgisonline.com/ArcGIS/rest/services/Reference/World_Boundaries_and_Places/MapServer/tile/{z}/{y}/{x}"
-              attribution="Esri, HERE, Garmin"
-              zIndex={650}
-            />
-          )}
+          <ZoomWatch onZoom={setZoom} />
+          <GeoJSON data={geo} style={() => ({ ...DISTRICT_BASE_STYLE })} />
           {outlines && (
             <GeoJSON
               data={outlines}

@@ -89,8 +89,8 @@ export function useLightning(
             time: s.time,
             lat: s.lat,
             lon: s.lon,
+            okres: resolveRef.current?.(s.lat, s.lon) ?? null,
           })),
-
         },
       }).catch(() => {});
     };

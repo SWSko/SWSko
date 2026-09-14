@@ -34,7 +34,7 @@ export const Route = createFileRoute("/chat")({
 
 type ChatMessage = {
   id: string;
-  user_id?: string | null;
+  user_id: string;
   author_name: string;
   body: string;
   created_at: string;
@@ -68,17 +68,14 @@ function ChatPage() {
       const since = new Date(Date.now() - DAY_MS).toISOString();
       const { data, error } = await supabase
         .from("chat_messages")
-        .select(
-          user ? "id, user_id, author_name, body, created_at" : "id, author_name, body, created_at",
-        )
+        .select("id, user_id, author_name, body, created_at")
         .gte("created_at", since)
         .order("created_at", { ascending: true })
         .limit(300);
       if (!active) return;
       if (error) toast.error(t("page.chat.loadError"));
-      setMessages((data as unknown as ChatMessage[]) ?? []);
+      setMessages((data as ChatMessage[]) ?? []);
       setLoadingMessages(false);
-
     }
 
     load();
@@ -89,11 +86,9 @@ function ChatPage() {
         "postgres_changes",
         { event: "INSERT", schema: "public", table: "chat_messages" },
         (payload) => {
-          const raw = payload.new as ChatMessage;
-          const msg: ChatMessage = user ? raw : { ...raw, user_id: null };
+          const msg = payload.new as ChatMessage;
           setMessages((prev) => (prev.some((m) => m.id === msg.id) ? prev : [...prev, msg]));
         },
-
       )
       .on(
         "postgres_changes",
@@ -109,7 +104,7 @@ function ChatPage() {
       active = false;
       supabase.removeChannel(channel);
     };
-  }, [user?.id]);
+  }, []);
 
   useEffect(() => {
     const el = listRef.current;

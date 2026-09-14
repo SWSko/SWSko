@@ -3,34 +3,17 @@ import { z } from "zod";
 import { createServerSupabaseClient } from "./supabase-helpers";
 import { detectStorms, dedupKey } from "./lightning.server";
 import { LIGHTNING_WINDOW_MS } from "./lightning-constants";
-import { DISTRICT_CENTERS } from "./district-centers";
-
 
 const strikeSchema = z.object({
   time: z.number().int().positive(),
   lat: z.number().min(47).max(50),
   lon: z.number().min(16).max(23),
+  okres: z.string().trim().min(2).max(80).nullable().optional(),
 });
 
 const batchSchema = z.object({
   strikes: z.array(strikeSchema).max(500),
 });
-
-/**
- * Okres sa určuje výhradne na serveri z doručených súradníc — klient nemôže
- * poslať vlastný názov okresu a tým vyvolať falošné hlásenie o búrke.
- */
-function okresForPoint(lat: number, lon: number): string | null {
-  let best: { name: string; d: number } | null = null;
-  for (const d of DISTRICT_CENTERS) {
-    const dx = (d.lon - lon) * Math.cos((lat * Math.PI) / 180) * 111.32;
-    const dy = (d.lat - lat) * 110.57;
-    const dist = Math.sqrt(dx * dx + dy * dy);
-    if (!best || dist < best.d) best = { name: d.name, d: dist };
-  }
-  return best && best.d <= 35 ? best.name : null;
-}
-
 
 export type StoredStrike = {
   id: string;
@@ -101,7 +84,7 @@ export const ingestStrikes = createServerFn({ method: "POST" })
         struck_at: new Date(s.time).toISOString(),
         lat: s.lat,
         lon: s.lon,
-        okres: okresForPoint(s.lat, s.lon),
+        okres: s.okres ?? null,
         dedup_key: dedupKey(s.time, s.lat, s.lon),
       }));
     if (!rows.length) return { stored: 0 };

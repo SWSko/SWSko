@@ -1,6 +1,5 @@
 import { useCallback, useEffect, useState } from "react";
 import type { CountryCode } from "@/lib/countries";
-import { setMapScope } from "@/hooks/useMapScope";
 
 const KEY = "sws.home.country";
 
@@ -42,8 +41,6 @@ export function useHomeCountry(): [CountryCode, (c: CountryCode) => void] {
 
   const change = useCallback((c: CountryCode) => {
     broadcast(c);
-    // Pri voľbe CZ/AT majú mapy predvolene oblasť Stredná Európa, pri SK Slovensko.
-    setMapScope(c === "SK" ? "SK" : "CE");
     try {
       window.localStorage.setItem(KEY, c);
     } catch {

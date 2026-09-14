@@ -1,7 +1,5 @@
 import { createServerFn } from "@tanstack/react-start";
 import { requireSupabaseAuth } from "@/integrations/supabase/auth-middleware";
-import { assertStaff } from "@/lib/require-staff";
-
 import { PAGE_TITLES } from "@/lib/page-titles";
 
 export type StatsPeriod = "7d" | "30d" | "365d" | "all";
@@ -38,13 +36,10 @@ export const getContentStats = createServerFn({ method: "GET" })
     const days = SINCE_DAYS[data.period] ?? null;
     const since = days === null ? null : new Date(Date.now() - days * 86_400_000).toISOString();
 
-    await assertStaff(context.supabase, context.userId);
-    const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
-    const { data: rows, error } = await supabaseAdmin.rpc("content_view_stats", {
+    const { data: rows, error } = await context.supabase.rpc("content_view_stats", {
       _since: since as unknown as string,
     });
     if (error) throw error;
-
 
     const list = (rows ?? []).map((r) => ({
       type: r.content_type as string,
