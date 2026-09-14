@@ -14,10 +14,10 @@ export const Route = createFileRoute("/hu/radar")({
   head: () => ({
     meta: [
       { property: "og:url", content: "https://swsko.sk/hu/radar" },
-      { title: "Zrážky v Maďarsku — INCA HungaroMet | SWS" },
+      { title: "Zrážky v Maďarsku — radar OPERA | SWS" },
       {
         name: "description",
-        content: "Zrážkové pole INCA v rozlíšení 1 km nad Maďarskom, krok 15 minút. Dáta HungaroMet.",
+        content: "Európska radarová mozaika OPERA nad Maďarskom, krok 15 minút. Dáta EUMETNET OPERA / MeteoGate.",
       },
       { property: "og:title", content: "Zrážky v Maďarsku — SWS" },
       { property: "og:description", content: "Zrážkové pole nad Maďarskom." },

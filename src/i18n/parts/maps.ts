@@ -352,7 +352,7 @@ export const sk = {
   "map.page.pl.wind.title": "Mapa vetra — Poľsko",
   "map.page.hu.wind.title": "Mapa vetra — Maďarsko",
   "map.page.at.wind.intro": "Nárazy vetra namerané stanicami GeoSphere, obnova každých 30 minút.",
-  "map.page.pl.wind.intro": "Nárazy vetra namerané stanicami IMGW, obnova každých 30 minút.",
+  "map.page.pl.wind.intro": "Vietor nameraný stanicami IMGW, obnova raz za hodinu.",
   "map.page.hu.wind.intro": "Nárazy vetra namerané stanicami HungaroMet, obnova každých 30 minút.",
   "map.page.at.reports.title": "Hlásenia — Rakúsko",
   "map.page.pl.reports.title": "Hlásenia — Poľsko",

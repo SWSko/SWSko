@@ -20,7 +20,7 @@ export const Route = createFileRoute("/pl/vietor")({
       {
         name: "description",
         content:
-          "Namerané nárazy vetra na staniciach IMGW-PIB nad Poľskom, obnova každých 30 minút.",
+          "Namerané nárazy vetra na staniciach IMGW-PIB nad Poľskom, obnova raz za hodinu.",
       },
       { property: "og:title", content: "Mapa vetra v Poľsku — SWS" },
       { property: "og:description", content: "Nárazy vetra zo staníc IMGW-PIB nad Poľskom." },

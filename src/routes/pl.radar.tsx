@@ -14,10 +14,10 @@ export const Route = createFileRoute("/pl/radar")({
   head: () => ({
     meta: [
       { property: "og:url", content: "https://swsko.sk/pl/radar" },
-      { title: "Zrážky v Poľsku — INCA IMGW-PIB | SWS" },
+      { title: "Zrážky v Poľsku — radar OPERA | SWS" },
       {
         name: "description",
-        content: "Zrážkové pole INCA v rozlíšení 1 km nad Poľskom, krok 15 minút. Dáta IMGW-PIB.",
+        content: "Európska radarová mozaika OPERA nad Poľskom, krok 15 minút. Dáta EUMETNET OPERA / MeteoGate.",
       },
       { property: "og:title", content: "Zrážky v Poľsku — SWS" },
       { property: "og:description", content: "Zrážkové pole nad Poľskom." },

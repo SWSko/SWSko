@@ -31,7 +31,7 @@ export const Route = createFileRoute("/pl/pocasie")({
       {
         name: "description",
         content:
-          "Aktuálne teploty a vietor z automatických staníc IMGW-PIB pre všetkých 94 poľských okresov. Obnova každých 30 minút.",
+          "Aktuálne teploty a vietor z automatických staníc IMGW-PIB pre všetkých 73 poľských regiónov. Obnova raz za hodinu.",
       },
       { property: "og:title", content: "Aktuálne teploty v Poľsku" },
       {
@@ -91,8 +91,8 @@ function PlWeatherPage() {
             Aktuálne teploty v Poľsku
           </h1>
           <p className="mt-2 max-w-2xl text-sm text-muted-foreground">
-            Merania automatických staníc IMGW-PIB – jedna až dve stanice na každý český okres. Údaje sa
-            obnovujú každých 30 minút.
+            Merania automatických staníc IMGW-PIB – jedna až dve stanice na poľský okres. Údaje sa
+            obnovujú raz za hodinu.
           </p>
         </div>
         <div className="flex flex-wrap items-center gap-2">
@@ -223,7 +223,7 @@ function PlWeatherPage() {
           </div>
 
           <p className="mt-3 text-xs text-muted-foreground">
-            Zdroj dát: IMGW-PIB (TAWES). Stanice nad 1000 m n. m.
+            Zdroj dát: IMGW-PIB. Stanice nad 1000 m n. m.
             sa nezapočítavajú do teplotných rekordov. Aktualizované{" "}
             {new Date(data.updatedAt).toLocaleString("sk-SK", {
               timeZone: "Europe/Warsaw",

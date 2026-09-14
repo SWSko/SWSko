@@ -31,7 +31,7 @@ export const Route = createFileRoute("/hu/pocasie")({
       {
         name: "description",
         content:
-          "Aktuálne teploty a vietor z automatických staníc HungaroMet pre všetkých 94 maďarských okresov. Obnova každých 30 minút.",
+          "Aktuálne teploty a vietor z automatických staníc HungaroMet pre všetkých 20 maďarských žúp. Obnova každých 30 minút.",
       },
       { property: "og:title", content: "Aktuálne teploty v Maďarsku" },
       {
@@ -91,7 +91,7 @@ function HuWeatherPage() {
             Aktuálne teploty v Maďarsku
           </h1>
           <p className="mt-2 max-w-2xl text-sm text-muted-foreground">
-            Merania automatických staníc HungaroMet – jedna až dve stanice na každý český okres. Údaje sa
+            Merania automatických staníc HungaroMet – jedna až dve stanice na maďarskú župu. Údaje sa
             obnovujú každých 30 minút.
           </p>
         </div>
@@ -223,7 +223,7 @@ function HuWeatherPage() {
           </div>
 
           <p className="mt-3 text-xs text-muted-foreground">
-            Zdroj dát: HungaroMet (TAWES). Stanice nad 1000 m n. m.
+            Zdroj dát: HungaroMet. Stanice nad 1000 m n. m.
             sa nezapočítavajú do teplotných rekordov. Aktualizované{" "}
             {new Date(data.updatedAt).toLocaleString("sk-SK", {
               timeZone: "Europe/Budapest",
