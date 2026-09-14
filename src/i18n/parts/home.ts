@@ -122,6 +122,8 @@ export const sk = {
   "home.source.metar": "Zdroj: letiskové meteostanice (METAR) — záložný zdroj reálnych meraní.",
   "home.source.chmu": "Zdroj: ČHMÚ — automatické stanice, obnova každých 30 minút.",
   "home.source.geosphere": "Zdroj: GeoSphere Austria (TAWES) — obnova každých 30 minút.",
+  "home.source.imgw": "Zdroj: IMGW-PIB — synoptické stanice, obnova každú hodinu.",
+  "home.source.hungaromet": "Zdroj: HungaroMet — 10-minútové merania, obnova každých 30 minút.",
 } as const;
 
 export const en: Partial<Record<keyof typeof sk, string>> = {
@@ -246,6 +248,8 @@ export const en: Partial<Record<keyof typeof sk, string>> = {
   "home.source.metar": "Source: airport weather stations (METAR) — backup source of real measurements.",
   "home.source.chmu": "Source: ČHMÚ — automatic stations, refreshed every 30 minutes.",
   "home.source.geosphere": "Source: GeoSphere Austria (TAWES) — refreshed every 30 minutes.",
+  "home.source.imgw": "Source: IMGW-PIB — synoptic stations, refreshed hourly.",
+  "home.source.hungaromet": "Source: HungaroMet — 10-minute observations, refreshed every 30 minutes.",
 };
 
 export const de: Partial<Record<keyof typeof sk, string>> = {
@@ -370,4 +374,6 @@ export const de: Partial<Record<keyof typeof sk, string>> = {
   "home.source.metar": "Quelle: Flughafenwetterstationen (METAR) — Ersatzquelle für reale Messungen.",
   "home.source.chmu": "Quelle: ČHMÚ — automatische Stationen, Aktualisierung alle 30 Minuten.",
   "home.source.geosphere": "Quelle: GeoSphere Austria (TAWES) — Aktualisierung alle 30 Minuten.",
+  "home.source.imgw": "Quelle: IMGW-PIB — synoptische Stationen, stündliche Aktualisierung.",
+  "home.source.hungaromet": "Quelle: HungaroMet — 10-Minuten-Messungen, Aktualisierung alle 30 Minuten.",
 };

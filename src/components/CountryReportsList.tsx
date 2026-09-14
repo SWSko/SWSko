@@ -1,3 +1,4 @@
+import type { CountryCode } from "@/lib/countries";
 import { useState } from "react";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { useServerFn } from "@tanstack/react-start";
@@ -11,7 +12,7 @@ import { useT } from "@/i18n";
 import { javLabel } from "@/lib/jav-i18n";
 
 /** Zoznam posledných hlásení pre danú krajinu s možnosťou mazania pre adminov. */
-export default function CountryReportsList({ country }: { country: "CZ" | "AT" }) {
+export default function CountryReportsList({ country }: { country: Exclude<CountryCode, "SK"> }) {
   const t = useT();
   const key = country.toLowerCase();
   const { isStaff } = useIsStaff();

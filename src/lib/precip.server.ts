@@ -6,6 +6,7 @@
 import type { SupabaseClient } from "@supabase/supabase-js";
 import { decode as decodePng } from "fast-png";
 import type { Database } from "@/integrations/supabase/types";
+import type { CountryCode } from "@/lib/countries";
 import { loadDistricts, resolveOkres } from "./lightning.server";
 import { classifyPrecipPixel, cellSizeKm } from "./precip-field";
 import {
@@ -27,8 +28,8 @@ const BBOX: Bbox = { minLat: 47.5, maxLat: 49.8, minLon: 16.6, maxLon: 22.8 };
 
 /** Výrez a mapové podklady pre jednotlivé krajiny. */
 const COUNTRY_CONF: Record<
-  "SK" | "CZ" | "AT",
-  { bbox: Bbox; districts: "sk-districts" | "cz-districts" | "at-districts" }
+  CountryCode,
+  { bbox: Bbox; districts: "sk-districts" | "cz-districts" | "at-districts" | "pl-districts" | "hu-districts" }
 > = {
   SK: { bbox: BBOX, districts: "sk-districts" },
   CZ: {
@@ -38,6 +39,14 @@ const COUNTRY_CONF: Record<
   AT: {
     bbox: { minLat: 46.3, maxLat: 49.1, minLon: 9.4, maxLon: 17.2 },
     districts: "at-districts",
+  },
+  PL: {
+    bbox: { minLat: 48.9, maxLat: 55.0, minLon: 13.9, maxLon: 24.3 },
+    districts: "pl-districts",
+  },
+  HU: {
+    bbox: { minLat: 45.6, maxLat: 48.7, minLon: 16.0, maxLon: 22.95 },
+    districts: "hu-districts",
   },
 };
 /** jedno automatické hlásenie o daždi na okres za 45 minút */
@@ -287,7 +296,7 @@ async function fetchPrecipGridServer(back = 0, bbox: Bbox = BBOX): Promise<Serve
 export async function detectPrecip(
   supabaseAdmin: AdminClient,
   origin: string,
-  country: "SK" | "CZ" | "AT" = "SK",
+  country: CountryCode = "SK",
 ): Promise<{
   samples: number;
   okresy: number;
@@ -305,8 +314,8 @@ export async function detectPrecip(
       fetchShmuPrecipGrid(1).catch(() => null),
     ]);
   }
-  if (country === "AT") {
-    // Rakúsko používa celoeurópsky kompozit OPERA (rovnaký zdroj ako mapa radaru)
+  if (country === "AT" || country === "PL" || country === "HU") {
+    // Rakúsko, Poľsko a Maďarsko používajú celoeurópsky kompozit OPERA
     [grid, prevGrid] = await Promise.all([
       fetchOperaPrecipGrid(0, conf.bbox).catch(() => null),
       fetchOperaPrecipGrid(1, conf.bbox).catch(() => null),
@@ -444,7 +453,7 @@ const CLEAR_GRACE_MS = 5 * 60 * 1000;
 /** Mal predchádzajúci beh radarové dáta? (rozlíši výpadok od naozaj suchého počasia) */
 async function hadRecentRadarData(
   supabaseAdmin: AdminClient,
-  country: "SK" | "CZ" | "AT",
+  country: CountryCode,
 ): Promise<boolean> {
   const { data } = await supabaseAdmin
     .from("job_runs")
@@ -463,7 +472,7 @@ async function hadRecentRadarData(
 async function clearStaleRain(
   supabaseAdmin: AdminClient,
   raining: Set<string>,
-  country: "SK" | "CZ" | "AT",
+  country: CountryCode,
 ): Promise<number> {
   const { data } = await supabaseAdmin
     .from("reports")

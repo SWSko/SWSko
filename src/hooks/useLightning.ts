@@ -31,6 +31,8 @@ function blitzDecode(b: string): string {
 // Approximate bounding box for Slovakia + okolie
 export const CZ_LIGHTNING_BBOX = { minLat: 48.2, maxLat: 51.3, minLon: 11.8, maxLon: 19.2 };
 export const AT_LIGHTNING_BBOX = { minLat: 45.9, maxLat: 49.6, minLon: 9.0, maxLon: 17.8 };
+export const PL_LIGHTNING_BBOX = { minLat: 48.6, maxLat: 55.3, minLon: 13.5, maxLon: 24.7 };
+export const HU_LIGHTNING_BBOX = { minLat: 45.3, maxLat: 49.0, minLon: 15.6, maxLon: 23.3 };
 export const LIGHTNING_BBOX = { minLat: 47.4, maxLat: 49.8, minLon: 16.5, maxLon: 22.8 };
 export const STRIKE_TTL_MS = 15 * 60 * 1000;
 

@@ -7,14 +7,18 @@ import { ArrowDown, ArrowUp, Loader2, Wind } from "lucide-react";
 import { lazyRetry } from "@/lib/lazy-retry";
 import { getCzStations } from "@/lib/cz-stations.functions";
 import { getAtStations } from "@/lib/at-stations.functions";
+import { getPlStations } from "@/lib/pl-stations.functions";
+import { getHuStations } from "@/lib/hu-stations.functions";
+import type { TranslationKey } from "@/i18n";
 import type { StationReading } from "@/lib/station-types";
 import { useT } from "@/i18n";
 
 const CountryTemperatureMap = lazyRetry(() => import("@/components/CountryTemperatureMap"));
 const CzReportsMap = lazyRetry(() => import("@/components/CzReportsMap"));
 const AtReportsMap = lazyRetry(() => import("@/components/AtReportsMap"));
+const CountryReportsMap = lazyRetry(() => import("@/components/CountryReportsMap"));
 
-type Country = "CZ" | "AT";
+type Country = "CZ" | "AT" | "PL" | "HU";
 
 const CONF: Record<
   Country,
@@ -24,7 +28,7 @@ const CONF: Record<
     tz: string;
     geoUrl: string;
     center: [number, number];
-    sourceKey: "home.source.chmu" | "home.source.geosphere";
+    sourceKey: TranslationKey;
     weatherPath: string;
     reportsPath: string;
   }
@@ -48,6 +52,26 @@ const CONF: Record<
     sourceKey: "home.source.geosphere",
     weatherPath: "/at/pocasie",
     reportsPath: "/at/hlasenia",
+  },
+  PL: {
+    name: "Poľsko",
+    inCountry: "v Poľsku",
+    tz: "Europe/Warsaw",
+    geoUrl: "/data/pl-districts.geojson",
+    center: [52.1, 19.4],
+    sourceKey: "home.source.imgw",
+    weatherPath: "/pl/pocasie",
+    reportsPath: "/pl/hlasenia",
+  },
+  HU: {
+    name: "Maďarsko",
+    inCountry: "v Maďarsku",
+    tz: "Europe/Budapest",
+    geoUrl: "/data/hu-districts.geojson",
+    center: [47.1, 19.4],
+    sourceKey: "home.source.hungaromet",
+    weatherPath: "/hu/pocasie",
+    reportsPath: "/hu/hlasenia",
   },
 };
 
@@ -96,10 +120,19 @@ export default function CountryHome({ country }: { country: Country }) {
   const conf = CONF[country];
   const fetchCz = useServerFn(getCzStations);
   const fetchAt = useServerFn(getAtStations);
+  const fetchPl = useServerFn(getPlStations);
+  const fetchHu = useServerFn(getHuStations);
 
   const { data, isLoading } = useQuery({
     queryKey: ["country-stations", country],
-    queryFn: () => (country === "CZ" ? fetchCz() : fetchAt()),
+    queryFn: () =>
+      country === "CZ"
+        ? fetchCz()
+        : country === "AT"
+          ? fetchAt()
+          : country === "PL"
+            ? fetchPl()
+            : fetchHu(),
     staleTime: 15 * 60_000,
     refetchInterval: 15 * 60_000,
     refetchIntervalInBackground: false,
@@ -240,7 +273,13 @@ export default function CountryHome({ country }: { country: Country }) {
         </div>
         <ClientOnly fallback={<MapFallback />}>
           <Suspense fallback={<MapFallback />}>
-            {country === "CZ" ? <CzReportsMap /> : <AtReportsMap />}
+            {country === "CZ" ? (
+              <CzReportsMap />
+            ) : country === "AT" ? (
+              <AtReportsMap />
+            ) : (
+              <CountryReportsMap country={country} />
+            )}
           </Suspense>
         </ClientOnly>
       </section>

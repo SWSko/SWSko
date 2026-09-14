@@ -1,3 +1,4 @@
+import type { CountryCode } from "@/lib/countries";
 import type { SupabaseClient } from "@supabase/supabase-js";
 import type { Database } from "@/integrations/supabase/types";
 import type { PushRow } from "@/lib/notifications.server";
@@ -47,7 +48,7 @@ export async function selectSubscribers(
   supabaseAdmin: Admin,
   kind: PushKind,
   okres?: string | null,
-  options?: { severe?: boolean; ignoreAllOkresy?: boolean; country?: "SK" | "CZ" | "AT" },
+  options?: { severe?: boolean; ignoreAllOkresy?: boolean; country?: CountryCode },
 ): Promise<PushRow[]> {
   const { data: subs } = await supabaseAdmin
     .from("push_subscriptions")

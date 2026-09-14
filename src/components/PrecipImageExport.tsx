@@ -1,3 +1,4 @@
+import type { CountryCode } from "@/lib/countries";
 import { useState } from "react";
 import { Button } from "@/components/ui/button";
 import {
@@ -24,7 +25,7 @@ export default function PrecipImageExport({
   cells: PrecipCell[];
   okresy: OkresPrecip[];
   frameTime: number;
-  country?: "SK" | "CZ" | "AT";
+  country?: CountryCode;
 }) {
   const [open, setOpen] = useState(false);
   const [busy, setBusy] = useState(false);

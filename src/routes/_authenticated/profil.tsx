@@ -1,3 +1,4 @@
+import type { CountryCode } from "@/lib/countries";
 import { createFileRoute, useRouter } from "@tanstack/react-router";
 import { useEffect, useState } from "react";
 import { useServerFn } from "@tanstack/react-start";
@@ -22,20 +23,26 @@ import { CZ_DISTRICT_CENTERS } from "@/lib/cz-districts";
 import { AT_DISTRICT_CENTERS } from "@/lib/at-districts";
 import { useLanguage } from "@/i18n";
 import { useIsStaff } from "@/hooks/useIsStaff";
-import { LANG_NAMES, LANGS } from "@/i18n";
+import { LANG_NAMES, LANGS, type TranslationKey } from "@/i18n";
+import { PL_DISTRICT_CENTERS } from "@/lib/pl-districts";
+import { HU_DISTRICT_CENTERS } from "@/lib/hu-districts";
 
-type Country = "SK" | "CZ" | "AT";
+type Country = CountryCode;
 
-const COUNTRY_KEYS: { value: Country; key: "profile.countrySK" | "profile.countryCZ" | "profile.countryAT" }[] = [
+const COUNTRY_KEYS: { value: Country; key: TranslationKey }[] = [
   { value: "SK", key: "profile.countrySK" },
   { value: "CZ", key: "profile.countryCZ" },
   { value: "AT", key: "profile.countryAT" },
+  { value: "PL", key: "profile.countryPL" },
+  { value: "HU", key: "profile.countryHU" },
 ];
 
 const DISTRICTS: Record<Country, string[]> = {
   SK: [...OKRESY],
   CZ: CZ_DISTRICT_CENTERS.map((d) => d.name),
   AT: AT_DISTRICT_CENTERS.map((d) => d.name),
+  PL: PL_DISTRICT_CENTERS.map((d) => d.name),
+  HU: HU_DISTRICT_CENTERS.map((d) => d.name),
 };
 
 const NOTIF_FIELDS = [

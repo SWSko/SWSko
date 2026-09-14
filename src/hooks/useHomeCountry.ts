@@ -1,10 +1,10 @@
 import { useCallback, useEffect, useState } from "react";
-import type { CountryCode } from "@/lib/countries";
+import { isCountryCode, type CountryCode } from "@/lib/countries";
 
 const KEY = "sws.home.country";
 
 function isCountry(v: unknown): v is CountryCode {
-  return v === "SK" || v === "CZ" || v === "AT";
+  return isCountryCode(v);
 }
 
 /** Jedna spoločná hodnota pre všetky komponenty (hlavička aj úvodná stránka). */

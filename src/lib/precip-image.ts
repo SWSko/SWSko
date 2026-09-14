@@ -1,3 +1,4 @@
+import type { CountryCode } from "@/lib/countries";
 import type { FeatureCollection } from "geojson";
 import logoAsset from "@/assets/logo.png.asset.json";
 import {
@@ -23,12 +24,12 @@ export type PrecipImageInput = {
   cells: PrecipCell[];
   okresy: OkresPrecip[];
   frameTime: number;
-  country?: "SK" | "CZ" | "AT";
+  country?: CountryCode;
 };
 
 /** Krajinové nastavenie grafiky zrážok (mapa, texty, zdroj). */
 export const PRECIP_COUNTRY: Record<
-  "SK" | "CZ" | "AT",
+  CountryCode,
   { geo: string; over: string; tz: string; source: string; slug: string }
 > = {
   SK: {
@@ -51,6 +52,20 @@ export const PRECIP_COUNTRY: Record<
     tz: "Europe/Vienna",
     source: "Dáta: RainViewer · GeoSphere Austria",
     slug: "at-zrazky",
+  },
+  PL: {
+    geo: "/data/pl-districts.geojson",
+    over: "nad Poľskom",
+    tz: "Europe/Warsaw",
+    source: "Dáta: RainViewer · OPERA",
+    slug: "pl-zrazky",
+  },
+  HU: {
+    geo: "/data/hu-districts.geojson",
+    over: "nad Maďarskom",
+    tz: "Europe/Budapest",
+    source: "Dáta: RainViewer · OPERA",
+    slug: "hu-zrazky",
   },
 };
 
@@ -151,7 +166,7 @@ export async function renderPrecipImage({
   return { dataUrl: canvas.toDataURL("image/png"), blob };
 }
 
-export function precipImageFilename(country: "SK" | "CZ" | "AT" = "SK"): string {
+export function precipImageFilename(country: CountryCode = "SK"): string {
   const d = new Date();
   const pad = (n: number) => String(n).padStart(2, "0");
   return `sws-${PRECIP_COUNTRY[country].slug}-${d.getFullYear()}${pad(d.getMonth() + 1)}${pad(d.getDate())}-${pad(d.getHours())}${pad(d.getMinutes())}.png`;

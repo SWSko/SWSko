@@ -1,3 +1,4 @@
+import type { CountryCode } from "@/lib/countries";
 import { useEffect, useMemo, useRef, useState } from "react";
 import { Input } from "@/components/ui/input";
 import { useT } from "@/i18n";
@@ -14,9 +15,16 @@ function normalize(s: string): string {
 
 let cache: Obec[] | null = null;
 
-/** Vzdialené vyhľadanie obce pre Česko/Rakúsko (Open-Meteo geocoding). */
-async function searchRemote(q: string, country: "CZ" | "AT"): Promise<Obec[]> {
-  const url = `https://geocoding-api.open-meteo.com/v1/search?name=${encodeURIComponent(q)}&count=8&language=${country === "CZ" ? "cs" : "de"}&countryCode=${country}`;
+/** Vzdialené vyhľadanie obce pre ostatné krajiny (Open-Meteo geocoding). */
+const GEO_LANG: Record<Exclude<CountryCode, "SK">, string> = {
+  CZ: "cs",
+  AT: "de",
+  PL: "pl",
+  HU: "hu",
+};
+
+async function searchRemote(q: string, country: Exclude<CountryCode, "SK">): Promise<Obec[]> {
+  const url = `https://geocoding-api.open-meteo.com/v1/search?name=${encodeURIComponent(q)}&count=8&language=${GEO_LANG[country]}&countryCode=${country}`;
   const res = await fetch(url);
   if (!res.ok) return [];
   const json = (await res.json()) as {
@@ -48,7 +56,7 @@ export default function ObecAutocomplete({
   required?: boolean;
   disabled?: boolean;
   /** krajina, z ktorej ponúkame obce */
-  country?: "SK" | "CZ" | "AT";
+  country?: CountryCode;
 }) {
   const [obce, setObce] = useState<Obec[]>(() => (country === "SK" ? (cache ?? []) : []));
   const [remote, setRemote] = useState<Obec[]>([]);

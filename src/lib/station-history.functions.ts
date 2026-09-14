@@ -1,3 +1,4 @@
+import type { CountryCode } from "@/lib/countries";
 import { createServerFn } from "@tanstack/react-start";
 import { z } from "zod";
 import { createServerSupabaseClient } from "./supabase-helpers";
@@ -11,12 +12,16 @@ const pointSchema = z.object({
 
 export type StationHistoryPoint = z.infer<typeof pointSchema>;
 
-const countrySchema = z.enum(["SK", "CZ", "AT"]).default("SK");
+const countrySchema = z.enum(["SK", "CZ", "AT", "PL", "HU"]).default("SK");
 
 /** Tabuľka histórie podľa krajiny. */
-function historyTable(country: "SK" | "CZ" | "AT"): "station_history" | "cz_station_history" | "at_station_history" {
+function historyTable(
+  country: CountryCode,
+): "station_history" | "cz_station_history" | "at_station_history" | "pl_station_history" | "hu_station_history" {
   if (country === "CZ") return "cz_station_history";
   if (country === "AT") return "at_station_history";
+  if (country === "PL") return "pl_station_history";
+  if (country === "HU") return "hu_station_history";
   return "station_history";
 }
 

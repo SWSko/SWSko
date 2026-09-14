@@ -1,3 +1,4 @@
+import type { CountryCode } from "@/lib/countries";
 import type { Report } from "@/lib/reports.functions";
 import { styleForJav } from "@/lib/jav-style";
 import { radiusKmForJav } from "@/lib/report-extent";
@@ -35,7 +36,7 @@ export { STORY_W, STORY_H };
 /** Story verzia prehľadu hlásení (1080 × 1920). */
 export async function renderReportsStoryImage(
   reports: Report[],
-  country: "SK" | "CZ" | "AT" = "SK",
+  country: CountryCode = "SK",
 ): Promise<ReportImageResult> {
   const conf = REPORTS_IMAGE_COUNTRY[country];
   const { canvas, ctx } = createStoryCanvas();

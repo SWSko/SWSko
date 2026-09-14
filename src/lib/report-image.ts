@@ -1,3 +1,4 @@
+import type { CountryCode } from "@/lib/countries";
 import type { Feature, FeatureCollection, Position } from "geojson";
 import type { Report } from "@/lib/reports.functions";
 import { styleForJav } from "@/lib/jav-style";
@@ -572,19 +573,21 @@ export async function drawBaseMap(
 
 /** Krajinové varianty prehľadu hlásení — grafika je pre všetky rovnaká. */
 export const REPORTS_IMAGE_COUNTRY: Record<
-  "SK" | "CZ" | "AT",
+  CountryCode,
   { geo: string; title: string }
 > = {
   SK: { geo: "/data/sk-districts.geojson", title: "Prehľad aktuálnych hlásení" },
   CZ: { geo: "/data/cz-districts.geojson", title: "Prehľad aktuálnych hlásení — Česko" },
   AT: { geo: "/data/at-districts.geojson", title: "Prehľad aktuálnych hlásení — Rakúsko" },
+  PL: { geo: "/data/pl-districts.geojson", title: "Prehľad aktuálnych hlásení — Poľsko" },
+  HU: { geo: "/data/hu-districts.geojson", title: "Prehľad aktuálnych hlásení — Maďarsko" },
 };
 
 /** Modernizovaný PNG prehľad hlásení. */
 export async function renderReportsImage(
   reports: Report[],
   environment?: ImageRenderEnvironment,
-  country: "SK" | "CZ" | "AT" = "SK",
+  country: CountryCode = "SK",
 ): Promise<ReportImageResult> {
   const conf = REPORTS_IMAGE_COUNTRY[country];
   const { canvas, ctx } = createCanvas(environment);
@@ -841,7 +844,7 @@ export async function renderReportsImage(
   return { dataUrl: skipDataUrl ? "" : canvas.toDataURL("image/png"), blob };
 }
 
-export function reportsImageFilename(country: "SK" | "CZ" | "AT" = "SK"): string {
+export function reportsImageFilename(country: CountryCode = "SK"): string {
   const d = new Date();
   const pad = (n: number) => String(n).padStart(2, "0");
   const prefix = country === "SK" ? "sws-hlasenia" : `sws-${country.toLowerCase()}-hlasenia`;
