@@ -6,7 +6,6 @@ import { Wind, Loader2 } from "lucide-react";
 import { usePageView } from "@/components/ViewCounter";
 import MapTabs from "@/components/MapTabs";
 import ShareButtons from "@/components/ShareButtons";
-import ScopedMapSection from "@/components/maps/ScopedMapSection";
 
 const WindMap = lazyRetry(() => import("@/components/WindMap"));
 
@@ -56,20 +55,15 @@ function WindPage() {
         </div>
       </div>
 
-      <ScopedMapSection
-        focus="vietor"
-        skView={
-          <Suspense
-            fallback={
-              <div className="flex aspect-[2/1] w-full items-center justify-center rounded-xl border border-border bg-card/40">
-                <Loader2 className="h-8 w-8 animate-spin text-primary" />
-              </div>
-            }
-          >
-            <WindMap />
-          </Suspense>
+      <Suspense
+        fallback={
+          <div className="flex aspect-[2/1] w-full items-center justify-center rounded-xl border border-border bg-card/40">
+            <Loader2 className="h-8 w-8 animate-spin text-primary" />
+          </div>
         }
-      />
+      >
+        <WindMap />
+      </Suspense>
 
       <p className="mt-4 text-xs text-muted-foreground">
         {t("map.page.wind.note")}

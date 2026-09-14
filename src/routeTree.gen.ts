@@ -11,7 +11,6 @@
 import { Route as rootRouteImport } from './routes/__root'
 import { Route as ZrazkyRouteImport } from './routes/zrazky'
 import { Route as VietorRouteImport } from './routes/vietor'
-import { Route as TeplotyRouteImport } from './routes/teploty'
 import { Route as SkAOkolieRouteImport } from './routes/sk-a-okolie'
 import { Route as SitemapDotxmlRouteImport } from './routes/sitemap[.]xml'
 import { Route as RobotsDottxtRouteImport } from './routes/robots[.]txt'
@@ -127,11 +126,6 @@ const ZrazkyRoute = ZrazkyRouteImport.update({
 const VietorRoute = VietorRouteImport.update({
   id: '/vietor',
   path: '/vietor',
-  getParentRoute: () => rootRouteImport,
-} as any)
-const TeplotyRoute = TeplotyRouteImport.update({
-  id: '/teploty',
-  path: '/teploty',
   getParentRoute: () => rootRouteImport,
 } as any)
 const SkAOkolieRoute = SkAOkolieRouteImport.update({
@@ -725,7 +719,6 @@ export interface FileRoutesByFullPath {
   '/robots.txt': typeof RobotsDottxtRoute
   '/sitemap.xml': typeof SitemapDotxmlRoute
   '/sk-a-okolie': typeof SkAOkolieRoute
-  '/teploty': typeof TeplotyRoute
   '/vietor': typeof VietorRoute
   '/zrazky': typeof ZrazkyRoute
   '/admin': typeof AuthenticatedAdminRouteWithChildren
@@ -830,7 +823,6 @@ export interface FileRoutesByTo {
   '/robots.txt': typeof RobotsDottxtRoute
   '/sitemap.xml': typeof SitemapDotxmlRoute
   '/sk-a-okolie': typeof SkAOkolieRoute
-  '/teploty': typeof TeplotyRoute
   '/vietor': typeof VietorRoute
   '/zrazky': typeof ZrazkyRoute
   '/profil': typeof AuthenticatedProfilRoute
@@ -941,7 +933,6 @@ export interface FileRoutesById {
   '/robots.txt': typeof RobotsDottxtRoute
   '/sitemap.xml': typeof SitemapDotxmlRoute
   '/sk-a-okolie': typeof SkAOkolieRoute
-  '/teploty': typeof TeplotyRoute
   '/vietor': typeof VietorRoute
   '/zrazky': typeof ZrazkyRoute
   '/_authenticated/admin': typeof AuthenticatedAdminRouteWithChildren
@@ -1053,7 +1044,6 @@ export interface FileRouteTypes {
     | '/robots.txt'
     | '/sitemap.xml'
     | '/sk-a-okolie'
-    | '/teploty'
     | '/vietor'
     | '/zrazky'
     | '/admin'
@@ -1158,7 +1148,6 @@ export interface FileRouteTypes {
     | '/robots.txt'
     | '/sitemap.xml'
     | '/sk-a-okolie'
-    | '/teploty'
     | '/vietor'
     | '/zrazky'
     | '/profil'
@@ -1268,7 +1257,6 @@ export interface FileRouteTypes {
     | '/robots.txt'
     | '/sitemap.xml'
     | '/sk-a-okolie'
-    | '/teploty'
     | '/vietor'
     | '/zrazky'
     | '/_authenticated/admin'
@@ -1380,7 +1368,6 @@ export interface RootRouteChildren {
   RobotsDottxtRoute: typeof RobotsDottxtRoute
   SitemapDotxmlRoute: typeof SitemapDotxmlRoute
   SkAOkolieRoute: typeof SkAOkolieRoute
-  TeplotyRoute: typeof TeplotyRoute
   VietorRoute: typeof VietorRoute
   ZrazkyRoute: typeof ZrazkyRoute
   AtBleskyRoute: typeof AtBleskyRoute
@@ -1447,13 +1434,6 @@ declare module '@tanstack/react-router' {
       path: '/vietor'
       fullPath: '/vietor'
       preLoaderRoute: typeof VietorRouteImport
-      parentRoute: typeof rootRouteImport
-    }
-    '/teploty': {
-      id: '/teploty'
-      path: '/teploty'
-      fullPath: '/teploty'
-      preLoaderRoute: typeof TeplotyRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/sk-a-okolie': {
@@ -2361,7 +2341,6 @@ const rootRouteChildren: RootRouteChildren = {
   RobotsDottxtRoute: RobotsDottxtRoute,
   SitemapDotxmlRoute: SitemapDotxmlRoute,
   SkAOkolieRoute: SkAOkolieRoute,
-  TeplotyRoute: TeplotyRoute,
   VietorRoute: VietorRoute,
   ZrazkyRoute: ZrazkyRoute,
   AtBleskyRoute: AtBleskyRoute,

@@ -21,9 +21,6 @@ import { WIND_LEVELS } from "@/lib/wind-constants";
 import { styleForJav } from "@/lib/jav-style";
 import type { StationReading } from "@/lib/station-types";
 import RegionImageExport from "@/components/RegionImageExport";
-import { OPERA_VIEW_BOUNDS } from "@/lib/euro-radar-bounds";
-import { SCOPE_BBOX, SCOPE_GEO, type MapScope } from "@/lib/map-scope";
-import { getEuObservations } from "@/lib/eu-observations.functions";
 import { useT } from "@/i18n";
 import { javLabel } from "@/lib/jav-i18n";
 
@@ -40,13 +37,19 @@ function useLayers(t: TFn): { key: LayerKey; label: string; icon: typeof Wind }[
   ];
 }
 
-const SCOPE_CENTER: Record<MapScope, [number, number]> = {
-  SK: [48.7, 19.5],
-  CE: [48.6, 15.5],
-  EU: [52, 15],
-};
+const REGION_BBOX = { minLat: 45.8, maxLat: 51.6, minLon: 8.8, maxLon: 22.9 };
 
-const SCOPE_ZOOM: Record<MapScope, number> = { SK: 7, CE: 6, EU: 4 };
+const GEO_URLS = [
+  "/data/sk-districts.geojson",
+  "/data/cz-districts.geojson",
+  "/data/at-districts.geojson",
+];
+
+const OUTLINE_URLS = [
+  "/data/sk-outline.geojson",
+  "/data/cz-outline.geojson",
+  "/data/at-outline.geojson",
+];
 
 function tempColor(t: number): string {
   if (t <= -10) return "#818cf8";
@@ -67,14 +70,14 @@ function thin(list: StationReading[], limit: number): StationReading[] {
   return out;
 }
 
-function FitRegion({ data, box }: { data: FeatureCollection; box?: L.LatLngBoundsExpression }) {
+function FitRegion({ data }: { data: FeatureCollection }) {
   const map = useMap();
   useEffect(() => {
-    const bounds = box ? L.latLngBounds(box as L.LatLngBoundsLiteral) : L.geoJSON(data).getBounds();
+    const bounds = L.geoJSON(data).getBounds();
     map.fitBounds(bounds, { padding: [24, 24], animate: false });
     map.setMinZoom(map.getZoom());
     map.setMaxBounds(bounds.pad(0.15));
-  }, [data, box, map]);
+  }, [data, map]);
   return null;
 }
 
@@ -108,21 +111,19 @@ function useLatestFrame(url: string): Frame | null {
   return frame;
 }
 
-/** Veľká spoločná mapa pre zvolenú oblasť (Slovensko, Stredná Európa, celá Európa). */
-export default function RegionMap({
-  scope = "CE",
-  focus,
-}: {
-  scope?: MapScope;
-  focus?: LayerKey;
-} = {}) {
+/** Veľká spoločná mapa Slovenska, Česka a Rakúska so všetkými vrstvami. */
+export default function RegionMap() {
   const t = useT();
   const LAYERS = useLayers(t);
   const [geo, setGeo] = useState<FeatureCollection | null>(null);
   const [outlines, setOutlines] = useState<FeatureCollection | null>(null);
-  const [active, setActive] = useState<LayerKey[]>(
-    focus ? [focus] : ["radar", "blesky", "vietor", "hlasenia", "teploty"],
-  );
+  const [active, setActive] = useState<LayerKey[]>([
+    "radar",
+    "blesky",
+    "vietor",
+    "hlasenia",
+    "teploty",
+  ]);
   const has = (k: LayerKey) => active.includes(k);
   const toggle = (k: LayerKey) =>
     setActive((prev) => (prev.includes(k) ? prev.filter((x) => x !== k) : [...prev, k]));
@@ -133,14 +134,9 @@ export default function RegionMap({
   const [temps, setTemps] = useState<StationReading[]>([]);
   const [selected, setSelected] = useState<Report[] | null>(null);
 
-  const geoUrls = SCOPE_GEO[scope].districts;
-  const outlineUrls = SCOPE_GEO[scope].outlines;
-
   useEffect(() => {
     let alive = true;
-    setGeo(null);
-    setOutlines(null);
-    Promise.all(geoUrls.map((u) => fetch(u).then((r) => r.json() as Promise<FeatureCollection>)))
+    Promise.all(GEO_URLS.map((u) => fetch(u).then((r) => r.json() as Promise<FeatureCollection>)))
       .then((sets) => {
         if (!alive) return;
         setGeo({
@@ -150,7 +146,7 @@ export default function RegionMap({
       })
       .catch(() => {});
     Promise.all(
-      outlineUrls.map((u) => fetch(u).then((r) => r.json() as Promise<FeatureCollection>)),
+      OUTLINE_URLS.map((u) => fetch(u).then((r) => r.json() as Promise<FeatureCollection>)),
     )
       .then((sets) => {
         if (!alive) return;
@@ -163,17 +159,19 @@ export default function RegionMap({
     return () => {
       alive = false;
     };
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [scope]);
+  }, []);
 
-  const strikes = useLightning(true, false, undefined, undefined, SCOPE_BBOX[scope]);
+  const strikes = useLightning(true, false, undefined, undefined, REGION_BBOX);
 
   const loadReports = useCallback(() => {
-    const countries = scope === "SK" ? (["SK"] as const) : (["SK", "CZ", "AT"] as const);
-    Promise.all(countries.map((c) => listReports({ data: { country: c } })))
+    Promise.all([
+      listReports({ data: { country: "SK" } }),
+      listReports({ data: { country: "CZ" } }),
+      listReports({ data: { country: "AT" } }),
+    ])
       .then((sets) => setReports(sets.flat()))
       .catch(() => {});
-  }, [scope]);
+  }, []);
 
   useEffect(() => {
     loadReports();
@@ -184,13 +182,8 @@ export default function RegionMap({
   useEffect(() => {
     let alive = true;
     const load = () => {
-      const eu = scope === "EU" ? getEuObservations() : Promise.resolve([]);
-      const foreignReq =
-        scope === "SK"
-          ? Promise.resolve([{ stations: [] }, { stations: [] }] as const)
-          : Promise.all([getCzStations(), getAtStations()]);
-      Promise.all([listRecentGusts(), foreignReq, getSkObservations(), eu])
-        .then(([sk, [cz, at], obs, euRows]) => {
+      Promise.all([listRecentGusts(), getCzStations(), getAtStations(), getSkObservations()])
+        .then(([sk, cz, at, obs]) => {
           if (!alive) return;
           const foreign: WindGust[] = [...cz.stations, ...at.stations]
             .filter((s) => s.lat != null && s.lon != null && (s.gust ?? 0) >= WIND_LEVELS.report)
@@ -204,36 +197,12 @@ export default function RegionMap({
               gust: Number(s.gust),
               measuredAt: s.obsTime,
             }) as unknown as WindGust);
-          const euGusts: WindGust[] = euRows
-            .filter((r) => (r.gust ?? 0) >= WIND_LEVELS.report)
-            .map((r) => ({
-              id: `eu-${r.id}`,
-              stationId: 0,
-              name: r.name,
-              lat: r.lat,
-              lon: r.lon,
-              okres: null,
-              gust: Number(r.gust),
-              measuredAt: r.time ?? new Date().toISOString(),
-            }) as unknown as WindGust);
-          setGusts([...sk, ...foreign, ...euGusts]);
+          setGusts([...sk, ...foreign]);
 
-          const euTemps: StationReading[] = euRows
-            .filter((r) => r.temp != null)
-            .map((r) => ({
-              id: `eu-${r.id}`,
-              name: r.name,
-              temp: Number(r.temp),
-              obsTime: r.time ?? new Date().toISOString(),
-              lat: r.lat,
-              lon: r.lon,
-              source: "METAR" as const,
-            }));
           const all: StationReading[] = [
             ...obs,
             ...cz.stations.filter((s) => s.tempRanked),
             ...at.stations.filter((s) => s.tempRanked),
-            ...euTemps,
           ].filter((s) => typeof s.lat === "number" && typeof s.lon === "number");
           setTemps(all);
         })
@@ -245,21 +214,18 @@ export default function RegionMap({
       alive = false;
       window.clearInterval(t);
     };
-  }, [scope]);
+  }, []);
 
   const shmu = useLatestFrame("/api/public/radar/shmu/frames");
   const chmi = useLatestFrame("/api/public/radar/chmi/frames");
   const inca = useLatestFrame("/api/public/radar/opera/frames");
-  const opera = scope === "EU" ? inca : null;
 
   const shownTemps = useMemo(() => {
     const z = Math.floor(zoom);
-    const base = z <= 4 ? 90 : z <= 6 ? 130 : z === 7 ? 170 : z === 8 ? 240 : z === 9 ? 320 : Infinity;
-    const limit = scope === "EU" ? base : z <= 6 ? 40 : z === 7 ? 70 : z === 8 ? 120 : z === 9 ? 200 : Infinity;
+    const limit = z <= 6 ? 40 : z === 7 ? 70 : z === 8 ? 120 : z === 9 ? 200 : Infinity;
     if (!Number.isFinite(limit)) return temps;
     return thin(temps, limit as number);
-  }, [temps, zoom, scope]);
-
+  }, [temps, zoom]);
 
   if (!geo) {
     return (
@@ -316,8 +282,8 @@ export default function RegionMap({
 
       <div className="relative h-[62dvh] sm:h-[72dvh]">
         <MapContainer
-          center={SCOPE_CENTER[scope]}
-          zoom={SCOPE_ZOOM[scope]}
+          center={[48.6, 15.5]}
+          zoom={6}
           zoomControl
           zoomSnap={0.1}
           zoomDelta={0.5}
@@ -325,17 +291,7 @@ export default function RegionMap({
           style={{ position: "absolute", inset: 0, background: "var(--map-canvas)" }}
           className="reports-map"
         >
-          <FitRegion
-            data={geo}
-            box={
-              scope === "EU"
-                ? [
-                    [SCOPE_BBOX.EU.minLat, SCOPE_BBOX.EU.minLon],
-                    [SCOPE_BBOX.EU.maxLat, SCOPE_BBOX.EU.maxLon],
-                  ]
-                : undefined
-            }
-          />
+          <FitRegion data={geo} />
           <ZoomWatch onZoom={setZoom} />
           <GeoJSON data={geo} style={() => ({ ...DISTRICT_BASE_STYLE })} />
           {outlines && (
@@ -351,19 +307,7 @@ export default function RegionMap({
             />
           )}
 
-          {has("radar") && opera ? (
-            <ImageOverlay
-              url={`/api/public/radar/opera/image?f=${encodeURIComponent(opera.file)}`}
-              bounds={[
-                [OPERA_VIEW_BOUNDS.south, OPERA_VIEW_BOUNDS.west],
-                [OPERA_VIEW_BOUNDS.north, OPERA_VIEW_BOUNDS.east],
-              ]}
-              opacity={0.95}
-              zIndex={407}
-              className="radar-overlay-vivid"
-            />
-          ) : null}
-          {has("radar") && scope !== "EU" && shmu ? (
+          {has("radar") && shmu ? (
             <ImageOverlay
               url={`/api/public/radar/shmu/image?f=${encodeURIComponent(shmu.file)}`}
               bounds={[
@@ -375,7 +319,7 @@ export default function RegionMap({
               className="radar-overlay-vivid"
             />
           ) : null}
-          {has("radar") && scope === "CE" && chmi ? (
+          {has("radar") && chmi ? (
             <ImageOverlay
               url={`/api/public/radar/chmi/image?f=${encodeURIComponent(chmi.file)}`}
               bounds={[
@@ -387,7 +331,7 @@ export default function RegionMap({
               className="radar-overlay-vivid"
             />
           ) : null}
-          {has("radar") && scope === "CE" && inca ? (
+          {has("radar") && inca ? (
             <ImageOverlay
               url={`/api/public/radar/opera/image?b=at&f=${encodeURIComponent(inca.file)}`}
               bounds={[
