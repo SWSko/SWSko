@@ -20,7 +20,7 @@ import { styleForJav } from "@/lib/jav-style";
 import type { StationReading } from "@/lib/station-types";
 import type { Report } from "@/lib/reports.functions";
 
-export type ImgCountry = "CZ" | "AT";
+export type ImgCountry = "CZ" | "AT" | "PL" | "HU";
 
 const CONF: Record<
   ImgCountry,
@@ -39,6 +39,20 @@ const CONF: Record<
     geo: "/data/at-districts.geojson",
     tz: "Europe/Vienna",
     source: "Dáta: GeoSphere Austria",
+  },
+  PL: {
+    name: "Poľsko",
+    inCountry: "v Poľsku",
+    geo: "/data/pl-districts.geojson",
+    tz: "Europe/Warsaw",
+    source: "Dáta: IMGW-PIB",
+  },
+  HU: {
+    name: "Maďarsko",
+    inCountry: "v Maďarsku",
+    geo: "/data/hu-districts.geojson",
+    tz: "Europe/Budapest",
+    source: "Dáta: HungaroMet",
   },
 };
 

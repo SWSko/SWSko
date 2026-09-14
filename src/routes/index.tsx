@@ -1,3 +1,4 @@
+import type { CountryCode } from "@/lib/countries";
 import { Suspense } from "react";
 import { createFileRoute, ClientOnly, Link } from "@tanstack/react-router";
 import { ArrowRight } from "lucide-react";
@@ -103,10 +104,12 @@ export const Route = createFileRoute("/")({
   component: Home,
 });
 
-const HERO: Record<"SK" | "CZ" | "AT", { forecast: string; reports: string }> = {
+const HERO: Record<CountryCode, { forecast: string; reports: string }> = {
   SK: { forecast: "/predpovede", reports: "/hlasenia" },
   CZ: { forecast: "/cz/predpoved-okresy", reports: "/cz/hlasenia" },
   AT: { forecast: "/at/predpoved-okresy", reports: "/at/hlasenia" },
+  PL: { forecast: "/pl/predpoved-okresy", reports: "/pl/hlasenia" },
+  HU: { forecast: "/hu/predpoved-okresy", reports: "/hu/hlasenia" },
 };
 
 function Home() {

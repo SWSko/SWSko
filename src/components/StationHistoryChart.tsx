@@ -1,3 +1,4 @@
+import type { CountryCode } from "@/lib/countries";
 import { useQuery } from "@tanstack/react-query";
 import {
   Area,
@@ -26,7 +27,7 @@ export default function StationHistoryChart({
   timeZone = "Europe/Bratislava",
 }: {
   stationId: string;
-  country?: "SK" | "CZ" | "AT";
+  country?: CountryCode;
   timeZone?: string;
 }) {
   const t = useT();

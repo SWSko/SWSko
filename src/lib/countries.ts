@@ -1,5 +1,5 @@
 /** Podporované krajiny webu. Slovensko je predvolené, Česko pribudlo ako druhé. */
-export type CountryCode = "SK" | "CZ" | "AT";
+export type CountryCode = "SK" | "CZ" | "AT" | "PL" | "HU";
 
 export const DEFAULT_COUNTRY: CountryCode = "SK";
 
@@ -42,12 +42,28 @@ export const COUNTRIES: Record<CountryCode, CountryConfig> = {
     districtLabel: "okres",
     dataSource: "GeoSphere Austria",
   },
+  PL: {
+    code: "PL",
+    short: "PL",
+    name: "Poľsko",
+    prefix: "/pl",
+    districtLabel: "región",
+    dataSource: "IMGW",
+  },
+  HU: {
+    code: "HU",
+    short: "HU",
+    name: "Maďarsko",
+    prefix: "/hu",
+    districtLabel: "župa",
+    dataSource: "HungaroMet",
+  },
 };
 
 export const COUNTRY_LIST = Object.values(COUNTRIES);
 
 export function isCountryCode(value: unknown): value is CountryCode {
-  return value === "SK" || value === "CZ" || value === "AT";
+  return value === "SK" || value === "CZ" || value === "AT" || value === "PL" || value === "HU";
 }
 
 export function parseCountry(value: unknown): CountryCode {
@@ -65,5 +81,7 @@ export function countryPath(country: CountryCode, path: string): string {
 export function countryFromPath(pathname: string): CountryCode {
   if (pathname === "/cz" || pathname.startsWith("/cz/")) return "CZ";
   if (pathname === "/at" || pathname.startsWith("/at/")) return "AT";
+  if (pathname === "/pl" || pathname.startsWith("/pl/")) return "PL";
+  if (pathname === "/hu" || pathname.startsWith("/hu/")) return "HU";
   return "SK";
 }

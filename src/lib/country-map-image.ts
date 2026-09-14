@@ -15,8 +15,10 @@ import {
 import { drawDbzScale } from "@/lib/dbz-scale";
 import { CHMI_RADAR_BOUNDS } from "@/lib/cz-radar-bounds";
 import { INCA_BOUNDS } from "@/lib/at-radar-bounds";
+import { PL_RADAR_BOUNDS } from "@/lib/pl-districts";
+import { HU_RADAR_BOUNDS } from "@/lib/hu-districts";
 
-export type MapCountry = "CZ" | "AT";
+export type MapCountry = "CZ" | "AT" | "PL" | "HU";
 
 const W = 1200;
 const H = 1200;
@@ -57,6 +59,28 @@ const CONF: Record<
     radarFrames: "/api/public/radar/opera/frames",
     radarImage: "/api/public/radar/opera/image?b=at&f=",
     bounds: INCA_BOUNDS,
+    radarSource: "Dáta: EUMETNET OPERA / MeteoGate",
+  },
+  PL: {
+    name: "Poľsko",
+    overCountry: "nad Poľskom",
+    inCountry: "v Poľsku",
+    geo: "/data/pl-districts.geojson",
+    tz: "Europe/Warsaw",
+    radarFrames: "/api/public/radar/opera/frames",
+    radarImage: "/api/public/radar/opera/image?b=pl&f=",
+    bounds: PL_RADAR_BOUNDS,
+    radarSource: "Dáta: EUMETNET OPERA / MeteoGate",
+  },
+  HU: {
+    name: "Maďarsko",
+    overCountry: "nad Maďarskom",
+    inCountry: "v Maďarsku",
+    geo: "/data/hu-districts.geojson",
+    tz: "Europe/Budapest",
+    radarFrames: "/api/public/radar/opera/frames",
+    radarImage: "/api/public/radar/opera/image?b=hu&f=",
+    bounds: HU_RADAR_BOUNDS,
     radarSource: "Dáta: EUMETNET OPERA / MeteoGate",
   },
 };

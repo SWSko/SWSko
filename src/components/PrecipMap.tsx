@@ -128,6 +128,18 @@ const COUNTRY: Record<
     bbox: { minLat: 48.5, maxLat: 51.1, minLon: 12.0, maxLon: 18.9 },
     over: "nad Českom",
   },
+  PL: {
+    geo: "/data/pl-districts.geojson",
+    center: [52.1, 19.4],
+    bbox: { minLat: 48.9, maxLat: 55.0, minLon: 13.9, maxLon: 24.3 },
+    over: "nad Poľskom",
+  },
+  HU: {
+    geo: "/data/hu-districts.geojson",
+    center: [47.1, 19.4],
+    bbox: { minLat: 45.6, maxLat: 48.7, minLon: 16.0, maxLon: 22.95 },
+    over: "nad Maďarskom",
+  },
   AT: {
     geo: "/data/at-districts.geojson",
     center: [47.6, 13.6],

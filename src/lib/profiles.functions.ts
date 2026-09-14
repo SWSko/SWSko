@@ -1,8 +1,9 @@
+import type { CountryCode } from "@/lib/countries";
 import { createServerFn } from "@tanstack/react-start";
 import { z } from "zod";
 import { requireSupabaseAuth } from "@/integrations/supabase/auth-middleware";
 
-const countrySchema = z.enum(["SK", "CZ", "AT"]);
+const countrySchema = z.enum(["SK", "CZ", "AT", "PL", "HU"]);
 
 const placeSchema = z.object({
   name: z.string().min(1).max(80),
@@ -134,7 +135,7 @@ export const updateProfile = createServerFn({ method: "POST" })
   .handler(async ({ data, context }) => {
     // Voľbu krajín upozornení môžu meniť len admini/moderátori; bežný používateľ
     // dostáva upozornenia podľa svojej domovskej krajiny.
-    let notifCountries: ("SK" | "CZ" | "AT")[] | undefined;
+    let notifCountries: CountryCode[] | undefined;
     if (data.notif_countries !== undefined) {
       const { data: roles } = await context.supabase
         .from("user_roles")

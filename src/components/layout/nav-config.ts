@@ -1,5 +1,6 @@
 import { CloudRain, MapPin, Radar, Wind, Zap, type LucideIcon } from "lucide-react";
 import type { TranslationKey } from "@/i18n";
+import type { CountryCode } from "@/lib/countries";
 
 export type NavItem = { to: string; labelKey: TranslationKey; descKey: TranslationKey };
 export type NavEntry =
@@ -46,10 +47,28 @@ export const AT_MAP_LINKS: MapLink[] = [
   { to: "/at/hlasenia", labelKey: "map.reports", icon: MapPin },
 ];
 
+export const PL_MAP_LINKS: MapLink[] = [
+  { to: "/pl/radar", labelKey: "map.radar", icon: Radar },
+  { to: "/pl/zrazky", labelKey: "map.precip", icon: CloudRain },
+  { to: "/pl/blesky", labelKey: "map.lightning", icon: Zap },
+  { to: "/pl/vietor", labelKey: "map.wind", icon: Wind },
+  { to: "/pl/hlasenia", labelKey: "map.reports", icon: MapPin },
+];
+
+export const HU_MAP_LINKS: MapLink[] = [
+  { to: "/hu/radar", labelKey: "map.radar", icon: Radar },
+  { to: "/hu/zrazky", labelKey: "map.precip", icon: CloudRain },
+  { to: "/hu/blesky", labelKey: "map.lightning", icon: Zap },
+  { to: "/hu/vietor", labelKey: "map.wind", icon: Wind },
+  { to: "/hu/hlasenia", labelKey: "map.reports", icon: MapPin },
+];
+
 /** Prepínač máp pre zvolenú krajinu. */
-export function mapLinksFor(country: "SK" | "CZ" | "AT") {
+export function mapLinksFor(country: CountryCode) {
   if (country === "CZ") return CZ_MAP_LINKS;
   if (country === "AT") return AT_MAP_LINKS;
+  if (country === "PL") return PL_MAP_LINKS;
+  if (country === "HU") return HU_MAP_LINKS;
   return MAP_LINKS;
 }
 
@@ -59,7 +78,13 @@ export const MAP_TABS_LINKS = MAP_LINKS;
 /** Pás máp v hlavičke — všetkých päť máp; zobrazuje sa len mimo mapových stránok. */
 export const MAP_BAR_LINKS = MAP_LINKS;
 
-export const MAP_PATHS = [...MAP_LINKS, ...CZ_MAP_LINKS, ...AT_MAP_LINKS].map((m) => m.to);
+export const MAP_PATHS = [
+  ...MAP_LINKS,
+  ...CZ_MAP_LINKS,
+  ...AT_MAP_LINKS,
+  ...PL_MAP_LINKS,
+  ...HU_MAP_LINKS,
+].map((m) => m.to);
 export const MAP_BAR_PATHS = MAP_BAR_LINKS.map((m) => m.to);
 
 export const NAV: NavEntry[] = [
@@ -115,6 +140,42 @@ export const NAV: NavEntry[] = [
         to: "/at/predpoved-okresy",
         labelKey: "nav.at.districts",
         descKey: "nav.at.districts.desc",
+      },
+    ],
+  },
+  {
+    kind: "group",
+    id: "pl",
+    labelKey: "nav.weatherPL",
+    items: [
+      { to: "/pl/pocasie", labelKey: "nav.temps", descKey: "nav.pl.temps.desc" },
+      { to: "/pl/radar", labelKey: "nav.pl.radar", descKey: "nav.pl.radar.desc" },
+      { to: "/pl/zrazky", labelKey: "nav.pl.precip", descKey: "nav.pl.precip.desc" },
+      { to: "/pl/blesky", labelKey: "nav.pl.lightning", descKey: "nav.pl.lightning.desc" },
+      { to: "/pl/vietor", labelKey: "nav.pl.wind", descKey: "nav.pl.wind.desc" },
+      { to: "/pl/hlasenia", labelKey: "map.reports", descKey: "nav.pl.reports.desc" },
+      {
+        to: "/pl/predpoved-okresy",
+        labelKey: "nav.pl.districts",
+        descKey: "nav.pl.districts.desc",
+      },
+    ],
+  },
+  {
+    kind: "group",
+    id: "hu",
+    labelKey: "nav.weatherHU",
+    items: [
+      { to: "/hu/pocasie", labelKey: "nav.temps", descKey: "nav.hu.temps.desc" },
+      { to: "/hu/radar", labelKey: "nav.hu.radar", descKey: "nav.hu.radar.desc" },
+      { to: "/hu/zrazky", labelKey: "nav.hu.precip", descKey: "nav.hu.precip.desc" },
+      { to: "/hu/blesky", labelKey: "nav.hu.lightning", descKey: "nav.hu.lightning.desc" },
+      { to: "/hu/vietor", labelKey: "nav.hu.wind", descKey: "nav.hu.wind.desc" },
+      { to: "/hu/hlasenia", labelKey: "map.reports", descKey: "nav.hu.reports.desc" },
+      {
+        to: "/hu/predpoved-okresy",
+        labelKey: "nav.hu.districts",
+        descKey: "nav.hu.districts.desc",
       },
     ],
   },

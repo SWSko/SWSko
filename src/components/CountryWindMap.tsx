@@ -11,6 +11,8 @@ import { WIND_LEVELS, WIND_LEVEL_COLOR, toKmh, windLevel } from "@/lib/wind-cons
 import { useIsMobile } from "@/hooks/use-mobile";
 import { getCzStations } from "@/lib/cz-stations.functions";
 import { getAtStations } from "@/lib/at-stations.functions";
+import { getPlStations } from "@/lib/pl-stations.functions";
+import { getHuStations } from "@/lib/hu-stations.functions";
 import type { CountryCode } from "@/lib/countries";
 import { useT } from "@/i18n";
 
@@ -56,10 +58,12 @@ export default function CountryWindMap({ country }: { country: Exclude<CountryCo
   const isMobile = useIsMobile();
   const fetchCz = useServerFn(getCzStations);
   const fetchAt = useServerFn(getAtStations);
+  const fetchPl = useServerFn(getPlStations);
+  const fetchHu = useServerFn(getHuStations);
 
   useEffect(() => {
     let alive = true;
-    fetch(country === "CZ" ? "/data/cz-districts.geojson" : "/data/at-districts.geojson")
+    fetch(`/data/${country.toLowerCase()}-districts.geojson`)
       .then((r) => r.json())
       .then((d: FeatureCollection) => {
         if (alive) setGeo(d);
@@ -72,7 +76,14 @@ export default function CountryWindMap({ country }: { country: Exclude<CountryCo
 
   const { data } = useQuery({
     queryKey: ["wind-stations", country],
-    queryFn: () => (country === "CZ" ? fetchCz() : fetchAt()),
+    queryFn: () =>
+      country === "CZ"
+        ? fetchCz()
+        : country === "AT"
+          ? fetchAt()
+          : country === "PL"
+            ? fetchPl()
+            : fetchHu(),
     refetchInterval: 15 * 60_000,
     staleTime: 10 * 60_000,
     refetchOnWindowFocus: false,

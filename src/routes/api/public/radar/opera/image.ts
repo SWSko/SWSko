@@ -18,15 +18,25 @@ export const Route = createFileRoute("/api/public/radar/opera/image")({
         const url = new URL(request.url);
         const param = url.searchParams.get("f") ?? "";
         const mode = url.searchParams.get("p") === "eq" ? "equirect" : "mercator";
-        const view = url.searchParams.get("b") === "at" ? "at" : "eu";
+        const raw = url.searchParams.get("b");
+        const view = raw === "at" || raw === "pl" || raw === "hu" ? raw : "eu";
         const explicit = FILE_RE.test(param);
         try {
           const { cachedBinary } = await import("@/lib/binary-cache.server");
           const { listOperaFrames, fetchOperaGrid, renderOperaPng, OPERA_VIEW_BOUNDS } =
             await import("@/lib/opera-radar.server");
           const { INCA_BOUNDS } = await import("@/lib/at-radar-bounds");
-          const bounds = view === "at" ? INCA_BOUNDS : OPERA_VIEW_BOUNDS;
-          const width = view === "at" ? 1100 : 1400;
+          const { PL_RADAR_BOUNDS } = await import("@/lib/pl-districts");
+          const { HU_RADAR_BOUNDS } = await import("@/lib/hu-districts");
+          const bounds =
+            view === "at"
+              ? INCA_BOUNDS
+              : view === "pl"
+                ? PL_RADAR_BOUNDS
+                : view === "hu"
+                  ? HU_RADAR_BOUNDS
+                  : OPERA_VIEW_BOUNDS;
+          const width = view === "eu" ? 1400 : 1100;
           let file = param;
           if (!explicit) {
             const frames = await listOperaFrames(1);
