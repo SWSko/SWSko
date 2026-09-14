@@ -222,10 +222,12 @@ export const createReport = createServerFn({ method: "POST" })
     }
 
     // Upozorni používateľov z daného okresu a z priamo susediacich okresov.
-    if (values.okres && values.country === "SK") {
+    if (values.okres) {
       try {
+        const country = (values.country ?? "SK") as "SK" | "CZ" | "AT" | "PL" | "HU";
+        const url = country === "SK" ? "/hlasenia" : `/${country.toLowerCase()}/hlasenia`;
         const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
-        const title = `${values.typ_javu} v okrese ${values.okres}`;
+        const title = `${values.typ_javu} v okrese ${values.okres}${country === "SK" ? "" : ` (${country})`}`;
         const body = values.lokalita
           ? `Nahlásené v lokalite ${values.lokalita}.`
           : "Nové hlásenie od používateľa.";
@@ -233,13 +235,13 @@ export const createReport = createServerFn({ method: "POST" })
           type: "report",
           title,
           body,
-          url: "/hlasenia",
+          url,
         });
         const { selectSubscribers } = await import("@/lib/push-targeting.server");
-        const subs = await selectSubscribers(supabaseAdmin, "report", values.okres);
+        const subs = await selectSubscribers(supabaseAdmin, "report", values.okres, { country });
         if (subs.length) {
           const { sendPushToAll } = await import("@/lib/notifications.server");
-          const { removed } = await sendPushToAll(subs, { title, body, url: "/hlasenia" });
+          const { removed } = await sendPushToAll(subs, { title, body, url });
           if (removed.length) {
             await supabaseAdmin.from("push_subscriptions").delete().in("id", removed);
           }
