@@ -14,9 +14,13 @@ import { listRecentGusts, type WindGust } from "@/lib/wind.functions";
 import { getSkObservations } from "@/lib/observations.functions";
 import { getCzStations } from "@/lib/cz-stations.functions";
 import { getAtStations } from "@/lib/at-stations.functions";
+import { getPlStations } from "@/lib/pl-stations.functions";
+import { getHuStations } from "@/lib/hu-stations.functions";
 import { SHMU_BOUNDS } from "@/lib/radar-image";
 import { CHMI_RADAR_BOUNDS } from "@/lib/cz-radar-bounds";
 import { INCA_BOUNDS } from "@/lib/at-radar-bounds";
+import { PL_RADAR_BOUNDS } from "@/lib/pl-districts";
+import { OMSZ_BOUNDS } from "@/lib/hu-radar-bounds";
 import { WIND_LEVELS } from "@/lib/wind-constants";
 import { styleForJav } from "@/lib/jav-style";
 import type { StationReading } from "@/lib/station-types";
@@ -37,18 +41,22 @@ function useLayers(t: TFn): { key: LayerKey; label: string; icon: typeof Wind }[
   ];
 }
 
-const REGION_BBOX = { minLat: 45.8, maxLat: 51.6, minLon: 8.8, maxLon: 22.9 };
+const REGION_BBOX = { minLat: 45.5, maxLat: 55.2, minLon: 8.8, maxLon: 24.6 };
 
 const GEO_URLS = [
   "/data/sk-districts.geojson",
   "/data/cz-districts.geojson",
   "/data/at-districts.geojson",
+  "/data/pl-districts.geojson",
+  "/data/hu-districts.geojson",
 ];
 
 const OUTLINE_URLS = [
   "/data/sk-outline.geojson",
   "/data/cz-outline.geojson",
   "/data/at-outline.geojson",
+  "/data/pl-outline.geojson",
+  "/data/hu-outline.geojson",
 ];
 
 function tempColor(t: number): string {
@@ -168,6 +176,8 @@ export default function RegionMap() {
       listReports({ data: { country: "SK" } }),
       listReports({ data: { country: "CZ" } }),
       listReports({ data: { country: "AT" } }),
+      listReports({ data: { country: "PL" } }),
+      listReports({ data: { country: "HU" } }),
     ])
       .then((sets) => setReports(sets.flat()))
       .catch(() => {});
@@ -182,10 +192,17 @@ export default function RegionMap() {
   useEffect(() => {
     let alive = true;
     const load = () => {
-      Promise.all([listRecentGusts(), getCzStations(), getAtStations(), getSkObservations()])
-        .then(([sk, cz, at, obs]) => {
+      Promise.all([
+        listRecentGusts(),
+        getCzStations(),
+        getAtStations(),
+        getPlStations(),
+        getHuStations(),
+        getSkObservations(),
+      ])
+        .then(([sk, cz, at, pl, hu, obs]) => {
           if (!alive) return;
-          const foreign: WindGust[] = [...cz.stations, ...at.stations]
+          const foreign: WindGust[] = [...cz.stations, ...at.stations, ...pl.stations, ...hu.stations]
             .filter((s) => s.lat != null && s.lon != null && (s.gust ?? 0) >= WIND_LEVELS.report)
             .map((s) => ({
               id: `${s.id}`,
@@ -203,6 +220,8 @@ export default function RegionMap() {
             ...obs,
             ...cz.stations.filter((s) => s.tempRanked),
             ...at.stations.filter((s) => s.tempRanked),
+            ...pl.stations.filter((s) => s.tempRanked),
+            ...hu.stations.filter((s) => s.tempRanked),
           ].filter((s) => typeof s.lat === "number" && typeof s.lon === "number");
           setTemps(all);
         })
@@ -219,10 +238,11 @@ export default function RegionMap() {
   const shmu = useLatestFrame("/api/public/radar/shmu/frames");
   const chmi = useLatestFrame("/api/public/radar/chmi/frames");
   const inca = useLatestFrame("/api/public/radar/opera/frames");
+  const omsz = useLatestFrame("/api/public/radar/omsz/frames");
 
   const shownTemps = useMemo(() => {
     const z = Math.floor(zoom);
-    const limit = z <= 6 ? 40 : z === 7 ? 70 : z === 8 ? 120 : z === 9 ? 200 : Infinity;
+    const limit = z <= 6 ? 60 : z === 7 ? 70 : z === 8 ? 120 : z === 9 ? 200 : Infinity;
     if (!Number.isFinite(limit)) return temps;
     return thin(temps, limit as number);
   }, [temps, zoom]);
@@ -282,7 +302,7 @@ export default function RegionMap() {
 
       <div className="relative h-[62dvh] sm:h-[72dvh]">
         <MapContainer
-          center={[48.6, 15.5]}
+          center={[50.0, 17.5]}
           zoom={6}
           zoomControl
           zoomSnap={0.1}
@@ -340,6 +360,31 @@ export default function RegionMap() {
               ]}
               opacity={0.9}
               zIndex={408}
+              className="radar-overlay-vivid"
+            />
+          ) : null}
+
+          {has("radar") && inca ? (
+            <ImageOverlay
+              url={`/api/public/radar/opera/image?b=pl&f=${encodeURIComponent(inca.file)}`}
+              bounds={[
+                [PL_RADAR_BOUNDS.south, PL_RADAR_BOUNDS.west],
+                [PL_RADAR_BOUNDS.north, PL_RADAR_BOUNDS.east],
+              ]}
+              opacity={0.9}
+              zIndex={407}
+              className="radar-overlay-vivid"
+            />
+          ) : null}
+          {has("radar") && omsz ? (
+            <ImageOverlay
+              url={`/api/public/radar/omsz/image?f=${encodeURIComponent(omsz.file)}`}
+              bounds={[
+                [OMSZ_BOUNDS.south, OMSZ_BOUNDS.west],
+                [OMSZ_BOUNDS.north, OMSZ_BOUNDS.east],
+              ]}
+              opacity={0.9}
+              zIndex={406}
               className="radar-overlay-vivid"
             />
           ) : null}
