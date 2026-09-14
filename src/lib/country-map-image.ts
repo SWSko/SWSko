@@ -16,7 +16,7 @@ import { drawDbzScale } from "@/lib/dbz-scale";
 import { CHMI_RADAR_BOUNDS } from "@/lib/cz-radar-bounds";
 import { INCA_BOUNDS } from "@/lib/at-radar-bounds";
 import { PL_RADAR_BOUNDS } from "@/lib/pl-districts";
-import { HU_RADAR_BOUNDS } from "@/lib/hu-districts";
+import { OMSZ_BOUNDS } from "@/lib/hu-radar-bounds";
 
 export type MapCountry = "CZ" | "AT" | "PL" | "HU";
 

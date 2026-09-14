@@ -6,14 +6,14 @@
 import { unzipSync } from "fflate";
 import { encode as encodePng } from "fast-png";
 import { dbzColor, DBZ_MIN_DRAW } from "@/lib/shmu-radar.server";
+import { OMSZ_BOUNDS } from "@/lib/hu-radar-bounds";
 
 const BASE = "https://odp.met.hu/weather/radar/composite/nc/refl2D/";
 const FILE_RE = /radar_composite-refl2D-(\d{8})_(\d{4})\.nc\.zip/g;
 
 export type OmszFrame = { file: string; time: string };
 
-/** Plný rozsah maďarského kompozitu (lat/lon mriežka). */
-export const OMSZ_BOUNDS = { south: 44.004, west: 13.5, north: 50.5, east: 25.5 };
+export { OMSZ_BOUNDS };
 
 function frameTime(file: string): string {
   const m = /-(\d{4})(\d{2})(\d{2})_(\d{2})(\d{2})\.nc\.zip$/.exec(file);
