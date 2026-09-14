@@ -30,3 +30,8 @@
 
 ## Admin
 - [x] Aerologické merania (/admin/aerologia) — Skew-T, hodograf a indexy pre 8 staníc strednej Európy
+
+## Aktuálny návod
+- [x] Texty podľa súčasných máp, piatich krajín, profilu a upozornení
+- [x] Nové AI ilustrácie označené ako ilustračné, bez živých meraní
+- [x] Overenie odkazov, obrázkov a zobrazenia na telefóne aj počítači

@@ -5,31 +5,20 @@ import {
   CloudSun,
   CloudRain,
   MapPin,
-  MessageSquare,
-  MessagesSquare,
   Newspaper,
   Radar,
   RefreshCw,
-  Search,
   Moon,
-  Star,
   Thermometer,
   UserCircle2,
-  Wind,
   Zap,
 } from "lucide-react";
-import imgUvod from "@/assets/navod/uvod.png";
-import imgPocasie from "@/assets/navod/pocasie.png";
-import imgPredpovede from "@/assets/navod/predpovede.png";
-import imgRadar from "@/assets/navod/radar.png";
-import imgBlesky from "@/assets/navod/blesky.png";
-import imgHlasenia from "@/assets/navod/hlasenia.png";
-import imgAktuality from "@/assets/navod/aktuality.png";
-import imgDiskusia from "@/assets/navod/diskusia.png";
-import imgZrazky from "@/assets/navod/zrazky.png";
-import imgVietor from "@/assets/navod/vietor.png";
-import imgAstronomia from "@/assets/navod/astronomia.png";
-import imgHladanie from "@/assets/navod/hladanie.png";
+import imgWeather from "@/assets/navod/weather-guide.jpg";
+import imgMaps from "@/assets/navod/maps-guide.jpg";
+import imgStorm from "@/assets/navod/storm-guide.jpg";
+import imgCommunity from "@/assets/navod/community-guide.jpg";
+import imgSky from "@/assets/navod/sky-guide.jpg";
+import { Button } from "@/components/ui/button";
 import { ViewCounter } from "@/components/ViewCounter";
 import ShareButtons from "@/components/ShareButtons";
 
@@ -41,13 +30,13 @@ export const Route = createFileRoute("/navod")({
       {
         name: "description",
         content:
-          "Kompletný návod k aplikácii Severe Weather Slovakia: teploty, radar, blesky, hlásenia, notifikácie a profil krok za krokom.",
+          "Návod SWS pre Slovensko, Česko, Rakúsko, Poľsko a Maďarsko: mapy, zrážky, profil, upozornenia a sťahovanie obrázkov.",
       },
       { property: "og:title", content: "Návod na použitie — Severe Weather Slovakia" },
       {
         property: "og:description",
         content:
-          "Ako používať radar, blesky, hlásenia počasia, obľúbené stanice a push notifikácie.",
+          "Mapy piatich krajín, staničné úhrny, predpovede a nastavenie okresu i upozornení v SWS.",
       },
       { property: "og:type", content: "article" },
       { name: "twitter:card", content: "summary_large_image" },
@@ -71,335 +60,190 @@ type Section = {
 
 const SECTIONS: Section[] = [
   {
-    id: "uvod",
-    title: "Úvodná obrazovka",
-    icon: CloudSun,
-    image: imgUvod,
-    to: "/",
-    linkLabel: "Otvoriť úvod",
-    intro: "Domovská stránka je rýchly prehľad toho, čo sa práve deje nad Slovenskom.",
+    id: "uvod", title: "Úvod a výber krajiny", icon: CloudSun,
+    to: "/", linkLabel: "Otvoriť úvod",
+    intro: "Severe Weather Slovakia zahŕňa Slovensko, Česko, Rakúsko, Poľsko a Maďarsko.",
     steps: [
-      "Flash news — krátke aktuálne správy a upozornenia na búrky. Zobrazujú sa posledné tri, tlačidlom „Zobraziť všetky“ rozbalíte zvyšok.",
-      "Namerané teploty — najvyššia a najnižšia aktuálna teplota na Slovensku vrátane denného maxima a minima.",
-      "Bez prihlásenia (verejná verzia) vidíte: flash news, namerané teploty, mapu hlásení a panel Astronómia dnes — teda všetko podstatné, čo sa práve deje.",
-      "Moje počasie — po prihlásení a nastavení domovského okresu pribudne navrchu osobný panel pre váš okres: blesky, nárazy vetra, hlásenia, teplota najbližšej stanice a farebný pruh závažnosti.",
-      "Mapa hlásení — priamo na úvode vidíte, kde sa práve hlási aké počasie.",
-      "Obľúbené stanice — ak ste prihlásený, pribudne aj blok so stanicami, ktoré ste si označili hviezdičkou, vrátane šípky trendu teploty. Neprihlásený tento blok nevidí.",
-      "Podrobné porovnanie oboch pohľadov nájdete nižšie v časti „Prihlásený vs. neprihlásený“.",
-      "Astronómia dnes — východ a západ Slnka, fáza Mesiaca a najbližšia astronomická udalosť.",
-      "Hlavné menu má položky: Domov, Počasie (teploty a predpovede), Astronómia, Aktuality a Komunita (SWSkopédia, živý chat, diskusia, návod).",
-      "Priamo pod hlavičkou je na každej stránke stály pás máp: Vietor, Zrážky, Blesky a Hlásenia — jedno klepnutie a ste v mape.",
-      "Radar má vlastnú stránku; prepnete sa naň lištou v hornej časti ktorejkoľvek mapy (tam sú všetky mapy vrátane Radaru) alebo cez pätičku webu.",
-      "Návod na použitie nájdete po prihlásení v používateľskom menu medzi Profil a Odhlásiť, alebo priamo cez tento odkaz.",
-      "Na mobile menu otvoríte ikonou menu — hore sú mapy ako dlaždice, pod nimi sa rozbaľujú ostatné skupiny.",
+      "Na úvode vyberte SK, CZ, AT, PL alebo HU. Prepínač mení prehľad počasia pre danú krajinu; domovský okres pre upozornenia si nastavujete osobitne v profile.",
+      "Aktuálna najvyššia a najnižšia teplota sú nad mapou teplôt. Rekordy dňa nájdete pod ňou. Nezamieňajte aktuálnu teplotu s denným maximom či minimom.",
+      "Tlačidlo Menu v hlavičke otvorí navigáciu. V nej nájdete sekcie počasia jednotlivých krajín, spoločné mapy, obsah aj komunitu.",
+      "Na mapách používajte lištu Radar, Zrážky, Blesky, Vietor a Hlásenia. Odkazy v sekcii krajiny vedú k jej vlastným mapám.",
+      "Flash správy upozorňujú na dianie. Nový článok alebo publikovaná predpoveď sa zobrazujú aj ako označená flash správa na 6 hodín; tlačidlom otvoríte celý obsah.",
     ],
   },
   {
-    id: "moje-pocasie",
-    title: "Moje počasie",
-    icon: Thermometer,
-    to: "/",
-    linkLabel: "Otvoriť úvod",
-    intro:
-      "Osobný panel na úvodnej obrazovke pre váš domovský okres — vrátane trendu teploty.",
+    id: "moje-pocasie", title: "Moje počasie a profil", icon: UserCircle2,
+    to: "/profil", linkLabel: "Otvoriť profil",
+    intro: "Osobné počasie vychádza z domovského okresu uloženého vo vašom profile.",
     steps: [
-      "Domovský okres si nastavíte v profile; panel sa potom zobrazí automaticky po prihlásení.",
-      "Panel ukazuje počet bleskov a hlásení za poslednú hodinu, najsilnejší náraz vetra a teplotu najbližšej stanice.",
-      "Šípka pri teplote hovorí, či teplota za posledné ~2 hodiny stúpa (↗), klesá (↘) alebo je stabilná (–). Rovnaká šípka je aj pri obľúbených staniciach.",
+      "Po prihlásení otvorte Profil. Najprv zvoľte štát, potom okres alebo región danej krajiny a nastavenie uložte. Na výber je všetkých päť krajín.",
+      "Tlačidlo „Zobraziť počasie v okrese…“ otvorí okno s dostupnými údajmi pre váš okres. Poznámka pri tlačidle pripomína, že ide o lokalitu z profilu.",
+      "Pridať si môžete najviac 3 obľúbené miesta. Pri každom vyberte správnu krajinu a obec.",
+      "Obľúbené miesta v profile a obľúbené meteostanice označené hviezdičkou sú dve odlišné voľby.",
     ],
   },
   {
-    id: "teploty",
-    title: "Aktuálne teploty a meteostanice",
-    icon: Star,
-    image: imgPocasie,
-    to: "/pocasie",
-    linkLabel: "Otvoriť teploty",
-    intro: "Živé merania zo staníc SHMÚ, aktualizované každú minútu.",
+    id: "teploty", title: "Teploty a meteostanice", icon: Thermometer, image: imgWeather,
+    to: "/pocasie", linkLabel: "Otvoriť teploty SK",
+    intro: "Mapy a prehľady ukazujú dostupné merania staníc v zvolenej krajine.",
     steps: [
-      "Vo vyhľadávacom poli napíšte názov obce alebo stanice. Diakritika nie je potrebná — „Kopcany“ nájde aj „Kopčany“.",
-      "Kliknutím na stanicu otvoríte detail s teplotou, vlhkosťou, vetrom, tlakom, zrážkami, trendom teploty, grafom za posledných 24 hodín a rekordmi stanice (najvyššia a najnižšia teplota, najsilnejší náraz vetra, najvýdatnejší denný úhrn).",
-      "Hviezdičkou pri stanici si ju pridáte medzi obľúbené (môžete ich mať viac). Obľúbené sa potom zobrazujú na úvodnej obrazovke.",
-      "Tabuľku je možné zoradiť podľa teploty alebo názvu.",
-      "Obrázok s aktuálnymi teplotami na mape a dennými extrémami si môže stiahnuť ktokoľvek — tlačidlo je nad tabuľkou (Facebook aj Instagram Story).",
-      "Záložka „Historické záznamy“ ukazuje najvyššiu a najnižšiu teplotu za jednotlivé dni aj s miestom merania.",
-      "Mapa denných maxím a miním podľa staníc je dostupná administrátorom; verejnosti zostáva prehľad staníc a historické záznamy po dňoch.",
+      "Otvorte Počasie príslušnej krajiny. Na mape vyberte stanicu alebo ju nájdite v zozname; priblíženie pomáha rozlíšiť blízke stanice.",
+      "Detail stanice zobrazuje dostupné údaje a históriu. Nie každá stanica poskytuje teplotu, vlhkosť, tlak, zrážky aj nárazy vetra — chýbajúca hodnota neznamená nulu.",
+      "Sledujte čas merania. Obnovenie stránky nemusí znamenať novú vzorku od poskytovateľa a jednotlivé krajiny nemajú rovnakú frekvenciu meraní.",
+      "Hviezdičkou si označíte obľúbené stanice. Šípka trendu pri teplote, ak je dostupná, rozlišuje rast, pokles a stabilný vývoj.",
+      "Slovenská stránka obsahuje aj historické záznamy; mapa podľa jednotlivých dní je určená administrátorom.",
     ],
   },
   {
-    id: "predpovede",
-    title: "Predpovede",
-    icon: Newspaper,
-    image: imgPredpovede,
-    to: "/predpovede",
-    linkLabel: "Otvoriť predpovede",
-    intro: "Predpovede pripravuje tím SWS — text doplnený o mapy a grafiku.",
+    id: "predpovede", title: "Predpovede počasia", icon: Newspaper,
+    to: "/predpovede", linkLabel: "Otvoriť predpovede SWS",
+    intro: "Rozlišujte redakčné predpovede tímu SWS a modelovú predpoveď pre okresy.",
     steps: [
-      "V zozname vidíte náhľad každej predpovede s dátumom vydania.",
-      "Kliknutím na predpoveď zobrazíte celý text aj obrázky vo veľkom.",
-      "Ak máte zapnuté notifikácie na predpovede, o novej sa dozviete cez zvonček aj push správou na telefóne.",
+      "V Predpovediach otvoríte text tímu SWS spolu s mapami a obrázkami. Vždy si skontrolujte dátum a obdobie platnosti.",
+      "Predpoveď pre okresy nájdete v sekcii počasia danej krajiny. Vyberte okres či región a deň z trojdňového prehľadu.",
+      "Modelová predpoveď je odhad budúceho vývoja, nie meranie stanice. Pri rýchlo sa meniacich búrkach ju porovnajte s radarom a bleskami.",
+      "Upozornenia na nové publikované predpovede zapnete v profile.",
     ],
   },
   {
-    id: "radar",
-    title: "Radar zrážok",
-    icon: Radar,
-    image: imgRadar,
-    to: "/radar",
-    linkLabel: "Otvoriť radar",
-    intro:
-      "Radarová mozaika SHMÚ (opendata) nad statickou mapou Slovenska — najnovšia snímka aj krátka animácia.",
+    id: "radar", title: "Radar a mapy zrážok", icon: Radar, image: imgMaps,
+    to: "/radar", linkLabel: "Otvoriť radar SK",
+    intro: "Radar ukazuje rozloženie a intenzitu odrazivosti; nie je to meranie úhrnu v zrážkomere.",
     steps: [
-      "Zdrojom je radarová mozaika SHMÚ s 5-minútovým krokom; nad mapou vždy vidíte čas zobrazenej snímky (slovenský čas).",
-      "Časovou osou pod mapou sa posuniete po posledných snímkach alebo si pustíte animáciu a uvidíte, kadiaľ zrážky postupujú.",
-      "Intenzita je farebne odlíšená — od slabých zrážok po prívalové jadrá s možnými krúpami.",
-      "Mapa má rovnaký vzhľad ako ostatné naše mapy (obrysy okresov), takže sa v nej ľahko zorientujete.",
-      "Obrázok najaktuálnejšej radarovej snímky si môže stiahnuť ktokoľvek — pre Facebook aj Instagram Story.",
-      "Pod mapou je odkaz „Widget na celú obrazovku“ (/widget/radar) — radar bez menu a pätičky, vhodný na telefón či tablet v aute alebo na vloženie do iného webu; podporuje ?anim=1, ?ui=0 a ?dark=1.",
+      "Vyberte radar správnej krajiny. Slovensko používa SHMÚ, Česko ČHMÚ a Maďarsko HungaroMet. Rakúsko a Poľsko sú pokryté kompozitom OPERA.",
+      "Čas pri mape označuje zobrazenú snímku. Pomocou časovej osi a prehrávania sledujte pohyb zrážok, nie iba jeden záber.",
+      "Farebnú intenzitu čítajte podľa legendy. Radarový signál sám osebe nezaručuje rovnaké množstvo dažďa na zemi.",
+      "Zrážková mapa rozlišuje dážď a silný dážď. Prázdna mapa môže znamenať situáciu bez zrážok; pri chybe alebo starom čase merania overte dostupnosť dát.",
+      "Radar Európy poskytuje širší prehľad. Slovenský radar je dostupný aj v samostatnom widgete bez bežnej navigácie.",
     ],
   },
   {
-    id: "mapy",
-    title: "Mapy a prepínanie medzi nimi",
-    icon: MapPin,
-    image: imgHlasenia,
-    imageNote:
-      "Lišta nad mapou: klepnutím prepnete medzi Radarom, Zrážkami, Bleskami, Vetrom a Hláseniami.",
-    to: "/zrazky",
-    linkLabel: "Otvoriť mapy",
-    intro:
-      "Web má päť máp — Radar, Zrážky, Blesky, Vietor a Hlásenia — všetky nad rovnakou mapou okresov Slovenska.",
+    id: "zrazky", title: "Úhrny zrážok zo staníc", icon: CloudRain,
+    to: "/zrazky", linkLabel: "Otvoriť zrážky SK",
+    intro: "Na slovenskej stránke Zrážky nájdete okrem radarového pohľadu aj úhrny zo zrážkomerných staníc SHMÚ.",
     steps: [
-      "Pod hlavičkou webu je stály pás so štyrmi mapami (Vietor, Zrážky, Blesky, Hlásenia) — dostupný z každej stránky.",
-      "Priamo na mapovej stránke je lišta so všetkými piatimi mapami vrátane Radaru, takže sa medzi nimi prepínate jedným klepnutím.",
-      "Aktívna mapa je vždy farebne zvýraznená; na mobile sú mapy dlaždice s ikonou, takže sa nikam neposúvajú.",
-      "Každá mapa má tlačidlo na stiahnutie obrázka — vo formáte pre príspevok na Facebook aj pre Instagram Story (1080 × 1920).",
-      "Všetky mapy majú jednotný vzhľad: rovnaké obrysy okresov, rovnaké farby javov a rovnaký štýl exportovaného obrázka.",
+      "Prepnite na staničné úhrny a zvoľte obdobie 1, 6 alebo 24 hodín. Hodnoty sú v milimetroch.",
+      "Údaj patrí ku konkrétnej stanici, nie k celému okresu. Aj blízke obce môžu mať pri prehánkach veľmi rozdielny úhrn.",
+      "Po priblížení mapy pribúdajú ďalšie stanice, aby sa ich štítky navzájom neprekrývali. Kliknutím zobrazíte detail.",
+      "Pred porovnávaním dvoch hodnôt si overte rovnaké obdobie aj čas dát. Radarovú intenzitu nemožno priamo porovnávať s milimetrami za 24 hodín.",
+      "Pomocou dostupného tlačidla stiahnutia môžete uložiť obrázok zvoleného prehľadu.",
     ],
   },
   {
-    id: "zrazky",
-    title: "Zrážky",
-    icon: CloudRain,
-    image: imgZrazky,
-    imageNote:
-      "Hore vidno lištu na prepínanie máp — Zrážky, Blesky, Vietor a Hlásenia.",
-    to: "/zrazky",
-    linkLabel: "Otvoriť zrážky",
-    intro:
-      "Naša mapa okresov, na ktorej je vyfarbené len to územie, kde radar práve zachytáva zrážky.",
+    id: "blesky", title: "Blesky a vietor", icon: Zap, image: imgStorm,
+    to: "/blesky", linkLabel: "Otvoriť blesky SK",
+    intro: "Samostatné mapy pomáhajú sledovať búrkovú aktivitu a silné nárazy vetra vo všetkých piatich krajinách.",
     steps: [
-      "Máme dve úrovne: bežný dážď a silný dážď — bez zbytočne rozdrobenej stupnice.",
-      "Vykresľujú sa presné radarové bunky, nie celé okresy, takže plocha zodpovedá tomu, čo je reálne na radare; slabý šum je odfiltrovaný.",
-      "Nad mapou vidíte čas poslednej snímky, tlačidlom „Obnoviť“ si vyžiadate najnovšie dáta (inak sa obnovujú približne každých 5 minút).",
-      "Ak nad Slovenskom neprší, mapa to napíše — žiadne falošné oblasti sa nezobrazia.",
-      "Zo zrážok vznikajú aj automatické hlásenia „Dážď“ a „Silný dážď“ pre zasiahnuté okresy.",
-      "Obrázok mapy zrážok si môže stiahnuť ktokoľvek — vo formáte pre príspevok na Facebook aj pre Instagram Story. Tlačidlo nájdete pod mapou.",
+      "Na mape bleskov sledujte časové okno výbojov a súhrn aktívnych okresov. Zdrojom výbojov je Blitzortung.org.",
+      "Automatické hlásenie búrky vzniká podľa zachytenej aktivity; nejde o predpoveď času, kedy búrka dorazí k vám.",
+      "Mapa vetra vyznačuje výrazné hodnoty a obsahuje legendu intenzity. Rozlišujte priemernú rýchlosť a náraz vetra.",
+      "Dostupnosť veterných údajov závisí od krajiny a zdroja. Modelový údaj nie je nameraný náraz stanice.",
+      "Upozornenia na búrky aj vietor majú samostatné prepínače v profile. Ich doručenie závisí aj od lokality a tichých hodín.",
     ],
   },
   {
-    id: "blesky",
-    title: "Blesky",
-    icon: Zap,
-    image: imgBlesky,
-    imageNote: "Ukážka zobrazenia počas búrkovej situácie s aktívnymi bunkami.",
-    to: "/blesky",
-    linkLabel: "Otvoriť blesky",
-    intro: "Samostatná mapa bleskových výbojov v reálnom čase (zdroj Blitzortung).",
+    id: "hlasenia", title: "Hlásenia počasia", icon: MapPin, image: imgCommunity,
+    to: "/hlasenia", linkLabel: "Otvoriť hlásenia SK",
+    intro: "Komunitné pozorovania a automatické hlásenia dopĺňajú merania počasia.",
     steps: [
-      "Nové výboje sa objavujú okamžite, ako sú zaznamenané.",
-      "Zobrazujeme len výboje nad Slovenskom a do 15 km od hraníc — vzdialené búrky mapu nerušia.",
-      "Staršie výboje postupne blednú, takže hneď vidíte, kde je búrka najaktívnejšia.",
-      "Výboje sa zoskupujú do búrkových buniek — na mape je vyfarbená len oblasť, kde blesky reálne udreli, nie celý okres.",
-      "Bunky sú v zozname pod mapou pomenované podľa okresov, v ktorých sa vyskytujú (napr. „Pezinok / Senec“).",
-      "Smer postupu bunky vzniká kombináciou pohybu zrážok z radarových snímok a smeru posledných 10 výbojov v danej bunke. Zobrazuje sa slovne (napr. „postupuje na SV“), bez rýchlosti a šípok.",
-      "Obrázok s prehľadom všetkých búrkových buniek si môže stiahnuť ktokoľvek — tlačidlo je pod mapou, vo formáte pre Facebook aj pre Instagram Story.",
-      "Ak sa v jednom okrese objaví 5 a viac výbojov krátko po sebe, vzniká hlásenie o búrke a flash news.",
-      "Keď v danej lokalite 10 minút neudrie žiadny výboj, automatické hlásenie o búrke sa samo zruší.",
+      "Otvorte Hlásenia v sekcii správnej krajiny. Vo formulári vyhľadajte miestnu obec, vyberte pozorovaný jav a prípadne doplňte poznámku.",
+      "Hlásiť možno aj bez registrácie, ale anonymné hlásenia majú prísnejšie limity a neposielajú ostatným upozornenie. Aj prihlásené hlásenia podliehajú pravidlám a obmedzeniam formulára.",
+      "Rovnaký jav má vo všetkých krajinách rovnakú farbu. Automatické hlásenia SWS vznikajú z dostupných meteorologických dát.",
+      "Kliknutím na značku zobrazíte miesto, jav a čas. Pri väčšom počte sa značky zoskupujú; priblížením ich rozlíšite.",
+      "Hlásenia majú obmedzenú platnosť. Ich zmiznutie z mapy neznamená potvrdený koniec nebezpečenstva.",
+      "Oprávnení členovia tímu môžu nevhodné hlásenia odstrániť. Hlásenie nenahrádza tiesňové volanie ani oficiálnu výstrahu.",
     ],
   },
   {
-    id: "vietor",
-    title: "Vietor",
-    icon: Wind,
-    image: imgVietor,
-    imageNote: "Ukážka zobrazenia pri silných nárazoch vetra.",
-    to: "/vietor",
-    linkLabel: "Otvoriť mapu vetra",
-    intro: "Mapa nameraných nárazov vetra zo staníc SHMÚ za poslednú hodinu.",
+    id: "okolie", title: "Počasie SK a okolie", icon: MapPin,
+    to: "/sk-a-okolie", linkLabel: "Otvoriť spoločnú mapu",
+    intro: "Jedna mapa pre Slovensko, Česko, Rakúsko, Poľsko a Maďarsko.",
     steps: [
-      "Každá stanica s výrazným nárazom je na mape vyznačená krúžkom — čím silnejší vietor, tým väčší a výraznejší.",
-      "Rýchlosť sa uvádza v km/h, farba rozlišuje tri úrovne: nad 54, nad 72 a nad 90 km/h.",
-      "Pod mapou je rebríček najsilnejších nárazov aj s okresom.",
-      "Pri náraze nad 54 km/h vzniká hlásenie „Silný vietor“, nad 72 km/h aj flash news a upozornenie pre používateľov s daným alebo susedným okresom.",
-      "Notifikácie o vetre si viete zapnúť či vypnúť v profile.",
-      "Obrázok s prehľadom nárazov si môže stiahnuť ktokoľvek — tlačidlo je pod mapou, vo formáte pre Facebook aj pre Instagram Story.",
+      "Zapínajte alebo vypínajte dostupné vrstvy radaru, zrážok, bleskov, vetra, hlásení a teplôt podľa toho, čo chcete porovnať.",
+      "Mapu posúvajte a približujte. Pri porovnávaní cez hranice sledujte zdroj a čas údajov — merania nemusia pochádzať z rovnakej minúty.",
+      "Stiahnutý obrázok rešpektuje zvolené vrstvy. Pred uložením preto vypnite údaje, ktoré na obrázku nechcete.",
     ],
   },
   {
-    id: "hlasenia",
-    title: "Hlásenia počasia",
-    icon: MapPin,
-    image: imgHlasenia,
-    imageNote: "Ukážka zobrazenia, keď je na mape viac hlásení z rôznych okresov.",
-    to: "/hlasenia",
-    linkLabel: "Otvoriť hlásenia",
-    intro: "Komunitná mapa Slovenska, kde sa farebne vyznačujú nahlásené javy podľa okresov.",
+    id: "mapa", title: "Mapová konzola", icon: Radar,
+    to: "/mapa", linkLabel: "Otvoriť mapovú konzolu",
+    intro: "Prehľad viacerých vrstiev počasia v jednej pracovnej mape.",
     steps: [
-      "Vo formulári vyberte obec (stačí začať písať, mestá ako Bratislava a Košice sú rozdelené na mestské časti), zvoľte jav a prípadne pridajte poznámku.",
-      "Na výber sú javy: búrka, dážď, silný a prívalový dážď, krupobitie, silný vietor, sneženie, poľadovica, hmla, záplava, tornádo/húľava a iné.",
-      "Po odoslaní dostanete potvrdenie a hlásenie sa hneď premietne na mape.",
-      "Hlásiť môžete aj bez registrácie; anonymné hlásenia majú kratší text (max. 300 znakov), obmedzený počet za sebou a neposielajú notifikáciu ostatným. Prihlásení používatelia tieto obmedzenia nemajú.",
-      "Každý jav má vlastnú farbu; okrem hlásení od ľudí sa na mape objavujú aj automatické hlásenia podpísané ako „SWS“ (z radaru, bleskov, vetra a horúčav).",
-      "Mapu viete približovať; pri veľkom počte hlásení sa ikony zoskupujú a po kliknutí sa detail otvorí v bočnom paneli.",
-      "Pod mapou je časová os — viete si pozrieť, ako hlásenia pribúdali počas posledných 6 hodín.",
-      "Hlásenia sú platné 45 minút, potom automaticky zmiznú z mapy.",
-      "Súhrnný obrázok mapy hlásení si môže stiahnuť ktokoľvek — tlačidlo je pod mapou, vo formáte pre Facebook aj pre Instagram Story. Hlásenia mazať môžu len administrátori.",
-      "V exportovanom obrázku je nad mapou súhrn javov a pod mapou zoznam všetkých hlásení — zvlášť automatické (podľa okresov) a zvlášť od používateľov (miesto a okres).",
+      "V ovládaní vrstiev si zvoľte kombináciu dostupných údajov. Panel situácie dopĺňa mapu o prehľad diania.",
+      "Sledujte upozornenie na neaktuálne dáta a časy jednotlivých vrstiev. Obnova nezaručuje, že poskytovateľ už vydal novšie meranie.",
     ],
   },
   {
-    id: "aktuality",
-    title: "Aktuality a SWSkopédia",
-    icon: BookOpen,
-    image: imgAktuality,
-    to: "/aktuality",
-    linkLabel: "Otvoriť aktuality",
-    intro: "Články o počasí, rozbory situácií a vzdelávacia encyklopédia poveternostných javov.",
+    id: "obrazky", title: "Sťahovanie obrázkov", icon: CloudSun,
+    intro: "Mapy možno uložiť v jednotnej grafike SWS pomocou dostupných tlačidiel pri konkrétnom prehľade.",
     steps: [
-      "Aktuality sú rozdelené do kategórií — filtrovať môžete kliknutím na kategóriu.",
-      "V zozname vidíte len náhľad; celý článok sa otvorí po rozkliknutí.",
-      "Články môžu obsahovať aj viac obrázkov — v detaile ich prelistujete pod textom.",
-      "SWSkopédia vysvetľuje odborné pojmy — od superciel po tlakové výše.",
-      "Pod každým článkom, heslom SWSkopédie, predpoveďou aj týmto návodom je drobný údaj o počte prečítaní.",
-      "Každý článok sa dá zdieľať tlačidlami na Facebook, X alebo skopírovaním odkazu.",
+      "Ak stránka ponúka výber formátu, zvoľte obrázok pre príspevok alebo zvislý Instagram Story. Nie každá mapa ponúka oba formáty.",
+      "Niektoré exporty sú verejné, iné sa zobrazujú iba administrátorom, napríklad export teplôt na zahraničných stránkach.",
+      "Po vygenerovaní skontrolujte čas, krajinu a zobrazené údaje. Stiahnutie súboru ho samo nezverejní na sociálnej sieti.",
     ],
   },
   {
-    id: "obloha",
-    title: "Astronómia",
-    icon: Moon,
-    image: imgAstronomia,
-    to: "/obloha",
-    linkLabel: "Otvoriť astronómiu",
-    intro: "Astronomické udalosti pozorovateľné z územia Slovenska.",
+    id: "aktuality", title: "Aktuality, SWSkopédia a komunita", icon: BookOpen,
+    to: "/aktuality", linkLabel: "Otvoriť aktuality",
+    intro: "Články vysvetľujú aktuálne dianie, SWSkopédia pojmy a komunitné sekcie umožňujú diskusiu.",
     steps: [
-      "Východ a západ Slnka, súmraky a dĺžka dňa pre aktuálny deň.",
-      "Fáza Mesiaca s grafickým znázornením, jeho východ a západ.",
-      "Prehľad najbližších udalostí s presným dátumom aj rokom — spln, nov, meteorické roje, zatmenia a konjunkcie planét.",
-      "Pri zatmení Slnka nájdete tabuľku pre krajské mestá: začiatok, maximum, koniec a percento zakrytia slnečného kotúča.",
+      "Kliknutím na aktualitu alebo heslo SWSkopédie otvoríte celý text. Obsah môžete zdieľať pomocou tlačidiel pri článku.",
+      "Diskusia je určená na témy a odpovede, živý chat na krátku priebežnú komunikáciu. Na písanie je potrebné prihlásenie.",
+      "Vyhľadávanie v hlavičke pomáha nájsť články, predpovede, encyklopedické heslá aj diskusné témy.",
     ],
   },
   {
-    id: "diskusia",
-    title: "Diskusia",
-    icon: MessageSquare,
-    image: imgDiskusia,
-    to: "/diskusia",
-    linkLabel: "Otvoriť diskusiu",
-    intro: "Priestor na debatu o aktuálnom počasí s ostatnými priaznivcami.",
+    id: "obloha", title: "Astronómia a detský kútik", icon: Moon, image: imgSky,
+    to: "/obloha", linkLabel: "Otvoriť astronómiu",
+    intro: "Pozorovanie oblohy a učenie o počasí pre malých aj veľkých.",
     steps: [
-      "Na čítanie diskusie nepotrebujete účet, na písanie príspevkov áno.",
-      "Vyberte tému a pridajte svoj príspevok do vlákna.",
-      "Prosíme o slušnosť — príspevky porušujúce podmienky používania môžu byť odstránené.",
+      "Astronómia zobrazuje údaje o Slnku, Mesiaci a udalostiach pozorovateľných zo Slovenska. Sledujte dátum a lokalitu výpočtu.",
+      "Detský kútik obsahuje témy o počasí, obrázky a kvízy. Nájdete tu aj materiály pre učiteľky a učiteľov.",
+      "Tieto vzdelávacie časti nie sú aktuálnou meteorologickou výstrahou.",
     ],
   },
-  {
-    id: "chat",
-    title: "Živý chat",
-    icon: MessagesSquare,
-    to: "/chat",
-    linkLabel: "Otvoriť chat",
-    intro: "Rýchla komunikácia naživo počas búrkových situácií.",
-    steps: [
-      "Správy pribúdajú okamžite, bez obnovovania stránky.",
-      "Na čítanie stačí otvoriť stránku, na písanie je potrebné prihlásenie.",
-      "Správy sa po 24 hodinách automaticky mažú — chat nie je archív, na dlhšie témy použite diskusiu.",
-      "Svoju správu si viete zmazať; administrátori môžu odstrániť ktorúkoľvek.",
-    ],
-  },
-  {
-    id: "hladanie",
-    title: "Vyhľadávanie",
-    icon: Search,
-    image: imgHladanie,
-    to: "/hladanie",
-    linkLabel: "Otvoriť vyhľadávanie",
-    intro: "Jedno pole na prehľadanie celého obsahu webu.",
-    steps: [
-      "Nájde aktuality, predpovede, heslá zo SWSkopédie aj témy v diskusii.",
-      "Diakritika nie je potrebná, stačí písať bez mäkčeňov a dĺžňov.",
-      "Kliknutím na výsledok prejdete priamo na daný článok či tému.",
-    ],
-  },
+  { id: "deti", title: "Počasie pre deti", icon: BookOpen, to: "/deti", linkLabel: "Otvoriť detský kútik", intro: "Objavujte dážď, búrky, vietor a ďalšie javy zrozumiteľne a hravo.", steps: ["Vyberte tému, prečítajte si vysvetlenie a overte si vedomosti v tematickom alebo spoločnom kvíze."] },
 ];
 
 const GUEST_FEATURES = [
-  "Flash news a upozornenia na búrky",
-  "Namerané teploty, denné maximá a minimá",
-  "Mapa hlásení s okresmi a javmi",
-  "Panel Astronómia dnes (Slnko, Mesiac, udalosti)",
-  "Všetky mapy: radar, blesky, zrážky, vietor",
-  "Aktuality, predpovede, SWSkopédia a vyhľadávanie",
-  "Čítanie diskusie a živého chatu",
-  "Odoslanie hlásenia aj bez registrácie (kratší text, bez notifikácie ostatným)",
-  "Sťahovanie obrázkov máp pre Facebook a Instagram Story",
+  "Verejné počasie a mapy všetkých piatich krajín",
+  "Aktuality, predpovede, astronómia, SWSkopédia a detský kútik",
+  "Čítanie diskusie a chatu",
+  "Anonymné hlásenie s obmedzeniami formulára",
+  "Verejne dostupné exporty obrázkov",
 ];
-
 const USER_EXTRAS = [
-  "Panel „Moje počasie“ pre váš domovský okres priamo navrchu úvodu",
-  "Blok obľúbených staníc s meteoúdajmi a trendom teploty",
-  "Obľúbené mestá a nastavenie domovského okresu v profile",
-  "Push notifikácie na telefón (búrky vo vašom aj susednom okrese)",
-  "Zvonček s upozorneniami — flash news, predpovede, aktuality, hlásenia",
-  "Hlásenia podpísané vaším menom, bez obmedzenia dĺžky textu",
-  "Písanie príspevkov a tém v diskusii aj v živom chate",
-  "Tiché hodiny — notifikácie vás v noci nezobudia",
+  "Domovská krajina a okres, najviac 3 obľúbené miesta",
+  "Osobné počasie a obľúbené meteostanice",
+  "Nastavenie push upozornení a tichých hodín",
+  "Hlásenia spojené s vaším účtom",
+  "Písanie do diskusie a živého chatu",
 ];
-
 const ACCOUNT_BLOCKS = [
-  {
-    icon: UserCircle2,
-    title: "Účet a profil",
-    items: [
-      "Zaregistrovať sa môžete e-mailom alebo prihlásením cez Google.",
-      "Účty z pôvodného webu sa neprenášajú — zaregistrujte sa prosím nanovo.",
-      "Pri zabudnutom hesle použite odkaz „Zabudnuté heslo“ na prihlasovacej stránke.",
-      "V profile si zmeníte meno a ostatné údaje — nezabudnite kliknúť na „Uložiť“.",
-    ],
-  },
-  {
-    icon: Bell,
-    title: "Notifikácie",
-    items: [
-      "Zvonček v hornej lište zobrazuje všetky upozornenia; jednotlivé si viete zmazať.",
-      "V profile prepínačmi určíte, čo chcete dostávať: flash news, predpovede, aktuality a hlásenia.",
-      "Push notifikácie na telefón povolíte priamo v profile (prehliadač sa opýta na povolenie).",
-      "Vyberte si domovský okres — upozornenia na hlásenia a búrky vám prídu z vášho okresu aj zo susedných okresov.",
-      "Prepínač „Búrky z celého Slovenska“ zapnete, ak chcete búrkové upozornenia z celej krajiny.",
-      "Tiché hodiny: nastavíte si čas (napr. 22:00 – 7:00), počas ktorého notifikácie nechodia. Výnimku pre nebezpečné javy si viete ponechať zapnutú.",
-    ],
-  },
-  {
-    icon: Star,
-    title: "Obľúbené a aplikácia v telefóne",
-    items: [
-      "Obľúbené stanice (hviezdička) sa zobrazujú na úvodnej obrazovke aj s podrobnými meteoúdajmi.",
-      "V profile si viete zvoliť aj obľúbené mestá.",
-      "Stránku si môžete nainštalovať ako aplikáciu na plochu telefónu (v prehliadači „Pridať na plochu“).",
-      "Po inštalácii funguje ako bežná appka vrátane ikony a push notifikácií.",
-    ],
-  },
-  {
-    icon: RefreshCw,
-    title: "Aktualizácia aplikácie",
-    items: [
-      "Tlačidlo obnovenia v hornej lište načíta najnovšiu verziu a vymaže starú vyrovnávaciu pamäť.",
-      "Ak je k dispozícii novšia verzia, aplikácia vás na ňu sama upozorní.",
-      "Po kliknutí sa zobrazí prehľad noviniek v danej verzii.",
-      "Použite ho, ak sa vám zobrazujú staré údaje alebo sa niečo nezobrazuje správne.",
-    ],
-  },
+  { icon: UserCircle2, title: "Účet a profil", items: [
+    "Registrácia je dostupná e-mailom alebo cez Google. Pri zabudnutom hesle použite obnovu hesla na prihlasovacej stránke.",
+    "Účty z pôvodného webu sa neprenášajú — vytvorte si nový účet, ak ho na tomto webe ešte nemáte.",
+    "V profile nastavte krajinu, domovský okres a obľúbené miesta. Zmeny uložte.",
+  ] },
+  { icon: Bell, title: "Upozornenia a lokalita", items: [
+    "Samostatne zapínate flash správy, predpovede, aktuality, búrky, hlásenia a vietor. Push doručovanie vyžaduje aj povolenie prehliadača.",
+    "Miestne push upozornenia bežného používateľa sa riadia domovskou krajinou. Na Slovensku zahŕňajú domovský aj susedné okresy; v CZ, AT, PL a HU zvolený okres alebo región.",
+    "Ak nemáte domovský okres, pri miestnom filtrovaní sa použijú obľúbené miesta danej krajiny. Pre jednoznačné nastavenie odporúčame vyplniť domovský okres.",
+    "Prepínač „Búrky z celého Slovenska“ rozširuje slovenské búrkové upozornenia. Nie je to zapnutie všetkých typov javov v celej Európe.",
+    "Administrátori a moderátori majú navyše výber krajín upozornení. Bežný používateľ tento výber nevidí.",
+    "Redakčné aktuality a predpovede sa riadia obsahovými prepínačmi, nie domovským okresom. Zvonček na webe a push správy na zariadení sú odlišné spôsoby zobrazenia upozornení.",
+  ] },
+  { icon: Moon, title: "Intenzita a tiché hodiny", items: [
+    "V profile môžete nastaviť čas bez push správ, napríklad od 22:00 do 7:00; vyhodnocuje sa v bratislavskom čase.",
+    "Výnimka pre nebezpečné javy dovolí počas tichých hodín doručiť správy označené systémom ako závažné. Nenahrádza zapnutie príslušného typu upozornenia ani správnu lokalitu.",
+    "Nejde o vlastný číselný prah vetra alebo bleskov: závažnosť určuje aplikácia podľa udalosti.",
+    "Upozornenia SWS sú doplnkové. Pri ohrození sledujte aj oficiálne výstrahy a pokyny záchranných zložiek.",
+  ] },
+  { icon: RefreshCw, title: "Aplikácia v telefóne", items: [
+    "Web môžete pridať na plochu telefónu cez ponuku prehliadača. Dostupnosť inštalácie a push správ závisí od zariadenia a prehliadača.",
+    "Na iPhone či iPade môže byť pre push potrebná aplikácia pridaná na plochu. Povolenie upozornení skontrolujte aj v nastaveniach zariadenia.",
+    "Pri starých údajoch skontrolujte čas merania a dostupnosť zdroja. Tlačidlo obnovenia aplikácie pomôže načítať aktuálnu verziu webu, ale nevytvorí nové merania.",
+  ] },
 ];
 
 function NavodPage() {
@@ -413,7 +257,7 @@ function NavodPage() {
           <h1 className="mt-2 text-3xl font-bold tracking-tight sm:text-4xl">Návod na použitie</h1>
           <p className="mt-3 max-w-2xl text-muted-foreground">
             Prehľad všetkého, čo sa dá v Severe Weather Slovakia robiť — od radaru a bleskov cez
-            komunitné hlásenia až po notifikácie na telefón.
+            komunitné hlásenia až po notifikácie na telefón, pre všetkých päť krajín.
           </p>
         </div>
         <ShareButtons
@@ -423,7 +267,7 @@ function NavodPage() {
         />
       </header>
 
-      <nav className="mt-8 rounded-2xl border border-border bg-card/60 p-5">
+      <nav aria-label="Obsah návodu" className="mt-8 border-y border-border py-5">
         <h2 className="text-xs font-semibold uppercase tracking-wider text-muted-foreground">
           Obsah
         </h2>
@@ -472,18 +316,18 @@ function NavodPage() {
             <p className="mt-3 text-sm text-muted-foreground">{s.intro}</p>
 
             {s.image && (
-              <figure className="mt-5 overflow-hidden rounded-2xl border border-border bg-card/60">
+              <figure className="mt-5 overflow-hidden rounded-lg border border-border bg-card/60">
                 <img
                   src={s.image}
-                  alt={`Ukážka sekcie ${s.title} v aplikácii Severe Weather Slovakia`}
+                  alt={`AI ilustrácia témy: ${s.title}; nejde o skutočné merania`}
+                  width={1536}
+                  height={1024}
                   loading="lazy"
-                  className="w-full"
+                  className="h-auto w-full"
                 />
-                {s.imageNote && (
-                  <figcaption className="border-t border-border px-4 py-2 text-xs text-muted-foreground">
-                    {s.imageNote}
-                  </figcaption>
-                )}
+                <figcaption className="border-t border-border px-4 py-2 text-xs text-muted-foreground">
+                  Ilustračný obrázok vytvorený pomocou AI — nejde o aktuálne merania.
+                </figcaption>
               </figure>
             )}
 
@@ -499,12 +343,7 @@ function NavodPage() {
             </ul>
 
             {s.to && (
-              <Link
-                to={s.to}
-                className="mt-5 inline-flex items-center rounded-lg bg-primary px-4 py-2 text-sm font-semibold text-primary-foreground transition-colors hover:bg-primary/90"
-              >
-                {s.linkLabel}
-              </Link>
+              <Button asChild className="mt-5"><Link to={s.to}>{s.linkLabel}</Link></Button>
             )}
           </section>
         ))}
@@ -525,10 +364,10 @@ function NavodPage() {
           </p>
 
           <div className="mt-5 grid gap-4 md:grid-cols-2">
-            <div className="rounded-2xl border border-border bg-card/60 p-5">
+            <div className="border-t border-border pt-5">
               <h3 className="text-sm font-semibold">Neprihlásený návštevník</h3>
               <p className="mt-1 text-xs text-muted-foreground">
-                Úvod obsahuje: flash news → namerané teploty → mapa hlásení → Astronómia dnes.
+                Verejné prehľady sú dostupné bez vytvorenia účtu.
               </p>
               <ul className="mt-3 space-y-2 text-sm text-muted-foreground">
                 {GUEST_FEATURES.map((f) => (
@@ -539,15 +378,14 @@ function NavodPage() {
                 ))}
               </ul>
               <p className="mt-4 text-xs text-muted-foreground">
-                Nevýhody: žiadne push notifikácie, nedá sa poslať hlásenie ani prispieť do diskusie
-                a úvod nie je prispôsobený vašej lokalite.
+                Bez účtu si nenastavíte osobný profil ani neprispejete do diskusie; anonymné hlásenie je dostupné.
               </p>
             </div>
 
-            <div className="rounded-2xl border border-primary/40 bg-primary/5 p-5">
+            <div className="border-t border-primary/40 pt-5">
               <h3 className="text-sm font-semibold">Prihlásený používateľ</h3>
               <p className="mt-1 text-xs text-muted-foreground">
-                Úvod obsahuje navyše: „Moje počasie“ (hore) a blok obľúbených staníc.
+                Navyše získate osobné nastavenia lokality a upozornení.
               </p>
               <ul className="mt-3 space-y-2 text-sm text-muted-foreground">
                 {USER_EXTRAS.map((f) => (
@@ -581,9 +419,9 @@ function NavodPage() {
               Účet, notifikácie a aplikácia v telefóne
             </h2>
           </div>
-          <div className="mt-5 grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
+          <div className="mt-5 grid gap-8 sm:grid-cols-2">
             {ACCOUNT_BLOCKS.map((b) => (
-              <div key={b.title} className="rounded-2xl border border-border bg-card/60 p-5">
+              <div key={b.title} className="border-t border-border pt-5">
                 <div className="flex items-center gap-2">
                   <b.icon className="h-4 w-4 text-primary" />
                   <h3 className="text-sm font-semibold">{b.title}</h3>
@@ -602,7 +440,7 @@ function NavodPage() {
         </section>
       </div>
 
-      <div className="mt-12 rounded-2xl border border-border bg-card/60 p-6 text-sm">
+      <div className="mt-12 rounded-lg border border-border bg-card/60 p-6 text-sm">
         <h2 className="text-base font-semibold">Nenašli ste odpoveď?</h2>
         <p className="mt-2 text-muted-foreground">Napíšte nám a radi pomôžeme.</p>
         <Link
