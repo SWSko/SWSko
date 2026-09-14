@@ -8,7 +8,6 @@ import { DISTRICT_BASE_STYLE } from "@/lib/geo-utils";
 import MapTimeline from "@/components/MapTimeline";
 import CountryMapImageExport from "@/components/CountryMapImageExport";
 import { PL_RADAR_BOUNDS } from "@/lib/pl-districts";
-import { HU_RADAR_BOUNDS } from "@/lib/hu-districts";
 import { useT } from "@/i18n";
 
 type Frame = { file: string; time: string };
