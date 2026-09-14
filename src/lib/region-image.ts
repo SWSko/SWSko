@@ -17,6 +17,8 @@ import { drawDbzScale } from "@/lib/dbz-scale";
 import { SHMU_BOUNDS } from "@/lib/radar-image";
 import { CHMI_RADAR_BOUNDS } from "@/lib/cz-radar-bounds";
 import { INCA_BOUNDS } from "@/lib/at-radar-bounds";
+import { PL_RADAR_BOUNDS } from "@/lib/pl-districts";
+import { OMSZ_BOUNDS } from "@/lib/hu-radar-bounds";
 import { styleForJav } from "@/lib/jav-style";
 import { toKmh, windLevel, WIND_LEVEL_COLOR } from "@/lib/wind-constants";
 import type { Report } from "@/lib/reports.functions";
@@ -39,18 +41,24 @@ const GEO_URLS = [
   "/data/sk-districts.geojson",
   "/data/cz-districts.geojson",
   "/data/at-districts.geojson",
+  "/data/pl-districts.geojson",
+  "/data/hu-districts.geojson",
 ];
 
 const OUTLINE_URLS = [
   "/data/sk-outline.geojson",
   "/data/cz-outline.geojson",
   "/data/at-outline.geojson",
+  "/data/pl-outline.geojson",
+  "/data/hu-outline.geojson",
 ];
 
 const RADARS = [
   { frames: "/api/public/radar/shmu/frames", image: "/api/public/radar/shmu/image?f=", bounds: SHMU_BOUNDS },
   { frames: "/api/public/radar/chmi/frames", image: "/api/public/radar/chmi/image?f=", bounds: CHMI_RADAR_BOUNDS },
   { frames: "/api/public/radar/opera/frames", image: "/api/public/radar/opera/image?b=at&f=", bounds: INCA_BOUNDS },
+  { frames: "/api/public/radar/opera/frames", image: "/api/public/radar/opera/image?b=pl&f=", bounds: PL_RADAR_BOUNDS },
+  { frames: "/api/public/radar/omsz/frames", image: "/api/public/radar/omsz/image?f=", bounds: OMSZ_BOUNDS },
 ];
 
 const LAYER_LABEL: Record<RegionLayer, string> = {
@@ -129,7 +137,7 @@ export async function renderRegionImage(input: RegionImageInput): Promise<Report
   drawHeader(ctx, logo, "Počasie SK a okolie");
   drawTitle(
     ctx,
-    "Slovensko, Česko a Rakúsko",
+    "Slovensko, Česko, Rakúsko, Poľsko a Maďarsko",
     input.layers.length
       ? `${input.layers.map((l) => LAYER_LABEL[l]).join(" · ")} — stav o ${time}`
       : `Stav o ${time}`,
