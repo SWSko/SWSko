@@ -1,6 +1,6 @@
 import { CloudRain, MapPin, Radar, Wind, Zap, type LucideIcon } from "lucide-react";
 import type { TranslationKey } from "@/i18n";
-import type { CountryCode } from "@/lib/countries";
+import { COUNTRIES, countryPath, type CountryCode } from "@/lib/countries";
 
 export type NavItem = { to: string; labelKey: TranslationKey; descKey: TranslationKey };
 export type NavEntry =
