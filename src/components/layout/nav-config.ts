@@ -102,11 +102,11 @@ const DESC: Record<
 > = {
   SK: {
     temps: "nav.temps.desc",
-    radar: "nav.cz.radar.desc",
-    precip: "nav.cz.precip.desc",
-    lightning: "nav.cz.lightning.desc",
-    wind: "nav.cz.wind.desc",
-    reports: "nav.cz.reports.desc",
+    radar: "nav.sk.radar.desc",
+    precip: "nav.sk.precip.desc",
+    lightning: "nav.sk.lightning.desc",
+    wind: "nav.sk.wind.desc",
+    reports: "nav.sk.reports.desc",
     districts: "nav.districts.desc",
   },
   CZ: {
