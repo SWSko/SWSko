@@ -11,8 +11,8 @@ import ThemeToggle from "@/components/ThemeToggle";
 import MobileNav from "./MobileNav";
 import MapBar from "./MapBar";
 import LanguageSwitcher from "./LanguageSwitcher";
+import CountrySwitcher from "./CountrySwitcher";
 import { useT } from "@/i18n";
-import { MAP_PATHS } from "./nav-config";
 
 export default function SiteHeader() {
   const [open, setOpen] = useState(false);
@@ -67,10 +67,11 @@ export default function SiteHeader() {
               alt="Severe Weather Slovakia"
               className="h-12 w-auto shrink-0"
             />
-            <span className="hidden truncate whitespace-nowrap text-sm font-bold tracking-tight sm:inline">
+            <span className="hidden truncate whitespace-nowrap text-sm font-bold tracking-tight md:inline">
               Severe Weather Slovakia
             </span>
           </Link>
+          <CountrySwitcher />
         </div>
 
         <div className="flex shrink-0 items-center justify-end gap-1">
