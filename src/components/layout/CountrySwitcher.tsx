@@ -31,11 +31,11 @@ export default function CountrySwitcher({ onSwitch }: { onSwitch?: () => void } 
     <DropdownMenu>
       <DropdownMenuTrigger
         aria-label={t("common.country")}
-        className="inline-flex h-9 shrink-0 items-center gap-1 rounded-md border border-border px-2 text-sm font-semibold text-muted-foreground outline-none transition-colors hover:text-foreground"
+        className="inline-flex h-9 shrink-0 items-center gap-0.5 rounded-md border border-border px-1.5 text-sm font-semibold text-muted-foreground outline-none transition-colors hover:text-foreground sm:gap-1 sm:px-2"
       >
-        <Globe className="h-4 w-4" />
+        <Globe className="hidden h-4 w-4 sm:block" />
         {current}
-        <ChevronDown className="h-3.5 w-3.5" />
+        <ChevronDown className="h-3.5 w-3.5 shrink-0" />
       </DropdownMenuTrigger>
       <DropdownMenuContent align="start" className="z-[2100] w-48 border-border/60 bg-card/95 backdrop-blur">
         {COUNTRY_LIST.map((c) => (

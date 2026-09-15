@@ -43,8 +43,8 @@ export default function SiteHeader() {
 
   return (
     <header className="sticky top-0 z-[2000] border-b border-border/60 bg-background">
-      <div className="mx-auto flex h-16 w-full max-w-[1600px] items-center justify-between gap-4 px-4 sm:px-6">
-        <div className="flex min-w-0 items-center gap-2">
+      <div className="mx-auto flex h-16 w-full max-w-[1600px] items-center justify-between gap-1 px-2 sm:gap-4 sm:px-6">
+        <div className="flex min-w-0 items-center gap-1 sm:gap-2">
           <button
             type="button"
             aria-label={t("common.menu")}
@@ -59,7 +59,7 @@ export default function SiteHeader() {
             <img
               src={logoAsset.url}
               alt="Severe Weather Slovakia"
-              className="h-12 w-auto shrink-0"
+              className="h-9 w-auto shrink-0 sm:h-12"
             />
             <span className="hidden truncate whitespace-nowrap text-sm font-bold tracking-tight md:inline">
               Severe Weather Slovakia
@@ -122,12 +122,12 @@ export default function SiteHeader() {
             )}
           </div>
 
-          <div className="flex items-center gap-1 sm:hidden">
+          <div className="flex shrink-0 items-center gap-0 sm:hidden">
             <Link
               to="/hladanie"
               search={{ q: "" }}
               aria-label={t("common.search")}
-              className="inline-flex h-9 w-9 items-center justify-center rounded-md text-muted-foreground hover:text-foreground"
+              className="inline-flex h-9 w-8 items-center justify-center rounded-md text-muted-foreground hover:text-foreground"
             >
               <Search className="h-4 w-4" />
             </Link>
