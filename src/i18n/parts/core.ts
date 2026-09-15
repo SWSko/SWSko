@@ -330,6 +330,11 @@ export const de: Partial<Record<keyof typeof sk, string>> = {
   "nav.forecasts.desc": "Aktuelle Vorhersage unserer Autoren",
   "nav.districts": "Vorhersage nach Bezirken",
   "nav.districts.desc": "3 Tage voraus, Modellvergleich",
+  "nav.sk.radar.desc": "SHMÚ-Radarmosaik, 5-Minuten-Schritte",
+  "nav.sk.precip.desc": "Niederschlagssummen der SHMÚ-Stationen",
+  "nav.sk.lightning.desc": "Live-Entladungen über der Slowakei",
+  "nav.sk.wind.desc": "Böen an SHMÚ-Stationen",
+  "nav.sk.reports.desc": "Aktuelle Wettermeldungen aus der Slowakei",
 
   "nav.cz.temps.desc": "CHMI-Stationen, Aktualisierung alle 30 Minuten",
   "nav.cz.radar": "Niederschlagsradar",
