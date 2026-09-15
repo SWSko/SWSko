@@ -1,7 +1,10 @@
 import { Link } from "@tanstack/react-router";
 import { ChevronDown } from "lucide-react";
 import { useState } from "react";
-import { MAP_BAR_LINKS, NAV, isLinkActive } from "./nav-config";
+import { navFor, mapLinksFor, isLinkActive } from "./nav-config";
+import { countryFromPath } from "@/lib/countries";
+import { useHomeCountry } from "@/hooks/useHomeCountry";
+import CountrySwitcher from "./CountrySwitcher";
 import { useT } from "@/i18n";
 
 export default function MobileNav({
@@ -12,8 +15,12 @@ export default function MobileNav({
   pathname: string;
 }) {
   const t = useT();
+  const [homeCountry] = useHomeCountry();
+  const country = pathname === "/" ? homeCountry : countryFromPath(pathname);
+  const nav = navFor(country);
+  const mapLinks = mapLinksFor(country);
   const [openGroup, setOpenGroup] = useState<string | null>(() => {
-    const found = NAV.find(
+    const found = nav.find(
       (e) => e.kind === "group" && e.items.some((i) => pathname.startsWith(i.to)),
     );
     return found && found.kind === "group" ? found.id : null;
@@ -21,12 +28,19 @@ export default function MobileNav({
 
   return (
     <>
+      <div className="mb-2 flex items-center gap-2 px-1">
+        <span className="text-[11px] font-semibold uppercase tracking-wider text-muted-foreground">
+          {t("common.country")}
+        </span>
+        <CountrySwitcher />
+      </div>
+
       <div className="mb-1">
         <p className="px-3 pb-1 text-[11px] font-semibold uppercase tracking-wider text-muted-foreground">
           {t("common.maps")}
         </p>
         <div className="grid grid-cols-2 gap-1">
-          {MAP_BAR_LINKS.map(({ to, labelKey, icon: Icon }) => (
+          {mapLinks.map(({ to, labelKey, icon: Icon }) => (
             <Link
               key={to}
               to={to}
@@ -43,7 +57,7 @@ export default function MobileNav({
         </div>
       </div>
 
-      {NAV.map((entry) =>
+      {nav.map((entry) =>
         entry.kind === "link" ? (
           <Link
             key={entry.to}
