@@ -232,7 +232,8 @@ export function equivalentPath(pathname: string, from: CountryCode, to: CountryC
   const prefix = COUNTRIES[from].prefix;
   const base = prefix && pathname.startsWith(prefix) ? pathname.slice(prefix.length) || "/" : pathname;
   if (SHARED_PATHS.includes(base)) return countryPath(to, base);
-  return countryPath(to, "/");
+  // Krajiny nemajú vlastnú úvodnú stránku — spoločná domovská obrazovka s prepínačom.
+  return "/";
 }
 
 export const linkClass =
