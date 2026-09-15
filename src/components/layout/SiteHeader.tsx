@@ -59,7 +59,7 @@ export default function SiteHeader() {
             <img
               src={logoAsset.url}
               alt="Severe Weather Slovakia"
-              className="h-12 w-auto shrink-0"
+              className="h-9 w-auto shrink-0 sm:h-12"
             />
             <span className="hidden truncate whitespace-nowrap text-sm font-bold tracking-tight md:inline">
               Severe Weather Slovakia
@@ -122,12 +122,12 @@ export default function SiteHeader() {
             )}
           </div>
 
-          <div className="flex items-center gap-1 sm:hidden">
+          <div className="flex shrink-0 items-center gap-0 sm:hidden">
             <Link
               to="/hladanie"
               search={{ q: "" }}
               aria-label={t("common.search")}
-              className="inline-flex h-9 w-9 items-center justify-center rounded-md text-muted-foreground hover:text-foreground"
+              className="inline-flex h-9 w-8 items-center justify-center rounded-md text-muted-foreground hover:text-foreground"
             >
               <Search className="h-4 w-4" />
             </Link>
