@@ -140,7 +140,7 @@ export default function SiteHeader() {
       </div>
 
 
-      {!onMapPage && <MapBar />}
+      {!hideMapBar && <MapBar />}
 
       {open && (
         <>
