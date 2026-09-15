@@ -6,15 +6,19 @@ import {
   DropdownMenuItem,
   DropdownMenuTrigger,
 } from "@/components/ui/dropdown-menu";
-import { NAV, isLinkActive, linkClass } from "./nav-config";
+import { navFor, isLinkActive, linkClass } from "./nav-config";
+import { countryFromPath } from "@/lib/countries";
+import { useHomeCountry } from "@/hooks/useHomeCountry";
 import { useT } from "@/i18n";
 
 export default function DesktopNav({ pathname }: { pathname: string }) {
   const t = useT();
+  const [homeCountry] = useHomeCountry();
+  const nav = navFor(pathname === "/" ? homeCountry : countryFromPath(pathname));
 
   return (
     <>
-      {NAV.map((entry) =>
+      {nav.map((entry) =>
         entry.kind === "link" ? (
           <Link
             key={entry.to}
