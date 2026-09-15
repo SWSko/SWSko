@@ -11,7 +11,6 @@ import StaleDataNotice from "@/components/StaleDataNotice";
 import HomeDayRecords from "@/components/HomeDayRecords";
 
 import HomeTemperatureMap from "@/components/HomeTemperatureMap";
-import HomeCountryTabs from "@/components/home/HomeCountryTabs";
 import { useHomeCountry } from "@/hooks/useHomeCountry";
 import { useT } from "@/i18n";
 import { listActiveFlashNews } from "@/lib/flash-news.functions";
@@ -114,7 +113,7 @@ const HERO: Record<CountryCode, { forecast: string; reports: string }> = {
 
 function Home() {
   const t = useT();
-  const [country, setCountry] = useHomeCountry();
+  const [country] = useHomeCountry();
   const hero = HERO[country];
 
   return (
