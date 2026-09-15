@@ -25,6 +25,10 @@ export const sk = {
   "map.reports": "Hlásenia",
 
   "nav.home": "Domov",
+  "nav.weather": "Počasie",
+  "nav.maps": "Mapy",
+  "nav.europe": "Európa",
+  "common.country": "Krajina",
   "nav.skAround": "Počasie SK a okolie",
   "nav.skAround.short": "SK a okolie",
   "nav.weatherSK": "Počasie SK",
@@ -163,6 +167,10 @@ export const en: Partial<Record<keyof typeof sk, string>> = {
   "map.reports": "Reports",
 
   "nav.home": "Home",
+  "nav.weather": "Weather",
+  "nav.maps": "Maps",
+  "nav.europe": "Europe",
+  "common.country": "Country",
   "nav.skAround": "Slovakia & neighbours",
   "nav.skAround.short": "SK & around",
   "nav.weatherSK": "Weather SK",
@@ -301,6 +309,10 @@ export const de: Partial<Record<keyof typeof sk, string>> = {
   "map.reports": "Meldungen",
 
   "nav.home": "Startseite",
+  "nav.weather": "Wetter",
+  "nav.maps": "Karten",
+  "nav.europe": "Europa",
+  "common.country": "Land",
   "nav.skAround": "Slowakei & Umgebung",
   "nav.skAround.short": "SK & Umgebung",
   "nav.weatherSK": "Wetter SK",
