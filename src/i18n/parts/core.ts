@@ -46,6 +46,11 @@ export const sk = {
   "nav.forecasts.desc": "Aktuálna predpoveď od našich autorov",
   "nav.districts": "Predpoveď podľa okresov",
   "nav.districts.desc": "3 dni dopredu, porovnanie modelov",
+  "nav.sk.radar.desc": "Radarová mozaika SHMÚ, krok 5 minút",
+  "nav.sk.precip.desc": "Úhrny zrážok zo staníc SHMÚ",
+  "nav.sk.lightning.desc": "Živé výboje nad Slovenskom",
+  "nav.sk.wind.desc": "Nárazy vetra na staniciach SHMÚ",
+  "nav.sk.reports.desc": "Aktuálne hlásenia počasia zo Slovenska",
 
   "nav.cz.temps.desc": "Stanice ČHMÚ, obnova každých 30 minút",
   "nav.cz.radar": "Radar zrážok",
