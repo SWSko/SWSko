@@ -21,14 +21,8 @@ export default function SiteHeader() {
   const router = useRouter();
   const { isStaff } = useIsStaff();
   const pathname = useRouterState({ select: (s) => s.location.pathname });
-  const onMapPage =
-    MAP_PATHS.some((p) => pathname === p || pathname.startsWith(`${p}/`)) ||
-    pathname.startsWith("/cz") ||
-    pathname.startsWith("/at") ||
-    pathname.startsWith("/pl") ||
-    pathname.startsWith("/hu") ||
-    pathname.startsWith("/sk-a-okolie") ||
-    pathname.startsWith("/radar-europa");
+  // Pás máp je viditeľný všade okrem widgetu — mapy sú vždy na jeden klik.
+  const hideMapBar = pathname.startsWith("/widget");
 
 
   useEffect(() => {
