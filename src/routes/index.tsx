@@ -131,7 +131,7 @@ function Home() {
           <p className="max-w-xl text-xs text-muted-foreground sm:text-sm">
             {t("home.subtitle")}
           </p>
-          <HomeCountryTabs value={country} onChange={setCountry} />
+          
           <div className="flex flex-wrap justify-center gap-2 pt-1">
             <Link
               to={hero.forecast}
