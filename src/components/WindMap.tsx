@@ -8,6 +8,7 @@ import { useQuery } from "@tanstack/react-query";
 import { useServerFn } from "@tanstack/react-start";
 import { Wind } from "lucide-react";
 import { listRecentGusts, type WindGust } from "@/lib/wind.functions";
+import { listLiveGusts, type LiveGust } from "@/lib/wind-live.functions";
 import { WIND_LEVELS, WIND_LEVEL_COLOR, toKmh, windLevel } from "@/lib/wind-constants";
 import WindImageExport from "@/components/WindImageExport";
 import { useIsMobile } from "@/hooks/use-mobile";
@@ -41,6 +42,7 @@ export default function WindMap() {
   const [geo, setGeo] = useState<FeatureCollection | null>(null);
   const isMobile = useIsMobile();
   const fetchGusts = useServerFn(listRecentGusts);
+  const fetchLive = useServerFn(listLiveGusts);
 
   useEffect(() => {
     let alive = true;
@@ -63,8 +65,17 @@ export default function WindMap() {
     refetchOnWindowFocus: false,
   });
 
+  const { data: liveData } = useQuery({
+    queryKey: ["wind-gusts-live"],
+    queryFn: () => fetchLive(),
+    refetchInterval: 2 * 60_000,
+    staleTime: 60_000,
+    refetchOnWindowFocus: false,
+  });
+
   const gusts: WindGust[] = useMemo(() => data ?? [], [data]);
-  const top = useMemo(() => [...gusts].sort((a, b) => b.gust - a.gust).slice(0, 10), [gusts]);
+  const live: LiveGust[] = useMemo(() => liveData ?? [], [liveData]);
+  const top = useMemo(() => [...live].sort((a, b) => b.gust - a.gust).slice(0, 10), [live]);
   const strongest = top[0];
 
   return (
@@ -99,16 +110,23 @@ export default function WindMap() {
               data={geo}
               style={() => ({ ...DISTRICT_BASE_STYLE })}
             />
-            {gusts.map((g) => {
+            {live.map((g) => {
               const level = windLevel(g.gust);
-              if (level === "none") return null;
-              const color = WIND_LEVEL_COLOR[level];
+              const strong = level !== "none";
+              const color = strong
+                ? WIND_LEVEL_COLOR[level as "report" | "warning" | "danger"]
+                : "var(--muted-foreground)";
               return (
                 <CircleMarker
-                  key={g.id}
+                  key={g.stationId}
                   center={[g.lat, g.lon]}
-                  radius={radiusFor(g.gust, !!isMobile)}
-                  pathOptions={{ color, weight: 2, fillColor: color, fillOpacity: 0.35 }}
+                  radius={strong ? radiusFor(g.gust, !!isMobile) : isMobile ? 2 : 3}
+                  pathOptions={{
+                    color,
+                    weight: strong ? 2 : 1,
+                    fillColor: color,
+                    fillOpacity: strong ? 0.35 : 0.5,
+                  }}
                 >
                   <Tooltip direction="top">
                     <span className="text-xs font-medium">
@@ -147,7 +165,7 @@ export default function WindMap() {
         <div className="mb-3 flex items-center gap-2">
           <Wind className="h-4 w-4 text-primary" />
           <h2 className="text-sm font-semibold uppercase tracking-wider text-muted-foreground">
-            {t("map.wind.strongestLastHour")}
+            {t("map.wind.strongestLast10")}
           </h2>
         </div>
         {top.length === 0 ? (
@@ -157,12 +175,12 @@ export default function WindMap() {
         ) : (
           <ul className="divide-y divide-border/60">
             {top.map((g) => (
-              <li key={g.id} className="flex items-center justify-between gap-3 py-2 text-sm">
+              <li
+                key={g.stationId}
+                className="flex items-center justify-between gap-3 py-2 text-sm"
+              >
                 <span className="min-w-0 truncate">
                   {g.name}
-                  {g.okres ? (
-                    <span className="text-muted-foreground"> · {t("map.precip.district").toLowerCase()} {g.okres}</span>
-                  ) : null}
                   <span className="text-muted-foreground"> · {formatTime(g.measuredAt)}</span>
                 </span>
                 <span
