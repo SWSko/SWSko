@@ -165,7 +165,7 @@ export default function WindMap() {
         <div className="mb-3 flex items-center gap-2">
           <Wind className="h-4 w-4 text-primary" />
           <h2 className="text-sm font-semibold uppercase tracking-wider text-muted-foreground">
-            {t("map.wind.strongestLastHour")}
+            {t("map.wind.strongestLast10")}
           </h2>
         </div>
         {top.length === 0 ? (
