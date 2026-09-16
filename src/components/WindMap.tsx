@@ -42,6 +42,7 @@ export default function WindMap() {
   const [geo, setGeo] = useState<FeatureCollection | null>(null);
   const isMobile = useIsMobile();
   const fetchGusts = useServerFn(listRecentGusts);
+  const fetchLive = useServerFn(listLiveGusts);
 
   useEffect(() => {
     let alive = true;
