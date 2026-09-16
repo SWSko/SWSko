@@ -117,6 +117,13 @@ export default function WindMap() {
   const top = useMemo(() => [...live].sort((a, b) => b.gust - a.gust).slice(0, 10), [live]);
   const strongest = top[0];
 
+  const shown = useMemo(() => {
+    const z = Math.floor(zoom);
+    const limit = z <= 7 ? 25 : z === 8 ? 45 : z === 9 ? 80 : z === 10 ? 140 : Infinity;
+    if (!Number.isFinite(limit)) return live;
+    return thinGusts(live, limit as number);
+  }, [live, zoom]);
+
   return (
     <div className="space-y-4">
       <div>
