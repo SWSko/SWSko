@@ -63,8 +63,17 @@ export default function WindMap() {
     refetchOnWindowFocus: false,
   });
 
+  const { data: liveData } = useQuery({
+    queryKey: ["wind-gusts-live"],
+    queryFn: () => fetchLive(),
+    refetchInterval: 2 * 60_000,
+    staleTime: 60_000,
+    refetchOnWindowFocus: false,
+  });
+
   const gusts: WindGust[] = useMemo(() => data ?? [], [data]);
-  const top = useMemo(() => [...gusts].sort((a, b) => b.gust - a.gust).slice(0, 10), [gusts]);
+  const live: LiveGust[] = useMemo(() => liveData ?? [], [liveData]);
+  const top = useMemo(() => [...live].sort((a, b) => b.gust - a.gust).slice(0, 10), [live]);
   const strongest = top[0];
 
   return (
