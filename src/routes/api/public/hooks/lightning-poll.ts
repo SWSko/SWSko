@@ -11,7 +11,8 @@ import {
 // Širšia oblasť ako samotné Slovensko — blesky z prihraničia (napr. okolie Viedne)
 // potrebujeme pre sekciu „Tu a teraz“. Na mape SR sa aj tak kreslia len tie doma.
 // Zahŕňa aj Česko — z rovnakého behu vieme vyhodnotiť búrky pre obe krajiny.
-const BBOX = { minLat: 46.4, maxLat: 51.3, minLon: 11.8, maxLon: 24.5 };
+// Rozsah pokrýva všetkých päť krajín webu (SK, CZ, AT, PL, HU) aj prihraničie.
+const BBOX = { minLat: 45.3, maxLat: 55.4, minLon: 9.0, maxLon: 24.8 };
 /** how long a single poll listens on the Blitzortung stream */
 const LISTEN_MS = 25_000;
 
