@@ -79,6 +79,7 @@ function formatTime(iso: string): string {
 export default function WindMap() {
   const t = useT();
   const [geo, setGeo] = useState<FeatureCollection | null>(null);
+  const [zoom, setZoom] = useState(7);
   const isMobile = useIsMobile();
   const fetchGusts = useServerFn(listRecentGusts);
   const fetchLive = useServerFn(listLiveGusts);
