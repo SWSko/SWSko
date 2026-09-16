@@ -175,12 +175,12 @@ export default function WindMap() {
         ) : (
           <ul className="divide-y divide-border/60">
             {top.map((g) => (
-              <li key={g.id} className="flex items-center justify-between gap-3 py-2 text-sm">
+              <li
+                key={g.stationId}
+                className="flex items-center justify-between gap-3 py-2 text-sm"
+              >
                 <span className="min-w-0 truncate">
                   {g.name}
-                  {g.okres ? (
-                    <span className="text-muted-foreground"> · {t("map.precip.district").toLowerCase()} {g.okres}</span>
-                  ) : null}
                   <span className="text-muted-foreground"> · {formatTime(g.measuredAt)}</span>
                 </span>
                 <span
