@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useState } from "react";
+import { useCallback, useEffect, useState, useSyncExternalStore } from "react";
 import { isCountryCode, type CountryCode } from "@/lib/countries";
 
 const KEY = "sws.home.country";
