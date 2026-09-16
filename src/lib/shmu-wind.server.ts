@@ -40,12 +40,70 @@ function skDayFolder(offsetDays = 0): string {
     .replaceAll("-", "");
 }
 
-async function latestFile(folder: string): Promise<string | null> {
+async function listFiles(folder: string): Promise<string[]> {
   const res = await shmuFetch(`/${folder}/`);
-  if (!res) return null;
-  const html = await res.text();
-  const files = [...html.matchAll(/href="(aws1min[^"]+\.json)"/g)].map((m) => m[1]!);
+  if (!res) return [];
+  return [...(await res.text()).matchAll(/href="(aws1min[^"]+\.json)"/g)].map((m) => m[1]!);
+}
+
+async function latestFile(folder: string): Promise<string | null> {
+  const files = await listFiles(folder);
   return files.length ? files[files.length - 1]! : null;
+}
+
+type MinuteRow = { ind_kli?: number; minuta?: string; vie_max_rych?: number | null };
+
+/**
+ * Najsilnejší náraz vetra každej stanice za posledných `minutes` minút —
+ * vrátane slabých hodnôt, aby sa dala vykresliť aktuálna situácia na mape.
+ */
+export async function fetchGustsWindow(minutes = 10): Promise<GustReading[]> {
+  const folders = [...new Set([skDayFolder(0), skDayFolder(-1)])];
+  const paths: string[] = [];
+  for (const folder of folders) {
+    const files = await listFiles(folder);
+    for (const f of files.slice(-3)) paths.push(`/${folder}/${f}`);
+  }
+  if (!paths.length) return [];
+
+  const cutoff = Date.now() - minutes * 60_000;
+  const best = new Map<number, { at: number; iso: string; gust: number }>();
+  for (const p of paths.slice(-4)) {
+    const res = await shmuFetch(p);
+    if (!res) continue;
+    let payload: { data?: MinuteRow[] };
+    try {
+      payload = (await res.json()) as { data?: MinuteRow[] };
+    } catch {
+      continue;
+    }
+    for (const r of payload.data ?? []) {
+      if (typeof r.ind_kli !== "number" || typeof r.vie_max_rych !== "number" || !r.minuta) continue;
+      if (!Number.isFinite(r.vie_max_rych)) continue;
+      // SHMÚ uvádza čas v SEČ (UTC+1) po celý rok
+      const at = new Date(`${r.minuta}+01:00`).getTime();
+      if (!Number.isFinite(at) || at < cutoff) continue;
+      const prev = best.get(r.ind_kli);
+      if (!prev || prev.gust < r.vie_max_rych) {
+        best.set(r.ind_kli, { at, iso: new Date(at).toISOString(), gust: r.vie_max_rych });
+      }
+    }
+  }
+
+  const out: GustReading[] = [];
+  for (const [ind, v] of best) {
+    const station = SHMU_STATION_MAP[ind];
+    if (!station) continue;
+    out.push({
+      stationId: ind,
+      name: station.name,
+      lat: station.lat,
+      lon: station.lon,
+      gust: v.gust,
+      measuredAt: v.iso,
+    });
+  }
+  return out;
 }
 
 export async function fetchLatestGusts(): Promise<GustReading[]> {
