@@ -24,10 +24,49 @@ function FitToBounds({ data }: { data: FeatureCollection }) {
   return null;
 }
 
-function radiusFor(gustMs: number, isMobile: boolean): number {
-  const base = isMobile ? 3 : 6;
-  const max = isMobile ? 7 : 13;
-  return base + Math.min(max, (gustMs - WIND_LEVELS.report + 2) * 0.55);
+function ZoomListener({ onZoom }: { onZoom: (z: number) => void }) {
+  useMapEvent("zoomend", (e) => onZoom(Math.floor(e.target.getZoom())));
+  return null;
+}
+
+/** Farba čísla podľa sily nárazu. */
+function labelColor(gustMs: number): string {
+  const level = windLevel(gustMs);
+  return level === "none"
+    ? "var(--foreground)"
+    : WIND_LEVEL_COLOR[level as "report" | "warning" | "danger"];
+}
+
+/**
+ * Preriedi stanice tak, aby bolo pokryté celé územie (farthest-point sampling).
+ * Silné nárazy sú vždy zobrazené, zvyšok sa dopĺňa podľa priblíženia.
+ */
+function thinGusts(list: LiveGust[], limit: number): LiveGust[] {
+  if (list.length <= limit) return list;
+  const dist2 = (a: LiveGust, b: LiveGust) => {
+    const dx = (a.lon - b.lon) * 0.67;
+    const dy = a.lat - b.lat;
+    return dx * dx + dy * dy;
+  };
+  const must = list.filter((g) => windLevel(g.gust) !== "none");
+  const rest = list
+    .filter((g) => windLevel(g.gust) === "none")
+    .sort((a, b) => a.lon - b.lon);
+  const picked: LiveGust[] = must.length ? [...must] : [rest.shift()!];
+  while (picked.length < limit && rest.length) {
+    let bestIdx = 0;
+    let bestDist = -1;
+    rest.forEach((cand, i) => {
+      let nearest = Infinity;
+      for (const p of picked) nearest = Math.min(nearest, dist2(cand, p));
+      if (nearest > bestDist) {
+        bestDist = nearest;
+        bestIdx = i;
+      }
+    });
+    picked.push(rest.splice(bestIdx, 1)[0]!);
+  }
+  return picked;
 }
 
 /** Čas merania v miestnom čase, napr. „21:35“. */
