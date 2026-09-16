@@ -8,6 +8,7 @@ import { useQuery } from "@tanstack/react-query";
 import { useServerFn } from "@tanstack/react-start";
 import { Wind } from "lucide-react";
 import { listRecentGusts, type WindGust } from "@/lib/wind.functions";
+import { listLiveGusts, type LiveGust } from "@/lib/wind-live.functions";
 import { WIND_LEVELS, WIND_LEVEL_COLOR, toKmh, windLevel } from "@/lib/wind-constants";
 import WindImageExport from "@/components/WindImageExport";
 import { useIsMobile } from "@/hooks/use-mobile";
