@@ -1,5 +1,5 @@
 import { useEffect, useMemo, useState } from "react";
-import { MapContainer, GeoJSON, CircleMarker, Tooltip, useMap } from "react-leaflet";
+import { MapContainer, GeoJSON, Marker, Popup, useMap, useMapEvent } from "react-leaflet";
 import L from "leaflet";
 import "leaflet/dist/leaflet.css";
 import { DISTRICT_BASE_STYLE } from "@/lib/geo-utils";
@@ -24,10 +24,49 @@ function FitToBounds({ data }: { data: FeatureCollection }) {
   return null;
 }
 
-function radiusFor(gustMs: number, isMobile: boolean): number {
-  const base = isMobile ? 3 : 6;
-  const max = isMobile ? 7 : 13;
-  return base + Math.min(max, (gustMs - WIND_LEVELS.report + 2) * 0.55);
+function ZoomListener({ onZoom }: { onZoom: (z: number) => void }) {
+  useMapEvent("zoomend", (e) => onZoom(Math.floor(e.target.getZoom())));
+  return null;
+}
+
+/** Farba čísla podľa sily nárazu. */
+function labelColor(gustMs: number): string {
+  const level = windLevel(gustMs);
+  return level === "none"
+    ? "var(--foreground)"
+    : WIND_LEVEL_COLOR[level as "report" | "warning" | "danger"];
+}
+
+/**
+ * Preriedi stanice tak, aby bolo pokryté celé územie (farthest-point sampling).
+ * Silné nárazy sú vždy zobrazené, zvyšok sa dopĺňa podľa priblíženia.
+ */
+function thinGusts(list: LiveGust[], limit: number): LiveGust[] {
+  if (list.length <= limit) return list;
+  const dist2 = (a: LiveGust, b: LiveGust) => {
+    const dx = (a.lon - b.lon) * 0.67;
+    const dy = a.lat - b.lat;
+    return dx * dx + dy * dy;
+  };
+  const must = list.filter((g) => windLevel(g.gust) !== "none");
+  const rest = list
+    .filter((g) => windLevel(g.gust) === "none")
+    .sort((a, b) => a.lon - b.lon);
+  const picked: LiveGust[] = must.length ? [...must] : [rest.shift()!];
+  while (picked.length < limit && rest.length) {
+    let bestIdx = 0;
+    let bestDist = -1;
+    rest.forEach((cand, i) => {
+      let nearest = Infinity;
+      for (const p of picked) nearest = Math.min(nearest, dist2(cand, p));
+      if (nearest > bestDist) {
+        bestDist = nearest;
+        bestIdx = i;
+      }
+    });
+    picked.push(rest.splice(bestIdx, 1)[0]!);
+  }
+  return picked;
 }
 
 /** Čas merania v miestnom čase, napr. „21:35“. */
@@ -40,6 +79,7 @@ function formatTime(iso: string): string {
 export default function WindMap() {
   const t = useT();
   const [geo, setGeo] = useState<FeatureCollection | null>(null);
+  const [zoom, setZoom] = useState(7);
   const isMobile = useIsMobile();
   const fetchGusts = useServerFn(listRecentGusts);
   const fetchLive = useServerFn(listLiveGusts);
@@ -78,6 +118,13 @@ export default function WindMap() {
   const top = useMemo(() => [...live].sort((a, b) => b.gust - a.gust).slice(0, 10), [live]);
   const strongest = top[0];
 
+  const shown = useMemo(() => {
+    const z = Math.floor(zoom);
+    const limit = z <= 7 ? 25 : z === 8 ? 45 : z === 9 ? 80 : z === 10 ? 140 : Infinity;
+    if (!Number.isFinite(limit)) return live;
+    return thinGusts(live, limit as number);
+  }, [live, zoom]);
+
   return (
     <div className="space-y-4">
       <div>
@@ -94,46 +141,45 @@ export default function WindMap() {
           <MapContainer
             center={[48.7, 19.5]}
             zoom={7}
-            zoomControl={false}
+            zoomControl
             attributionControl={false}
-            dragging={false}
-            scrollWheelZoom={false}
-            doubleClickZoom={false}
-            touchZoom={false}
-            boxZoom={false}
-            keyboard={false}
-            zoomSnap={0.1}
+            dragging
+            scrollWheelZoom
+            doubleClickZoom
+            touchZoom
+            maxZoom={12}
             style={{ height: "100%", width: "100%", background: "var(--map-surface)" }}
           >
             <FitToBounds data={geo} />
+            <ZoomListener onZoom={setZoom} />
             <GeoJSON
               data={geo}
               style={() => ({ ...DISTRICT_BASE_STYLE })}
             />
-            {live.map((g) => {
-              const level = windLevel(g.gust);
-              const strong = level !== "none";
-              const color = strong
-                ? WIND_LEVEL_COLOR[level as "report" | "warning" | "danger"]
-                : "var(--muted-foreground)";
+            {shown.map((g) => {
+              const color = labelColor(g.gust);
+              const strong = windLevel(g.gust) !== "none";
               return (
-                <CircleMarker
+                <Marker
                   key={g.stationId}
-                  center={[g.lat, g.lon]}
-                  radius={strong ? radiusFor(g.gust, !!isMobile) : isMobile ? 2 : 3}
-                  pathOptions={{
-                    color,
-                    weight: strong ? 2 : 1,
-                    fillColor: color,
-                    fillOpacity: strong ? 0.35 : 0.5,
-                  }}
+                  position={[g.lat, g.lon]}
+                  icon={L.divIcon({
+                    className: "sws-temp-label",
+                    html: `<span style="color:${color};font-weight:${strong ? 800 : 600}">${toKmh(g.gust)}</span>`,
+                    iconSize: [isMobile ? 32 : 38, 20],
+                    iconAnchor: [isMobile ? 16 : 19, 10],
+                  })}
                 >
-                  <Tooltip direction="top">
-                    <span className="text-xs font-medium">
-                      {g.name}: {toKmh(g.gust)} km/h · {formatTime(g.measuredAt)}
-                    </span>
-                  </Tooltip>
-                </CircleMarker>
+                  <Popup className="sws-temp-popup">
+                    <div className="text-center">
+                      <strong className="block text-sm">{g.name}</strong>
+                      <span className="text-lg font-extrabold" style={{ color }}>
+                        {toKmh(g.gust)} km/h
+                      </span>
+                      <span className="mt-0.5 block text-xs">{formatTime(g.measuredAt)}</span>
+                    </div>
+                  </Popup>
+                </Marker>
               );
             })}
           </MapContainer>

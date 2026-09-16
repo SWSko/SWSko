@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useState } from "react";
+import { useCallback, useEffect, useState, useSyncExternalStore } from "react";
 import { isCountryCode, type CountryCode } from "@/lib/countries";
 
 const KEY = "sws.home.country";
@@ -18,7 +18,16 @@ function broadcast(c: CountryCode) {
 
 /** Zvolená krajina úvodnej obrazovky (uložená v prehliadači, predvolene SK). */
 export function useHomeCountry(): [CountryCode, (c: CountryCode) => void] {
-  const [country, setCountry] = useState<CountryCode>(current);
+  const [, setCountry] = useState<CountryCode>(current);
+  // počas hydratácie vždy "SK", aby sa server a prehliadač zhodli
+  const country = useSyncExternalStore(
+    (cb) => {
+      listeners.add(cb as (c: CountryCode) => void);
+      return () => listeners.delete(cb as (c: CountryCode) => void);
+    },
+    () => current,
+    () => "SK" as CountryCode,
+  );
 
   useEffect(() => {
     listeners.add(setCountry);
