@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState } from "react";
-import { ingestStrikes, listRecentStrikes } from "@/lib/lightning.functions";
+import { ingestStrikes, listRecentStrikes, listStrikesInBox } from "@/lib/lightning.functions";
 
 export type Strike = { id: string; lat: number; lon: number; time: number; okres?: string | null };
 
@@ -56,11 +56,30 @@ export function useLightning(
   const boxRef = useRef(bbox);
   boxRef.current = bbox;
 
-  // history from the server so a page refresh does not start from an empty map
+  // history from the server so a page refresh does not start from an empty map;
+  // krajiny mimo SR nemajú vlastný zápis, čítajú výboje podľa rámca oblasti
+  const [historyTick, setHistoryTick] = useState(0);
   useEffect(() => {
-    if (!enabled || !persist) return;
+    if (!enabled) return;
+    const timer = window.setInterval(() => setHistoryTick((v) => v + 1), 60_000);
+    return () => window.clearInterval(timer);
+  }, [enabled]);
+
+  useEffect(() => {
+    if (!enabled) return;
     let cancelled = false;
-    listRecentStrikes()
+    const box = boxRef.current;
+    const load = persist
+      ? listRecentStrikes()
+      : listStrikesInBox({
+          data: {
+            minLat: box.minLat,
+            maxLat: box.maxLat,
+            minLon: box.minLon,
+            maxLon: box.maxLon,
+          },
+        });
+    load
       .then((rows) => {
         if (cancelled) return;
         setStrikes((prev) => {
