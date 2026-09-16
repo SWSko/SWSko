@@ -110,16 +110,23 @@ export default function WindMap() {
               data={geo}
               style={() => ({ ...DISTRICT_BASE_STYLE })}
             />
-            {gusts.map((g) => {
+            {live.map((g) => {
               const level = windLevel(g.gust);
-              if (level === "none") return null;
-              const color = WIND_LEVEL_COLOR[level];
+              const strong = level !== "none";
+              const color = strong
+                ? WIND_LEVEL_COLOR[level as "report" | "warning" | "danger"]
+                : "var(--muted-foreground)";
               return (
                 <CircleMarker
-                  key={g.id}
+                  key={g.stationId}
                   center={[g.lat, g.lon]}
-                  radius={radiusFor(g.gust, !!isMobile)}
-                  pathOptions={{ color, weight: 2, fillColor: color, fillOpacity: 0.35 }}
+                  radius={strong ? radiusFor(g.gust, !!isMobile) : isMobile ? 2 : 3}
+                  pathOptions={{
+                    color,
+                    weight: strong ? 2 : 1,
+                    fillColor: color,
+                    fillOpacity: strong ? 0.35 : 0.5,
+                  }}
                 >
                   <Tooltip direction="top">
                     <span className="text-xs font-medium">
