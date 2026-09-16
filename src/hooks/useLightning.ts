@@ -83,12 +83,16 @@ export function useLightning(
       .then((rows) => {
         if (cancelled) return;
         setStrikes((prev) => {
+          const cutoff = Date.now() - STRIKE_TTL_MS;
           const merged = new Map<string, Strike>();
           for (const r of rows) {
+            if (r.time < cutoff) continue;
             if (acceptRef.current && !acceptRef.current(r.lat, r.lon)) continue;
             merged.set(strikeKey(r.time, r.lat, r.lon), r as Strike);
           }
-          for (const s of prev) merged.set(strikeKey(s.time, s.lat, s.lon), s);
+          for (const s of prev) {
+            if (s.time >= cutoff) merged.set(strikeKey(s.time, s.lat, s.lon), s);
+          }
           return [...merged.values()].sort((a, b) => a.time - b.time);
         });
       })
@@ -96,7 +100,7 @@ export function useLightning(
     return () => {
       cancelled = true;
     };
-  }, [enabled, persist]);
+  }, [enabled, persist, historyTick]);
 
   // batched upload of live strikes
   useEffect(() => {
