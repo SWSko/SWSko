@@ -69,8 +69,19 @@ async function fetchGusts(): Promise<Map<string, number>> {
 
 /** Aktuálne merania poľských staníc (IMGW). */
 export async function fetchImgwReadings(): Promise<StationReading[]> {
-  const res = await fetch(SYNOP, { signal: AbortSignal.timeout(25_000) });
-  if (!res.ok) throw new Error(`IMGW: HTTP ${res.status}`);
+  // IMGW občas vráti 5xx – skúsime to ešte dvakrát s krátkou pauzou
+  let res: Response | null = null;
+  for (let attempt = 0; attempt < 3; attempt++) {
+    if (attempt) await new Promise((r) => setTimeout(r, 3000));
+    try {
+      res = await fetch(SYNOP, { signal: AbortSignal.timeout(25_000) });
+    } catch {
+      res = null;
+      continue;
+    }
+    if (res.ok) break;
+  }
+  if (!res || !res.ok) throw new Error(`IMGW: HTTP ${res?.status ?? "timeout"}`);
   const rows = (await res.json()) as SynopRow[];
   const gusts = await fetchGusts();
 
