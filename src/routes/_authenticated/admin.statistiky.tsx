@@ -2,7 +2,7 @@ import { createFileRoute, Link } from "@tanstack/react-router";
 import { useState } from "react";
 import { useQuery } from "@tanstack/react-query";
 import { useServerFn } from "@tanstack/react-start";
-import { ArrowLeftIcon, BarChart3Icon, EyeIcon, Loader2Icon } from "lucide-react";
+import { ArrowLeftIcon, BarChart3Icon, EyeIcon, Loader2Icon, UsersIcon } from "lucide-react";
 import {
   getContentStats,
   getJobRuns,
@@ -270,6 +270,96 @@ function JobRunsPanel() {
             </li>
           ))}
         </ul>
+      )}
+    </section>
+  );
+}
+
+function formatDay(iso: string): string {
+  const d = new Date(`${iso}T12:00:00`);
+  return d.toLocaleDateString("sk-SK", { day: "numeric", month: "numeric" });
+}
+
+/** Unikátne denné návštevy webu. */
+function VisitsPanel() {
+  const fetchVisits = useServerFn(getVisitStats);
+  const { data, isLoading, error } = useQuery({
+    queryKey: ["visit-stats"],
+    queryFn: () => fetchVisits(),
+    staleTime: 60_000,
+  });
+
+  const max = Math.max(1, ...(data?.days.map((d) => d.visitors) ?? [1]));
+
+  return (
+    <section className="mt-12">
+      <div className="flex items-start gap-3">
+        <span className="inline-flex h-10 w-10 items-center justify-center rounded-xl bg-primary/15 text-primary">
+          <UsersIcon className="h-5 w-5" />
+        </span>
+        <div>
+          <h2 className="text-lg font-semibold">Unikátne denné návštevy</h2>
+          <p className="mt-1 text-sm text-muted-foreground">
+            Koľko rôznych ľudí denne otvorí web. Jeden návštevník sa za deň počíta raz.
+          </p>
+        </div>
+      </div>
+
+      {isLoading && (
+        <div className="mt-6 flex justify-center">
+          <Loader2Icon className="h-5 w-5 animate-spin text-muted-foreground" />
+        </div>
+      )}
+      {error && (
+        <p className="mt-4 rounded-xl border border-destructive/40 bg-destructive/10 p-4 text-sm">
+          Návštevnosť sa nepodarilo načítať.
+        </p>
+      )}
+
+      {data && (
+        <>
+          <div className="mt-5 grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
+            {[
+              { label: "Dnes", value: data.today },
+              { label: "Včera", value: data.yesterday },
+              { label: "Posledných 7 dní", value: data.last7 },
+              { label: "Priemer za deň (30 dní)", value: data.avg30 },
+            ].map((c) => (
+              <div key={c.label} className="rounded-xl border border-border/60 bg-card/50 p-5">
+                <div className="text-xs uppercase tracking-widest text-muted-foreground">
+                  {c.label}
+                </div>
+                <div className="mt-2 text-3xl font-bold">{c.value}</div>
+              </div>
+            ))}
+          </div>
+
+          {data.days.length === 0 ? (
+            <p className="mt-4 rounded-xl border border-border bg-card/40 p-4 text-sm text-muted-foreground">
+              Meranie návštevnosti sa práve spustilo — prvé čísla uvidíš už dnes.
+            </p>
+          ) : (
+            <div className="mt-6 overflow-x-auto rounded-xl border border-border/60 bg-card/40 p-4">
+              <div className="flex h-40 min-w-full items-end gap-1">
+                {data.days.map((d) => (
+                  <div key={d.day} className="flex flex-1 flex-col items-center gap-1">
+                    <div
+                      className="w-full min-w-[6px] rounded-t bg-primary/70"
+                      style={{ height: `${Math.max(2, (d.visitors / max) * 100)}%` }}
+                      title={`${formatDay(d.day)}: ${d.visitors}`}
+                    />
+                    <span className="hidden text-[10px] text-muted-foreground sm:block">
+                      {formatDay(d.day)}
+                    </span>
+                  </div>
+                ))}
+              </div>
+              <p className="mt-3 text-xs text-muted-foreground">
+                Posledných {data.days.length} dní · najviac za deň: {max}
+              </p>
+            </div>
+          )}
+        </>
       )}
     </section>
   );
