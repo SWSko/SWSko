@@ -122,6 +122,52 @@ export const getContentStats = createServerFn({ method: "GET" })
     };
   });
 
+export type VisitDay = { day: string; visitors: number };
+
+export type VisitStats = {
+  days: VisitDay[];
+  today: number;
+  yesterday: number;
+  last7: number;
+  last30: number;
+  avg30: number;
+};
+
+/** Unikátne denné návštevy webu (len pre adminov/moderátorov). */
+export const getVisitStats = createServerFn({ method: "GET" })
+  .middleware([requireSupabaseAuth])
+  .handler(async ({ context }): Promise<VisitStats> => {
+    const { data, error } = await context.supabase.rpc("daily_visit_stats", { _days: 90 });
+    if (error) throw error;
+
+    const days: VisitDay[] = (data ?? []).map((r) => ({
+      day: String(r.day),
+      visitors: Number(r.visitors ?? 0),
+    }));
+
+    const byDay = new Map(days.map((d) => [d.day, d.visitors]));
+    const key = (offset: number) =>
+      new Date(Date.now() - offset * 86_400_000).toLocaleDateString("sv-SE", {
+        timeZone: "Europe/Bratislava",
+      });
+
+    const sumLast = (n: number) => {
+      let s = 0;
+      for (let i = 0; i < n; i++) s += byDay.get(key(i)) ?? 0;
+      return s;
+    };
+
+    const last30 = sumLast(30);
+    return {
+      days: days.slice(-30),
+      today: byDay.get(key(0)) ?? 0,
+      yesterday: byDay.get(key(1)) ?? 0,
+      last7: sumLast(7),
+      last30,
+      avg30: Math.round(last30 / 30),
+    };
+  });
+
 export type JobRun = {
   job: string;
   ok: boolean;

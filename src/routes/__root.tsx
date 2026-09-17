@@ -19,6 +19,7 @@ import { UpdateChecker, WhatsNewDialog } from "@/components/UpdateChecker";
 import SiteHeader from "@/components/layout/SiteHeader";
 import SiteFooter from "@/components/layout/SiteFooter";
 import { LanguageProvider } from "@/i18n";
+import { useDailyVisit } from "@/hooks/useDailyVisit";
 
 function NotFoundComponent() {
   return (
@@ -201,6 +202,8 @@ function RootComponent() {
     });
     return () => data.subscription.unsubscribe();
   }, [router, queryClient]);
+
+  useDailyVisit();
 
   if (bare) {
     return (
