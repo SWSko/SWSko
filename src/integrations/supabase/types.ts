@@ -316,6 +316,24 @@ export type Database = {
         }
         Relationships: []
       }
+      daily_visits: {
+        Row: {
+          created_at: string
+          day: string
+          visitor: string
+        }
+        Insert: {
+          created_at?: string
+          day?: string
+          visitor: string
+        }
+        Update: {
+          created_at?: string
+          day?: string
+          visitor?: string
+        }
+        Relationships: []
+      }
       discussion_posts: {
         Row: {
           content: string
@@ -1177,6 +1195,13 @@ export type Database = {
           views: number
         }[]
       }
+      daily_visit_stats: {
+        Args: { _days: number }
+        Returns: {
+          day: string
+          visitors: number
+        }[]
+      }
       has_role: {
         Args: {
           _role: Database["public"]["Enums"]["app_role"]
@@ -1188,6 +1213,7 @@ export type Database = {
         Args: { _id: string; _type: string }
         Returns: number
       }
+      track_daily_visit: { Args: { _visitor: string }; Returns: undefined }
     }
     Enums: {
       app_role: "admin" | "moderator" | "user"
