@@ -3,7 +3,12 @@ import { useState } from "react";
 import { useQuery } from "@tanstack/react-query";
 import { useServerFn } from "@tanstack/react-start";
 import { ArrowLeftIcon, BarChart3Icon, EyeIcon, Loader2Icon } from "lucide-react";
-import { getContentStats, getJobRuns, type StatsPeriod } from "@/lib/stats.functions";
+import {
+  getContentStats,
+  getJobRuns,
+  getVisitStats,
+  type StatsPeriod,
+} from "@/lib/stats.functions";
 
 export const Route = createFileRoute("/_authenticated/admin/statistiky")({
   component: StatsPage,
@@ -181,6 +186,8 @@ function StatsPage() {
           )}
         </>
       )}
+
+      <VisitsPanel />
 
       <JobRunsPanel />
     </div>
