@@ -594,3 +594,20 @@ img.sws-cloud-layer {
 .osm-dark-tiles {
   filter: invert(1) hue-rotate(180deg) brightness(0.95) contrast(0.9) saturate(0.5);
 }
+
+/* Živý pás „Práve teraz" — plynulé rolovanie sprava doľava. */
+@keyframes sws-marquee {
+  from { transform: translateX(0); }
+  to { transform: translateX(-50%); }
+}
+.sws-marquee-track {
+  animation: sws-marquee 28s linear infinite;
+  will-change: transform;
+}
+.sws-marquee:hover .sws-marquee-track,
+.sws-marquee:active .sws-marquee-track {
+  animation-play-state: paused;
+}
+@media (prefers-reduced-motion: reduce) {
+  .sws-marquee-track { animation: none; }
+}
