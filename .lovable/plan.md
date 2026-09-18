@@ -1,53 +1,35 @@
-# Aby sa ľudia radi vracali — čo doplniť a opraviť
+# Aby sa ľudia radi vracali — body 1 a 3
 
-## Kde sme dnes (skutočné čísla)
+## Bod 1: Upozornenia ako návratový kanál
 
-- 222 registrovaných účtov, ale dnes 36 návštevníkov
-- 25 zapnutých push upozornení — teda len ~11 % účtov má dôvod vrátiť sa samo od seba
-- Za posledných 30 dní: 7 hlásení, 0 správ v chate, 0 príspevkov v diskusii
-- 17 uverejnených článkov
+**Ponuka zapnúť upozornenia bez registrácie**
+- Nenápadný pruh v spodnej časti obrazovky (nie modálne okno): „Chceš vedieť o búrke vo svojom okrese?" — tlačidlá Zapnúť / Nateraz nie.
+- Zobrazí sa pri druhej návšteve alebo po ~20 sekundách, po zavretí sa už mesiac neukazuje (uložené v localStorage).
+- Po kliknutí prebehne štandardné povolenie notifikácií a odošle sa testovacie upozornenie „Upozornenia sú zapnuté".
 
-Obsah a dáta sú silné, chýba **dôvod vrátiť sa a pocit živej komunity**. Návrhy sú zoradené podľa toho, čo najviac pomôže.
+**Súhrn v profile**
+- Nový blok hore v profile: „Dostávaš: búrky v okrese Piešťany, silný vietor, hlásenia z okolia" — čitateľný zoznam podľa aktuálneho nastavenia.
+- Tlačidlo „Poslať testovacie upozornenie", aby človek hneď videl, že to funguje.
 
-## 1. Upozornenia ako hlavný návratový kanál (najväčší dopad)
+## Bod 3: Živý pás „čo sa deje práve teraz" na úvodnej stránke
 
-- Po prvej návšteve nenápadná ponuka: „Chceš vedieť o búrke vo svojom okrese?" — jedno kliknutie, bez registrácie (push viazaný na zariadenie).
-- V profile prehľadný súhrn „Dostávaš: búrky v okrese Piešťany, silný vietor" + testovacie upozornenie.
-- Denné ranné zhrnutie (voliteľné): „Dnes ráno hmla na Záhorí, poobede búrky na strednom Slovensku."
-
-## 2. Oživiť komunitu (chat a diskusia sú prázdne)
-
-- Prázdny chat/diskusia pôsobia opustene — namiesto prázdna zobraziť posledné hlásenia a otázku dňa.
-- Nahlásenie javu skrátiť na dva kroky priamo z úvodnej stránky (jav + poloha z GPS), foto voliteľne.
-- Viditeľné poďakovanie: „Tvoje hlásenie videlo 240 ľudí", odznaky za prvé/10. hlásenie, rebríček prispievateľov mesiaca.
-- Automatické hlásenia vizuálne odlíšiť od ľudských, nech je vidno, že za tým sú reálni ľudia.
-
-## 3. Úvodná stránka ako „čo sa deje práve teraz"
-
-- Hore jeden živý pás: najbližšia búrka/výboje, najsilnejší náraz vetra, najnižšia dohľadnosť, najteplejšie a najchladnejšie miesto — všetko preklikateľné.
-- Pod tým „Dnes na Slovensku": 3–5 zaujímavostí generovaných z dát (rekordy dňa, prvý mráz, teplotný kontrast).
-- Vlastný okres hore pre prihlásených, bez preklikávania.
-
-## 4. Denný rituál
-
-- Sekcia „Obloha dnes večer" a astro udalosti už máme — dať im pevné miesto na úvodnej stránke s dátumom najbližšej udalosti.
-- Krátky „počasie v číslach za včera" blok — dôvod otvoriť web každé ráno.
-- Detská sekcia: otázka dňa / kvíz dňa, nech sa deti (a učiteľky) vracajú.
-
-## 5. Drobné opravy, ktoré kazia dojem
-
-- Zjednotiť chybové hlášky („Údaje sa nepodarilo načítať") s tlačidlom Skúsiť znova namiesto holého textu.
-- Prázdne stavy všade (žiadne hlásenia, žiadne blesky) nahradiť vysvetlením „teraz je pokojno" + odkaz inam.
-- Zdieľanie: každý obrázok mapy má mať tlačidlo Zdieľať s pripraveným textom a odkazom späť na web.
-- Rýchlosť prvého načítania úvodnej stránky — mapy načítať až keď sú na obrazovke.
-
-## Čo navrhujem urobiť ako prvé
-
-Bod 1 (ponuka upozornení + súhrn v profile) a bod 3 (živý pás „práve teraz" na úvodnej stránke). Sú to najmenšie zmeny s najväčším vplyvom na návraty.
+- Jeden vodorovný pás priamo pod hlavičkou na úvodnej stránke, obnovuje sa každé 2 minúty:
+  - najbližšia búrka / počet výbojov za posledných 15 min a kde
+  - najsilnejší náraz vetra za 10 min (stanica + km/h)
+  - najteplejšie a najchladnejšie miesto práve teraz
+  - najvyšší úhrn zrážok za hodinu
+  - najnižšia dohľadnosť (hmla), ak je pod 1 000 m
+- Každá položka je klikateľná na príslušnú mapu alebo sekciu.
+- Pri pokoji sa ukáže „Celé Slovensko je pokojné" + najteplejšie/najchladnejšie miesto.
+- Položky sa prispôsobia zvolenej krajine (SK/CZ/AT/PL/HU) — kde údaj nie je k dispozícii, položku neukážeme.
 
 ## Technické poznámky
 
-- Push: nový nenápadný `PushPrompt` (zobrazí sa po ~20 s alebo pri druhej návšteve, stav v localStorage), využíva existujúce `push_subscriptions` a `selectSubscribers`.
-- Živý pás: nová komponenta `LiveStrip` nad `HomeMyWeather`, dáta z už existujúcich funkcií `listLiveGusts`, `useLightning`, `getSkObservations`, `day-records.functions` — bez nových tabuliek.
-- Odznaky a rebríček prispievateľov: dopočítať z `reports` (author_id, created_at), žiadna nová schéma; zobraziť v profile a pod mapou hlásení.
-- Prázdne stavy a chyby: spoločná komponenta `EmptyState` + `ErrorRetry`, i18n SK/EN/DE.
+- `PushPrompt.tsx`: nová komponenta, stav v localStorage (`sws.push.prompt`), využíva existujúce zapojenie `push_subscriptions`; v profile nová sekcia s čítaním existujúcich `notif_*` stĺpcov + serverová funkcia na testovacie upozornenie cez existujúce `selectSubscribers`.
+- `LiveStrip.tsx`: nová komponenta v `index.tsx` nad `HomeMyWeather`; dáta z už existujúcich funkcií (`listLiveGusts`, blesky cez `useLightning`/`listStrikesInBox`, pozorovania SHMÚ, úhrny zrážok) — bez nových tabuliek a bez spomalenia úvodnej stránky (načíta sa v prehliadači, nie serveri).
+- Texty vo všetkých troch jazykoch (SK/EN/DE).
+
+## Overenie
+
+- `bunx tsgo --noEmit` bez chýb.
+- Kontrola v prehliadači: úvodná stránka na počítači aj mobile — pás sa zobrazí a kliky fungujú; ponuka upozornení sa ukáže podľa pravidiel a po zapnutí dorazí testovacie upozornenie.
