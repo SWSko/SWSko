@@ -24,4 +24,6 @@ export type StationReading = {
   sunshine?: number | null;
   /** výška snehovej pokrývky [cm] */
   snow?: number | null;
+  /** horizontálna dohľadnosť [m], ak ju stanica meria */
+  visibility?: number | null;
 };
