@@ -1,4 +1,3 @@
-import { useServerFn } from "@tanstack/react-start";
 import {
   getPushPublicKey,
   subscribePush,
@@ -48,12 +47,7 @@ export async function enablePushNotifications(): Promise<"on" | "denied" | "erro
     const permission = await Notification.requestPermission();
     if (permission !== "granted") return "denied";
 
-    const fetchKey = useServerFn(getPushPublicKey);
-    const subscribe = useServerFn(subscribePush);
-    const linkPush = useServerFn(linkPushSubscription);
-    const testPush = useServerFn(sendTestPushToEndpoint);
-
-    const { key } = await fetchKey();
+    const { key } = await getPushPublicKey();
     if (!key) return "error";
 
     const sub = await reg.pushManager.subscribe({
@@ -61,15 +55,15 @@ export async function enablePushNotifications(): Promise<"on" | "denied" | "erro
       applicationServerKey: urlBase64ToUint8Array(key),
     });
     const json = sub.toJSON() as { keys?: { p256dh?: string; auth?: string } };
-    await subscribe({
+    await subscribePush({
       data: {
         endpoint: sub.endpoint,
         p256dh: json.keys?.p256dh ?? "",
         auth: json.keys?.auth ?? "",
       },
     });
-    await linkPush({ data: { endpoint: sub.endpoint } }).catch(() => {});
-    await testPush({ data: { endpoint: sub.endpoint } }).catch(() => {});
+    await linkPushSubscription({ data: { endpoint: sub.endpoint } }).catch(() => {});
+    await sendTestPushToEndpoint({ data: { endpoint: sub.endpoint } }).catch(() => {});
     return "on";
   } catch (err) {
     console.error("enablePushNotifications", err);
