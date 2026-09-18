@@ -2,7 +2,7 @@ import { useQuery } from "@tanstack/react-query";
 import { useServerFn } from "@tanstack/react-start";
 import { Link } from "@tanstack/react-router";
 import { ZapIcon, WindIcon, ThermometerSunIcon, ThermometerSnowflakeIcon, CloudRainIcon, CloudFogIcon, type LucideIcon } from "lucide-react";
-import { useT } from "@/i18n";
+import { useT, type TranslationKey } from "@/i18n";
 import { useHomeCountry } from "@/hooks/useHomeCountry";
 import { getLiveStrip, type LiveStripItem } from "@/lib/live-strip.functions";
 
@@ -15,7 +15,7 @@ const ICONS: Record<LiveStripItem["kind"], LucideIcon> = {
   fog: CloudFogIcon,
 };
 
-const LABEL_KEYS: Record<LiveStripItem["kind"], string> = {
+const LABEL_KEYS: Record<LiveStripItem["kind"], TranslationKey> = {
   strikes: "liveStrip.strikes",
   gust: "liveStrip.gust",
   warmest: "liveStrip.warmest",
@@ -86,7 +86,7 @@ export default function LiveStrip() {
                 className="inline-flex shrink-0 items-center gap-1.5 rounded-full border border-border/60 bg-card/60 px-3 py-1 text-xs text-foreground backdrop-blur transition-colors hover:bg-accent"
               >
                 <Icon className="h-3.5 w-3.5 text-primary" />
-                <span className="text-muted-foreground">{t(LABEL_KEYS[item.kind] as never)}</span>
+                <span className="text-muted-foreground">{t(LABEL_KEYS[item.kind])}</span>
                 <span className="font-semibold">
                   {item.value}
                   {item.name ? ` · ${item.name}` : ""}
