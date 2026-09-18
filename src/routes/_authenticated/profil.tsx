@@ -261,6 +261,55 @@ function ProfilePage() {
       <div className="mx-auto max-w-2xl">
         <h1 className="mb-6 text-3xl font-bold text-foreground">{t("profile.title")}</h1>
 
+        <Card className="mb-6 border-border bg-surface">
+          <CardHeader>
+            <CardTitle className="flex items-center gap-2 text-xl text-foreground">
+              <BellRingIcon className="h-5 w-5 text-primary" />
+              {t("profile.notifSummaryTitle")}
+            </CardTitle>
+          </CardHeader>
+          <CardContent className="space-y-3">
+            {(() => {
+              const enabled = NOTIF_FIELDS.filter(
+                (f) => (profile as unknown as Record<string, boolean>)[f.key],
+              ).map((f) => t(f.labelKey));
+              return enabled.length > 0 ? (
+                <div className="flex flex-wrap gap-1.5">
+                  {enabled.map((label) => (
+                    <span
+                      key={label}
+                      className="rounded-full border border-border/60 bg-card/60 px-2.5 py-1 text-xs font-medium text-foreground"
+                    >
+                      {label}
+                    </span>
+                  ))}
+                </div>
+              ) : (
+                <p className="text-sm text-muted-foreground">{t("profile.notifSummaryNone")}</p>
+              );
+            })()}
+            <p className="text-xs text-muted-foreground">
+              {profile.home_okres
+                ? t("profile.notifSummaryInDistrict", { okres: profile.home_okres })
+                : t("profile.notifSummaryNoDistrict")}
+            </p>
+            <Button
+              type="button"
+              variant="outline"
+              size="sm"
+              onClick={() => void handleTestPush()}
+              disabled={testingPush}
+            >
+              {testingPush ? (
+                <Loader2Icon className="mr-2 h-4 w-4 animate-spin" />
+              ) : (
+                <SendIcon className="mr-2 h-4 w-4" />
+              )}
+              {testingPush ? t("profile.notifTestSending") : t("profile.notifTestButton")}
+            </Button>
+          </CardContent>
+        </Card>
+
         <Card className="border-border bg-surface">
           <CardHeader>
             <CardTitle className="text-xl text-foreground">{t("profile.dataTitle")}</CardTitle>
