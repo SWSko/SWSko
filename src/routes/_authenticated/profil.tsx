@@ -83,6 +83,23 @@ function ProfilePage() {
   const fetchProfile = useServerFn(getProfile);
   const saveProfile = useServerFn(updateProfile);
   const linkPush = useServerFn(linkPushSubscription);
+  const testPush = useServerFn(sendTestPush);
+  const [testingPush, setTestingPush] = useState(false);
+
+  async function handleTestPush() {
+    if (testingPush) return;
+    setTestingPush(true);
+    try {
+      const { sent } = await testPush({ data: {} as never });
+      if (sent > 0) toast.success(t("profile.notifTestSent", { count: sent }));
+      else toast.error(t("profile.notifTestNone"));
+    } catch (err) {
+      console.error(err);
+      toast.error(t("profile.notifTestError"));
+    } finally {
+      setTestingPush(false);
+    }
+  }
 
   const {
     data: profile,
