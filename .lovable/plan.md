@@ -1,37 +1,53 @@
-# Hmla na Slovensku — rozpoznanie a zobrazenie
+# Aby sa ľudia radi vracali — čo doplniť a opraviť
 
-## Čo sa dá zistiť už teraz
+## Kde sme dnes (skutočné čísla)
 
-SHMÚ v minútových dátach zverejňuje pri 35 staniciach priamo **dohľadnosť** (v metroch) a **stav počasia**, pri všetkých ~95 staniciach relatívnu vlhkosť, teplotu a vietor. To stačí na spoľahlivé určenie hmly.
+- 222 registrovaných účtov, ale dnes 36 návštevníkov
+- 25 zapnutých push upozornení — teda len ~11 % účtov má dôvod vrátiť sa samo od seba
+- Za posledných 30 dní: 7 hlásení, 0 správ v chate, 0 príspevkov v diskusii
+- 17 uverejnených článkov
 
-Aktuálne (08:50) by som vyznačil:
+Obsah a dáta sú silné, chýba **dôvod vrátiť sa a pocit živej komunity**. Návrhy sú zoradené podľa toho, čo najviac pomôže.
 
-- **Senica** — dohľadnosť 340 m, vlhkosť 99 %, bezvetrie → silná hmla (Záhorie)
-- **Liesek** — dohľadnosť 1 440 m, vlhkosť 99 % → hmla / hmlisto (Orava)
-- **Trenčín** — dohľadnosť 2 210 m → mierne hmlisto (Považie)
-- Pravdepodobná hmla bez merania dohľadnosti (vlhkosť ≥ 97 % a bezvetrie): Holíč, Myjava, Moravský Svätý Ján, Beluša, Oravský Podzámok, Ratková, Orechová
+## 1. Upozornenia ako hlavný návratový kanál (najväčší dopad)
 
-Teda dnes ráno: Záhorie, Myjavsko–Považie, Orava, miestami kotliny Gemera a Zemplína.
+- Po prvej návšteve nenápadná ponuka: „Chceš vedieť o búrke vo svojom okrese?" — jedno kliknutie, bez registrácie (push viazaný na zariadenie).
+- V profile prehľadný súhrn „Dostávaš: búrky v okrese Piešťany, silný vietor" + testovacie upozornenie.
+- Denné ranné zhrnutie (voliteľné): „Dnes ráno hmla na Záhorí, poobede búrky na strednom Slovensku."
 
-## Čo navrhujem doplniť
+## 2. Oživiť komunitu (chat a diskusia sú prázdne)
 
-1. **Vyhodnocovanie hmly** — nová serverová logika, ktorá z posledných meraní určí pre každú stanicu stupeň:
-   - silná hmla: dohľadnosť < 500 m
-   - hmla: < 1 000 m
-   - hmlisto: < 4 000 m
-   - pravdepodobná hmla (bez senzora): vlhkosť ≥ 97 %, vietor ≤ 1,5 m/s, bez zrážok — označené ako odhad
-2. **Mapová vrstva „Hmla"** — na mape počasia SK (a v konzole /mapa) sivo-modré body/plochy so štítkom dohľadnosti v metroch, popup s názvom stanice, dohľadnosťou, vlhkosťou a časom merania; odhady odlíšené prerušovaným okrajom.
-3. **Panel pod mapou** — zoznam staníc s najnižšou dohľadnosťou a krátke zhrnutie oblastí.
-4. **Automatické hlásenie „Hmla"** (voliteľné, v rovnakom režime ako mráz/horúčava) — keď aspoň jedna stanica v okrese klesne pod 500 m; s odstupom, aby sa nespamovalo.
+- Prázdny chat/diskusia pôsobia opustene — namiesto prázdna zobraziť posledné hlásenia a otázku dňa.
+- Nahlásenie javu skrátiť na dva kroky priamo z úvodnej stránky (jav + poloha z GPS), foto voliteľne.
+- Viditeľné poďakovanie: „Tvoje hlásenie videlo 240 ľudí", odznaky za prvé/10. hlásenie, rebríček prispievateľov mesiaca.
+- Automatické hlásenia vizuálne odlíšiť od ľudských, nech je vidno, že za tým sú reálni ľudia.
 
-## Technické detaily
+## 3. Úvodná stránka ako „čo sa deje práve teraz"
 
-- `src/lib/shmu-current.server.ts`: doplniť do `ShmuRow` polia `dohl` a `stav_poc` a preniesť ich do `StationReading` (`visibility`, `weatherCode`); typ v `station-types.ts`.
-- Nový `src/lib/fog.ts` s prahmi a funkciou `fogLevel(reading)` → `"strong" | "fog" | "mist" | "likely" | "none"`, a `src/lib/fog.functions.ts` (`listFog`, GET, cache 60 s) postavená nad existujúcim čítaním SHMÚ.
-- `FogMap`/vrstva podľa vzoru `WindMap.tsx` (Marker + `L.divIcon`, zoom-based redenzita, Popup) a kľúč `hmla` v `src/components/mapa/layer-keys.ts` + `layers.tsx`.
-- i18n kľúče (SK/EN/DE) pre názov vrstvy, legendu a texty panelu.
-- Ostatné krajiny: CZ/AT/PL/HU zdroje dohľadnosť neposkytujú rovnako — tam by fungoval len odhad z vlhkosti; navrhujem začať Slovenskom.
+- Hore jeden živý pás: najbližšia búrka/výboje, najsilnejší náraz vetra, najnižšia dohľadnosť, najteplejšie a najchladnejšie miesto — všetko preklikateľné.
+- Pod tým „Dnes na Slovensku": 3–5 zaujímavostí generovaných z dát (rekordy dňa, prvý mráz, teplotný kontrast).
+- Vlastný okres hore pre prihlásených, bez preklikávania.
 
-## Otvorené rozhodnutie
+## 4. Denný rituál
 
-Automatické hlásenia hmly zapnúť hneď, alebo najprv len mapová vrstva? Plán obsahuje hlásenia ako bod 4 — dá sa vynechať.
+- Sekcia „Obloha dnes večer" a astro udalosti už máme — dať im pevné miesto na úvodnej stránke s dátumom najbližšej udalosti.
+- Krátky „počasie v číslach za včera" blok — dôvod otvoriť web každé ráno.
+- Detská sekcia: otázka dňa / kvíz dňa, nech sa deti (a učiteľky) vracajú.
+
+## 5. Drobné opravy, ktoré kazia dojem
+
+- Zjednotiť chybové hlášky („Údaje sa nepodarilo načítať") s tlačidlom Skúsiť znova namiesto holého textu.
+- Prázdne stavy všade (žiadne hlásenia, žiadne blesky) nahradiť vysvetlením „teraz je pokojno" + odkaz inam.
+- Zdieľanie: každý obrázok mapy má mať tlačidlo Zdieľať s pripraveným textom a odkazom späť na web.
+- Rýchlosť prvého načítania úvodnej stránky — mapy načítať až keď sú na obrazovke.
+
+## Čo navrhujem urobiť ako prvé
+
+Bod 1 (ponuka upozornení + súhrn v profile) a bod 3 (živý pás „práve teraz" na úvodnej stránke). Sú to najmenšie zmeny s najväčším vplyvom na návraty.
+
+## Technické poznámky
+
+- Push: nový nenápadný `PushPrompt` (zobrazí sa po ~20 s alebo pri druhej návšteve, stav v localStorage), využíva existujúce `push_subscriptions` a `selectSubscribers`.
+- Živý pás: nová komponenta `LiveStrip` nad `HomeMyWeather`, dáta z už existujúcich funkcií `listLiveGusts`, `useLightning`, `getSkObservations`, `day-records.functions` — bez nových tabuliek.
+- Odznaky a rebríček prispievateľov: dopočítať z `reports` (author_id, created_at), žiadna nová schéma; zobraziť v profile a pod mapou hlásení.
+- Prázdne stavy a chyby: spoločná komponenta `EmptyState` + `ErrorRetry`, i18n SK/EN/DE.
