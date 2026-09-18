@@ -120,6 +120,7 @@ export const sendTestPushToEndpoint = createServerFn({ method: "POST" })
 /** Testovacie upozornenie prihlásenému používateľovi na všetky jeho zariadenia. */
 export const sendTestPush = createServerFn({ method: "POST" })
   .middleware([requireSupabaseAuth])
+  .inputValidator((input: unknown) => z.object({}).passthrough().parse(input ?? {}))
   .handler(async ({ context }) => {
     const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
     const { data: rows, error } = await supabaseAdmin

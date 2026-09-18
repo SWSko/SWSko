@@ -90,7 +90,7 @@ function ProfilePage() {
     if (testingPush) return;
     setTestingPush(true);
     try {
-      const { sent } = await testPush({ data: {} as never });
+      const { sent } = await testPush({ data: {} });
       if (sent > 0) toast.success(t("profile.notifTestSent", { count: sent }));
       else toast.error(t("profile.notifTestNone"));
     } catch (err) {
