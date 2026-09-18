@@ -35,3 +35,8 @@
 - [x] Texty podľa súčasných máp, piatich krajín, profilu a upozornení
 - [x] Nové AI ilustrácie označené ako ilustračné, bez živých meraní
 - [x] Overenie odkazov, obrázkov a zobrazenia na telefóne aj počítači
+
+## Návratovosť (schválené body 1 a 3)
+- [x] 1 — PushPrompt (2. návšteva / 20 s, mesačné odloženie) + testovacie upozornenie
+- [x] 1 — profil: súhrn „Čo ti chodí" + tlačidlo testovacieho upozornenia
+- [x] 3 — živý pás „Práve teraz" na úvode (blesky, nárazy, extrémy teplôt, zrážky, hmla; per krajina)

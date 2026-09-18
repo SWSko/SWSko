@@ -17,6 +17,7 @@ type ShmuRow = {
   zra_uhrn?: number | null;
   sln_trv?: number | null;
   sneh_pokr?: number | null;
+  dohl?: number | null;
 };
 
 function num(v: unknown): number | null {
@@ -140,6 +141,10 @@ export async function fetchShmuReadings(): Promise<StationReading[]> {
           rain: Math.round((rain10.get(ind) ?? 0) * 100) / 100,
           sunshine: num(v.sln_trv),
           snow: plausibleSnow(v.sneh_pokr, v.t),
+          visibility: (() => {
+            const d = num(v.dohl);
+            return d != null && d >= 0 && d <= 80000 ? Math.round(d) : null;
+          })(),
         });
       }
       if (readings.length) return readings;

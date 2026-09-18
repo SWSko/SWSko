@@ -20,6 +20,7 @@ import SiteHeader from "@/components/layout/SiteHeader";
 import SiteFooter from "@/components/layout/SiteFooter";
 import { LanguageProvider } from "@/i18n";
 import { useDailyVisit } from "@/hooks/useDailyVisit";
+import PushPrompt from "@/components/PushPrompt";
 
 function NotFoundComponent() {
   return (
@@ -231,6 +232,7 @@ function RootComponent() {
       <Toaster richColors position="top-right" />
       <UpdateChecker />
       <WhatsNewDialog />
+      <PushPrompt />
       </LanguageProvider>
     </QueryClientProvider>
   );

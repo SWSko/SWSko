@@ -92,6 +92,55 @@ export const unsubscribePush = createServerFn({ method: "POST" })
     return { ok: true };
   });
 
+/**
+ * Testovacia správa na konkrétny odber (endpoint musí byť uložený).
+ * Používa sa hneď po zapnutí upozornení, aby človek videl, že fungujú.
+ */
+export const sendTestPushToEndpoint = createServerFn({ method: "POST" })
+  .inputValidator((input: unknown) =>
+    z.object({ endpoint: z.string().url().max(1000) }).parse(input),
+  )
+  .handler(async ({ data }) => {
+    const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
+    const { data: rows, error } = await supabaseAdmin
+      .from("push_subscriptions")
+      .select("id, endpoint, p256dh, auth")
+      .eq("endpoint", data.endpoint)
+      .limit(1);
+    if (error || !rows?.length) return { sent: 0 };
+    const { sendPushToAll } = await import("@/lib/notifications.server");
+    const { sent } = await sendPushToAll(rows, {
+      title: "Upozornenia sú zapnuté",
+      body: "Odteraz ti príde správa o búrkach a nebezpečnom počasí vo tvojom okolí.",
+      url: "/",
+    });
+    return { sent };
+  });
+
+/** Testovacie upozornenie prihlásenému používateľovi na všetky jeho zariadenia. */
+export const sendTestPush = createServerFn({ method: "POST" })
+  .middleware([requireSupabaseAuth])
+  .inputValidator((input: unknown) => z.object({}).passthrough().parse(input ?? {}))
+  .handler(async ({ context }) => {
+    const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
+    const { data: rows, error } = await supabaseAdmin
+      .from("push_subscriptions")
+      .select("id, endpoint, p256dh, auth")
+      .eq("user_id", context.userId);
+    if (error) {
+      console.error("sendTestPush", error.message);
+      throw new Error("Testovacie upozornenie sa nepodarilo odoslať");
+    }
+    if (!rows?.length) return { sent: 0 };
+    const { sendPushToAll } = await import("@/lib/notifications.server");
+    const { sent } = await sendPushToAll(rows, {
+      title: "Testovacie upozornenie",
+      body: "Toto je skúšobná správa — upozornenia ti fungujú správne.",
+      url: "/profil",
+    });
+    return { sent };
+  });
+
 /** Links an existing subscription to the signed-in user so preferences apply. */
 export const linkPushSubscription = createServerFn({ method: "POST" })
   .middleware([requireSupabaseAuth])

@@ -4,6 +4,7 @@ import { createFileRoute, ClientOnly, Link } from "@tanstack/react-router";
 import { ArrowRight } from "lucide-react";
 import { lazyRetry } from "@/lib/lazy-retry";
 import FlashNews from "@/components/FlashNews";
+import LiveStrip from "@/components/LiveStrip";
 import StormForecastBanner from "@/components/StormForecastBanner";
 import HomeMyWeather from "@/components/HomeMyWeather";
 import HereNow from "@/components/HereNow";
@@ -118,6 +119,7 @@ function Home() {
 
   return (
     <>
+      <LiveStrip />
       <section className="relative overflow-hidden bg-gradient-hero">
         <div className="mx-auto flex w-full max-w-7xl flex-col items-center gap-2 px-4 py-5 text-center sm:px-6 sm:py-6">
           <span className="inline-flex items-center gap-1.5 rounded-full border border-border/60 bg-card/60 px-2.5 py-0.5 text-[11px] font-medium text-muted-foreground backdrop-blur">

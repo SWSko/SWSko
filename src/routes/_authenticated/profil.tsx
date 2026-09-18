@@ -10,14 +10,14 @@ import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Textarea } from "@/components/ui/textarea";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
-import { Loader2Icon, SaveIcon, LogOutIcon } from "lucide-react";
+import { Loader2Icon, SaveIcon, LogOutIcon, BellRingIcon, SendIcon } from "lucide-react";
 import { ImageUpload } from "@/components/ImageUpload";
 import { toast } from "sonner";
 import { Switch } from "@/components/ui/switch";
 import ObecAutocomplete from "@/components/ObecAutocomplete";
 import { XIcon } from "lucide-react";
 import type { FavoritePlace } from "@/lib/profiles.functions";
-import { linkPushSubscription } from "@/lib/notifications.functions";
+import { linkPushSubscription, sendTestPush } from "@/lib/notifications.functions";
 import { OKRESY, OKRES_NEIGHBORS } from "@/lib/okres-neighbors";
 import { CZ_DISTRICT_CENTERS } from "@/lib/cz-districts";
 import { AT_DISTRICT_CENTERS } from "@/lib/at-districts";
@@ -83,6 +83,23 @@ function ProfilePage() {
   const fetchProfile = useServerFn(getProfile);
   const saveProfile = useServerFn(updateProfile);
   const linkPush = useServerFn(linkPushSubscription);
+  const testPush = useServerFn(sendTestPush);
+  const [testingPush, setTestingPush] = useState(false);
+
+  async function handleTestPush() {
+    if (testingPush) return;
+    setTestingPush(true);
+    try {
+      const { sent } = await testPush({ data: {} });
+      if (sent > 0) toast.success(t("profile.notifTestSent", { count: sent }));
+      else toast.error(t("profile.notifTestNone"));
+    } catch (err) {
+      console.error(err);
+      toast.error(t("profile.notifTestError"));
+    } finally {
+      setTestingPush(false);
+    }
+  }
 
   const {
     data: profile,
@@ -243,6 +260,55 @@ function ProfilePage() {
     <main className="min-h-screen bg-background px-4 py-12 sm:px-6 lg:px-8">
       <div className="mx-auto max-w-2xl">
         <h1 className="mb-6 text-3xl font-bold text-foreground">{t("profile.title")}</h1>
+
+        <Card className="mb-6 border-border bg-surface">
+          <CardHeader>
+            <CardTitle className="flex items-center gap-2 text-xl text-foreground">
+              <BellRingIcon className="h-5 w-5 text-primary" />
+              {t("profile.notifSummaryTitle")}
+            </CardTitle>
+          </CardHeader>
+          <CardContent className="space-y-3">
+            {(() => {
+              const enabled = NOTIF_FIELDS.filter(
+                (f) => (profile as unknown as Record<string, boolean>)[f.key],
+              ).map((f) => t(f.labelKey));
+              return enabled.length > 0 ? (
+                <div className="flex flex-wrap gap-1.5">
+                  {enabled.map((label) => (
+                    <span
+                      key={label}
+                      className="rounded-full border border-border/60 bg-card/60 px-2.5 py-1 text-xs font-medium text-foreground"
+                    >
+                      {label}
+                    </span>
+                  ))}
+                </div>
+              ) : (
+                <p className="text-sm text-muted-foreground">{t("profile.notifSummaryNone")}</p>
+              );
+            })()}
+            <p className="text-xs text-muted-foreground">
+              {profile.home_okres
+                ? t("profile.notifSummaryInDistrict", { okres: profile.home_okres })
+                : t("profile.notifSummaryNoDistrict")}
+            </p>
+            <Button
+              type="button"
+              variant="outline"
+              size="sm"
+              onClick={() => void handleTestPush()}
+              disabled={testingPush}
+            >
+              {testingPush ? (
+                <Loader2Icon className="mr-2 h-4 w-4 animate-spin" />
+              ) : (
+                <SendIcon className="mr-2 h-4 w-4" />
+              )}
+              {testingPush ? t("profile.notifTestSending") : t("profile.notifTestButton")}
+            </Button>
+          </CardContent>
+        </Card>
 
         <Card className="border-border bg-surface">
           <CardHeader>
