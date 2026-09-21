@@ -16,8 +16,10 @@ export function useCurrentUser() {
 
   useEffect(() => {
     let mounted = true;
+    let requestId = 0;
 
     async function load(uid: string | null, email: string | null) {
+      const currentRequest = ++requestId;
       if (!uid) {
         if (mounted) {
           setUser(null);
@@ -25,12 +27,24 @@ export function useCurrentUser() {
         }
         return;
       }
+
+      // Prihlásenie je známe už z auth relácie. Nečakáme na profilový záznam,
+      // pretože jeho pomalé alebo neúspešné načítanie nesmie zablokovať chránenú stránku.
+      setUser({
+        id: uid,
+        email,
+        displayName: null,
+        username: null,
+        avatarUrl: null,
+      });
+      setLoading(false);
+
       const { data } = await supabase
         .from("profiles")
         .select("display_name, username, avatar_url")
         .eq("id", uid)
         .maybeSingle();
-      if (!mounted) return;
+      if (!mounted || currentRequest !== requestId) return;
       setUser({
         id: uid,
         email,
@@ -38,7 +52,6 @@ export function useCurrentUser() {
         username: data?.username ?? null,
         avatarUrl: data?.avatar_url ?? null,
       });
-      setLoading(false);
     }
 
     supabase.auth.getUser().then(({ data }) => {
