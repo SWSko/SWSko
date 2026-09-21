@@ -71,8 +71,10 @@ function freezingHeight(levels: SoundingLevel[]): number | null {
 
 function hasSurfaceInversion(levels: SoundingLevel[]): boolean {
   const surface = levels.find((level) => level.h != null && level.t != null);
-  if (!surface?.h || surface.t == null) return false;
-  return levels.some((level) => level.h != null && level.t != null && level.h - surface.h <= 1000 && level.t > surface.t + 1);
+  const surfaceHeight = surface?.h;
+  const surfaceTemperature = surface?.t;
+  if (surfaceHeight == null || surfaceTemperature == null) return false;
+  return levels.some((level) => level.h != null && level.t != null && level.h - surfaceHeight <= 1000 && level.t > surfaceTemperature + 1);
 }
 
 export function buildSoundingInterpretation(
