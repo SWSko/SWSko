@@ -105,7 +105,16 @@ function drawSection(
 
 function formatIndex(value: number, unit: string): string {
   const formatted = Number.isInteger(value) ? String(value) : value.toFixed(1);
-  return unit ? `${formatted} ${unit}` : formatted;
+  const units: Record<string, string> = {
+    degree_Celsius: "°C",
+    delta_degree_Celsius: "°C",
+    degrees_north: "°",
+    meter: "m",
+    meters: "m",
+    millibar: "hPa",
+    joules_per_kilogram: "J/kg",
+  };
+  return unit ? `${formatted} ${units[unit] ?? unit.replaceAll("_", " ")}` : formatted;
 }
 
 export default function SoundingImageExport({ data }: { data: SoundingResult; comparisons: SoundingSummary[] }) {
@@ -177,6 +186,7 @@ export default function SoundingImageExport({ data }: { data: SoundingResult; co
       const availableHeight = 1218 - y;
       const indexLimit = Math.max(0, Math.floor((availableHeight - 48) / 25));
       const indices: ParameterRow[] = data.indices
+        .filter((item) => !/^Station (Latitude|Longitude|Elevation)$/i.test(item.label))
         .slice(0, indexLimit)
         .map((item) => [item.label || item.code, formatIndex(item.value, item.unit)]);
       if (indices.length) drawSection(ctx, "Indexy sondáže", indices, 1330, y, 396);
