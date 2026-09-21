@@ -30,6 +30,7 @@
 
 ## Admin
 - [x] Aerologické merania (/admin/aerologia) — Skew-T, hodograf a indexy pre 8 staníc strednej Európy
+- [x] Aerológia — správny smer a jednotky vetra, svetlý diagram, PNG export a porovnávacie vyhodnotenie
 
 ## Aktuálny návod
 - [x] Texty podľa súčasných máp, piatich krajín, profilu a upozornení
