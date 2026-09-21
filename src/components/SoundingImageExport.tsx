@@ -4,7 +4,7 @@ import { toast } from "sonner";
 import { Button } from "@/components/ui/button";
 import type { SoundingResult } from "@/lib/sounding.functions";
 import type { SoundingSummary } from "@/lib/sounding-analysis";
-import { buildSoundingInterpretation } from "@/lib/sounding-analysis";
+import { buildSoundingInterpretation, summarizeSounding } from "@/lib/sounding-analysis";
 import { downloadBlob } from "@/lib/social-image";
 
 function wrappedLines(ctx: CanvasRenderingContext2D, text: string, width: number): string[] {
@@ -48,31 +48,54 @@ export default function SoundingImageExport({ data, comparisons }: { data: Sound
       ctx.drawImage(chart, 52, 170, 1210, 825);
       ctx.drawImage(hodograph, 1320, 180, 410, 410);
 
+      const summary = summarizeSounding(data);
+      const parameters = [
+        ["CAPE", summary.cape == null ? "—" : `${summary.cape} J/kg`],
+        ["CIN", summary.cin == null ? "—" : `${summary.cin} J/kg`],
+        ["Strih 0–1 km", summary.shear1 == null ? "—" : `${summary.shear1.toFixed(1)} m/s`],
+        ["Strih 0–6 km", summary.shear6 == null ? "—" : `${summary.shear6.toFixed(1)} m/s`],
+      ];
+      ctx.fillStyle = "#111827";
+      ctx.font = "700 23px system-ui, sans-serif";
+      ctx.fillText("PARAMETRE", 1320, 630);
+      let parameterY = 672;
+      for (const [label, value] of parameters) {
+        ctx.font = "18px system-ui, sans-serif";
+        ctx.fillStyle = "#475569";
+        ctx.fillText(label ?? "", 1320, parameterY);
+        ctx.fillStyle = "#111827";
+        ctx.textAlign = "right";
+        ctx.fillText(value ?? "—", 1735, parameterY);
+        ctx.textAlign = "left";
+        parameterY += 34;
+      }
+
       const { paragraphs } = buildSoundingInterpretation(data, comparisons);
       ctx.font = "700 23px system-ui, sans-serif";
-      ctx.fillText("VYHODNOTENIE MERANIA", 1320, 640);
-      ctx.font = "18px system-ui, sans-serif";
-      let y = 680;
-      for (const paragraph of paragraphs.slice(0, 4)) {
+      ctx.fillText("VYHODNOTENIE", 1320, 830);
+      ctx.font = "17px system-ui, sans-serif";
+      let y = 866;
+      for (const paragraph of paragraphs.slice(0, 3)) {
         for (const line of wrappedLines(ctx, paragraph, 420)) {
           ctx.fillText(line, 1320, y);
-          y += 26;
+          y += 23;
         }
-        y += 12;
+        y += 9;
       }
       ctx.strokeStyle = "#d1d5db";
       ctx.beginPath();
-      ctx.moveTo(52, 1040);
-      ctx.lineTo(1748, 1040);
+      ctx.moveTo(52, 1085);
+      ctx.lineTo(1748, 1085);
       ctx.stroke();
       ctx.fillStyle = "#475569";
       ctx.font = "17px system-ui, sans-serif";
-      let footerY = 1080;
-      for (const line of wrappedLines(ctx, paragraphs[4] ?? "", 1640)) {
+      let footerY = 1125;
+      const comparisonAndScope = `${paragraphs[3] ?? ""} ${paragraphs[4] ?? ""}`;
+      for (const line of wrappedLines(ctx, comparisonAndScope, 1640)) {
         ctx.fillText(line, 56, footerY);
         footerY += 25;
       }
-      ctx.fillText("Zdroj: University of Wyoming — Upper Air Soundings (BUFR)", 56, 1295);
+      ctx.fillText("Zdroj: University of Wyoming — Upper Air Soundings (BUFR)", 56, 1298);
       const blob = await new Promise<Blob>((resolve, reject) => canvas.toBlob((value) => value ? resolve(value) : reject(new Error("Export zlyhal.")), "image/png"));
       downloadBlob(blob, `sws-aerologia-${data.stationId}-${data.day}-${String(data.hour).padStart(2, "0")}z.png`);
       toast.success("Obrázok bol stiahnutý.");
