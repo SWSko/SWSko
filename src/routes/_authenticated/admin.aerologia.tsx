@@ -3,12 +3,14 @@ import { useEffect, useMemo, useState } from "react";
 import { useQuery } from "@tanstack/react-query";
 import { useServerFn } from "@tanstack/react-start";
 import { Loader2Icon } from "lucide-react";
-import { getSounding, getLatestSounding } from "@/lib/sounding.functions";
+import { getSounding, getLatestSounding, getSoundingComparison } from "@/lib/sounding.functions";
 import { SOUNDING_STATIONS, DEFAULT_SOUNDING_STATION } from "@/lib/sounding-stations";
 import { bulkShear, parcelStats } from "@/lib/sounding-math";
+import { buildSoundingInterpretation, summarizeSounding } from "@/lib/sounding-analysis";
 import { Button } from "@/components/ui/button";
 import SkewTChart from "@/components/SkewTChart";
 import SkewTHodograph from "@/components/SkewTHodograph";
+import SoundingImageExport from "@/components/SoundingImageExport";
 
 export const Route = createFileRoute("/_authenticated/admin/aerologia")({
   component: AerologyPage,
@@ -19,6 +21,10 @@ export const Route = createFileRoute("/_authenticated/admin/aerologia")({
         name: "description",
         content: "Skew-T diagramy rádiosondáží zo strednej Európy pre administrátorov.",
       },
+      { property: "og:title", content: "Aerologické merania | Severe Weather Slovakia" },
+      { property: "og:description", content: "Skew-T diagramy rádiosondáží zo strednej Európy pre administrátorov." },
+      { property: "og:type", content: "website" },
+      { name: "twitter:card", content: "summary_large_image" },
     ],
   }),
 });
@@ -40,6 +46,7 @@ function AerologyPage() {
 
   const fetchOne = useServerFn(getSounding);
   const fetchLatest = useServerFn(getLatestSounding);
+  const fetchComparison = useServerFn(getSoundingComparison);
 
   const query = useQuery({
     queryKey: ["sounding", stationId, latest ? "latest" : `${day}-${hour}`],
@@ -52,6 +59,14 @@ function AerologyPage() {
   });
 
   const data = query.data;
+
+  const comparisonQuery = useQuery({
+    queryKey: ["sounding-comparison", data?.stationId, data?.day, data?.hour],
+    queryFn: () => fetchComparison({ data: { stationId: data?.stationId ?? stationId, day: data?.day ?? day, hour: data?.hour ?? hour } }),
+    enabled: Boolean(data?.available),
+    staleTime: 15 * 60 * 1000,
+    retry: false,
+  });
 
   // Po načítaní „posledného dostupného“ zosúladíme dátum a termín v ovládacích prvkoch.
   useEffect(() => {
@@ -75,6 +90,15 @@ function AerologyPage() {
       shear6: bulkShear(levels, 6000),
     };
   }, [levels]);
+
+  const comparisonSummaries = useMemo(
+    () => (comparisonQuery.data ?? []).map(summarizeSounding),
+    [comparisonQuery.data],
+  );
+  const interpretation = useMemo(
+    () => data?.available ? buildSoundingInterpretation(data, comparisonSummaries) : null,
+    [data, comparisonSummaries],
+  );
 
   return (
     <div className="mx-auto w-full max-w-[1600px] px-3 py-8 sm:px-6 sm:py-10">
@@ -159,29 +183,32 @@ function AerologyPage() {
         </p>
       ) : data ? (
         <>
-          <h2 className="mt-6 text-lg font-semibold">
-            {data.stationTitle || stationId} · {String(data.hour).padStart(2, "0")} UTC{" "}
-            {fmtDay(data.day)}
-          </h2>
+          <div className="mt-6 flex flex-wrap items-center justify-between gap-3">
+            <h2 className="text-lg font-semibold">
+              {data.stationTitle || stationId} · {String(data.hour).padStart(2, "0")} UTC{" "}
+              {fmtDay(data.day)}
+            </h2>
+            <SoundingImageExport data={data} comparisons={comparisonSummaries} />
+          </div>
 
           <div className="mt-4 grid gap-4 lg:grid-cols-[minmax(0,1fr)_360px]">
-            <div className="min-w-0 rounded-xl border border-border/60 bg-card/50 p-3">
+            <div className="min-w-0 overflow-hidden rounded-lg border border-border bg-card p-3">
               <SkewTChart levels={levels} />
               <div className="mt-2 flex flex-wrap gap-4 text-[11px] text-muted-foreground">
-                <span className="text-red-400">teplota</span>
-                <span className="text-green-400">rosný bod</span>
+                <span className="font-medium text-destructive">teplota</span>
+                <span className="font-medium text-success">rosný bod</span>
                 <span>prerušovane: dráha častice</span>
                 <span>červená plocha: CAPE · modrá: CIN</span>
               </div>
             </div>
 
             <div className="space-y-4">
-              <div className="rounded-xl border border-border/60 bg-card/50 p-3">
+              <div className="rounded-lg border border-border bg-card p-3">
                 <h3 className="mb-2 text-sm font-semibold">Hodograf (m/s, do 10 km)</h3>
                 <SkewTHodograph levels={levels} />
               </div>
 
-              <div className="rounded-xl border border-border/60 bg-card/50 p-3">
+              <div className="rounded-lg border border-border bg-card p-3">
                 <h3 className="mb-2 text-sm font-semibold">Vypočítané parametre</h3>
                 <dl className="space-y-1 text-sm">
                   <Row label="CAPE (povrch)" value={derived?.cape != null ? `${derived.cape} J/kg` : "—"} />
@@ -221,6 +248,18 @@ function AerologyPage() {
 
             </div>
           ) : null}
+
+          <section className="mt-4 border-t border-border pt-5" aria-labelledby="sounding-interpretation-title">
+            <h3 id="sounding-interpretation-title" className="text-base font-semibold">Vyhodnotenie merania</h3>
+            {interpretation ? (
+              <div className="mt-2 space-y-2 text-sm leading-6 text-muted-foreground">
+                {interpretation.paragraphs.map((paragraph) => <p key={paragraph}>{paragraph}</p>)}
+              </div>
+            ) : null}
+            {comparisonQuery.isFetching ? (
+              <p className="mt-2 flex items-center gap-2 text-xs text-muted-foreground"><Loader2Icon className="h-3.5 w-3.5 animate-spin" /> Porovnávam okolité sondáže…</p>
+            ) : null}
+          </section>
 
           <p className="mt-4 text-xs text-muted-foreground">
             Zdroj dát: University of Wyoming — Upper Air Soundings (rádiosondáž, BUFR).
