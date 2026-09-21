@@ -40,13 +40,14 @@ function drawBarb(
 ) {
   const knots = spdMs * 1.94384;
   const len = 26;
-  const rad = ((dir + 180) * Math.PI) / 180;
+  // Smer zo sondáže je meteorologický smer ODKIAĽ vietor fúka.
+  const rad = (dir * Math.PI) / 180;
   const dx = Math.sin(rad);
   const dy = -Math.cos(rad);
   const ex = x + dx * len;
   const ey = y + dy * len;
 
-  ctx.strokeStyle = "#cbd5e1";
+  ctx.strokeStyle = "#334155";
   ctx.lineWidth = 1.2;
   ctx.beginPath();
   ctx.moveTo(x, y);
@@ -69,7 +70,7 @@ function drawBarb(
       ctx.lineTo(bx + px * size, by + py * size);
       ctx.lineTo(b2x, b2y);
       ctx.closePath();
-      ctx.fillStyle = "#cbd5e1";
+      ctx.fillStyle = "#334155";
       ctx.fill();
     } else {
       ctx.lineTo(bx + px * size - dx * 3, by + py * size - dy * 3);
@@ -120,9 +121,9 @@ export default function SkewTChart({
     const box: Box = { x: 36, y: 18, w: width - 36 - 40, h: height - 18 - 34 };
     const { xOf, yOf } = makeScales(box);
 
-    ctx.fillStyle = "#0b1220";
+    ctx.fillStyle = "#ffffff";
     ctx.fillRect(0, 0, width, height);
-    ctx.fillStyle = "#0f172a";
+    ctx.fillStyle = "#ffffff";
     ctx.fillRect(box.x, box.y, box.w, box.h);
 
     ctx.save();
@@ -132,7 +133,7 @@ export default function SkewTChart({
     ctx.font = "10px system-ui, sans-serif";
     for (const p of [1000, 925, 850, 700, 600, 500, 400, 300, 250, 200, 150, 100]) {
       const y = yOf(p);
-      ctx.strokeStyle = "rgba(148,163,184,0.3)";
+      ctx.strokeStyle = "rgba(71,85,105,0.34)";
       ctx.lineWidth = 0.8;
       ctx.beginPath();
       ctx.moveTo(box.x, y);
@@ -142,7 +143,7 @@ export default function SkewTChart({
 
     // izotermy (šikmé)
     for (let t = -40; t <= 40; t += 10) {
-      ctx.strokeStyle = t === 0 ? "rgba(56,189,248,0.65)" : "rgba(148,163,184,0.22)";
+      ctx.strokeStyle = t === 0 ? "rgba(2,132,199,0.78)" : "rgba(71,85,105,0.28)";
       ctx.lineWidth = t === 0 ? 1.3 : 0.8;
       ctx.beginPath();
       ctx.moveTo(xOf(t, P_BOT), yOf(P_BOT));
@@ -151,7 +152,7 @@ export default function SkewTChart({
     }
 
     // suché adiabaty
-    ctx.strokeStyle = "rgba(248,113,113,0.22)";
+    ctx.strokeStyle = "rgba(239,68,68,0.3)";
     ctx.lineWidth = 0.8;
     for (let th = -30; th <= 200; th += 10) {
       ctx.beginPath();
@@ -169,7 +170,7 @@ export default function SkewTChart({
     }
 
     // nasýtené adiabaty
-    ctx.strokeStyle = "rgba(52,211,153,0.28)";
+    ctx.strokeStyle = "rgba(22,163,74,0.34)";
     for (let t0 = -20; t0 <= 40; t0 += 5) {
       ctx.beginPath();
       let t = t0;
@@ -187,7 +188,7 @@ export default function SkewTChart({
     }
 
     // čiary miešacieho pomeru
-    ctx.strokeStyle = "rgba(250,204,21,0.3)";
+    ctx.strokeStyle = "rgba(202,138,4,0.38)";
     ctx.setLineDash([4, 4]);
     for (const w of [0.4, 1, 2, 4, 7, 10, 16, 24, 32]) {
       ctx.beginPath();
@@ -248,7 +249,7 @@ export default function SkewTChart({
       shade(false, "rgba(59,130,246,0.22)");
 
       // dráha častice
-      ctx.strokeStyle = "rgba(226,232,240,0.85)";
+      ctx.strokeStyle = "rgba(15,23,42,0.82)";
       ctx.setLineDash([5, 4]);
       ctx.lineWidth = 1.4;
       ctx.beginPath();
@@ -286,11 +287,11 @@ export default function SkewTChart({
     ctx.restore();
 
     // rám a popisky
-    ctx.strokeStyle = "rgba(148,163,184,0.6)";
+    ctx.strokeStyle = "rgba(51,65,85,0.75)";
     ctx.lineWidth = 1;
     ctx.strokeRect(box.x, box.y, box.w, box.h);
 
-    ctx.fillStyle = "#94a3b8";
+    ctx.fillStyle = "#334155";
     ctx.font = "11px system-ui, sans-serif";
     ctx.textAlign = "right";
     for (const p of [1000, 925, 850, 700, 600, 500, 400, 300, 250, 200, 150, 100]) {
@@ -326,6 +327,7 @@ export default function SkewTChart({
   return (
     <canvas
       ref={ref}
+      data-sounding-chart
       style={{ width: "100%", maxWidth: width, aspectRatio: `${width} / ${height}` }}
       className="block h-auto rounded-lg"
     />

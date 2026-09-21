@@ -2,6 +2,7 @@ import { createServerFn } from "@tanstack/react-start";
 import { requireSupabaseAuth } from "@/integrations/supabase/auth-middleware";
 import { setResponseHeader } from "@tanstack/react-start/server";
 import { cached } from "@/lib/server-cache";
+import { SOUNDING_STATIONS } from "@/lib/sounding-stations";
 
 export type SoundingLevel = {
   p: number;
@@ -69,7 +70,8 @@ function parseSounding(html: string): { levels: SoundingLevel[]; indices: Soundi
       rh: num(cols[4]!),
       mixr: num(cols[5]!),
       dir: num(cols[6]!),
-      spd: num(cols[7]!),
+      // Wyoming BUFR uvádza rýchlosť v uzloch; v aplikácii držíme jednotne m/s.
+      spd: num(cols[7]!) == null ? null : Number(cols[7]!.trim()) * 0.514444,
     });
   }
 
@@ -203,5 +205,38 @@ export const getLatestSounding = createServerFn({ method: "GET" })
       last = res;
       slot = new Date(slot.getTime() - 12 * 3600_000);
     }
-    return last!;
+    return last ?? {
+      available: false,
+      stationId: data.stationId,
+      stationTitle: "",
+      day: slot.toISOString().slice(0, 10),
+      hour: slot.getUTCHours(),
+      levels: [],
+      indices: [],
+    };
+  });
+
+function distanceKm(a: { lat: number; lon: number }, b: { lat: number; lon: number }): number {
+  const radians = Math.PI / 180;
+  const dLat = (b.lat - a.lat) * radians;
+  const dLon = (b.lon - a.lon) * radians;
+  const value = Math.sin(dLat / 2) ** 2 + Math.cos(a.lat * radians) * Math.cos(b.lat * radians) * Math.sin(dLon / 2) ** 2;
+  return 6371 * 2 * Math.atan2(Math.sqrt(value), Math.sqrt(1 - value));
+}
+
+/** Najbližšie dostupné sondáže rovnakého termínu na regionálne porovnanie. */
+export const getSoundingComparison = createServerFn({ method: "GET" })
+  .middleware([requireSupabaseAuth])
+  .inputValidator(validate)
+  .handler(async ({ data, context }): Promise<SoundingResult[]> => {
+    await assertStaff(context as never);
+    setResponseHeader("Cache-Control", "private, max-age=300");
+    const selected = SOUNDING_STATIONS.find((station) => station.id === data.stationId);
+    if (!selected) return [];
+    const nearest = SOUNDING_STATIONS
+      .filter((station) => station.id !== selected.id)
+      .sort((a, b) => distanceKm(selected, a) - distanceKm(selected, b))
+      .slice(0, 4);
+    const results = await Promise.all(nearest.map((station) => fetchSounding(station.id, data.day, data.hour)));
+    return results.filter((result) => result.available).slice(0, 3);
   });
