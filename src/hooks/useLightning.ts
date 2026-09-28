@@ -142,7 +142,8 @@ export function useLightning(
     let reconnectTimer: number | null = null;
 
     const connect = () => {
-      const server = 1 + Math.floor(Math.random() * 3);
+      // ws3 má momentálne neplatný certifikát — pripájame sa len na ws1/ws2
+      const server = 1 + Math.floor(Math.random() * 2);
       const ws = new WebSocket(`wss://ws${server}.blitzortung.org/`);
       wsRef.current = ws;
       ws.onopen = () => {

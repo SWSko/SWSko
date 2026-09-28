@@ -102,7 +102,8 @@ async function notify(
     url: content.url,
   });
   try {
-    const { selectSubscribers } = await import("./push-targeting.server");
+    const { selectSubscribers, claimPushSlot } = await import("./push-targeting.server");
+    if (!(await claimPushSlot(supabaseAdmin, `AT:${kind}:${okres}`, severe ? 60 : 180))) return;
     const subs = await selectSubscribers(supabaseAdmin, kind, okres, { severe, country: "AT" });
     if (!subs.length) return;
     const { sendPushToAll } = await import("./notifications.server");

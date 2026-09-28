@@ -193,9 +193,9 @@ function HuWeatherPage() {
                 </tr>
               </thead>
               <tbody>
-                {rows.map((s) => (
+                {rows.map((s, i) => (
                   <tr
-                    key={s.id}
+                    key={`${s.id}-${i}`}
                     onClick={() => setSelected(s)}
                     className="cursor-pointer border-b border-border/60 last:border-0 hover:bg-accent/30"
                   >

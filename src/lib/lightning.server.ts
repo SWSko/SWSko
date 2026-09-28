@@ -254,7 +254,10 @@ export async function detectStorms(supabaseAdmin: AdminClient): Promise<void> {
     });
 
     try {
-      const { selectSubscribers } = await import("./push-targeting.server");
+      const { selectSubscribers, claimPushSlot } = await import("./push-targeting.server");
+      const severeStorm = info.count >= STORM_THRESHOLD * 3;
+      if (!(await claimPushSlot(supabaseAdmin, `${country}:storm:${okres}`, severeStorm ? 60 : 120)))
+        continue;
       // district-targeted; users with "storm alerts from all of Slovakia" are
       // included by selectSubscribers itself
       const subs = await selectSubscribers(supabaseAdmin, "storm", okres, {

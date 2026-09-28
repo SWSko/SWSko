@@ -125,7 +125,9 @@ export async function detectWind(
     });
 
     try {
-      const { selectSubscribers } = await import("./push-targeting.server");
+      const { selectSubscribers, claimPushSlot } = await import("./push-targeting.server");
+      if (!(await claimPushSlot(supabaseAdmin, `SK:wind:${okres}`, level === "danger" ? 60 : 180)))
+        continue;
       const subs = await selectSubscribers(supabaseAdmin, "wind", okres, {
         severe: level === "danger",
       });

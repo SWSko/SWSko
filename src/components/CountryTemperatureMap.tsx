@@ -129,9 +129,9 @@ export default function CountryTemperatureMap({ readings, geoUrl, center, onSele
               weight: 1,
             })}
           />
-          {withCoords.map((r) => (
+          {withCoords.map((r, i) => (
             <Marker
-              key={r.id}
+              key={`${r.id}-${i}`}
               position={[r.lat as number, r.lon as number]}
               icon={L.divIcon({
                 className: "sws-temp-label",

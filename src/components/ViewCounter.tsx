@@ -48,10 +48,10 @@ export function usePageView(type: Props["type"], id: string) {
 
 export function ViewCounter({ type, id, className }: Props) {
   const views = usePageView(type, id);
+  const t = useT();
 
   if (views === null) return null;
 
-  const t = useT();
   const label = t(
     `component.viewCounter.${views === 1 ? "one" : views < 5 ? "few" : "many"}`
   );

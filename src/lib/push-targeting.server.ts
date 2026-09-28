@@ -165,3 +165,26 @@ export async function selectSubscribers(
     })
     .map((s) => ({ id: s.id, endpoint: s.endpoint, p256dh: s.p256dh, auth: s.auth }));
 }
+
+/**
+ * Ochrana pred opakovaným push pri pretrvávajúcom jave: hlásenie sa po 45 min
+ * zmaže a môže vzniknúť nanovo, ale ten istý push (napr. vietor v okrese)
+ * odíde najviac raz za `minutes`. Vracia true, ak sa smie poslať.
+ */
+export async function claimPushSlot(
+  // eslint-disable-next-line @typescript-eslint/no-explicit-any
+  supabaseAdmin: any,
+  key: string,
+  minutes = 180,
+): Promise<boolean> {
+  try {
+    const { data, error } = await supabaseAdmin.rpc("claim_push_slot", {
+      _key: key,
+      _minutes: minutes,
+    });
+    if (error) return true;
+    return data === true;
+  } catch {
+    return true;
+  }
+}

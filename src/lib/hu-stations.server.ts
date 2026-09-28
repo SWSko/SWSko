@@ -20,7 +20,15 @@ export type HuStationsPayload = {
 const OKRES_BY_ID = new Map(OMSZ_STATIONS.map((s) => [s.id, s.okres]));
 
 function build(readings: StationReading[]): HuStationsPayload {
-  const stations: HuStationRow[] = readings
+  // zdroj občas vráti tú istú stanicu dvakrát — necháme len jej prvý záznam
+  const seen = new Set<string>();
+  const unique = readings.filter((r) => {
+    const k = String(r.id);
+    if (seen.has(k)) return false;
+    seen.add(k);
+    return true;
+  });
+  const stations: HuStationRow[] = unique
     .map((r) => ({
       ...r,
       okres: OKRES_BY_ID.get(r.id) ?? "",
