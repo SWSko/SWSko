@@ -41,3 +41,6 @@
 - [x] 1 — PushPrompt (2. návšteva / 20 s, mesačné odloženie) + testovacie upozornenie
 - [x] 1 — profil: súhrn „Čo ti chodí" + tlačidlo testovacieho upozornenia
 - [x] 3 — živý pás „Práve teraz" na úvode (blesky, nárazy, extrémy teplôt, zrážky, hmla; per krajina)
+
+## Kontrola webu (28. 9.)
+- [x] Blesky, hlásenia (45 min), obmedzenie opakovaných upozornení, chyby na stránkach
