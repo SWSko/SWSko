@@ -831,6 +831,21 @@ export type Database = {
         }
         Relationships: []
       }
+      push_cooldowns: {
+        Row: {
+          key: string
+          sent_at: string
+        }
+        Insert: {
+          key: string
+          sent_at?: string
+        }
+        Update: {
+          key?: string
+          sent_at?: string
+        }
+        Relationships: []
+      }
       push_subscriptions: {
         Row: {
           auth: string
@@ -1187,6 +1202,10 @@ export type Database = {
       [_ in never]: never
     }
     Functions: {
+      claim_push_slot: {
+        Args: { _key: string; _minutes: number }
+        Returns: boolean
+      }
       content_view_stats: {
         Args: { _since: string }
         Returns: {
