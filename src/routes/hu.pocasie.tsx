@@ -193,7 +193,7 @@ function HuWeatherPage() {
                 </tr>
               </thead>
               <tbody>
-                {rows.map((s) => (
+                {rows.map((s, i) => (
                   <tr
                     key={`${s.id}-${i}`}
                     onClick={() => setSelected(s)}
