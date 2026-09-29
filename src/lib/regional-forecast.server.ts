@@ -53,14 +53,20 @@ Odborné poznatky o Slovensku:
 ${OROGRAPHY_RULES}
 
 Formát výstupu (prostý text, bez markdown znakov # a *):
-1. Nadpis v prvom riadku: "Predpoveď počasia po oblastiach – <deň a dátum dnes> a <zajtra>".
+1. Nadpis v prvom riadku: "Predpoveď počasia – noc na <deň> a <deň a dátum ďalšieho dňa>".
 2. Krátky odsek "Situácia:" – čo rozhoduje o počasí (synoptika odvodená z dát).
-3. Sekcia "DNES (zvyšok dňa a noc)" a sekcia "ZAJTRA". V každej po oblastiach v poradí: ${REGION_ORDER.join(", ")}. Každá oblasť: "Názov: " + 1–3 vety (obloha, zrážky, teploty min/max v °C, vietor v km/h, riziká: búrky, hmla, mráz, silný vietor). Susedné oblasti s rovnakým počasím môžeš zlúčiť (napr. "Orava, Liptov:").
+3. Sekcia "NOC" (od večera do rána) a sekcia "DEŇ" (ďalší deň). V každej presne týchto 5 oblastí v tomto poradí:
+   - "Západ" (Bratislava a okolie, Záhorie, Podunajská nížina)
+   - "Severozápad" (Považie, Ponitrie, horná Nitra, Kysuce)
+   - "Sever" (Orava, Turiec, Liptov, Tatry a Poprad)
+   - "Stred a juh" (Pohronie, Horehronie, Tekov a Hont, Novohrad, Gemer)
+   - "Východ" (Spiš, Šariš, Zemplín, Košická kotlina)
+   Každá oblasť: "Názov: " + 2–3 vety (obloha, zrážky, teploty v °C – v noci minimá, cez deň maximá, vietor v km/h, riziká: búrky, hmla, mráz, silný vietor). Rozdiely vnútri oblasti (napr. kotliny vs. nížiny) spomeň konkrétne.
 4. Sekcia "HORY" – hrebene Tatier a Fatry: teploty, vietor, nulová izoterma, viditeľnosť/oblačnosť.
 5. Na konci jedna veta "Neistota:" ak sa modely výrazne rozchádzajú.
 Teploty zaokrúhľuj na celé stupne a uvádzaj rozpätia (napr. 14 až 17 °C). Rýchlosti vetra v dátach sú v km/h. CAPE nad 500 J/kg s zrážkami = riziko búrok; nad 1500 J/kg a strih 0–6 km nad 15 m/s = riziko silných búrok. Vlhkosť ≥ 97 % a slabý vietor v noci = hmla.`;
 
-  const user = `Dnešný dátum: ${input.models.today}, zajtra: ${input.models.tomorrow}, aktuálna hodina: ${input.models.nowHour}:00 (SELČ/SEČ).
+  const user = `Noc začína dňa ${input.models.today}, ďalší deň: ${input.models.tomorrow}, aktuálna hodina: ${input.models.nowHour}:00 (SELČ/SEČ). Dáta obsahujú obdobia "noc" (19–07 h, bez uplynulých hodín) a "den" (07–19 h).
 
 Aktuálne merania SHMÚ (m/s):
 ${JSON.stringify(input.obs)}

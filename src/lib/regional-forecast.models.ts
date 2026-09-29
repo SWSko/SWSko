@@ -110,8 +110,16 @@ export async function modelData() {
   });
 
   const now = bratislavaParts(new Date().toISOString());
-  const today = now.day;
-  const tomorrow = bratislavaParts(new Date(Date.now() + 86_400_000).toISOString()).day;
+  // Po polnoci (do 5 h) je „najbližšia noc“ tá prebiehajúca a „ďalší deň“ je dnešok.
+  const afterMidnight = now.hour < 5;
+  const nightStartDay = afterMidnight
+    ? bratislavaParts(new Date(Date.now() - 86_400_000).toISOString()).day
+    : now.day;
+  const nextDay = afterMidnight
+    ? now.day
+    : bratislavaParts(new Date(Date.now() + 86_400_000).toISOString()).day;
+  const today = nightStartDay;
+  const tomorrow = nextDay;
 
   return {
     today,
@@ -119,26 +127,15 @@ export async function modelData() {
     nowHour: now.hour,
     points: FORECAST_POINTS.map((pt, i) => {
       const h = list[i]!.hourly;
-      const periods: Record<string, number[]> = {
-        dnes_zvysok: [], noc: [], zajtra_den: [], zajtra_vecer: [],
-      };
+      const periods: Record<string, number[]> = { noc: [], den: [] };
       h.time.forEach((t, k) => {
         const [d, hh] = t.split("T");
         const hour = Number(hh!.slice(0, 2));
-        if (d === today && hour >= now.hour) periods["dnes_zvysok"]!.push(k);
-        else if ((d === today && hour >= 21) || (d === tomorrow && hour < 7)) periods["noc"]!.push(k);
-        if (d === tomorrow && hour >= 7 && hour < 19) periods["zajtra_den"]!.push(k);
-        if (d === tomorrow && hour >= 19) periods["zajtra_vecer"]!.push(k);
+        const inNight = (d === nightStartDay && hour >= 19) || (d === nextDay && hour < 7);
+        const notPast = d !== now.day || hour >= now.hour;
+        if (inNight && notPast) periods["noc"]!.push(k);
+        if (d === nextDay && hour >= 7 && hour < 19) periods["den"]!.push(k);
       });
-      // noc – od 21 h dnes do 7 h zajtra
-      periods["noc"] = h.time
-        .map((t, k) => ({ t, k }))
-        .filter(({ t }) => {
-          const [d, hh] = t.split("T");
-          const hour = Number(hh!.slice(0, 2));
-          return (d === today && hour >= 21) || (d === tomorrow && hour < 7);
-        })
-        .map(({ k }) => k);
       const out: Record<string, Record<string, unknown>> = {};
       for (const [name, idx] of Object.entries(periods)) {
         if (!idx.length) continue;
