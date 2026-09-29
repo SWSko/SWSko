@@ -9,7 +9,8 @@ import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Textarea } from "@/components/ui/textarea";
 import { Switch } from "@/components/ui/switch";
-import { Loader2Icon, SaveIcon, UploadIcon, XIcon } from "lucide-react";
+import { Loader2Icon, SaveIcon, SparklesIcon, UploadIcon, XIcon } from "lucide-react";
+import { generateRegionalForecast } from "@/lib/regional-forecast.functions";
 import { supabase } from "@/integrations/supabase/client";
 
 export const Route = createFileRoute("/_authenticated/admin/predpovede/$id")({
@@ -41,6 +42,9 @@ function EditForecastPage() {
   const [sendNotification, setSendNotification] = useState(isNew);
   const [uploading, setUploading] = useState(false);
   const [error, setError] = useState<string | null>(null);
+  const [generating, setGenerating] = useState(false);
+  const [generatedAt, setGeneratedAt] = useState<string | null>(null);
+  const generate = useServerFn(generateRegionalForecast);
 
   useEffect(() => {
     if (existing) {
@@ -112,6 +116,29 @@ function EditForecastPage() {
     }
   }
 
+  async function handleGenerate() {
+    if (content.trim() && !window.confirm("Prepísať súčasný text návrhom?")) return;
+    setGenerating(true);
+    setError(null);
+    try {
+      const res = await generate();
+      if (!res.ok) {
+        setError(res.error);
+        return;
+      }
+      setContent(res.text);
+      setGeneratedAt(res.generatedAt);
+      if (!title.trim()) {
+        const first = res.text.split("\n")[0]?.trim();
+        if (first) setTitle(first.slice(0, 120));
+      }
+    } catch (err) {
+      setError(err instanceof Error ? err.message : "Návrh sa nepodarilo vytvoriť.");
+    } finally {
+      setGenerating(false);
+    }
+  }
+
   if (!isNew && isLoading) {
     return (
       <main className="flex min-h-screen items-center justify-center bg-background">
@@ -173,14 +200,30 @@ function EditForecastPage() {
           </div>
 
           <div>
-            <Label htmlFor="content">Text predpovede</Label>
+            <div className="mb-2 flex flex-wrap items-center justify-between gap-2">
+              <Label htmlFor="content">Text predpovede</Label>
+              <Button type="button" variant="outline" size="sm" onClick={handleGenerate} disabled={generating}>
+                {generating ? (
+                  <Loader2Icon className="mr-2 h-4 w-4 animate-spin" />
+                ) : (
+                  <SparklesIcon className="mr-2 h-4 w-4" />
+                )}
+                {generating ? "Generujem… (cca 30–90 s)" : "Vygenerovať návrh po oblastiach"}
+              </Button>
+            </div>
             <Textarea
               id="content"
               value={content}
               onChange={(e) => setContent(e.target.value)}
-              rows={12}
+              rows={generatedAt ? 28 : 12}
               required
             />
+            {generatedAt && (
+              <p className="mt-1 text-xs text-muted-foreground">
+                Návrh z modelov ICON-D2, AROME, HARMONIE, ICON-EU, ECMWF a sondáží (
+                {new Date(generatedAt).toLocaleString("sk-SK")}). Pred zverejnením ho skontroluj.
+              </p>
+            )}
           </div>
 
           <div className="flex items-center gap-3">
