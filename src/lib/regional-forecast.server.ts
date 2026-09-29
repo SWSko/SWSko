@@ -63,8 +63,8 @@ function bratislavaParts(iso: string) {
 }
 
 /** Stiahne jeden model pre všetky body; kľúče doplní o príponu modelu. */
-/** ICON-D2 pokrýva len západnú a strednú časť SR (po ~20,3° v. d.). */
-const inDomain = (model: string, lon: number) => model !== "icon_d2" || lon <= 20.3;
+/** ICON-D2 pokrýva len západnú a strednú časť SR (po ~18,3° v. d.). */
+const inDomain = (model: string, lon: number) => model !== "icon_d2" || lon <= 18.3;
 
 async function fetchModel(model: string): Promise<Array<Hourly | null> | null> {
   const pts = FORECAST_POINTS.filter((p) => inDomain(model, p.lon));
@@ -201,7 +201,7 @@ export async function buildRegionalForecastInput() {
 }
 
 export function buildPrompt(input: Awaited<ReturnType<typeof buildRegionalForecastInput>>) {
-  const system = `Si skúsený synoptický meteorológ Slovenského hydrometeorologického prostredia a píšeš predpoveď pre web Severe Weather Slovakia. Píš spisovnou slovenčinou, vecne a odborne, ale zrozumiteľne pre verejnosť. Nevymýšľaj si čísla – vychádzaj z dát modelov, sondáží a meraní. Pri rozchode modelov uprednostni vysokorozlišovacie (ICON-D2 – len západ a stred SR, HARMONIE-AROME) pre dnešok a zajtra, globálne (ECMWF, ICON-EU) ber ako kontrolu synoptiky.
+  const system = `Si skúsený synoptický meteorológ Slovenského hydrometeorologického prostredia a píšeš predpoveď pre web Severe Weather Slovakia. Píš spisovnou slovenčinou, vecne a odborne, ale zrozumiteľne pre verejnosť. Nevymýšľaj si čísla – vychádzaj z dát modelov, sondáží a meraní. Pri rozchode modelov uprednostni vysokorozlišovacie (ICON-D2 – len západ SR, HARMONIE-AROME) pre dnešok a zajtra, globálne (ECMWF, ICON-EU) ber ako kontrolu synoptiky.
 
 Odborné poznatky o Slovensku:
 ${OROGRAPHY_RULES}
