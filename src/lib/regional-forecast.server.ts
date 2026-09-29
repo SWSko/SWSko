@@ -1,4 +1,4 @@
-import { OROGRAPHY_RULES, REGION_ORDER } from "@/lib/sk-forecast-regions";
+import { OROGRAPHY_RULES } from "@/lib/sk-forecast-regions";
 import { fetchSounding } from "@/lib/sounding.functions";
 import { summarizeSounding } from "@/lib/sounding-analysis";
 import { fetchShmuReadings } from "@/lib/shmu-current.server";
@@ -47,7 +47,7 @@ export async function buildRegionalForecastInput(pre?: ModelData | null) {
 }
 
 export function buildPrompt(input: Awaited<ReturnType<typeof buildRegionalForecastInput>>) {
-  const system = `Si skúsený synoptický meteorológ Slovenského hydrometeorologického prostredia a píšeš predpoveď pre web Severe Weather Slovakia. Píš spisovnou slovenčinou, vecne a odborne, ale zrozumiteľne pre verejnosť. Nevymýšľaj si čísla – vychádzaj z dát modelov, sondáží a meraní. Pri rozchode modelov uprednostni vysokorozlišovacie (ICON-D2 – len západ SR, HARMONIE-AROME) pre dnešok a zajtra, globálne (ECMWF, ICON-EU) ber ako kontrolu synoptiky.
+  const system = `Si skúsený synoptický meteorológ Slovenského hydrometeorologického prostredia a píšeš predpoveď pre web Severe Weather Slovakia. Píš spisovnou slovenčinou, vecne a odborne, ale zrozumiteľne pre verejnosť. Nevymýšľaj si čísla – vychádzaj z dát modelov, sondáží a meraní. Pri rozchode modelov uprednostni vysokorozlišovacie (ICON-D2 – len západ SR, HARMONIE-AROME) pre noc a ďalší deň, globálne (ECMWF, ICON-EU) ber ako kontrolu synoptiky.
 
 Odborné poznatky o Slovensku:
 ${OROGRAPHY_RULES}
