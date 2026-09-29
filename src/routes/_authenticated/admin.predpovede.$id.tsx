@@ -220,7 +220,7 @@ function EditForecastPage() {
             />
             {generatedAt && (
               <p className="mt-1 text-xs text-muted-foreground">
-                Návrh z modelov ICON-D2, AROME, HARMONIE, ICON-EU, ECMWF a sondáží (
+                Návrh z modelov ICON-D2, HARMONIE-AROME, ICON-EU, ECMWF a sondáží (
                 {new Date(generatedAt).toLocaleString("sk-SK")}). Pred zverejnením ho skontroluj.
               </p>
             )}
