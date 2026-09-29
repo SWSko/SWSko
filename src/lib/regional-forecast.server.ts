@@ -63,16 +63,47 @@ function bratislavaParts(iso: string) {
   return { day: `${get("year")}-${get("month")}-${get("day")}`, hour: Number(get("hour")) % 24 };
 }
 
-async function modelData() {
+/** Stiahne jeden model pre všetky body; kľúče doplní o príponu modelu. */
+async function fetchModel(model: string): Promise<Hourly[] | null> {
   const lat = FORECAST_POINTS.map((p) => p.lat).join(",");
   const lon = FORECAST_POINTS.map((p) => p.lon).join(",");
   const url =
     `https://api.open-meteo.com/v1/forecast?latitude=${lat}&longitude=${lon}` +
-    `&hourly=${HOURLY.join(",")}&models=${MODELS.join(",")}&timezone=Europe%2FBratislava&forecast_days=3&wind_speed_unit=kmh`;
-  const res = await fetch(url, { signal: AbortSignal.timeout(30_000) });
-  if (!res.ok) throw new Error("Dáta modelov sa nepodarilo načítať.");
-  const json = (await res.json()) as Array<{ hourly: Hourly }> | { hourly: Hourly };
-  const list = Array.isArray(json) ? json : [json];
+    `&hourly=${HOURLY.join(",")}&models=${model}&timezone=Europe%2FBratislava&forecast_days=3&wind_speed_unit=kmh`;
+  for (let attempt = 0; attempt < 3; attempt++) {
+    try {
+      const res = await fetch(url, { signal: AbortSignal.timeout(25_000) });
+      if (res.ok) {
+        const json = (await res.json()) as Array<{ hourly: Hourly }> | { hourly: Hourly };
+        const list = Array.isArray(json) ? json : [json];
+        return list.map(({ hourly }) => {
+          const out = { time: hourly.time } as Hourly;
+          for (const [k, v] of Object.entries(hourly)) {
+            if (k === "time") continue;
+            out[k.endsWith(`_${model}`) ? k : `${k}_${model}`] = v as unknown[];
+          }
+          return out;
+        });
+      }
+      console.error("open-meteo", model, res.status, (await res.text()).slice(0, 200));
+      if (res.status !== 429 && res.status < 500) return null;
+    } catch (e) {
+      console.error("open-meteo", model, e);
+    }
+    await new Promise((r) => setTimeout(r, 1500 * (attempt + 1)));
+  }
+  return null;
+}
+
+async function modelData() {
+  const results = await Promise.all(MODELS.map((m) => fetchModel(m)));
+  const ok = results.filter((r): r is Hourly[] => !!r);
+  if (!ok.length) throw new Error("Dáta modelov sa nepodarilo načítať (zdroj Open-Meteo je dočasne nedostupný). Skús to o pár minút.");
+  const list = FORECAST_POINTS.map((_, i) => {
+    const merged = { time: ok[0]![i]!.time } as Hourly;
+    for (const r of ok) Object.assign(merged, r[i], { time: merged.time });
+    return { hourly: merged };
+  });
 
   const now = bratislavaParts(new Date().toISOString());
   const today = now.day;
