@@ -1,5 +1,6 @@
 import { createServerFn } from "@tanstack/react-start";
 import { requireSupabaseAuth } from "@/integrations/supabase/auth-middleware";
+import type { ModelData } from "@/lib/regional-forecast.models";
 
 export type RegionalForecastResult =
   | { ok: true; text: string; generatedAt: string }
@@ -66,7 +67,13 @@ async function streamText(apiKey: string, system: string, user: string): Promise
 
 export const generateRegionalForecast = createServerFn({ method: "POST" })
   .middleware([requireSupabaseAuth])
-  .handler(async ({ context }): Promise<RegionalForecastResult> => {
+  .inputValidator((input: { models?: ModelData | null } | undefined) => {
+    const models = input?.models ?? null;
+    if (models && (!Array.isArray(models.points) || JSON.stringify(models).length > 400_000))
+      throw new Error("Neplatné dáta modelov.");
+    return { models };
+  })
+  .handler(async ({ context, data }): Promise<RegionalForecastResult> => {
     const [admin, moderator] = await Promise.all([
       context.supabase.rpc("has_role", { _user_id: context.userId, _role: "admin" }),
       context.supabase.rpc("has_role", { _user_id: context.userId, _role: "moderator" }),
@@ -76,7 +83,7 @@ export const generateRegionalForecast = createServerFn({ method: "POST" })
     if (!apiKey) return { ok: false, error: "Chýba konfigurácia AI." };
     try {
       const { buildRegionalForecastInput, buildPrompt } = await import("@/lib/regional-forecast.server");
-      const input = await buildRegionalForecastInput();
+      const input = await buildRegionalForecastInput(data.models);
       const { system, user } = buildPrompt(input);
       const text = await streamText(apiKey, system, user);
       if (!text) return { ok: false, error: "AI nevrátila žiadny text." };
