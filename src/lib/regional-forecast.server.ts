@@ -5,7 +5,6 @@ import { fetchShmuReadings } from "@/lib/shmu-current.server";
 
 const MODELS = [
   "icon_d2",
-  "meteofrance_arome_france_hd",
   "knmi_harmonie_arome_europe",
   "icon_eu",
   "ecmwf_ifs025",
@@ -64,9 +63,13 @@ function bratislavaParts(iso: string) {
 }
 
 /** Stiahne jeden model pre všetky body; kľúče doplní o príponu modelu. */
-async function fetchModel(model: string): Promise<Hourly[] | null> {
-  const lat = FORECAST_POINTS.map((p) => p.lat).join(",");
-  const lon = FORECAST_POINTS.map((p) => p.lon).join(",");
+/** ICON-D2 pokrýva len západnú a strednú časť SR (po ~20,3° v. d.). */
+const inDomain = (model: string, lon: number) => model !== "icon_d2" || lon <= 20.3;
+
+async function fetchModel(model: string): Promise<Array<Hourly | null> | null> {
+  const pts = FORECAST_POINTS.filter((p) => inDomain(model, p.lon));
+  const lat = pts.map((p) => p.lat).join(",");
+  const lon = pts.map((p) => p.lon).join(",");
   const url =
     `https://api.open-meteo.com/v1/forecast?latitude=${lat}&longitude=${lon}` +
     `&hourly=${HOURLY.join(",")}&models=${model}&timezone=Europe%2FBratislava&forecast_days=3&wind_speed_unit=kmh`;
@@ -76,7 +79,8 @@ async function fetchModel(model: string): Promise<Hourly[] | null> {
       if (res.ok) {
         const json = (await res.json()) as Array<{ hourly: Hourly }> | { hourly: Hourly };
         const list = Array.isArray(json) ? json : [json];
-        return list.map(({ hourly }) => {
+        const mapped = list.map(({ hourly }) => {
+          if (!hourly?.time) return null;
           const out = { time: hourly.time } as Hourly;
           for (const [k, v] of Object.entries(hourly)) {
             if (k === "time") continue;
@@ -84,6 +88,8 @@ async function fetchModel(model: string): Promise<Hourly[] | null> {
           }
           return out;
         });
+        let j = 0;
+        return FORECAST_POINTS.map((p) => (inDomain(model, p.lon) ? (mapped[j++] ?? null) : null));
       }
       console.error("open-meteo", model, res.status, (await res.text()).slice(0, 200));
       if (res.status !== 429 && res.status < 500) return null;
@@ -97,11 +103,12 @@ async function fetchModel(model: string): Promise<Hourly[] | null> {
 
 async function modelData() {
   const results = await Promise.all(MODELS.map((m) => fetchModel(m)));
-  const ok = results.filter((r): r is Hourly[] => !!r);
+  const ok = results.filter((r): r is Array<Hourly | null> => !!r);
   if (!ok.length) throw new Error("Dáta modelov sa nepodarilo načítať (zdroj Open-Meteo je dočasne nedostupný). Skús to o pár minút.");
   const list = FORECAST_POINTS.map((_, i) => {
-    const merged = { time: ok[0]![i]!.time } as Hourly;
-    for (const r of ok) Object.assign(merged, r[i], { time: merged.time });
+    const time = ok.map((r) => r[i]?.time).find(Boolean) ?? [];
+    const merged = { time } as Hourly;
+    for (const r of ok) if (r[i]) Object.assign(merged, r[i], { time });
     return { hourly: merged };
   });
 
@@ -194,7 +201,7 @@ export async function buildRegionalForecastInput() {
 }
 
 export function buildPrompt(input: Awaited<ReturnType<typeof buildRegionalForecastInput>>) {
-  const system = `Si skúsený synoptický meteorológ Slovenského hydrometeorologického prostredia a píšeš predpoveď pre web Severe Weather Slovakia. Píš spisovnou slovenčinou, vecne a odborne, ale zrozumiteľne pre verejnosť. Nevymýšľaj si čísla – vychádzaj z dát modelov, sondáží a meraní. Pri rozchode modelov uprednostni vysokorozlišovacie (ICON-D2, AROME, HARMONIE) pre dnešok a zajtra, globálne (ECMWF, ICON-EU) ber ako kontrolu synoptiky.
+  const system = `Si skúsený synoptický meteorológ Slovenského hydrometeorologického prostredia a píšeš predpoveď pre web Severe Weather Slovakia. Píš spisovnou slovenčinou, vecne a odborne, ale zrozumiteľne pre verejnosť. Nevymýšľaj si čísla – vychádzaj z dát modelov, sondáží a meraní. Pri rozchode modelov uprednostni vysokorozlišovacie (ICON-D2 – len západ a stred SR, HARMONIE-AROME) pre dnešok a zajtra, globálne (ECMWF, ICON-EU) ber ako kontrolu synoptiky.
 
 Odborné poznatky o Slovensku:
 ${OROGRAPHY_RULES}
