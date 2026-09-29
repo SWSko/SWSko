@@ -110,7 +110,7 @@ function thin(levels: SoundingLevel[]): SoundingLevel[] {
   return out;
 }
 
-async function fetchSounding(stationId: string, day: string, hour: number): Promise<SoundingResult> {
+export async function fetchSounding(stationId: string, day: string, hour: number): Promise<SoundingResult> {
   const hh = String(hour).padStart(2, "0");
   return cached(`sounding:${stationId}:${day}:${hh}`, 30 * 60_000, async () => {
     const url = `https://weather.uwyo.edu/wsgi/sounding?datetime=${encodeURIComponent(
