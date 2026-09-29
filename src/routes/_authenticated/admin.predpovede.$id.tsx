@@ -216,7 +216,7 @@ function EditForecastPage() {
                 ) : (
                   <SparklesIcon className="mr-2 h-4 w-4" />
                 )}
-                {generating ? "Generujem… (cca 30–90 s)" : "Vygenerovať návrh po oblastiach"}
+                {generating ? "Generujem… (cca 30–60 s)" : "Vygenerovať návrh po oblastiach"}
               </Button>
             </div>
             <Textarea
