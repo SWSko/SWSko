@@ -11,6 +11,7 @@ import { Textarea } from "@/components/ui/textarea";
 import { Switch } from "@/components/ui/switch";
 import { Loader2Icon, SaveIcon, SparklesIcon, UploadIcon, XIcon } from "lucide-react";
 import { generateRegionalForecast } from "@/lib/regional-forecast.functions";
+import { modelData } from "@/lib/regional-forecast.models";
 import { supabase } from "@/integrations/supabase/client";
 
 export const Route = createFileRoute("/_authenticated/admin/predpovede/$id")({
@@ -121,7 +122,14 @@ function EditForecastPage() {
     setGenerating(true);
     setError(null);
     try {
-      const res = await generate();
+      // Dáta modelov sťahujeme z prehliadača — zdieľaná IP servera často narazí na denný limit Open-Meteo.
+      let models = null;
+      try {
+        models = await modelData();
+      } catch {
+        models = null;
+      }
+      const res = await generate({ data: { models } });
       if (!res.ok) {
         setError(res.error);
         return;
