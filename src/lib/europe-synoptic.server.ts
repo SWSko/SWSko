@@ -14,7 +14,7 @@ export async function fetchEuropeanPressure(): Promise<SynopticData> {
     const batch = locations.slice(start, start + 100);
     const params = new URLSearchParams({
       latitude: batch.map((p) => p.lat).join(","), longitude: batch.map((p) => p.lon).join(","),
-      hourly: "pressure_msl", models: "icon_seamless", forecast_days: "3", timezone: "GMT",
+      hourly: "pressure_msl", models: "icon_global", forecast_days: "3", timezone: "GMT",
     });
     const response = await fetch(`https://api.open-meteo.com/v1/forecast?${params}`, { signal: AbortSignal.timeout(20_000) });
     if (!response.ok) throw new Error(`European pressure source unavailable (${response.status})`);
