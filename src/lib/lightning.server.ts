@@ -103,12 +103,23 @@ export function resolveOkres(features: DistrictFeature[], lat: number, lon: numb
         : geom.type === "MultiPolygon"
           ? (geom.coordinates as number[][][][]).some((p) => polygonContains(p, lon, lat))
           : false;
-    if (hit) return f.properties?.name ?? null;
+    if (hit) {
+      const name = f.properties?.name ?? null;
+      return name === "území Hlavního města Prahy" ? "Praha" : name;
+    }
   }
   return null;
 }
 
 type AdminClient = SupabaseClient<Database>;
+
+/** Resolve districts from trusted polygons, never from browser-supplied names. */
+export async function loadLightningDistricts(origin: string) {
+  const files = ["sk-districts", "cz-districts", "at-districts", "pl-districts", "hu-districts"] as const;
+  const groups = await Promise.all(files.map((file) => loadDistricts(origin, file)));
+  if (groups.some((features) => !features.length)) throw new Error("Lightning district boundaries unavailable");
+  return groups.flat();
+}
 
 /** stable key: one automatic report per district per 30-minute bucket */
 function autoKey(okres: string): string {
@@ -177,6 +188,7 @@ export async function detectStorms(supabaseAdmin: AdminClient): Promise<void> {
     .from("reports")
     .select("okres")
     .eq("is_auto", true)
+    .eq("typ_javu", "Búrka")
     .gte("created_at", cooldownSince);
   const blocked = new Set((existing ?? []).map((r) => r.okres));
 

@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState } from "react";
-import { ingestStrikes, listRecentStrikes, listStrikesInBox } from "@/lib/lightning.functions";
+import { ingestStrikes, listStrikesInBox } from "@/lib/lightning.functions";
 
 export type Strike = { id: string; lat: number; lon: number; time: number; okres?: string | null };
 
@@ -69,9 +69,7 @@ export function useLightning(
     if (!enabled) return;
     let cancelled = false;
     const box = boxRef.current;
-    const load = persist
-      ? listRecentStrikes()
-      : listStrikesInBox({
+    const load = listStrikesInBox({
           data: {
             minLat: box.minLat,
             maxLat: box.maxLat,

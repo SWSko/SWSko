@@ -1,13 +1,14 @@
 import { createServerFn } from "@tanstack/react-start";
 import { z } from "zod";
 import { createServerSupabaseClient } from "./supabase-helpers";
-import { detectStorms, dedupKey } from "./lightning.server";
+import { detectStorms, dedupKey, loadLightningDistricts, resolveOkres } from "./lightning.server";
+import { getRequestUrl } from "@tanstack/react-start/server";
 import { LIGHTNING_WINDOW_MS } from "./lightning-constants";
 
 const strikeSchema = z.object({
   time: z.number().int().positive(),
-  lat: z.number().min(47).max(50),
-  lon: z.number().min(16).max(23),
+  lat: z.number().min(45.3).max(55.4),
+  lon: z.number().min(9).max(24.8),
   okres: z.string().trim().min(2).max(80).nullable().optional(),
 });
 
@@ -112,6 +113,7 @@ export const ingestStrikes = createServerFn({ method: "POST" })
   .handler(async ({ data }) => {
     if (!data.strikes.length) return { stored: 0 };
     const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
+    const districts = await loadLightningDistricts(new URL(getRequestUrl()).origin);
 
     const oldest = Date.now() - LIGHTNING_WINDOW_MS;
     const rows = data.strikes
@@ -120,7 +122,7 @@ export const ingestStrikes = createServerFn({ method: "POST" })
         struck_at: new Date(s.time).toISOString(),
         lat: s.lat,
         lon: s.lon,
-        okres: s.okres ?? null,
+        okres: resolveOkres(districts, s.lat, s.lon),
         dedup_key: dedupKey(s.time, s.lat, s.lon),
       }));
     if (!rows.length) return { stored: 0 };
