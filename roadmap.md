@@ -51,3 +51,9 @@
 - [x] PushKind „nowcast“ v push-targeting
 - [x] Cron poll-nowcast 7,22,37,52 * * * * (96×/deň)
 - [x] Overené: manuálny beh ok (53 okresov, 0 chýb), tsgo čistý, build OK
+
+## Tlakové útvary a fronty — SK a okolie (8. 10.)
+- [x] Vrstvy Tlak a Fronty z modelu DWD ICON-EU
+- [x] Izobary po 5 hPa, stredy V/N a automaticky odhadnuté fronty
+- [x] Časová os Teraz až +24 h po 3 hodinách
+- [x] Tlak a fronty v tmavom exporte mapy s časom platnosti a atribúciou

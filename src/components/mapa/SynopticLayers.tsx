@@ -1,4 +1,5 @@
-import { CircleMarker, Marker, Polyline, Tooltip } from "react-leaflet";
+import { Fragment } from "react";
+import { Marker, Polyline, Tooltip } from "react-leaflet";
 import L from "leaflet";
 import type { FrontLine, FrontType, SynopticFrame } from "@/lib/synoptic";
 
@@ -57,16 +58,17 @@ export function FrontsLayer({ frame }: { frame: SynopticFrame }) {
       {frame.fronts.map((front, index) => {
         const marker = pathMarker(front, index);
         return (
-          <Polyline
-            key={`${front.type}-${index}`}
-            positions={front.points}
-            pathOptions={{ color: FRONT_COLOR[front.type], weight: 4, opacity: 0.92 }}
-          >
-            <Tooltip sticky>
-              <span className="text-xs font-medium">
-                {FRONT_LABEL[front.type]} · automatický odhad modelu
-              </span>
-            </Tooltip>
+          <Fragment key={`${front.type}-${index}`}>
+            <Polyline
+              positions={front.points}
+              pathOptions={{ color: FRONT_COLOR[front.type], weight: 4, opacity: 0.92 }}
+            >
+              <Tooltip sticky>
+                <span className="text-xs font-medium">
+                  {FRONT_LABEL[front.type]} · automatický odhad modelu
+                </span>
+              </Tooltip>
+            </Polyline>
             <Marker
               position={marker.point}
               interactive={false}
@@ -77,12 +79,9 @@ export function FrontsLayer({ frame }: { frame: SynopticFrame }) {
                 iconAnchor: [9, 9],
               })}
             />
-          </Polyline>
+          </Fragment>
         );
       })}
-      {frame.fronts.length === 0 ? (
-        <CircleMarker center={[48.7, 19.5]} radius={0} opacity={0} fillOpacity={0} interactive={false} />
-      ) : null}
     </>
   );
 }

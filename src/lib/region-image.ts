@@ -22,12 +22,13 @@ import { OMSZ_BOUNDS } from "@/lib/hu-radar-bounds";
 import { styleForJav } from "@/lib/jav-style";
 import { toKmh, windLevel, WIND_LEVEL_COLOR } from "@/lib/wind-constants";
 import type { Report } from "@/lib/reports.functions";
+import type { SynopticFrame } from "@/lib/synoptic";
 
 const W = 1200;
 const H = 1200;
 const ACCENT = "#38bdf8";
 
-export type RegionLayer = "radar" | "blesky" | "vietor" | "hlasenia" | "teploty";
+export type RegionLayer = "radar" | "blesky" | "vietor" | "hlasenia" | "teploty" | "tlak" | "fronty";
 
 export type RegionImageInput = {
   layers: RegionLayer[];
@@ -35,6 +36,7 @@ export type RegionImageInput = {
   gusts: { lat: number; lon: number; gust: number; name: string }[];
   strikes: { lat: number; lon: number }[];
   temps: { lat: number; lon: number; temp: number }[];
+  synopticFrame: SynopticFrame | null;
 };
 
 const GEO_URLS = [
@@ -67,6 +69,8 @@ const LAYER_LABEL: Record<RegionLayer, string> = {
   vietor: "Vietor",
   hlasenia: "Hlásenia",
   teploty: "Teploty",
+  tlak: "Tlak",
+  fronty: "Fronty",
 };
 
 function tempColor(t: number): string {
@@ -160,6 +164,59 @@ export async function renderRegionImage(input: RegionImageInput): Promise<Report
   }
   ctx.globalAlpha = 1;
 
+  if (has("tlak") && input.synopticFrame) {
+    ctx.save();
+    ctx.strokeStyle = "rgba(226,232,240,0.88)";
+    ctx.fillStyle = "#e2e8f0";
+    ctx.font = "700 13px system-ui, sans-serif";
+    for (const line of input.synopticFrame.isobars) {
+      ctx.beginPath();
+      line.points.forEach(([lat, lon], index) => {
+        const [px, py] = project(lon, lat);
+        if (index === 0) ctx.moveTo(px, py); else ctx.lineTo(px, py);
+      });
+      ctx.lineWidth = line.value % 10 === 0 ? 2 : 1.2;
+      ctx.stroke();
+      const labelAt = line.points[Math.floor(line.points.length / 2)];
+      if (labelAt) {
+        const [px, py] = project(labelAt[1], labelAt[0]);
+        ctx.fillText(String(line.value), px + 3, py - 3);
+      }
+    }
+    ctx.textAlign = "center";
+    for (const center of input.synopticFrame.centers) {
+      const [px, py] = project(center.lon, center.lat);
+      ctx.fillStyle = center.kind === "high" ? "#38bdf8" : "#fb7185";
+      ctx.font = "900 29px system-ui, sans-serif";
+      ctx.fillText(center.kind === "high" ? "V" : "N", px, py);
+      ctx.font = "700 12px system-ui, sans-serif";
+      ctx.fillText(String(center.value), px, py + 15);
+    }
+    ctx.restore();
+  }
+
+  if (has("fronty") && input.synopticFrame) {
+    const colors = { cold: "#38bdf8", warm: "#fb7185", occluded: "#c084fc" } as const;
+    ctx.save();
+    for (const front of input.synopticFrame.fronts) {
+      ctx.beginPath();
+      front.points.forEach(([lat, lon], index) => {
+        const [px, py] = project(lon, lat);
+        if (index === 0) ctx.moveTo(px, py); else ctx.lineTo(px, py);
+      });
+      ctx.strokeStyle = colors[front.type];
+      ctx.lineWidth = 4;
+      ctx.stroke();
+      for (let i = 1; i < front.points.length; i += 3) {
+        const [px, py] = project(front.points[i][1], front.points[i][0]);
+        ctx.fillStyle = colors[front.type];
+        ctx.font = "900 18px system-ui, sans-serif";
+        ctx.fillText(front.type === "cold" ? "▲" : front.type === "warm" ? "●" : i % 2 ? "▲" : "●", px, py);
+      }
+    }
+    ctx.restore();
+  }
+
   if (has("blesky")) {
     for (const s of input.strikes) {
       const [px, py] = project(s.lon, s.lat);
@@ -218,6 +275,8 @@ export async function renderRegionImage(input: RegionImageInput): Promise<Report
     }
     ctx.textAlign = "left";
   }
+  if (has("tlak") && input.synopticFrame) chip(`Tlak · platnosť ${new Date(input.synopticFrame.validTime).toLocaleTimeString("sk-SK", { hour: "2-digit", minute: "2-digit" })}`, "#e2e8f0");
+  if (has("fronty") && input.synopticFrame) chip(`${input.synopticFrame.fronts.length} frontálnych rozhraní`, "#c084fc");
 
   // hranice štátov — zvýraznené, ale jemnejšie ako na živej mape
   ctx.save();
@@ -279,7 +338,7 @@ export async function renderRegionImage(input: RegionImageInput): Promise<Report
     drawDbzScale(ctx, 48, Math.min(y + 76, H - 150), W - 96);
   }
 
-  drawFooter(ctx, "Dáta: SHMÚ, ČHMÚ, GeoSphere Austria, Blitzortung.org");
+  drawFooter(ctx, `Dáta: SHMÚ, ČHMÚ, GeoSphere Austria, Blitzortung.org${has("tlak") || has("fronty") ? ", DWD ICON-EU (CC BY 4.0)" : ""}`);
 
   const blob = await new Promise<Blob>((resolve, reject) => {
     canvas.toBlob((b) => (b ? resolve(b) : reject(new Error("Export zlyhal."))), "image/png");

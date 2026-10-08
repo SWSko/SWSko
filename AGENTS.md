@@ -8,3 +8,5 @@
 > Commits you push to the connected branch sync back to Lovable and show up in
 > the editor, so keep the branch in a working state.
 <!-- LOVABLE:END -->
+
+- Keep synoptic pressure and front processing behind the public weather endpoint with a shared cache, because clients should receive lightweight derived geometry rather than raw model grids.

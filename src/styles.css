@@ -4,6 +4,38 @@
 
 @custom-variant dark (&:is(.dark *));
 
+.synoptic-pressure-center,
+.synoptic-front-symbol {
+  background: transparent;
+  border: 0;
+}
+
+.synoptic-pressure-center span {
+  display: flex;
+  height: 46px;
+  width: 46px;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  border-radius: 50%;
+  color: var(--map-panel-fg);
+  background: var(--map-panel);
+  border: 1px solid var(--map-panel-border);
+  box-shadow: var(--map-panel-shadow);
+}
+
+.synoptic-pressure-center b { font-size: 20px; line-height: 18px; }
+.synoptic-pressure-center small { font-size: 10px; line-height: 12px; }
+.synoptic-pressure-center .is-high b { color: #38bdf8; }
+.synoptic-pressure-center .is-low b { color: #fb7185; }
+.synoptic-front-symbol span {
+  display: block;
+  font-size: 17px;
+  line-height: 18px;
+  text-align: center;
+  text-shadow: 0 1px 2px var(--map-surface);
+}
+
 /*
  * Severe Weather Slovakia — dark blue design system.
  * Migrated from the legacy CSS variables (--background-color #0b1015,
