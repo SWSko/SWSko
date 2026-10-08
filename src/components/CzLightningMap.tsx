@@ -54,7 +54,7 @@ export default function CzLightningMap() {
     [geo],
   );
 
-  const strikes = useLightning(!!geo, false, undefined, nearCzechia, CZ_LIGHTNING_BBOX);
+  const strikes = useLightning(!!geo, true, undefined, nearCzechia, CZ_LIGHTNING_BBOX);
 
   const now = Date.now();
   const fresh = useMemo(

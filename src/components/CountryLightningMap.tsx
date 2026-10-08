@@ -87,7 +87,7 @@ export default function CountryLightningMap({ country }: { country: Country }) {
     [geo],
   );
 
-  const strikes = useLightning(!!geo, false, undefined, nearCountry, conf.bbox);
+  const strikes = useLightning(!!geo, true, undefined, nearCountry, conf.bbox);
 
   const now = Date.now();
   const fresh = useMemo(() => strikes.filter((s) => s.time >= now - WINDOW_MS), [strikes, now]);

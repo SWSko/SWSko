@@ -54,7 +54,7 @@ export default function AtLightningMap() {
     [geo],
   );
 
-  const strikes = useLightning(!!geo, false, undefined, nearAustria, AT_LIGHTNING_BBOX);
+  const strikes = useLightning(!!geo, true, undefined, nearAustria, AT_LIGHTNING_BBOX);
 
   const now = Date.now();
   const fresh = useMemo(

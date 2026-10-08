@@ -5,7 +5,7 @@ import {
   dedupKey,
   detectStorms,
   resolveOkres,
-  loadDistricts,
+  loadLightningDistricts,
 } from "@/lib/lightning.server";
 
 // Širšia oblasť ako samotné Slovensko — blesky z prihraničia (napr. okolie Viedne)
@@ -91,16 +91,13 @@ export const Route = createFileRoute("/api/public/hooks/lightning-poll")({
           let stored = 0;
           if (strikes.length) {
             const origin = new URL(request.url).origin;
-            const [districts, czDistricts] = await Promise.all([
-              loadDistricts(origin),
-              loadDistricts(origin, "cz-districts"),
-            ]);
+            const districts = await loadLightningDistricts(origin);
             const rows = strikes.map((s) => ({
               struck_at: new Date(s.time).toISOString(),
               lat: s.lat,
               lon: s.lon,
               okres:
-                resolveOkres(districts, s.lat, s.lon) ?? resolveOkres(czDistricts, s.lat, s.lon),
+                resolveOkres(districts, s.lat, s.lon),
               dedup_key: dedupKey(s.time, s.lat, s.lon),
             }));
             const { error } = await supabaseAdmin
