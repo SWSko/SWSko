@@ -275,9 +275,6 @@ export async function renderRegionImage(input: RegionImageInput): Promise<Report
     }
     ctx.textAlign = "left";
   }
-  if (has("tlak") && input.synopticFrame) chip(`Tlak · platnosť ${new Date(input.synopticFrame.validTime).toLocaleTimeString("sk-SK", { hour: "2-digit", minute: "2-digit" })}`, "#e2e8f0");
-  if (has("fronty") && input.synopticFrame) chip(`${input.synopticFrame.fronts.length} frontálnych rozhraní`, "#c084fc");
-
   // hranice štátov — zvýraznené, ale jemnejšie ako na živej mape
   ctx.save();
   ctx.strokeStyle = "rgba(255,255,255,0.75)";
@@ -332,6 +329,15 @@ export async function renderRegionImage(input: RegionImageInput): Promise<Report
         : "Teploty nedostupné",
       "#fb923c",
     );
+  }
+  if (has("tlak") && input.synopticFrame) {
+    chip(
+      `Tlak · platnosť ${new Date(input.synopticFrame.validTime).toLocaleTimeString("sk-SK", { hour: "2-digit", minute: "2-digit" })}`,
+      "#e2e8f0",
+    );
+  }
+  if (has("fronty") && input.synopticFrame) {
+    chip(`${input.synopticFrame.fronts.length} frontálnych rozhraní`, "#c084fc");
   }
 
   if (has("radar")) {

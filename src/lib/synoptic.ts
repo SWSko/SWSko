@@ -255,6 +255,10 @@ export function loadSynopticData(): Promise<SynopticData> {
       cached = { at: Date.now(), data };
       return data;
     })
+    .catch((error: unknown) => {
+      if (cached) return cached.data;
+      throw error;
+    })
     .finally(() => {
       inFlight = null;
     });

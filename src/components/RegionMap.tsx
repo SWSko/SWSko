@@ -1,7 +1,7 @@
 import { useCallback, useEffect, useMemo, useState } from "react";
 import type { TranslationKey } from "@/i18n/dictionaries";
 type TFn = (k: TranslationKey, vars?: Record<string, string | number>) => string;
-import { MapContainer, GeoJSON, ImageOverlay, Marker, useMap, useMapEvents } from "react-leaflet";
+import { MapContainer, GeoJSON, ImageOverlay, Marker, Pane, useMap, useMapEvents } from "react-leaflet";
 import L from "leaflet";
 import "leaflet/dist/leaflet.css";
 import type { FeatureCollection } from "geojson";
@@ -29,6 +29,7 @@ import { useT } from "@/i18n";
 import { javLabel } from "@/lib/jav-i18n";
 import { FrontsLayer, PressureLayer } from "@/components/mapa/SynopticLayers";
 import type { SynopticData } from "@/lib/synoptic";
+import { Button } from "@/components/ui/button";
 
 
 type LayerKey = "radar" | "blesky" | "vietor" | "hlasenia" | "teploty" | "tlak" | "fronty";
@@ -437,8 +438,10 @@ export default function RegionMap() {
                 })}
               />
             ))}
-          {has("tlak") && synopticFrame ? <PressureLayer frame={synopticFrame} /> : null}
-          {has("fronty") && synopticFrame ? <FrontsLayer frame={synopticFrame} /> : null}
+          <Pane name="synoptic" style={{ zIndex: 450 }}>
+            {has("tlak") && synopticFrame ? <PressureLayer frame={synopticFrame} /> : null}
+            {has("fronty") && synopticFrame ? <FrontsLayer frame={synopticFrame} /> : null}
+          </Pane>
         </MapContainer>
       </div>
 
@@ -448,18 +451,16 @@ export default function RegionMap() {
             <>
               <div className="flex gap-1 overflow-x-auto pb-1">
                 {synoptic.frames.map((frame, index) => (
-                  <button
+                  <Button
                     key={frame.validTime}
                     type="button"
+                    variant={index === synopticIndex ? "default" : "outline"}
+                    size="sm"
                     onClick={() => setSynopticIndex(index)}
-                    className={`h-8 shrink-0 rounded-md border px-3 text-xs font-medium transition ${
-                      index === synopticIndex
-                        ? "border-primary bg-primary text-primary-foreground"
-                        : "border-border bg-background text-muted-foreground hover:bg-accent"
-                    }`}
+                    className="h-8 shrink-0 px-3 text-xs"
                   >
                     {frame.offsetHours === 0 ? t("map.synoptic.now") : `+${frame.offsetHours} h`}
-                  </button>
+                  </Button>
                 ))}
               </div>
               <div className="mt-1.5 flex flex-wrap items-center justify-between gap-2 text-[11px] text-muted-foreground">
