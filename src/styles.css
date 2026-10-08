@@ -102,6 +102,11 @@
 
 /* Svetlá téma „Studená oceľová" — predvolená pre :root, tmavá cez .dark */
 :root {
+  --synoptic-pressure: #f8fafc;
+  --synoptic-cold: #2684ff;
+  --synoptic-warm: #f43f5e;
+  --synoptic-occluded: #b96aff;
+  --synoptic-halo: #15202b;
   --radius: 0.75rem;
 
   /* Svetlomodrošedé pozadie (#eef3f8) */
