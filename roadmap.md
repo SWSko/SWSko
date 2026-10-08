@@ -1,7 +1,9 @@
 # Úlohy
 
 ## Výpadok českých bleskov a búrok
-- [ ] Overiť príjem výbojov, českú mapu a automatické hlásenia; opraviť príčinu a overiť výsledok
+- [x] Overiť príjem a mapu; opraviť ukladanie živých výbojov všetkých krajín, hranice súradníc, Prahu a blokovanie búrok dažďom
+- [x] Test detekcie: päť výbojov v Brne vytvorí české búrkové hlásenie aj pri dažďovom hlásení; česká mapa bez chýb
+- [ ] Overiť pri novej skutočnej českej búrke: zdroj počas kontroly neposkytol české výboje za posledných 15 minút
 
 ## Celoeurópska satelitná mapa
 - [x] Návrh a schválenie satelitného podkladu, tlaku a frontov vrátane priblíženia a exportu
