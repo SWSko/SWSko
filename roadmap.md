@@ -44,3 +44,10 @@
 
 ## Kontrola webu (28. 9.)
 - [x] Blesky, hlásenia (45 min), obmedzenie opakovaných upozornení, chyby na stránkach
+
+## Upozornenie „zrážky do 30 minút“ (8. 10.)
+- [x] Stĺpec profiles.notif_rain_nowcast + prepínač v profile (SK/EN/DE)
+- [x] nowcast-poll.server.ts + /api/public/hooks/nowcast-poll (Open-Meteo minutely_15, začiatok ≤45 min, cooldown 3 h, tiché hodiny, všetkých 5 krajín)
+- [x] PushKind „nowcast“ v push-targeting
+- [x] Cron poll-nowcast 7,22,37,52 * * * * (96×/deň)
+- [x] Overené: manuálny beh ok (53 okresov, 0 chýb), tsgo čistý, build OK
