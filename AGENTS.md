@@ -10,3 +10,7 @@
 <!-- LOVABLE:END -->
 
 - Keep synoptic pressure and front processing behind the public weather endpoint with a shared cache, because clients should receive lightweight derived geometry rather than raw model grids.
+
+- Keep European synoptic pressure in a separately keyed shared weather cache and generate contours with d3-contour; this preserves regional data and avoids per-browser grid downloads.
+- Do not render European model-derived fronts until a reliable analysis is validated; coarse pressure interpolation cannot establish front location or type.
+- European map exports accept the selected radar frame and synoptic time explicitly; the exported image must not silently switch to the latest frame.

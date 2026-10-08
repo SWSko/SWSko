@@ -12,10 +12,14 @@ import {
   type ReportImageResult,
 } from "@/lib/report-image";
 import { drawDbzScale } from "@/lib/dbz-scale";
+import type { SynopticFrame } from "@/lib/synoptic";
+import { drawSynopticPressure } from "@/lib/synoptic-drawing";
 import { OPERA_VIEW_BOUNDS } from "@/lib/euro-radar-bounds";
 
 const W = 1200;
 const ACCENT = "#38bdf8";
+
+export type EuroMapImageOptions = { radar: boolean; radarFrame: { file: string; time: string } | null; pressure: boolean; fronts: boolean; synopticFrame: SynopticFrame | null; stale: boolean };
 
 export type ViewBounds = { south: number; west: number; north: number; east: number };
 
@@ -63,14 +67,14 @@ async function drawTileBasemap(
   ctx: CanvasRenderingContext2D,
   box: Box,
   view: ViewBounds,
-  layer: "base" | "ref",
+  layer: "base" | "ref" | "sat",
   scale: number,
   originX: number,
   originY: number,
   environment?: ImageRenderEnvironment,
 ) {
   void view;
-  const z = Math.max(2, Math.min(8, Math.round(Math.log2(scale / 256))));
+  const z = Math.max(2, Math.min(15, Math.round(Math.log2(scale / 256))));
   const n = 2 ** z;
   const tilePx = scale / n;
   const x0 = Math.floor(originX / tilePx);
@@ -117,13 +121,16 @@ async function drawTileBasemap(
 export async function renderEuroRadarImage(
   view: ViewBounds = DEFAULT_VIEW,
   environment?: ImageRenderEnvironment,
+  options?: EuroMapImageOptions,
 ): Promise<ReportImageResult> {
   const { canvas, ctx } = createCanvas(environment);
   await drawAtmosphericBackground(ctx, environment);
 
   const [logo, frame] = await Promise.all([
     loadImage(logoAsset.url, environment),
-    loadLatestOperaFrame(environment),
+    options ? (options.radar && options.radarFrame
+      ? loadImage(`/api/public/radar/opera/image?f=${encodeURIComponent(options.radarFrame.file)}`, environment).then((image) => ({ image, time: Date.parse(options.radarFrame?.time ?? "") }))
+      : Promise.resolve({ image: null, time: null })) : loadLatestOperaFrame(environment),
   ]);
 
   const time = new Date(frame.time ?? Date.now()).toLocaleTimeString("sk-SK", {
@@ -131,8 +138,9 @@ export async function renderEuroRadarImage(
     minute: "2-digit",
     timeZone: "Europe/Bratislava",
   });
-  drawHeader(ctx, logo, "Radar zrážok nad Európou");
-  drawTitle(ctx, "Radarový snímok", `Snímok o ${time}`, ACCENT);
+  drawHeader(ctx, logo, "Počasie nad Európou");
+  const pressureTime = options?.synopticFrame ? new Date(options.synopticFrame.validTime).toLocaleString("sk-SK", { day: "2-digit", month: "2-digit", hour: "2-digit", minute: "2-digit" }) : "";
+  drawTitle(ctx, "Európska meteorologická mapa", [frame.image ? `Radar ${time}` : "", options?.pressure ? `Tlak ${pressureTime || "nedostupný"}${options.stale ? " · neaktuálny" : ""}` : ""].filter(Boolean).join(" · "), ACCENT);
 
   const mapBox: Box = { x: 48, y: 196, w: W - 96, h: 700 };
 
@@ -156,7 +164,7 @@ export async function renderEuroRadarImage(
   ctx.fillStyle = "#0b1220";
   ctx.fillRect(mapBox.x, mapBox.y, mapBox.w, mapBox.h);
 
-  await drawTileBasemap(ctx, mapBox, view, "base", scale, originX, originY, environment);
+  await drawTileBasemap(ctx, mapBox, view, "sat", scale, originX, originY, environment);
 
   if (frame.image) {
     const [x0, y0] = project(OPERA_VIEW_BOUNDS.west, OPERA_VIEW_BOUNDS.north);
@@ -167,6 +175,7 @@ export async function renderEuroRadarImage(
     ctx.globalAlpha = 1;
   }
 
+  if (options?.pressure && options.synopticFrame) drawSynopticPressure(ctx, options.synopticFrame, project);
   await drawTileBasemap(ctx, mapBox, view, "ref", scale, originX, originY, environment);
   ctx.restore();
 
@@ -178,9 +187,10 @@ export async function renderEuroRadarImage(
   ctx.restore();
 
   const y = mapBox.y + mapBox.h + 18;
-  drawChip(ctx, 48, y, `Radar OPERA · ${time}`, ACCENT);
-  drawDbzScale(ctx, 48, y + 76, W - 96);
-  drawFooter(ctx, "Dáta: EUMETNET OPERA / MeteoGate (CC BY 4.0)");
+  drawChip(ctx, 48, y, frame.image ? `Radar OPERA · ${time}` : "Satelitný podklad", ACCENT);
+  if (frame.image) drawDbzScale(ctx, 48, y + 76, W - 96);
+  if (options?.fronts) { ctx.font = "14px system-ui, sans-serif"; ctx.fillStyle = ACCENT; ctx.fillText("Fronty: spoľahlivá analýza nedostupná", 48, y + (frame.image ? 160 : 90)); }
+  drawFooter(ctx, "OPERA / DWD ICON · Esri, Vantor, Earthstar Geographics");
 
   const blob = await new Promise<Blob>((resolve, reject) => {
     canvas.toBlob((b) => (b ? resolve(b) : reject(new Error("Export zlyhal."))), "image/png");

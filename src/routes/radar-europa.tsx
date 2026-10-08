@@ -19,12 +19,12 @@ export const Route = createFileRoute("/radar-europa")({
       {
         name: "description",
         content:
-          "Živý radar zrážok nad celou Európou a animácia pohybu zrážkových pásov. Kompozit EUMETNET OPERA.",
+          "Európsky radar OPERA na detailnej satelitnej mape s tlakovými útvarmi a izobarami DWD ICON.",
       },
       { property: "og:title", content: "Radar Európa — SWS" },
       {
         property: "og:description",
-        content: "Živý celoeurópsky radar zrážok z kompozitu OPERA.",
+        content: "Európsky radar OPERA na satelitnom podklade s izobarami a tlakovými útvarmi.",
       },
       { property: "og:type", content: "website" },
       { name: "twitter:card", content: "summary_large_image" },

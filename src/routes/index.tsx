@@ -98,6 +98,8 @@ export const Route = createFileRoute("/")({
           "Aktuálne výstrahy pred búrkami, radar zrážok, predpoveď a komunitné hlásenia počasia zo Slovenska.",
       },
       { property: "og:url", content: "https://swsko.sk/" },
+      { property: "og:type", content: "website" },
+      { name: "twitter:card", content: "summary_large_image" },
     ],
     links: [{ rel: "canonical", href: "https://swsko.sk/" }],
   }),

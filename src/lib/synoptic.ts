@@ -31,7 +31,9 @@ export type SynopticFrame = {
 export type SynopticData = {
   modelRun: string;
   generatedAt: string;
-  source: "DWD ICON-EU via Open-Meteo";
+  source: "DWD ICON-EU via Open-Meteo" | "DWD ICON via Open-Meteo";
+  frontsStatus?: "unavailable";
+  gridResolutionDegrees?: number;
   frames: SynopticFrame[];
 };
 

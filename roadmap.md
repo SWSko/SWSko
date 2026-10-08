@@ -1,8 +1,10 @@
 # Úlohy
 
 ## Celoeurópska satelitná mapa
-- [ ] Návrh a schválenie satelitného podkladu, tlaku a frontov vrátane priblíženia a exportu
-- [ ] Realizácia po schválení návrhu
+- [x] Návrh a schválenie satelitného podkladu, tlaku a frontov vrátane priblíženia a exportu
+- [x] Satelitný podklad, radar, európske izobary po 5 hPa, stredy V/N, čas do +24 h a tmavý export
+- [x] Overenie na počítači a telefóne: tlakové vrstvy, zmena času, priblíženie, export; bez chýb konzoly a vodorovného pretečenia
+- [ ] Fronty: zapojiť až po overení spoľahlivého európskeho zdroja; zatiaľ sa zobrazuje informácia o nedostupnosti
 
 - [x] 1c — kratšia retencia interných logov (job_runs 3 dni, cron história 1 deň, odpovede servera 6 h)
 - [x] 2.6 — jednotné prázdne a chybové stavy (aktuality, encyklopédia, predpovede, diskusia, hľadanie, okresy)

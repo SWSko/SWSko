@@ -26,6 +26,16 @@
 
 .synoptic-pressure-center b { font-size: 20px; line-height: 18px; }
 .synoptic-pressure-center small { font-size: 10px; line-height: 12px; }
+.leaflet-tooltip.europe-isobar-label {
+  background: transparent;
+  border: 0;
+  box-shadow: none;
+  color: var(--synoptic-pressure);
+  font-size: 10px;
+  padding: 1px;
+  text-shadow: 0 0 3px var(--synoptic-halo), 0 0 3px var(--synoptic-halo);
+}
+.leaflet-tooltip.europe-isobar-label::before { display: none; }
 .synoptic-pressure-center .is-high b { color: #38bdf8; }
 .synoptic-pressure-center .is-low b { color: #fb7185; }
 .synoptic-front-symbol span {
@@ -102,6 +112,11 @@
 
 /* Svetlá téma „Studená oceľová" — predvolená pre :root, tmavá cez .dark */
 :root {
+  --synoptic-pressure: #f8fafc;
+  --synoptic-cold: #2684ff;
+  --synoptic-warm: #f43f5e;
+  --synoptic-occluded: #b96aff;
+  --synoptic-halo: #15202b;
   --radius: 0.75rem;
 
   /* Svetlomodrošedé pozadie (#eef3f8) */

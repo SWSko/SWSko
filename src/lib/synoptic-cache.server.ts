@@ -14,12 +14,13 @@ function isSynopticData(value: unknown): value is SynopticData {
   return Array.isArray(candidate.frames) && candidate.frames.length > 0;
 }
 
-export async function loadSharedSynopticData(): Promise<SynopticData> {
+export async function loadSharedSynopticData(domain: "region" | "europe" = "region"): Promise<SynopticData> {
+  const cacheKey = domain === "europe" ? "icon-europe-pressure-v1" : CACHE_KEY;
   const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
   const { data: cachedRow } = await supabaseAdmin
     .from("weather_data_cache")
     .select("payload,fetched_at")
-    .eq("cache_key", CACHE_KEY)
+    .eq("cache_key", cacheKey)
     .maybeSingle();
 
   const cached = cachedRow as CacheRow | null;
@@ -28,11 +29,12 @@ export async function loadSharedSynopticData(): Promise<SynopticData> {
   if (cachedPayload && cacheAge < FRESH_MS) return cachedPayload;
 
   try {
-    const { loadSynopticData } = await import("@/lib/synoptic");
-    const fresh = await loadSynopticData();
+    const fresh = domain === "europe"
+      ? await (await import("@/lib/europe-synoptic.server")).fetchEuropeanPressure()
+      : await (await import("@/lib/synoptic")).loadSynopticData();
     const now = new Date().toISOString();
     const { error } = await supabaseAdmin.from("weather_data_cache").upsert({
-      cache_key: CACHE_KEY,
+      cache_key: cacheKey,
       payload: fresh,
       fetched_at: now,
       updated_at: now,
