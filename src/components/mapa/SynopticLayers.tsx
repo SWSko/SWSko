@@ -1,0 +1,88 @@
+import { CircleMarker, Marker, Polyline, Tooltip } from "react-leaflet";
+import L from "leaflet";
+import type { FrontLine, FrontType, SynopticFrame } from "@/lib/synoptic";
+
+const FRONT_COLOR: Record<FrontType, string> = {
+  cold: "#38bdf8",
+  warm: "#fb7185",
+  occluded: "#c084fc",
+};
+
+const FRONT_LABEL: Record<FrontType, string> = {
+  cold: "Studený front",
+  warm: "Teplý front",
+  occluded: "Oklúzny front",
+};
+
+function pathMarker(front: FrontLine, index: number) {
+  const point = front.points[Math.floor(front.points.length / 2)];
+  const next = front.points[Math.min(front.points.length - 1, Math.floor(front.points.length / 2) + 1)];
+  const angle = Math.atan2(next[0] - point[0], next[1] - point[1]) * 180 / Math.PI;
+  const symbol = front.type === "cold" ? "▲" : front.type === "warm" ? "●" : index % 2 ? "●" : "▲";
+  return { point, angle, symbol };
+}
+
+export function PressureLayer({ frame }: { frame: SynopticFrame }) {
+  return (
+    <>
+      {frame.isobars.map((line, index) => (
+        <Polyline
+          key={`${line.value}-${index}`}
+          positions={line.points}
+          interactive={false}
+          pathOptions={{ color: "#e2e8f0", weight: line.value % 10 === 0 ? 1.8 : 1.15, opacity: 0.82 }}
+        >
+          {index % 2 === 0 ? <Tooltip permanent direction="center" opacity={0.9}>{line.value}</Tooltip> : null}
+        </Polyline>
+      ))}
+      {frame.centers.map((center, index) => (
+        <Marker
+          key={`${center.kind}-${index}`}
+          position={[center.lat, center.lon]}
+          icon={L.divIcon({
+            className: "synoptic-pressure-center",
+            html: `<span class="${center.kind === "high" ? "is-high" : "is-low"}"><b>${center.kind === "high" ? "V" : "N"}</b><small>${center.value}</small></span>`,
+            iconSize: [46, 46],
+            iconAnchor: [23, 23],
+          })}
+        />
+      ))}
+    </>
+  );
+}
+
+export function FrontsLayer({ frame }: { frame: SynopticFrame }) {
+  return (
+    <>
+      {frame.fronts.map((front, index) => {
+        const marker = pathMarker(front, index);
+        return (
+          <Polyline
+            key={`${front.type}-${index}`}
+            positions={front.points}
+            pathOptions={{ color: FRONT_COLOR[front.type], weight: 4, opacity: 0.92 }}
+          >
+            <Tooltip sticky>
+              <span className="text-xs font-medium">
+                {FRONT_LABEL[front.type]} · automatický odhad modelu
+              </span>
+            </Tooltip>
+            <Marker
+              position={marker.point}
+              interactive={false}
+              icon={L.divIcon({
+                className: "synoptic-front-symbol",
+                html: `<span style="color:${FRONT_COLOR[front.type]};transform:rotate(${marker.angle}deg)">${marker.symbol}</span>`,
+                iconSize: [18, 18],
+                iconAnchor: [9, 9],
+              })}
+            />
+          </Polyline>
+        );
+      })}
+      {frame.fronts.length === 0 ? (
+        <CircleMarker center={[48.7, 19.5]} radius={0} opacity={0} fillOpacity={0} interactive={false} />
+      ) : null}
+    </>
+  );
+}
