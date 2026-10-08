@@ -19,13 +19,7 @@ export async function fetchEuropeanPressure(): Promise<SynopticData> {
       latitude: batch.map((p) => p.lat).join(","), longitude: batch.map((p) => p.lon).join(","),
       hourly: "pressure_msl", models: "icon_global", forecast_days: "3", timezone: "GMT",
     });
-    let response = await fetch(`https://api.open-meteo.com/v1/forecast?${params}`, { signal: AbortSignal.timeout(20_000) });
-    if (response.status === 429) {
-      const reason = await response.text();
-      if (!reason.toLowerCase().includes("minutely")) throw new Error("European pressure source rate limit");
-      await new Promise((resolve) => setTimeout(resolve, 62_000));
-      response = await fetch(`https://api.open-meteo.com/v1/forecast?${params}`, { signal: AbortSignal.timeout(20_000) });
-    }
+    const response = await fetch(`https://api.open-meteo.com/v1/forecast?${params}`, { signal: AbortSignal.timeout(20_000) });
     if (!response.ok) throw new Error(`European pressure source unavailable (${response.status})`);
     const raw = await response.json() as Point[] | Point;
     const result = Array.isArray(raw) ? raw : [raw];
