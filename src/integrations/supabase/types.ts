@@ -1161,6 +1161,27 @@ export type Database = {
         }
         Relationships: []
       }
+      weather_data_cache: {
+        Row: {
+          cache_key: string
+          fetched_at: string
+          payload: Json
+          updated_at: string
+        }
+        Insert: {
+          cache_key: string
+          fetched_at?: string
+          payload: Json
+          updated_at?: string
+        }
+        Update: {
+          cache_key?: string
+          fetched_at?: string
+          payload?: Json
+          updated_at?: string
+        }
+        Relationships: []
+      }
       wind_gusts: {
         Row: {
           created_at: string

@@ -5,8 +5,8 @@ export const Route = createFileRoute("/api/public/weather/synoptic")({
     handlers: {
       GET: async () => {
         try {
-          const { loadSynopticData } = await import("@/lib/synoptic");
-          const data = await loadSynopticData();
+          const { loadSharedSynopticData } = await import("@/lib/synoptic-cache.server");
+          const data = await loadSharedSynopticData();
           return Response.json(data, {
             headers: { "cache-control": "public, max-age=900, stale-while-revalidate=1800" },
           });

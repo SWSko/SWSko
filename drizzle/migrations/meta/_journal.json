@@ -8,6 +8,13 @@
       "when": 1791477613141,
       "tag": "0000_add_notif_rain_nowcast",
       "breakpoints": true
+    },
+    {
+      "idx": 1,
+      "version": "7",
+      "when": 1791486216142,
+      "tag": "0001_create_shared_weather_cache",
+      "breakpoints": true
     }
   ]
 }

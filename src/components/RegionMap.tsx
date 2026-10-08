@@ -139,7 +139,15 @@ export default function RegionMap() {
   ]);
   const has = (k: LayerKey) => active.includes(k);
   const toggle = (k: LayerKey) =>
-    setActive((prev) => (prev.includes(k) ? prev.filter((x) => x !== k) : [...prev, k]));
+    setActive((prev) => {
+      if (prev.includes(k)) return prev.filter((x) => x !== k);
+      const isSynoptic = k === "tlak" || k === "fronty";
+      if (isSynoptic) {
+        const currentSynoptic = prev.filter((x) => x === "tlak" || x === "fronty");
+        return [...currentSynoptic, k];
+      }
+      return [...prev.filter((x) => x !== "tlak" && x !== "fronty"), k];
+    });
 
   const [zoom, setZoom] = useState(6);
   const [reports, setReports] = useState<Report[]>([]);
@@ -332,6 +340,11 @@ export default function RegionMap() {
 
 
       <div className="relative h-[62dvh] sm:h-[72dvh]">
+        {(has("tlak") || has("fronty")) && !synoptic ? (
+          <div className="absolute left-1/2 top-3 z-[500] -translate-x-1/2 rounded-md border border-border bg-background/95 px-3 py-2 text-xs text-muted-foreground shadow-elegant">
+            {synopticError ? t("map.synoptic.unavailable") : t("map.synoptic.loading")}
+          </div>
+        ) : null}
         <MapContainer
           center={[50.0, 17.5]}
           zoom={6}
