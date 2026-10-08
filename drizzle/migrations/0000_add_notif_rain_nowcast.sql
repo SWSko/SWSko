@@ -1,0 +1,1 @@
+ALTER TABLE public.profiles ADD COLUMN notif_rain_nowcast boolean NOT NULL DEFAULT true;

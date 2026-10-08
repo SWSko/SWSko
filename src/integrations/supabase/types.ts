@@ -763,6 +763,7 @@ export type Database = {
           notif_countries: string[]
           notif_flash: boolean
           notif_forecast: boolean
+          notif_rain_nowcast: boolean
           notif_report: boolean
           notif_storm: boolean
           notif_storm_all: boolean
@@ -790,6 +791,7 @@ export type Database = {
           notif_countries?: string[]
           notif_flash?: boolean
           notif_forecast?: boolean
+          notif_rain_nowcast?: boolean
           notif_report?: boolean
           notif_storm?: boolean
           notif_storm_all?: boolean
@@ -817,6 +819,7 @@ export type Database = {
           notif_countries?: string[]
           notif_flash?: boolean
           notif_forecast?: boolean
+          notif_rain_nowcast?: boolean
           notif_report?: boolean
           notif_storm?: boolean
           notif_storm_all?: boolean
