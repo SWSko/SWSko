@@ -1,5 +1,8 @@
 # Úlohy
 
+## Výpadok českých bleskov a búrok
+- [ ] Overiť príjem výbojov, českú mapu a automatické hlásenia; opraviť príčinu a overiť výsledok
+
 ## Celoeurópska satelitná mapa
 - [x] Návrh a schválenie satelitného podkladu, tlaku a frontov vrátane priblíženia a exportu
 - [x] Satelitný podklad, radar, európske izobary po 5 hPa, stredy V/N, čas do +24 h a tmavý export
