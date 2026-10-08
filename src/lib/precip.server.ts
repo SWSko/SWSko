@@ -405,43 +405,46 @@ export async function detectPrecip(
     .gte("created_at", cooldownSince);
   const blocked = new Set((existing ?? []).map((r) => r.okres));
 
-  let alerts = 0;
+  const bucket = Math.floor(Date.now() / RAIN_COOLDOWN_MS);
+  const batch: Database["public"]["Tables"]["reports"]["Insert"][] = [];
   for (const [okres, v] of hits) {
     if (blocked.has(okres)) continue;
     const heavy = v.heavy >= HEAVY_MIN_CELLS;
     const typ = heavy ? "Silný dážď" : "Dážď";
     const cLat = v.lat / v.count;
     const cLon = v.lon / v.count;
-    const { describePlace } = await import("@/lib/obce.server");
-    const place =
-      country === "SK" ? await describePlace(origin, cLat, cLon, okres) : `okres ${okres}`;
+    let place = `okres ${okres}`;
+    if (country === "SK") {
+      const { describePlace } = await import("@/lib/obce.server");
+      place = await describePlace(origin, cLat, cLon, okres);
+    }
     const placeLabel = place.replace(/\s*\(okres .*\)$/, "");
     const text = heavy
       ? `Radar zaznamenal intenzívne zrážky — ${place}.`
       : `Radar zaznamenal zrážky — ${place}.`;
+    batch.push({
+      typ_javu: typ,
+      lokalita: placeLabel || okres,
+      okres,
+      text_hlasenia: text,
+      author_id: null,
+      author_name: "SWS",
+      lat: cLat,
+      lon: cLon,
+      is_auto: true,
+      country,
+      auto_key: `dazd:${country}:${okres}:${bucket}`,
+    });
+  }
+  let alerts = 0;
+  // jeden hromadný zápis — po jednom to pri veľa okresoch (Česko) nestíhalo časový limit
+  if (batch.length) {
     const { data: inserted, error } = await supabaseAdmin
       .from("reports")
-      .upsert(
-        {
-          typ_javu: typ,
-          lokalita: placeLabel || okres,
-          okres,
-          text_hlasenia: text,
-          author_id: null,
-          author_name: "SWS",
-          lat: cLat,
-          lon: cLon,
-          is_auto: true,
-          country,
-          auto_key: `dazd:${country}:${okres}:${Math.floor(Date.now() / RAIN_COOLDOWN_MS)}`,
-        },
-        { onConflict: "auto_key", ignoreDuplicates: true },
-      )
+      .upsert(batch, { onConflict: "auto_key", ignoreDuplicates: true })
       .select("id");
-    if (error) throw new Error(`Precip report insert failed for ${okres}: ${error.message}`);
-    if (!inserted?.length) continue;
-    blocked.add(okres);
-    alerts++;
+    if (error) throw new Error(`Precip report insert failed: ${error.message}`);
+    alerts = inserted?.length ?? 0;
   }
 
   return { samples: wetCells, okresy: hits.length, alerts, cleared };
