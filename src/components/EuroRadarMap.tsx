@@ -153,9 +153,9 @@ export default function EuroRadarMap() {
       <div className="mb-2 flex flex-wrap items-center gap-2 text-xs">
         <span className="inline-flex items-center gap-1.5 rounded-lg border border-border/70 bg-card/60 px-3 py-1.5 font-medium text-foreground">
           {loading ? (
-            <Loader2 className="h-3.5 w-3.5 animate-spin text-sky-400" />
+            <Loader2 className="h-3.5 w-3.5 animate-spin text-primary" />
           ) : (
-            <RadarIcon className="h-3.5 w-3.5 text-sky-400" />
+            <RadarIcon className="h-3.5 w-3.5 text-primary" />
           )}
           {failed
             ? t("map.radar.dataUnavailable")
@@ -185,7 +185,7 @@ export default function EuroRadarMap() {
           <ViewWatcher onView={setView} />
           <TileLayer
             url="https://services.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/{z}/{y}/{x}"
-            attribution='Powered by &lt;a href="https://www.esri.com"&gt;Esri&lt;/a&gt; | Esri, Vantor, Earthstar Geographics, GIS User Community'
+            attribution='Powered by <a href="https://www.esri.com">Esri</a> | Esri, Vantor, Earthstar Geographics, GIS User Community'
             maxNativeZoom={19}
             maxZoom={15}
             zIndex={100}

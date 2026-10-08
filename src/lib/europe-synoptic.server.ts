@@ -5,6 +5,7 @@ import type { SynopticData, SynopticFrame, PressureCenter } from "@/lib/synoptic
 const LATS = Array.from({ length: 21 }, (_, i) => 32 + i * 2);
 const LONS = Array.from({ length: 33 }, (_, i) => -18 + i * 2);
 type Point = { hourly?: { time: string[]; pressure_msl: (number | null)[] } };
+const batches = new Map<number, { at: number; points: Point[] }>();
 
 export async function fetchEuropeanPressure(): Promise<SynopticData> {
   const locations = LATS.flatMap((lat) => LONS.map((lon) => ({ lat, lon })));
@@ -12,15 +13,24 @@ export async function fetchEuropeanPressure(): Promise<SynopticData> {
   // Sequential bounded batches also stay within the published runtime connection budget.
   for (let start = 0; start < locations.length; start += 100) {
     const batch = locations.slice(start, start + 100);
+    const hit = batches.get(start);
+    if (hit && Date.now() - hit.at < 30 * 60_000) { points.push(...hit.points); continue; }
     const params = new URLSearchParams({
       latitude: batch.map((p) => p.lat).join(","), longitude: batch.map((p) => p.lon).join(","),
       hourly: "pressure_msl", models: "icon_global", forecast_days: "3", timezone: "GMT",
     });
-    const response = await fetch(`https://api.open-meteo.com/v1/forecast?${params}`, { signal: AbortSignal.timeout(20_000) });
+    let response = await fetch(`https://api.open-meteo.com/v1/forecast?${params}`, { signal: AbortSignal.timeout(20_000) });
+    if (response.status === 429) {
+      const reason = await response.text();
+      if (!reason.toLowerCase().includes("minutely")) throw new Error("European pressure source rate limit");
+      await new Promise((resolve) => setTimeout(resolve, 62_000));
+      response = await fetch(`https://api.open-meteo.com/v1/forecast?${params}`, { signal: AbortSignal.timeout(20_000) });
+    }
     if (!response.ok) throw new Error(`European pressure source unavailable (${response.status})`);
     const raw = await response.json() as Point[] | Point;
     const result = Array.isArray(raw) ? raw : [raw];
     if (result.length !== batch.length) throw new Error("Incomplete European pressure grid");
+    batches.set(start, { at: Date.now(), points: result });
     points.push(...result);
   }
   const times = points[0]?.hourly?.time ?? [];
