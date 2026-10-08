@@ -4,7 +4,7 @@ import type { Database } from "@/integrations/supabase/types";
 import type { PushRow } from "@/lib/notifications.server";
 import { okresWithNeighbors, normalizeOkres } from "@/lib/okres-neighbors";
 
-export type PushKind = "flash" | "forecast" | "article" | "storm" | "report" | "wind";
+export type PushKind = "flash" | "forecast" | "article" | "storm" | "report" | "wind" | "nowcast";
 
 type Admin = SupabaseClient<Database>;
 
@@ -15,6 +15,7 @@ const PREF_COLUMN: Record<PushKind, string> = {
   storm: "notif_storm",
   report: "notif_report",
   wind: "notif_wind",
+  nowcast: "notif_rain_nowcast",
 };
 
 const normalize = normalizeOkres;
@@ -86,7 +87,7 @@ export async function selectSubscribers(
     const { data: profiles } = await supabaseAdmin
       .from("profiles")
       .select(
-        "id, favorite_places, home_okres, home_country, notif_countries, notif_flash, notif_forecast, notif_article, notif_storm, notif_report, notif_storm_all, notif_wind, quiet_hours_enabled, quiet_from, quiet_to, quiet_allow_severe",
+        "id, favorite_places, home_okres, home_country, notif_countries, notif_flash, notif_forecast, notif_article, notif_storm, notif_report, notif_storm_all, notif_wind, notif_rain_nowcast, quiet_hours_enabled, quiet_from, quiet_to, quiet_allow_severe",
       )
       .in("id", userIds);
     for (const p of profiles ?? []) {
@@ -147,11 +148,12 @@ export async function selectSubscribers(
       if (!pref.enabled) return false;
       // Krajina sa uplatňuje len pri javoch viazaných na miesto; redakčný obsah
       // (flash, predpoveď, aktualita) chodí všetkým, ktorí ho majú zapnutý.
-      const locationBound = kind === "storm" || kind === "report" || kind === "wind";
+      const locationBound =
+        kind === "storm" || kind === "report" || kind === "wind" || kind === "nowcast";
       if (locationBound && !pref.countryAllowed) return false;
       // tiché hodiny: v nastavenom okne push nechodí (okrem najzávažnejších, ak je to povolené)
       if (pref.quiet) return false;
-      if ((kind === "storm" || kind === "report" || kind === "wind") && target) {
+      if (locationBound && target) {
         if (pref.okresy.length === 0) {
           // Má nastavené miesta, ale v inej krajine → nič mu z tejto krajiny nechodí.
           if (pref.hasAnyLocation) return kind === "storm" && pref.allOkresy;
