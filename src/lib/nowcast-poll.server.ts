@@ -36,7 +36,7 @@ export async function runNowcastPoll(): Promise<Record<string, unknown>> {
   for (const p of profiles ?? []) {
     const okres = p.home_okres as string | null;
     const country = (p.home_country as CountryCode | null) ?? "SK";
-    if (!okres || !COUNTRIES.includes(country)) continue;
+    if (!okres || !(country in COUNTRIES)) continue;
     districts.set(`${country}:${okres}`, { okres, country });
   }
 
