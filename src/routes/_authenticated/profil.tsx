@@ -53,6 +53,7 @@ const NOTIF_FIELDS = [
   { key: "notif_report", labelKey: "profile.notifReportLabel", hintKey: "profile.notifReportHint" },
   { key: "notif_storm_all", labelKey: "profile.notifStormAllLabel", hintKey: "profile.notifStormAllHint" },
   { key: "notif_wind", labelKey: "profile.notifWindLabel", hintKey: "profile.notifWindHint" },
+  { key: "notif_rain_nowcast", labelKey: "profile.notifRainNowcastLabel", hintKey: "profile.notifRainNowcastHint" },
 ] as const;
 
 export const Route = createFileRoute("/_authenticated/profil")({
@@ -139,6 +140,7 @@ function ProfilePage() {
     notif_report: true,
     notif_storm_all: false,
     notif_wind: true,
+    notif_rain_nowcast: true,
   });
   const [quiet, setQuiet] = useState({
     quiet_hours_enabled: false,
@@ -172,6 +174,7 @@ function ProfilePage() {
       notif_report: profile.notif_report,
       notif_storm_all: profile.notif_storm_all,
       notif_wind: profile.notif_wind,
+      notif_rain_nowcast: profile.notif_rain_nowcast,
     });
     setQuiet({
       quiet_hours_enabled: profile.quiet_hours_enabled,
