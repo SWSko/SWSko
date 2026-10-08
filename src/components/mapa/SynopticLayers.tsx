@@ -30,6 +30,7 @@ export function PressureLayer({ frame }: { frame: SynopticFrame }) {
         <Polyline
           key={`${line.value}-${index}`}
           positions={line.points}
+          pane="synoptic"
           interactive={false}
           pathOptions={{ color: "#e2e8f0", weight: line.value % 10 === 0 ? 1.8 : 1.15, opacity: 0.82 }}
         >
@@ -40,6 +41,7 @@ export function PressureLayer({ frame }: { frame: SynopticFrame }) {
         <Marker
           key={`${center.kind}-${index}`}
           position={[center.lat, center.lon]}
+          pane="synoptic"
           icon={L.divIcon({
             className: "synoptic-pressure-center",
             html: `<span class="${center.kind === "high" ? "is-high" : "is-low"}"><b>${center.kind === "high" ? "V" : "N"}</b><small>${center.value}</small></span>`,
@@ -63,6 +65,7 @@ export function FrontsLayer({ frame }: { frame: SynopticFrame }) {
           <Fragment key={`${front.type}-${index}`}>
             <Polyline
               positions={front.points}
+              pane="synoptic"
               pathOptions={{ color: FRONT_COLOR[front.type], weight: 4, opacity: 0.92 }}
             >
               <Tooltip sticky>
@@ -77,6 +80,7 @@ export function FrontsLayer({ frame }: { frame: SynopticFrame }) {
                 <Marker
                   key={pointIndex}
                   position={marker.point}
+                  pane="synoptic"
                   interactive={false}
                   icon={L.divIcon({
                     className: "synoptic-front-symbol",
