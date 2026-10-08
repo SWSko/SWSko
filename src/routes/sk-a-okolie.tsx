@@ -4,7 +4,7 @@ import RegionMap from "@/components/RegionMap";
 
 const TITLE = "Počasie SK a okolie — spoločná mapa SK, CZ, AT, PL, HU | SWS";
 const DESC =
-  "Veľká mapa Slovenska, Česka, Rakúska, Poľska a Maďarska naraz: zrážky z radarov, blesky, nárazy vetra, hlásenia a aktuálne teploty, ktoré sa dajú vypnúť.";
+  "Veľká mapa Slovenska, Česka, Rakúska, Poľska a Maďarska naraz: zrážky, blesky, vietor, hlásenia, teploty, tlakové útvary a odhad frontov na 24 hodín.";
 
 export const Route = createFileRoute("/sk-a-okolie")({
   component: RegionPage,

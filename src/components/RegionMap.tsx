@@ -1,11 +1,11 @@
 import { useCallback, useEffect, useMemo, useState } from "react";
 import type { TranslationKey } from "@/i18n/dictionaries";
 type TFn = (k: TranslationKey, vars?: Record<string, string | number>) => string;
-import { MapContainer, GeoJSON, ImageOverlay, Marker, useMap, useMapEvents } from "react-leaflet";
+import { MapContainer, GeoJSON, ImageOverlay, Marker, Pane, useMap, useMapEvents } from "react-leaflet";
 import L from "leaflet";
 import "leaflet/dist/leaflet.css";
 import type { FeatureCollection } from "geojson";
-import { CloudRain, Loader2, MapPin, Thermometer, Wind, Zap, X } from "lucide-react";
+import { CloudRain, Gauge, Loader2, MapPin, Thermometer, Waves, Wind, Zap, X } from "lucide-react";
 import { DISTRICT_BASE_STYLE } from "@/lib/geo-utils";
 import { LightningLayer, ReportsLayer, WindLayer } from "@/components/mapa/layers";
 import { useLightning } from "@/hooks/useLightning";
@@ -27,9 +27,12 @@ import type { StationReading } from "@/lib/station-types";
 import RegionImageExport from "@/components/RegionImageExport";
 import { useT } from "@/i18n";
 import { javLabel } from "@/lib/jav-i18n";
+import { FrontsLayer, PressureLayer } from "@/components/mapa/SynopticLayers";
+import type { SynopticData } from "@/lib/synoptic";
+import { Button } from "@/components/ui/button";
 
 
-type LayerKey = "radar" | "blesky" | "vietor" | "hlasenia" | "teploty";
+type LayerKey = "radar" | "blesky" | "vietor" | "hlasenia" | "teploty" | "tlak" | "fronty";
 
 function useLayers(t: TFn): { key: LayerKey; label: string; icon: typeof Wind }[] {
   return [
@@ -38,6 +41,8 @@ function useLayers(t: TFn): { key: LayerKey; label: string; icon: typeof Wind }[
     { key: "vietor", label: t("map.layer.wind"), icon: Wind },
     { key: "hlasenia", label: t("map.layer.reports"), icon: MapPin },
     { key: "teploty", label: t("map.layer.temps"), icon: Thermometer },
+    { key: "tlak", label: t("map.layer.pressure"), icon: Gauge },
+    { key: "fronty", label: t("map.layer.fronts"), icon: Waves },
   ];
 }
 
@@ -141,6 +146,31 @@ export default function RegionMap() {
   const [gusts, setGusts] = useState<WindGust[]>([]);
   const [temps, setTemps] = useState<StationReading[]>([]);
   const [selected, setSelected] = useState<Report[] | null>(null);
+  const [synoptic, setSynoptic] = useState<SynopticData | null>(null);
+  const [synopticError, setSynopticError] = useState(false);
+  const [synopticIndex, setSynopticIndex] = useState(0);
+
+  useEffect(() => {
+    if (!has("tlak") && !has("fronty")) return;
+    let alive = true;
+    setSynopticError(false);
+    fetch("/api/public/weather/synoptic")
+      .then(async (response) => {
+        if (!response.ok) throw new Error("synoptic unavailable");
+        return response.json() as Promise<SynopticData>;
+      })
+      .then((data) => {
+        if (alive) setSynoptic(data);
+      })
+      .catch(() => {
+        if (alive) setSynopticError(true);
+      });
+    return () => {
+      alive = false;
+    };
+  }, [active]);
+
+  const synopticFrame = synoptic?.frames[Math.min(synopticIndex, (synoptic?.frames.length ?? 1) - 1)] ?? null;
 
   useEffect(() => {
     let alive = true;
@@ -257,7 +287,7 @@ export default function RegionMap() {
 
   return (
     <div className="relative flex w-full flex-col">
-      <div className="grid grid-cols-5 gap-1 border-b border-border bg-background/80 p-1.5 backdrop-blur sm:flex sm:items-center sm:gap-1.5 sm:px-2 sm:py-2">
+      <div className="grid grid-cols-4 gap-1 border-b border-border bg-background/80 p-1.5 backdrop-blur sm:flex sm:items-center sm:gap-1.5 sm:px-2 sm:py-2">
         {LAYERS.map((l) => {
           const on = has(l.key);
           return (
@@ -295,6 +325,7 @@ export default function RegionMap() {
               lon: t.lon as number,
               temp: t.temp,
             })),
+            synopticFrame,
           })}
         />
       </div>
@@ -407,8 +438,48 @@ export default function RegionMap() {
                 })}
               />
             ))}
+          <Pane name="synoptic" style={{ zIndex: 450 }}>
+            {has("tlak") && synopticFrame ? <PressureLayer frame={synopticFrame} /> : null}
+            {has("fronty") && synopticFrame ? <FrontsLayer frame={synopticFrame} /> : null}
+          </Pane>
         </MapContainer>
       </div>
+
+      {(has("tlak") || has("fronty")) ? (
+        <div className="border-t border-border bg-background/95 px-2 py-2 sm:px-4">
+          {synoptic ? (
+            <>
+              <div className="flex gap-1 overflow-x-auto pb-1">
+                {synoptic.frames.map((frame, index) => (
+                  <Button
+                    key={frame.validTime}
+                    type="button"
+                    variant={index === synopticIndex ? "default" : "outline"}
+                    size="sm"
+                    onClick={() => setSynopticIndex(index)}
+                    className="h-8 shrink-0 px-3 text-xs"
+                  >
+                    {frame.offsetHours === 0 ? t("map.synoptic.now") : `+${frame.offsetHours} h`}
+                  </Button>
+                ))}
+              </div>
+              <div className="mt-1.5 flex flex-wrap items-center justify-between gap-2 text-[11px] text-muted-foreground">
+                <span>
+                  {t("map.synoptic.valid")} {new Date(synopticFrame?.validTime ?? "").toLocaleString("sk-SK", { day: "numeric", month: "numeric", hour: "2-digit", minute: "2-digit" })}
+                </span>
+                <span>{t("map.synoptic.source")}</span>
+              </div>
+              {has("fronty") ? (
+                <p className="mt-1 text-[11px] text-muted-foreground">{t("map.synoptic.disclaimer")}</p>
+              ) : null}
+            </>
+          ) : (
+            <p className="text-xs text-muted-foreground">
+              {synopticError ? t("map.synoptic.unavailable") : t("map.synoptic.loading")}
+            </p>
+          )}
+        </div>
+      ) : null}
 
       {selected && (
         <div className="absolute inset-y-0 right-0 z-[700] w-full max-w-sm overflow-y-auto border-l border-border bg-background/95 p-4 shadow-2xl backdrop-blur">
