@@ -1,6 +1,13 @@
 /** Preklady: maps */
 
 export const sk = {
+  "map.europe.layers": "Vrstvy mapy",
+  "map.europe.satellite": "Satelitný podklad",
+  "map.europe.radar": "Radar",
+  "map.europe.pressureTime": "Čas tlaku a frontov",
+  "map.europe.stale": "Zobrazené tlakové dáta sú neaktuálne.",
+  "map.europe.frontsUnavailable": "Spoľahlivá európska analýza frontov nie je dostupná. Neisté modelové rozhrania sa nezobrazujú.",
+
   "map.layer.precip": "Zrážky",
   "map.layer.lightning": "Blesky",
   "map.layer.wind": "Vietor",
@@ -374,6 +381,13 @@ export const sk = {
 } as const;
 
 export const en: Partial<Record<keyof typeof sk, string>> = {
+  "map.europe.layers": "Map layers",
+  "map.europe.satellite": "Satellite basemap",
+  "map.europe.radar": "Radar",
+  "map.europe.pressureTime": "Pressure and front time",
+  "map.europe.stale": "The displayed pressure data are outdated.",
+  "map.europe.frontsUnavailable": "A reliable European front analysis is unavailable. Uncertain model boundaries are not displayed.",
+
   "map.page.radar.title": "Rain Radar",
   "map.page.radar.intro": "Live precipitation animation over Slovakia · data",
   "map.page.radar.note": "Radar animation shows the movement of precipitation bands over Slovakia. The source is the SHMÚ radar mosaic (opendata, 5-minute step). Data are for guidance only.",
@@ -746,6 +760,13 @@ export const en: Partial<Record<keyof typeof sk, string>> = {
 };
 
 export const de: Partial<Record<keyof typeof sk, string>> = {
+  "map.europe.layers": "Kartenebenen",
+  "map.europe.satellite": "Satellitenkarte",
+  "map.europe.radar": "Radar",
+  "map.europe.pressureTime": "Zeit für Druck und Fronten",
+  "map.europe.stale": "Die angezeigten Druckdaten sind veraltet.",
+  "map.europe.frontsUnavailable": "Eine zuverlässige europäische Frontenanalyse ist nicht verfügbar. Unsichere Modellgrenzen werden nicht angezeigt.",
+
   "map.page.radar.title": "Regenradar",
   "map.page.radar.intro": "Live-Niederschlagsanimation über der Slowakei · Daten",
   "map.page.radar.note": "Die Radaranimation zeigt die Bewegung von Niederschlagsbändern über der Slowakei. Quelle ist das SHMÚ-Radarmosaik (Opendata, 5-Minuten-Schritt). Die Daten dienen nur zur Orientierung.",

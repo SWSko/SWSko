@@ -1,6 +1,7 @@
 import { createFileRoute } from "@tanstack/react-router";
 
 const SOURCES: Record<string, string> = {
+  sat: "https://services.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile",
   base: "https://tile.openstreetmap.org",
   ref: "https://services.arcgisonline.com/ArcGIS/rest/services/Reference/World_Boundaries_and_Places/MapServer/tile",
 };
@@ -19,14 +20,15 @@ export const Route = createFileRoute("/api/public/tiles/basemap")({
     handlers: {
       GET: async ({ request }) => {
         const url = new URL(request.url);
-        const layer = url.searchParams.get("l") === "ref" ? "ref" : "base";
+        const layer = url.searchParams.get("l") ?? "base";
+        if (!(layer in SOURCES)) return new Response("Invalid layer", { status: 400 });
         const z = Number(url.searchParams.get("z"));
         const x = Number(url.searchParams.get("x"));
         const y = Number(url.searchParams.get("y"));
         const valid =
           Number.isInteger(z) &&
           z >= 0 &&
-          z <= 12 &&
+          z <= 19 &&
           Number.isInteger(x) &&
           Number.isInteger(y) &&
           x >= 0 &&
@@ -40,8 +42,8 @@ export const Route = createFileRoute("/api/public/tiles/basemap")({
         }
         try {
           const tileUrl =
-            layer === "ref"
-              ? `${SOURCES.ref}/${z}/${y}/${x}`
+            layer !== "base"
+              ? `${SOURCES[layer]}/${z}/${y}/${x}`
               : `${SOURCES.base}/${z}/${x}/${y}.png`;
           const res = await fetch(tileUrl, {
             headers: {

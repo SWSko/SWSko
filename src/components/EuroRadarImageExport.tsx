@@ -14,10 +14,11 @@ import {
   renderEuroRadarImage,
   euroRadarImageFilename,
   type ViewBounds,
+  type EuroMapImageOptions,
 } from "@/lib/euro-radar-image";
 
 /** Stiahnutie celoeurópskeho radarového snímku ako grafiky. */
-export default function EuroRadarImageExport({ view }: { view?: ViewBounds }) {
+export default function EuroRadarImageExport({ view, options }: { view?: ViewBounds; options?: EuroMapImageOptions }) {
   const [open, setOpen] = useState(false);
   const [busy, setBusy] = useState(false);
   const [preview, setPreview] = useState<{ dataUrl: string; blob: Blob } | null>(null);
@@ -25,7 +26,7 @@ export default function EuroRadarImageExport({ view }: { view?: ViewBounds }) {
   const generate = async () => {
     setBusy(true);
     try {
-      setPreview(await renderEuroRadarImage(view));
+      setPreview(await renderEuroRadarImage(view, undefined, options));
       setOpen(true);
     } catch (e) {
       toast.error(e instanceof Error ? e.message : "Obrázok sa nepodarilo vytvoriť.");
@@ -50,7 +51,7 @@ export default function EuroRadarImageExport({ view }: { view?: ViewBounds }) {
           <DialogHeader>
             <DialogTitle>Radar Európy ako obrázok</DialogTitle>
             <DialogDescription>
-              Najaktuálnejší radarový kompozit OPERA presne z výrezu, ktorý máte priblížený na mape.
+              Zvolený výrez, vrstvy a časy z európskej mapy.
             </DialogDescription>
           </DialogHeader>
           {preview ? (
