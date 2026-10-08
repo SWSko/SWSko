@@ -15,11 +15,11 @@ const FRONT_LABEL: Record<FrontType, string> = {
   occluded: "Oklúzny front",
 };
 
-function pathMarker(front: FrontLine, index: number) {
-  const point = front.points[Math.floor(front.points.length / 2)];
-  const next = front.points[Math.min(front.points.length - 1, Math.floor(front.points.length / 2) + 1)];
+function pathMarker(front: FrontLine, pointIndex: number) {
+  const point = front.points[pointIndex];
+  const next = front.points[Math.min(front.points.length - 1, pointIndex + 1)];
   const angle = Math.atan2(next[0] - point[0], next[1] - point[1]) * 180 / Math.PI;
-  const symbol = front.type === "cold" ? "▲" : front.type === "warm" ? "●" : index % 2 ? "●" : "▲";
+  const symbol = front.type === "cold" ? "▲" : front.type === "warm" ? "●" : pointIndex % 2 ? "●" : "▲";
   return { point, angle, symbol };
 }
 
@@ -56,7 +56,9 @@ export function FrontsLayer({ frame }: { frame: SynopticFrame }) {
   return (
     <>
       {frame.fronts.map((front, index) => {
-        const marker = pathMarker(front, index);
+        const markerIndexes = front.points
+          .map((_, pointIndex) => pointIndex)
+          .filter((pointIndex) => pointIndex > 0 && pointIndex < front.points.length - 1 && pointIndex % 2 === 0);
         return (
           <Fragment key={`${front.type}-${index}`}>
             <Polyline
@@ -69,16 +71,22 @@ export function FrontsLayer({ frame }: { frame: SynopticFrame }) {
                 </span>
               </Tooltip>
             </Polyline>
-            <Marker
-              position={marker.point}
-              interactive={false}
-              icon={L.divIcon({
-                className: "synoptic-front-symbol",
-                html: `<span style="color:${FRONT_COLOR[front.type]};transform:rotate(${marker.angle}deg)">${marker.symbol}</span>`,
-                iconSize: [18, 18],
-                iconAnchor: [9, 9],
-              })}
-            />
+            {markerIndexes.map((pointIndex) => {
+              const marker = pathMarker(front, pointIndex);
+              return (
+                <Marker
+                  key={pointIndex}
+                  position={marker.point}
+                  interactive={false}
+                  icon={L.divIcon({
+                    className: "synoptic-front-symbol",
+                    html: `<span style="color:${FRONT_COLOR[front.type]};transform:rotate(${marker.angle}deg)">${marker.symbol}</span>`,
+                    iconSize: [18, 18],
+                    iconAnchor: [9, 9],
+                  })}
+                />
+              );
+            })}
           </Fragment>
         );
       })}

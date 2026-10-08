@@ -192,11 +192,22 @@ function detectFronts(temp: Grid, humidity: Grid, windSpeed: Grid, windDirection
       typedSegments[type].push(segment);
     }
   }
-  return (Object.keys(typedSegments) as FrontType[]).flatMap((type) =>
+  const candidates = (Object.keys(typedSegments) as FrontType[]).flatMap((type) =>
     stitch(typedSegments[type])
-      .filter((points) => points.length >= 3)
+      .filter((points) => points.length >= 4)
       .map((points) => ({ type, points, confidence: Math.min(0.95, 0.58 + points.length * 0.04) })),
   );
+  const selected: FrontLine[] = [];
+  for (const candidate of candidates.sort((a, b) => b.points.length - a.points.length)) {
+    const middle = candidate.points[Math.floor(candidate.points.length / 2)];
+    const overlaps = selected.some((front) => {
+      const other = front.points[Math.floor(front.points.length / 2)];
+      return Math.hypot((middle[0] - other[0]) * 0.7, middle[1] - other[1]) < 2.8;
+    });
+    if (!overlaps) selected.push(candidate);
+    if (selected.length === 4) break;
+  }
+  return selected;
 }
 
 function buildFrame(points: PointResponse[], timeIndex: number, validTime: string, offsetHours: number): SynopticFrame {
