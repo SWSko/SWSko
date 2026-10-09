@@ -5,28 +5,53 @@ import type { SynopticData, SynopticFrame, PressureCenter } from "@/lib/synoptic
 const LATS = Array.from({ length: 21 }, (_, i) => 32 + i * 2);
 const LONS = Array.from({ length: 33 }, (_, i) => -18 + i * 2);
 type Point = { hourly?: { time: string[]; pressure_msl: (number | null)[] } };
-const batches = new Map<number, { at: number; points: Point[] }>();
+const BATCH = 100;
+const BATCH_FRESH_MS = 3 * 60 * 60_000;
+const MAX_FETCHES_PER_CALL = 3; // stays below the source's per-minute location budget
 
 export async function fetchEuropeanPressure(): Promise<SynopticData> {
   const locations = LATS.flatMap((lat) => LONS.map((lon) => ({ lat, lon })));
-  const points: Point[] = [];
-  // Sequential bounded batches also stay within the published runtime connection budget.
-  for (let start = 0; start < locations.length; start += 100) {
-    const batch = locations.slice(start, start + 100);
-    const hit = batches.get(start);
-    if (hit && Date.now() - hit.at < 30 * 60_000) { points.push(...hit.points); continue; }
+  const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
+  const starts = Array.from({ length: Math.ceil(locations.length / BATCH) }, (_, i) => i * BATCH);
+  const keys = starts.map((s) => `icon-europe-pressure-batch-v1-${s}`);
+  const { data: rows } = await supabaseAdmin.from("weather_data_cache").select("cache_key,payload,fetched_at").in("cache_key", keys);
+  const stored = new Map((rows ?? []).map((r) => [r.cache_key as string, r as { payload: unknown; fetched_at: string }]));
+  const batchPoints: (Point[] | null)[] = [];
+  let fetches = 0;
+  for (const [i, start] of starts.entries()) {
+    const batch = locations.slice(start, start + BATCH);
+    const hit = stored.get(keys[i]);
+    const hitPoints = Array.isArray(hit?.payload) && (hit!.payload as Point[]).length === batch.length ? hit!.payload as Point[] : null;
+    const fresh = hitPoints && Date.now() - Date.parse(hit!.fetched_at) < BATCH_FRESH_MS;
+    if (fresh || fetches >= MAX_FETCHES_PER_CALL) { batchPoints.push(hitPoints); continue; }
+    fetches++;
     const params = new URLSearchParams({
       latitude: batch.map((p) => p.lat).join(","), longitude: batch.map((p) => p.lon).join(","),
-      hourly: "pressure_msl", models: "icon_global", forecast_days: "3", timezone: "GMT",
+      hourly: "pressure_msl", models: "icon_global", forecast_days: "2", timezone: "GMT",
     });
-    const response = await fetch(`https://api.open-meteo.com/v1/forecast?${params}`, { signal: AbortSignal.timeout(20_000) });
-    if (!response.ok) throw new Error(`European pressure source unavailable (${response.status})`);
-    const raw = await response.json() as Point[] | Point;
-    const result = Array.isArray(raw) ? raw : [raw];
-    if (result.length !== batch.length) throw new Error("Incomplete European pressure grid");
-    batches.set(start, { at: Date.now(), points: result });
-    points.push(...result);
+    try {
+      const response = await fetch(`https://api.open-meteo.com/v1/forecast?${params}`, { signal: AbortSignal.timeout(20_000) });
+      if (!response.ok) throw new Error(`status ${response.status}`);
+      const raw = await response.json() as Point[] | Point;
+      const result = Array.isArray(raw) ? raw : [raw];
+      if (result.length !== batch.length) throw new Error("incomplete");
+      const now = new Date().toISOString();
+      await supabaseAdmin.from("weather_data_cache").upsert({ cache_key: keys[i], payload: result as never, fetched_at: now, updated_at: now });
+      batchPoints.push(result);
+    } catch {
+      fetches = MAX_FETCHES_PER_CALL; // source limited: stop and reuse stored batches
+      batchPoints.push(hitPoints);
+    }
   }
+  if (batchPoints.some((b) => !b)) throw new Error("European pressure grid still incomplete");
+  // All batches must describe the same forecast hours, otherwise mixing runs would distort isobars.
+  const firstTimes = batchPoints[0]![0]?.hourly?.time ?? [];
+  const startTime = Math.max(...batchPoints.map((b) => Date.parse(`${b![0]?.hourly?.time?.[0]}Z`)));
+  const points: Point[] = batchPoints.flatMap((b) => {
+    const offset = (b![0]?.hourly?.time ?? []).indexOf(new Date(startTime).toISOString().slice(0, 16));
+    return b!.map((p) => ({ hourly: { time: p.hourly!.time.slice(offset), pressure_msl: p.hourly!.pressure_msl.slice(offset) } }));
+  });
+  void firstTimes;
   const times = points[0]?.hourly?.time ?? [];
   const first = times.findIndex((time) => Date.parse(`${time}Z`) >= Date.now() - 30 * 60_000);
   if (first < 0 || !times[first + 24]) throw new Error("European pressure forecast has no current coverage");
