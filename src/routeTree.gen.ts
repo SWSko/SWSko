@@ -9,269 +9,140 @@
 // Additionally, you should also exclude this file from your linter and/or formatter to prevent it from being checked or modified.
 
 import { Route as rootRouteImport } from './routes/__root'
-import { Route as IndexRouteImport } from './routes/index'
-import { Route as AuthenticatedRouteRouteImport } from './routes/_authenticated/route'
-import { Route as AktualityRouteImport } from './routes/aktuality'
-import { Route as AuthRouteImport } from './routes/auth'
-import { Route as BleskyRouteImport } from './routes/blesky'
-import { Route as ChatRouteImport } from './routes/chat'
-import { Route as CookiesRouteImport } from './routes/cookies'
-import { Route as DetiRouteImport } from './routes/deti'
-import { Route as DiskusiaRouteImport } from './routes/diskusia'
-import { Route as EncyklopediaRouteImport } from './routes/encyklopedia'
-import { Route as GdprRouteImport } from './routes/gdpr'
-import { Route as HladanieRouteImport } from './routes/hladanie'
-import { Route as HlaseniaRouteImport } from './routes/hlasenia'
-import { Route as KontaktRouteImport } from './routes/kontakt'
-import { Route as MapaRouteImport } from './routes/mapa'
-import { Route as NavodRouteImport } from './routes/navod'
-import { Route as OblohaRouteImport } from './routes/obloha'
-import { Route as PocasieRouteImport } from './routes/pocasie'
-import { Route as PodmienkyRouteImport } from './routes/podmienky'
-import { Route as PredpovedOkresyRouteImport } from './routes/predpoved-okresy'
-import { Route as PredpovedeRouteImport } from './routes/predpovede'
-import { Route as RadarRouteImport } from './routes/radar'
-import { Route as RadarEuropaRouteImport } from './routes/radar-europa'
-import { Route as ResetPasswordRouteImport } from './routes/reset-password'
-import { Route as RobotsDottxtRouteImport } from './routes/robots[.]txt'
-import { Route as SitemapDotxmlRouteImport } from './routes/sitemap[.]xml'
-import { Route as SkAOkolieRouteImport } from './routes/sk-a-okolie'
-import { Route as VietorRouteImport } from './routes/vietor'
 import { Route as ZrazkyRouteImport } from './routes/zrazky'
-import { Route as AuthenticatedAdminRouteImport } from './routes/_authenticated/admin'
-import { Route as AuthenticatedProfilRouteImport } from './routes/_authenticated/profil'
-import { Route as AuthenticatedVitajRouteImport } from './routes/_authenticated/vitaj'
-import { Route as AktualityIndexRouteImport } from './routes/aktuality.index'
-import { Route as AktualitySlugRouteImport } from './routes/aktuality.$slug'
-import { Route as AtBleskyRouteImport } from './routes/at.blesky'
-import { Route as AtHlaseniaRouteImport } from './routes/at.hlasenia'
-import { Route as AtPocasieRouteImport } from './routes/at.pocasie'
-import { Route as AtPredpovedOkresyRouteImport } from './routes/at.predpoved-okresy'
-import { Route as AtRadarRouteImport } from './routes/at.radar'
-import { Route as AtVietorRouteImport } from './routes/at.vietor'
-import { Route as AtZrazkyRouteImport } from './routes/at.zrazky'
-import { Route as CzBleskyRouteImport } from './routes/cz.blesky'
-import { Route as CzHlaseniaRouteImport } from './routes/cz.hlasenia'
-import { Route as CzPocasieRouteImport } from './routes/cz.pocasie'
-import { Route as CzPredpovedOkresyRouteImport } from './routes/cz.predpoved-okresy'
-import { Route as CzRadarRouteImport } from './routes/cz.radar'
-import { Route as CzVietorRouteImport } from './routes/cz.vietor'
-import { Route as CzZrazkyRouteImport } from './routes/cz.zrazky'
-import { Route as DetiIndexRouteImport } from './routes/deti.index'
-import { Route as DetiKvizRouteImport } from './routes/deti.kviz'
-import { Route as DetiPreUcitelkyRouteImport } from './routes/deti.pre-ucitelky'
-import { Route as DiskusiaIndexRouteImport } from './routes/diskusia.index'
-import { Route as DiskusiaSlugRouteImport } from './routes/diskusia.$slug'
-import { Route as EncyklopediaIndexRouteImport } from './routes/encyklopedia.index'
-import { Route as EncyklopediaSlugRouteImport } from './routes/encyklopedia.$slug'
-import { Route as HuBleskyRouteImport } from './routes/hu.blesky'
-import { Route as HuHlaseniaRouteImport } from './routes/hu.hlasenia'
-import { Route as HuPocasieRouteImport } from './routes/hu.pocasie'
-import { Route as HuPredpovedOkresyRouteImport } from './routes/hu.predpoved-okresy'
-import { Route as HuRadarRouteImport } from './routes/hu.radar'
-import { Route as HuVietorRouteImport } from './routes/hu.vietor'
-import { Route as HuZrazkyRouteImport } from './routes/hu.zrazky'
-import { Route as PlBleskyRouteImport } from './routes/pl.blesky'
-import { Route as PlHlaseniaRouteImport } from './routes/pl.hlasenia'
-import { Route as PlPocasieRouteImport } from './routes/pl.pocasie'
-import { Route as PlPredpovedOkresyRouteImport } from './routes/pl.predpoved-okresy'
-import { Route as PlRadarRouteImport } from './routes/pl.radar'
-import { Route as PlVietorRouteImport } from './routes/pl.vietor'
-import { Route as PlZrazkyRouteImport } from './routes/pl.zrazky'
+import { Route as VietorRouteImport } from './routes/vietor'
+import { Route as SkAOkolieRouteImport } from './routes/sk-a-okolie'
+import { Route as SitemapDotxmlRouteImport } from './routes/sitemap[.]xml'
+import { Route as RobotsDottxtRouteImport } from './routes/robots[.]txt'
+import { Route as ResetPasswordRouteImport } from './routes/reset-password'
+import { Route as RadarEuropaRouteImport } from './routes/radar-europa'
+import { Route as RadarRouteImport } from './routes/radar'
+import { Route as PredpovedeRouteImport } from './routes/predpovede'
+import { Route as PredpovedOkresyRouteImport } from './routes/predpoved-okresy'
+import { Route as PodmienkyRouteImport } from './routes/podmienky'
+import { Route as PocasieRouteImport } from './routes/pocasie'
+import { Route as OblohaRouteImport } from './routes/obloha'
+import { Route as NavodRouteImport } from './routes/navod'
+import { Route as MapaRouteImport } from './routes/mapa'
+import { Route as KontaktRouteImport } from './routes/kontakt'
+import { Route as HlaseniaRouteImport } from './routes/hlasenia'
+import { Route as HladanieRouteImport } from './routes/hladanie'
+import { Route as GdprRouteImport } from './routes/gdpr'
+import { Route as EncyklopediaRouteImport } from './routes/encyklopedia'
+import { Route as DiskusiaRouteImport } from './routes/diskusia'
+import { Route as DetiRouteImport } from './routes/deti'
+import { Route as CookiesRouteImport } from './routes/cookies'
+import { Route as ChatRouteImport } from './routes/chat'
+import { Route as BleskyRouteImport } from './routes/blesky'
+import { Route as AuthRouteImport } from './routes/auth'
+import { Route as AktualityRouteImport } from './routes/aktuality'
+import { Route as AuthenticatedRouteRouteImport } from './routes/_authenticated/route'
+import { Route as IndexRouteImport } from './routes/index'
 import { Route as PredpovedeIndexRouteImport } from './routes/predpovede.index'
-import { Route as PredpovedeIdRouteImport } from './routes/predpovede.$id'
+import { Route as EncyklopediaIndexRouteImport } from './routes/encyklopedia.index'
+import { Route as DiskusiaIndexRouteImport } from './routes/diskusia.index'
+import { Route as DetiIndexRouteImport } from './routes/deti.index'
+import { Route as AktualityIndexRouteImport } from './routes/aktuality.index'
 import { Route as WidgetRadarRouteImport } from './routes/widget.radar'
-import { Route as AuthenticatedAdminIndexRouteImport } from './routes/_authenticated/admin.index'
-import { Route as AuthenticatedAdminAerologiaRouteImport } from './routes/_authenticated/admin.aerologia'
-import { Route as AuthenticatedAdminBurkyRouteImport } from './routes/_authenticated/admin.burky'
-import { Route as AuthenticatedAdminFacebookRouteImport } from './routes/_authenticated/admin.facebook'
-import { Route as AuthenticatedAdminFlashRouteImport } from './routes/_authenticated/admin.flash'
-import { Route as AuthenticatedAdminRadarTuningRouteImport } from './routes/_authenticated/admin.radar-tuning'
-import { Route as AuthenticatedAdminStatistikyRouteImport } from './routes/_authenticated/admin.statistiky'
-import { Route as AuthenticatedAdminTvorbaPredpovedeRouteImport } from './routes/_authenticated/admin.tvorba-predpovede'
-import { Route as AuthenticatedAdminVietorRouteImport } from './routes/_authenticated/admin.vietor'
-import { Route as ApiPublicLegacyLoginRouteImport } from './routes/api/public/legacy-login'
-import { Route as ApiPublicMigrateUsersRouteImport } from './routes/api/public/migrate-users'
-import { Route as ApiPublicVersionRouteImport } from './routes/api/public/version'
+import { Route as PredpovedeIdRouteImport } from './routes/predpovede.$id'
+import { Route as PlZrazkyRouteImport } from './routes/pl.zrazky'
+import { Route as PlVietorRouteImport } from './routes/pl.vietor'
+import { Route as PlRadarRouteImport } from './routes/pl.radar'
+import { Route as PlPredpovedOkresyRouteImport } from './routes/pl.predpoved-okresy'
+import { Route as PlPocasieRouteImport } from './routes/pl.pocasie'
+import { Route as PlHlaseniaRouteImport } from './routes/pl.hlasenia'
+import { Route as PlBleskyRouteImport } from './routes/pl.blesky'
+import { Route as HuZrazkyRouteImport } from './routes/hu.zrazky'
+import { Route as HuVietorRouteImport } from './routes/hu.vietor'
+import { Route as HuRadarRouteImport } from './routes/hu.radar'
+import { Route as HuPredpovedOkresyRouteImport } from './routes/hu.predpoved-okresy'
+import { Route as HuPocasieRouteImport } from './routes/hu.pocasie'
+import { Route as HuHlaseniaRouteImport } from './routes/hu.hlasenia'
+import { Route as HuBleskyRouteImport } from './routes/hu.blesky'
+import { Route as EncyklopediaSlugRouteImport } from './routes/encyklopedia.$slug'
+import { Route as DiskusiaSlugRouteImport } from './routes/diskusia.$slug'
+import { Route as DetiPreUcitelkyRouteImport } from './routes/deti.pre-ucitelky'
+import { Route as DetiKvizRouteImport } from './routes/deti.kviz'
+import { Route as CzZrazkyRouteImport } from './routes/cz.zrazky'
+import { Route as CzVietorRouteImport } from './routes/cz.vietor'
+import { Route as CzRadarRouteImport } from './routes/cz.radar'
+import { Route as CzPredpovedOkresyRouteImport } from './routes/cz.predpoved-okresy'
+import { Route as CzPocasieRouteImport } from './routes/cz.pocasie'
+import { Route as CzHlaseniaRouteImport } from './routes/cz.hlasenia'
+import { Route as CzBleskyRouteImport } from './routes/cz.blesky'
+import { Route as AtZrazkyRouteImport } from './routes/at.zrazky'
+import { Route as AtVietorRouteImport } from './routes/at.vietor'
+import { Route as AtRadarRouteImport } from './routes/at.radar'
+import { Route as AtPredpovedOkresyRouteImport } from './routes/at.predpoved-okresy'
+import { Route as AtPocasieRouteImport } from './routes/at.pocasie'
+import { Route as AtHlaseniaRouteImport } from './routes/at.hlasenia'
+import { Route as AtBleskyRouteImport } from './routes/at.blesky'
+import { Route as AktualitySlugRouteImport } from './routes/aktuality.$slug'
+import { Route as AuthenticatedVitajRouteImport } from './routes/_authenticated/vitaj'
+import { Route as AuthenticatedProfilRouteImport } from './routes/_authenticated/profil'
+import { Route as AuthenticatedAdminRouteImport } from './routes/_authenticated/admin'
 import { Route as DetiTemaIndexRouteImport } from './routes/deti.$tema.index'
+import { Route as AuthenticatedAdminIndexRouteImport } from './routes/_authenticated/admin.index'
 import { Route as DetiTemaKvizRouteImport } from './routes/deti.$tema.kviz'
-import { Route as AuthenticatedAdminArticlesIndexRouteImport } from './routes/_authenticated/admin.articles.index'
-import { Route as AuthenticatedAdminArticlesSlugRouteImport } from './routes/_authenticated/admin.articles.$slug'
-import { Route as AuthenticatedAdminEncyklopediaIndexRouteImport } from './routes/_authenticated/admin.encyklopedia.index'
-import { Route as AuthenticatedAdminEncyklopediaSlugRouteImport } from './routes/_authenticated/admin.encyklopedia.$slug'
+import { Route as ApiPublicVersionRouteImport } from './routes/api/public/version'
+import { Route as ApiPublicMigrateUsersRouteImport } from './routes/api/public/migrate-users'
+import { Route as ApiPublicLegacyLoginRouteImport } from './routes/api/public/legacy-login'
+import { Route as AuthenticatedAdminVietorRouteImport } from './routes/_authenticated/admin.vietor'
+import { Route as AuthenticatedAdminTvorbaPredpovedeRouteImport } from './routes/_authenticated/admin.tvorba-predpovede'
+import { Route as AuthenticatedAdminStatistikyRouteImport } from './routes/_authenticated/admin.statistiky'
+import { Route as AuthenticatedAdminRadarTuningRouteImport } from './routes/_authenticated/admin.radar-tuning'
+import { Route as AuthenticatedAdminFlashRouteImport } from './routes/_authenticated/admin.flash'
+import { Route as AuthenticatedAdminFacebookRouteImport } from './routes/_authenticated/admin.facebook'
+import { Route as AuthenticatedAdminBurkyRouteImport } from './routes/_authenticated/admin.burky'
+import { Route as AuthenticatedAdminAerologiaRouteImport } from './routes/_authenticated/admin.aerologia'
 import { Route as AuthenticatedAdminPredpovedeIndexRouteImport } from './routes/_authenticated/admin.predpovede.index'
-import { Route as AuthenticatedAdminPredpovedeIdRouteImport } from './routes/_authenticated/admin.predpovede.$id'
-import { Route as ApiPublicHooksAtStationsPollRouteImport } from './routes/api/public/hooks/at-stations-poll'
-import { Route as ApiPublicHooksCzStationsPollRouteImport } from './routes/api/public/hooks/cz-stations-poll'
-import { Route as ApiPublicHooksDailyMaxFacebookRouteImport } from './routes/api/public/hooks/daily-max-facebook'
-import { Route as ApiPublicHooksHeatPollRouteImport } from './routes/api/public/hooks/heat-poll'
-import { Route as ApiPublicHooksHourlyFacebookRouteImport } from './routes/api/public/hooks/hourly-facebook'
-import { Route as ApiPublicHooksHuStationsPollRouteImport } from './routes/api/public/hooks/hu-stations-poll'
-import { Route as ApiPublicHooksLightningPollRouteImport } from './routes/api/public/hooks/lightning-poll'
-import { Route as ApiPublicHooksNightMinFacebookRouteImport } from './routes/api/public/hooks/night-min-facebook'
-import { Route as ApiPublicHooksNowcastPollRouteImport } from './routes/api/public/hooks/nowcast-poll'
-import { Route as ApiPublicHooksPlStationsPollRouteImport } from './routes/api/public/hooks/pl-stations-poll'
-import { Route as ApiPublicHooksPrecipPollRouteImport } from './routes/api/public/hooks/precip-poll'
-import { Route as ApiPublicHooksPrecipPollAtRouteImport } from './routes/api/public/hooks/precip-poll-at'
-import { Route as ApiPublicHooksPrecipPollCzRouteImport } from './routes/api/public/hooks/precip-poll-cz'
-import { Route as ApiPublicHooksPrecipPollHuRouteImport } from './routes/api/public/hooks/precip-poll-hu'
-import { Route as ApiPublicHooksPrecipPollPlRouteImport } from './routes/api/public/hooks/precip-poll-pl'
-import { Route as ApiPublicHooksRenderImageRouteImport } from './routes/api/public/hooks/render-image'
-import { Route as ApiPublicHooksStationExtremesBackfillRouteImport } from './routes/api/public/hooks/station-extremes-backfill'
-import { Route as ApiPublicHooksStationHistoryPollRouteImport } from './routes/api/public/hooks/station-history-poll'
-import { Route as ApiPublicHooksStationRecordsRebuildRouteImport } from './routes/api/public/hooks/station-records-rebuild'
-import { Route as ApiPublicHooksTempExtremesBackfillRouteImport } from './routes/api/public/hooks/temp-extremes-backfill'
-import { Route as ApiPublicHooksTempExtremesPollRouteImport } from './routes/api/public/hooks/temp-extremes-poll'
-import { Route as ApiPublicHooksWindPollRouteImport } from './routes/api/public/hooks/wind-poll'
-import { Route as ApiPublicTilesBasemapRouteImport } from './routes/api/public/tiles/basemap'
+import { Route as AuthenticatedAdminEncyklopediaIndexRouteImport } from './routes/_authenticated/admin.encyklopedia.index'
+import { Route as AuthenticatedAdminArticlesIndexRouteImport } from './routes/_authenticated/admin.articles.index'
 import { Route as ApiPublicWeatherSynopticRouteImport } from './routes/api/public/weather/synoptic'
-import { Route as ApiPublicRadarChmiFramesRouteImport } from './routes/api/public/radar/chmi/frames'
-import { Route as ApiPublicRadarChmiImageRouteImport } from './routes/api/public/radar/chmi/image'
-import { Route as ApiPublicRadarIncaFramesRouteImport } from './routes/api/public/radar/inca/frames'
-import { Route as ApiPublicRadarIncaImageRouteImport } from './routes/api/public/radar/inca/image'
-import { Route as ApiPublicRadarLevelFramesRouteImport } from './routes/api/public/radar/level/frames'
-import { Route as ApiPublicRadarLevelImageRouteImport } from './routes/api/public/radar/level/image'
-import { Route as ApiPublicRadarOmszFramesRouteImport } from './routes/api/public/radar/omsz/frames'
-import { Route as ApiPublicRadarOmszImageRouteImport } from './routes/api/public/radar/omsz/image'
-import { Route as ApiPublicRadarOperaFramesRouteImport } from './routes/api/public/radar/opera/frames'
-import { Route as ApiPublicRadarOperaImageRouteImport } from './routes/api/public/radar/opera/image'
-import { Route as ApiPublicRadarShmuFramesRouteImport } from './routes/api/public/radar/shmu/frames'
-import { Route as ApiPublicRadarShmuGridRouteImport } from './routes/api/public/radar/shmu/grid'
-import { Route as ApiPublicRadarShmuImageRouteImport } from './routes/api/public/radar/shmu/image'
+import { Route as ApiPublicTilesBasemapRouteImport } from './routes/api/public/tiles/basemap'
+import { Route as ApiPublicHooksWindPollRouteImport } from './routes/api/public/hooks/wind-poll'
+import { Route as ApiPublicHooksTempExtremesPollRouteImport } from './routes/api/public/hooks/temp-extremes-poll'
+import { Route as ApiPublicHooksTempExtremesBackfillRouteImport } from './routes/api/public/hooks/temp-extremes-backfill'
+import { Route as ApiPublicHooksStationRecordsRebuildRouteImport } from './routes/api/public/hooks/station-records-rebuild'
+import { Route as ApiPublicHooksStationHistoryPollRouteImport } from './routes/api/public/hooks/station-history-poll'
+import { Route as ApiPublicHooksStationExtremesBackfillRouteImport } from './routes/api/public/hooks/station-extremes-backfill'
+import { Route as ApiPublicHooksRenderImageRouteImport } from './routes/api/public/hooks/render-image'
+import { Route as ApiPublicHooksPrecipPollPlRouteImport } from './routes/api/public/hooks/precip-poll-pl'
+import { Route as ApiPublicHooksPrecipPollHuRouteImport } from './routes/api/public/hooks/precip-poll-hu'
+import { Route as ApiPublicHooksPrecipPollCzRouteImport } from './routes/api/public/hooks/precip-poll-cz'
+import { Route as ApiPublicHooksPrecipPollAtRouteImport } from './routes/api/public/hooks/precip-poll-at'
+import { Route as ApiPublicHooksPrecipPollRouteImport } from './routes/api/public/hooks/precip-poll'
+import { Route as ApiPublicHooksPlStationsPollRouteImport } from './routes/api/public/hooks/pl-stations-poll'
+import { Route as ApiPublicHooksNowcastPollRouteImport } from './routes/api/public/hooks/nowcast-poll'
+import { Route as ApiPublicHooksNightMinFacebookRouteImport } from './routes/api/public/hooks/night-min-facebook'
+import { Route as ApiPublicHooksLightningPollRouteImport } from './routes/api/public/hooks/lightning-poll'
+import { Route as ApiPublicHooksHuStationsPollRouteImport } from './routes/api/public/hooks/hu-stations-poll'
+import { Route as ApiPublicHooksHourlyFacebookRouteImport } from './routes/api/public/hooks/hourly-facebook'
+import { Route as ApiPublicHooksHeatPollRouteImport } from './routes/api/public/hooks/heat-poll'
+import { Route as ApiPublicHooksDailyMaxFacebookRouteImport } from './routes/api/public/hooks/daily-max-facebook'
+import { Route as ApiPublicHooksCzStationsPollRouteImport } from './routes/api/public/hooks/cz-stations-poll'
+import { Route as ApiPublicHooksAtStationsPollRouteImport } from './routes/api/public/hooks/at-stations-poll'
+import { Route as AuthenticatedAdminPredpovedeIdRouteImport } from './routes/_authenticated/admin.predpovede.$id'
+import { Route as AuthenticatedAdminEncyklopediaSlugRouteImport } from './routes/_authenticated/admin.encyklopedia.$slug'
+import { Route as AuthenticatedAdminArticlesSlugRouteImport } from './routes/_authenticated/admin.articles.$slug'
 import { Route as ApiPublicRadarShmuInfoRouteImport } from './routes/api/public/radar/shmu/info'
+import { Route as ApiPublicRadarShmuImageRouteImport } from './routes/api/public/radar/shmu/image'
+import { Route as ApiPublicRadarShmuGridRouteImport } from './routes/api/public/radar/shmu/grid'
+import { Route as ApiPublicRadarShmuFramesRouteImport } from './routes/api/public/radar/shmu/frames'
+import { Route as ApiPublicRadarOperaImageRouteImport } from './routes/api/public/radar/opera/image'
+import { Route as ApiPublicRadarOperaFramesRouteImport } from './routes/api/public/radar/opera/frames'
+import { Route as ApiPublicRadarOmszImageRouteImport } from './routes/api/public/radar/omsz/image'
+import { Route as ApiPublicRadarOmszFramesRouteImport } from './routes/api/public/radar/omsz/frames'
+import { Route as ApiPublicRadarLevelImageRouteImport } from './routes/api/public/radar/level/image'
+import { Route as ApiPublicRadarLevelFramesRouteImport } from './routes/api/public/radar/level/frames'
+import { Route as ApiPublicRadarIncaImageRouteImport } from './routes/api/public/radar/inca/image'
+import { Route as ApiPublicRadarIncaFramesRouteImport } from './routes/api/public/radar/inca/frames'
+import { Route as ApiPublicRadarChmiImageRouteImport } from './routes/api/public/radar/chmi/image'
+import { Route as ApiPublicRadarChmiFramesRouteImport } from './routes/api/public/radar/chmi/frames'
 
-const IndexRoute = IndexRouteImport.update({
-  id: '/',
-  path: '/',
-  getParentRoute: () => rootRouteImport,
-} as any)
-const AuthenticatedRouteRoute = AuthenticatedRouteRouteImport.update({
-  id: '/_authenticated',
-  getParentRoute: () => rootRouteImport,
-} as any)
-const AktualityRoute = AktualityRouteImport.update({
-  id: '/aktuality',
-  path: '/aktuality',
-  getParentRoute: () => rootRouteImport,
-} as any)
-const AuthRoute = AuthRouteImport.update({
-  id: '/auth',
-  path: '/auth',
-  getParentRoute: () => rootRouteImport,
-} as any)
-const BleskyRoute = BleskyRouteImport.update({
-  id: '/blesky',
-  path: '/blesky',
-  getParentRoute: () => rootRouteImport,
-} as any)
-const ChatRoute = ChatRouteImport.update({
-  id: '/chat',
-  path: '/chat',
-  getParentRoute: () => rootRouteImport,
-} as any)
-const CookiesRoute = CookiesRouteImport.update({
-  id: '/cookies',
-  path: '/cookies',
-  getParentRoute: () => rootRouteImport,
-} as any)
-const DetiRoute = DetiRouteImport.update({
-  id: '/deti',
-  path: '/deti',
-  getParentRoute: () => rootRouteImport,
-} as any)
-const DiskusiaRoute = DiskusiaRouteImport.update({
-  id: '/diskusia',
-  path: '/diskusia',
-  getParentRoute: () => rootRouteImport,
-} as any)
-const EncyklopediaRoute = EncyklopediaRouteImport.update({
-  id: '/encyklopedia',
-  path: '/encyklopedia',
-  getParentRoute: () => rootRouteImport,
-} as any)
-const GdprRoute = GdprRouteImport.update({
-  id: '/gdpr',
-  path: '/gdpr',
-  getParentRoute: () => rootRouteImport,
-} as any)
-const HladanieRoute = HladanieRouteImport.update({
-  id: '/hladanie',
-  path: '/hladanie',
-  getParentRoute: () => rootRouteImport,
-} as any)
-const HlaseniaRoute = HlaseniaRouteImport.update({
-  id: '/hlasenia',
-  path: '/hlasenia',
-  getParentRoute: () => rootRouteImport,
-} as any)
-const KontaktRoute = KontaktRouteImport.update({
-  id: '/kontakt',
-  path: '/kontakt',
-  getParentRoute: () => rootRouteImport,
-} as any)
-const MapaRoute = MapaRouteImport.update({
-  id: '/mapa',
-  path: '/mapa',
-  getParentRoute: () => rootRouteImport,
-} as any)
-const NavodRoute = NavodRouteImport.update({
-  id: '/navod',
-  path: '/navod',
-  getParentRoute: () => rootRouteImport,
-} as any)
-const OblohaRoute = OblohaRouteImport.update({
-  id: '/obloha',
-  path: '/obloha',
-  getParentRoute: () => rootRouteImport,
-} as any)
-const PocasieRoute = PocasieRouteImport.update({
-  id: '/pocasie',
-  path: '/pocasie',
-  getParentRoute: () => rootRouteImport,
-} as any)
-const PodmienkyRoute = PodmienkyRouteImport.update({
-  id: '/podmienky',
-  path: '/podmienky',
-  getParentRoute: () => rootRouteImport,
-} as any)
-const PredpovedOkresyRoute = PredpovedOkresyRouteImport.update({
-  id: '/predpoved-okresy',
-  path: '/predpoved-okresy',
-  getParentRoute: () => rootRouteImport,
-} as any)
-const PredpovedeRoute = PredpovedeRouteImport.update({
-  id: '/predpovede',
-  path: '/predpovede',
-  getParentRoute: () => rootRouteImport,
-} as any)
-const RadarRoute = RadarRouteImport.update({
-  id: '/radar',
-  path: '/radar',
-  getParentRoute: () => rootRouteImport,
-} as any)
-const RadarEuropaRoute = RadarEuropaRouteImport.update({
-  id: '/radar-europa',
-  path: '/radar-europa',
-  getParentRoute: () => rootRouteImport,
-} as any)
-const ResetPasswordRoute = ResetPasswordRouteImport.update({
-  id: '/reset-password',
-  path: '/reset-password',
-  getParentRoute: () => rootRouteImport,
-} as any)
-const RobotsDottxtRoute = RobotsDottxtRouteImport.update({
-  id: '/robots.txt',
-  path: '/robots.txt',
-  getParentRoute: () => rootRouteImport,
-} as any)
-const SitemapDotxmlRoute = SitemapDotxmlRouteImport.update({
-  id: '/sitemap.xml',
-  path: '/sitemap.xml',
-  getParentRoute: () => rootRouteImport,
-} as any)
-const SkAOkolieRoute = SkAOkolieRouteImport.update({
-  id: '/sk-a-okolie',
-  path: '/sk-a-okolie',
+const ZrazkyRoute = ZrazkyRouteImport.update({
+  id: '/zrazky',
+  path: '/zrazky',
   getParentRoute: () => rootRouteImport,
 } as any)
 const VietorRoute = VietorRouteImport.update({
@@ -279,209 +150,138 @@ const VietorRoute = VietorRouteImport.update({
   path: '/vietor',
   getParentRoute: () => rootRouteImport,
 } as any)
-const ZrazkyRoute = ZrazkyRouteImport.update({
-  id: '/zrazky',
-  path: '/zrazky',
+const SkAOkolieRoute = SkAOkolieRouteImport.update({
+  id: '/sk-a-okolie',
+  path: '/sk-a-okolie',
   getParentRoute: () => rootRouteImport,
 } as any)
-const AuthenticatedAdminRoute = AuthenticatedAdminRouteImport.update({
-  id: '/admin',
-  path: '/admin',
-  getParentRoute: () => AuthenticatedRouteRoute,
+const SitemapDotxmlRoute = SitemapDotxmlRouteImport.update({
+  id: '/sitemap.xml',
+  path: '/sitemap.xml',
+  getParentRoute: () => rootRouteImport,
 } as any)
-const AuthenticatedProfilRoute = AuthenticatedProfilRouteImport.update({
-  id: '/profil',
-  path: '/profil',
-  getParentRoute: () => AuthenticatedRouteRoute,
+const RobotsDottxtRoute = RobotsDottxtRouteImport.update({
+  id: '/robots.txt',
+  path: '/robots.txt',
+  getParentRoute: () => rootRouteImport,
 } as any)
-const AuthenticatedVitajRoute = AuthenticatedVitajRouteImport.update({
-  id: '/vitaj',
-  path: '/vitaj',
-  getParentRoute: () => AuthenticatedRouteRoute,
+const ResetPasswordRoute = ResetPasswordRouteImport.update({
+  id: '/reset-password',
+  path: '/reset-password',
+  getParentRoute: () => rootRouteImport,
 } as any)
-const AktualityIndexRoute = AktualityIndexRouteImport.update({
+const RadarEuropaRoute = RadarEuropaRouteImport.update({
+  id: '/radar-europa',
+  path: '/radar-europa',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const RadarRoute = RadarRouteImport.update({
+  id: '/radar',
+  path: '/radar',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const PredpovedeRoute = PredpovedeRouteImport.update({
+  id: '/predpovede',
+  path: '/predpovede',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const PredpovedOkresyRoute = PredpovedOkresyRouteImport.update({
+  id: '/predpoved-okresy',
+  path: '/predpoved-okresy',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const PodmienkyRoute = PodmienkyRouteImport.update({
+  id: '/podmienky',
+  path: '/podmienky',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const PocasieRoute = PocasieRouteImport.update({
+  id: '/pocasie',
+  path: '/pocasie',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const OblohaRoute = OblohaRouteImport.update({
+  id: '/obloha',
+  path: '/obloha',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const NavodRoute = NavodRouteImport.update({
+  id: '/navod',
+  path: '/navod',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const MapaRoute = MapaRouteImport.update({
+  id: '/mapa',
+  path: '/mapa',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const KontaktRoute = KontaktRouteImport.update({
+  id: '/kontakt',
+  path: '/kontakt',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const HlaseniaRoute = HlaseniaRouteImport.update({
+  id: '/hlasenia',
+  path: '/hlasenia',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const HladanieRoute = HladanieRouteImport.update({
+  id: '/hladanie',
+  path: '/hladanie',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const GdprRoute = GdprRouteImport.update({
+  id: '/gdpr',
+  path: '/gdpr',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const EncyklopediaRoute = EncyklopediaRouteImport.update({
+  id: '/encyklopedia',
+  path: '/encyklopedia',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const DiskusiaRoute = DiskusiaRouteImport.update({
+  id: '/diskusia',
+  path: '/diskusia',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const DetiRoute = DetiRouteImport.update({
+  id: '/deti',
+  path: '/deti',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const CookiesRoute = CookiesRouteImport.update({
+  id: '/cookies',
+  path: '/cookies',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const ChatRoute = ChatRouteImport.update({
+  id: '/chat',
+  path: '/chat',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const BleskyRoute = BleskyRouteImport.update({
+  id: '/blesky',
+  path: '/blesky',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const AuthRoute = AuthRouteImport.update({
+  id: '/auth',
+  path: '/auth',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const AktualityRoute = AktualityRouteImport.update({
+  id: '/aktuality',
+  path: '/aktuality',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const AuthenticatedRouteRoute = AuthenticatedRouteRouteImport.update({
+  id: '/_authenticated',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const IndexRoute = IndexRouteImport.update({
   id: '/',
   path: '/',
-  getParentRoute: () => AktualityRoute,
-} as any)
-const AktualitySlugRoute = AktualitySlugRouteImport.update({
-  id: '/$slug',
-  path: '/$slug',
-  getParentRoute: () => AktualityRoute,
-} as any)
-const AtBleskyRoute = AtBleskyRouteImport.update({
-  id: '/at/blesky',
-  path: '/at/blesky',
-  getParentRoute: () => rootRouteImport,
-} as any)
-const AtHlaseniaRoute = AtHlaseniaRouteImport.update({
-  id: '/at/hlasenia',
-  path: '/at/hlasenia',
-  getParentRoute: () => rootRouteImport,
-} as any)
-const AtPocasieRoute = AtPocasieRouteImport.update({
-  id: '/at/pocasie',
-  path: '/at/pocasie',
-  getParentRoute: () => rootRouteImport,
-} as any)
-const AtPredpovedOkresyRoute = AtPredpovedOkresyRouteImport.update({
-  id: '/at/predpoved-okresy',
-  path: '/at/predpoved-okresy',
-  getParentRoute: () => rootRouteImport,
-} as any)
-const AtRadarRoute = AtRadarRouteImport.update({
-  id: '/at/radar',
-  path: '/at/radar',
-  getParentRoute: () => rootRouteImport,
-} as any)
-const AtVietorRoute = AtVietorRouteImport.update({
-  id: '/at/vietor',
-  path: '/at/vietor',
-  getParentRoute: () => rootRouteImport,
-} as any)
-const AtZrazkyRoute = AtZrazkyRouteImport.update({
-  id: '/at/zrazky',
-  path: '/at/zrazky',
-  getParentRoute: () => rootRouteImport,
-} as any)
-const CzBleskyRoute = CzBleskyRouteImport.update({
-  id: '/cz/blesky',
-  path: '/cz/blesky',
-  getParentRoute: () => rootRouteImport,
-} as any)
-const CzHlaseniaRoute = CzHlaseniaRouteImport.update({
-  id: '/cz/hlasenia',
-  path: '/cz/hlasenia',
-  getParentRoute: () => rootRouteImport,
-} as any)
-const CzPocasieRoute = CzPocasieRouteImport.update({
-  id: '/cz/pocasie',
-  path: '/cz/pocasie',
-  getParentRoute: () => rootRouteImport,
-} as any)
-const CzPredpovedOkresyRoute = CzPredpovedOkresyRouteImport.update({
-  id: '/cz/predpoved-okresy',
-  path: '/cz/predpoved-okresy',
-  getParentRoute: () => rootRouteImport,
-} as any)
-const CzRadarRoute = CzRadarRouteImport.update({
-  id: '/cz/radar',
-  path: '/cz/radar',
-  getParentRoute: () => rootRouteImport,
-} as any)
-const CzVietorRoute = CzVietorRouteImport.update({
-  id: '/cz/vietor',
-  path: '/cz/vietor',
-  getParentRoute: () => rootRouteImport,
-} as any)
-const CzZrazkyRoute = CzZrazkyRouteImport.update({
-  id: '/cz/zrazky',
-  path: '/cz/zrazky',
-  getParentRoute: () => rootRouteImport,
-} as any)
-const DetiIndexRoute = DetiIndexRouteImport.update({
-  id: '/',
-  path: '/',
-  getParentRoute: () => DetiRoute,
-} as any)
-const DetiKvizRoute = DetiKvizRouteImport.update({
-  id: '/kviz',
-  path: '/kviz',
-  getParentRoute: () => DetiRoute,
-} as any)
-const DetiPreUcitelkyRoute = DetiPreUcitelkyRouteImport.update({
-  id: '/pre-ucitelky',
-  path: '/pre-ucitelky',
-  getParentRoute: () => DetiRoute,
-} as any)
-const DiskusiaIndexRoute = DiskusiaIndexRouteImport.update({
-  id: '/',
-  path: '/',
-  getParentRoute: () => DiskusiaRoute,
-} as any)
-const DiskusiaSlugRoute = DiskusiaSlugRouteImport.update({
-  id: '/$slug',
-  path: '/$slug',
-  getParentRoute: () => DiskusiaRoute,
-} as any)
-const EncyklopediaIndexRoute = EncyklopediaIndexRouteImport.update({
-  id: '/',
-  path: '/',
-  getParentRoute: () => EncyklopediaRoute,
-} as any)
-const EncyklopediaSlugRoute = EncyklopediaSlugRouteImport.update({
-  id: '/$slug',
-  path: '/$slug',
-  getParentRoute: () => EncyklopediaRoute,
-} as any)
-const HuBleskyRoute = HuBleskyRouteImport.update({
-  id: '/hu/blesky',
-  path: '/hu/blesky',
-  getParentRoute: () => rootRouteImport,
-} as any)
-const HuHlaseniaRoute = HuHlaseniaRouteImport.update({
-  id: '/hu/hlasenia',
-  path: '/hu/hlasenia',
-  getParentRoute: () => rootRouteImport,
-} as any)
-const HuPocasieRoute = HuPocasieRouteImport.update({
-  id: '/hu/pocasie',
-  path: '/hu/pocasie',
-  getParentRoute: () => rootRouteImport,
-} as any)
-const HuPredpovedOkresyRoute = HuPredpovedOkresyRouteImport.update({
-  id: '/hu/predpoved-okresy',
-  path: '/hu/predpoved-okresy',
-  getParentRoute: () => rootRouteImport,
-} as any)
-const HuRadarRoute = HuRadarRouteImport.update({
-  id: '/hu/radar',
-  path: '/hu/radar',
-  getParentRoute: () => rootRouteImport,
-} as any)
-const HuVietorRoute = HuVietorRouteImport.update({
-  id: '/hu/vietor',
-  path: '/hu/vietor',
-  getParentRoute: () => rootRouteImport,
-} as any)
-const HuZrazkyRoute = HuZrazkyRouteImport.update({
-  id: '/hu/zrazky',
-  path: '/hu/zrazky',
-  getParentRoute: () => rootRouteImport,
-} as any)
-const PlBleskyRoute = PlBleskyRouteImport.update({
-  id: '/pl/blesky',
-  path: '/pl/blesky',
-  getParentRoute: () => rootRouteImport,
-} as any)
-const PlHlaseniaRoute = PlHlaseniaRouteImport.update({
-  id: '/pl/hlasenia',
-  path: '/pl/hlasenia',
-  getParentRoute: () => rootRouteImport,
-} as any)
-const PlPocasieRoute = PlPocasieRouteImport.update({
-  id: '/pl/pocasie',
-  path: '/pl/pocasie',
-  getParentRoute: () => rootRouteImport,
-} as any)
-const PlPredpovedOkresyRoute = PlPredpovedOkresyRouteImport.update({
-  id: '/pl/predpoved-okresy',
-  path: '/pl/predpoved-okresy',
-  getParentRoute: () => rootRouteImport,
-} as any)
-const PlRadarRoute = PlRadarRouteImport.update({
-  id: '/pl/radar',
-  path: '/pl/radar',
-  getParentRoute: () => rootRouteImport,
-} as any)
-const PlVietorRoute = PlVietorRouteImport.update({
-  id: '/pl/vietor',
-  path: '/pl/vietor',
-  getParentRoute: () => rootRouteImport,
-} as any)
-const PlZrazkyRoute = PlZrazkyRouteImport.update({
-  id: '/pl/zrazky',
-  path: '/pl/zrazky',
   getParentRoute: () => rootRouteImport,
 } as any)
 const PredpovedeIndexRoute = PredpovedeIndexRouteImport.update({
@@ -489,53 +289,250 @@ const PredpovedeIndexRoute = PredpovedeIndexRouteImport.update({
   path: '/',
   getParentRoute: () => PredpovedeRoute,
 } as any)
-const PredpovedeIdRoute = PredpovedeIdRouteImport.update({
-  id: '/$id',
-  path: '/$id',
-  getParentRoute: () => PredpovedeRoute,
+const EncyklopediaIndexRoute = EncyklopediaIndexRouteImport.update({
+  id: '/',
+  path: '/',
+  getParentRoute: () => EncyklopediaRoute,
+} as any)
+const DiskusiaIndexRoute = DiskusiaIndexRouteImport.update({
+  id: '/',
+  path: '/',
+  getParentRoute: () => DiskusiaRoute,
+} as any)
+const DetiIndexRoute = DetiIndexRouteImport.update({
+  id: '/',
+  path: '/',
+  getParentRoute: () => DetiRoute,
+} as any)
+const AktualityIndexRoute = AktualityIndexRouteImport.update({
+  id: '/',
+  path: '/',
+  getParentRoute: () => AktualityRoute,
 } as any)
 const WidgetRadarRoute = WidgetRadarRouteImport.update({
   id: '/widget/radar',
   path: '/widget/radar',
   getParentRoute: () => rootRouteImport,
 } as any)
+const PredpovedeIdRoute = PredpovedeIdRouteImport.update({
+  id: '/$id',
+  path: '/$id',
+  getParentRoute: () => PredpovedeRoute,
+} as any)
+const PlZrazkyRoute = PlZrazkyRouteImport.update({
+  id: '/pl/zrazky',
+  path: '/pl/zrazky',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const PlVietorRoute = PlVietorRouteImport.update({
+  id: '/pl/vietor',
+  path: '/pl/vietor',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const PlRadarRoute = PlRadarRouteImport.update({
+  id: '/pl/radar',
+  path: '/pl/radar',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const PlPredpovedOkresyRoute = PlPredpovedOkresyRouteImport.update({
+  id: '/pl/predpoved-okresy',
+  path: '/pl/predpoved-okresy',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const PlPocasieRoute = PlPocasieRouteImport.update({
+  id: '/pl/pocasie',
+  path: '/pl/pocasie',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const PlHlaseniaRoute = PlHlaseniaRouteImport.update({
+  id: '/pl/hlasenia',
+  path: '/pl/hlasenia',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const PlBleskyRoute = PlBleskyRouteImport.update({
+  id: '/pl/blesky',
+  path: '/pl/blesky',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const HuZrazkyRoute = HuZrazkyRouteImport.update({
+  id: '/hu/zrazky',
+  path: '/hu/zrazky',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const HuVietorRoute = HuVietorRouteImport.update({
+  id: '/hu/vietor',
+  path: '/hu/vietor',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const HuRadarRoute = HuRadarRouteImport.update({
+  id: '/hu/radar',
+  path: '/hu/radar',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const HuPredpovedOkresyRoute = HuPredpovedOkresyRouteImport.update({
+  id: '/hu/predpoved-okresy',
+  path: '/hu/predpoved-okresy',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const HuPocasieRoute = HuPocasieRouteImport.update({
+  id: '/hu/pocasie',
+  path: '/hu/pocasie',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const HuHlaseniaRoute = HuHlaseniaRouteImport.update({
+  id: '/hu/hlasenia',
+  path: '/hu/hlasenia',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const HuBleskyRoute = HuBleskyRouteImport.update({
+  id: '/hu/blesky',
+  path: '/hu/blesky',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const EncyklopediaSlugRoute = EncyklopediaSlugRouteImport.update({
+  id: '/$slug',
+  path: '/$slug',
+  getParentRoute: () => EncyklopediaRoute,
+} as any)
+const DiskusiaSlugRoute = DiskusiaSlugRouteImport.update({
+  id: '/$slug',
+  path: '/$slug',
+  getParentRoute: () => DiskusiaRoute,
+} as any)
+const DetiPreUcitelkyRoute = DetiPreUcitelkyRouteImport.update({
+  id: '/pre-ucitelky',
+  path: '/pre-ucitelky',
+  getParentRoute: () => DetiRoute,
+} as any)
+const DetiKvizRoute = DetiKvizRouteImport.update({
+  id: '/kviz',
+  path: '/kviz',
+  getParentRoute: () => DetiRoute,
+} as any)
+const CzZrazkyRoute = CzZrazkyRouteImport.update({
+  id: '/cz/zrazky',
+  path: '/cz/zrazky',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const CzVietorRoute = CzVietorRouteImport.update({
+  id: '/cz/vietor',
+  path: '/cz/vietor',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const CzRadarRoute = CzRadarRouteImport.update({
+  id: '/cz/radar',
+  path: '/cz/radar',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const CzPredpovedOkresyRoute = CzPredpovedOkresyRouteImport.update({
+  id: '/cz/predpoved-okresy',
+  path: '/cz/predpoved-okresy',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const CzPocasieRoute = CzPocasieRouteImport.update({
+  id: '/cz/pocasie',
+  path: '/cz/pocasie',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const CzHlaseniaRoute = CzHlaseniaRouteImport.update({
+  id: '/cz/hlasenia',
+  path: '/cz/hlasenia',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const CzBleskyRoute = CzBleskyRouteImport.update({
+  id: '/cz/blesky',
+  path: '/cz/blesky',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const AtZrazkyRoute = AtZrazkyRouteImport.update({
+  id: '/at/zrazky',
+  path: '/at/zrazky',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const AtVietorRoute = AtVietorRouteImport.update({
+  id: '/at/vietor',
+  path: '/at/vietor',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const AtRadarRoute = AtRadarRouteImport.update({
+  id: '/at/radar',
+  path: '/at/radar',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const AtPredpovedOkresyRoute = AtPredpovedOkresyRouteImport.update({
+  id: '/at/predpoved-okresy',
+  path: '/at/predpoved-okresy',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const AtPocasieRoute = AtPocasieRouteImport.update({
+  id: '/at/pocasie',
+  path: '/at/pocasie',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const AtHlaseniaRoute = AtHlaseniaRouteImport.update({
+  id: '/at/hlasenia',
+  path: '/at/hlasenia',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const AtBleskyRoute = AtBleskyRouteImport.update({
+  id: '/at/blesky',
+  path: '/at/blesky',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const AktualitySlugRoute = AktualitySlugRouteImport.update({
+  id: '/$slug',
+  path: '/$slug',
+  getParentRoute: () => AktualityRoute,
+} as any)
+const AuthenticatedVitajRoute = AuthenticatedVitajRouteImport.update({
+  id: '/vitaj',
+  path: '/vitaj',
+  getParentRoute: () => AuthenticatedRouteRoute,
+} as any)
+const AuthenticatedProfilRoute = AuthenticatedProfilRouteImport.update({
+  id: '/profil',
+  path: '/profil',
+  getParentRoute: () => AuthenticatedRouteRoute,
+} as any)
+const AuthenticatedAdminRoute = AuthenticatedAdminRouteImport.update({
+  id: '/admin',
+  path: '/admin',
+  getParentRoute: () => AuthenticatedRouteRoute,
+} as any)
+const DetiTemaIndexRoute = DetiTemaIndexRouteImport.update({
+  id: '/$tema/',
+  path: '/$tema/',
+  getParentRoute: () => DetiRoute,
+} as any)
 const AuthenticatedAdminIndexRoute = AuthenticatedAdminIndexRouteImport.update({
   id: '/',
   path: '/',
   getParentRoute: () => AuthenticatedAdminRoute,
 } as any)
-const AuthenticatedAdminAerologiaRoute =
-  AuthenticatedAdminAerologiaRouteImport.update({
-    id: '/aerologia',
-    path: '/aerologia',
-    getParentRoute: () => AuthenticatedAdminRoute,
-  } as any)
-const AuthenticatedAdminBurkyRoute = AuthenticatedAdminBurkyRouteImport.update({
-  id: '/burky',
-  path: '/burky',
-  getParentRoute: () => AuthenticatedAdminRoute,
+const DetiTemaKvizRoute = DetiTemaKvizRouteImport.update({
+  id: '/$tema/kviz',
+  path: '/$tema/kviz',
+  getParentRoute: () => DetiRoute,
 } as any)
-const AuthenticatedAdminFacebookRoute =
-  AuthenticatedAdminFacebookRouteImport.update({
-    id: '/facebook',
-    path: '/facebook',
-    getParentRoute: () => AuthenticatedAdminRoute,
-  } as any)
-const AuthenticatedAdminFlashRoute = AuthenticatedAdminFlashRouteImport.update({
-  id: '/flash',
-  path: '/flash',
-  getParentRoute: () => AuthenticatedAdminRoute,
+const ApiPublicVersionRoute = ApiPublicVersionRouteImport.update({
+  id: '/api/public/version',
+  path: '/api/public/version',
+  getParentRoute: () => rootRouteImport,
 } as any)
-const AuthenticatedAdminRadarTuningRoute =
-  AuthenticatedAdminRadarTuningRouteImport.update({
-    id: '/radar-tuning',
-    path: '/radar-tuning',
-    getParentRoute: () => AuthenticatedAdminRoute,
-  } as any)
-const AuthenticatedAdminStatistikyRoute =
-  AuthenticatedAdminStatistikyRouteImport.update({
-    id: '/statistiky',
-    path: '/statistiky',
+const ApiPublicMigrateUsersRoute = ApiPublicMigrateUsersRouteImport.update({
+  id: '/api/public/migrate-users',
+  path: '/api/public/migrate-users',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const ApiPublicLegacyLoginRoute = ApiPublicLegacyLoginRouteImport.update({
+  id: '/api/public/legacy-login',
+  path: '/api/public/legacy-login',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const AuthenticatedAdminVietorRoute =
+  AuthenticatedAdminVietorRouteImport.update({
+    id: '/vietor',
+    path: '/vietor',
     getParentRoute: () => AuthenticatedAdminRoute,
   } as any)
 const AuthenticatedAdminTvorbaPredpovedeRoute =
@@ -544,59 +541,38 @@ const AuthenticatedAdminTvorbaPredpovedeRoute =
     path: '/tvorba-predpovede',
     getParentRoute: () => AuthenticatedAdminRoute,
   } as any)
-const AuthenticatedAdminVietorRoute =
-  AuthenticatedAdminVietorRouteImport.update({
-    id: '/vietor',
-    path: '/vietor',
+const AuthenticatedAdminStatistikyRoute =
+  AuthenticatedAdminStatistikyRouteImport.update({
+    id: '/statistiky',
+    path: '/statistiky',
     getParentRoute: () => AuthenticatedAdminRoute,
   } as any)
-const ApiPublicLegacyLoginRoute = ApiPublicLegacyLoginRouteImport.update({
-  id: '/api/public/legacy-login',
-  path: '/api/public/legacy-login',
-  getParentRoute: () => rootRouteImport,
-} as any)
-const ApiPublicMigrateUsersRoute = ApiPublicMigrateUsersRouteImport.update({
-  id: '/api/public/migrate-users',
-  path: '/api/public/migrate-users',
-  getParentRoute: () => rootRouteImport,
-} as any)
-const ApiPublicVersionRoute = ApiPublicVersionRouteImport.update({
-  id: '/api/public/version',
-  path: '/api/public/version',
-  getParentRoute: () => rootRouteImport,
-} as any)
-const DetiTemaIndexRoute = DetiTemaIndexRouteImport.update({
-  id: '/$tema/',
-  path: '/$tema/',
-  getParentRoute: () => DetiRoute,
-} as any)
-const DetiTemaKvizRoute = DetiTemaKvizRouteImport.update({
-  id: '/$tema/kviz',
-  path: '/$tema/kviz',
-  getParentRoute: () => DetiRoute,
-} as any)
-const AuthenticatedAdminArticlesIndexRoute =
-  AuthenticatedAdminArticlesIndexRouteImport.update({
-    id: '/articles/',
-    path: '/articles/',
+const AuthenticatedAdminRadarTuningRoute =
+  AuthenticatedAdminRadarTuningRouteImport.update({
+    id: '/radar-tuning',
+    path: '/radar-tuning',
     getParentRoute: () => AuthenticatedAdminRoute,
   } as any)
-const AuthenticatedAdminArticlesSlugRoute =
-  AuthenticatedAdminArticlesSlugRouteImport.update({
-    id: '/articles/$slug',
-    path: '/articles/$slug',
+const AuthenticatedAdminFlashRoute = AuthenticatedAdminFlashRouteImport.update({
+  id: '/flash',
+  path: '/flash',
+  getParentRoute: () => AuthenticatedAdminRoute,
+} as any)
+const AuthenticatedAdminFacebookRoute =
+  AuthenticatedAdminFacebookRouteImport.update({
+    id: '/facebook',
+    path: '/facebook',
     getParentRoute: () => AuthenticatedAdminRoute,
   } as any)
-const AuthenticatedAdminEncyklopediaIndexRoute =
-  AuthenticatedAdminEncyklopediaIndexRouteImport.update({
-    id: '/encyklopedia/',
-    path: '/encyklopedia/',
-    getParentRoute: () => AuthenticatedAdminRoute,
-  } as any)
-const AuthenticatedAdminEncyklopediaSlugRoute =
-  AuthenticatedAdminEncyklopediaSlugRouteImport.update({
-    id: '/encyklopedia/$slug',
-    path: '/encyklopedia/$slug',
+const AuthenticatedAdminBurkyRoute = AuthenticatedAdminBurkyRouteImport.update({
+  id: '/burky',
+  path: '/burky',
+  getParentRoute: () => AuthenticatedAdminRoute,
+} as any)
+const AuthenticatedAdminAerologiaRoute =
+  AuthenticatedAdminAerologiaRouteImport.update({
+    id: '/aerologia',
+    path: '/aerologia',
     getParentRoute: () => AuthenticatedAdminRoute,
   } as any)
 const AuthenticatedAdminPredpovedeIndexRoute =
@@ -605,123 +581,38 @@ const AuthenticatedAdminPredpovedeIndexRoute =
     path: '/predpovede/',
     getParentRoute: () => AuthenticatedAdminRoute,
   } as any)
-const AuthenticatedAdminPredpovedeIdRoute =
-  AuthenticatedAdminPredpovedeIdRouteImport.update({
-    id: '/predpovede/$id',
-    path: '/predpovede/$id',
+const AuthenticatedAdminEncyklopediaIndexRoute =
+  AuthenticatedAdminEncyklopediaIndexRouteImport.update({
+    id: '/encyklopedia/',
+    path: '/encyklopedia/',
     getParentRoute: () => AuthenticatedAdminRoute,
   } as any)
-const ApiPublicHooksAtStationsPollRoute =
-  ApiPublicHooksAtStationsPollRouteImport.update({
-    id: '/api/public/hooks/at-stations-poll',
-    path: '/api/public/hooks/at-stations-poll',
+const AuthenticatedAdminArticlesIndexRoute =
+  AuthenticatedAdminArticlesIndexRouteImport.update({
+    id: '/articles/',
+    path: '/articles/',
+    getParentRoute: () => AuthenticatedAdminRoute,
+  } as any)
+const ApiPublicWeatherSynopticRoute =
+  ApiPublicWeatherSynopticRouteImport.update({
+    id: '/api/public/weather/synoptic',
+    path: '/api/public/weather/synoptic',
     getParentRoute: () => rootRouteImport,
   } as any)
-const ApiPublicHooksCzStationsPollRoute =
-  ApiPublicHooksCzStationsPollRouteImport.update({
-    id: '/api/public/hooks/cz-stations-poll',
-    path: '/api/public/hooks/cz-stations-poll',
-    getParentRoute: () => rootRouteImport,
-  } as any)
-const ApiPublicHooksDailyMaxFacebookRoute =
-  ApiPublicHooksDailyMaxFacebookRouteImport.update({
-    id: '/api/public/hooks/daily-max-facebook',
-    path: '/api/public/hooks/daily-max-facebook',
-    getParentRoute: () => rootRouteImport,
-  } as any)
-const ApiPublicHooksHeatPollRoute = ApiPublicHooksHeatPollRouteImport.update({
-  id: '/api/public/hooks/heat-poll',
-  path: '/api/public/hooks/heat-poll',
+const ApiPublicTilesBasemapRoute = ApiPublicTilesBasemapRouteImport.update({
+  id: '/api/public/tiles/basemap',
+  path: '/api/public/tiles/basemap',
   getParentRoute: () => rootRouteImport,
 } as any)
-const ApiPublicHooksHourlyFacebookRoute =
-  ApiPublicHooksHourlyFacebookRouteImport.update({
-    id: '/api/public/hooks/hourly-facebook',
-    path: '/api/public/hooks/hourly-facebook',
-    getParentRoute: () => rootRouteImport,
-  } as any)
-const ApiPublicHooksHuStationsPollRoute =
-  ApiPublicHooksHuStationsPollRouteImport.update({
-    id: '/api/public/hooks/hu-stations-poll',
-    path: '/api/public/hooks/hu-stations-poll',
-    getParentRoute: () => rootRouteImport,
-  } as any)
-const ApiPublicHooksLightningPollRoute =
-  ApiPublicHooksLightningPollRouteImport.update({
-    id: '/api/public/hooks/lightning-poll',
-    path: '/api/public/hooks/lightning-poll',
-    getParentRoute: () => rootRouteImport,
-  } as any)
-const ApiPublicHooksNightMinFacebookRoute =
-  ApiPublicHooksNightMinFacebookRouteImport.update({
-    id: '/api/public/hooks/night-min-facebook',
-    path: '/api/public/hooks/night-min-facebook',
-    getParentRoute: () => rootRouteImport,
-  } as any)
-const ApiPublicHooksNowcastPollRoute =
-  ApiPublicHooksNowcastPollRouteImport.update({
-    id: '/api/public/hooks/nowcast-poll',
-    path: '/api/public/hooks/nowcast-poll',
-    getParentRoute: () => rootRouteImport,
-  } as any)
-const ApiPublicHooksPlStationsPollRoute =
-  ApiPublicHooksPlStationsPollRouteImport.update({
-    id: '/api/public/hooks/pl-stations-poll',
-    path: '/api/public/hooks/pl-stations-poll',
-    getParentRoute: () => rootRouteImport,
-  } as any)
-const ApiPublicHooksPrecipPollRoute =
-  ApiPublicHooksPrecipPollRouteImport.update({
-    id: '/api/public/hooks/precip-poll',
-    path: '/api/public/hooks/precip-poll',
-    getParentRoute: () => rootRouteImport,
-  } as any)
-const ApiPublicHooksPrecipPollAtRoute =
-  ApiPublicHooksPrecipPollAtRouteImport.update({
-    id: '/api/public/hooks/precip-poll-at',
-    path: '/api/public/hooks/precip-poll-at',
-    getParentRoute: () => rootRouteImport,
-  } as any)
-const ApiPublicHooksPrecipPollCzRoute =
-  ApiPublicHooksPrecipPollCzRouteImport.update({
-    id: '/api/public/hooks/precip-poll-cz',
-    path: '/api/public/hooks/precip-poll-cz',
-    getParentRoute: () => rootRouteImport,
-  } as any)
-const ApiPublicHooksPrecipPollHuRoute =
-  ApiPublicHooksPrecipPollHuRouteImport.update({
-    id: '/api/public/hooks/precip-poll-hu',
-    path: '/api/public/hooks/precip-poll-hu',
-    getParentRoute: () => rootRouteImport,
-  } as any)
-const ApiPublicHooksPrecipPollPlRoute =
-  ApiPublicHooksPrecipPollPlRouteImport.update({
-    id: '/api/public/hooks/precip-poll-pl',
-    path: '/api/public/hooks/precip-poll-pl',
-    getParentRoute: () => rootRouteImport,
-  } as any)
-const ApiPublicHooksRenderImageRoute =
-  ApiPublicHooksRenderImageRouteImport.update({
-    id: '/api/public/hooks/render-image',
-    path: '/api/public/hooks/render-image',
-    getParentRoute: () => rootRouteImport,
-  } as any)
-const ApiPublicHooksStationExtremesBackfillRoute =
-  ApiPublicHooksStationExtremesBackfillRouteImport.update({
-    id: '/api/public/hooks/station-extremes-backfill',
-    path: '/api/public/hooks/station-extremes-backfill',
-    getParentRoute: () => rootRouteImport,
-  } as any)
-const ApiPublicHooksStationHistoryPollRoute =
-  ApiPublicHooksStationHistoryPollRouteImport.update({
-    id: '/api/public/hooks/station-history-poll',
-    path: '/api/public/hooks/station-history-poll',
-    getParentRoute: () => rootRouteImport,
-  } as any)
-const ApiPublicHooksStationRecordsRebuildRoute =
-  ApiPublicHooksStationRecordsRebuildRouteImport.update({
-    id: '/api/public/hooks/station-records-rebuild',
-    path: '/api/public/hooks/station-records-rebuild',
+const ApiPublicHooksWindPollRoute = ApiPublicHooksWindPollRouteImport.update({
+  id: '/api/public/hooks/wind-poll',
+  path: '/api/public/hooks/wind-poll',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const ApiPublicHooksTempExtremesPollRoute =
+  ApiPublicHooksTempExtremesPollRouteImport.update({
+    id: '/api/public/hooks/temp-extremes-poll',
+    path: '/api/public/hooks/temp-extremes-poll',
     getParentRoute: () => rootRouteImport,
   } as any)
 const ApiPublicHooksTempExtremesBackfillRoute =
@@ -730,77 +621,156 @@ const ApiPublicHooksTempExtremesBackfillRoute =
     path: '/api/public/hooks/temp-extremes-backfill',
     getParentRoute: () => rootRouteImport,
   } as any)
-const ApiPublicHooksTempExtremesPollRoute =
-  ApiPublicHooksTempExtremesPollRouteImport.update({
-    id: '/api/public/hooks/temp-extremes-poll',
-    path: '/api/public/hooks/temp-extremes-poll',
+const ApiPublicHooksStationRecordsRebuildRoute =
+  ApiPublicHooksStationRecordsRebuildRouteImport.update({
+    id: '/api/public/hooks/station-records-rebuild',
+    path: '/api/public/hooks/station-records-rebuild',
     getParentRoute: () => rootRouteImport,
   } as any)
-const ApiPublicHooksWindPollRoute = ApiPublicHooksWindPollRouteImport.update({
-  id: '/api/public/hooks/wind-poll',
-  path: '/api/public/hooks/wind-poll',
+const ApiPublicHooksStationHistoryPollRoute =
+  ApiPublicHooksStationHistoryPollRouteImport.update({
+    id: '/api/public/hooks/station-history-poll',
+    path: '/api/public/hooks/station-history-poll',
+    getParentRoute: () => rootRouteImport,
+  } as any)
+const ApiPublicHooksStationExtremesBackfillRoute =
+  ApiPublicHooksStationExtremesBackfillRouteImport.update({
+    id: '/api/public/hooks/station-extremes-backfill',
+    path: '/api/public/hooks/station-extremes-backfill',
+    getParentRoute: () => rootRouteImport,
+  } as any)
+const ApiPublicHooksRenderImageRoute =
+  ApiPublicHooksRenderImageRouteImport.update({
+    id: '/api/public/hooks/render-image',
+    path: '/api/public/hooks/render-image',
+    getParentRoute: () => rootRouteImport,
+  } as any)
+const ApiPublicHooksPrecipPollPlRoute =
+  ApiPublicHooksPrecipPollPlRouteImport.update({
+    id: '/api/public/hooks/precip-poll-pl',
+    path: '/api/public/hooks/precip-poll-pl',
+    getParentRoute: () => rootRouteImport,
+  } as any)
+const ApiPublicHooksPrecipPollHuRoute =
+  ApiPublicHooksPrecipPollHuRouteImport.update({
+    id: '/api/public/hooks/precip-poll-hu',
+    path: '/api/public/hooks/precip-poll-hu',
+    getParentRoute: () => rootRouteImport,
+  } as any)
+const ApiPublicHooksPrecipPollCzRoute =
+  ApiPublicHooksPrecipPollCzRouteImport.update({
+    id: '/api/public/hooks/precip-poll-cz',
+    path: '/api/public/hooks/precip-poll-cz',
+    getParentRoute: () => rootRouteImport,
+  } as any)
+const ApiPublicHooksPrecipPollAtRoute =
+  ApiPublicHooksPrecipPollAtRouteImport.update({
+    id: '/api/public/hooks/precip-poll-at',
+    path: '/api/public/hooks/precip-poll-at',
+    getParentRoute: () => rootRouteImport,
+  } as any)
+const ApiPublicHooksPrecipPollRoute =
+  ApiPublicHooksPrecipPollRouteImport.update({
+    id: '/api/public/hooks/precip-poll',
+    path: '/api/public/hooks/precip-poll',
+    getParentRoute: () => rootRouteImport,
+  } as any)
+const ApiPublicHooksPlStationsPollRoute =
+  ApiPublicHooksPlStationsPollRouteImport.update({
+    id: '/api/public/hooks/pl-stations-poll',
+    path: '/api/public/hooks/pl-stations-poll',
+    getParentRoute: () => rootRouteImport,
+  } as any)
+const ApiPublicHooksNowcastPollRoute =
+  ApiPublicHooksNowcastPollRouteImport.update({
+    id: '/api/public/hooks/nowcast-poll',
+    path: '/api/public/hooks/nowcast-poll',
+    getParentRoute: () => rootRouteImport,
+  } as any)
+const ApiPublicHooksNightMinFacebookRoute =
+  ApiPublicHooksNightMinFacebookRouteImport.update({
+    id: '/api/public/hooks/night-min-facebook',
+    path: '/api/public/hooks/night-min-facebook',
+    getParentRoute: () => rootRouteImport,
+  } as any)
+const ApiPublicHooksLightningPollRoute =
+  ApiPublicHooksLightningPollRouteImport.update({
+    id: '/api/public/hooks/lightning-poll',
+    path: '/api/public/hooks/lightning-poll',
+    getParentRoute: () => rootRouteImport,
+  } as any)
+const ApiPublicHooksHuStationsPollRoute =
+  ApiPublicHooksHuStationsPollRouteImport.update({
+    id: '/api/public/hooks/hu-stations-poll',
+    path: '/api/public/hooks/hu-stations-poll',
+    getParentRoute: () => rootRouteImport,
+  } as any)
+const ApiPublicHooksHourlyFacebookRoute =
+  ApiPublicHooksHourlyFacebookRouteImport.update({
+    id: '/api/public/hooks/hourly-facebook',
+    path: '/api/public/hooks/hourly-facebook',
+    getParentRoute: () => rootRouteImport,
+  } as any)
+const ApiPublicHooksHeatPollRoute = ApiPublicHooksHeatPollRouteImport.update({
+  id: '/api/public/hooks/heat-poll',
+  path: '/api/public/hooks/heat-poll',
   getParentRoute: () => rootRouteImport,
 } as any)
-const ApiPublicTilesBasemapRoute = ApiPublicTilesBasemapRouteImport.update({
-  id: '/api/public/tiles/basemap',
-  path: '/api/public/tiles/basemap',
+const ApiPublicHooksDailyMaxFacebookRoute =
+  ApiPublicHooksDailyMaxFacebookRouteImport.update({
+    id: '/api/public/hooks/daily-max-facebook',
+    path: '/api/public/hooks/daily-max-facebook',
+    getParentRoute: () => rootRouteImport,
+  } as any)
+const ApiPublicHooksCzStationsPollRoute =
+  ApiPublicHooksCzStationsPollRouteImport.update({
+    id: '/api/public/hooks/cz-stations-poll',
+    path: '/api/public/hooks/cz-stations-poll',
+    getParentRoute: () => rootRouteImport,
+  } as any)
+const ApiPublicHooksAtStationsPollRoute =
+  ApiPublicHooksAtStationsPollRouteImport.update({
+    id: '/api/public/hooks/at-stations-poll',
+    path: '/api/public/hooks/at-stations-poll',
+    getParentRoute: () => rootRouteImport,
+  } as any)
+const AuthenticatedAdminPredpovedeIdRoute =
+  AuthenticatedAdminPredpovedeIdRouteImport.update({
+    id: '/predpovede/$id',
+    path: '/predpovede/$id',
+    getParentRoute: () => AuthenticatedAdminRoute,
+  } as any)
+const AuthenticatedAdminEncyklopediaSlugRoute =
+  AuthenticatedAdminEncyklopediaSlugRouteImport.update({
+    id: '/encyklopedia/$slug',
+    path: '/encyklopedia/$slug',
+    getParentRoute: () => AuthenticatedAdminRoute,
+  } as any)
+const AuthenticatedAdminArticlesSlugRoute =
+  AuthenticatedAdminArticlesSlugRouteImport.update({
+    id: '/articles/$slug',
+    path: '/articles/$slug',
+    getParentRoute: () => AuthenticatedAdminRoute,
+  } as any)
+const ApiPublicRadarShmuInfoRoute = ApiPublicRadarShmuInfoRouteImport.update({
+  id: '/api/public/radar/shmu/info',
+  path: '/api/public/radar/shmu/info',
   getParentRoute: () => rootRouteImport,
 } as any)
-const ApiPublicWeatherSynopticRoute =
-  ApiPublicWeatherSynopticRouteImport.update({
-    id: '/api/public/weather/synoptic',
-    path: '/api/public/weather/synoptic',
-    getParentRoute: () => rootRouteImport,
-  } as any)
-const ApiPublicRadarChmiFramesRoute =
-  ApiPublicRadarChmiFramesRouteImport.update({
-    id: '/api/public/radar/chmi/frames',
-    path: '/api/public/radar/chmi/frames',
-    getParentRoute: () => rootRouteImport,
-  } as any)
-const ApiPublicRadarChmiImageRoute = ApiPublicRadarChmiImageRouteImport.update({
-  id: '/api/public/radar/chmi/image',
-  path: '/api/public/radar/chmi/image',
+const ApiPublicRadarShmuImageRoute = ApiPublicRadarShmuImageRouteImport.update({
+  id: '/api/public/radar/shmu/image',
+  path: '/api/public/radar/shmu/image',
   getParentRoute: () => rootRouteImport,
 } as any)
-const ApiPublicRadarIncaFramesRoute =
-  ApiPublicRadarIncaFramesRouteImport.update({
-    id: '/api/public/radar/inca/frames',
-    path: '/api/public/radar/inca/frames',
-    getParentRoute: () => rootRouteImport,
-  } as any)
-const ApiPublicRadarIncaImageRoute = ApiPublicRadarIncaImageRouteImport.update({
-  id: '/api/public/radar/inca/image',
-  path: '/api/public/radar/inca/image',
+const ApiPublicRadarShmuGridRoute = ApiPublicRadarShmuGridRouteImport.update({
+  id: '/api/public/radar/shmu/grid',
+  path: '/api/public/radar/shmu/grid',
   getParentRoute: () => rootRouteImport,
 } as any)
-const ApiPublicRadarLevelFramesRoute =
-  ApiPublicRadarLevelFramesRouteImport.update({
-    id: '/api/public/radar/level/frames',
-    path: '/api/public/radar/level/frames',
-    getParentRoute: () => rootRouteImport,
-  } as any)
-const ApiPublicRadarLevelImageRoute =
-  ApiPublicRadarLevelImageRouteImport.update({
-    id: '/api/public/radar/level/image',
-    path: '/api/public/radar/level/image',
-    getParentRoute: () => rootRouteImport,
-  } as any)
-const ApiPublicRadarOmszFramesRoute =
-  ApiPublicRadarOmszFramesRouteImport.update({
-    id: '/api/public/radar/omsz/frames',
-    path: '/api/public/radar/omsz/frames',
-    getParentRoute: () => rootRouteImport,
-  } as any)
-const ApiPublicRadarOmszImageRoute = ApiPublicRadarOmszImageRouteImport.update({
-  id: '/api/public/radar/omsz/image',
-  path: '/api/public/radar/omsz/image',
-  getParentRoute: () => rootRouteImport,
-} as any)
-const ApiPublicRadarOperaFramesRoute =
-  ApiPublicRadarOperaFramesRouteImport.update({
-    id: '/api/public/radar/opera/frames',
-    path: '/api/public/radar/opera/frames',
+const ApiPublicRadarShmuFramesRoute =
+  ApiPublicRadarShmuFramesRouteImport.update({
+    id: '/api/public/radar/shmu/frames',
+    path: '/api/public/radar/shmu/frames',
     getParentRoute: () => rootRouteImport,
   } as any)
 const ApiPublicRadarOperaImageRoute =
@@ -809,27 +779,57 @@ const ApiPublicRadarOperaImageRoute =
     path: '/api/public/radar/opera/image',
     getParentRoute: () => rootRouteImport,
   } as any)
-const ApiPublicRadarShmuFramesRoute =
-  ApiPublicRadarShmuFramesRouteImport.update({
-    id: '/api/public/radar/shmu/frames',
-    path: '/api/public/radar/shmu/frames',
+const ApiPublicRadarOperaFramesRoute =
+  ApiPublicRadarOperaFramesRouteImport.update({
+    id: '/api/public/radar/opera/frames',
+    path: '/api/public/radar/opera/frames',
     getParentRoute: () => rootRouteImport,
   } as any)
-const ApiPublicRadarShmuGridRoute = ApiPublicRadarShmuGridRouteImport.update({
-  id: '/api/public/radar/shmu/grid',
-  path: '/api/public/radar/shmu/grid',
+const ApiPublicRadarOmszImageRoute = ApiPublicRadarOmszImageRouteImport.update({
+  id: '/api/public/radar/omsz/image',
+  path: '/api/public/radar/omsz/image',
   getParentRoute: () => rootRouteImport,
 } as any)
-const ApiPublicRadarShmuImageRoute = ApiPublicRadarShmuImageRouteImport.update({
-  id: '/api/public/radar/shmu/image',
-  path: '/api/public/radar/shmu/image',
+const ApiPublicRadarOmszFramesRoute =
+  ApiPublicRadarOmszFramesRouteImport.update({
+    id: '/api/public/radar/omsz/frames',
+    path: '/api/public/radar/omsz/frames',
+    getParentRoute: () => rootRouteImport,
+  } as any)
+const ApiPublicRadarLevelImageRoute =
+  ApiPublicRadarLevelImageRouteImport.update({
+    id: '/api/public/radar/level/image',
+    path: '/api/public/radar/level/image',
+    getParentRoute: () => rootRouteImport,
+  } as any)
+const ApiPublicRadarLevelFramesRoute =
+  ApiPublicRadarLevelFramesRouteImport.update({
+    id: '/api/public/radar/level/frames',
+    path: '/api/public/radar/level/frames',
+    getParentRoute: () => rootRouteImport,
+  } as any)
+const ApiPublicRadarIncaImageRoute = ApiPublicRadarIncaImageRouteImport.update({
+  id: '/api/public/radar/inca/image',
+  path: '/api/public/radar/inca/image',
   getParentRoute: () => rootRouteImport,
 } as any)
-const ApiPublicRadarShmuInfoRoute = ApiPublicRadarShmuInfoRouteImport.update({
-  id: '/api/public/radar/shmu/info',
-  path: '/api/public/radar/shmu/info',
+const ApiPublicRadarIncaFramesRoute =
+  ApiPublicRadarIncaFramesRouteImport.update({
+    id: '/api/public/radar/inca/frames',
+    path: '/api/public/radar/inca/frames',
+    getParentRoute: () => rootRouteImport,
+  } as any)
+const ApiPublicRadarChmiImageRoute = ApiPublicRadarChmiImageRouteImport.update({
+  id: '/api/public/radar/chmi/image',
+  path: '/api/public/radar/chmi/image',
   getParentRoute: () => rootRouteImport,
 } as any)
+const ApiPublicRadarChmiFramesRoute =
+  ApiPublicRadarChmiFramesRouteImport.update({
+    id: '/api/public/radar/chmi/frames',
+    path: '/api/public/radar/chmi/frames',
+    getParentRoute: () => rootRouteImport,
+  } as any)
 
 export interface FileRoutesByFullPath {
   '/': typeof IndexRoute
@@ -1715,193 +1715,11 @@ export interface RootRouteChildren {
 
 declare module '@tanstack/react-router' {
   interface FileRoutesByPath {
-    '/': {
-      id: '/'
-      path: '/'
-      fullPath: '/'
-      preLoaderRoute: typeof IndexRouteImport
-      parentRoute: typeof rootRouteImport
-    }
-    '/_authenticated': {
-      id: '/_authenticated'
-      path: ''
-      fullPath: '/'
-      preLoaderRoute: typeof AuthenticatedRouteRouteImport
-      parentRoute: typeof rootRouteImport
-    }
-    '/aktuality': {
-      id: '/aktuality'
-      path: '/aktuality'
-      fullPath: '/aktuality'
-      preLoaderRoute: typeof AktualityRouteImport
-      parentRoute: typeof rootRouteImport
-    }
-    '/auth': {
-      id: '/auth'
-      path: '/auth'
-      fullPath: '/auth'
-      preLoaderRoute: typeof AuthRouteImport
-      parentRoute: typeof rootRouteImport
-    }
-    '/blesky': {
-      id: '/blesky'
-      path: '/blesky'
-      fullPath: '/blesky'
-      preLoaderRoute: typeof BleskyRouteImport
-      parentRoute: typeof rootRouteImport
-    }
-    '/chat': {
-      id: '/chat'
-      path: '/chat'
-      fullPath: '/chat'
-      preLoaderRoute: typeof ChatRouteImport
-      parentRoute: typeof rootRouteImport
-    }
-    '/cookies': {
-      id: '/cookies'
-      path: '/cookies'
-      fullPath: '/cookies'
-      preLoaderRoute: typeof CookiesRouteImport
-      parentRoute: typeof rootRouteImport
-    }
-    '/deti': {
-      id: '/deti'
-      path: '/deti'
-      fullPath: '/deti'
-      preLoaderRoute: typeof DetiRouteImport
-      parentRoute: typeof rootRouteImport
-    }
-    '/diskusia': {
-      id: '/diskusia'
-      path: '/diskusia'
-      fullPath: '/diskusia'
-      preLoaderRoute: typeof DiskusiaRouteImport
-      parentRoute: typeof rootRouteImport
-    }
-    '/encyklopedia': {
-      id: '/encyklopedia'
-      path: '/encyklopedia'
-      fullPath: '/encyklopedia'
-      preLoaderRoute: typeof EncyklopediaRouteImport
-      parentRoute: typeof rootRouteImport
-    }
-    '/gdpr': {
-      id: '/gdpr'
-      path: '/gdpr'
-      fullPath: '/gdpr'
-      preLoaderRoute: typeof GdprRouteImport
-      parentRoute: typeof rootRouteImport
-    }
-    '/hladanie': {
-      id: '/hladanie'
-      path: '/hladanie'
-      fullPath: '/hladanie'
-      preLoaderRoute: typeof HladanieRouteImport
-      parentRoute: typeof rootRouteImport
-    }
-    '/hlasenia': {
-      id: '/hlasenia'
-      path: '/hlasenia'
-      fullPath: '/hlasenia'
-      preLoaderRoute: typeof HlaseniaRouteImport
-      parentRoute: typeof rootRouteImport
-    }
-    '/kontakt': {
-      id: '/kontakt'
-      path: '/kontakt'
-      fullPath: '/kontakt'
-      preLoaderRoute: typeof KontaktRouteImport
-      parentRoute: typeof rootRouteImport
-    }
-    '/mapa': {
-      id: '/mapa'
-      path: '/mapa'
-      fullPath: '/mapa'
-      preLoaderRoute: typeof MapaRouteImport
-      parentRoute: typeof rootRouteImport
-    }
-    '/navod': {
-      id: '/navod'
-      path: '/navod'
-      fullPath: '/navod'
-      preLoaderRoute: typeof NavodRouteImport
-      parentRoute: typeof rootRouteImport
-    }
-    '/obloha': {
-      id: '/obloha'
-      path: '/obloha'
-      fullPath: '/obloha'
-      preLoaderRoute: typeof OblohaRouteImport
-      parentRoute: typeof rootRouteImport
-    }
-    '/pocasie': {
-      id: '/pocasie'
-      path: '/pocasie'
-      fullPath: '/pocasie'
-      preLoaderRoute: typeof PocasieRouteImport
-      parentRoute: typeof rootRouteImport
-    }
-    '/podmienky': {
-      id: '/podmienky'
-      path: '/podmienky'
-      fullPath: '/podmienky'
-      preLoaderRoute: typeof PodmienkyRouteImport
-      parentRoute: typeof rootRouteImport
-    }
-    '/predpoved-okresy': {
-      id: '/predpoved-okresy'
-      path: '/predpoved-okresy'
-      fullPath: '/predpoved-okresy'
-      preLoaderRoute: typeof PredpovedOkresyRouteImport
-      parentRoute: typeof rootRouteImport
-    }
-    '/predpovede': {
-      id: '/predpovede'
-      path: '/predpovede'
-      fullPath: '/predpovede'
-      preLoaderRoute: typeof PredpovedeRouteImport
-      parentRoute: typeof rootRouteImport
-    }
-    '/radar': {
-      id: '/radar'
-      path: '/radar'
-      fullPath: '/radar'
-      preLoaderRoute: typeof RadarRouteImport
-      parentRoute: typeof rootRouteImport
-    }
-    '/radar-europa': {
-      id: '/radar-europa'
-      path: '/radar-europa'
-      fullPath: '/radar-europa'
-      preLoaderRoute: typeof RadarEuropaRouteImport
-      parentRoute: typeof rootRouteImport
-    }
-    '/reset-password': {
-      id: '/reset-password'
-      path: '/reset-password'
-      fullPath: '/reset-password'
-      preLoaderRoute: typeof ResetPasswordRouteImport
-      parentRoute: typeof rootRouteImport
-    }
-    '/robots.txt': {
-      id: '/robots.txt'
-      path: '/robots.txt'
-      fullPath: '/robots.txt'
-      preLoaderRoute: typeof RobotsDottxtRouteImport
-      parentRoute: typeof rootRouteImport
-    }
-    '/sitemap.xml': {
-      id: '/sitemap.xml'
-      path: '/sitemap.xml'
-      fullPath: '/sitemap.xml'
-      preLoaderRoute: typeof SitemapDotxmlRouteImport
-      parentRoute: typeof rootRouteImport
-    }
-    '/sk-a-okolie': {
-      id: '/sk-a-okolie'
-      path: '/sk-a-okolie'
-      fullPath: '/sk-a-okolie'
-      preLoaderRoute: typeof SkAOkolieRouteImport
+    '/zrazky': {
+      id: '/zrazky'
+      path: '/zrazky'
+      fullPath: '/zrazky'
+      preLoaderRoute: typeof ZrazkyRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/vietor': {
@@ -1911,291 +1729,193 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof VietorRouteImport
       parentRoute: typeof rootRouteImport
     }
-    '/zrazky': {
-      id: '/zrazky'
-      path: '/zrazky'
-      fullPath: '/zrazky'
-      preLoaderRoute: typeof ZrazkyRouteImport
+    '/sk-a-okolie': {
+      id: '/sk-a-okolie'
+      path: '/sk-a-okolie'
+      fullPath: '/sk-a-okolie'
+      preLoaderRoute: typeof SkAOkolieRouteImport
       parentRoute: typeof rootRouteImport
     }
-    '/_authenticated/admin': {
-      id: '/_authenticated/admin'
-      path: '/admin'
-      fullPath: '/admin'
-      preLoaderRoute: typeof AuthenticatedAdminRouteImport
-      parentRoute: typeof AuthenticatedRouteRoute
+    '/sitemap.xml': {
+      id: '/sitemap.xml'
+      path: '/sitemap.xml'
+      fullPath: '/sitemap.xml'
+      preLoaderRoute: typeof SitemapDotxmlRouteImport
+      parentRoute: typeof rootRouteImport
     }
-    '/_authenticated/profil': {
-      id: '/_authenticated/profil'
-      path: '/profil'
-      fullPath: '/profil'
-      preLoaderRoute: typeof AuthenticatedProfilRouteImport
-      parentRoute: typeof AuthenticatedRouteRoute
+    '/robots.txt': {
+      id: '/robots.txt'
+      path: '/robots.txt'
+      fullPath: '/robots.txt'
+      preLoaderRoute: typeof RobotsDottxtRouteImport
+      parentRoute: typeof rootRouteImport
     }
-    '/_authenticated/vitaj': {
-      id: '/_authenticated/vitaj'
-      path: '/vitaj'
-      fullPath: '/vitaj'
-      preLoaderRoute: typeof AuthenticatedVitajRouteImport
-      parentRoute: typeof AuthenticatedRouteRoute
+    '/reset-password': {
+      id: '/reset-password'
+      path: '/reset-password'
+      fullPath: '/reset-password'
+      preLoaderRoute: typeof ResetPasswordRouteImport
+      parentRoute: typeof rootRouteImport
     }
-    '/aktuality/': {
-      id: '/aktuality/'
+    '/radar-europa': {
+      id: '/radar-europa'
+      path: '/radar-europa'
+      fullPath: '/radar-europa'
+      preLoaderRoute: typeof RadarEuropaRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/radar': {
+      id: '/radar'
+      path: '/radar'
+      fullPath: '/radar'
+      preLoaderRoute: typeof RadarRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/predpovede': {
+      id: '/predpovede'
+      path: '/predpovede'
+      fullPath: '/predpovede'
+      preLoaderRoute: typeof PredpovedeRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/predpoved-okresy': {
+      id: '/predpoved-okresy'
+      path: '/predpoved-okresy'
+      fullPath: '/predpoved-okresy'
+      preLoaderRoute: typeof PredpovedOkresyRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/podmienky': {
+      id: '/podmienky'
+      path: '/podmienky'
+      fullPath: '/podmienky'
+      preLoaderRoute: typeof PodmienkyRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/pocasie': {
+      id: '/pocasie'
+      path: '/pocasie'
+      fullPath: '/pocasie'
+      preLoaderRoute: typeof PocasieRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/obloha': {
+      id: '/obloha'
+      path: '/obloha'
+      fullPath: '/obloha'
+      preLoaderRoute: typeof OblohaRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/navod': {
+      id: '/navod'
+      path: '/navod'
+      fullPath: '/navod'
+      preLoaderRoute: typeof NavodRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/mapa': {
+      id: '/mapa'
+      path: '/mapa'
+      fullPath: '/mapa'
+      preLoaderRoute: typeof MapaRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/kontakt': {
+      id: '/kontakt'
+      path: '/kontakt'
+      fullPath: '/kontakt'
+      preLoaderRoute: typeof KontaktRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/hlasenia': {
+      id: '/hlasenia'
+      path: '/hlasenia'
+      fullPath: '/hlasenia'
+      preLoaderRoute: typeof HlaseniaRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/hladanie': {
+      id: '/hladanie'
+      path: '/hladanie'
+      fullPath: '/hladanie'
+      preLoaderRoute: typeof HladanieRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/gdpr': {
+      id: '/gdpr'
+      path: '/gdpr'
+      fullPath: '/gdpr'
+      preLoaderRoute: typeof GdprRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/encyklopedia': {
+      id: '/encyklopedia'
+      path: '/encyklopedia'
+      fullPath: '/encyklopedia'
+      preLoaderRoute: typeof EncyklopediaRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/diskusia': {
+      id: '/diskusia'
+      path: '/diskusia'
+      fullPath: '/diskusia'
+      preLoaderRoute: typeof DiskusiaRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/deti': {
+      id: '/deti'
+      path: '/deti'
+      fullPath: '/deti'
+      preLoaderRoute: typeof DetiRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/cookies': {
+      id: '/cookies'
+      path: '/cookies'
+      fullPath: '/cookies'
+      preLoaderRoute: typeof CookiesRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/chat': {
+      id: '/chat'
+      path: '/chat'
+      fullPath: '/chat'
+      preLoaderRoute: typeof ChatRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/blesky': {
+      id: '/blesky'
+      path: '/blesky'
+      fullPath: '/blesky'
+      preLoaderRoute: typeof BleskyRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/auth': {
+      id: '/auth'
+      path: '/auth'
+      fullPath: '/auth'
+      preLoaderRoute: typeof AuthRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/aktuality': {
+      id: '/aktuality'
+      path: '/aktuality'
+      fullPath: '/aktuality'
+      preLoaderRoute: typeof AktualityRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/_authenticated': {
+      id: '/_authenticated'
+      path: ''
+      fullPath: '/'
+      preLoaderRoute: typeof AuthenticatedRouteRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/': {
+      id: '/'
       path: '/'
-      fullPath: '/aktuality/'
-      preLoaderRoute: typeof AktualityIndexRouteImport
-      parentRoute: typeof AktualityRoute
-    }
-    '/aktuality/$slug': {
-      id: '/aktuality/$slug'
-      path: '/$slug'
-      fullPath: '/aktuality/$slug'
-      preLoaderRoute: typeof AktualitySlugRouteImport
-      parentRoute: typeof AktualityRoute
-    }
-    '/at/blesky': {
-      id: '/at/blesky'
-      path: '/at/blesky'
-      fullPath: '/at/blesky'
-      preLoaderRoute: typeof AtBleskyRouteImport
-      parentRoute: typeof rootRouteImport
-    }
-    '/at/hlasenia': {
-      id: '/at/hlasenia'
-      path: '/at/hlasenia'
-      fullPath: '/at/hlasenia'
-      preLoaderRoute: typeof AtHlaseniaRouteImport
-      parentRoute: typeof rootRouteImport
-    }
-    '/at/pocasie': {
-      id: '/at/pocasie'
-      path: '/at/pocasie'
-      fullPath: '/at/pocasie'
-      preLoaderRoute: typeof AtPocasieRouteImport
-      parentRoute: typeof rootRouteImport
-    }
-    '/at/predpoved-okresy': {
-      id: '/at/predpoved-okresy'
-      path: '/at/predpoved-okresy'
-      fullPath: '/at/predpoved-okresy'
-      preLoaderRoute: typeof AtPredpovedOkresyRouteImport
-      parentRoute: typeof rootRouteImport
-    }
-    '/at/radar': {
-      id: '/at/radar'
-      path: '/at/radar'
-      fullPath: '/at/radar'
-      preLoaderRoute: typeof AtRadarRouteImport
-      parentRoute: typeof rootRouteImport
-    }
-    '/at/vietor': {
-      id: '/at/vietor'
-      path: '/at/vietor'
-      fullPath: '/at/vietor'
-      preLoaderRoute: typeof AtVietorRouteImport
-      parentRoute: typeof rootRouteImport
-    }
-    '/at/zrazky': {
-      id: '/at/zrazky'
-      path: '/at/zrazky'
-      fullPath: '/at/zrazky'
-      preLoaderRoute: typeof AtZrazkyRouteImport
-      parentRoute: typeof rootRouteImport
-    }
-    '/cz/blesky': {
-      id: '/cz/blesky'
-      path: '/cz/blesky'
-      fullPath: '/cz/blesky'
-      preLoaderRoute: typeof CzBleskyRouteImport
-      parentRoute: typeof rootRouteImport
-    }
-    '/cz/hlasenia': {
-      id: '/cz/hlasenia'
-      path: '/cz/hlasenia'
-      fullPath: '/cz/hlasenia'
-      preLoaderRoute: typeof CzHlaseniaRouteImport
-      parentRoute: typeof rootRouteImport
-    }
-    '/cz/pocasie': {
-      id: '/cz/pocasie'
-      path: '/cz/pocasie'
-      fullPath: '/cz/pocasie'
-      preLoaderRoute: typeof CzPocasieRouteImport
-      parentRoute: typeof rootRouteImport
-    }
-    '/cz/predpoved-okresy': {
-      id: '/cz/predpoved-okresy'
-      path: '/cz/predpoved-okresy'
-      fullPath: '/cz/predpoved-okresy'
-      preLoaderRoute: typeof CzPredpovedOkresyRouteImport
-      parentRoute: typeof rootRouteImport
-    }
-    '/cz/radar': {
-      id: '/cz/radar'
-      path: '/cz/radar'
-      fullPath: '/cz/radar'
-      preLoaderRoute: typeof CzRadarRouteImport
-      parentRoute: typeof rootRouteImport
-    }
-    '/cz/vietor': {
-      id: '/cz/vietor'
-      path: '/cz/vietor'
-      fullPath: '/cz/vietor'
-      preLoaderRoute: typeof CzVietorRouteImport
-      parentRoute: typeof rootRouteImport
-    }
-    '/cz/zrazky': {
-      id: '/cz/zrazky'
-      path: '/cz/zrazky'
-      fullPath: '/cz/zrazky'
-      preLoaderRoute: typeof CzZrazkyRouteImport
-      parentRoute: typeof rootRouteImport
-    }
-    '/deti/': {
-      id: '/deti/'
-      path: '/'
-      fullPath: '/deti/'
-      preLoaderRoute: typeof DetiIndexRouteImport
-      parentRoute: typeof DetiRoute
-    }
-    '/deti/kviz': {
-      id: '/deti/kviz'
-      path: '/kviz'
-      fullPath: '/deti/kviz'
-      preLoaderRoute: typeof DetiKvizRouteImport
-      parentRoute: typeof DetiRoute
-    }
-    '/deti/pre-ucitelky': {
-      id: '/deti/pre-ucitelky'
-      path: '/pre-ucitelky'
-      fullPath: '/deti/pre-ucitelky'
-      preLoaderRoute: typeof DetiPreUcitelkyRouteImport
-      parentRoute: typeof DetiRoute
-    }
-    '/diskusia/': {
-      id: '/diskusia/'
-      path: '/'
-      fullPath: '/diskusia/'
-      preLoaderRoute: typeof DiskusiaIndexRouteImport
-      parentRoute: typeof DiskusiaRoute
-    }
-    '/diskusia/$slug': {
-      id: '/diskusia/$slug'
-      path: '/$slug'
-      fullPath: '/diskusia/$slug'
-      preLoaderRoute: typeof DiskusiaSlugRouteImport
-      parentRoute: typeof DiskusiaRoute
-    }
-    '/encyklopedia/': {
-      id: '/encyklopedia/'
-      path: '/'
-      fullPath: '/encyklopedia/'
-      preLoaderRoute: typeof EncyklopediaIndexRouteImport
-      parentRoute: typeof EncyklopediaRoute
-    }
-    '/encyklopedia/$slug': {
-      id: '/encyklopedia/$slug'
-      path: '/$slug'
-      fullPath: '/encyklopedia/$slug'
-      preLoaderRoute: typeof EncyklopediaSlugRouteImport
-      parentRoute: typeof EncyklopediaRoute
-    }
-    '/hu/blesky': {
-      id: '/hu/blesky'
-      path: '/hu/blesky'
-      fullPath: '/hu/blesky'
-      preLoaderRoute: typeof HuBleskyRouteImport
-      parentRoute: typeof rootRouteImport
-    }
-    '/hu/hlasenia': {
-      id: '/hu/hlasenia'
-      path: '/hu/hlasenia'
-      fullPath: '/hu/hlasenia'
-      preLoaderRoute: typeof HuHlaseniaRouteImport
-      parentRoute: typeof rootRouteImport
-    }
-    '/hu/pocasie': {
-      id: '/hu/pocasie'
-      path: '/hu/pocasie'
-      fullPath: '/hu/pocasie'
-      preLoaderRoute: typeof HuPocasieRouteImport
-      parentRoute: typeof rootRouteImport
-    }
-    '/hu/predpoved-okresy': {
-      id: '/hu/predpoved-okresy'
-      path: '/hu/predpoved-okresy'
-      fullPath: '/hu/predpoved-okresy'
-      preLoaderRoute: typeof HuPredpovedOkresyRouteImport
-      parentRoute: typeof rootRouteImport
-    }
-    '/hu/radar': {
-      id: '/hu/radar'
-      path: '/hu/radar'
-      fullPath: '/hu/radar'
-      preLoaderRoute: typeof HuRadarRouteImport
-      parentRoute: typeof rootRouteImport
-    }
-    '/hu/vietor': {
-      id: '/hu/vietor'
-      path: '/hu/vietor'
-      fullPath: '/hu/vietor'
-      preLoaderRoute: typeof HuVietorRouteImport
-      parentRoute: typeof rootRouteImport
-    }
-    '/hu/zrazky': {
-      id: '/hu/zrazky'
-      path: '/hu/zrazky'
-      fullPath: '/hu/zrazky'
-      preLoaderRoute: typeof HuZrazkyRouteImport
-      parentRoute: typeof rootRouteImport
-    }
-    '/pl/blesky': {
-      id: '/pl/blesky'
-      path: '/pl/blesky'
-      fullPath: '/pl/blesky'
-      preLoaderRoute: typeof PlBleskyRouteImport
-      parentRoute: typeof rootRouteImport
-    }
-    '/pl/hlasenia': {
-      id: '/pl/hlasenia'
-      path: '/pl/hlasenia'
-      fullPath: '/pl/hlasenia'
-      preLoaderRoute: typeof PlHlaseniaRouteImport
-      parentRoute: typeof rootRouteImport
-    }
-    '/pl/pocasie': {
-      id: '/pl/pocasie'
-      path: '/pl/pocasie'
-      fullPath: '/pl/pocasie'
-      preLoaderRoute: typeof PlPocasieRouteImport
-      parentRoute: typeof rootRouteImport
-    }
-    '/pl/predpoved-okresy': {
-      id: '/pl/predpoved-okresy'
-      path: '/pl/predpoved-okresy'
-      fullPath: '/pl/predpoved-okresy'
-      preLoaderRoute: typeof PlPredpovedOkresyRouteImport
-      parentRoute: typeof rootRouteImport
-    }
-    '/pl/radar': {
-      id: '/pl/radar'
-      path: '/pl/radar'
-      fullPath: '/pl/radar'
-      preLoaderRoute: typeof PlRadarRouteImport
-      parentRoute: typeof rootRouteImport
-    }
-    '/pl/vietor': {
-      id: '/pl/vietor'
-      path: '/pl/vietor'
-      fullPath: '/pl/vietor'
-      preLoaderRoute: typeof PlVietorRouteImport
-      parentRoute: typeof rootRouteImport
-    }
-    '/pl/zrazky': {
-      id: '/pl/zrazky'
-      path: '/pl/zrazky'
-      fullPath: '/pl/zrazky'
-      preLoaderRoute: typeof PlZrazkyRouteImport
+      fullPath: '/'
+      preLoaderRoute: typeof IndexRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/predpovede/': {
@@ -2205,12 +1925,33 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof PredpovedeIndexRouteImport
       parentRoute: typeof PredpovedeRoute
     }
-    '/predpovede/$id': {
-      id: '/predpovede/$id'
-      path: '/$id'
-      fullPath: '/predpovede/$id'
-      preLoaderRoute: typeof PredpovedeIdRouteImport
-      parentRoute: typeof PredpovedeRoute
+    '/encyklopedia/': {
+      id: '/encyklopedia/'
+      path: '/'
+      fullPath: '/encyklopedia/'
+      preLoaderRoute: typeof EncyklopediaIndexRouteImport
+      parentRoute: typeof EncyklopediaRoute
+    }
+    '/diskusia/': {
+      id: '/diskusia/'
+      path: '/'
+      fullPath: '/diskusia/'
+      preLoaderRoute: typeof DiskusiaIndexRouteImport
+      parentRoute: typeof DiskusiaRoute
+    }
+    '/deti/': {
+      id: '/deti/'
+      path: '/'
+      fullPath: '/deti/'
+      preLoaderRoute: typeof DetiIndexRouteImport
+      parentRoute: typeof DetiRoute
+    }
+    '/aktuality/': {
+      id: '/aktuality/'
+      path: '/'
+      fullPath: '/aktuality/'
+      preLoaderRoute: typeof AktualityIndexRouteImport
+      parentRoute: typeof AktualityRoute
     }
     '/widget/radar': {
       id: '/widget/radar'
@@ -2219,6 +1960,272 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof WidgetRadarRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/predpovede/$id': {
+      id: '/predpovede/$id'
+      path: '/$id'
+      fullPath: '/predpovede/$id'
+      preLoaderRoute: typeof PredpovedeIdRouteImport
+      parentRoute: typeof PredpovedeRoute
+    }
+    '/pl/zrazky': {
+      id: '/pl/zrazky'
+      path: '/pl/zrazky'
+      fullPath: '/pl/zrazky'
+      preLoaderRoute: typeof PlZrazkyRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/pl/vietor': {
+      id: '/pl/vietor'
+      path: '/pl/vietor'
+      fullPath: '/pl/vietor'
+      preLoaderRoute: typeof PlVietorRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/pl/radar': {
+      id: '/pl/radar'
+      path: '/pl/radar'
+      fullPath: '/pl/radar'
+      preLoaderRoute: typeof PlRadarRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/pl/predpoved-okresy': {
+      id: '/pl/predpoved-okresy'
+      path: '/pl/predpoved-okresy'
+      fullPath: '/pl/predpoved-okresy'
+      preLoaderRoute: typeof PlPredpovedOkresyRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/pl/pocasie': {
+      id: '/pl/pocasie'
+      path: '/pl/pocasie'
+      fullPath: '/pl/pocasie'
+      preLoaderRoute: typeof PlPocasieRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/pl/hlasenia': {
+      id: '/pl/hlasenia'
+      path: '/pl/hlasenia'
+      fullPath: '/pl/hlasenia'
+      preLoaderRoute: typeof PlHlaseniaRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/pl/blesky': {
+      id: '/pl/blesky'
+      path: '/pl/blesky'
+      fullPath: '/pl/blesky'
+      preLoaderRoute: typeof PlBleskyRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/hu/zrazky': {
+      id: '/hu/zrazky'
+      path: '/hu/zrazky'
+      fullPath: '/hu/zrazky'
+      preLoaderRoute: typeof HuZrazkyRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/hu/vietor': {
+      id: '/hu/vietor'
+      path: '/hu/vietor'
+      fullPath: '/hu/vietor'
+      preLoaderRoute: typeof HuVietorRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/hu/radar': {
+      id: '/hu/radar'
+      path: '/hu/radar'
+      fullPath: '/hu/radar'
+      preLoaderRoute: typeof HuRadarRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/hu/predpoved-okresy': {
+      id: '/hu/predpoved-okresy'
+      path: '/hu/predpoved-okresy'
+      fullPath: '/hu/predpoved-okresy'
+      preLoaderRoute: typeof HuPredpovedOkresyRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/hu/pocasie': {
+      id: '/hu/pocasie'
+      path: '/hu/pocasie'
+      fullPath: '/hu/pocasie'
+      preLoaderRoute: typeof HuPocasieRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/hu/hlasenia': {
+      id: '/hu/hlasenia'
+      path: '/hu/hlasenia'
+      fullPath: '/hu/hlasenia'
+      preLoaderRoute: typeof HuHlaseniaRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/hu/blesky': {
+      id: '/hu/blesky'
+      path: '/hu/blesky'
+      fullPath: '/hu/blesky'
+      preLoaderRoute: typeof HuBleskyRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/encyklopedia/$slug': {
+      id: '/encyklopedia/$slug'
+      path: '/$slug'
+      fullPath: '/encyklopedia/$slug'
+      preLoaderRoute: typeof EncyklopediaSlugRouteImport
+      parentRoute: typeof EncyklopediaRoute
+    }
+    '/diskusia/$slug': {
+      id: '/diskusia/$slug'
+      path: '/$slug'
+      fullPath: '/diskusia/$slug'
+      preLoaderRoute: typeof DiskusiaSlugRouteImport
+      parentRoute: typeof DiskusiaRoute
+    }
+    '/deti/pre-ucitelky': {
+      id: '/deti/pre-ucitelky'
+      path: '/pre-ucitelky'
+      fullPath: '/deti/pre-ucitelky'
+      preLoaderRoute: typeof DetiPreUcitelkyRouteImport
+      parentRoute: typeof DetiRoute
+    }
+    '/deti/kviz': {
+      id: '/deti/kviz'
+      path: '/kviz'
+      fullPath: '/deti/kviz'
+      preLoaderRoute: typeof DetiKvizRouteImport
+      parentRoute: typeof DetiRoute
+    }
+    '/cz/zrazky': {
+      id: '/cz/zrazky'
+      path: '/cz/zrazky'
+      fullPath: '/cz/zrazky'
+      preLoaderRoute: typeof CzZrazkyRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/cz/vietor': {
+      id: '/cz/vietor'
+      path: '/cz/vietor'
+      fullPath: '/cz/vietor'
+      preLoaderRoute: typeof CzVietorRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/cz/radar': {
+      id: '/cz/radar'
+      path: '/cz/radar'
+      fullPath: '/cz/radar'
+      preLoaderRoute: typeof CzRadarRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/cz/predpoved-okresy': {
+      id: '/cz/predpoved-okresy'
+      path: '/cz/predpoved-okresy'
+      fullPath: '/cz/predpoved-okresy'
+      preLoaderRoute: typeof CzPredpovedOkresyRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/cz/pocasie': {
+      id: '/cz/pocasie'
+      path: '/cz/pocasie'
+      fullPath: '/cz/pocasie'
+      preLoaderRoute: typeof CzPocasieRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/cz/hlasenia': {
+      id: '/cz/hlasenia'
+      path: '/cz/hlasenia'
+      fullPath: '/cz/hlasenia'
+      preLoaderRoute: typeof CzHlaseniaRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/cz/blesky': {
+      id: '/cz/blesky'
+      path: '/cz/blesky'
+      fullPath: '/cz/blesky'
+      preLoaderRoute: typeof CzBleskyRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/at/zrazky': {
+      id: '/at/zrazky'
+      path: '/at/zrazky'
+      fullPath: '/at/zrazky'
+      preLoaderRoute: typeof AtZrazkyRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/at/vietor': {
+      id: '/at/vietor'
+      path: '/at/vietor'
+      fullPath: '/at/vietor'
+      preLoaderRoute: typeof AtVietorRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/at/radar': {
+      id: '/at/radar'
+      path: '/at/radar'
+      fullPath: '/at/radar'
+      preLoaderRoute: typeof AtRadarRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/at/predpoved-okresy': {
+      id: '/at/predpoved-okresy'
+      path: '/at/predpoved-okresy'
+      fullPath: '/at/predpoved-okresy'
+      preLoaderRoute: typeof AtPredpovedOkresyRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/at/pocasie': {
+      id: '/at/pocasie'
+      path: '/at/pocasie'
+      fullPath: '/at/pocasie'
+      preLoaderRoute: typeof AtPocasieRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/at/hlasenia': {
+      id: '/at/hlasenia'
+      path: '/at/hlasenia'
+      fullPath: '/at/hlasenia'
+      preLoaderRoute: typeof AtHlaseniaRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/at/blesky': {
+      id: '/at/blesky'
+      path: '/at/blesky'
+      fullPath: '/at/blesky'
+      preLoaderRoute: typeof AtBleskyRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/aktuality/$slug': {
+      id: '/aktuality/$slug'
+      path: '/$slug'
+      fullPath: '/aktuality/$slug'
+      preLoaderRoute: typeof AktualitySlugRouteImport
+      parentRoute: typeof AktualityRoute
+    }
+    '/_authenticated/vitaj': {
+      id: '/_authenticated/vitaj'
+      path: '/vitaj'
+      fullPath: '/vitaj'
+      preLoaderRoute: typeof AuthenticatedVitajRouteImport
+      parentRoute: typeof AuthenticatedRouteRoute
+    }
+    '/_authenticated/profil': {
+      id: '/_authenticated/profil'
+      path: '/profil'
+      fullPath: '/profil'
+      preLoaderRoute: typeof AuthenticatedProfilRouteImport
+      parentRoute: typeof AuthenticatedRouteRoute
+    }
+    '/_authenticated/admin': {
+      id: '/_authenticated/admin'
+      path: '/admin'
+      fullPath: '/admin'
+      preLoaderRoute: typeof AuthenticatedAdminRouteImport
+      parentRoute: typeof AuthenticatedRouteRoute
+    }
+    '/deti/$tema/': {
+      id: '/deti/$tema/'
+      path: '/$tema'
+      fullPath: '/deti/$tema/'
+      preLoaderRoute: typeof DetiTemaIndexRouteImport
+      parentRoute: typeof DetiRoute
+    }
     '/_authenticated/admin/': {
       id: '/_authenticated/admin/'
       path: '/'
@@ -2226,67 +2233,18 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AuthenticatedAdminIndexRouteImport
       parentRoute: typeof AuthenticatedAdminRoute
     }
-    '/_authenticated/admin/aerologia': {
-      id: '/_authenticated/admin/aerologia'
-      path: '/aerologia'
-      fullPath: '/admin/aerologia'
-      preLoaderRoute: typeof AuthenticatedAdminAerologiaRouteImport
-      parentRoute: typeof AuthenticatedAdminRoute
+    '/deti/$tema/kviz': {
+      id: '/deti/$tema/kviz'
+      path: '/$tema/kviz'
+      fullPath: '/deti/$tema/kviz'
+      preLoaderRoute: typeof DetiTemaKvizRouteImport
+      parentRoute: typeof DetiRoute
     }
-    '/_authenticated/admin/burky': {
-      id: '/_authenticated/admin/burky'
-      path: '/burky'
-      fullPath: '/admin/burky'
-      preLoaderRoute: typeof AuthenticatedAdminBurkyRouteImport
-      parentRoute: typeof AuthenticatedAdminRoute
-    }
-    '/_authenticated/admin/facebook': {
-      id: '/_authenticated/admin/facebook'
-      path: '/facebook'
-      fullPath: '/admin/facebook'
-      preLoaderRoute: typeof AuthenticatedAdminFacebookRouteImport
-      parentRoute: typeof AuthenticatedAdminRoute
-    }
-    '/_authenticated/admin/flash': {
-      id: '/_authenticated/admin/flash'
-      path: '/flash'
-      fullPath: '/admin/flash'
-      preLoaderRoute: typeof AuthenticatedAdminFlashRouteImport
-      parentRoute: typeof AuthenticatedAdminRoute
-    }
-    '/_authenticated/admin/radar-tuning': {
-      id: '/_authenticated/admin/radar-tuning'
-      path: '/radar-tuning'
-      fullPath: '/admin/radar-tuning'
-      preLoaderRoute: typeof AuthenticatedAdminRadarTuningRouteImport
-      parentRoute: typeof AuthenticatedAdminRoute
-    }
-    '/_authenticated/admin/statistiky': {
-      id: '/_authenticated/admin/statistiky'
-      path: '/statistiky'
-      fullPath: '/admin/statistiky'
-      preLoaderRoute: typeof AuthenticatedAdminStatistikyRouteImport
-      parentRoute: typeof AuthenticatedAdminRoute
-    }
-    '/_authenticated/admin/tvorba-predpovede': {
-      id: '/_authenticated/admin/tvorba-predpovede'
-      path: '/tvorba-predpovede'
-      fullPath: '/admin/tvorba-predpovede'
-      preLoaderRoute: typeof AuthenticatedAdminTvorbaPredpovedeRouteImport
-      parentRoute: typeof AuthenticatedAdminRoute
-    }
-    '/_authenticated/admin/vietor': {
-      id: '/_authenticated/admin/vietor'
-      path: '/vietor'
-      fullPath: '/admin/vietor'
-      preLoaderRoute: typeof AuthenticatedAdminVietorRouteImport
-      parentRoute: typeof AuthenticatedAdminRoute
-    }
-    '/api/public/legacy-login': {
-      id: '/api/public/legacy-login'
-      path: '/api/public/legacy-login'
-      fullPath: '/api/public/legacy-login'
-      preLoaderRoute: typeof ApiPublicLegacyLoginRouteImport
+    '/api/public/version': {
+      id: '/api/public/version'
+      path: '/api/public/version'
+      fullPath: '/api/public/version'
+      preLoaderRoute: typeof ApiPublicVersionRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/api/public/migrate-users': {
@@ -2296,53 +2254,67 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof ApiPublicMigrateUsersRouteImport
       parentRoute: typeof rootRouteImport
     }
-    '/api/public/version': {
-      id: '/api/public/version'
-      path: '/api/public/version'
-      fullPath: '/api/public/version'
-      preLoaderRoute: typeof ApiPublicVersionRouteImport
+    '/api/public/legacy-login': {
+      id: '/api/public/legacy-login'
+      path: '/api/public/legacy-login'
+      fullPath: '/api/public/legacy-login'
+      preLoaderRoute: typeof ApiPublicLegacyLoginRouteImport
       parentRoute: typeof rootRouteImport
     }
-    '/deti/$tema/': {
-      id: '/deti/$tema/'
-      path: '/$tema'
-      fullPath: '/deti/$tema/'
-      preLoaderRoute: typeof DetiTemaIndexRouteImport
-      parentRoute: typeof DetiRoute
-    }
-    '/deti/$tema/kviz': {
-      id: '/deti/$tema/kviz'
-      path: '/$tema/kviz'
-      fullPath: '/deti/$tema/kviz'
-      preLoaderRoute: typeof DetiTemaKvizRouteImport
-      parentRoute: typeof DetiRoute
-    }
-    '/_authenticated/admin/articles/': {
-      id: '/_authenticated/admin/articles/'
-      path: '/articles'
-      fullPath: '/admin/articles/'
-      preLoaderRoute: typeof AuthenticatedAdminArticlesIndexRouteImport
+    '/_authenticated/admin/vietor': {
+      id: '/_authenticated/admin/vietor'
+      path: '/vietor'
+      fullPath: '/admin/vietor'
+      preLoaderRoute: typeof AuthenticatedAdminVietorRouteImport
       parentRoute: typeof AuthenticatedAdminRoute
     }
-    '/_authenticated/admin/articles/$slug': {
-      id: '/_authenticated/admin/articles/$slug'
-      path: '/articles/$slug'
-      fullPath: '/admin/articles/$slug'
-      preLoaderRoute: typeof AuthenticatedAdminArticlesSlugRouteImport
+    '/_authenticated/admin/tvorba-predpovede': {
+      id: '/_authenticated/admin/tvorba-predpovede'
+      path: '/tvorba-predpovede'
+      fullPath: '/admin/tvorba-predpovede'
+      preLoaderRoute: typeof AuthenticatedAdminTvorbaPredpovedeRouteImport
       parentRoute: typeof AuthenticatedAdminRoute
     }
-    '/_authenticated/admin/encyklopedia/': {
-      id: '/_authenticated/admin/encyklopedia/'
-      path: '/encyklopedia'
-      fullPath: '/admin/encyklopedia/'
-      preLoaderRoute: typeof AuthenticatedAdminEncyklopediaIndexRouteImport
+    '/_authenticated/admin/statistiky': {
+      id: '/_authenticated/admin/statistiky'
+      path: '/statistiky'
+      fullPath: '/admin/statistiky'
+      preLoaderRoute: typeof AuthenticatedAdminStatistikyRouteImport
       parentRoute: typeof AuthenticatedAdminRoute
     }
-    '/_authenticated/admin/encyklopedia/$slug': {
-      id: '/_authenticated/admin/encyklopedia/$slug'
-      path: '/encyklopedia/$slug'
-      fullPath: '/admin/encyklopedia/$slug'
-      preLoaderRoute: typeof AuthenticatedAdminEncyklopediaSlugRouteImport
+    '/_authenticated/admin/radar-tuning': {
+      id: '/_authenticated/admin/radar-tuning'
+      path: '/radar-tuning'
+      fullPath: '/admin/radar-tuning'
+      preLoaderRoute: typeof AuthenticatedAdminRadarTuningRouteImport
+      parentRoute: typeof AuthenticatedAdminRoute
+    }
+    '/_authenticated/admin/flash': {
+      id: '/_authenticated/admin/flash'
+      path: '/flash'
+      fullPath: '/admin/flash'
+      preLoaderRoute: typeof AuthenticatedAdminFlashRouteImport
+      parentRoute: typeof AuthenticatedAdminRoute
+    }
+    '/_authenticated/admin/facebook': {
+      id: '/_authenticated/admin/facebook'
+      path: '/facebook'
+      fullPath: '/admin/facebook'
+      preLoaderRoute: typeof AuthenticatedAdminFacebookRouteImport
+      parentRoute: typeof AuthenticatedAdminRoute
+    }
+    '/_authenticated/admin/burky': {
+      id: '/_authenticated/admin/burky'
+      path: '/burky'
+      fullPath: '/admin/burky'
+      preLoaderRoute: typeof AuthenticatedAdminBurkyRouteImport
+      parentRoute: typeof AuthenticatedAdminRoute
+    }
+    '/_authenticated/admin/aerologia': {
+      id: '/_authenticated/admin/aerologia'
+      path: '/aerologia'
+      fullPath: '/admin/aerologia'
+      preLoaderRoute: typeof AuthenticatedAdminAerologiaRouteImport
       parentRoute: typeof AuthenticatedAdminRoute
     }
     '/_authenticated/admin/predpovede/': {
@@ -2352,165 +2324,25 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AuthenticatedAdminPredpovedeIndexRouteImport
       parentRoute: typeof AuthenticatedAdminRoute
     }
-    '/_authenticated/admin/predpovede/$id': {
-      id: '/_authenticated/admin/predpovede/$id'
-      path: '/predpovede/$id'
-      fullPath: '/admin/predpovede/$id'
-      preLoaderRoute: typeof AuthenticatedAdminPredpovedeIdRouteImport
+    '/_authenticated/admin/encyklopedia/': {
+      id: '/_authenticated/admin/encyklopedia/'
+      path: '/encyklopedia'
+      fullPath: '/admin/encyklopedia/'
+      preLoaderRoute: typeof AuthenticatedAdminEncyklopediaIndexRouteImport
       parentRoute: typeof AuthenticatedAdminRoute
     }
-    '/api/public/hooks/at-stations-poll': {
-      id: '/api/public/hooks/at-stations-poll'
-      path: '/api/public/hooks/at-stations-poll'
-      fullPath: '/api/public/hooks/at-stations-poll'
-      preLoaderRoute: typeof ApiPublicHooksAtStationsPollRouteImport
-      parentRoute: typeof rootRouteImport
+    '/_authenticated/admin/articles/': {
+      id: '/_authenticated/admin/articles/'
+      path: '/articles'
+      fullPath: '/admin/articles/'
+      preLoaderRoute: typeof AuthenticatedAdminArticlesIndexRouteImport
+      parentRoute: typeof AuthenticatedAdminRoute
     }
-    '/api/public/hooks/cz-stations-poll': {
-      id: '/api/public/hooks/cz-stations-poll'
-      path: '/api/public/hooks/cz-stations-poll'
-      fullPath: '/api/public/hooks/cz-stations-poll'
-      preLoaderRoute: typeof ApiPublicHooksCzStationsPollRouteImport
-      parentRoute: typeof rootRouteImport
-    }
-    '/api/public/hooks/daily-max-facebook': {
-      id: '/api/public/hooks/daily-max-facebook'
-      path: '/api/public/hooks/daily-max-facebook'
-      fullPath: '/api/public/hooks/daily-max-facebook'
-      preLoaderRoute: typeof ApiPublicHooksDailyMaxFacebookRouteImport
-      parentRoute: typeof rootRouteImport
-    }
-    '/api/public/hooks/heat-poll': {
-      id: '/api/public/hooks/heat-poll'
-      path: '/api/public/hooks/heat-poll'
-      fullPath: '/api/public/hooks/heat-poll'
-      preLoaderRoute: typeof ApiPublicHooksHeatPollRouteImport
-      parentRoute: typeof rootRouteImport
-    }
-    '/api/public/hooks/hourly-facebook': {
-      id: '/api/public/hooks/hourly-facebook'
-      path: '/api/public/hooks/hourly-facebook'
-      fullPath: '/api/public/hooks/hourly-facebook'
-      preLoaderRoute: typeof ApiPublicHooksHourlyFacebookRouteImport
-      parentRoute: typeof rootRouteImport
-    }
-    '/api/public/hooks/hu-stations-poll': {
-      id: '/api/public/hooks/hu-stations-poll'
-      path: '/api/public/hooks/hu-stations-poll'
-      fullPath: '/api/public/hooks/hu-stations-poll'
-      preLoaderRoute: typeof ApiPublicHooksHuStationsPollRouteImport
-      parentRoute: typeof rootRouteImport
-    }
-    '/api/public/hooks/lightning-poll': {
-      id: '/api/public/hooks/lightning-poll'
-      path: '/api/public/hooks/lightning-poll'
-      fullPath: '/api/public/hooks/lightning-poll'
-      preLoaderRoute: typeof ApiPublicHooksLightningPollRouteImport
-      parentRoute: typeof rootRouteImport
-    }
-    '/api/public/hooks/night-min-facebook': {
-      id: '/api/public/hooks/night-min-facebook'
-      path: '/api/public/hooks/night-min-facebook'
-      fullPath: '/api/public/hooks/night-min-facebook'
-      preLoaderRoute: typeof ApiPublicHooksNightMinFacebookRouteImport
-      parentRoute: typeof rootRouteImport
-    }
-    '/api/public/hooks/nowcast-poll': {
-      id: '/api/public/hooks/nowcast-poll'
-      path: '/api/public/hooks/nowcast-poll'
-      fullPath: '/api/public/hooks/nowcast-poll'
-      preLoaderRoute: typeof ApiPublicHooksNowcastPollRouteImport
-      parentRoute: typeof rootRouteImport
-    }
-    '/api/public/hooks/pl-stations-poll': {
-      id: '/api/public/hooks/pl-stations-poll'
-      path: '/api/public/hooks/pl-stations-poll'
-      fullPath: '/api/public/hooks/pl-stations-poll'
-      preLoaderRoute: typeof ApiPublicHooksPlStationsPollRouteImport
-      parentRoute: typeof rootRouteImport
-    }
-    '/api/public/hooks/precip-poll': {
-      id: '/api/public/hooks/precip-poll'
-      path: '/api/public/hooks/precip-poll'
-      fullPath: '/api/public/hooks/precip-poll'
-      preLoaderRoute: typeof ApiPublicHooksPrecipPollRouteImport
-      parentRoute: typeof rootRouteImport
-    }
-    '/api/public/hooks/precip-poll-at': {
-      id: '/api/public/hooks/precip-poll-at'
-      path: '/api/public/hooks/precip-poll-at'
-      fullPath: '/api/public/hooks/precip-poll-at'
-      preLoaderRoute: typeof ApiPublicHooksPrecipPollAtRouteImport
-      parentRoute: typeof rootRouteImport
-    }
-    '/api/public/hooks/precip-poll-cz': {
-      id: '/api/public/hooks/precip-poll-cz'
-      path: '/api/public/hooks/precip-poll-cz'
-      fullPath: '/api/public/hooks/precip-poll-cz'
-      preLoaderRoute: typeof ApiPublicHooksPrecipPollCzRouteImport
-      parentRoute: typeof rootRouteImport
-    }
-    '/api/public/hooks/precip-poll-hu': {
-      id: '/api/public/hooks/precip-poll-hu'
-      path: '/api/public/hooks/precip-poll-hu'
-      fullPath: '/api/public/hooks/precip-poll-hu'
-      preLoaderRoute: typeof ApiPublicHooksPrecipPollHuRouteImport
-      parentRoute: typeof rootRouteImport
-    }
-    '/api/public/hooks/precip-poll-pl': {
-      id: '/api/public/hooks/precip-poll-pl'
-      path: '/api/public/hooks/precip-poll-pl'
-      fullPath: '/api/public/hooks/precip-poll-pl'
-      preLoaderRoute: typeof ApiPublicHooksPrecipPollPlRouteImport
-      parentRoute: typeof rootRouteImport
-    }
-    '/api/public/hooks/render-image': {
-      id: '/api/public/hooks/render-image'
-      path: '/api/public/hooks/render-image'
-      fullPath: '/api/public/hooks/render-image'
-      preLoaderRoute: typeof ApiPublicHooksRenderImageRouteImport
-      parentRoute: typeof rootRouteImport
-    }
-    '/api/public/hooks/station-extremes-backfill': {
-      id: '/api/public/hooks/station-extremes-backfill'
-      path: '/api/public/hooks/station-extremes-backfill'
-      fullPath: '/api/public/hooks/station-extremes-backfill'
-      preLoaderRoute: typeof ApiPublicHooksStationExtremesBackfillRouteImport
-      parentRoute: typeof rootRouteImport
-    }
-    '/api/public/hooks/station-history-poll': {
-      id: '/api/public/hooks/station-history-poll'
-      path: '/api/public/hooks/station-history-poll'
-      fullPath: '/api/public/hooks/station-history-poll'
-      preLoaderRoute: typeof ApiPublicHooksStationHistoryPollRouteImport
-      parentRoute: typeof rootRouteImport
-    }
-    '/api/public/hooks/station-records-rebuild': {
-      id: '/api/public/hooks/station-records-rebuild'
-      path: '/api/public/hooks/station-records-rebuild'
-      fullPath: '/api/public/hooks/station-records-rebuild'
-      preLoaderRoute: typeof ApiPublicHooksStationRecordsRebuildRouteImport
-      parentRoute: typeof rootRouteImport
-    }
-    '/api/public/hooks/temp-extremes-backfill': {
-      id: '/api/public/hooks/temp-extremes-backfill'
-      path: '/api/public/hooks/temp-extremes-backfill'
-      fullPath: '/api/public/hooks/temp-extremes-backfill'
-      preLoaderRoute: typeof ApiPublicHooksTempExtremesBackfillRouteImport
-      parentRoute: typeof rootRouteImport
-    }
-    '/api/public/hooks/temp-extremes-poll': {
-      id: '/api/public/hooks/temp-extremes-poll'
-      path: '/api/public/hooks/temp-extremes-poll'
-      fullPath: '/api/public/hooks/temp-extremes-poll'
-      preLoaderRoute: typeof ApiPublicHooksTempExtremesPollRouteImport
-      parentRoute: typeof rootRouteImport
-    }
-    '/api/public/hooks/wind-poll': {
-      id: '/api/public/hooks/wind-poll'
-      path: '/api/public/hooks/wind-poll'
-      fullPath: '/api/public/hooks/wind-poll'
-      preLoaderRoute: typeof ApiPublicHooksWindPollRouteImport
+    '/api/public/weather/synoptic': {
+      id: '/api/public/weather/synoptic'
+      path: '/api/public/weather/synoptic'
+      fullPath: '/api/public/weather/synoptic'
+      preLoaderRoute: typeof ApiPublicWeatherSynopticRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/api/public/tiles/basemap': {
@@ -2520,95 +2352,186 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof ApiPublicTilesBasemapRouteImport
       parentRoute: typeof rootRouteImport
     }
-    '/api/public/weather/synoptic': {
-      id: '/api/public/weather/synoptic'
-      path: '/api/public/weather/synoptic'
-      fullPath: '/api/public/weather/synoptic'
-      preLoaderRoute: typeof ApiPublicWeatherSynopticRouteImport
+    '/api/public/hooks/wind-poll': {
+      id: '/api/public/hooks/wind-poll'
+      path: '/api/public/hooks/wind-poll'
+      fullPath: '/api/public/hooks/wind-poll'
+      preLoaderRoute: typeof ApiPublicHooksWindPollRouteImport
       parentRoute: typeof rootRouteImport
     }
-    '/api/public/radar/chmi/frames': {
-      id: '/api/public/radar/chmi/frames'
-      path: '/api/public/radar/chmi/frames'
-      fullPath: '/api/public/radar/chmi/frames'
-      preLoaderRoute: typeof ApiPublicRadarChmiFramesRouteImport
+    '/api/public/hooks/temp-extremes-poll': {
+      id: '/api/public/hooks/temp-extremes-poll'
+      path: '/api/public/hooks/temp-extremes-poll'
+      fullPath: '/api/public/hooks/temp-extremes-poll'
+      preLoaderRoute: typeof ApiPublicHooksTempExtremesPollRouteImport
       parentRoute: typeof rootRouteImport
     }
-    '/api/public/radar/chmi/image': {
-      id: '/api/public/radar/chmi/image'
-      path: '/api/public/radar/chmi/image'
-      fullPath: '/api/public/radar/chmi/image'
-      preLoaderRoute: typeof ApiPublicRadarChmiImageRouteImport
+    '/api/public/hooks/temp-extremes-backfill': {
+      id: '/api/public/hooks/temp-extremes-backfill'
+      path: '/api/public/hooks/temp-extremes-backfill'
+      fullPath: '/api/public/hooks/temp-extremes-backfill'
+      preLoaderRoute: typeof ApiPublicHooksTempExtremesBackfillRouteImport
       parentRoute: typeof rootRouteImport
     }
-    '/api/public/radar/inca/frames': {
-      id: '/api/public/radar/inca/frames'
-      path: '/api/public/radar/inca/frames'
-      fullPath: '/api/public/radar/inca/frames'
-      preLoaderRoute: typeof ApiPublicRadarIncaFramesRouteImport
+    '/api/public/hooks/station-records-rebuild': {
+      id: '/api/public/hooks/station-records-rebuild'
+      path: '/api/public/hooks/station-records-rebuild'
+      fullPath: '/api/public/hooks/station-records-rebuild'
+      preLoaderRoute: typeof ApiPublicHooksStationRecordsRebuildRouteImport
       parentRoute: typeof rootRouteImport
     }
-    '/api/public/radar/inca/image': {
-      id: '/api/public/radar/inca/image'
-      path: '/api/public/radar/inca/image'
-      fullPath: '/api/public/radar/inca/image'
-      preLoaderRoute: typeof ApiPublicRadarIncaImageRouteImport
+    '/api/public/hooks/station-history-poll': {
+      id: '/api/public/hooks/station-history-poll'
+      path: '/api/public/hooks/station-history-poll'
+      fullPath: '/api/public/hooks/station-history-poll'
+      preLoaderRoute: typeof ApiPublicHooksStationHistoryPollRouteImport
       parentRoute: typeof rootRouteImport
     }
-    '/api/public/radar/level/frames': {
-      id: '/api/public/radar/level/frames'
-      path: '/api/public/radar/level/frames'
-      fullPath: '/api/public/radar/level/frames'
-      preLoaderRoute: typeof ApiPublicRadarLevelFramesRouteImport
+    '/api/public/hooks/station-extremes-backfill': {
+      id: '/api/public/hooks/station-extremes-backfill'
+      path: '/api/public/hooks/station-extremes-backfill'
+      fullPath: '/api/public/hooks/station-extremes-backfill'
+      preLoaderRoute: typeof ApiPublicHooksStationExtremesBackfillRouteImport
       parentRoute: typeof rootRouteImport
     }
-    '/api/public/radar/level/image': {
-      id: '/api/public/radar/level/image'
-      path: '/api/public/radar/level/image'
-      fullPath: '/api/public/radar/level/image'
-      preLoaderRoute: typeof ApiPublicRadarLevelImageRouteImport
+    '/api/public/hooks/render-image': {
+      id: '/api/public/hooks/render-image'
+      path: '/api/public/hooks/render-image'
+      fullPath: '/api/public/hooks/render-image'
+      preLoaderRoute: typeof ApiPublicHooksRenderImageRouteImport
       parentRoute: typeof rootRouteImport
     }
-    '/api/public/radar/omsz/frames': {
-      id: '/api/public/radar/omsz/frames'
-      path: '/api/public/radar/omsz/frames'
-      fullPath: '/api/public/radar/omsz/frames'
-      preLoaderRoute: typeof ApiPublicRadarOmszFramesRouteImport
+    '/api/public/hooks/precip-poll-pl': {
+      id: '/api/public/hooks/precip-poll-pl'
+      path: '/api/public/hooks/precip-poll-pl'
+      fullPath: '/api/public/hooks/precip-poll-pl'
+      preLoaderRoute: typeof ApiPublicHooksPrecipPollPlRouteImport
       parentRoute: typeof rootRouteImport
     }
-    '/api/public/radar/omsz/image': {
-      id: '/api/public/radar/omsz/image'
-      path: '/api/public/radar/omsz/image'
-      fullPath: '/api/public/radar/omsz/image'
-      preLoaderRoute: typeof ApiPublicRadarOmszImageRouteImport
+    '/api/public/hooks/precip-poll-hu': {
+      id: '/api/public/hooks/precip-poll-hu'
+      path: '/api/public/hooks/precip-poll-hu'
+      fullPath: '/api/public/hooks/precip-poll-hu'
+      preLoaderRoute: typeof ApiPublicHooksPrecipPollHuRouteImport
       parentRoute: typeof rootRouteImport
     }
-    '/api/public/radar/opera/frames': {
-      id: '/api/public/radar/opera/frames'
-      path: '/api/public/radar/opera/frames'
-      fullPath: '/api/public/radar/opera/frames'
-      preLoaderRoute: typeof ApiPublicRadarOperaFramesRouteImport
+    '/api/public/hooks/precip-poll-cz': {
+      id: '/api/public/hooks/precip-poll-cz'
+      path: '/api/public/hooks/precip-poll-cz'
+      fullPath: '/api/public/hooks/precip-poll-cz'
+      preLoaderRoute: typeof ApiPublicHooksPrecipPollCzRouteImport
       parentRoute: typeof rootRouteImport
     }
-    '/api/public/radar/opera/image': {
-      id: '/api/public/radar/opera/image'
-      path: '/api/public/radar/opera/image'
-      fullPath: '/api/public/radar/opera/image'
-      preLoaderRoute: typeof ApiPublicRadarOperaImageRouteImport
+    '/api/public/hooks/precip-poll-at': {
+      id: '/api/public/hooks/precip-poll-at'
+      path: '/api/public/hooks/precip-poll-at'
+      fullPath: '/api/public/hooks/precip-poll-at'
+      preLoaderRoute: typeof ApiPublicHooksPrecipPollAtRouteImport
       parentRoute: typeof rootRouteImport
     }
-    '/api/public/radar/shmu/frames': {
-      id: '/api/public/radar/shmu/frames'
-      path: '/api/public/radar/shmu/frames'
-      fullPath: '/api/public/radar/shmu/frames'
-      preLoaderRoute: typeof ApiPublicRadarShmuFramesRouteImport
+    '/api/public/hooks/precip-poll': {
+      id: '/api/public/hooks/precip-poll'
+      path: '/api/public/hooks/precip-poll'
+      fullPath: '/api/public/hooks/precip-poll'
+      preLoaderRoute: typeof ApiPublicHooksPrecipPollRouteImport
       parentRoute: typeof rootRouteImport
     }
-    '/api/public/radar/shmu/grid': {
-      id: '/api/public/radar/shmu/grid'
-      path: '/api/public/radar/shmu/grid'
-      fullPath: '/api/public/radar/shmu/grid'
-      preLoaderRoute: typeof ApiPublicRadarShmuGridRouteImport
+    '/api/public/hooks/pl-stations-poll': {
+      id: '/api/public/hooks/pl-stations-poll'
+      path: '/api/public/hooks/pl-stations-poll'
+      fullPath: '/api/public/hooks/pl-stations-poll'
+      preLoaderRoute: typeof ApiPublicHooksPlStationsPollRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/api/public/hooks/nowcast-poll': {
+      id: '/api/public/hooks/nowcast-poll'
+      path: '/api/public/hooks/nowcast-poll'
+      fullPath: '/api/public/hooks/nowcast-poll'
+      preLoaderRoute: typeof ApiPublicHooksNowcastPollRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/api/public/hooks/night-min-facebook': {
+      id: '/api/public/hooks/night-min-facebook'
+      path: '/api/public/hooks/night-min-facebook'
+      fullPath: '/api/public/hooks/night-min-facebook'
+      preLoaderRoute: typeof ApiPublicHooksNightMinFacebookRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/api/public/hooks/lightning-poll': {
+      id: '/api/public/hooks/lightning-poll'
+      path: '/api/public/hooks/lightning-poll'
+      fullPath: '/api/public/hooks/lightning-poll'
+      preLoaderRoute: typeof ApiPublicHooksLightningPollRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/api/public/hooks/hu-stations-poll': {
+      id: '/api/public/hooks/hu-stations-poll'
+      path: '/api/public/hooks/hu-stations-poll'
+      fullPath: '/api/public/hooks/hu-stations-poll'
+      preLoaderRoute: typeof ApiPublicHooksHuStationsPollRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/api/public/hooks/hourly-facebook': {
+      id: '/api/public/hooks/hourly-facebook'
+      path: '/api/public/hooks/hourly-facebook'
+      fullPath: '/api/public/hooks/hourly-facebook'
+      preLoaderRoute: typeof ApiPublicHooksHourlyFacebookRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/api/public/hooks/heat-poll': {
+      id: '/api/public/hooks/heat-poll'
+      path: '/api/public/hooks/heat-poll'
+      fullPath: '/api/public/hooks/heat-poll'
+      preLoaderRoute: typeof ApiPublicHooksHeatPollRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/api/public/hooks/daily-max-facebook': {
+      id: '/api/public/hooks/daily-max-facebook'
+      path: '/api/public/hooks/daily-max-facebook'
+      fullPath: '/api/public/hooks/daily-max-facebook'
+      preLoaderRoute: typeof ApiPublicHooksDailyMaxFacebookRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/api/public/hooks/cz-stations-poll': {
+      id: '/api/public/hooks/cz-stations-poll'
+      path: '/api/public/hooks/cz-stations-poll'
+      fullPath: '/api/public/hooks/cz-stations-poll'
+      preLoaderRoute: typeof ApiPublicHooksCzStationsPollRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/api/public/hooks/at-stations-poll': {
+      id: '/api/public/hooks/at-stations-poll'
+      path: '/api/public/hooks/at-stations-poll'
+      fullPath: '/api/public/hooks/at-stations-poll'
+      preLoaderRoute: typeof ApiPublicHooksAtStationsPollRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/_authenticated/admin/predpovede/$id': {
+      id: '/_authenticated/admin/predpovede/$id'
+      path: '/predpovede/$id'
+      fullPath: '/admin/predpovede/$id'
+      preLoaderRoute: typeof AuthenticatedAdminPredpovedeIdRouteImport
+      parentRoute: typeof AuthenticatedAdminRoute
+    }
+    '/_authenticated/admin/encyklopedia/$slug': {
+      id: '/_authenticated/admin/encyklopedia/$slug'
+      path: '/encyklopedia/$slug'
+      fullPath: '/admin/encyklopedia/$slug'
+      preLoaderRoute: typeof AuthenticatedAdminEncyklopediaSlugRouteImport
+      parentRoute: typeof AuthenticatedAdminRoute
+    }
+    '/_authenticated/admin/articles/$slug': {
+      id: '/_authenticated/admin/articles/$slug'
+      path: '/articles/$slug'
+      fullPath: '/admin/articles/$slug'
+      preLoaderRoute: typeof AuthenticatedAdminArticlesSlugRouteImport
+      parentRoute: typeof AuthenticatedAdminRoute
+    }
+    '/api/public/radar/shmu/info': {
+      id: '/api/public/radar/shmu/info'
+      path: '/api/public/radar/shmu/info'
+      fullPath: '/api/public/radar/shmu/info'
+      preLoaderRoute: typeof ApiPublicRadarShmuInfoRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/api/public/radar/shmu/image': {
@@ -2618,11 +2541,88 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof ApiPublicRadarShmuImageRouteImport
       parentRoute: typeof rootRouteImport
     }
-    '/api/public/radar/shmu/info': {
-      id: '/api/public/radar/shmu/info'
-      path: '/api/public/radar/shmu/info'
-      fullPath: '/api/public/radar/shmu/info'
-      preLoaderRoute: typeof ApiPublicRadarShmuInfoRouteImport
+    '/api/public/radar/shmu/grid': {
+      id: '/api/public/radar/shmu/grid'
+      path: '/api/public/radar/shmu/grid'
+      fullPath: '/api/public/radar/shmu/grid'
+      preLoaderRoute: typeof ApiPublicRadarShmuGridRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/api/public/radar/shmu/frames': {
+      id: '/api/public/radar/shmu/frames'
+      path: '/api/public/radar/shmu/frames'
+      fullPath: '/api/public/radar/shmu/frames'
+      preLoaderRoute: typeof ApiPublicRadarShmuFramesRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/api/public/radar/opera/image': {
+      id: '/api/public/radar/opera/image'
+      path: '/api/public/radar/opera/image'
+      fullPath: '/api/public/radar/opera/image'
+      preLoaderRoute: typeof ApiPublicRadarOperaImageRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/api/public/radar/opera/frames': {
+      id: '/api/public/radar/opera/frames'
+      path: '/api/public/radar/opera/frames'
+      fullPath: '/api/public/radar/opera/frames'
+      preLoaderRoute: typeof ApiPublicRadarOperaFramesRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/api/public/radar/omsz/image': {
+      id: '/api/public/radar/omsz/image'
+      path: '/api/public/radar/omsz/image'
+      fullPath: '/api/public/radar/omsz/image'
+      preLoaderRoute: typeof ApiPublicRadarOmszImageRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/api/public/radar/omsz/frames': {
+      id: '/api/public/radar/omsz/frames'
+      path: '/api/public/radar/omsz/frames'
+      fullPath: '/api/public/radar/omsz/frames'
+      preLoaderRoute: typeof ApiPublicRadarOmszFramesRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/api/public/radar/level/image': {
+      id: '/api/public/radar/level/image'
+      path: '/api/public/radar/level/image'
+      fullPath: '/api/public/radar/level/image'
+      preLoaderRoute: typeof ApiPublicRadarLevelImageRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/api/public/radar/level/frames': {
+      id: '/api/public/radar/level/frames'
+      path: '/api/public/radar/level/frames'
+      fullPath: '/api/public/radar/level/frames'
+      preLoaderRoute: typeof ApiPublicRadarLevelFramesRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/api/public/radar/inca/image': {
+      id: '/api/public/radar/inca/image'
+      path: '/api/public/radar/inca/image'
+      fullPath: '/api/public/radar/inca/image'
+      preLoaderRoute: typeof ApiPublicRadarIncaImageRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/api/public/radar/inca/frames': {
+      id: '/api/public/radar/inca/frames'
+      path: '/api/public/radar/inca/frames'
+      fullPath: '/api/public/radar/inca/frames'
+      preLoaderRoute: typeof ApiPublicRadarIncaFramesRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/api/public/radar/chmi/image': {
+      id: '/api/public/radar/chmi/image'
+      path: '/api/public/radar/chmi/image'
+      fullPath: '/api/public/radar/chmi/image'
+      preLoaderRoute: typeof ApiPublicRadarChmiImageRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/api/public/radar/chmi/frames': {
+      id: '/api/public/radar/chmi/frames'
+      path: '/api/public/radar/chmi/frames'
+      fullPath: '/api/public/radar/chmi/frames'
+      preLoaderRoute: typeof ApiPublicRadarChmiFramesRouteImport
       parentRoute: typeof rootRouteImport
     }
   }
