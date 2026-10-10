@@ -17,17 +17,22 @@ export type StationPrecipResult = {
 };
 
 /**
- * Oficiálne úhrny zrážok SHMÚ za posledných 1/6/24 hodín zo všetkých
- * zrážkomerných staníc (meteostanice aj zrážkomerná sieť).
+ * Úhrny zrážok SHMÚ za 1–48 hodín. Pre oficiálne obdobia 1/6/24 h používa
+ * celú zrážkomernú sieť, ostatné obdobia skladá z histórie automatických staníc.
  */
 export const getStationPrecipSums = createServerFn({ method: "GET" })
   .inputValidator((input: unknown) =>
     z
-      .object({ hours: z.union([z.literal(1), z.literal(6), z.literal(24)]).default(24) })
+      .object({ hours: z.number().int().min(1).max(48).default(24) })
       .parse(input ?? {}),
   )
   .handler(async ({ data }): Promise<StationPrecipResult> => {
-    const { fetchShmuPrecipSums } = await import("./shmu-precip-sums.server");
-    const res = await fetchShmuPrecipSums(data.hours);
+    const { fetchShmuHistoryPrecipSums, fetchShmuPrecipSums } = await import(
+      "./shmu-precip-sums.server"
+    );
+    const res =
+      data.hours === 1 || data.hours === 6 || data.hours === 24
+        ? await fetchShmuPrecipSums(data.hours)
+        : await fetchShmuHistoryPrecipSums(data.hours);
     return { stations: res.stations, label: res.label };
   });

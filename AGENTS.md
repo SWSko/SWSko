@@ -15,3 +15,4 @@
 - Do not render European model-derived fronts until a reliable analysis is validated; coarse pressure interpolation cannot establish front location or type.
 - European map exports accept the selected radar frame and synoptic time explicitly; the exported image must not silently switch to the latest frame.
 - All country lightning maps persist live strikes within the shared supported bounds, and the server resolves districts from trusted polygons; storm cooldowns filter only storm reports so rain cannot suppress thunderstorms.
+- Keep official 1/6/24-hour Slovak precipitation totals on the full SHMÚ gauge network; derive other 1–48-hour totals from retained 10-minute automatic-station history because the official source exposes no arbitrary periods.

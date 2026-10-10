@@ -40,8 +40,10 @@ export function fmtMm(mm: number): string {
 }
 
 /** Popis obdobia v slovenčine. */
-export function periodLabel(hours: 1 | 6 | 24): string {
-  return hours === 1 ? "1 hodinu" : hours === 6 ? "6 hodín" : "24 hodín";
+export function periodLabel(hours: number): string {
+  if (hours === 1) return "1 hodinu";
+  if (hours >= 2 && hours <= 4) return `${hours} hodiny`;
+  return `${hours} hodín`;
 }
 
 /** Vykreslí štítky staníc s úhrnom zrážok bez prekrytia. */
@@ -100,7 +102,7 @@ export function drawStationLabels(
 /** Zdieľateľná PNG grafika s úhrnmi zrážok zo staníc SHMÚ. */
 export async function renderStationPrecipImage(
   stations: PrecipStation[],
-  hours: 1 | 6 | 24,
+  hours: number,
 ): Promise<ReportImageResult> {
   const { canvas, ctx } = createCanvas();
   await drawAtmosphericBackground(ctx);
@@ -154,7 +156,7 @@ export async function renderStationPrecipImage(
   return { dataUrl: canvas.toDataURL("image/png"), blob };
 }
 
-export function stationPrecipImageFilename(hours: 1 | 6 | 24): string {
+export function stationPrecipImageFilename(hours: number): string {
   const d = new Date();
   const pad = (n: number) => String(n).padStart(2, "0");
   return `sws-zrazky-stanice-${hours}h-${d.getFullYear()}${pad(d.getMonth() + 1)}${pad(d.getDate())}-${pad(d.getHours())}${pad(d.getMinutes())}.png`;
