@@ -8,6 +8,8 @@ import { CloudRain, Loader2, RefreshCw } from "lucide-react";
 import { DISTRICT_BASE_STYLE } from "@/lib/geo-utils";
 import { getStationPrecipSums, type StationPrecipSum } from "@/lib/station-precip.functions";
 import StationPrecipImageExport from "@/components/StationPrecipImageExport";
+import { Button } from "@/components/ui/button";
+import { Slider } from "@/components/ui/slider";
 import { useT } from "@/i18n";
 
 type MapStation = StationPrecipSum;
@@ -46,8 +48,6 @@ function ZoomListener({ onZoom }: { onZoom: (z: number) => void }) {
   return null;
 }
 
-type Hours = 1 | 6 | 24;
-
 /** Farba bodu podľa úhrnu zrážok [mm]. */
 function mmColor(mm: number): string {
   if (mm <= 0) return "#64748b";
@@ -73,12 +73,12 @@ function fmtMm(mm: number): string {
   return mm >= 10 ? String(Math.round(mm)) : mm.toFixed(1).replace(".", ",");
 }
 
-/** Mapa nameraných zrážok zo staníc SHMÚ (úhrn v mm za 1/6/24 h). */
+/** Mapa nameraných zrážok zo staníc SHMÚ (úhrn v mm za 1–48 h). */
 export default function StationPrecipMap() {
   const t = useT();
   const fetchSums = useServerFn(getStationPrecipSums);
   const [geo, setGeo] = useState<FeatureCollection | null>(null);
-  const [hours, setHours] = useState<Hours>(24);
+  const [hours, setHours] = useState(24);
   const [zoom, setZoom] = useState(7);
   const [stations, setStations] = useState<MapStation[]>([]);
   const [label, setLabel] = useState<string | null>(null);
@@ -117,7 +117,10 @@ export default function StationPrecipMap() {
     return () => window.clearInterval(timer);
   }, [load]);
 
-  const periodText = t(`map.stprecip.hours.${hours}` as "map.stprecip.hours.24");
+  const periodText =
+    hours === 1 || hours === 6 || hours === 24
+      ? t(`map.stprecip.hours.${hours}` as "map.stprecip.hours.24")
+      : `${hours} h`;
 
 
   const wettest = useMemo(
@@ -143,19 +146,31 @@ export default function StationPrecipMap() {
     <>
       <div className="mb-2 flex flex-wrap items-center gap-2 text-xs">
         {([1, 6, 24] as const).map((h) => (
-          <button
+          <Button
             key={h}
             type="button"
+            size="sm"
+            variant={hours === h ? "default" : "outline"}
             onClick={() => setHours(h)}
-            className={`rounded-lg border px-3 py-1.5 font-medium ${
-              hours === h
-                ? "border-sky-400/60 bg-sky-400/15 text-sky-300"
-                : "border-border/70 bg-card/60 text-muted-foreground hover:text-foreground"
-            }`}
+            className="h-8 px-3"
           >
             {t(`map.stprecip.period.${h}` as "map.stprecip.period.24")}
-          </button>
+          </Button>
         ))}
+        <div className="flex min-w-[220px] flex-1 items-center gap-3 rounded-lg border border-border/70 bg-card/60 px-3 py-2 sm:max-w-sm">
+          <span className="shrink-0 font-medium text-foreground">Vlastné obdobie</span>
+          <Slider
+            aria-label="Počet hodín úhrnu zrážok"
+            min={1}
+            max={48}
+            step={1}
+            value={[hours]}
+            onValueChange={(value) => setHours(value[0] ?? 24)}
+          />
+          <output className="w-10 shrink-0 text-right font-bold tabular-nums text-sky-300">
+            {hours} h
+          </output>
+        </div>
         <span className="inline-flex items-center gap-1.5 rounded-lg border border-border/70 bg-card/60 px-3 py-1.5 font-medium text-foreground">
           {loading ? (
             <Loader2 className="h-3.5 w-3.5 animate-spin text-sky-400" />
@@ -246,13 +261,15 @@ export default function StationPrecipMap() {
             {item.label}
           </span>
         ))}
-        <button
+        <Button
           type="button"
+          variant="outline"
+          size="sm"
           onClick={load}
-          className="ml-auto flex items-center gap-1.5 rounded-full border border-border px-2 py-0.5 text-muted-foreground hover:text-foreground"
+          className="ml-auto h-7 gap-1.5 rounded-full px-2 text-muted-foreground"
         >
           <RefreshCw className={`h-3 w-3 ${loading ? "animate-spin" : ""}`} /> {t("common.refresh")}
-        </button>
+        </Button>
       </div>
 
       <div className="mt-3 flex justify-center">

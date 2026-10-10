@@ -17,6 +17,13 @@ export type ShmuPrecipResult = {
   label: string | null;
 };
 
+type HistoryRow = {
+  station_id: string;
+  station_name: string;
+  measured_at: string;
+  rain: number | string | null;
+};
+
 const URL_BASE = "https://www.shmu.sk/sk/?id=hydro_zra_all&page=1&uhrny=";
 
 const STATION_RE =
@@ -56,6 +63,78 @@ export async function fetchShmuPrecipSums(hours: 1 | 6 | 24): Promise<ShmuPrecip
 
   const label = html.match(/Úhrny zrážok za[^<]*/)?.[0]?.trim() ?? null;
   const data: ShmuPrecipResult = { stations, label };
+  if (stations.length) cache.set(hours, { at: Date.now(), data });
+  return data;
+}
+
+/**
+ * Orientačný úhrn za vlastné obdobie z 10-minútovej histórie automatických
+ * staníc SHMÚ. História sa uchováva 48 hodín.
+ */
+export async function fetchShmuHistoryPrecipSums(hours: number): Promise<ShmuPrecipResult> {
+  const hit = cache.get(hours);
+  if (hit && Date.now() - hit.at < TTL_MS) return hit.data;
+
+  const [{ createServerSupabaseClient }, { SHMU_STATION_MAP }] = await Promise.all([
+    import("@/lib/supabase-helpers"),
+    import("@/lib/shmu-stations"),
+  ]);
+  const supabase = createServerSupabaseClient();
+  const { data: newest, error: newestError } = await supabase
+    .from("station_history")
+    .select("measured_at")
+    .order("measured_at", { ascending: false })
+    .limit(1)
+    .maybeSingle();
+  if (newestError || !newest?.measured_at) throw newestError ?? new Error("História je prázdna.");
+
+  const end = new Date(newest.measured_at).getTime();
+  const cutoff = new Date(end - hours * 3_600_000).toISOString();
+  const totals = new Map<string, { name: string; mm: number }>();
+
+  for (let from = 0; ; from += 1000) {
+    const { data: page, error } = await supabase
+      .from("station_history")
+      .select("station_id, station_name, measured_at, rain")
+      .gte("measured_at", cutoff)
+      .lte("measured_at", newest.measured_at)
+      .order("measured_at", { ascending: false })
+      .range(from, from + 999);
+    if (error) throw error;
+    const rows = (page ?? []) as HistoryRow[];
+    for (const row of rows) {
+      const rain = row.rain == null ? 0 : Number(row.rain);
+      const current = totals.get(row.station_id) ?? { name: row.station_name, mm: 0 };
+      if (Number.isFinite(rain) && rain > 0) current.mm += rain;
+      totals.set(row.station_id, current);
+    }
+    if (rows.length < 1000) break;
+  }
+
+  const stations = [...totals.entries()].flatMap(([id, total]) => {
+    const stationNumber = Number.parseInt(id.replace(/^shmu-/, ""), 10);
+    const station = SHMU_STATION_MAP[stationNumber];
+    if (!station) return [];
+    return [{
+      id,
+      name: total.name || station.name,
+      lat: station.lat,
+      lon: station.lon,
+      mm: Math.round(total.mm * 100) / 100,
+    }];
+  });
+  const measured = new Date(end).toLocaleString("sk-SK", {
+    timeZone: "Europe/Bratislava",
+    day: "numeric",
+    month: "numeric",
+    year: "numeric",
+    hour: "2-digit",
+    minute: "2-digit",
+  });
+  const data = {
+    stations,
+    label: `Úhrny za ${hours} h k ${measured} · automatické stanice`,
+  };
   if (stations.length) cache.set(hours, { at: Date.now(), data });
   return data;
 }

@@ -23,7 +23,7 @@ export default function StationPrecipImageExport({
   hours,
 }: {
   stations: PrecipStation[];
-  hours: 1 | 6 | 24;
+  hours: number;
 }) {
   const [open, setOpen] = useState(false);
   const [busy, setBusy] = useState(false);

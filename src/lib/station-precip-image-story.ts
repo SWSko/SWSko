@@ -22,7 +22,7 @@ import {
 /** Instagram Story verzia mapy nameraných zrážok (1080 × 1920). */
 export async function renderStationPrecipStoryImage(
   stations: PrecipStation[],
-  hours: 1 | 6 | 24,
+  hours: number,
 ): Promise<ReportImageResult> {
   const { canvas, ctx } = createStoryCanvas();
   await storyBackground(ctx);
