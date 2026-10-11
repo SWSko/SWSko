@@ -23,14 +23,15 @@ export type PrecipStation = {
   mm: number;
 };
 
-/** Farba bodu podľa úhrnu zrážok [mm] — zhodná s mapou staníc. */
+/** Farba úhrnu v exportnom obrázku podľa schválenej sedemstupňovej legendy. */
 export function precipColor(mm: number): string {
-  if (mm <= 0) return "#64748b";
-  if (mm <= 1) return "#7dd3fc";
-  if (mm <= 5) return "#38bdf8";
-  if (mm <= 15) return "#facc15";
-  if (mm <= 30) return "#fb923c";
-  return "#ef4444";
+  if (mm < 5) return "#39dc31";
+  if (mm < 15) return "#29c2d1";
+  if (mm < 30) return "#3862d8";
+  if (mm < 50) return "#8242d5";
+  if (mm < 75) return "#d738bb";
+  if (mm < 100) return "#ee3f6b";
+  return "#b51235";
 }
 
 /** Formát úhrnu do štítku. */
