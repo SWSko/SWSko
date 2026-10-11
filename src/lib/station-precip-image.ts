@@ -25,13 +25,13 @@ export type PrecipStation = {
 
 /** Farba úhrnu v exportnom obrázku podľa schválenej sedemstupňovej legendy. */
 export function precipColor(mm: number): string {
-  if (mm < 5) return "#39dc31";
-  if (mm < 15) return "#29c2d1";
-  if (mm < 30) return "#3862d8";
-  if (mm < 50) return "#8242d5";
-  if (mm < 75) return "#d738bb";
-  if (mm < 100) return "#ee3f6b";
-  return "#b51235";
+  if (mm <= 5) return "#164500";
+  if (mm <= 15) return "#00ff00";
+  if (mm <= 30) return "#00ffff";
+  if (mm <= 50) return "#0000ff";
+  if (mm <= 75) return "#ff00ff";
+  if (mm <= 100) return "#ff0000";
+  return "#690000";
 }
 
 /** Formát úhrnu do štítku. */

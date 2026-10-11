@@ -7,6 +7,7 @@
 ## Farebná stupnica obrázka úhrnov
 - [x] Zjednotiť farby čísel vo Facebook a Story exporte podľa sedemstupňovej predlohy
 - [x] Overiť hraničné hodnoty a oba formáty exportu; farby webovej mapy ponechať bez zmeny
+- [x] Aktualizovať export podľa novej predlohy: 0–5 tmavozelená, 5–15 zelená, 15–30 tyrkysová, 30–50 modrá, 50–75 purpurová, 75–100 červená, >100 tmavočervená; overené 13 hraničných hodnôt a oba formáty
 
 ## Výpadok českých bleskov a búrok
 - [x] Overiť príjem a mapu; opraviť ukladanie živých výbojov všetkých krajín, hranice súradníc, Prahu a blokovanie búrok dažďom
