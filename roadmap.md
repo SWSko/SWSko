@@ -6,7 +6,7 @@
 
 ## Farebná stupnica obrázka úhrnov
 - [x] Zjednotiť farby čísel vo Facebook a Story exporte podľa sedemstupňovej predlohy
-- [ ] Overiť hraničné hodnoty a oba formáty exportu; farby webovej mapy ponechať bez zmeny
+- [x] Overiť hraničné hodnoty a oba formáty exportu; farby webovej mapy ponechať bez zmeny
 
 ## Výpadok českých bleskov a búrok
 - [x] Overiť príjem a mapu; opraviť ukladanie živých výbojov všetkých krajín, hranice súradníc, Prahu a blokovanie búrok dažďom
