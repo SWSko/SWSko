@@ -4,6 +4,10 @@
 - [x] Umožniť zvoliť celé obdobie 1–48 hodín a zobraziť úhrny za zvolený počet hodín
 - [x] Pridať stiahnutie obrázka s vybraným obdobím a overiť výsledok na počítači aj telefóne
 
+## Farebná stupnica obrázka úhrnov
+- [x] Zjednotiť farby čísel vo Facebook a Story exporte podľa sedemstupňovej predlohy
+- [x] Overiť hraničné hodnoty a oba formáty exportu; farby webovej mapy ponechať bez zmeny
+
 ## Výpadok českých bleskov a búrok
 - [x] Overiť príjem a mapu; opraviť ukladanie živých výbojov všetkých krajín, hranice súradníc, Prahu a blokovanie búrok dažďom
 - [x] Test detekcie: päť výbojov v Brne vytvorí české búrkové hlásenie aj pri dažďovom hlásení; česká mapa bez chýb
