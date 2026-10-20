@@ -58,7 +58,7 @@ export async function renderWindHourStoryImage(stations: StationDayGust[]): Prom
   for (const s of sorted) {
     if (s.lat == null || s.lon == null) continue;
     const [px, py] = project(s.lon, s.lat);
-    if (kept.some((k) => Math.hypot(k.px - px, k.py - py) < 30)) continue;
+    if (kept.some((k) => Math.hypot(k.px - px, k.py - py) < 25)) continue;
     kept.push({ px, py });
     const kmh = toKmh(s.gust);
     const color = beaufortColor(kmh);
@@ -66,7 +66,7 @@ export async function renderWindHourStoryImage(stations: StationDayGust[]): Prom
     ctx.shadowColor = color;
     ctx.shadowBlur = 12;
     ctx.beginPath();
-    ctx.arc(px, py, 14, 0, Math.PI * 2);
+    ctx.arc(px, py, 12, 0, Math.PI * 2);
     ctx.fillStyle = color;
     ctx.globalAlpha = 0.55;
     ctx.fill();
@@ -76,7 +76,7 @@ export async function renderWindHourStoryImage(stations: StationDayGust[]): Prom
     ctx.stroke();
     ctx.restore();
     ctx.fillStyle = PALETTE.text;
-    ctx.font = `800 14px ${FONT}`;
+    ctx.font = `800 13px ${FONT}`;
     ctx.textAlign = "center";
     ctx.textBaseline = "middle";
     ctx.fillText(String(kmh), px, py + 1);

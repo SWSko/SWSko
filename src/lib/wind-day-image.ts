@@ -109,12 +109,12 @@ export async function renderWindDayImage(
       const [px, py] = project(s.lon as number, s.lat as number);
       return { ...s, px, py };
     });
-  const visible = declutter(placed, hour ? 31 : 62);
+  const visible = declutter(placed, hour ? 25 : 62);
 
   for (const s of visible) {
     const kmh = toKmh(s.gust);
     const color = hour ? beaufortColor(kmh) : gustColor(kmh);
-    const r = hour ? 14 : 15 + Math.min(12, kmh / 10);
+    const r = hour ? 12 : 15 + Math.min(12, kmh / 10);
 
     ctx.save();
     ctx.shadowColor = color;
@@ -131,7 +131,7 @@ export async function renderWindDayImage(
     ctx.restore();
 
     ctx.fillStyle = PALETTE.text;
-    ctx.font = hour ? "800 14px system-ui, -apple-system, Segoe UI, sans-serif" : "800 17px system-ui, -apple-system, Segoe UI, sans-serif";
+    ctx.font = hour ? "800 13px system-ui, -apple-system, Segoe UI, sans-serif" : "800 17px system-ui, -apple-system, Segoe UI, sans-serif";
     ctx.textAlign = "center";
     ctx.textBaseline = "middle";
     ctx.fillText(String(kmh), s.px, s.py + 1);
