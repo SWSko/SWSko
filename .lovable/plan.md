@@ -6,8 +6,8 @@ Nová stránka v administrácii **„Modelové úhrny zrážok"** (odkaz v preh�
 1. **Mapa Slovenska** s okresmi, rovnaký tmavý vzhľad ako ostatné mapy.
 2. **Prepínač modelu:** ICON-D2 (2,2 km, len západ a stred SR), HARMONIE-AROME, ICON-EU, ECMWF, GFS, ARPEGE a **Priemer modelov**.
 3. **Prepínač obdobia:** 24 h alebo 48 h od najbližšej celej hodiny.
-4. **Zobrazenie:** farebná plocha úhrnu (sedem farieb ako pri sťahovanom obrázku úhrnov) a čísla v mm v bodoch siete; pri priblížení pribúdajú ďalšie čísla.
-5. **Legenda**, čas behu modelu a súhrn: najvyšší úhrn, kde a priemer za SR.
+4. **Zobrazenie podľa prílohy:** plne vyfarbené plochy úhrnu cez celé územie, s hranicami a skratkami okresov. Sedem pásiem: 0–5 mm tmavozelená, 5–15 mm svetlozelená, 15–30 mm tyrkysová, 30–50 mm modrá, 50–75 mm ružovofialová, 75–100 mm červená, nad 100 mm tmavohnedočervená. Pri priblížení sa ukážu aj čísla v mm.
+5. **Legenda** v tvare ako na predlohe (dva stĺpce farebných bodov s rozpätiami), čas Od–Do, čas behu modelu a súhrn: najvyšší úhrn, kde a priemer za SR.
 6. **Porovnanie modelov:** malá tabuľka pod mapou — max a priemer úhrnu za každý model, aby bolo vidno, ako sa modely rozchádzajú.
 7. Ťuknutím na bod sa zobrazí úhrn zo všetkých modelov pre to miesto.
 
