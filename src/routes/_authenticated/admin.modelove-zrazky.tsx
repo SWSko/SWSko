@@ -272,3 +272,41 @@ function ModelPrecipPage() {
     </div>
   );
 }
+
+async function exportPrecipImage(o: { W: number; H: number; label: string; hours: number; from: string; to: string }) {
+  const svgEl = document.getElementById("model-precip-svg");
+  if (!svgEl) return;
+  const clone = svgEl.cloneNode(true) as SVGSVGElement;
+  clone.setAttribute("xmlns", "http://www.w3.org/2000/svg");
+  clone.setAttribute("width", String(o.W)); clone.setAttribute("height", String(o.H));
+  clone.querySelectorAll("[fill='var(--muted)']").forEach((el) => el.setAttribute("fill", "#3a4250"));
+  clone.querySelectorAll("circle").forEach((el) => el.remove());
+  const url = URL.createObjectURL(new Blob([new XMLSerializer().serializeToString(clone)], { type: "image/svg+xml" }));
+  const img = new Image(); img.src = url; await img.decode();
+  const CW = 1600, top = 230, pad = 40;
+  const mw = CW - pad * 2, mh = (mw * o.H) / o.W;
+  const c = document.createElement("canvas"); c.width = CW; c.height = top + mh + 70;
+  const g = c.getContext("2d")!;
+  g.fillStyle = "#0b1220"; g.fillRect(0, 0, c.width, c.height);
+  g.fillStyle = "#fff"; g.font = "800 44px sans-serif"; g.fillText("PREDPOVEĎ ZRÁŽOK", pad, 70);
+  g.font = "600 26px sans-serif"; g.fillStyle = "#cbd5e1"; g.fillText(`${o.label} · úhrn za ${o.hours} h`, pad, 110);
+  g.textAlign = "right"; g.fillStyle = "#fff"; g.font = "700 26px sans-serif";
+  g.fillText(`Od ${o.from}`, CW - pad, 70); g.fillText(`Do ${o.to}`, CW - pad, 106); g.textAlign = "left";
+  g.font = "700 22px sans-serif";
+  const bw = (CW - pad * 2) / PRECIP_BANDS.length;
+  PRECIP_BANDS.forEach((b, i) => {
+    const x = pad + i * bw;
+    g.fillStyle = b.color; g.beginPath(); g.roundRect(x, 150, 34, 22, 11); g.fill();
+    g.fillStyle = "#fff"; g.fillText(b.label, x + 42, 169);
+  });
+  g.drawImage(img, pad, top, mw, mh);
+  URL.revokeObjectURL(url);
+  g.fillStyle = "#94a3b8"; g.font = "500 20px sans-serif"; g.fillText("Severe Weather Slovakia · swsko.sk · dáta Open-Meteo", pad, c.height - 28);
+  c.toBlob((b) => {
+    if (!b) return;
+    const a = document.createElement("a"); const u = URL.createObjectURL(b);
+    a.href = u; a.download = `zrazky-${o.hours}h-${o.label.replace(/\W+/g, "-")}.png`;
+    document.body.appendChild(a); a.click(); a.remove();
+    setTimeout(() => URL.revokeObjectURL(u), 30000);
+  }, "image/png");
+}
