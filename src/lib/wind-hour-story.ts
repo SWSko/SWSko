@@ -86,7 +86,7 @@ export async function renderWindHourStoryImage(stations: StationDayGust[]): Prom
 
   let y = mapBox.y + mapBox.h + 20;
   drawBeaufortBar(ctx, M, y, W - M * 2, 2);
-  y += 140;
+  y += 165;
 
   ctx.fillStyle = PALETTE.text;
   ctx.font = `700 26px ${FONT}`;
