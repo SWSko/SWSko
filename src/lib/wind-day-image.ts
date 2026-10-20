@@ -177,35 +177,32 @@ export async function renderWindDayImage(
   }
 
   if (hour) {
-    // legenda Beaufortovej stupnice v ľavom dolnom rohu mapy
-    const lx = mapBox.x + mapBox.w - 190;
-    let ly = mapBox.y + mapBox.h - 12 - BEAUFORT.length * 22 - 24;
-    ctx.save();
-    ctx.globalAlpha = 0.85;
-    ctx.fillStyle = "#0b1220";
-    ctx.beginPath();
-    ctx.roundRect(lx, ly, 178, BEAUFORT.length * 22 + 30, 10);
-    ctx.fill();
-    ctx.restore();
-    ctx.fillStyle = PALETTE.text;
-    ctx.font = "700 14px system-ui, -apple-system, Segoe UI, sans-serif";
-    ctx.fillText("Beaufort · km/h", lx + 10, ly + 20);
-    ly += 30;
+    // legenda: vodorovný pás Beaufortovej stupnice pod mapou
+    const lx = 48;
+    const ly = mapBox.y + mapBox.h + 14;
+    const segW = (W - 96) / BEAUFORT.length;
+    ctx.textAlign = "center";
+    ctx.textBaseline = "middle";
     let lo = 0;
-    for (const [max, color, b] of BEAUFORT) {
+    for (const [i, [max, color, bft]] of BEAUFORT.entries()) {
+      const x = lx + i * segW;
       ctx.fillStyle = color;
       ctx.beginPath();
-      ctx.arc(lx + 18, ly + 9, 7, 0, Math.PI * 2);
+      ctx.roundRect(x + 2, ly, segW - 4, 26, 6);
       ctx.fill();
-      ctx.fillStyle = "#e2e8f0";
+      ctx.fillStyle = "#0b1220";
+      ctx.font = "800 14px system-ui, -apple-system, Segoe UI, sans-serif";
+      ctx.fillText(`${bft} Bft`, x + segW / 2, ly + 14);
+      ctx.fillStyle = "#cbd5e1";
       ctx.font = "600 13px system-ui, -apple-system, Segoe UI, sans-serif";
-      ctx.fillText(`${b}  ${max === Infinity ? `≥ ${lo}` : `${lo}–${max - 1}`}`, lx + 32, ly + 14);
+      ctx.fillText(max === Infinity ? `≥ ${lo} km/h` : `${lo}–${max - 1} km/h`, x + segW / 2, ly + 42);
       lo = max;
-      ly += 22;
     }
+    ctx.textAlign = "left";
+    ctx.textBaseline = "alphabetic";
   }
 
-  let y = mapBox.y + mapBox.h + 42;
+  let y = mapBox.y + mapBox.h + (hour ? 100 : 42);
   ctx.fillStyle = PALETTE.text;
   ctx.font = "700 22px system-ui, -apple-system, Segoe UI, sans-serif";
   ctx.fillText(
