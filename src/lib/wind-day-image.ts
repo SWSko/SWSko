@@ -27,6 +27,23 @@ function gustColor(kmh: number): string {
   return "#64748b";
 }
 
+/** Beaufortova stupnica (km/h) — horná hranica, farba, stupeň. */
+const BEAUFORT: Array<[number, string, string]> = [
+  [20, "#94a3b8", "0–3"],
+  [29, "#5eead4", "4"],
+  [39, "#4ade80", "5"],
+  [50, "#a3e635", "6"],
+  [62, "#facc15", "7"],
+  [75, "#fb923c", "8"],
+  [89, "#f97316", "9"],
+  [103, "#ef4444", "10"],
+  [118, "#db2777", "11"],
+  [Infinity, "#a855f7", "12"],
+];
+function beaufortColor(kmh: number): string {
+  return BEAUFORT.find(([max]) => kmh < max)![1];
+}
+
 function dayLabel(day: string): string {
   return new Intl.DateTimeFormat("sk-SK", {
     weekday: "long",
@@ -89,7 +106,7 @@ export async function renderWindDayImage(
     top
       ? `${hour ? `${timeLabel(new Date(Date.now() - 3600_000).toISOString())}–${timeLabel(new Date().toISOString())}` : dayLabel(day)} · najsilnejší náraz ${toKmh(top.gust)} km/h (${top.name})`
       : dayLabel(day),
-    top ? gustColor(toKmh(top.gust)) : PALETTE.accent,
+    top ? (hour ? beaufortColor : gustColor)(toKmh(top.gust)) : PALETTE.accent,
   );
 
   const mapBox = { x: 48, y: 196, w: W - 96, h: 620 };
@@ -101,12 +118,12 @@ export async function renderWindDayImage(
       const [px, py] = project(s.lon as number, s.lat as number);
       return { ...s, px, py };
     });
-  const visible = declutter(placed, hour ? 46 : 62);
+  const visible = declutter(placed, hour ? 31 : 62);
 
   for (const s of visible) {
     const kmh = toKmh(s.gust);
-    const color = gustColor(kmh);
-    const r = hour ? 13 + Math.min(6, kmh / 20) : 15 + Math.min(12, kmh / 10);
+    const color = hour ? beaufortColor(kmh) : gustColor(kmh);
+    const r = hour ? 14 : 15 + Math.min(12, kmh / 10);
 
     ctx.save();
     ctx.shadowColor = color;
@@ -114,7 +131,7 @@ export async function renderWindDayImage(
     ctx.beginPath();
     ctx.arc(s.px, s.py, r, 0, Math.PI * 2);
     ctx.fillStyle = color;
-    ctx.globalAlpha = 0.3;
+    ctx.globalAlpha = hour ? 0.55 : 0.3;
     ctx.fill();
     ctx.globalAlpha = 1;
     ctx.strokeStyle = color;
@@ -159,6 +176,35 @@ export async function renderWindDayImage(
     ctx.textBaseline = "alphabetic";
   }
 
+  if (hour) {
+    // legenda Beaufortovej stupnice v ľavom dolnom rohu mapy
+    const lx = mapBox.x + mapBox.w - 190;
+    let ly = mapBox.y + mapBox.h - 12 - BEAUFORT.length * 22 - 24;
+    ctx.save();
+    ctx.globalAlpha = 0.85;
+    ctx.fillStyle = "#0b1220";
+    ctx.beginPath();
+    ctx.roundRect(lx, ly, 178, BEAUFORT.length * 22 + 30, 10);
+    ctx.fill();
+    ctx.restore();
+    ctx.fillStyle = PALETTE.text;
+    ctx.font = "700 14px system-ui, -apple-system, Segoe UI, sans-serif";
+    ctx.fillText("Beaufort · km/h", lx + 10, ly + 20);
+    ly += 30;
+    let lo = 0;
+    for (const [max, color, b] of BEAUFORT) {
+      ctx.fillStyle = color;
+      ctx.beginPath();
+      ctx.arc(lx + 18, ly + 9, 7, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.fillStyle = "#e2e8f0";
+      ctx.font = "600 13px system-ui, -apple-system, Segoe UI, sans-serif";
+      ctx.fillText(`${b}  ${max === Infinity ? `≥ ${lo}` : `${lo}–${max - 1}`}`, lx + 32, ly + 14);
+      lo = max;
+      ly += 22;
+    }
+  }
+
   let y = mapBox.y + mapBox.h + 42;
   ctx.fillStyle = PALETTE.text;
   ctx.font = "700 22px system-ui, -apple-system, Segoe UI, sans-serif";
@@ -191,7 +237,7 @@ export async function renderWindDayImage(
       cardH,
       s.name,
       `${toKmh(s.gust)} km/h · ${timeLabel(s.time)}`,
-      gustColor(toKmh(s.gust)),
+      (hour ? beaufortColor : gustColor)(toKmh(s.gust)),
     );
     cx += cardW + gap;
   }
