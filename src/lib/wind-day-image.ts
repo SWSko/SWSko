@@ -14,6 +14,7 @@ import {
 } from "@/lib/report-image";
 import { toKmh } from "@/lib/wind-constants";
 import type { StationDayGust } from "@/lib/wind-day.functions";
+import { isExcludedFromTemp } from "@/lib/shmu-stations";
 
 const W = 1200;
 
@@ -67,7 +68,9 @@ function declutter(
 export async function renderWindDayImage(
   day: string,
   stations: StationDayGust[],
+  mode: "day" | "hour" = "day",
 ): Promise<ReportImageResult> {
+  const hour = mode === "hour";
   const { canvas, ctx } = createCanvas();
   await drawAtmosphericBackground(ctx);
 
@@ -76,15 +79,15 @@ export async function renderWindDayImage(
     fetch("/data/sk-districts.geojson").then((r) => r.json() as Promise<FeatureCollection>),
   ]);
 
-  drawHeader(ctx, logo, "Maximálne nárazy vetra");
+  drawHeader(ctx, logo, hour ? "Nárazy vetra za poslednú hodinu" : "Maximálne nárazy vetra");
 
   const sorted = [...stations].sort((a, b) => b.gust - a.gust);
   const top = sorted[0];
   drawTitle(
     ctx,
-    "Denné maximá vetra",
+    hour ? "Najvyšší náraz za hodinu" : "Denné maximá vetra",
     top
-      ? `${dayLabel(day)} · najsilnejší náraz ${toKmh(top.gust)} km/h (${top.name})`
+      ? `${hour ? `${timeLabel(new Date(Date.now() - 3600_000).toISOString())}–${timeLabel(new Date().toISOString())}` : dayLabel(day)} · najsilnejší náraz ${toKmh(top.gust)} km/h (${top.name})`
       : dayLabel(day),
     top ? gustColor(toKmh(top.gust)) : PALETTE.accent,
   );
@@ -98,12 +101,12 @@ export async function renderWindDayImage(
       const [px, py] = project(s.lon as number, s.lat as number);
       return { ...s, px, py };
     });
-  const visible = declutter(placed, 62);
+  const visible = declutter(placed, hour ? 46 : 62);
 
   for (const s of visible) {
     const kmh = toKmh(s.gust);
     const color = gustColor(kmh);
-    const r = 15 + Math.min(12, kmh / 10);
+    const r = hour ? 13 + Math.min(6, kmh / 20) : 15 + Math.min(12, kmh / 10);
 
     ctx.save();
     ctx.shadowColor = color;
@@ -120,11 +123,16 @@ export async function renderWindDayImage(
     ctx.restore();
 
     ctx.fillStyle = PALETTE.text;
-    ctx.font = "800 17px system-ui, -apple-system, Segoe UI, sans-serif";
+    ctx.font = hour ? "800 14px system-ui, -apple-system, Segoe UI, sans-serif" : "800 17px system-ui, -apple-system, Segoe UI, sans-serif";
     ctx.textAlign = "center";
     ctx.textBaseline = "middle";
     ctx.fillText(String(kmh), s.px, s.py + 1);
 
+    if (hour) {
+      ctx.textAlign = "left";
+      ctx.textBaseline = "alphabetic";
+      continue;
+    }
     // názov stanice na tmavom štítku, aby bol dobre čitateľný aj nad mapou
     ctx.font = "700 14px system-ui, -apple-system, Segoe UI, sans-serif";
     const label = s.name;
@@ -155,7 +163,9 @@ export async function renderWindDayImage(
   ctx.fillStyle = PALETTE.text;
   ctx.font = "700 22px system-ui, -apple-system, Segoe UI, sans-serif";
   ctx.fillText(
-    stations.length
+    hour
+      ? `TOP 5 mimo horských staníc · ${stations.length} staníc (na mape ${visible.length})`
+      : stations.length
       ? `Najsilnejšie nárazy dňa · ${stations.length} staníc (zobrazených ${visible.length})`
       : "Pre zvolený deň nemáme merania vetra",
     48,
@@ -167,7 +177,8 @@ export async function renderWindDayImage(
   const cardH = 60;
   const gap = 16;
   let cx = 48;
-  for (const [i, s] of sorted.slice(0, 6).entries()) {
+  const cards = hour ? sorted.filter((s) => !isExcludedFromTemp(s.name)).slice(0, 5) : sorted.slice(0, 6);
+  for (const [i, s] of cards.entries()) {
     if (cx + cardW > W - 48 && i > 0) {
       cx = 48;
       y += cardH + gap;
