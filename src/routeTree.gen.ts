@@ -86,6 +86,7 @@ import { Route as AuthenticatedAdminAerologiaRouteImport } from './routes/_authe
 import { Route as AuthenticatedAdminBurkyRouteImport } from './routes/_authenticated/admin.burky'
 import { Route as AuthenticatedAdminFacebookRouteImport } from './routes/_authenticated/admin.facebook'
 import { Route as AuthenticatedAdminFlashRouteImport } from './routes/_authenticated/admin.flash'
+import { Route as AuthenticatedAdminModeloveZrazkyRouteImport } from './routes/_authenticated/admin.modelove-zrazky'
 import { Route as AuthenticatedAdminRadarTuningRouteImport } from './routes/_authenticated/admin.radar-tuning'
 import { Route as AuthenticatedAdminStatistikyRouteImport } from './routes/_authenticated/admin.statistiky'
 import { Route as AuthenticatedAdminTvorbaPredpovedeRouteImport } from './routes/_authenticated/admin.tvorba-predpovede'
@@ -526,6 +527,12 @@ const AuthenticatedAdminFlashRoute = AuthenticatedAdminFlashRouteImport.update({
   path: '/flash',
   getParentRoute: () => AuthenticatedAdminRoute,
 } as any)
+const AuthenticatedAdminModeloveZrazkyRoute =
+  AuthenticatedAdminModeloveZrazkyRouteImport.update({
+    id: '/modelove-zrazky',
+    path: '/modelove-zrazky',
+    getParentRoute: () => AuthenticatedAdminRoute,
+  } as any)
 const AuthenticatedAdminRadarTuningRoute =
   AuthenticatedAdminRadarTuningRouteImport.update({
     id: '/radar-tuning',
@@ -907,6 +914,7 @@ export interface FileRoutesByFullPath {
   '/admin/burky': typeof AuthenticatedAdminBurkyRoute
   '/admin/facebook': typeof AuthenticatedAdminFacebookRoute
   '/admin/flash': typeof AuthenticatedAdminFlashRoute
+  '/admin/modelove-zrazky': typeof AuthenticatedAdminModeloveZrazkyRoute
   '/admin/radar-tuning': typeof AuthenticatedAdminRadarTuningRoute
   '/admin/statistiky': typeof AuthenticatedAdminStatistikyRoute
   '/admin/tvorba-predpovede': typeof AuthenticatedAdminTvorbaPredpovedeRoute
@@ -1032,6 +1040,7 @@ export interface FileRoutesByTo {
   '/admin/burky': typeof AuthenticatedAdminBurkyRoute
   '/admin/facebook': typeof AuthenticatedAdminFacebookRoute
   '/admin/flash': typeof AuthenticatedAdminFlashRoute
+  '/admin/modelove-zrazky': typeof AuthenticatedAdminModeloveZrazkyRoute
   '/admin/radar-tuning': typeof AuthenticatedAdminRadarTuningRoute
   '/admin/statistiky': typeof AuthenticatedAdminStatistikyRoute
   '/admin/tvorba-predpovede': typeof AuthenticatedAdminTvorbaPredpovedeRoute
@@ -1165,6 +1174,7 @@ export interface FileRoutesById {
   '/_authenticated/admin/burky': typeof AuthenticatedAdminBurkyRoute
   '/_authenticated/admin/facebook': typeof AuthenticatedAdminFacebookRoute
   '/_authenticated/admin/flash': typeof AuthenticatedAdminFlashRoute
+  '/_authenticated/admin/modelove-zrazky': typeof AuthenticatedAdminModeloveZrazkyRoute
   '/_authenticated/admin/radar-tuning': typeof AuthenticatedAdminRadarTuningRoute
   '/_authenticated/admin/statistiky': typeof AuthenticatedAdminStatistikyRoute
   '/_authenticated/admin/tvorba-predpovede': typeof AuthenticatedAdminTvorbaPredpovedeRoute
@@ -1298,6 +1308,7 @@ export interface FileRouteTypes {
     | '/admin/burky'
     | '/admin/facebook'
     | '/admin/flash'
+    | '/admin/modelove-zrazky'
     | '/admin/radar-tuning'
     | '/admin/statistiky'
     | '/admin/tvorba-predpovede'
@@ -1423,6 +1434,7 @@ export interface FileRouteTypes {
     | '/admin/burky'
     | '/admin/facebook'
     | '/admin/flash'
+    | '/admin/modelove-zrazky'
     | '/admin/radar-tuning'
     | '/admin/statistiky'
     | '/admin/tvorba-predpovede'
@@ -1555,6 +1567,7 @@ export interface FileRouteTypes {
     | '/_authenticated/admin/burky'
     | '/_authenticated/admin/facebook'
     | '/_authenticated/admin/flash'
+    | '/_authenticated/admin/modelove-zrazky'
     | '/_authenticated/admin/radar-tuning'
     | '/_authenticated/admin/statistiky'
     | '/_authenticated/admin/tvorba-predpovede'
@@ -2254,6 +2267,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AuthenticatedAdminFlashRouteImport
       parentRoute: typeof AuthenticatedAdminRoute
     }
+    '/_authenticated/admin/modelove-zrazky': {
+      id: '/_authenticated/admin/modelove-zrazky'
+      path: '/modelove-zrazky'
+      fullPath: '/admin/modelove-zrazky'
+      preLoaderRoute: typeof AuthenticatedAdminModeloveZrazkyRouteImport
+      parentRoute: typeof AuthenticatedAdminRoute
+    }
     '/_authenticated/admin/radar-tuning': {
       id: '/_authenticated/admin/radar-tuning'
       path: '/radar-tuning'
@@ -2633,6 +2653,7 @@ interface AuthenticatedAdminRouteChildren {
   AuthenticatedAdminBurkyRoute: typeof AuthenticatedAdminBurkyRoute
   AuthenticatedAdminFacebookRoute: typeof AuthenticatedAdminFacebookRoute
   AuthenticatedAdminFlashRoute: typeof AuthenticatedAdminFlashRoute
+  AuthenticatedAdminModeloveZrazkyRoute: typeof AuthenticatedAdminModeloveZrazkyRoute
   AuthenticatedAdminRadarTuningRoute: typeof AuthenticatedAdminRadarTuningRoute
   AuthenticatedAdminStatistikyRoute: typeof AuthenticatedAdminStatistikyRoute
   AuthenticatedAdminTvorbaPredpovedeRoute: typeof AuthenticatedAdminTvorbaPredpovedeRoute
@@ -2651,6 +2672,7 @@ const AuthenticatedAdminRouteChildren: AuthenticatedAdminRouteChildren = {
   AuthenticatedAdminBurkyRoute: AuthenticatedAdminBurkyRoute,
   AuthenticatedAdminFacebookRoute: AuthenticatedAdminFacebookRoute,
   AuthenticatedAdminFlashRoute: AuthenticatedAdminFlashRoute,
+  AuthenticatedAdminModeloveZrazkyRoute: AuthenticatedAdminModeloveZrazkyRoute,
   AuthenticatedAdminRadarTuningRoute: AuthenticatedAdminRadarTuningRoute,
   AuthenticatedAdminStatistikyRoute: AuthenticatedAdminStatistikyRoute,
   AuthenticatedAdminTvorbaPredpovedeRoute:

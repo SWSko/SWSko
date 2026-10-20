@@ -89,6 +89,12 @@ const SECTIONS = [
     desc: "Skew-T diagramy rádiosondáží (Viedeň, Prostějov, Budapešť a ďalšie)",
     icon: LineChartIcon,
   },
+  {
+    to: "/admin/modelove-zrazky",
+    label: "Modelové úhrny zrážok",
+    desc: "Predpokladaný úhrn za 24 a 48 h podľa jednotlivých modelov",
+    icon: CloudSunIcon,
+  },
 ] as const;
 
 

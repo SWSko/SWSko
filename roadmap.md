@@ -77,3 +77,4 @@
 - [x] Izobary po 5 hPa, stredy V/N a automaticky odhadnuté fronty
 - [x] Časová os Teraz až +24 h po 3 hodinách
 - [x] Tlak a fronty v tmavom exporte mapy s časom platnosti a atribúciou
+- [x] Admin: mapa modelových úhrnov zrážok 24/48 h (farby podľa predlohy SWS)
