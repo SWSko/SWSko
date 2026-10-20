@@ -1,4 +1,6 @@
 import { useT } from "@/i18n";
+import WindHourImageExport from "@/components/WindHourImageExport";
+import { useIsStaff } from "@/hooks/useIsStaff";
 import { createFileRoute, useLocation } from "@tanstack/react-router";
 import { Suspense } from "react";
 import { lazyRetry } from "@/lib/lazy-retry";
@@ -38,6 +40,7 @@ function WindPage() {
   usePageView("page", "vietor");
   const location = useLocation();
   const shareUrl = `https://swsko.sk${location.pathname}`;
+  const { isAdmin } = useIsStaff();
   return (
     <div className="mx-auto w-full max-w-5xl px-4 py-10 sm:px-6 sm:py-14">
       <MapTabs />
@@ -54,6 +57,12 @@ function WindPage() {
           </div>
         </div>
       </div>
+
+      {isAdmin ? (
+        <div className="mb-4 flex justify-end">
+          <WindHourImageExport />
+        </div>
+      ) : null}
 
       <Suspense
         fallback={

@@ -177,7 +177,7 @@ export async function renderWindDayImage(
   const cardH = 60;
   const gap = 16;
   let cx = 48;
-  const cards = hour ? sorted.filter((s) => !isExcludedFromTemp(s.name)).slice(0, 5) : sorted.slice(0, 6);
+  const cards = hour ? sorted.filter((s) => !isExcludedFromTemp(s.name) && !/hoľa|štít/i.test(s.name)).slice(0, 5) : sorted.slice(0, 6);
   for (const [i, s] of cards.entries()) {
     if (cx + cardW > W - 48 && i > 0) {
       cx = 48;
