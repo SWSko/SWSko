@@ -243,10 +243,14 @@ export async function fetchStationRecentGusts(minutes = 60): Promise<StationDayG
       return Number.isFinite(t) && t >= fromMs - 10 * 60_000 && t <= nowMs + 5 * 60_000;
     });
   const best = new Map<number, { gust: number; time: string }>();
-  await Promise.all(
-    files.map(async (path) => {
+  let idx = 0;
+  const queue = files.slice(-70);
+  const worker = async () => {
+    for (;;) {
+      const path = queue[idx++];
+      if (!path) return;
       const res = await shmuFetch(`/${path}`);
-      if (!res) return;
+      if (!res) continue;
       try {
         const payload = (await res.json()) as {
           data?: Array<{ ind_kli?: number; minuta?: string; vie_max_rych?: number | null }>;
@@ -264,8 +268,28 @@ export async function fetchStationRecentGusts(minutes = 60): Promise<StationDayG
       } catch {
         /* poškodený súbor preskočíme */
       }
-    }),
-  );
+    }
+  };
+  await Promise.all(Array.from({ length: 6 }, worker));
+
+  // záloha: 10-minútové snímky staníc, ak minútové dáta SHMÚ nie sú dostupné
+  if (best.size < 10) {
+    const supabase = createServerSupabaseClient();
+    const { data } = await supabase
+      .from("station_history")
+      .select("station_id, gust, measured_at")
+      .not("gust", "is", null)
+      .gte("measured_at", new Date(fromMs - 10 * 60_000).toISOString())
+      .limit(2000);
+    for (const r of data ?? []) {
+      const ind = Number(String(r.station_id).replace(/\D/g, ""));
+      const gust = Number(r.gust);
+      if (!ind || !Number.isFinite(gust) || gust <= 0) continue;
+      const prev = best.get(ind);
+      if (prev && prev.gust >= gust) continue;
+      best.set(ind, { gust, time: r.measured_at });
+    }
+  }
   return [...best.entries()]
     .map(([ind, v]) => {
       const station = SHMU_STATION_MAP[ind];
