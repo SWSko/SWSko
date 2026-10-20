@@ -273,7 +273,7 @@ export async function fetchStationRecentGusts(minutes = 60): Promise<StationDayG
   await Promise.all(Array.from({ length: 6 }, worker));
 
   // záloha: 10-minútové snímky staníc, ak minútové dáta SHMÚ nie sú dostupné
-  if (best.size < 10) {
+  {
     const supabase = createServerSupabaseClient();
     const { data } = await supabase
       .from("station_history")
