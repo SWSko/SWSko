@@ -34,3 +34,12 @@ export const getStationDayGusts = createServerFn({ method: "GET" })
       return fetchStationDayGusts(data.day);
     });
   });
+
+/** Maximálne nárazy vetra každej stanice za poslednú hodinu. */
+export const getStationHourGusts = createServerFn({ method: "GET" }).handler(async () => {
+  setResponseHeader("Cache-Control", "private, max-age=30");
+  return cached(`wind-hour-gusts:${Math.floor(Date.now() / 60_000)}`, 60_000, async () => {
+    const { fetchStationRecentGusts } = await import("@/lib/wind-day.server");
+    return fetchStationRecentGusts(60);
+  });
+});

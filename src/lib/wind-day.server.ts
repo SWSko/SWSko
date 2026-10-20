@@ -225,3 +225,58 @@ export async function fetchStationDayGusts(day: string): Promise<StationDayGust[
 
   return [...best.values()].sort((x, y) => y.gust - x.gust);
 }
+
+/** Maximálny náraz každej stanice za posledných `minutes` minút (1-minútové dáta SHMÚ). */
+export async function fetchStationRecentGusts(minutes = 60): Promise<StationDayGust[]> {
+  const nowMs = Date.now();
+  const fromMs = nowMs - minutes * 60_000;
+  // priečinky SHMÚ sú podľa SEČ (UTC+1)
+  const sec = (ms: number) => new Date(ms + 3600_000).toISOString().slice(0, 10).replaceAll("-", "");
+  const folders = [...new Set([sec(fromMs), sec(nowMs)])];
+  const lists = await Promise.all(folders.map((f) => listMinuteFiles(f)));
+  const files = folders
+    .flatMap((folder, i) => lists[i]!.map((f) => `${folder}/${f}`))
+    .filter((path) => {
+      const m = decodeURIComponent(path).match(/(\d{4}-\d{2}-\d{2}) (\d{2})-(\d{2})-\d{2}\.json$/);
+      if (!m) return false;
+      const t = Date.parse(`${m[1]}T${m[2]}:${m[3]}:00+01:00`);
+      return Number.isFinite(t) && t >= fromMs - 10 * 60_000 && t <= nowMs + 5 * 60_000;
+    });
+  const best = new Map<number, { gust: number; time: string }>();
+  await Promise.all(
+    files.map(async (path) => {
+      const res = await shmuFetch(`/${path}`);
+      if (!res) return;
+      try {
+        const payload = (await res.json()) as {
+          data?: Array<{ ind_kli?: number; minuta?: string; vie_max_rych?: number | null }>;
+        };
+        for (const r of payload.data ?? []) {
+          const gust = r.vie_max_rych;
+          if (typeof r.ind_kli !== "number" || typeof gust !== "number" || !r.minuta) continue;
+          if (!Number.isFinite(gust) || gust <= 0 || gust > 80) continue;
+          const at = new Date(`${r.minuta}+01:00`).getTime();
+          if (!Number.isFinite(at) || at < fromMs || at > nowMs) continue;
+          const prev = best.get(r.ind_kli);
+          if (prev && prev.gust >= gust) continue;
+          best.set(r.ind_kli, { gust, time: new Date(at).toISOString() });
+        }
+      } catch {
+        /* poškodený súbor preskočíme */
+      }
+    }),
+  );
+  return [...best.entries()]
+    .map(([ind, v]) => {
+      const station = SHMU_STATION_MAP[ind];
+      return {
+        stationId: String(ind),
+        name: station?.name ?? `Stanica ${ind}`,
+        lat: station?.lat ?? null,
+        lon: station?.lon ?? null,
+        gust: v.gust,
+        time: v.time,
+      };
+    })
+    .sort((x, y) => y.gust - x.gust);
+}
