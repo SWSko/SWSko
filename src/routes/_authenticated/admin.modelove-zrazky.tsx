@@ -121,7 +121,7 @@ function ModelPrecipPage() {
   const bands = useMemo(() => {
     if (!current) return [];
     const { w, h, out } = upsample(current.sums);
-    const gen = contours().size([w, h]).thresholds(PRECIP_BANDS.map((b) => b.min || 0.0001));
+    const gen = contours().size([w, h]).thresholds(PRECIP_BANDS.map((b) => b.min || -1));
     return gen(out).map((c, i) => ({
       color: PRECIP_BANDS[i]!.color,
       d: c.coordinates.flat().map((ring) =>
