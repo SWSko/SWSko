@@ -14,7 +14,7 @@ import {
 } from "@/lib/report-image";
 import { toKmh } from "@/lib/wind-constants";
 import type { StationDayGust } from "@/lib/wind-day.functions";
-import { isExcludedFromTemp } from "@/lib/shmu-stations";
+import { beaufortColor, drawBeaufortBar, drawTopCard, drawWarnPill, isMountainStation, stationPlace, STRONG_WIND_KMH } from "@/lib/wind-hour-common";
 
 const W = 1200;
 
@@ -25,23 +25,6 @@ function gustColor(kmh: number): string {
   if (kmh >= 54) return "#fbbf24";
   if (kmh >= 40) return "#38bdf8";
   return "#64748b";
-}
-
-/** Beaufortova stupnica (km/h) — horná hranica, farba, stupeň. */
-const BEAUFORT: Array<[number, string, string]> = [
-  [20, "#94a3b8", "0–3"],
-  [29, "#5eead4", "4"],
-  [39, "#4ade80", "5"],
-  [50, "#a3e635", "6"],
-  [62, "#facc15", "7"],
-  [75, "#fb923c", "8"],
-  [89, "#f97316", "9"],
-  [103, "#ef4444", "10"],
-  [118, "#db2777", "11"],
-  [Infinity, "#a855f7", "12"],
-];
-function beaufortColor(kmh: number): string {
-  return BEAUFORT.find(([max]) => kmh < max)![1];
 }
 
 function dayLabel(day: string): string {
@@ -108,6 +91,14 @@ export async function renderWindDayImage(
       : dayLabel(day),
     top ? (hour ? beaufortColor : gustColor)(toKmh(top.gust)) : PALETTE.accent,
   );
+
+  if (hour && top && toKmh(top.gust) >= STRONG_WIND_KMH) {
+    ctx.font = "900 46px system-ui, -apple-system, Segoe UI, sans-serif";
+    ctx.letterSpacing = "-1px";
+    const tw = ctx.measureText("NAJVYŠŠÍ NÁRAZ ZA HODINU").width;
+    ctx.letterSpacing = "0px";
+    drawWarnPill(ctx, 70 + tw + 18, 116);
+  }
 
   const mapBox = { x: 48, y: 196, w: W - 96, h: 620 };
   const project = await drawBaseMap(ctx, geo, mapBox, () => PALETTE.land);
@@ -176,31 +167,7 @@ export async function renderWindDayImage(
     ctx.textBaseline = "alphabetic";
   }
 
-  if (hour) {
-    // legenda: vodorovný pás Beaufortovej stupnice pod mapou
-    const lx = 48;
-    const ly = mapBox.y + mapBox.h + 14;
-    const segW = (W - 96) / BEAUFORT.length;
-    ctx.textAlign = "center";
-    ctx.textBaseline = "middle";
-    let lo = 0;
-    for (const [i, [max, color, bft]] of BEAUFORT.entries()) {
-      const x = lx + i * segW;
-      ctx.fillStyle = color;
-      ctx.beginPath();
-      ctx.roundRect(x + 2, ly, segW - 4, 26, 6);
-      ctx.fill();
-      ctx.fillStyle = "#0b1220";
-      ctx.font = "800 14px system-ui, -apple-system, Segoe UI, sans-serif";
-      ctx.fillText(`${bft} Bft`, x + segW / 2, ly + 14);
-      ctx.fillStyle = "#cbd5e1";
-      ctx.font = "600 13px system-ui, -apple-system, Segoe UI, sans-serif";
-      ctx.fillText(max === Infinity ? `≥ ${lo} km/h` : `${lo}–${max - 1} km/h`, x + segW / 2, ly + 42);
-      lo = max;
-    }
-    ctx.textAlign = "left";
-    ctx.textBaseline = "alphabetic";
-  }
+  if (hour) drawBeaufortBar(ctx, 48, mapBox.y + mapBox.h + 14, W - 96);
 
   let y = mapBox.y + mapBox.h + (hour ? 100 : 42);
   ctx.fillStyle = PALETTE.text;
@@ -220,11 +187,16 @@ export async function renderWindDayImage(
   const cardH = 60;
   const gap = 16;
   let cx = 48;
-  const cards = hour ? sorted.filter((s) => !isExcludedFromTemp(s.name) && !/hoľa|štít/i.test(s.name)).slice(0, 5) : sorted.slice(0, 6);
+  const cards = hour ? sorted.filter((s) => !isMountainStation(s.name)).slice(0, 5) : sorted.slice(0, 6);
   for (const [i, s] of cards.entries()) {
     if (cx + cardW > W - 48 && i > 0) {
       cx = 48;
       y += cardH + gap;
+    }
+    if (hour) {
+      drawTopCard(ctx, cx, y, cardW, cardH, stationPlace(geo, s.name, s.lon, s.lat), `${toKmh(s.gust)} km/h · ${timeLabel(s.time)}`, toKmh(s.gust));
+      cx += cardW + gap;
+      continue;
     }
     drawStatCard(
       ctx,
