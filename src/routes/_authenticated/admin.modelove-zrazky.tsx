@@ -179,6 +179,11 @@ function ModelPrecipPage() {
           <Button key={h} size="sm" variant={hours === h ? "default" : "outline"} onClick={() => setHours(h)}>{h} h</Button>
         ))}
         <Button size="sm" variant={showNums ? "default" : "outline"} onClick={() => setShowNums((v) => !v)}>Čísla v mm</Button>
+        <Button size="sm" variant="outline" disabled={!current} onClick={() => {
+          if (!current) return;
+          const label = sel === "mean" ? `Priemer ${Object.keys(perModel).length} modelov` : PRECIP_MODELS.find((m) => m.id === sel)?.label ?? "";
+          void exportPrecipImage({ W, H, label, hours, from: fmt(current.from), to: fmt(current.to) });
+        }}>Stiahnuť obrázok</Button>
         {loading ? <span className="flex items-center gap-1 text-xs text-muted-foreground"><Loader2 className="h-3.5 w-3.5 animate-spin" /> Načítavam…</span> : null}
         {error ? <span className="text-xs text-destructive">{error}</span> : null}
       </div>
@@ -205,7 +210,7 @@ function ModelPrecipPage() {
             </div>
           ) : null}
         </div>
-        <svg viewBox={`0 0 ${W} ${H}`} className="mt-2 w-full cursor-crosshair" onClick={onClick}>
+        <svg id="model-precip-svg" viewBox={`0 0 ${W} ${H}`} className="mt-2 w-full cursor-crosshair" onClick={onClick}>
           <defs><clipPath id="sk-clip"><path d={outline} /></clipPath></defs>
           <path d={outline} fill="var(--muted)" opacity={0.4} />
           <g clipPath="url(#sk-clip)" opacity={0.88}>
