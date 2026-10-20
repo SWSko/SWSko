@@ -49,7 +49,7 @@ export default function WindHourImageExport() {
     <>
       <Button variant="outline" size="sm" disabled={busy} onClick={() => void generate()}>
         {busy ? <Loader2 className="mr-2 h-4 w-4 animate-spin" /> : <ImageDown className="mr-2 h-4 w-4" />}
-        Stiahnuť obrázok
+        Obrázok: nárazy za poslednú hodinu
       </Button>
       <Dialog open={open} onOpenChange={setOpen}>
         <DialogContent className="max-w-2xl">

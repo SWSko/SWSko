@@ -40,6 +40,8 @@ export const getStationHourGusts = createServerFn({ method: "GET" }).handler(asy
   setResponseHeader("Cache-Control", "private, max-age=30");
   return cached(`wind-hour-gusts:${Math.floor(Date.now() / 60_000)}`, 60_000, async () => {
     const { fetchStationRecentGusts } = await import("@/lib/wind-day.server");
-    return fetchStationRecentGusts(60);
+    const list = await fetchStationRecentGusts(60);
+    if (!list.length) throw new Error("Merania SHMÚ sú dočasne nedostupné, skúste o chvíľu.");
+    return list;
   });
 });
