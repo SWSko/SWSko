@@ -1,12 +1,10 @@
 /** Modelové úhrny zrážok nad SR — sťahuje prehliadač (Open-Meteo), sčíta 24/48 h. */
 
 export const PRECIP_MODELS = [
-  { id: "icon_d2", label: "ICON-D2 (2,2 km)" },
-  { id: "knmi_harmonie_arome_europe", label: "HARMONIE-AROME" },
-  { id: "icon_eu", label: "ICON-EU" },
-  { id: "ecmwf_ifs025", label: "ECMWF IFS" },
+  { id: "ecmwf_ifs025", label: "ECMWF" },
+  { id: "icon_eu", label: "ICON" },
+  { id: "meteofrance_arpege_europe", label: "ALADIN (ARPEGE)" },
   { id: "gfs_seamless", label: "GFS" },
-  { id: "meteofrance_arpege_europe", label: "ARPEGE" },
 ] as const;
 
 export type ModelId = (typeof PRECIP_MODELS)[number]["id"];

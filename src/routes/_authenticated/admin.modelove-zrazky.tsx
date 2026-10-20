@@ -182,7 +182,6 @@ function ModelPrecipPage() {
         {loading ? <span className="flex items-center gap-1 text-xs text-muted-foreground"><Loader2 className="h-3.5 w-3.5 animate-spin" /> Načítavam…</span> : null}
         {error ? <span className="text-xs text-destructive">{error}</span> : null}
       </div>
-      {sel === "icon_d2" ? <p className="mt-2 text-xs text-muted-foreground">ICON-D2 pokrýva len západ a stred Slovenska (po ~18,3° v. d.), východ zostane prázdny.</p> : null}
 
       <div className="mt-4 overflow-hidden rounded-xl border border-border bg-map-surface p-3">
         <div className="flex flex-wrap items-start justify-between gap-4 px-2">
