@@ -178,7 +178,7 @@ export async function renderWindDayImage(
 
   if (hour) {
     // legenda Beaufortovej stupnice v ľavom dolnom rohu mapy
-    const lx = mapBox.x + 12;
+    const lx = mapBox.x + mapBox.w - 190;
     let ly = mapBox.y + mapBox.h - 12 - BEAUFORT.length * 22 - 24;
     ctx.save();
     ctx.globalAlpha = 0.85;
