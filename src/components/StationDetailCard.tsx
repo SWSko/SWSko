@@ -1,3 +1,4 @@
+import { dirLabel } from "@/lib/wind-dir";
 import { Star } from "lucide-react";
 import { lazyRetry } from "@/lib/lazy-retry";
 import { Suspense, useState } from "react";
@@ -8,11 +9,6 @@ import { useT } from "@/i18n";
 
 const StationHistoryChart = lazyRetry(() => import("@/components/StationHistoryChart"));
 
-const DIRS = ["S", "SV", "SV", "V", "JV", "JV", "J", "JZ", "JZ", "Z", "SZ", "SZ"];
-
-function dirLabel(deg: number): string {
-  return DIRS[Math.round(deg / 30) % 12]!;
-}
 
 function Metric({ label, value }: { label: string; value: string }) {
   return (
@@ -40,7 +36,7 @@ export default function StationDetailCard({
   if (r.wind != null)
     metrics.push([
       t("map.station.wind"),
-      `${r.wind.toFixed(1)} m/s${r.windDir != null ? ` · ${dirLabel(r.windDir)}` : ""}`,
+      `${r.wind.toFixed(1)} m/s${r.windDir != null ? ` · ${dirLabel(r.windDir)} (${Math.round(r.windDir)}°)` : ""}`,
     ]);
   if (r.gust != null) metrics.push([t("map.station.gusts"), `${r.gust.toFixed(1)} m/s`]);
   if (r.pressure != null) metrics.push([t("map.station.pressure"), `${r.pressure.toFixed(0)} hPa`]);

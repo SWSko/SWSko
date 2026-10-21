@@ -1,3 +1,4 @@
+import { dirLabel } from "@/lib/wind-dir";
 import type { CountryCode } from "@/lib/countries";
 import { Suspense } from "react";
 import { useQuery } from "@tanstack/react-query";
@@ -15,11 +16,6 @@ import { useT } from "@/i18n";
 
 const StationHistoryChart = lazyRetry(() => import("@/components/StationHistoryChart"));
 
-const DIRS = ["S", "SV", "SV", "V", "JV", "JV", "J", "JZ", "JZ", "Z", "SZ", "SZ"];
-
-function dirLabel(deg: number): string {
-  return DIRS[Math.round(deg / 30) % 12]!;
-}
 
 function Metric({ label, value }: { label: string; value: string }) {
   return (
@@ -63,7 +59,7 @@ export default function CountryStationDialog({
   if (s.wind != null)
     metrics.push([
       t("map.station.wind"),
-      `${s.wind.toFixed(1)} m/s${s.windDir != null ? ` · ${dirLabel(s.windDir)}` : ""}`,
+      `${s.wind.toFixed(1)} m/s${s.windDir != null ? ` · ${dirLabel(s.windDir)} (${Math.round(s.windDir)}°)` : ""}`,
     ]);
   if (s.gust != null)
     metrics.push([t("map.station.gusts"), `${s.gust.toFixed(1)} m/s (${Math.round(s.gust * 3.6)} km/h)`]);
