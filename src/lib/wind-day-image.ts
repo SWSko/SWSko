@@ -6,7 +6,6 @@ import {
   drawBaseMap,
   drawFooter,
   drawHeader,
-  drawStatCard,
   drawTitle,
   loadImage,
   PALETTE,
@@ -17,15 +16,6 @@ import type { StationDayGust } from "@/lib/wind-day.functions";
 import { beaufortColor, drawBeaufortBar, drawTopCard, drawWarnPill, isMountainStation, stationPlace, STRONG_WIND_KMH } from "@/lib/wind-hour-common";
 
 const W = 1200;
-
-/** Farebná škála podľa nárazu vetra (km/h). */
-function gustColor(kmh: number): string {
-  if (kmh >= 90) return "#ef4444";
-  if (kmh >= 70) return "#fb923c";
-  if (kmh >= 54) return "#fbbf24";
-  if (kmh >= 40) return "#38bdf8";
-  return "#64748b";
-}
 
 function dayLabel(day: string): string {
   return new Intl.DateTimeFormat("sk-SK", {
@@ -64,7 +54,10 @@ function declutter(
   return kept;
 }
 
-/** PNG grafika s maximálnymi nárazmi vetra na staniciach za deň. */
+/**
+ * PNG grafika s maximálnymi nárazmi vetra — rovnaký vzhľad pre hodinový
+ * prehľad aj denné maximá: čísla v Beaufortových farbách, stupnica, TOP 5.
+ */
 export async function renderWindDayImage(
   day: string,
   stations: StationDayGust[],
@@ -79,23 +72,27 @@ export async function renderWindDayImage(
     fetch("/data/sk-districts.geojson").then((r) => r.json() as Promise<FeatureCollection>),
   ]);
 
-  drawHeader(ctx, logo, hour ? "Nárazy vetra za poslednú hodinu" : "Maximálne nárazy vetra");
+  drawHeader(ctx, logo, hour ? "Nárazy vetra za poslednú hodinu" : "Maximálne nárazy vetra dňa");
 
   const sorted = [...stations].sort((a, b) => b.gust - a.gust);
   const top = sorted[0];
+  const topKmh = top ? toKmh(top.gust) : 0;
+  const now = new Date();
   drawTitle(
     ctx,
-    hour ? "Najvyšší náraz za hodinu" : "Denné maximá vetra",
+    hour ? "Najvyšší náraz za hodinu" : "Najvyšší náraz dňa",
     top
-      ? `${hour ? `${timeLabel(new Date(Date.now() - 3600_000).toISOString())}–${timeLabel(new Date().toISOString())}` : dayLabel(day)} · najsilnejší náraz ${toKmh(top.gust)} km/h (${top.name})`
+      ? hour
+        ? `${timeLabel(new Date(now.getTime() - 3600_000).toISOString())}–${timeLabel(now.toISOString())} · najsilnejší náraz ${topKmh} km/h (${top.name})`
+        : `${dayLabel(day)} · najsilnejší náraz ${topKmh} km/h (${top.name})`
       : dayLabel(day),
-    top ? (hour ? beaufortColor : gustColor)(toKmh(top.gust)) : PALETTE.accent,
+    top ? beaufortColor(topKmh) : PALETTE.accent,
   );
 
-  if (hour && top && toKmh(top.gust) >= STRONG_WIND_KMH) {
+  if (top && topKmh >= STRONG_WIND_KMH) {
     ctx.font = "900 46px system-ui, -apple-system, Segoe UI, sans-serif";
     ctx.letterSpacing = "-1px";
-    const tw = ctx.measureText("NAJVYŠŠÍ NÁRAZ ZA HODINU").width;
+    const tw = ctx.measureText(hour ? "NAJVYŠŠÍ NÁRAZ ZA HODINU" : "NAJVYŠŠÍ NÁRAZ DŇA").width;
     ctx.letterSpacing = "0px";
     drawWarnPill(ctx, 70 + tw + 18, 116);
   }
@@ -109,12 +106,12 @@ export async function renderWindDayImage(
       const [px, py] = project(s.lon as number, s.lat as number);
       return { ...s, px, py };
     });
-  const visible = declutter(placed, hour ? 25 : 62);
+  const visible = declutter(placed, 25);
 
   for (const s of visible) {
     const kmh = toKmh(s.gust);
-    const color = hour ? beaufortColor(kmh) : gustColor(kmh);
-    const r = hour ? 12 : 15 + Math.min(12, kmh / 10);
+    const color = beaufortColor(kmh);
+    const r = 12;
 
     ctx.save();
     ctx.shadowColor = color;
@@ -122,7 +119,7 @@ export async function renderWindDayImage(
     ctx.beginPath();
     ctx.arc(s.px, s.py, r, 0, Math.PI * 2);
     ctx.fillStyle = color;
-    ctx.globalAlpha = hour ? 0.55 : 0.3;
+    ctx.globalAlpha = 0.55;
     ctx.fill();
     ctx.globalAlpha = 1;
     ctx.strokeStyle = color;
@@ -131,53 +128,25 @@ export async function renderWindDayImage(
     ctx.restore();
 
     ctx.fillStyle = PALETTE.text;
-    ctx.font = hour ? "800 13px system-ui, -apple-system, Segoe UI, sans-serif" : "800 17px system-ui, -apple-system, Segoe UI, sans-serif";
+    ctx.font = "800 13px system-ui, -apple-system, Segoe UI, sans-serif";
     ctx.textAlign = "center";
     ctx.textBaseline = "middle";
     ctx.fillText(String(kmh), s.px, s.py + 1);
-
-    if (hour) {
-      ctx.textAlign = "left";
-      ctx.textBaseline = "alphabetic";
-      continue;
-    }
-    // názov stanice na tmavom štítku, aby bol dobre čitateľný aj nad mapou
-    ctx.font = "700 14px system-ui, -apple-system, Segoe UI, sans-serif";
-    const label = s.name;
-    const tw = ctx.measureText(label).width;
-    const padX = 7;
-    const bw = tw + padX * 2;
-    const bh = 20;
-    const bx = s.px - bw / 2;
-    const by = s.py + r + 4;
-    ctx.save();
-    ctx.globalAlpha = 0.88;
-    ctx.fillStyle = "#0b1220";
-    ctx.beginPath();
-    ctx.roundRect(bx, by, bw, bh, 6);
-    ctx.fill();
-    ctx.globalAlpha = 1;
-    ctx.strokeStyle = color;
-    ctx.lineWidth = 1.2;
-    ctx.stroke();
-    ctx.restore();
-    ctx.fillStyle = "#e2e8f0";
-    ctx.fillText(label, s.px, by + bh / 2 + 1);
     ctx.textAlign = "left";
     ctx.textBaseline = "alphabetic";
   }
 
-  if (hour) drawBeaufortBar(ctx, 48, mapBox.y + mapBox.h + 14, W - 96);
+  drawBeaufortBar(ctx, 48, mapBox.y + mapBox.h + 14, W - 96);
 
-  let y = mapBox.y + mapBox.h + (hour ? 100 : 42);
+  let y = mapBox.y + mapBox.h + 100;
   ctx.fillStyle = PALETTE.text;
   ctx.font = "700 22px system-ui, -apple-system, Segoe UI, sans-serif";
   ctx.fillText(
-    hour
+    stations.length
       ? `TOP 5 mimo horských staníc · ${stations.length} staníc (na mape ${visible.length})`
-      : stations.length
-      ? `Najsilnejšie nárazy dňa · ${stations.length} staníc (zobrazených ${visible.length})`
-      : "Pre zvolený deň nemáme merania vetra",
+      : hour
+        ? "Za poslednú hodinu nemáme merania vetra"
+        : "Pre zvolený deň nemáme merania vetra",
     48,
     y,
   );
@@ -187,27 +156,13 @@ export async function renderWindDayImage(
   const cardH = 60;
   const gap = 16;
   let cx = 48;
-  const cards = hour ? sorted.filter((s) => !isMountainStation(s.name)).slice(0, 5) : sorted.slice(0, 6);
+  const cards = sorted.filter((s) => !isMountainStation(s.name)).slice(0, 5);
   for (const [i, s] of cards.entries()) {
     if (cx + cardW > W - 48 && i > 0) {
       cx = 48;
       y += cardH + gap;
     }
-    if (hour) {
-      drawTopCard(ctx, cx, y, cardW, cardH, stationPlace(geo, s.name, s.lon, s.lat), `${toKmh(s.gust)} km/h · ${timeLabel(s.time)}`, toKmh(s.gust));
-      cx += cardW + gap;
-      continue;
-    }
-    drawStatCard(
-      ctx,
-      cx,
-      y,
-      cardW,
-      cardH,
-      s.name,
-      `${toKmh(s.gust)} km/h · ${timeLabel(s.time)}`,
-      (hour ? beaufortColor : gustColor)(toKmh(s.gust)),
-    );
+    drawTopCard(ctx, cx, y, cardW, cardH, stationPlace(geo, s.name, s.lon, s.lat), `${toKmh(s.gust)} km/h · ${timeLabel(s.time)}`, toKmh(s.gust));
     cx += cardW + gap;
   }
 
