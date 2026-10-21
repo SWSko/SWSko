@@ -27,22 +27,34 @@ import {
 const hm = (d: Date) =>
   d.toLocaleTimeString("sk-SK", { hour: "2-digit", minute: "2-digit", timeZone: "Europe/Bratislava" });
 
-/** Instagram Story (1080 × 1920): najvyšší náraz každej stanice za poslednú hodinu. */
-export async function renderWindHourStoryImage(stations: StationDayGust[]): Promise<ReportImageResult> {
+const dayLabel = (day: string) =>
+  new Intl.DateTimeFormat("sk-SK", { weekday: "long", day: "numeric", month: "long", year: "numeric" }).format(
+    new Date(`${day}T12:00:00Z`),
+  );
+
+/**
+ * Instagram Story (1080 × 1920) s nárazmi vetra — spoločné vykreslenie
+ * pre hodinový prehľad aj denné maximá, s čo najväčším počtom staníc.
+ */
+async function renderWindStory(
+  header: string,
+  title: string,
+  subtitle: string,
+  stations: StationDayGust[],
+): Promise<ReportImageResult> {
   const { canvas, ctx } = createStoryCanvas();
   await storyBackground(ctx);
   const { logo, geo } = await loadStoryAssets();
-  drawStoryHeader(ctx, logo, "Nárazy vetra za poslednú hodinu");
+  drawStoryHeader(ctx, logo, header);
 
   const sorted = [...stations].sort((a, b) => b.gust - a.gust);
   const top = sorted[0];
   const topKmh = top ? toKmh(top.gust) : 0;
-  const now = new Date();
   const titleY = 220;
   drawStoryTitle(
     ctx,
-    "Najvyšší náraz za hodinu",
-    `${hm(new Date(now.getTime() - 3600_000))}–${hm(now)}${top ? ` · ${topKmh} km/h (${top.name})` : ""}`,
+    title,
+    top ? `${subtitle} · ${topKmh} km/h (${top.name})` : subtitle,
     top ? beaufortColor(topKmh) : PALETTE.accent,
     titleY,
   );
@@ -90,7 +102,7 @@ export async function renderWindHourStoryImage(stations: StationDayGust[]): Prom
 
   ctx.fillStyle = PALETTE.text;
   ctx.font = `700 26px ${FONT}`;
-  ctx.fillText("TOP 5 mimo horských staníc", M, y);
+  ctx.fillText(`TOP 5 mimo horských staníc · ${stations.length} staníc`, M, y);
   y += 22;
   const cardH = 78;
   for (const s of sorted.filter((x) => !isMountainStation(x.name)).slice(0, 5)) {
@@ -101,4 +113,20 @@ export async function renderWindHourStoryImage(stations: StationDayGust[]): Prom
 
   drawStoryFooter(ctx, "Dáta: SHMÚ open data");
   return canvasToResult(canvas);
+}
+
+/** Instagram Story (1080 × 1920): najvyšší náraz každej stanice za poslednú hodinu. */
+export async function renderWindHourStoryImage(stations: StationDayGust[]): Promise<ReportImageResult> {
+  const now = new Date();
+  return renderWindStory(
+    "Nárazy vetra za poslednú hodinu",
+    "Najvyšší náraz za hodinu",
+    `${hm(new Date(now.getTime() - 3600_000))}–${hm(now)}`,
+    stations,
+  );
+}
+
+/** Instagram Story (1080 × 1920): maximálne nárazy vetra za zvolený deň. */
+export async function renderWindDayStoryImage(stations: StationDayGust[], day: string): Promise<ReportImageResult> {
+  return renderWindStory("Maximálne nárazy vetra dňa", "Najvyšší náraz dňa", dayLabel(day), stations);
 }
