@@ -14,6 +14,8 @@ import {
 } from "@/components/ui/dialog";
 import { getStationDayGusts, listWindGustDays } from "@/lib/wind-day.functions";
 import { renderWindDayImage, windDayImageFilename } from "@/lib/wind-day-image";
+import { renderWindDayStoryImage } from "@/lib/wind-hour-story";
+import SocialDownloadButtons from "@/components/SocialDownloadButtons";
 import { toKmh } from "@/lib/wind-constants";
 
 export const Route = createFileRoute("/_authenticated/admin/vietor")({
