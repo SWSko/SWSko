@@ -12,6 +12,7 @@ import {
   type ReportImageResult,
 } from "@/lib/report-image";
 import { toKmh } from "@/lib/wind-constants";
+import { drawDirArrow } from "@/lib/wind-dir";
 import type { StationDayGust } from "@/lib/wind-day.functions";
 import { beaufortColor, drawBeaufortBar, drawTopCard, drawWarnPill, isMountainStation, stationPlace, STRONG_WIND_KMH } from "@/lib/wind-hour-common";
 
@@ -132,6 +133,7 @@ export async function renderWindDayImage(
     ctx.textAlign = "center";
     ctx.textBaseline = "middle";
     ctx.fillText(String(kmh), s.px, s.py + 1);
+    if (s.windDir != null) drawDirArrow(ctx, s.px + 14, s.py - 12, s.windDir, color, 6);
     ctx.textAlign = "left";
     ctx.textBaseline = "alphabetic";
   }

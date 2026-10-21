@@ -13,6 +13,7 @@ import {
   storyBackground,
 } from "@/lib/story-image";
 import { toKmh } from "@/lib/wind-constants";
+import { drawDirArrow } from "@/lib/wind-dir";
 import type { StationDayGust } from "@/lib/wind-day.functions";
 import {
   beaufortColor,
@@ -92,6 +93,7 @@ async function renderWindStory(
     ctx.textAlign = "center";
     ctx.textBaseline = "middle";
     ctx.fillText(String(kmh), px, py + 1);
+    if (s.windDir != null) drawDirArrow(ctx, px + 14, py - 12, s.windDir, color, 6);
     ctx.textAlign = "left";
     ctx.textBaseline = "alphabetic";
   }
