@@ -10,6 +10,8 @@ export type GustReading = {
   lat: number;
   lon: number;
   gust: number;
+  /** smer vetra pri maximálnom náraze [°] */
+  windDir?: number | null;
   measuredAt: string;
 };
 
@@ -51,7 +53,18 @@ async function latestFile(folder: string): Promise<string | null> {
   return files.length ? files[files.length - 1]! : null;
 }
 
-type MinuteRow = { ind_kli?: number; minuta?: string; vie_max_rych?: number | null };
+type MinuteRow = {
+  ind_kli?: number;
+  minuta?: string;
+  vie_max_rych?: number | null;
+  vie_smer_max_rych?: number | null;
+  vie_pr_smer?: number | null;
+};
+
+function rowDir(r: MinuteRow): number | null {
+  const d = r.vie_smer_max_rych ?? r.vie_pr_smer;
+  return typeof d === "number" && Number.isFinite(d) ? d : null;
+}
 
 /**
  * Najsilnejší náraz vetra každej stanice za posledných `minutes` minút —
@@ -67,7 +80,7 @@ export async function fetchGustsWindow(minutes = 10): Promise<GustReading[]> {
   if (!paths.length) return [];
 
   const cutoff = Date.now() - minutes * 60_000;
-  const best = new Map<number, { at: number; iso: string; gust: number }>();
+  const best = new Map<number, { at: number; iso: string; gust: number; dir: number | null }>();
   for (const p of paths.slice(-4)) {
     const res = await shmuFetch(p);
     if (!res) continue;
@@ -85,7 +98,7 @@ export async function fetchGustsWindow(minutes = 10): Promise<GustReading[]> {
       if (!Number.isFinite(at) || at < cutoff) continue;
       const prev = best.get(r.ind_kli);
       if (!prev || prev.gust < r.vie_max_rych) {
-        best.set(r.ind_kli, { at, iso: new Date(at).toISOString(), gust: r.vie_max_rych });
+        best.set(r.ind_kli, { at, iso: new Date(at).toISOString(), gust: r.vie_max_rych, dir: rowDir(r) });
       }
     }
   }
@@ -100,6 +113,7 @@ export async function fetchGustsWindow(minutes = 10): Promise<GustReading[]> {
       lat: station.lat,
       lon: station.lon,
       gust: v.gust,
+      windDir: v.dir,
       measuredAt: v.iso,
     });
   }

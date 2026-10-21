@@ -6,6 +6,7 @@ export type LiveGust = {
   lat: number;
   lon: number;
   gust: number;
+  windDir?: number | null;
   measuredAt: string;
 };
 
