@@ -87,6 +87,8 @@ function AdminWindDay() {
     URL.revokeObjectURL(a.href);
   };
 
+  const renderStory = async () => renderWindDayStoryImage(stations ?? [], day);
+
   const top = [...(stations ?? [])].sort((a, b) => b.gust - a.gust).slice(0, 10);
 
   return (
