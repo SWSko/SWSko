@@ -13,7 +13,9 @@ import {
   DialogTitle,
 } from "@/components/ui/dialog";
 import { getStationDayGusts, listWindGustDays } from "@/lib/wind-day.functions";
-import { renderWindDayImage, windDayImageFilename } from "@/lib/wind-day-image";
+import { renderWindDayImage } from "@/lib/wind-day-image";
+import { renderWindDayStoryImage } from "@/lib/wind-hour-story";
+import SocialDownloadButtons from "@/components/SocialDownloadButtons";
 import { toKmh } from "@/lib/wind-constants";
 
 export const Route = createFileRoute("/_authenticated/admin/vietor")({
@@ -76,14 +78,7 @@ function AdminWindDay() {
     }
   };
 
-  const download = () => {
-    if (!preview) return;
-    const a = document.createElement("a");
-    a.href = URL.createObjectURL(preview.blob);
-    a.download = windDayImageFilename(day);
-    a.click();
-    URL.revokeObjectURL(a.href);
-  };
+  const renderStory = async () => renderWindDayStoryImage(stations ?? [], day);
 
   const top = [...(stations ?? [])].sort((a, b) => b.gust - a.gust).slice(0, 10);
 
@@ -146,10 +141,11 @@ function AdminWindDay() {
       <Dialog open={open} onOpenChange={setOpen}>
         <DialogContent className="max-w-2xl">
           <DialogHeader>
-            <DialogTitle>Maximálne nárazy vetra</DialogTitle>
+            <DialogTitle>Maximálne nárazy vetra dňa</DialogTitle>
             <DialogDescription>
-              Náhľad grafiky (1200 × 1200). V husto pokrytých oblastiach zobrazujeme len najsilnejšie
-              nárazy, aby ostala mapa čitateľná.
+              Najvyšší náraz každej stanice za zvolený deň v km/h. V husto pokrytých oblastiach
+              zobrazujeme len najsilnejšie nárazy, aby ostala mapa čitateľná. Stiahnuť môžete pre
+              Facebook (1200 × 1200) alebo Instagram Story (1080 × 1920).
             </DialogDescription>
           </DialogHeader>
           {preview ? (
@@ -159,13 +155,15 @@ function AdminWindDay() {
               className="w-full rounded-lg border border-border"
             />
           ) : null}
-          <div className="flex justify-end gap-2">
+          <div className="flex flex-wrap justify-end gap-2">
             <Button variant="ghost" onClick={() => setOpen(false)}>
               Zavrieť
             </Button>
-            <Button onClick={download} disabled={!preview}>
-              Stiahnuť PNG
-            </Button>
+            <SocialDownloadButtons
+              preview={preview}
+              filename={`sws-vietor-maxima-${day.replaceAll("-", "")}.png`}
+              renderStory={renderStory}
+            />
           </div>
         </DialogContent>
       </Dialog>
