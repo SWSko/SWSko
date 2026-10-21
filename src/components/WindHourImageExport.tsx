@@ -8,7 +8,7 @@ import {
   DialogDescription,
   DialogHeader,
   DialogTitle,
-10: } from "@/components/ui/dialog";
+} from "@/components/ui/dialog";
 import { ImageDown, Loader2 } from "lucide-react";
 import { toast } from "sonner";
 import { getStationDayGusts, getStationHourGusts, listWindGustDays } from "@/lib/wind-day.functions";
