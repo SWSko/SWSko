@@ -13,6 +13,7 @@ import { WIND_LEVELS, WIND_LEVEL_COLOR, toKmh, windLevel } from "@/lib/wind-cons
 import WindImageExport from "@/components/WindImageExport";
 import { useIsMobile } from "@/hooks/use-mobile";
 import { useT } from "@/i18n";
+import { dirArrowHtml, dirLabel } from "@/lib/wind-dir";
 
 function FitToBounds({ data }: { data: FeatureCollection }) {
   const map = useMap();
@@ -165,9 +166,9 @@ export default function WindMap() {
                   position={[g.lat, g.lon]}
                   icon={L.divIcon({
                     className: "sws-temp-label",
-                    html: `<span style="color:${color};font-weight:${strong ? 800 : 600}">${toKmh(g.gust)}</span>`,
-                    iconSize: [isMobile ? 32 : 38, 20],
-                    iconAnchor: [isMobile ? 16 : 19, 10],
+                    html: `<span style="color:${color};font-weight:${strong ? 800 : 600};white-space:nowrap">${toKmh(g.gust)}${dirArrowHtml(g.windDir, color, isMobile ? 10 : 12)}</span>`,
+                    iconSize: [isMobile ? 40 : 48, 20],
+                    iconAnchor: [isMobile ? 20 : 24, 10],
                   })}
                 >
                   <Popup className="sws-temp-popup">
@@ -176,7 +177,10 @@ export default function WindMap() {
                       <span className="text-lg font-extrabold" style={{ color }}>
                         {toKmh(g.gust)} km/h
                       </span>
-                      <span className="mt-0.5 block text-xs">{formatTime(g.measuredAt)}</span>
+                      <span className="mt-0.5 block text-xs">
+                        {g.windDir != null ? `${dirLabel(g.windDir)} (${Math.round(g.windDir)}°) · ` : ""}
+                        {formatTime(g.measuredAt)}
+                      </span>
                     </div>
                   </Popup>
                 </Marker>
@@ -227,7 +231,10 @@ export default function WindMap() {
               >
                 <span className="min-w-0 truncate">
                   {g.name}
-                  <span className="text-muted-foreground"> · {formatTime(g.measuredAt)}</span>
+                  <span className="text-muted-foreground">
+                    {" "}· {g.windDir != null ? `${dirLabel(g.windDir)} · ` : ""}
+                    {formatTime(g.measuredAt)}
+                  </span>
                 </span>
                 <span
                   className="shrink-0 font-mono font-semibold"
