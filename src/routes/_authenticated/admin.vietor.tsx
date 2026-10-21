@@ -13,7 +13,7 @@ import {
   DialogTitle,
 } from "@/components/ui/dialog";
 import { getStationDayGusts, listWindGustDays } from "@/lib/wind-day.functions";
-import { renderWindDayImage, windDayImageFilename } from "@/lib/wind-day-image";
+import { renderWindDayImage } from "@/lib/wind-day-image";
 import { renderWindDayStoryImage } from "@/lib/wind-hour-story";
 import SocialDownloadButtons from "@/components/SocialDownloadButtons";
 import { toKmh } from "@/lib/wind-constants";
@@ -76,15 +76,6 @@ function AdminWindDay() {
     } finally {
       setBusy(false);
     }
-  };
-
-  const download = () => {
-    if (!preview) return;
-    const a = document.createElement("a");
-    a.href = URL.createObjectURL(preview.blob);
-    a.download = windDayImageFilename(day);
-    a.click();
-    URL.revokeObjectURL(a.href);
   };
 
   const renderStory = async () => renderWindDayStoryImage(stations ?? [], day);
