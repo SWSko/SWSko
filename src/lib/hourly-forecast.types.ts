@@ -8,6 +8,7 @@ export type HourPoint = {
   precip: number | null;
   wind: number | null;
   gust: number | null;
+  windDir?: number | null;
   humidity: number | null;
   cloud: number | null;
   code: number | null;
@@ -23,6 +24,7 @@ export type CurrentConditions = {
   uvIndex: number | null;
   wind: number | null;
   gust: number | null;
+  windDir?: number | null;
   precip: number | null;
   cloud: number | null;
   code: number | null;

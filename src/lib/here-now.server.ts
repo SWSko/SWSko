@@ -19,6 +19,7 @@ export type HereNowStation = {
   temp: number | null;
   wind: number | null;
   gust: number | null;
+  windDir: number | null;
   obsTime: string;
 };
 
@@ -119,6 +120,7 @@ export async function buildHereNow(
     temp: r.temp,
     wind: r.wind ?? null,
     gust: r.gust ?? null,
+    windDir: r.windDir ?? null,
     obsTime: r.obsTime,
   }));
 

@@ -1,3 +1,4 @@
+import { dirLabel } from "@/lib/wind-dir";
 import { useCallback, useState } from "react";
 import { useServerFn } from "@tanstack/react-start";
 import { Crosshair, Loader2, MapPin, RefreshCw, Thermometer, Wind } from "lucide-react";
@@ -144,6 +145,7 @@ function Result({ data }: { data: HereNowData }) {
                   </span>
                   <span>
                     {s.wind != null ? `${toKmh(s.wind)} km/h` : "—"}
+                    {s.windDir != null ? ` ${dirLabel(s.windDir)}` : ""}
                     {s.gust != null ? t("home.hereNow.gusts", { gust: toKmh(s.gust) }) : ""}
                   </span>
                 </li>

@@ -1,5 +1,5 @@
 import { useEffect, useMemo, useState } from "react";
-import { MapContainer, GeoJSON, CircleMarker, Tooltip, useMap } from "react-leaflet";
+import { MapContainer, GeoJSON, Marker, Popup, useMap, useMapEvent } from "react-leaflet";
 import L from "leaflet";
 import "leaflet/dist/leaflet.css";
 import { useQuery } from "@tanstack/react-query";
@@ -8,6 +8,7 @@ import type { FeatureCollection } from "geojson";
 import { Wind } from "lucide-react";
 import { DISTRICT_BASE_STYLE } from "@/lib/geo-utils";
 import { WIND_LEVELS, WIND_LEVEL_COLOR, toKmh, windLevel } from "@/lib/wind-constants";
+import { dirArrowHtml, dirLabel } from "@/lib/wind-dir";
 import { useIsMobile } from "@/hooks/use-mobile";
 import { getCzStations } from "@/lib/cz-stations.functions";
 import { getAtStations } from "@/lib/at-stations.functions";
@@ -26,11 +27,9 @@ function FitToBounds({ data }: { data: FeatureCollection }) {
   return null;
 }
 
-/** Rovnaký výpočet veľkosti bodu ako na slovenskej mape vetra. */
-function radiusFor(gustMs: number, isMobile: boolean): number {
-  const base = isMobile ? 3 : 6;
-  const max = isMobile ? 7 : 13;
-  return base + Math.min(max, (gustMs - WIND_LEVELS.report + 2) * 0.55);
+function ZoomListener({ onZoom }: { onZoom: (z: number) => void }) {
+  useMapEvent("zoomend", (e) => onZoom(Math.floor(e.target.getZoom())));
+  return null;
 }
 
 function formatTime(iso: string): string {
@@ -39,22 +38,56 @@ function formatTime(iso: string): string {
   return d.toLocaleTimeString("sk-SK", { hour: "2-digit", minute: "2-digit" });
 }
 
-type Row = {
+function labelColor(gustMs: number): string {
+  const level = windLevel(gustMs);
+  return level === "none" ? "var(--foreground)" : WIND_LEVEL_COLOR[level];
+}
+
+type Point = {
   id: string;
   name: string;
-  lat?: number;
-  lon?: number;
-  gust?: number | null;
+  lat: number;
+  lon: number;
+  gust: number;
+  windDir: number | null;
   obsTime: string;
 };
 
+/** Pokrytie celého územia: silné nárazy vždy, zvyšok podľa vzdialenosti. */
+function thin(list: Point[], limit: number): Point[] {
+  if (list.length <= limit) return list;
+  const d2 = (a: Point, b: Point) => {
+    const dx = (a.lon - b.lon) * 0.67;
+    const dy = a.lat - b.lat;
+    return dx * dx + dy * dy;
+  };
+  const must = list.filter((g) => windLevel(g.gust) !== "none");
+  const rest = list.filter((g) => windLevel(g.gust) === "none").sort((a, b) => a.lon - b.lon);
+  const picked: Point[] = must.length ? [...must] : [rest.shift()!];
+  while (picked.length < limit && rest.length) {
+    let bi = 0;
+    let bd = -1;
+    rest.forEach((c, i) => {
+      let n = Infinity;
+      for (const p of picked) n = Math.min(n, d2(c, p));
+      if (n > bd) {
+        bd = n;
+        bi = i;
+      }
+    });
+    picked.push(rest.splice(bi, 1)[0]!);
+  }
+  return picked;
+}
+
 /**
- * Mapa nárazov vetra pre Česko/Rakúsko — rovnaké prahy, farby aj vzhľad
- * ako slovenská mapa vetra (zobrazujú sa len nárazy nad prahom hlásenia).
+ * Mapa nárazov vetra pre CZ/AT/PL/HU — rovnaký vzhľad ako slovenská mapa:
+ * číslo nárazu pri každej stanici, zvýraznenie silných nárazov a šípka smeru.
  */
 export default function CountryWindMap({ country }: { country: Exclude<CountryCode, "SK"> }) {
   const t = useT();
   const [geo, setGeo] = useState<FeatureCollection | null>(null);
+  const [zoom, setZoom] = useState(6);
   const isMobile = useIsMobile();
   const fetchCz = useServerFn(getCzStations);
   const fetchAt = useServerFn(getAtStations);
@@ -77,33 +110,46 @@ export default function CountryWindMap({ country }: { country: Exclude<CountryCo
   const { data } = useQuery({
     queryKey: ["wind-stations", country],
     queryFn: () =>
-      country === "CZ"
-        ? fetchCz()
-        : country === "AT"
-          ? fetchAt()
-          : country === "PL"
-            ? fetchPl()
-            : fetchHu(),
-    refetchInterval: 15 * 60_000,
-    staleTime: 10 * 60_000,
+      country === "CZ" ? fetchCz() : country === "AT" ? fetchAt() : country === "PL" ? fetchPl() : fetchHu(),
+    refetchInterval: 10 * 60_000,
+    staleTime: 5 * 60_000,
     refetchOnWindowFocus: false,
   });
 
-  const gusts = useMemo(() => {
-    const list = (data?.stations ?? []) as Row[];
+  const points = useMemo<Point[]>(() => {
+    const list = (data?.stations ?? []) as Array<{
+      id: string;
+      name: string;
+      lat?: number;
+      lon?: number;
+      gust?: number | null;
+      windDir?: number | null;
+      obsTime: string;
+    }>;
     return list
-      .filter(
-        (s) =>
-          s.lat != null &&
-          s.lon != null &&
-          s.gust != null &&
-          windLevel(s.gust as number) !== "none",
-      )
-      .sort((a, b) => (b.gust ?? 0) - (a.gust ?? 0));
+      .filter((s) => s.lat != null && s.lon != null && typeof s.gust === "number" && Number.isFinite(s.gust))
+      .map((s) => ({
+        id: s.id,
+        name: s.name,
+        lat: s.lat as number,
+        lon: s.lon as number,
+        gust: s.gust as number,
+        windDir: s.windDir ?? null,
+        obsTime: s.obsTime,
+      }))
+      .sort((a, b) => b.gust - a.gust);
   }, [data]);
 
-  const strongest = gusts[0];
-  const top = gusts.slice(0, 10);
+  const top = points.slice(0, 10);
+  const strongest = top[0];
+
+  const shown = useMemo(() => {
+    const base = country === "PL" ? 1 : 0; // Poľsko je väčšie, mapa je viac oddialená
+    const z = Math.floor(zoom) + base;
+    const limit = z <= 6 ? 25 : z === 7 ? 40 : z === 8 ? 70 : z === 9 ? 120 : Infinity;
+    if (!Number.isFinite(limit)) return points;
+    return thin(points, limit);
+  }, [points, zoom, country]);
 
   return (
     <div className="space-y-4">
@@ -112,44 +158,59 @@ export default function CountryWindMap({ country }: { country: Exclude<CountryCo
           <span className="inline-flex items-center gap-1.5 rounded-lg border border-border/70 bg-card/60 px-3 py-1.5 font-medium text-foreground">
             <Wind className="h-3.5 w-3.5 text-primary" />
             {strongest
-              ? t("map.wind.strongestGust", { speed: toKmh(strongest.gust as number), name: strongest.name, time: formatTime(strongest.obsTime) })
+              ? t("map.wind.strongestGust", {
+                  speed: toKmh(strongest.gust),
+                  name: strongest.name,
+                  time: formatTime(strongest.obsTime),
+                })
               : t("map.wind.noneNotable")}
           </span>
         </div>
         <div className="relative aspect-[2/1] w-full overflow-hidden rounded-xl border border-border bg-map-surface">
           {geo ? (
             <MapContainer
-              zoomControl={false}
+              center={[49, 17]}
+              zoom={6}
+              zoomControl
               attributionControl={false}
-              dragging={false}
-              scrollWheelZoom={false}
-              doubleClickZoom={false}
-              touchZoom={false}
-              boxZoom={false}
-              keyboard={false}
+              dragging
+              scrollWheelZoom
+              doubleClickZoom
+              touchZoom
+              maxZoom={12}
               zoomSnap={0.1}
               style={{ height: "100%", width: "100%", background: "var(--map-surface)" }}
             >
               <FitToBounds data={geo} />
+              <ZoomListener onZoom={setZoom} />
               <GeoJSON data={geo} style={() => ({ ...DISTRICT_BASE_STYLE })} />
-              {gusts.map((s) => {
-                const gust = s.gust as number;
-                const level = windLevel(gust);
-                if (level === "none") return null;
-                const color = WIND_LEVEL_COLOR[level];
+              {shown.map((s) => {
+                const color = labelColor(s.gust);
+                const strong = windLevel(s.gust) !== "none";
                 return (
-                  <CircleMarker
+                  <Marker
                     key={s.id}
-                    center={[s.lat as number, s.lon as number]}
-                    radius={radiusFor(gust, !!isMobile)}
-                    pathOptions={{ color, weight: 2, fillColor: color, fillOpacity: 0.35 }}
+                    position={[s.lat, s.lon]}
+                    icon={L.divIcon({
+                      className: "sws-temp-label",
+                      html: `<span style="color:${color};font-weight:${strong ? 800 : 600};white-space:nowrap">${toKmh(s.gust)}${dirArrowHtml(s.windDir, color, isMobile ? 10 : 12)}</span>`,
+                      iconSize: [isMobile ? 40 : 48, 20],
+                      iconAnchor: [isMobile ? 20 : 24, 10],
+                    })}
                   >
-                    <Tooltip direction="top">
-                      <span className="text-xs font-medium">
-                        {s.name}: {toKmh(gust)} km/h · {formatTime(s.obsTime)}
-                      </span>
-                    </Tooltip>
-                  </CircleMarker>
+                    <Popup className="sws-temp-popup">
+                      <div className="text-center">
+                        <strong className="block text-sm">{s.name}</strong>
+                        <span className="text-lg font-extrabold" style={{ color }}>
+                          {toKmh(s.gust)} km/h
+                        </span>
+                        <span className="mt-0.5 block text-xs">
+                          {s.windDir != null ? `${dirLabel(s.windDir)} (${Math.round(s.windDir)}°) · ` : ""}
+                          {formatTime(s.obsTime)}
+                        </span>
+                      </div>
+                    </Popup>
+                  </Marker>
                 );
               })}
             </MapContainer>
@@ -162,10 +223,7 @@ export default function CountryWindMap({ country }: { country: Exclude<CountryCo
       <div className="flex flex-wrap items-center gap-4 text-xs text-muted-foreground">
         {(["report", "warning", "danger"] as const).map((lvl) => (
           <span key={lvl} className="flex items-center gap-1.5">
-            <span
-              className="h-2.5 w-2.5 rounded-full"
-              style={{ background: WIND_LEVEL_COLOR[lvl] }}
-            />
+            <span className="h-2.5 w-2.5 rounded-full" style={{ background: WIND_LEVEL_COLOR[lvl] }} />
             {t("map.wind.above", { speed: toKmh(WIND_LEVELS[lvl]) })}
           </span>
         ))}
@@ -179,30 +237,25 @@ export default function CountryWindMap({ country }: { country: Exclude<CountryCo
           </h2>
         </div>
         {top.length === 0 ? (
-          <p className="text-sm text-muted-foreground">
-            {t("map.wind.noneMeasured")}
-          </p>
+          <p className="text-sm text-muted-foreground">{t("map.wind.noneMeasured")}</p>
         ) : (
           <ul className="divide-y divide-border/60">
             {top.map((s) => {
-              const gust = s.gust as number;
-              const lvl = windLevel(gust);
+              const lvl = windLevel(s.gust);
               return (
                 <li key={s.id} className="flex items-center justify-between gap-3 py-2 text-sm">
                   <span className="min-w-0 truncate">
                     {s.name}
-                    <span className="text-muted-foreground"> · {formatTime(s.obsTime)}</span>
+                    <span className="text-muted-foreground">
+                      {" "}· {s.windDir != null ? `${dirLabel(s.windDir)} · ` : ""}
+                      {formatTime(s.obsTime)}
+                    </span>
                   </span>
                   <span
                     className="shrink-0 font-mono font-semibold"
-                    style={{
-                      color:
-                        WIND_LEVEL_COLOR[
-                          lvl === "none" ? "report" : (lvl as "report" | "warning" | "danger")
-                        ],
-                    }}
+                    style={{ color: WIND_LEVEL_COLOR[lvl === "none" ? "report" : lvl] }}
                   >
-                    {toKmh(gust)} km/h
+                    {toKmh(s.gust)} km/h
                   </span>
                 </li>
               );

@@ -8,6 +8,7 @@ const HOURLY_VARS = [
   "precipitation",
   "wind_speed_10m",
   "wind_gusts_10m",
+  "wind_direction_10m",
   "relative_humidity_2m",
   "cloud_cover",
   "weather_code",
@@ -22,6 +23,7 @@ const CURRENT_VARS = [
   "pressure_msl",
   "wind_speed_10m",
   "wind_gusts_10m",
+  "wind_direction_10m",
   "precipitation",
   "cloud_cover",
   "weather_code",
@@ -58,6 +60,7 @@ export async function fetchHourlyForecast(center: DistrictCenter): Promise<Hourl
   const precip = col("precipitation");
   const wind = col("wind_speed_10m");
   const gust = col("wind_gusts_10m");
+  const windDir = col("wind_direction_10m");
   const humidity = col("relative_humidity_2m");
   const cloud = col("cloud_cover");
   const code = col("weather_code");
@@ -72,6 +75,7 @@ export async function fetchHourlyForecast(center: DistrictCenter): Promise<Hourl
     precip: num(precip[i]),
     wind: num(wind[i]),
     gust: num(gust[i]),
+    windDir: num(windDir[i]),
     humidity: num(humidity[i]),
     cloud: num(cloud[i]),
     code: num(code[i]),
@@ -97,6 +101,7 @@ export async function fetchHourlyForecast(center: DistrictCenter): Promise<Hourl
       uvIndex: num(uvList[0]),
       wind: num(current["wind_speed_10m"]),
       gust: num(current["wind_gusts_10m"]),
+      windDir: num(current["wind_direction_10m"]),
       precip: num(current["precipitation"]),
       cloud: num(current["cloud_cover"]),
       code: num(current["weather_code"]),

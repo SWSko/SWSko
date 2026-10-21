@@ -1,3 +1,4 @@
+import { dirLabel } from "@/lib/wind-dir";
 import { useMemo } from "react";
 import { useServerFn } from "@tanstack/react-start";
 import { useQuery } from "@tanstack/react-query";
@@ -105,7 +106,7 @@ export default function HourlyForecast({
     {
       icon: Wind,
       label: "Vietor",
-      value: fmt(c.wind, "km/h"),
+      value: `${fmt(c.wind, "km/h")}${c.windDir != null ? ` ${dirLabel(c.windDir)}` : ""}`,
       hint: `nárazy ${fmt(c.gust, "km/h")}`,
     },
   ];

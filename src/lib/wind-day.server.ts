@@ -9,9 +9,16 @@ export type StationDayGust = {
   lon: number | null;
   gust: number;
   time: string;
+  /** smer vetra pri maximálnom náraze [°] */
+  windDir?: number | null;
 };
 
 const TZ = "Europe/Bratislava";
+
+function dirOf(r: { vie_smer_max_rych?: number | null; vie_pr_smer?: number | null }): number | null {
+  const d = r.vie_smer_max_rych ?? r.vie_pr_smer;
+  return typeof d === "number" && Number.isFinite(d) ? d : null;
+}
 const SHMU_HOSTS = ["http://opendata.shmu.sk", "https://opendata.shmu.sk"];
 const SHMU_DIR = "/meteorology/climate/now/data";
 
@@ -41,7 +48,7 @@ async function listMinuteFiles(folder: string): Promise<string[]> {
  * Denné maximá nárazov priamo zo SHMÚ 1-minútových meraní.
  * Snímky v histórii staníc sú len 10-minútové, preto skutočné špičky často unikli.
  */
-async function fetchShmuDayGusts(day: string): Promise<Map<number, { gust: number; time: string }>> {
+async function fetchShmuDayGusts(day: string): Promise<Map<number, { gust: number; time: string; dir?: number | null }>> {
   // SHMÚ archivuje priečinky podľa SEČ, lokálny deň (SELČ) preto presahuje do
   // susedných priečinkov — načítame predchádzajúci aj nasledujúci deň a merania
   // prefiltrujeme podľa skutočného lokálneho dňa.
@@ -64,13 +71,13 @@ async function fetchShmuDayGusts(day: string): Promise<Map<number, { gust: numbe
       const t = Date.parse(`${m[1]}T${m[2]}:${m[3]}:00+01:00`);
       return Number.isFinite(t) && t >= fromMs && t <= toMs;
     });
-  const best = new Map<number, { gust: number; time: string }>();
+  const best = new Map<number, { gust: number; time: string; dir?: number | null }>();
   const nowMs = Date.now();
   const isToday = day === localDayKey(new Date(nowMs));
   if (!files.length) return best;
 
   const consume = (payload: {
-    data?: Array<{ ind_kli?: number; minuta?: string; vie_max_rych?: number | null }>;
+    data?: Array<{ ind_kli?: number; minuta?: string; vie_max_rych?: number | null; vie_smer_max_rych?: number | null; vie_pr_smer?: number | null }>;
   }) => {
     for (const r of payload.data ?? []) {
       const gust = r.vie_max_rych;
@@ -84,7 +91,7 @@ async function fetchShmuDayGusts(day: string): Promise<Map<number, { gust: numbe
       // Priečinok môže vopred obsahovať súhrnné hodnoty s časom, ktorý dnes
       // ešte nenastal. Do priebežných denných maxím patria iba minulé merania.
       if (isToday && at.getTime() > nowMs) continue;
-      best.set(r.ind_kli, { gust, time: at.toISOString() });
+      best.set(r.ind_kli, { gust, time: at.toISOString(), dir: dirOf(r) });
     }
   };
 
@@ -187,13 +194,14 @@ export async function fetchStationDayGusts(day: string): Promise<StationDayGust[
       lon: station?.lon ?? null,
       gust: v.gust,
       time: v.time,
+      windDir: v.dir ?? null,
     });
   }
 
   for (let page = 0; page < 40; page += 1) {
     const { data, error } = await supabase
       .from("station_history")
-      .select("station_id, station_name, gust, measured_at")
+      .select("station_id, station_name, gust, wind_dir, measured_at")
       .not("gust", "is", null)
       .gte("measured_at", from)
       .lt("measured_at", to)
@@ -218,6 +226,7 @@ export async function fetchStationDayGusts(day: string): Promise<StationDayGust[
         lon: station?.lon ?? null,
         gust,
         time: r.measured_at,
+        windDir: r.wind_dir == null ? null : Number(r.wind_dir),
       });
     }
     if (rows.length < 1000) break;
@@ -242,7 +251,7 @@ export async function fetchStationRecentGusts(minutes = 60): Promise<StationDayG
       const t = Date.parse(`${m[1]}T${m[2]}:${m[3]}:00+01:00`);
       return Number.isFinite(t) && t >= fromMs - 10 * 60_000 && t <= nowMs + 5 * 60_000;
     });
-  const best = new Map<number, { gust: number; time: string }>();
+  const best = new Map<number, { gust: number; time: string; dir?: number | null }>();
   let idx = 0;
   const queue = files.slice(-70);
   const worker = async () => {
@@ -253,7 +262,7 @@ export async function fetchStationRecentGusts(minutes = 60): Promise<StationDayG
       if (!res) continue;
       try {
         const payload = (await res.json()) as {
-          data?: Array<{ ind_kli?: number; minuta?: string; vie_max_rych?: number | null }>;
+          data?: Array<{ ind_kli?: number; minuta?: string; vie_max_rych?: number | null; vie_smer_max_rych?: number | null; vie_pr_smer?: number | null }>;
         };
         for (const r of payload.data ?? []) {
           const gust = r.vie_max_rych;
@@ -263,7 +272,7 @@ export async function fetchStationRecentGusts(minutes = 60): Promise<StationDayG
           if (!Number.isFinite(at) || at < fromMs || at > nowMs) continue;
           const prev = best.get(r.ind_kli);
           if (prev && prev.gust >= gust) continue;
-          best.set(r.ind_kli, { gust, time: new Date(at).toISOString() });
+          best.set(r.ind_kli, { gust, time: new Date(at).toISOString(), dir: dirOf(r) });
         }
       } catch {
         /* poškodený súbor preskočíme */
@@ -277,7 +286,7 @@ export async function fetchStationRecentGusts(minutes = 60): Promise<StationDayG
     const supabase = createServerSupabaseClient();
     const { data } = await supabase
       .from("station_history")
-      .select("station_id, gust, measured_at")
+      .select("station_id, gust, wind_dir, measured_at")
       .not("gust", "is", null)
       .gte("measured_at", new Date(fromMs - 10 * 60_000).toISOString())
       .limit(2000);
@@ -287,7 +296,7 @@ export async function fetchStationRecentGusts(minutes = 60): Promise<StationDayG
       if (!ind || !Number.isFinite(gust) || gust <= 0) continue;
       const prev = best.get(ind);
       if (prev && prev.gust >= gust) continue;
-      best.set(ind, { gust, time: r.measured_at });
+      best.set(ind, { gust, time: r.measured_at, dir: r.wind_dir == null ? null : Number(r.wind_dir) });
     }
   }
   return [...best.entries()]
@@ -300,6 +309,7 @@ export async function fetchStationRecentGusts(minutes = 60): Promise<StationDayG
         lon: station?.lon ?? null,
         gust: v.gust,
         time: v.time,
+        windDir: v.dir ?? null,
       };
     })
     .sort((x, y) => y.gust - x.gust);
