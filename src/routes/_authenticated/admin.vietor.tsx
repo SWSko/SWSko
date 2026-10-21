@@ -141,10 +141,11 @@ function AdminWindDay() {
       <Dialog open={open} onOpenChange={setOpen}>
         <DialogContent className="max-w-2xl">
           <DialogHeader>
-            <DialogTitle>Maximálne nárazy vetra</DialogTitle>
+            <DialogTitle>Maximálne nárazy vetra dňa</DialogTitle>
             <DialogDescription>
-              Náhľad grafiky (1200 × 1200). V husto pokrytých oblastiach zobrazujeme len najsilnejšie
-              nárazy, aby ostala mapa čitateľná.
+              Najvyšší náraz každej stanice za zvolený deň v km/h. V husto pokrytých oblastiach
+              zobrazujeme len najsilnejšie nárazy, aby ostala mapa čitateľná. Stiahnuť môžete pre
+              Facebook (1200 × 1200) alebo Instagram Story (1080 × 1920).
             </DialogDescription>
           </DialogHeader>
           {preview ? (
@@ -154,13 +155,15 @@ function AdminWindDay() {
               className="w-full rounded-lg border border-border"
             />
           ) : null}
-          <div className="flex justify-end gap-2">
+          <div className="flex flex-wrap justify-end gap-2">
             <Button variant="ghost" onClick={() => setOpen(false)}>
               Zavrieť
             </Button>
-            <Button onClick={download} disabled={!preview}>
-              Stiahnuť PNG
-            </Button>
+            <SocialDownloadButtons
+              preview={preview}
+              filename={`sws-vietor-maxima-${day.replaceAll("-", "")}.png`}
+              renderStory={renderStory}
+            />
           </div>
         </DialogContent>
       </Dialog>
