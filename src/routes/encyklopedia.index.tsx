@@ -1,4 +1,5 @@
 import { createFileRoute, Link } from "@tanstack/react-router";
+import { stripImageMarkers } from "@/lib/inline-images";
 import { useT } from "@/i18n";
 import { EmptyState } from "@/components/DataState";
 import { listEncyclopediaEntries, type EncyclopediaListItem } from "@/lib/encyclopedia.functions";
@@ -82,7 +83,7 @@ function EncyclopediaPage() {
                 </CardHeader>
                 <CardContent>
                   <p className="line-clamp-3 text-sm text-muted-foreground">
-                    {entry.content.substring(0, 160).replace(/\n/g, " ")}
+                    {stripImageMarkers(entry.content).substring(0, 160).replace(/\n/g, " ")}
                     {entry.content.length > 160 ? "…" : ""}
                   </p>
                 </CardContent>

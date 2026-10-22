@@ -7,6 +7,7 @@ import {
 } from "@/lib/encyclopedia.functions";
 import { slugify } from "@/lib/supabase-helpers";
 import { ImageUpload } from "@/components/ImageUpload";
+import { ContentEditor } from "@/components/ContentEditor";
 import { CategoryPicker } from "@/components/CategoryPicker";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -164,10 +165,9 @@ function AdminEncyclopediaEditPage() {
                 </div>
                 <div className="space-y-2">
                   <Label htmlFor="content">Obsah</Label>
-                  <Textarea
-                    id="content"
+                  <ContentEditor
                     value={form.content}
-                    onChange={(e) => setForm({ ...form, content: e.target.value })}
+                    onChange={(v) => setForm((f) => ({ ...f, content: v }))}
                     required
                     className="bg-background"
                     rows={12}

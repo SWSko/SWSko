@@ -1,4 +1,6 @@
 import { createFileRoute, Link, notFound, useLocation } from "@tanstack/react-router";
+import { RichContent } from "@/components/RichContent";
+import { stripImageMarkers } from "@/lib/inline-images";
 import { useT } from "@/i18n";
 import { getArticleBySlug } from "@/lib/articles.functions";
 import { CalendarIcon, ArrowLeftIcon } from "lucide-react";
@@ -24,7 +26,7 @@ export const Route = createFileRoute("/aktuality/$slug")({
       };
     }
     const title = `${article.title} | Severe Weather Slovakia`;
-    const description = (article.perex ?? article.content ?? "")
+    const description = stripImageMarkers(article.perex ?? article.content ?? "")
       .replace(/<[^>]*>/g, "")
       .slice(0, 155);
     const image =
@@ -139,11 +141,7 @@ function ArticleDetailPage() {
         )}
 
         <div className="prose prose-invert prose-lg max-w-none text-foreground">
-          {article.content.split("\n\n").map((paragraph, index) => (
-            <p key={index} className="mb-4 text-muted-foreground">
-              {paragraph}
-            </p>
-          ))}
+          <RichContent content={article.content} />
         </div>
 
         {article.images && article.images.length > 0 && (

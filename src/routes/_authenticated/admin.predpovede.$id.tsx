@@ -8,6 +8,7 @@ import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Textarea } from "@/components/ui/textarea";
+import { ContentEditor } from "@/components/ContentEditor";
 import { Switch } from "@/components/ui/switch";
 import { Loader2Icon, SaveIcon, SparklesIcon, UploadIcon, XIcon } from "lucide-react";
 import { generateRegionalForecast } from "@/lib/regional-forecast.functions";
@@ -219,10 +220,9 @@ function EditForecastPage() {
                 {generating ? "Generujem… (cca 30–60 s)" : "Vygenerovať návrh po oblastiach"}
               </Button>
             </div>
-            <Textarea
-              id="content"
+            <ContentEditor
               value={content}
-              onChange={(e) => setContent(e.target.value)}
+              onChange={setContent}
               rows={generatedAt ? 28 : 12}
               required
             />

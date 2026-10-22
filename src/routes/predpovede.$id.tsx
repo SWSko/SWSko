@@ -1,4 +1,6 @@
 import { createFileRoute, Link, notFound, useLocation } from "@tanstack/react-router";
+import { RichContent } from "@/components/RichContent";
+import { stripImageMarkers } from "@/lib/inline-images";
 import { getPublicForecastById } from "@/lib/forecasts.functions";
 import { ArrowLeftIcon } from "lucide-react";
 import { useT } from "@/i18n";
@@ -25,7 +27,7 @@ export const Route = createFileRoute("/predpovede/$id")({
       };
     }
     const heading = f.title?.trim() || "Predpoveď počasia";
-    const description = (f.content ?? "").replace(/<[^>]*>/g, "").slice(0, 155) ||
+    const description = stripImageMarkers(f.content ?? "").replace(/<[^>]*>/g, "").slice(0, 155) ||
       "Aktuálna predpoveď počasia pre Slovensko.";
     const image =
       typeof f.image_url === "string" && f.image_url.startsWith("http") ? f.image_url : null;
@@ -124,8 +126,8 @@ function ForecastDetailPage() {
           </div>
         )}
 
-        <div className="whitespace-pre-wrap text-base leading-relaxed text-foreground/90">
-          {forecast.content}
+        <div className="text-base leading-relaxed text-foreground/90">
+          <RichContent content={forecast.content ?? ""} paragraphClassName="mb-4" preWrap />
         </div>
 
         <div className="mt-10 border-t border-border pt-4">
@@ -136,7 +138,7 @@ function ForecastDetailPage() {
           <ShareButtons
             url={shareUrl}
             title={forecast.title}
-            description={forecast.content?.replace(/<[^>]*>/g, "").slice(0, 160)}
+            description={stripImageMarkers(forecast.content ?? "").replace(/<[^>]*>/g, "").slice(0, 160)}
           />
         </div>
       </article>

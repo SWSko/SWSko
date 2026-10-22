@@ -1,4 +1,5 @@
 import { createFileRoute, Link } from "@tanstack/react-router";
+import { stripImageMarkers } from "@/lib/inline-images";
 import { EmptyState } from "@/components/DataState";
 import { useServerFn } from "@tanstack/react-start";
 import { useSuspenseQuery, queryOptions } from "@tanstack/react-query";
@@ -96,7 +97,7 @@ function ForecastsPage() {
                 </time>
                 <h2 className="mt-1 text-lg font-semibold group-hover:text-primary">{f.title}</h2>
                 <p className="mt-2 line-clamp-3 text-sm text-muted-foreground">
-                  {f.content.replace(/\n/g, " ")}
+                  {stripImageMarkers(f.content).replace(/\n/g, " ")}
                 </p>
               </div>
             </Link>
