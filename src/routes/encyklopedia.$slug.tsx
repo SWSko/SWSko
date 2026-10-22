@@ -1,4 +1,6 @@
 import { createFileRoute, Link, notFound, useLocation } from "@tanstack/react-router";
+import { RichContent } from "@/components/RichContent";
+import { stripImageMarkers } from "@/lib/inline-images";
 import { useT } from "@/i18n";
 import { getEncyclopediaEntryBySlug } from "@/lib/encyclopedia.functions";
 import { ArrowLeftIcon } from "lucide-react";
@@ -24,7 +26,7 @@ export const Route = createFileRoute("/encyklopedia/$slug")({
       };
     }
     const description =
-      (entry.content ?? "").replace(/<[^>]*>/g, "").slice(0, 155) ||
+      stripImageMarkers(entry.content ?? "").replace(/<[^>]*>/g, "").slice(0, 155) ||
       "Heslo z meteorologickej encyklopédie SWSkopédia.";
     const image =
       typeof entry.image_url === "string" && entry.image_url.startsWith("http")
@@ -128,7 +130,7 @@ function EncyclopediaDetailPage() {
         </div>
 
         <div className="mt-6">
-          <ShareButtons url={shareUrl} title={entry.title} description={entry.content.slice(0, 160)} />
+          <ShareButtons url={shareUrl} title={entry.title} description={stripImageMarkers(entry.content).slice(0, 160)} />
         </div>
       </article>
     </main>
