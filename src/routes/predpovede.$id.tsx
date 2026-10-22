@@ -124,8 +124,8 @@ function ForecastDetailPage() {
           </div>
         )}
 
-        <div className="whitespace-pre-wrap text-base leading-relaxed text-foreground/90">
-          {forecast.content}
+        <div className="text-base leading-relaxed text-foreground/90">
+          <RichContent content={forecast.content ?? ""} paragraphClassName="mb-4" preWrap />
         </div>
 
         <div className="mt-10 border-t border-border pt-4">

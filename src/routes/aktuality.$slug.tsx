@@ -139,11 +139,7 @@ function ArticleDetailPage() {
         )}
 
         <div className="prose prose-invert prose-lg max-w-none text-foreground">
-          {article.content.split("\n\n").map((paragraph, index) => (
-            <p key={index} className="mb-4 text-muted-foreground">
-              {paragraph}
-            </p>
-          ))}
+          <RichContent content={article.content} />
         </div>
 
         {article.images && article.images.length > 0 && (

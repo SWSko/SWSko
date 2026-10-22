@@ -120,11 +120,7 @@ function EncyclopediaDetailPage() {
         )}
 
         <div className="prose prose-invert prose-lg max-w-none text-foreground">
-          {entry.content.split("\n\n").map((paragraph, index) => (
-            <p key={index} className="mb-4 text-muted-foreground">
-              {paragraph}
-            </p>
-          ))}
+          <RichContent content={entry.content} />
         </div>
 
         <div className="mt-10 border-t border-border pt-4">
