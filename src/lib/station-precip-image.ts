@@ -56,7 +56,7 @@ export function drawPrecipScale(ctx: CanvasRenderingContext2D, x: number, y: num
     ctx.fill();
     ctx.fillStyle = band.dark ? "#ffffff" : "#0b1220";
     ctx.font = "800 14px system-ui, -apple-system, Segoe UI, sans-serif";
-    ctx.fillText(`${lo[i]}–${band.to} mm`, sx + segW / 2, y + 14);
+    ctx.fillText(band.to === Infinity ? `nad ${lo[i]} mm` : `${lo[i]}–${band.to} mm`, sx + segW / 2, y + 14);
   }
   ctx.textAlign = "left";
   ctx.textBaseline = "alphabetic";
@@ -125,7 +125,7 @@ export function drawStationLabels(
     ctx.lineWidth = 2;
     ctx.stroke();
 
-    ctx.fillStyle = color;
+    ctx.fillStyle = precipTextColor(s.mm);
     ctx.textAlign = "center";
     ctx.textBaseline = "middle";
     ctx.fillText(label, px, py + 1);
