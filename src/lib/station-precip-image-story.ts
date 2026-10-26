@@ -55,12 +55,13 @@ export async function renderStationPrecipStoryImage(
   const bottomY = STORY_H - 136;
   const cardsY = bottomY - cardsH;
   const topY = titleY + 60;
-  const mapH = Math.max(420, Math.min(720, cardsY - 24 - topY));
-  const mapY = topY + Math.max(0, Math.round((cardsY - 24 - topY - mapH) / 2));
+  const mapH = Math.max(420, Math.min(640, cardsY - 24 - topY - 90));
+  const mapY = topY + Math.max(0, Math.round((cardsY - 24 - topY - 90 - mapH) / 2));
   const mapBox = { x: M, y: mapY, w: W - M * 2, h: mapH };
 
   const project = await drawBaseMap(ctx, geo, mapBox, () => PALETTE.land);
   drawStationLabels(ctx, stations, project);
+  drawPrecipScale(ctx, M, mapY + mapH + 14, W - M * 2);
 
   wet.slice(0, rows).forEach((s, i) => {
     drawStatCard(
