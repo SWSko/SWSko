@@ -36,6 +36,26 @@ export function precipColor(mm: number): string {
   return PRECIP_BANDS[PRECIP_BANDS.length - 1].color;
 }
 
+/** Vodorovná štvorstupňová stupnica úhrnov pod mapou (rovnaký štýl ako veterná legenda). */
+export function drawPrecipScale(ctx: CanvasRenderingContext2D, x: number, y: number, w: number) {
+  const lo = [0, 3, 7, 20];
+  const segW = w / PRECIP_BANDS.length;
+  ctx.textAlign = "center";
+  ctx.textBaseline = "middle";
+  for (const [i, band] of PRECIP_BANDS.entries()) {
+    const sx = x + i * segW;
+    ctx.fillStyle = band.color;
+    ctx.beginPath();
+    ctx.roundRect(sx + 2, y, segW - 4, 26, 6);
+    ctx.fill();
+    ctx.fillStyle = band.dark ? "#ffffff" : "#0b1220";
+    ctx.font = "800 14px system-ui, -apple-system, Segoe UI, sans-serif";
+    ctx.fillText(`${lo[i]}–${band.to} mm`, sx + segW / 2, y + 14);
+  }
+  ctx.textAlign = "left";
+  ctx.textBaseline = "alphabetic";
+}
+
 /** Formát úhrnu do štítku. */
 export function fmtMm(mm: number): string {
   if (mm > 0 && mm < 0.1) return "<0,1";
