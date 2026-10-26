@@ -23,15 +23,43 @@ export type PrecipStation = {
   mm: number;
 };
 
-/** Farba úhrnu v exportnom obrázku podľa schválenej sedemstupňovej legendy. */
+/** Farba úhrnu v exportnom obrázku podľa schválenej štvorstupňovej legendy. */
+export const PRECIP_BANDS: Array<{ to: number; color: string; dark: boolean }> = [
+  { to: 3, color: "#164500", dark: true },
+  { to: 7, color: "#90ee90", dark: false },
+  { to: 20, color: "#87ceeb", dark: false },
+  { to: Infinity, color: "#0000ff", dark: true },
+];
+
 export function precipColor(mm: number): string {
-  if (mm <= 5) return "#164500";
-  if (mm <= 15) return "#00ff00";
-  if (mm <= 30) return "#00ffff";
-  if (mm <= 50) return "#0000ff";
-  if (mm <= 75) return "#ff00ff";
-  if (mm <= 100) return "#ff0000";
-  return "#690000";
+  for (const band of PRECIP_BANDS) if (mm <= band.to) return band.color;
+  return PRECIP_BANDS[PRECIP_BANDS.length - 1].color;
+}
+
+/** Čitateľný text štítka: pri tmavých farbách biely, pri svetlých farba pásma. */
+export function precipTextColor(mm: number): string {
+  for (const band of PRECIP_BANDS) if (mm <= band.to) return band.dark ? "#ffffff" : band.color;
+  return "#ffffff";
+}
+
+/** Vodorovná štvorstupňová stupnica úhrnov pod mapou (rovnaký štýl ako veterná legenda). */
+export function drawPrecipScale(ctx: CanvasRenderingContext2D, x: number, y: number, w: number) {
+  const lo = [0, 3, 7, 20];
+  const segW = w / PRECIP_BANDS.length;
+  ctx.textAlign = "center";
+  ctx.textBaseline = "middle";
+  for (const [i, band] of PRECIP_BANDS.entries()) {
+    const sx = x + i * segW;
+    ctx.fillStyle = band.color;
+    ctx.beginPath();
+    ctx.roundRect(sx + 2, y, segW - 4, 26, 6);
+    ctx.fill();
+    ctx.fillStyle = band.dark ? "#ffffff" : "#0b1220";
+    ctx.font = "800 14px system-ui, -apple-system, Segoe UI, sans-serif";
+    ctx.fillText(band.to === Infinity ? `nad ${lo[i]} mm` : `${lo[i]}–${band.to} mm`, sx + segW / 2, y + 14);
+  }
+  ctx.textAlign = "left";
+  ctx.textBaseline = "alphabetic";
 }
 
 /** Formát úhrnu do štítku. */
@@ -97,7 +125,7 @@ export function drawStationLabels(
     ctx.lineWidth = 2;
     ctx.stroke();
 
-    ctx.fillStyle = color;
+    ctx.fillStyle = precipTextColor(s.mm);
     ctx.textAlign = "center";
     ctx.textBaseline = "middle";
     ctx.fillText(label, px, py + 1);
@@ -135,11 +163,12 @@ export async function renderStationPrecipImage(
     wet[0] ? precipColor(wet[0].mm) : PALETTE.accent,
   );
 
-  const mapBox = { x: 48, y: 196, w: W - 96, h: 640 };
+  const mapBox = { x: 48, y: 196, w: W - 96, h: 620 };
   const project = await drawBaseMap(ctx, geo, mapBox, () => PALETTE.land);
   drawStationLabels(ctx, stations, project);
+  drawPrecipScale(ctx, 48, mapBox.y + mapBox.h + 14, W - 96);
 
-  const y = mapBox.y + mapBox.h + 40;
+  const y = mapBox.y + mapBox.h + 100;
   const cardW = (W - 96 - 32) / 3;
   const cardH = 74;
   wet.slice(0, 3).forEach((s, i) => {
