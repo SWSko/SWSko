@@ -23,7 +23,7 @@ export type PrecipStation = {
   mm: number;
 };
 
-/** Farba úhrnu v exportnom obrázku podľa schválenej štvor stupňovej legendy. */
+/** Farba úhrnu v exportnom obrázku podľa schválenej štvorstupňovej legendy. */
 export const PRECIP_BANDS: Array<{ to: number; color: string; dark: boolean }> = [
   { to: 3, color: "#164500", dark: true },
   { to: 7, color: "#90ee90", dark: false },
