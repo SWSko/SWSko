@@ -12,6 +12,7 @@ import {
   storyBackground,
 } from "@/lib/story-image";
 import {
+  drawPrecipScale,
   drawStationLabels,
   fmtMm,
   periodLabel,
