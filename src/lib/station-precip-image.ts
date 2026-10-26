@@ -54,17 +54,23 @@ export function drawStationLabels(
   project: (lon: number, lat: number) => [number, number],
 ) {
   const priority = [...stations].sort((a, b) => b.mm - a.mm);
-  const placed: Array<{ x: number; y: number }> = [];
+  const placed: Array<{ x1: number; y1: number; x2: number; y2: number }> = [];
+  ctx.font = "800 15px system-ui, -apple-system, Segoe UI, sans-serif";
+  const hit = (b: { x1: number; y1: number; x2: number; y2: number }) =>
+    placed.some((p) => b.x1 < p.x2 && b.x2 > p.x1 && b.y1 < p.y2 && b.y2 > p.y1);
 
   for (const s of priority) {
     const [px, py] = project(s.lon, s.lat);
-    if (placed.some((p) => Math.abs(p.x - px) < 48 && Math.abs(p.y - py) < 20)) continue;
-    placed.push({ x: px, y: py });
+    const w = s.mm > 0 ? ctx.measureText(fmtMm(s.mm)).width + 12 : 8;
+    const h = s.mm > 0 ? 21 : 8;
+    const box = { x1: px - w / 2 - 1, y1: py - h / 2 - 1, x2: px + w / 2 + 1, y2: py + h / 2 + 1 };
+    if (hit(box)) continue;
+    placed.push(box);
 
     const color = precipColor(s.mm);
     if (s.mm <= 0) {
       ctx.beginPath();
-      ctx.arc(px, py, 4, 0, Math.PI * 2);
+      ctx.arc(px, py, 3.5, 0, Math.PI * 2);
       ctx.fillStyle = color;
       ctx.globalAlpha = 0.65;
       ctx.fill();
@@ -73,20 +79,20 @@ export function drawStationLabels(
     }
 
     const label = fmtMm(s.mm);
-    ctx.font = "800 17px system-ui, -apple-system, Segoe UI, sans-serif";
-    const bw = ctx.measureText(label).width + 16;
-    const bh = 25;
+    ctx.font = "800 15px system-ui, -apple-system, Segoe UI, sans-serif";
+    const bw = ctx.measureText(label).width + 12;
+    const bh = 21;
 
     ctx.save();
     ctx.shadowColor = "rgba(0,0,0,0.55)";
     ctx.shadowBlur = 10;
     ctx.beginPath();
-    ctx.roundRect(px - bw / 2, py - bh / 2, bw, bh, 14);
+    ctx.roundRect(px - bw / 2, py - bh / 2, bw, bh, 11);
     ctx.fillStyle = "rgba(7,11,20,0.82)";
     ctx.fill();
     ctx.restore();
     ctx.beginPath();
-    ctx.roundRect(px - bw / 2, py - bh / 2, bw, bh, 14);
+    ctx.roundRect(px - bw / 2, py - bh / 2, bw, bh, 11);
     ctx.strokeStyle = color;
     ctx.lineWidth = 2;
     ctx.stroke();
