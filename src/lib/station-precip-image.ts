@@ -23,15 +23,17 @@ export type PrecipStation = {
   mm: number;
 };
 
-/** Farba úhrnu v exportnom obrázku podľa schválenej sedemstupňovej legendy. */
+/** Farba úhrnu v exportnom obrázku podľa schválenej štvor stupňovej legendy. */
+export const PRECIP_BANDS: Array<{ to: number; color: string; dark: boolean }> = [
+  { to: 3, color: "#164500", dark: true },
+  { to: 7, color: "#90ee90", dark: false },
+  { to: 20, color: "#87ceeb", dark: false },
+  { to: Infinity, color: "#0000ff", dark: true },
+];
+
 export function precipColor(mm: number): string {
-  if (mm <= 5) return "#164500";
-  if (mm <= 15) return "#00ff00";
-  if (mm <= 30) return "#00ffff";
-  if (mm <= 50) return "#0000ff";
-  if (mm <= 75) return "#ff00ff";
-  if (mm <= 100) return "#ff0000";
-  return "#690000";
+  for (const band of PRECIP_BANDS) if (mm <= band.to) return band.color;
+  return PRECIP_BANDS[PRECIP_BANDS.length - 1].color;
 }
 
 /** Formát úhrnu do štítku. */
