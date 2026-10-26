@@ -36,6 +36,12 @@ export function precipColor(mm: number): string {
   return PRECIP_BANDS[PRECIP_BANDS.length - 1].color;
 }
 
+/** Čitateľný text štítka: pri tmavých farbách biely, pri svetlých farba pásma. */
+export function precipTextColor(mm: number): string {
+  for (const band of PRECIP_BANDS) if (mm <= band.to) return band.dark ? "#ffffff" : band.color;
+  return "#ffffff";
+}
+
 /** Vodorovná štvorstupňová stupnica úhrnov pod mapou (rovnaký štýl ako veterná legenda). */
 export function drawPrecipScale(ctx: CanvasRenderingContext2D, x: number, y: number, w: number) {
   const lo = [0, 3, 7, 20];
