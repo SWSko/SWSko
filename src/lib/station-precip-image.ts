@@ -157,11 +157,12 @@ export async function renderStationPrecipImage(
     wet[0] ? precipColor(wet[0].mm) : PALETTE.accent,
   );
 
-  const mapBox = { x: 48, y: 196, w: W - 96, h: 640 };
+  const mapBox = { x: 48, y: 196, w: W - 96, h: 620 };
   const project = await drawBaseMap(ctx, geo, mapBox, () => PALETTE.land);
   drawStationLabels(ctx, stations, project);
+  drawPrecipScale(ctx, 48, mapBox.y + mapBox.h + 14, W - 96);
 
-  const y = mapBox.y + mapBox.h + 40;
+  const y = mapBox.y + mapBox.h + 100;
   const cardW = (W - 96 - 32) / 3;
   const cardH = 74;
   wet.slice(0, 3).forEach((s, i) => {
