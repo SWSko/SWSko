@@ -37,6 +37,7 @@ import { Route as RobotsDottxtRouteImport } from './routes/robots[.]txt'
 import { Route as SitemapDotxmlRouteImport } from './routes/sitemap[.]xml'
 import { Route as SkAOkolieRouteImport } from './routes/sk-a-okolie'
 import { Route as VietorRouteImport } from './routes/vietor'
+import { Route as VyskoveMapyRouteImport } from './routes/vyskove-mapy'
 import { Route as ZrazkyRouteImport } from './routes/zrazky'
 import { Route as AuthenticatedAdminRouteImport } from './routes/_authenticated/admin'
 import { Route as AuthenticatedProfilRouteImport } from './routes/_authenticated/profil'
@@ -279,6 +280,11 @@ const SkAOkolieRoute = SkAOkolieRouteImport.update({
 const VietorRoute = VietorRouteImport.update({
   id: '/vietor',
   path: '/vietor',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const VyskoveMapyRoute = VyskoveMapyRouteImport.update({
+  id: '/vyskove-mapy',
+  path: '/vyskove-mapy',
   getParentRoute: () => rootRouteImport,
 } as any)
 const ZrazkyRoute = ZrazkyRouteImport.update({
@@ -873,6 +879,7 @@ export interface FileRoutesByFullPath {
   '/sitemap.xml': typeof SitemapDotxmlRoute
   '/sk-a-okolie': typeof SkAOkolieRoute
   '/vietor': typeof VietorRoute
+  '/vyskove-mapy': typeof VyskoveMapyRoute
   '/zrazky': typeof ZrazkyRoute
   '/admin': typeof AuthenticatedAdminRouteWithChildren
   '/profil': typeof AuthenticatedProfilRoute
@@ -1001,6 +1008,7 @@ export interface FileRoutesByTo {
   '/sitemap.xml': typeof SitemapDotxmlRoute
   '/sk-a-okolie': typeof SkAOkolieRoute
   '/vietor': typeof VietorRoute
+  '/vyskove-mapy': typeof VyskoveMapyRoute
   '/zrazky': typeof ZrazkyRoute
   '/profil': typeof AuthenticatedProfilRoute
   '/vitaj': typeof AuthenticatedVitajRoute
@@ -1135,6 +1143,7 @@ export interface FileRoutesById {
   '/sitemap.xml': typeof SitemapDotxmlRoute
   '/sk-a-okolie': typeof SkAOkolieRoute
   '/vietor': typeof VietorRoute
+  '/vyskove-mapy': typeof VyskoveMapyRoute
   '/zrazky': typeof ZrazkyRoute
   '/_authenticated/admin': typeof AuthenticatedAdminRouteWithChildren
   '/_authenticated/profil': typeof AuthenticatedProfilRoute
@@ -1270,6 +1279,7 @@ export interface FileRouteTypes {
     | '/sitemap.xml'
     | '/sk-a-okolie'
     | '/vietor'
+    | '/vyskove-mapy'
     | '/zrazky'
     | '/admin'
     | '/profil'
@@ -1398,6 +1408,7 @@ export interface FileRouteTypes {
     | '/sitemap.xml'
     | '/sk-a-okolie'
     | '/vietor'
+    | '/vyskove-mapy'
     | '/zrazky'
     | '/profil'
     | '/vitaj'
@@ -1531,6 +1542,7 @@ export interface FileRouteTypes {
     | '/sitemap.xml'
     | '/sk-a-okolie'
     | '/vietor'
+    | '/vyskove-mapy'
     | '/zrazky'
     | '/_authenticated/admin'
     | '/_authenticated/profil'
@@ -1666,6 +1678,7 @@ export interface RootRouteChildren {
   SitemapDotxmlRoute: typeof SitemapDotxmlRoute
   SkAOkolieRoute: typeof SkAOkolieRoute
   VietorRoute: typeof VietorRoute
+  VyskoveMapyRoute: typeof VyskoveMapyRoute
   ZrazkyRoute: typeof ZrazkyRoute
   AtBleskyRoute: typeof AtBleskyRoute
   AtHlaseniaRoute: typeof AtHlaseniaRoute
@@ -1936,6 +1949,13 @@ declare module '@tanstack/react-router' {
       path: '/vietor'
       fullPath: '/vietor'
       preLoaderRoute: typeof VietorRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/vyskove-mapy': {
+      id: '/vyskove-mapy'
+      path: '/vyskove-mapy'
+      fullPath: '/vyskove-mapy'
+      preLoaderRoute: typeof VyskoveMapyRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/zrazky': {
@@ -2832,6 +2852,7 @@ const rootRouteChildren: RootRouteChildren = {
   SitemapDotxmlRoute: SitemapDotxmlRoute,
   SkAOkolieRoute: SkAOkolieRoute,
   VietorRoute: VietorRoute,
+  VyskoveMapyRoute: VyskoveMapyRoute,
   ZrazkyRoute: ZrazkyRoute,
   AtBleskyRoute: AtBleskyRoute,
   AtHlaseniaRoute: AtHlaseniaRoute,
