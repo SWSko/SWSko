@@ -37,6 +37,7 @@ import { Route as RobotsDottxtRouteImport } from './routes/robots[.]txt'
 import { Route as SitemapDotxmlRouteImport } from './routes/sitemap[.]xml'
 import { Route as SkAOkolieRouteImport } from './routes/sk-a-okolie'
 import { Route as VietorRouteImport } from './routes/vietor'
+import { Route as VyskoveMapyRouteImport } from './routes/vyskove-mapy'
 import { Route as ZrazkyRouteImport } from './routes/zrazky'
 import { Route as AuthenticatedAdminRouteImport } from './routes/_authenticated/admin'
 import { Route as AuthenticatedProfilRouteImport } from './routes/_authenticated/profil'
@@ -126,6 +127,7 @@ import { Route as ApiPublicHooksTempExtremesPollRouteImport } from './routes/api
 import { Route as ApiPublicHooksWindPollRouteImport } from './routes/api/public/hooks/wind-poll'
 import { Route as ApiPublicTilesBasemapRouteImport } from './routes/api/public/tiles/basemap'
 import { Route as ApiPublicWeatherSynopticRouteImport } from './routes/api/public/weather/synoptic'
+import { Route as ApiPublicWeatherUpperTempRouteImport } from './routes/api/public/weather/upper-temp'
 import { Route as ApiPublicRadarChmiFramesRouteImport } from './routes/api/public/radar/chmi/frames'
 import { Route as ApiPublicRadarChmiImageRouteImport } from './routes/api/public/radar/chmi/image'
 import { Route as ApiPublicRadarIncaFramesRouteImport } from './routes/api/public/radar/inca/frames'
@@ -278,6 +280,11 @@ const SkAOkolieRoute = SkAOkolieRouteImport.update({
 const VietorRoute = VietorRouteImport.update({
   id: '/vietor',
   path: '/vietor',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const VyskoveMapyRoute = VyskoveMapyRouteImport.update({
+  id: '/vyskove-mapy',
+  path: '/vyskove-mapy',
   getParentRoute: () => rootRouteImport,
 } as any)
 const ZrazkyRoute = ZrazkyRouteImport.update({
@@ -759,6 +766,12 @@ const ApiPublicWeatherSynopticRoute =
     path: '/api/public/weather/synoptic',
     getParentRoute: () => rootRouteImport,
   } as any)
+const ApiPublicWeatherUpperTempRoute =
+  ApiPublicWeatherUpperTempRouteImport.update({
+    id: '/api/public/weather/upper-temp',
+    path: '/api/public/weather/upper-temp',
+    getParentRoute: () => rootRouteImport,
+  } as any)
 const ApiPublicRadarChmiFramesRoute =
   ApiPublicRadarChmiFramesRouteImport.update({
     id: '/api/public/radar/chmi/frames',
@@ -866,6 +879,7 @@ export interface FileRoutesByFullPath {
   '/sitemap.xml': typeof SitemapDotxmlRoute
   '/sk-a-okolie': typeof SkAOkolieRoute
   '/vietor': typeof VietorRoute
+  '/vyskove-mapy': typeof VyskoveMapyRoute
   '/zrazky': typeof ZrazkyRoute
   '/admin': typeof AuthenticatedAdminRouteWithChildren
   '/profil': typeof AuthenticatedProfilRoute
@@ -952,6 +966,7 @@ export interface FileRoutesByFullPath {
   '/api/public/hooks/wind-poll': typeof ApiPublicHooksWindPollRoute
   '/api/public/tiles/basemap': typeof ApiPublicTilesBasemapRoute
   '/api/public/weather/synoptic': typeof ApiPublicWeatherSynopticRoute
+  '/api/public/weather/upper-temp': typeof ApiPublicWeatherUpperTempRoute
   '/admin/articles/': typeof AuthenticatedAdminArticlesIndexRoute
   '/admin/encyklopedia/': typeof AuthenticatedAdminEncyklopediaIndexRoute
   '/admin/predpovede/': typeof AuthenticatedAdminPredpovedeIndexRoute
@@ -993,6 +1008,7 @@ export interface FileRoutesByTo {
   '/sitemap.xml': typeof SitemapDotxmlRoute
   '/sk-a-okolie': typeof SkAOkolieRoute
   '/vietor': typeof VietorRoute
+  '/vyskove-mapy': typeof VyskoveMapyRoute
   '/zrazky': typeof ZrazkyRoute
   '/profil': typeof AuthenticatedProfilRoute
   '/vitaj': typeof AuthenticatedVitajRoute
@@ -1078,6 +1094,7 @@ export interface FileRoutesByTo {
   '/api/public/hooks/wind-poll': typeof ApiPublicHooksWindPollRoute
   '/api/public/tiles/basemap': typeof ApiPublicTilesBasemapRoute
   '/api/public/weather/synoptic': typeof ApiPublicWeatherSynopticRoute
+  '/api/public/weather/upper-temp': typeof ApiPublicWeatherUpperTempRoute
   '/admin/articles': typeof AuthenticatedAdminArticlesIndexRoute
   '/admin/encyklopedia': typeof AuthenticatedAdminEncyklopediaIndexRoute
   '/admin/predpovede': typeof AuthenticatedAdminPredpovedeIndexRoute
@@ -1126,6 +1143,7 @@ export interface FileRoutesById {
   '/sitemap.xml': typeof SitemapDotxmlRoute
   '/sk-a-okolie': typeof SkAOkolieRoute
   '/vietor': typeof VietorRoute
+  '/vyskove-mapy': typeof VyskoveMapyRoute
   '/zrazky': typeof ZrazkyRoute
   '/_authenticated/admin': typeof AuthenticatedAdminRouteWithChildren
   '/_authenticated/profil': typeof AuthenticatedProfilRoute
@@ -1212,6 +1230,7 @@ export interface FileRoutesById {
   '/api/public/hooks/wind-poll': typeof ApiPublicHooksWindPollRoute
   '/api/public/tiles/basemap': typeof ApiPublicTilesBasemapRoute
   '/api/public/weather/synoptic': typeof ApiPublicWeatherSynopticRoute
+  '/api/public/weather/upper-temp': typeof ApiPublicWeatherUpperTempRoute
   '/_authenticated/admin/articles/': typeof AuthenticatedAdminArticlesIndexRoute
   '/_authenticated/admin/encyklopedia/': typeof AuthenticatedAdminEncyklopediaIndexRoute
   '/_authenticated/admin/predpovede/': typeof AuthenticatedAdminPredpovedeIndexRoute
@@ -1260,6 +1279,7 @@ export interface FileRouteTypes {
     | '/sitemap.xml'
     | '/sk-a-okolie'
     | '/vietor'
+    | '/vyskove-mapy'
     | '/zrazky'
     | '/admin'
     | '/profil'
@@ -1346,6 +1366,7 @@ export interface FileRouteTypes {
     | '/api/public/hooks/wind-poll'
     | '/api/public/tiles/basemap'
     | '/api/public/weather/synoptic'
+    | '/api/public/weather/upper-temp'
     | '/admin/articles/'
     | '/admin/encyklopedia/'
     | '/admin/predpovede/'
@@ -1387,6 +1408,7 @@ export interface FileRouteTypes {
     | '/sitemap.xml'
     | '/sk-a-okolie'
     | '/vietor'
+    | '/vyskove-mapy'
     | '/zrazky'
     | '/profil'
     | '/vitaj'
@@ -1472,6 +1494,7 @@ export interface FileRouteTypes {
     | '/api/public/hooks/wind-poll'
     | '/api/public/tiles/basemap'
     | '/api/public/weather/synoptic'
+    | '/api/public/weather/upper-temp'
     | '/admin/articles'
     | '/admin/encyklopedia'
     | '/admin/predpovede'
@@ -1519,6 +1542,7 @@ export interface FileRouteTypes {
     | '/sitemap.xml'
     | '/sk-a-okolie'
     | '/vietor'
+    | '/vyskove-mapy'
     | '/zrazky'
     | '/_authenticated/admin'
     | '/_authenticated/profil'
@@ -1605,6 +1629,7 @@ export interface FileRouteTypes {
     | '/api/public/hooks/wind-poll'
     | '/api/public/tiles/basemap'
     | '/api/public/weather/synoptic'
+    | '/api/public/weather/upper-temp'
     | '/_authenticated/admin/articles/'
     | '/_authenticated/admin/encyklopedia/'
     | '/_authenticated/admin/predpovede/'
@@ -1653,6 +1678,7 @@ export interface RootRouteChildren {
   SitemapDotxmlRoute: typeof SitemapDotxmlRoute
   SkAOkolieRoute: typeof SkAOkolieRoute
   VietorRoute: typeof VietorRoute
+  VyskoveMapyRoute: typeof VyskoveMapyRoute
   ZrazkyRoute: typeof ZrazkyRoute
   AtBleskyRoute: typeof AtBleskyRoute
   AtHlaseniaRoute: typeof AtHlaseniaRoute
@@ -1710,6 +1736,7 @@ export interface RootRouteChildren {
   ApiPublicHooksWindPollRoute: typeof ApiPublicHooksWindPollRoute
   ApiPublicTilesBasemapRoute: typeof ApiPublicTilesBasemapRoute
   ApiPublicWeatherSynopticRoute: typeof ApiPublicWeatherSynopticRoute
+  ApiPublicWeatherUpperTempRoute: typeof ApiPublicWeatherUpperTempRoute
   ApiPublicRadarChmiFramesRoute: typeof ApiPublicRadarChmiFramesRoute
   ApiPublicRadarChmiImageRoute: typeof ApiPublicRadarChmiImageRoute
   ApiPublicRadarIncaFramesRoute: typeof ApiPublicRadarIncaFramesRoute
@@ -1922,6 +1949,13 @@ declare module '@tanstack/react-router' {
       path: '/vietor'
       fullPath: '/vietor'
       preLoaderRoute: typeof VietorRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/vyskove-mapy': {
+      id: '/vyskove-mapy'
+      path: '/vyskove-mapy'
+      fullPath: '/vyskove-mapy'
+      preLoaderRoute: typeof VyskoveMapyRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/zrazky': {
@@ -2547,6 +2581,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof ApiPublicWeatherSynopticRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/api/public/weather/upper-temp': {
+      id: '/api/public/weather/upper-temp'
+      path: '/api/public/weather/upper-temp'
+      fullPath: '/api/public/weather/upper-temp'
+      preLoaderRoute: typeof ApiPublicWeatherUpperTempRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/api/public/radar/chmi/frames': {
       id: '/api/public/radar/chmi/frames'
       path: '/api/public/radar/chmi/frames'
@@ -2811,6 +2852,7 @@ const rootRouteChildren: RootRouteChildren = {
   SitemapDotxmlRoute: SitemapDotxmlRoute,
   SkAOkolieRoute: SkAOkolieRoute,
   VietorRoute: VietorRoute,
+  VyskoveMapyRoute: VyskoveMapyRoute,
   ZrazkyRoute: ZrazkyRoute,
   AtBleskyRoute: AtBleskyRoute,
   AtHlaseniaRoute: AtHlaseniaRoute,
@@ -2871,6 +2913,7 @@ const rootRouteChildren: RootRouteChildren = {
   ApiPublicHooksWindPollRoute: ApiPublicHooksWindPollRoute,
   ApiPublicTilesBasemapRoute: ApiPublicTilesBasemapRoute,
   ApiPublicWeatherSynopticRoute: ApiPublicWeatherSynopticRoute,
+  ApiPublicWeatherUpperTempRoute: ApiPublicWeatherUpperTempRoute,
   ApiPublicRadarChmiFramesRoute: ApiPublicRadarChmiFramesRoute,
   ApiPublicRadarChmiImageRoute: ApiPublicRadarChmiImageRoute,
   ApiPublicRadarIncaFramesRoute: ApiPublicRadarIncaFramesRoute,

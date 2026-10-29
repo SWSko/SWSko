@@ -1,0 +1,266 @@
+import { useEffect, useMemo, useRef, useState } from "react";
+import { MapContainer, ImageOverlay, TileLayer, Pane, Polyline, Tooltip, useMap, useMapEvents, Popup } from "react-leaflet";
+import L from "leaflet";
+import "leaflet/dist/leaflet.css";
+import { useQuery } from "@tanstack/react-query";
+import { contours } from "d3-contour";
+import { Download, Loader2, Pause, Play } from "lucide-react";
+import { Button } from "@/components/ui/button";
+import {
+  LEVEL_RANGE, UPPER_LEVELS, UPPER_MODELS, UPPER_MODEL_LABEL, sampleGrid, tempColor,
+  type UpperLevel, type UpperModel, type UpperTempData,
+} from "@/lib/upper-temp";
+
+const fmtTime = (iso: string) =>
+  new Date(iso).toLocaleString("sk-SK", { weekday: "short", day: "numeric", month: "numeric", hour: "2-digit", minute: "2-digit" });
+
+function useUpperTemp(model: UpperModel, level: UpperLevel) {
+  return useQuery({
+    queryKey: ["upper-temp", model, level],
+    queryFn: async (): Promise<UpperTempData> => {
+      const res = await fetch(`/api/public/weather/upper-temp?model=${model}&level=${level}`);
+      const body = await res.json();
+      if (!res.ok) throw new Error(body.error ?? "Dáta nie sú dostupné");
+      return body;
+    },
+    staleTime: 15 * 60_000,
+    retry: 8,
+    retryDelay: 20_000,
+  });
+}
+
+const mercY = (lat: number) => Math.log(Math.tan(Math.PI / 4 + (lat * Math.PI) / 360));
+const invMercY = (y: number) => (360 / Math.PI) * Math.atan(Math.exp(y)) - 90;
+
+/** Renders the field into a Mercator-projected image matching Leaflet's projection. */
+function renderField(d: UpperTempData, frame: number, w = 700, h = 600) {
+  const c = document.createElement("canvas");
+  c.width = w; c.height = h;
+  const ctx = c.getContext("2d")!;
+  const img = ctx.createImageData(w, h);
+  const s = d.lats[0], n = d.lats[d.lats.length - 1], wl = d.lons[0], el = d.lons[d.lons.length - 1];
+  const yN = mercY(n), yS = mercY(s);
+  for (let py = 0; py < h; py++) {
+    const lat = invMercY(yN - ((py + 0.5) / h) * (yN - yS));
+    for (let px = 0; px < w; px++) {
+      const lon = wl + ((px + 0.5) / w) * (el - wl);
+      const t = sampleGrid(d, frame, lat, lon);
+      const i = (py * w + px) * 4;
+      if (t == null) continue;
+      const [r, g, b] = tempColor(d.level, t);
+      img.data[i] = r; img.data[i + 1] = g; img.data[i + 2] = b; img.data[i + 3] = 255;
+    }
+  }
+  ctx.putImageData(img, 0, 0);
+  return c;
+}
+
+type Iso = { value: number; points: [number, number][] };
+function isotherms(d: UpperTempData, frame: number): Iso[] {
+  const grid = d.values[frame];
+  if (!grid || grid.some((v) => v == null)) return [];
+  const [lo, hi] = LEVEL_RANGE[d.level];
+  const levels: number[] = [];
+  for (let t = Math.floor(lo / 2) * 2 - 10; t <= hi + 10; t += 2) levels.push(t);
+  const nx = d.lons.length, ny = d.lats.length;
+  const dy = d.lats[1] - d.lats[0], dx = d.lons[1] - d.lons[0];
+  return contours().size([nx, ny]).thresholds(levels)(grid as number[]).flatMap((shape) =>
+    shape.coordinates.flatMap((poly) => poly.flatMap((ring) => {
+      const lines: [number, number][][] = [];
+      let line: [number, number][] = [];
+      for (const [x, y] of ring) {
+        if (x <= 0 || y <= 0 || x >= nx || y >= ny) { if (line.length > 1) lines.push(line); line = []; }
+        else line.push([d.lats[0] + (y - 0.5) * dy, d.lons[0] + (x - 0.5) * dx]);
+      }
+      if (line.length > 1) lines.push(line);
+      return lines.map((points) => ({ value: shape.value, points }));
+    })),
+  );
+}
+
+function FitEurope() {
+  const map = useMap();
+  useEffect(() => { map.fitBounds(L.latLngBounds([36, -13], [69, 38]), { padding: [4, 4] }); }, [map]);
+  return null;
+}
+
+function ClickProbe({ onClick }: { onClick: (ll: L.LatLng) => void }) {
+  useMapEvents({ click: (e) => onClick(e.latlng) });
+  return null;
+}
+
+function Legend({ level, className = "" }: { level: UpperLevel; className?: string }) {
+  const [lo, hi] = LEVEL_RANGE[level];
+  const steps = Array.from({ length: 41 }, (_, i) => lo + ((hi - lo) * i) / 40);
+  const ticks = Array.from({ length: Math.round((hi - lo) / 6) + 1 }, (_, i) => lo + i * 6);
+  return (
+    <div className={className}>
+      <div className="flex h-3 overflow-hidden rounded">
+        {steps.map((t) => <span key={t} className="flex-1" style={{ background: `rgb(${tempColor(level, t).join(",")})` }} />)}
+      </div>
+      <div className="relative mt-1 h-4 text-[10px] text-muted-foreground">
+        {ticks.map((t) => (
+          <span key={t} className="absolute -translate-x-1/2" style={{ left: `${((t - lo) / (hi - lo)) * 100}%` }}>{t}</span>
+        ))}
+      </div>
+      <p className="text-[11px] text-muted-foreground">Teplota v hladine {level} hPa (°C), izotermy po 2 °C, 0 °C hrubšie</p>
+    </div>
+  );
+}
+
+async function exportImage(d: UpperTempData, frame: number, isos: Iso[]) {
+  const W = 1600, MAPH = 1200, H = MAPH + 220;
+  const c = document.createElement("canvas");
+  c.width = W; c.height = H;
+  const ctx = c.getContext("2d")!;
+  ctx.fillStyle = "#0b1220"; ctx.fillRect(0, 0, W, H);
+  const s = d.lats[0], n = d.lats[d.lats.length - 1], wl = d.lons[0], el = d.lons[d.lons.length - 1];
+  const yN = mercY(n), yS = mercY(s);
+  const top = 110;
+  const px = (lon: number) => ((lon - wl) / (el - wl)) * W;
+  const py = (lat: number) => top + ((yN - mercY(lat)) / (yN - yS)) * MAPH;
+  ctx.drawImage(renderField(d, frame, W / 2, MAPH / 2), 0, top, W, MAPH);
+  try {
+    const geo = await fetch("/data/europe-countries.geojson").then((r) => r.json());
+    ctx.strokeStyle = "rgba(0,0,0,0.55)"; ctx.lineWidth = 1.4;
+    for (const f of geo.features ?? []) {
+      const g = f.geometry; if (!g) continue;
+      const polys = g.type === "Polygon" ? [g.coordinates] : g.type === "MultiPolygon" ? g.coordinates : [];
+      for (const poly of polys) for (const ring of poly) {
+        ctx.beginPath();
+        ring.forEach(([lon, lat]: number[], i: number) => (i ? ctx.lineTo(px(lon), py(lat)) : ctx.moveTo(px(lon), py(lat))));
+        ctx.stroke();
+      }
+    }
+  } catch { /* borders optional */ }
+  for (const iso of isos) {
+    ctx.strokeStyle = iso.value === 0 ? "rgba(255,255,255,0.95)" : "rgba(20,20,30,0.6)";
+    ctx.lineWidth = iso.value === 0 ? 3 : 1.2;
+    ctx.beginPath();
+    iso.points.forEach(([lat, lon], i) => (i ? ctx.lineTo(px(lon), py(lat)) : ctx.moveTo(px(lon), py(lat))));
+    ctx.stroke();
+  }
+  ctx.fillStyle = "#0b1220"; ctx.fillRect(0, 0, W, top); ctx.fillRect(0, top + MAPH, W, H - top - MAPH);
+  ctx.fillStyle = "#ffffff"; ctx.font = "bold 44px system-ui, sans-serif";
+  ctx.fillText(`Teplota ${d.level} hPa · ${UPPER_MODEL_LABEL[d.model]}`, 40, 62);
+  ctx.font = "26px system-ui, sans-serif"; ctx.fillStyle = "#cbd5e1";
+  ctx.fillText(`Platnosť: ${fmtTime(d.times[frame])}`, 40, 96);
+  const [lo, hi] = LEVEL_RANGE[d.level];
+  const lx = 40, lw = W - 80, ly = top + MAPH + 50;
+  for (let i = 0; i < lw; i++) {
+    ctx.fillStyle = `rgb(${tempColor(d.level, lo + ((hi - lo) * i) / lw).join(",")})`;
+    ctx.fillRect(lx + i, ly, 1, 30);
+  }
+  ctx.fillStyle = "#e2e8f0"; ctx.font = "22px system-ui, sans-serif"; ctx.textAlign = "center";
+  for (let t = lo; t <= hi; t += 6) ctx.fillText(`${t}`, lx + ((t - lo) / (hi - lo)) * lw, ly + 60);
+  ctx.textAlign = "left"; ctx.fillStyle = "#94a3b8"; ctx.font = "22px system-ui, sans-serif";
+  ctx.fillText("°C · izotermy po 2 °C · dáta Open-Meteo", lx, ly + 110);
+  ctx.textAlign = "right"; ctx.fillStyle = "#ffffff"; ctx.font = "bold 26px system-ui, sans-serif";
+  ctx.fillText("Severe Weather Slovakia · swsko.sk", W - 40, ly + 110);
+  const a = document.createElement("a");
+  a.download = `sws-teplota-${d.level}hpa-${d.model}-${d.times[frame].slice(0, 13).replace(/[-T:]/g, "")}.png`;
+  a.href = c.toDataURL("image/png");
+  a.click();
+}
+
+export default function UpperTempMap() {
+  const [level, setLevel] = useState<UpperLevel>(850);
+  const [model, setModel] = useState<UpperModel>("gfs");
+  const [frame, setFrame] = useState(0);
+  const [playing, setPlaying] = useState(false);
+  const [probe, setProbe] = useState<L.LatLng | null>(null);
+  const q = useUpperTemp(model, level);
+  const other = useUpperTemp(model === "gfs" ? "icon" : "gfs", level);
+  const d = q.data;
+  const count = d?.times.length ?? 0;
+  const f = Math.min(frame, Math.max(0, count - 1));
+
+  const timer = useRef<number>(0);
+  useEffect(() => {
+    if (!playing || count < 2) return;
+    timer.current = window.setInterval(() => setFrame((i) => (i + 1) % count), 900);
+    return () => window.clearInterval(timer.current);
+  }, [playing, count]);
+
+  const imageUrl = useMemo(() => (d ? renderField(d, f).toDataURL() : null), [d, f]);
+  const isos = useMemo(() => (d ? isotherms(d, f) : []), [d, f]);
+  const bounds: [[number, number], [number, number]] | null = d
+    ? [[d.lats[0], d.lons[0]], [d.lats[d.lats.length - 1], d.lons[d.lons.length - 1]]] : null;
+
+  const probeVals = probe && d ? UPPER_MODELS.map((m) => {
+    const src = m === model ? d : other.data;
+    const idx = src ? src.times.indexOf(d.times[f]) : -1;
+    return { m, v: src && idx >= 0 ? sampleGrid(src, idx, probe.lat, probe.lng) : null };
+  }) : [];
+
+  return (
+    <div className="space-y-3">
+      <div className="flex flex-wrap items-center gap-2">
+        <div className="flex rounded-lg border border-border p-0.5">
+          {UPPER_LEVELS.map((l) => (
+            <Button key={l} size="sm" variant={l === level ? "default" : "ghost"} onClick={() => setLevel(l)}>{l} hPa</Button>
+          ))}
+        </div>
+        <div className="flex rounded-lg border border-border p-0.5">
+          {UPPER_MODELS.map((m) => (
+            <Button key={m} size="sm" variant={m === model ? "default" : "ghost"} onClick={() => setModel(m)}>{UPPER_MODEL_LABEL[m]}</Button>
+          ))}
+        </div>
+        <Button size="sm" variant="outline" className="ml-auto" disabled={!d} onClick={() => d && exportImage(d, f, isos)}>
+          <Download className="mr-1 h-4 w-4" /> Stiahnuť obrázok
+        </Button>
+      </div>
+
+      <div className="relative aspect-[4/3] w-full overflow-hidden rounded-xl border border-border sm:aspect-[16/10]">
+        <MapContainer center={[52, 12]} zoom={4} minZoom={3} maxZoom={9} zoomSnap={0.25}
+          style={{ height: "100%", width: "100%", background: "var(--map-surface)" }} scrollWheelZoom>
+          <FitEurope />
+          <ClickProbe onClick={setProbe} />
+          <TileLayer url="https://services.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/{z}/{y}/{x}"
+            attribution="Esri World Imagery | Open-Meteo (GFS, ICON)" maxNativeZoom={19} maxZoom={9} />
+          <Pane name="iso" style={{ zIndex: 450 }} />
+          {imageUrl && bounds && <ImageOverlay url={imageUrl} bounds={bounds} opacity={0.6} />}
+          {isos.map((line, i) => (
+            <Polyline key={`${f}-${line.value}-${i}`} pane="iso" positions={line.points} interactive={false}
+              pathOptions={{ color: line.value === 0 ? "#ffffff" : "#1e293b", weight: line.value === 0 ? 2.6 : 1, opacity: 0.85 }}>
+              {line.value % 4 === 0 && line.points.length > 6 && (
+                <Tooltip permanent direction="center" className="europe-isobar-label">{line.value}</Tooltip>
+              )}
+            </Polyline>
+          ))}
+          {probe && d && (
+            <Popup position={probe} eventHandlers={{ remove: () => setProbe(null) }}>
+              <div className="text-xs">
+                <b>{level} hPa · {fmtTime(d.times[f])}</b>
+                {probeVals.map(({ m, v }) => (
+                  <div key={m}>{UPPER_MODEL_LABEL[m]}: {v == null ? "—" : `${v.toFixed(1)} °C`}</div>
+                ))}
+              </div>
+            </Popup>
+          )}
+        </MapContainer>
+        {!d && (
+          <div className="absolute inset-0 z-[500] flex flex-col items-center justify-center gap-2 bg-background/60 text-sm">
+            <Loader2 className="h-7 w-7 animate-spin text-primary" />
+            <span>{q.error ? `${(q.error as Error).message} — skúšam znova…` : "Načítavam model…"}</span>
+          </div>
+        )}
+      </div>
+
+      {d && (
+        <div className="flex items-center gap-3 rounded-lg border border-border bg-card/40 p-2">
+          <Button size="icon" variant="ghost" onClick={() => setPlaying((p) => !p)} aria-label={playing ? "Pauza" : "Prehrať"}>
+            {playing ? <Pause className="h-4 w-4" /> : <Play className="h-4 w-4" />}
+          </Button>
+          <input type="range" min={0} max={count - 1} value={f} onChange={(e) => { setPlaying(false); setFrame(Number(e.target.value)); }}
+            className="flex-1 accent-primary" aria-label="Čas predpovede" />
+          <span className="w-40 text-right text-xs tabular-nums">
+            {fmtTime(d.times[f])} <span className="text-muted-foreground">(+{f * 3} h)</span>
+          </span>
+        </div>
+      )}
+
+      <Legend level={level} />
+    </div>
+  );
+}

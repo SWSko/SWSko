@@ -1,0 +1,80 @@
+import type { UpperLevel, UpperModel, UpperTempData } from "@/lib/upper-temp";
+
+// 2° European grid, fetched in cached batches to stay within the free source's per-minute budget.
+const LATS = Array.from({ length: 21 }, (_, i) => 32 + i * 2);
+const LONS = Array.from({ length: 35 }, (_, i) => -24 + i * 2);
+const BATCH = 100;
+const BATCH_FRESH_MS = 3 * 60 * 60_000;
+const MAX_FETCHES_PER_CALL = 3;
+const MODEL_ID: Record<UpperModel, string> = { gfs: "gfs_global", icon: "icon_global" };
+const VARS = ["temperature_850hPa", "temperature_700hPa", "temperature_500hPa"];
+
+type Point = { hourly?: Record<string, (number | null)[] | string[]> & { time: string[] } };
+
+export class GridPendingError extends Error {}
+
+export async function fetchUpperTemp(model: UpperModel, level: UpperLevel): Promise<UpperTempData> {
+  const locations = LATS.flatMap((lat) => LONS.map((lon) => ({ lat, lon })));
+  const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
+  const starts = Array.from({ length: Math.ceil(locations.length / BATCH) }, (_, i) => i * BATCH);
+  const keys = starts.map((s) => `upper-temp-v1-${model}-${s}`);
+  const { data: rows } = await supabaseAdmin.from("weather_data_cache").select("cache_key,payload,fetched_at").in("cache_key", keys);
+  const stored = new Map((rows ?? []).map((r) => [r.cache_key as string, r as { payload: unknown; fetched_at: string }]));
+  const batches: (Point[] | null)[] = [];
+  let fetches = 0;
+  for (const [i, start] of starts.entries()) {
+    const batch = locations.slice(start, start + BATCH);
+    const hit = stored.get(keys[i]);
+    const hitPoints = Array.isArray(hit?.payload) && (hit!.payload as Point[]).length === batch.length ? (hit!.payload as Point[]) : null;
+    const fresh = hitPoints && Date.now() - Date.parse(hit!.fetched_at) < BATCH_FRESH_MS;
+    if (fresh || fetches >= MAX_FETCHES_PER_CALL) { batches.push(hitPoints); continue; }
+    fetches++;
+    const params = new URLSearchParams({
+      latitude: batch.map((p) => p.lat).join(","),
+      longitude: batch.map((p) => p.lon).join(","),
+      hourly: VARS.join(","),
+      models: MODEL_ID[model],
+      forecast_days: "4",
+      timezone: "GMT",
+    });
+    try {
+      const res = await fetch(`https://api.open-meteo.com/v1/forecast?${params}`, { signal: AbortSignal.timeout(20_000) });
+      if (!res.ok) throw new Error(`status ${res.status}`);
+      const raw = (await res.json()) as Point[] | Point;
+      const result = Array.isArray(raw) ? raw : [raw];
+      if (result.length !== batch.length) throw new Error("incomplete");
+      const now = new Date().toISOString();
+      await supabaseAdmin.from("weather_data_cache").upsert({ cache_key: keys[i], payload: result as never, fetched_at: now, updated_at: now });
+      batches.push(result);
+    } catch {
+      fetches = MAX_FETCHES_PER_CALL;
+      batches.push(hitPoints);
+    }
+  }
+  const ready = batches.filter(Boolean).length;
+  if (ready < batches.length) throw new GridPendingError(`Pripravujem dáta (${ready}/${batches.length})`);
+
+  // Align all batches on a common start hour so a frame never mixes model runs' time axes.
+  const startMs = Math.max(...batches.map((b) => Date.parse(`${b![0].hourly!.time[0]}Z`)));
+  const nowHour = Math.floor(Date.now() / 3_600_000) * 3_600_000;
+  const firstMs = Math.max(startMs, nowHour - (new Date(nowHour).getUTCHours() % 3) * 3_600_000);
+  const key = `temperature_${level}hPa`;
+  const times: string[] = [];
+  const values: (number | null)[][] = [];
+  for (let h = 0; h <= 72; h += 3) {
+    const iso = new Date(firstMs + h * 3_600_000).toISOString().slice(0, 16);
+    const frame: (number | null)[] = [];
+    let ok = true;
+    for (const b of batches) for (const p of b!) {
+      const idx = p.hourly!.time.indexOf(iso);
+      const v = idx >= 0 ? (p.hourly![key] as (number | null)[])[idx] : null;
+      if (idx < 0) ok = false;
+      frame.push(typeof v === "number" ? Math.round(v * 10) / 10 : null);
+    }
+    if (!ok) break;
+    times.push(`${iso}:00Z`);
+    values.push(frame);
+  }
+  if (!times.length) throw new Error("Bez aktuálnych dát modelu");
+  return { model, level, lats: LATS, lons: LONS, times, values, generatedAt: new Date().toISOString() };
+}

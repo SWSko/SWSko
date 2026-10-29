@@ -188,7 +188,7 @@ export function navFor(country: CountryCode): NavEntry[] {
         to: m.to,
         labelKey: m.labelKey,
         descKey: mapDesc[m.labelKey] ?? d.radar,
-      })),
+      })).concat([{ to: "/vyskove-mapy", labelKey: "nav.upperMaps", descKey: "nav.upperMaps.desc" }]),
     },
     {
       kind: "group",
