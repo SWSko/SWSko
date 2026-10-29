@@ -17,7 +17,7 @@ export const Route = createFileRoute("/api/public/weather/upper-temp")({
           const data = await cached(`upper-temp-${model}-${level}`, 5 * 60_000, () => fetchUpperTemp(model, level));
           return Response.json(data, { headers: { "cache-control": "public, max-age=600, stale-while-revalidate=1800" } });
         } catch (error) {
-          const pending = error instanceof Error && error.constructor.name === "GridPendingError";
+          const pending = error instanceof Error && error.message.startsWith("Pripravujem");
           return Response.json(
             { error: error instanceof Error ? error.message : "Dáta nie sú dostupné.", pending },
             { status: 503, headers: { "cache-control": "no-store" } },
