@@ -58,7 +58,14 @@ function renderField(d: UpperTempData, frame: number, w = 700, h = 600) {
     }
   }
   ctx.putImageData(img, 0, 0);
-  return c;
+  // Soften the coarse-grid kinks so colours blend smoothly like model-chart renderings.
+  const out = document.createElement("canvas");
+  out.width = w; out.height = h;
+  const o = out.getContext("2d")!;
+  o.drawImage(c, 0, 0);
+  o.filter = "blur(8px)";
+  o.drawImage(c, 0, 0);
+  return out;
 }
 
 type Iso = { value: number; points: [number, number][] };
@@ -175,6 +182,7 @@ export default function UpperTempMap() {
   const [frame, setFrame] = useState(0);
   const [playing, setPlaying] = useState(false);
   const [probe, setProbe] = useState<L.LatLng | null>(null);
+  const borders = useBorders();
   const q = useUpperTemp(model, level);
   const other = useUpperTemp(model === "gfs" ? "icon" : "gfs", level);
   const d = q.data;
