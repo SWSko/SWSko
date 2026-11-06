@@ -16,7 +16,7 @@ const fmtTime = (iso: string) =>
 
 function useBorders() {
   const [g, setG] = useState<GeoJSON.FeatureCollection | null>(null);
-  useEffect(() => { fetch("/data/europe-countries.geojson").then((r) => r.json()).then(setG).catch(() => {}); }, []);
+  useEffect(() => { fetch("/data/europe-borders.geojson").then((r) => r.json()).then(setG).catch(() => {}); }, []);
   return g;
 }
 
@@ -74,7 +74,7 @@ function isotherms(d: UpperTempData, frame: number): Iso[] {
   if (!grid || grid.some((v) => v == null)) return [];
   const [lo, hi] = LEVEL_RANGE[d.level];
   const levels: number[] = [];
-  for (let t = Math.floor(lo / 2) * 2 - 10; t <= hi + 10; t += 2) levels.push(t);
+  for (let t = Math.floor(lo / 4) * 4 - 12; t <= hi + 10; t += 4) levels.push(t);
   const nx = d.lons.length, ny = d.lats.length;
   const dy = d.lats[1] - d.lats[0], dx = d.lons[1] - d.lons[0];
   return contours().size([nx, ny]).thresholds(levels)(grid as number[]).flatMap((shape) =>
@@ -234,7 +234,7 @@ export default function UpperTempMap() {
             attribution="Esri World Imagery | Open-Meteo (GFS, ICON)" maxNativeZoom={19} maxZoom={9} />
           <Pane name="iso" style={{ zIndex: 450 }} />
           {imageUrl && bounds && <ImageOverlay url={imageUrl} bounds={bounds} opacity={0.92} />}
-          {borders && <GeoJSON data={borders} pane="iso" interactive={false} style={{ color: "#111827", weight: 0.8, opacity: 0.75, fill: false }} />}
+          {borders && <GeoJSON data={borders} pane="iso" interactive={false} style={{ color: "#0f172a", weight: 0.6, opacity: 0.45, fill: false }} />}
           {isos.map((line, i) => (
             <Polyline key={`${f}-${line.value}-${i}`} pane="iso" positions={line.points} interactive={false}
               pathOptions={{ color: line.value === 0 ? "#ffffff" : "#1f2937", weight: line.value === 0 ? 2 : 0.7, opacity: 0.55 }}>
