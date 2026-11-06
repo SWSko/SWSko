@@ -58,14 +58,7 @@ function renderField(d: UpperTempData, frame: number, w = 700, h = 600) {
     }
   }
   ctx.putImageData(img, 0, 0);
-  // Soften the coarse-grid kinks so colours blend smoothly like model-chart renderings.
-  const out = document.createElement("canvas");
-  out.width = w; out.height = h;
-  const o = out.getContext("2d")!;
-  o.drawImage(c, 0, 0);
-  o.filter = "blur(8px)";
-  o.drawImage(c, 0, 0);
-  return out;
+  return c;
 }
 
 type Iso = { value: number; points: [number, number][] };
@@ -74,7 +67,7 @@ function isotherms(d: UpperTempData, frame: number): Iso[] {
   if (!grid || grid.some((v) => v == null)) return [];
   const [lo, hi] = LEVEL_RANGE[d.level];
   const levels: number[] = [];
-  for (let t = Math.floor(lo / 4) * 4 - 12; t <= hi + 10; t += 4) levels.push(t);
+  for (let t = Math.floor(lo / 2) * 2 - 12; t <= hi + 10; t += 2) levels.push(t);
   const nx = d.lons.length, ny = d.lats.length;
   const dy = d.lats[1] - d.lats[0], dx = d.lons[1] - d.lons[0];
   return contours().size([nx, ny]).thresholds(levels)(grid as number[]).flatMap((shape) =>
