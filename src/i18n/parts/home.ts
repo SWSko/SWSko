@@ -104,7 +104,7 @@ export const sk = {
 
   "home.stale.title": "Merania nie sú aktuálne",
   "home.stale.noData": "Zo SHMÚ sa momentálne nedarí načítať žiadne merania. Zobrazené hodnoty môžu chýbať alebo byť neúplné.",
-  "home.stale.oldData": "SHMÚ práve nezverejňuje nové merania — posledné údaje sú spred {ago}. Zobrazené teploty preto nemusia zodpovedať skutočnosti.",
+  "home.stale.oldData": "Posledné dostupné meranie SHMÚ je spred {ago}. Súbory sa môžu aktualizovať aj s oneskorenými meraniami; zobrazené teploty preto nemusia zodpovedať aktuálnemu stavu.",
   "home.stale.willDisappear": " Upozornenie zmizne samo, len čo dáta začnú znova pribúdať.",
 
   "home.top.hottestTitle": "Top 5 najteplejších staníc",
@@ -232,7 +232,7 @@ export const en: Partial<Record<keyof typeof sk, string>> = {
 
   "home.stale.title": "Measurements are not up to date",
   "home.stale.noData": "SHMÚ measurements are currently unavailable. Displayed values may be missing or incomplete.",
-  "home.stale.oldData": "SHMÚ isn't publishing new measurements right now — the latest data is from {ago} ago. Displayed temperatures may not reflect reality.",
+  "home.stale.oldData": "The latest available SHMÚ observation is {ago} old. Files may update with delayed measurements, so displayed temperatures may not reflect current conditions.",
   "home.stale.willDisappear": " This notice will disappear automatically once data starts flowing again.",
 
   "home.top.hottestTitle": "Top 5 hottest stations",
@@ -360,7 +360,7 @@ export const de: Partial<Record<keyof typeof sk, string>> = {
 
   "home.stale.title": "Messungen sind nicht aktuell",
   "home.stale.noData": "Von SHMÚ können derzeit keine Messungen geladen werden. Angezeigte Werte können fehlen oder unvollständig sein.",
-  "home.stale.oldData": "SHMÚ veröffentlicht gerade keine neuen Messungen — die letzten Daten sind {ago} alt. Angezeigte Temperaturen entsprechen daher möglicherweise nicht der Realität.",
+  "home.stale.oldData": "Die letzte verfügbare SHMÚ-Messung ist {ago} alt. Dateien können mit verzögerten Messungen aktualisiert werden; die angezeigten Temperaturen entsprechen daher möglicherweise nicht dem aktuellen Zustand.",
   "home.stale.willDisappear": " Der Hinweis verschwindet automatisch, sobald wieder Daten eintreffen.",
 
   "home.top.hottestTitle": "Top 5 wärmste Stationen",
