@@ -9,13 +9,13 @@ function reading(obsTime: string, source: StationReading["source"] = "SHMÚ"): S
 }
 
 describe("SHMÚ observation freshness", () => {
-  test("keeps documented SEC observation time even when the file is downloaded recently", () => {
-    const result = shmuFreshness([reading("2026-11-06T07:38:00+01:00")], now);
-    assert.equal(result.ageMinutes, 64);
-    assert.equal(result.stale, true);
+  test("SHMÚ observation time is UTC — a measurement minutes old is fresh", () => {
+    const result = shmuFreshness([reading("2026-11-06T07:38:00Z")], now);
+    assert.equal(result.ageMinutes, 4);
+    assert.equal(result.stale, false);
   });
   test("fresh SHMÚ measurements clear the warning", () => {
-    assert.equal(shmuFreshness([reading("2026-11-06T08:38:00+01:00")], now).stale, false);
+    assert.equal(shmuFreshness([reading("2026-11-06T07:40:00Z")], now).stale, false);
   });
   test("warns at 60 minutes, not 59", () => {
     assert.equal(shmuFreshness([reading("2026-11-06T06:43:00Z")], now).stale, false);

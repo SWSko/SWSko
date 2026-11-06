@@ -72,8 +72,8 @@ export async function updateStationDailyExtremes(
         if (!station) continue;
         if (!isPlausibleTemp(r.t, station.name)) continue;
         if (isExcludedFromTemp(station.name)) continue;
-        // SHMÚ uvádza čas v SEČ (UTC+1) po celý rok
-        const time = `${r.minuta}+01:00`;
+        // SHMÚ uvádza čas merania (minuta) v UTC
+        const time = `${r.minuta}Z`;
         const cur = acc.get(station.id);
         if (!cur) {
           acc.set(station.id, {
