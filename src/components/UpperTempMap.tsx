@@ -1,5 +1,5 @@
 import { useEffect, useMemo, useRef, useState } from "react";
-import { MapContainer, ImageOverlay, TileLayer, Pane, Polyline, Tooltip, useMap, useMapEvents, Popup } from "react-leaflet";
+import { MapContainer, ImageOverlay, TileLayer, Pane, Polyline, GeoJSON, Tooltip, useMap, useMapEvents, Popup } from "react-leaflet";
 import L from "leaflet";
 import "leaflet/dist/leaflet.css";
 import { useQuery } from "@tanstack/react-query";
@@ -13,6 +13,12 @@ import {
 
 const fmtTime = (iso: string) =>
   new Date(iso).toLocaleString("sk-SK", { weekday: "short", day: "numeric", month: "numeric", hour: "2-digit", minute: "2-digit" });
+
+function useBorders() {
+  const [g, setG] = useState<GeoJSON.FeatureCollection | null>(null);
+  useEffect(() => { fetch("/data/europe-countries.geojson").then((r) => r.json()).then(setG).catch(() => {}); }, []);
+  return g;
+}
 
 function useUpperTemp(model: UpperModel, level: UpperLevel) {
   return useQuery({
@@ -52,7 +58,14 @@ function renderField(d: UpperTempData, frame: number, w = 700, h = 600) {
     }
   }
   ctx.putImageData(img, 0, 0);
-  return c;
+  // Soften the coarse-grid kinks so colours blend smoothly like model-chart renderings.
+  const out = document.createElement("canvas");
+  out.width = w; out.height = h;
+  const o = out.getContext("2d")!;
+  o.drawImage(c, 0, 0);
+  o.filter = "blur(8px)";
+  o.drawImage(c, 0, 0);
+  return out;
 }
 
 type Iso = { value: number; points: [number, number][] };
@@ -169,6 +182,7 @@ export default function UpperTempMap() {
   const [frame, setFrame] = useState(0);
   const [playing, setPlaying] = useState(false);
   const [probe, setProbe] = useState<L.LatLng | null>(null);
+  const borders = useBorders();
   const q = useUpperTemp(model, level);
   const other = useUpperTemp(model === "gfs" ? "icon" : "gfs", level);
   const d = q.data;
@@ -219,10 +233,11 @@ export default function UpperTempMap() {
           <TileLayer url="https://services.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/{z}/{y}/{x}"
             attribution="Esri World Imagery | Open-Meteo (GFS, ICON)" maxNativeZoom={19} maxZoom={9} />
           <Pane name="iso" style={{ zIndex: 450 }} />
-          {imageUrl && bounds && <ImageOverlay url={imageUrl} bounds={bounds} opacity={0.6} />}
+          {imageUrl && bounds && <ImageOverlay url={imageUrl} bounds={bounds} opacity={0.92} />}
+          {borders && <GeoJSON data={borders} pane="iso" interactive={false} style={{ color: "#111827", weight: 0.8, opacity: 0.75, fill: false }} />}
           {isos.map((line, i) => (
             <Polyline key={`${f}-${line.value}-${i}`} pane="iso" positions={line.points} interactive={false}
-              pathOptions={{ color: line.value === 0 ? "#ffffff" : "#1e293b", weight: line.value === 0 ? 2.6 : 1, opacity: 0.85 }}>
+              pathOptions={{ color: line.value === 0 ? "#ffffff" : "#1f2937", weight: line.value === 0 ? 2 : 0.7, opacity: 0.55 }}>
               {line.value % 4 === 0 && line.points.length > 6 && (
                 <Tooltip permanent direction="center" className="europe-isobar-label">{line.value}</Tooltip>
               )}
