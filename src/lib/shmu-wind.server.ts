@@ -93,8 +93,8 @@ export async function fetchGustsWindow(minutes = 10): Promise<GustReading[]> {
     for (const r of payload.data ?? []) {
       if (typeof r.ind_kli !== "number" || typeof r.vie_max_rych !== "number" || !r.minuta) continue;
       if (!Number.isFinite(r.vie_max_rych)) continue;
-      // SHMÚ uvádza čas v SEČ (UTC+1) po celý rok
-      const at = new Date(`${r.minuta}+01:00`).getTime();
+      // SHMÚ uvádza čas merania (minuta) v UTC
+      const at = new Date(`${r.minuta}Z`).getTime();
       if (!Number.isFinite(at) || at < cutoff) continue;
       const prev = best.get(r.ind_kli);
       if (!prev || prev.gust < r.vie_max_rych) {
@@ -150,8 +150,8 @@ export async function fetchLatestGusts(): Promise<GustReading[]> {
         lat: station.lat,
         lon: station.lon,
         gust: v.gust,
-        // SHMÚ uvádza čas v SEČ (UTC+1) po celý rok
-        measuredAt: new Date(`${v.minuta}+01:00`).toISOString(),
+        // SHMÚ uvádza čas merania (minuta) v UTC
+        measuredAt: new Date(`${v.minuta}Z`).toISOString(),
       });
     }
     if (out.length) return out;

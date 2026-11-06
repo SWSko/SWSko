@@ -121,7 +121,7 @@ export async function fetchShmuReadings(): Promise<StationReading[]> {
         if (mm == null || mm <= 0) continue;
         const last = latest.get(r.ind_kli);
         if (!last) continue;
-        const dt = new Date(`${last.minuta}+01:00`).getTime() - new Date(`${r.minuta}+01:00`).getTime();
+        const dt = new Date(`${last.minuta}Z`).getTime() - new Date(`${r.minuta}Z`).getTime();
         if (dt < 0 || dt >= 10 * 60_000) continue;
         const key = `${r.ind_kli}|${r.minuta}`;
         if (seen.has(key)) continue;
@@ -133,14 +133,14 @@ export async function fetchShmuReadings(): Promise<StationReading[]> {
         const station = SHMU_STATION_MAP[ind];
         if (!station) continue;
         if (!isPlausibleTemp(v.t, station.name)) continue;
-        const obsTime = `${v.minuta}+01:00`;
+        const obsTime = `${v.minuta}Z`;
         const measuredAt = Date.parse(obsTime);
         if (!Number.isFinite(measuredAt) || Date.now() - measuredAt > MAX_AGE_MS || measuredAt > Date.now() + 5 * 60_000) continue;
         readings.push({
           id: `shmu-${ind}`,
           name: station.name,
           temp: v.t,
-          // SHMÚ uvádza čas v SEČ (UTC+1) po celý rok
+          // SHMÚ uvádza čas merania (minuta) v UTC; názov súboru je v miestnom čase
           obsTime,
           lat: station.lat,
           lon: station.lon,

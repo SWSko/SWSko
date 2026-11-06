@@ -85,8 +85,8 @@ async function fetchShmuDayGusts(day: string): Promise<Map<number, { gust: numbe
       if (!Number.isFinite(gust) || gust <= 0) continue;
       const prev = best.get(r.ind_kli);
       if (prev && prev.gust >= gust) continue;
-      // SHMÚ uvádza čas v SEČ (UTC+1) po celý rok
-      const at = new Date(`${r.minuta}+01:00`);
+      // SHMÚ uvádza čas merania (minuta) v UTC
+      const at = new Date(`${r.minuta}Z`);
       if (Number.isNaN(at.getTime()) || localDayKey(at) !== day) continue;
       // Priečinok môže vopred obsahovať súhrnné hodnoty s časom, ktorý dnes
       // ešte nenastal. Do priebežných denných maxím patria iba minulé merania.
@@ -268,7 +268,7 @@ export async function fetchStationRecentGusts(minutes = 60): Promise<StationDayG
           const gust = r.vie_max_rych;
           if (typeof r.ind_kli !== "number" || typeof gust !== "number" || !r.minuta) continue;
           if (!Number.isFinite(gust) || gust <= 0 || gust > 80) continue;
-          const at = new Date(`${r.minuta}+01:00`).getTime();
+          const at = new Date(`${r.minuta}Z`).getTime();
           if (!Number.isFinite(at) || at < fromMs || at > nowMs) continue;
           const prev = best.get(r.ind_kli);
           if (prev && prev.gust >= gust) continue;
