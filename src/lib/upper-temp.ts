@@ -35,6 +35,14 @@ const STOPS: [number, [number, number, number]][] = [
   [1, [140, 20, 40]],
 ];
 
+/** Isotherms and colour bands both step by 2 °C. */
+export const TEMP_STEP = 2;
+
+/** Centre temperature of the 2 °C band a value falls in, so the fill has hard edges at every isotherm. */
+export function tempBand(t: number, step = TEMP_STEP): number {
+  return Math.floor(t / step) * step + step / 2;
+}
+
 /** Fraction where 0 °C sits inside the level range, so the white band stays on freezing where possible. */
 export function tempColor(level: UpperLevel, t: number): [number, number, number] {
   const [lo, hi] = LEVEL_RANGE[level];
