@@ -22,17 +22,17 @@ export const LEVEL_RANGE: Record<UpperLevel, [number, number]> = {
   500: [-50, -6],
 };
 
-const STOPS: [number, [number, number, number]][] = [
-  [0, [120, 40, 160]],
-  [0.15, [60, 70, 200]],
-  [0.3, [40, 150, 230]],
-  [0.45, [90, 210, 220]],
-  [0.5, [235, 235, 235]],
-  [0.58, [130, 210, 90]],
-  [0.7, [240, 220, 60]],
-  [0.82, [245, 140, 40]],
-  [0.92, [220, 50, 40]],
-  [1, [140, 20, 40]],
+// Fixed meteorological palette: no more than four shades in any colour family.
+// Shared by the live layer, its legend, and the downloaded image.
+const COLOR_FAMILIES: { end: number; shades: [number, number, number][] }[] = [
+  { end: 0.15, shades: [[100, 30, 140], [120, 40, 160], [140, 65, 180], [160, 95, 200]] },
+  { end: 0.3, shades: [[45, 65, 175], [45, 90, 195], [40, 120, 215], [40, 150, 230]] },
+  { end: 0.48, shades: [[45, 170, 210], [65, 190, 215], [90, 210, 220], [155, 225, 230]] },
+  { end: 0.52, shades: [[235, 235, 235]] },
+  { end: 0.66, shades: [[190, 225, 145], [130, 210, 90], [85, 185, 65], [45, 155, 50]] },
+  { end: 0.76, shades: [[245, 235, 140], [245, 230, 100], [240, 220, 60], [235, 205, 40]] },
+  { end: 0.88, shades: [[250, 185, 85], [245, 160, 55], [245, 140, 40], [230, 110, 30]] },
+  { end: 1, shades: [[235, 75, 55], [220, 50, 40], [180, 30, 35], [140, 20, 40]] },
 ];
 
 /** Isotherms and colour bands both step by 2 °C. */
@@ -43,19 +43,19 @@ export function tempBand(t: number, step = TEMP_STEP): number {
   return Math.floor(t / step) * step + step / 2;
 }
 
-/** Fraction where 0 °C sits inside the level range, so the white band stays on freezing where possible. */
+/** Select a fixed shade for a 2 °C band; never interpolate additional shades. */
 export function tempColor(level: UpperLevel, t: number): [number, number, number] {
   const [lo, hi] = LEVEL_RANGE[level];
-  const f = Math.min(1, Math.max(0, (t - lo) / (hi - lo)));
-  for (let i = 1; i < STOPS.length; i++) {
-    const [p1, c1] = STOPS[i];
-    const [p0, c0] = STOPS[i - 1];
-    if (f <= p1) {
-      const k = (f - p0) / (p1 - p0);
-      return [0, 1, 2].map((j) => Math.round(c0[j] + (c1[j] - c0[j]) * k)) as [number, number, number];
+  const f = Math.min(1, Math.max(0, (tempBand(t) - lo) / (hi - lo)));
+  let start = 0;
+  for (const family of COLOR_FAMILIES) {
+    if (f < family.end || family.end === 1) {
+      const index = Math.min(family.shades.length - 1, Math.floor((f - start) / (family.end - start) * family.shades.length));
+      return family.shades[index];
     }
+    start = family.end;
   }
-  return STOPS[STOPS.length - 1][1];
+  return [140, 20, 40];
 }
 
 /** Bilinear interpolation of the grid at a lat/lon, null outside. */
