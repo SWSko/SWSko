@@ -24,15 +24,17 @@ export const LEVEL_RANGE: Record<UpperLevel, [number, number]> = {
 
 // Fixed meteorological palette: no more than four shades in any colour family.
 // Shared by the live layer, its legend, and the downloaded image.
+// Cold half (below the range midpoint): purple, dark blue, light blue, green.
+// Warm half: yellow, orange, red, purple. Max four shades per colour family.
 const COLOR_FAMILIES: { end: number; shades: [number, number, number][] }[] = [
-  { end: 0.15, shades: [[100, 30, 140], [120, 40, 160], [140, 65, 180], [160, 95, 200]] },
-  { end: 0.3, shades: [[45, 65, 175], [45, 90, 195], [40, 120, 215], [40, 150, 230]] },
-  { end: 0.48, shades: [[45, 170, 210], [65, 190, 215], [90, 210, 220], [155, 225, 230]] },
-  { end: 0.52, shades: [[235, 235, 235]] },
-  { end: 0.66, shades: [[190, 225, 145], [130, 210, 90], [85, 185, 65], [45, 155, 50]] },
-  { end: 0.76, shades: [[245, 235, 140], [245, 230, 100], [240, 220, 60], [235, 205, 40]] },
-  { end: 0.88, shades: [[250, 185, 85], [245, 160, 55], [245, 140, 40], [230, 110, 30]] },
-  { end: 1, shades: [[235, 75, 55], [220, 50, 40], [180, 30, 35], [140, 20, 40]] },
+  { end: 0.125, shades: [[95, 25, 130], [115, 40, 155], [135, 60, 175], [155, 85, 195]] },
+  { end: 0.25, shades: [[25, 40, 140], [35, 60, 170], [45, 85, 195], [55, 110, 215]] },
+  { end: 0.375, shades: [[70, 150, 225], [95, 175, 235], [125, 200, 240], [160, 220, 245]] },
+  { end: 0.5, shades: [[25, 120, 55], [45, 150, 65], [80, 180, 85], [130, 205, 120]] },
+  { end: 0.625, shades: [[250, 240, 150], [248, 230, 105], [242, 215, 65], [235, 195, 40]] },
+  { end: 0.75, shades: [[248, 175, 80], [244, 150, 55], [238, 125, 40], [225, 100, 30]] },
+  { end: 0.875, shades: [[230, 70, 55], [210, 45, 40], [180, 30, 35], [150, 20, 35]] },
+  { end: 1, shades: [[175, 40, 120], [195, 60, 150], [215, 90, 180], [230, 125, 205]] },
 ];
 
 /** Isotherms and colour bands both step by 2 °C. */
@@ -55,7 +57,7 @@ export function tempColor(level: UpperLevel, t: number): [number, number, number
     }
     start = family.end;
   }
-  return [140, 20, 40];
+  return [230, 125, 205];
 }
 
 /** Bilinear interpolation of the grid at a lat/lon, null outside. */

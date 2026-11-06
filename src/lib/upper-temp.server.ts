@@ -1,11 +1,12 @@
 import type { UpperLevel, UpperModel, UpperTempData } from "@/lib/upper-temp";
 
-// 2° European grid, fetched in cached batches to stay within the free source's per-minute budget.
-const LATS = Array.from({ length: 21 }, (_, i) => 32 + i * 2);
-const LONS = Array.from({ length: 35 }, (_, i) => -24 + i * 2);
+// European grid fetched in cached batches to stay within the free source's per-minute budget.
+// ICON uses a finer 1° grid (its native resolution is ~13 km); GFS keeps 2°.
+const STEP: Record<UpperModel, number> = { gfs: 2, icon: 1 };
+const axis = (from: number, to: number, step: number) => Array.from({ length: Math.round((to - from) / step) + 1 }, (_, i) => from + i * step);
 const BATCH = 100;
 const BATCH_FRESH_MS = 3 * 60 * 60_000;
-const MAX_FETCHES_PER_CALL = 3;
+const MAX_FETCHES_PER_CALL = 4;
 const MODEL_ID: Record<UpperModel, string> = { gfs: "gfs_global", icon: "icon_global" };
 const VARS = ["temperature_850hPa", "temperature_700hPa", "temperature_500hPa"];
 
@@ -14,10 +15,12 @@ type Point = { hourly?: Record<string, (number | null)[] | string[]> & { time: s
 export class GridPendingError extends Error {}
 
 export async function fetchUpperTemp(model: UpperModel, level: UpperLevel): Promise<UpperTempData> {
+  const LATS = axis(32, 72, STEP[model]);
+  const LONS = axis(-24, 44, STEP[model]);
   const locations = LATS.flatMap((lat) => LONS.map((lon) => ({ lat, lon })));
   const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
   const starts = Array.from({ length: Math.ceil(locations.length / BATCH) }, (_, i) => i * BATCH);
-  const keys = starts.map((s) => `upper-temp-v1-${model}-${s}`);
+  const keys = starts.map((s) => `upper-temp-v2-${model}-${s}`);
   const { data: rows } = await supabaseAdmin.from("weather_data_cache").select("cache_key,payload,fetched_at").in("cache_key", keys);
   const stored = new Map((rows ?? []).map((r) => [r.cache_key as string, r as { payload: unknown; fetched_at: string }]));
   const batches: (Point[] | null)[] = [];
