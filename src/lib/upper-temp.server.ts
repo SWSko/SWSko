@@ -25,7 +25,9 @@ export async function fetchUpperTemp(model: UpperModel, level: UpperLevel): Prom
   for (const [i, start] of starts.entries()) {
     const batch = locations.slice(start, start + BATCH);
     const hit = stored.get(keys[i]);
-    const hitPoints = Array.isArray(hit?.payload) && (hit!.payload as Point[]).length === batch.length ? (hit!.payload as Point[]) : null;
+    // Batches older than a day no longer overlap the current time axis, so they cannot fill a frame.
+    const usable = hit && Date.now() - Date.parse(hit.fetched_at) < 24 * 60 * 60_000;
+    const hitPoints = usable && Array.isArray(hit?.payload) && (hit!.payload as Point[]).length === batch.length ? (hit!.payload as Point[]) : null;
     const fresh = hitPoints && Date.now() - Date.parse(hit!.fetched_at) < BATCH_FRESH_MS;
     if (fresh || fetches >= MAX_FETCHES_PER_CALL) { batches.push(hitPoints); continue; }
     fetches++;
