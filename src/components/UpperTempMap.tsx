@@ -234,7 +234,7 @@ export default function UpperTempMap() {
             attribution="Esri World Imagery | Open-Meteo (GFS, ICON)" maxNativeZoom={19} maxZoom={9} />
           <Pane name="iso" style={{ zIndex: 450 }} />
           {imageUrl && bounds && <ImageOverlay url={imageUrl} bounds={bounds} opacity={0.92} />}
-          {borders && <GeoJSON data={borders} pane="iso" interactive={false} style={{ color: "#0f172a", weight: 0.6, opacity: 0.45, fill: false }} />}
+          {borders && <GeoJSON data={borders} pane="iso" interactive={false} style={{ color: "#0f172a", weight: 0.5, opacity: 0.3, fill: false }} />}
           {isos.map((line, i) => (
             <Polyline key={`${f}-${line.value}-${i}`} pane="iso" positions={line.points} interactive={false}
               pathOptions={{ color: line.value === 0 ? "#ffffff" : "#1f2937", weight: line.value === 0 ? 2 : 0.7, opacity: 0.55 }}>
