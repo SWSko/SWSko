@@ -7,7 +7,7 @@ import { contours } from "d3-contour";
 import { Download, Loader2, Pause, Play } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import {
-  LEVEL_RANGE, UPPER_LEVELS, UPPER_MODELS, UPPER_MODEL_LABEL, sampleGrid, tempColor,
+  LEVEL_RANGE, TEMP_STEP, UPPER_LEVELS, UPPER_MODELS, UPPER_MODEL_LABEL, sampleGrid, tempBand, tempColor,
   type UpperLevel, type UpperModel, type UpperTempData,
 } from "@/lib/upper-temp";
 
@@ -53,7 +53,7 @@ function renderField(d: UpperTempData, frame: number, w = 700, h = 600) {
       const t = sampleGrid(d, frame, lat, lon);
       const i = (py * w + px) * 4;
       if (t == null) continue;
-      const [r, g, b] = tempColor(d.level, t);
+      const [r, g, b] = tempColor(d.level, tempBand(t));
       img.data[i] = r; img.data[i + 1] = g; img.data[i + 2] = b; img.data[i + 3] = 255;
     }
   }
@@ -67,7 +67,7 @@ function isotherms(d: UpperTempData, frame: number): Iso[] {
   if (!grid || grid.some((v) => v == null)) return [];
   const [lo, hi] = LEVEL_RANGE[d.level];
   const levels: number[] = [];
-  for (let t = Math.floor(lo / 2) * 2 - 12; t <= hi + 10; t += 2) levels.push(t);
+  for (let t = Math.floor(lo / TEMP_STEP) * TEMP_STEP - 12; t <= hi + 10; t += TEMP_STEP) levels.push(t);
   const nx = d.lons.length, ny = d.lats.length;
   const dy = d.lats[1] - d.lats[0], dx = d.lons[1] - d.lons[0];
   return contours().size([nx, ny]).thresholds(levels)(grid as number[]).flatMap((shape) =>
@@ -97,19 +97,19 @@ function ClickProbe({ onClick }: { onClick: (ll: L.LatLng) => void }) {
 
 function Legend({ level, className = "" }: { level: UpperLevel; className?: string }) {
   const [lo, hi] = LEVEL_RANGE[level];
-  const steps = Array.from({ length: 41 }, (_, i) => lo + ((hi - lo) * i) / 40);
+  const bands = Array.from({ length: Math.round((hi - lo) / TEMP_STEP) }, (_, i) => lo + i * TEMP_STEP + TEMP_STEP / 2);
   const ticks = Array.from({ length: Math.round((hi - lo) / 6) + 1 }, (_, i) => lo + i * 6);
   return (
     <div className={className}>
       <div className="flex h-3 overflow-hidden rounded">
-        {steps.map((t) => <span key={t} className="flex-1" style={{ background: `rgb(${tempColor(level, t).join(",")})` }} />)}
+        {bands.map((t) => <span key={t} className="flex-1" style={{ background: `rgb(${tempColor(level, t).join(",")})` }} />)}
       </div>
       <div className="relative mt-1 h-4 text-[10px] text-muted-foreground">
         {ticks.map((t) => (
           <span key={t} className="absolute -translate-x-1/2" style={{ left: `${((t - lo) / (hi - lo)) * 100}%` }}>{t}</span>
         ))}
       </div>
-      <p className="text-[11px] text-muted-foreground">Teplota v hladine {level} hPa (°C), izotermy po 2 °C, 0 °C hrubšie</p>
+      <p className="text-[11px] text-muted-foreground">Teplota v hladine {level} hPa (°C) v pásoch po {TEMP_STEP} °C, izotermy po {TEMP_STEP} °C, 0 °C hrubšie</p>
     </div>
   );
 }
@@ -153,14 +153,16 @@ async function exportImage(d: UpperTempData, frame: number, isos: Iso[]) {
   ctx.fillText(`Platnosť: ${fmtTime(d.times[frame])}`, 40, 96);
   const [lo, hi] = LEVEL_RANGE[d.level];
   const lx = 40, lw = W - 80, ly = top + MAPH + 50;
-  for (let i = 0; i < lw; i++) {
-    ctx.fillStyle = `rgb(${tempColor(d.level, lo + ((hi - lo) * i) / lw).join(",")})`;
-    ctx.fillRect(lx + i, ly, 1, 30);
+  const nBands = Math.round((hi - lo) / TEMP_STEP);
+  const bandW = lw / nBands;
+  for (let i = 0; i < nBands; i++) {
+    ctx.fillStyle = `rgb(${tempColor(d.level, lo + i * TEMP_STEP + TEMP_STEP / 2).join(",")})`;
+    ctx.fillRect(lx + i * bandW, ly, Math.ceil(bandW), 30);
   }
   ctx.fillStyle = "#e2e8f0"; ctx.font = "22px system-ui, sans-serif"; ctx.textAlign = "center";
   for (let t = lo; t <= hi; t += 6) ctx.fillText(`${t}`, lx + ((t - lo) / (hi - lo)) * lw, ly + 60);
   ctx.textAlign = "left"; ctx.fillStyle = "#94a3b8"; ctx.font = "22px system-ui, sans-serif";
-  ctx.fillText("°C · izotermy po 2 °C · dáta Open-Meteo", lx, ly + 110);
+  ctx.fillText(`°C · pásy a izotermy po ${TEMP_STEP} °C · dáta Open-Meteo`, lx, ly + 110);
   ctx.textAlign = "right"; ctx.fillStyle = "#ffffff"; ctx.font = "bold 26px system-ui, sans-serif";
   ctx.fillText("Severe Weather Slovakia · swsko.sk", W - 40, ly + 110);
   const a = document.createElement("a");
