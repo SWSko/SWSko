@@ -3,14 +3,11 @@ import { useServerFn } from "@tanstack/react-start";
 import { useQuery } from "@tanstack/react-query";
 import { AlertTriangle } from "lucide-react";
 import { getSkObservations } from "@/lib/observations.functions";
+import { shmuFreshness } from "@/lib/observation-freshness";
 import { useT } from "@/i18n";
 
-/** Po koľkých minútach bez nových meraní zobrazíme upozornenie. */
-const STALE_MINUTES = 60;
-
 /**
- * Upozornenie, že merania zo SHMÚ momentálne nepribúdajú (výpadok zdroja).
- * Zmizne automaticky, hneď ako dáta začnú znova tiecť.
+ * Vek meraní nemusí zodpovedať veku súboru: zdroj môže publikovať oneskorene.
  */
 export default function StaleDataNotice() {
   const t = useT();
@@ -21,19 +18,18 @@ export default function StaleDataNotice() {
   const { data, isLoading } = useQuery({
     queryKey: ["sk-observations"],
     queryFn: () => fetchObs(),
-    refetchInterval: 10 * 60_000,
-    staleTime: 10 * 60_000,
+    refetchInterval: 2 * 60_000,
+    staleTime: 60_000,
     refetchIntervalInBackground: false,
-    refetchOnWindowFocus: false,
+    refetchOnWindowFocus: true,
   });
 
   if (!mounted || isLoading) return null;
 
   const readings = data ?? [];
-  const newest = readings.reduce((acc, r) => Math.max(acc, new Date(r.obsTime).getTime()), 0);
-  const ageMin = newest ? Math.round((Date.now() - newest) / 60_000) : null;
+  const { ageMinutes: ageMin, stale } = shmuFreshness(readings);
 
-  if (readings.length > 0 && ageMin !== null && ageMin < STALE_MINUTES) return null;
+  if (!stale) return null;
 
   const hours = ageMin !== null ? Math.floor(ageMin / 60) : 0;
   const agoText =
@@ -46,7 +42,7 @@ export default function StaleDataNotice() {
         <div className="text-sm">
           <p className="font-semibold text-amber-200">{t("home.stale.title")}</p>
           <p className="mt-1 text-muted-foreground">
-            {readings.length === 0
+            {ageMin === null
               ? t("home.stale.noData")
               : t("home.stale.oldData", { ago: agoText ?? "" })}
             {t("home.stale.willDisappear")}

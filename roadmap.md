@@ -1,5 +1,10 @@
 # Úlohy
 
+## Kontrola dostupnosti teplôt SHMÚ
+- [x] Porovnať živé súbory, čas meraní a zobrazené teploty
+- [x] Opraviť zavádzajúce hlásenie, obnovu a odolnosť načítavania
+- [x] Overiť testy a výsledné zobrazenie: 7 testov, 96 staníc, živé údaje načítané na náhľade aj verejnom webe
+
 ## Obrázok úhrnu zrážok za vlastné obdobie
 - [x] Umožniť zvoliť celé obdobie 1–48 hodín a zobraziť úhrny za zvolený počet hodín
 - [x] Pridať stiahnutie obrázka s vybraným obdobím a overiť výsledok na počítači aj telefóne

@@ -63,7 +63,9 @@ async function shmuFiles(folder: string): Promise<string[]> {
   const res = await shmuFetch(`/${folder}/`);
   if (!res) return [];
   const html = await res.text();
-  return [...html.matchAll(/href="(aws1min[^"]+\.json)"/g)].map((m) => m[1]!);
+  return [...html.matchAll(/href="(aws1min[^"]+\.json)"/g)]
+    .flatMap((match) => match[1] ? [match[1]] : [])
+    .sort();
 }
 
 /** SHMÚ občas zverejní prázdny súbor — merania nesmú byť staršie ako ~3 h. */
@@ -78,8 +80,13 @@ export async function fetchShmuReadings(): Promise<StationReading[]> {
     for (const file of files.slice(-24).reverse()) {
       const res = await shmuFetch(`/${folder}/${file}`);
       if (!res) continue;
-      const payload = (await res.json()) as { data?: Array<ShmuRow> };
-      if (!payload.data?.length) continue;
+      let payload: { data?: Array<ShmuRow> };
+      try {
+        payload = await res.json();
+      } catch {
+        continue;
+      }
+      if (!Array.isArray(payload.data) || !payload.data.length) continue;
 
       // zra_uhrn je úhrn za JEDNU minútu — pre 10-minútový úhrn potrebujeme
       // aj predchádzajúce súbory (jeden súbor pokrýva ~5 minút)
@@ -88,8 +95,12 @@ export async function fetchShmuReadings(): Promise<StationReading[]> {
       for (const prevFile of files.slice(Math.max(0, idx - 2), idx)) {
         const pr = await shmuFetch(`/${folder}/${prevFile}`);
         if (!pr) continue;
-        const pp = (await pr.json()) as { data?: Array<ShmuRow> };
-        if (pp.data?.length) rows.push(...pp.data);
+        try {
+          const pp = (await pr.json()) as { data?: Array<ShmuRow> };
+          if (Array.isArray(pp.data)) rows.push(...pp.data);
+        } catch {
+          // Chybný doplnkový súbor zrážok nesmie zahodiť dostupné teploty.
+        }
       }
 
       const latest = new Map<number, ShmuRow & { minuta: string; t: number }>();
@@ -123,7 +134,8 @@ export async function fetchShmuReadings(): Promise<StationReading[]> {
         if (!station) continue;
         if (!isPlausibleTemp(v.t, station.name)) continue;
         const obsTime = `${v.minuta}+01:00`;
-        if (Date.now() - new Date(obsTime).getTime() > MAX_AGE_MS) continue;
+        const measuredAt = Date.parse(obsTime);
+        if (!Number.isFinite(measuredAt) || Date.now() - measuredAt > MAX_AGE_MS || measuredAt > Date.now() + 5 * 60_000) continue;
         readings.push({
           id: `shmu-${ind}`,
           name: station.name,
