@@ -16,7 +16,7 @@ describe("SHMÚ temperature fetching", () => {
     try {
       const readings = await fetchShmuReadings();
       assert.equal(readings.find((r) => r.id === "shmu-11800")?.temp, -1.1);
-      assert.equal(readings.find((r) => r.id === "shmu-11800")?.obsTime, "2026-11-06T07:38:00+01:00");
+      assert.equal(readings.find((r) => r.id === "shmu-11800")?.obsTime, "2026-11-06T07:38:00Z");
     } finally {
       globalThis.fetch = originalFetch;
       Date.now = originalNow;
