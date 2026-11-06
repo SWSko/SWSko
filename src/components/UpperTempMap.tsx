@@ -30,8 +30,8 @@ function useUpperTemp(model: UpperModel, level: UpperLevel) {
       return body;
     },
     staleTime: 15 * 60_000,
-    retry: 8,
-    retryDelay: 20_000,
+    retry: 30,
+    retryDelay: 15_000,
   });
 }
 
@@ -90,6 +90,12 @@ function FitEurope() {
   return null;
 }
 
+function MapGrab({ onMap }: { onMap: (m: L.Map) => void }) {
+  const map = useMap();
+  useEffect(() => { onMap(map); }, [map, onMap]);
+  return null;
+}
+
 function ClickProbe({ onClick }: { onClick: (ll: L.LatLng) => void }) {
   useMapEvents({ click: (e) => onClick(e.latlng) });
   return null;
@@ -114,38 +120,52 @@ function Legend({ level, className = "" }: { level: UpperLevel; className?: stri
   );
 }
 
-async function exportImage(d: UpperTempData, frame: number, isos: Iso[]) {
-  const W = 1600, MAPH = 1200, H = MAPH + 320;
+type View = { s: number; n: number; w: number; e: number };
+async function exportImage(d: UpperTempData, frame: number, isos: Iso[], view: View) {
+  // Export exactly the area currently visible on the map (Mercator, same aspect as the view).
+  const W = 1600;
+  const vN = mercY(view.n), vS = mercY(view.s);
+  const MAPH = Math.round(Math.min(2000, Math.max(700, W * (vN - vS) / ((view.e - view.w) * Math.PI / 180))));
+  const H = MAPH + 320;
   const c = document.createElement("canvas");
   c.width = W; c.height = H;
   const ctx = c.getContext("2d")!;
   ctx.fillStyle = "#0b1220"; ctx.fillRect(0, 0, W, H);
   const s = d.lats[0], n = d.lats[d.lats.length - 1], wl = d.lons[0], el = d.lons[d.lons.length - 1];
-  const yN = mercY(n), yS = mercY(s);
   const top = 110;
-  const px = (lon: number) => ((lon - wl) / (el - wl)) * W;
-  const py = (lat: number) => top + ((yN - mercY(lat)) / (yN - yS)) * MAPH;
-  ctx.drawImage(renderField(d, frame, W / 2, MAPH / 2), 0, top, W, MAPH);
-  try {
-    const geo = await fetch("/data/europe-countries.geojson").then((r) => r.json());
-    ctx.strokeStyle = "rgba(0,0,0,0.55)"; ctx.lineWidth = 1.4;
-    for (const f of geo.features ?? []) {
-      const g = f.geometry; if (!g) continue;
-      const polys = g.type === "Polygon" ? [g.coordinates] : g.type === "MultiPolygon" ? g.coordinates : [];
-      for (const poly of polys) for (const ring of poly) {
-        ctx.beginPath();
-        ring.forEach(([lon, lat]: number[], i: number) => (i ? ctx.lineTo(px(lon), py(lat)) : ctx.moveTo(px(lon), py(lat))));
-        ctx.stroke();
-      }
-    }
-  } catch { /* borders optional */ }
+  const px = (lon: number) => ((lon - view.w) / (view.e - view.w)) * W;
+  const py = (lat: number) => top + ((vN - mercY(lat)) / (vN - vS)) * MAPH;
+  ctx.save();
+  ctx.beginPath(); ctx.rect(0, top, W, MAPH); ctx.clip();
+  const fx0 = px(wl), fx1 = px(el), fy0 = py(n), fy1 = py(s);
+  const zoomK = Math.max(1, (el - wl) / (view.e - view.w));
+  ctx.imageSmoothingEnabled = false;
+  ctx.drawImage(renderField(d, frame, Math.min(2400, Math.round(800 * zoomK)), Math.min(2000, Math.round(650 * zoomK))), fx0, fy0, fx1 - fx0, fy1 - fy0);
+  // Isotherms first (dark, thin), then borders on top in a contrasting light dashed style so they never blend.
   for (const iso of isos) {
-    ctx.strokeStyle = iso.value === 0 ? "rgba(255,255,255,0.95)" : "rgba(20,20,30,0.6)";
-    ctx.lineWidth = iso.value === 0 ? 3 : 1.2;
+    ctx.strokeStyle = iso.value === 0 ? "rgba(255,255,255,0.95)" : "rgba(15,23,42,0.55)";
+    ctx.lineWidth = iso.value === 0 ? 2.6 : 1;
+    ctx.setLineDash([]);
     ctx.beginPath();
     iso.points.forEach(([lat, lon], i) => (i ? ctx.lineTo(px(lon), py(lat)) : ctx.moveTo(px(lon), py(lat))));
     ctx.stroke();
   }
+  try {
+    const geo = await fetch("/data/europe-borders.geojson").then((r) => r.json());
+    ctx.strokeStyle = "rgba(255,255,255,0.75)"; ctx.lineWidth = 0.9; ctx.setLineDash([5, 3]);
+    for (const f of geo.features ?? []) {
+      const g = f.geometry; if (!g) continue;
+      const lines: number[][][] = g.type === "LineString" ? [g.coordinates] : g.type === "MultiLineString" ? g.coordinates
+        : g.type === "Polygon" ? g.coordinates : g.type === "MultiPolygon" ? g.coordinates.flat() : [];
+      for (const line of lines) {
+        ctx.beginPath();
+        line.forEach(([lon, lat], i) => (i ? ctx.lineTo(px(lon), py(lat)) : ctx.moveTo(px(lon), py(lat))));
+        ctx.stroke();
+      }
+    }
+    ctx.setLineDash([]);
+  } catch { /* borders optional */ }
+  ctx.restore();
   ctx.fillStyle = "#0b1220"; ctx.fillRect(0, 0, W, top); ctx.fillRect(0, top + MAPH, W, H - top - MAPH);
   ctx.fillStyle = "#ffffff"; ctx.font = "bold 44px system-ui, sans-serif";
   ctx.fillText(`Teplota ${d.level} hPa · ${UPPER_MODEL_LABEL[d.model]}`, 40, 62);
@@ -178,6 +198,8 @@ export default function UpperTempMap() {
   const [playing, setPlaying] = useState(false);
   const [probe, setProbe] = useState<L.LatLng | null>(null);
   const borders = useBorders();
+  const mapRef = useRef<L.Map | null>(null);
+  const grab = useMemo(() => (m: L.Map) => { mapRef.current = m; }, []);
   const q = useUpperTemp(model, level);
   const other = useUpperTemp(model === "gfs" ? "icon" : "gfs", level);
   const d = q.data;
@@ -215,7 +237,13 @@ export default function UpperTempMap() {
             <Button key={m} size="sm" variant={m === model ? "default" : "ghost"} onClick={() => setModel(m)}>{UPPER_MODEL_LABEL[m]}</Button>
           ))}
         </div>
-        <Button size="sm" variant="outline" className="ml-auto" disabled={!d} onClick={() => d && exportImage(d, f, isos)}>
+        <Button size="sm" variant="outline" className="ml-auto" disabled={!d} onClick={() => {
+          if (!d) return;
+          const b = mapRef.current?.getBounds();
+          const view = b ? { s: Math.max(-85, b.getSouth()), n: Math.min(85, b.getNorth()), w: b.getWest(), e: b.getEast() }
+            : { s: d.lats[0], n: d.lats[d.lats.length - 1], w: d.lons[0], e: d.lons[d.lons.length - 1] };
+          void exportImage(d, f, isos, view);
+        }}>
           <Download className="mr-1 h-4 w-4" /> Stiahnuť obrázok
         </Button>
       </div>
@@ -224,6 +252,7 @@ export default function UpperTempMap() {
         <MapContainer center={[52, 12]} zoom={4} minZoom={3} maxZoom={9} zoomSnap={0.25}
           style={{ height: "100%", width: "100%", background: "var(--map-surface)" }} scrollWheelZoom>
           <FitEurope />
+          <MapGrab onMap={grab} />
           <ClickProbe onClick={setProbe} />
           <TileLayer url="https://services.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/{z}/{y}/{x}"
             attribution="Esri World Imagery | Open-Meteo (GFS, ICON)" maxNativeZoom={19} maxZoom={9} />
