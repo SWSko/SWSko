@@ -115,7 +115,7 @@ function Legend({ level, className = "" }: { level: UpperLevel; className?: stri
 }
 
 async function exportImage(d: UpperTempData, frame: number, isos: Iso[]) {
-  const W = 1600, MAPH = 1200, H = MAPH + 220;
+  const W = 1600, MAPH = 1200, H = MAPH + 320;
   const c = document.createElement("canvas");
   c.width = W; c.height = H;
   const ctx = c.getContext("2d")!;
