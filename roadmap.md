@@ -1,5 +1,10 @@
 # Úlohy
 
+## Funkčnosť všetkých štyroch výškových modelov
+- [x] Overiť pôvodný ICON a GFS, ICON-EU, HARMONIE vo všetkých troch hladinách: všetkých 12 volieb funguje
+- [x] Opraviť vyraďovanie stále platnej predpovede po 24 hodinách, doplniť odstup pri limite zdroja a koordinovať načítanie hladín; 8 testov, všetky štyri PNG exporty a mobilné mapy overené
+- [x] Označiť starší stiahnutý beh: ICON dočasne používa predpoveď stiahnutú 6. 11. pre hodinový limit Open-Meteo; načítanie najnovšieho behu počas limitu nie je overené
+
 ## HARMONIE vo výškových mapách
 - [x] Overiť dostupné teploty 850/700/500 hPa a skutočné pokrytie vrátane Slovenska; maskovať body mimo regionálnej domény
 - [x] Pridať samostatný model do výberu, porovnania a exportu bez zmeny farieb

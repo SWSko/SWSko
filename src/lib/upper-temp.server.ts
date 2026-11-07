@@ -1,5 +1,6 @@
 import type { UpperLevel, UpperModel, UpperTempData } from "@/lib/upper-temp";
 import { UPPER_MODEL_CONFIG, supportsUpperPoint } from "@/lib/upper-temp-models";
+import { usableUpperBatch, UPPER_VARIABLES, type UpperPoint } from "@/lib/upper-temp-cache";
 
 // European grid fetched in cached batches to stay within the free source's per-minute budget.
 // ICON uses a finer 1° grid (its native resolution is ~13 km); GFS keeps 2°.
@@ -7,13 +8,27 @@ const axis = (from: number, to: number, step: number) => Array.from({ length: Ma
 const BATCH = 100;
 const BATCH_FRESH_MS = 3 * 60 * 60_000;
 const MAX_FETCHES_PER_CALL = 4;
-const VARS = ["temperature_850hPa", "temperature_700hPa", "temperature_500hPa"];
+const VARS = UPPER_VARIABLES;
 
-type Point = { hourly?: Record<string, (number | null)[] | string[]> & { time: string[] } };
+type Point = UpperPoint;
+let sourceRetryAt = 0;
+const modelInflight = new Map<UpperModel, Promise<UpperTempData>>();
 
 export class GridPendingError extends Error {}
 
 export async function fetchUpperTemp(model: UpperModel, level: UpperLevel): Promise<UpperTempData> {
+  const running = modelInflight.get(model);
+  if (running) {
+    const previous = await running;
+    if (previous.level === level) return previous;
+    return fetchUpperTemp(model, level);
+  }
+  const task = loadUpperTemp(model, level);
+  modelInflight.set(model, task);
+  try { return await task; } finally { modelInflight.delete(model); }
+}
+
+async function loadUpperTemp(model: UpperModel, level: UpperLevel): Promise<UpperTempData> {
   const config = UPPER_MODEL_CONFIG[model];
   const LATS = axis(32, config.north, config.step);
   const LONS = axis(-24, 44, config.step);
@@ -22,18 +37,21 @@ export async function fetchUpperTemp(model: UpperModel, level: UpperLevel): Prom
   const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
   const starts = Array.from({ length: Math.ceil(locations.length / BATCH) }, (_, i) => i * BATCH);
   const keys = starts.map((s) => `upper-temp-v2-${model}-${s}`);
-  const { data: rows } = await supabaseAdmin.from("weather_data_cache").select("cache_key,payload,fetched_at").in("cache_key", keys);
+  const { data: rows, error: readError } = await supabaseAdmin.from("weather_data_cache").select("cache_key,payload,fetched_at").in("cache_key", keys);
+  if (readError) throw new Error("Uložené dáta modelu sa nepodarilo načítať.");
   const stored = new Map((rows ?? []).map((r) => [r.cache_key as string, r as { payload: unknown; fetched_at: string }]));
   const batches: (Point[] | null)[] = [];
   let fetches = 0;
+  const nowHour = Math.floor(Date.now() / 3_600_000) * 3_600_000;
+  const currentMs = nowHour - (new Date(nowHour).getUTCHours() % 3) * 3_600_000;
+  const currentTime = new Date(currentMs).toISOString().slice(0, 16);
+  const hasMissing = starts.some((start, i) => !usableUpperBatch(stored.get(keys[i])?.payload, locations.slice(start, start + BATCH).length, currentTime));
   for (const [i, start] of starts.entries()) {
     const batch = locations.slice(start, start + BATCH);
     const hit = stored.get(keys[i]);
-    // Batches older than a day no longer overlap the current time axis, so they cannot fill a frame.
-    const usable = hit && Date.now() - Date.parse(hit.fetched_at) < 24 * 60 * 60_000;
-    const hitPoints = usable && Array.isArray(hit.payload) && hit.payload.length === batch.length ? hit.payload as Point[] : null;
+    const hitPoints = usableUpperBatch(hit?.payload, batch.length, currentTime) ? hit?.payload as Point[] : null;
     const fresh = hitPoints && hit && Date.now() - Date.parse(hit.fetched_at) < BATCH_FRESH_MS;
-    if (fresh || fetches >= MAX_FETCHES_PER_CALL) { batches.push(hitPoints); continue; }
+    if (fresh || (hasMissing && hitPoints) || Date.now() < sourceRetryAt || fetches >= MAX_FETCHES_PER_CALL) { batches.push(hitPoints); continue; }
     fetches++;
     const params = new URLSearchParams({
       latitude: batch.map((p) => p.lat).join(","),
@@ -45,12 +63,23 @@ export async function fetchUpperTemp(model: UpperModel, level: UpperLevel): Prom
     });
     try {
       const res = await fetch(`https://api.open-meteo.com/v1/forecast?${params}`, { signal: AbortSignal.timeout(20_000) });
-      if (!res.ok) throw new Error(`status ${res.status}`);
+      if (!res.ok) {
+        const detail = await res.text();
+        if (res.status === 429) {
+          const retry = Number(res.headers.get("retry-after"));
+          const delay = retry > 0 ? retry * 1000 : detail.includes("Hourly") ? 60 * 60_000 : detail.includes("Daily") ? 24 * 60 * 60_000 : 60_000;
+          sourceRetryAt = Date.now() + delay;
+        }
+        console.warn("Upper-air source unavailable", model, res.status);
+        throw new Error(`status ${res.status}`);
+      }
       const raw = (await res.json()) as Point[] | Point;
       const result = Array.isArray(raw) ? raw : [raw];
       if (result.length !== batch.length) throw new Error("incomplete");
       const now = new Date().toISOString();
-      await supabaseAdmin.from("weather_data_cache").upsert({ cache_key: keys[i], payload: result as never, fetched_at: now, updated_at: now });
+      const { error: writeError } = await supabaseAdmin.from("weather_data_cache").upsert({ cache_key: keys[i], payload: result as never, fetched_at: now, updated_at: now });
+      if (writeError) throw new Error("cache write failed");
+      stored.set(keys[i], { payload: result, fetched_at: now });
       batches.push(result);
     } catch {
       fetches = MAX_FETCHES_PER_CALL;
@@ -58,14 +87,15 @@ export async function fetchUpperTemp(model: UpperModel, level: UpperLevel): Prom
     }
   }
   const ready = batches.filter(Boolean).length;
-  if (ready < batches.length) throw new GridPendingError(`Pripravujem dáta (${ready}/${batches.length})`);
+  if (ready < batches.length) throw new GridPendingError(Date.now() < sourceRetryAt
+    ? `Zdroj dočasne obmedzil požiadavky. Ďalší pokus po ${new Date(sourceRetryAt).toLocaleTimeString("sk-SK", { timeZone: "Europe/Bratislava", hour: "2-digit", minute: "2-digit" })}`
+    : `Pripravujem dáta (${ready}/${batches.length})`);
 
   // Align all batches on a common start hour so a frame never mixes model runs' time axes.
   const complete = batches.filter((b): b is Point[] => b !== null);
   const firstTimes = complete.map((b) => b[0]?.hourly?.time[0]);
   if (firstTimes.some((t) => !t)) throw new Error("Bez aktuálnych dát modelu");
   const startMs = Math.max(...firstTimes.map((t) => Date.parse(`${t}Z`)));
-  const nowHour = Math.floor(Date.now() / 3_600_000) * 3_600_000;
   const firstMs = Math.max(startMs, nowHour - (new Date(nowHour).getUTCHours() % 3) * 3_600_000);
   const key = `temperature_${level}hPa`;
   const times: string[] = [];
@@ -87,5 +117,6 @@ export async function fetchUpperTemp(model: UpperModel, level: UpperLevel): Prom
     values.push(frame);
   }
   if (!times.length) throw new Error("Bez aktuálnych dát modelu");
-  return { model, level, lats: LATS, lons: LONS, times, values, generatedAt: new Date().toISOString() };
+  const fetchedAt = new Date(Math.min(...keys.map((key) => Date.parse(stored.get(key)?.fetched_at ?? new Date().toISOString())))).toISOString();
+  return { model, level, lats: LATS, lons: LONS, times, values, generatedAt: new Date().toISOString(), fetchedAt };
 }
