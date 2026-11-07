@@ -2,7 +2,7 @@ import { useEffect, useMemo, useRef, useState } from "react";
 import { MapContainer, ImageOverlay, TileLayer, Pane, Polyline, GeoJSON, Tooltip, useMap, useMapEvents, Popup } from "react-leaflet";
 import L from "leaflet";
 import "leaflet/dist/leaflet.css";
-import { useQuery } from "@tanstack/react-query";
+import { useQueries, useQuery } from "@tanstack/react-query";
 import { contours } from "d3-contour";
 import { Download, Loader2, Pause, Play } from "lucide-react";
 import { Button } from "@/components/ui/button";
@@ -20,8 +20,8 @@ function useBorders() {
   return g;
 }
 
-function useUpperTemp(model: UpperModel, level: UpperLevel) {
-  return useQuery({
+function upperTempOptions(model: UpperModel, level: UpperLevel) {
+  return {
     queryKey: ["upper-temp", model, level],
     queryFn: async (): Promise<UpperTempData> => {
       const res = await fetch(`/api/public/weather/upper-temp?model=${model}&level=${level}`);
@@ -32,7 +32,11 @@ function useUpperTemp(model: UpperModel, level: UpperLevel) {
     staleTime: 15 * 60_000,
     retry: 30,
     retryDelay: 15_000,
-  });
+  };
+}
+
+function useUpperTemp(model: UpperModel, level: UpperLevel) {
+  return useQuery(upperTempOptions(model, level));
 }
 
 const mercY = (lat: number) => Math.log(Math.tan(Math.PI / 4 + (lat * Math.PI) / 360));
@@ -201,7 +205,10 @@ export default function UpperTempMap() {
   const mapRef = useRef<L.Map | null>(null);
   const grab = useMemo(() => (m: L.Map) => { mapRef.current = m; }, []);
   const q = useUpperTemp(model, level);
-  const other = useUpperTemp(model === "gfs" ? "icon" : "gfs", level);
+  const comparisonModels = UPPER_MODELS.filter((m) => m !== model);
+  const comparisons = useQueries({ queries: comparisonModels.map((m) => ({
+    ...upperTempOptions(m, level), enabled: probe !== null,
+  })) });
   const d = q.data;
   const count = d?.times.length ?? 0;
   const f = Math.min(frame, Math.max(0, count - 1));
@@ -219,7 +226,7 @@ export default function UpperTempMap() {
     ? [[d.lats[0], d.lons[0]], [d.lats[d.lats.length - 1], d.lons[d.lons.length - 1]]] : null;
 
   const probeVals = probe && d ? UPPER_MODELS.map((m) => {
-    const src = m === model ? d : other.data;
+    const src = m === model ? d : comparisons[comparisonModels.indexOf(m)]?.data;
     const idx = src ? src.times.indexOf(d.times[f]) : -1;
     return { m, v: src && idx >= 0 ? sampleGrid(src, idx, probe.lat, probe.lng) : null };
   }) : [];
@@ -255,7 +262,7 @@ export default function UpperTempMap() {
           <MapGrab onMap={grab} />
           <ClickProbe onClick={setProbe} />
           <TileLayer url="https://services.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/{z}/{y}/{x}"
-            attribution="Esri World Imagery | Open-Meteo (GFS, ICON)" maxNativeZoom={19} maxZoom={9} />
+            attribution="Esri World Imagery | NOAA GFS, DWD ICON / ICON-EU via Open-Meteo" maxNativeZoom={19} maxZoom={9} />
           <Pane name="iso" style={{ zIndex: 450 }} />
           {imageUrl && bounds && <ImageOverlay url={imageUrl} bounds={bounds} opacity={0.92} />}
           {borders && <GeoJSON data={borders} pane="iso" interactive={false} style={{ color: "#0f172a", weight: 0.5, opacity: 0.3, fill: false }} />}

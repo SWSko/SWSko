@@ -1,5 +1,9 @@
 # Úlohy
 
+## ICON-EU vo výškových mapách
+- [x] Pridať tretí samostatný model pre 850/700/500 hPa, časovú os, porovnanie v bode a export
+- [ ] Overiť živé načítanie ICON-EU, testy a zobrazenie na počítači aj telefóne
+
 ## Kontrola dostupnosti teplôt SHMÚ
 - [x] Porovnať živé súbory, čas meraní a zobrazené teploty
 - [x] Opraviť zavádzajúce hlásenie, obnovu a odolnosť načítavania
