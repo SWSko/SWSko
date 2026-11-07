@@ -1,5 +1,5 @@
 import type { UpperLevel, UpperModel, UpperTempData } from "@/lib/upper-temp";
-import { UPPER_MODEL_CONFIG } from "@/lib/upper-temp-models";
+import { UPPER_MODEL_CONFIG, supportsUpperPoint } from "@/lib/upper-temp-models";
 
 // European grid fetched in cached batches to stay within the free source's per-minute budget.
 // ICON uses a finer 1° grid (its native resolution is ~13 km); GFS keeps 2°.
@@ -17,7 +17,8 @@ export async function fetchUpperTemp(model: UpperModel, level: UpperLevel): Prom
   const config = UPPER_MODEL_CONFIG[model];
   const LATS = axis(32, config.north, config.step);
   const LONS = axis(-24, 44, config.step);
-  const locations = LATS.flatMap((lat) => LONS.map((lon) => ({ lat, lon })));
+  const grid = LATS.flatMap((lat) => LONS.map((lon) => ({ lat, lon })));
+  const locations = grid.map((p, index) => ({ ...p, index })).filter((p) => supportsUpperPoint(model, p.lat, p.lon));
   const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
   const starts = Array.from({ length: Math.ceil(locations.length / BATCH) }, (_, i) => i * BATCH);
   const keys = starts.map((s) => `upper-temp-v2-${model}-${s}`);
@@ -71,15 +72,17 @@ export async function fetchUpperTemp(model: UpperModel, level: UpperLevel): Prom
   const values: (number | null)[][] = [];
   for (let h = 0; h <= 72; h += 3) {
     const iso = new Date(firstMs + h * 3_600_000).toISOString().slice(0, 16);
-    const frame: (number | null)[] = [];
+    const frame: (number | null)[] = Array(grid.length).fill(null);
     let ok = true;
+    let pointIndex = 0;
     for (const b of complete) for (const p of b) {
       const idx = p.hourly?.time.indexOf(iso) ?? -1;
       const v = idx >= 0 ? p.hourly?.[key]?.[idx] : null;
       if (idx < 0) ok = false;
-      frame.push(typeof v === "number" ? Math.round(v * 10) / 10 : null);
+      frame[locations[pointIndex].index] = typeof v === "number" && Number.isFinite(v) ? Math.round(v * 10) / 10 : null;
+      pointIndex++;
     }
-    if (!ok) break;
+    if (!ok || !frame.some((v) => v !== null)) break;
     times.push(`${iso}:00Z`);
     values.push(frame);
   }
