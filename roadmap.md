@@ -1,5 +1,9 @@
 # Úlohy
 
+## Funkčnosť všetkých štyroch výškových modelov
+- [ ] Overiť pôvodný ICON a GFS, ICON-EU, HARMONIE vo všetkých troch hladinách
+- [ ] Opraviť zistené chyby načítavania a overiť mapy aj sťahovanie
+
 ## HARMONIE vo výškových mapách
 - [x] Overiť dostupné teploty 850/700/500 hPa a skutočné pokrytie vrátane Slovenska; maskovať body mimo regionálnej domény
 - [x] Pridať samostatný model do výberu, porovnania a exportu bez zmeny farieb
