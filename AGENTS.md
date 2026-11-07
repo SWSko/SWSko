@@ -14,6 +14,7 @@
 - Keep European synoptic pressure in a separately keyed shared weather cache and generate contours with d3-contour; this preserves regional data and avoids per-browser grid downloads.
 - Do not render European model-derived fronts until a reliable analysis is validated; coarse pressure interpolation cannot establish front location or type.
 - European map exports accept the selected radar frame and synoptic time explicitly; the exported image must not silently switch to the latest frame.
+- Upper-air model identities and sampling grids live in a shared browser-safe configuration; fetch DWD ICON-EU pressure temperatures through Open-Meteo in the existing model-keyed shared cache, so regional and global ICON never share data or require client GRIB downloads.
 - All country lightning maps persist live strikes within the shared supported bounds, and the server resolves districts from trusted polygons; storm cooldowns filter only storm reports so rain cannot suppress thunderstorms.
 - Keep official 1/6/24-hour Slovak precipitation totals on the full SHMÚ gauge network; derive other 1–48-hour totals from retained 10-minute automatic-station history because the official source exposes no arbitrary periods.
 - Assess SHMÚ freshness from valid SHMÚ observation timestamps, not file publication or METAR fallback; preserve the documented fixed SEC offset until an authoritative source confirms a change.

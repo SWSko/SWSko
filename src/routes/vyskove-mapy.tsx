@@ -11,9 +11,9 @@ export const Route = createFileRoute("/vyskove-mapy")({
   head: () => ({
     meta: [
       { title: "Výškové mapy — teplota 850, 700 a 500 hPa | Severe Weather Slovakia" },
-      { name: "description", content: "Predpoveď teploty v hladinách 850, 700 a 500 hPa nad Európou z modelov GFS a ICON, na 72 hodín." },
+      { name: "description", content: "Predpoveď teploty v hladinách 850, 700 a 500 hPa nad Európou z modelov GFS, ICON a ICON-EU, na 72 hodín." },
       { property: "og:title", content: "Výškové mapy Európy — SWS" },
-      { property: "og:description", content: "Teplota v 850, 700 a 500 hPa nad Európou podľa modelov GFS a ICON." },
+      { property: "og:description", content: "Teplota v 850, 700 a 500 hPa nad Európou podľa modelov GFS, ICON a ICON-EU." },
       { property: "og:type", content: "website" },
       { property: "og:url", content: "https://swsko.sk/vyskove-mapy" },
       { name: "twitter:card", content: "summary_large_image" },
@@ -41,7 +41,7 @@ function UpperMapsPage() {
         </span>
         <div>
           <h1 className="text-2xl font-semibold tracking-tight sm:text-3xl">Výškové mapy</h1>
-          <p className="text-sm text-muted-foreground">Teplota v hladinách 850, 700 a 500 hPa nad Európou · modely GFS a ICON</p>
+          <p className="text-sm text-muted-foreground">Teplota v hladinách 850, 700 a 500 hPa nad Európou · GFS, ICON a ICON-EU</p>
         </div>
       </header>
       <ClientOnly fallback={<Fallback />}>
@@ -50,7 +50,7 @@ function UpperMapsPage() {
         </Suspense>
       </ClientOnly>
       <p className="mt-4 text-xs text-muted-foreground">
-        Kliknutím na mapu zobrazíš teplotu v bode z oboch modelov. Mriežka 2°, mapa je prehľadová. Dáta: NOAA GFS a DWD ICON cez Open-Meteo, obnova podľa behov modelov.
+        Dáta: NOAA GFS a DWD ICON / ICON-EU cez Open-Meteo. Prehľadová mriežka: GFS 2°, ICON a ICON-EU 1°; nejde o natívne rozlíšenie modelov. ICON-EU pokrýva európsku oblasť po 71° s. š.
       </p>
     </div>
   );

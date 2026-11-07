@@ -1,9 +1,8 @@
 // Shared types and colour scale for upper-air temperature maps (browser-safe).
 export const UPPER_LEVELS = [850, 700, 500] as const;
 export type UpperLevel = (typeof UPPER_LEVELS)[number];
-export const UPPER_MODELS = ["gfs", "icon"] as const;
-export type UpperModel = (typeof UPPER_MODELS)[number];
-export const UPPER_MODEL_LABEL: Record<UpperModel, string> = { gfs: "GFS", icon: "ICON" };
+import type { UpperModel } from "@/lib/upper-temp-models";
+export { UPPER_MODELS, UPPER_MODEL_LABEL, type UpperModel } from "@/lib/upper-temp-models";
 
 export type UpperTempData = {
   model: UpperModel;
