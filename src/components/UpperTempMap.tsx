@@ -309,6 +309,9 @@ export default function UpperTempMap() {
         </div>
       )}
 
+      {d?.fetchedAt && Date.now() - Date.parse(d.fetchedAt) > 6 * 60 * 60_000 && (
+        <p className="text-xs text-muted-foreground">Zobrazená uložená predpoveď · dáta stiahnuté {fmtTime(d.fetchedAt)}. Novšie dáta sa obnovia podľa dostupnosti zdroja.</p>
+      )}
       <Legend level={level} />
     </div>
   );

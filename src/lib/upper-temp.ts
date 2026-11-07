@@ -12,6 +12,7 @@ export type UpperTempData = {
   times: string[]; // ISO UTC, 3-hour step
   values: (number | null)[][]; // [frame][row * lons.length + col]
   generatedAt: string;
+  fetchedAt?: string;
 };
 
 /** Colour range per level (°C). */
