@@ -1,5 +1,10 @@
 # Úlohy
 
+## HARMONIE vo výškových mapách
+- [x] Overiť dostupné teploty 850/700/500 hPa a skutočné pokrytie vrátane Slovenska; maskovať body mimo regionálnej domény
+- [x] Pridať samostatný model do výberu, porovnania a exportu bez zmeny farieb
+- [x] Overiť 5 testov, živé načítanie všetkých troch hladín (1471 bodov, 20 dostupných termínov), PNG export a mapu na počítači aj telefóne bez vodorovného pretečenia
+
 ## ICON-EU vo výškových mapách
 - [x] Pridať tretí samostatný model pre 850/700/500 hPa, časovú os, porovnanie v bode a export
 - [x] Overiť živé načítanie ICON-EU: 25 časov do +72 h, 2760 bodov bez chýbajúcich hodnôt, 2 testy; všetky tri hladiny aj PNG exporty a zobrazenie na počítači/telefóne

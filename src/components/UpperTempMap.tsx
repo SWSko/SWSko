@@ -46,7 +46,8 @@ const invMercY = (y: number) => (360 / Math.PI) * Math.atan(Math.exp(y)) - 90;
 function renderField(d: UpperTempData, frame: number, w = 700, h = 600) {
   const c = document.createElement("canvas");
   c.width = w; c.height = h;
-  const ctx = c.getContext("2d")!;
+  const ctx = c.getContext("2d");
+  if (!ctx) throw new Error("Obrázok sa nepodarilo vytvoriť.");
   const img = ctx.createImageData(w, h);
   const s = d.lats[0], n = d.lats[d.lats.length - 1], wl = d.lons[0], el = d.lons[d.lons.length - 1];
   const yN = mercY(n), yS = mercY(s);
@@ -68,19 +69,20 @@ function renderField(d: UpperTempData, frame: number, w = 700, h = 600) {
 type Iso = { value: number; points: [number, number][] };
 function isotherms(d: UpperTempData, frame: number): Iso[] {
   const grid = d.values[frame];
-  if (!grid || grid.some((v) => v == null)) return [];
+  if (!grid) return [];
   const [lo, hi] = LEVEL_RANGE[d.level];
   const levels: number[] = [];
   for (let t = Math.floor(lo / TEMP_STEP) * TEMP_STEP - 12; t <= hi + 10; t += TEMP_STEP) levels.push(t);
   const nx = d.lons.length, ny = d.lats.length;
   const dy = d.lats[1] - d.lats[0], dx = d.lons[1] - d.lons[0];
-  return contours().size([nx, ny]).thresholds(levels)(grid as number[]).flatMap((shape) =>
+  return contours().size([nx, ny]).thresholds(levels)(grid.map((v) => v ?? -Infinity)).flatMap((shape) =>
     shape.coordinates.flatMap((poly) => poly.flatMap((ring) => {
       const lines: [number, number][][] = [];
       let line: [number, number][] = [];
       for (const [x, y] of ring) {
-        if (x <= 0 || y <= 0 || x >= nx || y >= ny) { if (line.length > 1) lines.push(line); line = []; }
-        else line.push([d.lats[0] + (y - 0.5) * dy, d.lons[0] + (x - 0.5) * dx]);
+        const lat = d.lats[0] + (y - 0.5) * dy, lon = d.lons[0] + (x - 0.5) * dx;
+        if (x <= 0 || y <= 0 || x >= nx || y >= ny || sampleGrid(d, frame, lat, lon) == null) { if (line.length > 1) lines.push(line); line = []; }
+        else line.push([lat, lon]);
       }
       if (line.length > 1) lines.push(line);
       return lines.map((points) => ({ value: shape.value, points }));
@@ -133,7 +135,8 @@ async function exportImage(d: UpperTempData, frame: number, isos: Iso[], view: V
   const H = MAPH + 320;
   const c = document.createElement("canvas");
   c.width = W; c.height = H;
-  const ctx = c.getContext("2d")!;
+  const ctx = c.getContext("2d");
+  if (!ctx) throw new Error("Obrázok sa nepodarilo vytvoriť.");
   ctx.fillStyle = "#0b1220"; ctx.fillRect(0, 0, W, H);
   const s = d.lats[0], n = d.lats[d.lats.length - 1], wl = d.lons[0], el = d.lons[d.lons.length - 1];
   const top = 110;
@@ -239,7 +242,7 @@ export default function UpperTempMap() {
             <Button key={l} size="sm" variant={l === level ? "default" : "ghost"} onClick={() => setLevel(l)}>{l} hPa</Button>
           ))}
         </div>
-        <div className="flex rounded-lg border border-border p-0.5">
+        <div className="flex flex-wrap rounded-lg border border-border p-0.5">
           {UPPER_MODELS.map((m) => (
             <Button key={m} size="sm" variant={m === model ? "default" : "ghost"} onClick={() => setModel(m)}>{UPPER_MODEL_LABEL[m]}</Button>
           ))}
@@ -262,7 +265,7 @@ export default function UpperTempMap() {
           <MapGrab onMap={grab} />
           <ClickProbe onClick={setProbe} />
           <TileLayer url="https://services.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/{z}/{y}/{x}"
-            attribution="Esri World Imagery | NOAA GFS, DWD ICON / ICON-EU via Open-Meteo" maxNativeZoom={19} maxZoom={9} />
+            attribution="Esri World Imagery | NOAA GFS, DWD ICON / ICON-EU, KNMI HARMONIE via Open-Meteo" maxNativeZoom={19} maxZoom={9} />
           <Pane name="iso" style={{ zIndex: 450 }} />
           {imageUrl && bounds && <ImageOverlay url={imageUrl} bounds={bounds} opacity={0.92} />}
           {borders && <GeoJSON data={borders} pane="iso" interactive={false} style={{ color: "#0f172a", weight: 0.5, opacity: 0.3, fill: false }} />}
