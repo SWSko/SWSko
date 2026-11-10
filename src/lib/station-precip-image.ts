@@ -23,28 +23,17 @@ export type PrecipStation = {
   mm: number;
 };
 
-/** Farba úhrnu v exportnom obrázku podľa schválenej štvorstupňovej legendy. */
-export const PRECIP_BANDS: Array<{ to: number; color: string; dark: boolean }> = [
-  { to: 3, color: "#164500", dark: true },
-  { to: 7, color: "#90ee90", dark: false },
-  { to: 20, color: "#87ceeb", dark: false },
-  { to: Infinity, color: "#0000ff", dark: true },
-];
+import {
+  PRECIP_BANDS,
+  precipBandLabel,
+  precipColor,
+  precipTextColor,
+} from "@/lib/precip-bands";
 
-export function precipColor(mm: number): string {
-  for (const band of PRECIP_BANDS) if (mm <= band.to) return band.color;
-  return PRECIP_BANDS[PRECIP_BANDS.length - 1].color;
-}
+export { PRECIP_BANDS, precipColor, precipTextColor };
 
-/** Čitateľný text štítka: pri tmavých farbách biely, pri svetlých farba pásma. */
-export function precipTextColor(mm: number): string {
-  for (const band of PRECIP_BANDS) if (mm <= band.to) return band.dark ? "#ffffff" : band.color;
-  return "#ffffff";
-}
-
-/** Vodorovná štvorstupňová stupnica úhrnov pod mapou (rovnaký štýl ako veterná legenda). */
+/** Vodorovná stupnica úhrnov pod mapou (rovnaký štýl ako veterná legenda). */
 export function drawPrecipScale(ctx: CanvasRenderingContext2D, x: number, y: number, w: number) {
-  const lo = [0, 3, 7, 20];
   const segW = w / PRECIP_BANDS.length;
   ctx.textAlign = "center";
   ctx.textBaseline = "middle";
@@ -56,7 +45,7 @@ export function drawPrecipScale(ctx: CanvasRenderingContext2D, x: number, y: num
     ctx.fill();
     ctx.fillStyle = band.dark ? "#ffffff" : "#0b1220";
     ctx.font = "800 14px system-ui, -apple-system, Segoe UI, sans-serif";
-    ctx.fillText(band.to === Infinity ? `nad ${lo[i]} mm` : `${lo[i]}–${band.to} mm`, sx + segW / 2, y + 14);
+    ctx.fillText(precipBandLabel(band), sx + segW / 2, y + 14);
   }
   ctx.textAlign = "left";
   ctx.textBaseline = "alphabetic";
