@@ -34,7 +34,7 @@ export const Route = createFileRoute("/chat")({
 
 type ChatMessage = {
   id: string;
-  user_id: string;
+  is_mine: boolean;
   author_name: string;
   body: string;
   created_at: string;
@@ -66,43 +66,19 @@ function ChatPage() {
 
     async function load() {
       const since = new Date(Date.now() - DAY_MS).toISOString();
-      const { data, error } = await supabase
-        .from("chat_messages")
-        .select("id, user_id, author_name, body, created_at")
-        .gte("created_at", since)
-        .order("created_at", { ascending: true })
-        .limit(300);
+      const { data, error } = await supabase.rpc("list_chat_messages", { _since: since });
       if (!active) return;
       if (error) toast.error(t("page.chat.loadError"));
-      setMessages((data as ChatMessage[]) ?? []);
+      else setMessages((data as ChatMessage[]) ?? []);
       setLoadingMessages(false);
     }
 
     load();
-
-    const channel = supabase
-      .channel("chat-messages")
-      .on(
-        "postgres_changes",
-        { event: "INSERT", schema: "public", table: "chat_messages" },
-        (payload) => {
-          const msg = payload.new as ChatMessage;
-          setMessages((prev) => (prev.some((m) => m.id === msg.id) ? prev : [...prev, msg]));
-        },
-      )
-      .on(
-        "postgres_changes",
-        { event: "DELETE", schema: "public", table: "chat_messages" },
-        (payload) => {
-          const removed = payload.old as { id?: string };
-          setMessages((prev) => prev.filter((m) => m.id !== removed.id));
-        },
-      )
-      .subscribe();
+    const timer = window.setInterval(load, 5000);
 
     return () => {
       active = false;
-      supabase.removeChannel(channel);
+      window.clearInterval(timer);
     };
   }, []);
 
@@ -115,15 +91,21 @@ function ChatPage() {
     const body = text.trim();
     if (!body || !user) return;
     setSending(true);
-    const { error } = await supabase
+    const { data: inserted, error } = await supabase
       .from("chat_messages")
-      .insert({ user_id: user.id, author_name: authorName, body: body.slice(0, 1000) });
+      .insert({ user_id: user.id, author_name: authorName, body: body.slice(0, 1000) })
+      .select("id, author_name, body, created_at")
+      .single();
     setSending(false);
     if (error) {
       toast.error(t("page.chat.sendError"));
       return;
     }
     setText("");
+    if (inserted) {
+      const msg: ChatMessage = { ...inserted, is_mine: true };
+      setMessages((prev) => (prev.some((m) => m.id === msg.id) ? prev : [...prev, msg]));
+    }
   }
 
   async function remove(id: string) {
@@ -153,7 +135,7 @@ function ChatPage() {
             <p className="text-sm text-muted-foreground">{t("page.chat.empty")}</p>
           ) : (
             messages.map((m) => {
-              const mine = m.user_id === user?.id;
+              const mine = m.is_mine;
               return (
                 <div key={m.id} className={`flex ${mine ? "justify-end" : "justify-start"}`}>
                   <div

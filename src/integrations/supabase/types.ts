@@ -1256,6 +1256,16 @@ export type Database = {
         Args: { _id: string; _type: string }
         Returns: number
       }
+      list_chat_messages: {
+        Args: { _since: string }
+        Returns: {
+          author_name: string
+          body: string
+          created_at: string
+          id: string
+          is_mine: boolean
+        }[]
+      }
       track_daily_visit: { Args: { _visitor: string }; Returns: undefined }
     }
     Enums: {
