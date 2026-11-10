@@ -15,6 +15,13 @@
       "when": 1791486216142,
       "tag": "0001_create_shared_weather_cache",
       "breakpoints": true
+    },
+    {
+      "idx": 2,
+      "version": "7",
+      "when": 1794334374018,
+      "tag": "0002_tighten_chat_posts_storage_reads",
+      "breakpoints": true
     }
   ]
 }
