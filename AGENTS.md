@@ -24,3 +24,4 @@
 - Invalidate the shared reports query prefix after submission so all country lists, maps and history refresh together.
 - Scheduled HTTP jobs must fail closed when their shared secret is missing or cannot be loaded.
 - Reuse ReportsLoadNotice for report loading failures and keep cached data separate from empty-state messages, so source outages never imply zero reports.
+- Use MapPageLayout for specialized Slovak map page chrome while retaining each map renderer and controls, so consistent presentation never removes domain-specific capabilities.

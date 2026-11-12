@@ -1,7 +1,10 @@
 # Úlohy
 
 ## Pokračovanie auditu — zjednotenie máp
-- [ ] Schváliť rozsah spoločného ovládania máp; čaká na rozhodnutie používateľa
+- [x] Schváliť rozsah spoločného ovládania máp
+- [x] Zjednotiť rámec Radaru, Vetra a Zrážok; zachovať mapy, zdroje, ovládanie aj exporty
+- [x] Overiť desktop aj mobil 382 × 639 bez pretečenia; skutočné nárazy a staničné úhrny, časovú os zrážok, obdobie 2 h, stiahnutie vetra a oba formáty úhrnov; 3 testy prešli, build OK
+- Radar používa aktuálne nastavený statický zdroj SHMÚ: jeho snímka bola overená; animácia alternatívneho zdroja ani denné/hodinové exporty vetra sa v tomto kroku nemenili a neboli osobitne skúšané.
 - Ďalšie zásahy do komunity, jazykov, presnosti hraníc a prihlasovania nie sú súčasťou tohto kroku.
 
 ## Funkčnosť všetkých štyroch výškových modelov

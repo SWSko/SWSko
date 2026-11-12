@@ -1,11 +1,11 @@
 import { useT } from "@/i18n";
-import { createFileRoute, useLocation } from "@tanstack/react-router";
-import { Suspense, useState } from "react";
+import { createFileRoute } from "@tanstack/react-router";
+import { useState } from "react";
 import { lazyRetry } from "@/lib/lazy-retry";
-import { CloudRain, Loader2, Radar as RadarIcon, MapPin } from "lucide-react";
+import { CloudRain, Radar as RadarIcon, MapPin } from "lucide-react";
 import { usePageView } from "@/components/ViewCounter";
-import MapTabs from "@/components/MapTabs";
-import ShareButtons from "@/components/ShareButtons";
+import MapPageLayout from "@/components/MapPageLayout";
+import { Button } from "@/components/ui/button";
 
 const PrecipMap = lazyRetry(() => import("@/components/PrecipMap"));
 const StationPrecipMap = lazyRetry(() => import("@/components/StationPrecipMap"));
@@ -37,67 +37,24 @@ export const Route = createFileRoute("/zrazky")({
 function PrecipPage() {
   const t = useT();
   usePageView("page", "zrazky");
-  const location = useLocation();
-  const shareUrl = `https://swsko.sk${location.pathname}`;
   const [view, setView] = useState<"radar" | "stations">("radar");
   return (
-    <div className="mx-auto w-full max-w-5xl px-4 py-10 sm:px-6 sm:py-14">
-      <MapTabs />
-      <div className="mb-6">
-        <div className="flex items-center gap-3">
-          <span className="flex h-10 w-10 items-center justify-center rounded-xl bg-sky-400/15 text-sky-400">
-            <CloudRain className="h-5 w-5" />
-          </span>
-          <div>
-            <h1 className="text-2xl font-semibold tracking-tight sm:text-3xl">{t("map.page.precip.title")}</h1>
-            <p className="text-sm text-muted-foreground">
-              {t("map.page.precip.intro")}
-            </p>
-          </div>
+    <MapPageLayout title={t("map.page.precip.title")} description={t("map.page.precip.intro")} icon={CloudRain} tone="precip"
+      controls={
+        <div role="group" aria-label={t("map.page.precip.title")} className="flex max-w-full flex-wrap gap-1 rounded-xl border border-border/70 bg-card/60 p-1">
+          <Button variant="ghost" aria-pressed={view === "radar"} onClick={() => setView("radar")}
+            className={view === "radar" ? "bg-map-precip/15 text-map-precip-selected" : "text-muted-foreground"}>
+            <RadarIcon /> {t("map.precip.view.radar")}
+          </Button>
+          <Button variant="ghost" aria-pressed={view === "stations"} onClick={() => setView("stations")}
+            className={view === "stations" ? "bg-map-precip/15 text-map-precip-selected" : "text-muted-foreground"}>
+            <MapPin /> {t("map.precip.view.stations")}
+          </Button>
         </div>
-      </div>
-
-      <div className="mb-4 inline-flex rounded-xl border border-border/70 bg-card/60 p-1">
-        <button
-          type="button"
-          onClick={() => setView("radar")}
-          className={`flex items-center gap-1.5 rounded-lg px-3 py-1.5 text-sm font-medium ${
-            view === "radar" ? "bg-sky-400/15 text-sky-300" : "text-muted-foreground hover:text-foreground"
-          }`}
-        >
-          <RadarIcon className="h-4 w-4" /> {t("map.precip.view.radar")}
-        </button>
-        <button
-          type="button"
-          onClick={() => setView("stations")}
-          className={`flex items-center gap-1.5 rounded-lg px-3 py-1.5 text-sm font-medium ${
-            view === "stations" ? "bg-sky-400/15 text-sky-300" : "text-muted-foreground hover:text-foreground"
-          }`}
-        >
-          <MapPin className="h-4 w-4" /> {t("map.precip.view.stations")}
-        </button>
-      </div>
-
-      <Suspense
-        fallback={
-          <div className="flex aspect-[2/1] w-full items-center justify-center rounded-xl border border-border bg-card/40">
-            <Loader2 className="h-8 w-8 animate-spin text-primary" />
-          </div>
-        }
-      >
-        {view === "radar" ? <PrecipMap /> : <StationPrecipMap />}
-      </Suspense>
-
-      <p className="mt-4 text-xs text-muted-foreground">
-        {view === "radar" ? t("map.page.precip.note") : t("map.stprecip.note")}
-      </p>
-
-      <ShareButtons
-        url={shareUrl}
-        title={t("map.page.precip.title") + " — Severe Weather Slovakia"}
-        variant="compact"
-        className="mt-4 justify-start"
-      />
-    </div>
+      }
+      details={<p>{view === "radar" ? t("map.page.precip.note") : t("map.stprecip.note")}</p>}
+    >
+      {view === "radar" ? <PrecipMap /> : <StationPrecipMap />}
+    </MapPageLayout>
   );
 }
