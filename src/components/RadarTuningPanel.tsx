@@ -30,7 +30,6 @@ import {
 import {
   analyzePrecip,
   type PrecipAnalysis,
-  type PrecipCell,
 } from "@/lib/precip-cells";
 import {
   MIN_CELLS,

@@ -6,7 +6,7 @@ import type { Feature, FeatureCollection } from "geojson";
 import { Zap } from "lucide-react";
 import CountryMapImageExport from "@/components/CountryMapImageExport";
 import { DISTRICT_BASE_STYLE, featureContains, isNearFeatures } from "@/lib/geo-utils";
-import { useT, translate } from "@/i18n";
+import { useT } from "@/i18n";
 import { useLightning, AT_LIGHTNING_BBOX } from "@/hooks/useLightning";
 
 /** koľko km od hraníc Rakúska ešte výboj zobrazíme */

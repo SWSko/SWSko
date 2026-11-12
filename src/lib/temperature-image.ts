@@ -16,7 +16,6 @@ import type { StationReading } from "@/lib/station-types";
 import type { DailyExtremes } from "@/lib/observations.functions";
 
 const W = 1200;
-const H = 1200;
 
 /** Farba podľa teploty — zladená s farbami v tabuľke staníc. */
 export function tempColor(t: number): string {

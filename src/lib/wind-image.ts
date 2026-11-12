@@ -16,7 +16,6 @@ import { WIND_LEVEL_COLOR, toKmh, windLevel } from "@/lib/wind-constants";
 import type { WindGust } from "@/lib/wind.functions";
 
 const W = 1200;
-const H = 1200;
 
 /** Zdieľateľná PNG grafika s nameranými nárazmi vetra. */
 export async function renderWindImage(gusts: WindGust[]): Promise<ReportImageResult> {

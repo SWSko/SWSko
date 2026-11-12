@@ -93,7 +93,7 @@ function AdminArticleEditPage() {
     setSaving(true);
     setError(null);
     try {
-      const result = await save({
+      await save({
         data: {
           id: form.id,
           title: form.title!,

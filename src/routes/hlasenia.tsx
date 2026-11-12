@@ -2,24 +2,18 @@ import { useT } from "@/i18n";
 import { createFileRoute, ClientOnly } from "@tanstack/react-router";
 import { useServerFn } from "@tanstack/react-start";
 import { useSuspenseQuery, useQuery, useQueryClient, queryOptions } from "@tanstack/react-query";
-import { Suspense, useEffect, useMemo, useRef, useState } from "react";
+import { Suspense, useEffect, useMemo, useState } from "react";
 import { lazyRetry } from "@/lib/lazy-retry";
 import {
   listReports,
   listReportsByOkres,
   listReportsHistory,
-  createReport,
   deleteReport,
   type Report,
 } from "@/lib/reports.functions";
 import { Button } from "@/components/ui/button";
-import { Input } from "@/components/ui/input";
-import { Textarea } from "@/components/ui/textarea";
-import { Label } from "@/components/ui/label";
 import { toast } from "sonner";
-import { MapPin, Loader2, Send, Plus, RefreshCw, Trash2 } from "lucide-react";
-import ObecAutocomplete from "@/components/ObecAutocomplete";
-import { useCurrentUser } from "@/hooks/useCurrentUser";
+import { MapPin, Loader2, Plus, RefreshCw, Trash2 } from "lucide-react";
 import { useIsStaff } from "@/hooks/useIsStaff";
 import { JAV_STYLE, JAV_TYPES, styleForJav } from "@/lib/jav-style";
 import { Filter } from "lucide-react";

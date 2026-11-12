@@ -34,8 +34,6 @@ export async function cutoutMapFromImage(
     }
     const px = data.data;
 
-    const at = (x: number, y: number) => (y * w + x) * 4;
-
     // Mapa je najväčšia súvislá farebná plocha. Na rozdiel od porovnávania
     // s farbou pozadia sa tak nestratí svetlomodrý východ a čierny tieň sa
     // nepovažuje za súčasť Slovenska.

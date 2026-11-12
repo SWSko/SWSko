@@ -4,7 +4,6 @@ import { useT } from "@/i18n";
 import { EmptyState } from "@/components/DataState";
 import { listEncyclopediaEntries, type EncyclopediaListItem } from "@/lib/encyclopedia.functions";
 import { Card, CardContent, CardHeader } from "@/components/ui/card";
-import { BookOpenIcon } from "lucide-react";
 
 export const Route = createFileRoute("/encyklopedia/")({
   component: EncyclopediaPage,

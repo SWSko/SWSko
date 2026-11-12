@@ -1,6 +1,6 @@
 import { useEffect, useMemo, useState } from "react";
 import { createFileRoute, useLocation } from "@tanstack/react-router";
-import { Sunrise, Sunset, Moon, Stars, Eclipse, Orbit } from "lucide-react";
+import { Sunrise, Moon, Stars, Eclipse, Orbit } from "lucide-react";
 import { MoonGlyph } from "@/components/MoonGlyph";
 import { SkyPlacePicker } from "@/components/SkyPlacePicker";
 import {

@@ -17,7 +17,6 @@ import { compassLabel, type StormCell } from "@/lib/storm-cells";
 
 const W = 1200;
 const H = 1200;
-const SCALE = 2;
 
 const STORM = "#f59e0b";
 
