@@ -97,3 +97,12 @@
 - [x] Časová os Teraz až +24 h po 3 hodinách
 - [x] Tlak a fronty v tmavom exporte mapy s časom platnosti a atribúciou
 - [x] Admin: mapa modelových úhrnov zrážok 24/48 h (farby podľa predlohy SWS)
+
+## Dohodnuté opravy auditu (bod 1)
+- [x] Opraviť texty krajín a obnovu hlásení HU/PL
+- [x] Sprístupniť /cz, /at, /hu, /pl s príslušnou krajinou
+- [x] Rozlíšiť chybu načítania hlásení od prázdneho zoznamu
+- [x] Uzavrieť plánovač pri chýbajúcom kľúči a nastaviť LF
+- [x] Overiť testy a stránky na telefóne aj počítači
+
+- Overené: 4 testy, živé mapy všetkých štyroch krajín, mobilné HU hlásenia a odmietnutie plánovača bez kľúča (401). Obnova HU/PL overená testom spoločnej cache; nové verejné hlásenie sa pri kontrole neodosielalo. Simuláciu výpadku zdroja sa nepodarilo overiť v prehliadači.

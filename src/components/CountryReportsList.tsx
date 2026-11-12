@@ -10,6 +10,7 @@ import { styleForJav } from "@/lib/jav-style";
 import { useIsStaff } from "@/hooks/useIsStaff";
 import { useT } from "@/i18n";
 import { javLabel } from "@/lib/jav-i18n";
+import ReportsLoadNotice from "@/components/ReportsLoadNotice";
 
 /** Zoznam posledných hlásení pre danú krajinu s možnosťou mazania pre adminov. */
 export default function CountryReportsList({ country }: { country: Exclude<CountryCode, "SK"> }) {
@@ -20,7 +21,7 @@ export default function CountryReportsList({ country }: { country: Exclude<Count
   const removeFn = useServerFn(deleteReport);
   const [deletingId, setDeletingId] = useState<string | null>(null);
 
-  const { data: reports = [] } = useQuery({
+  const { data: reports = [], isPending, isError, isFetching, refetch } = useQuery({
     queryKey: ["reports", key],
     queryFn: () => listReports({ data: { country } }),
     refetchInterval: 60_000,
@@ -43,7 +44,7 @@ export default function CountryReportsList({ country }: { country: Exclude<Count
   return (
     <div className="mt-6 rounded-xl border border-border bg-card/60 p-5 sm:p-6">
       <h2 className="mb-4 text-lg font-semibold">{t("report.list.title")}</h2>
-      {reports.length === 0 ? (
+      {isPending || isError ? <ReportsLoadNotice error={isError} retry={refetch} fetching={isFetching} /> : reports.length === 0 ? (
         <p className="text-sm text-muted-foreground">{t("report.list.empty")}</p>
       ) : (
         <ul className="max-h-[600px] space-y-3 overflow-y-auto pr-1">

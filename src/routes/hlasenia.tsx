@@ -30,6 +30,7 @@ import ReportForm from "@/components/ReportForm";
 import MapTimeline from "@/components/MapTimeline";
 import ShareButtons from "@/components/ShareButtons";
 import { useLocation } from "@tanstack/react-router";
+import ReportsLoadNotice from "@/components/ReportsLoadNotice";
 
 const ReportsMap = lazyRetry(() => import("@/components/ReportsMap"));
 const ReportsImageExport = lazyRetry(() => import("@/components/ReportsImageExport"));
@@ -104,6 +105,7 @@ function ReportsPage() {
     data: reports,
     dataUpdatedAt,
     isFetching,
+    isError,
   } = useSuspenseQuery({
     ...reportsQuery(() => listFn()),
     refetchInterval: 5 * 60_000,
@@ -111,7 +113,7 @@ function ReportsPage() {
     refetchIntervalInBackground: false,
     refetchOnWindowFocus: false,
   });
-  const { data: okresCounts } = useSuspenseQuery({
+  const { data: okresCounts, isError: countsError } = useSuspenseQuery({
     ...okresCountsQuery(() => countsFn()),
     refetchInterval: 5 * 60_000,
     staleTime: 5 * 60_000,
@@ -148,7 +150,7 @@ function ReportsPage() {
       (_, i) => end - (TIMELINE_STEPS - 1 - i) * TIMELINE_STEP_MS,
     );
   }, [anchor]);
-  const { data: history, isFetching: historyLoading } = useQuery({
+  const { data: history, isFetching: historyLoading, isError: historyError, refetch: refetchHistory } = useQuery({
     queryKey: ["reports", "history"],
     queryFn: () => historyFn(),
     enabled: !isLive,
@@ -228,6 +230,9 @@ function ReportsPage() {
           </span>
         </div>
       </header>
+      {isError || countsError || (!isLive && historyError) ? (
+        <ReportsLoadNotice error retry={() => isLive ? qcTop.invalidateQueries({ queryKey: ["reports"] }) : refetchHistory()} fetching={isFetching || historyLoading} />
+      ) : null}
 
       <div className="mb-4 flex justify-center sm:hidden">
         <Button
@@ -264,7 +269,7 @@ function ReportsPage() {
       </div>
 
       <div className="mt-8">
-        <RecentList
+        {!(isError || countsError || (!isLive && historyError)) ? <RecentList
           reports={filtered}
           activeTypes={activeTypes}
           activeOkres={activeOkres}
@@ -282,7 +287,7 @@ function ReportsPage() {
             setActiveTypes(new Set());
             setActiveOkres("");
           }}
-        />
+        /> : null}
       </div>
 
       <p className="mt-6 text-xs text-muted-foreground">

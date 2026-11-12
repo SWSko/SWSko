@@ -19,3 +19,8 @@
 - All country lightning maps persist live strikes within the shared supported bounds, and the server resolves districts from trusted polygons; storm cooldowns filter only storm reports so rain cannot suppress thunderstorms.
 - Keep official 1/6/24-hour Slovak precipitation totals on the full SHMÚ gauge network; derive other 1–48-hour totals from retained 10-minute automatic-station history because the official source exposes no arbitrary periods.
 - Assess SHMÚ freshness from valid SHMÚ observation timestamps, not file publication or METAR fallback; preserve the documented fixed SEC offset until an authoritative source confirms a change.
+
+- Reuse HomePage for the index and country home routes; explicit country routes persist their selection so shared navigation remains consistent.
+- Invalidate the shared reports query prefix after submission so all country lists, maps and history refresh together.
+- Scheduled HTTP jobs must fail closed when their shared secret is missing or cannot be loaded.
+- Reuse ReportsLoadNotice for report loading failures and keep cached data separate from empty-state messages, so source outages never imply zero reports.

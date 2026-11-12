@@ -21,14 +21,19 @@ export async function loadCronKey(): Promise<string | null> {
  * tajný kľúč v hlavičke `x-cron-secret` v konštantnom čase.
  */
 export async function cronSecretOk(request: Request): Promise<boolean> {
-  const expected = await loadCronKey();
-  if (!expected) return true; // kľúč zatiaľ nenastavený — nespôsobíme výpadok úloh
+  let expected: string | null;
+  try {
+    expected = await loadCronKey();
+  } catch {
+    return false;
+  }
+  if (!expected) return false; // Bez kľúča je plánovač vždy uzavretý.
   const provided = request.headers.get("x-cron-secret") ?? "";
   const a = new TextEncoder().encode(provided);
   const b = new TextEncoder().encode(expected);
   if (a.length !== b.length) return false;
   let diff = 0;
-  for (let i = 0; i < a.length; i++) diff |= a[i]! ^ b[i]!;
+  for (let i = 0; i < a.length; i++) diff |= (a[i] ?? 0) ^ (b[i] ?? 0);
   return diff === 0;
 }
 

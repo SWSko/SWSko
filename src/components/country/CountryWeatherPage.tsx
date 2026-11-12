@@ -53,7 +53,7 @@ const CONF: Record<
     center: [47.6, 13.3],
     title: "Aktuálne teploty v Rakúsku",
     intro:
-      "Merania automatických staníc GeoSphere Austria – jedna až dve stanice na každý český okres. Údaje sa obnovujú každých 30 minút.",
+      "Merania automatických staníc GeoSphere Austria podľa rakúskych okresov. Údaje sa obnovujú každých 30 minút.",
     source: "GeoSphere Austria (TAWES)",
   },
   HU: {

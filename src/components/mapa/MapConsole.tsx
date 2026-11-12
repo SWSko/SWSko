@@ -27,6 +27,7 @@ import { fetchShmuPrecipGridClient } from "@/lib/precip-shmu";
 import { analyzePrecip, type PrecipAnalysis } from "@/lib/precip-cells";
 import type { PrecipGrid } from "@/lib/precip-field";
 import { styleForJav } from "@/lib/jav-style";
+import { useQuery } from "@tanstack/react-query";
 
 /** Zachytáva klik do mapy pri výbere polohy pre rýchle hlásenie. */
 function ClickPicker({ active, onPoint }: { active: boolean; onPoint: (p: L.LatLng) => void }) {
@@ -66,7 +67,11 @@ export default function MapConsole() {
   const [frames, setFrames] = useState<ShmuFrameFile[]>([]);
   const [index, setIndex] = useState(0);
   const [zoom, setZoom] = useState(7);
-  const [reports, setReports] = useState<Report[]>([]);
+  const { data: reports = [], isPending: reportsPending, isError: reportsError, isFetching: reportsFetching, refetch: loadReports } = useQuery({
+    queryKey: ["reports", "list"],
+    queryFn: () => listReports(),
+    refetchInterval: 60_000,
+  });
   const [gusts, setGusts] = useState<WindGust[]>([]);
   const [grid, setGrid] = useState<PrecipGrid | null>(null);
   const [selected, setSelected] = useState<Report[] | null>(null);
@@ -106,20 +111,11 @@ export default function MapConsole() {
 
   const strikes = useLightning(true, true, resolveOkres, isNearSlovakia);
 
-  const loadReports = useCallback(() => {
-    listReports()
-      .then(setReports)
-      .catch(() => {});
-  }, []);
-
   useEffect(() => {
-    loadReports();
     listRecentGusts()
       .then(setGusts)
       .catch(() => {});
-    const t = window.setInterval(loadReports, 60_000);
-    return () => window.clearInterval(t);
-  }, [loadReports]);
+  }, []);
 
   // radarové snímky
   useEffect(() => {
@@ -301,7 +297,7 @@ export default function MapConsole() {
 
       {/* bočný panel */}
       <aside className="w-full shrink-0 overflow-y-auto border-t border-border bg-background/60 p-3 lg:h-full lg:w-80 lg:border-l lg:border-t-0">
-        <NowPanel storms={storms} strikes={strikes.length} reports={reports} onLayer={showLayer} />
+        <NowPanel storms={storms} strikes={strikes.length} reports={reports} onLayer={showLayer} reportsPending={reportsPending} reportsError={reportsError} reportsFetching={reportsFetching} retryReports={loadReports} />
       </aside>
 
 

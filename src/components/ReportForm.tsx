@@ -14,8 +14,9 @@ import { createReport } from "@/lib/reports.functions";
 import type { CountryCode } from "@/lib/countries";
 import { useT } from "@/i18n";
 import { javLabel } from "@/lib/jav-i18n";
+import { refreshReports } from "@/lib/reports-refresh";
 
-/** Formulár na pridanie hlásenia — spoločný pre SK, ČR aj Rakúsko. */
+/** Formulár na pridanie hlásenia — spoločný pre všetkých päť krajín. */
 export default function ReportForm({
   onSuccess,
   country = "SK",
@@ -94,12 +95,7 @@ export default function ReportForm({
         lat: null,
         lon: null,
       });
-      await Promise.all([
-        qc.invalidateQueries({ queryKey: ["reports", "list"] }),
-        qc.invalidateQueries({ queryKey: ["reports", "okres-counts"] }),
-        qc.invalidateQueries({ queryKey: ["reports", "cz"] }),
-        qc.invalidateQueries({ queryKey: ["reports", "at"] }),
-      ]);
+      await refreshReports(qc);
       onSuccess?.();
     } catch (err) {
       toast.error(err instanceof Error ? err.message : t("report.form.errSave"));

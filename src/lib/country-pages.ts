@@ -92,10 +92,10 @@ const PAGE_META: Record<NeighborCountry, Record<CountryPage, PageMeta>> = {
         "Merania staníc GeoSphere Austria podľa okresov — teplota, vietor, nárazy, vlhkosť a tlak.",
     },
     "predpoved-okresy": {
-      title: "Předpověď na 3 dny podle okresů ČR — modely | SWS",
+      title: "Predpoveď na 3 dni podľa okresov Rakúska — modely | SWS",
       description:
-        "Vyber český okres a porovnaj predpovedné modely: teploty, zrážky, šanca na búrky a vietor na najbližšie 3 dni.",
-      ogTitle: "Predpoveď na 3 dni pre každý okres ČR",
+        "Vyber rakúsky okres a porovnaj predpovedné modely: teploty, zrážky, šanca na búrky a vietor na najbližšie 3 dni.",
+      ogTitle: "Predpoveď na 3 dni pre okresy Rakúska",
       ogDescription:
         "Porovnanie modelov ICON, ICON-D2, ECMWF, GFS, ARPEGE, UKMO a HARMONIE pre 94 okresov Rakúska.",
     },
@@ -145,10 +145,10 @@ const PAGE_META: Record<NeighborCountry, Record<CountryPage, PageMeta>> = {
         "Merania staníc HungaroMet podľa okresov — teplota, vietor, nárazy, vlhkosť a tlak.",
     },
     "predpoved-okresy": {
-      title: "Předpověď na 3 dny podle okresů ČR — modely | SWS",
+      title: "Predpoveď na 3 dni podľa žúp Maďarska — modely | SWS",
       description:
         "Vyber župu a porovnaj predpovedné modely: teploty, zrážky, šanca na búrky a vietor na najbližšie 3 dni.",
-      ogTitle: "Predpoveď na 3 dni pre každý okres ČR",
+      ogTitle: "Predpoveď na 3 dni pre župy Maďarska",
       ogDescription:
         "Porovnanie modelov ICON, ICON-D2, ECMWF, GFS, ARPEGE, UKMO a HARMONIE pre 20 okresov Maďarska.",
     },
@@ -198,10 +198,10 @@ const PAGE_META: Record<NeighborCountry, Record<CountryPage, PageMeta>> = {
         "Merania staníc IMGW-PIB podľa okresov — teplota, vietor, nárazy, vlhkosť a tlak.",
     },
     "predpoved-okresy": {
-      title: "Předpověď na 3 dny podle okresů ČR — modely | SWS",
+      title: "Predpoveď na 3 dni podľa regiónov Poľska — modely | SWS",
       description:
         "Vyber okres a porovnaj predpovedné modely: teploty, zrážky, šanca na búrky a vietor na najbližšie 3 dni.",
-      ogTitle: "Predpoveď na 3 dni pre každý okres ČR",
+      ogTitle: "Predpoveď na 3 dni pre regióny Poľska",
       ogDescription:
         "Porovnanie modelov ICON, ICON-D2, ECMWF, GFS, ARPEGE, UKMO a HARMONIE pre 73 okresov Poľska.",
     },
@@ -244,6 +244,26 @@ export function countryPageHead(country: NeighborCountry, page: CountryPage) {
       { name: "description", content: meta.description },
       { property: "og:title", content: meta.ogTitle },
       { property: "og:description", content: meta.ogDescription },
+      { property: "og:type", content: "website" },
+      { property: "og:url", content: url },
+      { name: "twitter:card", content: "summary_large_image" },
+    ],
+    links: [{ rel: "canonical", href: url }],
+  };
+}
+
+/** Samostatná domovská adresa každej susednej krajiny. */
+export function countryHomeHead(country: NeighborCountry) {
+  const names = { CZ: "Česko", AT: "Rakúsko", HU: "Maďarsko", PL: "Poľsko" };
+  const title = `${names[country]} — počasie, radar a hlásenia | SWS`;
+  const description = `Aktuálne počasie, merania staníc, radar a komunitné hlásenia: ${names[country]}.`;
+  const url = `https://swsko.sk/${COUNTRY_SLUG[country]}`;
+  return {
+    meta: [
+      { title },
+      { name: "description", content: description },
+      { property: "og:title", content: title },
+      { property: "og:description", content: description },
       { property: "og:type", content: "website" },
       { property: "og:url", content: url },
       { name: "twitter:card", content: "summary_large_image" },

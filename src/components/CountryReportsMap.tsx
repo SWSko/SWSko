@@ -6,6 +6,7 @@ import { featureContains } from "@/lib/geo-utils";
 import QuickReport from "@/components/mapa/QuickReport";
 import ReportsMap from "@/components/ReportsMap";
 import { useT, type TranslationKey } from "@/i18n";
+import ReportsLoadNotice from "@/components/ReportsLoadNotice";
 
 type Conf = {
   geoUrl: string;
@@ -65,7 +66,7 @@ export default function CountryReportsMap({ country }: { country: Country }) {
     };
   }, [conf.geoUrl]);
 
-  const { data: allReports = [], refetch } = useQuery({
+  const { data: allReports = [], refetch, isPending, isError, isFetching } = useQuery({
     // Malé písmená: rovnaký kľúč používa zoznam hlásení aj obnova po odoslaní formulára.
     queryKey: ["reports", country.toLowerCase()],
     queryFn: () => listReports({ data: { country } }),
@@ -100,9 +101,9 @@ export default function CountryReportsMap({ country }: { country: Country }) {
 
   return (
     <>
-      <div className="mb-2 text-xs text-muted-foreground">
+      {isPending || isError ? <ReportsLoadNotice error={isError} retry={refetch} fetching={isFetching} /> : <div className="mb-2 text-xs text-muted-foreground">
         {t(conf.activeKey)} <strong>{reports.length}</strong>
-      </div>
+      </div>}
 
       <ReportsMap
         reports={reports}

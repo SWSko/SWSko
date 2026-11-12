@@ -6,6 +6,7 @@ import { useServerFn } from "@tanstack/react-start";
 import { Loader2, ArrowRight } from "lucide-react";
 import { listReports } from "@/lib/reports.functions";
 import { useT } from "@/i18n";
+import ReportsLoadNotice from "@/components/ReportsLoadNotice";
 
 const ReportsMap = lazyRetry(() => import("@/components/ReportsMap"));
 
@@ -21,7 +22,7 @@ function MapFallback() {
 export default function HomeReportsMap() {
   const t = useT();
   const listFn = useServerFn(listReports);
-  const { data } = useQuery({
+  const { data, isPending, isError, isFetching, refetch } = useQuery({
     queryKey: ["reports", "list"],
     queryFn: () => listFn(),
     staleTime: 5 * 60_000,
@@ -44,6 +45,7 @@ export default function HomeReportsMap() {
           <ArrowRight className="h-3.5 w-3.5" />
         </Link>
       </div>
+      {isPending || isError ? <ReportsLoadNotice error={isError} retry={refetch} fetching={isFetching} /> : null}
       <ClientOnly fallback={<MapFallback />}>
         <Suspense fallback={<MapFallback />}>
           <ReportsMap reports={reports} />

@@ -3,6 +3,7 @@ import type { Report } from "@/lib/reports.functions";
 import type { LayerKey } from "@/components/mapa/layer-keys";
 import { useT } from "@/i18n";
 import { javLabel } from "@/lib/jav-i18n";
+import ReportsLoadNotice from "@/components/ReportsLoadNotice";
 
 /** Bočný panel „Teraz na Slovensku“ — tri rýchle ukazovatele, každý prepne vrstvu. */
 export default function NowPanel({
@@ -10,11 +11,19 @@ export default function NowPanel({
   strikes,
   reports,
   onLayer,
+  reportsPending,
+  reportsError,
+  reportsFetching,
+  retryReports,
 }: {
   storms: number;
   strikes: number;
   reports: Report[];
   onLayer: (layer: LayerKey) => void;
+  reportsPending: boolean;
+  reportsError: boolean;
+  reportsFetching: boolean;
+  retryReports: () => unknown;
 }) {
   const t = useT();
   const rows = [
@@ -34,7 +43,7 @@ export default function NowPanel({
       key: "hlasenia" as const,
       icon: MapPin,
       tone: "text-primary",
-      label: reports.length === 1 ? t("map.now.reportsOne", { count: reports.length }) : reports.length >= 2 && reports.length <= 4 ? t("map.now.reportsFew", { count: reports.length }) : t("map.now.reportsMany", { count: reports.length }),
+      label: reportsPending || reportsError ? t("report.list.title") : reports.length === 1 ? t("map.now.reportsOne", { count: reports.length }) : reports.length >= 2 && reports.length <= 4 ? t("map.now.reportsFew", { count: reports.length }) : t("map.now.reportsMany", { count: reports.length }),
     },
   ];
 
@@ -63,7 +72,7 @@ export default function NowPanel({
 
       <section className="rounded-xl border border-border bg-card/70 p-3 backdrop-blur">
         <h2 className="mb-2 text-sm font-semibold">{t("report.list.title")}</h2>
-        {reports.length === 0 ? (
+        {reportsPending || reportsError ? <ReportsLoadNotice error={reportsError} retry={retryReports} fetching={reportsFetching} /> : reports.length === 0 ? (
           <p className="text-xs text-muted-foreground">{t("map.now.noRecentReports")}</p>
         ) : (
           <ul className="space-y-2">

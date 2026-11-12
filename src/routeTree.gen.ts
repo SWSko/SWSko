@@ -44,6 +44,7 @@ import { Route as AuthenticatedProfilRouteImport } from './routes/_authenticated
 import { Route as AuthenticatedVitajRouteImport } from './routes/_authenticated/vitaj'
 import { Route as AktualityIndexRouteImport } from './routes/aktuality.index'
 import { Route as AktualitySlugRouteImport } from './routes/aktuality.$slug'
+import { Route as AtIndexRouteImport } from './routes/at.index'
 import { Route as AtBleskyRouteImport } from './routes/at.blesky'
 import { Route as AtHlaseniaRouteImport } from './routes/at.hlasenia'
 import { Route as AtPocasieRouteImport } from './routes/at.pocasie'
@@ -51,6 +52,7 @@ import { Route as AtPredpovedOkresyRouteImport } from './routes/at.predpoved-okr
 import { Route as AtRadarRouteImport } from './routes/at.radar'
 import { Route as AtVietorRouteImport } from './routes/at.vietor'
 import { Route as AtZrazkyRouteImport } from './routes/at.zrazky'
+import { Route as CzIndexRouteImport } from './routes/cz.index'
 import { Route as CzBleskyRouteImport } from './routes/cz.blesky'
 import { Route as CzHlaseniaRouteImport } from './routes/cz.hlasenia'
 import { Route as CzPocasieRouteImport } from './routes/cz.pocasie'
@@ -65,6 +67,7 @@ import { Route as DiskusiaIndexRouteImport } from './routes/diskusia.index'
 import { Route as DiskusiaSlugRouteImport } from './routes/diskusia.$slug'
 import { Route as EncyklopediaIndexRouteImport } from './routes/encyklopedia.index'
 import { Route as EncyklopediaSlugRouteImport } from './routes/encyklopedia.$slug'
+import { Route as HuIndexRouteImport } from './routes/hu.index'
 import { Route as HuBleskyRouteImport } from './routes/hu.blesky'
 import { Route as HuHlaseniaRouteImport } from './routes/hu.hlasenia'
 import { Route as HuPocasieRouteImport } from './routes/hu.pocasie'
@@ -72,6 +75,7 @@ import { Route as HuPredpovedOkresyRouteImport } from './routes/hu.predpoved-okr
 import { Route as HuRadarRouteImport } from './routes/hu.radar'
 import { Route as HuVietorRouteImport } from './routes/hu.vietor'
 import { Route as HuZrazkyRouteImport } from './routes/hu.zrazky'
+import { Route as PlIndexRouteImport } from './routes/pl.index'
 import { Route as PlBleskyRouteImport } from './routes/pl.blesky'
 import { Route as PlHlaseniaRouteImport } from './routes/pl.hlasenia'
 import { Route as PlPocasieRouteImport } from './routes/pl.pocasie'
@@ -315,6 +319,11 @@ const AktualitySlugRoute = AktualitySlugRouteImport.update({
   path: '/$slug',
   getParentRoute: () => AktualityRoute,
 } as any)
+const AtIndexRoute = AtIndexRouteImport.update({
+  id: '/at/',
+  path: '/at/',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const AtBleskyRoute = AtBleskyRouteImport.update({
   id: '/at/blesky',
   path: '/at/blesky',
@@ -348,6 +357,11 @@ const AtVietorRoute = AtVietorRouteImport.update({
 const AtZrazkyRoute = AtZrazkyRouteImport.update({
   id: '/at/zrazky',
   path: '/at/zrazky',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const CzIndexRoute = CzIndexRouteImport.update({
+  id: '/cz/',
+  path: '/cz/',
   getParentRoute: () => rootRouteImport,
 } as any)
 const CzBleskyRoute = CzBleskyRouteImport.update({
@@ -420,6 +434,11 @@ const EncyklopediaSlugRoute = EncyklopediaSlugRouteImport.update({
   path: '/$slug',
   getParentRoute: () => EncyklopediaRoute,
 } as any)
+const HuIndexRoute = HuIndexRouteImport.update({
+  id: '/hu/',
+  path: '/hu/',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const HuBleskyRoute = HuBleskyRouteImport.update({
   id: '/hu/blesky',
   path: '/hu/blesky',
@@ -453,6 +472,11 @@ const HuVietorRoute = HuVietorRouteImport.update({
 const HuZrazkyRoute = HuZrazkyRouteImport.update({
   id: '/hu/zrazky',
   path: '/hu/zrazky',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const PlIndexRoute = PlIndexRouteImport.update({
+  id: '/pl/',
+  path: '/pl/',
   getParentRoute: () => rootRouteImport,
 } as any)
 const PlBleskyRoute = PlBleskyRouteImport.update({
@@ -906,9 +930,13 @@ export interface FileRoutesByFullPath {
   '/predpovede/$id': typeof PredpovedeIdRoute
   '/widget/radar': typeof WidgetRadarRoute
   '/aktuality/': typeof AktualityIndexRoute
+  '/at/': typeof AtIndexRoute
+  '/cz/': typeof CzIndexRoute
   '/deti/': typeof DetiIndexRoute
   '/diskusia/': typeof DiskusiaIndexRoute
   '/encyklopedia/': typeof EncyklopediaIndexRoute
+  '/hu/': typeof HuIndexRoute
+  '/pl/': typeof PlIndexRoute
   '/predpovede/': typeof PredpovedeIndexRoute
   '/admin/aerologia': typeof AuthenticatedAdminAerologiaRoute
   '/admin/burky': typeof AuthenticatedAdminBurkyRoute
@@ -1032,9 +1060,13 @@ export interface FileRoutesByTo {
   '/predpovede/$id': typeof PredpovedeIdRoute
   '/widget/radar': typeof WidgetRadarRoute
   '/aktuality': typeof AktualityIndexRoute
+  '/at': typeof AtIndexRoute
+  '/cz': typeof CzIndexRoute
   '/deti': typeof DetiIndexRoute
   '/diskusia': typeof DiskusiaIndexRoute
   '/encyklopedia': typeof EncyklopediaIndexRoute
+  '/hu': typeof HuIndexRoute
+  '/pl': typeof PlIndexRoute
   '/predpovede': typeof PredpovedeIndexRoute
   '/admin/aerologia': typeof AuthenticatedAdminAerologiaRoute
   '/admin/burky': typeof AuthenticatedAdminBurkyRoute
@@ -1166,9 +1198,13 @@ export interface FileRoutesById {
   '/predpovede/$id': typeof PredpovedeIdRoute
   '/widget/radar': typeof WidgetRadarRoute
   '/aktuality/': typeof AktualityIndexRoute
+  '/at/': typeof AtIndexRoute
+  '/cz/': typeof CzIndexRoute
   '/deti/': typeof DetiIndexRoute
   '/diskusia/': typeof DiskusiaIndexRoute
   '/encyklopedia/': typeof EncyklopediaIndexRoute
+  '/hu/': typeof HuIndexRoute
+  '/pl/': typeof PlIndexRoute
   '/predpovede/': typeof PredpovedeIndexRoute
   '/_authenticated/admin/aerologia': typeof AuthenticatedAdminAerologiaRoute
   '/_authenticated/admin/burky': typeof AuthenticatedAdminBurkyRoute
@@ -1300,9 +1336,13 @@ export interface FileRouteTypes {
     | '/predpovede/$id'
     | '/widget/radar'
     | '/aktuality/'
+    | '/at/'
+    | '/cz/'
     | '/deti/'
     | '/diskusia/'
     | '/encyklopedia/'
+    | '/hu/'
+    | '/pl/'
     | '/predpovede/'
     | '/admin/aerologia'
     | '/admin/burky'
@@ -1426,9 +1466,13 @@ export interface FileRouteTypes {
     | '/predpovede/$id'
     | '/widget/radar'
     | '/aktuality'
+    | '/at'
+    | '/cz'
     | '/deti'
     | '/diskusia'
     | '/encyklopedia'
+    | '/hu'
+    | '/pl'
     | '/predpovede'
     | '/admin/aerologia'
     | '/admin/burky'
@@ -1559,9 +1603,13 @@ export interface FileRouteTypes {
     | '/predpovede/$id'
     | '/widget/radar'
     | '/aktuality/'
+    | '/at/'
+    | '/cz/'
     | '/deti/'
     | '/diskusia/'
     | '/encyklopedia/'
+    | '/hu/'
+    | '/pl/'
     | '/predpovede/'
     | '/_authenticated/admin/aerologia'
     | '/_authenticated/admin/burky'
@@ -1683,6 +1731,10 @@ export interface RootRouteChildren {
   PlVietorRoute: typeof PlVietorRoute
   PlZrazkyRoute: typeof PlZrazkyRoute
   WidgetRadarRoute: typeof WidgetRadarRoute
+  AtIndexRoute: typeof AtIndexRoute
+  CzIndexRoute: typeof CzIndexRoute
+  HuIndexRoute: typeof HuIndexRoute
+  PlIndexRoute: typeof PlIndexRoute
   ApiPublicLegacyLoginRoute: typeof ApiPublicLegacyLoginRoute
   ApiPublicMigrateUsersRoute: typeof ApiPublicMigrateUsersRoute
   ApiPublicVersionRoute: typeof ApiPublicVersionRoute
@@ -1972,6 +2024,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AktualitySlugRouteImport
       parentRoute: typeof AktualityRoute
     }
+    '/at/': {
+      id: '/at/'
+      path: '/at'
+      fullPath: '/at/'
+      preLoaderRoute: typeof AtIndexRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/at/blesky': {
       id: '/at/blesky'
       path: '/at/blesky'
@@ -2019,6 +2078,13 @@ declare module '@tanstack/react-router' {
       path: '/at/zrazky'
       fullPath: '/at/zrazky'
       preLoaderRoute: typeof AtZrazkyRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/cz/': {
+      id: '/cz/'
+      path: '/cz'
+      fullPath: '/cz/'
+      preLoaderRoute: typeof CzIndexRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/cz/blesky': {
@@ -2119,6 +2185,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof EncyklopediaSlugRouteImport
       parentRoute: typeof EncyklopediaRoute
     }
+    '/hu/': {
+      id: '/hu/'
+      path: '/hu'
+      fullPath: '/hu/'
+      preLoaderRoute: typeof HuIndexRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/hu/blesky': {
       id: '/hu/blesky'
       path: '/hu/blesky'
@@ -2166,6 +2239,13 @@ declare module '@tanstack/react-router' {
       path: '/hu/zrazky'
       fullPath: '/hu/zrazky'
       preLoaderRoute: typeof HuZrazkyRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/pl/': {
+      id: '/pl/'
+      path: '/pl'
+      fullPath: '/pl/'
+      preLoaderRoute: typeof PlIndexRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/pl/blesky': {
@@ -2841,6 +2921,10 @@ const rootRouteChildren: RootRouteChildren = {
   PlVietorRoute: PlVietorRoute,
   PlZrazkyRoute: PlZrazkyRoute,
   WidgetRadarRoute: WidgetRadarRoute,
+  AtIndexRoute: AtIndexRoute,
+  CzIndexRoute: CzIndexRoute,
+  HuIndexRoute: HuIndexRoute,
+  PlIndexRoute: PlIndexRoute,
   ApiPublicLegacyLoginRoute: ApiPublicLegacyLoginRoute,
   ApiPublicMigrateUsersRoute: ApiPublicMigrateUsersRoute,
   ApiPublicVersionRoute: ApiPublicVersionRoute,
