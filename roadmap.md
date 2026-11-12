@@ -1,5 +1,9 @@
 # Úlohy
 
+## Pokračovanie auditu — zjednotenie máp
+- [ ] Schváliť rozsah spoločného ovládania máp; čaká na rozhodnutie používateľa
+- Ďalšie zásahy do komunity, jazykov, presnosti hraníc a prihlasovania nie sú súčasťou tohto kroku.
+
 ## Funkčnosť všetkých štyroch výškových modelov
 - [x] Overiť pôvodný ICON a GFS, ICON-EU, HARMONIE vo všetkých troch hladinách: všetkých 12 volieb funguje
 - [x] Opraviť vyraďovanie stále platnej predpovede po 24 hodinách, doplniť odstup pri limite zdroja a koordinovať načítanie hladín; 8 testov, všetky štyri PNG exporty a mobilné mapy overené
