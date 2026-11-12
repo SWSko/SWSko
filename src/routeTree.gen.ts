@@ -132,8 +132,6 @@ import { Route as ApiPublicRadarChmiFramesRouteImport } from './routes/api/publi
 import { Route as ApiPublicRadarChmiImageRouteImport } from './routes/api/public/radar/chmi/image'
 import { Route as ApiPublicRadarIncaFramesRouteImport } from './routes/api/public/radar/inca/frames'
 import { Route as ApiPublicRadarIncaImageRouteImport } from './routes/api/public/radar/inca/image'
-import { Route as ApiPublicRadarLevelFramesRouteImport } from './routes/api/public/radar/level/frames'
-import { Route as ApiPublicRadarLevelImageRouteImport } from './routes/api/public/radar/level/image'
 import { Route as ApiPublicRadarOmszFramesRouteImport } from './routes/api/public/radar/omsz/frames'
 import { Route as ApiPublicRadarOmszImageRouteImport } from './routes/api/public/radar/omsz/image'
 import { Route as ApiPublicRadarOperaFramesRouteImport } from './routes/api/public/radar/opera/frames'
@@ -794,18 +792,6 @@ const ApiPublicRadarIncaImageRoute = ApiPublicRadarIncaImageRouteImport.update({
   path: '/api/public/radar/inca/image',
   getParentRoute: () => rootRouteImport,
 } as any)
-const ApiPublicRadarLevelFramesRoute =
-  ApiPublicRadarLevelFramesRouteImport.update({
-    id: '/api/public/radar/level/frames',
-    path: '/api/public/radar/level/frames',
-    getParentRoute: () => rootRouteImport,
-  } as any)
-const ApiPublicRadarLevelImageRoute =
-  ApiPublicRadarLevelImageRouteImport.update({
-    id: '/api/public/radar/level/image',
-    path: '/api/public/radar/level/image',
-    getParentRoute: () => rootRouteImport,
-  } as any)
 const ApiPublicRadarOmszFramesRoute =
   ApiPublicRadarOmszFramesRouteImport.update({
     id: '/api/public/radar/omsz/frames',
@@ -974,8 +960,6 @@ export interface FileRoutesByFullPath {
   '/api/public/radar/chmi/image': typeof ApiPublicRadarChmiImageRoute
   '/api/public/radar/inca/frames': typeof ApiPublicRadarIncaFramesRoute
   '/api/public/radar/inca/image': typeof ApiPublicRadarIncaImageRoute
-  '/api/public/radar/level/frames': typeof ApiPublicRadarLevelFramesRoute
-  '/api/public/radar/level/image': typeof ApiPublicRadarLevelImageRoute
   '/api/public/radar/omsz/frames': typeof ApiPublicRadarOmszFramesRoute
   '/api/public/radar/omsz/image': typeof ApiPublicRadarOmszImageRoute
   '/api/public/radar/opera/frames': typeof ApiPublicRadarOperaFramesRoute
@@ -1102,8 +1086,6 @@ export interface FileRoutesByTo {
   '/api/public/radar/chmi/image': typeof ApiPublicRadarChmiImageRoute
   '/api/public/radar/inca/frames': typeof ApiPublicRadarIncaFramesRoute
   '/api/public/radar/inca/image': typeof ApiPublicRadarIncaImageRoute
-  '/api/public/radar/level/frames': typeof ApiPublicRadarLevelFramesRoute
-  '/api/public/radar/level/image': typeof ApiPublicRadarLevelImageRoute
   '/api/public/radar/omsz/frames': typeof ApiPublicRadarOmszFramesRoute
   '/api/public/radar/omsz/image': typeof ApiPublicRadarOmszImageRoute
   '/api/public/radar/opera/frames': typeof ApiPublicRadarOperaFramesRoute
@@ -1238,8 +1220,6 @@ export interface FileRoutesById {
   '/api/public/radar/chmi/image': typeof ApiPublicRadarChmiImageRoute
   '/api/public/radar/inca/frames': typeof ApiPublicRadarIncaFramesRoute
   '/api/public/radar/inca/image': typeof ApiPublicRadarIncaImageRoute
-  '/api/public/radar/level/frames': typeof ApiPublicRadarLevelFramesRoute
-  '/api/public/radar/level/image': typeof ApiPublicRadarLevelImageRoute
   '/api/public/radar/omsz/frames': typeof ApiPublicRadarOmszFramesRoute
   '/api/public/radar/omsz/image': typeof ApiPublicRadarOmszImageRoute
   '/api/public/radar/opera/frames': typeof ApiPublicRadarOperaFramesRoute
@@ -1374,8 +1354,6 @@ export interface FileRouteTypes {
     | '/api/public/radar/chmi/image'
     | '/api/public/radar/inca/frames'
     | '/api/public/radar/inca/image'
-    | '/api/public/radar/level/frames'
-    | '/api/public/radar/level/image'
     | '/api/public/radar/omsz/frames'
     | '/api/public/radar/omsz/image'
     | '/api/public/radar/opera/frames'
@@ -1502,8 +1480,6 @@ export interface FileRouteTypes {
     | '/api/public/radar/chmi/image'
     | '/api/public/radar/inca/frames'
     | '/api/public/radar/inca/image'
-    | '/api/public/radar/level/frames'
-    | '/api/public/radar/level/image'
     | '/api/public/radar/omsz/frames'
     | '/api/public/radar/omsz/image'
     | '/api/public/radar/opera/frames'
@@ -1637,8 +1613,6 @@ export interface FileRouteTypes {
     | '/api/public/radar/chmi/image'
     | '/api/public/radar/inca/frames'
     | '/api/public/radar/inca/image'
-    | '/api/public/radar/level/frames'
-    | '/api/public/radar/level/image'
     | '/api/public/radar/omsz/frames'
     | '/api/public/radar/omsz/image'
     | '/api/public/radar/opera/frames'
@@ -1741,8 +1715,6 @@ export interface RootRouteChildren {
   ApiPublicRadarChmiImageRoute: typeof ApiPublicRadarChmiImageRoute
   ApiPublicRadarIncaFramesRoute: typeof ApiPublicRadarIncaFramesRoute
   ApiPublicRadarIncaImageRoute: typeof ApiPublicRadarIncaImageRoute
-  ApiPublicRadarLevelFramesRoute: typeof ApiPublicRadarLevelFramesRoute
-  ApiPublicRadarLevelImageRoute: typeof ApiPublicRadarLevelImageRoute
   ApiPublicRadarOmszFramesRoute: typeof ApiPublicRadarOmszFramesRoute
   ApiPublicRadarOmszImageRoute: typeof ApiPublicRadarOmszImageRoute
   ApiPublicRadarOperaFramesRoute: typeof ApiPublicRadarOperaFramesRoute
@@ -2616,20 +2588,6 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof ApiPublicRadarIncaImageRouteImport
       parentRoute: typeof rootRouteImport
     }
-    '/api/public/radar/level/frames': {
-      id: '/api/public/radar/level/frames'
-      path: '/api/public/radar/level/frames'
-      fullPath: '/api/public/radar/level/frames'
-      preLoaderRoute: typeof ApiPublicRadarLevelFramesRouteImport
-      parentRoute: typeof rootRouteImport
-    }
-    '/api/public/radar/level/image': {
-      id: '/api/public/radar/level/image'
-      path: '/api/public/radar/level/image'
-      fullPath: '/api/public/radar/level/image'
-      preLoaderRoute: typeof ApiPublicRadarLevelImageRouteImport
-      parentRoute: typeof rootRouteImport
-    }
     '/api/public/radar/omsz/frames': {
       id: '/api/public/radar/omsz/frames'
       path: '/api/public/radar/omsz/frames'
@@ -2918,8 +2876,6 @@ const rootRouteChildren: RootRouteChildren = {
   ApiPublicRadarChmiImageRoute: ApiPublicRadarChmiImageRoute,
   ApiPublicRadarIncaFramesRoute: ApiPublicRadarIncaFramesRoute,
   ApiPublicRadarIncaImageRoute: ApiPublicRadarIncaImageRoute,
-  ApiPublicRadarLevelFramesRoute: ApiPublicRadarLevelFramesRoute,
-  ApiPublicRadarLevelImageRoute: ApiPublicRadarLevelImageRoute,
   ApiPublicRadarOmszFramesRoute: ApiPublicRadarOmszFramesRoute,
   ApiPublicRadarOmszImageRoute: ApiPublicRadarOmszImageRoute,
   ApiPublicRadarOperaFramesRoute: ApiPublicRadarOperaFramesRoute,
