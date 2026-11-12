@@ -7,14 +7,20 @@ import { Zap } from "lucide-react";
 import CountryMapImageExport from "@/components/CountryMapImageExport";
 import { DISTRICT_BASE_STYLE, featureContains, isNearFeatures } from "@/lib/geo-utils";
 import { useT, type TranslationKey } from "@/i18n";
-import { useLightning, PL_LIGHTNING_BBOX, HU_LIGHTNING_BBOX } from "@/hooks/useLightning";
+import {
+  useLightning,
+  CZ_LIGHTNING_BBOX,
+  AT_LIGHTNING_BBOX,
+  PL_LIGHTNING_BBOX,
+  HU_LIGHTNING_BBOX,
+} from "@/hooks/useLightning";
 
 /** koľko km od hraníc ešte výboj zobrazíme */
 const NEAR_BORDER_KM = 15;
 const STORM_THRESHOLD = 5;
 const WINDOW_MS = 15 * 60 * 1000;
 
-type Country = "PL" | "HU";
+type Country = "CZ" | "AT" | "PL" | "HU";
 
 const CONF: Record<
   Country,
@@ -27,6 +33,22 @@ const CONF: Record<
     noneKey: TranslationKey;
   }
 > = {
+  CZ: {
+    geoUrl: "/data/cz-districts.geojson",
+    center: [49.8, 15.5],
+    zoom: 7,
+    bbox: CZ_LIGHTNING_BBOX,
+    districtsKey: "map.lightning.districts.CZ",
+    noneKey: "map.lightning.noneCurrently.CZ",
+  },
+  AT: {
+    geoUrl: "/data/at-districts.geojson",
+    center: [47.6, 13.35],
+    zoom: 7,
+    bbox: AT_LIGHTNING_BBOX,
+    districtsKey: "map.lightning.districts.AT",
+    noneKey: "map.lightning.noneCurrently.AT",
+  },
   PL: {
     geoUrl: "/data/pl-districts.geojson",
     center: [52.1, 19.4],
@@ -55,7 +77,7 @@ function FitToBounds({ data }: { data: FeatureCollection }) {
   return null;
 }
 
-/** Živá mapa bleskových výbojov nad Poľskom / Maďarskom (Blitzortung). */
+/** Živá mapa bleskových výbojov nad susednou krajinou (Blitzortung). */
 export default function CountryLightningMap({ country }: { country: Country }) {
   const t = useT();
   const conf = CONF[country];

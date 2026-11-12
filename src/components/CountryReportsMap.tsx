@@ -14,7 +14,21 @@ type Conf = {
   outsideKey: TranslationKey;
 };
 
-const CONF: Record<"PL" | "HU", Conf> = {
+type Country = "CZ" | "AT" | "PL" | "HU";
+
+const CONF: Record<Country, Conf> = {
+  CZ: {
+    geoUrl: "/data/cz-districts.geojson",
+    center: [49.8, 15.5],
+    activeKey: "map.reports.activeCz",
+    outsideKey: "map.reports.outsideCz",
+  },
+  AT: {
+    geoUrl: "/data/at-districts.geojson",
+    center: [47.6, 13.35],
+    activeKey: "map.reports.activeAt",
+    outsideKey: "map.reports.outsideAt",
+  },
   PL: {
     geoUrl: "/data/pl-districts.geojson",
     center: [52.1, 19.4],
@@ -29,8 +43,8 @@ const CONF: Record<"PL" | "HU", Conf> = {
   },
 };
 
-/** Mapa hlásení pre Poľsko a Maďarsko — rovnaká grafika ako slovenská mapa. */
-export default function CountryReportsMap({ country }: { country: "PL" | "HU" }) {
+/** Mapa hlásení pre susednú krajinu — rovnaká grafika ako slovenská mapa. */
+export default function CountryReportsMap({ country }: { country: Country }) {
   const t = useT();
   const conf = CONF[country];
   const [geo, setGeo] = useState<FeatureCollection | null>(null);
@@ -52,7 +66,8 @@ export default function CountryReportsMap({ country }: { country: "PL" | "HU" })
   }, [conf.geoUrl]);
 
   const { data: allReports = [], refetch } = useQuery({
-    queryKey: ["reports", country],
+    // Malé písmená: rovnaký kľúč používa zoznam hlásení aj obnova po odoslaní formulára.
+    queryKey: ["reports", country.toLowerCase()],
     queryFn: () => listReports({ data: { country } }),
     refetchInterval: 60_000,
   });

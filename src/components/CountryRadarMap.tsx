@@ -9,10 +9,12 @@ import MapTimeline from "@/components/MapTimeline";
 import CountryMapImageExport from "@/components/CountryMapImageExport";
 import { PL_RADAR_BOUNDS } from "@/lib/pl-districts";
 import { OMSZ_BOUNDS } from "@/lib/hu-radar-bounds";
+import { CHMI_RADAR_BOUNDS } from "@/lib/cz-radar-bounds";
+import { INCA_BOUNDS } from "@/lib/at-radar-bounds";
 import { useT } from "@/i18n";
 
 type Frame = { file: string; time: string };
-type Country = "PL" | "HU";
+type Country = "CZ" | "AT" | "PL" | "HU";
 
 const CONF: Record<
   Country,
@@ -25,9 +27,42 @@ const CONF: Record<
     bounds: { south: number; west: number; north: number; east: number };
     framesUrl: string;
     imageUrl: (file: string) => string;
-    sourceKey: "operaPrecip" | "omszPrecip";
+    sourceKey: "chmiMosaic" | "incaPrecip" | "operaPrecip" | "omszPrecip";
+    unavailableKey: "dataUnavailable" | "precipDataUnavailable";
+    /** Koľko posledných snímok sa zobrazí na časovej osi. */
+    frameCount: number;
+    /** Interval obnovy v minútach. */
+    refreshMin: number;
   }
 > = {
+  CZ: {
+    geoUrl: "/data/cz-districts.geojson",
+    view: "cz",
+    tz: "Europe/Prague",
+    center: [49.8, 15.5],
+    zoom: 7,
+    bounds: CHMI_RADAR_BOUNDS,
+    framesUrl: "/api/public/radar/chmi/frames",
+    imageUrl: (file) => `/api/public/radar/chmi/image?f=${encodeURIComponent(file)}`,
+    sourceKey: "chmiMosaic",
+    unavailableKey: "dataUnavailable",
+    frameCount: 8,
+    refreshMin: 10,
+  },
+  AT: {
+    geoUrl: "/data/at-districts.geojson",
+    view: "at",
+    tz: "Europe/Vienna",
+    center: [47.6, 13.35],
+    zoom: 7,
+    bounds: INCA_BOUNDS,
+    framesUrl: "/api/public/radar/opera/frames",
+    imageUrl: (file) => `/api/public/radar/opera/image?b=at&f=${encodeURIComponent(file)}`,
+    sourceKey: "incaPrecip",
+    unavailableKey: "precipDataUnavailable",
+    frameCount: 6,
+    refreshMin: 10,
+  },
   PL: {
     geoUrl: "/data/pl-districts.geojson",
     view: "pl",
@@ -38,6 +73,9 @@ const CONF: Record<
     framesUrl: "/api/public/radar/opera/frames",
     imageUrl: (file) => `/api/public/radar/opera/image?b=pl&f=${encodeURIComponent(file)}`,
     sourceKey: "operaPrecip",
+    unavailableKey: "precipDataUnavailable",
+    frameCount: 6,
+    refreshMin: 10,
   },
   HU: {
     geoUrl: "/data/hu-districts.geojson",
@@ -49,6 +87,9 @@ const CONF: Record<
     framesUrl: "/api/public/radar/omsz/frames",
     imageUrl: (file) => `/api/public/radar/omsz/image?f=${encodeURIComponent(file)}`,
     sourceKey: "omszPrecip",
+    unavailableKey: "precipDataUnavailable",
+    frameCount: 6,
+    refreshMin: 5,
   },
 };
 
@@ -62,7 +103,7 @@ function FitToBounds({ data }: { data: FeatureCollection }) {
   return null;
 }
 
-/** Zrážkové pole z európskej mozaiky OPERA nad Poľskom / Maďarskom. */
+/** Radar alebo zrážkové pole nad susednou krajinou; zdroj dát určuje konfigurácia krajiny. */
 export default function CountryRadarMap({ country }: { country: Country }) {
   const t = useT();
   const conf = CONF[country];
@@ -99,7 +140,7 @@ export default function CountryRadarMap({ country }: { country: Country }) {
     fetch(conf.framesUrl)
       .then((r) => r.json() as Promise<{ frames?: Frame[] }>)
       .then((d) => {
-        const list = (d.frames ?? []).slice(-6);
+        const list = (d.frames ?? []).slice(-conf.frameCount);
         if (!list.length) {
           setFailed(true);
           return;
@@ -114,7 +155,7 @@ export default function CountryRadarMap({ country }: { country: Country }) {
 
   useEffect(() => {
     load();
-    const timer = window.setInterval(load, (country === "HU" ? 5 : 10) * 60 * 1000);
+    const timer = window.setInterval(load, conf.refreshMin * 60 * 1000);
     return () => window.clearInterval(timer);
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [country]);
@@ -158,7 +199,7 @@ export default function CountryRadarMap({ country }: { country: Country }) {
             <RadarIcon className="h-3.5 w-3.5 text-sky-400" />
           )}
           {failed
-            ? t("map.radar.precipDataUnavailable")
+            ? t(`map.radar.${conf.unavailableKey}`)
             : `${t(`map.radar.${conf.sourceKey}`)}${label ? ` · ${label}` : ""}`}
         </span>
         <button

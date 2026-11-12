@@ -14,8 +14,6 @@ import type { StationReading } from "@/lib/station-types";
 import { useT } from "@/i18n";
 
 const CountryTemperatureMap = lazyRetry(() => import("@/components/CountryTemperatureMap"));
-const CzReportsMap = lazyRetry(() => import("@/components/CzReportsMap"));
-const AtReportsMap = lazyRetry(() => import("@/components/AtReportsMap"));
 const CountryReportsMap = lazyRetry(() => import("@/components/CountryReportsMap"));
 
 type Country = "CZ" | "AT" | "PL" | "HU";
@@ -273,13 +271,7 @@ export default function CountryHome({ country }: { country: Country }) {
         </div>
         <ClientOnly fallback={<MapFallback />}>
           <Suspense fallback={<MapFallback />}>
-            {country === "CZ" ? (
-              <CzReportsMap />
-            ) : country === "AT" ? (
-              <AtReportsMap />
-            ) : (
-              <CountryReportsMap country={country} />
-            )}
+            <CountryReportsMap country={country} />
           </Suspense>
         </ClientOnly>
       </section>
