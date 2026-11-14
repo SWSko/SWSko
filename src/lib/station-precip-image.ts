@@ -28,16 +28,17 @@ import {
   precipBandLabel,
   precipColor,
   precipTextColor,
+  type PrecipBand,
 } from "@/lib/precip-bands";
 
 export { PRECIP_BANDS, precipColor, precipTextColor };
 
 /** Vodorovná stupnica úhrnov pod mapou (rovnaký štýl ako veterná legenda). */
-export function drawPrecipScale(ctx: CanvasRenderingContext2D, x: number, y: number, w: number) {
-  const segW = w / PRECIP_BANDS.length;
+export function drawPrecipScale(ctx: CanvasRenderingContext2D, x: number, y: number, w: number, bands: PrecipBand[] = PRECIP_BANDS) {
+  const segW = w / bands.length;
   ctx.textAlign = "center";
   ctx.textBaseline = "middle";
-  for (const [i, band] of PRECIP_BANDS.entries()) {
+  for (const [i, band] of bands.entries()) {
     const sx = x + i * segW;
     ctx.fillStyle = band.color;
     ctx.beginPath();
@@ -69,6 +70,7 @@ export function drawStationLabels(
   ctx: CanvasRenderingContext2D,
   stations: PrecipStation[],
   project: (lon: number, lat: number) => [number, number],
+  bands: PrecipBand[] = PRECIP_BANDS,
 ) {
   const priority = [...stations].sort((a, b) => b.mm - a.mm);
   const placed: Array<{ x1: number; y1: number; x2: number; y2: number }> = [];
@@ -84,7 +86,7 @@ export function drawStationLabels(
     if (hit(box)) continue;
     placed.push(box);
 
-    const color = precipColor(s.mm);
+    const color = precipColor(s.mm, bands);
     if (s.mm <= 0) {
       ctx.beginPath();
       ctx.arc(px, py, 3.5, 0, Math.PI * 2);
@@ -114,7 +116,7 @@ export function drawStationLabels(
     ctx.lineWidth = 2;
     ctx.stroke();
 
-    ctx.fillStyle = precipTextColor(s.mm);
+    ctx.fillStyle = precipTextColor(s.mm, bands);
     ctx.textAlign = "center";
     ctx.textBaseline = "middle";
     ctx.fillText(label, px, py + 1);
@@ -127,6 +129,7 @@ export function drawStationLabels(
 export async function renderStationPrecipImage(
   stations: PrecipStation[],
   hours: number,
+  bands: PrecipBand[] = PRECIP_BANDS,
 ): Promise<ReportImageResult> {
   const { canvas, ctx } = createCanvas();
   await drawAtmosphericBackground(ctx);
@@ -149,13 +152,13 @@ export async function renderStationPrecipImage(
     ctx,
     `Úhrn zrážok za ${periodLabel(hours)}`,
     `${wet.length} staníc so zrážkami · stav ${time} · ${date}`,
-    wet[0] ? precipColor(wet[0].mm) : PALETTE.accent,
+    wet[0] ? precipColor(wet[0].mm, bands) : PALETTE.accent,
   );
 
   const mapBox = { x: 48, y: 196, w: W - 96, h: 620 };
   const project = await drawBaseMap(ctx, geo, mapBox, () => PALETTE.land);
-  drawStationLabels(ctx, stations, project);
-  drawPrecipScale(ctx, 48, mapBox.y + mapBox.h + 14, W - 96);
+  drawStationLabels(ctx, stations, project, bands);
+  drawPrecipScale(ctx, 48, mapBox.y + mapBox.h + 14, W - 96, bands);
 
   const y = mapBox.y + mapBox.h + 100;
   const cardW = (W - 96 - 32) / 3;
@@ -169,7 +172,7 @@ export async function renderStationPrecipImage(
       cardH,
       s.name,
       `${fmtMm(s.mm)} mm`,
-      precipColor(s.mm),
+      precipColor(s.mm, bands),
     );
   });
 

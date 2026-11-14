@@ -25,23 +25,33 @@ export const PRECIP_BANDS: PrecipBand[] = [
 ];
 
 /** Nájde pásmo pre úhrn (hranice patria do nižšieho pásma, ako bola zvykom). */
-export function precipBand(mm: number): PrecipBand {
-  for (const band of PRECIP_BANDS) if (mm <= band.to) return band;
-  return PRECIP_BANDS[PRECIP_BANDS.length - 1];
+export function precipBand(mm: number, bands: PrecipBand[] = PRECIP_BANDS): PrecipBand {
+  for (const band of bands) if (mm <= band.to) return band;
+  return bands[bands.length - 1] ?? PRECIP_BANDS[PRECIP_BANDS.length - 1];
 }
 
 /** Farba úhrnu v exportnom obrázku. */
-export function precipColor(mm: number): string {
-  return precipBand(mm).color;
+export function precipColor(mm: number, bands: PrecipBand[] = PRECIP_BANDS): string {
+  return precipBand(mm, bands).color;
 }
 
 /** Čitateľný text štítka: pri tmavých farbách biely, pri svetlých farba pásma. */
-export function precipTextColor(mm: number): string {
-  const band = precipBand(mm);
+export function precipTextColor(mm: number, bands: PrecipBand[] = PRECIP_BANDS): string {
+  const band = precipBand(mm, bands);
   return band.dark ? "#ffffff" : band.color;
 }
 
 /** Popis pásma v stupnici, napr. „0–5 mm“ alebo „nad 50 mm“. */
 export function precipBandLabel(band: PrecipBand): string {
   return band.to === Infinity ? `nad ${band.from} mm` : `${band.from}–${band.to} mm`;
+}
+
+/** Vlastné hranice menia iba exportnú stupnicu, nie samotné merania. */
+export function customPrecipBands(limits: number[]): PrecipBand[] | null {
+  if (limits.length !== 4 || limits.some((n, i) => !Number.isFinite(n) || n <= (limits[i - 1] ?? 0))) return null;
+  return PRECIP_BANDS.map((band, i) => ({
+    ...band,
+    from: limits[i - 1] ?? 0,
+    to: limits[i] ?? Infinity,
+  }));
 }

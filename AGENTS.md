@@ -25,3 +25,4 @@
 - Scheduled HTTP jobs must fail closed when their shared secret is missing or cannot be loaded.
 - Reuse ReportsLoadNotice for report loading failures and keep cached data separate from empty-state messages, so source outages never imply zero reports.
 - Use MapPageLayout for specialized Slovak map page chrome while retaining each map renderer and controls, so consistent presentation never removes domain-specific capabilities.
+- Pass custom precipitation export bands explicitly to both image renderers and retain the generated snapshot for downloads, so map labels, legend and Story always use the same scale without changing observations or global defaults.

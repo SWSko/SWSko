@@ -1,4 +1,5 @@
 import { PALETTE, drawBaseMap, drawStatCard, type ReportImageResult } from "@/lib/report-image";
+import { PRECIP_BANDS, type PrecipBand } from "@/lib/precip-bands";
 import {
   STORY_H,
   STORY_M as M,
@@ -24,6 +25,7 @@ import {
 export async function renderStationPrecipStoryImage(
   stations: PrecipStation[],
   hours: number,
+  bands: PrecipBand[] = PRECIP_BANDS,
 ): Promise<ReportImageResult> {
   const { canvas, ctx } = createStoryCanvas();
   await storyBackground(ctx);
@@ -44,7 +46,7 @@ export async function renderStationPrecipStoryImage(
     ctx,
     `Úhrn zrážok za ${periodLabel(hours)}`,
     `${wet.length} staníc so zrážkami · stav ${time} · ${date}`,
-    wet[0] ? precipColor(wet[0].mm) : PALETTE.accent,
+    wet[0] ? precipColor(wet[0].mm, bands) : PALETTE.accent,
     titleY,
   );
 
@@ -60,8 +62,8 @@ export async function renderStationPrecipStoryImage(
   const mapBox = { x: M, y: mapY, w: W - M * 2, h: mapH };
 
   const project = await drawBaseMap(ctx, geo, mapBox, () => PALETTE.land);
-  drawStationLabels(ctx, stations, project);
-  drawPrecipScale(ctx, M, mapY + mapH + 14, W - M * 2);
+  drawStationLabels(ctx, stations, project, bands);
+  drawPrecipScale(ctx, M, mapY + mapH + 14, W - M * 2, bands);
 
   wet.slice(0, rows).forEach((s, i) => {
     drawStatCard(
@@ -72,7 +74,7 @@ export async function renderStationPrecipStoryImage(
       cardH,
       s.name,
       `${fmtMm(s.mm)} mm`,
-      precipColor(s.mm),
+      precipColor(s.mm, bands),
     );
   });
 

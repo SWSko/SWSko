@@ -1,5 +1,10 @@
 # Úlohy
 
+## Vlastná stupnica pri sťahovaní úhrnov
+- [x] Doplniť úpravu štyroch hraníc v mm pred vytvorením náhľadu; zachovať farby a merania
+- [x] Použiť rovnakú stupnicu pre legendu, stanice a oba formáty obrázka
+- [x] Overiť 5 testov, skutočné staničné údaje, oba PNG formáty s hranicami 3/7/20/40 mm, odmietnutie neplatných hraníc, obnovenie stupnice a mobil 382 × 639; build OK
+
 ## Pokračovanie auditu — zjednotenie máp
 - [x] Schváliť rozsah spoločného ovládania máp
 - [x] Zjednotiť rámec Radaru, Vetra a Zrážok; zachovať mapy, zdroje, ovládanie aj exporty
