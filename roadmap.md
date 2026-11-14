@@ -1,5 +1,9 @@
 # Úlohy
 
+## Sedem úrovní pri sťahovaní úhrnov
+- [x] Obnoviť sedem farieb podľa predlohy a sprístupniť všetkých šesť hraníc
+- [x] Overiť 5 testov, náhľad zo živých úhrnov, Facebook aj Story a úpravu šiestej hranice na mobile; build OK
+
 ## Vlastná stupnica pri sťahovaní úhrnov
 - [x] Doplniť úpravu štyroch hraníc v mm pred vytvorením náhľadu; zachovať farby a merania
 - [x] Použiť rovnakú stupnicu pre legendu, stanice a oba formáty obrázka

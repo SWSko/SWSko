@@ -30,7 +30,7 @@ export default function StationPrecipImageExport({
 }) {
   const [open, setOpen] = useState(false);
   const [busy, setBusy] = useState(false);
-  const [limits, setLimits] = useState(() => PRECIP_BANDS.slice(0, 4).map((b) => String(b.to)));
+  const [limits, setLimits] = useState(() => PRECIP_BANDS.slice(0, -1).map((b) => String(b.to)));
   const bands = customPrecipBands(limits.map((v) => v.trim() ? Number(v.replace(",", ".")) : NaN));
   const [preview, setPreview] = useState<{
     dataUrl: string; blob: Blob; bands: PrecipBand[]; stations: PrecipStation[]; hours: number;
@@ -81,7 +81,7 @@ export default function StationPrecipImageExport({
           </DialogHeader>
           <fieldset disabled={busy} className="space-y-3">
             <legend className="mb-2 text-sm font-semibold">Farebná stupnica (mm)</legend>
-            <div className="grid grid-cols-2 gap-3 sm:grid-cols-4">
+            <div className="grid grid-cols-2 gap-3 sm:grid-cols-3">
               {limits.map((value, i) => (
                 <div key={i} className="space-y-1">
                   <Label htmlFor={`precip-limit-${i}`}>Horná hranica {i + 1} (mm)</Label>
@@ -100,7 +100,7 @@ export default function StationPrecipImageExport({
               </div>
             )}
             <div className="flex flex-wrap gap-2">
-              <Button variant="outline" size="sm" onClick={() => changeLimits(PRECIP_BANDS.slice(0, 4).map((b) => String(b.to)))}>Obnoviť pôvodnú stupnicu</Button>
+              <Button variant="outline" size="sm" onClick={() => changeLimits(PRECIP_BANDS.slice(0, -1).map((b) => String(b.to)))}>Obnoviť pôvodnú stupnicu</Button>
               <Button size="sm" disabled={!bands || busy} onClick={() => void generate()}>
                 {busy ? <Loader2 className="mr-2 h-4 w-4 animate-spin" /> : <ImageDown className="mr-2 h-4 w-4" />}
                 Vytvoriť náhľad
