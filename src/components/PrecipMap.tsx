@@ -23,6 +23,7 @@ import { compassLabel } from "@/lib/storm-cells";
 import PrecipImageExport from "@/components/PrecipImageExport";
 import { loadRadarTuning, type RadarTuningConfig } from "@/lib/radar-tuning";
 import { useT, useLanguage, translate } from "@/i18n";
+import PrecipMapBounds from "@/components/PrecipMapBounds";
 
 function escapeHtml(s: string): string {
   return s
@@ -38,16 +39,6 @@ function normalize(s: string): string {
     .normalize("NFD")
     .replace(/[\u0300-\u036f]/g, "")
     .trim();
-}
-
-function FitToBounds({ data }: { data: FeatureCollection }) {
-  const map = useMap();
-  useEffect(() => {
-    const bounds = L.geoJSON(data).getBounds();
-    map.fitBounds(bounds, { padding: [8, 8] });
-    map.setMaxBounds(bounds.pad(0.08));
-  }, [data, map]);
-  return null;
 }
 
 /**
@@ -366,7 +357,7 @@ export default function PrecipMap({ country = "SK" }: { country?: CountryCode } 
         >
           {geo ? (
             <>
-              <FitToBounds data={geo} />
+              <PrecipMapBounds data={geo} />
               <GeoJSON
                 key={`precip-${grid?.time ?? 0}`}
                 data={geo}

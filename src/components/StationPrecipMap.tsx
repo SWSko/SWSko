@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useMemo, useState } from "react";
-import { MapContainer, GeoJSON, Marker, Popup, useMap, useMapEvent } from "react-leaflet";
+import { MapContainer, GeoJSON, Marker, Popup, useMapEvent } from "react-leaflet";
 import L from "leaflet";
 import "leaflet/dist/leaflet.css";
 import type { FeatureCollection } from "geojson";
@@ -11,6 +11,7 @@ import StationPrecipImageExport from "@/components/StationPrecipImageExport";
 import { Button } from "@/components/ui/button";
 import { Slider } from "@/components/ui/slider";
 import { useT } from "@/i18n";
+import PrecipMapBounds from "@/components/PrecipMapBounds";
 
 type MapStation = StationPrecipSum;
 
@@ -56,16 +57,6 @@ function mmColor(mm: number): string {
   if (mm <= 15) return "#facc15";
   if (mm <= 30) return "#fb923c";
   return "#ef4444";
-}
-
-function FitToBounds({ data }: { data: FeatureCollection }) {
-  const map = useMap();
-  useEffect(() => {
-    const bounds = L.geoJSON(data).getBounds();
-    map.fitBounds(bounds, { padding: [8, 8] });
-    map.setMaxBounds(bounds.pad(0.08));
-  }, [data, map]);
-  return null;
 }
 
 function fmtMm(mm: number): string {
@@ -205,7 +196,7 @@ export default function StationPrecipMap() {
         >
           {geo ? (
             <>
-              <FitToBounds data={geo} />
+              <PrecipMapBounds data={geo} />
               <GeoJSON data={geo} style={() => ({ ...DISTRICT_BASE_STYLE })} />
             </>
           ) : null}
