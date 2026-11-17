@@ -1,6 +1,5 @@
 import { useT } from "@/i18n";
 import WindHourImageExport from "@/components/WindHourImageExport";
-import { useIsStaff } from "@/hooks/useIsStaff";
 import { createFileRoute } from "@tanstack/react-router";
 import { lazyRetry } from "@/lib/lazy-retry";
 import { Wind } from "lucide-react";
@@ -36,10 +35,9 @@ export const Route = createFileRoute("/vietor")({
 function WindPage() {
   const t = useT();
   usePageView("page", "vietor");
-  const { isAdmin } = useIsStaff();
   return (
     <MapPageLayout title={t("map.page.wind.title")} description={t("map.page.wind.intro")} icon={Wind}
-      controls={isAdmin ? <WindHourImageExport /> : undefined}
+      controls={<WindHourImageExport />}
       details={<p>{t("map.page.wind.note")}</p>}
     >
       <WindMap />

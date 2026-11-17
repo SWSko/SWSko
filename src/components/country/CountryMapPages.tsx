@@ -233,7 +233,6 @@ export function CountryWindPage({ country }: PageProps) {
   const t = useT();
   const cc = COUNTRY_SLUG[country];
   usePageView("page", `${cc}-vietor`);
-  const { isAdmin } = useIsStaff();
   return (
     <MapPageShell
       country={country}
@@ -242,11 +241,9 @@ export function CountryWindPage({ country }: PageProps) {
       title={t(`map.page.${cc}.wind.title`)}
       intro={t(`map.page.${cc}.wind.intro`)}
     >
-      {isAdmin ? (
-        <div className="mb-4 flex justify-end">
-          <CountryImageExport country={country} kind="vietor" />
-        </div>
-      ) : null}
+      <div className="mb-4 flex justify-end">
+        <CountryImageExport country={country} kind="vietor" />
+      </div>
 
       <Suspense fallback={<MapFallback />}>
         <CountryWindMap country={country} />
