@@ -1,5 +1,11 @@
 # Úlohy
 
+## Obnova histórie zrážok SHMÚ
+- [x] Doplniť presné desaťminútové úhrny z minútového archívu po hodinových častiach so spoločnou pamäťou
+- [x] Pravidelne dopĺňať posledné dve hodiny v existujúcej úlohe histórie; neúplné merania nenahrádzať nulou a zachovať ostatné údaje
+- [x] 15 testov plus 2 regresné testy SHMÚ; živý dvojhodinový úhrn na mape s 82 stanicami, Od–Do export s 53 stanicami pri skoršej kontrole, oba PNG formáty a mobil 375 × 651 bez pretečenia; build OK
+- Prvý archívny pokus bol neúplný, opakovanie načítalo merania; skutočné medzery u SHMÚ naďalej vedú k vynechaniu stanice. Nasadený plánovaný beh s opravou histórie sa v tomto kroku nespúšťal; jeho zachovanie údajov a doplnenie po výpadku overuje test.
+
 ## Úhrny podľa dátumu a času
 - [x] Výber Od–Do po 10 minútach v sťahovaní, najviac 48 hodín v dostupnej histórii
 - [x] Výpočet bez dvojitého započítania hraníc a bez vydávania chýbajúcich meraní za nulu

@@ -27,5 +27,6 @@
 - Use MapPageLayout for specialized Slovak map page chrome while retaining each map renderer and controls, so consistent presentation never removes domain-specific capabilities.
 - Pass custom precipitation export bands explicitly to both image renderers and retain the generated snapshot for downloads, so map labels, legend and Story always use the same scale without changing observations or global defaults.
 - Custom precipitation export ranges use explicit Bratislava civil time, validated 10-minute (from, to] history slots and complete station series; pass the range and coverage note in the export snapshot so neither format substitutes current time or missing rain with zero.
+- Derive exact precipitation intervals from ten distinct SHMU UTC minutes in hourly server-side shared caches; warm long exports one hour per invocation and repair the last two hours in scheduled snapshots while preserving other observations, because rounded rolling sums cannot establish complete range totals.
 - Share precipitation map fitting through PrecipMapBounds; validate bounds and usable container dimensions, invalidate Leaflet size and retry on resize to prevent hidden maps from producing nonfinite coordinates.
 - Dispatch country image station loading through an exhaustive country-keyed loader map; exports must never fall back to another country's observations.

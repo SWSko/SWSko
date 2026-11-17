@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useMemo, useState } from "react";
+import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { MapContainer, GeoJSON, Marker, Popup, useMapEvent } from "react-leaflet";
 import L from "leaflet";
 import "leaflet/dist/leaflet.css";
@@ -6,7 +6,8 @@ import type { FeatureCollection } from "geojson";
 import { useServerFn } from "@tanstack/react-start";
 import { CloudRain, Loader2, RefreshCw } from "lucide-react";
 import { DISTRICT_BASE_STYLE } from "@/lib/geo-utils";
-import { getStationPrecipSums, type StationPrecipSum } from "@/lib/station-precip.functions";
+import { getStationPrecipSums, getPrecipHistoryBounds, preparePrecipArchiveHour, type StationPrecipSum } from "@/lib/station-precip.functions";
+import { archiveHours } from "@/lib/shmu-rain-archive";
 import StationPrecipImageExport from "@/components/StationPrecipImageExport";
 import { Button } from "@/components/ui/button";
 import { Slider } from "@/components/ui/slider";
@@ -68,6 +69,8 @@ function fmtMm(mm: number): string {
 export default function StationPrecipMap() {
   const t = useT();
   const fetchSums = useServerFn(getStationPrecipSums);
+  const fetchBounds = useServerFn(getPrecipHistoryBounds);
+  const prepareHour = useServerFn(preparePrecipArchiveHour);
   const [geo, setGeo] = useState<FeatureCollection | null>(null);
   const [hours, setHours] = useState(24);
   const [zoom, setZoom] = useState(7);
@@ -75,6 +78,7 @@ export default function StationPrecipMap() {
   const [label, setLabel] = useState<string | null>(null);
   const [loading, setLoading] = useState(true);
   const [failed, setFailed] = useState(false);
+  const requestId = useRef(0);
 
   useEffect(() => {
     let cancel = false;
@@ -90,15 +94,30 @@ export default function StationPrecipMap() {
   }, []);
 
   const load = useCallback(() => {
+    const id = ++requestId.current;
     setLoading(true);
-    fetchSums({ data: { hours } })
+    const selectedHours = hours;
+    const prepare = async () => {
+      if (selectedHours !== 1 && selectedHours !== 6 && selectedHours !== 24) {
+        const available = await fetchBounds();
+        const range = { from: new Date(Date.parse(available.newest) - selectedHours * 3_600_000).toISOString(), to: available.newest };
+        for (const hour of archiveHours(range)) {
+          if (id !== requestId.current) return null;
+          await prepareHour({ data: { hour } });
+        }
+      }
+      if (id !== requestId.current) return null;
+      return fetchSums({ data: { hours: selectedHours } });
+    };
+    void prepare()
       .then((res) => {
+        if (!res || id !== requestId.current) return;
         setFailed(false);
         setStations(res.stations);
         setLabel(res.label);
       })
-      .catch(() => setFailed(true))
-      .finally(() => setLoading(false));
+      .catch(() => { if (id === requestId.current) setFailed(true); })
+      .finally(() => { if (id === requestId.current) setLoading(false); });
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [hours]);
 

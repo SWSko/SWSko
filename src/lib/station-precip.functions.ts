@@ -44,6 +44,19 @@ export const getPrecipHistoryBounds = createServerFn({ method: "GET" })
     return fetchPrecipHistoryBounds();
   });
 
+/** One hour per invocation keeps archive retrieval within request limits. */
+export const preparePrecipArchiveHour = createServerFn({ method: "GET" })
+  .inputValidator((input: unknown) => {
+    const { hour } = z.object({ hour: z.number().int().multipleOf(3_600_000) }).parse(input);
+    if (hour < Date.now() - 50 * 3_600_000 || hour > Date.now()) throw new Error("Obdobie je mimo dostupných 48 hodín.");
+    return { hour };
+  })
+  .handler(async ({ data }) => {
+    const { warmRainHour } = await import("./shmu-rain-archive.server");
+    const rows = await warmRainHour(data.hour);
+    return { intervals: rows.length };
+  });
+
 export const getStationPrecipRange = createServerFn({ method: "GET" })
   .inputValidator((input: unknown) => {
     const range = z.object({ from: z.string().datetime({ offset: true }), to: z.string().datetime({ offset: true }) }).parse(input);

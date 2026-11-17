@@ -1,6 +1,7 @@
 import { useState } from "react";
 import { useServerFn } from "@tanstack/react-start";
-import { getPrecipHistoryBounds, getStationPrecipRange } from "@/lib/station-precip.functions";
+import { getPrecipHistoryBounds, getStationPrecipRange, preparePrecipArchiveHour } from "@/lib/station-precip.functions";
+import { archiveHours } from "@/lib/shmu-rain-archive";
 import { bratislavaInput, parseBratislavaInput, precipRangeLabel, PRECIP_STEP_MS, validatePrecipRange, type PrecipHistoryBounds } from "@/lib/precip-range";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -36,6 +37,8 @@ export default function StationPrecipImageExport({
   const [busy, setBusy] = useState(false);
   const fetchBounds = useServerFn(getPrecipHistoryBounds);
   const fetchRange = useServerFn(getStationPrecipRange);
+  const prepareHour = useServerFn(preparePrecipArchiveHour);
+  const [progress, setProgress] = useState<string | null>(null);
   const [mode, setMode] = useState<"hours" | "range">("hours");
   const [bounds, setBounds] = useState<PrecipHistoryBounds | null>(null);
   const [boundsError, setBoundsError] = useState<string | null>(null);
@@ -62,6 +65,14 @@ export default function StationPrecipImageExport({
     setGenerationError(null);
     setBusy(true);
     try {
+      if (mode === "range" && range) {
+        const chunks = archiveHours(range);
+        for (const [i, hour] of chunks.entries()) {
+          setProgress(`Dopĺňam merania SHMÚ: ${i + 1}/${chunks.length}`);
+          await prepareHour({ data: { hour } });
+        }
+        setProgress("Kontrolujem úplnosť meraní…");
+      }
       const selected = mode === "range" && range ? await fetchRange({ data: range }) : null;
       const selectedStations = selected?.stations ?? stations;
       const selectedHours = selected ? (Date.parse(selected.range.to) - Date.parse(selected.range.from)) / 3_600_000 : hours;
@@ -74,6 +85,7 @@ export default function StationPrecipImageExport({
       toast.error(message);
     } finally {
       setBusy(false);
+      setProgress(null);
     }
   };
 
@@ -154,6 +166,7 @@ export default function StationPrecipImageExport({
             </div>
           </fieldset>
           {generationError && <p role="alert" className="text-sm text-destructive">{generationError}</p>}
+          {progress && <p role="status" className="text-sm text-muted-foreground">{progress}</p>}
           {preview?.period && <p className="text-sm text-muted-foreground">{precipRangeLabel(preview.period.range)} · {preview.period.note}</p>}
           {preview ? (
             <img

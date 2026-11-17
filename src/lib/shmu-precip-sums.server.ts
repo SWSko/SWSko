@@ -19,13 +19,6 @@ export type ShmuPrecipResult = {
   label: string | null;
 };
 
-type HistoryRow = {
-  station_id: string;
-  station_name: string;
-  measured_at: string;
-  rain: number | string | null;
-};
-
 const URL_BASE = "https://www.shmu.sk/sk/?id=hydro_zra_all&page=1&uhrny=";
 
 const STATION_RE =
@@ -77,10 +70,7 @@ export async function fetchShmuHistoryPrecipSums(hours: number): Promise<ShmuPre
   const hit = cache.get(hours);
   if (hit && Date.now() - hit.at < TTL_MS) return hit.data;
 
-  const [{ createServerSupabaseClient }, { SHMU_STATION_MAP }] = await Promise.all([
-    import("@/lib/supabase-helpers"),
-    import("@/lib/shmu-stations"),
-  ]);
+  const { createServerSupabaseClient } = await import("@/lib/supabase-helpers");
   const supabase = createServerSupabaseClient();
   const { data: newest, error: newestError } = await supabase
     .from("station_history")
@@ -91,40 +81,9 @@ export async function fetchShmuHistoryPrecipSums(hours: number): Promise<ShmuPre
   if (newestError || !newest?.measured_at) throw newestError ?? new Error("História je prázdna.");
 
   const end = new Date(newest.measured_at).getTime();
-  const cutoff = new Date(end - hours * 3_600_000).toISOString();
-  const totals = new Map<string, { name: string; mm: number }>();
-
-  for (let from = 0; ; from += 1000) {
-    const { data: page, error } = await supabase
-      .from("station_history")
-      .select("station_id, station_name, measured_at, rain")
-      .gte("measured_at", cutoff)
-      .lte("measured_at", newest.measured_at)
-      .order("measured_at", { ascending: false })
-      .range(from, from + 999);
-    if (error) throw error;
-    const rows = (page ?? []) as HistoryRow[];
-    for (const row of rows) {
-      const rain = row.rain == null ? 0 : Number(row.rain);
-      const current = totals.get(row.station_id) ?? { name: row.station_name, mm: 0 };
-      if (Number.isFinite(rain) && rain > 0) current.mm += rain;
-      totals.set(row.station_id, current);
-    }
-    if (rows.length < 1000) break;
-  }
-
-  const stations = [...totals.entries()].flatMap(([id, total]) => {
-    const stationNumber = Number.parseInt(id.replace(/^shmu-/, ""), 10);
-    const station = SHMU_STATION_MAP[stationNumber];
-    if (!station) return [];
-    return [{
-      id,
-      name: total.name || station.name,
-      lat: station.lat,
-      lon: station.lon,
-      mm: Math.round(total.mm * 100) / 100,
-    }];
-  });
+  const alignedEnd = Math.floor(end / 600_000) * 600_000;
+  const selected = await fetchShmuRangePrecipSums({ from: new Date(alignedEnd - hours * 3_600_000).toISOString(), to: new Date(alignedEnd).toISOString() });
+  const stations = selected.stations;
   const measured = new Date(end).toLocaleString("sk-SK", {
     timeZone: "Europe/Bratislava",
     day: "numeric",
@@ -135,7 +94,7 @@ export async function fetchShmuHistoryPrecipSums(hours: number): Promise<ShmuPre
   });
   const data = {
     stations,
-    label: `Úhrny za ${hours} h k ${measured} · automatické stanice`,
+    label: `Úhrny za ${hours} h k ${measured} · ${selected.note}`,
   };
   if (stations.length) cache.set(hours, { at: Date.now(), data });
   return data;
@@ -144,33 +103,29 @@ export async function fetchShmuHistoryPrecipSums(hours: number): Promise<ShmuPre
 export async function fetchPrecipHistoryBounds(): Promise<PrecipHistoryBounds> {
   const { createServerSupabaseClient } = await import("@/lib/supabase-helpers");
   const client = createServerSupabaseClient();
-  const cutoff = new Date(Date.now() - 48 * 3_600_000).toISOString();
+  const cutoff = new Date(Math.ceil((Date.now() - 48 * 3_600_000) / 600_000) * 600_000).toISOString();
   const [first, last] = await Promise.all([
     client.from("station_history").select("measured_at").gte("measured_at", cutoff).order("measured_at", { ascending: true }).limit(1).maybeSingle(),
     client.from("station_history").select("measured_at").gte("measured_at", cutoff).order("measured_at", { ascending: false }).limit(1).maybeSingle(),
   ]);
   if (first.error || last.error) throw first.error ?? last.error;
   if (!first.data?.measured_at || !last.data?.measured_at) throw new Error("História meraní je prázdna.");
-  return { oldest: first.data.measured_at, newest: last.data.measured_at };
+  return { oldest: new Date(Date.parse(cutoff) + 600_000).toISOString(), newest: new Date(Math.floor(Date.parse(last.data.measured_at) / 600_000) * 600_000).toISOString() };
 }
 
 export async function fetchShmuRangePrecipSums(range: PrecipRange) {
   const bounds = await fetchPrecipHistoryBounds();
   const invalid = validatePrecipRange(range, bounds);
   if (invalid) throw new Error(invalid);
-  const [{ createServerSupabaseClient }, { SHMU_STATION_MAP }] = await Promise.all([
-    import("@/lib/supabase-helpers"), import("@/lib/shmu-stations"),
+  const [{ loadArchiveRain }, { SHMU_STATION_MAP }] = await Promise.all([
+    import("@/lib/shmu-rain-archive.server"), import("@/lib/shmu-stations"),
   ]);
-  const client = createServerSupabaseClient();
-  const rows: HistoryRow[] = [];
-  for (let offset = 0; ; offset += 1000) {
-    const { data, error } = await client.from("station_history")
-      .select("station_id, station_name, measured_at, rain")
-      .gt("measured_at", range.from).lte("measured_at", range.to)
-      .order("measured_at").order("station_id").range(offset, offset + 999);
-    if (error) throw error;
-    rows.push(...(data ?? []));
-    if ((data ?? []).length < 1000) break;
+  // Old snapshots contain rolling sums at rounded times, not exact intervals.
+  // Use validated archive intervals rather than mix incompatible rain values.
+  const rows = await loadArchiveRain(range);
+  const present = new Set(rows.map((row) => row.station_id));
+  for (const [id, station] of Object.entries(SHMU_STATION_MAP)) {
+    if (!present.has(`shmu-${id}`)) rows.push({ station_id: `shmu-${id}`, station_name: station.name, measured_at: range.to, rain: null });
   }
   const totals = sumPrecipRange(rows, range);
   const stations = totals.complete.flatMap((total) => {

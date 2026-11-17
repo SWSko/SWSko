@@ -1,5 +1,6 @@
 import type { SupabaseClient } from "@supabase/supabase-js";
 import { fetchShmuReadings } from "@/lib/shmu-current.server";
+import { loadArchiveRain } from "@/lib/shmu-rain-archive.server";
 
 /**
  * Uloží aktuálne merania staníc do histórie, aby sa dal vykresliť
@@ -7,9 +8,8 @@ import { fetchShmuReadings } from "@/lib/shmu-current.server";
  */
 export async function snapshotStations(
   supabase: SupabaseClient,
-): Promise<{ stored: number }> {
+): Promise<{ stored: number; rainIntervals: number }> {
   const readings = await fetchShmuReadings();
-  if (!readings.length) return { stored: 0 };
 
   const rows = readings.map((r) => ({
     station_id: r.id,
@@ -23,14 +23,36 @@ export async function snapshotStations(
     gust: r.gust ?? null,
     humidity: r.humidity ?? null,
     pressure: r.pressure ?? null,
-    rain: r.rain ?? null,
+    // Rolling rain must not be saved against a rounded ten-minute timestamp.
+    rain: null,
     snow: r.snow ?? null,
     wind_dir: r.windDir ?? null,
   }));
 
-  const { error } = await supabase
-    .from("station_history")
-    .upsert(rows, { onConflict: "station_id,measured_at", ignoreDuplicates: true });
-  if (error) throw error;
-  return { stored: rows.length };
+  if (rows.length) {
+    const { error } = await supabase
+      .from("station_history")
+      .upsert(rows, { onConflict: "station_id,measured_at", ignoreDuplicates: true });
+    if (error) throw error;
+  }
+  const end = Math.floor(Date.now() / 600_000) * 600_000;
+  const from = new Date(end - 2 * 3_600_000).toISOString();
+  const to = new Date(end).toISOString();
+  const rainRows = await loadArchiveRain({ from, to });
+  // Preserve all temperature/wind observations when correcting rain or filling a missed slot.
+  const saved = new Map<string, Record<string, unknown>>();
+  for (let offset = 0; ; offset += 1000) {
+    const { data: existing, error: readError } = await supabase.from("station_history")
+      .select("*").gt("measured_at", from).lte("measured_at", to)
+      .order("measured_at").order("station_id").range(offset, offset + 999);
+    if (readError) throw readError;
+    for (const row of existing ?? []) saved.set(`${row.station_id}|${Date.parse(row.measured_at)}`, row);
+    if ((existing ?? []).length < 1000) break;
+  }
+  const repaired = rainRows.map((row) => ({ ...saved.get(`${row.station_id}|${Date.parse(row.measured_at)}`), ...row }));
+  for (let i = 0; i < repaired.length; i += 500) {
+    const { error: repairError } = await supabase.from("station_history").upsert(repaired.slice(i, i + 500), { onConflict: "station_id,measured_at" });
+    if (repairError) throw repairError;
+  }
+  return { stored: rows.length, rainIntervals: repaired.length };
 }
