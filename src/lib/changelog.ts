@@ -18,7 +18,7 @@ export const CHANGELOG: ChangelogEntry[] = [
     date: "7. 9. 2026",
     items: [
       "Nové hlásenie „Mráz“ vrátane automatického vyznačenia pri teplote pod 0 °C.",
-      "Prehľad okresov: presnejšie nárazy vetra a teploty z najbližšej stanice.",
+      "Prehľad okresov: presnejšie nárazy vetra a teplota vzduchu z najbližšej stanice.",
       "Denné rekordy počítame z reálnych meraní, blesky len pre územie Slovenska.",
       "Vzdelávacia sekcia pre deti s teóriou, kvízmi a ilustráciami.",
       "Upratané ovládanie máp na mobile a menšia úvodná sekcia.",

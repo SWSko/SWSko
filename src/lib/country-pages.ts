@@ -34,16 +34,16 @@ const PAGE_META: Record<NeighborCountry, Record<CountryPage, PageMeta>> = {
       ogDescription: "Aktuálne hlásenia počasia z Česka na mape.",
     },
     pocasie: {
-      title: "Aktuálne teploty v Česku — meteostanice ČHMÚ | SWS",
+      title: "Teplota vzduchu v Česku — meteostanice ČHMÚ | SWS",
       description:
-        "Aktuálne teploty a vietor z automatických staníc ČHMÚ pre všetkých 76 českých okresov. Obnova každých 30 minút.",
-      ogTitle: "Aktuálne teploty v Česku",
+        "Teplota vzduchu a vietor z automatických staníc ČHMÚ pre všetkých 76 českých okresov. Obnova každých 30 minút.",
+      ogTitle: "Teplota vzduchu v Česku",
       ogDescription: "Merania staníc ČHMÚ podľa okresov — teplota, vietor, nárazy, vlhkosť a tlak.",
     },
     "predpoved-okresy": {
       title: "Předpověď na 3 dny podle okresů ČR — modely | SWS",
       description:
-        "Vyber český okres a porovnaj predpovedné modely: teploty, zrážky, šanca na búrky a vietor na najbližšie 3 dni.",
+        "Vyber český okres a porovnaj predpovedné modely: teplota vzduchu, zrážky, šanca na búrky a vietor na najbližšie 3 dni.",
       ogTitle: "Predpoveď na 3 dni pre každý okres ČR",
       ogDescription:
         "Porovnanie modelov ICON, ICON-D2, ECMWF, GFS, ARPEGE, UKMO a HARMONIE pre 76 okresov Česka.",
@@ -84,17 +84,17 @@ const PAGE_META: Record<NeighborCountry, Record<CountryPage, PageMeta>> = {
       ogDescription: "Aktuálne hlásenia počasia z Rakúska na mape.",
     },
     pocasie: {
-      title: "Aktuálne teploty v Rakúsku — meteostanice GeoSphere Austria | SWS",
+      title: "Teplota vzduchu v Rakúsku — meteostanice GeoSphere Austria | SWS",
       description:
-        "Aktuálne teploty a vietor z automatických staníc GeoSphere Austria pre všetkých 94 rakúskych okresov. Obnova každých 30 minút.",
-      ogTitle: "Aktuálne teploty v Rakúsku",
+        "Teplota vzduchu a vietor z automatických staníc GeoSphere Austria pre všetkých 94 rakúskych okresov. Obnova každých 30 minút.",
+      ogTitle: "Teplota vzduchu v Rakúsku",
       ogDescription:
         "Merania staníc GeoSphere Austria podľa okresov — teplota, vietor, nárazy, vlhkosť a tlak.",
     },
     "predpoved-okresy": {
       title: "Predpoveď na 3 dni podľa okresov Rakúska — modely | SWS",
       description:
-        "Vyber rakúsky okres a porovnaj predpovedné modely: teploty, zrážky, šanca na búrky a vietor na najbližšie 3 dni.",
+        "Vyber rakúsky okres a porovnaj predpovedné modely: teplota vzduchu, zrážky, šanca na búrky a vietor na najbližšie 3 dni.",
       ogTitle: "Predpoveď na 3 dni pre okresy Rakúska",
       ogDescription:
         "Porovnanie modelov ICON, ICON-D2, ECMWF, GFS, ARPEGE, UKMO a HARMONIE pre 94 okresov Rakúska.",
@@ -137,17 +137,17 @@ const PAGE_META: Record<NeighborCountry, Record<CountryPage, PageMeta>> = {
       ogDescription: "Aktuálne hlásenia počasia z Maďarska na mape.",
     },
     pocasie: {
-      title: "Aktuálne teploty v Maďarsku — meteostanice HungaroMet | SWS",
+      title: "Teplota vzduchu v Maďarsku — meteostanice HungaroMet | SWS",
       description:
-        "Aktuálne teploty a vietor z automatických staníc HungaroMet pre všetkých 20 maďarských žúp. Obnova každých 30 minút.",
-      ogTitle: "Aktuálne teploty v Maďarsku",
+        "Teplota vzduchu a vietor z automatických staníc HungaroMet pre všetkých 20 maďarských žúp. Obnova každých 30 minút.",
+      ogTitle: "Teplota vzduchu v Maďarsku",
       ogDescription:
         "Merania staníc HungaroMet podľa okresov — teplota, vietor, nárazy, vlhkosť a tlak.",
     },
     "predpoved-okresy": {
       title: "Predpoveď na 3 dni podľa žúp Maďarska — modely | SWS",
       description:
-        "Vyber župu a porovnaj predpovedné modely: teploty, zrážky, šanca na búrky a vietor na najbližšie 3 dni.",
+        "Vyber župu a porovnaj predpovedné modely: teplota vzduchu, zrážky, šanca na búrky a vietor na najbližšie 3 dni.",
       ogTitle: "Predpoveď na 3 dni pre župy Maďarska",
       ogDescription:
         "Porovnanie modelov ICON, ICON-D2, ECMWF, GFS, ARPEGE, UKMO a HARMONIE pre 20 okresov Maďarska.",
@@ -190,17 +190,17 @@ const PAGE_META: Record<NeighborCountry, Record<CountryPage, PageMeta>> = {
       ogDescription: "Aktuálne hlásenia počasia z Poľska na mape.",
     },
     pocasie: {
-      title: "Aktuálne teploty v Poľsku — meteostanice IMGW-PIB | SWS",
+      title: "Teplota vzduchu v Poľsku — meteostanice IMGW-PIB | SWS",
       description:
-        "Aktuálne teploty a vietor z automatických staníc IMGW-PIB pre všetkých 73 poľských regiónov. Obnova raz za hodinu.",
-      ogTitle: "Aktuálne teploty v Poľsku",
+        "Teplota vzduchu a vietor z automatických staníc IMGW-PIB pre všetkých 73 poľských regiónov. Obnova raz za hodinu.",
+      ogTitle: "Teplota vzduchu v Poľsku",
       ogDescription:
         "Merania staníc IMGW-PIB podľa okresov — teplota, vietor, nárazy, vlhkosť a tlak.",
     },
     "predpoved-okresy": {
       title: "Predpoveď na 3 dni podľa regiónov Poľska — modely | SWS",
       description:
-        "Vyber okres a porovnaj predpovedné modely: teploty, zrážky, šanca na búrky a vietor na najbližšie 3 dni.",
+        "Vyber okres a porovnaj predpovedné modely: teplota vzduchu, zrážky, šanca na búrky a vietor na najbližšie 3 dni.",
       ogTitle: "Predpoveď na 3 dni pre regióny Poľska",
       ogDescription:
         "Porovnanie modelov ICON, ICON-D2, ECMWF, GFS, ARPEGE, UKMO a HARMONIE pre 73 okresov Poľska.",

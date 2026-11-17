@@ -155,7 +155,7 @@ export default function DistrictForecastView({
             </h1>
             <p className="mt-2 max-w-2xl text-sm text-muted-foreground">
               Vyber si okres v krajine {countryName} a porovnaj, čo hovoria jednotlivé predpovedné
-              modely – teploty, zrážky, šanca na búrky a vietor. Dáta sa obnovujú trikrát denne.
+              modely – teplota vzduchu, zrážky, šanca na búrky a vietor. Dáta sa obnovujú trikrát denne.
             </p>
           </div>
         </div>

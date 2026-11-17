@@ -314,7 +314,7 @@ export async function renderForecastImage(
   ctx.fillStyle = PALETTE.muted;
   ctx.font = `600 16px ${FONT}`;
   ctx.textBaseline = "alphabetic";
-  ctx.fillText("Teploty platia pre nadmorské výšky do 600 m.", 48, H - 100);
+  ctx.fillText("Predpoveď teploty vzduchu platí pre nadmorské výšky do 600 m.", 48, H - 100);
 
   drawFooter(ctx, "Predpoveď: tím SWS");
 

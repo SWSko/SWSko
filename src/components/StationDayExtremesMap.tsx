@@ -159,7 +159,7 @@ export default function StationDayExtremesMap() {
         to: `${day}T23:59:00+02:00`,
         stations: list,
         title: mode === "max" ? "Denné maximá" : "Denné minimá",
-        header: "Denné teploty",
+        header: "Teplota vzduchu cez deň",
         coldestLabel: mode === "max" ? "Najnižšie denné maximum" : "Najchladnejšie počas dňa",
         warmestLabel: mode === "max" ? "Najvyššia denná teplota" : "Najteplejšie počas dňa",
       };

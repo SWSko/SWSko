@@ -31,7 +31,7 @@ import type { StationReading } from "@/lib/station-types";
 type Kind = "teploty" | "vietor" | "hlasenia";
 
 const LABEL: Record<Kind, string> = {
-  teploty: "Teploty ako obrázok",
+  teploty: "Teplota vzduchu ako obrázok",
   vietor: "Vietor ako obrázok",
   hlasenia: "Hlásenia ako obrázok",
 };

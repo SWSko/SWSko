@@ -1,24 +1,24 @@
 /** Preklady: pages */
 
 export const sk = {
-  "page.wx.now": "Aktuálne teploty",
+  "page.wx.now": "Teplota vzduchu",
   "page.wx.history": "Historické záznamy",
   "page.wx.mapByDay": "Mapa podľa dní",
   "page.wx.subtitle":
     "Reálne merania zo všetkých automatických meteostaníc SHMÚ. Dáta sa priebežne obnovujú.",
-  "page.wx.shareTitle": "Aktuálne teploty na Slovensku — SWS",
+  "page.wx.shareTitle": "Teplota vzduchu na Slovensku — SWS",
 
-  "page.wx.cz.title": "Aktuálne teploty v Česku",
+  "page.wx.cz.title": "Teplota vzduchu v Česku",
   "page.wx.cz.subtitle":
     "Merania automatických staníc ČHMÚ – jedna až dve stanice na každý český okres. Údaje sa obnovujú každých 30 minút.",
-  "page.wx.cz.shareTitle": "Aktuálne teploty v Česku — SWS",
+  "page.wx.cz.shareTitle": "Teplota vzduchu v Česku — SWS",
   "page.wx.cz.sourceNote":
     "Zdroj dát: Český hydrometeorologický ústav (opendata.chmi.cz). Stanice nad 1000 m n. m. sa nezapočítavajú do teplotných rekordov. Aktualizované",
 
-  "page.wx.at.title": "Aktuálne teploty v Rakúsku",
+  "page.wx.at.title": "Teplota vzduchu v Rakúsku",
   "page.wx.at.subtitle":
     "Merania automatických staníc GeoSphere Austria – jedna až dve stanice na každý český okres. Údaje sa obnovujú každých 30 minút.",
-  "page.wx.at.shareTitle": "Aktuálne teploty v Rakúsku — SWS",
+  "page.wx.at.shareTitle": "Teplota vzduchu v Rakúsku — SWS",
   "page.wx.at.sourceNote":
     "Zdroj dát: GeoSphere Austria (TAWES). Stanice nad 1000 m n. m. sa nezapočítavajú do teplotných rekordov. Aktualizované",
 
@@ -30,7 +30,7 @@ export const sk = {
   "page.wx.searchPlaceholder": "Hľadať stanicu alebo okres…",
   "page.wx.th.station": "Stanica",
   "page.wx.th.district": "Okres",
-  "page.wx.th.temp": "Teplota",
+  "page.wx.th.temp": "Teplota vzduchu",
   "page.wx.th.wind": "Vietor",
   "page.wx.th.gust": "Nárazy",
   "page.wx.th.humidity": "Vlhkosť",
@@ -81,7 +81,7 @@ export const sk = {
   "page.district.title": "Predpoveď na 3 dni podľa okresov",
   "page.district.titleCzSuffix": "(Česko)",
   "page.district.subtitle":
-    "Vyber si okres v krajine {country} a porovnaj, čo hovoria jednotlivé predpovedné modely – teploty, zrážky, šanca na búrky a vietor. Dáta sa obnovujú trikrát denne.",
+    "Vyber si okres v krajine {country} a porovnaj, čo hovoria jednotlivé predpovedné modely – teplota vzduchu, zrážky, šanca na búrky a vietor. Dáta sa obnovujú trikrát denne.",
   "page.district.shareTitle": "Predpoveď na 3 dni podľa okresov — {country} | SWS",
   "page.district.label": "Okres",
   "page.district.selectPlaceholder": "Vyber okres…",
@@ -132,7 +132,7 @@ export const sk = {
   "page.hourly.chart.precip": "Zrážky",
   "page.hourly.chart.probability": "Pravdepodobnosť",
   "page.hourly.chart.gust": "Nárazy",
-  "page.hourly.chart.temp": "Teplota",
+  "page.hourly.chart.temp": "Teplota vzduchu",
   "page.hourly.chart.apparent": "Pocitová",
   "page.hourly.chartCaption":
     "Plná čiara je teplota, čiarkovaná pocitová teplota, stĺpce ukazujú pravdepodobnosť zrážok. Zdroj: Open-Meteo.",

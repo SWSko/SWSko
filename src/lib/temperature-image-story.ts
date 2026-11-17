@@ -30,7 +30,7 @@ export async function renderTemperatureStoryImage(
   await storyBackground(ctx);
   const { logo, geo } = await loadStoryAssets();
 
-  drawStoryHeader(ctx, logo, "Aktuálne teploty");
+  drawStoryHeader(ctx, logo, "Teplota vzduchu");
 
   const withCoords = stations.filter(
     (s) => typeof s.lat === "number" && typeof s.lon === "number" && Number.isFinite(s.temp),
@@ -48,7 +48,7 @@ export async function renderTemperatureStoryImage(
   const titleY = 220;
   drawStoryTitle(
     ctx,
-    "Teploty na Slovensku",
+    "Teplota vzduchu na Slovensku",
     `${withCoords.length} staníc · meranie ${time} · ${date}`,
     hottest ? tempColor(hottest.temp) : PALETTE.accent,
     titleY,

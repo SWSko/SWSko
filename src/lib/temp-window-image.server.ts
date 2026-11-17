@@ -201,7 +201,7 @@ export async function buildTempWindowSvg(
   <rect width="${W}" height="${H}" fill="url(#bg)"/>
   ${logo ? `<image href="${logo}" x="48" y="46" width="72" height="72" preserveAspectRatio="xMidYMid meet"/>` : ""}
   <text x="${logo ? 136 : 48}" y="82" fill="#f8fafc" font-family="Inter" font-weight="700" font-size="26">Severe Weather Slovakia</text>
-  <text x="${logo ? 136 : 48}" y="108" fill="#94a3b8" font-family="Inter" font-weight="400" font-size="17">${esc(night ? "Nočné teploty" : "Denné teploty")}</text>
+  <text x="${logo ? 136 : 48}" y="108" fill="#94a3b8" font-family="Inter" font-weight="400" font-size="17">${esc(night ? "Teplota vzduchu v noci" : "Teplota vzduchu cez deň")}</text>
   <text x="48" y="158" fill="#f8fafc" font-family="Inter" font-weight="900" font-size="40">${esc(night ? "Nočné minimá" : "Denné maximá")}</text>
   <text x="48" y="184" fill="${accent}" font-family="Inter" font-weight="700" font-size="17">${esc(subtitle)}</text>
   ${paths}
@@ -272,7 +272,7 @@ export async function renderTempWindowPng(
   if (logo) r.drawImage(logo, 48, 46, 72, 72);
   const hx = logo ? 136 : 48;
   drawText(r, f700, "Severe Weather Slovakia", hx, 82, { size: 26, color: white });
-  drawText(r, f400, night ? "Nočné teploty" : "Denné teploty", hx, 108, {
+  drawText(r, f400, night ? "Teplota vzduchu v noci" : "Teplota vzduchu cez deň", hx, 108, {
     size: 17,
     color: muted,
   });

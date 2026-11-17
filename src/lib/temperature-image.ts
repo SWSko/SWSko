@@ -41,7 +41,7 @@ export async function renderTemperatureImage(
     fetch("/data/sk-districts.geojson").then((r) => r.json() as Promise<FeatureCollection>),
   ]);
 
-  drawHeader(ctx, logo, "Aktuálne teploty");
+  drawHeader(ctx, logo, "Teplota vzduchu");
 
   const withCoords = stations.filter(
     (s) => typeof s.lat === "number" && typeof s.lon === "number" && Number.isFinite(s.temp),
@@ -58,7 +58,7 @@ export async function renderTemperatureImage(
 
   drawTitle(
     ctx,
-    "Teploty na Slovensku",
+    "Teplota vzduchu na Slovensku",
     `${withCoords.length} staníc · meranie ${time} · ${date}`,
     hottest ? tempColor(hottest.temp) : PALETTE.accent,
   );

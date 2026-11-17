@@ -327,7 +327,7 @@ export const KIDS_TOPICS: KidsTopic[] = [
       yes: ["Ráno vyvetraj a cez deň zatiahni žalúzie.", "Daj si vlažnú sprchu.", "Odpočívaj v najteplejšej časti dňa."],
       no: ["Nepi ľadovú vodu naraz vo veľkom.", "Nesmeruj ventilátor priamo na hlavu dlhé hodiny."],
     },
-    moreLink: { to: "/pocasie", label: "Pozri aktuálne teploty" },
+    moreLink: { to: "/pocasie", label: "Pozri aktuálnu teplotu vzduchu" },
     teacher: {
       goals: ["Dieťa vie, prečo je popoludní teplejšie ako na obed.", "Dieťa pozná pravidlá pitného režimu a ochrany pred slnkom."],
       discussion: ["Kde v našom meste je v lete najhorúcejšie a kde najchladnejšie?", "Prečo sú stromy v meste dôležité?"],

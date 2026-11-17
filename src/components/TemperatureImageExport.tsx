@@ -65,7 +65,7 @@ export default function TemperatureImageExport() {
       <Dialog open={open} onOpenChange={setOpen}>
         <DialogContent className="max-w-2xl">
           <DialogHeader>
-            <DialogTitle>Teploty ako obrázok</DialogTitle>
+            <DialogTitle>Teplota vzduchu ako obrázok</DialogTitle>
             <DialogDescription>
               Náhľad grafiky. Stiahnuť môžete vo formáte pre Facebook (1200 × 1200) alebo pre
               Instagram Story (1080 × 1920).

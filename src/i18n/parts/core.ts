@@ -55,7 +55,7 @@ export const sk = {
   "nav.astronomy": "Astronómia",
   "nav.news": "Aktuality",
 
-  "nav.temps": "Aktuálne teploty",
+  "nav.temps": "Teplota vzduchu",
   "nav.temps.desc": "Merania staníc a historické záznamy",
   "nav.forecasts": "Predpovede",
   "nav.forecasts.desc": "Aktuálna predpoveď od našich autorov",

@@ -104,7 +104,7 @@ export async function publishTempWindowToFacebook(options: {
   await commentOnFacebookPost({
     pageAccessToken,
     postId: result.postId,
-    message: `Kompletné teploty, mapy a história staníc: ${site}/pocasie\n\n#pocasie #Slovensko #teploty #SHMU`,
+    message: `Teplota vzduchu, mapy a história staníc: ${site}/pocasie\n\n#pocasie #Slovensko #teploty #SHMU`,
   });
 
   return { posted: true, day, stations: data.stations.length, postId: result.postId };

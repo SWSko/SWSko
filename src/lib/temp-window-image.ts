@@ -116,7 +116,7 @@ export async function renderTempWindowImage(data: RenderTempWindowInput): Promis
   ]);
 
   const night = data.mode === "night";
-  drawHeader(ctx, logo, data.header ?? (night ? "Nočné teploty" : "Denné teploty"));
+  drawHeader(ctx, logo, data.header ?? (night ? "Teplota vzduchu v noci" : "Teplota vzduchu cez deň"));
 
   const sorted = [...data.stations].sort((a, b) => b.temp - a.temp);
   const warmest = sorted[0];

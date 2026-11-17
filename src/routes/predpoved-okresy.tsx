@@ -18,7 +18,7 @@ export const Route = createFileRoute("/predpoved-okresy")({
       {
         name: "description",
         content:
-          "Klikni na svoj okres a porovnaj predpovedné modely: teploty, zrážky, šanca na búrky a vietor na najbližšie 3 dni.",
+          "Klikni na svoj okres a porovnaj predpovedné modely: teplota vzduchu, zrážky, šanca na búrky a vietor na najbližšie 3 dni.",
       },
       { property: "og:title", content: "Predpoveď na 3 dni pre každý okres" },
       {

@@ -18,13 +18,13 @@ export const Route = createFileRoute("/pocasie")({
   head: () => ({
     meta: [
       { property: "og:url", content: "https://swsko.sk/pocasie" },
-      { title: "Aktuálne teploty na Slovensku — meteostanice | SWS" },
+      { title: "Teplota vzduchu na Slovensku — meteostanice | SWS" },
       {
         name: "description",
         content:
-          "Aktuálne teploty zo všetkých automatických meteostaníc SHMÚ a mapa počasia Slovenska.",
+          "Teplota vzduchu zo všetkých automatických meteostaníc SHMÚ a mapa počasia Slovenska.",
       },
-      { property: "og:title", content: "Aktuálne teploty na Slovensku" },
+      { property: "og:title", content: "Teplota vzduchu na Slovensku" },
       {
         property: "og:description",
         content: "Merania zo všetkých meteostaníc SHMÚ v reálnom čase.",
@@ -54,7 +54,7 @@ function PocasiePage() {
     <div className="mx-auto w-full max-w-7xl px-4 py-10 sm:px-6">
       <header className="mb-6 flex flex-wrap items-end justify-between gap-3">
         <div>
-          <h1 className="text-3xl font-bold tracking-tight sm:text-4xl">Aktuálne teploty</h1>
+          <h1 className="text-3xl font-bold tracking-tight sm:text-4xl">Teplota vzduchu</h1>
           <p className="mt-2 max-w-2xl text-sm text-muted-foreground">
             Reálne merania zo všetkých automatických meteostaníc SHMÚ. Dáta sa priebežne obnovujú.
           </p>
@@ -62,7 +62,7 @@ function PocasiePage() {
         <div className="flex flex-wrap items-center gap-2">
           <TemperatureImageExport />
           <TempWindowExport />
-          <ShareButtons url={shareUrl} title="Aktuálne teploty na Slovensku — SWS" variant="compact" />
+          <ShareButtons url={shareUrl} title="Teplota vzduchu na Slovensku — SWS" variant="compact" />
         </div>
       </header>
 
@@ -71,7 +71,7 @@ function PocasiePage() {
       <div className="mb-5 inline-flex rounded-lg border border-border bg-card/60 p-1 backdrop-blur">
         {(
           [
-            ["now", "Aktuálne teploty"],
+            ["now", "Teplota vzduchu"],
             ["history", "Historické záznamy"],
             ...(isAdmin ? ([["map", "Mapa podľa dní"]] as const) : []),
           ] as ReadonlyArray<readonly ["now" | "history" | "map", string]>

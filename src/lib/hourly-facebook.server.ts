@@ -210,7 +210,7 @@ export function buildCaption(s: HourlySituation, now = new Date()): string {
     if (s.tempMax) parts.push(`najteplejšie ${s.tempMax.name} ${fmtTemp(s.tempMax.temp)}`);
     if (s.tempMin) parts.push(`najchladnejšie ${s.tempMin.name} ${fmtTemp(s.tempMin.temp)}`);
     blocks.push(
-      parts.length === 1 ? `🌡️ Teplota: ${parts[0]}.` : `🌡️ Teploty: ${parts.join(", ")}.`,
+      `🌡️ Teplota vzduchu: ${parts.join(", ")}.`,
     );
   }
 

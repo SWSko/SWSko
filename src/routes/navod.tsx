@@ -84,8 +84,8 @@ const SECTIONS: Section[] = [
     ],
   },
   {
-    id: "teploty", title: "Teploty a meteostanice", icon: Thermometer, image: imgWeather,
-    to: "/pocasie", linkLabel: "Otvoriť teploty SK",
+    id: "teploty", title: "Teplota vzduchu a meteostanice", icon: Thermometer, image: imgWeather,
+    to: "/pocasie", linkLabel: "Otvoriť mapu teploty vzduchu SK",
     intro: "Mapy a prehľady ukazujú dostupné merania staníc v zvolenej krajine.",
     steps: [
       "Otvorte Počasie príslušnej krajiny. Na mape vyberte stanicu alebo ju nájdite v zozname; priblíženie pomáha rozlíšiť blízke stanice.",

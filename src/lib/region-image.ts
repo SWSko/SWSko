@@ -68,7 +68,7 @@ const LAYER_LABEL: Record<RegionLayer, string> = {
   blesky: "Blesky",
   vietor: "Vietor",
   hlasenia: "Hlásenia",
-  teploty: "Teploty",
+  teploty: "Teplota vzduchu",
   tlak: "Tlak",
   fronty: "Fronty",
 };
@@ -325,8 +325,8 @@ export async function renderRegionImage(input: RegionImageInput): Promise<Report
     const vals = input.temps.map((t) => t.temp);
     chip(
       vals.length
-        ? `Teploty ${Math.round(Math.min(...vals))} °C až ${Math.round(Math.max(...vals))} °C`
-        : "Teploty nedostupné",
+        ? `Teplota vzduchu ${Math.round(Math.min(...vals))} °C až ${Math.round(Math.max(...vals))} °C`
+        : "Teplota vzduchu nedostupná",
       "#fb923c",
     );
   }

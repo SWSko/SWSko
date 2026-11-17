@@ -223,7 +223,7 @@ export async function detectPlWeather(
     for (const [okres, r] of hot) {
       if (blocked.has(okres)) continue;
       const temp = r.temp.toFixed(1).replace(".", ",");
-      const text = `Vysoké teploty v okrese ${okres} — ${temp} °C, stanica ${r.name}.`;
+      const text = `Vysoká teplota vzduchu v okrese ${okres} — ${temp} °C, stanica ${r.name}.`;
       if (await insertReport(supabaseAdmin, "teplota", "Vysoké teploty", r, text)) {
         blocked.add(okres);
         heat++;

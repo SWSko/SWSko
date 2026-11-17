@@ -91,7 +91,7 @@ export async function renderCountryTemperatureImage(
   await drawAtmosphericBackground(ctx);
   const { conf, logo, geo } = await assets(country);
 
-  drawHeader(ctx, logo, `Aktuálne teploty — ${conf.name}`);
+  drawHeader(ctx, logo, `Teplota vzduchu — ${conf.name}`);
 
   const withCoords = stations.filter(
     (s) => typeof s.lat === "number" && typeof s.lon === "number" && Number.isFinite(s.temp),
@@ -108,7 +108,7 @@ export async function renderCountryTemperatureImage(
 
   drawTitle(
     ctx,
-    `Teploty ${conf.inCountry}`,
+    `Teplota vzduchu ${conf.inCountry}`,
     `${withCoords.length} staníc · meranie ${time} · ${date}`,
     hottest ? tempColor(hottest.temp) : PALETTE.accent,
   );

@@ -43,7 +43,7 @@ const CONF: Record<
   CZ: {
     timeZone: "Europe/Prague",
     center: [49.8, 15.5],
-    title: "Aktuálne teploty v Česku",
+    title: "Teplota vzduchu v Česku",
     intro:
       "Merania automatických staníc ČHMÚ – jedna až dve stanice na každý český okres. Údaje sa obnovujú každých 30 minút.",
     source: "Český hydrometeorologický ústav (opendata.chmi.cz)",
@@ -51,7 +51,7 @@ const CONF: Record<
   AT: {
     timeZone: "Europe/Vienna",
     center: [47.6, 13.3],
-    title: "Aktuálne teploty v Rakúsku",
+    title: "Teplota vzduchu v Rakúsku",
     intro:
       "Merania automatických staníc GeoSphere Austria podľa rakúskych okresov. Údaje sa obnovujú každých 30 minút.",
     source: "GeoSphere Austria (TAWES)",
@@ -59,7 +59,7 @@ const CONF: Record<
   HU: {
     timeZone: "Europe/Budapest",
     center: [47.1, 19.4],
-    title: "Aktuálne teploty v Maďarsku",
+    title: "Teplota vzduchu v Maďarsku",
     intro:
       "Merania automatických staníc HungaroMet – jedna až dve stanice na maďarskú župu. Údaje sa obnovujú každých 30 minút.",
     source: "HungaroMet",
@@ -67,7 +67,7 @@ const CONF: Record<
   PL: {
     timeZone: "Europe/Warsaw",
     center: [52.1, 19.4],
-    title: "Aktuálne teploty v Poľsku",
+    title: "Teplota vzduchu v Poľsku",
     intro:
       "Merania automatických staníc IMGW-PIB – jedna až dve stanice na poľský okres. Údaje sa obnovujú raz za hodinu.",
     source: "IMGW-PIB",

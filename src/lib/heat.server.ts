@@ -54,7 +54,7 @@ export async function detectHeat(
           typ_javu: "Vysoké teploty",
           lokalita: r.name,
           okres,
-          text_hlasenia: `Vysoké teploty v okrese ${okres} — ${temp} °C, stanica ${r.name}.`,
+          text_hlasenia: `Vysoká teplota vzduchu v okrese ${okres} — ${temp} °C, stanica ${r.name}.`,
           author_id: null,
           author_name: "SWS",
           lat: r.lat!,

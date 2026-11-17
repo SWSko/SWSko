@@ -61,10 +61,10 @@ Formát výstupu (prostý text, bez markdown znakov # a *):
    - "Sever" (Orava, Turiec, Liptov, Tatry a Poprad)
    - "Stred a juh" (Pohronie, Horehronie, Tekov a Hont, Novohrad, Gemer)
    - "Východ" (Spiš, Šariš, Zemplín, Košická kotlina)
-   Každá oblasť: "Názov: " + 2–3 vety (obloha, zrážky, teploty v °C – v noci minimá, cez deň maximá, vietor v km/h, riziká: búrky, hmla, mráz, silný vietor). Rozdiely vnútri oblasti (napr. kotliny vs. nížiny) spomeň konkrétne.
-4. Sekcia "HORY" – hrebene Tatier a Fatry: teploty, vietor, nulová izoterma, viditeľnosť/oblačnosť.
+   Každá oblasť: "Názov: " + 2–3 vety (obloha, zrážky, teplota vzduchu v °C – v noci minimá, cez deň maximá, vietor v km/h, riziká: búrky, hmla, mráz, silný vietor). Rozdiely vnútri oblasti (napr. kotliny vs. nížiny) spomeň konkrétne.
+4. Sekcia "HORY" – hrebene Tatier a Fatry: teplota vzduchu, vietor, nulová izoterma, viditeľnosť/oblačnosť.
 5. Na konci jedna veta "Neistota:" ak sa modely výrazne rozchádzajú.
-Teploty zaokrúhľuj na celé stupne a uvádzaj rozpätia (napr. 14 až 17 °C). Rýchlosti vetra v dátach sú v km/h. CAPE nad 500 J/kg s zrážkami = riziko búrok; nad 1500 J/kg a strih 0–6 km nad 15 m/s = riziko silných búrok. Vlhkosť ≥ 97 % a slabý vietor v noci = hmla.`;
+Teplotu vzduchu zaokrúhľuj na celé stupne a uvádzaj rozpätia (napr. 14 až 17 °C). Rýchlosti vetra v dátach sú v km/h. CAPE nad 500 J/kg s zrážkami = riziko búrok; nad 1500 J/kg a strih 0–6 km nad 15 m/s = riziko silných búrok. Vlhkosť ≥ 97 % a slabý vietor v noci = hmla.`;
 
   const user = `Noc začína dňa ${input.models.today}, ďalší deň: ${input.models.tomorrow}, aktuálna hodina: ${input.models.nowHour}:00 (SELČ/SEČ). Dáta obsahujú obdobia "noc" (19–07 h, bez uplynulých hodín) a "den" (07–19 h).
 
