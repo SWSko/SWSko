@@ -1,5 +1,6 @@
 import { PALETTE, drawBaseMap, drawStatCard, type ReportImageResult } from "@/lib/report-image";
 import { PRECIP_BANDS, type PrecipBand } from "@/lib/precip-bands";
+import { precipRangeLabel } from "./precip-range";
 import {
   STORY_H,
   STORY_M as M,
@@ -19,6 +20,7 @@ import {
   periodLabel,
   precipColor,
   type PrecipStation,
+  type PrecipExportPeriod,
 } from "@/lib/station-precip-image";
 
 /** Instagram Story verzia mapy nameraných zrážok (1080 × 1920). */
@@ -26,6 +28,7 @@ export async function renderStationPrecipStoryImage(
   stations: PrecipStation[],
   hours: number,
   bands: PrecipBand[] = PRECIP_BANDS,
+  period?: PrecipExportPeriod,
 ): Promise<ReportImageResult> {
   const { canvas, ctx } = createStoryCanvas();
   await storyBackground(ctx);
@@ -44,8 +47,8 @@ export async function renderStationPrecipStoryImage(
   const titleY = 220;
   drawStoryTitle(
     ctx,
-    `Úhrn zrážok za ${periodLabel(hours)}`,
-    `${wet.length} staníc so zrážkami · stav ${time} · ${date}`,
+    period ? "Úhrn zrážok za obdobie" : `Úhrn zrážok za ${periodLabel(hours)}`,
+    period ? precipRangeLabel(period.range) : `${wet.length} staníc so zrážkami · stav ${time} · ${date}`,
     wet[0] ? precipColor(wet[0].mm, bands) : PALETTE.accent,
     titleY,
   );
@@ -64,6 +67,11 @@ export async function renderStationPrecipStoryImage(
   const project = await drawBaseMap(ctx, geo, mapBox, () => PALETTE.land);
   drawStationLabels(ctx, stations, project, bands);
   drawPrecipScale(ctx, M, mapY + mapH + 14, W - M * 2, bands);
+  if (period) {
+    ctx.fillStyle = PALETTE.muted;
+    ctx.font = "600 17px system-ui, sans-serif";
+    ctx.fillText(period.note, M, mapY + mapH + 68, W - M * 2);
+  }
 
   wet.slice(0, rows).forEach((s, i) => {
     drawStatCard(

@@ -1,4 +1,7 @@
 import type { FeatureCollection } from "geojson";
+import { precipRangeLabel, type PrecipRange } from "./precip-range";
+
+export type PrecipExportPeriod = { range: PrecipRange; note: string };
 import logoAsset from "@/assets/logo.png.asset.json";
 import {
   createCanvas,
@@ -130,6 +133,7 @@ export async function renderStationPrecipImage(
   stations: PrecipStation[],
   hours: number,
   bands: PrecipBand[] = PRECIP_BANDS,
+  period?: PrecipExportPeriod,
 ): Promise<ReportImageResult> {
   const { canvas, ctx } = createCanvas();
   await drawAtmosphericBackground(ctx);
@@ -150,8 +154,8 @@ export async function renderStationPrecipImage(
   drawHeader(ctx, logo, "Namerané zrážky");
   drawTitle(
     ctx,
-    `Úhrn zrážok za ${periodLabel(hours)}`,
-    `${wet.length} staníc so zrážkami · stav ${time} · ${date}`,
+    period ? "Úhrn zrážok za obdobie" : `Úhrn zrážok za ${periodLabel(hours)}`,
+    period ? precipRangeLabel(period.range) : `${wet.length} staníc so zrážkami · stav ${time} · ${date}`,
     wet[0] ? precipColor(wet[0].mm, bands) : PALETTE.accent,
   );
 
@@ -159,6 +163,11 @@ export async function renderStationPrecipImage(
   const project = await drawBaseMap(ctx, geo, mapBox, () => PALETTE.land);
   drawStationLabels(ctx, stations, project, bands);
   drawPrecipScale(ctx, 48, mapBox.y + mapBox.h + 14, W - 96, bands);
+  if (period) {
+    ctx.fillStyle = PALETTE.muted;
+    ctx.font = "600 17px system-ui, sans-serif";
+    ctx.fillText(period.note, 48, mapBox.y + mapBox.h + 68, W - 96);
+  }
 
   const y = mapBox.y + mapBox.h + 100;
   const cardW = (W - 96 - 32) / 3;
@@ -184,7 +193,8 @@ export async function renderStationPrecipImage(
   return { dataUrl: canvas.toDataURL("image/png"), blob };
 }
 
-export function stationPrecipImageFilename(hours: number): string {
+export function stationPrecipImageFilename(hours: number, period?: PrecipExportPeriod): string {
+  if (period) return `sws-zrazky-${period.range.from.replace(/[:.]/g, "-")}-az-${period.range.to.replace(/[:.]/g, "-")}.png`;
   const d = new Date();
   const pad = (n: number) => String(n).padStart(2, "0");
   return `sws-zrazky-stanice-${hours}h-${d.getFullYear()}${pad(d.getMonth() + 1)}${pad(d.getDate())}-${pad(d.getHours())}${pad(d.getMinutes())}.png`;

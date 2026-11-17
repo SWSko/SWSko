@@ -1,5 +1,6 @@
 import { createServerFn } from "@tanstack/react-start";
 import { z } from "zod";
+import { validatePrecipRange } from "./precip-range";
 
 export type StationPrecipSum = {
   id: string;
@@ -35,4 +36,22 @@ export const getStationPrecipSums = createServerFn({ method: "GET" })
         ? await fetchShmuPrecipSums(data.hours)
         : await fetchShmuHistoryPrecipSums(data.hours);
     return { stations: res.stations, label: res.label };
+  });
+
+export const getPrecipHistoryBounds = createServerFn({ method: "GET" })
+  .handler(async () => {
+    const { fetchPrecipHistoryBounds } = await import("./shmu-precip-sums.server");
+    return fetchPrecipHistoryBounds();
+  });
+
+export const getStationPrecipRange = createServerFn({ method: "GET" })
+  .inputValidator((input: unknown) => {
+    const range = z.object({ from: z.string().datetime({ offset: true }), to: z.string().datetime({ offset: true }) }).parse(input);
+    const invalid = validatePrecipRange(range);
+    if (invalid) throw new Error(invalid);
+    return range;
+  })
+  .handler(async ({ data }) => {
+    const { fetchShmuRangePrecipSums } = await import("./shmu-precip-sums.server");
+    return fetchShmuRangePrecipSums(data);
   });

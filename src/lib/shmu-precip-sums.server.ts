@@ -1,3 +1,5 @@
+import { precipRangeLabel, sumPrecipRange, validatePrecipRange, type PrecipRange, type PrecipHistoryBounds } from "./precip-range";
+
 /**
  * Oficiálne úhrny zrážok SHMÚ zo všetkých zrážkomerných staníc
  * (automatické meteostanice + zrážkomerná sieť, ~480 staníc).
@@ -137,4 +139,48 @@ export async function fetchShmuHistoryPrecipSums(hours: number): Promise<ShmuPre
   };
   if (stations.length) cache.set(hours, { at: Date.now(), data });
   return data;
+}
+
+export async function fetchPrecipHistoryBounds(): Promise<PrecipHistoryBounds> {
+  const { createServerSupabaseClient } = await import("@/lib/supabase-helpers");
+  const client = createServerSupabaseClient();
+  const cutoff = new Date(Date.now() - 48 * 3_600_000).toISOString();
+  const [first, last] = await Promise.all([
+    client.from("station_history").select("measured_at").gte("measured_at", cutoff).order("measured_at", { ascending: true }).limit(1).maybeSingle(),
+    client.from("station_history").select("measured_at").gte("measured_at", cutoff).order("measured_at", { ascending: false }).limit(1).maybeSingle(),
+  ]);
+  if (first.error || last.error) throw first.error ?? last.error;
+  if (!first.data?.measured_at || !last.data?.measured_at) throw new Error("História meraní je prázdna.");
+  return { oldest: first.data.measured_at, newest: last.data.measured_at };
+}
+
+export async function fetchShmuRangePrecipSums(range: PrecipRange) {
+  const bounds = await fetchPrecipHistoryBounds();
+  const invalid = validatePrecipRange(range, bounds);
+  if (invalid) throw new Error(invalid);
+  const [{ createServerSupabaseClient }, { SHMU_STATION_MAP }] = await Promise.all([
+    import("@/lib/supabase-helpers"), import("@/lib/shmu-stations"),
+  ]);
+  const client = createServerSupabaseClient();
+  const rows: HistoryRow[] = [];
+  for (let offset = 0; ; offset += 1000) {
+    const { data, error } = await client.from("station_history")
+      .select("station_id, station_name, measured_at, rain")
+      .gt("measured_at", range.from).lte("measured_at", range.to)
+      .order("measured_at").order("station_id").range(offset, offset + 999);
+    if (error) throw error;
+    rows.push(...(data ?? []));
+    if ((data ?? []).length < 1000) break;
+  }
+  const totals = sumPrecipRange(rows, range);
+  const stations = totals.complete.flatMap((total) => {
+    const station = SHMU_STATION_MAP[Number.parseInt(total.id.replace(/^shmu-/, ""), 10)];
+    return station ? [{ ...total, lat: station.lat, lon: station.lon }] : [];
+  });
+  if (!stations.length) throw new Error("Pre zvolené obdobie nemá žiadna stanica úplnú sériu meraní. Zvoľte kratšie obdobie.");
+  return {
+    stations, label: precipRangeLabel(range), range,
+    incomplete: totals.incomplete,
+    note: `${stations.length} staníc s úplnou históriou${totals.incomplete ? ` · ${totals.incomplete} vynechaných: chýbajú merania` : ""} · orientačný úhrn`,
+  };
 }

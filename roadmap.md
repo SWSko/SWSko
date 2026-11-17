@@ -1,5 +1,11 @@
 # Úlohy
 
+## Úhrny podľa dátumu a času
+- [x] Výber Od–Do po 10 minútach v sťahovaní, najviac 48 hodín v dostupnej histórii
+- [x] Výpočet bez dvojitého započítania hraníc a bez vydávania chýbajúcich meraní za nulu
+- [x] Rovnaké obdobie v náhľade, Facebook aj Story; 11 testov, živé obdobie 22:00–22:30, oba downloady a mobil 382 × 639 bez pretečenia; build OK
+- V histórii sú výpadky: pri kontrole malo úplné merania 32 staníc a 63 bolo vynechaných; dvojhodinové obdobie bez úplnej stanice je odmietnuté, nie prezentované ako nulový úhrn.
+
 ## Sedem úrovní pri sťahovaní úhrnov
 - [x] Obnoviť sedem farieb podľa predlohy a sprístupniť všetkých šesť hraníc
 - [x] Overiť 5 testov, náhľad zo živých úhrnov, Facebook aj Story a úpravu šiestej hranice na mobile; build OK

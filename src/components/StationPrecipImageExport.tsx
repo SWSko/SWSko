@@ -1,4 +1,7 @@
 import { useState } from "react";
+import { useServerFn } from "@tanstack/react-start";
+import { getPrecipHistoryBounds, getStationPrecipRange } from "@/lib/station-precip.functions";
+import { bratislavaInput, parseBratislavaInput, precipRangeLabel, PRECIP_STEP_MS, validatePrecipRange, type PrecipHistoryBounds } from "@/lib/precip-range";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
@@ -17,6 +20,7 @@ import {
   renderStationPrecipImage,
   stationPrecipImageFilename,
   type PrecipStation,
+  type PrecipExportPeriod,
 } from "@/lib/station-precip-image";
 import { renderStationPrecipStoryImage } from "@/lib/station-precip-image-story";
 
@@ -30,10 +34,21 @@ export default function StationPrecipImageExport({
 }) {
   const [open, setOpen] = useState(false);
   const [busy, setBusy] = useState(false);
+  const fetchBounds = useServerFn(getPrecipHistoryBounds);
+  const fetchRange = useServerFn(getStationPrecipRange);
+  const [mode, setMode] = useState<"hours" | "range">("hours");
+  const [bounds, setBounds] = useState<PrecipHistoryBounds | null>(null);
+  const [boundsError, setBoundsError] = useState<string | null>(null);
+  const [from, setFrom] = useState("");
+  const [to, setTo] = useState("");
+  const [generationError, setGenerationError] = useState<string | null>(null);
+  const fromIso = parseBratislavaInput(from), toIso = parseBratislavaInput(to);
+  const range = fromIso && toIso ? { from: fromIso, to: toIso } : null;
+  const rangeError = mode === "range" ? boundsError ?? (!bounds ? "Načítavam dostupné obdobie…" : !range ? "Zadajte platný dátum a čas SR (nejednoznačný čas pri zmene času nie je povolený)." : validatePrecipRange(range, bounds)) : null;
   const [limits, setLimits] = useState(() => PRECIP_BANDS.slice(0, -1).map((b) => String(b.to)));
   const bands = customPrecipBands(limits.map((v) => v.trim() ? Number(v.replace(",", ".")) : NaN));
   const [preview, setPreview] = useState<{
-    dataUrl: string; blob: Blob; bands: PrecipBand[]; stations: PrecipStation[]; hours: number;
+    dataUrl: string; blob: Blob; bands: PrecipBand[]; stations: PrecipStation[]; hours: number; period?: PrecipExportPeriod;
   } | null>(null);
 
   const changeLimits = (next: string[]) => {
@@ -42,14 +57,21 @@ export default function StationPrecipImageExport({
   };
 
   const generate = async () => {
-    if (!bands) return;
+    if (!bands || rangeError) return;
     setPreview(null);
+    setGenerationError(null);
     setBusy(true);
     try {
-      const result = await renderStationPrecipImage(stations, hours, bands);
-      setPreview({ ...result, bands, stations, hours });
+      const selected = mode === "range" && range ? await fetchRange({ data: range }) : null;
+      const selectedStations = selected?.stations ?? stations;
+      const selectedHours = selected ? (Date.parse(selected.range.to) - Date.parse(selected.range.from)) / 3_600_000 : hours;
+      const period = selected ? { range: selected.range, note: selected.note } : undefined;
+      const result = await renderStationPrecipImage(selectedStations, selectedHours, bands, period);
+      setPreview({ ...result, bands, stations: selectedStations, hours: selectedHours, period });
     } catch (e) {
-      toast.error(e instanceof Error ? e.message : "Obrázok sa nepodarilo vytvoriť.");
+      const message = e instanceof Error ? e.message : "Obrázok sa nepodarilo vytvoriť.";
+      setGenerationError(message);
+      toast.error(message);
     } finally {
       setBusy(false);
     }
@@ -60,8 +82,15 @@ export default function StationPrecipImageExport({
       <Button
         variant="outline"
         size="sm"
-        disabled={busy || !stations.length}
-        onClick={() => { setPreview(null); setOpen(true); }}
+        disabled={busy}
+        onClick={() => {
+          setPreview(null); setOpen(true); setBounds(null); setBoundsError(null); setGenerationError(null);
+          void fetchBounds().then((available) => {
+            setBounds(available);
+            setTo(bratislavaInput(available.newest));
+            setFrom(bratislavaInput(new Date(Math.max(Date.parse(available.oldest) - PRECIP_STEP_MS, Date.parse(available.newest) - hours * 3_600_000)).toISOString()));
+          }).catch(() => setBoundsError("Dostupnú históriu sa nepodarilo načítať. Zatvorte okno a skúste znova."));
+        }}
       >
         {busy ? (
           <Loader2 className="mr-2 h-4 w-4 animate-spin" />
@@ -76,9 +105,26 @@ export default function StationPrecipImageExport({
           <DialogHeader>
             <DialogTitle>Namerané zrážky ako obrázok</DialogTitle>
             <DialogDescription>
-              Úhrn za {hours} h · Facebook (1200 × 1200) / Instagram Story (1080 × 1920).
+              {mode === "range" ? "Úhrn za zvolené obdobie" : `Úhrn za ${hours} h`} · Facebook (1200 × 1200) / Instagram Story (1080 × 1920).
             </DialogDescription>
           </DialogHeader>
+          <fieldset disabled={busy} className="min-w-0 space-y-3">
+            <legend className="mb-2 text-sm font-semibold">Obdobie úhrnu</legend>
+            <div role="group" aria-label="Výber obdobia" className="flex flex-wrap gap-2">
+              <Button size="sm" variant={mode === "hours" ? "default" : "outline"} aria-pressed={mode === "hours"} onClick={() => { setMode("hours"); setPreview(null); setGenerationError(null); }}>Posledných {hours} h</Button>
+              <Button size="sm" variant={mode === "range" ? "default" : "outline"} aria-pressed={mode === "range"} onClick={() => { setMode("range"); setPreview(null); setGenerationError(null); }}>Od–Do</Button>
+            </div>
+            {mode === "range" && <>
+              <div className="grid min-w-0 grid-cols-1 gap-3 sm:grid-cols-2">
+                <div className="min-w-0 space-y-1"><Label htmlFor="precip-from">Od (čas SR)</Label>
+                  <Input className="min-w-0 max-w-full" id="precip-from" type="datetime-local" step={600} value={from} min={bounds ? bratislavaInput(new Date(Date.parse(bounds.oldest) - PRECIP_STEP_MS).toISOString()) : undefined} max={bounds ? bratislavaInput(bounds.newest) : undefined} onChange={(e) => { setFrom(e.target.value); setPreview(null); setGenerationError(null); }} /></div>
+                <div className="min-w-0 space-y-1"><Label htmlFor="precip-to">Do (čas SR)</Label>
+                  <Input className="min-w-0 max-w-full" id="precip-to" type="datetime-local" step={600} value={to} max={bounds ? bratislavaInput(bounds.newest) : undefined} onChange={(e) => { setTo(e.target.value); setPreview(null); setGenerationError(null); }} /></div>
+              </div>
+              {bounds && <p className="text-sm text-muted-foreground">Dostupné: {precipRangeLabel({ from: new Date(Date.parse(bounds.oldest) - PRECIP_STEP_MS).toISOString(), to: bounds.newest })} · automatické stanice · orientačný úhrn</p>}
+              {rangeError && <p role="alert" className="text-sm text-destructive">{rangeError}</p>}
+            </>}
+          </fieldset>
           <fieldset disabled={busy} className="space-y-3">
             <legend className="mb-2 text-sm font-semibold">Farebná stupnica (mm)</legend>
             <div className="grid grid-cols-2 gap-3 sm:grid-cols-3">
@@ -101,12 +147,14 @@ export default function StationPrecipImageExport({
             )}
             <div className="flex flex-wrap gap-2">
               <Button variant="outline" size="sm" onClick={() => changeLimits(PRECIP_BANDS.slice(0, -1).map((b) => String(b.to)))}>Obnoviť pôvodnú stupnicu</Button>
-              <Button size="sm" disabled={!bands || busy} onClick={() => void generate()}>
+              <Button size="sm" disabled={!bands || busy || !!rangeError || (mode === "hours" && !stations.length)} onClick={() => void generate()}>
                 {busy ? <Loader2 className="mr-2 h-4 w-4 animate-spin" /> : <ImageDown className="mr-2 h-4 w-4" />}
                 Vytvoriť náhľad
               </Button>
             </div>
           </fieldset>
+          {generationError && <p role="alert" className="text-sm text-destructive">{generationError}</p>}
+          {preview?.period && <p className="text-sm text-muted-foreground">{precipRangeLabel(preview.period.range)} · {preview.period.note}</p>}
           {preview ? (
             <img
               src={preview.dataUrl}
@@ -120,8 +168,8 @@ export default function StationPrecipImageExport({
             </Button>
             <SocialDownloadButtons
               preview={preview}
-              filename={stationPrecipImageFilename(preview?.hours ?? hours)}
-              renderStory={() => renderStationPrecipStoryImage(preview?.stations ?? stations, preview?.hours ?? hours, preview?.bands ?? PRECIP_BANDS)}
+              filename={stationPrecipImageFilename(preview?.hours ?? hours, preview?.period)}
+              renderStory={() => renderStationPrecipStoryImage(preview?.stations ?? stations, preview?.hours ?? hours, preview?.bands ?? PRECIP_BANDS, preview?.period)}
             />
           </div>
         </DialogContent>
