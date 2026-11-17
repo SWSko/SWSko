@@ -23,6 +23,9 @@ import { renderReportsImage, reportsImageFilename } from "@/lib/report-image";
 import { renderReportsStoryImage } from "@/lib/report-image-story";
 import { getCzStations } from "@/lib/cz-stations.functions";
 import { getAtStations } from "@/lib/at-stations.functions";
+import { getHuStations } from "@/lib/hu-stations.functions";
+import { getPlStations } from "@/lib/pl-stations.functions";
+import { loadCountryExportStations } from "@/lib/country-export-stations";
 import { listReports, type Report } from "@/lib/reports.functions";
 
 import { WIND_LEVELS } from "@/lib/wind-constants";
@@ -36,7 +39,7 @@ const LABEL: Record<Kind, string> = {
   hlasenia: "Hlásenia ako obrázok",
 };
 
-/** Stiahnutie brandovanej grafiky pre Česko/Rakúsko (Facebook aj Instagram Story). */
+/** Stiahnutie brandovanej grafiky pre Česko, Rakúsko, Maďarsko a Poľsko. */
 export default function CountryImageExport({
   country,
   kind,
@@ -54,13 +57,16 @@ export default function CountryImageExport({
 
   const fetchCz = useServerFn(getCzStations);
   const fetchAt = useServerFn(getAtStations);
+  const fetchHu = useServerFn(getHuStations);
+  const fetchPl = useServerFn(getPlStations);
   const fetchReports = useServerFn(listReports);
 
-  const loadStations = async (): Promise<StationReading[]> => {
-    if (stations?.length) return stations;
-    const res = country === "CZ" ? await fetchCz({}) : await fetchAt({});
-    return (res as { stations: StationReading[] }).stations;
-  };
+  const loadStations = () => loadCountryExportStations(country, {
+    CZ: () => fetchCz({}),
+    AT: () => fetchAt({}),
+    HU: () => fetchHu({}),
+    PL: () => fetchPl({}),
+  }, stations);
 
   const generate = async () => {
     setBusy(true);
