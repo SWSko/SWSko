@@ -1,12 +1,12 @@
 import { createFileRoute } from "@tanstack/react-router";
 import { runJob } from "@/lib/job-runs.server";
 import {
-  blitzDecode,
   dedupKey,
   detectStorms,
   resolveOkres,
   loadLightningDistricts,
 } from "@/lib/lightning.server";
+import { LIGHTNING_STREAM_NODES, parseLightningMessage } from "@/lib/lightning-stream";
 
 // Širšia oblasť ako samotné Slovensko — blesky z prihraničia (napr. okolie Viedne)
 // potrebujeme pre sekciu „Tu a teraz“. Na mape SR sa aj tak kreslia len tie doma.
@@ -21,7 +21,7 @@ type Collected = { time: number; lat: number; lon: number };
 async function openSocket(): Promise<WebSocket> {
   // Individual Blitzortung nodes refuse the upgrade from time to time, so try
   // all of them before giving up on the run.
-  const order = [1, 2, 3].sort(() => Math.random() - 0.5);
+  const order = [...LIGHTNING_STREAM_NODES].sort(() => Math.random() - 0.5);
   for (const server of order) {
     try {
       const res = await fetch(`https://ws${server}.blitzortung.org/`, {
@@ -79,11 +79,11 @@ function collect(ws: WebSocket, listenMs = LISTEN_MS, limit = 1000): Promise<Col
     ws.addEventListener("message", (ev: MessageEvent) => {
       try {
         const raw = typeof ev.data === "string" ? ev.data : "";
-        const obj = JSON.parse(blitzDecode(raw)) as { lat?: number; lon?: number; time?: number };
-        if (typeof obj.lat !== "number" || typeof obj.lon !== "number") return;
+        const obj = parseLightningMessage(raw);
+        if (!obj) return;
         if (obj.lat < BBOX.minLat || obj.lat > BBOX.maxLat) return;
         if (obj.lon < BBOX.minLon || obj.lon > BBOX.maxLon) return;
-        const time = obj.time ? Math.floor(obj.time / 1_000_000) : Date.now();
+        const time = obj.time;
         out.push({ time, lat: obj.lat, lon: obj.lon });
         if (out.length >= limit) finish();
       } catch {

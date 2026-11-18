@@ -17,6 +17,7 @@
 - Upper-air model identities, sampling grids and regional domain masks live in a shared browser-safe configuration; fetch explicit provider models through Open-Meteo in model-keyed shared caches, excluding unsupported KNMI rotated-grid points before batching and trimming empty forecast frames, so regional models never silently fall back to global data or fail on out-of-domain coordinates.
 - Validate upper-air cache usability against actual valid-time coverage in all pressure levels rather than download age; serialize same-model warming and back off on source limits, so an older still-valid run remains available without multiplying upstream requests.
 - All country lightning maps persist live strikes within the shared supported bounds, and the server resolves districts from trusted polygons; storm cooldowns filter only storm reports so rain cannot suppress thunderstorms.
+- Decode lightning messages through the shared browser-safe stream protocol and apply provider coordinate corrections before bounds or district filtering; otherwise real regional strikes are silently discarded by both maps and scheduled collection.
 - Keep official 1/6/24-hour Slovak precipitation totals on the full SHMÚ gauge network; derive other 1–48-hour totals from retained 10-minute automatic-station history because the official source exposes no arbitrary periods.
 - Assess SHMÚ freshness from valid SHMÚ observation timestamps, not file publication or METAR fallback; preserve the documented fixed SEC offset until an authoritative source confirms a change.
 

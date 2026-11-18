@@ -1,5 +1,11 @@
 # Úlohy
 
+## Nezobrazené nové blesky
+- [x] Porovnať živý zdroj s mapou a uloženými výbojmi; identifikovať ignorované korekcie súradníc
+- [x] Použiť spoločné spracovanie opravených súradníc na všetkých mapách a v pravidelnom zbere
+- [x] Overiť 4 testy, živé výboje na počítači aj mobile, uloženie a zachovanie po obnovení stránky; automatické hlásenie Horné Lefantovce (Nitra) overené v zozname hlásení; build OK
+- Opravený pravidelný zber na zverejnenej stránke začne používať korekcie až po publikovaní.
+
 ## Obnova histórie zrážok SHMÚ
 - [x] Doplniť presné desaťminútové úhrny z minútového archívu po hodinových častiach so spoločnou pamäťou
 - [x] Pravidelne dopĺňať posledné dve hodiny v existujúcej úlohe histórie; neúplné merania nenahrádzať nulou a zachovať ostatné údaje

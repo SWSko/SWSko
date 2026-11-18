@@ -10,26 +10,6 @@ export function dedupKey(time: number, lat: number, lon: number): string {
   return `${Math.floor(time / 1000)}:${lat.toFixed(3)}:${lon.toFixed(3)}`;
 }
 
-/** Blitzortung LZW-like decoder (same format as the browser stream) */
-export function blitzDecode(b: string): string {
-  const e: Record<number, string> = {};
-  const d = b.split("");
-  let c = d[0];
-  let f = c;
-  const g: string[] = [c];
-  let h = 256;
-  for (let n = 1; n < d.length; n++) {
-    const code = d[n].charCodeAt(0);
-    const a = 256 > code ? d[n] : e[code] ? e[code] : f + c;
-    g.push(a);
-    c = a.charAt(0);
-    e[h] = f + c;
-    h++;
-    f = a;
-  }
-  return g.join("");
-}
-
 type DistrictFeature = {
   properties?: { name?: string };
   geometry?: { type: string; coordinates: unknown };

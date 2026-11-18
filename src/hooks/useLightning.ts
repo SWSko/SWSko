@@ -1,31 +1,12 @@
 import { useEffect, useRef, useState } from "react";
 import { ingestStrikes, listStrikesInBox } from "@/lib/lightning.functions";
+import { LIGHTNING_STREAM_NODES, parseLightningMessage } from "@/lib/lightning-stream";
 
 export type Strike = { id: string; lat: number; lon: number; time: number; okres?: string | null };
 
 /** stable identity so a strike stored on the server and the live one merge into a single dot */
 function strikeKey(time: number, lat: number, lon: number): string {
   return `${Math.floor(time / 1000)}:${lat.toFixed(3)}:${lon.toFixed(3)}`;
-}
-
-// Blitzortung LZW-like decoder (community-known format for their public WS)
-function blitzDecode(b: string): string {
-  const e: Record<number, string> = {};
-  const d = b.split("");
-  let c = d[0];
-  let f = c;
-  const g: string[] = [c];
-  let h = 256;
-  for (let n = 1; n < d.length; n++) {
-    const code = d[n].charCodeAt(0);
-    const a = 256 > code ? d[n] : e[code] ? e[code] : f + c;
-    g.push(a);
-    c = a.charAt(0);
-    e[h] = f + c;
-    h++;
-    f = a;
-  }
-  return g.join("");
 }
 
 // Approximate bounding box for Slovakia + okolie
@@ -140,8 +121,7 @@ export function useLightning(
     let reconnectTimer: number | null = null;
 
     const connect = () => {
-      // ws3 má momentálne neplatný certifikát — pripájame sa len na ws1/ws2
-      const server = 1 + Math.floor(Math.random() * 2);
+      const server = LIGHTNING_STREAM_NODES[Math.floor(Math.random() * LIGHTNING_STREAM_NODES.length)];
       const ws = new WebSocket(`wss://ws${server}.blitzortung.org/`);
       wsRef.current = ws;
       ws.onopen = () => {
@@ -153,13 +133,12 @@ export function useLightning(
       };
       ws.onmessage = (ev) => {
         try {
-          const decoded = blitzDecode(typeof ev.data === "string" ? ev.data : "");
-          const obj = JSON.parse(decoded) as { lat?: number; lon?: number; time?: number };
-          if (typeof obj.lat !== "number" || typeof obj.lon !== "number") return;
+          const obj = parseLightningMessage(typeof ev.data === "string" ? ev.data : "");
+          if (!obj) return;
           if (obj.lat < boxRef.current.minLat || obj.lat > boxRef.current.maxLat) return;
           if (obj.lon < boxRef.current.minLon || obj.lon > boxRef.current.maxLon) return;
           if (acceptRef.current && !acceptRef.current(obj.lat, obj.lon)) return;
-          const t = obj.time ? Math.floor(obj.time / 1_000_000) : Date.now();
+          const t = obj.time;
           const id = strikeKey(t, obj.lat, obj.lon);
           const strike: Strike = { id, lat: obj.lat, lon: obj.lon, time: t };
           if (persist) bufferRef.current.push(strike);
