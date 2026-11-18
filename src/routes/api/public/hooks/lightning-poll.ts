@@ -25,7 +25,11 @@ async function openSocket(): Promise<WebSocket> {
   for (const server of order) {
     try {
       const res = await fetch(`https://ws${server}.blitzortung.org/`, {
-        headers: { Upgrade: "websocket" },
+        headers: {
+          Upgrade: "websocket",
+          Origin: "https://map.blitzortung.org",
+          "User-Agent": "Mozilla/5.0 (compatible; SWS-lightning/1.0)",
+        },
       });
       const ws = (res as unknown as { webSocket?: WebSocket }).webSocket;
       if (!ws) continue;
@@ -38,7 +42,28 @@ async function openSocket(): Promise<WebSocket> {
   throw new Error("WebSocket upgrade failed");
 }
 
-function collect(ws: WebSocket): Promise<Collected[]> {
+/**
+ * Blitzortung nodes often drop a fresh connection after a few seconds; keep
+ * reconnecting until the whole listening window is used, so a run is not
+ * silently empty while storms are active.
+ */
+async function collectAll(): Promise<Collected[]> {
+  const deadline = Date.now() + LISTEN_MS;
+  const all: Collected[] = [];
+  let attempts = 0;
+  while (Date.now() < deadline - 1000 && all.length < 1000 && attempts < 8) {
+    attempts++;
+    try {
+      const ws = await openSocket();
+      all.push(...(await collect(ws, deadline - Date.now(), 1000 - all.length)));
+    } catch {
+      await new Promise((r) => setTimeout(r, 500));
+    }
+  }
+  return all;
+}
+
+function collect(ws: WebSocket, listenMs = LISTEN_MS, limit = 1000): Promise<Collected[]> {
   return new Promise((resolve) => {
     const out: Collected[] = [];
     const finish = () => {
@@ -50,7 +75,7 @@ function collect(ws: WebSocket): Promise<Collected[]> {
       }
       resolve(out);
     };
-    const timer = setTimeout(finish, LISTEN_MS);
+    const timer = setTimeout(finish, Math.max(0, listenMs));
     ws.addEventListener("message", (ev: MessageEvent) => {
       try {
         const raw = typeof ev.data === "string" ? ev.data : "";
@@ -60,7 +85,7 @@ function collect(ws: WebSocket): Promise<Collected[]> {
         if (obj.lon < BBOX.minLon || obj.lon > BBOX.maxLon) return;
         const time = obj.time ? Math.floor(obj.time / 1_000_000) : Date.now();
         out.push({ time, lat: obj.lat, lon: obj.lon });
-        if (out.length >= 1000) finish();
+        if (out.length >= limit) finish();
       } catch {
         /* ignore */
       }
@@ -85,8 +110,7 @@ export const Route = createFileRoute("/api/public/hooks/lightning-poll")({
     handlers: {
       POST: async ({ request }) => {
         return runJob("lightning-poll", request, async () => {
-          const ws = await openSocket();
-          const strikes = await collect(ws);
+          const strikes = await collectAll();
           const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
           let stored = 0;
           if (strikes.length) {
