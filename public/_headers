@@ -1,0 +1,4 @@
+/data/*
+  cache-control: public, max-age=86400, stale-while-revalidate=604800
+/icons/*
+  cache-control: public, max-age=604800

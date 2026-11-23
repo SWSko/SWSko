@@ -1,7 +1,6 @@
 import { Link, useRouter, useRouterState } from "@tanstack/react-router";
 import { useEffect, useState } from "react";
 import { Menu, LogOut, UserCircle2, Search, ShieldCheck } from "lucide-react";
-import logoAsset from "@/assets/logo.png.asset.json";
 import { supabase } from "@/integrations/supabase/client";
 import { NotificationBell } from "@/components/NotificationBell";
 import { ForceRefreshButton } from "@/components/UpdateChecker";
@@ -57,7 +56,7 @@ export default function SiteHeader() {
           </button>
           <Link to="/" className="group flex min-w-0 shrink-0 items-center gap-2">
             <img
-              src={logoAsset.url}
+              src="/icons/logo-header.webp" width={48} height={48}
               alt="Severe Weather Slovakia"
               className="h-9 w-auto shrink-0 sm:h-12"
             />
@@ -153,7 +152,7 @@ export default function SiteHeader() {
           <nav className="fixed inset-x-0 bottom-0 top-16 z-[2000] overflow-y-auto border-t border-border/60 bg-background sm:inset-x-auto sm:left-0 sm:w-[340px] sm:border-r sm:border-t-0 sm:shadow-2xl">
             <div className="mx-auto flex min-h-full w-full max-w-7xl flex-col gap-1 bg-background px-4 py-3">
               <Link to="/" onClick={() => setOpen(false)} className="flex items-center gap-2 py-2">
-              <img src={logoAsset.url} alt="Severe Weather Slovakia" className="h-12 w-auto shrink-0" />
+              <img src="/icons/logo-header.webp" width={48} height={48} alt="Severe Weather Slovakia" className="h-12 w-auto shrink-0" />
               <span className="text-sm font-bold tracking-tight">Severe Weather Slovakia</span>
             </Link>
             <MobileNav onNavigate={() => setOpen(false)} pathname={pathname} />

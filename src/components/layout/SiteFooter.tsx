@@ -1,5 +1,4 @@
 import { Link } from "@tanstack/react-router";
-import logoAsset from "@/assets/logo.png.asset.json";
 import { CookieBanner } from "@/components/CookieBanner";
 import { MAP_LINKS } from "./nav-config";
 import { useT } from "@/i18n";
@@ -12,7 +11,7 @@ export default function SiteFooter() {
       <div className="mx-auto grid w-full max-w-7xl gap-8 px-4 py-10 sm:px-6 md:grid-cols-5">
         <div>
           <div className="flex items-center gap-2">
-            <img src={logoAsset.url} alt="Severe Weather Slovakia" className="h-8 w-auto" />
+            <img src="/icons/logo-header.webp" width={48} height={48} alt="Severe Weather Slovakia" className="h-8 w-auto" />
             <span className="text-sm font-bold">Severe Weather Slovakia</span>
           </div>
           <p className="mt-3 text-xs text-muted-foreground">{t("footer.tagline")}</p>
