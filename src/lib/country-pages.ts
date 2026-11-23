@@ -41,7 +41,7 @@ const PAGE_META: Record<NeighborCountry, Record<CountryPage, PageMeta>> = {
       ogDescription: "Merania staníc ČHMÚ podľa okresov — teplota, vietor, nárazy, vlhkosť a tlak.",
     },
     "predpoved-okresy": {
-      title: "Předpověď na 3 dny podle okresů ČR — modely | SWS",
+      title: "Predpoveď na 3 dni podľa okresov Česka — modely | SWS",
       description:
         "Vyber český okres a porovnaj predpovedné modely: teplota vzduchu, zrážky, šanca na búrky a vietor na najbližšie 3 dni.",
       ogTitle: "Predpoveď na 3 dni pre každý okres ČR",

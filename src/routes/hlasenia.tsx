@@ -74,16 +74,18 @@ export const Route = createFileRoute("/hlasenia")({
     links: [{ rel: "canonical", href: "https://swsko.sk/hlasenia" }],
   }),
   component: ReportsPage,
-  errorComponent: () => {
-    const t = useT();
-    return (
-      <div className="mx-auto max-w-3xl px-4 py-16 text-center text-muted-foreground">
-        {t("map.page.reports.loadError")}
-      </div>
-    );
-  },
+  errorComponent: ReportsError,
   notFoundComponent: () => null,
 });
+
+function ReportsError() {
+  const t = useT();
+  return (
+    <div className="mx-auto max-w-3xl px-4 py-16 text-center text-muted-foreground">
+      {t("map.page.reports.loadError")}
+    </div>
+  );
+}
 
 function MapFallback() {
   return (

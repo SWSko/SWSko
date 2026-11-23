@@ -17,7 +17,7 @@ export const sk = {
 
   "page.wx.at.title": "Teplota vzduchu v Rakúsku",
   "page.wx.at.subtitle":
-    "Merania automatických staníc GeoSphere Austria – jedna až dve stanice na každý český okres. Údaje sa obnovujú každých 30 minút.",
+    "Merania automatických staníc GeoSphere Austria – jedna až dve stanice na každý rakúsky okres. Údaje sa obnovujú každých 30 minút.",
   "page.wx.at.shareTitle": "Teplota vzduchu v Rakúsku — SWS",
   "page.wx.at.sourceNote":
     "Zdroj dát: GeoSphere Austria (TAWES). Stanice nad 1000 m n. m. sa nezapočítavajú do teplotných rekordov. Aktualizované",
