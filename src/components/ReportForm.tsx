@@ -6,15 +6,59 @@ import { Input } from "@/components/ui/input";
 import { Textarea } from "@/components/ui/textarea";
 import { Label } from "@/components/ui/label";
 import { toast } from "sonner";
-import { Loader2, Send } from "lucide-react";
+import { Loader2, LocateFixed, Send } from "lucide-react";
 import ObecAutocomplete from "@/components/ObecAutocomplete";
 import { useCurrentUser } from "@/hooks/useCurrentUser";
-import { JAV_TYPES } from "@/lib/jav-style";
+import { JAV_TYPES, styleForJav } from "@/lib/jav-style";
+import { districtList } from "@/lib/district-lookup";
 import { createReport } from "@/lib/reports.functions";
 import type { CountryCode } from "@/lib/countries";
 import { useT } from "@/i18n";
 import { javLabel } from "@/lib/jav-i18n";
 import { refreshReports } from "@/lib/reports-refresh";
+
+/** Voliteľná intenzita podľa typu javu; uloží sa na začiatok textu hlásenia. */
+const INTENSITY: Record<string, string[]> = {
+  Krupobitie: ["hrach (do 1 cm)", "lieskový orech (2 cm)", "vlašský orech (3–4 cm)", "vajce a väčšie (5 cm+)"],
+  Sneženie: ["poprašok", "do 5 cm", "5–15 cm", "nad 15 cm"],
+  "Silný vietor": ["bez škôd", "polámané konáre", "vyvrátené stromy", "škody na stavbách"],
+  Záplava: ["voda na ceste", "zatopené dvory a pivnice", "zatopené domy"],
+  Hmla: ["dohľadnosť pod 200 m", "dohľadnosť pod 50 m"],
+  Poľadovica: ["miestami", "súvislá vrstva"],
+  "Prívalový dážď": ["voda na ceste", "zatopené dvory a pivnice"],
+};
+const AGO = [0, 15, 30, 60];
+
+type Place = { n: string; o: string; lat: number; lon: number };
+let obceCache: Place[] | null = null;
+
+function distKm(aLat: number, aLon: number, bLat: number, bLon: number) {
+  const r = Math.PI / 180;
+  const x = (bLon - aLon) * r * Math.cos(((aLat + bLat) / 2) * r);
+  const y = (bLat - aLat) * r;
+  return Math.sqrt(x * x + y * y) * 6371;
+}
+
+/** Najbližšia obec (SK) alebo okres (ostatné krajiny) k polohe používateľa. */
+async function placeFromPosition(country: CountryCode, lat: number, lon: number): Promise<Place | null> {
+  let list: Place[];
+  if (country === "SK") {
+    obceCache ??= (await fetch("/data/sk-obce.json").then((r) => r.json())) as Place[];
+    list = obceCache;
+  } else {
+    list = districtList(country).map((d) => ({ n: d.name, o: d.name, lat: d.lat, lon: d.lon }));
+  }
+  let best: Place | null = null;
+  let bestD = Infinity;
+  for (const p of list) {
+    const d = distKm(lat, lon, p.lat, p.lon);
+    if (d < bestD) {
+      bestD = d;
+      best = p;
+    }
+  }
+  return best ? { ...best, lat, lon } : null;
+}
 
 /** Formulár na pridanie hlásenia — spoločný pre všetkých päť krajín. */
 export default function ReportForm({
@@ -40,6 +84,36 @@ export default function ReportForm({
     lat: null as number | null,
     lon: null as number | null,
   });
+
+  const [detail, setDetail] = useState<string | null>(null);
+  const [ago, setAgo] = useState(0);
+  const [locating, setLocating] = useState(false);
+
+  function locateMe() {
+    if (!navigator.geolocation) {
+      toast.error(t("report.form.locError"));
+      return;
+    }
+    setLocating(true);
+    navigator.geolocation.getCurrentPosition(
+      async (pos) => {
+        try {
+          const p = await placeFromPosition(country, pos.coords.latitude, pos.coords.longitude);
+          if (!p) throw new Error("no place");
+          setForm((f) => ({ ...f, lokalita: p.n, okres: p.o, lat: p.lat, lon: p.lon }));
+        } catch {
+          toast.error(t("report.form.locError"));
+        } finally {
+          setLocating(false);
+        }
+      },
+      () => {
+        setLocating(false);
+        toast.error(t("report.form.locError"));
+      },
+      { enableHighAccuracy: true, timeout: 10_000 },
+    );
+  }
 
   useEffect(() => {
     if (!defaultName) return;
@@ -76,7 +150,15 @@ export default function ReportForm({
           typ_javu: form.typ_javu,
           lokalita: form.lokalita.trim(),
           okres: form.okres.trim() || null,
-          text_hlasenia: form.text_hlasenia.trim() || null,
+          // Intenzita a čas pozorovania nemajú vlastné stĺpce, preto idú na začiatok textu.
+          text_hlasenia:
+            [
+              detail ? `Intenzita: ${detail}.` : "",
+              ago > 0 ? `Pozorované pred ${ago} min.` : "",
+              form.text_hlasenia.trim(),
+            ]
+              .filter(Boolean)
+              .join(" ") || null,
           author_name: isAuthed && submittedName ? submittedName : null,
           lat: form.lat,
           lon: form.lon,
@@ -95,6 +177,8 @@ export default function ReportForm({
         lat: null,
         lon: null,
       });
+      setDetail(null);
+      setAgo(0);
       await refreshReports(qc);
       onSuccess?.();
     } catch (err) {
@@ -106,26 +190,79 @@ export default function ReportForm({
   }
 
   return (
-    <form onSubmit={onSubmit} aria-busy={submitting} className="space-y-4">
+    <form onSubmit={onSubmit} aria-busy={submitting} className="space-y-5">
+      <fieldset disabled={submitting}>
+        <legend className="mb-2 text-sm font-medium">{t("report.form.type")}</legend>
+        <div className="grid grid-cols-3 gap-2 sm:grid-cols-5">
+          {JAV_TYPES.map((typ) => {
+            const s = styleForJav(typ);
+            const on = form.typ_javu === typ;
+            return (
+              <button
+                key={typ}
+                type="button"
+                aria-pressed={on}
+                onClick={() => {
+                  setForm({ ...form, typ_javu: typ });
+                  setDetail(null);
+                }}
+                className={`flex min-h-16 flex-col items-center justify-center gap-1 rounded-xl border px-1 py-2 text-center text-[11px] font-medium leading-tight transition-colors ${on ? "border-primary bg-primary/15 text-foreground" : "border-border bg-card/40 text-muted-foreground hover:bg-accent/40"}`}
+              >
+                <span
+                  aria-hidden="true"
+                  className="flex h-7 w-7 items-center justify-center rounded-full text-sm"
+                  style={{ background: s.color }}
+                >
+                  {s.emoji}
+                </span>
+                {javLabel(typ, t)}
+              </button>
+            );
+          })}
+        </div>
+      </fieldset>
+
+      {INTENSITY[form.typ_javu] ? (
+        <fieldset disabled={submitting}>
+          <legend className="mb-2 text-sm font-medium">{t("report.form.detail")}</legend>
+          <div className="flex flex-wrap gap-2">
+            {INTENSITY[form.typ_javu]!.map((d) => (
+              <button
+                key={d}
+                type="button"
+                aria-pressed={detail === d}
+                onClick={() => setDetail(detail === d ? null : d)}
+                className={`min-h-10 rounded-full border px-3 text-sm ${detail === d ? "border-primary bg-primary text-primary-foreground" : "border-border bg-card/40"}`}
+              >
+                {d}
+              </button>
+            ))}
+          </div>
+        </fieldset>
+      ) : null}
+
+      <div className="space-y-2">
+        <Button
+          type="button"
+          variant="outline"
+          onClick={locateMe}
+          disabled={submitting || locating}
+          className="h-11 w-full gap-2"
+        >
+          {locating ? <Loader2 className="h-4 w-4 animate-spin" /> : <LocateFixed className="h-4 w-4" />}
+          {locating ? t("report.form.locating") : t("report.form.useLocation")}
+        </Button>
+        {form.lat != null && form.okres ? (
+          <p className="text-sm">
+            <strong>{form.lokalita}</strong>
+            <span className="text-muted-foreground"> · {form.okres}</span>
+          </p>
+        ) : null}
+      </div>
+
       <div className="grid gap-4 sm:grid-cols-2">
         <div>
-          <Label htmlFor="typ">{t("report.form.type")}</Label>
-          <select
-            id="typ"
-            disabled={submitting}
-            className="mt-1 h-10 w-full rounded-md border border-border bg-background px-3 text-sm disabled:cursor-not-allowed disabled:opacity-60"
-            value={form.typ_javu}
-            onChange={(e) => setForm({ ...form, typ_javu: e.target.value })}
-          >
-            {JAV_TYPES.map((typ) => (
-              <option key={typ} value={typ}>
-                {javLabel(typ, t)}
-              </option>
-            ))}
-          </select>
-        </div>
-        <div>
-          <Label htmlFor="lokalita">{t("report.form.locality")}</Label>
+          <Label htmlFor="lokalita">{t("report.form.orPickPlace")}</Label>
           <ObecAutocomplete
             id="lokalita"
             country={country}
@@ -140,20 +277,23 @@ export default function ReportForm({
             required
             disabled={submitting}
           />
-          <p className="mt-1 text-xs text-muted-foreground">{t("report.form.hintOkres")}</p>
         </div>
-        <div>
-          <Label htmlFor="okres">{t("report.form.okres")}</Label>
-          <Input
-            id="okres"
-            value={form.okres}
-            disabled={submitting}
-            onChange={(e) => setForm({ ...form, okres: e.target.value })}
-            placeholder={t("report.form.okresPlaceholder")}
-            maxLength={80}
-            readOnly
-          />
-        </div>
+        <fieldset disabled={submitting}>
+          <legend className="mb-2 text-sm font-medium">{t("report.form.when")}</legend>
+          <div className="flex flex-wrap gap-2">
+            {AGO.map((m) => (
+              <button
+                key={m}
+                type="button"
+                aria-pressed={ago === m}
+                onClick={() => setAgo(m)}
+                className={`min-h-10 rounded-full border px-3 text-sm ${ago === m ? "border-primary bg-primary text-primary-foreground" : "border-border bg-card/40"}`}
+              >
+                {m === 0 ? t("report.form.whenNow") : t("report.form.whenAgo", { min: m })}
+              </button>
+            ))}
+          </div>
+        </fieldset>
         <div>
           <Label htmlFor="meno">{t("report.form.yourName")}</Label>
           <Input

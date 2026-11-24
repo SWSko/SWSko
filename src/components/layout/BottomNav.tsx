@@ -33,7 +33,7 @@ export default function BottomNav() {
       <div aria-hidden="true" className="h-16 sm:hidden" />
       <nav
         aria-label={t("common.menu")}
-        className="fixed inset-x-0 bottom-0 z-[1500] grid h-16 grid-cols-5 border-t border-border/60 bg-background/95 pb-[env(safe-area-inset-bottom)] backdrop-blur sm:hidden"
+        className="sws-bottom-nav fixed inset-x-0 bottom-0 z-[1500] grid h-16 grid-cols-5 border-t border-border/60 bg-background/95 pb-[env(safe-area-inset-bottom)] backdrop-blur sm:hidden"
       >
         {items.map(({ to, label, icon: Icon, primary, exact }) => (
           <Link

@@ -1,4 +1,6 @@
 import { useEffect, useMemo, useState } from "react";
+import { Share2 } from "lucide-react";
+import { toast } from "sonner";
 import type { TranslationKey } from "@/i18n/dictionaries";
 type TFn = (k: TranslationKey, vars?: Record<string, string | number>) => string;
 import { MapContainer, GeoJSON, Marker, Circle, useMap, useMapEvents } from "react-leaflet";
@@ -87,27 +89,42 @@ function ClickPicker({
 
 
 function clusterIcon(group: Report[]): L.DivIcon {
+  // Len dominantný jav a počet: viac ikon v jednom zhluku pôsobilo ako šum.
   const breakdown = javBreakdown(group);
-  const shown = breakdown.slice(0, 3);
-  const rest = breakdown.length - shown.length;
-  const emojis =
-    shown.map((b) => `<span class="reports-jav-emoji">${b.emoji}</span>`).join("") +
-    (rest > 0 ? `<span class="reports-jav-more">+${rest}</span>` : "");
+  const allAuto = group.every((r) => r.is_auto);
+  const newest = Math.max(...group.map((r) => new Date(r.created_at).getTime()));
+  const old = Date.now() - newest > 20 * 60 * 1000;
   const badge =
     group.length > 1
       ? `<span class="reports-jav-count">${group.length > 99 ? "99+" : group.length}</span>`
       : "";
-  const width = 26 + (shown.length - 1) * 16 + (rest > 0 ? 16 : 0);
+  const cls = `reports-jav-pin${allAuto ? " is-auto" : ""}${old ? " is-old" : ""}`;
   return L.divIcon({
     className: "reports-jav-marker",
-    html: `<span class="reports-jav-pin" style="--pin:${breakdown[0].color}">${emojis}${badge}</span>`,
-    iconSize: [width, 26],
-    iconAnchor: [width / 2, 13],
+    html: `<span class="${cls}" style="--pin:${breakdown[0].color}"><span class="reports-jav-emoji">${breakdown[0].emoji}</span>${badge}</span>`,
+    iconSize: [28, 28],
+    iconAnchor: [14, 14],
   });
 }
 
+/** Zdieľanie hlásenia: systémové zdieľanie v mobile, inak skopíruje odkaz. */
+async function shareReport(r: Report, t: (k: TranslationKey) => string) {
+  const url = typeof window !== "undefined" ? window.location.href : "https://swsko.sk/hlasenia";
+  const text = `${javLabel(r.typ_javu, t)} — ${r.lokalita}${r.okres ? ` (${r.okres})` : ""}`;
+  try {
+    if (navigator.share) {
+      await navigator.share({ title: "Severe Weather Slovakia", text, url });
+      return;
+    }
+    await navigator.clipboard.writeText(`${text} ${url}`);
+    toast.success(t("map.reports.copied"));
+  } catch {
+    /* zrušené používateľom */
+  }
+}
+
 export default function ReportsMap({
-  reports,
+  reports: allReports,
   geoUrl = "/data/sk-districts.geojson",
   center = [48.7, 19.7],
   picking = false,
@@ -128,6 +145,17 @@ export default function ReportsMap({
   children?: React.ReactNode;
 }) {
   const t = useT();
+  const [humansOnly, setHumansOnly] = useState(false);
+  const autoCount = allReports.filter((r) => r.is_auto).length;
+  const lastHour = useMemo(() => {
+    const since = Date.now() - 60 * 60 * 1000;
+    const recent = allReports.filter((r) => new Date(r.created_at).getTime() >= since);
+    return { total: recent.length, breakdown: javBreakdown(recent) };
+  }, [allReports]);
+  const reports = useMemo(
+    () => (humansOnly ? allReports.filter((r) => !r.is_auto) : allReports),
+    [allReports, humansOnly],
+  );
   const [geo, setGeo] = useState<FeatureCollection | null>(null);
   const [zoom, setZoom] = useState(7);
   const isMobile = useIsMobile();
@@ -315,6 +343,16 @@ export default function ReportsMap({
           ) : null}
         </MapContainer>
         {children}
+        {autoCount > 0 ? (
+          <button
+            type="button"
+            aria-pressed={humansOnly}
+            onClick={() => setHumansOnly((v) => !v)}
+            className={`absolute left-2 top-2 z-[500] min-h-10 rounded-full border px-3 text-xs font-semibold shadow-lg backdrop-blur ${humansOnly ? "border-primary bg-primary text-primary-foreground" : "border-border/70 bg-background/85 text-foreground"}`}
+          >
+            {humansOnly ? t("map.reports.showAll") : t("map.reports.humansOnly")}
+          </button>
+        ) : null}
 
 
         <div className="pointer-events-none absolute bottom-2 right-2 z-[500] hidden max-w-[260px] rounded-lg border border-border/70 bg-background/85 px-3 py-2 text-[11px] shadow-lg backdrop-blur sm:block">
@@ -334,6 +372,25 @@ export default function ReportsMap({
           </div>
         </div>
       </div>
+      <p className="mt-2 flex flex-wrap items-center gap-x-3 gap-y-1 text-xs text-muted-foreground">
+        {lastHour.total ? (
+          <>
+            <span className="font-semibold text-foreground">{t("map.reports.lastHour")}:</span>
+            {lastHour.breakdown.map((b) => (
+              <span key={b.typ} className="inline-flex items-center gap-1">
+                <span
+                  aria-hidden="true"
+                  className="inline-block h-2.5 w-2.5 rounded-full"
+                  style={{ background: b.color }}
+                />
+                {b.count}× {javLabel(b.typ, t)}
+              </span>
+            ))}
+          </>
+        ) : (
+          t("map.reports.noneLastHour")
+        )}
+      </p>
       {selected ? (
         <div className="mt-2 rounded-lg border border-border bg-card/80 p-3">
           <div className="mb-2 flex items-center justify-between gap-2">
@@ -403,8 +460,18 @@ export default function ReportsMap({
                   {r.text_hlasenia ? (
                     <div className="text-xs text-muted-foreground">{r.text_hlasenia}</div>
                   ) : null}
-                  <div className="text-[11px] text-muted-foreground">
-                    — {r.author_name ?? t("map.reports.anonymous")}
+                  <div className="flex items-center justify-between gap-2 text-[11px] text-muted-foreground">
+                    <span>
+                      — {r.is_auto ? t("map.reports.fromStations") : (r.author_name ?? t("map.reports.anonymous"))}
+                    </span>
+                    <button
+                      type="button"
+                      onClick={() => shareReport(r, t)}
+                      className="inline-flex min-h-8 items-center gap-1 rounded-md px-2 font-semibold text-primary hover:bg-accent/40"
+                    >
+                      <Share2 className="h-3.5 w-3.5" />
+                      {t("map.reports.share")}
+                    </button>
                   </div>
                 </li>
               ))}

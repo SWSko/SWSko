@@ -660,3 +660,8 @@ img.sws-cloud-layer {
 @media (prefers-reduced-motion: reduce) {
   .sws-marquee-track { animation: none; }
 }
+
+/* Spodná lišta na mobile sa skryje, kým je otvorené dialógové okno (inak prekrýva jeho spodok). */
+body:has([role="dialog"][data-state="open"]) .sws-bottom-nav {
+  display: none;
+}
