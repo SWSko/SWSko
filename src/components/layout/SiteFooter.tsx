@@ -66,11 +66,6 @@ export default function SiteFooter() {
               </Link>
             </li>
             <li>
-              <Link to="/chat" className="hover:text-foreground">
-                {t("nav.chat")}
-              </Link>
-            </li>
-            <li>
               <Link to="/navod" className="hover:text-foreground">
                 {t("footer.guideFull")}
               </Link>

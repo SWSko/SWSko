@@ -1,4 +1,4 @@
-import { createFileRoute, Link } from "@tanstack/react-router";
+import { createFileRoute, Link, redirect } from "@tanstack/react-router";
 import { useEffect, useMemo, useRef, useState } from "react";
 import { MessagesSquare, Send, Trash2 } from "lucide-react";
 import { toast } from "sonner";
@@ -10,6 +10,10 @@ import { useIsStaff } from "@/hooks/useIsStaff";
 import { useT } from "@/i18n";
 
 export const Route = createFileRoute("/chat")({
+  // Chat je zrušený, komunita sa stretáva v diskusii. Kód stránky ostáva pre prípadný návrat.
+  beforeLoad: () => {
+    throw redirect({ to: "/diskusia", statusCode: 301 });
+  },
   head: () => ({
     meta: [
       { property: "og:url", content: "https://swsko.sk/chat" },

@@ -188,13 +188,14 @@ export function navFor(country: CountryCode): NavEntry[] {
         to: m.to,
         labelKey: m.labelKey,
         descKey: mapDesc[m.labelKey] ?? d.radar,
-      })).concat([{ to: "/vyskove-mapy", labelKey: "nav.upperMaps", descKey: "nav.upperMaps.desc" }]),
+      })),
     },
     {
       kind: "group",
-      id: "europe",
-      labelKey: "nav.europe",
+      id: "enthusiasts",
+      labelKey: "nav.enthusiasts",
       items: [
+        { to: "/vyskove-mapy", labelKey: "nav.upperMaps", descKey: "nav.upperMaps.desc" },
         { to: "/radar-europa", labelKey: "nav.euroRadar", descKey: "nav.pl.radar.desc" },
         { to: "/sk-a-okolie", labelKey: "nav.skAround", descKey: "nav.skAround.short" },
       ],
@@ -207,7 +208,6 @@ export function navFor(country: CountryCode): NavEntry[] {
       labelKey: "nav.community",
       items: [
         { to: "/encyklopedia", labelKey: "nav.encyclopedia", descKey: "nav.encyclopedia.desc" },
-        { to: "/chat", labelKey: "nav.chat", descKey: "nav.chat.desc" },
         { to: "/diskusia", labelKey: "nav.forum", descKey: "nav.forum.desc" },
         { to: "/navod", labelKey: "nav.guide", descKey: "nav.guide.desc" },
         { to: "/deti", labelKey: "nav.kids", descKey: "nav.kids.desc" },
