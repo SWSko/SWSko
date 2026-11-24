@@ -43,7 +43,7 @@ export default function FlashNews() {
   // sa serverové a klientske HTML nezhodovali (hydration mismatch).
   if (!hydrated || !data || data.length === 0) return null;
 
-  const visible = showAll ? data : data.slice(0, 3);
+  const visible = showAll ? data : data.slice(0, 1);
 
   return (
     <section className="mx-auto w-full max-w-7xl px-4 pt-10 sm:px-6">
@@ -107,11 +107,11 @@ export default function FlashNews() {
           );
         })}
       </ul>
-      {data.length > 3 && (
+      {data.length > 1 && (
         <button
           type="button"
           onClick={() => setShowAll((v) => !v)}
-          className="mt-3 rounded-lg border border-border px-4 py-2 text-xs font-medium text-muted-foreground transition-colors hover:bg-muted/40 hover:text-foreground"
+          className="mt-3 min-h-11 rounded-lg border border-border px-4 py-2 text-xs font-medium text-muted-foreground transition-colors hover:bg-muted/40 hover:text-foreground"
         >
           {showAll ? t("home.flashNews.showLess") : t("home.flashNews.showAll", { count: data.length })}
         </button>
