@@ -50,25 +50,36 @@ export default function HomePage({ fixedCountry }: { fixedCountry?: CountryCode 
   return (
     <>
       <LiveStrip />
-      <h1 className="sr-only">Severe Weather Slovakia — {t(`home.badge.${country}`)}</h1>
-      <nav
-        aria-label={t("home.subtitle")}
-        className="mx-auto flex w-full max-w-7xl flex-wrap gap-2 px-4 pt-4 sm:px-6"
-      >
-        <Link
-          to={hero.forecast}
-          className="inline-flex min-h-11 items-center gap-1.5 rounded-full bg-gradient-primary px-4 text-sm font-semibold text-primary-foreground"
-        >
-          {t("home.cta.forecast")}
-          <ArrowRight className="h-4 w-4" />
-        </Link>
-        <Link
-          to={hero.reports}
-          className="inline-flex min-h-11 items-center rounded-full border border-border bg-card/60 px-4 text-sm font-semibold text-foreground hover:bg-accent"
-        >
-          {t("home.cta.reports")}
-        </Link>
-      </nav>
+      <section className="relative overflow-hidden bg-gradient-hero">
+        <div className="mx-auto flex w-full max-w-7xl flex-col items-center gap-2 px-4 py-5 text-center sm:px-6 sm:py-6">
+          <span className="inline-flex items-center gap-1.5 rounded-full border border-border/60 bg-card/60 px-2.5 py-0.5 text-[11px] font-medium text-muted-foreground backdrop-blur">
+            <span className="h-1 w-1 animate-pulse rounded-full bg-primary" />
+            {t(`home.badge.${country}`)}
+          </span>
+          <h1 className="max-w-4xl text-xl font-extrabold leading-tight tracking-tight sm:text-2xl">
+            Severe Weather <span className="text-gradient-primary">Slovakia</span>
+          </h1>
+          <p className="max-w-xl text-xs text-muted-foreground sm:text-sm">
+            {t("home.subtitle")}
+          </p>
+          
+          <div className="flex flex-wrap justify-center gap-2 pt-1">
+            <Link
+              to={hero.forecast}
+              className="inline-flex items-center gap-1.5 rounded-md bg-gradient-primary px-3 py-1.5 text-xs font-semibold text-primary-foreground shadow-glow transition-transform hover:scale-[1.02]"
+            >
+              {t("home.cta.forecast")}
+              <ArrowRight className="h-3 w-3" />
+            </Link>
+            <Link
+              to={hero.reports}
+              className="inline-flex items-center gap-1.5 rounded-md border border-border bg-card/60 px-3 py-1.5 text-xs font-semibold text-foreground backdrop-blur transition-colors hover:bg-accent"
+            >
+              {t("home.cta.reports")}
+            </Link>
+          </div>
+        </div>
+      </section>
 
       {country !== "SK" ? (
         <ClientOnly fallback={<SectionSkeleton tall />}>
@@ -84,9 +95,9 @@ export default function HomePage({ fixedCountry }: { fixedCountry?: CountryCode 
 }
 
 function SkHome() {
-  // Poradie podľa dôležitosti pre návštevníka: výstrahy, počasie u mňa, mapa, hlásenia, potom zvyšok.
   return (
     <>
+      <FlashNews />
       <ClientOnly fallback={null}>
         <StormForecastBanner />
       </ClientOnly>
@@ -96,14 +107,13 @@ function SkHome() {
       <ClientOnly fallback={<SectionSkeleton tall />}>
         <HomeTemperatureMap />
       </ClientOnly>
+      <ClientOnly fallback={null}>
+        <HomeDayRecords />
+      </ClientOnly>
       <ClientOnly fallback={<SectionSkeleton tall />}>
         <Suspense fallback={<SectionSkeleton tall />}>
           <HomeReportsMap />
         </Suspense>
-      </ClientOnly>
-      <FlashNews />
-      <ClientOnly fallback={null}>
-        <HomeDayRecords />
       </ClientOnly>
       <ClientOnly fallback={<SectionSkeleton />}>
         <Suspense fallback={<SectionSkeleton />}>
