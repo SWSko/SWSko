@@ -115,6 +115,7 @@ const MOUNTAIN_STATIONS = new Set([
   "Skalnaté Pleso",
   "Kasprov Vrch",
   "Štrbské Pleso",
+  "Kojšovská hoľa",
 ]);
 
 /**
@@ -152,6 +153,7 @@ const TEMP_EXCLUDED_NAMES = new Set([
   "Skalnaté Pleso",
   "Tatranská Javorina",
   "Štrbské Pleso",
+  "Kojšovská hoľa",
 ]);
 
 /** True, ak sa stanica nemá zobrazovať v teplotných prehľadoch a extrémoch. */
