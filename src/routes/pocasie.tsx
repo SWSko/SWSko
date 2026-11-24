@@ -1,6 +1,6 @@
 import { Suspense, useEffect, useState } from "react";
 import { lazyRetry } from "@/lib/lazy-retry";
-import { createFileRoute, useLocation } from "@tanstack/react-router";
+import { ClientOnly, createFileRoute, useLocation } from "@tanstack/react-router";
 import { Loader2 } from "lucide-react";
 import StationTable from "@/components/StationTable";
 import TempHistoryTable from "@/components/TempHistoryTable";
@@ -11,6 +11,7 @@ import { usePageView } from "@/components/ViewCounter";
 import ShareButtons from "@/components/ShareButtons";
 import StaleDataNotice from "@/components/StaleDataNotice";
 import TopStations from "@/components/TopStations";
+import HomeTemperatureMap from "@/components/HomeTemperatureMap";
 
 const StationDayExtremesMap = lazyRetry(() => import("@/components/StationDayExtremesMap"));
 
@@ -51,7 +52,12 @@ function PocasiePage() {
   }, [isAdmin, tab]);
 
   return (
-    <div className="mx-auto w-full max-w-7xl px-4 py-10 sm:px-6">
+    <>
+      {/* Rovnaká mapa teplôt ako na úvode, pod ňou pôvodný obsah stránky. */}
+      <ClientOnly fallback={null}>
+        <HomeTemperatureMap />
+      </ClientOnly>
+    <div className="mx-auto w-full max-w-7xl px-4 pb-10 pt-4 sm:px-6">
       <header className="mb-6 flex flex-wrap items-end justify-between gap-3">
         <div>
           <h1 className="text-3xl font-bold tracking-tight sm:text-4xl">Teplota vzduchu</h1>
@@ -112,5 +118,6 @@ function PocasiePage() {
           </Suspense>
         ) : null)}
     </div>
+    </>
   );
 }
