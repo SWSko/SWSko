@@ -132,7 +132,7 @@ export function CountryReportsPage({ country }: PageProps) {
         type="button"
         onClick={() => setFormOpen(true)}
         aria-label={t("map.page.reports.addBtn")}
-        className="fixed bottom-6 left-1/2 z-40 -translate-x-1/2 inline-flex h-14 w-14 items-center justify-center rounded-full bg-gradient-primary text-primary-foreground shadow-glow transition hover:scale-105 active:scale-95 sm:left-auto sm:right-6 sm:translate-x-0 sm:h-16 sm:w-16"
+        className="fixed bottom-20 sm:bottom-6 left-1/2 z-40 -translate-x-1/2 inline-flex h-14 w-14 items-center justify-center rounded-full bg-gradient-primary text-primary-foreground shadow-glow transition hover:scale-105 active:scale-95 sm:left-auto sm:right-6 sm:translate-x-0 sm:h-16 sm:w-16"
       >
         <Plus className="h-7 w-7" />
       </button>

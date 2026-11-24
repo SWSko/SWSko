@@ -34,7 +34,7 @@ export function CookieBanner() {
   if (!visible) return null;
 
   return (
-    <div className="fixed bottom-4 left-1/2 z-50 w-[calc(100%-2rem)] max-w-2xl -translate-x-1/2 rounded-xl border border-border bg-card/95 p-4 shadow-elegant backdrop-blur">
+    <div className="fixed bottom-20 sm:bottom-4 left-1/2 z-50 w-[calc(100%-2rem)] max-w-2xl -translate-x-1/2 rounded-xl border border-border bg-card/95 p-4 shadow-elegant backdrop-blur">
       <p className="text-sm text-foreground">
         Používame nevyhnutné súbory cookies pre fungovanie stránky. Prečítajte si{" "}
         <Link to="/cookies" className="text-primary hover:underline">
