@@ -1,3 +1,4 @@
+import ExportOptions from "@/components/ExportOptions";
 import { useState } from "react";
 import { useServerFn } from "@tanstack/react-start";
 import { getPrecipHistoryBounds, getStationPrecipRange, preparePrecipArchiveHour } from "@/lib/station-precip.functions";
@@ -120,6 +121,7 @@ export default function StationPrecipImageExport({
               {mode === "range" ? "Úhrn za zvolené obdobie" : `Úhrn za ${hours} h`} · Facebook (1200 × 1200) / Instagram Story (1080 × 1920).
             </DialogDescription>
           </DialogHeader>
+          <ExportOptions kind="precip" onChange={generate} />
           <fieldset disabled={busy} className="min-w-0 space-y-3">
             <legend className="mb-2 text-sm font-semibold">Obdobie úhrnu</legend>
             <div role="group" aria-label="Výber obdobia" className="flex flex-wrap gap-2">

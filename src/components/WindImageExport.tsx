@@ -1,3 +1,4 @@
+import ExportOptions from "@/components/ExportOptions";
 import { useState } from "react";
 import { Button } from "@/components/ui/button";
 import {
@@ -59,6 +60,7 @@ export default function WindImageExport({
               Instagram Story (1080 × 1920).
             </DialogDescription>
           </DialogHeader>
+          <ExportOptions kind="wind" onChange={generate} />
           {preview ? (
             <img
               src={preview.dataUrl}

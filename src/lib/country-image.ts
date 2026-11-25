@@ -1,4 +1,4 @@
-import { drawHeatOverlay, getHeatMode } from "@/lib/heat";
+import { drawHeatLegend, drawHeatOverlay, drawValueLabels, getExportOptions, getHeatMode } from "@/lib/heat";
 import type { FeatureCollection } from "geojson";
 import logoAsset from "@/assets/logo.png.asset.json";
 import {
@@ -116,7 +116,9 @@ export async function renderCountryTemperatureImage(
 
   const mapBox = { x: 48, y: 196, w: IMG_W - 96, h: 640 };
   const project = await drawBaseMap(ctx, geo, mapBox, () => PALETTE.land);
-  if (getHeatMode("temp")) drawHeatOverlay(ctx, geo, project, withCoords.map((s) => ({ lat: s.lat as number, lon: s.lon as number, v: s.temp })), "temp");
+  const heatOn = getHeatMode("temp");
+  const opts = getExportOptions();
+  if (heatOn) drawHeatOverlay(ctx, geo, project, withCoords.map((s) => ({ lat: s.lat as number, lon: s.lon as number, v: s.temp })), "temp");
 
   const median = sorted.length ? sorted[Math.floor(sorted.length / 2)]!.temp : 15;
   const rest = withCoords
@@ -125,7 +127,7 @@ export async function renderCountryTemperatureImage(
   const priority = [hottest, coldest, ...rest].filter(Boolean) as StationReading[];
   const placed: Array<{ x: number; y: number }> = [];
 
-  for (const s of priority) {
+  for (const s of !heatOn || opts.showValues ? priority : []) {
     const [px, py] = project(s.lon as number, s.lat as number);
     if (placed.some((p) => Math.abs(p.x - px) < 48 && Math.abs(p.y - py) < 20)) continue;
     placed.push({ x: px, y: py });
@@ -161,7 +163,7 @@ export async function renderCountryTemperatureImage(
   const y = mapBox.y + mapBox.h + 40;
   const cardW = (IMG_W - 96 - 16) / 2;
   const cardH = 74;
-  if (hottest) {
+  if (opts.showTop && hottest) {
     drawStatCard(
       ctx,
       48,
@@ -173,7 +175,7 @@ export async function renderCountryTemperatureImage(
       tempColor(hottest.temp),
     );
   }
-  if (coldest && coldest !== hottest) {
+  if (opts.showTop && coldest && coldest !== hottest) {
     drawStatCard(
       ctx,
       48 + cardW + 16,
@@ -185,6 +187,8 @@ export async function renderCountryTemperatureImage(
       tempColor(coldest.temp),
     );
   }
+
+  if (heatOn) drawHeatLegend(ctx, "temp", 48, opts.showTop ? y + cardH + 30 : y, IMG_W - 96, "°C", PALETTE.muted);
 
   drawFooter(ctx, conf.source);
   return finish(canvas);
@@ -205,14 +209,17 @@ export async function renderCountryWindImage(
 
   drawHeader(ctx, logo, `Nárazy vetra — ${conf.name}`);
 
-  const sorted = [...gusts].sort((a, b) => b.gust - a.gust);
+  const heatOn = getHeatMode("wind");
+  const opts = getExportOptions();
+  // V režime plochy hlavička aj karty zo všetkých staníc.
+  const sorted = [...(heatOn && allGusts?.length ? allGusts : gusts)].sort((a, b) => b.gust - a.gust);
   const strongest = sorted[0];
   const level = strongest ? windLevel(strongest.gust) : "none";
   const accent = level === "none" ? PALETTE.accent : WIND_LEVEL_COLOR[level];
 
   drawTitle(
     ctx,
-    gusts.length ? "Silný vietor" : "Bez silného vetra",
+    gusts.length ? "Silný vietor" : heatOn ? "Nárazy vetra" : "Bez silného vetra",
     strongest
       ? `Najsilnejší náraz ${toKmh(strongest.gust)} km/h · ${strongest.name}`
       : `Aktuálne bez výrazných nárazov ${conf.inCountry}`,
@@ -221,9 +228,12 @@ export async function renderCountryWindImage(
 
   const mapBox = { x: 48, y: 196, w: IMG_W - 96, h: 640 };
   const project = await drawBaseMap(ctx, geo, mapBox, () => PALETTE.land);
-  if (getHeatMode("wind")) drawHeatOverlay(ctx, geo, project, (allGusts ?? gusts).map((g) => ({ lat: g.lat, lon: g.lon, v: toKmh(g.gust) })), "wind");
+  if (heatOn) drawHeatOverlay(ctx, geo, project, (allGusts ?? gusts).map((g) => ({ lat: g.lat, lon: g.lon, v: toKmh(g.gust) })), "wind");
 
-  for (const g of sorted) {
+  if (heatOn && opts.showValues) {
+    drawValueLabels(ctx, project, (allGusts ?? gusts).map((g) => ({ lat: g.lat, lon: g.lon, v: toKmh(g.gust), text: String(toKmh(g.gust)) })), "wind");
+  }
+  for (const g of heatOn ? [] : sorted) {
     const lvl = windLevel(g.gust);
     if (lvl === "none") continue;
     const color = WIND_LEVEL_COLOR[lvl];
@@ -248,7 +258,7 @@ export async function renderCountryWindImage(
   const y = mapBox.y + mapBox.h + 40;
   const cardW = (IMG_W - 96 - 16) / 2;
   const cardH = 74;
-  sorted.slice(0, 4).forEach((g, i) => {
+  (opts.showTop ? sorted.slice(0, heatOn ? 4 : 4) : []).forEach((g, i) => {
     const lvl = windLevel(g.gust);
     drawStatCard(
       ctx,
@@ -261,6 +271,8 @@ export async function renderCountryWindImage(
       lvl === "none" ? PALETTE.accent : WIND_LEVEL_COLOR[lvl],
     );
   });
+
+  if (heatOn) drawHeatLegend(ctx, "wind", 48, opts.showTop ? y + 2 * (cardH + 14) + 16 : y, IMG_W - 96, "km/h", PALETTE.muted);
 
   drawFooter(ctx, conf.source);
   return finish(canvas);

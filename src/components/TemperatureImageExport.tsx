@@ -1,3 +1,4 @@
+import ExportOptions from "@/components/ExportOptions";
 import { useState } from "react";
 import { useServerFn } from "@tanstack/react-start";
 import { useQuery } from "@tanstack/react-query";
@@ -71,6 +72,7 @@ export default function TemperatureImageExport() {
               Instagram Story (1080 × 1920).
             </DialogDescription>
           </DialogHeader>
+          <ExportOptions kind="temp" onChange={generate} />
           {preview ? (
             <img
               src={preview.dataUrl}

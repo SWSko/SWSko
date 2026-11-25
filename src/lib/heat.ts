@@ -58,7 +58,71 @@ export function useHeatMode(kind: HeatKind): [boolean, (on: boolean) => void] {
   return [on, (v: boolean) => setHeatMode(kind, v)];
 }
 
+/* ---------- voľby stiahnutého obrázka ---------- */
+
+export type ExportOptions = {
+  /** Hodnoty staníc na mape (pri ploche sa dajú vypnúť – „len plocha"). */
+  showValues: boolean;
+  /** Karty s top stanicami / extrémami pod mapou. */
+  showTop: boolean;
+};
+
+let exportOptions: ExportOptions = { showValues: true, showTop: true };
+const optionListeners = new Set<() => void>();
+
+export function getExportOptions(): ExportOptions {
+  return exportOptions;
+}
+export function useExportOptions(): [ExportOptions, (patch: Partial<ExportOptions>) => void] {
+  const value = useSyncExternalStore(
+    (cb) => {
+      optionListeners.add(cb);
+      return () => optionListeners.delete(cb);
+    },
+    () => exportOptions,
+    () => exportOptions,
+  );
+  return [
+    value,
+    (patch) => {
+      exportOptions = { ...exportOptions, ...patch };
+      optionListeners.forEach((l) => l());
+    },
+  ];
+}
+
 /* ---------- kreslenie do plátna exportu ---------- */
+
+/** Hodnoty staníc nad plochou (bez prekrývania, silnejšie hodnoty majú prednosť). */
+export function drawValueLabels(
+  ctx: CanvasRenderingContext2D,
+  project: Projection,
+  items: { lat: number; lon: number; v: number; text: string }[],
+  kind: HeatKind,
+) {
+  const placed: { x: number; y: number }[] = [];
+  ctx.save();
+  ctx.font = "800 16px system-ui, -apple-system, Segoe UI, sans-serif";
+  ctx.textAlign = "center";
+  ctx.textBaseline = "middle";
+  for (const it of [...items].sort((a, b) => b.v - a.v)) {
+    const [x, y] = project(it.lon, it.lat);
+    if (placed.some((p) => Math.abs(p.x - x) < 44 && Math.abs(p.y - y) < 22)) continue;
+    placed.push({ x, y });
+    const w = ctx.measureText(it.text).width + 14;
+    const [r, g, b] = colorAt(HEAT_SCALES[kind], it.v);
+    ctx.beginPath();
+    ctx.roundRect(x - w / 2, y - 11, w, 22, 11);
+    ctx.fillStyle = "rgba(7,11,20,0.82)";
+    ctx.fill();
+    ctx.strokeStyle = `rgb(${r},${g},${b})`;
+    ctx.lineWidth = 2;
+    ctx.stroke();
+    ctx.fillStyle = "#ffffff";
+    ctx.fillText(it.text, x, y + 1);
+  }
+  ctx.restore();
+}
 
 /** Farebná legenda plochy: pruh so zastávkami škály a hodnotami pod ním. */
 export function drawHeatLegend(

@@ -1,4 +1,4 @@
-import { drawHeatOverlay, getHeatMode } from "@/lib/heat";
+import { drawHeatLegend, drawHeatOverlay, getExportOptions, getHeatMode } from "@/lib/heat";
 import {
   PALETTE,
   drawBaseMap,
@@ -66,7 +66,9 @@ export async function renderTemperatureStoryImage(
   const mapY = topY + Math.max(0, Math.round((cardsY - 24 - topY - mapH) / 2));
   const mapBox = { x: M, y: mapY, w: W - M * 2, h: mapH };
   const project = await drawBaseMap(ctx, geo, mapBox, () => PALETTE.land);
-  if (getHeatMode("temp")) drawHeatOverlay(ctx, geo, project, withCoords.map((s) => ({ lat: s.lat as number, lon: s.lon as number, v: s.temp })), "temp");
+  const heatOn = getHeatMode("temp");
+  const opts = getExportOptions();
+  if (heatOn) drawHeatOverlay(ctx, geo, project, withCoords.map((s) => ({ lat: s.lat as number, lon: s.lon as number, v: s.temp })), "temp");
 
   const median = sorted.length ? sorted[Math.floor(sorted.length / 2)].temp : 15;
   const rest = withCoords
@@ -75,7 +77,7 @@ export async function renderTemperatureStoryImage(
   const priority = [hottest, coldest, ...rest].filter(Boolean) as StationReading[];
   const placed: Array<{ x: number; y: number }> = [];
 
-  for (const s of priority) {
+  for (const s of !heatOn || opts.showValues ? priority : []) {
     const [px, py] = project(s.lon as number, s.lat as number);
     if (placed.some((p) => Math.abs(p.x - px) < 48 && Math.abs(p.y - py) < 20)) continue;
     placed.push({ x: px, y: py });
@@ -109,7 +111,7 @@ export async function renderTemperatureStoryImage(
   }
 
   const cardW = (W - M * 2 - gap) / 2;
-  if (hottest) {
+  if (opts.showTop && hottest) {
     drawStatCard(
       ctx,
       M,
@@ -121,7 +123,7 @@ export async function renderTemperatureStoryImage(
       tempColor(hottest.temp),
     );
   }
-  if (coldest && coldest !== hottest) {
+  if (opts.showTop && coldest && coldest !== hottest) {
     drawStatCard(
       ctx,
       M + cardW + gap,
@@ -141,7 +143,7 @@ export async function renderTemperatureStoryImage(
       timeZone: "Europe/Bratislava",
     });
   const row2 = cardsY + cardH + gap;
-  if (extremes?.max) {
+  if (opts.showTop && extremes?.max) {
     drawStatCard(
       ctx,
       M,
@@ -153,7 +155,7 @@ export async function renderTemperatureStoryImage(
       tempColor(extremes.max.temp),
     );
   }
-  if (extremes?.min) {
+  if (opts.showTop && extremes?.min) {
     drawStatCard(
       ctx,
       M + cardW + gap,
@@ -165,6 +167,8 @@ export async function renderTemperatureStoryImage(
       tempColor(extremes.min.temp),
     );
   }
+
+  if (heatOn) drawHeatLegend(ctx, "temp", M, opts.showTop ? row2 + cardH + 34 : cardsY, W - M * 2, "°C", PALETTE.muted);
 
   drawStoryFooter(ctx, "Dáta: SHMÚ open data");
   return canvasToResult(canvas);

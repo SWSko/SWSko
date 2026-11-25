@@ -1,3 +1,4 @@
+import ExportOptions from "@/components/ExportOptions";
 import { useState } from "react";
 import { useServerFn } from "@tanstack/react-start";
 import { Button } from "@/components/ui/button";
@@ -124,6 +125,7 @@ export default function CountryImageExport({
               Instagram Story (1080 × 1920).
             </DialogDescription>
           </DialogHeader>
+          <ExportOptions kind={kind === "teploty" ? "temp" : kind === "vietor" ? "wind" : "reports"} onChange={generate} simple={kind === "hlasenia"} />
           {preview ? (
             <img
               src={preview.dataUrl}

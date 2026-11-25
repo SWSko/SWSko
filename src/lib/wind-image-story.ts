@@ -1,4 +1,4 @@
-import { drawHeatLegend, drawHeatOverlay, getHeatMode } from "@/lib/heat";
+import { drawHeatLegend, drawHeatOverlay, drawValueLabels, getExportOptions, getHeatMode } from "@/lib/heat";
 import {
   PALETTE,
   drawBaseMap,
@@ -28,6 +28,7 @@ export async function renderWindStoryImage(
   all?: { lat: number; lon: number; gust: number; name?: string; measuredAt?: string }[],
 ): Promise<ReportImageResult> {
   const heatOn = getHeatMode("wind");
+  const opts = getExportOptions();
   const { canvas, ctx } = createStoryCanvas();
   await storyBackground(ctx);
   const { logo, geo } = await loadStoryAssets();
@@ -66,7 +67,10 @@ export async function renderWindStoryImage(
   const project = await drawBaseMap(ctx, geo, mapBox, () => PALETTE.land);
   if (heatOn) drawHeatOverlay(ctx, geo, project, (all ?? gusts).map((g) => ({ lat: g.lat, lon: g.lon, v: toKmh(g.gust) })), "wind");
 
-  for (const g of gusts) {
+  if (heatOn && opts.showValues) {
+    drawValueLabels(ctx, project, (all ?? gusts).map((g) => ({ lat: g.lat, lon: g.lon, v: toKmh(g.gust), text: String(toKmh(g.gust)) })), "wind");
+  }
+  for (const g of heatOn ? [] : gusts) {
     const level = windLevel(g.gust);
     if (level === "none") continue;
     const color = WIND_LEVEL_COLOR[level];
@@ -110,7 +114,7 @@ export async function renderWindStoryImage(
   );
 
   const cardW = (W - M * 2 - gap) / 2;
-  list.forEach((g, i) => {
+  (opts.showTop || !heatOn ? list : []).forEach((g, i) => {
     const col = i % 2;
     const row = Math.floor(i / 2);
     const level = windLevel(g.gust);
@@ -133,7 +137,7 @@ export async function renderWindStoryImage(
 
   if (heatOn) {
     const rows = Math.ceil(list.length / 2);
-    drawHeatLegend(ctx, "wind", M, cardsY + 34 + rows * (cardH + gap) + 24, W - M * 2, "km/h", PALETTE.muted);
+    drawHeatLegend(ctx, "wind", M, opts.showTop ? cardsY + 34 + rows * (cardH + gap) + 24 : cardsY, W - M * 2, "km/h", PALETTE.muted);
   }
 
   drawStoryFooter(ctx, "Dáta: SHMÚ open data");

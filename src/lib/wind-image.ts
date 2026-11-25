@@ -1,4 +1,4 @@
-import { drawHeatLegend, drawHeatOverlay, getHeatMode } from "@/lib/heat";
+import { drawHeatLegend, drawHeatOverlay, drawValueLabels, getExportOptions, getHeatMode } from "@/lib/heat";
 import type { FeatureCollection } from "geojson";
 import logoAsset from "@/assets/logo.png.asset.json";
 import {
@@ -25,6 +25,7 @@ export async function renderWindImage(
   all?: { lat: number; lon: number; gust: number; name?: string; measuredAt?: string }[],
 ): Promise<ReportImageResult> {
   const heatOn = getHeatMode("wind");
+  const opts = getExportOptions();
   const { canvas, ctx } = createCanvas();
   await drawAtmosphericBackground(ctx);
 
@@ -53,7 +54,10 @@ export async function renderWindImage(
   const project = await drawBaseMap(ctx, geo, mapBox, () => PALETTE.land);
   if (heatOn) drawHeatOverlay(ctx, geo, project, (all ?? gusts).map((g) => ({ lat: g.lat, lon: g.lon, v: toKmh(g.gust) })), "wind");
 
-  for (const g of gusts) {
+  if (heatOn && opts.showValues) {
+    drawValueLabels(ctx, project, (all ?? gusts).map((g) => ({ lat: g.lat, lon: g.lon, v: toKmh(g.gust), text: String(toKmh(g.gust)) })), "wind");
+  }
+  for (const g of heatOn ? [] : gusts) {
     const level = windLevel(g.gust);
     if (level === "none") continue;
     const color = WIND_LEVEL_COLOR[level];
@@ -84,6 +88,8 @@ export async function renderWindImage(
   }
 
   let y = mapBox.y + mapBox.h + 42;
+  let legendY = mapBox.y + mapBox.h + 30;
+  if (opts.showTop || !heatOn) {
   ctx.fillStyle = PALETTE.text;
   ctx.font = "700 22px system-ui, -apple-system, Segoe UI, sans-serif";
   ctx.fillText(
@@ -118,9 +124,12 @@ export async function renderWindImage(
     drawStatCard(ctx, cx, y, cardW, cardH, g.name ?? "", `${toKmh(g.gust)} km/h${stamp}`, color);
     cx += cardW + gap;
   }
+  legendY = y + cardH + 34;
+
+  }
 
   if (heatOn) {
-    drawHeatLegend(ctx, "wind", 48, y + cardH + 34, W - 96, "km/h", PALETTE.muted);
+    drawHeatLegend(ctx, "wind", 48, legendY, W - 96, "km/h", PALETTE.muted);
   }
 
   drawFooter(ctx, "Dáta: SHMÚ open data");

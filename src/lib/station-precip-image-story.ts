@@ -1,4 +1,4 @@
-import { drawHeatOverlay, getHeatMode } from "@/lib/heat";
+import { drawHeatOverlay, getExportOptions, getHeatMode } from "@/lib/heat";
 import { PALETTE, drawBaseMap, drawStatCard, type ReportImageResult } from "@/lib/report-image";
 import { PRECIP_BANDS, type PrecipBand } from "@/lib/precip-bands";
 import { precipRangeLabel } from "./precip-range";
@@ -66,8 +66,10 @@ export async function renderStationPrecipStoryImage(
   const mapBox = { x: M, y: mapY, w: W - M * 2, h: mapH };
 
   const project = await drawBaseMap(ctx, geo, mapBox, () => PALETTE.land);
-  if (getHeatMode("precip")) drawHeatOverlay(ctx, geo, project, stations.map((s) => ({ lat: s.lat, lon: s.lon, v: s.mm })), "precip");
-  drawStationLabels(ctx, stations, project, bands);
+  const heatOn = getHeatMode("precip");
+  const opts = getExportOptions();
+  if (heatOn) drawHeatOverlay(ctx, geo, project, stations.map((s) => ({ lat: s.lat, lon: s.lon, v: s.mm })), "precip");
+  if (!heatOn || opts.showValues) drawStationLabels(ctx, stations, project, bands);
   drawPrecipScale(ctx, M, mapY + mapH + 14, W - M * 2, bands);
   if (period) {
     ctx.fillStyle = PALETTE.muted;
@@ -75,7 +77,7 @@ export async function renderStationPrecipStoryImage(
     ctx.fillText(period.note, M, mapY + mapH + 68, W - M * 2);
   }
 
-  wet.slice(0, rows).forEach((s, i) => {
+  (opts.showTop ? wet.slice(0, rows) : []).forEach((s, i) => {
     drawStatCard(
       ctx,
       M,

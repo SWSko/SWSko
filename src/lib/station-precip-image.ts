@@ -1,4 +1,4 @@
-import { drawHeatOverlay, getHeatMode } from "@/lib/heat";
+import { drawHeatOverlay, getExportOptions, getHeatMode } from "@/lib/heat";
 import type { FeatureCollection } from "geojson";
 import { precipRangeLabel, type PrecipRange } from "./precip-range";
 
@@ -162,8 +162,10 @@ export async function renderStationPrecipImage(
 
   const mapBox = { x: 48, y: 196, w: W - 96, h: 620 };
   const project = await drawBaseMap(ctx, geo, mapBox, () => PALETTE.land);
-  if (getHeatMode("precip")) drawHeatOverlay(ctx, geo, project, stations.map((s) => ({ lat: s.lat, lon: s.lon, v: s.mm })), "precip");
-  drawStationLabels(ctx, stations, project, bands);
+  const heatOn = getHeatMode("precip");
+  const opts = getExportOptions();
+  if (heatOn) drawHeatOverlay(ctx, geo, project, stations.map((s) => ({ lat: s.lat, lon: s.lon, v: s.mm })), "precip");
+  if (!heatOn || opts.showValues) drawStationLabels(ctx, stations, project, bands);
   drawPrecipScale(ctx, 48, mapBox.y + mapBox.h + 14, W - 96, bands);
   if (period) {
     ctx.fillStyle = PALETTE.muted;
@@ -174,7 +176,7 @@ export async function renderStationPrecipImage(
   const y = mapBox.y + mapBox.h + 100;
   const cardW = (W - 96 - 32) / 3;
   const cardH = 74;
-  wet.slice(0, 3).forEach((s, i) => {
+  (opts.showTop ? wet.slice(0, 3) : []).forEach((s, i) => {
     drawStatCard(
       ctx,
       48 + i * (cardW + 16),

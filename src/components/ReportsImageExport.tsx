@@ -1,3 +1,4 @@
+import ExportOptions from "@/components/ExportOptions";
 import { useState } from "react";
 import { Button } from "@/components/ui/button";
 import {
@@ -53,6 +54,7 @@ export default function ReportsImageExport({ reports }: { reports: Report[] }) {
               Instagram Story (1080 × 1920).
             </DialogDescription>
           </DialogHeader>
+          <ExportOptions kind="reports" onChange={generate} simple />
           {preview ? (
             <img
               src={preview.dataUrl}

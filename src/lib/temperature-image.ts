@@ -1,4 +1,4 @@
-import { drawHeatOverlay, getHeatMode } from "@/lib/heat";
+import { drawHeatLegend, drawHeatOverlay, getExportOptions, getHeatMode } from "@/lib/heat";
 import type { FeatureCollection } from "geojson";
 import logoAsset from "@/assets/logo.png.asset.json";
 import {
@@ -66,7 +66,9 @@ export async function renderTemperatureImage(
 
   const mapBox = { x: 48, y: 196, w: W - 96, h: 640 };
   const project = await drawBaseMap(ctx, geo, mapBox, () => PALETTE.land);
-  if (getHeatMode("temp")) drawHeatOverlay(ctx, geo, project, withCoords.map((s) => ({ lat: s.lat as number, lon: s.lon as number, v: s.temp })), "temp");
+  const heatOn = getHeatMode("temp");
+  const opts = getExportOptions();
+  if (heatOn) drawHeatOverlay(ctx, geo, project, withCoords.map((s) => ({ lat: s.lat as number, lon: s.lon as number, v: s.temp })), "temp");
 
   // vykreslíme popisky bez prekrytia — najteplejšia a najchladnejšia stanica majú vždy prednosť,
   // aby sedeli s hodnotami v kartách pod mapou
@@ -77,7 +79,7 @@ export async function renderTemperatureImage(
   const priority = [hottest, coldest, ...rest].filter(Boolean) as StationReading[];
   const placed: Array<{ x: number; y: number }> = [];
 
-  for (const s of priority) {
+  for (const s of !heatOn || opts.showValues ? priority : []) {
     const [px, py] = project(s.lon as number, s.lat as number);
     if (placed.some((p) => Math.abs(p.x - px) < 48 && Math.abs(p.y - py) < 20)) continue;
     placed.push({ x: px, y: py });
@@ -116,7 +118,7 @@ export async function renderTemperatureImage(
   const cardW = (W - 96 - 16) / 2;
   const cardH = 74;
 
-  if (hottest) {
+  if (opts.showTop && hottest) {
     drawStatCard(
       ctx,
       48,
@@ -128,7 +130,7 @@ export async function renderTemperatureImage(
       tempColor(hottest.temp),
     );
   }
-  if (coldest && coldest !== hottest) {
+  if (opts.showTop && coldest && coldest !== hottest) {
     drawStatCard(
       ctx,
       48 + cardW + 16,
@@ -149,7 +151,7 @@ export async function renderTemperatureImage(
       timeZone: "Europe/Bratislava",
     });
 
-  if (extremes?.max) {
+  if (opts.showTop && extremes?.max) {
     drawStatCard(
       ctx,
       48,
@@ -161,7 +163,7 @@ export async function renderTemperatureImage(
       tempColor(extremes.max.temp),
     );
   }
-  if (extremes?.min) {
+  if (opts.showTop && extremes?.min) {
     drawStatCard(
       ctx,
       48 + cardW + 16,
@@ -173,6 +175,8 @@ export async function renderTemperatureImage(
       tempColor(extremes.min.temp),
     );
   }
+
+  if (heatOn) drawHeatLegend(ctx, "temp", 48, opts.showTop ? y2 + cardH + 30 : y, W - 96, "°C", PALETTE.muted);
 
   drawFooter(ctx, "Dáta: SHMÚ open data");
 
