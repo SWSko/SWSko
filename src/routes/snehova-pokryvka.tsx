@@ -1,10 +1,14 @@
 import { Suspense, useMemo, useState } from "react";
 import { createFileRoute, ClientOnly } from "@tanstack/react-router";
-import { useQuery } from "@tanstack/react-query";
+import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { useServerFn } from "@tanstack/react-start";
-import { Loader2, Plus, Snowflake } from "lucide-react";
+import { Loader2, Plus, Snowflake, Trash2 } from "lucide-react";
 import { lazyRetry } from "@/lib/lazy-retry";
-import { listSnowReports } from "@/lib/reports.functions";
+import { deleteReport, listSnowReports } from "@/lib/reports.functions";
+import { useIsStaff } from "@/hooks/useIsStaff";
+import { Button } from "@/components/ui/button";
+import { refreshReports } from "@/lib/reports-refresh";
+import { toast } from "sonner";
 import { parseSnowText, SNOW_STOPS, SNOW_WINDOW_HOURS, snowColor } from "@/lib/snow";
 import type { SnowPoint } from "@/components/SnowMap";
 import SnowForm from "@/components/SnowForm";
@@ -28,6 +32,9 @@ export const Route = createFileRoute("/snehova-pokryvka")({
         content: "Koľko snehu je práve teraz vo vašom okolí? Mapa výšky snehovej pokrývky z hlásení ľudí z celého Slovenska.",
       },
       { property: "og:title", content: "Snehová pokrývka na Slovensku — SWS" },
+      { property: "og:description", content: "Aktuálna výška snehovej pokrývky z hlásení ľudí na Slovensku." },
+      { property: "og:type", content: "website" },
+      { name: "twitter:card", content: "summary" },
       { property: "og:url", content: "https://swsko.sk/snehova-pokryvka" },
     ],
     links: [{ rel: "canonical", href: "https://swsko.sk/snehova-pokryvka" }],
@@ -44,6 +51,25 @@ const ago = (iso: string) => {
 function SnowPage() {
   usePageView("page", "snehova-pokryvka");
   const fetchSnow = useServerFn(listSnowReports);
+  const removeReport = useServerFn(deleteReport);
+  const { isStaff } = useIsStaff();
+  const qc = useQueryClient();
+  const [deleteTarget, setDeleteTarget] = useState<SnowPoint | null>(null);
+  const [deleting, setDeleting] = useState(false);
+  const handleDelete = async () => {
+    if (!deleteTarget || deleting) return;
+    setDeleting(true);
+    try {
+      await removeReport({ data: { id: deleteTarget.id } });
+      setDeleteTarget(null);
+      await refreshReports(qc);
+      toast.success("Hlásenie snehovej pokrývky bolo vymazané.");
+    } catch {
+      toast.error("Hlásenie sa nepodarilo vymazať. Skús to znova.");
+    } finally {
+      setDeleting(false);
+    }
+  };
   const search = Route.useSearch();
   const [formOpen, setFormOpen] = useState(!!search.nahlasit);
   const { data = [], isLoading, isError } = useQuery({
@@ -116,7 +142,7 @@ function SnowPage() {
         {SNOW_STOPS.slice(1).map(([v, c], i, arr) => (
           <li key={v} className="flex items-center gap-1.5">
             <span aria-hidden="true" className="h-3 w-3 rounded-sm" style={{ background: c }} />
-            {arr[i + 1] ? `${v}–${arr[i + 1]![0]} cm` : `nad ${v} cm`}
+            {arr[i + 1] ? `${v}–${arr[i + 1]?.[0]} cm` : `nad ${v} cm`}
           </li>
         ))}
       </ul>
@@ -134,7 +160,7 @@ function SnowPage() {
           <section>
             <h2 className="mb-2 text-lg font-semibold">Najnovšie hlásenia</h2>
             <ul className="divide-y divide-border rounded-xl border border-border bg-card/40">
-              {points.slice(0, 12).map((p) => (
+              {(isStaff ? points : points.slice(0, 12)).map((p) => (
                 <li key={p.id} className="flex items-start justify-between gap-3 px-4 py-2.5">
                   <div className="min-w-0">
                     <div className="font-medium">{p.lokalita}</div>
@@ -144,9 +170,16 @@ function SnowPage() {
                     </div>
                     {p.note ? <div className="mt-0.5 text-xs text-muted-foreground">{p.note}</div> : null}
                   </div>
+                  <div className="flex shrink-0 items-center gap-1">
                   <span className="shrink-0 rounded-full px-2.5 py-0.5 text-sm font-bold text-white" style={{ background: snowColor(p.depth) }}>
                     {p.depth} cm
                   </span>
+                  {isStaff && (
+                    <Button variant="ghost" size="icon" className="text-destructive" title="Vymazať hlásenie" aria-label={`Vymazať hlásenie: ${p.lokalita}`} onClick={() => setDeleteTarget(p)}>
+                      <Trash2 />
+                    </Button>
+                  )}
+                  </div>
                 </li>
               ))}
             </ul>
@@ -186,6 +219,23 @@ function SnowPage() {
       >
         <Plus className="h-5 w-5" /> Nahlásiť sneh
       </button>
+
+      <Dialog open={!!deleteTarget} onOpenChange={(open) => { if (!open && !deleting) setDeleteTarget(null); }}>
+        <DialogContent className="sm:max-w-md" onEscapeKeyDown={(e) => { if (deleting) e.preventDefault(); }} onPointerDownOutside={(e) => { if (deleting) e.preventDefault(); }}>
+          <DialogHeader>
+            <DialogTitle>Vymazať hlásenie snehovej pokrývky?</DialogTitle>
+            <DialogDescription>
+              {deleteTarget?.lokalita} — {deleteTarget?.depth} cm. Hlásenie sa odstráni z mapy aj prehľadov.
+            </DialogDescription>
+          </DialogHeader>
+          <div className="flex justify-end gap-2">
+            <Button variant="outline" disabled={deleting} onClick={() => setDeleteTarget(null)}>Zrušiť</Button>
+            <Button variant="destructive" disabled={deleting} onClick={() => void handleDelete()}>
+              {deleting ? <Loader2 className="animate-spin" /> : <Trash2 />} Vymazať
+            </Button>
+          </div>
+        </DialogContent>
+      </Dialog>
 
       <Dialog open={formOpen} onOpenChange={setFormOpen}>
         <DialogContent className="max-h-[90vh] overflow-y-auto sm:max-w-lg">

@@ -31,3 +31,4 @@
 - Derive exact precipitation intervals from ten distinct SHMU UTC minutes in hourly server-side shared caches; warm long exports one hour per invocation and repair the last two hours in scheduled snapshots while preserving other observations, because rounded rolling sums cannot establish complete range totals.
 - Share precipitation map fitting through PrecipMapBounds; validate bounds and usable container dimensions, invalidate Leaflet size and retry on resize to prevent hidden maps from producing nonfinite coordinates.
 - Dispatch country image station loading through an exhaustive country-keyed loader map; exports must never fall back to another country's observations.
+- Reuse authenticated RLS-backed report deletion for snow moderation and invalidate both report and snow query families, so deleted measurements disappear from maps and summaries without bypassing existing permissions.
