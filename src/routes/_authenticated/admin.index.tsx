@@ -47,6 +47,12 @@ const SECTIONS = [
     icon: PencilRulerIcon,
   },
   {
+    to: "/admin/upozornenia",
+    label: "Upozornenia po okresoch",
+    desc: "Búrky, dážď, sneh a vietor klikaním na okresy, zverejnenie na úvode",
+    icon: CloudLightningIcon,
+  },
+  {
     to: "/admin/burky",
     label: "Predpoveď búrok",
     desc: "Mapa predpovede búrok na úvodnej stránke a jej platnosť",

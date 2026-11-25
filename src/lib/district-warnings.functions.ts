@@ -1,0 +1,70 @@
+import { createServerFn } from "@tanstack/react-start";
+import { z } from "zod";
+import { requireSupabaseAuth } from "@/integrations/supabase/auth-middleware";
+import { createServerSupabaseClient } from "./supabase-helpers";
+import { EMPTY_DISTRICT_WARNINGS, type DistrictWarnings } from "./district-warnings";
+
+/** Uložené v site_settings (zapisovať môže len admin podľa RLS), netreba novú tabuľku. */
+export const DISTRICT_WARNINGS_KEY = "district_warnings";
+
+const levelSchema = z.union([z.literal(1), z.literal(2), z.literal(3)]);
+const layerSchema = z.object({
+  labels: z.tuple([z.string().max(60), z.string().max(60), z.string().max(60)]),
+  districts: z.record(z.string().max(80), levelSchema),
+});
+const javSchema = z.enum(["burky", "dazd", "sneh", "vietor"]);
+
+const warningsSchema = z.object({
+  published: z.boolean().default(false),
+  valid_from: z.string().nullable().default(null),
+  valid_to: z.string().nullable().default(null),
+  note: z.string().max(400).default(""),
+  updated_at: z.string().nullable().default(null),
+  layers: z.record(javSchema, layerSchema).default({}),
+});
+
+function parseSetting(value: unknown): DistrictWarnings {
+  const parsed = warningsSchema.safeParse(value);
+  return parsed.success ? (parsed.data as DistrictWarnings) : EMPTY_DISTRICT_WARNINGS;
+}
+
+/** Verejné čítanie: len zverejnené a ešte platné upozornenia. */
+export const getDistrictWarnings = createServerFn({ method: "GET" }).handler(async () => {
+  const supabase = createServerSupabaseClient();
+  const { data } = await supabase
+    .from("site_settings")
+    .select("value")
+    .eq("key", DISTRICT_WARNINGS_KEY)
+    .maybeSingle();
+  const w = parseSetting(data?.value);
+  if (!w.published) return null;
+  if (w.valid_to && new Date(w.valid_to).getTime() < Date.now()) return null;
+  return w;
+});
+
+/** Admin vidí aj nezverejnený koncept. */
+export const getDistrictWarningsAdmin = createServerFn({ method: "GET" })
+  .middleware([requireSupabaseAuth])
+  .handler(async ({ context }) => {
+    const { data, error } = await context.supabase
+      .from("site_settings")
+      .select("value")
+      .eq("key", DISTRICT_WARNINGS_KEY)
+      .maybeSingle();
+    if (error) throw error;
+    return parseSetting(data?.value);
+  });
+
+export const saveDistrictWarnings = createServerFn({ method: "POST" })
+  .middleware([requireSupabaseAuth])
+  .inputValidator((input: unknown) => warningsSchema.omit({ updated_at: true }).parse(input))
+  .handler(async ({ data, context }) => {
+    const value = { ...data, note: data.note.trim(), updated_at: new Date().toISOString() };
+    const { error } = await context.supabase.from("site_settings").upsert({
+      key: DISTRICT_WARNINGS_KEY,
+      value,
+      updated_at: value.updated_at,
+    });
+    if (error) throw error;
+    return value as DistrictWarnings;
+  });

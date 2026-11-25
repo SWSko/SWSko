@@ -9,6 +9,7 @@ import StormForecastBanner from "@/components/StormForecastBanner";
 import HomeMyWeather from "@/components/HomeMyWeather";
 import HereNow from "@/components/HereNow";
 import StaleDataNotice from "@/components/StaleDataNotice";
+import HomeDistrictWarnings from "@/components/HomeDistrictWarnings";
 import HomeDayRecords from "@/components/HomeDayRecords";
 
 import HomeTemperatureMap from "@/components/HomeTemperatureMap";
@@ -97,6 +98,9 @@ export default function HomePage({ fixedCountry }: { fixedCountry?: CountryCode 
 function SkHome() {
   return (
     <>
+      <ClientOnly fallback={null}>
+        <HomeDistrictWarnings />
+      </ClientOnly>
       <FlashNews />
       <ClientOnly fallback={null}>
         <StormForecastBanner />
