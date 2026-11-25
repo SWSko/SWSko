@@ -248,28 +248,28 @@ function SnowPage() {
           </TabsList>
           <TabsContent value="okresy">
             <div className="overflow-x-auto rounded-xl border border-border bg-card/40">
-              <table className="w-full min-w-[560px] text-sm">
+              <table className="w-full text-xs sm:min-w-[560px] sm:text-sm">
                 <thead>
                   <tr className="text-left text-xs text-muted-foreground">
-                    <th className="px-3 py-2">Okres</th>
-                    {BANDS.map((b) => <th key={b.label} className="px-2 py-2 text-center">{b.label}</th>)}
-                    <th className="px-3 py-2 text-center">Max</th>
+                    <th className="px-2 py-2 sm:px-3">Okres</th>
+                    {BANDS.map((b) => <th key={b.label} className="px-0.5 py-2 text-center sm:px-2"><span className="sm:hidden">{b.label.replace(" m", "").replace("do ", "<").replace("nad ", ">")}</span><span className="hidden sm:inline">{b.label}</span></th>)}
+                    <th className="px-1 py-2 text-center sm:px-3">Max</th>
                   </tr>
                 </thead>
                 <tbody>
                   {matrix.filter((o) => !q || matches(o.okres)).map((o) => (
                     <tr key={o.okres} className="border-t border-border">
-                      <td className="px-3 py-2 font-medium">{o.okres}</td>
+                      <td className="max-w-[6.5rem] truncate px-2 py-2 font-medium sm:max-w-none sm:px-3">{o.okres}</td>
                       {o.cells.map((c, i) => (
-                        <td key={i} className="px-1 py-1 text-center">
+                        <td key={i} className="px-0.5 py-1 text-center sm:px-1">
                           {c ? (
-                            <span title={`${c.n} ${c.n === 1 ? "hlásenie" : "hlásení"}`} className="inline-block min-w-12 rounded-md px-2 py-1 font-semibold text-white" style={{ background: snowColor(c.max) }}>
-                              {c.max} cm<span className="block text-[10px] font-normal opacity-80">{c.n}×</span>
+                            <span title={`${c.n} ${c.n === 1 ? "hlásenie" : "hlásení"}`} className="inline-block min-w-8 rounded-md px-1 py-0.5 sm:min-w-12 sm:px-2 sm:py-1 font-semibold text-white" style={{ background: snowColor(c.max) }}>
+                              {c.max}<span className="hidden sm:inline"> cm</span><span className="block text-[10px] font-normal opacity-80">{c.n}×</span>
                             </span>
                           ) : <span className="text-muted-foreground">–</span>}
                         </td>
                       ))}
-                      <td className="px-3 py-2 text-center font-bold">{o.max} cm</td>
+                      <td className="whitespace-nowrap px-1 py-2 text-center font-bold sm:px-3">{o.max} cm</td>
                     </tr>
                   ))}
                 </tbody>

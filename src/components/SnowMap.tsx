@@ -37,6 +37,14 @@ const fmt = (iso: string) =>
 export default function SnowMap({ points }: { points: SnowPoint[] }) {
   const [geo, setGeo] = useState<FeatureCollection | null>(null);
   const [heat, setHeat] = useHeatMode("snow");
+  const [compact, setCompact] = useState(false);
+  useEffect(() => {
+    const mq = window.matchMedia("(max-width: 639px)");
+    const on = () => setCompact(mq.matches);
+    on();
+    mq.addEventListener("change", on);
+    return () => mq.removeEventListener("change", on);
+  }, []);
 
   useEffect(() => {
     let cancel = false;
@@ -55,7 +63,7 @@ export default function SnowMap({ points }: { points: SnowPoint[] }) {
   );
 
   return (
-    <div className="relative aspect-[2/1] w-full overflow-hidden rounded-xl border border-border bg-map-surface">
+    <div className="relative aspect-[4/3] w-full sm:aspect-[2/1] overflow-hidden rounded-xl border border-border bg-map-surface">
       {geo ? (
         <MapContainer
           center={[48.7, 19.7]}
@@ -78,8 +86,16 @@ export default function SnowMap({ points }: { points: SnowPoint[] }) {
             return (
               <Marker
                 key={p.id}
+                zIndexOffset={p.depth * 10}
                 position={[p.lat, p.lon]}
-                icon={L.divIcon({
+                icon={compact ? L.divIcon({
+                  className: "sws-temp-label",
+                  html: p.depth > 0
+                    ? `<span style="display:flex;align-items:center;justify-content:center;width:20px;height:20px;border-radius:50%;background:${snowColor(p.depth)};border:1.5px solid rgba(7,11,20,.9);color:#070b14;font-weight:800;font-size:10px;opacity:${old ? 0.6 : 1}">${p.depth}</span>`
+                    : `<span style="display:block;width:7px;height:7px;border-radius:50%;background:rgba(255,255,255,.55);border:1px solid rgba(7,11,20,.9)"></span>`,
+                  iconSize: p.depth > 0 ? [20, 20] : [7, 7],
+                  iconAnchor: p.depth > 0 ? [10, 10] : [3.5, 3.5],
+                }) : L.divIcon({
                   className: "sws-temp-label",
                   html: `<span style="display:inline-block;padding:2px 7px;border-radius:10px;background:rgba(7,11,20,.85);border:2px solid ${snowColor(p.depth)};color:#fff;font-weight:800;font-size:12px;white-space:nowrap;opacity:${old ? 0.6 : 1}">${p.depth} cm</span>`,
                   iconSize: [56, 22],
