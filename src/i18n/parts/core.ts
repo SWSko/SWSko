@@ -153,6 +153,7 @@ export const sk = {
   "home.subtitle": "Predpovede, radar a komunitné hlásenia na jednom mieste.",
   "home.cta.forecast": "Predpovede",
   "home.cta.reports": "Hlásenia",
+  "home.cta.snow": "Nahlásiť sneh",
 
   "auto.storm.title": "Búrka",
   "auto.storm.text": "Zaznamenané blesky v okrese {district}.",
@@ -321,6 +322,7 @@ export const en: Partial<Record<keyof typeof sk, string>> = {
   "home.subtitle": "Forecasts, radar and community reports in one place.",
   "home.cta.forecast": "Forecasts",
   "home.cta.reports": "Reports",
+  "home.cta.snow": "Report snow",
 
   "auto.storm.title": "Thunderstorm",
   "auto.storm.text": "Lightning detected in the {district} district.",
@@ -490,6 +492,7 @@ export const de: Partial<Record<keyof typeof sk, string>> = {
   "home.subtitle": "Vorhersagen, Radar und Community-Meldungen an einem Ort.",
   "home.cta.forecast": "Vorhersagen",
   "home.cta.reports": "Meldungen",
+  "home.cta.snow": "Schnee melden",
 
   "auto.storm.title": "Gewitter",
   "auto.storm.text": "Blitze im Bezirk {district} registriert.",

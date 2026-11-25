@@ -23,6 +23,7 @@ export default function HeatLayer({
   mode = "field",
   opacity = 0.75,
   radiusKm = 18,
+  maxKm,
 }: {
   points: HeatPoint[];
   clip: FeatureCollection;
@@ -30,6 +31,8 @@ export default function HeatLayer({
   mode?: "field" | "density";
   opacity?: number;
   radiusKm?: number;
+  /** Pri plochách z riedkych hlásení: farba len do tejto vzdialenosti od najbližšieho bodu (km). */
+  maxKm?: number;
 }) {
   const map = useMap();
 
@@ -59,19 +62,30 @@ export default function HeatLayer({
 
     if (mode === "field") {
       const step = 3;
+      // Pixely na km (podľa stredu územia) pre obmedzenie plochy okolo bodov.
+      const cen = bounds.getCenter();
+      const pxKm = Math.abs(px(cen.lat + 1 / 111, cen.lng)[1] - px(cen.lat, cen.lng)[1]);
+      const maxPx = maxKm ? maxKm * pxKm : Infinity;
       for (let y = 0; y < H; y += step) {
         for (let x = 0; x < W; x += step) {
-          let n = 0, d = 0;
+          let n = 0, d = 0, near = Infinity;
           for (const [qx, qy, v] of pts) {
-            const w = 1 / Math.max(1, (qx - x) ** 2 + (qy - y) ** 2) ** 1.2;
+            const d2 = (qx - x) ** 2 + (qy - y) ** 2;
+            if (d2 < near) near = d2;
+            const w = 1 / Math.max(1, d2) ** 1.2;
             n += w * v;
             d += w;
           }
+          // Ďaleko od hlásení plocha postupne mizne (žiadne údaje = žiadna farba).
+          const dist = Math.sqrt(near);
+          const fade = dist <= maxPx * 0.6 ? 1 : Math.max(0, 1 - (dist - maxPx * 0.6) / (maxPx * 0.4));
+          if (fade <= 0) continue;
+          const a = Math.round(255 * fade);
           const [r, g, b] = colorAt(stops, n / d);
           for (let yy = 0; yy < step && y + yy < H; yy++)
             for (let xx = 0; xx < step && x + xx < W; xx++) {
               const i = ((y + yy) * W + x + xx) * 4;
-              img.data[i] = r; img.data[i + 1] = g; img.data[i + 2] = b; img.data[i + 3] = 255;
+              img.data[i] = r; img.data[i + 1] = g; img.data[i + 2] = b; img.data[i + 3] = a;
             }
         }
       }

@@ -16,6 +16,10 @@ const SnowMap = lazyRetry(() => import("@/components/SnowMap"));
 
 export const Route = createFileRoute("/snehova-pokryvka")({
   ssr: false,
+  // ?nahlasit=1 (tlačidlo na úvode) rovno otvorí formulár
+  validateSearch: (search: Record<string, unknown>) => ({
+    nahlasit: search["nahlasit"] === true || search["nahlasit"] === "1" || search["nahlasit"] === "true" ? true : undefined,
+  }),
   head: () => ({
     meta: [
       { title: "Snehová pokrývka na Slovensku — hlásenia ľudí | SWS" },
@@ -40,7 +44,8 @@ const ago = (iso: string) => {
 function SnowPage() {
   usePageView("page", "snehova-pokryvka");
   const fetchSnow = useServerFn(listSnowReports);
-  const [formOpen, setFormOpen] = useState(false);
+  const search = Route.useSearch();
+  const [formOpen, setFormOpen] = useState(!!search.nahlasit);
   const { data = [], isLoading, isError } = useQuery({
     queryKey: ["snow-reports"],
     queryFn: () => fetchSnow({ data: { country: "SK" } }),

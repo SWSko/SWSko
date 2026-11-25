@@ -68,7 +68,7 @@ export default function SnowMap({ points }: { points: SnowPoint[] }) {
             data={geo}
             style={() => ({ ...DISTRICT_BASE_STYLE, ...(heat ? { fillOpacity: 0 } : {}) })}
           />
-          {heat ? <HeatLayer points={heatPoints} clip={geo} stops={HEAT_SCALES.snow} /> : null}
+          {heat ? <HeatLayer points={heatPoints} clip={geo} stops={HEAT_SCALES.snow} maxKm={25} /> : null}
           {points.map((p) => {
             // Staršie hlásenia (nad 12 h) priesvitnejšie.
             const old = Date.now() - new Date(p.created_at).getTime() > 12 * 3600_000;
