@@ -41,6 +41,11 @@ export default function SiteFooter() {
               </Link>
             </li>
             <li>
+              <Link to="/snehova-pokryvka" className="hover:text-foreground">
+                {t("nav.snow")}
+              </Link>
+            </li>
+            <li>
               <Link to="/predpovede" className="hover:text-foreground">
                 {t("nav.forecasts")}
               </Link>

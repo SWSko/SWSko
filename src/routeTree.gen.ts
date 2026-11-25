@@ -36,6 +36,7 @@ import { Route as ResetPasswordRouteImport } from './routes/reset-password'
 import { Route as RobotsDottxtRouteImport } from './routes/robots[.]txt'
 import { Route as SitemapDotxmlRouteImport } from './routes/sitemap[.]xml'
 import { Route as SkAOkolieRouteImport } from './routes/sk-a-okolie'
+import { Route as SnehovaPokryvkaRouteImport } from './routes/snehova-pokryvka'
 import { Route as VietorRouteImport } from './routes/vietor'
 import { Route as VyskoveMapyRouteImport } from './routes/vyskove-mapy'
 import { Route as ZrazkyRouteImport } from './routes/zrazky'
@@ -278,6 +279,11 @@ const SitemapDotxmlRoute = SitemapDotxmlRouteImport.update({
 const SkAOkolieRoute = SkAOkolieRouteImport.update({
   id: '/sk-a-okolie',
   path: '/sk-a-okolie',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const SnehovaPokryvkaRoute = SnehovaPokryvkaRouteImport.update({
+  id: '/snehova-pokryvka',
+  path: '/snehova-pokryvka',
   getParentRoute: () => rootRouteImport,
 } as any)
 const VietorRoute = VietorRouteImport.update({
@@ -895,6 +901,7 @@ export interface FileRoutesByFullPath {
   '/robots.txt': typeof RobotsDottxtRoute
   '/sitemap.xml': typeof SitemapDotxmlRoute
   '/sk-a-okolie': typeof SkAOkolieRoute
+  '/snehova-pokryvka': typeof SnehovaPokryvkaRoute
   '/vietor': typeof VietorRoute
   '/vyskove-mapy': typeof VyskoveMapyRoute
   '/zrazky': typeof ZrazkyRoute
@@ -1027,6 +1034,7 @@ export interface FileRoutesByTo {
   '/robots.txt': typeof RobotsDottxtRoute
   '/sitemap.xml': typeof SitemapDotxmlRoute
   '/sk-a-okolie': typeof SkAOkolieRoute
+  '/snehova-pokryvka': typeof SnehovaPokryvkaRoute
   '/vietor': typeof VietorRoute
   '/vyskove-mapy': typeof VyskoveMapyRoute
   '/zrazky': typeof ZrazkyRoute
@@ -1165,6 +1173,7 @@ export interface FileRoutesById {
   '/robots.txt': typeof RobotsDottxtRoute
   '/sitemap.xml': typeof SitemapDotxmlRoute
   '/sk-a-okolie': typeof SkAOkolieRoute
+  '/snehova-pokryvka': typeof SnehovaPokryvkaRoute
   '/vietor': typeof VietorRoute
   '/vyskove-mapy': typeof VyskoveMapyRoute
   '/zrazky': typeof ZrazkyRoute
@@ -1304,6 +1313,7 @@ export interface FileRouteTypes {
     | '/robots.txt'
     | '/sitemap.xml'
     | '/sk-a-okolie'
+    | '/snehova-pokryvka'
     | '/vietor'
     | '/vyskove-mapy'
     | '/zrazky'
@@ -1436,6 +1446,7 @@ export interface FileRouteTypes {
     | '/robots.txt'
     | '/sitemap.xml'
     | '/sk-a-okolie'
+    | '/snehova-pokryvka'
     | '/vietor'
     | '/vyskove-mapy'
     | '/zrazky'
@@ -1573,6 +1584,7 @@ export interface FileRouteTypes {
     | '/robots.txt'
     | '/sitemap.xml'
     | '/sk-a-okolie'
+    | '/snehova-pokryvka'
     | '/vietor'
     | '/vyskove-mapy'
     | '/zrazky'
@@ -1712,6 +1724,7 @@ export interface RootRouteChildren {
   RobotsDottxtRoute: typeof RobotsDottxtRoute
   SitemapDotxmlRoute: typeof SitemapDotxmlRoute
   SkAOkolieRoute: typeof SkAOkolieRoute
+  SnehovaPokryvkaRoute: typeof SnehovaPokryvkaRoute
   VietorRoute: typeof VietorRoute
   VyskoveMapyRoute: typeof VyskoveMapyRoute
   ZrazkyRoute: typeof ZrazkyRoute
@@ -1979,6 +1992,13 @@ declare module '@tanstack/react-router' {
       path: '/sk-a-okolie'
       fullPath: '/sk-a-okolie'
       preLoaderRoute: typeof SkAOkolieRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/snehova-pokryvka': {
+      id: '/snehova-pokryvka'
+      path: '/snehova-pokryvka'
+      fullPath: '/snehova-pokryvka'
+      preLoaderRoute: typeof SnehovaPokryvkaRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/vietor': {
@@ -2911,6 +2931,7 @@ const rootRouteChildren: RootRouteChildren = {
   RobotsDottxtRoute: RobotsDottxtRoute,
   SitemapDotxmlRoute: SitemapDotxmlRoute,
   SkAOkolieRoute: SkAOkolieRoute,
+  SnehovaPokryvkaRoute: SnehovaPokryvkaRoute,
   VietorRoute: VietorRoute,
   VyskoveMapyRoute: VyskoveMapyRoute,
   ZrazkyRoute: ZrazkyRoute,

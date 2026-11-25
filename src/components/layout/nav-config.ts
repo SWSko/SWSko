@@ -178,6 +178,9 @@ export function navFor(country: CountryCode): NavEntry[] {
             ]
           : []),
         { to: p("/predpoved-okresy"), labelKey: "nav.districts", descKey: d.districts },
+        ...(country === "SK"
+          ? [{ to: "/snehova-pokryvka", labelKey: "nav.snow" as TranslationKey, descKey: "nav.snow.desc" as TranslationKey }]
+          : []),
       ],
     },
     {

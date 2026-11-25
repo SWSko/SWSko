@@ -40,7 +40,7 @@ function distKm(aLat: number, aLon: number, bLat: number, bLon: number) {
 }
 
 /** Najbližšia obec (SK) alebo okres (ostatné krajiny) k polohe používateľa. */
-async function placeFromPosition(country: CountryCode, lat: number, lon: number): Promise<Place | null> {
+export async function placeFromPosition(country: CountryCode, lat: number, lon: number): Promise<Place | null> {
   let list: Place[];
   if (country === "SK") {
     obceCache ??= (await fetch("/data/sk-obce.json").then((r) => r.json())) as Place[];

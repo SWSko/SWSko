@@ -1,0 +1,44 @@
+/**
+ * Hlásenia snehovej pokrývky (klientsky bezpečný modul).
+ * Ukladajú sa do tabuľky reports ako samostatný typ javu; výška snehu je na začiatku textu,
+ * takže netreba novú tabuľku ani stĺpec.
+ */
+
+export const SNOW_JAV = "Snehová pokrývka";
+
+/** Ako dlho sa hlásenie počíta do mapy (pokrývka sa mení pomaly). */
+export const SNOW_WINDOW_HOURS = 24;
+
+const PREFIX = /^Výška snehu: (\d{1,3}) cm\.\s*/;
+
+export function formatSnowText(depthCm: number, note: string): string {
+  return `Výška snehu: ${Math.round(depthCm)} cm.${note.trim() ? ` ${note.trim()}` : ""}`;
+}
+
+/** Vytiahne výšku snehu a poznámku z textu hlásenia. */
+export function parseSnowText(text: string | null | undefined): { depth: number | null; note: string } {
+  const m = (text ?? "").match(PREFIX);
+  if (!m) return { depth: null, note: text ?? "" };
+  return { depth: Number(m[1]), note: (text ?? "").slice(m[0].length) };
+}
+
+/** Farba pre výšku snehu (cm) – rovnaká na mape, v zozname aj v ploche. */
+export const SNOW_STOPS: [number, string][] = [
+  [0, "#64748B"],
+  [1, "#BAE6FD"],
+  [5, "#7DD3FC"],
+  [10, "#38BDF8"],
+  [20, "#3B82F6"],
+  [40, "#6366F1"],
+  [70, "#A855F7"],
+  [100, "#E879F9"],
+];
+
+export function snowColor(cm: number): string {
+  let c = SNOW_STOPS[0]![1];
+  for (const [v, col] of SNOW_STOPS) if (cm >= v) c = col;
+  return c;
+}
+
+/** Rýchla voľba výšky vo formulári. */
+export const SNOW_QUICK = [0, 2, 5, 10, 15, 20, 30, 50];

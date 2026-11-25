@@ -5,7 +5,7 @@ import { polygonsOf, type Projection } from "@/lib/report-image";
 /** Heat mapy: farebné škály, zdieľaný stav prepínača a kreslenie do exportovaného obrázka. */
 
 export type HeatStops = [number, string][];
-export type HeatKind = "temp" | "wind" | "precip" | "reports" | "lightning";
+export type HeatKind = "temp" | "wind" | "precip" | "reports" | "lightning" | "snow";
 
 export const HEAT_SCALES: Record<HeatKind, HeatStops> = {
   temp: [[-15, "#2B4CC9"], [-6, "#4FA3FF"], [0, "#7DE0C3"], [5, "#F5E35A"], [15, "#F7811E"], [30, "#E8141B"], [38, "#7A0A0A"]],
@@ -13,6 +13,7 @@ export const HEAT_SCALES: Record<HeatKind, HeatStops> = {
   precip: [[0, "#2E5A1C"], [5, "#22E61E"], [10, "#3FF0F0"], [30, "#1A1AE6"], [50, "#F01EF0"], [75, "#F01414"], [100, "#6E0A0A"]],
   lightning: [[0.05, "#3A1C71"], [0.3, "#D76D77"], [0.6, "#FFAF7B"], [1, "#FFF3B0"]],
   reports: [[0.05, "#1E3A8A"], [0.3, "#7C3AED"], [0.6, "#EC4899"], [1, "#FDE68A"]],
+  snow: [[0, "#64748B"], [1, "#BAE6FD"], [5, "#7DD3FC"], [10, "#38BDF8"], [20, "#3B82F6"], [40, "#6366F1"], [70, "#A855F7"], [100, "#E879F9"]],
 };
 
 function rgb(h: string): [number, number, number] {
@@ -35,7 +36,7 @@ export function colorAt(stops: HeatStops, v: number): [number, number, number] {
 
 /* ---------- zdieľaný stav prepínača (mapa ↔ tlačidlo exportu) ---------- */
 
-const state: Record<HeatKind, boolean> = { temp: false, wind: false, precip: false, reports: false, lightning: false };
+const state: Record<HeatKind, boolean> = { temp: false, wind: false, precip: false, reports: false, lightning: false, snow: false };
 const listeners = new Set<() => void>();
 
 export function setHeatMode(kind: HeatKind, on: boolean) {

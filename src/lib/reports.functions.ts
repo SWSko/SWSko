@@ -6,6 +6,7 @@ import { requireSupabaseAuth } from "@/integrations/supabase/auth-middleware";
 import type { Database } from "@/integrations/supabase/types";
 import { createServerSupabaseClient } from "./supabase-helpers";
 import { AUTO_ONLY_JAV_TYPES } from "./jav-style";
+import { SNOW_JAV, SNOW_WINDOW_HOURS } from "./snow";
 import type { CountryCode } from "./countries";
 
 /** Vstup zoznamov: krajina, ktorej hlásenia chceme (SK je predvolená). */
@@ -51,6 +52,7 @@ export const listReports = createServerFn({ method: "GET" })
       "id, typ_javu, lokalita, okres, text_hlasenia, obrazok_url, author_id, author_name, lat, lon, created_at, is_auto",
     )
     .eq("country", input.country)
+    .neq("typ_javu", SNOW_JAV) // snehová pokrývka má vlastnú stránku
     .gte("created_at", cutoff)
     .order("created_at", { ascending: false })
     .limit(200);
@@ -222,7 +224,8 @@ export const createReport = createServerFn({ method: "POST" })
     }
 
     // Upozorni používateľov z daného okresu a z priamo susediacich okresov.
-    if (values.okres) {
+    // Snehová pokrývka je meranie, nie výstraha: neposielame upozornenia.
+    if (values.okres && values.typ_javu !== SNOW_JAV) {
       try {
         const country = (values.country ?? "SK") as "SK" | "CZ" | "AT" | "PL" | "HU";
         const url = country === "SK" ? "/hlasenia" : `/${country.toLowerCase()}/hlasenia`;
@@ -312,4 +315,24 @@ export const reportStormDetection = createServerFn({ method: "POST" })
     });
 
     return { created: true as const };
+  });
+
+/** Hlásenia snehovej pokrývky za posledných SNOW_WINDOW_HOURS hodín (stránka /snehova-pokryvka). */
+export const listSnowReports = createServerFn({ method: "GET" })
+  .inputValidator(countryInput)
+  .handler(async ({ data: input }) => {
+    const { supabaseAdmin: supabase } = await import("@/integrations/supabase/client.server");
+    const cutoff = new Date(Date.now() - SNOW_WINDOW_HOURS * 60 * 60 * 1000).toISOString();
+    const { data: rows, error } = await supabase
+      .from("reports")
+      .select(
+        "id, typ_javu, lokalita, okres, text_hlasenia, obrazok_url, author_id, author_name, lat, lon, created_at, is_auto",
+      )
+      .eq("country", input.country)
+      .eq("typ_javu", SNOW_JAV)
+      .gte("created_at", cutoff)
+      .order("created_at", { ascending: false })
+      .limit(500);
+    if (error) throw error;
+    return z.array(reportSchema).parse(rows ?? []);
   });
