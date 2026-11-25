@@ -34,54 +34,71 @@ const fmt = (iso: string) =>
   new Date(iso).toLocaleString("sk-SK", { timeZone: "Europe/Bratislava", day: "numeric", month: "numeric", hour: "2-digit", minute: "2-digit" });
 
 
-/** Zobrazí čísla len pri najvyšších hláseniach, ktoré sa neprekrývajú; ostatné ako bodky, po priblížení pribúdajú. */
+type Cluster = { key: string; pts: SnowPoint[]; lat: number; lon: number; min: number; max: number };
+
+/** Zhluky hlásení s rozsahom min–max; po priblížení sa rozpadnú na jednotlivé miesta. */
 function SnowMarkers({ points, compact }: { points: SnowPoint[]; compact: boolean }) {
   const map = useMap();
   const [tick, setTick] = useState(0);
-  useMapEvents({ zoomend: () => setTick((t) => t + 1), moveend: () => setTick((t) => t + 1) });
-  const visible = useMemo(() => {
+  useMapEvents({ zoomend: () => setTick((t) => t + 1) });
+  const clusters = useMemo<Cluster[]>(() => {
     void tick;
-    const gap = compact ? 26 : 50;
-    const gapY = compact ? 24 : 26;
-    const placed: L.Point[] = [];
-    const ids = new Set<string>();
-    const sorted = [...points].sort((x, y) => y.depth - x.depth || +new Date(y.created_at) - +new Date(x.created_at));
+    const radius = map.getZoom() >= 10 ? 0 : compact ? 42 : 55;
+    const sorted = [...points].sort((x, y) => y.depth - x.depth);
+    const groups: { c: L.Point; pts: SnowPoint[] }[] = [];
     for (const p of sorted) {
-      const pt = map.latLngToContainerPoint([p.lat, p.lon]);
-      if (placed.some((q) => Math.abs(q.x - pt.x) < gap && Math.abs(q.y - pt.y) < gapY)) continue;
-      placed.push(pt);
-      ids.add(p.id);
+      const pt = map.latLngToLayerPoint([p.lat, p.lon]);
+      const g = radius > 0 ? groups.find((q) => q.c.distanceTo(pt) < radius) : undefined;
+      if (g) g.pts.push(p);
+      else groups.push({ c: pt, pts: [p] });
     }
-    return ids;
+    return groups.map((g) => {
+      const d = g.pts.map((p) => p.depth);
+      return {
+        key: g.pts.map((p) => p.id).join(","),
+        pts: g.pts,
+        lat: g.pts.reduce((a, p) => a + p.lat, 0) / g.pts.length,
+        lon: g.pts.reduce((a, p) => a + p.lon, 0) / g.pts.length,
+        min: Math.min(...d),
+        max: Math.max(...d),
+      };
+    });
   }, [points, compact, map, tick]);
   return (
     <>
-          {points.map((p) => {
-        const shown = visible.has(p.id);
-        // Staršie hlásenia (nad 12 h) priesvitnejšie.
+      {clusters.map((c) => {
+        if (c.pts.length > 1) {
+          const label = c.min === c.max ? `${c.max}` : `${c.min}–${c.max}`;
+          const fs = compact ? 10 : 12;
+          return (
+            <Marker
+              key={c.key}
+              zIndexOffset={1000 + c.max * 10}
+              position={[c.lat, c.lon]}
+              eventHandlers={{
+                click: () => map.fitBounds(L.latLngBounds(c.pts.map((p) => [p.lat, p.lon] as [number, number])), { padding: [40, 40], maxZoom: 11 }),
+              }}
+              icon={L.divIcon({
+                className: "sws-temp-label",
+                html: `<span style="display:inline-flex;align-items:center;gap:4px;transform:translate(-50%,-50%);padding:2px 7px;border-radius:999px;background:rgba(7,11,20,.88);border:2px solid ${c.max > 0 ? snowColor(c.max) : "rgba(255,255,255,.45)"};color:#fff;font-weight:800;font-size:${fs}px;white-space:nowrap;cursor:pointer">${label} cm<span style="font-weight:600;font-size:${fs - 2}px;opacity:.65">·${c.pts.length}</span></span>`,
+                iconSize: [0, 0],
+                iconAnchor: [0, 0],
+              })}
+            />
+          );
+        }
+        const p = c.pts[0]!;
         const old = Date.now() - new Date(p.created_at).getTime() > 12 * 3600_000;
         return (
           <Marker
             key={p.id}
-            zIndexOffset={(shown ? 1000 : 0) + p.depth * 10}
+            zIndexOffset={p.depth * 10}
             position={[p.lat, p.lon]}
-            icon={!shown ? L.divIcon({
+            icon={L.divIcon({
               className: "sws-temp-label",
-              html: `<span style="display:block;width:7px;height:7px;border-radius:50%;background:${p.depth > 0 ? snowColor(p.depth) : "rgba(255,255,255,.55)"};border:1px solid rgba(7,11,20,.9)"></span>`,
-              iconSize: [7, 7],
-              iconAnchor: [3.5, 3.5],
-            }) : compact ? L.divIcon({
-              className: "sws-temp-label",
-              html: p.depth > 0
-                ? `<span style="display:flex;align-items:center;justify-content:center;width:20px;height:20px;border-radius:50%;background:${snowColor(p.depth)};border:1.5px solid rgba(7,11,20,.9);color:#070b14;font-weight:800;font-size:10px;opacity:${old ? 0.6 : 1}">${p.depth}</span>`
-                : `<span style="display:block;width:7px;height:7px;border-radius:50%;background:rgba(255,255,255,.55);border:1px solid rgba(7,11,20,.9)"></span>`,
-              iconSize: p.depth > 0 ? [20, 20] : [7, 7],
-              iconAnchor: p.depth > 0 ? [10, 10] : [3.5, 3.5],
-            }) : L.divIcon({
-              className: "sws-temp-label",
-              html: `<span style="display:inline-block;padding:2px 7px;border-radius:10px;background:rgba(7,11,20,.85);border:2px solid ${snowColor(p.depth)};color:#fff;font-weight:800;font-size:12px;white-space:nowrap;opacity:${old ? 0.6 : 1}">${p.depth} cm</span>`,
-              iconSize: [56, 22],
-              iconAnchor: [28, 11],
+              html: `<span style="display:inline-block;transform:translate(-50%,-50%);padding:1px 6px;border-radius:10px;background:rgba(7,11,20,.85);border:2px solid ${p.depth > 0 ? snowColor(p.depth) : "rgba(255,255,255,.45)"};color:#fff;font-weight:800;font-size:${compact ? 10 : 12}px;white-space:nowrap;opacity:${old ? 0.6 : 1}">${p.depth} cm</span>`,
+              iconSize: [0, 0],
+              iconAnchor: [0, 0],
             })}
           >
             <Popup>
