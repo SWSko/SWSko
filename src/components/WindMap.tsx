@@ -117,12 +117,12 @@ export default function WindMap() {
   });
 
   const gusts: WindGust[] = useMemo(() => data ?? [], [data]);
+  const live: LiveGust[] = useMemo(() => liveData ?? [], [liveData]);
   const [heat, setHeat] = useHeatMode("wind");
   const heatPoints = useMemo<HeatPoint[]>(
-    () => gusts.map((g) => ({ lat: g.lat, lon: g.lon, v: toKmh(g.gust) })),
-    [gusts],
+    () => live.map((g) => ({ lat: g.lat, lon: g.lon, v: toKmh(g.gust) })),
+    [live],
   );
-  const live: LiveGust[] = useMemo(() => liveData ?? [], [liveData]);
   const top = useMemo(() => [...live].sort((a, b) => b.gust - a.gust).slice(0, 10), [live]);
   const strongest = top[0];
 
@@ -206,7 +206,7 @@ export default function WindMap() {
       </div>
 
       <div className="flex justify-center">
-        <WindImageExport gusts={gusts} />
+        <WindImageExport gusts={gusts} all={live} />
       </div>
 
       <div className="flex flex-wrap items-center justify-between gap-3">

@@ -22,7 +22,11 @@ import { WIND_LEVEL_COLOR, toKmh, windLevel } from "@/lib/wind-constants";
 import type { WindGust } from "@/lib/wind.functions";
 
 /** Instagram Story verzia mapy vetra (1080 × 1920). */
-export async function renderWindStoryImage(gusts: WindGust[]): Promise<ReportImageResult> {
+export async function renderWindStoryImage(
+  gusts: WindGust[],
+  /** Všetky stanice (živé merania) pre plochu; popisky ostávajú zo `gusts`. */
+  all?: { lat: number; lon: number; gust: number }[],
+): Promise<ReportImageResult> {
   const { canvas, ctx } = createStoryCanvas();
   await storyBackground(ctx);
   const { logo, geo } = await loadStoryAssets();
@@ -58,7 +62,7 @@ export async function renderWindStoryImage(gusts: WindGust[]): Promise<ReportIma
   const mapY = topY + Math.max(0, Math.round((cardsY - 24 - topY - mapH) / 2));
   const mapBox = { x: M, y: mapY, w: W - M * 2, h: mapH };
   const project = await drawBaseMap(ctx, geo, mapBox, () => PALETTE.land);
-  if (getHeatMode("wind")) drawHeatOverlay(ctx, geo, project, gusts.map((g) => ({ lat: g.lat, lon: g.lon, v: toKmh(g.gust) })), "wind");
+  if (getHeatMode("wind")) drawHeatOverlay(ctx, geo, project, (all ?? gusts).map((g) => ({ lat: g.lat, lon: g.lon, v: toKmh(g.gust) })), "wind");
 
   for (const g of gusts) {
     const level = windLevel(g.gust);

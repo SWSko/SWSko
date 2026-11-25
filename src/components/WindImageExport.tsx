@@ -15,7 +15,14 @@ import { renderWindStoryImage } from "@/lib/wind-image-story";
 import type { WindGust } from "@/lib/wind.functions";
 
 /** Admin nástroj: PNG grafika s nameranými nárazmi vetra. */
-export default function WindImageExport({ gusts }: { gusts: WindGust[] }) {
+export default function WindImageExport({
+  gusts,
+  all,
+}: {
+  gusts: WindGust[];
+  /** Živé merania všetkých staníc pre plochu (heat mapu). */
+  all?: { lat: number; lon: number; gust: number }[];
+}) {
   const [open, setOpen] = useState(false);
   const [busy, setBusy] = useState(false);
   const [preview, setPreview] = useState<{ dataUrl: string; blob: Blob } | null>(null);
@@ -23,7 +30,7 @@ export default function WindImageExport({ gusts }: { gusts: WindGust[] }) {
   const generate = async () => {
     setBusy(true);
     try {
-      setPreview(await renderWindImage(gusts));
+      setPreview(await renderWindImage(gusts, all));
       setOpen(true);
     } catch (e) {
       toast.error(e instanceof Error ? e.message : "Obrázok sa nepodarilo vytvoriť.");
@@ -66,7 +73,7 @@ export default function WindImageExport({ gusts }: { gusts: WindGust[] }) {
             <SocialDownloadButtons
               preview={preview}
               filename={windImageFilename()}
-              renderStory={() => renderWindStoryImage(gusts)}
+              renderStory={() => renderWindStoryImage(gusts, all)}
             />
           </div>
         </DialogContent>

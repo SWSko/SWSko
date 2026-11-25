@@ -19,7 +19,11 @@ import type { WindGust } from "@/lib/wind.functions";
 const W = 1200;
 
 /** Zdieľateľná PNG grafika s nameranými nárazmi vetra. */
-export async function renderWindImage(gusts: WindGust[]): Promise<ReportImageResult> {
+export async function renderWindImage(
+  gusts: WindGust[],
+  /** Všetky stanice (živé merania) pre plochu; popisky ostávajú zo `gusts`. */
+  all?: { lat: number; lon: number; gust: number }[],
+): Promise<ReportImageResult> {
   const { canvas, ctx } = createCanvas();
   await drawAtmosphericBackground(ctx);
 
@@ -45,7 +49,7 @@ export async function renderWindImage(gusts: WindGust[]): Promise<ReportImageRes
 
   const mapBox = { x: 48, y: 196, w: W - 96, h: 620 };
   const project = await drawBaseMap(ctx, geo, mapBox, () => PALETTE.land);
-  if (getHeatMode("wind")) drawHeatOverlay(ctx, geo, project, gusts.map((g) => ({ lat: g.lat, lon: g.lon, v: toKmh(g.gust) })), "wind");
+  if (getHeatMode("wind")) drawHeatOverlay(ctx, geo, project, (all ?? gusts).map((g) => ({ lat: g.lat, lon: g.lon, v: toKmh(g.gust) })), "wind");
 
   for (const g of gusts) {
     const level = windLevel(g.gust);
