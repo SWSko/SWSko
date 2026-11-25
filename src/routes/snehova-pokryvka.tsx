@@ -12,6 +12,7 @@ import { toast } from "sonner";
 import { parseSnowText, SNOW_STOPS, SNOW_WINDOW_HOURS, snowColor } from "@/lib/snow";
 import type { SnowPoint } from "@/components/SnowMap";
 import SnowForm from "@/components/SnowForm";
+import SnowImageExport from "@/components/SnowImageExport";
 import ShareButtons from "@/components/ShareButtons";
 import { usePageView } from "@/components/ViewCounter";
 import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle } from "@/components/ui/dialog";
@@ -113,7 +114,10 @@ function SnowPage() {
             </p>
           </div>
         </div>
-        <ShareButtons url="https://swsko.sk/snehova-pokryvka" title="Snehová pokrývka na Slovensku — SWS" variant="compact" />
+        <div className="flex flex-wrap items-center justify-end gap-2">
+          <SnowImageExport points={points} />
+          <ShareButtons url="https://swsko.sk/snehova-pokryvka" title="Snehová pokrývka na Slovensku — SWS" variant="compact" />
+        </div>
       </header>
 
       <div className="mb-4 grid grid-cols-3 gap-3">
