@@ -1,3 +1,4 @@
+import HeatLayer, { HEAT_SCALES, HeatToggle, type HeatPoint } from "@/components/HeatLayer";
 import { useEffect, useMemo, useState } from "react";
 import { MapContainer, GeoJSON, Marker, Popup, useMap, useMapEvent } from "react-leaflet";
 import L from "leaflet";
@@ -115,6 +116,11 @@ export default function WindMap() {
   });
 
   const gusts: WindGust[] = useMemo(() => data ?? [], [data]);
+  const [heat, setHeat] = useState(false);
+  const heatPoints = useMemo<HeatPoint[]>(
+    () => gusts.map((g) => ({ lat: g.lat, lon: g.lon, v: toKmh(g.gust) })),
+    [gusts],
+  );
   const live: LiveGust[] = useMemo(() => liveData ?? [], [liveData]);
   const top = useMemo(() => [...live].sort((a, b) => b.gust - a.gust).slice(0, 10), [live]);
   const strongest = top[0];
@@ -139,6 +145,7 @@ export default function WindMap() {
         </div>
         <div className="relative w-full overflow-hidden rounded-xl border border-border bg-map-surface aspect-[2/1]">
         {geo ? (
+          <>
           <MapContainer
             center={[48.7, 19.5]}
             zoom={7}
@@ -153,9 +160,11 @@ export default function WindMap() {
           >
             <FitToBounds data={geo} />
             <ZoomListener onZoom={setZoom} />
+            {heat && geo ? <HeatLayer points={heatPoints} clip={geo} stops={HEAT_SCALES.wind} /> : null}
             <GeoJSON
+              key={heat ? "heat" : "plain"}
               data={geo}
-              style={() => ({ ...DISTRICT_BASE_STYLE })}
+              style={() => ({ ...DISTRICT_BASE_STYLE, ...(heat ? { fillOpacity: 0 } : {}) })}
             />
             {shown.map((g) => {
               const color = labelColor(g.gust);
@@ -187,6 +196,8 @@ export default function WindMap() {
               );
             })}
           </MapContainer>
+          <HeatToggle on={heat} onChange={setHeat} />
+          </>
         ) : (
           <div className="h-full w-full animate-pulse bg-muted/20" />
         )}

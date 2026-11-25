@@ -1,3 +1,4 @@
+import HeatLayer, { HEAT_SCALES, HeatToggle, type HeatPoint } from "@/components/HeatLayer";
 import { useEffect, useMemo, useState } from "react";
 import { Share2 } from "lucide-react";
 import { toast } from "sonner";
@@ -146,6 +147,7 @@ export default function ReportsMap({
 }) {
   const t = useT();
   const [humansOnly, setHumansOnly] = useState(false);
+  const [heat, setHeat] = useState(false);
   const autoCount = allReports.filter((r) => r.is_auto).length;
   const lastHour = useMemo(() => {
     const since = Date.now() - 60 * 60 * 1000;
@@ -155,6 +157,13 @@ export default function ReportsMap({
   const reports = useMemo(
     () => (humansOnly ? allReports.filter((r) => !r.is_auto) : allReports),
     [allReports, humansOnly],
+  );
+  const heatPoints = useMemo<HeatPoint[]>(
+    () =>
+      reports
+        .filter((r) => r.lat != null && r.lon != null)
+        .map((r) => ({ lat: Number(r.lat), lon: Number(r.lon), v: 1 })),
+    [reports],
   );
   const [geo, setGeo] = useState<FeatureCollection | null>(null);
   const [zoom, setZoom] = useState(7);
@@ -296,14 +305,17 @@ export default function ReportsMap({
             <>
               <FitToBounds data={geo} />
               <GeoJSON
-                key={`${reports.map((r) => r.id).join(",")}|${selectedOkres ?? ""}`}
+                key={`${reports.map((r) => r.id).join(",")}|${selectedOkres ?? ""}|${heat}`}
                 data={geo}
-                style={styleFn}
+                style={heat ? (f) => ({ ...styleFn(f), fillOpacity: 0 }) : styleFn}
                 onEachFeature={onEach}
               />
+              {heat ? (
+                <HeatLayer points={heatPoints} clip={geo} stops={HEAT_SCALES.reports} mode="density" radiusKm={20} />
+              ) : null}
             </>
           ) : null}
-          {areas.map((a) =>
+          {!heat && areas.map((a) =>
             a ? (
               <Circle
                 key={`area-${a.id}`}
@@ -319,7 +331,7 @@ export default function ReportsMap({
               />
             ) : null,
           )}
-          {clusters.map((c) => (
+          {!heat && clusters.map((c) => (
             <Marker
               key={c.key}
               position={[c.lat, c.lon]}
@@ -343,6 +355,7 @@ export default function ReportsMap({
           ) : null}
         </MapContainer>
         {children}
+        <HeatToggle on={heat} onChange={setHeat} labels={["Body", "Hustota"]} />
         {autoCount > 0 ? (
           <button
             type="button"

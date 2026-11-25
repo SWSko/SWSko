@@ -1,5 +1,5 @@
 import { createFileRoute, Link } from "@tanstack/react-router";
-import { useState } from "react";
+import { Fragment, useState } from "react";
 import { useQuery } from "@tanstack/react-query";
 import { useServerFn } from "@tanstack/react-start";
 import { ArrowLeftIcon, BarChart3Icon, EyeIcon, Loader2Icon, UsersIcon } from "lucide-react";
@@ -359,8 +359,52 @@ function VisitsPanel() {
               </p>
             </div>
           )}
+          {data.days.length ? <VisitCalendar days={data.days} max={max} /> : null}
         </>
       )}
     </section>
+  );
+}
+
+/** Heat mapa návštevnosti: týždne × dni v týždni, sýtejšia farba = viac návštev. */
+function VisitCalendar({ days, max }: { days: { day: string; visitors: number }[]; max: number }) {
+  const DOW = ["Po", "Ut", "St", "Št", "Pi", "So", "Ne"];
+  // Pondelok = 0; prvý týždeň doplnený prázdnymi bunkami.
+  const dow = (d: string) => (new Date(`${d}T12:00:00`).getDay() + 6) % 7;
+  const cells: ({ day: string; visitors: number } | null)[] = [
+    ...Array.from({ length: dow(days[0]!.day) }, () => null),
+    ...days,
+  ];
+  const weeks = Array.from({ length: Math.ceil(cells.length / 7) }, (_, w) => cells.slice(w * 7, w * 7 + 7));
+  const byDow = DOW.map((_, i) => {
+    const list = days.filter((d) => dow(d.day) === i);
+    return list.length ? Math.round(list.reduce((s, d) => s + d.visitors, 0) / list.length) : 0;
+  });
+  return (
+    <div className="mt-4 overflow-x-auto rounded-xl border border-border/60 bg-card/40 p-4">
+      <h3 className="text-sm font-semibold">Návštevnosť podľa dní v týždni</h3>
+      <div className="mt-3 inline-grid gap-1" style={{ gridTemplateColumns: `28px repeat(${weeks.length}, 22px) 56px` }}>
+        {DOW.map((name, i) => (
+          <Fragment key={name}>
+            <span className="text-[11px] leading-[22px] text-muted-foreground">{name}</span>
+            {weeks.map((w, wi) => {
+              const c = w[i];
+              return (
+                <span
+                  key={wi}
+                  title={c ? `${c.day}: ${c.visitors}` : undefined}
+                  className="h-[22px] w-[22px] rounded"
+                  style={{
+                    background: c ? `color-mix(in srgb, var(--primary) ${Math.round(15 + (c.visitors / max) * 85)}%, transparent)` : "transparent",
+                  }}
+                />
+              );
+            })}
+            <span className="pl-2 text-[11px] leading-[22px] text-muted-foreground">⌀ {byDow[i]}</span>
+          </Fragment>
+        ))}
+      </div>
+      <p className="mt-2 text-xs text-muted-foreground">Stĺpec = týždeň, vpravo priemer za daný deň v týždni.</p>
+    </div>
   );
 }

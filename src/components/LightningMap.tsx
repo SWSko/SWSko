@@ -1,3 +1,4 @@
+import HeatLayer, { HEAT_SCALES, HeatToggle, type HeatPoint } from "@/components/HeatLayer";
 import { Fragment, useCallback, useEffect, useMemo, useState } from "react";
 import {
   MapContainer,
@@ -104,6 +105,7 @@ export default function LightningMap() {
   const { lang } = useLanguage();
   const [geo, setGeo] = useState<FeatureCollection | null>(null);
   const [tick, setTick] = useState(0);
+  const [heat, setHeat] = useState(false);
 
   const resolveOkres = useCallback(
     (lat: number, lon: number): string | null => {
@@ -139,9 +141,13 @@ export default function LightningMap() {
   const { data: history, isFetching: historyLoading } = useQuery({
     queryKey: ["lightning", "history"],
     queryFn: () => listStrikeHistory(),
-    enabled: !isLive,
+    enabled: !isLive || heat,
     staleTime: 5 * 60_000,
   });
+  const heatPoints = useMemo<HeatPoint[]>(
+    () => ((history ?? []) as { lat: number; lon: number }[]).map((h) => ({ lat: h.lat, lon: h.lon, v: 1 })),
+    [history],
+  );
   const atTime = frames[Math.min(frameIndex, frames.length - 1)];
 
   useEffect(() => {
@@ -259,11 +265,14 @@ export default function LightningMap() {
             <>
               <FitToBounds data={geo} />
               <GeoJSON
-                key={`lightning-${stormy.map((s) => `${s.name}:${s.count}`).join(",")}`}
+                key={`lightning-${heat ? "h" : "p"}-${stormy.map((s) => `${s.name}:${s.count}`).join(",")}`}
                 data={geo}
-                style={styleFn}
+                style={heat ? (f) => ({ ...styleFn(f), fillOpacity: 0 }) : styleFn}
                 onEachFeature={onEach}
               />
+              {heat ? (
+                <HeatLayer points={heatPoints} clip={geo} stops={HEAT_SCALES.lightning} mode="density" radiusKm={14} />
+              ) : null}
             </>
           ) : null}
 
@@ -322,6 +331,7 @@ export default function LightningMap() {
             );
           })}
         </MapContainer>
+        <HeatToggle on={heat} onChange={setHeat} labels={["Body", "Hustota 3 h"]} />
       </div>
 
       <MapTimeline

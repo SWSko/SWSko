@@ -1,3 +1,4 @@
+import HeatLayer, { HEAT_SCALES, HeatToggle, type HeatPoint } from "@/components/HeatLayer";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { MapContainer, GeoJSON, Marker, Popup, useMapEvent } from "react-leaflet";
 import L from "leaflet";
@@ -74,7 +75,12 @@ export default function StationPrecipMap() {
   const [geo, setGeo] = useState<FeatureCollection | null>(null);
   const [hours, setHours] = useState(24);
   const [zoom, setZoom] = useState(7);
+  const [heat, setHeat] = useState(false);
   const [stations, setStations] = useState<MapStation[]>([]);
+  const heatPoints = useMemo<HeatPoint[]>(
+    () => stations.filter((s) => s.lat != null && s.lon != null).map((s) => ({ lat: s.lat as number, lon: s.lon as number, v: s.mm })),
+    [stations],
+  );
   const [label, setLabel] = useState<string | null>(null);
   const [loading, setLoading] = useState(true);
   const [failed, setFailed] = useState(false);
@@ -216,7 +222,8 @@ export default function StationPrecipMap() {
           {geo ? (
             <>
               <PrecipMapBounds data={geo} />
-              <GeoJSON data={geo} style={() => ({ ...DISTRICT_BASE_STYLE })} />
+              <GeoJSON key={heat ? "heat" : "plain"} data={geo} style={() => ({ ...DISTRICT_BASE_STYLE, ...(heat ? { fillOpacity: 0 } : {}) })} />
+              {heat && geo ? <HeatLayer points={heatPoints} clip={geo} stops={HEAT_SCALES.precip} /> : null}
             </>
           ) : null}
           <ZoomListener onZoom={setZoom} />
@@ -248,6 +255,7 @@ export default function StationPrecipMap() {
             </Marker>
           ))}
         </MapContainer>
+        <HeatToggle on={heat} onChange={setHeat} />
       </div>
 
       {/* legenda */}

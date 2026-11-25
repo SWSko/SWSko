@@ -1,3 +1,4 @@
+import HeatLayer, { HEAT_SCALES, HeatToggle, type HeatPoint } from "@/components/HeatLayer";
 import { useEffect, useMemo, useState } from "react";
 import { MapContainer, GeoJSON, Popup, Marker, useMap, useMapEvent } from "react-leaflet";
 import L from "leaflet";
@@ -74,6 +75,14 @@ export default function CountryTemperatureMap({ readings, geoUrl, center, onSele
   const t = useT();
   const [geo, setGeo] = useState<FeatureCollection | null>(null);
   const [zoom, setZoom] = useState(7);
+  const [heat, setHeat] = useState(false);
+  const heatPoints = useMemo<HeatPoint[]>(
+    () =>
+      readings
+        .filter((r) => typeof r.lat === "number" && typeof r.lon === "number")
+        .map((r) => ({ lat: r.lat as number, lon: r.lon as number, v: r.temp })),
+    [readings],
+  );
 
   useEffect(() => {
     let alive = true;
@@ -119,12 +128,14 @@ export default function CountryTemperatureMap({ readings, geoUrl, center, onSele
         >
           <FitToBounds data={geo} />
           <ZoomListener onZoom={setZoom} />
+          {heat ? <HeatLayer points={heatPoints} clip={geo} stops={HEAT_SCALES.temp} /> : null}
           <GeoJSON
+            key={heat ? "heat" : "plain"}
             data={geo}
             style={() => ({
               ...DISTRICT_BASE_STYLE,
               fillColor: "var(--district-fill)",
-              fillOpacity: 0.75,
+              fillOpacity: heat ? 0 : 0.75,
               color: "var(--district-stroke)",
               weight: 1,
             })}
@@ -163,6 +174,9 @@ export default function CountryTemperatureMap({ readings, geoUrl, center, onSele
             </Marker>
           ))}
         </MapContainer>
+      ) : null}
+      {geo ? (
+        <HeatToggle on={heat} onChange={setHeat} />
       ) : (
         <div className="flex h-full items-center justify-center">
           <Loader2 className="h-8 w-8 animate-spin text-primary" />

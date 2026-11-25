@@ -1,3 +1,4 @@
+import HeatLayer, { HEAT_SCALES, HeatToggle, type HeatPoint } from "@/components/HeatLayer";
 import { useEffect, useMemo, useState } from "react";
 import { MapContainer, GeoJSON, Marker, Popup, useMap, useMapEvent } from "react-leaflet";
 import L from "leaflet";
@@ -88,6 +89,7 @@ export default function CountryWindMap({ country }: { country: Exclude<CountryCo
   const t = useT();
   const [geo, setGeo] = useState<FeatureCollection | null>(null);
   const [zoom, setZoom] = useState(6);
+  const [heat, setHeat] = useState(false);
   const isMobile = useIsMobile();
   const fetchCz = useServerFn(getCzStations);
   const fetchAt = useServerFn(getAtStations);
@@ -139,6 +141,10 @@ export default function CountryWindMap({ country }: { country: Exclude<CountryCo
       }))
       .sort((a, b) => b.gust - a.gust);
   }, [data]);
+  const heatPoints = useMemo<HeatPoint[]>(
+    () => points.map((g) => ({ lat: g.lat, lon: g.lon, v: toKmh(g.gust) })),
+    [points],
+  );
 
   const top = points.slice(0, 10);
   const strongest = top[0];
@@ -168,6 +174,7 @@ export default function CountryWindMap({ country }: { country: Exclude<CountryCo
         </div>
         <div className="relative aspect-[2/1] w-full overflow-hidden rounded-xl border border-border bg-map-surface">
           {geo ? (
+            <>
             <MapContainer
               center={[49, 17]}
               zoom={6}
@@ -183,7 +190,8 @@ export default function CountryWindMap({ country }: { country: Exclude<CountryCo
             >
               <FitToBounds data={geo} />
               <ZoomListener onZoom={setZoom} />
-              <GeoJSON data={geo} style={() => ({ ...DISTRICT_BASE_STYLE })} />
+              {heat && geo ? <HeatLayer points={heatPoints} clip={geo} stops={HEAT_SCALES.wind} /> : null}
+              <GeoJSON key={heat ? "heat" : "plain"} data={geo} style={() => ({ ...DISTRICT_BASE_STYLE, ...(heat ? { fillOpacity: 0 } : {}) })} />
               {shown.map((s) => {
                 const color = labelColor(s.gust);
                 const strong = windLevel(s.gust) !== "none";
@@ -214,6 +222,8 @@ export default function CountryWindMap({ country }: { country: Exclude<CountryCo
                 );
               })}
             </MapContainer>
+            <HeatToggle on={heat} onChange={setHeat} />
+            </>
           ) : (
             <div className="h-full w-full animate-pulse bg-muted/20" />
           )}

@@ -11,6 +11,7 @@ import L from "leaflet";
 import "leaflet/dist/leaflet.css";
 import { DISTRICT_BASE_STYLE } from "@/lib/geo-utils";
 import TempTrend from "@/components/TempTrend";
+import HeatLayer, { HEAT_SCALES, HeatToggle, type HeatPoint } from "@/components/HeatLayer";
 import { useStationTrends } from "@/hooks/useStationTrends";
 import type { FeatureCollection } from "geojson";
 import type { StationReading } from "@/lib/station-types";
@@ -81,6 +82,7 @@ type TemperatureMapProps = {
 export default function TemperatureMap({ readings, className }: TemperatureMapProps) {
   const [geo, setGeo] = useState<FeatureCollection | null>(null);
   const [zoom, setZoom] = useState(7);
+  const [heat, setHeat] = useState(false);
   const wrapperRef = useRef<HTMLDivElement>(null);
 
   useEffect(() => {
@@ -110,6 +112,14 @@ export default function TemperatureMap({ readings, className }: TemperatureMapPr
 
   const trends = useStationTrends();
 
+  const heatPoints = useMemo<HeatPoint[]>(
+    () =>
+      readings
+        .filter((r) => typeof r.lat === "number" && typeof r.lon === "number")
+        .map((r) => ({ lat: r.lat as number, lon: r.lon as number, v: r.temp })),
+    [readings],
+  );
+
   return (
     <div
       ref={wrapperRef}
@@ -133,12 +143,14 @@ export default function TemperatureMap({ readings, className }: TemperatureMapPr
         >
           <FitToBounds data={geo} />
           <ZoomListener onZoom={setZoom} />
+          {heat ? <HeatLayer points={heatPoints} clip={geo} stops={HEAT_SCALES.temp} /> : null}
           <GeoJSON
+            key={heat ? "heat" : "plain"}
             data={geo}
             style={() => ({
               ...DISTRICT_BASE_STYLE,
               fillColor: "var(--district-fill)",
-              fillOpacity: 0.75,
+              fillOpacity: heat ? 0 : 0.75,
               color: "var(--district-stroke)",
               weight: 1,
             })}
@@ -171,6 +183,9 @@ export default function TemperatureMap({ readings, className }: TemperatureMapPr
             </Marker>
           ))}
         </MapContainer>
+      ) : null}
+      {geo ? (
+        <HeatToggle on={heat} onChange={setHeat} />
       ) : (
         <div className="flex h-full items-center justify-center">
           <Loader2 className="h-8 w-8 animate-spin text-primary" />
