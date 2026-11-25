@@ -1,4 +1,4 @@
-import { drawHeatOverlay, getHeatMode } from "@/lib/heat";
+import { drawHeatLegend, drawHeatOverlay, getHeatMode } from "@/lib/heat";
 import type { FeatureCollection } from "geojson";
 import logoAsset from "@/assets/logo.png.asset.json";
 import {
@@ -22,8 +22,9 @@ const W = 1200;
 export async function renderWindImage(
   gusts: WindGust[],
   /** Všetky stanice (živé merania) pre plochu; popisky ostávajú zo `gusts`. */
-  all?: { lat: number; lon: number; gust: number }[],
+  all?: { lat: number; lon: number; gust: number; name?: string; measuredAt?: string }[],
 ): Promise<ReportImageResult> {
+  const heatOn = getHeatMode("wind");
   const { canvas, ctx } = createCanvas();
   await drawAtmosphericBackground(ctx);
 
@@ -34,22 +35,23 @@ export async function renderWindImage(
 
   drawHeader(ctx, logo, "Namerané nárazy vetra");
 
-  const strongest = [...gusts].sort((a, b) => b.gust - a.gust)[0];
+  // V režime plochy hlavička ukazuje najsilnejší náraz zo všetkých staníc.
+  const strongest = [...(heatOn && all?.length ? all : gusts)].sort((a, b) => b.gust - a.gust)[0];
   const strongestLevel = strongest ? windLevel(strongest.gust) : "none";
   const strongestColor =
     strongestLevel === "none" ? PALETTE.accent : WIND_LEVEL_COLOR[strongestLevel];
   drawTitle(
     ctx,
-    gusts.length ? "Silný vietor" : "Bez silného vetra",
+    gusts.length ? "Silný vietor" : heatOn ? "Nárazy vetra" : "Bez silného vetra",
     strongest
-      ? `Najsilnejší náraz ${toKmh(strongest.gust)} km/h · ${strongest.name}`
+      ? `Najsilnejší náraz ${toKmh(strongest.gust)} km/h · ${strongest.name ?? ""}`
       : "Za poslednú hodinu bez výrazných nárazov",
     strongestColor,
   );
 
   const mapBox = { x: 48, y: 196, w: W - 96, h: 620 };
   const project = await drawBaseMap(ctx, geo, mapBox, () => PALETTE.land);
-  if (getHeatMode("wind")) drawHeatOverlay(ctx, geo, project, (all ?? gusts).map((g) => ({ lat: g.lat, lon: g.lon, v: toKmh(g.gust) })), "wind");
+  if (heatOn) drawHeatOverlay(ctx, geo, project, (all ?? gusts).map((g) => ({ lat: g.lat, lon: g.lon, v: toKmh(g.gust) })), "wind");
 
   for (const g of gusts) {
     const level = windLevel(g.gust);
@@ -85,15 +87,19 @@ export async function renderWindImage(
   ctx.fillStyle = PALETTE.text;
   ctx.font = "700 22px system-ui, -apple-system, Segoe UI, sans-serif";
   ctx.fillText(
-    gusts.length
-      ? `${gusts.length} staníc s nárazmi nad 54 km/h za poslednú hodinu`
-      : "Za poslednú hodinu bez výrazných nárazov vetra",
+    heatOn
+      ? "Top 5 staníc s najsilnejším nárazom"
+      : gusts.length
+        ? `${gusts.length} staníc s nárazmi nad 54 km/h za poslednú hodinu`
+        : "Za poslednú hodinu bez výrazných nárazov vetra",
     48,
     y,
   );
   y += 26;
 
-  const sorted = [...gusts].sort((a, b) => b.gust - a.gust).slice(0, 6);
+  // V režime plochy top 5 zo všetkých staníc, aj keď nedosahujú hranicu silného vetra.
+  const source = heatOn && all?.length ? all : gusts;
+  const sorted = [...source].sort((a, b) => b.gust - a.gust).slice(0, heatOn ? 5 : 6);
   const cardW = 352;
   const cardH = 60;
   const gap = 16;
@@ -105,12 +111,16 @@ export async function renderWindImage(
     }
     const level = windLevel(g.gust);
     const color = level === "none" ? PALETTE.muted : WIND_LEVEL_COLOR[level];
-    const time = new Date(g.measuredAt);
+    const time = new Date(g.measuredAt ?? "");
     const stamp = Number.isNaN(time.getTime())
       ? ""
       : ` · ${time.toLocaleTimeString("sk-SK", { hour: "2-digit", minute: "2-digit" })}`;
-    drawStatCard(ctx, cx, y, cardW, cardH, g.name, `${toKmh(g.gust)} km/h${stamp}`, color);
+    drawStatCard(ctx, cx, y, cardW, cardH, g.name ?? "", `${toKmh(g.gust)} km/h${stamp}`, color);
     cx += cardW + gap;
+  }
+
+  if (heatOn) {
+    drawHeatLegend(ctx, "wind", 48, y + cardH + 34, W - 96, "km/h", PALETTE.muted);
   }
 
   drawFooter(ctx, "Dáta: SHMÚ open data");

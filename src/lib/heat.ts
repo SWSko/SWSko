@@ -60,6 +60,37 @@ export function useHeatMode(kind: HeatKind): [boolean, (on: boolean) => void] {
 
 /* ---------- kreslenie do plátna exportu ---------- */
 
+/** Farebná legenda plochy: pruh so zastávkami škály a hodnotami pod ním. */
+export function drawHeatLegend(
+  ctx: CanvasRenderingContext2D,
+  kind: HeatKind,
+  x: number,
+  y: number,
+  w: number,
+  unit: string,
+  textColor = "#cbd5e1",
+) {
+  const stops = HEAT_SCALES[kind];
+  const min = stops[0]![0], max = stops[stops.length - 1]![0];
+  const h = 16;
+  const g = ctx.createLinearGradient(x, 0, x + w, 0);
+  for (const [v, c] of stops) g.addColorStop((v - min) / (max - min), c);
+  ctx.save();
+  ctx.fillStyle = g;
+  ctx.beginPath();
+  ctx.roundRect(x, y, w, h, 8);
+  ctx.fill();
+  ctx.fillStyle = textColor;
+  ctx.font = "600 15px system-ui, -apple-system, Segoe UI, sans-serif";
+  ctx.textBaseline = "top";
+  stops.forEach(([v], i) => {
+    const px = x + ((v - min) / (max - min)) * w;
+    ctx.textAlign = i === 0 ? "left" : i === stops.length - 1 ? "right" : "center";
+    ctx.fillText(i === stops.length - 1 ? `${v} ${unit}` : String(v), px, y + h + 6);
+  });
+  ctx.restore();
+}
+
 export type HeatPointLL = { lat: number; lon: number; v: number };
 
 /**

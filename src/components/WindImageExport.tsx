@@ -21,7 +21,7 @@ export default function WindImageExport({
 }: {
   gusts: WindGust[];
   /** Živé merania všetkých staníc pre plochu (heat mapu). */
-  all?: { lat: number; lon: number; gust: number }[];
+  all?: { lat: number; lon: number; gust: number; name?: string; measuredAt?: string }[];
 }) {
   const [open, setOpen] = useState(false);
   const [busy, setBusy] = useState(false);
