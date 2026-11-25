@@ -1,3 +1,4 @@
+import { SNOW_JAV } from "./snow";
 /**
  * Serverový výpočet prehľadu „Tu a teraz“ pre zadané GPS súradnice.
  * Poloha sa nikam neukladá — použije sa len na výpočet vzdialeností.
@@ -93,6 +94,7 @@ export async function buildHereNow(
     supabase
       .from("reports")
       .select("typ_javu, lokalita, okres, lat, lon, created_at, is_auto")
+      .neq("typ_javu", SNOW_JAV)
       .gte("created_at", new Date(now - 45 * 60_000).toISOString())
       .order("created_at", { ascending: false })
       .limit(300),

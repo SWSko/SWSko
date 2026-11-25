@@ -1,3 +1,4 @@
+import { SNOW_JAV } from "./snow";
 /**
  * Serverové generovanie grafík pre sociálne siete.
  *
@@ -28,6 +29,7 @@ export async function loadRecentReports(): Promise<Report[]> {
     .select(
       "id, typ_javu, lokalita, okres, text_hlasenia, obrazok_url, author_id, author_name, lat, lon, created_at, is_auto",
     )
+    .neq("typ_javu", SNOW_JAV)
     .gte("created_at", cutoff)
     .order("created_at", { ascending: false })
     .limit(200);

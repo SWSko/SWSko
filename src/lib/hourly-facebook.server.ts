@@ -1,3 +1,4 @@
+import { SNOW_JAV } from "./snow";
 /**
  * Hodinový príspevok na Facebook: vždy radar a mapa hlásení, pri búrke aj
  * mapa bleskov — všetko v jednom príspevku s krátkym textom.
@@ -86,6 +87,7 @@ export async function collectSituation(_origin?: string): Promise<HourlySituatio
     supabaseAdmin
       .from("reports")
       .select("typ_javu, okres, created_at")
+      .neq("typ_javu", SNOW_JAV)
       .gte("created_at", since)
       .not("okres", "is", null)
       .limit(500),

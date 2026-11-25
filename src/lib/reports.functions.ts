@@ -69,6 +69,7 @@ export const listReportsByOkres = createServerFn({ method: "GET" })
     .from("reports")
     .select("okres")
     .eq("country", input.country)
+    .neq("typ_javu", SNOW_JAV)
     .gte("created_at", cutoff)
     .not("okres", "is", null);
   if (error) throw error;
@@ -97,6 +98,7 @@ export const listReportsHistory = createServerFn({ method: "GET" })
       .from("reports")
       .select(cols)
       .eq("country", input.country)
+      .neq("typ_javu", SNOW_JAV)
       .gte("created_at", cutoff)
       .order("created_at", { ascending: false })
       .limit(1000),
@@ -104,6 +106,7 @@ export const listReportsHistory = createServerFn({ method: "GET" })
       .from("reports_archive")
       .select(cols)
       .eq("country", input.country)
+      .neq("typ_javu", SNOW_JAV)
       .gte("created_at", cutoff)
       .order("created_at", { ascending: false })
       .limit(1000),
