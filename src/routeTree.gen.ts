@@ -131,6 +131,7 @@ import { Route as ApiPublicHooksStationRecordsRebuildRouteImport } from './route
 import { Route as ApiPublicHooksTempExtremesBackfillRouteImport } from './routes/api/public/hooks/temp-extremes-backfill'
 import { Route as ApiPublicHooksTempExtremesPollRouteImport } from './routes/api/public/hooks/temp-extremes-poll'
 import { Route as ApiPublicHooksWindPollRouteImport } from './routes/api/public/hooks/wind-poll'
+import { Route as ApiPublicSnowPhotoNameRouteImport } from './routes/api/public/snow-photo/$name'
 import { Route as ApiPublicTilesBasemapRouteImport } from './routes/api/public/tiles/basemap'
 import { Route as ApiPublicWeatherSynopticRouteImport } from './routes/api/public/weather/synoptic'
 import { Route as ApiPublicWeatherUpperTempRouteImport } from './routes/api/public/weather/upper-temp'
@@ -790,6 +791,11 @@ const ApiPublicHooksWindPollRoute = ApiPublicHooksWindPollRouteImport.update({
   path: '/api/public/hooks/wind-poll',
   getParentRoute: () => rootRouteImport,
 } as any)
+const ApiPublicSnowPhotoNameRoute = ApiPublicSnowPhotoNameRouteImport.update({
+  id: '/api/public/snow-photo/$name',
+  path: '/api/public/snow-photo/$name',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const ApiPublicTilesBasemapRoute = ApiPublicTilesBasemapRouteImport.update({
   id: '/api/public/tiles/basemap',
   path: '/api/public/tiles/basemap',
@@ -993,6 +999,7 @@ export interface FileRoutesByFullPath {
   '/api/public/hooks/temp-extremes-backfill': typeof ApiPublicHooksTempExtremesBackfillRoute
   '/api/public/hooks/temp-extremes-poll': typeof ApiPublicHooksTempExtremesPollRoute
   '/api/public/hooks/wind-poll': typeof ApiPublicHooksWindPollRoute
+  '/api/public/snow-photo/$name': typeof ApiPublicSnowPhotoNameRoute
   '/api/public/tiles/basemap': typeof ApiPublicTilesBasemapRoute
   '/api/public/weather/synoptic': typeof ApiPublicWeatherSynopticRoute
   '/api/public/weather/upper-temp': typeof ApiPublicWeatherUpperTempRoute
@@ -1125,6 +1132,7 @@ export interface FileRoutesByTo {
   '/api/public/hooks/temp-extremes-backfill': typeof ApiPublicHooksTempExtremesBackfillRoute
   '/api/public/hooks/temp-extremes-poll': typeof ApiPublicHooksTempExtremesPollRoute
   '/api/public/hooks/wind-poll': typeof ApiPublicHooksWindPollRoute
+  '/api/public/snow-photo/$name': typeof ApiPublicSnowPhotoNameRoute
   '/api/public/tiles/basemap': typeof ApiPublicTilesBasemapRoute
   '/api/public/weather/synoptic': typeof ApiPublicWeatherSynopticRoute
   '/api/public/weather/upper-temp': typeof ApiPublicWeatherUpperTempRoute
@@ -1265,6 +1273,7 @@ export interface FileRoutesById {
   '/api/public/hooks/temp-extremes-backfill': typeof ApiPublicHooksTempExtremesBackfillRoute
   '/api/public/hooks/temp-extremes-poll': typeof ApiPublicHooksTempExtremesPollRoute
   '/api/public/hooks/wind-poll': typeof ApiPublicHooksWindPollRoute
+  '/api/public/snow-photo/$name': typeof ApiPublicSnowPhotoNameRoute
   '/api/public/tiles/basemap': typeof ApiPublicTilesBasemapRoute
   '/api/public/weather/synoptic': typeof ApiPublicWeatherSynopticRoute
   '/api/public/weather/upper-temp': typeof ApiPublicWeatherUpperTempRoute
@@ -1405,6 +1414,7 @@ export interface FileRouteTypes {
     | '/api/public/hooks/temp-extremes-backfill'
     | '/api/public/hooks/temp-extremes-poll'
     | '/api/public/hooks/wind-poll'
+    | '/api/public/snow-photo/$name'
     | '/api/public/tiles/basemap'
     | '/api/public/weather/synoptic'
     | '/api/public/weather/upper-temp'
@@ -1537,6 +1547,7 @@ export interface FileRouteTypes {
     | '/api/public/hooks/temp-extremes-backfill'
     | '/api/public/hooks/temp-extremes-poll'
     | '/api/public/hooks/wind-poll'
+    | '/api/public/snow-photo/$name'
     | '/api/public/tiles/basemap'
     | '/api/public/weather/synoptic'
     | '/api/public/weather/upper-temp'
@@ -1676,6 +1687,7 @@ export interface FileRouteTypes {
     | '/api/public/hooks/temp-extremes-backfill'
     | '/api/public/hooks/temp-extremes-poll'
     | '/api/public/hooks/wind-poll'
+    | '/api/public/snow-photo/$name'
     | '/api/public/tiles/basemap'
     | '/api/public/weather/synoptic'
     | '/api/public/weather/upper-temp'
@@ -1786,6 +1798,7 @@ export interface RootRouteChildren {
   ApiPublicHooksTempExtremesBackfillRoute: typeof ApiPublicHooksTempExtremesBackfillRoute
   ApiPublicHooksTempExtremesPollRoute: typeof ApiPublicHooksTempExtremesPollRoute
   ApiPublicHooksWindPollRoute: typeof ApiPublicHooksWindPollRoute
+  ApiPublicSnowPhotoNameRoute: typeof ApiPublicSnowPhotoNameRoute
   ApiPublicTilesBasemapRoute: typeof ApiPublicTilesBasemapRoute
   ApiPublicWeatherSynopticRoute: typeof ApiPublicWeatherSynopticRoute
   ApiPublicWeatherUpperTempRoute: typeof ApiPublicWeatherUpperTempRoute
@@ -2659,6 +2672,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof ApiPublicHooksWindPollRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/api/public/snow-photo/$name': {
+      id: '/api/public/snow-photo/$name'
+      path: '/api/public/snow-photo/$name'
+      fullPath: '/api/public/snow-photo/$name'
+      preLoaderRoute: typeof ApiPublicSnowPhotoNameRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/api/public/tiles/basemap': {
       id: '/api/public/tiles/basemap'
       path: '/api/public/tiles/basemap'
@@ -2996,6 +3016,7 @@ const rootRouteChildren: RootRouteChildren = {
     ApiPublicHooksTempExtremesBackfillRoute,
   ApiPublicHooksTempExtremesPollRoute: ApiPublicHooksTempExtremesPollRoute,
   ApiPublicHooksWindPollRoute: ApiPublicHooksWindPollRoute,
+  ApiPublicSnowPhotoNameRoute: ApiPublicSnowPhotoNameRoute,
   ApiPublicTilesBasemapRoute: ApiPublicTilesBasemapRoute,
   ApiPublicWeatherSynopticRoute: ApiPublicWeatherSynopticRoute,
   ApiPublicWeatherUpperTempRoute: ApiPublicWeatherUpperTempRoute,

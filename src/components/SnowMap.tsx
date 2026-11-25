@@ -18,6 +18,8 @@ export type SnowPoint = {
   okres: string | null;
   created_at: string;
   note: string;
+  photo?: string | null;
+  elevation?: number | null;
 };
 
 function FitToBounds({ data }: { data: FeatureCollection }) {
@@ -89,7 +91,11 @@ export default function SnowMap({ points }: { points: SnowPoint[] }) {
                   {p.okres ? <span> · okres {p.okres}</span> : null}
                   <div className="text-base font-bold">{p.depth} cm snehu</div>
                   <div className="text-xs">{fmt(p.created_at)}</div>
+                  {p.elevation != null ? <div className="text-xs">{p.elevation} m n. m.</div> : null}
                   {p.note ? <div className="mt-1 text-xs">{p.note}</div> : null}
+                  {p.photo ? (
+                    <a href={p.photo} target="_blank" rel="noreferrer"><img src={p.photo} alt={`Sneh: ${p.lokalita}`} loading="lazy" className="mt-2 max-h-40 w-48 rounded object-cover" /></a>
+                  ) : null}
                 </Popup>
               </Marker>
             );

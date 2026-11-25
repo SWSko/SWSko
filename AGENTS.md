@@ -33,3 +33,4 @@
 - Dispatch country image station loading through an exhaustive country-keyed loader map; exports must never fall back to another country's observations.
 - Reuse authenticated RLS-backed report deletion for snow moderation and invalidate both report and snow query families, so deleted measurements disappear from maps and summaries without bypassing existing permissions.
 - Keep snow retention separate in the existing report purge job and expire cached snow points by their creation timestamp, so ordinary report cleanup cannot remove snow early and map/export inputs never extend its lifetime.
+- Snow report photos are stored in the private snow-photos bucket via a server upload and served through /api/public/snow-photo/$name, because public buckets are blocked and anonymous reporters must not write to storage directly.

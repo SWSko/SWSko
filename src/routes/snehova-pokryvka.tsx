@@ -2,7 +2,9 @@ import { Suspense, useEffect, useMemo, useState } from "react";
 import { createFileRoute, ClientOnly } from "@tanstack/react-router";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { useServerFn } from "@tanstack/react-start";
-import { Loader2, Plus, Snowflake, Trash2 } from "lucide-react";
+import { Loader2, Mountain, Plus, Search, Snowflake, Trash2 } from "lucide-react";
+import { Input } from "@/components/ui/input";
+import { elevationKey, estimateSnowLine, fetchElevations } from "@/lib/snow-elevation";
 import { lazyRetry } from "@/lib/lazy-retry";
 import { deleteReport, listSnowReports } from "@/lib/reports.functions";
 import { useIsStaff } from "@/hooks/useIsStaff";
@@ -89,18 +91,42 @@ function SnowPage() {
     return () => window.clearTimeout(timer);
   }, [data, now]);
 
-  const points = useMemo<SnowPoint[]>(
+  const [hours, setHours] = useState<6 | 12 | 24>(24);
+  const [filter, setFilter] = useState("");
+
+  const allPoints = useMemo<SnowPoint[]>(
     () =>
       data
         .filter((r) => isSnowReportActive(r.created_at, now))
         .map((r) => {
           const { depth, note } = parseSnowText(r.text_hlasenia);
           if (depth == null || r.lat == null || r.lon == null) return null;
-          return { id: r.id, lat: Number(r.lat), lon: Number(r.lon), depth, lokalita: r.lokalita, okres: r.okres, created_at: r.created_at, note };
+          return { id: r.id, lat: Number(r.lat), lon: Number(r.lon), depth, lokalita: r.lokalita, okres: r.okres, created_at: r.created_at, note, photo: r.obrazok_url };
         })
         .filter((p): p is SnowPoint => !!p),
     [data, now],
   );
+
+  const coordsKey = allPoints.map((p) => elevationKey(p.lat, p.lon)).sort().join(";");
+  const { data: elevations } = useQuery({
+    queryKey: ["snow-elevations", coordsKey],
+    queryFn: () => fetchElevations(allPoints),
+    enabled: allPoints.length > 0,
+    staleTime: Infinity,
+    retry: 1,
+  });
+
+  const points = useMemo<SnowPoint[]>(
+    () =>
+      allPoints
+        .filter((p) => now - Date.parse(p.created_at) <= hours * 3_600_000)
+        .map((p) => ({ ...p, elevation: elevations?.[elevationKey(p.lat, p.lon)] ?? null })),
+    [allPoints, elevations, hours, now],
+  );
+  const snowLine = useMemo(() => estimateSnowLine(points), [points]);
+  const q = filter.trim().toLocaleLowerCase("sk");
+  const matches = (s: string | null) => !!s && s.toLocaleLowerCase("sk").includes(q);
+  const listPoints = q ? points.filter((p) => matches(p.lokalita) || matches(p.okres)) : points;
 
   const top = [...points].sort((a, b) => b.depth - a.depth).slice(0, 5);
   const byOkres = useMemo(() => {
@@ -121,7 +147,7 @@ function SnowPage() {
           <div>
             <h1 className="text-2xl font-semibold tracking-tight sm:text-3xl">Snehová pokrývka</h1>
             <p className="text-sm text-muted-foreground">
-              Výška snehu v cm z hlásení ľudí za posledných {SNOW_WINDOW_HOURS} hodín.
+              Výška snehu v cm z hlásení ľudí za posledných {hours} hodín.
             </p>
           </div>
         </div>
@@ -131,7 +157,17 @@ function SnowPage() {
         </div>
       </header>
 
-      <div className="mb-4 grid grid-cols-3 gap-3">
+      <div className="mb-3 flex flex-wrap items-center gap-2" role="group" aria-label="Obdobie">
+        <span className="text-xs text-muted-foreground">Za posledných:</span>
+        {([6, 12, 24] as const).map((h) => (
+          <button key={h} type="button" aria-pressed={hours === h} onClick={() => setHours(h)}
+            className={`min-h-9 rounded-full border px-3 text-sm ${hours === h ? "border-primary bg-primary text-primary-foreground" : "border-border bg-card/40"}`}>
+            {h} h
+          </button>
+        ))}
+      </div>
+
+      <div className="mb-4 grid grid-cols-2 gap-3 sm:grid-cols-4">
         <div className="rounded-xl border border-border bg-card/50 p-3">
           <div className="text-xs text-muted-foreground">Hlásení</div>
           <div className="text-2xl font-bold">{points.length}</div>
@@ -144,6 +180,11 @@ function SnowPage() {
         <div className="rounded-xl border border-border bg-card/50 p-3">
           <div className="text-xs text-muted-foreground">Okresov so snehom</div>
           <div className="text-2xl font-bold">{byOkres.filter((o) => o.max > 0).length}</div>
+        </div>
+        <div className="rounded-xl border border-border bg-card/50 p-3">
+          <div className="flex items-center gap-1 text-xs text-muted-foreground"><Mountain className="h-3 w-3" /> Súvislý sneh</div>
+          <div className="text-2xl font-bold">{snowLine != null ? `od ~${snowLine} m` : "–"}</div>
+          <div className="text-xs text-muted-foreground">{snowLine != null ? "orientačne, n. m." : "málo hlásení"}</div>
         </div>
       </div>
 
@@ -171,19 +212,31 @@ function SnowPage() {
           Zatiaľ nikto nenahlásil výšku snehu. Buď prvý — zmeraj sneh u seba a pošli hlásenie.
         </p>
       ) : (
-        <div className="mt-6 grid gap-6 md:grid-cols-2">
+        <>
+        <div className="relative mt-6">
+          <Search className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-muted-foreground" />
+          <Input value={filter} onChange={(e) => setFilter(e.target.value)} placeholder="Hľadať obec alebo okres" aria-label="Hľadať obec alebo okres" className="pl-9" />
+        </div>
+        {q && !listPoints.length ? <p className="mt-3 text-sm text-muted-foreground">Pre „{filter}“ nie je žiadne hlásenie.</p> : null}
+        <div className="mt-4 grid gap-6 md:grid-cols-2">
           <section>
             <h2 className="mb-2 text-lg font-semibold">Najnovšie hlásenia</h2>
             <ul className="divide-y divide-border rounded-xl border border-border bg-card/40">
-              {(isStaff ? points : points.slice(0, 12)).map((p) => (
+              {(isStaff || q ? listPoints : listPoints.slice(0, 12)).map((p) => (
                 <li key={p.id} className="flex items-start justify-between gap-3 px-4 py-2.5">
                   <div className="min-w-0">
                     <div className="font-medium">{p.lokalita}</div>
                     <div className="text-xs text-muted-foreground">
                       {p.okres ? `okres ${p.okres} · ` : ""}
+                      {p.elevation != null ? `${p.elevation} m n. m. · ` : ""}
                       {ago(p.created_at)}
                     </div>
                     {p.note ? <div className="mt-0.5 text-xs text-muted-foreground">{p.note}</div> : null}
+                    {p.photo ? (
+                      <a href={p.photo} target="_blank" rel="noreferrer" className="mt-1.5 block w-fit">
+                        <img src={p.photo} alt={`Sneh: ${p.lokalita}`} loading="lazy" className="h-16 w-24 rounded-md object-cover" />
+                      </a>
+                    ) : null}
                   </div>
                   <div className="flex shrink-0 items-center gap-1">
                   <span className="shrink-0 rounded-full px-2.5 py-0.5 text-sm font-bold text-white" style={{ background: snowColor(p.depth) }}>
@@ -212,7 +265,7 @@ function SnowPage() {
                   </tr>
                 </thead>
                 <tbody>
-                  {byOkres.map((o) => (
+                  {byOkres.filter((o) => !q || matches(o.okres)).map((o) => (
                     <tr key={o.okres} className="border-t border-border">
                       <td className="px-4 py-2">{o.okres}</td>
                       <td className="px-2 py-2 font-semibold">{o.max} cm</td>
@@ -225,6 +278,7 @@ function SnowPage() {
             </div>
           </section>
         </div>
+        </>
       )}
 
       <button

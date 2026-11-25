@@ -2,7 +2,7 @@ import { useState } from "react";
 import { useServerFn } from "@tanstack/react-start";
 import { useQueryClient } from "@tanstack/react-query";
 import { toast } from "sonner";
-import { Loader2, LocateFixed, Send } from "lucide-react";
+import { Camera, Loader2, LocateFixed, Send, X } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
@@ -10,6 +10,19 @@ import { Textarea } from "@/components/ui/textarea";
 import ObecAutocomplete from "@/components/ObecAutocomplete";
 import { placeFromPosition } from "@/components/ReportForm";
 import { createReport } from "@/lib/reports.functions";
+import { uploadSnowPhoto } from "@/lib/snow-photo.functions";
+
+/** Zmenší fotku na max. 1280 px a vráti JPEG v base64. */
+async function compressPhoto(file: File): Promise<string> {
+  const bmp = await createImageBitmap(file);
+  const scale = Math.min(1, 1280 / Math.max(bmp.width, bmp.height));
+  const c = document.createElement("canvas");
+  c.width = Math.round(bmp.width * scale);
+  c.height = Math.round(bmp.height * scale);
+  c.getContext("2d")!.drawImage(bmp, 0, 0, c.width, c.height);
+  const dataUrl = c.toDataURL("image/jpeg", 0.82);
+  return dataUrl.slice(dataUrl.indexOf(",") + 1);
+}
 import { formatSnowText, SNOW_JAV, SNOW_QUICK, snowColor } from "@/lib/snow";
 
 type Place = { n: string; o: string; lat: number; lon: number };
@@ -17,6 +30,8 @@ type Place = { n: string; o: string; lat: number; lon: number };
 /** Formulár: výška snehovej pokrývky v cm na danom mieste. */
 export default function SnowForm({ onSuccess }: { onSuccess?: () => void }) {
   const createFn = useServerFn(createReport);
+  const uploadFn = useServerFn(uploadSnowPhoto);
+  const [photo, setPhoto] = useState<File | null>(null);
   const qc = useQueryClient();
   const [place, setPlace] = useState<Place | null>(null);
   const [query, setQuery] = useState("");
@@ -58,6 +73,8 @@ export default function SnowForm({ onSuccess }: { onSuccess?: () => void }) {
     if (!valid) return toast.error("Zadaj výšku snehu v cm (0–500).");
     setSaving(true);
     try {
+      let obrazok_url: string | null = null;
+      if (photo) obrazok_url = (await uploadFn({ data: { base64: await compressPhoto(photo) } })).url;
       await createFn({
         data: {
           typ_javu: SNOW_JAV,
@@ -67,11 +84,13 @@ export default function SnowForm({ onSuccess }: { onSuccess?: () => void }) {
           lat: place.lat,
           lon: place.lon,
           country: "SK",
+          obrazok_url,
         },
       });
       toast.success("Ďakujeme, výška snehu je na mape.");
       setDepth("");
       setNote("");
+      setPhoto(null);
       await qc.invalidateQueries({ queryKey: ["snow-reports"] });
       onSuccess?.();
     } catch (err) {
@@ -160,6 +179,24 @@ export default function SnowForm({ onSuccess }: { onSuccess?: () => void }) {
           placeholder="napr. nový sneh za noc 5 cm, mokrý sneh, závejy…"
           disabled={saving}
         />
+      </div>
+
+      <div className="space-y-2">
+        <Label htmlFor="snow-photo">Fotka (nepovinné)</Label>
+        {photo ? (
+          <div className="flex items-center gap-3">
+            <img src={URL.createObjectURL(photo)} alt="Náhľad fotky" className="h-20 w-20 rounded-lg object-cover" />
+            <Button type="button" variant="ghost" size="sm" onClick={() => setPhoto(null)} disabled={saving}>
+              <X className="h-4 w-4" /> Odstrániť
+            </Button>
+          </div>
+        ) : (
+          <label htmlFor="snow-photo" className="flex h-11 cursor-pointer items-center justify-center gap-2 rounded-md border border-dashed border-border text-sm">
+            <Camera className="h-4 w-4" /> Odfotiť alebo vybrať fotku
+          </label>
+        )}
+        <input id="snow-photo" type="file" accept="image/*" className="sr-only" disabled={saving}
+          onChange={(e) => { const f = e.target.files?.[0]; if (f) setPhoto(f); e.target.value = ""; }} />
       </div>
 
       <Button type="submit" disabled={saving} className="w-full gap-2 sm:w-auto">
