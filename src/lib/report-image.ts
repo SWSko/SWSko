@@ -1,3 +1,4 @@
+import { drawHeatOverlay, getHeatMode } from "@/lib/heat";
 import type { CountryCode } from "@/lib/countries";
 import type { Feature, FeatureCollection, Position } from "geojson";
 import type { Report } from "@/lib/reports.functions";
@@ -696,9 +697,11 @@ export async function renderReportsImage(
     // okresy sú len podklad — jav sa kreslí presnou plochou navrch
     () => PALETTE.land,
   );
+  const heatOn = getHeatMode("reports");
+  if (heatOn) drawHeatOverlay(ctx, geoRes, project, reports.filter((r) => r.lat != null && r.lon != null).map((r) => ({ lat: Number(r.lat), lon: Number(r.lon), v: 1 })), "reports", "density");
 
   // plochy dosahu javov okolo miesta hlásenia
-  for (const r of reports) {
+  for (const r of heatOn ? [] : reports) {
     if (r.lat == null || r.lon == null) continue;
     const lat = Number(r.lat);
     const lon = Number(r.lon);

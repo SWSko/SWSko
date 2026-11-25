@@ -1,3 +1,4 @@
+import { useHeatMode } from "@/lib/heat";
 import HeatLayer, { HEAT_SCALES, HeatToggle, type HeatPoint } from "@/components/HeatLayer";
 import { useEffect, useMemo, useState } from "react";
 import { MapContainer, GeoJSON, Popup, Marker, useMap, useMapEvent } from "react-leaflet";
@@ -75,7 +76,7 @@ export default function CountryTemperatureMap({ readings, geoUrl, center, onSele
   const t = useT();
   const [geo, setGeo] = useState<FeatureCollection | null>(null);
   const [zoom, setZoom] = useState(7);
-  const [heat, setHeat] = useState(false);
+  const [heat, setHeat] = useHeatMode("temp");
   const heatPoints = useMemo<HeatPoint[]>(
     () =>
       readings

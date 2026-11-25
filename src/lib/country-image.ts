@@ -1,3 +1,4 @@
+import { drawHeatOverlay, getHeatMode } from "@/lib/heat";
 import type { FeatureCollection } from "geojson";
 import logoAsset from "@/assets/logo.png.asset.json";
 import {
@@ -115,6 +116,7 @@ export async function renderCountryTemperatureImage(
 
   const mapBox = { x: 48, y: 196, w: IMG_W - 96, h: 640 };
   const project = await drawBaseMap(ctx, geo, mapBox, () => PALETTE.land);
+  if (getHeatMode("temp")) drawHeatOverlay(ctx, geo, project, withCoords.map((s) => ({ lat: s.lat as number, lon: s.lon as number, v: s.temp })), "temp");
 
   const median = sorted.length ? sorted[Math.floor(sorted.length / 2)]!.temp : 15;
   const rest = withCoords
@@ -194,6 +196,8 @@ export type CountryGust = { name: string; lat: number; lon: number; gust: number
 export async function renderCountryWindImage(
   country: ImgCountry,
   gusts: CountryGust[],
+  /** Všetky stanice pre plochu (heat mapu); popisky ostávajú len pre silné nárazy. */
+  allGusts?: CountryGust[],
 ): Promise<ReportImageResult> {
   const { canvas, ctx } = createCanvas();
   await drawAtmosphericBackground(ctx);
@@ -217,6 +221,7 @@ export async function renderCountryWindImage(
 
   const mapBox = { x: 48, y: 196, w: IMG_W - 96, h: 640 };
   const project = await drawBaseMap(ctx, geo, mapBox, () => PALETTE.land);
+  if (getHeatMode("wind")) drawHeatOverlay(ctx, geo, project, (allGusts ?? gusts).map((g) => ({ lat: g.lat, lon: g.lon, v: toKmh(g.gust) })), "wind");
 
   for (const g of sorted) {
     const lvl = windLevel(g.gust);
@@ -282,8 +287,10 @@ export async function renderCountryReportsImage(
 
   const mapBox = { x: 48, y: 196, w: IMG_W - 96, h: 640 };
   const project = await drawBaseMap(ctx, geo, mapBox, () => PALETTE.land);
+  const heatOn = getHeatMode("reports");
+  if (heatOn) drawHeatOverlay(ctx, geo, project, reports.filter((r) => r.lat != null && r.lon != null).map((r) => ({ lat: Number(r.lat), lon: Number(r.lon), v: 1 })), "reports", "density");
 
-  for (const r of reports) {
+  for (const r of heatOn ? [] : reports) {
     if (r.lat == null || r.lon == null) continue;
     const s = styleForJav(r.typ_javu);
     const [px, py] = project(r.lon, r.lat);

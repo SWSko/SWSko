@@ -1,3 +1,4 @@
+import { useHeatMode } from "@/lib/heat";
 import { useEffect, useMemo, useRef, useState } from "react";
 import {
   MapContainer,
@@ -82,7 +83,7 @@ type TemperatureMapProps = {
 export default function TemperatureMap({ readings, className }: TemperatureMapProps) {
   const [geo, setGeo] = useState<FeatureCollection | null>(null);
   const [zoom, setZoom] = useState(7);
-  const [heat, setHeat] = useState(false);
+  const [heat, setHeat] = useHeatMode("temp");
   const wrapperRef = useRef<HTMLDivElement>(null);
 
   useEffect(() => {

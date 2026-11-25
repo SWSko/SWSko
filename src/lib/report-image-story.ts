@@ -1,3 +1,4 @@
+import { drawHeatOverlay, getHeatMode } from "@/lib/heat";
 import type { CountryCode } from "@/lib/countries";
 import type { Report } from "@/lib/reports.functions";
 import { styleForJav } from "@/lib/jav-style";
@@ -138,8 +139,10 @@ export async function renderReportsStoryImage(
   const mapY = topY + Math.max(0, Math.round((listYPos - 14 - topY - mapH) / 2));
   const mapBox = { x: M, y: mapY, w: W - M * 2, h: mapH };
   const project = await drawBaseMap(ctx, geoRes, mapBox, () => PALETTE.land);
+  const heatOn = getHeatMode("reports");
+  if (heatOn) drawHeatOverlay(ctx, geoRes, project, reports.filter((r) => r.lat != null && r.lon != null).map((r) => ({ lat: Number(r.lat), lon: Number(r.lon), v: 1 })), "reports", "density");
 
-  for (const r of reports) {
+  for (const r of heatOn ? [] : reports) {
     if (r.lat == null || r.lon == null) continue;
     const lat = Number(r.lat);
     const lon = Number(r.lon);

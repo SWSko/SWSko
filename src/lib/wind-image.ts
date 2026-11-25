@@ -1,3 +1,4 @@
+import { drawHeatOverlay, getHeatMode } from "@/lib/heat";
 import type { FeatureCollection } from "geojson";
 import logoAsset from "@/assets/logo.png.asset.json";
 import {
@@ -44,6 +45,7 @@ export async function renderWindImage(gusts: WindGust[]): Promise<ReportImageRes
 
   const mapBox = { x: 48, y: 196, w: W - 96, h: 620 };
   const project = await drawBaseMap(ctx, geo, mapBox, () => PALETTE.land);
+  if (getHeatMode("wind")) drawHeatOverlay(ctx, geo, project, gusts.map((g) => ({ lat: g.lat, lon: g.lon, v: toKmh(g.gust) })), "wind");
 
   for (const g of gusts) {
     const level = windLevel(g.gust);

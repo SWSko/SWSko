@@ -1,3 +1,4 @@
+import { drawHeatOverlay, getHeatMode } from "@/lib/heat";
 import {
   PALETTE,
   drawBaseMap,
@@ -57,6 +58,7 @@ export async function renderWindStoryImage(gusts: WindGust[]): Promise<ReportIma
   const mapY = topY + Math.max(0, Math.round((cardsY - 24 - topY - mapH) / 2));
   const mapBox = { x: M, y: mapY, w: W - M * 2, h: mapH };
   const project = await drawBaseMap(ctx, geo, mapBox, () => PALETTE.land);
+  if (getHeatMode("wind")) drawHeatOverlay(ctx, geo, project, gusts.map((g) => ({ lat: g.lat, lon: g.lon, v: toKmh(g.gust) })), "wind");
 
   for (const g of gusts) {
     const level = windLevel(g.gust);

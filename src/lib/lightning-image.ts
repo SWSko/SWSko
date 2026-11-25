@@ -1,3 +1,4 @@
+import { drawHeatOverlay, getHeatMode } from "@/lib/heat";
 import type { FeatureCollection } from "geojson";
 import logoAsset from "@/assets/logo.png.asset.json";
 import {
@@ -56,6 +57,8 @@ export async function renderLightningImage({
 
   const mapBox = { x: 48, y: 196, w: W - 96, h: 640 };
   const project = await drawBaseMap(ctx, geo, mapBox, () => PALETTE.land);
+  const heatOn = getHeatMode("lightning");
+  if (heatOn) drawHeatOverlay(ctx, geo, project, strikes.map((s) => ({ lat: s.lat, lon: s.lon, v: 1 })), "lightning", "density");
 
   // búrkové bunky
   sortedCells.forEach((cell, idx) => {

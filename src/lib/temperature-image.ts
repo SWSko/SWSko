@@ -1,3 +1,4 @@
+import { drawHeatOverlay, getHeatMode } from "@/lib/heat";
 import type { FeatureCollection } from "geojson";
 import logoAsset from "@/assets/logo.png.asset.json";
 import {
@@ -65,6 +66,7 @@ export async function renderTemperatureImage(
 
   const mapBox = { x: 48, y: 196, w: W - 96, h: 640 };
   const project = await drawBaseMap(ctx, geo, mapBox, () => PALETTE.land);
+  if (getHeatMode("temp")) drawHeatOverlay(ctx, geo, project, withCoords.map((s) => ({ lat: s.lat as number, lon: s.lon as number, v: s.temp })), "temp");
 
   // vykreslíme popisky bez prekrytia — najteplejšia a najchladnejšia stanica majú vždy prednosť,
   // aby sedeli s hodnotami v kartách pod mapou

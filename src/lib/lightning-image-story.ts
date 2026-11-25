@@ -1,3 +1,4 @@
+import { drawHeatOverlay, getHeatMode } from "@/lib/heat";
 import {
   PALETTE,
   drawBaseMap,
@@ -75,6 +76,8 @@ export async function renderLightningStoryImage({
   const mapY = topY + Math.max(0, Math.round((listY - 14 - topY - mapH) / 2));
   const mapBox = { x: M, y: mapY, w: W - M * 2, h: mapH };
   const project = await drawBaseMap(ctx, geo, mapBox, () => PALETTE.land);
+  const heatOn = getHeatMode("lightning");
+  if (heatOn) drawHeatOverlay(ctx, geo, project, strikes.map((s) => ({ lat: s.lat, lon: s.lon, v: 1 })), "lightning", "density");
 
   sortedCells.forEach((cell, idx) => {
     const pts = cell.hull.length >= 3 ? cell.hull : [];

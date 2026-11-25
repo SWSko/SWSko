@@ -1,3 +1,4 @@
+import { useHeatMode } from "@/lib/heat";
 import HeatLayer, { HEAT_SCALES, HeatToggle, type HeatPoint } from "@/components/HeatLayer";
 import { Fragment, useCallback, useEffect, useMemo, useState } from "react";
 import {
@@ -105,7 +106,7 @@ export default function LightningMap() {
   const { lang } = useLanguage();
   const [geo, setGeo] = useState<FeatureCollection | null>(null);
   const [tick, setTick] = useState(0);
-  const [heat, setHeat] = useState(false);
+  const [heat, setHeat] = useHeatMode("lightning");
 
   const resolveOkres = useCallback(
     (lat: number, lon: number): string | null => {

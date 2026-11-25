@@ -1,0 +1,167 @@
+import { useSyncExternalStore } from "react";
+import type { FeatureCollection } from "geojson";
+import { polygonsOf, type Projection } from "@/lib/report-image";
+
+/** Heat mapy: farebné škály, zdieľaný stav prepínača a kreslenie do exportovaného obrázka. */
+
+export type HeatStops = [number, string][];
+export type HeatKind = "temp" | "wind" | "precip" | "reports" | "lightning";
+
+export const HEAT_SCALES: Record<HeatKind, HeatStops> = {
+  temp: [[-15, "#2B4CC9"], [-6, "#4FA3FF"], [0, "#7DE0C3"], [5, "#F5E35A"], [15, "#F7811E"], [30, "#E8141B"], [38, "#7A0A0A"]],
+  wind: [[5, "#1D4ED8"], [20, "#22D3EE"], [40, "#A3E635"], [65, "#FDE047"], [85, "#F97316"], [110, "#B91C1C"]],
+  precip: [[0, "#2E5A1C"], [5, "#22E61E"], [10, "#3FF0F0"], [30, "#1A1AE6"], [50, "#F01EF0"], [75, "#F01414"], [100, "#6E0A0A"]],
+  lightning: [[0.05, "#3A1C71"], [0.3, "#D76D77"], [0.6, "#FFAF7B"], [1, "#FFF3B0"]],
+  reports: [[0.05, "#1E3A8A"], [0.3, "#7C3AED"], [0.6, "#EC4899"], [1, "#FDE68A"]],
+};
+
+function rgb(h: string): [number, number, number] {
+  return [1, 3, 5].map((i) => parseInt(h.slice(i, i + 2), 16)) as [number, number, number];
+}
+
+export function colorAt(stops: HeatStops, v: number): [number, number, number] {
+  if (v <= stops[0]![0]) return rgb(stops[0]![1]);
+  for (let i = 1; i < stops.length; i++) {
+    const [b, cb] = stops[i]!;
+    if (v <= b) {
+      const [a, ca] = stops[i - 1]!;
+      const t = (v - a) / (b - a);
+      const x = rgb(ca), y = rgb(cb);
+      return [0, 1, 2].map((k) => Math.round(x[k]! + (y[k]! - x[k]!) * t)) as [number, number, number];
+    }
+  }
+  return rgb(stops[stops.length - 1]![1]);
+}
+
+/* ---------- zdieľaný stav prepínača (mapa ↔ tlačidlo exportu) ---------- */
+
+const state: Record<HeatKind, boolean> = { temp: false, wind: false, precip: false, reports: false, lightning: false };
+const listeners = new Set<() => void>();
+
+export function setHeatMode(kind: HeatKind, on: boolean) {
+  state[kind] = on;
+  listeners.forEach((l) => l());
+}
+export function getHeatMode(kind: HeatKind) {
+  return state[kind];
+}
+/** Prepínač Body / Plocha zdieľaný medzi mapou a exportom obrázka na tej istej stránke. */
+export function useHeatMode(kind: HeatKind): [boolean, (on: boolean) => void] {
+  const on = useSyncExternalStore(
+    (cb) => {
+      listeners.add(cb);
+      return () => listeners.delete(cb);
+    },
+    () => state[kind],
+    () => false,
+  );
+  return [on, (v: boolean) => setHeatMode(kind, v)];
+}
+
+/* ---------- kreslenie do plátna exportu ---------- */
+
+export type HeatPointLL = { lat: number; lon: number; v: number };
+
+/**
+ * Nakreslí heat mapu cez územie `geo` v projekcii exportu a znova obtiahne hranice okresov.
+ * Volá sa po drawBaseMap a pred popiskami staníc.
+ */
+export function drawHeatOverlay(
+  ctx: CanvasRenderingContext2D,
+  geo: FeatureCollection,
+  project: Projection,
+  points: HeatPointLL[],
+  kind: HeatKind,
+  mode: "field" | "density" = "field",
+) {
+  if (!points.length) return;
+  const stops = HEAT_SCALES[kind];
+
+  let minX = Infinity, minY = Infinity, maxX = -Infinity, maxY = -Infinity;
+  const rings: [number, number][][] = [];
+  for (const f of geo.features) {
+    for (const ring of polygonsOf(f)) {
+      const r = ring.map(([lon, lat]) => project(lon as number, lat as number));
+      for (const [x, y] of r) {
+        minX = Math.min(minX, x); maxX = Math.max(maxX, x);
+        minY = Math.min(minY, y); maxY = Math.max(maxY, y);
+      }
+      rings.push(r);
+    }
+  }
+  const W = Math.ceil(maxX - minX), H = Math.ceil(maxY - minY);
+  if (W <= 0 || H <= 0) return;
+  const pts = points.map((p) => {
+    const [x, y] = project(p.lon, p.lat);
+    return [x - minX, y - minY, p.v] as const;
+  });
+
+  const off = document.createElement("canvas");
+  off.width = W;
+  off.height = H;
+  const o = off.getContext("2d")!;
+  const img = o.createImageData(W, H);
+
+  if (mode === "field") {
+    const step = 4;
+    for (let y = 0; y < H; y += step) {
+      for (let x = 0; x < W; x += step) {
+        let n = 0, d = 0;
+        for (const [qx, qy, v] of pts) {
+          const w = 1 / Math.max(1, (qx - x) ** 2 + (qy - y) ** 2) ** 1.2;
+          n += w * v;
+          d += w;
+        }
+        const [r, g, b] = colorAt(stops, n / d);
+        for (let yy = 0; yy < step && y + yy < H; yy++)
+          for (let xx = 0; xx < step && x + xx < W; xx++) {
+            const i = ((y + yy) * W + x + xx) * 4;
+            img.data[i] = r; img.data[i + 1] = g; img.data[i + 2] = b; img.data[i + 3] = 230;
+          }
+      }
+    }
+    o.putImageData(img, 0, 0);
+  } else {
+    const radius = Math.max(10, W / 30);
+    const acc = document.createElement("canvas");
+    acc.width = W;
+    acc.height = H;
+    const a = acc.getContext("2d")!;
+    const weight = Math.min(0.5, 6 / Math.sqrt(pts.length + 1));
+    for (const [x, y, v] of pts) {
+      const g = a.createRadialGradient(x, y, 0, x, y, radius);
+      g.addColorStop(0, `rgba(0,0,0,${weight * (v || 1)})`);
+      g.addColorStop(1, "rgba(0,0,0,0)");
+      a.fillStyle = g;
+      a.fillRect(x - radius, y - radius, radius * 2, radius * 2);
+    }
+    const dens = a.getImageData(0, 0, W, H);
+    for (let i = 0; i < dens.data.length; i += 4) {
+      const v = dens.data[i + 3]! / 255;
+      if (v < 0.03) continue;
+      const [r, g, b] = colorAt(stops, v);
+      img.data[i] = r; img.data[i + 1] = g; img.data[i + 2] = b;
+      img.data[i + 3] = Math.min(255, 70 + v * 200);
+    }
+    o.putImageData(img, 0, 0);
+  }
+
+  const outline = () => {
+    ctx.beginPath();
+    for (const r of rings) {
+      r.forEach(([x, y], i) => (i ? ctx.lineTo(x, y) : ctx.moveTo(x, y)));
+      ctx.closePath();
+    }
+  };
+  ctx.save();
+  outline();
+  ctx.clip("evenodd");
+  ctx.drawImage(off, minX, minY);
+  ctx.restore();
+  ctx.save();
+  outline();
+  ctx.strokeStyle = "rgba(255,255,255,0.35)";
+  ctx.lineWidth = 1;
+  ctx.stroke();
+  ctx.restore();
+}

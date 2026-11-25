@@ -1,3 +1,4 @@
+import { useHeatMode } from "@/lib/heat";
 import HeatLayer, { HEAT_SCALES, HeatToggle, type HeatPoint } from "@/components/HeatLayer";
 import { useEffect, useMemo, useState } from "react";
 import { Share2 } from "lucide-react";
@@ -147,7 +148,7 @@ export default function ReportsMap({
 }) {
   const t = useT();
   const [humansOnly, setHumansOnly] = useState(false);
-  const [heat, setHeat] = useState(false);
+  const [heat, setHeat] = useHeatMode("reports");
   const autoCount = allReports.filter((r) => r.is_auto).length;
   const lastHour = useMemo(() => {
     const since = Date.now() - 60 * 60 * 1000;

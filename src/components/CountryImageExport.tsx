@@ -75,7 +75,11 @@ export default function CountryImageExport({
       if (kind === "teploty") {
         result = await renderCountryTemperatureImage(country, await loadStations());
       } else if (kind === "vietor") {
-        const gusts: CountryGust[] = (await loadStations())
+        const all = await loadStations();
+        const allGusts: CountryGust[] = all
+          .filter((s) => typeof s.lat === "number" && typeof s.lon === "number" && typeof s.gust === "number")
+          .map((s) => ({ name: s.name, lat: s.lat as number, lon: s.lon as number, gust: s.gust as number }));
+        const gusts: CountryGust[] = all
           .filter(
             (s) =>
               typeof s.lat === "number" &&
@@ -84,7 +88,7 @@ export default function CountryImageExport({
               (s.gust ?? 0) >= WIND_LEVELS.report,
           )
           .map((s) => ({ name: s.name, lat: s.lat as number, lon: s.lon as number, gust: s.gust as number }));
-        result = await renderCountryWindImage(country, gusts);
+        result = await renderCountryWindImage(country, gusts, allGusts);
       } else {
         const reports = await fetchReports({ data: { country } });
         setReportList(reports as Report[]);

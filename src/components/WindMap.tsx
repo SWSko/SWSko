@@ -1,3 +1,4 @@
+import { useHeatMode } from "@/lib/heat";
 import HeatLayer, { HEAT_SCALES, HeatToggle, type HeatPoint } from "@/components/HeatLayer";
 import { useEffect, useMemo, useState } from "react";
 import { MapContainer, GeoJSON, Marker, Popup, useMap, useMapEvent } from "react-leaflet";
@@ -116,7 +117,7 @@ export default function WindMap() {
   });
 
   const gusts: WindGust[] = useMemo(() => data ?? [], [data]);
-  const [heat, setHeat] = useState(false);
+  const [heat, setHeat] = useHeatMode("wind");
   const heatPoints = useMemo<HeatPoint[]>(
     () => gusts.map((g) => ({ lat: g.lat, lon: g.lon, v: toKmh(g.gust) })),
     [gusts],

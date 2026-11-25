@@ -4,33 +4,10 @@ import L from "leaflet";
 import type { FeatureCollection, Position } from "geojson";
 
 export type HeatPoint = { lat: number; lon: number; v: number };
-export type HeatStops = [number, string][];
+import { colorAt, HEAT_SCALES, type HeatStops } from "@/lib/heat";
 
-/** Zastávky farebných škál pre heat mapy (hodnota → farba). */
-export const HEAT_SCALES = {
-  temp: [[-15, "#2B4CC9"], [-6, "#4FA3FF"], [0, "#7DE0C3"], [5, "#F5E35A"], [15, "#F7811E"], [30, "#E8141B"], [38, "#7A0A0A"]] as HeatStops,
-  wind: [[5, "#1D4ED8"], [20, "#22D3EE"], [40, "#A3E635"], [65, "#FDE047"], [85, "#F97316"], [110, "#B91C1C"]] as HeatStops,
-  precip: [[0, "#2E5A1C"], [5, "#22E61E"], [10, "#3FF0F0"], [30, "#1A1AE6"], [50, "#F01EF0"], [75, "#F01414"], [100, "#6E0A0A"]] as HeatStops,
-  lightning: [[0.05, "#3A1C71"], [0.3, "#D76D77"], [0.6, "#FFAF7B"], [1, "#FFF3B0"]] as HeatStops,
-  reports: [[0.05, "#1E3A8A"], [0.3, "#7C3AED"], [0.6, "#EC4899"], [1, "#FDE68A"]] as HeatStops,
-};
-
-function rgb(h: string): [number, number, number] {
-  return [1, 3, 5].map((i) => parseInt(h.slice(i, i + 2), 16)) as [number, number, number];
-}
-function colorAt(stops: HeatStops, v: number): [number, number, number] {
-  if (v <= stops[0]![0]) return rgb(stops[0]![1]);
-  for (let i = 1; i < stops.length; i++) {
-    const [b, cb] = stops[i]!;
-    if (v <= b) {
-      const [a, ca] = stops[i - 1]!;
-      const t = (v - a) / (b - a);
-      const x = rgb(ca), y = rgb(cb);
-      return [0, 1, 2].map((k) => Math.round(x[k]! + (y[k]! - x[k]!) * t)) as [number, number, number];
-    }
-  }
-  return rgb(stops[stops.length - 1]![1]);
-}
+export { HEAT_SCALES };
+export type { HeatStops };
 
 const ZOOM = 9; // pevné priblíženie na prepočet súradníc do pixelov plátna
 

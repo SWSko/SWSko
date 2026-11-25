@@ -1,3 +1,4 @@
+import { useHeatMode } from "@/lib/heat";
 import HeatLayer, { HEAT_SCALES, HeatToggle, type HeatPoint } from "@/components/HeatLayer";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { MapContainer, GeoJSON, Marker, Popup, useMapEvent } from "react-leaflet";
@@ -75,7 +76,7 @@ export default function StationPrecipMap() {
   const [geo, setGeo] = useState<FeatureCollection | null>(null);
   const [hours, setHours] = useState(24);
   const [zoom, setZoom] = useState(7);
-  const [heat, setHeat] = useState(false);
+  const [heat, setHeat] = useHeatMode("precip");
   const [stations, setStations] = useState<MapStation[]>([]);
   const heatPoints = useMemo<HeatPoint[]>(
     () => stations.filter((s) => s.lat != null && s.lon != null).map((s) => ({ lat: s.lat as number, lon: s.lon as number, v: s.mm })),

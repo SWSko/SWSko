@@ -1,3 +1,4 @@
+import { useHeatMode } from "@/lib/heat";
 import HeatLayer, { HEAT_SCALES, HeatToggle, type HeatPoint } from "@/components/HeatLayer";
 import { useEffect, useMemo, useState } from "react";
 import { MapContainer, GeoJSON, Marker, Popup, useMap, useMapEvent } from "react-leaflet";
@@ -89,7 +90,7 @@ export default function CountryWindMap({ country }: { country: Exclude<CountryCo
   const t = useT();
   const [geo, setGeo] = useState<FeatureCollection | null>(null);
   const [zoom, setZoom] = useState(6);
-  const [heat, setHeat] = useState(false);
+  const [heat, setHeat] = useHeatMode("wind");
   const isMobile = useIsMobile();
   const fetchCz = useServerFn(getCzStations);
   const fetchAt = useServerFn(getAtStations);
