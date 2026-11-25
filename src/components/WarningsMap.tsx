@@ -5,7 +5,7 @@ import "leaflet/dist/leaflet.css";
 import type { Feature, FeatureCollection } from "geojson";
 import { DISTRICT_BASE_STYLE } from "@/lib/geo-utils";
 import {
-  fillColor,
+  type StormLevel,
   STORM_INTENSITY,
   type WarningJav,
   type WarningLevel,
@@ -29,13 +29,19 @@ export default function WarningsMap({
   jav,
   districts,
   intensity,
+  colors,
+  labels,
   onToggle,
   className = "aspect-[2/1]",
 }: {
   jav: WarningJav;
   districts: Record<string, WarningLevel>;
   /** Len búrky: intenzita určuje farbu a hrúbku okraja okresu. */
-  intensity?: Record<string, WarningLevel>;
+  intensity?: Record<string, StormLevel>;
+  /** Farby stupňov (index 0 = stupeň 1). */
+  colors: string[];
+  /** Popisy stupňov pre bublinu pri okrese. */
+  labels: string[];
   onToggle?: (okres: string) => void;
   className?: string;
 }) {
@@ -54,8 +60,8 @@ export default function WarningsMap({
 
   // GeoJSON v react-leaflet nepreštýluje existujúce vrstvy, preto kľúč podľa obsahu.
   const styleKey = useMemo(
-    () => JSON.stringify([jav, districts, intensity ?? null]),
-    [jav, districts, intensity],
+    () => JSON.stringify([jav, districts, intensity ?? null, colors, labels]),
+    [jav, districts, intensity, colors, labels],
   );
 
   return (
@@ -83,7 +89,7 @@ export default function WarningsMap({
               const outline = intensity?.[name] ? STORM_INTENSITY[intensity[name]!].outline : null;
               return {
                 ...DISTRICT_BASE_STYLE,
-                fillColor: fillColor(jav, lvl),
+                fillColor: colors[lvl - 1] ?? "#94A3B8",
                 fillOpacity: 0.8,
                 color: outline ?? "#0b1220",
                 weight: outline ? 3 : 1,
@@ -96,8 +102,8 @@ export default function WarningsMap({
               const tip = !lvl
                 ? name
                 : jav === "burky"
-                  ? `${name} · pravdepodobnosť ${lvl}${int ? ` · ${STORM_INTENSITY[int].label.toLowerCase()}` : ""}`
-                  : `${name} · stupeň ${lvl}`;
+                  ? `${name} · pravdepodobnosť ${(labels[lvl - 1] ?? "").toLowerCase()}${int ? ` · ${STORM_INTENSITY[int].label.toLowerCase()}` : ""}`
+                  : `${name} · ${labels[lvl - 1] ?? `stupeň ${lvl}`}`;
               layer.bindTooltip(tip, { sticky: true });
               if (onToggle) layer.on("click", () => onToggle(name));
               // Okresy so zvýrazneným okrajom navrch, aby ich okraj neprekryli susedia.

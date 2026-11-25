@@ -2,16 +2,22 @@ import { createServerFn } from "@tanstack/react-start";
 import { z } from "zod";
 import { requireSupabaseAuth } from "@/integrations/supabase/auth-middleware";
 import { createServerSupabaseClient } from "./supabase-helpers";
-import { EMPTY_DISTRICT_WARNINGS, type DistrictWarnings } from "./district-warnings";
+import { setResponseHeader } from "@tanstack/react-start/server";
+import { EMPTY_DISTRICT_WARNINGS, MAX_LEVELS, type DistrictWarnings } from "./district-warnings";
 
 /** Uložené v site_settings (zapisovať môže len admin podľa RLS), netreba novú tabuľku. */
 export const DISTRICT_WARNINGS_KEY = "district_warnings";
 
-const levelSchema = z.union([z.literal(1), z.literal(2), z.literal(3)]);
+const levelSchema = z.number().int().min(1).max(MAX_LEVELS);
+const stormLevelSchema = z.union([z.literal(1), z.literal(2), z.literal(3)]);
 const layerSchema = z.object({
-  labels: z.tuple([z.string().max(60), z.string().max(60), z.string().max(60)]),
+  labels: z.array(z.string().max(60)).min(1).max(MAX_LEVELS),
+  colors: z
+    .array(z.string().regex(/^#[0-9a-fA-F]{6}$/))
+    .max(MAX_LEVELS)
+    .optional(),
   districts: z.record(z.string().max(80), levelSchema),
-  intensity: z.record(z.string().max(80), levelSchema).optional(),
+  intensity: z.record(z.string().max(80), stormLevelSchema).optional(),
 });
 const javSchema = z.enum(["burky", "dazd", "sneh", "vietor"]);
 
@@ -31,6 +37,8 @@ function parseSetting(value: unknown): DistrictWarnings {
 
 /** Verejné čítanie: len zverejnené a ešte platné upozornenia. */
 export const getDistrictWarnings = createServerFn({ method: "GET" }).handler(async () => {
+  // Nikde neukladať do medzipamäte: zrušenie zverejnenia sa musí prejaviť hneď.
+  setResponseHeader("Cache-Control", "no-store, max-age=0");
   const supabase = createServerSupabaseClient();
   const { data } = await supabase
     .from("site_settings")

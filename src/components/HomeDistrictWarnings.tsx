@@ -6,13 +6,13 @@ import { lazyRetry } from "@/lib/lazy-retry";
 import { getDistrictWarnings } from "@/lib/district-warnings.functions";
 import {
   activeJavs,
-  fillColor,
+  levelColors,
   JAVS,
   levelLabels,
   STORM_DISCLAIMER,
   STORM_INTENSITY,
   type WarningJav,
-  type WarningLevel,
+  type StormLevel,
 } from "@/lib/district-warnings";
 
 const WarningsMap = lazyRetry(() => import("@/components/WarningsMap"));
@@ -38,6 +38,7 @@ export default function HomeDistrictWarnings() {
   const jav = picked && javs.includes(picked) ? picked : javs[0]!;
   const layer = data.layers[jav]!;
   const labels = levelLabels(jav, layer);
+  const colors = levelColors(jav, layer);
   const used = new Set(Object.values(layer.districts));
   const isStorm = jav === "burky";
   const usedIntensity = new Set(Object.values(layer.intensity ?? {}));
@@ -74,7 +75,13 @@ export default function HomeDistrictWarnings() {
           </div>
         ) : null}
 
-        <WarningsMap jav={jav} districts={layer.districts} intensity={layer.intensity} />
+        <WarningsMap
+          jav={jav}
+          districts={layer.districts}
+          intensity={layer.intensity}
+          colors={colors}
+          labels={labels}
+        />
 
         {isStorm ? (
           <p className="mt-3 text-xs font-semibold uppercase tracking-wide text-muted-foreground">
@@ -82,11 +89,12 @@ export default function HomeDistrictWarnings() {
           </p>
         ) : null}
         <ul className="mt-1 flex flex-wrap gap-x-4 gap-y-1 text-sm">
-          {([1, 2, 3] as WarningLevel[])
+          {labels
+            .map((_, i) => i + 1)
             .filter((l) => used.has(l))
             .map((l) => (
               <li key={l} className="flex items-center gap-2">
-                <span aria-hidden="true" className="h-3.5 w-3.5 rounded-sm" style={{ background: fillColor(jav, l) }} />
+                <span aria-hidden="true" className="h-3.5 w-3.5 rounded-sm" style={{ background: colors[l - 1] }} />
                 {isStorm ? labels[l - 1] : `${JAVS[jav].label}: ${labels[l - 1]}`}
               </li>
             ))}
@@ -98,7 +106,7 @@ export default function HomeDistrictWarnings() {
               Intenzita búrok
             </p>
             <ul className="mt-1 space-y-1 text-sm">
-              {([1, 2, 3] as WarningLevel[])
+              {([1, 2, 3] as StormLevel[])
                 .filter((l) => usedIntensity.has(l))
                 .map((l) => (
                   <li key={l} className="flex items-start gap-2">

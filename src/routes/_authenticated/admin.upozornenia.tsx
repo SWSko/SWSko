@@ -1,9 +1,9 @@
 import { useEffect, useState } from "react";
 import { createFileRoute } from "@tanstack/react-router";
-import { useQuery } from "@tanstack/react-query";
+import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { useServerFn } from "@tanstack/react-start";
 import { ClientOnly } from "@tanstack/react-router";
-import { Eraser, Eye, EyeOff, Loader2, Save } from "lucide-react";
+import { Ban, Eraser, Eye, Loader2, Plus, Save, Trash2 } from "lucide-react";
 import { toast } from "sonner";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -14,11 +14,13 @@ import {
   EMPTY_DISTRICT_WARNINGS,
   JAVS,
   JAV_ORDER,
-  fillColor,
+  levelColors,
+  MAX_LEVELS,
   levelLabels,
   STORM_INTENSITY,
   type DistrictWarnings,
   type WarningJav,
+  type StormLevel,
   type WarningLevel,
 } from "@/lib/district-warnings";
 import { getDistrictWarningsAdmin, saveDistrictWarnings } from "@/lib/district-warnings.functions";
@@ -42,7 +44,8 @@ function AdminWarnings() {
   const [w, setW] = useState<DistrictWarnings>(EMPTY_DISTRICT_WARNINGS);
   const [jav, setJav] = useState<WarningJav>("burky");
   const [level, setLevel] = useState<WarningLevel>(1);
-  const [intensity, setIntensity] = useState<WarningLevel>(1);
+  const [intensity, setIntensity] = useState<StormLevel>(1);
+  const qc = useQueryClient();
   const [from, setFrom] = useState("");
   const [to, setTo] = useState("");
   const [saving, setSaving] = useState(false);
@@ -57,8 +60,18 @@ function AdminWarnings() {
 
   const layer = w.layers[jav] ?? { labels: JAVS[jav].defaultLabels, districts: {} };
   const labels = levelLabels(jav, layer);
+  const colors = levelColors(jav, layer);
 
   const setLayer = (next: typeof layer) => setW((p) => ({ ...p, layers: { ...p.layers, [jav]: next } }));
+
+  /** Úprava stupnice (popisy a farby); okresy s odstráneným stupňom sa zrušia. */
+  const setScale = (nextLabels: string[], nextColors: string[]) => {
+    const districts = Object.fromEntries(
+      Object.entries(layer.districts).filter(([, l]) => l <= nextLabels.length),
+    );
+    setLayer({ ...layer, labels: nextLabels, colors: nextColors, districts });
+    if (level > nextLabels.length) setLevel(nextLabels.length);
+  };
 
   const isStorm = jav === "burky";
 
@@ -77,7 +90,8 @@ function AdminWarnings() {
     }
     setLayer({
       ...layer,
-      labels: [...labels] as [string, string, string],
+      labels: [...labels],
+      ...(isStorm ? {} : { colors: [...colors] }),
       districts,
       ...(isStorm ? { intensity: intens } : {}),
     });
@@ -90,7 +104,9 @@ function AdminWarnings() {
         data: { ...w, published, valid_from: fromLocalInput(from), valid_to: fromLocalInput(to) },
       });
       setW(saved);
-      toast.success(published ? "Upozornenia sú zverejnené na úvode." : "Uložené ako nezverejnené.");
+      // Verejná mapa v tomto prehliadači sa obnoví hneď, nie až po 5 minútach.
+      await qc.invalidateQueries({ queryKey: ["district-warnings"] });
+      toast.success(published ? "Upozornenia sú zverejnené na úvode." : "Zverejnenie zrušené, z úvodu zmizli.");
     } catch (e) {
       toast.error(e instanceof Error ? e.message : "Uloženie zlyhalo.");
     } finally {
@@ -144,7 +160,14 @@ function AdminWarnings() {
 
       <div className="grid gap-5 lg:grid-cols-[1fr_320px]">
         <ClientOnly fallback={<div className="aspect-[2/1] rounded-xl border border-border bg-card/40" />}>
-          <WarningsMap jav={jav} districts={layer.districts} intensity={layer.intensity} onToggle={toggle} />
+          <WarningsMap
+            jav={jav}
+            districts={layer.districts}
+            intensity={layer.intensity}
+            colors={colors}
+            labels={labels}
+            onToggle={toggle}
+          />
         </ClientOnly>
 
         <aside className="space-y-4">
@@ -152,40 +175,83 @@ function AdminWarnings() {
             <legend className="mb-1 text-sm font-semibold">
               {isStorm ? "Pravdepodobnosť výskytu" : `Stupeň ${JAVS[jav].unit ? `(${JAVS[jav].unit})` : ""}`}
             </legend>
-            {([1, 2, 3] as WarningLevel[]).map((l) => (
-              <div key={l} className="flex items-center gap-2">
-                <button
-                  type="button"
-                  aria-pressed={level === l}
-                  aria-label={`Kresliť stupňom ${l}`}
-                  onClick={() => setLevel(l)}
-                  className={`h-11 w-11 shrink-0 rounded-lg border-2 text-sm font-bold ${isStorm && l > 1 ? "text-white" : "text-black"} ${level === l ? "border-foreground ring-2 ring-foreground/40" : "border-transparent"}`}
-                  style={{ background: fillColor(jav, l) }}
-                >
-                  {l}
-                </button>
-                {JAVS[jav].fixedLabels ? (
-                  <span className="text-sm">{labels[l - 1]}</span>
-                ) : (
-                  <Input
-                    aria-label={`Popis stupňa ${l}`}
-                    value={labels[l - 1]}
-                    maxLength={60}
-                    onChange={(e) => {
-                      const next = [...labels] as [string, string, string];
-                      next[l - 1] = e.target.value;
-                      setLayer({ ...layer, labels: next });
-                    }}
-                  />
-                )}
-              </div>
-            ))}
+            {labels.map((lab, i) => {
+              const l: WarningLevel = i + 1;
+              return (
+                <div key={l} className="flex items-center gap-2">
+                  <button
+                    type="button"
+                    aria-pressed={level === l}
+                    aria-label={`Kresliť stupňom ${l}: ${lab}`}
+                    onClick={() => setLevel(l)}
+                    className={`h-11 w-11 shrink-0 rounded-lg border-2 text-sm font-bold text-white [text-shadow:0_1px_2px_#000] ${level === l ? "border-foreground ring-2 ring-foreground/40" : "border-transparent"}`}
+                    style={{ background: colors[i] }}
+                  >
+                    {l}
+                  </button>
+                  {JAVS[jav].fixed ? (
+                    <span className="text-sm">{lab}</span>
+                  ) : (
+                    <>
+                      <input
+                        type="color"
+                        aria-label={`Farba stupňa ${l}`}
+                        value={colors[i]}
+                        onChange={(e) => {
+                          const next = [...colors];
+                          next[i] = e.target.value.toUpperCase();
+                          setScale(labels, next);
+                        }}
+                        className="h-11 w-11 shrink-0 cursor-pointer rounded-lg border border-border bg-transparent p-1"
+                      />
+                      <Input
+                        aria-label={`Hodnota stupňa ${l}`}
+                        value={lab}
+                        maxLength={60}
+                        onChange={(e) => {
+                          const next = [...labels];
+                          next[i] = e.target.value;
+                          setScale(next, colors);
+                        }}
+                      />
+                      <button
+                        type="button"
+                        aria-label={`Odstrániť stupeň ${l}`}
+                        disabled={labels.length <= 1}
+                        onClick={() => setScale(labels.filter((_, j) => j !== i), colors.filter((_, j) => j !== i))}
+                        className="inline-flex h-11 w-9 shrink-0 items-center justify-center rounded-lg text-muted-foreground hover:text-destructive disabled:opacity-30"
+                      >
+                        <Trash2 className="h-4 w-4" />
+                      </button>
+                    </>
+                  )}
+                </div>
+              );
+            })}
+            {!JAVS[jav].fixed && labels.length < MAX_LEVELS ? (
+              <Button
+                type="button"
+                variant="ghost"
+                size="sm"
+                className="gap-1"
+                onClick={() =>
+                  setScale([...labels, ""], [...colors, JAVS[jav].defaultColors[labels.length] ?? "#94A3B8"])
+                }
+              >
+                <Plus className="h-4 w-4" /> Pridať stupeň
+              </Button>
+            ) : null}
+            {!JAVS[jav].fixed ? (
+              <p className="text-xs text-muted-foreground">
+                Farbu zmeníte kliknutím na štvorček vedľa čísla, hodnotu ({JAVS[jav].unit}) prepíšte v poli.
+              </p>
+            ) : null}
           </fieldset>
 
           {isStorm ? (
             <fieldset className="space-y-2">
               <legend className="mb-1 text-sm font-semibold">Intenzita búrok (okraj okresu)</legend>
-              {([1, 2, 3] as WarningLevel[]).map((l) => (
+              {([1, 2, 3] as StormLevel[]).map((l) => (
                 <button
                   key={l}
                   type="button"
@@ -241,12 +307,25 @@ function AdminWarnings() {
           <div className="flex flex-col gap-2">
             <Button type="button" className="gap-2" disabled={saving} onClick={() => persist(true)}>
               {saving ? <Loader2 className="h-4 w-4 animate-spin" /> : <Eye className="h-4 w-4" />}
-              Zverejniť na úvode
+              {w.published ? "Uložiť zmeny na úvode" : "Zverejniť na úvode"}
             </Button>
-            <Button type="button" variant="outline" className="gap-2" disabled={saving} onClick={() => persist(false)}>
-              {w.published ? <EyeOff className="h-4 w-4" /> : <Save className="h-4 w-4" />}
-              {w.published ? "Stiahnuť z úvodu" : "Uložiť bez zverejnenia"}
-            </Button>
+            {w.published ? (
+              <Button
+                type="button"
+                variant="destructive"
+                className="h-12 gap-2 text-base"
+                disabled={saving}
+                onClick={() => persist(false)}
+              >
+                <Ban className="h-5 w-5" />
+                Zrušiť zverejnenie
+              </Button>
+            ) : (
+              <Button type="button" variant="outline" className="gap-2" disabled={saving} onClick={() => persist(false)}>
+                <Save className="h-4 w-4" />
+                Uložiť bez zverejnenia
+              </Button>
+            )}
           </div>
         </aside>
       </div>
