@@ -6,6 +6,7 @@ import {
   drawSnowScale,
   normalizeName,
   snowPlace,
+  snowHeatPoints,
   type SnowImagePoint,
 } from "@/lib/snow-image-common";
 import {
@@ -64,7 +65,7 @@ export async function renderSnowStoryImage(points: SnowImagePoint[]): Promise<Re
       ctx,
       geo,
       project,
-      points.map((p) => ({ lat: p.lat, lon: p.lon, v: p.depth })),
+      snowHeatPoints(points),
       "snow",
     );
   }

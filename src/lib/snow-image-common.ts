@@ -150,3 +150,28 @@ export function snowImageFilename(): string {
   const pad = (n: number) => String(n).padStart(2, "0");
   return `sws-sneh-${d.getFullYear()}${pad(d.getMonth() + 1)}${pad(d.getDate())}-${pad(d.getHours())}${pad(d.getMinutes())}.png`;
 }
+
+/**
+ * Body pre plochu snehu: k hláseniam pridá „nulové“ body v mriežke nad Slovenskom
+ * tam, kde v okolí (~minKm) nikto nič nenahlásil — plocha tak neprefarbí prázdne oblasti.
+ */
+export function snowHeatPoints(
+  points: Array<{ lat: number; lon: number; depth: number }>,
+  minKm = 20,
+): Array<{ lat: number; lon: number; v: number }> {
+  const real = points
+    .filter((p) => Number.isFinite(p.lat) && Number.isFinite(p.lon))
+    .map((p) => ({ lat: p.lat, lon: p.lon, v: p.depth }));
+  const out = [...real];
+  for (let lat = 47.7; lat <= 49.65; lat += 0.15) {
+    for (let lon = 16.8; lon <= 22.6; lon += 0.2) {
+      const near = real.some((p) => {
+        const dy = (p.lat - lat) * 111;
+        const dx = (p.lon - lon) * 111 * Math.cos((lat * Math.PI) / 180);
+        return dx * dx + dy * dy < minKm * minKm;
+      });
+      if (!near) out.push({ lat, lon, v: 0 });
+    }
+  }
+  return out;
+}

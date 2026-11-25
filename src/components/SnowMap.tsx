@@ -7,6 +7,7 @@ import { DISTRICT_BASE_STYLE } from "@/lib/geo-utils";
 import HeatLayer, { HEAT_SCALES, HeatToggle, type HeatPoint } from "@/components/HeatLayer";
 import { useHeatMode } from "@/lib/heat";
 import { snowColor } from "@/lib/snow";
+import { snowHeatPoints } from "@/lib/snow-image-common";
 
 export type SnowPoint = {
   id: string;
@@ -47,7 +48,7 @@ export default function SnowMap({ points }: { points: SnowPoint[] }) {
   }, []);
 
   const heatPoints = useMemo<HeatPoint[]>(
-    () => points.map((p) => ({ lat: p.lat, lon: p.lon, v: p.depth })),
+    () => snowHeatPoints(points),
     [points],
   );
 
