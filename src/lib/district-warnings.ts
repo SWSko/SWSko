@@ -25,15 +25,45 @@ export const LEVEL_COLORS: Record<WarningLevel, string> = {
 };
 
 /**
- * Stupnica búrok: DOČASNÁ, kým nepríde náhľad búrkových máp SWS.
- * Pri úprave stačí zmeniť fixedLabels (a prípadne LEVEL_COLORS).
+ * Búrky podľa búrkových máp SWS majú dve zložky:
+ * výplň okresu = pravdepodobnosť výskytu, okraj okresu = intenzita búrok.
  */
+export const STORM_PROB_COLORS: Record<WarningLevel, string> = {
+  1: "#4FD1E8",
+  2: "#2B35C9",
+  3: "#6B1785",
+};
+
+export const STORM_INTENSITY: Record<
+  WarningLevel,
+  { label: string; outline: string | null; desc: string }
+> = {
+  1: {
+    label: "Nevýrazné",
+    outline: null,
+    desc: "prechodne silnejšie zrážky, mierne zosilnenie vetra a krúpy do 2 cm",
+  },
+  2: {
+    label: "Silné",
+    outline: "#F7811E",
+    desc: "intenzívnejšie zrážky, výraznejšie zosilnenie vetra a krúpy do 2 cm až 5 cm",
+  },
+  3: {
+    label: "Intenzívne",
+    outline: "#E8141B",
+    desc: "výdatné zrážky, výrazné nárazy vetra a krúpy s priemerom aj viac ako 5 cm",
+  },
+};
+
+export const STORM_DISCLAIMER =
+  "Predpovedaná mapa vydaná združením Severe Weather Slovakia. Toto nie je oficiálne varovanie. Oficiálne výstrahy nájdete na webovej stránke SHMÚ.";
+
 export const JAVS: Record<WarningJav, JavConfig> = {
   burky: {
     label: "Búrky",
     unit: "",
-    fixedLabels: ["Búrky", "Silné búrky", "Extrémne búrky"],
-    defaultLabels: ["Búrky", "Silné búrky", "Extrémne búrky"],
+    fixedLabels: ["Nízka", "Stredná", "Vysoká"],
+    defaultLabels: ["Nízka", "Stredná", "Vysoká"],
   },
   dazd: { label: "Dážď", unit: "mm", defaultLabels: ["20–30 mm", "30–50 mm", "nad 50 mm"] },
   sneh: { label: "Sneh", unit: "cm", defaultLabels: ["5–10 cm", "10–20 cm", "nad 20 cm"] },
@@ -45,9 +75,16 @@ export const JAV_ORDER: WarningJav[] = ["burky", "dazd", "sneh", "vietor"];
 export type WarningLayer = {
   /** Popis stupňov 1–3 (napr. „20–30 mm"). */
   labels: [string, string, string];
-  /** Okres (názov z sk-districts.geojson) → stupeň. */
+  /** Okres (názov z sk-districts.geojson) → stupeň (pri búrkach pravdepodobnosť). */
   districts: Record<string, WarningLevel>;
+  /** Len búrky: okres → intenzita (1 nevýrazné, 2 silné, 3 intenzívne). */
+  intensity?: Record<string, WarningLevel>;
 };
+
+/** Farba výplne okresu pre jav a stupeň. */
+export function fillColor(jav: WarningJav, level: WarningLevel): string {
+  return jav === "burky" ? STORM_PROB_COLORS[level] : LEVEL_COLORS[level];
+}
 
 export type DistrictWarnings = {
   published: boolean;

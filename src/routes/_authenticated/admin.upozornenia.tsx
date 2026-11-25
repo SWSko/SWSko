@@ -14,8 +14,9 @@ import {
   EMPTY_DISTRICT_WARNINGS,
   JAVS,
   JAV_ORDER,
-  LEVEL_COLORS,
+  fillColor,
   levelLabels,
+  STORM_INTENSITY,
   type DistrictWarnings,
   type WarningJav,
   type WarningLevel,
@@ -41,6 +42,7 @@ function AdminWarnings() {
   const [w, setW] = useState<DistrictWarnings>(EMPTY_DISTRICT_WARNINGS);
   const [jav, setJav] = useState<WarningJav>("burky");
   const [level, setLevel] = useState<WarningLevel>(1);
+  const [intensity, setIntensity] = useState<WarningLevel>(1);
   const [from, setFrom] = useState("");
   const [to, setTo] = useState("");
   const [saving, setSaving] = useState(false);
@@ -58,12 +60,27 @@ function AdminWarnings() {
 
   const setLayer = (next: typeof layer) => setW((p) => ({ ...p, layers: { ...p.layers, [jav]: next } }));
 
-  // Klik na okres: nastaví zvolený stupeň; opätovný klik tým istým stupňom ho zruší.
+  const isStorm = jav === "burky";
+
+  // Klik na okres nastaví zvolený stupeň (pri búrkach aj intenzitu);
+  // opätovný klik s rovnakým nastavením okres zruší.
   const toggle = (okres: string) => {
     const districts = { ...layer.districts };
-    if (districts[okres] === level) delete districts[okres];
-    else districts[okres] = level;
-    setLayer({ ...layer, labels: [...labels] as [string, string, string], districts });
+    const intens = { ...(layer.intensity ?? {}) };
+    const same = districts[okres] === level && (!isStorm || (intens[okres] ?? 1) === intensity);
+    if (same) {
+      delete districts[okres];
+      delete intens[okres];
+    } else {
+      districts[okres] = level;
+      if (isStorm) intens[okres] = intensity;
+    }
+    setLayer({
+      ...layer,
+      labels: [...labels] as [string, string, string],
+      districts,
+      ...(isStorm ? { intensity: intens } : {}),
+    });
   };
 
   const persist = async (published: boolean) => {
@@ -127,13 +144,13 @@ function AdminWarnings() {
 
       <div className="grid gap-5 lg:grid-cols-[1fr_320px]">
         <ClientOnly fallback={<div className="aspect-[2/1] rounded-xl border border-border bg-card/40" />}>
-          <WarningsMap districts={layer.districts} onToggle={toggle} />
+          <WarningsMap jav={jav} districts={layer.districts} intensity={layer.intensity} onToggle={toggle} />
         </ClientOnly>
 
         <aside className="space-y-4">
           <fieldset className="space-y-2">
             <legend className="mb-1 text-sm font-semibold">
-              Stupeň {JAVS[jav].unit ? `(${JAVS[jav].unit})` : ""}
+              {isStorm ? "Pravdepodobnosť výskytu" : `Stupeň ${JAVS[jav].unit ? `(${JAVS[jav].unit})` : ""}`}
             </legend>
             {([1, 2, 3] as WarningLevel[]).map((l) => (
               <div key={l} className="flex items-center gap-2">
@@ -142,8 +159,8 @@ function AdminWarnings() {
                   aria-pressed={level === l}
                   aria-label={`Kresliť stupňom ${l}`}
                   onClick={() => setLevel(l)}
-                  className={`h-11 w-11 shrink-0 rounded-lg border-2 text-sm font-bold text-black ${level === l ? "border-foreground" : "border-transparent"}`}
-                  style={{ background: LEVEL_COLORS[l] }}
+                  className={`h-11 w-11 shrink-0 rounded-lg border-2 text-sm font-bold ${isStorm && l > 1 ? "text-white" : "text-black"} ${level === l ? "border-foreground ring-2 ring-foreground/40" : "border-transparent"}`}
+                  style={{ background: fillColor(jav, l) }}
                 >
                   {l}
                 </button>
@@ -165,12 +182,37 @@ function AdminWarnings() {
             ))}
           </fieldset>
 
+          {isStorm ? (
+            <fieldset className="space-y-2">
+              <legend className="mb-1 text-sm font-semibold">Intenzita búrok (okraj okresu)</legend>
+              {([1, 2, 3] as WarningLevel[]).map((l) => (
+                <button
+                  key={l}
+                  type="button"
+                  aria-pressed={intensity === l}
+                  onClick={() => setIntensity(l)}
+                  className={`flex min-h-11 w-full items-center gap-3 rounded-lg border px-3 text-left text-sm ${intensity === l ? "border-foreground bg-accent/50" : "border-border"}`}
+                >
+                  <span
+                    aria-hidden="true"
+                    className="h-6 w-6 shrink-0 rounded-md bg-muted"
+                    style={{ border: `3px solid ${STORM_INTENSITY[l].outline ?? "transparent"}` }}
+                  />
+                  <span>
+                    <strong>{STORM_INTENSITY[l].label}</strong>
+                    <span className="block text-xs text-muted-foreground">{STORM_INTENSITY[l].desc}</span>
+                  </span>
+                </button>
+              ))}
+            </fieldset>
+          ) : null}
+
           <Button
             type="button"
             variant="outline"
             className="w-full gap-2"
             disabled={!count}
-            onClick={() => setLayer({ ...layer, districts: {} })}
+            onClick={() => setLayer({ ...layer, districts: {}, ...(isStorm ? { intensity: {} } : {}) })}
           >
             <Eraser className="h-4 w-4" /> Vymazať {JAVS[jav].label.toLowerCase()} ({count})
           </Button>

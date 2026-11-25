@@ -4,7 +4,12 @@ import L from "leaflet";
 import "leaflet/dist/leaflet.css";
 import type { Feature, FeatureCollection } from "geojson";
 import { DISTRICT_BASE_STYLE } from "@/lib/geo-utils";
-import { LEVEL_COLORS, type WarningLevel } from "@/lib/district-warnings";
+import {
+  fillColor,
+  STORM_INTENSITY,
+  type WarningJav,
+  type WarningLevel,
+} from "@/lib/district-warnings";
 
 function FitToBounds({ data }: { data: FeatureCollection }) {
   const map = useMap();
@@ -21,11 +26,16 @@ const nameOf = (f?: Feature) => String((f?.properties as { name?: string } | nul
  * S `onToggle` slúži v administrácii: klik na okres ho označí / odznačí.
  */
 export default function WarningsMap({
+  jav,
   districts,
+  intensity,
   onToggle,
   className = "aspect-[2/1]",
 }: {
+  jav: WarningJav;
   districts: Record<string, WarningLevel>;
+  /** Len búrky: intenzita určuje farbu a hrúbku okraja okresu. */
+  intensity?: Record<string, WarningLevel>;
   onToggle?: (okres: string) => void;
   className?: string;
 }) {
@@ -43,7 +53,10 @@ export default function WarningsMap({
   }, []);
 
   // GeoJSON v react-leaflet nepreštýluje existujúce vrstvy, preto kľúč podľa obsahu.
-  const styleKey = useMemo(() => JSON.stringify(districts), [districts]);
+  const styleKey = useMemo(
+    () => JSON.stringify([jav, districts, intensity ?? null]),
+    [jav, districts, intensity],
+  );
 
   return (
     <div className={`relative w-full overflow-hidden rounded-xl border border-border bg-map-surface ${className}`}>
@@ -64,16 +77,31 @@ export default function WarningsMap({
             key={styleKey}
             data={geo}
             style={(f) => {
-              const lvl = districts[nameOf(f)];
-              return lvl
-                ? { ...DISTRICT_BASE_STYLE, fillColor: LEVEL_COLORS[lvl], fillOpacity: 0.75, color: "#ffffff", weight: 1 }
-                : DISTRICT_BASE_STYLE;
+              const name = nameOf(f);
+              const lvl = districts[name];
+              if (!lvl) return DISTRICT_BASE_STYLE;
+              const outline = intensity?.[name] ? STORM_INTENSITY[intensity[name]!].outline : null;
+              return {
+                ...DISTRICT_BASE_STYLE,
+                fillColor: fillColor(jav, lvl),
+                fillOpacity: 0.8,
+                color: outline ?? "#0b1220",
+                weight: outline ? 3 : 1,
+              };
             }}
             onEachFeature={(f, layer) => {
               const name = nameOf(f);
               const lvl = districts[name];
-              layer.bindTooltip(lvl ? `${name} · stupeň ${lvl}` : name, { sticky: true });
+              const int = intensity?.[name];
+              const tip = !lvl
+                ? name
+                : jav === "burky"
+                  ? `${name} · pravdepodobnosť ${lvl}${int ? ` · ${STORM_INTENSITY[int].label.toLowerCase()}` : ""}`
+                  : `${name} · stupeň ${lvl}`;
+              layer.bindTooltip(tip, { sticky: true });
               if (onToggle) layer.on("click", () => onToggle(name));
+              // Okresy so zvýrazneným okrajom navrch, aby ich okraj neprekryli susedia.
+              if (int && int > 1) layer.on("add", () => (layer as L.Path).bringToFront());
             }}
           />
         </MapContainer>

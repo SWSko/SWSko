@@ -11,6 +11,7 @@ const levelSchema = z.union([z.literal(1), z.literal(2), z.literal(3)]);
 const layerSchema = z.object({
   labels: z.tuple([z.string().max(60), z.string().max(60), z.string().max(60)]),
   districts: z.record(z.string().max(80), levelSchema),
+  intensity: z.record(z.string().max(80), levelSchema).optional(),
 });
 const javSchema = z.enum(["burky", "dazd", "sneh", "vietor"]);
 

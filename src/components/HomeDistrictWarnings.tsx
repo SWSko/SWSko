@@ -4,7 +4,16 @@ import { useServerFn } from "@tanstack/react-start";
 import { TriangleAlert } from "lucide-react";
 import { lazyRetry } from "@/lib/lazy-retry";
 import { getDistrictWarnings } from "@/lib/district-warnings.functions";
-import { activeJavs, JAVS, LEVEL_COLORS, levelLabels, type WarningJav, type WarningLevel } from "@/lib/district-warnings";
+import {
+  activeJavs,
+  fillColor,
+  JAVS,
+  levelLabels,
+  STORM_DISCLAIMER,
+  STORM_INTENSITY,
+  type WarningJav,
+  type WarningLevel,
+} from "@/lib/district-warnings";
 
 const WarningsMap = lazyRetry(() => import("@/components/WarningsMap"));
 
@@ -30,6 +39,8 @@ export default function HomeDistrictWarnings() {
   const layer = data.layers[jav]!;
   const labels = levelLabels(jav, layer);
   const used = new Set(Object.values(layer.districts));
+  const isStorm = jav === "burky";
+  const usedIntensity = new Set(Object.values(layer.intensity ?? {}));
 
   return (
     <section aria-labelledby="sws-warnings" className="mx-auto w-full max-w-7xl px-4 pt-5 sm:px-6">
@@ -63,19 +74,53 @@ export default function HomeDistrictWarnings() {
           </div>
         ) : null}
 
-        <WarningsMap districts={layer.districts} />
+        <WarningsMap jav={jav} districts={layer.districts} intensity={layer.intensity} />
 
-        <ul className="mt-3 flex flex-wrap gap-x-4 gap-y-1 text-sm">
+        {isStorm ? (
+          <p className="mt-3 text-xs font-semibold uppercase tracking-wide text-muted-foreground">
+            Pravdepodobnosť výskytu
+          </p>
+        ) : null}
+        <ul className="mt-1 flex flex-wrap gap-x-4 gap-y-1 text-sm">
           {([1, 2, 3] as WarningLevel[])
             .filter((l) => used.has(l))
             .map((l) => (
               <li key={l} className="flex items-center gap-2">
-                <span aria-hidden="true" className="h-3.5 w-3.5 rounded-sm" style={{ background: LEVEL_COLORS[l] }} />
-                {JAVS[jav].label}: {labels[l - 1]}
+                <span aria-hidden="true" className="h-3.5 w-3.5 rounded-sm" style={{ background: fillColor(jav, l) }} />
+                {isStorm ? labels[l - 1] : `${JAVS[jav].label}: ${labels[l - 1]}`}
               </li>
             ))}
         </ul>
+
+        {isStorm && usedIntensity.size ? (
+          <>
+            <p className="mt-3 text-xs font-semibold uppercase tracking-wide text-muted-foreground">
+              Intenzita búrok
+            </p>
+            <ul className="mt-1 space-y-1 text-sm">
+              {([1, 2, 3] as WarningLevel[])
+                .filter((l) => usedIntensity.has(l))
+                .map((l) => (
+                  <li key={l} className="flex items-start gap-2">
+                    <span
+                      aria-hidden="true"
+                      className="mt-0.5 h-4 w-4 shrink-0 rounded-sm bg-muted"
+                      style={{ border: `3px solid ${STORM_INTENSITY[l].outline ?? "transparent"}` }}
+                    />
+                    <span>
+                      <strong style={{ color: STORM_INTENSITY[l].outline ?? undefined }}>
+                        {STORM_INTENSITY[l].label} búrky
+                      </strong>{" "}
+                      – {STORM_INTENSITY[l].desc}
+                    </span>
+                  </li>
+                ))}
+            </ul>
+          </>
+        ) : null}
+
         {data.note ? <p className="mt-2 text-sm text-muted-foreground">{data.note}</p> : null}
+        <p className="mt-3 text-xs text-muted-foreground">{STORM_DISCLAIMER}</p>
       </div>
     </section>
   );
