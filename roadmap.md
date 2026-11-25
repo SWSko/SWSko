@@ -1,5 +1,9 @@
 # Úlohy
 
+## Platnosť snehových hlásení
+- [x] Oddeliť sneh od 45-minútového čistenia a mazať až po 24 hodinách; opravená existujúca úloha bez zmeny frekvencie
+- [x] 10 testov, 6 hraničných prípadov priamo v databáze, reálne hlásenie staršie ako 45 minút zachované; živá mapa s 12 zobrazenými hláseniami a automatické zmiznutie po posune času o 24 hodín; bez chýb, build OK
+
 ## Nezobrazené nové blesky
 - [x] Porovnať živý zdroj s mapou a uloženými výbojmi; identifikovať ignorované korekcie súradníc
 - [x] Použiť spoločné spracovanie opravených súradníc na všetkých mapách a v pravidelnom zbere

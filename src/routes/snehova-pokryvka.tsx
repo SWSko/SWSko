@@ -1,4 +1,4 @@
-import { Suspense, useMemo, useState } from "react";
+import { Suspense, useEffect, useMemo, useState } from "react";
 import { createFileRoute, ClientOnly } from "@tanstack/react-router";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { useServerFn } from "@tanstack/react-start";
@@ -9,7 +9,7 @@ import { useIsStaff } from "@/hooks/useIsStaff";
 import { Button } from "@/components/ui/button";
 import { refreshReports } from "@/lib/reports-refresh";
 import { toast } from "sonner";
-import { parseSnowText, SNOW_STOPS, SNOW_WINDOW_HOURS, snowColor } from "@/lib/snow";
+import { isSnowReportActive, parseSnowText, SNOW_STOPS, SNOW_WINDOW_HOURS, snowColor } from "@/lib/snow";
 import type { SnowPoint } from "@/components/SnowMap";
 import SnowForm from "@/components/SnowForm";
 import SnowImageExport from "@/components/SnowImageExport";
@@ -79,16 +79,27 @@ function SnowPage() {
     refetchInterval: 5 * 60_000,
   });
 
+  const [now, setNow] = useState(() => Date.now());
+  useEffect(() => {
+    const nextExpiry = Math.min(...data
+      .map((r) => Date.parse(r.created_at) + SNOW_WINDOW_HOURS * 3_600_000)
+      .filter((expiry) => Number.isFinite(expiry) && expiry > now));
+    if (!Number.isFinite(nextExpiry)) return;
+    const timer = window.setTimeout(() => setNow(Date.now()), Math.max(1, nextExpiry - Date.now()));
+    return () => window.clearTimeout(timer);
+  }, [data, now]);
+
   const points = useMemo<SnowPoint[]>(
     () =>
       data
+        .filter((r) => isSnowReportActive(r.created_at, now))
         .map((r) => {
           const { depth, note } = parseSnowText(r.text_hlasenia);
           if (depth == null || r.lat == null || r.lon == null) return null;
           return { id: r.id, lat: Number(r.lat), lon: Number(r.lon), depth, lokalita: r.lokalita, okres: r.okres, created_at: r.created_at, note };
         })
         .filter((p): p is SnowPoint => !!p),
-    [data],
+    [data, now],
   );
 
   const top = [...points].sort((a, b) => b.depth - a.depth).slice(0, 5);

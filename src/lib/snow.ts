@@ -9,6 +9,12 @@ export const SNOW_JAV = "Snehová pokrývka";
 /** Ako dlho sa hlásenie počíta do mapy (pokrývka sa mení pomaly). */
 export const SNOW_WINDOW_HOURS = 24;
 
+/** Platnosť je odvodená od nahlásenia, nie od posledného obnovenia mapy. */
+export function isSnowReportActive(createdAt: string, now = Date.now()): boolean {
+  const expiresAt = new Date(createdAt).getTime() + SNOW_WINDOW_HOURS * 3_600_000;
+  return Number.isFinite(expiresAt) && now < expiresAt;
+}
+
 const PREFIX = /^Výška snehu: (\d{1,3}) cm\.\s*/;
 
 export function formatSnowText(depthCm: number, note: string): string {
