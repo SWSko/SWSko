@@ -1,6 +1,7 @@
 import { Suspense, useMemo } from "react";
 import { useServerFn } from "@tanstack/react-start";
-import { useSuspenseQuery } from "@tanstack/react-query";
+import { useQuery } from "@tanstack/react-query";
+import SectionBoundary from "@/components/SectionBoundary";
 import { Link, ClientOnly } from "@tanstack/react-router";
 import { ArrowUp, ArrowDown, Loader2 } from "lucide-react";
 import { lazyRetry } from "@/lib/lazy-retry";
@@ -22,7 +23,7 @@ function hhmm(iso: string): string {
 export default function HomeTemperatureMap() {
   const t = useT();
   const fetchObs = useServerFn(getSkObservations);
-  const { data } = useSuspenseQuery({
+  const { data, isPending } = useQuery({
     queryKey: ["sk-observations"],
     queryFn: () => fetchObs(),
     refetchInterval: 10 * 60_000,
@@ -41,6 +42,14 @@ export default function HomeTemperatureMap() {
   const min = sorted[sorted.length - 1];
 
   const sourceNote = max?.source === "SHMÚ" ? t("home.source.shmu") : t("home.source.metar");
+
+  if (isPending && !data) {
+    return (
+      <section className="mx-auto flex w-full max-w-7xl justify-center px-4 py-10 sm:px-6">
+        <Loader2 className="h-8 w-8 animate-spin text-primary" />
+      </section>
+    );
+  }
 
   if (!max || !min) {
     return (
@@ -107,6 +116,13 @@ export default function HomeTemperatureMap() {
             </div>
           }
         >
+          <SectionBoundary
+            fallback={
+              <div className="flex h-full w-full items-center justify-center rounded-xl border border-border bg-card/40 p-4 text-sm text-muted-foreground">
+                {t("home.tempsDataError")}
+              </div>
+            }
+          >
           <Suspense
             fallback={
               <div className="flex h-full w-full items-center justify-center rounded-xl border border-border bg-card/40">
@@ -116,6 +132,7 @@ export default function HomeTemperatureMap() {
           >
             <TemperatureMap readings={readings} className="sm:rounded-xl" />
           </Suspense>
+          </SectionBoundary>
         </ClientOnly>
       </div>
       <p className="mx-auto mt-2 w-full max-w-7xl px-4 text-[11px] text-muted-foreground sm:px-6">

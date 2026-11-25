@@ -1,3 +1,4 @@
+import SectionBoundary from "@/components/SectionBoundary";
 import type { CountryCode } from "@/lib/countries";
 import { Suspense, useEffect } from "react";
 import { ClientOnly, Link } from "@tanstack/react-router";
@@ -50,7 +51,7 @@ export default function HomePage({ fixedCountry }: { fixedCountry?: CountryCode 
 
   return (
     <>
-      <LiveStrip />
+      <SectionBoundary><LiveStrip /></SectionBoundary>
       <section className="relative overflow-hidden bg-gradient-hero">
         <div className="mx-auto flex w-full max-w-7xl flex-col items-center gap-2 px-4 py-5 text-center sm:px-6 sm:py-6">
           <span className="inline-flex items-center gap-1.5 rounded-full border border-border/60 bg-card/60 px-2.5 py-0.5 text-[11px] font-medium text-muted-foreground backdrop-blur">
@@ -85,11 +86,11 @@ export default function HomePage({ fixedCountry }: { fixedCountry?: CountryCode 
       {country !== "SK" ? (
         <ClientOnly fallback={<SectionSkeleton tall />}>
           <Suspense fallback={<SectionSkeleton tall />}>
-            <CountryHome country={country} />
+            <SectionBoundary><CountryHome country={country} /></SectionBoundary>
           </Suspense>
         </ClientOnly>
       ) : (
-        <SkHome />
+        <SectionBoundary><SkHome /></SectionBoundary>
       )}
     </>
   );
@@ -99,34 +100,34 @@ function SkHome() {
   return (
     <>
       <ClientOnly fallback={null}>
-        <HomeDistrictWarnings />
+        <SectionBoundary><HomeDistrictWarnings /></SectionBoundary>
       </ClientOnly>
-      <FlashNews />
+      <SectionBoundary><FlashNews /></SectionBoundary>
       <ClientOnly fallback={null}>
-        <StormForecastBanner />
+        <SectionBoundary><StormForecastBanner /></SectionBoundary>
       </ClientOnly>
-      <StaleDataNotice />
-      <HereNow />
-      <HomeMyWeather />
+      <SectionBoundary><StaleDataNotice /></SectionBoundary>
+      <SectionBoundary><HereNow /></SectionBoundary>
+      <SectionBoundary><HomeMyWeather /></SectionBoundary>
       <ClientOnly fallback={<SectionSkeleton tall />}>
-        <HomeTemperatureMap />
+        <SectionBoundary><HomeTemperatureMap /></SectionBoundary>
       </ClientOnly>
       <ClientOnly fallback={null}>
-        <HomeDayRecords />
+        <SectionBoundary><HomeDayRecords /></SectionBoundary>
       </ClientOnly>
       <ClientOnly fallback={<SectionSkeleton tall />}>
         <Suspense fallback={<SectionSkeleton tall />}>
-          <HomeReportsMap />
+          <SectionBoundary><HomeReportsMap /></SectionBoundary>
         </Suspense>
       </ClientOnly>
       <ClientOnly fallback={<SectionSkeleton />}>
         <Suspense fallback={<SectionSkeleton />}>
-          <HomeFavoriteStations />
+          <SectionBoundary><HomeFavoriteStations /></SectionBoundary>
         </Suspense>
       </ClientOnly>
       <ClientOnly fallback={<SectionSkeleton />}>
         <Suspense fallback={<SectionSkeleton />}>
-          <HomeSkyToday />
+          <SectionBoundary><HomeSkyToday /></SectionBoundary>
         </Suspense>
       </ClientOnly>
     </>
