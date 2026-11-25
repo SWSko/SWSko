@@ -98,7 +98,7 @@ function SnowPage() {
     () =>
       data
         .filter((r) => isSnowReportActive(r.created_at, now))
-        .map((r) => {
+        .map((r): SnowPoint | null => {
           const { depth, note } = parseSnowText(r.text_hlasenia);
           if (depth == null || r.lat == null || r.lon == null) return null;
           return { id: r.id, lat: Number(r.lat), lon: Number(r.lon), depth, lokalita: r.lokalita, okres: r.okres, created_at: r.created_at, note, photo: r.obrazok_url };

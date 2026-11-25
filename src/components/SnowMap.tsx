@@ -18,8 +18,8 @@ export type SnowPoint = {
   okres: string | null;
   created_at: string;
   note: string;
-  photo?: string | null;
-  elevation?: number | null;
+  photo?: string | null | undefined;
+  elevation?: number | null | undefined;
 };
 
 function FitToBounds({ data }: { data: FeatureCollection }) {
