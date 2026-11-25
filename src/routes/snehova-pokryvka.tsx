@@ -17,7 +17,15 @@ import SnowForm from "@/components/SnowForm";
 import SnowImageExport from "@/components/SnowImageExport";
 import ShareButtons from "@/components/ShareButtons";
 import { usePageView } from "@/components/ViewCounter";
+import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle } from "@/components/ui/dialog";
+
+const BANDS = [
+  { label: "do 300 m", min: -Infinity, max: 300 },
+  { label: "300–600 m", min: 300, max: 600 },
+  { label: "600–900 m", min: 600, max: 900 },
+  { label: "nad 900 m", min: 900, max: Infinity },
+] as const;
 
 const SnowMap = lazyRetry(() => import("@/components/SnowMap"));
 
@@ -136,6 +144,20 @@ function SnowPage() {
       .map(([okres, d]) => ({ okres, max: Math.max(...d), avg: Math.round(d.reduce((a, b) => a + b, 0) / d.length), n: d.length }))
       .sort((a, b) => b.max - a.max);
   }, [points]);
+  const matrix = useMemo(() => {
+    const m = new Map<string, SnowPoint[]>();
+    for (const p of points) if (p.okres) m.set(p.okres, [...(m.get(p.okres) ?? []), p]);
+    return [...m.entries()].map(([okres, ps]) => ({
+      okres,
+      max: Math.max(...ps.map((p) => p.depth)),
+      cells: BANDS.map((b) => {
+        const d = ps.filter((p) => p.elevation != null && p.elevation >= b.min && p.elevation < b.max).map((p) => p.depth);
+        return d.length ? { max: Math.max(...d), n: d.length } : null;
+      }),
+    })).sort((a, b) => b.max - a.max);
+  }, [points]);
+  const unknownElev = points.filter((p) => p.elevation == null).length;
+  const photoPoints = listPoints.filter((p) => p.photo);
 
   return (
     <div className="mx-auto w-full max-w-5xl px-4 py-10 sm:px-6">
@@ -218,11 +240,46 @@ function SnowPage() {
           <Input value={filter} onChange={(e) => setFilter(e.target.value)} placeholder="Hľadať obec alebo okres" aria-label="Hľadať obec alebo okres" className="pl-9" />
         </div>
         {q && !listPoints.length ? <p className="mt-3 text-sm text-muted-foreground">Pre „{filter}“ nie je žiadne hlásenie.</p> : null}
-        <div className="mt-4 grid gap-6 md:grid-cols-2">
-          <section>
-            <h2 className="mb-2 text-lg font-semibold">Najnovšie hlásenia</h2>
+        <Tabs defaultValue="okresy" className="mt-4">
+          <TabsList className="grid w-full grid-cols-3">
+            <TabsTrigger value="okresy">Okresy a výška</TabsTrigger>
+            <TabsTrigger value="hlasenia">Hlásenia ({listPoints.length})</TabsTrigger>
+            <TabsTrigger value="foto">Fotky ({photoPoints.length})</TabsTrigger>
+          </TabsList>
+          <TabsContent value="okresy">
+            <div className="overflow-x-auto rounded-xl border border-border bg-card/40">
+              <table className="w-full min-w-[560px] text-sm">
+                <thead>
+                  <tr className="text-left text-xs text-muted-foreground">
+                    <th className="px-3 py-2">Okres</th>
+                    {BANDS.map((b) => <th key={b.label} className="px-2 py-2 text-center">{b.label}</th>)}
+                    <th className="px-3 py-2 text-center">Max</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  {matrix.filter((o) => !q || matches(o.okres)).map((o) => (
+                    <tr key={o.okres} className="border-t border-border">
+                      <td className="px-3 py-2 font-medium">{o.okres}</td>
+                      {o.cells.map((c, i) => (
+                        <td key={i} className="px-1 py-1 text-center">
+                          {c ? (
+                            <span title={`${c.n} ${c.n === 1 ? "hlásenie" : "hlásení"}`} className="inline-block min-w-12 rounded-md px-2 py-1 font-semibold text-white" style={{ background: snowColor(c.max) }}>
+                              {c.max} cm<span className="block text-[10px] font-normal opacity-80">{c.n}×</span>
+                            </span>
+                          ) : <span className="text-muted-foreground">–</span>}
+                        </td>
+                      ))}
+                      <td className="px-3 py-2 text-center font-bold">{o.max} cm</td>
+                    </tr>
+                  ))}
+                </tbody>
+              </table>
+            </div>
+            {unknownElev > 0 ? <p className="mt-2 text-xs text-muted-foreground">{unknownElev} hlásení zatiaľ bez nadmorskej výšky ráta len do stĺpca Max.</p> : null}
+          </TabsContent>
+          <TabsContent value="hlasenia">
             <ul className="divide-y divide-border rounded-xl border border-border bg-card/40">
-              {(isStaff || q ? listPoints : listPoints.slice(0, 12)).map((p) => (
+              {listPoints.map((p) => (
                 <li key={p.id} className="flex items-start justify-between gap-3 px-4 py-2.5">
                   <div className="min-w-0">
                     <div className="font-medium">{p.lokalita}</div>
@@ -251,33 +308,25 @@ function SnowPage() {
                 </li>
               ))}
             </ul>
-          </section>
-          <section>
-            <h2 className="mb-2 text-lg font-semibold">Podľa okresov</h2>
-            <div className="overflow-x-auto rounded-xl border border-border bg-card/40">
-              <table className="w-full text-sm">
-                <thead>
-                  <tr className="text-left text-xs text-muted-foreground">
-                    <th className="px-4 py-2">Okres</th>
-                    <th className="px-2 py-2">Max</th>
-                    <th className="px-2 py-2">Priemer</th>
-                    <th className="px-4 py-2">Hlásení</th>
-                  </tr>
-                </thead>
-                <tbody>
-                  {byOkres.filter((o) => !q || matches(o.okres)).map((o) => (
-                    <tr key={o.okres} className="border-t border-border">
-                      <td className="px-4 py-2">{o.okres}</td>
-                      <td className="px-2 py-2 font-semibold">{o.max} cm</td>
-                      <td className="px-2 py-2">{o.avg} cm</td>
-                      <td className="px-4 py-2">{o.n}</td>
-                    </tr>
-                  ))}
-                </tbody>
-              </table>
-            </div>
-          </section>
-        </div>
+          </TabsContent>
+          <TabsContent value="foto">
+            {photoPoints.length ? (
+              <ul className="grid grid-cols-2 gap-3 sm:grid-cols-3 md:grid-cols-4">
+                {photoPoints.map((p) => (
+                  <li key={p.id} className="overflow-hidden rounded-xl border border-border bg-card/40">
+                    <a href={p.photo ?? undefined} target="_blank" rel="noreferrer" className="block">
+                      <img src={p.photo ?? undefined} alt={`Sneh: ${p.lokalita}`} loading="lazy" className="aspect-square w-full object-cover" />
+                    </a>
+                    <div className="flex items-center justify-between gap-2 p-2 text-xs">
+                      <span className="min-w-0 truncate">{p.lokalita}</span>
+                      <span className="shrink-0 rounded-full px-2 py-0.5 font-bold text-white" style={{ background: snowColor(p.depth) }}>{p.depth} cm</span>
+                    </div>
+                  </li>
+                ))}
+              </ul>
+            ) : <p className="text-sm text-muted-foreground">Zatiaľ nikto nepriložil fotku.</p>}
+          </TabsContent>
+        </Tabs>
         </>
       )}
 
