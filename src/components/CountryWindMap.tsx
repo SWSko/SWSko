@@ -1,3 +1,4 @@
+import MapFullscreen from "@/components/MapFullscreen";
 import { useHeatMode } from "@/lib/heat";
 import HeatLayer, { HEAT_SCALES, HeatToggle, type HeatPoint } from "@/components/HeatLayer";
 import { useEffect, useMemo, useState } from "react";
@@ -173,7 +174,7 @@ export default function CountryWindMap({ country }: { country: Exclude<CountryCo
               : t("map.wind.noneNotable")}
           </span>
         </div>
-        <div className="relative aspect-[2/1] w-full overflow-hidden rounded-xl border border-border bg-map-surface">
+        <div className="relative w-full overflow-hidden rounded-xl border border-border bg-map-surface h-[62dvh] min-h-[320px] sm:h-auto sm:min-h-0 sm:aspect-[2/1]">
           {geo ? (
             <>
             <MapContainer
@@ -222,6 +223,7 @@ export default function CountryWindMap({ country }: { country: Exclude<CountryCo
                   </Marker>
                 );
               })}
+              <MapFullscreen />
             </MapContainer>
             <HeatToggle on={heat} onChange={setHeat} />
             </>

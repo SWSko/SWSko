@@ -1,3 +1,4 @@
+import MapFullscreen from "@/components/MapFullscreen";
 import { useHeatMode } from "@/lib/heat";
 import { useEffect, useMemo, useRef, useState } from "react";
 import {
@@ -131,6 +132,7 @@ export default function TemperatureMap({ readings, className }: TemperatureMapPr
     >
       {geo ? (
         <MapContainer
+          zoomSnap={0.25}
           center={[48.7, 19.5]}
           zoom={7}
           scrollWheelZoom
@@ -183,6 +185,7 @@ export default function TemperatureMap({ readings, className }: TemperatureMapPr
               </Popup>
             </Marker>
           ))}
+          <MapFullscreen />
         </MapContainer>
       ) : null}
       {geo ? (

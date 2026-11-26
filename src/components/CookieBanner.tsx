@@ -34,19 +34,25 @@ export function CookieBanner() {
   if (!visible) return null;
 
   return (
-    <div className="fixed bottom-20 sm:bottom-4 left-1/2 z-50 w-[calc(100%-2rem)] max-w-2xl -translate-x-1/2 rounded-xl border border-border bg-card/95 p-4 shadow-elegant backdrop-blur">
-      <p className="text-sm text-foreground">
-        Používame nevyhnutné súbory cookies pre fungovanie stránky. Prečítajte si{" "}
-        <Link to="/cookies" className="text-primary hover:underline">
-          zásady používania cookies
-        </Link>{" "}
-        a{" "}
-        <Link to="/gdpr" className="text-primary hover:underline">
-          ochranu súkromia
+    <div className="fixed bottom-20 sm:bottom-4 left-1/2 z-50 w-[calc(100%-2rem)] max-w-2xl -translate-x-1/2 flex items-center gap-3 rounded-xl border border-border bg-card/95 px-3 py-2 shadow-elegant backdrop-blur sm:block sm:p-4">
+      {/* Na mobile tenký pás: text vľavo, tlačidlá vpravo – menej zakrýva mapy. */}
+      <p className="min-w-0 flex-1 text-xs leading-snug text-foreground sm:text-sm">
+        Používame nevyhnutné cookies.<span className="hidden sm:inline"> Prečítajte si</span>{" "}
+        <Link to="/cookies" className="text-primary hover:underline sm:hidden">
+          Viac
         </Link>
-        .
+        <span className="hidden sm:inline">
+          <Link to="/cookies" className="text-primary hover:underline">
+            zásady používania cookies
+          </Link>{" "}
+          a{" "}
+          <Link to="/gdpr" className="text-primary hover:underline">
+            ochranu súkromia
+          </Link>
+          .
+        </span>
       </p>
-      <div className="mt-3 flex flex-wrap justify-end gap-2">
+      <div className="flex shrink-0 gap-2 sm:mt-3 sm:flex-wrap sm:justify-end">
         <button
           onClick={reject}
           className="rounded-md border border-border px-3 py-1.5 text-xs font-medium text-muted-foreground hover:text-foreground"

@@ -665,3 +665,23 @@ img.sws-cloud-layer {
 body:has([role="dialog"][data-state="open"]) .sws-bottom-nav {
   display: none;
 }
+
+/* Mapa na celú obrazovku (tlačidlo MapFullscreen). */
+.sws-map-full {
+  position: fixed !important;
+  inset: 0 !important;
+  z-index: 2500 !important;
+  width: 100vw !important;
+  height: 100dvh !important;
+  min-height: 0 !important;
+  max-width: none !important;
+  aspect-ratio: auto !important;
+  border-radius: 0 !important;
+  margin: 0 !important;
+}
+body.sws-map-full-open {
+  overflow: hidden;
+}
+body.sws-map-full-open .sws-bottom-nav {
+  display: none;
+}

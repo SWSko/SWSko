@@ -197,7 +197,7 @@ export default function CountryHome({ country }: { country: Country }) {
           </div>
         </div>
 
-        <div className="h-[40dvh] w-full sm:mx-auto sm:aspect-[2/1] sm:h-auto sm:max-w-7xl sm:px-6">
+        <div className="h-[62dvh] min-h-[320px] sm:min-h-0 w-full sm:mx-auto sm:aspect-[2/1] sm:h-auto sm:max-w-7xl sm:px-6">
           <ClientOnly fallback={<MapFallback />}>
             <Suspense fallback={<MapFallback />}>
               {stations.length > 0 ? (

@@ -1,3 +1,4 @@
+import MapFullscreen from "@/components/MapFullscreen";
 import { useEffect, useMemo, useState } from "react";
 import { MapContainer, GeoJSON, Marker, Popup, useMap, useMapEvents } from "react-leaflet";
 import L from "leaflet";
@@ -157,7 +158,7 @@ export default function SnowMap({ points, stations = [] }: { points: SnowPoint[]
   );
 
   return (
-    <div className="relative z-0 aspect-[4/3] w-full sm:aspect-[2/1] overflow-hidden rounded-xl border border-border bg-map-surface">
+    <div className="relative z-0 w-full overflow-hidden rounded-xl border border-border bg-map-surface h-[62dvh] min-h-[320px] sm:h-auto sm:min-h-0 sm:aspect-[2/1]">
       {geo ? (
         <MapContainer
           center={[48.7, 19.7]}
@@ -195,6 +196,7 @@ export default function SnowMap({ points, stations = [] }: { points: SnowPoint[]
               </Popup>
             </Marker>
           ))}
+          <MapFullscreen />
         </MapContainer>
       ) : null}
       <HeatToggle on={heat} onChange={setHeat} />

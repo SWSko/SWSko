@@ -1,3 +1,4 @@
+import MapFullscreen from "@/components/MapFullscreen";
 import { useCallback, useEffect, useMemo, useState } from "react";
 import { MapContainer, GeoJSON, CircleMarker, Tooltip, useMap } from "react-leaflet";
 import L from "leaflet";
@@ -160,7 +161,7 @@ export default function CountryLightningMap({ country }: { country: Country }) {
         ) : null}
       </div>
 
-      <div className="relative w-full overflow-hidden rounded-xl border border-border bg-map-surface aspect-[3/2]">
+      <div className="relative w-full overflow-hidden rounded-xl border border-border bg-map-surface h-[62dvh] min-h-[320px] sm:h-auto sm:min-h-0 sm:aspect-[3/2]">
         <MapContainer
           center={conf.center}
           zoom={conf.zoom}
@@ -195,6 +196,7 @@ export default function CountryLightningMap({ country }: { country: Country }) {
               />
             );
           })}
+          <MapFullscreen />
         </MapContainer>
       </div>
 

@@ -108,7 +108,7 @@ export default function HomeTemperatureMap() {
         </div>
       </div>
 
-      <div className="h-[40dvh] w-full sm:mx-auto sm:aspect-[2/1] sm:h-auto sm:max-w-7xl sm:px-6">
+      <div className="h-[62dvh] min-h-[320px] sm:min-h-0 w-full sm:mx-auto sm:aspect-[2/1] sm:h-auto sm:max-w-7xl sm:px-6">
         <ClientOnly
           fallback={
             <div className="flex h-full w-full items-center justify-center rounded-xl border border-border bg-card/40">

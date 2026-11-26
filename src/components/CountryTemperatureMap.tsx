@@ -1,3 +1,4 @@
+import MapFullscreen from "@/components/MapFullscreen";
 import { useHeatMode } from "@/lib/heat";
 import HeatLayer, { HEAT_SCALES, HeatToggle, type HeatPoint } from "@/components/HeatLayer";
 import { useEffect, useMemo, useState } from "react";
@@ -116,6 +117,7 @@ export default function CountryTemperatureMap({ readings, geoUrl, center, onSele
     >
       {geo ? (
         <MapContainer
+          zoomSnap={0.25}
           center={center}
           zoom={7}
           scrollWheelZoom
@@ -174,6 +176,7 @@ export default function CountryTemperatureMap({ readings, geoUrl, center, onSele
               </Popup>
             </Marker>
           ))}
+          <MapFullscreen />
         </MapContainer>
       ) : null}
       {geo ? (

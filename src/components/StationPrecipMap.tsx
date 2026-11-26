@@ -1,3 +1,4 @@
+import MapFullscreen from "@/components/MapFullscreen";
 import { useHeatMode } from "@/lib/heat";
 import HeatLayer, { HEAT_SCALES, HeatToggle, type HeatPoint } from "@/components/HeatLayer";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
@@ -207,8 +208,9 @@ export default function StationPrecipMap() {
         ) : null}
       </div>
 
-      <div className="relative aspect-[2/1] w-full overflow-hidden rounded-xl border border-border bg-map-surface">
+      <div className="relative w-full overflow-hidden rounded-xl border border-border bg-map-surface h-[62dvh] min-h-[320px] sm:h-auto sm:min-h-0 sm:aspect-[2/1]">
         <MapContainer
+          zoomSnap={0.25}
           center={[48.7, 19.7]}
           zoom={7}
           style={{ height: "100%", width: "100%", background: "var(--map-surface)" }}
@@ -255,6 +257,7 @@ export default function StationPrecipMap() {
               </Popup>
             </Marker>
           ))}
+          <MapFullscreen />
         </MapContainer>
         <HeatToggle on={heat} onChange={setHeat} />
       </div>

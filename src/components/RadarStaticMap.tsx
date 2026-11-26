@@ -1,3 +1,4 @@
+import MapFullscreen from "@/components/MapFullscreen";
 import { useEffect, useMemo, useState } from "react";
 import { MapContainer, GeoJSON, ImageOverlay, useMap } from "react-leaflet";
 import L from "leaflet";
@@ -121,7 +122,7 @@ export default function RadarStaticMap() {
         </button>
       </div>
 
-      <div className="relative w-full overflow-hidden rounded-xl border border-border bg-map-surface aspect-[2/1]">
+      <div className="relative w-full overflow-hidden rounded-xl border border-border bg-map-surface h-[62dvh] min-h-[320px] sm:h-auto sm:min-h-0 sm:aspect-[2/1]">
         <MapContainer
           center={[48.7, 19.7]}
           zoom={7}
@@ -166,6 +167,7 @@ export default function RadarStaticMap() {
               })}
             />
           ) : null}
+          <MapFullscreen />
         </MapContainer>
       </div>
 

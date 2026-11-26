@@ -1,3 +1,4 @@
+import MapFullscreen from "@/components/MapFullscreen";
 import { useHeatMode } from "@/lib/heat";
 import HeatLayer, { HEAT_SCALES, HeatToggle, type HeatPoint } from "@/components/HeatLayer";
 import { Fragment, useCallback, useEffect, useMemo, useState } from "react";
@@ -247,7 +248,7 @@ export default function LightningMap() {
           {t("map.lightning.strikesPer15Short", { count: recent.length })}
         </span>
       </div>
-      <div className="relative w-full overflow-hidden rounded-xl border border-border bg-map-surface aspect-[2/1]">
+      <div className="relative w-full overflow-hidden rounded-xl border border-border bg-map-surface h-[62dvh] min-h-[320px] sm:h-auto sm:min-h-0 sm:aspect-[2/1]">
         <MapContainer
           center={[48.7, 19.7]}
           zoom={7}
@@ -331,6 +332,7 @@ export default function LightningMap() {
               </CircleMarker>
             );
           })}
+          <MapFullscreen />
         </MapContainer>
         <HeatToggle on={heat} onChange={setHeat} labels={["Body", "Hustota 3 h"]} />
       </div>
