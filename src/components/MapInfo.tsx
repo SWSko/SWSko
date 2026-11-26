@@ -42,7 +42,7 @@ export default function MapInfo({
               }}
               role="region"
               aria-live="polite"
-              className="absolute inset-x-2 bottom-2 z-[1100] rounded-xl border border-border bg-background/95 px-4 py-3 pr-12 text-foreground shadow-2xl backdrop-blur animate-in fade-in slide-in-from-bottom-4"
+              className="absolute inset-x-2 bottom-2 z-[1100] rounded-xl border border-border bg-background px-4 py-3 pr-12 text-foreground shadow-2xl animate-in fade-in slide-in-from-bottom-4"
             >
               <button
                 type="button"

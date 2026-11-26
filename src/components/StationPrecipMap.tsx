@@ -1,3 +1,4 @@
+import { useIsMobile } from "@/hooks/use-mobile";
 import MapInfo from "@/components/MapInfo";
 import MapFullscreen from "@/components/MapFullscreen";
 import { useHeatMode } from "@/lib/heat";
@@ -79,6 +80,7 @@ export default function StationPrecipMap() {
   const [hours, setHours] = useState(24);
   const [zoom, setZoom] = useState(7);
   const [heat, setHeat] = useHeatMode("precip");
+  const isMobile = useIsMobile();
   const [stations, setStations] = useState<MapStation[]>([]);
   const heatPoints = useMemo<HeatPoint[]>(
     () => stations.filter((s) => s.lat != null && s.lon != null).map((s) => ({ lat: s.lat as number, lon: s.lon as number, v: s.mm })),
@@ -153,13 +155,13 @@ export default function StationPrecipMap() {
     const limit =
       zoom <= 7 ? 45 : zoom === 8 ? 90 : zoom === 9 ? 170 : zoom === 10 ? 300 : Infinity;
     if (!Number.isFinite(limit)) return stations;
-    const cap = limit as number;
+    const cap = isMobile ? Math.round((limit as number) * 0.6) : (limit as number);
     // pár najvýdatnejších staníc vždy, zvyšok rovnomerne po celej mape
     const top = [...stations].filter((s) => s.mm > 0).sort((a, b) => b.mm - a.mm).slice(0, 5);
     const topIds = new Set(top.map((s) => s.id));
     const rest = stations.filter((s) => !topIds.has(s.id));
     return [...top, ...thinStations(rest, Math.max(0, cap - top.length))];
-  }, [stations, zoom]);
+  }, [stations, zoom, isMobile]);
 
   return (
     <>

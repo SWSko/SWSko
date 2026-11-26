@@ -1,3 +1,4 @@
+import { useIsMobile } from "@/hooks/use-mobile";
 import MapInfo from "@/components/MapInfo";
 import MapFullscreen from "@/components/MapFullscreen";
 import { useHeatMode } from "@/lib/heat";
@@ -85,6 +86,7 @@ export default function TemperatureMap({ readings, className }: TemperatureMapPr
   const [geo, setGeo] = useState<FeatureCollection | null>(null);
   const [zoom, setZoom] = useState(7);
   const [heat, setHeat] = useHeatMode("temp");
+  const isMobile = useIsMobile();
   const wrapperRef = useRef<HTMLDivElement>(null);
 
   useEffect(() => {
@@ -109,8 +111,8 @@ export default function TemperatureMap({ readings, className }: TemperatureMapPr
     const limit =
       z <= 7 ? 25 : z === 8 ? 45 : z === 9 ? 80 : z === 10 ? 140 : Infinity;
     if (!Number.isFinite(limit)) return coords;
-    return thinStations(coords, limit as number);
-  }, [readings, zoom]);
+    return thinStations(coords, isMobile ? Math.round((limit as number) * 0.6) : (limit as number));
+  }, [readings, zoom, isMobile]);
 
   const trends = useStationTrends();
 

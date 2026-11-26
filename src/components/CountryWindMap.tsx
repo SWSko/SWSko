@@ -157,8 +157,8 @@ export default function CountryWindMap({ country }: { country: Exclude<CountryCo
     const z = Math.floor(zoom) + base;
     const limit = z <= 6 ? 25 : z === 7 ? 40 : z === 8 ? 70 : z === 9 ? 120 : Infinity;
     if (!Number.isFinite(limit)) return points;
-    return thin(points, limit);
-  }, [points, zoom, country]);
+    return thin(points, isMobile ? Math.round(limit * 0.6) : limit);
+  }, [points, zoom, country, isMobile]);
 
   return (
     <div className="space-y-4">
@@ -204,9 +204,9 @@ export default function CountryWindMap({ country }: { country: Exclude<CountryCo
                     position={[s.lat, s.lon]}
                     icon={L.divIcon({
                       className: "sws-temp-label",
-                      html: `<span style="color:${color};font-weight:${strong ? 800 : 600};white-space:nowrap">${toKmh(s.gust)}${dirArrowHtml(s.windDir, color, isMobile ? 10 : 12)}</span>`,
-                      iconSize: [isMobile ? 40 : 48, 20],
-                      iconAnchor: [isMobile ? 20 : 24, 10],
+                      html: `<span style="color:${color};font-weight:${strong ? 800 : 600};white-space:nowrap">${toKmh(s.gust)}${dirArrowHtml(s.windDir, color, isMobile ? 14 : 12)}</span>`,
+                      iconSize: [isMobile ? 56 : 48, 22],
+                      iconAnchor: [isMobile ? 28 : 24, 11],
                     })}
                   >
                     <MapInfo>
@@ -227,6 +227,14 @@ export default function CountryWindMap({ country }: { country: Exclude<CountryCo
               <MapFullscreen />
             </MapContainer>
             <HeatToggle on={heat} onChange={setHeat} />
+            <div className="pointer-events-none absolute bottom-3 right-3 z-[500] flex flex-col gap-1 rounded-lg border border-border/70 bg-background/85 px-2.5 py-1.5 text-[11px] text-foreground shadow-lg backdrop-blur">
+              {(["report", "warning", "danger"] as const).map((lvl) => (
+                <span key={lvl} className="flex items-center gap-1.5">
+                  <span className="h-2.5 w-2.5 rounded-full" style={{ background: WIND_LEVEL_COLOR[lvl] }} />
+                  {t("map.wind.above", { speed: toKmh(WIND_LEVELS[lvl]) })}
+                </span>
+              ))}
+            </div>
             </>
           ) : (
             <div className="h-full w-full animate-pulse bg-muted/20" />
@@ -234,14 +242,6 @@ export default function CountryWindMap({ country }: { country: Exclude<CountryCo
         </div>
       </div>
 
-      <div className="flex flex-wrap items-center gap-4 text-xs text-muted-foreground">
-        {(["report", "warning", "danger"] as const).map((lvl) => (
-          <span key={lvl} className="flex items-center gap-1.5">
-            <span className="h-2.5 w-2.5 rounded-full" style={{ background: WIND_LEVEL_COLOR[lvl] }} />
-            {t("map.wind.above", { speed: toKmh(WIND_LEVELS[lvl]) })}
-          </span>
-        ))}
-      </div>
 
       <div className="rounded-xl border border-border bg-card/40 p-4">
         <div className="mb-3 flex items-center gap-2">

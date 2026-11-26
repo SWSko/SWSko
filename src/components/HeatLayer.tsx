@@ -174,7 +174,7 @@ export function HeatToggle({
           type="button"
           aria-pressed={on === v}
           onClick={() => onChange(v)}
-          className={`min-h-9 px-3 ${on === v ? "bg-primary text-primary-foreground" : "text-foreground"}`}
+          className={`min-h-8 px-2.5 sm:min-h-9 sm:px-3 ${on === v ? "bg-primary text-primary-foreground" : "text-foreground"}`}
         >
           {labels[v ? 1 : 0]}
         </button>

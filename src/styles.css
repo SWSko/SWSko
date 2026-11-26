@@ -435,14 +435,18 @@ img.sws-cloud-layer {
 }
 
 @media (max-width: 640px) {
-  .leaflet-tooltip.sws-temp-label {
-    font-size: 10px;
-    padding: 2px 5px;
-  }
+  /* Na mobile menej štítkov (pozri limity v mapách), ale čitateľnejších. */
+  .leaflet-tooltip.sws-temp-label,
   .sws-temp-label {
-    font-size: 10px;
-    padding: 2px 5px;
+    font-size: 12px;
+    padding: 3px 7px;
   }
+}
+/* Neviditeľný okraj okolo štítku – väčšia plocha na ťuknutie prstom. */
+.leaflet-marker-icon.sws-temp-label::after {
+  content: "";
+  position: absolute;
+  inset: -8px;
 }
 
 /* tmavý popup pre teplotnú mapu */

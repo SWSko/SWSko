@@ -132,8 +132,8 @@ export default function WindMap() {
     const z = Math.floor(zoom);
     const limit = z <= 7 ? 25 : z === 8 ? 45 : z === 9 ? 80 : z === 10 ? 140 : Infinity;
     if (!Number.isFinite(limit)) return live;
-    return thinGusts(live, limit as number);
-  }, [live, zoom]);
+    return thinGusts(live, isMobile ? Math.round((limit as number) * 0.6) : (limit as number));
+  }, [live, zoom, isMobile]);
 
   return (
     <div className="space-y-4">
@@ -179,9 +179,9 @@ export default function WindMap() {
                   position={[g.lat, g.lon]}
                   icon={L.divIcon({
                     className: "sws-temp-label",
-                    html: `<span style="color:${color};font-weight:${strong ? 800 : 600};white-space:nowrap">${toKmh(g.gust)}${dirArrowHtml(g.windDir, color, isMobile ? 10 : 12)}</span>`,
-                    iconSize: [isMobile ? 40 : 48, 20],
-                    iconAnchor: [isMobile ? 20 : 24, 10],
+                    html: `<span style="color:${color};font-weight:${strong ? 800 : 600};white-space:nowrap">${toKmh(g.gust)}${dirArrowHtml(g.windDir, color, isMobile ? 14 : 12)}</span>`,
+                    iconSize: [isMobile ? 56 : 48, 22],
+                    iconAnchor: [isMobile ? 28 : 24, 11],
                   })}
                 >
                   <MapInfo>
@@ -202,6 +202,14 @@ export default function WindMap() {
             <MapFullscreen />
           </MapContainer>
           <HeatToggle on={heat} onChange={setHeat} />
+          <div className="pointer-events-none absolute bottom-3 right-3 z-[500] flex flex-col gap-1 rounded-lg border border-border/70 bg-background/85 px-2.5 py-1.5 text-[11px] text-foreground shadow-lg backdrop-blur">
+            {(["report", "warning", "danger"] as const).map((lvl) => (
+              <span key={lvl} className="flex items-center gap-1.5">
+                <span className="h-2.5 w-2.5 rounded-full" style={{ background: WIND_LEVEL_COLOR[lvl] }} />
+                {t("map.wind.above", { speed: toKmh(WIND_LEVELS[lvl]) })}
+              </span>
+            ))}
+          </div>
           </>
         ) : (
           <div className="h-full w-full animate-pulse bg-muted/20" />
@@ -213,19 +221,6 @@ export default function WindMap() {
         <WindImageExport gusts={gusts} all={live} />
       </div>
 
-      <div className="flex flex-wrap items-center justify-between gap-3">
-        <div className="flex flex-wrap items-center gap-4 text-xs text-muted-foreground">
-          {(["report", "warning", "danger"] as const).map((lvl) => (
-            <span key={lvl} className="flex items-center gap-1.5">
-              <span
-                className="h-2.5 w-2.5 rounded-full"
-                style={{ background: WIND_LEVEL_COLOR[lvl] }}
-              />
-              {t("map.wind.above", { speed: toKmh(WIND_LEVELS[lvl]) })}
-            </span>
-          ))}
-        </div>
-      </div>
 
       <div className="rounded-xl border border-border bg-card/40 p-4">
         <div className="mb-3 flex items-center gap-2">
