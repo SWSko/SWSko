@@ -2,7 +2,7 @@ import SectionBoundary from "@/components/SectionBoundary";
 import type { CountryCode } from "@/lib/countries";
 import { Suspense, useEffect } from "react";
 import { ClientOnly, Link } from "@tanstack/react-router";
-import { ArrowRight, Snowflake } from "lucide-react";
+import { ArrowRight } from "lucide-react";
 import { lazyRetry } from "@/lib/lazy-retry";
 import FlashNews from "@/components/FlashNews";
 import LiveStrip from "@/components/LiveStrip";
@@ -13,11 +13,10 @@ import StaleDataNotice from "@/components/StaleDataNotice";
 import HomeDistrictWarnings from "@/components/HomeDistrictWarnings";
 import HomeDayRecords from "@/components/HomeDayRecords";
 
-import HomeTemperatureMap from "@/components/HomeTemperatureMap";
+import HomeHub from "@/components/home/HomeHub";
 import { useHomeCountry } from "@/hooks/useHomeCountry";
 import { useT } from "@/i18n";
 
-const HomeReportsMap = lazyRetry(() => import("@/components/HomeReportsMap"));
 const HomeFavoriteStations = lazyRetry(() => import("@/components/HomeFavoriteStations"));
 const HomeSkyToday = lazyRetry(() => import("@/components/HomeSkyToday"));
 const CountryHome = lazyRetry(() => import("@/components/home/CountryHome"));
@@ -52,6 +51,9 @@ export default function HomePage({ fixedCountry }: { fixedCountry?: CountryCode 
   return (
     <>
       <SectionBoundary><LiveStrip /></SectionBoundary>
+      {country === "SK" ? (
+        <h1 className="sr-only">Severe Weather Slovakia — {t("home.subtitle")}</h1>
+      ) : (
       <section className="relative overflow-hidden bg-gradient-hero">
         <div className="mx-auto flex w-full max-w-7xl flex-col items-center gap-2 px-4 py-5 text-center sm:px-6 sm:py-6">
           <span className="inline-flex items-center gap-1.5 rounded-full border border-border/60 bg-card/60 px-2.5 py-0.5 text-[11px] font-medium text-muted-foreground backdrop-blur">
@@ -79,18 +81,10 @@ export default function HomePage({ fixedCountry }: { fixedCountry?: CountryCode 
             >
               {t("home.cta.reports")}
             </Link>
-            {country === "SK" ? (
-              <Link
-                to="/snehova-pokryvka"
-                className="inline-flex items-center gap-1.5 rounded-md border border-sky-400/50 bg-sky-400/10 px-3 py-1.5 text-xs font-semibold text-foreground backdrop-blur transition-colors hover:bg-sky-400/20"
-              >
-                <Snowflake className="h-3 w-3 text-sky-300" />
-                {t("home.cta.snow")}
-              </Link>
-            ) : null}
           </div>
         </div>
       </section>
+      )}
 
       {country !== "SK" ? (
         <ClientOnly fallback={<SectionSkeleton tall />}>
@@ -106,29 +100,27 @@ export default function HomePage({ fixedCountry }: { fixedCountry?: CountryCode 
 }
 
 function SkHome() {
+  // Úvod ako rozcestník: upozornenia, súhrn a dlaždice na podstránky; mapy sú na podstránkach.
   return (
     <>
       <ClientOnly fallback={null}>
         <SectionBoundary><HomeDistrictWarnings /></SectionBoundary>
       </ClientOnly>
-      <SectionBoundary><FlashNews /></SectionBoundary>
       <ClientOnly fallback={null}>
         <SectionBoundary><StormForecastBanner /></SectionBoundary>
       </ClientOnly>
       <SectionBoundary><StaleDataNotice /></SectionBoundary>
-      <SectionBoundary><HereNow /></SectionBoundary>
-      <SectionBoundary><HomeMyWeather /></SectionBoundary>
-      <ClientOnly fallback={<SectionSkeleton tall />}>
-        <SectionBoundary><HomeTemperatureMap /></SectionBoundary>
+      <ClientOnly fallback={<SectionSkeleton />}>
+        <SectionBoundary><HomeHub /></SectionBoundary>
       </ClientOnly>
+      <SectionBoundary><FlashNews /></SectionBoundary>
       <ClientOnly fallback={null}>
         <SectionBoundary><HomeDayRecords /></SectionBoundary>
       </ClientOnly>
-      <ClientOnly fallback={<SectionSkeleton tall />}>
-        <Suspense fallback={<SectionSkeleton tall />}>
-          <SectionBoundary><HomeReportsMap /></SectionBoundary>
-        </Suspense>
-      </ClientOnly>
+      <SectionBoundary><HomeMyWeather /></SectionBoundary>
+      <div id="tu-a-teraz" className="scroll-mt-20">
+        <SectionBoundary><HereNow /></SectionBoundary>
+      </div>
       <ClientOnly fallback={<SectionSkeleton />}>
         <Suspense fallback={<SectionSkeleton />}>
           <SectionBoundary><HomeFavoriteStations /></SectionBoundary>
