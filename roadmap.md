@@ -147,3 +147,8 @@
 - [x] Overiť testy a stránky na telefóne aj počítači
 
 - Overené: 4 testy, živé mapy všetkých štyroch krajín, mobilné HU hlásenia a odmietnutie plánovača bez kľúča (401). Obnova HU/PL overená testom spoločnej cache; nové verejné hlásenie sa pri kontrole neodosielalo. Simuláciu výpadku zdroja sa nepodarilo overiť v prehliadači.
+
+## Obrázok snehu aj pre údaje SHMÚ (26. 11.)
+- [x] Sprístupniť sťahovanie obrázka pri oboch zdrojoch; merania SHMÚ previesť na body a doplniť ich okres zo skutočných hraníc
+- [x] Rozlíšiť texty grafiky (33 meraní, TOP 5 staníc, Dáta: SHMÚ) a názov súboru sws-sneh-shmu
+- [x] Overené: 19 testov, živé sťahovanie Facebook aj Story pri SHMÚ (33 meraní) aj pri hláseniach ľudí, build OK
