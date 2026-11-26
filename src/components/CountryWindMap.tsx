@@ -175,7 +175,7 @@ export default function CountryWindMap({ country }: { country: Exclude<CountryCo
               : t("map.wind.noneNotable")}
           </span>
         </div>
-        <div className="relative w-full overflow-hidden rounded-xl border border-border bg-map-surface h-[62dvh] min-h-[320px] sm:h-auto sm:min-h-0 sm:aspect-[2/1]">
+        <div className="relative w-full overflow-hidden rounded-xl border border-border bg-map-surface aspect-[4/3] sm:aspect-[2/1]">
           {geo ? (
             <>
             <MapContainer
@@ -227,7 +227,7 @@ export default function CountryWindMap({ country }: { country: Exclude<CountryCo
               <MapFullscreen />
             </MapContainer>
             <HeatToggle on={heat} onChange={setHeat} />
-            <div className="pointer-events-none absolute bottom-3 right-3 z-[500] flex flex-col gap-1 rounded-lg border border-border/70 bg-background/85 px-2.5 py-1.5 text-[11px] text-foreground shadow-lg backdrop-blur">
+            <div className="pointer-events-none absolute bottom-2 right-2 z-[500] flex gap-2 rounded-lg border border-border/70 bg-background/85 px-2 py-1 text-[10px] sm:bottom-3 sm:right-3 sm:flex-col sm:gap-1 sm:px-2.5 sm:py-1.5 sm:text-[11px] text-foreground shadow-lg backdrop-blur">
               {(["report", "warning", "danger"] as const).map((lvl) => (
                 <span key={lvl} className="flex items-center gap-1.5">
                   <span className="h-2.5 w-2.5 rounded-full" style={{ background: WIND_LEVEL_COLOR[lvl] }} />

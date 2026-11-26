@@ -341,7 +341,7 @@ export default function PrecipMap({ country = "SK" }: { country?: CountryCode } 
           </span>
         )}
       </div>
-      <div className="relative w-full overflow-hidden rounded-xl border border-border bg-map-surface h-[62dvh] min-h-[320px] sm:h-auto sm:min-h-0 sm:aspect-[2/1]">
+      <div className="relative w-full overflow-hidden rounded-xl border border-border bg-map-surface aspect-[4/3] sm:aspect-[2/1]">
         <MapContainer
           center={conf.center}
           zoom={7}

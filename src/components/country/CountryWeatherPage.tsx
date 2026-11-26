@@ -188,7 +188,7 @@ export default function CountryWeatherPage({ country }: { country: NeighborCount
             </div>
           </div>
 
-          <div className="mt-6 h-[62dvh] min-h-[320px] sm:min-h-0 w-full sm:aspect-[2/1] sm:h-auto">
+          <div className="mt-6 aspect-[4/3] w-full sm:aspect-[2/1]">
             <ClientOnly fallback={<MapFallback />}>
               <Suspense fallback={<MapFallback />}>
                 <CountryTemperatureMap

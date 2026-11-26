@@ -159,7 +159,7 @@ export default function SnowMap({ points, stations = [] }: { points: SnowPoint[]
   );
 
   return (
-    <div className="relative z-0 w-full overflow-hidden rounded-xl border border-border bg-map-surface h-[62dvh] min-h-[320px] sm:h-auto sm:min-h-0 sm:aspect-[2/1]">
+    <div className="relative z-0 w-full overflow-hidden rounded-xl border border-border bg-map-surface aspect-[4/3] sm:aspect-[2/1]">
       {geo ? (
         <MapContainer
           center={[48.7, 19.7]}
