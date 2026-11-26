@@ -1,8 +1,9 @@
+import MapInfo from "@/components/MapInfo";
 import MapFullscreen from "@/components/MapFullscreen";
 import { useHeatMode } from "@/lib/heat";
 import HeatLayer, { HEAT_SCALES, HeatToggle, type HeatPoint } from "@/components/HeatLayer";
 import { useEffect, useMemo, useState } from "react";
-import { MapContainer, GeoJSON, Marker, Popup, useMap, useMapEvent } from "react-leaflet";
+import { MapContainer, GeoJSON, Marker, useMap, useMapEvent } from "react-leaflet";
 import L from "leaflet";
 import "leaflet/dist/leaflet.css";
 import { useQuery } from "@tanstack/react-query";
@@ -208,7 +209,7 @@ export default function CountryWindMap({ country }: { country: Exclude<CountryCo
                       iconAnchor: [isMobile ? 20 : 24, 10],
                     })}
                   >
-                    <Popup className="sws-temp-popup">
+                    <MapInfo>
                       <div className="text-center">
                         <strong className="block text-sm">{s.name}</strong>
                         <span className="text-lg font-extrabold" style={{ color }}>
@@ -219,7 +220,7 @@ export default function CountryWindMap({ country }: { country: Exclude<CountryCo
                           {formatTime(s.obsTime)}
                         </span>
                       </div>
-                    </Popup>
+                    </MapInfo>
                   </Marker>
                 );
               })}

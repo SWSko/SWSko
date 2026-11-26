@@ -1,10 +1,10 @@
+import MapInfo from "@/components/MapInfo";
 import MapFullscreen from "@/components/MapFullscreen";
 import { useHeatMode } from "@/lib/heat";
 import { useEffect, useMemo, useRef, useState } from "react";
 import {
   MapContainer,
   GeoJSON,
-  Popup,
   Marker,
   useMap,
   useMapEvent,
@@ -169,7 +169,7 @@ export default function TemperatureMap({ readings, className }: TemperatureMapPr
                 iconAnchor: [22, 10],
               })}
             >
-              <Popup className="sws-temp-popup">
+              <MapInfo>
                 <div className="text-center">
                   <strong className="block text-sm">{r.name}</strong>
                   <span
@@ -182,7 +182,7 @@ export default function TemperatureMap({ readings, className }: TemperatureMapPr
                     <TempTrend delta={trends[r.id]} compact />
                   </span>
                 </div>
-              </Popup>
+              </MapInfo>
             </Marker>
           ))}
           <MapFullscreen />

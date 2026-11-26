@@ -1,6 +1,7 @@
+import MapInfo from "@/components/MapInfo";
 import MapFullscreen from "@/components/MapFullscreen";
 import { useEffect, useMemo, useState } from "react";
-import { MapContainer, GeoJSON, Marker, Popup, useMap, useMapEvents } from "react-leaflet";
+import { MapContainer, GeoJSON, Marker, useMap, useMapEvents } from "react-leaflet";
 import L from "leaflet";
 import "leaflet/dist/leaflet.css";
 import type { FeatureCollection } from "geojson";
@@ -103,7 +104,7 @@ function SnowMarkers({ points, compact }: { points: SnowPoint[]; compact: boolea
               iconAnchor: [0, 0],
             })}
           >
-            <Popup>
+            <MapInfo className="">
               <strong>{p.lokalita}</strong>
               {p.okres ? <span> · okres {p.okres}</span> : null}
               <div className="text-base font-bold">{p.depth} cm snehu</div>
@@ -113,7 +114,7 @@ function SnowMarkers({ points, compact }: { points: SnowPoint[]; compact: boolea
               {p.photo ? (
                 <a href={p.photo} target="_blank" rel="noreferrer"><img src={p.photo} alt={`Sneh: ${p.lokalita}`} loading="lazy" className="mt-2 max-h-40 w-48 rounded object-cover" /></a>
               ) : null}
-            </Popup>
+            </MapInfo>
           </Marker>
         );
       })}
@@ -188,12 +189,12 @@ export default function SnowMap({ points, stations = [] }: { points: SnowPoint[]
                 iconAnchor: [25, 10],
               })}
             >
-              <Popup>
+              <MapInfo className="">
                 <strong>{st.name}</strong>
                 <div className="text-xs">automatická stanica SHMÚ</div>
                 <div className="text-base font-bold">{Math.round(st.depth)} cm snehu</div>
                 <div className="text-xs">meranie o {stationTime(st.obsTime)}</div>
-              </Popup>
+              </MapInfo>
             </Marker>
           ))}
           <MapFullscreen />

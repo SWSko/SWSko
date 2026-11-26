@@ -1,8 +1,9 @@
+import MapInfo from "@/components/MapInfo";
 import MapFullscreen from "@/components/MapFullscreen";
 import { useHeatMode } from "@/lib/heat";
 import HeatLayer, { HEAT_SCALES, HeatToggle, type HeatPoint } from "@/components/HeatLayer";
 import { useEffect, useMemo, useState } from "react";
-import { MapContainer, GeoJSON, Popup, Marker, useMap, useMapEvent } from "react-leaflet";
+import { MapContainer, GeoJSON, Marker, useMap, useMapEvent } from "react-leaflet";
 import L from "leaflet";
 import "leaflet/dist/leaflet.css";
 import { DISTRICT_BASE_STYLE } from "@/lib/geo-utils";
@@ -154,7 +155,7 @@ export default function CountryTemperatureMap({ readings, geoUrl, center, onSele
                 iconAnchor: [22, 10],
               })}
             >
-              <Popup className="sws-temp-popup">
+              <MapInfo>
                 <div className="text-center">
                   <strong className="block text-sm">{r.name}</strong>
                   <span
@@ -173,7 +174,7 @@ export default function CountryTemperatureMap({ readings, geoUrl, center, onSele
                     </button>
                   ) : null}
                 </div>
-              </Popup>
+              </MapInfo>
             </Marker>
           ))}
           <MapFullscreen />

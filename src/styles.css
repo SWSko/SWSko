@@ -685,3 +685,8 @@ body.sws-map-full-open {
 body.sws-map-full-open .sws-bottom-nav {
   display: none;
 }
+
+/* Na mobile sa detail značky zobrazí v spodnom paneli (MapInfo), popup ostáva skrytý. */
+.sws-popup-hidden {
+  display: none !important;
+}

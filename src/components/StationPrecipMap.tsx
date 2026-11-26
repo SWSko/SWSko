@@ -1,8 +1,9 @@
+import MapInfo from "@/components/MapInfo";
 import MapFullscreen from "@/components/MapFullscreen";
 import { useHeatMode } from "@/lib/heat";
 import HeatLayer, { HEAT_SCALES, HeatToggle, type HeatPoint } from "@/components/HeatLayer";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
-import { MapContainer, GeoJSON, Marker, Popup, useMapEvent } from "react-leaflet";
+import { MapContainer, GeoJSON, Marker, useMapEvent } from "react-leaflet";
 import L from "leaflet";
 import "leaflet/dist/leaflet.css";
 import type { FeatureCollection } from "geojson";
@@ -244,7 +245,7 @@ export default function StationPrecipMap() {
                 iconAnchor: s.mm > 0 ? [18, 9] : [3.5, 3.5],
               })}
             >
-              <Popup className="sws-temp-popup">
+              <MapInfo>
                 <div className="text-center">
                   <strong className="block text-sm">{s.name}</strong>
                   <span className="text-lg font-extrabold" style={{ color: mmColor(s.mm) }}>
@@ -254,7 +255,7 @@ export default function StationPrecipMap() {
                     {t("map.stprecip.sumFor", { period: periodText })}
                   </span>
                 </div>
-              </Popup>
+              </MapInfo>
             </Marker>
           ))}
           <MapFullscreen />
