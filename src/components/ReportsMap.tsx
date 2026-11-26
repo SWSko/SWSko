@@ -1,7 +1,7 @@
 import MapFullscreen from "@/components/MapFullscreen";
 import { useHeatMode } from "@/lib/heat";
 import HeatLayer, { HEAT_SCALES, HeatToggle, type HeatPoint } from "@/components/HeatLayer";
-import { useEffect, useMemo, useState } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
 import { Share2 } from "lucide-react";
 import { toast } from "sonner";
 import type { TranslationKey } from "@/i18n/dictionaries";
@@ -173,6 +173,18 @@ export default function ReportsMap({
   const [selected, setSelected] = useState<Report[] | null>(null);
   const [selectedOkres, setSelectedOkres] = useState<string | null>(null);
   const [selectedLabel, setSelectedLabel] = useState<string | null>(null);
+  const mapRef = useRef<L.Map | null>(null);
+  const detailRef = useRef<HTMLDivElement>(null);
+
+  // Na mobile je detail pod vysokou mapou – po výbere ho posunieme do zorného poľa.
+  useEffect(() => {
+    if (!selected || !isMobile) return;
+    const t = window.setTimeout(
+      () => detailRef.current?.scrollIntoView({ behavior: "smooth", block: "start" }),
+      50,
+    );
+    return () => window.clearTimeout(t);
+  }, [selected, isMobile]);
 
   useEffect(() => {
     setSelected(null);
@@ -285,8 +297,28 @@ export default function ReportsMap({
 
   return (
     <>
+      <p className="mb-2 flex flex-wrap items-center gap-x-3 gap-y-1 text-xs text-muted-foreground">
+        {lastHour.total ? (
+          <>
+            <span className="font-semibold text-foreground">{t("map.reports.lastHour")}:</span>
+            {lastHour.breakdown.map((b) => (
+              <span key={b.typ} className="inline-flex items-center gap-1">
+                <span
+                  aria-hidden="true"
+                  className="inline-block h-2.5 w-2.5 rounded-full"
+                  style={{ background: b.color }}
+                />
+                {b.count}× {javLabel(b.typ, t)}
+              </span>
+            ))}
+          </>
+        ) : (
+          t("map.reports.noneLastHour")
+        )}
+      </p>
       <div className="relative w-full overflow-hidden rounded-xl border border-border bg-map-surface h-[62dvh] min-h-[320px] sm:h-auto sm:min-h-0 sm:aspect-[2/1]">
         <MapContainer
+          ref={mapRef}
           center={center}
 
           zoom={7}
@@ -340,6 +372,14 @@ export default function ReportsMap({
               icon={clusterIcon(c.group)}
               eventHandlers={{
                 click: () => {
+                  const map = mapRef.current;
+                  const pts = c.group.map((r) => L.latLng(Number(r.lat), Number(r.lon)));
+                  const bounds = L.latLngBounds(pts);
+                  const spread = !bounds.getNorthEast().equals(bounds.getSouthWest());
+                  if (map && spread && map.getZoom() < 10) {
+                    map.flyToBounds(bounds.pad(0.3), { maxZoom: map.getZoom() + 3, duration: 0.5 });
+                    return;
+                  }
                   setSelectedLabel(null);
                   setSelectedOkres(null);
                   setSelected(c.group);
@@ -388,27 +428,8 @@ export default function ReportsMap({
           </div>
         </div>
       </div>
-      <p className="mt-2 flex flex-wrap items-center gap-x-3 gap-y-1 text-xs text-muted-foreground">
-        {lastHour.total ? (
-          <>
-            <span className="font-semibold text-foreground">{t("map.reports.lastHour")}:</span>
-            {lastHour.breakdown.map((b) => (
-              <span key={b.typ} className="inline-flex items-center gap-1">
-                <span
-                  aria-hidden="true"
-                  className="inline-block h-2.5 w-2.5 rounded-full"
-                  style={{ background: b.color }}
-                />
-                {b.count}× {javLabel(b.typ, t)}
-              </span>
-            ))}
-          </>
-        ) : (
-          t("map.reports.noneLastHour")
-        )}
-      </p>
       {selected ? (
-        <div className="mt-2 rounded-lg border border-border bg-card/80 p-3">
+        <div ref={detailRef} className="mt-2 scroll-mt-36 rounded-lg border border-border bg-card/80 p-3">
           <div className="mb-2 flex items-center justify-between gap-2">
             <div className="text-sm font-semibold">
               {selectedLabel ? `${t("map.district")} ${selectedLabel} — ` : ""}
