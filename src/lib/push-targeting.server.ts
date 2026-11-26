@@ -109,13 +109,14 @@ export async function selectSubscribers(
         : [];
       const rawCountries = Array.isArray(row["notif_countries"])
         ? (row["notif_countries"] as unknown[]).filter(
-            (c): c is string => c === "SK" || c === "CZ" || c === "AT",
+            (c): c is string => c === "SK" || c === "CZ" || c === "AT" || c === "PL" || c === "HU",
           )
         : [];
-      // Krajiny upozornení volí len personál; bežný používateľ dostáva len
-      // upozornenia z krajiny, ktorú má nastavenú ako domovskú.
+      // Krajiny upozornení volí len personál; bežný používateľ dostáva upozornenia
+      // z domovskej krajiny a z krajín svojich obľúbených miest.
+      const placeCountries = allPlaces.map((pl) => pl?.country ?? "SK");
       const allowedCountries =
-        staffIds.has(p.id) && rawCountries.length ? rawCountries : [homeCountry];
+        staffIds.has(p.id) && rawCountries.length ? rawCountries : [homeCountry, ...placeCountries];
       prefs.set(p.id, {
         countryAllowed: allowedCountries.includes(eventCountry),
         hasAnyLocation:
@@ -126,13 +127,15 @@ export async function selectSubscribers(
           row["quiet_hours_enabled"] === true &&
           inQuietWindow(hour, Number(row["quiet_from"] ?? 22), Number(row["quiet_to"] ?? 7)) &&
           !(severe && row["quiet_allow_severe"] !== false),
-        okresy: home
-          ? eventCountry === "SK"
-            ? okresWithNeighbors(home)
-            : [normalize(home)]
-          : places
+        // Domovský okres (na Slovensku so susedmi) a k tomu okresy obľúbených miest.
+        okresy: [
+          ...new Set([
+            ...(home ? (eventCountry === "SK" ? okresWithNeighbors(home) : [normalize(home)]) : []),
+            ...places
               .map((pl) => (typeof pl?.okres === "string" ? normalize(pl.okres) : ""))
               .filter(Boolean),
+          ]),
+        ],
       });
     }
   }

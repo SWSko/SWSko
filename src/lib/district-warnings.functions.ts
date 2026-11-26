@@ -68,6 +68,13 @@ export const saveDistrictWarnings = createServerFn({ method: "POST" })
   .middleware([requireSupabaseAuth])
   .inputValidator((input: unknown) => warningsSchema.omit({ updated_at: true }).parse(input))
   .handler(async ({ data, context }) => {
+    // Predchádzajúci stav kvôli push len pre novo pridané okresy.
+    const { data: prevRow } = await context.supabase
+      .from("site_settings")
+      .select("value")
+      .eq("key", DISTRICT_WARNINGS_KEY)
+      .maybeSingle();
+    const prev = prevRow ? parseSetting(prevRow.value) : null;
     const value = { ...data, note: data.note.trim(), updated_at: new Date().toISOString() };
     const { error } = await context.supabase.from("site_settings").upsert({
       key: DISTRICT_WARNINGS_KEY,
@@ -75,5 +82,11 @@ export const saveDistrictWarnings = createServerFn({ method: "POST" })
       updated_at: value.updated_at,
     });
     if (error) throw error;
+    try {
+      const { pushNewDistrictWarnings } = await import("./district-warnings-push.server");
+      await pushNewDistrictWarnings(prev, value as DistrictWarnings);
+    } catch (e) {
+      console.error("district warnings push", e);
+    }
     return value as DistrictWarnings;
   });

@@ -1,6 +1,7 @@
 import type { CountryCode } from "@/lib/countries";
 import { createFileRoute, useRouter } from "@tanstack/react-router";
 import { useEffect, useState } from "react";
+import PushStatus from "@/components/PushStatus";
 import { useServerFn } from "@tanstack/react-start";
 import { supabase } from "@/integrations/supabase/client";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
@@ -10,7 +11,7 @@ import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Textarea } from "@/components/ui/textarea";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
-import { Loader2Icon, SaveIcon, LogOutIcon, BellRingIcon, SendIcon } from "lucide-react";
+import { Loader2Icon, SaveIcon, LogOutIcon, SendIcon } from "lucide-react";
 import { ImageUpload } from "@/components/ImageUpload";
 import { toast } from "sonner";
 import { Switch } from "@/components/ui/switch";
@@ -23,7 +24,7 @@ import { CZ_DISTRICT_CENTERS } from "@/lib/cz-districts";
 import { AT_DISTRICT_CENTERS } from "@/lib/at-districts";
 import { useLanguage } from "@/i18n";
 import { useIsStaff } from "@/hooks/useIsStaff";
-import { LANG_NAMES, LANGS, type TranslationKey } from "@/i18n";
+import { type TranslationKey } from "@/i18n";
 import { PL_DISTRICT_CENTERS } from "@/lib/pl-districts";
 import { HU_DISTRICT_CENTERS } from "@/lib/hu-districts";
 
@@ -78,7 +79,7 @@ export const Route = createFileRoute("/_authenticated/profil")({
 
 function ProfilePage() {
   const router = useRouter();
-  const { t, lang, setLang } = useLanguage();
+  const { t } = useLanguage();
   const { isStaff } = useIsStaff();
   const queryClient = useQueryClient();
   const fetchProfile = useServerFn(getProfile);
@@ -263,117 +264,8 @@ function ProfilePage() {
     <main className="min-h-screen bg-background px-4 py-12 sm:px-6 lg:px-8">
       <div className="mx-auto max-w-2xl">
         <h1 className="mb-6 text-3xl font-bold text-foreground">{t("profile.title")}</h1>
-
-        <Card className="mb-6 border-border bg-surface">
-          <CardHeader>
-            <CardTitle className="flex items-center gap-2 text-xl text-foreground">
-              <BellRingIcon className="h-5 w-5 text-primary" />
-              {t("profile.notifSummaryTitle")}
-            </CardTitle>
-          </CardHeader>
-          <CardContent className="space-y-3">
-            {(() => {
-              const enabled = NOTIF_FIELDS.filter(
-                (f) => (profile as unknown as Record<string, boolean>)[f.key],
-              ).map((f) => t(f.labelKey));
-              return enabled.length > 0 ? (
-                <div className="flex flex-wrap gap-1.5">
-                  {enabled.map((label) => (
-                    <span
-                      key={label}
-                      className="rounded-full border border-border/60 bg-card/60 px-2.5 py-1 text-xs font-medium text-foreground"
-                    >
-                      {label}
-                    </span>
-                  ))}
-                </div>
-              ) : (
-                <p className="text-sm text-muted-foreground">{t("profile.notifSummaryNone")}</p>
-              );
-            })()}
-            <p className="text-xs text-muted-foreground">
-              {profile.home_okres
-                ? t("profile.notifSummaryInDistrict", { okres: profile.home_okres })
-                : t("profile.notifSummaryNoDistrict")}
-            </p>
-            <Button
-              type="button"
-              variant="outline"
-              size="sm"
-              onClick={() => void handleTestPush()}
-              disabled={testingPush}
-            >
-              {testingPush ? (
-                <Loader2Icon className="mr-2 h-4 w-4 animate-spin" />
-              ) : (
-                <SendIcon className="mr-2 h-4 w-4" />
-              )}
-              {testingPush ? t("profile.notifTestSending") : t("profile.notifTestButton")}
-            </Button>
-          </CardContent>
-        </Card>
-
+        <div className="space-y-6">
         <Card className="border-border bg-surface">
-          <CardHeader>
-            <CardTitle className="text-xl text-foreground">{t("profile.dataTitle")}</CardTitle>
-          </CardHeader>
-          <CardContent>
-            <form onSubmit={handleSubmit} className="space-y-4">
-              <div className="space-y-2">
-                <Label htmlFor="username">{t("profile.username")}</Label>
-                <Input
-                  id="username"
-                  value={form.username}
-                  onChange={(e) => setForm({ ...form, username: e.target.value })}
-                  placeholder={t("profile.usernamePlaceholder")}
-                  className="bg-background"
-                />
-              </div>
-              <div className="space-y-2">
-                <Label htmlFor="display_name">{t("profile.displayName")}</Label>
-                <Input
-                  id="display_name"
-                  value={form.display_name}
-                  onChange={(e) => setForm({ ...form, display_name: e.target.value })}
-                  placeholder={t("profile.displayNamePlaceholder")}
-                  className="bg-background"
-                />
-              </div>
-              <ImageUpload
-                id="avatar"
-                label={t("profile.avatar")}
-                bucket="avatars"
-                folder={profile?.id}
-                value={form.avatar_url}
-                onChange={(url) => setForm((f) => ({ ...f, avatar_url: url }))}
-              />
-              <div className="space-y-2">
-                <Label htmlFor="bio">{t("profile.bio")}</Label>
-                <Textarea
-                  id="bio"
-                  value={form.bio}
-                  onChange={(e) => setForm({ ...form, bio: e.target.value })}
-                  placeholder={t("profile.bioPlaceholder")}
-                  className="bg-background"
-                  rows={4}
-                />
-              </div>
-              <div className="flex items-center gap-3 pt-2">
-                <Button type="submit" disabled={saving}>
-                  {saving ? (
-                    <Loader2Icon className="mr-2 h-4 w-4 animate-spin" />
-                  ) : (
-                    <SaveIcon className="mr-2 h-4 w-4" />
-                  )}
-                  {t("profile.save")}
-                </Button>
-                {saved && <span className="text-sm text-accent">{t("profile.savedNotice")}</span>}
-              </div>
-            </form>
-          </CardContent>
-        </Card>
-
-        <Card className="mt-6 border-border bg-surface">
           <CardHeader>
             <CardTitle className="text-xl text-foreground">{t("profile.homeDistrictTitle")}</CardTitle>
           </CardHeader>
@@ -420,18 +312,9 @@ function ProfilePage() {
                 <p className="mt-1">{t("profile.neighborHint", { okres: homeOkres })}</p>
               </div>
             )}
-            <Button onClick={handleSubmit} disabled={saving} size="sm">
-              {saving ? (
-                <Loader2Icon className="mr-2 h-4 w-4 animate-spin" />
-              ) : (
-                <SaveIcon className="mr-2 h-4 w-4" />
-              )}
-              {t("profile.saveShort")}
-            </Button>
           </CardContent>
         </Card>
-
-        <Card className="mt-6 border-border bg-surface">
+        <Card className="border-border bg-surface">
           <CardHeader>
             <CardTitle className="text-xl text-foreground">{t("profile.favoritePlacesTitle")}</CardTitle>
           </CardHeader>
@@ -506,22 +389,14 @@ function ProfilePage() {
                 />
               </div>
             )}
-            <Button onClick={handleSubmit} disabled={saving} size="sm">
-              {saving ? (
-                <Loader2Icon className="mr-2 h-4 w-4 animate-spin" />
-              ) : (
-                <SaveIcon className="mr-2 h-4 w-4" />
-              )}
-              {t("profile.saveShort")}
-            </Button>
           </CardContent>
         </Card>
-
-        <Card className="mt-6 border-border bg-surface">
+        <Card className="border-border bg-surface">
           <CardHeader>
             <CardTitle className="text-xl text-foreground">{t("profile.pushTitle")}</CardTitle>
           </CardHeader>
           <CardContent className="space-y-4">
+            <PushStatus />
             <p className="text-sm text-muted-foreground">{t("profile.pushHint")}</p>
             {isStaff && (
               <div className="space-y-2 rounded-md border border-border bg-background/50 p-3">
@@ -562,18 +437,25 @@ function ProfilePage() {
                 />
               </div>
             ))}
-            <Button onClick={handleSubmit} disabled={saving} size="sm">
-              {saving ? (
-                <Loader2Icon className="mr-2 h-4 w-4 animate-spin" />
-              ) : (
-                <SaveIcon className="mr-2 h-4 w-4" />
-              )}
-              {t("profile.saveShort")}
-            </Button>
+            <div className="pt-1">
+              <Button
+                type="button"
+                variant="outline"
+                size="sm"
+                onClick={() => void handleTestPush()}
+                disabled={testingPush}
+              >
+                {testingPush ? (
+                  <Loader2Icon className="mr-2 h-4 w-4 animate-spin" />
+                ) : (
+                  <SendIcon className="mr-2 h-4 w-4" />
+                )}
+                {testingPush ? t("profile.notifTestSending") : t("profile.notifTestButton")}
+              </Button>
+            </div>
           </CardContent>
         </Card>
-
-        <Card className="mt-6 border-border bg-surface">
+        <Card className="border-border bg-surface">
           <CardHeader>
             <CardTitle className="text-xl text-foreground">{t("profile.quietHoursTitle")}</CardTitle>
           </CardHeader>
@@ -632,38 +514,64 @@ function ProfilePage() {
                 onCheckedChange={(v) => setQuiet((q) => ({ ...q, quiet_allow_severe: v }))}
               />
             </div>
-            <Button onClick={handleSubmit} disabled={saving} size="sm">
-              {saving ? (
-                <Loader2Icon className="mr-2 h-4 w-4 animate-spin" />
-              ) : (
-                <SaveIcon className="mr-2 h-4 w-4" />
-              )}
-              {t("profile.saveShort")}
-            </Button>
           </CardContent>
         </Card>
-
-        <Card className="mt-6 border-border bg-surface">
+        <Card className="border-border bg-surface">
           <CardHeader>
-            <CardTitle className="text-xl text-foreground">{t("profile.languageTitle")}</CardTitle>
+            <CardTitle className="text-xl text-foreground">{t("profile.dataTitle")}</CardTitle>
           </CardHeader>
-          <CardContent className="space-y-4">
-            <p className="text-sm text-muted-foreground">{t("profile.languageHint")}</p>
-            <div className="flex flex-wrap gap-2">
-              {LANGS.map((l) => (
-                <Button
-                  key={l}
-                  type="button"
-                  variant={lang === l ? "default" : "outline"}
-                  size="sm"
-                  onClick={() => setLang(l)}
-                >
-                  {LANG_NAMES[l]}
-                </Button>
-              ))}
-            </div>
+          <CardContent>
+            <form onSubmit={handleSubmit} className="space-y-4">
+              <div className="space-y-2">
+                <Label htmlFor="username">{t("profile.username")}</Label>
+                <Input
+                  id="username"
+                  value={form.username}
+                  onChange={(e) => setForm({ ...form, username: e.target.value })}
+                  placeholder={t("profile.usernamePlaceholder")}
+                  className="bg-background"
+                />
+              </div>
+              <div className="space-y-2">
+                <Label htmlFor="display_name">{t("profile.displayName")}</Label>
+                <Input
+                  id="display_name"
+                  value={form.display_name}
+                  onChange={(e) => setForm({ ...form, display_name: e.target.value })}
+                  placeholder={t("profile.displayNamePlaceholder")}
+                  className="bg-background"
+                />
+              </div>
+              <ImageUpload
+                id="avatar"
+                label={t("profile.avatar")}
+                bucket="avatars"
+                folder={profile?.id}
+                value={form.avatar_url}
+                onChange={(url) => setForm((f) => ({ ...f, avatar_url: url }))}
+              />
+              <div className="space-y-2">
+                <Label htmlFor="bio">{t("profile.bio")}</Label>
+                <Textarea
+                  id="bio"
+                  value={form.bio}
+                  onChange={(e) => setForm({ ...form, bio: e.target.value })}
+                  placeholder={t("profile.bioPlaceholder")}
+                  className="bg-background"
+                  rows={4}
+                />
+              </div>
+            </form>
           </CardContent>
         </Card>
+        <div className="sticky bottom-20 z-30 mt-2 flex flex-wrap items-center gap-3 rounded-xl border border-border bg-background/95 p-3 shadow-lg backdrop-blur sm:bottom-4">
+          <Button type="button" onClick={handleSubmit} disabled={saving}>
+            {saving ? <Loader2Icon className="mr-2 h-4 w-4 animate-spin" /> : <SaveIcon className="mr-2 h-4 w-4" />}
+            {t("profile.save")}
+          </Button>
+          {saved && <span className="text-sm text-accent">{t("profile.savedNotice")}</span>}
+        </div>
+        </div>
 
         <div className="mt-6">
           <Button variant="outline" onClick={handleSignOut} className="w-full sm:w-auto">

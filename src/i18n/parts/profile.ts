@@ -20,7 +20,7 @@ export const sk = {
   "profile.saveError": "Profil sa nepodarilo uložiť.",
   "profile.homeDistrictTitle": "Môj okres",
   "profile.homeDistrictHint":
-    "Tvoje hlavné bydlisko. Podľa neho ti budú chodiť upozornenia na búrky, silný vietor a hlásenia z tvojho okresu aj zo susedných okresov. Toto nastavenie má prednosť pred obľúbenými mestami.",
+    "Tvoje hlavné bydlisko. Podľa neho ti budú chodiť upozornenia na búrky, silný vietor, hlásenia a Upozornenia SWS z tvojho okresu aj zo susedných okresov.",
   "profile.country": "Krajina",
   "profile.homeDistrict": "Okres bydliska",
   "profile.homeDistrictNone": "— nevybraté (použijú sa obľúbené mestá) —",
@@ -28,7 +28,7 @@ export const sk = {
   "profile.neighborHint": "Upozornenia prídu z okresu {okres} aj z vymenovaných susedných okresov.",
   "profile.favoritePlacesTitle": "Obľúbené mestá",
   "profile.favoritePlacesHint":
-    "Miesta, ktoré chceš mať rýchlo poruke na úvodnej obrazovke (teplota vzduchu, počasie). Ak okres bydliska nemáš vybratý, slúžia aj ako náhrada — upozornenia na búrky a hlásenia ti prídu z okresov týchto miest. Ak máš okres bydliska vybratý, obľúbené mestá ovplyvnia len dashboard.",
+    "Miesta, ktoré chceš mať rýchlo poruke na úvodnej obrazovke (teplota vzduchu, počasie). Upozornenia ti prídu aj z okresov týchto miest – popri okrese bydliska, aj keď sú v inej krajine.",
   "profile.noPlaces": "Zatiaľ žiadne mesto.",
   "profile.removePlace": "Odstrániť {name}",
   "profile.favoriteCountry": "Krajina",
