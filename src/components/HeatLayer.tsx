@@ -24,6 +24,7 @@ export default function HeatLayer({
   opacity = 0.75,
   radiusKm = 18,
   maxKm,
+  power = 1.2,
 }: {
   points: HeatPoint[];
   clip: FeatureCollection;
@@ -33,6 +34,8 @@ export default function HeatLayer({
   radiusKm?: number;
   /** Pri plochách z riedkych hlásení: farba len do tejto vzdialenosti od najbližšieho bodu (km). */
   maxKm?: number;
+  /** Exponent interpolácie (vyšší = lokálnejšie hodnoty, menej rozmazania). */
+  power?: number;
 }) {
   const map = useMap();
 
@@ -72,7 +75,7 @@ export default function HeatLayer({
           for (const [qx, qy, v] of pts) {
             const d2 = (qx - x) ** 2 + (qy - y) ** 2;
             if (d2 < near) near = d2;
-            const w = 1 / Math.max(1, d2) ** 1.2;
+            const w = 1 / Math.max(1, d2) ** power;
             n += w * v;
             d += w;
           }
@@ -144,7 +147,7 @@ export default function HeatLayer({
     return () => {
       overlay.remove();
     };
-  }, [map, points, clip, stops, mode, opacity, radiusKm]);
+  }, [map, points, clip, stops, mode, opacity, radiusKm, maxKm, power]);
 
   return null;
 }

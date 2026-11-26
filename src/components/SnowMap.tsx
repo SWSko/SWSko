@@ -120,7 +120,13 @@ function SnowMarkers({ points, compact }: { points: SnowPoint[]; compact: boolea
 }
 
 /** Mapa nahlásenej snehovej pokrývky: body s výškou v cm alebo súvislá plocha. */
-export default function SnowMap({ points }: { points: SnowPoint[] }) {
+/** Meranie výšky snehu z automatickej stanice SHMÚ. */
+export type StationSnow = { id: string; name: string; lat: number; lon: number; depth: number; obsTime: string };
+
+const stationTime = (iso: string) =>
+  new Date(iso).toLocaleTimeString("sk-SK", { timeZone: "Europe/Bratislava", hour: "2-digit", minute: "2-digit" });
+
+export default function SnowMap({ points, stations = [] }: { points: SnowPoint[]; stations?: StationSnow[] }) {
   const [geo, setGeo] = useState<FeatureCollection | null>(null);
   const [heat, setHeat] = useHeatMode("snow");
   const [compact, setCompact] = useState(false);
@@ -144,8 +150,9 @@ export default function SnowMap({ points }: { points: SnowPoint[] }) {
   }, []);
 
   const heatPoints = useMemo<HeatPoint[]>(
-    () => snowHeatPoints(points),
-    [points],
+    // Hlásenia aj stanice spolu, aby pomocná mriežka „bez snehu“ vznikla len mimo oboch.
+    () => snowHeatPoints([...points, ...stations]),
+    [points, stations],
   );
 
   return (
@@ -165,8 +172,28 @@ export default function SnowMap({ points }: { points: SnowPoint[] }) {
             data={geo}
             style={() => ({ ...DISTRICT_BASE_STYLE, ...(heat ? { fillOpacity: 0 } : {}) })}
           />
-          {heat ? <HeatLayer points={heatPoints} clip={geo} stops={HEAT_SCALES.snow} maxKm={25} /> : null}
+          {heat ? <HeatLayer points={heatPoints} clip={geo} stops={HEAT_SCALES.snow} maxKm={25} power={2.5} /> : null}
           <SnowMarkers points={points} compact={compact} />
+          {stations.map((st) => (
+            <Marker
+              key={`st-${st.id}`}
+              position={[st.lat, st.lon]}
+              icon={L.divIcon({
+                className: "sws-temp-label",
+                // Stanica SHMÚ: hranatý štítok s prerušovaným okrajom, odlíšený od hlásení ľudí.
+                html: `<span style="display:inline-block;padding:1px 6px;border-radius:4px;background:rgba(7,11,20,.9);border:2px dashed ${snowColor(st.depth)};color:#fff;font-weight:700;font-size:11px;white-space:nowrap">${Math.round(st.depth)} cm</span>`,
+                iconSize: [50, 20],
+                iconAnchor: [25, 10],
+              })}
+            >
+              <Popup>
+                <strong>{st.name}</strong>
+                <div className="text-xs">automatická stanica SHMÚ</div>
+                <div className="text-base font-bold">{Math.round(st.depth)} cm snehu</div>
+                <div className="text-xs">meranie o {stationTime(st.obsTime)}</div>
+              </Popup>
+            </Marker>
+          ))}
         </MapContainer>
       ) : null}
       <HeatToggle on={heat} onChange={setHeat} />

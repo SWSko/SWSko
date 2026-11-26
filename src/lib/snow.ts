@@ -48,3 +48,28 @@ export function snowColor(cm: number): string {
 
 /** Rýchla voľba výšky vo formulári. */
 export const SNOW_QUICK = [0, 2, 5, 10, 15, 20, 30, 50];
+
+/**
+ * Ultrazvukové snímače snehu niekedy hlásia nezmysly (napr. 119 cm v Podunajsku, kým okolie má 0–5 cm).
+ * Stanicu vyradíme, ak je výrazne vyššia než medián jej 3 najbližších susedov (do 100 km).
+ */
+export function plausibleSnowStations<T extends { lat: number; lon: number; depth: number }>(list: T[]): T[] {
+  const km = (a: T, b: T) => {
+    const dy = (a.lat - b.lat) * 111;
+    const dx = (a.lon - b.lon) * 111 * Math.cos((a.lat * Math.PI) / 180);
+    return Math.hypot(dx, dy);
+  };
+  return list.filter((s) => {
+    const near = list
+      .filter((o) => o !== s)
+      .map((o) => ({ o, d: km(s, o) }))
+      .filter((x) => x.d < 100)
+      .sort((a, b) => a.d - b.d)
+      .slice(0, 3)
+      .map((x) => x.o.depth)
+      .sort((a, b) => a - b);
+    if (near.length < 2) return true;
+    const median = near[Math.floor(near.length / 2)]!;
+    return s.depth <= median * 3 + 25;
+  });
+}

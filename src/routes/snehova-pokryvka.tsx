@@ -11,8 +11,9 @@ import { useIsStaff } from "@/hooks/useIsStaff";
 import { Button } from "@/components/ui/button";
 import { refreshReports } from "@/lib/reports-refresh";
 import { toast } from "sonner";
-import { isSnowReportActive, parseSnowText, SNOW_STOPS, SNOW_WINDOW_HOURS, snowColor } from "@/lib/snow";
-import type { SnowPoint } from "@/components/SnowMap";
+import { plausibleSnowStations, isSnowReportActive, parseSnowText, SNOW_STOPS, SNOW_WINDOW_HOURS, snowColor } from "@/lib/snow";
+import type { SnowPoint, StationSnow } from "@/components/SnowMap";
+import { getSkObservations } from "@/lib/observations.functions";
 import SnowForm from "@/components/SnowForm";
 import SnowImageExport from "@/components/SnowImageExport";
 import ShareButtons from "@/components/ShareButtons";
@@ -100,6 +101,25 @@ function SnowPage() {
   }, [data, now]);
 
   const [hours, setHours] = useState<6 | 12 | 24>(24);
+
+  // Merania výšky snehu z automatických staníc SHMÚ (ultrazvukový snímač).
+  const fetchObs = useServerFn(getSkObservations);
+  const [showStations, setShowStations] = useState(true);
+  const { data: obs } = useQuery({
+    queryKey: ["sk-observations", "snow"],
+    queryFn: () => fetchObs(),
+    refetchInterval: 10 * 60_000,
+  });
+  const stations = useMemo<StationSnow[]>(
+    () =>
+      (obs ?? [])
+        .filter((r) => r.source === "SHMÚ" && r.snow != null && r.lat != null && r.lon != null)
+        .map((r) => ({ id: r.id, name: r.name, lat: r.lat as number, lon: r.lon as number, depth: r.snow as number, obsTime: r.obsTime }))
+        .sort((a, b) => b.depth - a.depth),
+    [obs],
+  );
+  const stationsOk = useMemo(() => plausibleSnowStations(stations), [stations]
+  );
   const [filter, setFilter] = useState("");
 
   const allPoints = useMemo<SnowPoint[]>(
@@ -212,9 +232,45 @@ function SnowPage() {
 
       <ClientOnly fallback={<div className="aspect-[2/1] rounded-xl border border-border bg-card/40" />}>
         <Suspense fallback={<div className="flex aspect-[2/1] items-center justify-center rounded-xl border border-border"><Loader2 className="h-8 w-8 animate-spin" /></div>}>
-          <SnowMap points={points} />
+          <SnowMap points={points} stations={showStations ? stationsOk : []} />
         </Suspense>
       </ClientOnly>
+
+      <div className="mt-3 flex flex-wrap items-center justify-between gap-2 text-sm">
+        <label className="inline-flex min-h-10 cursor-pointer items-center gap-2">
+          <input
+            type="checkbox"
+            checked={showStations}
+            onChange={(e) => setShowStations(e.target.checked)}
+            className="h-4 w-4"
+          />
+          Merania staníc SHMÚ ({stationsOk.length})
+        </label>
+        <span className="text-xs text-muted-foreground">
+          Hranatý štítok s prerušovaným okrajom = stanica SHMÚ, okrúhly = hlásenie ľudí
+        </span>
+      </div>
+
+      {showStations && stationsOk.length ? (
+        <section className="mt-4">
+          <h2 className="mb-2 text-lg font-semibold">Merania staníc SHMÚ</h2>
+          <div className="flex flex-wrap gap-2">
+            {stationsOk.slice(0, 12).map((st) => (
+              <span
+                key={st.id}
+                className="inline-flex items-center gap-2 rounded-lg border border-dashed px-3 py-1.5 text-sm"
+                style={{ borderColor: snowColor(st.depth) }}
+              >
+                {st.name}
+                <strong>{Math.round(st.depth)} cm</strong>
+              </span>
+            ))}
+          </div>
+          <p className="mt-2 text-xs text-muted-foreground">
+            Zdroj: SHMÚ open data, automatické meteostanice (ultrazvukový snímač výšky snehu). Neukazujú sa hodnoty pod 1 cm, pri teplote nad 3 °C a výrazne vyššie než okolité stanice (chyba snímača).
+          </p>
+        </section>
+      ) : null}
 
       <ul className="mt-3 flex flex-wrap gap-x-3 gap-y-1 text-xs text-muted-foreground" aria-label="Legenda">
         {SNOW_STOPS.slice(1).map(([v, c], i, arr) => (
