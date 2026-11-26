@@ -87,7 +87,8 @@ function SnowMarkers({ points, compact }: { points: SnowPoint[]; compact: boolea
             />
           );
         }
-        const p = c.pts[0]!;
+        const p = c.pts[0];
+        if (!p) return null;
         const old = Date.now() - new Date(p.created_at).getTime() > 12 * 3600_000;
         return (
           <Marker
@@ -150,7 +151,7 @@ export default function SnowMap({ points, stations = [] }: { points: SnowPoint[]
   }, []);
 
   const heatPoints = useMemo<HeatPoint[]>(
-    // Hlásenia aj stanice spolu, aby pomocná mriežka „bez snehu“ vznikla len mimo oboch.
+    // Rodič posiela iba vybraný zdroj; rovnaké body určujú aj plochu snehu.
     () => snowHeatPoints([...points, ...stations]),
     [points, stations],
   );

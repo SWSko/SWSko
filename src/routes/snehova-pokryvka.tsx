@@ -14,6 +14,7 @@ import { toast } from "sonner";
 import { plausibleSnowStations, isSnowReportActive, parseSnowText, SNOW_STOPS, SNOW_WINDOW_HOURS, snowColor } from "@/lib/snow";
 import type { SnowPoint, StationSnow } from "@/components/SnowMap";
 import { getSkObservations } from "@/lib/observations.functions";
+import { selectSnowMapData, type SnowMapSource } from "@/lib/snow-map-source";
 import SnowForm from "@/components/SnowForm";
 import SnowImageExport from "@/components/SnowImageExport";
 import ShareButtons from "@/components/ShareButtons";
@@ -38,13 +39,13 @@ export const Route = createFileRoute("/snehova-pokryvka")({
   }),
   head: () => ({
     meta: [
-      { title: "Snehová pokrývka na Slovensku — hlásenia ľudí | SWS" },
+      { title: "Snehová pokrývka na Slovensku — SHMÚ a hlásenia ľudí | SWS" },
       {
         name: "description",
-        content: "Koľko snehu je práve teraz vo vašom okolí? Mapa výšky snehovej pokrývky z hlásení ľudí z celého Slovenska.",
+        content: "Mapa výšky snehovej pokrývky na Slovensku s výberom meraní SHMÚ alebo hlásení ľudí.",
       },
       { property: "og:title", content: "Snehová pokrývka na Slovensku — SWS" },
-      { property: "og:description", content: "Aktuálna výška snehovej pokrývky z hlásení ľudí na Slovensku." },
+      { property: "og:description", content: "Aktuálna výška snehovej pokrývky na Slovensku z meraní SHMÚ alebo hlásení ľudí." },
       { property: "og:type", content: "website" },
       { name: "twitter:card", content: "summary" },
       { property: "og:url", content: "https://swsko.sk/snehova-pokryvka" },
@@ -104,8 +105,8 @@ function SnowPage() {
 
   // Merania výšky snehu z automatických staníc SHMÚ (ultrazvukový snímač).
   const fetchObs = useServerFn(getSkObservations);
-  const [showStations, setShowStations] = useState(true);
-  const { data: obs } = useQuery({
+  const [source, setSource] = useState<SnowMapSource>("people");
+  const { data: obs, isLoading: stationsLoading, isError: stationsError } = useQuery({
     queryKey: ["sk-observations", "snow"],
     queryFn: () => fetchObs(),
     refetchInterval: 10 * 60_000,
@@ -152,6 +153,7 @@ function SnowPage() {
     [allPoints, elevations, hours, now],
   );
   const snowLine = useMemo(() => estimateSnowLine(points), [points]);
+  const mapData = useMemo(() => selectSnowMapData(source, points, stationsOk), [source, points, stationsOk]);
   const q = filter.trim().toLocaleLowerCase("sk");
   const matches = (s: string | null) => !!s && s.toLocaleLowerCase("sk").includes(q);
   const listPoints = q ? points.filter((p) => matches(p.lokalita) || matches(p.okres)) : points;
@@ -189,16 +191,22 @@ function SnowPage() {
           <div>
             <h1 className="text-2xl font-semibold tracking-tight sm:text-3xl">Snehová pokrývka</h1>
             <p className="text-sm text-muted-foreground">
-              Výška snehu v cm z hlásení ľudí za posledných {hours} hodín.
+              {source === "people" ? `Výška snehu v cm z hlásení ľudí za posledných ${hours} hodín.` : "Aktuálne merania výšky snehu v cm zo staníc SHMÚ."}
             </p>
           </div>
         </div>
         <div className="flex flex-wrap items-center justify-end gap-2">
-          <SnowImageExport points={points} />
+          {source === "people" ? <SnowImageExport points={points} /> : null}
           <ShareButtons url="https://swsko.sk/snehova-pokryvka" title="Snehová pokrývka na Slovensku — SWS" variant="compact" />
         </div>
       </header>
 
+      <div className="mb-4 grid grid-cols-2 gap-2" role="group" aria-label="Zdroj údajov snehu">
+        <Button variant={source === "shmu" ? "default" : "outline"} aria-pressed={source === "shmu"} onClick={() => setSource("shmu")}>Údaje SHMÚ</Button>
+        <Button variant={source === "people" ? "default" : "outline"} aria-pressed={source === "people"} onClick={() => setSource("people")}>Hlásenia ľudí</Button>
+      </div>
+
+      {source === "people" ? <>
       <div className="mb-3 flex flex-wrap items-center gap-2" role="group" aria-label="Obdobie">
         <span className="text-xs text-muted-foreground">Za posledných:</span>
         {([6, 12, 24] as const).map((h) => (
@@ -230,30 +238,20 @@ function SnowPage() {
         </div>
       </div>
 
+      </> : null}
       <ClientOnly fallback={<div className="aspect-[2/1] rounded-xl border border-border bg-card/40" />}>
         <Suspense fallback={<div className="flex aspect-[2/1] items-center justify-center rounded-xl border border-border"><Loader2 className="h-8 w-8 animate-spin" /></div>}>
-          <SnowMap points={points} stations={showStations ? stationsOk : []} />
+          <SnowMap points={mapData.points} stations={mapData.stations} />
         </Suspense>
       </ClientOnly>
 
-      <div className="mt-3 flex flex-wrap items-center justify-between gap-2 text-sm">
-        <label className="inline-flex min-h-10 cursor-pointer items-center gap-2">
-          <input
-            type="checkbox"
-            checked={showStations}
-            onChange={(e) => setShowStations(e.target.checked)}
-            className="h-4 w-4"
-          />
-          Merania staníc SHMÚ ({stationsOk.length})
-        </label>
-        <span className="text-xs text-muted-foreground">
-          Hranatý štítok s prerušovaným okrajom = stanica SHMÚ, okrúhly = hlásenie ľudí
-        </span>
-      </div>
+      {source === "shmu" && stationsLoading ? <p className="mt-4 text-sm text-muted-foreground">Načítavam merania SHMÚ…</p> : null}
+      {source === "shmu" && stationsError ? <p className="mt-4 text-sm text-muted-foreground">Merania SHMÚ sa nepodarilo načítať.</p> : null}
+      {source === "shmu" && !stationsLoading && !stationsError && !stationsOk.length ? <p className="mt-4 text-sm text-muted-foreground">Momentálne nie sú dostupné použiteľné merania snehovej pokrývky SHMÚ.</p> : null}
 
-      {showStations && stationsOk.length ? (
+      {source === "shmu" && stationsOk.length ? (
         <section className="mt-4">
-          <h2 className="mb-2 text-lg font-semibold">Merania staníc SHMÚ</h2>
+          <h2 className="mb-2 text-lg font-semibold">Merania staníc SHMÚ ({stationsOk.length})</h2>
           <div className="flex flex-wrap gap-2">
             {stationsOk.slice(0, 12).map((st) => (
               <span
@@ -281,7 +279,7 @@ function SnowPage() {
         ))}
       </ul>
 
-      {isLoading ? (
+      {source !== "people" ? null : isLoading ? (
         <p className="mt-6 text-sm text-muted-foreground">Načítavam hlásenia…</p>
       ) : isError ? (
         <p className="mt-6 text-sm text-muted-foreground">Hlásenia sa nepodarilo načítať.</p>

@@ -34,3 +34,4 @@
 - Reuse authenticated RLS-backed report deletion for snow moderation and invalidate both report and snow query families, so deleted measurements disappear from maps and summaries without bypassing existing permissions.
 - Keep snow retention separate in the existing report purge job and expire cached snow points by their creation timestamp, so ordinary report cleanup cannot remove snow early and map/export inputs never extend its lifetime.
 - Snow report photos are stored in the private snow-photos bucket via a server upload and served through /api/public/snow-photo/$name, because public buckets are blocked and anonymous reporters must not write to storage directly.
+- Select snow map inputs exclusively through the browser-safe source selector before passing them to SnowMap, so markers and interpolated area never mix station measurements with community reports.

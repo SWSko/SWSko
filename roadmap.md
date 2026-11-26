@@ -1,5 +1,8 @@
 # Úlohy
 
+## Prepínač zdroja snehovej mapy
+- [x] Oddeliť SHMÚ a hlásenia ľudí pri bodoch aj ploche; 11 testov, živé prepínanie oboch zdrojov na mobile a počítači, bez pretečenia a chýb; build OK
+
 ## Platnosť snehových hlásení
 - [x] Oddeliť sneh od 45-minútového čistenia a mazať až po 24 hodinách; opravená existujúca úloha bez zmeny frekvencie
 - [x] 10 testov, 6 hraničných prípadov priamo v databáze, reálne hlásenie staršie ako 45 minút zachované; živá mapa s 12 zobrazenými hláseniami a automatické zmiznutie po posune času o 24 hodín; bez chýb, build OK
