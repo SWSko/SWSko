@@ -11,26 +11,38 @@ import { ImageDown, Loader2 } from "lucide-react";
 import { toast } from "sonner";
 import { renderSnowImage } from "@/lib/snow-image";
 import { renderSnowStoryImage } from "@/lib/snow-image-story";
-import { snowImageFilename, type SnowImagePoint } from "@/lib/snow-image-common";
+import {
+  snowImageEmptyText,
+  snowImageFilename,
+  type SnowImagePoint,
+  type SnowImageSource,
+} from "@/lib/snow-image-common";
 import SocialDownloadButtons from "@/components/SocialDownloadButtons";
 
 /**
- * Obrázok nahlásenej snehovej pokrývky — náhľad a sťahovanie v dvoch formátoch
+ * Obrázok snehovej pokrývky — náhľad a sťahovanie v dvoch formátoch
  * (Facebook 1200 × 1200, Instagram Story 1080 × 1920).
+ * Zdroj bodov je buď hlásenie ľudí, alebo meranie stanice SHMÚ.
  */
-export default function SnowImageExport({ points }: { points: SnowImagePoint[] }) {
+export default function SnowImageExport({
+  points,
+  source = "people",
+}: {
+  points: SnowImagePoint[];
+  source?: SnowImageSource;
+}) {
   const [open, setOpen] = useState(false);
   const [busy, setBusy] = useState(false);
   const [preview, setPreview] = useState<{ dataUrl: string; blob: Blob } | null>(null);
 
   const generate = async () => {
     if (!points.length) {
-      toast.error("Zatiaľ nikto nenahlásil výšku snehu.");
+      toast.error(snowImageEmptyText(source));
       return;
     }
     setBusy(true);
     try {
-      setPreview(await renderSnowImage(points));
+      setPreview(await renderSnowImage(points, source));
       setOpen(true);
     } catch (e) {
       toast.error(e instanceof Error ? e.message : "Obrázok sa nepodarilo vytvoriť.");
@@ -51,9 +63,9 @@ export default function SnowImageExport({ points }: { points: SnowImagePoint[] }
           <DialogHeader>
             <DialogTitle>Snehová pokrývka — obrázok na stiahnutie</DialogTitle>
             <DialogDescription>
-              Okresy sú vyfarbené podľa najvyššej nahlásenej výšky snehu, body ukazujú jednotlivé
-              hlásenia. Stiahnuť môžete pre Facebook (1200 × 1200) alebo Instagram Story
-              (1080 × 1920).
+              {source === "shmu"
+                ? "Okresy sú vyfarbené podľa najvyššieho merania stanice SHMÚ, body ukazujú jednotlivé stanice. Stiahnuť môžete pre Facebook (1200 × 1200) alebo Instagram Story (1080 × 1920)."
+                : "Okresy sú vyfarbené podľa najvyššej nahlásenej výšky snehu, body ukazujú jednotlivé hlásenia. Stiahnuť môžete pre Facebook (1200 × 1200) alebo Instagram Story (1080 × 1920)."}
             </DialogDescription>
           </DialogHeader>
           {preview ? (
@@ -69,8 +81,8 @@ export default function SnowImageExport({ points }: { points: SnowImagePoint[] }
             </Button>
             <SocialDownloadButtons
               preview={preview}
-              filename={snowImageFilename()}
-              renderStory={() => renderSnowStoryImage(points)}
+              filename={snowImageFilename(source)}
+              renderStory={() => renderSnowStoryImage(points, source)}
             />
           </div>
         </DialogContent>

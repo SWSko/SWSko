@@ -2,7 +2,9 @@
  * Čistá logika pre obrázok snehovej pokrývky (klientsky bezpečný, bez canvas knižníc).
  * Zdieľajú ju Facebook grafika (1200 × 1200) aj Instagram Story (1080 × 1920).
  */
-import { SNOW_STOPS } from "@/lib/snow";
+import type { FeatureCollection } from "geojson";
+import { SNOW_STOPS, SNOW_WINDOW_HOURS } from "@/lib/snow";
+import { featureContains } from "@/lib/geo-utils";
 
 export type SnowImagePoint = {
   id: string;
@@ -144,11 +146,12 @@ export function snowPlace(point: SnowImagePoint): string {
   return `${lok}, okres ${okres}`;
 }
 
-/** Názov súboru s grafiku snehovej pokrývky. */
-export function snowImageFilename(): string {
+/** Názov súboru s grafiku snehovej pokrývky (merania SHMÚ sa líšia v názve). */
+export function snowImageFilename(source: SnowImageSource = "people"): string {
   const d = new Date();
   const pad = (n: number) => String(n).padStart(2, "0");
-  return `sws-sneh-${d.getFullYear()}${pad(d.getMonth() + 1)}${pad(d.getDate())}-${pad(d.getHours())}${pad(d.getMinutes())}.png`;
+  const src = source === "shmu" ? "-shmu" : "";
+  return `sws-sneh${src}-${d.getFullYear()}${pad(d.getMonth() + 1)}${pad(d.getDate())}-${pad(d.getHours())}${pad(d.getMinutes())}.png`;
 }
 
 /**
@@ -174,4 +177,89 @@ export function snowHeatPoints(
     }
   }
   return out;
+}
+
+/** Zdroj údajov pre obrázok: hlásenia ľudí alebo merania staníc SHMÚ. */
+export type SnowImageSource = "people" | "shmu";
+
+/** Meranie stanice SHMÚ prenesené do tvaru bodu obrázka (okres doplníme z mapy). */
+export function stationSnowImagePoints(
+  stations: Array<{ id: string; name: string; lat: number; lon: number; depth: number; obsTime: string }>,
+): SnowImagePoint[] {
+  return stations.map((s) => ({
+    id: s.id,
+    lat: s.lat,
+    lon: s.lon,
+    depth: Math.round(s.depth),
+    lokalita: s.name,
+    okres: null,
+    created_at: s.obsTime,
+    note: "",
+  }));
+}
+
+/**
+ * Doplní okres bodu, ktorý ho nemá (napr. stanice SHMÚ), podľa skutočných hraníc okresov.
+ * Body s okresom necháva bez zmeny.
+ */
+export function withDistricts<P extends { lat: number; lon: number; okres: string | null }>(
+  points: P[],
+  geo: FeatureCollection,
+): P[] {
+  return points.map((p) => {
+    if (p.okres) return p;
+    if (!Number.isFinite(p.lat) || !Number.isFinite(p.lon)) return p;
+    const f = geo.features.find((ft) => featureContains(ft, p.lon, p.lat));
+    const name = (f?.properties as { name?: string } | null | undefined)?.name?.trim();
+    return name ? { ...p, okres: name } : p;
+  });
+}
+
+/** „1 hlásenie / 2 hlásenia / 5 hlásení“ — počítadlo podľa zdroja. */
+export function snowCountWord(source: SnowImageSource, n: number): string {
+  const word =
+    source === "shmu"
+      ? n === 1
+        ? "meranie"
+        : n === 0 || n >= 5
+          ? "meraní"
+          : "merania"
+      : n === 1
+        ? "hlásenie"
+        : n === 0 || n >= 5
+          ? "hlásení"
+          : "hlásenia";
+  return `${n} ${word}`;
+}
+
+/** Podtitulok grafiky: počet bodov a najvyššia hodnota. */
+export function snowImageSubtitle(
+  source: SnowImageSource,
+  count: number,
+  top: SnowImagePoint | undefined,
+): string {
+  const base =
+    source === "shmu"
+      ? snowCountWord("shmu", count)
+      : `${snowCountWord("people", count)} za posledných ${SNOW_WINDOW_HOURS} h`;
+  return top ? `${base} · najviac ${top.depth} cm (${top.lokalita})` : base;
+}
+
+/** Údaj o zdroji v päte grafiky, voliteľne s časom vytvorenia. */
+export function snowImageDataLine(source: SnowImageSource, time?: string): string {
+  const label = source === "shmu" ? "Dáta: SHMÚ, automatické meteostanice" : "Dáta: hlásenia ľudí cez SWS";
+  return time ? `${label} · ${time}` : label;
+}
+
+/** Nadpis TOP zoznamu v grafike. */
+export function snowImageTopLabel(source: SnowImageSource, count: number, visible: number): string {
+  const head = source === "shmu" ? "TOP 5 staníc" : "TOP 5 miest";
+  return `${head} · ${snowCountWord(source, count)} (na mape ${visible})`;
+}
+
+/** Text, keď zdroj nemá žiadny bod. */
+export function snowImageEmptyText(source: SnowImageSource): string {
+  return source === "shmu"
+    ? "Momentálne nie sú dostupné merania snehovej pokrývky."
+    : "Zatiaľ nikto nenahlásil výšku snehu";
 }

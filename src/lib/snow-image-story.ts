@@ -1,13 +1,20 @@
 import { PALETTE, drawBaseMap, type ReportImageResult } from "@/lib/report-image";
 import { drawHeatOverlay, getHeatMode } from "@/lib/heat";
-import { SNOW_WINDOW_HOURS, snowColor } from "@/lib/snow";
+import { snowColor } from "@/lib/snow";
 import {
+  districtSnow,
   drawSnowCard,
   drawSnowScale,
   normalizeName,
   snowPlace,
   snowHeatPoints,
+  snowImageDataLine,
+  snowImageEmptyText,
+  snowImageSubtitle,
+  snowImageTopLabel,
+  withDistricts,
   type SnowImagePoint,
+  type SnowImageSource,
 } from "@/lib/snow-image-common";
 import {
   FONT,
@@ -24,37 +31,34 @@ import {
 } from "@/lib/story-image";
 
 /**
- * Instagram Story (1080 × 1920) s nahlásenou výškou snehovej pokrývky —
- * rovnaký obsah ako Facebook grafika, len na výšku.
+ * Instagram Story (1080 × 1920) s výškou snehovej pokrývky — rovnaký obsah ako
+ * Facebook grafika, len na výšku. Zdroj je hlásenie ľudí alebo meranie stanice SHMÚ.
  */
-export async function renderSnowStoryImage(points: SnowImagePoint[]): Promise<ReportImageResult> {
+export async function renderSnowStoryImage(
+  points: SnowImagePoint[],
+  source: SnowImageSource = "people",
+): Promise<ReportImageResult> {
   const { canvas, ctx } = createStoryCanvas();
   await storyBackground(ctx);
   const { logo, geo } = await loadStoryAssets();
   drawStoryHeader(ctx, logo, "Snehová pokrývka");
 
-  const sorted = [...points].sort((a, b) => b.depth - a.depth);
+  // Stanice SHMÚ nemajú okres — doplníme ho zo skutočných hraníc okresov.
+  const pts = withDistricts(points, geo);
+  const sorted = [...pts].sort((a, b) => b.depth - a.depth);
   const top = sorted[0];
 
   const titleY = 220;
   drawStoryTitle(
     ctx,
     "Snehová pokrývka",
-    `${points.length} ${points.length === 1 ? "hlásenie" : points.length < 5 ? "hlásenia" : "hlásení"} za posledných ${SNOW_WINDOW_HOURS} h${
-      top ? ` · najviac ${top.depth} cm (${top.lokalita})` : ""
-    }`,
+    snowImageSubtitle(source, pts.length, top),
     top ? snowColor(top.depth) : PALETTE.accent,
     titleY,
   );
 
   const mapBox = { x: M, y: titleY + 70, w: W - M * 2, h: 620 };
-  const maxByOkres = new Map<string, number>();
-  for (const p of points) {
-    const okres = (p.okres ?? "").trim();
-    if (!okres) continue;
-    const key = normalizeName(okres);
-    maxByOkres.set(key, Math.max(maxByOkres.get(key) ?? 0, p.depth));
-  }
+  const maxByOkres = new Map(districtSnow(pts).map((d) => [normalizeName(d.okres), d.max]));
   const project = await drawBaseMap(ctx, geo, mapBox, (name) => {
     const max = maxByOkres.get(normalizeName(name));
     return max == null ? PALETTE.land : snowColor(max);
@@ -65,7 +69,7 @@ export async function renderSnowStoryImage(points: SnowImagePoint[]): Promise<Re
       ctx,
       geo,
       project,
-      snowHeatPoints(points),
+      snowHeatPoints(pts),
       "snow",
     );
   }
@@ -105,7 +109,11 @@ export async function renderSnowStoryImage(points: SnowImagePoint[]): Promise<Re
 
   ctx.fillStyle = PALETTE.text;
   ctx.font = `700 26px ${FONT}`;
-  ctx.fillText(`TOP 5 miest · ${points.length} hlásení`, M, y);
+  ctx.fillText(
+    pts.length ? snowImageTopLabel(source, pts.length, kept.length) : snowImageEmptyText(source),
+    M,
+    y,
+  );
   y += 22;
 
   const cardH = 78;
@@ -115,6 +123,6 @@ export async function renderSnowStoryImage(points: SnowImagePoint[]): Promise<Re
     y += cardH + 12;
   }
 
-  drawStoryFooter(ctx, "Dáta: hlásenia ľudí cez SWS");
+  drawStoryFooter(ctx, snowImageDataLine(source));
   return canvasToResult(canvas);
 }

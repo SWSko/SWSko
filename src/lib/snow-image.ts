@@ -12,7 +12,7 @@ import {
   type ReportImageResult,
 } from "@/lib/report-image";
 import { drawHeatOverlay, getHeatMode } from "@/lib/heat";
-import { SNOW_WINDOW_HOURS, snowColor } from "@/lib/snow";
+import { snowColor } from "@/lib/snow";
 import {
   districtSnow,
   drawSnowCard,
@@ -20,7 +20,13 @@ import {
   normalizeName,
   snowPlace,
   snowHeatPoints,
+  snowImageDataLine,
+  snowImageEmptyText,
+  snowImageSubtitle,
+  snowImageTopLabel,
+  withDistricts,
   type SnowImagePoint,
+  type SnowImageSource,
 } from "@/lib/snow-image-common";
 
 const W = 1200;
@@ -44,11 +50,14 @@ function declutter(
 }
 
 /**
- * PNG grafika (1200 × 1200) s nahlásenou výškou snehovej pokrývky —
- * rovnaký tmavý vizuálny jazyk ako ostatné mapy: okresy podľa najvyššieho snehu,
- * body s výškou, stupnica a TOP 5 miest.
+ * PNG grafika (1200 × 1200) s výškou snehovej pokrývky — rovnaký tmavý vizuálny
+ * jazyk ako ostatné mapy: okresy podľa najvyššej hodnoty, body s výškou,
+ * stupnica a TOP 5. Zdroj je buď hlásenie ľudí, alebo meranie stanice SHMÚ.
  */
-export async function renderSnowImage(points: SnowImagePoint[]): Promise<ReportImageResult> {
+export async function renderSnowImage(
+  points: SnowImagePoint[],
+  source: SnowImageSource = "people",
+): Promise<ReportImageResult> {
   const { canvas, ctx } = createCanvas();
   await drawAtmosphericBackground(ctx);
 
@@ -59,17 +68,17 @@ export async function renderSnowImage(points: SnowImagePoint[]): Promise<ReportI
 
   drawHeader(ctx, logo, "Snehová pokrývka");
 
-  const sorted = [...points].sort((a, b) => b.depth - a.depth);
+  // Stanice SHMÚ nemajú okres — doplníme ho zo skutočných hraníc okresov.
+  const pts = withDistricts(points, geo);
+  const sorted = [...pts].sort((a, b) => b.depth - a.depth);
   const top = sorted[0];
-  const districts = districtSnow(points);
+  const districts = districtSnow(pts);
   const maxByOkres = new Map(districts.map((d) => [normalizeName(d.okres), d.max]));
 
   drawTitle(
     ctx,
     "Snehová pokrývka na Slovensku",
-    top
-      ? `${points.length} ${points.length === 1 ? "hlásenie" : points.length < 5 ? "hlásenia" : "hlásení"} za posledných ${SNOW_WINDOW_HOURS} h · najviac ${top.depth} cm (${top.lokalita})`
-      : `Hlásenia za posledných ${SNOW_WINDOW_HOURS} h`,
+    snowImageSubtitle(source, pts.length, top),
     top ? snowColor(top.depth) : PALETTE.accent,
   );
 
@@ -85,7 +94,7 @@ export async function renderSnowImage(points: SnowImagePoint[]): Promise<ReportI
       ctx,
       geo,
       project,
-      snowHeatPoints(points),
+      snowHeatPoints(pts),
       "snow",
     );
   }
@@ -129,9 +138,7 @@ export async function renderSnowImage(points: SnowImagePoint[]): Promise<ReportI
   ctx.fillStyle = PALETTE.text;
   ctx.font = "700 22px system-ui, -apple-system, Segoe UI, sans-serif";
   ctx.fillText(
-    points.length
-      ? `TOP 5 miest · ${points.length} hlásení (na mape ${visible.length})`
-      : "Zatiaľ nikto nenahlásil výšku snehu",
+    pts.length ? snowImageTopLabel(source, pts.length, visible.length) : snowImageEmptyText(source),
     48,
     y,
   );
@@ -150,7 +157,7 @@ export async function renderSnowImage(points: SnowImagePoint[]): Promise<ReportI
     cx += cardW + gap;
   }
 
-  drawFooter(ctx, `Dáta: hlásenia ľudí cez SWS · ${hm(new Date().toISOString())}`);
+  drawFooter(ctx, snowImageDataLine(source, hm(new Date().toISOString())));
 
   const blob = await new Promise<Blob>((resolve, reject) => {
     canvas.toBlob((b) => (b ? resolve(b) : reject(new Error("Export zlyhal."))), "image/png");

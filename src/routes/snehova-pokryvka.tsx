@@ -15,6 +15,7 @@ import { plausibleSnowStations, isSnowReportActive, parseSnowText, SNOW_STOPS, S
 import type { SnowPoint, StationSnow } from "@/components/SnowMap";
 import { getSkObservations } from "@/lib/observations.functions";
 import { selectSnowMapData, type SnowMapSource } from "@/lib/snow-map-source";
+import { stationSnowImagePoints } from "@/lib/snow-image-common";
 import SnowForm from "@/components/SnowForm";
 import SnowImageExport from "@/components/SnowImageExport";
 import ShareButtons from "@/components/ShareButtons";
@@ -121,6 +122,8 @@ function SnowPage() {
   );
   const stationsOk = useMemo(() => plausibleSnowStations(stations), [stations]
   );
+  // Merania SHMÚ sa do obrázka prevádzajú na rovnaké body ako hlásenia ľudí.
+  const stationPoints = useMemo(() => stationSnowImagePoints(stationsOk), [stationsOk]);
   const [filter, setFilter] = useState("");
 
   const allPoints = useMemo<SnowPoint[]>(
@@ -196,7 +199,7 @@ function SnowPage() {
           </div>
         </div>
         <div className="flex flex-wrap items-center justify-end gap-2">
-          {source === "people" ? <SnowImageExport points={points} /> : null}
+          <SnowImageExport points={source === "people" ? points : stationPoints} source={source} />
           <ShareButtons url="https://swsko.sk/snehova-pokryvka" title="Snehová pokrývka na Slovensku — SWS" variant="compact" />
         </div>
       </header>
