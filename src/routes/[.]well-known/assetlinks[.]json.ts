@@ -9,7 +9,10 @@ const ANDROID_PACKAGE = "sk.swsko.app";
  * z Play Console (Nastavenie → Integrita aplikácie). Kým tu odtlačok nie je,
  * aplikácia zobrazuje hore lištu s adresou webu.
  */
-const SHA256_FINGERPRINTS: string[] = [];
+const SHA256_FINGERPRINTS: string[] = [
+  // upload kľúč (android-app/sws-upload.keystore)
+  "E5:98:E2:E1:04:AE:8A:46:BE:02:F1:8A:44:61:BB:3E:62:5D:39:7F:E5:E7:F8:69:69:D4:56:A6:31:48:FC:8F",
+];
 
 export const Route = createFileRoute("/.well-known/assetlinks.json")({
   server: {

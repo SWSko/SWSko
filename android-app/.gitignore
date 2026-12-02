@@ -1,0 +1,12 @@
+# Podpisový kľúč a heslá NIKDY necommitovať
+*.keystore
+*.jks
+# Výstupy buildu
+*.apk
+*.aab
+*.idsig
+build/
+app/build/
+.gradle/
+local.properties
+fingerprint.txt

@@ -1,0 +1,69 @@
+{
+  "packageId": "sk.swsko.app",
+  "host": "swsko.sk",
+  "name": "Severe Weather Slovakia",
+  "launcherName": "SWS",
+  "display": "standalone",
+  "themeColor": "#0B1220",
+  "themeColorDark": "#0B1220",
+  "navigationColor": "#0B1220",
+  "navigationColorDark": "#0B1220",
+  "navigationDividerColor": "#0B1220",
+  "navigationDividerColorDark": "#0B1220",
+  "backgroundColor": "#0B1220",
+  "enableNotifications": true,
+  "startUrl": "/",
+  "iconUrl": "https://swsko.sk/icons/icon-512.png",
+  "maskableIconUrl": "https://swsko.sk/icons/icon-maskable-512.png",
+  "splashScreenFadeOutDuration": 300,
+  "signingKey": {
+    "path": "./sws-upload.keystore",
+    "alias": "sws"
+  },
+  "appVersionName": "1.0.0",
+  "appVersionCode": 2,
+  "shortcuts": [
+    {
+      "name": "Radar zrážok",
+      "shortName": "Radar",
+      "url": "https://swsko.sk/radar?utm_source=pwa",
+      "chosenIconUrl": "https://swsko.sk/icons/shortcut-radar.png"
+    },
+    {
+      "name": "Blesky",
+      "shortName": "Blesky",
+      "url": "https://swsko.sk/blesky?utm_source=pwa",
+      "chosenIconUrl": "https://swsko.sk/icons/shortcut-blesky.png"
+    },
+    {
+      "name": "Pridať hlásenie",
+      "shortName": "Hlásenie",
+      "url": "https://swsko.sk/hlasenia?nove=1&utm_source=pwa",
+      "chosenIconUrl": "https://swsko.sk/icons/shortcut-hlasenie.png"
+    },
+    {
+      "name": "Predpoveď pre môj okres",
+      "shortName": "Predpoveď",
+      "url": "https://swsko.sk/predpoved-okresy?utm_source=pwa",
+      "chosenIconUrl": "https://swsko.sk/icons/shortcut-predpoved.png"
+    }
+  ],
+  "generatorApp": "bubblewrap-cli",
+  "webManifestUrl": "https://swsko.sk/manifest.webmanifest",
+  "fallbackType": "customtabs",
+  "features": {},
+  "alphaDependencies": {
+    "enabled": false
+  },
+  "enableSiteSettingsShortcut": true,
+  "isChromeOSOnly": false,
+  "isMetaQuest": false,
+  "fullScopeUrl": "https://swsko.sk/",
+  "minSdkVersion": 24,
+  "orientation": "portrait",
+  "fingerprints": [],
+  "additionalTrustedOrigins": [],
+  "retainedBundles": [],
+  "displayOverride": [],
+  "appVersion": "1.0.0"
+}
