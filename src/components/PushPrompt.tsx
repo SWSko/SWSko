@@ -5,6 +5,7 @@ import { useT } from "@/i18n";
 import {
   enablePushNotifications,
   getCurrentPushSubscription,
+  lastPushError,
   pushSupported,
 } from "@/lib/push-subscribe";
 
@@ -60,7 +61,7 @@ export default function PushPrompt() {
         toast.error(t("pushPrompt.denied"));
         dismiss();
       } else {
-        toast.error(t("pushPrompt.error"));
+        toast.error(t("pushPrompt.error"), { description: lastPushError || undefined, duration: 15000 });
       }
     } finally {
       setBusy(false);

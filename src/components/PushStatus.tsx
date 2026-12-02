@@ -2,7 +2,7 @@ import { useEffect, useState } from "react";
 import { BellOff, BellRing, Loader2 } from "lucide-react";
 import { toast } from "sonner";
 import { Button } from "@/components/ui/button";
-import { enablePushNotifications, getCurrentPushSubscription, pushSupported } from "@/lib/push-subscribe";
+import { enablePushNotifications, getCurrentPushSubscription, lastPushError, pushSupported } from "@/lib/push-subscribe";
 
 type State = "loading" | "on" | "off" | "denied" | "unsupported";
 
@@ -29,7 +29,7 @@ export default function PushStatus({ onEnabled }: { onEnabled?: () => void }) {
         toast.success("Upozornenia sú v tomto zariadení zapnuté.");
         onEnabled?.();
       } else if (r === "denied") toast.error("Prehliadač upozornenia zablokoval. Povoľ ich v nastaveniach stránky.");
-      else toast.error("Upozornenia sa nepodarilo zapnúť.");
+      else toast.error("Upozornenia sa nepodarilo zapnúť.", { description: lastPushError || undefined, duration: 15000 });
     } finally {
       setBusy(false);
       void check();
