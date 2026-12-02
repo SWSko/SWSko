@@ -16,9 +16,16 @@
 package sk.swsko.app;
 
 import android.content.pm.ActivityInfo;
+import android.content.pm.ApplicationInfo;
+import android.content.pm.PackageManager;
 import android.net.Uri;
 import android.os.Build;
 import android.os.Bundle;
+
+import com.google.androidbrowserhelper.trusted.LauncherActivityMetadata;
+import com.google.androidbrowserhelper.trusted.SessionStore;
+import com.google.androidbrowserhelper.trusted.SharedPreferencesTokenStore;
+import com.google.androidbrowserhelper.trusted.TwaLauncher;
 
 
 
@@ -39,6 +46,38 @@ public class LauncherActivity
             setRequestedOrientation(ActivityInfo.SCREEN_ORIENTATION_USER_PORTRAIT);
         } else {
             setRequestedOrientation(ActivityInfo.SCREEN_ORIENTATION_UNSPECIFIED);
+        }
+    }
+
+    /**
+     * SWS: aplikácia beží v Chrome, ak je v telefóne – aj keď je predvolený iný
+     * prehliadač. Niektoré prehliadače (napr. Brave) majú push cez Google
+     * vypnutý a upozornenia by v nich bez ručného nastavenia nefungovali.
+     * POZOR: „bubblewrap update“ tento súbor prepíše – úpravu treba vrátiť.
+     */
+    private static final String CHROME = "com.android.chrome";
+
+    @Override
+    protected TwaLauncher createTwaLauncher() {
+        LauncherActivityMetadata meta = getMetadata();
+        String browser = meta.launchingBrowser;
+        if (browser == null && isEnabled(CHROME)) browser = CHROME;
+        return new TwaLauncher(
+                this,
+                browser,
+                SessionStore.makeSessionId(getTaskId()),
+                new SharedPreferencesTokenStore(this),
+                browser != null && browser.equals(meta.launchingBrowser)
+                        ? meta.launchingBrowserToken
+                        : null);
+    }
+
+    private boolean isEnabled(String pkg) {
+        try {
+            ApplicationInfo info = getPackageManager().getApplicationInfo(pkg, 0);
+            return info.enabled;
+        } catch (PackageManager.NameNotFoundException e) {
+            return false;
         }
     }
 
