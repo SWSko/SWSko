@@ -40,6 +40,7 @@ import { Route as SnehovaPokryvkaRouteImport } from './routes/snehova-pokryvka'
 import { Route as VietorRouteImport } from './routes/vietor'
 import { Route as VyskoveMapyRouteImport } from './routes/vyskove-mapy'
 import { Route as ZrazkyRouteImport } from './routes/zrazky'
+import { Route as DotwellKnownAssetlinksDotjsonRouteImport } from './routes/[.]well-known/assetlinks[.]json'
 import { Route as AuthenticatedAdminRouteImport } from './routes/_authenticated/admin'
 import { Route as AuthenticatedProfilRouteImport } from './routes/_authenticated/profil'
 import { Route as AuthenticatedVitajRouteImport } from './routes/_authenticated/vitaj'
@@ -302,6 +303,12 @@ const ZrazkyRoute = ZrazkyRouteImport.update({
   path: '/zrazky',
   getParentRoute: () => rootRouteImport,
 } as any)
+const DotwellKnownAssetlinksDotjsonRoute =
+  DotwellKnownAssetlinksDotjsonRouteImport.update({
+    id: '/.well-known/assetlinks.json',
+    path: '/.well-known/assetlinks.json',
+    getParentRoute: () => rootRouteImport,
+  } as any)
 const AuthenticatedAdminRoute = AuthenticatedAdminRouteImport.update({
   id: '/admin',
   path: '/admin',
@@ -911,6 +918,7 @@ export interface FileRoutesByFullPath {
   '/vietor': typeof VietorRoute
   '/vyskove-mapy': typeof VyskoveMapyRoute
   '/zrazky': typeof ZrazkyRoute
+  '/.well-known/assetlinks.json': typeof DotwellKnownAssetlinksDotjsonRoute
   '/admin': typeof AuthenticatedAdminRouteWithChildren
   '/profil': typeof AuthenticatedProfilRoute
   '/vitaj': typeof AuthenticatedVitajRoute
@@ -1045,6 +1053,7 @@ export interface FileRoutesByTo {
   '/vietor': typeof VietorRoute
   '/vyskove-mapy': typeof VyskoveMapyRoute
   '/zrazky': typeof ZrazkyRoute
+  '/.well-known/assetlinks.json': typeof DotwellKnownAssetlinksDotjsonRoute
   '/profil': typeof AuthenticatedProfilRoute
   '/vitaj': typeof AuthenticatedVitajRoute
   '/aktuality/$slug': typeof AktualitySlugRoute
@@ -1185,6 +1194,7 @@ export interface FileRoutesById {
   '/vietor': typeof VietorRoute
   '/vyskove-mapy': typeof VyskoveMapyRoute
   '/zrazky': typeof ZrazkyRoute
+  '/.well-known/assetlinks.json': typeof DotwellKnownAssetlinksDotjsonRoute
   '/_authenticated/admin': typeof AuthenticatedAdminRouteWithChildren
   '/_authenticated/profil': typeof AuthenticatedProfilRoute
   '/_authenticated/vitaj': typeof AuthenticatedVitajRoute
@@ -1326,6 +1336,7 @@ export interface FileRouteTypes {
     | '/vietor'
     | '/vyskove-mapy'
     | '/zrazky'
+    | '/.well-known/assetlinks.json'
     | '/admin'
     | '/profil'
     | '/vitaj'
@@ -1460,6 +1471,7 @@ export interface FileRouteTypes {
     | '/vietor'
     | '/vyskove-mapy'
     | '/zrazky'
+    | '/.well-known/assetlinks.json'
     | '/profil'
     | '/vitaj'
     | '/aktuality/$slug'
@@ -1599,6 +1611,7 @@ export interface FileRouteTypes {
     | '/vietor'
     | '/vyskove-mapy'
     | '/zrazky'
+    | '/.well-known/assetlinks.json'
     | '/_authenticated/admin'
     | '/_authenticated/profil'
     | '/_authenticated/vitaj'
@@ -1740,6 +1753,7 @@ export interface RootRouteChildren {
   VietorRoute: typeof VietorRoute
   VyskoveMapyRoute: typeof VyskoveMapyRoute
   ZrazkyRoute: typeof ZrazkyRoute
+  DotwellKnownAssetlinksDotjsonRoute: typeof DotwellKnownAssetlinksDotjsonRoute
   AtBleskyRoute: typeof AtBleskyRoute
   AtHlaseniaRoute: typeof AtHlaseniaRoute
   AtPocasieRoute: typeof AtPocasieRoute
@@ -2033,6 +2047,13 @@ declare module '@tanstack/react-router' {
       path: '/zrazky'
       fullPath: '/zrazky'
       preLoaderRoute: typeof ZrazkyRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/.well-known/assetlinks.json': {
+      id: '/.well-known/assetlinks.json'
+      path: '/.well-known/assetlinks.json'
+      fullPath: '/.well-known/assetlinks.json'
+      preLoaderRoute: typeof DotwellKnownAssetlinksDotjsonRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/_authenticated/admin': {
@@ -2955,6 +2976,7 @@ const rootRouteChildren: RootRouteChildren = {
   VietorRoute: VietorRoute,
   VyskoveMapyRoute: VyskoveMapyRoute,
   ZrazkyRoute: ZrazkyRoute,
+  DotwellKnownAssetlinksDotjsonRoute: DotwellKnownAssetlinksDotjsonRoute,
   AtBleskyRoute: AtBleskyRoute,
   AtHlaseniaRoute: AtHlaseniaRoute,
   AtPocasieRoute: AtPocasieRoute,
