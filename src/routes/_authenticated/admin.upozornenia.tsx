@@ -173,7 +173,7 @@ function AdminWarnings() {
         <aside className="space-y-4">
           <fieldset className="space-y-2">
             <legend className="mb-1 text-sm font-semibold">
-              {isStorm ? "Pravdepodobnosť výskytu" : `Stupeň ${JAVS[jav].unit ? `(${JAVS[jav].unit})` : ""}`}
+              {isStorm ? "Pravdepodobnosť výskytu" : `Stupeň${JAVS[jav].unit ? ` (${JAVS[jav].unit})` : ""}`}
             </legend>
             {labels.map((lab, i) => {
               const l: WarningLevel = i + 1;
@@ -243,7 +243,7 @@ function AdminWarnings() {
             ) : null}
             {!JAVS[jav].fixed ? (
               <p className="text-xs text-muted-foreground">
-                Farbu zmeníte kliknutím na štvorček vedľa čísla, hodnotu ({JAVS[jav].unit}) prepíšte v poli.
+                Farbu zmeníte kliknutím na štvorček vedľa čísla, {JAVS[jav].unit ? `hodnotu (${JAVS[jav].unit})` : "popis stupňa"} prepíšte v poli.
               </p>
             ) : null}
           </fieldset>

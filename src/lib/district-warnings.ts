@@ -3,7 +3,7 @@
  * Admin vyberie jav, klikaním označí okresy stupňom a mapu zverejní na úvode.
  */
 
-export type WarningJav = "burky" | "dazd" | "sneh" | "vietor";
+export type WarningJav = "burky" | "dazd" | "sneh" | "vietor" | "mrznuci_dazd" | "poladovica";
 
 /** Číslo stupňa 1…MAX_LEVELS (pri búrkach 1–3 = pravdepodobnosť). */
 export type WarningLevel = number;
@@ -77,9 +77,22 @@ export const JAVS: Record<WarningJav, JavConfig> = {
     defaultLabels: ["65–90 km/h", "90–110 km/h", "nad 110 km/h"],
     defaultColors: WARN_COLORS,
   },
+  // Stupne sú slovné (bez jednotky), admin si ich môže prepísať.
+  mrznuci_dazd: {
+    label: "Mrznúci dážď",
+    unit: "",
+    defaultLabels: ["Slabý / mrholenie", "Mierny", "Výdatný"],
+    defaultColors: WARN_COLORS,
+  },
+  poladovica: {
+    label: "Poľadovica",
+    unit: "",
+    defaultLabels: ["Ojedinelá", "Miestami", "Rozsiahla"],
+    defaultColors: WARN_COLORS,
+  },
 };
 
-export const JAV_ORDER: WarningJav[] = ["burky", "dazd", "sneh", "vietor"];
+export const JAV_ORDER: WarningJav[] = ["burky", "dazd", "sneh", "vietor", "mrznuci_dazd", "poladovica"];
 
 export type WarningLayer = {
   /** Popisy stupňov (napr. „20–30 mm"), dĺžka = počet stupňov. */

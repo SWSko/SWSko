@@ -19,7 +19,7 @@ const layerSchema = z.object({
   districts: z.record(z.string().max(80), levelSchema),
   intensity: z.record(z.string().max(80), stormLevelSchema).optional(),
 });
-const javSchema = z.enum(["burky", "dazd", "sneh", "vietor"]);
+const javSchema = z.enum(["burky", "dazd", "sneh", "vietor", "mrznuci_dazd", "poladovica"]);
 
 const warningsSchema = z.object({
   published: z.boolean().default(false),

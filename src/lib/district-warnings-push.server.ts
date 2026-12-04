@@ -4,13 +4,15 @@ import { JAVS, JAV_ORDER, levelLabels, type DistrictWarnings, type WarningJav } 
 /**
  * Push pri zverejnení Upozornení SWS: len pre okresy, ktoré v tomto uložení pribudli
  * (alebo pre všetky, ak mapa predtým nebola zverejnená). Používa existujúce prepínače
- * v profile – búrky, vietor, dážď (pre dážď aj sneh) – takže netreba nový stĺpec.
+ * v profile – búrky, vietor, dážď (pre dážď, sneh, mrznúci dážď a poľadovicu) – takže netreba nový stĺpec.
  */
 const KIND: Record<WarningJav, PushKind> = {
   burky: "storm",
   vietor: "wind",
   dazd: "nowcast",
   sneh: "nowcast",
+  mrznuci_dazd: "nowcast",
+  poladovica: "nowcast",
 };
 
 export async function pushNewDistrictWarnings(prev: DistrictWarnings | null, next: DistrictWarnings) {
