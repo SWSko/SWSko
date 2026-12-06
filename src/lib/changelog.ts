@@ -11,6 +11,13 @@ export type ChangelogEntry = {
 /** Novinky zobrazované v paneli aktualizácie (najnovšie hore). */
 export const CHANGELOG: ChangelogEntry[] = [
   {
+    version: "2026.12.06-2",
+    date: "6. 12. 2026",
+    items: [
+      "Nový, prehľadnejší návod – začni za 3 kroky, čo kde nájdeš, upozornenia a časté otázky.",
+    ],
+  },
+  {
     version: "2026.12.06-1",
     date: "6. 12. 2026",
     items: [

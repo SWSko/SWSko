@@ -1,44 +1,48 @@
 import { createFileRoute, Link, useLocation } from "@tanstack/react-router";
+import type { ReactNode } from "react";
 import {
+  AlertTriangle,
   Bell,
+  BellRing,
   BookOpen,
-  CloudSun,
+  ChevronDown,
+  CloudLightning,
   CloudRain,
+  CloudSun,
+  Download,
+  Globe2,
+  Info,
+  Layers,
+  Map as MapIcon,
   MapPin,
-  Newspaper,
-  Radar,
-  RefreshCw,
+  MessagesSquare,
   Moon,
+  Newspaper,
+  Plus,
+  Radar,
+  Smartphone,
+  Snowflake,
+  Sparkles,
   Thermometer,
   UserCircle2,
+  Wind,
   Zap,
 } from "lucide-react";
-import imgWeather from "@/assets/navod/temperatures-sample.webp";
-import imgMaps from "@/assets/navod/radar-sample.webp";
-import imgCommunity from "@/assets/navod/reports-sample.webp";
-import imgForecast from "@/assets/navod/forecast-sample.webp";
-import imgProfile from "@/assets/navod/profile-sample.webp";
-import imgNotifications from "@/assets/navod/notifications-sample.webp";
-import { Button } from "@/components/ui/button";
 import { ViewCounter } from "@/components/ViewCounter";
 import ShareButtons from "@/components/ShareButtons";
+
+const TITLE = "Návod — ako používať Severe Weather Slovakia";
+const DESCRIPTION =
+  "Jednoduchý návod pre nových návštevníkov SWS: mapy, radar, hlásenia, predpovede, profil a upozornenia na telefón.";
 
 export const Route = createFileRoute("/navod")({
   head: () => ({
     meta: [
       { property: "og:url", content: "https://swsko.sk/navod" },
-      { title: "Návod na použitie — Severe Weather Slovakia" },
-      {
-        name: "description",
-        content:
-          "Návod SWS pre Slovensko, Česko, Rakúsko, Poľsko a Maďarsko: mapy, zrážky, profil, upozornenia a sťahovanie obrázkov.",
-      },
-      { property: "og:title", content: "Návod na použitie — Severe Weather Slovakia" },
-      {
-        property: "og:description",
-        content:
-          "Mapy piatich krajín, staničné úhrny, predpovede a nastavenie okresu i upozornení v SWS.",
-      },
+      { title: TITLE },
+      { name: "description", content: DESCRIPTION },
+      { property: "og:title", content: TITLE },
+      { property: "og:description", content: DESCRIPTION },
       { property: "og:type", content: "article" },
       { name: "twitter:card", content: "summary_large_image" },
     ],
@@ -47,421 +51,438 @@ export const Route = createFileRoute("/navod")({
   component: NavodPage,
 });
 
-type Section = {
+/* ───────────────────────── obsah ───────────────────────── */
+
+const TOC = [
+  { id: "zaciatok", label: "Začni tu" },
+  { id: "co-kde", label: "Čo kde nájdeš" },
+  { id: "upozornenia", label: "Upozornenia" },
+  { id: "mobil", label: "Mobil a aplikácia" },
+  { id: "udaje", label: "Ako čítať údaje" },
+  { id: "otazky", label: "Časté otázky" },
+];
+
+type Tile = { to: string; icon: typeof Radar; title: string; text: string };
+
+const TILE_GROUPS: { title: string; tiles: Tile[] }[] = [
+  {
+    title: "Mapy – čo sa deje práve teraz",
+    tiles: [
+      { to: "/radar", icon: Radar, title: "Radar", text: "Kde prší a kam sa zrážky posúvajú. Spusti prehrávanie, uvidíš pohyb." },
+      { to: "/zrazky", icon: CloudRain, title: "Zrážky", text: "Radar aj namerané úhrny zo staníc za 1, 6 a 24 hodín." },
+      { to: "/blesky", icon: Zap, title: "Blesky", text: "Výboje za poslednú chvíľu – kde je búrka aktívna." },
+      { to: "/vietor", icon: Wind, title: "Vietor", text: "Priemerný vietor a nárazy na staniciach." },
+      { to: "/hlasenia", icon: MapPin, title: "Hlásenia", text: "Čo ľudia práve hlásia – krúpy, búrka, sneh, hmla… Pridaj aj svoje." },
+      { to: "/pocasie", icon: Thermometer, title: "Teploty a stanice", text: "Aktuálne merania všetkých staníc. Klikni na stanicu pre detail a históriu." },
+    ],
+  },
+  {
+    title: "Predpovede",
+    tiles: [
+      { to: "/predpovede", icon: Newspaper, title: "Predpovede SWS", text: "Texty a mapy od nášho tímu. Pozri dátum a obdobie platnosti." },
+      { to: "/predpoved-okresy", icon: CloudSun, title: "Predpoveď pre okres", text: "Vyber okres a pozri počasie na 3 dni podľa modelu." },
+      { to: "/", icon: AlertTriangle, title: "Upozornenia SWS", text: "Na úvodnej stránke – mapa okresov, kde hrozí búrka, dážď, sneh, vietor či poľadovica." },
+      { to: "/snehova-pokryvka", icon: Snowflake, title: "Snehová pokrývka", text: "Koľko je snehu – merania SHMÚ, hlásenia ľudí a fotky." },
+    ],
+  },
+  {
+    title: "Pre nadšencov a na čítanie",
+    tiles: [
+      { to: "/sk-a-okolie", icon: Layers, title: "SK a okolie", text: "Jedna mapa pre Slovensko a susedné krajiny, vrstvy si zapínaš sám." },
+      { to: "/radar-europa", icon: Globe2, title: "Radar Európy", text: "Širší pohľad na zrážky nad celou Európou." },
+      { to: "/vyskove-mapy", icon: MapIcon, title: "Výškové mapy", text: "Modelové mapy vo výškach – pre pokročilých." },
+      { to: "/aktuality", icon: Newspaper, title: "Aktuality", text: "Články o tom, čo sa deje a čo nás čaká." },
+      { to: "/encyklopedia", icon: BookOpen, title: "SWSkopédia", text: "Vysvetlenia pojmov – od supercely po inverziu." },
+      { to: "/diskusia", icon: MessagesSquare, title: "Diskusia", text: "Pýtaj sa a debatuj s ostatnými (písanie po prihlásení)." },
+      { to: "/obloha", icon: Moon, title: "Astronómia", text: "Slnko, Mesiac a čo je vidieť na oblohe." },
+      { to: "/deti", icon: Sparkles, title: "Pre deti", text: "Počasie hravo – témy, obrázky a kvízy." },
+    ],
+  },
+];
+
+const NOTIFICATIONS: { title: string; text: string; off?: boolean }[] = [
+  { title: "Upozornenia na búrky", text: "Systém zachytí búrku v tvojom okrese alebo v susedných." },
+  { title: "Blížiace sa zrážky", text: "Radar SHMÚ ukazuje, že do ~45 min začne pršať, alebo stanica práve nameria dážď." },
+  { title: "Silný vietor", text: "Stanica SHMÚ nameria náraz nad 72 km/h vo tvojom okolí." },
+  { title: "Hrozba mrazu", text: "Pri zemi klesá teplota a hrozí mráz – pre záhradkárov a vodičov.", off: true },
+  { title: "Hlásenia z okolia", text: "Niekto z tvojho okolia nahlási búrku, krúpy či iný jav." },
+  { title: "Búrky z celého Slovenska", text: "Každá zachytená búrka bez ohľadu na okres.", off: true },
+  { title: "Flash news, predpovede, aktuality", text: "Keď zverejníme novú správu, predpoveď alebo článok." },
+];
+
+const FAQ: { q: string; a: ReactNode }[] = [
+  {
+    q: "Musím sa registrovať?",
+    a: "Nie. Všetky mapy, predpovede a články sú voľne dostupné a počasie môžeš hlásiť aj bez účtu. Účet (zdarma, e-mailom alebo cez Google) potrebuješ len na nastavenie okresu, upozornení na telefón a písanie do diskusie.",
+  },
+  {
+    q: "Prečo mi nechodia upozornenia?",
+    a: (
+      <ol className="list-decimal space-y-1 pl-5">
+        <li>Si prihlásený a v profile máš vyplnený „Môj okres“?</li>
+        <li>Je daný typ upozornenia v profile zapnutý?</li>
+        <li>Povolil si upozornenia v prehliadači aj v nastaveniach telefónu?</li>
+        <li>Nemáš práve zapnuté tiché hodiny?</li>
+        <li>V profile skús tlačidlo na skúšobné upozornenie.</li>
+      </ol>
+    ),
+  },
+  {
+    q: "Ako nahlásim počasie?",
+    a: "Na mobile ťukni na veľké tlačidlo + v spodnej lište, na počítači otvor Hlásenia. Vyber obec, jav (napr. krúpy, búrka, sneh) a ak chceš, pridaj poznámku. Hlásenie hneď uvidia ostatní na mape.",
+  },
+  {
+    q: "Stránka ukazuje staré údaje.",
+    a: "Pozri čas merania pri mape – stanice a radar posielajú dáta každých 5–10 minút, niektoré krajiny menej často. Ak je stránka dlho otvorená, ťukni na tlačidlo obnovenia (šípky) v hlavičke – načíta najnovšiu verziu webu.",
+  },
+  {
+    q: "Ako stiahnem obrázok mapy?",
+    a: "Pri mapách, kde je to možné, nájdeš tlačidlo na stiahnutie. Vyberieš formát pre príspevok alebo Instagram Story a obrázok sa uloží do zariadenia – nikam sa sám nezverejní.",
+  },
+  {
+    q: "Funguje to aj pre Česko, Rakúsko, Poľsko a Maďarsko?",
+    a: "Áno. Prepínačom krajiny v hlavičke prepneš mapy, stanice a predpovede na danú krajinu. V profile si môžeš zvoliť aj domovský okres v zahraničí.",
+  },
+  {
+    q: "Môžem sa spoľahnúť na upozornenia SWS?",
+    a: "Upozornenia SWS sú doplnková služba. Pri nebezpečnom počasí vždy sleduj aj oficiálne výstrahy SHMÚ a pokyny záchranných zložiek. Hlásenie na mape nenahrádza tiesňové volanie 112.",
+  },
+];
+
+/* ───────────────────────── stavebné prvky ───────────────────────── */
+
+function SectionHead({ id, icon, title, text }: {
   id: string;
+  icon: ReactNode;
   title: string;
-  icon: typeof CloudSun;
-  image?: string;
-  intro: string;
-  steps: string[];
-  imageNote?: string;
-  to?: string;
-  linkLabel?: string;
-};
+  text?: string;
+}) {
+  return (
+    <div id={id} className="scroll-mt-32">
+      <div className="flex items-center gap-3">
+        <span className="inline-flex h-10 w-10 items-center justify-center rounded-xl bg-primary/15 text-primary">
+          {icon}
+        </span>
+        <h2 className="text-xl font-bold tracking-tight sm:text-2xl">{title}</h2>
+      </div>
+      {text && <p className="mt-2 max-w-2xl text-sm text-muted-foreground">{text}</p>}
+    </div>
+  );
+}
 
-const SECTIONS: Section[] = [
-  {
-    id: "uvod", title: "Úvod a výber krajiny", icon: CloudSun,
-    to: "/", linkLabel: "Otvoriť úvod",
-    intro: "Severe Weather Slovakia zahŕňa Slovensko, Česko, Rakúsko, Poľsko a Maďarsko.",
-    steps: [
-      "Na úvode vyberte SK, CZ, AT, PL alebo HU. Prepínač mení prehľad počasia pre danú krajinu; domovský okres pre upozornenia si nastavujete osobitne v profile.",
-      "Aktuálna najvyššia a najnižšia teplota sú nad mapou teplôt. Rekordy dňa nájdete pod ňou. Nezamieňajte aktuálnu teplotu s denným maximom či minimom.",
-      "Tlačidlo Menu v hlavičke otvorí navigáciu. V nej nájdete sekcie počasia jednotlivých krajín, spoločné mapy, obsah aj komunitu.",
-      "Na mapách používajte lištu Radar, Zrážky, Blesky, Vietor a Hlásenia. Odkazy v sekcii krajiny vedú k jej vlastným mapám.",
-      "Flash správy upozorňujú na dianie. Nový článok alebo publikovaná predpoveď sa zobrazujú aj ako označená flash správa na 6 hodín; tlačidlom otvoríte celý obsah.",
-    ],
-  },
-  {
-    id: "moje-pocasie", title: "Moje počasie a profil", icon: UserCircle2, image: imgProfile,
-    to: "/profil", linkLabel: "Otvoriť profil",
-    intro: "Osobné počasie vychádza z domovského okresu uloženého vo vašom profile.",
-    steps: [
-      "Po prihlásení otvorte Profil. Najprv zvoľte štát, potom okres alebo región danej krajiny a nastavenie uložte. Na výber je všetkých päť krajín.",
-      "Tlačidlo „Zobraziť počasie v okrese…“ otvorí okno s dostupnými údajmi pre váš okres. Poznámka pri tlačidle pripomína, že ide o lokalitu z profilu.",
-      "Pridať si môžete najviac 3 obľúbené miesta. Pri každom vyberte správnu krajinu a obec.",
-      "Obľúbené miesta v profile a obľúbené meteostanice označené hviezdičkou sú dve odlišné voľby.",
-    ],
-  },
-  {
-    id: "teploty", title: "Teplota vzduchu a meteostanice", icon: Thermometer, image: imgWeather,
-    to: "/pocasie", linkLabel: "Otvoriť mapu teploty vzduchu SK",
-    intro: "Mapy a prehľady ukazujú dostupné merania staníc v zvolenej krajine.",
-    steps: [
-      "Otvorte Počasie príslušnej krajiny. Na mape vyberte stanicu alebo ju nájdite v zozname; priblíženie pomáha rozlíšiť blízke stanice.",
-      "Detail stanice zobrazuje dostupné údaje a históriu. Nie každá stanica poskytuje teplotu, vlhkosť, tlak, zrážky aj nárazy vetra — chýbajúca hodnota neznamená nulu.",
-      "Sledujte čas merania. Obnovenie stránky nemusí znamenať novú vzorku od poskytovateľa a jednotlivé krajiny nemajú rovnakú frekvenciu meraní.",
-      "Hviezdičkou si označíte obľúbené stanice. Šípka trendu pri teplote, ak je dostupná, rozlišuje rast, pokles a stabilný vývoj.",
-      "Slovenská stránka obsahuje aj historické záznamy; mapa podľa jednotlivých dní je určená administrátorom.",
-    ],
-  },
-  {
-    id: "predpovede", title: "Predpovede počasia", icon: Newspaper, image: imgForecast,
-    to: "/predpovede", linkLabel: "Otvoriť predpovede SWS",
-    intro: "Rozlišujte redakčné predpovede tímu SWS a modelovú predpoveď pre okresy.",
-    steps: [
-      "V Predpovediach otvoríte text tímu SWS spolu s mapami a obrázkami. Vždy si skontrolujte dátum a obdobie platnosti.",
-      "Predpoveď pre okresy nájdete v sekcii počasia danej krajiny. Vyberte okres či región a deň z trojdňového prehľadu.",
-      "Modelová predpoveď je odhad budúceho vývoja, nie meranie stanice. Pri rýchlo sa meniacich búrkach ju porovnajte s radarom a bleskami.",
-      "Upozornenia na nové publikované predpovede zapnete v profile.",
-    ],
-  },
-  {
-    id: "radar", title: "Radar a mapy zrážok", icon: Radar, image: imgMaps,
-    to: "/radar", linkLabel: "Otvoriť radar SK",
-    intro: "Radar ukazuje rozloženie a intenzitu odrazivosti; nie je to meranie úhrnu v zrážkomere.",
-    steps: [
-      "Vyberte radar správnej krajiny. Slovensko používa SHMÚ, Česko ČHMÚ a Maďarsko HungaroMet. Rakúsko a Poľsko sú pokryté kompozitom OPERA.",
-      "Čas pri mape označuje zobrazenú snímku. Pomocou časovej osi a prehrávania sledujte pohyb zrážok, nie iba jeden záber.",
-      "Farebnú intenzitu čítajte podľa legendy. Radarový signál sám osebe nezaručuje rovnaké množstvo dažďa na zemi.",
-      "Zrážková mapa rozlišuje dážď a silný dážď. Prázdna mapa môže znamenať situáciu bez zrážok; pri chybe alebo starom čase merania overte dostupnosť dát.",
-      "Radar Európy poskytuje širší prehľad. Slovenský radar je dostupný aj v samostatnom widgete bez bežnej navigácie.",
-    ],
-  },
-  {
-    id: "zrazky", title: "Úhrny zrážok zo staníc", icon: CloudRain,
-    to: "/zrazky", linkLabel: "Otvoriť zrážky SK",
-    intro: "Na slovenskej stránke Zrážky nájdete okrem radarového pohľadu aj úhrny zo zrážkomerných staníc SHMÚ.",
-    steps: [
-      "Prepnite na staničné úhrny a zvoľte obdobie 1, 6 alebo 24 hodín. Hodnoty sú v milimetroch.",
-      "Údaj patrí ku konkrétnej stanici, nie k celému okresu. Aj blízke obce môžu mať pri prehánkach veľmi rozdielny úhrn.",
-      "Po priblížení mapy pribúdajú ďalšie stanice, aby sa ich štítky navzájom neprekrývali. Kliknutím zobrazíte detail.",
-      "Pred porovnávaním dvoch hodnôt si overte rovnaké obdobie aj čas dát. Radarovú intenzitu nemožno priamo porovnávať s milimetrami za 24 hodín.",
-      "Pomocou dostupného tlačidla stiahnutia môžete uložiť obrázok zvoleného prehľadu.",
-    ],
-  },
-  {
-    id: "blesky", title: "Blesky a vietor", icon: Zap,
-    to: "/blesky", linkLabel: "Otvoriť blesky SK",
-    intro: "Samostatné mapy pomáhajú sledovať búrkovú aktivitu a silné nárazy vetra vo všetkých piatich krajinách.",
-    steps: [
-      "Na mape bleskov sledujte časové okno výbojov a súhrn aktívnych okresov. Zdrojom výbojov je Blitzortung.org.",
-      "Automatické hlásenie búrky vzniká podľa zachytenej aktivity; nejde o predpoveď času, kedy búrka dorazí k vám.",
-      "Mapa vetra vyznačuje výrazné hodnoty a obsahuje legendu intenzity. Rozlišujte priemernú rýchlosť a náraz vetra.",
-      "Dostupnosť veterných údajov závisí od krajiny a zdroja. Modelový údaj nie je nameraný náraz stanice.",
-      "Upozornenia na búrky aj vietor majú samostatné prepínače v profile. Ich doručenie závisí aj od lokality a tichých hodín.",
-    ],
-  },
-  {
-    id: "hlasenia", title: "Hlásenia počasia", icon: MapPin, image: imgCommunity,
-    to: "/hlasenia", linkLabel: "Otvoriť hlásenia SK",
-    intro: "Komunitné pozorovania a automatické hlásenia dopĺňajú merania počasia.",
-    steps: [
-      "Otvorte Hlásenia v sekcii správnej krajiny. Vo formulári vyhľadajte miestnu obec, vyberte pozorovaný jav a prípadne doplňte poznámku.",
-      "Hlásiť možno aj bez registrácie, ale anonymné hlásenia majú prísnejšie limity a neposielajú ostatným upozornenie. Aj prihlásené hlásenia podliehajú pravidlám a obmedzeniam formulára.",
-      "Rovnaký jav má vo všetkých krajinách rovnakú farbu. Automatické hlásenia SWS vznikajú z dostupných meteorologických dát.",
-      "Kliknutím na značku zobrazíte miesto, jav a čas. Pri väčšom počte sa značky zoskupujú; priblížením ich rozlíšite.",
-      "Hlásenia majú obmedzenú platnosť. Ich zmiznutie z mapy neznamená potvrdený koniec nebezpečenstva.",
-      "Oprávnení členovia tímu môžu nevhodné hlásenia odstrániť. Hlásenie nenahrádza tiesňové volanie ani oficiálnu výstrahu.",
-    ],
-  },
-  {
-    id: "okolie", title: "Počasie SK a okolie", icon: MapPin,
-    to: "/sk-a-okolie", linkLabel: "Otvoriť spoločnú mapu",
-    intro: "Jedna mapa pre Slovensko, Česko, Rakúsko, Poľsko a Maďarsko.",
-    steps: [
-      "Zapínajte alebo vypínajte dostupné vrstvy radaru, zrážok, bleskov, vetra, hlásení a teplôt podľa toho, čo chcete porovnať.",
-      "Mapu posúvajte a približujte. Pri porovnávaní cez hranice sledujte zdroj a čas údajov — merania nemusia pochádzať z rovnakej minúty.",
-      "Stiahnutý obrázok rešpektuje zvolené vrstvy. Pred uložením preto vypnite údaje, ktoré na obrázku nechcete.",
-    ],
-  },
-  {
-    id: "mapa", title: "Mapová konzola", icon: Radar,
-    to: "/mapa", linkLabel: "Otvoriť mapovú konzolu",
-    intro: "Prehľad viacerých vrstiev počasia v jednej pracovnej mape.",
-    steps: [
-      "V ovládaní vrstiev si zvoľte kombináciu dostupných údajov. Panel situácie dopĺňa mapu o prehľad diania.",
-      "Sledujte upozornenie na neaktuálne dáta a časy jednotlivých vrstiev. Obnova nezaručuje, že poskytovateľ už vydal novšie meranie.",
-    ],
-  },
-  {
-    id: "obrazky", title: "Sťahovanie obrázkov", icon: CloudSun,
-    intro: "Mapy možno uložiť v jednotnej grafike SWS pomocou dostupných tlačidiel pri konkrétnom prehľade.",
-    steps: [
-      "Ak stránka ponúka výber formátu, zvoľte obrázok pre príspevok alebo zvislý Instagram Story. Nie každá mapa ponúka oba formáty.",
-      "Niektoré exporty sú verejné, iné sa zobrazujú iba administrátorom, napríklad export teplôt na zahraničných stránkach.",
-      "Po vygenerovaní skontrolujte čas, krajinu a zobrazené údaje. Stiahnutie súboru ho samo nezverejní na sociálnej sieti.",
-    ],
-  },
-  {
-    id: "aktuality", title: "Aktuality, SWSkopédia a komunita", icon: BookOpen,
-    to: "/aktuality", linkLabel: "Otvoriť aktuality",
-    intro: "Články vysvetľujú aktuálne dianie, SWSkopédia pojmy a komunitné sekcie umožňujú diskusiu.",
-    steps: [
-      "Kliknutím na aktualitu alebo heslo SWSkopédie otvoríte celý text. Obsah môžete zdieľať pomocou tlačidiel pri článku.",
-      "Diskusia je určená na témy a odpovede, živý chat na krátku priebežnú komunikáciu. Na písanie je potrebné prihlásenie.",
-      "Vyhľadávanie v hlavičke pomáha nájsť články, predpovede, encyklopedické heslá aj diskusné témy.",
-    ],
-  },
-  {
-    id: "obloha", title: "Astronómia a detský kútik", icon: Moon,
-    to: "/obloha", linkLabel: "Otvoriť astronómiu",
-    intro: "Pozorovanie oblohy a učenie o počasí pre malých aj veľkých.",
-    steps: [
-      "Astronómia zobrazuje údaje o Slnku, Mesiaci a udalostiach pozorovateľných zo Slovenska. Sledujte dátum a lokalitu výpočtu.",
-      "Detský kútik obsahuje témy o počasí, obrázky a kvízy. Nájdete tu aj materiály pre učiteľky a učiteľov.",
-      "Tieto vzdelávacie časti nie sú aktuálnou meteorologickou výstrahou.",
-    ],
-  },
-  { id: "deti", title: "Počasie pre deti", icon: BookOpen, to: "/deti", linkLabel: "Otvoriť detský kútik", intro: "Objavujte dážď, búrky, vietor a ďalšie javy zrozumiteľne a hravo.", steps: ["Vyberte tému, prečítajte si vysvetlenie a overte si vedomosti v tematickom alebo spoločnom kvíze."] },
-];
+function Step({ n, title, text, to, cta }: {
+  n: number;
+  title: string;
+  text: string;
+  to: string;
+  cta: string;
+}) {
+  return (
+    <li className="flex flex-col rounded-2xl border border-border/60 bg-card/50 p-5">
+      <span className="inline-flex h-8 w-8 items-center justify-center rounded-full bg-gradient-primary text-sm font-bold text-primary-foreground">
+        {n}
+      </span>
+      <h3 className="mt-3 font-semibold">{title}</h3>
+      <p className="mt-1 flex-1 text-sm text-muted-foreground">{text}</p>
+      <Link
+        to={to}
+        className="mt-4 inline-flex w-fit items-center rounded-lg border border-primary/40 px-3 py-1.5 text-sm font-medium text-primary transition-colors hover:bg-primary/10"
+      >
+        {cta} →
+      </Link>
+    </li>
+  );
+}
 
-const GUEST_FEATURES = [
-  "Verejné počasie a mapy všetkých piatich krajín",
-  "Aktuality, predpovede, astronómia, SWSkopédia a detský kútik",
-  "Čítanie diskusie a chatu",
-  "Anonymné hlásenie s obmedzeniami formulára",
-  "Verejne dostupné exporty obrázkov",
-];
-const USER_EXTRAS = [
-  "Domovská krajina a okres, najviac 3 obľúbené miesta",
-  "Osobné počasie a obľúbené meteostanice",
-  "Nastavenie push upozornení a tichých hodín",
-  "Hlásenia spojené s vaším účtom",
-  "Písanie do diskusie a živého chatu",
-];
-const ACCOUNT_BLOCKS = [
-  { icon: UserCircle2, title: "Účet a profil", items: [
-    "Registrácia je dostupná e-mailom alebo cez Google. Pri zabudnutom hesle použite obnovu hesla na prihlasovacej stránke.",
-    "Účty z pôvodného webu sa neprenášajú — vytvorte si nový účet, ak ho na tomto webe ešte nemáte.",
-    "V profile nastavte krajinu, domovský okres a obľúbené miesta. Zmeny uložte.",
-  ] },
-  { icon: Bell, title: "Upozornenia a lokalita", items: [
-    "Samostatne zapínate flash správy, predpovede, aktuality, búrky, hlásenia a vietor. Push doručovanie vyžaduje aj povolenie prehliadača.",
-    "Miestne push upozornenia bežného používateľa sa riadia domovskou krajinou. Na Slovensku zahŕňajú domovský aj susedné okresy; v CZ, AT, PL a HU zvolený okres alebo región.",
-    "Ak nemáte domovský okres, pri miestnom filtrovaní sa použijú obľúbené miesta danej krajiny. Pre jednoznačné nastavenie odporúčame vyplniť domovský okres.",
-    "Prepínač „Búrky z celého Slovenska“ rozširuje slovenské búrkové upozornenia. Nie je to zapnutie všetkých typov javov v celej Európe.",
-    "Administrátori a moderátori majú navyše výber krajín upozornení. Bežný používateľ tento výber nevidí.",
-    "Redakčné aktuality a predpovede sa riadia obsahovými prepínačmi, nie domovským okresom. Zvonček na webe a push správy na zariadení sú odlišné spôsoby zobrazenia upozornení.",
-  ] },
-  { icon: Moon, title: "Intenzita a tiché hodiny", items: [
-    "V profile môžete nastaviť čas bez push správ, napríklad od 22:00 do 7:00; vyhodnocuje sa v bratislavskom čase.",
-    "Výnimka pre nebezpečné javy dovolí počas tichých hodín doručiť správy označené systémom ako závažné. Nenahrádza zapnutie príslušného typu upozornenia ani správnu lokalitu.",
-    "Nejde o vlastný číselný prah vetra alebo bleskov: závažnosť určuje aplikácia podľa udalosti.",
-    "Upozornenia SWS sú doplnkové. Pri ohrození sledujte aj oficiálne výstrahy a pokyny záchranných zložiek.",
-  ] },
-  { icon: RefreshCw, title: "Aplikácia v telefóne", items: [
-    "Web môžete pridať na plochu telefónu cez ponuku prehliadača. Dostupnosť inštalácie a push správ závisí od zariadenia a prehliadača.",
-    "Na iPhone či iPade môže byť pre push potrebná aplikácia pridaná na plochu. Povolenie upozornení skontrolujte aj v nastaveniach zariadenia.",
-    "Pri starých údajoch skontrolujte čas merania a dostupnosť zdroja. Tlačidlo obnovenia aplikácie pomôže načítať aktuálnu verziu webu, ale nevytvorí nové merania.",
-  ] },
-];
+/* ───────────────────────── stránka ───────────────────────── */
 
 function NavodPage() {
   const location = useLocation();
   const shareUrl = `https://swsko.sk${location.pathname}`;
+
   return (
-    <div className="mx-auto w-full max-w-5xl px-4 py-12 sm:px-6">
+    <div className="mx-auto w-full max-w-5xl px-4 py-10 sm:px-6">
+      {/* Hlavička */}
       <header className="flex flex-wrap items-end justify-between gap-4">
         <div>
-          <p className="text-xs font-semibold uppercase tracking-wider text-primary">Nápoveda</p>
-          <h1 className="mt-2 text-3xl font-bold tracking-tight sm:text-4xl">Návod na použitie</h1>
+          <p className="text-xs font-semibold uppercase tracking-wider text-primary">Návod</p>
+          <h1 className="mt-2 text-3xl font-bold tracking-tight sm:text-4xl">
+            Ako používať SWS
+          </h1>
           <p className="mt-3 max-w-2xl text-muted-foreground">
-            Prehľad všetkého, čo sa dá v Severe Weather Slovakia robiť — od radaru a bleskov cez
-            komunitné hlásenia až po notifikácie na telefón, pre všetkých päť krajín.
+            Severe Weather Slovakia ukazuje počasie naživo – radar, blesky, merania staníc a
+            hlásenia ľudí – a vie ťa upozorniť na telefóne, keď sa k tebe niečo blíži.
           </p>
         </div>
-        <ShareButtons
-          url={shareUrl}
-          title="Návod na použitie — Severe Weather Slovakia"
-          variant="compact"
-        />
+        <ShareButtons url={shareUrl} title={TITLE} variant="compact" />
       </header>
 
-      <nav aria-label="Obsah návodu" className="mt-8 border-y border-border py-5">
-        <h2 className="text-xs font-semibold uppercase tracking-wider text-muted-foreground">
-          Obsah
-        </h2>
-        <ul className="mt-3 flex flex-wrap gap-2">
-          {SECTIONS.map((s) => (
-            <li key={s.id}>
+      <nav
+        aria-label="Obsah návodu"
+        className="mt-6 overflow-x-auto rounded-xl border border-border/60 bg-card/30 px-2 py-2"
+      >
+        <ul className="flex gap-1.5 whitespace-nowrap">
+          {TOC.map((t) => (
+            <li key={t.id}>
               <a
-                href={`#${s.id}`}
-                className="inline-flex items-center gap-1.5 rounded-lg border border-border px-3 py-1.5 text-xs text-muted-foreground transition-colors hover:bg-accent/40 hover:text-foreground"
+                href={`#${t.id}`}
+                className="inline-block rounded-lg px-3 py-1.5 text-sm text-muted-foreground transition-colors hover:bg-accent/40 hover:text-foreground"
               >
-                <s.icon className="h-3.5 w-3.5" />
-                {s.title}
+                {t.label}
               </a>
             </li>
           ))}
-          <li>
-            <a
-              href="#ucet"
-              className="inline-flex items-center gap-1.5 rounded-lg border border-border px-3 py-1.5 text-xs text-muted-foreground transition-colors hover:bg-accent/40 hover:text-foreground"
-            >
-              <UserCircle2 className="h-3.5 w-3.5" />
-              Účet, notifikácie a appka
-            </a>
-          </li>
-          <li>
-            <a
-              href="#prihlaseny"
-              className="inline-flex items-center gap-1.5 rounded-lg border border-border px-3 py-1.5 text-xs text-muted-foreground transition-colors hover:bg-accent/40 hover:text-foreground"
-            >
-              <UserCircle2 className="h-3.5 w-3.5" />
-              Prihlásený vs. neprihlásený
-            </a>
-          </li>
         </ul>
       </nav>
 
-      <div className="mt-10 space-y-12">
-        {SECTIONS.map((s) => (
-          <section key={s.id} id={s.id} className="scroll-mt-24">
-            <div className="flex items-center gap-3">
-              <span className="inline-flex h-9 w-9 items-center justify-center rounded-xl bg-primary/15 text-primary">
-                <s.icon className="h-5 w-5" />
-              </span>
-              <h2 className="text-xl font-semibold tracking-tight sm:text-2xl">{s.title}</h2>
-            </div>
-            <p className="mt-3 text-sm text-muted-foreground">{s.intro}</p>
-
-            {s.image && (
-              <figure className="mt-5 overflow-hidden rounded-lg border border-border bg-card/60">
-                <img
-                  src={s.image}
-                  alt={`Ukážka webu: ${s.title}, doplnená o vymyslené vzorové údaje`}
-                  width={s.image === imgProfile ? 768 : 1280}
-                  height={s.image === imgProfile ? 1145 : 1030}
-                  loading="lazy"
-                  className="h-auto w-full"
-                />
-                <figcaption className="border-t border-border px-4 py-2 text-xs text-muted-foreground">
-                  Ukážka nášho webu upravená pomocou AI so vzorovými údajmi — nejde o aktuálne počasie ani platnú predpoveď.
-                </figcaption>
-              </figure>
-            )}
-
-            <ul className="mt-5 space-y-2.5">
-              {s.steps.map((step, i) => (
-                <li key={i} className="flex gap-3 text-sm">
-                  <span className="mt-0.5 inline-flex h-5 w-5 shrink-0 items-center justify-center rounded-full bg-muted text-[11px] font-semibold text-muted-foreground">
-                    {i + 1}
-                  </span>
-                  <span className="text-foreground/90">{step}</span>
-                </li>
-              ))}
-            </ul>
-
-            {s.to && (
-              <Button asChild className="mt-5"><Link to={s.to}>{s.linkLabel}</Link></Button>
-            )}
-          </section>
-        ))}
-
-        <section id="prihlaseny" className="scroll-mt-24">
-          <div className="flex items-center gap-3">
-            <span className="inline-flex h-9 w-9 items-center justify-center rounded-xl bg-primary/15 text-primary">
-              <UserCircle2 className="h-5 w-5" />
-            </span>
-            <h2 className="text-xl font-semibold tracking-tight sm:text-2xl">
-              Prihlásený vs. neprihlásený
-            </h2>
-          </div>
-          <p className="mt-3 text-sm text-muted-foreground">
-            Web je otvorený — bez registrácie uvidíte všetky mapy aj dáta. Prihlásenie z neho robí
-            osobný nástroj: úvodná obrazovka sa prispôsobí vášmu okresu a staniciam a upozornenia
-            chodia priamo na telefón.
-          </p>
-
-          <div className="mt-5 grid gap-4 md:grid-cols-2">
-            <div className="border-t border-border pt-5">
-              <h3 className="text-sm font-semibold">Neprihlásený návštevník</h3>
-              <p className="mt-1 text-xs text-muted-foreground">
-                Verejné prehľady sú dostupné bez vytvorenia účtu.
-              </p>
-              <ul className="mt-3 space-y-2 text-sm text-muted-foreground">
-                {GUEST_FEATURES.map((f) => (
-                  <li key={f} className="flex gap-2">
-                    <span className="mt-2 h-1 w-1 shrink-0 rounded-full bg-primary" />
-                    <span>{f}</span>
-                  </li>
-                ))}
-              </ul>
-              <p className="mt-4 text-xs text-muted-foreground">
-                Bez účtu si nenastavíte osobný profil ani neprispejete do diskusie; anonymné hlásenie je dostupné.
-              </p>
-            </div>
-
-            <div className="border-t border-primary/40 pt-5">
-              <h3 className="text-sm font-semibold">Prihlásený používateľ</h3>
-              <p className="mt-1 text-xs text-muted-foreground">
-                Navyše získate osobné nastavenia lokality a upozornení.
-              </p>
-              <ul className="mt-3 space-y-2 text-sm text-muted-foreground">
-                {USER_EXTRAS.map((f) => (
-                  <li key={f} className="flex gap-2">
-                    <span className="mt-2 h-1 w-1 shrink-0 rounded-full bg-primary" />
-                    <span>{f}</span>
-                  </li>
-                ))}
-              </ul>
-              <p className="mt-4 text-xs text-muted-foreground">
-                Za čo to „stojí“: registrácia e-mailom alebo cez Google a povolenie notifikácií v
-                prehliadači. Účet je zdarma a kedykoľvek sa dá odhlásiť.
-              </p>
-            </div>
-          </div>
-
-          <Link
-            to="/auth"
-            className="mt-5 inline-flex items-center rounded-lg bg-primary px-4 py-2 text-sm font-semibold text-primary-foreground transition-colors hover:bg-primary/90"
-          >
-            Prihlásiť sa / registrovať
-          </Link>
+      <div className="mt-10 space-y-16">
+        {/* 1. Začni tu */}
+        <section>
+          <SectionHead
+            id="zaciatok"
+            icon={<Sparkles className="h-5 w-5" />}
+            title="Začni za 3 kroky"
+            text="Nemusíš nič nastavovať – mapy fungujú hneď. Ak chceš upozornenia pre svoje miesto, stačia dve minúty."
+          />
+          <ol className="mt-5 grid gap-4 md:grid-cols-3">
+            <Step
+              n={1}
+              title="Pozri, čo sa deje"
+              text="Otvor radar alebo blesky. Na úvodnej stránke nájdeš najteplejšie a najchladnejšie miesto, flash news a upozornenia SWS."
+              to="/radar"
+              cta="Otvoriť radar"
+            />
+            <Step
+              n={2}
+              title="Nastav si svoj okres"
+              text="Prihlás sa (zdarma) a v profile vyber „Môj okres“. Pridať môžeš aj 3 obľúbené miesta, napr. chatu."
+              to="/profil"
+              cta="Otvoriť profil"
+            />
+            <Step
+              n={3}
+              title="Zapni upozornenia"
+              text="V profile povoľ upozornenia a vyber, o čom chceš vedieť – búrky, zrážky, vietor, mráz…"
+              to="/profil"
+              cta="Nastaviť upozornenia"
+            />
+          </ol>
         </section>
 
-        <section id="ucet" className="scroll-mt-24">
-          <div className="flex items-center gap-3">
-            <span className="inline-flex h-9 w-9 items-center justify-center rounded-xl bg-primary/15 text-primary">
-              <UserCircle2 className="h-5 w-5" />
-            </span>
-            <h2 className="text-xl font-semibold tracking-tight sm:text-2xl">
-              Účet, notifikácie a aplikácia v telefóne
-            </h2>
-          </div>
-          <figure className="mt-5 max-w-2xl overflow-hidden rounded-lg border border-border">
-            <img src={imgNotifications} alt="Vzorové nastavenie upozornení a tichých hodín od 22:00 do 7:00" width={768} height={1145} loading="lazy" className="h-auto w-full" />
-            <figcaption className="border-t border-border px-4 py-2 text-xs text-muted-foreground">Ukážka nastavení upravená pomocou AI — nejde o nastavenia vášho účtu.</figcaption>
-          </figure>
-          <div className="mt-5 grid gap-8 sm:grid-cols-2">
-            {ACCOUNT_BLOCKS.map((b) => (
-              <div key={b.title} className="border-t border-border pt-5">
-                <div className="flex items-center gap-2">
-                  <b.icon className="h-4 w-4 text-primary" />
-                  <h3 className="text-sm font-semibold">{b.title}</h3>
-                </div>
-                <ul className="mt-3 space-y-2 text-sm text-muted-foreground">
-                  {b.items.map((it) => (
-                    <li key={it} className="flex gap-2">
-                      <span className="mt-2 h-1 w-1 shrink-0 rounded-full bg-primary" />
-                      <span>{it}</span>
+        {/* 2. Čo kde nájdeš */}
+        <section>
+          <SectionHead
+            id="co-kde"
+            icon={<MapIcon className="h-5 w-5" />}
+            title="Čo kde nájdeš"
+            text="Všetko je v menu (tlačidlo vľavo hore). Na mobile máš najdôležitejšie veci v spodnej lište."
+          />
+          <div className="mt-5 space-y-8">
+            {TILE_GROUPS.map((g) => (
+              <div key={g.title}>
+                <h3 className="text-xs font-semibold uppercase tracking-wider text-muted-foreground">
+                  {g.title}
+                </h3>
+                <ul className="mt-3 grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
+                  {g.tiles.map((t) => (
+                    <li key={t.title}>
+                      <Link
+                        to={t.to}
+                        className="group flex h-full gap-3 rounded-xl border border-border/60 bg-card/40 p-4 transition-colors hover:border-primary/50 hover:bg-accent/30"
+                      >
+                        <t.icon className="mt-0.5 h-5 w-5 shrink-0 text-primary" />
+                        <span>
+                          <span className="block font-medium group-hover:text-primary">{t.title}</span>
+                          <span className="mt-0.5 block text-sm text-muted-foreground">{t.text}</span>
+                        </span>
+                      </Link>
                     </li>
                   ))}
                 </ul>
               </div>
             ))}
           </div>
+          <p className="mt-5 flex items-start gap-2 text-sm text-muted-foreground">
+            <Globe2 className="mt-0.5 h-4 w-4 shrink-0 text-primary" />
+            Pokrývame Slovensko, Česko, Rakúsko, Poľsko aj Maďarsko – krajinu prepneš v hlavičke.
+          </p>
+        </section>
+
+        {/* 3. Upozornenia */}
+        <section>
+          <SectionHead
+            id="upozornenia"
+            icon={<BellRing className="h-5 w-5" />}
+            title="Upozornenia na telefón"
+            text="Prídu ako bežná notifikácia, aj keď stránku nemáš otvorenú. Každý typ si zapneš alebo vypneš v profile zvlášť."
+          />
+          <div className="mt-5 overflow-hidden rounded-xl border border-border/60">
+            <ul className="divide-y divide-border/60">
+              {NOTIFICATIONS.map((n) => (
+                <li key={n.title} className="flex items-start gap-3 bg-card/30 px-4 py-3">
+                  <Bell className="mt-0.5 h-4 w-4 shrink-0 text-primary" />
+                  <div className="flex-1">
+                    <div className="flex flex-wrap items-center gap-2">
+                      <span className="font-medium">{n.title}</span>
+                      {n.off && (
+                        <span className="rounded bg-muted px-1.5 py-0.5 text-[11px] text-muted-foreground">
+                          treba zapnúť
+                        </span>
+                      )}
+                    </div>
+                    <p className="text-sm text-muted-foreground">{n.text}</p>
+                  </div>
+                </li>
+              ))}
+            </ul>
+          </div>
+          <div className="mt-4 grid gap-3 sm:grid-cols-2">
+            <div className="flex gap-3 rounded-xl border border-border/60 bg-card/30 p-4 text-sm">
+              <MapPin className="mt-0.5 h-4 w-4 shrink-0 text-primary" />
+              <p className="text-muted-foreground">
+                <span className="font-medium text-foreground">Pre ktoré miesto?</span> Podľa „Môj
+                okres“ v profile a tvojich obľúbených miest. Bez nastaveného okresu ti miestne
+                upozornenia nemajú kam smerovať.
+              </p>
+            </div>
+            <div className="flex gap-3 rounded-xl border border-border/60 bg-card/30 p-4 text-sm">
+              <Moon className="mt-0.5 h-4 w-4 shrink-0 text-primary" />
+              <p className="text-muted-foreground">
+                <span className="font-medium text-foreground">Tiché hodiny.</span> Nastav si napr.
+                22:00–7:00 a v noci ťa nič nezobudí – okrem nebezpečných javov, ak to povolíš.
+              </p>
+            </div>
+          </div>
+        </section>
+
+        {/* 4. Mobil */}
+        <section>
+          <SectionHead
+            id="mobil"
+            icon={<Smartphone className="h-5 w-5" />}
+            title="Na mobile a ako aplikácia"
+          />
+          <div className="mt-5 grid gap-4 md:grid-cols-3">
+            <div className="rounded-xl border border-border/60 bg-card/40 p-4 text-sm">
+              <h3 className="font-semibold">Spodná lišta</h3>
+              <p className="mt-1 text-muted-foreground">
+                Domov, Mapy, veľké <Plus className="inline h-3.5 w-3.5" /> Nahlásiť, Predpoveď a
+                Merania. Všetko ostatné je v menu hore.
+              </p>
+            </div>
+            <div className="rounded-xl border border-border/60 bg-card/40 p-4 text-sm">
+              <h3 className="font-semibold">Android</h3>
+              <p className="mt-1 text-muted-foreground">
+                Nainštaluj si aplikáciu SWS pre Android alebo v Chrome otvor ponuku ⋮ →
+                „Pridať na plochu“. Upozornenia fungujú v oboch prípadoch.
+              </p>
+            </div>
+            <div className="rounded-xl border border-border/60 bg-card/40 p-4 text-sm">
+              <h3 className="font-semibold">iPhone a iPad</h3>
+              <p className="mt-1 text-muted-foreground">
+                V Safari ťukni na Zdieľať → „Pridať na plochu“ a SWS otvor z plochy. Až potom
+                ti iPhone dovolí zapnúť upozornenia.
+              </p>
+            </div>
+          </div>
+          <p className="mt-4 flex items-start gap-2 text-sm text-muted-foreground">
+            <Sparkles className="mt-0.5 h-4 w-4 shrink-0 text-primary" />
+            Keď vydáme novú verziu, dole sa ukáže lišta „K dispozícii je nová verzia“ – ťukni na
+            ňu a uvidíš, čo je nové.
+          </p>
+        </section>
+
+        {/* 5. Ako čítať údaje */}
+        <section>
+          <SectionHead
+            id="udaje"
+            icon={<Info className="h-5 w-5" />}
+            title="Ako čítať údaje"
+          />
+          <ul className="mt-5 grid gap-3 sm:grid-cols-2">
+            {[
+              {
+                icon: Thermometer,
+                title: "Sleduj čas merania",
+                text: "Každá hodnota má čas. Stanice a radar sa obnovujú približne každých 5–10 minút.",
+              },
+              {
+                icon: Radar,
+                title: "Radar nie je zrážkomer",
+                text: "Farba na radare ukazuje intenzitu zrážok v oblaku. Koľko naozaj spadlo, ukazujú úhrny staníc v Zrážkach.",
+              },
+              {
+                icon: CloudLightning,
+                title: "Chýbajúca hodnota ≠ nula",
+                text: "Nie každá stanica meria všetko. Prázdne políčko znamená, že údaj nemáme, nie že je nula.",
+              },
+              {
+                icon: Download,
+                title: "Predpoveď je odhad",
+                text: "Modelová predpoveď nie je meranie. Pri búrkach ju vždy porovnaj s radarom a bleskami.",
+              },
+            ].map((t) => (
+              <li key={t.title} className="flex gap-3 rounded-xl border border-border/60 bg-card/30 p-4">
+                <t.icon className="mt-0.5 h-5 w-5 shrink-0 text-primary" />
+                <div>
+                  <h3 className="font-medium">{t.title}</h3>
+                  <p className="mt-0.5 text-sm text-muted-foreground">{t.text}</p>
+                </div>
+              </li>
+            ))}
+          </ul>
+          <p className="mt-4 flex items-start gap-2 rounded-xl border border-amber-500/40 bg-amber-500/10 p-4 text-sm">
+            <AlertTriangle className="mt-0.5 h-4 w-4 shrink-0 text-amber-500" />
+            SWS je doplnková služba. Pri nebezpečnom počasí sleduj oficiálne výstrahy SHMÚ a v
+            ohrození volaj 112.
+          </p>
+        </section>
+
+        {/* 6. Časté otázky */}
+        <section>
+          <SectionHead
+            id="otazky"
+            icon={<UserCircle2 className="h-5 w-5" />}
+            title="Časté otázky"
+          />
+          <div className="mt-5 divide-y divide-border/60 overflow-hidden rounded-xl border border-border/60">
+            {FAQ.map((f) => (
+              <details key={f.q} className="group bg-card/30">
+                <summary className="flex cursor-pointer list-none items-center justify-between gap-3 px-4 py-3 font-medium hover:bg-accent/20">
+                  {f.q}
+                  <ChevronDown className="h-4 w-4 shrink-0 text-muted-foreground transition-transform group-open:rotate-180" />
+                </summary>
+                <div className="px-4 pb-4 text-sm text-muted-foreground">{f.a}</div>
+              </details>
+            ))}
+          </div>
         </section>
       </div>
 
-      <div className="mt-12 rounded-lg border border-border bg-card/60 p-6 text-sm">
-        <h2 className="text-base font-semibold">Nenašli ste odpoveď?</h2>
-        <p className="mt-2 text-muted-foreground">Napíšte nám a radi pomôžeme.</p>
-        <Link
-          to="/kontakt"
-          className="mt-4 inline-flex items-center rounded-lg border border-border px-4 py-2 text-sm font-medium transition-colors hover:bg-accent/40"
-        >
-          Kontaktovať nás
-        </Link>
+      <div className="mt-14 flex flex-wrap items-center justify-between gap-4 rounded-2xl border border-border/60 bg-card/50 p-6">
+        <div>
+          <h2 className="font-semibold">Nenašiel si odpoveď?</h2>
+          <p className="mt-1 text-sm text-muted-foreground">Napíš nám alebo sa opýtaj v diskusii.</p>
+        </div>
+        <div className="flex flex-wrap gap-2">
+          <Link
+            to="/kontakt"
+            className="inline-flex items-center rounded-lg bg-gradient-primary px-4 py-2 text-sm font-semibold text-primary-foreground"
+          >
+            Kontaktovať nás
+          </Link>
+          <Link
+            to="/diskusia"
+            className="inline-flex items-center rounded-lg border border-border px-4 py-2 text-sm font-medium transition-colors hover:bg-accent/40"
+          >
+            Diskusia
+          </Link>
+        </div>
       </div>
 
-      <div className="mt-8 border-t border-border pt-4">
+      <div className="mt-8 flex flex-wrap items-center justify-between gap-4 border-t border-border pt-4">
         <ViewCounter type="page" id="navod" />
-      </div>
-
-      <div className="mt-6">
-        <ShareButtons url={shareUrl} title="Návod na použitie — Severe Weather Slovakia" variant="default" />
+        <ShareButtons url={shareUrl} title={TITLE} variant="default" />
       </div>
     </div>
   );
