@@ -11,6 +11,14 @@ export type ChangelogEntry = {
 /** Novinky zobrazované v paneli aktualizácie (najnovšie hore). */
 export const CHANGELOG: ChangelogEntry[] = [
   {
+    version: "2026.12.06-9",
+    date: "6. 12. 2026",
+    items: [
+      "Rýchlejšia úvodná stránka – obsah pri načítaní už neposkakuje.",
+      "Web je len po slovensky, mapa „SK a okolie“ bola zrušená.",
+    ],
+  },
+  {
     version: "2026.12.06-8",
     date: "6. 12. 2026",
     items: ["Menej falošných upozornení na blížiace sa zrážky – radarový šum sa už nepočíta."],

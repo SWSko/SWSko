@@ -9,7 +9,6 @@ import ThemeToggle from "@/components/ThemeToggle";
 
 import MobileNav from "./MobileNav";
 import MapBar from "./MapBar";
-import LanguageSwitcher from "./LanguageSwitcher";
 import CountrySwitcher from "./CountrySwitcher";
 import { useT } from "@/i18n";
 
@@ -79,7 +78,6 @@ export default function SiteHeader() {
             </Link>
             <NotificationBell />
             <ThemeToggle />
-            <LanguageSwitcher />
             <ForceRefreshButton />
             {email ? (
               <>
@@ -172,7 +170,6 @@ export default function SiteHeader() {
             <MobileNav onNavigate={() => setOpen(false)} pathname={pathname} />
             <div className="mt-2 flex items-center gap-2 border-t border-border/60 pt-3 sm:hidden">
               <ThemeToggle />
-              <LanguageSwitcher />
               <ForceRefreshButton />
             </div>
             {email ? (

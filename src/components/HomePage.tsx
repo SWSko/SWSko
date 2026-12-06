@@ -118,12 +118,9 @@ function SkHome() {
       <SectionBoundary><StaleDataNotice /></SectionBoundary>
       <SectionBoundary><HereNow /></SectionBoundary>
       <SectionBoundary><HomeMyWeather /></SectionBoundary>
-      <ClientOnly fallback={<SectionSkeleton tall />}>
-        <SectionBoundary><HomeTemperatureMap /></SectionBoundary>
-      </ClientOnly>
-      <ClientOnly fallback={null}>
-        <SectionBoundary><HomeDayRecords /></SectionBoundary>
-      </ClientOnly>
+      {/* dáta prídu zo servera spolu s HTML (routes/index.tsx) – bez poskakovania */}
+      <SectionBoundary><HomeTemperatureMap /></SectionBoundary>
+      <SectionBoundary><HomeDayRecords /></SectionBoundary>
       <ClientOnly fallback={<SectionSkeleton tall />}>
         <Suspense fallback={<SectionSkeleton tall />}>
           <SectionBoundary><HomeReportsMap /></SectionBoundary>

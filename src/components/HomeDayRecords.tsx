@@ -3,7 +3,7 @@ import { useQuery } from "@tanstack/react-query";
 import { Flame, Snowflake, Wind, Zap } from "lucide-react";
 import { getDayRecords } from "@/lib/day-records.functions";
 import { toKmh } from "@/lib/wind-constants";
-import { useT, useLanguage } from "@/i18n";
+import { useT } from "@/i18n";
 
 function timeText(iso: string | null): string | null {
   if (!iso) return null;
@@ -47,7 +47,6 @@ function Tile({
 /** Pás s rekordmi dnešného dňa na Slovensku. */
 export default function HomeDayRecords() {
   const t = useT();
-  const { lang } = useLanguage();
   const fetchRecords = useServerFn(getDayRecords);
   const { data, isLoading } = useQuery({
     queryKey: ["day-records"],
@@ -106,7 +105,7 @@ export default function HomeDayRecords() {
           icon={Zap}
           color="text-amber-400"
           label={t("home.lightningToday")}
-          value={data.strikes.toLocaleString(lang === "sk" ? "sk-SK" : lang)}
+          value={data.strikes.toLocaleString("sk-SK")}
           place={t("home.wholeCountry")}
         />
       </div>

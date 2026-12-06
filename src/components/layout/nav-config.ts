@@ -221,7 +221,6 @@ export function navFor(country: CountryCode): NavEntry[] {
       items: [
         { to: "/vyskove-mapy", labelKey: "nav.upperMaps", descKey: "nav.upperMaps.desc" },
         { to: "/radar-europa", labelKey: "nav.euroRadar", descKey: "nav.pl.radar.desc" },
-        { to: "/sk-a-okolie", labelKey: "nav.skAround", descKey: "nav.skAround.short" },
       ],
     },
     { kind: "link", to: "/obloha", labelKey: "nav.astronomy" },

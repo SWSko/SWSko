@@ -3,43 +3,26 @@ import HomePage from "@/components/HomePage";
 import { listActiveFlashNews } from "@/lib/flash-news.functions";
 import { getStormForecast } from "@/lib/storm-forecast.functions";
 import { getSkObservations } from "@/lib/observations.functions";
+import { getDayRecords } from "@/lib/day-records.functions";
+import { getLiveStrip } from "@/lib/live-strip.functions";
+import { useQueryClient } from "@tanstack/react-query";
+import { useState } from "react";
 
 export const Route = createFileRoute("/")({
   loader: async ({ context }) => {
-    // Dáta úvodnej stránky pripravíme na serveri, aby sa zobrazili okamžite.
-    // Ak však zdroj (SHMÚ) mešká, stránku neblokujeme — dobehne v prehliadači.
-    const withDeadline = (p: Promise<unknown>, ms: number) =>
+    // Dáta úvodnej stránky pripravíme na serveri a pošleme ich prehliadaču spolu
+    // s HTML – sekcie sa tak zobrazia hneď a obsah pri načítaní neposkakuje.
+    // Ak zdroj (SHMÚ) mešká, stránku neblokujeme — dobehne v prehliadači.
+    const prefetch = <T,>(queryKey: unknown[], queryFn: () => Promise<T>, staleTime: number) =>
       Promise.race([
-        p,
-        new Promise<void>((resolve) => setTimeout(resolve, ms)),
+        context.queryClient.ensureQueryData({ queryKey, queryFn, staleTime }),
+        new Promise<undefined>((resolve) => setTimeout(resolve, 1500)),
       ]).catch(() => undefined);
 
-    await Promise.all([
-      withDeadline(
-        context.queryClient.ensureQueryData({
-          queryKey: ["flash-news"],
-          queryFn: () => listActiveFlashNews(),
-          staleTime: 5 * 60_000,
-        }),
-        1500,
-      ),
-      withDeadline(
-        context.queryClient.ensureQueryData({
-          queryKey: ["sk-observations"],
-          queryFn: () => getSkObservations(),
-          staleTime: 10 * 60_000,
-        }),
-        1500,
-      ),
-      withDeadline(
-        context.queryClient.ensureQueryData({
-          queryKey: ["storm-forecast"],
-          queryFn: () => getStormForecast(),
-          staleTime: 5 * 60_000,
-        }),
-        1500,
-      ),
-    ]);
+    const entries = await Promise.all(
+      HOME_QUERIES.map(async ([key, fn, stale]) => [key, await prefetch(key, fn, stale)] as const),
+    );
+    return { seed: entries.filter(([, v]) => v !== undefined) };
   },
   errorComponent: () => (
     <div className="mx-auto w-full max-w-7xl px-4 py-16 text-sm text-muted-foreground sm:px-6">
@@ -74,5 +57,27 @@ export const Route = createFileRoute("/")({
     ],
     links: [{ rel: "canonical", href: "https://swsko.sk/" }],
   }),
-  component: HomePage,
+  component: SeededHomePage,
 });
+
+const HOME_QUERIES: Array<[unknown[], () => Promise<unknown>, number]> = [
+  [["flash-news"], () => listActiveFlashNews(), 5 * 60_000],
+  [["sk-observations"], () => getSkObservations(), 10 * 60_000],
+  [["storm-forecast"], () => getStormForecast(), 5 * 60_000],
+  [["day-records"], () => getDayRecords(), 5 * 60_000],
+  [["live-strip", "SK"], () => getLiveStrip({ data: { country: "SK" } }), 60_000],
+];
+
+function SeededHomePage() {
+  const { seed } = Route.useLoaderData();
+  const queryClient = useQueryClient();
+  // naplní cache ešte pred prvým vykreslením (server aj hydratácia v prehliadači)
+  useState(() => {
+    for (const [key, value] of seed) {
+      if (queryClient.getQueryData(key as unknown[]) === undefined) {
+        queryClient.setQueryData(key as unknown[], value);
+      }
+    }
+  });
+  return <HomePage />;
+}
