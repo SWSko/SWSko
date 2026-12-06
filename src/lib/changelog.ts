@@ -11,6 +11,13 @@ export type ChangelogEntry = {
 /** Novinky zobrazované v paneli aktualizácie (najnovšie hore). */
 export const CHANGELOG: ChangelogEntry[] = [
   {
+    version: "2026.12.06-3",
+    date: "6. 12. 2026",
+    items: [
+      "Astronómia počíta pre tvoj okres z profilu, na výber sú všetky okresy aj „Moja poloha“ a voľba sa zapamätá.",
+    ],
+  },
+  {
     version: "2026.12.06-2",
     date: "6. 12. 2026",
     items: [

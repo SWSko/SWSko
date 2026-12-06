@@ -2,8 +2,8 @@ import { useEffect, useMemo, useState } from "react";
 import { Link } from "@tanstack/react-router";
 import { Sunrise, Sunset, Moon, ArrowRight, Sparkles } from "lucide-react";
 import { MoonGlyph } from "@/components/MoonGlyph";
+import { useSkyPlace } from "@/hooks/useSkyPlace";
 import {
-  SKY_PLACES,
   formatDateTime,
   formatTime,
   getMoonQuarters,
@@ -15,6 +15,7 @@ import { useT } from "@/i18n";
 /** Kompaktný prehľad oblohy na úvodnej stránke. */
 export default function HomeSkyToday() {
   const t = useT();
+  const { place } = useSkyPlace();
   const [now, setNow] = useState<Date | null>(null);
   useEffect(() => {
     setNow(new Date());
@@ -24,12 +25,11 @@ export default function HomeSkyToday() {
 
   const data = useMemo(() => {
     if (!now) return null;
-    const place = SKY_PLACES[0]!;
     const sunMoon = getSunMoon(place, now);
     const quarter = getMoonQuarters(now, 1)[0]!;
     const shower = getUpcomingShowers(now, 1)[0];
     return { sunMoon, quarter, shower };
-  }, [now]);
+  }, [now, place]);
 
   return (
     <section className="mx-auto w-full max-w-7xl px-4 py-6 sm:px-6">
@@ -38,6 +38,7 @@ export default function HomeSkyToday() {
           <h2 className="flex items-center gap-2 text-lg font-bold tracking-tight">
             <Sparkles className="h-5 w-5 text-primary" />
             {t("home.sky.title")}
+            <span className="text-xs font-normal text-muted-foreground">· {place.name}</span>
           </h2>
           <Link
             to="/obloha"

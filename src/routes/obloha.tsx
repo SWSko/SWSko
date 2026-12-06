@@ -3,8 +3,8 @@ import { createFileRoute, useLocation } from "@tanstack/react-router";
 import { Sunrise, Moon, Stars, Eclipse, Orbit } from "lucide-react";
 import { MoonGlyph } from "@/components/MoonGlyph";
 import { SkyPlacePicker } from "@/components/SkyPlacePicker";
+import { useSkyPlace } from "@/hooks/useSkyPlace";
 import {
-  SKY_PLACES,
   formatDateTime,
   formatDayLength,
   formatTime,
@@ -15,7 +15,6 @@ import {
   getPlanets,
   getSunMoon,
   getUpcomingShowers,
-  type SkyPlace,
 } from "@/lib/astro";
 import { usePageView } from "@/components/ViewCounter";
 import ShareButtons from "@/components/ShareButtons";
@@ -73,7 +72,7 @@ function SkyPage() {
   usePageView("page", "obloha");
   const location = useLocation();
   const shareUrl = `https://swsko.sk${location.pathname}`;
-  const [place, setPlace] = useState<SkyPlace>(SKY_PLACES[0]!);
+  const { place, setPlace, source, locate, locating, error } = useSkyPlace();
   const [now, setNow] = useState<Date | null>(null);
 
   useEffect(() => {
@@ -107,7 +106,14 @@ function SkyPage() {
           </p>
         </div>
         <div className="flex flex-wrap items-center gap-2">
-          <SkyPlacePicker value={place} onChange={setPlace} />
+          <SkyPlacePicker
+            value={place}
+            onChange={setPlace}
+            source={source}
+            onLocate={locate}
+            locating={locating}
+            error={error}
+          />
           <ShareButtons url={shareUrl} title="Astronomické udalosti nad Slovenskom — SWS" variant="compact" />
         </div>
       </header>
@@ -299,7 +305,7 @@ function SkyPage() {
       )}
 
       <p className="mt-6 text-xs text-muted-foreground">
-        Časy sú v miestnom čase a platia pre zvolené miesto. Výpočty sú orientačné.
+        Časy sú v slovenskom čase a platia pre zvolené miesto – predvolene okres z tvojho profilu. Poloha zo zariadenia sa použije len na výpočet a nikam sa neposiela. Výpočty sú orientačné.
       </p>
     </div>
   );

@@ -15,6 +15,7 @@ import {
   SearchRiseSet,
 } from "astronomy-engine";
 import { METEOR_SHOWERS, type MeteorShower } from "./meteor-showers";
+import { DISTRICT_CENTERS } from "./district-centers";
 
 export type SkyPlace = { id: string; name: string; lat: number; lon: number };
 
@@ -31,23 +32,42 @@ export const SKY_PLACES: SkyPlace[] = [
   { id: "po", name: "Prešov", lat: 48.9975, lon: 21.2393 },
 ];
 
-export function findPlaceByOkres(okres: string | null | undefined): SkyPlace {
-  if (!okres) return SKY_PLACES[0]!;
-  const norm = okres
+const norm = (v: string) =>
+  v
     .toLowerCase()
     .normalize("NFD")
-    .replace(/[\u0300-\u036f]/g, "");
-  const hit = SKY_PLACES.find(
-    (p) =>
-      p.id !== "stred" &&
-      norm.includes(
-        p.name
-          .toLowerCase()
-          .normalize("NFD")
-          .replace(/[\u0300-\u036f]/g, ""),
-      ),
-  );
-  return hit ?? SKY_PLACES[0]!;
+    .replace(/[\u0300-\u036f]/g, "")
+    .trim();
+
+/** Všetky okresy SR (ťažiská okresov), zoradené podľa abecedy. */
+export const OKRES_SKY_PLACES: SkyPlace[] = DISTRICT_CENTERS.map((d) => ({
+  id: `okres:${d.name}`,
+  name: `okres ${d.name}`,
+  lat: d.lat,
+  lon: d.lon,
+})).sort((a, b) => a.name.localeCompare(b.name, "sk"));
+
+/** Miesto podľa id (mesto zo zoznamu alebo okres). */
+export function findSkyPlace(id: string): SkyPlace | undefined {
+  return SKY_PLACES.find((p) => p.id === id) ?? OKRES_SKY_PLACES.find((p) => p.id === id);
+}
+
+/** Miesto pre okres z profilu; neznámy okres → stred Slovenska. */
+export function findPlaceByOkres(okres: string | null | undefined): SkyPlace {
+  if (!okres) return SKY_PLACES[0]!;
+  const key = norm(okres);
+  return OKRES_SKY_PLACES.find((p) => norm(p.id.slice(6)) === key) ?? SKY_PLACES[0]!;
+}
+
+/** Najbližší okres k súradniciam (pre názov pri polohe zo zariadenia). */
+export function nearestOkresName(lat: number, lon: number): string | null {
+  let best: { name: string; d: number } | null = null;
+  for (const c of DISTRICT_CENTERS) {
+    const d = Math.hypot(c.lat - lat, (c.lon - lon) * Math.cos((lat * Math.PI) / 180));
+    if (!best || d < best.d) best = { name: c.name, d };
+  }
+  // mimo Slovenska (ďalej než ~60 km od ťažiska okresu) názov okresu neuvádzame
+  return best && best.d < 0.55 ? best.name : null;
 }
 
 function observerOf(place: SkyPlace) {
@@ -393,15 +413,24 @@ export function getConjunctions(now: Date, days = 45): ConjunctionItem[] {
 
 export function formatTime(d: Date | null): string {
   if (!d) return "—";
-  return d.toLocaleTimeString("sk-SK", { hour: "2-digit", minute: "2-digit" });
+  return d.toLocaleTimeString("sk-SK", {
+    hour: "2-digit",
+    minute: "2-digit",
+    timeZone: "Europe/Bratislava",
+  });
 }
 
 export function formatDate(d: Date): string {
-  return d.toLocaleDateString("sk-SK", { day: "numeric", month: "long", year: "numeric" });
+  return d.toLocaleDateString("sk-SK", {
+    day: "numeric",
+    month: "long",
+    year: "numeric",
+    timeZone: "Europe/Bratislava",
+  });
 }
 
 export function formatDateTime(d: Date): string {
-  return `${d.toLocaleDateString("sk-SK", { day: "numeric", month: "long", year: "numeric" })} · ${formatTime(d)}`;
+  return `${formatDate(d)} · ${formatTime(d)}`;
 }
 
 export function formatDayLength(minutes: number | null): string {
