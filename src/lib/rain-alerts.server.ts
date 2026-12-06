@@ -33,6 +33,9 @@ const WINDOW = 18;
 const LEAD_MIN = 5;
 const LEAD_MAX = 45;
 const SLOT_MINUTES = 180;
+/** rýchlejší posun je artefakt (šum, rušenie), nie skutočný pohyb zrážok */
+const MAX_SPEED_KMH = 100;
+const KM_LAT = D_LAT * 111.2;
 
 export type RadarField = { v: Float32Array; time: number };
 
@@ -64,7 +67,26 @@ export async function loadField(file: string): Promise<RadarField> {
       if (d > v[i]!) v[i] = d;
     }
   }
-  return { v, time: Date.parse(src.time) };
+  return { v: despeckle(v), time: Date.parse(src.time) };
+}
+
+/**
+ * Odstráni osamotené bunky (rušenie, odrazy od terénu): bunka ostane,
+ * len ak má aspoň 2 zrážkových susedov z 8.
+ */
+export function despeckle(v: Float32Array): Float32Array {
+  const out = new Float32Array(v.length);
+  for (let r = 0; r < ROWS; r++) {
+    for (let c = 0; c < COLS; c++) {
+      const x = v[r * COLS + c]!;
+      if (!(x > 0)) continue;
+      let n = 0;
+      for (let dr = -1; dr <= 1; dr++)
+        for (let dc = -1; dc <= 1; dc++) if ((dr || dc) && at(v, r + dr, c + dc) > 0) n++;
+      if (n >= 2) out[r * COLS + c] = x;
+    }
+  }
+  return out;
 }
 
 const at = (f: Float32Array, r: number, c: number) =>
@@ -152,10 +174,14 @@ export function forecastArrival(
     c0: Math.max(0, c - WINDOW),
     c1: Math.min(COLS, c + WINDOW),
   };
-  const shift =
-    estimateShift(older.v, newer.v, box) ??
-    estimateShift(older.v, newer.v, { r0: 0, r1: ROWS, c0: 0, c1: COLS });
+  // pohyb len z okolia okresu – bez dosť zrážok nablízku nič nepredpovedáme
+  const shift = estimateShift(older.v, newer.v, box);
   if (!shift || (shift.dr === 0 && shift.dc === 0)) return null;
+  const km = Math.hypot(
+    shift.dr * KM_LAT,
+    shift.dc * D_LON * 111.2 * Math.cos((lat * Math.PI) / 180),
+  );
+  if ((km / dt) * 60 > MAX_SPEED_KMH) return null;
 
   const age = (now - newer.time) / 60_000;
   for (let lead = 5; lead <= LEAD_MAX + age; lead += 5) {
@@ -163,6 +189,8 @@ export function forecastArrival(
     const k = lead / dt;
     const p = patch(newer.v, r - shift.dr * k, c - shift.dc * k);
     if (p.cells < 3) continue;
+    // to isté pole musí byť aj na staršom snímku o krok ďalej (nie náhodný záblesk)
+    if (patch(older.v, r - shift.dr * (k + 1), c - shift.dc * (k + 1)).cells < 3) continue;
     const inMinutes = Math.round(lead - age);
     if (inMinutes < LEAD_MIN) return null; // už je to prakticky tu – nech to zachytia stanice
     if (inMinutes > LEAD_MAX) return null;

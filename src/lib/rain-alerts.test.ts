@@ -1,5 +1,10 @@
 import { describe, expect, it } from "vitest";
-import { estimateShift, forecastArrival, type RadarField } from "./rain-alerts.server";
+import {
+  despeckle,
+  estimateShift,
+  forecastArrival,
+  type RadarField,
+} from "./rain-alerts.server";
 
 // rovnaká geometria ako v rain-alerts.server.ts
 const MAX_LAT = 50.3;
@@ -48,5 +53,37 @@ describe("rain alerts – radar nowcast", () => {
     expect(away).toBeNull();
     const raining = forecastArrival(band(pointCol + 3, t - 600_000), band(pointCol, t), lat, lon, t);
     expect(raining).toBeNull();
+  });
+
+  it("odstráni osamotené body šumu, súvislé zrážky nechá", () => {
+    const v = new Float32Array(ROWS * COLS);
+    v[30 * COLS + 30] = 45; // osamotený bod
+    for (let r = 40; r < 43; r++) for (let c = 40; c < 43; c++) v[r * COLS + c] = 30;
+    const out = despeckle(v);
+    expect(out[30 * COLS + 30]).toBe(0);
+    expect(out[41 * COLS + 41]).toBe(30);
+  });
+
+  it("neupozorní na základe roztrúseného šumu", () => {
+    const t = Date.UTC(2026, 11, 6, 18, 0);
+    // pseudonáhodné osamotené body po celej mape v oboch snímkoch
+    const noise = (seed: number) => {
+      const v = new Float32Array(ROWS * COLS);
+      let x = seed;
+      for (let i = 0; i < 60; i++) {
+        x = (x * 1103515245 + 12345) % 2147483648;
+        v[x % (ROWS * COLS)] = 45;
+      }
+      return despeckle(v);
+    };
+    const f = forecastArrival({ v: noise(1), time: t - 600_000 }, { v: noise(7), time: t }, lat, lon, t);
+    expect(f).toBeNull();
+  });
+
+  it("neupozorní pri nereálne rýchlom posune", () => {
+    const t = Date.UTC(2026, 11, 6, 12, 0);
+    // 7 buniek (~31 km) za 10 min ≈ 190 km/h
+    const f = forecastArrival(band(pointCol + 27, t - 600_000), band(pointCol + 20, t), lat, lon, t);
+    expect(f).toBeNull();
   });
 });
