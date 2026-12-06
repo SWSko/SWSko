@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { SATELLITE_LAYERS, satelliteImageUrl, satelliteTimes } from "./satellite";
+import { SATELLITE_LAYERS, SATELLITE_REGIONS, satelliteImageUrl, satelliteTimes } from "./satellite";
 
 describe("družica", () => {
   const ir = SATELLITE_LAYERS.find((l) => l.id === "ir")!;
@@ -17,5 +17,14 @@ describe("družica", () => {
     expect(url.searchParams.get("layers")).toBe("mtg_fd:ir105_hrfi");
     expect(url.searchParams.get("crs")).toBe("EPSG:3857");
     expect(url.searchParams.get("time")).toBe("2026-12-06T18:00:00Z");
+  });
+
+  it("pohľad každej krajiny leží vo výreze snímky", () => {
+    for (const r of Object.values(SATELLITE_REGIONS)) {
+      expect(r.view.south).toBeGreaterThan(r.bounds.south);
+      expect(r.view.north).toBeLessThan(r.bounds.north);
+      expect(r.view.west).toBeGreaterThan(r.bounds.west);
+      expect(r.view.east).toBeLessThan(r.bounds.east);
+    }
   });
 });

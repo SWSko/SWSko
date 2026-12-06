@@ -6,32 +6,45 @@ import type { FeatureCollection } from "geojson";
 import { Loader2, RefreshCw, Satellite } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import MapTimeline from "@/components/MapTimeline";
+import type { CountryCode } from "@/lib/countries";
 import {
-  SATELLITE_BOUNDS,
   SATELLITE_LAYERS,
+  SATELLITE_REGIONS,
   satelliteImageUrl,
   satelliteTimes,
   type SatelliteLayerId,
 } from "@/lib/satellite";
 
-const BOUNDS: [[number, number], [number, number]] = [
-  [SATELLITE_BOUNDS.south, SATELLITE_BOUNDS.west],
-  [SATELLITE_BOUNDS.north, SATELLITE_BOUNDS.east],
-];
+type LatLngBox = [[number, number], [number, number]];
 
-function FitSlovakia() {
+function FitCountry({ view, bounds }: { view: LatLngBox; bounds: LatLngBox }) {
   const map = useMap();
   useEffect(() => {
-    map.fitBounds(L.latLngBounds([47.6, 16.7], [49.7, 22.7]), { padding: [4, 4] });
-    map.setMaxBounds(L.latLngBounds(BOUNDS).pad(0.05));
-  }, [map]);
+    map.setMaxBounds(L.latLngBounds(bounds).pad(0.05));
+    map.fitBounds(L.latLngBounds(view), { padding: [4, 4] });
+  }, [map, view, bounds]);
   return null;
 }
 
 type FrameState = { time: number; url: string; ok: boolean | null };
 
-/** Animovaná družicová snímka Meteosat nad Slovenskom a okolím. */
-export default function SatelliteMap() {
+/** Animovaná družicová snímka Meteosat nad zvolenou krajinou a okolím. */
+export default function SatelliteMap({ country = "SK" }: { country?: CountryCode }) {
+  const region = SATELLITE_REGIONS[country];
+  const BOUNDS = useMemo<LatLngBox>(
+    () => [
+      [region.bounds.south, region.bounds.west],
+      [region.bounds.north, region.bounds.east],
+    ],
+    [region],
+  );
+  const VIEW = useMemo<LatLngBox>(
+    () => [
+      [region.view.south, region.view.west],
+      [region.view.north, region.view.east],
+    ],
+    [region],
+  );
   const [layerId, setLayerId] = useState<SatelliteLayerId>("geocolour");
   const layer = SATELLITE_LAYERS.find((l) => l.id === layerId)!;
   const [frames, setFrames] = useState<FrameState[]>([]);
@@ -41,7 +54,8 @@ export default function SatelliteMap() {
 
   useEffect(() => {
     let cancel = false;
-    fetch("/data/sk-districts.geojson")
+    setGeo(null);
+    fetch(region.districts)
       .then((r) => r.json())
       .then((d: FeatureCollection) => {
         if (!cancel) setGeo(d);
@@ -50,7 +64,7 @@ export default function SatelliteMap() {
     return () => {
       cancel = true;
     };
-  }, []);
+  }, [region]);
 
   // nové snímky každých 10 minút
   useEffect(() => {
@@ -63,7 +77,7 @@ export default function SatelliteMap() {
     let cancel = false;
     const list: FrameState[] = satelliteTimes(layer, 2).map((time) => ({
       time,
-      url: satelliteImageUrl(layer, time),
+      url: satelliteImageUrl(layer, time, 1400, region.bounds),
       ok: null,
     }));
     setFrames(list);
@@ -83,7 +97,7 @@ export default function SatelliteMap() {
     return () => {
       cancel = true;
     };
-  }, [layer, tick]);
+  }, [layer, tick, region]);
 
   const ready = useMemo(() => frames.filter((f) => f.ok), [frames]);
   const pending = frames.some((f) => f.ok === null);
@@ -144,7 +158,7 @@ export default function SatelliteMap() {
 
       <div className="relative aspect-[4/3] w-full overflow-hidden rounded-xl border border-border bg-map-surface sm:aspect-[2/1]">
         <MapContainer
-          center={[48.7, 19.5]}
+          center={[(region.view.south + region.view.north) / 2, (region.view.west + region.view.east) / 2]}
           zoom={7}
           minZoom={6}
           maxZoom={10}
@@ -153,7 +167,7 @@ export default function SatelliteMap() {
           attributionControl
           scrollWheelZoom={false}
         >
-          <FitSlovakia />
+          <FitCountry view={VIEW} bounds={BOUNDS} />
           {ready.map((f, i) => (
             <ImageOverlay
               key={f.url}
@@ -168,6 +182,7 @@ export default function SatelliteMap() {
           <Pane name="sat-districts" style={{ zIndex: 620, pointerEvents: "none" }}>
             {geo && (
               <GeoJSON
+                key={country}
                 data={geo}
                 interactive={false}
                 style={() => ({ color: "#ffffff", weight: 0.7, opacity: 0.5, fill: false })}

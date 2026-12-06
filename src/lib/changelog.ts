@@ -11,6 +11,11 @@ export type ChangelogEntry = {
 /** Novinky zobrazované v paneli aktualizácie (najnovšie hore). */
 export const CHANGELOG: ChangelogEntry[] = [
   {
+    version: "2026.12.06-6",
+    date: "6. 12. 2026",
+    items: ["Družica aj pre Česko, Rakúsko, Poľsko a Maďarsko – s okresmi danej krajiny."],
+  },
+  {
     version: "2026.12.06-5",
     date: "6. 12. 2026",
     items: ["V lište máp pribudli Družica a Teplota – aj na mobile."],

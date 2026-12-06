@@ -49,6 +49,7 @@ import { Route as AktualityIndexRouteImport } from './routes/aktuality.index'
 import { Route as AktualitySlugRouteImport } from './routes/aktuality.$slug'
 import { Route as AtIndexRouteImport } from './routes/at.index'
 import { Route as AtBleskyRouteImport } from './routes/at.blesky'
+import { Route as AtDruzicaRouteImport } from './routes/at.druzica'
 import { Route as AtHlaseniaRouteImport } from './routes/at.hlasenia'
 import { Route as AtPocasieRouteImport } from './routes/at.pocasie'
 import { Route as AtPredpovedOkresyRouteImport } from './routes/at.predpoved-okresy'
@@ -57,6 +58,7 @@ import { Route as AtVietorRouteImport } from './routes/at.vietor'
 import { Route as AtZrazkyRouteImport } from './routes/at.zrazky'
 import { Route as CzIndexRouteImport } from './routes/cz.index'
 import { Route as CzBleskyRouteImport } from './routes/cz.blesky'
+import { Route as CzDruzicaRouteImport } from './routes/cz.druzica'
 import { Route as CzHlaseniaRouteImport } from './routes/cz.hlasenia'
 import { Route as CzPocasieRouteImport } from './routes/cz.pocasie'
 import { Route as CzPredpovedOkresyRouteImport } from './routes/cz.predpoved-okresy'
@@ -72,6 +74,7 @@ import { Route as EncyklopediaIndexRouteImport } from './routes/encyklopedia.ind
 import { Route as EncyklopediaSlugRouteImport } from './routes/encyklopedia.$slug'
 import { Route as HuIndexRouteImport } from './routes/hu.index'
 import { Route as HuBleskyRouteImport } from './routes/hu.blesky'
+import { Route as HuDruzicaRouteImport } from './routes/hu.druzica'
 import { Route as HuHlaseniaRouteImport } from './routes/hu.hlasenia'
 import { Route as HuPocasieRouteImport } from './routes/hu.pocasie'
 import { Route as HuPredpovedOkresyRouteImport } from './routes/hu.predpoved-okresy'
@@ -80,6 +83,7 @@ import { Route as HuVietorRouteImport } from './routes/hu.vietor'
 import { Route as HuZrazkyRouteImport } from './routes/hu.zrazky'
 import { Route as PlIndexRouteImport } from './routes/pl.index'
 import { Route as PlBleskyRouteImport } from './routes/pl.blesky'
+import { Route as PlDruzicaRouteImport } from './routes/pl.druzica'
 import { Route as PlHlaseniaRouteImport } from './routes/pl.hlasenia'
 import { Route as PlPocasieRouteImport } from './routes/pl.pocasie'
 import { Route as PlPredpovedOkresyRouteImport } from './routes/pl.predpoved-okresy'
@@ -351,6 +355,11 @@ const AtBleskyRoute = AtBleskyRouteImport.update({
   path: '/at/blesky',
   getParentRoute: () => rootRouteImport,
 } as any)
+const AtDruzicaRoute = AtDruzicaRouteImport.update({
+  id: '/at/druzica',
+  path: '/at/druzica',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const AtHlaseniaRoute = AtHlaseniaRouteImport.update({
   id: '/at/hlasenia',
   path: '/at/hlasenia',
@@ -389,6 +398,11 @@ const CzIndexRoute = CzIndexRouteImport.update({
 const CzBleskyRoute = CzBleskyRouteImport.update({
   id: '/cz/blesky',
   path: '/cz/blesky',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const CzDruzicaRoute = CzDruzicaRouteImport.update({
+  id: '/cz/druzica',
+  path: '/cz/druzica',
   getParentRoute: () => rootRouteImport,
 } as any)
 const CzHlaseniaRoute = CzHlaseniaRouteImport.update({
@@ -466,6 +480,11 @@ const HuBleskyRoute = HuBleskyRouteImport.update({
   path: '/hu/blesky',
   getParentRoute: () => rootRouteImport,
 } as any)
+const HuDruzicaRoute = HuDruzicaRouteImport.update({
+  id: '/hu/druzica',
+  path: '/hu/druzica',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const HuHlaseniaRoute = HuHlaseniaRouteImport.update({
   id: '/hu/hlasenia',
   path: '/hu/hlasenia',
@@ -504,6 +523,11 @@ const PlIndexRoute = PlIndexRouteImport.update({
 const PlBleskyRoute = PlBleskyRouteImport.update({
   id: '/pl/blesky',
   path: '/pl/blesky',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const PlDruzicaRoute = PlDruzicaRouteImport.update({
+  id: '/pl/druzica',
+  path: '/pl/druzica',
   getParentRoute: () => rootRouteImport,
 } as any)
 const PlHlaseniaRoute = PlHlaseniaRouteImport.update({
@@ -937,6 +961,7 @@ export interface FileRoutesByFullPath {
   '/vitaj': typeof AuthenticatedVitajRoute
   '/aktuality/$slug': typeof AktualitySlugRoute
   '/at/blesky': typeof AtBleskyRoute
+  '/at/druzica': typeof AtDruzicaRoute
   '/at/hlasenia': typeof AtHlaseniaRoute
   '/at/pocasie': typeof AtPocasieRoute
   '/at/predpoved-okresy': typeof AtPredpovedOkresyRoute
@@ -944,6 +969,7 @@ export interface FileRoutesByFullPath {
   '/at/vietor': typeof AtVietorRoute
   '/at/zrazky': typeof AtZrazkyRoute
   '/cz/blesky': typeof CzBleskyRoute
+  '/cz/druzica': typeof CzDruzicaRoute
   '/cz/hlasenia': typeof CzHlaseniaRoute
   '/cz/pocasie': typeof CzPocasieRoute
   '/cz/predpoved-okresy': typeof CzPredpovedOkresyRoute
@@ -955,6 +981,7 @@ export interface FileRoutesByFullPath {
   '/diskusia/$slug': typeof DiskusiaSlugRoute
   '/encyklopedia/$slug': typeof EncyklopediaSlugRoute
   '/hu/blesky': typeof HuBleskyRoute
+  '/hu/druzica': typeof HuDruzicaRoute
   '/hu/hlasenia': typeof HuHlaseniaRoute
   '/hu/pocasie': typeof HuPocasieRoute
   '/hu/predpoved-okresy': typeof HuPredpovedOkresyRoute
@@ -962,6 +989,7 @@ export interface FileRoutesByFullPath {
   '/hu/vietor': typeof HuVietorRoute
   '/hu/zrazky': typeof HuZrazkyRoute
   '/pl/blesky': typeof PlBleskyRoute
+  '/pl/druzica': typeof PlDruzicaRoute
   '/pl/hlasenia': typeof PlHlaseniaRoute
   '/pl/pocasie': typeof PlPocasieRoute
   '/pl/predpoved-okresy': typeof PlPredpovedOkresyRoute
@@ -1073,6 +1101,7 @@ export interface FileRoutesByTo {
   '/vitaj': typeof AuthenticatedVitajRoute
   '/aktuality/$slug': typeof AktualitySlugRoute
   '/at/blesky': typeof AtBleskyRoute
+  '/at/druzica': typeof AtDruzicaRoute
   '/at/hlasenia': typeof AtHlaseniaRoute
   '/at/pocasie': typeof AtPocasieRoute
   '/at/predpoved-okresy': typeof AtPredpovedOkresyRoute
@@ -1080,6 +1109,7 @@ export interface FileRoutesByTo {
   '/at/vietor': typeof AtVietorRoute
   '/at/zrazky': typeof AtZrazkyRoute
   '/cz/blesky': typeof CzBleskyRoute
+  '/cz/druzica': typeof CzDruzicaRoute
   '/cz/hlasenia': typeof CzHlaseniaRoute
   '/cz/pocasie': typeof CzPocasieRoute
   '/cz/predpoved-okresy': typeof CzPredpovedOkresyRoute
@@ -1091,6 +1121,7 @@ export interface FileRoutesByTo {
   '/diskusia/$slug': typeof DiskusiaSlugRoute
   '/encyklopedia/$slug': typeof EncyklopediaSlugRoute
   '/hu/blesky': typeof HuBleskyRoute
+  '/hu/druzica': typeof HuDruzicaRoute
   '/hu/hlasenia': typeof HuHlaseniaRoute
   '/hu/pocasie': typeof HuPocasieRoute
   '/hu/predpoved-okresy': typeof HuPredpovedOkresyRoute
@@ -1098,6 +1129,7 @@ export interface FileRoutesByTo {
   '/hu/vietor': typeof HuVietorRoute
   '/hu/zrazky': typeof HuZrazkyRoute
   '/pl/blesky': typeof PlBleskyRoute
+  '/pl/druzica': typeof PlDruzicaRoute
   '/pl/hlasenia': typeof PlHlaseniaRoute
   '/pl/pocasie': typeof PlPocasieRoute
   '/pl/predpoved-okresy': typeof PlPredpovedOkresyRoute
@@ -1217,6 +1249,7 @@ export interface FileRoutesById {
   '/_authenticated/vitaj': typeof AuthenticatedVitajRoute
   '/aktuality/$slug': typeof AktualitySlugRoute
   '/at/blesky': typeof AtBleskyRoute
+  '/at/druzica': typeof AtDruzicaRoute
   '/at/hlasenia': typeof AtHlaseniaRoute
   '/at/pocasie': typeof AtPocasieRoute
   '/at/predpoved-okresy': typeof AtPredpovedOkresyRoute
@@ -1224,6 +1257,7 @@ export interface FileRoutesById {
   '/at/vietor': typeof AtVietorRoute
   '/at/zrazky': typeof AtZrazkyRoute
   '/cz/blesky': typeof CzBleskyRoute
+  '/cz/druzica': typeof CzDruzicaRoute
   '/cz/hlasenia': typeof CzHlaseniaRoute
   '/cz/pocasie': typeof CzPocasieRoute
   '/cz/predpoved-okresy': typeof CzPredpovedOkresyRoute
@@ -1235,6 +1269,7 @@ export interface FileRoutesById {
   '/diskusia/$slug': typeof DiskusiaSlugRoute
   '/encyklopedia/$slug': typeof EncyklopediaSlugRoute
   '/hu/blesky': typeof HuBleskyRoute
+  '/hu/druzica': typeof HuDruzicaRoute
   '/hu/hlasenia': typeof HuHlaseniaRoute
   '/hu/pocasie': typeof HuPocasieRoute
   '/hu/predpoved-okresy': typeof HuPredpovedOkresyRoute
@@ -1242,6 +1277,7 @@ export interface FileRoutesById {
   '/hu/vietor': typeof HuVietorRoute
   '/hu/zrazky': typeof HuZrazkyRoute
   '/pl/blesky': typeof PlBleskyRoute
+  '/pl/druzica': typeof PlDruzicaRoute
   '/pl/hlasenia': typeof PlHlaseniaRoute
   '/pl/pocasie': typeof PlPocasieRoute
   '/pl/predpoved-okresy': typeof PlPredpovedOkresyRoute
@@ -1361,6 +1397,7 @@ export interface FileRouteTypes {
     | '/vitaj'
     | '/aktuality/$slug'
     | '/at/blesky'
+    | '/at/druzica'
     | '/at/hlasenia'
     | '/at/pocasie'
     | '/at/predpoved-okresy'
@@ -1368,6 +1405,7 @@ export interface FileRouteTypes {
     | '/at/vietor'
     | '/at/zrazky'
     | '/cz/blesky'
+    | '/cz/druzica'
     | '/cz/hlasenia'
     | '/cz/pocasie'
     | '/cz/predpoved-okresy'
@@ -1379,6 +1417,7 @@ export interface FileRouteTypes {
     | '/diskusia/$slug'
     | '/encyklopedia/$slug'
     | '/hu/blesky'
+    | '/hu/druzica'
     | '/hu/hlasenia'
     | '/hu/pocasie'
     | '/hu/predpoved-okresy'
@@ -1386,6 +1425,7 @@ export interface FileRouteTypes {
     | '/hu/vietor'
     | '/hu/zrazky'
     | '/pl/blesky'
+    | '/pl/druzica'
     | '/pl/hlasenia'
     | '/pl/pocasie'
     | '/pl/predpoved-okresy'
@@ -1497,6 +1537,7 @@ export interface FileRouteTypes {
     | '/vitaj'
     | '/aktuality/$slug'
     | '/at/blesky'
+    | '/at/druzica'
     | '/at/hlasenia'
     | '/at/pocasie'
     | '/at/predpoved-okresy'
@@ -1504,6 +1545,7 @@ export interface FileRouteTypes {
     | '/at/vietor'
     | '/at/zrazky'
     | '/cz/blesky'
+    | '/cz/druzica'
     | '/cz/hlasenia'
     | '/cz/pocasie'
     | '/cz/predpoved-okresy'
@@ -1515,6 +1557,7 @@ export interface FileRouteTypes {
     | '/diskusia/$slug'
     | '/encyklopedia/$slug'
     | '/hu/blesky'
+    | '/hu/druzica'
     | '/hu/hlasenia'
     | '/hu/pocasie'
     | '/hu/predpoved-okresy'
@@ -1522,6 +1565,7 @@ export interface FileRouteTypes {
     | '/hu/vietor'
     | '/hu/zrazky'
     | '/pl/blesky'
+    | '/pl/druzica'
     | '/pl/hlasenia'
     | '/pl/pocasie'
     | '/pl/predpoved-okresy'
@@ -1640,6 +1684,7 @@ export interface FileRouteTypes {
     | '/_authenticated/vitaj'
     | '/aktuality/$slug'
     | '/at/blesky'
+    | '/at/druzica'
     | '/at/hlasenia'
     | '/at/pocasie'
     | '/at/predpoved-okresy'
@@ -1647,6 +1692,7 @@ export interface FileRouteTypes {
     | '/at/vietor'
     | '/at/zrazky'
     | '/cz/blesky'
+    | '/cz/druzica'
     | '/cz/hlasenia'
     | '/cz/pocasie'
     | '/cz/predpoved-okresy'
@@ -1658,6 +1704,7 @@ export interface FileRouteTypes {
     | '/diskusia/$slug'
     | '/encyklopedia/$slug'
     | '/hu/blesky'
+    | '/hu/druzica'
     | '/hu/hlasenia'
     | '/hu/pocasie'
     | '/hu/predpoved-okresy'
@@ -1665,6 +1712,7 @@ export interface FileRouteTypes {
     | '/hu/vietor'
     | '/hu/zrazky'
     | '/pl/blesky'
+    | '/pl/druzica'
     | '/pl/hlasenia'
     | '/pl/pocasie'
     | '/pl/predpoved-okresy'
@@ -1780,6 +1828,7 @@ export interface RootRouteChildren {
   ZrazkyRoute: typeof ZrazkyRoute
   DotwellKnownAssetlinksDotjsonRoute: typeof DotwellKnownAssetlinksDotjsonRoute
   AtBleskyRoute: typeof AtBleskyRoute
+  AtDruzicaRoute: typeof AtDruzicaRoute
   AtHlaseniaRoute: typeof AtHlaseniaRoute
   AtPocasieRoute: typeof AtPocasieRoute
   AtPredpovedOkresyRoute: typeof AtPredpovedOkresyRoute
@@ -1787,6 +1836,7 @@ export interface RootRouteChildren {
   AtVietorRoute: typeof AtVietorRoute
   AtZrazkyRoute: typeof AtZrazkyRoute
   CzBleskyRoute: typeof CzBleskyRoute
+  CzDruzicaRoute: typeof CzDruzicaRoute
   CzHlaseniaRoute: typeof CzHlaseniaRoute
   CzPocasieRoute: typeof CzPocasieRoute
   CzPredpovedOkresyRoute: typeof CzPredpovedOkresyRoute
@@ -1794,6 +1844,7 @@ export interface RootRouteChildren {
   CzVietorRoute: typeof CzVietorRoute
   CzZrazkyRoute: typeof CzZrazkyRoute
   HuBleskyRoute: typeof HuBleskyRoute
+  HuDruzicaRoute: typeof HuDruzicaRoute
   HuHlaseniaRoute: typeof HuHlaseniaRoute
   HuPocasieRoute: typeof HuPocasieRoute
   HuPredpovedOkresyRoute: typeof HuPredpovedOkresyRoute
@@ -1801,6 +1852,7 @@ export interface RootRouteChildren {
   HuVietorRoute: typeof HuVietorRoute
   HuZrazkyRoute: typeof HuZrazkyRoute
   PlBleskyRoute: typeof PlBleskyRoute
+  PlDruzicaRoute: typeof PlDruzicaRoute
   PlHlaseniaRoute: typeof PlHlaseniaRoute
   PlPocasieRoute: typeof PlPocasieRoute
   PlPredpovedOkresyRoute: typeof PlPredpovedOkresyRoute
@@ -2137,6 +2189,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AtBleskyRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/at/druzica': {
+      id: '/at/druzica'
+      path: '/at/druzica'
+      fullPath: '/at/druzica'
+      preLoaderRoute: typeof AtDruzicaRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/at/hlasenia': {
       id: '/at/hlasenia'
       path: '/at/hlasenia'
@@ -2191,6 +2250,13 @@ declare module '@tanstack/react-router' {
       path: '/cz/blesky'
       fullPath: '/cz/blesky'
       preLoaderRoute: typeof CzBleskyRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/cz/druzica': {
+      id: '/cz/druzica'
+      path: '/cz/druzica'
+      fullPath: '/cz/druzica'
+      preLoaderRoute: typeof CzDruzicaRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/cz/hlasenia': {
@@ -2298,6 +2364,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof HuBleskyRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/hu/druzica': {
+      id: '/hu/druzica'
+      path: '/hu/druzica'
+      fullPath: '/hu/druzica'
+      preLoaderRoute: typeof HuDruzicaRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/hu/hlasenia': {
       id: '/hu/hlasenia'
       path: '/hu/hlasenia'
@@ -2352,6 +2425,13 @@ declare module '@tanstack/react-router' {
       path: '/pl/blesky'
       fullPath: '/pl/blesky'
       preLoaderRoute: typeof PlBleskyRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/pl/druzica': {
+      id: '/pl/druzica'
+      path: '/pl/druzica'
+      fullPath: '/pl/druzica'
+      preLoaderRoute: typeof PlDruzicaRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/pl/hlasenia': {
@@ -3020,6 +3100,7 @@ const rootRouteChildren: RootRouteChildren = {
   ZrazkyRoute: ZrazkyRoute,
   DotwellKnownAssetlinksDotjsonRoute: DotwellKnownAssetlinksDotjsonRoute,
   AtBleskyRoute: AtBleskyRoute,
+  AtDruzicaRoute: AtDruzicaRoute,
   AtHlaseniaRoute: AtHlaseniaRoute,
   AtPocasieRoute: AtPocasieRoute,
   AtPredpovedOkresyRoute: AtPredpovedOkresyRoute,
@@ -3027,6 +3108,7 @@ const rootRouteChildren: RootRouteChildren = {
   AtVietorRoute: AtVietorRoute,
   AtZrazkyRoute: AtZrazkyRoute,
   CzBleskyRoute: CzBleskyRoute,
+  CzDruzicaRoute: CzDruzicaRoute,
   CzHlaseniaRoute: CzHlaseniaRoute,
   CzPocasieRoute: CzPocasieRoute,
   CzPredpovedOkresyRoute: CzPredpovedOkresyRoute,
@@ -3034,6 +3116,7 @@ const rootRouteChildren: RootRouteChildren = {
   CzVietorRoute: CzVietorRoute,
   CzZrazkyRoute: CzZrazkyRoute,
   HuBleskyRoute: HuBleskyRoute,
+  HuDruzicaRoute: HuDruzicaRoute,
   HuHlaseniaRoute: HuHlaseniaRoute,
   HuPocasieRoute: HuPocasieRoute,
   HuPredpovedOkresyRoute: HuPredpovedOkresyRoute,
@@ -3041,6 +3124,7 @@ const rootRouteChildren: RootRouteChildren = {
   HuVietorRoute: HuVietorRoute,
   HuZrazkyRoute: HuZrazkyRoute,
   PlBleskyRoute: PlBleskyRoute,
+  PlDruzicaRoute: PlDruzicaRoute,
   PlHlaseniaRoute: PlHlaseniaRoute,
   PlPocasieRoute: PlPocasieRoute,
   PlPredpovedOkresyRoute: PlPredpovedOkresyRoute,

@@ -8,5 +8,9 @@ export const PAGE_TITLES: Record<string, string> = {
   pocasie: "Teplota vzduchu",
   obloha: "Obloha / astronómia",
   druzica: "Mapa – Družica",
+  "cz-druzica": "Mapa – Družica CZ",
+  "at-druzica": "Mapa – Družica AT",
+  "pl-druzica": "Mapa – Družica PL",
+  "hu-druzica": "Mapa – Družica HU",
   "predpoved-okresy": "Predpoveď podľa okresov",
 };

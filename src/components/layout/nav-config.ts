@@ -44,7 +44,7 @@ export const MAP_LINKS: MapLink[] = [
 /** Mapy pre Česko a Rakúsko — radar je zároveň zrážková mapa. */
 export const CZ_MAP_LINKS: MapLink[] = [
   { to: "/cz/radar", labelKey: "map.radar", icon: Radar },
-  { to: "/druzica", labelKey: "map.satellite", icon: Satellite },
+  { to: "/cz/druzica", labelKey: "map.satellite", icon: Satellite },
   { to: "/cz/zrazky", labelKey: "map.precip", icon: CloudRain },
   { to: "/cz/blesky", labelKey: "map.lightning", icon: Zap },
   { to: "/cz/vietor", labelKey: "map.wind", icon: Wind },
@@ -54,7 +54,7 @@ export const CZ_MAP_LINKS: MapLink[] = [
 
 export const AT_MAP_LINKS: MapLink[] = [
   { to: "/at/radar", labelKey: "map.radar", icon: Radar },
-  { to: "/druzica", labelKey: "map.satellite", icon: Satellite },
+  { to: "/at/druzica", labelKey: "map.satellite", icon: Satellite },
   { to: "/at/zrazky", labelKey: "map.precip", icon: CloudRain },
   { to: "/at/blesky", labelKey: "map.lightning", icon: Zap },
   { to: "/at/vietor", labelKey: "map.wind", icon: Wind },
@@ -64,7 +64,7 @@ export const AT_MAP_LINKS: MapLink[] = [
 
 export const PL_MAP_LINKS: MapLink[] = [
   { to: "/pl/radar", labelKey: "map.radar", icon: Radar },
-  { to: "/druzica", labelKey: "map.satellite", icon: Satellite },
+  { to: "/pl/druzica", labelKey: "map.satellite", icon: Satellite },
   { to: "/pl/zrazky", labelKey: "map.precip", icon: CloudRain },
   { to: "/pl/blesky", labelKey: "map.lightning", icon: Zap },
   { to: "/pl/vietor", labelKey: "map.wind", icon: Wind },
@@ -74,7 +74,7 @@ export const PL_MAP_LINKS: MapLink[] = [
 
 export const HU_MAP_LINKS: MapLink[] = [
   { to: "/hu/radar", labelKey: "map.radar", icon: Radar },
-  { to: "/druzica", labelKey: "map.satellite", icon: Satellite },
+  { to: "/hu/druzica", labelKey: "map.satellite", icon: Satellite },
   { to: "/hu/zrazky", labelKey: "map.precip", icon: CloudRain },
   { to: "/hu/blesky", labelKey: "map.lightning", icon: Zap },
   { to: "/hu/vietor", labelKey: "map.wind", icon: Wind },
@@ -242,6 +242,7 @@ export function navFor(country: CountryCode): NavEntry[] {
 
 /** Cesty, ktoré existujú vo všetkých krajinách — použité pri prepínaní krajiny. */
 export const SHARED_PATHS = [
+  "/druzica",
   "/pocasie",
   "/predpoved-okresy",
   "/radar",
