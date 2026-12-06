@@ -129,6 +129,8 @@ export type VisitStats = {
   today: number;
   yesterday: number;
   last7: number;
+  /** Návštevy za 7 dní pred posledným týždňom (na porovnanie trendu). */
+  prev7: number;
   last30: number;
   avg30: number;
 };
@@ -151,18 +153,19 @@ export const getVisitStats = createServerFn({ method: "GET" })
         timeZone: "Europe/Bratislava",
       });
 
-    const sumLast = (n: number) => {
+    const sumLast = (n: number, skip = 0) => {
       let s = 0;
-      for (let i = 0; i < n; i++) s += byDay.get(key(i)) ?? 0;
+      for (let i = skip; i < skip + n; i++) s += byDay.get(key(i)) ?? 0;
       return s;
     };
 
     const last30 = sumLast(30);
     return {
-      days: days.slice(-30),
+      days,
       today: byDay.get(key(0)) ?? 0,
       yesterday: byDay.get(key(1)) ?? 0,
       last7: sumLast(7),
+      prev7: sumLast(7, 7),
       last30,
       avg30: Math.round(last30 / 30),
     };
