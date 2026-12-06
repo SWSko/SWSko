@@ -599,6 +599,7 @@ const JOB_LABEL: Record<string, string> = {
   "lightning-poll": "Blesky",
   "wind-poll": "Vietor",
   "precip-poll": "Zrážky",
+  "nowcast-poll": "Blížiace sa zrážky (push)",
   "heat-poll": "Teplotné extrémy a mráz",
   "temp-extremes-poll": "Denné extrémy",
   "temp-extremes-backfill": "Dopĺňanie extrémov",

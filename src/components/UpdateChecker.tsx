@@ -58,16 +58,24 @@ export function UpdateChecker() {
     check();
     const id = window.setInterval(check, POLL_MS);
     const onFocus = () => check();
+    // V Android aplikácii a na mobile sa „focus“ pri návrate často nevyvolá.
+    const onVisible = () => {
+      if (document.visibilityState === "visible") check();
+    };
     window.addEventListener("focus", onFocus);
+    document.addEventListener("visibilitychange", onVisible);
     return () => {
       window.clearInterval(id);
       window.removeEventListener("focus", onFocus);
+      document.removeEventListener("visibilitychange", onVisible);
     };
   }, [check]);
 
   if (!latest || dismissed) return null;
 
-  const entry = latest.changelog?.[0] ?? CHANGELOG[0];
+  // Novinky ukážeme len pri novej verzii – pri bežnom nasadení by boli staré.
+  const entry =
+    latest.version !== APP_VERSION ? (latest.changelog?.[0] ?? null) : null;
 
   return (
     <div className="fixed inset-x-0 bottom-16 z-[1000] p-3 sm:bottom-4 sm:left-auto sm:right-4 sm:w-[380px] sm:p-0">

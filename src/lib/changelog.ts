@@ -1,5 +1,5 @@
 /** Verzia aplikácie – zvýš pri každom nasadení, ktoré chceš používateľom oznámiť. */
-export const APP_VERSION = "2026.09.07-1";
+export const APP_VERSION = "2026.12.06-1";
 
 /** Identifikátor buildu – mení sa automaticky pri každom nasadení. */
 export const BUILD_ID: string =
@@ -13,6 +13,18 @@ export type ChangelogEntry = {
 
 /** Novinky zobrazované v paneli aktualizácie (najnovšie hore). */
 export const CHANGELOG: ChangelogEntry[] = [
+  {
+    version: "2026.12.06-1",
+    date: "6. 12. 2026",
+    items: [
+      "Nové upozornenie „Hrozba mrazu“ – zapneš si ho v profile pre svoj okres.",
+      "Opravené upozornenie na blížiace sa zrážky – čas príchodu bol posunutý o hodinu.",
+      "Snehová pokrývka: hlásenia s fotkami, merania SHMÚ, mapa a obrázky na stiahnutie.",
+      "Upozornenia SWS po okresoch vrátane mrznúceho dažďa a poľadovice.",
+      "Mapy na mobile: väčšie, prehľadnejšie štítky a detail v spodnom paneli.",
+      "Aplikácia pre Android s push upozorneniami.",
+    ],
+  },
   {
     version: "2026.09.07-1",
     date: "7. 9. 2026",

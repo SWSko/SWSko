@@ -27,7 +27,7 @@ const THRESHOLD = 0.1; // mm / 15 min
 export async function fetchNowcast(center: DistrictCenter): Promise<Nowcast> {
   const url =
     `https://api.open-meteo.com/v1/forecast?latitude=${center.lat}&longitude=${center.lon}` +
-    `&minutely_15=precipitation&forecast_minutely_15=12&timezone=Europe%2FBratislava`;
+    `&minutely_15=precipitation&forecast_minutely_15=12&timezone=GMT`;
 
   // Open-Meteo občas vráti dočasnú 5xx chybu – skúsime to ešte dvakrát.
   let res: Response | null = null;
@@ -52,10 +52,13 @@ export async function fetchNowcast(center: DistrictCenter): Promise<Nowcast> {
 
   const steps: NowcastStep[] = [];
   for (let i = 0; i < times.length; i += 1) {
-    const t = new Date(times[i] as string).getTime();
+    // Časy sú v UTC bez označenia pásma – bez „Z“ by ich server aj prehliadač
+    // čítali ako miestny čas a odhad začiatku zrážok by bol posunutý o 1–2 h.
+    const t = Date.parse(`${times[i]}Z`);
+    if (!Number.isFinite(t)) continue;
     // ponecháme aktuálny a budúce kroky
     if (t + 15 * 60_000 < now) continue;
-    steps.push({ time: times[i] as string, mm: Number(vals[i] ?? 0) || 0 });
+    steps.push({ time: new Date(t).toISOString(), mm: Number(vals[i] ?? 0) || 0 });
   }
 
   const rainingNow = (steps[0]?.mm ?? 0) >= THRESHOLD;
