@@ -34,6 +34,7 @@ export type Database = {
           title: string
           updated_at: string
         }
+        ComputedFields: never
         Insert: {
           author_id?: string | null
           author_name?: string | null
@@ -96,6 +97,7 @@ export type Database = {
           wind: number | null
           wind_dir: number | null
         }
+        ComputedFields: never
         Insert: {
           created_at?: string
           gust?: number | null
@@ -134,6 +136,7 @@ export type Database = {
           type: string
           updated_at: string
         }
+        ComputedFields: never
         Insert: {
           created_at?: string
           description?: string | null
@@ -162,6 +165,7 @@ export type Database = {
           id: string
           user_id: string
         }
+        ComputedFields: never
         Insert: {
           author_name: string
           body: string
@@ -185,6 +189,7 @@ export type Database = {
           id: number
           viewed_at: string
         }
+        ComputedFields: never
         Insert: {
           content_id: string
           content_type: string
@@ -206,6 +211,7 @@ export type Database = {
           updated_at: string
           views: number
         }
+        ComputedFields: never
         Insert: {
           content_id: string
           content_type: string
@@ -226,6 +232,7 @@ export type Database = {
           key: string
           name: string
         }
+        ComputedFields: never
         Insert: {
           created_at?: string
           key: string
@@ -252,6 +259,7 @@ export type Database = {
           wind: number | null
           wind_dir: number | null
         }
+        ComputedFields: never
         Insert: {
           created_at?: string
           gust?: number | null
@@ -292,6 +300,7 @@ export type Database = {
           processed_files: string[]
           updated_at: string
         }
+        ComputedFields: never
         Insert: {
           day: string
           max_name?: string | null
@@ -322,6 +331,7 @@ export type Database = {
           day: string
           visitor: string
         }
+        ComputedFields: never
         Insert: {
           created_at?: string
           day?: string
@@ -344,6 +354,7 @@ export type Database = {
           updated_at: string
           user_id: string
         }
+        ComputedFields: never
         Insert: {
           content: string
           created_at?: string
@@ -389,6 +400,7 @@ export type Database = {
           title: string
           updated_at: string
         }
+        ComputedFields: never
         Insert: {
           created_at?: string
           created_by?: string | null
@@ -426,6 +438,7 @@ export type Database = {
           title: string
           updated_at: string
         }
+        ComputedFields: never
         Insert: {
           author_id?: string | null
           author_name?: string | null
@@ -483,6 +496,7 @@ export type Database = {
           source: string
           updated_at: string
         }
+        ComputedFields: never
         Insert: {
           author_id?: string | null
           author_name?: string | null
@@ -528,6 +542,7 @@ export type Database = {
           title: string
           updated_at: string
         }
+        ComputedFields: never
         Insert: {
           author_id?: string | null
           author_name?: string | null
@@ -572,6 +587,7 @@ export type Database = {
           wind: number | null
           wind_dir: number | null
         }
+        ComputedFields: never
         Insert: {
           created_at?: string
           gust?: number | null
@@ -610,6 +626,7 @@ export type Database = {
           job: string
           ok: boolean
         }
+        ComputedFields: never
         Insert: {
           created_at?: string
           detail?: Json | null
@@ -636,6 +653,7 @@ export type Database = {
           password_hash: string
           user_id: string
         }
+        ComputedFields: never
         Insert: {
           created_at?: string
           password_hash: string
@@ -658,6 +676,7 @@ export type Database = {
           okres: string | null
           struck_at: string
         }
+        ComputedFields: never
         Insert: {
           created_at?: string
           dedup_key: string
@@ -687,6 +706,7 @@ export type Database = {
           type: string
           url: string
         }
+        ComputedFields: never
         Insert: {
           body?: string | null
           created_at?: string
@@ -719,6 +739,7 @@ export type Database = {
           wind: number | null
           wind_dir: number | null
         }
+        ComputedFields: never
         Insert: {
           created_at?: string
           gust?: number | null
@@ -753,8 +774,8 @@ export type Database = {
           bio: string | null
           created_at: string
           display_name: string | null
-          favorite_places: Json
-          favorite_stations: Json
+          favorite_places: NonNullable<Json>
+          favorite_stations: NonNullable<Json>
           home_country: string
           home_okres: string | null
           id: string
@@ -763,6 +784,7 @@ export type Database = {
           notif_countries: string[]
           notif_flash: boolean
           notif_forecast: boolean
+          notif_frost: boolean
           notif_rain_nowcast: boolean
           notif_report: boolean
           notif_storm: boolean
@@ -776,13 +798,14 @@ export type Database = {
           updated_at: string
           username: string | null
         }
+        ComputedFields: never
         Insert: {
           avatar_url?: string | null
           bio?: string | null
           created_at?: string
           display_name?: string | null
-          favorite_places?: Json
-          favorite_stations?: Json
+          favorite_places?: NonNullable<Json>
+          favorite_stations?: NonNullable<Json>
           home_country?: string
           home_okres?: string | null
           id: string
@@ -791,6 +814,7 @@ export type Database = {
           notif_countries?: string[]
           notif_flash?: boolean
           notif_forecast?: boolean
+          notif_frost?: boolean
           notif_rain_nowcast?: boolean
           notif_report?: boolean
           notif_storm?: boolean
@@ -809,8 +833,8 @@ export type Database = {
           bio?: string | null
           created_at?: string
           display_name?: string | null
-          favorite_places?: Json
-          favorite_stations?: Json
+          favorite_places?: NonNullable<Json>
+          favorite_stations?: NonNullable<Json>
           home_country?: string
           home_okres?: string | null
           id?: string
@@ -819,6 +843,7 @@ export type Database = {
           notif_countries?: string[]
           notif_flash?: boolean
           notif_forecast?: boolean
+          notif_frost?: boolean
           notif_rain_nowcast?: boolean
           notif_report?: boolean
           notif_storm?: boolean
@@ -839,6 +864,7 @@ export type Database = {
           key: string
           sent_at: string
         }
+        ComputedFields: never
         Insert: {
           key: string
           sent_at?: string
@@ -859,6 +885,7 @@ export type Database = {
           user_agent: string | null
           user_id: string | null
         }
+        ComputedFields: never
         Insert: {
           auth: string
           created_at?: string
@@ -901,6 +928,7 @@ export type Database = {
           updated_at: string
           upvotes: number
         }
+        ComputedFields: never
         Insert: {
           author_id?: string | null
           author_name?: string | null
@@ -961,6 +989,7 @@ export type Database = {
           text_hlasenia: string | null
           typ_javu: string
         }
+        ComputedFields: never
         Insert: {
           archived_at?: string
           author_name?: string | null
@@ -997,17 +1026,18 @@ export type Database = {
         Row: {
           key: string
           updated_at: string
-          value: Json
+          value: NonNullable<Json>
         }
+        ComputedFields: never
         Insert: {
           key: string
           updated_at?: string
-          value?: Json
+          value?: NonNullable<Json>
         }
         Update: {
           key?: string
           updated_at?: string
-          value?: Json
+          value?: NonNullable<Json>
         }
         Relationships: []
       }
@@ -1024,6 +1054,7 @@ export type Database = {
           station_name: string
           updated_at: string
         }
+        ComputedFields: never
         Insert: {
           day: string
           lat?: number | null
@@ -1066,6 +1097,7 @@ export type Database = {
           wind: number | null
           wind_dir: number | null
         }
+        ComputedFields: never
         Insert: {
           created_at?: string
           gust?: number | null
@@ -1113,6 +1145,7 @@ export type Database = {
           station_name: string
           updated_at: string
         }
+        ComputedFields: never
         Insert: {
           max_gust?: number | null
           max_gust_at?: string | null
@@ -1149,6 +1182,7 @@ export type Database = {
           role: Database["public"]["Enums"]["app_role"]
           user_id: string
         }
+        ComputedFields: never
         Insert: {
           id?: string
           role: Database["public"]["Enums"]["app_role"]
@@ -1165,19 +1199,20 @@ export type Database = {
         Row: {
           cache_key: string
           fetched_at: string
-          payload: Json
+          payload: NonNullable<Json>
           updated_at: string
         }
+        ComputedFields: never
         Insert: {
           cache_key: string
           fetched_at?: string
-          payload: Json
+          payload: NonNullable<Json>
           updated_at?: string
         }
         Update: {
           cache_key?: string
           fetched_at?: string
-          payload?: Json
+          payload?: NonNullable<Json>
           updated_at?: string
         }
         Relationships: []
@@ -1195,6 +1230,7 @@ export type Database = {
           station_id: number
           station_name: string
         }
+        ComputedFields: never
         Insert: {
           created_at?: string
           dedup_key: string
