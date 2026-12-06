@@ -6,6 +6,7 @@ import type { FeatureCollection } from "geojson";
 import { Loader2, RefreshCw, Satellite } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import MapTimeline from "@/components/MapTimeline";
+import SatelliteLegend from "@/components/SatelliteLegend";
 import type { CountryCode } from "@/lib/countries";
 import {
   SATELLITE_LAYERS,
@@ -144,6 +145,7 @@ export default function SatelliteMap({ country = "SK" }: { country?: CountryCode
         </Button>
       </div>
       <p className="mb-2 text-xs text-muted-foreground">{layer.hint}</p>
+      <SatelliteLegend layer={layerId} />
 
       <div className="mb-2 flex items-center gap-2 text-xs">
         <span className="inline-flex items-center gap-1.5 rounded-lg border border-border/70 bg-card/60 px-3 py-1.5 font-medium">
