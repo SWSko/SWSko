@@ -11,6 +11,13 @@ export type ChangelogEntry = {
 /** Novinky zobrazované v paneli aktualizácie (najnovšie hore). */
 export const CHANGELOG: ChangelogEntry[] = [
   {
+    version: "2026.12.06-4",
+    date: "6. 12. 2026",
+    items: [
+      "Nová mapa Družica – snímky Meteosat každých 10 minút: farebný, infračervený a búrkový pohľad s animáciou.",
+    ],
+  },
+  {
     version: "2026.12.06-3",
     date: "6. 12. 2026",
     items: [

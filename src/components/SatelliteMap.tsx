@@ -1,0 +1,196 @@
+import { useEffect, useMemo, useState } from "react";
+import { GeoJSON, ImageOverlay, MapContainer, Pane, TileLayer, useMap } from "react-leaflet";
+import L from "leaflet";
+import "leaflet/dist/leaflet.css";
+import type { FeatureCollection } from "geojson";
+import { Loader2, RefreshCw, Satellite } from "lucide-react";
+import { Button } from "@/components/ui/button";
+import MapTimeline from "@/components/MapTimeline";
+import {
+  SATELLITE_BOUNDS,
+  SATELLITE_LAYERS,
+  satelliteImageUrl,
+  satelliteTimes,
+  type SatelliteLayerId,
+} from "@/lib/satellite";
+
+const BOUNDS: [[number, number], [number, number]] = [
+  [SATELLITE_BOUNDS.south, SATELLITE_BOUNDS.west],
+  [SATELLITE_BOUNDS.north, SATELLITE_BOUNDS.east],
+];
+
+function FitSlovakia() {
+  const map = useMap();
+  useEffect(() => {
+    map.fitBounds(L.latLngBounds([47.6, 16.7], [49.7, 22.7]), { padding: [4, 4] });
+    map.setMaxBounds(L.latLngBounds(BOUNDS).pad(0.05));
+  }, [map]);
+  return null;
+}
+
+type FrameState = { time: number; url: string; ok: boolean | null };
+
+/** Animovaná družicová snímka Meteosat nad Slovenskom a okolím. */
+export default function SatelliteMap() {
+  const [layerId, setLayerId] = useState<SatelliteLayerId>("geocolour");
+  const layer = SATELLITE_LAYERS.find((l) => l.id === layerId)!;
+  const [frames, setFrames] = useState<FrameState[]>([]);
+  const [index, setIndex] = useState(0);
+  const [geo, setGeo] = useState<FeatureCollection | null>(null);
+  const [tick, setTick] = useState(0);
+
+  useEffect(() => {
+    let cancel = false;
+    fetch("/data/sk-districts.geojson")
+      .then((r) => r.json())
+      .then((d: FeatureCollection) => {
+        if (!cancel) setGeo(d);
+      })
+      .catch(() => {});
+    return () => {
+      cancel = true;
+    };
+  }, []);
+
+  // nové snímky každých 10 minút
+  useEffect(() => {
+    const t = window.setInterval(() => setTick((n) => n + 1), 10 * 60_000);
+    return () => window.clearInterval(t);
+  }, []);
+
+  // načítanie snímok vopred – chýbajúce (ešte nespracované) sa vynechajú
+  useEffect(() => {
+    let cancel = false;
+    const list: FrameState[] = satelliteTimes(layer, 2).map((time) => ({
+      time,
+      url: satelliteImageUrl(layer, time),
+      ok: null,
+    }));
+    setFrames(list);
+    list.forEach((f, i) => {
+      const img = new Image();
+      img.onload = () => {
+        if (cancel) return;
+        // prázdny obrázok (výnimka WMS) býva veľmi malý
+        const ok = img.naturalWidth > 10;
+        setFrames((prev) => prev.map((p, j) => (j === i ? { ...p, ok } : p)));
+      };
+      img.onerror = () => {
+        if (!cancel) setFrames((prev) => prev.map((p, j) => (j === i ? { ...p, ok: false } : p)));
+      };
+      img.src = f.url;
+    });
+    return () => {
+      cancel = true;
+    };
+  }, [layer, tick]);
+
+  const ready = useMemo(() => frames.filter((f) => f.ok), [frames]);
+  const pending = frames.some((f) => f.ok === null);
+  const failed = !pending && ready.length === 0;
+
+  // po načítaní skoč na najnovší snímok
+  useEffect(() => {
+    if (!pending) setIndex(Math.max(0, ready.length - 1));
+  }, [pending, ready.length]);
+
+  const active = ready[Math.min(index, ready.length - 1)];
+  const label = active
+    ? new Date(active.time).toLocaleString("sk-SK", {
+        day: "numeric",
+        month: "numeric",
+        hour: "2-digit",
+        minute: "2-digit",
+        timeZone: "Europe/Bratislava",
+      })
+    : "";
+
+  return (
+    <>
+      <div className="mb-3 flex flex-wrap items-center gap-2">
+        {SATELLITE_LAYERS.map((l) => (
+          <Button
+            key={l.id}
+            size="sm"
+            variant={l.id === layerId ? "default" : "outline"}
+            aria-pressed={l.id === layerId}
+            onClick={() => setLayerId(l.id)}
+          >
+            {l.label}
+          </Button>
+        ))}
+        <Button
+          type="button"
+          size="sm"
+          variant="ghost"
+          onClick={() => setTick((n) => n + 1)}
+          className="ml-auto gap-1.5 text-muted-foreground"
+        >
+          <RefreshCw className={`h-3.5 w-3.5 ${pending ? "animate-spin" : ""}`} /> Obnoviť
+        </Button>
+      </div>
+      <p className="mb-2 text-xs text-muted-foreground">{layer.hint}</p>
+
+      <div className="mb-2 flex items-center gap-2 text-xs">
+        <span className="inline-flex items-center gap-1.5 rounded-lg border border-border/70 bg-card/60 px-3 py-1.5 font-medium">
+          {pending ? (
+            <Loader2 className="h-3.5 w-3.5 animate-spin text-primary" />
+          ) : (
+            <Satellite className="h-3.5 w-3.5 text-primary" />
+          )}
+          {failed ? "Družicové snímky sú momentálne nedostupné" : `Meteosat${label ? ` · ${label}` : ""}`}
+        </span>
+      </div>
+
+      <div className="relative aspect-[4/3] w-full overflow-hidden rounded-xl border border-border bg-map-surface sm:aspect-[2/1]">
+        <MapContainer
+          center={[48.7, 19.5]}
+          zoom={7}
+          minZoom={6}
+          maxZoom={10}
+          zoomSnap={0.25}
+          style={{ height: "100%", width: "100%", background: "var(--map-surface)" }}
+          attributionControl
+          scrollWheelZoom={false}
+        >
+          <FitSlovakia />
+          {ready.map((f, i) => (
+            <ImageOverlay
+              key={f.url}
+              url={f.url}
+              bounds={BOUNDS}
+              opacity={i === index ? 1 : 0}
+              zIndex={300 + i}
+              attribution='© <a href="https://view.eumetsat.int" target="_blank" rel="noopener noreferrer">EUMETSAT</a>'
+            />
+          ))}
+          {/* hranice okresov, štátov a názvy miest nad snímkou */}
+          <Pane name="sat-districts" style={{ zIndex: 620, pointerEvents: "none" }}>
+            {geo && (
+              <GeoJSON
+                data={geo}
+                interactive={false}
+                style={() => ({ color: "#ffffff", weight: 0.7, opacity: 0.5, fill: false })}
+              />
+            )}
+          </Pane>
+          <Pane name="sat-labels" style={{ zIndex: 640, pointerEvents: "none" }}>
+            <TileLayer
+              url="https://services.arcgisonline.com/ArcGIS/rest/services/Reference/World_Boundaries_and_Places/MapServer/tile/{z}/{y}/{x}"
+              attribution="Esri, HERE, Garmin"
+              maxZoom={10}
+            />
+          </Pane>
+        </MapContainer>
+      </div>
+
+      <MapTimeline
+        frames={ready.map((f) => f.time)}
+        index={Math.min(index, Math.max(0, ready.length - 1))}
+        onIndex={setIndex}
+        loading={pending}
+        holdLastMs={1200}
+      />
+    </>
+  );
+}

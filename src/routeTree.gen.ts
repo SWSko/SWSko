@@ -18,6 +18,7 @@ import { Route as ChatRouteImport } from './routes/chat'
 import { Route as CookiesRouteImport } from './routes/cookies'
 import { Route as DetiRouteImport } from './routes/deti'
 import { Route as DiskusiaRouteImport } from './routes/diskusia'
+import { Route as DruzicaRouteImport } from './routes/druzica'
 import { Route as EncyklopediaRouteImport } from './routes/encyklopedia'
 import { Route as GdprRouteImport } from './routes/gdpr'
 import { Route as HladanieRouteImport } from './routes/hladanie'
@@ -192,6 +193,11 @@ const DetiRoute = DetiRouteImport.update({
 const DiskusiaRoute = DiskusiaRouteImport.update({
   id: '/diskusia',
   path: '/diskusia',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const DruzicaRoute = DruzicaRouteImport.update({
+  id: '/druzica',
+  path: '/druzica',
   getParentRoute: () => rootRouteImport,
 } as any)
 const EncyklopediaRoute = EncyklopediaRouteImport.update({
@@ -902,6 +908,7 @@ export interface FileRoutesByFullPath {
   '/cookies': typeof CookiesRoute
   '/deti': typeof DetiRouteWithChildren
   '/diskusia': typeof DiskusiaRouteWithChildren
+  '/druzica': typeof DruzicaRoute
   '/encyklopedia': typeof EncyklopediaRouteWithChildren
   '/gdpr': typeof GdprRoute
   '/hladanie': typeof HladanieRoute
@@ -1040,6 +1047,7 @@ export interface FileRoutesByTo {
   '/blesky': typeof BleskyRoute
   '/chat': typeof ChatRoute
   '/cookies': typeof CookiesRoute
+  '/druzica': typeof DruzicaRoute
   '/gdpr': typeof GdprRoute
   '/hladanie': typeof HladanieRoute
   '/hlasenia': typeof HlaseniaRoute
@@ -1180,6 +1188,7 @@ export interface FileRoutesById {
   '/cookies': typeof CookiesRoute
   '/deti': typeof DetiRouteWithChildren
   '/diskusia': typeof DiskusiaRouteWithChildren
+  '/druzica': typeof DruzicaRoute
   '/encyklopedia': typeof EncyklopediaRouteWithChildren
   '/gdpr': typeof GdprRoute
   '/hladanie': typeof HladanieRoute
@@ -1323,6 +1332,7 @@ export interface FileRouteTypes {
     | '/cookies'
     | '/deti'
     | '/diskusia'
+    | '/druzica'
     | '/encyklopedia'
     | '/gdpr'
     | '/hladanie'
@@ -1461,6 +1471,7 @@ export interface FileRouteTypes {
     | '/blesky'
     | '/chat'
     | '/cookies'
+    | '/druzica'
     | '/gdpr'
     | '/hladanie'
     | '/hlasenia'
@@ -1600,6 +1611,7 @@ export interface FileRouteTypes {
     | '/cookies'
     | '/deti'
     | '/diskusia'
+    | '/druzica'
     | '/encyklopedia'
     | '/gdpr'
     | '/hladanie'
@@ -1743,6 +1755,7 @@ export interface RootRouteChildren {
   CookiesRoute: typeof CookiesRoute
   DetiRoute: typeof DetiRouteWithChildren
   DiskusiaRoute: typeof DiskusiaRouteWithChildren
+  DruzicaRoute: typeof DruzicaRoute
   EncyklopediaRoute: typeof EncyklopediaRouteWithChildren
   GdprRoute: typeof GdprRoute
   HladanieRoute: typeof HladanieRoute
@@ -1905,6 +1918,13 @@ declare module '@tanstack/react-router' {
       path: '/diskusia'
       fullPath: '/diskusia'
       preLoaderRoute: typeof DiskusiaRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/druzica': {
+      id: '/druzica'
+      path: '/druzica'
+      fullPath: '/druzica'
+      preLoaderRoute: typeof DruzicaRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/encyklopedia': {
@@ -2975,6 +2995,7 @@ const rootRouteChildren: RootRouteChildren = {
   CookiesRoute: CookiesRoute,
   DetiRoute: DetiRouteWithChildren,
   DiskusiaRoute: DiskusiaRouteWithChildren,
+  DruzicaRoute: DruzicaRoute,
   EncyklopediaRoute: EncyklopediaRouteWithChildren,
   GdprRoute: GdprRoute,
   HladanieRoute: HladanieRoute,

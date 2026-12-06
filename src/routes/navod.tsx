@@ -20,6 +20,7 @@ import {
   Newspaper,
   Plus,
   Radar,
+  Satellite,
   Smartphone,
   Snowflake,
   Sparkles,
@@ -89,6 +90,7 @@ const TILE_GROUPS: { title: string; tiles: Tile[] }[] = [
     title: "Pre nadšencov a na čítanie",
     tiles: [
       { to: "/sk-a-okolie", icon: Layers, title: "SK a okolie", text: "Jedna mapa pre Slovensko a susedné krajiny, vrstvy si zapínaš sám." },
+      { to: "/druzica", icon: Satellite, title: "Družica", text: "Snímky Meteosat – kde je oblačnosť a ako rastú búrky, každých 10 minút." },
       { to: "/radar-europa", icon: Globe2, title: "Radar Európy", text: "Širší pohľad na zrážky nad celou Európou." },
       { to: "/vyskove-mapy", icon: MapIcon, title: "Výškové mapy", text: "Modelové mapy vo výškach – pre pokročilých." },
       { to: "/aktuality", icon: Newspaper, title: "Aktuality", text: "Články o tom, čo sa deje a čo nás čaká." },
