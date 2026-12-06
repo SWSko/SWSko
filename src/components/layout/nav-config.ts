@@ -1,4 +1,13 @@
-import { CloudRain, MapPin, Radar, Wind, Zap, type LucideIcon } from "lucide-react";
+import {
+  CloudRain,
+  MapPin,
+  Radar,
+  Satellite,
+  Thermometer,
+  Wind,
+  Zap,
+  type LucideIcon,
+} from "lucide-react";
 import type { TranslationKey } from "@/i18n";
 import { COUNTRIES, countryPath, type CountryCode } from "@/lib/countries";
 
@@ -24,42 +33,52 @@ export type MapLink = { to: string; labelKey: TranslationKey; icon: LucideIcon }
 /** Mapy — najdôležitejšia časť webu, vždy samostatné odkazy (nikdy v rozbaľovačke). */
 export const MAP_LINKS: MapLink[] = [
   { to: "/radar", labelKey: "map.radar", icon: Radar },
+  { to: "/druzica", labelKey: "map.satellite", icon: Satellite },
   { to: "/zrazky", labelKey: "map.precip", icon: CloudRain },
   { to: "/blesky", labelKey: "map.lightning", icon: Zap },
   { to: "/vietor", labelKey: "map.wind", icon: Wind },
+  { to: "/pocasie", labelKey: "map.temp", icon: Thermometer },
   { to: "/hlasenia", labelKey: "map.reports", icon: MapPin },
 ];
 
 /** Mapy pre Česko a Rakúsko — radar je zároveň zrážková mapa. */
 export const CZ_MAP_LINKS: MapLink[] = [
   { to: "/cz/radar", labelKey: "map.radar", icon: Radar },
+  { to: "/druzica", labelKey: "map.satellite", icon: Satellite },
   { to: "/cz/zrazky", labelKey: "map.precip", icon: CloudRain },
   { to: "/cz/blesky", labelKey: "map.lightning", icon: Zap },
   { to: "/cz/vietor", labelKey: "map.wind", icon: Wind },
+  { to: "/cz/pocasie", labelKey: "map.temp", icon: Thermometer },
   { to: "/cz/hlasenia", labelKey: "map.reports", icon: MapPin },
 ];
 
 export const AT_MAP_LINKS: MapLink[] = [
   { to: "/at/radar", labelKey: "map.radar", icon: Radar },
+  { to: "/druzica", labelKey: "map.satellite", icon: Satellite },
   { to: "/at/zrazky", labelKey: "map.precip", icon: CloudRain },
   { to: "/at/blesky", labelKey: "map.lightning", icon: Zap },
   { to: "/at/vietor", labelKey: "map.wind", icon: Wind },
+  { to: "/at/pocasie", labelKey: "map.temp", icon: Thermometer },
   { to: "/at/hlasenia", labelKey: "map.reports", icon: MapPin },
 ];
 
 export const PL_MAP_LINKS: MapLink[] = [
   { to: "/pl/radar", labelKey: "map.radar", icon: Radar },
+  { to: "/druzica", labelKey: "map.satellite", icon: Satellite },
   { to: "/pl/zrazky", labelKey: "map.precip", icon: CloudRain },
   { to: "/pl/blesky", labelKey: "map.lightning", icon: Zap },
   { to: "/pl/vietor", labelKey: "map.wind", icon: Wind },
+  { to: "/pl/pocasie", labelKey: "map.temp", icon: Thermometer },
   { to: "/pl/hlasenia", labelKey: "map.reports", icon: MapPin },
 ];
 
 export const HU_MAP_LINKS: MapLink[] = [
   { to: "/hu/radar", labelKey: "map.radar", icon: Radar },
+  { to: "/druzica", labelKey: "map.satellite", icon: Satellite },
   { to: "/hu/zrazky", labelKey: "map.precip", icon: CloudRain },
   { to: "/hu/blesky", labelKey: "map.lightning", icon: Zap },
   { to: "/hu/vietor", labelKey: "map.wind", icon: Wind },
+  { to: "/hu/pocasie", labelKey: "map.temp", icon: Thermometer },
   { to: "/hu/hlasenia", labelKey: "map.reports", icon: MapPin },
 ];
 
@@ -72,10 +91,10 @@ export function mapLinksFor(country: CountryCode) {
   return MAP_LINKS;
 }
 
-/** Päť máp vrátane Radaru — sekundárne prepínače na mapových stránkach. */
+/** Mapy vrátane Radaru — sekundárne prepínače na mapových stránkach. */
 export const MAP_TABS_LINKS = MAP_LINKS;
 
-/** Pás máp v hlavičke — všetkých päť máp; zobrazuje sa len mimo mapových stránok. */
+/** Pás máp v hlavičke — všetky mapy; zobrazuje sa len mimo mapových stránok. */
 export const MAP_BAR_LINKS = MAP_LINKS;
 
 export const MAP_PATHS = [
@@ -158,6 +177,8 @@ export function navFor(country: CountryCode): NavEntry[] {
     "map.lightning": d.lightning,
     "map.wind": d.wind,
     "map.reports": d.reports,
+    "map.temp": d.temps,
+    "map.satellite": "nav.satellite.desc",
   };
 
   return [
@@ -199,7 +220,6 @@ export function navFor(country: CountryCode): NavEntry[] {
       labelKey: "nav.enthusiasts",
       items: [
         { to: "/vyskove-mapy", labelKey: "nav.upperMaps", descKey: "nav.upperMaps.desc" },
-        { to: "/druzica", labelKey: "nav.satellite", descKey: "nav.satellite.desc" },
         { to: "/radar-europa", labelKey: "nav.euroRadar", descKey: "nav.pl.radar.desc" },
         { to: "/sk-a-okolie", labelKey: "nav.skAround", descKey: "nav.skAround.short" },
       ],

@@ -23,6 +23,8 @@ export const sk = {
   "map.lightning": "Blesky",
   "map.wind": "Vietor",
   "map.reports": "Hlásenia",
+  "map.temp": "Teplota",
+  "map.satellite": "Družica",
 
   "nav.home": "Domov",
   "nav.weather": "Počasie",
@@ -192,6 +194,8 @@ export const en: Partial<Record<keyof typeof sk, string>> = {
   "map.lightning": "Lightning",
   "map.wind": "Wind",
   "map.reports": "Reports",
+  "map.temp": "Temp",
+  "map.satellite": "Satellite",
 
   "nav.home": "Home",
   "nav.weather": "Weather",
@@ -361,6 +365,8 @@ export const de: Partial<Record<keyof typeof sk, string>> = {
   "map.lightning": "Blitze",
   "map.wind": "Wind",
   "map.reports": "Meldungen",
+  "map.temp": "Temp.",
+  "map.satellite": "Satellit",
 
   "nav.home": "Startseite",
   "nav.weather": "Wetter",
