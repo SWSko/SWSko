@@ -32,11 +32,26 @@ const profileSchema = z.object({
   notif_storm_all: z.boolean().default(false),
   notif_wind: z.boolean().default(true),
   notif_rain_nowcast: z.boolean().default(true),
+  notif_frost: z.boolean().default(false),
   quiet_hours_enabled: z.boolean().default(false),
   quiet_from: z.number().int().min(0).max(23).default(22),
   quiet_to: z.number().int().min(0).max(23).default(7),
   quiet_allow_severe: z.boolean().default(true),
 });
+
+/**
+ * Opt-in na mráz (stĺpec notif_frost) sa číta a ukladá zvlášť, aby chýbajúci
+ * stĺpec v databáze nerozbil načítanie ani uloženie zvyšku profilu.
+ */
+// eslint-disable-next-line @typescript-eslint/no-explicit-any
+async function readFrostOptIn(supabase: any, userId: string): Promise<boolean> {
+  const { data, error } = await supabase
+    .from("profiles")
+    .select("notif_frost")
+    .eq("id", userId)
+    .maybeSingle();
+  return !error && data?.notif_frost === true;
+}
 
 export const getProfile = createServerFn({ method: "GET" })
   .middleware([requireSupabaseAuth])
@@ -62,6 +77,7 @@ export const getProfile = createServerFn({ method: "GET" })
       const rawCountries = Array.isArray(row["notif_countries"]) ? row["notif_countries"] : [];
       const cleaned = rawCountries.filter((c) => c === "SK" || c === "CZ" || c === "AT");
       row["notif_countries"] = cleaned.length ? cleaned : ["SK"];
+      row["notif_frost"] = await readFrostOptIn(context.supabase, context.userId);
     }
     return profileSchema.parse(
       data ?? {
@@ -126,6 +142,7 @@ const profileFormSchema = z.object({
   notif_storm_all: z.boolean().optional(),
   notif_wind: z.boolean().optional(),
   notif_rain_nowcast: z.boolean().optional(),
+  notif_frost: z.boolean().optional(),
   quiet_hours_enabled: z.boolean().optional(),
   quiet_from: z.number().int().min(0).max(23).optional(),
   quiet_to: z.number().int().min(0).max(23).optional(),
@@ -188,6 +205,17 @@ export const updateProfile = createServerFn({ method: "POST" })
       .eq("id", context.userId);
 
     if (error) throw error;
+
+    if (data.notif_frost !== undefined) {
+      const { error: frostError } = await context.supabase
+        .from("profiles")
+        .update({ notif_frost: data.notif_frost } as never)
+        .eq("id", context.userId);
+      // Kým databáza stĺpec nemá, vypnutú voľbu ticho preskočíme.
+      if (frostError && data.notif_frost) {
+        throw new Error("Upozornenia na mráz zatiaľ nie je možné zapnúť.");
+      }
+    }
     return { ok: true };
   });
 

@@ -4,7 +4,7 @@ import type { Database } from "@/integrations/supabase/types";
 import type { PushRow } from "@/lib/notifications.server";
 import { okresWithNeighbors, normalizeOkres } from "@/lib/okres-neighbors";
 
-export type PushKind = "flash" | "forecast" | "article" | "storm" | "report" | "wind" | "nowcast";
+export type PushKind = "flash" | "forecast" | "article" | "storm" | "report" | "wind" | "nowcast" | "frost";
 
 type Admin = SupabaseClient<Database>;
 
@@ -16,6 +16,7 @@ const PREF_COLUMN: Record<PushKind, string> = {
   report: "notif_report",
   wind: "notif_wind",
   nowcast: "notif_rain_nowcast",
+  frost: "notif_frost",
 };
 
 const normalize = normalizeOkres;
@@ -67,6 +68,8 @@ export async function selectSubscribers(
       quiet: boolean;
       countryAllowed: boolean;
       hasAnyLocation: boolean;
+      /** Domovský okres a okresy obľúbených miest – bez susedov. */
+      ownOkresy: string[];
     }
   >();
   const hour = localHour();
@@ -80,6 +83,21 @@ export async function selectSubscribers(
       .in("user_id", userIds);
     for (const r of roles ?? []) {
       if (r.role === "admin" || r.role === "moderator") staffIds.add(r.user_id);
+    }
+  }
+
+  // Mráz je opt-in: stĺpec notif_frost (predvolene false) sa číta zvlášť,
+  // aby jeho chýbanie v databáze nerozbilo ostatné upozornenia.
+  const frostOptIn = new Set<string>();
+  if (kind === "frost" && userIds.length) {
+    const { data, error } = await supabaseAdmin
+      .from("profiles")
+      .select("id, notif_frost" as "id")
+      .in("id", userIds);
+    if (!error) {
+      for (const r of (data ?? []) as unknown as { id: string; notif_frost?: boolean }[]) {
+        if (r.notif_frost === true) frostOptIn.add(r.id);
+      }
     }
   }
 
@@ -121,12 +139,20 @@ export async function selectSubscribers(
         countryAllowed: allowedCountries.includes(eventCountry),
         hasAnyLocation:
           allPlaces.length > 0 || (typeof row["home_okres"] === "string" && !!row["home_okres"]),
-        enabled: row[PREF_COLUMN[kind]] !== false,
+        enabled: kind === "frost" ? frostOptIn.has(p.id) : row[PREF_COLUMN[kind]] !== false,
         allOkresy: row["notif_storm_all"] === true,
         quiet:
           row["quiet_hours_enabled"] === true &&
           inQuietWindow(hour, Number(row["quiet_from"] ?? 22), Number(row["quiet_to"] ?? 7)) &&
           !(severe && row["quiet_allow_severe"] !== false),
+        ownOkresy: [
+          ...new Set([
+            ...(home ? [normalize(home)] : []),
+            ...places
+              .map((pl) => (typeof pl?.okres === "string" ? normalize(pl.okres) : ""))
+              .filter(Boolean),
+          ]),
+        ],
         // Domovský okres (na Slovensku so susedmi) a k tomu okresy obľúbených miest.
         okresy: [
           ...new Set([
@@ -144,6 +170,18 @@ export async function selectSubscribers(
 
   return subs
     .filter((s) => {
+      // Mráz: len prihlásení, ktorí si ho zapli, a len pre ich vlastné okresy.
+      if (kind === "frost") {
+        const pref = s.user_id ? prefs.get(s.user_id) : undefined;
+        return (
+          !!pref &&
+          pref.enabled &&
+          pref.countryAllowed &&
+          !pref.quiet &&
+          !!target &&
+          pref.ownOkresy.includes(target)
+        );
+      }
       // Neprihlásené odbery dostávajú len slovenské upozornenia.
       if (!s.user_id) return (options?.country ?? "SK") === "SK";
       const pref = prefs.get(s.user_id);

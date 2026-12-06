@@ -9,6 +9,8 @@ type ShmuRow = {
   ind_kli?: number;
   minuta?: string;
   t?: number | null;
+  /** Prízemná teplota vzduchu 5 cm nad zemou. */
+  tprz?: number | null;
   tlak?: number | null;
   vlh_rel?: number | null;
   vie_pr_rych?: number | null;
@@ -66,6 +68,46 @@ async function shmuFiles(folder: string): Promise<string[]> {
   return [...html.matchAll(/href="(aws1min[^"]+\.json)"/g)]
     .flatMap((match) => match[1] ? [match[1]] : [])
     .sort();
+}
+
+/**
+ * Všetky 1-minútové riadky SHMÚ za posledných `minutes` minút (jeden súbor
+ * pokrýva ~5 minút). Okolo polnoci doberie aj súbory predchádzajúceho dňa.
+ */
+export async function fetchShmuRowsWindow(
+  minutes = 75,
+): Promise<Array<{ ind: number; time: number; t: number | null; tprz: number | null }>> {
+  const need = Math.ceil(minutes / 5) + 2;
+  const picked: Array<{ folder: string; file: string }> = [];
+  for (const offset of [0, -1]) {
+    if (picked.length >= need) break;
+    const folder = skDayFolder(offset);
+    const files = await shmuFiles(folder);
+    for (const file of files.slice(-(need - picked.length)).reverse()) picked.push({ folder, file });
+  }
+  const cutoff = Date.now() - minutes * 60_000;
+  const out: Array<{ ind: number; time: number; t: number | null; tprz: number | null }> = [];
+  const payloads = await Promise.all(
+    picked.map(async ({ folder, file }) => {
+      const res = await shmuFetch(`/${folder}/${file}`);
+      if (!res) return [];
+      try {
+        const p = (await res.json()) as { data?: ShmuRow[] };
+        return Array.isArray(p.data) ? p.data : [];
+      } catch {
+        return [];
+      }
+    }),
+  );
+  for (const rows of payloads) {
+    for (const r of rows) {
+      if (typeof r.ind_kli !== "number" || !r.minuta) continue;
+      const time = Date.parse(`${r.minuta}Z`);
+      if (!Number.isFinite(time) || time < cutoff) continue;
+      out.push({ ind: r.ind_kli, time, t: num(r.t), tprz: num(r.tprz) });
+    }
+  }
+  return out;
 }
 
 /** SHMÚ občas zverejní prázdny súbor — merania nesmú byť staršie ako ~3 h. */

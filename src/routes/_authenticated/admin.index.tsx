@@ -11,6 +11,7 @@ import {
   Share2Icon,
   PencilRulerIcon,
   LineChartIcon,
+  SnowflakeIcon,
 } from "lucide-react";
 
 
@@ -51,6 +52,12 @@ const SECTIONS = [
     label: "Upozornenia po okresoch",
     desc: "Búrky, dážď, sneh a vietor klikaním na okresy, zverejnenie na úvode",
     icon: CloudLightningIcon,
+  },
+  {
+    to: "/admin/mraz",
+    label: "Upozornenia na mráz",
+    desc: "Push pri poklese prízemnej teploty – zapnutie a prah",
+    icon: SnowflakeIcon,
   },
   {
     to: "/admin/burky",
