@@ -9,8 +9,15 @@ export const Route = createFileRoute("/api/public/hooks/precip-poll")({
         return runJob("precip-poll", request, async () => {
           const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
           const { detectPrecip } = await import("@/lib/precip.server");
-          const result = await detectPrecip(supabaseAdmin, new URL(request.url).origin);
-          return result;
+          const origin = new URL(request.url).origin;
+          const { runRainAlerts } = await import("@/lib/rain-alerts.server");
+          const [result, rainAlerts] = await Promise.all([
+            detectPrecip(supabaseAdmin, origin),
+            runRainAlerts(supabaseAdmin, origin).catch((e: unknown) => ({
+              error: e instanceof Error ? e.message : String(e),
+            })),
+          ]);
+          return { ...result, rainAlerts };
         });
       },
     },

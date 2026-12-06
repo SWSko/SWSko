@@ -170,8 +170,9 @@ export async function selectSubscribers(
 
   return subs
     .filter((s) => {
-      // Mráz: len prihlásení, ktorí si ho zapli, a len pre ich vlastné okresy.
-      if (kind === "frost") {
+      // Mráz a blížiace sa zrážky: len prihlásení so zapnutou voľbou a len pre
+      // ich domovský okres a okresy obľúbených miest (bez susedov).
+      if (kind === "frost" || kind === "nowcast") {
         const pref = s.user_id ? prefs.get(s.user_id) : undefined;
         return (
           !!pref &&
@@ -190,7 +191,7 @@ export async function selectSubscribers(
       // Krajina sa uplatňuje len pri javoch viazaných na miesto; redakčný obsah
       // (flash, predpoveď, aktualita) chodí všetkým, ktorí ho majú zapnutý.
       const locationBound =
-        kind === "storm" || kind === "report" || kind === "wind" || kind === "nowcast";
+        kind === "storm" || kind === "report" || kind === "wind";
       if (locationBound && !pref.countryAllowed) return false;
       // tiché hodiny: v nastavenom okne push nechodí (okrem najzávažnejších, ak je to povolené)
       if (pref.quiet) return false;

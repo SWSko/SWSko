@@ -1,6 +1,3 @@
-/** Verzia aplikácie – zvýš pri každom nasadení, ktoré chceš používateľom oznámiť. */
-export const APP_VERSION = "2026.12.06-1";
-
 /** Identifikátor buildu – mení sa automaticky pri každom nasadení. */
 export const BUILD_ID: string =
   typeof __SWS_BUILD_ID__ === "string" ? __SWS_BUILD_ID__ : "dev";
@@ -18,7 +15,7 @@ export const CHANGELOG: ChangelogEntry[] = [
     date: "6. 12. 2026",
     items: [
       "Nové upozornenie „Hrozba mrazu“ – zapneš si ho v profile pre svoj okres.",
-      "Opravené upozornenie na blížiace sa zrážky – čas príchodu bol posunutý o hodinu.",
+      "Upozornenie na blížiace sa zrážky počíta radar a zrážkomerné stanice SHMÚ – aj pre obľúbené miesta.",
       "Snehová pokrývka: hlásenia s fotkami, merania SHMÚ, mapa a obrázky na stiahnutie.",
       "Upozornenia SWS po okresoch vrátane mrznúceho dažďa a poľadovice.",
       "Mapy na mobile: väčšie, prehľadnejšie štítky a detail v spodnom paneli.",
@@ -55,3 +52,10 @@ export const CHANGELOG: ChangelogEntry[] = [
     ],
   },
 ];
+
+/**
+ * Verzia aplikácie = najnovší záznam v CHANGELOG. Každá zmena pre návštevníkov
+ * pridá (alebo doplní) záznam navrchu – tým sa zmení verzia, ukáže sa lišta
+ * s aktualizáciou a po obnovení okno „Čo je nové“.
+ */
+export const APP_VERSION: string = CHANGELOG[0]!.version;

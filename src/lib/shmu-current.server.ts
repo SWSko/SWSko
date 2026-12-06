@@ -76,7 +76,7 @@ async function shmuFiles(folder: string): Promise<string[]> {
  */
 export async function fetchShmuRowsWindow(
   minutes = 75,
-): Promise<Array<{ ind: number; time: number; t: number | null; tprz: number | null }>> {
+): Promise<Array<{ ind: number; time: number; t: number | null; tprz: number | null; rain: number | null }>> {
   const need = Math.ceil(minutes / 5) + 2;
   const picked: Array<{ folder: string; file: string }> = [];
   for (const offset of [0, -1]) {
@@ -86,7 +86,7 @@ export async function fetchShmuRowsWindow(
     for (const file of files.slice(-(need - picked.length)).reverse()) picked.push({ folder, file });
   }
   const cutoff = Date.now() - minutes * 60_000;
-  const out: Array<{ ind: number; time: number; t: number | null; tprz: number | null }> = [];
+  const out: Array<{ ind: number; time: number; t: number | null; tprz: number | null; rain: number | null }> = [];
   const payloads = await Promise.all(
     picked.map(async ({ folder, file }) => {
       const res = await shmuFetch(`/${folder}/${file}`);
@@ -104,7 +104,7 @@ export async function fetchShmuRowsWindow(
       if (typeof r.ind_kli !== "number" || !r.minuta) continue;
       const time = Date.parse(`${r.minuta}Z`);
       if (!Number.isFinite(time) || time < cutoff) continue;
-      out.push({ ind: r.ind_kli, time, t: num(r.t), tprz: num(r.tprz) });
+      out.push({ ind: r.ind_kli, time, t: num(r.t), tprz: num(r.tprz), rain: num(r.zra_uhrn) });
     }
   }
   return out;

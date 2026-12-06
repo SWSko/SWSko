@@ -36,7 +36,8 @@ export async function runNowcastPoll(): Promise<Record<string, unknown>> {
   for (const p of profiles ?? []) {
     const okres = p.home_okres as string | null;
     const country = (p.home_country as CountryCode | null) ?? "SK";
-    if (!okres || !(country in COUNTRIES)) continue;
+    // Slovensko rieši radar a stanice SHMÚ (rain-alerts.server.ts v precip-poll).
+    if (!okres || !(country in COUNTRIES) || country === "SK") continue;
     districts.set(`${country}:${okres}`, { okres, country });
   }
 
