@@ -1,11 +1,15 @@
 import { KIDS_QUIZ_IMAGES } from "@/lib/kids-quiz-images";
+import { NEW_KIDS_QUIZ } from "@/lib/kids-quiz-new";
 
 export type QuizQuestion = {
   q: string;
   options: string[];
   correct: number;
   why: string;
+  /** prázdne = bez obrázka (zobrazí sa ilustrácia témy) */
   image: string;
+  /** téma otázky (pre ilustráciu a pokrok) */
+  topic?: string;
   imageAlt: string;
   /** Farebný nádych ilustrácie. */
   tone?: "safe" | "danger" | "info";
@@ -571,10 +575,11 @@ const KIDS_QUIZ_DATA: Record<string, Omit<QuizQuestion, "image" | "imageAlt">[]>
 };
 
 export const KIDS_QUIZ: Record<string, QuizQuestion[]> = Object.fromEntries(
-  Object.entries(KIDS_QUIZ_DATA).map(([slug, questions]) => [
+  Object.entries({ ...KIDS_QUIZ_DATA, ...NEW_KIDS_QUIZ }).map(([slug, questions]) => [
     slug,
     questions.map((question, index) => ({
       ...question,
+      topic: slug,
       image: KIDS_QUIZ_IMAGES[slug]?.[index] ?? "",
       imageAlt: `Obrázková ilustrácia k otázke: ${question.q}`,
     })),

@@ -30,7 +30,7 @@ export const Route = createFileRoute("/deti/kviz")({
 function BigQuizPage() {
   const t = useT();
   return (
-    <main className="min-h-screen bg-background px-4 py-8 sm:px-6 lg:px-8">
+    <div className="px-4 py-8 sm:px-6 lg:px-8">
       <div className="mx-auto max-w-3xl">
         <Link to="/deti" className="text-sm font-semibold text-primary hover:underline">
           {t("kids.backToKids")}
@@ -42,7 +42,7 @@ function BigQuizPage() {
           {t("kids.bigQuizIntro")}
         </p>
         <div className="mt-6">
-          <KidsQuiz questions={ALL_KIDS_QUESTIONS} title={t("kids.bigQuiz")} randomize />
+          <KidsQuiz questions={ALL_KIDS_QUESTIONS} title={t("kids.bigQuiz")} randomize progressKey="big" />
         </div>
 
         <h2 className="mt-10 text-xl font-bold text-foreground">{t("kids.quizzesByTopic")}</h2>
@@ -59,6 +59,6 @@ function BigQuizPage() {
           ))}
         </div>
       </div>
-    </main>
+    </div>
   );
 }

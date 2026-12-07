@@ -1,8 +1,12 @@
 import { createFileRoute, Link, notFound } from "@tanstack/react-router";
 import { useT } from "@/i18n";
-import { ArrowRight, Check, Home, Lightbulb, TreePine, X } from "lucide-react";
+import { useEffect, useRef } from "react";
+import { ArrowRight, Check, Home, Lightbulb, Printer, TreePine, X } from "lucide-react";
 import { KIDS_TOPICS, getTopic } from "@/lib/kids-content";
-import { KIDS_IMAGES } from "@/lib/kids-images";
+import { markTopicRead, useKidsProgress } from "@/lib/kids-progress";
+import TopicArt from "@/components/kids/TopicArt";
+import ReadAloud from "@/components/kids/ReadAloud";
+import KidsWarningBanner from "@/components/kids/KidsWarningBanner";
 
 export const Route = createFileRoute("/deti/$tema/")({
   loader: ({ params }) => {
@@ -54,32 +58,35 @@ export const Route = createFileRoute("/deti/$tema/")({
 function TopicNotFound() {
   const t = useT();
   return (
-    <main className="mx-auto max-w-3xl px-4 py-16 text-center">
+    <div className="mx-auto max-w-3xl px-4 py-16 text-center">
       <h1 className="text-2xl font-bold text-foreground">{t("kids.topicNotFoundTitle")}</h1>
       <Link to="/deti" className="mt-4 inline-block text-primary underline">
         {t("kids.backToKidsLink")}
       </Link>
-    </main>
+    </div>
   );
 }
 
-function RuleList({ items, kind }: { items: string[]; kind: "yes" | "no" }) {
+function RuleCards({ items, kind }: { items: string[]; kind: "yes" | "no" }) {
   if (items.length === 0) return null;
   const yes = kind === "yes";
   return (
-    <ul className="grid gap-2">
+    <ul className="grid gap-2 sm:grid-cols-2">
       {items.map((t) => (
         <li
           key={t}
-          className={`flex items-start gap-3 rounded-xl border p-3 text-base ${
+          className={`flex items-start gap-3 rounded-2xl border-2 p-3 text-base ${
             yes ? "border-success/40 bg-success/10" : "border-destructive/40 bg-destructive/10"
           }`}
         >
-          {yes ? (
-            <Check className="mt-0.5 h-5 w-5 shrink-0 text-success" />
-          ) : (
-            <X className="mt-0.5 h-5 w-5 shrink-0 text-destructive" />
-          )}
+          <span
+            className={`flex h-9 w-9 shrink-0 items-center justify-center rounded-full text-white ${
+              yes ? "bg-success" : "bg-destructive"
+            }`}
+            aria-label={yes ? "Áno" : "Nie"}
+          >
+            {yes ? <Check className="h-5 w-5" /> : <X className="h-5 w-5" />}
+          </span>
           <span className="text-foreground">{t}</span>
         </li>
       ))}
@@ -91,37 +98,73 @@ function TopicPage() {
   const t = useT();
   const { slug } = Route.useLoaderData();
   const topic = getTopic(slug)!;
-  const Icon = topic.icon;
   const idx = KIDS_TOPICS.findIndex((t) => t.slug === slug);
   const next = KIDS_TOPICS[(idx + 1) % KIDS_TOPICS.length];
+  const color = topic.color ?? "#2f80ed";
+  const endRef = useRef<HTMLElement>(null);
+  const progress = useKidsProgress();
+  const isRead = progress.read.includes(slug);
+
+  // téma je prečítaná, keď dieťa doscrolluje ku kvízu
+  useEffect(() => {
+    const el = endRef.current;
+    if (!el || typeof IntersectionObserver === "undefined") return;
+    const io = new IntersectionObserver((entries) => {
+      if (entries.some((e) => e.isIntersecting)) {
+        markTopicRead(slug);
+        io.disconnect();
+      }
+    });
+    io.observe(el);
+    return () => io.disconnect();
+  }, [slug]);
+
+  const readText = [
+    topic.title + ".",
+    topic.lead,
+    ...topic.whatIsIt,
+    "Ako to funguje.",
+    ...topic.howItWorks.map((s, i) => `${i + 1}. ${s.step}. ${s.text}`),
+    "Vedel si? " + topic.wow,
+  ].join(" ");
 
   return (
-    <main className="min-h-screen bg-background px-4 py-8 sm:px-6 lg:px-8">
+    <div className="px-4 py-6 sm:px-6 sm:py-8 lg:px-8">
       <div className="mx-auto max-w-4xl">
         <Link to="/deti" className="text-sm font-semibold text-primary hover:underline">
           {t("kids.backToKids")}
         </Link>
 
-        <img
-          src={KIDS_IMAGES[topic.slug]}
-          alt={t("kids.illustrationAlt", { title: topic.title })}
-          width={1024}
-          height={576}
-          className="mt-4 h-52 w-full rounded-3xl object-cover sm:h-72"
-        />
-
-        <header className="mt-4 rounded-3xl border border-border bg-card p-6 sm:p-8">
-          <span className="inline-flex h-14 w-14 items-center justify-center rounded-2xl bg-primary/15 text-primary">
-            <Icon className="h-8 w-8" />
-          </span>
-          <h1 className="mt-4 text-3xl font-extrabold tracking-tight text-foreground sm:text-4xl">
-            {topic.title}
-          </h1>
-          <p className="mt-3 text-lg text-muted-foreground sm:text-xl">{topic.lead}</p>
+        <header
+          className="mt-3 overflow-hidden rounded-3xl border-2 bg-card shadow-sm"
+          style={{ borderColor: `${color}55` }}
+        >
+          <div className="relative">
+            <TopicArt topic={topic} eager className="h-44 sm:h-72" emojiSize="text-8xl sm:text-9xl" />
+            <div className="absolute inset-x-0 bottom-0 bg-gradient-to-t from-black/70 via-black/30 to-transparent p-4 pt-16 sm:p-6 sm:pt-24">
+              <h1 className="flex items-center gap-2 text-4xl font-extrabold text-white drop-shadow sm:text-5xl">
+                <span aria-hidden>{topic.emoji}</span> {topic.title}
+              </h1>
+              <p className="text-sm font-semibold text-white/90 sm:text-base">{topic.short}</p>
+            </div>
+            {isRead ? (
+              <span className="absolute right-3 top-3 rounded-full bg-white/90 px-3 py-1 text-xs font-bold text-foreground shadow">
+                ✓ prečítané
+              </span>
+            ) : null}
+          </div>
+          <div className="flex flex-col gap-3 p-4 sm:flex-row sm:items-center sm:justify-between sm:p-6">
+            <p className="text-lg text-foreground sm:text-xl">{topic.lead}</p>
+            <ReadAloud text={readText} className="shrink-0 self-start sm:self-center" />
+          </div>
         </header>
 
+        <div className="mt-5 empty:hidden">
+          <KidsWarningBanner onlyTopic={slug} />
+        </div>
+
         <section className="mt-8">
-          <h2 className="text-2xl font-bold text-foreground">{t("kids.whatIsIt")}</h2>
+          <h2 className="text-2xl font-bold text-foreground sm:text-3xl">{t("kids.whatIsIt")}</h2>
           <div className="mt-3 grid gap-3">
             {topic.whatIsIt.map((p) => (
               <p key={p} className="text-lg leading-relaxed text-foreground">
@@ -132,59 +175,85 @@ function TopicPage() {
         </section>
 
         <section className="mt-8">
-          <h2 className="text-2xl font-bold text-foreground">{t("kids.howItWorks")}</h2>
-          <ol className="mt-4 grid gap-3 sm:grid-cols-2">
+          <h2 className="text-2xl font-bold text-foreground sm:text-3xl">{t("kids.howItWorks")}</h2>
+          <ol className="mt-4 grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
             {topic.howItWorks.map((s, i) => (
-              <li key={s.step} className="rounded-2xl border border-border bg-card p-4">
-                <div className="flex items-center gap-3">
-                  <span className="flex h-9 w-9 items-center justify-center rounded-full bg-primary text-base font-bold text-primary-foreground">
-                    {i + 1}
+              <li
+                key={s.step}
+                className="relative rounded-3xl border-2 bg-card p-4 text-center shadow-sm"
+                style={{ borderColor: `${color}40` }}
+              >
+                <span
+                  className="kids-font absolute left-3 top-3 flex h-8 w-8 items-center justify-center rounded-full text-base font-bold text-white"
+                  style={{ background: color }}
+                >
+                  {i + 1}
+                </span>
+                <span
+                  className="mx-auto flex h-20 w-20 items-center justify-center rounded-full text-5xl"
+                  style={{ background: `${color}1f` }}
+                  aria-hidden
+                >
+                  {s.emoji}
+                </span>
+                <p className="kids-font mt-3 text-xl font-bold text-foreground">{s.step}</p>
+                <p className="mt-1 text-base text-muted-foreground">{s.text}</p>
+                {i < topic.howItWorks.length - 1 ? (
+                  <span
+                    className="absolute -right-4 top-1/2 z-10 hidden -translate-y-1/2 text-2xl lg:block"
+                    style={{ color }}
+                    aria-hidden
+                  >
+                    ➜
                   </span>
-                  <span className="text-lg font-bold text-foreground">{s.step}</span>
-                </div>
-                <p className="mt-2 text-base text-muted-foreground">{s.text}</p>
+                ) : null}
               </li>
             ))}
           </ol>
         </section>
 
-        <section className="mt-8 rounded-2xl border border-primary/40 bg-primary/10 p-5">
-          <h2 className="flex items-center gap-2 text-xl font-bold text-foreground">
-            <Lightbulb className="h-6 w-6 text-primary" /> {t("kids.didYouKnow")}
+        <section
+          className="mt-8 rounded-3xl border-2 p-5"
+          style={{ borderColor: `${color}66`, background: `${color}14` }}
+        >
+          <h2 className="flex items-center gap-2 text-2xl font-bold text-foreground">
+            <Lightbulb className="h-6 w-6" style={{ color }} /> {t("kids.didYouKnow")}
           </h2>
           <p className="mt-2 text-lg text-foreground">{topic.wow}</p>
         </section>
 
-        <section className="mt-8 grid gap-6 md:grid-cols-2">
+        <section id="pravidla" className="mt-8 grid scroll-mt-24 gap-6">
           <div>
             <h2 className="flex items-center gap-2 text-2xl font-bold text-foreground">
-              <TreePine className="h-6 w-6 text-primary" /> {t("kids.whenOutside")}
+              <TreePine className="h-6 w-6 text-success" /> {t("kids.whenOutside")}
             </h2>
-            <div className="mt-3 grid gap-3">
-              <RuleList items={topic.outdoor.yes} kind="yes" />
-              <RuleList items={topic.outdoor.no} kind="no" />
+            <div className="mt-3 grid gap-2">
+              <RuleCards items={topic.outdoor.yes} kind="yes" />
+              <RuleCards items={topic.outdoor.no} kind="no" />
             </div>
           </div>
           <div>
             <h2 className="flex items-center gap-2 text-2xl font-bold text-foreground">
               <Home className="h-6 w-6 text-primary" /> {t("kids.whenHome")}
             </h2>
-            <div className="mt-3 grid gap-3">
-              <RuleList items={topic.indoor.yes} kind="yes" />
-              <RuleList items={topic.indoor.no} kind="no" />
+            <div className="mt-3 grid gap-2">
+              <RuleCards items={topic.indoor.yes} kind="yes" />
+              <RuleCards items={topic.indoor.no} kind="no" />
             </div>
           </div>
         </section>
 
-        <section className="mt-10 rounded-3xl border border-primary/40 bg-primary/10 p-6 text-center">
-          <h2 className="text-2xl font-bold text-foreground">{t("kids.testYourself")}</h2>
-          <p className="mt-2 text-lg text-muted-foreground">
-            {t("kids.testYourselfDesc", { topic: topic.title })}
-          </p>
+        <section
+          ref={endRef}
+          className="mt-10 rounded-3xl p-6 text-center text-white shadow-lg"
+          style={{ background: `linear-gradient(135deg, ${color}, ${color}cc)` }}
+        >
+          <h2 className="text-3xl font-bold">{t("kids.testYourself")}</h2>
+          <p className="mt-2 text-lg text-white/90">{t("kids.testYourselfDesc", { topic: topic.title })}</p>
           <Link
             to="/deti/$tema/kviz"
             params={{ tema: topic.slug }}
-            className="mt-4 inline-flex items-center gap-2 rounded-xl bg-primary px-6 py-3 text-lg font-bold text-primary-foreground transition hover:opacity-90"
+            className="mt-4 inline-flex items-center gap-2 rounded-full bg-white px-6 py-3 text-lg font-bold text-foreground shadow transition hover:scale-105"
           >
             {t("kids.startQuiz")} <ArrowRight className="h-5 w-5" />
           </Link>
@@ -194,20 +263,27 @@ function TopicPage() {
           {topic.moreLink && (
             <Link
               to={topic.moreLink.to}
-              className="rounded-xl border border-border bg-card px-5 py-3 text-base font-semibold text-foreground transition hover:border-primary"
+              className="rounded-full border-2 border-border bg-card px-5 py-3 text-base font-semibold text-foreground transition hover:border-primary"
             >
               {topic.moreLink.label}
             </Link>
           )}
           <Link
+            to="/deti/$tema/pracovny-list"
+            params={{ tema: topic.slug }}
+            className="inline-flex items-center gap-2 rounded-full border-2 border-border bg-card px-5 py-3 text-base font-semibold text-foreground transition hover:border-primary"
+          >
+            <Printer className="h-4 w-4" /> Pracovný list
+          </Link>
+          <Link
             to="/deti/$tema"
             params={{ tema: next.slug }}
-            className="inline-flex items-center gap-2 rounded-xl bg-primary px-5 py-3 text-base font-semibold text-primary-foreground transition hover:opacity-90"
+            className="inline-flex items-center gap-2 rounded-full bg-primary px-5 py-3 text-base font-semibold text-primary-foreground transition hover:opacity-90"
           >
             {t("kids.nextTopic", { topic: next.title })} <ArrowRight className="h-4 w-4" />
           </Link>
         </div>
       </div>
-    </main>
+    </div>
   );
 }

@@ -29,7 +29,7 @@ export const Route = createFileRoute("/deti/pre-ucitelky")({
 function TeachersPage() {
   const t = useT();
   return (
-    <main className="min-h-screen bg-background px-4 py-8 sm:px-6 lg:px-8 print:py-0">
+    <div className="px-4 py-8 sm:px-6 lg:px-8 print:py-0">
       <div className="mx-auto max-w-4xl">
         <div className="print:hidden">
           <Link to="/deti" className="text-sm font-semibold text-primary hover:underline">
@@ -53,7 +53,7 @@ function TeachersPage() {
               <Printer className="h-4 w-4" /> {t("kids.printMaterials")}
             </button>
             <Link
-              to="/deti/kviz"
+              to="/deti/trieda"
               className="rounded-xl border border-border bg-card px-5 py-3 text-base font-semibold text-foreground transition hover:border-primary"
             >
               {t("kids.quizForDisplay")}
@@ -79,7 +79,7 @@ function TeachersPage() {
                 key={topic.slug}
                 className="rounded-2xl border border-border bg-card p-5 print:break-inside-avoid"
               >
-                <h3 className="text-xl font-bold text-foreground">{topic.title}</h3>
+                <h3 className="text-xl font-bold text-foreground">{topic.emoji} {topic.title}</h3>
                 <p className="mt-1 text-base text-muted-foreground">{topic.lead}</p>
 
                 <h4 className="mt-4 flex items-center gap-2 text-sm font-semibold uppercase tracking-wider text-muted-foreground">
@@ -105,13 +105,20 @@ function TeachersPage() {
                 </h4>
                 <p className="mt-1 text-base text-foreground">{topic.teacher.experiment}</p>
 
-                <div className="mt-4 print:hidden">
+                <div className="mt-4 flex flex-wrap gap-4 print:hidden">
                   <Link
                     to="/deti/$tema"
                     params={{ tema: topic.slug }}
                     className="text-sm font-semibold text-primary hover:underline"
                   >
                     {t("kids.openTopic", { topic: topic.title })} →
+                  </Link>
+                  <Link
+                    to="/deti/$tema/pracovny-list"
+                    params={{ tema: topic.slug }}
+                    className="text-sm font-semibold text-primary hover:underline"
+                  >
+                    📄 Pracovný list na tlač →
                   </Link>
                 </div>
               </article>
@@ -132,6 +139,6 @@ function TeachersPage() {
           {t("kids.teachersFooter")}
         </p>
       </div>
-    </main>
+    </div>
   );
 }

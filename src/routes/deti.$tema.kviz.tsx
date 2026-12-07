@@ -17,8 +17,9 @@ export const Route = createFileRoute("/deti/$tema/kviz")({
       return { meta: [{ title: "Kvíz nenájdený" }, { name: "robots", content: "noindex" }] };
     }
     const url = `https://swsko.sk/deti/${topic.slug}/kviz`;
-    const title = `Kvíz: ${topic.title} pre deti — 10 otázok o bezpečnosti | SWS`;
-    const description = `Desať otázok k téme ${topic.title} pre deti 7–10 rokov. Každá otázka má obrázok a vysvetlenie správnej odpovede.`;
+    const n = getQuiz(topic.slug).length;
+    const title = `Kvíz: ${topic.title} pre deti — ${n} otázok o počasí a bezpečnosti | SWS`;
+    const description = `${n} otázok k téme ${topic.title} pre deti 7–10 rokov. Pri každej otázke je vysvetlenie správnej odpovede.`;
     return {
       meta: [
         { property: "og:url", content: url },
@@ -39,12 +40,12 @@ export const Route = createFileRoute("/deti/$tema/kviz")({
 function TopicQuizNotFound() {
   const t = useT();
   return (
-    <main className="mx-auto max-w-3xl px-4 py-16 text-center">
+    <div className="mx-auto max-w-3xl px-4 py-16 text-center">
       <h1 className="text-2xl font-bold text-foreground">{t("kids.topicNotFoundTitle")}</h1>
       <Link to="/deti" className="mt-4 inline-block text-primary underline">
         {t("kids.backToKidsLink")}
       </Link>
-    </main>
+    </div>
   );
 }
 
@@ -57,7 +58,7 @@ function TopicQuizPage() {
   const next = KIDS_TOPICS[(idx + 1) % KIDS_TOPICS.length];
 
   return (
-    <main className="min-h-screen bg-background px-4 py-8 sm:px-6 lg:px-8">
+    <div className="px-4 py-8 sm:px-6 lg:px-8">
       <div className="mx-auto max-w-3xl">
         <Link
           to="/deti/$tema"
@@ -74,7 +75,7 @@ function TopicQuizPage() {
         </p>
 
         <div className="mt-6">
-          <KidsQuiz key={slug} questions={questions} title={t("kids.quizTitlePrefix", { topic: topic.title })} />
+          <KidsQuiz key={slug} progressKey={slug} questions={questions} title={t("kids.quizTitlePrefix", { topic: topic.title })} />
         </div>
 
         <div className="mt-8 flex flex-wrap gap-3">
@@ -93,6 +94,6 @@ function TopicQuizPage() {
           </Link>
         </div>
       </div>
-    </main>
+    </div>
   );
 }

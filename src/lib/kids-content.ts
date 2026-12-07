@@ -8,6 +8,7 @@ import {
   Zap,
   type LucideIcon,
 } from "lucide-react";
+import { NEW_KIDS_TOPICS, STEP_EMOJI, TOPIC_ORDER, TOPIC_STYLE } from "@/lib/kids-topics-new";
 
 
 export type KidsTopic = {
@@ -15,10 +16,13 @@ export type KidsTopic = {
   title: string;
   short: string;
   icon: LucideIcon;
+  /** emoji a farba témy (doplnené z TOPIC_STYLE) */
+  emoji?: string;
+  color?: string;
   /** Krátky opis pre dlaždicu a SEO popis. */
   lead: string;
   whatIsIt: string[];
-  howItWorks: { step: string; text: string }[];
+  howItWorks: { step: string; text: string; emoji?: string }[];
   wow: string;
   outdoor: { yes: string[]; no: string[] };
   indoor: { yes: string[]; no: string[] };
@@ -30,7 +34,7 @@ export type KidsTopic = {
   };
 };
 
-export const KIDS_TOPICS: KidsTopic[] = [
+const BASE_TOPICS: KidsTopic[] = [
   {
     slug: "burka",
     title: "Búrka",
@@ -98,7 +102,7 @@ export const KIDS_TOPICS: KidsTopic[] = [
   },
   {
     slug: "dazd",
-    title: "Dážď a povodeň",
+    title: "Dážď",
     short: "Odkiaľ padá voda z neba",
     icon: CloudRain,
     lead: "Ako sa voda dostane do mraku, prečo prší a čo robiť pri prívalovom daždi.",
@@ -373,6 +377,16 @@ export const KIDS_TOPICS: KidsTopic[] = [
     },
   },
 ];
+
+/** Všetky témy v poradí od základov, s emoji a farbou. */
+export const KIDS_TOPICS: KidsTopic[] = [...BASE_TOPICS, ...NEW_KIDS_TOPICS]
+  .map((t) => ({
+    ...t,
+    emoji: TOPIC_STYLE[t.slug]?.emoji ?? "🌤️",
+    color: TOPIC_STYLE[t.slug]?.color ?? "#2f80ed",
+    howItWorks: t.howItWorks.map((s, i) => ({ ...s, emoji: STEP_EMOJI[t.slug]?.[i] ?? "🌤️" })),
+  }))
+  .sort((a, b) => TOPIC_ORDER.indexOf(a.slug) - TOPIC_ORDER.indexOf(b.slug));
 
 export function getTopic(slug: string) {
   return KIDS_TOPICS.find((t) => t.slug === slug);

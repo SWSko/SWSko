@@ -11,6 +11,18 @@ export type ChangelogEntry = {
 /** Novinky zobrazované v paneli aktualizácie (najnovšie hore). */
 export const CHANGELOG: ChangelogEntry[] = [
   {
+    version: "2026.12.07-7",
+    date: "7. 12. 2026",
+    items: [
+      "Pre deti: nový svetlý a farebný vzhľad, každá téma má vlastnú farbu a obrázkové kroky.",
+      "Pre deti: 4 nové témy – Oblaky, Blesk a hrom, Dúha a Povodne, každá s kvízom.",
+      "Pre deti: pokrok a odznaky, diplom na stiahnutie, predčítanie textu a otázok nahlas.",
+      "Pre deti: „Aké je počasie teraz?“ s radou, čo si obliecť, a upozornenie pri platnej výstrahe.",
+      "Kvíz: konfety a zvuky (dajú sa vypnúť), väčšie tlačidlá a ukážka správnej odpovede.",
+      "Pre učiteľky: pracovný list na tlač ku každej téme a kvíz pre celú triedu na tabuľu.",
+    ],
+  },
+  {
     version: "2026.12.07-6",
     date: "7. 12. 2026",
     items: [

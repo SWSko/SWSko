@@ -67,6 +67,7 @@ import { Route as CzZrazkyRouteImport } from './routes/cz.zrazky'
 import { Route as DetiIndexRouteImport } from './routes/deti.index'
 import { Route as DetiKvizRouteImport } from './routes/deti.kviz'
 import { Route as DetiPreUcitelkyRouteImport } from './routes/deti.pre-ucitelky'
+import { Route as DetiTriedaRouteImport } from './routes/deti.trieda'
 import { Route as DiskusiaIndexRouteImport } from './routes/diskusia.index'
 import { Route as DiskusiaSlugRouteImport } from './routes/diskusia.$slug'
 import { Route as EncyklopediaIndexRouteImport } from './routes/encyklopedia.index'
@@ -109,6 +110,7 @@ import { Route as ApiPublicMigrateUsersRouteImport } from './routes/api/public/m
 import { Route as ApiPublicVersionRouteImport } from './routes/api/public/version'
 import { Route as DetiTemaIndexRouteImport } from './routes/deti.$tema.index'
 import { Route as DetiTemaKvizRouteImport } from './routes/deti.$tema.kviz'
+import { Route as DetiTemaPracovnyListRouteImport } from './routes/deti.$tema.pracovny-list'
 import { Route as AuthenticatedAdminArticlesIndexRouteImport } from './routes/_authenticated/admin.articles.index'
 import { Route as AuthenticatedAdminArticlesSlugRouteImport } from './routes/_authenticated/admin.articles.$slug'
 import { Route as AuthenticatedAdminEncyklopediaIndexRouteImport } from './routes/_authenticated/admin.encyklopedia.index'
@@ -444,6 +446,11 @@ const DetiPreUcitelkyRoute = DetiPreUcitelkyRouteImport.update({
   path: '/pre-ucitelky',
   getParentRoute: () => DetiRoute,
 } as any)
+const DetiTriedaRoute = DetiTriedaRouteImport.update({
+  id: '/trieda',
+  path: '/trieda',
+  getParentRoute: () => DetiRoute,
+} as any)
 const DiskusiaIndexRoute = DiskusiaIndexRouteImport.update({
   id: '/',
   path: '/',
@@ -660,6 +667,11 @@ const DetiTemaIndexRoute = DetiTemaIndexRouteImport.update({
 const DetiTemaKvizRoute = DetiTemaKvizRouteImport.update({
   id: '/$tema/kviz',
   path: '/$tema/kviz',
+  getParentRoute: () => DetiRoute,
+} as any)
+const DetiTemaPracovnyListRoute = DetiTemaPracovnyListRouteImport.update({
+  id: '/$tema/pracovny-list',
+  path: '/$tema/pracovny-list',
   getParentRoute: () => DetiRoute,
 } as any)
 const AuthenticatedAdminArticlesIndexRoute =
@@ -971,6 +983,7 @@ export interface FileRoutesByFullPath {
   '/cz/zrazky': typeof CzZrazkyRoute
   '/deti/kviz': typeof DetiKvizRoute
   '/deti/pre-ucitelky': typeof DetiPreUcitelkyRoute
+  '/deti/trieda': typeof DetiTriedaRoute
   '/diskusia/$slug': typeof DiskusiaSlugRoute
   '/encyklopedia/$slug': typeof EncyklopediaSlugRoute
   '/hu/blesky': typeof HuBleskyRoute
@@ -1015,6 +1028,7 @@ export interface FileRoutesByFullPath {
   '/api/public/migrate-users': typeof ApiPublicMigrateUsersRoute
   '/api/public/version': typeof ApiPublicVersionRoute
   '/deti/$tema/kviz': typeof DetiTemaKvizRoute
+  '/deti/$tema/pracovny-list': typeof DetiTemaPracovnyListRoute
   '/admin/': typeof AuthenticatedAdminIndexRoute
   '/deti/$tema/': typeof DetiTemaIndexRoute
   '/admin/articles/$slug': typeof AuthenticatedAdminArticlesSlugRoute
@@ -1110,6 +1124,7 @@ export interface FileRoutesByTo {
   '/cz/zrazky': typeof CzZrazkyRoute
   '/deti/kviz': typeof DetiKvizRoute
   '/deti/pre-ucitelky': typeof DetiPreUcitelkyRoute
+  '/deti/trieda': typeof DetiTriedaRoute
   '/diskusia/$slug': typeof DiskusiaSlugRoute
   '/encyklopedia/$slug': typeof EncyklopediaSlugRoute
   '/hu/blesky': typeof HuBleskyRoute
@@ -1154,6 +1169,7 @@ export interface FileRoutesByTo {
   '/api/public/migrate-users': typeof ApiPublicMigrateUsersRoute
   '/api/public/version': typeof ApiPublicVersionRoute
   '/deti/$tema/kviz': typeof DetiTemaKvizRoute
+  '/deti/$tema/pracovny-list': typeof DetiTemaPracovnyListRoute
   '/admin': typeof AuthenticatedAdminIndexRoute
   '/deti/$tema': typeof DetiTemaIndexRoute
   '/admin/articles/$slug': typeof AuthenticatedAdminArticlesSlugRoute
@@ -1257,6 +1273,7 @@ export interface FileRoutesById {
   '/cz/zrazky': typeof CzZrazkyRoute
   '/deti/kviz': typeof DetiKvizRoute
   '/deti/pre-ucitelky': typeof DetiPreUcitelkyRoute
+  '/deti/trieda': typeof DetiTriedaRoute
   '/diskusia/$slug': typeof DiskusiaSlugRoute
   '/encyklopedia/$slug': typeof EncyklopediaSlugRoute
   '/hu/blesky': typeof HuBleskyRoute
@@ -1301,6 +1318,7 @@ export interface FileRoutesById {
   '/api/public/migrate-users': typeof ApiPublicMigrateUsersRoute
   '/api/public/version': typeof ApiPublicVersionRoute
   '/deti/$tema/kviz': typeof DetiTemaKvizRoute
+  '/deti/$tema/pracovny-list': typeof DetiTemaPracovnyListRoute
   '/_authenticated/admin/': typeof AuthenticatedAdminIndexRoute
   '/deti/$tema/': typeof DetiTemaIndexRoute
   '/_authenticated/admin/articles/$slug': typeof AuthenticatedAdminArticlesSlugRoute
@@ -1404,6 +1422,7 @@ export interface FileRouteTypes {
     | '/cz/zrazky'
     | '/deti/kviz'
     | '/deti/pre-ucitelky'
+    | '/deti/trieda'
     | '/diskusia/$slug'
     | '/encyklopedia/$slug'
     | '/hu/blesky'
@@ -1448,6 +1467,7 @@ export interface FileRouteTypes {
     | '/api/public/migrate-users'
     | '/api/public/version'
     | '/deti/$tema/kviz'
+    | '/deti/$tema/pracovny-list'
     | '/admin/'
     | '/deti/$tema/'
     | '/admin/articles/$slug'
@@ -1543,6 +1563,7 @@ export interface FileRouteTypes {
     | '/cz/zrazky'
     | '/deti/kviz'
     | '/deti/pre-ucitelky'
+    | '/deti/trieda'
     | '/diskusia/$slug'
     | '/encyklopedia/$slug'
     | '/hu/blesky'
@@ -1587,6 +1608,7 @@ export interface FileRouteTypes {
     | '/api/public/migrate-users'
     | '/api/public/version'
     | '/deti/$tema/kviz'
+    | '/deti/$tema/pracovny-list'
     | '/admin'
     | '/deti/$tema'
     | '/admin/articles/$slug'
@@ -1689,6 +1711,7 @@ export interface FileRouteTypes {
     | '/cz/zrazky'
     | '/deti/kviz'
     | '/deti/pre-ucitelky'
+    | '/deti/trieda'
     | '/diskusia/$slug'
     | '/encyklopedia/$slug'
     | '/hu/blesky'
@@ -1733,6 +1756,7 @@ export interface FileRouteTypes {
     | '/api/public/migrate-users'
     | '/api/public/version'
     | '/deti/$tema/kviz'
+    | '/deti/$tema/pracovny-list'
     | '/_authenticated/admin/'
     | '/deti/$tema/'
     | '/_authenticated/admin/articles/$slug'
@@ -2302,6 +2326,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof DetiPreUcitelkyRouteImport
       parentRoute: typeof DetiRoute
     }
+    '/deti/trieda': {
+      id: '/deti/trieda'
+      path: '/trieda'
+      fullPath: '/deti/trieda'
+      preLoaderRoute: typeof DetiTriedaRouteImport
+      parentRoute: typeof DetiRoute
+    }
     '/diskusia/': {
       id: '/diskusia/'
       path: '/'
@@ -2594,6 +2625,13 @@ declare module '@tanstack/react-router' {
       path: '/$tema/kviz'
       fullPath: '/deti/$tema/kviz'
       preLoaderRoute: typeof DetiTemaKvizRouteImport
+      parentRoute: typeof DetiRoute
+    }
+    '/deti/$tema/pracovny-list': {
+      id: '/deti/$tema/pracovny-list'
+      path: '/$tema/pracovny-list'
+      fullPath: '/deti/$tema/pracovny-list'
+      preLoaderRoute: typeof DetiTemaPracovnyListRouteImport
       parentRoute: typeof DetiRoute
     }
     '/_authenticated/admin/articles/': {
@@ -2988,16 +3026,20 @@ const AktualityRouteWithChildren = AktualityRoute._addFileChildren(
 interface DetiRouteChildren {
   DetiKvizRoute: typeof DetiKvizRoute
   DetiPreUcitelkyRoute: typeof DetiPreUcitelkyRoute
+  DetiTriedaRoute: typeof DetiTriedaRoute
   DetiIndexRoute: typeof DetiIndexRoute
   DetiTemaKvizRoute: typeof DetiTemaKvizRoute
+  DetiTemaPracovnyListRoute: typeof DetiTemaPracovnyListRoute
   DetiTemaIndexRoute: typeof DetiTemaIndexRoute
 }
 
 const DetiRouteChildren: DetiRouteChildren = {
   DetiKvizRoute: DetiKvizRoute,
   DetiPreUcitelkyRoute: DetiPreUcitelkyRoute,
+  DetiTriedaRoute: DetiTriedaRoute,
   DetiIndexRoute: DetiIndexRoute,
   DetiTemaKvizRoute: DetiTemaKvizRoute,
+  DetiTemaPracovnyListRoute: DetiTemaPracovnyListRoute,
   DetiTemaIndexRoute: DetiTemaIndexRoute,
 }
 

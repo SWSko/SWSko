@@ -696,3 +696,60 @@ body.sws-map-full-open {
 .sws-popup-hidden {
   display: none !important;
 }
+
+/* ── Sekcia Pre deti: vždy svetlá, farebná a hravá ───────────────────── */
+.kids-theme {
+  color-scheme: light;
+  --background: oklch(0.975 0.02 230);
+  --foreground: oklch(0.25 0.04 260);
+  --card: oklch(1 0 0);
+  --card-foreground: oklch(0.25 0.04 260);
+  --popover: oklch(1 0 0);
+  --popover-foreground: oklch(0.25 0.04 260);
+  --primary: oklch(0.58 0.17 255);
+  --primary-foreground: oklch(0.99 0 0);
+  --secondary: oklch(0.94 0.03 230);
+  --secondary-foreground: oklch(0.28 0.04 260);
+  --muted: oklch(0.95 0.02 230);
+  --muted-foreground: oklch(0.46 0.04 255);
+  --accent: oklch(0.93 0.04 230);
+  --accent-foreground: oklch(0.28 0.04 260);
+  --destructive: oklch(0.58 0.21 25);
+  --success: oklch(0.6 0.16 150);
+  --warning: oklch(0.7 0.16 70);
+  --border: oklch(0.88 0.03 235);
+  --input: oklch(0.9 0.03 235);
+  --ring: oklch(0.58 0.17 255);
+  --radius: 1.1rem;
+  background:
+    radial-gradient(1200px 500px at 10% -10%, oklch(0.93 0.06 230 / 0.9), transparent 60%),
+    radial-gradient(900px 500px at 100% 0%, oklch(0.95 0.07 90 / 0.7), transparent 60%),
+    var(--background);
+  color: var(--foreground);
+}
+.kids-theme h1,
+.kids-theme h2,
+.kids-theme h3,
+.kids-theme .kids-font {
+  font-family: "Baloo 2", "Inter", "Inter Fallback", ui-sans-serif, system-ui, sans-serif;
+  letter-spacing: 0;
+}
+
+@keyframes kids-confetti {
+  0% { transform: translate(0, 0) rotate(0deg); opacity: 1; }
+  100% { transform: translate(var(--dx), var(--dy)) rotate(var(--rot)); opacity: 0; }
+}
+.kids-confetti {
+  position: absolute;
+  width: 10px;
+  height: 14px;
+  border-radius: 2px;
+  animation: kids-confetti 1100ms ease-out forwards;
+  pointer-events: none;
+}
+@media (prefers-reduced-motion: reduce) {
+  .kids-confetti { display: none; }
+}
+@media print {
+  .kids-theme { background: #fff; }
+}
