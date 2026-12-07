@@ -675,11 +675,6 @@ img.sws-cloud-layer {
   .sws-marquee-track { animation: none; }
 }
 
-/* Spodná lišta na mobile sa skryje, kým je otvorené dialógové okno (inak prekrýva jeho spodok). */
-body:has([role="dialog"][data-state="open"]) .sws-bottom-nav {
-  display: none;
-}
-
 /* Mapa na celú obrazovku (tlačidlo MapFullscreen). */
 .sws-map-full {
   position: fixed !important;
@@ -695,9 +690,6 @@ body:has([role="dialog"][data-state="open"]) .sws-bottom-nav {
 }
 body.sws-map-full-open {
   overflow: hidden;
-}
-body.sws-map-full-open .sws-bottom-nav {
-  display: none;
 }
 
 /* Na mobile sa detail značky zobrazí v spodnom paneli (MapInfo), popup ostáva skrytý. */

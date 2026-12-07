@@ -11,6 +11,11 @@ export type ChangelogEntry = {
 /** Novinky zobrazované v paneli aktualizácie (najnovšie hore). */
 export const CHANGELOG: ChangelogEntry[] = [
   {
+    version: "2026.12.07-4",
+    date: "7. 12. 2026",
+    items: ["Mobil: bez spodnej lišty a bez dlaždíc máp v menu – mapy sú vždy v lište hore."],
+  },
+  {
     version: "2026.12.07-3",
     date: "7. 12. 2026",
     items: ["Nové poradie máp v lište: Družica, Radar, Teplota, Zrážky, Vietor, Blesky, Hlásenia."],

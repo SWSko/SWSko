@@ -385,7 +385,7 @@ function SnowPage() {
       <button
         type="button"
         onClick={() => setFormOpen(true)}
-        className="fixed bottom-20 sm:bottom-6 left-1/2 z-40 -translate-x-1/2 inline-flex h-14 items-center gap-2 rounded-full bg-gradient-primary px-5 font-semibold text-primary-foreground shadow-glow sm:left-auto sm:right-6 sm:translate-x-0"
+        className="fixed bottom-6 left-1/2 z-40 -translate-x-1/2 inline-flex h-14 items-center gap-2 rounded-full bg-gradient-primary px-5 font-semibold text-primary-foreground shadow-glow sm:left-auto sm:right-6 sm:translate-x-0"
       >
         <Plus className="h-5 w-5" /> Nahlásiť sneh
       </button>

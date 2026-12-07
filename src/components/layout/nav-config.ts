@@ -170,16 +170,6 @@ const DESC: Record<
 export function navFor(country: CountryCode): NavEntry[] {
   const d = DESC[country];
   const p = (path: string) => countryPath(country, path);
-  const maps = mapLinksFor(country);
-  const mapDesc: Record<string, TranslationKey> = {
-    "map.radar": d.radar,
-    "map.precip": d.precip,
-    "map.lightning": d.lightning,
-    "map.wind": d.wind,
-    "map.reports": d.reports,
-    "map.temp": d.temps,
-    "map.satellite": "nav.satellite.desc",
-  };
 
   return [
     { kind: "link", to: "/", labelKey: "nav.home" },
@@ -204,16 +194,7 @@ export function navFor(country: CountryCode): NavEntry[] {
           : []),
       ],
     },
-    {
-      kind: "group",
-      id: "maps",
-      labelKey: "nav.maps",
-      items: maps.map((m) => ({
-        to: m.to,
-        labelKey: m.labelKey,
-        descKey: mapDesc[m.labelKey] ?? d.radar,
-      })),
-    },
+    // mapy sú stále v lište pod hlavičkou (MapBar), v menu ich neopakujeme
     {
       kind: "group",
       id: "enthusiasts",

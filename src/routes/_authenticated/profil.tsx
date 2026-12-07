@@ -567,7 +567,7 @@ function ProfilePage() {
             </form>
           </CardContent>
         </Card>
-        <div className="sticky bottom-20 z-30 mt-2 flex flex-wrap items-center gap-3 rounded-xl border border-border bg-background/95 p-3 shadow-lg backdrop-blur sm:bottom-4">
+        <div className="sticky bottom-4 z-30 mt-2 flex flex-wrap items-center gap-3 rounded-xl border border-border bg-background/95 p-3 shadow-lg backdrop-blur sm:bottom-4">
           <Button type="button" onClick={handleSubmit} disabled={saving}>
             {saving ? <Loader2Icon className="mr-2 h-4 w-4 animate-spin" /> : <SaveIcon className="mr-2 h-4 w-4" />}
             {t("profile.save")}

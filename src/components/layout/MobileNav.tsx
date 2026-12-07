@@ -1,7 +1,7 @@
 import { Link } from "@tanstack/react-router";
 import { ChevronDown } from "lucide-react";
 import { useState } from "react";
-import { navFor, mapLinksFor, isLinkActive } from "./nav-config";
+import { navFor, isLinkActive } from "./nav-config";
 import { countryFromPath } from "@/lib/countries";
 import { useHomeCountry } from "@/hooks/useHomeCountry";
 import CountrySwitcher from "./CountrySwitcher";
@@ -18,7 +18,6 @@ export default function MobileNav({
   const [homeCountry] = useHomeCountry();
   const country = pathname === "/" ? homeCountry : countryFromPath(pathname);
   const nav = navFor(country);
-  const mapLinks = mapLinksFor(country);
   const [openGroup, setOpenGroup] = useState<string | null>(() => {
     const found = nav.find(
       (e) => e.kind === "group" && e.items.some((i) => pathname.startsWith(i.to)),
@@ -33,28 +32,6 @@ export default function MobileNav({
           {t("common.country")}
         </span>
         <CountrySwitcher />
-      </div>
-
-      <div className="mb-1">
-        <p className="px-3 pb-1 text-[11px] font-semibold uppercase tracking-wider text-muted-foreground">
-          {t("common.maps")}
-        </p>
-        <div className="grid grid-cols-2 gap-1">
-          {mapLinks.map(({ to, labelKey, icon: Icon }) => (
-            <Link
-              key={to}
-              to={to}
-              onClick={onNavigate}
-              className="flex items-center gap-2 rounded-md border border-border/60 px-3 py-2 text-sm font-semibold text-muted-foreground hover:text-foreground"
-              activeProps={{
-                className: "border-primary bg-primary text-primary-foreground",
-              }}
-            >
-              <Icon className="h-4 w-4 shrink-0" />
-              {t(labelKey)}
-            </Link>
-          ))}
-        </div>
       </div>
 
       {nav.map((entry) =>

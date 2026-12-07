@@ -34,7 +34,7 @@ export function CookieBanner() {
   if (!visible) return null;
 
   return (
-    <div className="fixed bottom-20 sm:bottom-4 left-1/2 z-50 w-[calc(100%-2rem)] max-w-2xl -translate-x-1/2 flex items-center gap-3 rounded-xl border border-border bg-card/95 px-3 py-2 shadow-elegant backdrop-blur sm:block sm:p-4">
+    <div className="fixed bottom-4 left-1/2 z-50 w-[calc(100%-2rem)] max-w-2xl -translate-x-1/2 flex items-center gap-3 rounded-xl border border-border bg-card/95 px-3 py-2 shadow-elegant backdrop-blur sm:block sm:p-4">
       {/* Na mobile tenký pás: text vľavo, tlačidlá vpravo – menej zakrýva mapy. */}
       <p className="min-w-0 flex-1 text-xs leading-snug text-foreground sm:text-sm">
         Používame nevyhnutné cookies.<span className="hidden sm:inline"> Prečítajte si</span>{" "}

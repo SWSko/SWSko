@@ -18,7 +18,6 @@ import { supabase } from "@/integrations/supabase/client";
 import { UpdateChecker, WhatsNewDialog } from "@/components/UpdateChecker";
 import SiteHeader from "@/components/layout/SiteHeader";
 import SiteFooter from "@/components/layout/SiteFooter";
-import BottomNav from "@/components/layout/BottomNav";
 import { LanguageProvider } from "@/i18n";
 import { useDailyVisit } from "@/hooks/useDailyVisit";
 import PushPrompt from "@/components/PushPrompt";
@@ -224,7 +223,6 @@ function RootComponent() {
           <Outlet />
         </main>
         <SiteFooter />
-        <BottomNav />
       </div>
       <Toaster richColors position="top-right" />
       <UpdateChecker />
