@@ -12,6 +12,7 @@ import { getHuStations } from "@/lib/hu-stations.functions";
 import type { TranslationKey } from "@/i18n";
 import type { StationReading } from "@/lib/station-types";
 import { useT } from "@/i18n";
+import { fmtC } from "@/lib/format-num";
 
 const CountryTemperatureMap = lazyRetry(() => import("@/components/CountryTemperatureMap"));
 const CountryReportsMap = lazyRetry(() => import("@/components/CountryReportsMap"));
@@ -170,7 +171,7 @@ export default function CountryHome({ country }: { country: Country }) {
                   {t("home.highestTemp")}
                 </div>
                 <p className="mt-1 text-2xl font-extrabold text-orange-400 sm:text-3xl">
-                  {warmest ? `${warmest.temp.toFixed(1)}°C` : "—"}
+                  {warmest ? `${fmtC(warmest.temp)}` : "—"}
                 </p>
                 <p className="truncate text-sm text-muted-foreground">{warmest?.name ?? "—"}</p>
                 <p className="text-[10px] text-muted-foreground sm:text-[11px]">
@@ -186,7 +187,7 @@ export default function CountryHome({ country }: { country: Country }) {
                   {t("home.lowestTemp")}
                 </div>
                 <p className="mt-1 text-2xl font-extrabold text-sky-400 sm:text-3xl">
-                  {coldest ? `${coldest.temp.toFixed(1)}°C` : "—"}
+                  {coldest ? `${fmtC(coldest.temp)}` : "—"}
                 </p>
                 <p className="truncate text-sm text-muted-foreground">{coldest?.name ?? "—"}</p>
                 <p className="text-[10px] text-muted-foreground sm:text-[11px]">
@@ -234,7 +235,7 @@ export default function CountryHome({ country }: { country: Country }) {
               icon={ArrowUp}
               color="text-orange-400"
               label={t("home.highestTemp")}
-              value={warmest ? `${warmest.temp.toFixed(1)} °C` : "—"}
+              value={warmest ? `${fmtC(warmest.temp)}` : "—"}
               place={warmest?.name}
               time={warmest ? hhmm(warmest.obsTime) : null}
             />
@@ -242,7 +243,7 @@ export default function CountryHome({ country }: { country: Country }) {
               icon={ArrowDown}
               color="text-sky-400"
               label={t("home.lowestTemp")}
-              value={coldest ? `${coldest.temp.toFixed(1)} °C` : "—"}
+              value={coldest ? `${fmtC(coldest.temp)}` : "—"}
               place={coldest?.name}
               time={coldest ? hhmm(coldest.obsTime) : null}
             />

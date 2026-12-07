@@ -14,6 +14,7 @@ import TempTrend from "@/components/TempTrend";
 import { useStationTrends } from "@/hooks/useStationTrends";
 import type { StationReading } from "@/lib/station-types";
 import { useT } from "@/i18n";
+import { fmtC } from "@/lib/format-num";
 
 const StationHistoryChart = lazyRetry(() => import("@/components/StationHistoryChart"));
 
@@ -47,7 +48,7 @@ export default function StationDetailDialog({
   const r = reading;
   const trend = trends[r.id];
 
-  const metrics: Array<[string, string]> = [[t("map.station.temp"), `${r.temp.toFixed(1)} °C`]];
+  const metrics: Array<[string, string]> = [[t("map.station.temp"), `${fmtC(r.temp)}`]];
   if (r.humidity != null) metrics.push([t("map.station.humidity"), `${r.humidity.toFixed(0)} %`]);
   if (r.wind != null)
     metrics.push([

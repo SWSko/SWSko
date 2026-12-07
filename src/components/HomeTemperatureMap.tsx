@@ -8,6 +8,7 @@ import { lazyRetry } from "@/lib/lazy-retry";
 import { getSkObservations } from "@/lib/observations.functions";
 import { isExcludedFromTemp } from "@/lib/shmu-stations";
 import { useT } from "@/i18n";
+import { fmtC } from "@/lib/format-num";
 
 const TemperatureMap = lazyRetry(() => import("@/components/TemperatureMap"));
 
@@ -88,7 +89,7 @@ export default function HomeTemperatureMap() {
                 <ArrowUp className="h-3.5 w-3.5 text-orange-400 sm:h-4 sm:w-4" />
                 {t("home.highestTemp")}
               </div>
-              <p className="mt-1 text-2xl font-extrabold text-orange-400 sm:text-3xl">{max.temp.toFixed(1)}°C</p>
+              <p className="mt-1 text-2xl font-extrabold text-orange-400 sm:text-3xl">{fmtC(max.temp)}</p>
               <p className="truncate text-sm text-muted-foreground">{max.name}</p>
               <p className="text-[10px] text-muted-foreground sm:text-[11px]">{t("home.measuredAt", { time: hhmm(max.obsTime) })}</p>
             </div>
@@ -100,7 +101,7 @@ export default function HomeTemperatureMap() {
                 <ArrowDown className="h-3.5 w-3.5 text-sky-400 sm:h-4 sm:w-4" />
                 {t("home.lowestTemp")}
               </div>
-              <p className="mt-1 text-2xl font-extrabold text-sky-400 sm:text-3xl">{min.temp.toFixed(1)}°C</p>
+              <p className="mt-1 text-2xl font-extrabold text-sky-400 sm:text-3xl">{fmtC(min.temp)}</p>
               <p className="truncate text-sm text-muted-foreground">{min.name}</p>
               <p className="text-[10px] text-muted-foreground sm:text-[11px]">{t("home.measuredAt", { time: hhmm(min.obsTime) })}</p>
             </div>

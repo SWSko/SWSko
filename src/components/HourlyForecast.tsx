@@ -19,6 +19,7 @@ import { findDistrict } from "@/lib/district-lookup";
 import type { CountryCode } from "@/lib/countries";
 import { fetchHourlyForecast } from "@/lib/hourly-forecast.data";
 import type { HourlyForecast as HourlyForecastData } from "@/lib/hourly-forecast.types";
+import { fmtC } from "@/lib/format-num";
 
 function hourLabel(iso: string): string {
   return new Intl.DateTimeFormat("sk-SK", {
@@ -170,7 +171,7 @@ export default function HourlyForecast({
                     if (name === "Zrážky") return [`${n.toFixed(1)} mm`, name];
                     if (name === "Pravdepodobnosť") return [`${n.toFixed(0)} %`, name];
                     if (name === "Nárazy") return [`${n.toFixed(0)} km/h`, name];
-                    return [`${n.toFixed(1)} °C`, name];
+                    return [`${fmtC(n)}`, name];
                   }}
                 />
                 <Bar

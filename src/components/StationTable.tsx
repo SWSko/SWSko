@@ -10,6 +10,7 @@ import StationDetailDialog from "@/components/StationDetailDialog";
 import type { StationReading } from "@/lib/station-types";
 import { DataError, EmptyState, SkeletonList } from "@/components/DataState";
 import { useT } from "@/i18n";
+import { fmtC } from "@/lib/format-num";
 
 function norm(s: string): string {
   return s
@@ -135,7 +136,7 @@ export default function StationTable() {
                 >
                   <span className="flex-1 truncate text-sm">{r.name}</span>
                   <span className={`text-sm font-semibold ${tempClass(r.temp)}`}>
-                    {r.temp.toFixed(1)}°C
+                    {fmtC(r.temp)}
                   </span>
                 </button>
               </li>

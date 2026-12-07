@@ -1,86 +1,25 @@
 import { Link } from "@tanstack/react-router";
 import { CookieBanner } from "@/components/CookieBanner";
-import { MAP_LINKS } from "./nav-config";
+import { Facebook, Instagram } from "lucide-react";
 import { useT } from "@/i18n";
+
+const SOCIAL = [
+  { href: "https://www.facebook.com/severeweatherslovakia", label: "Facebook", Icon: Facebook },
+  { href: "https://www.instagram.com/severe_weather_slovakia/", label: "Instagram", Icon: Instagram },
+];
 
 export default function SiteFooter() {
   const t = useT();
 
   return (
     <footer className="mt-12 border-t border-border/60 bg-card/40">
-      <div className="mx-auto grid w-full max-w-7xl gap-8 px-4 py-10 sm:px-6 md:grid-cols-5">
+      <div className="mx-auto grid w-full max-w-7xl gap-8 px-4 py-10 sm:px-6 sm:grid-cols-3">
         <div>
           <div className="flex items-center gap-2">
             <img src="/icons/logo-header.webp" width={48} height={48} alt="Severe Weather Slovakia" className="h-8 w-auto" />
             <span className="text-sm font-bold">Severe Weather Slovakia</span>
           </div>
           <p className="mt-3 text-xs text-muted-foreground">{t("footer.tagline")}</p>
-        </div>
-        <div>
-          <h4 className="mb-3 text-xs font-semibold uppercase tracking-wider text-foreground">
-            {t("common.maps")}
-          </h4>
-          <ul className="space-y-1.5 text-xs text-muted-foreground">
-            {MAP_LINKS.map((m) => (
-              <li key={m.to}>
-                <Link to={m.to} className="hover:text-foreground">
-                  {t(m.labelKey)}
-                </Link>
-              </li>
-            ))}
-          </ul>
-        </div>
-        <div>
-          <h4 className="mb-3 text-xs font-semibold uppercase tracking-wider text-foreground">
-            {t("common.sections")}
-          </h4>
-          <ul className="space-y-1.5 text-xs text-muted-foreground">
-            <li>
-              <Link to="/pocasie" className="hover:text-foreground">
-                {t("nav.temps")}
-              </Link>
-            </li>
-            <li>
-              <Link to="/snehova-pokryvka" className="hover:text-foreground">
-                {t("nav.snow")}
-              </Link>
-            </li>
-            <li>
-              <Link to="/predpovede" className="hover:text-foreground">
-                {t("nav.forecasts")}
-              </Link>
-            </li>
-            <li>
-              <Link to="/obloha" className="hover:text-foreground">
-                {t("nav.astronomy")}
-              </Link>
-            </li>
-            <li>
-              <Link to="/aktuality" className="hover:text-foreground">
-                {t("nav.news")}
-              </Link>
-            </li>
-            <li>
-              <Link to="/encyklopedia" className="hover:text-foreground">
-                {t("nav.encyclopedia")}
-              </Link>
-            </li>
-            <li>
-              <Link to="/diskusia" className="hover:text-foreground">
-                {t("nav.forum")}
-              </Link>
-            </li>
-            <li>
-              <Link to="/navod" className="hover:text-foreground">
-                {t("footer.guideFull")}
-              </Link>
-            </li>
-            <li>
-              <Link to="/deti" className="hover:text-foreground">
-                {t("footer.kidsFull")}
-              </Link>
-            </li>
-          </ul>
         </div>
         <div>
           <h4 className="mb-3 text-xs font-semibold uppercase tracking-wider text-foreground">
@@ -102,11 +41,6 @@ export default function SiteFooter() {
                 {t("footer.cookies")}
               </Link>
             </li>
-            <li>
-              <Link to="/kontakt" className="hover:text-foreground">
-                {t("common.contact")}
-              </Link>
-            </li>
           </ul>
         </div>
         <div>
@@ -114,9 +48,32 @@ export default function SiteFooter() {
             {t("common.contact")}
           </h4>
           <ul className="space-y-1.5 text-xs text-muted-foreground">
-            <li>info@swsko.sk</li>
-            <li>{t("footer.country")}</li>
+            <li>
+              <a href="mailto:info@swsko.sk" className="hover:text-foreground">
+                info@swsko.sk
+              </a>
+            </li>
+            <li>
+              <Link to="/kontakt" className="hover:text-foreground">
+                {t("common.contact")}
+              </Link>
+            </li>
           </ul>
+          <div className="mt-3 flex gap-2">
+            {SOCIAL.map(({ href, label, Icon }) => (
+              <a
+                key={href}
+                href={href}
+                target="_blank"
+                rel="noopener noreferrer"
+                aria-label={label}
+                title={label}
+                className="inline-flex h-8 w-8 items-center justify-center rounded-lg border border-border/70 text-muted-foreground transition-colors hover:bg-accent/40 hover:text-foreground"
+              >
+                <Icon className="h-4 w-4" />
+              </a>
+            ))}
+          </div>
         </div>
       </div>
       <div className="border-t border-border/60">

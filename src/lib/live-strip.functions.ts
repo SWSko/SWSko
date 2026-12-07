@@ -89,7 +89,9 @@ async function buildSk(items: LiveStripItem[]): Promise<void> {
     items.push({ kind: "gust", name: gust.name, value: `${fmtNum(gust.gust * 3.6)} km/h` });
   }
 
-  const ranked = readings.filter((r) => (r.alt ?? 0) < 1500);
+  // rovnaký výber ako mapa teplôt na úvode – bez vysokohorských staníc
+  const { isExcludedFromTemp } = await import("@/lib/shmu-stations");
+  const ranked = readings.filter((r) => (r.alt ?? 0) < 1500 && !isExcludedFromTemp(r.name));
   const warmest = ranked.reduce<(typeof ranked)[number] | null>(
     (acc, r) => (!acc || r.temp > acc.temp ? r : acc),
     null,

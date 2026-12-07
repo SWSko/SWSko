@@ -1,6 +1,7 @@
 import { useQuery } from "@tanstack/react-query";
 import { getStationRecords } from "@/lib/station-records.functions";
 import { useT } from "@/i18n";
+import { fmtC } from "@/lib/format-num";
 
 function dt(iso: string | null): string {
   if (!iso) return "";
@@ -56,9 +57,9 @@ export default function StationRecords({ stationId }: { stationId: string }) {
 
   const rows: Array<[string, string, string]> = [];
   if (data.maxTemp != null)
-    rows.push([t("map.station.recordMaxTemp"), `${data.maxTemp.toFixed(1)} °C`, dt(data.maxTempAt)]);
+    rows.push([t("map.station.recordMaxTemp"), `${fmtC(data.maxTemp)}`, dt(data.maxTempAt)]);
   if (data.minTemp != null)
-    rows.push([t("map.station.recordMinTemp"), `${data.minTemp.toFixed(1)} °C`, dt(data.minTempAt)]);
+    rows.push([t("map.station.recordMinTemp"), `${fmtC(data.minTemp)}`, dt(data.minTempAt)]);
   if (data.maxGust != null)
     rows.push([
       t("map.station.recordMaxGust"),

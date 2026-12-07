@@ -13,6 +13,7 @@ import {
 import { getStationDailyLog } from "@/lib/station-history.functions";
 import type { StationReading } from "@/lib/station-types";
 import { useT } from "@/i18n";
+import { fmtC } from "@/lib/format-num";
 
 const StationHistoryChart = lazyRetry(() => import("@/components/StationHistoryChart"));
 
@@ -54,7 +55,7 @@ export default function CountryStationDialog({
 
   if (!s) return null;
 
-  const metrics: Array<[string, string]> = [[t("map.station.temp"), `${s.temp.toFixed(1)} °C`]];
+  const metrics: Array<[string, string]> = [[t("map.station.temp"), `${fmtC(s.temp)}`]];
   if (s.humidity != null) metrics.push([t("map.station.humidity"), `${s.humidity.toFixed(0)} %`]);
   if (s.wind != null)
     metrics.push([
@@ -136,10 +137,10 @@ export default function CountryStationDialog({
                         {dayLabel(r.day)}
                       </th>
                       <td className="px-3 py-1.5">
-                        {r.minTemp != null ? `${r.minTemp.toFixed(1)} °C` : "–"}
+                        {r.minTemp != null ? `${fmtC(r.minTemp)}` : "–"}
                       </td>
                       <td className="px-3 py-1.5">
-                        {r.maxTemp != null ? `${r.maxTemp.toFixed(1)} °C` : "–"}
+                        {r.maxTemp != null ? `${fmtC(r.maxTemp)}` : "–"}
                       </td>
                       <td className="px-3 py-1.5">
                         {r.maxGust != null ? `${Math.round(r.maxGust * 3.6)} km/h` : "–"}

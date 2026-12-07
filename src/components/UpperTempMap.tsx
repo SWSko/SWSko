@@ -10,6 +10,7 @@ import {
   LEVEL_RANGE, TEMP_STEP, UPPER_LEVELS, UPPER_MODELS, UPPER_MODEL_LABEL, sampleGrid, tempBand, tempColor,
   type UpperLevel, type UpperModel, type UpperTempData,
 } from "@/lib/upper-temp";
+import { fmtC } from "@/lib/format-num";
 
 const fmtTime = (iso: string) =>
   new Date(iso).toLocaleString("sk-SK", { weekday: "short", day: "numeric", month: "numeric", hour: "2-digit", minute: "2-digit" });
@@ -282,7 +283,7 @@ export default function UpperTempMap() {
               <div className="text-xs">
                 <b>{level} hPa · {fmtTime(d.times[f])}</b>
                 {probeVals.map(({ m, v }) => (
-                  <div key={m}>{UPPER_MODEL_LABEL[m]}: {v == null ? "—" : `${v.toFixed(1)} °C`}</div>
+                  <div key={m}>{UPPER_MODEL_LABEL[m]}: {v == null ? "—" : `${fmtC(v)}`}</div>
                 ))}
               </div>
             </Popup>

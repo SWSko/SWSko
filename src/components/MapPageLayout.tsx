@@ -17,22 +17,33 @@ type MapPageLayoutProps = {
   title: string;
   description: ReactNode;
   icon: LucideIcon;
-  tone?: "radar" | "wind" | "precip";
+  tone?: "radar" | "wind" | "precip" | "lightning";
+  /** tlačidlá vpravo v hlavičke (napr. Obnoviť) */
+  actions?: ReactNode;
   controls?: ReactNode;
   details?: ReactNode;
   children: ReactNode;
+  /** obsah pod mapou pred poznámkami (zoznamy, tabuľky) */
+  after?: ReactNode;
+  /** širší obsah (napr. družica) */
+  wide?: boolean;
+  /** vlastný názov pre zdieľanie */
+  shareTitle?: string;
+  /** mapa sa už sama vykresľuje len na klientovi */
+  raw?: boolean;
 };
 
-export default function MapPageLayout({ title, description, icon: Icon, tone = "wind", controls, details, children }: MapPageLayoutProps) {
+export default function MapPageLayout({ title, description, icon: Icon, tone = "wind", actions, controls, details, children, after, wide, shareTitle, raw }: MapPageLayoutProps) {
   const location = useLocation();
   return (
-    <div className="mx-auto w-full min-w-0 max-w-5xl px-4 py-10 sm:px-6 sm:py-14">
+    <div className={cn("mx-auto w-full min-w-0 px-4 py-10 sm:px-6 sm:py-14", wide ? "max-w-6xl" : "max-w-5xl")}>
       <MapTabs />
       <header className="mb-6 flex items-start gap-3">
         <span className={cn("flex h-10 w-10 shrink-0 items-center justify-center rounded-xl", {
           "bg-gradient-primary text-primary-foreground shadow-glow": tone === "radar",
           "bg-primary/15 text-primary": tone === "wind",
           "bg-map-precip/15 text-map-precip": tone === "precip",
+          "bg-yellow-400/15 text-yellow-400": tone === "lightning",
         })}>
           <Icon className="h-5 w-5" />
         </span>
@@ -40,13 +51,19 @@ export default function MapPageLayout({ title, description, icon: Icon, tone = "
           <h1 className="break-words text-2xl font-semibold sm:text-3xl">{title}</h1>
           <p className="text-sm text-muted-foreground">{description}</p>
         </div>
+        {actions ? <div className="ml-auto flex shrink-0 flex-col items-end gap-1">{actions}</div> : null}
       </header>
       {controls ? <div className="mb-4 flex min-w-0 flex-wrap items-center gap-2">{controls}</div> : null}
-      <ClientOnly fallback={<MapLoadingFallback />}>
-        <Suspense fallback={<MapLoadingFallback />}>{children}</Suspense>
-      </ClientOnly>
-      <div className="mt-4 space-y-2 text-xs text-muted-foreground">{details}</div>
-      <ShareButtons url={`https://swsko.sk${location.pathname}`} title={`${title} — Severe Weather Slovakia`} variant="compact" className="mt-4 justify-start" />
+      {raw ? (
+        children
+      ) : (
+        <ClientOnly fallback={<MapLoadingFallback />}>
+          <Suspense fallback={<MapLoadingFallback />}>{children}</Suspense>
+        </ClientOnly>
+      )}
+      {after}
+      {details ? <div className="mt-4 space-y-2 text-xs text-muted-foreground">{details}</div> : null}
+      <ShareButtons url={`https://swsko.sk${location.pathname}`} title={`${shareTitle ?? title} — Severe Weather Slovakia`} variant="compact" className="mt-4 justify-start" />
     </div>
   );
 }

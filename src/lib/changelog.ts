@@ -11,6 +11,17 @@ export type ChangelogEntry = {
 /** Novinky zobrazované v paneli aktualizácie (najnovšie hore). */
 export const CHANGELOG: ChangelogEntry[] = [
   {
+    version: "2026.12.07-6",
+    date: "7. 12. 2026",
+    items: [
+      "Úvod: „Tu a teraz“ a „Moje počasie“ sú spojené do jednej karty „Počasie pri tebe“.",
+      "Teploty všade v rovnakom tvare (napr. 12,4 °C); horské stanice sa už nezobrazujú v lište najteplejších/najchladnejších.",
+      "Prehľadnejšie menu: Počasie (vrátane výškových máp a radaru Európa), Komunita a Viac.",
+      "Mapové stránky (Družica, Blesky, Hlásenia) majú rovnaké rozloženie ako Radar, Zrážky a Vietor.",
+      "Jednoduchšia pätička: len Právne, Kontakt a sociálne siete.",
+    ],
+  },
+  {
     version: "2026.12.07-5",
     date: "7. 12. 2026",
     items: ["Mobil: prepínač tmavý/svetlý režim a obnovenie stránky sú opäť priamo v hlavičke."],

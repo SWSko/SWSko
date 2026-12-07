@@ -2,6 +2,7 @@ import { useQuery } from "@tanstack/react-query";
 import { useServerFn } from "@tanstack/react-start";
 import { Loader2, ThermometerSnowflake, ThermometerSun } from "lucide-react";
 import { listDailyExtremesHistory } from "@/lib/observations.functions";
+import { fmtC } from "@/lib/format-num";
 
 function dayLabel(iso: string): string {
   return new Intl.DateTimeFormat("sk-SK", {
@@ -66,7 +67,7 @@ export default function TempHistoryTable() {
                   <span className="flex flex-wrap items-center gap-x-2 gap-y-0.5">
                     <ThermometerSun className="h-4 w-4 shrink-0 text-orange-400" />
                     <span className="font-semibold text-orange-400">
-                      {row.max_temp.toFixed(1)} °C
+                      {fmtC(row.max_temp)}
                     </span>
                     <span className="text-muted-foreground">
                       {row.max_name} · {timeLabel(row.max_time)}
@@ -81,7 +82,7 @@ export default function TempHistoryTable() {
                   <span className="flex flex-wrap items-center gap-x-2 gap-y-0.5">
                     <ThermometerSnowflake className="h-4 w-4 shrink-0 text-sky-400" />
                     <span className="font-semibold text-sky-400">
-                      {row.min_temp.toFixed(1)} °C
+                      {fmtC(row.min_temp)}
                     </span>
                     <span className="text-muted-foreground">
                       {row.min_name} · {timeLabel(row.min_time)}

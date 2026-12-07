@@ -1,5 +1,5 @@
 import { dirLabel } from "@/lib/wind-dir";
-import { useCallback, useState } from "react";
+import { useCallback, useState, type ReactNode } from "react";
 import { useServerFn } from "@tanstack/react-start";
 import { Crosshair, Loader2, MapPin, RefreshCw, Thermometer, Wind } from "lucide-react";
 import { getHereNow, type HereNow as HereNowData } from "@/lib/here-now.functions";
@@ -7,6 +7,7 @@ import { toKmh } from "@/lib/wind-constants";
 import { styleForJav } from "@/lib/jav-style";
 import { useT, useLanguage, HTML_LANG, type Lang } from "@/i18n";
 import { javLabel } from "@/lib/jav-i18n";
+import { fmtC } from "@/lib/format-num";
 
 type State =
   | { kind: "idle" }
@@ -23,7 +24,8 @@ function timeLocalized(iso: string, lang: Lang): string {
 }
 
 /** „Tu a teraz“ — situácia okolo používateľa podľa GPS (poloha sa neukladá). */
-export default function HereNow() {
+/** Karta „Počasie pri tebe“: podľa polohy (tlačidlo) a pre domovský okres (`extra`). */
+export default function HereNow({ extra }: { extra?: ReactNode } = {}) {
   const t = useT();
   const fetchHereNow = useServerFn(getHereNow);
   const [state, setState] = useState<State>({ kind: "idle" });
@@ -66,7 +68,7 @@ export default function HereNow() {
         <div className="flex flex-wrap items-center justify-between gap-3">
           <div className="min-w-0">
             <h2 className="text-sm font-semibold uppercase tracking-wider text-muted-foreground">
-              {t("home.hereNow.title")}
+              {t("home.nearYou.title")}
             </h2>
             <p className="mt-1 text-xs text-muted-foreground">
               {t("home.hereNow.desc")}
@@ -88,6 +90,8 @@ export default function HereNow() {
             {state.kind === "ready" ? t("home.hereNow.refresh") : t("home.hereNow.title")}
           </button>
         </div>
+
+        {extra ? <div className="mt-3 empty:hidden">{extra}</div> : null}
 
         {state.kind === "error" && (
           <p className="mt-3 rounded-lg border border-border bg-background/60 px-3 py-2 text-sm text-muted-foreground">
@@ -121,7 +125,7 @@ function Result({ data }: { data: HereNowData }) {
           </div>
           {data.temp ? (
             <p className="mt-1 text-sm">
-              <span className="text-2xl font-bold">{data.temp.value.toFixed(1)} °C</span>
+              <span className="text-2xl font-bold">{fmtC(data.temp.value)}</span>
               <span className="ml-2 text-muted-foreground">
                 {data.temp.station} · {data.temp.km} km · {timeLocalized(data.temp.obsTime, lang)}
               </span>

@@ -26,6 +26,7 @@ import {
   type StationDayExtreme,
 } from "@/lib/observations.functions";
 import { useT } from "@/i18n";
+import { fmt1, fmtC } from "@/lib/format-num";
 
 /** Farba podľa teploty — zhodná so škálou v exportovaných obrázkoch. */
 function tempColor(t: number): string {
@@ -306,12 +307,12 @@ export default function StationDayExtremesMap() {
                   }}
                 >
                   <Tooltip direction="center" offset={[0, 0]} permanent className="sws-temp-label">
-                    <span style={{ color: tempColor(temp), fontWeight: 800 }}>{temp.toFixed(1)}°</span>
+                    <span style={{ color: tempColor(temp), fontWeight: 800 }}>{fmt1(temp)}°</span>
                   </Tooltip>
                   <Popup>
                     <strong>{s.name}</strong>
                     <br />
-                    {mode === "max" ? t("map.stationExtremes.dailyMax") : t("map.stationExtremes.dailyMin")}: {temp.toFixed(1)} °C ·{" "}
+                    {mode === "max" ? t("map.stationExtremes.dailyMax") : t("map.stationExtremes.dailyMin")}: {fmtC(temp)} ·{" "}
                     {timeLabel(time)}
                   </Popup>
                 </CircleMarker>
@@ -351,7 +352,7 @@ export default function StationDayExtremesMap() {
                     {s.maxTemp != null ? (
                       <>
                         <span className="font-semibold" style={{ color: tempColor(s.maxTemp) }}>
-                          {s.maxTemp.toFixed(1)} °C
+                          {fmtC(s.maxTemp)}
                         </span>{" "}
                         <span className="text-muted-foreground">{timeLabel(s.maxTime)}</span>
                       </>
@@ -363,7 +364,7 @@ export default function StationDayExtremesMap() {
                     {s.minTemp != null ? (
                       <>
                         <span className="font-semibold" style={{ color: tempColor(s.minTemp) }}>
-                          {s.minTemp.toFixed(1)} °C
+                          {fmtC(s.minTemp)}
                         </span>{" "}
                         <span className="text-muted-foreground">{timeLabel(s.minTime)}</span>
                       </>

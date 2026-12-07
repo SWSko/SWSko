@@ -6,6 +6,7 @@ import TempTrend from "@/components/TempTrend";
 import { useStationTrends } from "@/hooks/useStationTrends";
 import type { StationReading } from "@/lib/observations.functions";
 import { useT } from "@/i18n";
+import { fmtC } from "@/lib/format-num";
 
 const StationHistoryChart = lazyRetry(() => import("@/components/StationHistoryChart"));
 
@@ -57,7 +58,7 @@ export default function StationDetailCard({
           <TempTrend delta={trend} compact className="mt-0.5" />
         </div>
         <div className="flex items-center gap-2">
-          <span className="text-lg font-bold text-foreground">{r.temp.toFixed(1)}°C</span>
+          <span className="text-lg font-bold text-foreground">{fmtC(r.temp)}</span>
           <button
             type="button"
             onClick={onToggle}

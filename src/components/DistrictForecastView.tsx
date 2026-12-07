@@ -11,6 +11,7 @@ import type { DistrictForecast, ModelDay } from "@/lib/district-forecast.types";
 import ShareButtons from "@/components/ShareButtons";
 import { Button } from "@/components/ui/button";
 import { lazyRetry } from "@/lib/lazy-retry";
+import { fmtC } from "@/lib/format-num";
 
 const HourlyForecast = lazyRetry(() => import("@/components/HourlyForecast"));
 const RainNowcast = lazyRetry(() => import("@/components/RainNowcast"));
@@ -240,13 +241,13 @@ export default function DistrictForecastView({
                     <div className="mt-3">
                       <span
                         className={`inline-flex items-center gap-1.5 rounded-full border px-2.5 py-1 text-[11px] font-semibold ${AGREEMENT_STYLE[s.agree.level].className}`}
-                        title={`Rozptyl max. teploty ${s.agree.spread.toFixed(1)} °C · ${s.agree.wet} zo ${s.agree.total} modelov hlási zrážky · ${s.agree.stormy} zo ${s.agree.total} búrky`}
+                        title={`Rozptyl max. teploty ${fmtC(s.agree.spread)} · ${s.agree.wet} zo ${s.agree.total} modelov hlási zrážky · ${s.agree.stormy} zo ${s.agree.total} búrky`}
                       >
                         <Gauge className="h-3.5 w-3.5" />
                         {AGREEMENT_STYLE[s.agree.level].text} · {Math.round(s.agree.score * 100)} %
                       </span>
                       <p className="mt-1 text-[11px] text-muted-foreground">
-                        rozptyl {s.agree.spread.toFixed(1)} °C · zrážky {s.agree.wet}/
+                        rozptyl {fmtC(s.agree.spread)} · zrážky {s.agree.wet}/
                         {s.agree.total} modelov · búrky {s.agree.stormy}/{s.agree.total}
                       </p>
                     </div>

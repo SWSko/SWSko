@@ -12,6 +12,7 @@ import type { FeatureCollection } from "geojson";
 import type { StationReading } from "@/lib/station-types";
 import { Loader2 } from "lucide-react";
 import { useT } from "@/i18n";
+import { fmt1, fmtC } from "@/lib/format-num";
 
 /** Farba podľa teploty — rovnaká škála ako na slovenskej mape. */
 function tempColor(t: number): string {
@@ -152,7 +153,7 @@ export default function CountryTemperatureMap({ readings, geoUrl, center, onSele
               position={[r.lat as number, r.lon as number]}
               icon={L.divIcon({
                 className: "sws-temp-label",
-                html: `<span style="color:${tempColor(r.temp)};font-weight:800">${r.temp.toFixed(1)}°</span>`,
+                html: `<span style="color:${tempColor(r.temp)};font-weight:800">${fmt1(r.temp)}°</span>`,
                 iconSize: [44, 20],
                 iconAnchor: [22, 10],
               })}
@@ -164,7 +165,7 @@ export default function CountryTemperatureMap({ readings, geoUrl, center, onSele
                     className="text-lg font-extrabold"
                     style={{ color: tempColor(r.temp) }}
                   >
-                    {r.temp.toFixed(1)}°C
+                    {fmtC(r.temp)}
                   </span>
                   {onSelect ? (
                     <button

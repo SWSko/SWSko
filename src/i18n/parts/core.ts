@@ -57,6 +57,9 @@ export const sk = {
   "nav.community": "Komunita",
   "nav.astronomy": "Astronómia",
   "nav.news": "Aktuality",
+  "nav.news.desc": "Novinky a články zo sveta počasia",
+  "nav.astronomy.desc": "Obloha, Mesiac a polárna žiara",
+  "nav.more": "Viac",
 
   "nav.temps": "Merania staníc",
   "nav.bottom.report": "Nahlásiť",

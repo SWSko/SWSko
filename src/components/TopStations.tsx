@@ -6,13 +6,14 @@ import { getSkObservations } from "@/lib/observations.functions";
 import type { StationReading } from "@/lib/station-types";
 import { isExcludedFromTemp } from "@/lib/shmu-stations";
 import { useT } from "@/i18n";
+import { fmtC } from "@/lib/format-num";
 
 function Row({ r, rank }: { r: StationReading; rank: number }) {
   return (
     <li className="flex items-center gap-2 py-1.5 text-sm">
       <span className="w-5 shrink-0 text-right text-xs text-muted-foreground">{rank}.</span>
       <span className="min-w-0 flex-1 truncate">{r.name}</span>
-      <span className="shrink-0 font-semibold tabular-nums">{r.temp.toFixed(1)} °C</span>
+      <span className="shrink-0 font-semibold tabular-nums">{fmtC(r.temp)}</span>
     </li>
   );
 }

@@ -15,6 +15,7 @@ import { styleForJav } from "@/lib/jav-style";
 import { useT } from "@/i18n";
 import { Button } from "@/components/ui/button";
 import { Dialog, DialogTrigger, DialogContent, DialogTitle, DialogDescription } from "@/components/ui/dialog";
+import { fmtC } from "@/lib/format-num";
 
 
 type Severity = "calm" | "watch" | "danger";
@@ -32,7 +33,8 @@ function distanceKm(aLat: number, aLon: number, bLat: number, bLon: number): num
 }
 
 /** Osobný prehľad situácie v domovskom okrese prihláseného používateľa. */
-export default function HomeMyWeather() {
+/** Počasie v domovskom okrese. `embedded` = bez vlastného okraja (vnútri karty „Počasie pri tebe“). */
+export default function HomeMyWeather({ embedded = false }: { embedded?: boolean } = {}) {
   const t = useT();
   const { isAuthed } = useCurrentUser();
   const fetchProfile = useServerFn(getProfile);
@@ -83,7 +85,7 @@ export default function HomeMyWeather() {
 
   if (!okres) {
     return (
-      <section className="mx-auto w-full max-w-7xl px-4 pt-6 sm:px-6">
+      <section className={embedded ? "" : "mx-auto w-full max-w-7xl px-4 pt-6 sm:px-6"}>
         <div className="flex flex-wrap items-center gap-2 rounded-lg border border-border bg-card/40 px-4 py-3 text-sm text-muted-foreground">
           <MapPin className="h-4 w-4 text-primary" />
           {t("home.myWeather.setDistrict")}
@@ -97,7 +99,7 @@ export default function HomeMyWeather() {
 
   if (isLoading || !data) {
     return (
-      <section className="mx-auto w-full max-w-7xl px-4 pt-6 sm:px-6">
+      <section className={embedded ? "" : "mx-auto w-full max-w-7xl px-4 pt-6 sm:px-6"}>
         <div className="h-28 animate-pulse rounded-xl border border-border bg-card/40" />
       </section>
     );
@@ -121,7 +123,7 @@ export default function HomeMyWeather() {
   const sevBar = SEVERITY_BAR[severity];
 
   return (
-    <section className="mx-auto w-full max-w-7xl px-4 pt-6 sm:px-6">
+    <section className={embedded ? "" : "mx-auto w-full max-w-7xl px-4 pt-6 sm:px-6"}>
       <div className="flex flex-col gap-1">
         <Dialog>
           <DialogTrigger asChild>
@@ -182,7 +184,7 @@ export default function HomeMyWeather() {
                 <Tile
                   icon={<Thermometer className="h-4 w-4" />}
                   label={t("home.myWeather.temperature")}
-                  value={`${nearest.temp.toFixed(1)} °C`}
+                  value={`${fmtC(nearest.temp)}`}
                   hint={nearest.name}
                   to="/pocasie"
                   extra={<TempTrend delta={trends[nearest.id]} compact />}

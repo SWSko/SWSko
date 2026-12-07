@@ -25,11 +25,9 @@ import {
   DialogDescription,
 } from "@/components/ui/dialog";
 import { usePageView } from "@/components/ViewCounter";
-import MapTabs from "@/components/MapTabs";
+import MapPageLayout from "@/components/MapPageLayout";
 import ReportForm from "@/components/ReportForm";
 import MapTimeline from "@/components/MapTimeline";
-import ShareButtons from "@/components/ShareButtons";
-import { useLocation } from "@tanstack/react-router";
 import ReportsLoadNotice from "@/components/ReportsLoadNotice";
 
 const ReportsMap = lazyRetry(() => import("@/components/ReportsMap"));
@@ -98,8 +96,6 @@ function MapFallback() {
 function ReportsPage() {
   const t = useT();
   usePageView("page", "hlasenia");
-  const location = useLocation();
-  const shareUrl = `https://swsko.sk${location.pathname}`;
   const listFn = useServerFn(listReports);
   const countsFn = useServerFn(listReportsByOkres);
   const qcTop = useQueryClient();
@@ -193,36 +189,30 @@ function ReportsPage() {
   }, [filtered, okresCounts, activeTypes, activeOkres, isLive]);
 
   return (
-    <div className="mx-auto w-full max-w-5xl px-4 py-10 sm:px-6 sm:py-14">
-      <MapTabs />
-      <header className="mb-6 flex items-center gap-3">
-        <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-gradient-primary text-primary-foreground shadow-glow">
-          <MapPin className="h-5 w-5" />
-        </span>
-        <div className="min-w-0">
-          <h1 className="text-2xl font-semibold tracking-tight sm:text-3xl">{t("map.page.reports.title")}</h1>
-          <p className="text-sm text-muted-foreground">
-            {t("map.page.reports.intro")}
-          </p>
-        </div>
-        <div className="ml-auto flex shrink-0 flex-col items-end gap-1">
-          <div className="flex flex-wrap items-center justify-end gap-2">
-            <Button
-              variant="outline"
-              size="sm"
-              disabled={isFetching}
-              onClick={() => {
-                void qcTop.invalidateQueries({ queryKey: ["reports"] });
-              }}
-            >
-              {isFetching ? (
-                <Loader2 className="mr-2 h-4 w-4 animate-spin" />
-              ) : (
-                <RefreshCw className="mr-2 h-4 w-4" />
-              )}
-              {t("common.refresh")}
-            </Button>
-          </div>
+    <>
+    <MapPageLayout
+      title={t("map.page.reports.title")}
+      description={t("map.page.reports.intro")}
+      icon={MapPin}
+      tone="radar"
+      raw
+      actions={
+        <>
+          <Button
+            variant="outline"
+            size="sm"
+            disabled={isFetching}
+            onClick={() => {
+              void qcTop.invalidateQueries({ queryKey: ["reports"] });
+            }}
+          >
+            {isFetching ? (
+              <Loader2 className="mr-2 h-4 w-4 animate-spin" />
+            ) : (
+              <RefreshCw className="mr-2 h-4 w-4" />
+            )}
+            {t("common.refresh")}
+          </Button>
           <span className="text-[11px] text-muted-foreground">
             {t("map.page.reports.updatedAt")}{" "}
             {new Date(dataUpdatedAt).toLocaleTimeString("sk-SK", {
@@ -230,8 +220,10 @@ function ReportsPage() {
               minute: "2-digit",
             })}
           </span>
-        </div>
-      </header>
+        </>
+      }
+      details={<p>{t("map.page.reports.note")}</p>}
+    >
       {isError || countsError || (!isLive && historyError) ? (
         <ReportsLoadNotice error retry={() => isLive ? qcTop.invalidateQueries({ queryKey: ["reports"] }) : refetchHistory()} fetching={isFetching || historyLoading} />
       ) : null}
@@ -292,16 +284,7 @@ function ReportsPage() {
         /> : null}
       </div>
 
-      <p className="mt-6 text-xs text-muted-foreground">
-        {t("map.page.reports.note")}
-      </p>
-
-      <ShareButtons
-        url={shareUrl}
-        title={t("map.page.reports.title") + " — Severe Weather Slovakia"}
-        variant="compact"
-        className="mt-4 justify-start"
-      />
+    </MapPageLayout>
 
       <button
         type="button"
@@ -323,7 +306,7 @@ function ReportsPage() {
           <ReportForm onSuccess={() => setFormOpen(false)} />
         </DialogContent>
       </Dialog>
-    </div>
+    </>
   );
 }
 

@@ -1,10 +1,8 @@
-import { ClientOnly, useLocation } from "@tanstack/react-router";
-import { Suspense } from "react";
-import { Loader2, Satellite } from "lucide-react";
+import { Satellite } from "lucide-react";
 import { lazyRetry } from "@/lib/lazy-retry";
 import { COUNTRIES, countryPath, type CountryCode } from "@/lib/countries";
 import { usePageView } from "@/components/ViewCounter";
-import ShareButtons from "@/components/ShareButtons";
+import MapPageLayout from "@/components/MapPageLayout";
 
 const SatelliteMap = lazyRetry(() => import("@/components/SatelliteMap"));
 
@@ -30,58 +28,36 @@ export function satellitePageHead(country: CountryCode) {
   };
 }
 
-function LoadingFallback() {
-  return (
-    <div className="flex aspect-[4/3] w-full items-center justify-center rounded-xl border border-border bg-card/40 sm:aspect-[2/1]">
-      <Loader2 className="h-8 w-8 animate-spin text-primary" />
-    </div>
-  );
-}
-
 export function SatellitePage({ country }: { country: CountryCode }) {
   usePageView("page", country === "SK" ? "druzica" : `${country.toLowerCase()}-druzica`);
-  const location = useLocation();
-  const shareUrl = `https://swsko.sk${location.pathname}`;
   const name = COUNTRIES[country].name;
   return (
-    <div className="mx-auto w-full max-w-6xl px-4 py-10 sm:px-6 sm:py-14">
-      <header className="mb-6 flex items-center gap-3">
-        <span className="flex h-10 w-10 items-center justify-center rounded-xl bg-gradient-primary text-primary-foreground shadow-glow">
-          <Satellite className="h-5 w-5" />
-        </span>
-        <div>
-          <h1 className="text-2xl font-semibold tracking-tight sm:text-3xl">Družica — {name}</h1>
-          <p className="text-sm text-muted-foreground">
-            Najnovšie snímky Meteosat · dáta{" "}
-            <a
-              href="https://view.eumetsat.int"
-              target="_blank"
-              rel="noopener noreferrer"
-              className="text-primary hover:underline"
-            >
-              EUMETSAT
-            </a>
-          </p>
-        </div>
-      </header>
-
-      <ClientOnly fallback={<LoadingFallback />}>
-        <Suspense fallback={<LoadingFallback />}>
-          <SatelliteMap country={country} />
-        </Suspense>
-      </ClientOnly>
-
-      <p className="mt-4 text-xs text-muted-foreground">
-        Snímky sú k dispozícii približne 10–20 minút po nasnímaní. Družica vidí vrch oblačnosti –
-        kde naozaj prší, ukáže radar. © EUMETSAT.
-      </p>
-
-      <ShareButtons
-        url={shareUrl}
-        title={`Družica — ${name} — Severe Weather Slovakia`}
-        variant="compact"
-        className="mt-4 justify-start"
-      />
-    </div>
+    <MapPageLayout
+      title={`Družica — ${name}`}
+      icon={Satellite}
+      tone="radar"
+      wide
+      description={
+        <>
+          Najnovšie snímky Meteosat · dáta{" "}
+          <a
+            href="https://view.eumetsat.int"
+            target="_blank"
+            rel="noopener noreferrer"
+            className="text-primary hover:underline"
+          >
+            EUMETSAT
+          </a>
+        </>
+      }
+      details={
+        <p>
+          Snímky sú k dispozícii približne 10–20 minút po nasnímaní. Družica vidí vrch oblačnosti –
+          kde naozaj prší, ukáže radar. © EUMETSAT.
+        </p>
+      }
+    >
+      <SatelliteMap country={country} />
+    </MapPageLayout>
   );
 }

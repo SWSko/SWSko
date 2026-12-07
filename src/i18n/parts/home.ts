@@ -45,6 +45,7 @@ export const sk = {
 
 
   "home.hereNow.title": "Tu a teraz",
+  "home.nearYou.title": "Počasie pri tebe",
   "home.hereNow.desc": "Podľa tvojej polohy ukážeme teplotu, vietor a čo sa deje v okolí. Polohu nikam neukladáme.",
   "home.hereNow.noGeoSupport": "Tvoj prehliadač nepodporuje zisťovanie polohy.",
   "home.hereNow.loadError": "Údaje sa nepodarilo načítať. Ak si mimo Slovenska, prehľad zatiaľ nedokážeme zostaviť.",

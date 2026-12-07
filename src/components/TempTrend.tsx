@@ -1,4 +1,5 @@
 import { ArrowDownRight, ArrowUpRight, Minus } from "lucide-react";
+import { fmtC } from "@/lib/format-num";
 
 /** Prah, pod ktorým zmenu považujeme za šum senzora. */
 const FLAT = 0.3;
@@ -29,7 +30,7 @@ export default function TempTrend({
   const Icon = flat ? Minus : up ? ArrowUpRight : ArrowDownRight;
   const value = flat
     ? "bez zmeny"
-    : `${up ? "+" : "−"}${Math.abs(delta).toFixed(1)} °C`;
+    : `${up ? "+" : "−"}${fmtC(Math.abs(delta))}`;
 
   return (
     <span

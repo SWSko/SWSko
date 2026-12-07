@@ -4,6 +4,7 @@ import { Flame, Snowflake, Wind, Zap } from "lucide-react";
 import { getDayRecords } from "@/lib/day-records.functions";
 import { toKmh } from "@/lib/wind-constants";
 import { useT } from "@/i18n";
+import { fmtC } from "@/lib/format-num";
 
 function timeText(iso: string | null): string | null {
   if (!iso) return null;
@@ -81,7 +82,7 @@ export default function HomeDayRecords() {
           icon={Flame}
           color="text-orange-400"
           label={t("home.highestTemp")}
-          value={data.maxTemp ? `${data.maxTemp.value.toFixed(1)} °C` : "—"}
+          value={data.maxTemp ? `${fmtC(data.maxTemp.value)}` : "—"}
           place={data.maxTemp?.name}
           time={timeText(data.maxTemp?.time ?? null)}
         />
@@ -89,7 +90,7 @@ export default function HomeDayRecords() {
           icon={Snowflake}
           color="text-sky-400"
           label={t("home.lowestTemp")}
-          value={data.minTemp ? `${data.minTemp.value.toFixed(1)} °C` : "—"}
+          value={data.minTemp ? `${fmtC(data.minTemp.value)}` : "—"}
           place={data.minTemp?.name}
           time={timeText(data.minTemp?.time ?? null)}
         />

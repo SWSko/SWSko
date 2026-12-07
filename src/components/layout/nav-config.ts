@@ -192,29 +192,29 @@ export function navFor(country: CountryCode): NavEntry[] {
         ...(country === "SK"
           ? [{ to: "/snehova-pokryvka", labelKey: "nav.snow" as TranslationKey, descKey: "nav.snow.desc" as TranslationKey }]
           : []),
+        { to: "/vyskove-mapy", labelKey: "nav.upperMaps", descKey: "nav.upperMaps.desc" },
+        { to: "/radar-europa", labelKey: "nav.euroRadar", descKey: "nav.pl.radar.desc" },
       ],
     },
     // mapy sú stále v lište pod hlavičkou (MapBar), v menu ich neopakujeme
     {
       kind: "group",
-      id: "enthusiasts",
-      labelKey: "nav.enthusiasts",
-      items: [
-        { to: "/vyskove-mapy", labelKey: "nav.upperMaps", descKey: "nav.upperMaps.desc" },
-        { to: "/radar-europa", labelKey: "nav.euroRadar", descKey: "nav.pl.radar.desc" },
-      ],
-    },
-    { kind: "link", to: "/obloha", labelKey: "nav.astronomy" },
-    { kind: "link", to: "/aktuality", labelKey: "nav.news" },
-    {
-      kind: "group",
       id: "komunita",
       labelKey: "nav.community",
       items: [
-        { to: "/encyklopedia", labelKey: "nav.encyclopedia", descKey: "nav.encyclopedia.desc" },
         { to: "/diskusia", labelKey: "nav.forum", descKey: "nav.forum.desc" },
-        { to: "/navod", labelKey: "nav.guide", descKey: "nav.guide.desc" },
+        { to: "/aktuality", labelKey: "nav.news", descKey: "nav.news.desc" },
+      ],
+    },
+    {
+      kind: "group",
+      id: "viac",
+      labelKey: "nav.more",
+      items: [
+        { to: "/encyklopedia", labelKey: "nav.encyclopedia", descKey: "nav.encyclopedia.desc" },
+        { to: "/obloha", labelKey: "nav.astronomy", descKey: "nav.astronomy.desc" },
         { to: "/deti", labelKey: "nav.kids", descKey: "nav.kids.desc" },
+        { to: "/navod", labelKey: "nav.guide", descKey: "nav.guide.desc" },
       ],
     },
   ];

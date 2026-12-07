@@ -116,8 +116,8 @@ function SkHome() {
         <SectionBoundary><StormForecastBanner /></SectionBoundary>
       </ClientOnly>
       <SectionBoundary><StaleDataNotice /></SectionBoundary>
-      <SectionBoundary><HereNow /></SectionBoundary>
-      <SectionBoundary><HomeMyWeather /></SectionBoundary>
+      {/* „Tu a teraz“ (poloha) a „Moje počasie“ (domovský okres) v jednej karte */}
+      <SectionBoundary><HereNow extra={<HomeMyWeather embedded />} /></SectionBoundary>
       {/* dáta prídu zo servera spolu s HTML (routes/index.tsx) – bez poskakovania */}
       <SectionBoundary><HomeTemperatureMap /></SectionBoundary>
       <SectionBoundary><HomeDayRecords /></SectionBoundary>

@@ -16,6 +16,7 @@ import { useIsStaff } from "@/hooks/useIsStaff";
 import ShareButtons from "@/components/ShareButtons";
 import { Button } from "@/components/ui/button";
 import CountryStationDialog, { type CountryStation } from "@/components/CountryStationDialog";
+import { fmtC } from "@/lib/format-num";
 
 const CountryTemperatureMap = lazyRetry(() => import("@/components/CountryTemperatureMap"));
 
@@ -160,7 +161,7 @@ export default function CountryWeatherPage({ country }: { country: NeighborCount
                 <Thermometer className="h-4 w-4" /> Najteplejšie
               </p>
               <p className="mt-2 text-2xl font-bold">
-                {data.warmest ? `${data.warmest.temp.toFixed(1)} °C` : "–"}
+                {data.warmest ? `${fmtC(data.warmest.temp)}` : "–"}
               </p>
               <p className="text-sm text-muted-foreground">
                 {data.warmest ? `${data.warmest.name} · ${data.warmest.okres}` : ""}
@@ -171,7 +172,7 @@ export default function CountryWeatherPage({ country }: { country: NeighborCount
                 <Snowflake className="h-4 w-4" /> Najchladnejšie
               </p>
               <p className="mt-2 text-2xl font-bold">
-                {data.coldest ? `${data.coldest.temp.toFixed(1)} °C` : "–"}
+                {data.coldest ? `${fmtC(data.coldest.temp)}` : "–"}
               </p>
               <p className="text-sm text-muted-foreground">
                 {data.coldest ? `${data.coldest.name} · ${data.coldest.okres}` : ""}
@@ -242,7 +243,7 @@ export default function CountryWeatherPage({ country }: { country: NeighborCount
                       ) : null}
                     </th>
                     <td className="px-4 py-2.5 text-muted-foreground">{s.okres}</td>
-                    <td className="px-4 py-2.5 font-semibold">{s.temp.toFixed(1)} °C</td>
+                    <td className="px-4 py-2.5 font-semibold">{fmtC(s.temp)}</td>
                     <td className="px-4 py-2.5">{kmh(s.wind)}</td>
                     <td className="px-4 py-2.5">{kmh(s.gust)}</td>
                     <td className="px-4 py-2.5">
