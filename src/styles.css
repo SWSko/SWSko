@@ -675,6 +675,13 @@ img.sws-cloud-layer {
   .sws-marquee-track { animation: none; }
 }
 
+/* Plávajúce „+“ (pridať hlásenie) je nad mapou – skryje sa pri otvorenom dialógu
+   a pri mape na celú obrazovku, aby nič neprekrývalo. */
+body:has([role="dialog"][data-state="open"]) .sws-report-fab,
+body.sws-map-full-open .sws-report-fab {
+  display: none;
+}
+
 /* Mapa na celú obrazovku (tlačidlo MapFullscreen). */
 .sws-map-full {
   position: fixed !important;

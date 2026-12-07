@@ -11,6 +11,14 @@ export type ChangelogEntry = {
 /** Novinky zobrazované v paneli aktualizácie (najnovšie hore). */
 export const CHANGELOG: ChangelogEntry[] = [
   {
+    version: "2026.12.07-14",
+    date: "7. 12. 2026",
+    items: [
+      "Mobil: tlačidlo „+“ na pridanie hlásenia je späť v strede dole na každej stránke – menšie a rovno otvorí formulár.",
+      "Družica: snímku si môžeš stiahnuť ako obrázok (pre Facebook aj Instagram Story).",
+    ],
+  },
+  {
     version: "2026.12.07-13",
     date: "7. 12. 2026",
     items: [

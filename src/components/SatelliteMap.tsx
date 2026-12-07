@@ -7,6 +7,8 @@ import { Loader2, RefreshCw, Satellite } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import MapTimeline from "@/components/MapTimeline";
 import SatelliteLegend from "@/components/SatelliteLegend";
+import SatelliteImageExport from "@/components/SatelliteImageExport";
+import { COUNTRIES } from "@/lib/countries";
 import type { CountryCode } from "@/lib/countries";
 import {
   SATELLITE_LAYERS,
@@ -174,7 +176,7 @@ export default function SatelliteMap({ country = "SK" }: { country?: CountryCode
       <p className="mb-2 text-xs text-muted-foreground">{source.hint}</p>
       <SatelliteLegend layer={layerId} night={source.isNight} />
 
-      <div className="mb-2 flex items-center gap-2 text-xs">
+      <div className="mb-2 flex flex-wrap items-center gap-2 text-xs">
         <span className="inline-flex items-center gap-1.5 rounded-lg border border-border/70 bg-card/60 px-3 py-1.5 font-medium">
           {pending ? (
             <Loader2 className="h-3.5 w-3.5 animate-spin text-primary" />
@@ -183,6 +185,17 @@ export default function SatelliteMap({ country = "SK" }: { country?: CountryCode
           )}
           {failed ? "Družicové snímky sú momentálne nedostupné" : `Meteosat${label ? ` · ${label}` : ""}`}
         </span>
+        <div className="ml-auto">
+          <SatelliteImageExport
+            frame={active}
+            bounds={region.bounds}
+            view={region.view}
+            country={country}
+            countryName={COUNTRIES[country].name}
+            layerLabel={layer.label}
+            districts={geo}
+          />
+        </div>
       </div>
 
       <div className="relative aspect-[4/3] w-full overflow-hidden rounded-xl border border-border bg-map-surface sm:aspect-[2/1]">
