@@ -143,7 +143,7 @@ export default function QuickReport({
             href={`${country === "CZ" ? "/cz" : country === "AT" ? "/at" : ""}/hlasenia?nove=1`}
             className="mt-2 block text-center text-xs font-medium text-primary hover:underline"
           >
-            Rozšírené hlásenie (foto, popis) →
+            Rozšírené hlásenie (intenzita, popis) →
           </a>
 
         </div>

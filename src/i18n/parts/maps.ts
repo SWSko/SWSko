@@ -289,7 +289,7 @@ export const sk = {
   "map.quick.locationOkres": "Poloha: okres {okres}",
   "map.quick.clickHint": "Klikni do mapy na miesto javu.",
   "map.quick.selectHint": "Vyber polohu — GPS alebo klik do mapy.",
-  "map.quick.advancedLink": "Rozšírené hlásenie (foto, popis) →",
+  "map.quick.advancedLink": "Rozšírené hlásenie (intenzita, popis) →",
   "map.quick.reportButton": "Nahlásiť počasie",
 
   // Map pages

@@ -11,6 +11,13 @@ export type ChangelogEntry = {
 /** Novinky zobrazované v paneli aktualizácie (najnovšie hore). */
 export const CHANGELOG: ChangelogEntry[] = [
   {
+    version: "2026.12.07-16",
+    date: "7. 12. 2026",
+    items: [
+      "Rýchle hlásenie na mape: odkaz na rozšírené hlásenie už nesľubuje fotku – formulár ponúka intenzitu a popis.",
+    ],
+  },
+  {
     version: "2026.12.07-15",
     date: "7. 12. 2026",
     items: [
