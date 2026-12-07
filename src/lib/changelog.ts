@@ -11,6 +11,11 @@ export type ChangelogEntry = {
 /** Novinky zobrazované v paneli aktualizácie (najnovšie hore). */
 export const CHANGELOG: ChangelogEntry[] = [
   {
+    version: "2026.12.07-2",
+    date: "7. 12. 2026",
+    items: ["Radar: prepínač „Slovensko a okolie“ – zrážky 100–250 km za hranicami, aj na stiahnutie ako obrázok."],
+  },
+  {
     version: "2026.12.07-1",
     date: "7. 12. 2026",
     items: [

@@ -1,6 +1,6 @@
 import MapFullscreen from "@/components/MapFullscreen";
 import { useEffect, useMemo, useState } from "react";
-import { MapContainer, GeoJSON, ImageOverlay, useMap } from "react-leaflet";
+import { MapContainer, GeoJSON, ImageOverlay, Pane, TileLayer, useMap } from "react-leaflet";
 import L from "leaflet";
 import "leaflet/dist/leaflet.css";
 import type { FeatureCollection } from "geojson";
@@ -8,7 +8,7 @@ import { Loader2, RefreshCw, Radar as RadarIcon } from "lucide-react";
 import { DISTRICT_BASE_STYLE } from "@/lib/geo-utils";
 import MapTimeline from "@/components/MapTimeline";
 import RadarImageExport from "@/components/RadarImageExport";
-import { SHMU_BOUNDS } from "@/lib/radar-image";
+import { RADAR_REGION_BOUNDS, SHMU_BOUNDS, type RadarArea } from "@/lib/radar-image";
 import { useT } from "@/i18n";
 
 type ShmuFrame = { file: string; time: string };
@@ -18,13 +18,21 @@ const SHMU_LATLNG_BOUNDS: L.LatLngBoundsExpression = [
   [SHMU_BOUNDS.north, SHMU_BOUNDS.east],
 ];
 
-function FitToBounds({ data }: { data: FeatureCollection }) {
+const REGION_LATLNG_BOUNDS = L.latLngBounds(
+  [RADAR_REGION_BOUNDS.south, RADAR_REGION_BOUNDS.west],
+  [RADAR_REGION_BOUNDS.north, RADAR_REGION_BOUNDS.east],
+);
+
+const AREA_KEY = "sws-radar-area";
+
+function FitToBounds({ data, area }: { data: FeatureCollection; area: RadarArea }) {
   const map = useMap();
   useEffect(() => {
-    const bounds = L.geoJSON(data).getBounds();
+    const bounds = area === "region" ? REGION_LATLNG_BOUNDS : L.geoJSON(data).getBounds();
+    map.setMaxBounds(undefined as unknown as L.LatLngBoundsExpression);
     map.fitBounds(bounds, { padding: [8, 8] });
     map.setMaxBounds(bounds.pad(0.08));
-  }, [data, map]);
+  }, [data, map, area]);
   return null;
 }
 
@@ -37,6 +45,24 @@ export default function RadarStaticMap() {
   const [loading, setLoading] = useState(true);
   const [failed, setFailed] = useState(false);
   const [ready, setReady] = useState(0);
+  const [area, setAreaState] = useState<RadarArea>("sk");
+
+  // zapamätaný výrez (Slovensko / Slovensko a okolie)
+  useEffect(() => {
+    try {
+      if (localStorage.getItem(AREA_KEY) === "region") setAreaState("region");
+    } catch {
+      /* súkromný režim */
+    }
+  }, []);
+  const setArea = (next: RadarArea) => {
+    setAreaState(next);
+    try {
+      localStorage.setItem(AREA_KEY, next);
+    } catch {
+      /* súkromný režim */
+    }
+  };
 
   useEffect(() => {
     let cancel = false;
@@ -104,6 +130,29 @@ export default function RadarStaticMap() {
 
   return (
     <>
+      <div className="mb-2 inline-flex rounded-lg border border-border/70 bg-card/60 p-0.5 text-xs" role="group" aria-label="Výrez radaru">
+        {(
+          [
+            ["sk", "Slovensko"],
+            ["region", "Slovensko a okolie"],
+          ] as const
+        ).map(([value, text]) => (
+          <button
+            key={value}
+            type="button"
+            aria-pressed={area === value}
+            onClick={() => setArea(value)}
+            className={`rounded-md px-3 py-1 font-medium transition-colors ${
+              area === value
+                ? "bg-primary text-primary-foreground"
+                : "text-muted-foreground hover:text-foreground"
+            }`}
+          >
+            {text}
+          </button>
+        ))}
+      </div>
+
       <div className="mb-2 flex flex-wrap items-center gap-2 text-xs">
         <span className="inline-flex items-center gap-1.5 rounded-lg border border-border/70 bg-card/60 px-3 py-1.5 font-medium text-foreground">
           {loading ? (
@@ -139,7 +188,7 @@ export default function RadarStaticMap() {
         >
           {geo ? (
             <>
-              <FitToBounds data={geo} />
+              <FitToBounds data={geo} area={area} />
               <GeoJSON data={geo} style={() => ({ ...DISTRICT_BASE_STYLE })} />
             </>
           ) : null}
@@ -167,6 +216,16 @@ export default function RadarStaticMap() {
               })}
             />
           ) : null}
+          {area === "region" ? (
+            // hranice štátov a názvy miest v okolí
+            <Pane name="radar-labels" style={{ zIndex: 640, pointerEvents: "none" }}>
+              <TileLayer
+                url="https://services.arcgisonline.com/ArcGIS/rest/services/Reference/World_Boundaries_and_Places/MapServer/tile/{z}/{y}/{x}"
+                attribution="Esri, HERE, Garmin"
+                maxZoom={10}
+              />
+            </Pane>
+          ) : null}
           <MapFullscreen />
         </MapContainer>
       </div>
@@ -185,7 +244,7 @@ export default function RadarStaticMap() {
       ) : null}
 
       <div className="mt-3 flex justify-center">
-        <RadarImageExport />
+        <RadarImageExport area={area} />
       </div>
     </>
   );

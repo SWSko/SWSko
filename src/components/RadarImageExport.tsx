@@ -10,10 +10,10 @@ import {
 import { ImageDown, Loader2 } from "lucide-react";
 import { toast } from "sonner";
 import SocialDownloadButtons from "@/components/SocialDownloadButtons";
-import { renderRadarImage, radarImageFilename } from "@/lib/radar-image";
+import { renderRadarImage, radarImageFilename, type RadarArea } from "@/lib/radar-image";
 
 /** Stiahnutie aktuálneho radarového snímku ako grafiky. */
-export default function RadarImageExport() {
+export default function RadarImageExport({ area = "sk" }: { area?: RadarArea }) {
   const [open, setOpen] = useState(false);
   const [busy, setBusy] = useState(false);
   const [preview, setPreview] = useState<{ dataUrl: string; blob: Blob } | null>(null);
@@ -21,7 +21,7 @@ export default function RadarImageExport() {
   const generate = async () => {
     setBusy(true);
     try {
-      setPreview(await renderRadarImage());
+      setPreview(await renderRadarImage(undefined, area));
       setOpen(true);
     } catch (e) {
       toast.error(e instanceof Error ? e.message : "Obrázok sa nepodarilo vytvoriť.");
@@ -60,7 +60,7 @@ export default function RadarImageExport() {
             <Button variant="ghost" onClick={() => setOpen(false)}>
               Zavrieť
             </Button>
-            <SocialDownloadButtons preview={preview} filename={radarImageFilename()} />
+            <SocialDownloadButtons preview={preview} filename={radarImageFilename(area)} />
           </div>
         </DialogContent>
       </Dialog>
