@@ -11,6 +11,13 @@ export type ChangelogEntry = {
 /** Novinky zobrazované v paneli aktualizácie (najnovšie hore). */
 export const CHANGELOG: ChangelogEntry[] = [
   {
+    version: "2026.12.07-12",
+    date: "7. 12. 2026",
+    items: [
+      "Opravené písmená s diakritikou (napr. „Č“) v náhľadoch pri zdieľaní, hlavne v sekcii pre deti.",
+    ],
+  },
+  {
     version: "2026.12.07-11",
     date: "7. 12. 2026",
     items: [

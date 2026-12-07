@@ -5,7 +5,7 @@
  */
 const SITE = "https://swsko.sk";
 /** Zvýš po pregenerovaní obrázkov, aby si siete načítali nové. */
-const VERSION = "2";
+const VERSION = "3";
 
 const SECTIONS: Array<[prefix: string, image: string]> = [
   ["/radar-europa", "radar-europa"],

@@ -656,8 +656,9 @@ async function save(cv, name, target) {
 }
 
 async function main() {
-  await document.fonts.load("900 60px Inter"); await document.fonts.load("500 26px Inter"); await document.fonts.load("700 20px Inter");
-  await document.fonts.load("800 60px 'Baloo 2'");
+  // s ukážkovým textom, aby sa načítala aj sada latin-ext (Č, Š, Ž, ď, ľ…)
+  const SK = "AaČčŠšŽžŤťĎďĽľĹĺŇňŔŕÁáÄäÉéÍíÓóÔôÚúÝý";
+  for (const f of ["900 60px Inter", "800 60px Inter", "700 20px Inter", "600 22px Inter", "500 26px Inter", "800 60px 'Baloo 2'", "700 20px 'Baloo 2'"]) await document.fonts.load(f, SK);
   for (const cc of ["sk", "cz", "at", "pl", "hu"]) GEOS[cc] = await (await fetch("/public/data/" + cc + "-districts.geojson")).json();
   LOGO = await img("/public/icons/logo-header.webp");
   for (const [id, f] of Object.entries(KIDS_PHOTO)) PHOTOS[id] = await img("/assets/deti/" + f);
