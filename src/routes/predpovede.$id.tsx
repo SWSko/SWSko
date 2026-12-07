@@ -7,6 +7,7 @@ import { useT } from "@/i18n";
 import { Button } from "@/components/ui/button";
 import { ViewCounter } from "@/components/ViewCounter";
 import ShareButtons from "@/components/ShareButtons";
+import { forecastOgMeta } from "@/lib/og-image";
 
 export const Route = createFileRoute("/predpovede/$id")({
   loader: async ({ params }) => {
@@ -40,12 +41,7 @@ export const Route = createFileRoute("/predpovede/$id")({
         { property: "og:type", content: "article" },
         { name: "twitter:card", content: "summary_large_image" },
         { property: "og:url", content: `https://swsko.sk/predpovede/${params.id}` },
-        ...(image
-          ? [
-              { property: "og:image", content: image },
-              { name: "twitter:image", content: image },
-            ]
-          : []),
+        ...forecastOgMeta(params.id),
       ],
       links: [{ rel: "canonical", href: `https://swsko.sk/predpovede/${params.id}` }],
       scripts: [

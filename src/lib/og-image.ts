@@ -109,3 +109,24 @@ export function ogImageMeta(pathname: string) {
     { name: "twitter:image", content: url },
   ];
 }
+
+/** Dnešný dátum v slovenskom čase (YYYY-MM-DD). */
+export function todayKey(now = new Date()): string {
+  return new Intl.DateTimeFormat("en-CA", { timeZone: "Europe/Bratislava" }).format(now);
+}
+
+/**
+ * Dynamický náhľad predpovede s dátumom (kreslí server).
+ * key = id predpovede alebo dátum YYYY-MM-DD pre zoznam predpovedí.
+ */
+export function forecastOgMeta(key: string) {
+  const url = `${SITE}/api/public/og/predpoved/${encodeURIComponent(key)}.jpg`;
+  return [
+    { property: "og:image", content: url },
+    { property: "og:image:secure_url", content: url },
+    { property: "og:image:type", content: "image/jpeg" },
+    { property: "og:image:width", content: "1200" },
+    { property: "og:image:height", content: "630" },
+    { name: "twitter:image", content: url },
+  ];
+}

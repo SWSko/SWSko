@@ -143,6 +143,7 @@ import { Route as ApiPublicSnowPhotoNameRouteImport } from './routes/api/public/
 import { Route as ApiPublicTilesBasemapRouteImport } from './routes/api/public/tiles/basemap'
 import { Route as ApiPublicWeatherSynopticRouteImport } from './routes/api/public/weather/synoptic'
 import { Route as ApiPublicWeatherUpperTempRouteImport } from './routes/api/public/weather/upper-temp'
+import { Route as ApiPublicOgPredpovedNameRouteImport } from './routes/api/public/og/predpoved/$name'
 import { Route as ApiPublicRadarChmiFramesRouteImport } from './routes/api/public/radar/chmi/frames'
 import { Route as ApiPublicRadarChmiImageRouteImport } from './routes/api/public/radar/chmi/image'
 import { Route as ApiPublicRadarIncaFramesRouteImport } from './routes/api/public/radar/inca/frames'
@@ -862,6 +863,12 @@ const ApiPublicWeatherUpperTempRoute =
     path: '/api/public/weather/upper-temp',
     getParentRoute: () => rootRouteImport,
   } as any)
+const ApiPublicOgPredpovedNameRoute =
+  ApiPublicOgPredpovedNameRouteImport.update({
+    id: '/api/public/og/predpoved/$name',
+    path: '/api/public/og/predpoved/$name',
+    getParentRoute: () => rootRouteImport,
+  } as any)
 const ApiPublicRadarChmiFramesRoute =
   ApiPublicRadarChmiFramesRouteImport.update({
     id: '/api/public/radar/chmi/frames',
@@ -1063,6 +1070,7 @@ export interface FileRoutesByFullPath {
   '/admin/articles/': typeof AuthenticatedAdminArticlesIndexRoute
   '/admin/encyklopedia/': typeof AuthenticatedAdminEncyklopediaIndexRoute
   '/admin/predpovede/': typeof AuthenticatedAdminPredpovedeIndexRoute
+  '/api/public/og/predpoved/$name': typeof ApiPublicOgPredpovedNameRoute
   '/api/public/radar/chmi/frames': typeof ApiPublicRadarChmiFramesRoute
   '/api/public/radar/chmi/image': typeof ApiPublicRadarChmiImageRoute
   '/api/public/radar/inca/frames': typeof ApiPublicRadarIncaFramesRoute
@@ -1204,6 +1212,7 @@ export interface FileRoutesByTo {
   '/admin/articles': typeof AuthenticatedAdminArticlesIndexRoute
   '/admin/encyklopedia': typeof AuthenticatedAdminEncyklopediaIndexRoute
   '/admin/predpovede': typeof AuthenticatedAdminPredpovedeIndexRoute
+  '/api/public/og/predpoved/$name': typeof ApiPublicOgPredpovedNameRoute
   '/api/public/radar/chmi/frames': typeof ApiPublicRadarChmiFramesRoute
   '/api/public/radar/chmi/image': typeof ApiPublicRadarChmiImageRoute
   '/api/public/radar/inca/frames': typeof ApiPublicRadarIncaFramesRoute
@@ -1353,6 +1362,7 @@ export interface FileRoutesById {
   '/_authenticated/admin/articles/': typeof AuthenticatedAdminArticlesIndexRoute
   '/_authenticated/admin/encyklopedia/': typeof AuthenticatedAdminEncyklopediaIndexRoute
   '/_authenticated/admin/predpovede/': typeof AuthenticatedAdminPredpovedeIndexRoute
+  '/api/public/og/predpoved/$name': typeof ApiPublicOgPredpovedNameRoute
   '/api/public/radar/chmi/frames': typeof ApiPublicRadarChmiFramesRoute
   '/api/public/radar/chmi/image': typeof ApiPublicRadarChmiImageRoute
   '/api/public/radar/inca/frames': typeof ApiPublicRadarIncaFramesRoute
@@ -1502,6 +1512,7 @@ export interface FileRouteTypes {
     | '/admin/articles/'
     | '/admin/encyklopedia/'
     | '/admin/predpovede/'
+    | '/api/public/og/predpoved/$name'
     | '/api/public/radar/chmi/frames'
     | '/api/public/radar/chmi/image'
     | '/api/public/radar/inca/frames'
@@ -1643,6 +1654,7 @@ export interface FileRouteTypes {
     | '/admin/articles'
     | '/admin/encyklopedia'
     | '/admin/predpovede'
+    | '/api/public/og/predpoved/$name'
     | '/api/public/radar/chmi/frames'
     | '/api/public/radar/chmi/image'
     | '/api/public/radar/inca/frames'
@@ -1791,6 +1803,7 @@ export interface FileRouteTypes {
     | '/_authenticated/admin/articles/'
     | '/_authenticated/admin/encyklopedia/'
     | '/_authenticated/admin/predpovede/'
+    | '/api/public/og/predpoved/$name'
     | '/api/public/radar/chmi/frames'
     | '/api/public/radar/chmi/image'
     | '/api/public/radar/inca/frames'
@@ -1904,6 +1917,7 @@ export interface RootRouteChildren {
   ApiPublicTilesBasemapRoute: typeof ApiPublicTilesBasemapRoute
   ApiPublicWeatherSynopticRoute: typeof ApiPublicWeatherSynopticRoute
   ApiPublicWeatherUpperTempRoute: typeof ApiPublicWeatherUpperTempRoute
+  ApiPublicOgPredpovedNameRoute: typeof ApiPublicOgPredpovedNameRoute
   ApiPublicRadarChmiFramesRoute: typeof ApiPublicRadarChmiFramesRoute
   ApiPublicRadarChmiImageRoute: typeof ApiPublicRadarChmiImageRoute
   ApiPublicRadarIncaFramesRoute: typeof ApiPublicRadarIncaFramesRoute
@@ -2858,6 +2872,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof ApiPublicWeatherUpperTempRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/api/public/og/predpoved/$name': {
+      id: '/api/public/og/predpoved/$name'
+      path: '/api/public/og/predpoved/$name'
+      fullPath: '/api/public/og/predpoved/$name'
+      preLoaderRoute: typeof ApiPublicOgPredpovedNameRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/api/public/radar/chmi/frames': {
       id: '/api/public/radar/chmi/frames'
       path: '/api/public/radar/chmi/frames'
@@ -3189,6 +3210,7 @@ const rootRouteChildren: RootRouteChildren = {
   ApiPublicTilesBasemapRoute: ApiPublicTilesBasemapRoute,
   ApiPublicWeatherSynopticRoute: ApiPublicWeatherSynopticRoute,
   ApiPublicWeatherUpperTempRoute: ApiPublicWeatherUpperTempRoute,
+  ApiPublicOgPredpovedNameRoute: ApiPublicOgPredpovedNameRoute,
   ApiPublicRadarChmiFramesRoute: ApiPublicRadarChmiFramesRoute,
   ApiPublicRadarChmiImageRoute: ApiPublicRadarChmiImageRoute,
   ApiPublicRadarIncaFramesRoute: ApiPublicRadarIncaFramesRoute,

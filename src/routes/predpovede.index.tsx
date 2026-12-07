@@ -6,6 +6,7 @@ import { useSuspenseQuery, queryOptions } from "@tanstack/react-query";
 import { listPublishedForecasts, type Forecast } from "@/lib/forecasts.functions";
 import { CloudSun } from "lucide-react";
 import { useT } from "@/i18n";
+import { forecastOgMeta, todayKey } from "@/lib/og-image";
 
 const forecastsQuery = (fetcher: () => Promise<Forecast[]>) =>
   queryOptions({ queryKey: ["forecasts", "published"], queryFn: fetcher });
@@ -29,6 +30,7 @@ export const Route = createFileRoute("/predpovede/")({
       },
       { property: "og:type", content: "website" },
       { name: "twitter:card", content: "summary_large_image" },
+      ...forecastOgMeta(todayKey()),
     ],
     links: [{ rel: "canonical", href: "https://swsko.sk/predpovede" }],
   }),

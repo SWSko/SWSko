@@ -134,6 +134,7 @@ function textBlock(ctx, c, { kids = false } = {}) {
   ctx.fillStyle = kids ? "#334155" : "#9fb3cf";
   ctx.font = "700 19px Inter"; ctx.textBaseline = "middle";
   ctx.fillText("SEVERE WEATHER SLOVAKIA", 144, 76);
+  if (c.bgOnly) return; // podklad – zvyšok dokreslí server
 
   // štítok
   let y = 168;
@@ -305,6 +306,14 @@ const THEMES = {
       ctx.beginPath(); ctx.moveTo(x - 12, y - 10); ctx.lineTo(x, y + 6); ctx.lineTo(x + 12, y - 10); ctx.fill(); ctx.restore();
       ctx.font = "30px 'Segoe UI Emoji'"; ctx.textAlign = "center"; ctx.textBaseline = "middle"; ctx.fillText(e, x, y - 29); ctx.textAlign = "left";
     }
+  },
+  // podklad pre dynamický náhľad predpovede – kalendár s dátumom kreslí server
+  forecastBg(ctx) {
+    ctx.textAlign = "center"; ctx.textBaseline = "middle"; ctx.font = "72px 'Segoe UI Emoji'";
+    for (const [e, x, y, a] of [["⛅", 1128, 140, 0.95], ["⛈️", 1130, 500, 0.9], ["🌧️", 668, 560, 0.55]]) {
+      ctx.globalAlpha = a; ctx.fillText(e, x, y);
+    }
+    ctx.globalAlpha = 1; ctx.textAlign = "left";
   },
   forecast(ctx) {
     const days = [["Dnes", "⛅", "18°", "9°"], ["Zajtra", "🌦️", "15°", "8°"], ["Streda", "⛈️", "21°", "12°"], ["Štvrtok", "☀️", "24°", "11°"]];
@@ -558,6 +567,7 @@ const CONFIGS = [
   T("vietor", "/vietor", "Vietor a nárazy", "Rýchlosť a smer vetra zo staníc, najsilnejšie nárazy.", "wind", "#2dd4bf", "Naživo"),
   T("blesky", "/blesky", "Mapa bleskov", "Údery bleskov nad Slovenskom v reálnom čase.", "lightning", "#fde047", "Naživo"),
   T("hlasenia", "/hlasenia", "Hlásenia počasia", "Čo práve hlásia ľudia: búrky, krúpy, sneh, vietor a hmla.", "reports", "#38bdf8", "Komunita"),
+  { ...T("predpovede-podklad", "/predpovede", "", "", "forecastBg", "#38bdf8", ""), bgOnly: true },
   T("predpovede", "/predpovede", "Predpoveď počasia", "Podrobné predpovede a upozornenia od meteorológov SWS.", "forecast", "#38bdf8", "Predpoveď"),
   T("okresy", "/predpoved-okresy", "Predpoveď pre okresy", "Počasie na najbližšie dni pre každý okres Slovenska.", "districts", "#60a5fa", "79 okresov"),
   T("sneh", "/snehova-pokryvka", "Snehová pokrývka", "Koľko snehu leží na horách aj v mestách – z hlásení ľudí.", "snow", "#bae6fd", "Sneh"),
