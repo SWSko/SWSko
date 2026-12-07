@@ -11,6 +11,9 @@ import type { CountryCode } from "@/lib/countries";
 import {
   SATELLITE_LAYERS,
   SATELLITE_REGIONS,
+  activeSource,
+  latestTimeUrl,
+  parseLatestTime,
   satelliteImageUrl,
   satelliteTimes,
   type SatelliteLayerId,
@@ -48,10 +51,22 @@ export default function SatelliteMap({ country = "SK" }: { country?: CountryCode
   );
   const [layerId, setLayerId] = useState<SatelliteLayerId>("geocolour");
   const layer = SATELLITE_LAYERS.find((l) => l.id === layerId)!;
+  const [tick, setTick] = useState(0);
+  // denná alebo nočná verzia (mikrofyzika) podľa slnka nad stredom výrezu
+  const source = useMemo(
+    () =>
+      activeSource(
+        layer,
+        (region.view.south + region.view.north) / 2,
+        (region.view.west + region.view.east) / 2,
+      ),
+    // tick: prepočet pri pravidelnom obnovení (východ/západ slnka)
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+    [layer, region, tick],
+  );
   const [frames, setFrames] = useState<FrameState[]>([]);
   const [index, setIndex] = useState(0);
   const [geo, setGeo] = useState<FeatureCollection | null>(null);
-  const [tick, setTick] = useState(0);
 
   useEffect(() => {
     let cancel = false;
@@ -67,22 +82,33 @@ export default function SatelliteMap({ country = "SK" }: { country?: CountryCode
     };
   }, [region]);
 
-  // nové snímky každých 10 minút
+  // nové snímky každých 5 minút
   useEffect(() => {
-    const t = window.setInterval(() => setTick((n) => n + 1), 10 * 60_000);
+    const t = window.setInterval(() => setTick((n) => n + 1), 5 * 60_000);
     return () => window.clearInterval(t);
   }, []);
 
   // načítanie snímok vopred – chýbajúce (ešte nespracované) sa vynechajú
   useEffect(() => {
     let cancel = false;
-    const list: FrameState[] = satelliteTimes(layer, 2).map((time) => ({
-      time,
-      url: satelliteImageUrl(layer, time, 1400, region.bounds),
-      ok: null,
-    }));
-    setFrames(list);
-    list.forEach((f, i) => {
+    const load = (latest: number | null) => {
+      if (cancel) return;
+      const list: FrameState[] = satelliteTimes(source, undefined, Date.now(), latest).map(
+        (time) => ({ time, url: satelliteImageUrl(source, time, 1400, region.bounds), ok: null }),
+      );
+      setFrames(list);
+      preload(list);
+    };
+    // čas najnovšej snímky zistíme priamo z EUMETSAT; pri chybe odhad podľa oneskorenia
+    const ctrl = new AbortController();
+    const timer = window.setTimeout(() => ctrl.abort(), 6000);
+    fetch(latestTimeUrl(source.wms), { signal: ctrl.signal })
+      .then((r) => (r.ok ? r.text() : ""))
+      .then((xml) => load(parseLatestTime(xml)))
+      .catch(() => load(null))
+      .finally(() => window.clearTimeout(timer));
+
+    const preload = (list: FrameState[]) => list.forEach((f, i) => {
       const img = new Image();
       img.onload = () => {
         if (cancel) return;
@@ -97,8 +123,9 @@ export default function SatelliteMap({ country = "SK" }: { country?: CountryCode
     });
     return () => {
       cancel = true;
+      ctrl.abort();
     };
-  }, [layer, tick, region]);
+  }, [source, region]);
 
   const ready = useMemo(() => frames.filter((f) => f.ok), [frames]);
   const pending = frames.some((f) => f.ok === null);
@@ -144,8 +171,8 @@ export default function SatelliteMap({ country = "SK" }: { country?: CountryCode
           <RefreshCw className={`h-3.5 w-3.5 ${pending ? "animate-spin" : ""}`} /> Obnoviť
         </Button>
       </div>
-      <p className="mb-2 text-xs text-muted-foreground">{layer.hint}</p>
-      <SatelliteLegend layer={layerId} />
+      <p className="mb-2 text-xs text-muted-foreground">{source.hint}</p>
+      <SatelliteLegend layer={layerId} night={source.isNight} />
 
       <div className="mb-2 flex items-center gap-2 text-xs">
         <span className="inline-flex items-center gap-1.5 rounded-lg border border-border/70 bg-card/60 px-3 py-1.5 font-medium">

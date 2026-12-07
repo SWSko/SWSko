@@ -2,7 +2,7 @@ import type { CountryCode } from "@/lib/countries";
 
 /** Družicové snímky Meteosat z verejnej WMS služby EUMETSAT (view.eumetsat.int). */
 
-export type SatelliteLayerId = "geocolour" | "ir" | "convection";
+export type SatelliteLayerId = "geocolour" | "ir" | "microphysics" | "convection";
 
 export type SatelliteLayer = {
   id: SatelliteLayerId;
@@ -11,8 +11,12 @@ export type SatelliteLayer = {
   hint: string;
   /** krok snímok v minútach */
   stepMin: number;
-  /** o koľko minút neskôr je snímok bezpečne dostupný */
+  /** o koľko minút neskôr je snímok bezpečne dostupný (záloha, keď nevieme zistiť najnovší) */
   lagMin: number;
+  /** dĺžka animácie v hodinách (predvolene 2) */
+  hours?: number;
+  /** iný zdroj v noci (keď je slnko pod obzorom) */
+  night?: { wms: string; stepMin: number; lagMin: number; hint: string };
 };
 
 export const SATELLITE_LAYERS: SatelliteLayer[] = [
@@ -31,6 +35,21 @@ export const SATELLITE_LAYERS: SatelliteLayer[] = [
     hint: "Oblačnosť vo dne aj v noci – čím belší oblak, tým vyšší a studenší vrchol.",
     stepMin: 10,
     lagMin: 20,
+  },
+  {
+    id: "microphysics",
+    wms: "msg_rss:rgb_microphysics_nrt",
+    label: "Mikrofyzika",
+    hint: "Hrúbka oblakov, veľkosť častíc a voda/ľad – nové búrky sú oranžové. Rýchle skenovanie každých 5 minút.",
+    stepMin: 5,
+    lagMin: 15,
+    hours: 1,
+    night: {
+      wms: "mtg_fd:rgb_fog",
+      stepMin: 10,
+      lagMin: 25,
+      hint: "Nočná mikrofyzika – hmla a nízka oblačnosť sú zelenkasté, vysoké studené oblaky červené.",
+    },
   },
   {
     id: "convection",
@@ -80,12 +99,68 @@ const R = 6378137;
 const mercX = (lon: number) => (lon * Math.PI * R) / 180;
 const mercY = (lat: number) => R * Math.log(Math.tan(Math.PI / 4 + (lat * Math.PI) / 360));
 
-/** Časy snímok (najstarší prvý) za posledných `hours` hodín. */
-export function satelliteTimes(layer: SatelliteLayer, hours = 2, now = Date.now()): number[] {
+/** Výška slnka nad obzorom v stupňoch (približný výpočet NOAA). */
+export function sunElevation(time: number, lat: number, lon: number): number {
+  const d = (time - Date.UTC(2000, 0, 1, 12)) / 86_400_000;
+  const g = ((357.529 + 0.98560028 * d) * Math.PI) / 180;
+  const q = 280.459 + 0.98564736 * d;
+  const L = ((q + 1.915 * Math.sin(g) + 0.02 * Math.sin(2 * g)) * Math.PI) / 180;
+  const e = ((23.439 - 0.00000036 * d) * Math.PI) / 180;
+  const dec = Math.asin(Math.sin(e) * Math.sin(L));
+  const ra = Math.atan2(Math.cos(e) * Math.sin(L), Math.cos(L));
+  const gmst = (18.697374558 + 24.06570982441908 * d) % 24;
+  const ha = ((gmst * 15 + lon) * Math.PI) / 180 - ra;
+  const phi = (lat * Math.PI) / 180;
+  return (
+    (Math.asin(Math.sin(phi) * Math.sin(dec) + Math.cos(phi) * Math.cos(dec) * Math.cos(ha)) * 180) /
+    Math.PI
+  );
+}
+
+/** Zdroj snímok, ktorý sa práve použije (denná alebo nočná verzia vrstvy). */
+export function activeSource(
+  layer: SatelliteLayer,
+  lat: number,
+  lon: number,
+  now = Date.now(),
+): SatelliteLayer & { isNight: boolean } {
+  // denná mikrofyzika potrebuje slnko aspoň trochu nad obzorom
+  if (layer.night && sunElevation(now, lat, lon) < 5) {
+    return { ...layer, ...layer.night, isNight: true };
+  }
+  return { ...layer, isNight: false };
+}
+
+/** Adresa malého GetCapabilities jednej vrstvy (obsahuje čas najnovšej snímky). */
+export function latestTimeUrl(wms: string): string {
+  const [ns, name] = wms.split(":");
+  return `https://view.eumetsat.int/geoserver/${ns}/${name}/ows?service=WMS&version=1.3.0&request=GetCapabilities`;
+}
+
+/** Čas najnovšej snímky z GetCapabilities (atribút default dimenzie time). */
+export function parseLatestTime(xml: string): number | null {
+  const m = xml.match(/<Dimension[^>]*name="time"[^>]*default="([^"]+)"/);
+  const t = m ? Date.parse(m[1]!) : NaN;
+  return Number.isFinite(t) ? t : null;
+}
+
+/**
+ * Časy snímok (najstarší prvý) za posledných `hours` hodín. Ak poznáme čas
+ * najnovšej snímky (`latest`), animácia končí ním; inak odhadom podľa lagMin.
+ */
+export function satelliteTimes(
+  layer: SatelliteLayer,
+  hours = layer.hours ?? 2,
+  now = Date.now(),
+  latest?: number | null,
+): number[] {
   const step = layer.stepMin * 60_000;
-  const latest = Math.floor((now - layer.lagMin * 60_000) / step) * step;
+  const guess = Math.floor((now - layer.lagMin * 60_000) / step) * step;
+  // nedôverujeme času z budúcnosti ani príliš starému (výpadok)
+  const last =
+    latest && latest <= now && now - latest < 3 * 3_600_000 ? Math.floor(latest / step) * step : guess;
   const count = Math.round((hours * 60) / layer.stepMin) + 1;
-  return Array.from({ length: count }, (_, i) => latest - (count - 1 - i) * step);
+  return Array.from({ length: count }, (_, i) => last - (count - 1 - i) * step);
 }
 
 /** URL obrázka WMS GetMap v projekcii Web Mercator pre celý výrez. */

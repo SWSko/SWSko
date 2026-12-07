@@ -11,6 +11,14 @@ export type ChangelogEntry = {
 /** Novinky zobrazované v paneli aktualizácie (najnovšie hore). */
 export const CHANGELOG: ChangelogEntry[] = [
   {
+    version: "2026.12.07-1",
+    date: "7. 12. 2026",
+    items: [
+      "Družica: nový pohľad Mikrofyzika – cez deň každých 5 minút, v noci hmla a nízka oblačnosť.",
+      "Družica ukazuje vždy najnovšiu dostupnú snímku z EUMETSAT.",
+    ],
+  },
+  {
     version: "2026.12.06-9",
     date: "6. 12. 2026",
     items: [

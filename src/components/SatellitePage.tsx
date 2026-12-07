@@ -9,7 +9,7 @@ import ShareButtons from "@/components/ShareButtons";
 const SatelliteMap = lazyRetry(() => import("@/components/SatelliteMap"));
 
 const DESCRIPTION = (name: string) =>
-  `Aktuálne družicové snímky Meteosat (EUMETSAT) – ${name} a okolie: farebný, infračervený a búrkový pohľad s animáciou za 2 hodiny.`;
+  `Aktuálne družicové snímky Meteosat (EUMETSAT) – ${name} a okolie: farebný, infračervený, mikrofyzika a búrky s animáciou.`;
 
 /** Meta údaje stránky Družica pre danú krajinu. */
 export function satellitePageHead(country: CountryCode) {
@@ -52,7 +52,7 @@ export function SatellitePage({ country }: { country: CountryCode }) {
         <div>
           <h1 className="text-2xl font-semibold tracking-tight sm:text-3xl">Družica — {name}</h1>
           <p className="text-sm text-muted-foreground">
-            Snímky Meteosat za posledné 2 hodiny · dáta{" "}
+            Najnovšie snímky Meteosat · dáta{" "}
             <a
               href="https://view.eumetsat.int"
               target="_blank"

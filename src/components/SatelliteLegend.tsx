@@ -21,6 +21,27 @@ const SWATCHES: Record<Exclude<SatelliteLayerId, "ir">, { title: string; items: 
       ],
     },
   ],
+  microphysics: [
+    {
+      title: "Cez deň (Day Microphysics)",
+      items: [
+        { color: "#f4b03c", label: "búrka s malými ľadovými časticami (silný výstup)" },
+        { color: "#c9343f", label: "ľadové oblaky s veľkými časticami" },
+        { color: "#f3ece8", label: "hrubé vodné oblaky, malé kvapky" },
+        { color: "#ef9fb4", label: "vodné oblaky, veľké kvapky (mrholenie)" },
+        { color: "#4f7f3a", label: "zem bez oblakov" },
+        { color: "#1f3170", label: "voda" },
+      ],
+    },
+    {
+      title: "V noci (Night Microphysics)",
+      items: [
+        { color: "#b9f0c0", label: "hmla a nízka oblačnosť" },
+        { color: "#a3202c", label: "hrubé vysoké studené oblaky" },
+        { color: "#1b1d45", label: "tenké vysoké oblaky (cirry)" },
+      ],
+    },
+  ],
   convection: [
     {
       title: "Farby",
@@ -39,7 +60,14 @@ const IR_MIN = -80;
 const IR_MAX = 30;
 
 /** Legenda pre zvolenú vrstvu družicových snímok. */
-export default function SatelliteLegend({ layer }: { layer: SatelliteLayerId }) {
+export default function SatelliteLegend({
+  layer,
+  night = false,
+}: {
+  layer: SatelliteLayerId;
+  /** pri mikrofyzike: zobrazená je nočná verzia */
+  night?: boolean;
+}) {
   if (layer === "ir") {
     return (
       <div className="mb-3 rounded-lg border border-border/70 bg-card/60 px-3 py-2 text-xs">
@@ -71,7 +99,9 @@ export default function SatelliteLegend({ layer }: { layer: SatelliteLayerId }) 
   }
   return (
     <div className="mb-3 flex flex-wrap gap-x-6 gap-y-2 rounded-lg border border-border/70 bg-card/60 px-3 py-2 text-xs">
-      {SWATCHES[layer].map((g) => (
+      {SWATCHES[layer]
+        .filter((_g, i) => layer !== "microphysics" || i === (night ? 1 : 0))
+        .map((g) => (
         <div key={g.title}>
           <div className="mb-1 font-medium">{g.title}</div>
           <ul className="flex flex-wrap gap-x-3 gap-y-1">
