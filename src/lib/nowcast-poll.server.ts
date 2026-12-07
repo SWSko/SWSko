@@ -25,20 +25,26 @@ export async function runNowcastPoll(): Promise<Record<string, unknown>> {
 
   const { data: profiles, error } = await supabaseAdmin
     .from("profiles")
-    .select("home_okres, home_country")
+    .select("home_okres, home_country, favorite_places")
     .eq("notif_report", true)
     .eq("notif_rain_nowcast", true)
-    .not("home_okres", "is", null)
     .limit(5000);
   if (error) throw new Error(`profiles select failed: ${error.message}`);
 
+  // Domovský okres aj okresy obľúbených miest.
   const districts = new Map<string, { okres: string; country: CountryCode }>();
-  for (const p of profiles ?? []) {
-    const okres = p.home_okres as string | null;
-    const country = (p.home_country as CountryCode | null) ?? "SK";
+  const add = (okres: unknown, rawCountry: unknown) => {
+    const country = ((rawCountry as CountryCode | null) ?? "SK") as CountryCode;
     // Slovensko rieši radar a stanice SHMÚ (rain-alerts.server.ts v precip-poll).
-    if (!okres || !(country in COUNTRIES) || country === "SK") continue;
+    if (typeof okres !== "string" || !okres || !(country in COUNTRIES) || country === "SK") return;
     districts.set(`${country}:${okres}`, { okres, country });
+  };
+  for (const p of profiles ?? []) {
+    add(p.home_okres, p.home_country);
+    const places = Array.isArray(p.favorite_places)
+      ? (p.favorite_places as { okres?: string; country?: string }[])
+      : [];
+    for (const pl of places) add(pl?.okres, pl?.country);
   }
 
   let checked = 0;

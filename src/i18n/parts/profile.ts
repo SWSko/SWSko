@@ -28,7 +28,7 @@ export const sk = {
   "profile.neighborHint": "Upozornenia prídu z okresu {okres} aj z vymenovaných susedných okresov.",
   "profile.favoritePlacesTitle": "Obľúbené mestá",
   "profile.favoritePlacesHint":
-    "Miesta, ktoré chceš mať rýchlo poruke na úvodnej obrazovke (teplota vzduchu, počasie). Upozornenia ti prídu aj z okresov týchto miest – popri okrese bydliska, aj keď sú v inej krajine.",
+    "Miesta, ktoré chceš mať rýchlo poruke na úvodnej obrazovke (teplota vzduchu, počasie). Upozornenia ti prídu aj z okresov týchto miest a na Slovensku aj z ich susedných okresov – popri okrese bydliska, aj keď sú v inej krajine.",
   "profile.noPlaces": "Zatiaľ žiadne mesto.",
   "profile.removePlace": "Odstrániť {name}",
   "profile.favoriteCountry": "Krajina",

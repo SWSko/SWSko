@@ -21,6 +21,16 @@ const PREF_COLUMN: Record<PushKind, string> = {
 
 const normalize = normalizeOkres;
 
+/**
+ * Okresy, z ktorých používateľ dostáva upozornenia viazané na miesto:
+ * domovský okres a okresy všetkých obľúbených miest – na Slovensku každý
+ * aj so všetkými priamo susediacimi okresmi.
+ */
+export function targetOkresy(home: string, places: string[], eventCountry: string): string[] {
+  const expand = (o: string) => (eventCountry === "SK" ? okresWithNeighbors(o) : [normalize(o)]);
+  return [...new Set([home, ...places].filter(Boolean).flatMap(expand))];
+}
+
 /** Aktuálna hodina v Bratislave (0–23). */
 function localHour(): number {
   return Number(
@@ -42,9 +52,9 @@ function inQuietWindow(hour: number, from: number, to: number): boolean {
  * Returns the push subscriptions that should receive a notification of the
  * given kind. Anonymous subscriptions get everything; signed-in users are
  * filtered by their profile switches. Location-bound alerts (storms and user
- * reports) additionally match the user's home district *and every directly
- * neighbouring district*; without a home district the favourite places are
- * used, and without those the user receives alerts from everywhere.
+ * reports, wind) additionally match the user's home district and the districts
+ * of all favourite places, each *with every directly neighbouring district*;
+ * without any place the user receives alerts from everywhere.
  */
 export async function selectSubscribers(
   supabaseAdmin: Admin,
@@ -153,15 +163,12 @@ export async function selectSubscribers(
               .filter(Boolean),
           ]),
         ],
-        // Domovský okres (na Slovensku so susedmi) a k tomu okresy obľúbených miest.
-        okresy: [
-          ...new Set([
-            ...(home ? (eventCountry === "SK" ? okresWithNeighbors(home) : [normalize(home)]) : []),
-            ...places
-              .map((pl) => (typeof pl?.okres === "string" ? normalize(pl.okres) : ""))
-              .filter(Boolean),
-          ]),
-        ],
+        // Domovský okres aj okresy obľúbených miest, na Slovensku so susedmi.
+        okresy: targetOkresy(
+          home,
+          places.map((pl) => (typeof pl?.okres === "string" ? pl.okres : "")),
+          eventCountry,
+        ),
       });
     }
   }

@@ -11,6 +11,14 @@ export type ChangelogEntry = {
 /** Novinky zobrazované v paneli aktualizácie (najnovšie hore). */
 export const CHANGELOG: ChangelogEntry[] = [
   {
+    version: "2026.12.07-13",
+    date: "7. 12. 2026",
+    items: [
+      "Upozornenia na búrky, vietor a hlásenia chodia z okresov všetkých tvojich obľúbených miest aj z ich susedných okresov – nielen z okolia domovského okresu.",
+      "Upozornenie na blížiace sa zrážky v Česku, Rakúsku, Poľsku a Maďarsku teraz sleduje aj obľúbené miesta.",
+    ],
+  },
+  {
     version: "2026.12.07-12",
     date: "7. 12. 2026",
     items: [
