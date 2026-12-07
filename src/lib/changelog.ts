@@ -11,6 +11,14 @@ export type ChangelogEntry = {
 /** Novinky zobrazované v paneli aktualizácie (najnovšie hore). */
 export const CHANGELOG: ChangelogEntry[] = [
   {
+    version: "2026.12.07-10",
+    date: "7. 12. 2026",
+    items: [
+      "Vlastný náhľad pri zdieľaní má teraz každá podstránka – aj kontakt, návod, mapová konzola, chat, stránky pre Česko, Rakúsko, Poľsko a Maďarsko či kvízy a pracovné listy pre deti.",
+      "V názve a popise webu používame slovo „upozornenia“ (výstrahy vydáva len SHMÚ).",
+    ],
+  },
+  {
     version: "2026.12.07-9",
     date: "7. 12. 2026",
     items: [
@@ -33,7 +41,7 @@ export const CHANGELOG: ChangelogEntry[] = [
       "Pre deti: nový svetlý a farebný vzhľad, každá téma má vlastnú farbu a obrázkové kroky.",
       "Pre deti: 4 nové témy – Oblaky, Blesk a hrom, Dúha a Povodne, každá s kvízom.",
       "Pre deti: pokrok a odznaky, diplom na stiahnutie, predčítanie textu a otázok nahlas.",
-      "Pre deti: „Aké je počasie teraz?“ s radou, čo si obliecť, a upozornenie pri platnej výstrahe.",
+      "Pre deti: „Aké je počasie teraz?“ s radou, čo si obliecť, a zobrazenie platného upozornenia SWS.",
       "Kvíz: konfety a zvuky (dajú sa vypnúť), väčšie tlačidlá a ukážka správnej odpovede.",
       "Pre učiteľky: pracovný list na tlač ku každej téme a kvíz pre celú triedu na tabuľu.",
     ],

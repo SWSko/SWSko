@@ -1,14 +1,16 @@
 /**
  * Náhľadový obrázok pre zdieľanie (og:image) podľa adresy stránky.
- * Obrázky 1200×630 sú v public/og/. Stránky s vlastným obrázkom (články,
- * predpovede, encyklopédia) ho prepíšu vo svojom head().
+ * Obrázky 1200×630 sú v public/og/ (generátor: scripts/og-images). Stránky
+ * s vlastným obrázkom (články, predpovede, encyklopédia) ho prepíšu vo svojom head().
  */
 const SITE = "https://swsko.sk";
-const VERSION = "1";
+/** Zvýš po pregenerovaní obrázkov, aby si siete načítali nové. */
+const VERSION = "2";
 
 const SECTIONS: Array<[prefix: string, image: string]> = [
   ["/radar-europa", "radar-europa"],
   ["/radar", "radar"],
+  ["/widget/radar", "radar"],
   ["/druzica", "druzica"],
   ["/pocasie", "teplota"],
   ["/zrazky", "zrazky"],
@@ -23,12 +25,37 @@ const SECTIONS: Array<[prefix: string, image: string]> = [
   ["/aktuality", "aktuality"],
   ["/encyklopedia", "encyklopedia"],
   ["/diskusia", "diskusia"],
+  ["/chat", "chat"],
+  ["/mapa", "mapa"],
+  ["/kontakt", "kontakt"],
+  ["/podmienky", "podmienky"],
+  ["/gdpr", "gdpr"],
+  ["/cookies", "cookies"],
+  ["/navod", "navod"],
+  ["/hladanie", "hladanie"],
+  ["/auth", "prihlasenie"],
+  ["/reset-password", "prihlasenie"],
+  ["/profil", "profil"],
+  ["/vitaj", "profil"],
+  ["/admin", "profil"],
   ["/deti/pre-ucitelky", "deti-ucitelky"],
   ["/deti/trieda", "deti-trieda"],
   ["/deti/kviz", "deti-kviz"],
 ];
 
-const KIDS_TOPICS = new Set([
+/** Sekcie, ktoré majú aj vlastné obrázky pre CZ/AT/PL/HU. */
+const COUNTRY_SECTIONS: Record<string, string> = {
+  "/radar": "radar",
+  "/druzica": "druzica",
+  "/pocasie": "teplota",
+  "/zrazky": "zrazky",
+  "/vietor": "vietor",
+  "/blesky": "blesky",
+  "/hlasenia": "hlasenia",
+  "/predpoved-okresy": "okresy",
+};
+
+export const KIDS_TOPIC_SLUGS = [
   "oblaky",
   "dazd",
   "burka",
@@ -40,7 +67,7 @@ const KIDS_TOPICS = new Set([
   "hmla",
   "duha",
   "povodne",
-]);
+];
 
 const COUNTRY_PREFIX = /^\/(cz|at|pl|hu)(?=\/|$)/;
 
@@ -48,11 +75,24 @@ const matches = (path: string, prefix: string) => path === prefix || path.starts
 
 /** Názov obrázka (bez prípony) pre danú cestu. */
 export function ogImageName(pathname: string): string {
-  const path = (pathname.replace(COUNTRY_PREFIX, "") || "/").replace(/\/+$/, "") || "/";
-  for (const [prefix, image] of SECTIONS) if (matches(path, prefix)) return image;
-  if (matches(path, "/deti")) {
-    const topic = path.split("/")[2];
-    return topic && KIDS_TOPICS.has(topic) ? `deti-${topic}` : "deti";
+  const clean = pathname.replace(/\/+$/, "") || "/";
+
+  const cc = clean.match(COUNTRY_PREFIX)?.[1];
+  if (cc) {
+    const rest = clean.slice(cc.length + 1) || "/";
+    if (rest === "/") return cc;
+    const section = Object.entries(COUNTRY_SECTIONS).find(([prefix]) => matches(rest, prefix));
+    return section ? `${cc}-${section[1]}` : cc;
+  }
+
+  for (const [prefix, image] of SECTIONS) if (matches(clean, prefix)) return image;
+
+  if (matches(clean, "/deti")) {
+    const [, , topic, sub] = clean.split("/");
+    if (!topic || !KIDS_TOPIC_SLUGS.includes(topic)) return "deti";
+    if (sub === "kviz") return `deti-${topic}-kviz`;
+    if (sub === "pracovny-list") return `deti-${topic}-list`;
+    return `deti-${topic}`;
   }
   return "default";
 }

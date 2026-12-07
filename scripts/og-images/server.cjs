@@ -43,4 +43,4 @@ http
       send(res, 200, data, TYPES[path.extname(file)] || "application/octet-stream");
     });
   })
-  .listen(5199, () => console.log("og generator on http://localhost:5199"));
+  .listen(Number(process.env.PORT) || 5199, () => console.log("og generator on http://localhost:5199"));

@@ -87,19 +87,19 @@ export const Route = createRootRouteWithContext<{ queryClient: QueryClient }>()(
     meta: [
       { charSet: "utf-8" },
       { name: "viewport", content: "width=device-width, initial-scale=1" },
-      { title: "Severe Weather Slovakia — počasie, výstrahy a radar" },
+      { title: "Severe Weather Slovakia — počasie, upozornenia a radar" },
       {
         name: "description",
         content:
-          "Aktuálne výstrahy pred búrkami, radar zrážok, predpoveď a komunitné hlásenia počasia zo Slovenska.",
+          "Aktuálne upozornenia na búrky, radar zrážok, predpoveď a komunitné hlásenia počasia zo Slovenska.",
       },
       { name: "author", content: "Severe Weather Slovakia" },
       { property: "og:site_name", content: "Severe Weather Slovakia" },
-      { property: "og:title", content: "Severe Weather Slovakia — počasie, výstrahy a radar" },
+      { property: "og:title", content: "Severe Weather Slovakia — počasie, upozornenia a radar" },
       {
         property: "og:description",
         content:
-          "Aktuálne výstrahy pred búrkami, radar zrážok, predpoveď a komunitné hlásenia počasia zo Slovenska.",
+          "Aktuálne upozornenia na búrky, radar zrážok, predpoveď a komunitné hlásenia počasia zo Slovenska.",
       },
       { property: "og:type", content: "website" },
       { name: "twitter:card", content: "summary_large_image" },
@@ -107,11 +107,11 @@ export const Route = createRootRouteWithContext<{ queryClient: QueryClient }>()(
       { name: "apple-mobile-web-app-capable", content: "yes" },
       { name: "apple-mobile-web-app-status-bar-style", content: "black-translucent" },
       { name: "apple-mobile-web-app-title", content: "SWS" },
-      { name: "twitter:title", content: "Severe Weather Slovakia — počasie, výstrahy a radar" },
+      { name: "twitter:title", content: "Severe Weather Slovakia — počasie, upozornenia a radar" },
       {
         name: "twitter:description",
         content:
-          "Aktuálne výstrahy pred búrkami, radar zrážok, predpoveď a komunitné hlásenia počasia zo Slovenska.",
+          "Aktuálne upozornenia na búrky, radar zrážok, predpoveď a komunitné hlásenia počasia zo Slovenska.",
       },
       // náhľad pre zdieľanie podľa sekcie (vlastný obrázok článku ho prepíše)
       ...ogImageMeta(matches[matches.length - 1]?.pathname ?? "/"),

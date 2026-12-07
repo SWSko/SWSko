@@ -36,20 +36,20 @@ export const Route = createFileRoute("/")({
   ),
   head: () => ({
     meta: [
-      { title: "Severe Weather Slovakia — počasie, výstrahy a radar" },
+      { title: "Severe Weather Slovakia — počasie, upozornenia a radar" },
       {
         name: "description",
         content:
-          "Aktuálne výstrahy pred búrkami, radar zrážok, predpoveď a komunitné hlásenia počasia zo Slovenska.",
+          "Aktuálne upozornenia na búrky, radar zrážok, predpoveď a komunitné hlásenia počasia zo Slovenska.",
       },
       {
         property: "og:title",
-        content: "Severe Weather Slovakia — počasie, výstrahy a radar",
+        content: "Severe Weather Slovakia — počasie, upozornenia a radar",
       },
       {
         property: "og:description",
         content:
-          "Aktuálne výstrahy pred búrkami, radar zrážok, predpoveď a komunitné hlásenia počasia zo Slovenska.",
+          "Aktuálne upozornenia na búrky, radar zrážok, predpoveď a komunitné hlásenia počasia zo Slovenska.",
       },
       { property: "og:url", content: "https://swsko.sk/" },
       { property: "og:type", content: "website" },
