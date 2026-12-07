@@ -11,6 +11,7 @@ import {
   DialogTitle,
 } from "@/components/ui/dialog";
 import SocialDownloadButtons from "@/components/SocialDownloadButtons";
+import type { SatelliteLayerId } from "@/lib/satellite";
 
 type Box = { south: number; west: number; north: number; east: number };
 
@@ -22,6 +23,8 @@ export default function SatelliteImageExport(props: {
   country: string;
   countryName: string;
   layerLabel: string;
+  layerId: SatelliteLayerId;
+  night: boolean;
   districts: FeatureCollection | null;
 }) {
   const [open, setOpen] = useState(false);
@@ -42,6 +45,8 @@ export default function SatelliteImageExport(props: {
           view: props.view,
           countryName: props.countryName,
           layerLabel: props.layerLabel,
+          layerId: props.layerId,
+          night: props.night,
           districts: props.districts,
         }),
       );

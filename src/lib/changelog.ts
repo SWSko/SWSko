@@ -11,6 +11,13 @@ export type ChangelogEntry = {
 /** Novinky zobrazované v paneli aktualizácie (najnovšie hore). */
 export const CHANGELOG: ChangelogEntry[] = [
   {
+    version: "2026.12.07-15",
+    date: "7. 12. 2026",
+    items: [
+      "Družica: stiahnutý obrázok ukazuje celé územie a obsahuje legendu zvolenej snímky.",
+    ],
+  },
+  {
     version: "2026.12.07-14",
     date: "7. 12. 2026",
     items: [

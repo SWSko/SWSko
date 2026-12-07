@@ -2,7 +2,7 @@ import type { SatelliteLayerId } from "@/lib/satellite";
 
 type Swatch = { color: string; label: string };
 
-const SWATCHES: Record<Exclude<SatelliteLayerId, "ir">, { title: string; items: Swatch[] }[]> = {
+export const SATELLITE_SWATCHES: Record<Exclude<SatelliteLayerId, "ir">, { title: string; items: Swatch[] }[]> = {
   geocolour: [
     {
       title: "Cez deň",
@@ -99,7 +99,7 @@ export default function SatelliteLegend({
   }
   return (
     <div className="mb-3 flex flex-wrap gap-x-6 gap-y-2 rounded-lg border border-border/70 bg-card/60 px-3 py-2 text-xs">
-      {SWATCHES[layer]
+      {SATELLITE_SWATCHES[layer]
         .filter((_g, i) => layer !== "microphysics" || i === (night ? 1 : 0))
         .map((g) => (
         <div key={g.title}>

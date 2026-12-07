@@ -193,6 +193,8 @@ export default function SatelliteMap({ country = "SK" }: { country?: CountryCode
             country={country}
             countryName={COUNTRIES[country].name}
             layerLabel={layer.label}
+            layerId={layerId}
+            night={!!source.isNight}
             districts={geo}
           />
         </div>
