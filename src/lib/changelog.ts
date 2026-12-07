@@ -11,6 +11,14 @@ export type ChangelogEntry = {
 /** Novinky zobrazované v paneli aktualizácie (najnovšie hore). */
 export const CHANGELOG: ChangelogEntry[] = [
   {
+    version: "2026.12.07-9",
+    date: "7. 12. 2026",
+    items: [
+      "Nové náhľady pri zdieľaní odkazov: každá sekcia (radar, teplota, vietor, blesky, predpovede…) aj každá téma pre deti má vlastný obrázok.",
+      "Náhľady sú v správnom rozmere 1200×630 a malé, takže sa zobrazia aj vo WhatsAppe a Messengeri.",
+    ],
+  },
+  {
     version: "2026.12.07-8",
     date: "7. 12. 2026",
     items: [

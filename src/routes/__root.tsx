@@ -12,7 +12,7 @@ import { useEffect, type ReactNode } from "react";
 
 import appCss from "../styles.css?url";
 import { reportLovableError } from "../lib/lovable-error-reporting";
-import ogImage from "@/assets/og-sws.jpg.asset.json";
+import { ogImageMeta } from "@/lib/og-image";
 import { Toaster } from "sonner";
 import { supabase } from "@/integrations/supabase/client";
 import { UpdateChecker, WhatsNewDialog } from "@/components/UpdateChecker";
@@ -83,7 +83,7 @@ function ErrorComponent({ error, reset }: import("@tanstack/react-router").Error
 }
 
 export const Route = createRootRouteWithContext<{ queryClient: QueryClient }>()({
-  head: () => ({
+  head: ({ matches }) => ({
     meta: [
       { charSet: "utf-8" },
       { name: "viewport", content: "width=device-width, initial-scale=1" },
@@ -113,14 +113,8 @@ export const Route = createRootRouteWithContext<{ queryClient: QueryClient }>()(
         content:
           "Aktuálne výstrahy pred búrkami, radar zrážok, predpoveď a komunitné hlásenia počasia zo Slovenska.",
       },
-      {
-        property: "og:image",
-        content: `https://swsko.sk${ogImage.url}`,
-      },
-      {
-        name: "twitter:image",
-        content: `https://swsko.sk${ogImage.url}`,
-      },
+      // náhľad pre zdieľanie podľa sekcie (vlastný obrázok článku ho prepíše)
+      ...ogImageMeta(matches[matches.length - 1]?.pathname ?? "/"),
     ],
     links: [
       {

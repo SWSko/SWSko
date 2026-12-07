@@ -1,0 +1,525 @@
+<!doctype html>
+<html lang="sk">
+<head>
+<meta charset="utf-8" />
+<title>SWS og generátor</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;800;900&family=Baloo+2:wght@700;800&display=swap" />
+<style>
+  body { margin: 0; background: #222; color: #eee; font: 14px Inter, sans-serif; }
+  #list { display: flex; flex-wrap: wrap; gap: 12px; padding: 12px; }
+  canvas { width: 600px; height: 315px; border-radius: 6px; }
+  figure { margin: 0; }
+  figcaption { padding: 4px 0; }
+</style>
+</head>
+<body>
+<div id="status">načítavam…</div>
+<div id="list"></div>
+<script>
+const W = 1200, H = 630;
+
+// ── pomocné ──────────────────────────────────────────────────────────────
+function rng(seed) {
+  let a = seed >>> 0;
+  return () => {
+    a |= 0; a = (a + 0x6d2b79f5) | 0;
+    let t = Math.imul(a ^ (a >>> 15), 1 | a);
+    t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t;
+    return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
+  };
+}
+function hash(s) { let h = 2166136261; for (const c of s) h = Math.imul(h ^ c.charCodeAt(0), 16777619); return h >>> 0; }
+function img(src) {
+  return new Promise((ok) => { const i = new Image(); i.onload = () => ok(i); i.onerror = () => ok(null); i.src = src; });
+}
+function wrap(ctx, text, maxW) {
+  const words = text.split(" "); const lines = []; let cur = "";
+  for (const w of words) {
+    const t = cur ? cur + " " + w : w;
+    if (ctx.measureText(t).width > maxW && cur) { lines.push(cur); cur = w; } else cur = t;
+  }
+  if (cur) lines.push(cur);
+  return lines;
+}
+function roundRect(ctx, x, y, w, h, r) {
+  ctx.beginPath(); ctx.moveTo(x + r, y); ctx.arcTo(x + w, y, x + w, y + h, r); ctx.arcTo(x + w, y + h, x, y + h, r);
+  ctx.arcTo(x, y + h, x, y, r); ctx.arcTo(x, y, x + w, y, r); ctx.closePath();
+}
+function hexA(hex, a) {
+  const n = parseInt(hex.slice(1), 16);
+  return `rgba(${(n >> 16) & 255},${(n >> 8) & 255},${n & 255},${a})`;
+}
+
+// ── mapa SR ──────────────────────────────────────────────────────────────
+let GEO = null, LOGO = null;
+const MAP = { x: 585, y: 165, w: 590, lon0: 16.82, lon1: 22.58, lat0: 47.72, lat1: 49.62 };
+const K = Math.cos((48.7 * Math.PI) / 180);
+MAP.h = (MAP.w * (MAP.lat1 - MAP.lat0)) / ((MAP.lon1 - MAP.lon0) * K);
+function P(lon, lat) {
+  return [MAP.x + ((lon - MAP.lon0) / (MAP.lon1 - MAP.lon0)) * MAP.w, MAP.y + ((MAP.lat1 - lat) / (MAP.lat1 - MAP.lat0)) * MAP.h];
+}
+function rings(f) {
+  const g = f.geometry;
+  return g.type === "Polygon" ? g.coordinates : g.type === "MultiPolygon" ? g.coordinates.flat() : [];
+}
+function districtPath(ctx, f) {
+  ctx.beginPath();
+  for (const r of rings(f)) { r.forEach(([lo, la], i) => { const [x, y] = P(lo, la); i ? ctx.lineTo(x, y) : ctx.moveTo(x, y); }); ctx.closePath(); }
+}
+function skPath(ctx) {
+  ctx.beginPath();
+  for (const f of GEO.features) for (const r of rings(f)) { r.forEach(([lo, la], i) => { const [x, y] = P(lo, la); i ? ctx.lineTo(x, y) : ctx.moveTo(x, y); }); ctx.closePath(); }
+}
+function centroid(f) {
+  let sx = 0, sy = 0, n = 0;
+  for (const r of rings(f)) for (const [lo, la] of r) { sx += lo; sy += la; n++; }
+  return [sx / n, sy / n];
+}
+function drawMap(ctx, { fill = "#1a2945", fillFn = null, lines = "rgba(255,255,255,0.13)", glow = null } = {}) {
+  if (glow) {
+    ctx.save(); ctx.shadowColor = glow; ctx.shadowBlur = 40; skPath(ctx); ctx.fillStyle = fill; ctx.fill(); ctx.restore();
+  }
+  for (const f of GEO.features) {
+    districtPath(ctx, f);
+    ctx.fillStyle = fillFn ? fillFn(f) : fill; ctx.fill();
+    ctx.strokeStyle = lines; ctx.lineWidth = 0.8; ctx.stroke();
+  }
+}
+function borderGlow(ctx, color = "rgba(255,255,255,0.55)") {
+  ctx.save(); ctx.lineWidth = 2.2; ctx.strokeStyle = color; ctx.lineJoin = "round";
+  // obrys z hraníc okresov, ktoré nie sú zdieľané – jednoducho: hrubšia čiara cez všetky a prekrytie výplňou
+  skPath(ctx); ctx.stroke();
+  ctx.restore();
+}
+
+// ── pozadia a text ───────────────────────────────────────────────────────
+function darkBg(ctx, accent) {
+  const g = ctx.createLinearGradient(0, 0, W, H);
+  g.addColorStop(0, "#050913"); g.addColorStop(1, "#0c1830");
+  ctx.fillStyle = g; ctx.fillRect(0, 0, W, H);
+  const r = ctx.createRadialGradient(880, 320, 20, 880, 320, 560);
+  r.addColorStop(0, hexA(accent, 0.28)); r.addColorStop(1, "rgba(0,0,0,0)");
+  ctx.fillStyle = r; ctx.fillRect(0, 0, W, H);
+  // jemná mriežka
+  ctx.strokeStyle = "rgba(255,255,255,0.035)"; ctx.lineWidth = 1;
+  for (let x = 0; x < W; x += 40) { ctx.beginPath(); ctx.moveTo(x, 0); ctx.lineTo(x, H); ctx.stroke(); }
+  for (let y = 0; y < H; y += 40) { ctx.beginPath(); ctx.moveTo(0, y); ctx.lineTo(W, y); ctx.stroke(); }
+}
+function textBlock(ctx, c, { kids = false } = {}) {
+  const ink = kids ? "#1f2a44" : "#ffffff";
+  const sub = kids ? "#475569" : "#c3cfe0";
+  // logo + značka
+  if (LOGO) ctx.drawImage(LOGO, 56, 38, 76, 76 * (LOGO.height / LOGO.width));
+  ctx.fillStyle = kids ? "#334155" : "#9fb3cf";
+  ctx.font = "700 19px Inter"; ctx.textBaseline = "middle";
+  ctx.fillText("SEVERE WEATHER SLOVAKIA", 144, 76);
+
+  // štítok
+  let y = 168;
+  if (c.tag) {
+    ctx.font = "700 20px Inter, 'Segoe UI Emoji'";
+    const tw = ctx.measureText(c.tag).width + 32;
+    roundRect(ctx, 60, y - 20, tw, 40, 20);
+    ctx.fillStyle = hexA(c.accent, kids ? 0.18 : 0.22); ctx.fill();
+    ctx.fillStyle = kids ? c.accent : "#ffffff";
+    ctx.fillText(c.tag, 76, y + 1);
+    y += 54;
+  }
+  // nadpis
+  const fam = kids ? "'Baloo 2'" : "Inter";
+  let size = c.titleSize || (kids ? 76 : 68);
+  ctx.font = `${kids ? 800 : 900} ${size}px ${fam}`;
+  let lines = wrap(ctx, c.title, 480);
+  while ((lines.length > 3 || (lines.length === 3 && size > 60)) && size > 44) { size -= 4; ctx.font = `${kids ? 800 : 900} ${size}px ${fam}`; lines = wrap(ctx, c.title, 480); }
+  ctx.fillStyle = ink; ctx.textBaseline = "alphabetic";
+  y += size * 0.55;
+  for (const l of lines) { ctx.fillText(l, 60, y); y += size * (kids ? 0.98 : 1.05); }
+  // podtitul
+  ctx.font = "500 26px Inter"; ctx.fillStyle = sub;
+  y += 6;
+  for (const l of wrap(ctx, c.sub, 470).slice(0, 3)) { if (y > H - 120) break; ctx.fillText(l, 60, y); y += 36; }
+  // adresa
+  ctx.font = "700 22px Inter";
+  const url = "swsko.sk" + (c.path === "/" ? "" : c.path);
+  const uw = ctx.measureText(url).width + 40;
+  roundRect(ctx, 60, H - 92, uw, 46, 23);
+  ctx.fillStyle = c.accent; ctx.fill();
+  ctx.fillStyle = kids ? "#ffffff" : "#04101f"; ctx.textBaseline = "middle";
+  ctx.fillText(url, 80, H - 68);
+}
+
+// ── témy (pravá strana) ──────────────────────────────────────────────────
+function blobs(ctx, seed, n, palette, { r0 = 18, r1 = 70, spread = 1 } = {}) {
+  const R = rng(seed);
+  for (let i = 0; i < n; i++) {
+    const cx = MAP.x - 20 + R() * (MAP.w + 40) * spread;
+    const cy = MAP.y - 30 + R() * (MAP.h + 60);
+    const rr = r0 + R() * (r1 - r0);
+    const layers = palette.length;
+    for (let k = 0; k < layers; k++) {
+      const rad = rr * (1 - k / (layers + 0.6));
+      const ox = (R() - 0.5) * rad * 0.5, oy = (R() - 0.5) * rad * 0.5;
+      ctx.beginPath();
+      // nepravidelný tvar
+      const pts = 14;
+      for (let p = 0; p <= pts; p++) {
+        const a = (p / pts) * Math.PI * 2;
+        const q = rad * (0.75 + R() * 0.4);
+        const x = cx + ox + Math.cos(a) * q * 1.3, y = cy + oy + Math.sin(a) * q * 0.8;
+        p ? ctx.lineTo(x, y) : ctx.moveTo(x, y);
+      }
+      ctx.closePath();
+      ctx.fillStyle = palette[k]; ctx.fill();
+    }
+  }
+}
+const THEMES = {
+  radar(ctx, c) {
+    drawMap(ctx, { glow: "rgba(56,189,248,0.35)" });
+    ctx.save(); ctx.filter = "blur(2px)"; ctx.globalAlpha = 0.92;
+    blobs(ctx, 7, 9, ["#36c95b", "#a8e23a", "#ffe23d", "#ff9a1f", "#e8262b"], { r0: 22, r1: 64 });
+    ctx.restore();
+    borderGlow(ctx);
+    // radarový lúč
+    const cx = 815, cy = 300;
+    const g = ctx.createConicGradient ? ctx.createConicGradient(-0.6, cx, cy) : null;
+    if (g) { g.addColorStop(0, "rgba(56,189,248,0.28)"); g.addColorStop(0.12, "rgba(56,189,248,0)"); g.addColorStop(1, "rgba(56,189,248,0)");
+      ctx.fillStyle = g; ctx.beginPath(); ctx.arc(cx, cy, 330, 0, Math.PI * 2); ctx.fill(); }
+    ctx.strokeStyle = "rgba(56,189,248,0.25)"; ctx.lineWidth = 1.5;
+    for (const r of [110, 220, 330]) { ctx.beginPath(); ctx.arc(cx, cy, r, 0, Math.PI * 2); ctx.stroke(); }
+  },
+  precip(ctx) {
+    drawMap(ctx, { glow: "rgba(59,130,246,0.35)" });
+    ctx.save(); ctx.filter = "blur(3px)"; ctx.globalAlpha = 0.9;
+    blobs(ctx, 21, 10, ["#9fd8ff", "#4aa8ff", "#2563eb", "#5b21b6"], { r0: 26, r1: 72 });
+    ctx.restore();
+    borderGlow(ctx);
+    // kvapky
+    const R = rng(4);
+    ctx.fillStyle = "rgba(160,210,255,0.55)";
+    for (let i = 0; i < 60; i++) { const x = 600 + R() * 570, y = 60 + R() * 520; ctx.fillRect(x, y, 2, 14); }
+  },
+  temp(ctx) {
+    const R = rng(3);
+    const col = (t) => { // -5..30
+      const stops = [[-5, [59, 76, 192]], [5, [94, 165, 230]], [12, [116, 200, 140]], [18, [240, 220, 90]], [24, [245, 150, 60]], [30, [214, 48, 49]]];
+      for (let i = 1; i < stops.length; i++) if (t <= stops[i][0]) {
+        const [t0, a] = stops[i - 1], [t1, b] = stops[i]; const k = (t - t0) / (t1 - t0);
+        return `rgb(${a.map((v, j) => Math.round(v + (b[j] - v) * k)).join(",")})`;
+      }
+      return "rgb(214,48,49)";
+    };
+    const field = (lo, la) => 27 - (lo - 16.8) * 1.2 - (la - 47.7) * 5.5 + (R() - 0.5) * 2;
+    drawMap(ctx, { fillFn: (f) => { const [lo, la] = centroid(f); return col(field(lo, la)); }, lines: "rgba(10,20,40,0.35)", glow: "rgba(250,160,60,0.45)" });
+    borderGlow(ctx, "rgba(255,255,255,0.7)");
+    const pins = [["Bratislava", 17.11, 48.15, "24,8"], ["Žilina", 18.74, 49.22, "19,2"], ["B. Bystrica", 19.15, 48.74, "20,6"], ["Poprad", 20.3, 49.06, "15,4"], ["Košice", 21.26, 48.72, "22,3"], ["Nitra", 18.09, 48.31, "25,1"]];
+    for (const [n, lo, la, t] of pins) {
+      const [x, y] = P(lo, la);
+      ctx.font = "800 22px Inter"; const w = ctx.measureText(t + "°").width + 20;
+      roundRect(ctx, x - w / 2, y - 34, w, 32, 10); ctx.fillStyle = "rgba(5,10,20,0.82)"; ctx.fill();
+      ctx.fillStyle = "#fff"; ctx.textBaseline = "middle"; ctx.textAlign = "center"; ctx.fillText(t + "°", x, y - 18); ctx.textAlign = "left";
+      ctx.beginPath(); ctx.arc(x, y, 4, 0, 7); ctx.fillStyle = "#fff"; ctx.fill();
+    }
+  },
+  wind(ctx) {
+    drawMap(ctx, { glow: "rgba(45,212,191,0.3)" });
+    borderGlow(ctx, "rgba(255,255,255,0.4)");
+    const R = rng(11);
+    for (let i = 0; i < 46; i++) {
+      let x = 560 + R() * 560, y = 70 + R() * 500;
+      const len = 26 + R() * 26; const sp = 0.5 + R() * 0.5;
+      ctx.beginPath(); ctx.moveTo(x, y);
+      const g = ctx.createLinearGradient(x, y, x + len * 4, y);
+      const c = sp > 0.8 ? "250,204,21" : sp > 0.65 ? "45,212,191" : "125,211,252";
+      g.addColorStop(0, `rgba(${c},0)`); g.addColorStop(1, `rgba(${c},0.95)`);
+      for (let s = 0; s < len; s++) { const a = Math.sin((x + y) / 140) * 0.45 - 0.15; x += Math.cos(a) * 4; y += Math.sin(a) * 4; ctx.lineTo(x, y); }
+      ctx.strokeStyle = g; ctx.lineWidth = 2.6 * sp + 0.8; ctx.lineCap = "round"; ctx.stroke();
+      ctx.beginPath(); ctx.arc(x, y, 2.6, 0, 7); ctx.fillStyle = `rgba(${c},1)`; ctx.fill();
+    }
+    // nárazy
+    ctx.font = "900 30px Inter"; ctx.fillStyle = "#facc15"; ctx.textBaseline = "middle";
+    const [x, y] = P(20.1, 49.15); roundRect(ctx, x - 70, y - 26, 140, 52, 14); ctx.fillStyle = "rgba(5,10,20,0.85)"; ctx.fill();
+    ctx.fillStyle = "#facc15"; ctx.textAlign = "center"; ctx.fillText("92 km/h", x, y + 1); ctx.textAlign = "left";
+  },
+  lightning(ctx) {
+    drawMap(ctx, { glow: "rgba(250,204,21,0.25)" });
+    borderGlow(ctx, "rgba(255,255,255,0.4)");
+    const R = rng(5);
+    for (let i = 0; i < 140; i++) {
+      const lo = 16.9 + R() * 5.6, la = 47.75 + R() * 1.85;
+      if (Math.abs(la - (48.2 + (lo - 17) * 0.13)) > 0.45 && R() > 0.15) continue;
+      const [x, y] = P(lo, la); const age = R();
+      ctx.strokeStyle = age < 0.35 ? "#ffffff" : age < 0.7 ? "#fde047" : "#f97316"; ctx.lineWidth = 2.4;
+      ctx.beginPath(); ctx.moveTo(x - 6, y); ctx.lineTo(x + 6, y); ctx.moveTo(x, y - 6); ctx.lineTo(x, y + 6); ctx.stroke();
+    }
+    // veľký blesk
+    ctx.save(); ctx.shadowColor = "#fde047"; ctx.shadowBlur = 40; ctx.fillStyle = "#fef08a";
+    ctx.beginPath(); const bx = 1030, by = 70;
+    ctx.moveTo(bx, by); ctx.lineTo(bx - 70, by + 170); ctx.lineTo(bx - 20, by + 170); ctx.lineTo(bx - 60, by + 320); ctx.lineTo(bx + 60, by + 130); ctx.lineTo(bx + 5, by + 130); ctx.lineTo(bx + 45, by); ctx.closePath(); ctx.fill(); ctx.restore();
+  },
+  satellite(ctx) {
+    // zem + more pod oblakmi
+    const g = ctx.createLinearGradient(560, 0, 1200, 630); g.addColorStop(0, "#22432a"); g.addColorStop(1, "#1b3150");
+    ctx.save(); roundRect(ctx, 560, 40, 610, 550, 28); ctx.clip(); ctx.fillStyle = g; ctx.fillRect(560, 40, 640, 560);
+    drawMap(ctx, { fill: "rgba(70,110,60,0.6)", lines: "rgba(255,255,255,0.12)" });
+    ctx.filter = "blur(10px)";
+    const R = rng(9);
+    for (let i = 0; i < 70; i++) {
+      const a = R() * Math.PI * 2, d = 60 + R() * 260;
+      const x = 900 + Math.cos(a) * d * 1.2, y = 300 + Math.sin(a) * d * 0.8;
+      ctx.beginPath(); ctx.ellipse(x, y, 30 + R() * 70, 16 + R() * 34, a + 1.2, 0, 7);
+      ctx.fillStyle = `rgba(255,255,255,${0.25 + R() * 0.5})`; ctx.fill();
+    }
+    ctx.filter = "none"; borderGlow(ctx, "rgba(255,230,120,0.7)"); ctx.restore();
+    ctx.strokeStyle = "rgba(255,255,255,0.18)"; ctx.lineWidth = 2; roundRect(ctx, 560, 40, 610, 550, 28); ctx.stroke();
+  },
+  reports(ctx) {
+    drawMap(ctx, { glow: "rgba(56,189,248,0.3)" });
+    borderGlow(ctx, "rgba(255,255,255,0.4)");
+    const pins = [[17.3, 48.4, "⛈️", "#7c3aed"], [18.2, 48.9, "🌧️", "#2563eb"], [19.3, 48.6, "🧊", "#0891b2"], [20.4, 49.1, "🌨️", "#64748b"], [21.3, 48.8, "💨", "#0d9488"], [19.9, 48.3, "⚡", "#ca8a04"], [17.9, 48.15, "🌫️", "#475569"], [22.0, 49.0, "☀️", "#ea580c"]];
+    for (const [lo, la, e, c] of pins) {
+      const [x, y] = P(lo, la);
+      ctx.save(); ctx.shadowColor = "rgba(0,0,0,0.5)"; ctx.shadowBlur = 12;
+      ctx.beginPath(); ctx.arc(x, y - 30, 28, 0, 7); ctx.fillStyle = c; ctx.fill();
+      ctx.beginPath(); ctx.moveTo(x - 12, y - 10); ctx.lineTo(x, y + 6); ctx.lineTo(x + 12, y - 10); ctx.fill(); ctx.restore();
+      ctx.font = "30px 'Segoe UI Emoji'"; ctx.textAlign = "center"; ctx.textBaseline = "middle"; ctx.fillText(e, x, y - 29); ctx.textAlign = "left";
+    }
+  },
+  forecast(ctx) {
+    const days = [["Dnes", "⛅", "18°", "9°"], ["Zajtra", "🌦️", "15°", "8°"], ["Streda", "⛈️", "21°", "12°"], ["Štvrtok", "☀️", "24°", "11°"]];
+    days.forEach(([d, e, hi, lo], i) => {
+      const x = 590 + i * 148, y = 150;
+      roundRect(ctx, x, y, 136, 300, 24); ctx.fillStyle = "rgba(255,255,255,0.07)"; ctx.fill();
+      ctx.strokeStyle = "rgba(255,255,255,0.14)"; ctx.lineWidth = 1.5; ctx.stroke();
+      ctx.textAlign = "center"; ctx.fillStyle = "#c3cfe0"; ctx.font = "600 22px Inter"; ctx.textBaseline = "middle"; ctx.fillText(d, x + 68, y + 38);
+      ctx.font = "64px 'Segoe UI Emoji'"; ctx.fillText(e, x + 68, y + 130);
+      ctx.fillStyle = "#fff"; ctx.font = "800 38px Inter"; ctx.fillText(hi, x + 68, y + 215);
+      ctx.fillStyle = "#7f93b2"; ctx.font = "600 26px Inter"; ctx.fillText(lo, x + 68, y + 258); ctx.textAlign = "left";
+    });
+  },
+  districts(ctx) {
+    const R = rng(13); const icons = ["☀️", "⛅", "🌧️", "⛈️", "🌥️"];
+    const colors = ["#f59e0b", "#60a5fa", "#2563eb", "#7c3aed", "#94a3b8"];
+    const pick = new Map(GEO.features.map((f) => { const [lo] = centroid(f); const k = Math.min(4, Math.floor(((lo - 16.8) / 5.8) * 3 + R() * 2)); return [f, k]; }));
+    drawMap(ctx, { fillFn: (f) => hexA(colors[pick.get(f)], 0.55), lines: "rgba(255,255,255,0.35)", glow: "rgba(96,165,250,0.35)" });
+    borderGlow(ctx, "rgba(255,255,255,0.7)");
+    ctx.font = "34px 'Segoe UI Emoji'"; ctx.textAlign = "center"; ctx.textBaseline = "middle";
+    for (const [lo, la, k] of [[17.4, 48.4, 0], [18.5, 49.0, 2], [19.6, 48.5, 1], [20.6, 49.1, 3], [21.6, 48.8, 4], [18.4, 48.1, 0]]) { const [x, y] = P(lo, la); ctx.fillText(icons[k], x, y); }
+    ctx.textAlign = "left";
+  },
+  snow(ctx) {
+    const R = rng(17);
+    drawMap(ctx, { fillFn: (f) => { const [lo, la] = centroid(f); const s = la > 48.9 || (lo > 19 && lo < 20.6 && la > 48.6) ? 0.85 : la > 48.5 ? 0.5 : 0.2; return `rgba(${200 + 55 * s},${220 + 35 * s},255,${0.25 + s * 0.6})`; }, lines: "rgba(20,40,80,0.35)", glow: "rgba(186,230,253,0.45)" });
+    borderGlow(ctx, "rgba(255,255,255,0.8)");
+    ctx.fillStyle = "rgba(255,255,255,0.85)";
+    for (let i = 0; i < 90; i++) { const x = 570 + R() * 600, y = 40 + R() * 560, r = 1.5 + R() * 3.5; ctx.beginPath(); ctx.arc(x, y, r, 0, 7); ctx.fill(); }
+    ctx.font = "800 26px Inter"; ctx.textBaseline = "middle";
+    for (const [lo, la, t] of [[20.1, 49.17, "85 cm"], [19.6, 48.92, "40 cm"], [18.9, 49.27, "35 cm"]]) {
+      const [x, y] = P(lo, la); const w = ctx.measureText(t).width + 22;
+      roundRect(ctx, x - w / 2, y - 18, w, 36, 10); ctx.fillStyle = "rgba(10,25,50,0.85)"; ctx.fill(); ctx.fillStyle = "#e0f2fe"; ctx.textAlign = "center"; ctx.fillText(t, x, y + 1); ctx.textAlign = "left";
+    }
+  },
+  upper(ctx) {
+    ctx.save(); roundRect(ctx, 560, 40, 610, 550, 28); ctx.clip();
+    const cols = ["#1e3a8a", "#2563eb", "#38bdf8", "#34d399", "#facc15", "#fb923c", "#ef4444"];
+    for (let k = 7; k >= 0; k--) {
+      ctx.beginPath();
+      for (let a = 0; a <= 64; a++) { const t = (a / 64) * Math.PI * 2; const r = 40 + k * 46 + Math.sin(t * 3 + k) * 14; const x = 900 + Math.cos(t) * r * 1.35, y = 330 + Math.sin(t) * r * 0.85; a ? ctx.lineTo(x, y) : ctx.moveTo(x, y); }
+      ctx.closePath(); ctx.fillStyle = hexA(cols[Math.min(6, 7 - k)], 0.55); ctx.fill(); ctx.strokeStyle = "rgba(255,255,255,0.35)"; ctx.lineWidth = 1.4; ctx.stroke();
+    }
+    drawMap(ctx, { fill: "rgba(10,20,40,0.15)", lines: "rgba(255,255,255,0.2)" });
+    borderGlow(ctx, "rgba(255,255,255,0.75)"); ctx.restore();
+    ctx.font = "800 28px Inter"; ctx.fillStyle = "#fff"; ctx.textBaseline = "middle"; ctx.fillText("850 hPa", 1010, 90);
+  },
+  euroRadar(ctx) {
+    ctx.save(); roundRect(ctx, 560, 40, 610, 550, 28); ctx.clip();
+    ctx.fillStyle = "#0e1a2f"; ctx.fillRect(560, 40, 620, 560);
+    ctx.filter = "blur(2px)";
+    const R = rng(31); const pal = ["#36c95b", "#a8e23a", "#ffe23d", "#ff9a1f", "#e8262b"];
+    for (let i = 0; i < 22; i++) { const cx = 580 + R() * 580, cy = 60 + R() * 510, rr = 16 + R() * 50;
+      for (let k = 0; k < 5; k++) { const q = rr * (1 - k / 5.6); ctx.beginPath(); ctx.ellipse(cx + (R() - 0.5) * q * 0.4, cy, q * 1.4, q * 0.8, R(), 0, 7); ctx.fillStyle = pal[k]; ctx.globalAlpha = 0.85; ctx.fill(); } }
+    ctx.filter = "none"; ctx.globalAlpha = 1;
+    drawMap(ctx, { fill: "rgba(255,255,255,0.06)", lines: "rgba(255,255,255,0.1)" }); borderGlow(ctx, "rgba(255,255,255,0.8)");
+    ctx.restore(); ctx.strokeStyle = "rgba(255,255,255,0.18)"; ctx.lineWidth = 2; roundRect(ctx, 560, 40, 610, 550, 28); ctx.stroke();
+  },
+  sky(ctx) {
+    ctx.save(); roundRect(ctx, 560, 40, 610, 550, 28); ctx.clip();
+    const g = ctx.createLinearGradient(0, 40, 0, 590); g.addColorStop(0, "#020617"); g.addColorStop(1, "#1e1b4b"); ctx.fillStyle = g; ctx.fillRect(560, 40, 620, 560);
+    const R = rng(2);
+    for (let i = 0; i < 260; i++) { ctx.beginPath(); ctx.arc(560 + R() * 610, 40 + R() * 550, R() * 1.8, 0, 7); ctx.fillStyle = `rgba(255,255,255,${0.3 + R() * 0.7})`; ctx.fill(); }
+    ctx.filter = "blur(18px)";
+    for (let i = 0; i < 5; i++) { ctx.beginPath(); ctx.ellipse(780 + i * 90, 470 - i * 30, 140, 40, -0.35, 0, 7); ctx.fillStyle = `rgba(52,211,153,${0.35 - i * 0.04})`; ctx.fill(); }
+    ctx.filter = "none";
+    ctx.save(); ctx.shadowColor = "#fef9c3"; ctx.shadowBlur = 50; ctx.beginPath(); ctx.arc(1040, 160, 62, 0, 7); ctx.fillStyle = "#fefce8"; ctx.fill(); ctx.restore();
+    ctx.beginPath(); ctx.arc(1068, 145, 58, 0, 7); ctx.fillStyle = "#020617"; ctx.globalCompositeOperation = "destination-out"; ctx.fill(); ctx.globalCompositeOperation = "source-over";
+    // silueta hôr
+    ctx.beginPath(); ctx.moveTo(560, 590); const peaks = [[600, 520], [680, 470], [740, 505], [820, 430], [900, 495], [980, 455], [1060, 510], [1170, 480], [1170, 590]];
+    for (const [x, y] of peaks) ctx.lineTo(x, y); ctx.closePath(); ctx.fillStyle = "#020617"; ctx.fill();
+    ctx.restore();
+  },
+  news(ctx) {
+    const items = [["⛈️", "Silné búrky zasiahli juh krajiny", "pred 2 h"], ["🌡️", "Nový teplotný rekord v Hurbanove", "včera"], ["❄️", "Prvý sneh v Tatrách", "pred 3 dňami"]];
+    items.forEach(([e, t, d], i) => {
+      const x = 590 + i * 14, y = 120 + i * 140;
+      ctx.save(); ctx.shadowColor = "rgba(0,0,0,0.45)"; ctx.shadowBlur = 24;
+      roundRect(ctx, x, y, 560, 118, 22); ctx.fillStyle = "#13223d"; ctx.fill(); ctx.restore();
+      ctx.strokeStyle = "rgba(255,255,255,0.12)"; ctx.stroke();
+      ctx.font = "48px 'Segoe UI Emoji'"; ctx.textBaseline = "middle"; ctx.fillText(e, x + 26, y + 59);
+      ctx.fillStyle = "#fff"; ctx.font = "700 25px Inter"; ctx.fillText(t, x + 100, y + 46);
+      ctx.fillStyle = "#8aa0bf"; ctx.font = "500 19px Inter"; ctx.fillText(d, x + 100, y + 80);
+    });
+  },
+  encyclopedia(ctx) {
+    const cards = [["☁️", "Kumulus"], ["⛈️", "Supercela"], ["🌪️", "Tornádo"], ["🌈", "Dúha"], ["🧊", "Krúpy"], ["🌫️", "Hmla"]];
+    cards.forEach(([e, t], i) => {
+      const x = 595 + (i % 3) * 194, y = 120 + Math.floor(i / 3) * 210;
+      roundRect(ctx, x, y, 178, 190, 24); ctx.fillStyle = "rgba(255,255,255,0.07)"; ctx.fill(); ctx.strokeStyle = "rgba(255,255,255,0.14)"; ctx.lineWidth = 1.5; ctx.stroke();
+      ctx.textAlign = "center"; ctx.textBaseline = "middle"; ctx.font = "70px 'Segoe UI Emoji'"; ctx.fillText(e, x + 89, y + 82);
+      ctx.fillStyle = "#fff"; ctx.font = "700 24px Inter"; ctx.fillText(t, x + 89, y + 155); ctx.textAlign = "left";
+    });
+  },
+  forum(ctx) {
+    const msgs = [["Martin", "V Nitre práve padajú krúpy veľkosti hrášku! 🧊", 0], ["Zuzka", "U nás v Trnave sa mračí, blíži sa to?", 1], ["SWS", "Bunka sa posúva na severovýchod, do 30 min ste na rade. ⛈️", 0]];
+    msgs.forEach(([n, t, r], i) => {
+      const y = 110 + i * 158; const x = r ? 680 : 595; const w = 480;
+      roundRect(ctx, x, y, w, 132, 26); ctx.fillStyle = n === "SWS" ? "rgba(56,189,248,0.22)" : "rgba(255,255,255,0.08)"; ctx.fill();
+      ctx.strokeStyle = "rgba(255,255,255,0.14)"; ctx.lineWidth = 1.5; ctx.stroke();
+      ctx.fillStyle = n === "SWS" ? "#7dd3fc" : "#c3cfe0"; ctx.font = "700 20px Inter"; ctx.textBaseline = "alphabetic"; ctx.fillText(n, x + 24, y + 38);
+      ctx.fillStyle = "#fff"; ctx.font = "500 23px Inter"; let yy = y + 74; for (const l of wrap(ctx, t, w - 48).slice(0, 2)) { ctx.fillText(l, x + 24, yy); yy += 30; }
+    });
+  },
+  home(ctx) {
+    drawMap(ctx, { glow: "rgba(56,189,248,0.4)" });
+    ctx.save(); ctx.filter = "blur(2px)"; ctx.globalAlpha = 0.9;
+    blobs(ctx, 44, 6, ["#36c95b", "#a8e23a", "#ffe23d", "#ff9a1f", "#e8262b"], { r0: 22, r1: 58 });
+    ctx.restore();
+    borderGlow(ctx, "rgba(255,255,255,0.7)");
+    ctx.save(); ctx.shadowColor = "#fde047"; ctx.shadowBlur = 36; ctx.fillStyle = "#fef08a";
+    ctx.beginPath(); const bx = 1080, by = 60;
+    ctx.moveTo(bx, by); ctx.lineTo(bx - 56, by + 140); ctx.lineTo(bx - 16, by + 140); ctx.lineTo(bx - 48, by + 260); ctx.lineTo(bx + 48, by + 105); ctx.lineTo(bx + 4, by + 105); ctx.lineTo(bx + 36, by); ctx.closePath(); ctx.fill(); ctx.restore();
+    const badges = [["🌡️ 24,8 °C", 17.2, 48.05], ["⚠️ Výstraha", 20.6, 48.45], ["💨 78 km/h", 19.0, 49.45]];
+    ctx.font = "700 22px Inter, 'Segoe UI Emoji'"; ctx.textBaseline = "middle";
+    for (const [t, lo, la] of badges) { const [x, y] = P(lo, la); const w = ctx.measureText(t).width + 26; roundRect(ctx, x - w / 2, y - 20, w, 40, 12); ctx.fillStyle = "rgba(5,10,20,0.85)"; ctx.fill(); ctx.strokeStyle = "rgba(255,255,255,0.2)"; ctx.stroke(); ctx.fillStyle = "#fff"; ctx.textAlign = "center"; ctx.fillText(t, x, y + 1); ctx.textAlign = "left"; }
+  },
+};
+
+// ── detský štýl ──────────────────────────────────────────────────────────
+const KIDS_PHOTO = { burka: "burka.jpg", dazd: "dazd.jpg", vietor: "vietor.jpg", krupy: "krupy.jpg", "sneh-mraz": "sneh-mraz.jpg", horucava: "horucava.jpg", hmla: "hmla.jpg" };
+const PHOTOS = {};
+async function kidsArt(ctx, c) {
+  const g = ctx.createLinearGradient(0, 0, W, H); g.addColorStop(0, "#dff1ff"); g.addColorStop(1, "#fff4cf");
+  ctx.fillStyle = g; ctx.fillRect(0, 0, W, H);
+  const r = ctx.createRadialGradient(950, 300, 10, 950, 300, 520); r.addColorStop(0, hexA(c.accent, 0.3)); r.addColorStop(1, "rgba(255,255,255,0)");
+  ctx.fillStyle = r; ctx.fillRect(0, 0, W, H);
+  // dúhový pásik dole
+  ["#e5487d", "#f2791c", "#e0a800", "#14a37f", "#2f80ed", "#7b4fd6"].forEach((col, i) => { ctx.fillStyle = col; ctx.fillRect(i * (W / 6), H - 12, W / 6 + 1, 12); });
+
+  const box = { x: 600, y: 60, w: 560, h: 470 };
+  ctx.save(); ctx.translate(box.x + box.w / 2, box.y + box.h / 2); ctx.rotate(0.03); ctx.translate(-(box.x + box.w / 2), -(box.y + box.h / 2));
+  ctx.shadowColor = "rgba(30,50,90,0.25)"; ctx.shadowBlur = 30; ctx.shadowOffsetY = 10;
+  roundRect(ctx, box.x - 12, box.y - 12, box.w + 24, box.h + 24, 40); ctx.fillStyle = "#fff"; ctx.fill(); ctx.shadowColor = "transparent";
+  roundRect(ctx, box.x, box.y, box.w, box.h, 30); ctx.clip();
+  if (c.grid) {
+    const ids = c.grid; const cw = box.w / 2, ch = box.h / 2;
+    ids.forEach((id, i) => { const p = PHOTOS[id]; const x = box.x + (i % 2) * cw, y = box.y + Math.floor(i / 2) * ch; if (p) coverImg(ctx, p, x + 3, y + 3, cw - 6, ch - 6); });
+  } else if (c.photo && PHOTOS[c.photo]) {
+    coverImg(ctx, PHOTOS[c.photo], box.x, box.y, box.w, box.h);
+  } else {
+    const gg = ctx.createLinearGradient(box.x, box.y, box.x + box.w, box.y + box.h);
+    gg.addColorStop(0, hexA(c.accent, 0.35)); gg.addColorStop(1, hexA(c.accent, 0.85));
+    ctx.fillStyle = gg; ctx.fillRect(box.x, box.y, box.w, box.h);
+    ctx.font = "230px 'Segoe UI Emoji'"; ctx.textAlign = "center"; ctx.textBaseline = "middle"; ctx.fillText(c.emoji, box.x + box.w / 2, box.y + box.h / 2 + 10); ctx.textAlign = "left";
+  }
+  ctx.restore();
+  if (c.emoji && (c.photo || c.grid)) {
+    ctx.save(); ctx.shadowColor = "rgba(30,50,90,0.3)"; ctx.shadowBlur = 20;
+    ctx.beginPath(); ctx.arc(615, 520, 62, 0, 7); ctx.fillStyle = "#fff"; ctx.fill(); ctx.restore();
+    ctx.font = "70px 'Segoe UI Emoji'"; ctx.textAlign = "center"; ctx.textBaseline = "middle"; ctx.fillText(c.emoji, 615, 524); ctx.textAlign = "left";
+  }
+}
+function coverImg(ctx, im, x, y, w, h) {
+  const s = Math.max(w / im.width, h / im.height); const iw = im.width * s, ih = im.height * s;
+  ctx.drawImage(im, x + (w - iw) / 2, y + (h - ih) / 2, iw, ih);
+}
+
+// ── zoznam obrázkov ──────────────────────────────────────────────────────
+const T = (id, path, title, sub, theme, accent, tag) => ({ id, path, title, sub, theme, accent, tag });
+const K2 = (id, path, title, sub, accent, emoji, extra = {}) => ({ id, path, title, sub, kids: true, accent, emoji, tag: "Pre deti 7–10 rokov", ...extra });
+const CONFIGS = [
+  T("default", "/", "Počasie na Slovensku naživo", "Výstrahy, radar, predpovede a hlásenia z celej krajiny.", "home", "#38bdf8", "Severe Weather Slovakia"),
+  T("radar", "/radar", "Radar zrážok", "Kde práve prší a kam sa búrky posúvajú – Slovensko a okolie.", "radar", "#22c55e", "Naživo"),
+  T("druzica", "/druzica", "Družicové snímky", "Meteosat: oblačnosť, búrky a hmla nad Slovenskom každých 5 minút.", "satellite", "#facc15", "Meteosat"),
+  T("teplota", "/pocasie", "Teplota vzduchu", "Merania zo všetkých meteostaníc SHMÚ, rekordy a extrémy dňa.", "temp", "#fb923c", "Merania"),
+  T("zrazky", "/zrazky", "Zrážky", "Koľko napršalo za hodinu, deň aj týždeň – radar aj stanice.", "precip", "#60a5fa", "Úhrny"),
+  T("vietor", "/vietor", "Vietor a nárazy", "Rýchlosť a smer vetra zo staníc, najsilnejšie nárazy.", "wind", "#2dd4bf", "Naživo"),
+  T("blesky", "/blesky", "Mapa bleskov", "Údery bleskov nad Slovenskom v reálnom čase.", "lightning", "#fde047", "Naživo"),
+  T("hlasenia", "/hlasenia", "Hlásenia počasia", "Čo práve hlásia ľudia: búrky, krúpy, sneh, vietor a hmla.", "reports", "#38bdf8", "Komunita"),
+  T("predpovede", "/predpovede", "Predpoveď počasia", "Podrobné predpovede a výstrahy od meteorológov SWS.", "forecast", "#38bdf8", "Predpoveď"),
+  T("okresy", "/predpoved-okresy", "Predpoveď pre okresy", "Počasie na najbližšie dni pre každý okres Slovenska.", "districts", "#60a5fa", "79 okresov"),
+  T("sneh", "/snehova-pokryvka", "Snehová pokrývka", "Koľko snehu leží na horách aj v mestách – z hlásení ľudí.", "snow", "#bae6fd", "Sneh"),
+  T("vyskove-mapy", "/vyskove-mapy", "Výškové mapy", "Teplota a vietor vo výškach – pre nadšencov meteorológie.", "upper", "#facc15", "Pre nadšencov"),
+  T("radar-europa", "/radar-europa", "Radar Európa", "Zrážky a búrky nad celou strednou Európou.", "euroRadar", "#22c55e", "Európa"),
+  T("obloha", "/obloha", "Obloha a astronómia", "Fázy Mesiaca, polárna žiara a čo uvidíš dnes v noci.", "sky", "#a78bfa", "Astronómia"),
+  T("aktuality", "/aktuality", "Aktuality", "Novinky a články zo sveta počasia na Slovensku.", "news", "#38bdf8", "Novinky"),
+  T("encyklopedia", "/encyklopedia", "SWSkopédia", "Encyklopédia počasia: oblaky, búrky, javy a pojmy zrozumiteľne.", "encyclopedia", "#a78bfa", "Encyklopédia"),
+  T("diskusia", "/diskusia", "Diskusia o počasí", "Pýtaj sa, hlás a debatuj s ďalšími nadšencami počasia.", "forum", "#38bdf8", "Komunita"),
+  K2("deti", "/deti", "Počasie pre deti", "Prečo blýska a odkiaľ padá dážď? Vysvetlenie, pravidlá bezpečnosti a kvízy.", "#2f80ed", "🌦️", { grid: ["burka", "dazd", "vietor", "sneh-mraz"] }),
+  K2("deti-ucitelky", "/deti/pre-ucitelky", "Počasie na hodinu", "Ciele, otázky do diskusie, pokusy a pracovné listy na tlač.", "#14a37f", "📄", { tag: "Pre učiteľky" }),
+  K2("deti-trieda", "/deti/trieda", "Kvíz pre celú triedu", "Veľké otázky na tabuľu alebo projektor a súťaž tímov.", "#e5487d", "🧑‍🏫", { tag: "Pre učiteľky" }),
+  K2("deti-kviz", "/deti/kviz", "Veľký kvíz o počasí", "Otázky zo všetkých tém – zvládneš diplom malého meteorológa?", "#7b4fd6", "🏆", { grid: ["krupy", "horucava", "hmla", "burka"] }),
+  K2("deti-oblaky", "/deti/oblaky", "Oblaky", "Z čoho sú oblaky a ako z nich vyčítať počasie.", "#5b8def", "☁️"),
+  K2("deti-dazd", "/deti/dazd", "Dážď", "Odkiaľ padá voda z neba a čo robiť pri silnom daždi.", "#2f80ed", "🌧️", { photo: "dazd" }),
+  K2("deti-burka", "/deti/burka", "Búrka", "Prečo blýska a hrmí a čo robiť, keď ťa zastihne búrka.", "#7b4fd6", "⛈️", { photo: "burka" }),
+  K2("deti-blesk", "/deti/blesk", "Blesk a hrom", "Najväčšia iskra na svete a ako zistiť, ako ďaleko je búrka.", "#e0a800", "⚡"),
+  K2("deti-krupy", "/deti/krupy", "Krúpy", "Ako vzniká ľad z neba a kam sa pred ním schovať.", "#13a8b8", "🧊", { photo: "krupy" }),
+  K2("deti-vietor", "/deti/vietor", "Vietor", "Prečo fúka a ako byť v bezpečí pri víchrici.", "#14a37f", "🌬️", { photo: "vietor" }),
+  K2("deti-sneh-mraz", "/deti/sneh-mraz", "Sneh a mráz", "Ako vzniká vločka a ako sa v zime obliecť.", "#3aa0e0", "❄️", { photo: "sneh-mraz" }),
+  K2("deti-horucava", "/deti/horucava", "Horúčava", "Ako zvládnuť horúce dni bez úpalu.", "#f2791c", "☀️", { photo: "horucava" }),
+  K2("deti-hmla", "/deti/hmla", "Hmla", "Prečo nevidno a ako sa v hmle správať na ceste.", "#7d8a99", "🌫️", { photo: "hmla" }),
+  K2("deti-duha", "/deti/duha", "Dúha", "Ako vzniká sedem farieb na oblohe.", "#e5487d", "🌈"),
+  K2("deti-povodne", "/deti/povodne", "Povodne", "Prečo sa rieky vylievajú a ako byť v bezpečí.", "#1f6fb2", "🌊"),
+];
+
+async function render(c) {
+  const cv = document.createElement("canvas"); cv.width = W; cv.height = H;
+  const ctx = cv.getContext("2d");
+  if (c.kids) { await kidsArt(ctx, c); textBlock(ctx, c, { kids: true }); }
+  else { darkBg(ctx, c.accent); THEMES[c.theme](ctx, c);
+    // jemné stmavenie pod textom
+    const fade = ctx.createLinearGradient(0, 0, 640, 0); fade.addColorStop(0, "rgba(5,9,19,0.9)"); fade.addColorStop(0.75, "rgba(5,9,19,0.55)"); fade.addColorStop(1, "rgba(5,9,19,0)");
+    ctx.fillStyle = fade; ctx.fillRect(0, 0, 640, H);
+    textBlock(ctx, c); }
+  return cv;
+}
+
+async function save(cv, name, target) {
+  const blob = await new Promise((ok) => cv.toBlob(ok, "image/jpeg", 0.86));
+  const r = await fetch(`/save?name=${name}&target=${target}`, { method: "POST", body: blob });
+  return `${name}: ${await r.text()} B`;
+}
+
+async function main() {
+  await document.fonts.load("900 60px Inter"); await document.fonts.load("500 26px Inter"); await document.fonts.load("700 20px Inter");
+  await document.fonts.load("800 60px 'Baloo 2'");
+  GEO = await (await fetch("/public/data/sk-districts.geojson")).json();
+  LOGO = await img("/public/icons/logo-header.webp");
+  for (const [id, f] of Object.entries(KIDS_PHOTO)) PHOTOS[id] = await img("/assets/deti/" + f);
+  const q = new URLSearchParams(location.search);
+  const only = q.get("only")?.split(",");
+  const target = q.get("target") || "samples";
+  const list = only ? CONFIGS.filter((c) => only.includes(c.id)) : CONFIGS;
+  const log = [];
+  for (const c of list) {
+    const cv = await render(c);
+    const fig = document.createElement("figure"); fig.appendChild(cv);
+    const cap = document.createElement("figcaption"); cap.textContent = c.id; fig.appendChild(cap);
+    document.getElementById("list").appendChild(fig);
+    if (q.get("save")) log.push(await save(cv, c.id, target));
+  }
+  document.getElementById("status").textContent = "hotovo " + list.length + " " + log.join(", ");
+  window.__done = log;
+}
+main();
+</script>
+</body>
+</html>
