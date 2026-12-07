@@ -17,7 +17,8 @@ export default function BottomNav() {
   const items = [
     // Úvod je vždy "/", krajinu si pamätá sám (/cz a podobné neexistujú).
     { to: "/", label: t("nav.home"), icon: Home, exact: true },
-    { to: mapLinksFor(country)[0]!.to, label: t("nav.maps"), icon: MapIcon },
+    // „Mapy“ otvára radar, aj keď je v lište prvá Družica
+    { to: mapLinksFor(country).find((m) => m.labelKey === "map.radar")!.to, label: t("nav.maps"), icon: MapIcon },
     { to: countryPath(country, "/hlasenia"), label: t("nav.bottom.report"), icon: Plus, primary: true },
     {
       to: country === "SK" ? "/predpovede" : countryPath(country, "/predpoved-okresy"),

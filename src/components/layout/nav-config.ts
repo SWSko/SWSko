@@ -32,53 +32,53 @@ export type MapLink = { to: string; labelKey: TranslationKey; icon: LucideIcon }
 
 /** Mapy — najdôležitejšia časť webu, vždy samostatné odkazy (nikdy v rozbaľovačke). */
 export const MAP_LINKS: MapLink[] = [
-  { to: "/radar", labelKey: "map.radar", icon: Radar },
   { to: "/druzica", labelKey: "map.satellite", icon: Satellite },
-  { to: "/zrazky", labelKey: "map.precip", icon: CloudRain },
-  { to: "/blesky", labelKey: "map.lightning", icon: Zap },
-  { to: "/vietor", labelKey: "map.wind", icon: Wind },
+  { to: "/radar", labelKey: "map.radar", icon: Radar },
   { to: "/pocasie", labelKey: "map.temp", icon: Thermometer },
+  { to: "/zrazky", labelKey: "map.precip", icon: CloudRain },
+  { to: "/vietor", labelKey: "map.wind", icon: Wind },
+  { to: "/blesky", labelKey: "map.lightning", icon: Zap },
   { to: "/hlasenia", labelKey: "map.reports", icon: MapPin },
 ];
 
 /** Mapy pre Česko a Rakúsko — radar je zároveň zrážková mapa. */
 export const CZ_MAP_LINKS: MapLink[] = [
-  { to: "/cz/radar", labelKey: "map.radar", icon: Radar },
   { to: "/cz/druzica", labelKey: "map.satellite", icon: Satellite },
-  { to: "/cz/zrazky", labelKey: "map.precip", icon: CloudRain },
-  { to: "/cz/blesky", labelKey: "map.lightning", icon: Zap },
-  { to: "/cz/vietor", labelKey: "map.wind", icon: Wind },
+  { to: "/cz/radar", labelKey: "map.radar", icon: Radar },
   { to: "/cz/pocasie", labelKey: "map.temp", icon: Thermometer },
+  { to: "/cz/zrazky", labelKey: "map.precip", icon: CloudRain },
+  { to: "/cz/vietor", labelKey: "map.wind", icon: Wind },
+  { to: "/cz/blesky", labelKey: "map.lightning", icon: Zap },
   { to: "/cz/hlasenia", labelKey: "map.reports", icon: MapPin },
 ];
 
 export const AT_MAP_LINKS: MapLink[] = [
-  { to: "/at/radar", labelKey: "map.radar", icon: Radar },
   { to: "/at/druzica", labelKey: "map.satellite", icon: Satellite },
-  { to: "/at/zrazky", labelKey: "map.precip", icon: CloudRain },
-  { to: "/at/blesky", labelKey: "map.lightning", icon: Zap },
-  { to: "/at/vietor", labelKey: "map.wind", icon: Wind },
+  { to: "/at/radar", labelKey: "map.radar", icon: Radar },
   { to: "/at/pocasie", labelKey: "map.temp", icon: Thermometer },
+  { to: "/at/zrazky", labelKey: "map.precip", icon: CloudRain },
+  { to: "/at/vietor", labelKey: "map.wind", icon: Wind },
+  { to: "/at/blesky", labelKey: "map.lightning", icon: Zap },
   { to: "/at/hlasenia", labelKey: "map.reports", icon: MapPin },
 ];
 
 export const PL_MAP_LINKS: MapLink[] = [
-  { to: "/pl/radar", labelKey: "map.radar", icon: Radar },
   { to: "/pl/druzica", labelKey: "map.satellite", icon: Satellite },
-  { to: "/pl/zrazky", labelKey: "map.precip", icon: CloudRain },
-  { to: "/pl/blesky", labelKey: "map.lightning", icon: Zap },
-  { to: "/pl/vietor", labelKey: "map.wind", icon: Wind },
+  { to: "/pl/radar", labelKey: "map.radar", icon: Radar },
   { to: "/pl/pocasie", labelKey: "map.temp", icon: Thermometer },
+  { to: "/pl/zrazky", labelKey: "map.precip", icon: CloudRain },
+  { to: "/pl/vietor", labelKey: "map.wind", icon: Wind },
+  { to: "/pl/blesky", labelKey: "map.lightning", icon: Zap },
   { to: "/pl/hlasenia", labelKey: "map.reports", icon: MapPin },
 ];
 
 export const HU_MAP_LINKS: MapLink[] = [
-  { to: "/hu/radar", labelKey: "map.radar", icon: Radar },
   { to: "/hu/druzica", labelKey: "map.satellite", icon: Satellite },
-  { to: "/hu/zrazky", labelKey: "map.precip", icon: CloudRain },
-  { to: "/hu/blesky", labelKey: "map.lightning", icon: Zap },
-  { to: "/hu/vietor", labelKey: "map.wind", icon: Wind },
+  { to: "/hu/radar", labelKey: "map.radar", icon: Radar },
   { to: "/hu/pocasie", labelKey: "map.temp", icon: Thermometer },
+  { to: "/hu/zrazky", labelKey: "map.precip", icon: CloudRain },
+  { to: "/hu/vietor", labelKey: "map.wind", icon: Wind },
+  { to: "/hu/blesky", labelKey: "map.lightning", icon: Zap },
   { to: "/hu/hlasenia", labelKey: "map.reports", icon: MapPin },
 ];
 
