@@ -1,6 +1,6 @@
 import { Link, useRouter, useRouterState } from "@tanstack/react-router";
 import { useEffect, useState } from "react";
-import { Menu, LogOut, UserCircle2, Search, ShieldCheck } from "lucide-react";
+import { Menu, LogIn, LogOut, UserCircle2, Search, ShieldCheck } from "lucide-react";
 import { supabase } from "@/integrations/supabase/client";
 import { NotificationBell } from "@/components/NotificationBell";
 import { ForceRefreshButton } from "@/components/UpdateChecker";
@@ -119,31 +119,35 @@ export default function SiteHeader() {
             )}
           </div>
 
-          {/* Mobil: len najpotrebnejšie, téma a jazyk sú v menu. */}
-          <div className="flex shrink-0 items-center gap-1 sm:hidden">
+          {/* Mobil: hľadanie, upozornenia, téma, obnovenie a účet – bez textov, aby sa zmestili */}
+          <div className="flex shrink-0 items-center gap-0.5 sm:hidden">
             <Link
               to="/hladanie"
               search={{ q: "" }}
               aria-label={t("common.search")}
-              className="inline-flex h-11 w-11 items-center justify-center rounded-md text-muted-foreground hover:text-foreground"
+              className="inline-flex h-9 w-9 items-center justify-center rounded-md text-muted-foreground hover:text-foreground"
             >
               <Search className="h-5 w-5" />
             </Link>
             <NotificationBell />
+            <ThemeToggle />
+            <ForceRefreshButton />
             {email ? (
               <Link
                 to="/profil"
                 aria-label={t("common.profile")}
-                className="inline-flex h-11 w-11 items-center justify-center rounded-md text-muted-foreground hover:text-foreground"
+                className="inline-flex h-9 w-9 items-center justify-center rounded-md text-muted-foreground hover:text-foreground"
               >
                 <UserCircle2 className="h-5 w-5" />
               </Link>
             ) : (
               <Link
                 to="/auth"
-                className="inline-flex h-10 items-center rounded-md bg-primary px-3 text-[13px] font-semibold text-primary-foreground"
+                aria-label={t("common.signIn")}
+                title={t("common.signIn")}
+                className="inline-flex h-9 w-9 items-center justify-center rounded-md bg-primary text-primary-foreground"
               >
-                {t("common.signIn")}
+                <LogIn className="h-5 w-5" />
               </Link>
             )}
           </div>
@@ -168,10 +172,6 @@ export default function SiteHeader() {
               <span className="text-sm font-bold tracking-tight">Severe Weather Slovakia</span>
             </Link>
             <MobileNav onNavigate={() => setOpen(false)} pathname={pathname} />
-            <div className="mt-2 flex items-center gap-2 border-t border-border/60 pt-3 sm:hidden">
-              <ThemeToggle />
-              <ForceRefreshButton />
-            </div>
             {email ? (
               <>
                 {isStaff && (
