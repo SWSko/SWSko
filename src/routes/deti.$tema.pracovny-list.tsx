@@ -2,6 +2,7 @@ import { createFileRoute, Link, notFound } from "@tanstack/react-router";
 import { Printer } from "lucide-react";
 import { getTopic } from "@/lib/kids-content";
 import { getQuiz } from "@/lib/kids-quiz";
+import { WORKSHEET_STATEMENTS } from "@/lib/kids-worksheet";
 
 export const Route = createFileRoute("/deti/$tema/pracovny-list")({
   loader: ({ params }) => {
@@ -52,13 +53,7 @@ function WorksheetPage() {
   let mixed = seededShuffle(steps, slug);
   if (mixed.every((s, i) => s.order === i + 1)) mixed = [...mixed].reverse();
 
-  const rules = seededShuffle(
-    [
-      ...[...topic.outdoor.yes, ...topic.indoor.yes].slice(0, 3).map((text) => ({ text, ok: true })),
-      ...[...topic.outdoor.no, ...topic.indoor.no].slice(0, 3).map((text) => ({ text, ok: false })),
-    ],
-    slug + "-rules",
-  );
+  const rules = seededShuffle(WORKSHEET_STATEMENTS[slug] ?? [], slug + "-rules");
   const questions = getQuiz(slug).slice(0, 4);
 
   return (
@@ -110,7 +105,7 @@ function WorksheetPage() {
           </section>
 
           <section className="mt-6 break-inside-avoid">
-            <h2 className="text-xl font-bold">2. Správne alebo nesprávne? Zakrúžkuj ✔ alebo ✘</h2>
+            <h2 className="text-xl font-bold">2. Je to správne? Zakrúžkuj ✔ (správne) alebo ✘ (nesprávne)</h2>
             <ul className="mt-3 grid gap-2">
               {rules.map((r) => (
                 <li key={r.text} className="flex items-center justify-between gap-3 rounded-xl border-2 border-slate-200 px-3 py-2">
@@ -143,7 +138,7 @@ function WorksheetPage() {
 
           <section className="mt-6 break-inside-avoid">
             <h2 className="text-xl font-bold">4. Nakresli</h2>
-            <p className="mt-1 text-slate-600">Nakresli, ako vyzerá {topic.title.toLowerCase()} a čo urobíš, aby si bol v bezpečí.</p>
+            <p className="mt-1 text-slate-600">Nakresli obrázok k téme „{topic.title}“ a ukáž na ňom, čo urobíš, aby si bol v bezpečí.</p>
             <div className="mt-3 h-56 rounded-2xl border-2 border-dashed border-slate-300" />
           </section>
 

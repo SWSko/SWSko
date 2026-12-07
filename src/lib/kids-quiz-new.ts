@@ -3,7 +3,7 @@ import type { QuizQuestion } from "@/lib/kids-quiz";
 type Q = Omit<QuizQuestion, "image" | "imageAlt">;
 
 /** Otázky k témam Oblaky, Blesk a hrom, Dúha a Povodne. */
-export const NEW_KIDS_QUIZ: Record<string, Q[]> = {
+const RAW: Record<string, Q[]> = {
   oblaky: [
     {
       q: "Z čoho je oblak?",
@@ -237,3 +237,18 @@ export const NEW_KIDS_QUIZ: Record<string, Q[]> = {
     },
   ],
 };
+
+/** Správna odpoveď nesmie byť stále prvá – možnosti posunieme podľa poradia otázky (stabilne). */
+function rotate(q: Q, i: number): Q {
+  const n = q.options.length;
+  const k = (i * 2 + 1) % n;
+  return {
+    ...q,
+    options: [...q.options.slice(k), ...q.options.slice(0, k)],
+    correct: (q.correct - k + n) % n,
+  };
+}
+
+export const NEW_KIDS_QUIZ: Record<string, Q[]> = Object.fromEntries(
+  Object.entries(RAW).map(([slug, list]) => [slug, list.map(rotate)]),
+);

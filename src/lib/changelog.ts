@@ -11,6 +11,14 @@ export type ChangelogEntry = {
 /** Novinky zobrazované v paneli aktualizácie (najnovšie hore). */
 export const CHANGELOG: ChangelogEntry[] = [
   {
+    version: "2026.12.07-8",
+    date: "7. 12. 2026",
+    items: [
+      "Pracovné listy: nová úloha „Je to správne?“ s jasnými tvrdeniami ku každej téme (predtým boli správne rady omylom označené ako nesprávne).",
+      "Kvízy nových tém: správna odpoveď už nie je vždy na prvom mieste.",
+    ],
+  },
+  {
     version: "2026.12.07-7",
     date: "7. 12. 2026",
     items: [
