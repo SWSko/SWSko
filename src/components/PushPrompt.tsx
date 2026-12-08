@@ -87,7 +87,7 @@ export default function PushPrompt() {
   if (!visible) return null;
 
   return (
-    <div className="fixed inset-x-3 bottom-4 z-[1200] mx-auto max-w-lg rounded-xl border border-border bg-card/95 p-3 shadow-xl backdrop-blur">
+    <div className="fixed inset-x-3 bottom-20 sm:bottom-4 z-[1200] mx-auto max-w-lg rounded-xl border border-border bg-card/95 p-3 shadow-xl backdrop-blur">
       <div className="flex items-start gap-3">
         <span className="mt-0.5 inline-flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-primary/15 text-primary">
           <BellRingIcon className="h-4 w-4" />

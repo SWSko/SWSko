@@ -678,7 +678,9 @@ img.sws-cloud-layer {
 /* Plávajúce „+“ (pridať hlásenie) je nad mapou – skryje sa pri otvorenom dialógu
    a pri mape na celú obrazovku, aby nič neprekrývalo. */
 body:has([role="dialog"][data-state="open"]) .sws-report-fab,
-body.sws-map-full-open .sws-report-fab {
+body:has([role="dialog"][data-state="open"]) .sws-bottom-nav,
+body.sws-map-full-open .sws-report-fab,
+body.sws-map-full-open .sws-bottom-nav {
   display: none;
 }
 

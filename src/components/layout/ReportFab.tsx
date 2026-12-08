@@ -1,37 +1,66 @@
 import { Link, useRouterState } from "@tanstack/react-router";
-import { Plus } from "lucide-react";
+import { Bug, Mail, Plus } from "lucide-react";
 import { countryFromPath, countryPath } from "@/lib/countries";
 import { useHomeCountry } from "@/hooks/useHomeCountry";
 import { useT } from "@/i18n";
 
-/** Triedy plávajúceho „+“ (pridať hlásenie) – na mobile v strede dole, menšie. */
+/** Triedy plávajúceho „+“ (pridať hlásenie) – na mobile v strede spodnej lišty, menšie. */
 export const REPORT_FAB_CLASS =
-  "sws-report-fab fixed bottom-4 left-1/2 z-[1100] -translate-x-1/2 inline-flex h-12 w-12 items-center justify-center rounded-full bg-gradient-primary text-primary-foreground shadow-glow transition hover:scale-105 active:scale-95 mb-[env(safe-area-inset-bottom)] sm:left-auto sm:right-6 sm:bottom-6 sm:translate-x-0 sm:h-14 sm:w-14";
+  "sws-report-fab fixed bottom-6 left-1/2 z-[1100] -translate-x-1/2 inline-flex h-12 w-12 items-center justify-center rounded-full bg-gradient-primary text-primary-foreground shadow-glow transition hover:scale-105 active:scale-95 mb-[env(safe-area-inset-bottom)] sm:left-auto sm:right-6 sm:bottom-6 sm:translate-x-0 sm:h-14 sm:w-14";
+
+const ITEM_CLASS =
+  "flex min-w-0 flex-col items-center justify-center gap-0.5 text-[11px] font-medium text-muted-foreground transition-colors hover:text-foreground";
 
 /**
- * Tlačidlo „+“ na mobile na každej stránke – otvorí formulár nového hlásenia.
- * Na stránkach hlásení má vlastné tlačidlo (otvára formulár priamo).
+ * Spodná lišta na mobile: Kontakt · „+“ (nové hlásenie) · Nahlásiť chybu.
+ * Na stránkach hlásení má „+“ vlastné tlačidlo (otvára formulár priamo) na rovnakom mieste.
  */
 export default function ReportFab() {
   const t = useT();
   const pathname = useRouterState({ select: (s) => s.location.pathname });
   const [homeCountry] = useHomeCountry();
   if (/^\/(widget|deti|auth|reset-password|admin)(\/|$)/.test(pathname)) return null;
-  if (/^(\/(cz|at|pl|hu))?\/hlasenia\/?$/.test(pathname)) return null;
+  const onReportsPage = /^(\/(cz|at|pl|hu))?\/hlasenia\/?$/.test(pathname);
   const country = pathname === "/" ? homeCountry : countryFromPath(pathname);
 
   return (
     <>
-      {/* Rezerva, aby tlačidlo neprekrylo koniec stránky. */}
+      {/* Rezerva, aby lišta neprekryla koniec stránky. */}
       <div aria-hidden="true" className="h-16 sm:hidden" />
-      <Link
-      to={countryPath(country, "/hlasenia")}
-      search={{ nove: 1 } as never}
-      aria-label={t("map.page.reports.addBtn")}
-      className={`${REPORT_FAB_CLASS} sm:hidden`}
-    >
-      <Plus className="h-6 w-6" />
-      </Link>
+      <nav
+        aria-label={t("nav.bottom.label")}
+        className="sws-bottom-nav fixed inset-x-0 bottom-0 z-[1050] grid h-14 grid-cols-3 border-t border-border/60 bg-background/95 pb-[env(safe-area-inset-bottom)] backdrop-blur sm:hidden"
+        style={{ boxSizing: "content-box" }}
+      >
+        <Link to="/kontakt" className={ITEM_CLASS} activeProps={{ className: "text-primary" }}>
+          <Mail className="h-5 w-5" aria-hidden />
+          <span className="truncate">{t("common.contact")}</span>
+        </Link>
+        {/* stred patrí plávajúcemu „+“ */}
+        <span className={ITEM_CLASS} aria-hidden="true">
+          <span className="h-5 w-5" />
+          <span className="truncate">{t("nav.bottom.report")}</span>
+        </span>
+        <Link
+          to="/nahlasit-chybu"
+          search={pathname === "/nahlasit-chybu" ? undefined : ({ z: pathname } as never)}
+          className={ITEM_CLASS}
+          activeProps={{ className: "text-primary" }}
+        >
+          <Bug className="h-5 w-5" aria-hidden />
+          <span className="truncate">{t("nav.bottom.bug")}</span>
+        </Link>
+      </nav>
+      {onReportsPage ? null : (
+        <Link
+          to={countryPath(country, "/hlasenia")}
+          search={{ nove: 1 } as never}
+          aria-label={t("map.page.reports.addBtn")}
+          className={`${REPORT_FAB_CLASS} sm:hidden`}
+        >
+          <Plus className="h-6 w-6" />
+        </Link>
+      )}
     </>
   );
 }

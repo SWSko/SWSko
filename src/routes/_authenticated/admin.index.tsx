@@ -16,6 +16,7 @@ import {
   MessageSquareWarningIcon,
   BellRingIcon,
   ActivityIcon,
+  BugIcon,
 } from "lucide-react";
 
 
@@ -62,6 +63,12 @@ const SECTIONS = [
     label: "Upozornenia na mráz",
     desc: "Push pri poklese prízemnej teploty – zapnutie a prah",
     icon: SnowflakeIcon,
+  },
+  {
+    to: "/admin/chyby",
+    label: "Nahlásené chyby",
+    desc: "Chyby webu, ktoré poslali návštevníci",
+    icon: BugIcon,
   },
   {
     to: "/admin/burky",

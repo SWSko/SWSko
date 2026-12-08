@@ -65,6 +65,8 @@ export const sk = {
 
   "nav.temps": "Merania staníc",
   "nav.bottom.report": "Nahlásiť",
+  "nav.bottom.bug": "Nahlásiť chybu",
+  "nav.bottom.label": "Spodná lišta",
   "nav.bottom.forecast": "Predpoveď",
   "nav.bottom.stations": "Merania",
   "nav.temps.desc": "Merania staníc a historické záznamy",

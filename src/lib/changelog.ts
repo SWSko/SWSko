@@ -11,6 +11,14 @@ export type ChangelogEntry = {
 /** Novinky zobrazované v paneli aktualizácie (najnovšie hore). */
 export const CHANGELOG: ChangelogEntry[] = [
   {
+    version: "2026.12.08-14",
+    date: "8. 12. 2026",
+    items: [
+      "Na mobile je späť spodná lišta: Kontakt, tlačidlo + na nové hlásenie a Nahlásiť chybu.",
+      "Pribudol formulár Nahlásiť chybu – ak na webe niečo nefunguje, daj nám vedieť. Nájdeš ho aj v pätičke a na stránke Kontakt.",
+    ],
+  },
+  {
     version: "2026.12.08-13",
     date: "8. 12. 2026",
     items: [

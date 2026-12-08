@@ -78,7 +78,7 @@ export function UpdateChecker() {
     latest.version !== APP_VERSION ? (latest.changelog?.[0] ?? null) : null;
 
   return (
-    <div className="fixed inset-x-0 bottom-0 z-[1200] p-3 sm:bottom-4 sm:left-auto sm:right-4 sm:w-[380px] sm:p-0">
+    <div className="fixed inset-x-0 bottom-16 z-[1200] p-3 sm:bottom-4 sm:left-auto sm:right-4 sm:w-[380px] sm:p-0">
       <div className="rounded-xl border border-primary/40 bg-card/95 p-4 shadow-glow backdrop-blur">
         <div className="flex items-start gap-3">
           <Sparkles className="mt-0.5 h-5 w-5 shrink-0 text-primary" />

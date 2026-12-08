@@ -30,6 +30,7 @@ const SECTIONS: Array<[prefix: string, image: string]> = [
   ["/chat", "chat"],
   ["/mapa", "mapa"],
   ["/kontakt", "kontakt"],
+  ["/nahlasit-chybu", "kontakt"],
   ["/podmienky", "podmienky"],
   ["/gdpr", "gdpr"],
   ["/cookies", "cookies"],

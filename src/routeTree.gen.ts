@@ -26,6 +26,7 @@ import { Route as HladanieRouteImport } from './routes/hladanie'
 import { Route as HlaseniaRouteImport } from './routes/hlasenia'
 import { Route as KontaktRouteImport } from './routes/kontakt'
 import { Route as MapaRouteImport } from './routes/mapa'
+import { Route as NahlasitChybuRouteImport } from './routes/nahlasit-chybu'
 import { Route as NavodRouteImport } from './routes/navod'
 import { Route as OblohaRouteImport } from './routes/obloha'
 import { Route as OdchylkyRouteImport } from './routes/odchylky'
@@ -98,6 +99,7 @@ import { Route as WidgetRadarRouteImport } from './routes/widget.radar'
 import { Route as AuthenticatedAdminIndexRouteImport } from './routes/_authenticated/admin.index'
 import { Route as AuthenticatedAdminAerologiaRouteImport } from './routes/_authenticated/admin.aerologia'
 import { Route as AuthenticatedAdminBurkyRouteImport } from './routes/_authenticated/admin.burky'
+import { Route as AuthenticatedAdminChybyRouteImport } from './routes/_authenticated/admin.chyby'
 import { Route as AuthenticatedAdminFacebookRouteImport } from './routes/_authenticated/admin.facebook'
 import { Route as AuthenticatedAdminFlashRouteImport } from './routes/_authenticated/admin.flash'
 import { Route as AuthenticatedAdminHlaseniaStatistikaRouteImport } from './routes/_authenticated/admin.hlasenia-statistika'
@@ -246,6 +248,11 @@ const KontaktRoute = KontaktRouteImport.update({
 const MapaRoute = MapaRouteImport.update({
   id: '/mapa',
   path: '/mapa',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const NahlasitChybuRoute = NahlasitChybuRouteImport.update({
+  id: '/nahlasit-chybu',
+  path: '/nahlasit-chybu',
   getParentRoute: () => rootRouteImport,
 } as any)
 const NavodRoute = NavodRouteImport.update({
@@ -608,6 +615,11 @@ const AuthenticatedAdminAerologiaRoute =
 const AuthenticatedAdminBurkyRoute = AuthenticatedAdminBurkyRouteImport.update({
   id: '/burky',
   path: '/burky',
+  getParentRoute: () => AuthenticatedAdminRoute,
+} as any)
+const AuthenticatedAdminChybyRoute = AuthenticatedAdminChybyRouteImport.update({
+  id: '/chyby',
+  path: '/chyby',
   getParentRoute: () => AuthenticatedAdminRoute,
 } as any)
 const AuthenticatedAdminFacebookRoute =
@@ -999,6 +1011,7 @@ export interface FileRoutesByFullPath {
   '/hlasenia': typeof HlaseniaRoute
   '/kontakt': typeof KontaktRoute
   '/mapa': typeof MapaRoute
+  '/nahlasit-chybu': typeof NahlasitChybuRoute
   '/navod': typeof NavodRoute
   '/obloha': typeof OblohaRoute
   '/odchylky': typeof OdchylkyRoute
@@ -1070,6 +1083,7 @@ export interface FileRoutesByFullPath {
   '/predpovede/': typeof PredpovedeIndexRoute
   '/admin/aerologia': typeof AuthenticatedAdminAerologiaRoute
   '/admin/burky': typeof AuthenticatedAdminBurkyRoute
+  '/admin/chyby': typeof AuthenticatedAdminChybyRoute
   '/admin/facebook': typeof AuthenticatedAdminFacebookRoute
   '/admin/flash': typeof AuthenticatedAdminFlashRoute
   '/admin/hlasenia-statistika': typeof AuthenticatedAdminHlaseniaStatistikaRoute
@@ -1150,6 +1164,7 @@ export interface FileRoutesByTo {
   '/hlasenia': typeof HlaseniaRoute
   '/kontakt': typeof KontaktRoute
   '/mapa': typeof MapaRoute
+  '/nahlasit-chybu': typeof NahlasitChybuRoute
   '/navod': typeof NavodRoute
   '/obloha': typeof OblohaRoute
   '/odchylky': typeof OdchylkyRoute
@@ -1219,6 +1234,7 @@ export interface FileRoutesByTo {
   '/predpovede': typeof PredpovedeIndexRoute
   '/admin/aerologia': typeof AuthenticatedAdminAerologiaRoute
   '/admin/burky': typeof AuthenticatedAdminBurkyRoute
+  '/admin/chyby': typeof AuthenticatedAdminChybyRoute
   '/admin/facebook': typeof AuthenticatedAdminFacebookRoute
   '/admin/flash': typeof AuthenticatedAdminFlashRoute
   '/admin/hlasenia-statistika': typeof AuthenticatedAdminHlaseniaStatistikaRoute
@@ -1305,6 +1321,7 @@ export interface FileRoutesById {
   '/hlasenia': typeof HlaseniaRoute
   '/kontakt': typeof KontaktRoute
   '/mapa': typeof MapaRoute
+  '/nahlasit-chybu': typeof NahlasitChybuRoute
   '/navod': typeof NavodRoute
   '/obloha': typeof OblohaRoute
   '/odchylky': typeof OdchylkyRoute
@@ -1376,6 +1393,7 @@ export interface FileRoutesById {
   '/predpovede/': typeof PredpovedeIndexRoute
   '/_authenticated/admin/aerologia': typeof AuthenticatedAdminAerologiaRoute
   '/_authenticated/admin/burky': typeof AuthenticatedAdminBurkyRoute
+  '/_authenticated/admin/chyby': typeof AuthenticatedAdminChybyRoute
   '/_authenticated/admin/facebook': typeof AuthenticatedAdminFacebookRoute
   '/_authenticated/admin/flash': typeof AuthenticatedAdminFlashRoute
   '/_authenticated/admin/hlasenia-statistika': typeof AuthenticatedAdminHlaseniaStatistikaRoute
@@ -1462,6 +1480,7 @@ export interface FileRouteTypes {
     | '/hlasenia'
     | '/kontakt'
     | '/mapa'
+    | '/nahlasit-chybu'
     | '/navod'
     | '/obloha'
     | '/odchylky'
@@ -1533,6 +1552,7 @@ export interface FileRouteTypes {
     | '/predpovede/'
     | '/admin/aerologia'
     | '/admin/burky'
+    | '/admin/chyby'
     | '/admin/facebook'
     | '/admin/flash'
     | '/admin/hlasenia-statistika'
@@ -1613,6 +1633,7 @@ export interface FileRouteTypes {
     | '/hlasenia'
     | '/kontakt'
     | '/mapa'
+    | '/nahlasit-chybu'
     | '/navod'
     | '/obloha'
     | '/odchylky'
@@ -1682,6 +1703,7 @@ export interface FileRouteTypes {
     | '/predpovede'
     | '/admin/aerologia'
     | '/admin/burky'
+    | '/admin/chyby'
     | '/admin/facebook'
     | '/admin/flash'
     | '/admin/hlasenia-statistika'
@@ -1767,6 +1789,7 @@ export interface FileRouteTypes {
     | '/hlasenia'
     | '/kontakt'
     | '/mapa'
+    | '/nahlasit-chybu'
     | '/navod'
     | '/obloha'
     | '/odchylky'
@@ -1838,6 +1861,7 @@ export interface FileRouteTypes {
     | '/predpovede/'
     | '/_authenticated/admin/aerologia'
     | '/_authenticated/admin/burky'
+    | '/_authenticated/admin/chyby'
     | '/_authenticated/admin/facebook'
     | '/_authenticated/admin/flash'
     | '/_authenticated/admin/hlasenia-statistika'
@@ -1924,6 +1948,7 @@ export interface RootRouteChildren {
   HlaseniaRoute: typeof HlaseniaRoute
   KontaktRoute: typeof KontaktRoute
   MapaRoute: typeof MapaRoute
+  NahlasitChybuRoute: typeof NahlasitChybuRoute
   NavodRoute: typeof NavodRoute
   OblohaRoute: typeof OblohaRoute
   OdchylkyRoute: typeof OdchylkyRoute
@@ -2142,6 +2167,13 @@ declare module '@tanstack/react-router' {
       path: '/mapa'
       fullPath: '/mapa'
       preLoaderRoute: typeof MapaRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/nahlasit-chybu': {
+      id: '/nahlasit-chybu'
+      path: '/nahlasit-chybu'
+      fullPath: '/nahlasit-chybu'
+      preLoaderRoute: typeof NahlasitChybuRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/navod': {
@@ -2648,6 +2680,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AuthenticatedAdminBurkyRouteImport
       parentRoute: typeof AuthenticatedAdminRoute
     }
+    '/_authenticated/admin/chyby': {
+      id: '/_authenticated/admin/chyby'
+      path: '/chyby'
+      fullPath: '/admin/chyby'
+      preLoaderRoute: typeof AuthenticatedAdminChybyRouteImport
+      parentRoute: typeof AuthenticatedAdminRoute
+    }
     '/_authenticated/admin/facebook': {
       id: '/_authenticated/admin/facebook'
       path: '/facebook'
@@ -3109,6 +3148,7 @@ declare module '@tanstack/react-router' {
 interface AuthenticatedAdminRouteChildren {
   AuthenticatedAdminAerologiaRoute: typeof AuthenticatedAdminAerologiaRoute
   AuthenticatedAdminBurkyRoute: typeof AuthenticatedAdminBurkyRoute
+  AuthenticatedAdminChybyRoute: typeof AuthenticatedAdminChybyRoute
   AuthenticatedAdminFacebookRoute: typeof AuthenticatedAdminFacebookRoute
   AuthenticatedAdminFlashRoute: typeof AuthenticatedAdminFlashRoute
   AuthenticatedAdminHlaseniaStatistikaRoute: typeof AuthenticatedAdminHlaseniaStatistikaRoute
@@ -3134,6 +3174,7 @@ interface AuthenticatedAdminRouteChildren {
 const AuthenticatedAdminRouteChildren: AuthenticatedAdminRouteChildren = {
   AuthenticatedAdminAerologiaRoute: AuthenticatedAdminAerologiaRoute,
   AuthenticatedAdminBurkyRoute: AuthenticatedAdminBurkyRoute,
+  AuthenticatedAdminChybyRoute: AuthenticatedAdminChybyRoute,
   AuthenticatedAdminFacebookRoute: AuthenticatedAdminFacebookRoute,
   AuthenticatedAdminFlashRoute: AuthenticatedAdminFlashRoute,
   AuthenticatedAdminHlaseniaStatistikaRoute:
@@ -3276,6 +3317,7 @@ const rootRouteChildren: RootRouteChildren = {
   HlaseniaRoute: HlaseniaRoute,
   KontaktRoute: KontaktRoute,
   MapaRoute: MapaRoute,
+  NahlasitChybuRoute: NahlasitChybuRoute,
   NavodRoute: NavodRoute,
   OblohaRoute: OblohaRoute,
   OdchylkyRoute: OdchylkyRoute,

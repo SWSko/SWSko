@@ -58,6 +58,11 @@ export default function SiteFooter() {
                 {t("common.contact")}
               </Link>
             </li>
+            <li>
+              <Link to="/nahlasit-chybu" className="hover:text-foreground">
+                {t("nav.bottom.bug")}
+              </Link>
+            </li>
           </ul>
           <div className="mt-3 flex gap-2">
             {SOCIAL.map(({ href, label, Icon }) => (
