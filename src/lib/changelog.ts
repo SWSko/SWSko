@@ -11,6 +11,13 @@ export type ChangelogEntry = {
 /** Novinky zobrazované v paneli aktualizácie (najnovšie hore). */
 export const CHANGELOG: ChangelogEntry[] = [
   {
+    version: "2026.12.08-11",
+    date: "8. 12. 2026",
+    items: [
+      "Na úvodnej stránke pribudne aj predpoveď snehu od chalanov z SWS – mapa s očakávanou výškou novej snehovej pokrývky.",
+    ],
+  },
+  {
     version: "2026.12.08-10",
     date: "8. 12. 2026",
     items: [

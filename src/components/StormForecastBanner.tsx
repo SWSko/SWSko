@@ -1,8 +1,8 @@
 import { useEffect, useState } from "react";
 import { useQuery } from "@tanstack/react-query";
 import { useServerFn } from "@tanstack/react-start";
-import { CloudLightning, X } from "lucide-react";
-import { getStormForecast, type StormForecast } from "@/lib/storm-forecast.functions";
+import { CloudLightning, Snowflake, X } from "lucide-react";
+import { getStormForecast, type ForecastKind, type StormForecast } from "@/lib/storm-forecast.functions";
 import { cutoutMapFromImage } from "@/lib/image-cutout";
 import { useT, useLanguage, HTML_LANG } from "@/i18n";
 
@@ -23,8 +23,19 @@ function formatRange(from: string | null, to: string | null, lang: string, t: an
   return null;
 }
 
-/** Zobrazenie predpovede búrok v našom vizuáli (používa sa aj v náhľade v admine). */
-export function StormForecastView({ value }: { value: StormForecast }) {
+/** Farby stupňov predpovede snehu (ako na mape SWS). */
+const SNOW_LEVELS = [
+  ["#4fe3f7", "< 3 cm"],
+  ["#1e90ff", "3 – 15 cm"],
+  ["#0b2fc0", "15 – 30 cm"],
+  ["#5a0b73", "30 – 50 cm"],
+  ["#b12bd9", "> 50 cm"],
+] as const;
+
+/** Zobrazenie predpovede búrok alebo snehu v našom vizuáli (používa sa aj v náhľade v admine). */
+export function StormForecastView({ value, kind = "burky" }: { value: StormForecast; kind?: ForecastKind }) {
+  const snow = kind === "sneh";
+  const Icon = snow ? Snowflake : CloudLightning;
   const t = useT();
   const { lang } = useLanguage();
   const [zoom, setZoom] = useState(false);
@@ -34,14 +45,14 @@ export function StormForecastView({ value }: { value: StormForecast }) {
   useEffect(() => {
     let active = true;
     setCutout(null);
-    if (!value.image_url) return;
+    if (!value.image_url || value.cutout === false) return;
     cutoutMapFromImage(value.image_url).then((url) => {
       if (active) setCutout(url);
     });
     return () => {
       active = false;
     };
-  }, [value.image_url]);
+  }, [value.image_url, value.cutout]);
 
   const shown = cutout ?? value.image_url;
 
@@ -49,8 +60,8 @@ export function StormForecastView({ value }: { value: StormForecast }) {
     <div className="overflow-hidden rounded-xl border border-border bg-card/60 shadow-sm">
       <div className="flex flex-wrap items-center justify-between gap-2 border-b border-border/60 bg-gradient-hero px-4 py-3">
         <div className="flex items-center gap-2">
-          <CloudLightning className="h-5 w-5 text-primary" />
-          <h2 className="text-sm font-bold uppercase tracking-wider">{t("home.storm.title")}</h2>
+          <Icon className="h-5 w-5 text-primary" />
+          <h2 className="text-sm font-bold uppercase tracking-wider">{t(snow ? "home.snow.title" : "home.storm.title")}</h2>
         </div>
         {range && <span className="text-xs font-medium text-muted-foreground">{range}</span>}
       </div>
@@ -59,11 +70,11 @@ export function StormForecastView({ value }: { value: StormForecast }) {
         type="button"
         onClick={() => setZoom(true)}
         className="block w-full cursor-zoom-in bg-gradient-hero px-3 py-4"
-        aria-label={t("home.storm.zoomAlt")}
+        aria-label={t(snow ? "home.snow.zoomAlt" : "home.storm.zoomAlt")}
       >
         <img
           src={shown}
-          alt={t("home.storm.mapAlt")}
+          alt={t(snow ? "home.snow.mapAlt" : "home.storm.mapAlt")}
           className="mx-auto h-auto w-full max-w-2xl drop-shadow-[0_6px_18px_rgba(0,0,0,0.35)]"
           loading="lazy"
         />
@@ -71,6 +82,21 @@ export function StormForecastView({ value }: { value: StormForecast }) {
 
       <div className="space-y-3 px-4 py-4">
         {value.note && <p className="text-sm text-foreground">{value.note}</p>}
+        {snow ? (
+          <div className="border-t border-border/60 pt-4">
+            <h3 className="mb-2 text-xs font-semibold uppercase text-muted-foreground">
+              {t("home.snow.legendTitle")}
+            </h3>
+            <div className="flex flex-wrap gap-x-4 gap-y-2 text-xs font-medium">
+              {SNOW_LEVELS.map(([color, text]) => (
+                <span key={text} className="flex items-center gap-2">
+                  <i className="h-3 w-3 rounded-full" style={{ background: color }} />
+                  {text}
+                </span>
+              ))}
+            </div>
+          </div>
+        ) : (
         <div className="grid gap-4 border-t border-border/60 pt-4 md:grid-cols-2">
           <div>
             <h3 className="mb-2 text-xs font-semibold uppercase text-muted-foreground">
@@ -93,6 +119,7 @@ export function StormForecastView({ value }: { value: StormForecast }) {
             </div>
           </div>
         </div>
+        )}
         <p className="border-t border-border/60 pt-3 text-xs text-muted-foreground">
           {t("home.storm.disclaimer")}
         </p>
@@ -114,7 +141,7 @@ export function StormForecastView({ value }: { value: StormForecast }) {
           </button>
           <img
             src={shown}
-            alt={t("home.storm.mapAlt")}
+            alt={t(snow ? "home.snow.mapAlt" : "home.storm.mapAlt")}
             className="max-h-full max-w-full rounded-lg"
           />
         </div>
@@ -123,12 +150,12 @@ export function StormForecastView({ value }: { value: StormForecast }) {
   );
 }
 
-/** Blok predpovede búrok na úvodnej stránke (zobrazí sa len ak ho admin zapne). */
-export default function StormForecastBanner() {
+/** Blok predpovede búrok alebo snehu na úvodnej stránke (zobrazí sa len ak ho admin zapne). */
+export default function StormForecastBanner({ kind = "burky" }: { kind?: ForecastKind }) {
   const fetchForecast = useServerFn(getStormForecast);
   const { data } = useQuery({
-    queryKey: ["storm-forecast"],
-    queryFn: () => fetchForecast(),
+    queryKey: [kind === "sneh" ? "snow-forecast" : "storm-forecast"],
+    queryFn: () => fetchForecast({ data: { kind } }),
     staleTime: 5 * 60_000,
     refetchOnWindowFocus: false,
   });
@@ -137,7 +164,7 @@ export default function StormForecastBanner() {
 
   return (
     <section className="mx-auto w-full max-w-7xl px-4 py-6 sm:px-6">
-      <StormForecastView value={data} />
+      <StormForecastView value={data} kind={kind} />
     </section>
   );
 }

@@ -65,8 +65,8 @@ const SECTIONS = [
   },
   {
     to: "/admin/burky",
-    label: "Predpoveď búrok",
-    desc: "Mapa predpovede búrok na úvodnej stránke a jej platnosť",
+    label: "Predpoveď búrok a snehu",
+    desc: "Mapy predpovede búrok a snehu na úvodnej stránke a ich platnosť",
     icon: CloudLightningIcon,
   },
   { to: "/admin/articles", label: "Aktuality", desc: "Články a novinky", icon: NewspaperIcon },

@@ -114,6 +114,7 @@ function SkHome() {
       <SectionBoundary><FlashNews /></SectionBoundary>
       <ClientOnly fallback={null}>
         <SectionBoundary><StormForecastBanner /></SectionBoundary>
+        <SectionBoundary><StormForecastBanner kind="sneh" /></SectionBoundary>
       </ClientOnly>
       <SectionBoundary><StaleDataNotice /></SectionBoundary>
       {/* „Tu a teraz“ (poloha) a „Moje počasie“ (domovský okres) v jednej karte */}

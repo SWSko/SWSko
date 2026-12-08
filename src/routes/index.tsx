@@ -63,7 +63,8 @@ export const Route = createFileRoute("/")({
 const HOME_QUERIES: Array<[unknown[], () => Promise<unknown>, number]> = [
   [["flash-news"], () => listActiveFlashNews(), 5 * 60_000],
   [["sk-observations"], () => getSkObservations(), 10 * 60_000],
-  [["storm-forecast"], () => getStormForecast(), 5 * 60_000],
+  [["storm-forecast"], () => getStormForecast({ data: { kind: "burky" } }), 5 * 60_000],
+  [["snow-forecast"], () => getStormForecast({ data: { kind: "sneh" } }), 5 * 60_000],
   [["day-records"], () => getDayRecords(), 5 * 60_000],
   [["live-strip", "SK"], () => getLiveStrip({ data: { country: "SK" } }), 60_000],
 ];

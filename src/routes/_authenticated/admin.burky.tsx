@@ -15,6 +15,7 @@ import {
   EMPTY_STORM_FORECAST,
   getStormForecastAdmin,
   saveStormForecast,
+  type ForecastKind,
   type StormForecast,
 } from "@/lib/storm-forecast.functions";
 
@@ -22,10 +23,10 @@ export const Route = createFileRoute("/_authenticated/admin/burky")({
   component: AdminStormForecast,
   head: () => ({
     meta: [
-      { title: "Predpoveď búrok | Administrácia SWS" },
+      { title: "Predpoveď búrok a snehu | Administrácia SWS" },
       {
         name: "description",
-        content: "Nahranie mapy predpovede búrok a jej zobrazenie na úvodnej stránke.",
+        content: "Nahranie mapy predpovede búrok alebo snehu a jej zobrazenie na úvodnej stránke.",
       },
     ],
   }),
@@ -43,7 +44,41 @@ function fromLocalInput(value: string): string | null {
   return value ? new Date(value).toISOString() : null;
 }
 
+const KINDS: Array<{ kind: ForecastKind; label: string; mapLabel: string; note: string }> = [
+  { kind: "burky", label: "⛈️ Búrky", mapLabel: "Mapa predpovede búrok", note: "Napr. najvyššie riziko na západe Slovenska v podvečerných hodinách." },
+  { kind: "sneh", label: "❄️ Sneh", mapLabel: "Mapa predpovede snehu", note: "Napr. najviac nového snehu na severe, v horách až 30 cm." },
+];
+
 function AdminStormForecast() {
+  const [kind, setKind] = useState<ForecastKind>("burky");
+  return (
+    <div className="mx-auto w-full max-w-5xl px-4 py-10 sm:px-6">
+      <h1 className="text-2xl font-bold tracking-tight">Predpoveď búrok a snehu</h1>
+      <p className="mt-1 text-sm text-muted-foreground">
+        Nahraj hotovú mapu — web z nej automaticky vyreže Slovensko a zasadí ho do nášho
+        vizuálu. Po uplynutí platnosti sa blok skryje automaticky. Každá mapa má na úvode vlastný blok.
+      </p>
+      <div className="mt-5 inline-flex rounded-lg border border-border bg-card/50 p-1" role="tablist">
+        {KINDS.map((k) => (
+          <button
+            key={k.kind}
+            type="button"
+            role="tab"
+            aria-selected={kind === k.kind}
+            onClick={() => setKind(k.kind)}
+            className={`rounded-md px-4 py-1.5 text-sm font-semibold transition ${kind === k.kind ? "bg-primary text-primary-foreground" : "text-muted-foreground hover:text-foreground"}`}
+          >
+            {k.label}
+          </button>
+        ))}
+      </div>
+      <ForecastEditor key={kind} kind={kind} />
+    </div>
+  );
+}
+
+function ForecastEditor({ kind }: { kind: ForecastKind }) {
+  const meta = KINDS.find((k) => k.kind === kind)!;
   const load = useServerFn(getStormForecastAdmin);
   const save = useServerFn(saveStormForecast);
   const [form, setForm] = useState<StormForecast>(EMPTY_STORM_FORECAST);
@@ -52,8 +87,8 @@ function AdminStormForecast() {
   const [saving, setSaving] = useState(false);
 
   const { data, isLoading } = useQuery({
-    queryKey: ["storm-forecast-admin"],
-    queryFn: () => load(),
+    queryKey: ["storm-forecast-admin", kind],
+    queryFn: () => load({ data: { kind } }),
   });
 
   useEffect(() => {
@@ -72,6 +107,8 @@ function AdminStormForecast() {
     try {
       await save({
         data: {
+          kind,
+          cutout: form.cutout,
           enabled: form.enabled,
           image_url: form.image_url,
           valid_from: fromLocalInput(from),
@@ -94,13 +131,7 @@ function AdminStormForecast() {
   };
 
   return (
-    <div className="mx-auto w-full max-w-5xl px-4 py-10 sm:px-6">
-      <h1 className="text-2xl font-bold tracking-tight">Predpoveď búrok</h1>
-      <p className="mt-1 text-sm text-muted-foreground">
-        Nahraj hotovú mapu — web z nej automaticky vyreže Slovensko a zasadí ho do nášho
-        vizuálu. Po uplynutí platnosti sa blok skryje automaticky.
-      </p>
-
+    <div>
       {isLoading ? (
         <div className="mt-8 flex items-center gap-2 text-sm text-muted-foreground">
           <Loader2 className="h-4 w-4 animate-spin" /> Načítavam…
@@ -109,8 +140,8 @@ function AdminStormForecast() {
         <div className="mt-6 space-y-6">
           <div className="space-y-5 rounded-xl border border-border bg-card/50 p-5">
             <ImageUpload
-              id="storm-map"
-              label="Mapa predpovede búrok"
+              id={`${kind}-map`}
+              label={meta.mapLabel}
               value={form.image_url}
               onChange={(url) => setForm((f) => ({ ...f, image_url: url }))}
             />
@@ -142,9 +173,22 @@ function AdminStormForecast() {
                 id="note"
                 rows={2}
                 maxLength={400}
-                placeholder="Napr. najvyššie riziko na západe Slovenska v podvečerných hodinách."
+                placeholder={meta.note}
                 value={form.note}
                 onChange={(e) => setForm((f) => ({ ...f, note: e.target.value }))}
+              />
+            </div>
+
+            <div className="flex items-center justify-between gap-4 rounded-lg border border-border/60 bg-background/40 px-4 py-3">
+              <div>
+                <div className="text-sm font-medium">Vyrezať len Slovensko</div>
+                <div className="text-xs text-muted-foreground">
+                  Ak výrez v náhľade nesedí, vypni – zobrazí sa celý nahratý obrázok.
+                </div>
+              </div>
+              <Switch
+                checked={form.cutout}
+                onCheckedChange={(v) => setForm((f) => ({ ...f, cutout: v }))}
               />
             </div>
 
@@ -176,7 +220,7 @@ function AdminStormForecast() {
               Náhľad
             </h2>
             {form.image_url ? (
-              <StormForecastView value={preview} />
+              <StormForecastView value={preview} kind={kind} />
             ) : (
               <p className="text-sm text-muted-foreground">Náhľad sa zobrazí po nahratí mapy.</p>
             )}

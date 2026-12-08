@@ -104,6 +104,11 @@ export const sk = {
   "home.storm.intenseDesc": " – výdatné zrážky, výrazné nárazy vetra a krúpy s priemerom aj viac ako 5 cm",
   "home.storm.disclaimer": "Predpovedaná mapa vydaná združením Severe Weather Slovakia. Toto nie je oficiálne varovanie — oficiálne výstrahy nájdete na stránke SHMÚ.",
 
+  "home.snow.title": "Predpoveď snehu",
+  "home.snow.zoomAlt": "Zväčšiť mapu predpovede snehu",
+  "home.snow.mapAlt": "Mapa predpovede snehu nad Slovenskom",
+  "home.snow.legendTitle": "Očakávaná výška novej snehovej pokrývky",
+
   "home.stale.title": "Merania nie sú aktuálne",
   "home.stale.noData": "Zo SHMÚ sa momentálne nedarí načítať žiadne merania. Zobrazené hodnoty môžu chýbať alebo byť neúplné.",
   "home.stale.oldData": "Posledné dostupné meranie SHMÚ je spred {ago}. Súbory sa môžu aktualizovať aj s oneskorenými meraniami; zobrazená teplota vzduchu preto nemusí zodpovedať aktuálnemu stavu.",
