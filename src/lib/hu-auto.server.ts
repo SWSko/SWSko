@@ -3,7 +3,6 @@ import type { Database } from "@/integrations/supabase/types";
 import { fetchOmszReadings } from "./omsz-current.server";
 import type { StationReading } from "./station-types";
 import { OMSZ_STATIONS, HU_TEMP_MAX_ELEV } from "./hu-stations";
-import { FROST_THRESHOLD_C } from "./frost-constants";
 import { HEAT_THRESHOLD_C } from "./heat-constants";
 import { WIND_LEVELS, freshForAlert, toKmh, windLevel } from "./wind-constants";
 
@@ -127,7 +126,7 @@ async function notify(
 
 /**
  * Automatické javy pre Maďarsko z meraní HungaroMet: silný vietor (hlásenie, flash news
- * a push), mráz a vysoké teploty (len hlásenie do mapy). Beží spolu s pollerom
+ * a push) a vysoké teploty (len hlásenie do mapy). Beží spolu s pollerom
  * staníc (HU), teda raz za 30 minút.
  */
 export async function detectHuWeather(
@@ -218,26 +217,11 @@ export async function detectHuWeather(
     }
   }
 
-  // mráz a horúčava len z nížinných staníc
+  // horúčava len z nížinných staníc
   const ranked = rows.filter((r) => r.alt < HU_TEMP_MAX_ELEV);
 
-  let frost = 0;
-  const cold = pick(
-    ranked.filter((r) => r.temp < FROST_THRESHOLD_C),
-    (a, b) => a.temp < b.temp,
-  );
-  if (cold.size) {
-    const blocked = await blockedOkresy(supabaseAdmin, "Mráz", names);
-    for (const [okres, r] of cold) {
-      if (blocked.has(okres)) continue;
-      const temp = r.temp.toFixed(1).replace(".", ",");
-      const text = `Mráz v okrese ${okres} — ${temp} °C, stanica ${r.name}.`;
-      if (await insertReport(supabaseAdmin, "mraz", "Mráz", r, text)) {
-        blocked.add(okres);
-        frost++;
-      }
-    }
-  }
+  // Mráz sa do mapy automaticky nepridáva – upozornenie na mráz chodí len ako push (frost-push).
+  const frost = 0;
 
   let heat = 0;
   const hot = pick(

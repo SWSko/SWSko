@@ -11,6 +11,13 @@ export type ChangelogEntry = {
 /** Novinky zobrazované v paneli aktualizácie (najnovšie hore). */
 export const CHANGELOG: ChangelogEntry[] = [
   {
+    version: "2026.12.08-10",
+    date: "8. 12. 2026",
+    items: [
+      "Mráz sa už automaticky nepridáva do mapy hlásení. Upozornenie na mráz ti príde do telefónu, ak ho máš v profile zapnuté.",
+    ],
+  },
+  {
     version: "2026.12.08-9",
     date: "8. 12. 2026",
     items: [
