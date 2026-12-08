@@ -11,6 +11,13 @@ export type ChangelogEntry = {
 /** Novinky zobrazované v paneli aktualizácie (najnovšie hore). */
 export const CHANGELOG: ChangelogEntry[] = [
   {
+    version: "2026.12.08-13",
+    date: "8. 12. 2026",
+    items: [
+      "Opravené počítanie bleskov na úvodnej stránke: „Blesky dnes“ aj živý pás už rátajú len blesky v okresoch zvolenej krajiny, nie búrky za hranicami.",
+    ],
+  },
+  {
     version: "2026.12.08-12",
     date: "8. 12. 2026",
     items: [

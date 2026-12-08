@@ -3,10 +3,11 @@ import { setResponseHeader } from "@tanstack/react-start/server";
 import { cached } from "@/lib/server-cache";
 import { createServerSupabaseClient } from "@/lib/supabase-helpers";
 import { isExcludedFromTemp } from "@/lib/shmu-stations";
+import { DISTRICT_CENTERS } from "@/lib/district-centers";
 
 /** Hranica SR + tesné okolie (~35 km) – rovnako ako na mape bleskov. */
-const SK_BOUNDS = { minLat: 47.73, maxLat: 49.61, minLon: 16.83, maxLon: 22.57 };
-const SK_MARGIN = 0.35;
+/** Blesky počítame len v slovenských okresoch (rovnako ako Blesková bilancia). */
+const SK_OKRESY = DISTRICT_CENTERS.map((d) => d.name);
 
 export type DayRecords = {
   day: string;
@@ -57,15 +58,12 @@ export const getDayRecords = createServerFn({ method: "GET" }).handler(
           .not("gust", "is", null)
           .order("gust", { ascending: false })
           .limit(1),
-        // Počítame len výboje nad SR a tesne pri hranici (rovnaký filter ako mapa/grafika).
+        // Len výboje v slovenských okresoch – obdĺžnik okolo SR zachytával aj Poľsko či Maďarsko.
         supabase
           .from("lightning_strikes")
           .select("id", { count: "exact", head: true })
           .gte("struck_at", dayStart)
-          .gte("lat", SK_BOUNDS.minLat - SK_MARGIN)
-          .lte("lat", SK_BOUNDS.maxLat + SK_MARGIN)
-          .gte("lon", SK_BOUNDS.minLon - SK_MARGIN)
-          .lte("lon", SK_BOUNDS.maxLon + SK_MARGIN),
+          .in("okres", SK_OKRESY),
       ]);
 
       let maxTemp: DayRecords["maxTemp"] = null;

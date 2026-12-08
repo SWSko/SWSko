@@ -4,6 +4,7 @@ import { setResponseHeader } from "@tanstack/react-start/server";
 import { isCountryCode, type CountryCode } from "@/lib/countries";
 import { cached } from "@/lib/server-cache";
 import { createServerSupabaseClient } from "@/lib/supabase-helpers";
+import { districtList } from "@/lib/district-lookup";
 
 /** Jedna položka živého pásu na úvodnej stránke. */
 export type LiveStripItem = {
@@ -50,9 +51,13 @@ async function strikeSummary(country: CountryCode): Promise<{ count: number; reg
       .lte("lon", b.maxLon)
       .limit(3000);
     if (error || !data?.length) return { count: 0, region: null };
+    // obdĺžnik zachytí aj susedné krajiny – rátame len výboje v okresoch tejto krajiny
+    const own = new Set(districtList(country).map((d) => d.name));
     const counts = new Map<string, number>();
+    let total = 0;
     for (const r of data) {
-      if (!r.okres) continue;
+      if (!r.okres || !own.has(r.okres)) continue;
+      total++;
       counts.set(r.okres, (counts.get(r.okres) ?? 0) + 1);
     }
     let region: string | null = null;
@@ -63,7 +68,7 @@ async function strikeSummary(country: CountryCode): Promise<{ count: number; reg
         region = k;
       }
     }
-    return { count: data.length, region };
+    return { count: total, region };
   } catch {
     return { count: 0, region: null };
   }
