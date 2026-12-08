@@ -182,7 +182,11 @@ export async function detectStorms(supabaseAdmin: AdminClient): Promise<void> {
   const huNames = new Set(HU_DISTRICT_CENTERS.map((d) => d.name));
 
   for (const [okres, info] of hot) {
-    if (blocked.has(okres)) continue;
+    const severeStorm = info.count >= STORM_THRESHOLD * 3;
+    // okres s čerstvým hlásením búrky preskočíme – okrem zosilnenia na silnú búrku,
+    // ktorá upozorní (len push a zvonček) aj počas blokovania
+    const escalation = blocked.has(okres);
+    if (escalation && !severeStorm) continue;
     const cLat = info.lat / info.count;
     const cLon = info.lon / info.count;
     const isCz = czNames.has(okres);
@@ -196,11 +200,12 @@ export async function detectStorms(supabaseAdmin: AdminClient): Promise<void> {
       country === "SK" ? "" : ` (${{ CZ: "Česko", AT: "Rakúsko", PL: "Poľsko", HU: "Maďarsko" }[country as "CZ" | "AT" | "PL" | "HU"]})`;
     let place = okres;
     let placeLabel = okres;
-    if (country === "SK") {
+    if (country === "SK" && !escalation) {
       const { describePlace } = await import("@/lib/obce.server");
       place = await describePlace(PUBLIC_ORIGIN, cLat, cLon, okres);
       placeLabel = place.replace(/\s*\(okres .*\)$/, "");
     }
+    if (!escalation) {
     const { data: inserted, error: insertError } = await supabaseAdmin
       .from("reports")
       .upsert(
@@ -236,9 +241,17 @@ export async function detectStorms(supabaseAdmin: AdminClient): Promise<void> {
     });
     if (flashError)
       throw new Error(`Automatic flash news insert failed for ${okres}: ${flashError.message}`);
+    }
+
+    // push najviac raz za slot; silná búrka má vlastný slot (zosilnenie upozorní znova)
+    const { selectSubscribers, claimPushSlot } = await import("./push-targeting.server");
+    if (severeStorm) {
+      if (!(await claimPushSlot(supabaseAdmin, `${country}:storm-severe:${okres}`, 60))) continue;
+      await claimPushSlot(supabaseAdmin, `${country}:storm:${okres}`, 120);
+    } else if (!(await claimPushSlot(supabaseAdmin, `${country}:storm:${okres}`, 120))) continue;
 
     // bell entry for everyone + targeted push for users who follow this district
-    const title = `Búrka v okrese ${okres}${country === "SK" ? "" : ` (${country})`}`;
+    const title = `${severeStorm ? "Silná búrka" : "Búrka"} v okrese ${okres}${country === "SK" ? "" : ` (${country})`}`;
     const body = `${info.count} výbojov za posledných 15 minút.`;
     await supabaseAdmin.from("notifications").insert({
       type: "storm",
@@ -248,10 +261,6 @@ export async function detectStorms(supabaseAdmin: AdminClient): Promise<void> {
     });
 
     try {
-      const { selectSubscribers, claimPushSlot } = await import("./push-targeting.server");
-      const severeStorm = info.count >= STORM_THRESHOLD * 3;
-      if (!(await claimPushSlot(supabaseAdmin, `${country}:storm:${okres}`, severeStorm ? 60 : 120)))
-        continue;
       // district-targeted; users with "storm alerts from all of Slovakia" are
       // included by selectSubscribers itself
       const subs = await selectSubscribers(supabaseAdmin, "storm", okres, {
@@ -259,7 +268,7 @@ export async function detectStorms(supabaseAdmin: AdminClient): Promise<void> {
         // ostáva prísne okresové cielenie
         ignoreAllOkresy: country !== "SK",
         country,
-        severe: info.count >= STORM_THRESHOLD * 3,
+        severe: severeStorm,
       });
       if (subs.length) {
         const { sendPushToAll } = await import("./notifications.server");

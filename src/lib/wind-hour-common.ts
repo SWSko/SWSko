@@ -1,6 +1,6 @@
 import type { FeatureCollection, Position } from "geojson";
 import { polygonsOf } from "@/lib/report-image";
-import { isExcludedFromTemp } from "@/lib/shmu-stations";
+import { isMountainStation } from "@/lib/shmu-stations";
 
 /** Beaufortova stupnica (km/h) — horná hranica (bez nej), farba, stupeň. */
 export const BEAUFORT: Array<[number, string, string]> = [
@@ -23,9 +23,7 @@ export function beaufortColor(kmh: number): string {
   return BEAUFORT.find(([max]) => kmh < max)![1];
 }
 
-export function isMountainStation(name: string): boolean {
-  return isExcludedFromTemp(name) || /hoľa|štít/i.test(name);
-}
+export { isMountainStation };
 
 function inRing(lon: number, lat: number, ring: Position[]): boolean {
   let inside = false;

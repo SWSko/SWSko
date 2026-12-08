@@ -2,7 +2,8 @@ import type { SupabaseClient } from "@supabase/supabase-js";
 import type { Database } from "@/integrations/supabase/types";
 import { loadDistricts, resolveOkres } from "./lightning.server";
 import { fetchLatestGusts, type GustReading } from "./shmu-wind.server";
-import { WIND_LEVELS, toKmh, windLevel } from "./wind-constants";
+import { WIND_LEVELS, freshForAlert, toKmh, windLevel } from "./wind-constants";
+import { isMountainStation } from "./shmu-stations";
 
 type AdminClient = SupabaseClient<Database>;
 
@@ -104,8 +105,23 @@ export async function detectWind(
     blocked.add(okres);
     if (inserted?.length) alerts++;
     }
+  }
 
-    if (level === "report") continue;
+  // Upozornenie (flash + zvonček + push) len z čerstvých meraní nížinných staníc –
+  // vrcholy (Chopok, Lomnický štít) fúkajú takmer stále a dolinu by zbytočne strašili.
+  const valley = new Map<string, (typeof withOkres)[number]>();
+  for (const g of withOkres) {
+    if (!g.okres || isMountainStation(g.name) || !freshForAlert(g.measuredAt)) continue;
+    const prev = valley.get(g.okres);
+    if (!prev || prev.gust < g.gust) valley.set(g.okres, g);
+  }
+  for (const [okres, g] of valley) {
+    const level = windLevel(g.gust);
+    if (level === "none" || level === "report") continue;
+    const kmh = toKmh(g.gust);
+    const measured = new Date(g.measuredAt);
+    const stamp = ` o ${measured.toLocaleTimeString("sk-SK", { hour: "2-digit", minute: "2-digit", timeZone: "Europe/Bratislava" })}`;
+    const text = `Silný vietor — ${g.name} — nárazy ${kmh} km/h${stamp}.`;
     // flash + zvonček + push najviac raz za slot; nebezpečný vietor má vlastný slot
     const { selectSubscribers, claimPushSlot } = await import("./push-targeting.server");
     if (level === "danger") {

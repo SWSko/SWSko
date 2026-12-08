@@ -29,3 +29,12 @@ export const WIND_LEVEL_COLOR: Record<Exclude<WindLevel, "none">, string> = {
   warning: "#f59e0b",
   danger: "#ef4444",
 };
+
+/** Staršie meranie už push nespustí (výpadok zdroja nesmie opakovať staré nárazy). */
+export const WIND_ALERT_MAX_AGE_MS = 90 * 60 * 1000;
+
+/** Je meranie dosť čerstvé na upozornenie? */
+export function freshForAlert(measuredAt: string, now = Date.now()): boolean {
+  const t = Date.parse(measuredAt);
+  return Number.isFinite(t) && now - t < WIND_ALERT_MAX_AGE_MS;
+}

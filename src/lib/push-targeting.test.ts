@@ -35,8 +35,14 @@ function fakeAdmin(profiles: Profile[], anon = true) {
     const data = name === "push_subscriptions" ? subs : name === "user_roles" ? [] : rows;
     const q = {
       select: () => q,
-      in: () => Promise.resolve({ data: structuredClone(data), error: null }),
-      limit: () => Promise.resolve({ data, error: null }),
+      order: () => q,
+      // filter podľa id ako skutočná databáza (dotazy idú po dávkach)
+      in: (col: string, list: string[]) =>
+        Promise.resolve({
+          data: structuredClone((data as Record<string, unknown>[]).filter((r) => list.includes(r[col] as string))),
+          error: null,
+        }),
+      range: (from: number, to: number) => Promise.resolve({ data: data.slice(from, to + 1), error: null }),
     };
     return q;
   };
@@ -132,6 +138,77 @@ describe("cielenie upozornení", () => {
   it("redakčné upozornenia (flash) chodia všetkým registrovaným so zapnutou voľbou", async () => {
     const admin = fakeAdmin([{ id: "on" }, { id: "off", notif_flash: false }]);
     expect(await ids(admin, "flash")).toEqual(["on"]);
+  });
+
+  it("nad 1000 odberov dostanú upozornenie všetci (stránkovanie, dávky)", async () => {
+    const many = Array.from({ length: 1234 }, (_, i) => ({ id: `u${String(i).padStart(4, "0")}`, home_okres: "Žilina" }));
+    const admin = fakeAdmin(many, false);
+    expect((await ids(admin, "storm", "Žilina")).length).toBe(1234);
+  });
+
+  it("každý prepínač v profile vypne práve svoj typ", async () => {
+    const cases = [
+      ["notif_flash", "flash", undefined],
+      ["notif_forecast", "forecast", undefined],
+      ["notif_article", "article", undefined],
+      ["notif_storm", "storm", "Žilina"],
+      ["notif_report", "report", "Žilina"],
+      ["notif_wind", "wind", "Žilina"],
+      ["notif_rain_nowcast", "nowcast", "Žilina"],
+    ] as const;
+    for (const [col, kind, okres] of cases) {
+      const admin = fakeAdmin(
+        [
+          { id: "on", home_okres: "Žilina", notif_frost: true },
+          { id: "off", home_okres: "Žilina", notif_frost: true, [col]: false },
+        ],
+        false,
+      );
+      expect(await ids(admin, kind, okres)).toEqual(["on"]);
+    }
+  });
+
+  it("vypnutá búrka nechodí ani s voľbou „Búrky z celého Slovenska“", async () => {
+    const admin = fakeAdmin([{ id: "x", home_okres: "Senica", notif_storm: false, notif_storm_all: true }], false);
+    expect(await ids(admin, "storm", "Žilina")).toEqual([]);
+  });
+
+  it("„Búrky z celého Slovenska“ neplatí pre zahraničie", async () => {
+    const admin = fakeAdmin(
+      [{ id: "all", home_okres: "Senica", notif_storm_all: true, favorite_places: [{ name: "Brno", okres: "Brno-město", country: "CZ" }] }],
+      false,
+    );
+    expect(await ids(admin, "storm", "Praha", { country: "CZ", ignoreAllOkresy: true })).toEqual([]);
+    expect(await ids(admin, "storm", "Brno-město", { country: "CZ", ignoreAllOkresy: true })).toEqual(["all"]);
+  });
+
+  it("zahraničné upozornenie nepríde bez miesta v danej krajine", async () => {
+    const admin = fakeAdmin([{ id: "sk", home_okres: "Žilina" }, { id: "nic" }], false);
+    expect(await ids(admin, "wind", "Brno-město", { country: "CZ" })).toEqual([]);
+  });
+
+  it("tiché hodiny cez polnoc: 21:30 ešte chodí, 22:30 nie, 7:30 opäť chodí", async () => {
+    const admin = fakeAdmin([{ id: "q", home_okres: "Žilina", quiet_hours_enabled: true }], false);
+    vi.useFakeTimers();
+    for (const [utc, expected] of [
+      ["2026-12-08T20:30:00Z", ["q"]],
+      ["2026-12-08T21:30:00Z", []],
+      ["2026-12-09T06:30:00Z", ["q"]],
+    ] as const) {
+      vi.setSystemTime(new Date(utc));
+      expect(await ids(admin, "storm", "Žilina")).toEqual(expected);
+    }
+    vi.useRealTimers();
+  });
+
+  it("mráz a zrážky nechodia počas tichých hodín, ak nie sú závažné", async () => {
+    const admin = fakeAdmin([{ id: "q", home_okres: "Žilina", notif_frost: true, quiet_hours_enabled: true }], false);
+    vi.useFakeTimers();
+    vi.setSystemTime(new Date("2026-12-09T02:00:00Z"));
+    expect(await ids(admin, "frost", "Žilina")).toEqual([]);
+    expect(await ids(admin, "nowcast", "Žilina")).toEqual([]);
+    expect(await ids(admin, "nowcast", "Žilina", { severe: true })).toEqual(["q"]);
+    vi.useRealTimers();
   });
 });
 

@@ -12,8 +12,10 @@ import {
   unsubscribePush,
   deleteNotification,
   linkPushSubscription,
+  unlinkPushSubscription,
   type NotificationItem,
 } from "@/lib/notifications.functions";
+import { savePushSubscription } from "@/lib/push-subscribe";
 import { useIsStaff } from "@/hooks/useIsStaff";
 import { supabase } from "@/integrations/supabase/client";
 
@@ -57,6 +59,7 @@ export function NotificationBell() {
   const unsubscribe = useServerFn(unsubscribePush);
   const remove = useServerFn(deleteNotification);
   const linkPush = useServerFn(linkPushSubscription);
+  const unlinkPush = useServerFn(unlinkPushSubscription);
   const queryClient = useQueryClient();
   const navigate = useNavigate();
   const { isStaff } = useIsStaff();
@@ -72,20 +75,37 @@ export function NotificationBell() {
   useEffect(() => {
     // Odber zapnutý pred prihlásením priradíme k účtu, aby platili voľby z profilu
     // (inak by zariadenie dostávalo upozornenia ako anonymný odberateľ).
-    const linkExisting = () => {
+    const withSubscription = (fn: (endpoint: string) => Promise<unknown>) => {
       if (typeof navigator === "undefined" || !("serviceWorker" in navigator)) return;
       navigator.serviceWorker.ready
         .then((reg) => reg.pushManager.getSubscription())
-        .then((sub) => (sub ? linkPush({ data: { endpoint: sub.endpoint } }) : null))
+        .then((sub) => (sub ? fn(sub.endpoint) : null))
+        .catch(() => {});
+    };
+    // odber prehliadača znovu uložíme (obnoví ho, ak ho server medzičasom zmazal) a priradíme účtu
+    const SYNC_KEY = "sws-push-synced";
+    const linkExisting = (userId: string) => {
+      if (typeof navigator === "undefined" || !("serviceWorker" in navigator)) return;
+      // raz za reláciu prehliadača pre daného používateľa (iný účet = znova)
+      if (sessionStorage.getItem(SYNC_KEY) === userId) return;
+      navigator.serviceWorker.ready
+        .then((reg) => reg.pushManager.getSubscription())
+        .then((sub) => (sub ? savePushSubscription(sub) : null))
+        .then(() => sessionStorage.setItem(SYNC_KEY, userId))
         .catch(() => {});
     };
     supabase.auth.getSession().then(({ data }) => {
       setSignedIn(!!data.session);
-      if (data.session) linkExisting();
+      if (data.session) linkExisting(data.session.user.id);
     });
     const { data } = supabase.auth.onAuthStateChange((e, session) => {
       setSignedIn(!!session);
-      if (session && e === "SIGNED_IN") linkExisting();
+      if (session && e === "SIGNED_IN") linkExisting(session.user.id);
+      // odhlásené zariadenie už upozornenia účtu nedostáva
+      if (e === "SIGNED_OUT") {
+        sessionStorage.removeItem(SYNC_KEY);
+        withSubscription((endpoint) => unlinkPush({ data: { endpoint } }));
+      }
     });
     return () => data.subscription.unsubscribe();
     // eslint-disable-next-line react-hooks/exhaustive-deps

@@ -160,3 +160,11 @@ const TEMP_EXCLUDED_NAMES = new Set([
 export function isExcludedFromTemp(stationName?: string | null): boolean {
   return !!stationName && TEMP_EXCLUDED_NAMES.has(stationName.trim());
 }
+
+/**
+ * Vysokohorská stanica (vrchol, hrebeň) – vietor tam fúka takmer stále,
+ * preto z nej nechodia upozornenia ľuďom v dolinách.
+ */
+export function isMountainStation(name: string): boolean {
+  return isExcludedFromTemp(name) || /hoľa|štít/i.test(name);
+}

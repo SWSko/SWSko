@@ -5,7 +5,7 @@ import type { StationReading } from "./station-types";
 import { OMSZ_STATIONS, HU_TEMP_MAX_ELEV } from "./hu-stations";
 import { FROST_THRESHOLD_C } from "./frost-constants";
 import { HEAT_THRESHOLD_C } from "./heat-constants";
-import { WIND_LEVELS, toKmh, windLevel } from "./wind-constants";
+import { WIND_LEVELS, freshForAlert, toKmh, windLevel } from "./wind-constants";
 
 type AdminClient = SupabaseClient<Database>;
 
@@ -181,7 +181,19 @@ export async function detectHuWeather(
         if (await insertReport(supabaseAdmin, "vietor", "Silný vietor", r, text)) wind++;
         blocked.add(okres);
       }
-      if (level === "report") continue;
+    }
+    // Upozornenie (flash news + push) len z čerstvých meraní nížinných staníc –
+    // vrcholy hôr fúkajú takmer stále a ľudí v dolinách by zbytočne strašili.
+    const valley = pick(
+      rows.filter(
+        (r) => (r.gust ?? 0) >= WIND_LEVELS.warning && r.alt < HU_TEMP_MAX_ELEV && freshForAlert(r.obsTime),
+      ),
+      (a, b) => (a.gust ?? 0) > (b.gust ?? 0),
+    );
+    for (const [okres, r] of valley) {
+      const level = windLevel(r.gust ?? 0);
+      const kmh = toKmh(r.gust ?? 0);
+      const text = `Silný vietor — ${r.name} — nárazy ${kmh} km/h${huTime(r.obsTime)}.`;
       if (!(await claimWindSlot(supabaseAdmin, okres, level === "danger"))) continue;
 
       await supabaseAdmin.from("flash_news").insert({

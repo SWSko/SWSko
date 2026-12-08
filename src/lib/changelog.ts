@@ -11,6 +11,25 @@ export type ChangelogEntry = {
 /** Novinky zobrazované v paneli aktualizácie (najnovšie hore). */
 export const CHANGELOG: ChangelogEntry[] = [
   {
+    version: "2026.12.08-9",
+    date: "8. 12. 2026",
+    items: [
+      "Viac upozornení naraz (napr. búrky v dvoch okresoch) sa v telefóne už navzájom neprepíše – každé zazvoní a ostane v zozname.",
+      "Upozornenia na počasie prídu hneď aj do telefónu v úspornom režime.",
+      "Keď búrka zosilnie na silnú, príde nové upozornenie „Silná búrka“.",
+      "Viac hlásení toho istého javu z okresu za krátky čas = jedno upozornenie, nie desať.",
+      "Flash news „nebezpečenstvo“ príde aj počas tichých hodín, ak to máš v profile povolené.",
+      "Blížiace sa zrážky v zahraničí otvoria mapu zrážok danej krajiny.",
+      "Po odhlásení už zariadenie nedostáva upozornenia určené pre tvoj účet.",
+      "Upozornenia spoľahlivo dostanú všetci prihlásení odberatelia, aj keď ich je veľa.",
+      "Silný vietor na horských vrcholoch (Chopok, Lomnický štít, Sněžka…) už neposiela upozornenia do dolín – na mape ostáva.",
+      "Upozornenia SWS: keď chalani z SWS zvýšia stupeň v okrese, príde nové upozornenie. Počas tichých hodín prídu len najvyššie stupne.",
+      "Flash news prídu do telefónu hneď, aj v úspornom režime.",
+      "Upozornenia z hlásení posielajú len hlásenia prihlásených používateľov.",
+      "Ak zapnuté upozornenia na serveri vypadnú, pri ďalšej návšteve stránky sa samy obnovia.",
+    ],
+  },
+  {
     version: "2026.12.08-8",
     date: "8. 12. 2026",
     items: [

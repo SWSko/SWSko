@@ -33,6 +33,20 @@ export async function getCurrentPushSubscription(): Promise<PushSubscription | n
   }
 }
 
+/**
+ * Uloží odber prehliadača na server (aj s aktuálnymi kľúčmi) a priradí ho
+ * prihlásenému účtu. Ak server odber medzičasom zmazal (napr. výpadok push
+ * služby), takto sa obnoví – inak by zvonček ukazoval „zapnuté“ a nič by neprišlo.
+ */
+export async function savePushSubscription(sub: PushSubscription): Promise<void> {
+  const json = sub.toJSON() as { keys?: { p256dh?: string; auth?: string } };
+  await subscribePush({
+    data: { endpoint: sub.endpoint, p256dh: json.keys?.p256dh ?? "", auth: json.keys?.auth ?? "" },
+  });
+  // neprihlásený: middleware odmietne, odber ostane bez účtu (nič mu nechodí)
+  await linkPushSubscription({ data: { endpoint: sub.endpoint } }).catch(() => {});
+}
+
 /** Posledná chyba pri zapínaní (krok a správa) – zobrazí sa v hláške, aby sa dala nahlásiť. */
 export let lastPushError = "";
 
@@ -50,7 +64,11 @@ export async function enablePushNotifications(): Promise<"on" | "denied" | "erro
   try {
     const reg = await navigator.serviceWorker.register("/push-sw.js");
     const existing = await reg.pushManager.getSubscription();
-    if (existing) return "on";
+    if (existing) {
+      step = "uloženie";
+      await savePushSubscription(existing);
+      return "on";
+    }
 
     step = "povolenie";
     const permission = await Notification.requestPermission();
@@ -68,16 +86,8 @@ export async function enablePushNotifications(): Promise<"on" | "denied" | "erro
       userVisibleOnly: true,
       applicationServerKey: urlBase64ToUint8Array(key),
     });
-    const json = sub.toJSON() as { keys?: { p256dh?: string; auth?: string } };
     step = "uloženie";
-    await subscribePush({
-      data: {
-        endpoint: sub.endpoint,
-        p256dh: json.keys?.p256dh ?? "",
-        auth: json.keys?.auth ?? "",
-      },
-    });
-    await linkPushSubscription({ data: { endpoint: sub.endpoint } }).catch(() => {});
+    await savePushSubscription(sub);
     await sendTestPushToEndpoint({ data: { endpoint: sub.endpoint } }).catch(() => {});
     return "on";
   } catch (err) {

@@ -15,7 +15,10 @@ self.addEventListener("push", (event) => {
       icon: "/icons/icon-192.png",
       badge: "/icons/icon-192.png",
       data: { url: payload.url || "/" },
-      tag: payload.url || "sws",
+      // rôzne upozornenia (napr. búrky v dvoch okresoch) sa nesmú navzájom
+      // potichu prepísať – zlúčia sa len rovnaké správy
+      tag: (payload.title + "|" + payload.body).slice(0, 200),
+      renotify: true,
     }),
   );
 });
@@ -27,8 +30,10 @@ self.addEventListener("notificationclick", (event) => {
     self.clients.matchAll({ type: "window", includeUncontrolled: true }).then((list) => {
       for (const client of list) {
         if ("focus" in client) {
-          client.navigate(url);
-          return client.focus();
+          return client
+            .focus()
+            .then((c) => (c && "navigate" in c ? c.navigate(url) : null))
+            .catch(() => self.clients.openWindow(url));
         }
       }
       return self.clients.openWindow(url);

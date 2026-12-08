@@ -141,6 +141,21 @@ export const sendTestPush = createServerFn({ method: "POST" })
     return { sent };
   });
 
+/**
+ * Po odhlásení odpojí odber zariadenia od účtu – upozornenia chodia len
+ * prihláseným, odhlásené zariadenie už nič nedostane. (Odpojiť sa dá len
+ * vlastný odber – endpoint pozná iba prehliadač, ktorý ho vytvoril.)
+ */
+export const unlinkPushSubscription = createServerFn({ method: "POST" })
+  .inputValidator((input: unknown) =>
+    z.object({ endpoint: z.string().url().max(1000) }).parse(input),
+  )
+  .handler(async ({ data }) => {
+    const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
+    await supabaseAdmin.from("push_subscriptions").update({ user_id: null }).eq("endpoint", data.endpoint);
+    return { ok: true };
+  });
+
 /** Links an existing subscription to the signed-in user so preferences apply. */
 export const linkPushSubscription = createServerFn({ method: "POST" })
   .middleware([requireSupabaseAuth])
@@ -163,6 +178,8 @@ export const publishNotification = createServerFn({ method: "POST" })
     z
       .object({
         type: z.enum(["forecast", "flash", "article"]),
+        /** flash „nebezpečenstvo“ prejde aj tichými hodinami (ak to používateľ povolil) */
+        severe: z.boolean().optional(),
         title: z.string().min(3).max(160),
         body: z.string().max(300).optional().nullable(),
         url: z.string().min(1).max(300),
@@ -193,15 +210,16 @@ export const publishNotification = createServerFn({ method: "POST" })
     }
 
     const { selectSubscribers } = await import("@/lib/push-targeting.server");
-    const subs = await selectSubscribers(supabaseAdmin, data.type);
+    const subs = await selectSubscribers(supabaseAdmin, data.type, null, { severe: data.severe === true });
     if (subs.length === 0) return { sent: 0 };
 
     const { sendPushToAll } = await import("@/lib/notifications.server");
-    const { sent, removed } = await sendPushToAll(subs, {
-      title: data.title,
-      body: data.body ?? "",
-      url: data.url,
-    });
+    const { sent, removed } = await sendPushToAll(
+      subs,
+      { title: data.title, body: data.body ?? "", url: data.url },
+      // flash news je počasie „teraz“ – musí prísť hneď aj v úspornom režime telefónu
+      data.type === "flash" ? { urgency: "high", ttl: 3 * 3600 } : { urgency: "normal", ttl: 24 * 3600 },
+    );
     if (removed.length > 0) {
       await supabaseAdmin.from("push_subscriptions").delete().in("id", removed);
     }

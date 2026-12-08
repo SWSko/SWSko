@@ -48,13 +48,124 @@ function inQuietWindow(hour: number, from: number, to: number): boolean {
   return from < to ? hour >= from && hour < to : hour >= from || hour < to;
 }
 
+type SubRow = { id: string; endpoint: string; p256dh: string; auth: string; user_id: string | null };
+type TargetingData = {
+  subs: SubRow[];
+  profiles: Array<Record<string, unknown> & { id: string }>;
+  staffIds: Set<string>;
+  frostOptIn: Set<string>;
+};
+
+/** Databáza vracia najviac 1000 riadkov naraz – čítame po stránkach. */
+const PAGE = 1000;
+/** Zoznam id v jednej požiadavke (dĺžka URL) */
+const CHUNK = 150;
+const DATA_TTL_MS = 30_000;
+const dataCache = new WeakMap<object, { at: number; data: Promise<TargetingData> }>();
+
 /**
- * Returns the push subscriptions that should receive a notification of the
- * given kind. Anonymous subscriptions get everything; signed-in users are
- * filtered by their profile switches. Location-bound alerts (storms and user
- * reports, wind) additionally match the user's home district and the districts
- * of all favourite places, each *with every directly neighbouring district*;
- * without any place the user receives alerts from everywhere.
+ * Odbery, profily a role na jeden beh. Jeden beh (napr. búrky v 10 okresoch) volá
+ * selectSubscribers viackrát – dáta sa načítajú raz (30 s), čo šetrí požiadavky.
+ */
+async function loadTargetingData(supabaseAdmin: Admin): Promise<TargetingData> {
+  const hit = dataCache.get(supabaseAdmin);
+  if (hit && Date.now() - hit.at < DATA_TTL_MS) return hit.data;
+  const data = fetchTargetingData(supabaseAdmin);
+  dataCache.set(supabaseAdmin, { at: Date.now(), data });
+  data.catch(() => dataCache.delete(supabaseAdmin));
+  return data;
+}
+
+async function fetchTargetingData(supabaseAdmin: Admin): Promise<TargetingData> {
+  const subs: SubRow[] = [];
+  for (let from = 0; ; from += PAGE) {
+    const { data, error } = await supabaseAdmin
+      .from("push_subscriptions")
+      .select("id, endpoint, p256dh, auth, user_id")
+      .order("id")
+      .range(from, from + PAGE - 1);
+    if (error) throw new Error(`push_subscriptions: ${error.message}`);
+    subs.push(...((data ?? []) as SubRow[]));
+    if (!data || data.length < PAGE) break;
+  }
+  const userIds = [...new Set(subs.map((s) => s.user_id).filter(Boolean))] as string[];
+  const chunks: string[][] = [];
+  for (let i = 0; i < userIds.length; i += CHUNK) chunks.push(userIds.slice(i, i + CHUNK));
+
+  const staffIds = new Set<string>();
+  const frostOptIn = new Set<string>();
+  const profiles: TargetingData["profiles"] = [];
+  for (const ids of chunks) {
+    const { data: roles } = await supabaseAdmin.from("user_roles").select("user_id, role").in("user_id", ids);
+    for (const r of roles ?? []) {
+      if (r.role === "admin" || r.role === "moderator") staffIds.add(r.user_id);
+    }
+    // Mráz je opt-in: stĺpec notif_frost (predvolene false) sa číta zvlášť,
+    // aby jeho chýbanie v databáze nerozbilo ostatné upozornenia.
+    const { data: frost, error: frostError } = await supabaseAdmin
+      .from("profiles")
+      .select("id, notif_frost" as "id")
+      .in("id", ids);
+    if (!frostError) {
+      for (const r of (frost ?? []) as unknown as { id: string; notif_frost?: boolean }[]) {
+        if (r.notif_frost === true) frostOptIn.add(r.id);
+      }
+    }
+    const { data: rows, error } = await supabaseAdmin
+      .from("profiles")
+      .select(
+        "id, favorite_places, home_okres, home_country, notif_countries, notif_flash, notif_forecast, notif_article, notif_storm, notif_report, notif_storm_all, notif_wind, notif_rain_nowcast, quiet_hours_enabled, quiet_from, quiet_to, quiet_allow_severe",
+      )
+      .in("id", ids);
+    if (error) console.error("push targeting: profiles", error.message);
+    profiles.push(...((rows ?? []) as unknown as TargetingData["profiles"]));
+  }
+
+  // Okresy miest zjednotíme s názvami, ktoré používajú upozornenia
+  // (staršie obľúbené miesta v zahraničí majú názov z vyhľadávania obcí).
+  const { resolvePlaces, resolvePlaceOkres } = await import("./place-okres.server");
+  for (const row of profiles) {
+    if (Array.isArray(row["favorite_places"])) {
+      row["favorite_places"] = await resolvePlaces(row["favorite_places"] as { okres?: string; country?: string; name?: string }[]);
+    }
+    if (typeof row["home_okres"] === "string" && row["home_okres"]) {
+      row["home_okres"] =
+        (await resolvePlaceOkres(row["home_country"] as string | null, null, row["home_okres"] as string)) ??
+        row["home_okres"];
+    }
+  }
+  return { subs, profiles, staffIds, frostOptIn };
+}
+
+/**
+ * Okresy (domov + obľúbené miesta), ktoré sledujú prihlásení používatelia
+ * s push odberom a zapnutými „Blížiacimi sa zrážkami“ – pre ktoré okresy sa oplatí
+ * počítať predpoveď. Názvy okresov sú zjednotené s okresmi upozornení.
+ */
+export async function watchedNowcastOkresy(
+  supabaseAdmin: Admin,
+): Promise<Array<{ okres: string; country: CountryCode }>> {
+  const { profiles } = await loadTargetingData(supabaseAdmin);
+  const out = new Map<string, { okres: string; country: CountryCode }>();
+  const add = (okres: unknown, country: unknown) => {
+    const c = (typeof country === "string" && ["SK", "CZ", "AT", "PL", "HU"].includes(country) ? country : "SK") as CountryCode;
+    if (typeof okres === "string" && okres) out.set(`${c}:${okres}`, { okres, country: c });
+  };
+  for (const row of profiles) {
+    if (row["notif_rain_nowcast"] === false) continue;
+    add(row["home_okres"], row["home_country"]);
+    for (const pl of Array.isArray(row["favorite_places"]) ? (row["favorite_places"] as { okres?: string; country?: string }[]) : [])
+      add(pl?.okres, pl?.country);
+  }
+  return [...out.values()];
+}
+
+/**
+ * Odbery, ktoré majú dostať upozornenie daného druhu. Len prihlásení používatelia,
+ * podľa prepínačov v profile a tichých hodín. Javy viazané na miesto (búrky,
+ * hlásenia, vietor, Upozornenia SWS) cielia na domovský okres a okresy obľúbených
+ * miest – na Slovensku aj so susednými okresmi; bez nastaveného miesta chodia odvšadiaľ
+ * (z domovskej krajiny). Mráz a blížiace sa zrážky len pre vlastné okresy bez susedov.
  */
 export async function selectSubscribers(
   supabaseAdmin: Admin,
@@ -73,13 +184,9 @@ export async function selectSubscribers(
     excludeUserId?: string | null;
   },
 ): Promise<PushRow[]> {
-  const { data: subs } = await supabaseAdmin
-    .from("push_subscriptions")
-    .select("id, endpoint, p256dh, auth, user_id")
-    .limit(5000);
-  if (!subs?.length) return [];
+  const { subs, profiles, staffIds, frostOptIn } = await loadTargetingData(supabaseAdmin);
+  if (!subs.length) return [];
 
-  const userIds = [...new Set(subs.map((s) => s.user_id).filter(Boolean))] as string[];
   const prefs = new Map<
     string,
     {
@@ -96,53 +203,7 @@ export async function selectSubscribers(
   const hour = localHour();
   const severe = options?.severe === true;
 
-  const staffIds = new Set<string>();
-  if (userIds.length) {
-    const { data: roles } = await supabaseAdmin
-      .from("user_roles")
-      .select("user_id, role")
-      .in("user_id", userIds);
-    for (const r of roles ?? []) {
-      if (r.role === "admin" || r.role === "moderator") staffIds.add(r.user_id);
-    }
-  }
-
-  // Mráz je opt-in: stĺpec notif_frost (predvolene false) sa číta zvlášť,
-  // aby jeho chýbanie v databáze nerozbilo ostatné upozornenia.
-  const frostOptIn = new Set<string>();
-  if (kind === "frost" && userIds.length) {
-    const { data, error } = await supabaseAdmin
-      .from("profiles")
-      .select("id, notif_frost" as "id")
-      .in("id", userIds);
-    if (!error) {
-      for (const r of (data ?? []) as unknown as { id: string; notif_frost?: boolean }[]) {
-        if (r.notif_frost === true) frostOptIn.add(r.id);
-      }
-    }
-  }
-
-  if (userIds.length) {
-    const { data: profiles } = await supabaseAdmin
-      .from("profiles")
-      .select(
-        "id, favorite_places, home_okres, home_country, notif_countries, notif_flash, notif_forecast, notif_article, notif_storm, notif_report, notif_storm_all, notif_wind, notif_rain_nowcast, quiet_hours_enabled, quiet_from, quiet_to, quiet_allow_severe",
-      )
-      .in("id", userIds);
-    // Okresy miest zjednotíme s názvami, ktoré používajú upozornenia
-    // (staršie obľúbené miesta v zahraničí majú názov z vyhľadávania obcí).
-    const { resolvePlaces, resolvePlaceOkres } = await import("./place-okres.server");
-    for (const p of profiles ?? []) {
-      const row = p as unknown as Record<string, unknown>;
-      if (Array.isArray(row["favorite_places"])) {
-        row["favorite_places"] = await resolvePlaces(row["favorite_places"] as { okres?: string; country?: string; name?: string }[]);
-      }
-      if (typeof row["home_okres"] === "string" && row["home_okres"]) {
-        row["home_okres"] =
-          (await resolvePlaceOkres(row["home_country"] as string | null, null, row["home_okres"] as string)) ??
-          row["home_okres"];
-      }
-    }
+  {
     for (const p of profiles ?? []) {
       const row = p as unknown as Record<string, unknown>;
       const eventCountry = options?.country ?? "SK";
@@ -219,7 +280,8 @@ export async function selectSubscribers(
       // Upozornenia dostávajú len registrovaní (prihlásení) používatelia.
       if (!s.user_id) return false;
       const pref = prefs.get(s.user_id);
-      if (!pref) return true;
+      // bez načítaného profilu nevieme voľby – radšej nič neposielame
+      if (!pref) return false;
       if (!pref.enabled) return false;
       // Krajina sa uplatňuje len pri javoch viazaných na miesto; redakčný obsah
       // (flash, predpoveď, aktualita) chodí všetkým, ktorí ho majú zapnutý.

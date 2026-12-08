@@ -346,28 +346,10 @@ export async function stationStarts(origin: string): Promise<StationStart[]> {
 
 /** Okresy na Slovensku, ktoré si niekto zvolil (domov alebo obľúbené miesto). */
 async function watchedOkresy(supabaseAdmin: AdminClient): Promise<string[]> {
-  const { data, error } = await supabaseAdmin
-    .from("profiles")
-    .select("home_okres, home_country, favorite_places")
-    .eq("notif_rain_nowcast", true)
-    .limit(5000);
-  if (error) throw new Error(`profiles select failed: ${error.message}`);
-  const set = new Set<string>();
-  // názvy zjednotené s okresmi (napr. „Košice-okolie“ zo zoznamu obcí = „Košice - okolie“)
-  const add = (o: string | null | undefined) => {
-    const name = canonicalOkres("SK", o);
-    if (name) set.add(name);
-  };
-  for (const p of data ?? []) {
-    if ((p.home_country ?? "SK") === "SK") add(p.home_okres);
-    const places = Array.isArray(p.favorite_places)
-      ? (p.favorite_places as { okres?: string; country?: string }[])
-      : [];
-    for (const pl of places) {
-      if ((pl?.country ?? "SK") === "SK") add(pl?.okres);
-    }
-  }
-  return [...set];
+  // len prihlásení s push odberom a zapnutou voľbou; názvy zjednotené s okresmi
+  const { watchedNowcastOkresy } = await import("./push-targeting.server");
+  const list = await watchedNowcastOkresy(supabaseAdmin);
+  return [...new Set(list.filter((w) => w.country === "SK").map((w) => canonicalOkres("SK", w.okres)).filter((o): o is string => !!o))];
 }
 
 async function notify(

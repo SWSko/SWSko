@@ -62,6 +62,7 @@ function AdminFlashPage() {
           await notify({
             data: {
               type: "flash",
+              severe: severity === "danger",
               title: "Flash news",
               body: message.slice(0, 200),
               url: "/",

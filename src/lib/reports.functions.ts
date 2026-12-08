@@ -5,7 +5,7 @@ import { z } from "zod";
 import { requireSupabaseAuth } from "@/integrations/supabase/auth-middleware";
 import type { Database } from "@/integrations/supabase/types";
 import { createServerSupabaseClient } from "./supabase-helpers";
-import { AUTO_ONLY_JAV_TYPES } from "./jav-style";
+import { AUTO_ONLY_JAV_TYPES, JAV_TYPES } from "./jav-style";
 import { SNOW_JAV, SNOW_WINDOW_HOURS } from "./snow";
 import type { CountryCode } from "./countries";
 
@@ -228,7 +228,9 @@ export const createReport = createServerFn({ method: "POST" })
 
     // Upozorni používateľov z daného okresu a z priamo susediacich okresov.
     // Snehová pokrývka je meranie, nie výstraha: neposielame upozornenia.
-    if (values.okres && values.typ_javu !== SNOW_JAV) {
+    // Push a zvonček len z hlásení prihlásených používateľov a len pre javy z ponuky –
+    // anonymné hlásenie s vlastným textom nesmie rozoslať upozornenie ľuďom.
+    if (values.okres && userId && JAV_TYPES.includes(values.typ_javu) && values.typ_javu !== SNOW_JAV) {
       try {
         const country = (values.country ?? "SK") as "SK" | "CZ" | "AT" | "PL" | "HU";
         const url = country === "SK" ? "/hlasenia" : `/${country.toLowerCase()}/hlasenia`;
@@ -243,12 +245,16 @@ export const createReport = createServerFn({ method: "POST" })
           body,
           url,
         });
-        const { selectSubscribers } = await import("@/lib/push-targeting.server");
+        const { selectSubscribers, claimPushSlot } = await import("@/lib/push-targeting.server");
         const subs = await selectSubscribers(supabaseAdmin, "report", values.okres, {
           country,
           excludeUserId: userId,
         });
-        if (subs.length) {
+        // viac hlásení toho istého javu z okresu (napr. krupobitie) = jeden push za 30 min
+        if (
+          subs.length &&
+          (await claimPushSlot(supabaseAdmin, `${country}:report:${values.okres}:${values.typ_javu}`, 30))
+        ) {
           const { sendPushToAll } = await import("@/lib/notifications.server");
           const { removed } = await sendPushToAll(subs, { title, body, url });
           if (removed.length) {
