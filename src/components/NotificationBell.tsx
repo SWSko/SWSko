@@ -4,6 +4,7 @@ import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { useServerFn } from "@tanstack/react-start";
 import { BellIcon, BellRingIcon, BellOffIcon, Loader2Icon, TrashIcon } from "lucide-react";
 import { toast } from "sonner";
+import { useNavigate } from "@tanstack/react-router";
 import {
   listNotifications,
   getPushPublicKey,
@@ -57,6 +58,7 @@ export function NotificationBell() {
   const remove = useServerFn(deleteNotification);
   const linkPush = useServerFn(linkPushSubscription);
   const queryClient = useQueryClient();
+  const navigate = useNavigate();
   const { isStaff } = useIsStaff();
 
   const [open, setOpen] = useState(false);
@@ -157,6 +159,12 @@ export function NotificationBell() {
 
   async function handleTogglePush() {
     if (pushState === "busy" || pushState === "unsupported") return;
+    // upozornenia sú len pre registrovaných – neprihlásený ide na prihlásenie
+    if (!signedIn && pushState !== "on") {
+      setOpen(false);
+      void navigate({ to: "/auth" });
+      return;
+    }
     setPushState("busy");
     try {
       const reg = await navigator.serviceWorker.register("/push-sw.js");
@@ -256,7 +264,11 @@ export function NotificationBell() {
               ) : (
                 <BellRingIcon className="h-3.5 w-3.5" />
               )}
-              {pushState === "on" ? t("component.notificationBell.pushOff") : t("component.notificationBell.pushOn")}
+              {pushState === "on"
+                ? t("component.notificationBell.pushOff")
+                : signedIn
+                  ? t("component.notificationBell.pushOn")
+                  : t("component.notificationBell.pushLogin")}
             </button>
           </div>
 

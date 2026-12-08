@@ -11,6 +11,13 @@ export type ChangelogEntry = {
 /** Novinky zobrazované v paneli aktualizácie (najnovšie hore). */
 export const CHANGELOG: ChangelogEntry[] = [
   {
+    version: "2026.12.08-8",
+    date: "8. 12. 2026",
+    items: [
+      "Push upozornenia do telefónu dostávajú len registrovaní používatelia – podľa okresu a nastavení v profile. Bez prihlásenia ťa tlačidlo zapnutia upozornení presmeruje na prihlásenie.",
+    ],
+  },
+  {
     version: "2026.12.08-7",
     date: "8. 12. 2026",
     items: [

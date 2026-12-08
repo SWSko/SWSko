@@ -216,8 +216,8 @@ export async function selectSubscribers(
           pref.ownOkresy.includes(target)
         );
       }
-      // Neprihlásené odbery dostávajú len slovenské upozornenia.
-      if (!s.user_id) return (options?.country ?? "SK") === "SK";
+      // Upozornenia dostávajú len registrovaní (prihlásení) používatelia.
+      if (!s.user_id) return false;
       const pref = prefs.get(s.user_id);
       if (!pref) return true;
       if (!pref.enabled) return false;

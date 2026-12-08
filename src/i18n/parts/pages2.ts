@@ -112,6 +112,7 @@ export const sk = {
   "component.notificationBell.title": "Upozornenia",
   "component.notificationBell.pushOff": "Vypnúť na telefóne",
   "component.notificationBell.pushOn": "Zapnúť na telefóne",
+  "component.notificationBell.pushLogin": "Prihlás sa pre upozornenia",
   "component.notificationBell.unsupported":
     "Tvoj prehliadač push upozornenia nepodporuje. Na iPhone pridaj stránku na plochu cez Zdieľať → Pridať na plochu.",
   "component.notificationBell.empty": "Zatiaľ žiadne upozornenia.",

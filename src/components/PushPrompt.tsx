@@ -2,6 +2,8 @@ import { useEffect, useState } from "react";
 import { BellRingIcon, XIcon } from "lucide-react";
 import { toast } from "sonner";
 import { useT } from "@/i18n";
+import { useNavigate } from "@tanstack/react-router";
+import { supabase } from "@/integrations/supabase/client";
 import {
   enablePushNotifications,
   getCurrentPushSubscription,
@@ -21,6 +23,15 @@ export default function PushPrompt() {
   const t = useT();
   const [visible, setVisible] = useState(false);
   const [busy, setBusy] = useState(false);
+  const [signedIn, setSignedIn] = useState(false);
+  const navigate = useNavigate();
+
+  // upozornenia sú len pre registrovaných
+  useEffect(() => {
+    supabase.auth.getSession().then(({ data }) => setSignedIn(!!data.session));
+    const { data } = supabase.auth.onAuthStateChange((_e, session) => setSignedIn(!!session));
+    return () => data.subscription.unsubscribe();
+  }, []);
 
   useEffect(() => {
     if (!pushSupported()) return;
@@ -51,6 +62,11 @@ export default function PushPrompt() {
 
   async function enable() {
     if (busy) return;
+    if (!signedIn) {
+      setVisible(false);
+      void navigate({ to: "/auth" });
+      return;
+    }
     setBusy(true);
     try {
       const result = await enablePushNotifications();
@@ -78,7 +94,7 @@ export default function PushPrompt() {
         </span>
         <div className="min-w-0 flex-1">
           <p className="text-sm font-semibold text-foreground">{t("pushPrompt.title")}</p>
-          <p className="mt-0.5 text-xs text-muted-foreground">{t("pushPrompt.text")}</p>
+          <p className="mt-0.5 text-xs text-muted-foreground">{signedIn ? t("pushPrompt.text") : t("pushPrompt.textAnon")}</p>
           <div className="mt-2 flex flex-wrap gap-2">
             <button
               type="button"
@@ -86,7 +102,7 @@ export default function PushPrompt() {
               disabled={busy}
               className="rounded-md bg-gradient-primary px-3 py-1.5 text-xs font-semibold text-primary-foreground shadow-glow transition-transform hover:scale-[1.02] disabled:opacity-60"
             >
-              {t("pushPrompt.enable")}
+              {signedIn ? t("pushPrompt.enable") : t("pushPrompt.login")}
             </button>
             <button
               type="button"

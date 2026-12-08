@@ -46,6 +46,8 @@ export const sk = {
   "pushPrompt.text": "Zapni si upozornenia a o nebezpečnom počasí sa dozvieš ako prvý.",
   "pushPrompt.enable": "Zapnúť upozornenia",
   "pushPrompt.later": "Nateraz nie",
+  "pushPrompt.textAnon": "Upozornenia do telefónu sú pre registrovaných. Prihlás sa a nastav si, odkiaľ ti majú chodiť.",
+  "pushPrompt.login": "Prihlásiť sa",
   "pushPrompt.enabled": "Upozornenia sú zapnuté — skúšobná správa je na ceste.",
   "pushPrompt.denied": "Prehliadač upozornenia zamietol. Zapni ich v nastaveniach stránky.",
   "pushPrompt.error": "Upozornenia sa nepodarilo zapnúť. Skús to z hlavnej obrazovky prehliadača.",

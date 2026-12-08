@@ -67,8 +67,8 @@ describe("cielenie upozornení", () => {
       { id: "all", home_okres: "Senica", notif_storm_all: true },
       { id: "none" },
     ]);
-    expect(await ids(admin, "storm", "Bytča")).toEqual(["all", "anon", "home", "none"]);
-    expect(await ids(admin, "storm", "Gelnica")).toEqual(["all", "anon", "fav", "none"]);
+    expect(await ids(admin, "storm", "Bytča")).toEqual(["all", "home", "none"]);
+    expect(await ids(admin, "storm", "Gelnica")).toEqual(["all", "fav", "none"]);
   });
 
   it("mráz: len opt-in, len vlastné okresy bez susedov, nie anonym", async () => {
@@ -82,14 +82,14 @@ describe("cielenie upozornení", () => {
     expect(await ids(admin, "frost", "Košice - okolie")).toEqual(["fav"]);
   });
 
-  it("blížiace sa zrážky: vlastné okresy; Upozornenie SWS aj susedia a anonym", async () => {
+  it("blížiace sa zrážky: vlastné okresy; Upozornenie SWS aj susedia", async () => {
     const admin = fakeAdmin([
       { id: "home", home_okres: "Žilina" },
       { id: "off", home_okres: "Žilina", notif_rain_nowcast: false },
     ]);
     expect(await ids(admin, "nowcast", "Žilina")).toEqual(["home"]);
     expect(await ids(admin, "nowcast", "Bytča")).toEqual([]);
-    expect(await ids(admin, "nowcast", "Bytča", { areaWarning: true, severe: true })).toEqual(["anon", "home"]);
+    expect(await ids(admin, "nowcast", "Bytča", { areaWarning: true, severe: true })).toEqual(["home"]);
   });
 
   it("tiché hodiny: bežné upozornenie nie, najzávažnejšie podľa voľby", async () => {
@@ -123,9 +123,15 @@ describe("cielenie upozornení", () => {
     expect(await ids(admin, "wind", "Brno-město", { country: "CZ" })).toEqual(["cz"]);
   });
 
-  it("redakčné upozornenia (flash) chodia všetkým so zapnutou voľbou", async () => {
+  it("neregistrovaný odber nedostane nič", async () => {
+    const admin = fakeAdmin([]);
+    for (const kind of ["flash", "forecast", "article", "storm", "report", "wind"] as const)
+      expect(await ids(admin, kind, "Žilina")).toEqual([]);
+  });
+
+  it("redakčné upozornenia (flash) chodia všetkým registrovaným so zapnutou voľbou", async () => {
     const admin = fakeAdmin([{ id: "on" }, { id: "off", notif_flash: false }]);
-    expect(await ids(admin, "flash")).toEqual(["anon", "on"]);
+    expect(await ids(admin, "flash")).toEqual(["on"]);
   });
 });
 
