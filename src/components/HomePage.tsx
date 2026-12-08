@@ -2,7 +2,7 @@ import SectionBoundary from "@/components/SectionBoundary";
 import type { CountryCode } from "@/lib/countries";
 import { Suspense, useEffect } from "react";
 import { ClientOnly, Link } from "@tanstack/react-router";
-import { ArrowRight, Snowflake } from "lucide-react";
+import { ArrowRight, Plus, Snowflake } from "lucide-react";
 import { lazyRetry } from "@/lib/lazy-retry";
 import FlashNews from "@/components/FlashNews";
 import LiveStrip from "@/components/LiveStrip";
@@ -72,6 +72,14 @@ export default function HomePage({ fixedCountry }: { fixedCountry?: CountryCode 
             >
               {t("home.cta.forecast")}
               <ArrowRight className="h-3 w-3" />
+            </Link>
+            <Link
+              to={hero.reports}
+              search={{ nove: 1 } as never}
+              className="inline-flex items-center gap-1.5 rounded-md border border-primary/60 bg-primary/15 px-3 py-1.5 text-xs font-semibold text-foreground backdrop-blur transition-colors hover:bg-primary/25"
+            >
+              <Plus className="h-3 w-3 text-primary" />
+              {t("home.cta.addReport")}
             </Link>
             <Link
               to={hero.reports}

@@ -160,6 +160,7 @@ export const sk = {
   "home.subtitle": "Predpovede, radar a komunitné hlásenia na jednom mieste.",
   "home.cta.forecast": "Predpovede",
   "home.cta.reports": "Hlásenia",
+  "home.cta.addReport": "Nahlásiť jav",
   "home.cta.snow": "Nahlásiť sneh",
 
   "auto.storm.title": "Búrka",

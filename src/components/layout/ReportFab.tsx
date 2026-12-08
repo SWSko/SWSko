@@ -51,6 +51,29 @@ export default function ReportFab() {
           <span className="truncate">{t("nav.bottom.bug")}</span>
         </Link>
       </nav>
+      {/* Počítač: plávajúce tlačidlá vpravo dole – nahlásiť jav a nahlásiť chybu. */}
+      <div
+        className={`sws-report-fab fixed right-6 z-[1100] hidden flex-col items-end gap-2 sm:flex ${onReportsPage ? "bottom-24" : "bottom-6"}`}
+      >
+        <Link
+          to="/nahlasit-chybu"
+          search={pathname === "/nahlasit-chybu" ? undefined : ({ z: pathname } as never)}
+          className="inline-flex items-center gap-1.5 rounded-full border border-border bg-card/90 px-3 py-1.5 text-xs font-medium text-muted-foreground shadow-elegant backdrop-blur transition-colors hover:text-foreground"
+        >
+          <Bug className="h-3.5 w-3.5" aria-hidden />
+          {t("nav.bottom.bug")}
+        </Link>
+        {onReportsPage ? null : (
+          <Link
+            to={countryPath(country, "/hlasenia")}
+            search={{ nove: 1 } as never}
+            className="inline-flex items-center gap-2 rounded-full bg-gradient-primary px-5 py-3 text-sm font-semibold text-primary-foreground shadow-glow transition hover:scale-105 active:scale-95"
+          >
+            <Plus className="h-5 w-5" aria-hidden />
+            {t("home.cta.addReport")}
+          </Link>
+        )}
+      </div>
       {onReportsPage ? null : (
         <Link
           to={countryPath(country, "/hlasenia")}
