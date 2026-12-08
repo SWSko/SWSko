@@ -118,3 +118,57 @@ export async function fetchChmiReadings(): Promise<StationReading[]> {
 
   return results.filter((r): r is StationReading => r !== null);
 }
+
+type ModelCurrent = {
+  time?: string;
+  temperature_2m?: number | null;
+  relative_humidity_2m?: number | null;
+  wind_speed_10m?: number | null;
+  wind_gusts_10m?: number | null;
+  wind_direction_10m?: number | null;
+  pressure_msl?: number | null;
+  precipitation?: number | null;
+};
+
+/**
+ * Záloha pri výpadku open-data ČHMÚ: modelový odhad aktuálneho počasia pre polohy
+ * staníc (Open-Meteo). Nie sú to merania – nikdy sa neukladajú do histórie a
+ * nespúšťajú automatické hlásenia ani upozornenia.
+ */
+export async function fetchChmiModelEstimate(): Promise<StationReading[]> {
+  const url =
+    "https://api.open-meteo.com/v1/forecast" +
+    `?latitude=${CHMI_STATIONS.map((s) => s.lat).join(",")}` +
+    `&longitude=${CHMI_STATIONS.map((s) => s.lon).join(",")}` +
+    `&elevation=${CHMI_STATIONS.map((s) => Math.round(s.elev)).join(",")}` +
+    "&current=temperature_2m,relative_humidity_2m,wind_speed_10m,wind_gusts_10m,wind_direction_10m,pressure_msl,precipitation" +
+    "&wind_speed_unit=ms&timezone=UTC";
+  const res = await fetch(url, { signal: AbortSignal.timeout(20_000) });
+  if (!res.ok) throw new Error(`Open-Meteo ${res.status}`);
+  const json = (await res.json()) as { current?: ModelCurrent } | { current?: ModelCurrent }[];
+  const list = Array.isArray(json) ? json : [json];
+  const out: StationReading[] = [];
+  CHMI_STATIONS.forEach((station, i) => {
+    const c = list[i]?.current;
+    if (!c || typeof c.temperature_2m !== "number" || !c.time) return;
+    const obs = new Date(`${c.time}Z`);
+    if (!Number.isFinite(obs.getTime())) return;
+    out.push({
+      id: station.id,
+      name: station.name,
+      temp: c.temperature_2m,
+      obsTime: obs.toISOString(),
+      lat: station.lat,
+      lon: station.lon,
+      alt: station.elev,
+      source: "Open-Meteo",
+      humidity: num(c.relative_humidity_2m),
+      wind: num(c.wind_speed_10m),
+      gust: num(c.wind_gusts_10m),
+      windDir: num(c.wind_direction_10m),
+      pressure: num(c.pressure_msl),
+      rain: num(c.precipitation),
+    });
+  });
+  return out;
+}

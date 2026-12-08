@@ -39,3 +39,4 @@
 - Keep daily lightning totals in a trigger-maintained per-day, per-district aggregate, because individual strikes are purged within hours; present them as recorded (sampled) counts, never as a complete official record.
 - Compute climate anomalies from one reanalysis source for both the recent period and the static 1991–2020 normals file, in a browser-safe module; station measurements are shown only as context, since station-versus-reanalysis bias would distort the anomaly.
 - Admin statistics read through service-role-only SQL aggregates or the admin client behind a role-checked server function and return counts only; shared admin statistics chrome lives in components/admin/StatsBits.
+- When the Czech source publishes no fresh measurements, serve a flagged model estimate for station locations to live views only; never store it in history, feed it to automatic reports or alerts, mix it into neighbour stations or put it in exported images.

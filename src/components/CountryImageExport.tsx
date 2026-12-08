@@ -63,7 +63,12 @@ export default function CountryImageExport({
   const fetchReports = useServerFn(listReports);
 
   const loadStations = () => loadCountryExportStations(country, {
-    CZ: () => fetchCz({}),
+    // obrázky smú obsahovať len skutočné merania, nie modelový odhad pri výpadku zdroja
+    CZ: async () => {
+      const cz = await fetchCz({});
+      if (cz.estimated) throw new Error("ČHMÚ momentálne nezverejňuje merania – obrázok z odhadu nevytvárame.");
+      return cz;
+    },
     AT: () => fetchAt({}),
     HU: () => fetchHu({}),
     PL: () => fetchPl({}),

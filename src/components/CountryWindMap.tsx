@@ -15,6 +15,7 @@ import { WIND_LEVELS, WIND_LEVEL_COLOR, toKmh, windLevel } from "@/lib/wind-cons
 import { dirArrowHtml, dirLabel } from "@/lib/wind-dir";
 import { useIsMobile } from "@/hooks/use-mobile";
 import { getCzStations } from "@/lib/cz-stations.functions";
+import ModelEstimateNotice from "@/components/ModelEstimateNotice";
 import { getAtStations } from "@/lib/at-stations.functions";
 import { getPlStations } from "@/lib/pl-stations.functions";
 import { getHuStations } from "@/lib/hu-stations.functions";
@@ -162,6 +163,7 @@ export default function CountryWindMap({ country }: { country: Exclude<CountryCo
 
   return (
     <div className="space-y-4">
+      {data && "estimated" in data && data.estimated ? <ModelEstimateNotice source="ČHMÚ" /> : null}
       <div>
         <div className="mb-2 flex flex-wrap items-center gap-2 text-xs">
           <span className="inline-flex items-center gap-1.5 rounded-lg border border-border/70 bg-card/60 px-3 py-1.5 font-medium text-foreground">

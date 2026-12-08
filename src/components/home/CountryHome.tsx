@@ -6,6 +6,7 @@ import { useServerFn } from "@tanstack/react-start";
 import { ArrowDown, ArrowUp, Loader2, Wind } from "lucide-react";
 import { lazyRetry } from "@/lib/lazy-retry";
 import { getCzStations } from "@/lib/cz-stations.functions";
+import ModelEstimateNotice from "@/components/ModelEstimateNotice";
 import { getAtStations } from "@/lib/at-stations.functions";
 import { getPlStations } from "@/lib/pl-stations.functions";
 import { getHuStations } from "@/lib/hu-stations.functions";
@@ -163,6 +164,9 @@ export default function CountryHome({ country }: { country: Country }) {
             </Link>
           </div>
 
+          {data && "estimated" in data && data.estimated ? (
+            <ModelEstimateNotice source="ČHMÚ" className="mb-3" />
+          ) : null}
           <div className="mb-4 grid grid-cols-2 gap-3">
             <div className="flex items-center justify-between gap-3 rounded-xl border border-border bg-card p-4">
               <div className="min-w-0">

@@ -31,7 +31,8 @@ export function useNeighborStations(enabled: boolean): StationReading[] {
     // combine je memoizovaný – nové pole len keď prídu nové dáta
     combine: (results) =>
       results
-        .flatMap((r) => (r.data?.stations ?? []) as StationReading[])
+        // modelový odhad pri výpadku zdroja medzi merania nepatrí
+        .flatMap((r) => (r.data && "estimated" in r.data && r.data.estimated ? [] : (r.data?.stations ?? [])) as StationReading[])
         .filter((s) => typeof s.lat === "number" && typeof s.lon === "number" && inRegion(s.lat, s.lon)),
   });
   return enabled ? stations : EMPTY;

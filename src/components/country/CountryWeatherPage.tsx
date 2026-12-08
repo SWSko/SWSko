@@ -10,6 +10,7 @@ import { getAtStations } from "@/lib/at-stations.functions";
 import { getHuStations } from "@/lib/hu-stations.functions";
 import { getPlStations } from "@/lib/pl-stations.functions";
 import type { CzStationsPayload } from "@/lib/cz-stations.server";
+import ModelEstimateNotice from "@/components/ModelEstimateNotice";
 import { usePageView } from "@/components/ViewCounter";
 import CountryImageExport from "@/components/CountryImageExport";
 import { useIsStaff } from "@/hooks/useIsStaff";
@@ -155,6 +156,7 @@ export default function CountryWeatherPage({ country }: { country: NeighborCount
         </div>
       ) : (
         <>
+          {data.estimated ? <ModelEstimateNotice source="ČHMÚ" className="mb-4" /> : null}
           <div className="grid gap-4 sm:grid-cols-3">
             <div className="rounded-xl border border-border bg-card/60 p-4">
               <p className="flex items-center gap-2 text-xs uppercase tracking-widest text-muted-foreground">

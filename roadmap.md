@@ -4,7 +4,7 @@
 - [x] Admin: štatistika hlásení, prehľad upozornení, stav staníc (SK, CZ, AT, PL, HU)
 - [x] Verejné: blesková bilancia s obrázkom na stiahnutie, odchýlky teploty a zrážok od normálu 1991–2020
 - [x] 12 testov, všetkých päť stránok vyskúšaných na počítači aj mobile 375 px bez pretečenia; build OK
-- Otvorené: české stanice neposielajú údaje od 7. 12. 14:50 – čaká na rozhodnutie, či to mám opraviť.
+- [x] Výpadok ČHMÚ (zdroj nezverejňuje súbory od 7. 12. 15:22): označený modelový odhad na živých stránkach, mimo histórie, hlásení a obrázkov; overené na /cz/pocasie a /cz/vietor
 
 ## Prepínač zdroja snehovej mapy
 - [x] Oddeliť SHMÚ a hlásenia ľudí pri bodoch aj ploche; 11 testov, živé prepínanie oboch zdrojov na mobile a počítači, bez pretečenia a chýb; build OK
