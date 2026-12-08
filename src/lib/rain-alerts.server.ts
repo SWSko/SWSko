@@ -29,9 +29,12 @@ const RADIUS = 2;
 const MAX_SHIFT = 7;
 /** okno lokálneho odhadu pohybu okolo okresu v bunkách (~80 km) */
 const WINDOW = 18;
-/** upozorňujeme na zrážky, ktoré prídu o 5 až 45 minút */
-const LEAD_MIN = 5;
+/** upozorňujeme na zrážky, ktoré prídu najneskôr o 45 minút */
 const LEAD_MAX = 45;
+/** zrážky, ktoré podľa staršieho snímku dorazili najviac pred toľko minútami, hlásime ako začínajúce */
+const LATE_MAX = 10;
+/** najmenší počet zrážkových buniek, ktorý berieme ako prichádzajúce zrážky */
+const MIN_CELLS = 2;
 const SLOT_MINUTES = 180;
 /** rýchlejší posun je artefakt (šum, rušenie), nie skutočný pohyb zrážok */
 const MAX_SPEED_KMH = 100;
@@ -149,9 +152,68 @@ function patch(f: Float32Array, r: number, c: number): { max: number; cells: num
 }
 
 export type RadarForecast = { inMinutes: number; maxDbz: number };
+export type RadarMotion = { dr: number; dc: number; dt: number };
+
+/** Prší v bode (aspoň jedna zrážková bunka v okolí ~9 km)? */
+export function rainingAt(f: RadarField, lat: number, lon: number): boolean {
+  return patch(f.v, rowOf(lat), colOf(lon)).cells > 0;
+}
+
+/** Pohyb zrážkového poľa v okolí bodu medzi dvoma snímkami (null = nevieme / stojí). */
+export function motionAt(older: RadarField, newer: RadarField, lat: number, lon: number): RadarMotion | null {
+  const r = rowOf(lat);
+  const c = colOf(lon);
+  if (r < 0 || r >= ROWS || c < 0 || c >= COLS) return null;
+  const dt = (newer.time - older.time) / 60_000;
+  if (!(dt >= 4 && dt <= 30)) return null;
+  const box = {
+    r0: Math.max(0, r - WINDOW),
+    r1: Math.min(ROWS, r + WINDOW),
+    c0: Math.max(0, c - WINDOW),
+    c1: Math.min(COLS, c + WINDOW),
+  };
+  // pohyb len z okolia okresu – bez dosť zrážok nablízku nič nepredpovedáme
+  const shift = estimateShift(older.v, newer.v, box);
+  if (!shift || (shift.dr === 0 && shift.dc === 0)) return null;
+  const km = Math.hypot(shift.dr * KM_LAT, shift.dc * D_LON * 111.2 * Math.cos((lat * Math.PI) / 180));
+  if ((km / dt) * 60 > MAX_SPEED_KMH) return null;
+  return { ...shift, dt };
+}
 
 /**
- * Predpoveď príchodu zrážok k bodu: posúva novší snímok proti smeru pohybu.
+ * Príchod zrážok k bodu pri danom pohybe: posúva novší snímok proti smeru pohybu.
+ * Snímok SHMÚ je pri behu 10–15 min starý, preto zrážky, ktoré podľa neho už
+ * „mali doraziť“ (najviac pred 10 min), hlásime ako práve začínajúce (0 min).
+ */
+export function arrivalAt(
+  older: RadarField,
+  newer: RadarField,
+  lat: number,
+  lon: number,
+  m: RadarMotion,
+  now = Date.now(),
+): RadarForecast | null {
+  const r = rowOf(lat);
+  const c = colOf(lon);
+  if (patch(newer.v, r, c).cells > 0) return null; // už prší
+  const age = (now - newer.time) / 60_000;
+  for (let lead = 5; lead <= LEAD_MAX + age; lead += 5) {
+    // odkiaľ k bodu za `lead` minút dorazí zrážkové pole
+    const k = lead / m.dt;
+    const p = patch(newer.v, r - m.dr * k, c - m.dc * k);
+    if (p.cells < MIN_CELLS) continue;
+    // to isté pole musí byť aj na staršom snímku o krok ďalej (nie náhodný záblesk)
+    if (patch(older.v, r - m.dr * (k + 1), c - m.dc * (k + 1)).cells < MIN_CELLS) continue;
+    const inMinutes = Math.round(lead - age);
+    if (inMinutes < -LATE_MAX) return null; // podľa pohybu už dávno prší – nech to zachytia stanice
+    if (inMinutes > LEAD_MAX) return null;
+    return { inMinutes: Math.max(0, inMinutes), maxDbz: p.max };
+  }
+  return null;
+}
+
+/**
+ * Predpoveď príchodu zrážok k bodu.
  * Vracia null, ak v bode už prší alebo zrážky do 45 minút neprídu.
  */
 export function forecastArrival(
@@ -164,39 +226,64 @@ export function forecastArrival(
   const r = rowOf(lat);
   const c = colOf(lon);
   if (r < 0 || r >= ROWS || c < 0 || c >= COLS) return null;
-  if (patch(newer.v, r, c).cells > 0) return null; // už prší
+  if (patch(newer.v, r, c).cells > 0) return null;
+  const m = motionAt(older, newer, lat, lon);
+  return m ? arrivalAt(older, newer, lat, lon, m, now) : null;
+}
 
-  const dt = (newer.time - older.time) / 60_000;
-  if (!(dt >= 4 && dt <= 30)) return null;
-  const box = {
-    r0: Math.max(0, r - WINDOW),
-    r1: Math.min(ROWS, r + WINDOW),
-    c0: Math.max(0, c - WINDOW),
-    c1: Math.min(COLS, c + WINDOW),
-  };
-  // pohyb len z okolia okresu – bez dosť zrážok nablízku nič nepredpovedáme
-  const shift = estimateShift(older.v, newer.v, box);
-  if (!shift || (shift.dr === 0 && shift.dc === 0)) return null;
-  const km = Math.hypot(
-    shift.dr * KM_LAT,
-    shift.dc * D_LON * 111.2 * Math.cos((lat * Math.PI) / 180),
-  );
-  if ((km / dt) * 60 > MAX_SPEED_KMH) return null;
-
-  const age = (now - newer.time) / 60_000;
-  for (let lead = 5; lead <= LEAD_MAX + age; lead += 5) {
-    // odkiaľ k bodu za `lead` minút dorazí zrážkové pole
-    const k = lead / dt;
-    const p = patch(newer.v, r - shift.dr * k, c - shift.dc * k);
-    if (p.cells < 3) continue;
-    // to isté pole musí byť aj na staršom snímku o krok ďalej (nie náhodný záblesk)
-    if (patch(older.v, r - shift.dr * (k + 1), c - shift.dc * (k + 1)).cells < 3) continue;
-    const inMinutes = Math.round(lead - age);
-    if (inMinutes < LEAD_MIN) return null; // už je to prakticky tu – nech to zachytia stanice
-    if (inMinutes > LEAD_MAX) return null;
-    return { inMinutes, maxDbz: p.max };
+/**
+ * Predpoveď pre celý okres z bodov rozložených po jeho území (nie len stred):
+ * ak už prší aspoň v tretine bodov, okres „už zmokol“; inak najskorší príchod.
+ */
+export function forecastOkres(
+  older: RadarField,
+  newer: RadarField,
+  points: Array<{ lat: number; lon: number }>,
+  center: { lat: number; lon: number },
+  now = Date.now(),
+): RadarForecast | null {
+  if (!points.length) return null;
+  const raining = points.filter((p) => rainingAt(newer, p.lat, p.lon)).length;
+  if (raining * 3 >= points.length) return null;
+  const m = motionAt(older, newer, center.lat, center.lon);
+  if (!m) return null;
+  let best: RadarForecast | null = null;
+  for (const p of points) {
+    const f = arrivalAt(older, newer, p.lat, p.lon, m, now);
+    if (f && (!best || f.inMinutes < best.inMinutes)) best = f;
   }
-  return null;
+  return best;
+}
+
+/** Body rozložené po území okresu (mriežka ~12 km + stred). */
+export function okresPoints(
+  geometry: { type: string; coordinates: unknown } | null | undefined,
+  center: { lat: number; lon: number },
+): Array<{ lat: number; lon: number }> {
+  const out = [center];
+  if (!geometry) return out;
+  const polys = (geometry.type === "Polygon" ? [geometry.coordinates] : geometry.coordinates) as number[][][][];
+  const inRing = (x: number, y: number, ring: number[][]) => {
+    let inside = false;
+    for (let i = 0, j = ring.length - 1; i < ring.length; j = i++) {
+      const [xi, yi] = ring[i]!;
+      const [xj, yj] = ring[j]!;
+      if (yi! > y !== yj! > y && x < ((xj! - xi!) * (y - yi!)) / (yj! - yi!) + xi!) inside = !inside;
+    }
+    return inside;
+  };
+  let minLat = 90, maxLat = -90, minLon = 180, maxLon = -180;
+  for (const poly of polys)
+    for (const [x, y] of poly[0] ?? []) {
+      minLat = Math.min(minLat, y!); maxLat = Math.max(maxLat, y!);
+      minLon = Math.min(minLon, x!); maxLon = Math.max(maxLon, x!);
+    }
+  const sLat = D_LAT * 2.75;
+  const sLon = D_LON * 2.75;
+  for (let la = minLat + sLat / 2; la < maxLat; la += sLat)
+    for (let lo = minLon + sLon / 2; lo < maxLon; lo += sLon)
+      if (polys.some((poly) => inRing(lo, la, poly[0] ?? []))) out.push({ lat: la, lon: lo });
+  return out;
 }
 
 function intensityWord(dbz: number): string {
@@ -314,19 +401,30 @@ export async function runRainAlerts(
     const newest = frames[frames.length - 1];
     const prev = frames[frames.length - 3] ?? frames[frames.length - 2];
     if (newest && prev && Date.now() - Date.parse(newest.time) < 25 * 60_000) {
-      const [older, newer] = await Promise.all([loadField(prev.file), loadField(newest.file)]);
+      const { loadDistricts } = await import("./lightning.server");
+      const { normalizeOkres } = await import("./okres-neighbors");
+      const [older, newer, districts] = await Promise.all([
+        loadField(prev.file),
+        loadField(newest.file),
+        loadDistricts(origin),
+      ]);
       for (const okres of okresy) {
         const center = findDistrict("SK", okres);
         if (!center) continue;
-        const f = forecastArrival(older, newer, center.lat, center.lon);
+        const feature = districts.find((d) => normalizeOkres(String(d.properties?.name ?? "")) === normalizeOkres(okres));
+        const points = okresPoints(feature?.geometry as { type: string; coordinates: unknown } | undefined, center);
+        const f = forecastOkres(older, newer, points, center);
         if (!f) continue;
         radar++;
-        const mins = Math.max(5, Math.round(f.inMinutes / 5) * 5);
+        const mins = Math.round(f.inMinutes / 5) * 5;
+        const word = intensityWord(f.maxDbz);
         sent += await notify(
           supabaseAdmin,
           okres,
           `Blížia sa zrážky — ${okres}`,
-          `Podľa radaru SHMÚ majú v okrese ${okres} o približne ${mins} minút začať ${intensityWord(f.maxDbz)} zrážky.`,
+          mins < 5
+            ? `Podľa radaru SHMÚ v okrese ${okres} práve začínajú ${word} zrážky.`
+            : `Podľa radaru SHMÚ majú v okrese ${okres} o približne ${mins} minút začať ${word} zrážky.`,
           f.maxDbz >= 40,
         );
       }

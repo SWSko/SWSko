@@ -11,6 +11,15 @@ export type ChangelogEntry = {
 /** Novinky zobrazované v paneli aktualizácie (najnovšie hore). */
 export const CHANGELOG: ChangelogEntry[] = [
   {
+    version: "2026.12.08-6",
+    date: "8. 12. 2026",
+    items: [
+      "Upozornenie na mráz príde hneď, keď teplota pri zemi klesne na prah – nečaká na ďalší pokles. Okresy bez stanice SHMÚ (napr. Bytča, Galanta, Levoča) dostanú upozornenie podľa stanice v susednom okrese.",
+      "Upozornenie na blížiace sa zrážky sleduje celé územie okresu, nie len jeho stred, a príde aj vtedy, keď zrážky začínajú o pár minút.",
+      "Blížiace sa zrážky v Česku, Rakúsku, Poľsku a Maďarsku chodia aj bez zapnutých upozornení na hlásenia.",
+    ],
+  },
+  {
     version: "2026.12.08-5",
     date: "8. 12. 2026",
     items: [

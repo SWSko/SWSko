@@ -3,6 +3,7 @@ import type { Database } from "@/integrations/supabase/types";
 import { SHMU_STATION_MAP } from "./shmu-stations";
 import { fetchShmuRowsWindow } from "./shmu-current.server";
 import { loadDistricts, resolveOkres } from "./lightning.server";
+import { OKRES_NEIGHBORS } from "./okres-neighbors";
 import { FROST_PUSH_KEY, parseFrostPushSettings } from "./frost-push-settings";
 
 type AdminClient = SupabaseClient<Database>;
@@ -11,8 +12,8 @@ type AdminClient = SupabaseClient<Database>;
 const MAX_AGE_MS = 30 * 60_000;
 /** Pokles porovnávame s meraním spred aspoň 40 minút. */
 const TREND_MIN_MS = 40 * 60_000;
-/** Teplota musela za ten čas klesnúť aspoň o toľko °C. */
-const MIN_DROP = 0.3;
+/** Ak teplota za ten čas stúpla o viac ako toľko °C, mráz už nehrozí (ráno sa otepľuje). */
+const MAX_RISE = 0.3;
 /** Jedno upozornenie na okres za noc. */
 const SLOT_MINUTES = 12 * 60;
 
@@ -52,10 +53,12 @@ export async function detectFrostPush(
     const last = list[list.length - 1]!;
     if (now - last.time > MAX_AGE_MS || last.v > cfg.threshold) continue;
     const earlier = list.filter((p) => last.time - p.time >= TREND_MIN_MS);
-    if (!earlier.length) continue;
-    // priemer starších meraní tlmí šum jednotlivých minút
-    const before = earlier.reduce((s, p) => s + p.v, 0) / earlier.length;
-    if (before - last.v < MIN_DROP) continue;
+    // priemer starších meraní tlmí šum jednotlivých minút; upozorníme hneď pri
+    // dosiahnutí prahu – stačí, že teplota nestúpa (nečakáme na ďalší pokles)
+    if (earlier.length) {
+      const before = earlier.reduce((s, p) => s + p.v, 0) / earlier.length;
+      if (last.v - before > MAX_RISE) continue;
+    }
     hits.push({ name: station.name, lat: station.lat, lon: station.lon, temp: last.v });
   }
   if (!hits.length) return { enabled: true, candidates: 0, sent: 0 };
@@ -67,6 +70,22 @@ export async function detectFrostPush(
     if (!okres) continue;
     const prev = coldest.get(okres);
     if (!prev || prev.temp > h.temp) coldest.set(okres, h);
+  }
+  // Okresy bez stanice SHMÚ (napr. Bytča, Galanta, Levoča) preberú najchladnejšiu
+  // stanicu zo susedných okresov.
+  const withStation = new Set<string>();
+  for (const ind of byStation.keys()) {
+    const st = SHMU_STATION_MAP[ind];
+    const okres = st ? resolveOkres(districts, st.lat, st.lon) : null;
+    if (okres) withStation.add(okres);
+  }
+  const direct = [...coldest.entries()];
+  for (const okres of Object.keys(OKRES_NEIGHBORS)) {
+    if (withStation.has(okres) || coldest.has(okres)) continue;
+    const near = OKRES_NEIGHBORS[okres] ?? [];
+    let best: (typeof hits)[number] | undefined;
+    for (const [o, h] of direct) if (near.includes(o) && (!best || h.temp < best.temp)) best = h;
+    if (best) coldest.set(okres, best);
   }
 
   const { selectSubscribers, claimPushSlot } = await import("./push-targeting.server");

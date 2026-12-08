@@ -26,7 +26,6 @@ export async function runNowcastPoll(): Promise<Record<string, unknown>> {
   const { data: profiles, error } = await supabaseAdmin
     .from("profiles")
     .select("home_okres, home_country, favorite_places")
-    .eq("notif_report", true)
     .eq("notif_rain_nowcast", true)
     .limit(5000);
   if (error) throw new Error(`profiles select failed: ${error.message}`);
