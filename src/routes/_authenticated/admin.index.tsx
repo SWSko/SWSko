@@ -20,7 +20,13 @@ import {
 } from "lucide-react";
 
 
+type AdminTab = (typeof GROUPS)[number]["id"];
+const isAdminTab = (v: unknown): v is AdminTab =>
+  typeof v === "string" && GROUPS.some((g) => g.id === v);
+
 export const Route = createFileRoute("/_authenticated/admin/")({
+  validateSearch: (search: Record<string, unknown>): { tab?: AdminTab } =>
+    isAdminTab(search["tab"]) ? { tab: search["tab"] } : {},
   component: AdminHome,
   head: () => ({
     meta: [
@@ -35,6 +41,8 @@ export const Route = createFileRoute("/_authenticated/admin/")({
 
 const GROUPS = [
   {
+    id: "pocasie",
+    tab: "Zverejňovanie",
     title: "Počasie – zverejňovanie",
     desc: "Čo vidia návštevníci a čo im chodí ako upozornenie",
     sections: [
@@ -48,6 +56,8 @@ const GROUPS = [
     ],
   },
   {
+    id: "nastroje",
+    tab: "Nástroje a dáta",
     title: "Počasie – nástroje a dáta",
     desc: "Podklady pre predpovede a mapy",
     sections: [
@@ -58,6 +68,8 @@ const GROUPS = [
     ],
   },
   {
+    id: "obsah",
+    tab: "Obsah",
     title: "Obsah webu",
     desc: "Články a encyklopédia",
     sections: [
@@ -66,6 +78,8 @@ const GROUPS = [
     ],
   },
   {
+    id: "statistiky",
+    tab: "Štatistiky",
     title: "Štatistiky",
     desc: "Návštevnosť, používatelia, hlásenia a upozornenia",
     sections: [
@@ -76,6 +90,8 @@ const GROUPS = [
     ],
   },
   {
+    id: "system",
+    tab: "Systém",
     title: "Systém",
     desc: "Stav zdrojov dát a chyby webu",
     sections: [
@@ -89,12 +105,33 @@ const GROUPS = [
 
 
 function AdminHome() {
+  const navigate = Route.useNavigate();
+  const { tab } = Route.useSearch();
+  const active = GROUPS.find((g) => g.id === tab) ?? GROUPS[0];
   return (
     <div className="mx-auto w-full max-w-5xl px-4 py-10 sm:px-6">
       <h1 className="text-2xl font-bold tracking-tight">Administrácia</h1>
       <p className="mt-1 text-sm text-muted-foreground">Vyber sekciu, ktorú chceš spravovať.</p>
-      {GROUPS.map((g) => (
-        <section key={g.title} className="mt-8">
+      <div
+        role="tablist"
+        aria-label="Kategórie administrácie"
+        className="mt-6 flex gap-1 overflow-x-auto rounded-lg border border-border bg-card/50 p-1"
+      >
+        {GROUPS.map((g) => (
+          <button
+            key={g.id}
+            type="button"
+            role="tab"
+            aria-selected={active.id === g.id}
+            onClick={() => void navigate({ search: { tab: g.id }, replace: true })}
+            className={`shrink-0 flex-1 whitespace-nowrap rounded-md px-3 py-2 text-sm font-semibold transition ${active.id === g.id ? "bg-primary text-primary-foreground" : "text-muted-foreground hover:text-foreground"}`}
+          >
+            {g.tab}
+          </button>
+        ))}
+      </div>
+      {[active].map((g) => (
+        <section key={g.id} role="tabpanel" className="mt-6">
           <h2 className="text-sm font-semibold uppercase tracking-wider text-foreground">{g.title}</h2>
           <p className="mt-0.5 text-xs text-muted-foreground">{g.desc}</p>
           <div className="mt-3 grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
