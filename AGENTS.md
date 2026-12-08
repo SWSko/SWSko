@@ -36,3 +36,6 @@
 - Snow report photos are stored in the private snow-photos bucket via a server upload and served through /api/public/snow-photo/$name, because public buckets are blocked and anonymous reporters must not write to storage directly.
 - Select snow map inputs exclusively through the browser-safe source selector before passing them to SnowMap, so markers and interpolated area never mix station measurements with community reports.
 - Expose registered-user geography only as per-district aggregates from a role-checked server function that reads with the admin client; profile locations and sign-in times are personal data and must never reach the browser per user.
+- Keep daily lightning totals in a trigger-maintained per-day, per-district aggregate, because individual strikes are purged within hours; present them as recorded (sampled) counts, never as a complete official record.
+- Compute climate anomalies from one reanalysis source for both the recent period and the static 1991–2020 normals file, in a browser-safe module; station measurements are shown only as context, since station-versus-reanalysis bias would distort the anomaly.
+- Admin statistics read through service-role-only SQL aggregates or the admin client behind a role-checked server function and return counts only; shared admin statistics chrome lives in components/admin/StatsBits.

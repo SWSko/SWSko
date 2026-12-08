@@ -13,6 +13,7 @@ import { Route as IndexRouteImport } from './routes/index'
 import { Route as AuthenticatedRouteRouteImport } from './routes/_authenticated/route'
 import { Route as AktualityRouteImport } from './routes/aktuality'
 import { Route as AuthRouteImport } from './routes/auth'
+import { Route as BleskovaBilanciaRouteImport } from './routes/bleskova-bilancia'
 import { Route as BleskyRouteImport } from './routes/blesky'
 import { Route as ChatRouteImport } from './routes/chat'
 import { Route as CookiesRouteImport } from './routes/cookies'
@@ -27,6 +28,7 @@ import { Route as KontaktRouteImport } from './routes/kontakt'
 import { Route as MapaRouteImport } from './routes/mapa'
 import { Route as NavodRouteImport } from './routes/navod'
 import { Route as OblohaRouteImport } from './routes/obloha'
+import { Route as OdchylkyRouteImport } from './routes/odchylky'
 import { Route as PocasieRouteImport } from './routes/pocasie'
 import { Route as PodmienkyRouteImport } from './routes/podmienky'
 import { Route as PredpovedOkresyRouteImport } from './routes/predpoved-okresy'
@@ -98,13 +100,16 @@ import { Route as AuthenticatedAdminAerologiaRouteImport } from './routes/_authe
 import { Route as AuthenticatedAdminBurkyRouteImport } from './routes/_authenticated/admin.burky'
 import { Route as AuthenticatedAdminFacebookRouteImport } from './routes/_authenticated/admin.facebook'
 import { Route as AuthenticatedAdminFlashRouteImport } from './routes/_authenticated/admin.flash'
+import { Route as AuthenticatedAdminHlaseniaStatistikaRouteImport } from './routes/_authenticated/admin.hlasenia-statistika'
 import { Route as AuthenticatedAdminModeloveZrazkyRouteImport } from './routes/_authenticated/admin.modelove-zrazky'
 import { Route as AuthenticatedAdminMrazRouteImport } from './routes/_authenticated/admin.mraz'
 import { Route as AuthenticatedAdminRadarTuningRouteImport } from './routes/_authenticated/admin.radar-tuning'
 import { Route as AuthenticatedAdminRegistrovaniRouteImport } from './routes/_authenticated/admin.registrovani'
+import { Route as AuthenticatedAdminStaniceRouteImport } from './routes/_authenticated/admin.stanice'
 import { Route as AuthenticatedAdminStatistikyRouteImport } from './routes/_authenticated/admin.statistiky'
 import { Route as AuthenticatedAdminTvorbaPredpovedeRouteImport } from './routes/_authenticated/admin.tvorba-predpovede'
 import { Route as AuthenticatedAdminUpozorneniaRouteImport } from './routes/_authenticated/admin.upozornenia'
+import { Route as AuthenticatedAdminUpozorneniaStatistikaRouteImport } from './routes/_authenticated/admin.upozornenia-statistika'
 import { Route as AuthenticatedAdminVietorRouteImport } from './routes/_authenticated/admin.vietor'
 import { Route as ApiPublicLegacyLoginRouteImport } from './routes/api/public/legacy-login'
 import { Route as ApiPublicMigrateUsersRouteImport } from './routes/api/public/migrate-users'
@@ -177,6 +182,11 @@ const AuthRoute = AuthRouteImport.update({
   path: '/auth',
   getParentRoute: () => rootRouteImport,
 } as any)
+const BleskovaBilanciaRoute = BleskovaBilanciaRouteImport.update({
+  id: '/bleskova-bilancia',
+  path: '/bleskova-bilancia',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const BleskyRoute = BleskyRouteImport.update({
   id: '/blesky',
   path: '/blesky',
@@ -245,6 +255,11 @@ const NavodRoute = NavodRouteImport.update({
 const OblohaRoute = OblohaRouteImport.update({
   id: '/obloha',
   path: '/obloha',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const OdchylkyRoute = OdchylkyRouteImport.update({
+  id: '/odchylky',
+  path: '/odchylky',
   getParentRoute: () => rootRouteImport,
 } as any)
 const PocasieRoute = PocasieRouteImport.update({
@@ -605,6 +620,12 @@ const AuthenticatedAdminFlashRoute = AuthenticatedAdminFlashRouteImport.update({
   path: '/flash',
   getParentRoute: () => AuthenticatedAdminRoute,
 } as any)
+const AuthenticatedAdminHlaseniaStatistikaRoute =
+  AuthenticatedAdminHlaseniaStatistikaRouteImport.update({
+    id: '/hlasenia-statistika',
+    path: '/hlasenia-statistika',
+    getParentRoute: () => AuthenticatedAdminRoute,
+  } as any)
 const AuthenticatedAdminModeloveZrazkyRoute =
   AuthenticatedAdminModeloveZrazkyRouteImport.update({
     id: '/modelove-zrazky',
@@ -628,6 +649,12 @@ const AuthenticatedAdminRegistrovaniRoute =
     path: '/registrovani',
     getParentRoute: () => AuthenticatedAdminRoute,
   } as any)
+const AuthenticatedAdminStaniceRoute =
+  AuthenticatedAdminStaniceRouteImport.update({
+    id: '/stanice',
+    path: '/stanice',
+    getParentRoute: () => AuthenticatedAdminRoute,
+  } as any)
 const AuthenticatedAdminStatistikyRoute =
   AuthenticatedAdminStatistikyRouteImport.update({
     id: '/statistiky',
@@ -644,6 +671,12 @@ const AuthenticatedAdminUpozorneniaRoute =
   AuthenticatedAdminUpozorneniaRouteImport.update({
     id: '/upozornenia',
     path: '/upozornenia',
+    getParentRoute: () => AuthenticatedAdminRoute,
+  } as any)
+const AuthenticatedAdminUpozorneniaStatistikaRoute =
+  AuthenticatedAdminUpozorneniaStatistikaRouteImport.update({
+    id: '/upozornenia-statistika',
+    path: '/upozornenia-statistika',
     getParentRoute: () => AuthenticatedAdminRoute,
   } as any)
 const AuthenticatedAdminVietorRoute =
@@ -947,6 +980,7 @@ export interface FileRoutesByFullPath {
   '/': typeof IndexRoute
   '/aktuality': typeof AktualityRouteWithChildren
   '/auth': typeof AuthRoute
+  '/bleskova-bilancia': typeof BleskovaBilanciaRoute
   '/blesky': typeof BleskyRoute
   '/chat': typeof ChatRoute
   '/cookies': typeof CookiesRoute
@@ -961,6 +995,7 @@ export interface FileRoutesByFullPath {
   '/mapa': typeof MapaRoute
   '/navod': typeof NavodRoute
   '/obloha': typeof OblohaRoute
+  '/odchylky': typeof OdchylkyRoute
   '/pocasie': typeof PocasieRoute
   '/podmienky': typeof PodmienkyRoute
   '/predpoved-okresy': typeof PredpovedOkresyRoute
@@ -1031,13 +1066,16 @@ export interface FileRoutesByFullPath {
   '/admin/burky': typeof AuthenticatedAdminBurkyRoute
   '/admin/facebook': typeof AuthenticatedAdminFacebookRoute
   '/admin/flash': typeof AuthenticatedAdminFlashRoute
+  '/admin/hlasenia-statistika': typeof AuthenticatedAdminHlaseniaStatistikaRoute
   '/admin/modelove-zrazky': typeof AuthenticatedAdminModeloveZrazkyRoute
   '/admin/mraz': typeof AuthenticatedAdminMrazRoute
   '/admin/radar-tuning': typeof AuthenticatedAdminRadarTuningRoute
   '/admin/registrovani': typeof AuthenticatedAdminRegistrovaniRoute
+  '/admin/stanice': typeof AuthenticatedAdminStaniceRoute
   '/admin/statistiky': typeof AuthenticatedAdminStatistikyRoute
   '/admin/tvorba-predpovede': typeof AuthenticatedAdminTvorbaPredpovedeRoute
   '/admin/upozornenia': typeof AuthenticatedAdminUpozorneniaRoute
+  '/admin/upozornenia-statistika': typeof AuthenticatedAdminUpozorneniaStatistikaRoute
   '/admin/vietor': typeof AuthenticatedAdminVietorRoute
   '/api/public/legacy-login': typeof ApiPublicLegacyLoginRoute
   '/api/public/migrate-users': typeof ApiPublicMigrateUsersRoute
@@ -1095,6 +1133,7 @@ export interface FileRoutesByFullPath {
 export interface FileRoutesByTo {
   '/': typeof IndexRoute
   '/auth': typeof AuthRoute
+  '/bleskova-bilancia': typeof BleskovaBilanciaRoute
   '/blesky': typeof BleskyRoute
   '/chat': typeof ChatRoute
   '/cookies': typeof CookiesRoute
@@ -1106,6 +1145,7 @@ export interface FileRoutesByTo {
   '/mapa': typeof MapaRoute
   '/navod': typeof NavodRoute
   '/obloha': typeof OblohaRoute
+  '/odchylky': typeof OdchylkyRoute
   '/pocasie': typeof PocasieRoute
   '/podmienky': typeof PodmienkyRoute
   '/predpoved-okresy': typeof PredpovedOkresyRoute
@@ -1174,13 +1214,16 @@ export interface FileRoutesByTo {
   '/admin/burky': typeof AuthenticatedAdminBurkyRoute
   '/admin/facebook': typeof AuthenticatedAdminFacebookRoute
   '/admin/flash': typeof AuthenticatedAdminFlashRoute
+  '/admin/hlasenia-statistika': typeof AuthenticatedAdminHlaseniaStatistikaRoute
   '/admin/modelove-zrazky': typeof AuthenticatedAdminModeloveZrazkyRoute
   '/admin/mraz': typeof AuthenticatedAdminMrazRoute
   '/admin/radar-tuning': typeof AuthenticatedAdminRadarTuningRoute
   '/admin/registrovani': typeof AuthenticatedAdminRegistrovaniRoute
+  '/admin/stanice': typeof AuthenticatedAdminStaniceRoute
   '/admin/statistiky': typeof AuthenticatedAdminStatistikyRoute
   '/admin/tvorba-predpovede': typeof AuthenticatedAdminTvorbaPredpovedeRoute
   '/admin/upozornenia': typeof AuthenticatedAdminUpozorneniaRoute
+  '/admin/upozornenia-statistika': typeof AuthenticatedAdminUpozorneniaStatistikaRoute
   '/admin/vietor': typeof AuthenticatedAdminVietorRoute
   '/api/public/legacy-login': typeof ApiPublicLegacyLoginRoute
   '/api/public/migrate-users': typeof ApiPublicMigrateUsersRoute
@@ -1241,6 +1284,7 @@ export interface FileRoutesById {
   '/_authenticated': typeof AuthenticatedRouteRouteWithChildren
   '/aktuality': typeof AktualityRouteWithChildren
   '/auth': typeof AuthRoute
+  '/bleskova-bilancia': typeof BleskovaBilanciaRoute
   '/blesky': typeof BleskyRoute
   '/chat': typeof ChatRoute
   '/cookies': typeof CookiesRoute
@@ -1255,6 +1299,7 @@ export interface FileRoutesById {
   '/mapa': typeof MapaRoute
   '/navod': typeof NavodRoute
   '/obloha': typeof OblohaRoute
+  '/odchylky': typeof OdchylkyRoute
   '/pocasie': typeof PocasieRoute
   '/podmienky': typeof PodmienkyRoute
   '/predpoved-okresy': typeof PredpovedOkresyRoute
@@ -1325,13 +1370,16 @@ export interface FileRoutesById {
   '/_authenticated/admin/burky': typeof AuthenticatedAdminBurkyRoute
   '/_authenticated/admin/facebook': typeof AuthenticatedAdminFacebookRoute
   '/_authenticated/admin/flash': typeof AuthenticatedAdminFlashRoute
+  '/_authenticated/admin/hlasenia-statistika': typeof AuthenticatedAdminHlaseniaStatistikaRoute
   '/_authenticated/admin/modelove-zrazky': typeof AuthenticatedAdminModeloveZrazkyRoute
   '/_authenticated/admin/mraz': typeof AuthenticatedAdminMrazRoute
   '/_authenticated/admin/radar-tuning': typeof AuthenticatedAdminRadarTuningRoute
   '/_authenticated/admin/registrovani': typeof AuthenticatedAdminRegistrovaniRoute
+  '/_authenticated/admin/stanice': typeof AuthenticatedAdminStaniceRoute
   '/_authenticated/admin/statistiky': typeof AuthenticatedAdminStatistikyRoute
   '/_authenticated/admin/tvorba-predpovede': typeof AuthenticatedAdminTvorbaPredpovedeRoute
   '/_authenticated/admin/upozornenia': typeof AuthenticatedAdminUpozorneniaRoute
+  '/_authenticated/admin/upozornenia-statistika': typeof AuthenticatedAdminUpozorneniaStatistikaRoute
   '/_authenticated/admin/vietor': typeof AuthenticatedAdminVietorRoute
   '/api/public/legacy-login': typeof ApiPublicLegacyLoginRoute
   '/api/public/migrate-users': typeof ApiPublicMigrateUsersRoute
@@ -1392,6 +1440,7 @@ export interface FileRouteTypes {
     | '/'
     | '/aktuality'
     | '/auth'
+    | '/bleskova-bilancia'
     | '/blesky'
     | '/chat'
     | '/cookies'
@@ -1406,6 +1455,7 @@ export interface FileRouteTypes {
     | '/mapa'
     | '/navod'
     | '/obloha'
+    | '/odchylky'
     | '/pocasie'
     | '/podmienky'
     | '/predpoved-okresy'
@@ -1476,13 +1526,16 @@ export interface FileRouteTypes {
     | '/admin/burky'
     | '/admin/facebook'
     | '/admin/flash'
+    | '/admin/hlasenia-statistika'
     | '/admin/modelove-zrazky'
     | '/admin/mraz'
     | '/admin/radar-tuning'
     | '/admin/registrovani'
+    | '/admin/stanice'
     | '/admin/statistiky'
     | '/admin/tvorba-predpovede'
     | '/admin/upozornenia'
+    | '/admin/upozornenia-statistika'
     | '/admin/vietor'
     | '/api/public/legacy-login'
     | '/api/public/migrate-users'
@@ -1540,6 +1593,7 @@ export interface FileRouteTypes {
   to:
     | '/'
     | '/auth'
+    | '/bleskova-bilancia'
     | '/blesky'
     | '/chat'
     | '/cookies'
@@ -1551,6 +1605,7 @@ export interface FileRouteTypes {
     | '/mapa'
     | '/navod'
     | '/obloha'
+    | '/odchylky'
     | '/pocasie'
     | '/podmienky'
     | '/predpoved-okresy'
@@ -1619,13 +1674,16 @@ export interface FileRouteTypes {
     | '/admin/burky'
     | '/admin/facebook'
     | '/admin/flash'
+    | '/admin/hlasenia-statistika'
     | '/admin/modelove-zrazky'
     | '/admin/mraz'
     | '/admin/radar-tuning'
     | '/admin/registrovani'
+    | '/admin/stanice'
     | '/admin/statistiky'
     | '/admin/tvorba-predpovede'
     | '/admin/upozornenia'
+    | '/admin/upozornenia-statistika'
     | '/admin/vietor'
     | '/api/public/legacy-login'
     | '/api/public/migrate-users'
@@ -1685,6 +1743,7 @@ export interface FileRouteTypes {
     | '/_authenticated'
     | '/aktuality'
     | '/auth'
+    | '/bleskova-bilancia'
     | '/blesky'
     | '/chat'
     | '/cookies'
@@ -1699,6 +1758,7 @@ export interface FileRouteTypes {
     | '/mapa'
     | '/navod'
     | '/obloha'
+    | '/odchylky'
     | '/pocasie'
     | '/podmienky'
     | '/predpoved-okresy'
@@ -1769,13 +1829,16 @@ export interface FileRouteTypes {
     | '/_authenticated/admin/burky'
     | '/_authenticated/admin/facebook'
     | '/_authenticated/admin/flash'
+    | '/_authenticated/admin/hlasenia-statistika'
     | '/_authenticated/admin/modelove-zrazky'
     | '/_authenticated/admin/mraz'
     | '/_authenticated/admin/radar-tuning'
     | '/_authenticated/admin/registrovani'
+    | '/_authenticated/admin/stanice'
     | '/_authenticated/admin/statistiky'
     | '/_authenticated/admin/tvorba-predpovede'
     | '/_authenticated/admin/upozornenia'
+    | '/_authenticated/admin/upozornenia-statistika'
     | '/_authenticated/admin/vietor'
     | '/api/public/legacy-login'
     | '/api/public/migrate-users'
@@ -1836,6 +1899,7 @@ export interface RootRouteChildren {
   AuthenticatedRouteRoute: typeof AuthenticatedRouteRouteWithChildren
   AktualityRoute: typeof AktualityRouteWithChildren
   AuthRoute: typeof AuthRoute
+  BleskovaBilanciaRoute: typeof BleskovaBilanciaRoute
   BleskyRoute: typeof BleskyRoute
   ChatRoute: typeof ChatRoute
   CookiesRoute: typeof CookiesRoute
@@ -1850,6 +1914,7 @@ export interface RootRouteChildren {
   MapaRoute: typeof MapaRoute
   NavodRoute: typeof NavodRoute
   OblohaRoute: typeof OblohaRoute
+  OdchylkyRoute: typeof OdchylkyRoute
   PocasieRoute: typeof PocasieRoute
   PodmienkyRoute: typeof PodmienkyRoute
   PredpovedOkresyRoute: typeof PredpovedOkresyRoute
@@ -1975,6 +2040,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AuthRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/bleskova-bilancia': {
+      id: '/bleskova-bilancia'
+      path: '/bleskova-bilancia'
+      fullPath: '/bleskova-bilancia'
+      preLoaderRoute: typeof BleskovaBilanciaRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/blesky': {
       id: '/blesky'
       path: '/blesky'
@@ -2071,6 +2143,13 @@ declare module '@tanstack/react-router' {
       path: '/obloha'
       fullPath: '/obloha'
       preLoaderRoute: typeof OblohaRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/odchylky': {
+      id: '/odchylky'
+      path: '/odchylky'
+      fullPath: '/odchylky'
+      preLoaderRoute: typeof OdchylkyRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/pocasie': {
@@ -2570,6 +2649,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AuthenticatedAdminFlashRouteImport
       parentRoute: typeof AuthenticatedAdminRoute
     }
+    '/_authenticated/admin/hlasenia-statistika': {
+      id: '/_authenticated/admin/hlasenia-statistika'
+      path: '/hlasenia-statistika'
+      fullPath: '/admin/hlasenia-statistika'
+      preLoaderRoute: typeof AuthenticatedAdminHlaseniaStatistikaRouteImport
+      parentRoute: typeof AuthenticatedAdminRoute
+    }
     '/_authenticated/admin/modelove-zrazky': {
       id: '/_authenticated/admin/modelove-zrazky'
       path: '/modelove-zrazky'
@@ -2598,6 +2684,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AuthenticatedAdminRegistrovaniRouteImport
       parentRoute: typeof AuthenticatedAdminRoute
     }
+    '/_authenticated/admin/stanice': {
+      id: '/_authenticated/admin/stanice'
+      path: '/stanice'
+      fullPath: '/admin/stanice'
+      preLoaderRoute: typeof AuthenticatedAdminStaniceRouteImport
+      parentRoute: typeof AuthenticatedAdminRoute
+    }
     '/_authenticated/admin/statistiky': {
       id: '/_authenticated/admin/statistiky'
       path: '/statistiky'
@@ -2617,6 +2710,13 @@ declare module '@tanstack/react-router' {
       path: '/upozornenia'
       fullPath: '/admin/upozornenia'
       preLoaderRoute: typeof AuthenticatedAdminUpozorneniaRouteImport
+      parentRoute: typeof AuthenticatedAdminRoute
+    }
+    '/_authenticated/admin/upozornenia-statistika': {
+      id: '/_authenticated/admin/upozornenia-statistika'
+      path: '/upozornenia-statistika'
+      fullPath: '/admin/upozornenia-statistika'
+      preLoaderRoute: typeof AuthenticatedAdminUpozorneniaStatistikaRouteImport
       parentRoute: typeof AuthenticatedAdminRoute
     }
     '/_authenticated/admin/vietor': {
@@ -2991,13 +3091,16 @@ interface AuthenticatedAdminRouteChildren {
   AuthenticatedAdminBurkyRoute: typeof AuthenticatedAdminBurkyRoute
   AuthenticatedAdminFacebookRoute: typeof AuthenticatedAdminFacebookRoute
   AuthenticatedAdminFlashRoute: typeof AuthenticatedAdminFlashRoute
+  AuthenticatedAdminHlaseniaStatistikaRoute: typeof AuthenticatedAdminHlaseniaStatistikaRoute
   AuthenticatedAdminModeloveZrazkyRoute: typeof AuthenticatedAdminModeloveZrazkyRoute
   AuthenticatedAdminMrazRoute: typeof AuthenticatedAdminMrazRoute
   AuthenticatedAdminRadarTuningRoute: typeof AuthenticatedAdminRadarTuningRoute
   AuthenticatedAdminRegistrovaniRoute: typeof AuthenticatedAdminRegistrovaniRoute
+  AuthenticatedAdminStaniceRoute: typeof AuthenticatedAdminStaniceRoute
   AuthenticatedAdminStatistikyRoute: typeof AuthenticatedAdminStatistikyRoute
   AuthenticatedAdminTvorbaPredpovedeRoute: typeof AuthenticatedAdminTvorbaPredpovedeRoute
   AuthenticatedAdminUpozorneniaRoute: typeof AuthenticatedAdminUpozorneniaRoute
+  AuthenticatedAdminUpozorneniaStatistikaRoute: typeof AuthenticatedAdminUpozorneniaStatistikaRoute
   AuthenticatedAdminVietorRoute: typeof AuthenticatedAdminVietorRoute
   AuthenticatedAdminIndexRoute: typeof AuthenticatedAdminIndexRoute
   AuthenticatedAdminArticlesSlugRoute: typeof AuthenticatedAdminArticlesSlugRoute
@@ -3013,14 +3116,19 @@ const AuthenticatedAdminRouteChildren: AuthenticatedAdminRouteChildren = {
   AuthenticatedAdminBurkyRoute: AuthenticatedAdminBurkyRoute,
   AuthenticatedAdminFacebookRoute: AuthenticatedAdminFacebookRoute,
   AuthenticatedAdminFlashRoute: AuthenticatedAdminFlashRoute,
+  AuthenticatedAdminHlaseniaStatistikaRoute:
+    AuthenticatedAdminHlaseniaStatistikaRoute,
   AuthenticatedAdminModeloveZrazkyRoute: AuthenticatedAdminModeloveZrazkyRoute,
   AuthenticatedAdminMrazRoute: AuthenticatedAdminMrazRoute,
   AuthenticatedAdminRadarTuningRoute: AuthenticatedAdminRadarTuningRoute,
   AuthenticatedAdminRegistrovaniRoute: AuthenticatedAdminRegistrovaniRoute,
+  AuthenticatedAdminStaniceRoute: AuthenticatedAdminStaniceRoute,
   AuthenticatedAdminStatistikyRoute: AuthenticatedAdminStatistikyRoute,
   AuthenticatedAdminTvorbaPredpovedeRoute:
     AuthenticatedAdminTvorbaPredpovedeRoute,
   AuthenticatedAdminUpozorneniaRoute: AuthenticatedAdminUpozorneniaRoute,
+  AuthenticatedAdminUpozorneniaStatistikaRoute:
+    AuthenticatedAdminUpozorneniaStatistikaRoute,
   AuthenticatedAdminVietorRoute: AuthenticatedAdminVietorRoute,
   AuthenticatedAdminIndexRoute: AuthenticatedAdminIndexRoute,
   AuthenticatedAdminArticlesSlugRoute: AuthenticatedAdminArticlesSlugRoute,
@@ -3135,6 +3243,7 @@ const rootRouteChildren: RootRouteChildren = {
   AuthenticatedRouteRoute: AuthenticatedRouteRouteWithChildren,
   AktualityRoute: AktualityRouteWithChildren,
   AuthRoute: AuthRoute,
+  BleskovaBilanciaRoute: BleskovaBilanciaRoute,
   BleskyRoute: BleskyRoute,
   ChatRoute: ChatRoute,
   CookiesRoute: CookiesRoute,
@@ -3149,6 +3258,7 @@ const rootRouteChildren: RootRouteChildren = {
   MapaRoute: MapaRoute,
   NavodRoute: NavodRoute,
   OblohaRoute: OblohaRoute,
+  OdchylkyRoute: OdchylkyRoute,
   PocasieRoute: PocasieRoute,
   PodmienkyRoute: PodmienkyRoute,
   PredpovedOkresyRoute: PredpovedOkresyRoute,

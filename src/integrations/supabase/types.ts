@@ -666,6 +666,28 @@ export type Database = {
         }
         Relationships: []
       }
+      lightning_daily: {
+        Row: {
+          day: string
+          okres: string
+          strikes: number
+          updated_at: string
+        }
+        ComputedFields: never
+        Insert: {
+          day: string
+          okres?: string
+          strikes?: number
+          updated_at?: string
+        }
+        Update: {
+          day?: string
+          okres?: string
+          strikes?: number
+          updated_at?: string
+        }
+        Relationships: []
+      }
       lightning_strikes: {
         Row: {
           created_at: string
@@ -1262,6 +1284,18 @@ export type Database = {
       [_ in never]: never
     }
     Functions: {
+      admin_report_stats: { Args: { _days: number }; Returns: Json }
+      admin_station_health: {
+        Args: Record<PropertyKey, never>
+        Returns: {
+          country: string
+          last_at: string
+          n24: number
+          station_id: string
+          station_name: string
+          temp24: number
+        }[]
+      }
       claim_push_slot: {
         Args: { _key: string; _minutes: number }
         Returns: boolean

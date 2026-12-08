@@ -2,6 +2,7 @@ import { createServerFn } from "@tanstack/react-start";
 import { requireSupabaseAuth } from "@/integrations/supabase/auth-middleware";
 import { PAGE_TITLES } from "@/lib/page-titles";
 import type { UserGeoStats } from "@/lib/user-geo-stats";
+import type { PushStats, ReportStats, StationHealthStats } from "@/lib/admin-stats";
 
 export type StatsPeriod = "7d" | "30d" | "365d" | "all";
 
@@ -225,4 +226,45 @@ export const getUserGeoStats = createServerFn({ method: "GET" })
     if (!admin.data && !moderator.data) throw new Error("Forbidden");
     const { loadUserGeoStats } = await import("@/lib/user-geo-stats.server");
     return loadUserGeoStats();
+  });
+
+type RoleClient = {
+  rpc: (fn: "has_role", args: { _user_id: string; _role: "admin" | "moderator" }) => PromiseLike<{ data: boolean | null }>;
+};
+
+/** Súhrny smú vidieť len admini a moderátori. */
+async function requireStaff(context: { supabase: RoleClient; userId: string }) {
+  const [admin, moderator] = await Promise.all([
+    context.supabase.rpc("has_role", { _user_id: context.userId, _role: "admin" }),
+    context.supabase.rpc("has_role", { _user_id: context.userId, _role: "moderator" }),
+  ]);
+  if (!admin.data && !moderator.data) throw new Error("Forbidden");
+}
+
+/** Hlásenia po dňoch, typoch, krajinách a okresoch (archív siaha 30 dní dozadu). */
+export const getReportStats = createServerFn({ method: "GET" })
+  .middleware([requireSupabaseAuth])
+  .inputValidator((input: { days?: number }) => ({ days: input?.days === 7 ? 7 : 30 }))
+  .handler(async ({ data, context }): Promise<ReportStats> => {
+    await requireStaff(context);
+    const { loadReportStats } = await import("@/lib/admin-stats.server");
+    return loadReportStats(data.days);
+  });
+
+/** Odbery push upozornení, nastavenia a cielené odoslania. */
+export const getPushStats = createServerFn({ method: "GET" })
+  .middleware([requireSupabaseAuth])
+  .handler(async ({ context }): Promise<PushStats> => {
+    await requireStaff(context);
+    const { loadPushStats } = await import("@/lib/admin-stats.server");
+    return loadPushStats();
+  });
+
+/** Čerstvosť a úplnosť meraní staníc vo všetkých krajinách. */
+export const getStationHealth = createServerFn({ method: "GET" })
+  .middleware([requireSupabaseAuth])
+  .handler(async ({ context }): Promise<StationHealthStats> => {
+    await requireStaff(context);
+    const { loadStationHealth } = await import("@/lib/admin-stats.server");
+    return loadStationHealth();
   });

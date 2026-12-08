@@ -13,4 +13,6 @@ export const PAGE_TITLES: Record<string, string> = {
   "pl-druzica": "Mapa – Družica PL",
   "hu-druzica": "Mapa – Družica HU",
   "predpoved-okresy": "Predpoveď podľa okresov",
+  "bleskova-bilancia": "Blesková bilancia",
+  odchylky: "Odchýlky od normálu",
 };

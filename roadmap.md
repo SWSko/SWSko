@@ -1,5 +1,11 @@
 # Úlohy
 
+## Nové štatistiky
+- [x] Admin: štatistika hlásení, prehľad upozornení, stav staníc (SK, CZ, AT, PL, HU)
+- [x] Verejné: blesková bilancia s obrázkom na stiahnutie, odchýlky teploty a zrážok od normálu 1991–2020
+- [x] 12 testov, všetkých päť stránok vyskúšaných na počítači aj mobile 375 px bez pretečenia; build OK
+- Otvorené: české stanice neposielajú údaje od 7. 12. 14:50 – čaká na rozhodnutie, či to mám opraviť.
+
 ## Prepínač zdroja snehovej mapy
 - [x] Oddeliť SHMÚ a hlásenia ľudí pri bodoch aj ploche; 11 testov, živé prepínanie oboch zdrojov na mobile a počítači, bez pretečenia a chýb; build OK
 

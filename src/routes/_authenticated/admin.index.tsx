@@ -13,6 +13,9 @@ import {
   LineChartIcon,
   SnowflakeIcon,
   MapPinnedIcon,
+  MessageSquareWarningIcon,
+  BellRingIcon,
+  ActivityIcon,
 } from "lucide-react";
 
 
@@ -84,6 +87,24 @@ const SECTIONS = [
     label: "Registrovaní používatelia",
     desc: "Mapa a heat mapa registrovaných podľa okresov a ich aktivity",
     icon: MapPinnedIcon,
+  },
+  {
+    to: "/admin/hlasenia-statistika",
+    label: "Štatistika hlásení",
+    desc: "Koľko hlásení ľudia posielajú, akého typu, z ktorých okresov a kedy",
+    icon: MessageSquareWarningIcon,
+  },
+  {
+    to: "/admin/upozornenia-statistika",
+    label: "Prehľad upozornení",
+    desc: "Odberatelia upozornení, ich nastavenia a kam upozornenia odišli",
+    icon: BellRingIcon,
+  },
+  {
+    to: "/admin/stanice",
+    label: "Stav staníc",
+    desc: "Čerstvosť a úplnosť meraní staníc v SK, CZ, AT, PL a HU",
+    icon: ActivityIcon,
   },
   {
     to: "/admin/radar-tuning",
