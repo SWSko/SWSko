@@ -17,7 +17,7 @@ export const HEALTH_RULES: Record<CountryCode, { freshMin: number; downMin: numb
   SK: { freshMin: 30, downMin: 90, expected24: 144 },
   CZ: { freshMin: 60, downMin: 180, expected24: 48 },
   AT: { freshMin: 60, downMin: 180, expected24: 48 },
-  HU: { freshMin: 180, downMin: 360, expected24: 18 },
+  HU: { freshMin: 180, downMin: 360, expected24: 10 },
   PL: { freshMin: 180, downMin: 360, expected24: 22 },
 };
 
