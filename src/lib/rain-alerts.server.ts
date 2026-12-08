@@ -364,7 +364,7 @@ async function notify(
   if (!subs.length) return 0;
   if (!(await claimPushSlot(supabaseAdmin, `SK:nowcast:${okres}`, SLOT_MINUTES))) return 0;
   const { sendPushToAll } = await import("./notifications.server");
-  const { removed } = await sendPushToAll(subs, { title, body, url: "/zrazky" });
+  const { removed } = await sendPushToAll(subs, { title, body, url: "/zrazky" }, { area: okres });
   if (removed.length) await supabaseAdmin.from("push_subscriptions").delete().in("id", removed);
   return subs.length - removed.length;
 }

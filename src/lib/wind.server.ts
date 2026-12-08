@@ -157,7 +157,7 @@ export async function detectWind(
       });
       if (subs.length) {
         const { sendPushToAll } = await import("./notifications.server");
-        const { removed } = await sendPushToAll(subs, { title, body, url: "/vietor" });
+        const { removed } = await sendPushToAll(subs, { title, body, url: "/vietor" }, { area: okres });
         if (removed.length) {
           await supabaseAdmin.from("push_subscriptions").delete().in("id", removed);
         }

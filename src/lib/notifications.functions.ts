@@ -1,5 +1,6 @@
 import { createServerFn } from "@tanstack/react-start";
 import { z } from "zod";
+import { deviceLabel, pushServiceLabel } from "@/lib/device-label";
 import { requireSupabaseAuth } from "@/integrations/supabase/auth-middleware";
 
 export type NotificationItem = {
@@ -74,11 +75,17 @@ export const subscribePush = createServerFn({ method: "POST" })
   .inputValidator((input: unknown) => subscriptionSchema.parse(input))
   .handler(async ({ data }) => {
     const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
+    // popis zariadenia („Android · Chrome“), aby ho človek v profile rozoznal
+    const { getRequestHeader } = await import("@tanstack/react-start/server");
+    const userAgent = (getRequestHeader("user-agent") ?? "").slice(0, 400);
+    const label = deviceLabel(userAgent);
     const { error } = await supabaseAdmin.from("push_subscriptions").upsert(
       {
         endpoint: data.endpoint,
         p256dh: data.p256dh,
         auth: data.auth,
+        ...(userAgent ? { user_agent: userAgent } : {}),
+        ...(label ? { device_label: label } : {}),
       },
       { onConflict: "endpoint" },
     );
@@ -124,11 +131,17 @@ export const sendTestPushToEndpoint = createServerFn({ method: "POST" })
     return { sent };
   });
 
-/** Testovacie upozornenie prihlásenému používateľovi na všetky jeho zariadenia. */
+const optionalEndpoint = z.object({ endpoint: z.string().url().max(1000).optional() });
+
+/**
+ * Testovacie upozornenie prihlásenému používateľovi na všetky zariadenia
+ * pripojené k jeho účtu. Nič nepripája: ak zariadenie, z ktorého test
+ * spúšťa, k účtu pripojené nie je, vráti to v `thisDevice`.
+ */
 export const sendTestPush = createServerFn({ method: "POST" })
   .middleware([requireSupabaseAuth])
-  .inputValidator((input: unknown) => z.object({}).passthrough().parse(input ?? {}))
-  .handler(async ({ context }) => {
+  .inputValidator((input: unknown) => optionalEndpoint.parse(input ?? {}))
+  .handler(async ({ data, context }) => {
     const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
     const { data: rows, error } = await supabaseAdmin
       .from("push_subscriptions")
@@ -138,14 +151,62 @@ export const sendTestPush = createServerFn({ method: "POST" })
       console.error("sendTestPush", error.message);
       throw new Error("Testovacie upozornenie sa nepodarilo odoslať");
     }
-    if (!rows?.length) return { sent: 0 };
+    const devices = rows ?? [];
+    const thisDevice = data.endpoint ? devices.some((r) => r.endpoint === data.endpoint) : null;
+    if (!devices.length) return { sent: 0, devices: 0, failed: 0, thisDevice };
     const { sendPushToAll } = await import("@/lib/notifications.server");
-    const { sent } = await sendPushToAll(rows, {
+    const { sent, removed } = await sendPushToAll(devices, {
       title: "Testovacie upozornenie",
       body: "Toto je skúšobná správa — upozornenia ti fungujú správne.",
       url: "/profil",
     });
-    return { sent };
+    if (removed.length) await supabaseAdmin.from("push_subscriptions").delete().in("id", removed);
+    return { sent, devices: devices.length, failed: devices.length - sent, thisDevice };
+  });
+
+/** Zariadenia s upozorneniami pripojené k účtu prihláseného používateľa. */
+export const listPushDevices = createServerFn({ method: "POST" })
+  .middleware([requireSupabaseAuth])
+  .inputValidator((input: unknown) => optionalEndpoint.parse(input ?? {}))
+  .handler(async ({ data, context }) => {
+    const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
+    const { data: rows, error } = await supabaseAdmin
+      .from("push_subscriptions")
+      .select("id, endpoint, device_label, created_at, last_success_at, last_error_at, last_error")
+      .eq("user_id", context.userId)
+      .order("created_at", { ascending: false });
+    if (error) {
+      console.error("listPushDevices", error.message);
+      throw new Error("Zariadenia sa nepodarilo načítať");
+    }
+    // adresa odberu ostáva na serveri – prehliadaču stačí vedieť, ktorý riadok je on
+    return (rows ?? []).map((r) => ({
+      id: r.id,
+      label: r.device_label ?? pushServiceLabel(r.endpoint),
+      createdAt: r.created_at,
+      lastSuccessAt: r.last_success_at,
+      lastErrorAt: r.last_error_at,
+      lastError: r.last_error,
+      current: !!data.endpoint && r.endpoint === data.endpoint,
+    }));
+  });
+
+/** Odoberie zariadenie z účtu – zmazať sa dá len vlastný odber. */
+export const removePushDevice = createServerFn({ method: "POST" })
+  .middleware([requireSupabaseAuth])
+  .inputValidator((input: unknown) => z.object({ id: z.string().uuid() }).parse(input))
+  .handler(async ({ data, context }) => {
+    const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
+    const { error } = await supabaseAdmin
+      .from("push_subscriptions")
+      .delete()
+      .eq("id", data.id)
+      .eq("user_id", context.userId);
+    if (error) {
+      console.error("removePushDevice", error.message);
+      throw new Error("Zariadenie sa nepodarilo odobrať");
+    }
+    return { ok: true };
   });
 
 /**

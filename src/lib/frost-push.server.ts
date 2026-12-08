@@ -14,6 +14,8 @@ const MAX_AGE_MS = 30 * 60_000;
 const TREND_MIN_MS = 40 * 60_000;
 /** Ak teplota za ten čas stúpla o viac ako toľko °C, mráz už nehrozí (ráno sa otepľuje). */
 const MAX_RISE = 0.3;
+/** Ako dlho push služba drží upozornenie na mráz pre telefón, ktorý práve spí (3 h). */
+export const FROST_PUSH_TTL = 3 * 3600;
 /** Jedno upozornenie na okres za noc. */
 const SLOT_MINUTES = 12 * 60;
 
@@ -96,15 +98,20 @@ export async function detectFrostPush(
     if (!(await claimPushSlot(supabaseAdmin, `SK:frost:${okres}`, SLOT_MINUTES))) continue;
     const temp = h.temp.toFixed(1).replace(".", ",");
     const { sendPushToAll } = await import("./notifications.server");
-    const { removed } = await sendPushToAll(subs, {
-      title: `Hrozí mráz – okres ${okres}`,
-      body: `Pozor, klesá teplota a hrozí mráz. Pri zemi ${temp} °C (stanica ${h.name}).`,
-      url: "/pocasie",
-    });
+    const { sent: delivered, removed } = await sendPushToAll(
+      subs,
+      {
+        title: `Hrozí mráz – okres ${okres}`,
+        body: `Pozor, klesá teplota a hrozí mráz. Pri zemi ${temp} °C (stanica ${h.name}).`,
+        url: "/pocasie",
+      },
+      // oneskorené varovanie o mraze má ešte zmysel; búrka a vietor ostávajú pri 30 minútach
+      { urgency: "high", ttl: FROST_PUSH_TTL, area: okres },
+    );
     if (removed.length) {
       await supabaseAdmin.from("push_subscriptions").delete().in("id", removed);
     }
-    sent += subs.length - removed.length;
+    sent += delivered;
   }
   return { enabled: true, candidates: coldest.size, sent };
 }

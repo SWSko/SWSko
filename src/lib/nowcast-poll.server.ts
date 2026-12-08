@@ -70,7 +70,7 @@ export async function runNowcastPoll(): Promise<Record<string, unknown>> {
 
       {
         const { sendPushToAll } = await import("./notifications.server");
-        const { removed } = await sendPushToAll(subs, { title, body, url: `/${country.toLowerCase()}/zrazky` });
+        const { removed } = await sendPushToAll(subs, { title, body, url: `/${country.toLowerCase()}/zrazky` }, { area: okres });
         if (removed.length) {
           await supabaseAdmin.from("push_subscriptions").delete().in("id", removed);
         }

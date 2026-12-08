@@ -256,7 +256,7 @@ export const createReport = createServerFn({ method: "POST" })
           (await claimPushSlot(supabaseAdmin, `${country}:report:${values.okres}:${values.typ_javu}`, 30))
         ) {
           const { sendPushToAll } = await import("@/lib/notifications.server");
-          const { removed } = await sendPushToAll(subs, { title, body, url });
+          const { removed } = await sendPushToAll(subs, { title, body, url }, { area: values.okres ?? title });
           if (removed.length) {
             await supabaseAdmin.from("push_subscriptions").delete().in("id", removed);
           }

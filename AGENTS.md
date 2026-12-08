@@ -44,3 +44,5 @@
 - Share upstream results across server instances with edgeCached (Cache API, URL keys); response cache headers alone never cache Worker output, and errors or empty results must not be shared.
 - Expiry cleanup of flash news and bell notifications runs in the scheduler via purge_expired_content(); read paths filter expired rows themselves and never delete.
 - Apply schema changes through drizzle/migrations; SQL files under supabase/migrations are not applied to the database.
+- Record push outcomes (last success, last error) and the per-send job log through the run store in push-budget.server, flushed once at the end of runJobLogged; outside a job sendPushToAll writes them immediately, because every database call counts against the same per-invocation cap.
+- Attach a push subscription to an account only on sign-in sync or an explicit user action; the profile test and device list never link silently, so a device missing from the account stays visible.

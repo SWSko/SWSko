@@ -58,7 +58,7 @@ export async function pushNewDistrictWarnings(prev: DistrictWarnings | null, nex
       title: `Upozornenie SWS: ${JAVS[jav].label}`,
       body: `${labels[top - 1] ?? ""} · ${where}`,
       url: "/",
-    }, { urgency: "high", ttl: 6 * 3600 });
+    }, { urgency: "high", ttl: 6 * 3600, area: where });
     sent += result.sent;
     if (result.removed.length) await supabaseAdmin.from("push_subscriptions").delete().in("id", result.removed);
   }

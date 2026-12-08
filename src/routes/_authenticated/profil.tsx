@@ -18,7 +18,9 @@ import { Switch } from "@/components/ui/switch";
 import ObecAutocomplete from "@/components/ObecAutocomplete";
 import { XIcon } from "lucide-react";
 import type { FavoritePlace } from "@/lib/profiles.functions";
-import { linkPushSubscription, sendTestPush } from "@/lib/notifications.functions";
+import { sendTestPush } from "@/lib/notifications.functions";
+import { getCurrentPushSubscription } from "@/lib/push-subscribe";
+import { PushDevices, PUSH_DEVICES_KEY } from "@/components/PushDevices";
 import { OKRESY, OKRES_NEIGHBORS } from "@/lib/okres-neighbors";
 import { CZ_DISTRICT_CENTERS } from "@/lib/cz-districts";
 import { AT_DISTRICT_CENTERS } from "@/lib/at-districts";
@@ -85,7 +87,6 @@ function ProfilePage() {
   const queryClient = useQueryClient();
   const fetchProfile = useServerFn(getProfile);
   const saveProfile = useServerFn(updateProfile);
-  const linkPush = useServerFn(linkPushSubscription);
   const testPush = useServerFn(sendTestPush);
   const [testingPush, setTestingPush] = useState(false);
 
@@ -93,9 +94,14 @@ function ProfilePage() {
     if (testingPush) return;
     setTestingPush(true);
     try {
-      const { sent } = await testPush({ data: {} });
-      if (sent > 0) toast.success(t("profile.notifTestSent", { count: sent }));
-      else toast.error(t("profile.notifTestNone"));
+      // Test nič nepripája: pošle sa len na zariadenia, ktoré už k účtu patria.
+      const sub = await getCurrentPushSubscription();
+      const result = await testPush({ data: sub ? { endpoint: sub.endpoint } : {} });
+      if (result.sent > 0) toast.success(t("profile.notifTestSent", { count: result.sent }));
+      else if (result.devices > 0) toast.error(t("profile.notifTestFailed", { count: result.devices }));
+      if (!sub) toast.warning(t("profile.notifTestNoBrowser"));
+      else if (result.thisDevice === false) toast.warning(t("profile.notifTestNotLinked"));
+      void queryClient.invalidateQueries({ queryKey: PUSH_DEVICES_KEY });
     } catch (err) {
       console.error(err);
       toast.error(t("profile.notifTestError"));
@@ -188,17 +194,6 @@ function ProfilePage() {
     });
   }, [profile]);
 
-  // Prepojí existujúci odber push správ s účtom, aby platili nastavenia nižšie.
-  useEffect(() => {
-    if (typeof window === "undefined") return;
-    if (!("serviceWorker" in navigator) || !("PushManager" in window)) return;
-    navigator.serviceWorker.ready
-      .then((reg) => reg.pushManager.getSubscription())
-      .then((sub) => {
-        if (sub) void linkPush({ data: { endpoint: sub.endpoint } }).catch(() => {});
-      })
-      .catch(() => {});
-  }, [linkPush]);
 
   async function handleSubmit(e: { preventDefault: () => void }) {
     e.preventDefault();
@@ -456,6 +451,7 @@ function ProfilePage() {
                 {testingPush ? t("profile.notifTestSending") : t("profile.notifTestButton")}
               </Button>
             </div>
+            <PushDevices />
           </CardContent>
         </Card>
         <Card className="border-border bg-surface">

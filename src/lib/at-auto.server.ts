@@ -117,7 +117,7 @@ async function notify(
     const subs = await selectSubscribers(supabaseAdmin, kind, okres, { severe, country: "AT" });
     if (!subs.length) return;
     const { sendPushToAll } = await import("./notifications.server");
-    const { removed } = await sendPushToAll(subs, content);
+    const { removed } = await sendPushToAll(subs, content, { area: okres });
     if (removed.length) await supabaseAdmin.from("push_subscriptions").delete().in("id", removed);
   } catch (error) {
     console.error("at push failed", error);

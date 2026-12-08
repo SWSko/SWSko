@@ -975,8 +975,12 @@ export type Database = {
         Row: {
           auth: string
           created_at: string
+          device_label: string | null
           endpoint: string
           id: string
+          last_error: string | null
+          last_error_at: string | null
+          last_success_at: string | null
           p256dh: string
           user_agent: string | null
           user_id: string | null
@@ -985,8 +989,12 @@ export type Database = {
         Insert: {
           auth: string
           created_at?: string
+          device_label?: string | null
           endpoint: string
           id?: string
+          last_error?: string | null
+          last_error_at?: string | null
+          last_success_at?: string | null
           p256dh: string
           user_agent?: string | null
           user_id?: string | null
@@ -994,8 +1002,12 @@ export type Database = {
         Update: {
           auth?: string
           created_at?: string
+          device_label?: string | null
           endpoint?: string
           id?: string
+          last_error?: string | null
+          last_error_at?: string | null
+          last_success_at?: string | null
           p256dh?: string
           user_agent?: string | null
           user_id?: string | null

@@ -13,11 +13,16 @@ export type PushContent = {
   url: string;
 };
 
-export type PushOptions = {
+export type PushDelivery = {
   /** high = doručiť hneď aj v úspornom režime telefónu (počasie); normal = redakčný obsah */
-  urgency?: "high" | "normal";
+  urgency: "high" | "normal";
   /** ako dlho má push služba správu držať, kým je telefón offline (s) */
-  ttl?: number;
+  ttl: number;
+};
+
+export type PushOptions = Partial<PushDelivery> & {
+  /** okres alebo oblasť, ktorej sa upozornenie týka – ide do záznamu úlohy */
+  area?: string;
 };
 
 /**
@@ -43,13 +48,15 @@ export function loadVapid(): Vapid | null {
   return vapid.publicKey && vapid.privateKey ? vapid : null;
 }
 
-/** Zašifruje a odošle jednu push správu na jeden odber. */
-export async function deliverPush(
+export type PushAttempt = { outcome: PushOutcome; error?: string };
+
+/** Zašifruje a odošle jednu push správu na jeden odber; pri neúspechu vráti aj dôvod. */
+export async function attemptPush(
   s: PushRow,
   content: PushContent,
   vapid: Vapid,
-  options: Required<PushOptions>,
-): Promise<PushOutcome> {
+  options: PushDelivery,
+): Promise<PushAttempt> {
   let init: RequestInit;
   try {
     const payload = await buildPushPayload(
@@ -64,20 +71,32 @@ export async function deliverPush(
     init = payload as unknown as RequestInit;
   } catch (error) {
     console.error("Push error", error);
-    return "rejected";
+    return { outcome: "rejected", error: "Správu sa nepodarilo zašifrovať pre toto zariadenie" };
   }
   try {
     const headers = new Headers(init.headers);
     headers.set("Urgency", options.urgency);
     const res = await fetch(s.endpoint, { ...init, headers });
-    if (res.status === 404 || res.status === 410) return "gone";
-    if (res.ok) return "sent";
+    if (res.status === 404 || res.status === 410) return { outcome: "gone", error: `Odber už neplatí (${res.status})` };
+    if (res.ok) return { outcome: "sent" };
     console.error(`Push failed [${res.status}] for ${s.endpoint.slice(0, 60)}`);
-    return res.status === 429 || res.status >= 500 ? "retry" : "rejected";
+    return res.status === 429 || res.status >= 500
+      ? { outcome: "retry", error: `Push služba dočasne neprijala správu (${res.status})` }
+      : { outcome: "rejected", error: `Push služba správu odmietla (${res.status})` };
   } catch (error) {
     console.error("Push error", error);
-    return "retry";
+    return { outcome: "retry", error: "Push služba bola nedostupná" };
   }
+}
+
+/** Zašifruje a odošle jednu push správu na jeden odber. */
+export async function deliverPush(
+  s: PushRow,
+  content: PushContent,
+  vapid: Vapid,
+  options: PushDelivery,
+): Promise<PushOutcome> {
+  return (await attemptPush(s, content, vapid, options)).outcome;
 }
 
 /** Spracuje zoznam najviac po POOL položkách naraz a zachová poradie výsledkov. */
@@ -100,14 +119,14 @@ export async function sendPushToAll(
   subs: PushRow[],
   content: PushContent,
   options: PushOptions = {},
-): Promise<{ sent: number; removed: string[]; queued: number }> {
+): Promise<{ sent: number; removed: string[]; queued: number; rejected: number }> {
   // upozornenie na počasie má zmysel len krátko a musí prísť hneď
-  const resolved = { urgency: options.urgency ?? "high", ttl: options.ttl ?? 1800 } as const;
+  const resolved: PushDelivery = { urgency: options.urgency ?? "high", ttl: options.ttl ?? 1800 };
   const vapid = loadVapid();
-  if (!vapid) return { sent: 0, removed: [], queued: 0 };
+  if (!vapid) return { sent: 0, removed: [], queued: 0, rejected: 0 };
 
   // Úloha, ktorá v jednom behu upozorní viac okresov, má jeden spoločný rozpočet.
-  const { takePushBudget } = await import("./push-budget.server");
+  const { takePushBudget, notePushResult } = await import("./push-budget.server");
   const direct = takePushBudget(subs.length, PUSH_BATCH);
   const now = subs.slice(0, direct);
   const later = subs.slice(direct);
@@ -119,21 +138,41 @@ export async function sendPushToAll(
     queued = await enqueuePush(later, content, resolved);
   }
 
-  const outcomes = await inPool(now, (s) => deliverPush(s, content, vapid, resolved));
+  const attempts = await inPool(now, (s) => attemptPush(s, content, vapid, resolved));
   const removed: string[] = [];
   const again: PushRow[] = [];
-  let sent = 0;
-  outcomes.forEach((outcome, i) => {
+  const sentIds: string[] = [];
+  const errors: { id: string; error: string }[] = [];
+  let rejected = 0;
+  attempts.forEach((attempt, i) => {
     const sub = now[i];
     if (!sub) return;
-    if (outcome === "sent") sent += 1;
-    else if (outcome === "gone") removed.push(sub.id);
-    else if (outcome === "retry") again.push(sub);
+    if (attempt.outcome === "sent") sentIds.push(sub.id);
+    else if (attempt.outcome === "gone") removed.push(sub.id);
+    else {
+      if (attempt.outcome === "retry") again.push(sub);
+      else rejected += 1;
+      errors.push({ id: sub.id, error: attempt.error ?? "Neznáma chyba" });
+    }
   });
   // Dočasné zlyhanie (preťažená push služba, výpadok siete) sa skúsi znova z fronty.
   if (again.length > 0) {
     const { enqueuePush } = await import("./push-queue.server");
     queued += await enqueuePush(again, content, resolved);
   }
-  return { sent, removed, queued };
+
+  // V behu úlohy sa výsledky zapíšu naraz na konci, inak hneď.
+  const entry = {
+    area: options.area ?? content.title,
+    subs: subs.length,
+    sent: sentIds.length,
+    rejected,
+    removed: removed.length,
+    queued,
+  };
+  if (!notePushResult(entry, sentIds, errors)) {
+    const { recordPushOutcomes } = await import("./push-log.server");
+    await recordPushOutcomes(sentIds, errors);
+  }
+  return { sent: sentIds.length, removed, queued, rejected };
 }

@@ -270,7 +270,7 @@ export async function detectStorms(supabaseAdmin: AdminClient): Promise<void> {
         });
         if (subs.length) {
           const { sendPushToAll } = await import("./notifications.server");
-          const { removed } = await sendPushToAll(subs, { title, body, url });
+          const { removed } = await sendPushToAll(subs, { title, body, url }, { area: okres });
           if (removed.length) {
             await supabaseAdmin.from("push_subscriptions").delete().in("id", removed);
           }

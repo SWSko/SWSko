@@ -1,10 +1,10 @@
 import {
   PUSH_BATCH,
-  deliverPush,
+  attemptPush,
   inPool,
   loadVapid,
   type PushContent,
-  type PushOptions,
+  type PushDelivery,
   type PushRow,
 } from "./notifications.server";
 
@@ -18,7 +18,7 @@ const INSERT_CHUNK = 1000;
 export async function enqueuePush(
   subs: PushRow[],
   content: PushContent,
-  options: Required<PushOptions>,
+  options: PushDelivery,
 ): Promise<number> {
   if (subs.length === 0) return 0;
   const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
@@ -66,8 +66,8 @@ export async function drainPushQueue(): Promise<Record<string, unknown>> {
 
   const outcomes = await inPool(rows, async (row) => {
     const content = asContent(row.content);
-    if (!content) return "rejected" as const;
-    return deliverPush(
+    if (!content) return { outcome: "rejected" as const };
+    return attemptPush(
       { id: row.subscription_id, endpoint: row.endpoint, p256dh: row.p256dh, auth: row.auth },
       content,
       vapid,
@@ -77,11 +77,16 @@ export async function drainPushQueue(): Promise<Record<string, unknown>> {
 
   const done: number[] = [];
   const gone = new Set<string>();
+  const sentIds: string[] = [];
+  const errors: { id: string; error: string }[] = [];
   let sent = 0;
   let retry = 0;
-  outcomes.forEach((outcome, i) => {
+  outcomes.forEach((attempt, i) => {
     const row = rows[i];
     if (!row) return;
+    const outcome = attempt.outcome;
+    if (outcome === "sent") sentIds.push(row.subscription_id);
+    else if (outcome !== "gone" && attempt.error) errors.push({ id: row.subscription_id, error: attempt.error });
     if (outcome === "retry") {
       retry += 1;
       return;
@@ -93,6 +98,12 @@ export async function drainPushQueue(): Promise<Record<string, unknown>> {
 
   if (done.length > 0) await supabaseAdmin.from("push_queue").delete().in("id", done);
   if (gone.size > 0) await supabaseAdmin.from("push_subscriptions").delete().in("id", [...gone]);
+
+  const { notePushResult } = await import("./push-budget.server");
+  if (!notePushResult(null, sentIds, errors)) {
+    const { recordPushOutcomes } = await import("./push-log.server");
+    await recordPushOutcomes(sentIds, errors);
+  }
 
   return { claimed: rows.length, sent, removed: gone.size, retry };
 }

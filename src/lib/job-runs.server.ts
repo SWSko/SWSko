@@ -109,10 +109,16 @@ export async function runJobLogged(
     // Všetky upozornenia z jedného behu si delia jeden rozpočet okamžitých push správ.
     const { withPushBudget } = await import("./push-budget.server");
     const { PUSH_BATCH } = await import("./notifications.server");
-    const result = await withPushBudget(PUSH_BATCH, fn);
+    const result = await withPushBudget(PUSH_BATCH, async () => {
+      const out = await fn();
+      // Každé odoslané upozornenie: okres, počet odberov, odoslané / odmietnuté / do fronty.
+      const { flushPushResults } = await import("./push-log.server");
+      const push = await flushPushResults();
+      return push.length > 0 ? { ...out, push } : out;
+    });
     // Úspešné „prázdne" behy nelogujeme, aby tabuľka zbytočne nerástla.
     const quiet =
-      result["quiet"] === true || result["reason"] === "not-scheduled-hour";
+      !result["push"] && (result["quiet"] === true || result["reason"] === "not-scheduled-hour");
     if (!quiet) await log(supabaseAdmin, true, result, null);
     else if (startedRun?.id) await supabaseAdmin.from("job_runs").delete().eq("id", startedRun.id);
     return { ok: true, result };
