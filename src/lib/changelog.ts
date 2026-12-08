@@ -14,7 +14,7 @@ export const CHANGELOG: ChangelogEntry[] = [
     version: "2026.12.08-15",
     date: "8. 12. 2026",
     items: [
-      "Na počítači pribudli vpravo dole tlačidlá Nahlásiť jav a Nahlásiť chybu a na úvodnej stránke tlačidlo Nahlásiť jav.",
+      "Na počítači pribudli vpravo dole tlačidlá Nahlásiť jav a Nahlásiť chybu.",
     ],
   },
   {
