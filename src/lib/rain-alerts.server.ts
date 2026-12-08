@@ -9,6 +9,7 @@ import type { SupabaseClient } from "@supabase/supabase-js";
 import type { Database } from "@/integrations/supabase/types";
 import { findDistrict } from "./district-lookup";
 import { SHMU_STATION_MAP } from "./shmu-stations";
+import { canonicalOkres } from "./place-okres";
 
 type AdminClient = SupabaseClient<Database>;
 
@@ -352,13 +353,18 @@ async function watchedOkresy(supabaseAdmin: AdminClient): Promise<string[]> {
     .limit(5000);
   if (error) throw new Error(`profiles select failed: ${error.message}`);
   const set = new Set<string>();
+  // názvy zjednotené s okresmi (napr. „Košice-okolie“ zo zoznamu obcí = „Košice - okolie“)
+  const add = (o: string | null | undefined) => {
+    const name = canonicalOkres("SK", o);
+    if (name) set.add(name);
+  };
   for (const p of data ?? []) {
-    if (p.home_okres && (p.home_country ?? "SK") === "SK") set.add(p.home_okres);
+    if ((p.home_country ?? "SK") === "SK") add(p.home_okres);
     const places = Array.isArray(p.favorite_places)
       ? (p.favorite_places as { okres?: string; country?: string }[])
       : [];
     for (const pl of places) {
-      if (typeof pl?.okres === "string" && (pl.country ?? "SK") === "SK") set.add(pl.okres);
+      if ((pl?.country ?? "SK") === "SK") add(pl?.okres);
     }
   }
   return [...set];
@@ -438,8 +444,10 @@ export async function runRainAlerts(
     const starts = await stationStarts(origin);
     const seen = new Set<string>();
     for (const s of starts) {
-      if (!watched.has(s.okres) || seen.has(s.okres)) continue;
-      seen.add(s.okres);
+      const name = canonicalOkres("SK", s.okres);
+      if (!name || !watched.has(name) || seen.has(name)) continue;
+      s.okres = name;
+      seen.add(name);
       stations++;
       const mm = s.mm.toFixed(1).replace(".", ",");
       sent += await notify(

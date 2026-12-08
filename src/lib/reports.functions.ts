@@ -244,7 +244,10 @@ export const createReport = createServerFn({ method: "POST" })
           url,
         });
         const { selectSubscribers } = await import("@/lib/push-targeting.server");
-        const subs = await selectSubscribers(supabaseAdmin, "report", values.okres, { country });
+        const subs = await selectSubscribers(supabaseAdmin, "report", values.okres, {
+          country,
+          excludeUserId: userId,
+        });
         if (subs.length) {
           const { sendPushToAll } = await import("@/lib/notifications.server");
           const { removed } = await sendPushToAll(subs, { title, body, url });

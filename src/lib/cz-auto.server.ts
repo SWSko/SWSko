@@ -87,6 +87,17 @@ async function insertReport(
   return !!data?.length;
 }
 
+/** Slot pre upozornenie na vietor; nebezpečný vietor má vlastný (zosilnenie upozorní znova). */
+async function claimWindSlot(supabaseAdmin: AdminClient, okres: string, danger: boolean): Promise<boolean> {
+  const { claimPushSlot } = await import("./push-targeting.server");
+  if (danger) {
+    if (!(await claimPushSlot(supabaseAdmin, `CZ:wind-danger:${okres}`, 60))) return false;
+    await claimPushSlot(supabaseAdmin, `CZ:wind:${okres}`, 180);
+    return true;
+  }
+  return claimPushSlot(supabaseAdmin, `CZ:wind:${okres}`, 180);
+}
+
 /** Zvonček + cielený push pre české upozornenia. */
 async function notify(
   supabaseAdmin: AdminClient,
@@ -103,7 +114,7 @@ async function notify(
   });
   try {
     const { selectSubscribers, claimPushSlot } = await import("./push-targeting.server");
-    if (!(await claimPushSlot(supabaseAdmin, `CZ:${kind}:${okres}`, severe ? 60 : 180))) return;
+    if (kind !== "wind" && !(await claimPushSlot(supabaseAdmin, `CZ:${kind}:${okres}`, severe ? 60 : 180))) return;
     const subs = await selectSubscribers(supabaseAdmin, kind, okres, { severe, country: "CZ" });
     if (!subs.length) return;
     const { sendPushToAll } = await import("./notifications.server");
@@ -161,15 +172,17 @@ export async function detectCzWeather(
   if (gusty.size) {
     const blocked = await blockedOkresy(supabaseAdmin, "Silný vietor", names);
     for (const [okres, r] of gusty) {
-      if (blocked.has(okres)) continue;
       const level = windLevel(r.gust ?? 0);
       if (level === "none") continue;
       const kmh = toKmh(r.gust ?? 0);
       const text = `Silný vietor — ${r.name} — nárazy ${kmh} km/h${czTime(r.obsTime)}.`;
-      if (!(await insertReport(supabaseAdmin, "vietor", "Silný vietor", r, text))) continue;
-      blocked.add(okres);
-      wind++;
+      // hlásenie do mapy najviac raz za 45 min, zosilnenie vetra však upozorní aj tak
+      if (!blocked.has(okres)) {
+        if (await insertReport(supabaseAdmin, "vietor", "Silný vietor", r, text)) wind++;
+        blocked.add(okres);
+      }
       if (level === "report") continue;
+      if (!(await claimWindSlot(supabaseAdmin, okres, level === "danger"))) continue;
 
       await supabaseAdmin.from("flash_news").insert({
         message: `${text} (Česko)`,
@@ -186,7 +199,7 @@ export async function detectCzWeather(
         {
           title: `Silný vietor — ${r.name} (ČR)`,
           body: `Nárazy ${kmh} km/h${czTime(r.obsTime)}.`,
-          url: "/cz/pocasie",
+          url: "/cz/vietor",
         },
         level === "danger",
       );

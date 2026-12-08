@@ -11,6 +11,18 @@ export type ChangelogEntry = {
 /** Novinky zobrazované v paneli aktualizácie (najnovšie hore). */
 export const CHANGELOG: ChangelogEntry[] = [
   {
+    version: "2026.12.08-7",
+    date: "8. 12. 2026",
+    items: [
+      "Obľúbené miesta v Česku, Rakúsku, Poľsku a Maďarsku dostávajú upozornenia zo správneho okresu – aj miesta uložené skôr.",
+      "Upozornenia pre obce okresu Košice - okolie chodia správne.",
+      "Silný vietor: keď nárazy zosilnejú nad 72 km/h, upozornenie príde, aj keď už bol v okrese zaznamenaný slabší vietor.",
+      "Po prihlásení sa zapnuté upozornenia v zariadení riadia nastavením v profile.",
+      "Upozornenia SWS na dážď, sneh, mrznúci dážď a poľadovicu prídu aj zo susedných okresov a aj bez prihlásenia.",
+      "Za vlastné hlásenie ti už nepríde push.",
+    ],
+  },
+  {
     version: "2026.12.08-6",
     date: "8. 12. 2026",
     items: [

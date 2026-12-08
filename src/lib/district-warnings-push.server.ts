@@ -32,7 +32,7 @@ export async function pushNewDistrictWarnings(prev: DistrictWarnings | null, nex
     // Odberatelia zo všetkých nových okresov (vrátane susedov), každý len raz.
     const subs = new Map<string, Awaited<ReturnType<typeof selectSubscribers>>[number]>();
     for (const okres of added) {
-      for (const s of await selectSubscribers(supabaseAdmin, KIND[jav], okres, { country: "SK", severe: true })) {
+      for (const s of await selectSubscribers(supabaseAdmin, KIND[jav], okres, { country: "SK", severe: true, areaWarning: true })) {
         subs.set(s.endpoint, s);
       }
     }

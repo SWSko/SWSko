@@ -69,7 +69,6 @@ export async function detectWind(
 
   let alerts = 0;
   for (const [okres, g] of strongest) {
-    if (blocked.has(okres)) continue;
     const level = windLevel(g.gust);
     if (level === "none") continue;
     const kmh = toKmh(g.gust);
@@ -79,6 +78,9 @@ export async function detectWind(
       : ` o ${measured.toLocaleTimeString("sk-SK", { hour: "2-digit", minute: "2-digit", timeZone: "Europe/Bratislava" })}`;
     const text = `Silný vietor — ${g.name} — nárazy ${kmh} km/h${stamp}.`;
 
+    // Hlásenie do mapy najviac raz za 45 min; zosilnenie (napr. z 54 na 80 km/h)
+    // však upozornenie pošle, aj keď hlásenie v okrese už je.
+    if (!blocked.has(okres)) {
     const { data: inserted, error: reportError } = await supabaseAdmin
       .from("reports")
       .upsert(
@@ -99,11 +101,18 @@ export async function detectWind(
       .select("id");
     if (reportError)
       throw new Error(`Wind report insert failed for ${okres}: ${reportError.message}`);
-    if (!inserted?.length) continue;
     blocked.add(okres);
-    alerts++;
+    if (inserted?.length) alerts++;
+    }
 
     if (level === "report") continue;
+    // flash + zvonček + push najviac raz za slot; nebezpečný vietor má vlastný slot
+    const { selectSubscribers, claimPushSlot } = await import("./push-targeting.server");
+    if (level === "danger") {
+      if (!(await claimPushSlot(supabaseAdmin, `SK:wind-danger:${okres}`, 60))) continue;
+      // po nebezpečnom vetre už nechodí slabšie upozornenie z toho istého okresu
+      await claimPushSlot(supabaseAdmin, `SK:wind:${okres}`, 180);
+    } else if (!(await claimPushSlot(supabaseAdmin, `SK:wind:${okres}`, 180))) continue;
 
     const { error: flashError } = await supabaseAdmin.from("flash_news").insert({
       message: text,
@@ -125,9 +134,6 @@ export async function detectWind(
     });
 
     try {
-      const { selectSubscribers, claimPushSlot } = await import("./push-targeting.server");
-      if (!(await claimPushSlot(supabaseAdmin, `SK:wind:${okres}`, level === "danger" ? 60 : 180)))
-        continue;
       const subs = await selectSubscribers(supabaseAdmin, "wind", okres, {
         severe: level === "danger",
       });

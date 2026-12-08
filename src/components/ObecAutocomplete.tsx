@@ -2,6 +2,7 @@ import type { CountryCode } from "@/lib/countries";
 import { useEffect, useMemo, useRef, useState } from "react";
 import { Input } from "@/components/ui/input";
 import { useT } from "@/i18n";
+import { okresAtPoint, type DistrictShape } from "@/lib/place-okres";
 
 type Obec = { n: string; o: string; lat: number; lon: number };
 
@@ -30,12 +31,28 @@ async function searchRemote(q: string, country: Exclude<CountryCode, "SK">): Pro
   const json = (await res.json()) as {
     results?: { name: string; admin2?: string; admin1?: string; latitude: number; longitude: number }[];
   };
+  // okres podľa polohy – názvy z vyhľadávania (napr. „Město Brno“) sa s okresmi
+  // upozornení nezhodujú
+  const shapes = await loadShapes(country);
   return (json.results ?? []).map((r) => ({
     n: r.name,
-    o: r.admin2 ?? r.admin1 ?? "",
+    o: okresAtPoint(country, r.latitude, r.longitude, shapes) ?? r.admin2 ?? r.admin1 ?? "",
     lat: r.latitude,
     lon: r.longitude,
   }));
+}
+
+const shapeCache = new Map<string, Promise<DistrictShape[]>>();
+function loadShapes(country: Exclude<CountryCode, "SK">): Promise<DistrictShape[]> {
+  let p = shapeCache.get(country);
+  if (!p) {
+    p = fetch(`/data/${country.toLowerCase()}-districts.geojson`)
+      .then((r) => (r.ok ? (r.json() as Promise<{ features?: DistrictShape[] }>) : { features: [] }))
+      .then((j) => j.features ?? [])
+      .catch(() => [] as DistrictShape[]);
+    shapeCache.set(country, p);
+  }
+  return p;
 }
 
 export default function ObecAutocomplete({

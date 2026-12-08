@@ -60,7 +60,18 @@ export async function selectSubscribers(
   supabaseAdmin: Admin,
   kind: PushKind,
   okres?: string | null,
-  options?: { severe?: boolean; ignoreAllOkresy?: boolean; country?: CountryCode },
+  options?: {
+    severe?: boolean;
+    ignoreAllOkresy?: boolean;
+    country?: CountryCode;
+    /**
+     * Zverejnené Upozornenie SWS pre okres (dážď, sneh, mrznúci dážď, poľadovica):
+     * cieli ako búrky a vietor – okres so susedmi, aj neprihlásené odbery.
+     */
+    areaWarning?: boolean;
+    /** Používateľ, ktorý udalosť sám vytvoril (napr. autor hlásenia) – push mu nepríde. */
+    excludeUserId?: string | null;
+  },
 ): Promise<PushRow[]> {
   const { data: subs } = await supabaseAdmin
     .from("push_subscriptions")
@@ -118,6 +129,20 @@ export async function selectSubscribers(
         "id, favorite_places, home_okres, home_country, notif_countries, notif_flash, notif_forecast, notif_article, notif_storm, notif_report, notif_storm_all, notif_wind, notif_rain_nowcast, quiet_hours_enabled, quiet_from, quiet_to, quiet_allow_severe",
       )
       .in("id", userIds);
+    // Okresy miest zjednotíme s názvami, ktoré používajú upozornenia
+    // (staršie obľúbené miesta v zahraničí majú názov z vyhľadávania obcí).
+    const { resolvePlaces, resolvePlaceOkres } = await import("./place-okres.server");
+    for (const p of profiles ?? []) {
+      const row = p as unknown as Record<string, unknown>;
+      if (Array.isArray(row["favorite_places"])) {
+        row["favorite_places"] = await resolvePlaces(row["favorite_places"] as { okres?: string; country?: string; name?: string }[]);
+      }
+      if (typeof row["home_okres"] === "string" && row["home_okres"]) {
+        row["home_okres"] =
+          (await resolvePlaceOkres(row["home_country"] as string | null, null, row["home_okres"] as string)) ??
+          row["home_okres"];
+      }
+    }
     for (const p of profiles ?? []) {
       const row = p as unknown as Record<string, unknown>;
       const eventCountry = options?.country ?? "SK";
@@ -177,9 +202,10 @@ export async function selectSubscribers(
 
   return subs
     .filter((s) => {
+      if (options?.excludeUserId && s.user_id === options.excludeUserId) return false;
       // Mráz a blížiace sa zrážky: len prihlásení so zapnutou voľbou a len pre
       // ich domovský okres a okresy obľúbených miest (bez susedov).
-      if (kind === "frost" || kind === "nowcast") {
+      if (kind === "frost" || (kind === "nowcast" && !options?.areaWarning)) {
         const pref = s.user_id ? prefs.get(s.user_id) : undefined;
         return (
           !!pref &&
@@ -198,7 +224,7 @@ export async function selectSubscribers(
       // Krajina sa uplatňuje len pri javoch viazaných na miesto; redakčný obsah
       // (flash, predpoveď, aktualita) chodí všetkým, ktorí ho majú zapnutý.
       const locationBound =
-        kind === "storm" || kind === "report" || kind === "wind";
+        kind === "storm" || kind === "report" || kind === "wind" || (kind === "nowcast" && options?.areaWarning === true);
       if (locationBound && !pref.countryAllowed) return false;
       // tiché hodiny: v nastavenom okne push nechodí (okrem najzávažnejších, ak je to povolené)
       if (pref.quiet) return false;

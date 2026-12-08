@@ -38,10 +38,11 @@ export async function runNowcastPoll(): Promise<Record<string, unknown>> {
     if (typeof okres !== "string" || !okres || !(country in COUNTRIES) || country === "SK") return;
     districts.set(`${country}:${okres}`, { okres, country });
   };
+  const { resolvePlaces, resolvePlaceOkres } = await import("./place-okres.server");
   for (const p of profiles ?? []) {
-    add(p.home_okres, p.home_country);
+    add(await resolvePlaceOkres(p.home_country, null, p.home_okres), p.home_country);
     const places = Array.isArray(p.favorite_places)
-      ? (p.favorite_places as { okres?: string; country?: string }[])
+      ? await resolvePlaces(p.favorite_places as { name?: string; okres?: string; country?: string }[])
       : [];
     for (const pl of places) add(pl?.okres, pl?.country);
   }

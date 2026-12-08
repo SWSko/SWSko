@@ -84,10 +84,10 @@ export const CZ_DISTRICT_CENTERS: DistrictCenter[] = [
   { name: "Žďár nad Sázavou", lat: 49.5628, lon: 15.9396 },
 ];
 
-const BY_NAME = new Map(CZ_DISTRICT_CENTERS.map((d) => [d.name.toLowerCase(), d]));
+const BY_NAME = new Map(CZ_DISTRICT_CENTERS.map((d) => [d.name.toLowerCase().replace(/\s*-\s*/g, "-"), d]));
 
 export function czDistrictCenter(name: string): DistrictCenter | undefined {
-  return BY_NAME.get(name.trim().toLowerCase());
+  return BY_NAME.get(name.trim().toLowerCase().replace(/\s*-\s*/g, "-"));
 }
 
 /** Hranice ČR s malým presahom – filtrovanie bleskov a radarových dát. */

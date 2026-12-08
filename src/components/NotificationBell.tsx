@@ -68,9 +68,25 @@ export function NotificationBell() {
   const panelRef = useRef<HTMLDivElement>(null);
 
   useEffect(() => {
-    supabase.auth.getSession().then(({ data }) => setSignedIn(!!data.session));
-    const { data } = supabase.auth.onAuthStateChange((_e, session) => setSignedIn(!!session));
+    // Odber zapnutý pred prihlásením priradíme k účtu, aby platili voľby z profilu
+    // (inak by zariadenie dostávalo upozornenia ako anonymný odberateľ).
+    const linkExisting = () => {
+      if (typeof navigator === "undefined" || !("serviceWorker" in navigator)) return;
+      navigator.serviceWorker.ready
+        .then((reg) => reg.pushManager.getSubscription())
+        .then((sub) => (sub ? linkPush({ data: { endpoint: sub.endpoint } }) : null))
+        .catch(() => {});
+    };
+    supabase.auth.getSession().then(({ data }) => {
+      setSignedIn(!!data.session);
+      if (data.session) linkExisting();
+    });
+    const { data } = supabase.auth.onAuthStateChange((e, session) => {
+      setSignedIn(!!session);
+      if (session && e === "SIGNED_IN") linkExisting();
+    });
     return () => data.subscription.unsubscribe();
+    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
 
   const { data } = useQuery<NotificationItem[]>({

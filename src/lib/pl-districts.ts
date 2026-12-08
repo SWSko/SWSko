@@ -79,10 +79,10 @@ export const PL_DISTRICT_CENTERS: DistrictCenter[] = [
   { name: "Żyrardowski", lat: 51.9662, lon: 20.5621 },
 ];
 
-const BY_NAME = new Map(PL_DISTRICT_CENTERS.map((d) => [d.name.toLowerCase(), d]));
+const BY_NAME = new Map(PL_DISTRICT_CENTERS.map((d) => [d.name.toLowerCase().replace(/\s*-\s*/g, "-"), d]));
 
 export function plDistrictCenter(name: string): DistrictCenter | undefined {
-  return BY_NAME.get(name.trim().toLowerCase());
+  return BY_NAME.get(name.trim().toLowerCase().replace(/\s*-\s*/g, "-"));
 }
 
 /** Hranice krajiny s malým presahom – filtrovanie bleskov a radarových dát. */

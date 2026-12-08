@@ -101,10 +101,10 @@ export const AT_DISTRICT_CENTERS: DistrictCenter[] = [
   { name: "Zwettl", lat: 48.5577, lon: 15.1547 },
 ];
 
-const BY_NAME = new Map(AT_DISTRICT_CENTERS.map((d) => [d.name.toLowerCase(), d]));
+const BY_NAME = new Map(AT_DISTRICT_CENTERS.map((d) => [d.name.toLowerCase().replace(/\s*-\s*/g, "-"), d]));
 
 export function atDistrictCenter(name: string): DistrictCenter | undefined {
-  return BY_NAME.get(name.trim().toLowerCase());
+  return BY_NAME.get(name.trim().toLowerCase().replace(/\s*-\s*/g, "-"));
 }
 
 /** Hranice Rakúska s malým presahom – filtrovanie bleskov a radarových dát. */
