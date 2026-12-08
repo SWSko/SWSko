@@ -176,6 +176,7 @@ export async function detectAtWeather(
         severity: level === "danger" ? "danger" : "warning",
         is_active: true,
         author_name: "SWS",
+        link: "/at/vietor",
         expires_at: new Date(Date.now() + 45 * 60 * 1000).toISOString(),
       });
       await notify(

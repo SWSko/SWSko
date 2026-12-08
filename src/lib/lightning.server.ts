@@ -229,6 +229,8 @@ export async function detectStorms(supabaseAdmin: AdminClient): Promise<void> {
       message: `Búrka — ${place}${suffix}, ${info.count} výbojov za posledných 15 minút.`,
       severity: info.count >= STORM_THRESHOLD * 3 ? "danger" : "warning",
       is_active: true,
+      // odkaz na mapu bleskov krajiny, kde búrku naozaj vidno (výrez SR a okolia ju nemusí zachytiť)
+      link: url,
       author_name: "SWS",
       expires_at: new Date(Date.now() + 45 * 60 * 1000).toISOString(),
     });

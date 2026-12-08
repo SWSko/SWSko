@@ -11,6 +11,13 @@ export type ChangelogEntry = {
 /** Novinky zobrazované v paneli aktualizácie (najnovšie hore). */
 export const CHANGELOG: ChangelogEntry[] = [
   {
+    version: "2026.12.08-3",
+    date: "8. 12. 2026",
+    items: [
+      "Flash news o búrke alebo silnom vetre v Česku, Rakúsku, Poľsku či Maďarsku má tlačidlo „Ukázať na mape“, ktoré otvorí mapu bleskov alebo vetra tej krajiny – aj keď je búrka mimo výrezu Slovensko a okolie.",
+    ],
+  },
+  {
     version: "2026.12.08-2",
     date: "8. 12. 2026",
     items: [

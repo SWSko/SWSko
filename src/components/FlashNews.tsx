@@ -75,7 +75,7 @@ export default function FlashNews() {
                   </span>
                   {n.link && (
                     <span className="inline-flex items-center gap-1 rounded-full bg-background/70 px-2.5 py-1 text-xs font-semibold text-primary ring-1 ring-primary/30 transition-colors group-hover:bg-primary group-hover:text-primary-foreground">
-                      {t("home.flashNews.readMore")}
+                      {t(/\/(blesky|vietor)$/.test(n.link) ? "home.flashNews.onMap" : "home.flashNews.readMore")}
                       <ArrowRight className="h-3 w-3" />
                     </span>
                   )}

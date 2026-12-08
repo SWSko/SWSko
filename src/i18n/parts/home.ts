@@ -79,6 +79,7 @@ export const sk = {
   "home.flashNews.showLess": "Zobraziť menej",
   "home.flashNews.showAll": "Zobraziť všetky ({count})",
   "home.flashNews.readMore": "Čítať ďalej",
+  "home.flashNews.onMap": "Ukázať na mape",
   "home.flashNews.source.article": "Aktualita",
   "home.flashNews.source.forecast": "Predpoveď",
   "home.flashNews.source.manual": "Flash",
