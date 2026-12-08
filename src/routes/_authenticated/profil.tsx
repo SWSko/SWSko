@@ -2,6 +2,7 @@ import type { CountryCode } from "@/lib/countries";
 import { createFileRoute, useRouter } from "@tanstack/react-router";
 import { useEffect, useState } from "react";
 import PushStatus from "@/components/PushStatus";
+import { DeleteAccount, LoginSettings } from "@/components/profile/AccountSettings";
 import { useServerFn } from "@tanstack/react-start";
 import { supabase } from "@/integrations/supabase/client";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
@@ -60,7 +61,18 @@ const NOTIF_FIELDS = [
   { key: "notif_frost", labelKey: "profile.notifFrostLabel", hintKey: "profile.notifFrostHint" },
 ] as const;
 
+type ProfileTab = "miesta" | "upozornenia" | "ucet";
+const TABS: { id: ProfileTab; label: string }[] = [
+  { id: "miesta", label: "Moje miesta" },
+  { id: "upozornenia", label: "Upozornenia" },
+  { id: "ucet", label: "Účet" },
+];
+
 export const Route = createFileRoute("/_authenticated/profil")({
+  validateSearch: (search: Record<string, unknown>): { tab?: ProfileTab } => {
+    const tab = search["tab"];
+    return tab === "miesta" || tab === "upozornenia" || tab === "ucet" ? { tab } : {};
+  },
   component: ProfilePage,
   head: () => ({
     meta: [
@@ -83,6 +95,10 @@ export const Route = createFileRoute("/_authenticated/profil")({
 function ProfilePage() {
   const router = useRouter();
   const { t } = useLanguage();
+  const search = Route.useSearch();
+  const tab: ProfileTab = search.tab ?? "miesta";
+  const setTab = (next: ProfileTab) =>
+    void router.navigate({ to: "/profil", search: { tab: next }, replace: true });
   const { isStaff } = useIsStaff();
   const queryClient = useQueryClient();
   const fetchProfile = useServerFn(getProfile);
@@ -261,8 +277,28 @@ function ProfilePage() {
   return (
     <main className="min-h-screen bg-background px-4 py-12 sm:px-6 lg:px-8">
       <div className="mx-auto max-w-2xl">
-        <h1 className="mb-6 text-3xl font-bold text-foreground">{t("profile.title")}</h1>
+        <h1 className="mb-4 text-3xl font-bold text-foreground">{t("profile.title")}</h1>
+        <div
+          role="tablist"
+          aria-label="Časti profilu"
+          className="mb-6 grid grid-cols-3 gap-1 rounded-lg border border-border bg-card/50 p-1"
+        >
+          {TABS.map((x) => (
+            <button
+              key={x.id}
+              type="button"
+              role="tab"
+              aria-selected={tab === x.id}
+              onClick={() => setTab(x.id)}
+              className={`rounded-md px-3 py-2 text-sm font-semibold transition ${tab === x.id ? "bg-primary text-primary-foreground" : "text-muted-foreground hover:text-foreground"}`}
+            >
+              {x.label}
+            </button>
+          ))}
+        </div>
         <div className="space-y-6">
+        {/* Všetky záložky ostávajú v jednom formulári – uloženie platí pre celý profil. */}
+        <div hidden={tab !== "miesta"} className="space-y-6">
         <Card className="border-border bg-surface">
           <CardHeader>
             <CardTitle className="text-xl text-foreground">{t("profile.homeDistrictTitle")}</CardTitle>
@@ -389,6 +425,8 @@ function ProfilePage() {
             )}
           </CardContent>
         </Card>
+        </div>
+        <div hidden={tab !== "upozornenia"} className="space-y-6">
         <Card className="border-border bg-surface">
           <CardHeader>
             <CardTitle className="text-xl text-foreground">{t("profile.pushTitle")}</CardTitle>
@@ -515,6 +553,8 @@ function ProfilePage() {
             </div>
           </CardContent>
         </Card>
+        </div>
+        <div hidden={tab !== "ucet"} className="space-y-6">
         <Card className="border-border bg-surface">
           <CardHeader>
             <CardTitle className="text-xl text-foreground">{t("profile.dataTitle")}</CardTitle>
@@ -563,7 +603,8 @@ function ProfilePage() {
             </form>
           </CardContent>
         </Card>
-        <div className="sticky bottom-4 z-30 mt-2 flex flex-wrap items-center gap-3 rounded-xl border border-border bg-background/95 p-3 shadow-lg backdrop-blur sm:bottom-4">
+        </div>
+        <div className="sticky bottom-20 z-30 mt-2 flex flex-wrap items-center gap-3 rounded-xl border border-border bg-background/95 p-3 shadow-lg backdrop-blur sm:bottom-4">
           <Button type="button" onClick={handleSubmit} disabled={saving}>
             {saving ? <Loader2Icon className="mr-2 h-4 w-4 animate-spin" /> : <SaveIcon className="mr-2 h-4 w-4" />}
             {t("profile.save")}
@@ -572,12 +613,16 @@ function ProfilePage() {
         </div>
         </div>
 
-        <div className="mt-6">
-          <Button variant="outline" onClick={handleSignOut} className="w-full sm:w-auto">
-            <LogOutIcon className="mr-2 h-4 w-4" />
-            {t("profile.signOut")}
-          </Button>
-        </div>
+        {tab === "ucet" ? (
+          <div className="mt-6 space-y-6">
+            <LoginSettings />
+            <Button variant="outline" onClick={handleSignOut} className="w-full sm:w-auto">
+              <LogOutIcon className="mr-2 h-4 w-4" />
+              {t("profile.signOut")}
+            </Button>
+            <DeleteAccount isStaff={isStaff} />
+          </div>
+        ) : null}
       </div>
     </main>
   );

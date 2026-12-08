@@ -33,115 +33,55 @@ export const Route = createFileRoute("/_authenticated/admin/")({
   }),
 });
 
-const SECTIONS = [
+const GROUPS = [
   {
-    to: "/admin/flash",
-    label: "Flash news",
-    desc: "Krátke aktuálne správy na hlavnej stránke",
-    icon: RadioIcon,
+    title: "Počasie – zverejňovanie",
+    desc: "Čo vidia návštevníci a čo im chodí ako upozornenie",
+    sections: [
+      { to: "/admin/flash", label: "Flash news", desc: "Krátke aktuálne správy na hlavnej stránke", icon: RadioIcon },
+      { to: "/admin/predpovede", label: "Predpovede", desc: "Text a obrázok aktuálnej predpovede", icon: CloudSunIcon },
+      { to: "/admin/tvorba-predpovede", label: "Tvorba predpovede", desc: "Vygeneruj grafiku predpovede s mapou, teplotami a vetrom", icon: PencilRulerIcon },
+      { to: "/admin/upozornenia", label: "Upozornenia po okresoch", desc: "Búrky, dážď, sneh a vietor klikaním na okresy, zverejnenie na úvode", icon: CloudLightningIcon },
+      { to: "/admin/burky", label: "Predpoveď búrok a snehu", desc: "Mapy predpovede búrok a snehu na úvodnej stránke a ich platnosť", icon: CloudLightningIcon },
+      { to: "/admin/mraz", label: "Upozornenia na mráz", desc: "Push pri poklese prízemnej teploty – zapnutie a prah", icon: SnowflakeIcon },
+      { to: "/admin/facebook", label: "Facebook", desc: "Zapnutie/vypnutie automatického uverejňovania a ručné zverejnenie", icon: Share2Icon },
+    ],
   },
   {
-    to: "/admin/predpovede",
-    label: "Predpovede",
-    desc: "Text a obrázok aktuálnej predpovede",
-    icon: CloudSunIcon,
+    title: "Počasie – nástroje a dáta",
+    desc: "Podklady pre predpovede a mapy",
+    sections: [
+      { to: "/admin/vietor", label: "Denné nárazy vetra", desc: "Mapa s maximálnymi nárazmi staníc za zvolený deň na stiahnutie", icon: WindIcon },
+      { to: "/admin/aerologia", label: "Aerologické merania", desc: "Skew-T diagramy rádiosondáží (Viedeň, Prostějov, Budapešť a ďalšie)", icon: LineChartIcon },
+      { to: "/admin/modelove-zrazky", label: "Modelové úhrny zrážok", desc: "Predpokladaný úhrn za 24 a 48 h podľa jednotlivých modelov", icon: CloudSunIcon },
+      { to: "/admin/radar-tuning", label: "Doladenie radaru", desc: "Live nastavenie prahov zobrazenia zrážok", icon: RadarIcon },
+    ],
   },
   {
-    to: "/admin/tvorba-predpovede",
-    label: "Tvorba predpovede",
-    desc: "Vygeneruj grafiku predpovede s mapou, teplotami a vetrom",
-    icon: PencilRulerIcon,
+    title: "Obsah webu",
+    desc: "Články a encyklopédia",
+    sections: [
+      { to: "/admin/articles", label: "Aktuality", desc: "Články a novinky", icon: NewspaperIcon },
+      { to: "/admin/encyklopedia", label: "SWSkopédia", desc: "Encyklopedické heslá", icon: BookOpenIcon },
+    ],
   },
   {
-    to: "/admin/upozornenia",
-    label: "Upozornenia po okresoch",
-    desc: "Búrky, dážď, sneh a vietor klikaním na okresy, zverejnenie na úvode",
-    icon: CloudLightningIcon,
+    title: "Štatistiky",
+    desc: "Návštevnosť, používatelia, hlásenia a upozornenia",
+    sections: [
+      { to: "/admin/statistiky", label: "Štatistiky čítanosti", desc: "Top články a počty prečítaní podľa sekcií a obdobia", icon: BarChart3Icon },
+      { to: "/admin/registrovani", label: "Registrovaní používatelia", desc: "Mapa a heat mapa registrovaných podľa okresov a ich aktivity", icon: MapPinnedIcon },
+      { to: "/admin/hlasenia-statistika", label: "Štatistika hlásení", desc: "Koľko hlásení ľudia posielajú, akého typu, z ktorých okresov a kedy", icon: MessageSquareWarningIcon },
+      { to: "/admin/upozornenia-statistika", label: "Prehľad upozornení", desc: "Odberatelia upozornení, ich nastavenia a kam upozornenia odišli", icon: BellRingIcon },
+    ],
   },
   {
-    to: "/admin/mraz",
-    label: "Upozornenia na mráz",
-    desc: "Push pri poklese prízemnej teploty – zapnutie a prah",
-    icon: SnowflakeIcon,
-  },
-  {
-    to: "/admin/chyby",
-    label: "Nahlásené chyby",
-    desc: "Chyby webu, ktoré poslali návštevníci",
-    icon: BugIcon,
-  },
-  {
-    to: "/admin/burky",
-    label: "Predpoveď búrok a snehu",
-    desc: "Mapy predpovede búrok a snehu na úvodnej stránke a ich platnosť",
-    icon: CloudLightningIcon,
-  },
-  { to: "/admin/articles", label: "Aktuality", desc: "Články a novinky", icon: NewspaperIcon },
-  {
-    to: "/admin/encyklopedia",
-    label: "SWSkopédia",
-    desc: "Encyklopedické heslá",
-    icon: BookOpenIcon,
-  },
-  {
-    to: "/admin/statistiky",
-    label: "Štatistiky čítanosti",
-    desc: "Top články a počty prečítaní podľa sekcií a obdobia",
-    icon: BarChart3Icon,
-  },
-  {
-    to: "/admin/registrovani",
-    label: "Registrovaní používatelia",
-    desc: "Mapa a heat mapa registrovaných podľa okresov a ich aktivity",
-    icon: MapPinnedIcon,
-  },
-  {
-    to: "/admin/hlasenia-statistika",
-    label: "Štatistika hlásení",
-    desc: "Koľko hlásení ľudia posielajú, akého typu, z ktorých okresov a kedy",
-    icon: MessageSquareWarningIcon,
-  },
-  {
-    to: "/admin/upozornenia-statistika",
-    label: "Prehľad upozornení",
-    desc: "Odberatelia upozornení, ich nastavenia a kam upozornenia odišli",
-    icon: BellRingIcon,
-  },
-  {
-    to: "/admin/stanice",
-    label: "Stav staníc",
-    desc: "Čerstvosť a úplnosť meraní staníc v SK, CZ, AT, PL a HU",
-    icon: ActivityIcon,
-  },
-  {
-    to: "/admin/radar-tuning",
-    label: "Doladenie radaru",
-    desc: "Live nastavenie prahov zobrazenia zrážok",
-    icon: RadarIcon,
-  },
-  {
-    to: "/admin/facebook",
-    label: "Facebook",
-    desc: "Zapnutie/vypnutie automatického uverejňovania a ručné zverejnenie",
-    icon: Share2Icon,
-  },
-  {
-    to: "/admin/vietor",
-    label: "Denné nárazy vetra",
-    desc: "Mapa s maximálnymi nárazmi staníc za zvolený deň na stiahnutie",
-    icon: WindIcon,
-  },
-  {
-    to: "/admin/aerologia",
-    label: "Aerologické merania",
-    desc: "Skew-T diagramy rádiosondáží (Viedeň, Prostějov, Budapešť a ďalšie)",
-    icon: LineChartIcon,
-  },
-  {
-    to: "/admin/modelove-zrazky",
-    label: "Modelové úhrny zrážok",
-    desc: "Predpokladaný úhrn za 24 a 48 h podľa jednotlivých modelov",
-    icon: CloudSunIcon,
+    title: "Systém",
+    desc: "Stav zdrojov dát a chyby webu",
+    sections: [
+      { to: "/admin/stanice", label: "Stav staníc", desc: "Čerstvosť a úplnosť meraní staníc v SK, CZ, AT, PL a HU", icon: ActivityIcon },
+      { to: "/admin/chyby", label: "Nahlásené chyby", desc: "Chyby webu, ktoré poslali návštevníci", icon: BugIcon },
+    ],
   },
 ] as const;
 
@@ -153,19 +93,25 @@ function AdminHome() {
     <div className="mx-auto w-full max-w-5xl px-4 py-10 sm:px-6">
       <h1 className="text-2xl font-bold tracking-tight">Administrácia</h1>
       <p className="mt-1 text-sm text-muted-foreground">Vyber sekciu, ktorú chceš spravovať.</p>
-      <div className="mt-6 grid gap-4 sm:grid-cols-2">
-        {SECTIONS.map((s) => (
-          <Link
-            key={s.to}
-            to={s.to}
-            className="group rounded-xl border border-border/60 bg-card/50 p-5 transition-colors hover:border-primary/60 hover:bg-accent/30"
-          >
-            <s.icon className="h-6 w-6 text-primary" />
-            <div className="mt-3 text-base font-semibold">{s.label}</div>
-            <div className="mt-1 text-sm text-muted-foreground">{s.desc}</div>
-          </Link>
-        ))}
-      </div>
+      {GROUPS.map((g) => (
+        <section key={g.title} className="mt-8">
+          <h2 className="text-sm font-semibold uppercase tracking-wider text-foreground">{g.title}</h2>
+          <p className="mt-0.5 text-xs text-muted-foreground">{g.desc}</p>
+          <div className="mt-3 grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
+            {g.sections.map((s) => (
+              <Link
+                key={s.to}
+                to={s.to}
+                className="group rounded-xl border border-border/60 bg-card/50 p-4 transition-colors hover:border-primary/60 hover:bg-accent/30"
+              >
+                <s.icon className="h-5 w-5 text-primary" />
+                <div className="mt-2 text-sm font-semibold">{s.label}</div>
+                <div className="mt-1 text-xs text-muted-foreground">{s.desc}</div>
+              </Link>
+            ))}
+          </div>
+        </section>
+      ))}
     </div>
   );
 }

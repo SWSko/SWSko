@@ -11,6 +11,14 @@ export type ChangelogEntry = {
 /** Novinky zobrazované v paneli aktualizácie (najnovšie hore). */
 export const CHANGELOG: ChangelogEntry[] = [
   {
+    version: "2026.12.08-16",
+    date: "8. 12. 2026",
+    items: [
+      "Profil je prehľadnejší – rozdelený na záložky Moje miesta, Upozornenia a Účet.",
+      "V profile si teraz zmeníš heslo aj e-mail a ak chceš, môžeš svoj účet natrvalo zmazať.",
+    ],
+  },
+  {
     version: "2026.12.08-15",
     date: "8. 12. 2026",
     items: [
