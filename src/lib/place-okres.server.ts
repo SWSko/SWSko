@@ -1,6 +1,6 @@
 import type { CountryCode } from "@/lib/countries";
 import { COUNTRIES } from "@/lib/countries";
-import { cached } from "@/lib/server-cache";
+import { edgeCached } from "@/lib/server-cache";
 import { canonicalOkres, okresAtPoint } from "@/lib/place-okres";
 
 const GEO_LANG: Record<Exclude<CountryCode, "SK">, string> = { CZ: "cs", AT: "de", PL: "pl", HU: "hu" };
@@ -22,7 +22,7 @@ export async function resolvePlaceOkres(
   if (country === "SK" || !name) return okres ?? null;
   const c = country as Exclude<CountryCode, "SK">;
   try {
-    return await cached(`place-okres:${c}:${name}:${okres ?? ""}`, 7 * DAY, async () => {
+    return await edgeCached(`place-okres:${c}:${name}:${okres ?? ""}`, 7 * DAY, async () => {
       const url = `https://geocoding-api.open-meteo.com/v1/search?name=${encodeURIComponent(name)}&count=10&language=${GEO_LANG[c]}&countryCode=${c}`;
       const res = await fetch(url);
       if (!res.ok) throw new Error(`geocoding ${res.status}`);

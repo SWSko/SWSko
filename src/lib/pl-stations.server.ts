@@ -1,5 +1,5 @@
 import { setResponseHeader } from "@tanstack/react-start/server";
-import { cached } from "@/lib/server-cache";
+import { edgeCached } from "@/lib/server-cache";
 import { fetchImgwReadings } from "@/lib/imgw-current.server";
 import { IMGW_STATIONS, PL_TEMP_MAX_ELEV } from "@/lib/pl-stations";
 import type { StationReading } from "@/lib/station-types";
@@ -48,5 +48,9 @@ function build(readings: StationReading[]): PlStationsPayload {
 /** Aktuálne merania poľských staníc s cache na hodinu. */
 export async function loadPlStations(): Promise<PlStationsPayload> {
   setResponseHeader("Cache-Control", "public, max-age=1800, s-maxage=3600");
-  return cached("pl-stations", PL_REFRESH_MS, async () => build(await fetchImgwReadings()));
+  return edgeCached("pl-stations", PL_REFRESH_MS, async () => build(await fetchImgwReadings()), {
+    // Výpadok zdroja (žiadne stanice) sa medzi inštanciami nezdieľa.
+    shouldStore: (payload) => payload.stations.length > 0,
+    onSource: (source) => setResponseHeader("X-SWS-Cache", source),
+  });
 }

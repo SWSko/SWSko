@@ -1,4 +1,4 @@
-import { cached } from "@/lib/server-cache";
+import { edgeCached } from "@/lib/server-cache";
 import { findDistrict } from "@/lib/district-lookup";
 import { fetchNowcast } from "@/lib/nowcast.data";
 import type { CountryCode } from "@/lib/countries";
@@ -40,8 +40,8 @@ export async function runNowcastPoll(): Promise<Record<string, unknown>> {
     const center = findDistrict(country, okres);
     if (!center) continue;
     try {
-      const nowcast = await cached(
-        `nowcast:${country}:${center.name}:${slotKey()}`,
+      const nowcast = await edgeCached(
+        `nowcast-poll:${country}:${center.name}:${slotKey()}`,
         15 * 60_000,
         () => fetchNowcast(center),
       );

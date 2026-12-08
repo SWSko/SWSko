@@ -1,6 +1,6 @@
 import { createServerFn } from "@tanstack/react-start";
 import { setResponseHeader } from "@tanstack/react-start/server";
-import { cached } from "@/lib/server-cache";
+import { edgeCached } from "@/lib/server-cache";
 import { createServerSupabaseClient } from "@/lib/supabase-helpers";
 import { isExcludedFromTemp } from "@/lib/shmu-stations";
 import { DISTRICT_CENTERS } from "@/lib/district-centers";
@@ -32,7 +32,7 @@ export const getDayRecords = createServerFn({ method: "GET" }).handler(
   async (): Promise<DayRecords> => {
     setResponseHeader("Cache-Control", "public, max-age=120, s-maxage=300");
     const day = skToday();
-    return cached(`day-records:${day}`, 5 * 60_000, async () => {
+    return edgeCached(`day-records:${day}`, 5 * 60_000, async () => {
       const supabase = createServerSupabaseClient();
       // Letný čas: odsadenie zisťujeme pre konkrétny deň, nie natvrdo.
       const summer = new Intl.DateTimeFormat("en-US", {

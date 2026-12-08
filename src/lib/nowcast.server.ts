@@ -1,5 +1,5 @@
 import { setResponseHeader } from "@tanstack/react-start/server";
-import { cached } from "@/lib/server-cache";
+import { edgeCached } from "@/lib/server-cache";
 import { findDistrict } from "@/lib/district-lookup";
 import { fetchNowcast, type Nowcast } from "@/lib/nowcast.data";
 import type { CountryCode } from "@/lib/countries";
@@ -14,7 +14,10 @@ export async function loadNowcast(okres: string, country: CountryCode = "SK"): P
   const center = findDistrict(country, okres);
   if (!center) throw new Error("Okres sa nenašiel.");
 
-  return cached(`nowcast:${country}:${center.name}:${slotKey()}`, 5 * 60_000, () =>
-    fetchNowcast(center),
+  return edgeCached(
+    `nowcast:${country}:${center.name}:${slotKey()}`,
+    5 * 60_000,
+    () => fetchNowcast(center),
+    { onSource: (source) => setResponseHeader("X-SWS-Cache", source) },
   );
 }

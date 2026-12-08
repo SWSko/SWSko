@@ -19,6 +19,11 @@ const subscriptionSchema = z.object({
 
 const idSchema = z.object({ id: z.string().uuid() });
 
+/** Upozornenie na hlásenie žije rovnako dlho ako hlásenie na mape. */
+const REPORT_TTL_MS = 45 * 60 * 1000;
+/** Zvonček uchováva upozornenia najviac 24 hodín. */
+const NOTIFICATION_TTL_MS = 24 * 60 * 60 * 1000;
+
 export const getPushPublicKey = createServerFn({ method: "GET" }).handler(async () => ({
   key: process.env["VAPID_PUBLIC_KEY"] ?? "",
 }));
@@ -26,11 +31,13 @@ export const getPushPublicKey = createServerFn({ method: "GET" }).handler(async 
 export const listNotifications = createServerFn({ method: "GET" }).handler(
   async (): Promise<NotificationItem[]> => {
     const { supabaseAdmin: supabase } = await import("@/integrations/supabase/client.server");
-    const { purgeExpired } = await import("@/lib/cleanup.server");
-    await purgeExpired();
+    const now = Date.now();
     const { data, error } = await supabase
       .from("notifications")
       .select("id, type, title, body, url, created_at")
+      // Čistenie beží v plánovači; čítanie preto samo vynechá to, čo už vypršalo.
+      .gte("created_at", new Date(now - NOTIFICATION_TTL_MS).toISOString())
+      .or(`type.neq.report,created_at.gte.${new Date(now - REPORT_TTL_MS).toISOString()}`)
       .order("created_at", { ascending: false })
       .limit(15);
     if (error) {

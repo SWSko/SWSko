@@ -40,3 +40,7 @@
 - Compute climate anomalies from one reanalysis source for both the recent period and the static 1991–2020 normals file, in a browser-safe module; station measurements are shown only as context, since station-versus-reanalysis bias would distort the anomaly.
 - Admin statistics read through service-role-only SQL aggregates or the admin client behind a role-checked server function and return counts only; shared admin statistics chrome lives in components/admin/StatsBits.
 - When the Czech source publishes no fresh measurements, serve a flagged model estimate for station locations to live views only; never store it in history, feed it to automatic reports or alerts, mix it into neighbour stations or put it in exported images.
+- Send push through sendPushToAll only: it delivers the first batch in the same invocation and queues the rest in push_queue, drained by the scheduled push-queue hook, because one invocation has a hard cap on outbound requests that database calls also consume.
+- Share upstream results across server instances with edgeCached (Cache API, URL keys); response cache headers alone never cache Worker output, and errors or empty results must not be shared.
+- Expiry cleanup of flash news and bell notifications runs in the scheduler via purge_expired_content(); read paths filter expired rows themselves and never delete.
+- Apply schema changes through drizzle/migrations; SQL files under supabase/migrations are not applied to the database.

@@ -8,10 +8,15 @@ export const Route = createFileRoute("/api/public/weather/synoptic")({
         if (domain !== "region" && domain !== "europe") return Response.json({ error: "Invalid domain" }, { status: 400 });
         try {
           const { loadSharedSynopticData } = await import("@/lib/synoptic-cache.server");
-          const { cached } = await import("@/lib/server-cache");
-          const data = await cached(`shared-synoptic-${domain}`, 60_000, () => loadSharedSynopticData(domain));
+          const { edgeCached } = await import("@/lib/server-cache");
+          let source = "fresh";
+          const data = await edgeCached(`shared-synoptic-${domain}`, 60_000, () => loadSharedSynopticData(domain), {
+            onSource: (s) => {
+              source = s;
+            },
+          });
           return Response.json(data, {
-            headers: { "cache-control": "public, max-age=900, stale-while-revalidate=1800" },
+            headers: { "cache-control": "public, max-age=900, stale-while-revalidate=1800", "x-sws-cache": source },
           });
         } catch (error) {
           return Response.json(

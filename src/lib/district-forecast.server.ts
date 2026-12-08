@@ -1,5 +1,5 @@
 import { setResponseHeader } from "@tanstack/react-start/server";
-import { cached } from "@/lib/server-cache";
+import { edgeCached } from "@/lib/server-cache";
 import { findDistrict } from "@/lib/district-lookup";
 import { fetchDistrictForecast } from "@/lib/district-forecast.data";
 import type { DistrictForecast } from "@/lib/district-forecast.types";
@@ -26,7 +26,10 @@ export async function loadDistrictForecast(
   const center = findDistrict(country, okres);
   if (!center) throw new Error("Okres sa nenašiel.");
 
-  return cached(`district-forecast:${country}:${center.name}:${slotKey()}`, 8 * 60 * 60_000, () =>
-    fetchDistrictForecast(center),
+  return edgeCached(
+    `district-forecast:${country}:${center.name}:${slotKey()}`,
+    8 * 60 * 60_000,
+    () => fetchDistrictForecast(center),
+    { onSource: (source) => setResponseHeader("X-SWS-Cache", source) },
   );
 }

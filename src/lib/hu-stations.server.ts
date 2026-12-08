@@ -1,5 +1,5 @@
 import { setResponseHeader } from "@tanstack/react-start/server";
-import { cached } from "@/lib/server-cache";
+import { edgeCached } from "@/lib/server-cache";
 import { fetchOmszReadings } from "@/lib/omsz-current.server";
 import { OMSZ_STATIONS, HU_TEMP_MAX_ELEV } from "@/lib/hu-stations";
 import type { StationReading } from "@/lib/station-types";
@@ -56,5 +56,9 @@ function build(readings: StationReading[]): HuStationsPayload {
 /** Aktuálne merania maďarských staníc s cache na 30 minút. */
 export async function loadHuStations(): Promise<HuStationsPayload> {
   setResponseHeader("Cache-Control", "public, max-age=900, s-maxage=1800");
-  return cached("hu-stations", HU_REFRESH_MS, async () => build(await fetchOmszReadings()));
+  return edgeCached("hu-stations", HU_REFRESH_MS, async () => build(await fetchOmszReadings()), {
+    // Výpadok zdroja (žiadne stanice) sa medzi inštanciami nezdieľa.
+    shouldStore: (payload) => payload.stations.length > 0,
+    onSource: (source) => setResponseHeader("X-SWS-Cache", source),
+  });
 }

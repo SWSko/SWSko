@@ -8,7 +8,32 @@ vi.mock("@block65/webcrypto-web-push", () => ({
   })),
 }));
 
-import { sendPushToAll } from "./notifications.server";
+const queueDb = vi.hoisted(() => ({
+  inserted: [] as { subscription_id: string }[],
+  claimed: [] as Record<string, unknown>[],
+  deletes: [] as { table: string; ids: unknown[] }[],
+}));
+
+vi.mock("@/integrations/supabase/client.server", () => ({
+  supabaseAdmin: {
+    from: (table: string) => ({
+      insert: async (rows: { subscription_id: string }[]) => {
+        queueDb.inserted.push(...rows);
+        return { error: null };
+      },
+      delete: () => ({
+        in: async (_column: string, ids: unknown[]) => {
+          queueDb.deletes.push({ table, ids });
+          return { error: null };
+        },
+      }),
+    }),
+    rpc: async () => ({ data: queueDb.claimed, error: null }),
+  },
+}));
+
+import { PUSH_BATCH, sendPushToAll } from "./notifications.server";
+import { drainPushQueue } from "./push-queue.server";
 
 const sub = (id: string) => ({ id, endpoint: `https://push.example/${id}`, p256dh: "k", auth: "a" });
 
@@ -16,6 +41,9 @@ describe("doručenie push správ", () => {
   afterEach(() => {
     vi.unstubAllGlobals();
     vi.unstubAllEnvs();
+    queueDb.inserted.length = 0;
+    queueDb.claimed.length = 0;
+    queueDb.deletes.length = 0;
   });
 
   it("počasie ide s vysokou prioritou a krátkou platnosťou, redakčný obsah normálne", async () => {
@@ -42,6 +70,58 @@ describe("doručenie push správ", () => {
     vi.stubEnv("VAPID_PRIVATE_KEY", "priv");
     vi.stubGlobal("fetch", vi.fn(async (url: string) => new Response(null, { status: url.endsWith("dead") ? 410 : 201 })));
     const r = await sendPushToAll([sub("ok"), sub("dead")], { title: "t", body: "", url: "/" });
-    expect(r).toEqual({ sent: 1, removed: ["dead"] });
+    expect(r).toEqual({ sent: 1, removed: ["dead"], queued: 0 });
+  });
+
+  it("prvých 40 odberov dostane push hneď, zvyšok ide do fronty", async () => {
+    vi.stubEnv("VAPID_PUBLIC_KEY", "pub");
+    vi.stubEnv("VAPID_PRIVATE_KEY", "priv");
+    const fetched: string[] = [];
+    vi.stubGlobal(
+      "fetch",
+      vi.fn(async (url: string) => {
+        fetched.push(url);
+        return new Response(null, { status: 201 });
+      }),
+    );
+    expect(PUSH_BATCH).toBe(40);
+    const subs = Array.from({ length: 45 }, (_, i) => sub(`s${i}`));
+    const r = await sendPushToAll(subs, { title: "Búrka", body: "", url: "/blesky" });
+    expect(r).toEqual({ sent: 40, removed: [], queued: 5 });
+    expect(fetched).toHaveLength(40);
+    expect(queueDb.inserted.map((row) => row.subscription_id)).toEqual(["s40", "s41", "s42", "s43", "s44"]);
+    expect(queueDb.inserted[0]).toMatchObject({ urgency: "high", ttl: 1800 });
+  });
+
+  it("z fronty: doručené zmaže, neplatný odber (410) zmaže aj z odberov, dočasnú chybu nechá na ďalší pokus", async () => {
+    vi.stubEnv("VAPID_PUBLIC_KEY", "pub");
+    vi.stubEnv("VAPID_PRIVATE_KEY", "priv");
+    const headers: Headers[] = [];
+    vi.stubGlobal(
+      "fetch",
+      vi.fn(async (url: string, init: RequestInit) => {
+        headers.push(new Headers(init.headers));
+        return new Response(null, { status: url.endsWith("dead") ? 410 : url.endsWith("busy") ? 503 : 201 });
+      }),
+    );
+    const content = { title: "Článok", body: "", url: "/" };
+    queueDb.claimed.push(
+      ...["ok", "dead", "busy"].map((id, i) => ({
+        ...sub(id),
+        id: i + 1,
+        subscription_id: id,
+        content,
+        urgency: "normal",
+        ttl: 86400,
+      })),
+    );
+    const r = await drainPushQueue();
+    expect(r).toEqual({ claimed: 3, sent: 1, removed: 1, retry: 1 });
+    expect(headers[0]!.get("Urgency")).toBe("normal");
+    expect(headers[0]!.get("TTL")).toBe("86400");
+    expect(queueDb.deletes).toEqual([
+      { table: "push_queue", ids: [1, 2] },
+      { table: "push_subscriptions", ids: ["dead"] },
+    ]);
   });
 });

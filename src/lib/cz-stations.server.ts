@@ -1,5 +1,5 @@
 import { setResponseHeader } from "@tanstack/react-start/server";
-import { cached } from "@/lib/server-cache";
+import { edgeCached } from "@/lib/server-cache";
 import { fetchChmiModelEstimate, fetchChmiReadings } from "@/lib/chmi-current.server";
 import { CHMI_STATIONS, CZ_TEMP_MAX_ELEV } from "@/lib/chmi-stations";
 import type { StationReading } from "@/lib/station-types";
@@ -60,11 +60,20 @@ function build(readings: StationReading[], estimated = false): CzStationsPayload
 /** Aktuálne merania českých staníc s cache na 30 minút. */
 export async function loadCzStations(): Promise<CzStationsPayload> {
   setResponseHeader("Cache-Control", "public, max-age=900, s-maxage=1800");
-  return cached("cz-stations", CZ_REFRESH_MS, async () => {
-    const measured = await fetchChmiReadings();
-    if (measured.length >= MIN_MEASURED) return build(measured);
-    // Výpadok zdroja: radšej označený modelový odhad než prázdna stránka.
-    const estimate = await fetchChmiModelEstimate().catch(() => []);
-    return estimate.length ? build(estimate, true) : build(measured);
-  });
+  return edgeCached(
+    "cz-stations",
+    CZ_REFRESH_MS,
+    async () => {
+      const measured = await fetchChmiReadings();
+      if (measured.length >= MIN_MEASURED) return build(measured);
+      // Výpadok zdroja: radšej označený modelový odhad než prázdna stránka.
+      const estimate = await fetchChmiModelEstimate().catch(() => []);
+      return estimate.length ? build(estimate, true) : build(measured);
+    },
+    {
+    // Výpadok zdroja (žiadne stanice) sa medzi inštanciami nezdieľa.
+    shouldStore: (payload) => payload.stations.length > 0,
+    onSource: (source) => setResponseHeader("X-SWS-Cache", source),
+  },
+  );
 }

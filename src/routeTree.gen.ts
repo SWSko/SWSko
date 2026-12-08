@@ -138,6 +138,7 @@ import { Route as ApiPublicHooksPrecipPollAtRouteImport } from './routes/api/pub
 import { Route as ApiPublicHooksPrecipPollCzRouteImport } from './routes/api/public/hooks/precip-poll-cz'
 import { Route as ApiPublicHooksPrecipPollHuRouteImport } from './routes/api/public/hooks/precip-poll-hu'
 import { Route as ApiPublicHooksPrecipPollPlRouteImport } from './routes/api/public/hooks/precip-poll-pl'
+import { Route as ApiPublicHooksPushQueueRouteImport } from './routes/api/public/hooks/push-queue'
 import { Route as ApiPublicHooksRenderImageRouteImport } from './routes/api/public/hooks/render-image'
 import { Route as ApiPublicHooksStationExtremesBackfillRouteImport } from './routes/api/public/hooks/station-extremes-backfill'
 import { Route as ApiPublicHooksStationHistoryPollRouteImport } from './routes/api/public/hooks/station-history-poll'
@@ -840,6 +841,11 @@ const ApiPublicHooksPrecipPollPlRoute =
     path: '/api/public/hooks/precip-poll-pl',
     getParentRoute: () => rootRouteImport,
   } as any)
+const ApiPublicHooksPushQueueRoute = ApiPublicHooksPushQueueRouteImport.update({
+  id: '/api/public/hooks/push-queue',
+  path: '/api/public/hooks/push-queue',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const ApiPublicHooksRenderImageRoute =
   ApiPublicHooksRenderImageRouteImport.update({
     id: '/api/public/hooks/render-image',
@@ -1102,6 +1108,7 @@ export interface FileRoutesByFullPath {
   '/api/public/hooks/precip-poll-cz': typeof ApiPublicHooksPrecipPollCzRoute
   '/api/public/hooks/precip-poll-hu': typeof ApiPublicHooksPrecipPollHuRoute
   '/api/public/hooks/precip-poll-pl': typeof ApiPublicHooksPrecipPollPlRoute
+  '/api/public/hooks/push-queue': typeof ApiPublicHooksPushQueueRoute
   '/api/public/hooks/render-image': typeof ApiPublicHooksRenderImageRoute
   '/api/public/hooks/station-extremes-backfill': typeof ApiPublicHooksStationExtremesBackfillRoute
   '/api/public/hooks/station-history-poll': typeof ApiPublicHooksStationHistoryPollRoute
@@ -1250,6 +1257,7 @@ export interface FileRoutesByTo {
   '/api/public/hooks/precip-poll-cz': typeof ApiPublicHooksPrecipPollCzRoute
   '/api/public/hooks/precip-poll-hu': typeof ApiPublicHooksPrecipPollHuRoute
   '/api/public/hooks/precip-poll-pl': typeof ApiPublicHooksPrecipPollPlRoute
+  '/api/public/hooks/push-queue': typeof ApiPublicHooksPushQueueRoute
   '/api/public/hooks/render-image': typeof ApiPublicHooksRenderImageRoute
   '/api/public/hooks/station-extremes-backfill': typeof ApiPublicHooksStationExtremesBackfillRoute
   '/api/public/hooks/station-history-poll': typeof ApiPublicHooksStationHistoryPollRoute
@@ -1406,6 +1414,7 @@ export interface FileRoutesById {
   '/api/public/hooks/precip-poll-cz': typeof ApiPublicHooksPrecipPollCzRoute
   '/api/public/hooks/precip-poll-hu': typeof ApiPublicHooksPrecipPollHuRoute
   '/api/public/hooks/precip-poll-pl': typeof ApiPublicHooksPrecipPollPlRoute
+  '/api/public/hooks/push-queue': typeof ApiPublicHooksPushQueueRoute
   '/api/public/hooks/render-image': typeof ApiPublicHooksRenderImageRoute
   '/api/public/hooks/station-extremes-backfill': typeof ApiPublicHooksStationExtremesBackfillRoute
   '/api/public/hooks/station-history-poll': typeof ApiPublicHooksStationHistoryPollRoute
@@ -1562,6 +1571,7 @@ export interface FileRouteTypes {
     | '/api/public/hooks/precip-poll-cz'
     | '/api/public/hooks/precip-poll-hu'
     | '/api/public/hooks/precip-poll-pl'
+    | '/api/public/hooks/push-queue'
     | '/api/public/hooks/render-image'
     | '/api/public/hooks/station-extremes-backfill'
     | '/api/public/hooks/station-history-poll'
@@ -1710,6 +1720,7 @@ export interface FileRouteTypes {
     | '/api/public/hooks/precip-poll-cz'
     | '/api/public/hooks/precip-poll-hu'
     | '/api/public/hooks/precip-poll-pl'
+    | '/api/public/hooks/push-queue'
     | '/api/public/hooks/render-image'
     | '/api/public/hooks/station-extremes-backfill'
     | '/api/public/hooks/station-history-poll'
@@ -1865,6 +1876,7 @@ export interface FileRouteTypes {
     | '/api/public/hooks/precip-poll-cz'
     | '/api/public/hooks/precip-poll-hu'
     | '/api/public/hooks/precip-poll-pl'
+    | '/api/public/hooks/push-queue'
     | '/api/public/hooks/render-image'
     | '/api/public/hooks/station-extremes-backfill'
     | '/api/public/hooks/station-history-poll'
@@ -1984,6 +1996,7 @@ export interface RootRouteChildren {
   ApiPublicHooksPrecipPollCzRoute: typeof ApiPublicHooksPrecipPollCzRoute
   ApiPublicHooksPrecipPollHuRoute: typeof ApiPublicHooksPrecipPollHuRoute
   ApiPublicHooksPrecipPollPlRoute: typeof ApiPublicHooksPrecipPollPlRoute
+  ApiPublicHooksPushQueueRoute: typeof ApiPublicHooksPushQueueRoute
   ApiPublicHooksRenderImageRoute: typeof ApiPublicHooksRenderImageRoute
   ApiPublicHooksStationExtremesBackfillRoute: typeof ApiPublicHooksStationExtremesBackfillRoute
   ApiPublicHooksStationHistoryPollRoute: typeof ApiPublicHooksStationHistoryPollRoute
@@ -2915,6 +2928,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof ApiPublicHooksPrecipPollPlRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/api/public/hooks/push-queue': {
+      id: '/api/public/hooks/push-queue'
+      path: '/api/public/hooks/push-queue'
+      fullPath: '/api/public/hooks/push-queue'
+      preLoaderRoute: typeof ApiPublicHooksPushQueueRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/api/public/hooks/render-image': {
       id: '/api/public/hooks/render-image'
       path: '/api/public/hooks/render-image'
@@ -3328,6 +3348,7 @@ const rootRouteChildren: RootRouteChildren = {
   ApiPublicHooksPrecipPollCzRoute: ApiPublicHooksPrecipPollCzRoute,
   ApiPublicHooksPrecipPollHuRoute: ApiPublicHooksPrecipPollHuRoute,
   ApiPublicHooksPrecipPollPlRoute: ApiPublicHooksPrecipPollPlRoute,
+  ApiPublicHooksPushQueueRoute: ApiPublicHooksPushQueueRoute,
   ApiPublicHooksRenderImageRoute: ApiPublicHooksRenderImageRoute,
   ApiPublicHooksStationExtremesBackfillRoute:
     ApiPublicHooksStationExtremesBackfillRoute,

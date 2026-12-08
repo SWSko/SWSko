@@ -1,5 +1,5 @@
 import { setResponseHeader } from "@tanstack/react-start/server";
-import { cached } from "@/lib/server-cache";
+import { edgeCached } from "@/lib/server-cache";
 import { findDistrict } from "@/lib/district-lookup";
 import { fetchHourlyForecast } from "@/lib/hourly-forecast.data";
 import type { HourlyForecast } from "@/lib/hourly-forecast.types";
@@ -18,7 +18,10 @@ export async function loadHourlyForecast(
   const center = findDistrict(country, okres);
   if (!center) throw new Error("Okres sa nenašiel.");
 
-  return cached(`hourly-forecast:${country}:${center.name}:${slotKey()}`, 15 * 60_000, () =>
-    fetchHourlyForecast(center),
+  return edgeCached(
+    `hourly-forecast:${country}:${center.name}:${slotKey()}`,
+    15 * 60_000,
+    () => fetchHourlyForecast(center),
+    { onSource: (source) => setResponseHeader("X-SWS-Cache", source) },
   );
 }

@@ -2,7 +2,7 @@ import { createServerFn } from "@tanstack/react-start";
 import { z } from "zod";
 import { setResponseHeader } from "@tanstack/react-start/server";
 import { isCountryCode, type CountryCode } from "@/lib/countries";
-import { cached } from "@/lib/server-cache";
+import { edgeCached } from "@/lib/server-cache";
 import { createServerSupabaseClient } from "@/lib/supabase-helpers";
 import { districtList } from "@/lib/district-lookup";
 
@@ -236,7 +236,11 @@ export const getLiveStrip = createServerFn({ method: "GET" })
     setResponseHeader("Cache-Control", "public, max-age=60");
     const country: CountryCode = isCountryCode(data.country) ? data.country : "SK";
     try {
-      return await cached(`live-strip-${country}`, 60_000, () => build(country));
+      return await edgeCached(`live-strip-${country}`, 60_000, () => build(country), {
+        // Prázdny pás môže znamenať aj výpadok zdroja – medzi inštanciami sa nezdieľa.
+        shouldStore: (strip) => strip.items.length > 0,
+        onSource: (source) => setResponseHeader("X-SWS-Cache", source),
+      });
     } catch (err) {
       console.error("getLiveStrip", err);
       return { country, items: [] };

@@ -485,6 +485,7 @@ export type Database = {
         Row: {
           author_id: string | null
           author_name: string | null
+          country: string
           created_at: string
           expires_at: string | null
           id: string
@@ -500,6 +501,7 @@ export type Database = {
         Insert: {
           author_id?: string | null
           author_name?: string | null
+          country?: string
           created_at?: string
           expires_at?: string | null
           id?: string
@@ -514,6 +516,7 @@ export type Database = {
         Update: {
           author_id?: string | null
           author_name?: string | null
+          country?: string
           created_at?: string
           expires_at?: string | null
           id?: string
@@ -894,6 +897,43 @@ export type Database = {
         Update: {
           key?: string
           sent_at?: string
+        }
+        Relationships: []
+      }
+      push_queue: {
+        Row: {
+          attempts: number
+          claimed_at: string | null
+          content: NonNullable<Json>
+          created_at: string
+          expires_at: string
+          id: number
+          subscription_id: string
+          ttl: number
+          urgency: string
+        }
+        ComputedFields: never
+        Insert: {
+          attempts?: number
+          claimed_at?: string | null
+          content: NonNullable<Json>
+          created_at?: string
+          expires_at: string
+          id?: never
+          subscription_id: string
+          ttl?: number
+          urgency?: string
+        }
+        Update: {
+          attempts?: number
+          claimed_at?: string | null
+          content?: NonNullable<Json>
+          created_at?: string
+          expires_at?: string
+          id?: never
+          subscription_id?: string
+          ttl?: number
+          urgency?: string
         }
         Relationships: []
       }
@@ -1296,6 +1336,19 @@ export type Database = {
           temp24: number
         }[]
       }
+      claim_push_queue: {
+        Args: { _limit?: number }
+        Returns: {
+          auth: string
+          content: Json
+          endpoint: string
+          id: number
+          p256dh: string
+          subscription_id: string
+          ttl: number
+          urgency: string
+        }[]
+      }
       claim_push_slot: {
         Args: { _key: string; _minutes: number }
         Returns: boolean
@@ -1336,6 +1389,11 @@ export type Database = {
           is_mine: boolean
         }[]
       }
+      purge_expired_content: {
+        Args: Record<PropertyKey, never>
+        Returns: undefined
+      }
+      push_queue_tick: { Args: Record<PropertyKey, never>; Returns: undefined }
       track_daily_visit: { Args: { _visitor: string }; Returns: undefined }
     }
     Enums: {

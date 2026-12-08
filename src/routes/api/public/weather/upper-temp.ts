@@ -13,9 +13,16 @@ export const Route = createFileRoute("/api/public/weather/upper-temp")({
         }
         try {
           const { fetchUpperTemp } = await import("@/lib/upper-temp.server");
-          const { cached } = await import("@/lib/server-cache");
-          const data = await cached(`upper-temp-${model}-${level}`, 5 * 60_000, () => fetchUpperTemp(model, level));
-          return Response.json(data, { headers: { "cache-control": "public, max-age=600, stale-while-revalidate=1800" } });
+          const { edgeCached } = await import("@/lib/server-cache");
+          let source = "fresh";
+          const data = await edgeCached(`upper-temp-${model}-${level}`, 5 * 60_000, () => fetchUpperTemp(model, level), {
+            onSource: (s) => {
+              source = s;
+            },
+          });
+          return Response.json(data, {
+            headers: { "cache-control": "public, max-age=600, stale-while-revalidate=1800", "x-sws-cache": source },
+          });
         } catch (error) {
           const { GridPendingError } = await import("@/lib/upper-temp.server");
           const pending = error instanceof GridPendingError;

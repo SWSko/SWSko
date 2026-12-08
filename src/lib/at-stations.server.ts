@@ -1,5 +1,5 @@
 import { setResponseHeader } from "@tanstack/react-start/server";
-import { cached } from "@/lib/server-cache";
+import { edgeCached } from "@/lib/server-cache";
 import { fetchTawesReadings } from "@/lib/tawes-current.server";
 import { TAWES_BY_ID, AT_TEMP_MAX_ELEV } from "@/lib/tawes-stations";
 import type { StationReading } from "@/lib/station-types";
@@ -46,5 +46,9 @@ function build(readings: StationReading[]): AtStationsPayload {
 /** Aktuálne merania rakúskych staníc s cache na 30 minút. */
 export async function loadAtStations(): Promise<AtStationsPayload> {
   setResponseHeader("Cache-Control", "public, max-age=900, s-maxage=1800");
-  return cached("at-stations", AT_REFRESH_MS, async () => build(await fetchTawesReadings()));
+  return edgeCached("at-stations", AT_REFRESH_MS, async () => build(await fetchTawesReadings()), {
+    // Výpadok zdroja (žiadne stanice) sa medzi inštanciami nezdieľa.
+    shouldStore: (payload) => payload.stations.length > 0,
+    onSource: (source) => setResponseHeader("X-SWS-Cache", source),
+  });
 }

@@ -36,8 +36,6 @@ const countryInput = z.object({
 export const listActiveFlashNews = createServerFn({ method: "GET" })
   .inputValidator((input: unknown) => countryInput.parse(input ?? {}))
   .handler(async ({ data: input }) => {
-    const { purgeExpired } = await import("@/lib/cleanup.server");
-    await purgeExpired();
     const supabase = createServerSupabaseClient();
     const { data, error } = await supabase
       .from("flash_news")
@@ -57,8 +55,6 @@ export const listActiveFlashNews = createServerFn({ method: "GET" })
 export const listAllFlashNews = createServerFn({ method: "GET" })
   .middleware([requireSupabaseAuth])
   .handler(async ({ context }) => {
-    const { purgeExpired } = await import("@/lib/cleanup.server");
-    await purgeExpired();
     const { data, error } = await context.supabase
       .from("flash_news")
       .select(SELECT)
