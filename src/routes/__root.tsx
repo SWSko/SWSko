@@ -15,7 +15,7 @@ import { reportLovableError } from "../lib/lovable-error-reporting";
 import { ogImageMeta } from "@/lib/og-image";
 import { Toaster } from "sonner";
 import { supabase } from "@/integrations/supabase/client";
-import { UpdateChecker, WhatsNewDialog } from "@/components/UpdateChecker";
+import { UpdateChecker } from "@/components/UpdateChecker";
 import SiteHeader from "@/components/layout/SiteHeader";
 import SiteFooter from "@/components/layout/SiteFooter";
 import ReportFab from "@/components/layout/ReportFab";
@@ -222,7 +222,6 @@ function RootComponent() {
       </div>
       <Toaster richColors position="top-right" />
       <UpdateChecker />
-      <WhatsNewDialog />
       <PushPrompt />
       </LanguageProvider>
     </QueryClientProvider>

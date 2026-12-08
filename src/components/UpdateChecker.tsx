@@ -1,10 +1,9 @@
 import { useCallback, useEffect, useRef, useState } from "react";
 import { useT } from "@/i18n";
 import { RefreshCw, Sparkles, X } from "lucide-react";
-import { APP_VERSION, BUILD_ID, CHANGELOG, type ChangelogEntry } from "@/lib/changelog";
+import { APP_VERSION, BUILD_ID, type ChangelogEntry } from "@/lib/changelog";
 
 const POLL_MS = 5 * 60_000;
-const SEEN_KEY = "sws-seen-version";
 
 async function hardReload() {
   try {
@@ -73,10 +72,6 @@ export function UpdateChecker() {
 
   if (!latest || dismissed) return null;
 
-  // Novinky ukážeme len pri novej verzii – pri bežnom nasadení by boli staré.
-  const entry =
-    latest.version !== APP_VERSION ? (latest.changelog?.[0] ?? null) : null;
-
   return (
     <div className="fixed inset-x-0 bottom-16 z-[1200] p-3 sm:bottom-4 sm:left-auto sm:right-4 sm:w-[380px] sm:p-0">
       <div className="rounded-xl border border-primary/40 bg-card/95 p-4 shadow-glow backdrop-blur">
@@ -86,16 +81,6 @@ export function UpdateChecker() {
             <p className="text-sm font-semibold text-foreground">
               {t("component.updateChecker.available")}
             </p>
-            {entry && (
-              <ul className="mt-2 space-y-1 text-xs text-muted-foreground">
-                {entry.items.slice(0, 4).map((item) => (
-                  <li key={item} className="flex gap-2">
-                    <span className="mt-1.5 h-1 w-1 shrink-0 rounded-full bg-primary" />
-                    <span>{item}</span>
-                  </li>
-                ))}
-              </ul>
-            )}
             <div className="mt-3 flex flex-wrap gap-2">
               <button
                 type="button"
@@ -122,69 +107,6 @@ export function UpdateChecker() {
             type="button"
             aria-label={t("component.updateChecker.close")}
             onClick={() => setDismissed(true)}
-            className="text-muted-foreground transition-colors hover:text-foreground"
-          >
-            <X className="h-4 w-4" />
-          </button>
-        </div>
-      </div>
-    </div>
-  );
-}
-
-/** Tlačidlo v hlavičke – vynúti načítanie najnovšej verzie. */
-export function WhatsNewDialog() {
-  const t = useT();
-  const [open, setOpen] = useState(false);
-
-  useEffect(() => {
-    try {
-      const seen = window.localStorage.getItem(SEEN_KEY);
-      if (seen !== APP_VERSION) {
-        if (seen) setOpen(true);
-        window.localStorage.setItem(SEEN_KEY, APP_VERSION);
-      }
-    } catch {
-      /* localStorage nedostupné */
-    }
-  }, []);
-
-  if (!open) return null;
-  const entry = CHANGELOG[0];
-
-  return (
-    <div className="fixed inset-0 z-[3000] flex items-center justify-center bg-background/80 p-4 backdrop-blur">
-      <div className="w-full max-w-md rounded-2xl border border-primary/40 bg-card p-5 shadow-glow">
-        <div className="flex items-start gap-3">
-          <Sparkles className="mt-0.5 h-5 w-5 shrink-0 text-primary" />
-          <div className="min-w-0 flex-1">
-            <h2 className="text-base font-semibold text-foreground">{t("component.updateChecker.whatsNew")}</h2>
-            <p className="text-xs text-muted-foreground">
-              {t("component.updateChecker.version", { version: APP_VERSION })}
-              {entry ? ` · ${entry.date}` : ""}
-            </p>
-            {entry && (
-              <ul className="mt-3 space-y-1.5 text-sm text-muted-foreground">
-                {entry.items.map((item) => (
-                  <li key={item} className="flex gap-2">
-                    <span className="mt-2 h-1 w-1 shrink-0 rounded-full bg-primary" />
-                    <span>{item}</span>
-                  </li>
-                ))}
-              </ul>
-            )}
-            <button
-              type="button"
-              onClick={() => setOpen(false)}
-              className="mt-4 inline-flex items-center gap-2 rounded-lg bg-gradient-primary px-4 py-2 text-sm font-semibold text-primary-foreground"
-            >
-              {t("component.updateChecker.gotIt")}
-            </button>
-          </div>
-          <button
-            type="button"
-            aria-label={t("component.updateChecker.close")}
-            onClick={() => setOpen(false)}
             className="text-muted-foreground transition-colors hover:text-foreground"
           >
             <X className="h-4 w-4" />
