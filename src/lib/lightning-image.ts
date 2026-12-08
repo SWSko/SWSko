@@ -1,3 +1,4 @@
+import { finishMap } from "@/lib/export-view";
 import { drawHeatOverlay, getHeatMode } from "@/lib/heat";
 import type { FeatureCollection } from "geojson";
 import { drawAreaBaseMap } from "@/lib/area-map-image";
@@ -115,6 +116,7 @@ export async function renderLightningImage({
   }
 
   // súhrn
+  finishMap(ctx);
   let y = mapBox.y + mapBox.h + 18;
   drawChip(
     ctx,

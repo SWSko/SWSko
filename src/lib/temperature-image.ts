@@ -1,3 +1,4 @@
+import { finishMap } from "@/lib/export-view";
 import { drawHeatLegend, drawHeatOverlay, getExportOptions, getHeatMode } from "@/lib/heat";
 import type { FeatureCollection } from "geojson";
 import { drawAreaBaseMap } from "@/lib/area-map-image";
@@ -118,6 +119,7 @@ export async function renderTemperatureImage(
     ctx.textBaseline = "alphabetic";
   }
 
+  finishMap(ctx);
   const y = mapBox.y + mapBox.h + 40;
   const cardW = (W - 96 - 16) / 2;
   const cardH = 74;

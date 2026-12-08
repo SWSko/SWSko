@@ -1,3 +1,4 @@
+import { finishMap } from "@/lib/export-view";
 import { PALETTE, drawBaseMap, type ReportImageResult } from "@/lib/report-image";
 import { drawHeatOverlay, getHeatMode } from "@/lib/heat";
 import { snowColor } from "@/lib/snow";
@@ -103,6 +104,7 @@ export async function renderSnowStoryImage(
     ctx.textBaseline = "alphabetic";
   }
 
+  finishMap(ctx);
   let y = mapBox.y + mapBox.h + 18;
   const scaleH = drawSnowScale(ctx, M, y, W - M * 2, 2);
   y += scaleH + 26;

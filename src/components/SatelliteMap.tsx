@@ -11,6 +11,7 @@ import SatelliteImageExport from "@/components/SatelliteImageExport";
 import { COUNTRIES } from "@/lib/countries";
 import { FitArea, MapAreaToggle } from "@/components/MapArea";
 import { mapAspectClass, useMapArea } from "@/lib/map-area";
+import { useZoomView } from "@/lib/export-view";
 import type { CountryCode } from "@/lib/countries";
 import {
   SATELLITE_LAYERS,
@@ -33,6 +34,7 @@ type FrameState = { time: number; url: string; ok: boolean | null };
 export default function SatelliteMap({ country = "SK" }: { country?: CountryCode }) {
   const [savedArea, setArea] = useMapArea();
   const area = country === "SK" ? savedArea : "sk";
+  const zoomView = useZoomView();
   const baseRegion = SATELLITE_REGIONS[country];
   // výrez okolia: širšia snímka aj širší pohľad (aj pre stiahnutý obrázok)
   const region = useMemo(
@@ -191,7 +193,7 @@ export default function SatelliteMap({ country = "SK" }: { country?: CountryCode
           <SatelliteImageExport
             frame={active}
             bounds={region.bounds}
-            view={region.view}
+            view={zoomView ?? region.view}
             country={country}
             countryName={area === "region" ? "Slovensko a okolie" : COUNTRIES[country].name}
             layerLabel={layer.label}

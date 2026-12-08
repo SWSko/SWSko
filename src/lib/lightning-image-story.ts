@@ -1,3 +1,4 @@
+import { finishMap } from "@/lib/export-view";
 import { drawAreaBaseMap } from "@/lib/area-map-image";
 import { drawHeatOverlay, getHeatMode } from "@/lib/heat";
 import {
@@ -127,6 +128,7 @@ export async function renderLightningStoryImage({
     ctx.fill();
   }
 
+  finishMap(ctx);
   drawGlassPanel(ctx, M, listY, W - M * 2, listH, 16);
   drawSectionTitle(ctx, "Búrkové bunky", M + 24, listY + 24);
 

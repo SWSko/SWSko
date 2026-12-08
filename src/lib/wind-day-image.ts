@@ -1,3 +1,4 @@
+import { finishMap } from "@/lib/export-view";
 import type { FeatureCollection } from "geojson";
 import logoAsset from "@/assets/logo.png.asset.json";
 import {
@@ -138,6 +139,7 @@ export async function renderWindDayImage(
     ctx.textBaseline = "alphabetic";
   }
 
+  finishMap(ctx);
   drawBeaufortBar(ctx, 48, mapBox.y + mapBox.h + 14, W - 96);
 
   let y = mapBox.y + mapBox.h + 100;

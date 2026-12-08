@@ -1,3 +1,4 @@
+import { finishMap } from "@/lib/export-view";
 import type { FeatureCollection } from "geojson";
 import logoAsset from "@/assets/logo.png.asset.json";
 import {
@@ -152,6 +153,7 @@ export async function renderTempWindowImage(data: RenderTempWindowInput): Promis
   }
 
 
+  finishMap(ctx);
   const cardY = mapBox.y + mapBox.h + 32;
   const cardW = (W - 96 - 20) / 2;
   const cardH = 172;

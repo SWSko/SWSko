@@ -1,3 +1,4 @@
+import { finishMap } from "@/lib/export-view";
 import type { FeatureCollection } from "geojson";
 import logoAsset from "@/assets/logo.png.asset.json";
 import {
@@ -132,6 +133,7 @@ export async function renderSnowImage(
     ctx.textBaseline = "alphabetic";
   }
 
+  finishMap(ctx);
   const scaleH = drawSnowScale(ctx, 48, mapBox.y + mapBox.h + 16, W - 96);
 
   let y = mapBox.y + mapBox.h + 16 + scaleH + 18;

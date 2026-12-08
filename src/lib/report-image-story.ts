@@ -1,3 +1,4 @@
+import { finishMap } from "@/lib/export-view";
 import { drawHeatOverlay, getHeatMode } from "@/lib/heat";
 import type { CountryCode } from "@/lib/countries";
 import type { Report } from "@/lib/reports.functions";
@@ -176,6 +177,7 @@ export async function renderReportsStoryImage(
     ctx.stroke();
   }
 
+  finishMap(ctx);
   const listX = M;
   const listY = listYPos;
   const listW = W - M * 2;

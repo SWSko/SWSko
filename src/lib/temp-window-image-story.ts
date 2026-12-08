@@ -1,3 +1,4 @@
+import { finishMap } from "@/lib/export-view";
 import {
   PALETTE,
   drawBaseMap,
@@ -127,6 +128,7 @@ export async function renderTempWindowStoryImage(
     ctx.textBaseline = "alphabetic";
   }
 
+  finishMap(ctx);
   const cardW = (W - M * 2 - gap) / 2;
   if (coldest) {
     drawHeroCard(

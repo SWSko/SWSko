@@ -2,6 +2,7 @@ import { useEffect, useRef, useState } from "react";
 import { useMap } from "react-leaflet";
 import L from "leaflet";
 import { Maximize2, Minimize2 } from "lucide-react";
+import { setZoomView } from "@/lib/export-view";
 
 /**
  * Tlačidlo „Celá obrazovka" vnútri Leaflet mapy (patrí do MapContainer).
@@ -39,6 +40,27 @@ export default function MapFullscreen() {
       window.removeEventListener("keydown", onKey);
     };
   }, [full, map]);
+
+  // Priblížený výrez pre stiahnutie obrázka: mapa je priblížená, keď výrez
+  // nepokrýva celé územie ani na šírku, ani na výšku (územie = maxBounds bez okraja).
+  useEffect(() => {
+    const owner = {};
+    let base: L.LatLngBounds | null = null;
+    const update = () => {
+      const max = map.options.maxBounds ? L.latLngBounds(map.options.maxBounds as L.LatLngBoundsLiteral) : null;
+      const target = max ? max.pad(-0.07) : (base ??= map.getBounds());
+      const b = map.getBounds();
+      const zoomed =
+        b.getNorth() - b.getSouth() < 0.85 * (target.getNorth() - target.getSouth()) &&
+        b.getEast() - b.getWest() < 0.85 * (target.getEast() - target.getWest());
+      setZoomView(owner, zoomed ? { south: b.getSouth(), west: b.getWest(), north: b.getNorth(), east: b.getEast() } : null);
+    };
+    map.on("moveend", update);
+    return () => {
+      map.off("moveend", update);
+      setZoomView(owner, null);
+    };
+  }, [map]);
 
   useEffect(
     () => () => {

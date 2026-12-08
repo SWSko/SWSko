@@ -1,3 +1,4 @@
+import { finishMap } from "@/lib/export-view";
 import { PALETTE, drawBaseMap, type ReportImageResult } from "@/lib/report-image";
 import {
   FONT,
@@ -98,6 +99,7 @@ async function renderWindStory(
     ctx.textBaseline = "alphabetic";
   }
 
+  finishMap(ctx);
   let y = mapBox.y + mapBox.h + 20;
   drawBeaufortBar(ctx, M, y, W - M * 2, 2);
   y += 165;

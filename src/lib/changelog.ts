@@ -11,6 +11,13 @@ export type ChangelogEntry = {
 /** Novinky zobrazované v paneli aktualizácie (najnovšie hore). */
 export const CHANGELOG: ChangelogEntry[] = [
   {
+    version: "2026.12.08-5",
+    date: "8. 12. 2026",
+    items: [
+      "Stiahnutý obrázok mapy ukáže presne ten výrez, ktorý máš priblížený. Bez priblíženia ostáva celé územie ako doteraz.",
+    ],
+  },
+  {
     version: "2026.12.08-4",
     date: "8. 12. 2026",
     items: [

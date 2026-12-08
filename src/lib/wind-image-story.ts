@@ -1,3 +1,4 @@
+import { finishMap } from "@/lib/export-view";
 import { drawAreaBaseMap } from "@/lib/area-map-image";
 import type { MapArea } from "@/lib/map-area";
 import { drawHeatLegend, drawHeatOverlay, drawValueLabels, getExportOptions, getHeatMode } from "@/lib/heat";
@@ -102,6 +103,7 @@ export async function renderWindStoryImage(
     ctx.textBaseline = "alphabetic";
   }
 
+  finishMap(ctx);
   ctx.fillStyle = PALETTE.text;
   ctx.font = `700 22px ${FONT}`;
   ctx.textBaseline = "alphabetic";

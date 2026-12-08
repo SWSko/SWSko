@@ -1,3 +1,4 @@
+import { finishMap } from "@/lib/export-view";
 import { drawHeatLegend, drawHeatOverlay, drawValueLabels, getExportOptions, getHeatMode } from "@/lib/heat";
 import type { FeatureCollection } from "geojson";
 import logoAsset from "@/assets/logo.png.asset.json";
@@ -160,6 +161,7 @@ export async function renderCountryTemperatureImage(
     ctx.textBaseline = "alphabetic";
   }
 
+  finishMap(ctx);
   const y = mapBox.y + mapBox.h + 40;
   const cardW = (IMG_W - 96 - 16) / 2;
   const cardH = 74;
@@ -255,6 +257,7 @@ export async function renderCountryWindImage(
     ctx.stroke();
   }
 
+  finishMap(ctx);
   const y = mapBox.y + mapBox.h + 40;
   const cardW = (IMG_W - 96 - 16) / 2;
   const cardH = 74;
@@ -321,6 +324,7 @@ export async function renderCountryReportsImage(
     ctx.stroke();
   }
 
+  finishMap(ctx);
   const y = mapBox.y + mapBox.h + 40;
   const cardW = (IMG_W - 96 - 16) / 2;
   const cardH = 74;

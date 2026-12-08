@@ -1,3 +1,4 @@
+import { finishMap, getZoomView, openMapClip } from "@/lib/export-view";
 import type { FeatureCollection } from "geojson";
 import logoAsset from "@/assets/logo.png.asset.json";
 import {
@@ -248,7 +249,8 @@ export function drawRegionMap(
   borders: FeatureCollection | null,
   under: ((project: Projection) => void) | null = null,
 ): Projection {
-  const r = RADAR_REGION_BOUNDS;
+  const zoom = getZoomView();
+  const r = zoom ?? RADAR_REGION_BOUNDS;
   const frame: FeatureCollection = {
     type: "FeatureCollection",
     features: [
@@ -274,10 +276,14 @@ export function drawRegionMap(
   const [fx0, fy0] = project(r.west, r.north);
   const [fx1, fy1] = project(r.east, r.south);
 
-  ctx.save();
-  ctx.beginPath();
-  ctx.rect(fx0, fy0, fx1 - fx0, fy1 - fy0);
-  ctx.clip();
+  // priblížená mapa: orezanie nechávame otvorené pre dáta, ukončí ho finishMap
+  if (zoom) openMapClip(ctx, [fx0, fy0, fx1 - fx0, fy1 - fy0]);
+  else {
+    ctx.save();
+    ctx.beginPath();
+    ctx.rect(fx0, fy0, fx1 - fx0, fy1 - fy0);
+    ctx.clip();
+  }
   ctx.fillStyle = "#0b1424";
   ctx.fillRect(fx0, fy0, fx1 - fx0, fy1 - fy0);
 
@@ -345,6 +351,7 @@ export function drawRegionMap(
     ctx.strokeText(c.name, px + 7, py);
     ctx.fillText(c.name, px + 7, py);
   }
+  if (zoom) return project;
   ctx.restore();
 
   ctx.strokeStyle = "rgba(255,255,255,0.12)";
@@ -416,6 +423,7 @@ export async function renderRadarImage(
     await drawSkMap(ctx, mapBox, geo, frame.image as Drawable | null | undefined);
   }
 
+  finishMap(ctx);
   const y = mapBox.y + mapBox.h + 18;
   drawChip(ctx, 48, y, `Radar SHMÚ · ${time}`, ACCENT);
 

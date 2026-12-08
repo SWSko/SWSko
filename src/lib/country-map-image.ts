@@ -1,3 +1,4 @@
+import { finishMap } from "@/lib/export-view";
 import type { FeatureCollection } from "geojson";
 import logoAsset from "@/assets/logo.png.asset.json";
 import {
@@ -156,6 +157,7 @@ export async function renderCountryRadarImage(country: MapCountry): Promise<Repo
     ctx.restore();
   }
 
+  finishMap(ctx);
   const y = mapBox.y + mapBox.h + 18;
   drawChip(ctx, 48, y, `Radar ${conf.name} · ${time}`, RADAR_ACCENT);
   drawDbzScale(ctx, 48, y + 76, W - 96);
@@ -199,6 +201,7 @@ export async function renderCountryLightningImage(
     ctx.fill();
   }
 
+  finishMap(ctx);
   let y = mapBox.y + mapBox.h + 18;
   drawChip(
     ctx,

@@ -1,3 +1,4 @@
+import { finishMap } from "@/lib/export-view";
 import { drawAreaBaseMap } from "@/lib/area-map-image";
 import type { MapArea } from "@/lib/map-area";
 import { drawHeatLegend, drawHeatOverlay, getExportOptions, getHeatMode } from "@/lib/heat";
@@ -114,6 +115,7 @@ export async function renderTemperatureStoryImage(
     ctx.textBaseline = "alphabetic";
   }
 
+  finishMap(ctx);
   const cardW = (W - M * 2 - gap) / 2;
   if (opts.showTop && hottest) {
     drawStatCard(

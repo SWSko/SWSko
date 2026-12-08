@@ -1,3 +1,4 @@
+import { finishMap } from "@/lib/export-view";
 import type { FeatureCollection } from "geojson";
 import logoAsset from "@/assets/logo.png.asset.json";
 import {
@@ -254,6 +255,7 @@ export async function renderForecastImage(
   // legenda použitých javov
   const kinds = [...new Set(input.icons.map((i) => i.kind))];
   let lx = 48;
+  finishMap(ctx);
   const ly = mapBox.y + mapBox.h + 20;
   for (const k of kinds) {
     const w = drawChip(ctx, lx, ly, FORECAST_ICON_LABELS[k], FORECAST_ICON_COLORS[k]);

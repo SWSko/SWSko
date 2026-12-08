@@ -1,3 +1,4 @@
+import { finishMap } from "@/lib/export-view";
 import { drawHeatLegend, drawHeatOverlay, drawValueLabels, getExportOptions, getHeatMode } from "@/lib/heat";
 import type { FeatureCollection } from "geojson";
 import { drawAreaBaseMap } from "@/lib/area-map-image";
@@ -89,6 +90,7 @@ export async function renderWindImage(
     ctx.textBaseline = "alphabetic";
   }
 
+  finishMap(ctx);
   let y = mapBox.y + mapBox.h + 42;
   let legendY = mapBox.y + mapBox.h + 30;
   if (opts.showTop || !heatOn) {

@@ -1,3 +1,4 @@
+import { finishMap } from "@/lib/export-view";
 import type { CountryCode } from "@/lib/countries";
 import type { FeatureCollection } from "geojson";
 import logoAsset from "@/assets/logo.png.asset.json";
@@ -128,6 +129,7 @@ export async function renderPrecipImage({
     drawPoints(cell.corePoints, cell.cellDeg, PRECIP_LEVELS[2].color, 0.8);
   }
 
+  finishMap(ctx);
   let y = mapBox.y + mapBox.h + 18;
   drawChip(
     ctx,

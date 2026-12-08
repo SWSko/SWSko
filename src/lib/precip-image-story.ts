@@ -1,3 +1,4 @@
+import { finishMap } from "@/lib/export-view";
 import {
   PALETTE,
   drawBaseMap,
@@ -100,6 +101,7 @@ export async function renderPrecipStoryImage({
     drawPoints(cell.corePoints, cell.cellDeg, PRECIP_LEVELS[2].color, 0.8);
   }
 
+  finishMap(ctx);
   drawGlassPanel(ctx, M, listY, W - M * 2, listH, 16);
   drawSectionTitle(ctx, "Oblasti zrážok", M + 24, listY + 24);
 

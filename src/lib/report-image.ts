@@ -1,3 +1,4 @@
+import { finishMap, getZoomView, openMapClip, type ViewBox } from "@/lib/export-view";
 import { drawHeatOverlay, getHeatMode } from "@/lib/heat";
 import type { CountryCode } from "@/lib/countries";
 import type { Feature, FeatureCollection, Position } from "geojson";
@@ -87,6 +88,23 @@ export function polygonsOf(feature: Feature): Position[][] {
 }
 
 export type Projection = (lon: number, lat: number) => [number, number];
+
+/** Obdĺžnik výrezu ako FeatureCollection (pre makeProjection). */
+export function viewFrame(v: ViewBox): FeatureCollection {
+  return {
+    type: "FeatureCollection",
+    features: [
+      {
+        type: "Feature",
+        properties: {},
+        geometry: {
+          type: "Polygon",
+          coordinates: [[[v.west, v.south], [v.east, v.south], [v.east, v.north], [v.west, v.north], [v.west, v.south]]],
+        },
+      },
+    ],
+  };
+}
 
 export function makeProjection(
   geo: FeatureCollection,
@@ -485,12 +503,23 @@ export async function drawBaseMap(
     stripes?: (name: string) => string[] | null;
   } = {},
 ): Promise<Projection> {
-  const project = makeProjection(geo, {
-    x: box.x + 12,
-    y: box.y + 12,
-    w: box.w - 24,
-    h: box.h - 24,
-  });
+  // priblížená mapa: obrázok ukáže len priblížený výrez (orezanie ukončí finishMap)
+  const zoom = getZoomView();
+  const project = zoom
+    ? makeProjection(viewFrame(zoom), box)
+    : makeProjection(geo, {
+        x: box.x + 12,
+        y: box.y + 12,
+        w: box.w - 24,
+        h: box.h - 24,
+      });
+  if (zoom) {
+    const [fx0, fy0] = project(zoom.west, zoom.north);
+    const [fx1, fy1] = project(zoom.east, zoom.south);
+    openMapClip(ctx, [fx0, fy0, fx1 - fx0, fy1 - fy0]);
+    ctx.fillStyle = "#070d18";
+    ctx.fillRect(fx0, fy0, fx1 - fx0, fy1 - fy0);
+  }
 
   const path = (f: Feature) => {
     ctx.beginPath();
@@ -738,6 +767,7 @@ export async function renderReportsImage(
 
   // rozpis hlásení – kompaktný pás pod mapou
   const listX = 48;
+  finishMap(ctx);
   const listY = mapBox.y + mapBox.h + 14;
   const listW = W - 96;
   const listH = H - 96 - listY;
