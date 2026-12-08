@@ -24,8 +24,8 @@ import { compassLabel } from "@/lib/storm-cells";
 import PrecipImageExport from "@/components/PrecipImageExport";
 import { loadRadarTuning, type RadarTuningConfig } from "@/lib/radar-tuning";
 import { useT, useLanguage, translate } from "@/i18n";
-import { FitArea, MapAreaToggle, RegionBackdrop } from "@/components/MapArea";
-import { inRegion, mapAspectClass, useMapArea, REGION_BBOX } from "@/lib/map-area";
+import { FitArea } from "@/components/MapArea";
+import { mapAspectClass } from "@/lib/map-area";
 
 function escapeHtml(s: string): string {
   return s
@@ -145,9 +145,9 @@ export default function PrecipMap({ country = "SK" }: { country?: CountryCode } 
   const t = useT();
   const { lang } = useLanguage();
   const conf = COUNTRY[country];
-  const [savedArea, setArea] = useMapArea();
-  const area = country === "SK" ? savedArea : "sk";
-  const bbox = area === "region" ? REGION_BBOX : conf.bbox;
+  // zrážky len pre krajinu (bez výrezu okolia)
+  const area = "sk" as const;
+  const bbox = conf.bbox;
   const [geo, setGeo] = useState<FeatureCollection | null>(null);
   const [grid, setGrid] = useState<PrecipGrid | null>(null);
   const [loading, setLoading] = useState(true);
@@ -296,12 +296,6 @@ export default function PrecipMap({ country = "SK" }: { country?: CountryCode } 
     };
   }, [grid, index, resolveOkres, radarField, config.cluster]);
 
-  // výrez okolia: zrážky kreslíme aj za hranicou (len obraz, prehľady ostávajú pre SR)
-  const regionAnalysis = useMemo<PrecipAnalysis | null>(() => {
-    if (area !== "region" || !grid) return null;
-    return analyzePrecip(grid, (lat, lon) => (inRegion(lat, lon) ? "okolie" : null), config.cluster);
-  }, [area, grid, config.cluster]);
-
   const okresLevel = useMemo(() => {
     const m: Record<string, number> = {};
     for (const o of analysis?.okresy ?? []) m[normalize(o.name)] = o.maxLevel;
@@ -330,7 +324,6 @@ export default function PrecipMap({ country = "SK" }: { country?: CountryCode } 
 
   return (
     <>
-      {country === "SK" ? <MapAreaToggle area={area} onChange={setArea} /> : null}
       <div className="mb-2 flex flex-wrap items-center gap-2 text-xs">
         <span className="inline-flex items-center gap-1.5 rounded-lg border border-border/70 bg-card/60 px-3 py-1.5 font-medium text-foreground">
           {loading ? (
@@ -379,8 +372,7 @@ export default function PrecipMap({ country = "SK" }: { country?: CountryCode } 
             </>
           ) : null}
 
-          <PrecipRaster grid={grid} analysis={regionAnalysis ?? analysis} />
-          <RegionBackdrop area={area} />
+          <PrecipRaster grid={grid} analysis={analysis} />
           <MapFullscreen />
         </MapContainer>
       </div>

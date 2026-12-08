@@ -229,14 +229,25 @@ function drawMercatorImage(ctx: CanvasRenderingContext2D, image: Drawable, proje
   }
 }
 
-/** Výrez „Slovensko a okolie“: okresy SR, hranice štátov, mestá a radar. */
-function drawRegionMap(
+/** Hranice štátov pre výrez „Slovensko a okolie“ v obrázkoch. */
+export function loadRegionBorders(environment?: ImageRenderEnvironment): Promise<FeatureCollection | null> {
+  const url = "/data/europe-borders.geojson";
+  return (environment?.fetch(url) ?? fetch(url))
+    .then((r) => r.json() as Promise<FeatureCollection>)
+    .catch(() => null);
+}
+
+/**
+ * Výrez „Slovensko a okolie“: okresy SR, hranice štátov a mestá.
+ * `under` kreslí vrstvu pod hranicami (radar); dáta kreslí volajúci cez vrátenú projekciu.
+ */
+export function drawRegionMap(
   ctx: CanvasRenderingContext2D,
   box: { x: number; y: number; w: number; h: number },
   skGeo: FeatureCollection,
   borders: FeatureCollection | null,
-  image: Drawable | null,
-) {
+  under: ((project: Projection) => void) | null = null,
+): Projection {
   const r = RADAR_REGION_BOUNDS;
   const frame: FeatureCollection = {
     type: "FeatureCollection",
@@ -288,12 +299,7 @@ function drawRegionMap(
     ctx.stroke();
   }
 
-  if (image) {
-    ctx.globalAlpha = 0.9;
-    ctx.imageSmoothingEnabled = true;
-    drawMercatorImage(ctx, image, project);
-    ctx.globalAlpha = 1;
-  }
+  if (under) under(project);
 
   // hranice štátov
   if (borders) {
@@ -344,6 +350,7 @@ function drawRegionMap(
   ctx.strokeStyle = "rgba(255,255,255,0.12)";
   ctx.lineWidth = 1;
   ctx.strokeRect(fx0, fy0, fx1 - fx0, fy1 - fy0);
+  return project;
 }
 
 /** Výrez Slovensko: okresy a radar orezaný na mapu. */
@@ -381,7 +388,7 @@ export async function renderRadarImage(
     loadImage(logoAsset.url, environment),
     getJson("/data/sk-districts.geojson"),
     loadLatestRadarFrame(environment),
-    area === "region" ? getJson("/data/europe-borders.geojson").catch(() => null) : null,
+    area === "region" ? loadRegionBorders(environment) : null,
   ]);
 
   const time = new Date(frame.time ?? Date.now()).toLocaleTimeString("sk-SK", {
@@ -398,7 +405,13 @@ export async function renderRadarImage(
 
   const mapBox = { x: 48, y: 196, w: W - 96, h: 700 };
   if (area === "region") {
-    drawRegionMap(ctx, mapBox, geo, borders, (frame.image as Drawable | null | undefined) ?? null);
+    const image = (frame.image as Drawable | null | undefined) ?? null;
+    drawRegionMap(ctx, mapBox, geo, borders, image ? (project) => {
+      ctx.globalAlpha = 0.9;
+      ctx.imageSmoothingEnabled = true;
+      drawMercatorImage(ctx, image, project);
+      ctx.globalAlpha = 1;
+    } : null);
   } else {
     await drawSkMap(ctx, mapBox, geo, frame.image as Drawable | null | undefined);
   }

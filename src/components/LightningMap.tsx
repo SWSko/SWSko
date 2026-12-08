@@ -375,6 +375,7 @@ export default function LightningMap() {
           cells={cells}
           strikes={recent.map((s) => ({ lat: s.lat, lon: s.lon, time: s.time }))}
           windowMinutes={15}
+          area={area}
         />
       </div>
 

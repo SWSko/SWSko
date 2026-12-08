@@ -227,7 +227,20 @@ export default function WindMap() {
       </div>
 
       <div className="flex justify-center">
-        <WindImageExport gusts={gusts} all={live} />
+        <WindImageExport
+          area={area}
+          all={all}
+          gusts={
+            area === "region"
+              ? [
+                  ...gusts,
+                  ...all
+                    .filter((g) => g.stationId < 0 && windLevel(g.gust) !== "none")
+                    .map((g) => ({ ...g, id: `n${g.stationId}`, okres: null })),
+                ]
+              : gusts
+          }
+        />
       </div>
 
 

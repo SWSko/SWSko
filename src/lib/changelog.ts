@@ -11,6 +11,15 @@ export type ChangelogEntry = {
 /** Novinky zobrazované v paneli aktualizácie (najnovšie hore). */
 export const CHANGELOG: ChangelogEntry[] = [
   {
+    version: "2026.12.08-2",
+    date: "8. 12. 2026",
+    items: [
+      "Stiahnutý obrázok blesku, vetra, teploty a družice ukazuje Slovensko a okolie, ak máš tento výrez zapnutý.",
+      "Družica: výrez Slovensko a okolie vyplní celú šírku mapy aj na počítači.",
+      "Zrážky ukazujú opäť len Slovensko.",
+    ],
+  },
+  {
     version: "2026.12.08-1",
     date: "8. 12. 2026",
     items: [

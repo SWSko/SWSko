@@ -95,6 +95,11 @@ export const SATELLITE_REGIONS: Record<CountryCode, { bounds: Box; view: Box; di
 /** Výrez pre Slovensko (spätná kompatibilita). */
 export const SATELLITE_BOUNDS = SATELLITE_REGIONS.SK.bounds;
 
+/** Výrez „Slovensko a okolie“: širšia snímka, aby vyplnila aj široký rámik na počítači. */
+export const SATELLITE_REGION_WIDE: Box = { south: 44.0, west: 8.5, north: 53.0, east: 29.5 };
+/** Čo má byť vo výreze „Slovensko a okolie“ určite vidieť (zhodné s radarom). */
+export const SATELLITE_REGION_VIEW: Box = { south: 46.15, west: 13.75, north: 50.6, east: 23.7 };
+
 const R = 6378137;
 const mercX = (lon: number) => (lon * Math.PI * R) / 180;
 const mercY = (lat: number) => R * Math.log(Math.tan(Math.PI / 4 + (lat * Math.PI) / 360));

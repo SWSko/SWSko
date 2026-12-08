@@ -1,7 +1,8 @@
+import { drawAreaBaseMap } from "@/lib/area-map-image";
+import type { MapArea } from "@/lib/map-area";
 import { drawHeatLegend, drawHeatOverlay, drawValueLabels, getExportOptions, getHeatMode } from "@/lib/heat";
 import {
   PALETTE,
-  drawBaseMap,
   drawStatCard,
   type ReportImageResult,
 } from "@/lib/report-image";
@@ -26,6 +27,7 @@ export async function renderWindStoryImage(
   gusts: WindGust[],
   /** Všetky stanice (živé merania) pre plochu; popisky ostávajú zo `gusts`. */
   all?: { lat: number; lon: number; gust: number; name?: string; measuredAt?: string }[],
+  area: MapArea = "sk",
 ): Promise<ReportImageResult> {
   const heatOn = getHeatMode("wind");
   const opts = getExportOptions();
@@ -64,7 +66,7 @@ export async function renderWindStoryImage(
   const mapH = Math.max(420, Math.min(720, cardsY - 24 - topY));
   const mapY = topY + Math.max(0, Math.round((cardsY - 24 - topY - mapH) / 2));
   const mapBox = { x: M, y: mapY, w: W - M * 2, h: mapH };
-  const project = await drawBaseMap(ctx, geo, mapBox, () => PALETTE.land);
+  const project = await drawAreaBaseMap(ctx, geo, mapBox, area);
   if (heatOn) drawHeatOverlay(ctx, geo, project, (all ?? gusts).map((g) => ({ lat: g.lat, lon: g.lon, v: toKmh(g.gust) })), "wind");
 
   if (heatOn && opts.showValues) {

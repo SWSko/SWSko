@@ -1,10 +1,11 @@
 import { drawHeatOverlay, getHeatMode } from "@/lib/heat";
 import type { FeatureCollection } from "geojson";
+import { drawAreaBaseMap } from "@/lib/area-map-image";
+import type { MapArea } from "@/lib/map-area";
 import logoAsset from "@/assets/logo.png.asset.json";
 import {
   createCanvas,
   drawAtmosphericBackground,
-  drawBaseMap,
   drawChip,
   drawFooter,
   drawHeader,
@@ -25,6 +26,8 @@ export type LightningImageInput = {
   cells: StormCell[];
   strikes: { lat: number; lon: number; time: number }[];
   windowMinutes: number;
+  /** výrez mapy (predvolene Slovensko) */
+  area?: MapArea;
 };
 
 /** Vygeneruje zdieľateľnú PNG grafiku s búrkovými bunkami a smerom pohybu. */
@@ -32,6 +35,7 @@ export async function renderLightningImage({
   cells,
   strikes,
   windowMinutes,
+  area = "sk",
 }: LightningImageInput, environment?: ImageRenderEnvironment): Promise<ReportImageResult> {
   const sortedCells = [...cells].sort(
     (a, b) => new Intl.Collator("sk").compare(a.label ?? "", b.label ?? ""),
@@ -50,13 +54,13 @@ export async function renderLightningImage({
   drawHeader(ctx, logo, "Búrkové bunky a smer pohybu");
   drawTitle(
     ctx,
-    sortedCells.length ? "Búrky nad Slovenskom" : "Bez búrkovej aktivity",
+    sortedCells.length ? (area === "region" ? "Búrky na Slovensku a v okolí" : "Búrky nad Slovenskom") : "Bez búrkovej aktivity",
     `${strikes.length} výbojov za posledných ${windowMinutes} minút`,
     STORM,
   );
 
   const mapBox = { x: 48, y: 196, w: W - 96, h: 640 };
-  const project = await drawBaseMap(ctx, geo, mapBox, () => PALETTE.land);
+  const project = await drawAreaBaseMap(ctx, geo, mapBox, area);
   const heatOn = getHeatMode("lightning");
   if (heatOn) drawHeatOverlay(ctx, geo, project, strikes.map((s) => ({ lat: s.lat, lon: s.lon, v: 1 })), "lightning", "density");
 

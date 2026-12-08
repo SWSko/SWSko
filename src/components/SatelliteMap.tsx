@@ -14,6 +14,8 @@ import type { CountryCode } from "@/lib/countries";
 import {
   SATELLITE_LAYERS,
   SATELLITE_REGIONS,
+  SATELLITE_REGION_VIEW,
+  SATELLITE_REGION_WIDE,
   activeSource,
   latestTimeUrl,
   parseLatestTime,
@@ -28,7 +30,14 @@ type FrameState = { time: number; url: string; ok: boolean | null };
 
 /** Animovaná družicová snímka Meteosat nad zvolenou krajinou a okolím. */
 export default function SatelliteMap({ country = "SK" }: { country?: CountryCode }) {
-  const region = SATELLITE_REGIONS[country];
+  const [savedArea, setArea] = useMapArea();
+  const area = country === "SK" ? savedArea : "sk";
+  const baseRegion = SATELLITE_REGIONS[country];
+  // výrez okolia: širšia snímka aj širší pohľad (aj pre stiahnutý obrázok)
+  const region = useMemo(
+    () => (area === "region" ? { ...baseRegion, bounds: SATELLITE_REGION_WIDE, view: SATELLITE_REGION_VIEW } : baseRegion),
+    [area, baseRegion],
+  );
   const BOUNDS = useMemo<LatLngBox>(
     () => [
       [region.bounds.south, region.bounds.west],
@@ -43,8 +52,6 @@ export default function SatelliteMap({ country = "SK" }: { country?: CountryCode
     ],
     [region],
   );
-  const [savedArea, setArea] = useMapArea();
-  const area = country === "SK" ? savedArea : "sk";
   const [layerId, setLayerId] = useState<SatelliteLayerId>("geocolour");
   const layer = SATELLITE_LAYERS.find((l) => l.id === layerId)!;
   const [tick, setTick] = useState(0);
@@ -76,7 +83,7 @@ export default function SatelliteMap({ country = "SK" }: { country?: CountryCode
     return () => {
       cancel = true;
     };
-  }, [region]);
+  }, [region.districts]);
 
   // nové snímky každých 5 minút
   useEffect(() => {
@@ -90,7 +97,7 @@ export default function SatelliteMap({ country = "SK" }: { country?: CountryCode
     const load = (latest: number | null) => {
       if (cancel) return;
       const list: FrameState[] = satelliteTimes(source, undefined, Date.now(), latest).map(
-        (time) => ({ time, url: satelliteImageUrl(source, time, 1400, region.bounds), ok: null }),
+        (time) => ({ time, url: satelliteImageUrl(source, time, area === "region" ? 2000 : 1400, region.bounds), ok: null }),
       );
       setFrames(list);
       preload(list);
@@ -121,7 +128,7 @@ export default function SatelliteMap({ country = "SK" }: { country?: CountryCode
       cancel = true;
       ctrl.abort();
     };
-  }, [source, region]);
+  }, [source, region, area]);
 
   const ready = useMemo(() => frames.filter((f) => f.ok), [frames]);
   const pending = frames.some((f) => f.ok === null);
@@ -185,7 +192,7 @@ export default function SatelliteMap({ country = "SK" }: { country?: CountryCode
             bounds={region.bounds}
             view={region.view}
             country={country}
-            countryName={COUNTRIES[country].name}
+            countryName={area === "region" ? "Slovensko a okolie" : COUNTRIES[country].name}
             layerLabel={layer.label}
             layerId={layerId}
             night={!!source.isNight}
@@ -199,7 +206,7 @@ export default function SatelliteMap({ country = "SK" }: { country?: CountryCode
         <MapContainer
           center={[(region.view.south + region.view.north) / 2, (region.view.west + region.view.east) / 2]}
           zoom={7}
-          minZoom={6}
+          minZoom={4}
           maxZoom={10}
           zoomSnap={0.25}
           style={{ height: "100%", width: "100%", background: "var(--map-surface)" }}

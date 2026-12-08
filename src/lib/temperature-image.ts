@@ -1,10 +1,11 @@
 import { drawHeatLegend, drawHeatOverlay, getExportOptions, getHeatMode } from "@/lib/heat";
 import type { FeatureCollection } from "geojson";
+import { drawAreaBaseMap } from "@/lib/area-map-image";
+import type { MapArea } from "@/lib/map-area";
 import logoAsset from "@/assets/logo.png.asset.json";
 import {
   createCanvas,
   drawAtmosphericBackground,
-  drawBaseMap,
   drawFooter,
   drawHeader,
   drawStatCard,
@@ -33,6 +34,9 @@ export function tempColor(t: number): string {
 export async function renderTemperatureImage(
   stations: StationReading[],
   extremes: DailyExtremes | null,
+  area: MapArea = "sk",
+  /** stanice susedných krajín – len popisky na mape (súhrn ostáva za SR) */
+  neighbors: StationReading[] = [],
 ): Promise<ReportImageResult> {
   const { canvas, ctx } = createCanvas();
   await drawAtmosphericBackground(ctx);
@@ -59,13 +63,13 @@ export async function renderTemperatureImage(
 
   drawTitle(
     ctx,
-    "Teplota vzduchu na Slovensku",
+    area === "region" ? "Teplota na Slovensku a v okolí" : "Teplota vzduchu na Slovensku",
     `${withCoords.length} staníc · meranie ${time} · ${date}`,
     hottest ? tempColor(hottest.temp) : PALETTE.accent,
   );
 
   const mapBox = { x: 48, y: 196, w: W - 96, h: 640 };
-  const project = await drawBaseMap(ctx, geo, mapBox, () => PALETTE.land);
+  const project = await drawAreaBaseMap(ctx, geo, mapBox, area);
   const heatOn = getHeatMode("temp");
   const opts = getExportOptions();
   if (heatOn) drawHeatOverlay(ctx, geo, project, withCoords.map((s) => ({ lat: s.lat as number, lon: s.lon as number, v: s.temp })), "temp");
@@ -76,7 +80,7 @@ export async function renderTemperatureImage(
   const rest = withCoords
     .filter((s) => s !== hottest && s !== coldest)
     .sort((a, b) => Math.abs(b.temp - median) - Math.abs(a.temp - median) || b.temp - a.temp);
-  const priority = [hottest, coldest, ...rest].filter(Boolean) as StationReading[];
+  const priority = [hottest, coldest, ...rest, ...(area === "region" ? neighbors : [])].filter(Boolean) as StationReading[];
   const placed: Array<{ x: number; y: number }> = [];
 
   for (const s of !heatOn || opts.showValues ? priority : []) {

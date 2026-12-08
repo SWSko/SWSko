@@ -15,9 +15,13 @@ import { toast } from "sonner";
 import SocialDownloadButtons from "@/components/SocialDownloadButtons";
 import { renderTemperatureImage, temperatureImageFilename } from "@/lib/temperature-image";
 import { renderTemperatureStoryImage } from "@/lib/temperature-image-story";
+import { useMapArea } from "@/lib/map-area";
+import { useNeighborStations } from "@/hooks/useNeighborStations";
 import { getSkDailyExtremes, getSkObservations } from "@/lib/observations.functions";
 /** PNG grafika s aktuálnymi teplotami a dennými extrémami. */
 export default function TemperatureImageExport() {
+  const [area] = useMapArea();
+  const neighbors = useNeighborStations(area === "region");
   const fetchObs = useServerFn(getSkObservations);
   const fetchExtremes = useServerFn(getSkDailyExtremes);
   const [open, setOpen] = useState(false);
@@ -38,7 +42,7 @@ export default function TemperatureImageExport() {
   const generate = async () => {
     setBusy(true);
     try {
-      setPreview(await renderTemperatureImage(stations ?? [], extremes ?? null));
+      setPreview(await renderTemperatureImage(stations ?? [], extremes ?? null, area, neighbors));
       setOpen(true);
     } catch (e) {
       toast.error(e instanceof Error ? e.message : "Obrázok sa nepodarilo vytvoriť.");
@@ -87,7 +91,7 @@ export default function TemperatureImageExport() {
             <SocialDownloadButtons
               preview={preview}
               filename={temperatureImageFilename()}
-              renderStory={() => renderTemperatureStoryImage(stations ?? [], extremes ?? null)}
+              renderStory={() => renderTemperatureStoryImage(stations ?? [], extremes ?? null, area, neighbors)}
             />
           </div>
         </DialogContent>

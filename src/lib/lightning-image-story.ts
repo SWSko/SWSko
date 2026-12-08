@@ -1,7 +1,7 @@
+import { drawAreaBaseMap } from "@/lib/area-map-image";
 import { drawHeatOverlay, getHeatMode } from "@/lib/heat";
 import {
   PALETTE,
-  drawBaseMap,
   drawChip,
   drawGlassPanel,
   drawSectionTitle,
@@ -31,6 +31,7 @@ export async function renderLightningStoryImage({
   cells,
   strikes,
   windowMinutes,
+  area = "sk",
 }: LightningImageInput): Promise<ReportImageResult> {
   const sortedCells = [...cells].sort((a, b) =>
     new Intl.Collator("sk").compare(a.label ?? "", b.label ?? ""),
@@ -43,7 +44,7 @@ export async function renderLightningStoryImage({
   const titleY = 220;
   drawStoryTitle(
     ctx,
-    sortedCells.length ? "Búrky nad Slovenskom" : "Bez búrkovej aktivity",
+    sortedCells.length ? (area === "region" ? "Búrky na Slovensku a v okolí" : "Búrky nad Slovenskom") : "Bez búrkovej aktivity",
     `${strikes.length} výbojov za posledných ${windowMinutes} minút`,
     STORM,
     titleY,
@@ -75,7 +76,7 @@ export async function renderLightningStoryImage({
   const mapH = Math.max(380, Math.min(620, listY - 14 - topY));
   const mapY = topY + Math.max(0, Math.round((listY - 14 - topY - mapH) / 2));
   const mapBox = { x: M, y: mapY, w: W - M * 2, h: mapH };
-  const project = await drawBaseMap(ctx, geo, mapBox, () => PALETTE.land);
+  const project = await drawAreaBaseMap(ctx, geo, mapBox, area);
   const heatOn = getHeatMode("lightning");
   if (heatOn) drawHeatOverlay(ctx, geo, project, strikes.map((s) => ({ lat: s.lat, lon: s.lon, v: 1 })), "lightning", "density");
 

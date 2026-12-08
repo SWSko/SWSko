@@ -11,6 +11,7 @@ import {
 import { ImageDown, Loader2 } from "lucide-react";
 import { toast } from "sonner";
 import SocialDownloadButtons from "@/components/SocialDownloadButtons";
+import type { MapArea } from "@/lib/map-area";
 import { renderLightningImage, lightningImageFilename } from "@/lib/lightning-image";
 import { renderLightningStoryImage } from "@/lib/lightning-image-story";
 import type { StormCell } from "@/lib/storm-cells";
@@ -20,7 +21,9 @@ export default function LightningImageExport({
   cells,
   strikes,
   windowMinutes,
+  area = "sk",
 }: {
+  area?: MapArea;
   cells: StormCell[];
   strikes: { lat: number; lon: number; time: number }[];
   windowMinutes: number;
@@ -32,7 +35,7 @@ export default function LightningImageExport({
   const generate = async () => {
     setBusy(true);
     try {
-      const result = await renderLightningImage({ cells, strikes, windowMinutes });
+      const result = await renderLightningImage({ cells, strikes, windowMinutes, area });
       setPreview(result);
       setOpen(true);
     } catch (e) {
@@ -77,7 +80,7 @@ export default function LightningImageExport({
             <SocialDownloadButtons
               preview={preview}
               filename={lightningImageFilename()}
-              renderStory={() => renderLightningStoryImage({ cells, strikes, windowMinutes })}
+              renderStory={() => renderLightningStoryImage({ cells, strikes, windowMinutes, area })}
             />
           </div>
         </DialogContent>

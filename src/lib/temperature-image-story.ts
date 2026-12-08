@@ -1,7 +1,8 @@
+import { drawAreaBaseMap } from "@/lib/area-map-image";
+import type { MapArea } from "@/lib/map-area";
 import { drawHeatLegend, drawHeatOverlay, getExportOptions, getHeatMode } from "@/lib/heat";
 import {
   PALETTE,
-  drawBaseMap,
   drawStatCard,
   type ReportImageResult,
 } from "@/lib/report-image";
@@ -26,6 +27,9 @@ import type { DailyExtremes } from "@/lib/observations.functions";
 export async function renderTemperatureStoryImage(
   stations: StationReading[],
   extremes: DailyExtremes | null,
+  area: MapArea = "sk",
+  /** stanice susedných krajín – len popisky na mape (súhrn ostáva za SR) */
+  neighbors: StationReading[] = [],
 ): Promise<ReportImageResult> {
   const { canvas, ctx } = createStoryCanvas();
   await storyBackground(ctx);
@@ -49,7 +53,7 @@ export async function renderTemperatureStoryImage(
   const titleY = 220;
   drawStoryTitle(
     ctx,
-    "Teplota vzduchu na Slovensku",
+    area === "region" ? "Teplota na Slovensku a v okolí" : "Teplota vzduchu na Slovensku",
     `${withCoords.length} staníc · meranie ${time} · ${date}`,
     hottest ? tempColor(hottest.temp) : PALETTE.accent,
     titleY,
@@ -65,7 +69,7 @@ export async function renderTemperatureStoryImage(
   const mapH = Math.max(420, Math.min(720, cardsY - 24 - topY));
   const mapY = topY + Math.max(0, Math.round((cardsY - 24 - topY - mapH) / 2));
   const mapBox = { x: M, y: mapY, w: W - M * 2, h: mapH };
-  const project = await drawBaseMap(ctx, geo, mapBox, () => PALETTE.land);
+  const project = await drawAreaBaseMap(ctx, geo, mapBox, area);
   const heatOn = getHeatMode("temp");
   const opts = getExportOptions();
   if (heatOn) drawHeatOverlay(ctx, geo, project, withCoords.map((s) => ({ lat: s.lat as number, lon: s.lon as number, v: s.temp })), "temp");
@@ -74,7 +78,7 @@ export async function renderTemperatureStoryImage(
   const rest = withCoords
     .filter((s) => s !== hottest && s !== coldest)
     .sort((a, b) => Math.abs(b.temp - median) - Math.abs(a.temp - median) || b.temp - a.temp);
-  const priority = [hottest, coldest, ...rest].filter(Boolean) as StationReading[];
+  const priority = [hottest, coldest, ...rest, ...(area === "region" ? neighbors : [])].filter(Boolean) as StationReading[];
   const placed: Array<{ x: number; y: number }> = [];
 
   for (const s of !heatOn || opts.showValues ? priority : []) {
