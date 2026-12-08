@@ -1,6 +1,6 @@
 import { useEffect, useState } from "react";
 import { createFileRoute } from "@tanstack/react-router";
-import { useQuery } from "@tanstack/react-query";
+import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { useServerFn } from "@tanstack/react-start";
 import { Loader2, Save } from "lucide-react";
 import { toast } from "sonner";
@@ -44,13 +44,46 @@ function fromLocalInput(value: string): string | null {
   return value ? new Date(value).toISOString() : null;
 }
 
-const KINDS: Array<{ kind: ForecastKind; label: string; mapLabel: string; note: string }> = [
-  { kind: "burky", label: "⛈️ Búrky", mapLabel: "Mapa predpovede búrok", note: "Napr. najvyššie riziko na západe Slovenska v podvečerných hodinách." },
-  { kind: "sneh", label: "❄️ Sneh", mapLabel: "Mapa predpovede snehu", note: "Napr. najviac nového snehu na severe, v horách až 30 cm." },
+const KINDS: Array<{
+  kind: ForecastKind;
+  label: string;
+  mapLabel: string;
+  note: string;
+  /** názov mapy v tlačidle a potvrdení, napr. „Uložiť mapu snehu“ */
+  what: string;
+  /** kľúč verejného dotazu bloku na úvodnej stránke */
+  publicKey: string;
+}> = [
+  { kind: "burky", label: "⛈️ Búrky", what: "mapu búrok", publicKey: "storm-forecast", mapLabel: "Mapa predpovede búrok", note: "Napr. najvyššie riziko na západe Slovenska v podvečerných hodinách." },
+  { kind: "sneh", label: "❄️ Sneh", what: "mapu snehu", publicKey: "snow-forecast", mapLabel: "Mapa predpovede snehu", note: "Napr. najviac nového snehu na severe, v horách až 30 cm." },
 ];
+
+type Status = { icon: string; text: string };
+
+/** Stav uloženej mapy: zverejnená, vypnutá alebo s uplynutou platnosťou. */
+function forecastStatus(f: StormForecast | undefined): Status | null {
+  if (!f) return null;
+  if (!f.enabled || !f.image_url) return { icon: "⚪", text: "vypnutá" };
+  if (f.valid_to && new Date(f.valid_to).getTime() < Date.now()) return { icon: "⏱", text: "platnosť vypršala" };
+  return { icon: "🟢", text: "zverejnená" };
+}
+
+function useAdminForecast(kind: ForecastKind) {
+  const load = useServerFn(getStormForecastAdmin);
+  return useQuery({
+    queryKey: ["storm-forecast-admin", kind],
+    queryFn: () => load({ data: { kind } }),
+    // návrat z výberu súboru nesmie prepísať rozpracovaný formulár
+    refetchOnWindowFocus: false,
+  });
+}
 
 function AdminStormForecast() {
   const [kind, setKind] = useState<ForecastKind>("burky");
+  const status: Record<ForecastKind, Status | null> = {
+    burky: forecastStatus(useAdminForecast("burky").data),
+    sneh: forecastStatus(useAdminForecast("sneh").data),
+  };
   return (
     <div className="mx-auto w-full max-w-5xl px-4 py-10 sm:px-6">
       <h1 className="text-2xl font-bold tracking-tight">Predpoveď búrok a snehu</h1>
@@ -69,27 +102,34 @@ function AdminStormForecast() {
             className={`rounded-md px-4 py-1.5 text-sm font-semibold transition ${kind === k.kind ? "bg-primary text-primary-foreground" : "text-muted-foreground hover:text-foreground"}`}
           >
             {k.label}
+            {status[k.kind] ? (
+              <span className="ml-2 text-xs font-normal opacity-80" title={status[k.kind]!.text}>
+                {status[k.kind]!.icon} {status[k.kind]!.text}
+              </span>
+            ) : null}
           </button>
         ))}
       </div>
-      <ForecastEditor key={kind} kind={kind} />
+      {/* oba editory ostávajú pripojené – prepnutie záložky nezahodí rozpracovanú mapu */}
+      {KINDS.map((k) => (
+        <div key={k.kind} hidden={k.kind !== kind}>
+          <ForecastEditor kind={k.kind} />
+        </div>
+      ))}
     </div>
   );
 }
 
 function ForecastEditor({ kind }: { kind: ForecastKind }) {
   const meta = KINDS.find((k) => k.kind === kind)!;
-  const load = useServerFn(getStormForecastAdmin);
   const save = useServerFn(saveStormForecast);
+  const queryClient = useQueryClient();
   const [form, setForm] = useState<StormForecast>(EMPTY_STORM_FORECAST);
   const [from, setFrom] = useState("");
   const [to, setTo] = useState("");
   const [saving, setSaving] = useState(false);
 
-  const { data, isLoading } = useQuery({
-    queryKey: ["storm-forecast-admin", kind],
-    queryFn: () => load({ data: { kind } }),
-  });
+  const { data, isLoading } = useAdminForecast(kind);
 
   useEffect(() => {
     if (!data) return;
@@ -116,7 +156,15 @@ function ForecastEditor({ kind }: { kind: ForecastKind }) {
           note: form.note,
         },
       });
-      toast.success("Uložené.");
+      toast.success(
+        form.enabled
+          ? `${meta.mapLabel} je uložená a zverejnená.`
+          : `${meta.mapLabel} je uložená (na úvode skrytá).`,
+      );
+      await Promise.all([
+        queryClient.invalidateQueries({ queryKey: ["storm-forecast-admin", kind] }),
+        queryClient.invalidateQueries({ queryKey: [meta.publicKey] }),
+      ]);
     } catch (e) {
       toast.error(e instanceof Error ? e.message : "Nepodarilo sa uložiť.");
     } finally {
@@ -148,18 +196,18 @@ function ForecastEditor({ kind }: { kind: ForecastKind }) {
 
             <div className="grid gap-4 sm:grid-cols-2">
               <div className="space-y-2">
-                <Label htmlFor="valid-from">Platí od</Label>
+                <Label htmlFor={`${kind}-valid-from`}>Platí od</Label>
                 <Input
-                  id="valid-from"
+                  id={`${kind}-valid-from`}
                   type="datetime-local"
                   value={from}
                   onChange={(e) => setFrom(e.target.value)}
                 />
               </div>
               <div className="space-y-2">
-                <Label htmlFor="valid-to">Platí do</Label>
+                <Label htmlFor={`${kind}-valid-to`}>Platí do</Label>
                 <Input
-                  id="valid-to"
+                  id={`${kind}-valid-to`}
                   type="datetime-local"
                   value={to}
                   onChange={(e) => setTo(e.target.value)}
@@ -168,9 +216,9 @@ function ForecastEditor({ kind }: { kind: ForecastKind }) {
             </div>
 
             <div className="space-y-2">
-              <Label htmlFor="note">Poznámka (voliteľné)</Label>
+              <Label htmlFor={`${kind}-note`}>Poznámka (voliteľné)</Label>
               <Textarea
-                id="note"
+                id={`${kind}-note`}
                 rows={2}
                 maxLength={400}
                 placeholder={meta.note}
@@ -211,7 +259,7 @@ function ForecastEditor({ kind }: { kind: ForecastKind }) {
               ) : (
                 <Save className="mr-2 h-4 w-4" />
               )}
-              Uložiť
+              Uložiť {meta.what}
             </Button>
           </div>
 
