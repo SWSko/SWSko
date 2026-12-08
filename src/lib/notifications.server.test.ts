@@ -34,6 +34,7 @@ vi.mock("@/integrations/supabase/client.server", () => ({
 
 import { PUSH_BATCH, sendPushToAll } from "./notifications.server";
 import { drainPushQueue } from "./push-queue.server";
+import { withPushBudget } from "./push-budget.server";
 
 const sub = (id: string) => ({ id, endpoint: `https://push.example/${id}`, p256dh: "k", auth: "a" });
 
@@ -91,6 +92,44 @@ describe("doručenie push správ", () => {
     expect(fetched).toHaveLength(40);
     expect(queueDb.inserted.map((row) => row.subscription_id)).toEqual(["s40", "s41", "s42", "s43", "s44"]);
     expect(queueDb.inserted[0]).toMatchObject({ urgency: "high", ttl: 1800 });
+  });
+
+  it("viac okresov v jednom behu si delí spolu 40 okamžitých správ", async () => {
+    vi.stubEnv("VAPID_PUBLIC_KEY", "pub");
+    vi.stubEnv("VAPID_PRIVATE_KEY", "priv");
+    const fetched: string[] = [];
+    vi.stubGlobal(
+      "fetch",
+      vi.fn(async (url: string) => {
+        fetched.push(url);
+        return new Response(null, { status: 201 });
+      }),
+    );
+    const okres = (name: string) => Array.from({ length: 30 }, (_, i) => sub(`${name}${i}`));
+    const results = await withPushBudget(PUSH_BATCH, async () => [
+      await sendPushToAll(okres("a"), { title: "Búrka", body: "", url: "/blesky" }),
+      await sendPushToAll(okres("b"), { title: "Búrka", body: "", url: "/blesky" }),
+      await sendPushToAll(okres("c"), { title: "Búrka", body: "", url: "/blesky" }),
+    ]);
+    expect(results.map((r) => [r.sent, r.queued])).toEqual([
+      [30, 0],
+      [10, 20],
+      [0, 30],
+    ]);
+    expect(fetched).toHaveLength(40);
+    expect(queueDb.inserted).toHaveLength(50);
+  });
+
+  it("dočasne zlyhaný push z prvej dávky ide do fronty na ďalší pokus", async () => {
+    vi.stubEnv("VAPID_PUBLIC_KEY", "pub");
+    vi.stubEnv("VAPID_PRIVATE_KEY", "priv");
+    vi.stubGlobal(
+      "fetch",
+      vi.fn(async (url: string) => new Response(null, { status: url.endsWith("busy") ? 429 : url.endsWith("bad") ? 400 : 201 })),
+    );
+    const r = await sendPushToAll([sub("ok"), sub("busy"), sub("bad")], { title: "t", body: "", url: "/" });
+    expect(r).toEqual({ sent: 1, removed: [], queued: 1 });
+    expect(queueDb.inserted.map((row) => row.subscription_id)).toEqual(["busy"]);
   });
 
   it("z fronty: doručené zmaže, neplatný odber (410) zmaže aj z odberov, dočasnú chybu nechá na ďalší pokus", async () => {

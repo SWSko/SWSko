@@ -92,7 +92,8 @@ export async function inPool<T, R>(items: T[], fn: (item: T) => Promise<R>): Pro
 /**
  * Pošle web-push správu odberom. Prvých PUSH_BATCH odíde hneď v tomto behu
  * (búrka ani vietor nesmú čakať), zvyšok ide do fronty v databáze, ktorú
- * postupne odosiela pravidelná úloha. Vracia odbery odmietnuté push službou
+ * postupne odosiela pravidelná úloha. V pravidelných úlohách je PUSH_BATCH
+ * spoločný pre celý beh, nie pre každé odoslanie zvlášť. Vracia odbery odmietnuté push službou
  * (404/410), ktoré má volajúci zmazať.
  */
 export async function sendPushToAll(
@@ -105,8 +106,11 @@ export async function sendPushToAll(
   const vapid = loadVapid();
   if (!vapid) return { sent: 0, removed: [], queued: 0 };
 
-  const now = subs.slice(0, PUSH_BATCH);
-  const later = subs.slice(PUSH_BATCH);
+  // Úloha, ktorá v jednom behu upozorní viac okresov, má jeden spoločný rozpočet.
+  const { takePushBudget } = await import("./push-budget.server");
+  const direct = takePushBudget(subs.length, PUSH_BATCH);
+  const now = subs.slice(0, direct);
+  const later = subs.slice(direct);
 
   // Fronta sa zapíše ako prvá: aj keby beh nedobehol, zvyšok sa nestratí.
   let queued = 0;
@@ -117,11 +121,19 @@ export async function sendPushToAll(
 
   const outcomes = await inPool(now, (s) => deliverPush(s, content, vapid, resolved));
   const removed: string[] = [];
+  const again: PushRow[] = [];
   let sent = 0;
   outcomes.forEach((outcome, i) => {
     const sub = now[i];
+    if (!sub) return;
     if (outcome === "sent") sent += 1;
-    else if (outcome === "gone" && sub) removed.push(sub.id);
+    else if (outcome === "gone") removed.push(sub.id);
+    else if (outcome === "retry") again.push(sub);
   });
+  // Dočasné zlyhanie (preťažená push služba, výpadok siete) sa skúsi znova z fronty.
+  if (again.length > 0) {
+    const { enqueuePush } = await import("./push-queue.server");
+    queued += await enqueuePush(again, content, resolved);
+  }
   return { sent, removed, queued };
 }

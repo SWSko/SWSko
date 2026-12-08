@@ -106,7 +106,10 @@ export async function runJobLogged(
   };
 
   try {
-    const result = await fn();
+    // Všetky upozornenia z jedného behu si delia jeden rozpočet okamžitých push správ.
+    const { withPushBudget } = await import("./push-budget.server");
+    const { PUSH_BATCH } = await import("./notifications.server");
+    const result = await withPushBudget(PUSH_BATCH, fn);
     // Úspešné „prázdne" behy nelogujeme, aby tabuľka zbytočne nerástla.
     const quiet =
       result["quiet"] === true || result["reason"] === "not-scheduled-hour";

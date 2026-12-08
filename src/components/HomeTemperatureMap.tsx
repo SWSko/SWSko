@@ -9,7 +9,7 @@ import { getSkObservations } from "@/lib/observations.functions";
 import { isExcludedFromTemp } from "@/lib/shmu-stations";
 import { useT } from "@/i18n";
 import { fmtC } from "@/lib/format-num";
-import { MapAreaToggle } from "@/components/MapArea";
+import { MapAreaToggle } from "@/components/MapAreaToggle";
 import { mapAspectClass, useMapArea } from "@/lib/map-area";
 
 const TemperatureMap = lazyRetry(() => import("@/components/TemperatureMap"));

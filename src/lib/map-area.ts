@@ -1,15 +1,13 @@
 import { useEffect, useState } from "react";
-import L from "leaflet";
 import { RADAR_REGION_BOUNDS, type RadarArea } from "@/lib/radar-image";
 
-/** Výrez mapy: len Slovensko alebo Slovensko a okolie (spoločný pre všetky mapy). */
+/**
+ * Výrez mapy: len Slovensko alebo Slovensko a okolie (spoločný pre všetky mapy).
+ * Bez mapovej knižnice – tento súbor načítava aj server pri vykreslení úvodu.
+ */
 export type MapArea = RadarArea;
 
 export const REGION_BOUNDS = RADAR_REGION_BOUNDS;
-export const REGION_LATLNG_BOUNDS = L.latLngBounds(
-  [REGION_BOUNDS.south, REGION_BOUNDS.west],
-  [REGION_BOUNDS.north, REGION_BOUNDS.east],
-);
 export const REGION_BBOX = {
   minLat: REGION_BOUNDS.south,
   maxLat: REGION_BOUNDS.north,

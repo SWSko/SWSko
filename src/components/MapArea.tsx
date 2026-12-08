@@ -3,32 +3,14 @@ import { GeoJSON, Pane, TileLayer, useMap } from "react-leaflet";
 import L from "leaflet";
 import type { FeatureCollection } from "geojson";
 import { fitMapBounds } from "@/lib/fit-map-bounds";
-import { REGION_LATLNG_BOUNDS, type MapArea } from "@/lib/map-area";
+import { REGION_BOUNDS, type MapArea } from "@/lib/map-area";
 
-export function MapAreaToggle({ area, onChange, className = "mb-2" }: { area: MapArea; onChange: (a: MapArea) => void; className?: string }) {
-  return (
-    <div className={`inline-flex rounded-lg border border-border/70 bg-card/60 p-0.5 text-xs ${className}`} role="group" aria-label="Výrez mapy">
-      {(
-        [
-          ["sk", "Slovensko"],
-          ["region", "Slovensko a okolie"],
-        ] as const
-      ).map(([value, text]) => (
-        <button
-          key={value}
-          type="button"
-          aria-pressed={area === value}
-          onClick={() => onChange(value)}
-          className={`rounded-md px-3 py-1 font-medium transition-colors ${
-            area === value ? "bg-primary text-primary-foreground" : "text-muted-foreground hover:text-foreground"
-          }`}
-        >
-          {text}
-        </button>
-      ))}
-    </div>
-  );
-}
+export { MapAreaToggle } from "@/components/MapAreaToggle";
+
+const REGION_LATLNG_BOUNDS = L.latLngBounds(
+  [REGION_BOUNDS.south, REGION_BOUNDS.west],
+  [REGION_BOUNDS.north, REGION_BOUNDS.east],
+);
 
 /**
  * Prispôsobí mapu výrezu a znovu ju prispôsobí pri každej zmene veľkosti rámika
