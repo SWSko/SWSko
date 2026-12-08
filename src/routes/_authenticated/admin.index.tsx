@@ -12,6 +12,7 @@ import {
   PencilRulerIcon,
   LineChartIcon,
   SnowflakeIcon,
+  MapPinnedIcon,
 } from "lucide-react";
 
 
@@ -77,6 +78,12 @@ const SECTIONS = [
     label: "Štatistiky čítanosti",
     desc: "Top články a počty prečítaní podľa sekcií a obdobia",
     icon: BarChart3Icon,
+  },
+  {
+    to: "/admin/registrovani",
+    label: "Registrovaní používatelia",
+    desc: "Mapa a heat mapa registrovaných podľa okresov a ich aktivity",
+    icon: MapPinnedIcon,
   },
   {
     to: "/admin/radar-tuning",

@@ -35,3 +35,4 @@
 - Keep snow retention separate in the existing report purge job and expire cached snow points by their creation timestamp, so ordinary report cleanup cannot remove snow early and map/export inputs never extend its lifetime.
 - Snow report photos are stored in the private snow-photos bucket via a server upload and served through /api/public/snow-photo/$name, because public buckets are blocked and anonymous reporters must not write to storage directly.
 - Select snow map inputs exclusively through the browser-safe source selector before passing them to SnowMap, so markers and interpolated area never mix station measurements with community reports.
+- Expose registered-user geography only as per-district aggregates from a role-checked server function that reads with the admin client; profile locations and sign-in times are personal data and must never reach the browser per user.

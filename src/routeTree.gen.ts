@@ -101,6 +101,7 @@ import { Route as AuthenticatedAdminFlashRouteImport } from './routes/_authentic
 import { Route as AuthenticatedAdminModeloveZrazkyRouteImport } from './routes/_authenticated/admin.modelove-zrazky'
 import { Route as AuthenticatedAdminMrazRouteImport } from './routes/_authenticated/admin.mraz'
 import { Route as AuthenticatedAdminRadarTuningRouteImport } from './routes/_authenticated/admin.radar-tuning'
+import { Route as AuthenticatedAdminRegistrovaniRouteImport } from './routes/_authenticated/admin.registrovani'
 import { Route as AuthenticatedAdminStatistikyRouteImport } from './routes/_authenticated/admin.statistiky'
 import { Route as AuthenticatedAdminTvorbaPredpovedeRouteImport } from './routes/_authenticated/admin.tvorba-predpovede'
 import { Route as AuthenticatedAdminUpozorneniaRouteImport } from './routes/_authenticated/admin.upozornenia'
@@ -621,6 +622,12 @@ const AuthenticatedAdminRadarTuningRoute =
     path: '/radar-tuning',
     getParentRoute: () => AuthenticatedAdminRoute,
   } as any)
+const AuthenticatedAdminRegistrovaniRoute =
+  AuthenticatedAdminRegistrovaniRouteImport.update({
+    id: '/registrovani',
+    path: '/registrovani',
+    getParentRoute: () => AuthenticatedAdminRoute,
+  } as any)
 const AuthenticatedAdminStatistikyRoute =
   AuthenticatedAdminStatistikyRouteImport.update({
     id: '/statistiky',
@@ -1027,6 +1034,7 @@ export interface FileRoutesByFullPath {
   '/admin/modelove-zrazky': typeof AuthenticatedAdminModeloveZrazkyRoute
   '/admin/mraz': typeof AuthenticatedAdminMrazRoute
   '/admin/radar-tuning': typeof AuthenticatedAdminRadarTuningRoute
+  '/admin/registrovani': typeof AuthenticatedAdminRegistrovaniRoute
   '/admin/statistiky': typeof AuthenticatedAdminStatistikyRoute
   '/admin/tvorba-predpovede': typeof AuthenticatedAdminTvorbaPredpovedeRoute
   '/admin/upozornenia': typeof AuthenticatedAdminUpozorneniaRoute
@@ -1169,6 +1177,7 @@ export interface FileRoutesByTo {
   '/admin/modelove-zrazky': typeof AuthenticatedAdminModeloveZrazkyRoute
   '/admin/mraz': typeof AuthenticatedAdminMrazRoute
   '/admin/radar-tuning': typeof AuthenticatedAdminRadarTuningRoute
+  '/admin/registrovani': typeof AuthenticatedAdminRegistrovaniRoute
   '/admin/statistiky': typeof AuthenticatedAdminStatistikyRoute
   '/admin/tvorba-predpovede': typeof AuthenticatedAdminTvorbaPredpovedeRoute
   '/admin/upozornenia': typeof AuthenticatedAdminUpozorneniaRoute
@@ -1319,6 +1328,7 @@ export interface FileRoutesById {
   '/_authenticated/admin/modelove-zrazky': typeof AuthenticatedAdminModeloveZrazkyRoute
   '/_authenticated/admin/mraz': typeof AuthenticatedAdminMrazRoute
   '/_authenticated/admin/radar-tuning': typeof AuthenticatedAdminRadarTuningRoute
+  '/_authenticated/admin/registrovani': typeof AuthenticatedAdminRegistrovaniRoute
   '/_authenticated/admin/statistiky': typeof AuthenticatedAdminStatistikyRoute
   '/_authenticated/admin/tvorba-predpovede': typeof AuthenticatedAdminTvorbaPredpovedeRoute
   '/_authenticated/admin/upozornenia': typeof AuthenticatedAdminUpozorneniaRoute
@@ -1469,6 +1479,7 @@ export interface FileRouteTypes {
     | '/admin/modelove-zrazky'
     | '/admin/mraz'
     | '/admin/radar-tuning'
+    | '/admin/registrovani'
     | '/admin/statistiky'
     | '/admin/tvorba-predpovede'
     | '/admin/upozornenia'
@@ -1611,6 +1622,7 @@ export interface FileRouteTypes {
     | '/admin/modelove-zrazky'
     | '/admin/mraz'
     | '/admin/radar-tuning'
+    | '/admin/registrovani'
     | '/admin/statistiky'
     | '/admin/tvorba-predpovede'
     | '/admin/upozornenia'
@@ -1760,6 +1772,7 @@ export interface FileRouteTypes {
     | '/_authenticated/admin/modelove-zrazky'
     | '/_authenticated/admin/mraz'
     | '/_authenticated/admin/radar-tuning'
+    | '/_authenticated/admin/registrovani'
     | '/_authenticated/admin/statistiky'
     | '/_authenticated/admin/tvorba-predpovede'
     | '/_authenticated/admin/upozornenia'
@@ -2578,6 +2591,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AuthenticatedAdminRadarTuningRouteImport
       parentRoute: typeof AuthenticatedAdminRoute
     }
+    '/_authenticated/admin/registrovani': {
+      id: '/_authenticated/admin/registrovani'
+      path: '/registrovani'
+      fullPath: '/admin/registrovani'
+      preLoaderRoute: typeof AuthenticatedAdminRegistrovaniRouteImport
+      parentRoute: typeof AuthenticatedAdminRoute
+    }
     '/_authenticated/admin/statistiky': {
       id: '/_authenticated/admin/statistiky'
       path: '/statistiky'
@@ -2974,6 +2994,7 @@ interface AuthenticatedAdminRouteChildren {
   AuthenticatedAdminModeloveZrazkyRoute: typeof AuthenticatedAdminModeloveZrazkyRoute
   AuthenticatedAdminMrazRoute: typeof AuthenticatedAdminMrazRoute
   AuthenticatedAdminRadarTuningRoute: typeof AuthenticatedAdminRadarTuningRoute
+  AuthenticatedAdminRegistrovaniRoute: typeof AuthenticatedAdminRegistrovaniRoute
   AuthenticatedAdminStatistikyRoute: typeof AuthenticatedAdminStatistikyRoute
   AuthenticatedAdminTvorbaPredpovedeRoute: typeof AuthenticatedAdminTvorbaPredpovedeRoute
   AuthenticatedAdminUpozorneniaRoute: typeof AuthenticatedAdminUpozorneniaRoute
@@ -2995,6 +3016,7 @@ const AuthenticatedAdminRouteChildren: AuthenticatedAdminRouteChildren = {
   AuthenticatedAdminModeloveZrazkyRoute: AuthenticatedAdminModeloveZrazkyRoute,
   AuthenticatedAdminMrazRoute: AuthenticatedAdminMrazRoute,
   AuthenticatedAdminRadarTuningRoute: AuthenticatedAdminRadarTuningRoute,
+  AuthenticatedAdminRegistrovaniRoute: AuthenticatedAdminRegistrovaniRoute,
   AuthenticatedAdminStatistikyRoute: AuthenticatedAdminStatistikyRoute,
   AuthenticatedAdminTvorbaPredpovedeRoute:
     AuthenticatedAdminTvorbaPredpovedeRoute,

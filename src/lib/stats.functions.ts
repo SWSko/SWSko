@@ -1,6 +1,7 @@
 import { createServerFn } from "@tanstack/react-start";
 import { requireSupabaseAuth } from "@/integrations/supabase/auth-middleware";
 import { PAGE_TITLES } from "@/lib/page-titles";
+import type { UserGeoStats } from "@/lib/user-geo-stats";
 
 export type StatsPeriod = "7d" | "30d" | "365d" | "all";
 
@@ -211,4 +212,17 @@ export const getJobRuns = createServerFn({ method: "GET" })
       }
     }
     return [...map.values()].sort((a, b) => a.job.localeCompare(b.job));
+  });
+
+/** Registrovaní používatelia podľa okresov (len admini a moderátori; iba súhrny). */
+export const getUserGeoStats = createServerFn({ method: "GET" })
+  .middleware([requireSupabaseAuth])
+  .handler(async ({ context }): Promise<UserGeoStats> => {
+    const [admin, moderator] = await Promise.all([
+      context.supabase.rpc("has_role", { _user_id: context.userId, _role: "admin" }),
+      context.supabase.rpc("has_role", { _user_id: context.userId, _role: "moderator" }),
+    ]);
+    if (!admin.data && !moderator.data) throw new Error("Forbidden");
+    const { loadUserGeoStats } = await import("@/lib/user-geo-stats.server");
+    return loadUserGeoStats();
   });
