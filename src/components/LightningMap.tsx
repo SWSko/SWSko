@@ -9,7 +9,6 @@ import {
   Circle,
   Polygon as MapPolygon,
   Tooltip,
-  useMap,
 } from "react-leaflet";
 import L from "leaflet";
 import "leaflet/dist/leaflet.css";
@@ -20,6 +19,8 @@ import { useLightning, type Strike } from "@/hooks/useLightning";
 import { listStrikeHistory } from "@/lib/lightning.functions";
 import { useQuery } from "@tanstack/react-query";
 import MapTimeline from "@/components/MapTimeline";
+import { FitArea, MapAreaToggle, RegionBackdrop } from "@/components/MapArea";
+import { inRegion, mapAspectClass, useMapArea, REGION_BBOX } from "@/lib/map-area";
 import { computeStormCells, compassLabel, cellLabel, combineBearings, isNearSlovakia } from "@/lib/storm-cells";
 import { useRadarMotion } from "@/hooks/useRadarMotion";
 import { radarMotionAt } from "@/lib/radar-motion";
@@ -92,16 +93,6 @@ function featureCentroid(feature: Feature): [number, number] | null {
   }
 }
 
-function FitToBounds({ data }: { data: FeatureCollection }) {
-  const map = useMap();
-  useEffect(() => {
-    const bounds = L.geoJSON(data).getBounds();
-    map.fitBounds(bounds, { padding: [8, 8] });
-    map.setMaxBounds(bounds.pad(0.08));
-  }, [data, map]);
-  return null;
-}
-
 export default function LightningMap() {
   const t = useT();
   const { lang } = useLanguage();
@@ -125,7 +116,15 @@ export default function LightningMap() {
     [geo],
   );
 
-  const strikes = useLightning(true, true, resolveOkres, nearSlovakia);
+  const [area, setArea] = useMapArea();
+  const skStrikes = useLightning(true, true, resolveOkres, nearSlovakia);
+  // okolie: samostatný odber bez zápisu do histórie SR
+  const regionStrikes = useLightning(area === "region", false, resolveOkres, undefined, REGION_BBOX);
+  const strikes = area === "region" ? regionStrikes : skStrikes;
+  const inView = useCallback(
+    (lat: number, lon: number) => (area === "region" ? inRegion(lat, lon) : nearSlovakia(lat, lon)),
+    [area, nearSlovakia],
+  );
 
   // --- časová os -------------------------------------------------------
   const [frameIndex, setFrameIndex] = useState(TL_STEPS - 1);
@@ -175,13 +174,13 @@ export default function LightningMap() {
     if (!isLive) {
       const list = (history ?? []) as Strike[];
       return list.filter(
-        (s) => s.time <= atTime && s.time >= atTime - WINDOW_MS && nearSlovakia(s.lat, s.lon),
+        (s) => s.time <= atTime && s.time >= atTime - WINDOW_MS && inView(s.lat, s.lon),
       );
     }
     const cutoff = Date.now() - WINDOW_MS;
-    return strikes.filter((s) => s.time >= cutoff && nearSlovakia(s.lat, s.lon));
+    return strikes.filter((s) => s.time >= cutoff && inView(s.lat, s.lon));
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [strikes, tick, isLive, history, atTime, nearSlovakia]);
+  }, [strikes, tick, isLive, history, atTime, inView]);
 
   // strike counts per okres
   const counts = useMemo(() => {
@@ -226,8 +225,9 @@ export default function LightningMap() {
   // búrkové bunky (zhluky výbojov) + odhad smeru pohybu
   const radarField = useRadarMotion(true);
   const cells = useMemo(() => {
-    const base = computeStormCells(recent.filter((s) => isNearSlovakia(s.lat, s.lon))).filter((c) =>
-      isNearSlovakia(c.center[0], c.center[1]),
+    const near = area === "region" ? inRegion : isNearSlovakia;
+    const base = computeStormCells(recent.filter((s) => near(s.lat, s.lon))).filter((c) =>
+      near(c.center[0], c.center[1]),
     );
 
     return base.map((cell) => {
@@ -238,17 +238,18 @@ export default function LightningMap() {
         label: cellLabel(cell, resolveOkres),
       };
     });
-  }, [recent, radarField, resolveOkres]);
+  }, [recent, radarField, resolveOkres, area]);
 
   return (
     <>
+      <MapAreaToggle area={area} onChange={setArea} />
       <div className="mb-2 flex flex-wrap items-center gap-2 text-xs">
         <span className="inline-flex items-center gap-1.5 rounded-lg border border-border/70 bg-card/60 px-3 py-1.5 font-medium text-foreground">
           <Zap className="h-3.5 w-3.5 text-yellow-400" />
           {t("map.lightning.strikesPer15Short", { count: recent.length })}
         </span>
       </div>
-      <div className="relative w-full overflow-hidden rounded-xl border border-border bg-map-surface aspect-[4/3] sm:aspect-[2/1]">
+      <div className={`relative w-full overflow-hidden rounded-xl border border-border bg-map-surface ${mapAspectClass(area)}`}>
         <MapContainer
           center={[48.7, 19.7]}
           zoom={7}
@@ -265,7 +266,7 @@ export default function LightningMap() {
         >
           {geo ? (
             <>
-              <FitToBounds data={geo} />
+              <FitArea geo={geo} area={area} />
               <GeoJSON
                 key={`lightning-${heat ? "h" : "p"}-${stormy.map((s) => `${s.name}:${s.count}`).join(",")}`}
                 data={geo}
@@ -332,6 +333,7 @@ export default function LightningMap() {
               </CircleMarker>
             );
           })}
+          <RegionBackdrop area={area} />
           <MapFullscreen />
         </MapContainer>
         <HeatToggle on={heat} onChange={setHeat} labels={["Body", "Hustota 3 h"]} />

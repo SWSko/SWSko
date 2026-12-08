@@ -3,7 +3,7 @@ import MapFullscreen from "@/components/MapFullscreen";
 import { useHeatMode } from "@/lib/heat";
 import HeatLayer, { HEAT_SCALES, HeatToggle, type HeatPoint } from "@/components/HeatLayer";
 import { useEffect, useMemo, useState } from "react";
-import { MapContainer, GeoJSON, Marker, useMap, useMapEvent } from "react-leaflet";
+import { MapContainer, GeoJSON, Marker, useMapEvent } from "react-leaflet";
 import L from "leaflet";
 import "leaflet/dist/leaflet.css";
 import { DISTRICT_BASE_STYLE } from "@/lib/geo-utils";
@@ -18,16 +18,9 @@ import WindImageExport from "@/components/WindImageExport";
 import { useIsMobile } from "@/hooks/use-mobile";
 import { useT } from "@/i18n";
 import { dirArrowHtml, dirLabel } from "@/lib/wind-dir";
-
-function FitToBounds({ data }: { data: FeatureCollection }) {
-  const map = useMap();
-  useEffect(() => {
-    const bounds = L.geoJSON(data).getBounds();
-    map.fitBounds(bounds, { padding: [8, 8] });
-    map.setMaxBounds(bounds.pad(0.08));
-  }, [data, map]);
-  return null;
-}
+import { FitArea, MapAreaToggle, RegionBackdrop } from "@/components/MapArea";
+import { mapAspectClass, useMapArea } from "@/lib/map-area";
+import { useNeighborStations } from "@/hooks/useNeighborStations";
 
 function ZoomListener({ onZoom }: { onZoom: (z: number) => void }) {
   useMapEvent("zoomend", (e) => onZoom(Math.floor(e.target.getZoom())));
@@ -53,9 +46,11 @@ function thinGusts(list: LiveGust[], limit: number): LiveGust[] {
     const dy = a.lat - b.lat;
     return dx * dx + dy * dy;
   };
-  const must = list.filter((g) => windLevel(g.gust) !== "none");
+  // silné nárazy vždy – len zo SR (stanice okolia sa len dopĺňajú, aby sa neprekrývali)
+  const isMust = (g: LiveGust) => windLevel(g.gust) !== "none" && g.stationId >= 0;
+  const must = list.filter(isMust);
   const rest = list
-    .filter((g) => windLevel(g.gust) === "none")
+    .filter((g) => !isMust(g))
     .sort((a, b) => a.lon - b.lon);
   const picked: LiveGust[] = must.length ? [...must] : [rest.shift()!];
   while (picked.length < limit && rest.length) {
@@ -88,6 +83,8 @@ export default function WindMap() {
   const isMobile = useIsMobile();
   const fetchGusts = useServerFn(listRecentGusts);
   const fetchLive = useServerFn(listLiveGusts);
+  const [area, setArea] = useMapArea();
+  const neighbors = useNeighborStations(area === "region");
 
   useEffect(() => {
     let alive = true;
@@ -128,16 +125,27 @@ export default function WindMap() {
   const top = useMemo(() => [...live].sort((a, b) => b.gust - a.gust).slice(0, 10), [live]);
   const strongest = top[0];
 
+  // vo výreze okolia pribudnú stanice CZ, AT, PL a HU
+  const all = useMemo<LiveGust[]>(() => {
+    if (area !== "region") return live;
+    const extra = neighbors
+      .filter((s) => typeof s.gust === "number" && Number.isFinite(s.gust))
+      .map((s, i) => ({ stationId: -1 - i, name: s.name, lat: s.lat as number, lon: s.lon as number, gust: s.gust as number, windDir: s.windDir ?? null, measuredAt: s.obsTime }));
+    return [...live, ...extra];
+  }, [area, live, neighbors]);
+
   const shown = useMemo(() => {
     const z = Math.floor(zoom);
     const limit = z <= 7 ? 25 : z === 8 ? 45 : z === 9 ? 80 : z === 10 ? 140 : Infinity;
-    if (!Number.isFinite(limit)) return live;
-    return thinGusts(live, isMobile ? Math.round((limit as number) * 0.6) : (limit as number));
-  }, [live, zoom, isMobile]);
+    const scale = area === "region" ? 2 : 1;
+    if (!Number.isFinite(limit)) return all;
+    return thinGusts(all, Math.round((limit as number) * scale * (isMobile ? 0.6 : 1)));
+  }, [all, zoom, isMobile, area]);
 
   return (
     <div className="space-y-4">
       <div>
+        <MapAreaToggle area={area} onChange={setArea} />
         <div className="mb-2 flex flex-wrap items-center gap-2 text-xs">
           <span className="inline-flex items-center gap-1.5 rounded-lg border border-border/70 bg-card/60 px-3 py-1.5 font-medium text-foreground">
             <Wind className="h-3.5 w-3.5 text-primary" />
@@ -146,7 +154,7 @@ export default function WindMap() {
               : t("map.wind.noneNotable")}
           </span>
         </div>
-        <div className="relative w-full overflow-hidden rounded-xl border border-border bg-map-surface aspect-[4/3] sm:aspect-[2/1]">
+        <div className={`relative w-full overflow-hidden rounded-xl border border-border bg-map-surface ${mapAspectClass(area)}`}>
         {geo ? (
           <>
           <MapContainer
@@ -162,7 +170,7 @@ export default function WindMap() {
             maxZoom={12}
             style={{ height: "100%", width: "100%", background: "var(--map-surface)" }}
           >
-            <FitToBounds data={geo} />
+            <FitArea geo={geo} area={area} />
             <ZoomListener onZoom={setZoom} />
             {heat && geo ? <HeatLayer points={heatPoints} clip={geo} stops={HEAT_SCALES.wind} /> : null}
             <GeoJSON
@@ -199,6 +207,7 @@ export default function WindMap() {
                 </Marker>
               );
             })}
+            <RegionBackdrop area={area} labels={false} />
             <MapFullscreen />
           </MapContainer>
           <HeatToggle on={heat} onChange={setHeat} />

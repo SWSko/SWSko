@@ -24,7 +24,8 @@ import { compassLabel } from "@/lib/storm-cells";
 import PrecipImageExport from "@/components/PrecipImageExport";
 import { loadRadarTuning, type RadarTuningConfig } from "@/lib/radar-tuning";
 import { useT, useLanguage, translate } from "@/i18n";
-import PrecipMapBounds from "@/components/PrecipMapBounds";
+import { FitArea, MapAreaToggle, RegionBackdrop } from "@/components/MapArea";
+import { inRegion, mapAspectClass, useMapArea, REGION_BBOX } from "@/lib/map-area";
 
 function escapeHtml(s: string): string {
   return s
@@ -144,6 +145,9 @@ export default function PrecipMap({ country = "SK" }: { country?: CountryCode } 
   const t = useT();
   const { lang } = useLanguage();
   const conf = COUNTRY[country];
+  const [savedArea, setArea] = useMapArea();
+  const area = country === "SK" ? savedArea : "sk";
+  const bbox = area === "region" ? REGION_BBOX : conf.bbox;
   const [geo, setGeo] = useState<FeatureCollection | null>(null);
   const [grid, setGrid] = useState<PrecipGrid | null>(null);
   const [loading, setLoading] = useState(true);
@@ -224,7 +228,7 @@ export default function PrecipMap({ country = "SK" }: { country?: CountryCode } 
         if (g) return g;
       }
       // záloha: farebné dlaždice RainViewer
-      return await fetchPrecipGrid(isLive ? undefined : activeTime, config.classify, conf.bbox);
+      return await fetchPrecipGrid(isLive ? undefined : activeTime, config.classify, bbox);
     };
     loadGrid()
       .then((g) => {
@@ -243,7 +247,7 @@ export default function PrecipMap({ country = "SK" }: { country?: CountryCode } 
         }
       })
       .finally(() => setLoading(false));
-  }, [isLive, activeTime, config, conf.bbox]);
+  }, [isLive, activeTime, config, bbox]);
 
   useEffect(() => {
     load();
@@ -292,6 +296,12 @@ export default function PrecipMap({ country = "SK" }: { country?: CountryCode } 
     };
   }, [grid, index, resolveOkres, radarField, config.cluster]);
 
+  // výrez okolia: zrážky kreslíme aj za hranicou (len obraz, prehľady ostávajú pre SR)
+  const regionAnalysis = useMemo<PrecipAnalysis | null>(() => {
+    if (area !== "region" || !grid) return null;
+    return analyzePrecip(grid, (lat, lon) => (inRegion(lat, lon) ? "okolie" : null), config.cluster);
+  }, [area, grid, config.cluster]);
+
   const okresLevel = useMemo(() => {
     const m: Record<string, number> = {};
     for (const o of analysis?.okresy ?? []) m[normalize(o.name)] = o.maxLevel;
@@ -320,6 +330,7 @@ export default function PrecipMap({ country = "SK" }: { country?: CountryCode } 
 
   return (
     <>
+      {country === "SK" ? <MapAreaToggle area={area} onChange={setArea} /> : null}
       <div className="mb-2 flex flex-wrap items-center gap-2 text-xs">
         <span className="inline-flex items-center gap-1.5 rounded-lg border border-border/70 bg-card/60 px-3 py-1.5 font-medium text-foreground">
           {loading ? (
@@ -341,7 +352,7 @@ export default function PrecipMap({ country = "SK" }: { country?: CountryCode } 
           </span>
         )}
       </div>
-      <div className="relative w-full overflow-hidden rounded-xl border border-border bg-map-surface aspect-[4/3] sm:aspect-[2/1]">
+      <div className={`relative w-full overflow-hidden rounded-xl border border-border bg-map-surface ${mapAspectClass(area)}`}>
         <MapContainer
           center={conf.center}
           zoom={7}
@@ -358,7 +369,7 @@ export default function PrecipMap({ country = "SK" }: { country?: CountryCode } 
         >
           {geo ? (
             <>
-              <PrecipMapBounds data={geo} />
+              <FitArea geo={geo} area={area} />
               <GeoJSON
                 key={`precip-${grid?.time ?? 0}`}
                 data={geo}
@@ -368,7 +379,8 @@ export default function PrecipMap({ country = "SK" }: { country?: CountryCode } 
             </>
           ) : null}
 
-          <PrecipRaster grid={grid} analysis={analysis} />
+          <PrecipRaster grid={grid} analysis={regionAnalysis ?? analysis} />
+          <RegionBackdrop area={area} />
           <MapFullscreen />
         </MapContainer>
       </div>

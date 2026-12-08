@@ -10,6 +10,8 @@ export const sk = {
   "jav.Záplava": "Záplava",
   "jav.Sneženie": "Sneženie",
   "jav.Poľadovica": "Poľadovica",
+  "jav.Mrznúci dážď": "Mrznúci dážď",
+  "jav.Zmrznutý dážď": "Zmrznutý dážď",
   "jav.Tornádo / húľava": "Tornádo / húľava",
   "jav.Hmla": "Hmla",
   "jav.Vysoké teploty": "Vysoká teplota vzduchu",

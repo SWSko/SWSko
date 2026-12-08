@@ -18,6 +18,7 @@ import { Button } from "@/components/ui/button";
 import { Slider } from "@/components/ui/slider";
 import { useT } from "@/i18n";
 import PrecipMapBounds from "@/components/PrecipMapBounds";
+import { mapAspectClass } from "@/lib/map-area";
 
 type MapStation = StationPrecipSum;
 
@@ -211,7 +212,7 @@ export default function StationPrecipMap() {
         ) : null}
       </div>
 
-      <div className="relative w-full overflow-hidden rounded-xl border border-border bg-map-surface aspect-[4/3] sm:aspect-[2/1]">
+      <div className={`relative w-full overflow-hidden rounded-xl border border-border bg-map-surface ${mapAspectClass("sk")}`}>
         <MapContainer
           zoomSnap={0.25}
           center={[48.7, 19.7]}

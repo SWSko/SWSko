@@ -1,6 +1,6 @@
 import MapFullscreen from "@/components/MapFullscreen";
 import { useEffect, useMemo, useState } from "react";
-import { MapContainer, GeoJSON, ImageOverlay, Pane, TileLayer, useMap } from "react-leaflet";
+import { MapContainer, GeoJSON, ImageOverlay, Pane, TileLayer } from "react-leaflet";
 import L from "leaflet";
 import "leaflet/dist/leaflet.css";
 import type { FeatureCollection } from "geojson";
@@ -8,7 +8,9 @@ import { Loader2, RefreshCw, Radar as RadarIcon } from "lucide-react";
 import { DISTRICT_BASE_STYLE } from "@/lib/geo-utils";
 import MapTimeline from "@/components/MapTimeline";
 import RadarImageExport from "@/components/RadarImageExport";
-import { RADAR_REGION_BOUNDS, SHMU_BOUNDS, type RadarArea } from "@/lib/radar-image";
+import { SHMU_BOUNDS } from "@/lib/radar-image";
+import { FitArea, MapAreaToggle } from "@/components/MapArea";
+import { mapAspectClass, useMapArea } from "@/lib/map-area";
 import { useT } from "@/i18n";
 
 type ShmuFrame = { file: string; time: string };
@@ -17,24 +19,6 @@ const SHMU_LATLNG_BOUNDS: L.LatLngBoundsExpression = [
   [SHMU_BOUNDS.south, SHMU_BOUNDS.west],
   [SHMU_BOUNDS.north, SHMU_BOUNDS.east],
 ];
-
-const REGION_LATLNG_BOUNDS = L.latLngBounds(
-  [RADAR_REGION_BOUNDS.south, RADAR_REGION_BOUNDS.west],
-  [RADAR_REGION_BOUNDS.north, RADAR_REGION_BOUNDS.east],
-);
-
-const AREA_KEY = "sws-radar-area";
-
-function FitToBounds({ data, area }: { data: FeatureCollection; area: RadarArea }) {
-  const map = useMap();
-  useEffect(() => {
-    const bounds = area === "region" ? REGION_LATLNG_BOUNDS : L.geoJSON(data).getBounds();
-    map.setMaxBounds(undefined as unknown as L.LatLngBoundsExpression);
-    map.fitBounds(bounds, { padding: [8, 8] });
-    map.setMaxBounds(bounds.pad(0.08));
-  }, [data, map, area]);
-  return null;
-}
 
 /** Radar SHMÚ na našej statickej mape okresov (rovnaký vzhľad ako blesky/vietor/hlásenia). */
 export default function RadarStaticMap() {
@@ -45,24 +29,7 @@ export default function RadarStaticMap() {
   const [loading, setLoading] = useState(true);
   const [failed, setFailed] = useState(false);
   const [ready, setReady] = useState(0);
-  const [area, setAreaState] = useState<RadarArea>("sk");
-
-  // zapamätaný výrez (Slovensko / Slovensko a okolie)
-  useEffect(() => {
-    try {
-      if (localStorage.getItem(AREA_KEY) === "region") setAreaState("region");
-    } catch {
-      /* súkromný režim */
-    }
-  }, []);
-  const setArea = (next: RadarArea) => {
-    setAreaState(next);
-    try {
-      localStorage.setItem(AREA_KEY, next);
-    } catch {
-      /* súkromný režim */
-    }
-  };
+  const [area, setArea] = useMapArea();
 
   useEffect(() => {
     let cancel = false;
@@ -130,28 +97,7 @@ export default function RadarStaticMap() {
 
   return (
     <>
-      <div className="mb-2 inline-flex rounded-lg border border-border/70 bg-card/60 p-0.5 text-xs" role="group" aria-label="Výrez radaru">
-        {(
-          [
-            ["sk", "Slovensko"],
-            ["region", "Slovensko a okolie"],
-          ] as const
-        ).map(([value, text]) => (
-          <button
-            key={value}
-            type="button"
-            aria-pressed={area === value}
-            onClick={() => setArea(value)}
-            className={`rounded-md px-3 py-1 font-medium transition-colors ${
-              area === value
-                ? "bg-primary text-primary-foreground"
-                : "text-muted-foreground hover:text-foreground"
-            }`}
-          >
-            {text}
-          </button>
-        ))}
-      </div>
+      <MapAreaToggle area={area} onChange={setArea} />
 
       <div className="mb-2 flex flex-wrap items-center gap-2 text-xs">
         <span className="inline-flex items-center gap-1.5 rounded-lg border border-border/70 bg-card/60 px-3 py-1.5 font-medium text-foreground">
@@ -171,7 +117,7 @@ export default function RadarStaticMap() {
         </button>
       </div>
 
-      <div className="relative w-full overflow-hidden rounded-xl border border-border bg-map-surface aspect-[4/3] sm:aspect-[2/1]">
+      <div className={`relative w-full overflow-hidden rounded-xl border border-border bg-map-surface ${mapAspectClass(area)}`}>
         <MapContainer
           center={[48.7, 19.7]}
           zoom={7}
@@ -188,7 +134,7 @@ export default function RadarStaticMap() {
         >
           {geo ? (
             <>
-              <FitToBounds data={geo} area={area} />
+              <FitArea geo={geo} area={area} />
               <GeoJSON data={geo} style={() => ({ ...DISTRICT_BASE_STYLE })} />
             </>
           ) : null}

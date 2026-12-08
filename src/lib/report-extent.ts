@@ -14,6 +14,8 @@ const JAV_RADIUS_KM: Record<string, number> = {
   Záplava: 7,
   Sneženie: 12,
   Poľadovica: 10,
+  "Mrznúci dážď": 10,
+  "Zmrznutý dážď": 10,
   "Tornádo / húľava": 5,
   Hmla: 12,
   "Vysoké teploty": 15,

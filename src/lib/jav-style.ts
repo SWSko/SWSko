@@ -8,6 +8,8 @@ export const JAV_STYLE: Record<string, { color: string; emoji: string }> = {
   Záplava: { color: "#0ea5e9", emoji: "🌊" },
   Sneženie: { color: "#e2e8f0", emoji: "❄️" },
   Poľadovica: { color: "#7dd3fc", emoji: "🧊" },
+  "Mrznúci dážď": { color: "#38bdf8", emoji: "🌧️" },
+  "Zmrznutý dážď": { color: "#a5b4fc", emoji: "🌨️" },
   "Tornádo / húľava": { color: "#ef4444", emoji: "🌪️" },
   Hmla: { color: "#94a3b8", emoji: "🌫️" },
   "Vysoké teploty": { color: "#f43f5e", emoji: "🌡️" },

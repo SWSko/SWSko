@@ -11,6 +11,15 @@ export type ChangelogEntry = {
 /** Novinky zobrazované v paneli aktualizácie (najnovšie hore). */
 export const CHANGELOG: ChangelogEntry[] = [
   {
+    version: "2026.12.08-1",
+    date: "8. 12. 2026",
+    items: [
+      "Hlásenia: nové javy Mrznúci dážď a Zmrznutý dážď.",
+      "Družica, blesky, teplota, zrážky a vietor majú prepínač Slovensko / Slovensko a okolie ako radar. V okolí pribudnú výboje, zrážky a stanice z Česka, Rakúska, Poľska a Maďarska. Výber si web zapamätá.",
+      "Mapy sa samy prispôsobia veľkosti obrazovky aj po otočení mobilu a na mobile majú vyšší rámik.",
+    ],
+  },
+  {
     version: "2026.12.07-16",
     date: "7. 12. 2026",
     items: [

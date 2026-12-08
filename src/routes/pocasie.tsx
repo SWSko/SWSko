@@ -55,7 +55,7 @@ function PocasiePage() {
     <>
       {/* Rovnaká mapa teplôt ako na úvode, pod ňou pôvodný obsah stránky. */}
       <ClientOnly fallback={null}>
-        <HomeTemperatureMap />
+        <HomeTemperatureMap areaToggle />
       </ClientOnly>
     <div className="mx-auto w-full max-w-7xl px-4 pb-10 pt-4 sm:px-6">
       <header className="mb-6 flex flex-wrap items-end justify-between gap-3">

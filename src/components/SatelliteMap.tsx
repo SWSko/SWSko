@@ -1,6 +1,5 @@
 import { useEffect, useMemo, useState } from "react";
-import { GeoJSON, ImageOverlay, MapContainer, Pane, TileLayer, useMap } from "react-leaflet";
-import L from "leaflet";
+import { GeoJSON, ImageOverlay, MapContainer, Pane, TileLayer } from "react-leaflet";
 import "leaflet/dist/leaflet.css";
 import type { FeatureCollection } from "geojson";
 import { Loader2, RefreshCw, Satellite } from "lucide-react";
@@ -9,6 +8,8 @@ import MapTimeline from "@/components/MapTimeline";
 import SatelliteLegend from "@/components/SatelliteLegend";
 import SatelliteImageExport from "@/components/SatelliteImageExport";
 import { COUNTRIES } from "@/lib/countries";
+import { FitArea, MapAreaToggle } from "@/components/MapArea";
+import { mapAspectClass, useMapArea } from "@/lib/map-area";
 import type { CountryCode } from "@/lib/countries";
 import {
   SATELLITE_LAYERS,
@@ -22,15 +23,6 @@ import {
 } from "@/lib/satellite";
 
 type LatLngBox = [[number, number], [number, number]];
-
-function FitCountry({ view, bounds }: { view: LatLngBox; bounds: LatLngBox }) {
-  const map = useMap();
-  useEffect(() => {
-    map.setMaxBounds(L.latLngBounds(bounds).pad(0.05));
-    map.fitBounds(L.latLngBounds(view), { padding: [4, 4] });
-  }, [map, view, bounds]);
-  return null;
-}
 
 type FrameState = { time: number; url: string; ok: boolean | null };
 
@@ -51,6 +43,8 @@ export default function SatelliteMap({ country = "SK" }: { country?: CountryCode
     ],
     [region],
   );
+  const [savedArea, setArea] = useMapArea();
+  const area = country === "SK" ? savedArea : "sk";
   const [layerId, setLayerId] = useState<SatelliteLayerId>("geocolour");
   const layer = SATELLITE_LAYERS.find((l) => l.id === layerId)!;
   const [tick, setTick] = useState(0);
@@ -200,7 +194,8 @@ export default function SatelliteMap({ country = "SK" }: { country?: CountryCode
         </div>
       </div>
 
-      <div className="relative aspect-[4/3] w-full overflow-hidden rounded-xl border border-border bg-map-surface sm:aspect-[2/1]">
+      {country === "SK" ? <MapAreaToggle area={area} onChange={setArea} /> : null}
+      <div className={`relative w-full overflow-hidden rounded-xl border border-border bg-map-surface ${mapAspectClass(area)}`}>
         <MapContainer
           center={[(region.view.south + region.view.north) / 2, (region.view.west + region.view.east) / 2]}
           zoom={7}
@@ -211,7 +206,7 @@ export default function SatelliteMap({ country = "SK" }: { country?: CountryCode
           attributionControl
           scrollWheelZoom={false}
         >
-          <FitCountry view={VIEW} bounds={BOUNDS} />
+          <FitArea area={area} bounds={VIEW} />
           {ready.map((f, i) => (
             <ImageOverlay
               key={f.url}

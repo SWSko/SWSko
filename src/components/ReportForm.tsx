@@ -25,6 +25,7 @@ const INTENSITY: Record<string, string[]> = {
   Záplava: ["voda na ceste", "zatopené dvory a pivnice", "zatopené domy"],
   Hmla: ["dohľadnosť pod 200 m", "dohľadnosť pod 50 m"],
   Poľadovica: ["miestami", "súvislá vrstva"],
+  "Mrznúci dážď": ["slabý, miestami námraza", "súvislá ľadová vrstva", "ľad láme konáre a drôty"],
   "Prívalový dážď": ["voda na ceste", "zatopené dvory a pivnice"],
 };
 const AGO = [0, 15, 30, 60];

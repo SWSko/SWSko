@@ -9,6 +9,8 @@ import { getSkObservations } from "@/lib/observations.functions";
 import { isExcludedFromTemp } from "@/lib/shmu-stations";
 import { useT } from "@/i18n";
 import { fmtC } from "@/lib/format-num";
+import { MapAreaToggle } from "@/components/MapArea";
+import { mapAspectClass, useMapArea } from "@/lib/map-area";
 
 const TemperatureMap = lazyRetry(() => import("@/components/TemperatureMap"));
 
@@ -21,8 +23,11 @@ function hhmm(iso: string): string {
 }
 
 /** Mapa aktuálnych teplôt na úvodnej obrazovke s najvyšším a najnižším meraním. */
-export default function HomeTemperatureMap() {
+/** `areaToggle` – prepínač Slovensko / Slovensko a okolie (stránka Teplota). */
+export default function HomeTemperatureMap({ areaToggle = false }: { areaToggle?: boolean } = {}) {
   const t = useT();
+  const [savedArea, setArea] = useMapArea();
+  const area = areaToggle ? savedArea : "sk";
   const fetchObs = useServerFn(getSkObservations);
   const { data, isPending } = useQuery({
     queryKey: ["sk-observations"],
@@ -109,7 +114,12 @@ export default function HomeTemperatureMap() {
         </div>
       </div>
 
-      <div className="aspect-[4/3] w-full sm:mx-auto sm:aspect-[2/1] sm:max-w-7xl sm:px-6">
+      {areaToggle ? (
+        <div className="mx-auto w-full max-w-7xl px-4 sm:px-6">
+          <MapAreaToggle area={area} onChange={setArea} />
+        </div>
+      ) : null}
+      <div className={`w-full sm:mx-auto sm:max-w-7xl sm:px-6 ${mapAspectClass(area)}`}>
         <ClientOnly
           fallback={
             <div className="flex h-full w-full items-center justify-center rounded-xl border border-border bg-card/40">
@@ -131,7 +141,7 @@ export default function HomeTemperatureMap() {
               </div>
             }
           >
-            <TemperatureMap readings={readings} className="sm:rounded-xl" />
+            <TemperatureMap readings={readings} area={area} className="sm:rounded-xl" />
           </Suspense>
           </SectionBoundary>
         </ClientOnly>

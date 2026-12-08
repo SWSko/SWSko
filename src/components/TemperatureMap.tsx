@@ -7,7 +7,6 @@ import {
   MapContainer,
   GeoJSON,
   Marker,
-  useMap,
   useMapEvent,
 } from "react-leaflet";
 import L from "leaflet";
@@ -20,6 +19,9 @@ import type { FeatureCollection } from "geojson";
 import type { StationReading } from "@/lib/station-types";
 import { Loader2 } from "lucide-react";
 import { fmt1, fmtC } from "@/lib/format-num";
+import { FitArea, RegionBackdrop } from "@/components/MapArea";
+import { type MapArea } from "@/lib/map-area";
+import { useNeighborStations } from "@/hooks/useNeighborStations";
 
 /** Farba podľa teploty — zhodná so škálou v denných extrémoch a exportoch. */
 function tempColor(t: number): string {
@@ -30,16 +32,6 @@ function tempColor(t: number): string {
   if (t <= 25) return "#fbbf24";
   if (t <= 32) return "#fb923c";
   return "#ef4444";
-}
-
-function FitToBounds({ data }: { data: FeatureCollection }) {
-  const map = useMap();
-  useEffect(() => {
-    const bounds = L.geoJSON(data).getBounds();
-    map.fitBounds(bounds, { padding: [8, 8] });
-    map.setMaxBounds(bounds.pad(0.12));
-  }, [data, map]);
-  return null;
 }
 
 function ZoomListener({ onZoom }: { onZoom: (z: number) => void }) {
@@ -80,10 +72,12 @@ function thinStations(list: StationReading[], limit: number): StationReading[] {
 type TemperatureMapProps = {
   readings: StationReading[];
   className?: string;
+  /** výrez mapy; „region“ pridá stanice susedných krajín */
+  area?: MapArea;
 };
 
 /** Interaktívna mapa Slovenska s aktuálnymi teplotami zo staníc. */
-export default function TemperatureMap({ readings, className }: TemperatureMapProps) {
+export default function TemperatureMap({ readings, className, area = "sk" }: TemperatureMapProps) {
   const [geo, setGeo] = useState<FeatureCollection | null>(null);
   const [zoom, setZoom] = useState(7);
   const [heat, setHeat] = useHeatMode("temp");
@@ -103,8 +97,9 @@ export default function TemperatureMap({ readings, className }: TemperatureMapPr
     };
   }, []);
 
+  const neighbors = useNeighborStations(area === "region");
   const withCoords = useMemo(() => {
-    const coords = readings.filter(
+    const coords = [...readings, ...neighbors].filter(
       (r) => typeof r.lat === "number" && typeof r.lon === "number",
     );
     // Postupné zahusťovanie — každé priblíženie pridá ďalšie stanice.
@@ -112,8 +107,9 @@ export default function TemperatureMap({ readings, className }: TemperatureMapPr
     const limit =
       z <= 7 ? 25 : z === 8 ? 45 : z === 9 ? 80 : z === 10 ? 140 : Infinity;
     if (!Number.isFinite(limit)) return coords;
-    return thinStations(coords, isMobile ? Math.round((limit as number) * 0.6) : (limit as number));
-  }, [readings, zoom, isMobile]);
+    const scale = area === "region" ? 2 : 1;
+    return thinStations(coords, Math.round((limit as number) * scale * (isMobile ? 0.6 : 1)));
+  }, [readings, neighbors, zoom, isMobile, area]);
 
   const trends = useStationTrends();
 
@@ -147,7 +143,7 @@ export default function TemperatureMap({ readings, className }: TemperatureMapPr
           touchZoom
           maxZoom={12}
         >
-          <FitToBounds data={geo} />
+          <FitArea geo={geo} area={area} />
           <ZoomListener onZoom={setZoom} />
           {heat ? <HeatLayer points={heatPoints} clip={geo} stops={HEAT_SCALES.temp} /> : null}
           <GeoJSON
@@ -188,6 +184,7 @@ export default function TemperatureMap({ readings, className }: TemperatureMapPr
               </MapInfo>
             </Marker>
           ))}
+          <RegionBackdrop area={area} labels={false} />
           <MapFullscreen />
         </MapContainer>
       ) : null}
