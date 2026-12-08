@@ -11,6 +11,14 @@ export type ChangelogEntry = {
 /** Novinky zobrazované v paneli aktualizácie (najnovšie hore). */
 export const CHANGELOG: ChangelogEntry[] = [
   {
+    version: "2026.12.08-4",
+    date: "8. 12. 2026",
+    items: [
+      "Všetky mapy sa dajú približovať tlačidlami +/−, prstami aj dvojklikom – aj bez celej obrazovky. Pri priblížení ostanú hranice okresov ostré.",
+      "Tlačidlo na celú obrazovku majú aj družica, radar Európa, výškové mapy, denné extrémy a mapa upozornení.",
+    ],
+  },
+  {
     version: "2026.12.08-3",
     date: "8. 12. 2026",
     items: [

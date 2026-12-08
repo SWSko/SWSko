@@ -166,7 +166,7 @@ export default function CountryLightningMap({ country }: { country: Country }) {
           center={conf.center}
           zoom={conf.zoom}
           style={{ height: "100%", width: "100%", background: "var(--map-surface)" }}
-          zoomControl={false}
+          zoomControl
           attributionControl={false}
           scrollWheelZoom
           zoomSnap={0.25}

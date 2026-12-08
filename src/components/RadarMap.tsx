@@ -1,3 +1,4 @@
+import MapFullscreen from "@/components/MapFullscreen";
 import { useEffect, useMemo, useRef, useState } from "react";
 import { MapContainer, TileLayer, LayerGroup, WMSTileLayer, ImageOverlay } from "react-leaflet";
 import L from "leaflet";
@@ -233,6 +234,7 @@ export default function RadarMap() {
           url="https://services.arcgisonline.com/ArcGIS/rest/services/Canvas/World_Dark_Gray_Reference/MapServer/tile/{z}/{y}/{x}"
           zIndex={650}
         />
+        <MapFullscreen />
       </MapContainer>
 
       <div className="pointer-events-none absolute right-3 top-3 z-[500] flex flex-col gap-2">

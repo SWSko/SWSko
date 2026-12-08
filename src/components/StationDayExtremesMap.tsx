@@ -1,3 +1,4 @@
+import MapFullscreen from "@/components/MapFullscreen";
 import { useEffect, useMemo, useState } from "react";
 import { MapContainer, GeoJSON, CircleMarker, Popup, Tooltip, useMap } from "react-leaflet";
 import L from "leaflet";
@@ -318,6 +319,7 @@ export default function StationDayExtremesMap() {
                 </CircleMarker>
               );
             })}
+            <MapFullscreen />
           </MapContainer>
         ) : (
           <div className="flex aspect-[2/1] items-center justify-center">

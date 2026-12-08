@@ -1,3 +1,4 @@
+import MapFullscreen from "@/components/MapFullscreen";
 import { useEffect, useMemo, useState } from "react";
 import { GeoJSON, ImageOverlay, MapContainer, Pane, TileLayer } from "react-leaflet";
 import "leaflet/dist/leaflet.css";
@@ -242,6 +243,7 @@ export default function SatelliteMap({ country = "SK" }: { country?: CountryCode
               maxZoom={10}
             />
           </Pane>
+          <MapFullscreen />
         </MapContainer>
       </div>
 

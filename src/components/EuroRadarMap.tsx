@@ -1,3 +1,4 @@
+import MapFullscreen from "@/components/MapFullscreen";
 import { useEffect, useMemo, useState } from "react";
 import { MapContainer, ImageOverlay, TileLayer, Pane, useMap, useMapEvents } from "react-leaflet";
 import L from "leaflet";
@@ -212,6 +213,7 @@ export default function EuroRadarMap() {
             zIndex={650}
             maxZoom={15}
           />
+          <MapFullscreen />
         </MapContainer>
       </div>
 

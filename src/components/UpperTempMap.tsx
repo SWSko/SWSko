@@ -1,3 +1,4 @@
+import MapFullscreen from "@/components/MapFullscreen";
 import { useEffect, useMemo, useRef, useState } from "react";
 import { MapContainer, ImageOverlay, TileLayer, Pane, Polyline, GeoJSON, Tooltip, useMap, useMapEvents, Popup } from "react-leaflet";
 import L from "leaflet";
@@ -288,6 +289,7 @@ export default function UpperTempMap() {
               </div>
             </Popup>
           )}
+          <MapFullscreen />
         </MapContainer>
         {!d && (
           <div className="absolute inset-0 z-[500] flex flex-col items-center justify-center gap-2 bg-background/60 text-sm">

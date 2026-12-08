@@ -217,14 +217,15 @@ export default function CountryRadarMap({ country }: { country: Country }) {
           center={conf.center}
           zoom={conf.zoom}
           style={{ height: "100%", width: "100%", background: "var(--map-surface)" }}
-          zoomControl={false}
+          zoomControl
           attributionControl={false}
-          dragging={false}
+          dragging
           scrollWheelZoom={false}
-          doubleClickZoom={false}
-          touchZoom={false}
+          doubleClickZoom
+          touchZoom
           boxZoom={false}
           keyboard={false}
+          maxZoom={12}
           zoomSnap={0.1}
         >
           {geo ? (

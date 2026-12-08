@@ -1,3 +1,4 @@
+import MapFullscreen from "@/components/MapFullscreen";
 import { useEffect, useMemo, useState } from "react";
 import { MapContainer, GeoJSON, useMap } from "react-leaflet";
 import L from "leaflet";
@@ -71,10 +72,12 @@ export default function WarningsMap({
           center={[48.7, 19.7]}
           zoom={7}
           zoomSnap={0.25}
-          zoomControl={false}
+          zoomControl={!onToggle}
           scrollWheelZoom={false}
           dragging={!onToggle}
+          touchZoom={!onToggle}
           doubleClickZoom={false}
+          maxZoom={12}
           attributionControl={false}
           style={{ height: "100%", width: "100%", background: "var(--map-surface)" }}
         >
@@ -110,6 +113,7 @@ export default function WarningsMap({
               if (int && int > 1) layer.on("add", () => (layer as L.Path).bringToFront());
             }}
           />
+          {!onToggle ? <MapFullscreen /> : null}
         </MapContainer>
       ) : null}
     </div>
