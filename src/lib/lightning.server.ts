@@ -55,7 +55,6 @@ export async function loadDistricts(
   return [];
 }
 
-
 function ringContains(ring: number[][], lon: number, lat: number): boolean {
   let inside = false;
   for (let i = 0, j = ring.length - 1; i < ring.length; j = i++) {
@@ -95,9 +94,16 @@ type AdminClient = SupabaseClient<Database>;
 
 /** Resolve districts from trusted polygons, never from browser-supplied names. */
 export async function loadLightningDistricts(origin: string) {
-  const files = ["sk-districts", "cz-districts", "at-districts", "pl-districts", "hu-districts"] as const;
+  const files = [
+    "sk-districts",
+    "cz-districts",
+    "at-districts",
+    "pl-districts",
+    "hu-districts",
+  ] as const;
   const groups = await Promise.all(files.map((file) => loadDistricts(origin, file)));
-  if (groups.some((features) => !features.length)) throw new Error("Lightning district boundaries unavailable");
+  if (groups.some((features) => !features.length))
+    throw new Error("Lightning district boundaries unavailable");
   return groups.flat();
 }
 
@@ -181,105 +187,130 @@ export async function detectStorms(supabaseAdmin: AdminClient): Promise<void> {
   const { HU_DISTRICT_CENTERS } = await import("@/lib/hu-districts");
   const huNames = new Set(HU_DISTRICT_CENTERS.map((d) => d.name));
 
-  for (const [okres, info] of hot) {
-    const severeStorm = info.count >= STORM_THRESHOLD * 3;
-    // okres s čerstvým hlásením búrky preskočíme – okrem zosilnenia na silnú búrku,
-    // ktorá upozorní (len push a zvonček) aj počas blokovania
-    const escalation = blocked.has(okres);
-    if (escalation && !severeStorm) continue;
-    const cLat = info.lat / info.count;
-    const cLon = info.lon / info.count;
-    const isCz = czNames.has(okres);
-    const isAt = !isCz && atNames.has(okres);
-    const isPl = !isCz && !isAt && plNames.has(okres);
-    const isHu = !isCz && !isAt && !isPl && huNames.has(okres);
-    const country = isCz ? "CZ" : isAt ? "AT" : isPl ? "PL" : isHu ? "HU" : "SK";
-    const url =
-      country === "SK" ? "/blesky" : `/${country.toLowerCase()}/blesky`;
-    const suffix =
-      country === "SK" ? "" : ` (${{ CZ: "Česko", AT: "Rakúsko", PL: "Poľsko", HU: "Maďarsko" }[country as "CZ" | "AT" | "PL" | "HU"]})`;
-    let place = okres;
-    let placeLabel = okres;
-    if (country === "SK" && !escalation) {
-      const { describePlace } = await import("@/lib/obce.server");
-      place = await describePlace(PUBLIC_ORIGIN, cLat, cLon, okres);
-      placeLabel = place.replace(/\s*\(okres .*\)$/, "");
-    }
-    if (!escalation) {
-    const { data: inserted, error: insertError } = await supabaseAdmin
-      .from("reports")
-      .upsert(
-        {
-          typ_javu: "Búrka",
-          lokalita: placeLabel || okres,
-          okres,
-          text_hlasenia: `Búrka — ${place}, ${info.count} výbojov za posledných 15 minút.`,
-          author_id: null,
-          author_name: "SWS",
-          lat: cLat,
-          lon: cLon,
-          is_auto: true,
-          country,
-          auto_key: autoKey(okres),
-        },
-        { onConflict: "auto_key", ignoreDuplicates: true },
-      )
-      .select("id");
-    if (insertError)
-      throw new Error(`Automatic report insert failed for ${okres}: ${insertError.message}`);
-    if (!inserted?.length) continue;
-    blocked.add(okres);
+  const stormFlashes = new Map<string, Array<{ place: string; count: number; url: string }>>();
+  try {
+    for (const [okres, info] of hot) {
+      const severeStorm = info.count >= STORM_THRESHOLD * 3;
+      // okres s čerstvým hlásením búrky preskočíme – okrem zosilnenia na silnú búrku,
+      // ktorá upozorní (len push a zvonček) aj počas blokovania
+      const escalation = blocked.has(okres);
+      if (escalation && !severeStorm) continue;
+      const cLat = info.lat / info.count;
+      const cLon = info.lon / info.count;
+      const isCz = czNames.has(okres);
+      const isAt = !isCz && atNames.has(okres);
+      const isPl = !isCz && !isAt && plNames.has(okres);
+      const isHu = !isCz && !isAt && !isPl && huNames.has(okres);
+      const country = isCz ? "CZ" : isAt ? "AT" : isPl ? "PL" : isHu ? "HU" : "SK";
+      const url = country === "SK" ? "/blesky" : `/${country.toLowerCase()}/blesky`;
+      let place = okres;
+      let placeLabel = okres;
+      if (country === "SK" && !escalation) {
+        const { describePlace } = await import("@/lib/obce.server");
+        place = await describePlace(PUBLIC_ORIGIN, cLat, cLon, okres);
+        placeLabel = place.replace(/\s*\(okres .*\)$/, "");
+      }
+      if (!escalation) {
+        const { data: inserted, error: insertError } = await supabaseAdmin
+          .from("reports")
+          .upsert(
+            {
+              typ_javu: "Búrka",
+              lokalita: placeLabel || okres,
+              okres,
+              text_hlasenia: `Búrka — ${place}, ${info.count} výbojov za posledných 15 minút.`,
+              author_id: null,
+              author_name: "SWS",
+              lat: cLat,
+              lon: cLon,
+              is_auto: true,
+              country,
+              auto_key: autoKey(okres),
+            },
+            { onConflict: "auto_key", ignoreDuplicates: true },
+          )
+          .select("id");
+        if (insertError)
+          throw new Error(`Automatic report insert failed for ${okres}: ${insertError.message}`);
+        if (!inserted?.length) continue;
+        blocked.add(okres);
 
-    const { error: flashError } = await supabaseAdmin.from("flash_news").insert({
-      message: `Búrka — ${place}${suffix}, ${info.count} výbojov za posledných 15 minút.`,
-      severity: info.count >= STORM_THRESHOLD * 3 ? "danger" : "warning",
+        // flash správy zbierame po krajinách – viac búrok naraz pôjde ako jedna správa
+        const list = stormFlashes.get(country) ?? [];
+        list.push({ place, count: info.count, url });
+        stormFlashes.set(country, list);
+      }
+
+      // push najviac raz za slot; silná búrka má vlastný slot (zosilnenie upozorní znova)
+      const { selectSubscribers, claimPushSlot } = await import("./push-targeting.server");
+      if (severeStorm) {
+        if (!(await claimPushSlot(supabaseAdmin, `${country}:storm-severe:${okres}`, 60))) continue;
+        await claimPushSlot(supabaseAdmin, `${country}:storm:${okres}`, 120);
+      } else if (!(await claimPushSlot(supabaseAdmin, `${country}:storm:${okres}`, 120))) continue;
+
+      // bell entry for everyone + targeted push for users who follow this district
+      const title = `${severeStorm ? "Silná búrka" : "Búrka"} v okrese ${okres}${country === "SK" ? "" : ` (${country})`}`;
+      const body = `${info.count} výbojov za posledných 15 minút.`;
+      await supabaseAdmin.from("notifications").insert({
+        type: "storm",
+        title,
+        body,
+        url,
+      });
+
+      try {
+        // district-targeted; users with "storm alerts from all of Slovakia" are
+        // included by selectSubscribers itself
+        const subs = await selectSubscribers(supabaseAdmin, "storm", okres, {
+          // „Búrky z celého Slovenska" platí len pre SK; v ostatných krajinách
+          // ostáva prísne okresové cielenie
+          ignoreAllOkresy: country !== "SK",
+          country,
+          severe: severeStorm,
+        });
+        if (subs.length) {
+          const { sendPushToAll } = await import("./notifications.server");
+          const { removed } = await sendPushToAll(subs, { title, body, url });
+          if (removed.length) {
+            await supabaseAdmin.from("push_subscriptions").delete().in("id", removed);
+          }
+        }
+      } catch (pushError) {
+        console.error("storm push failed", pushError);
+      }
+    }
+  } finally {
+    await insertStormFlashes(supabaseAdmin, stormFlashes);
+  }
+}
+
+/** Jedna flash správa na krajinu: jedna búrka s počtom výbojov, viac búrok ako zoznam miest. */
+export function stormFlashMessage(items: Array<{ place: string; count: number }>): string {
+  const sorted = [...items].sort((a, b) => b.count - a.count);
+  if (sorted.length === 1) {
+    return `Búrka — ${sorted[0].place}, ${sorted[0].count} výbojov za posledných 15 minút.`;
+  }
+  const total = sorted.reduce((sum, i) => sum + i.count, 0);
+  const shown = sorted.slice(0, 4).map((i) => i.place.replace(/\s*\(okres .*\)$/, ""));
+  const more = sorted.length > shown.length ? ` a ďalšie (${sorted.length - shown.length})` : "";
+  return `Búrky — ${shown.join(", ")}${more}, spolu ${total} výbojov za posledných 15 minút.`;
+}
+
+async function insertStormFlashes(
+  supabaseAdmin: AdminClient,
+  byCountry: Map<string, Array<{ place: string; count: number; url: string }>>,
+) {
+  for (const [country, items] of byCountry) {
+    const { error } = await supabaseAdmin.from("flash_news").insert({
+      message: stormFlashMessage(items),
+      severity: items.some((i) => i.count >= STORM_THRESHOLD * 3) ? "danger" : "warning",
       is_active: true,
+      country,
       // odkaz na mapu bleskov krajiny, kde búrku naozaj vidno (výrez SR a okolia ju nemusí zachytiť)
-      link: url,
+      link: items[0].url,
       author_name: "SWS",
       expires_at: new Date(Date.now() + 45 * 60 * 1000).toISOString(),
     });
-    if (flashError)
-      throw new Error(`Automatic flash news insert failed for ${okres}: ${flashError.message}`);
-    }
-
-    // push najviac raz za slot; silná búrka má vlastný slot (zosilnenie upozorní znova)
-    const { selectSubscribers, claimPushSlot } = await import("./push-targeting.server");
-    if (severeStorm) {
-      if (!(await claimPushSlot(supabaseAdmin, `${country}:storm-severe:${okres}`, 60))) continue;
-      await claimPushSlot(supabaseAdmin, `${country}:storm:${okres}`, 120);
-    } else if (!(await claimPushSlot(supabaseAdmin, `${country}:storm:${okres}`, 120))) continue;
-
-    // bell entry for everyone + targeted push for users who follow this district
-    const title = `${severeStorm ? "Silná búrka" : "Búrka"} v okrese ${okres}${country === "SK" ? "" : ` (${country})`}`;
-    const body = `${info.count} výbojov za posledných 15 minút.`;
-    await supabaseAdmin.from("notifications").insert({
-      type: "storm",
-      title,
-      body,
-      url,
-    });
-
-    try {
-      // district-targeted; users with "storm alerts from all of Slovakia" are
-      // included by selectSubscribers itself
-      const subs = await selectSubscribers(supabaseAdmin, "storm", okres, {
-        // „Búrky z celého Slovenska" platí len pre SK; v ostatných krajinách
-        // ostáva prísne okresové cielenie
-        ignoreAllOkresy: country !== "SK",
-        country,
-        severe: severeStorm,
-      });
-      if (subs.length) {
-        const { sendPushToAll } = await import("./notifications.server");
-        const { removed } = await sendPushToAll(subs, { title, body, url });
-        if (removed.length) {
-          await supabaseAdmin.from("push_subscriptions").delete().in("id", removed);
-        }
-      }
-    } catch (pushError) {
-      console.error("storm push failed", pushError);
-    }
-
+    if (error) console.error(`Automatic flash news insert failed for ${country}`, error.message);
   }
 }

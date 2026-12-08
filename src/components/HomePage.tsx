@@ -93,11 +93,14 @@ export default function HomePage({ fixedCountry }: { fixedCountry?: CountryCode 
       </section>
 
       {country !== "SK" ? (
+        <>
+        <SectionBoundary><FlashNews country={country} /></SectionBoundary>
         <ClientOnly fallback={<SectionSkeleton tall />}>
           <Suspense fallback={<SectionSkeleton tall />}>
             <SectionBoundary><CountryHome country={country} /></SectionBoundary>
           </Suspense>
         </ClientOnly>
+        </>
       ) : (
         <SectionBoundary><SkHome /></SectionBoundary>
       )}
@@ -111,7 +114,7 @@ function SkHome() {
       <ClientOnly fallback={null}>
         <SectionBoundary><HomeDistrictWarnings /></SectionBoundary>
       </ClientOnly>
-      <SectionBoundary><FlashNews /></SectionBoundary>
+      <SectionBoundary><FlashNews country="SK" /></SectionBoundary>
       <ClientOnly fallback={null}>
         <SectionBoundary><StormForecastBanner /></SectionBoundary>
         <SectionBoundary><StormForecastBanner kind="sneh" /></SectionBoundary>

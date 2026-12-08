@@ -183,6 +183,8 @@ export const publishNotification = createServerFn({ method: "POST" })
         title: z.string().min(3).max(160),
         body: z.string().max(300).optional().nullable(),
         url: z.string().min(1).max(300),
+        /** flash pre jednu krajinu: push len tým, ktorí majú upozornenia z tejto krajiny */
+        country: z.enum(["SK", "CZ", "AT", "PL", "HU"]).optional(),
       })
       .parse(input),
   )
@@ -210,7 +212,11 @@ export const publishNotification = createServerFn({ method: "POST" })
     }
 
     const { selectSubscribers } = await import("@/lib/push-targeting.server");
-    const subs = await selectSubscribers(supabaseAdmin, data.type, null, { severe: data.severe === true });
+    const subs = await selectSubscribers(supabaseAdmin, data.type, null, {
+      severe: data.severe === true,
+      country: data.country,
+      countryOnly: data.country !== undefined,
+    });
     if (subs.length === 0) return { sent: 0 };
 
     const { sendPushToAll } = await import("@/lib/notifications.server");

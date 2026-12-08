@@ -11,6 +11,14 @@ export type ChangelogEntry = {
 /** Novinky zobrazované v paneli aktualizácie (najnovšie hore). */
 export const CHANGELOG: ChangelogEntry[] = [
   {
+    version: "2026.12.08-12",
+    date: "8. 12. 2026",
+    items: [
+      "Flash správy sa zobrazujú podľa zvolenej krajiny – na Slovensku len slovenské, v Česku len české atď. Flash správy pribudli aj na stránkach Česka, Rakúska, Poľska a Maďarska.",
+      "Viac búrok naraz v jednej krajine príde ako jedna flash správa so zoznamom miest namiesto niekoľkých samostatných.",
+    ],
+  },
+  {
     version: "2026.12.08-11",
     date: "8. 12. 2026",
     items: [

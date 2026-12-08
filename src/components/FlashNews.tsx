@@ -4,6 +4,7 @@ import { ArrowRight, Radio } from "lucide-react";
 import { useState } from "react";
 import { listActiveFlashNews } from "@/lib/flash-news.functions";
 import { useT } from "@/i18n";
+import type { CountryCode } from "@/lib/countries";
 
 const TONE: Record<string, string> = {
   info: "border-primary/40 bg-primary/10 text-foreground",
@@ -23,13 +24,14 @@ const SOURCE_BADGE: Record<string, string> = {
   manual: "bg-muted text-muted-foreground ring-border",
 };
 
-export default function FlashNews() {
+/** Flash správy zvolenej krajiny (plus oznamy pre všetky krajiny). */
+export default function FlashNews({ country = "SK" }: { country?: CountryCode }) {
   const t = useT();
   const fetchNews = useServerFn(listActiveFlashNews);
   const [showAll, setShowAll] = useState(false);
   const { data } = useQuery({
-    queryKey: ["flash-news"],
-    queryFn: () => fetchNews(),
+    queryKey: ["flash-news", country],
+    queryFn: () => fetchNews({ data: { country } }),
     refetchInterval: 5 * 60_000,
     staleTime: 5 * 60_000,
     refetchIntervalInBackground: false,

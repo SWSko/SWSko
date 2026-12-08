@@ -196,7 +196,8 @@ export async function detectPlWeather(
       if (!(await claimWindSlot(supabaseAdmin, okres, level === "danger"))) continue;
 
       await supabaseAdmin.from("flash_news").insert({
-        message: `${text} (Poľsko)`,
+        message: text,
+        country: "PL",
         severity: level === "danger" ? "danger" : "warning",
         is_active: true,
         author_name: "SWS",

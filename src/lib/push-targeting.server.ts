@@ -180,6 +180,8 @@ export async function selectSubscribers(
      * cieli ako búrky a vietor – okres so susedmi, aj neprihlásené odbery.
      */
     areaWarning?: boolean;
+    /** Redakčný obsah (flash) len pre jednu krajinu – filtruje podľa krajín používateľa. */
+    countryOnly?: boolean;
     /** Používateľ, ktorý udalosť sám vytvoril (napr. autor hlásenia) – push mu nepríde. */
     excludeUserId?: string | null;
   },
@@ -287,7 +289,7 @@ export async function selectSubscribers(
       // (flash, predpoveď, aktualita) chodí všetkým, ktorí ho majú zapnutý.
       const locationBound =
         kind === "storm" || kind === "report" || kind === "wind" || (kind === "nowcast" && options?.areaWarning === true);
-      if (locationBound && !pref.countryAllowed) return false;
+      if ((locationBound || options?.countryOnly === true) && !pref.countryAllowed) return false;
       // tiché hodiny: v nastavenom okne push nechodí (okrem najzávažnejších, ak je to povolené)
       if (pref.quiet) return false;
       if (locationBound && target) {

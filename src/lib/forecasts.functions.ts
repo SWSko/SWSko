@@ -86,6 +86,7 @@ async function flashForPublishedForecast(
     message: title,
     severity: "info",
     source: "forecast",
+    country: "SK",
     is_active: true,
     expires_at: new Date(Date.now() + 6 * 3600_000).toISOString(),
     link,

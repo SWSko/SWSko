@@ -485,6 +485,7 @@ export type Database = {
         Row: {
           author_id: string | null
           author_name: string | null
+          country: string
           created_at: string
           expires_at: string | null
           id: string
@@ -500,6 +501,7 @@ export type Database = {
         Insert: {
           author_id?: string | null
           author_name?: string | null
+          country?: string
           created_at?: string
           expires_at?: string | null
           id?: string
@@ -514,6 +516,7 @@ export type Database = {
         Update: {
           author_id?: string | null
           author_name?: string | null
+          country?: string
           created_at?: string
           expires_at?: string | null
           id?: string

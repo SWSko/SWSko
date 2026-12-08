@@ -7,7 +7,12 @@ import { Loader2Icon, TrashIcon, RadioIcon } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Textarea } from "@/components/ui/textarea";
 import { Card, CardContent } from "@/components/ui/card";
-import { listAllFlashNews, saveFlashNews, deleteFlashNews } from "@/lib/flash-news.functions";
+import {
+  listAllFlashNews,
+  saveFlashNews,
+  deleteFlashNews,
+  type FlashCountry,
+} from "@/lib/flash-news.functions";
 import { publishNotification } from "@/lib/notifications.functions";
 
 export const Route = createFileRoute("/_authenticated/admin/flash")({
@@ -19,6 +24,16 @@ export const Route = createFileRoute("/_authenticated/admin/flash")({
     ],
   }),
 });
+
+const COUNTRIES: { value: FlashCountry; label: string }[] = [
+  { value: "SK", label: "🇸🇰 Slovensko" },
+  { value: "CZ", label: "🇨🇿 Česko" },
+  { value: "AT", label: "🇦🇹 Rakúsko" },
+  { value: "PL", label: "🇵🇱 Poľsko" },
+  { value: "HU", label: "🇭🇺 Maďarsko" },
+  { value: "ALL", label: "🌍 Všetky krajiny" },
+];
+const COUNTRY_LABEL = Object.fromEntries(COUNTRIES.map((c) => [c.value, c.label]));
 
 const SEVERITIES = [
   { value: "info", label: "Info" },
@@ -35,6 +50,7 @@ function AdminFlashPage() {
   const [message, setMessage] = useState("");
   const [severity, setSeverity] = useState<"info" | "warning" | "danger">("info");
   const [hours, setHours] = useState("6");
+  const [country, setCountry] = useState<FlashCountry>("SK");
   const [saving, setSaving] = useState(false);
   const [sendNotification, setSendNotification] = useState(true);
 
@@ -54,6 +70,7 @@ function AdminFlashPage() {
           message,
           severity,
           is_active: true,
+          country,
           expires_at: h > 0 ? new Date(Date.now() + h * 3600_000).toISOString() : null,
         },
       });
@@ -65,7 +82,8 @@ function AdminFlashPage() {
               severe: severity === "danger",
               title: "Flash news",
               body: message.slice(0, 200),
-              url: "/",
+              url: country === "SK" || country === "ALL" ? "/" : `/${country.toLowerCase()}`,
+              ...(country === "ALL" ? {} : { country }),
             },
           });
         } catch (notifyErr) {
@@ -130,6 +148,18 @@ function AdminFlashPage() {
           </label>
           <div className="flex flex-wrap items-center gap-3">
             <select
+              value={country}
+              onChange={(e) => setCountry(e.target.value as FlashCountry)}
+              aria-label="Krajina"
+              className="h-9 rounded-md border border-input bg-background px-3 text-sm"
+            >
+              {COUNTRIES.map((c) => (
+                <option key={c.value} value={c.value}>
+                  {c.label}
+                </option>
+              ))}
+            </select>
+            <select
               value={severity}
               onChange={(e) => setSeverity(e.target.value as "info" | "warning" | "danger")}
               className="h-9 rounded-md border border-input bg-background px-3 text-sm"
@@ -172,7 +202,7 @@ function AdminFlashPage() {
                         dateStyle: "short",
                         timeStyle: "short",
                       })}{" "}
-                      • {n.severity} • {n.source} • {n.is_active ? "aktívna" : "skrytá"}
+                      • {COUNTRY_LABEL[n.country] ?? n.country} • {n.severity} • {n.source} • {n.is_active ? "aktívna" : "skrytá"}
                       {n.expires_at
                         ? ` • do ${new Date(n.expires_at).toLocaleString("sk-SK", { dateStyle: "short", timeStyle: "short" })}`
                         : ""}
