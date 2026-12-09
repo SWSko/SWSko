@@ -50,7 +50,7 @@ function UpperMapsPage() {
         </Suspense>
       </ClientOnly>
       <p className="mt-4 text-xs text-muted-foreground">
-        Dáta: NOAA GFS, DWD ICON / ICON-EU a KNMI HARMONIE-AROME cez Open-Meteo. Prehľadová mriežka: GFS 2°, ostatné modely 1°; nejde o natívne rozlíšenie modelov. ICON-EU pokrýva európsku oblasť po 71° s. š. HARMONIE pokrýva iba časť Európy vrátane Slovenska; mimo dostupného územia sa teplota nezobrazuje. Časová os končí posledným dostupným termínom modelu, najviac +72 h.
+        Dáta: DWD ICON priamo z DWD (geoserver); NOAA GFS, DWD ICON-EU a KNMI HARMONIE-AROME cez Open-Meteo. Geopotenciál hladiny je v dekametroch (dam), tlak pri zemi je prepočítaný na hladinu mora. Prehľadová mriežka: GFS 2°, ostatné modely 1°; nejde o natívne rozlíšenie modelov. ICON-EU pokrýva európsku oblasť po 71° s. š. HARMONIE pokrýva iba časť Európy vrátane Slovenska; mimo dostupného územia sa teplota nezobrazuje. Časová os končí posledným dostupným termínom modelu, najviac +72 h.
       </p>
     </div>
   );

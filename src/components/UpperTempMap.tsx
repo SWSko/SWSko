@@ -75,6 +75,29 @@ function isotherms(d: UpperTempData, frame: number): Iso[] {
   const [lo, hi] = LEVEL_RANGE[d.level];
   const levels: number[] = [];
   for (let t = Math.floor(lo / TEMP_STEP) * TEMP_STEP - 12; t <= hi + 10; t += TEMP_STEP) levels.push(t);
+  return isolines(d, frame, grid, levels);
+}
+
+/** Izolínie po `step` pre ľubovoľné pole na mriežke modelu (geopotenciál, tlak). */
+function isolinesStep(d: UpperTempData, frame: number, grid: (number | null)[] | undefined, step: number): Iso[] {
+  if (!grid) return [];
+  const vals = grid.filter((v): v is number => v != null);
+  if (!vals.length) return [];
+  const lo = Math.ceil(Math.min(...vals) / step) * step;
+  const hi = Math.max(...vals);
+  const levels: number[] = [];
+  for (let v = lo; v <= hi; v += step) levels.push(v);
+  return isolines(d, frame, grid, levels);
+}
+
+/** Pre každú hodnotu len jeden popis – na najdlhšom úseku čiary. */
+function labelled(lines: Iso[]): Set<Iso> {
+  const best = new Map<number, Iso>();
+  for (const l of lines) if (l.points.length > 8 && (best.get(l.value)?.points.length ?? 0) < l.points.length) best.set(l.value, l);
+  return new Set(best.values());
+}
+
+function isolines(d: UpperTempData, frame: number, grid: (number | null)[], levels: number[]): Iso[] {
   const nx = d.lons.length, ny = d.lats.length;
   const dy = d.lats[1] - d.lats[0], dx = d.lons[1] - d.lons[0];
   return contours().size([nx, ny]).thresholds(levels)(grid.map((v) => v ?? -Infinity)).flatMap((shape) =>
@@ -227,6 +250,12 @@ export default function UpperTempMap() {
 
   const imageUrl = useMemo(() => (d ? renderField(d, f).toDataURL() : null), [d, f]);
   const isos = useMemo(() => (d ? isotherms(d, f) : []), [d, f]);
+  const [showGph, setShowGph] = useState(true);
+  const [showMslp, setShowMslp] = useState(false);
+  const gphLines = useMemo(() => (d && showGph ? isolinesStep(d, f, d.gph?.[f], 4) : []), [d, f, showGph]);
+  const mslpLines = useMemo(() => (d && showMslp ? isolinesStep(d, f, d.mslp?.[f], 5) : []), [d, f, showMslp]);
+  const gphLabels = useMemo(() => labelled(gphLines), [gphLines]);
+  const mslpLabels = useMemo(() => labelled(mslpLines), [mslpLines]);
   const bounds: [[number, number], [number, number]] | null = d
     ? [[d.lats[0], d.lons[0]], [d.lats[d.lats.length - 1], d.lons[d.lons.length - 1]]] : null;
 
@@ -249,6 +278,12 @@ export default function UpperTempMap() {
             <Button key={m} size="sm" variant={m === model ? "default" : "ghost"} onClick={() => setModel(m)}>{UPPER_MODEL_LABEL[m]}</Button>
           ))}
         </div>
+        <div className="flex flex-wrap rounded-lg border border-border p-0.5">
+          <Button size="sm" variant={showGph ? "default" : "ghost"} aria-pressed={showGph} disabled={!!d && !d.gph}
+            onClick={() => setShowGph((v) => !v)}>Geopotenciál</Button>
+          <Button size="sm" variant={showMslp ? "default" : "ghost"} aria-pressed={showMslp} disabled={!!d && !d.mslp}
+            onClick={() => setShowMslp((v) => !v)}>Tlak pri zemi</Button>
+        </div>
         <Button size="sm" variant="outline" className="ml-auto" disabled={!d} onClick={() => {
           if (!d) return;
           const b = mapRef.current?.getBounds();
@@ -267,7 +302,7 @@ export default function UpperTempMap() {
           <MapGrab onMap={grab} />
           <ClickProbe onClick={setProbe} />
           <TileLayer url="https://services.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/{z}/{y}/{x}"
-            attribution="Esri World Imagery | NOAA GFS, DWD ICON / ICON-EU, KNMI HARMONIE via Open-Meteo" maxNativeZoom={19} maxZoom={9} />
+            attribution="Esri World Imagery | ICON © DWD | GFS, ICON-EU, HARMONIE via Open-Meteo" maxNativeZoom={19} maxZoom={9} />
           <Pane name="iso" style={{ zIndex: 450 }} />
           {imageUrl && bounds && <ImageOverlay url={imageUrl} bounds={bounds} opacity={0.92} />}
           {borders && <GeoJSON data={borders} pane="iso" interactive={false} style={{ color: "#0f172a", weight: 0.5, opacity: 0.3, fill: false }} />}
@@ -275,6 +310,22 @@ export default function UpperTempMap() {
             <Polyline key={`${f}-${line.value}-${i}`} pane="iso" positions={line.points} interactive={false}
               pathOptions={{ color: line.value === 0 ? "#ffffff" : "#1f2937", weight: line.value === 0 ? 2 : 0.7, opacity: 0.55 }}>
               {line.value % 4 === 0 && line.points.length > 6 && (
+                <Tooltip permanent direction="center" className="europe-isobar-label">{line.value}</Tooltip>
+              )}
+            </Polyline>
+          ))}
+          {gphLines.map((line, i) => (
+            <Polyline key={`g-${f}-${line.value}-${i}`} pane="iso" positions={line.points} interactive={false}
+              pathOptions={{ color: "#0b1020", weight: 1.8, opacity: 0.85 }}>
+              {gphLabels.has(line) && (
+                <Tooltip permanent direction="center" className="europe-isobar-label">{line.value}</Tooltip>
+              )}
+            </Polyline>
+          ))}
+          {mslpLines.map((line, i) => (
+            <Polyline key={`p-${f}-${line.value}-${i}`} pane="iso" positions={line.points} interactive={false}
+              pathOptions={{ color: "#ffffff", weight: line.value === 1015 ? 2 : 1.3, opacity: 0.9, dashArray: "6 4" }}>
+              {mslpLabels.has(line) && (
                 <Tooltip permanent direction="center" className="europe-isobar-label">{line.value}</Tooltip>
               )}
             </Polyline>
@@ -316,6 +367,12 @@ export default function UpperTempMap() {
         <p className="text-xs text-muted-foreground">Zobrazená uložená predpoveď · dáta stiahnuté {fmtTime(d.fetchedAt)}. Novšie dáta sa obnovia podľa dostupnosti zdroja.</p>
       )}
       <Legend level={level} />
+      {(showGph && d?.gph) || (showMslp && d?.mslp) ? (
+        <p className="-mt-2 text-[11px] text-muted-foreground">
+          {showGph && d?.gph ? `Čierne čiary: geopotenciál ${level} hPa po 4 dam. ` : ""}
+          {showMslp && d?.mslp ? "Biele prerušované: tlak prepočítaný na hladinu mora po 5 hPa." : ""}
+        </p>
+      ) : null}
     </div>
   );
 }

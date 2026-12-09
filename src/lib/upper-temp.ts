@@ -11,6 +11,10 @@ export type UpperTempData = {
   lons: number[]; // west → east
   times: string[]; // ISO UTC, 3-hour step
   values: (number | null)[][]; // [frame][row * lons.length + col]
+  /** geopotenciál hladiny v dekametroch (dam), rovnaká mriežka ako values */
+  gph?: (number | null)[][];
+  /** tlak prepočítaný na hladinu mora (hPa) */
+  mslp?: (number | null)[][];
   generatedAt: string;
   fetchedAt?: string;
 };

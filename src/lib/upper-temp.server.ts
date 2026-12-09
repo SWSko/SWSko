@@ -29,6 +29,10 @@ export async function fetchUpperTemp(model: UpperModel, level: UpperLevel): Prom
 }
 
 async function loadUpperTemp(model: UpperModel, level: UpperLevel): Promise<UpperTempData> {
+  if (model === "icon") {
+    const { loadIconDwd } = await import("@/lib/upper-temp-dwd.server");
+    return loadIconDwd(level);
+  }
   const config = UPPER_MODEL_CONFIG[model];
   const LATS = axis(32, config.north, config.step);
   const LONS = axis(-24, 44, config.step);
@@ -36,7 +40,7 @@ async function loadUpperTemp(model: UpperModel, level: UpperLevel): Promise<Uppe
   const locations = grid.map((p, index) => ({ ...p, index })).filter((p) => supportsUpperPoint(model, p.lat, p.lon));
   const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
   const starts = Array.from({ length: Math.ceil(locations.length / BATCH) }, (_, i) => i * BATCH);
-  const keys = starts.map((s) => `upper-temp-v2-${model}-${s}`);
+  const keys = starts.map((s) => `upper-temp-v3-${model}-${s}`);
   const { data: rows, error: readError } = await supabaseAdmin.from("weather_data_cache").select("cache_key,payload,fetched_at").in("cache_key", keys);
   if (readError) throw new Error("Uložené dáta modelu sa nepodarilo načítať.");
   const stored = new Map((rows ?? []).map((r) => [r.cache_key as string, r as { payload: unknown; fetched_at: string }]));
@@ -98,11 +102,18 @@ async function loadUpperTemp(model: UpperModel, level: UpperLevel): Promise<Uppe
   const startMs = Math.max(...firstTimes.map((t) => Date.parse(`${t}Z`)));
   const firstMs = Math.max(startMs, nowHour - (new Date(nowHour).getUTCHours() % 3) * 3_600_000);
   const key = `temperature_${level}hPa`;
+  const gphKey = `geopotential_height_${level}hPa`;
   const times: string[] = [];
   const values: (number | null)[][] = [];
+  const gph: (number | null)[][] = [];
+  const mslp: (number | null)[][] = [];
+  const num = (v: unknown, scale: number) =>
+    typeof v === "number" && Number.isFinite(v) ? Math.round((v / scale) * 10) / 10 : null;
   for (let h = 0; h <= 72; h += 3) {
     const iso = new Date(firstMs + h * 3_600_000).toISOString().slice(0, 16);
     const frame: (number | null)[] = Array(grid.length).fill(null);
+    const gFrame: (number | null)[] = Array(grid.length).fill(null);
+    const pFrame: (number | null)[] = Array(grid.length).fill(null);
     let ok = true;
     let pointIndex = 0;
     for (const b of complete) for (const p of b) {
@@ -110,13 +121,24 @@ async function loadUpperTemp(model: UpperModel, level: UpperLevel): Promise<Uppe
       const v = idx >= 0 ? p.hourly?.[key]?.[idx] : null;
       if (idx < 0) ok = false;
       frame[locations[pointIndex].index] = typeof v === "number" && Number.isFinite(v) ? Math.round(v * 10) / 10 : null;
+      if (idx >= 0) {
+        gFrame[locations[pointIndex].index] = num(p.hourly?.[gphKey]?.[idx], 10); // m → dam
+        pFrame[locations[pointIndex].index] = num(p.hourly?.pressure_msl?.[idx], 1);
+      }
       pointIndex++;
     }
     if (!ok || !frame.some((v) => v !== null)) break;
     times.push(`${iso}:00Z`);
     values.push(frame);
+    gph.push(gFrame);
+    mslp.push(pFrame);
   }
   if (!times.length) throw new Error("Bez aktuálnych dát modelu");
   const fetchedAt = new Date(Math.min(...keys.map((key) => Date.parse(stored.get(key)?.fetched_at ?? new Date().toISOString())))).toISOString();
-  return { model, level, lats: LATS, lons: LONS, times, values, generatedAt: new Date().toISOString(), fetchedAt };
+  const has = (f: (number | null)[][]) => f.some((row) => row.some((v) => v != null));
+  return {
+    model, level, lats: LATS, lons: LONS, times, values,
+    ...(has(gph) ? { gph } : {}),
+    ...(has(mslp) ? { mslp } : {}),
+    generatedAt: new Date().toISOString(), fetchedAt };
 }
