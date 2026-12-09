@@ -762,3 +762,20 @@ body.sws-map-full-open {
 @media print {
   .kids-theme { background: #fff; }
 }
+
+/* Názvy štátov na družicových snímkach – slabé, aby nerušili oblačnosť */
+.sat-country-label {
+  background: none;
+  border: none;
+}
+.sat-country-label span {
+  display: block;
+  transform: translate(-50%, -50%);
+  white-space: nowrap;
+  font-size: 10px;
+  font-weight: 500;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: rgba(255, 255, 255, 0.55);
+  text-shadow: 0 0 3px rgba(0, 0, 0, 0.6);
+}

@@ -1,12 +1,13 @@
 import MapFullscreen from "@/components/MapFullscreen";
 import { useEffect, useMemo, useState } from "react";
-import { GeoJSON, ImageOverlay, MapContainer, Pane, TileLayer } from "react-leaflet";
+import { GeoJSON, ImageOverlay, MapContainer, Pane } from "react-leaflet";
 import "leaflet/dist/leaflet.css";
 import type { FeatureCollection } from "geojson";
 import { Loader2, RefreshCw, Satellite } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import MapTimeline from "@/components/MapTimeline";
 import SatelliteLegend from "@/components/SatelliteLegend";
+import SatelliteBasemap from "@/components/SatelliteBasemap";
 import SatelliteImageExport from "@/components/SatelliteImageExport";
 import { COUNTRIES } from "@/lib/countries";
 import { FitArea, MapAreaToggle } from "@/components/MapArea";
@@ -246,7 +247,7 @@ export default function SatelliteMap({ country = "SK" }: { country?: CountryCode
               attribution='© <a href="https://view.eumetsat.int" target="_blank" rel="noopener noreferrer">EUMETSAT</a>'
             />
           ))}
-          {/* hranice okresov, štátov a názvy miest nad snímkou */}
+          {/* hranice okresov; štáty a ich názvy kreslí SatelliteBasemap (bez miest) */}
           <Pane name="sat-districts" style={{ zIndex: 620, pointerEvents: "none" }}>
             {geo && (
               <GeoJSON
@@ -257,13 +258,7 @@ export default function SatelliteMap({ country = "SK" }: { country?: CountryCode
               />
             )}
           </Pane>
-          <Pane name="sat-labels" style={{ zIndex: 640, pointerEvents: "none" }}>
-            <TileLayer
-              url="https://services.arcgisonline.com/ArcGIS/rest/services/Reference/World_Boundaries_and_Places/MapServer/tile/{z}/{y}/{x}"
-              attribution="Esri, HERE, Garmin"
-              maxZoom={10}
-            />
-          </Pane>
+          <SatelliteBasemap />
           <MapFullscreen />
         </MapContainer>
       </div>
