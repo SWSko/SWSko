@@ -1,4 +1,5 @@
 import type { CountryCode } from "@/lib/countries";
+import SingleReportImageButton from "@/components/SingleReportImageButton";
 import { useState } from "react";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { useServerFn } from "@tanstack/react-start";
@@ -78,6 +79,7 @@ export default function CountryReportsList({ country }: { country: Exclude<Count
                 {r.text_hlasenia && <p className="mt-1 text-muted-foreground">{r.text_hlasenia}</p>}
                 <div className="mt-1 flex items-center justify-between gap-2 text-xs text-muted-foreground">
                   <span>— {r.author_name ?? t("map.reports.anonymous")}</span>
+                  <SingleReportImageButton report={r} country={country} className="ml-auto" />
                   {isStaff && (
                     <Button
                       type="button"

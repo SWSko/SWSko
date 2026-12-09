@@ -1,4 +1,5 @@
 import MapFullscreen from "@/components/MapFullscreen";
+import SingleReportImageButton from "@/components/SingleReportImageButton";
 import { useHeatMode } from "@/lib/heat";
 import HeatLayer, { HEAT_SCALES, HeatToggle, type HeatPoint } from "@/components/HeatLayer";
 import { useEffect, useMemo, useRef, useState } from "react";
@@ -501,6 +502,8 @@ export default function ReportsMap({
                     <span>
                       — {r.is_auto ? t("map.reports.fromStations") : (r.author_name ?? t("map.reports.anonymous"))}
                     </span>
+                    <span className="flex items-center">
+                    <SingleReportImageButton report={r} />
                     <button
                       type="button"
                       onClick={() => shareReport(r, t)}
@@ -509,6 +512,7 @@ export default function ReportsMap({
                       <Share2 className="h-3.5 w-3.5" />
                       {t("map.reports.share")}
                     </button>
+                    </span>
                   </div>
                 </li>
               ))}
