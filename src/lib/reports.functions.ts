@@ -14,7 +14,7 @@ const countryInput = (input?: { country?: CountryCode } | undefined): { country:
   country: input?.country ?? "SK",
 });
 
-const reportSchema = z.object({
+export const reportSchema = z.object({
   id: z.string(),
   typ_javu: z.string(),
   lokalita: z.string(),

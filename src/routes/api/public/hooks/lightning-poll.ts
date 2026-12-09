@@ -131,7 +131,15 @@ export const Route = createFileRoute("/api/public/hooks/lightning-poll")({
             stored = rows.length;
           }
           await detectStorms(supabaseAdmin);
-          return { stored, quiet: stored === 0 };
+          // fotky hlásení žijú 24 h – plánovač bleskov beží často, upratovanie sa sem zmestí
+          let photosPurged = 0;
+          try {
+            const { purgeOldReportPhotos } = await import("@/lib/report-photo-purge.server");
+            photosPurged = await purgeOldReportPhotos(supabaseAdmin);
+          } catch (e) {
+            console.error("report-photo-purge", e);
+          }
+          return { stored, photosPurged, quiet: stored === 0 && photosPurged === 0 };
         });
       },
     },

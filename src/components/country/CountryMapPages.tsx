@@ -12,6 +12,7 @@ import MapTabs from "@/components/MapTabs";
 import RadarScale from "@/components/RadarScale";
 import ReportForm from "@/components/ReportForm";
 import CountryReportsList from "@/components/CountryReportsList";
+import ReportPhotoGallery from "@/components/ReportPhotoGallery";
 import CountryImageExport from "@/components/CountryImageExport";
 import {
   Dialog,
@@ -131,6 +132,7 @@ export function CountryReportsPage({ country }: PageProps) {
         <CountryReportsMap country={country} />
       </Suspense>
 
+      <ReportPhotoGallery country={country} />
       <CountryReportsList country={country} />
 
       <button

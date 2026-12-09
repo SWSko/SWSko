@@ -1,5 +1,5 @@
 import { useState } from "react";
-import { ImageDown, Loader2 } from "lucide-react";
+import { ImageDown, Loader2, Share2 } from "lucide-react";
 import { toast } from "sonner";
 import { Button } from "@/components/ui/button";
 import {
@@ -43,6 +43,25 @@ export default function SingleReportImageButton({
     }
   };
 
+  // mobil: obrázok rovno do aplikácie (Messenger, WhatsApp, Instagram…)
+  const canShareFiles =
+    typeof navigator !== "undefined" &&
+    typeof navigator.canShare === "function" &&
+    navigator.canShare({ files: [new File([""], "x.png", { type: "image/png" })] });
+  const shareImage = async () => {
+    if (!preview) return;
+    const file = new File([preview.blob], filename, { type: "image/png" });
+    try {
+      await navigator.share({
+        files: [file],
+        title: `${report.typ_javu} — ${report.lokalita}`,
+        text: `${report.typ_javu} — ${report.lokalita} · swsko.sk/hlasenia`,
+      });
+    } catch {
+      /* zrušené používateľom */
+    }
+  };
+
   return (
     <>
       <button
@@ -77,6 +96,12 @@ export default function SingleReportImageButton({
             <Button variant="ghost" onClick={() => setOpen(false)}>
               Zavrieť
             </Button>
+            {canShareFiles ? (
+              <Button variant="outline" onClick={() => void shareImage()} disabled={!preview}>
+                <Share2 className="mr-2 h-4 w-4" />
+                Zdieľať
+              </Button>
+            ) : null}
             <SocialDownloadButtons preview={preview} filename={filename} />
           </div>
         </DialogContent>

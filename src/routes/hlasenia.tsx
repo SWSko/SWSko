@@ -33,6 +33,7 @@ import ReportsLoadNotice from "@/components/ReportsLoadNotice";
 
 const ReportsMap = lazyRetry(() => import("@/components/ReportsMap"));
 const ReportsImageExport = lazyRetry(() => import("@/components/ReportsImageExport"));
+const ReportPhotoGallery = lazyRetry(() => import("@/components/ReportPhotoGallery"));
 
 const reportsQuery = (fetcher: () => Promise<Report[]>) =>
   queryOptions({ queryKey: ["reports", "list"], queryFn: fetcher });
@@ -262,6 +263,12 @@ function ReportsPage() {
           </Suspense>
         </ClientOnly>
       </div>
+
+      <ClientOnly fallback={null}>
+        <Suspense fallback={null}>
+          <ReportPhotoGallery country="SK" />
+        </Suspense>
+      </ClientOnly>
 
       <div className="mt-8">
         {!(isError || countsError || (!isLive && historyError)) ? <RecentList

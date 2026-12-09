@@ -6,12 +6,14 @@ import { Input } from "@/components/ui/input";
 import { Textarea } from "@/components/ui/textarea";
 import { Label } from "@/components/ui/label";
 import { toast } from "sonner";
-import { Loader2, LocateFixed, Send } from "lucide-react";
+import { Camera, Loader2, LocateFixed, Send } from "lucide-react";
 import ObecAutocomplete from "@/components/ObecAutocomplete";
 import { useCurrentUser } from "@/hooks/useCurrentUser";
 import { JAV_TYPES, styleForJav } from "@/lib/jav-style";
 import { districtList } from "@/lib/district-lookup";
 import { createReport } from "@/lib/reports.functions";
+import { uploadReportPhoto } from "@/lib/report-photo.functions";
+import { compressReportPhoto, REPORT_PHOTO_HOURS } from "@/lib/report-photo";
 import type { CountryCode } from "@/lib/countries";
 import { useT } from "@/i18n";
 import { javLabel } from "@/lib/jav-i18n";
@@ -72,6 +74,18 @@ export default function ReportForm({
   const t = useT();
   const qc = useQueryClient();
   const createFn = useServerFn(createReport);
+  const uploadPhotoFn = useServerFn(uploadReportPhoto);
+  const [photo, setPhoto] = useState<File | null>(null);
+  const [photoPreview, setPhotoPreview] = useState<string | null>(null);
+  useEffect(() => {
+    if (!photo) {
+      setPhotoPreview(null);
+      return;
+    }
+    const url = URL.createObjectURL(photo);
+    setPhotoPreview(url);
+    return () => URL.revokeObjectURL(url);
+  }, [photo]);
   const [submitting, setSubmitting] = useState(false);
   const isSubmittingRef = useRef(false);
   const { user, isAuthed } = useCurrentUser();
@@ -146,8 +160,17 @@ export default function ReportForm({
         return;
       }
 
+      let obrazok_url: string | null = null;
+      if (photo) {
+        try {
+          obrazok_url = (await uploadPhotoFn({ data: { base64: await compressReportPhoto(photo) } })).url;
+        } catch {
+          toast.error("Fotku sa nepodarilo nahrať, hlásenie odošleme bez nej.");
+        }
+      }
       await createFn({
         data: {
+          obrazok_url,
           typ_javu: form.typ_javu,
           lokalita: form.lokalita.trim(),
           okres: form.okres.trim() || null,
@@ -180,7 +203,9 @@ export default function ReportForm({
       });
       setDetail(null);
       setAgo(0);
+      setPhoto(null);
       await refreshReports(qc);
+      void qc.invalidateQueries({ queryKey: ["report-photos"] });
       onSuccess?.();
     } catch (err) {
       toast.error(err instanceof Error ? err.message : t("report.form.errSave"));
@@ -321,6 +346,39 @@ export default function ReportForm({
           maxLength={2000}
           placeholder={t("report.form.descPlaceholder")}
         />
+      </div>
+      <div>
+        <Label htmlFor="report-photo">Fotka (nepovinné)</Label>
+        {photoPreview ? (
+          <div className="mt-1 flex items-center gap-3">
+            <img src={photoPreview} alt="Náhľad fotky" className="h-20 w-20 rounded-lg object-cover" />
+            <Button type="button" variant="ghost" size="sm" onClick={() => setPhoto(null)} disabled={submitting}>
+              Odstrániť
+            </Button>
+          </div>
+        ) : (
+          <label
+            htmlFor="report-photo"
+            className="mt-1 flex h-11 cursor-pointer items-center justify-center gap-2 rounded-md border border-dashed border-border text-sm text-muted-foreground hover:text-foreground"
+          >
+            <Camera className="h-4 w-4" /> Pridať fotku
+          </label>
+        )}
+        <input
+          id="report-photo"
+          type="file"
+          accept="image/*"
+          className="sr-only"
+          disabled={submitting}
+          onChange={(e) => {
+            const f = e.target.files?.[0];
+            if (f) setPhoto(f);
+            e.target.value = "";
+          }}
+        />
+        <p className="mt-1 text-xs text-muted-foreground">
+          Fotka sa ukáže v galérii hlásení a po {REPORT_PHOTO_HOURS} hodinách sa zmaže.
+        </p>
       </div>
       <Button type="submit" disabled={submitting} className="w-full sm:w-auto">
         {submitting ? (
