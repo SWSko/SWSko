@@ -8,6 +8,7 @@ import { Button } from "@/components/ui/button";
 import MapTimeline from "@/components/MapTimeline";
 import SatelliteLegend from "@/components/SatelliteLegend";
 import SatelliteBasemap from "@/components/SatelliteBasemap";
+import { outlineOf } from "@/lib/geo-outline";
 import SatelliteImageExport from "@/components/SatelliteImageExport";
 import { COUNTRIES } from "@/lib/countries";
 import { FitArea, MapAreaToggle } from "@/components/MapArea";
@@ -90,7 +91,8 @@ export default function SatelliteMap({ country = "SK" }: { country?: CountryCode
     fetch(region.districts)
       .then((r) => r.json())
       .then((d: FeatureCollection) => {
-        if (!cancel) setGeo(d);
+        // len obrys krajiny – okresy by na družici zbytočne rušili
+        if (!cancel) setGeo(outlineOf(d));
       })
       .catch(() => {});
     return () => {
@@ -247,14 +249,14 @@ export default function SatelliteMap({ country = "SK" }: { country?: CountryCode
               attribution='© <a href="https://view.eumetsat.int" target="_blank" rel="noopener noreferrer">EUMETSAT</a>'
             />
           ))}
-          {/* hranice okresov; štáty a ich názvy kreslí SatelliteBasemap (bez miest) */}
+          {/* jemne zvýraznená hranica krajiny; ostatné štáty a názvy kreslí SatelliteBasemap */}
           <Pane name="sat-districts" style={{ zIndex: 620, pointerEvents: "none" }}>
             {geo && (
               <GeoJSON
                 key={country}
                 data={geo}
                 interactive={false}
-                style={() => ({ color: "#ffffff", weight: 0.7, opacity: 0.5, fill: false })}
+                style={() => ({ color: "#ffffff", weight: 1.8, opacity: 0.85, fill: false })}
               />
             )}
           </Pane>

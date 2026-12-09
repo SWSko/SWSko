@@ -95,19 +95,21 @@ export async function renderSatelliteImage(input: {
   ctx.imageSmoothingEnabled = true;
   ctx.drawImage(sat, x0, y0, x1 - x0, y1 - y0);
 
-  // hranice okresov
+  // jemne zvýraznená hranica krajiny (obrys, prípadne okresy)
   if (input.districts) {
-    ctx.strokeStyle = "rgba(255,255,255,0.5)";
-    ctx.lineWidth = 1;
+    ctx.strokeStyle = "rgba(255,255,255,0.85)";
+    ctx.lineWidth = 2.2;
+    ctx.lineJoin = "round";
     for (const f of input.districts.features) {
-      for (const ring of polygonsOf(f)) {
+      const g = f.geometry;
+      const lines = g.type === "MultiLineString" ? g.coordinates : polygonsOf(f);
+      for (const line of lines) {
         ctx.beginPath();
-        ring.forEach(([lon, lat], i) => {
+        line.forEach(([lon, lat], i) => {
           const [x, y] = project(lon!, lat!);
           if (i === 0) ctx.moveTo(x, y);
           else ctx.lineTo(x, y);
         });
-        ctx.closePath();
         ctx.stroke();
       }
     }
