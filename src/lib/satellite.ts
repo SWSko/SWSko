@@ -2,7 +2,7 @@ import type { CountryCode } from "@/lib/countries";
 
 /** Družicové snímky Meteosat z verejnej WMS služby EUMETSAT (view.eumetsat.int). */
 
-export type SatelliteLayerId = "geocolour" | "ir" | "microphysics" | "convection";
+export type SatelliteLayerId = "geocolour" | "ir" | "microphysics" | "convection" | "airmass";
 
 export type SatelliteLayer = {
   id: SatelliteLayerId;
@@ -59,6 +59,14 @@ export const SATELLITE_LAYERS: SatelliteLayer[] = [
     stepMin: 15,
     lagMin: 25,
   },
+  {
+    id: "airmass",
+    wms: "msg_fes:rgb_airmass",
+    label: "Vzduchové hmoty",
+    hint: "Airmass – teplý a studený vzduch, prúdenie a fronty. Najviac povie na výreze Európa.",
+    stepMin: 15,
+    lagMin: 25,
+  },
 ];
 
 type Box = { south: number; west: number; north: number; east: number };
@@ -97,6 +105,9 @@ export const SATELLITE_BOUNDS = SATELLITE_REGIONS.SK.bounds;
 
 /** Výrez „Slovensko a okolie“: širšia snímka, aby vyplnila aj široký rámik na počítači. */
 export const SATELLITE_REGION_WIDE: Box = { south: 44.0, west: 8.5, north: 53.0, east: 29.5 };
+/** Výrez „Európa“: od Británie po Čierne more, od Stredomoria po Baltské more. */
+export const SATELLITE_EUROPE: Box = { south: 33.0, west: -14.0, north: 61.0, east: 44.0 };
+export const SATELLITE_EUROPE_VIEW: Box = { south: 38.0, west: -2.0, north: 56.5, east: 34.0 };
 /** Čo má byť vo výreze „Slovensko a okolie“ určite vidieť (zhodné s radarom). */
 export const SATELLITE_REGION_VIEW: Box = { south: 46.15, west: 13.75, north: 50.6, east: 23.7 };
 

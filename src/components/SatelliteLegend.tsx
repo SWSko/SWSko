@@ -42,6 +42,17 @@ export const SATELLITE_SWATCHES: Record<Exclude<SatelliteLayerId, "ir">, { title
       ],
     },
   ],
+  airmass: [
+    {
+      title: "Farby",
+      items: [
+        { color: "#c9343f", label: "suchý vzduch zo stratosféry, tryskové prúdenie (červenohnedá)" },
+        { color: "#3f9b4a", label: "teplý vlhký vzduch (zelená)" },
+        { color: "#5a4fb4", label: "studený polárny vzduch (fialová, modrá)" },
+        { color: "#f2f2f2", label: "hrubá vysoká oblačnosť" },
+      ],
+    },
+  ],
   convection: [
     {
       title: "Farby",
