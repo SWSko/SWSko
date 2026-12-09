@@ -1,12 +1,11 @@
 import MapFullscreen from "@/components/MapFullscreen";
 import { useEffect, useMemo, useState } from "react";
-import { MapContainer, ImageOverlay, TileLayer, Pane, useMap, useMapEvents } from "react-leaflet";
+import { MapContainer, ImageOverlay, TileLayer, Pane, WMSTileLayer, useMap, useMapEvents } from "react-leaflet";
 import L from "leaflet";
 import "leaflet/dist/leaflet.css";
 import { Loader2, RefreshCw, Radar as RadarIcon } from "lucide-react";
 import { Button } from "@/components/ui/button";
-import EuropePressureLayer from "@/components/EuropePressureLayer";
-import type { SynopticData } from "@/lib/synoptic";
+import { DWD_PRESSURE_LAYER, DWD_WMS, PRESSURE_STEPS, pressureTime } from "@/lib/dwd-pressure";
 import MapTimeline from "@/components/MapTimeline";
 import EuroRadarImageExport from "@/components/EuroRadarImageExport";
 import { OPERA_VIEW_BOUNDS } from "@/lib/euro-radar-bounds";
@@ -68,31 +67,10 @@ export default function EuroRadarMap() {
 
   const [radarOn, setRadarOn] = useState(true);
   const [pressureOn, setPressureOn] = useState(false);
-  const [frontsOn, setFrontsOn] = useState(false);
-  const [synoptic, setSynoptic] = useState<SynopticData | null>(null);
-  const [synopticIndex, setSynopticIndex] = useState(0);
-  const [synopticLoading, setSynopticLoading] = useState(false);
-  const [synopticFailed, setSynopticFailed] = useState(false);
-  const frame = synoptic?.frames[synopticIndex] ?? null;
-  const stale = !!synoptic && (Date.now() - Date.parse(synoptic.generatedAt) > 3 * 60 * 60_000 || !!frame && Date.parse(frame.validTime) < Date.now() - 90 * 60_000);
-  useEffect(() => {
-    if (!pressureOn && !frontsOn) return;
-    const controller = new AbortController();
-    const loadPressure = async () => {
-      setSynopticLoading(true);
-      try {
-        const response = await fetch("/api/public/weather/synoptic?domain=europe", { signal: controller.signal });
-        if (!response.ok) throw new Error("Unavailable");
-        const data = await response.json() as SynopticData;
-        if (!data.frames?.length) throw new Error("Empty");
-        setSynoptic(data); setSynopticFailed(false);
-      } catch { if (!controller.signal.aborted) setSynopticFailed(true); }
-      finally { if (!controller.signal.aborted) setSynopticLoading(false); }
-    };
-    void loadPressure();
-    const timer = window.setInterval(() => void loadPressure(), 30 * 60_000);
-    return () => { controller.abort(); window.clearInterval(timer); };
-  }, [pressureOn, frontsOn]);
+  const [pressureStep, setPressureStep] = useState(0);
+  // čas sa prepočíta pri každom zapnutí, aby „teraz“ bola aktuálna hodina
+  const [pressureNow, setPressureNow] = useState(() => Date.now());
+  const activePressureTime = pressureOn ? pressureTime(pressureStep, pressureNow) : null;
 
   const load = () => {
     setLoading(true);
@@ -148,8 +126,7 @@ export default function EuroRadarMap() {
       <div className="mb-3 flex flex-wrap items-center gap-2" aria-label={t("map.europe.layers")}>
         <span className="mr-auto text-xs text-muted-foreground">{t("map.europe.satellite")}</span>
         <Button size="sm" variant={radarOn ? "default" : "outline"} aria-pressed={radarOn} onClick={() => setRadarOn(!radarOn)}>{t("map.europe.radar")}</Button>
-        <Button size="sm" variant={pressureOn ? "default" : "outline"} aria-pressed={pressureOn} onClick={() => setPressureOn(!pressureOn)}>{t("map.layer.pressure")}</Button>
-        <Button size="sm" variant={frontsOn ? "default" : "outline"} aria-pressed={frontsOn} onClick={() => setFrontsOn(!frontsOn)}>{t("map.layer.fronts")}</Button>
+        <Button size="sm" variant={pressureOn ? "default" : "outline"} aria-pressed={pressureOn} onClick={() => { setPressureNow(Date.now()); setPressureOn(!pressureOn); }}>{t("map.layer.pressure")}</Button>
       </div>
       <div className="mb-2 flex flex-wrap items-center gap-2 text-xs">
         <span className="inline-flex items-center gap-1.5 rounded-lg border border-border/70 bg-card/60 px-3 py-1.5 font-medium text-foreground">
@@ -204,7 +181,15 @@ export default function EuroRadarMap() {
           ))}
 
           <Pane name="synoptic" style={{ zIndex: 620 }}>
-            {pressureOn && frame ? <EuropePressureLayer frame={frame} /> : null}
+            {activePressureTime ? (
+              <WMSTileLayer
+                key={activePressureTime}
+                url={DWD_WMS}
+                params={{ layers: DWD_PRESSURE_LAYER, format: "image/png", transparent: true, version: "1.3.0", time: activePressureTime } as L.WMSParams}
+                opacity={0.9}
+                attribution='Tlak © <a href="https://www.dwd.de" target="_blank" rel="noopener noreferrer">DWD</a> ICON'
+              />
+            ) : null}
           </Pane>
           {/* Ostré hranice štátov a názvy miest nad radarom – priehľadná Esri referenčná vrstva. */}
           <TileLayer
@@ -217,17 +202,11 @@ export default function EuroRadarMap() {
         </MapContainer>
       </div>
 
-      {(pressureOn || frontsOn) && <div className="mt-3 space-y-2 text-xs">
-        {synopticLoading && <p className="flex items-center gap-2 text-muted-foreground"><Loader2 className="h-3 w-3 animate-spin" />{t("map.synoptic.loading")}</p>}
-        {synopticFailed && !synoptic && <p role="status" className="text-destructive">{t("map.synoptic.unavailable")}</p>}
-        {synoptic && <>
-          <div className="flex flex-wrap gap-1" aria-label={t("map.europe.pressureTime")}>
-            {synoptic.frames.map((f, i) => <Button key={f.validTime} size="sm" variant={i === synopticIndex ? "default" : "outline"} aria-pressed={i === synopticIndex} onClick={() => setSynopticIndex(i)}>{i === 0 ? t("map.synoptic.now") : `+${f.offsetHours} h`}</Button>)}
-          </div>
-          <p className="text-muted-foreground">{t("map.synoptic.valid")} {frame ? new Date(frame.validTime).toLocaleString("sk-SK", { day: "2-digit", month: "2-digit", hour: "2-digit", minute: "2-digit" }) : ""} · DWD ICON / Open-Meteo · 2°</p>
-          {stale && <p role="status" className="text-destructive">{t("map.europe.stale")}</p>}
-        </>}
-        {frontsOn && <p role="status" className="text-muted-foreground">{t("map.europe.frontsUnavailable")}</p>}
+      {pressureOn && <div className="mt-3 space-y-2 text-xs">
+        <div className="flex flex-wrap gap-1" aria-label={t("map.europe.pressureTime")}>
+          {PRESSURE_STEPS.map((h) => <Button key={h} size="sm" variant={h === pressureStep ? "default" : "outline"} aria-pressed={h === pressureStep} onClick={() => setPressureStep(h)}>{h === 0 ? t("map.synoptic.now") : `+${h} h`}</Button>)}
+        </div>
+        <p className="text-muted-foreground">{t("map.synoptic.valid")} {activePressureTime ? new Date(activePressureTime).toLocaleString("sk-SK", { day: "2-digit", month: "2-digit", hour: "2-digit", minute: "2-digit" }) : ""} · izobary po 5 hPa · DWD ICON</p>
       </div>}
       {radarOn && <MapTimeline
         frames={times}
@@ -243,7 +222,7 @@ export default function EuroRadarMap() {
       ) : null}
 
       <div className="mt-3 flex justify-center">
-        <EuroRadarImageExport view={view} options={{ radar: radarOn, radarFrame: frames[index] ?? null, pressure: pressureOn, fronts: frontsOn, synopticFrame: frame, stale }} />
+        <EuroRadarImageExport view={view} options={{ radar: radarOn, radarFrame: frames[index] ?? null, pressureTime: activePressureTime }} />
       </div>
     </>
   );

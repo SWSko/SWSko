@@ -19,12 +19,12 @@ export const Route = createFileRoute("/radar-europa")({
       {
         name: "description",
         content:
-          "Európsky radar OPERA na detailnej satelitnej mape s tlakovými útvarmi a izobarami DWD ICON.",
+          "Európsky radar OPERA na detailnej satelitnej mape s izobarami modelu DWD ICON.",
       },
       { property: "og:title", content: "Radar Európa — SWS" },
       {
         property: "og:description",
-        content: "Európsky radar OPERA na satelitnom podklade s izobarami a tlakovými útvarmi.",
+        content: "Európsky radar OPERA na satelitnom podklade s izobarami tlaku vzduchu.",
       },
       { property: "og:type", content: "website" },
       { name: "twitter:card", content: "summary_large_image" },

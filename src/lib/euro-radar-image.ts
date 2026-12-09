@@ -12,14 +12,18 @@ import {
   type ReportImageResult,
 } from "@/lib/report-image";
 import { drawDbzScale } from "@/lib/dbz-scale";
-import type { SynopticFrame } from "@/lib/synoptic";
-import { drawSynopticPressure } from "@/lib/synoptic-drawing";
+import { pressureImageUrl } from "@/lib/dwd-pressure";
 import { OPERA_VIEW_BOUNDS } from "@/lib/euro-radar-bounds";
 
 const W = 1200;
 const ACCENT = "#38bdf8";
 
-export type EuroMapImageOptions = { radar: boolean; radarFrame: { file: string; time: string } | null; pressure: boolean; fronts: boolean; synopticFrame: SynopticFrame | null; stale: boolean };
+export type EuroMapImageOptions = {
+  radar: boolean;
+  radarFrame: { file: string; time: string } | null;
+  /** čas platnosti izobar DWD (ISO) alebo null, keď je tlak vypnutý */
+  pressureTime: string | null;
+};
 
 export type ViewBounds = { south: number; west: number; north: number; east: number };
 
@@ -139,8 +143,8 @@ export async function renderEuroRadarImage(
     timeZone: "Europe/Bratislava",
   });
   drawHeader(ctx, logo, "Počasie nad Európou");
-  const pressureTime = options?.synopticFrame ? new Date(options.synopticFrame.validTime).toLocaleString("sk-SK", { day: "2-digit", month: "2-digit", hour: "2-digit", minute: "2-digit" }) : "";
-  drawTitle(ctx, "Európska meteorologická mapa", [frame.image ? `Radar ${time}` : "", options?.pressure ? `Tlak ${pressureTime || "nedostupný"}${options.stale ? " · neaktuálny" : ""}` : ""].filter(Boolean).join(" · "), ACCENT);
+  const pressureLabel = options?.pressureTime ? new Date(options.pressureTime).toLocaleString("sk-SK", { day: "2-digit", month: "2-digit", hour: "2-digit", minute: "2-digit", timeZone: "Europe/Bratislava" }) : "";
+  drawTitle(ctx, "Európska meteorologická mapa", [frame.image ? `Radar ${time}` : "", pressureLabel ? `Tlak ${pressureLabel}` : ""].filter(Boolean).join(" · "), ACCENT);
 
   const mapBox: Box = { x: 48, y: 196, w: W - 96, h: 700 };
 
@@ -175,7 +179,17 @@ export async function renderEuroRadarImage(
     ctx.globalAlpha = 1;
   }
 
-  if (options?.pressure && options.synopticFrame) drawSynopticPressure(ctx, options.synopticFrame, project);
+  if (options?.pressureTime) {
+    // izobary DWD presne pre výrez obrázka (normalizované mercatorové súradnice)
+    const url = pressureImageUrl(
+      { x0: originX / scale, y0: originY / scale, x1: (originX + mapBox.w) / scale, y1: (originY + mapBox.h) / scale },
+      options.pressureTime,
+      mapBox.w * 2,
+      mapBox.h * 2,
+    );
+    const isobars = await loadImage(url, environment);
+    if (isobars) ctx.drawImage(isobars, mapBox.x, mapBox.y, mapBox.w, mapBox.h);
+  }
   await drawTileBasemap(ctx, mapBox, view, "ref", scale, originX, originY, environment);
   ctx.restore();
 
@@ -189,7 +203,6 @@ export async function renderEuroRadarImage(
   const y = mapBox.y + mapBox.h + 18;
   drawChip(ctx, 48, y, frame.image ? `Radar OPERA · ${time}` : "Satelitný podklad", ACCENT);
   if (frame.image) drawDbzScale(ctx, 48, y + 76, W - 96);
-  if (options?.fronts) { ctx.font = "14px system-ui, sans-serif"; ctx.fillStyle = ACCENT; ctx.fillText("Fronty: spoľahlivá analýza nedostupná", 48, y + (frame.image ? 160 : 90)); }
   drawFooter(ctx, "OPERA / DWD ICON · Esri, Vantor, Earthstar Geographics");
 
   const blob = await new Promise<Blob>((resolve, reject) => {

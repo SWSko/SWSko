@@ -151,7 +151,6 @@ import { Route as ApiPublicHooksWindPollRouteImport } from './routes/api/public/
 import { Route as ApiPublicReportPhotoNameRouteImport } from './routes/api/public/report-photo/$name'
 import { Route as ApiPublicSnowPhotoNameRouteImport } from './routes/api/public/snow-photo/$name'
 import { Route as ApiPublicTilesBasemapRouteImport } from './routes/api/public/tiles/basemap'
-import { Route as ApiPublicWeatherSynopticRouteImport } from './routes/api/public/weather/synoptic'
 import { Route as ApiPublicWeatherUpperTempRouteImport } from './routes/api/public/weather/upper-temp'
 import { Route as ApiPublicOgPredpovedNameRouteImport } from './routes/api/public/og/predpoved/$name'
 import { Route as ApiPublicRadarChmiFramesRouteImport } from './routes/api/public/radar/chmi/frames'
@@ -916,12 +915,6 @@ const ApiPublicTilesBasemapRoute = ApiPublicTilesBasemapRouteImport.update({
   path: '/api/public/tiles/basemap',
   getParentRoute: () => rootRouteImport,
 } as any)
-const ApiPublicWeatherSynopticRoute =
-  ApiPublicWeatherSynopticRouteImport.update({
-    id: '/api/public/weather/synoptic',
-    path: '/api/public/weather/synoptic',
-    getParentRoute: () => rootRouteImport,
-  } as any)
 const ApiPublicWeatherUpperTempRoute =
   ApiPublicWeatherUpperTempRouteImport.update({
     id: '/api/public/weather/upper-temp',
@@ -1140,7 +1133,6 @@ export interface FileRoutesByFullPath {
   '/api/public/report-photo/$name': typeof ApiPublicReportPhotoNameRoute
   '/api/public/snow-photo/$name': typeof ApiPublicSnowPhotoNameRoute
   '/api/public/tiles/basemap': typeof ApiPublicTilesBasemapRoute
-  '/api/public/weather/synoptic': typeof ApiPublicWeatherSynopticRoute
   '/api/public/weather/upper-temp': typeof ApiPublicWeatherUpperTempRoute
   '/admin/articles/': typeof AuthenticatedAdminArticlesIndexRoute
   '/admin/encyklopedia/': typeof AuthenticatedAdminEncyklopediaIndexRoute
@@ -1292,7 +1284,6 @@ export interface FileRoutesByTo {
   '/api/public/report-photo/$name': typeof ApiPublicReportPhotoNameRoute
   '/api/public/snow-photo/$name': typeof ApiPublicSnowPhotoNameRoute
   '/api/public/tiles/basemap': typeof ApiPublicTilesBasemapRoute
-  '/api/public/weather/synoptic': typeof ApiPublicWeatherSynopticRoute
   '/api/public/weather/upper-temp': typeof ApiPublicWeatherUpperTempRoute
   '/admin/articles': typeof AuthenticatedAdminArticlesIndexRoute
   '/admin/encyklopedia': typeof AuthenticatedAdminEncyklopediaIndexRoute
@@ -1452,7 +1443,6 @@ export interface FileRoutesById {
   '/api/public/report-photo/$name': typeof ApiPublicReportPhotoNameRoute
   '/api/public/snow-photo/$name': typeof ApiPublicSnowPhotoNameRoute
   '/api/public/tiles/basemap': typeof ApiPublicTilesBasemapRoute
-  '/api/public/weather/synoptic': typeof ApiPublicWeatherSynopticRoute
   '/api/public/weather/upper-temp': typeof ApiPublicWeatherUpperTempRoute
   '/_authenticated/admin/articles/': typeof AuthenticatedAdminArticlesIndexRoute
   '/_authenticated/admin/encyklopedia/': typeof AuthenticatedAdminEncyklopediaIndexRoute
@@ -1612,7 +1602,6 @@ export interface FileRouteTypes {
     | '/api/public/report-photo/$name'
     | '/api/public/snow-photo/$name'
     | '/api/public/tiles/basemap'
-    | '/api/public/weather/synoptic'
     | '/api/public/weather/upper-temp'
     | '/admin/articles/'
     | '/admin/encyklopedia/'
@@ -1764,7 +1753,6 @@ export interface FileRouteTypes {
     | '/api/public/report-photo/$name'
     | '/api/public/snow-photo/$name'
     | '/api/public/tiles/basemap'
-    | '/api/public/weather/synoptic'
     | '/api/public/weather/upper-temp'
     | '/admin/articles'
     | '/admin/encyklopedia'
@@ -1923,7 +1911,6 @@ export interface FileRouteTypes {
     | '/api/public/report-photo/$name'
     | '/api/public/snow-photo/$name'
     | '/api/public/tiles/basemap'
-    | '/api/public/weather/synoptic'
     | '/api/public/weather/upper-temp'
     | '/_authenticated/admin/articles/'
     | '/_authenticated/admin/encyklopedia/'
@@ -2045,7 +2032,6 @@ export interface RootRouteChildren {
   ApiPublicReportPhotoNameRoute: typeof ApiPublicReportPhotoNameRoute
   ApiPublicSnowPhotoNameRoute: typeof ApiPublicSnowPhotoNameRoute
   ApiPublicTilesBasemapRoute: typeof ApiPublicTilesBasemapRoute
-  ApiPublicWeatherSynopticRoute: typeof ApiPublicWeatherSynopticRoute
   ApiPublicWeatherUpperTempRoute: typeof ApiPublicWeatherUpperTempRoute
   ApiPublicOgPredpovedNameRoute: typeof ApiPublicOgPredpovedNameRoute
   ApiPublicRadarChmiFramesRoute: typeof ApiPublicRadarChmiFramesRoute
@@ -3058,13 +3044,6 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof ApiPublicTilesBasemapRouteImport
       parentRoute: typeof rootRouteImport
     }
-    '/api/public/weather/synoptic': {
-      id: '/api/public/weather/synoptic'
-      path: '/api/public/weather/synoptic'
-      fullPath: '/api/public/weather/synoptic'
-      preLoaderRoute: typeof ApiPublicWeatherSynopticRouteImport
-      parentRoute: typeof rootRouteImport
-    }
     '/api/public/weather/upper-temp': {
       id: '/api/public/weather/upper-temp'
       path: '/api/public/weather/upper-temp'
@@ -3425,7 +3404,6 @@ const rootRouteChildren: RootRouteChildren = {
   ApiPublicReportPhotoNameRoute: ApiPublicReportPhotoNameRoute,
   ApiPublicSnowPhotoNameRoute: ApiPublicSnowPhotoNameRoute,
   ApiPublicTilesBasemapRoute: ApiPublicTilesBasemapRoute,
-  ApiPublicWeatherSynopticRoute: ApiPublicWeatherSynopticRoute,
   ApiPublicWeatherUpperTempRoute: ApiPublicWeatherUpperTempRoute,
   ApiPublicOgPredpovedNameRoute: ApiPublicOgPredpovedNameRoute,
   ApiPublicRadarChmiFramesRoute: ApiPublicRadarChmiFramesRoute,
