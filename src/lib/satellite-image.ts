@@ -14,6 +14,7 @@ import {
 } from "@/lib/report-image";
 import type { SatelliteLayerId } from "@/lib/satellite";
 import { SATELLITE_SWATCHES } from "@/components/SatelliteLegend";
+import { COUNTRY_LABELS, SMALL_MIN_ZOOM } from "@/lib/satellite-countries";
 
 const W = 1200;
 const ACCENT = "#38bdf8";
@@ -112,24 +113,43 @@ export async function renderSatelliteImage(input: {
     }
   }
 
-  // hranice štátov a názvy miest (rovnaké dlaždice ako na mape)
-  const z = Math.max(2, Math.min(10, Math.round(Math.log2(scale / 256))));
-  const n = 2 ** z;
-  const tilePx = scale / n;
-  const jobs: Promise<void>[] = [];
-  for (let tx = Math.floor(originX / tilePx); tx <= Math.floor((originX + box.w) / tilePx); tx++) {
-    for (let ty = Math.floor(originY / tilePx); ty <= Math.floor((originY + box.h) / tilePx); ty++) {
-      if (ty < 0 || ty >= n) continue;
-      const dx = box.x + tx * tilePx - originX;
-      const dy = box.y + ty * tilePx - originY;
-      jobs.push(
-        loadImage(`/api/public/tiles/basemap?l=ref&z=${z}&x=${((tx % n) + n) % n}&y=${ty}`).then((img) => {
-          if (img) ctx.drawImage(img, dx, dy, tilePx + 1, tilePx + 1);
-        }),
-      );
+  // hranice štátov a slabé názvy štátov – bez miest, dôležitá je oblačnosť (ako na mape)
+  const borders = await fetch("/data/europe-borders.geojson")
+    .then((r) => (r.ok ? (r.json() as Promise<FeatureCollection>) : null))
+    .catch(() => null);
+  if (borders) {
+    ctx.strokeStyle = "rgba(255,255,255,0.55)";
+    ctx.lineWidth = 1.4;
+    for (const f of borders.features) {
+      const g = f.geometry;
+      const lines = g.type === "MultiLineString" ? g.coordinates : g.type === "LineString" ? [g.coordinates] : [];
+      for (const line of lines) {
+        ctx.beginPath();
+        line.forEach(([lon, lat], i) => {
+          const [x, y] = project(lon!, lat!);
+          if (i === 0) ctx.moveTo(x, y);
+          else ctx.lineTo(x, y);
+        });
+        ctx.stroke();
+      }
     }
   }
-  await Promise.all(jobs);
+  const zoom = Math.log2(scale / 256);
+  ctx.font = "500 14px Inter, system-ui, sans-serif";
+  ctx.textAlign = "center";
+  ctx.textBaseline = "middle";
+  if ("letterSpacing" in ctx) (ctx as CanvasRenderingContext2D & { letterSpacing: string }).letterSpacing = "1.2px";
+  ctx.shadowColor = "rgba(0,0,0,0.6)";
+  ctx.shadowBlur = 4;
+  ctx.fillStyle = "rgba(255,255,255,0.6)";
+  for (const [name, lat, lon, small] of COUNTRY_LABELS) {
+    if (small && zoom < SMALL_MIN_ZOOM) continue;
+    const [x, y] = project(lon, lat);
+    if (x < box.x || x > box.x + box.w || y < box.y || y > box.y + box.h) continue;
+    ctx.fillText(name.toUpperCase(), x, y);
+  }
+  ctx.shadowBlur = 0;
+  if ("letterSpacing" in ctx) (ctx as CanvasRenderingContext2D & { letterSpacing: string }).letterSpacing = "0px";
   ctx.restore();
 
   ctx.save();
@@ -141,7 +161,7 @@ export async function renderSatelliteImage(input: {
 
   drawChip(ctx, 48, box.y + box.h + 18, `${input.layerLabel} · ${when}`, ACCENT);
   drawLegend(ctx, 48, box.y + box.h + 84, W - 96, input.layerId, input.night);
-  drawFooter(ctx, "© EUMETSAT · Esri, HERE, Garmin");
+  drawFooter(ctx, "© EUMETSAT");
 
   const blob = await new Promise<Blob>((resolve, reject) => {
     canvas.toBlob((b) => (b ? resolve(b) : reject(new Error("Export zlyhal."))), "image/png");
