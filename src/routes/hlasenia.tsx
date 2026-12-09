@@ -33,6 +33,12 @@ import ReportsLoadNotice from "@/components/ReportsLoadNotice";
 
 const ReportsMap = lazyRetry(() => import("@/components/ReportsMap"));
 const ReportsImageExport = lazyRetry(() => import("@/components/ReportsImageExport"));
+import {
+  initialReportsView,
+  rememberReportsView,
+  ReportsViewToggle,
+  type ReportsView,
+} from "@/components/ReportsViewToggle";
 const ReportPhotoGallery = lazyRetry(() => import("@/components/ReportPhotoGallery"));
 
 const reportsQuery = (fetcher: () => Promise<Report[]>) =>
@@ -124,6 +130,12 @@ function ReportsPage() {
   const [activeTypes, setActiveTypes] = useState<Set<string>>(new Set());
   const [activeOkres, setActiveOkres] = useState<string>("");
   const [formOpen, setFormOpen] = useState(false);
+  const [view, setView] = useState<ReportsView>("hlasenia");
+  useEffect(() => setView(initialReportsView()), []);
+  const changeView = (v: ReportsView) => {
+    setView(v);
+    rememberReportsView(v);
+  };
 
   // Skratka z domovskej obrazovky (PWA): /hlasenia?nove=1 rovno otvorí formulár
   useEffect(() => {
@@ -240,6 +252,16 @@ function ReportsPage() {
         </Button>
       </div>
 
+      <ReportsViewToggle view={view} onChange={changeView} />
+
+      {view === "fotky" ? (
+        <ClientOnly fallback={null}>
+          <Suspense fallback={null}>
+            <ReportPhotoGallery country="SK" />
+          </Suspense>
+        </ClientOnly>
+      ) : (
+      <>
       <ClientOnly fallback={<MapFallback />}>
 
         <Suspense fallback={<MapFallback />}>
@@ -264,12 +286,6 @@ function ReportsPage() {
         </ClientOnly>
       </div>
 
-      <ClientOnly fallback={null}>
-        <Suspense fallback={null}>
-          <ReportPhotoGallery country="SK" />
-        </Suspense>
-      </ClientOnly>
-
       <div className="mt-8">
         {!(isError || countsError || (!isLive && historyError)) ? <RecentList
           reports={filtered}
@@ -291,6 +307,8 @@ function ReportsPage() {
           }}
         /> : null}
       </div>
+      </>
+      )}
 
     </MapPageLayout>
 

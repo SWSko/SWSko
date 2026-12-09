@@ -12,7 +12,7 @@ import {
 import SingleReportImageButton from "@/components/SingleReportImageButton";
 import type { CountryCode } from "@/lib/countries";
 import { styleForJav } from "@/lib/jav-style";
-import { REPORT_PHOTO_HOURS } from "@/lib/report-photo";
+import { photoSrc, REPORT_PHOTO_HOURS } from "@/lib/report-photo";
 import { listReportPhotos } from "@/lib/report-photo.functions";
 import type { Report } from "@/lib/reports.functions";
 
@@ -25,10 +25,10 @@ const when = (iso: string) =>
     timeZone: "Europe/Bratislava",
   });
 
-/** Fotogaléria hlásení za posledných 24 hodín. Bez fotiek sa nezobrazí. */
+/** Fotogaléria hlásení za posledných 24 hodín (záložka Fotky pri hláseniach). */
 export default function ReportPhotoGallery({ country = "SK" }: { country?: CountryCode }) {
   const list = useServerFn(listReportPhotos);
-  const { data } = useQuery({
+  const { data, isLoading } = useQuery({
     queryKey: ["report-photos", country],
     queryFn: () => list({ data: { country } }),
     refetchInterval: 2 * 60_000,
@@ -36,16 +36,21 @@ export default function ReportPhotoGallery({ country = "SK" }: { country?: Count
   });
   const [open, setOpen] = useState<Report | null>(null);
   const photos = (data ?? []).filter((r) => r.obrazok_url);
-  if (!photos.length) return null;
-
   return (
-    <section className="mt-8">
+    <section className="mt-4">
       <h2 className="mb-1 flex items-center gap-2 text-lg font-semibold">
         <Camera className="h-5 w-5 text-primary" /> Fotky z hlásení
       </h2>
       <p className="mb-3 text-xs text-muted-foreground">
         Fotky od pozorovateľov za posledných {REPORT_PHOTO_HOURS} hodín. Potom sa zmažú.
       </p>
+      {!photos.length ? (
+        <div className="rounded-xl border border-dashed border-border p-8 text-center text-sm text-muted-foreground">
+          {isLoading
+            ? "Načítavam fotky…"
+            : "Zatiaľ žiadne fotky. Pridaj fotku k svojmu hláseniu tlačidlom +."}
+        </div>
+      ) : null}
       <div className="grid grid-cols-2 gap-2 sm:grid-cols-3 lg:grid-cols-4">
         {photos.map((r) => (
           <button
@@ -55,7 +60,7 @@ export default function ReportPhotoGallery({ country = "SK" }: { country?: Count
             className="group relative aspect-square overflow-hidden rounded-lg border border-border bg-card text-left"
           >
             <img
-              src={r.obrazok_url!}
+              src={photoSrc(r.obrazok_url)!}
               alt={`${r.typ_javu} — ${r.lokalita}`}
               loading="lazy"
               className="h-full w-full object-cover transition-transform group-hover:scale-105"
@@ -90,7 +95,7 @@ export default function ReportPhotoGallery({ country = "SK" }: { country?: Count
                 </DialogDescription>
               </DialogHeader>
               <img
-                src={open.obrazok_url!}
+                src={photoSrc(open.obrazok_url)!}
                 alt={`${open.typ_javu} — ${open.lokalita}`}
                 className="max-h-[60vh] w-full rounded-lg object-contain"
               />

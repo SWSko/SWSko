@@ -4,6 +4,7 @@ import type { CountryCode } from "@/lib/countries";
 import { finishMap } from "@/lib/export-view";
 import { styleForJav } from "@/lib/jav-style";
 import { radiusKmForJav } from "@/lib/report-extent";
+import { photoSrc } from "@/lib/report-photo";
 import type { Report } from "@/lib/reports.functions";
 import {
   IMG_W as W,
@@ -56,7 +57,7 @@ export async function renderSingleReportImage(
   const [logo, geo, photo] = await Promise.all([
     loadImage(logoAsset.url),
     fetch(conf.geo).then((res) => res.json() as Promise<FeatureCollection>),
-    r.obrazok_url ? loadImage(r.obrazok_url) : Promise.resolve(null),
+    r.obrazok_url ? loadImage(photoSrc(r.obrazok_url)!) : Promise.resolve(null),
   ]);
   const { color } = styleForJav(r.typ_javu);
   const author = r.is_auto ? "automatická stanica" : r.author_name?.trim() || "Anonym";
@@ -76,88 +77,103 @@ export async function renderSingleReportImage(
   if (r.okres)
     drawChip(ctx, cx, chipY, `okres ${r.okres.replace(/^okres\s+/i, "")}`, "rgba(148,163,184,0.9)");
 
-  // mapa – okres hlásenia zvýraznený, miesto s dosahom javu
   const text = r.text_hlasenia?.trim() ?? "";
-  const hasPanel = !!photo || !!text;
-  const mapBox = { x: 48, y: chipY + 60, w: W - 96, h: hasPanel ? (photo ? 470 : 600) : 790 };
   const okres = r.okres ? normalize(r.okres.replace(/^okres\s+/i, "")) : null;
-  const project = await drawBaseMap(ctx, geo, mapBox, () => PALETTE.land, {
-    glow: (name) => (okres && normalize(name) === okres ? color : null),
-  });
-  if (r.lat != null && r.lon != null) {
-    const [px, py] = project(Number(r.lon), Number(r.lat));
-    const [, py10] = project(Number(r.lon), Number(r.lat) + 0.09);
-    const pxPerKm = Math.abs(py10 - py) / 10;
-    ctx.save();
-    ctx.beginPath();
-    ctx.arc(px, py, Math.max(10, radiusKmForJav(r.typ_javu) * pxPerKm), 0, Math.PI * 2);
-    ctx.globalAlpha = 0.3;
-    ctx.fillStyle = color;
-    ctx.fill();
-    ctx.restore();
-    ctx.save();
-    ctx.shadowColor = color;
-    ctx.shadowBlur = 18;
-    ctx.beginPath();
-    ctx.arc(px, py, 11, 0, Math.PI * 2);
-    ctx.fillStyle = color;
-    ctx.fill();
-    ctx.restore();
-    // tmavý lem – bod je vidieť aj pri svetlých javoch (sneh) na zvýraznenom okrese
-    ctx.beginPath();
-    ctx.arc(px, py, 11, 0, Math.PI * 2);
-    ctx.lineWidth = 8;
-    ctx.strokeStyle = "rgba(7,11,20,0.85)";
-    ctx.stroke();
-    ctx.beginPath();
-    ctx.arc(px, py, 11, 0, Math.PI * 2);
-    ctx.lineWidth = 3;
-    ctx.strokeStyle = "#ffffff";
-    ctx.stroke();
-  }
-  finishMap(ctx);
+  const top = chipY + 60;
+  const bottom = H - 96;
 
-  // panel s fotkou a textom
-  if (hasPanel) {
-    const py = mapBox.y + mapBox.h + 18;
-    const ph = H - 96 - py;
-    drawGlassPanel(ctx, 48, py, W - 96, ph, 16);
-    let tx = 48 + 24;
-    if (photo) {
-      const box = { x: 48 + 16, y: py + 16, w: Math.round((ph - 32) * 1.35), h: ph - 32 };
-      // výrez fotky „cover“
-      const s = Math.max(box.w / photo.naturalWidth, box.h / photo.naturalHeight);
-      const sw = box.w / s;
-      const sh = box.h / s;
+  // mapa – okres hlásenia zvýraznený, miesto s dosahom javu
+  const drawMap = async (box: { x: number; y: number; w: number; h: number }) => {
+    const project = await drawBaseMap(ctx, geo, box, () => PALETTE.land, {
+      glow: (name) => (okres && normalize(name) === okres ? color : null),
+    });
+    if (r.lat != null && r.lon != null) {
+      const [px, py] = project(Number(r.lon), Number(r.lat));
+      const [, py10] = project(Number(r.lon), Number(r.lat) + 0.09);
+      const pxPerKm = Math.abs(py10 - py) / 10;
       ctx.save();
-      roundRect(ctx, box.x, box.y, box.w, box.h, 12);
-      ctx.clip();
-      ctx.drawImage(
-        photo,
-        (photo.naturalWidth - sw) / 2,
-        (photo.naturalHeight - sh) / 2,
-        sw,
-        sh,
-        box.x,
-        box.y,
-        box.w,
-        box.h,
-      );
+      ctx.beginPath();
+      ctx.arc(px, py, Math.max(8, radiusKmForJav(r.typ_javu) * pxPerKm), 0, Math.PI * 2);
+      ctx.globalAlpha = 0.3;
+      ctx.fillStyle = color;
+      ctx.fill();
       ctx.restore();
-      tx = box.x + box.w + 24;
+      ctx.save();
+      ctx.shadowColor = color;
+      ctx.shadowBlur = 18;
+      ctx.beginPath();
+      ctx.arc(px, py, 10, 0, Math.PI * 2);
+      ctx.fillStyle = color;
+      ctx.fill();
+      ctx.restore();
+      // tmavý lem – bod je vidieť aj pri svetlých javoch (sneh) na zvýraznenom okrese
+      ctx.beginPath();
+      ctx.arc(px, py, 10, 0, Math.PI * 2);
+      ctx.lineWidth = 8;
+      ctx.strokeStyle = "rgba(7,11,20,0.85)";
+      ctx.stroke();
+      ctx.beginPath();
+      ctx.arc(px, py, 10, 0, Math.PI * 2);
+      ctx.lineWidth = 3;
+      ctx.strokeStyle = "#ffffff";
+      ctx.stroke();
     }
-    drawSectionTitle(ctx, "Popis od pozorovateľa", tx, py + 36);
+    finishMap(ctx);
+  };
+
+  const drawText = (x: number, y: number, w: number, h: number) => {
+    drawGlassPanel(ctx, x, y, w, h, 16);
+    drawSectionTitle(ctx, "Popis od pozorovateľa", x + 24, y + 36);
     ctx.fillStyle = PALETTE.text;
     ctx.font = `500 24px ${FONT}`;
     drawWrapped(
       ctx,
       text || "Bez popisu.",
-      tx,
-      py + 74,
-      W - 48 - 24 - tx,
+      x + 24,
+      y + 74,
+      w - 48,
       34,
-      Math.max(1, Math.floor((ph - 90) / 34)),
+      Math.max(1, Math.floor((h - 90) / 34)),
     );
+  };
+
+  if (photo) {
+    // fotka veľká hore, pod ňou mapa s miestom a popis
+    const pb = { x: 48, y: top, w: W - 96, h: 480 };
+    const s = Math.max(pb.w / photo.naturalWidth, pb.h / photo.naturalHeight);
+    const sw = pb.w / s;
+    const sh = pb.h / s;
+    ctx.save();
+    roundRect(ctx, pb.x, pb.y, pb.w, pb.h, 18);
+    ctx.clip();
+    ctx.drawImage(
+      photo,
+      (photo.naturalWidth - sw) / 2,
+      (photo.naturalHeight - sh) / 2,
+      sw,
+      sh,
+      pb.x,
+      pb.y,
+      pb.w,
+      pb.h,
+    );
+    ctx.restore();
+    ctx.save();
+    roundRect(ctx, pb.x, pb.y, pb.w, pb.h, 18);
+    ctx.strokeStyle = "rgba(255,255,255,0.14)";
+    ctx.lineWidth = 2;
+    ctx.stroke();
+    ctx.restore();
+
+    const rowY = pb.y + pb.h + 18;
+    const rowH = bottom - rowY;
+    const mapW = text ? 620 : W - 96;
+    await drawMap({ x: 48, y: rowY, w: mapW, h: rowH });
+    if (text) drawText(48 + mapW + 18, rowY, W - 96 - mapW - 18, rowH);
+  } else {
+    const mapH = text ? 600 : bottom - top;
+    await drawMap({ x: 48, y: top, w: W - 96, h: mapH });
+    if (text) drawText(48, top + mapH + 18, W - 96, bottom - (top + mapH + 18));
   }
 
   drawFooter(ctx, "Hlásenia na swsko.sk/hlasenia");

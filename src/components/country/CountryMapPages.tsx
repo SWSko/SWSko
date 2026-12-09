@@ -13,6 +13,12 @@ import RadarScale from "@/components/RadarScale";
 import ReportForm from "@/components/ReportForm";
 import CountryReportsList from "@/components/CountryReportsList";
 import ReportPhotoGallery from "@/components/ReportPhotoGallery";
+import {
+  initialReportsView,
+  rememberReportsView,
+  ReportsViewToggle,
+  type ReportsView,
+} from "@/components/ReportsViewToggle";
 import CountryImageExport from "@/components/CountryImageExport";
 import {
   Dialog,
@@ -110,6 +116,12 @@ export function CountryReportsPage({ country }: PageProps) {
   usePageView("page", `${cc}-hlasenia`);
   const { isAdmin } = useIsStaff();
   const [formOpen, setFormOpen] = useState(false);
+  const [view, setView] = useState<ReportsView>("hlasenia");
+  useEffect(() => setView(initialReportsView()), []);
+  const changeView = (v: ReportsView) => {
+    setView(v);
+    rememberReportsView(v);
+  };
   // Tlačidlo „+“ z inej stránky: /cz/hlasenia?nove=1 rovno otvorí formulár
   useEffect(() => {
     if (new URLSearchParams(window.location.search).get("nove") === "1") setFormOpen(true);
@@ -128,12 +140,18 @@ export function CountryReportsPage({ country }: PageProps) {
         </div>
       ) : null}
 
-      <Suspense fallback={<MapFallback />}>
-        <CountryReportsMap country={country} />
-      </Suspense>
+      <ReportsViewToggle view={view} onChange={changeView} />
 
-      <ReportPhotoGallery country={country} />
-      <CountryReportsList country={country} />
+      {view === "fotky" ? (
+        <ReportPhotoGallery country={country} />
+      ) : (
+        <>
+          <Suspense fallback={<MapFallback />}>
+            <CountryReportsMap country={country} />
+          </Suspense>
+          <CountryReportsList country={country} />
+        </>
+      )}
 
       <button
         type="button"
