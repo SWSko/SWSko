@@ -9,7 +9,15 @@
 import { encode as encodePng } from "fast-png";
 import { dbzColor, DBZ_MIN_DRAW } from "@/lib/shmu-radar.server";
 
-const BUCKET = "https://s3.waw3-1.cloudferro.com/openradar-24h";
+/**
+ * Od výpadku MeteoGate (11.–12. 11. 2026) EUMETNET publikuje kompozit do záložného
+ * úložiska na ECMWF; pôvodné CloudFerro je prázdne. Skúšame obe – ak sa EUMETNET
+ * vráti na CloudFerro, radar pôjde ďalej bez zmeny kódu.
+ */
+const BUCKETS = [
+  "https://object-store.os-api.cci1.ecmwf.int/openradar-24h-backup",
+  "https://s3.waw3-1.cloudferro.com/openradar-24h",
+];
 
 export type OperaFrame = { file: string; time: string };
 
@@ -65,8 +73,8 @@ function fileToIso(key: string): string {
   return `${m[1]}-${m[2]}-${m[3]}T${m[4]}:${m[5]}:00Z`;
 }
 
-async function listPrefix(prefix: string): Promise<string[]> {
-  const url = `${BUCKET}?list-type=2&prefix=${encodeURIComponent(prefix)}&max-keys=1000`;
+async function listPrefix(bucket: string, prefix: string): Promise<string[]> {
+  const url = `${bucket}?list-type=2&prefix=${encodeURIComponent(prefix)}&max-keys=1000`;
   const res = await fetch(url);
   if (!res.ok) throw new Error(`OPERA radar: HTTP ${res.status}`);
   const xml = await res.text();
@@ -79,15 +87,19 @@ async function listPrefix(prefix: string): Promise<string[]> {
 export async function listOperaFrames(limit = 12): Promise<OperaFrame[]> {
   const now = new Date();
   const yesterday = new Date(now.getTime() - 24 * 3600 * 1000);
-  const keys: string[] = [];
-  for (const p of [prefixFor(yesterday), prefixFor(now)]) {
-    try {
-      keys.push(...(await listPrefix(p)));
-    } catch {
-      /* ignoruj chýbajúci deň */
-    }
-  }
-  keys.sort();
+  const found = new Set<string>();
+  await Promise.all(
+    BUCKETS.flatMap((bucket) =>
+      [prefixFor(yesterday), prefixFor(now)].map(async (p) => {
+        try {
+          for (const k of await listPrefix(bucket, p)) found.add(k);
+        } catch {
+          /* ignoruj chýbajúci deň alebo nedostupné úložisko */
+        }
+      }),
+    ),
+  );
+  const keys = [...found].sort();
   return keys.slice(-limit).map((k) => ({ file: k, time: fileToIso(k) }));
 }
 
@@ -143,8 +155,15 @@ export type OperaGrid = {
 
 /** Stiahne snímok a dekóduje zvolenú úroveň prehľadu (0 = plné rozlíšenie 1 km). */
 export async function fetchOperaGrid(file: string, level = 1): Promise<OperaGrid> {
-  const res = await fetch(`${BUCKET}/${file}`);
-  if (!res.ok) throw new Error(`OPERA radar: HTTP ${res.status}`);
+  let res: Response | null = null;
+  for (const bucket of BUCKETS) {
+    const attempt = await fetch(`${bucket}/${file}`).catch(() => null);
+    if (attempt?.ok) {
+      res = attempt;
+      break;
+    }
+  }
+  if (!res) throw new Error("OPERA radar: snímok nie je dostupný");
   const buf = new Uint8Array(await res.arrayBuffer());
   const dv = new DataView(buf.buffer, buf.byteOffset, buf.byteLength);
   const ifds = readIfds(dv);
