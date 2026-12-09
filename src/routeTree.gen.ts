@@ -26,6 +26,7 @@ import { Route as HladanieRouteImport } from './routes/hladanie'
 import { Route as HlaseniaRouteImport } from './routes/hlasenia'
 import { Route as KontaktRouteImport } from './routes/kontakt'
 import { Route as MapaRouteImport } from './routes/mapa'
+import { Route as ModelAladinRouteImport } from './routes/model-aladin'
 import { Route as NahlasitChybuRouteImport } from './routes/nahlasit-chybu'
 import { Route as NavodRouteImport } from './routes/navod'
 import { Route as OblohaRouteImport } from './routes/obloha'
@@ -125,6 +126,7 @@ import { Route as AuthenticatedAdminEncyklopediaIndexRouteImport } from './route
 import { Route as AuthenticatedAdminEncyklopediaSlugRouteImport } from './routes/_authenticated/admin.encyklopedia.$slug'
 import { Route as AuthenticatedAdminPredpovedeIndexRouteImport } from './routes/_authenticated/admin.predpovede.index'
 import { Route as AuthenticatedAdminPredpovedeIdRouteImport } from './routes/_authenticated/admin.predpovede.$id'
+import { Route as ApiPublicAladinUploadRouteImport } from './routes/api/public/aladin/upload'
 import { Route as ApiPublicHooksAtStationsPollRouteImport } from './routes/api/public/hooks/at-stations-poll'
 import { Route as ApiPublicHooksCzStationsPollRouteImport } from './routes/api/public/hooks/cz-stations-poll'
 import { Route as ApiPublicHooksDailyMaxFacebookRouteImport } from './routes/api/public/hooks/daily-max-facebook'
@@ -248,6 +250,11 @@ const KontaktRoute = KontaktRouteImport.update({
 const MapaRoute = MapaRouteImport.update({
   id: '/mapa',
   path: '/mapa',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const ModelAladinRoute = ModelAladinRouteImport.update({
+  id: '/model-aladin',
+  path: '/model-aladin',
   getParentRoute: () => rootRouteImport,
 } as any)
 const NahlasitChybuRoute = NahlasitChybuRouteImport.update({
@@ -764,6 +771,11 @@ const AuthenticatedAdminPredpovedeIdRoute =
     path: '/predpovede/$id',
     getParentRoute: () => AuthenticatedAdminRoute,
   } as any)
+const ApiPublicAladinUploadRoute = ApiPublicAladinUploadRouteImport.update({
+  id: '/api/public/aladin/upload',
+  path: '/api/public/aladin/upload',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const ApiPublicHooksAtStationsPollRoute =
   ApiPublicHooksAtStationsPollRouteImport.update({
     id: '/api/public/hooks/at-stations-poll',
@@ -1011,6 +1023,7 @@ export interface FileRoutesByFullPath {
   '/hlasenia': typeof HlaseniaRoute
   '/kontakt': typeof KontaktRoute
   '/mapa': typeof MapaRoute
+  '/model-aladin': typeof ModelAladinRoute
   '/nahlasit-chybu': typeof NahlasitChybuRoute
   '/navod': typeof NavodRoute
   '/obloha': typeof OblohaRoute
@@ -1107,6 +1120,7 @@ export interface FileRoutesByFullPath {
   '/admin/articles/$slug': typeof AuthenticatedAdminArticlesSlugRoute
   '/admin/encyklopedia/$slug': typeof AuthenticatedAdminEncyklopediaSlugRoute
   '/admin/predpovede/$id': typeof AuthenticatedAdminPredpovedeIdRoute
+  '/api/public/aladin/upload': typeof ApiPublicAladinUploadRoute
   '/api/public/hooks/at-stations-poll': typeof ApiPublicHooksAtStationsPollRoute
   '/api/public/hooks/cz-stations-poll': typeof ApiPublicHooksCzStationsPollRoute
   '/api/public/hooks/daily-max-facebook': typeof ApiPublicHooksDailyMaxFacebookRoute
@@ -1164,6 +1178,7 @@ export interface FileRoutesByTo {
   '/hlasenia': typeof HlaseniaRoute
   '/kontakt': typeof KontaktRoute
   '/mapa': typeof MapaRoute
+  '/model-aladin': typeof ModelAladinRoute
   '/nahlasit-chybu': typeof NahlasitChybuRoute
   '/navod': typeof NavodRoute
   '/obloha': typeof OblohaRoute
@@ -1258,6 +1273,7 @@ export interface FileRoutesByTo {
   '/admin/articles/$slug': typeof AuthenticatedAdminArticlesSlugRoute
   '/admin/encyklopedia/$slug': typeof AuthenticatedAdminEncyklopediaSlugRoute
   '/admin/predpovede/$id': typeof AuthenticatedAdminPredpovedeIdRoute
+  '/api/public/aladin/upload': typeof ApiPublicAladinUploadRoute
   '/api/public/hooks/at-stations-poll': typeof ApiPublicHooksAtStationsPollRoute
   '/api/public/hooks/cz-stations-poll': typeof ApiPublicHooksCzStationsPollRoute
   '/api/public/hooks/daily-max-facebook': typeof ApiPublicHooksDailyMaxFacebookRoute
@@ -1321,6 +1337,7 @@ export interface FileRoutesById {
   '/hlasenia': typeof HlaseniaRoute
   '/kontakt': typeof KontaktRoute
   '/mapa': typeof MapaRoute
+  '/model-aladin': typeof ModelAladinRoute
   '/nahlasit-chybu': typeof NahlasitChybuRoute
   '/navod': typeof NavodRoute
   '/obloha': typeof OblohaRoute
@@ -1417,6 +1434,7 @@ export interface FileRoutesById {
   '/_authenticated/admin/articles/$slug': typeof AuthenticatedAdminArticlesSlugRoute
   '/_authenticated/admin/encyklopedia/$slug': typeof AuthenticatedAdminEncyklopediaSlugRoute
   '/_authenticated/admin/predpovede/$id': typeof AuthenticatedAdminPredpovedeIdRoute
+  '/api/public/aladin/upload': typeof ApiPublicAladinUploadRoute
   '/api/public/hooks/at-stations-poll': typeof ApiPublicHooksAtStationsPollRoute
   '/api/public/hooks/cz-stations-poll': typeof ApiPublicHooksCzStationsPollRoute
   '/api/public/hooks/daily-max-facebook': typeof ApiPublicHooksDailyMaxFacebookRoute
@@ -1480,6 +1498,7 @@ export interface FileRouteTypes {
     | '/hlasenia'
     | '/kontakt'
     | '/mapa'
+    | '/model-aladin'
     | '/nahlasit-chybu'
     | '/navod'
     | '/obloha'
@@ -1576,6 +1595,7 @@ export interface FileRouteTypes {
     | '/admin/articles/$slug'
     | '/admin/encyklopedia/$slug'
     | '/admin/predpovede/$id'
+    | '/api/public/aladin/upload'
     | '/api/public/hooks/at-stations-poll'
     | '/api/public/hooks/cz-stations-poll'
     | '/api/public/hooks/daily-max-facebook'
@@ -1633,6 +1653,7 @@ export interface FileRouteTypes {
     | '/hlasenia'
     | '/kontakt'
     | '/mapa'
+    | '/model-aladin'
     | '/nahlasit-chybu'
     | '/navod'
     | '/obloha'
@@ -1727,6 +1748,7 @@ export interface FileRouteTypes {
     | '/admin/articles/$slug'
     | '/admin/encyklopedia/$slug'
     | '/admin/predpovede/$id'
+    | '/api/public/aladin/upload'
     | '/api/public/hooks/at-stations-poll'
     | '/api/public/hooks/cz-stations-poll'
     | '/api/public/hooks/daily-max-facebook'
@@ -1789,6 +1811,7 @@ export interface FileRouteTypes {
     | '/hlasenia'
     | '/kontakt'
     | '/mapa'
+    | '/model-aladin'
     | '/nahlasit-chybu'
     | '/navod'
     | '/obloha'
@@ -1885,6 +1908,7 @@ export interface FileRouteTypes {
     | '/_authenticated/admin/articles/$slug'
     | '/_authenticated/admin/encyklopedia/$slug'
     | '/_authenticated/admin/predpovede/$id'
+    | '/api/public/aladin/upload'
     | '/api/public/hooks/at-stations-poll'
     | '/api/public/hooks/cz-stations-poll'
     | '/api/public/hooks/daily-max-facebook'
@@ -1948,6 +1972,7 @@ export interface RootRouteChildren {
   HlaseniaRoute: typeof HlaseniaRoute
   KontaktRoute: typeof KontaktRoute
   MapaRoute: typeof MapaRoute
+  ModelAladinRoute: typeof ModelAladinRoute
   NahlasitChybuRoute: typeof NahlasitChybuRoute
   NavodRoute: typeof NavodRoute
   OblohaRoute: typeof OblohaRoute
@@ -2006,6 +2031,7 @@ export interface RootRouteChildren {
   ApiPublicLegacyLoginRoute: typeof ApiPublicLegacyLoginRoute
   ApiPublicMigrateUsersRoute: typeof ApiPublicMigrateUsersRoute
   ApiPublicVersionRoute: typeof ApiPublicVersionRoute
+  ApiPublicAladinUploadRoute: typeof ApiPublicAladinUploadRoute
   ApiPublicHooksAtStationsPollRoute: typeof ApiPublicHooksAtStationsPollRoute
   ApiPublicHooksCzStationsPollRoute: typeof ApiPublicHooksCzStationsPollRoute
   ApiPublicHooksDailyMaxFacebookRoute: typeof ApiPublicHooksDailyMaxFacebookRoute
@@ -2167,6 +2193,13 @@ declare module '@tanstack/react-router' {
       path: '/mapa'
       fullPath: '/mapa'
       preLoaderRoute: typeof MapaRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/model-aladin': {
+      id: '/model-aladin'
+      path: '/model-aladin'
+      fullPath: '/model-aladin'
+      preLoaderRoute: typeof ModelAladinRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/nahlasit-chybu': {
@@ -2862,6 +2895,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AuthenticatedAdminPredpovedeIdRouteImport
       parentRoute: typeof AuthenticatedAdminRoute
     }
+    '/api/public/aladin/upload': {
+      id: '/api/public/aladin/upload'
+      path: '/api/public/aladin/upload'
+      fullPath: '/api/public/aladin/upload'
+      preLoaderRoute: typeof ApiPublicAladinUploadRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/api/public/hooks/at-stations-poll': {
       id: '/api/public/hooks/at-stations-poll'
       path: '/api/public/hooks/at-stations-poll'
@@ -3317,6 +3357,7 @@ const rootRouteChildren: RootRouteChildren = {
   HlaseniaRoute: HlaseniaRoute,
   KontaktRoute: KontaktRoute,
   MapaRoute: MapaRoute,
+  ModelAladinRoute: ModelAladinRoute,
   NahlasitChybuRoute: NahlasitChybuRoute,
   NavodRoute: NavodRoute,
   OblohaRoute: OblohaRoute,
@@ -3375,6 +3416,7 @@ const rootRouteChildren: RootRouteChildren = {
   ApiPublicLegacyLoginRoute: ApiPublicLegacyLoginRoute,
   ApiPublicMigrateUsersRoute: ApiPublicMigrateUsersRoute,
   ApiPublicVersionRoute: ApiPublicVersionRoute,
+  ApiPublicAladinUploadRoute: ApiPublicAladinUploadRoute,
   ApiPublicHooksAtStationsPollRoute: ApiPublicHooksAtStationsPollRoute,
   ApiPublicHooksCzStationsPollRoute: ApiPublicHooksCzStationsPollRoute,
   ApiPublicHooksDailyMaxFacebookRoute: ApiPublicHooksDailyMaxFacebookRoute,

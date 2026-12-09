@@ -1,0 +1,55 @@
+/** Mapy modelu ALADIN 2,3 km (ČHMÚ) – vrstvy pripravuje scripts/aladin/process.py. */
+
+export type AladinLegendItem = { v: number; c: string; t?: string };
+export type AladinLayer = {
+  label: string;
+  unit: string;
+  kind: "classes" | "categories";
+  hours: number[];
+  legend: AladinLegendItem[];
+};
+export type AladinManifest = {
+  run_id: string;
+  run: string;
+  generated: string;
+  bounds: [[number, number], [number, number]];
+  path: string;
+  layers: Record<string, AladinLayer>;
+};
+
+/** Poradie a krátke názvy prepínačov. */
+export const ALADIN_LAYERS: Array<{ id: string; short: string }> = [
+  { id: "radar", short: "Simulovaný radar" },
+  { id: "zrazky", short: "Zrážky 1 h" },
+  { id: "zrazky_sum", short: "Zrážky súčet" },
+  { id: "typ", short: "Typ zrážok" },
+  { id: "cape", short: "CAPE" },
+  { id: "naraz", short: "Nárazy vetra" },
+  { id: "t2m", short: "Teplota 2 m" },
+  { id: "sneh_novy", short: "Nový sneh" },
+  { id: "sneh", short: "Snehová pokrývka" },
+  { id: "oblacnost", short: "Oblačnosť" },
+];
+
+/** Verejný priečinok v Supabase Storage (bucket „aladin“). */
+export function aladinBase(): string {
+  if (import.meta.env.DEV && typeof window !== "undefined") {
+    const dev = new URLSearchParams(window.location.search).get("aladin");
+    if (dev) return dev.replace(/\/$/, "");
+  }
+  return `${import.meta.env.VITE_SUPABASE_URL}/storage/v1/object/public/aladin`;
+}
+
+export const aladinFrameUrl = (base: string, m: AladinManifest, layer: string, fh: number) =>
+  `${base}/${m.path}/${layer}/${String(fh).padStart(3, "0")}.png`;
+
+/** Hodina z `hours` najbližšia k želanej (pri prepnutí vrstvy ostane podobný čas). */
+export function nearestHour(hours: number[], want: number): number {
+  let best = hours[0] ?? 0;
+  for (const h of hours) if (Math.abs(h - want) < Math.abs(best - want)) best = h;
+  return best;
+}
+
+export function validTime(m: AladinManifest, fh: number): Date {
+  return new Date(new Date(m.run).getTime() + fh * 3_600_000);
+}

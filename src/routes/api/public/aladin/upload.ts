@@ -1,0 +1,87 @@
+import { createFileRoute } from "@tanstack/react-router";
+
+/**
+ * Príjem máp ALADIN z GitHub Actions (scripts/aladin/process.py) do bucketu „aladin“.
+ * Chránené tokenom ALADIN_UPLOAD_TOKEN (rovnaký v Lovable aj v GitHub secrets).
+ *
+ *   GET                        → aktuálny latest.json (alebo null)
+ *   PUT  ?path=…               → nahrá jeden súbor (telo = obsah)
+ *   POST {action:"init"}       → vytvorí verejný bucket, ak chýba
+ *   POST {action:"delete", paths:[…]} → zmaže súbory starého behu
+ */
+const BUCKET = "aladin";
+const FRAME = /^runs\/\d{10}\/[a-z0-9_]{1,20}\/\d{3}\.png$/;
+
+function authorized(request: Request): boolean {
+  const expected = process.env.ALADIN_UPLOAD_TOKEN;
+  if (!expected || expected.length < 24) return false;
+  const got = request.headers.get("authorization")?.replace(/^Bearer\s+/i, "") ?? "";
+  if (got.length !== expected.length) return false;
+  let diff = 0;
+  for (let i = 0; i < got.length; i++) diff |= got.charCodeAt(i) ^ expected.charCodeAt(i);
+  return diff === 0;
+}
+
+const deny = () => Response.json({ error: "unauthorized" }, { status: 401 });
+
+export const Route = createFileRoute("/api/public/aladin/upload")({
+  server: {
+    handlers: {
+      GET: async ({ request }) => {
+        if (!authorized(request)) return deny();
+        const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
+        const { data } = await supabaseAdmin.storage.from(BUCKET).download("latest.json");
+        return Response.json(data ? JSON.parse(await data.text()) : null);
+      },
+      PUT: async ({ request }) => {
+        if (!authorized(request)) return deny();
+        const path = new URL(request.url).searchParams.get("path") ?? "";
+        const isManifest = path === "latest.json";
+        if (!isManifest && !FRAME.test(path))
+          return Response.json({ error: "bad path" }, { status: 400 });
+        const body = await request.arrayBuffer();
+        if (!body.byteLength || body.byteLength > 2_000_000)
+          return Response.json({ error: "bad size" }, { status: 400 });
+        const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
+        const { error } = await supabaseAdmin.storage.from(BUCKET).upload(path, body, {
+          upsert: true,
+          contentType: isManifest ? "application/json" : "image/png",
+          // snímky behu sa nemenia; manifest sa mení po každom behu
+          cacheControl: isManifest ? "60" : "604800",
+        });
+        if (error) return Response.json({ error: error.message }, { status: 500 });
+        return Response.json({ ok: true });
+      },
+      POST: async ({ request }) => {
+        if (!authorized(request)) return deny();
+        const body = (await request.json().catch(() => null)) as {
+          action?: string;
+          paths?: unknown;
+        } | null;
+        const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
+        if (body?.action === "init") {
+          const { error } = await supabaseAdmin.storage.createBucket(BUCKET, {
+            public: true,
+            fileSizeLimit: 2_000_000,
+            allowedMimeTypes: ["image/png", "application/json"],
+          });
+          if (error && !/exist/i.test(error.message))
+            return Response.json({ error: error.message }, { status: 500 });
+          return Response.json({ ok: true });
+        }
+        if (body?.action === "delete" && Array.isArray(body.paths)) {
+          const paths = body.paths.filter(
+            (p): p is string => typeof p === "string" && FRAME.test(p),
+          );
+          if (paths.length > 1000) return Response.json({ error: "too many" }, { status: 400 });
+          if (paths.length) {
+            const { error } = await supabaseAdmin.storage.from(BUCKET).remove(paths);
+            if (error) return Response.json({ error: error.message }, { status: 500 });
+          }
+          return Response.json({ ok: true, deleted: paths.length });
+        }
+        return Response.json({ error: "bad action" }, { status: 400 });
+      },
+    },
+  },
+});

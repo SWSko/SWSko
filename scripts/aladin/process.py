@@ -1,0 +1,583 @@
+"""
+ALADIN 2,3 km (ČHMÚ open data) → PNG vrstvy nad Slovenskom → Supabase Storage.
+
+Spúšťa GitHub Actions (.github/workflows/aladin.yml). Stiahne posledný úplný beh modelu,
+rozbalí GRIB1 (vlastný dekodér, bez eccodes), prepočíta Lambertovu mriežku do Web Mercator
+výrezu nad SK a pre každú vrstvu a hodinu uloží malý PNG s paletou. Nakoniec nahrá
+manifest `latest.json`, ktorý číta stránka /model-aladin, a zmaže predchádzajúci beh.
+
+Lokálny test bez nahrávania:  python scripts/aladin/process.py --out tmp/aladin --hours 6
+Premenné pre nahrávanie:     ALADIN_UPLOAD_TOKEN, voliteľne ALADIN_SITE (predvolene https://swsko.sk)
+Dáta: ČHMÚ, https://opendata.chmi.cz (CC BY 4.0).
+"""
+
+from __future__ import annotations
+
+import argparse
+import bz2
+import io
+import json
+import math
+import os
+import re
+import sys
+import time
+import urllib.error
+import urllib.parse
+import urllib.request
+from concurrent.futures import ProcessPoolExecutor, ThreadPoolExecutor
+from datetime import datetime, timedelta, timezone
+
+import numpy as np
+from PIL import Image
+
+BASE = "https://opendata.chmi.cz/meteorology/weather/nwp_aladin/Lambert_2.3km"
+BUCKET = "aladin"
+UA = {"User-Agent": "sws-aladin/1.0"}
+
+# výrez mapy (Slovensko s okolím) a šírka obrázka v px
+WEST, EAST, SOUTH, NORTH = 16.0, 23.2, 47.2, 50.2
+WIDTH = 1000
+EARTH_R = 6367470.0  # GRIB1: guľová Zem
+
+# ---------------------------------------------------------------------------
+# palety: hranice tried a farby (RGBA); pod prvou hranicou je priehľadné
+# ---------------------------------------------------------------------------
+
+RAIN = [
+    (0.1, "#a5d8ff"), (0.5, "#74c0fc"), (1, "#4dabf7"), (2, "#228be6"), (4, "#1971c2"),
+    (6, "#2f9e44"), (10, "#94d82d"), (15, "#fcc419"), (20, "#fd7e14"), (30, "#e03131"),
+    (50, "#c2255c"), (75, "#9c36b5"),
+]
+LAYERS: dict[str, dict] = {
+    "zrazky": {"label": "Zrážky za hodinu", "unit": "mm", "legend": RAIN},
+    "zrazky_sum": {
+        "label": "Zrážky – súčet od začiatku behu",
+        "unit": "mm",
+        "legend": [
+            (0.5, "#a5d8ff"), (1, "#74c0fc"), (2, "#4dabf7"), (5, "#228be6"), (10, "#1971c2"),
+            (15, "#2f9e44"), (20, "#94d82d"), (30, "#fcc419"), (40, "#fd7e14"), (50, "#e03131"),
+            (75, "#c2255c"), (100, "#9c36b5"), (150, "#5f3dc4"),
+        ],
+    },
+    "typ": {
+        "label": "Typ zrážok",
+        "unit": "",
+        "kind": "categories",
+        "legend": [
+            (1, "#4dabf7", "dážď"),
+            (2, "#a9e34b", "dážď so snehom"),
+            (3, "#e599f7", "mokrý sneh"),
+            (4, "#f8f9fa", "sneh"),
+            (5, "#ff6b6b", "mrznúci dážď"),
+            (6, "#ffd43b", "krúpky / ľad"),
+        ],
+    },
+    "radar": {
+        "label": "Simulovaný radar (max. intenzita)",
+        "unit": "mm/h",
+        "legend": [
+            (0.1, "#a5d8ff"), (0.3, "#74c0fc"), (1, "#339af0"), (2, "#2f9e44"), (4, "#94d82d"),
+            (8, "#fcc419"), (16, "#fd7e14"), (32, "#e03131"), (64, "#c2255c"), (100, "#be4bdb"),
+        ],
+    },
+    "cape": {
+        "label": "CAPE (energia pre búrky)",
+        "unit": "J/kg",
+        "legend": [
+            (100, "#d3f9d8"), (250, "#8ce99a"), (500, "#ffe066"), (750, "#fcc419"), (1000, "#ff922b"),
+            (1500, "#f76707"), (2000, "#e03131"), (2500, "#c2255c"), (3000, "#9c36b5"), (4000, "#5f3dc4"),
+        ],
+    },
+    "naraz": {
+        "label": "Nárazy vetra",
+        "unit": "km/h",
+        "legend": [
+            (20, "#d0ebff"), (30, "#a5d8ff"), (40, "#74c0fc"), (50, "#63e6be"), (60, "#c0eb75"),
+            (70, "#ffe066"), (80, "#ffa94d"), (90, "#ff6b6b"), (100, "#f03e3e"), (110, "#c2255c"),
+            (120, "#9c36b5"), (140, "#5f3dc4"),
+        ],
+    },
+    "t2m": {
+        "label": "Teplota 2 m",
+        "unit": "°C",
+        "alpha": 190,
+        "legend": [
+            (-99, "#5f3dc4"), (-20, "#7048e8"), (-16, "#4263eb"), (-12, "#1c7ed6"), (-8, "#339af0"),
+            (-4, "#74c0fc"), (-2, "#a5d8ff"), (0, "#c3fae8"), (2, "#96f2d7"), (4, "#8ce99a"),
+            (8, "#c0eb75"), (12, "#ffec99"), (16, "#ffd43b"), (20, "#ffa94d"), (24, "#ff922b"),
+            (28, "#fa5252"), (32, "#e03131"), (36, "#a61e4d"),
+        ],
+    },
+    "sneh_novy": {
+        "label": "Nový sneh – súčet od začiatku behu",
+        "unit": "cm",
+        "legend": [
+            (0.5, "#e7f5ff"), (1, "#d0ebff"), (2, "#a5d8ff"), (5, "#74c0fc"), (10, "#4dabf7"),
+            (15, "#9775fa"), (20, "#845ef7"), (30, "#be4bdb"), (50, "#e64980"), (75, "#c2255c"),
+        ],
+    },
+    "sneh": {
+        "label": "Snehová pokrývka (odhad)",
+        "unit": "cm",
+        "legend": [
+            (1, "#e7f5ff"), (5, "#d0ebff"), (10, "#a5d8ff"), (20, "#74c0fc"), (30, "#4dabf7"),
+            (50, "#9775fa"), (75, "#845ef7"), (100, "#be4bdb"), (150, "#e64980"), (200, "#c2255c"),
+        ],
+    },
+    "oblacnost": {
+        "label": "Celková oblačnosť",
+        "unit": "%",
+        "legend": [
+            (10, "#ffffff20"), (25, "#ffffff40"), (40, "#ffffff60"), (55, "#ffffff80"),
+            (70, "#ffffffa0"), (85, "#ffffffc0"), (95, "#ffffffdc"),
+        ],
+    },
+}
+
+# kódy typu zrážok ALADIN → kategória legendy (200+ = konvektívne prehánky)
+PTYPE = {1: 1, 11: 1, 201: 1, 7: 2, 207: 2, 6: 3, 206: 3, 5: 4, 205: 4, 3: 5, 12: 5, 193: 5, 8: 6, 213: 6}
+
+# vrstva → (GRIB súbory, spôsob výpočtu)
+JOBS = {
+    "zrazky": ["SURFPREC_TOTAL"],  # aj zrazky_sum
+    "typ": ["PRECIP_TYPE"],
+    "radar": ["MAXSIM_REFLECTI"],
+    "cape": ["SURFCAPE_POS_F00"],
+    "naraz": ["CLSU_RAF_MOD_XFU", "CLSV_RAF_MOD_XFU"],
+    "t2m": ["CLSTEMPERATURE"],
+    "sneh_novy": ["SURFSNOWFALL"],
+    "sneh": ["SURFRESERV_NEIGE"],
+    "oblacnost": ["SURFNEBUL_TOTALE"],
+}
+FIELDS = sorted({f for fs in JOBS.values() for f in fs})
+
+
+def hex_rgba(c: str, alpha: int = 230) -> tuple[int, int, int, int]:
+    c = c.lstrip("#")
+    return int(c[0:2], 16), int(c[2:4], 16), int(c[4:6], 16), int(c[6:8], 16) if len(c) == 8 else alpha
+
+
+# ---------------------------------------------------------------------------
+# GRIB1 – jednoduché balenie na mriežke (ALADIN ČHMÚ)
+# ---------------------------------------------------------------------------
+
+
+def _u(b: bytes) -> int:
+    return int.from_bytes(b, "big")
+
+
+def _s(v: int, bits: int) -> int:
+    m = 1 << (bits - 1)
+    return -(v & (m - 1)) if v & m else v
+
+
+def _ibm(b: bytes) -> float:
+    sign = -1.0 if b[0] & 0x80 else 1.0
+    return sign * _u(b[1:4]) / 16777216.0 * 16.0 ** ((b[0] & 0x7F) - 64)
+
+
+def _unpack(buf: bytes, nb: int, n: int) -> np.ndarray:
+    a = np.frombuffer(buf, dtype=np.uint8)
+    if nb == 8:
+        return a[:n].astype(np.uint32)
+    if nb == 16:
+        return a[: 2 * n].view(">u2").astype(np.uint32)
+    if nb == 24:
+        t = a[: 3 * n].reshape(-1, 3).astype(np.uint32)
+        return (t[:, 0] << 16) | (t[:, 1] << 8) | t[:, 2]
+    if nb == 12:
+        m = (n + 1) // 2
+        t = a[: 3 * m].reshape(-1, 3).astype(np.uint32)
+        o = np.empty(2 * m, np.uint32)
+        o[0::2] = (t[:, 0] << 4) | (t[:, 1] >> 4)
+        o[1::2] = ((t[:, 1] & 15) << 8) | t[:, 2]
+        return o[:n]
+    bits = np.unpackbits(a)[: n * nb].reshape(n, nb).astype(np.uint64)
+    return (bits << np.arange(nb - 1, -1, -1, dtype=np.uint64)).sum(1).astype(np.uint32)
+
+
+def decode(msg: bytes) -> tuple[int, dict, np.ndarray]:
+    """Vráti (hodina predpovede, geometria, pole [ny, nx], riadok 0 = juh)."""
+    pds = msg[8:]
+    pl = _u(pds[0:3])
+    if not pds[7] & 0x80:
+        raise ValueError("GRIB bez GDS")
+    if pds[7] & 0x40:
+        raise ValueError("bitmapa nie je podporovaná")
+    gds = pds[pl:]
+    gl = _u(gds[0:3])
+    if gds[5] != 3:
+        raise ValueError(f"nečakaná mriežka {gds[5]}")
+    nx, ny = _u(gds[6:8]), _u(gds[8:10])
+    geo = {
+        "nx": nx,
+        "ny": ny,
+        "la1": _s(_u(gds[10:13]), 24) / 1000,
+        "lo1": _s(_u(gds[13:16]), 24) / 1000,
+        "lov": _s(_u(gds[17:20]), 24) / 1000,
+        "dx": _u(gds[20:23]),
+        "dy": _u(gds[23:26]),
+        "scan": gds[27],
+        "latin1": _s(_u(gds[28:31]), 24) / 1000,
+        "latin2": _s(_u(gds[31:34]), 24) / 1000,
+    }
+    bds = gds[gl:]
+    if bds[3] & 0xF0:
+        raise ValueError("nepodporované balenie BDS")
+    e = _s(_u(bds[4:6]), 16)
+    r = _ibm(bds[6:10])
+    nb = bds[10]
+    d = _s(_u(pds[26:28]), 16)
+    fh = _u(pds[18:20]) if pds[20] == 10 else pds[18]
+    if pds[17] != 1:
+        raise ValueError("časová jednotka nie je hodina")
+    if nb:
+        v = (r + _unpack(bds[11:], nb, nx * ny).astype(np.float64) * 2.0**e) / 10.0**d
+    else:
+        v = np.full(nx * ny, r / 10.0**d)
+    v = v.astype(np.float32).reshape(ny, nx)
+    if not geo["scan"] & 0x40:  # riadky zo severu → otočiť na juh-prvý
+        v = v[::-1]
+    if geo["scan"] & 0x80:
+        v = v[:, ::-1]
+    return fh, geo, v
+
+
+def grib_stream(url: str):
+    """Číta .grb.bz2 priamo zo siete a vracia správy (fh, geo, pole)."""
+    req = urllib.request.Request(url, headers=UA)
+    dec = bz2.BZ2Decompressor()
+    buf = bytearray()
+    with urllib.request.urlopen(req, timeout=120) as res:
+        while True:
+            chunk = res.read(1 << 20)
+            if not chunk:
+                break
+            buf += dec.decompress(chunk)
+            p = 0
+            while p + 8 <= len(buf):
+                if buf[p : p + 4] != b"GRIB":
+                    raise ValueError("poškodený GRIB")
+                n = _u(buf[p + 4 : p + 7])
+                if p + n > len(buf):
+                    break
+                yield decode(bytes(buf[p : p + n]))
+                p += n
+            del buf[:p]
+    if buf:
+        raise ValueError("neúplný GRIB")
+
+
+# ---------------------------------------------------------------------------
+# projekcia: Lambert (model) ↔ Web Mercator (výstupný obrázok)
+# ---------------------------------------------------------------------------
+
+
+def merc_y(lat: float | np.ndarray) -> float | np.ndarray:
+    return np.log(np.tan(np.pi / 4 + np.radians(lat) / 2))
+
+
+def output_size() -> tuple[int, int]:
+    h = WIDTH * (merc_y(NORTH) - merc_y(SOUTH)) / math.radians(EAST - WEST)
+    return WIDTH, int(round(h))
+
+
+class Sampler:
+    """Pre každý pixel výstupu predpočíta polohu v mriežke modelu (bilineárne)."""
+
+    def __init__(self, geo: dict):
+        w, h = output_size()
+        lon = WEST + (np.arange(w) + 0.5) / w * (EAST - WEST)
+        yN, yS = merc_y(NORTH), merc_y(SOUTH)
+        y = yN - (np.arange(h) + 0.5) / h * (yN - yS)
+        lat = np.degrees(2 * np.arctan(np.exp(y)) - np.pi / 2)
+        lon, lat = np.meshgrid(lon, lat)
+
+        p1, p2 = math.radians(geo["latin1"]), math.radians(geo["latin2"])
+        if abs(p1 - p2) < 1e-9:
+            n = math.sin(p1)
+        else:
+            n = math.log(math.cos(p1) / math.cos(p2)) / math.log(
+                math.tan(math.pi / 4 + p2 / 2) / math.tan(math.pi / 4 + p1 / 2)
+            )
+        f = math.cos(p1) * math.tan(math.pi / 4 + p1 / 2) ** n / n
+        lam0 = math.radians(geo["lov"])
+
+        def fwd(la, lo):
+            lo = np.where(np.asarray(lo) > 180, np.asarray(lo) - 360, lo)
+            r = EARTH_R * f / np.tan(np.pi / 4 + np.radians(la) / 2) ** n
+            t = n * (np.radians(lo) - lam0)
+            return r * np.sin(t), -r * np.cos(t)
+
+        x0, y0 = fwd(geo["la1"], geo["lo1"])
+        x, yy = fwd(lat, lon)
+        fi = (x - x0) / geo["dx"]
+        fj = (yy - y0) / geo["dy"]
+        if fi.min() < 0 or fj.min() < 0 or fi.max() > geo["nx"] - 2 or fj.max() > geo["ny"] - 2:
+            raise ValueError("výrez je mimo oblasti modelu")
+        self.i0, self.j0 = int(fi.min()), int(fj.min())
+        self.i1, self.j1 = int(fi.max()) + 2, int(fj.max()) + 2
+        fi -= self.i0
+        fj -= self.j0
+        self.ii, self.jj = np.floor(fi).astype(np.int32), np.floor(fj).astype(np.int32)
+        self.wx, self.wy = (fi - self.ii).astype(np.float32), (fj - self.jj).astype(np.float32)
+        self.ni, self.nj = np.rint(fi).astype(np.int32), np.rint(fj).astype(np.int32)
+
+    def crop(self, v: np.ndarray) -> np.ndarray:
+        return np.ascontiguousarray(v[self.j0 : self.j1, self.i0 : self.i1])
+
+    def bilinear(self, c: np.ndarray) -> np.ndarray:
+        i, j, wx, wy = self.ii, self.jj, self.wx, self.wy
+        a = c[j, i] * (1 - wx) + c[j, i + 1] * wx
+        b = c[j + 1, i] * (1 - wx) + c[j + 1, i + 1] * wx
+        return a * (1 - wy) + b * wy
+
+    def nearest(self, c: np.ndarray) -> np.ndarray:
+        return c[self.nj, self.ni]
+
+
+def to_png(values: np.ndarray, layer: str) -> bytes:
+    spec = LAYERS[layer]
+    alpha = spec.get("alpha", 230)
+    if spec.get("kind") == "categories":
+        idx = values.astype(np.uint8)  # 0 = nič, 1.. = kategória
+        colors = [c for _, c, _ in spec["legend"]]
+    else:
+        bounds = np.array([b for b, _ in spec["legend"]], dtype=np.float32)
+        idx = np.digitize(values, bounds).astype(np.uint8)  # 0 = pod prvou hranicou
+        colors = [c for _, c in spec["legend"]]
+    pal = [(0, 0, 0, 0)] + [hex_rgba(c, alpha) for c in colors]
+    img = Image.fromarray(idx, mode="P")
+    img.putpalette(b"".join(bytes(p) for p in pal), rawmode="RGBA")
+    out = io.BytesIO()
+    img.save(out, format="PNG", optimize=True)
+    return out.getvalue()
+
+
+# ---------------------------------------------------------------------------
+# spracovanie jednej vrstvy (beží v samostatnom procese)
+# ---------------------------------------------------------------------------
+
+
+def run_job(job: str, run: str, max_hours: int | None) -> dict[str, dict[int, bytes]]:
+    urls = [f"{BASE}/{run[8:10]}/ALADLAMB4opendata_{run}_{f}.grb.bz2" for f in JOBS[job]]
+    streams = [grib_stream(u) for u in urls]
+    out: dict[str, dict[int, bytes]] = {}
+    sampler: Sampler | None = None
+    prev: np.ndarray | None = None
+
+    def put(layer: str, fh: int, png: bytes) -> None:
+        out.setdefault(layer, {})[fh] = png
+
+    for msgs in zip(*streams):
+        fh, geo, _ = msgs[0]
+        if any(m[0] != fh for m in msgs):
+            raise ValueError(f"{job}: nesúhlasia hodiny {[m[0] for m in msgs]}")
+        if max_hours is not None and fh > max_hours:
+            break
+        if sampler is None:
+            sampler = Sampler(geo)
+        c = [sampler.crop(m[2]) for m in msgs]
+
+        if job == "zrazky":
+            acc = np.maximum(c[0], 0)
+            if fh > 0:
+                hour = np.maximum(acc - (prev if prev is not None else 0), 0)
+                put("zrazky", fh, to_png(sampler.bilinear(hour), "zrazky"))
+                put("zrazky_sum", fh, to_png(sampler.bilinear(acc), "zrazky_sum"))
+            prev = acc
+        elif job == "sneh_novy":
+            if fh > 0:
+                put(job, fh, to_png(sampler.bilinear(np.maximum(c[0], 0)), job))  # 1 mm vody ≈ 1 cm snehu
+        elif job == "typ":
+            if fh > 0:
+                lut = np.zeros(256, np.uint8)
+                for code, cat in PTYPE.items():
+                    lut[code] = cat
+                cat = lut[np.clip(np.rint(c[0]), 0, 255).astype(np.int32)]
+                put(job, fh, to_png(sampler.nearest(cat), job))
+        elif job == "radar":
+            if fh > 0:
+                put(job, fh, to_png(sampler.bilinear(c[0]), job))
+        elif job == "naraz":
+            put(job, fh, to_png(sampler.bilinear(np.hypot(c[0], c[1]) * 3.6), job))
+        elif job == "t2m":
+            put(job, fh, to_png(sampler.bilinear(c[0] - 273.15), job))
+        elif job == "sneh":
+            put(job, fh, to_png(sampler.bilinear(c[0] / 3.0), job))  # ~300 kg/m³ → cm
+        elif job == "oblacnost":
+            put(job, fh, to_png(sampler.bilinear(c[0] * 100), job))
+        elif job == "cape":
+            put(job, fh, to_png(sampler.bilinear(c[0]), job))
+    for s in streams:
+        s.close()
+    if not out:
+        raise ValueError(f"{job}: žiadne dáta")
+    print(f"  {job}: {', '.join(f'{k} {len(v)} h' for k, v in out.items())}", flush=True)
+    return out
+
+
+# ---------------------------------------------------------------------------
+# výber behu, Supabase
+# ---------------------------------------------------------------------------
+
+
+def http(url: str, method: str = "GET", data: bytes | None = None, headers: dict | None = None):
+    req = urllib.request.Request(url, data=data, method=method, headers={**UA, **(headers or {})})
+    for attempt in range(4):
+        try:
+            with urllib.request.urlopen(req, timeout=60) as res:
+                return res.status, res.read()
+        except urllib.error.HTTPError as e:
+            if e.code < 500 or attempt == 3:
+                return e.code, e.read()
+        except urllib.error.URLError:
+            if attempt == 3:
+                raise
+        time.sleep(2 * (attempt + 1))
+    raise RuntimeError("unreachable")
+
+
+def latest_complete_run(min_age_min: int = 10) -> str | None:
+    """Najnovší beh, ktorý má všetky potrebné súbory a posledný z nich je starší ako min_age_min."""
+    runs: dict[str, dict[str, datetime]] = {}
+    for cyc in ("00", "06", "12", "18"):
+        status, body = http(f"{BASE}/{cyc}/")
+        if status != 200:
+            continue
+        html = body.decode("utf-8", "replace")
+        for m in re.finditer(
+            r'href="ALADLAMB4opendata_(\d{10})_([A-Z0-9_]+)\.grb\.bz2">[^<]*</a>\s+(\d{2}-\w{3}-\d{4} \d{2}:\d{2})',
+            html,
+        ):
+            run, field, stamp = m.groups()
+            if field in FIELDS:
+                # server ukazuje miestny čas (Praha); pre kontrolu veku stačí odhad cez UTC+1/2
+                runs.setdefault(run, {})[field] = datetime.strptime(stamp, "%d-%b-%Y %H:%M")
+    now_local = datetime.now(timezone.utc).replace(tzinfo=None) + timedelta(hours=1)
+    for run in sorted(runs, reverse=True):
+        files = runs[run]
+        if len(files) == len(FIELDS) and now_local - max(files.values()) > timedelta(minutes=min_age_min):
+            return run
+    return None
+
+
+class Storage:
+    """Nahrávanie cez web (/api/public/aladin/upload) – kľúč k Supabase ostáva na serveri."""
+
+    def __init__(self, site: str, token: str):
+        self.url = f"{site.rstrip('/')}/api/public/aladin/upload"
+        self.h = {"Authorization": f"Bearer {token}"}
+
+    def _check(self, what: str, status: int, res: bytes) -> bytes:
+        if status != 200:
+            raise RuntimeError(f"{what}: {status} {res[:200]!r}")
+        return res
+
+    def ensure_bucket(self) -> None:
+        body = json.dumps({"action": "init"}).encode()
+        self._check("init", *http(self.url, "POST", body, {**self.h, "Content-Type": "application/json"}))
+
+    def get_manifest(self):
+        return json.loads(self._check("manifest", *http(self.url, headers=self.h)))
+
+    def put(self, path: str, data: bytes) -> None:
+        q = urllib.parse.quote(path, safe="/")
+        self._check(f"upload {path}", *http(f"{self.url}?path={q}", "PUT", data, {**self.h, "Content-Type": "application/octet-stream"}))
+
+    def delete(self, paths: list[str]) -> None:
+        for k in range(0, len(paths), 500):
+            body = json.dumps({"action": "delete", "paths": paths[k : k + 500]}).encode()
+            self._check("delete", *http(self.url, "POST", body, {**self.h, "Content-Type": "application/json"}))
+
+
+def main() -> int:
+    ap = argparse.ArgumentParser()
+    ap.add_argument("--out", help="len uložiť PNG do priečinka, nenahrávať")
+    ap.add_argument("--run", help="vynútiť beh YYYYMMDDHH")
+    ap.add_argument("--hours", type=int, help="max. hodina predpovede (test)")
+    ap.add_argument("--force", action="store_true", help="spracovať aj keď je beh už nahratý")
+    args = ap.parse_args()
+
+    storage = None
+    if not args.out:
+        site = os.environ.get("ALADIN_SITE") or "https://swsko.sk"
+        token = os.environ.get("ALADIN_UPLOAD_TOKEN")
+        if not token:
+            print("Chýba ALADIN_UPLOAD_TOKEN.", file=sys.stderr)
+            return 1
+        storage = Storage(site, token)
+        storage.ensure_bucket()
+
+    run = args.run or latest_complete_run()
+    if not run:
+        print("Žiadny úplný beh ALADIN.")
+        return 0
+    old = storage.get_manifest() if storage else None
+    if old and old.get("run_id") == run and not args.force:
+        print(f"Beh {run} je už spracovaný.")
+        return 0
+
+    print(f"Spracúvam ALADIN {run}", flush=True)
+    t0 = time.time()
+    results: dict[str, dict[int, bytes]] = {}
+    with ProcessPoolExecutor(max_workers=min(len(JOBS), os.cpu_count() or 2)) as ex:
+        futs = {ex.submit(run_job, job, run, args.hours): job for job in JOBS}
+        for fut in futs:
+            results.update(fut.result())
+    print(f"Hotovo za {time.time() - t0:.0f} s", flush=True)
+
+    run_time = datetime.strptime(run, "%Y%m%d%H").replace(tzinfo=timezone.utc)
+    prefix = f"runs/{run}"
+    files = {
+        f"{prefix}/{layer}/{fh:03d}.png": png for layer, frames in results.items() for fh, png in frames.items()
+    }
+    manifest = {
+        "run_id": run,
+        "run": run_time.isoformat().replace("+00:00", "Z"),
+        "generated": datetime.now(timezone.utc).isoformat(timespec="seconds").replace("+00:00", "Z"),
+        "bounds": [[SOUTH, WEST], [NORTH, EAST]],
+        "path": prefix,
+        "layers": {
+            layer: {
+                "label": spec["label"],
+                "unit": spec["unit"],
+                "kind": spec.get("kind", "classes"),
+                "hours": sorted(results.get(layer, {})),
+                "legend": [
+                    {"v": item[0], "c": item[1], **({"t": item[2]} if len(item) > 2 else {})}
+                    for item in spec["legend"]
+                ],
+            }
+            for layer, spec in LAYERS.items()
+            if results.get(layer)
+        },
+    }
+    print(f"{len(files)} obrázkov, {sum(map(len, files.values())) / 1e6:.1f} MB", flush=True)
+
+    if args.out:
+        for path, data in files.items():
+            dst = os.path.join(args.out, path)
+            os.makedirs(os.path.dirname(dst), exist_ok=True)
+            with open(dst, "wb") as fh_:
+                fh_.write(data)
+        with open(os.path.join(args.out, "latest.json"), "w", encoding="utf-8") as fh_:
+            json.dump(manifest, fh_, ensure_ascii=False, indent=1)
+        return 0
+
+    assert storage
+    with ThreadPoolExecutor(max_workers=8) as ex:
+        list(ex.map(lambda kv: storage.put(kv[0], kv[1]), files.items()))
+    storage.put("latest.json", json.dumps(manifest, ensure_ascii=False).encode())
+    print("Nahraté.", flush=True)
+
+    if old and old.get("path") and old.get("path") != prefix:
+        stale = [f"{old['path']}/{layer}/{fh:03d}.png" for layer, l in old.get("layers", {}).items() for fh in l["hours"]]
+        storage.delete(stale)
+        print(f"Zmazaný starý beh {old.get('run_id')} ({len(stale)} súborov).")
+    return 0
+
+
+if __name__ == "__main__":
+    sys.exit(main())

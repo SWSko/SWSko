@@ -196,6 +196,7 @@ export function navFor(country: CountryCode): NavEntry[] {
               { to: "/bleskova-bilancia", labelKey: "nav.lightningBalance" as TranslationKey, descKey: "nav.lightningBalance.desc" as TranslationKey },
             ]
           : []),
+        { to: "/model-aladin", labelKey: "nav.aladin", descKey: "nav.aladin.desc" },
         { to: "/vyskove-mapy", labelKey: "nav.upperMaps", descKey: "nav.upperMaps.desc" },
         { to: "/radar-europa", labelKey: "nav.euroRadar", descKey: "nav.pl.radar.desc" },
       ],

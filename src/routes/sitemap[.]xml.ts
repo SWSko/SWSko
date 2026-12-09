@@ -10,6 +10,7 @@ const STATIC_PATHS = [
   "/radar",
   "/radar-europa",
   "/vyskove-mapy",
+  "/model-aladin",
   "/bleskova-bilancia",
   "/odchylky",
   "/cz/radar",

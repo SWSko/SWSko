@@ -300,6 +300,8 @@ export const sk = {
   "nav.satellite.desc": "Snímky Meteosat – oblačnosť a búrky každých 10 minút",
   "nav.upperMaps": "Výškové mapy",
   "nav.upperMaps.desc": "Teplota 850/700/500 hPa nad Európou (GFS, ICON)",
+  "nav.aladin": "Model ALADIN",
+  "nav.aladin.desc": "Predpoveď 2,3 km: zrážky, búrky, vietor, sneh",
   "nav.lightningBalance": "Blesková bilancia",
   "nav.lightningBalance.desc": "Počty bleskov po dňoch a okresoch",
   "nav.anomaly": "Odchýlky od normálu",
