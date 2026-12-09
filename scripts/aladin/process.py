@@ -35,9 +35,9 @@ BASE = "https://opendata.chmi.cz/meteorology/weather/nwp_aladin/Lambert_2.3km"
 BUCKET = "aladin"
 UA = {"User-Agent": "sws-aladin/1.0"}
 
-# výrez mapy (Slovensko s okolím) a šírka obrázka v px
-WEST, EAST, SOUTH, NORTH = 16.0, 23.2, 47.2, 50.2
-WIDTH = 1000
+# výrez mapy (Slovensko a okolité krajiny) a šírka obrázka v px; mapa na webe ďalej nepustí
+WEST, EAST, SOUTH, NORTH = 12.0, 26.0, 45.6, 51.2
+WIDTH = 1800
 EARTH_R = 6367470.0  # GRIB1: guľová Zem
 
 # ---------------------------------------------------------------------------

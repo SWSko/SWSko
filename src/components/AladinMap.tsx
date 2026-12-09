@@ -1,5 +1,5 @@
 import { useEffect, useMemo, useRef, useState } from "react";
-import { ImageOverlay, MapContainer, TileLayer } from "react-leaflet";
+import { ImageOverlay, MapContainer, TileLayer, useMap } from "react-leaflet";
 import "leaflet/dist/leaflet.css";
 import { Loader2, Pause, Play } from "lucide-react";
 import { Button } from "@/components/ui/button";
@@ -46,6 +46,26 @@ function Legend({ manifest, layer }: { manifest: AladinManifest; layer: string }
       ))}
     </div>
   );
+}
+
+/** Mapa nepustí mimo výrezu s dátami – ani posunom, ani oddialením (aj na celej obrazovke). */
+function LockToData({ bounds }: { bounds: AladinManifest["bounds"] }) {
+  const map = useMap();
+  useEffect(() => {
+    const fit = () => {
+      map.setMaxBounds(bounds);
+      const min = map.getBoundsZoom(bounds, true);
+      map.setMinZoom(min);
+      if (map.getZoom() < min) map.setZoom(min);
+      map.panInsideBounds(bounds, { animate: false });
+    };
+    fit();
+    map.on("resize", fit);
+    return () => {
+      map.off("resize", fit);
+    };
+  }, [map, bounds]);
+  return null;
 }
 
 export default function AladinMap() {
@@ -123,10 +143,7 @@ export default function AladinMap() {
           minZoom={6}
           maxZoom={11}
           zoomSnap={0.25}
-          maxBounds={[
-            [46, 14],
-            [51.5, 25],
-          ]}
+          maxBoundsViscosity={1}
           style={{ height: "100%", width: "100%", background: "var(--map-surface)" }}
           scrollWheelZoom
         >
@@ -152,6 +169,7 @@ export default function AladinMap() {
             maxNativeZoom={16}
             zIndex={650}
           />
+          {manifest ? <LockToData bounds={manifest.bounds} /> : null}
           <MapFullscreen />
         </MapContainer>
         {!manifest ? (
