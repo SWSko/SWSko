@@ -1,4 +1,5 @@
 import { Suspense, useMemo, useState } from "react";
+import { HeatModeToggle } from "@/components/HeatLayer";
 import { ClientOnly } from "@tanstack/react-router";
 import { useServerFn } from "@tanstack/react-start";
 import { useQuery } from "@tanstack/react-query";
@@ -191,7 +192,8 @@ export default function CountryWeatherPage({ country }: { country: NeighborCount
             </div>
           </div>
 
-          <div className="mt-6 aspect-[4/3] w-full sm:aspect-[2/1]">
+          <HeatModeToggle kind="temp" withValues className="mt-6" />
+          <div className="aspect-[4/3] w-full sm:aspect-[2/1]">
             <ClientOnly fallback={<MapFallback />}>
               <Suspense fallback={<MapFallback />}>
                 <CountryTemperatureMap

@@ -13,7 +13,7 @@ import L from "leaflet";
 import "leaflet/dist/leaflet.css";
 import { DISTRICT_BASE_STYLE } from "@/lib/geo-utils";
 import TempTrend from "@/components/TempTrend";
-import HeatLayer, { HEAT_SCALES, HeatToggle, type HeatPoint } from "@/components/HeatLayer";
+import HeatLayer, { HEAT_SCALES, type HeatPoint } from "@/components/HeatLayer";
 import { useStationTrends } from "@/hooks/useStationTrends";
 import type { FeatureCollection } from "geojson";
 import type { StationReading } from "@/lib/station-types";
@@ -80,7 +80,7 @@ type TemperatureMapProps = {
 export default function TemperatureMap({ readings, className, area = "sk" }: TemperatureMapProps) {
   const [geo, setGeo] = useState<FeatureCollection | null>(null);
   const [zoom, setZoom] = useState(7);
-  const [heat, setHeat] = useHeatMode("temp");
+  const [heat] = useHeatMode("temp");
   const [showValues] = useMapValues();
   const isMobile = useIsMobile();
   const wrapperRef = useRef<HTMLDivElement>(null);
@@ -190,14 +190,11 @@ export default function TemperatureMap({ readings, className, area = "sk" }: Tem
           <MapFullscreen />
         </MapContainer>
       ) : null}
-      {geo ? (
-        <HeatToggle on={heat} onChange={setHeat} withValues />
-      ) : (
+      {geo ? null : (
         <div className="flex h-full items-center justify-center">
           <Loader2 className="h-8 w-8 animate-spin text-primary" />
         </div>
       )}
-
     </div>
   );
 }

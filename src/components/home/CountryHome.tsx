@@ -1,4 +1,5 @@
 import { Suspense } from "react";
+import { HeatModeToggle } from "@/components/HeatLayer";
 import { Link } from "@tanstack/react-router";
 import { ClientOnly } from "@tanstack/react-router";
 import { useQuery } from "@tanstack/react-query";
@@ -202,6 +203,7 @@ export default function CountryHome({ country }: { country: Country }) {
           </div>
         </div>
 
+        <HeatModeToggle kind="temp" withValues className="px-4 sm:mx-auto sm:max-w-7xl sm:px-6" />
         <div className="aspect-[4/3] w-full sm:mx-auto sm:aspect-[2/1] sm:max-w-7xl sm:px-6">
           <ClientOnly fallback={<MapFallback />}>
             <Suspense fallback={<MapFallback />}>

@@ -159,6 +159,8 @@ export default function SnowMap({ points, stations = [] }: { points: SnowPoint[]
   );
 
   return (
+    <>
+    <HeatToggle on={heat} onChange={setHeat} />
     <div className="relative z-0 w-full overflow-hidden rounded-xl border border-border bg-map-surface aspect-[4/3] sm:aspect-[2/1]">
       {geo ? (
         <MapContainer
@@ -200,7 +202,7 @@ export default function SnowMap({ points, stations = [] }: { points: SnowPoint[]
           <MapFullscreen />
         </MapContainer>
       ) : null}
-      <HeatToggle on={heat} onChange={setHeat} />
     </div>
+    </>
   );
 }

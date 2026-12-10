@@ -212,6 +212,7 @@ export default function StationPrecipMap() {
         ) : null}
       </div>
 
+      <HeatToggle on={heat} onChange={setHeat} />
       <div className={`relative w-full overflow-hidden rounded-xl border border-border bg-map-surface ${mapAspectClass("sk")}`}>
         <MapContainer
           zoomSnap={0.25}
@@ -263,7 +264,6 @@ export default function StationPrecipMap() {
           ))}
           <MapFullscreen />
         </MapContainer>
-        <HeatToggle on={heat} onChange={setHeat} />
       </div>
 
       {/* legenda */}

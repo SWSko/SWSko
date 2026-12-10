@@ -317,6 +317,7 @@ export default function ReportsMap({
           t("map.reports.noneLastHour")
         )}
       </p>
+      <HeatToggle on={heat} onChange={setHeat} labels={["Body", "Hustota"]} />
       <div className="relative w-full overflow-hidden rounded-xl border border-border bg-map-surface aspect-[4/3] sm:aspect-[2/1]">
         <MapContainer
           ref={mapRef}
@@ -399,7 +400,6 @@ export default function ReportsMap({
           <MapFullscreen />
         </MapContainer>
         {children}
-        <HeatToggle on={heat} onChange={setHeat} labels={["Body", "Hustota"]} />
         {autoCount > 0 ? (
           <button
             type="button"

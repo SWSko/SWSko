@@ -165,6 +165,7 @@ export default function WindMap() {
               : t("map.wind.noneNotable")}
           </span>
         </div>
+        <HeatToggle on={heat} onChange={setHeat} withValues />
         <div
           className={`relative w-full overflow-hidden rounded-xl border border-border bg-map-surface ${mapAspectClass(area)}`}
         >
@@ -228,7 +229,6 @@ export default function WindMap() {
                 <RegionBackdrop area={area} labels={false} />
                 <MapFullscreen />
               </MapContainer>
-              <HeatToggle on={heat} onChange={setHeat} withValues />
               <div className="pointer-events-none absolute bottom-2 right-2 z-[500] hidden gap-2 rounded-lg sm:flex border border-border/70 bg-background/85 px-2 py-1 text-[10px] sm:bottom-3 sm:right-3 sm:flex-col sm:gap-1 sm:px-2.5 sm:py-1.5 sm:text-[11px] text-foreground shadow-lg backdrop-blur">
                 {(["report", "warning", "danger"] as const).map((lvl) => (
                   <span key={lvl} className="flex items-center gap-1.5">

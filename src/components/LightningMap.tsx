@@ -249,6 +249,7 @@ export default function LightningMap() {
           {t("map.lightning.strikesPer15Short", { count: recent.length })}
         </span>
       </div>
+      <HeatToggle on={heat} onChange={setHeat} labels={["Body", "Hustota 3 h"]} />
       <div className={`relative w-full overflow-hidden rounded-xl border border-border bg-map-surface ${mapAspectClass(area)}`}>
         <MapContainer
           center={[48.7, 19.7]}
@@ -337,7 +338,6 @@ export default function LightningMap() {
           <RegionBackdrop area={area} />
           <MapFullscreen />
         </MapContainer>
-        <HeatToggle on={heat} onChange={setHeat} labels={["Body", "Hustota 3 h"]} />
       </div>
 
       <MapTimeline
