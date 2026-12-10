@@ -10,6 +10,7 @@ import {
   WindIcon,
   Share2Icon,
   PencilRulerIcon,
+  LayersIcon,
   LineChartIcon,
   SnowflakeIcon,
   MapPinnedIcon,
@@ -62,6 +63,7 @@ const GROUPS = [
     desc: "Podklady pre predpovede a mapy",
     sections: [
       { to: "/admin/vietor", label: "Denné nárazy vetra", desc: "Mapa s maximálnymi nárazmi staníc za zvolený deň na stiahnutie", icon: WindIcon },
+      { to: "/admin/vyskove-mapy", label: "Výškové mapy + ALADIN", desc: "Verejné výškové mapy a navyše ALADIN: T850, geopotenciál 850, nulová izoterma, strih vetra 0–1/0–3/0–6 km", icon: LayersIcon },
       { to: "/admin/aerologia", label: "Aerologické merania", desc: "Skew-T diagramy rádiosondáží (Viedeň, Prostějov, Budapešť a ďalšie)", icon: LineChartIcon },
       { to: "/admin/modelove-zrazky", label: "Modelové úhrny zrážok", desc: "Predpokladaný úhrn za 24 a 48 h podľa jednotlivých modelov", icon: CloudSunIcon },
       { to: "/admin/radar-tuning", label: "Doladenie radaru", desc: "Live nastavenie prahov zobrazenia zrážok", icon: RadarIcon },

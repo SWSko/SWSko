@@ -49,17 +49,24 @@ function Legend({ manifest, layer }: { manifest: AladinManifest; layer: string }
   );
 }
 
-export default function AladinMap() {
+export default function AladinMap({
+  manifestPath = "latest.json",
+  layers = ALADIN_LAYERS,
+}: {
+  /** manifest v buckete (admin: aladin-upper/latest.json) */
+  manifestPath?: string;
+  layers?: Array<{ id: string; short: string }>;
+} = {}) {
   const base = useMemo(() => aladinBase(), []);
   const [manifest, setManifest] = useState<AladinManifest | null>(null);
   const [failed, setFailed] = useState(false);
-  const [layer, setLayer] = useState("radar");
+  const [layer, setLayer] = useState(layers[0]!.id);
   const [fh, setFh] = useState(1);
   const [playing, setPlaying] = useState(false);
 
   useEffect(() => {
     let cancel = false;
-    fetch(`${base}/latest.json?t=${Math.floor(Date.now() / 60_000)}`)
+    fetch(`${base}/${manifestPath}?t=${Math.floor(Date.now() / 60_000)}`)
       .then((r) =>
         r.ok ? (r.json() as Promise<AladinManifest>) : Promise.reject(new Error(String(r.status))),
       )
@@ -68,13 +75,14 @@ export default function AladinMap() {
         setManifest(m);
         // začni pri aktuálnej hodine
         const now = Math.round((Date.now() - new Date(m.run).getTime()) / 3_600_000);
-        setFh(nearestHour(m.layers.radar?.hours ?? [], Math.max(1, now)));
+        setFh(nearestHour(m.layers[layers[0]!.id]?.hours ?? [], Math.max(1, now)));
       })
       .catch(() => !cancel && setFailed(true));
     return () => {
       cancel = true;
     };
-  }, [base]);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [base, manifestPath]);
 
   const hours = useMemo(() => manifest?.layers[layer]?.hours ?? [], [manifest, layer]);
   const active = hours.length ? nearestHour(hours, fh) : null;
@@ -104,17 +112,19 @@ export default function AladinMap() {
   return (
     <>
       <div className="mb-3 flex flex-wrap gap-1.5" aria-label="Vrstvy modelu">
-        {ALADIN_LAYERS.filter((l) => !manifest || manifest.layers[l.id]).map((l) => (
-          <Button
-            key={l.id}
-            size="sm"
-            variant={l.id === layer ? "default" : "outline"}
-            aria-pressed={l.id === layer}
-            onClick={() => setLayer(l.id)}
-          >
-            {l.short}
-          </Button>
-        ))}
+        {layers
+          .filter((l) => !manifest || manifest.layers[l.id])
+          .map((l) => (
+            <Button
+              key={l.id}
+              size="sm"
+              variant={l.id === layer ? "default" : "outline"}
+              aria-pressed={l.id === layer}
+              onClick={() => setLayer(l.id)}
+            >
+              {l.short}
+            </Button>
+          ))}
       </div>
 
       <div className="relative h-[62dvh] w-full overflow-hidden rounded-xl border border-border bg-map-surface sm:h-[70dvh]">

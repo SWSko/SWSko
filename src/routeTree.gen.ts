@@ -117,6 +117,7 @@ import { Route as AuthenticatedAdminTvorbaPredpovedeRouteImport } from './routes
 import { Route as AuthenticatedAdminUpozorneniaRouteImport } from './routes/_authenticated/admin.upozornenia'
 import { Route as AuthenticatedAdminUpozorneniaStatistikaRouteImport } from './routes/_authenticated/admin.upozornenia-statistika'
 import { Route as AuthenticatedAdminVietorRouteImport } from './routes/_authenticated/admin.vietor'
+import { Route as AuthenticatedAdminVyskoveMapyRouteImport } from './routes/_authenticated/admin.vyskove-mapy'
 import { Route as ApiPublicLegacyLoginRouteImport } from './routes/api/public/legacy-login'
 import { Route as ApiPublicMigrateUsersRouteImport } from './routes/api/public/migrate-users'
 import { Route as ApiPublicVersionRouteImport } from './routes/api/public/version'
@@ -722,6 +723,12 @@ const AuthenticatedAdminVietorRoute =
     path: '/vietor',
     getParentRoute: () => AuthenticatedAdminRoute,
   } as any)
+const AuthenticatedAdminVyskoveMapyRoute =
+  AuthenticatedAdminVyskoveMapyRouteImport.update({
+    id: '/vyskove-mapy',
+    path: '/vyskove-mapy',
+    getParentRoute: () => AuthenticatedAdminRoute,
+  } as any)
 const ApiPublicLegacyLoginRoute = ApiPublicLegacyLoginRouteImport.update({
   id: '/api/public/legacy-login',
   path: '/api/public/legacy-login',
@@ -1124,6 +1131,7 @@ export interface FileRoutesByFullPath {
   '/admin/upozornenia': typeof AuthenticatedAdminUpozorneniaRoute
   '/admin/upozornenia-statistika': typeof AuthenticatedAdminUpozorneniaStatistikaRoute
   '/admin/vietor': typeof AuthenticatedAdminVietorRoute
+  '/admin/vyskove-mapy': typeof AuthenticatedAdminVyskoveMapyRoute
   '/api/public/legacy-login': typeof ApiPublicLegacyLoginRoute
   '/api/public/migrate-users': typeof ApiPublicMigrateUsersRoute
   '/api/public/version': typeof ApiPublicVersionRoute
@@ -1279,6 +1287,7 @@ export interface FileRoutesByTo {
   '/admin/upozornenia': typeof AuthenticatedAdminUpozorneniaRoute
   '/admin/upozornenia-statistika': typeof AuthenticatedAdminUpozorneniaStatistikaRoute
   '/admin/vietor': typeof AuthenticatedAdminVietorRoute
+  '/admin/vyskove-mapy': typeof AuthenticatedAdminVyskoveMapyRoute
   '/api/public/legacy-login': typeof ApiPublicLegacyLoginRoute
   '/api/public/migrate-users': typeof ApiPublicMigrateUsersRoute
   '/api/public/version': typeof ApiPublicVersionRoute
@@ -1442,6 +1451,7 @@ export interface FileRoutesById {
   '/_authenticated/admin/upozornenia': typeof AuthenticatedAdminUpozorneniaRoute
   '/_authenticated/admin/upozornenia-statistika': typeof AuthenticatedAdminUpozorneniaStatistikaRoute
   '/_authenticated/admin/vietor': typeof AuthenticatedAdminVietorRoute
+  '/_authenticated/admin/vyskove-mapy': typeof AuthenticatedAdminVyskoveMapyRoute
   '/api/public/legacy-login': typeof ApiPublicLegacyLoginRoute
   '/api/public/migrate-users': typeof ApiPublicMigrateUsersRoute
   '/api/public/version': typeof ApiPublicVersionRoute
@@ -1605,6 +1615,7 @@ export interface FileRouteTypes {
     | '/admin/upozornenia'
     | '/admin/upozornenia-statistika'
     | '/admin/vietor'
+    | '/admin/vyskove-mapy'
     | '/api/public/legacy-login'
     | '/api/public/migrate-users'
     | '/api/public/version'
@@ -1760,6 +1771,7 @@ export interface FileRouteTypes {
     | '/admin/upozornenia'
     | '/admin/upozornenia-statistika'
     | '/admin/vietor'
+    | '/admin/vyskove-mapy'
     | '/api/public/legacy-login'
     | '/api/public/migrate-users'
     | '/api/public/version'
@@ -1922,6 +1934,7 @@ export interface FileRouteTypes {
     | '/_authenticated/admin/upozornenia'
     | '/_authenticated/admin/upozornenia-statistika'
     | '/_authenticated/admin/vietor'
+    | '/_authenticated/admin/vyskove-mapy'
     | '/api/public/legacy-login'
     | '/api/public/migrate-users'
     | '/api/public/version'
@@ -2857,6 +2870,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AuthenticatedAdminVietorRouteImport
       parentRoute: typeof AuthenticatedAdminRoute
     }
+    '/_authenticated/admin/vyskove-mapy': {
+      id: '/_authenticated/admin/vyskove-mapy'
+      path: '/vyskove-mapy'
+      fullPath: '/admin/vyskove-mapy'
+      preLoaderRoute: typeof AuthenticatedAdminVyskoveMapyRouteImport
+      parentRoute: typeof AuthenticatedAdminRoute
+    }
     '/api/public/legacy-login': {
       id: '/api/public/legacy-login'
       path: '/api/public/legacy-login'
@@ -3241,6 +3261,7 @@ interface AuthenticatedAdminRouteChildren {
   AuthenticatedAdminUpozorneniaRoute: typeof AuthenticatedAdminUpozorneniaRoute
   AuthenticatedAdminUpozorneniaStatistikaRoute: typeof AuthenticatedAdminUpozorneniaStatistikaRoute
   AuthenticatedAdminVietorRoute: typeof AuthenticatedAdminVietorRoute
+  AuthenticatedAdminVyskoveMapyRoute: typeof AuthenticatedAdminVyskoveMapyRoute
   AuthenticatedAdminIndexRoute: typeof AuthenticatedAdminIndexRoute
   AuthenticatedAdminArticlesSlugRoute: typeof AuthenticatedAdminArticlesSlugRoute
   AuthenticatedAdminEncyklopediaSlugRoute: typeof AuthenticatedAdminEncyklopediaSlugRoute
@@ -3270,6 +3291,7 @@ const AuthenticatedAdminRouteChildren: AuthenticatedAdminRouteChildren = {
   AuthenticatedAdminUpozorneniaStatistikaRoute:
     AuthenticatedAdminUpozorneniaStatistikaRoute,
   AuthenticatedAdminVietorRoute: AuthenticatedAdminVietorRoute,
+  AuthenticatedAdminVyskoveMapyRoute: AuthenticatedAdminVyskoveMapyRoute,
   AuthenticatedAdminIndexRoute: AuthenticatedAdminIndexRoute,
   AuthenticatedAdminArticlesSlugRoute: AuthenticatedAdminArticlesSlugRoute,
   AuthenticatedAdminEncyklopediaSlugRoute:

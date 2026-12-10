@@ -31,6 +31,16 @@ export const ALADIN_LAYERS: Array<{ id: string; short: string }> = [
   { id: "oblacnost", short: "Oblačnosť" },
 ];
 
+/** Výškové polia ALADIN – len admin (scripts/aladin/upper.py, manifest aladin-upper/latest.json). */
+export const ALADIN_UPPER_LAYERS: Array<{ id: string; short: string }> = [
+  { id: "t850", short: "T 850 hPa" },
+  { id: "z850", short: "Geopotenciál 850" },
+  { id: "izoterma0", short: "Nulová izoterma" },
+  { id: "strih01", short: "Strih 0–1 km" },
+  { id: "strih03", short: "Strih 0–3 km" },
+  { id: "strih06", short: "Strih 0–6 km" },
+];
+
 /** Verejný priečinok v Supabase Storage (bucket „aladin“). */
 export function aladinBase(): string {
   if (import.meta.env.DEV && typeof window !== "undefined") {

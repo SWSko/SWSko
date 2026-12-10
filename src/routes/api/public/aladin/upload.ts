@@ -5,15 +5,15 @@ import { createFileRoute } from "@tanstack/react-router";
  * z GitHub Actions do bucketu „aladin“.
  * Chránené tokenom ALADIN_UPLOAD_TOKEN (rovnaký v Lovable aj v GitHub secrets).
  *
- *   GET  ?path=…               → manifest latest.json / upper/latest.json (alebo null)
+ *   GET  ?path=…               → manifest latest.json / upper/latest.json / aladin-upper/latest.json (alebo null)
  *   PUT  ?path=…               → nahrá jeden súbor (telo = obsah)
  *   POST {action:"init"}       → vytvorí verejný bucket, ak chýba
  *   POST {action:"delete", paths:[…]} → zmaže súbory starého behu
  */
 const BUCKET = "aladin";
-const FRAME = /^runs\/\d{10}\/[a-z0-9_]{1,20}\/\d{3}\.png$/;
+const FRAME = /^(aladin-upper\/)?runs\/\d{10}\/[a-z0-9_]{1,20}\/\d{3}\.png$/;
 const UPPER = /^upper\/(gfs|ecmwf|icon)-(850|700|500)\.json$/;
-const MANIFESTS = new Set(["latest.json", "upper/latest.json"]);
+const MANIFESTS = new Set(["latest.json", "upper/latest.json", "aladin-upper/latest.json"]);
 const DISTRICTS = "districts.json";
 
 function authorized(request: Request): boolean {

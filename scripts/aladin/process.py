@@ -222,6 +222,7 @@ def decode(msg: bytes) -> tuple[int, dict, np.ndarray]:
         "scan": gds[27],
         "latin1": _s(_u(gds[28:31]), 24) / 1000,
         "latin2": _s(_u(gds[31:34]), 24) / 1000,
+        "uv_grid": bool(gds[16] & 0x08),  # vietor U/V vzhľadom na mriežku (nie sever)
     }
     bds = gds[gl:]
     if bds[3] & 0xF0:
