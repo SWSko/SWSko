@@ -1,6 +1,6 @@
 import MapFullscreen from "@/components/MapFullscreen";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
-import { MapContainer, GeoJSON, ImageOverlay, Pane, useMap } from "react-leaflet";
+import { MapContainer, GeoJSON } from "react-leaflet";
 import L from "leaflet";
 import "leaflet/dist/leaflet.css";
 import type { Feature, FeatureCollection } from "geojson";
@@ -27,7 +27,6 @@ import { useT, useLanguage, translate } from "@/i18n";
 import { FitArea } from "@/components/MapArea";
 import { mapAspectClass } from "@/lib/map-area";
 import { RADAR_BANDS } from "@/components/RadarScale";
-import { SHMU_BOUNDS } from "@/lib/radar-image";
 import { useServerFn } from "@tanstack/react-start";
 import { getStationPrecipSums } from "@/lib/station-precip.functions";
 
@@ -72,53 +71,6 @@ function normalize(s: string): string {
     .normalize("NFD")
     .replace(/[\u0300-\u036f]/g, "")
     .trim();
-}
-
-/**
- * Radarové echo vykreslené presne tak, ako ho vidí radar — bunka po bunke,
- * nie ako obal celej oblasti.
- */
-function PrecipRaster({
-  grid,
-  analysis,
-}: {
-  grid: PrecipGrid | null;
-  analysis: PrecipAnalysis | null;
-}) {
-  const map = useMap();
-  useEffect(() => {
-    if (!grid || !analysis) return;
-    const canvas = document.createElement("canvas");
-    canvas.width = grid.cols;
-    canvas.height = grid.rows;
-    const ctx = canvas.getContext("2d");
-    if (!ctx) return;
-    const img = ctx.createImageData(grid.cols, grid.rows);
-    const paint = (idx: number, level: number) => {
-      const [r, g, b] = level === 2 ? [244, 63, 94] : [56, 189, 248];
-      const o = idx * 4;
-      img.data[o] = r;
-      img.data[o + 1] = g;
-      img.data[o + 2] = b;
-      img.data[o + 3] = level === 2 ? 215 : 165;
-    };
-    for (const cell of analysis.cells) for (const p of cell.pixels) paint(p.idx, p.level);
-    ctx.putImageData(img, 0, 0);
-
-    const bounds = L.latLngBounds(
-      [grid.latOf(grid.rows - 0.5), grid.lonOf(-0.5)],
-      [grid.latOf(-0.5), grid.lonOf(grid.cols - 0.5)],
-    );
-    const overlay = L.imageOverlay(canvas.toDataURL(), bounds, {
-      opacity: 1,
-      interactive: false,
-      className: "precip-raster",
-    }).addTo(map);
-    return () => {
-      overlay.remove();
-    };
-  }, [grid, analysis, map]);
-  return null;
 }
 
 function applyPersistenceGrid(
@@ -373,7 +325,8 @@ export default function PrecipMap({ country = "SK" }: { country?: CountryCode } 
     for (const [o, list] of all) {
       // 75. percentil: typická silnejšia časť zrážok, nie ojedinelé jadro
       list.sort((a, b) => b - a);
-      out.set(o, list[Math.floor(list.length * 0.25)]!);
+      // aspoň 5 buniek s touto hodnotou – pár silných pixelov v malom okrese nestačí
+      out.set(o, list[Math.min(list.length - 1, Math.max(4, Math.floor(list.length * 0.25)))]!);
     }
     return out;
   }, [grid, analysis, okresAt]);
@@ -397,22 +350,28 @@ export default function PrecipMap({ country = "SK" }: { country?: CountryCode } 
       if (o && pending.has(o)) need.set(o, Math.min(HISTORY_MIN_CELLS, (need.get(o) ?? 0) + 1));
     }
     void (async () => {
-      for (let k = 1; k <= HISTORY_MIN / 5 && pending.size; k++) {
-        const t = grid.time - k * 5 * 60_000;
-        const g = await fetchShmuPrecipGridClient(shmuFileAt(t));
+      const steps = Array.from({ length: HISTORY_MIN / 5 }, (_, i) => grid.time - (i + 1) * 5 * 60_000);
+      // po 6 snímkoch naraz (rýchlejšie), vyhodnotenie stále od najnovšieho
+      for (let b = 0; b < steps.length && pending.size; b += 6) {
+        const batch = steps.slice(b, b + 6);
+        const grids = await Promise.all(batch.map((t) => fetchShmuPrecipGridClient(shmuFileAt(t))));
         if (cancel) return;
-        if (!g) continue; // chýbajúci snímok preskočíme
-        const counts = new Map<string, number>();
-        for (let i = 0; i < g.levels.length; i++) {
-          if (!g.levels[i]) continue;
-          const o = okresAt(g, i);
-          if (o && pending.has(o)) counts.set(o, (counts.get(o) ?? 0) + 1);
-        }
-        for (const n of [...pending]) {
-          if ((counts.get(n) ?? 0) >= (need.get(n) ?? HISTORY_MIN_CELLS)) {
-            start[n] = t;
-            dry[n] = 0;
-          } else if ((dry[n] = (dry[n] ?? 0) + 1) >= 2) pending.delete(n);
+        for (let j = 0; j < batch.length && pending.size; j++) {
+          const t = batch[j]!;
+          const g = grids[j];
+          if (!g) continue; // chýbajúci snímok preskočíme
+          const counts = new Map<string, number>();
+          for (let i = 0; i < g.levels.length; i++) {
+            if (!g.levels[i]) continue;
+            const o = okresAt(g, i);
+            if (o && pending.has(o)) counts.set(o, (counts.get(o) ?? 0) + 1);
+          }
+          for (const n of [...pending]) {
+            if ((counts.get(n) ?? 0) >= (need.get(n) ?? HISTORY_MIN_CELLS)) {
+              start[n] = t;
+              dry[n] = 0;
+            } else if ((dry[n] = (dry[n] ?? 0) + 1) >= 2) pending.delete(n);
+          }
         }
       }
       if (cancel) return;
@@ -482,13 +441,21 @@ export default function PrecipMap({ country = "SK" }: { country?: CountryCode } 
     return m;
   }, [analysis]);
 
-  const styleFn = () => ({ ...DISTRICT_BASE_STYLE });
-  const outlineStyle = (feature?: Feature) => {
+  // okres so zrážkami vyplnený farbou svojej intenzity, suché okresy prázdne
+  const styleFn = (feature?: Feature) => {
     const name = (feature?.properties as { name?: string } | undefined)?.name ?? "";
-    return okresLevel[normalize(name)]
-      ? { color: "#e0f2fe", weight: 2, opacity: 0.95, fill: false }
-      : { color: "#ffffff", weight: 0.6, opacity: 0.25, fill: false };
+    const lvl = okresLevel[normalize(name)];
+    if (!lvl) return { ...DISTRICT_BASE_STYLE };
+    return {
+      ...DISTRICT_BASE_STYLE,
+      fillColor: intensityOf(name, lvl as 1 | 2).color,
+      fillOpacity: 0.72,
+      color: "#ffffff",
+      weight: 1.2,
+      opacity: 0.8,
+    };
   };
+  const fillKey = rows.map((r) => `${r.name}:${r.color}`).join("|");
 
   const onEach = (feature: Feature, layer: L.Layer) => {
     const name = (feature.properties as { name?: string } | undefined)?.name ?? "";
@@ -557,7 +524,7 @@ export default function PrecipMap({ country = "SK" }: { country?: CountryCode } 
             <>
               <FitArea geo={geo} area={area} />
               <GeoJSON
-                key={`precip-${grid?.time ?? 0}-${okresKey}`}
+                key={`precip-${grid?.time ?? 0}-${fillKey}`}
                 data={geo}
                 style={styleFn}
                 onEachFeature={onEach}
@@ -565,28 +532,6 @@ export default function PrecipMap({ country = "SK" }: { country?: CountryCode } 
             </>
           ) : null}
 
-          {shmuFile ? (
-            // skutočný radarový obraz SHMÚ (rovnaké farby ako stupnica pod mapou)
-            <Pane name="precip-radar" style={{ zIndex: 450 }}>
-              <ImageOverlay
-                key={shmuFile}
-                url={`/api/public/radar/shmu/image?f=${encodeURIComponent(shmuFile)}`}
-                bounds={[
-                  [SHMU_BOUNDS.south, SHMU_BOUNDS.west],
-                  [SHMU_BOUNDS.north, SHMU_BOUNDS.east],
-                ]}
-                opacity={0.85}
-              />
-            </Pane>
-          ) : (
-            <PrecipRaster grid={grid} analysis={analysis} />
-          )}
-          {geo && shmuFile ? (
-            // hranice okresov nad radarom, okresy so zrážkami zvýraznené
-            <Pane name="precip-outline" style={{ zIndex: 460, pointerEvents: "none" }}>
-              <GeoJSON key={`outline-${okresKey}`} data={geo} interactive={false} style={outlineStyle} />
-            </Pane>
-          ) : null}
           <MapFullscreen />
         </MapContainer>
       </div>
@@ -611,10 +556,6 @@ export default function PrecipMap({ country = "SK" }: { country?: CountryCode } 
                 {t(b.labelKey as "map.scale.lightRain")}
               </span>
             ))}
-            <span className="flex items-center gap-1.5 rounded-full border border-border px-2 py-0.5 text-muted-foreground">
-              <span className="inline-block h-2.5 w-3.5 rounded-sm border-2 border-sky-100" />
-              {t("map.precip.outlineLegend")}
-            </span>
           </>
         ) : (
           ([1, 2] as const).map((lvl) => (
