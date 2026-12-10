@@ -16,8 +16,8 @@ export const PRECIP_LEVELS: Record<
   PrecipLevel,
   { label: string; color: string; dbz: string }
 > = {
-  1: { label: "Dážď", color: "#38bdf8", dbz: "25–50 dBZ" },
-  2: { label: "Silný dážď", color: "#f43f5e", dbz: "nad ~50 dBZ" },
+  1: { label: "Dážď", color: "#38bdf8", dbz: "25–45 dBZ" },
+  2: { label: "Silný dážď", color: "#f43f5e", dbz: "nad ~45 dBZ" },
 };
 
 export type PrecipGrid = {
