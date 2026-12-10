@@ -237,7 +237,7 @@ export default function DistrictForecastView({
               <div className="mb-6 h-72 animate-pulse rounded-xl border border-border bg-card/40" />
             }
           >
-            <DistrictOverviewMap selected={okres} onSelect={onOkresChange} />
+            <DistrictOverviewMap selected={okres} />
           </Suspense>
         </ClientOnly>
       ) : null}

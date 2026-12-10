@@ -6,6 +6,17 @@ import { getProfile } from "@/lib/profiles.functions";
 import { useCurrentUser } from "@/hooks/useCurrentUser";
 import { usePageView } from "@/components/ViewCounter";
 import DistrictForecastView from "@/components/DistrictForecastView";
+import { findDistrict } from "@/lib/district-lookup";
+
+/** Posledný zvolený okres (aj pre neprihlásených) – pri ďalšej návšteve je predvyplnený. */
+const LAST_OKRES = "sws-forecast-okres";
+const readLast = () => {
+  try {
+    return localStorage.getItem(LAST_OKRES);
+  } catch {
+    return null;
+  }
+};
 
 export const Route = createFileRoute("/predpoved-okresy")({
   validateSearch: (search: Record<string, unknown>) => ({
@@ -18,7 +29,7 @@ export const Route = createFileRoute("/predpoved-okresy")({
       {
         name: "description",
         content:
-          "Klikni na svoj okres a porovnaj predpovedné modely: teplota vzduchu, zrážky, šanca na búrky a vietor na najbližších 7 dní – automatické výstupy modelov.",
+          "Vyber si svoj okres a porovnaj predpovedné modely: teplota vzduchu, zrážky, šanca na búrky a vietor na najbližších 7 dní – automatické výstupy modelov.",
       },
       { property: "og:title", content: "Predpoveď na 7 dní pre každý okres" },
       {
@@ -39,9 +50,9 @@ function DistrictForecastPage() {
   const location = useLocation();
   const search = Route.useSearch();
   const navigate = Route.useNavigate();
-  const { isAuthed } = useCurrentUser();
+  const { isAuthed, loading: authLoading } = useCurrentUser();
   const fetchProfile = useServerFn(getProfile);
-  const { data: profile } = useQuery({
+  const { data: profile, isFetched: profileFetched } = useQuery({
     queryKey: ["profile-home-okres"],
     queryFn: () => fetchProfile(),
     enabled: isAuthed,
@@ -49,18 +60,29 @@ function DistrictForecastPage() {
 
   const okres = search.okres ?? null;
 
+  // poradie: okres v odkaze → okres z profilu → posledný zvolený v tomto prehliadači
   useEffect(() => {
+    if (okres || authLoading || (isAuthed && !profileFetched)) return;
     const home = (profile as { home_okres?: string | null } | undefined)?.home_okres;
-    if (!okres && home) {
-      void navigate({ search: { okres: home }, replace: true });
+    const last = readLast();
+    const pick = home || (last && findDistrict("SK", last) ? last : null);
+    if (pick) void navigate({ search: { okres: pick }, replace: true });
+  }, [profile, profileFetched, isAuthed, authLoading, okres, navigate]);
+
+  const choose = (name: string) => {
+    try {
+      localStorage.setItem(LAST_OKRES, name);
+    } catch {
+      /* súkromný režim */
     }
-  }, [profile, okres, navigate]);
+    void navigate({ search: { okres: name }, replace: true });
+  };
 
   return (
     <DistrictForecastView
       country="SK"
       okres={okres}
-      onOkresChange={(name) => void navigate({ search: { okres: name }, replace: true })}
+      onOkresChange={choose}
       shareUrl={`https://swsko.sk${location.pathname}`}
     />
   );
