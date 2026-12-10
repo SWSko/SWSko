@@ -34,13 +34,22 @@ export async function fetchShmuPrecipGridClient(file?: string): Promise<PrecipGr
       lats: number[];
       lons: number[];
       levels: string;
+      dbz?: string;
     };
     const bin = atob(data.levels);
     const levels = new Uint8Array(bin.length);
     for (let i = 0; i < bin.length; i++) levels[i] = bin.charCodeAt(i);
     if (levels.length !== data.cols * data.rows) return null;
+    let dbz: Uint8Array | undefined;
+    if (data.dbz) {
+      const d = atob(data.dbz);
+      dbz = new Uint8Array(d.length);
+      for (let i = 0; i < d.length; i++) dbz[i] = d.charCodeAt(i);
+      if (dbz.length !== levels.length) dbz = undefined;
+    }
     return {
       levels,
+      dbz,
       cols: data.cols,
       rows: data.rows,
       latOf: (row: number) => {

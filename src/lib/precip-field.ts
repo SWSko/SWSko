@@ -30,6 +30,8 @@ export type PrecipGrid = {
   lonOf: (col: number) => number;
   /** čas snímku (ms) */
   time: number;
+  /** najvyššia odrazivosť bunky v dBZ (len radar SHMÚ; 0 = sucho) */
+  dbz?: Uint8Array;
 };
 
 /** Prahové hodnoty pre klasifikáciu pixelov radarovej mozaiky. */

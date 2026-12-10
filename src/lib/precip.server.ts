@@ -116,12 +116,14 @@ function gridGeometry() {
  */
 export async function buildShmuPrecipGrid(
   file: string,
-): Promise<(ServerGrid & { time: string }) | null> {
+): Promise<(ServerGrid & { time: string; dbz: Uint8Array }) | null> {
   const { fetchShmuGrid } = await import("./shmu-radar.server");
   const src = await fetchShmuGrid(file);
 
   const geo = gridGeometry();
   const levels = new Uint8Array(geo.cols * geo.rows);
+  // najvyššia odrazivosť bunky (dBZ, zaokrúhlená) – mapa z nej ukazuje intenzitu podľa stupnice
+  const dbz = new Uint8Array(geo.cols * geo.rows);
   const yTop = mercY(src.bounds.north);
   const yBottom = mercY(src.bounds.south);
   // koľko zdrojových pixelov pripadá na jednu našu bunku (berieme z nich maximum)
@@ -151,11 +153,13 @@ export async function buildShmuPrecipGrid(
       }
       if (!Number.isFinite(best) || best < SHMU_DBZ_RAIN) continue;
       levels[row * geo.cols + col] = best >= SHMU_DBZ_HEAVY ? 2 : 1;
+      dbz[row * geo.cols + col] = Math.min(90, Math.round(best));
     }
   }
 
   return {
     levels,
+    dbz,
     cols: geo.cols,
     rows: geo.rows,
     latOf: geo.latOf,

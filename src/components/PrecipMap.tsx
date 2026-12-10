@@ -1,6 +1,6 @@
 import MapFullscreen from "@/components/MapFullscreen";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
-import { MapContainer, GeoJSON, useMap } from "react-leaflet";
+import { MapContainer, GeoJSON, ImageOverlay, Pane, useMap } from "react-leaflet";
 import L from "leaflet";
 import "leaflet/dist/leaflet.css";
 import type { Feature, FeatureCollection } from "geojson";
@@ -19,13 +19,44 @@ import { fetchShmuFrames, fetchShmuPrecipGridClient, type ShmuFrame } from "@/li
 import MapTimeline from "@/components/MapTimeline";
 import { analyzePrecip, type PrecipAnalysis } from "@/lib/precip-cells";
 import { useRadarMotion } from "@/hooks/useRadarMotion";
-import { radarMotionAt } from "@/lib/radar-motion";
+import { radarDrift, radarMotionAt } from "@/lib/radar-motion";
 import { compassLabel } from "@/lib/storm-cells";
 import PrecipImageExport from "@/components/PrecipImageExport";
 import { loadRadarTuning, type RadarTuningConfig } from "@/lib/radar-tuning";
 import { useT, useLanguage, translate } from "@/i18n";
 import { FitArea } from "@/components/MapArea";
 import { mapAspectClass } from "@/lib/map-area";
+import { RADAR_BANDS } from "@/components/RadarScale";
+import { SHMU_BOUNDS } from "@/lib/radar-image";
+import { useServerFn } from "@tanstack/react-start";
+import { getStationPrecipSums } from "@/lib/station-precip.functions";
+
+/** Pásmo stupnice pre odrazivosť (index do RADAR_BANDS, -1 = pod stupnicou). */
+function bandOf(dbz: number): number {
+  let b = -1;
+  RADAR_BANDS.forEach((band, i) => {
+    if (dbz >= band.min) b = i;
+  });
+  return b;
+}
+
+/** Názov súboru snímku SHMÚ pre čas (snímky sú po 5 minútach). */
+function shmuFileAt(t: number): string {
+  const d = new Date(t);
+  const p = (n: number) => String(n).padStart(2, "0");
+  const day = `${d.getUTCFullYear()}${p(d.getUTCMonth() + 1)}${p(d.getUTCDate())}`;
+  return `${day}/T_PABV22_C_LZIB_${day}${p(d.getUTCHours())}${p(d.getUTCMinutes())}00.hdf`;
+}
+
+/** Ako ďaleko do minulosti hľadáme začiatok zrážok v okrese. */
+const HISTORY_MIN = 120;
+/** koľko mokrých buniek (~5 km²) musí okres mať, aby sme ho v snímku brali ako „prší“ */
+const HISTORY_MIN_CELLS = 4;
+
+function fmtMm(mm: number): string {
+  if (mm > 0 && mm < 0.1) return "<0,1";
+  return mm >= 10 ? String(Math.round(mm)) : mm.toFixed(1).replace(".", ",");
+}
 
 function escapeHtml(s: string): string {
   return s
@@ -158,6 +189,11 @@ export default function PrecipMap({ country = "SK" }: { country?: CountryCode } 
     persistence: true,
   });
   const radarField = useRadarMotion(true);
+  const [shmuFile, setShmuFile] = useState<string | null>(null);
+  const fetchSums = useServerFn(getStationPrecipSums);
+  const [stations1h, setStations1h] = useState<Array<{ name: string; lat: number; lon: number; mm: number }>>([]);
+  /** od kedy v okrese prší (čas v ms, „long“ = dlhšie než HISTORY_MIN); null = ešte sa počíta */
+  const [since, setSince] = useState<Record<string, number | "long"> | null>(null);
   const [frames, setFrames] = useState<number[]>([]);
   const [frameIndex, setFrameIndex] = useState(0);
   const shmuFramesRef = useRef<ShmuFrame[]>([]);
@@ -225,8 +261,12 @@ export default function PrecipMap({ country = "SK" }: { country?: CountryCode } 
                 : best,
             );
         const g = await fetchShmuPrecipGridClient(frame.file);
-        if (g) return g;
+        if (g) {
+          setShmuFile(frame.file);
+          return g;
+        }
       }
+      setShmuFile(null);
       // záloha: farebné dlaždice RainViewer
       return await fetchPrecipGrid(isLive ? undefined : activeTime, config.classify, bbox);
     };
@@ -296,6 +336,146 @@ export default function PrecipMap({ country = "SK" }: { country?: CountryCode } 
     };
   }, [grid, index, resolveOkres, radarField, config.cluster]);
 
+  // okres každej bunky mriežky (geometria SHMÚ je rovnaká pre všetky snímky) – počíta sa raz, lenivo
+  const cellOkres = useMemo(() => {
+    if (!grid || !index.length) return null;
+    return { arr: new Int16Array(grid.cols * grid.rows).fill(-2), names: index.map((i) => i.name) };
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [grid?.cols, grid?.rows, index]);
+  const okresAt = useCallback(
+    (g: PrecipGrid, idx: number): string | null => {
+      if (!cellOkres) return null;
+      let v = cellOkres.arr[idx]!;
+      if (v === -2) {
+        const cx = idx % g.cols;
+        const name = resolveOkres(g.latOf((idx - cx) / g.cols), g.lonOf(cx));
+        v = name ? cellOkres.names.indexOf(name) : -1;
+        cellOkres.arr[idx] = v;
+      }
+      return v >= 0 ? cellOkres.names[v]! : null;
+    },
+    [cellOkres, resolveOkres],
+  );
+
+  /** Typická najvyššia odrazivosť v okrese (3. najvyššia bunka – jeden šumový pixel nerozhodne). */
+  const okresPeak = useMemo(() => {
+    const all = new Map<string, number[]>();
+    if (!grid?.dbz || !analysis) return new Map<string, number>();
+    for (const c of analysis.cells)
+      for (const p of c.pixels) {
+        const o = okresAt(grid, p.idx);
+        const v = grid.dbz[p.idx] ?? 0;
+        if (!o || !v) continue;
+        if (!all.has(o)) all.set(o, []);
+        all.get(o)!.push(v);
+      }
+    const out = new Map<string, number>();
+    for (const [o, list] of all) {
+      // 75. percentil: typická silnejšia časť zrážok, nie ojedinelé jadro
+      list.sort((a, b) => b - a);
+      out.set(o, list[Math.floor(list.length * 0.25)]!);
+    }
+    return out;
+  }, [grid, analysis, okresAt]);
+
+  const okresKey = (analysis?.okresy ?? []).map((o) => o.name).join("|");
+
+  // od kedy v okrese prší: staršie snímky SHMÚ po 5 min, kým okres nie je dva snímky po sebe suchý
+  useEffect(() => {
+    setSince(null);
+    if (!isLive || !grid || !shmuFile || !okresKey) return;
+    let cancel = false;
+    const names = okresKey.split("|");
+    const pending = new Set(names);
+    const start: Record<string, number> = Object.fromEntries(names.map((n) => [n, grid.time]));
+    const dry: Record<string, number> = {};
+    // prah buniek: max. HISTORY_MIN_CELLS, pri malých okresoch toľko, koľko tam prší teraz
+    const need = new Map<string, number>();
+    for (let i = 0; i < grid.levels.length; i++) {
+      if (!grid.levels[i]) continue;
+      const o = okresAt(grid, i);
+      if (o && pending.has(o)) need.set(o, Math.min(HISTORY_MIN_CELLS, (need.get(o) ?? 0) + 1));
+    }
+    void (async () => {
+      for (let k = 1; k <= HISTORY_MIN / 5 && pending.size; k++) {
+        const t = grid.time - k * 5 * 60_000;
+        const g = await fetchShmuPrecipGridClient(shmuFileAt(t));
+        if (cancel) return;
+        if (!g) continue; // chýbajúci snímok preskočíme
+        const counts = new Map<string, number>();
+        for (let i = 0; i < g.levels.length; i++) {
+          if (!g.levels[i]) continue;
+          const o = okresAt(g, i);
+          if (o && pending.has(o)) counts.set(o, (counts.get(o) ?? 0) + 1);
+        }
+        for (const n of [...pending]) {
+          if ((counts.get(n) ?? 0) >= (need.get(n) ?? HISTORY_MIN_CELLS)) {
+            start[n] = t;
+            dry[n] = 0;
+          } else if ((dry[n] = (dry[n] ?? 0) + 1) >= 2) pending.delete(n);
+        }
+      }
+      if (cancel) return;
+      const out: Record<string, number | "long"> = { ...start };
+      for (const n of pending) out[n] = "long";
+      setSince(out);
+    })();
+    return () => {
+      cancel = true;
+    };
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [grid?.time, okresKey, shmuFile, isLive]);
+
+  // úhrn za poslednú hodinu zo staníc SHMÚ (len Slovensko)
+  useEffect(() => {
+    if (country !== "SK") return;
+    let cancel = false;
+    fetchSums({ data: { hours: 1 } })
+      .then((r) => {
+        if (!cancel) setStations1h(r.stations);
+      })
+      .catch(() => {});
+    return () => {
+      cancel = true;
+    };
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [country, grid?.time]);
+
+  const okresStation = useMemo(() => {
+    const m = new Map<string, { name: string; mm: number }>();
+    if (!index.length) return m;
+    for (const st of stations1h) {
+      if (st.mm < 0.1) continue;
+      const o = resolveOkres(st.lat, st.lon);
+      if (!o) continue;
+      const prev = m.get(o);
+      if (!prev || st.mm > prev.mm) m.set(o, { name: st.name, mm: st.mm });
+    }
+    return m;
+  }, [stations1h, index, resolveOkres]);
+
+  const drift = useMemo(() => (radarField ? radarDrift(radarField) : null), [radarField]);
+
+  const intensityOf = (name: string, maxLevel: 1 | 2) => {
+    const peak = okresPeak.get(name);
+    const band = peak != null ? bandOf(peak) : -1;
+    if (band >= 0) return { color: RADAR_BANDS[band]!.color, label: t(RADAR_BANDS[band]!.labelKey as "map.scale.lightRain"), peak: peak! };
+    return { color: PRECIP_LEVELS[maxLevel].color, label: PRECIP_LEVELS[maxLevel].label, peak: 0 };
+  };
+
+  const rows = [...(analysis?.okresy ?? [])]
+    .map((o) => ({ ...o, ...intensityOf(o.name, o.maxLevel) }))
+    .sort((a, b) => b.peak - a.peak || b.maxLevel - a.maxLevel || b.cells - a.cells);
+
+  const sinceText = (name: string) => {
+    if (!since) return "…";
+    const v = since[name];
+    if (v == null) return "…";
+    if (v === "long") return t("map.precip.sinceLong");
+    if (grid && v >= grid.time) return t("map.precip.sinceNow");
+    return new Date(v).toLocaleTimeString("sk-SK", { hour: "2-digit", minute: "2-digit" });
+  };
+
   const okresLevel = useMemo(() => {
     const m: Record<string, number> = {};
     for (const o of analysis?.okresy ?? []) m[normalize(o.name)] = o.maxLevel;
@@ -303,11 +483,17 @@ export default function PrecipMap({ country = "SK" }: { country?: CountryCode } 
   }, [analysis]);
 
   const styleFn = () => ({ ...DISTRICT_BASE_STYLE });
+  const outlineStyle = (feature?: Feature) => {
+    const name = (feature?.properties as { name?: string } | undefined)?.name ?? "";
+    return okresLevel[normalize(name)]
+      ? { color: "#e0f2fe", weight: 2, opacity: 0.95, fill: false }
+      : { color: "#ffffff", weight: 0.6, opacity: 0.25, fill: false };
+  };
 
   const onEach = (feature: Feature, layer: L.Layer) => {
     const name = (feature.properties as { name?: string } | undefined)?.name ?? "";
     const lvl = okresLevel[normalize(name)] ?? 0;
-    const desc = lvl ? PRECIP_LEVELS[lvl as 1 | 2].label : translate(lang, "map.precip.none");
+    const desc = lvl ? intensityOf(name, lvl as 1 | 2).label : translate(lang, "map.precip.none");
     layer.bindTooltip(
       `<div class="reports-tt">
          <div class="reports-tt-title">🌧️ ${translate(lang, "map.precip.district")} ${escapeHtml(name)}</div>
@@ -321,6 +507,7 @@ export default function PrecipMap({ country = "SK" }: { country?: CountryCode } 
   const frameLabel = grid
     ? new Date(grid.time).toLocaleTimeString("sk-SK", { hour: "2-digit", minute: "2-digit" })
     : "";
+  const isSk = country === "SK" && !!shmuFile;
 
   return (
     <>
@@ -339,11 +526,16 @@ export default function PrecipMap({ country = "SK" }: { country?: CountryCode } 
                   : t("map.precip.currentlyNone")
               }${frameLabel ? ` · ${frameLabel}` : ""}`}
         </span>
-        {config.persistence && (
-          <span className="rounded-lg border border-border/70 bg-card/60 px-3 py-1.5 text-muted-foreground">
-            {t("map.precip.persistenceOn")}
+        {cells.length && drift ? (
+          <span className="inline-flex items-center gap-1.5 rounded-lg border border-border/70 bg-card/60 px-3 py-1.5 text-muted-foreground">
+            {drift.speedKmh < 5
+              ? t("map.precip.stationary")
+              : t("map.precip.drift", {
+                  dir: compassLabel(drift.bearing),
+                  speed: Math.max(5, Math.round(drift.speedKmh / 5) * 5),
+                })}
           </span>
-        )}
+        ) : null}
       </div>
       <div className={`relative w-full overflow-hidden rounded-xl border border-border bg-map-surface ${mapAspectClass(area)}`}>
         <MapContainer
@@ -365,7 +557,7 @@ export default function PrecipMap({ country = "SK" }: { country?: CountryCode } 
             <>
               <FitArea geo={geo} area={area} />
               <GeoJSON
-                key={`precip-${grid?.time ?? 0}`}
+                key={`precip-${grid?.time ?? 0}-${okresKey}`}
                 data={geo}
                 style={styleFn}
                 onEachFeature={onEach}
@@ -373,7 +565,28 @@ export default function PrecipMap({ country = "SK" }: { country?: CountryCode } 
             </>
           ) : null}
 
-          <PrecipRaster grid={grid} analysis={analysis} />
+          {shmuFile ? (
+            // skutočný radarový obraz SHMÚ (rovnaké farby ako stupnica pod mapou)
+            <Pane name="precip-radar" style={{ zIndex: 450 }}>
+              <ImageOverlay
+                key={shmuFile}
+                url={`/api/public/radar/shmu/image?f=${encodeURIComponent(shmuFile)}`}
+                bounds={[
+                  [SHMU_BOUNDS.south, SHMU_BOUNDS.west],
+                  [SHMU_BOUNDS.north, SHMU_BOUNDS.east],
+                ]}
+                opacity={0.85}
+              />
+            </Pane>
+          ) : (
+            <PrecipRaster grid={grid} analysis={analysis} />
+          )}
+          {geo && shmuFile ? (
+            // hranice okresov nad radarom, okresy so zrážkami zvýraznené
+            <Pane name="precip-outline" style={{ zIndex: 460, pointerEvents: "none" }}>
+              <GeoJSON key={`outline-${okresKey}`} data={geo} interactive={false} style={outlineStyle} />
+            </Pane>
+          ) : null}
           <MapFullscreen />
         </MapContainer>
       </div>
@@ -386,24 +599,42 @@ export default function PrecipMap({ country = "SK" }: { country?: CountryCode } 
       />
 
       {/* legenda */}
-      <div className="mt-3 flex flex-wrap items-center gap-2 text-xs">
-        {([1, 2] as const).map((lvl) => (
-          <span
-            key={lvl}
-            className="flex items-center gap-1.5 rounded-full border border-border px-2 py-0.5 text-muted-foreground"
-          >
+      <div className="mt-3 flex flex-wrap items-center gap-1.5 text-[11px] sm:text-xs">
+        {isSk ? (
+          <>
+            {RADAR_BANDS.map((b) => (
+              <span
+                key={b.min}
+                className="flex items-center gap-1.5 rounded-full border border-border px-2 py-0.5 text-muted-foreground"
+              >
+                <span className="inline-block h-2.5 w-2.5 rounded-sm" style={{ backgroundColor: b.color }} />
+                {t(b.labelKey as "map.scale.lightRain")}
+              </span>
+            ))}
+            <span className="flex items-center gap-1.5 rounded-full border border-border px-2 py-0.5 text-muted-foreground">
+              <span className="inline-block h-2.5 w-3.5 rounded-sm border-2 border-sky-100" />
+              {t("map.precip.outlineLegend")}
+            </span>
+          </>
+        ) : (
+          ([1, 2] as const).map((lvl) => (
             <span
-              className="inline-block h-2.5 w-2.5 rounded-full"
-              style={{
-                backgroundColor: PRECIP_LEVELS[lvl].color,
-                border: lvl === 1 ? "1px dashed currentColor" : undefined,
-                opacity: lvl === 1 ? 0.7 : 1,
-              }}
-            />
-            {PRECIP_LEVELS[lvl].label}
-            {lvl === 1 && ` (${t("map.precip.exactEcho")})`}
-          </span>
-        ))}
+              key={lvl}
+              className="flex items-center gap-1.5 rounded-full border border-border px-2 py-0.5 text-muted-foreground"
+            >
+              <span
+                className="inline-block h-2.5 w-2.5 rounded-full"
+                style={{
+                  backgroundColor: PRECIP_LEVELS[lvl].color,
+                  border: lvl === 1 ? "1px dashed currentColor" : undefined,
+                  opacity: lvl === 1 ? 0.7 : 1,
+                }}
+              />
+              {PRECIP_LEVELS[lvl].label}
+              {lvl === 1 && ` (${t("map.precip.exactEcho")})`}
+            </span>
+          ))
+        )}
         <button
           type="button"
           onClick={load}
@@ -413,53 +644,55 @@ export default function PrecipMap({ country = "SK" }: { country?: CountryCode } 
         </button>
       </div>
 
-      {cells.length ? (
-        <div className="mt-3 rounded-lg border border-sky-400/40 bg-sky-400/5 px-3 py-2 text-xs">
-          <div className="mb-1.5 font-medium text-foreground/90">{t("map.precip.areas")}</div>
-          <ul className="space-y-1">
-            {cells.slice(0, 8).map((cell) => (
-              <li key={cell.id} className="text-muted-foreground">
-                <span className="font-medium text-sky-200">{cell.label}</span> ·{" "}
-                {PRECIP_LEVELS[cell.maxLevel].label} ·{" "}
-                {cell.bearing != null ? (
-                  <>
-                    {t("map.precip.movingTo")} <span className="text-foreground">{compassLabel(cell.bearing)}</span>
-                  </>
-                ) : (
-                  t("map.precip.directionUnknown")
-                )}
-              </li>
-            ))}
-          </ul>
-        </div>
-      ) : null}
-
-      <div className="mt-3 flex justify-center">
-        <PrecipImageExport
-          cells={cells}
-          okresy={analysis?.okresy ?? []}
-          frameTime={grid?.time ?? Date.now()}
-          country={country}
-        />
-      </div>
-
       <div className="mt-3 rounded-lg border border-border/70 bg-background/60 px-3 py-2 text-xs">
-        {analysis?.okresy.length ? (
+        {rows.length ? (
           <>
             <div className="mb-1.5 font-medium text-foreground/90">{t("map.precip.byDistrict")}</div>
-            <div className="flex flex-wrap gap-1.5">
-              {analysis.okresy.map((o) => (
-                <span
-                  key={o.name}
-                  className="rounded-full border px-2 py-0.5"
-                  style={{
-                    borderColor: `${PRECIP_LEVELS[o.maxLevel].color}80`,
-                    color: PRECIP_LEVELS[o.maxLevel].color,
-                  }}
-                >
-                  {o.name}
-                </span>
-              ))}
+            <div className="overflow-x-auto">
+              <table className="w-full min-w-[420px] text-left">
+                <thead className="text-[11px] uppercase tracking-wide text-muted-foreground">
+                  <tr>
+                    <th className="py-1 pr-3 font-medium">{t("map.precip.col.district")}</th>
+                    <th className="py-1 pr-3 font-medium">{t("map.precip.col.intensity")}</th>
+                    {isSk && isLive ? (
+                      <th className="py-1 pr-3 font-medium">{t("map.precip.col.since")}</th>
+                    ) : null}
+                    {isSk ? (
+                      <th className="py-1 font-medium">{t("map.precip.col.station")}</th>
+                    ) : null}
+                  </tr>
+                </thead>
+                <tbody className="divide-y divide-border/50">
+                  {rows.map((o) => {
+                    const st = okresStation.get(o.name);
+                    return (
+                      <tr key={o.name}>
+                        <td className="py-1.5 pr-3 font-medium text-foreground">{o.name}</td>
+                        <td className="py-1.5 pr-3">
+                          <span className="inline-flex items-center gap-1.5 text-muted-foreground">
+                            <span className="inline-block h-2.5 w-2.5 shrink-0 rounded-sm" style={{ backgroundColor: o.color }} />
+                            {o.label}
+                          </span>
+                        </td>
+                        {isSk && isLive ? (
+                          <td className="py-1.5 pr-3 tabular-nums text-muted-foreground">{sinceText(o.name)}</td>
+                        ) : null}
+                        {isSk ? (
+                          <td className="py-1.5 tabular-nums text-muted-foreground">
+                            {st ? (
+                              <>
+                                <span className="font-semibold text-foreground">{fmtMm(st.mm)} mm</span> · {st.name}
+                              </>
+                            ) : (
+                              "–"
+                            )}
+                          </td>
+                        ) : null}
+                      </tr>
+                    );
+                  })}
+                </tbody>
+              </table>
             </div>
           </>
         ) : (
@@ -471,6 +704,15 @@ export default function PrecipMap({ country = "SK" }: { country?: CountryCode } 
                 : t("map.precip.currentlyDry", { over: translate(lang, `map.precip.over.${country}`) })}
           </span>
         )}
+      </div>
+
+      <div className="mt-3 flex justify-center">
+        <PrecipImageExport
+          cells={cells}
+          okresy={analysis?.okresy ?? []}
+          frameTime={grid?.time ?? Date.now()}
+          country={country}
+        />
       </div>
     </>
   );

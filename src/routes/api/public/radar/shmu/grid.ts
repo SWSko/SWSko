@@ -33,6 +33,8 @@ export const Route = createFileRoute("/api/public/radar/shmu/grid")({
             );
             let bin = "";
             for (let i = 0; i < grid.levels.length; i++) bin += String.fromCharCode(grid.levels[i]);
+            let dbzBin = "";
+            for (let i = 0; i < grid.dbz.length; i++) dbzBin += String.fromCharCode(grid.dbz[i]);
             return {
               file,
               time: grid.time,
@@ -41,6 +43,7 @@ export const Route = createFileRoute("/api/public/radar/shmu/grid")({
               lats,
               lons,
               levels: btoa(bin),
+              dbz: btoa(dbzBin),
             };
           });
           if (!payload) return Response.json({ error: "bez dát" }, { status: 502 });

@@ -27,6 +27,7 @@ export default function HeatLayer({
   radiusKm = 18,
   maxKm,
   power = 1.2,
+  minValue,
 }: {
   points: HeatPoint[];
   clip: FeatureCollection;
@@ -38,6 +39,8 @@ export default function HeatLayer({
   maxKm?: number;
   /** Exponent interpolácie (vyšší = lokálnejšie hodnoty, menej rozmazania). */
   power?: number;
+  /** Pod touto hodnotou sa pixel nefarbí (napr. 0,1 mm = sucho). */
+  minValue?: number;
 }) {
   const map = useMap();
 
@@ -85,8 +88,10 @@ export default function HeatLayer({
           const dist = Math.sqrt(near);
           const fade = dist <= maxPx * 0.6 ? 1 : Math.max(0, 1 - (dist - maxPx * 0.6) / (maxPx * 0.4));
           if (fade <= 0) continue;
+          const val = n / d;
+          if (minValue != null && val < minValue) continue;
           const a = Math.round(255 * fade);
-          const [r, g, b] = colorAt(stops, n / d);
+          const [r, g, b] = colorAt(stops, val);
           for (let yy = 0; yy < step && y + yy < H; yy++)
             for (let xx = 0; xx < step && x + xx < W; xx++) {
               const i = ((y + yy) * W + x + xx) * 4;
@@ -149,7 +154,7 @@ export default function HeatLayer({
     return () => {
       overlay.remove();
     };
-  }, [map, points, clip, stops, mode, opacity, radiusKm, maxKm, power]);
+  }, [map, points, clip, stops, mode, opacity, radiusKm, maxKm, power, minValue]);
 
   return null;
 }

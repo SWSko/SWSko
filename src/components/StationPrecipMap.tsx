@@ -87,6 +87,10 @@ export default function StationPrecipMap() {
     () => stations.filter((s) => s.lat != null && s.lon != null).map((s) => ({ lat: s.lat as number, lon: s.lon as number, v: s.mm })),
     [stations],
   );
+  const top = useMemo(
+    () => stations.filter((s) => s.mm >= 0.1).sort((a, b) => b.mm - a.mm).slice(0, 10),
+    [stations],
+  );
   const [label, setLabel] = useState<string | null>(null);
   const [loading, setLoading] = useState(true);
   const [failed, setFailed] = useState(false);
@@ -231,7 +235,7 @@ export default function StationPrecipMap() {
             <>
               <PrecipMapBounds data={geo} />
               <GeoJSON key={heat ? "heat" : "plain"} data={geo} style={() => ({ ...DISTRICT_BASE_STYLE, ...(heat ? { fillOpacity: 0 } : {}) })} />
-              {heat && geo ? <HeatLayer points={heatPoints} clip={geo} stops={HEAT_SCALES.precip} /> : null}
+              {heat && geo ? <HeatLayer points={heatPoints} clip={geo} stops={HEAT_SCALES.precip} minValue={0.1} /> : null}
             </>
           ) : null}
           <ZoomListener onZoom={setZoom} />
@@ -268,14 +272,28 @@ export default function StationPrecipMap() {
 
       {/* legenda */}
       <div className="mt-3 flex flex-wrap items-center gap-2 text-xs">
-        {[
+        {heat ? (
+          <span className="flex min-w-[220px] flex-1 items-center gap-2 text-muted-foreground sm:max-w-md">
+            <span className="shrink-0">0,1</span>
+            <span
+              className="h-2.5 flex-1 rounded-full"
+              style={{
+                background: `linear-gradient(to right, ${HEAT_SCALES.precip
+                  .map(([v, c]) => `${c} ${v}%`)
+                  .join(", ")})`,
+              }}
+            />
+            <span className="shrink-0">100+ mm</span>
+          </span>
+        ) : null}
+        {(heat ? [] : [
           { label: t("map.stprecip.legend.dry"), color: mmColor(0) },
           { label: "≤ 1 mm", color: mmColor(0.5) },
           { label: "1–5 mm", color: mmColor(3) },
           { label: "5–15 mm", color: mmColor(10) },
           { label: "15–30 mm", color: mmColor(20) },
           { label: "> 30 mm", color: mmColor(40) },
-        ].map((item) => (
+        ]).map((item) => (
           <span
             key={item.label}
             className="flex items-center gap-1.5 rounded-full border border-border px-2 py-0.5 text-muted-foreground"
@@ -297,6 +315,23 @@ export default function StationPrecipMap() {
           <RefreshCw className={`h-3 w-3 ${loading ? "animate-spin" : ""}`} /> {t("common.refresh")}
         </Button>
       </div>
+
+      {top.length ? (
+        <div className="mt-3 rounded-lg border border-border/70 bg-background/60 px-3 py-2 text-xs">
+          <div className="mb-1.5 font-medium text-foreground/90">{t("map.stprecip.top")}</div>
+          <ol className="grid gap-x-6 gap-y-1 sm:grid-cols-2">
+            {top.map((s, i) => (
+              <li key={s.id} className="flex items-baseline gap-2">
+                <span className="w-4 shrink-0 text-right tabular-nums text-muted-foreground">{i + 1}.</span>
+                <span className="truncate text-foreground">{s.name}</span>
+                <span className="ml-auto shrink-0 font-semibold tabular-nums" style={{ color: mmColor(s.mm) }}>
+                  {fmtMm(s.mm)} mm
+                </span>
+              </li>
+            ))}
+          </ol>
+        </div>
+      ) : null}
 
       <div className="mt-3 flex justify-center">
         <StationPrecipImageExport stations={stations} hours={hours} />
