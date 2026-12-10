@@ -3,12 +3,12 @@ import { PALETTE } from "@/lib/report-image";
 /** Zjednodušená stupnica odrazivosti do zdieľaných grafík. */
 export const DBZ_BANDS: { color: string; dbz: string; label: string }[] = [
   { color: "#4aa8e0", dbz: "15", label: "slabý dážď" },
-  { color: "#2f7fd1", dbz: "25", label: "dážď" },
-  { color: "#3fbf5f", dbz: "35", label: "výdatný dážď" },
-  { color: "#f2d13c", dbz: "45", label: "prehánka" },
-  { color: "#f08a2c", dbz: "50", label: "búrka" },
-  { color: "#e0392b", dbz: "55", label: "silná búrka" },
-  { color: "#b028c8", dbz: "60+", label: "krúpy" },
+  { color: "#2f7fd1", dbz: "25", label: "mierny dážď" },
+  { color: "#3fbf5f", dbz: "35", label: "silný dážď" },
+  { color: "#f2d13c", dbz: "45", label: "lejak" },
+  { color: "#f08a2c", dbz: "50", label: "prietrž mračien" },
+  { color: "#e0392b", dbz: "55", label: "prietrž, riziko krúp" },
+  { color: "#b028c8", dbz: "60+", label: "extrémne jadro" },
 ];
 
 /**
@@ -62,7 +62,7 @@ export function drawDbzScale(
   ctx.textAlign = "left";
   ctx.fillText("slabý dážď", x, barY + barH + tickSize + labelSize + 12);
   ctx.textAlign = "right";
-  ctx.fillText("krúpy, extrém", x + w, barY + barH + tickSize + labelSize + 12);
+  ctx.fillText("prietrž mračien, krúpy", x + w, barY + barH + tickSize + labelSize + 12);
 
 
   let bottom = barY + barH + tickSize + labelSize + 12;

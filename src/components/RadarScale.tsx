@@ -10,7 +10,7 @@ type Band = {
 };
 
 const BANDS: Band[] = [
-  { color: "#9ad3f0", dbz: "5–15", labelKey: "map.scale.veryLight", rate: "< 0,5 mm/h" },
+  { color: "#9ad3f0", dbz: "12–15", labelKey: "map.scale.veryLight", rate: "< 0,5 mm/h" },
   { color: "#4aa8e0", dbz: "15–25", labelKey: "map.scale.lightRain", rate: "0,5–2 mm/h" },
   { color: "#2f7fd1", dbz: "25–35", labelKey: "map.scale.moderateRain", rate: "2–7 mm/h" },
   { color: "#3fbf5f", dbz: "35–45", labelKey: "map.scale.heavyRain", rate: "7–20 mm/h" },

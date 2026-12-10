@@ -190,32 +190,6 @@ const RADAR_SOURCE: Record<NeighborCountry, { href: string; label: string }> = {
 };
 
 /** Legenda intenzity zrážok pre krajiny, ktoré nepoužívajú stupnicu dBZ slovenského radaru. */
-function PrecipIntensityLegend({ cc }: { cc: "at" | "hu" | "pl" }) {
-  const t = useT();
-  const rows: [string, string][] = [
-    ["#2a94d6", t(`map.page.${cc}.radar.scale.light`)],
-    ["#48c45a", t(`map.page.${cc}.radar.scale.moderate`)],
-    ["#f2e23e", t(`map.page.${cc}.radar.scale.heavy`)],
-    ["#f4b028", t(`map.page.${cc}.radar.scale.intense`)],
-    ["#f26a20", t(`map.page.${cc}.radar.scale.shower`)],
-    ["#d61e3c", t(`map.page.${cc}.radar.scale.storm`)],
-    ["#a820c8", t(`map.page.${cc}.radar.scale.extreme`)],
-  ];
-  return (
-    <div className="mt-4 rounded-xl border border-border bg-card/50 p-4">
-      <p className="text-sm font-semibold">{t(`map.page.${cc}.radar.intensity`)}</p>
-      <ul className="mt-2 grid gap-1.5 text-xs text-muted-foreground sm:grid-cols-2">
-        {rows.map(([color, label]) => (
-          <li key={label} className="flex items-center gap-2">
-            <span className="h-3 w-3 shrink-0 rounded-sm" style={{ backgroundColor: color }} />
-            {label}
-          </li>
-        ))}
-      </ul>
-    </div>
-  );
-}
-
 export function CountryRadarPage({ country }: PageProps) {
   const t = useT();
   const cc = COUNTRY_SLUG[country];
@@ -247,7 +221,7 @@ export function CountryRadarPage({ country }: PageProps) {
         </Suspense>
       </ClientOnly>
 
-      {cc === "cz" ? <RadarScale className="mt-4" /> : <PrecipIntensityLegend cc={cc} />}
+      <RadarScale className="mt-4" />
 
       <p className="mt-4 text-xs text-muted-foreground">{t(`map.page.${cc}.radar.note`)}</p>
     </MapPageShell>

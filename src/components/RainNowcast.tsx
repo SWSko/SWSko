@@ -10,10 +10,12 @@ function intensityLabel(
   mmH: number,
   t: (k: TranslationKey, vars?: Record<string, string | number>) => string,
 ): string {
+  if (mmH >= 35) return t("map.nowcast.intensity.cloudburst");
   if (mmH >= 20) return t("map.nowcast.intensity.torrential");
   if (mmH >= 7) return t("map.nowcast.intensity.heavy");
   if (mmH >= 2) return t("map.nowcast.intensity.moderate");
-  return t("map.nowcast.intensity.light");
+  if (mmH >= 0.5) return t("map.nowcast.intensity.light");
+  return t("map.nowcast.intensity.veryLight");
 }
 
 /** Krátkodobé upozornenie na zrážky pre okres (horizont 2 hodiny, krok 15 min). */

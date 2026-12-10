@@ -136,31 +136,23 @@ export async function fetchShmuGrid(file: string): Promise<ShmuGrid> {
 }
 
 /** Farebná škála odrazivosti (dBZ) – zladená s mapou zrážok. */
-const DBZ_STOPS: { dbz: number; rgb: [number, number, number] }[] = [
-  { dbz: 15, rgb: [56, 132, 255] },
-  { dbz: 25, rgb: [56, 189, 248] },
-  { dbz: 35, rgb: [34, 197, 94] },
-  { dbz: 42, rgb: [250, 204, 21] },
-  { dbz: 48, rgb: [249, 115, 22] },
-  { dbz: 55, rgb: [244, 63, 94] },
-  { dbz: 62, rgb: [217, 70, 239] },
+/** Pásma farieb = legenda pod mapou (components/RadarScale.tsx); od `dbz` vyššie platí `rgb`. */
+const DBZ_BANDS: { dbz: number; rgb: [number, number, number] }[] = [
+  { dbz: -Infinity, rgb: [0x9a, 0xd3, 0xf0] }, // < 15 veľmi slabé zrážky
+  { dbz: 15, rgb: [0x4a, 0xa8, 0xe0] }, // slabý dážď
+  { dbz: 25, rgb: [0x2f, 0x7f, 0xd1] }, // mierny dážď
+  { dbz: 35, rgb: [0x3f, 0xbf, 0x5f] }, // silný až veľmi silný dážď
+  { dbz: 45, rgb: [0xf2, 0xd1, 0x3c] }, // lejak
+  { dbz: 50, rgb: [0xf0, 0x8a, 0x2c] }, // prietrž mračien
+  { dbz: 55, rgb: [0xe0, 0x39, 0x2b] }, // prietrž mračien s rizikom krúp
+  { dbz: 60, rgb: [0xb0, 0x28, 0xc8] }, // extrémne jadro
 ];
 
 export function dbzColor(dbz: number): [number, number, number] {
-  if (dbz <= DBZ_STOPS[0].dbz) return DBZ_STOPS[0].rgb;
-  for (let i = 1; i < DBZ_STOPS.length; i++) {
-    const a = DBZ_STOPS[i - 1];
-    const b = DBZ_STOPS[i];
-    if (dbz <= b.dbz) {
-      const t = (dbz - a.dbz) / (b.dbz - a.dbz);
-      return [
-        Math.round(a.rgb[0] + (b.rgb[0] - a.rgb[0]) * t),
-        Math.round(a.rgb[1] + (b.rgb[1] - a.rgb[1]) * t),
-        Math.round(a.rgb[2] + (b.rgb[2] - a.rgb[2]) * t),
-      ];
-    }
+  for (let i = DBZ_BANDS.length - 1; i > 0; i--) {
+    if (dbz >= DBZ_BANDS[i].dbz) return DBZ_BANDS[i].rgb;
   }
-  return DBZ_STOPS[DBZ_STOPS.length - 1].rgb;
+  return DBZ_BANDS[0].rgb;
 }
 
 /** Minimálna odrazivosť, ktorú ešte kreslíme (slabšie echo je väčšinou šum/clutter). */
