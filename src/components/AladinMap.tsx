@@ -1,5 +1,7 @@
 import { useEffect, useMemo, useRef, useState } from "react";
-import { ImageOverlay, MapContainer, TileLayer, useMap } from "react-leaflet";
+import { GeoJSON, ImageOverlay, MapContainer, Pane, TileLayer, useMap } from "react-leaflet";
+import type { FeatureCollection } from "geojson";
+import { outlineOf } from "@/lib/geo-outline";
 import "leaflet/dist/leaflet.css";
 import { Loader2, Pause, Play } from "lucide-react";
 import { Button } from "@/components/ui/button";
@@ -68,7 +70,24 @@ function LockToData({ bounds }: { bounds: AladinManifest["bounds"] }) {
   return null;
 }
 
+/** Presná hranica Slovenska (obrys z okresov – rovnaký ako na družici). */
+function useSkOutline() {
+  const [g, setG] = useState<FeatureCollection | null>(null);
+  useEffect(() => {
+    let cancel = false;
+    fetch("/data/sk-districts.geojson")
+      .then((r) => r.json())
+      .then((d: FeatureCollection) => !cancel && setG(outlineOf(d)))
+      .catch(() => {});
+    return () => {
+      cancel = true;
+    };
+  }, []);
+  return g;
+}
+
 export default function AladinMap() {
+  const skOutline = useSkOutline();
   const base = useMemo(() => aladinBase(), []);
   const [manifest, setManifest] = useState<AladinManifest | null>(null);
   const [failed, setFailed] = useState(false);
@@ -169,6 +188,23 @@ export default function AladinMap() {
             maxNativeZoom={16}
             zIndex={650}
           />
+          <Pane name="sk-border" style={{ zIndex: 620, pointerEvents: "none" }}>
+            {skOutline ? (
+              <>
+                {/* tmavý lem – hranica je vidieť aj nad svetlými vrstvami (sneh, oblačnosť) */}
+                <GeoJSON
+                  data={skOutline}
+                  interactive={false}
+                  style={() => ({ color: "#0b1020", weight: 4, opacity: 0.55, fill: false })}
+                />
+                <GeoJSON
+                  data={skOutline}
+                  interactive={false}
+                  style={() => ({ color: "#ffffff", weight: 2, opacity: 0.95, fill: false })}
+                />
+              </>
+            ) : null}
+          </Pane>
           {manifest ? <LockToData bounds={manifest.bounds} /> : null}
           <MapFullscreen />
         </MapContainer>

@@ -120,11 +120,13 @@ export async function renderSatelliteImage(input: {
     .then((r) => (r.ok ? (r.json() as Promise<FeatureCollection>) : null))
     .catch(() => null);
   if (borders) {
+    const { bordersWithout } = await import("@/lib/geo-outline");
+    const shown = bordersWithout(borders, input.districts);
     ctx.strokeStyle = "rgba(255,255,255,0.55)";
     ctx.lineWidth = 1.4;
-    for (const f of borders.features) {
+    for (const f of shown.features) {
       const g = f.geometry;
-      const lines = g.type === "MultiLineString" ? g.coordinates : g.type === "LineString" ? [g.coordinates] : [];
+      const lines = g.coordinates;
       for (const line of lines) {
         ctx.beginPath();
         line.forEach(([lon, lat], i) => {

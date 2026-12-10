@@ -260,7 +260,7 @@ export default function SatelliteMap({ country = "SK" }: { country?: CountryCode
               />
             )}
           </Pane>
-          <SatelliteBasemap />
+          <SatelliteBasemap hide={geo} />
           <MapFullscreen />
         </MapContainer>
       </div>

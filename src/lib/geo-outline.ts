@@ -124,3 +124,85 @@ export function outlineOf(fc: FeatureCollection): FeatureCollection<MultiLineStr
     ],
   };
 }
+
+/** Body čiar zhustené na krok ~`step` stupňov (aby sa dlhé úseky dali posúdiť po kúskoch). */
+function densify(line: Position[], step: number): Position[] {
+  const out: Position[] = [];
+  for (let i = 0; i < line.length; i++) {
+    const b = line[i]!;
+    if (i) {
+      const a = line[i - 1]!;
+      const n = Math.ceil(Math.hypot(b[0]! - a[0]!, b[1]! - a[1]!) / step);
+      for (let k = 1; k < n; k++)
+        out.push([a[0]! + ((b[0]! - a[0]!) * k) / n, a[1]! + ((b[1]! - a[1]!) * k) / n]);
+    }
+    out.push(b);
+  }
+  return out;
+}
+
+/**
+ * Hrubé hranice štátov bez úsekov, ktoré už kreslí presný obrys krajiny `outline`.
+ * Inak by vedľa seba bežali dve trochu odlišné čiary (rôzna presnosť dát).
+ */
+export function bordersWithout(
+  borders: FeatureCollection,
+  outline: FeatureCollection | null | undefined,
+  tol = 0.1,
+): FeatureCollection<MultiLineString> {
+  const cells = new Map<string, Position[]>();
+  const cell = (x: number, y: number) => `${Math.floor(x / tol)},${Math.floor(y / tol)}`;
+  for (const f of outline?.features ?? []) {
+    const g = f.geometry;
+    const lines =
+      g?.type === "MultiLineString"
+        ? g.coordinates
+        : g?.type === "LineString"
+          ? [g.coordinates]
+          : [];
+    for (const l of lines)
+      for (const p of densify(l, tol / 2)) {
+        const k = cell(p[0]!, p[1]!);
+        (cells.get(k) ?? cells.set(k, []).get(k)!).push(p);
+      }
+  }
+  const near = (p: Position) => {
+    const cx = Math.floor(p[0]! / tol);
+    const cy = Math.floor(p[1]! / tol);
+    for (let dx = -1; dx <= 1; dx++)
+      for (let dy = -1; dy <= 1; dy++)
+        for (const q of cells.get(`${cx + dx},${cy + dy}`) ?? [])
+          if (Math.hypot(q[0]! - p[0]!, q[1]! - p[1]!) < tol) return true;
+    return false;
+  };
+  const kept: Position[][] = [];
+  for (const f of borders.features) {
+    const g = f.geometry;
+    const lines =
+      g?.type === "MultiLineString"
+        ? g.coordinates
+        : g?.type === "LineString"
+          ? [g.coordinates]
+          : [];
+    for (const l of lines) {
+      if (!cells.size) {
+        kept.push(l);
+        continue;
+      }
+      let cur: Position[] = [];
+      for (const p of densify(l, tol / 2)) {
+        if (near(p)) {
+          if (cur.length > 1) kept.push(cur);
+          cur = [];
+        } else cur.push(p);
+      }
+      if (cur.length > 1) kept.push(cur);
+    }
+  }
+  return {
+    type: "FeatureCollection",
+    features: [
+      { type: "Feature", properties: {}, geometry: { type: "MultiLineString", coordinates: kept } },
+    ],
+  };
+}
