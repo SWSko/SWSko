@@ -16,7 +16,7 @@ export const Route = createFileRoute("/_authenticated/admin/model-aladin")({
       {
         name: "description",
         content:
-          "Všetky vrstvy ALADIN ako na webe a navyše T850, geopotenciál 850 hPa, nulová izoterma a strih vetra.",
+          "Všetky vrstvy ALADIN ako na webe a navyše T850, geopotenciál 850 hPa, nulová izoterma, strih vetra a indexy labilit.",
       },
     ],
   }),
@@ -44,8 +44,8 @@ function AdminAladinPage() {
             Model ALADIN 2,3 km (rozšírený)
           </h1>
           <p className="text-sm text-muted-foreground">
-            Vrstvy ako na verejnom webe a navyše T850, geopotenciál 850 hPa, nulová izoterma a strih
-            vetra
+            Vrstvy ako na verejnom webe a navyše T850, geopotenciál 850 hPa, nulová izoterma, strih
+            vetra, Lifted index, Showalterov index a WMAXSHEAR
           </p>
         </div>
       </header>
@@ -59,7 +59,12 @@ function AdminAladinPage() {
         h (môžu byť z iného behu – čas behu sa ukazuje pod časovou osou). Nulová izoterma = najvyšší
         prechod teploty cez 0 °C nad terénom; „pri zemi“ znamená mráz v celom stĺpci. Strih vetra =
         rozdiel vektorov vetra medzi 10 m nad zemou a 1, 3 alebo 6 km nad terénom (m/s; 10 m/s ≈ 20
-        kt).
+        kt). Lifted index = rozdiel teploty okolia a vzduchu z najnižších 50 hPa zdvihnutého do 500
+        hPa; Showalterov index to isté pre vzduch z 850 hPa (nad horami vyššími než hladina 850 hPa
+        sa nezobrazuje). Záporné hodnoty = labilné ovzdušie, pod −4 silná labilita. WMAXSHEAR =
+        √(2·CAPE) × strih 0–6 km; nad ~500 m²/s² prostredie pre silné búrky, nad ~1000 pre
+        nebezpečné. CAPE z ALADINu počíta s vzduchom pri zemi, preto môže vyjsť vyšší ako pri
+        priemere vrstvy.
       </p>
     </div>
   );

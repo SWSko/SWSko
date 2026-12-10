@@ -42,6 +42,9 @@ export const ALADIN_UPPER_LAYERS: Array<{ id: string; short: string }> = [
   { id: "strih01", short: "Strih 0–1 km" },
   { id: "strih03", short: "Strih 0–3 km" },
   { id: "strih06", short: "Strih 0–6 km" },
+  { id: "li", short: "Lifted index" },
+  { id: "si", short: "Showalter" },
+  { id: "wmaxshear", short: "WMAXSHEAR" },
 ];
 
 /** Verejný priečinok v Supabase Storage (bucket „aladin“). */

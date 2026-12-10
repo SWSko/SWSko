@@ -6,6 +6,9 @@ Z hladín 1000–350 hPa vypočíta po 3 h:
   t850      teplota 850 hPa (°C)
   izoterma0 výška nulovej izotermy (m n. m.; najvyšší prechod cez 0 °C)
   strih01/03/06  strih vetra 0–1, 0–3 a 0–6 km nad terénom (m/s, vietor 10 m → vietor vo výške)
+  li        Lifted index (°C): vzduch z najnižších 50 hPa (priemer) zdvihnutý do 500 hPa
+  si        Showalterov index (°C): vzduch z 850 hPa zdvihnutý do 500 hPa
+  wmaxshear WMAXSHEAR = √(2·CAPE) × strih 0–6 km (m²/s²)
 
 Ukladá PNG do `aladin-upper/runs/<beh>/…` a manifest `aladin-upper/latest.json` (verejný
 /model-aladin ich nevidí). Spúšťa .github/workflows/aladin-upper.yml.
@@ -39,6 +42,8 @@ MANIFEST = f"{PREFIX}/latest.json"
 WIND_LEVELS = (1000, 950, 925, 850, 800, 700, 600, 500, 450, 400, 350, 300)
 TEMP_LEVELS = (1000, 950, 925, 850, 800, 700, 600, 500, 450, 400)
 SHEAR_KM = {"strih01": 1000.0, "strih03": 3000.0, "strih06": 6000.0}
+HUMI_LEVELS = (1000, 950, 925, 850)  # vlhkosť pre LI (najnižších 50 hPa) a SI (850 hPa)
+CAPE = "SURFCAPE_POS_F00"
 
 
 def lvl(p: int, name: str) -> str:
@@ -50,7 +55,9 @@ FIELDS = sorted(
     | {lvl(p, "WIND_U_COM") for p in WIND_LEVELS}
     | {lvl(p, "WIND_V_COM") for p in WIND_LEVELS}
     | {lvl(p, "TEMPERATUR") for p in TEMP_LEVELS}
+    | {lvl(p, "HUMI_RELAT") for p in HUMI_LEVELS}
     | {"CLSTEMPERATURE", "CLSWIND_SPEED", "CLSWIND_DIREC", "SURFGEOPOTENTIEL"}
+    | {"CLSDEW_P_TEMPER", "MSLPRESSURE", CAPE}
 )
 
 T850 = [
@@ -61,6 +68,11 @@ T850 = [
 SHEAR = [
     (5, "#d0ebff"), (10, "#74c0fc"), (15, "#63e6be"), (20, "#c0eb75"), (25, "#ffe066"),
     (30, "#ffa94d"), (35, "#ff6b6b"), (40, "#e03131"), (50, "#c2255c"), (60, "#9c36b5"),
+]
+# labilita: záporné = labilné; stabilné hodnoty (≥ 4) sa nefarbia
+INSTAB = [
+    (-99, "#5f3dc4"), (-8, "#9c36b5"), (-6, "#c2255c"), (-4, "#e03131"), (-2, "#ff922b"),
+    (0, "#ffd43b"), (2, "#c0eb75", "2 až 4 (stabilné)"), (4, "#00000000", "≥ 4 (stabilné)"),
 ]
 LAYERS: dict[str, dict] = {
     "t850": {"label": "Teplota 850 hPa", "unit": "°C", "alpha": 200, "legend": T850},
@@ -86,6 +98,16 @@ LAYERS: dict[str, dict] = {
     "strih01": {"label": "Strih vetra 0–1 km", "unit": "m/s", "legend": SHEAR},
     "strih03": {"label": "Strih vetra 0–3 km", "unit": "m/s", "legend": SHEAR},
     "strih06": {"label": "Strih vetra 0–6 km", "unit": "m/s", "legend": SHEAR},
+    "li": {"label": "Lifted index (vrstva 50 hPa pri zemi)", "unit": "°C", "alpha": 200, "legend": INSTAB},
+    "si": {"label": "Showalterov index (850 hPa)", "unit": "°C", "alpha": 200, "legend": INSTAB},
+    "wmaxshear": {
+        "label": "WMAXSHEAR (√(2·CAPE) × strih 0–6 km)",
+        "unit": "m²/s²",
+        "legend": [
+            (200, "#d0ebff"), (300, "#74c0fc"), (400, "#63e6be"), (500, "#ffe066", "500 (silné búrky)"),
+            (750, "#ffa94d"), (1000, "#e03131", "1000 (nebezpečné búrky)"), (1500, "#c2255c"), (2000, "#9c36b5"),
+        ],
+    },
 }
 
 
@@ -184,6 +206,50 @@ def wind_at(h: np.ndarray, zs: list[np.ndarray], us: list[np.ndarray], vs: list[
     return u, v
 
 
+# --- termodynamika (T v K, p v hPa) ---
+RD, CP, LV, EPS = 287.04, 1005.7, 2.501e6, 0.622
+KAPPA = RD / CP
+
+
+def e_sat(t: np.ndarray) -> np.ndarray:
+    tc = t - 273.15
+    return 6.112 * np.exp(17.67 * tc / (tc + 243.5))
+
+
+def dew_from_rh(t: np.ndarray, rh: np.ndarray) -> np.ndarray:
+    e = e_sat(t) * np.clip(rh, 1, 100) / 100
+    x = np.log(e / 6.112)
+    return 243.5 * x / (17.67 - x) + 273.15
+
+
+def mixing(td: np.ndarray, p: np.ndarray) -> np.ndarray:
+    e = e_sat(td)
+    return EPS * e / (p - e)
+
+
+def lift_to_500(p0: np.ndarray, t0: np.ndarray, td0: np.ndarray) -> np.ndarray:
+    """Teplota vzduchu (K) zdvihnutého z (p0, t0, td0) do 500 hPa: suchoadiabaticky po LCL, potom vlhkoadiabaticky."""
+    td0 = np.minimum(td0, t0)
+    t_lcl = 1 / (1 / (td0 - 56) + np.log(t0 / td0) / 800) + 56  # Bolton
+    p_lcl = p0 * (t_lcl / t0) ** (1 / KAPPA)
+    dry = p_lcl <= 500
+    p = np.where(dry, 500.0, p_lcl)
+    t = np.where(dry, t0 * (500 / p0) ** KAPPA, t_lcl)
+    n = 40
+    dp = (500 - p) / n
+
+    def slope(t, p):
+        ws = EPS * e_sat(t) / (p - e_sat(t))
+        return (RD * t + LV * ws) / (p * (CP + LV * LV * ws * EPS / (RD * t * t)))
+
+    for _ in range(n):  # RK2
+        k1 = slope(t, p)
+        k2 = slope(t + k1 * dp, p + dp)
+        t = t + (k1 + k2) / 2 * dp
+        p = p + dp
+    return t
+
+
 def compute_hour(fh: int, data: dict[str, dict[int, np.ndarray]], hs: np.ndarray, rot: np.ndarray | None) -> dict[str, np.ndarray]:
     get = lambda f: data[f][fh].astype(np.float32)  # noqa: E731
     t2 = get("CLSTEMPERATURE") - 273.15
@@ -214,6 +280,34 @@ def compute_hour(fh: int, data: dict[str, dict[int, np.ndarray]], hs: np.ndarray
     for name, km in SHEAR_KM.items():
         u, v = wind_at(hs + km, prof_z, prof_u, prof_v)
         out[name] = np.hypot(u - u10, v - v10)
+
+    # labilita
+    t2k, td2k = t2 + 273.15, get("CLSDEW_P_TEMPER")
+    if float(np.nanmean(td2k)) < 150:
+        td2k = td2k + 273.15
+    ps = get("MSLPRESSURE") / 100 * np.exp(-G * hs / (RD * (t2k + 0.0065 * hs / 2)))
+    t500 = get(lvl(500, "TEMPERATUR"))
+    # LI: priemerná potenciálna teplota a zmiešavací pomer v najnižších 50 hPa
+    th_sum = t2k * (1000 / ps) ** KAPPA
+    w_sum = mixing(td2k, ps)
+    cnt = np.ones_like(ps)
+    for p in HUMI_LEVELS:
+        tk = get(lvl(p, "TEMPERATUR"))
+        inside = (p <= ps) & (p >= ps - 50)
+        th_sum = th_sum + np.where(inside, tk * (1000 / p) ** KAPPA, 0)
+        w_sum = w_sum + np.where(inside, mixing(dew_from_rh(tk, get(lvl(p, "HUMI_RELAT"))), p), 0)
+        cnt = cnt + inside
+    th, w = th_sum / cnt, w_sum / cnt
+    tp = th * (ps / 1000) ** KAPPA
+    e = w * ps / (EPS + w)
+    tdp = 243.5 * np.log(e / 6.112) / (17.67 - np.log(e / 6.112)) + 273.15
+    out["li"] = t500 - lift_to_500(ps, tp, tdp)
+    # SI: vzduch z 850 hPa; kde je terén pri/nad 850 hPa, nemá zmysel
+    t850 = get(lvl(850, "TEMPERATUR"))
+    si = t500 - lift_to_500(np.full_like(ps, 850.0), t850, dew_from_rh(t850, get(lvl(850, "HUMI_RELAT"))))
+    out["si"] = np.where(ps < 875, np.nan, si)
+    if fh in data[CAPE]:
+        out["wmaxshear"] = np.sqrt(2 * np.maximum(get(CAPE), 0)) * out["strih06"]
     return out
 
 
@@ -280,7 +374,7 @@ def main() -> int:
     sampler = Sampler(geo)
     hs = to_gpm(next(iter(data["SURFGEOPOTENTIEL"].values())).astype(np.float32))
     rot = grid_rotation(geo, sampler, hs.shape) if geo.get("uv_grid") else None
-    hours = sorted(set.intersection(*(set(v) for k, v in data.items() if k != "SURFGEOPOTENTIEL")))
+    hours = sorted(set.intersection(*(set(v) for k, v in data.items() if k not in ("SURFGEOPOTENTIEL", CAPE))))
     results: dict[str, dict[int, bytes]] = {}
     for fh in hours:
         for layer, field in compute_hour(fh, data, hs, rot).items():

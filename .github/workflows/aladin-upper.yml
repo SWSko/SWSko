@@ -1,6 +1,6 @@
 name: ALADIN výškové polia (admin)
 
-# T850, geopotenciál 850, nulová izoterma a strih vetra pre /admin/vyskove-mapy.
+# T850, geopotenciál 850, nulová izoterma, strih vetra, LI, SI a WMAXSHEAR pre /admin/model-aladin.
 # Samostatne od verejných máp ALADIN, aby ich väčšie sťahovanie (~3 GB) nezdržiavalo.
 on:
   schedule:
