@@ -5,7 +5,11 @@ import { useT } from "@/i18n";
 
 const SOCIAL = [
   { href: "https://www.facebook.com/severeweatherslovakia", label: "Facebook", Icon: Facebook },
-  { href: "https://www.instagram.com/severe_weather_slovakia/", label: "Instagram", Icon: Instagram },
+  {
+    href: "https://www.instagram.com/severe_weather_slovakia/",
+    label: "Instagram",
+    Icon: Instagram,
+  },
 ];
 
 export default function SiteFooter() {
@@ -16,7 +20,13 @@ export default function SiteFooter() {
       <div className="mx-auto grid w-full max-w-7xl gap-8 px-4 py-10 sm:px-6 sm:grid-cols-3">
         <div>
           <div className="flex items-center gap-2">
-            <img src="/icons/logo-header.webp" width={48} height={48} alt="Severe Weather Slovakia" className="h-8 w-auto" />
+            <img
+              src="/icons/logo-header.webp"
+              width={48}
+              height={48}
+              alt="Severe Weather Slovakia"
+              className="h-8 w-auto"
+            />
             <span className="text-sm font-bold">Severe Weather Slovakia</span>
           </div>
           <p className="mt-3 text-xs text-muted-foreground">{t("footer.tagline")}</p>
@@ -56,6 +66,16 @@ export default function SiteFooter() {
             <li>
               <Link to="/kontakt" className="hover:text-foreground">
                 {t("common.contact")}
+              </Link>
+            </li>
+            <li>
+              <Link to="/media" className="hover:text-foreground">
+                Médiá
+              </Link>
+            </li>
+            <li>
+              <Link to="/partneri" className="hover:text-foreground">
+                Partneri
               </Link>
             </li>
             <li>

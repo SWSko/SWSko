@@ -1,5 +1,5 @@
 import { dirLabel } from "@/lib/wind-dir";
-import { useCallback, useState, type ReactNode } from "react";
+import { useCallback, useEffect, useState, type ReactNode } from "react";
 import { useServerFn } from "@tanstack/react-start";
 import { Crosshair, Loader2, MapPin, RefreshCw, Thermometer, Wind } from "lucide-react";
 import { getHereNow, type HereNow as HereNowData } from "@/lib/here-now.functions";
@@ -25,7 +25,10 @@ function timeLocalized(iso: string, lang: Lang): string {
 
 /** „Tu a teraz“ — situácia okolo používateľa podľa GPS (poloha sa neukladá). */
 /** Karta „Počasie pri tebe“: podľa polohy (tlačidlo) a pre domovský okres (`extra`). */
-export default function HereNow({ extra }: { extra?: ReactNode } = {}) {
+export default function HereNow({
+  extra,
+  autoRun = false,
+}: { extra?: ReactNode; autoRun?: boolean } = {}) {
   const t = useT();
   const fetchHereNow = useServerFn(getHereNow);
   const [state, setState] = useState<State>({ kind: "idle" });
@@ -61,6 +64,12 @@ export default function HereNow({ extra }: { extra?: ReactNode } = {}) {
       { enableHighAccuracy: false, timeout: 12_000, maximumAge: 5 * 60_000 },
     );
   }, [fetchHereNow, t]);
+
+  // stránka „Tu a teraz“ (spodná lišta) – poloha sa zistí hneď po otvorení
+  useEffect(() => {
+    if (autoRun) run();
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [autoRun]);
 
   return (
     <section className="mx-auto w-full max-w-7xl px-4 pt-6 sm:px-6">

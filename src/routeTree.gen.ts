@@ -26,11 +26,13 @@ import { Route as HladanieRouteImport } from './routes/hladanie'
 import { Route as HlaseniaRouteImport } from './routes/hlasenia'
 import { Route as KontaktRouteImport } from './routes/kontakt'
 import { Route as MapaRouteImport } from './routes/mapa'
+import { Route as MediaRouteImport } from './routes/media'
 import { Route as ModelAladinRouteImport } from './routes/model-aladin'
 import { Route as NahlasitChybuRouteImport } from './routes/nahlasit-chybu'
 import { Route as NavodRouteImport } from './routes/navod'
 import { Route as OblohaRouteImport } from './routes/obloha'
 import { Route as OdchylkyRouteImport } from './routes/odchylky'
+import { Route as PartneriRouteImport } from './routes/partneri'
 import { Route as PocasieRouteImport } from './routes/pocasie'
 import { Route as PodmienkyRouteImport } from './routes/podmienky'
 import { Route as PredpovedOkresyRouteImport } from './routes/predpoved-okresy'
@@ -41,6 +43,7 @@ import { Route as ResetPasswordRouteImport } from './routes/reset-password'
 import { Route as RobotsDottxtRouteImport } from './routes/robots[.]txt'
 import { Route as SitemapDotxmlRouteImport } from './routes/sitemap[.]xml'
 import { Route as SnehovaPokryvkaRouteImport } from './routes/snehova-pokryvka'
+import { Route as TuATerazRouteImport } from './routes/tu-a-teraz'
 import { Route as VietorRouteImport } from './routes/vietor'
 import { Route as VyskoveMapyRouteImport } from './routes/vyskove-mapy'
 import { Route as ZrazkyRouteImport } from './routes/zrazky'
@@ -251,6 +254,11 @@ const MapaRoute = MapaRouteImport.update({
   path: '/mapa',
   getParentRoute: () => rootRouteImport,
 } as any)
+const MediaRoute = MediaRouteImport.update({
+  id: '/media',
+  path: '/media',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const ModelAladinRoute = ModelAladinRouteImport.update({
   id: '/model-aladin',
   path: '/model-aladin',
@@ -274,6 +282,11 @@ const OblohaRoute = OblohaRouteImport.update({
 const OdchylkyRoute = OdchylkyRouteImport.update({
   id: '/odchylky',
   path: '/odchylky',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const PartneriRoute = PartneriRouteImport.update({
+  id: '/partneri',
+  path: '/partneri',
   getParentRoute: () => rootRouteImport,
 } as any)
 const PocasieRoute = PocasieRouteImport.update({
@@ -324,6 +337,11 @@ const SitemapDotxmlRoute = SitemapDotxmlRouteImport.update({
 const SnehovaPokryvkaRoute = SnehovaPokryvkaRouteImport.update({
   id: '/snehova-pokryvka',
   path: '/snehova-pokryvka',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const TuATerazRoute = TuATerazRouteImport.update({
+  id: '/tu-a-teraz',
+  path: '/tu-a-teraz',
   getParentRoute: () => rootRouteImport,
 } as any)
 const VietorRoute = VietorRouteImport.update({
@@ -1016,11 +1034,13 @@ export interface FileRoutesByFullPath {
   '/hlasenia': typeof HlaseniaRoute
   '/kontakt': typeof KontaktRoute
   '/mapa': typeof MapaRoute
+  '/media': typeof MediaRoute
   '/model-aladin': typeof ModelAladinRoute
   '/nahlasit-chybu': typeof NahlasitChybuRoute
   '/navod': typeof NavodRoute
   '/obloha': typeof OblohaRoute
   '/odchylky': typeof OdchylkyRoute
+  '/partneri': typeof PartneriRoute
   '/pocasie': typeof PocasieRoute
   '/podmienky': typeof PodmienkyRoute
   '/predpoved-okresy': typeof PredpovedOkresyRoute
@@ -1031,6 +1051,7 @@ export interface FileRoutesByFullPath {
   '/robots.txt': typeof RobotsDottxtRoute
   '/sitemap.xml': typeof SitemapDotxmlRoute
   '/snehova-pokryvka': typeof SnehovaPokryvkaRoute
+  '/tu-a-teraz': typeof TuATerazRoute
   '/vietor': typeof VietorRoute
   '/vyskove-mapy': typeof VyskoveMapyRoute
   '/zrazky': typeof ZrazkyRoute
@@ -1170,11 +1191,13 @@ export interface FileRoutesByTo {
   '/hlasenia': typeof HlaseniaRoute
   '/kontakt': typeof KontaktRoute
   '/mapa': typeof MapaRoute
+  '/media': typeof MediaRoute
   '/model-aladin': typeof ModelAladinRoute
   '/nahlasit-chybu': typeof NahlasitChybuRoute
   '/navod': typeof NavodRoute
   '/obloha': typeof OblohaRoute
   '/odchylky': typeof OdchylkyRoute
+  '/partneri': typeof PartneriRoute
   '/pocasie': typeof PocasieRoute
   '/podmienky': typeof PodmienkyRoute
   '/predpoved-okresy': typeof PredpovedOkresyRoute
@@ -1184,6 +1207,7 @@ export interface FileRoutesByTo {
   '/robots.txt': typeof RobotsDottxtRoute
   '/sitemap.xml': typeof SitemapDotxmlRoute
   '/snehova-pokryvka': typeof SnehovaPokryvkaRoute
+  '/tu-a-teraz': typeof TuATerazRoute
   '/vietor': typeof VietorRoute
   '/vyskove-mapy': typeof VyskoveMapyRoute
   '/zrazky': typeof ZrazkyRoute
@@ -1328,11 +1352,13 @@ export interface FileRoutesById {
   '/hlasenia': typeof HlaseniaRoute
   '/kontakt': typeof KontaktRoute
   '/mapa': typeof MapaRoute
+  '/media': typeof MediaRoute
   '/model-aladin': typeof ModelAladinRoute
   '/nahlasit-chybu': typeof NahlasitChybuRoute
   '/navod': typeof NavodRoute
   '/obloha': typeof OblohaRoute
   '/odchylky': typeof OdchylkyRoute
+  '/partneri': typeof PartneriRoute
   '/pocasie': typeof PocasieRoute
   '/podmienky': typeof PodmienkyRoute
   '/predpoved-okresy': typeof PredpovedOkresyRoute
@@ -1343,6 +1369,7 @@ export interface FileRoutesById {
   '/robots.txt': typeof RobotsDottxtRoute
   '/sitemap.xml': typeof SitemapDotxmlRoute
   '/snehova-pokryvka': typeof SnehovaPokryvkaRoute
+  '/tu-a-teraz': typeof TuATerazRoute
   '/vietor': typeof VietorRoute
   '/vyskove-mapy': typeof VyskoveMapyRoute
   '/zrazky': typeof ZrazkyRoute
@@ -1488,11 +1515,13 @@ export interface FileRouteTypes {
     | '/hlasenia'
     | '/kontakt'
     | '/mapa'
+    | '/media'
     | '/model-aladin'
     | '/nahlasit-chybu'
     | '/navod'
     | '/obloha'
     | '/odchylky'
+    | '/partneri'
     | '/pocasie'
     | '/podmienky'
     | '/predpoved-okresy'
@@ -1503,6 +1532,7 @@ export interface FileRouteTypes {
     | '/robots.txt'
     | '/sitemap.xml'
     | '/snehova-pokryvka'
+    | '/tu-a-teraz'
     | '/vietor'
     | '/vyskove-mapy'
     | '/zrazky'
@@ -1642,11 +1672,13 @@ export interface FileRouteTypes {
     | '/hlasenia'
     | '/kontakt'
     | '/mapa'
+    | '/media'
     | '/model-aladin'
     | '/nahlasit-chybu'
     | '/navod'
     | '/obloha'
     | '/odchylky'
+    | '/partneri'
     | '/pocasie'
     | '/podmienky'
     | '/predpoved-okresy'
@@ -1656,6 +1688,7 @@ export interface FileRouteTypes {
     | '/robots.txt'
     | '/sitemap.xml'
     | '/snehova-pokryvka'
+    | '/tu-a-teraz'
     | '/vietor'
     | '/vyskove-mapy'
     | '/zrazky'
@@ -1799,11 +1832,13 @@ export interface FileRouteTypes {
     | '/hlasenia'
     | '/kontakt'
     | '/mapa'
+    | '/media'
     | '/model-aladin'
     | '/nahlasit-chybu'
     | '/navod'
     | '/obloha'
     | '/odchylky'
+    | '/partneri'
     | '/pocasie'
     | '/podmienky'
     | '/predpoved-okresy'
@@ -1814,6 +1849,7 @@ export interface FileRouteTypes {
     | '/robots.txt'
     | '/sitemap.xml'
     | '/snehova-pokryvka'
+    | '/tu-a-teraz'
     | '/vietor'
     | '/vyskove-mapy'
     | '/zrazky'
@@ -1959,11 +1995,13 @@ export interface RootRouteChildren {
   HlaseniaRoute: typeof HlaseniaRoute
   KontaktRoute: typeof KontaktRoute
   MapaRoute: typeof MapaRoute
+  MediaRoute: typeof MediaRoute
   ModelAladinRoute: typeof ModelAladinRoute
   NahlasitChybuRoute: typeof NahlasitChybuRoute
   NavodRoute: typeof NavodRoute
   OblohaRoute: typeof OblohaRoute
   OdchylkyRoute: typeof OdchylkyRoute
+  PartneriRoute: typeof PartneriRoute
   PocasieRoute: typeof PocasieRoute
   PodmienkyRoute: typeof PodmienkyRoute
   PredpovedOkresyRoute: typeof PredpovedOkresyRoute
@@ -1974,6 +2012,7 @@ export interface RootRouteChildren {
   RobotsDottxtRoute: typeof RobotsDottxtRoute
   SitemapDotxmlRoute: typeof SitemapDotxmlRoute
   SnehovaPokryvkaRoute: typeof SnehovaPokryvkaRoute
+  TuATerazRoute: typeof TuATerazRoute
   VietorRoute: typeof VietorRoute
   VyskoveMapyRoute: typeof VyskoveMapyRoute
   ZrazkyRoute: typeof ZrazkyRoute
@@ -2181,6 +2220,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof MapaRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/media': {
+      id: '/media'
+      path: '/media'
+      fullPath: '/media'
+      preLoaderRoute: typeof MediaRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/model-aladin': {
       id: '/model-aladin'
       path: '/model-aladin'
@@ -2214,6 +2260,13 @@ declare module '@tanstack/react-router' {
       path: '/odchylky'
       fullPath: '/odchylky'
       preLoaderRoute: typeof OdchylkyRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/partneri': {
+      id: '/partneri'
+      path: '/partneri'
+      fullPath: '/partneri'
+      preLoaderRoute: typeof PartneriRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/pocasie': {
@@ -2284,6 +2337,13 @@ declare module '@tanstack/react-router' {
       path: '/snehova-pokryvka'
       fullPath: '/snehova-pokryvka'
       preLoaderRoute: typeof SnehovaPokryvkaRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/tu-a-teraz': {
+      id: '/tu-a-teraz'
+      path: '/tu-a-teraz'
+      fullPath: '/tu-a-teraz'
+      preLoaderRoute: typeof TuATerazRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/vietor': {
@@ -3336,11 +3396,13 @@ const rootRouteChildren: RootRouteChildren = {
   HlaseniaRoute: HlaseniaRoute,
   KontaktRoute: KontaktRoute,
   MapaRoute: MapaRoute,
+  MediaRoute: MediaRoute,
   ModelAladinRoute: ModelAladinRoute,
   NahlasitChybuRoute: NahlasitChybuRoute,
   NavodRoute: NavodRoute,
   OblohaRoute: OblohaRoute,
   OdchylkyRoute: OdchylkyRoute,
+  PartneriRoute: PartneriRoute,
   PocasieRoute: PocasieRoute,
   PodmienkyRoute: PodmienkyRoute,
   PredpovedOkresyRoute: PredpovedOkresyRoute,
@@ -3351,6 +3413,7 @@ const rootRouteChildren: RootRouteChildren = {
   RobotsDottxtRoute: RobotsDottxtRoute,
   SitemapDotxmlRoute: SitemapDotxmlRoute,
   SnehovaPokryvkaRoute: SnehovaPokryvkaRoute,
+  TuATerazRoute: TuATerazRoute,
   VietorRoute: VietorRoute,
   VyskoveMapyRoute: VyskoveMapyRoute,
   ZrazkyRoute: ZrazkyRoute,
