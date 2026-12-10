@@ -39,19 +39,6 @@ function bandOf(dbz: number): number {
   return b;
 }
 
-/** Názov súboru snímku SHMÚ pre čas (snímky sú po 5 minútach). */
-function shmuFileAt(t: number): string {
-  const d = new Date(t);
-  const p = (n: number) => String(n).padStart(2, "0");
-  const day = `${d.getUTCFullYear()}${p(d.getUTCMonth() + 1)}${p(d.getUTCDate())}`;
-  return `${day}/T_PABV22_C_LZIB_${day}${p(d.getUTCHours())}${p(d.getUTCMinutes())}00.hdf`;
-}
-
-/** Ako ďaleko do minulosti hľadáme začiatok zrážok v okrese. */
-const HISTORY_MIN = 120;
-/** koľko mokrých buniek (~5 km²) musí okres mať, aby sme ho v snímku brali ako „prší“ */
-const HISTORY_MIN_CELLS = 4;
-
 function fmtMm(mm: number): string {
   if (mm > 0 && mm < 0.1) return "<0,1";
   return mm >= 10 ? String(Math.round(mm)) : mm.toFixed(1).replace(".", ",");
@@ -144,8 +131,6 @@ export default function PrecipMap({ country = "SK" }: { country?: CountryCode } 
   const [shmuFile, setShmuFile] = useState<string | null>(null);
   const fetchSums = useServerFn(getStationPrecipSums);
   const [stations1h, setStations1h] = useState<Array<{ name: string; lat: number; lon: number; mm: number }>>([]);
-  /** od kedy v okrese prší (čas v ms, „long“ = dlhšie než HISTORY_MIN); null = ešte sa počíta */
-  const [since, setSince] = useState<Record<string, number | "long"> | null>(null);
   const [frames, setFrames] = useState<number[]>([]);
   const [frameIndex, setFrameIndex] = useState(0);
   const shmuFramesRef = useRef<ShmuFrame[]>([]);
@@ -331,60 +316,6 @@ export default function PrecipMap({ country = "SK" }: { country?: CountryCode } 
     return out;
   }, [grid, analysis, okresAt]);
 
-  const okresKey = (analysis?.okresy ?? []).map((o) => o.name).join("|");
-
-  // od kedy v okrese prší: staršie snímky SHMÚ po 5 min, kým okres nie je dva snímky po sebe suchý
-  useEffect(() => {
-    setSince(null);
-    if (!isLive || !grid || !shmuFile || !okresKey) return;
-    let cancel = false;
-    const names = okresKey.split("|");
-    const pending = new Set(names);
-    const start: Record<string, number> = Object.fromEntries(names.map((n) => [n, grid.time]));
-    const dry: Record<string, number> = {};
-    // prah buniek: max. HISTORY_MIN_CELLS, pri malých okresoch toľko, koľko tam prší teraz
-    const need = new Map<string, number>();
-    for (let i = 0; i < grid.levels.length; i++) {
-      if (!grid.levels[i]) continue;
-      const o = okresAt(grid, i);
-      if (o && pending.has(o)) need.set(o, Math.min(HISTORY_MIN_CELLS, (need.get(o) ?? 0) + 1));
-    }
-    void (async () => {
-      const steps = Array.from({ length: HISTORY_MIN / 5 }, (_, i) => grid.time - (i + 1) * 5 * 60_000);
-      // po 6 snímkoch naraz (rýchlejšie), vyhodnotenie stále od najnovšieho
-      for (let b = 0; b < steps.length && pending.size; b += 6) {
-        const batch = steps.slice(b, b + 6);
-        const grids = await Promise.all(batch.map((t) => fetchShmuPrecipGridClient(shmuFileAt(t))));
-        if (cancel) return;
-        for (let j = 0; j < batch.length && pending.size; j++) {
-          const t = batch[j]!;
-          const g = grids[j];
-          if (!g) continue; // chýbajúci snímok preskočíme
-          const counts = new Map<string, number>();
-          for (let i = 0; i < g.levels.length; i++) {
-            if (!g.levels[i]) continue;
-            const o = okresAt(g, i);
-            if (o && pending.has(o)) counts.set(o, (counts.get(o) ?? 0) + 1);
-          }
-          for (const n of [...pending]) {
-            if ((counts.get(n) ?? 0) >= (need.get(n) ?? HISTORY_MIN_CELLS)) {
-              start[n] = t;
-              dry[n] = 0;
-            } else if ((dry[n] = (dry[n] ?? 0) + 1) >= 2) pending.delete(n);
-          }
-        }
-      }
-      if (cancel) return;
-      const out: Record<string, number | "long"> = { ...start };
-      for (const n of pending) out[n] = "long";
-      setSince(out);
-    })();
-    return () => {
-      cancel = true;
-    };
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [grid?.time, okresKey, shmuFile, isLive]);
-
   // úhrn za poslednú hodinu zo staníc SHMÚ (len Slovensko)
   useEffect(() => {
     if (country !== "SK") return;
@@ -426,15 +357,6 @@ export default function PrecipMap({ country = "SK" }: { country?: CountryCode } 
     .map((o) => ({ ...o, ...intensityOf(o.name, o.maxLevel) }))
     .sort((a, b) => b.peak - a.peak || b.maxLevel - a.maxLevel || b.cells - a.cells);
 
-  const sinceText = (name: string) => {
-    if (!since) return "…";
-    const v = since[name];
-    if (v == null) return "…";
-    if (v === "long") return t("map.precip.sinceLong");
-    if (grid && v >= grid.time) return t("map.precip.sinceNow");
-    return new Date(v).toLocaleTimeString("sk-SK", { hour: "2-digit", minute: "2-digit" });
-  };
-
   const okresLevel = useMemo(() => {
     const m: Record<string, number> = {};
     for (const o of analysis?.okresy ?? []) m[normalize(o.name)] = o.maxLevel;
@@ -455,16 +377,29 @@ export default function PrecipMap({ country = "SK" }: { country?: CountryCode } 
       opacity: 0.8,
     };
   };
-  const fillKey = rows.map((r) => `${r.name}:${r.color}`).join("|");
+  const fillKey = rows.map((r) => `${r.name}:${r.color}:${okresStation.get(r.name)?.mm ?? ""}`).join("|");
+
+  // okresy zoskupené podľa intenzity (od najsilnejšej)
+  const groups: Array<{ label: string; color: string; items: typeof rows }> = [];
+  for (const r of rows) {
+    const g = groups.find((x) => x.label === r.label);
+    if (g) g.items.push(r);
+    else groups.push({ label: r.label, color: r.color, items: [r] });
+  }
 
   const onEach = (feature: Feature, layer: L.Layer) => {
     const name = (feature.properties as { name?: string } | undefined)?.name ?? "";
     const lvl = okresLevel[normalize(name)] ?? 0;
     const desc = lvl ? intensityOf(name, lvl as 1 | 2).label : translate(lang, "map.precip.none");
+    const st = okresStation.get(name);
+    const stLine = st
+      ? `<div class="reports-tt-sub">${escapeHtml(translate(lang, "map.precip.stationTip", { name: st.name, mm: fmtMm(st.mm) }))}</div>`
+      : "";
     layer.bindTooltip(
       `<div class="reports-tt">
          <div class="reports-tt-title">🌧️ ${translate(lang, "map.precip.district")} ${escapeHtml(name)}</div>
          <div class="reports-tt-sub">${escapeHtml(desc)}</div>
+         ${stLine}
        </div>`,
       { sticky: true, direction: "top", opacity: 1, className: "reports-tooltip" },
     );
@@ -589,51 +524,31 @@ export default function PrecipMap({ country = "SK" }: { country?: CountryCode } 
         {rows.length ? (
           <>
             <div className="mb-1.5 font-medium text-foreground/90">{t("map.precip.byDistrict")}</div>
-            <div className="overflow-x-auto">
-              <table className="w-full min-w-[420px] text-left">
-                <thead className="text-[11px] uppercase tracking-wide text-muted-foreground">
-                  <tr>
-                    <th className="py-1 pr-3 font-medium">{t("map.precip.col.district")}</th>
-                    <th className="py-1 pr-3 font-medium">{t("map.precip.col.intensity")}</th>
-                    {isSk && isLive ? (
-                      <th className="py-1 pr-3 font-medium">{t("map.precip.col.since")}</th>
-                    ) : null}
-                    {isSk ? (
-                      <th className="py-1 font-medium">{t("map.precip.col.station")}</th>
-                    ) : null}
-                  </tr>
-                </thead>
-                <tbody className="divide-y divide-border/50">
-                  {rows.map((o) => {
-                    const st = okresStation.get(o.name);
-                    return (
-                      <tr key={o.name}>
-                        <td className="py-1.5 pr-3 font-medium text-foreground">{o.name}</td>
-                        <td className="py-1.5 pr-3">
-                          <span className="inline-flex items-center gap-1.5 text-muted-foreground">
-                            <span className="inline-block h-2.5 w-2.5 shrink-0 rounded-sm" style={{ backgroundColor: o.color }} />
-                            {o.label}
-                          </span>
-                        </td>
-                        {isSk && isLive ? (
-                          <td className="py-1.5 pr-3 tabular-nums text-muted-foreground">{sinceText(o.name)}</td>
-                        ) : null}
-                        {isSk ? (
-                          <td className="py-1.5 tabular-nums text-muted-foreground">
-                            {st ? (
-                              <>
-                                <span className="font-semibold text-foreground">{fmtMm(st.mm)} mm</span> · {st.name}
-                              </>
-                            ) : (
-                              "–"
-                            )}
-                          </td>
-                        ) : null}
-                      </tr>
-                    );
-                  })}
-                </tbody>
-              </table>
+            <div className="space-y-2">
+              {groups.map((g) => (
+                <div key={g.label} className="flex flex-col gap-1 sm:flex-row sm:items-baseline sm:gap-3">
+                  <span className="inline-flex shrink-0 items-center gap-1.5 font-medium text-foreground sm:w-56">
+                    <span className="inline-block h-2.5 w-2.5 shrink-0 rounded-sm" style={{ backgroundColor: g.color }} />
+                    {g.label}
+                    <span className="font-normal text-muted-foreground">({g.items.length})</span>
+                  </span>
+                  <span className="flex flex-wrap gap-1">
+                    {g.items.map((o) => {
+                      const st = okresStation.get(o.name);
+                      return (
+                        <span
+                          key={o.name}
+                          className="rounded-full border border-border/70 px-2 py-0.5 text-foreground/90"
+                          title={st ? t("map.precip.stationTip", { name: st.name, mm: fmtMm(st.mm) }) : undefined}
+                        >
+                          {o.name}
+                          {st ? <span className="ml-1 tabular-nums text-sky-300">{fmtMm(st.mm)} mm</span> : null}
+                        </span>
+                      );
+                    })}
+                  </span>
+                </div>
+              ))}
             </div>
           </>
         ) : (
