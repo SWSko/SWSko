@@ -6,7 +6,7 @@ Z hladín 1000–350 hPa vypočíta po 3 h:
   t850      teplota 850 hPa (°C)
   izoterma0 výška nulovej izotermy (m n. m.; najvyšší prechod cez 0 °C)
   strih01/03/06  strih vetra 0–1, 0–3 a 0–6 km nad terénom (m/s, vietor 10 m → vietor vo výške)
-  li        Lifted index (°C): vzduch z najnižších 50 hPa (priemer) zdvihnutý do 500 hPa
+  li        Lifted index (°C): vzduch z 2 m (teplota a rosný bod) zdvihnutý od povrchu do 500 hPa
             tlak pri povrchu sa počíta z výšok tlakových hladín a modelového terénu (nie z MSLP)
   si        Showalterov index (°C): vzduch z 850 hPa zdvihnutý do 500 hPa
   wmaxshear WMAXSHEAR = √(2·CAPE) × strih 0–6 km (m²/s²)
@@ -43,7 +43,7 @@ MANIFEST = f"{PREFIX}/latest.json"
 WIND_LEVELS = (1000, 950, 925, 850, 800, 700, 600, 500, 450, 400, 350, 300)
 TEMP_LEVELS = (1000, 950, 925, 850, 800, 700, 600, 500, 450, 400)
 SHEAR_KM = {"strih01": 1000.0, "strih03": 3000.0, "strih06": 6000.0}
-HUMI_LEVELS = (1000, 950, 925, 850)  # vlhkosť pre LI (najnižších 50 hPa) a SI (850 hPa)
+HUMI_LEVELS = (850,)  # vlhkosť pre SI
 CAPE = "SURFCAPE_POS_F00"
 
 
@@ -99,7 +99,7 @@ LAYERS: dict[str, dict] = {
     "strih01": {"label": "Strih vetra 0–1 km", "unit": "m/s", "legend": SHEAR},
     "strih03": {"label": "Strih vetra 0–3 km", "unit": "m/s", "legend": SHEAR},
     "strih06": {"label": "Strih vetra 0–6 km", "unit": "m/s", "legend": SHEAR},
-    "li": {"label": "Lifted index (vrstva 50 hPa pri zemi)", "unit": "°C", "alpha": 200, "legend": INSTAB},
+    "li": {"label": "Lifted index (vzduch z 2 m)", "unit": "°C", "alpha": 200, "legend": INSTAB},
     "si": {"label": "Showalterov index (850 hPa)", "unit": "°C", "alpha": 200, "legend": INSTAB},
     "wmaxshear": {
         "label": "WMAXSHEAR (√(2·CAPE) × strih 0–6 km)",
@@ -226,11 +226,6 @@ def dew_from_rh(t: np.ndarray, rh: np.ndarray) -> np.ndarray:
     return 243.5 * x / (17.67 - x) + 273.15
 
 
-def mixing(td: np.ndarray, p: np.ndarray) -> np.ndarray:
-    e = e_sat(td)
-    return EPS * e / (p - e)
-
-
 def lift_to_500(p0: np.ndarray, t0: np.ndarray, td0: np.ndarray) -> np.ndarray:
     """Teplota vzduchu (K) zdvihnutého z (p0, t0, td0) do 500 hPa: suchoadiabaticky po LCL, potom vlhkoadiabaticky."""
     td0 = np.minimum(td0, t0)
@@ -307,21 +302,8 @@ def compute_hour(fh: int, data: dict[str, dict[int, np.ndarray]], hs: np.ndarray
         td2k = td2k + 273.15
     ps = surface_pressure(hs, zw)
     t500 = get(lvl(500, "TEMPERATUR"))
-    # LI: priemerná potenciálna teplota a zmiešavací pomer v najnižších 50 hPa
-    th_sum = t2k * (1000 / ps) ** KAPPA
-    w_sum = mixing(td2k, ps)
-    cnt = np.ones_like(ps)
-    for p in HUMI_LEVELS:
-        tk = get(lvl(p, "TEMPERATUR"))
-        inside = (p <= ps) & (p >= ps - 50)
-        th_sum = th_sum + np.where(inside, tk * (1000 / p) ** KAPPA, 0)
-        w_sum = w_sum + np.where(inside, mixing(dew_from_rh(tk, get(lvl(p, "HUMI_RELAT"))), p), 0)
-        cnt = cnt + inside
-    th, w = th_sum / cnt, w_sum / cnt
-    tp = th * (ps / 1000) ** KAPPA
-    e = w * ps / (EPS + w)
-    tdp = 243.5 * np.log(e / 6.112) / (17.67 - np.log(e / 6.112)) + 273.15
-    out["li"] = t500 - lift_to_500(ps, tp, tdp)
+    # LI: vzduch s teplotou a rosným bodom v 2 m, zdvihnutý od tlaku pri povrchu
+    out["li"] = t500 - lift_to_500(ps, t2k, td2k)
     # SI: vzduch z 850 hPa; kde je terén pri/nad 850 hPa, nemá zmysel
     t850 = get(lvl(850, "TEMPERATUR"))
     si = t500 - lift_to_500(np.full_like(ps, 850.0), t850, dew_from_rh(t850, get(lvl(850, "HUMI_RELAT"))))
