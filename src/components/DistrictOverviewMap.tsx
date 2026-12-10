@@ -159,7 +159,7 @@ export default function DistrictOverviewMap({ selected }: { selected: string | n
   };
 
   return (
-    <section className="mb-6 rounded-xl border border-border bg-card/60 p-3 sm:p-4">
+    <section className="rounded-xl border border-border bg-card/60 p-3 sm:p-4">
       <div className="flex flex-wrap items-center justify-between gap-2">
         <h2 className="text-base font-semibold">Prehľad Slovenska – model ALADIN</h2>
         <span className="text-xs text-muted-foreground">beh {runLabel}</span>

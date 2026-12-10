@@ -1,8 +1,8 @@
-import { Suspense, useMemo } from "react";
+import { Suspense, useMemo, useState } from "react";
 import { ClientOnly } from "@tanstack/react-router";
 import { useServerFn } from "@tanstack/react-start";
 import { useQuery } from "@tanstack/react-query";
-import { AlertTriangle, CloudSun, Gauge, Loader2, RotateCw } from "lucide-react";
+import { AlertTriangle, ChevronDown, CloudSun, Gauge, Loader2, RotateCw } from "lucide-react";
 import { districtList, forecastPoint } from "@/lib/district-lookup";
 import { COUNTRIES, type CountryCode } from "@/lib/countries";
 import { FORECAST_DAYS, fetchDistrictForecast, withAladin } from "@/lib/district-forecast.data";
@@ -133,6 +133,15 @@ function dayLabel(date: string, index: number): string {
   });
 }
 
+/** Krátky názov dňa pre mobil: Dnes, Zajtra, So 12. */
+function shortDay(date: string, index: number): string {
+  if (index === 0) return "Dnes";
+  if (index === 1) return "Zajtra";
+  const d = new Date(`${date}T12:00:00`);
+  const wd = d.toLocaleDateString("sk-SK", { weekday: "short" });
+  return `${wd.charAt(0).toUpperCase()}${wd.slice(1)} ${d.getDate()}.`;
+}
+
 export type DistrictForecastViewProps = {
   country: CountryCode;
   okres: string | null;
@@ -170,6 +179,7 @@ export default function DistrictForecastView({
     retryDelay: (attempt) => Math.min(1_000 * 2 ** attempt, 4_000),
   });
 
+  const [modelDay, setModelDay] = useState(0);
   const summary = useMemo(() => {
     if (!data) return [];
     return data.dates.map((date, i) => {
@@ -191,18 +201,91 @@ export default function DistrictForecastView({
     });
   }, [data]);
 
+  type Summary = (typeof summary)[number];
+  /** Detail dňa – rozsahy modelov, zhoda, zrážky, sneh, búrky, vietor (karta na PC aj rozkliknutý riadok na mobile). */
+  const dayBody = (s: Summary) => {
+    const storm = stormLabel(s.storm ? Math.round(s.storm.med) : null);
+    const snowy = (s.snowSum?.max ?? 0) >= 0.5;
+    const precip = join(val(s.precipProb?.med, "%"), val(s.precipSum?.med, "mm", 1));
+    const wind = join(
+      val(s.wind?.med, "km/h"),
+      s.gust ? `nárazy ${val(s.gust.med, "km/h")}` : null,
+    );
+    return (
+      <>
+        {s.tempMax ? (
+          <p className="text-xs text-muted-foreground">
+            max {range(s.tempMax.min, s.tempMax.max, "°C")}
+            {s.tempMin ? <> · min {range(s.tempMin.min, s.tempMin.max, "°C")}</> : null}
+          </p>
+        ) : null}
+        {s.agree ? (
+          <div className="mt-3">
+            <span
+              className={`inline-flex items-center gap-1.5 rounded-full border px-2.5 py-1 text-[11px] font-semibold ${AGREEMENT_STYLE[s.agree.level].className}`}
+              title={`Rozptyl max. teploty ${fmtC(s.agree.spread)} · ${s.agree.wet} zo ${s.agree.total} modelov hlási zrážky · ${s.agree.stormy} zo ${s.agree.total} búrky`}
+            >
+              <Gauge className="h-3.5 w-3.5" />
+              {AGREEMENT_STYLE[s.agree.level].text} · {Math.round(s.agree.score * 100)} %
+            </span>
+            <p className="mt-1 text-[11px] text-muted-foreground">
+              rozptyl {fmtC(s.agree.spread)} · zrážky {s.agree.wet}/{s.agree.total} modelov · búrky{" "}
+              {s.agree.stormy}/{s.agree.total}
+            </p>
+          </div>
+        ) : null}
+        <dl className="mt-3 space-y-1.5 text-sm">
+          {precip ? (
+            <div className="flex justify-between gap-2">
+              <dt className="text-muted-foreground">Zrážky</dt>
+              <dd className="text-right">
+                {precip}
+                {s.type ? (
+                  <span className="block text-xs text-muted-foreground">{s.type}</span>
+                ) : null}
+              </dd>
+            </div>
+          ) : null}
+          {snowy ? (
+            <div className="flex justify-between gap-2">
+              <dt className="text-muted-foreground">Nový sneh</dt>
+              <dd className="text-right">
+                {s.snowSum!.min < 0.5
+                  ? `do ${val(s.snowSum!.max, "cm", s.snowSum!.max < 10 ? 1 : 0)}`
+                  : range(s.snowSum!.min, s.snowSum!.max, "cm")}
+              </dd>
+            </div>
+          ) : null}
+          {storm ? (
+            <div className="flex justify-between gap-2">
+              <dt className="text-muted-foreground">Búrky</dt>
+              <dd className={`text-right font-medium ${storm.className}`}>{storm.text}</dd>
+            </div>
+          ) : null}
+          {wind ? (
+            <div className="flex justify-between gap-2">
+              <dt className="text-muted-foreground">Vietor</dt>
+              <dd className="text-right">{wind}</dd>
+            </div>
+          ) : null}
+        </dl>
+      </>
+    );
+  };
+
   return (
-    <div className="mx-auto w-full max-w-6xl px-4 py-10 sm:px-6">
-      <header className="mb-6 flex flex-wrap items-start justify-between gap-4">
-        <div className="flex items-start gap-4">
-          <span className="inline-flex h-12 w-12 items-center justify-center rounded-xl bg-gradient-primary text-primary-foreground shadow-glow">
-            <CloudSun className="h-6 w-6" />
+    // Na mobile iné poradie: okres → dni → mapa → hodinová → modely (CSS order, PC ostáva ako bolo).
+    <div className="mx-auto flex w-full max-w-6xl flex-col gap-5 px-4 py-6 sm:gap-8 sm:px-6 sm:py-10">
+      <header className="order-1 flex flex-wrap items-start justify-between gap-3 sm:gap-4">
+        <div className="flex items-start gap-3 sm:gap-4">
+          <span className="inline-flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-gradient-primary text-primary-foreground shadow-glow sm:h-12 sm:w-12">
+            <CloudSun className="h-5 w-5 sm:h-6 sm:w-6" />
           </span>
           <div>
-            <h1 className="text-3xl font-bold tracking-tight sm:text-4xl">
+            <h1 className="text-2xl font-bold tracking-tight sm:text-4xl">
               Predpoveď na {FORECAST_DAYS} dní podľa okresov {country === "CZ" ? "(Česko)" : ""}
             </h1>
-            <p className="mt-2 max-w-2xl text-sm text-muted-foreground">
+            <p className="mt-2 hidden max-w-2xl text-sm text-muted-foreground sm:block">
               Vyber si okres v krajine {countryName} a porovnaj, čo hovoria jednotlivé predpovedné
               modely – teplota vzduchu, zrážky a sneh, šanca na búrky a vietor. Dáta sa obnovujú
               trikrát denne{country === "SK" ? ", model ALADIN každých 6 hodín" : ""}.
@@ -218,31 +301,36 @@ export default function DistrictForecastView({
 
       <div
         role="note"
-        className="mb-6 flex items-start gap-3 rounded-xl border border-amber-500/40 bg-amber-500/10 p-3 text-sm text-amber-200"
+        className="order-2 flex items-start gap-2.5 rounded-xl border border-amber-500/40 bg-amber-500/10 p-2.5 text-xs text-amber-200 sm:gap-3 sm:p-3 sm:text-sm"
       >
         <AlertTriangle className="mt-0.5 h-4 w-4 shrink-0 text-amber-400" />
         <p>
           <strong className="font-semibold text-amber-300">
             Automatické výstupy numerických modelov – neočistené dáta bez zásahu meteorológa.
-          </strong>{" "}
-          Hodnoty môžu byť nepresné, najmä v horách a pri búrkach. Nejde o oficiálnu predpoveď; pri
-          nebezpečných javoch sleduj upozornenia SHMÚ.
+          </strong>
+          <span className="hidden sm:inline">
+            {" "}
+            Hodnoty môžu byť nepresné, najmä v horách a pri búrkach. Nejde o oficiálnu predpoveď;
+            pri nebezpečných javoch sleduj upozornenia SHMÚ.
+          </span>
         </p>
       </div>
 
       {country === "SK" ? (
-        <ClientOnly fallback={null}>
-          <Suspense
-            fallback={
-              <div className="mb-6 h-72 animate-pulse rounded-xl border border-border bg-card/40" />
-            }
-          >
-            <DistrictOverviewMap selected={okres} />
-          </Suspense>
-        </ClientOnly>
+        <div className="order-6 empty:hidden sm:order-3">
+          <ClientOnly fallback={null}>
+            <Suspense
+              fallback={
+                <div className="h-72 animate-pulse rounded-xl border border-border bg-card/40" />
+              }
+            >
+              <DistrictOverviewMap selected={okres} />
+            </Suspense>
+          </ClientOnly>
+        </div>
       ) : null}
 
-      <div className="max-w-md">
+      <div className="order-3 max-w-md sm:order-4">
         <label
           htmlFor="okres-select"
           className="mb-1.5 block text-xs font-semibold uppercase tracking-wider text-muted-foreground"
@@ -267,15 +355,15 @@ export default function DistrictForecastView({
       </div>
 
       {!okres ? (
-        <div className="mt-8 rounded-xl border border-border bg-card/60 p-10 text-center text-muted-foreground">
+        <div className="order-4 sm:order-5 rounded-xl border border-border bg-card/60 p-10 text-center text-muted-foreground">
           Vyber okres a zobrazíme predpoveď na najbližších {FORECAST_DAYS} dní.
         </div>
       ) : isLoading ? (
-        <div className="mt-8 flex items-center justify-center rounded-xl border border-border bg-card/60 p-10">
+        <div className="order-4 sm:order-5 flex items-center justify-center rounded-xl border border-border bg-card/60 p-10">
           <Loader2 className="h-6 w-6 animate-spin text-primary" />
         </div>
       ) : isError || !data ? (
-        <div className="mt-8 rounded-xl border border-border bg-card/60 p-10 text-center text-muted-foreground">
+        <div className="order-4 sm:order-5 rounded-xl border border-border bg-card/60 p-10 text-center text-muted-foreground">
           <p>Predpoveď sa nepodarilo načítať.</p>
           <Button type="button" variant="outline" className="mt-4" onClick={() => void refetch()}>
             <RotateCw className={`h-4 w-4 ${isFetching ? "animate-spin" : ""}`} />
@@ -284,7 +372,7 @@ export default function DistrictForecastView({
         </div>
       ) : (
         <>
-          <section className="mt-6">
+          <section className="order-4 empty:hidden sm:order-5">
             <ClientOnly fallback={null}>
               <Suspense fallback={null}>
                 <RainNowcast okres={okres} country={country} />
@@ -292,101 +380,74 @@ export default function DistrictForecastView({
             </ClientOnly>
           </section>
 
-          <section className="mt-8">
+          <section className="order-5 sm:order-6">
             <h2 className="mb-3 text-lg font-semibold">Okres {data.okres} – zhoda modelov</h2>
-            <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
+            {/* mobil: kompaktné riadky, detail po rozkliknutí */}
+            <div className="space-y-2 sm:hidden">
               {summary.map((s, i) => {
-                const storm = stormLabel(s.storm ? Math.round(s.storm.med) : null);
-                const snowy = (s.snowSum?.max ?? 0) >= 0.5;
-                const precip = join(val(s.precipProb?.med, "%"), val(s.precipSum?.med, "mm", 1));
-                const wind = join(
-                  val(s.wind?.med, "km/h"),
-                  s.gust ? `nárazy ${val(s.gust.med, "km/h")}` : null,
-                );
+                const snowShort =
+                  (s.snowSum?.max ?? 0) >= 0.5
+                    ? val(s.snowSum!.med >= 0.5 ? s.snowSum!.med : s.snowSum!.max, "cm", 1)
+                    : null;
+                const rainShort =
+                  (s.precipSum?.med ?? 0) >= 0.1 ? val(s.precipSum!.med, "mm", 1) : null;
                 return (
-                  <div key={s.date} className="rounded-xl border border-border bg-card/60 p-4">
-                    <div className="flex items-start justify-between gap-2">
-                      <p className="text-xs uppercase tracking-widest text-muted-foreground">
-                        {dayLabel(s.date, i)}
-                      </p>
-                      <DayIcon code={s.code} />
-                    </div>
-                    {s.tempMax ? (
-                      <p className="mt-1 text-2xl font-bold">
-                        {val(s.tempMax.med, "°C")}
+                  <details
+                    key={s.date}
+                    className="group rounded-xl border border-border bg-card/60"
+                  >
+                    <summary className="flex cursor-pointer list-none items-center gap-3 px-3 py-2.5 [&::-webkit-details-marker]:hidden">
+                      <span className="w-16 shrink-0 text-xs font-semibold uppercase tracking-wide text-muted-foreground">
+                        {shortDay(s.date, i)}
+                      </span>
+                      <DayIcon code={s.code} className="h-6 w-6" />
+                      <span className="text-lg font-bold">
+                        {s.tempMax ? val(s.tempMax.med, "°") : ""}
                         {s.tempMin ? (
-                          <span className="ml-2 text-base font-medium text-muted-foreground">
-                            / {val(s.tempMin.med, "°C")}
+                          <span className="ml-1 text-sm font-medium text-muted-foreground">
+                            / {val(s.tempMin.med, "°")}
                           </span>
                         ) : null}
-                      </p>
-                    ) : null}
-                    {s.tempMax ? (
-                      <p className="text-xs text-muted-foreground">
-                        max {range(s.tempMax.min, s.tempMax.max, "°C")}
-                        {s.tempMin ? <> · min {range(s.tempMin.min, s.tempMin.max, "°C")}</> : null}
-                      </p>
-                    ) : null}
-                    {s.agree ? (
-                      <div className="mt-3">
-                        <span
-                          className={`inline-flex items-center gap-1.5 rounded-full border px-2.5 py-1 text-[11px] font-semibold ${AGREEMENT_STYLE[s.agree.level].className}`}
-                          title={`Rozptyl max. teploty ${fmtC(s.agree.spread)} · ${s.agree.wet} zo ${s.agree.total} modelov hlási zrážky · ${s.agree.stormy} zo ${s.agree.total} búrky`}
-                        >
-                          <Gauge className="h-3.5 w-3.5" />
-                          {AGREEMENT_STYLE[s.agree.level].text} · {Math.round(s.agree.score * 100)}{" "}
-                          %
-                        </span>
-                        <p className="mt-1 text-[11px] text-muted-foreground">
-                          rozptyl {fmtC(s.agree.spread)} · zrážky {s.agree.wet}/{s.agree.total}{" "}
-                          modelov · búrky {s.agree.stormy}/{s.agree.total}
-                        </p>
-                      </div>
-                    ) : null}
-                    <dl className="mt-3 space-y-1.5 text-sm">
-                      {precip ? (
-                        <div className="flex justify-between gap-2">
-                          <dt className="text-muted-foreground">Zrážky</dt>
-                          <dd className="text-right">
-                            {precip}
-                            {s.type ? (
-                              <span className="block text-xs text-muted-foreground">{s.type}</span>
-                            ) : null}
-                          </dd>
-                        </div>
-                      ) : null}
-                      {snowy ? (
-                        <div className="flex justify-between gap-2">
-                          <dt className="text-muted-foreground">Nový sneh</dt>
-                          <dd className="text-right">
-                            {s.snowSum!.min < 0.5
-                              ? `do ${val(s.snowSum!.max, "cm", s.snowSum!.max < 10 ? 1 : 0)}`
-                              : range(s.snowSum!.min, s.snowSum!.max, "cm")}
-                          </dd>
-                        </div>
-                      ) : null}
-                      {storm ? (
-                        <div className="flex justify-between gap-2">
-                          <dt className="text-muted-foreground">Búrky</dt>
-                          <dd className={`text-right font-medium ${storm.className}`}>
-                            {storm.text}
-                          </dd>
-                        </div>
-                      ) : null}
-                      {wind ? (
-                        <div className="flex justify-between gap-2">
-                          <dt className="text-muted-foreground">Vietor</dt>
-                          <dd className="text-right">{wind}</dd>
-                        </div>
-                      ) : null}
-                    </dl>
-                  </div>
+                      </span>
+                      <span className="ml-auto text-right text-xs leading-tight text-muted-foreground">
+                        {snowShort ? (
+                          <span className="block text-sky-300">sneh {snowShort}</span>
+                        ) : null}
+                        {rainShort ? <span className="block">{rainShort}</span> : null}
+                      </span>
+                      <ChevronDown className="h-4 w-4 shrink-0 text-muted-foreground transition-transform group-open:rotate-180" />
+                    </summary>
+                    <div className="border-t border-border/60 px-3 pb-3 pt-2">{dayBody(s)}</div>
+                  </details>
                 );
               })}
             </div>
+            <div className="hidden gap-3 sm:grid sm:grid-cols-2 lg:grid-cols-4">
+              {summary.map((s, i) => (
+                <div key={s.date} className="rounded-xl border border-border bg-card/60 p-4">
+                  <div className="flex items-start justify-between gap-2">
+                    <p className="text-xs uppercase tracking-widest text-muted-foreground">
+                      {dayLabel(s.date, i)}
+                    </p>
+                    <DayIcon code={s.code} />
+                  </div>
+                  {s.tempMax ? (
+                    <p className="mt-1 text-2xl font-bold">
+                      {val(s.tempMax.med, "°C")}
+                      {s.tempMin ? (
+                        <span className="ml-2 text-base font-medium text-muted-foreground">
+                          / {val(s.tempMin.med, "°C")}
+                        </span>
+                      ) : null}
+                    </p>
+                  ) : null}
+                  {dayBody(s)}
+                </div>
+              ))}
+            </div>
           </section>
 
-          <section className="mt-8">
+          <section className="order-7">
             <ClientOnly
               fallback={
                 <div className="h-64 animate-pulse rounded-xl border border-border bg-card/40" />
@@ -402,9 +463,61 @@ export default function DistrictForecastView({
             </ClientOnly>
           </section>
 
-          <section className="mt-8">
+          <section className="order-8">
             <h2 className="mb-3 text-lg font-semibold">Porovnanie modelov</h2>
-            <div className="overflow-x-auto rounded-xl border border-border bg-card/60">
+            {/* mobil: jeden deň, modely pod sebou */}
+            <div className="sm:hidden">
+              <div className="-mx-4 flex gap-1.5 overflow-x-auto px-4 pb-2" aria-label="Deň">
+                {data.dates.map((d, i) => (
+                  <Button
+                    key={d}
+                    size="sm"
+                    variant={i === modelDay ? "default" : "outline"}
+                    aria-pressed={i === modelDay}
+                    className="shrink-0"
+                    onClick={() => setModelDay(i)}
+                  >
+                    {shortDay(d, i)}
+                  </Button>
+                ))}
+              </div>
+              <ul className="divide-y divide-border/60 rounded-xl border border-border bg-card/60">
+                {data.models
+                  .map((m) => ({ m, d: m.days[modelDay] }))
+                  .filter(({ d }) => d && d.tempMax != null)
+                  .map(({ m, d }) => {
+                    const storm = stormLabel(d!.stormChance);
+                    const details = join(
+                      d!.precipSum != null && d!.precipSum >= 0.1
+                        ? `${val(d!.precipSum, "mm", 1)}${d!.precipType && d!.precipSum >= 0.5 ? ` ${d!.precipType}` : ""}`
+                        : null,
+                      d!.snowSum != null && d!.snowSum >= 0.5
+                        ? `sneh ${val(d!.snowSum, "cm", 1)}`
+                        : null,
+                      d!.gustMax != null ? `nárazy ${val(d!.gustMax, "km/h")}` : null,
+                      storm && (d!.stormChance ?? 0) >= 10 ? `búrky ${storm.text}` : null,
+                    );
+                    return (
+                      <li key={m.id} className="flex items-start gap-3 px-3 py-2.5">
+                        <div className="min-w-0 flex-1">
+                          <p className="truncate text-sm font-medium">{m.label}</p>
+                          {details ? (
+                            <p className="text-xs text-muted-foreground">{details}</p>
+                          ) : null}
+                        </div>
+                        <div className="flex shrink-0 items-center gap-1.5 text-sm font-semibold">
+                          <DayIcon code={d!.weatherCode} className="h-4 w-4" />
+                          {val(d!.tempMax, "°")}
+                          {d!.tempMin != null ? (
+                            <span className="text-muted-foreground">/ {val(d!.tempMin, "°")}</span>
+                          ) : null}
+                        </div>
+                      </li>
+                    );
+                  })}
+              </ul>
+            </div>
+            <div className="hidden overflow-x-auto rounded-xl border border-border bg-card/60 sm:block">
               <table className="w-full min-w-[1100px] text-sm">
                 <thead>
                   <tr className="border-b border-border text-left text-xs uppercase tracking-wider text-muted-foreground">
