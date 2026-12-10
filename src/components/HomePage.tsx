@@ -81,7 +81,8 @@ export default function HomePage({ fixedCountry }: { fixedCountry?: CountryCode 
             </Link>
             {country === "SK" ? (
               <Link
-                to="/snehova-pokryvka"
+                to="/hlasenia"
+                search={{ zobrazit: "sneh" } as never}
                 className="inline-flex items-center gap-1.5 rounded-md border border-sky-400/50 bg-sky-400/10 px-3 py-1.5 text-xs font-semibold text-foreground backdrop-blur transition-colors hover:bg-sky-400/20"
               >
                 <Snowflake className="h-3 w-3 text-sky-300" />

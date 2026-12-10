@@ -40,6 +40,7 @@ import {
   type ReportsView,
 } from "@/components/ReportsViewToggle";
 const ReportPhotoGallery = lazyRetry(() => import("@/components/ReportPhotoGallery"));
+const SnowCoverView = lazyRetry(() => import("@/components/SnowCoverView"));
 
 const reportsQuery = (fetcher: () => Promise<Report[]>) =>
   queryOptions({ queryKey: ["reports", "list"], queryFn: fetcher });
@@ -242,7 +243,7 @@ function ReportsPage() {
         <ReportsLoadNotice error retry={() => isLive ? qcTop.invalidateQueries({ queryKey: ["reports"] }) : refetchHistory()} fetching={isFetching || historyLoading} />
       ) : null}
 
-      <div className="mb-4 flex justify-center sm:hidden">
+      <div className={`mb-4 flex justify-center sm:hidden ${view === "sneh" ? "hidden" : ""}`}>
         <Button
           onClick={() => setFormOpen(true)}
           className="gap-2 rounded-full bg-gradient-primary text-primary-foreground shadow-glow"
@@ -252,9 +253,16 @@ function ReportsPage() {
         </Button>
       </div>
 
-      <ReportsViewToggle view={view} onChange={changeView} />
+      <ReportsViewToggle view={view} onChange={changeView} withSnow />
 
-      {view === "fotky" ? (
+      {view === "sneh" ? (
+        // snehová pokrývka – vlastná mapa, zoznam aj tlačidlo „Nahlásiť sneh“
+        <ClientOnly fallback={<MapFallback />}>
+          <Suspense fallback={<MapFallback />}>
+            <SnowCoverView embedded />
+          </Suspense>
+        </ClientOnly>
+      ) : view === "fotky" ? (
         <ClientOnly fallback={null}>
           <Suspense fallback={null}>
             <ReportPhotoGallery country="SK" />
@@ -312,14 +320,16 @@ function ReportsPage() {
 
     </MapPageLayout>
 
-      <button
-        type="button"
-        onClick={() => setFormOpen(true)}
-        aria-label={t("map.page.reports.addBtn")}
-        className={REPORT_FAB_CLASS}
-      >
-        <Plus className="h-6 w-6 sm:h-7 sm:w-7" />
-      </button>
+      {view === "sneh" ? null : (
+        <button
+          type="button"
+          onClick={() => setFormOpen(true)}
+          aria-label={t("map.page.reports.addBtn")}
+          className={REPORT_FAB_CLASS}
+        >
+          <Plus className="h-6 w-6 sm:h-7 sm:w-7" />
+        </button>
+      )}
 
       <Dialog open={formOpen} onOpenChange={setFormOpen}>
         <DialogContent className="max-h-[90vh] overflow-y-auto sm:max-w-2xl">

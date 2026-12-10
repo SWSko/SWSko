@@ -215,10 +215,6 @@ export function navFor(country: CountryCode): NavEntry[] {
       items: [
         { to: "/diskusia", labelKey: "nav.forum", descKey: "nav.forum.desc" },
         { to: "/aktuality", labelKey: "nav.news", descKey: "nav.news.desc" },
-        // snehová pokrývka vychádza najmä z hlásení ľudí
-        ...(country === "SK"
-          ? [{ to: "/snehova-pokryvka", labelKey: "nav.snow" as TranslationKey, descKey: "nav.snow.desc" as TranslationKey }]
-          : []),
       ],
     },
     {

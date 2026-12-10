@@ -22,7 +22,6 @@ const STATIC_PATHS = [
   "/zrazky",
   "/vietor",
   "/hlasenia",
-  "/snehova-pokryvka",
   "/aktuality",
   "/encyklopedia",
   "/diskusia",

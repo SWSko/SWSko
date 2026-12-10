@@ -82,7 +82,7 @@ const TILE_GROUPS: { title: string; tiles: Tile[] }[] = [
       { to: "/predpovede", icon: Newspaper, title: "Predpovede SWS", text: "Texty a mapy od nášho tímu. Pozri dátum a obdobie platnosti." },
       { to: "/predpoved-okresy", icon: CloudSun, title: "Predpoveď pre okres", text: "Vyber okres a pozri počasie na 3 dni podľa modelu." },
       { to: "/", icon: AlertTriangle, title: "Upozornenia SWS", text: "Na úvodnej stránke – mapa okresov, kde hrozí búrka, dážď, sneh, vietor či poľadovica." },
-      { to: "/snehova-pokryvka", icon: Snowflake, title: "Snehová pokrývka", text: "Koľko je snehu – merania SHMÚ, hlásenia ľudí a fotky." },
+      { to: "/hlasenia?zobrazit=sneh", icon: Snowflake, title: "Snehová pokrývka", text: "V Hláseniach na záložke Sneh – merania SHMÚ, hlásenia ľudí a fotky." },
     ],
   },
   {

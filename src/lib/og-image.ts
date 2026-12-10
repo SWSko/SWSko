@@ -5,7 +5,7 @@
  */
 const SITE = "https://swsko.sk";
 /** Zvýš po pregenerovaní obrázkov, aby si siete načítali nové. */
-const VERSION = "3";
+const VERSION = "4";
 
 const SECTIONS: Array<[prefix: string, image: string]> = [
   ["/radar-europa", "radar-europa"],
@@ -30,6 +30,9 @@ const SECTIONS: Array<[prefix: string, image: string]> = [
   ["/diskusia", "diskusia"],
   ["/chat", "chat"],
   ["/mapa", "mapa"],
+  ["/media", "media"],
+  ["/partneri", "partneri"],
+  ["/tu-a-teraz", "tu-a-teraz"],
   ["/kontakt", "kontakt"],
   ["/nahlasit-chybu", "kontakt"],
   ["/podmienky", "podmienky"],
