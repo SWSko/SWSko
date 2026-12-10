@@ -1,3 +1,4 @@
+import ForecastTabs from "@/components/ForecastTabs";
 import { Suspense, useMemo, useState } from "react";
 import { ClientOnly } from "@tanstack/react-router";
 import { useServerFn } from "@tanstack/react-start";
@@ -285,6 +286,7 @@ export default function DistrictForecastView({
   return (
     // Na mobile iné poradie: okres → dni → mapa → hodinová → modely (CSS order, PC ostáva ako bolo).
     <div className="mx-auto flex w-full max-w-6xl flex-col gap-5 px-4 py-6 sm:gap-8 sm:px-6 sm:py-10">
+      {country === "SK" ? <ForecastTabs active="models" className="order-first" /> : null}
       <header className="order-1 flex flex-wrap items-start justify-between gap-3 sm:gap-4">
         <div className="flex items-start gap-3 sm:gap-4">
           <span className="inline-flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-gradient-primary text-primary-foreground shadow-glow sm:h-12 sm:w-12">

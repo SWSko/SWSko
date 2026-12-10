@@ -1,3 +1,4 @@
+import ForecastTabs from "@/components/ForecastTabs";
 import { createFileRoute, Link } from "@tanstack/react-router";
 import { stripImageMarkers } from "@/lib/inline-images";
 import { EmptyState } from "@/components/DataState";
@@ -105,6 +106,7 @@ function ForecastsPage() {
 
   return (
     <div className="mx-auto w-full max-w-5xl px-4 py-6 sm:px-6 sm:py-14">
+      <ForecastTabs active="sws" className="mb-4 sm:mb-6" />
       <header className="mb-6 flex items-start gap-4 sm:mb-10">
         <span className="inline-flex h-12 w-12 items-center justify-center rounded-xl bg-gradient-primary text-primary-foreground shadow-glow">
           <CloudSun className="h-6 w-6" />
