@@ -1,16 +1,19 @@
 import { createFileRoute } from "@tanstack/react-router";
 
 /**
- * Príjem máp ALADIN z GitHub Actions (scripts/aladin/process.py) do bucketu „aladin“.
+ * Príjem máp ALADIN (scripts/aladin) a mriežok výškových máp (scripts/upper)
+ * z GitHub Actions do bucketu „aladin“.
  * Chránené tokenom ALADIN_UPLOAD_TOKEN (rovnaký v Lovable aj v GitHub secrets).
  *
- *   GET                        → aktuálny latest.json (alebo null)
+ *   GET  ?path=…               → manifest latest.json / upper/latest.json (alebo null)
  *   PUT  ?path=…               → nahrá jeden súbor (telo = obsah)
  *   POST {action:"init"}       → vytvorí verejný bucket, ak chýba
  *   POST {action:"delete", paths:[…]} → zmaže súbory starého behu
  */
 const BUCKET = "aladin";
 const FRAME = /^runs\/\d{10}\/[a-z0-9_]{1,20}\/\d{3}\.png$/;
+const UPPER = /^upper\/(gfs|ecmwf|icon)-(850|700|500)\.json$/;
+const MANIFESTS = new Set(["latest.json", "upper/latest.json"]);
 
 function authorized(request: Request): boolean {
   const expected = process.env.ALADIN_UPLOAD_TOKEN;
@@ -29,15 +32,18 @@ export const Route = createFileRoute("/api/public/aladin/upload")({
     handlers: {
       GET: async ({ request }) => {
         if (!authorized(request)) return deny();
+        const path = new URL(request.url).searchParams.get("path") ?? "latest.json";
+        if (!MANIFESTS.has(path)) return Response.json({ error: "bad path" }, { status: 400 });
         const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
-        const { data } = await supabaseAdmin.storage.from(BUCKET).download("latest.json");
+        const { data } = await supabaseAdmin.storage.from(BUCKET).download(path);
         return Response.json(data ? JSON.parse(await data.text()) : null);
       },
       PUT: async ({ request }) => {
         if (!authorized(request)) return deny();
         const path = new URL(request.url).searchParams.get("path") ?? "";
-        const isManifest = path === "latest.json";
-        if (!isManifest && !FRAME.test(path))
+        const isManifest = MANIFESTS.has(path);
+        const isJson = isManifest || UPPER.test(path);
+        if (!isJson && !FRAME.test(path))
           return Response.json({ error: "bad path" }, { status: 400 });
         const body = await request.arrayBuffer();
         if (!body.byteLength || body.byteLength > 2_000_000)
@@ -45,9 +51,9 @@ export const Route = createFileRoute("/api/public/aladin/upload")({
         const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
         const { error } = await supabaseAdmin.storage.from(BUCKET).upload(path, body, {
           upsert: true,
-          contentType: isManifest ? "application/json" : "image/png",
-          // snímky behu sa nemenia; manifest sa mení po každom behu
-          cacheControl: isManifest ? "60" : "604800",
+          contentType: isJson ? "application/json" : "image/png",
+          // snímky behu sa nemenia; manifest a mriežky výškových máp sa prepisujú
+          cacheControl: isManifest ? "60" : isJson ? "300" : "604800",
         });
         if (error) return Response.json({ error: error.message }, { status: 500 });
         return Response.json({ ok: true });

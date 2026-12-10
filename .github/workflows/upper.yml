@@ -1,0 +1,36 @@
+name: Výškové mapy
+
+# GFS, ECMWF a ICON → mriežky pre /vyskove-mapy. Ak je beh modelu už nahratý, preskočí sa.
+on:
+  schedule:
+    - cron: "20 */3 * * *"
+  workflow_dispatch:
+    inputs:
+      force:
+        description: "Spracovať znova aj už nahraté behy"
+        type: boolean
+        default: false
+
+concurrency:
+  group: upper
+  cancel-in-progress: false
+
+jobs:
+  process:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          sparse-checkout: scripts
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+          cache: pip
+          cache-dependency-path: scripts/upper/requirements.txt
+      - run: pip install -r scripts/upper/requirements.txt
+      - name: Spracovať a nahrať
+        env:
+          ALADIN_UPLOAD_TOKEN: ${{ secrets.ALADIN_UPLOAD_TOKEN }}
+          ALADIN_SITE: ${{ vars.ALADIN_SITE }}
+        run: python scripts/upper/process.py ${{ inputs.force && '--force' || '' }}

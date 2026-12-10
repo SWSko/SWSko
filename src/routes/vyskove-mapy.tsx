@@ -11,9 +11,9 @@ export const Route = createFileRoute("/vyskove-mapy")({
   head: () => ({
     meta: [
       { title: "Výškové mapy — teplota 850, 700 a 500 hPa | Severe Weather Slovakia" },
-      { name: "description", content: "Predpoveď teploty v hladinách 850, 700 a 500 hPa nad Európou z modelov GFS, ICON, ICON-EU a regionálneho HARMONIE-AROME." },
+      { name: "description", content: "Predpoveď teploty a geopotenciálu v hladinách 850, 700 a 500 hPa a tlaku pri zemi nad Európou z modelov GFS, ECMWF a ICON." },
       { property: "og:title", content: "Výškové mapy Európy — SWS" },
-      { property: "og:description", content: "Teplota v 850, 700 a 500 hPa nad Európou podľa modelov GFS, ICON, ICON-EU a HARMONIE-AROME." },
+      { property: "og:description", content: "Teplota a geopotenciál v 850, 700 a 500 hPa nad Európou podľa modelov GFS, ECMWF a ICON." },
       { property: "og:type", content: "website" },
       { property: "og:url", content: "https://swsko.sk/vyskove-mapy" },
       { name: "twitter:card", content: "summary_large_image" },
@@ -41,7 +41,7 @@ function UpperMapsPage() {
         </span>
         <div>
           <h1 className="text-2xl font-semibold tracking-tight sm:text-3xl">Výškové mapy</h1>
-          <p className="text-sm text-muted-foreground">Teplota v hladinách 850, 700 a 500 hPa nad Európou · GFS, ICON, ICON-EU a HARMONIE</p>
+          <p className="text-sm text-muted-foreground">Teplota, geopotenciál a tlak pri zemi nad Európou · GFS, ECMWF a ICON</p>
         </div>
       </header>
       <ClientOnly fallback={<Fallback />}>
@@ -50,7 +50,7 @@ function UpperMapsPage() {
         </Suspense>
       </ClientOnly>
       <p className="mt-4 text-xs text-muted-foreground">
-        Dáta: DWD ICON priamo z DWD (geoserver); NOAA GFS, DWD ICON-EU a KNMI HARMONIE-AROME cez Open-Meteo. Geopotenciál hladiny je v dekametroch (dam), tlak pri zemi je prepočítaný na hladinu mora. Prehľadová mriežka: GFS 2°, ostatné modely 1°; nejde o natívne rozlíšenie modelov. ICON-EU pokrýva európsku oblasť po 71° s. š. HARMONIE pokrýva iba časť Európy vrátane Slovenska; mimo dostupného územia sa teplota nezobrazuje. Časová os končí posledným dostupným termínom modelu, najviac +72 h.
+        Dáta: NOAA GFS (NOMADS), ECMWF IFS open data (CC BY 4.0) a DWD ICON (geoserver DWD). Mapy sa obnovujú po každom behu modelu. Mriežka 1° je prehľadová, nejde o natívne rozlíšenie modelov. Geopotenciál hladiny je v dekametroch (dam), tlak pri zemi je prepočítaný na hladinu mora. Časová os siaha do +84 h od behu modelu.
       </p>
     </div>
   );

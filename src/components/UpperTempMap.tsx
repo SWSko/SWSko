@@ -12,6 +12,7 @@ import {
   type UpperLevel, type UpperModel, type UpperTempData,
 } from "@/lib/upper-temp";
 import { fmtC } from "@/lib/format-num";
+import { aladinBase } from "@/lib/aladin";
 
 const fmtTime = (iso: string) =>
   new Date(iso).toLocaleString("sk-SK", { weekday: "short", day: "numeric", month: "numeric", hour: "2-digit", minute: "2-digit" });
@@ -26,14 +27,14 @@ function upperTempOptions(model: UpperModel, level: UpperLevel) {
   return {
     queryKey: ["upper-temp", model, level],
     queryFn: async (): Promise<UpperTempData> => {
-      const res = await fetch(`/api/public/weather/upper-temp?model=${model}&level=${level}`);
-      const body = await res.json();
-      if (!res.ok) throw new Error(body.error ?? "Dáta nie sú dostupné");
-      return body;
+      // mriežky pripravuje GitHub Actions (scripts/upper) do verejného úložiska
+      const res = await fetch(`${aladinBase()}/upper/${model}-${level}.json?t=${Math.floor(Date.now() / 300_000)}`);
+      if (!res.ok) throw new Error("Dáta modelu zatiaľ nie sú pripravené");
+      return (await res.json()) as UpperTempData;
     },
     staleTime: 15 * 60_000,
-    retry: 30,
-    retryDelay: 15_000,
+    retry: 2,
+    retryDelay: 5_000,
   };
 }
 
@@ -239,6 +240,15 @@ export default function UpperTempMap() {
   })) });
   const d = q.data;
   const count = d?.times.length ?? 0;
+  // po načítaní modelu začni pri aktuálnom čase (mriežky začínajú behom modelu)
+  const startedFor = useRef<string | null>(null);
+  useEffect(() => {
+    if (!d || startedFor.current === `${d.model}-${d.times[0]}`) return;
+    startedFor.current = `${d.model}-${d.times[0]}`;
+    const now = Date.now() - 90 * 60_000;
+    const i = d.times.findIndex((t) => Date.parse(t) >= now);
+    setFrame(i < 0 ? 0 : i);
+  }, [d]);
   const f = Math.min(frame, Math.max(0, count - 1));
 
   const timer = useRef<number>(0);
@@ -302,7 +312,7 @@ export default function UpperTempMap() {
           <MapGrab onMap={grab} />
           <ClickProbe onClick={setProbe} />
           <TileLayer url="https://services.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/{z}/{y}/{x}"
-            attribution="Esri World Imagery | ICON © DWD | GFS, ICON-EU, HARMONIE via Open-Meteo" maxNativeZoom={19} maxZoom={9} />
+            attribution="Esri World Imagery | GFS © NOAA | ECMWF IFS open data (CC BY 4.0) | ICON © DWD" maxNativeZoom={19} maxZoom={9} />
           <Pane name="iso" style={{ zIndex: 450 }} />
           {imageUrl && bounds && <ImageOverlay url={imageUrl} bounds={bounds} opacity={0.92} />}
           {borders && <GeoJSON data={borders} pane="iso" interactive={false} style={{ color: "#0f172a", weight: 0.5, opacity: 0.3, fill: false }} />}
@@ -358,7 +368,13 @@ export default function UpperTempMap() {
           <input type="range" min={0} max={count - 1} value={f} onChange={(e) => { setPlaying(false); setFrame(Number(e.target.value)); }}
             className="flex-1 accent-primary" aria-label="Čas predpovede" />
           <span className="w-40 text-right text-xs tabular-nums">
-            {fmtTime(d.times[f])} <span className="text-muted-foreground">(+{f * 3} h)</span>
+            {fmtTime(d.times[f])}{" "}
+            <span className="text-muted-foreground">
+              ({(() => {
+                const h = Math.round((Date.parse(d.times[f]) - Date.now()) / 3_600_000);
+                return h >= 0 ? `+${h}` : `${h}`;
+              })()} h)
+            </span>
           </span>
         </div>
       )}

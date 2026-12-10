@@ -432,7 +432,7 @@ def http(url: str, method: str = "GET", data: bytes | None = None, headers: dict
         except urllib.error.HTTPError as e:
             if e.code < 500 or attempt == 3:
                 return e.code, e.read()
-        except urllib.error.URLError:
+        except (urllib.error.URLError, OSError):  # aj SSL a timeouty
             if attempt == 3:
                 raise
         time.sleep(2 * (attempt + 1))
@@ -479,8 +479,9 @@ class Storage:
         body = json.dumps({"action": "init"}).encode()
         self._check("init", *http(self.url, "POST", body, {**self.h, "Content-Type": "application/json"}))
 
-    def get_manifest(self):
-        return json.loads(self._check("manifest", *http(self.url, headers=self.h)))
+    def get_manifest(self, path: str = "latest.json"):
+        q = urllib.parse.quote(path, safe="/")
+        return json.loads(self._check("manifest", *http(f"{self.url}?path={q}", headers=self.h)))
 
     def put(self, path: str, data: bytes) -> None:
         q = urllib.parse.quote(path, safe="/")
