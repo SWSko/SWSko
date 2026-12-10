@@ -7,6 +7,7 @@ import { useQueries, useQuery } from "@tanstack/react-query";
 import { contours } from "d3-contour";
 import { Download, Loader2, Pause, Play } from "lucide-react";
 import { Button } from "@/components/ui/button";
+import { LockToBounds, SkBorder } from "@/components/LockToBounds";
 import {
   LEVEL_RANGE, TEMP_STEP, UPPER_LEVELS, UPPER_MODELS, UPPER_MODEL_LABEL, sampleGrid, tempBand, tempColor,
   type UpperLevel, type UpperModel, type UpperTempData,
@@ -266,8 +267,12 @@ export default function UpperTempMap() {
   const mslpLines = useMemo(() => (d && showMslp ? isolinesStep(d, f, d.mslp?.[f], 5) : []), [d, f, showMslp]);
   const gphLabels = useMemo(() => labelled(gphLines), [gphLines]);
   const mslpLabels = useMemo(() => labelled(mslpLines), [mslpLines]);
-  const bounds: [[number, number], [number, number]] | null = d
-    ? [[d.lats[0], d.lons[0]], [d.lats[d.lats.length - 1], d.lons[d.lons.length - 1]]] : null;
+  const lats = d?.lats, lons = d?.lons;
+  // stabilná referencia – zámok mapy sa neprepočítava pri každom snímku animácie
+  const bounds = useMemo<[[number, number], [number, number]] | null>(
+    () => (lats && lons ? [[lats[0], lons[0]], [lats[lats.length - 1], lons[lons.length - 1]]] : null),
+    [lats?.[0], lats?.[lats.length - 1], lons?.[0], lons?.[lons.length - 1]], // eslint-disable-line react-hooks/exhaustive-deps
+  );
 
   const probeVals = probe && d ? UPPER_MODELS.map((m) => {
     const src = m === model ? d : comparisons[comparisonModels.indexOf(m)]?.data;
@@ -350,6 +355,8 @@ export default function UpperTempMap() {
               </div>
             </Popup>
           )}
+          <SkBorder zIndex={460} />
+          {bounds && <LockToBounds bounds={bounds} />}
           <MapFullscreen />
         </MapContainer>
         {!d && (

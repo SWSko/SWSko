@@ -1,0 +1,64 @@
+import { useEffect, useState } from "react";
+import { GeoJSON, Pane, useMap } from "react-leaflet";
+import type { FeatureCollection } from "geojson";
+import type { LatLngBoundsExpression } from "leaflet";
+import { outlineOf } from "@/lib/geo-outline";
+
+/** Mapa nepustí mimo výrezu s dátami – ani posunom, ani oddialením (aj na celej obrazovke). */
+export function LockToBounds({ bounds }: { bounds: LatLngBoundsExpression }) {
+  const map = useMap();
+  useEffect(() => {
+    const fit = () => {
+      map.setMaxBounds(bounds);
+      const min = map.getBoundsZoom(bounds, true);
+      map.setMinZoom(min);
+      if (map.getZoom() < min) map.setZoom(min);
+      map.panInsideBounds(bounds, { animate: false });
+    };
+    fit();
+    map.on("resize", fit);
+    return () => {
+      map.off("resize", fit);
+    };
+  }, [map, bounds]);
+  return null;
+}
+
+/** Presná hranica Slovenska (obrys z okresov – rovnaký ako na družici). */
+export function useSkOutline() {
+  const [g, setG] = useState<FeatureCollection | null>(null);
+  useEffect(() => {
+    let cancel = false;
+    fetch("/data/sk-districts.geojson")
+      .then((r) => r.json())
+      .then((d: FeatureCollection) => !cancel && setG(outlineOf(d)))
+      .catch(() => {});
+    return () => {
+      cancel = true;
+    };
+  }, []);
+  return g;
+}
+
+/** Zvýraznená hranica SK: tmavý lem + biela čiara, viditeľná nad svetlými aj tmavými vrstvami. */
+export function SkBorder({ zIndex = 620 }: { zIndex?: number }) {
+  const outline = useSkOutline();
+  return (
+    <Pane name="sk-border" style={{ zIndex, pointerEvents: "none" }}>
+      {outline ? (
+        <>
+          <GeoJSON
+            data={outline}
+            interactive={false}
+            style={() => ({ color: "#0b1020", weight: 4, opacity: 0.55, fill: false })}
+          />
+          <GeoJSON
+            data={outline}
+            interactive={false}
+            style={() => ({ color: "#ffffff", weight: 2, opacity: 0.95, fill: false })}
+          />
+        </>
+      ) : null}
+    </Pane>
+  );
+}
