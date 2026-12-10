@@ -1,5 +1,7 @@
 import { useT } from "@/i18n";
-import { createFileRoute, ClientOnly, useLocation } from "@tanstack/react-router";
+import { createFileRoute, ClientOnly, useLocation, useNavigate } from "@tanstack/react-router";
+import { MapAreaToggle } from "@/components/MapAreaToggle";
+import { useMapArea } from "@/lib/map-area";
 import { Suspense } from "react";
 import { lazyRetry } from "@/lib/lazy-retry";
 import { Radar as RadarIcon, Loader2 } from "lucide-react";
@@ -46,6 +48,8 @@ function EuroRadarPage() {
   const t = useT();
   usePageView("page", "radar-europa");
   const location = useLocation();
+  const navigate = useNavigate();
+  const [area, setArea] = useMapArea();
   const shareUrl = `https://swsko.sk${location.pathname}`;
   return (
     <div className="mx-auto w-full max-w-6xl px-4 py-10 sm:px-6 sm:py-14">
@@ -73,6 +77,15 @@ function EuroRadarPage() {
         </div>
       </header>
 
+      {/* výrez ako na stránke Radar – Slovensko / okolie vedú späť na /radar */}
+      <MapAreaToggle
+        area={area}
+        onChange={(a) => {
+          setArea(a);
+          void navigate({ to: "/radar" });
+        }}
+        extra={{ label: "Európa", active: true, onSelect: () => {} }}
+      />
       <ClientOnly fallback={<LoadingFallback />}>
         <Suspense fallback={<LoadingFallback />}>
           <EuroRadarMap />

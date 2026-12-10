@@ -1,5 +1,6 @@
 import MapFullscreen from "@/components/MapFullscreen";
 import { useEffect, useMemo, useState } from "react";
+import { useNavigate } from "@tanstack/react-router";
 import { MapContainer, GeoJSON, ImageOverlay, Pane, TileLayer } from "react-leaflet";
 import L from "leaflet";
 import "leaflet/dist/leaflet.css";
@@ -32,6 +33,7 @@ export default function RadarStaticMap() {
   const [loaded, setLoaded] = useState<Record<string, string>>({});
   const ready = frames.filter((f) => loaded[f.file]).length;
   const [area, setArea] = useMapArea();
+  const navigate = useNavigate();
 
   useEffect(() => {
     let cancel = false;
@@ -114,7 +116,11 @@ export default function RadarStaticMap() {
 
   return (
     <>
-      <MapAreaToggle area={area} onChange={setArea} />
+      <MapAreaToggle
+        area={area}
+        onChange={setArea}
+        extra={{ label: "Európa", active: false, onSelect: () => void navigate({ to: "/radar-europa" }) }}
+      />
 
       <div className="mb-2 flex flex-wrap items-center gap-2 text-xs">
         <span className="inline-flex items-center gap-1.5 rounded-lg border border-border/70 bg-card/60 px-3 py-1.5 font-medium text-foreground">

@@ -174,11 +174,11 @@ export function navFor(country: CountryCode): NavEntry[] {
   return [
     { kind: "link", to: "/", labelKey: "nav.home" },
     {
+      // predpovede: tím SWS, modely po okresoch, ALADIN a výškové mapy
       kind: "group",
-      id: "weather",
-      labelKey: "nav.weather",
+      id: "forecasts",
+      labelKey: "nav.forecastGroup",
       items: [
-        { to: p("/pocasie"), labelKey: "nav.temps", descKey: d.temps },
         ...(country === "SK"
           ? [
               {
@@ -189,19 +189,25 @@ export function navFor(country: CountryCode): NavEntry[] {
             ]
           : []),
         { to: p("/predpoved-okresy"), labelKey: "nav.districts", descKey: d.districts },
-        ...(country === "SK"
-          ? [
-              { to: "/snehova-pokryvka", labelKey: "nav.snow" as TranslationKey, descKey: "nav.snow.desc" as TranslationKey },
-              { to: "/odchylky", labelKey: "nav.anomaly" as TranslationKey, descKey: "nav.anomaly.desc" as TranslationKey },
-              { to: "/bleskova-bilancia", labelKey: "nav.lightningBalance" as TranslationKey, descKey: "nav.lightningBalance.desc" as TranslationKey },
-            ]
-          : []),
         { to: "/model-aladin", labelKey: "nav.aladin", descKey: "nav.aladin.desc" },
         { to: "/vyskove-mapy", labelKey: "nav.upperMaps", descKey: "nav.upperMaps.desc" },
-        { to: "/radar-europa", labelKey: "nav.euroRadar", descKey: "nav.pl.radar.desc" },
       ],
     },
-    // mapy sú stále v lište pod hlavičkou (MapBar), v menu ich neopakujeme
+    // Merania staníc (= Teplota) a Radar Európa (výrez na stránke Radar) sú v lište máp, tu ich neopakujeme.
+    ...(country === "SK"
+      ? [
+          {
+            // štatistiky javov za obdobie
+            kind: "group" as const,
+            id: "stats",
+            labelKey: "nav.stats" as TranslationKey,
+            items: [
+              { to: "/odchylky", labelKey: "nav.anomaly" as TranslationKey, descKey: "nav.anomaly.desc" as TranslationKey },
+              { to: "/bleskova-bilancia", labelKey: "nav.lightningBalance" as TranslationKey, descKey: "nav.lightningBalance.desc" as TranslationKey },
+            ],
+          },
+        ]
+      : []),
     {
       kind: "group",
       id: "komunita",
@@ -209,6 +215,10 @@ export function navFor(country: CountryCode): NavEntry[] {
       items: [
         { to: "/diskusia", labelKey: "nav.forum", descKey: "nav.forum.desc" },
         { to: "/aktuality", labelKey: "nav.news", descKey: "nav.news.desc" },
+        // snehová pokrývka vychádza najmä z hlásení ľudí
+        ...(country === "SK"
+          ? [{ to: "/snehova-pokryvka", labelKey: "nav.snow" as TranslationKey, descKey: "nav.snow.desc" as TranslationKey }]
+          : []),
       ],
     },
     {
