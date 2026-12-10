@@ -9,7 +9,7 @@ import { Download, Loader2, Pause, Play } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { LockToBounds, SkBorder } from "@/components/LockToBounds";
 import {
-  LEVEL_RANGE, TEMP_STEP, UPPER_LEVELS, UPPER_MODELS, UPPER_MODEL_LABEL, sampleGrid, tempBand, tempColor,
+  GPH_RANGE, GPH_STEP, LEVEL_RANGE, TEMP_STEP, UPPER_LEVELS, gphColor, UPPER_MODELS, UPPER_MODEL_LABEL, sampleGrid, tempColor,
   type UpperLevel, type UpperModel, type UpperTempData,
 } from "@/lib/upper-temp";
 import { fmtC } from "@/lib/format-num";
@@ -46,8 +46,18 @@ function useUpperTemp(model: UpperModel, level: UpperLevel) {
 const mercY = (lat: number) => Math.log(Math.tan(Math.PI / 4 + (lat * Math.PI) / 360));
 const invMercY = (y: number) => (360 / Math.PI) * Math.atan(Math.exp(y)) - 90;
 
+/** Farebná plocha: teplota alebo geopotenciál (rovnaká paleta, iné rozsahy). */
+type Fill = "temp" | "gph" | "none";
+function fillScale(level: UpperLevel, fill: "temp" | "gph") {
+  return fill === "temp"
+    ? { range: LEVEL_RANGE[level], step: TEMP_STEP, tick: 6, unit: "°C", color: (v: number) => tempColor(level, v) }
+    : { range: GPH_RANGE[level], step: GPH_STEP, tick: level === 500 ? 12 : 8, unit: "dam", color: (v: number) => gphColor(level, v) };
+}
+
 /** Renders the field into a Mercator-projected image matching Leaflet's projection. */
-function renderField(d: UpperTempData, frame: number, w = 700, h = 600) {
+function renderField(d: UpperTempData, frame: number, w = 700, h = 600, fill: "temp" | "gph" = "temp") {
+  const grids = fill === "temp" ? d.values : d.gph;
+  const color = fillScale(d.level, fill).color;
   const c = document.createElement("canvas");
   c.width = w; c.height = h;
   const ctx = c.getContext("2d");
@@ -59,10 +69,10 @@ function renderField(d: UpperTempData, frame: number, w = 700, h = 600) {
     const lat = invMercY(yN - ((py + 0.5) / h) * (yN - yS));
     for (let px = 0; px < w; px++) {
       const lon = wl + ((px + 0.5) / w) * (el - wl);
-      const t = sampleGrid(d, frame, lat, lon);
+      const t = sampleGrid(d, frame, lat, lon, grids);
       const i = (py * w + px) * 4;
       if (t == null) continue;
-      const [r, g, b] = tempColor(d.level, tempBand(t));
+      const [r, g, b] = color(t);
       img.data[i] = r; img.data[i + 1] = g; img.data[i + 2] = b; img.data[i + 3] = 255;
     }
   }
@@ -134,21 +144,26 @@ function ClickProbe({ onClick }: { onClick: (ll: L.LatLng) => void }) {
   return null;
 }
 
-function Legend({ level, className = "" }: { level: UpperLevel; className?: string }) {
-  const [lo, hi] = LEVEL_RANGE[level];
-  const bands = Array.from({ length: Math.round((hi - lo) / TEMP_STEP) }, (_, i) => lo + i * TEMP_STEP + TEMP_STEP / 2);
-  const ticks = Array.from({ length: Math.round((hi - lo) / 6) + 1 }, (_, i) => lo + i * 6);
+function Legend({ level, fill, className = "" }: { level: UpperLevel; fill: "temp" | "gph"; className?: string }) {
+  const sc = fillScale(level, fill);
+  const [lo, hi] = sc.range;
+  const bands = Array.from({ length: Math.round((hi - lo) / sc.step) }, (_, i) => lo + i * sc.step + sc.step / 2);
+  const ticks = Array.from({ length: Math.floor((hi - lo) / sc.tick) + 1 }, (_, i) => lo + i * sc.tick);
   return (
     <div className={className}>
       <div className="flex h-3 overflow-hidden rounded">
-        {bands.map((t) => <span key={t} className="flex-1" style={{ background: `rgb(${tempColor(level, t).join(",")})` }} />)}
+        {bands.map((t) => <span key={t} className="flex-1" style={{ background: `rgb(${sc.color(t).join(",")})` }} />)}
       </div>
       <div className="relative mt-1 h-4 text-[10px] text-muted-foreground">
         {ticks.map((t) => (
           <span key={t} className="absolute -translate-x-1/2" style={{ left: `${((t - lo) / (hi - lo)) * 100}%` }}>{t}</span>
         ))}
       </div>
-      <p className="text-[11px] text-muted-foreground">Teplota v hladine {level} hPa (°C) v pásoch po {TEMP_STEP} °C, izotermy po {TEMP_STEP} °C, 0 °C hrubšie</p>
+      <p className="text-[11px] text-muted-foreground">
+        {fill === "temp"
+          ? `Teplota v hladine ${level} hPa (°C) v pásoch po ${TEMP_STEP} °C, izotermy po ${TEMP_STEP} °C, 0 °C hrubšie`
+          : `Geopotenciál hladiny ${level} hPa (dam) v pásoch po ${GPH_STEP} dam – nízke hodnoty (fialová, modrá) = studený vzduch a tlaková níž, vysoké (žltá, červená) = teplý vzduch a výšková výš`}
+      </p>
     </div>
   );
 }
@@ -156,6 +171,8 @@ function Legend({ level, className = "" }: { level: UpperLevel; className?: stri
 type View = { s: number; n: number; w: number; e: number };
 /** Vrstvy na obrázku – presne tie, ktoré sú zapnuté na mape. */
 type ExportLayers = {
+  fill: Fill;
+  /** izotermy (len pri ploche teploty) */
   temp: Iso[] | null;
   gph: { lines: Iso[]; labels: Set<Iso> } | null;
   mslp: { lines: Iso[]; labels: Set<Iso> } | null;
@@ -166,7 +183,7 @@ async function exportImage(d: UpperTempData, frame: number, layers: ExportLayers
   const W = 1600;
   const vN = mercY(view.n), vS = mercY(view.s);
   const MAPH = Math.round(Math.min(2000, Math.max(700, W * (vN - vS) / ((view.e - view.w) * Math.PI / 180))));
-  const H = MAPH + (layers.temp ? 320 : 190);
+  const H = MAPH + (layers.fill !== "none" ? 320 : 190);
   const c = document.createElement("canvas");
   c.width = W; c.height = H;
   const ctx = c.getContext("2d");
@@ -181,10 +198,10 @@ async function exportImage(d: UpperTempData, frame: number, layers: ExportLayers
   const fx0 = px(wl), fx1 = px(el), fy0 = py(n), fy1 = py(s);
   const zoomK = Math.max(1, (el - wl) / (view.e - view.w));
   ctx.imageSmoothingEnabled = false;
-  if (layers.temp) {
-    ctx.drawImage(renderField(d, frame, Math.min(2400, Math.round(800 * zoomK)), Math.min(2000, Math.round(650 * zoomK))), fx0, fy0, fx1 - fx0, fy1 - fy0);
+  if (layers.fill !== "none") {
+    ctx.drawImage(renderField(d, frame, Math.min(2400, Math.round(800 * zoomK)), Math.min(2000, Math.round(650 * zoomK)), layers.fill), fx0, fy0, fx1 - fx0, fy1 - fy0);
   } else {
-    ctx.fillStyle = "#1e293b"; ctx.fillRect(0, top, W, MAPH); // bez teploty neutrálne pozadie
+    ctx.fillStyle = "#1e293b"; ctx.fillRect(0, top, W, MAPH); // bez plochy neutrálne pozadie
   }
   // Isotherms first (dark, thin), then borders on top in a contrasting light dashed style so they never blend.
   for (const iso of isos) {
@@ -248,27 +265,26 @@ async function exportImage(d: UpperTempData, frame: number, layers: ExportLayers
     ctx.textAlign = "left"; ctx.textBaseline = "alphabetic";
   };
   // geopotenciál: tmavé čiary nad teplotou, svetlé na neutrálnom pozadí
-  if (layers.gph) drawLines(layers.gph, layers.temp ? "#0b1020" : "#e2e8f0", () => 2.4, []);
+  if (layers.gph) drawLines(layers.gph, layers.fill !== "none" ? "#0b1020" : "#e2e8f0", () => 2.4, []);
   if (layers.mslp) drawLines(layers.mslp, "#ffffff", (v) => (v === 1015 ? 2.8 : 1.8), [9, 6]);
   ctx.restore();
   ctx.fillStyle = "#0b1220"; ctx.fillRect(0, 0, W, top); ctx.fillRect(0, top + MAPH, W, H - top - MAPH);
   ctx.fillStyle = "#ffffff"; ctx.font = "bold 44px system-ui, sans-serif";
   const parts = [
-    layers.temp ? `Teplota ${d.level} hPa` : null,
-    layers.gph ? `${layers.temp ? "geopotenciál" : `Geopotenciál ${d.level} hPa`}` : null,
+    layers.fill === "temp" ? `Teplota ${d.level} hPa` : null,
+    layers.fill === "gph" || layers.gph ? `${layers.fill === "temp" ? "geopotenciál" : `Geopotenciál ${d.level} hPa`}` : null,
     layers.mslp ? "tlak pri zemi" : null,
   ].filter(Boolean).join(" + ");
   ctx.fillText(`${parts.charAt(0).toUpperCase()}${parts.slice(1)} · ${UPPER_MODEL_LABEL[d.model]}`, 40, 62);
   ctx.font = "26px system-ui, sans-serif"; ctx.fillStyle = "#cbd5e1";
   ctx.fillText(`Platnosť: ${fmtTime(d.times[frame])}`, 40, 96);
-  const [lo, hi] = LEVEL_RANGE[d.level];
   const lx = 40, lw = W - 80, ly = top + MAPH + 50;
   const notes = [
-    layers.gph ? `${layers.temp ? "čierne" : "svetlé"} čiary: geopotenciál po 4 dam` : null,
+    layers.gph ? `${layers.fill !== "none" ? "čierne" : "svetlé"} čiary: geopotenciál po 4 dam` : null,
     layers.mslp ? "biele prerušované: tlak pri zemi po 5 hPa" : null,
   ].filter(Boolean).join(" · ");
   const source = "GFS © NOAA · ECMWF IFS open data (CC BY 4.0) · ICON © DWD";
-  if (!layers.temp) {
+  if (layers.fill === "none") {
     ctx.fillStyle = "#cbd5e1"; ctx.font = "24px system-ui, sans-serif";
     ctx.fillText(notes, lx, ly);
     ctx.fillStyle = "#94a3b8"; ctx.font = "22px system-ui, sans-serif";
@@ -276,21 +292,24 @@ async function exportImage(d: UpperTempData, frame: number, layers: ExportLayers
     ctx.textAlign = "right"; ctx.fillStyle = "#ffffff"; ctx.font = "bold 26px system-ui, sans-serif";
     ctx.fillText("Severe Weather Slovakia · swsko.sk", W - 40, ly + 50);
   } else {
-  const nBands = Math.round((hi - lo) / TEMP_STEP);
+  const sc = fillScale(d.level, layers.fill);
+  const [lo, hi] = sc.range;
+  const nBands = Math.round((hi - lo) / sc.step);
   const bandW = lw / nBands;
   for (let i = 0; i < nBands; i++) {
-    ctx.fillStyle = `rgb(${tempColor(d.level, lo + i * TEMP_STEP + TEMP_STEP / 2).join(",")})`;
+    ctx.fillStyle = `rgb(${sc.color(lo + i * sc.step + sc.step / 2).join(",")})`;
     ctx.fillRect(lx + i * bandW, ly, Math.ceil(bandW), 30);
   }
   ctx.fillStyle = "#e2e8f0"; ctx.font = "22px system-ui, sans-serif"; ctx.textAlign = "center";
-  for (let t = lo; t <= hi; t += 6) ctx.fillText(`${t}`, lx + ((t - lo) / (hi - lo)) * lw, ly + 60);
+  for (let t = lo; t <= hi; t += sc.tick) ctx.fillText(`${t}`, lx + ((t - lo) / (hi - lo)) * lw, ly + 60);
   ctx.textAlign = "left"; ctx.fillStyle = "#94a3b8"; ctx.font = "22px system-ui, sans-serif";
-  ctx.fillText(`°C · pásy a izotermy po ${TEMP_STEP} °C${notes ? ` · ${notes}` : ""}`, lx, ly + 100);
+  const fillNote = layers.fill === "temp" ? `°C · pásy a izotermy po ${TEMP_STEP} °C` : `dam · geopotenciál v pásoch po ${GPH_STEP} dam`;
+  ctx.fillText(`${fillNote}${notes ? ` · ${notes}` : ""}`, lx, ly + 100);
   ctx.fillText(source, lx, ly + 135);
   ctx.textAlign = "right"; ctx.fillStyle = "#ffffff"; ctx.font = "bold 26px system-ui, sans-serif";
   ctx.fillText("Severe Weather Slovakia · swsko.sk", W - 40, ly + 135);
   }
-  const kind = [layers.temp && "teplota", layers.gph && "geopotencial", layers.mslp && "tlak"].filter(Boolean).join("-");
+  const kind = [layers.fill === "temp" && "teplota", (layers.fill === "gph" || layers.gph) && "geopotencial", layers.mslp && "tlak"].filter(Boolean).join("-");
   const a = document.createElement("a");
   a.download = `sws-${kind}-${d.level}hpa-${d.model}-${d.times[frame].slice(0, 13).replace(/[-T:]/g, "")}.png`;
   a.href = c.toDataURL("image/png");
@@ -303,7 +322,7 @@ export default function UpperTempMap() {
   const [frame, setFrame] = useState(0);
   const [playing, setPlaying] = useState(false);
   const [probe, setProbe] = useState<L.LatLng | null>(null);
-  const [showTemp, setShowTemp] = useState(true);
+  const [fill, setFill] = useState<Fill>("temp");
   const borders = useBorders();
   const mapRef = useRef<L.Map | null>(null);
   const grab = useMemo(() => (m: L.Map) => { mapRef.current = m; }, []);
@@ -332,7 +351,13 @@ export default function UpperTempMap() {
     return () => window.clearInterval(timer.current);
   }, [playing, count]);
 
-  const imageUrl = useMemo(() => (d && showTemp ? renderField(d, f).toDataURL() : null), [d, f, showTemp]);
+  // bez geopotenciálu v dátach (starší súbor) ostáva plocha teploty
+  const activeFill: Fill = fill === "gph" && !d?.gph ? "temp" : fill;
+  const showTemp = activeFill === "temp";
+  const imageUrl = useMemo(
+    () => (d && activeFill !== "none" ? renderField(d, f, 700, 600, activeFill).toDataURL() : null),
+    [d, f, activeFill],
+  );
   const isos = useMemo(() => (d && showTemp ? isotherms(d, f) : []), [d, f, showTemp]);
   const [showGph, setShowGph] = useState(true);
   const [showMslp, setShowMslp] = useState(false);
@@ -366,20 +391,27 @@ export default function UpperTempMap() {
             <Button key={m} size="sm" variant={m === model ? "default" : "ghost"} onClick={() => setModel(m)}>{UPPER_MODEL_LABEL[m]}</Button>
           ))}
         </div>
-        <div className="flex flex-wrap rounded-lg border border-border p-0.5">
-          <Button size="sm" variant={showTemp ? "default" : "ghost"} aria-pressed={showTemp}
-            onClick={() => setShowTemp((v) => !v)}>Teplota</Button>
+        <div className="flex flex-wrap items-center rounded-lg border border-border p-0.5" aria-label="Farebná plocha">
+          <span className="px-2 text-xs text-muted-foreground">Plocha</span>
+          {([["temp", "Teplota"], ["gph", "Geopotenciál"], ["none", "Bez plochy"]] as const).map(([k, label]) => (
+            <Button key={k} size="sm" variant={activeFill === k ? "default" : "ghost"} aria-pressed={activeFill === k}
+              disabled={k === "gph" && !!d && !d.gph} onClick={() => setFill(k)}>{label}</Button>
+          ))}
+        </div>
+        <div className="flex flex-wrap items-center rounded-lg border border-border p-0.5" aria-label="Čiary">
+          <span className="px-2 text-xs text-muted-foreground">Čiary</span>
           <Button size="sm" variant={showGph ? "default" : "ghost"} aria-pressed={showGph} disabled={!!d && !d.gph}
             onClick={() => setShowGph((v) => !v)}>Geopotenciál</Button>
           <Button size="sm" variant={showMslp ? "default" : "ghost"} aria-pressed={showMslp} disabled={!!d && !d.mslp}
             onClick={() => setShowMslp((v) => !v)}>Tlak pri zemi</Button>
         </div>
-        <Button size="sm" variant="outline" className="ml-auto" disabled={!d || (!showTemp && !gphLines.length && !mslpLines.length)} onClick={() => {
+        <Button size="sm" variant="outline" className="ml-auto" disabled={!d || (activeFill === "none" && !gphLines.length && !mslpLines.length)} onClick={() => {
           if (!d) return;
           const b = mapRef.current?.getBounds();
           const view = b ? { s: Math.max(-85, b.getSouth()), n: Math.min(85, b.getNorth()), w: b.getWest(), e: b.getEast() }
             : { s: d.lats[0], n: d.lats[d.lats.length - 1], w: d.lons[0], e: d.lons[d.lons.length - 1] };
           void exportImage(d, f, {
+            fill: activeFill,
             temp: showTemp ? isos : null,
             gph: gphLines.length ? { lines: gphLines, labels: gphLabels } : null,
             mslp: mslpLines.length ? { lines: mslpLines, labels: mslpLabels } : null,
@@ -410,7 +442,7 @@ export default function UpperTempMap() {
           ))}
           {gphLines.map((line, i) => (
             <Polyline key={`g-${f}-${line.value}-${i}`} pane="iso" positions={line.points} interactive={false}
-              pathOptions={{ color: showTemp ? "#0b1020" : "#f8fafc", weight: 1.8, opacity: 0.85 }}>
+              pathOptions={{ color: activeFill !== "none" ? "#0b1020" : "#f8fafc", weight: 1.8, opacity: 0.85 }}>
               {gphLabels.has(line) && (
                 <Tooltip permanent direction="center" className="europe-isobar-label">{line.value}</Tooltip>
               )}
@@ -468,10 +500,10 @@ export default function UpperTempMap() {
       {d?.fetchedAt && Date.now() - Date.parse(d.fetchedAt) > 6 * 60 * 60_000 && (
         <p className="text-xs text-muted-foreground">Zobrazená uložená predpoveď · dáta stiahnuté {fmtTime(d.fetchedAt)}. Novšie dáta sa obnovia podľa dostupnosti zdroja.</p>
       )}
-      {showTemp ? <Legend level={level} /> : null}
+      {activeFill !== "none" ? <Legend level={level} fill={activeFill} /> : null}
       {(showGph && d?.gph) || (showMslp && d?.mslp) ? (
         <p className="-mt-2 text-[11px] text-muted-foreground">
-          {showGph && d?.gph ? `${showTemp ? "Čierne" : "Svetlé"} čiary: geopotenciál ${level} hPa po 4 dam. ` : ""}
+          {showGph && d?.gph ? `${activeFill !== "none" ? "Čierne" : "Svetlé"} čiary: geopotenciál ${level} hPa po 4 dam. ` : ""}
           {showMslp && d?.mslp ? "Biele prerušované: tlak prepočítaný na hladinu mora po 5 hPa." : ""}
         </p>
       ) : null}

@@ -52,7 +52,11 @@ export function tempBand(t: number, step = TEMP_STEP): number {
 /** Select a fixed shade for a 2 °C band; never interpolate additional shades. */
 export function tempColor(level: UpperLevel, t: number): [number, number, number] {
   const [lo, hi] = LEVEL_RANGE[level];
-  const f = Math.min(1, Math.max(0, (tempBand(t) - lo) / (hi - lo)));
+  return paletteAt(Math.min(1, Math.max(0, (tempBand(t) - lo) / (hi - lo))));
+}
+
+/** Odtieň palety pre podiel 0–1 rozsahu (spoločné pre teplotu aj geopotenciál). */
+function paletteAt(f: number): [number, number, number] {
   let start = 0;
   for (const family of COLOR_FAMILIES) {
     if (f < family.end || family.end === 1) {
@@ -64,9 +68,29 @@ export function tempColor(level: UpperLevel, t: number): [number, number, number
   return [230, 125, 205];
 }
 
+/** Geopotenciál: farebný rozsah (dam) pre každú hladinu – rovnaké spektrum ako teplota. */
+export const GPH_RANGE: Record<UpperLevel, [number, number]> = {
+  850: [104, 168],
+  700: [256, 324],
+  500: [500, 596],
+};
+export const GPH_STEP = 4;
+
+/** Farba 4-dam pásu geopotenciálu – rovnaká paleta ako teplota (nízky = fialová/modrá, vysoký = červená). */
+export function gphColor(level: UpperLevel, v: number): [number, number, number] {
+  const [lo, hi] = GPH_RANGE[level];
+  return paletteAt(Math.min(1, Math.max(0, (tempBand(v, GPH_STEP) - lo) / (hi - lo))));
+}
+
 /** Bilinear interpolation of the grid at a lat/lon, null outside. */
-export function sampleGrid(d: UpperTempData, frame: number, lat: number, lon: number): number | null {
-  const v = d.values[frame];
+export function sampleGrid(
+  d: UpperTempData,
+  frame: number,
+  lat: number,
+  lon: number,
+  grids: (number | null)[][] | undefined = d.values,
+): number | null {
+  const v = grids?.[frame];
   if (!v) return null;
   const dy = d.lats[1] - d.lats[0];
   const dx = d.lons[1] - d.lons[0];
