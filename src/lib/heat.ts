@@ -36,7 +36,9 @@ export function colorAt(stops: HeatStops, v: number): [number, number, number] {
 
 /* ---------- zdieľaný stav prepínača (mapa ↔ tlačidlo exportu) ---------- */
 
-const state: Record<HeatKind, boolean> = { temp: false, wind: false, precip: false, reports: false, lightning: false, snow: false };
+/** Predvolene „Plocha“ – okrem hlásení, kde ostávajú body. */
+const DEFAULT: Record<HeatKind, boolean> = { temp: true, wind: true, precip: true, reports: false, lightning: true, snow: true };
+const state: Record<HeatKind, boolean> = { ...DEFAULT };
 const listeners = new Set<() => void>();
 
 export function setHeatMode(kind: HeatKind, on: boolean) {
@@ -54,7 +56,7 @@ export function useHeatMode(kind: HeatKind): [boolean, (on: boolean) => void] {
       return () => listeners.delete(cb);
     },
     () => state[kind],
-    () => false,
+    () => DEFAULT[kind],
   );
   return [on, (v: boolean) => setHeatMode(kind, v)];
 }
