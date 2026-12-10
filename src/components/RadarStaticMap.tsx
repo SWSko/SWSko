@@ -28,7 +28,9 @@ export default function RadarStaticMap() {
   const [index, setIndex] = useState(0);
   const [loading, setLoading] = useState(true);
   const [failed, setFailed] = useState(false);
-  const [ready, setReady] = useState(0);
+  /** Úspešne načítané snímky (súbor → URL, aj s prípadným „&r=“ po opakovaní). */
+  const [loaded, setLoaded] = useState<Record<string, string>>({});
+  const ready = frames.filter((f) => loaded[f.file]).length;
   const [area, setArea] = useMapArea();
 
   useEffect(() => {
@@ -69,25 +71,40 @@ export default function RadarStaticMap() {
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
 
-  // Predné načítanie všetkých snímkov, aby bola animácia plynulá
+  // Predné načítanie snímkov. Server prvý raz kreslí PNG zo surových dát SHMÚ (pomalé),
+  // preto najnovší snímok ide prvý, ostatné po dvoch a zlyhané sa skúsia znova –
+  // inak pri studenom serveri ostala mapa prázdna, kým sa stránka neotvorila znova.
   useEffect(() => {
     if (!frames.length) return;
     let cancel = false;
-    setReady(0);
-    let done = 0;
-    for (const f of frames) {
-      const img = new Image();
-      img.onload = img.onerror = () => {
-        done += 1;
-        if (!cancel) setReady(done);
-      };
-      img.src = `/api/public/radar/shmu/image?f=${encodeURIComponent(f.file)}`;
-    }
+    const queue = [...frames].reverse();
+    const fetchOne = (f: ShmuFrame, attempt = 0): Promise<void> =>
+      new Promise((resolve) => {
+        const url = `/api/public/radar/shmu/image?f=${encodeURIComponent(f.file)}${attempt ? `&r=${attempt}` : ""}`;
+        const img = new Image();
+        img.onload = () => {
+          if (!cancel) setLoaded((m) => (m[f.file] ? m : { ...m, [f.file]: url }));
+          resolve();
+        };
+        img.onerror = () => {
+          if (cancel || attempt >= 3) return resolve();
+          window.setTimeout(() => void fetchOne(f, attempt + 1).then(resolve), 1500 * (attempt + 1));
+        };
+        img.src = url;
+      });
+    const worker = async () => {
+      while (!cancel && queue.length) await fetchOne(queue.shift()!);
+    };
+    void Promise.all([worker(), worker()]);
     return () => {
       cancel = true;
     };
   }, [frames]);
 
+
+  // kým sa zvolený snímok nenačíta, ukáž najbližší starší načítaný
+  let shownIndex = Math.min(index, frames.length - 1);
+  while (shownIndex > 0 && !loaded[frames[shownIndex]!.file]) shownIndex--;
 
   const times = useMemo(() => frames.map((f) => new Date(f.time).getTime()), [frames]);
   const activeTime = times.length ? times[Math.min(index, times.length - 1)] : null;
@@ -140,16 +157,18 @@ export default function RadarStaticMap() {
             </>
           ) : null}
 
-          {frames.map((f, i) => (
+          {frames.map((f, i) =>
+            loaded[f.file] ? (
             <ImageOverlay
               key={f.file}
-              url={`/api/public/radar/shmu/image?f=${encodeURIComponent(f.file)}`}
+              url={loaded[f.file]!}
               bounds={SHMU_LATLNG_BOUNDS}
-              opacity={i === index ? 1 : 0}
+              opacity={i === shownIndex ? 1 : 0}
               zIndex={400 + i}
               className="radar-overlay-vivid"
             />
-          ))}
+            ) : null,
+          )}
 
           {geo ? (
             <GeoJSON
