@@ -220,7 +220,13 @@ def e_sat(t: np.ndarray) -> np.ndarray:
     return 6.112 * np.exp(17.67 * tc / (tc + 243.5))
 
 
+def rh_percent(rh: np.ndarray) -> np.ndarray:
+    """Relatívna vlhkosť v %. ALADIN ČHMÚ ju v GRIB ukladá ako podiel 0–1."""
+    return rh * 100 if float(np.nanmax(rh)) <= 1.5 else rh
+
+
 def dew_from_rh(t: np.ndarray, rh: np.ndarray) -> np.ndarray:
+    """Rosný bod (K) z teploty (K) a relatívnej vlhkosti v % (0–100)."""
     e = e_sat(t) * np.clip(rh, 1, 100) / 100
     x = np.log(e / 6.112)
     return 243.5 * x / (17.67 - x) + 273.15
@@ -306,7 +312,7 @@ def compute_hour(fh: int, data: dict[str, dict[int, np.ndarray]], hs: np.ndarray
     out["li"] = t500 - lift_to_500(ps, t2k, td2k)
     # SI: vzduch z 850 hPa; kde je terén pri/nad 850 hPa, nemá zmysel
     t850 = get(lvl(850, "TEMPERATUR"))
-    si = t500 - lift_to_500(np.full_like(ps, 850.0), t850, dew_from_rh(t850, get(lvl(850, "HUMI_RELAT"))))
+    si = t500 - lift_to_500(np.full_like(ps, 850.0), t850, dew_from_rh(t850, rh_percent(get(lvl(850, "HUMI_RELAT")))))
     out["si"] = np.where(ps < 875, np.nan, si)
     if fh in data[CAPE]:
         out["wmaxshear"] = np.sqrt(2 * np.maximum(get(CAPE), 0)) * out["strih06"]
