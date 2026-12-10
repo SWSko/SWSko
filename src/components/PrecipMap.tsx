@@ -134,6 +134,10 @@ export default function PrecipMap({ country = "SK" }: { country?: CountryCode } 
   const [frames, setFrames] = useState<number[]>([]);
   const [frameIndex, setFrameIndex] = useState(0);
   const shmuFramesRef = useRef<ShmuFrame[]>([]);
+  /** zoznam snímok už prišiel (aj prázdny) – dovtedy nenačítavať, inak by sa použila záloha RainViewer */
+  const [framesTried, setFramesTried] = useState(false);
+  /** poradie požiadaviek – neskoro doručená staršia odpoveď neprepíše novšiu */
+  const reqRef = useRef(0);
   const framesRef = useRef<number[]>([]);
   const indexRef = useRef(0);
   const prevGridRef = useRef<PrecipGrid | null>(null);
@@ -154,7 +158,9 @@ export default function PrecipMap({ country = "SK" }: { country?: CountryCode } 
         const shmu = country === "SK" ? await fetchShmuFrames() : [];
         shmuFramesRef.current = shmu;
         const list = shmu.length ? shmu.map((f) => f.time) : await fetchPrecipFrames();
-        if (cancel || !list.length) return;
+        if (cancel) return;
+        setFramesTried(true);
+        if (!list.length) return;
         const wasLive =
           framesRef.current.length === 0 || indexRef.current >= framesRef.current.length - 1;
         setFrames(list);
@@ -186,6 +192,7 @@ export default function PrecipMap({ country = "SK" }: { country?: CountryCode } 
   const activeTime = frames.length ? frames[Math.min(frameIndex, frames.length - 1)] : undefined;
 
   const load = useCallback(() => {
+    const req = ++reqRef.current;
     setLoading(true);
     const loadGrid = async () => {
       const shmu = shmuFramesRef.current;
@@ -199,16 +206,17 @@ export default function PrecipMap({ country = "SK" }: { country?: CountryCode } 
             );
         const g = await fetchShmuPrecipGridClient(frame.file);
         if (g) {
-          setShmuFile(frame.file);
+          if (req === reqRef.current) setShmuFile(frame.file);
           return g;
         }
       }
-      setShmuFile(null);
+      if (req === reqRef.current) setShmuFile(null);
       // záloha: farebné dlaždice RainViewer
       return await fetchPrecipGrid(isLive ? undefined : activeTime, config.classify, bbox);
     };
     loadGrid()
       .then((g) => {
+        if (req !== reqRef.current) return;
         if (!g) {
           setGrid(null);
           setFailed(true);
@@ -223,14 +231,15 @@ export default function PrecipMap({ country = "SK" }: { country?: CountryCode } 
           setGrid(g);
         }
       })
-      .finally(() => setLoading(false));
+      .finally(() => req === reqRef.current && setLoading(false));
   }, [isLive, activeTime, config, bbox]);
 
   useEffect(() => {
+    if (!framesTried) return;
     load();
     const t = window.setInterval(load, 5 * 60 * 1000);
     return () => window.clearInterval(t);
-  }, [load]);
+  }, [load, framesTried]);
 
   // index okresov s bounding boxmi (rýchle vyhľadanie okresu pre bod)
   const index = useMemo<Indexed[]>(() => {
