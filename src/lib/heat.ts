@@ -61,6 +61,30 @@ export function useHeatMode(kind: HeatKind): [boolean, (on: boolean) => void] {
   return [on, (v: boolean) => setHeatMode(kind, v)];
 }
 
+/* ---------- hodnoty staníc nad plochou (vietor, teplota) ---------- */
+
+let mapValues = true;
+const valueListeners = new Set<() => void>();
+
+/** Zobraziť čísla staníc aj v režime „Plocha“? Zdieľané medzi mapami vetra a teploty. */
+export function useMapValues(): [boolean, (on: boolean) => void] {
+  const on = useSyncExternalStore(
+    (cb) => {
+      valueListeners.add(cb);
+      return () => valueListeners.delete(cb);
+    },
+    () => mapValues,
+    () => true,
+  );
+  return [
+    on,
+    (v: boolean) => {
+      mapValues = v;
+      valueListeners.forEach((l) => l());
+    },
+  ];
+}
+
 /* ---------- voľby stiahnutého obrázka ---------- */
 
 export type ExportOptions = {

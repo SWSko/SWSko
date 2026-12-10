@@ -1,7 +1,7 @@
 import { useIsMobile } from "@/hooks/use-mobile";
 import MapInfo from "@/components/MapInfo";
 import MapFullscreen from "@/components/MapFullscreen";
-import { useHeatMode } from "@/lib/heat";
+import { useHeatMode, useMapValues } from "@/lib/heat";
 import { useEffect, useMemo, useRef, useState } from "react";
 import {
   MapContainer,
@@ -81,6 +81,7 @@ export default function TemperatureMap({ readings, className, area = "sk" }: Tem
   const [geo, setGeo] = useState<FeatureCollection | null>(null);
   const [zoom, setZoom] = useState(7);
   const [heat, setHeat] = useHeatMode("temp");
+  const [showValues] = useMapValues();
   const isMobile = useIsMobile();
   const wrapperRef = useRef<HTMLDivElement>(null);
 
@@ -157,7 +158,8 @@ export default function TemperatureMap({ readings, className, area = "sk" }: Tem
               weight: 1,
             })}
           />
-          {withCoords.map((r) => (
+          {(!heat || showValues) &&
+            withCoords.map((r) => (
             <Marker
               key={r.id}
               position={[r.lat as number, r.lon as number]}
@@ -189,7 +191,7 @@ export default function TemperatureMap({ readings, className, area = "sk" }: Tem
         </MapContainer>
       ) : null}
       {geo ? (
-        <HeatToggle on={heat} onChange={setHeat} />
+        <HeatToggle on={heat} onChange={setHeat} withValues />
       ) : (
         <div className="flex h-full items-center justify-center">
           <Loader2 className="h-8 w-8 animate-spin text-primary" />

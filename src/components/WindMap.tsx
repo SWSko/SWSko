@@ -1,6 +1,6 @@
 import MapInfo from "@/components/MapInfo";
 import MapFullscreen from "@/components/MapFullscreen";
-import { useHeatMode } from "@/lib/heat";
+import { useHeatMode, useMapValues } from "@/lib/heat";
 import HeatLayer, { HEAT_SCALES, HeatToggle, type HeatPoint } from "@/components/HeatLayer";
 import { useEffect, useMemo, useState } from "react";
 import { MapContainer, GeoJSON, Marker, useMapEvent } from "react-leaflet";
@@ -116,6 +116,7 @@ export default function WindMap() {
   const gusts: WindGust[] = useMemo(() => data ?? [], [data]);
   const live: LiveGust[] = useMemo(() => liveData ?? [], [liveData]);
   const [heat, setHeat] = useHeatMode("wind");
+  const [showValues] = useMapValues();
   const heatPoints = useMemo<HeatPoint[]>(
     () => live.map((g) => ({ lat: g.lat, lon: g.lon, v: toKmh(g.gust) })),
     [live],
@@ -192,41 +193,42 @@ export default function WindMap() {
                   data={geo}
                   style={() => ({ ...DISTRICT_BASE_STYLE, ...(heat ? { fillOpacity: 0 } : {}) })}
                 />
-                {shown.map((g) => {
-                  const color = labelColor(g.gust);
-                  const strong = windLevel(g.gust) !== "none";
-                  return (
-                    <Marker
-                      key={g.stationId}
-                      position={[g.lat, g.lon]}
-                      icon={L.divIcon({
-                        className: "sws-temp-label",
-                        html: `<span style="color:${color};font-weight:${strong ? 800 : 600};white-space:nowrap">${toKmh(g.gust)}${dirArrowHtml(g.windDir, color, isMobile ? 14 : 12)}</span>`,
-                        iconSize: [isMobile ? 56 : 48, 22],
-                        iconAnchor: [isMobile ? 28 : 24, 11],
-                      })}
-                    >
-                      <MapInfo>
-                        <div className="text-center">
-                          <strong className="block text-sm">{g.name}</strong>
-                          <span className="text-lg font-extrabold" style={{ color }}>
-                            {toKmh(g.gust)} km/h
-                          </span>
-                          <span className="mt-0.5 block text-xs">
-                            {g.windDir != null
-                              ? `${dirLabel(g.windDir)} (${Math.round(g.windDir)}°) · `
-                              : ""}
-                            {formatTime(g.measuredAt)}
-                          </span>
-                        </div>
-                      </MapInfo>
-                    </Marker>
-                  );
-                })}
+                {(!heat || showValues) &&
+                  shown.map((g) => {
+                    const color = labelColor(g.gust);
+                    const strong = windLevel(g.gust) !== "none";
+                    return (
+                      <Marker
+                        key={g.stationId}
+                        position={[g.lat, g.lon]}
+                        icon={L.divIcon({
+                          className: "sws-temp-label sws-wind-label",
+                          html: `<span style="color:${color};font-weight:${strong ? 800 : 600};white-space:nowrap">${toKmh(g.gust)}${dirArrowHtml(g.windDir, color, isMobile ? 10 : 12)}</span>`,
+                          iconSize: [isMobile ? 40 : 48, isMobile ? 18 : 22],
+                          iconAnchor: [isMobile ? 20 : 24, isMobile ? 9 : 11],
+                        })}
+                      >
+                        <MapInfo>
+                          <div className="text-center">
+                            <strong className="block text-sm">{g.name}</strong>
+                            <span className="text-lg font-extrabold" style={{ color }}>
+                              {toKmh(g.gust)} km/h
+                            </span>
+                            <span className="mt-0.5 block text-xs">
+                              {g.windDir != null
+                                ? `${dirLabel(g.windDir)} (${Math.round(g.windDir)}°) · `
+                                : ""}
+                              {formatTime(g.measuredAt)}
+                            </span>
+                          </div>
+                        </MapInfo>
+                      </Marker>
+                    );
+                  })}
                 <RegionBackdrop area={area} labels={false} />
                 <MapFullscreen />
               </MapContainer>
-              <HeatToggle on={heat} onChange={setHeat} />
+              <HeatToggle on={heat} onChange={setHeat} withValues />
               <div className="pointer-events-none absolute bottom-2 right-2 z-[500] hidden gap-2 rounded-lg sm:flex border border-border/70 bg-background/85 px-2 py-1 text-[10px] sm:bottom-3 sm:right-3 sm:flex-col sm:gap-1 sm:px-2.5 sm:py-1.5 sm:text-[11px] text-foreground shadow-lg backdrop-blur">
                 {(["report", "warning", "danger"] as const).map((lvl) => (
                   <span key={lvl} className="flex items-center gap-1.5">

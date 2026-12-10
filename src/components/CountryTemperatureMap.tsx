@@ -1,7 +1,7 @@
 import { useIsMobile } from "@/hooks/use-mobile";
 import MapInfo from "@/components/MapInfo";
 import MapFullscreen from "@/components/MapFullscreen";
-import { useHeatMode } from "@/lib/heat";
+import { useHeatMode, useMapValues } from "@/lib/heat";
 import HeatLayer, { HEAT_SCALES, HeatToggle, type HeatPoint } from "@/components/HeatLayer";
 import { useEffect, useMemo, useState } from "react";
 import { MapContainer, GeoJSON, Marker, useMap, useMapEvent } from "react-leaflet";
@@ -81,6 +81,7 @@ export default function CountryTemperatureMap({ readings, geoUrl, center, onSele
   const [geo, setGeo] = useState<FeatureCollection | null>(null);
   const [zoom, setZoom] = useState(7);
   const [heat, setHeat] = useHeatMode("temp");
+  const [showValues] = useMapValues();
   const isMobile = useIsMobile();
   const heatPoints = useMemo<HeatPoint[]>(
     () =>
@@ -147,7 +148,8 @@ export default function CountryTemperatureMap({ readings, geoUrl, center, onSele
               weight: 1,
             })}
           />
-          {withCoords.map((r, i) => (
+          {(!heat || showValues) &&
+            withCoords.map((r, i) => (
             <Marker
               key={`${r.id}-${i}`}
               position={[r.lat as number, r.lon as number]}
@@ -184,7 +186,7 @@ export default function CountryTemperatureMap({ readings, geoUrl, center, onSele
         </MapContainer>
       ) : null}
       {geo ? (
-        <HeatToggle on={heat} onChange={setHeat} />
+        <HeatToggle on={heat} onChange={setHeat} withValues />
       ) : (
         <div className="flex h-full items-center justify-center">
           <Loader2 className="h-8 w-8 animate-spin text-primary" />

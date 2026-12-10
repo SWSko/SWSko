@@ -1,6 +1,6 @@
 import MapInfo from "@/components/MapInfo";
 import MapFullscreen from "@/components/MapFullscreen";
-import { useHeatMode } from "@/lib/heat";
+import { useHeatMode, useMapValues } from "@/lib/heat";
 import HeatLayer, { HEAT_SCALES, HeatToggle, type HeatPoint } from "@/components/HeatLayer";
 import { useEffect, useMemo, useState } from "react";
 import { MapContainer, GeoJSON, Marker, useMap, useMapEvent } from "react-leaflet";
@@ -94,6 +94,7 @@ export default function CountryWindMap({ country }: { country: Exclude<CountryCo
   const [geo, setGeo] = useState<FeatureCollection | null>(null);
   const [zoom, setZoom] = useState(6);
   const [heat, setHeat] = useHeatMode("wind");
+  const [showValues] = useMapValues();
   const isMobile = useIsMobile();
   const fetchCz = useServerFn(getCzStations);
   const fetchAt = useServerFn(getAtStations);
@@ -197,7 +198,8 @@ export default function CountryWindMap({ country }: { country: Exclude<CountryCo
               <ZoomListener onZoom={setZoom} />
               {heat && geo ? <HeatLayer points={heatPoints} clip={geo} stops={HEAT_SCALES.wind} /> : null}
               <GeoJSON key={heat ? "heat" : "plain"} data={geo} style={() => ({ ...DISTRICT_BASE_STYLE, ...(heat ? { fillOpacity: 0 } : {}) })} />
-              {shown.map((s) => {
+              {(!heat || showValues) &&
+                  shown.map((s) => {
                 const color = labelColor(s.gust);
                 const strong = windLevel(s.gust) !== "none";
                 return (
@@ -205,10 +207,10 @@ export default function CountryWindMap({ country }: { country: Exclude<CountryCo
                     key={s.id}
                     position={[s.lat, s.lon]}
                     icon={L.divIcon({
-                      className: "sws-temp-label",
-                      html: `<span style="color:${color};font-weight:${strong ? 800 : 600};white-space:nowrap">${toKmh(s.gust)}${dirArrowHtml(s.windDir, color, isMobile ? 14 : 12)}</span>`,
-                      iconSize: [isMobile ? 56 : 48, 22],
-                      iconAnchor: [isMobile ? 28 : 24, 11],
+                      className: "sws-temp-label sws-wind-label",
+                      html: `<span style="color:${color};font-weight:${strong ? 800 : 600};white-space:nowrap">${toKmh(s.gust)}${dirArrowHtml(s.windDir, color, isMobile ? 10 : 12)}</span>`,
+                      iconSize: [isMobile ? 40 : 48, isMobile ? 18 : 22],
+                      iconAnchor: [isMobile ? 20 : 24, isMobile ? 9 : 11],
                     })}
                   >
                     <MapInfo>
@@ -228,7 +230,7 @@ export default function CountryWindMap({ country }: { country: Exclude<CountryCo
               })}
               <MapFullscreen />
             </MapContainer>
-            <HeatToggle on={heat} onChange={setHeat} />
+            <HeatToggle on={heat} onChange={setHeat} withValues />
             <div className="pointer-events-none absolute bottom-2 right-2 z-[500] flex gap-2 rounded-lg border border-border/70 bg-background/85 px-2 py-1 text-[10px] sm:bottom-3 sm:right-3 sm:flex-col sm:gap-1 sm:px-2.5 sm:py-1.5 sm:text-[11px] text-foreground shadow-lg backdrop-blur">
               {(["report", "warning", "danger"] as const).map((lvl) => (
                 <span key={lvl} className="flex items-center gap-1.5">

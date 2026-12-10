@@ -1,4 +1,6 @@
 import { useEffect } from "react";
+import { Hash } from "lucide-react";
+import { useMapValues } from "@/lib/heat";
 import { useMap } from "react-leaflet";
 import L from "leaflet";
 import type { FeatureCollection, Position } from "geojson";
@@ -157,16 +159,21 @@ export function HeatToggle({
   on,
   onChange,
   labels = ["Body", "Plocha"],
+  withValues = false,
 }: {
   on: boolean;
   onChange: (on: boolean) => void;
   labels?: [string, string];
+  /** Pri ploche ponúkne vypnutie čísel staníc (vietor, teplota). */
+  withValues?: boolean;
 }) {
+  const [values, setValues] = useMapValues();
   return (
+    <div className="absolute right-2 top-2 z-[500] flex flex-col items-end gap-1.5">
     <div
       role="group"
       aria-label="Spôsob zobrazenia"
-      className="absolute right-2 top-2 z-[500] flex overflow-hidden rounded-full border border-border/70 bg-background/85 text-xs font-semibold shadow-lg backdrop-blur"
+      className="flex overflow-hidden rounded-full border border-border/70 bg-background/85 text-xs font-semibold shadow-lg backdrop-blur"
     >
       {[false, true].map((v) => (
         <button
@@ -179,6 +186,23 @@ export function HeatToggle({
           {labels[v ? 1 : 0]}
         </button>
       ))}
+    </div>
+    {withValues && on ? (
+      <button
+        type="button"
+        aria-pressed={values}
+        onClick={() => setValues(!values)}
+        title={values ? "Skryť hodnoty staníc" : "Zobraziť hodnoty staníc"}
+        className={`inline-flex min-h-8 items-center gap-1 rounded-full border px-2.5 text-xs font-semibold shadow-lg backdrop-blur sm:min-h-9 sm:px-3 ${
+          values
+            ? "border-primary/60 bg-primary text-primary-foreground"
+            : "border-border/70 bg-background/85 text-foreground"
+        }`}
+      >
+        <Hash className="h-3.5 w-3.5" />
+        Hodnoty
+      </button>
+    ) : null}
     </div>
   );
 }
