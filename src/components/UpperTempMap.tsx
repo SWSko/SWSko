@@ -154,12 +154,19 @@ function Legend({ level, className = "" }: { level: UpperLevel; className?: stri
 }
 
 type View = { s: number; n: number; w: number; e: number };
-async function exportImage(d: UpperTempData, frame: number, isos: Iso[], view: View) {
+/** Vrstvy na obrázku – presne tie, ktoré sú zapnuté na mape. */
+type ExportLayers = {
+  temp: Iso[] | null;
+  gph: { lines: Iso[]; labels: Set<Iso> } | null;
+  mslp: { lines: Iso[]; labels: Set<Iso> } | null;
+};
+async function exportImage(d: UpperTempData, frame: number, layers: ExportLayers, view: View) {
+  const isos = layers.temp ?? [];
   // Export exactly the area currently visible on the map (Mercator, same aspect as the view).
   const W = 1600;
   const vN = mercY(view.n), vS = mercY(view.s);
   const MAPH = Math.round(Math.min(2000, Math.max(700, W * (vN - vS) / ((view.e - view.w) * Math.PI / 180))));
-  const H = MAPH + 320;
+  const H = MAPH + (layers.temp ? 320 : 190);
   const c = document.createElement("canvas");
   c.width = W; c.height = H;
   const ctx = c.getContext("2d");
@@ -174,7 +181,11 @@ async function exportImage(d: UpperTempData, frame: number, isos: Iso[], view: V
   const fx0 = px(wl), fx1 = px(el), fy0 = py(n), fy1 = py(s);
   const zoomK = Math.max(1, (el - wl) / (view.e - view.w));
   ctx.imageSmoothingEnabled = false;
-  ctx.drawImage(renderField(d, frame, Math.min(2400, Math.round(800 * zoomK)), Math.min(2000, Math.round(650 * zoomK))), fx0, fy0, fx1 - fx0, fy1 - fy0);
+  if (layers.temp) {
+    ctx.drawImage(renderField(d, frame, Math.min(2400, Math.round(800 * zoomK)), Math.min(2000, Math.round(650 * zoomK))), fx0, fy0, fx1 - fx0, fy1 - fy0);
+  } else {
+    ctx.fillStyle = "#1e293b"; ctx.fillRect(0, top, W, MAPH); // bez teploty neutrálne pozadie
+  }
   // Isotherms first (dark, thin), then borders on top in a contrasting light dashed style so they never blend.
   for (const iso of isos) {
     ctx.strokeStyle = iso.value === 0 ? "rgba(255,255,255,0.95)" : "rgba(15,23,42,0.55)";
@@ -199,14 +210,72 @@ async function exportImage(d: UpperTempData, frame: number, isos: Iso[], view: V
     }
     ctx.setLineDash([]);
   } catch { /* borders optional */ }
+  // hranica SK – rovnako zvýraznená ako na mape
+  try {
+    const { outlineOf } = await import("@/lib/geo-outline");
+    const sk = outlineOf(await fetch("/data/sk-districts.geojson").then((r) => r.json()));
+    for (const [color, width] of [["rgba(11,16,32,0.6)", 5], ["#ffffff", 2.4]] as const) {
+      ctx.strokeStyle = color; ctx.lineWidth = width; ctx.setLineDash([]);
+      for (const f of sk.features) {
+        const g = f.geometry as { type: string; coordinates: unknown };
+        const lines: number[][][] = g.type === "LineString" ? [g.coordinates as number[][]]
+          : g.type === "MultiLineString" || g.type === "Polygon" ? (g.coordinates as number[][][])
+          : g.type === "MultiPolygon" ? (g.coordinates as number[][][][]).flat() : [];
+        for (const line of lines) {
+          ctx.beginPath();
+          line.forEach(([lon, lat], i) => (i ? ctx.lineTo(px(lon!), py(lat!)) : ctx.moveTo(px(lon!), py(lat!))));
+          ctx.stroke();
+        }
+      }
+    }
+  } catch { /* hranica SK je voliteľná */ }
+  const drawLines = (set: { lines: Iso[]; labels: Set<Iso> }, color: string, width: (v: number) => number, dash: number[]) => {
+    ctx.strokeStyle = color; ctx.setLineDash(dash);
+    for (const l of set.lines) {
+      ctx.lineWidth = width(l.value);
+      ctx.beginPath();
+      l.points.forEach(([lat, lon], i) => (i ? ctx.lineTo(px(lon), py(lat)) : ctx.moveTo(px(lon), py(lat))));
+      ctx.stroke();
+    }
+    ctx.setLineDash([]);
+    ctx.font = "bold 20px system-ui, sans-serif"; ctx.textAlign = "center"; ctx.textBaseline = "middle";
+    for (const l of set.labels) {
+      const [lat, lon] = l.points[Math.floor(l.points.length / 2)]!;
+      const x = px(lon), y = py(lat), t = String(l.value), tw = ctx.measureText(t).width + 12;
+      ctx.fillStyle = "rgba(255,255,255,0.92)"; ctx.fillRect(x - tw / 2, y - 13, tw, 26);
+      ctx.fillStyle = "#0f172a"; ctx.fillText(t, x, y + 1);
+    }
+    ctx.textAlign = "left"; ctx.textBaseline = "alphabetic";
+  };
+  // geopotenciál: tmavé čiary nad teplotou, svetlé na neutrálnom pozadí
+  if (layers.gph) drawLines(layers.gph, layers.temp ? "#0b1020" : "#e2e8f0", () => 2.4, []);
+  if (layers.mslp) drawLines(layers.mslp, "#ffffff", (v) => (v === 1015 ? 2.8 : 1.8), [9, 6]);
   ctx.restore();
   ctx.fillStyle = "#0b1220"; ctx.fillRect(0, 0, W, top); ctx.fillRect(0, top + MAPH, W, H - top - MAPH);
   ctx.fillStyle = "#ffffff"; ctx.font = "bold 44px system-ui, sans-serif";
-  ctx.fillText(`Teplota ${d.level} hPa · ${UPPER_MODEL_LABEL[d.model]}`, 40, 62);
+  const parts = [
+    layers.temp ? `Teplota ${d.level} hPa` : null,
+    layers.gph ? `${layers.temp ? "geopotenciál" : `Geopotenciál ${d.level} hPa`}` : null,
+    layers.mslp ? "tlak pri zemi" : null,
+  ].filter(Boolean).join(" + ");
+  ctx.fillText(`${parts.charAt(0).toUpperCase()}${parts.slice(1)} · ${UPPER_MODEL_LABEL[d.model]}`, 40, 62);
   ctx.font = "26px system-ui, sans-serif"; ctx.fillStyle = "#cbd5e1";
   ctx.fillText(`Platnosť: ${fmtTime(d.times[frame])}`, 40, 96);
   const [lo, hi] = LEVEL_RANGE[d.level];
   const lx = 40, lw = W - 80, ly = top + MAPH + 50;
+  const notes = [
+    layers.gph ? `${layers.temp ? "čierne" : "svetlé"} čiary: geopotenciál po 4 dam` : null,
+    layers.mslp ? "biele prerušované: tlak pri zemi po 5 hPa" : null,
+  ].filter(Boolean).join(" · ");
+  const source = "GFS © NOAA · ECMWF IFS open data (CC BY 4.0) · ICON © DWD";
+  if (!layers.temp) {
+    ctx.fillStyle = "#cbd5e1"; ctx.font = "24px system-ui, sans-serif";
+    ctx.fillText(notes, lx, ly);
+    ctx.fillStyle = "#94a3b8"; ctx.font = "22px system-ui, sans-serif";
+    ctx.fillText(source, lx, ly + 50);
+    ctx.textAlign = "right"; ctx.fillStyle = "#ffffff"; ctx.font = "bold 26px system-ui, sans-serif";
+    ctx.fillText("Severe Weather Slovakia · swsko.sk", W - 40, ly + 50);
+  } else {
   const nBands = Math.round((hi - lo) / TEMP_STEP);
   const bandW = lw / nBands;
   for (let i = 0; i < nBands; i++) {
@@ -216,11 +285,14 @@ async function exportImage(d: UpperTempData, frame: number, isos: Iso[], view: V
   ctx.fillStyle = "#e2e8f0"; ctx.font = "22px system-ui, sans-serif"; ctx.textAlign = "center";
   for (let t = lo; t <= hi; t += 6) ctx.fillText(`${t}`, lx + ((t - lo) / (hi - lo)) * lw, ly + 60);
   ctx.textAlign = "left"; ctx.fillStyle = "#94a3b8"; ctx.font = "22px system-ui, sans-serif";
-  ctx.fillText(`°C · pásy a izotermy po ${TEMP_STEP} °C · dáta Open-Meteo`, lx, ly + 110);
+  ctx.fillText(`°C · pásy a izotermy po ${TEMP_STEP} °C${notes ? ` · ${notes}` : ""}`, lx, ly + 100);
+  ctx.fillText(source, lx, ly + 135);
   ctx.textAlign = "right"; ctx.fillStyle = "#ffffff"; ctx.font = "bold 26px system-ui, sans-serif";
-  ctx.fillText("Severe Weather Slovakia · swsko.sk", W - 40, ly + 110);
+  ctx.fillText("Severe Weather Slovakia · swsko.sk", W - 40, ly + 135);
+  }
+  const kind = [layers.temp && "teplota", layers.gph && "geopotencial", layers.mslp && "tlak"].filter(Boolean).join("-");
   const a = document.createElement("a");
-  a.download = `sws-teplota-${d.level}hpa-${d.model}-${d.times[frame].slice(0, 13).replace(/[-T:]/g, "")}.png`;
+  a.download = `sws-${kind}-${d.level}hpa-${d.model}-${d.times[frame].slice(0, 13).replace(/[-T:]/g, "")}.png`;
   a.href = c.toDataURL("image/png");
   a.click();
 }
@@ -231,6 +303,7 @@ export default function UpperTempMap() {
   const [frame, setFrame] = useState(0);
   const [playing, setPlaying] = useState(false);
   const [probe, setProbe] = useState<L.LatLng | null>(null);
+  const [showTemp, setShowTemp] = useState(true);
   const borders = useBorders();
   const mapRef = useRef<L.Map | null>(null);
   const grab = useMemo(() => (m: L.Map) => { mapRef.current = m; }, []);
@@ -259,8 +332,8 @@ export default function UpperTempMap() {
     return () => window.clearInterval(timer.current);
   }, [playing, count]);
 
-  const imageUrl = useMemo(() => (d ? renderField(d, f).toDataURL() : null), [d, f]);
-  const isos = useMemo(() => (d ? isotherms(d, f) : []), [d, f]);
+  const imageUrl = useMemo(() => (d && showTemp ? renderField(d, f).toDataURL() : null), [d, f, showTemp]);
+  const isos = useMemo(() => (d && showTemp ? isotherms(d, f) : []), [d, f, showTemp]);
   const [showGph, setShowGph] = useState(true);
   const [showMslp, setShowMslp] = useState(false);
   const gphLines = useMemo(() => (d && showGph ? isolinesStep(d, f, d.gph?.[f], 4) : []), [d, f, showGph]);
@@ -294,17 +367,23 @@ export default function UpperTempMap() {
           ))}
         </div>
         <div className="flex flex-wrap rounded-lg border border-border p-0.5">
+          <Button size="sm" variant={showTemp ? "default" : "ghost"} aria-pressed={showTemp}
+            onClick={() => setShowTemp((v) => !v)}>Teplota</Button>
           <Button size="sm" variant={showGph ? "default" : "ghost"} aria-pressed={showGph} disabled={!!d && !d.gph}
             onClick={() => setShowGph((v) => !v)}>Geopotenciál</Button>
           <Button size="sm" variant={showMslp ? "default" : "ghost"} aria-pressed={showMslp} disabled={!!d && !d.mslp}
             onClick={() => setShowMslp((v) => !v)}>Tlak pri zemi</Button>
         </div>
-        <Button size="sm" variant="outline" className="ml-auto" disabled={!d} onClick={() => {
+        <Button size="sm" variant="outline" className="ml-auto" disabled={!d || (!showTemp && !gphLines.length && !mslpLines.length)} onClick={() => {
           if (!d) return;
           const b = mapRef.current?.getBounds();
           const view = b ? { s: Math.max(-85, b.getSouth()), n: Math.min(85, b.getNorth()), w: b.getWest(), e: b.getEast() }
             : { s: d.lats[0], n: d.lats[d.lats.length - 1], w: d.lons[0], e: d.lons[d.lons.length - 1] };
-          void exportImage(d, f, isos, view);
+          void exportImage(d, f, {
+            temp: showTemp ? isos : null,
+            gph: gphLines.length ? { lines: gphLines, labels: gphLabels } : null,
+            mslp: mslpLines.length ? { lines: mslpLines, labels: mslpLabels } : null,
+          }, view);
         }}>
           <Download className="mr-1 h-4 w-4" /> Stiahnuť obrázok
         </Button>
@@ -331,7 +410,7 @@ export default function UpperTempMap() {
           ))}
           {gphLines.map((line, i) => (
             <Polyline key={`g-${f}-${line.value}-${i}`} pane="iso" positions={line.points} interactive={false}
-              pathOptions={{ color: "#0b1020", weight: 1.8, opacity: 0.85 }}>
+              pathOptions={{ color: showTemp ? "#0b1020" : "#f8fafc", weight: 1.8, opacity: 0.85 }}>
               {gphLabels.has(line) && (
                 <Tooltip permanent direction="center" className="europe-isobar-label">{line.value}</Tooltip>
               )}
@@ -389,10 +468,10 @@ export default function UpperTempMap() {
       {d?.fetchedAt && Date.now() - Date.parse(d.fetchedAt) > 6 * 60 * 60_000 && (
         <p className="text-xs text-muted-foreground">Zobrazená uložená predpoveď · dáta stiahnuté {fmtTime(d.fetchedAt)}. Novšie dáta sa obnovia podľa dostupnosti zdroja.</p>
       )}
-      <Legend level={level} />
+      {showTemp ? <Legend level={level} /> : null}
       {(showGph && d?.gph) || (showMslp && d?.mslp) ? (
         <p className="-mt-2 text-[11px] text-muted-foreground">
-          {showGph && d?.gph ? `Čierne čiary: geopotenciál ${level} hPa po 4 dam. ` : ""}
+          {showGph && d?.gph ? `${showTemp ? "Čierne" : "Svetlé"} čiary: geopotenciál ${level} hPa po 4 dam. ` : ""}
           {showMslp && d?.mslp ? "Biele prerušované: tlak prepočítaný na hladinu mora po 5 hPa." : ""}
         </p>
       ) : null}
