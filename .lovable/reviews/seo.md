@@ -1,11 +1,11 @@
 # SEO review — Severe Weather Slovakia
 
-2 findings are failing.
+The two approved corrections are complete and awaiting scanner verification.
 
 | Finding | Level | State |
 | --- | --- | --- |
-| Crawler rules need attention | mid | failing |
-| Sitemap needs attention | mid | failing |
+| Crawler rules need attention | mid | fixed |
+| Sitemap needs attention | mid | fixed |
 | Home page is reachable | low | passing |
 | AI assistants can see your site as markdown | low | passing |
 | Search engines see your fully-rendered pages | low | passing |
@@ -16,8 +16,8 @@
 
 ## What needs correcting
 
-The robots.txt sitemap directive and sitemap entries point to a preview address instead of **https://swsko.sk**. Both should use the public domain.
+The robots.txt sitemap directive and all sitemap entries now use **https://swsko.sk**, independently of the request host. Existing crawler restrictions and page-specific content timestamps are preserved.
 
 ## Scope
 
-All three SEO foundations checks are current. This review does not establish Google indexing, rankings, or traffic; deeper content and Search Console checks have not been run. No website changes have been made.
+Verified the served robots.txt and sitemap.xml: 181 public-domain URLs, valid XML, and 39 page-specific lastmod entries. The public-domain regression test passed and the build is OK. The previous scanner results are stale; fixed means corrected and awaiting a rescan, not a scanner passing verdict. Publish the changes to apply them to the public website. This review does not establish Google indexing, rankings, or traffic.

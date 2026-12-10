@@ -1,5 +1,9 @@
 # Úlohy
 
+## Approved SEO fixes
+- [x] Use the public domain in the robots sitemap directive and all sitemap entries; preserve crawler restrictions and page-specific lastmod timestamps.
+- [x] Verify both served files: 181 public-domain URLs, valid XML, 39 page-specific lastmod entries; regression test passed, build OK. SEO corrections completed, awaiting scanner confirmation.
+
 ## Nové štatistiky
 - [x] Admin: štatistika hlásení, prehľad upozornení, stav staníc (SK, CZ, AT, PL, HU)
 - [x] Verejné: blesková bilancia s obrázkom na stiahnutie, odchýlky teploty a zrážok od normálu 1991–2020

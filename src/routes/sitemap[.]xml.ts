@@ -1,5 +1,6 @@
 import { createFileRoute } from "@tanstack/react-router";
 import { OKRES_SLUGS } from "@/lib/okres-slug";
+import { SEO_ORIGIN } from "@/lib/seo-origin";
 
 
 
@@ -75,8 +76,8 @@ const STATIC_PATHS = [
 export const Route = createFileRoute("/sitemap.xml")({
   server: {
     handlers: {
-      GET: async ({ request }) => {
-        const origin = new URL(request.url).origin;
+      GET: async () => {
+        const origin = SEO_ORIGIN;
         const urls: Array<{ loc: string; lastmod?: string }> = STATIC_PATHS.map((p) => ({
           loc: `${origin}${p}`,
         }));

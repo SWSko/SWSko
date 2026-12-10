@@ -46,3 +46,4 @@
 - Apply schema changes through drizzle/migrations; SQL files under supabase/migrations are not applied to the database.
 - Record push outcomes (last success, last error) and the per-send job log through the run store in push-budget.server, flushed once at the end of runJobLogged; outside a job sendPushToAll writes them immediately, because every database call counts against the same per-invocation cap.
 - Attach a push subscription to an account only on sign-in sync or an explicit user action; the profile test and device list never link silently, so a device missing from the account stays visible.
+- Use the shared public SEO origin for robots and sitemap URLs, never the request host, so preview requests cannot produce preview-domain crawler references.
