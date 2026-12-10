@@ -1,6 +1,6 @@
 import { setResponseHeader } from "@tanstack/react-start/server";
 import { edgeCached } from "@/lib/server-cache";
-import { findDistrict } from "@/lib/district-lookup";
+import { forecastPoint } from "@/lib/district-lookup";
 import { fetchHourlyForecast } from "@/lib/hourly-forecast.data";
 import type { HourlyForecast } from "@/lib/hourly-forecast.types";
 import type { CountryCode } from "@/lib/countries";
@@ -15,7 +15,7 @@ export async function loadHourlyForecast(
   country: CountryCode = "SK",
 ): Promise<HourlyForecast> {
   setResponseHeader("Cache-Control", "public, max-age=600, s-maxage=900");
-  const center = findDistrict(country, okres);
+  const center = forecastPoint(country, okres);
   if (!center) throw new Error("Okres sa nenašiel.");
 
   return edgeCached(

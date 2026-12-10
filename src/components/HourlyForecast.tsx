@@ -15,7 +15,7 @@ import {
 } from "recharts";
 import { Droplets, Gauge, Sun, Thermometer, Waves, Wind } from "lucide-react";
 import { getHourlyForecast } from "@/lib/hourly-forecast.functions";
-import { findDistrict } from "@/lib/district-lookup";
+import { forecastPoint } from "@/lib/district-lookup";
 import type { CountryCode } from "@/lib/countries";
 import { fetchHourlyForecast } from "@/lib/hourly-forecast.data";
 import type { HourlyForecast as HourlyForecastData } from "@/lib/hourly-forecast.types";
@@ -59,7 +59,7 @@ export default function HourlyForecast({
       try {
         return await fetchHourly({ data: { okres, country } });
       } catch {
-        const center = findDistrict(country, okres);
+        const center = forecastPoint(country, okres);
         if (!center) throw new Error("Okres sa nenašiel.");
         return fetchHourlyForecast(center);
       }

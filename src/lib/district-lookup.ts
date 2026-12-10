@@ -15,13 +15,34 @@ export function districtList(country: CountryCode): DistrictCenter[] {
 }
 
 /** Nájde stred okresu v danej krajine. */
-export function findDistrict(
-  country: CountryCode,
-  name: string,
-): DistrictCenter | undefined {
+export function findDistrict(country: CountryCode, name: string): DistrictCenter | undefined {
   if (country === "CZ") return czDistrictCenter(name);
   if (country === "AT") return atDistrictCenter(name);
   if (country === "PL") return plDistrictCenter(name);
   if (country === "HU") return huDistrictCenter(name);
   return districtCenter(name);
+}
+
+import SK_SEATS from "@/lib/sk-district-seats.json";
+
+const SK_SEAT = new Map(
+  (SK_SEATS as DistrictCenter[]).map((d) => [d.name.toLowerCase().replace(/\s*-\s*/g, "-"), d]),
+);
+
+/**
+ * Bod pre predpoveď okresu: na Slovensku okresné mesto (ťažisko okresu býva v horách,
+ * až o 300 m vyššie – minimá a maximá by nesedeli tam, kde ľudia žijú).
+ * Mestské okresy Bratislavy a Košíc ostávajú pri ťažisku.
+ */
+export function forecastPoint(country: CountryCode, name: string): DistrictCenter | undefined {
+  if (country === "SK") {
+    const seat = SK_SEAT.get(
+      name
+        .trim()
+        .toLowerCase()
+        .replace(/\s*-\s*/g, "-"),
+    );
+    if (seat) return seat;
+  }
+  return findDistrict(country, name);
 }

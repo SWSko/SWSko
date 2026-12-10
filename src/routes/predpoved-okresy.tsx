@@ -14,13 +14,13 @@ export const Route = createFileRoute("/predpoved-okresy")({
   head: () => ({
     meta: [
       { property: "og:url", content: "https://swsko.sk/predpoved-okresy" },
-      { title: "Predpoveď na 3 dni podľa okresov — modely | SWS" },
+      { title: "Predpoveď na 7 dní podľa okresov — modely | SWS" },
       {
         name: "description",
         content:
-          "Klikni na svoj okres a porovnaj predpovedné modely: teplota vzduchu, zrážky, šanca na búrky a vietor na najbližšie 3 dni.",
+          "Klikni na svoj okres a porovnaj predpovedné modely: teplota vzduchu, zrážky, šanca na búrky a vietor na najbližších 7 dní – automatické výstupy modelov.",
       },
-      { property: "og:title", content: "Predpoveď na 3 dni pre každý okres" },
+      { property: "og:title", content: "Predpoveď na 7 dní pre každý okres" },
       {
         property: "og:description",
         content:

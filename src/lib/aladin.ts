@@ -37,7 +37,10 @@ export function aladinBase(): string {
     const dev = new URLSearchParams(window.location.search).get("aladin");
     if (dev) return dev.replace(/\/$/, "");
   }
-  return `${import.meta.env.VITE_SUPABASE_URL}/storage/v1/object/public/aladin`;
+  const url =
+    import.meta.env.VITE_SUPABASE_URL ||
+    (typeof process !== "undefined" ? process.env.SUPABASE_URL : undefined);
+  return `${url}/storage/v1/object/public/aladin`;
 }
 
 export const aladinFrameUrl = (base: string, m: AladinManifest, layer: string, fh: number) =>

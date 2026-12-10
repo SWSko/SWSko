@@ -14,6 +14,7 @@ const BUCKET = "aladin";
 const FRAME = /^runs\/\d{10}\/[a-z0-9_]{1,20}\/\d{3}\.png$/;
 const UPPER = /^upper\/(gfs|ecmwf|icon)-(850|700|500)\.json$/;
 const MANIFESTS = new Set(["latest.json", "upper/latest.json"]);
+const DISTRICTS = "districts.json";
 
 function authorized(request: Request): boolean {
   const expected = process.env.ALADIN_UPLOAD_TOKEN;
@@ -42,7 +43,7 @@ export const Route = createFileRoute("/api/public/aladin/upload")({
         if (!authorized(request)) return deny();
         const path = new URL(request.url).searchParams.get("path") ?? "";
         const isManifest = MANIFESTS.has(path);
-        const isJson = isManifest || UPPER.test(path);
+        const isJson = isManifest || path === DISTRICTS || UPPER.test(path);
         if (!isJson && !FRAME.test(path))
           return Response.json({ error: "bad path" }, { status: 400 });
         const body = await request.arrayBuffer();

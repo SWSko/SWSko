@@ -5,6 +5,7 @@ Spúšťa GitHub Actions (.github/workflows/aladin.yml). Stiahne posledný úpln
 rozbalí GRIB1 (vlastný dekodér, bez eccodes), prepočíta Lambertovu mriežku do Web Mercator
 výrezu nad SK a pre každú vrstvu a hodinu uloží malý PNG s paletou. Nakoniec nahrá
 manifest `latest.json`, ktorý číta stránka /model-aladin, a zmaže predchádzajúci beh.
+Popri tom vypočíta denné hodnoty pre okresné mestá SK (`districts.json`) pre predpoveď po okresoch.
 
 Lokálny test bez nahrávania:  python scripts/aladin/process.py --out tmp/aladin --hours 6
 Premenné pre nahrávanie:     ALADIN_UPLOAD_TOKEN, voliteľne ALADIN_SITE (predvolene https://swsko.sk)
@@ -311,6 +312,7 @@ class Sampler:
             return r * np.sin(t), -r * np.cos(t)
 
         x0, y0 = fwd(geo["la1"], geo["lo1"])
+        self._grid = lambda la, lo: ((fwd(la, lo)[0] - x0) / geo["dx"], (fwd(la, lo)[1] - y0) / geo["dy"])
         x, yy = fwd(lat, lon)
         fi = (x - x0) / geo["dx"]
         fj = (yy - y0) / geo["dy"]
@@ -335,6 +337,94 @@ class Sampler:
 
     def nearest(self, c: np.ndarray) -> np.ndarray:
         return c[self.nj, self.ni]
+
+    def points(self, c: np.ndarray, lat: np.ndarray, lon: np.ndarray, nearest: bool = False) -> np.ndarray:
+        """Hodnoty orezaného poľa v bodoch (lat/lon) – okresné mestá."""
+        fi, fj = self._grid(lat, lon)
+        fi, fj = fi - self.i0, fj - self.j0
+        if nearest:
+            return c[np.rint(fj).astype(int), np.rint(fi).astype(int)]
+        i, j = np.floor(fi).astype(int), np.floor(fj).astype(int)
+        wx, wy = fi - i, fj - j
+        a = c[j, i] * (1 - wx) + c[j, i + 1] * wx
+        b = c[j + 1, i] * (1 - wx) + c[j + 1, i + 1] * wx
+        return a * (1 - wy) + b * wy
+
+
+# ---------------------------------------------------------------------------
+# denné hodnoty pre okresné mestá
+# ---------------------------------------------------------------------------
+
+SEATS_FILE = os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "..", "src", "lib", "sk-district-seats.json")
+# veličiny v bodoch: job → kľúč
+POINT_JOBS = {"t2m": "t", "zrazky": "p", "sneh_novy": "s", "naraz": "g", "cape": "c", "typ": "k"}
+MIN_DAY_HOURS = 18  # deň bez dostatočného pokrytia (začiatok/koniec behu) sa vynechá
+
+
+def load_seats() -> list[dict]:
+    with open(SEATS_FILE, encoding="utf-8") as f:
+        return json.load(f)
+
+
+def _last_sunday(year: int, month: int) -> datetime:
+    d = datetime(year, month + 1, 1, tzinfo=timezone.utc) - timedelta(days=1)
+    return d - timedelta(days=(d.weekday() + 1) % 7)
+
+
+def local_time(t: datetime) -> datetime:
+    """UTC → čas v Bratislave (SEČ/SELČ podľa pravidiel EÚ, bez závislosti na tzdata)."""
+    start = _last_sunday(t.year, 3).replace(hour=1)
+    end = _last_sunday(t.year, 10).replace(hour=1)
+    return t + timedelta(hours=2 if start <= t < end else 1)
+
+
+def district_days(run_time: datetime, pts: dict[str, dict[int, np.ndarray]], seats: list[dict]) -> list[dict]:
+    """Hodinové hodnoty v bodoch → denné súhrny podľa miestneho dátumu."""
+    days: dict[str, dict] = {}
+    acc_prev = None
+    for fh in sorted(pts.get("t", {})):
+        valid = run_time + timedelta(hours=fh)
+        # hodinové sumy/maximá patria k hodine, ktorá sa končí v čase platnosti
+        period_day = local_time(valid - timedelta(minutes=30)).date().isoformat()
+        instant_day = local_time(valid).date().isoformat()
+        d = days.setdefault(instant_day, {"n": 0, "t": []})
+        d["n"] += 1
+        d["t"].append(pts["t"][fh])
+        if fh == 0:
+            continue
+        e = days.setdefault(period_day, {"n": 0, "t": []})
+        for k in ("p", "g", "c", "k"):
+            if fh in pts.get(k, {}):
+                e.setdefault(k, []).append(pts[k][fh])
+        if fh in pts.get("s", {}):
+            cur = pts["s"][fh]
+            e.setdefault("s", []).append(np.maximum(cur - (acc_prev if acc_prev is not None else 0), 0))
+            acc_prev = cur
+
+    out = []
+    for i, seat in enumerate(seats):
+        rows = []
+        for date, d in sorted(days.items()):
+            if d["n"] < MIN_DAY_HOURS or len(d.get("p", [])) < MIN_DAY_HOURS:
+                continue
+            t = np.array([v[i] for v in d["t"]])
+            precip = float(sum(v[i] for v in d["p"]))
+            snow_w = float(sum(v[i] for v in d.get("s", [])))
+            kinds = [int(v[i]) for v in d.get("k", [])]
+            rows.append({
+                "date": date,
+                "tmax": round(float(t.max()), 1),
+                "tmin": round(float(t.min()), 1),
+                "precip": round(precip, 1),
+                # kg/m² vody → cm nového snehu (≈ 1 mm vody na 1 cm; mokrý sneh menej)
+                "snow": round(snow_w, 1),
+                "snowShare": round(min(snow_w / precip, 1), 2) if precip >= 0.2 else 0,
+                "frz": sum(1 for k in kinds if k == 5),
+                "gust": round(float(max(v[i] for v in d["g"])), 0) if d.get("g") else None,
+                "cape": round(float(max(v[i] for v in d["c"])), 0) if d.get("c") else None,
+            })
+        out.append({"name": seat["name"], "days": rows})
+    return out
 
 
 def to_png(values: np.ndarray, layer: str) -> bytes:
@@ -364,11 +454,19 @@ def run_job(job: str, run: str, max_hours: int | None) -> dict[str, dict[int, by
     urls = [f"{BASE}/{run[8:10]}/ALADLAMB4opendata_{run}_{f}.grb.bz2" for f in JOBS[job]]
     streams = [grib_stream(u) for u in urls]
     out: dict[str, dict[int, bytes]] = {}
+    pts: dict[int, np.ndarray] = {}
     sampler: Sampler | None = None
     prev: np.ndarray | None = None
+    seats = load_seats() if job in POINT_JOBS else []
+    s_lat = np.array([s["lat"] for s in seats])
+    s_lon = np.array([s["lon"] for s in seats])
 
     def put(layer: str, fh: int, png: bytes) -> None:
         out.setdefault(layer, {})[fh] = png
+
+    def point(fh: int, field: np.ndarray, nearest: bool = False) -> None:
+        if seats:
+            pts[fh] = sampler.points(field, s_lat, s_lon, nearest).astype(np.float32)
 
     for msgs in zip(*streams):
         fh, geo, _ = msgs[0]
@@ -386,10 +484,12 @@ def run_job(job: str, run: str, max_hours: int | None) -> dict[str, dict[int, by
                 hour = np.maximum(acc - (prev if prev is not None else 0), 0)
                 put("zrazky", fh, to_png(sampler.bilinear(hour), "zrazky"))
                 put("zrazky_sum", fh, to_png(sampler.bilinear(acc), "zrazky_sum"))
+                point(fh, hour)
             prev = acc
         elif job == "sneh_novy":
             if fh > 0:
                 put(job, fh, to_png(sampler.bilinear(np.maximum(c[0], 0)), job))  # 1 mm vody ≈ 1 cm snehu
+                point(fh, np.maximum(c[0], 0))
         elif job == "typ":
             if fh > 0:
                 lut = np.zeros(256, np.uint8)
@@ -397,24 +497,33 @@ def run_job(job: str, run: str, max_hours: int | None) -> dict[str, dict[int, by
                     lut[code] = cat
                 cat = lut[np.clip(np.rint(c[0]), 0, 255).astype(np.int32)]
                 put(job, fh, to_png(sampler.nearest(cat), job))
+                point(fh, cat, nearest=True)
         elif job == "radar":
             if fh > 0:
                 put(job, fh, to_png(sampler.bilinear(c[0]), job))
         elif job == "naraz":
-            put(job, fh, to_png(sampler.bilinear(np.hypot(c[0], c[1]) * 3.6), job))
+            g = np.hypot(c[0], c[1]) * 3.6
+            put(job, fh, to_png(sampler.bilinear(g), job))
+            if fh > 0:
+                point(fh, g)
         elif job == "t2m":
             put(job, fh, to_png(sampler.bilinear(c[0] - 273.15), job))
+            point(fh, c[0] - 273.15)
         elif job == "sneh":
             put(job, fh, to_png(sampler.bilinear(c[0] / 3.0), job))  # ~300 kg/m³ → cm
         elif job == "oblacnost":
             put(job, fh, to_png(sampler.bilinear(c[0] * 100), job))
         elif job == "cape":
             put(job, fh, to_png(sampler.bilinear(c[0]), job))
+            if fh > 0:
+                point(fh, c[0])
     for s in streams:
         s.close()
     if not out:
         raise ValueError(f"{job}: žiadne dáta")
     print(f"  {job}: {', '.join(f'{k} {len(v)} h' for k, v in out.items())}", flush=True)
+    if pts:
+        out[f"_pts_{POINT_JOBS[job]}"] = pts  # type: ignore[assignment]
     return out
 
 
@@ -530,6 +639,12 @@ def main() -> int:
     print(f"Hotovo za {time.time() - t0:.0f} s", flush=True)
 
     run_time = datetime.strptime(run, "%Y%m%d%H").replace(tzinfo=timezone.utc)
+    pts = {k[5:]: results.pop(k) for k in [k for k in results if k.startswith("_pts_")]}
+    districts = {
+        "run": run_time.isoformat().replace("+00:00", "Z"),
+        "generated": datetime.now(timezone.utc).isoformat(timespec="seconds").replace("+00:00", "Z"),
+        "districts": district_days(run_time, pts, load_seats()),  # type: ignore[arg-type]
+    }
     prefix = f"runs/{run}"
     files = {
         f"{prefix}/{layer}/{fh:03d}.png": png for layer, frames in results.items() for fh, png in frames.items()
@@ -565,11 +680,14 @@ def main() -> int:
                 fh_.write(data)
         with open(os.path.join(args.out, "latest.json"), "w", encoding="utf-8") as fh_:
             json.dump(manifest, fh_, ensure_ascii=False, indent=1)
+        with open(os.path.join(args.out, "districts.json"), "w", encoding="utf-8") as fh_:
+            json.dump(districts, fh_, ensure_ascii=False)
         return 0
 
     assert storage
     with ThreadPoolExecutor(max_workers=8) as ex:
         list(ex.map(lambda kv: storage.put(kv[0], kv[1]), files.items()))
+    storage.put("districts.json", json.dumps(districts, ensure_ascii=False).encode())
     storage.put("latest.json", json.dumps(manifest, ensure_ascii=False).encode())
     print("Nahraté.", flush=True)
 

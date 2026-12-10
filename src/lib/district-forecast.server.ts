@@ -1,7 +1,7 @@
 import { setResponseHeader } from "@tanstack/react-start/server";
 import { edgeCached } from "@/lib/server-cache";
-import { findDistrict } from "@/lib/district-lookup";
-import { fetchDistrictForecast } from "@/lib/district-forecast.data";
+import { forecastPoint } from "@/lib/district-lookup";
+import { fetchDistrictForecast, withAladin } from "@/lib/district-forecast.data";
 import type { DistrictForecast } from "@/lib/district-forecast.types";
 import type { CountryCode } from "@/lib/countries";
 
@@ -23,13 +23,15 @@ export async function loadDistrictForecast(
   country: CountryCode = "SK",
 ): Promise<DistrictForecast> {
   setResponseHeader("Cache-Control", "public, max-age=1800, s-maxage=7200");
-  const center = findDistrict(country, okres);
+  const center = forecastPoint(country, okres);
   if (!center) throw new Error("Okres sa nenašiel.");
 
-  return edgeCached(
-    `district-forecast:${country}:${center.name}:${slotKey()}`,
+  const forecast = await edgeCached(
+    `district-forecast:v2:${country}:${center.name}:${slotKey()}`,
     8 * 60 * 60_000,
     () => fetchDistrictForecast(center),
     { onSource: (source) => setResponseHeader("X-SWS-Cache", source) },
   );
+  // ALADIN sa obnovuje každých 6 h nezávisle od cache Open-Meteo
+  return country === "SK" ? withAladin(forecast) : forecast;
 }
