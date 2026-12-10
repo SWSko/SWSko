@@ -2,7 +2,16 @@ import { Suspense, useMemo, useState } from "react";
 import { ClientOnly } from "@tanstack/react-router";
 import { useServerFn } from "@tanstack/react-start";
 import { useQuery } from "@tanstack/react-query";
-import { AlertTriangle, ChevronDown, CloudSun, Gauge, Loader2, RotateCw } from "lucide-react";
+import {
+  AlertTriangle,
+  ChevronDown,
+  ChevronLeft,
+  ChevronRight,
+  CloudSun,
+  Gauge,
+  Loader2,
+  RotateCw,
+} from "lucide-react";
 import { districtList, forecastPoint } from "@/lib/district-lookup";
 import { COUNTRIES, type CountryCode } from "@/lib/countries";
 import { FORECAST_DAYS, fetchDistrictForecast, withAladin } from "@/lib/district-forecast.data";
@@ -467,19 +476,33 @@ export default function DistrictForecastView({
             <h2 className="mb-3 text-lg font-semibold">Porovnanie modelov</h2>
             {/* mobil: jeden deň, modely pod sebou */}
             <div className="sm:hidden">
-              <div className="-mx-4 flex gap-1.5 overflow-x-auto px-4 pb-2" aria-label="Deň">
-                {data.dates.map((d, i) => (
-                  <Button
-                    key={d}
-                    size="sm"
-                    variant={i === modelDay ? "default" : "outline"}
-                    aria-pressed={i === modelDay}
-                    className="shrink-0"
-                    onClick={() => setModelDay(i)}
-                  >
-                    {shortDay(d, i)}
-                  </Button>
-                ))}
+              <div className="mb-2 flex items-center justify-between gap-2" aria-label="Deň">
+                <Button
+                  size="icon"
+                  variant="outline"
+                  className="h-9 w-9"
+                  aria-label="Predchádzajúci deň"
+                  disabled={modelDay === 0}
+                  onClick={() => setModelDay((i) => Math.max(0, i - 1))}
+                >
+                  <ChevronLeft className="h-4 w-4" />
+                </Button>
+                <span className="text-sm font-semibold" aria-live="polite">
+                  {dayLabel(data.dates[modelDay]!, modelDay)}
+                  <span className="ml-1.5 text-xs font-normal text-muted-foreground">
+                    {modelDay + 1}/{data.dates.length}
+                  </span>
+                </span>
+                <Button
+                  size="icon"
+                  variant="outline"
+                  className="h-9 w-9"
+                  aria-label="Nasledujúci deň"
+                  disabled={modelDay >= data.dates.length - 1}
+                  onClick={() => setModelDay((i) => Math.min(data.dates.length - 1, i + 1))}
+                >
+                  <ChevronRight className="h-4 w-4" />
+                </Button>
               </div>
               <ul className="divide-y divide-border/60 rounded-xl border border-border bg-card/60">
                 {data.models
