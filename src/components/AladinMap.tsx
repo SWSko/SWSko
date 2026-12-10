@@ -9,6 +9,7 @@ import {
   ALADIN_LAYERS,
   aladinBase,
   aladinFrameUrl,
+  mergeManifests,
   nearestHour,
   validTime,
   type AladinManifest,
@@ -51,10 +52,13 @@ function Legend({ manifest, layer }: { manifest: AladinManifest; layer: string }
 
 export default function AladinMap({
   manifestPath = "latest.json",
+  extraManifestPath,
   layers = ALADIN_LAYERS,
 }: {
-  /** manifest v buckete (admin: aladin-upper/latest.json) */
+  /** manifest v buckete */
   manifestPath?: string;
+  /** ďalší manifest s vrstvami navyše (admin: aladin-upper/latest.json); ak chýba, ignoruje sa */
+  extraManifestPath?: string;
   layers?: Array<{ id: string; short: string }>;
 } = {}) {
   const base = useMemo(() => aladinBase(), []);
@@ -66,12 +70,17 @@ export default function AladinMap({
 
   useEffect(() => {
     let cancel = false;
-    fetch(`${base}/${manifestPath}?t=${Math.floor(Date.now() / 60_000)}`)
-      .then((r) =>
+    const load = (path: string) =>
+      fetch(`${base}/${path}?t=${Math.floor(Date.now() / 60_000)}`).then((r) =>
         r.ok ? (r.json() as Promise<AladinManifest>) : Promise.reject(new Error(String(r.status))),
-      )
-      .then((m) => {
+      );
+    Promise.all([
+      load(manifestPath),
+      extraManifestPath ? load(extraManifestPath).catch(() => null) : null,
+    ])
+      .then(([main, extra]) => {
         if (cancel) return;
+        const m = mergeManifests(main, extra);
         setManifest(m);
         // začni pri aktuálnej hodine
         const now = Math.round((Date.now() - new Date(m.run).getTime()) / 3_600_000);
@@ -82,7 +91,7 @@ export default function AladinMap({
       cancel = true;
     };
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [base, manifestPath]);
+  }, [base, manifestPath, extraManifestPath]);
 
   const hours = useMemo(() => manifest?.layers[layer]?.hours ?? [], [manifest, layer]);
   const active = hours.length ? nearestHour(hours, fh) : null;
@@ -100,7 +109,7 @@ export default function AladinMap({
   }, [playing, hours]);
 
   const runLabel = manifest
-    ? new Date(manifest.run).toLocaleString("sk-SK", {
+    ? new Date(manifest.layers[layer]?.run ?? manifest.run).toLocaleString("sk-SK", {
         day: "numeric",
         month: "numeric",
         hour: "2-digit",
@@ -202,7 +211,7 @@ export default function AladinMap({
           </div>
           <div className="mt-1.5 flex flex-wrap items-center justify-between gap-2 text-xs">
             <span className="font-medium text-foreground">
-              {fmtValid(validTime(manifest, active))}{" "}
+              {fmtValid(validTime(manifest, active, layer))}{" "}
               <span className="text-muted-foreground">· +{active} h</span>
             </span>
             <span className="text-muted-foreground">Beh modelu {runLabel}</span>

@@ -7,6 +7,9 @@ export type AladinLayer = {
   kind: "classes" | "categories";
   hours: number[];
   legend: AladinLegendItem[];
+  /** vrstva z iného manifestu (admin): vlastný priečinok a beh */
+  path?: string;
+  run?: string;
 };
 export type AladinManifest = {
   run_id: string;
@@ -54,7 +57,7 @@ export function aladinBase(): string {
 }
 
 export const aladinFrameUrl = (base: string, m: AladinManifest, layer: string, fh: number) =>
-  `${base}/${m.path}/${layer}/${String(fh).padStart(3, "0")}.png`;
+  `${base}/${m.layers[layer]?.path ?? m.path}/${layer}/${String(fh).padStart(3, "0")}.png`;
 
 /** Hodina z `hours` najbližšia k želanej (pri prepnutí vrstvy ostane podobný čas). */
 export function nearestHour(hours: number[], want: number): number {
@@ -63,6 +66,16 @@ export function nearestHour(hours: number[], want: number): number {
   return best;
 }
 
-export function validTime(m: AladinManifest, fh: number): Date {
-  return new Date(new Date(m.run).getTime() + fh * 3_600_000);
+export function validTime(m: AladinManifest, fh: number, layer?: string): Date {
+  const run = (layer && m.layers[layer]?.run) || m.run;
+  return new Date(new Date(run).getTime() + fh * 3_600_000);
+}
+
+/** Pridá vrstvy z ďalšieho manifestu (napr. výškové polia) – každá si nesie svoj priečinok a beh. */
+export function mergeManifests(m: AladinManifest, extra: AladinManifest | null): AladinManifest {
+  if (!extra) return m;
+  const layers = { ...m.layers };
+  for (const [id, l] of Object.entries(extra.layers))
+    layers[id] = { ...l, path: extra.path, run: extra.run };
+  return { ...m, layers };
 }
