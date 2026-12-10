@@ -112,7 +112,16 @@ export default function SatelliteMap({ country = "SK" }: { country?: CountryCode
     const load = (latest: number | null) => {
       if (cancel) return;
       const list: FrameState[] = satelliteTimes(source, undefined, Date.now(), latest).map(
-        (time) => ({ time, url: satelliteImageUrl(source, time, europe ? 2400 : area === "region" ? 2000 : 1400, region.bounds), ok: null }),
+        (time) => ({
+          time,
+          url: satelliteImageUrl(
+            source,
+            time,
+            europe ? 2400 : area === "region" ? 2000 : 1400,
+            region.bounds,
+          ),
+          ok: null,
+        }),
       );
       setFrames(list);
       preload(list);
@@ -126,19 +135,20 @@ export default function SatelliteMap({ country = "SK" }: { country?: CountryCode
       .catch(() => load(null))
       .finally(() => window.clearTimeout(timer));
 
-    const preload = (list: FrameState[]) => list.forEach((f, i) => {
-      const img = new Image();
-      img.onload = () => {
-        if (cancel) return;
-        // prázdny obrázok (výnimka WMS) býva veľmi malý
-        const ok = img.naturalWidth > 10;
-        setFrames((prev) => prev.map((p, j) => (j === i ? { ...p, ok } : p)));
-      };
-      img.onerror = () => {
-        if (!cancel) setFrames((prev) => prev.map((p, j) => (j === i ? { ...p, ok: false } : p)));
-      };
-      img.src = f.url;
-    });
+    const preload = (list: FrameState[]) =>
+      list.forEach((f, i) => {
+        const img = new Image();
+        img.onload = () => {
+          if (cancel) return;
+          // prázdny obrázok (výnimka WMS) býva veľmi malý
+          const ok = img.naturalWidth > 10;
+          setFrames((prev) => prev.map((p, j) => (j === i ? { ...p, ok } : p)));
+        };
+        img.onerror = () => {
+          if (!cancel) setFrames((prev) => prev.map((p, j) => (j === i ? { ...p, ok: false } : p)));
+        };
+        img.src = f.url;
+      });
     return () => {
       cancel = true;
       ctrl.abort();
@@ -165,9 +175,38 @@ export default function SatelliteMap({ country = "SK" }: { country?: CountryCode
       })
     : "";
 
+  const exportButton = (
+    <SatelliteImageExport
+      frame={active}
+      bounds={region.bounds}
+      view={zoomView ?? region.view}
+      country={country}
+      countryName={
+        europe ? "Európa" : area === "region" ? "Slovensko a okolie" : COUNTRIES[country].name
+      }
+      layerLabel={layer.label}
+      layerId={layerId}
+      night={!!source.isNight}
+      districts={geo}
+    />
+  );
+
+  // mobil: produkt ako výber, legenda a stiahnutie obrázka pod mapou (CSS order); PC bez zmeny
   return (
-    <>
-      <div className="mb-3 flex flex-wrap items-center gap-2">
+    <div className="flex flex-col">
+      <div className="order-1 mb-3 flex flex-wrap items-center gap-2">
+        <select
+          value={layerId}
+          onChange={(e) => setLayerId(e.target.value as typeof layerId)}
+          aria-label="Družicový produkt"
+          className="min-h-9 flex-1 rounded-lg border border-border bg-card px-3 text-sm font-medium outline-none focus:border-primary sm:hidden"
+        >
+          {SATELLITE_LAYERS.map((l) => (
+            <option key={l.id} value={l.id}>
+              {l.label}
+            </option>
+          ))}
+        </select>
         {SATELLITE_LAYERS.map((l) => (
           <Button
             key={l.id}
@@ -175,6 +214,7 @@ export default function SatelliteMap({ country = "SK" }: { country?: CountryCode
             variant={l.id === layerId ? "default" : "outline"}
             aria-pressed={l.id === layerId}
             onClick={() => setLayerId(l.id)}
+            className="hidden sm:inline-flex"
           >
             {l.label}
           </Button>
@@ -189,47 +229,44 @@ export default function SatelliteMap({ country = "SK" }: { country?: CountryCode
           <RefreshCw className={`h-3.5 w-3.5 ${pending ? "animate-spin" : ""}`} /> Obnoviť
         </Button>
       </div>
-      <p className="mb-2 text-xs text-muted-foreground">{source.hint}</p>
-      <SatelliteLegend layer={layerId} night={source.isNight} />
+      <div className="order-6 mt-3 sm:order-2 sm:mt-0">
+        <p className="mb-2 text-xs text-muted-foreground">{source.hint}</p>
+        <SatelliteLegend layer={layerId} night={source.isNight} />
+      </div>
 
-      <div className="mb-2 flex flex-wrap items-center gap-2 text-xs">
+      <div className="order-2 mb-2 flex flex-wrap items-center gap-2 text-xs sm:order-3">
         <span className="inline-flex items-center gap-1.5 rounded-lg border border-border/70 bg-card/60 px-3 py-1.5 font-medium">
           {pending ? (
             <Loader2 className="h-3.5 w-3.5 animate-spin text-primary" />
           ) : (
             <Satellite className="h-3.5 w-3.5 text-primary" />
           )}
-          {failed ? "Družicové snímky sú momentálne nedostupné" : `Meteosat${label ? ` · ${label}` : ""}`}
+          {failed
+            ? "Družicové snímky sú momentálne nedostupné"
+            : `Meteosat${label ? ` · ${label}` : ""}`}
         </span>
-        <div className="ml-auto">
-          <SatelliteImageExport
-            frame={active}
-            bounds={region.bounds}
-            view={zoomView ?? region.view}
-            country={country}
-            countryName={europe ? "Európa" : area === "region" ? "Slovensko a okolie" : COUNTRIES[country].name}
-            layerLabel={layer.label}
-            layerId={layerId}
-            night={!!source.isNight}
-            districts={geo}
-          />
-        </div>
+        <div className="ml-auto hidden sm:block">{exportButton}</div>
       </div>
 
-      <MapAreaToggle
-        area={area}
-        onChange={(a) => {
-          setEurope(false);
-          if (country === "SK") setArea(a);
-        }}
-        extra={{ label: "Európa", active: europe, onSelect: () => setEurope(true) }}
-        only={country === "SK" ? undefined : COUNTRIES[country].name}
-      />
+      <div className="order-3 sm:order-4">
+        <MapAreaToggle
+          area={area}
+          onChange={(a) => {
+            setEurope(false);
+            if (country === "SK") setArea(a);
+          }}
+          extra={{ label: "Európa", active: europe, onSelect: () => setEurope(true) }}
+          only={country === "SK" ? undefined : COUNTRIES[country].name}
+        />
+      </div>
       <div
-        className={`relative w-full overflow-hidden rounded-xl border border-border bg-map-surface ${europe ? "aspect-[4/3] sm:aspect-[16/10]" : mapAspectClass(area)}`}
+        className={`order-4 relative w-full overflow-hidden rounded-xl border border-border bg-map-surface sm:order-5 ${europe ? "aspect-[4/3] sm:aspect-[16/10]" : mapAspectClass(area)}`}
       >
         <MapContainer
-          center={[(region.view.south + region.view.north) / 2, (region.view.west + region.view.east) / 2]}
+          center={[
+            (region.view.south + region.view.north) / 2,
+            (region.view.west + region.view.east) / 2,
+          ]}
           zoom={7}
           minZoom={4}
           maxZoom={10}
@@ -265,13 +302,16 @@ export default function SatelliteMap({ country = "SK" }: { country?: CountryCode
         </MapContainer>
       </div>
 
-      <MapTimeline
-        frames={ready.map((f) => f.time)}
-        index={Math.min(index, Math.max(0, ready.length - 1))}
-        onIndex={setIndex}
-        loading={pending}
-        holdLastMs={1200}
-      />
-    </>
+      <div className="order-5 sm:order-6">
+        <MapTimeline
+          frames={ready.map((f) => f.time)}
+          index={Math.min(index, Math.max(0, ready.length - 1))}
+          onIndex={setIndex}
+          loading={pending}
+          holdLastMs={1200}
+        />
+        <div className="mt-2 flex justify-end sm:hidden">{exportButton}</div>
+      </div>
+    </div>
   );
 }

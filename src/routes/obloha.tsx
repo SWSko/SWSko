@@ -95,7 +95,7 @@ function SkyPage() {
   }, [place, now]);
 
   return (
-    <div className="mx-auto w-full max-w-7xl px-4 py-8 sm:px-6">
+    <div className="mx-auto w-full max-w-7xl px-4 py-5 sm:px-6 sm:py-8">
       <header className="mb-6 flex flex-wrap items-end justify-between gap-3">
         <div>
           <h1 className="text-2xl font-extrabold tracking-tight sm:text-3xl">
@@ -114,7 +114,11 @@ function SkyPage() {
             locating={locating}
             error={error}
           />
-          <ShareButtons url={shareUrl} title="Astronomické udalosti nad Slovenskom — SWS" variant="compact" />
+          <ShareButtons
+            url={shareUrl}
+            title="Astronomické udalosti nad Slovenskom — SWS"
+            variant="compact"
+          />
         </div>
       </header>
 
@@ -305,7 +309,8 @@ function SkyPage() {
       )}
 
       <p className="mt-6 text-xs text-muted-foreground">
-        Časy sú v slovenskom čase a platia pre zvolené miesto – predvolene okres z tvojho profilu. Poloha zo zariadenia sa použije len na výpočet a nikam sa neposiela. Výpočty sú orientačné.
+        Časy sú v slovenskom čase a platia pre zvolené miesto – predvolene okres z tvojho profilu.
+        Poloha zo zariadenia sa použije len na výpočet a nikam sa neposiela. Výpočty sú orientačné.
       </p>
     </div>
   );

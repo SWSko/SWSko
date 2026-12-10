@@ -140,7 +140,12 @@ function TopicPage() {
           style={{ borderColor: `${color}55` }}
         >
           <div className="relative">
-            <TopicArt topic={topic} eager className="h-44 sm:h-72" emojiSize="text-8xl sm:text-9xl" />
+            <TopicArt
+              topic={topic}
+              eager
+              className="h-44 sm:h-72"
+              emojiSize="text-8xl sm:text-9xl"
+            />
             <div className="absolute inset-x-0 bottom-0 bg-gradient-to-t from-black/70 via-black/30 to-transparent p-4 pt-16 sm:p-6 sm:pt-24">
               <h1 className="flex items-center gap-2 text-4xl font-extrabold text-white drop-shadow sm:text-5xl">
                 <span aria-hidden>{topic.emoji}</span> {topic.title}
@@ -245,11 +250,13 @@ function TopicPage() {
 
         <section
           ref={endRef}
-          className="mt-10 rounded-3xl p-6 text-center text-white shadow-lg"
+          className="mt-6 rounded-3xl p-5 sm:mt-10 sm:p-6 text-center text-white shadow-lg"
           style={{ background: `linear-gradient(135deg, ${color}, ${color}cc)` }}
         >
           <h2 className="text-3xl font-bold">{t("kids.testYourself")}</h2>
-          <p className="mt-2 text-lg text-white/90">{t("kids.testYourselfDesc", { topic: topic.title })}</p>
+          <p className="mt-2 text-lg text-white/90">
+            {t("kids.testYourselfDesc", { topic: topic.title })}
+          </p>
           <Link
             to="/deti/$tema/kviz"
             params={{ tema: topic.slug }}

@@ -35,6 +35,9 @@ export default function StationTable() {
   const [q, setQ] = useState("");
   const { favorites, toggle, isFavorite } = useFavoriteStations();
   const [detail, setDetail] = useState<StationReading | null>(null);
+  // mobil: bez hľadania len prvých 15 staníc, zvyšok po kliknutí (PC ukazuje všetky)
+  const [showAll, setShowAll] = useState(false);
+  const MOBILE_LIMIT = 15;
 
   const { data, isLoading, isError } = useQuery({
     queryKey: ["sk-observations"],
@@ -80,9 +83,7 @@ export default function StationTable() {
                 ? ` · meranie ${obsTime.toLocaleTimeString("sk-SK", { hour: "2-digit", minute: "2-digit", timeZone: "Europe/Bratislava" })}`
                 : ""}
             </p>
-            <p className="mt-1 text-xs text-muted-foreground">
-              {t("map.station.helpText")}
-            </p>
+            <p className="mt-1 text-xs text-muted-foreground">{t("map.station.helpText")}</p>
           </div>
           <div className="relative w-full sm:w-64">
             <Search className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-muted-foreground" />
@@ -106,10 +107,12 @@ export default function StationTable() {
           />
         ) : (
           <ul className="grid gap-2 sm:grid-cols-2 lg:grid-cols-3">
-            {rows.map((r) => (
+            {rows.map((r, i) => (
               <li
                 key={r.id}
-                className="flex items-center justify-between gap-2 rounded-lg border border-border bg-background/40 px-3 py-2 transition-colors hover:border-primary/60"
+                className={`flex items-center justify-between gap-2 rounded-lg border border-border bg-background/40 px-3 py-2 transition-colors hover:border-primary/60 ${
+                  !showAll && !q && i >= MOBILE_LIMIT ? "max-sm:hidden" : ""
+                }`}
               >
                 <button
                   type="button"
@@ -143,6 +146,15 @@ export default function StationTable() {
             ))}
           </ul>
         )}
+        {!showAll && !q && rows.length > MOBILE_LIMIT ? (
+          <button
+            type="button"
+            onClick={() => setShowAll(true)}
+            className="mt-3 w-full rounded-lg border border-border py-2.5 text-sm font-medium text-primary sm:hidden"
+          >
+            Zobraziť všetky stanice ({rows.length})
+          </button>
+        ) : null}
       </section>
 
       <StationDetailDialog

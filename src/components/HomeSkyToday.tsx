@@ -52,7 +52,7 @@ export default function HomeSkyToday() {
         {!data ? (
           <div className="h-24 animate-pulse rounded-xl bg-muted/30" />
         ) : (
-          <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
+          <div className="grid grid-cols-2 gap-2 sm:gap-3 lg:grid-cols-4">
             <div className="rounded-xl border border-border/50 bg-background/40 p-3">
               <p className="flex items-center gap-1.5 text-xs text-muted-foreground">
                 <Sunrise className="h-3.5 w-3.5" /> {t("home.sky.sunrise")}
@@ -65,27 +65,32 @@ export default function HomeSkyToday() {
               </p>
               <p className="mt-1 text-xl font-semibold">{formatTime(data.sunMoon.sunset)}</p>
             </div>
-            <div className="flex items-center gap-3 rounded-xl border border-border/50 bg-background/40 p-3">
+            <div className="col-span-2 flex items-center gap-3 rounded-xl border border-border/50 bg-background/40 p-3 sm:col-span-1">
               <MoonGlyph angle={data.sunMoon.moonPhaseAngle} />
               <div>
                 <p className="flex items-center gap-1.5 text-xs text-muted-foreground">
                   <Moon className="h-3.5 w-3.5" /> {data.sunMoon.moonPhaseName}
                 </p>
                 <p className="mt-1 text-sm font-semibold">
-                  {t("home.sky.illumination", { percent: (data.sunMoon.moonIllumination * 100).toFixed(0) })}
+                  {t("home.sky.illumination", {
+                    percent: (data.sunMoon.moonIllumination * 100).toFixed(0),
+                  })}
                 </p>
                 <p className="text-xs text-muted-foreground">
                   {data.quarter.name}: {formatDateTime(data.quarter.time)}
                 </p>
               </div>
             </div>
-            <div className="rounded-xl border border-border/50 bg-background/40 p-3">
+            <div className="col-span-2 rounded-xl border border-border/50 bg-background/40 p-3 sm:col-span-1">
               <p className="text-xs text-muted-foreground">{t("home.sky.nextMeteorShower")}</p>
               {data.shower ? (
                 <>
                   <p className="mt-1 text-sm font-semibold">{data.shower.shower.name}</p>
                   <p className="text-xs text-muted-foreground">
-                    {t("home.sky.peak", { time: formatDateTime(data.shower.peak), condition: data.shower.condition })}
+                    {t("home.sky.peak", {
+                      time: formatDateTime(data.shower.peak),
+                      condition: data.shower.condition,
+                    })}
                   </p>
                 </>
               ) : (

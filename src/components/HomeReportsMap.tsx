@@ -30,6 +30,7 @@ export default function HomeReportsMap() {
     refetchIntervalInBackground: false,
   });
   const reports = data ?? [];
+  const empty = !isPending && !isError && reports.length === 0;
 
   return (
     <section className="mx-auto w-full max-w-7xl px-4 py-6 sm:px-6">
@@ -45,12 +46,22 @@ export default function HomeReportsMap() {
           <ArrowRight className="h-3.5 w-3.5" />
         </Link>
       </div>
-      {isPending || isError ? <ReportsLoadNotice error={isError} retry={refetch} fetching={isFetching} /> : null}
-      <ClientOnly fallback={<MapFallback />}>
-        <Suspense fallback={<MapFallback />}>
-          <ReportsMap reports={reports} />
-        </Suspense>
-      </ClientOnly>
+      {isPending || isError ? (
+        <ReportsLoadNotice error={isError} retry={refetch} fetching={isFetching} />
+      ) : null}
+      {empty ? (
+        <p className="rounded-xl border border-border bg-card/40 px-4 py-3 text-sm text-muted-foreground sm:hidden">
+          Momentálne nie sú žiadne aktuálne hlásenia.
+        </p>
+      ) : null}
+      {/* na mobile prázdnu mapu bez hlásení nezobrazujeme – len šetrí miesto */}
+      <div className={empty ? "max-sm:hidden" : undefined}>
+        <ClientOnly fallback={<MapFallback />}>
+          <Suspense fallback={<MapFallback />}>
+            <ReportsMap reports={reports} />
+          </Suspense>
+        </ClientOnly>
+      </div>
     </section>
   );
 }

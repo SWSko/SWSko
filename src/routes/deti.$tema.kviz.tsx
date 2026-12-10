@@ -58,7 +58,7 @@ function TopicQuizPage() {
   const next = KIDS_TOPICS[(idx + 1) % KIDS_TOPICS.length];
 
   return (
-    <div className="px-4 py-8 sm:px-6 lg:px-8">
+    <div className="px-4 py-5 sm:px-6 sm:py-8 lg:px-8">
       <div className="mx-auto max-w-3xl">
         <Link
           to="/deti/$tema"
@@ -75,7 +75,12 @@ function TopicQuizPage() {
         </p>
 
         <div className="mt-6">
-          <KidsQuiz key={slug} progressKey={slug} questions={questions} title={t("kids.quizTitlePrefix", { topic: topic.title })} />
+          <KidsQuiz
+            key={slug}
+            progressKey={slug}
+            questions={questions}
+            title={t("kids.quizTitlePrefix", { topic: topic.title })}
+          />
         </div>
 
         <div className="mt-8 flex flex-wrap gap-3">

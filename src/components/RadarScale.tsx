@@ -1,5 +1,6 @@
 /** Legenda rádiolokačnej odrazivosti (dBZ) pre radarovú mozaiku SHMÚ. */
 import { useT } from "@/i18n";
+import MobileCollapse from "@/components/MobileCollapse";
 
 type Band = {
   color: string;
@@ -27,15 +28,13 @@ export default function RadarScale({ className = "" }: { className?: string }) {
       aria-label={t("map.scale.legendLabel")}
     >
       <h2 className="text-sm font-semibold">{t("map.scale.title")}</h2>
-      <p className="mt-1 text-xs text-muted-foreground">
-        {t("map.scale.intro")}
-      </p>
 
       <div
         className="mt-3 h-3 w-full rounded-full"
-        style={{ backgroundImage: `linear-gradient(to right, ${BANDS.map((b) => b.color).join(", ")})` }}
+        style={{
+          backgroundImage: `linear-gradient(to right, ${BANDS.map((b) => b.color).join(", ")})`,
+        }}
       />
-
 
       <ul className="mt-3 grid gap-1.5 sm:grid-cols-2">
         {BANDS.map((b) => (
@@ -55,9 +54,10 @@ export default function RadarScale({ className = "" }: { className?: string }) {
         ))}
       </ul>
 
-      <p className="mt-3 text-xs text-muted-foreground">
-        {t("map.scale.footnote")}
-      </p>
+      <MobileCollapse className="mt-3">
+        <p className="text-xs text-muted-foreground">{t("map.scale.intro")}</p>
+        <p className="mt-2 text-xs text-muted-foreground">{t("map.scale.footnote")}</p>
+      </MobileCollapse>
     </section>
   );
 }

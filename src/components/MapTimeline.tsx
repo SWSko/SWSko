@@ -64,9 +64,9 @@ export default function MapTimeline({
           type="button"
           onClick={() => setPlaying((p) => !p)}
           aria-label={playing ? t("map.timeline.pause") : t("map.timeline.play")}
-          className="inline-flex h-7 w-7 shrink-0 items-center justify-center rounded-md bg-gradient-primary text-primary-foreground shadow-glow transition hover:brightness-110 sm:h-9 sm:w-9 sm:rounded-lg"
+          className="inline-flex h-10 w-10 shrink-0 items-center justify-center rounded-lg bg-gradient-primary text-primary-foreground shadow-glow transition hover:brightness-110 sm:h-9 sm:w-9 sm:rounded-lg"
         >
-          {playing ? <Pause className="h-3.5 w-3.5 sm:h-4 sm:w-4" /> : <Play className="h-3.5 w-3.5 sm:h-4 sm:w-4" />}
+          {playing ? <Pause className="h-4 w-4" /> : <Play className="h-4 w-4" />}
         </button>
 
         <input
@@ -80,20 +80,20 @@ export default function MapTimeline({
             setPlaying(false);
             onIndex(Number(e.target.value));
           }}
-          className="h-1.5 w-full cursor-pointer appearance-none rounded-full bg-muted accent-primary sm:h-2"
+          className="h-2.5 w-full cursor-pointer appearance-none rounded-full bg-muted accent-primary sm:h-2"
         />
 
         <button
           type="button"
           onClick={() => setSpeed((s) => (s === 1 ? 2 : 1))}
           aria-label={t("map.timeline.speed")}
-          className="shrink-0 rounded-md border border-border px-1.5 py-0.5 text-[10px] text-muted-foreground hover:text-foreground sm:rounded-lg sm:px-2 sm:py-1 sm:text-xs"
+          className="min-h-9 shrink-0 rounded-md border border-border px-2.5 py-1 text-xs text-muted-foreground hover:text-foreground sm:min-h-0 sm:rounded-lg sm:px-2"
         >
           {speed}×
         </button>
       </div>
 
-      <div className="mt-1 flex items-center justify-between gap-2 text-[10px] sm:mt-1.5 sm:text-[11px]">
+      <div className="mt-1 flex items-center justify-between gap-2 text-[11px] sm:mt-1.5">
         <span
           className={
             isLive
@@ -104,8 +104,12 @@ export default function MapTimeline({
           <span
             className={`inline-block h-1.5 w-1.5 rounded-full sm:h-2 sm:w-2 ${isLive ? "bg-primary" : "bg-amber-400"}`}
           />
-          {isLive ? `${t("map.timeline.now")} · ${label}` : `${t("map.timeline.history")} · ${label}`}
-          {loading ? <span className="text-muted-foreground">· {t("map.timeline.loading")}</span> : null}
+          {isLive
+            ? `${t("map.timeline.now")} · ${label}`
+            : `${t("map.timeline.history")} · ${label}`}
+          {loading ? (
+            <span className="text-muted-foreground">· {t("map.timeline.loading")}</span>
+          ) : null}
         </span>
         {!isLive ? (
           <button

@@ -36,8 +36,11 @@ function WindPage() {
   const t = useT();
   usePageView("page", "vietor");
   return (
-    <MapPageLayout title={t("map.page.wind.title")} description={t("map.page.wind.intro")} icon={Wind}
-      controls={<WindHourImageExport />}
+    <MapPageLayout
+      title={t("map.page.wind.title")}
+      description={t("map.page.wind.intro")}
+      icon={Wind}
+      exports={<WindHourImageExport />}
       details={<p>{t("map.page.wind.note")}</p>}
     >
       <WindMap />
