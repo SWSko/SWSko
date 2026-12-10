@@ -7,6 +7,7 @@ Z hladín 1000–350 hPa vypočíta po 3 h:
   izoterma0 výška nulovej izotermy (m n. m.; najvyšší prechod cez 0 °C)
   strih01/03/06  strih vetra 0–1, 0–3 a 0–6 km nad terénom (m/s, vietor 10 m → vietor vo výške)
   li        Lifted index (°C): vzduch z najnižších 50 hPa (priemer) zdvihnutý do 500 hPa
+            tlak pri povrchu sa počíta z výšok tlakových hladín a modelového terénu (nie z MSLP)
   si        Showalterov index (°C): vzduch z 850 hPa zdvihnutý do 500 hPa
   wmaxshear WMAXSHEAR = √(2·CAPE) × strih 0–6 km (m²/s²)
 
@@ -57,7 +58,7 @@ FIELDS = sorted(
     | {lvl(p, "TEMPERATUR") for p in TEMP_LEVELS}
     | {lvl(p, "HUMI_RELAT") for p in HUMI_LEVELS}
     | {"CLSTEMPERATURE", "CLSWIND_SPEED", "CLSWIND_DIREC", "SURFGEOPOTENTIEL"}
-    | {"CLSDEW_P_TEMPER", "MSLPRESSURE", CAPE}
+    | {"CLSDEW_P_TEMPER", CAPE}
 )
 
 T850 = [
@@ -132,6 +133,9 @@ def fetch(field: str, run: str, max_hours: int | None) -> tuple[str, dict, dict[
     for fh, g, v in stream:
         if max_hours is not None and fh > max_hours:
             break
+        # všetky polia musia byť z toho istého behu
+        if g.get("ref") != run:
+            raise ValueError(f"{field}: beh {g.get('ref')} namiesto {run}")
         if sampler is None:
             sampler, geo = Sampler(g), g
         if field == "SURFGEOPOTENTIEL" or fh % STEP_H == 0:
@@ -250,6 +254,22 @@ def lift_to_500(p0: np.ndarray, t0: np.ndarray, td0: np.ndarray) -> np.ndarray:
     return t
 
 
+def surface_pressure(hs: np.ndarray, zs: list[np.ndarray]) -> np.ndarray:
+    """Tlak pri povrchu (hPa) z výšok tlakových hladín (gpm) a modelovej výšky terénu.
+
+    Medzi susednými hladinami je ln p lineárne vo výške (hypsometrická rovnica pre vrstvu);
+    pod hladinou 1000 hPa sa extrapoluje so sklonom vrstvy 1000–950 hPa.
+    """
+    lnp = [math.log(p) for p in WIND_LEVELS]
+    out = np.full(hs.shape, np.nan, np.float32)
+    for k in range(len(zs) - 1):
+        za, zb = zs[k], zs[k + 1]
+        m = (hs >= za) & (hs < zb) if k else (hs < zb)
+        w = (hs - za) / np.where(zb - za == 0, 1, zb - za)
+        out = np.where(m & np.isnan(out), lnp[k] + (lnp[k + 1] - lnp[k]) * w, out)
+    return np.exp(out)
+
+
 def compute_hour(fh: int, data: dict[str, dict[int, np.ndarray]], hs: np.ndarray, rot: np.ndarray | None) -> dict[str, np.ndarray]:
     get = lambda f: data[f][fh].astype(np.float32)  # noqa: E731
     t2 = get("CLSTEMPERATURE") - 273.15
@@ -285,7 +305,7 @@ def compute_hour(fh: int, data: dict[str, dict[int, np.ndarray]], hs: np.ndarray
     t2k, td2k = t2 + 273.15, get("CLSDEW_P_TEMPER")
     if float(np.nanmean(td2k)) < 150:
         td2k = td2k + 273.15
-    ps = get("MSLPRESSURE") / 100 * np.exp(-G * hs / (RD * (t2k + 0.0065 * hs / 2)))
+    ps = surface_pressure(hs, zw)
     t500 = get(lvl(500, "TEMPERATUR"))
     # LI: priemerná potenciálna teplota a zmiešavací pomer v najnižších 50 hPa
     th_sum = t2k * (1000 / ps) ** KAPPA

@@ -223,6 +223,8 @@ def decode(msg: bytes) -> tuple[int, dict, np.ndarray]:
         "latin1": _s(_u(gds[28:31]), 24) / 1000,
         "latin2": _s(_u(gds[31:34]), 24) / 1000,
         "uv_grid": bool(gds[16] & 0x08),  # vietor U/V vzhľadom na mriežku (nie sever)
+        # referenčný čas (beh modelu) YYYYMMDDHH
+        "ref": f"{(pds[24] - 1) * 100 + pds[12]:04d}{pds[13]:02d}{pds[14]:02d}{pds[15]:02d}",
     }
     bds = gds[gl:]
     if bds[3] & 0xF0:
