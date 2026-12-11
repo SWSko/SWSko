@@ -10,6 +10,8 @@ export type AladinLayer = {
   /** vrstva z iného manifestu (admin): vlastný priečinok a beh */
   path?: string;
   run?: string;
+  /** čas vygenerovania manifestu tejto vrstvy (verzia obrázkov) */
+  generated?: string;
 };
 export type AladinManifest = {
   run_id: string;
@@ -59,8 +61,12 @@ export function aladinBase(): string {
   return `${url}/storage/v1/object/public/aladin`;
 }
 
+// ?v= = čas vygenerovania: pri prepočte toho istého behu sa obrázky prepíšu na rovnakej ceste
+// a majú cache 7 dní – nová verzia v adrese zabráni zobrazeniu starého obrázka z cache prehliadača
 export const aladinFrameUrl = (base: string, m: AladinManifest, layer: string, fh: number) =>
-  `${base}/${m.layers[layer]?.path ?? m.path}/${layer}/${String(fh).padStart(3, "0")}.png`;
+  `${base}/${m.layers[layer]?.path ?? m.path}/${layer}/${String(fh).padStart(3, "0")}.png?v=${encodeURIComponent(
+    m.layers[layer]?.generated ?? m.generated ?? m.run_id,
+  )}`;
 
 /** Hodina z `hours` najbližšia k želanej (pri prepnutí vrstvy ostane podobný čas). */
 export function nearestHour(hours: number[], want: number): number {
@@ -79,6 +85,6 @@ export function mergeManifests(m: AladinManifest, extra: AladinManifest | null):
   if (!extra) return m;
   const layers = { ...m.layers };
   for (const [id, l] of Object.entries(extra.layers))
-    layers[id] = { ...l, path: extra.path, run: extra.run };
+    layers[id] = { ...l, path: extra.path, run: extra.run, generated: extra.generated };
   return { ...m, layers };
 }
