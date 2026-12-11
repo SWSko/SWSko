@@ -1,23 +1,9 @@
 import type { SupabaseClient } from "@supabase/supabase-js";
 import { SHMU_STATION_MAP, isExcludedFromTemp, isPlausibleTemp } from "@/lib/shmu-stations";
-
-const SHMU_HOSTS = ["https://opendata.shmu.sk", "http://opendata.shmu.sk"];
-const SHMU_PATH = "/meteorology/climate/now/data";
+import { listShmuFiles, shmuFetch } from "@/lib/shmu-files.server";
 
 /** Koľko archívnych súborov spracujeme počas jedného behu (limit externých volaní). */
 const MAX_FILES_PER_RUN = 30;
-
-async function shmuFetch(path: string): Promise<Response | null> {
-  for (const host of SHMU_HOSTS) {
-    try {
-      const res = await fetch(`${host}${SHMU_PATH}${path}`);
-      if (res.ok) return res;
-    } catch {
-      // skúsime ďalší protokol
-    }
-  }
-  return null;
-}
 
 function skDay(offsetDays = 0): { folder: string; iso: string } {
   const now = new Date(Date.now() + offsetDays * 86_400_000);
@@ -59,17 +45,12 @@ export async function updateDailyExtremes(
       ? { name: row.min_name as string, temp: Number(row.min_temp), time: row.min_time as string }
       : null;
 
-  const listing = await shmuFetch(`/${folder}/`);
-  if (!listing) return { day: iso, processed: 0, remaining: 0 };
-  const html = await listing.text();
-  const all = [...html.matchAll(/href="(aws1min[^"]+\.json)"/g)].map((m) => m[1]!);
+  // Každý súbor: niektoré obsahujú len pár staníc, takže vynechanie susedného
+  // súboru by z denného maxima a minima vypustilo celé minúty meraní.
+  const all = await listShmuFiles(folder);
+  if (!all.length) return { day: iso, processed: 0, remaining: 0 };
 
-  // jeden súbor pokrýva ~14 minút meraní, každý 2. súbor (10 min) pokryje deň bez dier
-  const candidates = all.filter((_, i) => i % 2 === 0);
-  const last = all[all.length - 1];
-  if (last && !candidates.includes(last)) candidates.push(last);
-
-  const todo = candidates.filter((f) => !done.has(f));
+  const todo = all.filter((f) => !done.has(f));
   // najnovšie súbory majú prednosť, aby aktuálna špička nikdy nemeškala
   const picked = todo.slice(-MAX_FILES_PER_RUN);
 

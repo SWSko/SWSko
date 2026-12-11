@@ -1,20 +1,6 @@
 import type { SupabaseClient } from "@supabase/supabase-js";
 import { SHMU_STATION_MAP, isExcludedFromTemp, isPlausibleTemp } from "@/lib/shmu-stations";
-
-const SHMU_HOSTS = ["https://opendata.shmu.sk", "http://opendata.shmu.sk"];
-const SHMU_PATH = "/meteorology/climate/now/data";
-
-async function shmuFetch(path: string): Promise<Response | null> {
-  for (const host of SHMU_HOSTS) {
-    try {
-      const res = await fetch(`${host}${SHMU_PATH}${path}`);
-      if (res.ok) return res;
-    } catch {
-      // skúsime ďalší protokol
-    }
-  }
-  return null;
-}
+import { listShmuFiles, shmuFetch } from "@/lib/shmu-files.server";
 
 type StationExtreme = {
   day: string;
@@ -38,14 +24,9 @@ export async function updateStationDailyExtremes(
   isoDay: string,
 ): Promise<{ day: string; stations: number; files: number }> {
   const folder = isoDay.replaceAll("-", "");
-  const listing = await shmuFetch(`/${folder}/`);
-  if (!listing) return { day: isoDay, stations: 0, files: 0 };
-  const html = await listing.text();
-  const all = [...html.matchAll(/href="(aws1min[^"]+\.json)"/g)].map((m) => m[1]!);
-  // jeden súbor pokrýva ~14 minút, každý druhý súbor pokryje deň bez dier
-  const files = all.filter((_, i) => i % 2 === 0);
-  const last = all[all.length - 1];
-  if (last && !files.includes(last)) files.push(last);
+  // Každý súbor: niektoré obsahujú len pár staníc, takže vynechanie susedného
+  // súboru by stanici z denného maxima a minima vypustilo celé minúty meraní.
+  const files = await listShmuFiles(folder);
   if (!files.length) return { day: isoDay, stations: 0, files: 0 };
 
   const acc = new Map<number, StationExtreme>();

@@ -3,8 +3,15 @@ import { updateDailyExtremes } from "@/lib/temp-extremes.server";
 
 /** Archív SHMÚ (1-min dáta) siaha približne 31 dní dozadu. */
 const MAX_DAYS_BACK = 31;
-/** Deň považujeme za dokončený, keď má spracovaných aspoň toľko súborov. */
-const COMPLETE_FILES = 140;
+/**
+ * Deň považujeme za dokončený, keď má spracovaných aspoň toľko súborov.
+ * Do 10. 12. 2026 sa čítal každý druhý súbor (~144 denne); tieto uzavreté dni
+ * sa neprepočítavajú. Odvtedy sa číta každý súbor (~288 denne).
+ */
+const ALL_FILES_SINCE = "2026-12-11";
+function completeFiles(iso: string): number {
+  return iso < ALL_FILES_SINCE ? 140 : 270;
+}
 /** Maximálny počet stiahnutých súborov v jednom behu (limit externých volaní). */
 const MAX_FILES_PER_RUN = 450;
 
@@ -37,7 +44,7 @@ export async function backfillDailyExtremes(
       month: "2-digit",
       day: "2-digit",
     }).format(new Date(Date.now() + offset * 86_400_000));
-    if ((doneCount.get(iso) ?? 0) >= COMPLETE_FILES) continue;
+    if ((doneCount.get(iso) ?? 0) >= completeFiles(iso)) continue;
 
     // Deň dokončíme po častiach v rámci jedného behu, kým je rozpočet volaní.
     let guard = 0;
