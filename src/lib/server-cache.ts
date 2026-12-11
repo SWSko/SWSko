@@ -93,8 +93,14 @@ export function edgeCacheUrl(key: string): string {
 
 /** Na produkcii zdieľaná cache dátového centra; pri vývoji nie je, ostáva len pamäť. */
 function edgeStore(): EdgeStore | null {
-  const storage = (globalThis as { caches?: { default?: EdgeStore } }).caches;
-  return storage?.default ?? null;
+  // niektoré prostredia hostingu Cache API nepodporujú a pri prístupe hodia výnimku
+  // („Cache API is not yet supported…“) – vtedy pokračujeme len s pamäťou
+  try {
+    const storage = (globalThis as { caches?: { default?: EdgeStore } }).caches;
+    return storage?.default ?? null;
+  } catch {
+    return null;
+  }
 }
 
 function isEmptyValue(value: unknown): boolean {

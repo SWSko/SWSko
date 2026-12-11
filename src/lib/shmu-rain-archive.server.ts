@@ -5,14 +5,26 @@ import { SHMU_STATION_MAP } from "./shmu-stations";
 const cache = new Map<number, { at: number; rows: RangeRainRow[] }>();
 const pending = new Map<number, Promise<RangeRainRow[]>>();
 type EdgeCache = { match(request: Request): Promise<Response | undefined>; put(request: Request, response: Response): Promise<void> };
+/** Cache API hostingu; ak ho prostredie nepodporuje (výnimka pri prístupe), ide sa bez nej. */
+function edgeCache(): EdgeCache | undefined {
+  try {
+    return (globalThis as typeof globalThis & { caches?: { default?: EdgeCache } }).caches?.default;
+  } catch {
+    return undefined;
+  }
+}
 async function fetchHour(start: number): Promise<RangeRainRow[]> {
   const ttl = Date.now() - start > 2 * RAIN_HOUR_MS ? 48 * RAIN_HOUR_MS : 60_000;
   const hit = cache.get(start);
   if (hit && Date.now() - hit.at < ttl) return hit.rows;
-  const edge = (globalThis as typeof globalThis & { caches?: { default?: EdgeCache } }).caches?.default;
+  const edge = edgeCache();
   const key = new Request(`https://swsko.sk/__weather-cache/shmu-rain-hour-v2/${start}`);
-  const saved = await edge?.match(key);
-  if (saved) return saved.json() as Promise<RangeRainRow[]>;
+  try {
+    const saved = await edge?.match(key);
+    if (saved) return (await saved.json()) as RangeRainRow[];
+  } catch {
+    // cache nedostupná – stiahneme zo SHMÚ
+  }
   const urls: string[] = [];
   // Filenames use documented fixed SEC offset; rows inside use UTC.
   for (let at = start; at <= start + RAIN_HOUR_MS + 15 * 60_000 && at <= Date.now(); at += 5 * 60_000) {
@@ -38,7 +50,11 @@ async function fetchHour(start: number): Promise<RangeRainRow[]> {
   if (rows.length && !failed) {
     cache.set(start, { at: Date.now(), rows });
     for (const hour of cache.keys()) if (hour < Date.now() - 50 * RAIN_HOUR_MS) cache.delete(hour);
-    await edge?.put(key, new Response(JSON.stringify(rows), { headers: { "Content-Type": "application/json", "Cache-Control": `public, max-age=${Math.floor(ttl / 1000)}` } }));
+    try {
+      await edge?.put(key, new Response(JSON.stringify(rows), { headers: { "Content-Type": "application/json", "Cache-Control": `public, max-age=${Math.floor(ttl / 1000)}` } }));
+    } catch {
+      // zápis do cache je len zrýchlenie
+    }
   }
   return rows;
 }

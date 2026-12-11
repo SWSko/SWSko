@@ -22,6 +22,22 @@ describe("zdieľaná cache medzi inštanciami servera", () => {
   beforeEach(() => resetServerCacheForTests());
   afterEach(() => vi.unstubAllGlobals());
 
+  it("prostredie bez Cache API (výnimka pri prístupe) – dáta sa načítajú zo zdroja", async () => {
+    Object.defineProperty(globalThis, "caches", {
+      configurable: true,
+      get() {
+        throw new Error("Cache API is not yet supported for dynamically-loaded workers.");
+      },
+    });
+    try {
+      const loader = vi.fn(async () => ({ t: 3 }));
+      expect(await edgeCached("obs:SK", 60_000, loader)).toEqual({ t: 3 });
+      expect(loader).toHaveBeenCalledTimes(1);
+    } finally {
+      delete (globalThis as { caches?: unknown }).caches;
+    }
+  });
+
   it("kľúč je platná URL", () => {
     const url = edgeCacheUrl("nowcast:SK:Poprad:123");
     expect(url).toBe("https://cache.swsko.sk/nowcast/SK/Poprad/123");
