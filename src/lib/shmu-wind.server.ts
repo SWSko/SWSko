@@ -1,4 +1,5 @@
 import { SHMU_STATION_MAP } from "@/lib/shmu-stations";
+import { loadShmuRows, recentShmuPaths } from "@/lib/shmu-files.server";
 
 /**
  * Server-only čítanie posledných 1-minútových meraní vetra zo SHMÚ open data.
@@ -14,44 +15,6 @@ export type GustReading = {
   windDir?: number | null;
   measuredAt: string;
 };
-
-const SHMU_PATH = "/meteorology/climate/now/data";
-const SHMU_HOSTS = ["https://opendata.shmu.sk", "http://opendata.shmu.sk"];
-
-async function shmuFetch(path: string): Promise<Response | null> {
-  for (const host of SHMU_HOSTS) {
-    try {
-      const res = await fetch(`${host}${SHMU_PATH}${path}`);
-      if (res.ok) return res;
-    } catch {
-      /* skúsime ďalší protokol */
-    }
-  }
-  return null;
-}
-
-function skDayFolder(offsetDays = 0): string {
-  const now = new Date(Date.now() + offsetDays * 86_400_000);
-  return new Intl.DateTimeFormat("en-CA", {
-    timeZone: "Europe/Bratislava",
-    year: "numeric",
-    month: "2-digit",
-    day: "2-digit",
-  })
-    .format(now)
-    .replaceAll("-", "");
-}
-
-async function listFiles(folder: string): Promise<string[]> {
-  const res = await shmuFetch(`/${folder}/`);
-  if (!res) return [];
-  return [...(await res.text()).matchAll(/href="(aws1min[^"]+\.json)"/g)].map((m) => m[1]!);
-}
-
-async function latestFile(folder: string): Promise<string | null> {
-  const files = await listFiles(folder);
-  return files.length ? files[files.length - 1]! : null;
-}
 
 type MinuteRow = {
   ind_kli?: number;
@@ -71,35 +34,41 @@ function rowDir(r: MinuteRow): number | null {
  * vrátane slabých hodnôt, aby sa dala vykresliť aktuálna situácia na mape.
  */
 export async function fetchGustsWindow(minutes = 10): Promise<GustReading[]> {
-  const folders = [...new Set([skDayFolder(0), skDayFolder(-1)])];
-  const paths: string[] = [];
-  for (const folder of folders) {
-    const files = await listFiles(folder);
-    for (const f of files.slice(-3)) paths.push(`/${folder}/${f}`);
-  }
-  if (!paths.length) return [];
+  // rezerva: súbory vychádzajú nepravidelne a niektoré obsahujú len pár staníc
+  const paths = await recentShmuPaths(Math.ceil(minutes / 5) + 3);
+  const rows = await loadShmuRows<MinuteRow>(paths);
+  // SHMÚ zverejňuje s niekoľkominútovým oneskorením: okno sa počíta od
+  // najnovšieho merania, inak by z neho vypadli stanice s aktuálnymi dátami
+  const newest = newestGustTime(rows);
+  if (newest == null || Date.now() - newest > MAX_PUBLISH_LAG_MS) return [];
+  return strongestGusts(rows, Math.min(newest, Date.now()) - minutes * 60_000);
+}
 
-  const cutoff = Date.now() - minutes * 60_000;
+/** Staršie dáta už nie sú „aktuálna situácia“ — ide o výpadok zdroja. */
+const MAX_PUBLISH_LAG_MS = 30 * 60_000;
+
+function newestGustTime(rows: MinuteRow[]): number | null {
+  let newest = -Infinity;
+  for (const r of rows) {
+    if (typeof r.vie_max_rych !== "number" || !r.minuta) continue;
+    const at = new Date(`${r.minuta}Z`).getTime();
+    if (Number.isFinite(at) && at > newest) newest = at;
+  }
+  return Number.isFinite(newest) ? newest : null;
+}
+
+/** Najsilnejší náraz každej stanice z riadkov nameraných od `cutoff`. */
+function strongestGusts(rows: MinuteRow[], cutoff: number): GustReading[] {
   const best = new Map<number, { at: number; iso: string; gust: number; dir: number | null }>();
-  for (const p of paths.slice(-4)) {
-    const res = await shmuFetch(p);
-    if (!res) continue;
-    let payload: { data?: MinuteRow[] };
-    try {
-      payload = (await res.json()) as { data?: MinuteRow[] };
-    } catch {
-      continue;
-    }
-    for (const r of payload.data ?? []) {
-      if (typeof r.ind_kli !== "number" || typeof r.vie_max_rych !== "number" || !r.minuta) continue;
-      if (!Number.isFinite(r.vie_max_rych)) continue;
-      // SHMÚ uvádza čas merania (minuta) v UTC
-      const at = new Date(`${r.minuta}Z`).getTime();
-      if (!Number.isFinite(at) || at < cutoff) continue;
-      const prev = best.get(r.ind_kli);
-      if (!prev || prev.gust < r.vie_max_rych) {
-        best.set(r.ind_kli, { at, iso: new Date(at).toISOString(), gust: r.vie_max_rych, dir: rowDir(r) });
-      }
+  for (const r of rows) {
+    if (typeof r.ind_kli !== "number" || typeof r.vie_max_rych !== "number" || !r.minuta) continue;
+    if (!Number.isFinite(r.vie_max_rych)) continue;
+    // SHMÚ uvádza čas merania (minuta) v UTC
+    const at = new Date(`${r.minuta}Z`).getTime();
+    if (!Number.isFinite(at) || at < cutoff) continue;
+    const prev = best.get(r.ind_kli);
+    if (!prev || prev.gust < r.vie_max_rych) {
+      best.set(r.ind_kli, { at, iso: new Date(at).toISOString(), gust: r.vie_max_rych, dir: rowDir(r) });
     }
   }
 
@@ -120,41 +89,17 @@ export async function fetchGustsWindow(minutes = 10): Promise<GustReading[]> {
   return out;
 }
 
+/** Rozsah „posledných“ nárazov — toľko minút niesol jeden bežný súbor. */
+const LATEST_WINDOW_MS = 15 * 60_000;
+
+/**
+ * Najsilnejší náraz každej stanice v posledných ~15 minútach dostupných dát.
+ * Okno sa počíta od najnovšieho merania, nie od jedného posledného súboru,
+ * ktorý môže obsahovať len pár staníc.
+ */
 export async function fetchLatestGusts(): Promise<GustReading[]> {
-  for (const offset of [0, -1]) {
-    const folder = skDayFolder(offset);
-    const file = await latestFile(folder);
-    if (!file) continue;
-    const res = await shmuFetch(`/${folder}/${file}`);
-    if (!res) continue;
-    const payload = (await res.json()) as {
-      data?: Array<{ ind_kli?: number; minuta?: string; vie_max_rych?: number | null }>;
-    };
-    const latest = new Map<number, { minuta: string; gust: number }>();
-    for (const r of payload.data ?? []) {
-      if (typeof r.ind_kli !== "number" || typeof r.vie_max_rych !== "number" || !r.minuta)
-        continue;
-      if (!Number.isFinite(r.vie_max_rych)) continue;
-      const prev = latest.get(r.ind_kli);
-      if (!prev || prev.gust < r.vie_max_rych) {
-        latest.set(r.ind_kli, { minuta: r.minuta, gust: r.vie_max_rych });
-      }
-    }
-    const out: GustReading[] = [];
-    for (const [ind, v] of latest) {
-      const station = SHMU_STATION_MAP[ind];
-      if (!station) continue;
-      out.push({
-        stationId: ind,
-        name: station.name,
-        lat: station.lat,
-        lon: station.lon,
-        gust: v.gust,
-        // SHMÚ uvádza čas merania (minuta) v UTC
-        measuredAt: new Date(`${v.minuta}Z`).toISOString(),
-      });
-    }
-    if (out.length) return out;
-  }
-  return [];
+  const rows = await loadShmuRows<MinuteRow>(await recentShmuPaths(5));
+  const newest = newestGustTime(rows);
+  if (newest == null) return [];
+  return strongestGusts(rows, newest - LATEST_WINDOW_MS);
 }
