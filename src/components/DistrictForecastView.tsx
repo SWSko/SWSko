@@ -26,6 +26,7 @@ import { fmtC } from "@/lib/format-num";
 
 const HourlyForecast = lazyRetry(() => import("@/components/HourlyForecast"));
 const RainNowcast = lazyRetry(() => import("@/components/RainNowcast"));
+const TextForecast = lazyRetry(() => import("@/components/TextForecast"));
 const DistrictOverviewMap = lazyRetry(() => import("@/components/DistrictOverviewMap"));
 
 function median(values: number[]): number | null {
@@ -387,6 +388,14 @@ export default function DistrictForecastView({
             <ClientOnly fallback={null}>
               <Suspense fallback={null}>
                 <RainNowcast okres={okres} country={country} />
+              </Suspense>
+            </ClientOnly>
+          </section>
+
+          <section className="order-5 empty:hidden sm:order-6">
+            <ClientOnly fallback={null}>
+              <Suspense fallback={null}>
+                <TextForecast okres={okres} country={country} />
               </Suspense>
             </ClientOnly>
           </section>

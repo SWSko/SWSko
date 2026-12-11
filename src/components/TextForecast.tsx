@@ -1,0 +1,53 @@
+import { useServerFn } from "@tanstack/react-start";
+import { useQuery } from "@tanstack/react-query";
+import { Bot } from "lucide-react";
+import { getTextForecast } from "@/lib/text-forecast.functions";
+import type { CountryCode } from "@/lib/countries";
+
+/** Automatický text z hodinových dát modelov na dnes, zajtra a pozajtra (bez úpravy meteorológom). */
+export default function TextForecast({
+  okres,
+  country = "SK",
+}: {
+  okres: string;
+  country?: CountryCode;
+}) {
+  const fetchText = useServerFn(getTextForecast);
+  const { data } = useQuery({
+    queryKey: ["text-forecast", country, okres],
+    queryFn: () => fetchText({ data: { okres, country } }),
+    enabled: !!okres,
+    staleTime: 30 * 60_000,
+    refetchOnWindowFocus: false,
+  });
+
+  if (!data?.days.length) return null;
+
+  return (
+    <div className="rounded-xl border border-border bg-card/60 p-4">
+      <h2 className="mb-3 text-lg font-semibold">Okres {data.okres} – predpoveď textom</h2>
+      <div className="grid gap-3 sm:grid-cols-3">
+        {data.days.map((d) => (
+          <div key={d.date}>
+            <h3 className="text-sm font-semibold text-primary">
+              {d.label}{" "}
+              <span className="font-normal text-muted-foreground">
+                {new Date(`${d.date}T12:00:00`).toLocaleDateString("sk-SK", {
+                  weekday: "long",
+                  day: "numeric",
+                  month: "numeric",
+                })}
+              </span>
+            </h3>
+            <p className="mt-1 text-sm leading-relaxed text-foreground/90">{d.text.join(" ")}</p>
+          </div>
+        ))}
+      </div>
+      <p className="mt-3 flex items-start gap-1.5 text-[11px] text-muted-foreground">
+        <Bot className="mt-px h-3.5 w-3.5 shrink-0" />
+        Automatický text zo zhody modelov {data.models.join(", ")} – bez úpravy meteorológom.
+        Predpoveď sa mení s každým novým výpočtom modelov.
+      </p>
+    </div>
+  );
+}
