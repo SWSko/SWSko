@@ -2,7 +2,7 @@ import { useMemo } from "react";
 import { useServerFn } from "@tanstack/react-start";
 import { useQuery } from "@tanstack/react-query";
 import { Link } from "@tanstack/react-router";
-import { CloudLightning, Wind, Thermometer, MapPin, MessageSquareWarning } from "lucide-react";
+import { CalendarDays, CloudLightning, Wind, Thermometer, MapPin, MessageSquareWarning } from "lucide-react";
 import { getMyWeather } from "@/lib/my-weather.functions";
 import { getProfile } from "@/lib/profiles.functions";
 import { getSkObservations } from "@/lib/observations.functions";
@@ -10,8 +10,6 @@ import { useCurrentUser } from "@/hooks/useCurrentUser";
 import { useStationTrends } from "@/hooks/useStationTrends";
 import TempTrend from "@/components/TempTrend";
 import RainNowcast from "@/components/RainNowcast";
-import TextForecast from "@/components/TextForecast";
-import { parseCountry } from "@/lib/countries";
 import { toKmh, WIND_LEVELS } from "@/lib/wind-constants";
 import { styleForJav } from "@/lib/jav-style";
 import { useT } from "@/i18n";
@@ -211,9 +209,12 @@ export default function HomeMyWeather({ embedded = false }: { embedded?: boolean
           </div>
           </DialogContent>
         </Dialog>
-        <div className="mt-2">
-          <TextForecast okres={okres} country={parseCountry(profile?.home_country)} compact />
-        </div>
+        <Button asChild variant="outline" className="mt-2 h-auto w-full justify-start gap-3 whitespace-normal rounded-lg px-4 py-4 text-left">
+          <Link to="/predpoved-okresy" search={{ okres }}>
+            <CalendarDays className="h-5 w-5 shrink-0 text-primary" />
+            <span>Predpoveď pre okres {data.okres}</span>
+          </Link>
+        </Button>
         <p className="px-1 text-[11px] text-muted-foreground">
           {t("home.myWeather.fromProfileDistrict")}
         </p>

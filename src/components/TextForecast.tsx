@@ -1,6 +1,5 @@
 import { useServerFn } from "@tanstack/react-start";
 import { useQuery } from "@tanstack/react-query";
-import { Link } from "@tanstack/react-router";
 import { Bot } from "lucide-react";
 import { getTextForecast } from "@/lib/text-forecast.functions";
 import type { CountryCode } from "@/lib/countries";
@@ -9,12 +8,9 @@ import type { CountryCode } from "@/lib/countries";
 export default function TextForecast({
   okres,
   country = "SK",
-  compact = false,
 }: {
   okres: string;
   country?: CountryCode;
-  /** úvodná stránka: len dnes a zajtra + odkaz na celú predpoveď */
-  compact?: boolean;
 }) {
   const fetchText = useServerFn(getTextForecast);
   const { data } = useQuery({
@@ -42,7 +38,6 @@ export default function TextForecast({
   });
 
   if (!data?.days.length) return null;
-  const days = compact ? data.days.slice(0, 2) : data.days;
   const run = data.aladinRun
     ? new Date(data.aladinRun).toLocaleString("sk-SK", {
         day: "numeric",
@@ -55,11 +50,9 @@ export default function TextForecast({
 
   return (
     <div className="rounded-xl border border-border bg-card/60 p-4">
-      <h2 className={`mb-3 font-semibold ${compact ? "text-base" : "text-lg"}`}>
-        Okres {data.okres} – predpoveď textom
-      </h2>
-      <div className={`grid gap-3 ${compact ? "sm:grid-cols-2" : "sm:grid-cols-3"}`}>
-        {days.map((d) => (
+      <h2 className="mb-3 text-lg font-semibold">Okres {data.okres} – predpoveď textom</h2>
+      <div className="grid gap-3 sm:grid-cols-3">
+        {data.days.map((d) => (
           <div key={d.date}>
             <h3 className="text-sm font-semibold text-primary">
               {d.label}{" "}
@@ -90,15 +83,6 @@ export default function TextForecast({
           </span>
         )}
       </p>
-      {compact ? (
-        <Link
-          to="/predpoved-okresy"
-          search={{ okres: data.okres }}
-          className="mt-2 inline-block text-sm font-semibold text-primary hover:underline"
-        >
-          Celá predpoveď pre okres {data.okres} →
-        </Link>
-      ) : null}
     </div>
   );
 }

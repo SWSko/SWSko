@@ -1,5 +1,6 @@
 import type { DistrictCenter } from "@/lib/district-centers";
 import type { HourPoint, HourlyForecast } from "@/lib/hourly-forecast.types";
+import { openMeteoError } from "@/lib/open-meteo-error";
 
 const HOURLY_VARS = [
   "temperature_2m",
@@ -41,7 +42,8 @@ export async function fetchHourlyForecast(center: DistrictCenter): Promise<Hourl
     `&timezone=Europe%2FBratislava&forecast_days=2`;
 
   const response = await fetch(url, { signal: AbortSignal.timeout(15_000) });
-  if (!response.ok) throw new Error("Hodinovú predpoveď sa nepodarilo načítať.");
+  if (!response.ok)
+    throw await openMeteoError("Hodinovú predpoveď sa nepodarilo načítať.", response);
 
   const json = (await response.json()) as {
     hourly?: Record<string, unknown>;

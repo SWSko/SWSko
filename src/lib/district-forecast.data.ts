@@ -6,6 +6,7 @@ import type {
   PrecipType,
 } from "@/lib/district-forecast.types";
 import { aladinBase } from "@/lib/aladin";
+import { openMeteoError } from "@/lib/open-meteo-error";
 
 export const FORECAST_DAYS = 7;
 
@@ -65,7 +66,7 @@ export async function fetchDistrictForecast(center: DistrictCenter): Promise<Dis
     `&daily=${DAILY_VARS}&models=${FORECAST_MODELS.map((model) => model.id).join(",")}` +
     `&timezone=Europe%2FBratislava&forecast_days=${FORECAST_DAYS}`;
   const response = await fetch(url, { signal: AbortSignal.timeout(15_000) });
-  if (!response.ok) throw new Error("Predpoveď sa nepodarilo načítať.");
+  if (!response.ok) throw await openMeteoError("Predpoveď sa nepodarilo načítať.", response);
 
   const json = (await response.json()) as { daily?: Record<string, unknown> };
   const daily = json.daily ?? {};

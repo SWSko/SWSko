@@ -7,6 +7,7 @@ import {
   type TextForecast,
 } from "@/lib/text-forecast";
 import type { AladinDistricts } from "@/lib/district-forecast.data";
+import { openMeteoError } from "@/lib/open-meteo-error";
 
 /** Modely s hodinovými dátami (ALADIN máme zatiaľ len denne). */
 const MODELS = [
@@ -99,7 +100,7 @@ export async function fetchTextForecast(
     `&hourly=${Object.values(VARS).join(",")}&models=${MODELS.map((m) => m.id).join(",")}` +
     `&timezone=Europe%2FBratislava&forecast_days=3&wind_speed_unit=kmh`;
   const res = await fetch(url, { signal: AbortSignal.timeout(15_000) });
-  if (!res.ok) throw new Error("Textovú predpoveď sa nepodarilo načítať.");
+  if (!res.ok) throw await openMeteoError("Textovú predpoveď sa nepodarilo načítať.", res);
   const hourly = ((await res.json()) as { hourly?: Record<string, unknown[]> }).hourly ?? {};
   const times = (hourly["time"] as string[] | undefined) ?? [];
   if (!times.length) throw new Error("Zdroj nevrátil hodinové dáta.");
