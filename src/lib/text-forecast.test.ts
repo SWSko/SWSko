@@ -62,3 +62,40 @@ describe("text-forecast", () => {
     expect(days[0]!.text.join(" ")).not.toContain("Ráno");
   });
 });
+
+describe("text-forecast ALADIN", () => {
+  it("ALADIN je primárny, ostatné modely len kontrola", async () => {
+    const { mergeAladin } = await import("./text-forecast.data");
+    const times = Array.from(
+      { length: 24 },
+      (_, H) => `2026-12-12T${String(H).padStart(2, "0")}:00`,
+    );
+    const cons = day("2026-12-12", () => ({})); // ostatné modely: sucho
+    const col = (f: (H: number) => number) => times.map((_, H) => f(H));
+    const aladin = {
+      run: "2026-12-12T00:00:00Z",
+      generated: "",
+      districts: [],
+      hourly: {
+        times,
+        districts: {
+          Poprad: {
+            t: col(() => 3),
+            p: col((H) => (H >= 14 && H < 18 ? 1.5 : 0)),
+            s: col(() => 0),
+            n: col((H) => (H < 12 ? 5 : 90)),
+            g: col(() => 20),
+            c: col(() => 0),
+            k: col((H) => (H >= 14 && H < 18 ? 5 : 0)),
+          },
+        },
+      },
+    };
+    const { hours, run } = mergeAladin(cons, aladin, "Poprad");
+    expect(run).toBe("2026-12-12T00:00:00Z");
+    const text = dayText(hours).join(" ");
+    expect(text).toContain("Od 14:00 do 18:00 mrznúci dážď");
+    expect(text).toContain("ostatné modely zrážky nečakajú");
+    expect(mergeAladin(cons, aladin, "Košice").run).toBeNull();
+  });
+});

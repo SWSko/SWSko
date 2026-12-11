@@ -1,5 +1,12 @@
 import type { DistrictCenter } from "@/lib/district-centers";
-import { buildDays, consensus, type ModelHour, type TextForecast } from "@/lib/text-forecast";
+import {
+  buildDays,
+  consensus,
+  type ConsensusHour,
+  type ModelHour,
+  type TextForecast,
+} from "@/lib/text-forecast";
+import type { AladinDistricts } from "@/lib/district-forecast.data";
 
 /** Modely s hodinovými dátami (ALADIN máme zatiaľ len denne). */
 const MODELS = [
@@ -43,7 +50,50 @@ export function bratislavaNow(now = new Date()): string {
   return `${p.year}-${p.month}-${p.day}T${p.hour}:00`;
 }
 
-export async function fetchTextForecast(center: DistrictCenter): Promise<TextForecast> {
+/**
+ * Hodiny ALADIN pre okres (primárny zdroj); ostatné modely slúžia len ako kontrola
+ * (`others` = podiel modelov so zrážkami). Hodiny mimo behu ALADIN ostanú zo zhody modelov.
+ */
+export function mergeAladin(
+  cons: ConsensusHour[],
+  aladin: AladinDistricts | null,
+  okres: string,
+): { hours: ConsensusHour[]; run: string | null } {
+  const d = aladin?.hourly?.districts[okres];
+  const times = aladin?.hourly?.times;
+  if (!d || !times?.length) return { hours: cons, run: null };
+  const byTime = new Map(cons.map((h) => [h.time, h]));
+  const al = new Map<string, ConsensusHour>();
+  times.forEach((time, i) => {
+    const s = d.s[i];
+    const hour = consensus(time, [
+      {
+        temp: d.t[i] ?? null,
+        precip: d.p[i] ?? null,
+        // ALADIN: kg/m² vody → cm snehu v rovnakej mierke ako Open-Meteo
+        snow: s == null ? null : s * 0.7,
+        cloud: d.n[i] ?? null,
+        gust: d.g[i] ?? null,
+        code: null,
+        cape: d.c[i] ?? null,
+        kind: d.k[i] ?? null,
+      },
+    ]);
+    if (hour.temp == null) return;
+    const other = byTime.get(time);
+    al.set(time, other ? { ...hour, others: other.wet } : hour);
+  });
+  if (!al.size) return { hours: cons, run: null };
+  const hours = [...cons.filter((h) => !al.has(h.time)), ...al.values()].sort((a, b) =>
+    a.time.localeCompare(b.time),
+  );
+  return { hours, run: aladin!.run };
+}
+
+export async function fetchTextForecast(
+  center: DistrictCenter,
+  aladin: AladinDistricts | null = null,
+): Promise<TextForecast> {
   const url =
     `https://api.open-meteo.com/v1/forecast?latitude=${center.lat}&longitude=${center.lon}` +
     `&hourly=${Object.values(VARS).join(",")}&models=${MODELS.map((m) => m.id).join(",")}` +
@@ -57,7 +107,7 @@ export async function fetchTextForecast(center: DistrictCenter): Promise<TextFor
   const used = MODELS.filter((m) =>
     (hourly[`${VARS.precip}_${m.id}`] ?? []).some((v) => num(v) != null),
   );
-  const hours = times.map((time, i) =>
+  const cons = times.map((time, i) =>
     consensus(
       time,
       used.map((m) => {
@@ -76,9 +126,11 @@ export async function fetchTextForecast(center: DistrictCenter): Promise<TextFor
     ),
   );
 
+  const { hours, run } = mergeAladin(cons, aladin, center.name);
   return {
     okres: center.name,
     models: used.map((m) => m.label),
+    aladinRun: run,
     days: buildDays(hours, bratislavaNow()),
     updatedAt: new Date().toISOString(),
   };

@@ -360,7 +360,7 @@ class Sampler:
 
 SEATS_FILE = os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "..", "src", "lib", "sk-district-seats.json")
 # veličiny v bodoch: job → kľúč
-POINT_JOBS = {"t2m": "t", "zrazky": "p", "sneh_novy": "s", "naraz": "g", "cape": "c", "typ": "k"}
+POINT_JOBS = {"t2m": "t", "zrazky": "p", "sneh_novy": "s", "naraz": "g", "cape": "c", "typ": "k", "oblacnost": "n"}
 MIN_DAY_HOURS = 18  # deň bez dostatočného pokrytia (začiatok/koniec behu) sa vynechá
 
 
@@ -428,6 +428,39 @@ def district_days(run_time: datetime, pts: dict[str, dict[int, np.ndarray]], sea
             })
         out.append({"name": seat["name"], "days": rows})
     return out
+
+
+def district_hours(run_time: datetime, pts: dict[str, dict[int, np.ndarray]], seats: list[dict]) -> dict:
+    """Hodinové hodnoty v okresných mestách pre textovú predpoveď (čas = miestny začiatok hodiny)."""
+    fhs = sorted(fh for fh in pts.get("p", {}) if fh in pts.get("t", {}))
+    times = [local_time(run_time + timedelta(hours=fh - 1)).strftime("%Y-%m-%dT%H:00") for fh in fhs]
+    snow: dict[int, np.ndarray] = {}
+    prev = None
+    for fh in sorted(pts.get("s", {})):
+        cur = pts["s"][fh]
+        snow[fh] = np.maximum(cur - (prev if prev is not None else 0), 0)
+        prev = cur
+
+    def col(src: dict[int, np.ndarray], i: int, nd: int = 1) -> list:
+        return [None if fh not in src else round(float(src[fh][i]), nd) for fh in fhs]
+
+    out = {}
+    for i, seat in enumerate(seats):
+        # teplota k polovici hodiny: priemer začiatku a konca
+        t = [
+            round(float((pts["t"][fh - 1][i] + pts["t"][fh][i]) / 2), 1) if fh - 1 in pts["t"] else round(float(pts["t"][fh][i]), 1)
+            for fh in fhs
+        ]
+        out[seat["name"]] = {
+            "t": t,
+            "p": col(pts["p"], i),
+            "s": col(snow, i),
+            "n": col(pts.get("n", {}), i, 0),
+            "g": col(pts.get("g", {}), i, 0),
+            "c": col(pts.get("c", {}), i, 0),
+            "k": col(pts.get("k", {}), i, 0),
+        }
+    return {"times": times, "districts": out}
 
 
 def to_png(values: np.ndarray, layer: str) -> bytes:
@@ -516,6 +549,8 @@ def run_job(job: str, run: str, max_hours: int | None) -> dict[str, dict[int, by
             put(job, fh, to_png(sampler.bilinear(c[0] / 3.0), job))  # ~300 kg/m³ → cm
         elif job == "oblacnost":
             put(job, fh, to_png(sampler.bilinear(c[0] * 100), job))
+            if fh > 0:
+                point(fh, c[0] * 100)
         elif job == "cape":
             put(job, fh, to_png(sampler.bilinear(c[0]), job))
             if fh > 0:
@@ -647,6 +682,7 @@ def main() -> int:
         "run": run_time.isoformat().replace("+00:00", "Z"),
         "generated": datetime.now(timezone.utc).isoformat(timespec="seconds").replace("+00:00", "Z"),
         "districts": district_days(run_time, pts, load_seats()),  # type: ignore[arg-type]
+        "hourly": district_hours(run_time, pts, load_seats()),  # type: ignore[arg-type]
     }
     prefix = f"runs/{run}"
     files = {

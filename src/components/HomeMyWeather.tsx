@@ -10,6 +10,8 @@ import { useCurrentUser } from "@/hooks/useCurrentUser";
 import { useStationTrends } from "@/hooks/useStationTrends";
 import TempTrend from "@/components/TempTrend";
 import RainNowcast from "@/components/RainNowcast";
+import TextForecast from "@/components/TextForecast";
+import { parseCountry } from "@/lib/countries";
 import { toKmh, WIND_LEVELS } from "@/lib/wind-constants";
 import { styleForJav } from "@/lib/jav-style";
 import { useT } from "@/i18n";
@@ -209,6 +211,9 @@ export default function HomeMyWeather({ embedded = false }: { embedded?: boolean
           </div>
           </DialogContent>
         </Dialog>
+        <div className="mt-2">
+          <TextForecast okres={okres} country={parseCountry(profile?.home_country)} compact />
+        </div>
         <p className="px-1 text-[11px] text-muted-foreground">
           {t("home.myWeather.fromProfileDistrict")}
         </p>

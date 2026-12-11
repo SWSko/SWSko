@@ -137,6 +137,14 @@ export type AladinDistricts = {
   run: string;
   generated: string;
   districts: Array<{ name: string; days: AladinDistrictDay[] }>;
+  /** hodinové hodnoty v okresných mestách (miestny začiatok hodiny) */
+  hourly?: {
+    times: string[];
+    districts: Record<
+      string,
+      Record<"t" | "p" | "s" | "n" | "g" | "c" | "k", Array<number | null>>
+    >;
+  };
 };
 
 /** Denné hodnoty ALADIN pre okresné mestá SK (scripts/aladin → districts.json). */

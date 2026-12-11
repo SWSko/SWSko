@@ -16,6 +16,8 @@ export type ModelHour = {
   gust: number | null;
   code: number | null;
   cape: number | null;
+  /** typ zrážok ALADIN (kategória 1–6), ak je k dispozícii */
+  kind?: number | null;
 };
 
 /** Hodina zhrnutá cez všetky modely. */
@@ -35,12 +37,18 @@ export type ConsensusHour = {
   /** podiel modelov s búrkou (kód 95–99) */
   thunder: number;
   cape: number | null;
+  /** mrznúci dážď (ALADIN, kategória 5) */
+  freezing?: boolean;
+  /** hodina z ALADIN-u: podiel ostatných modelov so zrážkami */
+  others?: number;
 };
 
 export type TextDay = { date: string; label: string; text: string[] };
 export type TextForecast = {
   okres: string;
   models: string[];
+  /** beh ALADIN (ISO UTC), ak bol text primárne z neho */
+  aladinRun?: string | null;
   days: TextDay[];
   updatedAt: string;
 };
@@ -51,7 +59,7 @@ const median = (xs: number[]): number | null => {
   const m = s.length >> 1;
   return s.length % 2 ? s[m]! : (s[m - 1]! + s[m]!) / 2;
 };
-const ok = (x: number | null): x is number => x != null && Number.isFinite(x);
+const ok = (x: number | null | undefined): x is number => x != null && Number.isFinite(x);
 
 export function consensus(time: string, hours: ModelHour[]): ConsensusHour {
   const pick = (k: keyof ModelHour) => hours.map((h) => h[k]).filter(ok);
@@ -67,12 +75,13 @@ export function consensus(time: string, hours: ModelHour[]): ConsensusHour {
     tempHi: temps.length ? Math.max(...temps) : null,
     precip: median(precs) ?? 0,
     wet: precs.length ? precs.filter((p) => p >= 0.1).length / precs.length : 0,
-    // 1 cm nového snehu ≈ 0,7 mm vody
+    // Open-Meteo: 7 cm nového snehu ≈ 10 mm vody
     snowWater: (median(snows) ?? 0) / 0.7,
     cloud: median(pick("cloud")),
     gust: median(pick("gust")),
     thunder: codes.length ? codes.filter((c) => c >= 95).length / codes.length : 0,
     cape: median(pick("cape")),
+    freezing: hours.some((h) => h.kind === 5),
   };
 }
 
@@ -139,7 +148,8 @@ function episodeText(e: Episode, first: number, lastHour: number): string {
   const sum = e.hours.reduce((a, h) => a + h.precip, 0);
   const snow = e.hours.reduce((a, h) => a + h.snowWater, 0);
   const peak = Math.max(...e.hours.map((h) => h.precip));
-  const type = precipType(sum, snow) ?? "dážď";
+  const freezing = e.hours.filter((h) => h.freezing).length * 2 >= e.hours.length;
+  const type = precipType(sum, snow, freezing) ?? "dážď";
   const thunder = e.hours.some((h) => h.thunder >= 0.3 || ((h.cape ?? 0) > 600 && h.precip > 1));
   const showers = peak >= 2 && sum < peak * 2.5;
   const noun =
@@ -147,8 +157,8 @@ function episodeText(e: Episode, first: number, lastHour: number): string {
       ? showers
         ? "snehové prehánky"
         : "sneženie"
-      : type === "dážď so snehom"
-        ? "dážď so snehom"
+      : type === "dážď so snehom" || type === "mrznúci dážď"
+        ? type
         : thunder
           ? "búrky"
           : showers
@@ -180,8 +190,20 @@ function episodeText(e: Episode, first: number, lastHour: number): string {
 
   const amount =
     type === "sneh" ? `${Math.max(1, r(snow * 0.7))} cm snehu` : `${sum < 1 ? "do 1" : r(sum)} mm`;
-  const sure = e.hours.reduce((a, h) => a + h.wet, 0) / e.hours.length;
-  const note = sure < 0.7 ? " (modely sa v tom nezhodujú)" : "";
+  const others = e.hours.map((h) => h.others).filter(ok);
+  let note = "";
+  if (others.length * 2 >= e.hours.length) {
+    const o = others.reduce((a, b) => a + b, 0) / others.length;
+    note =
+      o < 0.3
+        ? " (ostatné modely zrážky nečakajú)"
+        : o < 0.6
+          ? " (ostatné modely sa rozchádzajú)"
+          : "";
+  } else {
+    const sure = e.hours.reduce((a, h) => a + h.wet, 0) / e.hours.length;
+    note = sure < 0.7 ? " (modely sa v tom nezhodujú)" : "";
+  }
   const extra = thunder && noun !== "búrky" ? ", môže sa blýskať" : "";
   return `${when} ${adj}${noun}${extra}, spolu asi ${amount}${note}.`;
 }
@@ -199,8 +221,13 @@ export function dayText(day: ConsensusHour[]): string[] {
   const eps = episodes(day);
   for (const e of eps) out.push(episodeText(e, first, last));
   if (!eps.length) {
+    const otherWet = day.filter((h) => (h.others ?? 0) >= 0.5);
     const maybe = day.filter((h) => h.wet >= 0.3 && h.precip >= 0.05);
-    if (maybe.length >= 2) {
+    if (otherWet.length >= 2) {
+      out.push(
+        `ALADIN zrážky nečaká, väčšina ostatných modelov ich však dáva okolo ${hh(hourOf(otherWet[0]!.time))}.`,
+      );
+    } else if (maybe.length >= 2) {
       const H = hourOf(maybe[0]!.time);
       const part = PARTS.find((p) => H >= p.from && H < p.to)?.label ?? "";
       out.push(`${cap(part)} nie sú vylúčené ojedinelé zrážky, väčšina modelov ich však nečaká.`);
