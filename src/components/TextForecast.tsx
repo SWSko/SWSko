@@ -19,7 +19,23 @@ export default function TextForecast({
   const fetchText = useServerFn(getTextForecast);
   const { data } = useQuery({
     queryKey: ["text-forecast", country, okres],
-    queryFn: () => fetchText({ data: { okres, country } }),
+    queryFn: async () => {
+      try {
+        return await fetchText({ data: { okres, country } });
+      } catch {
+        // server môže Open-Meteo odmietnuť (limit) – načítame priamo v prehliadači
+        const [{ fetchTextForecast }, { fetchAladinDistricts }, { forecastPoint }] =
+          await Promise.all([
+            import("@/lib/text-forecast.data"),
+            import("@/lib/district-forecast.data"),
+            import("@/lib/district-lookup"),
+          ]);
+        const center = forecastPoint(country, okres);
+        if (!center) throw new Error("Okres sa nenašiel.");
+        return fetchTextForecast(center, country === "SK" ? await fetchAladinDistricts() : null);
+      }
+    },
+    retry: 1,
     enabled: !!okres,
     staleTime: 30 * 60_000,
     refetchOnWindowFocus: false,
