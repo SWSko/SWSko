@@ -2,7 +2,7 @@ import { useEffect, useMemo, useRef, useState } from "react";
 import { ImageOverlay, MapContainer, TileLayer } from "react-leaflet";
 import { LockToBounds, SkBorder } from "@/components/LockToBounds";
 import "leaflet/dist/leaflet.css";
-import { Loader2, Pause, Play } from "lucide-react";
+import { Download, Loader2, Pause, Play } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import MapFullscreen from "@/components/MapFullscreen";
 import {
@@ -14,6 +14,7 @@ import {
   validTime,
   type AladinManifest,
 } from "@/lib/aladin";
+import { barTicks, exportAladinPng, legendColor } from "@/lib/aladin-export";
 
 const fmtValid = (d: Date) =>
   d.toLocaleString("sk-SK", {
@@ -28,6 +29,33 @@ const fmtValid = (d: Date) =>
 function Legend({ manifest, layer }: { manifest: AladinManifest; layer: string }) {
   const spec = manifest.layers[layer];
   if (!spec) return null;
+  if (spec.style === "bar") {
+    return (
+      <div className="mt-3 max-w-3xl text-[11px] text-muted-foreground">
+        <div className="flex h-4 overflow-hidden rounded-sm">
+          {spec.legend.map((item, i) => (
+            <span key={i} className="flex-1" style={{ background: legendColor(item.c) }} />
+          ))}
+        </div>
+        <div className="relative mt-1 h-4">
+          {barTicks(spec).map((t) => (
+            <span
+              key={t.pos}
+              className="absolute -translate-x-1/2 tabular-nums"
+              style={{ left: `${t.pos * 100}%` }}
+            >
+              {t.label}
+            </span>
+          ))}
+        </div>
+        <p className="mt-0.5">
+          {spec.label}
+          {spec.unit ? ` (${spec.unit})` : ""}
+          {spec.note ? ` ${spec.note}` : ""}
+        </p>
+      </div>
+    );
+  }
   return (
     <div className="mt-3 flex flex-wrap items-center gap-x-3 gap-y-1.5 text-[11px] text-muted-foreground">
       <span className="font-medium text-foreground">
@@ -54,12 +82,15 @@ export default function AladinMap({
   manifestPath = "latest.json",
   extraManifestPath,
   layers = ALADIN_LAYERS,
+  download = false,
 }: {
   /** manifest v buckete */
   manifestPath?: string;
   /** ďalší manifest s vrstvami navyše (admin: aladin-upper/latest.json); ak chýba, ignoruje sa */
   extraManifestPath?: string;
   layers?: Array<{ id: string; short: string }>;
+  /** tlačidlo na stiahnutie obrázka mapy (admin) */
+  download?: boolean;
 } = {}) {
   const base = useMemo(() => aladinBase(), []);
   const [manifest, setManifest] = useState<AladinManifest | null>(null);
@@ -67,6 +98,7 @@ export default function AladinMap({
   const [layer, setLayer] = useState(layers[0]!.id);
   const [fh, setFh] = useState(1);
   const [playing, setPlaying] = useState(false);
+  const [exporting, setExporting] = useState(false);
 
   useEffect(() => {
     let cancel = false;
@@ -94,6 +126,8 @@ export default function AladinMap({
   }, [base, manifestPath, extraManifestPath]);
 
   const hours = useMemo(() => manifest?.layers[layer]?.hours ?? [], [manifest, layer]);
+  // vrstvy z iného manifestu môžu mať väčší výrez
+  const bounds = manifest ? (manifest.layers[layer]?.bounds ?? manifest.bounds) : null;
   const active = hours.length ? nearestHour(hours, fh) : null;
   const idx = active == null ? -1 : hours.indexOf(active);
 
@@ -157,7 +191,7 @@ export default function AladinMap({
                 <ImageOverlay
                   key={`${layer}-${h}`}
                   url={aladinFrameUrl(base, manifest, layer, h)}
-                  bounds={manifest.bounds}
+                  bounds={bounds!}
                   opacity={h === active ? 0.85 : 0}
                   zIndex={h === active ? 450 : 400}
                   attribution='Model ALADIN © <a href="https://opendata.chmi.cz" target="_blank" rel="noopener noreferrer">ČHMÚ</a>'
@@ -170,7 +204,7 @@ export default function AladinMap({
             zIndex={650}
           />
           <SkBorder />
-          {manifest ? <LockToBounds bounds={manifest.bounds} /> : null}
+          {bounds ? <LockToBounds bounds={bounds} /> : null}
           <MapFullscreen />
         </MapContainer>
         {!manifest ? (
@@ -214,7 +248,40 @@ export default function AladinMap({
               {fmtValid(validTime(manifest, active, layer))}{" "}
               <span className="text-muted-foreground">· +{active} h</span>
             </span>
-            <span className="text-muted-foreground">Beh modelu {runLabel}</span>
+            <span className="flex items-center gap-2 text-muted-foreground">
+              Beh modelu {runLabel}
+              {download && manifest.layers[layer] ? (
+                <Button
+                  size="sm"
+                  variant="outline"
+                  className="h-7 gap-1.5 px-2 text-xs"
+                  disabled={exporting}
+                  onClick={() => {
+                    const spec = manifest.layers[layer]!;
+                    const valid = fmtValid(validTime(manifest, active, layer));
+                    setExporting(true);
+                    exportAladinPng({
+                      frameUrl: aladinFrameUrl(base, manifest, layer, active),
+                      bounds: bounds!,
+                      spec,
+                      caption: `ALADIN 2,3 km · ${valid} (+${active} h) · beh ${runLabel} · dáta © ČHMÚ · swsko.sk`,
+                      fileName: `aladin-${layer}-${(spec.run ?? manifest.run).slice(0, 13).replace(/[-:T]/g, "")}-${String(active).padStart(3, "0")}.png`,
+                    })
+                      .catch((e: unknown) =>
+                        alert(e instanceof Error ? e.message : "Export zlyhal."),
+                      )
+                      .finally(() => setExporting(false));
+                  }}
+                >
+                  {exporting ? (
+                    <Loader2 className="h-3.5 w-3.5 animate-spin" />
+                  ) : (
+                    <Download className="h-3.5 w-3.5" />
+                  )}
+                  Stiahnuť obrázok
+                </Button>
+              ) : null}
+            </span>
           </div>
         </div>
       ) : null}

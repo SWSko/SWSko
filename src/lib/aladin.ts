@@ -12,6 +12,14 @@ export type AladinLayer = {
   run?: string;
   /** čas vygenerovania manifestu tejto vrstvy (verzia obrázkov) */
   generated?: string;
+  /** výrez vrstvy, ak sa líši od hlavného manifestu (admin: väčšia plocha) */
+  bounds?: [[number, number], [number, number]];
+  /** "bar" = súvislá pásová stupnica s číslami na hraniciach */
+  style?: "bar";
+  /** krajné hodnoty pásovej stupnice */
+  range?: [number, number];
+  /** doplnok k názvu stupnice */
+  note?: string;
 };
 export type AladinManifest = {
   run_id: string;
@@ -85,6 +93,12 @@ export function mergeManifests(m: AladinManifest, extra: AladinManifest | null):
   if (!extra) return m;
   const layers = { ...m.layers };
   for (const [id, l] of Object.entries(extra.layers))
-    layers[id] = { ...l, path: extra.path, run: extra.run, generated: extra.generated };
+    layers[id] = {
+      ...l,
+      path: extra.path,
+      run: extra.run,
+      generated: extra.generated,
+      bounds: extra.bounds,
+    };
   return { ...m, layers };
 }

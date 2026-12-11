@@ -51,7 +51,7 @@ function AdminAladinPage() {
       </header>
       <ClientOnly fallback={<Fallback />}>
         <Suspense fallback={<Fallback />}>
-          <AladinMap extraManifestPath="aladin-upper/latest.json" layers={LAYERS} />
+          <AladinMap extraManifestPath="aladin-upper/latest.json" layers={LAYERS} download />
         </Suspense>
       </ClientOnly>
       <p className="mt-4 text-xs text-muted-foreground">

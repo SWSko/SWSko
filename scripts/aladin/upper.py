@@ -38,6 +38,9 @@ G = 9.80665
 STEP_H = 3
 PREFIX = "aladin-upper"
 MANIFEST = f"{PREFIX}/latest.json"
+# takmer celá doména ALADIN 2,3 km (západ, východ, juh, sever); obdĺžnik v Mercatore, ktorý sa do nej zmestí
+BOUNDS = (1.4, 29.4, 40.0, 56.2)
+OUT_WIDTH = 2400
 
 # hladiny (hPa) zdola nahor; vietor po 300 hPa (6 km nad Tatrami), teplota po 400 hPa
 WIND_LEVELS = (1000, 950, 925, 850, 800, 700, 600, 500, 450, 400, 350, 300)
@@ -61,11 +64,17 @@ FIELDS = sorted(
     | {"CLSDEW_P_TEMPER", CAPE}
 )
 
-T850 = [
-    (-99, "#5f3dc4"), (-20, "#7048e8"), (-16, "#4263eb"), (-12, "#1c7ed6"), (-8, "#339af0"),
-    (-4, "#74c0fc"), (-2, "#a5d8ff"), (0, "#c3fae8"), (2, "#96f2d7"), (4, "#8ce99a"),
-    (8, "#c0eb75"), (12, "#ffec99"), (16, "#ffd43b"), (20, "#ffa94d"), (24, "#fa5252"),
+# pásy po 2 °C od −30 do 30 °C (prvý zahŕňa aj chladnejšie, posledný aj teplejšie)
+T850_COLORS = [
+    "#6b2a8f", "#7b33a6", "#8e44b8", "#a163c9",  # −30 … −22
+    "#1f3a93", "#2547b5", "#2f5fd0", "#4a90e2", "#63aee8", "#85c4ef", "#a8dcf7",  # −22 … −8
+    "#1e7d3a", "#2e9a45", "#52b852", "#86cf6f",  # −8 … 0
+    "#fff59d", "#ffe76a", "#f9d83f", "#f2c230",  # 0 … 8
+    "#f7a94a", "#f59234", "#ef7a28",  # 8 … 14
+    "#e8452f", "#d93025", "#c0262a", "#a01f2a",  # 14 … 22
+    "#b0277a", "#c43c95", "#d65db0", "#e889cc",  # 22 … 30
 ]
+T850 = [(-99 if i == 0 else -30 + 2 * i, c) for i, c in enumerate(T850_COLORS)]
 SHEAR = [
     (5, "#d0ebff"), (10, "#74c0fc"), (15, "#63e6be"), (20, "#c0eb75"), (25, "#ffe066"),
     (30, "#ffa94d"), (35, "#ff6b6b"), (40, "#e03131"), (50, "#c2255c"), (60, "#9c36b5"),
@@ -76,7 +85,16 @@ INSTAB = [
     (0, "#ffd43b"), (2, "#c0eb75", "2 až 4 (stabilné)"), (4, "#00000000", "≥ 4 (stabilné)"),
 ]
 LAYERS: dict[str, dict] = {
-    "t850": {"label": "Teplota 850 hPa", "unit": "°C", "alpha": 200, "legend": T850},
+    "t850": {
+        "label": "Teplota v hladine 850 hPa",
+        "unit": "°C",
+        "alpha": 200,
+        "legend": T850,
+        "style": "bar",
+        "range": [-30, 30],
+        "note": "v pásoch po 2 °C, izotermy po 2 °C, 0 °C zvýraznená",
+        "isotherms": 2,
+    },
     "z850": {
         "label": "Geopotenciál 850 hPa",
         "unit": "dam",
@@ -114,9 +132,42 @@ LAYERS: dict[str, dict] = {
 
 def to_png(values: np.ndarray, layer: str) -> bytes:
     """Rovnaké ako process.to_png, ale s paletami tohto skriptu (NaN = priehľadné)."""
-    process.LAYERS[layer] = {**LAYERS[layer], "legend": [it[:2] for it in LAYERS[layer]["legend"]]}
+    spec = LAYERS[layer]
+    if spec.get("isotherms"):
+        return isotherm_png(values, spec)
+    process.LAYERS[layer] = {**spec, "legend": [it[:2] for it in spec["legend"]]}
     v = np.where(np.isfinite(values), values, -1e9)
     return process.to_png(v, layer)
+
+
+def isotherm_png(values: np.ndarray, spec: dict) -> bytes:
+    """Farebné pásy + izotermy (tenká tmavá čiara po kroku, 0 °C biela) v jednej paletovej PNG."""
+    ok = np.isfinite(values)
+    v = np.where(ok, values, 0)
+    bounds = np.array([b for b, *_ in spec["legend"]], dtype=np.float32)
+    idx = np.digitize(v, bounds).astype(np.uint8)
+    step = spec["isotherms"]
+    band = np.floor(v / step)
+    edge = np.zeros(v.shape, bool)
+    edge[:, 1:] |= band[:, 1:] != band[:, :-1]
+    edge[1:, :] |= band[1:, :] != band[:-1, :]
+    neg = v < 0
+    zero = np.zeros(v.shape, bool)
+    zero[:, 1:] |= neg[:, 1:] != neg[:, :-1]
+    zero[1:, :] |= neg[1:, :] != neg[:-1, :]
+    zero[:, :-1] |= zero[:, 1:].copy()  # 0 °C hrubšia (2 px)
+    zero[:-1, :] |= zero[1:, :].copy()
+    line_i, zero_i = len(bounds) + 1, len(bounds) + 2
+    idx[edge] = line_i
+    idx[zero] = zero_i
+    idx[~ok] = 0
+    alpha = spec.get("alpha", 230)
+    pal = [(0, 0, 0, 0)] + [hex_rgba(c, alpha) for _, c, *_ in spec["legend"]] + [(20, 20, 30, 140), (255, 255, 255, 235)]
+    img = process.Image.fromarray(idx, mode="P")
+    img.putpalette(b"".join(bytes(p) for p in pal), rawmode="RGBA")
+    out = process.io.BytesIO()
+    img.save(out, format="PNG", optimize=True)
+    return out.getvalue()
 
 
 # ---------------------------------------------------------------------------
@@ -137,7 +188,7 @@ def fetch(field: str, run: str, max_hours: int | None) -> tuple[str, dict, dict[
         if g.get("ref") != run:
             raise ValueError(f"{field}: beh {g.get('ref')} namiesto {run}")
         if sampler is None:
-            sampler, geo = Sampler(g), g
+            sampler, geo = Sampler(g, BOUNDS, OUT_WIDTH), g
         if field == "SURFGEOPOTENTIEL" or fh % STEP_H == 0:
             out[fh] = sampler.crop(v)
             if field == "SURFGEOPOTENTIEL":
@@ -379,7 +430,7 @@ def main() -> int:
             geo = geo or g
     print(f"Stiahnuté za {time.time() - t0:.0f} s", flush=True)
 
-    sampler = Sampler(geo)
+    sampler = Sampler(geo, BOUNDS, OUT_WIDTH)
     hs = to_gpm(next(iter(data["SURFGEOPOTENTIEL"].values())).astype(np.float32))
     rot = grid_rotation(geo, sampler, hs.shape) if geo.get("uv_grid") else None
     hours = sorted(set.intersection(*(set(v) for k, v in data.items() if k not in ("SURFGEOPOTENTIEL", CAPE))))
@@ -396,7 +447,7 @@ def main() -> int:
         "run_id": run,
         "run": run_time.isoformat().replace("+00:00", "Z"),
         "generated": datetime.now(timezone.utc).isoformat(timespec="seconds").replace("+00:00", "Z"),
-        "bounds": [[SOUTH, WEST], [NORTH, EAST]],
+        "bounds": [[BOUNDS[2], BOUNDS[0]], [BOUNDS[3], BOUNDS[1]]],
         "path": prefix,
         "layers": {
             layer: {
@@ -405,6 +456,7 @@ def main() -> int:
                 "kind": "classes",
                 "hours": sorted(results.get(layer, {})),
                 "legend": [{"v": it[0], "c": it[1], **({"t": it[2]} if len(it) > 2 else {})} for it in spec["legend"]],
+                **{k: spec[k] for k in ("style", "range", "note") if k in spec},
             }
             for layer, spec in LAYERS.items()
             if results.get(layer)

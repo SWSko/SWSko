@@ -282,18 +282,22 @@ def merc_y(lat: float | np.ndarray) -> float | np.ndarray:
     return np.log(np.tan(np.pi / 4 + np.radians(lat) / 2))
 
 
-def output_size() -> tuple[int, int]:
-    h = WIDTH * (merc_y(NORTH) - merc_y(SOUTH)) / math.radians(EAST - WEST)
-    return WIDTH, int(round(h))
+def output_size(bounds: tuple[float, float, float, float] | None = None, width: int | None = None) -> tuple[int, int]:
+    """Rozmer výstupu v pixeloch; bounds = (west, east, south, north)."""
+    west, east, south, north = bounds or (WEST, EAST, SOUTH, NORTH)
+    w = width or WIDTH
+    h = w * (merc_y(north) - merc_y(south)) / math.radians(east - west)
+    return w, int(round(h))
 
 
 class Sampler:
     """Pre každý pixel výstupu predpočíta polohu v mriežke modelu (bilineárne)."""
 
-    def __init__(self, geo: dict):
-        w, h = output_size()
-        lon = WEST + (np.arange(w) + 0.5) / w * (EAST - WEST)
-        yN, yS = merc_y(NORTH), merc_y(SOUTH)
+    def __init__(self, geo: dict, bounds: tuple[float, float, float, float] | None = None, width: int | None = None):
+        west, east, south, north = bounds or (WEST, EAST, SOUTH, NORTH)
+        w, h = output_size(bounds, width)
+        lon = west + (np.arange(w) + 0.5) / w * (east - west)
+        yN, yS = merc_y(north), merc_y(south)
         y = yN - (np.arange(h) + 0.5) / h * (yN - yS)
         lat = np.degrees(2 * np.arctan(np.exp(y)) - np.pi / 2)
         lon, lat = np.meshgrid(lon, lat)
