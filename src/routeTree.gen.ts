@@ -132,6 +132,7 @@ import { Route as AuthenticatedAdminEncyklopediaSlugRouteImport } from './routes
 import { Route as AuthenticatedAdminPredpovedeIndexRouteImport } from './routes/_authenticated/admin.predpovede.index'
 import { Route as AuthenticatedAdminPredpovedeIdRouteImport } from './routes/_authenticated/admin.predpovede.$id'
 import { Route as ApiPublicAladinUploadRouteImport } from './routes/api/public/aladin/upload'
+import { Route as ApiPublicHooksAladinDispatchRouteImport } from './routes/api/public/hooks/aladin-dispatch'
 import { Route as ApiPublicHooksAtStationsPollRouteImport } from './routes/api/public/hooks/at-stations-poll'
 import { Route as ApiPublicHooksCzStationsPollRouteImport } from './routes/api/public/hooks/cz-stations-poll'
 import { Route as ApiPublicHooksDailyMaxFacebookRouteImport } from './routes/api/public/hooks/daily-max-facebook'
@@ -807,6 +808,12 @@ const ApiPublicAladinUploadRoute = ApiPublicAladinUploadRouteImport.update({
   path: '/api/public/aladin/upload',
   getParentRoute: () => rootRouteImport,
 } as any)
+const ApiPublicHooksAladinDispatchRoute =
+  ApiPublicHooksAladinDispatchRouteImport.update({
+    id: '/api/public/hooks/aladin-dispatch',
+    path: '/api/public/hooks/aladin-dispatch',
+    getParentRoute: () => rootRouteImport,
+  } as any)
 const ApiPublicHooksAtStationsPollRoute =
   ApiPublicHooksAtStationsPollRouteImport.update({
     id: '/api/public/hooks/at-stations-poll',
@@ -1151,6 +1158,7 @@ export interface FileRoutesByFullPath {
   '/admin/encyklopedia/$slug': typeof AuthenticatedAdminEncyklopediaSlugRoute
   '/admin/predpovede/$id': typeof AuthenticatedAdminPredpovedeIdRoute
   '/api/public/aladin/upload': typeof ApiPublicAladinUploadRoute
+  '/api/public/hooks/aladin-dispatch': typeof ApiPublicHooksAladinDispatchRoute
   '/api/public/hooks/at-stations-poll': typeof ApiPublicHooksAtStationsPollRoute
   '/api/public/hooks/cz-stations-poll': typeof ApiPublicHooksCzStationsPollRoute
   '/api/public/hooks/daily-max-facebook': typeof ApiPublicHooksDailyMaxFacebookRoute
@@ -1308,6 +1316,7 @@ export interface FileRoutesByTo {
   '/admin/encyklopedia/$slug': typeof AuthenticatedAdminEncyklopediaSlugRoute
   '/admin/predpovede/$id': typeof AuthenticatedAdminPredpovedeIdRoute
   '/api/public/aladin/upload': typeof ApiPublicAladinUploadRoute
+  '/api/public/hooks/aladin-dispatch': typeof ApiPublicHooksAladinDispatchRoute
   '/api/public/hooks/at-stations-poll': typeof ApiPublicHooksAtStationsPollRoute
   '/api/public/hooks/cz-stations-poll': typeof ApiPublicHooksCzStationsPollRoute
   '/api/public/hooks/daily-max-facebook': typeof ApiPublicHooksDailyMaxFacebookRoute
@@ -1473,6 +1482,7 @@ export interface FileRoutesById {
   '/_authenticated/admin/encyklopedia/$slug': typeof AuthenticatedAdminEncyklopediaSlugRoute
   '/_authenticated/admin/predpovede/$id': typeof AuthenticatedAdminPredpovedeIdRoute
   '/api/public/aladin/upload': typeof ApiPublicAladinUploadRoute
+  '/api/public/hooks/aladin-dispatch': typeof ApiPublicHooksAladinDispatchRoute
   '/api/public/hooks/at-stations-poll': typeof ApiPublicHooksAtStationsPollRoute
   '/api/public/hooks/cz-stations-poll': typeof ApiPublicHooksCzStationsPollRoute
   '/api/public/hooks/daily-max-facebook': typeof ApiPublicHooksDailyMaxFacebookRoute
@@ -1638,6 +1648,7 @@ export interface FileRouteTypes {
     | '/admin/encyklopedia/$slug'
     | '/admin/predpovede/$id'
     | '/api/public/aladin/upload'
+    | '/api/public/hooks/aladin-dispatch'
     | '/api/public/hooks/at-stations-poll'
     | '/api/public/hooks/cz-stations-poll'
     | '/api/public/hooks/daily-max-facebook'
@@ -1795,6 +1806,7 @@ export interface FileRouteTypes {
     | '/admin/encyklopedia/$slug'
     | '/admin/predpovede/$id'
     | '/api/public/aladin/upload'
+    | '/api/public/hooks/aladin-dispatch'
     | '/api/public/hooks/at-stations-poll'
     | '/api/public/hooks/cz-stations-poll'
     | '/api/public/hooks/daily-max-facebook'
@@ -1959,6 +1971,7 @@ export interface FileRouteTypes {
     | '/_authenticated/admin/encyklopedia/$slug'
     | '/_authenticated/admin/predpovede/$id'
     | '/api/public/aladin/upload'
+    | '/api/public/hooks/aladin-dispatch'
     | '/api/public/hooks/at-stations-poll'
     | '/api/public/hooks/cz-stations-poll'
     | '/api/public/hooks/daily-max-facebook'
@@ -2084,6 +2097,7 @@ export interface RootRouteChildren {
   ApiPublicMigrateUsersRoute: typeof ApiPublicMigrateUsersRoute
   ApiPublicVersionRoute: typeof ApiPublicVersionRoute
   ApiPublicAladinUploadRoute: typeof ApiPublicAladinUploadRoute
+  ApiPublicHooksAladinDispatchRoute: typeof ApiPublicHooksAladinDispatchRoute
   ApiPublicHooksAtStationsPollRoute: typeof ApiPublicHooksAtStationsPollRoute
   ApiPublicHooksCzStationsPollRoute: typeof ApiPublicHooksCzStationsPollRoute
   ApiPublicHooksDailyMaxFacebookRoute: typeof ApiPublicHooksDailyMaxFacebookRoute
@@ -2988,6 +3002,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof ApiPublicAladinUploadRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/api/public/hooks/aladin-dispatch': {
+      id: '/api/public/hooks/aladin-dispatch'
+      path: '/api/public/hooks/aladin-dispatch'
+      fullPath: '/api/public/hooks/aladin-dispatch'
+      preLoaderRoute: typeof ApiPublicHooksAladinDispatchRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/api/public/hooks/at-stations-poll': {
       id: '/api/public/hooks/at-stations-poll'
       path: '/api/public/hooks/at-stations-poll'
@@ -3503,6 +3524,7 @@ const rootRouteChildren: RootRouteChildren = {
   ApiPublicMigrateUsersRoute: ApiPublicMigrateUsersRoute,
   ApiPublicVersionRoute: ApiPublicVersionRoute,
   ApiPublicAladinUploadRoute: ApiPublicAladinUploadRoute,
+  ApiPublicHooksAladinDispatchRoute: ApiPublicHooksAladinDispatchRoute,
   ApiPublicHooksAtStationsPollRoute: ApiPublicHooksAtStationsPollRoute,
   ApiPublicHooksCzStationsPollRoute: ApiPublicHooksCzStationsPollRoute,
   ApiPublicHooksDailyMaxFacebookRoute: ApiPublicHooksDailyMaxFacebookRoute,
