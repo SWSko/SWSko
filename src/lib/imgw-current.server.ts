@@ -1,4 +1,4 @@
-import { IMGW_BY_ID, IMGW_STATIONS } from "@/lib/pl-stations";
+import { IMGW_BY_ID } from "@/lib/pl-stations";
 import type { StationReading } from "@/lib/station-types";
 
 /**
@@ -43,30 +43,6 @@ function parseTime(day: string | undefined, hour: string | undefined): string | 
   return new Date(asUtc - offsetMin * 60_000).toISOString();
 }
 
-/** Nárazy vetra z modelu Open-Meteo (IMGW ich neposkytuje), v m/s. */
-async function fetchGusts(): Promise<Map<string, number>> {
-  const out = new Map<string, number>();
-  try {
-    const lat = IMGW_STATIONS.map((s) => s.lat).join(",");
-    const lon = IMGW_STATIONS.map((s) => s.lon).join(",");
-    const url = `https://api.open-meteo.com/v1/forecast?latitude=${lat}&longitude=${lon}&current=wind_gusts_10m&wind_speed_unit=ms`;
-    const res = await fetch(url, { signal: AbortSignal.timeout(20_000) });
-    if (!res.ok) return out;
-    const json = (await res.json()) as
-      | { current?: { wind_gusts_10m?: number } }
-      | { current?: { wind_gusts_10m?: number } }[];
-    const list = Array.isArray(json) ? json : [json];
-    list.forEach((entry, i) => {
-      const gust = entry.current?.wind_gusts_10m;
-      const station = IMGW_STATIONS[i];
-      if (station && typeof gust === "number" && Number.isFinite(gust)) out.set(station.id, gust);
-    });
-  } catch {
-    /* nárazy sú doplnkový údaj – bez nich zobrazíme aspoň priemerný vietor */
-  }
-  return out;
-}
-
 /** Aktuálne merania poľských staníc (IMGW). */
 export async function fetchImgwReadings(): Promise<StationReading[]> {
   // IMGW občas vráti 5xx – skúsime to ešte dvakrát s krátkou pauzou
@@ -83,7 +59,6 @@ export async function fetchImgwReadings(): Promise<StationReading[]> {
   }
   if (!res || !res.ok) throw new Error(`IMGW: HTTP ${res?.status ?? "timeout"}`);
   const rows = (await res.json()) as SynopRow[];
-  const gusts = await fetchGusts();
 
   const out: StationReading[] = [];
   for (const r of rows) {
@@ -104,7 +79,8 @@ export async function fetchImgwReadings(): Promise<StationReading[]> {
       source: "IMGW",
       humidity: num(r.wilgotnosc_wzgledna),
       wind: num(r.predkosc_wiatru),
-      gust: gusts.get(station.id) ?? null,
+      // IMGW nárazy neposkytuje; modelový odhad (Open-Meteo = 62 volaní) nie je meranie
+      gust: null,
       windDir: num(r.kierunek_wiatru),
       pressure: num(r.cisnienie),
       rain: num(r.suma_opadu),

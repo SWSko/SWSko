@@ -1,6 +1,5 @@
 import { dirLabel } from "@/lib/wind-dir";
 import { useMemo } from "react";
-import { useServerFn } from "@tanstack/react-start";
 import { useQuery } from "@tanstack/react-query";
 import {
   Area,
@@ -14,7 +13,6 @@ import {
   YAxis,
 } from "recharts";
 import { Droplets, Gauge, Sun, Thermometer, Waves, Wind } from "lucide-react";
-import { getHourlyForecast } from "@/lib/hourly-forecast.functions";
 import { forecastPoint } from "@/lib/district-lookup";
 import type { CountryCode } from "@/lib/countries";
 import { fetchHourlyForecast } from "@/lib/hourly-forecast.data";
@@ -51,18 +49,13 @@ export default function HourlyForecast({
   okres: string;
   country?: CountryCode;
 }) {
-  const fetchHourly = useServerFn(getHourlyForecast);
-
   const { data, isLoading, isError } = useQuery<HourlyForecastData>({
     queryKey: ["hourly-forecast", country, okres],
+    // priamo z prehliadača: server zdieľa denný limit Open-Meteo s inými webmi na hostingu
     queryFn: async () => {
-      try {
-        return await fetchHourly({ data: { okres, country } });
-      } catch {
-        const center = forecastPoint(country, okres);
-        if (!center) throw new Error("Okres sa nenašiel.");
-        return fetchHourlyForecast(center);
-      }
+      const center = forecastPoint(country, okres);
+      if (!center) throw new Error("Okres sa nenašiel.");
+      return fetchHourlyForecast(center);
     },
     staleTime: 10 * 60_000,
     retry: 1,

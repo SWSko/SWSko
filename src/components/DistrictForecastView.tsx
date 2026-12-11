@@ -1,7 +1,6 @@
 import ForecastTabs from "@/components/ForecastTabs";
 import { Suspense, useMemo, useState } from "react";
 import { ClientOnly } from "@tanstack/react-router";
-import { useServerFn } from "@tanstack/react-start";
 import { useQuery } from "@tanstack/react-query";
 import {
   AlertTriangle,
@@ -16,7 +15,6 @@ import {
 import { districtList, forecastPoint } from "@/lib/district-lookup";
 import { COUNTRIES, type CountryCode } from "@/lib/countries";
 import { FORECAST_DAYS, fetchDistrictForecast, withAladin } from "@/lib/district-forecast.data";
-import { getDistrictForecast } from "@/lib/district-forecast.functions";
 import type { DistrictForecast, ModelDay, PrecipType } from "@/lib/district-forecast.types";
 import { consensusCode, weatherCodeInfo } from "@/lib/weather-code";
 import ShareButtons from "@/components/ShareButtons";
@@ -167,22 +165,18 @@ export default function DistrictForecastView({
   onOkresChange,
   shareUrl,
 }: DistrictForecastViewProps) {
-  const fetchForecast = useServerFn(getDistrictForecast);
   const districts = districtList(country);
   const countryName = COUNTRIES[country].name;
 
   const { data, isLoading, isError, isFetching, refetch } = useQuery<DistrictForecast>({
     queryKey: ["district-forecast", country, okres],
+    // priamo z prehliadača: server zdieľa denný limit Open-Meteo s inými webmi na hostingu
     queryFn: async () => {
       if (!okres) throw new Error("Okres nie je vybraný.");
-      try {
-        return await fetchForecast({ data: { okres, country } });
-      } catch {
-        const center = forecastPoint(country, okres);
-        if (!center) throw new Error("Okres sa nenašiel.");
-        const f = await fetchDistrictForecast(center);
-        return country === "SK" ? withAladin(f) : f;
-      }
+      const center = forecastPoint(country, okres);
+      if (!center) throw new Error("Okres sa nenašiel.");
+      const f = await fetchDistrictForecast(center);
+      return country === "SK" ? withAladin(f) : f;
     },
     enabled: !!okres,
     staleTime: 30 * 60_000,

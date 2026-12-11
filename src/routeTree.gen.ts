@@ -141,7 +141,6 @@ import { Route as ApiPublicHooksHourlyFacebookRouteImport } from './routes/api/p
 import { Route as ApiPublicHooksHuStationsPollRouteImport } from './routes/api/public/hooks/hu-stations-poll'
 import { Route as ApiPublicHooksLightningPollRouteImport } from './routes/api/public/hooks/lightning-poll'
 import { Route as ApiPublicHooksNightMinFacebookRouteImport } from './routes/api/public/hooks/night-min-facebook'
-import { Route as ApiPublicHooksNowcastPollRouteImport } from './routes/api/public/hooks/nowcast-poll'
 import { Route as ApiPublicHooksPlStationsPollRouteImport } from './routes/api/public/hooks/pl-stations-poll'
 import { Route as ApiPublicHooksPrecipPollRouteImport } from './routes/api/public/hooks/precip-poll'
 import { Route as ApiPublicHooksPrecipPollAtRouteImport } from './routes/api/public/hooks/precip-poll-at'
@@ -861,12 +860,6 @@ const ApiPublicHooksNightMinFacebookRoute =
     path: '/api/public/hooks/night-min-facebook',
     getParentRoute: () => rootRouteImport,
   } as any)
-const ApiPublicHooksNowcastPollRoute =
-  ApiPublicHooksNowcastPollRouteImport.update({
-    id: '/api/public/hooks/nowcast-poll',
-    path: '/api/public/hooks/nowcast-poll',
-    getParentRoute: () => rootRouteImport,
-  } as any)
 const ApiPublicHooksPlStationsPollRoute =
   ApiPublicHooksPlStationsPollRouteImport.update({
     id: '/api/public/hooks/pl-stations-poll',
@@ -1167,7 +1160,6 @@ export interface FileRoutesByFullPath {
   '/api/public/hooks/hu-stations-poll': typeof ApiPublicHooksHuStationsPollRoute
   '/api/public/hooks/lightning-poll': typeof ApiPublicHooksLightningPollRoute
   '/api/public/hooks/night-min-facebook': typeof ApiPublicHooksNightMinFacebookRoute
-  '/api/public/hooks/nowcast-poll': typeof ApiPublicHooksNowcastPollRoute
   '/api/public/hooks/pl-stations-poll': typeof ApiPublicHooksPlStationsPollRoute
   '/api/public/hooks/precip-poll': typeof ApiPublicHooksPrecipPollRoute
   '/api/public/hooks/precip-poll-at': typeof ApiPublicHooksPrecipPollAtRoute
@@ -1325,7 +1317,6 @@ export interface FileRoutesByTo {
   '/api/public/hooks/hu-stations-poll': typeof ApiPublicHooksHuStationsPollRoute
   '/api/public/hooks/lightning-poll': typeof ApiPublicHooksLightningPollRoute
   '/api/public/hooks/night-min-facebook': typeof ApiPublicHooksNightMinFacebookRoute
-  '/api/public/hooks/nowcast-poll': typeof ApiPublicHooksNowcastPollRoute
   '/api/public/hooks/pl-stations-poll': typeof ApiPublicHooksPlStationsPollRoute
   '/api/public/hooks/precip-poll': typeof ApiPublicHooksPrecipPollRoute
   '/api/public/hooks/precip-poll-at': typeof ApiPublicHooksPrecipPollAtRoute
@@ -1491,7 +1482,6 @@ export interface FileRoutesById {
   '/api/public/hooks/hu-stations-poll': typeof ApiPublicHooksHuStationsPollRoute
   '/api/public/hooks/lightning-poll': typeof ApiPublicHooksLightningPollRoute
   '/api/public/hooks/night-min-facebook': typeof ApiPublicHooksNightMinFacebookRoute
-  '/api/public/hooks/nowcast-poll': typeof ApiPublicHooksNowcastPollRoute
   '/api/public/hooks/pl-stations-poll': typeof ApiPublicHooksPlStationsPollRoute
   '/api/public/hooks/precip-poll': typeof ApiPublicHooksPrecipPollRoute
   '/api/public/hooks/precip-poll-at': typeof ApiPublicHooksPrecipPollAtRoute
@@ -1657,7 +1647,6 @@ export interface FileRouteTypes {
     | '/api/public/hooks/hu-stations-poll'
     | '/api/public/hooks/lightning-poll'
     | '/api/public/hooks/night-min-facebook'
-    | '/api/public/hooks/nowcast-poll'
     | '/api/public/hooks/pl-stations-poll'
     | '/api/public/hooks/precip-poll'
     | '/api/public/hooks/precip-poll-at'
@@ -1815,7 +1804,6 @@ export interface FileRouteTypes {
     | '/api/public/hooks/hu-stations-poll'
     | '/api/public/hooks/lightning-poll'
     | '/api/public/hooks/night-min-facebook'
-    | '/api/public/hooks/nowcast-poll'
     | '/api/public/hooks/pl-stations-poll'
     | '/api/public/hooks/precip-poll'
     | '/api/public/hooks/precip-poll-at'
@@ -1980,7 +1968,6 @@ export interface FileRouteTypes {
     | '/api/public/hooks/hu-stations-poll'
     | '/api/public/hooks/lightning-poll'
     | '/api/public/hooks/night-min-facebook'
-    | '/api/public/hooks/nowcast-poll'
     | '/api/public/hooks/pl-stations-poll'
     | '/api/public/hooks/precip-poll'
     | '/api/public/hooks/precip-poll-at'
@@ -2106,7 +2093,6 @@ export interface RootRouteChildren {
   ApiPublicHooksHuStationsPollRoute: typeof ApiPublicHooksHuStationsPollRoute
   ApiPublicHooksLightningPollRoute: typeof ApiPublicHooksLightningPollRoute
   ApiPublicHooksNightMinFacebookRoute: typeof ApiPublicHooksNightMinFacebookRoute
-  ApiPublicHooksNowcastPollRoute: typeof ApiPublicHooksNowcastPollRoute
   ApiPublicHooksPlStationsPollRoute: typeof ApiPublicHooksPlStationsPollRoute
   ApiPublicHooksPrecipPollRoute: typeof ApiPublicHooksPrecipPollRoute
   ApiPublicHooksPrecipPollAtRoute: typeof ApiPublicHooksPrecipPollAtRoute
@@ -3065,13 +3051,6 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof ApiPublicHooksNightMinFacebookRouteImport
       parentRoute: typeof rootRouteImport
     }
-    '/api/public/hooks/nowcast-poll': {
-      id: '/api/public/hooks/nowcast-poll'
-      path: '/api/public/hooks/nowcast-poll'
-      fullPath: '/api/public/hooks/nowcast-poll'
-      preLoaderRoute: typeof ApiPublicHooksNowcastPollRouteImport
-      parentRoute: typeof rootRouteImport
-    }
     '/api/public/hooks/pl-stations-poll': {
       id: '/api/public/hooks/pl-stations-poll'
       path: '/api/public/hooks/pl-stations-poll'
@@ -3533,7 +3512,6 @@ const rootRouteChildren: RootRouteChildren = {
   ApiPublicHooksHuStationsPollRoute: ApiPublicHooksHuStationsPollRoute,
   ApiPublicHooksLightningPollRoute: ApiPublicHooksLightningPollRoute,
   ApiPublicHooksNightMinFacebookRoute: ApiPublicHooksNightMinFacebookRoute,
-  ApiPublicHooksNowcastPollRoute: ApiPublicHooksNowcastPollRoute,
   ApiPublicHooksPlStationsPollRoute: ApiPublicHooksPlStationsPollRoute,
   ApiPublicHooksPrecipPollRoute: ApiPublicHooksPrecipPollRoute,
   ApiPublicHooksPrecipPollAtRoute: ApiPublicHooksPrecipPollAtRoute,

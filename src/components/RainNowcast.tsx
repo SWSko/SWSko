@@ -1,7 +1,7 @@
-import { useServerFn } from "@tanstack/react-start";
 import { useQuery } from "@tanstack/react-query";
 import { CloudRain, CloudSun, Umbrella } from "lucide-react";
-import { getNowcast } from "@/lib/nowcast.functions";
+import { fetchNowcast } from "@/lib/nowcast.data";
+import { findDistrict } from "@/lib/district-lookup";
 import type { CountryCode } from "@/lib/countries";
 import { useT } from "@/i18n";
 import type { TranslationKey } from "@/i18n/dictionaries";
@@ -27,10 +27,18 @@ export default function RainNowcast({
   country?: CountryCode;
 }) {
   const t = useT();
-  const fetchNow = useServerFn(getNowcast);
   const { data } = useQuery({
     queryKey: ["nowcast", country, okres],
-    queryFn: () => fetchNow({ data: { okres, country } }),
+    // priamo z prehliadača: server zdieľa denný limit Open-Meteo s inými webmi na hostingu
+    queryFn: async () => {
+      const center = findDistrict(country, okres);
+      if (!center) return null;
+      try {
+        return await fetchNowcast(center);
+      } catch {
+        return null; // zdroj dočasne nedostupný – radšej nič nezobrazíme
+      }
+    },
     enabled: !!okres,
     staleTime: 5 * 60_000,
     refetchInterval: 5 * 60_000,
