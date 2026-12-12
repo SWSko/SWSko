@@ -243,12 +243,15 @@ export default function HourlyForecast({
         <div className="rounded-xl border border-border bg-card/60 p-3 pr-4">
           <div className="h-72 w-full">
             <ResponsiveContainer width="100%" height="100%">
-              <ComposedChart data={points} margin={{ top: 8, right: -8, bottom: 0, left: -18 }}>
+              <ComposedChart data={points} margin={{ top: 8, right: -8, bottom: 6, left: -18 }}>
                 <CartesianGrid stroke="var(--border)" strokeDasharray="3 3" vertical={false} />
                 <XAxis
                   dataKey="label"
                   tick={{ fontSize: 11, fill: "var(--muted-foreground)" }}
+                  // len celé hodiny („03“) po troch hodinách – celé časy sa na telefóne zlievali
+                  tickFormatter={(v: string) => v.slice(0, 2)}
                   interval={2}
+                  tickMargin={8}
                   tickLine={false}
                   axisLine={false}
                 />
@@ -263,7 +266,8 @@ export default function HourlyForecast({
                 <YAxis
                   yAxisId="mm"
                   orientation="right"
-                  domain={[0, (max: number) => Math.max(2, Math.ceil(max))]}
+                  // stĺpce zaberú najviac spodnú tretinu, aby neprekrývali krivku teploty
+                  domain={[0, (max: number) => Math.max(3, Math.ceil(max * 3))]}
                   allowDecimals={false}
                   tick={{ fontSize: 11, fill: "var(--muted-foreground)" }}
                   tickLine={false}
@@ -331,7 +335,7 @@ export default function HourlyForecast({
           </div>
           <p className="mt-2 text-xs text-muted-foreground">
             Plná čiara je teplota, čiarkovaná pocitová teplota, stĺpce ukazujú úhrn zrážok v mm za
-            hodinu (pravá os). Zdroj: Open-Meteo.
+            hodinu (pravá os), dole sú hodiny. Zdroj: Open-Meteo.
           </p>
         </div>
       </div>
