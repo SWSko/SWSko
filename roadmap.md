@@ -1,8 +1,8 @@
 # Úlohy
 
 ## Pozastavenie slovenských dažďových upozornení
-- [ ] Vypnúť radarové aj staničné upozornenia na začiatok zrážok, zachovať ostatné spracovanie.
-- [ ] Ponechať voľbu v profile, označiť „Dočasne nedostupné“ a overiť testom aj v prihlásenom profile.
+- [x] Vypnúť radarové aj staničné upozornenia na začiatok zrážok pred čítaním zdrojov a odosielaním, zachovať ostatné spracovanie.
+- [x] Ponechať uloženú voľbu v profile, označiť „Dočasne nedostupné“ a zablokovať prepínač; 7 testov a prihlásený profil overené bez chýb, vietor a mráz dostupné, build OK. Na verejnom webe platí po publikovaní.
 
 ## Approved SEO fixes
 - [x] Use the public domain in the robots sitemap directive and all sitemap entries; preserve crawler restrictions and page-specific lastmod timestamps.
