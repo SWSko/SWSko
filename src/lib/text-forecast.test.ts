@@ -21,23 +21,54 @@ const day = (date: string, f: (hour: number) => Partial<ModelHour>, from = 0) =>
   });
 
 describe("text-forecast", () => {
-  it("pekné ráno, od 14:00 do 19:00 dážď", () => {
+  it("pekné ráno, popoludní a večer dážď – bez presných hodín", () => {
     const text = dayText(
       day("2026-12-12", (H) =>
         H >= 14 && H < 19 ? { precip: 1.2, cloud: 100 } : { cloud: H < 12 ? 5 : 70 },
       ),
     ).join(" ");
     expect(text).toContain("ráno jasno");
-    expect(text).toContain("Od 14:00 do 19:00 dážď");
+    expect(text).toContain("Popoludní a večer dážď, úhrn okolo 6 mm.");
+    expect(text).not.toMatch(/\d\d:00/);
   });
 
   it("zrážky do konca dňa a celý deň", () => {
     expect(dayText(day("2026-12-12", (H) => (H >= 17 ? { precip: 1 } : {}))).join(" ")).toContain(
-      "Od 17:00 dážď",
+      "Večer a v noci dážď",
     );
     expect(dayText(day("2026-12-12", () => ({ precip: 1 }))).join(" ")).toContain(
-      "Počas celého dňa",
+      "Počas celého dňa dážď",
     );
+    expect(dayText(day("2026-12-12", (H) => (H < 13 ? { precip: 1 } : {}))).join(" ")).toContain(
+      "Do poludnia dážď",
+    );
+  });
+
+  it("zrážky s krátkou prestávkou sú jedna vlna, nie dve vety", () => {
+    const text = dayText(
+      day("2026-12-12", (H) => (H === 20 || H === 23 ? { precip: 0.2 } : {})),
+    );
+    expect(text.filter((s) => s.includes("dážď"))).toEqual(["Večer a v noci slabý dážď."]);
+  });
+
+  it("vzdialené zrážkové vlny ostávajú oddelené", () => {
+    const text = dayText(
+      day("2026-12-12", (H) => (H < 4 || (H >= 14 && H < 17) ? { precip: 1 } : {})),
+    ).join(" ");
+    expect(text).toContain("V noci dážď");
+    expect(text).toContain("Popoludní dážď");
+  });
+
+  it("bez zrážok a vyjasňovanie v jednej vete", () => {
+    const text = dayText(day("2026-12-12", (H) => ({ cloud: H < 18 ? 95 : 5 })));
+    expect(text[0]).toBe("V noci, ráno a cez deň zamračené, večer vyjasňovanie, bez zrážok.");
+  });
+
+  it("búrková situácia: prehánky alebo búrky miestami", () => {
+    const text = dayText(
+      day("2026-07-12", (H) => (H >= 14 && H < 17 ? { precip: 3, cape: 900, temp: 25 } : {})),
+    ).join(" ");
+    expect(text).toContain("Popoludní miestami prehánky alebo búrky, úhrn okolo 9 mm.");
   });
 
   it("sneh a nárazy vetra", () => {
@@ -46,8 +77,9 @@ describe("text-forecast", () => {
         H >= 6 && H < 12 ? { precip: 1, snow: 1, temp: -2, gust: 65 } : { temp: -3 },
       ),
     ).join(" ");
-    expect(text).toContain("sneženie");
-    expect(text).toContain("Nárazy vetra do 65 km/h");
+    expect(text).toContain("Zrána a dopoludnia sneženie, napadnúť môže okolo 6 cm snehu.");
+    expect(text).toContain("Zrána a dopoludnia nárazy vetra okolo 65 km/h.");
+    expect(text).toContain("Ráno okolo −3 °C, cez deň najviac −2 °C.");
   });
 
   it("dnes začína od aktuálnej hodiny, najviac 3 dni", () => {
@@ -94,8 +126,7 @@ describe("text-forecast ALADIN", () => {
     const { hours, run } = mergeAladin(cons, aladin, "Poprad");
     expect(run).toBe("2026-12-12T00:00:00Z");
     const text = dayText(hours).join(" ");
-    expect(text).toContain("Od 14:00 do 18:00 mrznúci dážď");
-    expect(text).toContain("ostatné modely zrážky nečakajú");
+    expect(text).toContain("Popoludní mrznúci dážď, úhrn okolo 6 mm; ostatné modely zrážky nečakajú.");
     expect(mergeAladin(cons, aladin, "Košice").run).toBeNull();
   });
 });

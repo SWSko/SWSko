@@ -1,5 +1,8 @@
 # Úlohy
 
+## Textové predpovede – variant A
+- [x] Časti dňa namiesto presných hodín, zrážky s prestávkou do 3 h ako jedna vlna, plynulejšie vety o oblačnosti, teplote a vetre; bez AI, bez zmeny zdrojov dát
+
 ## Pozastavenie slovenských dažďových upozornení
 - [x] Vypnúť radarové aj staničné upozornenia na začiatok zrážok pred čítaním zdrojov a odosielaním, zachovať ostatné spracovanie.
 - [x] Ponechať uloženú voľbu v profile, označiť „Dočasne nedostupné“ a zablokovať prepínač; 7 testov a prihlásený profil overené bez chýb, vietor a mráz dostupné, build OK. Na verejnom webe platí po publikovaní.

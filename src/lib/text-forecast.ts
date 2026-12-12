@@ -1,7 +1,8 @@
 /**
  * Automatická textová predpoveď pre okres z hodinových dát viacerých modelov.
  * Text skladajú pevné pravidlá (bez AI a bez úpravy meteorológom):
- * časti dňa, začiatok a koniec zrážok, teploty a nárazy vetra.
+ * vývoj oblačnosti, zrážkové vlny, teplota a nárazy vetra – časované
+ * časťami dňa („popoludní“, „večer a v noci“), nie presnými hodinami.
  */
 
 import { precipType } from "@/lib/district-forecast.data";
@@ -86,7 +87,6 @@ export function consensus(time: string, hours: ModelHour[]): ConsensusHour {
 }
 
 const hourOf = (t: string) => Number(t.slice(11, 13));
-const hh = (h: number) => `${String(h % 24).padStart(2, "0")}:00`;
 const r = (x: number) => Math.round(x);
 const deg = (x: number) => `${r(x) === 0 ? 0 : r(x)} °C`.replace("-", "−");
 
@@ -103,10 +103,14 @@ function sky(cloud: number): string {
   if (cloud < 80) return "oblačno";
   return "zamračené";
 }
+const SKY_RANK: Record<string, number> = { jasno: 0, polojasno: 1, oblačno: 2, zamračené: 3 };
 
 const cap = (s: string) => s.charAt(0).toUpperCase() + s.slice(1);
 
-/** Obloha po častiach dňa, rovnaké susedné časti zlúči: „Ráno a cez deň jasno, večer oblačno.“ */
+/**
+ * Obloha po častiach dňa (bez bodky), rovnaké susedné časti zlúči a výraznú zmenu
+ * pomenuje ako vývoj: „V noci a ráno zamračené, cez deň oblačno, večer vyjasňovanie“.
+ */
 function skyText(day: ConsensusHour[]): string | null {
   const parts: Array<{ labels: string[]; sky: string }> = [];
   for (const p of PARTS) {
@@ -121,22 +125,85 @@ function skyText(day: ConsensusHour[]): string | null {
     else parts.push({ labels: [p.label], sky: s });
   }
   if (!parts.length) return null;
-  if (parts.length === 1) return `${cap(parts[0]!.sky)}.`;
+  if (parts.length === 1) return cap(parts[0]!.sky);
   const names = (l: string[]) =>
     l.length === 1 ? l[0]! : `${l.slice(0, -1).join(", ")} a ${l[l.length - 1]}`;
-  return `${cap(parts.map((p) => `${names(p.labels)} ${p.sky}`).join(", "))}.`;
+  return cap(
+    parts
+      .map((p, i) => {
+        const prev = parts[i - 1];
+        const diff = prev ? (SKY_RANK[p.sky] ?? 0) - (SKY_RANK[prev.sky] ?? 0) : 0;
+        const what =
+          diff <= -2
+            ? p.sky === "jasno"
+              ? "vyjasňovanie"
+              : "ubúdanie oblačnosti"
+            : diff >= 2
+              ? `postupne ${p.sky}`
+              : p.sky;
+        return `${names(p.labels)} ${what}`;
+      })
+      .join(", "),
+  );
+}
+
+/**
+ * Fázy dňa pre časovanie zrážok a vetra. Presné hodiny zámerne nepíšeme:
+ * modely ich na hodinu netrafia a text by sa menil s každým behom.
+ */
+const PHASES = [
+  { to: 5, at: "v noci", from: "od noci" },
+  { to: 8, at: "zrána", from: "od rána" },
+  { to: 12, at: "dopoludnia", from: "od dopoludnia" },
+  { to: 17, at: "popoludní", from: "od popoludnia" },
+  { to: 21, at: "večer", from: "od večera" },
+  { to: 24, at: "neskoro večer", from: "neskoro večer" },
+] as const;
+
+function phaseIdx(H: number): number {
+  const i = PHASES.findIndex((p) => H < p.to);
+  return i < 0 ? PHASES.length - 1 : i;
+}
+const phaseAt = (H: number) => PHASES[phaseIdx(H)]!.at;
+
+function until(end: number): string {
+  if (end <= 8) return "do rána";
+  if (end <= 13) return "do poludnia";
+  if (end <= 18) return "do podvečera";
+  return "do večera";
+}
+
+/**
+ * Slovné časovanie úseku `start`–`end` (hodiny vrátane) v dni, ktorého hodiny
+ * siahajú od `first` po `last` (bez).
+ */
+export function phaseSpan(start: number, end: number, first: number, last: number): string {
+  const a = phaseIdx(start);
+  // do ďalšej fázy úsek „patrí“, až keď do nej zasiahne aspoň dve hodiny
+  const b = Math.max(a, phaseIdx(Math.max(start, end - 1)));
+  const fromStart = start - first <= 2;
+  const toEnd = end + 1 >= last;
+  if (fromStart && toEnd && b - a >= 2) return first <= 6 ? "počas celého dňa" : "do konca dňa";
+  if (a === b) return PHASES[a]!.at;
+  if (b === a + 1) return a === 4 ? "večer a v noci" : `${PHASES[a]!.at} a ${PHASES[b]!.at}`;
+  if (toEnd) return PHASES[a]!.from;
+  if (fromStart) return until(end + 1);
+  return `${PHASES[a]!.from} ${until(end + 1)}`;
 }
 
 type Episode = { start: number; end: number; hours: ConsensusHour[] };
 
-/** Súvislé úseky so zrážkami (väčšina modelov), medzery do 1 h sa spoja. */
+/**
+ * Zrážkové vlny (väčšina modelov). Prestávky do 3 hodín sa spoja do jednej vlny,
+ * aby text nedrobil jednu situáciu na viac viet.
+ */
 function episodes(day: ConsensusHour[]): Episode[] {
   const out: Episode[] = [];
   for (const h of day) {
     if (!(h.wet >= 0.5 && h.precip >= 0.1)) continue;
     const H = hourOf(h.time);
     const last = out[out.length - 1];
-    if (last && H - last.end <= 2) {
+    if (last && H - last.end <= 4) {
       last.end = H;
       last.hours.push(h);
     } else out.push({ start: H, end: H, hours: [h] });
@@ -160,79 +227,78 @@ function episodeText(e: Episode, first: number, lastHour: number): string {
       : type === "dážď so snehom" || type === "mrznúci dážď"
         ? type
         : thunder
-          ? "búrky"
+          ? "prehánky alebo búrky"
           : showers
             ? "prehánky"
             : "dážď";
-  const strength =
-    noun === "búrky" || noun === "prehánky" || noun === "snehové prehánky"
-      ? peak >= 8
-        ? "silné "
-        : ""
-      : peak >= 4
-        ? "výdatný "
-        : peak < 0.4
-          ? "slabý "
-          : "";
-  const adj = noun === "sneženie" ? strength.replace("ý ", "é ") : strength;
+  const plural = noun.includes("prehánky");
+  /** tvar prídavného mena podľa rodu a čísla podstatného mena */
+  const form = (m: string, n: string, p: string) =>
+    plural ? p : noun === "sneženie" ? n : m;
+  const strength = plural
+    ? peak >= 8
+      ? "silné "
+      : ""
+    : peak >= 4
+      ? form("výdatný ", "výdatné ", "")
+      : peak < 0.4
+        ? form("slabý ", "slabé ", "")
+        : "";
 
-  const end = e.end + 1;
-  const from = e.start <= first;
-  const to = end >= lastHour;
-  const when =
-    from && to
-      ? "Počas celého dňa"
-      : from
-        ? `Do ${hh(end)}`
-        : to
-          ? `Od ${hh(e.start)}`
-          : `Od ${hh(e.start)} do ${hh(end)}`;
-
-  const amount =
-    type === "sneh" ? `${Math.max(1, r(snow * 0.7))} cm snehu` : `${sum < 1 ? "do 1" : r(sum)} mm`;
   const others = e.hours.map((h) => h.others).filter(ok);
-  let note = "";
+  let doubt = "";
   if (others.length * 2 >= e.hours.length) {
     const o = others.reduce((a, b) => a + b, 0) / others.length;
-    note =
+    doubt =
       o < 0.3
-        ? " (ostatné modely zrážky nečakajú)"
+        ? "ostatné modely zrážky nečakajú"
         : o < 0.6
-          ? " (ostatné modely sa rozchádzajú)"
+          ? "ostatné modely sa v tom rozchádzajú"
           : "";
   } else {
     const sure = e.hours.reduce((a, h) => a + h.wet, 0) / e.hours.length;
-    note = sure < 0.7 ? " (modely sa v tom nezhodujú)" : "";
+    doubt = sure < 0.7 ? "modely sa v tom nezhodujú" : "";
   }
-  const extra = thunder && noun !== "búrky" ? ", môže sa blýskať" : "";
-  return `${when} ${adj}${noun}${extra}, spolu asi ${amount}${note}.`;
+
+  const weak = sum < 1;
+  const maybe = weak && doubt ? form("možný ", "možné ", "možné ") : "";
+  const local = plural ? "miestami " : "";
+  const amount =
+    type === "sneh"
+      ? `, napadnúť môže okolo ${Math.max(1, r(snow * 0.7))} cm snehu`
+      : weak
+        ? ""
+        : `, úhrn okolo ${r(sum)} mm`;
+  const extra = thunder && !noun.includes("búrky") ? ", ojedinele aj s búrkou" : "";
+  const when = cap(phaseSpan(e.start, e.end, first, lastHour));
+  return `${when} ${local}${maybe}${strength}${noun}${extra}${amount}${doubt ? `; ${doubt}` : ""}.`;
 }
 
-/** Text pre jeden deň. `fromHour` = prvá zostávajúca hodina (dnes aktuálna). */
+/** Text pre jeden deň z jeho zostávajúcich hodín (dnes od aktuálnej hodiny). */
 export function dayText(day: ConsensusHour[]): string[] {
   if (!day.length) return [];
   const out: string[] = [];
   const first = hourOf(day[0]!.time);
   const last = hourOf(day[day.length - 1]!.time) + 1;
 
-  const s = skyText(day);
-  if (s) out.push(s);
-
-  const eps = episodes(day);
-  for (const e of eps) out.push(episodeText(e, first, last));
-  if (!eps.length) {
+  const rain = episodes(day).map((e) => episodeText(e, first, last));
+  if (!rain.length) {
     const otherWet = day.filter((h) => (h.others ?? 0) >= 0.5);
     const maybe = day.filter((h) => h.wet >= 0.3 && h.precip >= 0.05);
     if (otherWet.length >= 2) {
-      out.push(
-        `ALADIN zrážky nečaká, väčšina ostatných modelov ich však dáva okolo ${hh(hourOf(otherWet[0]!.time))}.`,
+      rain.push(
+        `ALADIN zrážky nečaká, väčšina ostatných modelov ich však ${phaseAt(hourOf(otherWet[0]!.time))} pripúšťa.`,
       );
     } else if (maybe.length >= 2) {
-      const H = hourOf(maybe[0]!.time);
-      const part = PARTS.find((p) => H >= p.from && H < p.to)?.label ?? "";
-      out.push(`${cap(part)} nie sú vylúčené ojedinelé zrážky, väčšina modelov ich však nečaká.`);
-    } else out.push("Bez zrážok.");
+      rain.push(
+        `${cap(phaseAt(hourOf(maybe[0]!.time)))} nie sú vylúčené ojedinelé zrážky, väčšina modelov ich však nečaká.`,
+      );
+    }
   }
+  const s = skyText(day);
+  if (s) out.push(rain.length ? `${s}.` : `${s}, bez zrážok.`);
+  else if (!rain.length) out.push("Bez zrážok.");
+  out.push(...rain);
 
   const dayHours = day.filter((h) => hourOf(h.time) >= 10 && hourOf(h.time) < 18);
   const morning = day.filter((h) => hourOf(h.time) >= 5 && hourOf(h.time) < 9);
@@ -253,15 +319,16 @@ export function dayText(day: ConsensusHour[]): string[] {
         : `cez deň najviac ${deg(max)}`,
     );
   }
-  if (t.length) out.push(`Teplota ${t.join(", ")}.`);
+  if (t.length) out.push(`${cap(t.join(", "))}.`);
 
   const gusts = day.filter((h) => (h.gust ?? 0) >= 40);
   if (gusts.length) {
     const peak = gusts.reduce((a, h) => ((h.gust ?? 0) > (a.gust ?? 0) ? h : a));
     const g = r((peak.gust ?? 0) / 5) * 5;
-    out.push(
-      `${g >= 70 ? "Silný vietor, nárazy" : "Nárazy vetra"} do ${g} km/h, najviac okolo ${hh(hourOf(peak.time))}.`,
+    const when = cap(
+      phaseSpan(hourOf(gusts[0]!.time), hourOf(gusts[gusts.length - 1]!.time), first, last),
     );
+    out.push(`${when} ${g >= 70 ? "silný vietor s nárazmi" : "nárazy vetra"} okolo ${g} km/h.`);
   }
   return out;
 }
