@@ -99,6 +99,13 @@
       "when": 1796998847545,
       "tag": "0013_remove_nowcast_poll_cron",
       "breakpoints": true
+    },
+    {
+      "idx": 14,
+      "version": "7",
+      "when": 1797066869057,
+      "tag": "0014_apply_pending_aladin_and_nowcast_schedules",
+      "breakpoints": true
     }
   ]
 }
