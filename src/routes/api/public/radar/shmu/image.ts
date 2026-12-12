@@ -2,7 +2,10 @@ import { createFileRoute } from "@tanstack/react-router";
 
 const FILE_RE = /^\d{8}\/T_[A-Z0-9_]+\d{14}\.hdf$/;
 
-/** PNG prekryv jedného radarového snímku SHMÚ (s cache v pamäti servera). */
+/**
+ * PNG prekryv jedného radarového snímku SHMÚ. Snímok s konkrétnym časom sa raz nakreslí,
+ * uloží do úložiska (bucket „radar“) a ďalšie požiadavky sa presmerujú priamo naň.
+ */
 export const Route = createFileRoute("/api/public/radar/shmu/image")({
   server: {
     handlers: {
@@ -15,6 +18,19 @@ export const Route = createFileRoute("/api/public/radar/shmu/image")({
           const { listShmuFrames, fetchShmuGrid, renderShmuPng } = await import(
             "@/lib/shmu-radar.server"
           );
+          const store = await import("@/lib/radar-store.server");
+          if (explicit) {
+            const key = store.radarKey(param);
+            if (await store.isStored(key)) {
+              return new Response(null, {
+                status: 302,
+                headers: {
+                  location: store.radarPublicUrl(key),
+                  "cache-control": "public, max-age=86400, immutable",
+                },
+              });
+            }
+          }
           let file = param;
           if (!explicit) {
             const frames = await listShmuFrames(1);
@@ -32,6 +48,11 @@ export const Route = createFileRoute("/api/public/radar/shmu/image")({
               },
             };
           });
+
+          if (explicit) {
+            // prvý návštevník počká na uloženie, ďalší dostanú snímok rovno z úložiska
+            await store.storeRadarPng(store.radarKey(file), value).catch(() => {});
+          }
 
           const etag = `W/"${file}"`;
           if (request.headers.get("if-none-match") === etag) {

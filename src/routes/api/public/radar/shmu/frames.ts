@@ -9,18 +9,20 @@ export const Route = createFileRoute("/api/public/radar/shmu/frames")({
           const { cached } = await import("@/lib/server-cache");
           const { listShmuFrames } = await import("@/lib/shmu-radar.server");
           const frames = await cached("shmu-frames", 45 * 1000, () => listShmuFrames(8));
-          // Predohrev najnovšieho snímku, aby prvý obrázok nemusel čakať na dekódovanie.
+          // Predohrev najnovšieho snímku: nakresliť a uložiť do úložiska skôr, než oň požiada mapa.
           const last = frames[frames.length - 1];
           if (last) {
             void (async () => {
+              const store = await import("@/lib/radar-store.server");
+              const key = store.radarKey(last.file);
+              if (await store.isStored(key)) return;
               const { cachedBinary } = await import("@/lib/binary-cache.server");
               const { fetchShmuGrid, renderShmuPng } = await import("@/lib/shmu-radar.server");
-              if (!(await cachedBinary(`radar-png:${last.file}`, 60 * 60 * 1000, async () => {
+              const { value } = await cachedBinary(`radar-png:${last.file}`, 60 * 60 * 1000, async () => {
                 const grid = await fetchShmuGrid(last.file);
                 return { value: renderShmuPng(grid, 2), meta: {} };
-              }))) {
-                /* už v cache */
-              }
+              });
+              await store.storeRadarPng(key, value);
             })().catch(() => {});
           }
           return Response.json(
