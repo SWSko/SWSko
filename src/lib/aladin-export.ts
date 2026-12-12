@@ -20,7 +20,9 @@ export function barTicks(spec: AladinLayer): Array<{ pos: number; label: string 
   const every = Math.max(1, Math.ceil(edges.length / 11));
   const out: Array<{ pos: number; label: string }> = [];
   edges.forEach((v, k) => {
-    if (v == null || k % every) return;
+    if (v == null) return;
+    // s krokom `tick` popis len na jeho násobkoch, inak najviac ~11 rovnomerne
+    if (spec.tick ? Math.abs(v / spec.tick - Math.round(v / spec.tick)) > 1e-6 : k % every) return;
     out.push({ pos: k / n, label: String(Math.round(v * 10) / 10).replace("-", "−") });
   });
   return out;

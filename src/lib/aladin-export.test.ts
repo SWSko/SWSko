@@ -30,6 +30,34 @@ describe("aladin-export", () => {
     expect(barTicks(t850).at(-1)!.pos).toBe(1);
   });
 
+  it("pásy po 1 °C s krokom popisov 5 °C", () => {
+    const t2: AladinLayer = {
+      ...t850,
+      legend: Array.from({ length: 70 }, (_, i) => ({ v: i === 0 ? -99 : -30 + i, c: "#000000" })),
+      range: [-30, 40],
+      tick: 5,
+    };
+    const ticks = barTicks(t2);
+    expect(ticks.map((t) => t.label)).toEqual([
+      "−30",
+      "−25",
+      "−20",
+      "−15",
+      "−10",
+      "−5",
+      "0",
+      "5",
+      "10",
+      "15",
+      "20",
+      "25",
+      "30",
+      "35",
+      "40",
+    ]);
+    expect(ticks[6]!.pos).toBeCloseTo(30 / 70);
+  });
+
   it("farba s priehľadnosťou", () => {
     expect(legendColor("#ff000080")).toBe(`rgba(255,0,0,${0x80 / 255})`);
     expect(legendColor("#00ff00")).toBe("#00ff00");

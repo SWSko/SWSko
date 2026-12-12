@@ -45,13 +45,18 @@ function AdminAladinPage() {
           </h1>
           <p className="text-sm text-muted-foreground">
             Vrstvy ako na verejnom webe a navyše T850, geopotenciál 850 hPa, nulová izoterma, strih
-            vetra, Lifted index, Showalterov index a WMAXSHEAR
+            vetra, indexy lability, CAPE/CIN, DCAPE, ECAPE a teplotné gradienty
           </p>
         </div>
       </header>
       <ClientOnly fallback={<Fallback />}>
         <Suspense fallback={<Fallback />}>
-          <AladinMap extraManifestPath="aladin-upper/latest.json" layers={LAYERS} download />
+          <AladinMap
+            extraManifestPath="aladin-upper/latest.json"
+            layers={LAYERS}
+            download
+            satelliteZoom
+          />
         </Suspense>
       </ClientOnly>
       <p className="mt-4 text-xs text-muted-foreground">
@@ -65,6 +70,19 @@ function AdminAladinPage() {
         √(2·CAPE) × strih 0–6 km; nad ~500 m²/s² prostredie pre silné búrky, nad ~1000 pre
         nebezpečné. CAPE z ALADINu počíta s vzduchom pri zemi, preto môže vyjsť vyšší ako pri
         priemere vrstvy.
+      </p>
+      <p className="mt-2 text-xs text-muted-foreground">
+        SB/ML/MU CAPE a CIN počítame sami z hladín 1000–200 hPa (virtuálna teplota,
+        pseudoadiabata): SB = vzduch od povrchu, ML = priemer najnižších 50 hPa, MU = hladina s
+        najvyššou θe v spodných 300 hPa. CIN = záporná plocha pod LFC hlavnej kladnej vrstvy,
+        zobrazený len kde CAPE ≥ 50 J/kg. DCAPE = vzduch s najnižšou θe v spodných 400 hPa
+        ochladený na teplotu mokrého teplomera a spúšťajúci sa vlhkoadiabaticky k zemi. ECAPE =
+        CAPE znížená vťahovaním okolitého suchšieho vzduchu (Peters et al. 2023, z MU vzduchu a
+        vetra 0–1 km voči pohybu pravej supercely). Teplotný gradient = pokles teploty na 1 km vo
+        vrstve nad terénom (9,8 °C/km = suchoadiabatický). Barby pri „MUCAPE + strih 0–6 km“
+        ukazujú vektor strihu v uzloch (krátke pierko 5 kt, dlhé 10 kt, trojuholník 50 kt);
+        hustota sa mení s priblížením. Hladiny pod 700 hPa sú len 1000, 950, 925, 850 a 800 hPa,
+        preto sú hodnoty mierne vyhladené oproti sondáži.
       </p>
     </div>
   );

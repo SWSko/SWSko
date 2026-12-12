@@ -1,6 +1,10 @@
 import { useEffect, useMemo, useRef, useState } from "react";
 import { ImageOverlay, MapContainer, TileLayer } from "react-leaflet";
+import type { LatLngBoundsLiteral } from "leaflet";
 import { LockToBounds, SkBorder } from "@/components/LockToBounds";
+import { FitArea, MapAreaToggle } from "@/components/MapArea";
+import ShearBarbs from "@/components/ShearBarbs";
+import { REGION_BOUNDS, useMapArea } from "@/lib/map-area";
 import "leaflet/dist/leaflet.css";
 import { Download, Loader2, Pause, Play } from "lucide-react";
 import { Button } from "@/components/ui/button";
@@ -9,6 +13,7 @@ import {
   ALADIN_LAYERS,
   aladinBase,
   aladinFrameUrl,
+  aladinVectorUrl,
   mergeManifests,
   nearestHour,
   validTime,
@@ -78,11 +83,22 @@ function Legend({ manifest, layer }: { manifest: AladinManifest; layer: string }
   );
 }
 
+/** Výrez „Slovensko“ pri ovládaní ako na družici. */
+const SK_VIEW: LatLngBoundsLiteral = [
+  [47.73, 16.83],
+  [49.61, 22.57],
+];
+const REGION_VIEW: LatLngBoundsLiteral = [
+  [REGION_BOUNDS.south, REGION_BOUNDS.west],
+  [REGION_BOUNDS.north, REGION_BOUNDS.east],
+];
+
 export default function AladinMap({
   manifestPath = "latest.json",
   extraManifestPath,
   layers = ALADIN_LAYERS,
   download = false,
+  satelliteZoom = false,
 }: {
   /** manifest v buckete */
   manifestPath?: string;
@@ -91,6 +107,8 @@ export default function AladinMap({
   layers?: Array<{ id: string; short: string }>;
   /** tlačidlo na stiahnutie obrázka mapy (admin) */
   download?: boolean;
+  /** priblíženie ako na družici: výrez Slovensko / okolie / Európa, bez kolieska, zoom 4–10 */
+  satelliteZoom?: boolean;
 } = {}) {
   const base = useMemo(() => aladinBase(), []);
   const [manifest, setManifest] = useState<AladinManifest | null>(null);
@@ -99,6 +117,8 @@ export default function AladinMap({
   const [fh, setFh] = useState(1);
   const [playing, setPlaying] = useState(false);
   const [exporting, setExporting] = useState(false);
+  const [area, setArea] = useMapArea();
+  const [europe, setEurope] = useState(false);
 
   useEffect(() => {
     let cancel = false;
@@ -130,6 +150,11 @@ export default function AladinMap({
   const bounds = manifest ? (manifest.layers[layer]?.bounds ?? manifest.bounds) : null;
   const active = hours.length ? nearestHour(hours, fh) : null;
   const idx = active == null ? -1 : hours.indexOf(active);
+  const view = useMemo<LatLngBoundsLiteral | null>(
+    () => (europe ? bounds : area === "region" ? REGION_VIEW : SK_VIEW),
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+    [europe, area, bounds?.flat().join()],
+  );
 
   const fhRef = useRef(fh);
   fhRef.current = fh;
@@ -170,16 +195,27 @@ export default function AladinMap({
           ))}
       </div>
 
+      {satelliteZoom ? (
+        <MapAreaToggle
+          area={area}
+          onChange={(a) => {
+            setEurope(false);
+            setArea(a);
+          }}
+          extra={{ label: "Európa", active: europe, onSelect: () => setEurope(true) }}
+        />
+      ) : null}
+
       <div className="relative h-[62dvh] w-full overflow-hidden rounded-xl border border-border bg-map-surface sm:h-[70dvh]">
         <MapContainer
           center={[48.7, 19.5]}
           zoom={7}
-          minZoom={6}
-          maxZoom={11}
+          minZoom={satelliteZoom ? 4 : 6}
+          maxZoom={satelliteZoom ? 10 : 11}
           zoomSnap={0.25}
-          maxBoundsViscosity={1}
+          maxBoundsViscosity={satelliteZoom ? undefined : 1}
           style={{ height: "100%", width: "100%", background: "var(--map-surface)" }}
-          scrollWheelZoom
+          scrollWheelZoom={!satelliteZoom}
         >
           <TileLayer
             url="https://services.arcgisonline.com/ArcGIS/rest/services/Canvas/World_Dark_Gray_Base/MapServer/tile/{z}/{y}/{x}"
@@ -203,8 +239,17 @@ export default function AladinMap({
             maxNativeZoom={16}
             zIndex={650}
           />
+          {manifest?.layers[layer]?.vectors && active != null && bounds ? (
+            <ShearBarbs url={aladinVectorUrl(base, manifest, layer, active)} bounds={bounds} />
+          ) : null}
           <SkBorder />
-          {bounds ? <LockToBounds bounds={bounds} /> : null}
+          {satelliteZoom ? (
+            view ? (
+              <FitArea area="sk" bounds={view} />
+            ) : null
+          ) : bounds ? (
+            <LockToBounds bounds={bounds} />
+          ) : null}
           <MapFullscreen />
         </MapContainer>
         {!manifest ? (

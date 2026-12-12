@@ -20,6 +20,10 @@ export type AladinLayer = {
   range?: [number, number];
   /** doplnok k názvu stupnice */
   note?: string;
+  /** krok popisov pásovej stupnice (napr. 5 = každých 5 °C) */
+  tick?: number;
+  /** k obrázku patrí mriežka vektorov strihu (`NNN_v.png`) na kreslenie barbov */
+  vectors?: boolean;
 };
 export type AladinManifest = {
   run_id: string;
@@ -55,6 +59,20 @@ export const ALADIN_UPPER_LAYERS: Array<{ id: string; short: string }> = [
   { id: "li", short: "Lifted index" },
   { id: "si", short: "Showalter" },
   { id: "wmaxshear", short: "WMAXSHEAR" },
+  { id: "t2m_iso", short: "T 2 m (izotermy)" },
+  { id: "td2m", short: "Rosný bod 2 m" },
+  { id: "gradient01", short: "Gradient 0–1 km" },
+  { id: "gradient03", short: "Gradient 0–3 km" },
+  { id: "gradient26", short: "Gradient 2–6 km" },
+  { id: "sbcape", short: "SBCAPE" },
+  { id: "sbcin", short: "SBCIN" },
+  { id: "mlcape", short: "MLCAPE" },
+  { id: "mlcin", short: "MLCIN" },
+  { id: "mucape", short: "MUCAPE" },
+  { id: "mucin", short: "MUCIN" },
+  { id: "ecape", short: "ECAPE" },
+  { id: "dcape", short: "DCAPE" },
+  { id: "mucape_strih", short: "MUCAPE + strih 0–6" },
 ];
 
 /** Verejný priečinok v Supabase Storage (bucket „aladin“). */
@@ -75,6 +93,10 @@ export const aladinFrameUrl = (base: string, m: AladinManifest, layer: string, f
   `${base}/${m.layers[layer]?.path ?? m.path}/${layer}/${String(fh).padStart(3, "0")}.png?v=${encodeURIComponent(
     m.layers[layer]?.generated ?? m.generated ?? m.run_id,
   )}`;
+
+/** Mriežka vektorov strihu k obrázku vrstvy (R, G = 128 + 2 × zložka v m/s). */
+export const aladinVectorUrl = (base: string, m: AladinManifest, layer: string, fh: number) =>
+  aladinFrameUrl(base, m, layer, fh).replace(/\.png\?/, "_v.png?");
 
 /** Hodina z `hours` najbližšia k želanej (pri prepnutí vrstvy ostane podobný čas). */
 export function nearestHour(hours: number[], want: number): number {
