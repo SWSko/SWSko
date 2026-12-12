@@ -923,8 +923,16 @@ def main() -> int:
         return 0
 
     assert storage
+    vec = {p: b for p, b in files.items() if p.endswith("_v.png")}
     with ThreadPoolExecutor(max_workers=8) as ex:
-        list(ex.map(lambda kv: storage.put(kv[0], kv[1]), files.items()))
+        list(ex.map(lambda kv: storage.put(kv[0], kv[1]), [kv for kv in files.items() if kv[0] not in vec]))
+        # barby sú doplnok: keď server vektory neprijme, mapa MUCAPE ostane bez nich
+        try:
+            list(ex.map(lambda kv: storage.put(kv[0], kv[1]), vec.items()))
+        except RuntimeError as e:
+            print(f"Vektory strihu sa nenahrali ({e}); MUCAPE bez barbov.", flush=True)
+            if "mucape_strih" in manifest["layers"]:
+                manifest["layers"]["mucape_strih"]["vectors"] = False
     storage.put(MANIFEST, json.dumps(manifest, ensure_ascii=False).encode())
     print("Nahraté.", flush=True)
     if old and old.get("path") and old.get("path") != prefix:

@@ -11,7 +11,7 @@ import { createFileRoute } from "@tanstack/react-router";
  *   POST {action:"delete", paths:[…]} → zmaže súbory starého behu
  */
 const BUCKET = "aladin";
-const FRAME = /^(aladin-upper\/)?runs\/\d{10}\/[a-z0-9_]{1,20}\/\d{3}\.png$/;
+const FRAME = /^(aladin-upper\/)?runs\/\d{10}\/[a-z0-9_]{1,20}\/\d{3}(_v)?\.png$/;
 const UPPER = /^upper\/(gfs|ecmwf|icon)-(850|700|500)\.json$/;
 const MANIFESTS = new Set(["latest.json", "upper/latest.json", "aladin-upper/latest.json"]);
 const DISTRICTS = "districts.json";
