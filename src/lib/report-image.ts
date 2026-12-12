@@ -501,10 +501,12 @@ export async function drawBaseMap(
     glow?: (name: string) => string | null;
     /** Doplnkové farby javov pre jemné pruhovanie okresu (bez dominantnej farby). */
     stripes?: (name: string) => string[] | null;
+    /** vlastný výrez obrázka (inak priblížený výrez mapy na stránke, ak je) */
+    view?: ViewBox | null;
   } = {},
 ): Promise<Projection> {
   // priblížená mapa: obrázok ukáže len priblížený výrez (orezanie ukončí finishMap)
-  const zoom = getZoomView();
+  const zoom = options.view !== undefined ? options.view : getZoomView();
   const project = zoom
     ? makeProjection(viewFrame(zoom), box)
     : makeProjection(geo, {

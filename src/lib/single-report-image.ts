@@ -1,7 +1,7 @@
 import type { FeatureCollection } from "geojson";
 import logoAsset from "@/assets/logo.png.asset.json";
 import type { CountryCode } from "@/lib/countries";
-import { finishMap } from "@/lib/export-view";
+import { finishMap, type ViewBox } from "@/lib/export-view";
 import { styleForJav } from "@/lib/jav-style";
 import { radiusKmForJav } from "@/lib/report-extent";
 import { photoSrc } from "@/lib/report-photo";
@@ -23,6 +23,7 @@ import {
   drawWrapped,
   loadImage,
   normalize,
+  polygonsOf,
   roundRect,
   type ReportImageResult,
 } from "@/lib/report-image";
@@ -86,6 +87,13 @@ export async function renderSingleReportImage(
   const drawMap = async (box: { x: number; y: number; w: number; h: number }) => {
     const project = await drawBaseMap(ctx, geo, box, () => PALETTE.land, {
       glow: (name) => (okres && normalize(name) === okres ? color : null),
+      // vlastný výrez okolo miesta hlásenia – nie priblíženie mapy na stránke
+      view: reportView(
+        geo,
+        okres,
+        r.lat != null && r.lon != null ? [Number(r.lon), Number(r.lat)] : null,
+        box,
+      ),
     });
     if (r.lat != null && r.lon != null) {
       const [px, py] = project(Number(r.lon), Number(r.lat));
@@ -182,6 +190,46 @@ export async function renderSingleReportImage(
     canvas.toBlob((b) => (b ? resolve(b) : reject(new Error("Export zlyhal."))), "image/png");
   });
   return { dataUrl: canvas.toDataURL("image/png"), blob };
+}
+
+/**
+ * Výrez obrázka hlásenia: celý okres hlásenia s okolím, stred na mieste hlásenia,
+ * pomer strán podľa rámu mapy. Bez okresu aj miesta = celá krajina (null).
+ */
+export function reportView(
+  geo: FeatureCollection,
+  okres: string | null,
+  point: [number, number] | null,
+  box: { w: number; h: number },
+): ViewBox | null {
+  let minLon = Infinity;
+  let maxLon = -Infinity;
+  let minLat = Infinity;
+  let maxLat = -Infinity;
+  const f = okres
+    ? geo.features.find(
+        (x) => normalize((x.properties as { name?: string } | null)?.name ?? "") === okres,
+      )
+    : undefined;
+  if (f) {
+    for (const ring of polygonsOf(f))
+      for (const [lon, lat] of ring as [number, number][]) {
+        minLon = Math.min(minLon, lon);
+        maxLon = Math.max(maxLon, lon);
+        minLat = Math.min(minLat, lat);
+        maxLat = Math.max(maxLat, lat);
+      }
+  }
+  const [cx, cy] = point ?? (f ? [(minLon + maxLon) / 2, (minLat + maxLat) / 2] : [NaN, NaN]);
+  if (!Number.isFinite(cx) || !Number.isFinite(cy)) return null;
+  // okres celý v zábere + okraj; najmenej ~50 × 50 km okolo miesta
+  let hx = Math.max(0.35, f ? Math.max(cx - minLon, maxLon - cx) * 1.3 : 0);
+  let hy = Math.max(0.22, f ? Math.max(cy - minLat, maxLat - cy) * 1.3 : 0);
+  const kx = Math.cos((cy * Math.PI) / 180);
+  const ratio = box.w / box.h;
+  if ((hx * kx) / hy < ratio) hx = (hy * ratio) / kx;
+  else hy = (hx * kx) / ratio;
+  return { west: cx - hx, east: cx + hx, south: cy - hy, north: cy + hy };
 }
 
 export function singleReportImageFilename(r: Report): string {
