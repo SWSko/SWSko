@@ -27,7 +27,7 @@ describe("text-forecast", () => {
         H >= 14 && H < 19 ? { precip: 1.2, cloud: 100 } : { cloud: H < 12 ? 5 : 70 },
       ),
     ).join(" ");
-    expect(text).toContain("ráno jasno");
+    expect(text).toContain("ráno a dopoludnia jasno");
     expect(text).toContain("Popoludní a večer dážď, úhrn okolo 6 mm.");
     expect(text).not.toMatch(/\d\d:00/);
   });
@@ -77,9 +77,9 @@ describe("text-forecast", () => {
         H >= 6 && H < 12 ? { precip: 1, snow: 1, temp: -2, gust: 65 } : { temp: -3 },
       ),
     ).join(" ");
-    expect(text).toContain("Zrána a dopoludnia sneženie, napadnúť môže okolo 6 cm snehu.");
-    expect(text).toContain("Zrána a dopoludnia nárazy vetra okolo 65 km/h.");
-    expect(text).toContain("Ráno okolo −3 °C, cez deň najviac −2 °C.");
+    expect(text).toContain("Ráno a dopoludnia sneženie, napadnúť môže okolo 6 cm snehu.");
+    expect(text).toContain("Ráno a dopoludnia nárazy vetra okolo 65 km/h.");
+    expect(text).toContain("Teplota ráno okolo −3 °C, cez deň najviac −2 °C.");
   });
 
   it("dnes začína od aktuálnej hodiny, najviac 3 dni", () => {

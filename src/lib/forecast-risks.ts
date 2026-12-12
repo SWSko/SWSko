@@ -26,8 +26,10 @@ export const RISK_LIMITS = {
   groundFrost: 3,
   frost: 0,
   hardFrost: -10,
+  /** nárazy od 55 km/h; „silný vietor“ od 70 km/h ako v textovej predpovedi */
   gust: 55,
-  gustDanger: 85,
+  gustStrong: 70,
+  gustDanger: 90,
   precip: 15,
   precipDanger: 40,
   snow: 5,
@@ -57,7 +59,13 @@ export function dayRisks(d: RiskInput): Risk[] {
   if (d.gust != null && d.gust >= L.gust)
     out.push({
       id: "wind",
-      label: `${d.gust >= L.gustDanger ? "Veľmi silný vietor" : "Silný vietor"} ${round(d.gust)} km/h`,
+      label: `${
+        d.gust >= L.gustDanger
+          ? "Veľmi silný vietor"
+          : d.gust >= L.gustStrong
+            ? "Silný vietor"
+            : "Nárazy vetra"
+      } ${round(d.gust)} km/h`,
       level: d.gust >= L.gustDanger ? "danger" : "warn",
     });
 

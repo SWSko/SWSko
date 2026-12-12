@@ -18,10 +18,13 @@ describe("dayRisks", () => {
     expect(ids({})).toEqual([]);
   });
 
-  it("nárazy nad 55 km/h hlási ako silný vietor, pod prahom nie", () => {
+  it("nárazy od 55 km/h, silný vietor od 70 km/h, pod prahom nič", () => {
     expect(ids({ gust: 54 })).toEqual([]);
     expect(dayRisks({ ...base, gust: 62 })).toEqual([
-      { id: "wind", label: "Silný vietor 62 km/h", level: "warn" },
+      { id: "wind", label: "Nárazy vetra 62 km/h", level: "warn" },
+    ]);
+    expect(dayRisks({ ...base, gust: 75 })).toEqual([
+      { id: "wind", label: "Silný vietor 75 km/h", level: "warn" },
     ]);
     expect(dayRisks({ ...base, gust: 90 })[0]?.level).toBe("danger");
   });

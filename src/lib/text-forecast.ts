@@ -90,11 +90,13 @@ const hourOf = (t: string) => Number(t.slice(11, 13));
 const r = (x: number) => Math.round(x);
 const deg = (x: number) => `${r(x) === 0 ? 0 : r(x)} °C`.replace("-", "−");
 
+/** Časti dňa pre oblačnosť – rovnaké hranice ako PHASES pri zrážkach a vetre. */
 const PARTS = [
-  { id: "noc", label: "v noci", from: 0, to: 6 },
-  { id: "rano", label: "ráno", from: 6, to: 10 },
-  { id: "den", label: "cez deň", from: 10, to: 18 },
-  { id: "vecer", label: "večer", from: 18, to: 24 },
+  { label: "v noci", from: 0, to: 5 },
+  { label: "ráno", from: 5, to: 8 },
+  { label: "dopoludnia", from: 8, to: 12 },
+  { label: "popoludní", from: 12, to: 17 },
+  { label: "večer", from: 17, to: 24 },
 ] as const;
 
 function sky(cloud: number): string {
@@ -125,6 +127,11 @@ function skyText(day: ConsensusHour[]): string | null {
     else parts.push({ labels: [p.label], sky: s });
   }
   if (!parts.length) return null;
+  // „dopoludnia a popoludní“ s rovnakou oblohou = „cez deň“
+  for (const p of parts) {
+    const i = p.labels.indexOf("dopoludnia");
+    if (i >= 0 && p.labels[i + 1] === "popoludní") p.labels.splice(i, 2, "cez deň");
+  }
   if (parts.length === 1) return cap(parts[0]!.sky);
   const names = (l: string[]) =>
     l.length === 1 ? l[0]! : `${l.slice(0, -1).join(", ")} a ${l[l.length - 1]}`;
@@ -153,7 +160,7 @@ function skyText(day: ConsensusHour[]): string | null {
  */
 const PHASES = [
   { to: 5, at: "v noci", from: "od noci" },
-  { to: 8, at: "zrána", from: "od rána" },
+  { to: 8, at: "ráno", from: "od rána" },
   { to: 12, at: "dopoludnia", from: "od dopoludnia" },
   { to: 17, at: "popoludní", from: "od popoludnia" },
   { to: 21, at: "večer", from: "od večera" },
@@ -319,7 +326,7 @@ export function dayText(day: ConsensusHour[]): string[] {
         : `cez deň najviac ${deg(max)}`,
     );
   }
-  if (t.length) out.push(`${cap(t.join(", "))}.`);
+  if (t.length) out.push(`Teplota ${t.join(", ")}.`);
 
   const gusts = day.filter((h) => (h.gust ?? 0) >= 40);
   if (gusts.length) {

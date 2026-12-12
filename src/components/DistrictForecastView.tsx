@@ -173,7 +173,7 @@ function RiskBadges({ risks, className = "" }: { risks: Risk[]; className?: stri
           className={`inline-flex items-center gap-1 rounded-full border px-2 py-0.5 text-[11px] font-semibold ${
             r.level === "danger"
               ? "border-destructive/50 bg-destructive/15 text-destructive"
-              : "border-amber-500/50 bg-amber-500/10 text-amber-400"
+              : "border-amber-500/50 bg-amber-500/10 text-amber-700 dark:text-amber-400"
           }`}
         >
           <AlertTriangle className="h-3 w-3 shrink-0" aria-hidden />
