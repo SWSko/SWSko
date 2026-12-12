@@ -12,7 +12,9 @@ import {
   Loader2,
   RotateCw,
 } from "lucide-react";
-import { districtList, forecastPoint } from "@/lib/district-lookup";
+import { forecastPoint } from "@/lib/district-lookup";
+import DistrictPicker from "@/components/DistrictPicker";
+import { dayRisks, type Risk } from "@/lib/forecast-risks";
 import { COUNTRIES, type CountryCode } from "@/lib/countries";
 import { FORECAST_DAYS, fetchDistrictForecast, withAladin } from "@/lib/district-forecast.data";
 import type { DistrictForecast, ModelDay, PrecipType } from "@/lib/district-forecast.types";
@@ -156,7 +158,31 @@ export type DistrictForecastViewProps = {
   okres: string | null;
   onOkresChange: (name: string) => void;
   shareUrl: string;
+  /** domáci okres z profilu – tlačidlo „Môj okres“ */
+  homeOkres?: string | null;
 };
+
+/** Štítky rizikového počasia na karte dňa. */
+function RiskBadges({ risks, className = "" }: { risks: Risk[]; className?: string }) {
+  if (!risks.length) return null;
+  return (
+    <ul className={`flex flex-wrap gap-1.5 ${className}`} aria-label="Na čo si dať pozor">
+      {risks.map((r) => (
+        <li
+          key={r.id}
+          className={`inline-flex items-center gap-1 rounded-full border px-2 py-0.5 text-[11px] font-semibold ${
+            r.level === "danger"
+              ? "border-destructive/50 bg-destructive/15 text-destructive"
+              : "border-amber-500/50 bg-amber-500/10 text-amber-400"
+          }`}
+        >
+          <AlertTriangle className="h-3 w-3 shrink-0" aria-hidden />
+          {r.label}
+        </li>
+      ))}
+    </ul>
+  );
+}
 
 /** Spoločné zobrazenie trojdňovej predpovede podľa okresov (SK aj ČR). */
 export default function DistrictForecastView({
@@ -164,8 +190,8 @@ export default function DistrictForecastView({
   okres,
   onOkresChange,
   shareUrl,
+  homeOkres,
 }: DistrictForecastViewProps) {
-  const districts = districtList(country);
   const countryName = COUNTRIES[country].name;
 
   const { data, isLoading, isError, isFetching, refetch } = useQuery<DistrictForecast>({
@@ -189,18 +215,36 @@ export default function DistrictForecastView({
     if (!data) return [];
     return data.dates.map((date, i) => {
       const days = data.models.map((m) => m.days[i]).filter(Boolean) as ModelDay[];
+      const tempMax = agg(days, "tempMax");
+      const tempMin = agg(days, "tempMin");
+      const precipSum = agg(days, "precipSum");
+      const snowSum = agg(days, "snowSum");
+      const type = consensusType(days);
+      const storm = agg(days, "stormChance");
+      const gust = agg(days, "gustMax");
       return {
         date,
-        tempMax: agg(days, "tempMax"),
-        tempMin: agg(days, "tempMin"),
+        tempMax,
+        tempMin,
         precipProb: agg(days, "precipProb"),
-        precipSum: agg(days, "precipSum"),
-        snowSum: agg(days, "snowSum"),
-        type: consensusType(days),
+        precipSum,
+        snowSum,
+        type,
         code: consensusCode(days.map((d) => d.weatherCode)),
-        storm: agg(days, "stormChance"),
+        storm,
         wind: agg(days, "windMax"),
-        gust: agg(days, "gustMax"),
+        gust,
+        // štítky z mediánu modelov – jeden odľahlý model ich nespustí
+        risks: dayRisks({
+          date,
+          tempMin: tempMin?.med ?? null,
+          tempMax: tempMax?.med ?? null,
+          gust: gust?.med ?? null,
+          precip: precipSum?.med ?? null,
+          snow: snowSum?.med ?? null,
+          storm: storm?.med ?? null,
+          type,
+        }),
         agree: agreement(days.filter((d) => d.tempMax != null)),
       };
     });
@@ -280,7 +324,7 @@ export default function DistrictForecastView({
 
   return (
     // Na mobile iné poradie: okres → dni → mapa → hodinová → modely (CSS order, PC ostáva ako bolo).
-    <div className="mx-auto flex w-full max-w-6xl flex-col gap-5 px-4 py-6 sm:gap-8 sm:px-6 sm:py-10">
+    <div className="mx-auto flex w-full min-w-0 max-w-6xl flex-col gap-5 px-4 py-6 sm:gap-8 sm:px-6 sm:py-10">
       {country === "SK" ? <ForecastTabs active="models" className="order-first" /> : null}
       <header className="order-1 flex flex-wrap items-start justify-between gap-3 sm:gap-4">
         <div className="flex items-start gap-3 sm:gap-4">
@@ -336,28 +380,13 @@ export default function DistrictForecastView({
         </div>
       ) : null}
 
-      <div className="order-3 max-w-md sm:order-4">
-        <label
-          htmlFor="okres-select"
-          className="mb-1.5 block text-xs font-semibold uppercase tracking-wider text-muted-foreground"
-        >
-          Okres
-        </label>
-        <select
-          id="okres-select"
-          value={okres ?? ""}
-          onChange={(e) => onOkresChange(e.target.value)}
-          className="w-full rounded-lg border border-border bg-card px-3 py-2 text-sm outline-none focus:border-primary"
-        >
-          <option value="" disabled>
-            Vyber okres…
-          </option>
-          {districts.map((d) => (
-            <option key={d.name} value={d.name}>
-              {d.name}
-            </option>
-          ))}
-        </select>
+      <div className="order-3 sm:order-4">
+        <DistrictPicker
+          country={country}
+          okres={okres}
+          onChange={onOkresChange}
+          homeOkres={homeOkres ?? null}
+        />
       </div>
 
       {!okres ? (
@@ -410,7 +439,7 @@ export default function DistrictForecastView({
                     key={s.date}
                     className="group rounded-xl border border-border bg-card/60"
                   >
-                    <summary className="flex cursor-pointer list-none items-center gap-3 px-3 py-2.5 [&::-webkit-details-marker]:hidden">
+                    <summary className="flex cursor-pointer list-none flex-wrap items-center gap-x-3 gap-y-1.5 px-3 py-2.5 [&::-webkit-details-marker]:hidden">
                       <span className="w-16 shrink-0 text-xs font-semibold uppercase tracking-wide text-muted-foreground">
                         {shortDay(s.date, i)}
                       </span>
@@ -430,6 +459,7 @@ export default function DistrictForecastView({
                         {rainShort ? <span className="block">{rainShort}</span> : null}
                       </span>
                       <ChevronDown className="h-4 w-4 shrink-0 text-muted-foreground transition-transform group-open:rotate-180" />
+                      <RiskBadges risks={s.risks} className="w-full" />
                     </summary>
                     <div className="border-t border-border/60 px-3 pb-3 pt-2">{dayBody(s)}</div>
                   </details>
@@ -455,13 +485,14 @@ export default function DistrictForecastView({
                       ) : null}
                     </p>
                   ) : null}
+                  <RiskBadges risks={s.risks} className="mt-2" />
                   {dayBody(s)}
                 </div>
               ))}
             </div>
           </section>
 
-          <section className="order-7">
+          <section className="order-7 min-w-0">
             <ClientOnly
               fallback={
                 <div className="h-64 animate-pulse rounded-xl border border-border bg-card/40" />

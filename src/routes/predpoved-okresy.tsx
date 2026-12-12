@@ -59,6 +59,11 @@ function DistrictForecastPage() {
   });
 
   const okres = search.okres ?? null;
+  const p = profile as { home_okres?: string | null; home_country?: string } | undefined;
+  const homeOkres =
+    p?.home_okres && (p.home_country ?? "SK") === "SK" && findDistrict("SK", p.home_okres)
+      ? p.home_okres
+      : null;
 
   // poradie: okres v odkaze → okres z profilu → posledný zvolený v tomto prehliadači
   useEffect(() => {
@@ -83,6 +88,7 @@ function DistrictForecastPage() {
       country="SK"
       okres={okres}
       onOkresChange={choose}
+      homeOkres={homeOkres}
       shareUrl={`https://swsko.sk${location.pathname}`}
     />
   );

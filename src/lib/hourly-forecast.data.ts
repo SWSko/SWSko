@@ -13,6 +13,7 @@ const HOURLY_VARS = [
   "relative_humidity_2m",
   "cloud_cover",
   "weather_code",
+  "is_day",
 ].join(",");
 
 const CURRENT_VARS = [
@@ -39,7 +40,7 @@ export async function fetchHourlyForecast(center: DistrictCenter): Promise<Hourl
   const url =
     `https://api.open-meteo.com/v1/forecast?latitude=${center.lat}&longitude=${center.lon}` +
     `&hourly=${HOURLY_VARS}&current=${CURRENT_VARS}&daily=uv_index_max` +
-    `&timezone=Europe%2FBratislava&forecast_days=2`;
+    `&timezone=Europe%2FBratislava&forecast_days=3`;
 
   const response = await fetch(url, { signal: AbortSignal.timeout(15_000) });
   if (!response.ok)
@@ -66,6 +67,7 @@ export async function fetchHourlyForecast(center: DistrictCenter): Promise<Hourl
   const humidity = col("relative_humidity_2m");
   const cloud = col("cloud_cover");
   const code = col("weather_code");
+  const isDay = col("is_day");
 
   // ponecháme len hodiny od aktuálnej hodiny ďalej, maximálne 24
   const nowMs = Date.now() - 60 * 60_000;
@@ -81,8 +83,11 @@ export async function fetchHourlyForecast(center: DistrictCenter): Promise<Hourl
     humidity: num(humidity[i]),
     cloud: num(cloud[i]),
     code: num(code[i]),
+    isDay: isDay[i] !== 0,
   }));
-  const hours = all.filter((h) => new Date(h.time).getTime() >= nowMs).slice(0, 24);
+  const fromNow = all.filter((h) => new Date(h.time).getTime() >= nowMs);
+  const upcoming = fromNow.length ? fromNow : all;
+  const hours = upcoming.slice(0, 24);
 
   const current = json.current ?? {};
   // pri zvolenom modeli Open-Meteo pridáva do názvu stĺpca príponu modelu
@@ -108,7 +113,8 @@ export async function fetchHourlyForecast(center: DistrictCenter): Promise<Hourl
       cloud: num(current["cloud_cover"]),
       code: num(current["weather_code"]),
     },
-    hours: hours.length ? hours : all.slice(0, 24),
+    hours,
+    upcoming,
     updatedAt: new Date().toISOString(),
   };
 }

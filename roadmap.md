@@ -169,3 +169,9 @@
 - [x] Sprístupniť sťahovanie obrázka pri oboch zdrojoch; merania SHMÚ previesť na body a doplniť ich okres zo skutočných hraníc
 - [x] Rozlíšiť texty grafiky (33 meraní, TOP 5 staníc, Dáta: SHMÚ) a názov súboru sws-sneh-shmu
 - [x] Overené: 19 testov, živé sťahovanie Facebook aj Story pri SHMÚ (33 meraní) aj pri hláseniach ľudí, build OK
+
+## Predpovede z modelov – výber okresu, hodiny, riziká (12. 12.)
+- [x] Hľadanie okresu s našepkávačom, tlačidlá „Podľa polohy“ a „Môj okres“
+- [x] Hodinová predpoveď: výber dňa (24 h / zajtra / pozajtra), pás po hodinách s ikonami, úhrn v mm v grafe
+- [x] Štítky rizikového počasia na karte dňa (mráz, vietor, výdatné zrážky, nový sneh, poľadovica, búrky, horúčava)
+- Overené: testy pravidiel a hľadania, v prehliadači hľadanie, poloha, prepínanie dní, telefón bez pretekania. Štítky sa na živých dátach neukázali (pokojné počasie) – overené len testom.

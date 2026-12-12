@@ -12,6 +12,8 @@ export type HourPoint = {
   humidity: number | null;
   cloud: number | null;
   code: number | null;
+  /** false = noc (ikona mesiaca namiesto slnka) */
+  isDay?: boolean;
 };
 
 /** Aktuálne podmienky v mieste — nad rámec toho, čo hlásia stanice. */
@@ -34,5 +36,7 @@ export type HourlyForecast = {
   okres: string;
   current: CurrentConditions;
   hours: HourPoint[];
+  /** všetky hodiny od aktuálnej až po koniec tretieho dňa – pre výber dňa */
+  upcoming: HourPoint[];
   updatedAt: string;
 };
