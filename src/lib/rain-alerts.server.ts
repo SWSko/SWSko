@@ -10,6 +10,7 @@ import type { Database } from "@/integrations/supabase/types";
 import { findDistrict } from "./district-lookup";
 import { SHMU_STATION_MAP } from "./shmu-stations";
 import { canonicalOkres } from "./place-okres";
+import { RAIN_ALERTS_AVAILABLE } from "./rain-alerts-config";
 
 type AdminClient = SupabaseClient<Database>;
 
@@ -373,6 +374,8 @@ export async function runRainAlerts(
   supabaseAdmin: AdminClient,
   origin: string,
 ): Promise<Record<string, unknown>> {
+  // Keep existing preferences, but do not read sources or enqueue any push.
+  if (!RAIN_ALERTS_AVAILABLE) return { disabled: true, sent: 0 };
   const okresy = await watchedOkresy(supabaseAdmin);
   if (!okresy.length) return { okresy: 0 };
   const watched = new Set(okresy);

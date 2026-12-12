@@ -69,6 +69,7 @@ export const sk = {
   "profile.notifWindLabel": "Silný vietor",
   "profile.notifWindHint": "Keď SHMÚ zaznamená náraz vetra nad 72 km/h v tvojom okrese alebo susedných okresoch.",
   "profile.notifRainNowcastLabel": "Blížiace sa zrážky",
+  "profile.notifTemporarilyUnavailable": "Dočasne nedostupné",
   "profile.notifRainNowcastHint": "Podľa radaru a zrážkomerných staníc SHMÚ – keď majú v tvojom okrese alebo okrese obľúbeného miesta začať zrážky do ~45 minút, alebo práve začali.",
   "profile.notifFrostLabel": "Hrozba mrazu",
   "profile.notifFrostHint": "Keď v tvojom okrese klesá teplota pri zemi (5 cm) a hrozí mráz. Len pre tvoj okres a obľúbené miesta, najviac raz za 12 h.",

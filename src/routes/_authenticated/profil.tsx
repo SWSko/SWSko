@@ -30,6 +30,7 @@ import { useIsStaff } from "@/hooks/useIsStaff";
 import { type TranslationKey } from "@/i18n";
 import { PL_DISTRICT_CENTERS } from "@/lib/pl-districts";
 import { HU_DISTRICT_CENTERS } from "@/lib/hu-districts";
+import { RAIN_ALERTS_AVAILABLE } from "@/lib/rain-alerts-config";
 
 type Country = CountryCode;
 
@@ -464,11 +465,16 @@ function ProfilePage() {
               <div key={f.key} className="flex items-center justify-between gap-4">
                 <div>
                   <Label htmlFor={f.key}>{t(f.labelKey)}</Label>
-                  <p className="text-xs text-muted-foreground">{t(f.hintKey)}</p>
+                  <p className="text-xs text-muted-foreground">
+                    {f.key === "notif_rain_nowcast" && !RAIN_ALERTS_AVAILABLE
+                      ? t("profile.notifTemporarilyUnavailable")
+                      : t(f.hintKey)}
+                  </p>
                 </div>
                 <Switch
                   id={f.key}
                   checked={notif[f.key]}
+                  disabled={f.key === "notif_rain_nowcast" && !RAIN_ALERTS_AVAILABLE}
                   onCheckedChange={(v) => setNotif((n) => ({ ...n, [f.key]: v }))}
                 />
               </div>

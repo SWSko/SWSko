@@ -48,3 +48,4 @@
 - Attach a push subscription to an account only on sign-in sync or an explicit user action; the profile test and device list never link silently, so a device missing from the account stays visible.
 - Use the shared public SEO origin for robots and sitemap URLs, never the request host, so preview requests cannot produce preview-domain crawler references.
 - Read SHMU minute observations through shmu-files.server and merge several newest files per station, anchoring "current" windows on the newest measurement; single files are irregular and may hold only a few stations, and publication lags real time. Daily extremes read every file of the day for the same reason; days closed before the change keep their stored values.
+- Share rain-alert availability between its server entry point and profile controls; suspend before source reads or push enqueueing and preserve saved preferences so temporary unavailability does not alter accounts.

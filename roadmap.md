@@ -1,5 +1,9 @@
 # Úlohy
 
+## Pozastavenie slovenských dažďových upozornení
+- [ ] Vypnúť radarové aj staničné upozornenia na začiatok zrážok, zachovať ostatné spracovanie.
+- [ ] Ponechať voľbu v profile, označiť „Dočasne nedostupné“ a overiť testom aj v prihlásenom profile.
+
 ## Approved SEO fixes
 - [x] Use the public domain in the robots sitemap directive and all sitemap entries; preserve crawler restrictions and page-specific lastmod timestamps.
 - [x] Verify both served files: 181 public-domain URLs, valid XML, 39 page-specific lastmod entries; regression test passed, build OK. SEO corrections completed, awaiting scanner confirmation.
