@@ -43,8 +43,42 @@ function loadImage(src: string): Promise<HTMLImageElement | null> {
   });
 }
 
+/** Jemné hranice štátov (public/data/europe-borders.geojson): tmavý lem + tenká svetlá čiara. */
+async function drawBorders(
+  ctx: CanvasRenderingContext2D,
+  px: (lon: number, lat: number) => [number, number],
+): Promise<void> {
+  const geo = (await fetch("/data/europe-borders.geojson")
+    .then((r) => (r.ok ? r.json() : null))
+    .catch(() => null)) as {
+    features: Array<{ geometry: { type: string; coordinates: number[][][] } }>;
+  } | null;
+  if (!geo) return;
+  ctx.beginPath();
+  for (const f of geo.features) {
+    const lines =
+      f.geometry.type === "LineString"
+        ? [f.geometry.coordinates as unknown as number[][]]
+        : f.geometry.coordinates;
+    for (const line of lines) {
+      line.forEach(([lon, lat], i) => {
+        const [x, y] = px(lon!, lat!);
+        if (i) ctx.lineTo(x, y);
+        else ctx.moveTo(x, y);
+      });
+    }
+  }
+  ctx.lineJoin = "round";
+  ctx.strokeStyle = "rgba(10,14,24,0.45)";
+  ctx.lineWidth = 2.4;
+  ctx.stroke();
+  ctx.strokeStyle = "rgba(255,255,255,0.8)";
+  ctx.lineWidth = 1;
+  ctx.stroke();
+}
+
 /**
- * Obrázok mapy na stiahnutie: podklad (Esri), vrstva ALADIN, hranice a názvy,
+ * Obrázok mapy na stiahnutie: podklad (Esri), vrstva ALADIN, hranice štátov a názvy,
  * pod mapou stupnica a popis (čas platnosti, beh, zdroj).
  */
 export async function exportAladinPng(opts: {
@@ -93,6 +127,12 @@ export async function exportAladinPng(opts: {
   ctx.drawImage(frame, 0, 0, W, H);
   ctx.globalAlpha = 1;
   await draw(REF);
+  ctx.save();
+  ctx.beginPath();
+  ctx.rect(0, 0, W, H);
+  ctx.clip();
+  await drawBorders(ctx, (lon, lat) => [X(lon) - x0, Y(lat) - y0]);
+  ctx.restore();
 
   // stupnica
   const spec = opts.spec;
