@@ -302,6 +302,7 @@ export function drawHeader(
   ctx: CanvasRenderingContext2D,
   logo: HTMLImageElement | null,
   subtitle: string,
+  timestamp: Date = new Date(),
 ) {
   const logoSize = 56;
   const logoX = 48;
@@ -324,7 +325,7 @@ export function drawHeader(
   ctx.font = "500 15px system-ui, -apple-system, Segoe UI, sans-serif";
   ctx.fillText(subtitle, logoX + logoSize + 16, logoY + 48);
 
-  const now = new Date();
+  const now = timestamp;
   const dateStr = now.toLocaleDateString("sk-SK", {
     day: "numeric",
     month: "long",

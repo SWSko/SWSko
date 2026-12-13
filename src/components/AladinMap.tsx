@@ -21,7 +21,7 @@ import {
   type AladinManifest,
   type MapModelInfo,
 } from "@/lib/aladin";
-import { barTicks, renderAladinPng, legendColor } from "@/lib/aladin-export";
+import { barTicks, renderAladinPng, legendColor, type ModelImageMetadata } from "@/lib/aladin-export";
 import AladinImagePreview from "@/components/AladinImagePreview";
 
 const fmtValid = (d: Date) =>
@@ -126,7 +126,7 @@ export default function AladinMap({
   const [fh, setFh] = useState(1);
   const [playing, setPlaying] = useState(false);
   const [exporting, setExporting] = useState(false);
-  const [preview, setPreview] = useState<{ dataUrl: string; blob: Blob; filename: string; caption: string } | null>(null);
+  const [preview, setPreview] = useState<{ dataUrl: string; blob: Blob; filename: string; caption: string; metadata: ModelImageMetadata } | null>(null);
   const [area, setArea] = useMapArea();
   const [europe, setEurope] = useState(false);
 
@@ -319,6 +319,14 @@ export default function AladinMap({
                     const valid = fmtValid(validTime(manifest, active, layer));
                     const caption = `${model.name} · ${valid} (+${active} h) · beh ${runLabel} · dáta © ${model.credit} · swsko.sk`;
                     const filename = `${model.id}-${layer}-${exportArea}-${(spec.run ?? manifest.run).slice(0, 13).replace(/[-:T]/g, "")}-${String(active).padStart(3, "0")}.png`;
+                    const metadata: ModelImageMetadata = {
+                      title: `${spec.label}${spec.unit ? ` (${spec.unit})` : ""}`,
+                      model: model.name,
+                      validAt: validTime(manifest, active, layer).toISOString(),
+                      run: runLabel,
+                      credit: model.credit,
+                      area: exportArea === "sk" ? "Slovensko" : exportArea === "region" ? "Slovensko a okolie" : "Európa",
+                    };
                     setPlaying(false);
                     setExporting(true);
                     renderAladinPng({
@@ -328,7 +336,7 @@ export default function AladinMap({
                       spec,
                       caption,
                     })
-                      .then((result) => setPreview({ ...result, filename, caption }))
+                      .then((result) => setPreview({ ...result, filename, caption, metadata }))
                       .catch((e: unknown) =>
                         alert(e instanceof Error ? e.message : "Export zlyhal."),
                       )

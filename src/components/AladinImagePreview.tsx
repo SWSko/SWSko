@@ -3,10 +3,10 @@ import { Download, Loader2, RectangleHorizontal, Smartphone, Square } from "luci
 import { toast } from "sonner";
 import { Button } from "@/components/ui/button";
 import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle } from "@/components/ui/dialog";
-import { formatModelImage, type ModelImageFormat } from "@/lib/aladin-export";
+import { formatModelImage, type ModelImageFormat, type ModelImageMetadata } from "@/lib/aladin-export";
 import { downloadBlob, withFormatSuffix } from "@/lib/social-image";
 
-type Preview = { dataUrl: string; blob: Blob; filename: string; caption: string };
+type Preview = { dataUrl: string; blob: Blob; filename: string; caption: string; metadata: ModelImageMetadata };
 const FORMATS = [
   { id: "original", label: "Pôvodný výrez", Icon: RectangleHorizontal },
   { id: "fb", label: "Facebook 1200 × 1200", Icon: Square },
@@ -15,18 +15,13 @@ const FORMATS = [
 
 export default function AladinImagePreview({ preview, onClose }: { preview: Preview; onClose: () => void }) {
   const [format, setFormat] = useState<ModelImageFormat>("original");
-  const [image, setImage] = useState<{ dataUrl: string; blob: Blob } | null>(preview);
-  const [busy, setBusy] = useState(false);
+  const [image, setImage] = useState<{ dataUrl: string; blob: Blob } | null>(null);
+  const [busy, setBusy] = useState(true);
   useEffect(() => {
     let cancelled = false;
-    if (format === "original") {
-      setImage(preview);
-      setBusy(false);
-      return;
-    }
     setImage(null);
     setBusy(true);
-    formatModelImage(preview.dataUrl, format)
+    formatModelImage(preview.dataUrl, format, preview.metadata)
       .then((result) => { if (!cancelled) setImage(result); })
       .catch((e: unknown) => { if (!cancelled) toast.error(e instanceof Error ? e.message : "Export zlyhal."); })
       .finally(() => { if (!cancelled) setBusy(false); });

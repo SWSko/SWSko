@@ -13,21 +13,24 @@ const t850: AladinLayer = {
 };
 
 describe("aladin-export", () => {
-  it("keeps the original selected map dimensions", () => {
-    expect(modelFormatGeometry(1045, 610, "original")).toEqual({ W: 1045, H: 610, x: 0, y: 0, width: 1045, height: 610 });
+  it("keeps the original selected map ratio inside the branded output", () => {
+    const g = modelFormatGeometry(1045, 610, "original");
+    expect(g.W).toBe(1200);
+    expect(g.width / g.height).toBeCloseTo(1045 / 610);
+    expect(g.y).toBeGreaterThanOrEqual(196);
   });
   it("fits the full map and legend into Facebook 1200 × 1200 without stretching", () => {
     const g = modelFormatGeometry(1045, 610, "fb");
     expect([g.W, g.H]).toEqual([1200, 1200]);
     expect(g.width / g.height).toBeCloseTo(1045 / 610);
-    expect(g.width).toBe(1200);
+    expect(g.width).toBe(1104);
     expect(g.y).toBeGreaterThan(0);
   });
   it("fits the full regional map into Story 1080 × 1920 without cropping", () => {
     const g = modelFormatGeometry(1811, 1313, "story");
     expect([g.W, g.H]).toEqual([1080, 1920]);
     expect(g.width / g.height).toBeCloseTo(1811 / 1313);
-    expect(g.width).toBe(1080);
+    expect(g.width).toBeCloseTo(993.6);
     expect(g.y + g.height).toBeLessThan(1920);
   });
   const europe: [[number, number], [number, number]] = [[30, -15], [65, 40]];
@@ -70,7 +73,7 @@ describe("aladin-export", () => {
       "24",
       "30",
     ]);
-    expect(barTicks(t850).at(-1)!.pos).toBe(1);
+    expect(barTicks(t850).at(-1)?.pos).toBe(1);
   });
 
   it("pásy po 1 °C s krokom popisov 5 °C", () => {
@@ -98,7 +101,7 @@ describe("aladin-export", () => {
       "35",
       "40",
     ]);
-    expect(ticks[6]!.pos).toBeCloseTo(30 / 70);
+    expect(ticks[6]?.pos).toBeCloseTo(30 / 70);
   });
 
   it("farba s priehľadnosťou", () => {

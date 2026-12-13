@@ -1,4 +1,6 @@
 import type { AladinLayer } from "@/lib/aladin";
+import logoAsset from "@/assets/logo.png.asset.json";
+import { drawCloudScape, drawHeader, drawFooter, PALETTE } from "@/lib/report-image";
 
 /** Farba položky stupnice (8-miestny hex = s priehľadnosťou). */
 export function legendColor(c: string): string {
@@ -209,17 +211,21 @@ export async function renderAladinPng(opts: {
 }
 
 export type ModelImageFormat = "original" | "fb" | "story";
+export type ModelImageMetadata = { title: string; model: string; validAt: string; run: string; credit: string; area: string };
 
 /** Fit the entire selected map and legend; social formats must never crop or stretch them. */
 export function modelFormatGeometry(width: number, height: number, format: ModelImageFormat) {
-  const W = format === "original" ? width : format === "fb" ? 1200 : 1080;
-  const H = format === "original" ? height : format === "fb" ? 1200 : 1920;
-  const scale = Math.min(W / width, H / height);
-  return { W, H, x: (W - width * scale) / 2, y: (H - height * scale) / 2, width: width * scale, height: height * scale };
+  const W = format === "original" ? Math.max(1200, width) : format === "fb" ? 1200 : 1080;
+  const unit = W / 1200;
+  const H = format === "original" ? Math.round(height * (W - 96 * unit) / width + 336 * unit) : format === "fb" ? 1200 : 1920;
+  const top = 196 * unit;
+  const bottom = H - 140 * unit;
+  const scale = Math.min((W - 96 * unit) / width, (bottom - top) / height);
+  return { W, H, x: (W - width * scale) / 2, y: top + (bottom - top - height * scale) / 2, width: width * scale, height: height * scale };
 }
 
-export async function formatModelImage(source: string, format: ModelImageFormat) {
-  const image = await loadImage(source);
+export async function formatModelImage(source: string, format: ModelImageFormat, metadata: ModelImageMetadata) {
+  const [image, logo] = await Promise.all([loadImage(source), loadImage(logoAsset.url)]);
   if (!image) throw new Error("Náhľad sa nepodarilo načítať.");
   const g = modelFormatGeometry(image.width, image.height, format);
   const canvas = document.createElement("canvas");
@@ -227,11 +233,29 @@ export async function formatModelImage(source: string, format: ModelImageFormat)
   canvas.height = g.H;
   const ctx = canvas.getContext("2d");
   if (!ctx) throw new Error("Obrázok sa nepodarilo vytvoriť.");
-  // Reuse the rendered map background, including in the social-format margins.
-  ctx.drawImage(image, 0, image.height - 1, 1, 1, 0, 0, 1, 1);
-  const pixel = ctx.getImageData(0, 0, 1, 1).data;
-  ctx.fillStyle = `rgb(${pixel[0]}, ${pixel[1]}, ${pixel[2]})`;
-  ctx.fillRect(0, 0, g.W, g.H);
+  await drawCloudScape(ctx, g.W, g.H);
+  const unit = g.W / 1200;
+  ctx.save();
+  ctx.scale(unit, unit);
+  drawHeader(ctx, logo, `${metadata.model} · ${metadata.area}`, new Date(metadata.validAt));
+  ctx.fillStyle = PALETTE.accent;
+  ctx.fillRect(48, 114, 6, 44);
+  ctx.fillStyle = PALETTE.text;
+  let titleSize = 42;
+  ctx.font = `900 ${titleSize}px system-ui, sans-serif`;
+  while (ctx.measureText(metadata.title).width > 1080 && titleSize > 20) {
+    titleSize -= 1;
+    ctx.font = `900 ${titleSize}px system-ui, sans-serif`;
+  }
+  ctx.fillText(metadata.title, 70, 148);
+  ctx.fillStyle = PALETTE.muted;
+  ctx.font = "600 19px system-ui, sans-serif";
+  ctx.fillText(`Platnosť predpovede · beh ${metadata.run}`, 70, 178);
+  ctx.save();
+  ctx.translate(0, g.H / unit - 1200);
+  drawFooter(ctx, `Dáta © ${metadata.credit}`);
+  ctx.restore();
+  ctx.restore();
   ctx.drawImage(image, g.x, g.y, g.width, g.height);
   const blob = await new Promise<Blob>((resolve, reject) =>
     canvas.toBlob((b) => b ? resolve(b) : reject(new Error("Export zlyhal.")), "image/png"),

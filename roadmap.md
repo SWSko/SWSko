@@ -1,5 +1,9 @@
 # Úlohy
 
+## Dizajn obrázkov administrátorských modelov
+- [x] Použiť spoločné oblačné pozadie, logo, hlavičku a pätičku mapových obrázkov pre ICON aj ALADIN vo všetkých formátoch; zachovať výrez, legendu a zvolený čas.
+- [x] V prihlásenej administrácii overené oba modely a všetky tri PNG formáty, oblačné pozadie, logo, hlavička s platnosťou predpovede a pätička; mobil 390 px bez pretečenia, 9 testov prešlo, build OK.
+
 ## Náhľad administrátorských modelov pred stiahnutím
 - [x] Najprv pripraviť náhľad vybranej oblasti a času, umožniť pôvodný výrez, Facebook a Story; sťahovať až potvrdením.
 - [x] Overené v prihlásenej administrácii: oba modely, žiadne stiahnutie pri otvorení náhľadu, šesť PNG stiahnutí v správnych rozmeroch, telefón 390 px bez pretečenia; 9 testov, bez chýb prehliadača, build OK.

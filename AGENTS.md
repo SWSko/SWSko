@@ -56,3 +56,4 @@
 - Jobs tied to a Bratislava civil hour are scheduled at both UTC candidates and gate on the local hour inside the job, because pg_cron runs in UTC and would drift by an hour with daylight saving.
 - Model PNG exports receive selected view bounds separately from model image bounds; project and clip the original image into that view so Slovakia and regional downloads never stretch a full-Europe field.
 - Admin model exports render a frozen preview before downloading; format changes reuse that snapshot and contain the complete map and legend, so selection and valid time cannot drift or be cropped.
+- Compose model export formats with shared report-image background, header and footer, passing frozen validity metadata to the header so forecast time never becomes the current clock time.
