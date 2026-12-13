@@ -91,9 +91,12 @@ export function mergeAladin(
   return { hours, run: aladin!.run };
 }
 
+/** Vlastné modely okresov (hlavný prvý); `name` pre popis zdroja textu. */
+export type OwnSource = { name: string; data: AladinDistricts };
+
 export async function fetchTextForecast(
   center: DistrictCenter,
-  aladin: AladinDistricts | null = null,
+  own: OwnSource[] = [],
 ): Promise<TextForecast> {
   const url =
     `https://api.open-meteo.com/v1/forecast?latitude=${center.lat}&longitude=${center.lon}` +
@@ -127,11 +130,19 @@ export async function fetchTextForecast(
     ),
   );
 
-  const { hours, run } = mergeAladin(cons, aladin, center.name);
+  // od vedľajšieho po hlavný: hlavný model (ICON-EU) prepíše hodiny vedľajšieho (ALADIN)
+  let hours = cons;
+  let main: { name: string; run: string } | null = null;
+  for (const src of [...own].reverse()) {
+    const merged = mergeAladin(hours, src.data, center.name);
+    hours = merged.hours;
+    if (merged.run) main = { name: src.name, run: merged.run };
+  }
   return {
     okres: center.name,
     models: used.map((m) => m.label),
-    aladinRun: run,
+    aladinRun: main?.run ?? null,
+    mainModel: main?.name ?? null,
     days: buildDays(hours, bratislavaNow()),
     updatedAt: new Date().toISOString(),
   };

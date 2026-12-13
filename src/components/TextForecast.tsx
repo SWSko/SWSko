@@ -1,7 +1,7 @@
 import { useQuery } from "@tanstack/react-query";
 import { Bot } from "lucide-react";
 import { fetchTextForecast } from "@/lib/text-forecast.data";
-import { fetchAladinDistricts } from "@/lib/district-forecast.data";
+import { fetchOwnDistricts } from "@/lib/district-forecast.data";
 import { forecastPoint } from "@/lib/district-lookup";
 import type { CountryCode } from "@/lib/countries";
 
@@ -19,7 +19,11 @@ export default function TextForecast({
     queryFn: async () => {
       const center = forecastPoint(country, okres);
       if (!center) throw new Error("Okres sa nenašiel.");
-      return fetchTextForecast(center, country === "SK" ? await fetchAladinDistricts() : null);
+      const own = country === "SK" ? await fetchOwnDistricts() : [];
+      return fetchTextForecast(
+        center,
+        own.map((x) => ({ name: x.model.short, data: x.data })),
+      );
     },
     retry: 1,
     enabled: !!okres,
@@ -62,9 +66,9 @@ export default function TextForecast({
         <Bot className="mt-px h-3.5 w-3.5 shrink-0" />
         {run ? (
           <span>
-            Automatický text primárne z modelu ALADIN 2,3 km (ČHMÚ), beh {run}, porovnaný s{" "}
-            {data.models.join(", ")}. Hodiny mimo behu ALADIN zo zhody týchto modelov. Bez úpravy
-            meteorológom.
+            Automatický text primárne z modelu {data.mainModel ?? "ALADIN 2,3 km (ČHMÚ)"}, beh {run}
+            , porovnaný s {data.models.join(", ")}. Hodiny mimo behu zo zhody týchto modelov. Bez
+            úpravy meteorológom.
           </span>
         ) : (
           <span>

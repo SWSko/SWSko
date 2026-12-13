@@ -48,8 +48,10 @@ export type TextDay = { date: string; label: string; text: string[] };
 export type TextForecast = {
   okres: string;
   models: string[];
-  /** beh ALADIN (ISO UTC), ak bol text primárne z neho */
+  /** beh hlavného vlastného modelu (ISO UTC), ak bol text primárne z neho */
   aladinRun?: string | null;
+  /** ktorý vlastný model (ICON-EU, inak ALADIN) bol hlavným zdrojom textu */
+  mainModel?: string | null;
   days: TextDay[];
   updatedAt: string;
 };

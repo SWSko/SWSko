@@ -16,7 +16,7 @@ import { forecastPoint } from "@/lib/district-lookup";
 import DistrictPicker from "@/components/DistrictPicker";
 import { dayRisks, type Risk } from "@/lib/forecast-risks";
 import { COUNTRIES, type CountryCode } from "@/lib/countries";
-import { FORECAST_DAYS, fetchDistrictForecast, withAladin } from "@/lib/district-forecast.data";
+import { FORECAST_DAYS, fetchDistrictForecast, withOwnModels } from "@/lib/district-forecast.data";
 import type { DistrictForecast, ModelDay, PrecipType } from "@/lib/district-forecast.types";
 import { consensusCode, weatherCodeInfo } from "@/lib/weather-code";
 import ShareButtons from "@/components/ShareButtons";
@@ -202,7 +202,7 @@ export default function DistrictForecastView({
       const center = forecastPoint(country, okres);
       if (!center) throw new Error("Okres sa nenašiel.");
       const f = await fetchDistrictForecast(center);
-      return country === "SK" ? withAladin(f) : f;
+      return country === "SK" ? withOwnModels(f) : f;
     },
     enabled: !!okres,
     staleTime: 30 * 60_000,
@@ -338,7 +338,7 @@ export default function DistrictForecastView({
             <p className="mt-2 hidden max-w-2xl text-sm text-muted-foreground sm:block">
               Vyber si okres v krajine {countryName} a porovnaj, čo hovoria jednotlivé predpovedné
               modely – teplota vzduchu, zrážky a sneh, šanca na búrky a vietor. Dáta sa obnovujú
-              trikrát denne{country === "SK" ? ", model ALADIN každých 6 hodín" : ""}.
+              trikrát denne{country === "SK" ? ", modely ICON-EU a ALADIN každých 6 hodín" : ""}.
             </p>
           </div>
         </div>
@@ -654,11 +654,12 @@ export default function DistrictForecastView({
             </div>
             <p className="mt-3 text-xs text-muted-foreground">
               Zdroj dát: Open-Meteo (ICON/DWD, ICON-D2, ECMWF IFS, GFS/NOAA, ARPEGE, UKMO, HARMONIE)
+              {data.models.some((m) => m.id === "icon-eu") ? ", ICON-EU © DWD (CC BY 4.0)" : ""}
               {data.models.some((m) => m.id === "aladin") ? ", ALADIN © ČHMÚ (CC BY 4.0)" : ""}.
               {country === "SK" ? " Predpoveď platí pre okresné mesto." : ""} Krátkodobé modely
-              (ICON-D2, HARMONIE, ALADIN) pokrývajú len prvé 2–3 dni. Sneh je odhad z modelu (cm
-              nového snehu), šanca na búrky je odhad z modelovej energie CAPE a zrážok. Ide o surové
-              výstupy modelov bez úpravy meteorológom. Aktualizované{" "}
+              (ICON-D2, HARMONIE, ALADIN) pokrývajú len prvé 2–3 dni, ICON-EU 5 dní. Sneh je odhad z
+              modelu (cm nového snehu), šanca na búrky je odhad z modelovej energie CAPE a zrážok.
+              Ide o surové výstupy modelov bez úpravy meteorológom. Aktualizované{" "}
               {new Date(data.updatedAt).toLocaleString("sk-SK", {
                 timeZone: "Europe/Bratislava",
                 dateStyle: "short",

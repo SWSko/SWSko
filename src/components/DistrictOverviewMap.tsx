@@ -7,10 +7,10 @@ import type { FeatureCollection } from "geojson";
 import { Button } from "@/components/ui/button";
 import HeatLayer, { HEAT_SCALES, type HeatPoint, type HeatStops } from "@/components/HeatLayer";
 import { SkBorder } from "@/components/LockToBounds";
-import { fetchAladinDistricts } from "@/lib/district-forecast.data";
+import { fetchOwnDistricts, type OwnModelId } from "@/lib/district-forecast.data";
 import SEATS from "@/lib/sk-district-seats.json";
 
-/** Prehľadová heat mapa SR podľa modelu ALADIN (plocha z denných hodnôt okresných miest). */
+/** Prehľadová heat mapa SR podľa ICON-EU, prípadne ALADIN (plocha z denných hodnôt okresných miest). */
 
 type Field = "tmax" | "tmin" | "precip" | "snow" | "gust";
 
@@ -96,11 +96,14 @@ function gradient(stops: HeatStops): string {
 
 export default function DistrictOverviewMap({ selected }: { selected: string | null }) {
   const geo = useGeo();
-  const { data } = useQuery({
-    queryKey: ["aladin-districts"],
-    queryFn: fetchAladinDistricts,
+  const { data: own } = useQuery({
+    queryKey: ["own-districts"],
+    queryFn: fetchOwnDistricts,
     staleTime: 15 * 60_000,
   });
+  const [modelId, setModelId] = useState<OwnModelId>("icon-eu");
+  const source = own?.find((x) => x.model.id === modelId) ?? own?.[0];
+  const data = source?.data;
   const [field, setField] = useState<Field>("tmax");
   const [dayIdx, setDayIdx] = useState(0);
 
@@ -161,8 +164,25 @@ export default function DistrictOverviewMap({ selected }: { selected: string | n
   return (
     <section className="rounded-xl border border-border bg-card/60 p-3 sm:p-4">
       <div className="flex flex-wrap items-center justify-between gap-2">
-        <h2 className="text-base font-semibold">Prehľad Slovenska – model ALADIN</h2>
-        <span className="text-xs text-muted-foreground">beh {runLabel}</span>
+        <h2 className="text-base font-semibold">
+          Prehľad Slovenska – model {source!.model.short.split(" ")[0]}
+        </h2>
+        <div className="flex items-center gap-2">
+          {own!.length > 1
+            ? own!.map((x) => (
+                <Button
+                  key={x.model.id}
+                  size="sm"
+                  variant={x.model.id === source!.model.id ? "default" : "outline"}
+                  aria-pressed={x.model.id === source!.model.id}
+                  onClick={() => setModelId(x.model.id)}
+                >
+                  {x.model.short.split(" ")[0]}
+                </Button>
+              ))
+            : null}
+          <span className="text-xs text-muted-foreground">beh {runLabel}</span>
+        </div>
       </div>
       <div className="mt-3 flex flex-wrap gap-1.5" aria-label="Veličina">
         {(Object.keys(FIELDS) as Field[]).map((f) => (
@@ -248,7 +268,7 @@ export default function DistrictOverviewMap({ selected }: { selected: string | n
         </div>
       </div>
       <p className="mt-2 text-[11px] text-muted-foreground">
-        Plocha je dopočítaná z hodnôt pre okresné mestá modelu ALADIN 2,3 km © ČHMÚ – automatický
+        Plocha je dopočítaná z hodnôt pre okresné mestá modelu {source!.model.short} – automatický
         výstup, neočistené dáta bez zásahu meteorológa. Na horách môže byť skutočnosť výrazne iná.
         Zobrazené sú len celé dni, ktoré beh modelu pokrýva.
       </p>

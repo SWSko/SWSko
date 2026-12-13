@@ -148,26 +148,47 @@ export type AladinDistricts = {
   };
 };
 
-/** Denné hodnoty ALADIN pre okresné mestá SK (scripts/aladin → districts.json). */
-export async function fetchAladinDistricts(): Promise<AladinDistricts | null> {
+/** Denné a hodinové hodnoty nášho modelu pre okresné mestá SK (bucket „aladin“). */
+async function fetchDistricts(path: string): Promise<AladinDistricts | null> {
   try {
-    const res = await fetch(
-      `${aladinBase()}/districts.json?t=${Math.floor(Date.now() / 600_000)}`,
-      {
-        signal: AbortSignal.timeout(8_000),
-      },
-    );
+    const res = await fetch(`${aladinBase()}/${path}?t=${Math.floor(Date.now() / 600_000)}`, {
+      signal: AbortSignal.timeout(8_000),
+    });
     return res.ok ? ((await res.json()) as AladinDistricts) : null;
   } catch {
     return null;
   }
 }
 
-/** Model ALADIN pre daný okres zoradený podľa dátumov ostatných modelov. */
-export function aladinModel(
+/** ALADIN 2,3 km (scripts/aladin → districts.json). */
+export const fetchAladinDistricts = () => fetchDistricts("districts.json");
+/** ICON-EU 6,5 km (scripts/icon → icon-eu/districts.json) – hlavný model predpovedí. */
+export const fetchIconDistricts = () => fetchDistricts("icon-eu/districts.json");
+
+/** Vlastné modely v poradí dôležitosti: ICON-EU hlavný, ALADIN vedľajší. */
+export const OWN_MODELS = [
+  { id: "icon-eu", label: "ICON-EU (DWD, 6,5 km)", short: "ICON-EU 6,5 km (DWD)" },
+  { id: "aladin", label: "ALADIN (ČHMÚ, 2,3 km)", short: "ALADIN 2,3 km (ČHMÚ)" },
+] as const;
+export type OwnModelId = (typeof OWN_MODELS)[number]["id"];
+export type OwnDistricts = { model: (typeof OWN_MODELS)[number]; data: AladinDistricts };
+
+/** Oba vlastné modely naraz; poradie podľa OWN_MODELS, chýbajúce vynechané. */
+export async function fetchOwnDistricts(): Promise<OwnDistricts[]> {
+  const [icon, aladin] = await Promise.all([fetchIconDistricts(), fetchAladinDistricts()]);
+  const all: Array<{ model: OwnDistricts["model"]; data: AladinDistricts | null }> = [
+    { model: OWN_MODELS[0], data: icon },
+    { model: OWN_MODELS[1], data: aladin },
+  ];
+  return all.filter((x): x is OwnDistricts => !!x.data?.districts.length);
+}
+
+/** Vlastný model (ICON-EU / ALADIN) pre daný okres zoradený podľa dátumov ostatných modelov. */
+export function districtModel(
   all: AladinDistricts | null,
   okres: string,
   dates: string[],
+  model: { id: string; label: string } = OWN_MODELS[1],
 ): ModelForecast | null {
   const d = all?.districts.find((x) => x.name === okres);
   if (!d?.days.length) return null;
@@ -203,12 +224,14 @@ export function aladinModel(
       stormChance: stormChance(x.cape, x.precip, null),
     };
   });
-  return { id: "aladin", label: "ALADIN (ČHMÚ, 2,3 km)", days, run: all!.run };
+  return { id: model.id, label: model.label, days, run: all!.run };
 }
 
-/** Pridá ALADIN k modelom Open-Meteo (len Slovensko – body okresných miest). */
-export async function withAladin(forecast: DistrictForecast): Promise<DistrictForecast> {
-  if (forecast.models.some((m) => m.id === "aladin")) return forecast;
-  const model = aladinModel(await fetchAladinDistricts(), forecast.okres, forecast.dates);
-  return model ? { ...forecast, models: [model, ...forecast.models] } : forecast;
+/** Pridá ICON-EU (hlavný) a ALADIN (vedľajší) pred modely Open-Meteo (len Slovensko). */
+export async function withOwnModels(forecast: DistrictForecast): Promise<DistrictForecast> {
+  if (forecast.models.some((m) => m.id === "aladin" || m.id === "icon-eu")) return forecast;
+  const own = (await fetchOwnDistricts())
+    .map((x) => districtModel(x.data, forecast.okres, forecast.dates, x.model))
+    .filter((m): m is ModelForecast => !!m);
+  return own.length ? { ...forecast, models: [...own, ...forecast.models] } : forecast;
 }
