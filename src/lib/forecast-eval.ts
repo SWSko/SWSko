@@ -8,9 +8,13 @@ export type EvalStation = { id: number; name: string; lat: number; lon: number }
 export const EVAL_STATIONS: EvalStation[] = stations;
 
 export const ALADIN_MODEL = "aladin";
+export const ICON_EU_MODEL = "icon_eu";
+/** Modely z vlastného spracovania (scripts/aladin, scripts/icon); ostatné sú z Open-Meteo. */
+export const OWN_MODELS: readonly string[] = [ICON_EU_MODEL, ALADIN_MODEL];
 
-/** Modely z Open-Meteo v bode stanice; ALADIN 2,3 km pochádza z vlastného spracovania. */
+/** Modely z Open-Meteo v bode stanice; ICON-EU a ALADIN pochádzajú z vlastného spracovania. */
 export const EVAL_MODELS = [
+  { id: ICON_EU_MODEL, label: "ICON-EU 6,5 km (DWD)" },
   { id: ALADIN_MODEL, label: "ALADIN 2,3 km (ČHMÚ)" },
   { id: "icon_d2", label: "ICON-D2 2,2 km" },
   { id: "icon_seamless", label: "ICON (DWD)" },

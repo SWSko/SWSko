@@ -751,7 +751,10 @@ def main() -> int:
     assert storage
     with ThreadPoolExecutor(max_workers=8) as ex:
         list(ex.map(lambda kv: storage.put(kv[0], kv[1]), files.items()))
-    storage.put("districts.json", json.dumps(districts, ensure_ascii=False).encode())
+    blob = json.dumps(districts, ensure_ascii=False).encode()
+    storage.put("districts.json", blob)
+    # archív behu pre spätné vyhodnotenie predpovedí (server maže kópie staršie ako 3 dni)
+    storage.put(f"districts/{run}.json", blob)
     storage.put("latest.json", json.dumps(manifest, ensure_ascii=False).encode())
     print("Nahraté.", flush=True)
 

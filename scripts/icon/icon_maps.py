@@ -338,7 +338,10 @@ def main() -> int:
             for layer in vectors:
                 manifest["layers"].get(layer, {}).pop("vectors", None)
     if districts:
-        storage.put(DISTRICTS, json.dumps(districts, ensure_ascii=False).encode())
+        blob = json.dumps(districts, ensure_ascii=False).encode()
+        storage.put(DISTRICTS, blob)
+        # archív behu pre spätné vyhodnotenie predpovedí (server maže kópie staršie ako 3 dni)
+        storage.put(f"{args.model}/districts/{run}.json", blob)
     storage.put(MANIFEST, json.dumps(manifest, ensure_ascii=False).encode())
     print("Nahraté.", flush=True)
 

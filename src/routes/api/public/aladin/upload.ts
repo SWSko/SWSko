@@ -37,6 +37,8 @@ const DISTRICTS = new Set([
   "districts.json",
   ...["icon-eu", "icon", "aicon"].map((p) => `${p}/districts.json`),
 ]);
+/** Archív okresných dát po behoch (spätné vyhodnotenie predpovedí; server ich drží 3 dni). */
+const DISTRICTS_ARCHIVE = /^((icon-eu|icon|aicon)\/)?districts\/\d{10}\.json$/;
 
 const authorized = uploadAuthorized;
 
@@ -57,7 +59,8 @@ export const Route = createFileRoute("/api/public/aladin/upload")({
         if (!authorized(request)) return deny();
         const path = new URL(request.url).searchParams.get("path") ?? "";
         const isManifest = MANIFESTS.has(path);
-        const isJson = isManifest || DISTRICTS.has(path) || UPPER.test(path);
+        const isJson =
+          isManifest || DISTRICTS.has(path) || DISTRICTS_ARCHIVE.test(path) || UPPER.test(path);
         if (!isJson && !FRAME.test(path))
           return Response.json({ error: "bad path" }, { status: 400 });
         const body = await request.arrayBuffer();
