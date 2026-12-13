@@ -62,3 +62,36 @@ export function SkBorder({ zIndex = 620 }: { zIndex?: number }) {
     </Pane>
   );
 }
+
+/** Jemné hranice štátov (rovnaký štýl ako pri stiahnutom obrázku mapy v admine). */
+export function CountryBorders({ zIndex = 620 }: { zIndex?: number }) {
+  const [g, setG] = useState<FeatureCollection | null>(null);
+  useEffect(() => {
+    let cancel = false;
+    fetch("/data/europe-borders.geojson")
+      .then((r) => r.json())
+      .then((d: FeatureCollection) => !cancel && setG(d))
+      .catch(() => {});
+    return () => {
+      cancel = true;
+    };
+  }, []);
+  return (
+    <Pane name="country-borders" style={{ zIndex, pointerEvents: "none" }}>
+      {g ? (
+        <>
+          <GeoJSON
+            data={g}
+            interactive={false}
+            style={() => ({ color: "#0a0e18", weight: 2.4, opacity: 0.45, fill: false })}
+          />
+          <GeoJSON
+            data={g}
+            interactive={false}
+            style={() => ({ color: "#ffffff", weight: 1, opacity: 0.8, fill: false })}
+          />
+        </>
+      ) : null}
+    </Pane>
+  );
+}

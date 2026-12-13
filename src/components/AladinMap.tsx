@@ -1,7 +1,7 @@
 import { useEffect, useMemo, useRef, useState } from "react";
 import { ImageOverlay, MapContainer, TileLayer } from "react-leaflet";
 import type { LatLngBoundsLiteral } from "leaflet";
-import { LockToBounds, SkBorder } from "@/components/LockToBounds";
+import { CountryBorders, LockToBounds, SkBorder } from "@/components/LockToBounds";
 import { FitArea, MapAreaToggle } from "@/components/MapArea";
 import ShearBarbs from "@/components/ShearBarbs";
 import { REGION_BOUNDS, useMapArea } from "@/lib/map-area";
@@ -102,6 +102,7 @@ export default function AladinMap({
   download = false,
   satelliteZoom = false,
   model = ALADIN_MODEL_INFO,
+  countryBorders = false,
 }: {
   /** manifest v buckete */
   manifestPath?: string;
@@ -114,6 +115,8 @@ export default function AladinMap({
   satelliteZoom?: boolean;
   /** model (ALADIN, ICON-EU) – popisy a atribúcia */
   model?: MapModelInfo;
+  /** admin: jemné hranice všetkých štátov namiesto zvýrazneného Slovenska */
+  countryBorders?: boolean;
 } = {}) {
   const base = useMemo(() => aladinBase(), []);
   const [manifest, setManifest] = useState<AladinManifest | null>(null);
@@ -247,7 +250,7 @@ export default function AladinMap({
           {manifest?.layers[layer]?.vectors && active != null && bounds ? (
             <ShearBarbs url={aladinVectorUrl(base, manifest, layer, active)} bounds={bounds} />
           ) : null}
-          <SkBorder />
+          {countryBorders ? <CountryBorders /> : <SkBorder />}
           {satelliteZoom ? (
             view ? (
               <FitArea area="sk" bounds={view} />

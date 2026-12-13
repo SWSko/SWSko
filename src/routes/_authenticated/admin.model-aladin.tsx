@@ -55,6 +55,7 @@ function AdminAladinPage() {
             extraManifestPath="aladin-upper/latest.json"
             layers={LAYERS}
             download
+            countryBorders
             satelliteZoom
           />
         </Suspense>

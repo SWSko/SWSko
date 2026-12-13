@@ -57,6 +57,7 @@ function AdminDwdPage() {
             layers={model.layers}
             model={model.info}
             download
+            countryBorders
             satelliteZoom
           />
         </Suspense>

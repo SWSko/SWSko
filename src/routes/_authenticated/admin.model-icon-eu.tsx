@@ -63,6 +63,7 @@ function AdminIconEuPage() {
             layers={LAYERS}
             model={ICON_EU_MODEL_INFO}
             download
+            countryBorders
             satelliteZoom
           />
         </Suspense>
