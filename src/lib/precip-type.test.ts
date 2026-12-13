@@ -1,0 +1,93 @@
+import { describe, expect, it } from "vitest";
+import {
+  freshTempPoints, kindColor, kindsByDistrict, precipKindOf, precipLabelKey, radarAlertText, stationAlertText,
+} from "./precip-type";
+
+describe("druh zrážok podľa teploty", () => {
+  it("do 0,5 °C sneží, do 2 °C padá dážď so snehom, nad 2 °C prší", () => {
+    expect(precipKindOf(-3)).toBe("snow");
+    expect(precipKindOf(0.5)).toBe("snow");
+    expect(precipKindOf(0.6)).toBe("mixed");
+    expect(precipKindOf(2)).toBe("mixed");
+    expect(precipKindOf(2.1)).toBe("rain");
+  });
+
+  it("okres berie medián svojich staníc a hlási sneženie vo vyšších polohách", () => {
+    const districtOf = (lat: number) => (lat > 49 ? "Poprad" : lat > 48.3 ? "Trnava" : null);
+    const centers = [
+      { name: "Poprad", lat: 49.05, lon: 20.3 },
+      { name: "Trnava", lat: 48.4, lon: 17.6 },
+      { name: "Senec", lat: 48.2, lon: 17.4 },
+      { name: "Snina", lat: 47.0, lon: 22.2 },
+    ];
+    const kinds = kindsByDistrict(
+      [
+        { lat: 49.05, lon: 20.3, temp: 3 },
+        { lat: 49.1, lon: 20.2, temp: 4 },
+        { lat: 49.2, lon: 20.2, temp: -1 },
+        { lat: 48.4, lon: 17.6, temp: -2 },
+        { lat: 48.25, lon: 17.45, temp: 1.2 },
+      ],
+      districtOf,
+      centers,
+    );
+    expect(kinds.get("Poprad")).toEqual({ kind: "rain", temp: 3, snowHigher: true });
+    expect(kinds.get("Trnava")).toEqual({ kind: "snow", temp: -2, snowHigher: false });
+    // okres bez stanice: najbližšia stanica do 25 km
+    expect(kinds.get("Senec")).toEqual({ kind: "mixed", temp: 1.2, snowHigher: false });
+    // príliš ďaleko od všetkých staníc – druh sa neurčuje
+    expect(kinds.has("Snina")).toBe(false);
+  });
+
+  it("staré merania a merania bez polohy sa nepoužijú", () => {
+    const now = Date.parse("2026-12-13T12:00:00Z");
+    const pts = freshTempPoints(
+      [
+        { lat: 48, lon: 17, temp: 1, obsTime: "2026-12-13T11:30:00Z" },
+        { lat: 48, lon: 17, temp: 1, obsTime: "2026-12-13T09:00:00Z" },
+        { temp: 1, obsTime: "2026-12-13T11:55:00Z" },
+      ],
+      now,
+    );
+    expect(pts).toEqual([{ lat: 48, lon: 17, temp: 1 }]);
+  });
+
+  it("popis spája intenzitu s druhom, bez teploty ostáva pri zrážkach", () => {
+    expect(precipLabelKey(0, null)).toBe("map.precip.light");
+    expect(precipLabelKey(3, null)).toBe("map.precip.heavyHail");
+    expect(precipLabelKey(1, "rain")).toBe("map.precip.rain.moderate");
+    expect(precipLabelKey(0, "snow")).toBe("map.precip.snow.light");
+    // krúpy sa pri snežení ani daždi so snehom neuvádzajú
+    expect(precipLabelKey(3, "snow")).toBe("map.precip.snow.heavy");
+    expect(precipLabelKey(3, "mixed")).toBe("map.precip.mixed.heavy");
+    expect(kindColor("snow", 3)).toBe(kindColor("snow", 2));
+  });
+});
+
+describe("texty upozornení podľa druhu zrážok", () => {
+  it("sneženie", () => {
+    const t = radarAlertText("Poprad", 20, 32, { kind: "snow", temp: -2.2, snowHigher: false });
+    expect(t.title).toBe("❄️ Blíži sa sneženie — Poprad");
+    expect(t.body).toBe("Podľa radaru SHMÚ má v okrese Poprad o približne 20 minút začať mierne sneženie. Teplota −2 °C.");
+  });
+
+  it("dážď s poznámkou o snežení vyššie", () => {
+    const t = radarAlertText("Žilina", 0, 22, { kind: "rain", temp: 3, snowHigher: true });
+    expect(t.title).toBe("🌧️ Blíži sa dážď — Žilina");
+    expect(t.body).toBe("Podľa radaru SHMÚ v okrese Žilina práve začína slabý dážď. Vo vyšších polohách sneženie.");
+  });
+
+  it("bez teploty ostáva pôvodné znenie", () => {
+    const t = radarAlertText("Trnava", 15, 45, null);
+    expect(t.title).toBe("Blížia sa zrážky — Trnava");
+    expect(t.body).toBe("Podľa radaru SHMÚ majú v okrese Trnava o približne 15 minút začať silné zrážky.");
+  });
+
+  it("začiatok zrážok na stanici", () => {
+    expect(stationAlertText("Zvolen", "Sliač", 0.4, { kind: "mixed", temp: 1.4, snowHigher: false })).toEqual({
+      title: "🌨️ Začal dážď so snehom — Zvolen",
+      body: "Stanica SHMÚ Sliač zaznamenala 0,4 mm za posledných 10 minút. Teplota 1 °C.",
+    });
+    expect(stationAlertText("Zvolen", "Sliač", 0.4, null).title).toBe("Začali zrážky — Zvolen");
+  });
+});

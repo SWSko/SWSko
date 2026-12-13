@@ -11,6 +11,9 @@ import { findDistrict } from "./district-lookup";
 import { SHMU_STATION_MAP } from "./shmu-stations";
 import { canonicalOkres } from "./place-okres";
 import { RAIN_ALERTS_AVAILABLE } from "./rain-alerts-config";
+import {
+  freshTempPoints, kindsByDistrict, radarAlertText, stationAlertText, type DistrictKind,
+} from "./precip-type";
 
 type AdminClient = SupabaseClient<Database>;
 
@@ -288,10 +291,23 @@ export function okresPoints(
   return out;
 }
 
-function intensityWord(dbz: number): string {
-  if (dbz >= 40) return "silné";
-  if (dbz >= 30) return "stredné";
-  return "slabé";
+/** Druh zrážok (dážď / dážď so snehom / sneženie) v sledovaných okresoch z teplôt staníc SHMÚ. */
+async function okresKinds(origin: string, okresy: string[]): Promise<Map<string, DistrictKind>> {
+  const { fetchShmuReadings } = await import("./shmu-current.server");
+  const { loadDistricts, resolveOkres } = await import("./lightning.server");
+  const [readings, districts] = await Promise.all([fetchShmuReadings(), loadDistricts(origin)]);
+  const centers = okresy.flatMap((name) => {
+    const c = findDistrict("SK", name);
+    return c ? [{ name, lat: c.lat, lon: c.lon }] : [];
+  });
+  return kindsByDistrict(
+    freshTempPoints(readings),
+    (lat, lon) => {
+      const o = resolveOkres(districts, lat, lon);
+      return o ? canonicalOkres("SK", o) : null;
+    },
+    centers,
+  );
 }
 
 /* ───────────────────────── stanice ───────────────────────── */
@@ -385,6 +401,14 @@ export async function runRainAlerts(
   let sent = 0;
   const errors: string[] = [];
 
+  // druh zrážok podľa teploty; bez meraní ostáva všeobecné „zrážky“
+  let kinds = new Map<string, DistrictKind>();
+  try {
+    kinds = await okresKinds(origin, okresy);
+  } catch (e) {
+    errors.push(`teploty: ${e instanceof Error ? e.message : String(e)}`);
+  }
+
   // 1) radar – najnovší snímok a snímok ~10 min starší
   try {
     const { listShmuFrames } = await import("./shmu-radar.server");
@@ -408,16 +432,8 @@ export async function runRainAlerts(
         if (!f) continue;
         radar++;
         const mins = Math.round(f.inMinutes / 5) * 5;
-        const word = intensityWord(f.maxDbz);
-        sent += await notify(
-          supabaseAdmin,
-          okres,
-          `Blížia sa zrážky — ${okres}`,
-          mins < 5
-            ? `Podľa radaru SHMÚ v okrese ${okres} práve začínajú ${word} zrážky.`
-            : `Podľa radaru SHMÚ majú v okrese ${okres} o približne ${mins} minút začať ${word} zrážky.`,
-          f.maxDbz >= 40,
-        );
+        const text = radarAlertText(okres, mins, f.maxDbz, kinds.get(okres) ?? null);
+        sent += await notify(supabaseAdmin, okres, text.title, text.body, f.maxDbz >= 40);
       }
     }
   } catch (e) {
@@ -434,14 +450,8 @@ export async function runRainAlerts(
       s.okres = name;
       seen.add(name);
       stations++;
-      const mm = s.mm.toFixed(1).replace(".", ",");
-      sent += await notify(
-        supabaseAdmin,
-        s.okres,
-        `Začali zrážky — ${s.okres}`,
-        `Stanica SHMÚ ${s.name} zaznamenala ${mm} mm za posledných 10 minút.`,
-        false,
-      );
+      const text = stationAlertText(s.okres, s.name, s.mm, kinds.get(s.okres) ?? null);
+      sent += await notify(supabaseAdmin, s.okres, text.title, text.body, false);
     }
   } catch (e) {
     errors.push(`stanice: ${e instanceof Error ? e.message : String(e)}`);

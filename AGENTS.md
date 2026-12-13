@@ -57,3 +57,4 @@
 - Model PNG exports receive selected view bounds separately from model image bounds; project and clip the original image into that view so Slovakia and regional downloads never stretch a full-Europe field.
 - Admin model exports render a frozen preview before downloading; format changes reuse that snapshot and contain the complete map and legend, so selection and valid time cannot drift or be cropped.
 - Compose model export formats with shared report-image background, header and footer, passing frozen validity metadata to the header so forecast time never becomes the current clock time.
+- Classify precipitation as rain, mixed or snow only through the browser-safe precip-type module from fresh station air temperatures per district, for both the precipitation page and alert texts; radar reflectivity cannot tell phase, and a district without a nearby fresh reading keeps the generic wording.

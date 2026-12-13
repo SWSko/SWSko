@@ -194,3 +194,9 @@
 - [x] Stránka /admin/vyhodnotenie-predpovedi: rebríček, víťaz po dňoch, podľa staníc
 - [x] ALADIN 2,3 km v bodoch staníc (úprava spracovania; prejaví sa od ďalšieho behu)
 - [ ] Po zverejnení a prvom celom dni skontrolovať prvý rebríček (čaká na zverejnenie a dáta)
+
+## Dážď alebo sneh na stránke Zrážky a v upozorneniach (13. 12.)
+- [x] Stránka Zrážky: okresy označené ako dážď, dážď so snehom alebo sneženie podľa teploty staníc
+- [x] Texty upozornení na zrážky rozlišujú dážď, dážď so snehom a sneženie
+- [ ] Znovu zapnúť upozornenia na zrážky (čaká na rozhodnutie používateľa)
+- [ ] Mrznúci dážď a hranica sneženia z modelu (zatiaľ nerobené)
