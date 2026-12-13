@@ -90,23 +90,35 @@ T850_COLORS = [
     "#b0277a", "#c43c95", "#d65db0", "#e889cc",  # 22 … 30
 ]
 T850 = [(-99 if i == 0 else -30 + 2 * i, c) for i, c in enumerate(T850_COLORS)]
-# 30 … 40 °C pre teplotu 2 m
-HOT_COLORS = ["#f2a5dc", "#f7c2e8", "#e6e6ea", "#c9c9d1", "#ababb6"]
+
+# teplota a rosný bod 2 m: plynulá stupnica po 1 °C (kotviace farby, medzi nimi lineárne)
+T2M_ANCHORS = [
+    (-36, "#f4a6f4"), (-33, "#e060e0"), (-30, "#b434d0"), (-27, "#8a24c8"), (-24, "#6a2cc8"),
+    (-21, "#4a3ad8"), (-18, "#2f4fe8"), (-15, "#1f6ff5"), (-12, "#2a8ff8"), (-9, "#4aaefa"),
+    (-6, "#78cafc"), (-3, "#b2e2fd"), (0, "#eef8ff"),
+    (0.01, "#147a32"), (3, "#2a9a3c"), (6, "#5cbc48"), (9, "#a4da5c"),
+    (11, "#fff7b0"), (14, "#ffe33c"), (17, "#ffc61e"), (20, "#ff9e1a"), (23, "#ff6a14"),
+    (26, "#ee3a1a"), (29, "#c81c1c"), (32, "#931226"), (35, "#b62a7c"), (38, "#dc5cb4"),
+    (41, "#f2a2d8"), (44, "#e6e6ea"), (48, "#a8a8b2"),
+]
 
 
-def lighten(c: str, f: float = 0.3) -> str:
-    r, g, b = (int(c[i : i + 2], 16) for i in (1, 3, 5))
-    return "#%02x%02x%02x" % tuple(round(x + (255 - x) * f) for x in (r, g, b))
+def anchor_color(t: float) -> str:
+    a = T2M_ANCHORS
+    if t <= a[0][0]:
+        return a[0][1]
+    for (t0, c0), (t1, c1) in zip(a, a[1:]):
+        if t <= t1:
+            w = (t - t0) / (t1 - t0)
+            x0 = [int(c0[i : i + 2], 16) for i in (1, 3, 5)]
+            x1 = [int(c1[i : i + 2], 16) for i in (1, 3, 5)]
+            return "#%02x%02x%02x" % tuple(round(p + (q - p) * w) for p, q in zip(x0, x1))
+    return a[-1][1]
 
 
-def degree_scale(lo: int, hi: int) -> list[tuple]:
-    """Pásy po 1 °C: párny stupeň = farba pásu 2 °C, nepárny = jej svetlejší odtieň."""
-    colors = T850_COLORS + HOT_COLORS
-    out: list[tuple] = []
-    for t in range(lo, hi):
-        base = colors[min(len(colors) - 1, (t + 30) // 2)]
-        out.append((-99 if t == lo else t, base if t % 2 == 0 else lighten(base)))
-    return out
+def t2m_scale(lo: int, hi: int) -> list[tuple]:
+    """Pásy po 1 °C s farbou stredu pásu – bez striedania tmavší/svetlejší."""
+    return [(-99 if t == lo else t, anchor_color(t + 0.5)) for t in range(lo, hi)]
 
 
 CAPE_LEGEND = [
@@ -178,10 +190,10 @@ LAYERS: dict[str, dict] = {
         "label": "Teplota 2 m",
         "unit": "°C",
         "alpha": 200,
-        "legend": degree_scale(-30, 40),
+        "legend": t2m_scale(-36, 48),
         "style": "bar",
-        "range": [-30, 40],
-        "tick": 5,
+        "range": [-36, 48],
+        "tick": 6,
         "note": "po 1 °C, izotermy po 2 °C, 0 °C zvýraznená",
         "isotherms": 2,
     },
@@ -189,10 +201,10 @@ LAYERS: dict[str, dict] = {
         "label": "Rosný bod 2 m",
         "unit": "°C",
         "alpha": 200,
-        "legend": degree_scale(-30, 30),
+        "legend": t2m_scale(-36, 36),
         "style": "bar",
-        "range": [-30, 30],
-        "tick": 5,
+        "range": [-36, 36],
+        "tick": 6,
         "note": "po 1 °C, izočiary po 2 °C, 0 °C zvýraznená",
         "isotherms": 2,
     },

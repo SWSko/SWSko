@@ -190,7 +190,6 @@ export function navFor(country: CountryCode): NavEntry[] {
           : []),
         { to: p("/predpoved-okresy"), labelKey: "nav.districts", descKey: d.districts },
         { to: "/model-aladin", labelKey: "nav.aladin", descKey: "nav.aladin.desc" },
-        { to: "/model-icon-eu", labelKey: "nav.iconEu", descKey: "nav.iconEu.desc" },
         { to: "/vyskove-mapy", labelKey: "nav.upperMaps", descKey: "nav.upperMaps.desc" },
       ],
     },
