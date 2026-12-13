@@ -12,17 +12,31 @@ import { uploadAuthorized } from "@/lib/upload-token.server";
  *   POST {action:"delete", paths:[…]} → zmaže súbory starého behu
  */
 const BUCKET = "aladin";
-const FRAME =
-  /^((aladin-upper|icon-eu|icon-eu-upper)\/)?runs\/\d{10}\/[a-z0-9_]{1,20}\/\d{3}(_v)?\.png$/;
+/** Modely DWD (scripts/icon) – každý má vlastný priečinok s latest.json a runs/. */
+const DWD_PREFIXES = [
+  "icon-eu",
+  "icon-eu-upper",
+  "icon-d2",
+  "icon-d2-ruc",
+  "icon-eu-eps",
+  "icon",
+  "aicon",
+  "icon-art-eu",
+];
+const FRAME = new RegExp(
+  `^((aladin-upper|${DWD_PREFIXES.join("|")})/)?runs/\\d{10}/[a-z0-9_]{1,20}/\\d{3}(_v)?\\.png$`,
+);
 const UPPER = /^upper\/(gfs|ecmwf|icon)-(850|700|500)\.json$/;
 const MANIFESTS = new Set([
   "latest.json",
   "upper/latest.json",
   "aladin-upper/latest.json",
-  "icon-eu/latest.json",
-  "icon-eu-upper/latest.json",
+  ...DWD_PREFIXES.map((p) => `${p}/latest.json`),
 ]);
-const DISTRICTS = new Set(["districts.json", "icon-eu/districts.json"]);
+const DISTRICTS = new Set([
+  "districts.json",
+  ...["icon-eu", "icon", "aicon"].map((p) => `${p}/districts.json`),
+]);
 
 const authorized = uploadAuthorized;
 

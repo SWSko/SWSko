@@ -2,7 +2,12 @@ import { createFileRoute, ClientOnly } from "@tanstack/react-router";
 import { Suspense } from "react";
 import { CloudRain, Loader2 } from "lucide-react";
 import { lazyRetry } from "@/lib/lazy-retry";
-import { ALADIN_UPPER_LAYERS, ICON_EU_LAYERS, ICON_EU_MODEL_INFO } from "@/lib/aladin";
+import {
+  ALADIN_UPPER_LAYERS,
+  ICON_EU_EXTRA_LAYERS,
+  ICON_EU_LAYERS,
+  ICON_EU_MODEL_INFO,
+} from "@/lib/aladin";
 
 const AladinMap = lazyRetry(() => import("@/components/AladinMap"));
 
@@ -22,7 +27,7 @@ export const Route = createFileRoute("/_authenticated/admin/model-icon-eu")({
   }),
 });
 
-const LAYERS = [...ICON_EU_LAYERS, ...ALADIN_UPPER_LAYERS];
+const LAYERS = [...ICON_EU_LAYERS, ...ICON_EU_EXTRA_LAYERS, ...ALADIN_UPPER_LAYERS];
 
 function Fallback() {
   return (
@@ -62,6 +67,20 @@ function AdminIconEuPage() {
         </Suspense>
       </ClientOnly>
       <p className="mt-4 text-xs text-muted-foreground">
+        Vrstvy navyše (priamo z ICON-EU): priemerný vietor 10 m so šípkami v uzloch; tlak
+        prepočítaný na hladinu mora s izobarami po 4 hPa; hranica sneženia (kde chýba, sneží všade
+        alebo nikde); nulová izoterma z modelu; teplota povrchu pôdy a ciest (≤ 0 °C pri mokrom
+        povrchu = riziko poľadovice); oblačnosť nízka, stredná a vysoká; základňa oblačnosti nad
+        terénom (do 200 m hmla a veľmi nízka oblačnosť); LPI = potenciál bleskov z konvekčnej
+        schémy (max. za krok, nad ~5 J/kg búrky pravdepodobné); vrchol a základňa konvekčnej
+        oblačnosti; konvekčné zrážky (prehánky a búrky) a ich podiel na celkových; simulovaný
+        satelit = ako by model videl Meteosat (IR 10,8 µm a vodná para 6,2 µm); globálne žiarenie
+        (priame + rozptýlené, priemer za krok – podklad pre fotovoltiku); zrážateľná voda (nad ~30
+        mm riziko intenzívnych zrážok); výška zmiešanej vrstvy (pod ~300 m slabý rozptyl
+        znečistenia, smog). Denné maximá v predpovedi po okresoch berieme z maxima teploty za
+        každý krok modelu (TMAX_2M); minimá z hodinových hodnôt (TMIN_2M vychádza podozrivo nízko).
+      </p>
+      <p className="mt-2 text-xs text-muted-foreground">
         Dáta: Deutscher Wetterdienst, model ICON-EU (CC BY 4.0). DWD ho vydáva na natívnej
         trojuholníkovej mriežke (~6,5 km); pred výpočtom sa prevedie na pravidelnú mriežku 0,05°.
         Vrstvy z verejného webu sú do +78 h po 1 h a potom po 3 h, výškové polia po 3 h do +120 h

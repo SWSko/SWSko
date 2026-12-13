@@ -1,0 +1,42 @@
+name: ICON-ART saharský prach (admin)
+
+# ICON-ART-EU (aerosóly, saharský prach), behy 00/06/12/18 UTC do +120 h.
+# Spúšťa ho hlavne plánovač webu (aladin-dispatch); cron je záloha. Spracovaný beh skript hneď preskočí.
+on:
+  schedule:
+    - cron: "30 4,5,10,11,16,17,22,23 * * *"
+  workflow_dispatch:
+    inputs:
+      force:
+        description: "Spracovať znova aj už nahratý beh"
+        type: boolean
+        default: false
+
+concurrency:
+  group: icon-art-eu
+  cancel-in-progress: false
+
+jobs:
+  process:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          sparse-checkout: |
+            /scripts/aladin/
+            /scripts/icon/
+            /src/lib/sk-district-seats.json
+            /src/lib/forecast-eval-stations.json
+          sparse-checkout-cone-mode: false
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+          cache: pip
+          cache-dependency-path: scripts/icon/requirements.txt
+      - run: pip install -r scripts/icon/requirements.txt
+      - name: Spracovať a nahrať
+        env:
+          ALADIN_UPLOAD_TOKEN: ${{ secrets.ALADIN_UPLOAD_TOKEN }}
+          ALADIN_SITE: ${{ vars.ALADIN_SITE }}
+        run: python scripts/icon/icon_maps.py --model icon-art-eu ${{ inputs.force && '--force' || '' }}

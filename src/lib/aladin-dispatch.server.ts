@@ -12,14 +12,47 @@ const SETTLE_MIN = 10;
 /** Nespúšťať znova, kým nebeží alebo nedávno nebežal ten istý workflow. */
 const COOLDOWN_MIN = 30;
 
-const DWD = "https://opendata.dwd.de/weather/nwp/v1/m/icon-eu/p";
+const DWD = "https://opendata.dwd.de/weather/nwp/v1/m";
+const MAIN = ["00", "06", "12", "18"];
+const EVERY_3H = ["00", "03", "06", "09", "12", "15", "18", "21"];
+const HOURLY = Array.from({ length: 24 }, (_, h) => String(h).padStart(2, "0"));
 
-const WORKFLOWS = [
+/** Modely DWD: ktoré polia musia mať posledný krok, aby bol beh úplný. */
+type DwdSpec = { model: string; cycles: string[]; last: number; checks: string[]; member?: number };
+const DWD_SPECS = {
+  "icon-eu": {
+    model: "icon-eu",
+    cycles: MAIN,
+    last: 120,
+    checks: ["T_2M", "TOT_PREC", "FI/lvt1/100/lv1/20000"],
+  },
+  "icon-d2": { model: "icon-d2", cycles: EVERY_3H, last: 48, checks: ["T_2M", "DBZ_CMAX"] },
+  "icon-d2-ruc": { model: "icon-d2-ruc", cycles: HOURLY, last: 27, checks: ["T_2M", "TOT_PREC"] },
+  "icon-eu-eps": {
+    model: "icon-eu-eps",
+    cycles: ["00", "12"],
+    last: 120,
+    checks: ["TOT_PREC", "VMAX_10M"],
+    member: 40,
+  },
+  icon: { model: "icon", cycles: ["00", "12"], last: 180, checks: ["T_2M", "TOT_PREC"] },
+  aicon: { model: "aicon", cycles: MAIN, last: 120, checks: ["T_2M", "TOT_PREC"] },
+  "icon-art-eu": { model: "icon-art-eu", cycles: MAIN, last: 120, checks: ["TAOD_DUST"] },
+} satisfies Record<string, DwdSpec>;
+type DwdId = keyof typeof DWD_SPECS;
+
+const WORKFLOWS: Array<{ file: string; manifest: string; source: "chmi" | DwdId }> = [
   { file: "aladin.yml", manifest: "latest.json", source: "chmi" },
   { file: "aladin-upper.yml", manifest: "aladin-upper/latest.json", source: "chmi" },
-  { file: "icon-eu.yml", manifest: "icon-eu/latest.json", source: "dwd" },
-  { file: "icon-eu-upper.yml", manifest: "icon-eu-upper/latest.json", source: "dwd" },
-] as const;
+  { file: "icon-eu.yml", manifest: "icon-eu/latest.json", source: "icon-eu" },
+  { file: "icon-eu-upper.yml", manifest: "icon-eu-upper/latest.json", source: "icon-eu" },
+  { file: "icon-d2.yml", manifest: "icon-d2/latest.json", source: "icon-d2" },
+  { file: "icon-d2-ruc.yml", manifest: "icon-d2-ruc/latest.json", source: "icon-d2-ruc" },
+  { file: "icon-eu-eps.yml", manifest: "icon-eu-eps/latest.json", source: "icon-eu-eps" },
+  { file: "icon-global.yml", manifest: "icon/latest.json", source: "icon" },
+  { file: "aicon.yml", manifest: "aicon/latest.json", source: "aicon" },
+  { file: "icon-art-eu.yml", manifest: "icon-art-eu/latest.json", source: "icon-art-eu" },
+];
 
 const MONTHS: Record<string, number> = {
   Jan: 0,
@@ -94,27 +127,28 @@ async function chmiLatest(): Promise<string | null> {
   return latestCompleteRun(runs, pragueNow());
 }
 
-/** Hlavné behy ICON-EU (00/06/12/18 UTC) z výpisu DWD, od najnovšieho. */
-export function parseDwdRuns(html: string): string[] {
+/** Behy modelu (predvolene hlavné 00/06/12/18 UTC) z výpisu DWD, od najnovšieho. */
+export function parseDwdRuns(html: string, cycles: string[] = MAIN): string[] {
   const runs = [...html.matchAll(/href="(\d{4})-(\d{2})-(\d{2})T(\d{2})%3A00\/"/g)]
-    .filter((m) => ["00", "06", "12", "18"].includes(m[4]!))
+    .filter((m) => cycles.includes(m[4]!))
     .map((m) => `${m[1]}${m[2]}${m[3]}${m[4]}`);
   return [...new Set(runs)].sort().reverse();
 }
 
-/** Najnovší hlavný beh ICON-EU, ktorý má posledný krok (+120 h) pri prízemných aj výškových poliach. */
-async function dwdLatest(): Promise<string | null> {
+/** Najnovší beh modelu DWD, ktorý má posledný krok pri všetkých kontrolovaných poliach. */
+async function dwdLatest(spec: DwdSpec): Promise<string | null> {
   const get = async (url: string) => {
     const res = await fetch(url, { headers: { "User-Agent": UA } });
     return res.ok ? res.text() : "";
   };
-  const runs = parseDwdRuns(await get(`${DWD}/T_2M/r/`)).slice(0, 3);
+  const base = `${DWD}/${spec.model}/p`;
+  const mem = spec.member ? `e/${String(spec.member).padStart(2, "0")}/` : "";
+  const last = `href="PT${String(spec.last).padStart(3, "0")}H00M.grib2"`;
+  const runs = parseDwdRuns(await get(`${base}/${spec.checks[0]}/r/`), spec.cycles).slice(0, 3);
   for (const run of runs) {
     const dir = `${run.slice(0, 4)}-${run.slice(4, 6)}-${run.slice(6, 8)}T${run.slice(8)}%3A00`;
-    const checks = await Promise.all(
-      ["T_2M", "TOT_PREC", "FI/lvt1/100/lv1/20000"].map((f) => get(`${DWD}/${f}/r/${dir}/s/`)),
-    );
-    if (checks.every((html) => html.includes('href="PT120H00M.grib2"'))) return run;
+    const checks = await Promise.all(spec.checks.map((f) => get(`${base}/${f}/r/${dir}/${mem}s/`)));
+    if (checks.every((html) => html.includes(last))) return run;
   }
   return null;
 }
@@ -155,13 +189,22 @@ async function busy(token: string, file: string): Promise<boolean> {
 export async function dispatchAladin(): Promise<Record<string, unknown>> {
   const token = process.env.GITHUB_DISPATCH_TOKEN;
   if (!token) throw new Error("Chýba tajný kľúč GITHUB_DISPATCH_TOKEN");
-  const [chmi, dwd] = await Promise.all([chmiLatest(), dwdLatest().catch(() => null)]);
-  if (!chmi && !dwd) return { quiet: true, reason: "sources-unavailable" };
+  const ids = Object.keys(DWD_SPECS) as DwdId[];
+  const [chmi, ...dwdRuns] = await Promise.all([
+    chmiLatest(),
+    ...ids.map((id) => dwdLatest(DWD_SPECS[id]).catch(() => null)),
+  ]);
+  const dwd = Object.fromEntries(ids.map((id, i) => [id, dwdRuns[i] ?? null])) as Record<
+    DwdId,
+    string | null
+  >;
+  if (!chmi && !Object.values(dwd).some(Boolean))
+    return { quiet: true, reason: "sources-unavailable" };
 
-  const out: Record<string, unknown> = { latest: chmi, iconLatest: dwd };
+  const out: Record<string, unknown> = { latest: chmi, iconLatest: dwd["icon-eu"] };
   let dispatched = 0;
   for (const wf of WORKFLOWS) {
-    const latest = wf.source === "chmi" ? chmi : dwd;
+    const latest = wf.source === "chmi" ? chmi : dwd[wf.source];
     if (!latest) {
       out[wf.file] = "zdroj nedostupný";
       continue;

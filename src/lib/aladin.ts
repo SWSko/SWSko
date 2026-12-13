@@ -73,6 +73,121 @@ export const ICON_EU_MODEL_INFO: MapModelInfo = {
 /** ICON-EU (scripts/icon) – rovnaké vrstvy ako ALADIN, len bez simulovaného radaru. */
 export const ICON_EU_LAYERS = ALADIN_LAYERS.filter((l) => l.id !== "radar");
 
+/** ICON-EU navyše – len admin (scripts/icon/extra.py, v manifeste icon-eu/latest.json). */
+export const ICON_EU_EXTRA_LAYERS: Array<{ id: string; short: string }> = [
+  { id: "vietor10", short: "Vietor 10 m" },
+  { id: "pmsl", short: "Tlak (izobary)" },
+  { id: "snowlmt", short: "Hranica sneženia" },
+  { id: "hzerocl", short: "Nulová izoterma (model)" },
+  { id: "t_g", short: "Teplota povrchu" },
+  { id: "clcl", short: "Nízka oblačnosť" },
+  { id: "clcm", short: "Stredná oblačnosť" },
+  { id: "clch", short: "Vysoká oblačnosť" },
+  { id: "ceiling", short: "Základňa oblakov" },
+  { id: "lpi", short: "Potenciál bleskov" },
+  { id: "htop_con", short: "Vrchol konvekcie" },
+  { id: "hbas_con", short: "Základňa konvekcie" },
+  { id: "zrazky_con", short: "Konvekčné zrážky" },
+  { id: "konv_podiel", short: "Podiel konvekčných" },
+  { id: "sat_ir", short: "Simul. satelit IR" },
+  { id: "sat_wv", short: "Simul. satelit WV" },
+  { id: "ziarenie", short: "Slnečné žiarenie" },
+  { id: "tqv", short: "Zrážateľná voda" },
+  { id: "mh", short: "Zmiešaná vrstva" },
+];
+
+const DWD_LINK =
+  '<a href="https://opendata.dwd.de" target="_blank" rel="noopener noreferrer">DWD</a>';
+const dwdModel = (id: string, name: string, model: string): MapModelInfo => ({
+  id,
+  name,
+  credit: "DWD",
+  attribution: `Model ${model} © ${DWD_LINK}`,
+});
+
+/** ICON-D2 – vrstvy ALADIN a búrkové polia navyše (scripts/icon/icon_d2.py). */
+const D2_LAYERS = [
+  ...ALADIN_LAYERS,
+  { id: "uh_max", short: "Helicita UH" },
+  { id: "lpi_max", short: "Blesky LPI" },
+  { id: "sdi_2", short: "Superbunky SDI-2" },
+  { id: "w_ctmax", short: "Výstupný prúd" },
+  { id: "echotop", short: "Echotop 18 dBZ" },
+];
+const ICON_ALL_LAYERS = [...ICON_EU_LAYERS, ...ICON_EU_EXTRA_LAYERS];
+
+/** Ďalšie modely DWD – len admin (/admin/model-dwd). */
+export const DWD_ADMIN_MODELS: Array<{
+  id: string;
+  title: string;
+  desc: string;
+  manifest: string;
+  info: MapModelInfo;
+  layers: Array<{ id: string; short: string }>;
+}> = [
+  {
+    id: "icon-d2",
+    title: "ICON-D2 2,2 km",
+    desc: "Každé 3 h do +48 h. Búrkové polia: simulovaný radar, helicita UH, blesky LPI, superbunky SDI-2, výstupné prúdy. Pokrýva len územie po ~20,5° v. d. (východ SK chýba).",
+    manifest: "icon-d2/latest.json",
+    info: dwdModel("icon-d2", "ICON-D2 2,2 km", "ICON-D2"),
+    layers: D2_LAYERS,
+  },
+  {
+    id: "icon-d2-ruc",
+    title: "ICON-D2-RUC",
+    desc: "Rýchly cyklus ICON-D2 s asimiláciou radaru – nový beh každú hodinu do +27 h. Najčerstvejšia predpoveď búrok na najbližšie hodiny.",
+    manifest: "icon-d2-ruc/latest.json",
+    info: dwdModel("icon-d2-ruc", "ICON-D2-RUC 2,2 km", "ICON-D2-RUC"),
+    layers: D2_LAYERS,
+  },
+  {
+    id: "icon-eu-eps",
+    title: "ICON-EU-EPS (ansámbel)",
+    desc: "40 členov ansámblu ICON-EU: pravdepodobnosť zrážok, snehu, nárazov vetra a CAPE za 24 h okná do +120 h; priemer a horný scenár (90. percentil) zrážok.",
+    manifest: "icon-eu-eps/latest.json",
+    info: dwdModel("icon-eu-eps", "ICON-EU-EPS 40 členov", "ICON-EU-EPS"),
+    layers: [
+      { id: "p_r1", short: "Zrážky ≥ 1 mm" },
+      { id: "p_r10", short: "Zrážky ≥ 10 mm" },
+      { id: "p_r25", short: "Zrážky ≥ 25 mm" },
+      { id: "r_mean", short: "Zrážky – priemer" },
+      { id: "r_p90", short: "Zrážky – 90. perc." },
+      { id: "p_s5", short: "Sneh ≥ 5 cm" },
+      { id: "p_g60", short: "Nárazy ≥ 60 km/h" },
+      { id: "p_g90", short: "Nárazy ≥ 90 km/h" },
+      { id: "p_cape", short: "CAPE ≥ 1000" },
+    ],
+  },
+  {
+    id: "icon",
+    title: "ICON globálny 13 km",
+    desc: "Globálny ICON – behy 00 a 12 UTC až do +180 h (7,5 dňa); do +78 h po hodine, potom po 3 h.",
+    manifest: "icon/latest.json",
+    info: dwdModel("icon", "ICON 13 km", "ICON"),
+    layers: ICON_ALL_LAYERS,
+  },
+  {
+    id: "aicon",
+    title: "AICON (umelá inteligencia)",
+    desc: "Globálny model DWD založený na strojovom učení – po 3 h do +120 h, len základné polia (teplota, zrážky, vietor, tlak).",
+    manifest: "aicon/latest.json",
+    info: dwdModel("aicon", "AICON", "AICON"),
+    layers: ICON_ALL_LAYERS,
+  },
+  {
+    id: "icon-art-eu",
+    title: "ICON-ART (saharský prach)",
+    desc: "ICON-EU s chémiou aerosólov: optická hrúbka a množstvo saharského prachu v stĺpci (zákal oblohy, prašný dážď, slabší výkon fotovoltiky).",
+    manifest: "icon-art-eu/latest.json",
+    info: dwdModel("icon-art-eu", "ICON-ART-EU", "ICON-ART-EU"),
+    layers: [
+      { id: "prach_aod", short: "Prach – optická hrúbka" },
+      { id: "prach_stlpec", short: "Prach v stĺpci" },
+    ],
+  },
+];
+
 /** Výškové polia ALADIN – len admin (scripts/aladin/upper.py, manifest aladin-upper/latest.json). */
 export const ALADIN_UPPER_LAYERS: Array<{ id: string; short: string }> = [
   { id: "t850", short: "T 850 hPa" },
