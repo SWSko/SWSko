@@ -21,7 +21,8 @@ import {
   type AladinManifest,
   type MapModelInfo,
 } from "@/lib/aladin";
-import { barTicks, exportAladinPng, legendColor } from "@/lib/aladin-export";
+import { barTicks, renderAladinPng, legendColor } from "@/lib/aladin-export";
+import AladinImagePreview from "@/components/AladinImagePreview";
 
 const fmtValid = (d: Date) =>
   d.toLocaleString("sk-SK", {
@@ -125,6 +126,7 @@ export default function AladinMap({
   const [fh, setFh] = useState(1);
   const [playing, setPlaying] = useState(false);
   const [exporting, setExporting] = useState(false);
+  const [preview, setPreview] = useState<{ dataUrl: string; blob: Blob; filename: string; caption: string } | null>(null);
   const [area, setArea] = useMapArea();
   const [europe, setEurope] = useState(false);
 
@@ -315,15 +317,18 @@ export default function AladinMap({
                     const selectedBounds = satelliteZoom && view ? view : bounds;
                     const exportArea = satelliteZoom ? (europe ? "europe" : area) : "europe";
                     const valid = fmtValid(validTime(manifest, active, layer));
+                    const caption = `${model.name} · ${valid} (+${active} h) · beh ${runLabel} · dáta © ${model.credit} · swsko.sk`;
+                    const filename = `${model.id}-${layer}-${exportArea}-${(spec.run ?? manifest.run).slice(0, 13).replace(/[-:T]/g, "")}-${String(active).padStart(3, "0")}.png`;
+                    setPlaying(false);
                     setExporting(true);
-                    exportAladinPng({
+                    renderAladinPng({
                       frameUrl: aladinFrameUrl(base, manifest, layer, active),
                       bounds,
                       viewBounds: selectedBounds as [[number, number], [number, number]],
                       spec,
-                      caption: `${model.name} · ${valid} (+${active} h) · beh ${runLabel} · dáta © ${model.credit} · swsko.sk`,
-                      fileName: `${model.id}-${layer}-${exportArea}-${(spec.run ?? manifest.run).slice(0, 13).replace(/[-:T]/g, "")}-${String(active).padStart(3, "0")}.png`,
+                      caption,
                     })
+                      .then((result) => setPreview({ ...result, filename, caption }))
                       .catch((e: unknown) =>
                         alert(e instanceof Error ? e.message : "Export zlyhal."),
                       )
@@ -344,6 +349,7 @@ export default function AladinMap({
       ) : null}
 
       {manifest ? <Legend manifest={manifest} layer={layer} /> : null}
+      {preview ? <AladinImagePreview preview={preview} onClose={() => setPreview(null)} /> : null}
     </>
   );
 }

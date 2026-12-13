@@ -1,5 +1,9 @@
 # Úlohy
 
+## Náhľad administrátorských modelov pred stiahnutím
+- [x] Najprv pripraviť náhľad vybranej oblasti a času, umožniť pôvodný výrez, Facebook a Story; sťahovať až potvrdením.
+- [x] Overené v prihlásenej administrácii: oba modely, žiadne stiahnutie pri otvorení náhľadu, šesť PNG stiahnutí v správnych rozmeroch, telefón 390 px bez pretečenia; 9 testov, bez chýb prehliadača, build OK.
+
 ## Výrez sťahovaných modelov ICON a ALADIN
 - [x] Exportovať vybrané Slovensko, Slovensko a okolie alebo Európu; zachovať správne súradnice pôvodného modelového obrázka a zvolený čas.
 - [x] Overené všetkých šesť skutočných PNG stiahnutí v prihlásenej administrácii: Slovensko 1045 × 610, okolie 1811 × 1313, Európa 1274 × 1209; 6 testov prešlo, build OK.

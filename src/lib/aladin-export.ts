@@ -14,7 +14,10 @@ export function barTicks(spec: AladinLayer): Array<{ pos: number; label: string 
   const edges: Array<number | null> = spec.range
     ? Array.from(
         { length: n + 1 },
-        (_, k) => spec.range![0] + (k * (spec.range![1] - spec.range![0])) / n,
+        (_, k) => {
+          const range = spec.range;
+          return range ? range[0] + (k * (range[1] - range[0])) / n : 0;
+        },
       )
     : [null, ...spec.legend.slice(1).map((l) => l.v), null];
   const every = Math.max(1, Math.ceil(edges.length / 11));
@@ -90,7 +93,8 @@ async function drawBorders(
         : f.geometry.coordinates;
     for (const line of lines) {
       line.forEach(([lon, lat], i) => {
-        const [x, y] = px(lon!, lat!);
+        if (lon == null || lat == null) return;
+        const [x, y] = px(lon, lat);
         if (i) ctx.lineTo(x, y);
         else ctx.moveTo(x, y);
       });
@@ -109,14 +113,13 @@ async function drawBorders(
  * Obrázok mapy na stiahnutie: podklad (Esri), vrstva ALADIN, hranice štátov a názvy,
  * pod mapou stupnica a popis (čas platnosti, beh, zdroj).
  */
-export async function exportAladinPng(opts: {
+export async function renderAladinPng(opts: {
   frameUrl: string;
   bounds: Bounds;
   viewBounds?: Bounds;
   spec: AladinLayer;
   caption: string;
-  fileName: string;
-}): Promise<void> {
+}): Promise<{ dataUrl: string; blob: Blob }> {
   const { z, X, Y, x0, y0, W, H, frame: placement } = exportGeometry(opts.bounds, opts.viewBounds);
   const LEG = opts.spec.style === "bar" ? 92 : 64;
 
@@ -135,7 +138,8 @@ export async function exportAladinPng(opts: {
   const draw = async (url: string) => {
     const imgs = await Promise.all(tiles.map((t) => loadImage(`${url}/${z}/${t.ty}/${t.tx}`)));
     imgs.forEach((img, i) => {
-      if (img) ctx.drawImage(img, tiles[i]!.tx * 256 - x0, tiles[i]!.ty * 256 - y0);
+      const tile = tiles[i];
+      if (img && tile) ctx.drawImage(img, tile.tx * 256 - x0, tile.ty * 256 - y0);
     });
   };
 
@@ -201,9 +205,36 @@ export async function exportAladinPng(opts: {
   const blob = await new Promise<Blob>((resolve, reject) =>
     canvas.toBlob((b) => (b ? resolve(b) : reject(new Error("Export zlyhal."))), "image/png"),
   );
-  const a = document.createElement("a");
-  a.href = URL.createObjectURL(blob);
-  a.download = opts.fileName;
-  a.click();
-  setTimeout(() => URL.revokeObjectURL(a.href), 10_000);
+  return { dataUrl: canvas.toDataURL("image/png"), blob };
+}
+
+export type ModelImageFormat = "original" | "fb" | "story";
+
+/** Fit the entire selected map and legend; social formats must never crop or stretch them. */
+export function modelFormatGeometry(width: number, height: number, format: ModelImageFormat) {
+  const W = format === "original" ? width : format === "fb" ? 1200 : 1080;
+  const H = format === "original" ? height : format === "fb" ? 1200 : 1920;
+  const scale = Math.min(W / width, H / height);
+  return { W, H, x: (W - width * scale) / 2, y: (H - height * scale) / 2, width: width * scale, height: height * scale };
+}
+
+export async function formatModelImage(source: string, format: ModelImageFormat) {
+  const image = await loadImage(source);
+  if (!image) throw new Error("Náhľad sa nepodarilo načítať.");
+  const g = modelFormatGeometry(image.width, image.height, format);
+  const canvas = document.createElement("canvas");
+  canvas.width = g.W;
+  canvas.height = g.H;
+  const ctx = canvas.getContext("2d");
+  if (!ctx) throw new Error("Obrázok sa nepodarilo vytvoriť.");
+  // Reuse the rendered map background, including in the social-format margins.
+  ctx.drawImage(image, 0, image.height - 1, 1, 1, 0, 0, 1, 1);
+  const pixel = ctx.getImageData(0, 0, 1, 1).data;
+  ctx.fillStyle = `rgb(${pixel[0]}, ${pixel[1]}, ${pixel[2]})`;
+  ctx.fillRect(0, 0, g.W, g.H);
+  ctx.drawImage(image, g.x, g.y, g.width, g.height);
+  const blob = await new Promise<Blob>((resolve, reject) =>
+    canvas.toBlob((b) => b ? resolve(b) : reject(new Error("Export zlyhal.")), "image/png"),
+  );
+  return { dataUrl: canvas.toDataURL("image/png"), blob };
 }

@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { barTicks, exportGeometry, legendColor } from "./aladin-export";
+import { barTicks, exportGeometry, legendColor, modelFormatGeometry } from "./aladin-export";
 import type { AladinLayer } from "./aladin";
 
 const t850: AladinLayer = {
@@ -13,6 +13,23 @@ const t850: AladinLayer = {
 };
 
 describe("aladin-export", () => {
+  it("keeps the original selected map dimensions", () => {
+    expect(modelFormatGeometry(1045, 610, "original")).toEqual({ W: 1045, H: 610, x: 0, y: 0, width: 1045, height: 610 });
+  });
+  it("fits the full map and legend into Facebook 1200 × 1200 without stretching", () => {
+    const g = modelFormatGeometry(1045, 610, "fb");
+    expect([g.W, g.H]).toEqual([1200, 1200]);
+    expect(g.width / g.height).toBeCloseTo(1045 / 610);
+    expect(g.width).toBe(1200);
+    expect(g.y).toBeGreaterThan(0);
+  });
+  it("fits the full regional map into Story 1080 × 1920 without cropping", () => {
+    const g = modelFormatGeometry(1811, 1313, "story");
+    expect([g.W, g.H]).toEqual([1080, 1920]);
+    expect(g.width / g.height).toBeCloseTo(1811 / 1313);
+    expect(g.width).toBe(1080);
+    expect(g.y + g.height).toBeLessThan(1920);
+  });
   const europe: [[number, number], [number, number]] = [[30, -15], [65, 40]];
 
   it("Slovensko exports only the selected bounds, retaining model coordinates", () => {

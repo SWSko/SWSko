@@ -55,3 +55,4 @@
 - Forecast verification stores model forecasts and station observations in separate service-role-only tables, joined and scored by the browser-safe forecast-eval module behind a role-checked server function; the station list is one JSON file shared with the ALADIN script so every model is read at the station point, never at a district seat.
 - Jobs tied to a Bratislava civil hour are scheduled at both UTC candidates and gate on the local hour inside the job, because pg_cron runs in UTC and would drift by an hour with daylight saving.
 - Model PNG exports receive selected view bounds separately from model image bounds; project and clip the original image into that view so Slovakia and regional downloads never stretch a full-Europe field.
+- Admin model exports render a frozen preview before downloading; format changes reuse that snapshot and contain the complete map and legend, so selection and valid time cannot drift or be cropped.
