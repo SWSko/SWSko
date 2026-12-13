@@ -83,8 +83,44 @@ function drawBarb(ctx: CanvasRenderingContext2D, x: number, y: number, u: number
   if (r >= 50) ctx.fill();
 }
 
+/**
+ * Obyčajná šípka: ukazuje smer, kam vietor fúka; dĺžka mierne rastie s rýchlosťou.
+ * Pre verejné mapy, kde meteorologické značky s pierkami nie sú zrozumiteľné.
+ */
+function drawArrow(ctx: CanvasRenderingContext2D, x: number, y: number, u: number, v: number) {
+  const s = Math.hypot(u, v);
+  if (s * KT < 2.5) {
+    ctx.beginPath();
+    ctx.arc(x, y, 2.5, 0, Math.PI * 2);
+    ctx.stroke();
+    return;
+  }
+  const dx = u / s;
+  const dy = -v / s; // obrazovka má y nadol
+  const L = 14 + (Math.min(s * KT, 40) / 40) * 14;
+  const head = 7;
+  const tipX = x + (dx * L) / 2;
+  const tipY = y + (dy * L) / 2;
+  ctx.beginPath();
+  ctx.moveTo(x - (dx * L) / 2, y - (dy * L) / 2);
+  ctx.lineTo(tipX, tipY);
+  ctx.moveTo(tipX - dx * head - dy * head * 0.6, tipY - dy * head + dx * head * 0.6);
+  ctx.lineTo(tipX, tipY);
+  ctx.lineTo(tipX - dx * head + dy * head * 0.6, tipY - dy * head - dx * head * 0.6);
+  ctx.stroke();
+}
+
 /** Barby strihu nad mapou; hustota podľa priblíženia (~SPACING px), mriežka ~7 km. */
-export default function ShearBarbs({ url, bounds }: { url: string; bounds: LatLngBoundsLiteral }) {
+export default function ShearBarbs({
+  url,
+  bounds,
+  symbol = "barb",
+}: {
+  url: string;
+  bounds: LatLngBoundsLiteral;
+  /** "arrow" = obyčajné šípky v smere prúdenia (verejné mapy) */
+  symbol?: "barb" | "arrow";
+}) {
   const map = useMap();
   const [grid, setGrid] = useState<VectorGrid | null>(null);
 
@@ -148,7 +184,7 @@ export default function ShearBarbs({ url, bounds }: { url: string; bounds: LatLn
         ctx.lineWidth = w;
         ctx.strokeStyle = color;
         ctx.fillStyle = color;
-        for (const [x, y, u, v] of pts) drawBarb(ctx, x, y, u, v);
+        for (const [x, y, u, v] of pts) (symbol === "arrow" ? drawArrow : drawBarb)(ctx, x, y, u, v);
       }
     };
     const clear = () => canvas.getContext("2d")?.clearRect(0, 0, canvas.width, canvas.height);
@@ -160,7 +196,7 @@ export default function ShearBarbs({ url, bounds }: { url: string; bounds: LatLn
       map.off("zoomstart", clear);
       canvas.remove();
     };
-  }, [map, grid, bounds]);
+  }, [map, grid, bounds, symbol]);
 
   return null;
 }

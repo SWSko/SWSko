@@ -104,6 +104,7 @@ export default function AladinMap({
   satelliteZoom = false,
   model = ALADIN_MODEL_INFO,
   countryBorders = false,
+  windArrows = false,
 }: {
   /** manifest v buckete */
   manifestPath?: string;
@@ -118,6 +119,8 @@ export default function AladinMap({
   model?: MapModelInfo;
   /** admin: jemné hranice všetkých štátov namiesto zvýrazneného Slovenska */
   countryBorders?: boolean;
+  /** verejné mapy: obyčajné šípky smeru vetra namiesto meteorologických značiek */
+  windArrows?: boolean;
 } = {}) {
   const base = useMemo(() => aladinBase(), []);
   const [manifest, setManifest] = useState<AladinManifest | null>(null);
@@ -250,7 +253,11 @@ export default function AladinMap({
             zIndex={650}
           />
           {manifest?.layers[layer]?.vectors && active != null && bounds ? (
-            <ShearBarbs url={aladinVectorUrl(base, manifest, layer, active)} bounds={bounds} />
+            <ShearBarbs
+              url={aladinVectorUrl(base, manifest, layer, active)}
+              bounds={bounds}
+              symbol={windArrows ? "arrow" : "barb"}
+            />
           ) : null}
           {countryBorders ? <CountryBorders /> : <SkBorder />}
           {satelliteZoom ? (

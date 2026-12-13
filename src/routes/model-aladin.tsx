@@ -33,7 +33,7 @@ const MODELS: Record<
     extra: "aladin-upper/latest.json",
     layers: ALADIN_LAYERS,
     info: ALADIN_MODEL_INFO,
-    note: "Dáta: numerický model ALADIN Českého hydrometeorologického ústavu (opendata.chmi.cz, CC BY 4.0), rozlíšenie 2,3 km. Mapy sa obnovujú 4× denne po každom behu modelu (00, 06, 12 a 18 UTC). Simulovaný radar ukazuje najvyššiu intenzitu zrážok počas hodiny. Smer vetra (vietor 10 m nad zemou) je po 3 hodinách. Nový sneh je prepočet 1 mm vody ≈ 1 cm snehu, snehová pokrývka je odhad z vodnej hodnoty snehu. Ide o výstup modelu, nie o pozorovanie.",
+    note: "Dáta: numerický model ALADIN Českého hydrometeorologického ústavu (opendata.chmi.cz, CC BY 4.0), rozlíšenie 2,3 km. Mapy sa obnovujú 4× denne po každom behu modelu (00, 06, 12 a 18 UTC). Simulovaný radar ukazuje najvyššiu intenzitu zrážok počas hodiny. Smer vetra (vietor 10 m nad zemou) je po 3 hodinách; šípky ukazujú, kam vietor fúka, dlhšia šípka znamená silnejší vietor. Nový sneh je prepočet 1 mm vody ≈ 1 cm snehu, snehová pokrývka je odhad z vodnej hodnoty snehu. Ide o výstup modelu, nie o pozorovanie.",
   },
   "icon-eu": {
     tab: "ICON-EU 6,5 km",
@@ -124,6 +124,7 @@ function ModelPage() {
             extraManifestPath={m.extra}
             layers={m.layers}
             model={m.info}
+            windArrows
           />
         </Suspense>
       </ClientOnly>
