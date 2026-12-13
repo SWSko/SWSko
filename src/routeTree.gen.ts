@@ -118,6 +118,7 @@ import { Route as AuthenticatedAdminTvorbaPredpovedeRouteImport } from './routes
 import { Route as AuthenticatedAdminUpozorneniaRouteImport } from './routes/_authenticated/admin.upozornenia'
 import { Route as AuthenticatedAdminUpozorneniaStatistikaRouteImport } from './routes/_authenticated/admin.upozornenia-statistika'
 import { Route as AuthenticatedAdminVietorRouteImport } from './routes/_authenticated/admin.vietor'
+import { Route as AuthenticatedAdminVyhodnoteniePredpovediRouteImport } from './routes/_authenticated/admin.vyhodnotenie-predpovedi'
 import { Route as AuthenticatedAdminVyskoveMapyRouteImport } from './routes/_authenticated/admin.vyskove-mapy'
 import { Route as ApiPublicLegacyLoginRouteImport } from './routes/api/public/legacy-login'
 import { Route as ApiPublicMigrateUsersRouteImport } from './routes/api/public/migrate-users'
@@ -136,6 +137,7 @@ import { Route as ApiPublicHooksAladinDispatchRouteImport } from './routes/api/p
 import { Route as ApiPublicHooksAtStationsPollRouteImport } from './routes/api/public/hooks/at-stations-poll'
 import { Route as ApiPublicHooksCzStationsPollRouteImport } from './routes/api/public/hooks/cz-stations-poll'
 import { Route as ApiPublicHooksDailyMaxFacebookRouteImport } from './routes/api/public/hooks/daily-max-facebook'
+import { Route as ApiPublicHooksForecastEvalRouteImport } from './routes/api/public/hooks/forecast-eval'
 import { Route as ApiPublicHooksHeatPollRouteImport } from './routes/api/public/hooks/heat-poll'
 import { Route as ApiPublicHooksHourlyFacebookRouteImport } from './routes/api/public/hooks/hourly-facebook'
 import { Route as ApiPublicHooksHuStationsPollRouteImport } from './routes/api/public/hooks/hu-stations-poll'
@@ -730,6 +732,12 @@ const AuthenticatedAdminVietorRoute =
     path: '/vietor',
     getParentRoute: () => AuthenticatedAdminRoute,
   } as any)
+const AuthenticatedAdminVyhodnoteniePredpovediRoute =
+  AuthenticatedAdminVyhodnoteniePredpovediRouteImport.update({
+    id: '/vyhodnotenie-predpovedi',
+    path: '/vyhodnotenie-predpovedi',
+    getParentRoute: () => AuthenticatedAdminRoute,
+  } as any)
 const AuthenticatedAdminVyskoveMapyRoute =
   AuthenticatedAdminVyskoveMapyRouteImport.update({
     id: '/vyskove-mapy',
@@ -829,6 +837,12 @@ const ApiPublicHooksDailyMaxFacebookRoute =
   ApiPublicHooksDailyMaxFacebookRouteImport.update({
     id: '/api/public/hooks/daily-max-facebook',
     path: '/api/public/hooks/daily-max-facebook',
+    getParentRoute: () => rootRouteImport,
+  } as any)
+const ApiPublicHooksForecastEvalRoute =
+  ApiPublicHooksForecastEvalRouteImport.update({
+    id: '/api/public/hooks/forecast-eval',
+    path: '/api/public/hooks/forecast-eval',
     getParentRoute: () => rootRouteImport,
   } as any)
 const ApiPublicHooksHeatPollRoute = ApiPublicHooksHeatPollRouteImport.update({
@@ -1139,6 +1153,7 @@ export interface FileRoutesByFullPath {
   '/admin/upozornenia': typeof AuthenticatedAdminUpozorneniaRoute
   '/admin/upozornenia-statistika': typeof AuthenticatedAdminUpozorneniaStatistikaRoute
   '/admin/vietor': typeof AuthenticatedAdminVietorRoute
+  '/admin/vyhodnotenie-predpovedi': typeof AuthenticatedAdminVyhodnoteniePredpovediRoute
   '/admin/vyskove-mapy': typeof AuthenticatedAdminVyskoveMapyRoute
   '/api/public/legacy-login': typeof ApiPublicLegacyLoginRoute
   '/api/public/migrate-users': typeof ApiPublicMigrateUsersRoute
@@ -1155,6 +1170,7 @@ export interface FileRoutesByFullPath {
   '/api/public/hooks/at-stations-poll': typeof ApiPublicHooksAtStationsPollRoute
   '/api/public/hooks/cz-stations-poll': typeof ApiPublicHooksCzStationsPollRoute
   '/api/public/hooks/daily-max-facebook': typeof ApiPublicHooksDailyMaxFacebookRoute
+  '/api/public/hooks/forecast-eval': typeof ApiPublicHooksForecastEvalRoute
   '/api/public/hooks/heat-poll': typeof ApiPublicHooksHeatPollRoute
   '/api/public/hooks/hourly-facebook': typeof ApiPublicHooksHourlyFacebookRoute
   '/api/public/hooks/hu-stations-poll': typeof ApiPublicHooksHuStationsPollRoute
@@ -1296,6 +1312,7 @@ export interface FileRoutesByTo {
   '/admin/upozornenia': typeof AuthenticatedAdminUpozorneniaRoute
   '/admin/upozornenia-statistika': typeof AuthenticatedAdminUpozorneniaStatistikaRoute
   '/admin/vietor': typeof AuthenticatedAdminVietorRoute
+  '/admin/vyhodnotenie-predpovedi': typeof AuthenticatedAdminVyhodnoteniePredpovediRoute
   '/admin/vyskove-mapy': typeof AuthenticatedAdminVyskoveMapyRoute
   '/api/public/legacy-login': typeof ApiPublicLegacyLoginRoute
   '/api/public/migrate-users': typeof ApiPublicMigrateUsersRoute
@@ -1312,6 +1329,7 @@ export interface FileRoutesByTo {
   '/api/public/hooks/at-stations-poll': typeof ApiPublicHooksAtStationsPollRoute
   '/api/public/hooks/cz-stations-poll': typeof ApiPublicHooksCzStationsPollRoute
   '/api/public/hooks/daily-max-facebook': typeof ApiPublicHooksDailyMaxFacebookRoute
+  '/api/public/hooks/forecast-eval': typeof ApiPublicHooksForecastEvalRoute
   '/api/public/hooks/heat-poll': typeof ApiPublicHooksHeatPollRoute
   '/api/public/hooks/hourly-facebook': typeof ApiPublicHooksHourlyFacebookRoute
   '/api/public/hooks/hu-stations-poll': typeof ApiPublicHooksHuStationsPollRoute
@@ -1461,6 +1479,7 @@ export interface FileRoutesById {
   '/_authenticated/admin/upozornenia': typeof AuthenticatedAdminUpozorneniaRoute
   '/_authenticated/admin/upozornenia-statistika': typeof AuthenticatedAdminUpozorneniaStatistikaRoute
   '/_authenticated/admin/vietor': typeof AuthenticatedAdminVietorRoute
+  '/_authenticated/admin/vyhodnotenie-predpovedi': typeof AuthenticatedAdminVyhodnoteniePredpovediRoute
   '/_authenticated/admin/vyskove-mapy': typeof AuthenticatedAdminVyskoveMapyRoute
   '/api/public/legacy-login': typeof ApiPublicLegacyLoginRoute
   '/api/public/migrate-users': typeof ApiPublicMigrateUsersRoute
@@ -1477,6 +1496,7 @@ export interface FileRoutesById {
   '/api/public/hooks/at-stations-poll': typeof ApiPublicHooksAtStationsPollRoute
   '/api/public/hooks/cz-stations-poll': typeof ApiPublicHooksCzStationsPollRoute
   '/api/public/hooks/daily-max-facebook': typeof ApiPublicHooksDailyMaxFacebookRoute
+  '/api/public/hooks/forecast-eval': typeof ApiPublicHooksForecastEvalRoute
   '/api/public/hooks/heat-poll': typeof ApiPublicHooksHeatPollRoute
   '/api/public/hooks/hourly-facebook': typeof ApiPublicHooksHourlyFacebookRoute
   '/api/public/hooks/hu-stations-poll': typeof ApiPublicHooksHuStationsPollRoute
@@ -1626,6 +1646,7 @@ export interface FileRouteTypes {
     | '/admin/upozornenia'
     | '/admin/upozornenia-statistika'
     | '/admin/vietor'
+    | '/admin/vyhodnotenie-predpovedi'
     | '/admin/vyskove-mapy'
     | '/api/public/legacy-login'
     | '/api/public/migrate-users'
@@ -1642,6 +1663,7 @@ export interface FileRouteTypes {
     | '/api/public/hooks/at-stations-poll'
     | '/api/public/hooks/cz-stations-poll'
     | '/api/public/hooks/daily-max-facebook'
+    | '/api/public/hooks/forecast-eval'
     | '/api/public/hooks/heat-poll'
     | '/api/public/hooks/hourly-facebook'
     | '/api/public/hooks/hu-stations-poll'
@@ -1783,6 +1805,7 @@ export interface FileRouteTypes {
     | '/admin/upozornenia'
     | '/admin/upozornenia-statistika'
     | '/admin/vietor'
+    | '/admin/vyhodnotenie-predpovedi'
     | '/admin/vyskove-mapy'
     | '/api/public/legacy-login'
     | '/api/public/migrate-users'
@@ -1799,6 +1822,7 @@ export interface FileRouteTypes {
     | '/api/public/hooks/at-stations-poll'
     | '/api/public/hooks/cz-stations-poll'
     | '/api/public/hooks/daily-max-facebook'
+    | '/api/public/hooks/forecast-eval'
     | '/api/public/hooks/heat-poll'
     | '/api/public/hooks/hourly-facebook'
     | '/api/public/hooks/hu-stations-poll'
@@ -1947,6 +1971,7 @@ export interface FileRouteTypes {
     | '/_authenticated/admin/upozornenia'
     | '/_authenticated/admin/upozornenia-statistika'
     | '/_authenticated/admin/vietor'
+    | '/_authenticated/admin/vyhodnotenie-predpovedi'
     | '/_authenticated/admin/vyskove-mapy'
     | '/api/public/legacy-login'
     | '/api/public/migrate-users'
@@ -1963,6 +1988,7 @@ export interface FileRouteTypes {
     | '/api/public/hooks/at-stations-poll'
     | '/api/public/hooks/cz-stations-poll'
     | '/api/public/hooks/daily-max-facebook'
+    | '/api/public/hooks/forecast-eval'
     | '/api/public/hooks/heat-poll'
     | '/api/public/hooks/hourly-facebook'
     | '/api/public/hooks/hu-stations-poll'
@@ -2088,6 +2114,7 @@ export interface RootRouteChildren {
   ApiPublicHooksAtStationsPollRoute: typeof ApiPublicHooksAtStationsPollRoute
   ApiPublicHooksCzStationsPollRoute: typeof ApiPublicHooksCzStationsPollRoute
   ApiPublicHooksDailyMaxFacebookRoute: typeof ApiPublicHooksDailyMaxFacebookRoute
+  ApiPublicHooksForecastEvalRoute: typeof ApiPublicHooksForecastEvalRoute
   ApiPublicHooksHeatPollRoute: typeof ApiPublicHooksHeatPollRoute
   ApiPublicHooksHourlyFacebookRoute: typeof ApiPublicHooksHourlyFacebookRoute
   ApiPublicHooksHuStationsPollRoute: typeof ApiPublicHooksHuStationsPollRoute
@@ -2890,6 +2917,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AuthenticatedAdminVietorRouteImport
       parentRoute: typeof AuthenticatedAdminRoute
     }
+    '/_authenticated/admin/vyhodnotenie-predpovedi': {
+      id: '/_authenticated/admin/vyhodnotenie-predpovedi'
+      path: '/vyhodnotenie-predpovedi'
+      fullPath: '/admin/vyhodnotenie-predpovedi'
+      preLoaderRoute: typeof AuthenticatedAdminVyhodnoteniePredpovediRouteImport
+      parentRoute: typeof AuthenticatedAdminRoute
+    }
     '/_authenticated/admin/vyskove-mapy': {
       id: '/_authenticated/admin/vyskove-mapy'
       path: '/vyskove-mapy'
@@ -3014,6 +3048,13 @@ declare module '@tanstack/react-router' {
       path: '/api/public/hooks/daily-max-facebook'
       fullPath: '/api/public/hooks/daily-max-facebook'
       preLoaderRoute: typeof ApiPublicHooksDailyMaxFacebookRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/api/public/hooks/forecast-eval': {
+      id: '/api/public/hooks/forecast-eval'
+      path: '/api/public/hooks/forecast-eval'
+      fullPath: '/api/public/hooks/forecast-eval'
+      preLoaderRoute: typeof ApiPublicHooksForecastEvalRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/api/public/hooks/heat-poll': {
@@ -3282,6 +3323,7 @@ interface AuthenticatedAdminRouteChildren {
   AuthenticatedAdminUpozorneniaRoute: typeof AuthenticatedAdminUpozorneniaRoute
   AuthenticatedAdminUpozorneniaStatistikaRoute: typeof AuthenticatedAdminUpozorneniaStatistikaRoute
   AuthenticatedAdminVietorRoute: typeof AuthenticatedAdminVietorRoute
+  AuthenticatedAdminVyhodnoteniePredpovediRoute: typeof AuthenticatedAdminVyhodnoteniePredpovediRoute
   AuthenticatedAdminVyskoveMapyRoute: typeof AuthenticatedAdminVyskoveMapyRoute
   AuthenticatedAdminIndexRoute: typeof AuthenticatedAdminIndexRoute
   AuthenticatedAdminArticlesSlugRoute: typeof AuthenticatedAdminArticlesSlugRoute
@@ -3313,6 +3355,8 @@ const AuthenticatedAdminRouteChildren: AuthenticatedAdminRouteChildren = {
   AuthenticatedAdminUpozorneniaStatistikaRoute:
     AuthenticatedAdminUpozorneniaStatistikaRoute,
   AuthenticatedAdminVietorRoute: AuthenticatedAdminVietorRoute,
+  AuthenticatedAdminVyhodnoteniePredpovediRoute:
+    AuthenticatedAdminVyhodnoteniePredpovediRoute,
   AuthenticatedAdminVyskoveMapyRoute: AuthenticatedAdminVyskoveMapyRoute,
   AuthenticatedAdminIndexRoute: AuthenticatedAdminIndexRoute,
   AuthenticatedAdminArticlesSlugRoute: AuthenticatedAdminArticlesSlugRoute,
@@ -3507,6 +3551,7 @@ const rootRouteChildren: RootRouteChildren = {
   ApiPublicHooksAtStationsPollRoute: ApiPublicHooksAtStationsPollRoute,
   ApiPublicHooksCzStationsPollRoute: ApiPublicHooksCzStationsPollRoute,
   ApiPublicHooksDailyMaxFacebookRoute: ApiPublicHooksDailyMaxFacebookRoute,
+  ApiPublicHooksForecastEvalRoute: ApiPublicHooksForecastEvalRoute,
   ApiPublicHooksHeatPollRoute: ApiPublicHooksHeatPollRoute,
   ApiPublicHooksHourlyFacebookRoute: ApiPublicHooksHourlyFacebookRoute,
   ApiPublicHooksHuStationsPollRoute: ApiPublicHooksHuStationsPollRoute,

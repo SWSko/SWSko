@@ -175,3 +175,10 @@
 - [x] Hodinová predpoveď: výber dňa (24 h / zajtra / pozajtra), pás po hodinách s ikonami, úhrn v mm v grafe
 - [x] Štítky rizikového počasia na karte dňa (mráz, vietor, výdatné zrážky, nový sneh, poľadovica, búrky, horúčava)
 - Overené: testy pravidiel a hľadania, v prehliadači hľadanie, poloha, prepínanie dní, telefón bez pretekania. Štítky sa na živých dátach neukázali (pokojné počasie) – overené len testom.
+
+## Vyhodnotenie predpovedí v administrácii (13. 12.)
+- [x] Ukladanie predpovedí 8 modelov na zajtrajšok o 23:00 pre 20 staníc SHMÚ
+- [x] Nočné doplnenie nameraných hodnôt (teplota, náraz vetra, 24 h úhrn zrážok)
+- [x] Stránka /admin/vyhodnotenie-predpovedi: rebríček, víťaz po dňoch, podľa staníc
+- [x] ALADIN 2,3 km v bodoch staníc (úprava spracovania; prejaví sa od ďalšieho behu)
+- [ ] Po zverejnení a prvom celom dni skontrolovať prvý rebríček (čaká na zverejnenie a dáta)

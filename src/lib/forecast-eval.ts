@@ -1,0 +1,239 @@
+/**
+ * Vyhodnotenie predpovedí modelov voči meraniam staníc SHMÚ (administrácia).
+ * Modul je bezpečný pre prehliadač – pravidlá bodovania sú na jednom mieste.
+ */
+import stations from "./forecast-eval-stations.json";
+
+export type EvalStation = { id: number; name: string; lat: number; lon: number };
+export const EVAL_STATIONS: EvalStation[] = stations;
+
+export const ALADIN_MODEL = "aladin";
+
+/** Modely z Open-Meteo v bode stanice; ALADIN 2,3 km pochádza z vlastného spracovania. */
+export const EVAL_MODELS = [
+  { id: ALADIN_MODEL, label: "ALADIN 2,3 km (ČHMÚ)" },
+  { id: "icon_d2", label: "ICON-D2 2,2 km" },
+  { id: "icon_seamless", label: "ICON (DWD)" },
+  { id: "ecmwf_ifs025", label: "ECMWF IFS" },
+  { id: "meteofrance_arpege_europe", label: "ARPEGE" },
+  { id: "knmi_harmonie_arome_europe", label: "HARMONIE" },
+  { id: "ukmo_seamless", label: "UKMO" },
+  { id: "gfs_seamless", label: "GFS" },
+] as const;
+
+export function modelLabel(id: string): string {
+  return EVAL_MODELS.find((m) => m.id === id)?.label ?? id;
+}
+
+/** Deň so zrážkami: úhrn aspoň 0,5 mm. */
+export const WET_MM = 0.5;
+
+export type DayValues = {
+  tmax: number | null;
+  tmin: number | null;
+  /** mm */
+  precip: number | null;
+  /** km/h */
+  gust: number | null;
+};
+
+export type EvalPair = { forecast: DayValues; observed: DayValues };
+
+export type ModelSummary = {
+  model: string;
+  /** počet dvojíc stanica–deň, v ktorých sa dalo porovnať aspoň niečo */
+  cases: number;
+  /** priemerná absolútna chyba */
+  tmaxMae: number | null;
+  tminMae: number | null;
+  /** priemerná odchýlka (plus = model predpovedá teplejšie) */
+  tmaxBias: number | null;
+  tminBias: number | null;
+  gustMae: number | null;
+  precipMae: number | null;
+  /** podiel dní, keď model trafil „prší / neprší“ (0–100) */
+  precipHit: number | null;
+  /** celková známka 0–100 */
+  score: number | null;
+};
+
+const mean = (list: number[]) =>
+  list.length ? list.reduce((a, b) => a + b, 0) / list.length : null;
+const clamp = (v: number) => Math.max(0, Math.min(100, v));
+const round = (v: number | null, digits = 1) =>
+  v == null ? null : Math.round(v * 10 ** digits) / 10 ** digits;
+
+/**
+ * Celková známka 0–100: teplota 50 %, zrážky 30 %, vietor 20 %.
+ * Teplota: 100 bodov pri nulovej chybe, 0 bodov pri priemernej chybe 4 °C.
+ * Zrážky: podiel správne určených dní (prší / neprší).
+ * Vietor: 100 bodov pri nulovej chybe, 0 bodov pri chybe nárazu 25 km/h.
+ * Chýbajúca zložka sa vynechá a váhy sa prepočítajú.
+ */
+export function overallScore(parts: {
+  tempMae: number | null;
+  precipHit: number | null;
+  gustMae: number | null;
+}): number | null {
+  const items: Array<[number, number]> = [];
+  if (parts.tempMae != null) items.push([0.5, clamp(100 - 25 * parts.tempMae)]);
+  if (parts.precipHit != null) items.push([0.3, clamp(parts.precipHit)]);
+  if (parts.gustMae != null) items.push([0.2, clamp(100 - 4 * parts.gustMae)]);
+  const weight = items.reduce((a, [w]) => a + w, 0);
+  if (!weight) return null;
+  return Math.round(items.reduce((a, [w, v]) => a + w * v, 0) / weight);
+}
+
+export function summarize(model: string, pairs: EvalPair[]): ModelSummary {
+  const diffs = (key: keyof DayValues) =>
+    pairs.flatMap((p) => {
+      const f = p.forecast[key];
+      const o = p.observed[key];
+      return f == null || o == null ? [] : [f - o];
+    });
+  const abs = (list: number[]) => mean(list.map(Math.abs));
+  const tmax = diffs("tmax");
+  const tmin = diffs("tmin");
+  const gust = diffs("gust");
+  const precip = diffs("precip");
+  const hits = pairs.flatMap((p) => {
+    const f = p.forecast.precip;
+    const o = p.observed.precip;
+    return f == null || o == null ? [] : [f >= WET_MM === o >= WET_MM ? 100 : 0];
+  });
+  const cases = pairs.filter((p) =>
+    (["tmax", "tmin", "precip", "gust"] as const).some(
+      (k) => p.forecast[k] != null && p.observed[k] != null,
+    ),
+  ).length;
+  const tempMae = abs([...tmax, ...tmin]);
+  const precipHit = mean(hits);
+  const gustMae = abs(gust);
+  return {
+    model,
+    cases,
+    tmaxMae: round(abs(tmax)),
+    tminMae: round(abs(tmin)),
+    tmaxBias: round(mean(tmax)),
+    tminBias: round(mean(tmin)),
+    gustMae: round(gustMae, 0),
+    precipMae: round(abs(precip)),
+    precipHit: round(precipHit, 0),
+    score: overallScore({ tempMae, precipHit, gustMae }),
+  };
+}
+
+/** Zoradí modely od najpresnejšieho; modely bez známky idú na koniec. */
+export function rankModels(list: ModelSummary[]): ModelSummary[] {
+  return [...list].sort(
+    (a, b) => (b.score ?? -1) - (a.score ?? -1) || a.model.localeCompare(b.model),
+  );
+}
+
+export type ForecastEvalRow = { date: string; stationId: number; model: string } & DayValues;
+export type ObservationRow = { date: string; stationId: number } & DayValues;
+
+export type ForecastEval = {
+  days: number;
+  /** dni, ktoré majú predpoveď aj merania */
+  evaluatedDays: number;
+  /** dni s uloženou predpoveďou, ktoré ešte čakajú na merania */
+  pendingDays: string[];
+  overall: ModelSummary[];
+  byDay: Array<{ date: string; models: ModelSummary[] }>;
+  byStation: Array<{ stationId: number; name: string; models: ModelSummary[] }>;
+};
+
+/** Spojí uložené predpovede s meraniami a zostaví rebríčky. */
+export function buildForecastEval(
+  days: number,
+  forecasts: ForecastEvalRow[],
+  observations: ObservationRow[],
+): ForecastEval {
+  const observed = new Map(observations.map((o) => [`${o.date}|${o.stationId}`, o]));
+  const all = new Map<string, EvalPair[]>();
+  const perDay = new Map<string, Map<string, EvalPair[]>>();
+  const perStation = new Map<number, Map<string, EvalPair[]>>();
+  const forecastDays = new Set<string>();
+  const push = <K>(map: Map<K, Map<string, EvalPair[]>>, key: K, model: string, pair: EvalPair) => {
+    const inner = map.get(key) ?? new Map<string, EvalPair[]>();
+    map.set(key, inner);
+    inner.set(model, [...(inner.get(model) ?? []), pair]);
+  };
+  for (const f of forecasts) {
+    forecastDays.add(f.date);
+    const o = observed.get(`${f.date}|${f.stationId}`);
+    if (!o) continue;
+    const pair: EvalPair = { forecast: f, observed: o };
+    all.set(f.model, [...(all.get(f.model) ?? []), pair]);
+    push(perDay, f.date, f.model, pair);
+    push(perStation, f.stationId, f.model, pair);
+  }
+  const ranked = (map: Map<string, EvalPair[]>) =>
+    rankModels(
+      [...map].map(([model, pairs]) => summarize(model, pairs)).filter((s) => s.cases > 0),
+    );
+  const byDay = [...perDay]
+    .map(([date, models]) => ({ date, models: ranked(models) }))
+    .filter((d) => d.models.length > 0)
+    .sort((a, b) => b.date.localeCompare(a.date));
+  const done = new Set(byDay.map((d) => d.date));
+  return {
+    days,
+    evaluatedDays: byDay.length,
+    pendingDays: [...forecastDays].filter((d) => !done.has(d)).sort(),
+    overall: ranked(all),
+    byDay,
+    byStation: EVAL_STATIONS.flatMap((s) => {
+      const models = perStation.get(s.id);
+      const list = models ? ranked(models) : [];
+      return list.length ? [{ stationId: s.id, name: s.name, models: list }] : [];
+    }),
+  };
+}
+
+/** Miestny dátum v Bratislave posunutý o `offsetDays`. */
+export function bratislavaDay(now: Date, offsetDays = 0): string {
+  const today = new Intl.DateTimeFormat("en-CA", {
+    timeZone: "Europe/Bratislava",
+    year: "numeric",
+    month: "2-digit",
+    day: "2-digit",
+  }).format(now);
+  return new Date(Date.parse(`${today}T12:00:00Z`) + offsetDays * 86_400_000)
+    .toISOString()
+    .slice(0, 10);
+}
+
+export function bratislavaHour(now: Date): number {
+  return Number(
+    new Intl.DateTimeFormat("en-GB", {
+      timeZone: "Europe/Bratislava",
+      hour: "2-digit",
+      hourCycle: "h23",
+    }).format(now),
+  );
+}
+
+/** Okamih miestnej polnoci (začiatok dňa) v Bratislave. */
+export function bratislavaMidnight(isoDay: string): Date {
+  for (const offset of [1, 2]) {
+    const at = new Date(Date.parse(`${isoDay}T00:00:00Z`) - offset * 3_600_000);
+    if (bratislavaDay(at) === isoDay && bratislavaHour(at) === 0) return at;
+  }
+  return new Date(Date.parse(`${isoDay}T00:00:00Z`) - 3_600_000);
+}
+
+/**
+ * Koniec obdobia z popisu SHMÚ („… za 24 hod. k dátumu a času 13.12.2026 11:00“)
+ * ako miestny deň a hodina; null, ak popis nemá očakávaný tvar.
+ */
+export function parseShmuPeriodEnd(label: string | null): { day: string; time: string } | null {
+  const m = label?.match(/(\d{1,2})\.(\d{1,2})\.(\d{4})\s+(\d{1,2}):(\d{2})/);
+  if (!m) return null;
+  const [, d, mo, y, h, mi] = m;
+  return {
+    day: `${y}-${mo!.padStart(2, "0")}-${d!.padStart(2, "0")}`,
+    time: `${h!.padStart(2, "0")}:${mi}`,
+  };
+}

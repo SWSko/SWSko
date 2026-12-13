@@ -3,6 +3,7 @@ import { requireSupabaseAuth } from "@/integrations/supabase/auth-middleware";
 import { PAGE_TITLES } from "@/lib/page-titles";
 import type { UserGeoStats } from "@/lib/user-geo-stats";
 import type { PushStats, ReportStats, StationHealthStats } from "@/lib/admin-stats";
+import type { ForecastEval } from "@/lib/forecast-eval";
 
 export type StatsPeriod = "7d" | "30d" | "365d" | "all";
 
@@ -267,4 +268,16 @@ export const getStationHealth = createServerFn({ method: "GET" })
     await requireStaff(context);
     const { loadStationHealth } = await import("@/lib/admin-stats.server");
     return loadStationHealth();
+  });
+
+/** Vyhodnotenie predpovedí modelov voči meraniam staníc SHMÚ. */
+export const getForecastEval = createServerFn({ method: "GET" })
+  .middleware([requireSupabaseAuth])
+  .inputValidator((input: { days?: number }) => ({
+    days: input?.days === 7 ? 7 : input?.days === 90 ? 90 : 30,
+  }))
+  .handler(async ({ data, context }): Promise<ForecastEval> => {
+    await requireStaff(context);
+    const { loadForecastEval } = await import("@/lib/forecast-eval.server");
+    return loadForecastEval(data.days);
   });

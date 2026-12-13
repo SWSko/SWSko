@@ -1,0 +1,234 @@
+import { useState } from "react";
+import { createFileRoute } from "@tanstack/react-router";
+import { useQuery } from "@tanstack/react-query";
+import { useServerFn } from "@tanstack/react-start";
+import { TargetIcon, TrophyIcon } from "lucide-react";
+import { Card, Kpi, StatsPage, Toggle } from "@/components/admin/StatsBits";
+import { getForecastEval } from "@/lib/stats.functions";
+import { EVAL_STATIONS, modelLabel, type ModelSummary } from "@/lib/forecast-eval";
+
+export const Route = createFileRoute("/_authenticated/admin/vyhodnotenie-predpovedi")({
+  component: ForecastEvalPage,
+  head: () => ({
+    meta: [
+      { title: "Vyhodnotenie predpovedí | Administrácia" },
+      {
+        name: "description",
+        content: "Ktorý model predpovedal najpresnejšie podľa meraní staníc SHMÚ.",
+      },
+      { name: "robots", content: "noindex" },
+    ],
+  }),
+});
+
+type Period = "7" | "30" | "90";
+
+const dayLabel = (iso: string) =>
+  new Date(`${iso}T12:00:00Z`).toLocaleDateString("sk-SK", {
+    weekday: "short",
+    day: "numeric",
+    month: "numeric",
+    timeZone: "UTC",
+  });
+const dec = (v: number | null, unit: string) =>
+  v == null ? "–" : `${v.toLocaleString("sk-SK", { minimumFractionDigits: unit === "km/h" || unit === "%" ? 0 : 1 })} ${unit}`;
+const bias = (v: number | null) =>
+  v == null ? "" : `${v > 0 ? "+" : v < 0 ? "−" : ""}${Math.abs(v).toLocaleString("sk-SK", { minimumFractionDigits: 1 })}`;
+
+function scoreColor(score: number | null): string {
+  if (score == null) return "var(--muted-foreground)";
+  return score >= 80 ? "#22c55e" : score >= 60 ? "#f59e0b" : "#ef4444";
+}
+
+function ModelTable({ models }: { models: ModelSummary[] }) {
+  return (
+    <div className="relative overflow-x-auto">
+      <table className="w-full min-w-[640px] text-sm">
+        <thead>
+          <tr className="border-b border-border/60 text-left text-xs uppercase tracking-wide text-muted-foreground">
+            <th scope="col" className="py-2 pr-3 font-medium">Model</th>
+            <th scope="col" className="px-2 py-2 text-right font-medium">Známka</th>
+            <th scope="col" className="px-2 py-2 text-right font-medium">Max. teplota</th>
+            <th scope="col" className="px-2 py-2 text-right font-medium">Min. teplota</th>
+            <th scope="col" className="px-2 py-2 text-right font-medium">Náraz vetra</th>
+            <th scope="col" className="px-2 py-2 text-right font-medium">Zrážky áno/nie</th>
+            <th scope="col" className="px-2 py-2 text-right font-medium">Úhrn</th>
+            <th scope="col" className="py-2 pl-2 text-right font-medium">Porovnaní</th>
+          </tr>
+        </thead>
+        <tbody>
+          {models.map((m, i) => (
+            <tr key={m.model} className="border-b border-border/30 last:border-0">
+              <th scope="row" className="py-2 pr-3 text-left font-medium">
+                <span className="mr-2 inline-block w-5 text-right tabular-nums text-muted-foreground">{i + 1}.</span>
+                {modelLabel(m.model)}
+              </th>
+              <td className="px-2 py-2 text-right font-bold tabular-nums" style={{ color: scoreColor(m.score) }}>
+                {m.score ?? "–"}
+              </td>
+              <td className="px-2 py-2 text-right tabular-nums">
+                {dec(m.tmaxMae, "°C")}
+                {m.tmaxBias != null && <span className="ml-1 text-xs text-muted-foreground">({bias(m.tmaxBias)})</span>}
+              </td>
+              <td className="px-2 py-2 text-right tabular-nums">
+                {dec(m.tminMae, "°C")}
+                {m.tminBias != null && <span className="ml-1 text-xs text-muted-foreground">({bias(m.tminBias)})</span>}
+              </td>
+              <td className="px-2 py-2 text-right tabular-nums">{dec(m.gustMae, "km/h")}</td>
+              <td className="px-2 py-2 text-right tabular-nums">{dec(m.precipHit, "%")}</td>
+              <td className="px-2 py-2 text-right tabular-nums">{dec(m.precipMae, "mm")}</td>
+              <td className="py-2 pl-2 text-right tabular-nums text-muted-foreground">{m.cases}</td>
+            </tr>
+          ))}
+        </tbody>
+      </table>
+    </div>
+  );
+}
+
+function ForecastEvalPage() {
+  const [period, setPeriod] = useState<Period>("30");
+  const fetchEval = useServerFn(getForecastEval);
+  const { data, isLoading, error } = useQuery({
+    queryKey: ["forecast-eval", period],
+    queryFn: () => fetchEval({ data: { days: Number(period) } }),
+    staleTime: 5 * 60_000,
+  });
+  const best = data?.overall[0];
+
+  return (
+    <StatsPage
+      icon={TargetIcon}
+      title="Vyhodnotenie predpovedí"
+      desc="Ktorý model trafil počasie najpresnejšie – predpoveď uložená o 23:00 na ďalší deň oproti meraniam staníc SHMÚ."
+      loading={isLoading}
+      error={!!error}
+    >
+      <div className="mt-6">
+        <Toggle<Period>
+          label="Obdobie"
+          value={period}
+          onChange={setPeriod}
+          options={[
+            { value: "7", label: "7 dní" },
+            { value: "30", label: "30 dní" },
+            { value: "90", label: "90 dní" },
+          ]}
+        />
+      </div>
+
+      {data && data.evaluatedDays === 0 && (
+        <Card className="mt-6">
+          <h2 className="text-base font-semibold">Zatiaľ nie je čo vyhodnotiť</h2>
+          <p className="mt-2 text-sm text-muted-foreground">
+            Predpovede sa ukladajú každý večer o 23:00 na nasledujúci deň a merania staníc sa k nim
+            doplnia po jeho skončení. Prvý rebríček sa preto objaví až ráno po prvom celom dni.
+          </p>
+          {data.pendingDays.length > 0 && (
+            <p className="mt-2 text-sm">
+              Uložená predpoveď čaká na merania: {data.pendingDays.map(dayLabel).join(", ")}.
+            </p>
+          )}
+        </Card>
+      )}
+
+      {data && data.evaluatedDays > 0 && (
+        <>
+          <div className="mt-6 grid grid-cols-2 gap-3 sm:grid-cols-4">
+            <Kpi label="Najpresnejší model" value={best ? modelLabel(best.model) : "–"} hint={best?.score != null ? `známka ${best.score} zo 100` : undefined} />
+            <Kpi label="Vyhodnotené dni" value={data.evaluatedDays} />
+            <Kpi label="Stanice" value={data.byStation.length} hint={`z ${EVAL_STATIONS.length} vybraných`} />
+            <Kpi label="Modely" value={data.overall.length} />
+          </div>
+
+          <Card title="Rebríček modelov za obdobie" className="mt-6">
+            <ModelTable models={data.overall} />
+          </Card>
+
+          <Card title="Víťaz po dňoch" className="mt-6">
+            <ul className="divide-y divide-border/40">
+              {data.byDay.map((d) => {
+                const top = d.models[0];
+                return (
+                  <li key={d.date} className="py-2">
+                    <details>
+                      <summary className="grid cursor-pointer list-none grid-cols-[minmax(0,1fr)_auto] items-center gap-3 text-sm">
+                        <span className="min-w-0 truncate">
+                          <span className="font-semibold capitalize">{dayLabel(d.date)}</span>
+                          {top && (
+                            <span className="ml-2 inline-flex items-center gap-1 text-muted-foreground">
+                              <TrophyIcon className="h-3.5 w-3.5" aria-hidden="true" />
+                              {modelLabel(top.model)}
+                            </span>
+                          )}
+                        </span>
+                        <span className="shrink-0 font-bold tabular-nums" style={{ color: scoreColor(top?.score ?? null) }}>
+                          {top?.score ?? "–"}
+                        </span>
+                      </summary>
+                      <div className="mt-2">
+                        <ModelTable models={d.models} />
+                      </div>
+                    </details>
+                  </li>
+                );
+              })}
+            </ul>
+          </Card>
+
+          <Card title="Najpresnejší model podľa stanice" className="mt-6">
+            <ul className="grid gap-x-8 sm:grid-cols-2">
+              {data.byStation.map((s) => {
+                const top = s.models[0];
+                return (
+                  <li key={s.stationId} className="border-b border-border/30 py-2">
+                    <details>
+                      <summary className="grid cursor-pointer list-none grid-cols-[minmax(0,1fr)_auto] items-center gap-3 text-sm">
+                        <span className="min-w-0">
+                          <span className="block truncate font-medium">{s.name}</span>
+                          <span className="block truncate text-xs text-muted-foreground">
+                            {top ? modelLabel(top.model) : "–"}
+                          </span>
+                        </span>
+                        <span className="shrink-0 font-bold tabular-nums" style={{ color: scoreColor(top?.score ?? null) }}>
+                          {top?.score ?? "–"}
+                        </span>
+                      </summary>
+                      <ol className="mt-2 space-y-1 text-xs text-muted-foreground">
+                        {s.models.map((m, i) => (
+                          <li key={m.model} className="grid grid-cols-[minmax(0,1fr)_auto] gap-2">
+                            <span className="truncate">
+                              {i + 1}. {modelLabel(m.model)} · tepl. {dec(m.tmaxMae, "°C")} / {dec(m.tminMae, "°C")} · vietor {dec(m.gustMae, "km/h")}
+                            </span>
+                            <span className="tabular-nums">{m.score ?? "–"}</span>
+                          </li>
+                        ))}
+                      </ol>
+                    </details>
+                  </li>
+                );
+              })}
+            </ul>
+          </Card>
+
+          {data.pendingDays.length > 0 && (
+            <p className="mt-4 text-sm text-muted-foreground">
+              Na merania ešte čaká: {data.pendingDays.map(dayLabel).join(", ")}.
+            </p>
+          )}
+        </>
+      )}
+
+      <Card title="Ako sa to počíta" className="mt-6">
+        <ul className="list-disc space-y-1.5 pl-5 text-sm text-muted-foreground">
+          <li>Každý večer o 23:00 sa pre {EVAL_STATIONS.length} staníc SHMÚ uloží, čo jednotlivé modely predpovedajú na zajtrajšok.</li>
+          <li>Po skončení dňa sa doplní namerané maximum a minimum teploty, najsilnejší náraz vetra a úhrn zrážok za celý deň.</li>
+          <li>Pri teplote a vetre je uvedená priemerná chyba; číslo v zátvorke hovorí, či model predpovedá teplejšie (+) alebo chladnejšie (−).</li>
+          <li>„Zrážky áno/nie“ je podiel dní, keď model správne určil, či spadne aspoň 0,5 mm.</li>
+          <li>Známka 0–100 sa skladá z teploty (50 %), zrážok (30 %) a vetra (20 %). Chyba teploty 4 °C alebo nárazu 25 km/h znamená nula bodov.</li>
+          <li>ICON-D2 pokrýva len západ Slovenska, preto má menej porovnaní. ALADIN sa zaradí od najbližšieho spracovaného behu.</li>
+        </ul>
+      </Card>
+    </StatsPage>
+  );
+}

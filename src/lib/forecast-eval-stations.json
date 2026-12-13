@@ -1,0 +1,22 @@
+[
+  { "id": 11816, "name": "Bratislava - Letisko", "lat": 48.1703, "lon": 17.2075 },
+  { "id": 11805, "name": "Senica", "lat": 48.6891, "lon": 17.4031 },
+  { "id": 11819, "name": "Jaslovské Bohunice", "lat": 48.4861, "lon": 17.6639 },
+  { "id": 11826, "name": "Piešťany", "lat": 48.6131, "lon": 17.8317 },
+  { "id": 11858, "name": "Hurbanovo", "lat": 47.8725, "lon": 18.1931 },
+  { "id": 11880, "name": "Dudince", "lat": 48.1697, "lon": 18.8769 },
+  { "id": 11867, "name": "Prievidza", "lat": 48.7676, "lon": 18.593 },
+  { "id": 11865, "name": "Žilina", "lat": 49.2114, "lon": 18.7711 },
+  { "id": 11868, "name": "Oravská Lesná", "lat": 49.3679, "lon": 19.1825 },
+  { "id": 11918, "name": "Liesek", "lat": 49.3695, "lon": 19.6782 },
+  { "id": 11898, "name": "Banská Bystrica", "lat": 48.7334, "lon": 19.1151 },
+  { "id": 11927, "name": "Boľkovce", "lat": 48.3394, "lon": 19.7339 },
+  { "id": 11938, "name": "Telgárt", "lat": 48.8484, "lon": 20.1877 },
+  { "id": 11934, "name": "Poprad", "lat": 49.0681, "lon": 20.2494 },
+  { "id": 11935, "name": "Tatranská Lomnica", "lat": 49.1664, "lon": 20.2853 },
+  { "id": 11968, "name": "Košice", "lat": 48.6708, "lon": 21.2387 },
+  { "id": 11962, "name": "Bardejov", "lat": 49.285, "lon": 21.2709 },
+  { "id": 11976, "name": "Tisinec", "lat": 49.2147, "lon": 21.6464 },
+  { "id": 11978, "name": "Trebišov", "lat": 48.6631, "lon": 21.7219 },
+  { "id": 11993, "name": "Kamenica nad Cirochou", "lat": 48.9347, "lon": 21.9944 }
+]

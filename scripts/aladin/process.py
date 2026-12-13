@@ -373,6 +373,23 @@ def load_seats() -> list[dict]:
         return json.load(f)
 
 
+EVAL_STATIONS_FILE = os.path.join(os.path.dirname(SEATS_FILE), "forecast-eval-stations.json")
+
+
+def load_eval_stations() -> list[dict]:
+    """Stanice SHMÚ na vyhodnotenie predpovedí (admin) – ALADIN sa pre ne číta priamo v bode stanice."""
+    try:
+        with open(EVAL_STATIONS_FILE, encoding="utf-8") as f:
+            return json.load(f)
+    except OSError:
+        return []
+
+
+def load_points() -> list[dict]:
+    """Všetky body: najprv okresné mestá (poradie sa nesmie meniť), za nimi stanice."""
+    return load_seats() + load_eval_stations()
+
+
 def _last_sunday(year: int, month: int) -> datetime:
     d = datetime(year, month + 1, 1, tzinfo=timezone.utc) - timedelta(days=1)
     return d - timedelta(days=(d.weekday() + 1) % 7)
@@ -497,7 +514,7 @@ def run_job(job: str, run: str, max_hours: int | None) -> dict[str, dict[int, by
     pts: dict[int, np.ndarray] = {}
     sampler: Sampler | None = None
     prev: np.ndarray | None = None
-    seats = load_seats() if job in POINT_JOBS else []
+    seats = load_points() if job in POINT_JOBS else []
     s_lat = np.array([s["lat"] for s in seats])
     s_lon = np.array([s["lon"] for s in seats])
 
@@ -682,10 +699,14 @@ def main() -> int:
 
     run_time = datetime.strptime(run, "%Y%m%d%H").replace(tzinfo=timezone.utc)
     pts = {k[5:]: results.pop(k) for k in [k for k in results if k.startswith("_pts_")]}
+    n_seats = len(load_seats())
+    point_days = district_days(run_time, pts, load_points())  # type: ignore[arg-type]
     districts = {
         "run": run_time.isoformat().replace("+00:00", "Z"),
         "generated": datetime.now(timezone.utc).isoformat(timespec="seconds").replace("+00:00", "Z"),
-        "districts": district_days(run_time, pts, load_seats()),  # type: ignore[arg-type]
+        "districts": point_days[:n_seats],
+        # denné hodnoty v bodoch staníc SHMÚ – vyhodnotenie predpovedí v administrácii
+        "stations": [{"id": st["id"], **row} for st, row in zip(load_eval_stations(), point_days[n_seats:])],
         "hourly": district_hours(run_time, pts, load_seats()),  # type: ignore[arg-type]
     }
     prefix = f"runs/{run}"

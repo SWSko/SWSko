@@ -564,6 +564,77 @@ export type Database = {
         }
         Relationships: []
       }
+      forecast_eval_forecasts: {
+        Row: {
+          created_at: string
+          gust: number | null
+          model: string
+          model_run: string | null
+          precip: number | null
+          station_id: number
+          target_date: string
+          tmax: number | null
+          tmin: number | null
+        }
+        ComputedFields: never
+        Insert: {
+          created_at?: string
+          gust?: number | null
+          model: string
+          model_run?: string | null
+          precip?: number | null
+          station_id: number
+          target_date: string
+          tmax?: number | null
+          tmin?: number | null
+        }
+        Update: {
+          created_at?: string
+          gust?: number | null
+          model?: string
+          model_run?: string | null
+          precip?: number | null
+          station_id?: number
+          target_date?: string
+          tmax?: number | null
+          tmin?: number | null
+        }
+        Relationships: []
+      }
+      forecast_eval_observations: {
+        Row: {
+          gust: number | null
+          precip: number | null
+          station_id: number
+          station_name: string
+          target_date: string
+          tmax: number | null
+          tmin: number | null
+          updated_at: string
+        }
+        ComputedFields: never
+        Insert: {
+          gust?: number | null
+          precip?: number | null
+          station_id: number
+          station_name: string
+          target_date: string
+          tmax?: number | null
+          tmin?: number | null
+          updated_at?: string
+        }
+        Update: {
+          gust?: number | null
+          precip?: number | null
+          station_id?: number
+          station_name?: string
+          target_date?: string
+          tmax?: number | null
+          tmin?: number | null
+          updated_at?: string
+        }
+        Relationships: []
+      }
       forecasts: {
         Row: {
           author_id: string | null

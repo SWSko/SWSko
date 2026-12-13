@@ -52,3 +52,5 @@
 - Keep district text forecasts rule-based in the browser and time precipitation and wind by day phases via phaseSpan, never exact hours; models cannot time events to the hour and per-district AI text would cost credits on every model run.
 - Derive day-card risk badges from the model median through dayRisks in forecast-risks (browser-safe, tested thresholds), so a single outlier model cannot raise a warning and limits stay in one place.
 - Choose forecast districts through DistrictPicker and district-search (accent-insensitive search, nearest forecast point); geolocation stays in the browser and is never sent to the server.
+- Forecast verification stores model forecasts and station observations in separate service-role-only tables, joined and scored by the browser-safe forecast-eval module behind a role-checked server function; the station list is one JSON file shared with the ALADIN script so every model is read at the station point, never at a district seat.
+- Jobs tied to a Bratislava civil hour are scheduled at both UTC candidates and gate on the local hour inside the job, because pg_cron runs in UTC and would drift by an hour with daylight saving.
