@@ -1,5 +1,9 @@
 # Úlohy
 
+## Výrez sťahovaných modelov ICON a ALADIN
+- [x] Exportovať vybrané Slovensko, Slovensko a okolie alebo Európu; zachovať správne súradnice pôvodného modelového obrázka a zvolený čas.
+- [x] Overené všetkých šesť skutočných PNG stiahnutí v prihlásenej administrácii: Slovensko 1045 × 610, okolie 1811 × 1313, Európa 1274 × 1209; 6 testov prešlo, build OK.
+
 ## Textové predpovede – variant A
 - [x] Časti dňa namiesto presných hodín, zrážky s prestávkou do 3 h ako jedna vlna, plynulejšie vety o oblačnosti, teplote a vetre; bez AI, bez zmeny zdrojov dát
 

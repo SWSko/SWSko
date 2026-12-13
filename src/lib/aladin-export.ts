@@ -33,6 +33,34 @@ const BASE =
 const REF =
   "https://services.arcgisonline.com/ArcGIS/rest/services/Canvas/World_Dark_Gray_Reference/MapServer/tile";
 
+type Bounds = [[number, number], [number, number]];
+
+/** Project the original model image into the selected export area without stretching it. */
+export function exportGeometry(bounds: Bounds, viewBounds: Bounds = bounds) {
+  const [[south, west], [north, east]] = viewBounds;
+  const z = Math.min(9, Math.max(5, Math.round(Math.log2((1400 * 360) / (256 * (east - west))))));
+  const world = 256 * 2 ** z;
+  const X = (lon: number) => ((lon + 180) / 360) * world;
+  const Y = (lat: number) => {
+    const r = (lat * Math.PI) / 180;
+    return ((1 - Math.log(Math.tan(r) + 1 / Math.cos(r)) / Math.PI) / 2) * world;
+  };
+  const x0 = X(west);
+  const y0 = Y(north);
+  const W = Math.round(X(east) - x0);
+  const H = Math.round(Y(south) - y0);
+  const [[modelSouth, modelWest], [modelNorth, modelEast]] = bounds;
+  return {
+    z, X, Y, x0, y0, W, H,
+    frame: {
+      x: X(modelWest) - x0,
+      y: Y(modelNorth) - y0,
+      width: X(modelEast) - X(modelWest),
+      height: Y(modelSouth) - Y(modelNorth),
+    },
+  };
+}
+
 function loadImage(src: string): Promise<HTMLImageElement | null> {
   return new Promise((resolve) => {
     const img = new Image();
@@ -83,29 +111,20 @@ async function drawBorders(
  */
 export async function exportAladinPng(opts: {
   frameUrl: string;
-  bounds: [[number, number], [number, number]];
+  bounds: Bounds;
+  viewBounds?: Bounds;
   spec: AladinLayer;
   caption: string;
   fileName: string;
 }): Promise<void> {
-  const [[south, west], [north, east]] = opts.bounds;
-  const z = Math.min(9, Math.max(5, Math.round(Math.log2((1400 * 360) / (256 * (east - west))))));
-  const world = 256 * 2 ** z;
-  const X = (lon: number) => ((lon + 180) / 360) * world;
-  const Y = (lat: number) => {
-    const r = (lat * Math.PI) / 180;
-    return ((1 - Math.log(Math.tan(r) + 1 / Math.cos(r)) / Math.PI) / 2) * world;
-  };
-  const x0 = X(west);
-  const y0 = Y(north);
-  const W = Math.round(X(east) - x0);
-  const H = Math.round(Y(south) - y0);
+  const { z, X, Y, x0, y0, W, H, frame: placement } = exportGeometry(opts.bounds, opts.viewBounds);
   const LEG = opts.spec.style === "bar" ? 92 : 64;
 
   const canvas = document.createElement("canvas");
   canvas.width = W;
   canvas.height = H + LEG;
-  const ctx = canvas.getContext("2d")!;
+  const ctx = canvas.getContext("2d");
+  if (!ctx) throw new Error("Obrázok sa nepodarilo vytvoriť.");
   ctx.fillStyle = "#16181d";
   ctx.fillRect(0, 0, canvas.width, canvas.height);
 
@@ -120,17 +139,17 @@ export async function exportAladinPng(opts: {
     });
   };
 
-  await draw(BASE);
-  const frame = await loadImage(opts.frameUrl);
-  if (!frame) throw new Error("Obrázok vrstvy sa nepodarilo načítať.");
-  ctx.globalAlpha = 0.85;
-  ctx.drawImage(frame, 0, 0, W, H);
-  ctx.globalAlpha = 1;
-  await draw(REF);
   ctx.save();
   ctx.beginPath();
   ctx.rect(0, 0, W, H);
   ctx.clip();
+  await draw(BASE);
+  const frame = await loadImage(opts.frameUrl);
+  if (!frame) throw new Error("Obrázok vrstvy sa nepodarilo načítať.");
+  ctx.globalAlpha = 0.85;
+  ctx.drawImage(frame, placement.x, placement.y, placement.width, placement.height);
+  ctx.globalAlpha = 1;
+  await draw(REF);
   await drawBorders(ctx, (lon, lat) => [X(lon) - x0, Y(lat) - y0]);
   ctx.restore();
 

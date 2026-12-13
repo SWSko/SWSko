@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { barTicks, legendColor } from "./aladin-export";
+import { barTicks, exportGeometry, legendColor } from "./aladin-export";
 import type { AladinLayer } from "./aladin";
 
 const t850: AladinLayer = {
@@ -13,6 +13,32 @@ const t850: AladinLayer = {
 };
 
 describe("aladin-export", () => {
+  const europe: [[number, number], [number, number]] = [[30, -15], [65, 40]];
+
+  it("Slovensko exports only the selected bounds, retaining model coordinates", () => {
+    const g = exportGeometry(europe, [[47.73, 16.83], [49.61, 22.57]]);
+    expect(g.W).toBe(Math.round(g.X(22.57) - g.X(16.83)));
+    expect(g.H).toBe(Math.round(g.Y(47.73) - g.Y(49.61)));
+    expect(g.frame.x).toBeCloseTo(g.X(-15) - g.X(16.83));
+    expect(g.frame.y).toBeCloseTo(g.Y(65) - g.Y(49.61));
+    expect(g.frame.width).toBeGreaterThan(g.W);
+  });
+
+  it("Slovensko a okolie exports the supplied regional view, not Europe", () => {
+    const g = exportGeometry(europe, [[46.15, 13.75], [50.6, 23.7]]);
+    expect(g.W).toBe(Math.round(g.X(23.7) - g.X(13.75)));
+    expect(g.H).toBe(Math.round(g.Y(46.15) - g.Y(50.6)));
+    expect(g.frame.height).toBeGreaterThan(g.H);
+  });
+
+  it("Európa keeps the full model domain", () => {
+    const g = exportGeometry(europe, europe);
+    expect(g.frame.x).toBe(0);
+    expect(g.frame.y).toBe(0);
+    expect(Math.round(g.frame.width)).toBe(g.W);
+    expect(Math.round(g.frame.height)).toBe(g.H);
+  });
+
   it("popisy stupnice po 6 °C od −30 do 30", () => {
     expect(barTicks(t850).map((t) => t.label)).toEqual([
       "−30",

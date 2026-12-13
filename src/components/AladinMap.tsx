@@ -310,15 +310,19 @@ export default function AladinMap({
                   className="h-7 gap-1.5 px-2 text-xs"
                   disabled={exporting}
                   onClick={() => {
-                    const spec = manifest.layers[layer]!;
+                    const spec = manifest.layers[layer];
+                    if (!spec || !bounds) return;
+                    const selectedBounds = satelliteZoom && view ? view : bounds;
+                    const exportArea = satelliteZoom ? (europe ? "europe" : area) : "europe";
                     const valid = fmtValid(validTime(manifest, active, layer));
                     setExporting(true);
                     exportAladinPng({
                       frameUrl: aladinFrameUrl(base, manifest, layer, active),
-                      bounds: bounds!,
+                      bounds,
+                      viewBounds: selectedBounds as [[number, number], [number, number]],
                       spec,
                       caption: `${model.name} · ${valid} (+${active} h) · beh ${runLabel} · dáta © ${model.credit} · swsko.sk`,
-                      fileName: `${model.id}-${layer}-${(spec.run ?? manifest.run).slice(0, 13).replace(/[-:T]/g, "")}-${String(active).padStart(3, "0")}.png`,
+                      fileName: `${model.id}-${layer}-${exportArea}-${(spec.run ?? manifest.run).slice(0, 13).replace(/[-:T]/g, "")}-${String(active).padStart(3, "0")}.png`,
                     })
                       .catch((e: unknown) =>
                         alert(e instanceof Error ? e.message : "Export zlyhal."),

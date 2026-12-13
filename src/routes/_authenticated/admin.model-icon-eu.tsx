@@ -19,6 +19,10 @@ export const Route = createFileRoute("/_authenticated/admin/model-icon-eu")({
   head: () => ({
     meta: [
       { title: "Model ICON-EU (rozšírený) | Administrácia SWS" },
+      { property: "og:title", content: "Model ICON-EU (rozšírený) | Administrácia SWS" },
+      { property: "og:description", content: "Rozšírené mapy ICON-EU 6,5 km a sťahovanie obrázkov pre zvolenú oblasť." },
+      { property: "og:type", content: "website" },
+      { name: "twitter:card", content: "summary" },
       {
         name: "description",
         content:

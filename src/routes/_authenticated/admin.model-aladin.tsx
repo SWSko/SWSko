@@ -13,6 +13,10 @@ export const Route = createFileRoute("/_authenticated/admin/model-aladin")({
   head: () => ({
     meta: [
       { title: "Model ALADIN (rozšírený) | Administrácia SWS" },
+      { property: "og:title", content: "Model ALADIN (rozšírený) | Administrácia SWS" },
+      { property: "og:description", content: "Rozšírené mapy ALADIN 2,3 km a sťahovanie obrázkov pre zvolenú oblasť." },
+      { property: "og:type", content: "website" },
+      { name: "twitter:card", content: "summary" },
       {
         name: "description",
         content:
