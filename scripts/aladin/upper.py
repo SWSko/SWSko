@@ -232,6 +232,16 @@ LAYERS: dict[str, dict] = {
         "legend": CAPE_LEGEND,
         "vectors": True,
     },
+    "vietor10": {
+        "label": "Prízemný vietor 10 m (barby = smer a rýchlosť v uzloch)",
+        "unit": "km/h",
+        "legend": [
+            (5, "#e7f5ff"), (10, "#d0ebff"), (15, "#a5d8ff"), (20, "#74c0fc"), (30, "#63e6be"),
+            (40, "#c0eb75"), (50, "#ffe066"), (60, "#ffa94d"), (75, "#ff6b6b"), (90, "#c2255c"),
+            (110, "#9c36b5"),
+        ],
+        "vectors": True,
+    },
 }
 
 
@@ -245,10 +255,64 @@ def to_png(values: np.ndarray, layer: str) -> bytes:
     return process.to_png(v, layer)
 
 
-def isotherm_png(values: np.ndarray, spec: dict) -> bytes:
-    """Farebné pásy + izotermy (tenká tmavá čiara po kroku, 0 °C biela) v jednej paletovej PNG."""
+ISO_SCALE = 2  # izotermy v dvojnásobnom rozlíšení → na mape polovičná hrúbka čiar
+ISO_LABEL_GAP = 240  # px (v ISO_SCALE) medzi popismi izoterm
+
+
+def _upscale(values: np.ndarray, k: int) -> tuple[np.ndarray, np.ndarray]:
     ok = np.isfinite(values)
-    v = np.where(ok, values, 0)
+    h, w = values.shape
+    img = process.Image.fromarray(np.where(ok, values, 0).astype(np.float32), mode="F")
+    v = np.asarray(img.resize((w * k, h * k), process.Image.BILINEAR), dtype=np.float32)
+    m = process.Image.fromarray(ok.astype(np.uint8) * 255).resize((w * k, h * k), process.Image.NEAREST)
+    return v, np.asarray(m) > 0
+
+
+def _font(size: int):
+    from PIL import ImageFont
+
+    for path in ("/usr/share/fonts/truetype/dejavu/DejaVuSans-Bold.ttf", "C:/Windows/Fonts/arialbd.ttf"):
+        try:
+            return ImageFont.truetype(path, size)
+        except OSError:
+            pass
+    try:
+        return ImageFont.load_default(size)
+    except TypeError:  # Pillow < 10.1
+        return ImageFont.load_default()
+
+
+def label_isolines(img, v: np.ndarray, lines: np.ndarray, step: float) -> None:
+    """Hodnoty izoterm (napr. −4, 0, 6) na čiarach, najviac jeden popis v štvorci ISO_LABEL_GAP."""
+    from PIL import ImageDraw
+
+    ys, xs = np.nonzero(lines)
+    h, w = lines.shape
+    margin = 24
+    keep = (ys > margin) & (ys < h - margin) & (xs > 2 * margin) & (xs < w - 2 * margin)
+    ys, xs = ys[keep], xs[keep]
+    if not len(ys):
+        return
+    g = ISO_LABEL_GAP
+    # štvorce posunuté v každom druhom riadku – popisy nie sú v pravidelnej mriežke
+    row = ys // g
+    cell = row * (w // g + 2) + (xs + (row % 2) * g // 2) // g
+    cy, cx = row * g + g / 2, ((xs + (row % 2) * g // 2) // g) * g + g / 2 - (row % 2) * g // 2
+    dist = (ys - cy) ** 2 + (xs - cx) ** 2
+    order = np.lexsort((dist, cell))
+    first = order[np.r_[True, cell[order][1:] != cell[order][:-1]]]
+    draw = ImageDraw.Draw(img)
+    font = _font(11 * ISO_SCALE)
+    for y, x in zip(ys[first], xs[first]):
+        val = int(round(float(v[y, x]) / step) * step)
+        text = str(val).replace("-", "−")
+        draw.text((int(x), int(y)), text, font=font, anchor="mm", fill=(15, 20, 35, 255),
+                  stroke_width=2, stroke_fill=(255, 255, 255, 220))
+
+
+def isotherm_png(values: np.ndarray, spec: dict) -> bytes:
+    """Farebné pásy + tenké izotermy s popisom hodnôt (0 °C biela) v dvojnásobnom rozlíšení."""
+    v, ok = _upscale(values, ISO_SCALE)
     bounds = np.array([b for b, *_ in spec["legend"]], dtype=np.float32)
     idx = np.digitize(v, bounds).astype(np.uint8)
     step = spec["isotherms"]
@@ -262,14 +326,19 @@ def isotherm_png(values: np.ndarray, spec: dict) -> bytes:
     zero[1:, :] |= neg[1:, :] != neg[:-1, :]
     zero[:, :-1] |= zero[:, 1:].copy()  # 0 °C hrubšia (2 px)
     zero[:-1, :] |= zero[1:, :].copy()
+    edge &= ok
+    zero &= ok
     line_i, zero_i = len(bounds) + 1, len(bounds) + 2
     idx[edge] = line_i
     idx[zero] = zero_i
     idx[~ok] = 0
     alpha = spec.get("alpha", 230)
-    pal = [(0, 0, 0, 0)] + [hex_rgba(c, alpha) for _, c, *_ in spec["legend"]] + [(20, 20, 30, 140), (255, 255, 255, 235)]
+    pal = [(0, 0, 0, 0)] + [hex_rgba(c, alpha) for _, c, *_ in spec["legend"]] + [(20, 20, 30, 120), (255, 255, 255, 235)]
     img = process.Image.fromarray(idx, mode="P")
     img.putpalette(b"".join(bytes(p) for p in pal), rawmode="RGBA")
+    img = img.convert("RGBA")
+    label_isolines(img, v, edge | zero, step)
+    img = img.quantize(colors=256, method=process.Image.Quantize.FASTOCTREE)
     out = process.io.BytesIO()
     img.save(out, format="PNG", optimize=True)
     return out.getvalue()
@@ -733,16 +802,15 @@ def compute_hour(fh: int, data: dict[str, dict[int, np.ndarray]], hs: np.ndarray
     get = lambda f: data[f][fh].astype(np.float32)  # noqa: E731
     t2 = get("CLSTEMPERATURE") - 273.15
     zw = [to_gpm(get(lvl(p, "GEOPOTENTI"))) for p in WIND_LEVELS]
-    out = {
-        "z850": zw[WIND_LEVELS.index(850)] / 10,
-        "t850": get(lvl(850, "TEMPERATUR")) - 273.15,
-    }
+    out: dict = {}  # T850 a geopotenciál 850 hPa už nekreslíme (admin ich nepoužíva)
     zt = [zw[WIND_LEVELS.index(p)] for p in TEMP_LEVELS]
     out["izoterma0"] = freezing_level(hs, t2, zt, [get(lvl(p, "TEMPERATUR")) - 273.15 for p in TEMP_LEVELS])
 
     # vietor 10 m (rýchlosť + smer odkiaľ fúka) → zložky v osiach mriežky ako vietor na hladinách
     spd, dr = get("CLSWIND_SPEED"), np.radians(get("CLSWIND_DIREC"))
     ue, ve = -spd * np.sin(dr), -spd * np.cos(dr)
+    out["vietor10"] = spd * 3.6
+    out["_vec_vietor10"] = (ue, ve)  # východ/sever – pre šípky
     if rot is not None:
         u10 = ue * np.cos(rot) - ve * np.sin(rot)
         v10 = ue * np.sin(rot) + ve * np.cos(rot)
@@ -821,7 +889,7 @@ def compute_hour(fh: int, data: dict[str, dict[int, np.ndarray]], hs: np.ndarray
     du, dv = u6 - u10, v6 - v10
     if rot is not None:
         du, dv = du * np.cos(rot) + dv * np.sin(rot), -du * np.sin(rot) + dv * np.cos(rot)
-    out["_vec"] = (du, dv)
+    out["_vec_mucape_strih"] = (du, dv)
     return out
 
 
@@ -890,11 +958,12 @@ def main() -> int:
     rot = grid_rotation(geo, sampler, hs.shape) if geo.get("uv_grid") else None
     hours = sorted(set.intersection(*(set(v) for k, v in data.items() if k not in ("SURFGEOPOTENTIEL", CAPE))))
     results: dict[str, dict[int, bytes]] = {}
-    vectors: dict[int, bytes] = {}
+    vectors: dict[str, dict[int, bytes]] = {}
     for fh in hours:
         th = time.time()
         res = compute_hour(fh, data, hs, rot)
-        vectors[fh] = vector_png(sampler, *res.pop("_vec"))
+        for key in [k for k in res if k.startswith("_vec_")]:
+            vectors.setdefault(key[5:], {})[fh] = vector_png(sampler, *res.pop(key))
         for layer, field in res.items():
             results.setdefault(layer, {})[fh] = to_png(sampler.bilinear(field), layer)
         print(f"  +{fh} h za {time.time() - th:.0f} s", flush=True)
@@ -903,7 +972,7 @@ def main() -> int:
     run_time = datetime.strptime(run, "%Y%m%d%H").replace(tzinfo=timezone.utc)
     prefix = f"{PREFIX}/runs/{run}"
     files = {f"{prefix}/{layer}/{fh:03d}.png": png for layer, fr in results.items() for fh, png in fr.items()}
-    files.update({f"{prefix}/mucape_strih/{fh:03d}_v.png": png for fh, png in vectors.items()})
+    files.update({f"{prefix}/{layer}/{fh:03d}_v.png": png for layer, fr in vectors.items() for fh, png in fr.items()})
     manifest = {
         "run_id": run,
         "run": run_time.isoformat().replace("+00:00", "Z"),
@@ -944,9 +1013,10 @@ def main() -> int:
         try:
             list(ex.map(lambda kv: storage.put(kv[0], kv[1]), vec.items()))
         except RuntimeError as e:
-            print(f"Vektory strihu sa nenahrali ({e}); MUCAPE bez barbov.", flush=True)
-            if "mucape_strih" in manifest["layers"]:
-                manifest["layers"]["mucape_strih"]["vectors"] = False
+            print(f"Vektory sa nenahrali ({e}); mapy bez barbov.", flush=True)
+            for layer in vectors:
+                if layer in manifest["layers"]:
+                    manifest["layers"][layer]["vectors"] = False
     storage.put(MANIFEST, json.dumps(manifest, ensure_ascii=False).encode())
     print("Nahraté.", flush=True)
     if old and old.get("path") and old.get("path") != prefix:

@@ -2,7 +2,7 @@ import { createFileRoute, ClientOnly } from "@tanstack/react-router";
 import { Suspense } from "react";
 import { CloudRain, Loader2 } from "lucide-react";
 import { lazyRetry } from "@/lib/lazy-retry";
-import { ALADIN_LAYERS, ALADIN_UPPER_LAYERS } from "@/lib/aladin";
+import { ALADIN_LAYERS, ALADIN_UPPER_LAYERS, adminLayers } from "@/lib/aladin";
 
 const AladinMap = lazyRetry(() => import("@/components/AladinMap"));
 
@@ -16,13 +16,13 @@ export const Route = createFileRoute("/_authenticated/admin/model-aladin")({
       {
         name: "description",
         content:
-          "Všetky vrstvy ALADIN ako na webe a navyše T850, geopotenciál 850 hPa, nulová izoterma, strih vetra a indexy labilit.",
+          "Všetky vrstvy ALADIN ako na webe a navyše izotermy a rosný bod 2 m, prízemný vietor, nulová izoterma, strih vetra a indexy labilit.",
       },
     ],
   }),
 });
 
-const LAYERS = [...ALADIN_LAYERS, ...ALADIN_UPPER_LAYERS];
+const LAYERS = adminLayers(ALADIN_LAYERS, ALADIN_UPPER_LAYERS);
 
 function Fallback() {
   return (
@@ -44,8 +44,8 @@ function AdminAladinPage() {
             Model ALADIN 2,3 km (rozšírený)
           </h1>
           <p className="text-sm text-muted-foreground">
-            Vrstvy ako na verejnom webe a navyše T850, geopotenciál 850 hPa, nulová izoterma, strih
-            vetra, indexy lability, CAPE/CIN, DCAPE, ECAPE a teplotné gradienty
+            Vrstvy ako na verejnom webe a navyše izotermy a rosný bod 2 m, prízemný vietor, nulová
+            izoterma, strih vetra, indexy lability, CAPE/CIN, DCAPE, ECAPE a teplotné gradienty
           </p>
         </div>
       </header>

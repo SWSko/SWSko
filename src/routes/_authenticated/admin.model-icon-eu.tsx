@@ -4,6 +4,7 @@ import { CloudRain, Loader2 } from "lucide-react";
 import { lazyRetry } from "@/lib/lazy-retry";
 import {
   ALADIN_UPPER_LAYERS,
+  adminLayers,
   ICON_EU_EXTRA_LAYERS,
   ICON_EU_LAYERS,
   ICON_EU_MODEL_INFO,
@@ -21,13 +22,13 @@ export const Route = createFileRoute("/_authenticated/admin/model-icon-eu")({
       {
         name: "description",
         content:
-          "Všetky vrstvy ICON-EU ako na webe a navyše T850, geopotenciál 850 hPa, nulová izoterma, strih vetra, indexy lability, CAPE/CIN, DCAPE a ECAPE.",
+          "Všetky vrstvy ICON-EU ako na webe a navyše izotermy a rosný bod 2 m, prízemný vietor, nulová izoterma, strih vetra, indexy lability, CAPE/CIN, DCAPE a ECAPE.",
       },
     ],
   }),
 });
 
-const LAYERS = [...ICON_EU_LAYERS, ...ICON_EU_EXTRA_LAYERS, ...ALADIN_UPPER_LAYERS];
+const LAYERS = adminLayers(ICON_EU_LAYERS, ICON_EU_EXTRA_LAYERS, ALADIN_UPPER_LAYERS);
 
 function Fallback() {
   return (
@@ -49,8 +50,8 @@ function AdminIconEuPage() {
             Model ICON-EU 6,5 km (rozšírený)
           </h1>
           <p className="text-sm text-muted-foreground">
-            Vrstvy ako na verejnom webe a navyše T850, geopotenciál 850 hPa, nulová izoterma, strih
-            vetra, indexy lability, CAPE/CIN, DCAPE, ECAPE a teplotné gradienty
+            Vrstvy ako na verejnom webe a navyše izotermy a rosný bod 2 m, prízemný vietor, nulová
+            izoterma, strih vetra, indexy lability, CAPE/CIN, DCAPE, ECAPE a teplotné gradienty
           </p>
         </div>
       </header>

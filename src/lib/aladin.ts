@@ -38,13 +38,13 @@ export type AladinManifest = {
 export const ALADIN_LAYERS: Array<{ id: string; short: string }> = [
   { id: "radar", short: "Simulovaný radar" },
   { id: "zrazky", short: "Zrážky 1 h" },
-  { id: "zrazky_sum", short: "Zrážky súčet" },
+  { id: "zrazky_sum", short: "Úhrn zrážok" },
   { id: "typ", short: "Typ zrážok" },
   { id: "cape", short: "CAPE" },
   { id: "naraz", short: "Nárazy vetra" },
   { id: "t2m", short: "Teplota 2 m" },
   { id: "sneh_novy", short: "Nový sneh" },
-  { id: "sneh", short: "Snehová pokrývka" },
+  { id: "sneh", short: "Výška snehu" },
   { id: "oblacnost", short: "Oblačnosť" },
 ];
 
@@ -75,7 +75,7 @@ export const ICON_EU_LAYERS = ALADIN_LAYERS.filter((l) => l.id !== "radar");
 
 /** ICON-EU navyše – len admin (scripts/icon/extra.py, v manifeste icon-eu/latest.json). */
 export const ICON_EU_EXTRA_LAYERS: Array<{ id: string; short: string }> = [
-  { id: "vietor10", short: "Vietor 10 m" },
+  { id: "vietor10", short: "Prízemný vietor" },
   { id: "pmsl", short: "Tlak (izobary)" },
   { id: "snowlmt", short: "Hranica sneženia" },
   { id: "hzerocl", short: "Nulová izoterma (model)" },
@@ -190,8 +190,6 @@ export const DWD_ADMIN_MODELS: Array<{
 
 /** Výškové polia ALADIN – len admin (scripts/aladin/upper.py, manifest aladin-upper/latest.json). */
 export const ALADIN_UPPER_LAYERS: Array<{ id: string; short: string }> = [
-  { id: "t850", short: "T 850 hPa" },
-  { id: "z850", short: "Geopotenciál 850" },
   { id: "izoterma0", short: "Nulová izoterma" },
   { id: "strih01", short: "Strih 0–1 km" },
   { id: "strih03", short: "Strih 0–3 km" },
@@ -199,7 +197,8 @@ export const ALADIN_UPPER_LAYERS: Array<{ id: string; short: string }> = [
   { id: "li", short: "Lifted index" },
   { id: "si", short: "Showalter" },
   { id: "wmaxshear", short: "WMAXSHEAR" },
-  { id: "t2m_iso", short: "T 2 m (izotermy)" },
+  { id: "t2m_iso", short: "Teplota 2 m (izotermy)" },
+  { id: "vietor10", short: "Prízemný vietor" },
   { id: "td2m", short: "Rosný bod 2 m" },
   { id: "gradient01", short: "Gradient 0–1 km" },
   { id: "gradient03", short: "Gradient 0–3 km" },
@@ -214,6 +213,58 @@ export const ALADIN_UPPER_LAYERS: Array<{ id: string; short: string }> = [
   { id: "dcape", short: "DCAPE" },
   { id: "mucape_strih", short: "MUCAPE + strih 0–6" },
 ];
+
+/** Poradie prepínačov v admine (ALADIN aj ICON); vrstvy mimo zoznamu idú na koniec. */
+const ADMIN_ORDER = [
+  "t2m_iso",
+  "td2m",
+  "izoterma0",
+  "oblacnost",
+  "zrazky",
+  "typ",
+  "zrazky_sum",
+  "sneh_novy",
+  "sneh",
+  "vietor10",
+  "naraz",
+  "gradient01",
+  "gradient03",
+  "gradient26",
+  "sbcape",
+  "mlcape",
+  "mucape",
+  "ecape",
+  "dcape",
+  "sbcin",
+  "mlcin",
+  "mucin",
+  "mucape_strih",
+  "strih01",
+  "strih03",
+  "strih06",
+];
+/** V admine bez „Teplota 2 m“ – nahrádza ju Teplota 2 m (izotermy). */
+const ADMIN_HIDDEN = new Set(["t2m"]);
+
+/** Zlúči zoznamy vrstiev pre admin: bez duplicít a skrytých, zoradené podľa ADMIN_ORDER. */
+export function adminLayers(
+  ...lists: Array<Array<{ id: string; short: string }>>
+): Array<{ id: string; short: string }> {
+  const seen = new Set<string>();
+  const all = lists.flat().filter((l) => {
+    if (ADMIN_HIDDEN.has(l.id) || seen.has(l.id)) return false;
+    seen.add(l.id);
+    return true;
+  });
+  const rank = (id: string) => {
+    const i = ADMIN_ORDER.indexOf(id);
+    return i < 0 ? ADMIN_ORDER.length : i;
+  };
+  return all
+    .map((l, i) => ({ l, i }))
+    .sort((a, b) => rank(a.l.id) - rank(b.l.id) || a.i - b.i)
+    .map((x) => x.l);
+}
 
 /** Verejný priečinok v Supabase Storage (bucket „aladin“). */
 export function aladinBase(): string {

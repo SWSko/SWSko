@@ -73,7 +73,10 @@ def compute(run: str, fh: int, hs: np.ndarray, sampler_bounds: tuple, width: int
     sampler = dwd.LatLonSampler(_grid, sampler_bounds, width)
     data = load_hour(run, fh)
     res = upper.compute_hour(fh, data, hs, None)  # vietor ICON je v smere východ/sever – bez rotácie
-    vec = upper.vector_png(sampler, *res.pop("_vec"))
+    vec = upper.vector_png(sampler, *res.pop("_vec_mucape_strih"))
+    # vietor 10 m má ICON-EU v hlavnom manifeste (extra.py) – tu ho vynecháme
+    res.pop("_vec_vietor10", None)
+    res.pop("vietor10", None)
     return fh, {layer: upper.to_png(sampler.bilinear(field), layer) for layer, field in res.items()}, vec
 
 
