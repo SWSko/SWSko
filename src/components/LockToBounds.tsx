@@ -5,12 +5,21 @@ import type { LatLngBoundsExpression } from "leaflet";
 import { outlineOf } from "@/lib/geo-outline";
 
 /** Mapa nepustí mimo výrezu s dátami – ani posunom, ani oddialením (aj na celej obrazovke). */
-export function LockToBounds({ bounds }: { bounds: LatLngBoundsExpression }) {
+export function LockToBounds({
+  bounds,
+  loose = false,
+}: {
+  bounds: LatLngBoundsExpression;
+  /** dovolí oddialiť, až kým sa do okna zmestí celý výrez (inak výrez vždy vypĺňa okno) */
+  loose?: boolean;
+}) {
   const map = useMap();
   useEffect(() => {
     const fit = () => {
       map.setMaxBounds(bounds);
-      const min = map.getBoundsZoom(bounds, true);
+      const min = loose
+        ? map.getBoundsZoom(bounds, false) - 0.25
+        : map.getBoundsZoom(bounds, true);
       map.setMinZoom(min);
       if (map.getZoom() < min) map.setZoom(min);
       map.panInsideBounds(bounds, { animate: false });
@@ -20,7 +29,7 @@ export function LockToBounds({ bounds }: { bounds: LatLngBoundsExpression }) {
     return () => {
       map.off("resize", fit);
     };
-  }, [map, bounds]);
+  }, [map, bounds, loose]);
   return null;
 }
 

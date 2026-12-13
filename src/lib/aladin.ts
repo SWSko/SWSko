@@ -36,16 +36,18 @@ export type AladinManifest = {
 
 /** Poradie a krátke názvy prepínačov. */
 export const ALADIN_LAYERS: Array<{ id: string; short: string }> = [
-  { id: "radar", short: "Simulovaný radar" },
+  { id: "t2m", short: "Teplota vzduchu" },
+  { id: "oblacnost", short: "Oblačnosť" },
   { id: "zrazky", short: "Zrážky 1 h" },
-  { id: "zrazky_sum", short: "Úhrn zrážok" },
   { id: "typ", short: "Typ zrážok" },
-  { id: "cape", short: "CAPE" },
-  { id: "naraz", short: "Nárazy vetra" },
-  { id: "t2m", short: "Teplota 2 m" },
+  { id: "zrazky_sum", short: "Úhrn zrážok" },
   { id: "sneh_novy", short: "Nový sneh" },
   { id: "sneh", short: "Výška snehu" },
-  { id: "oblacnost", short: "Oblačnosť" },
+  // z manifestu výškových polí (po 3 h); kde model vrstvu nemá, prepínač sa neukáže
+  { id: "vietor10", short: "Smer vetra" },
+  { id: "naraz", short: "Nárazy vetra" },
+  { id: "cape", short: "CAPE" },
+  { id: "radar", short: "Simulovaný radar" },
 ];
 
 /** Model, z ktorého sú mapy (popisy, atribúcia, názov súboru pri stiahnutí). */

@@ -780,7 +780,7 @@ export default function UpperTempMap() {
         <MapContainer
           center={[52, 12]}
           zoom={4}
-          minZoom={3}
+          minZoom={2}
           maxZoom={9}
           zoomSnap={0.25}
           style={{ height: "100%", width: "100%", background: "var(--map-surface)" }}
@@ -878,7 +878,7 @@ export default function UpperTempMap() {
             </Popup>
           )}
           <SkBorder zIndex={460} />
-          {bounds && <LockToBounds bounds={bounds} />}
+          {bounds && <LockToBounds bounds={bounds} loose />}
           <MapFullscreen />
         </MapContainer>
         {!d && (

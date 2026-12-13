@@ -18,6 +18,8 @@ const MODELS: Record<
     title: string;
     subtitle: string;
     manifest: string;
+    /** manifest s vrstvou vetra (výškové polia) */
+    extra?: string;
     layers: typeof ALADIN_LAYERS;
     info: typeof ALADIN_MODEL_INFO;
     note: string;
@@ -28,9 +30,10 @@ const MODELS: Record<
     title: "Model ALADIN 2,3 km",
     subtitle: "Hodinová predpoveď nad Slovenskom na 3 dni · zrážky, búrky, vietor, teplota a sneh",
     manifest: "latest.json",
+    extra: "aladin-upper/latest.json",
     layers: ALADIN_LAYERS,
     info: ALADIN_MODEL_INFO,
-    note: "Dáta: numerický model ALADIN Českého hydrometeorologického ústavu (opendata.chmi.cz, CC BY 4.0), rozlíšenie 2,3 km. Mapy sa obnovujú 4× denne po každom behu modelu (00, 06, 12 a 18 UTC). Simulovaný radar ukazuje najvyššiu intenzitu zrážok počas hodiny. Nový sneh je prepočet 1 mm vody ≈ 1 cm snehu, snehová pokrývka je odhad z vodnej hodnoty snehu. Ide o výstup modelu, nie o pozorovanie.",
+    note: "Dáta: numerický model ALADIN Českého hydrometeorologického ústavu (opendata.chmi.cz, CC BY 4.0), rozlíšenie 2,3 km. Mapy sa obnovujú 4× denne po každom behu modelu (00, 06, 12 a 18 UTC). Simulovaný radar ukazuje najvyššiu intenzitu zrážok počas hodiny. Smer vetra (vietor 10 m nad zemou) je po 3 hodinách. Nový sneh je prepočet 1 mm vody ≈ 1 cm snehu, snehová pokrývka je odhad z vodnej hodnoty snehu. Ide o výstup modelu, nie o pozorovanie.",
   },
   "icon-eu": {
     tab: "ICON-EU 6,5 km",
@@ -53,7 +56,7 @@ export const Route = createFileRoute("/model-aladin")({
       {
         name: "description",
         content:
-          "Mapy predpovede modelov ALADIN (ČHMÚ, 2,3 km, 3 dni) a ICON-EU (DWD, 6,5 km, 5 dní) nad Slovenskom: simulovaný radar, zrážky, typ zrážok, CAPE, nárazy vetra, teplota, nový sneh a oblačnosť.",
+          "Mapy predpovede modelov ALADIN (ČHMÚ, 2,3 km, 3 dni) a ICON-EU (DWD, 6,5 km, 5 dní) nad Slovenskom: teplota, oblačnosť, zrážky, typ zrážok, nový sneh, smer a nárazy vetra, CAPE a simulovaný radar.",
       },
       { property: "og:title", content: "Modely ALADIN a ICON-EU — SWS" },
       {
@@ -115,7 +118,13 @@ function ModelPage() {
       </div>
       <ClientOnly fallback={<Fallback />}>
         <Suspense fallback={<Fallback />}>
-          <AladinMap key={model} manifestPath={m.manifest} layers={m.layers} model={m.info} />
+          <AladinMap
+            key={model}
+            manifestPath={m.manifest}
+            extraManifestPath={m.extra}
+            layers={m.layers}
+            model={m.info}
+          />
         </Suspense>
       </ClientOnly>
       <p className="mt-4 text-xs text-muted-foreground">{m.note}</p>

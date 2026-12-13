@@ -257,8 +257,9 @@ export default function AladinMap({
             view ? (
               <FitArea area="sk" bounds={view} />
             ) : null
-          ) : bounds ? (
-            <LockToBounds bounds={bounds} />
+          ) : manifest ? (
+            // zámok podľa hlavného výrezu – vrstvy s väčšou plochou nemenia priblíženie
+            <LockToBounds bounds={manifest.bounds} />
           ) : null}
           <MapFullscreen />
         </MapContainer>
