@@ -237,7 +237,7 @@ export async function formatModelImage(source: string, format: ModelImageFormat,
   const unit = g.W / 1200;
   ctx.save();
   ctx.scale(unit, unit);
-  drawHeader(ctx, logo, `${metadata.model} · ${metadata.area}`, new Date(metadata.validAt));
+  drawHeader(ctx, logo, `${metadata.model} · ${metadata.area}`, new Date(metadata.validAt), "Platnosť predpovede");
   ctx.fillStyle = PALETTE.accent;
   ctx.fillRect(48, 114, 6, 44);
   ctx.fillStyle = PALETTE.text;
@@ -250,7 +250,7 @@ export async function formatModelImage(source: string, format: ModelImageFormat,
   ctx.fillText(metadata.title, 70, 148);
   ctx.fillStyle = PALETTE.muted;
   ctx.font = "600 19px system-ui, sans-serif";
-  ctx.fillText(`Platnosť predpovede · beh ${metadata.run}`, 70, 178);
+  ctx.fillText(`Beh modelu: ${metadata.run} · čas v SR`, 70, 178);
   ctx.save();
   ctx.translate(0, g.H / unit - 1200);
   drawFooter(ctx, `Dáta © ${metadata.credit}`);

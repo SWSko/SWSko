@@ -317,7 +317,7 @@ export default function AladinMap({
                     const selectedBounds = satelliteZoom && view ? view : bounds;
                     const exportArea = satelliteZoom ? (europe ? "europe" : area) : "europe";
                     const valid = fmtValid(validTime(manifest, active, layer));
-                    const caption = `${model.name} · ${valid} (+${active} h) · beh ${runLabel} · dáta © ${model.credit} · swsko.sk`;
+                    const caption = `${model.name} · Platnosť predpovede: ${valid} (+${active} h) · beh ${runLabel} · dáta © ${model.credit} · swsko.sk`;
                     const filename = `${model.id}-${layer}-${exportArea}-${(spec.run ?? manifest.run).slice(0, 13).replace(/[-:T]/g, "")}-${String(active).padStart(3, "0")}.png`;
                     const metadata: ModelImageMetadata = {
                       title: `${spec.label}${spec.unit ? ` (${spec.unit})` : ""}`,

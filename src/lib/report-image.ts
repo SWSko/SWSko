@@ -303,6 +303,7 @@ export function drawHeader(
   logo: HTMLImageElement | null,
   subtitle: string,
   timestamp: Date = new Date(),
+  timeLabel?: string,
 ) {
   const logoSize = 56;
   const logoX = 48;
@@ -339,6 +340,11 @@ export function drawHeader(
   });
 
   ctx.textAlign = "right";
+  if (timeLabel) {
+    ctx.fillStyle = PALETTE.subtle;
+    ctx.font = "600 14px system-ui, -apple-system, Segoe UI, sans-serif";
+    ctx.fillText(timeLabel, W - 48, logoY + 5);
+  }
   ctx.fillStyle = PALETTE.text;
   ctx.font = "800 34px system-ui, -apple-system, Segoe UI, sans-serif";
   ctx.fillText(timeStr, W - 48, logoY + 30);
