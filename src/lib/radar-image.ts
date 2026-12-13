@@ -223,10 +223,13 @@ function drawMercatorImage(ctx: CanvasRenderingContext2D, image: Drawable, proje
     const sy1 = ((i + 1) / strips) * image.height;
     const lat0 = inv(yTop - (sy0 / image.height) * (yTop - yBottom));
     const lat1 = inv(yTop - (sy1 / image.height) * (yTop - yBottom));
-    const [x0, y0] = project(b.west, lat0);
-    const [x1, y1] = project(b.east, lat1);
-    // +0,5 px prekrytie, aby medzi pásmi nevznikli medzery
-    ctx.drawImage(image, 0, sy0, image.width, sy1 - sy0, x0, y0, x1 - x0, y1 - y0 + 0.5);
+    const [x0, top] = project(b.west, lat0);
+    const [x1, bottom] = project(b.east, lat1);
+    // celé pixely bez prekrytia: pri priehľadnosti by sa prekryté riadky zdvojili (vodorovné čiary)
+    const y0 = Math.round(top);
+    const y1 = Math.round(bottom);
+    if (y1 <= y0) continue;
+    ctx.drawImage(image, 0, sy0, image.width, sy1 - sy0, x0, y0, x1 - x0, y1 - y0);
   }
 }
 

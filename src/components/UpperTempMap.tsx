@@ -441,10 +441,12 @@ async function exportImage(d: UpperTempData, frame: number, layers: ExportLayers
       const [lat, lon] = l.points[Math.floor(l.points.length / 2)]!;
       const x = px(lon),
         y = py(lat),
-        t = String(l.value),
-        tw = ctx.measureText(t).width + 12;
-      ctx.fillStyle = "rgba(255,255,255,0.92)";
-      ctx.fillRect(x - tw / 2, y - 13, tw, 26);
+        t = String(l.value);
+      // len číslo s bielym lemom (bez podkladového štvorca)
+      ctx.lineJoin = "round";
+      ctx.lineWidth = 4;
+      ctx.strokeStyle = "rgba(255,255,255,0.9)";
+      ctx.strokeText(t, x, y + 1);
       ctx.fillStyle = "#0f172a";
       ctx.fillText(t, x, y + 1);
     }
