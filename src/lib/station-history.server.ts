@@ -49,7 +49,23 @@ export async function snapshotStations(
     for (const row of existing ?? []) saved.set(`${row.station_id}|${Date.parse(row.measured_at)}`, row);
     if ((existing ?? []).length < 1000) break;
   }
-  const repaired = rainRows.map((row) => ({ ...saved.get(`${row.station_id}|${Date.parse(row.measured_at)}`), ...row }));
+  // Explicitné stĺpce: zmiešané sady kľúčov by v hromadnom upserte doplnili NULL aj do id/created_at.
+  const repaired = rainRows.map((row) => {
+    const prev = saved.get(`${row.station_id}|${Date.parse(row.measured_at)}`) ?? {};
+    return {
+      station_id: row.station_id,
+      station_name: prev.station_name ?? row.station_name,
+      measured_at: row.measured_at,
+      temp: prev.temp ?? null,
+      wind: prev.wind ?? null,
+      gust: prev.gust ?? null,
+      humidity: prev.humidity ?? null,
+      pressure: prev.pressure ?? null,
+      rain: row.rain,
+      snow: prev.snow ?? null,
+      wind_dir: prev.wind_dir ?? null,
+    };
+  });
   for (let i = 0; i < repaired.length; i += 500) {
     const { error: repairError } = await supabase.from("station_history").upsert(repaired.slice(i, i + 500), { onConflict: "station_id,measured_at" });
     if (repairError) throw repairError;

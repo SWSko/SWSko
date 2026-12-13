@@ -1,6 +1,7 @@
 import type { SupabaseClient } from "@supabase/supabase-js";
 import { aladinBase } from "@/lib/aladin";
 import { openMeteoError } from "@/lib/open-meteo-error";
+import { sumPrecipRange, type RangeRainRow } from "@/lib/precip-range";
 import {
   ALADIN_MODEL,
   EVAL_MODELS,
@@ -38,17 +39,27 @@ type ForecastInsert = {
   model_run: string | null;
 };
 
-/** Denné hodnoty všetkých modelov Open-Meteo v bodoch staníc pre jeden deň (jedna požiadavka). */
-async function openMeteoRows(target: string): Promise<ForecastInsert[]> {
-  const models = EVAL_MODELS.filter((m) => m.id !== ALADIN_MODEL);
-  const url =
+const OPEN_METEO_MODELS = EVAL_MODELS.filter((m) => m.id !== ALADIN_MODEL);
+
+/** Jedna požiadavka Open-Meteo: denné hodnoty všetkých modelov v bodoch staníc pre jeden deň. */
+export function openMeteoUrl(target: string): string {
+  return (
     `https://api.open-meteo.com/v1/forecast?latitude=${EVAL_STATIONS.map((s) => s.lat).join(",")}` +
     `&longitude=${EVAL_STATIONS.map((s) => s.lon).join(",")}` +
-    `&daily=${Object.values(DAILY).join(",")}&models=${models.map((m) => m.id).join(",")}` +
-    `&timezone=Europe%2FBratislava&start_date=${target}&end_date=${target}&wind_speed_unit=kmh`;
-  const res = await fetch(url, { signal: AbortSignal.timeout(25_000) });
+    `&daily=${Object.values(DAILY).join(",")}&models=${OPEN_METEO_MODELS.map((m) => m.id).join(",")}` +
+    `&timezone=Europe%2FBratislava&start_date=${target}&end_date=${target}&wind_speed_unit=kmh`
+  );
+}
+
+async function openMeteoRows(target: string): Promise<ForecastInsert[]> {
+  const res = await fetch(openMeteoUrl(target), { signal: AbortSignal.timeout(25_000) });
   if (!res.ok) throw await openMeteoError("Predpovede modelov sa nepodarilo načítať.", res);
-  const json = (await res.json()) as unknown;
+  return parseOpenMeteo((await res.json()) as unknown, target);
+}
+
+/** Odpoveď Open-Meteo (pole bodov v poradí EVAL_STATIONS) → riadky na uloženie. */
+export function parseOpenMeteo(json: unknown, target: string): ForecastInsert[] {
+  const models = OPEN_METEO_MODELS;
   const list = (Array.isArray(json) ? json : [json]) as Array<{
     daily?: Record<string, unknown[]>;
   }>;
@@ -124,11 +135,21 @@ export async function snapshotForecasts(
   opts: { now?: Date; force?: boolean } = {},
 ): Promise<Record<string, unknown>> {
   const now = opts.now ?? new Date();
-  if (!opts.force && bratislavaHour(now) !== 23) return { reason: "not-scheduled-hour" };
-  const target = bratislavaDay(now, 1);
-  const [open, aladin] = await Promise.all([openMeteoRows(target), aladinRows(target)]);
+  const target = snapshotTarget(now, opts.force);
+  if (!target) return { reason: "not-scheduled-hour" };
+  // Open-Meteo serverom často odmietne (429) – ALADIN sa uloží aj tak; modely Open-Meteo
+  // dopĺňa aj GitHub Actions (scripts/forecast-eval/snapshot.py → /api/public/forecast-eval/upload).
+  const [openResult, aladinResult] = await Promise.allSettled([openMeteoRows(target), aladinRows(target)]);
+  const open = openResult.status === "fulfilled" ? openResult.value : [];
+  const aladin = aladinResult.status === "fulfilled" ? aladinResult.value : [];
+  const openError =
+    openResult.status === "rejected"
+      ? openResult.reason instanceof Error
+        ? openResult.reason.message
+        : String(openResult.reason)
+      : null;
   const rows = [...open, ...aladin];
-  if (!rows.length) throw new Error("Žiadny model nevrátil predpoveď na zajtrajšok.");
+  if (!rows.length) throw new Error(`Žiadny model nevrátil predpoveď na zajtrajšok.${openError ? ` ${openError}` : ""}`);
   const { error } = await supabase
     .from("forecast_eval_forecasts")
     .upsert(rows, { onConflict: "target_date,station_id,model" });
@@ -139,7 +160,29 @@ export async function snapshotForecasts(
     models: new Set(rows.map((r) => r.model)).size,
     aladin: aladin.length,
     aladinRun: aladin[0]?.model_run ?? null,
+    openMeteo: open.length,
+    openMeteoError: openError,
   };
+}
+
+/** Zajtrajšok, ak je 23. hodina miestneho času (alebo `force`); inak null. */
+export function snapshotTarget(now: Date, force = false): string | null {
+  return force || bratislavaHour(now) === 23 ? bratislavaDay(now, 1) : null;
+}
+
+/** Uloží odpoveď Open-Meteo stiahnutú mimo servera (GitHub Actions). */
+export async function storeOpenMeteo(
+  supabase: SupabaseClient,
+  target: string,
+  json: unknown,
+): Promise<{ target: string; rows: number; models: number }> {
+  const rows = parseOpenMeteo(json, target);
+  if (!rows.length) throw new Error("Odpoveď Open-Meteo neobsahuje žiadne hodnoty.");
+  const { error } = await supabase
+    .from("forecast_eval_forecasts")
+    .upsert(rows, { onConflict: "target_date,station_id,model" });
+  if (error) throw error;
+  return { target, rows: rows.length, models: new Set(rows.map((r) => r.model)).size };
 }
 
 /** Minimálny počet 10-minútových meraní za deň (zo 144), aby deň platil ako úplný. */
@@ -150,10 +193,11 @@ async function historyValues(supabase: SupabaseClient, target: string) {
   const from = bratislavaMidnight(target).toISOString();
   const to = bratislavaMidnight(bratislavaDay(new Date(`${target}T12:00:00Z`), 1)).toISOString();
   const acc = new Map<number, { temps: number[]; gusts: number[] }>();
+  const rain: RangeRainRow[] = [];
   for (let offset = 0; ; offset += 1000) {
     const { data, error } = await supabase
       .from("station_history")
-      .select("station_id, temp, gust")
+      .select("station_id, station_name, measured_at, temp, gust, rain")
       .in("station_id", EVAL_STATIONS.map((s) => `shmu-${s.id}`))
       .gt("measured_at", from)
       .lte("measured_at", to)
@@ -169,10 +213,15 @@ async function historyValues(supabase: SupabaseClient, target: string) {
       const gust = num(row.gust == null ? null : Number(row.gust));
       if (temp != null) cur.temps.push(temp);
       if (gust != null) cur.gusts.push(gust);
+      if (row.rain != null) rain.push(row as RangeRainRow);
     }
     if ((data ?? []).length < 1000) break;
   }
-  return acc;
+  // úhrn zrážok len zo staníc so všetkými 144 desaťminútovkami (dopĺňa ich úloha História staníc z archívu SHMÚ)
+  const precip = new Map(
+    sumPrecipRange(rain, { from, to }).complete.map((s) => [Number(s.id.replace("shmu-", "")), s.mm]),
+  );
+  return { acc, precip };
 }
 
 /** Oficiálny 24-hodinový úhrn SHMÚ – použije sa len vtedy, keď sa končí presne o polnoci po dni. */
@@ -214,7 +263,7 @@ export async function evaluateForecasts(
   if (!opts.force && bratislavaHour(now) > 5) return { reason: "not-scheduled-hour" };
   const target = bratislavaDay(now, -1);
 
-  const [history, precip, extremes, existing] = await Promise.all([
+  const [{ acc: history, precip: historyPrecip }, precip, extremes, existing] = await Promise.all([
     historyValues(supabase, target),
     officialPrecip(target),
     supabase
@@ -241,7 +290,7 @@ export async function evaluateForecasts(
       station_name: station.name,
       tmax: keep(e?.max_temp) ?? keep(old?.tmax) ?? (full ? Math.max(...h.temps) : null),
       tmin: keep(e?.min_temp) ?? keep(old?.tmin) ?? (full ? Math.min(...h.temps) : null),
-      precip: precip.get(station.id) ?? keep(old?.precip),
+      precip: precip.get(station.id) ?? keep(old?.precip) ?? historyPrecip.get(station.id) ?? null,
       // stanice merajú nárazy v m/s, modely v km/h
       gust:
         h && h.gusts.length >= MIN_SLOTS

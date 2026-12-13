@@ -607,6 +607,9 @@ const JOB_LABEL: Record<string, string> = {
   "station-records-rebuild": "Rekordy staníc",
   "station-extremes-backfill": "Extrémy staníc",
   "aladin-dispatch": "ALADIN – spúšťanie výpočtu",
+  "forecast-snapshot": "Vyhodnotenie – predpovede",
+  "forecast-snapshot-openmeteo": "Vyhodnotenie – Open-Meteo (GitHub)",
+  "forecast-evaluate": "Vyhodnotenie – skutočnosť",
 };
 
 function relativeTime(iso: string): string {

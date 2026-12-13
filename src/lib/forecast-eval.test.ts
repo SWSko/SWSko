@@ -4,7 +4,10 @@ import {
   bratislavaHour,
   bratislavaMidnight,
   buildForecastEval,
+  heidke,
   overallScore,
+  scoreCommon,
+  scoreParts,
   parseShmuPeriodEnd,
   summarize,
   EVAL_STATIONS,
@@ -38,15 +41,53 @@ describe("vyhodnotenie predpovedí", () => {
   });
 
   it("celková známka: teplota 50 %, zrážky 30 %, vietor 20 %", () => {
-    expect(overallScore({ tempMae: 0, precipHit: 100, gustMae: 0 })).toBe(100);
-    // chyba 2 °C = 50 b., zásah 100 %, chyba nárazu 25 km/h = 0 b. → 25 + 30 + 0
-    expect(overallScore({ tempMae: 2, precipHit: 100, gustMae: 25 })).toBe(55);
-    expect(overallScore({ tempMae: 10, precipHit: 0, gustMae: 100 })).toBe(0);
+    expect(overallScore({ temp: 100, precip: 100, wind: 100 })).toBe(100);
+    expect(overallScore({ temp: 50, precip: 100, wind: 0 })).toBe(55);
+    expect(overallScore({ temp: 0, precip: 0, wind: 0 })).toBe(0);
   });
 
   it("chýbajúca zložka sa vynechá a váhy sa prepočítajú", () => {
-    expect(overallScore({ tempMae: 2, precipHit: null, gustMae: null })).toBe(50);
-    expect(overallScore({ tempMae: null, precipHit: null, gustMae: null })).toBeNull();
+    expect(overallScore({ temp: 50, precip: null, wind: null })).toBe(50);
+    expect(overallScore({ temp: null, precip: null, wind: null })).toBeNull();
+    expect(overallScore({ temp: 50, precip: 100, wind: 100 }, ["temp"])).toBe(50);
+  });
+
+  it("body zložiek: teplota, zrážky (Heidke + úhrn), vietor", () => {
+    const p = scoreParts({ tempMae: 2, precipHit: 80, precipHss: 0.6, precipWetMae: 3, gustMae: 25 });
+    expect(p.temp).toBe(50);
+    // 0,5 × 60 + 0,5 × (100 − 30)
+    expect(p.precip).toBe(65);
+    expect(p.wind).toBe(0);
+    // Heidke nedefinované → podiel trafených dní; bez daždivých dní úhrn 100
+    expect(scoreParts({ tempMae: null, precipHit: 100, precipHss: null, precipWetMae: null, gustMae: null }).precip).toBe(100);
+  });
+
+  it("Heidkeho skóre", () => {
+    expect(heidke(5, 0, 0, 5)).toBe(1);
+    expect(heidke(0, 0, 0, 10)).toBeNull();
+    expect(heidke(0, 5, 5, 0)).toBe(-1);
+    // model hlási dážď každý deň: trafí všetky daždivé, ale skóre je 0
+    expect(heidke(3, 7, 0, 0)).toBe(0);
+  });
+
+  it("chyba úhrnu len v daždivých dňoch", () => {
+    const s = summarize("x", [
+      { forecast: day(null, null, 0, null), observed: day(null, null, 0.1, null) },
+      { forecast: day(null, null, 4, null), observed: day(null, null, 1, null) },
+      { forecast: day(null, null, 0.2, null), observed: day(null, null, 2.2, null) },
+    ]);
+    expect(s.precipWetMae).toBe(2.5);
+    expect(s.precipHss).not.toBeNull();
+  });
+
+  it("známka v rebríčku len zo zložiek, ktoré majú všetky modely", () => {
+    const a = summarize("a", [{ forecast: day(5, 0, null, null), observed: day(7, 0, 0, 30) }]);
+    const b = summarize("b", [{ forecast: day(5, 0, 0, 30), observed: day(7, 0, 0, 30) }]);
+    expect(b.score).toBeGreaterThan(a.score!);
+    const [ra, rb] = scoreCommon([a, b]);
+    // obom ostane len teplota (chyba 1 °C = 75 b.)
+    expect(ra!.score).toBe(75);
+    expect(rb!.score).toBe(75);
   });
 
   it("zoradí modely od najpresnejšieho a deň bez meraní nechá čakať", () => {

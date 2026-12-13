@@ -27,6 +27,32 @@ describe("priebežné dopĺňanie zrážok", () => {
     expect(await snapshotStations(client)).toEqual({ stored: 0, rainIntervals: 1 });
     expect(loadArchiveRain).toHaveBeenCalledWith({ from: "2026-11-17T20:10:00.000Z", to: "2026-11-17T22:10:00.000Z" });
     expect(query.range).toHaveBeenCalledWith(1000, 1999);
-    expect(writes).toEqual([[{ ...existing, rain: 2 }]]);
+    // bez id/created_at: zmiešané sady kľúčov by v upserte vložili NULL do id
+    const { id: _id, ...kept } = existing;
+    expect(writes).toEqual([[{ ...kept, humidity: null, pressure: null, snow: null, wind_dir: null, rain: 2 }]]);
+  });
+
+  it("riadky so starším meraním aj bez neho majú rovnaké stĺpce", async () => {
+    vi.spyOn(Date, "now").mockReturnValue(Date.parse("2026-11-17T22:10:00Z"));
+    vi.mocked(fetchShmuReadings).mockResolvedValue([]);
+    const base = { station_name: "X", measured_at: "2026-11-17T21:10:00Z", rain: 1 };
+    vi.mocked(loadArchiveRain).mockResolvedValue([
+      { ...base, station_id: "shmu-1" },
+      { ...base, station_id: "shmu-2" },
+    ]);
+    const writes: Array<Record<string, unknown>[]> = [];
+    const saved = { ...base, station_id: "shmu-1", temp: 3, id: 7, created_at: "2026-11-17T21:11:00Z" };
+    const query = {
+      select: vi.fn().mockReturnThis(), gt: vi.fn().mockReturnThis(), lte: vi.fn().mockReturnThis(),
+      order: vi.fn().mockReturnThis(),
+      range: vi.fn(async () => ({ error: null, data: [saved] })),
+      upsert: vi.fn(async (rows: Record<string, unknown>[]) => { writes.push(rows); return { error: null }; }),
+    };
+    await snapshotStations({ from: vi.fn(() => query) } as unknown as SupabaseClient);
+    const [a, b] = writes[0]!;
+    expect(Object.keys(a!).sort()).toEqual(Object.keys(b!).sort());
+    expect(a).not.toHaveProperty("id");
+    expect(a!.temp).toBe(3);
+    expect(b!.temp).toBeNull();
   });
 });

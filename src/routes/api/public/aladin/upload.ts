@@ -1,4 +1,5 @@
 import { createFileRoute } from "@tanstack/react-router";
+import { uploadAuthorized } from "@/lib/upload-token.server";
 
 /**
  * Príjem máp ALADIN (scripts/aladin) a mriežok výškových máp (scripts/upper)
@@ -16,15 +17,7 @@ const UPPER = /^upper\/(gfs|ecmwf|icon)-(850|700|500)\.json$/;
 const MANIFESTS = new Set(["latest.json", "upper/latest.json", "aladin-upper/latest.json"]);
 const DISTRICTS = "districts.json";
 
-function authorized(request: Request): boolean {
-  const expected = process.env.ALADIN_UPLOAD_TOKEN;
-  if (!expected || expected.length < 24) return false;
-  const got = request.headers.get("authorization")?.replace(/^Bearer\s+/i, "") ?? "";
-  if (got.length !== expected.length) return false;
-  let diff = 0;
-  for (let i = 0; i < got.length; i++) diff |= got.charCodeAt(i) ^ expected.charCodeAt(i);
-  return diff === 0;
-}
+const authorized = uploadAuthorized;
 
 const deny = () => Response.json({ error: "unauthorized" }, { status: 401 });
 

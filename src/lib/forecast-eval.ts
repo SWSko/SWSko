@@ -53,9 +53,19 @@ export type ModelSummary = {
   precipMae: number | null;
   /** podiel dní, keď model trafil „prší / neprší“ (0–100) */
   precipHit: number | null;
-  /** celková známka 0–100 */
+  /** Heidkeho skóre „prší / neprší“ (1 = dokonalé, 0 = ako náhoda); null, ak sa nedá určiť */
+  precipHss: number | null;
+  /** priemerná chyba úhrnu v dňoch, keď pršalo alebo model dážď predpovedal */
+  precipWetMae: number | null;
+  /** body jednotlivých zložiek 0–100 (null = nedá sa porovnať) */
+  parts: ScoreParts;
+  /** celková známka 0–100 zo zložiek spoločných pre všetky modely v rebríčku */
   score: number | null;
 };
+
+export type ScoreParts = { temp: number | null; precip: number | null; wind: number | null };
+
+const WEIGHTS: Record<keyof ScoreParts, number> = { temp: 0.5, precip: 0.3, wind: 0.2 };
 
 const mean = (list: number[]) =>
   list.length ? list.reduce((a, b) => a + b, 0) / list.length : null;
@@ -64,21 +74,47 @@ const round = (v: number | null, digits = 1) =>
   v == null ? null : Math.round(v * 10 ** digits) / 10 ** digits;
 
 /**
- * Celková známka 0–100: teplota 50 %, zrážky 30 %, vietor 20 %.
- * Teplota: 100 bodov pri nulovej chybe, 0 bodov pri priemernej chybe 4 °C.
- * Zrážky: podiel správne určených dní (prší / neprší).
- * Vietor: 100 bodov pri nulovej chybe, 0 bodov pri chybe nárazu 25 km/h.
- * Chýbajúca zložka sa vynechá a váhy sa prepočítajú.
+ * Heidkeho skóre z tabuľky „prší / neprší“: a = trafený dážď, b = falošný poplach,
+ * c = nepredpovedaný dážď, d = trafené sucho. Null, keď je menovateľ nulový
+ * (napr. všade sucho a model to trafil).
  */
-export function overallScore(parts: {
+export function heidke(a: number, b: number, c: number, d: number): number | null {
+  const den = (a + c) * (c + d) + (a + b) * (b + d);
+  return den ? (2 * (a * d - b * c)) / den : null;
+}
+
+/**
+ * Body zložiek 0–100.
+ * Teplota: 100 pri nulovej chybe, 0 pri priemernej chybe 4 °C.
+ * Zrážky: polovica „prší / neprší“ (Heidkeho skóre × 100, ak sa nedá určiť, podiel trafených dní)
+ *   a polovica úhrn (100 − 10 × chyba v mm v daždivých dňoch; bez daždivých dní 100).
+ * Vietor: 100 pri nulovej chybe, 0 pri chybe nárazu 25 km/h.
+ */
+export function scoreParts(m: {
   tempMae: number | null;
   precipHit: number | null;
+  precipHss: number | null;
+  precipWetMae: number | null;
   gustMae: number | null;
-}): number | null {
-  const items: Array<[number, number]> = [];
-  if (parts.tempMae != null) items.push([0.5, clamp(100 - 25 * parts.tempMae)]);
-  if (parts.precipHit != null) items.push([0.3, clamp(parts.precipHit)]);
-  if (parts.gustMae != null) items.push([0.2, clamp(100 - 4 * parts.gustMae)]);
+}): ScoreParts {
+  const categorical = m.precipHss != null ? clamp(100 * m.precipHss) : m.precipHit;
+  return {
+    temp: m.tempMae == null ? null : clamp(100 - 25 * m.tempMae),
+    precip:
+      categorical == null
+        ? null
+        : 0.5 * clamp(categorical) +
+          0.5 * (m.precipWetMae == null ? 100 : clamp(100 - 10 * m.precipWetMae)),
+    wind: m.gustMae == null ? null : clamp(100 - 4 * m.gustMae),
+  };
+}
+
+/** Celková známka: teplota 50 %, zrážky 30 %, vietor 20 % – len zo zložiek v `use`. */
+export function overallScore(
+  parts: ScoreParts,
+  use: Array<keyof ScoreParts> = ["temp", "precip", "wind"],
+): number | null {
+  const items = use.flatMap((k) => (parts[k] == null ? [] : [[WEIGHTS[k], parts[k]] as const]));
   const weight = items.reduce((a, [w]) => a + w, 0);
   if (!weight) return null;
   return Math.round(items.reduce((a, [w, v]) => a + w * v, 0) / weight);
@@ -96,19 +132,29 @@ export function summarize(model: string, pairs: EvalPair[]): ModelSummary {
   const tmin = diffs("tmin");
   const gust = diffs("gust");
   const precip = diffs("precip");
-  const hits = pairs.flatMap((p) => {
+  const table = { a: 0, b: 0, c: 0, d: 0 };
+  const wetErrors: number[] = [];
+  for (const p of pairs) {
     const f = p.forecast.precip;
     const o = p.observed.precip;
-    return f == null || o == null ? [] : [f >= WET_MM === o >= WET_MM ? 100 : 0];
-  });
+    if (f == null || o == null) continue;
+    const fw = f >= WET_MM;
+    const ow = o >= WET_MM;
+    table[fw ? (ow ? "a" : "b") : ow ? "c" : "d"]++;
+    if (fw || ow) wetErrors.push(Math.abs(f - o));
+  }
+  const precipCases = table.a + table.b + table.c + table.d;
   const cases = pairs.filter((p) =>
     (["tmax", "tmin", "precip", "gust"] as const).some(
       (k) => p.forecast[k] != null && p.observed[k] != null,
     ),
   ).length;
   const tempMae = abs([...tmax, ...tmin]);
-  const precipHit = mean(hits);
+  const precipHit = precipCases ? (100 * (table.a + table.d)) / precipCases : null;
+  const precipHss = precipCases ? heidke(table.a, table.b, table.c, table.d) : null;
+  const precipWetMae = mean(wetErrors);
   const gustMae = abs(gust);
+  const parts = scoreParts({ tempMae, precipHit, precipHss, precipWetMae, gustMae });
   return {
     model,
     cases,
@@ -119,8 +165,22 @@ export function summarize(model: string, pairs: EvalPair[]): ModelSummary {
     gustMae: round(gustMae, 0),
     precipMae: round(abs(precip)),
     precipHit: round(precipHit, 0),
-    score: overallScore({ tempMae, precipHit, gustMae }),
+    precipHss: round(precipHss, 2),
+    precipWetMae: round(precipWetMae),
+    parts,
+    score: overallScore(parts),
   };
+}
+
+/**
+ * Prepočíta známky len zo zložiek, ktoré majú všetky modely v rebríčku –
+ * model bez dát o vetre či zrážkach tak nezíska výhodu ani nevýhodu.
+ */
+export function scoreCommon(list: ModelSummary[]): ModelSummary[] {
+  const use = (Object.keys(WEIGHTS) as Array<keyof ScoreParts>).filter((k) =>
+    list.every((m) => m.parts[k] != null),
+  );
+  return list.map((m) => ({ ...m, score: overallScore(m.parts, use) }));
 }
 
 /** Zoradí modely od najpresnejšieho; modely bez známky idú na koniec. */
@@ -171,7 +231,9 @@ export function buildForecastEval(
   }
   const ranked = (map: Map<string, EvalPair[]>) =>
     rankModels(
-      [...map].map(([model, pairs]) => summarize(model, pairs)).filter((s) => s.cases > 0),
+      scoreCommon(
+        [...map].map(([model, pairs]) => summarize(model, pairs)).filter((s) => s.cases > 0),
+      ),
     );
   const byDay = [...perDay]
     .map(([date, models]) => ({ date, models: ranked(models) }))

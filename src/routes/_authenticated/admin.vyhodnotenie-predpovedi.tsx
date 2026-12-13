@@ -52,7 +52,8 @@ function ModelTable({ models }: { models: ModelSummary[] }) {
             <th scope="col" className="px-2 py-2 text-right font-medium">Min. teplota</th>
             <th scope="col" className="px-2 py-2 text-right font-medium">Náraz vetra</th>
             <th scope="col" className="px-2 py-2 text-right font-medium">Zrážky áno/nie</th>
-            <th scope="col" className="px-2 py-2 text-right font-medium">Úhrn</th>
+            <th scope="col" className="px-2 py-2 text-right font-medium">Heidke</th>
+            <th scope="col" className="px-2 py-2 text-right font-medium">Chyba úhrnu</th>
             <th scope="col" className="py-2 pl-2 text-right font-medium">Porovnaní</th>
           </tr>
         </thead>
@@ -76,7 +77,10 @@ function ModelTable({ models }: { models: ModelSummary[] }) {
               </td>
               <td className="px-2 py-2 text-right tabular-nums">{dec(m.gustMae, "km/h")}</td>
               <td className="px-2 py-2 text-right tabular-nums">{dec(m.precipHit, "%")}</td>
-              <td className="px-2 py-2 text-right tabular-nums">{dec(m.precipMae, "mm")}</td>
+              <td className="px-2 py-2 text-right tabular-nums">
+                {m.precipHss == null ? "–" : m.precipHss.toLocaleString("sk-SK", { minimumFractionDigits: 2 })}
+              </td>
+              <td className="px-2 py-2 text-right tabular-nums">{dec(m.precipWetMae, "mm")}</td>
               <td className="py-2 pl-2 text-right tabular-nums text-muted-foreground">{m.cases}</td>
             </tr>
           ))}
@@ -225,7 +229,10 @@ function ForecastEvalPage() {
           <li>Po skončení dňa sa doplní namerané maximum a minimum teploty, najsilnejší náraz vetra a úhrn zrážok za celý deň.</li>
           <li>Pri teplote a vetre je uvedená priemerná chyba; číslo v zátvorke hovorí, či model predpovedá teplejšie (+) alebo chladnejšie (−).</li>
           <li>„Zrážky áno/nie“ je podiel dní, keď model správne určil, či spadne aspoň 0,5 mm.</li>
-          <li>Známka 0–100 sa skladá z teploty (50 %), zrážok (30 %) a vetra (20 %). Chyba teploty 4 °C alebo nárazu 25 km/h znamená nula bodov.</li>
+          <li>„Heidke“ hodnotí to isté, ale odpočíta náhodné trafenie: 1 = bezchybne, 0 = nie lepšie ako náhoda. Model, ktorý stále hlási sucho, tak nezíska vysoké skóre len preto, že väčšinou neprší.</li>
+          <li>„Chyba úhrnu“ je priemerná chyba v mm len v dňoch, keď pršalo alebo model dážď predpovedal.</li>
+          <li>Známka 0–100 sa skladá z teploty (50 %), zrážok (30 %) a vetra (20 %). Chyba teploty 4 °C alebo nárazu 25 km/h znamená nula bodov. Zrážky sú z polovice Heidke a z polovice chyba úhrnu (10 mm = nula bodov).</li>
+          <li>Známka sa počíta len zo zložiek, ktoré majú všetky modely v danom rebríčku, aby model bez údajov o vetre či zrážkach nebol zvýhodnený.</li>
           <li>ICON-D2 pokrýva len západ Slovenska, preto má menej porovnaní. ALADIN sa zaradí od najbližšieho spracovaného behu.</li>
         </ul>
       </Card>

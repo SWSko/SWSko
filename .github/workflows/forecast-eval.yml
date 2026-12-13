@@ -1,0 +1,32 @@
+name: Vyhodnotenie predpovedí – Open-Meteo
+
+# O 23:05 miestneho času (zimný čas 22:05 UTC, letný 21:05 UTC) stiahne predpovede modelov
+# Open-Meteo na zajtrajšok a pošle ich na web. V nesprávnej hodine server vráti target = null.
+on:
+  schedule:
+    - cron: "5 21,22 * * *"
+  workflow_dispatch:
+    inputs:
+      force:
+        description: "Uložiť predpoveď na zajtrajšok hneď (mimo 23. hodiny)"
+        type: boolean
+        default: false
+
+jobs:
+  snapshot:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          sparse-checkout: |
+            /scripts/forecast-eval/
+          sparse-checkout-cone-mode: false
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Stiahnuť a nahrať
+        env:
+          ALADIN_UPLOAD_TOKEN: ${{ secrets.ALADIN_UPLOAD_TOKEN }}
+          ALADIN_SITE: ${{ vars.ALADIN_SITE }}
+        run: python scripts/forecast-eval/snapshot.py ${{ inputs.force && '--force' || '' }}

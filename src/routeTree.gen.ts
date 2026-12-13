@@ -133,6 +133,7 @@ import { Route as AuthenticatedAdminEncyklopediaSlugRouteImport } from './routes
 import { Route as AuthenticatedAdminPredpovedeIndexRouteImport } from './routes/_authenticated/admin.predpovede.index'
 import { Route as AuthenticatedAdminPredpovedeIdRouteImport } from './routes/_authenticated/admin.predpovede.$id'
 import { Route as ApiPublicAladinUploadRouteImport } from './routes/api/public/aladin/upload'
+import { Route as ApiPublicForecastEvalUploadRouteImport } from './routes/api/public/forecast-eval/upload'
 import { Route as ApiPublicHooksAladinDispatchRouteImport } from './routes/api/public/hooks/aladin-dispatch'
 import { Route as ApiPublicHooksAtStationsPollRouteImport } from './routes/api/public/hooks/at-stations-poll'
 import { Route as ApiPublicHooksCzStationsPollRouteImport } from './routes/api/public/hooks/cz-stations-poll'
@@ -815,6 +816,12 @@ const ApiPublicAladinUploadRoute = ApiPublicAladinUploadRouteImport.update({
   path: '/api/public/aladin/upload',
   getParentRoute: () => rootRouteImport,
 } as any)
+const ApiPublicForecastEvalUploadRoute =
+  ApiPublicForecastEvalUploadRouteImport.update({
+    id: '/api/public/forecast-eval/upload',
+    path: '/api/public/forecast-eval/upload',
+    getParentRoute: () => rootRouteImport,
+  } as any)
 const ApiPublicHooksAladinDispatchRoute =
   ApiPublicHooksAladinDispatchRouteImport.update({
     id: '/api/public/hooks/aladin-dispatch',
@@ -1166,6 +1173,7 @@ export interface FileRoutesByFullPath {
   '/admin/encyklopedia/$slug': typeof AuthenticatedAdminEncyklopediaSlugRoute
   '/admin/predpovede/$id': typeof AuthenticatedAdminPredpovedeIdRoute
   '/api/public/aladin/upload': typeof ApiPublicAladinUploadRoute
+  '/api/public/forecast-eval/upload': typeof ApiPublicForecastEvalUploadRoute
   '/api/public/hooks/aladin-dispatch': typeof ApiPublicHooksAladinDispatchRoute
   '/api/public/hooks/at-stations-poll': typeof ApiPublicHooksAtStationsPollRoute
   '/api/public/hooks/cz-stations-poll': typeof ApiPublicHooksCzStationsPollRoute
@@ -1325,6 +1333,7 @@ export interface FileRoutesByTo {
   '/admin/encyklopedia/$slug': typeof AuthenticatedAdminEncyklopediaSlugRoute
   '/admin/predpovede/$id': typeof AuthenticatedAdminPredpovedeIdRoute
   '/api/public/aladin/upload': typeof ApiPublicAladinUploadRoute
+  '/api/public/forecast-eval/upload': typeof ApiPublicForecastEvalUploadRoute
   '/api/public/hooks/aladin-dispatch': typeof ApiPublicHooksAladinDispatchRoute
   '/api/public/hooks/at-stations-poll': typeof ApiPublicHooksAtStationsPollRoute
   '/api/public/hooks/cz-stations-poll': typeof ApiPublicHooksCzStationsPollRoute
@@ -1492,6 +1501,7 @@ export interface FileRoutesById {
   '/_authenticated/admin/encyklopedia/$slug': typeof AuthenticatedAdminEncyklopediaSlugRoute
   '/_authenticated/admin/predpovede/$id': typeof AuthenticatedAdminPredpovedeIdRoute
   '/api/public/aladin/upload': typeof ApiPublicAladinUploadRoute
+  '/api/public/forecast-eval/upload': typeof ApiPublicForecastEvalUploadRoute
   '/api/public/hooks/aladin-dispatch': typeof ApiPublicHooksAladinDispatchRoute
   '/api/public/hooks/at-stations-poll': typeof ApiPublicHooksAtStationsPollRoute
   '/api/public/hooks/cz-stations-poll': typeof ApiPublicHooksCzStationsPollRoute
@@ -1659,6 +1669,7 @@ export interface FileRouteTypes {
     | '/admin/encyklopedia/$slug'
     | '/admin/predpovede/$id'
     | '/api/public/aladin/upload'
+    | '/api/public/forecast-eval/upload'
     | '/api/public/hooks/aladin-dispatch'
     | '/api/public/hooks/at-stations-poll'
     | '/api/public/hooks/cz-stations-poll'
@@ -1818,6 +1829,7 @@ export interface FileRouteTypes {
     | '/admin/encyklopedia/$slug'
     | '/admin/predpovede/$id'
     | '/api/public/aladin/upload'
+    | '/api/public/forecast-eval/upload'
     | '/api/public/hooks/aladin-dispatch'
     | '/api/public/hooks/at-stations-poll'
     | '/api/public/hooks/cz-stations-poll'
@@ -1984,6 +1996,7 @@ export interface FileRouteTypes {
     | '/_authenticated/admin/encyklopedia/$slug'
     | '/_authenticated/admin/predpovede/$id'
     | '/api/public/aladin/upload'
+    | '/api/public/forecast-eval/upload'
     | '/api/public/hooks/aladin-dispatch'
     | '/api/public/hooks/at-stations-poll'
     | '/api/public/hooks/cz-stations-poll'
@@ -2110,6 +2123,7 @@ export interface RootRouteChildren {
   ApiPublicMigrateUsersRoute: typeof ApiPublicMigrateUsersRoute
   ApiPublicVersionRoute: typeof ApiPublicVersionRoute
   ApiPublicAladinUploadRoute: typeof ApiPublicAladinUploadRoute
+  ApiPublicForecastEvalUploadRoute: typeof ApiPublicForecastEvalUploadRoute
   ApiPublicHooksAladinDispatchRoute: typeof ApiPublicHooksAladinDispatchRoute
   ApiPublicHooksAtStationsPollRoute: typeof ApiPublicHooksAtStationsPollRoute
   ApiPublicHooksCzStationsPollRoute: typeof ApiPublicHooksCzStationsPollRoute
@@ -3022,6 +3036,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof ApiPublicAladinUploadRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/api/public/forecast-eval/upload': {
+      id: '/api/public/forecast-eval/upload'
+      path: '/api/public/forecast-eval/upload'
+      fullPath: '/api/public/forecast-eval/upload'
+      preLoaderRoute: typeof ApiPublicForecastEvalUploadRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/api/public/hooks/aladin-dispatch': {
       id: '/api/public/hooks/aladin-dispatch'
       path: '/api/public/hooks/aladin-dispatch'
@@ -3547,6 +3568,7 @@ const rootRouteChildren: RootRouteChildren = {
   ApiPublicMigrateUsersRoute: ApiPublicMigrateUsersRoute,
   ApiPublicVersionRoute: ApiPublicVersionRoute,
   ApiPublicAladinUploadRoute: ApiPublicAladinUploadRoute,
+  ApiPublicForecastEvalUploadRoute: ApiPublicForecastEvalUploadRoute,
   ApiPublicHooksAladinDispatchRoute: ApiPublicHooksAladinDispatchRoute,
   ApiPublicHooksAtStationsPollRoute: ApiPublicHooksAtStationsPollRoute,
   ApiPublicHooksCzStationsPollRoute: ApiPublicHooksCzStationsPollRoute,

@@ -123,7 +123,7 @@ export async function runJobLogged(
     else if (startedRun?.id) await supabaseAdmin.from("job_runs").delete().eq("id", startedRun.id);
     return { ok: true, result };
   } catch (error) {
-    const message = error instanceof Error ? error.message : String(error);
+    const message = errorMessage(error);
     await log(supabaseAdmin, false, null, message);
     return { ok: false, error: message };
   }
@@ -146,3 +146,18 @@ export async function runJob(
   return Response.json({ ok: true, ...outcome.result });
 }
 
+/** Čitateľná správa aj pre objekty typu PostgrestError (inak by bolo „[object Object]"). */
+export function errorMessage(error: unknown): string {
+  if (error instanceof Error) return error.message;
+  if (error && typeof error === "object") {
+    const e = error as Record<string, unknown>;
+    const parts = [e.message, e.details, e.hint, e.code].filter((v) => typeof v === "string" && v);
+    if (parts.length) return parts.join(" | ");
+    try {
+      return JSON.stringify(error);
+    } catch {
+      /* ignore */
+    }
+  }
+  return String(error);
+}
