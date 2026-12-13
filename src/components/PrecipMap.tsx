@@ -27,6 +27,7 @@ import { useT, useLanguage, translate } from "@/i18n";
 import { FitArea } from "@/components/MapArea";
 import { mapAspectClass } from "@/lib/map-area";
 import { RADAR_BANDS } from "@/components/RadarScale";
+import { PRECIP_GROUPS, precipGroupMax, precipGroupOf } from "@/lib/precip-scale";
 import { useServerFn } from "@tanstack/react-start";
 import { getStationPrecipSums } from "@/lib/station-precip.functions";
 
@@ -358,7 +359,7 @@ export default function PrecipMap({ country = "SK" }: { country?: CountryCode } 
   const intensityOf = (name: string, maxLevel: 1 | 2) => {
     const peak = okresPeak.get(name);
     const band = peak != null ? bandOf(peak) : -1;
-    if (band >= 0) return { color: RADAR_BANDS[band]!.color, label: t(RADAR_BANDS[band]!.labelKey as "map.scale.lightRain"), peak: peak! };
+    if (band >= 0) return { color: RADAR_BANDS[band]!.color, label: t(PRECIP_GROUPS[precipGroupOf(peak!)]!.labelKey), peak: peak! };
     return { color: PRECIP_LEVELS[maxLevel].color, label: PRECIP_LEVELS[maxLevel].label, peak: 0 };
   };
 
@@ -491,13 +492,17 @@ export default function PrecipMap({ country = "SK" }: { country?: CountryCode } 
       <div className="mt-3 flex flex-wrap items-center gap-1.5 text-[11px] sm:text-xs">
         {isSk ? (
           <>
-            {RADAR_BANDS.map((b) => (
+            {PRECIP_GROUPS.map((g, i) => (
               <span
-                key={b.min}
+                key={g.min}
                 className="flex items-center gap-1.5 rounded-full border border-border px-2 py-0.5 text-muted-foreground"
               >
-                <span className="inline-block h-2.5 w-2.5 rounded-sm" style={{ backgroundColor: b.color }} />
-                {t(b.labelKey as "map.scale.lightRain")}
+                <span className="flex overflow-hidden rounded-sm">
+                  {RADAR_BANDS.filter((b) => b.min >= g.min && b.min < precipGroupMax(i)).map((b) => (
+                    <span key={b.min} className="inline-block h-2.5 w-2.5" style={{ backgroundColor: b.color }} />
+                  ))}
+                </span>
+                {t(g.labelKey)}
               </span>
             ))}
           </>

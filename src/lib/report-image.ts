@@ -343,14 +343,16 @@ export function drawHeader(
   if (timeLabel) {
     ctx.fillStyle = PALETTE.subtle;
     ctx.font = "600 14px system-ui, -apple-system, Segoe UI, sans-serif";
-    ctx.fillText(timeLabel, W - 48, logoY + 5);
+    ctx.fillText(timeLabel, W - 48, logoY - 4);
   }
+  // s popisom nad časom sa čas a dátum posúvajú nižšie, aby sa neprekrývali
+  const shift = timeLabel ? 8 : 0;
   ctx.fillStyle = PALETTE.text;
   ctx.font = "800 34px system-ui, -apple-system, Segoe UI, sans-serif";
-  ctx.fillText(timeStr, W - 48, logoY + 30);
+  ctx.fillText(timeStr, W - 48, logoY + 30 + shift);
   ctx.fillStyle = PALETTE.subtle;
   ctx.font = "500 15px system-ui, -apple-system, Segoe UI, sans-serif";
-  ctx.fillText(dateStr, W - 48, logoY + 52);
+  ctx.fillText(dateStr, W - 48, logoY + 52 + shift);
   ctx.textAlign = "left";
 }
 
