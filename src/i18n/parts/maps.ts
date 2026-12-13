@@ -307,6 +307,8 @@ export const sk = {
   "nav.upperMaps.desc": "Teplota a geopotenciál 850/700/500 hPa (GFS, ECMWF, ICON)",
   "nav.aladin": "Model ALADIN",
   "nav.aladin.desc": "Predpoveď 2,3 km: zrážky, búrky, vietor, sneh",
+  "nav.iconEu": "Model ICON-EU",
+  "nav.iconEu.desc": "Predpoveď na 5 dní (DWD, 6,5 km): zrážky, búrky, vietor, sneh",
   "nav.lightningBalance": "Blesková bilancia",
   "nav.lightningBalance.desc": "Počty bleskov po dňoch a okresoch",
   "nav.anomaly": "Odchýlky od normálu",

@@ -12,9 +12,13 @@ const SETTLE_MIN = 10;
 /** Nespúšťať znova, kým nebeží alebo nedávno nebežal ten istý workflow. */
 const COOLDOWN_MIN = 30;
 
+const DWD = "https://opendata.dwd.de/weather/nwp/v1/m/icon-eu/p";
+
 const WORKFLOWS = [
-  { file: "aladin.yml", manifest: "latest.json" },
-  { file: "aladin-upper.yml", manifest: "aladin-upper/latest.json" },
+  { file: "aladin.yml", manifest: "latest.json", source: "chmi" },
+  { file: "aladin-upper.yml", manifest: "aladin-upper/latest.json", source: "chmi" },
+  { file: "icon-eu.yml", manifest: "icon-eu/latest.json", source: "dwd" },
+  { file: "icon-eu-upper.yml", manifest: "icon-eu-upper/latest.json", source: "dwd" },
 ] as const;
 
 const MONTHS: Record<string, number> = {
@@ -90,6 +94,31 @@ async function chmiLatest(): Promise<string | null> {
   return latestCompleteRun(runs, pragueNow());
 }
 
+/** Hlavné behy ICON-EU (00/06/12/18 UTC) z výpisu DWD, od najnovšieho. */
+export function parseDwdRuns(html: string): string[] {
+  const runs = [...html.matchAll(/href="(\d{4})-(\d{2})-(\d{2})T(\d{2})%3A00\/"/g)]
+    .filter((m) => ["00", "06", "12", "18"].includes(m[4]!))
+    .map((m) => `${m[1]}${m[2]}${m[3]}${m[4]}`);
+  return [...new Set(runs)].sort().reverse();
+}
+
+/** Najnovší hlavný beh ICON-EU, ktorý má posledný krok (+120 h) pri prízemných aj výškových poliach. */
+async function dwdLatest(): Promise<string | null> {
+  const get = async (url: string) => {
+    const res = await fetch(url, { headers: { "User-Agent": UA } });
+    return res.ok ? res.text() : "";
+  };
+  const runs = parseDwdRuns(await get(`${DWD}/T_2M/r/`)).slice(0, 3);
+  for (const run of runs) {
+    const dir = `${run.slice(0, 4)}-${run.slice(4, 6)}-${run.slice(6, 8)}T${run.slice(8)}%3A00`;
+    const checks = await Promise.all(
+      ["T_2M", "TOT_PREC", "FI/lvt1/100/lv1/20000"].map((f) => get(`${DWD}/${f}/r/${dir}/s/`)),
+    );
+    if (checks.every((html) => html.includes('href="PT120H00M.grib2"'))) return run;
+  }
+  return null;
+}
+
 async function manifestRun(path: string): Promise<string | null> {
   const base = `${process.env.SUPABASE_URL}/storage/v1/object/public/aladin`;
   const res = await fetch(`${base}/${path}?t=${Date.now()}`, { headers: { "User-Agent": UA } });
@@ -126,12 +155,17 @@ async function busy(token: string, file: string): Promise<boolean> {
 export async function dispatchAladin(): Promise<Record<string, unknown>> {
   const token = process.env.GITHUB_DISPATCH_TOKEN;
   if (!token) throw new Error("Chýba tajný kľúč GITHUB_DISPATCH_TOKEN");
-  const latest = await chmiLatest();
-  if (!latest) return { quiet: true, reason: "chmi-unavailable" };
+  const [chmi, dwd] = await Promise.all([chmiLatest(), dwdLatest().catch(() => null)]);
+  if (!chmi && !dwd) return { quiet: true, reason: "sources-unavailable" };
 
-  const out: Record<string, unknown> = { latest };
+  const out: Record<string, unknown> = { latest: chmi, iconLatest: dwd };
   let dispatched = 0;
   for (const wf of WORKFLOWS) {
+    const latest = wf.source === "chmi" ? chmi : dwd;
+    if (!latest) {
+      out[wf.file] = "zdroj nedostupný";
+      continue;
+    }
     const have = await manifestRun(wf.manifest);
     if (have && have >= latest) {
       out[wf.file] = `ok ${have}`;

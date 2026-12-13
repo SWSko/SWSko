@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { latestCompleteRun, parseListing } from "./aladin-dispatch.server";
+import { latestCompleteRun, parseDwdRuns, parseListing } from "./aladin-dispatch.server";
 
 const row = (run: string, field: string, stamp: string) =>
   `<a href="ALADLAMB4opendata_${run}_${field}.grb.bz2">ALADLAMB4opendata_${run}_${field}.g..&gt;</a> ${stamp}            89613130\n`;
@@ -26,5 +26,12 @@ describe("aladin-dispatch", () => {
   it("neúplný beh preskočí", () => {
     const runs = parseListing(listing + row("2026121106", "A", "11-Dec-2026 09:00"));
     expect(latestCompleteRun(runs, Date.UTC(2026, 11, 11, 12, 0))).toBe("2026121100");
+  });
+
+  it("ICON-EU: len hlavné behy od najnovšieho", () => {
+    const html = ["2026-12-13T03", "2026-12-13T06", "2026-12-12T18", "2026-12-13T09"]
+      .map((d) => `<a href="${d}%3A00/">${d}%3A00/</a>`)
+      .join("\n");
+    expect(parseDwdRuns(html)).toEqual(["2026121306", "2026121218"]);
   });
 });

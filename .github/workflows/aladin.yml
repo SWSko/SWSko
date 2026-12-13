@@ -26,6 +26,7 @@ jobs:
           sparse-checkout: |
             /scripts/aladin/
             /src/lib/sk-district-seats.json
+            /src/lib/forecast-eval-stations.json
           sparse-checkout-cone-mode: false
       - uses: actions/setup-python@v5
         with:

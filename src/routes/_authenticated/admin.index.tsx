@@ -65,6 +65,7 @@ const GROUPS = [
     sections: [
       { to: "/admin/vietor", label: "Denné nárazy vetra", desc: "Mapa s maximálnymi nárazmi staníc za zvolený deň na stiahnutie", icon: WindIcon },
       { to: "/admin/model-aladin", label: "Model ALADIN (rozšírený)", desc: "Vrstvy ako na webe + T850, geopotenciál 850, nulová izoterma, strih vetra 0–1/0–3/0–6 km", icon: CloudSunIcon },
+      { to: "/admin/model-icon-eu", label: "Model ICON-EU (rozšírený)", desc: "To isté pre ICON-EU (DWD) na 5 dní: vrstvy webu + výškové polia, CAPE/CIN, DCAPE, ECAPE", icon: CloudSunIcon },
       { to: "/admin/vyskove-mapy", label: "Výškové mapy", desc: "Teplota a geopotenciál 850/700/500 hPa nad Európou (GFS, ECMWF, ICON)", icon: LayersIcon },
       { to: "/admin/aerologia", label: "Aerologické merania", desc: "Skew-T diagramy rádiosondáží (Viedeň, Prostějov, Budapešť a ďalšie)", icon: LineChartIcon },
       { to: "/admin/modelove-zrazky", label: "Modelové úhrny zrážok", desc: "Predpokladaný úhrn za 24 a 48 h podľa jednotlivých modelov", icon: CloudSunIcon },

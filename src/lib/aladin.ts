@@ -48,6 +48,31 @@ export const ALADIN_LAYERS: Array<{ id: string; short: string }> = [
   { id: "oblacnost", short: "Oblačnosť" },
 ];
 
+/** Model, z ktorého sú mapy (popisy, atribúcia, názov súboru pri stiahnutí). */
+export type MapModelInfo = {
+  id: string;
+  name: string;
+  credit: string;
+  attribution: string;
+};
+export const ALADIN_MODEL_INFO: MapModelInfo = {
+  id: "aladin",
+  name: "ALADIN 2,3 km",
+  credit: "ČHMÚ",
+  attribution:
+    'Model ALADIN © <a href="https://opendata.chmi.cz" target="_blank" rel="noopener noreferrer">ČHMÚ</a>',
+};
+export const ICON_EU_MODEL_INFO: MapModelInfo = {
+  id: "icon-eu",
+  name: "ICON-EU 6,5 km",
+  credit: "DWD",
+  attribution:
+    'Model ICON-EU © <a href="https://opendata.dwd.de" target="_blank" rel="noopener noreferrer">DWD</a>',
+};
+
+/** ICON-EU (scripts/icon) – rovnaké vrstvy ako ALADIN, len bez simulovaného radaru. */
+export const ICON_EU_LAYERS = ALADIN_LAYERS.filter((l) => l.id !== "radar");
+
 /** Výškové polia ALADIN – len admin (scripts/aladin/upper.py, manifest aladin-upper/latest.json). */
 export const ALADIN_UPPER_LAYERS: Array<{ id: string; short: string }> = [
   { id: "t850", short: "T 850 hPa" },

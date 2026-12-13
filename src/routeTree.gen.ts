@@ -28,6 +28,7 @@ import { Route as KontaktRouteImport } from './routes/kontakt'
 import { Route as MapaRouteImport } from './routes/mapa'
 import { Route as MediaRouteImport } from './routes/media'
 import { Route as ModelAladinRouteImport } from './routes/model-aladin'
+import { Route as ModelIconEuRouteImport } from './routes/model-icon-eu'
 import { Route as NahlasitChybuRouteImport } from './routes/nahlasit-chybu'
 import { Route as NavodRouteImport } from './routes/navod'
 import { Route as OblohaRouteImport } from './routes/obloha'
@@ -108,6 +109,7 @@ import { Route as AuthenticatedAdminFacebookRouteImport } from './routes/_authen
 import { Route as AuthenticatedAdminFlashRouteImport } from './routes/_authenticated/admin.flash'
 import { Route as AuthenticatedAdminHlaseniaStatistikaRouteImport } from './routes/_authenticated/admin.hlasenia-statistika'
 import { Route as AuthenticatedAdminModelAladinRouteImport } from './routes/_authenticated/admin.model-aladin'
+import { Route as AuthenticatedAdminModelIconEuRouteImport } from './routes/_authenticated/admin.model-icon-eu'
 import { Route as AuthenticatedAdminModeloveZrazkyRouteImport } from './routes/_authenticated/admin.modelove-zrazky'
 import { Route as AuthenticatedAdminMrazRouteImport } from './routes/_authenticated/admin.mraz'
 import { Route as AuthenticatedAdminRadarTuningRouteImport } from './routes/_authenticated/admin.radar-tuning'
@@ -267,6 +269,11 @@ const MediaRoute = MediaRouteImport.update({
 const ModelAladinRoute = ModelAladinRouteImport.update({
   id: '/model-aladin',
   path: '/model-aladin',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const ModelIconEuRoute = ModelIconEuRouteImport.update({
+  id: '/model-icon-eu',
+  path: '/model-icon-eu',
   getParentRoute: () => rootRouteImport,
 } as any)
 const NahlasitChybuRoute = NahlasitChybuRouteImport.update({
@@ -674,6 +681,12 @@ const AuthenticatedAdminModelAladinRoute =
     path: '/model-aladin',
     getParentRoute: () => AuthenticatedAdminRoute,
   } as any)
+const AuthenticatedAdminModelIconEuRoute =
+  AuthenticatedAdminModelIconEuRouteImport.update({
+    id: '/model-icon-eu',
+    path: '/model-icon-eu',
+    getParentRoute: () => AuthenticatedAdminRoute,
+  } as any)
 const AuthenticatedAdminModeloveZrazkyRoute =
   AuthenticatedAdminModeloveZrazkyRouteImport.update({
     id: '/modelove-zrazky',
@@ -1071,6 +1084,7 @@ export interface FileRoutesByFullPath {
   '/mapa': typeof MapaRoute
   '/media': typeof MediaRoute
   '/model-aladin': typeof ModelAladinRoute
+  '/model-icon-eu': typeof ModelIconEuRoute
   '/nahlasit-chybu': typeof NahlasitChybuRoute
   '/navod': typeof NavodRoute
   '/obloha': typeof OblohaRoute
@@ -1150,6 +1164,7 @@ export interface FileRoutesByFullPath {
   '/admin/flash': typeof AuthenticatedAdminFlashRoute
   '/admin/hlasenia-statistika': typeof AuthenticatedAdminHlaseniaStatistikaRoute
   '/admin/model-aladin': typeof AuthenticatedAdminModelAladinRoute
+  '/admin/model-icon-eu': typeof AuthenticatedAdminModelIconEuRoute
   '/admin/modelove-zrazky': typeof AuthenticatedAdminModeloveZrazkyRoute
   '/admin/mraz': typeof AuthenticatedAdminMrazRoute
   '/admin/radar-tuning': typeof AuthenticatedAdminRadarTuningRoute
@@ -1233,6 +1248,7 @@ export interface FileRoutesByTo {
   '/mapa': typeof MapaRoute
   '/media': typeof MediaRoute
   '/model-aladin': typeof ModelAladinRoute
+  '/model-icon-eu': typeof ModelIconEuRoute
   '/nahlasit-chybu': typeof NahlasitChybuRoute
   '/navod': typeof NavodRoute
   '/obloha': typeof OblohaRoute
@@ -1310,6 +1326,7 @@ export interface FileRoutesByTo {
   '/admin/flash': typeof AuthenticatedAdminFlashRoute
   '/admin/hlasenia-statistika': typeof AuthenticatedAdminHlaseniaStatistikaRoute
   '/admin/model-aladin': typeof AuthenticatedAdminModelAladinRoute
+  '/admin/model-icon-eu': typeof AuthenticatedAdminModelIconEuRoute
   '/admin/modelove-zrazky': typeof AuthenticatedAdminModeloveZrazkyRoute
   '/admin/mraz': typeof AuthenticatedAdminMrazRoute
   '/admin/radar-tuning': typeof AuthenticatedAdminRadarTuningRoute
@@ -1399,6 +1416,7 @@ export interface FileRoutesById {
   '/mapa': typeof MapaRoute
   '/media': typeof MediaRoute
   '/model-aladin': typeof ModelAladinRoute
+  '/model-icon-eu': typeof ModelIconEuRoute
   '/nahlasit-chybu': typeof NahlasitChybuRoute
   '/navod': typeof NavodRoute
   '/obloha': typeof OblohaRoute
@@ -1478,6 +1496,7 @@ export interface FileRoutesById {
   '/_authenticated/admin/flash': typeof AuthenticatedAdminFlashRoute
   '/_authenticated/admin/hlasenia-statistika': typeof AuthenticatedAdminHlaseniaStatistikaRoute
   '/_authenticated/admin/model-aladin': typeof AuthenticatedAdminModelAladinRoute
+  '/_authenticated/admin/model-icon-eu': typeof AuthenticatedAdminModelIconEuRoute
   '/_authenticated/admin/modelove-zrazky': typeof AuthenticatedAdminModeloveZrazkyRoute
   '/_authenticated/admin/mraz': typeof AuthenticatedAdminMrazRoute
   '/_authenticated/admin/radar-tuning': typeof AuthenticatedAdminRadarTuningRoute
@@ -1567,6 +1586,7 @@ export interface FileRouteTypes {
     | '/mapa'
     | '/media'
     | '/model-aladin'
+    | '/model-icon-eu'
     | '/nahlasit-chybu'
     | '/navod'
     | '/obloha'
@@ -1646,6 +1666,7 @@ export interface FileRouteTypes {
     | '/admin/flash'
     | '/admin/hlasenia-statistika'
     | '/admin/model-aladin'
+    | '/admin/model-icon-eu'
     | '/admin/modelove-zrazky'
     | '/admin/mraz'
     | '/admin/radar-tuning'
@@ -1729,6 +1750,7 @@ export interface FileRouteTypes {
     | '/mapa'
     | '/media'
     | '/model-aladin'
+    | '/model-icon-eu'
     | '/nahlasit-chybu'
     | '/navod'
     | '/obloha'
@@ -1806,6 +1828,7 @@ export interface FileRouteTypes {
     | '/admin/flash'
     | '/admin/hlasenia-statistika'
     | '/admin/model-aladin'
+    | '/admin/model-icon-eu'
     | '/admin/modelove-zrazky'
     | '/admin/mraz'
     | '/admin/radar-tuning'
@@ -1894,6 +1917,7 @@ export interface FileRouteTypes {
     | '/mapa'
     | '/media'
     | '/model-aladin'
+    | '/model-icon-eu'
     | '/nahlasit-chybu'
     | '/navod'
     | '/obloha'
@@ -1973,6 +1997,7 @@ export interface FileRouteTypes {
     | '/_authenticated/admin/flash'
     | '/_authenticated/admin/hlasenia-statistika'
     | '/_authenticated/admin/model-aladin'
+    | '/_authenticated/admin/model-icon-eu'
     | '/_authenticated/admin/modelove-zrazky'
     | '/_authenticated/admin/mraz'
     | '/_authenticated/admin/radar-tuning'
@@ -2062,6 +2087,7 @@ export interface RootRouteChildren {
   MapaRoute: typeof MapaRoute
   MediaRoute: typeof MediaRoute
   ModelAladinRoute: typeof ModelAladinRoute
+  ModelIconEuRoute: typeof ModelIconEuRoute
   NahlasitChybuRoute: typeof NahlasitChybuRoute
   NavodRoute: typeof NavodRoute
   OblohaRoute: typeof OblohaRoute
@@ -2299,6 +2325,13 @@ declare module '@tanstack/react-router' {
       path: '/model-aladin'
       fullPath: '/model-aladin'
       preLoaderRoute: typeof ModelAladinRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/model-icon-eu': {
+      id: '/model-icon-eu'
+      path: '/model-icon-eu'
+      fullPath: '/model-icon-eu'
+      preLoaderRoute: typeof ModelIconEuRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/nahlasit-chybu': {
@@ -2861,6 +2894,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AuthenticatedAdminModelAladinRouteImport
       parentRoute: typeof AuthenticatedAdminRoute
     }
+    '/_authenticated/admin/model-icon-eu': {
+      id: '/_authenticated/admin/model-icon-eu'
+      path: '/model-icon-eu'
+      fullPath: '/admin/model-icon-eu'
+      preLoaderRoute: typeof AuthenticatedAdminModelIconEuRouteImport
+      parentRoute: typeof AuthenticatedAdminRoute
+    }
     '/_authenticated/admin/modelove-zrazky': {
       id: '/_authenticated/admin/modelove-zrazky'
       path: '/modelove-zrazky'
@@ -3334,6 +3374,7 @@ interface AuthenticatedAdminRouteChildren {
   AuthenticatedAdminFlashRoute: typeof AuthenticatedAdminFlashRoute
   AuthenticatedAdminHlaseniaStatistikaRoute: typeof AuthenticatedAdminHlaseniaStatistikaRoute
   AuthenticatedAdminModelAladinRoute: typeof AuthenticatedAdminModelAladinRoute
+  AuthenticatedAdminModelIconEuRoute: typeof AuthenticatedAdminModelIconEuRoute
   AuthenticatedAdminModeloveZrazkyRoute: typeof AuthenticatedAdminModeloveZrazkyRoute
   AuthenticatedAdminMrazRoute: typeof AuthenticatedAdminMrazRoute
   AuthenticatedAdminRadarTuningRoute: typeof AuthenticatedAdminRadarTuningRoute
@@ -3364,6 +3405,7 @@ const AuthenticatedAdminRouteChildren: AuthenticatedAdminRouteChildren = {
   AuthenticatedAdminHlaseniaStatistikaRoute:
     AuthenticatedAdminHlaseniaStatistikaRoute,
   AuthenticatedAdminModelAladinRoute: AuthenticatedAdminModelAladinRoute,
+  AuthenticatedAdminModelIconEuRoute: AuthenticatedAdminModelIconEuRoute,
   AuthenticatedAdminModeloveZrazkyRoute: AuthenticatedAdminModeloveZrazkyRoute,
   AuthenticatedAdminMrazRoute: AuthenticatedAdminMrazRoute,
   AuthenticatedAdminRadarTuningRoute: AuthenticatedAdminRadarTuningRoute,
@@ -3507,6 +3549,7 @@ const rootRouteChildren: RootRouteChildren = {
   MapaRoute: MapaRoute,
   MediaRoute: MediaRoute,
   ModelAladinRoute: ModelAladinRoute,
+  ModelIconEuRoute: ModelIconEuRoute,
   NahlasitChybuRoute: NahlasitChybuRoute,
   NavodRoute: NavodRoute,
   OblohaRoute: OblohaRoute,

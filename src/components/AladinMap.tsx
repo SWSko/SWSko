@@ -11,6 +11,7 @@ import { Button } from "@/components/ui/button";
 import MapFullscreen from "@/components/MapFullscreen";
 import {
   ALADIN_LAYERS,
+  ALADIN_MODEL_INFO,
   aladinBase,
   aladinFrameUrl,
   aladinVectorUrl,
@@ -18,6 +19,7 @@ import {
   nearestHour,
   validTime,
   type AladinManifest,
+  type MapModelInfo,
 } from "@/lib/aladin";
 import { barTicks, exportAladinPng, legendColor } from "@/lib/aladin-export";
 
@@ -99,6 +101,7 @@ export default function AladinMap({
   layers = ALADIN_LAYERS,
   download = false,
   satelliteZoom = false,
+  model = ALADIN_MODEL_INFO,
 }: {
   /** manifest v buckete */
   manifestPath?: string;
@@ -109,6 +112,8 @@ export default function AladinMap({
   download?: boolean;
   /** priblíženie ako na družici: výrez Slovensko / okolie / Európa, bez kolieska, zoom 4–10 */
   satelliteZoom?: boolean;
+  /** model (ALADIN, ICON-EU) – popisy a atribúcia */
+  model?: MapModelInfo;
 } = {}) {
   const base = useMemo(() => aladinBase(), []);
   const [manifest, setManifest] = useState<AladinManifest | null>(null);
@@ -230,7 +235,7 @@ export default function AladinMap({
                   bounds={bounds!}
                   opacity={h === active ? 0.85 : 0}
                   zIndex={h === active ? 450 : 400}
-                  attribution='Model ALADIN © <a href="https://opendata.chmi.cz" target="_blank" rel="noopener noreferrer">ČHMÚ</a>'
+                  attribution={model.attribution}
                 />
               ))
             : null}
@@ -309,8 +314,8 @@ export default function AladinMap({
                       frameUrl: aladinFrameUrl(base, manifest, layer, active),
                       bounds: bounds!,
                       spec,
-                      caption: `ALADIN 2,3 km · ${valid} (+${active} h) · beh ${runLabel} · dáta © ČHMÚ · swsko.sk`,
-                      fileName: `aladin-${layer}-${(spec.run ?? manifest.run).slice(0, 13).replace(/[-:T]/g, "")}-${String(active).padStart(3, "0")}.png`,
+                      caption: `${model.name} · ${valid} (+${active} h) · beh ${runLabel} · dáta © ${model.credit} · swsko.sk`,
+                      fileName: `${model.id}-${layer}-${(spec.run ?? manifest.run).slice(0, 13).replace(/[-:T]/g, "")}-${String(active).padStart(3, "0")}.png`,
                     })
                       .catch((e: unknown) =>
                         alert(e instanceof Error ? e.message : "Export zlyhal."),

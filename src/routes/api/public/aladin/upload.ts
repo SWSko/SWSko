@@ -6,16 +6,23 @@ import { uploadAuthorized } from "@/lib/upload-token.server";
  * z GitHub Actions do bucketu „aladin“.
  * Chránené tokenom ALADIN_UPLOAD_TOKEN (rovnaký v Lovable aj v GitHub secrets).
  *
- *   GET  ?path=…               → manifest latest.json / upper/latest.json / aladin-upper/latest.json (alebo null)
+ *   GET  ?path=…               → manifest latest.json / upper/latest.json / aladin-upper/latest.json / icon-eu…/latest.json (alebo null)
  *   PUT  ?path=…               → nahrá jeden súbor (telo = obsah)
  *   POST {action:"init"}       → vytvorí verejný bucket, ak chýba
  *   POST {action:"delete", paths:[…]} → zmaže súbory starého behu
  */
 const BUCKET = "aladin";
-const FRAME = /^(aladin-upper\/)?runs\/\d{10}\/[a-z0-9_]{1,20}\/\d{3}(_v)?\.png$/;
+const FRAME =
+  /^((aladin-upper|icon-eu|icon-eu-upper)\/)?runs\/\d{10}\/[a-z0-9_]{1,20}\/\d{3}(_v)?\.png$/;
 const UPPER = /^upper\/(gfs|ecmwf|icon)-(850|700|500)\.json$/;
-const MANIFESTS = new Set(["latest.json", "upper/latest.json", "aladin-upper/latest.json"]);
-const DISTRICTS = "districts.json";
+const MANIFESTS = new Set([
+  "latest.json",
+  "upper/latest.json",
+  "aladin-upper/latest.json",
+  "icon-eu/latest.json",
+  "icon-eu-upper/latest.json",
+]);
+const DISTRICTS = new Set(["districts.json", "icon-eu/districts.json"]);
 
 const authorized = uploadAuthorized;
 
@@ -36,7 +43,7 @@ export const Route = createFileRoute("/api/public/aladin/upload")({
         if (!authorized(request)) return deny();
         const path = new URL(request.url).searchParams.get("path") ?? "";
         const isManifest = MANIFESTS.has(path);
-        const isJson = isManifest || path === DISTRICTS || UPPER.test(path);
+        const isJson = isManifest || DISTRICTS.has(path) || UPPER.test(path);
         if (!isJson && !FRAME.test(path))
           return Response.json({ error: "bad path" }, { status: 400 });
         const body = await request.arrayBuffer();

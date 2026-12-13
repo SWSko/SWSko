@@ -60,6 +60,8 @@ CAPE = "SURFCAPE_POS_F00"
 # celý profil pre CAPE/CIN, DCAPE, ECAPE a gradienty (po 200 hPa ≈ 12 km)
 PROF_LEVELS = (1000, 950, 925, 850, 800, 700, 600, 500, 450, 400, 350, 300, 250, 200)
 VEC_WIDTH = 300  # mriežka vektorov strihu (~0,09° ≈ 7 km)
+# konvekčné parametre na každom CONV_STRIDE-tom bode (ALADIN 2 = 4,6 km; ICON-EU 1 – mriežka je hrubšia)
+CONV_STRIDE = 2
 
 
 def lvl(p: int, name: str) -> str:
@@ -787,13 +789,13 @@ def compute_hour(fh: int, data: dict[str, dict[int, np.ndarray]], hs: np.ndarray
     out["gradient26"] = (tz[2] - tz[6]) / 4
 
     # konvekčné parametre na každom druhom bode (4,6 km) – 4× rýchlejšie, potom späť na mriežku
-    h2 = lambda a: a[..., ::2, ::2]  # noqa: E731
+    h2 = lambda a: a[..., ::CONV_STRIDE, ::CONV_STRIDE]  # noqa: E731
     P2, Z2, T2, D2, ps2, hs2 = h2(P), h2(Z), h2(T), h2(D), h2(ps), h2(hs)
     sb = parcel(ps2, h2(t2k), h2(np.minimum(td2k, t2k)), P2, Z2, T2, D2)
     ml = parcel(ps2, h2(ml_t), h2(ml_td), P2, Z2, T2, D2)
     mu_p, mu_t, mu_td = most_unstable(ps2, P2, T2, D2)
     mu = parcel(mu_p, mu_t, mu_td, P2, Z2, T2, D2)
-    full = lambda a: up2(a, hs.shape)  # noqa: E731
+    full = (lambda a: up2(a, hs.shape)) if CONV_STRIDE == 2 else (lambda a: np.asarray(a, np.float32))  # noqa: E731
     for name, r in (("sb", sb), ("ml", ml), ("mu", mu)):
         out[f"{name}cape"] = full(r["cape"])
         out[f"{name}cin"] = full(np.where(r["cape"] >= 50, r["cin"], np.nan))
