@@ -1,5 +1,6 @@
 import { useEffect, useState } from "react";
 import { RADAR_REGION_BOUNDS, type RadarArea } from "@/lib/radar-image";
+import type { FeatureCollection } from "geojson";
 
 /**
  * Výrez mapy: len Slovensko alebo Slovensko a okolie (spoločný pre všetky mapy).
@@ -54,3 +55,42 @@ export function mapAspectClass(area: MapArea): string {
   return area === "region" ? "aspect-[4/3] sm:aspect-[2/1]" : "aspect-[16/10] sm:aspect-[2/1]";
 }
 
+
+/** Plocha (heat mapa) vo výreze okolia: obdĺžnik výrezu, ďalej od staníc farba mizne. */
+export const REGION_HEAT_FADE_KM = 80;
+
+/**
+ * Obdĺžnik výrezu „Slovensko a okolie“ s rezervou ako GeoJSON – orezanie plochy.
+ * Mapa ukazuje aj kúsok za výrezom; okraj plochy potom tvorí postupné
+ * vyblednutie ďalej od staníc, nie ostrá hrana.
+ */
+export function regionClip(): FeatureCollection {
+  const m = 1.5;
+  const r = {
+    south: REGION_BOUNDS.south - m / 2,
+    north: REGION_BOUNDS.north + m / 2,
+    west: REGION_BOUNDS.west - m,
+    east: REGION_BOUNDS.east + m,
+  };
+  return {
+    type: "FeatureCollection",
+    features: [
+      {
+        type: "Feature",
+        properties: {},
+        geometry: {
+          type: "Polygon",
+          coordinates: [
+            [
+              [r.west, r.south],
+              [r.east, r.south],
+              [r.east, r.north],
+              [r.west, r.north],
+              [r.west, r.south],
+            ],
+          ],
+        },
+      },
+    ],
+  };
+}

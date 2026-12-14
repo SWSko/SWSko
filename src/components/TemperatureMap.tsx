@@ -20,7 +20,7 @@ import type { StationReading } from "@/lib/station-types";
 import { Loader2 } from "lucide-react";
 import { fmt1, fmtC } from "@/lib/format-num";
 import { FitArea, RegionBackdrop } from "@/components/MapArea";
-import { type MapArea } from "@/lib/map-area";
+import { REGION_HEAT_FADE_KM, regionClip, type MapArea } from "@/lib/map-area";
 import { useNeighborStations } from "@/hooks/useNeighborStations";
 
 /** Farba podľa teploty — zhodná so škálou v denných extrémoch a exportoch. */
@@ -116,10 +116,11 @@ export default function TemperatureMap({ readings, className, area = "sk" }: Tem
 
   const heatPoints = useMemo<HeatPoint[]>(
     () =>
-      readings
+      // vo výreze okolia plocha aj zo staníc susedných krajín
+      [...readings, ...(area === "region" ? neighbors : [])]
         .filter((r) => typeof r.lat === "number" && typeof r.lon === "number")
         .map((r) => ({ lat: r.lat as number, lon: r.lon as number, v: r.temp })),
-    [readings],
+    [readings, neighbors, area],
   );
 
   return (
@@ -146,7 +147,14 @@ export default function TemperatureMap({ readings, className, area = "sk" }: Tem
         >
           <FitArea geo={geo} area={area} />
           <ZoomListener onZoom={setZoom} />
-          {heat ? <HeatLayer points={heatPoints} clip={geo} stops={HEAT_SCALES.temp} /> : null}
+          {heat ? (
+            <HeatLayer
+              points={heatPoints}
+              clip={area === "region" ? regionClip() : geo}
+              maxKm={area === "region" ? REGION_HEAT_FADE_KM : undefined}
+              stops={HEAT_SCALES.temp}
+            />
+          ) : null}
           <GeoJSON
             key={heat ? "heat" : "plain"}
             data={geo}
@@ -186,7 +194,7 @@ export default function TemperatureMap({ readings, className, area = "sk" }: Tem
               </MapInfo>
             </Marker>
           ))}
-          <RegionBackdrop area={area} labels={false} />
+          <RegionBackdrop area={area} labels={false} heat={heat} />
           <MapFullscreen />
         </MapContainer>
       ) : null}

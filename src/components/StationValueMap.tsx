@@ -8,7 +8,7 @@ import MapInfo from "@/components/MapInfo";
 import MapFullscreen from "@/components/MapFullscreen";
 import { FitArea, MapAreaToggle, RegionBackdrop } from "@/components/MapArea";
 import { DISTRICT_BASE_STYLE } from "@/lib/geo-utils";
-import { mapAspectClass, type MapArea } from "@/lib/map-area";
+import { mapAspectClass, REGION_HEAT_FADE_KM, regionClip, type MapArea } from "@/lib/map-area";
 import { useIsMobile } from "@/hooks/use-mobile";
 import HeatLayer, { HEAT_SCALES, HeatToggle, type HeatPoint } from "@/components/HeatLayer";
 import { useHeatMode, useMapValues, type HeatKind, type HeatStops } from "@/lib/heat";
@@ -174,7 +174,8 @@ export default function StationValueMap({
               {heatActive && heat.points.length ? (
                 <HeatLayer
                   points={heat.points}
-                  clip={geo}
+                  clip={area === "region" ? regionClip() : geo}
+                  maxKm={area === "region" ? REGION_HEAT_FADE_KM : undefined}
                   stops={heat.stops ?? HEAT_SCALES[heat.kind]}
                 />
               ) : null}
@@ -208,7 +209,7 @@ export default function StationValueMap({
                   </MapInfo>
                 </Marker>
               ))}
-              <RegionBackdrop area={area} labels={false} />
+              <RegionBackdrop area={area} labels={false} heat={heatActive} />
               <MapFullscreen />
             </MapContainer>
             {legend?.length ? (
