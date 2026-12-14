@@ -10,6 +10,7 @@ import {
 import { ImageDown, Loader2 } from "lucide-react";
 import { toast } from "sonner";
 import SocialDownloadButtons from "@/components/SocialDownloadButtons";
+import ExportOptions from "@/components/ExportOptions";
 import {
   renderStationMapImage,
   renderStationMapStory,
@@ -70,6 +71,7 @@ export default function StationMapImageExport({
               Instagram Story (1080 × 1920).
             </DialogDescription>
           </DialogHeader>
+          {spec?.heat ? <ExportOptions kind={spec.heat.kind} onChange={generate} /> : null}
           {preview ? (
             <img
               src={preview.dataUrl}

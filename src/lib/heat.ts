@@ -5,7 +5,15 @@ import { polygonsOf, type Projection } from "@/lib/report-image";
 /** Heat mapy: farebné škály, zdieľaný stav prepínača a kreslenie do exportovaného obrázka. */
 
 export type HeatStops = [number, string][];
-export type HeatKind = "temp" | "wind" | "precip" | "reports" | "lightning" | "snow";
+export type HeatKind =
+  | "temp"
+  | "wind"
+  | "precip"
+  | "reports"
+  | "lightning"
+  | "snow"
+  | "pressure"
+  | "pressureTrend";
 
 export const HEAT_SCALES: Record<HeatKind, HeatStops> = {
   temp: [[-15, "#2B4CC9"], [-6, "#4FA3FF"], [0, "#7DE0C3"], [5, "#F5E35A"], [15, "#F7811E"], [30, "#E8141B"], [38, "#7A0A0A"]],
@@ -14,7 +22,29 @@ export const HEAT_SCALES: Record<HeatKind, HeatStops> = {
   lightning: [[0.05, "#3A1C71"], [0.3, "#D76D77"], [0.6, "#FFAF7B"], [1, "#FFF3B0"]],
   reports: [[0.05, "#1E3A8A"], [0.3, "#7C3AED"], [0.6, "#EC4899"], [1, "#FDE68A"]],
   snow: [[0, "#64748B"], [1, "#BAE6FD"], [5, "#7DD3FC"], [10, "#38BDF8"], [20, "#3B82F6"], [40, "#6366F1"], [70, "#A855F7"], [100, "#E879F9"]],
+  /** tlak prepočítaný na hladinu mora (hPa): níže fialové a modré, výše žlté a oranžové */
+  pressure: [[990, "#6D28D9"], [1000, "#2563EB"], [1008, "#22D3EE"], [1015, "#A3E635"], [1022, "#FACC15"], [1030, "#F97316"], [1040, "#B91C1C"]],
+  /** zmena tlaku za hodinu (hPa): pokles teplé farby, rast studené */
+  pressureTrend: [[-3, "#B91C1C"], [-1.5, "#F97316"], [-0.5, "#FDE68A"], [0, "#E2E8F0"], [0.5, "#BAE6FD"], [1.5, "#3B82F6"], [3, "#4338CA"]],
 };
+
+const PRESSURE_COLORS = ["#6D28D9", "#2563EB", "#22D3EE", "#A3E635", "#FACC15", "#F97316"];
+
+/**
+ * Škála tlaku podľa aktuálneho rozsahu: tlak sa nad Slovenskom líši zvyčajne
+ * len o pár hPa, s pevnou škálou by bola celá mapa jednej farby. Rozsah je
+ * aspoň 10 hPa, delený na 5 rovnakých celých krokov.
+ */
+export function pressureStops(values: number[]): HeatStops {
+  const finite = values.filter(Number.isFinite);
+  if (!finite.length) return HEAT_SCALES.pressure;
+  const min = Math.min(...finite);
+  const max = Math.max(...finite);
+  const range = Math.max(10, Math.ceil((max - min + 2) / 5) * 5);
+  const lo = Math.round((min + max) / 2 - range / 2);
+  const step = range / 5;
+  return PRESSURE_COLORS.map((c, i) => [lo + i * step, c]);
+}
 
 function rgb(h: string): [number, number, number] {
   return [1, 3, 5].map((i) => parseInt(h.slice(i, i + 2), 16)) as [number, number, number];
@@ -37,7 +67,16 @@ export function colorAt(stops: HeatStops, v: number): [number, number, number] {
 /* ---------- zdieľaný stav prepínača (mapa ↔ tlačidlo exportu) ---------- */
 
 /** Predvolene „Plocha“ – okrem hlásení, kde ostávajú body. */
-const DEFAULT: Record<HeatKind, boolean> = { temp: true, wind: true, precip: true, reports: false, lightning: true, snow: true };
+const DEFAULT: Record<HeatKind, boolean> = {
+  temp: true,
+  wind: true,
+  precip: true,
+  reports: false,
+  lightning: true,
+  snow: true,
+  pressure: true,
+  pressureTrend: true,
+};
 const state: Record<HeatKind, boolean> = { ...DEFAULT };
 const listeners = new Set<() => void>();
 
@@ -160,8 +199,10 @@ export function drawHeatLegend(
   w: number,
   unit: string,
   textColor = "#cbd5e1",
+  /** vlastná škála namiesto HEAT_SCALES[kind] (napr. tlak podľa aktuálneho rozsahu) */
+  stopsOverride?: HeatStops,
 ) {
-  const stops = HEAT_SCALES[kind];
+  const stops = stopsOverride ?? HEAT_SCALES[kind];
   const min = stops[0]![0], max = stops[stops.length - 1]![0];
   const h = 16;
   const g = ctx.createLinearGradient(x, 0, x + w, 0);
@@ -195,9 +236,10 @@ export function drawHeatOverlay(
   points: HeatPointLL[],
   kind: HeatKind,
   mode: "field" | "density" = "field",
+  stopsOverride?: HeatStops,
 ) {
   if (!points.length) return;
-  const stops = HEAT_SCALES[kind];
+  const stops = stopsOverride ?? HEAT_SCALES[kind];
 
   let minX = Infinity, minY = Infinity, maxX = -Infinity, maxY = -Infinity;
   const rings: [number, number][][] = [];

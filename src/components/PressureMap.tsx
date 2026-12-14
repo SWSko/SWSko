@@ -10,6 +10,8 @@ import { fmtDelta, hhmmLocal, scaleColor } from "@/lib/station-map-format";
 import StationMapImageExport from "@/components/StationMapImageExport";
 import type { StationImageSpec } from "@/lib/station-map-image";
 import { useT } from "@/i18n";
+import { colorAt, pressureStops, type HeatStops } from "@/lib/heat";
+import { reduceToMsl, shmuAltitude } from "@/lib/pressure-msl";
 
 /** Pokles tlaku = teplé farby, rast = studené (hPa za hodinu; hodnoty sú na 0,1). */
 const SCALE: TrendScale = [
@@ -39,7 +41,21 @@ const IMAGE = {
   filename: "sws-tlakova-bilancia",
 };
 
-const NOW_COLOR = "var(--foreground)";
+/** Farba tlaku na hladine mora – rovnaká škála ako plocha. */
+function mslColor(stops: HeatStops, v: number): string {
+  const [r, g, b] = colorAt(stops, v);
+  return `rgb(${r},${g},${b})`;
+}
+
+/** Legenda podľa aktuálnej škály: 5 pásiem. */
+function mslLegend(stops: HeatStops): LegendItem[] {
+  return stops.slice(0, -1).map(([a], i) => {
+    const b = stops[i + 1]![0];
+    const label =
+      i === 0 ? `pod ${b} hPa` : i === stops.length - 2 ? `${a} hPa a viac` : `${a}–${b} hPa`;
+    return { color: mslColor(stops, (a + b) / 2), label };
+  });
+}
 
 function hpa(v: number): string {
   return `${Math.round(v)} hPa`;
@@ -51,31 +67,43 @@ export default function PressureMap({ view }: { view: "now" | "trend" }) {
   const { data: obs, isPending: obsPending } = useSkObservations();
   const { data: trends, isPending: trendsPending } = useStationPressureTrends();
 
+  /** tlak na stanici a prepočet na hladinu mora (vysoké stanice bez prepočtu) */
   const pressures = useMemo(() => {
-    const m = new Map<string, number>();
+    const m = new Map<string, { station: number; msl: number | null; alt?: number }>();
     for (const r of obs ?? []) {
       if (r.source === "SHMÚ" && typeof r.pressure === "number" && Number.isFinite(r.pressure)) {
-        m.set(r.id, r.pressure);
+        const alt = shmuAltitude(r.id);
+        m.set(r.id, { station: r.pressure, msl: reduceToMsl(r.pressure, alt, r.temp), alt });
       }
     }
     return m;
   }, [obs]);
 
+  const stops = useMemo(
+    () => pressureStops([...pressures.values()].flatMap((p) => (p.msl == null ? [] : [p.msl]))),
+    [pressures],
+  );
+  const nowLegend = useMemo(() => mslLegend(stops), [stops]);
+
   const nowPoints = useMemo<StationMapPoint[]>(() => {
     const out: StationMapPoint[] = [];
     for (const r of obs ?? []) {
       const p = pressures.get(r.id);
-      if (p == null || typeof r.lat !== "number" || typeof r.lon !== "number") continue;
+      if (p?.msl == null || typeof r.lat !== "number" || typeof r.lon !== "number") continue;
       const d = trends[r.id];
+      const color = mslColor(stops, p.msl);
       out.push({
         id: r.id,
         name: r.name,
         lat: r.lat,
         lon: r.lon,
-        color: NOW_COLOR,
-        html: `<span style="color:${NOW_COLOR};font-weight:700;white-space:nowrap">${Math.round(p)}</span>`,
-        value: hpa(p),
+        color,
+        html: `<span style="color:${color};font-weight:800;white-space:nowrap">${Math.round(p.msl)}</span>`,
+        value: hpa(p.msl),
+        // vyšší tlak má pri prerieďovaní prednosť len mierne – rozhoduje pokrytie územia
+        priority: 0,
         sub: [
+          `${t("map.pressure.atStation")} ${hpa(p.station)}${p.alt != null ? ` · ${p.alt} m n. m.` : ""}`,
           typeof d === "number" ? `${t("map.pressure.lastHour")} ${fmtDelta(d)} hPa` : null,
           hhmmLocal(r.obsTime),
         ]
@@ -84,12 +112,17 @@ export default function PressureMap({ view }: { view: "now" | "trend" }) {
       });
     }
     return out;
-  }, [obs, pressures, trends, t]);
+  }, [obs, pressures, trends, t, stops]);
+
+  const nowHeat = useMemo(
+    () => nowPoints.map((p) => ({ lat: p.lat, lon: p.lon, v: pressures.get(p.id)!.msl! })),
+    [nowPoints, pressures],
+  );
 
   const current = useCallback(
     (id: string) => {
       const p = pressures.get(id);
-      return p == null ? null : hpa(p);
+      return p == null ? null : hpa(p.msl ?? p.station);
     },
     [pressures],
   );
@@ -110,17 +143,17 @@ export default function PressureMap({ view }: { view: "now" | "trend" }) {
     return {
       header: "Tlak vzduchu na staniciach SHMÚ",
       title: "Tlak vzduchu",
-      subtitle: "Tlak na úrovni stanice v hPa (bez prepočtu na hladinu mora)",
+      subtitle: "Prepočítaný na hladinu mora (hPa) · bez staníc nad 1 200 m",
       accent: "#a78bfa",
       points: nowPoints.map((p) => ({
         lat: p.lat,
         lon: p.lon,
-        text: String(Math.round(pressures.get(p.id)!)),
-        color: "#e2e8f0",
-        // nižšie stanice (vyšší tlak) majú prednosť – sú to obývané oblasti
-        priority: pressures.get(p.id)!,
+        text: String(Math.round(pressures.get(p.id)!.msl!)),
+        color: p.color,
       })),
-      legend: [],
+      legend: nowLegend,
+      legendTitle: t("map.pressure.mslLegend"),
+      heat: { kind: "pressure", points: nowHeat, unit: "hPa", stops },
       cardsTitle: falls.length
         ? "Najväčší pokles tlaku za hodinu"
         : rises.length
@@ -133,7 +166,7 @@ export default function PressureMap({ view }: { view: "now" | "trend" }) {
       })),
       filename: "sws-tlak",
     };
-  }, [nowPoints, pressures, trends]);
+  }, [nowPoints, nowHeat, pressures, trends, t, nowLegend, stops]);
 
   if (view === "trend") {
     return (
@@ -149,6 +182,7 @@ export default function PressureMap({ view }: { view: "now" | "trend" }) {
         riseLabel={t("map.pressure.rise")}
         current={current}
         image={IMAGE}
+        heatKind="pressureTrend"
       />
     );
   }
@@ -159,6 +193,9 @@ export default function PressureMap({ view }: { view: "now" | "trend" }) {
       loading={obsPending}
       empty={t("map.pressure.empty")}
       iconSize={[44, 22]}
+      legend={nowLegend}
+      legendTitle={t("map.pressure.mslLegend")}
+      heat={{ kind: "pressure", points: nowHeat, stops }}
       exportButton={<StationMapImageExport spec={nowSpec} dialogTitle="Tlak vzduchu ako obrázok" />}
       footer={<p className="text-xs text-muted-foreground">{t("map.pressure.stationLevel")}</p>}
     />

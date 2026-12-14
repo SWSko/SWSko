@@ -9,6 +9,7 @@ import { fmtDelta, scaleColor } from "@/lib/station-map-format";
 import type { StationTrends } from "@/lib/station-trends.functions";
 import StationMapImageExport from "@/components/StationMapImageExport";
 import type { StationImageSpec } from "@/lib/station-map-image";
+import type { HeatKind } from "@/lib/heat";
 
 /** Texty obrázka na stiahnutie. */
 export type TrendImageText = {
@@ -42,6 +43,7 @@ export default function StationTrendMap({
   riseLabel,
   current,
   image,
+  heatKind,
 }: {
   trends: StationTrends;
   loading: boolean;
@@ -57,6 +59,8 @@ export default function StationTrendMap({
   /** aktuálna hodnota stanice do detailu (napr. „951 hPa“) */
   current?: (id: string) => string | null;
   image: TrendImageText;
+  /** farebná plocha zo zmien (Body / Plocha) */
+  heatKind?: HeatKind;
 }) {
   const points = useMemo<StationMapPoint[]>(() => {
     const out: StationMapPoint[] = [];
@@ -90,6 +94,11 @@ export default function StationTrendMap({
     }
     return { min, max };
   }, [points, trends]);
+
+  const heatPoints = useMemo(
+    () => points.map((p) => ({ lat: p.lat, lon: p.lon, v: trends[p.id]! })),
+    [points, trends],
+  );
 
   const spec = useMemo<StationImageSpec | null>(() => {
     if (!points.length) return null;
@@ -126,8 +135,21 @@ export default function StationTrendMap({
         falls.length || rises.length ? `${fallLabel} a ${riseLabel.toLowerCase()}` : undefined,
       cards: [...falls, ...rises].map((p) => ({ name: p.name, value: p.value, color: p.color })),
       filename: image.filename,
+      heat: heatKind ? { kind: heatKind, points: heatPoints, unit: unit } : undefined,
     };
-  }, [points, trends, extremes, image, legend, legendTitle, fallLabel, riseLabel]);
+  }, [
+    points,
+    trends,
+    extremes,
+    image,
+    legend,
+    legendTitle,
+    fallLabel,
+    riseLabel,
+    heatKind,
+    heatPoints,
+    unit,
+  ]);
 
   return (
     <StationValueMap
@@ -137,6 +159,7 @@ export default function StationTrendMap({
       legend={legend}
       legendTitle={legendTitle}
       iconSize={[48, 22]}
+      heat={heatKind ? { kind: heatKind, points: heatPoints } : undefined}
       exportButton={<StationMapImageExport spec={spec} dialogTitle={image.dialogTitle} />}
       footer={
         extremes.min || extremes.max ? (

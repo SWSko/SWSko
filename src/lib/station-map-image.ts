@@ -3,6 +3,15 @@ import logoAsset from "@/assets/logo.png.asset.json";
 import { finishMap } from "@/lib/export-view";
 import { drawAreaBaseMap } from "@/lib/area-map-image";
 import {
+  drawHeatLegend,
+  drawHeatOverlay,
+  getExportOptions,
+  getHeatMode,
+  type HeatKind,
+  type HeatPointLL,
+  type HeatStops,
+} from "@/lib/heat";
+import {
   createCanvas,
   drawAtmosphericBackground,
   drawFooter,
@@ -57,7 +66,55 @@ export type StationImageSpec = {
   filename: string;
   /** poznámka vpravo v päte */
   source?: string;
+  /** farebná plocha (ak je na stránke zapnutá „Plocha“) */
+  heat?: { kind: HeatKind; points: HeatPointLL[]; unit: string; stops?: HeatStops };
 };
+
+/** Je v obrázku zapnutá plocha? Vráti aj voľby hodnôt a kariet. */
+function heatState(spec: StationImageSpec) {
+  const on = !!spec.heat && getHeatMode(spec.heat.kind);
+  const opts = getExportOptions();
+  return { on, values: !on || opts.showValues, top: !on || opts.showTop };
+}
+
+/** Podklad mapy, plocha a štítky staníc. */
+function drawMapLayer(
+  ctx: CanvasRenderingContext2D,
+  geo: FeatureCollection,
+  project: Projection,
+  spec: StationImageSpec,
+  minDist: number,
+) {
+  const hs = heatState(spec);
+  if (hs.on && spec.heat)
+    drawHeatOverlay(ctx, geo, project, spec.heat.points, spec.heat.kind, "field", spec.heat.stops);
+  if (hs.values) drawPoints(ctx, project, spec.points, minDist);
+  finishMap(ctx);
+}
+
+/** Legenda: pri ploche farebný pruh, inak bodky. Vráti y pod legendou. */
+function drawAnyLegend(
+  ctx: CanvasRenderingContext2D,
+  spec: StationImageSpec,
+  x: number,
+  y: number,
+  w: number,
+): number {
+  if (heatState(spec).on && spec.heat) {
+    if (spec.legendTitle) {
+      ctx.save();
+      ctx.font = `700 15px ${FONT}`;
+      ctx.fillStyle = PALETTE.text;
+      ctx.textBaseline = "middle";
+      ctx.fillText(spec.legendTitle, x, y);
+      ctx.restore();
+      y += 16;
+    }
+    drawHeatLegend(ctx, spec.heat.kind, x, y, w, spec.heat.unit, PALETTE.muted, spec.heat.stops);
+    return y + 48;
+  }
+  return drawLegend(ctx, spec, x, y, w);
+}
 
 const SOURCE = "Dáta: SHMÚ open data";
 
@@ -169,11 +226,10 @@ export async function renderStationMapImage(spec: StationImageSpec): Promise<Rep
 
   const mapBox = { x: 48, y: 196, w: IMG_W - 96, h: 620 };
   const project = await drawAreaBaseMap(ctx, geo, mapBox, "sk");
-  drawPoints(ctx, project, spec.points, 62);
-  finishMap(ctx);
+  drawMapLayer(ctx, geo, project, spec, 62);
 
-  let y = drawLegend(ctx, spec, 48, mapBox.y + mapBox.h + 28, IMG_W - 96) + 14;
-  if (spec.cards.length) {
+  let y = drawAnyLegend(ctx, spec, 48, mapBox.y + mapBox.h + 28, IMG_W - 96) + 14;
+  if (spec.cards.length && heatState(spec).top) {
     if (spec.cardsTitle) {
       ctx.fillStyle = PALETTE.text;
       ctx.font = `700 22px ${FONT}`;
@@ -209,12 +265,12 @@ export async function renderStationMapStory(spec: StationImageSpec): Promise<Rep
   const titleY = 220;
   drawStoryTitle(ctx, spec.title, spec.subtitle, spec.accent, titleY);
 
-  const cards = spec.cards.slice(0, 8);
+  const cards = heatState(spec).top ? spec.cards.slice(0, 8) : [];
   const cardH = 68;
   const gap = 14;
   const rows = Math.ceil(cards.length / 2);
   const cardsH = cards.length ? 34 + rows * cardH + (rows - 1) * gap : 0;
-  const legendH = spec.legend.length ? 90 : 0;
+  const legendH = spec.legend.length || spec.heat ? 90 : 0;
   const bottomY = STORY_H - 136;
   const cardsY = bottomY - cardsH;
   const legendY = cardsY - legendH;
@@ -223,10 +279,9 @@ export async function renderStationMapStory(spec: StationImageSpec): Promise<Rep
   const mapY = topY + Math.max(0, Math.round((legendY - 24 - topY - mapH) / 2));
   const mapBox = { x: M, y: mapY, w: W - M * 2, h: mapH };
   const project = await drawAreaBaseMap(ctx, geo, mapBox, "sk");
-  drawPoints(ctx, project, spec.points, 58);
-  finishMap(ctx);
+  drawMapLayer(ctx, geo, project, spec, 58);
 
-  drawLegend(ctx, spec, M, legendY + 20, W - M * 2);
+  drawAnyLegend(ctx, spec, M, legendY + 20, W - M * 2);
 
   if (cards.length) {
     ctx.fillStyle = PALETTE.text;

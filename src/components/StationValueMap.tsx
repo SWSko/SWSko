@@ -10,6 +10,8 @@ import { FitArea } from "@/components/MapArea";
 import { DISTRICT_BASE_STYLE } from "@/lib/geo-utils";
 import { mapAspectClass } from "@/lib/map-area";
 import { useIsMobile } from "@/hooks/use-mobile";
+import HeatLayer, { HEAT_SCALES, HeatToggle, type HeatPoint } from "@/components/HeatLayer";
+import { useHeatMode, useMapValues, type HeatKind, type HeatStops } from "@/lib/heat";
 
 /** Jedna stanica na mape s hodnotou (smer vetra, tlak, zmena za hodinu…). */
 export type StationMapPoint = {
@@ -91,6 +93,7 @@ export default function StationValueMap({
   iconSize = [56, 24],
   footer,
   exportButton,
+  heat,
 }: {
   points: StationMapPoint[];
   loading?: boolean;
@@ -103,10 +106,15 @@ export default function StationValueMap({
   footer?: ReactNode;
   /** tlačidlo na stiahnutie obrázka pod mapou */
   exportButton?: ReactNode;
+  /** farebná plocha (heat mapa) s prepínačom Body / Plocha */
+  heat?: { kind: HeatKind; points: HeatPoint[]; stops?: HeatStops };
 }) {
   const [geo, setGeo] = useState<FeatureCollection | null>(null);
   const [zoom, setZoom] = useState(7);
   const isMobile = useIsMobile();
+  const [heatOn, setHeatOn] = useHeatMode(heat?.kind ?? "pressure");
+  const [showValues] = useMapValues();
+  const heatActive = !!heat && heatOn;
 
   useEffect(() => {
     let alive = true;
@@ -134,6 +142,7 @@ export default function StationValueMap({
 
   return (
     <div className="space-y-2">
+      {heat ? <HeatToggle on={heatOn} onChange={setHeatOn} withValues className="!mb-0" /> : null}
       <div
         className={`relative w-full overflow-hidden rounded-xl border border-border bg-map-surface ${mapAspectClass("sk")}`}
       >
@@ -154,8 +163,22 @@ export default function StationValueMap({
             >
               <FitArea geo={geo} area="sk" />
               <ZoomListener onZoom={setZoom} />
-              <GeoJSON data={geo} style={() => DISTRICT_BASE_STYLE} />
-              {shown.map((p) => (
+              {heatActive && heat.points.length ? (
+                <HeatLayer
+                  points={heat.points}
+                  clip={geo}
+                  stops={heat.stops ?? HEAT_SCALES[heat.kind]}
+                />
+              ) : null}
+              <GeoJSON
+                key={heatActive ? "heat" : "plain"}
+                data={geo}
+                style={() => ({
+                  ...DISTRICT_BASE_STYLE,
+                  ...(heatActive ? { fillOpacity: 0 } : {}),
+                })}
+              />
+              {(heatActive && !showValues ? [] : shown).map((p) => (
                 <Marker
                   key={p.id}
                   position={[p.lat, p.lon]}
