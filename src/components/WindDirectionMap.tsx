@@ -9,6 +9,8 @@ import { dirLabel, validDir } from "@/lib/wind-dir";
 import { toKmh } from "@/lib/wind-constants";
 import { hhmmLocal } from "@/lib/station-map-format";
 import { useT } from "@/i18n";
+import StationMapImageExport from "@/components/StationMapImageExport";
+import type { StationImagePoint, StationImageSpec } from "@/lib/station-map-image";
 
 /** Farebná škála priemernej rýchlosti vetra (km/h). */
 const SPEED_SCALE: Array<[max: number, color: string]> = [
@@ -60,8 +62,9 @@ export default function WindDirectionMap() {
   const t = useT();
   const { data, isPending } = useSkObservations();
 
-  const { points, main } = useMemo(() => {
+  const { points, main, imgPoints } = useMemo(() => {
     const out: StationMapPoint[] = [];
+    const img: StationImagePoint[] = [];
     const vectors: { dir: number; ms: number }[] = [];
     for (const r of data ?? []) {
       if (r.source !== "SHMÚ" || typeof r.lat !== "number" || typeof r.lon !== "number") continue;
@@ -82,6 +85,7 @@ export default function WindDirectionMap() {
           sub: `${kmh} km/h${gust} · ${time}`,
           priority: 0,
         });
+        img.push({ lat: r.lat, lon: r.lon, text: "○", color: SPEED_SCALE[0]![1], priority: 0 });
         continue;
       }
       const color = windSpeedColor(kmh);
@@ -97,9 +101,38 @@ export default function WindDirectionMap() {
         sub: `${Math.round(r.windDir)}°${gust} · ${time}`,
         priority: kmh,
       });
+      img.push({ lat: r.lat, lon: r.lon, text: String(kmh), color, dir: r.windDir, priority: kmh });
     }
-    return { points: out, main: prevailing(vectors) };
+    return { points: out, main: prevailing(vectors), imgPoints: img };
   }, [data, t]);
+
+  const spec = useMemo<StationImageSpec | null>(() => {
+    if (!points.length) return null;
+    const top = points
+      .filter((p) => (p.priority ?? 0) > 0)
+      .sort((a, b) => (b.priority ?? 0) - (a.priority ?? 0))
+      .slice(0, 6);
+    const strongest = top[0];
+    return {
+      header: "Smer a rýchlosť vetra na staniciach SHMÚ",
+      title: "Smer vetra",
+      subtitle: [
+        main != null
+          ? t("map.winddir.prevailing", { dir: dirLabel(main) })
+          : t("map.winddir.variable"),
+        strongest ? `najsilnejší ${strongest.value} · ${strongest.name}` : null,
+      ]
+        .filter(Boolean)
+        .join("   ·   "),
+      accent: strongest?.color ?? "#38bdf8",
+      points: imgPoints,
+      legend: LEGEND,
+      legendTitle: t("map.winddir.legend"),
+      cardsTitle: top.length ? "Najsilnejší priemerný vietor" : undefined,
+      cards: top.map((p) => ({ name: p.name, value: p.value, color: p.color })),
+      filename: "sws-smer-vetra",
+    };
+  }, [points, imgPoints, main, t]);
 
   return (
     <StationValueMap
@@ -109,6 +142,7 @@ export default function WindDirectionMap() {
       legend={LEGEND}
       legendTitle={t("map.winddir.legend")}
       iconSize={[44, 24]}
+      exportButton={<StationMapImageExport spec={spec} dialogTitle="Smer vetra ako obrázok" />}
       footer={
         <p className="flex items-center gap-1.5 text-xs text-muted-foreground">
           <Compass className="h-3.5 w-3.5 text-primary" />

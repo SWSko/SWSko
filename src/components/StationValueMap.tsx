@@ -90,6 +90,7 @@ export default function StationValueMap({
   legendTitle,
   iconSize = [56, 24],
   footer,
+  exportButton,
 }: {
   points: StationMapPoint[];
   loading?: boolean;
@@ -100,6 +101,8 @@ export default function StationValueMap({
   /** veľkosť štítka [šírka, výška] na počítači */
   iconSize?: [number, number];
   footer?: ReactNode;
+  /** tlačidlo na stiahnutie obrázka pod mapou */
+  exportButton?: ReactNode;
 }) {
   const [geo, setGeo] = useState<FeatureCollection | null>(null);
   const [zoom, setZoom] = useState(7);
@@ -203,6 +206,7 @@ export default function StationValueMap({
         </div>
       ) : null}
       {footer}
+      {exportButton ? <div className="flex justify-center pt-1">{exportButton}</div> : null}
     </div>
   );
 }

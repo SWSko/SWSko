@@ -6,7 +6,9 @@ import StationValueMap, {
 import StationTrendMap, { type TrendScale } from "@/components/StationTrendMap";
 import { useSkObservations } from "@/hooks/useSkObservations";
 import { useStationPressureTrends } from "@/hooks/useStationTrends";
-import { fmtDelta, hhmmLocal } from "@/lib/station-map-format";
+import { fmtDelta, hhmmLocal, scaleColor } from "@/lib/station-map-format";
+import StationMapImageExport from "@/components/StationMapImageExport";
+import type { StationImageSpec } from "@/lib/station-map-image";
 import { useT } from "@/i18n";
 
 /** Pokles tlaku = teplé farby, rast = studené (hPa za hodinu; hodnoty sú na 0,1). */
@@ -29,6 +31,13 @@ const LEGEND: LegendItem[] = [
   { color: SCALE[5]![1], label: "rast 1–1,9 hPa" },
   { color: SCALE[6]![1], label: "rast 2 hPa a viac" },
 ];
+
+const IMAGE = {
+  header: "Zmena tlaku vzduchu za poslednú hodinu",
+  title: "Tlaková bilancia",
+  dialogTitle: "Tlaková bilancia ako obrázok",
+  filename: "sws-tlakova-bilancia",
+};
 
 const NOW_COLOR = "var(--foreground)";
 
@@ -85,6 +94,47 @@ export default function PressureMap({ view }: { view: "now" | "trend" }) {
     [pressures],
   );
 
+  const nowSpec = useMemo<StationImageSpec | null>(() => {
+    if (!nowPoints.length) return null;
+    // pod mapou najväčšie zmeny za hodinu (pokles má prednosť pred rastom)
+    const withTrend = nowPoints.filter((p) => typeof trends[p.id] === "number");
+    const falls = withTrend
+      .filter((p) => trends[p.id]! < 0)
+      .sort((a, b) => trends[a.id]! - trends[b.id]!)
+      .slice(0, 6);
+    const rises = withTrend
+      .filter((p) => trends[p.id]! > 0)
+      .sort((a, b) => trends[b.id]! - trends[a.id]!)
+      .slice(0, 6);
+    const changes = falls.length ? falls : rises;
+    return {
+      header: "Tlak vzduchu na staniciach SHMÚ",
+      title: "Tlak vzduchu",
+      subtitle: "Tlak na úrovni stanice v hPa (bez prepočtu na hladinu mora)",
+      accent: "#a78bfa",
+      points: nowPoints.map((p) => ({
+        lat: p.lat,
+        lon: p.lon,
+        text: String(Math.round(pressures.get(p.id)!)),
+        color: "#e2e8f0",
+        // nižšie stanice (vyšší tlak) majú prednosť – sú to obývané oblasti
+        priority: pressures.get(p.id)!,
+      })),
+      legend: [],
+      cardsTitle: falls.length
+        ? "Najväčší pokles tlaku za hodinu"
+        : rises.length
+          ? "Najväčší rast tlaku za hodinu"
+          : undefined,
+      cards: changes.map((p) => ({
+        name: p.name,
+        value: `${fmtDelta(trends[p.id]!)} hPa · ${p.value}`,
+        color: scaleColor(SCALE, trends[p.id]!),
+      })),
+      filename: "sws-tlak",
+    };
+  }, [nowPoints, pressures, trends]);
+
   if (view === "trend") {
     return (
       <StationTrendMap
@@ -98,6 +148,7 @@ export default function PressureMap({ view }: { view: "now" | "trend" }) {
         fallLabel={t("map.pressure.fall")}
         riseLabel={t("map.pressure.rise")}
         current={current}
+        image={IMAGE}
       />
     );
   }
@@ -108,6 +159,7 @@ export default function PressureMap({ view }: { view: "now" | "trend" }) {
       loading={obsPending}
       empty={t("map.pressure.empty")}
       iconSize={[44, 22]}
+      exportButton={<StationMapImageExport spec={nowSpec} dialogTitle="Tlak vzduchu ako obrázok" />}
       footer={<p className="text-xs text-muted-foreground">{t("map.pressure.stationLevel")}</p>}
     />
   );

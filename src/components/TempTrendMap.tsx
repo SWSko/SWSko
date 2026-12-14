@@ -29,6 +29,13 @@ const LEGEND: LegendItem[] = [
   { color: SCALE[6]![1], label: "+3 °C a viac" },
 ];
 
+const IMAGE = {
+  header: "Zmena teploty za poslednú hodinu",
+  title: "Teplotná bilancia",
+  dialogTitle: "Teplotná bilancia ako obrázok",
+  filename: "sws-teplotna-bilancia",
+};
+
 /** Teplotná bilancia: zmena teploty na staniciach oproti meraniu spred hodiny. */
 export default function TempTrendMap() {
   const t = useT();
@@ -64,6 +71,7 @@ export default function TempTrendMap() {
       fallLabel={t("map.temptrend.fall")}
       riseLabel={t("map.temptrend.rise")}
       current={current}
+      image={IMAGE}
     />
   );
 }

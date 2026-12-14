@@ -7,6 +7,16 @@ import StationValueMap, {
 import { SHMU_STATION_MAP } from "@/lib/shmu-stations";
 import { fmtDelta, scaleColor } from "@/lib/station-map-format";
 import type { StationTrends } from "@/lib/station-trends.functions";
+import StationMapImageExport from "@/components/StationMapImageExport";
+import type { StationImageSpec } from "@/lib/station-map-image";
+
+/** Texty obrázka na stiahnutie. */
+export type TrendImageText = {
+  header: string;
+  title: string;
+  dialogTitle: string;
+  filename: string;
+};
 
 export type TrendScale = ReadonlyArray<readonly [max: number, color: string]>;
 
@@ -31,6 +41,7 @@ export default function StationTrendMap({
   fallLabel,
   riseLabel,
   current,
+  image,
 }: {
   trends: StationTrends;
   loading: boolean;
@@ -45,6 +56,7 @@ export default function StationTrendMap({
   riseLabel: string;
   /** aktuálna hodnota stanice do detailu (napr. „951 hPa“) */
   current?: (id: string) => string | null;
+  image: TrendImageText;
 }) {
   const points = useMemo<StationMapPoint[]>(() => {
     const out: StationMapPoint[] = [];
@@ -79,6 +91,44 @@ export default function StationTrendMap({
     return { min, max };
   }, [points, trends]);
 
+  const spec = useMemo<StationImageSpec | null>(() => {
+    if (!points.length) return null;
+    const byDelta = [...points].sort((a, b) => trends[a.id]! - trends[b.id]!);
+    const falls = byDelta.filter((p) => trends[p.id]! < 0).slice(0, 3);
+    const rises = byDelta
+      .filter((p) => trends[p.id]! > 0)
+      .slice(-3)
+      .reverse();
+    const strongest = [extremes.min, extremes.max]
+      .filter((p): p is StationMapPoint => !!p)
+      .sort((a, b) => Math.abs(trends[b.id]!) - Math.abs(trends[a.id]!))[0];
+    return {
+      header: image.header,
+      title: image.title,
+      subtitle:
+        [
+          extremes.min ? `${fallLabel} ${extremes.min.value} · ${extremes.min.name}` : null,
+          extremes.max ? `${riseLabel} ${extremes.max.value} · ${extremes.max.name}` : null,
+        ]
+          .filter(Boolean)
+          .join("   ·   ") || "Bez výraznej zmeny za poslednú hodinu",
+      accent: strongest?.color ?? "#94a3b8",
+      points: points.map((p) => ({
+        lat: p.lat,
+        lon: p.lon,
+        text: fmtDelta(trends[p.id]!),
+        color: p.color,
+        priority: p.priority,
+      })),
+      legend,
+      legendTitle,
+      cardsTitle:
+        falls.length || rises.length ? `${fallLabel} a ${riseLabel.toLowerCase()}` : undefined,
+      cards: [...falls, ...rises].map((p) => ({ name: p.name, value: p.value, color: p.color })),
+      filename: image.filename,
+    };
+  }, [points, trends, extremes, image, legend, legendTitle, fallLabel, riseLabel]);
+
   return (
     <StationValueMap
       points={points}
@@ -87,6 +137,7 @@ export default function StationTrendMap({
       legend={legend}
       legendTitle={legendTitle}
       iconSize={[48, 22]}
+      exportButton={<StationMapImageExport spec={spec} dialogTitle={image.dialogTitle} />}
       footer={
         extremes.min || extremes.max ? (
           <div className="flex flex-wrap gap-2 text-xs">
