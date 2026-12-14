@@ -4,7 +4,18 @@ import { useQuery } from "@tanstack/react-query";
 import { useServerFn } from "@tanstack/react-start";
 import type { FeatureCollection } from "geojson";
 import { ArrowLeftIcon, Loader2Icon, MapPinnedIcon } from "lucide-react";
+import {
+  Bar,
+  CartesianGrid,
+  ComposedChart,
+  Line,
+  ResponsiveContainer,
+  Tooltip,
+  XAxis,
+  YAxis,
+} from "recharts";
 import { getUserGeoStats } from "@/lib/stats.functions";
+import type { DailySignups } from "@/lib/user-geo-stats";
 import type { UserGeoMetric, UserGeoView } from "@/components/UserGeoMap";
 
 const UserGeoMap = lazy(() => import("@/components/UserGeoMap"));
@@ -21,6 +32,90 @@ export const Route = createFileRoute("/_authenticated/admin/registrovani")({
 });
 
 const nf = new Intl.NumberFormat("sk-SK", { maximumFractionDigits: 1 });
+
+const TOOLTIP_STYLE = {
+  background: "var(--card)",
+  border: "1px solid var(--border)",
+  borderRadius: 8,
+  fontSize: 12,
+};
+const AXIS_TICK = { fontSize: 11, fill: "var(--muted-foreground)" };
+const shortDay = (d: string) => `${Number(d.slice(8, 10))}. ${Number(d.slice(5, 7))}.`;
+const longDay = (d: string) =>
+  new Date(`${d}T12:00:00Z`).toLocaleDateString("sk-SK", {
+    weekday: "short",
+    day: "numeric",
+    month: "numeric",
+    year: "numeric",
+    timeZone: "UTC",
+  });
+
+type SignupRange = "30" | "90" | "all";
+
+function SignupsChart({ daily, total }: { daily: DailySignups[]; total: number }) {
+  const [range, setRange] = useState<SignupRange>("30");
+  const { chart, sum, best } = useMemo(() => {
+    // Celkový počet ku dňu = všetci registrovaní mínus tí, čo pribudli neskôr.
+    let running = total - daily.reduce((a, d) => a + d.count, 0);
+    const all = daily.map((d) => {
+      running += d.count;
+      return { ...d, label: shortDay(d.day), cum: running };
+    });
+    const chart = range === "all" ? all : all.slice(-Number(range));
+    const sum = chart.reduce((a, d) => a + d.count, 0);
+    const best = chart.reduce<(typeof chart)[number] | null>((b, d) => (d.count > (b?.count ?? 0) ? d : b), null);
+    return { chart, sum, best };
+  }, [daily, total, range]);
+
+  if (!daily.length) return null;
+  return (
+    <div className="mt-6 rounded-xl border border-border/60 bg-card/40 p-4">
+      <div className="flex flex-wrap items-center justify-between gap-2">
+        <h2 className="text-sm font-semibold">Registrácie po dňoch</h2>
+        <Toggle
+          label="Obdobie"
+          value={range}
+          onChange={setRange}
+          options={[
+            { value: "30", label: "30 dní" },
+            { value: "90", label: "90 dní" },
+            { value: "all", label: "Všetko" },
+          ]}
+        />
+      </div>
+      <div className="mt-3 h-56">
+        <ResponsiveContainer width="100%" height="100%">
+          <ComposedChart data={chart} margin={{ top: 5, right: 0, left: -20, bottom: 0 }}>
+            <CartesianGrid strokeDasharray="3 3" stroke="var(--border)" opacity={0.5} vertical={false} />
+            <XAxis dataKey="label" tick={AXIS_TICK} stroke="var(--border)" minTickGap={24} />
+            <YAxis yAxisId="n" tick={AXIS_TICK} stroke="var(--border)" allowDecimals={false} />
+            <YAxis
+              yAxisId="cum"
+              orientation="right"
+              tick={AXIS_TICK}
+              stroke="var(--border)"
+              allowDecimals={false}
+              domain={["dataMin", "dataMax"]}
+              width={44}
+            />
+            <Tooltip
+              contentStyle={TOOLTIP_STYLE}
+              labelFormatter={(_, p) => (p?.[0] ? longDay(p[0].payload.day) : "")}
+              formatter={(v, name) => [nf.format(Number(v)), name === "cum" ? "Celkom" : "Nové registrácie"]}
+            />
+            <Bar yAxisId="n" dataKey="count" fill="var(--chart-1)" radius={[3, 3, 0, 0]} maxBarSize={18} />
+            <Line yAxisId="cum" type="monotone" dataKey="cum" stroke="var(--chart-4)" strokeWidth={1.5} dot={false} />
+          </ComposedChart>
+        </ResponsiveContainer>
+      </div>
+      <p className="mt-2 text-xs text-muted-foreground">
+        Stĺpce = nové registrácie v daný deň (os vľavo), čiara = celkový počet (os vpravo). Za obdobie spolu{" "}
+        {nf.format(sum)}
+        {best ? `, najviac ${longDay(best.day)} (${nf.format(best.count)}).` : "."}
+      </p>
+    </div>
+  );
+}
 
 function Kpi({ label, value, hint }: { label: string; value: number; hint?: string }) {
   return (
@@ -123,6 +218,8 @@ function RegisteredUsersPage() {
             <Kpi label="Aktívni za 30 dní" value={data.active30} hint={`${data.active7} za posledných 7 dní`} />
             <Kpi label="So zapnutými upozorneniami" value={data.push} hint={`${data.reports30} hlásení za 30 dní`} />
           </div>
+
+          <SignupsChart daily={data.daily} total={data.total} />
 
           <div className="mt-6 flex flex-wrap items-center gap-2">
             <Toggle

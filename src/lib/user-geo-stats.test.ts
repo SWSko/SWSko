@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { activityScore, aggregateUserGeo, userOkres, type UserGeoInput } from "./user-geo-stats";
+import { activityScore, aggregateUserGeo, dailySignups, userOkres, type UserGeoInput } from "./user-geo-stats";
 
 const NOW = Date.parse("2026-12-08T12:00:00Z");
 const ago = (days: number) => new Date(NOW - days * 86_400_000).toISOString();
@@ -48,5 +48,26 @@ describe("registrovaní používatelia podľa okresu", () => {
     expect(stats.okresy).toHaveLength(79);
     expect(stats.okresy[0]).toMatchObject({ okres: "Trenčín", users: 2, active30: 1, push: 1, score: 5 });
     expect(stats.okresy[1]).toMatchObject({ okres: "Trnava", users: 1, active30: 1, reports30: 2, score: 1 });
+  });
+});
+
+describe("registrácie po dňoch", () => {
+  it("počíta v slovenskom čase a dopĺňa dni s nulou až po dnešok", () => {
+    const daily = dailySignups(
+      ["2026-12-05T23:30:00Z", "2026-12-05T10:00:00Z", "2026-12-07T08:00:00Z", "zlý dátum"],
+      NOW,
+    );
+    expect(daily).toEqual([
+      { day: "2026-12-05", count: 1 },
+      { day: "2026-12-06", count: 1 },
+      { day: "2026-12-07", count: 1 },
+      { day: "2026-12-08", count: 0 },
+    ]);
+    expect(dailySignups([], NOW)).toEqual([]);
+  });
+
+  it("prechod na letný čas nepreskočí deň", () => {
+    const days = dailySignups(["2026-03-27T10:00:00Z"], Date.parse("2026-03-31T10:00:00Z")).map((d) => d.day);
+    expect(days).toEqual(["2026-03-27", "2026-03-28", "2026-03-29", "2026-03-30", "2026-03-31"]);
   });
 });

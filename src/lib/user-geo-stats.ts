@@ -36,9 +36,42 @@ export type UserGeoStats = {
   push: number;
   reports30: number;
   okresy: OkresUserStats[];
+  /** Nové registrácie po dňoch (slovenský čas) od prvej registrácie po dnešok, vrátane dní s nulou. */
+  daily: DailySignups[];
 };
 
+export type DailySignups = { day: string; count: number };
+
 const DAY = 86_400_000;
+
+const dayFmt = new Intl.DateTimeFormat("en-CA", { timeZone: "Europe/Bratislava" });
+/** Deň YYYY-MM-DD v slovenskom čase. */
+export function skDay(t: number): string {
+  return dayFmt.format(t);
+}
+
+/** Registrácie po dňoch, súvislý rad dní od prvej registrácie po `now`. */
+export function dailySignups(createdAt: string[], now: number): DailySignups[] {
+  const counts = new Map<string, number>();
+  let first = Infinity;
+  for (const iso of createdAt) {
+    const t = new Date(iso).getTime();
+    if (!Number.isFinite(t)) continue;
+    first = Math.min(first, t);
+    const d = skDay(t);
+    counts.set(d, (counts.get(d) ?? 0) + 1);
+  }
+  if (!Number.isFinite(first)) return [];
+  const out: DailySignups[] = [];
+  const last = skDay(now);
+  // Poludnie UTC – posun o deň nikdy nepreskočí ani nezopakuje deň pri zmene času.
+  for (let t = Date.parse(`${skDay(first)}T12:00:00Z`); ; t += DAY) {
+    const d = skDay(t);
+    out.push({ day: d, count: counts.get(d) ?? 0 });
+    if (d >= last) break;
+  }
+  return out;
+}
 /** Jeden človek s veľa hláseniami nesmie prekryť celý okres. */
 export const REPORTS_CAP = 10;
 
@@ -95,6 +128,10 @@ export function aggregateUserGeo(users: UserGeoInput[], now: number): UserGeoSta
     push: 0,
     reports30: 0,
     okresy: [],
+    daily: dailySignups(
+      users.map((u) => u.created_at),
+      now,
+    ),
   };
   for (const u of users) {
     const active = isActive(u, now);
