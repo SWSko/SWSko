@@ -5,7 +5,16 @@ import { useServerFn } from "@tanstack/react-start";
 import { TargetIcon, TrophyIcon } from "lucide-react";
 import { Card, Kpi, StatsPage, Toggle } from "@/components/admin/StatsBits";
 import { getForecastEval } from "@/lib/stats.functions";
-import { EVAL_STATIONS, modelLabel, type ModelSummary } from "@/lib/forecast-eval";
+import {
+  DETAIL_KEYS,
+  EVAL_STATIONS,
+  bratislavaDay,
+  modelLabel,
+  type DayDetail,
+  type DayValues,
+  type DetailKey,
+  type ModelSummary,
+} from "@/lib/forecast-eval";
 
 export const Route = createFileRoute("/_authenticated/admin/vyhodnotenie-predpovedi")({
   component: ForecastEvalPage,
@@ -90,6 +99,116 @@ function ModelTable({ models }: { models: ModelSummary[] }) {
   );
 }
 
+const DETAIL: Record<DetailKey, { label: string; unit: string }> = {
+  tmax: { label: "Max. teplota", unit: "°C" },
+  tmin: { label: "Min. teplota", unit: "°C" },
+  precip: { label: "Zrážky", unit: "mm" },
+  gust: { label: "Náraz vetra", unit: "km/h" },
+};
+
+function diffText(key: DetailKey, forecast: number | null, observed: number | null): string {
+  if (forecast == null || observed == null) return "";
+  const d = forecast - observed;
+  const digits = key === "gust" ? 0 : 1;
+  const abs = Math.abs(d).toLocaleString("sk-SK", { minimumFractionDigits: digits, maximumFractionDigits: digits });
+  return `${d > 0 ? "+" : d < 0 ? "−" : ""}${abs}`;
+}
+
+function observedLine(o: DayValues): string {
+  return DETAIL_KEYS.map((k) => `${DETAIL[k].label.toLowerCase()} ${dec(o[k], DETAIL[k].unit)}`).join(" · ");
+}
+
+function DayDetailCard({ detail }: { detail: DayDetail }) {
+  const yesterday = detail.date === bratislavaDay(new Date(), -1);
+  const missing = DETAIL_KEYS.filter((k) => detail.stations.every((s) => s.observed[k] == null));
+  return (
+    <Card
+      title={`${yesterday ? "Včerajšok podrobne" : "Posledný vyhodnotený deň podrobne"} – ${dayLabel(detail.date)}`}
+      className="mt-6"
+    >
+      {missing.length > 0 && (
+        <p className="mb-3 text-sm text-muted-foreground">
+          Za tento deň zatiaľ chýba meranie: {missing.map((k) => DETAIL[k].label.toLowerCase()).join(", ")}.
+        </p>
+      )}
+      <div className="grid grid-cols-2 gap-3 sm:grid-cols-4">
+        {DETAIL_KEYS.map((k) => {
+          const w = detail.winners[k];
+          return (
+            <Kpi
+              key={k}
+              label={`Najpresnejší: ${DETAIL[k].label.toLowerCase()}`}
+              value={w ? modelLabel(w.model) : "–"}
+              {...(w ? { hint: `chyba ${dec(w.mae, DETAIL[k].unit)} · ${w.cases} staníc` } : {})}
+            />
+          );
+        })}
+      </div>
+
+      <h3 className="mt-5 text-sm font-semibold">Najväčšie omyly dňa</h3>
+      <ul className="mt-2 space-y-1 text-sm text-muted-foreground">
+        {DETAIL_KEYS.flatMap((k) => {
+          const m = detail.misses[k];
+          return m
+            ? [
+                <li key={k}>
+                  <span className="font-medium text-foreground">{DETAIL[k].label}:</span> {modelLabel(m.model)},{" "}
+                  {m.name} – predpoveď {dec(m.forecast, DETAIL[k].unit)}, namerané {dec(m.observed, DETAIL[k].unit)} (
+                  {diffText(k, m.forecast, m.observed)})
+                </li>,
+              ]
+            : [];
+        })}
+      </ul>
+
+      <h3 className="mt-5 text-sm font-semibold">Stanica po stanici</h3>
+      <p className="mt-1 text-xs text-muted-foreground">
+        Číslo v zátvorke je rozdiel predpovede oproti meraniu; plus znamená, že model dal viac.
+      </p>
+      <ul className="mt-2 divide-y divide-border/40">
+        {detail.stations.map((s) => (
+          <li key={s.stationId} className="py-2">
+            <details>
+              <summary className="cursor-pointer list-none text-sm">
+                <span className="block font-medium">{s.name}</span>
+                <span className="block text-xs text-muted-foreground">Namerané: {observedLine(s.observed)}</span>
+              </summary>
+              <div className="relative mt-2 overflow-x-auto">
+                <table className="w-full min-w-[520px] text-sm">
+                  <thead>
+                    <tr className="border-b border-border/60 text-left text-xs uppercase tracking-wide text-muted-foreground">
+                      <th scope="col" className="py-2 pr-3 font-medium">Model</th>
+                      {DETAIL_KEYS.map((k) => (
+                        <th key={k} scope="col" className="px-2 py-2 text-right font-medium">{DETAIL[k].label}</th>
+                      ))}
+                    </tr>
+                  </thead>
+                  <tbody>
+                    {s.models.map((m) => (
+                      <tr key={m.model} className="border-b border-border/30 last:border-0">
+                        <th scope="row" className="py-2 pr-3 text-left font-medium">{modelLabel(m.model)}</th>
+                        {DETAIL_KEYS.map((k) => {
+                          const d = diffText(k, m.forecast[k], s.observed[k]);
+                          return (
+                            <td key={k} className="px-2 py-2 text-right tabular-nums">
+                              {dec(m.forecast[k], DETAIL[k].unit)}
+                              {d && <span className="ml-1 text-xs text-muted-foreground">({d})</span>}
+                            </td>
+                          );
+                        })}
+                      </tr>
+                    ))}
+                  </tbody>
+                </table>
+              </div>
+            </details>
+          </li>
+        ))}
+      </ul>
+    </Card>
+  );
+}
+
 function ForecastEvalPage() {
   const [period, setPeriod] = useState<Period>("30");
   const fetchEval = useServerFn(getForecastEval);
@@ -144,6 +263,15 @@ function ForecastEvalPage() {
             <Kpi label="Stanice" value={data.byStation.length} hint={`z ${EVAL_STATIONS.length} vybraných`} />
             <Kpi label="Modely" value={data.overall.length} />
           </div>
+
+          {data.since && (
+            <p className="mt-4 text-sm text-muted-foreground">
+              Porovnáva sa od {dayLabel(data.since)} – odvtedy majú uloženú predpoveď všetky modely. Staršie dni sa
+              nepočítajú žiadnemu modelu.
+            </p>
+          )}
+
+          {data.detail && <DayDetailCard detail={data.detail} />}
 
           <Card title="Rebríček modelov za obdobie" className="mt-6">
             <ModelTable models={data.overall} />
@@ -233,7 +361,9 @@ function ForecastEvalPage() {
           <li>„Chyba úhrnu“ je priemerná chyba v mm len v dňoch, keď pršalo alebo model dážď predpovedal.</li>
           <li>Známka 0–100 sa skladá z teploty (50 %), zrážok (30 %) a vetra (20 %). Chyba teploty 4 °C alebo nárazu 25 km/h znamená nula bodov. Zrážky sú z polovice Heidke a z polovice chyba úhrnu (10 mm = nula bodov).</li>
           <li>Známka sa počíta len zo zložiek, ktoré majú všetky modely v danom rebríčku, aby model bez údajov o vetre či zrážkach nebol zvýhodnený.</li>
-          <li>ICON-D2 pokrýva len západ Slovenska, preto má menej porovnaní. ALADIN sa zaradí od najbližšieho spracovaného behu.</li>
+          <li>ICON-D2 pokrýva len západ Slovenska, preto má menej porovnaní. </li>
+          <li>Rebríčky sa počítajú až odo dňa, keď mali predpoveď všetky modely, aby žiadny nemal viac ani menej dní než ostatné.</li>
+          <li>Víťazom dňa v jednej veličine môže byť len model, ktorý ju predpovedal pre najviac staníc.</li>
         </ul>
       </Card>
     </StatsPage>

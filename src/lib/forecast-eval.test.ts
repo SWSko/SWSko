@@ -3,6 +3,7 @@ import {
   bratislavaDay,
   bratislavaHour,
   bratislavaMidnight,
+  buildDayDetail,
   buildForecastEval,
   heidke,
   overallScore,
@@ -105,6 +106,49 @@ describe("vyhodnotenie predpovedí", () => {
     expect(out.evaluatedDays).toBe(1);
     expect(out.pendingDays).toEqual(["2026-12-13"]);
     expect(out.byStation[0]?.models[0]?.model).toBe("a");
+  });
+
+  it("porovnáva až odo dňa, keď majú predpoveď všetky modely", () => {
+    const id = EVAL_STATIONS[0]!.id;
+    const out = buildForecastEval(
+      7,
+      [
+        { date: "2026-12-12", stationId: id, model: "a", ...day(5, 0, 0, 20) },
+        { date: "2026-12-13", stationId: id, model: "a", ...day(9, 4, 0, 20) },
+        { date: "2026-12-13", stationId: id, model: "b", ...day(5, 0, 0, 20) },
+      ],
+      [
+        { date: "2026-12-12", stationId: id, ...day(5, 0, 0, 20) },
+        { date: "2026-12-13", stationId: id, ...day(5, 0, 0, 20) },
+      ],
+    );
+    expect(out.since).toBe("2026-12-13");
+    expect(out.byDay.map((d) => d.date)).toEqual(["2026-12-13"]);
+    // bezchybný 12. 12. modelu „a“ sa neráta, lebo „b“ vtedy ešte nebol
+    expect(out.overall.map((m) => m.model)).toEqual(["b", "a"]);
+    expect(out.overall.every((m) => m.cases === 1)).toBe(true);
+  });
+
+  it("podrobnosti dňa: víťaz veličiny a najväčší omyl", () => {
+    const [s1, s2] = [EVAL_STATIONS[0]!, EVAL_STATIONS[1]!];
+    const d = "2026-12-13";
+    const detail = buildDayDetail(
+      d,
+      [
+        { date: d, stationId: s1.id, model: "a", ...day(6, 0, null, null) },
+        { date: d, stationId: s2.id, model: "a", ...day(7, 0, null, null) },
+        { date: d, stationId: s1.id, model: "b", ...day(5, 3, null, null) },
+        // „b“ má len jednu stanicu – víťazom maxima byť nemôže, hoci ju trafil presne
+      ],
+      [
+        { date: d, stationId: s1.id, ...day(5, 0, null, null) },
+        { date: d, stationId: s2.id, ...day(5, 0, null, null) },
+      ],
+    );
+    expect(detail.winners.tmax).toEqual({ model: "a", mae: 1.5, cases: 2 });
+    expect(detail.winners.gust).toBeNull();
+    expect(detail.misses.tmin).toMatchObject({ model: "b", stationId: s1.id, forecast: 3, observed: 0 });
+    expect(detail.stations).toHaveLength(2);
   });
 
   it("miestny deň, hodina a polnoc v Bratislave v zime aj v lete", () => {

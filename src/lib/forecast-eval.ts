@@ -197,8 +197,93 @@ export function rankModels(list: ModelSummary[]): ModelSummary[] {
 export type ForecastEvalRow = { date: string; stationId: number; model: string } & DayValues;
 export type ObservationRow = { date: string; stationId: number } & DayValues;
 
+export type DetailKey = keyof DayValues;
+export const DETAIL_KEYS: readonly DetailKey[] = ["tmax", "tmin", "precip", "gust"];
+
+export type DayDetail = {
+  date: string;
+  /** najpresnejší model dňa v každej veličine – len z modelov s najväčším počtom porovnaní */
+  winners: Record<DetailKey, { model: string; mae: number; cases: number } | null>;
+  /** najväčší omyl dňa v každej veličine */
+  misses: Record<
+    DetailKey,
+    { model: string; stationId: number; name: string; forecast: number; observed: number } | null
+  >;
+  stations: Array<{
+    stationId: number;
+    name: string;
+    observed: DayValues;
+    models: Array<{ model: string; forecast: DayValues }>;
+  }>;
+};
+
+/** Prvý deň, od ktorého majú predpoveď všetky modely prítomné v dátach (spoločný štart). */
+export function commonStart(forecasts: Array<{ date: string; model: string }>): string | null {
+  const first = new Map<string, string>();
+  for (const f of forecasts) {
+    const cur = first.get(f.model);
+    if (!cur || f.date < cur) first.set(f.model, f.date);
+  }
+  return [...first.values()].sort().at(-1) ?? null;
+}
+
+/** Podrobné vyhodnotenie jedného dňa: stanica po stanici, víťazi a najväčšie omyly. */
+export function buildDayDetail(
+  date: string,
+  forecasts: ForecastEvalRow[],
+  observations: ObservationRow[],
+): DayDetail {
+  const observed = new Map(
+    observations.filter((o) => o.date === date).map((o) => [o.stationId, o]),
+  );
+  const rows = forecasts.filter((f) => f.date === date && observed.has(f.stationId));
+  const order = new Map<string, number>(EVAL_MODELS.map((m, i) => [m.id, i]));
+  const pick = (v: DayValues): DayValues => ({ tmax: v.tmax, tmin: v.tmin, precip: v.precip, gust: v.gust });
+  const stations = EVAL_STATIONS.flatMap((s) => {
+    const o = observed.get(s.id);
+    const models = rows
+      .filter((f) => f.stationId === s.id)
+      .sort((a, b) => (order.get(a.model) ?? 99) - (order.get(b.model) ?? 99))
+      .map((f) => ({ model: f.model, forecast: pick(f) }));
+    return o && models.length ? [{ stationId: s.id, name: s.name, observed: pick(o), models }] : [];
+  });
+  const winners = {} as DayDetail["winners"];
+  const misses = {} as DayDetail["misses"];
+  for (const key of DETAIL_KEYS) {
+    const errors = new Map<string, number[]>();
+    let worst: DayDetail["misses"][DetailKey] = null;
+    let worstDiff = -1;
+    for (const st of stations) {
+      const o = st.observed[key];
+      if (o == null) continue;
+      for (const m of st.models) {
+        const f = m.forecast[key];
+        if (f == null) continue;
+        const diff = Math.abs(f - o);
+        errors.set(m.model, [...(errors.get(m.model) ?? []), diff]);
+        if (diff > worstDiff) {
+          worstDiff = diff;
+          worst = { model: m.model, stationId: st.stationId, name: st.name, forecast: f, observed: o };
+        }
+      }
+    }
+    const most = Math.max(0, ...[...errors.values()].map((e) => e.length));
+    const best = [...errors]
+      .filter(([, e]) => e.length === most)
+      .map(([model, e]) => ({ model, mae: mean(e) ?? 0, cases: e.length }))
+      .sort((a, b) => a.mae - b.mae || a.model.localeCompare(b.model))[0];
+    winners[key] = best ? { ...best, mae: round(best.mae, key === "gust" ? 0 : 1) ?? 0 } : null;
+    misses[key] = worstDiff > 0 ? worst : null;
+  }
+  return { date, winners, misses, stations };
+}
+
 export type ForecastEval = {
   days: number;
+  /** prvý deň, od ktorého sa porovnáva – odvtedy majú predpoveď všetky modely */
+  since: string | null;
+  /** podrobnosti posledného vyhodnoteného dňa */
+  detail: DayDetail | null;
   /** dni, ktoré majú predpoveď aj merania */
   evaluatedDays: number;
   /** dni s uloženou predpoveďou, ktoré ešte čakajú na merania */
@@ -211,9 +296,12 @@ export type ForecastEval = {
 /** Spojí uložené predpovede s meraniami a zostaví rebríčky. */
 export function buildForecastEval(
   days: number,
-  forecasts: ForecastEvalRow[],
+  allForecasts: ForecastEvalRow[],
   observations: ObservationRow[],
 ): ForecastEval {
+  // rovnaká štartovacia čiara: dni, keď ešte niektorý model chýbal, sa nepočítajú nikomu
+  const since = commonStart(allForecasts);
+  const forecasts = since ? allForecasts.filter((f) => f.date >= since) : allForecasts;
   const observed = new Map(observations.map((o) => [`${o.date}|${o.stationId}`, o]));
   const all = new Map<string, EvalPair[]>();
   const perDay = new Map<string, Map<string, EvalPair[]>>();
@@ -244,8 +332,11 @@ export function buildForecastEval(
     .filter((d) => d.models.length > 0)
     .sort((a, b) => b.date.localeCompare(a.date));
   const done = new Set(byDay.map((d) => d.date));
+  const last = byDay[0]?.date;
   return {
     days,
+    since,
+    detail: last ? buildDayDetail(last, forecasts, observations) : null,
     evaluatedDays: byDay.length,
     pendingDays: [...forecastDays].filter((d) => !done.has(d)).sort(),
     overall: ranked(all),
