@@ -1,6 +1,7 @@
 import { useServerFn } from "@tanstack/react-start";
 import { useQuery } from "@tanstack/react-query";
 import {
+  getNeighborPressureTrends,
   getStationPressureTrends,
   getStationTrends,
   type StationTrends,
@@ -33,3 +34,20 @@ export function useStationPressureTrends(): { data: StationTrends; isPending: bo
   });
   return { data: data ?? {}, isPending };
 }
+
+/** Tlaková bilancia staníc susedných krajín (kľúč „CZ:<id>“); načíta sa len vo výreze okolia. */
+export function useNeighborPressureTrends(enabled: boolean): StationTrends {
+  const fetchTrends = useServerFn(getNeighborPressureTrends);
+  const { data } = useQuery({
+    queryKey: ["neighbor-pressure-trends"],
+    queryFn: () => fetchTrends(),
+    enabled,
+    staleTime: 10 * 60_000,
+    refetchInterval: enabled ? 15 * 60_000 : false,
+    refetchIntervalInBackground: false,
+    refetchOnWindowFocus: false,
+  });
+  return enabled ? (data ?? EMPTY) : EMPTY;
+}
+
+const EMPTY: StationTrends = {};

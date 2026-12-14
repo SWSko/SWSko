@@ -10,6 +10,10 @@ import type { StationTrends } from "@/lib/station-trends.functions";
 import StationMapImageExport from "@/components/StationMapImageExport";
 import type { StationImageSpec } from "@/lib/station-map-image";
 import type { HeatKind } from "@/lib/heat";
+import type { MapArea } from "@/lib/map-area";
+
+/** Stanica mimo katalógu SHMÚ (susedné krajiny) – názov a poloha. */
+export type ExtraStation = { name: string; lat: number; lon: number };
 
 /** Texty obrázka na stiahnutie. */
 export type TrendImageText = {
@@ -44,6 +48,9 @@ export default function StationTrendMap({
   current,
   image,
   heatKind,
+  area = "sk",
+  onAreaChange,
+  extraStations,
 }: {
   trends: StationTrends;
   loading: boolean;
@@ -61,11 +68,15 @@ export default function StationTrendMap({
   image: TrendImageText;
   /** farebná plocha zo zmien (Body / Plocha) */
   heatKind?: HeatKind;
+  area?: MapArea;
+  onAreaChange?: (a: MapArea) => void;
+  /** stanice susedných krajín podľa kľúča v `trends` */
+  extraStations?: Map<string, ExtraStation>;
 }) {
   const points = useMemo<StationMapPoint[]>(() => {
     const out: StationMapPoint[] = [];
     for (const [id, delta] of Object.entries(trends)) {
-      const s = shmuStation(id);
+      const s = shmuStation(id) ?? extraStations?.get(id);
       if (!s) continue;
       const color = scaleColor(scale, delta);
       const now = current?.(id);
@@ -82,18 +93,21 @@ export default function StationTrendMap({
       });
     }
     return out;
-  }, [trends, scale, unit, current]);
+  }, [trends, scale, unit, current, extraStations]);
+
+  const skPoints = useMemo(() => points.filter((p) => p.id.startsWith("shmu-")), [points]);
 
   const extremes = useMemo(() => {
     let min: StationMapPoint | null = null;
     let max: StationMapPoint | null = null;
-    for (const p of points) {
+    // extrémy a karty len zo slovenských staníc
+    for (const p of skPoints) {
       const v = trends[p.id]!;
       if (v < 0 && (!min || v < trends[min.id]!)) min = p;
       if (v > 0 && (!max || v > trends[max.id]!)) max = p;
     }
     return { min, max };
-  }, [points, trends]);
+  }, [skPoints, trends]);
 
   const heatPoints = useMemo(
     () => points.map((p) => ({ lat: p.lat, lon: p.lon, v: trends[p.id]! })),
@@ -102,7 +116,7 @@ export default function StationTrendMap({
 
   const spec = useMemo<StationImageSpec | null>(() => {
     if (!points.length) return null;
-    const byDelta = [...points].sort((a, b) => trends[a.id]! - trends[b.id]!);
+    const byDelta = [...skPoints].sort((a, b) => trends[a.id]! - trends[b.id]!);
     const falls = byDelta.filter((p) => trends[p.id]! < 0).slice(0, 3);
     const rises = byDelta
       .filter((p) => trends[p.id]! > 0)
@@ -135,6 +149,8 @@ export default function StationTrendMap({
         falls.length || rises.length ? `${fallLabel} a ${riseLabel.toLowerCase()}` : undefined,
       cards: [...falls, ...rises].map((p) => ({ name: p.name, value: p.value, color: p.color })),
       filename: image.filename,
+      area,
+      source: area === "region" ? "Dáta: SHMÚ, ČHMÚ, GeoSphere, IMGW, HungaroMet" : undefined,
       heat: heatKind ? { kind: heatKind, points: heatPoints, unit: unit } : undefined,
     };
   }, [
@@ -149,6 +165,8 @@ export default function StationTrendMap({
     heatKind,
     heatPoints,
     unit,
+    skPoints,
+    area,
   ]);
 
   return (
@@ -160,6 +178,8 @@ export default function StationTrendMap({
       legendTitle={legendTitle}
       iconSize={[48, 22]}
       heat={heatKind ? { kind: heatKind, points: heatPoints } : undefined}
+      area={area}
+      onAreaChange={onAreaChange}
       exportButton={<StationMapImageExport spec={spec} dialogTitle={image.dialogTitle} />}
       footer={
         extremes.min || extremes.max ? (

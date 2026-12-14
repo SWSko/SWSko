@@ -51,11 +51,21 @@ export function hourTrends(
   return out;
 }
 
-async function loadTrends(column: "temp" | "pressure"): Promise<StationTrends> {
+type HistoryTable =
+  | "station_history"
+  | "cz_station_history"
+  | "at_station_history"
+  | "pl_station_history"
+  | "hu_station_history";
+
+async function loadTrends(
+  column: "temp" | "pressure",
+  table: HistoryTable = "station_history",
+): Promise<StationTrends> {
   const supabase = createServerSupabaseClient();
   const since = new Date(Date.now() - 150 * 60_000).toISOString();
   const { data: rows, error } = await supabase
-    .from("station_history")
+    .from(table)
     .select(`station_id, measured_at, ${column}`)
     .gte("measured_at", since)
     .not(column, "is", null)
@@ -84,5 +94,32 @@ export const getStationPressureTrends = createServerFn({ method: "GET" }).handle
   async (): Promise<StationTrends> => {
     setResponseHeader("Cache-Control", "public, max-age=120, s-maxage=300");
     return cached("station-pressure-trends", 3 * 60_000, () => loadTrends("pressure"));
+  },
+);
+
+const NEIGHBOR_TABLES = [
+  ["CZ", "cz_station_history"],
+  ["AT", "at_station_history"],
+  ["PL", "pl_station_history"],
+  ["HU", "hu_station_history"],
+] as const;
+
+/**
+ * Tlaková bilancia staníc susedných krajín (CZ, AT, PL, HU) pre výrez
+ * „Slovensko a okolie“. Kľúč je „<krajina>:<id stanice>“, lebo id sa
+ * medzi krajinami môžu opakovať. Merania sa ukladajú každých 30 minút.
+ */
+export const getNeighborPressureTrends = createServerFn({ method: "GET" }).handler(
+  async (): Promise<StationTrends> => {
+    setResponseHeader("Cache-Control", "public, max-age=300, s-maxage=600");
+    return cached("neighbor-pressure-trends", 10 * 60_000, async () => {
+      const parts = await Promise.all(
+        NEIGHBOR_TABLES.map(async ([cc, table]) => {
+          const trends = await loadTrends("pressure", table).catch(() => ({}));
+          return Object.entries(trends).map(([id, v]) => [`${cc}:${id}`, v] as const);
+        }),
+      );
+      return Object.fromEntries(parts.flat());
+    });
   },
 );

@@ -3,15 +3,18 @@ import StationValueMap, {
   type LegendItem,
   type StationMapPoint,
 } from "@/components/StationValueMap";
-import StationTrendMap, { type TrendScale } from "@/components/StationTrendMap";
+import StationTrendMap, { type ExtraStation, type TrendScale } from "@/components/StationTrendMap";
 import { useSkObservations } from "@/hooks/useSkObservations";
-import { useStationPressureTrends } from "@/hooks/useStationTrends";
+import { useNeighborPressureTrends, useStationPressureTrends } from "@/hooks/useStationTrends";
+import { useNeighborStations } from "@/hooks/useNeighborStations";
+import { useMapArea } from "@/lib/map-area";
+import type { StationReading } from "@/lib/station-types";
 import { fmtDelta, hhmmLocal, scaleColor } from "@/lib/station-map-format";
 import StationMapImageExport from "@/components/StationMapImageExport";
 import type { StationImageSpec } from "@/lib/station-map-image";
 import { useT } from "@/i18n";
 import { colorAt, pressureStops, type HeatStops } from "@/lib/heat";
-import { reduceToMsl, shmuAltitude } from "@/lib/pressure-msl";
+import { neighborKey, shmuAltitude, stationMsl } from "@/lib/pressure-msl";
 
 /** Pokles tlaku = teplé farby, rast = studené (hPa za hodinu; hodnoty sú na 0,1). */
 const SCALE: TrendScale = [
@@ -57,6 +60,9 @@ function mslLegend(stops: HeatStops): LegendItem[] {
   });
 }
 
+/** zdroje meraní vo výreze okolia (päta obrázka) */
+const REGION_SOURCE = "Dáta: SHMÚ, ČHMÚ, GeoSphere, IMGW, HungaroMet";
+
 function hpa(v: number): string {
   return `${Math.round(v)} hPa`;
 }
@@ -65,19 +71,49 @@ function hpa(v: number): string {
 export default function PressureMap({ view }: { view: "now" | "trend" }) {
   const t = useT();
   const { data: obs, isPending: obsPending } = useSkObservations();
-  const { data: trends, isPending: trendsPending } = useStationPressureTrends();
+  const { data: skTrends, isPending: trendsPending } = useStationPressureTrends();
+  const [area, setArea] = useMapArea();
+  const region = area === "region";
+  const neighbors = useNeighborStations(region);
+  const neighborTrends = useNeighborPressureTrends(region);
+
+  /** stanice SR a vo výreze okolia aj susedov – kľúč „shmu-…“ alebo „CZ:…“ */
+  const stations = useMemo(() => {
+    const out: (StationReading & { key: string })[] = [];
+    for (const r of obs ?? []) if (r.source === "SHMÚ") out.push({ ...r, key: r.id });
+    for (const r of region ? neighbors : []) {
+      const key = neighborKey(r);
+      if (key) out.push({ ...r, key });
+    }
+    return out;
+  }, [obs, neighbors, region]);
+
+  const trends = useMemo(
+    () => (region ? { ...skTrends, ...neighborTrends } : skTrends),
+    [region, skTrends, neighborTrends],
+  );
+
+  const extraStations = useMemo(() => {
+    const m = new Map<string, ExtraStation>();
+    for (const r of stations) {
+      if (r.key !== r.id && typeof r.lat === "number" && typeof r.lon === "number") {
+        m.set(r.key, { name: r.name, lat: r.lat, lon: r.lon });
+      }
+    }
+    return m;
+  }, [stations]);
 
   /** tlak na stanici a prepočet na hladinu mora (vysoké stanice bez prepočtu) */
   const pressures = useMemo(() => {
     const m = new Map<string, { station: number; msl: number | null; alt?: number }>();
-    for (const r of obs ?? []) {
-      if (r.source === "SHMÚ" && typeof r.pressure === "number" && Number.isFinite(r.pressure)) {
-        const alt = shmuAltitude(r.id);
-        m.set(r.id, { station: r.pressure, msl: reduceToMsl(r.pressure, alt, r.temp), alt });
+    for (const r of stations) {
+      if (typeof r.pressure === "number" && Number.isFinite(r.pressure)) {
+        const alt = r.source === "SHMÚ" ? shmuAltitude(r.id) : r.alt;
+        m.set(r.key, { station: r.pressure, msl: stationMsl(r), alt });
       }
     }
     return m;
-  }, [obs]);
+  }, [stations]);
 
   const stops = useMemo(
     () => pressureStops([...pressures.values()].flatMap((p) => (p.msl == null ? [] : [p.msl]))),
@@ -87,13 +123,13 @@ export default function PressureMap({ view }: { view: "now" | "trend" }) {
 
   const nowPoints = useMemo<StationMapPoint[]>(() => {
     const out: StationMapPoint[] = [];
-    for (const r of obs ?? []) {
-      const p = pressures.get(r.id);
+    for (const r of stations) {
+      const p = pressures.get(r.key);
       if (p?.msl == null || typeof r.lat !== "number" || typeof r.lon !== "number") continue;
-      const d = trends[r.id];
+      const d = trends[r.key];
       const color = mslColor(stops, p.msl);
       out.push({
-        id: r.id,
+        id: r.key,
         name: r.name,
         lat: r.lat,
         lon: r.lon,
@@ -103,7 +139,10 @@ export default function PressureMap({ view }: { view: "now" | "trend" }) {
         // vyšší tlak má pri prerieďovaní prednosť len mierne – rozhoduje pokrytie územia
         priority: 0,
         sub: [
-          `${t("map.pressure.atStation")} ${hpa(p.station)}${p.alt != null ? ` · ${p.alt} m n. m.` : ""}`,
+          // poľské stanice (IMGW) posielajú už prepočítaný tlak
+          r.source === "IMGW" || r.source === "Open-Meteo"
+            ? null
+            : `${t("map.pressure.atStation")} ${hpa(p.station)}${p.alt != null ? ` · ${Math.round(p.alt)} m n. m.` : ""}`,
           typeof d === "number" ? `${t("map.pressure.lastHour")} ${fmtDelta(d)} hPa` : null,
           hhmmLocal(r.obsTime),
         ]
@@ -112,7 +151,7 @@ export default function PressureMap({ view }: { view: "now" | "trend" }) {
       });
     }
     return out;
-  }, [obs, pressures, trends, t, stops]);
+  }, [stations, pressures, trends, t, stops]);
 
   const nowHeat = useMemo(
     () => nowPoints.map((p) => ({ lat: p.lat, lon: p.lon, v: pressures.get(p.id)!.msl! })),
@@ -130,7 +169,10 @@ export default function PressureMap({ view }: { view: "now" | "trend" }) {
   const nowSpec = useMemo<StationImageSpec | null>(() => {
     if (!nowPoints.length) return null;
     // pod mapou najväčšie zmeny za hodinu (pokles má prednosť pred rastom)
-    const withTrend = nowPoints.filter((p) => typeof trends[p.id] === "number");
+    // karty len zo slovenských staníc
+    const withTrend = nowPoints.filter(
+      (p) => p.id.startsWith("shmu-") && typeof trends[p.id] === "number",
+    );
     const falls = withTrend
       .filter((p) => trends[p.id]! < 0)
       .sort((a, b) => trends[a.id]! - trends[b.id]!)
@@ -141,7 +183,7 @@ export default function PressureMap({ view }: { view: "now" | "trend" }) {
       .slice(0, 6);
     const changes = falls.length ? falls : rises;
     return {
-      header: "Tlak vzduchu na staniciach SHMÚ",
+      header: region ? "Tlak vzduchu na Slovensku a v okolí" : "Tlak vzduchu na staniciach SHMÚ",
       title: "Tlak vzduchu",
       subtitle: "Prepočítaný na hladinu mora (hPa) · bez staníc nad 1 200 m",
       accent: "#a78bfa",
@@ -165,8 +207,10 @@ export default function PressureMap({ view }: { view: "now" | "trend" }) {
         color: scaleColor(SCALE, trends[p.id]!),
       })),
       filename: "sws-tlak",
+      area,
+      source: region ? REGION_SOURCE : undefined,
     };
-  }, [nowPoints, nowHeat, pressures, trends, t, nowLegend, stops]);
+  }, [nowPoints, nowHeat, pressures, trends, t, nowLegend, stops, area, region]);
 
   if (view === "trend") {
     return (
@@ -183,6 +227,9 @@ export default function PressureMap({ view }: { view: "now" | "trend" }) {
         current={current}
         image={IMAGE}
         heatKind="pressureTrend"
+        area={area}
+        onAreaChange={setArea}
+        extraStations={extraStations}
       />
     );
   }
@@ -196,6 +243,8 @@ export default function PressureMap({ view }: { view: "now" | "trend" }) {
       legend={nowLegend}
       legendTitle={t("map.pressure.mslLegend")}
       heat={{ kind: "pressure", points: nowHeat, stops }}
+      area={area}
+      onAreaChange={setArea}
       exportButton={<StationMapImageExport spec={nowSpec} dialogTitle="Tlak vzduchu ako obrázok" />}
       footer={<p className="text-xs text-muted-foreground">{t("map.pressure.stationLevel")}</p>}
     />

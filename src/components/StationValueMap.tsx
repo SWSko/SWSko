@@ -6,9 +6,9 @@ import type { FeatureCollection } from "geojson";
 import { Loader2 } from "lucide-react";
 import MapInfo from "@/components/MapInfo";
 import MapFullscreen from "@/components/MapFullscreen";
-import { FitArea } from "@/components/MapArea";
+import { FitArea, MapAreaToggle, RegionBackdrop } from "@/components/MapArea";
 import { DISTRICT_BASE_STYLE } from "@/lib/geo-utils";
-import { mapAspectClass } from "@/lib/map-area";
+import { mapAspectClass, type MapArea } from "@/lib/map-area";
 import { useIsMobile } from "@/hooks/use-mobile";
 import HeatLayer, { HEAT_SCALES, HeatToggle, type HeatPoint } from "@/components/HeatLayer";
 import { useHeatMode, useMapValues, type HeatKind, type HeatStops } from "@/lib/heat";
@@ -94,6 +94,8 @@ export default function StationValueMap({
   footer,
   exportButton,
   heat,
+  area = "sk",
+  onAreaChange,
 }: {
   points: StationMapPoint[];
   loading?: boolean;
@@ -108,6 +110,10 @@ export default function StationValueMap({
   exportButton?: ReactNode;
   /** farebná plocha (heat mapa) s prepínačom Body / Plocha */
   heat?: { kind: HeatKind; points: HeatPoint[]; stops?: HeatStops };
+  /** výrez mapy; „region“ = Slovensko a okolie */
+  area?: MapArea;
+  /** zobrazí prepínač výrezu Slovensko / Slovensko a okolie */
+  onAreaChange?: (a: MapArea) => void;
 }) {
   const [geo, setGeo] = useState<FeatureCollection | null>(null);
   const [zoom, setZoom] = useState(7);
@@ -133,8 +139,9 @@ export default function StationValueMap({
     const z = Math.floor(zoom);
     const limit = z <= 7 ? 25 : z === 8 ? 45 : z === 9 ? 80 : z === 10 ? 140 : Infinity;
     if (!Number.isFinite(limit)) return points;
-    return thinPoints(points, Math.round(limit * (isMobile ? 0.6 : 1)));
-  }, [points, zoom, isMobile]);
+    const scale = area === "region" ? 2 : 1;
+    return thinPoints(points, Math.round(limit * scale * (isMobile ? 0.6 : 1)));
+  }, [points, zoom, isMobile, area]);
 
   const [w, h] = isMobile
     ? [Math.round(iconSize[0] * 0.85), Math.round(iconSize[1] * 0.85)]
@@ -142,9 +149,10 @@ export default function StationValueMap({
 
   return (
     <div className="space-y-2">
+      {onAreaChange ? <MapAreaToggle area={area} onChange={onAreaChange} className="mb-0" /> : null}
       {heat ? <HeatToggle on={heatOn} onChange={setHeatOn} withValues className="!mb-0" /> : null}
       <div
-        className={`relative w-full overflow-hidden rounded-xl border border-border bg-map-surface ${mapAspectClass("sk")}`}
+        className={`relative w-full overflow-hidden rounded-xl border border-border bg-map-surface ${mapAspectClass(area)}`}
       >
         {geo ? (
           <>
@@ -161,7 +169,7 @@ export default function StationValueMap({
               maxZoom={12}
               style={{ height: "100%", width: "100%", background: "var(--map-surface)" }}
             >
-              <FitArea geo={geo} area="sk" />
+              <FitArea geo={geo} area={area} />
               <ZoomListener onZoom={setZoom} />
               {heatActive && heat.points.length ? (
                 <HeatLayer
@@ -200,6 +208,7 @@ export default function StationValueMap({
                   </MapInfo>
                 </Marker>
               ))}
+              <RegionBackdrop area={area} labels={false} />
               <MapFullscreen />
             </MapContainer>
             {legend?.length ? (

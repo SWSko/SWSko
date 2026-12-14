@@ -1,3 +1,4 @@
+import type { StationReading } from "@/lib/station-types";
 import { SHMU_STATION_ALT } from "@/lib/shmu-station-alt";
 
 /** Nad touto výškou (m) je výška stanice z modelu terénu príliš nepresná na prepočet. */
@@ -23,4 +24,32 @@ export function reduceToMsl(
 export function shmuAltitude(id: string): number | undefined {
   const m = /^shmu-(\d+)$/.exec(id);
   return m ? SHMU_STATION_ALT[Number(m[1])] : undefined;
+}
+
+const SOURCE_COUNTRY: Partial<Record<StationReading["source"], string>> = {
+  ČHMÚ: "CZ",
+  "Open-Meteo": "CZ",
+  GeoSphere: "AT",
+  IMGW: "PL",
+  HungaroMet: "HU",
+};
+
+/** Kľúč stanice susednej krajiny v tlakovej bilancii („AT:11369“), pre SR null. */
+export function neighborKey(r: Pick<StationReading, "id" | "source">): string | null {
+  const cc = SOURCE_COUNTRY[r.source];
+  return cc ? `${cc}:${r.id}` : null;
+}
+
+/**
+ * Tlak na hladine mora pre ľubovoľnú stanicu. IMGW (Poľsko) a Open-Meteo už
+ * posielajú tlak prepočítaný na hladinu mora; ostatné zdroje tlak na stanici,
+ * ktorý sa prepočíta z výšky stanice (SR z modelu terénu, susedia oficiálna).
+ */
+export function stationMsl(r: StationReading): number | null {
+  const p = r.pressure;
+  if (typeof p !== "number" || !Number.isFinite(p)) return null;
+  if (r.source === "IMGW" || r.source === "Open-Meteo") return p >= 940 && p <= 1070 ? p : null;
+  const alt = r.source === "SHMÚ" ? shmuAltitude(r.id) : r.alt;
+  const msl = reduceToMsl(p, alt, r.temp);
+  return msl != null && msl >= 940 && msl <= 1070 ? msl : null;
 }
