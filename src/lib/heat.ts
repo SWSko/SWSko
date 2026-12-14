@@ -241,14 +241,6 @@ export function drawHeatOverlay(
   kind: HeatKind,
   mode: "field" | "density" = "field",
   stopsOverride?: HeatStops,
-  options: {
-    /** ďalej od najbližšej stanice (km) farba postupne mizne */
-    fadeKm?: number;
-    /** obmedzenie výpočtu na výrez, keď `geo` siaha ďaleko za mapu */
-    frame?: { south: number; west: number; north: number; east: number };
-    /** obrys kreslený po ploche (predvolene `geo`, null = žiadny) */
-    outline?: FeatureCollection | null;
-  } = {},
 ) {
   if (!points.length) return;
   const stops = stopsOverride ?? HEAT_SCALES[kind];
@@ -265,13 +257,6 @@ export function drawHeatOverlay(
       rings.push(r);
     }
   }
-  if (options.frame) {
-    const f = options.frame;
-    const [fx0, fy0] = project(f.west, f.north);
-    const [fx1, fy1] = project(f.east, f.south);
-    minX = Math.max(minX, fx0); maxX = Math.min(maxX, fx1);
-    minY = Math.max(minY, fy0); maxY = Math.min(maxY, fy1);
-  }
   const W = Math.ceil(maxX - minX), H = Math.ceil(maxY - minY);
   if (W <= 0 || H <= 0) return;
   const pts = points.map((p) => {
@@ -287,29 +272,19 @@ export function drawHeatOverlay(
 
   if (mode === "field") {
     const step = 4;
-    // pixely na km v strede plochy (1° zemepisnej šírky ≈ 111 km)
-    const c = points[Math.floor(points.length / 2)]!;
-    const pxKm = Math.abs(project(c.lon, c.lat + 1 / 111)[1] - project(c.lon, c.lat)[1]);
-    const maxPx = options.fadeKm ? options.fadeKm * pxKm : Infinity;
     for (let y = 0; y < H; y += step) {
       for (let x = 0; x < W; x += step) {
-        let n = 0, d = 0, near = Infinity;
+        let n = 0, d = 0;
         for (const [qx, qy, v] of pts) {
-          const d2 = (qx - x) ** 2 + (qy - y) ** 2;
-          if (d2 < near) near = d2;
-          const w = 1 / Math.max(1, d2) ** 1.2;
+          const w = 1 / Math.max(1, (qx - x) ** 2 + (qy - y) ** 2) ** 1.2;
           n += w * v;
           d += w;
         }
-        const dist = Math.sqrt(near);
-        const fade = dist <= maxPx * 0.6 ? 1 : Math.max(0, 1 - (dist - maxPx * 0.6) / (maxPx * 0.4));
-        if (fade <= 0) continue;
-        const alpha = Math.round(230 * fade);
         const [r, g, b] = colorAt(stops, n / d);
         for (let yy = 0; yy < step && y + yy < H; yy++)
           for (let xx = 0; xx < step && x + xx < W; xx++) {
             const i = ((y + yy) * W + x + xx) * 4;
-            img.data[i] = r; img.data[i + 1] = g; img.data[i + 2] = b; img.data[i + 3] = alpha;
+            img.data[i] = r; img.data[i + 1] = g; img.data[i + 2] = b; img.data[i + 3] = 230;
           }
       }
     }
@@ -351,20 +326,8 @@ export function drawHeatOverlay(
   ctx.clip("evenodd");
   ctx.drawImage(off, minX, minY);
   ctx.restore();
-  const line = options.outline === undefined ? geo : options.outline;
-  if (!line) return;
   ctx.save();
-  ctx.beginPath();
-  for (const f of line.features) {
-    for (const ring of polygonsOf(f)) {
-      ring.forEach(([lon, lat], i) => {
-        const [x, y] = project(lon as number, lat as number);
-        if (i) ctx.lineTo(x, y);
-        else ctx.moveTo(x, y);
-      });
-      ctx.closePath();
-    }
-  }
+  outline();
   ctx.strokeStyle = "rgba(255,255,255,0.35)";
   ctx.lineWidth = 1;
   ctx.stroke();

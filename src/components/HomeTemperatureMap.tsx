@@ -120,7 +120,9 @@ export default function HomeTemperatureMap({ areaToggle = false }: { areaToggle?
           <MapAreaToggle area={area} onChange={setArea} />
         </div>
       ) : null}
-      <HeatModeToggle kind="temp" withValues className="px-4 sm:mx-auto sm:max-w-7xl sm:px-6" />
+      {area !== "region" ? (
+        <HeatModeToggle kind="temp" withValues className="px-4 sm:mx-auto sm:max-w-7xl sm:px-6" />
+      ) : null}
       <div className={`w-full sm:mx-auto sm:max-w-7xl sm:px-6 ${mapAspectClass(area)}`}>
         <ClientOnly
           fallback={

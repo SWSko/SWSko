@@ -1,7 +1,7 @@
 import { finishMap } from "@/lib/export-view";
-import { drawAreaBaseMap, heatForArea } from "@/lib/area-map-image";
+import { drawAreaBaseMap } from "@/lib/area-map-image";
 import type { MapArea } from "@/lib/map-area";
-import { drawHeatLegend, drawValueLabels, getExportOptions, getHeatMode } from "@/lib/heat";
+import { drawHeatLegend, drawHeatOverlay, drawValueLabels, getExportOptions, getHeatMode } from "@/lib/heat";
 import {
   PALETTE,
   drawStatCard,
@@ -30,7 +30,7 @@ export async function renderWindStoryImage(
   all?: { lat: number; lon: number; gust: number; name?: string; measuredAt?: string }[],
   area: MapArea = "sk",
 ): Promise<ReportImageResult> {
-  const heatOn = getHeatMode("wind");
+  const heatOn = getHeatMode("wind") && area !== "region";
   const opts = getExportOptions();
   const { canvas, ctx } = createStoryCanvas();
   await storyBackground(ctx);
@@ -67,11 +67,8 @@ export async function renderWindStoryImage(
   const mapH = Math.max(420, Math.min(720, cardsY - 24 - topY));
   const mapY = topY + Math.max(0, Math.round((cardsY - 24 - topY - mapH) / 2));
   const mapBox = { x: M, y: mapY, w: W - M * 2, h: mapH };
-  const heatDraw = heatOn
-    ? await heatForArea(ctx, area, geo, (all ?? gusts).map((g) => ({ lat: g.lat, lon: g.lon, v: toKmh(g.gust) })), "wind")
-    : null;
-  const project = await drawAreaBaseMap(ctx, geo, mapBox, area, undefined, heatDraw?.under);
-  heatDraw?.after(project);
+  const project = await drawAreaBaseMap(ctx, geo, mapBox, area);
+  if (heatOn) drawHeatOverlay(ctx, geo, project, (all ?? gusts).map((g) => ({ lat: g.lat, lon: g.lon, v: toKmh(g.gust) })), "wind");
 
   if (heatOn && opts.showValues) {
     drawValueLabels(ctx, project, (all ?? gusts).map((g) => ({ lat: g.lat, lon: g.lon, v: toKmh(g.gust), text: String(toKmh(g.gust)) })), "wind");

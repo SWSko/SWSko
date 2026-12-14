@@ -1,10 +1,11 @@
 import type { FeatureCollection } from "geojson";
 import logoAsset from "@/assets/logo.png.asset.json";
 import { finishMap } from "@/lib/export-view";
-import { drawAreaBaseMap, heatForArea } from "@/lib/area-map-image";
+import { drawAreaBaseMap } from "@/lib/area-map-image";
 import type { MapArea } from "@/lib/map-area";
 import {
   drawHeatLegend,
+  drawHeatOverlay,
   getExportOptions,
   getHeatMode,
   type HeatKind,
@@ -74,27 +75,22 @@ export type StationImageSpec = {
 
 /** Je v obrázku zapnutá plocha? Vráti aj voľby hodnôt a kariet. */
 function heatState(spec: StationImageSpec) {
-  const on = !!spec.heat && getHeatMode(spec.heat.kind);
+  const on = !!spec.heat && spec.area !== "region" && getHeatMode(spec.heat.kind);
   const opts = getExportOptions();
   return { on, values: !on || opts.showValues, top: !on || opts.showTop };
 }
 
-/** Podklad mapy podľa výrezu, plocha a štítky staníc. */
-async function drawMapLayer(
+/** Podklad mapy, plocha a štítky staníc. */
+function drawMapLayer(
   ctx: CanvasRenderingContext2D,
   geo: FeatureCollection,
-  box: { x: number; y: number; w: number; h: number },
+  project: Projection,
   spec: StationImageSpec,
   minDist: number,
 ) {
   const hs = heatState(spec);
-  const area = spec.area ?? "sk";
-  const heatDraw =
-    hs.on && spec.heat
-      ? await heatForArea(ctx, area, geo, spec.heat.points, spec.heat.kind, spec.heat.stops)
-      : null;
-  const project = await drawAreaBaseMap(ctx, geo, box, area, undefined, heatDraw?.under);
-  heatDraw?.after(project);
+  if (hs.on && spec.heat)
+    drawHeatOverlay(ctx, geo, project, spec.heat.points, spec.heat.kind, "field", spec.heat.stops);
   if (hs.values) drawPoints(ctx, project, spec.points, minDist);
   finishMap(ctx);
 }
@@ -232,7 +228,8 @@ export async function renderStationMapImage(spec: StationImageSpec): Promise<Rep
   drawTitle(ctx, spec.title, spec.subtitle, spec.accent);
 
   const mapBox = { x: 48, y: 196, w: IMG_W - 96, h: 620 };
-  await drawMapLayer(ctx, geo, mapBox, spec, 62);
+  const project = await drawAreaBaseMap(ctx, geo, mapBox, spec.area ?? "sk");
+  drawMapLayer(ctx, geo, project, spec, 62);
 
   let y = drawAnyLegend(ctx, spec, 48, mapBox.y + mapBox.h + 28, IMG_W - 96) + 14;
   if (spec.cards.length && heatState(spec).top) {
@@ -284,7 +281,8 @@ export async function renderStationMapStory(spec: StationImageSpec): Promise<Rep
   const mapH = Math.max(420, Math.min(720, legendY - 24 - topY));
   const mapY = topY + Math.max(0, Math.round((legendY - 24 - topY - mapH) / 2));
   const mapBox = { x: M, y: mapY, w: W - M * 2, h: mapH };
-  await drawMapLayer(ctx, geo, mapBox, spec, 58);
+  const project = await drawAreaBaseMap(ctx, geo, mapBox, spec.area ?? "sk");
+  drawMapLayer(ctx, geo, project, spec, 58);
 
   drawAnyLegend(ctx, spec, M, legendY + 20, W - M * 2);
 

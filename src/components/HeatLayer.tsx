@@ -28,7 +28,6 @@ export default function HeatLayer({
   maxKm,
   power = 1.2,
   minValue,
-  frame,
 }: {
   points: HeatPoint[];
   clip: FeatureCollection;
@@ -42,8 +41,6 @@ export default function HeatLayer({
   power?: number;
   /** Pod touto hodnotou sa pixel nefarbí (napr. 0,1 mm = sucho). */
   minValue?: number;
-  /** obmedzenie plátna na výrez (napr. Slovensko a okolie), keď `clip` siaha ďalej */
-  frame?: { south: number; west: number; north: number; east: number };
 }) {
   const map = useMap();
 
@@ -53,21 +50,12 @@ export default function HeatLayer({
       // Pod hranicami okresov (overlayPane 400), nad podkladom.
       map.createPane("heat").style.zIndex = "350";
     }
-    const full = L.geoJSON(clip).getBounds();
-    const bounds = frame
-      ? L.latLngBounds(
-          [Math.max(full.getSouth(), frame.south), Math.max(full.getWest(), frame.west)],
-          [Math.min(full.getNorth(), frame.north), Math.min(full.getEast(), frame.east)],
-        )
-      : full;
+    const bounds = L.geoJSON(clip).getBounds();
     const crs = L.CRS.EPSG3857;
     const nw = crs.latLngToPoint(bounds.getNorthWest(), ZOOM);
     const se = crs.latLngToPoint(bounds.getSouthEast(), ZOOM);
-    // rovnaká hustota pixelov ako pri samotnom Slovensku (600 px na ~5,7° dĺžky),
-    // aby bola plocha vo väčšom výreze rovnako ostrá
-    const W = Math.max(600, Math.min(2400, Math.round((bounds.getEast() - bounds.getWest()) * 105)));
-    const scale = W / (se.x - nw.x);
-    const H = Math.max(1, Math.round((se.y - nw.y) * scale));
+    const scale = 600 / (se.x - nw.x);
+    const W = 600, H = Math.max(1, Math.round((se.y - nw.y) * scale));
     const px = (lat: number, lon: number) => {
       const p = crs.latLngToPoint(L.latLng(lat, lon), ZOOM);
       return [(p.x - nw.x) * scale, (p.y - nw.y) * scale] as const;
@@ -166,7 +154,7 @@ export default function HeatLayer({
     return () => {
       overlay.remove();
     };
-  }, [map, points, clip, frame, stops, mode, opacity, radiusKm, maxKm, power, minValue]);
+  }, [map, points, clip, stops, mode, opacity, radiusKm, maxKm, power, minValue]);
 
   return null;
 }

@@ -8,7 +8,7 @@ import MapInfo from "@/components/MapInfo";
 import MapFullscreen from "@/components/MapFullscreen";
 import { FitArea, MapAreaToggle, RegionBackdrop } from "@/components/MapArea";
 import { DISTRICT_BASE_STYLE } from "@/lib/geo-utils";
-import { mapAspectClass, REGION_HEAT_FRAME, useRegionHeatClip, type MapArea } from "@/lib/map-area";
+import { mapAspectClass, type MapArea } from "@/lib/map-area";
 import { useIsMobile } from "@/hooks/use-mobile";
 import HeatLayer, { HEAT_SCALES, HeatToggle, type HeatPoint } from "@/components/HeatLayer";
 import { useHeatMode, useMapValues, type HeatKind, type HeatStops } from "@/lib/heat";
@@ -120,8 +120,8 @@ export default function StationValueMap({
   const isMobile = useIsMobile();
   const [heatOn, setHeatOn] = useHeatMode(heat?.kind ?? "pressure");
   const [showValues] = useMapValues();
-  const heatActive = !!heat && heatOn;
-  const regionClip = useRegionHeatClip(area === "region");
+  // vo výreze „Slovensko a okolie“ bez plochy – len hodnoty staníc
+  const heatActive = !!heat && heatOn && area !== "region";
 
   useEffect(() => {
     let alive = true;
@@ -151,7 +151,9 @@ export default function StationValueMap({
   return (
     <div className="space-y-2">
       {onAreaChange ? <MapAreaToggle area={area} onChange={onAreaChange} className="mb-0" /> : null}
-      {heat ? <HeatToggle on={heatOn} onChange={setHeatOn} withValues className="!mb-0" /> : null}
+      {heat && area !== "region" ? (
+        <HeatToggle on={heatOn} onChange={setHeatOn} withValues className="!mb-0" />
+      ) : null}
       <div
         className={`relative w-full overflow-hidden rounded-xl border border-border bg-map-surface ${mapAspectClass(area)}`}
       >
@@ -175,8 +177,7 @@ export default function StationValueMap({
               {heatActive && heat.points.length ? (
                 <HeatLayer
                   points={heat.points}
-                  clip={area === "region" && regionClip ? regionClip : geo}
-                  frame={area === "region" ? REGION_HEAT_FRAME : undefined}
+                  clip={geo}
                   stops={heat.stops ?? HEAT_SCALES[heat.kind]}
                 />
               ) : null}
@@ -210,7 +211,7 @@ export default function StationValueMap({
                   </MapInfo>
                 </Marker>
               ))}
-              <RegionBackdrop area={area} labels={false} heat={heatActive} />
+              <RegionBackdrop area={area} labels={false} />
               <MapFullscreen />
             </MapContainer>
             {legend?.length ? (

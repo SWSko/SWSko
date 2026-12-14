@@ -1,7 +1,7 @@
 import { finishMap } from "@/lib/export-view";
-import { drawAreaBaseMap, heatForArea } from "@/lib/area-map-image";
+import { drawAreaBaseMap } from "@/lib/area-map-image";
 import type { MapArea } from "@/lib/map-area";
-import { drawHeatLegend, getExportOptions, getHeatMode } from "@/lib/heat";
+import { drawHeatLegend, drawHeatOverlay, getExportOptions, getHeatMode } from "@/lib/heat";
 import {
   PALETTE,
   drawStatCard,
@@ -70,15 +70,10 @@ export async function renderTemperatureStoryImage(
   const mapH = Math.max(420, Math.min(720, cardsY - 24 - topY));
   const mapY = topY + Math.max(0, Math.round((cardsY - 24 - topY - mapH) / 2));
   const mapBox = { x: M, y: mapY, w: W - M * 2, h: mapH };
-  const heatOn = getHeatMode("temp");
+  const project = await drawAreaBaseMap(ctx, geo, mapBox, area);
+  const heatOn = getHeatMode("temp") && area !== "region";
   const opts = getExportOptions();
-  // vo výreze okolia plocha aj zo staníc susedných krajín
-  const heatPoints = [...withCoords, ...(area === "region" ? neighbors : [])]
-    .filter((s) => typeof s.lat === "number" && typeof s.lon === "number")
-    .map((s) => ({ lat: s.lat as number, lon: s.lon as number, v: s.temp }));
-  const heatDraw = heatOn ? await heatForArea(ctx, area, geo, heatPoints, "temp") : null;
-  const project = await drawAreaBaseMap(ctx, geo, mapBox, area, undefined, heatDraw?.under);
-  heatDraw?.after(project);
+  if (heatOn) drawHeatOverlay(ctx, geo, project, withCoords.map((s) => ({ lat: s.lat as number, lon: s.lon as number, v: s.temp })), "temp");
 
   const median = sorted.length ? sorted[Math.floor(sorted.length / 2)].temp : 15;
   const rest = withCoords
