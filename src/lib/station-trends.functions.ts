@@ -3,61 +3,86 @@ import { setResponseHeader } from "@tanstack/react-start/server";
 import { cached } from "@/lib/server-cache";
 import { createServerSupabaseClient } from "@/lib/supabase-helpers";
 
-/** Zmena teploty za poslednú hodinu pre jednotlivé stanice (id -> °C). */
+/** Zmena veličiny za poslednú hodinu pre jednotlivé stanice (id -> rozdiel). */
 export type StationTrends = Record<string, number>;
 
 const MIN_GAP_MIN = 40;
 const MAX_GAP_MIN = 100;
 
+type Sample = { t: number; v: number };
+
 /**
- * Porovná posledné meranie každej stanice s meraním spred zhruba hodiny
- * a vráti rozdiel v °C. Stanice bez použiteľného páru meraní sa vynechajú.
+ * Z 10-minútových záznamov vyberie pre každú stanicu posledné meranie a meranie
+ * spred zhruba hodiny a vráti ich rozdiel (zaokrúhlený na 0,1). Stanice bez
+ * použiteľného páru meraní sa vynechajú.
  */
+export function hourTrends(
+  rows: { station_id: string; measured_at: string; value: unknown }[],
+): StationTrends {
+  const byStation = new Map<string, Sample[]>();
+  for (const r of rows) {
+    const t = new Date(r.measured_at).getTime();
+    const v = r.value == null ? NaN : Number(r.value);
+    if (!Number.isFinite(t) || !Number.isFinite(v)) continue;
+    const list = byStation.get(r.station_id);
+    if (list) list.push({ t, v });
+    else byStation.set(r.station_id, [{ t, v }]);
+  }
+
+  const out: StationTrends = {};
+  for (const [id, list] of byStation) {
+    list.sort((a, b) => a.t - b.t);
+    const last = list[list.length - 1];
+    if (!last || list.length < 2) continue;
+    let ref: Sample | null = null;
+    let bestDiff = Infinity;
+    for (const p of list) {
+      const gap = (last.t - p.t) / 60_000;
+      if (gap < MIN_GAP_MIN || gap > MAX_GAP_MIN) continue;
+      const diff = Math.abs(gap - 60);
+      if (diff < bestDiff) {
+        bestDiff = diff;
+        ref = p;
+      }
+    }
+    if (!ref) continue;
+    out[id] = Math.round((last.v - ref.v) * 10) / 10;
+  }
+  return out;
+}
+
+async function loadTrends(column: "temp" | "pressure"): Promise<StationTrends> {
+  const supabase = createServerSupabaseClient();
+  const since = new Date(Date.now() - 150 * 60_000).toISOString();
+  const { data: rows, error } = await supabase
+    .from("station_history")
+    .select(`station_id, measured_at, ${column}`)
+    .gte("measured_at", since)
+    .not(column, "is", null)
+    .order("measured_at", { ascending: true })
+    .limit(20000);
+  if (error || !rows?.length) return {};
+  return hourTrends(
+    (rows as unknown as Record<string, unknown>[]).map((r) => ({
+      station_id: r.station_id as string,
+      measured_at: r.measured_at as string,
+      value: r[column],
+    })),
+  );
+}
+
+/** Zmena teploty za poslednú hodinu (°C). */
 export const getStationTrends = createServerFn({ method: "GET" }).handler(
   async (): Promise<StationTrends> => {
     setResponseHeader("Cache-Control", "public, max-age=120, s-maxage=300");
-    return cached("station-trends", 3 * 60_000, async () => {
-      const supabase = createServerSupabaseClient();
-      const since = new Date(Date.now() - 150 * 60_000).toISOString();
-      const { data: rows, error } = await supabase
-        .from("station_history")
-        .select("station_id, measured_at, temp")
-        .gte("measured_at", since)
-        .not("temp", "is", null)
-        .order("measured_at", { ascending: true })
-        .limit(20000);
-      if (error || !rows?.length) return {};
+    return cached("station-trends", 3 * 60_000, () => loadTrends("temp"));
+  },
+);
 
-      const byStation = new Map<string, { t: number; temp: number }[]>();
-      for (const r of rows) {
-        const id = r.station_id as string;
-        const t = new Date(r.measured_at as string).getTime();
-        const temp = Number(r.temp);
-        if (!Number.isFinite(t) || !Number.isFinite(temp)) continue;
-        const list = byStation.get(id);
-        if (list) list.push({ t, temp });
-        else byStation.set(id, [{ t, temp }]);
-      }
-
-      const out: StationTrends = {};
-      for (const [id, list] of byStation) {
-        const last = list[list.length - 1];
-        if (!last || list.length < 2) continue;
-        let ref: { t: number; temp: number } | null = null;
-        let bestDiff = Infinity;
-        for (const p of list) {
-          const gap = (last.t - p.t) / 60_000;
-          if (gap < MIN_GAP_MIN || gap > MAX_GAP_MIN) continue;
-          const diff = Math.abs(gap - 60);
-          if (diff < bestDiff) {
-            bestDiff = diff;
-            ref = p;
-          }
-        }
-        if (!ref) continue;
-        out[id] = Math.round((last.temp - ref.temp) * 10) / 10;
-      }
-      return out;
-    });
+/** Tlaková bilancia: zmena tlaku za poslednú hodinu (hPa). */
+export const getStationPressureTrends = createServerFn({ method: "GET" }).handler(
+  async (): Promise<StationTrends> => {
+    setResponseHeader("Cache-Control", "public, max-age=120, s-maxage=300");
+    return cached("station-pressure-trends", 3 * 60_000, () => loadTrends("pressure"));
   },
 );

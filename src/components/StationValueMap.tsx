@@ -1,0 +1,208 @@
+import { useEffect, useMemo, useState, type ReactNode } from "react";
+import { MapContainer, GeoJSON, Marker, useMapEvent } from "react-leaflet";
+import L from "leaflet";
+import "leaflet/dist/leaflet.css";
+import type { FeatureCollection } from "geojson";
+import { Loader2 } from "lucide-react";
+import MapInfo from "@/components/MapInfo";
+import MapFullscreen from "@/components/MapFullscreen";
+import { FitArea } from "@/components/MapArea";
+import { DISTRICT_BASE_STYLE } from "@/lib/geo-utils";
+import { mapAspectClass } from "@/lib/map-area";
+import { useIsMobile } from "@/hooks/use-mobile";
+
+/** Jedna stanica na mape s hodnotou (smer vetra, tlak, zmena za hodinu…). */
+export type StationMapPoint = {
+  id: string;
+  name: string;
+  lat: number;
+  lon: number;
+  /** HTML štítka priamo na mape */
+  html: string;
+  color: string;
+  /** hodnota v detaile stanice, napr. „+1,2 °C“ */
+  value: string;
+  /** doplnkový riadok v detaile (čas, smer…) */
+  sub?: string;
+  /** väčšie číslo = stanica sa zobrazí aj pri oddialenej mape */
+  priority?: number;
+};
+
+export type LegendItem = { color: string; label: string };
+
+function ZoomListener({ onZoom }: { onZoom: (z: number) => void }) {
+  useMapEvent("zoomend", (e) => onZoom(Math.floor(e.target.getZoom())));
+  return null;
+}
+
+/**
+ * Preriedi stanice, aby bolo rovnomerne pokryté celé územie (farthest-point
+ * sampling). Niekoľko staníc s najvyššou prioritou je vždy zobrazených.
+ */
+function thinPoints(list: StationMapPoint[], limit: number): StationMapPoint[] {
+  if (list.length <= limit) return list;
+  const dist2 = (a: StationMapPoint, b: StationMapPoint) => {
+    const dx = (a.lon - b.lon) * 0.67;
+    const dy = a.lat - b.lat;
+    return dx * dx + dy * dy;
+  };
+  const byPriority = [...list].sort((a, b) => (b.priority ?? 0) - (a.priority ?? 0));
+  const mustCount = byPriority[0]?.priority ? 5 : 0;
+  const picked = byPriority.slice(0, mustCount);
+  const rest = byPriority.slice(mustCount).sort((a, b) => a.lon - b.lon);
+  if (!picked.length) picked.push(rest.shift()!);
+  while (picked.length < limit && rest.length) {
+    let bestIdx = 0;
+    let bestDist = -1;
+    rest.forEach((cand, i) => {
+      let nearest = Infinity;
+      for (const p of picked) nearest = Math.min(nearest, dist2(cand, p));
+      if (nearest > bestDist) {
+        bestDist = nearest;
+        bestIdx = i;
+      }
+    });
+    picked.push(rest.splice(bestIdx, 1)[0]!);
+  }
+  return picked;
+}
+
+function Legend({ items, title }: { items: LegendItem[]; title?: string }) {
+  return (
+    <>
+      {title ? <span className="font-semibold">{title}</span> : null}
+      {items.map((it) => (
+        <span key={it.label} className="flex items-center gap-1.5">
+          <span className="h-2.5 w-2.5 rounded-full" style={{ background: it.color }} />
+          {it.label}
+        </span>
+      ))}
+    </>
+  );
+}
+
+/** Mapa Slovenska so štítkami hodnôt pri staniciach SHMÚ (spoločný základ máp staníc). */
+export default function StationValueMap({
+  points,
+  loading = false,
+  empty,
+  legend,
+  legendTitle,
+  iconSize = [56, 24],
+  footer,
+}: {
+  points: StationMapPoint[];
+  loading?: boolean;
+  /** text, keď nie sú žiadne údaje */
+  empty?: string;
+  legend?: LegendItem[];
+  legendTitle?: string;
+  /** veľkosť štítka [šírka, výška] na počítači */
+  iconSize?: [number, number];
+  footer?: ReactNode;
+}) {
+  const [geo, setGeo] = useState<FeatureCollection | null>(null);
+  const [zoom, setZoom] = useState(7);
+  const isMobile = useIsMobile();
+
+  useEffect(() => {
+    let alive = true;
+    fetch("/data/sk-districts.geojson")
+      .then((r) => r.json())
+      .then((d: FeatureCollection) => {
+        if (alive) setGeo(d);
+      })
+      .catch(() => undefined);
+    return () => {
+      alive = false;
+    };
+  }, []);
+
+  const shown = useMemo(() => {
+    const z = Math.floor(zoom);
+    const limit = z <= 7 ? 25 : z === 8 ? 45 : z === 9 ? 80 : z === 10 ? 140 : Infinity;
+    if (!Number.isFinite(limit)) return points;
+    return thinPoints(points, Math.round(limit * (isMobile ? 0.6 : 1)));
+  }, [points, zoom, isMobile]);
+
+  const [w, h] = isMobile
+    ? [Math.round(iconSize[0] * 0.85), Math.round(iconSize[1] * 0.85)]
+    : iconSize;
+
+  return (
+    <div className="space-y-2">
+      <div
+        className={`relative w-full overflow-hidden rounded-xl border border-border bg-map-surface ${mapAspectClass("sk")}`}
+      >
+        {geo ? (
+          <>
+            <MapContainer
+              zoomSnap={0.25}
+              center={[48.7, 19.5]}
+              zoom={7}
+              zoomControl
+              attributionControl={false}
+              dragging
+              scrollWheelZoom
+              doubleClickZoom
+              touchZoom
+              maxZoom={12}
+              style={{ height: "100%", width: "100%", background: "var(--map-surface)" }}
+            >
+              <FitArea geo={geo} area="sk" />
+              <ZoomListener onZoom={setZoom} />
+              <GeoJSON data={geo} style={() => DISTRICT_BASE_STYLE} />
+              {shown.map((p) => (
+                <Marker
+                  key={p.id}
+                  position={[p.lat, p.lon]}
+                  icon={L.divIcon({
+                    className: "sws-temp-label",
+                    html: p.html,
+                    iconSize: [w, h],
+                    iconAnchor: [w / 2, h / 2],
+                  })}
+                >
+                  <MapInfo>
+                    <div className="text-center">
+                      <strong className="block text-sm">{p.name}</strong>
+                      <span className="text-lg font-extrabold" style={{ color: p.color }}>
+                        {p.value}
+                      </span>
+                      {p.sub ? <span className="mt-0.5 block text-xs">{p.sub}</span> : null}
+                    </div>
+                  </MapInfo>
+                </Marker>
+              ))}
+              <MapFullscreen />
+            </MapContainer>
+            {legend?.length ? (
+              <div className="pointer-events-none absolute bottom-3 right-3 z-[500] hidden flex-col gap-1 rounded-lg border border-border/70 bg-background/85 px-2.5 py-1.5 text-[11px] text-foreground shadow-lg backdrop-blur sm:flex">
+                <Legend items={legend} title={legendTitle} />
+              </div>
+            ) : null}
+            {!loading && !points.length && empty ? (
+              <div className="pointer-events-none absolute inset-x-0 top-3 z-[500] flex justify-center">
+                <span className="rounded-lg border border-border/70 bg-background/90 px-3 py-1.5 text-xs text-muted-foreground shadow">
+                  {empty}
+                </span>
+              </div>
+            ) : null}
+          </>
+        ) : null}
+        {!geo || loading ? (
+          <div className="absolute inset-0 z-[600] flex items-center justify-center">
+            <Loader2 className="h-8 w-8 animate-spin text-primary motion-reduce:animate-none" />
+          </div>
+        ) : null}
+      </div>
+      {/* mobil: legenda pod mapou, aby neprekrývala stanice */}
+      {legend?.length ? (
+        <div className="flex flex-wrap items-center gap-x-3 gap-y-1 text-[11px] text-muted-foreground sm:hidden">
+          <Legend items={legend} title={legendTitle} />
+        </div>
+      ) : null}
+      {footer}
+    </div>
+  );
+}

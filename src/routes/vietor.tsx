@@ -1,12 +1,15 @@
 import { useT } from "@/i18n";
 import WindHourImageExport from "@/components/WindHourImageExport";
 import { createFileRoute } from "@tanstack/react-router";
+import { useState } from "react";
 import { lazyRetry } from "@/lib/lazy-retry";
-import { Wind } from "lucide-react";
+import { Compass, Wind } from "lucide-react";
 import { usePageView } from "@/components/ViewCounter";
 import MapPageLayout from "@/components/MapPageLayout";
+import { Button } from "@/components/ui/button";
 
 const WindMap = lazyRetry(() => import("@/components/WindMap"));
+const WindDirectionMap = lazyRetry(() => import("@/components/WindDirectionMap"));
 
 export const Route = createFileRoute("/vietor")({
   ssr: false,
@@ -35,15 +38,39 @@ export const Route = createFileRoute("/vietor")({
 function WindPage() {
   const t = useT();
   usePageView("page", "vietor");
+  const [view, setView] = useState<"gusts" | "direction">("gusts");
+  const views = [
+    ["gusts", Wind, t("map.wind.view.gusts")],
+    ["direction", Compass, t("map.wind.view.direction")],
+  ] as const;
   return (
     <MapPageLayout
       title={t("map.page.wind.title")}
-      description={t("map.page.wind.intro")}
+      description={view === "gusts" ? t("map.page.wind.intro") : t("map.page.wind.introDirection")}
       icon={Wind}
-      exports={<WindHourImageExport />}
-      details={<p>{t("map.page.wind.note")}</p>}
+      controls={
+        <div
+          role="group"
+          aria-label={t("map.page.wind.title")}
+          className="flex max-w-full flex-wrap gap-1 rounded-xl border border-border/70 bg-card/60 p-1"
+        >
+          {views.map(([key, Icon, label]) => (
+            <Button
+              key={key}
+              variant="ghost"
+              aria-pressed={view === key}
+              onClick={() => setView(key)}
+              className={view === key ? "bg-primary/15 text-primary" : "text-muted-foreground"}
+            >
+              <Icon /> {label}
+            </Button>
+          ))}
+        </div>
+      }
+      exports={view === "gusts" ? <WindHourImageExport /> : undefined}
+      details={<p>{view === "gusts" ? t("map.page.wind.note") : t("map.winddir.note")}</p>}
     >
-      <WindMap />
+      {view === "gusts" ? <WindMap /> : <WindDirectionMap />}
     </MapPageLayout>
   );
 }

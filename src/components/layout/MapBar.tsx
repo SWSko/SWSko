@@ -44,7 +44,7 @@ export default function MapBar() {
       <div className="bg-card/40">
         <nav
           aria-label={t("common.maps")}
-          className="mx-auto grid w-full max-w-[1600px] grid-cols-7 items-stretch gap-0.5 px-1 py-1.5 sm:flex sm:items-center sm:justify-center sm:gap-1 sm:px-6 sm:py-1.5"
+          className={`mx-auto grid w-full max-w-[1600px] ${links.length > 7 ? "grid-cols-8" : "grid-cols-7"} items-stretch gap-0.5 px-1 py-1.5 sm:flex sm:items-center sm:justify-center sm:gap-1 sm:px-6 sm:py-1.5`}
         >
           {links.map(({ to, labelKey, icon: Icon }) => (
             <Link

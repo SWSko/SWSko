@@ -12,8 +12,12 @@ import ShareButtons from "@/components/ShareButtons";
 import StaleDataNotice from "@/components/StaleDataNotice";
 import TopStations from "@/components/TopStations";
 import HomeTemperatureMap from "@/components/HomeTemperatureMap";
+import { MapLoadingFallback } from "@/components/MapPageLayout";
 
 const StationDayExtremesMap = lazyRetry(() => import("@/components/StationDayExtremesMap"));
+const TempTrendMap = lazyRetry(() => import("@/components/TempTrendMap"));
+
+type Tab = "now" | "trend" | "history" | "map";
 
 export const Route = createFileRoute("/pocasie")({
   head: () => ({
@@ -42,7 +46,7 @@ function PocasiePage() {
   usePageView("page", "pocasie");
   const location = useLocation();
   const shareUrl = `https://swsko.sk${location.pathname}`;
-  const [tab, setTab] = useState<"now" | "history" | "map">("now");
+  const [tab, setTab] = useState<Tab>("now");
   const [mounted, setMounted] = useState(false);
   useEffect(() => setMounted(true), []);
   const { isAdmin } = useIsStaff();
@@ -78,9 +82,10 @@ function PocasiePage() {
         {(
           [
             ["now", "Teplota vzduchu"],
+            ["trend", "Zmena za hodinu"],
             ["history", "Historické záznamy"],
             ...(isAdmin ? ([["map", "Mapa podľa dní"]] as const) : []),
-          ] as ReadonlyArray<readonly ["now" | "history" | "map", string]>
+          ] as ReadonlyArray<readonly [Tab, string]>
         ).map(([key, label]) => (
           <button
             key={key}
@@ -103,6 +108,19 @@ function PocasiePage() {
           <StationTable />
         </>
       )}
+      {tab === "trend" &&
+        (mounted ? (
+          <>
+            <h2 className="mb-1 text-lg font-semibold">Teplotná bilancia za poslednú hodinu</h2>
+            <p className="mb-3 max-w-3xl text-sm text-muted-foreground">
+              O koľko °C sa na staniciach SHMÚ oteplilo (červená) alebo ochladilo (modrá) oproti
+              meraniu spred hodiny. Porovnávajú sa 10-minútové záznamy staníc.
+            </p>
+            <Suspense fallback={<MapLoadingFallback />}>
+              <TempTrendMap />
+            </Suspense>
+          </>
+        ) : null)}
       {tab === "history" && <TempHistoryTable />}
       {tab === "map" &&
         isAdmin &&

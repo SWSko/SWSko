@@ -44,6 +44,7 @@ import { Route as ResetPasswordRouteImport } from './routes/reset-password'
 import { Route as RobotsDottxtRouteImport } from './routes/robots[.]txt'
 import { Route as SitemapDotxmlRouteImport } from './routes/sitemap[.]xml'
 import { Route as SnehovaPokryvkaRouteImport } from './routes/snehova-pokryvka'
+import { Route as TlakRouteImport } from './routes/tlak'
 import { Route as TuATerazRouteImport } from './routes/tu-a-teraz'
 import { Route as VietorRouteImport } from './routes/vietor'
 import { Route as VyskoveMapyRouteImport } from './routes/vyskove-mapy'
@@ -350,6 +351,11 @@ const SitemapDotxmlRoute = SitemapDotxmlRouteImport.update({
 const SnehovaPokryvkaRoute = SnehovaPokryvkaRouteImport.update({
   id: '/snehova-pokryvka',
   path: '/snehova-pokryvka',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const TlakRoute = TlakRouteImport.update({
+  id: '/tlak',
+  path: '/tlak',
   getParentRoute: () => rootRouteImport,
 } as any)
 const TuATerazRoute = TuATerazRouteImport.update({
@@ -1107,6 +1113,7 @@ export interface FileRoutesByFullPath {
   '/robots.txt': typeof RobotsDottxtRoute
   '/sitemap.xml': typeof SitemapDotxmlRoute
   '/snehova-pokryvka': typeof SnehovaPokryvkaRoute
+  '/tlak': typeof TlakRoute
   '/tu-a-teraz': typeof TuATerazRoute
   '/vietor': typeof VietorRoute
   '/vyskove-mapy': typeof VyskoveMapyRoute
@@ -1271,6 +1278,7 @@ export interface FileRoutesByTo {
   '/robots.txt': typeof RobotsDottxtRoute
   '/sitemap.xml': typeof SitemapDotxmlRoute
   '/snehova-pokryvka': typeof SnehovaPokryvkaRoute
+  '/tlak': typeof TlakRoute
   '/tu-a-teraz': typeof TuATerazRoute
   '/vietor': typeof VietorRoute
   '/vyskove-mapy': typeof VyskoveMapyRoute
@@ -1441,6 +1449,7 @@ export interface FileRoutesById {
   '/robots.txt': typeof RobotsDottxtRoute
   '/sitemap.xml': typeof SitemapDotxmlRoute
   '/snehova-pokryvka': typeof SnehovaPokryvkaRoute
+  '/tlak': typeof TlakRoute
   '/tu-a-teraz': typeof TuATerazRoute
   '/vietor': typeof VietorRoute
   '/vyskove-mapy': typeof VyskoveMapyRoute
@@ -1612,6 +1621,7 @@ export interface FileRouteTypes {
     | '/robots.txt'
     | '/sitemap.xml'
     | '/snehova-pokryvka'
+    | '/tlak'
     | '/tu-a-teraz'
     | '/vietor'
     | '/vyskove-mapy'
@@ -1776,6 +1786,7 @@ export interface FileRouteTypes {
     | '/robots.txt'
     | '/sitemap.xml'
     | '/snehova-pokryvka'
+    | '/tlak'
     | '/tu-a-teraz'
     | '/vietor'
     | '/vyskove-mapy'
@@ -1945,6 +1956,7 @@ export interface FileRouteTypes {
     | '/robots.txt'
     | '/sitemap.xml'
     | '/snehova-pokryvka'
+    | '/tlak'
     | '/tu-a-teraz'
     | '/vietor'
     | '/vyskove-mapy'
@@ -2116,6 +2128,7 @@ export interface RootRouteChildren {
   RobotsDottxtRoute: typeof RobotsDottxtRoute
   SitemapDotxmlRoute: typeof SitemapDotxmlRoute
   SnehovaPokryvkaRoute: typeof SnehovaPokryvkaRoute
+  TlakRoute: typeof TlakRoute
   TuATerazRoute: typeof TuATerazRoute
   VietorRoute: typeof VietorRoute
   VyskoveMapyRoute: typeof VyskoveMapyRoute
@@ -2450,6 +2463,13 @@ declare module '@tanstack/react-router' {
       path: '/snehova-pokryvka'
       fullPath: '/snehova-pokryvka'
       preLoaderRoute: typeof SnehovaPokryvkaRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/tlak': {
+      id: '/tlak'
+      path: '/tlak'
+      fullPath: '/tlak'
+      preLoaderRoute: typeof TlakRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/tu-a-teraz': {
@@ -3587,6 +3607,7 @@ const rootRouteChildren: RootRouteChildren = {
   RobotsDottxtRoute: RobotsDottxtRoute,
   SitemapDotxmlRoute: SitemapDotxmlRoute,
   SnehovaPokryvkaRoute: SnehovaPokryvkaRoute,
+  TlakRoute: TlakRoute,
   TuATerazRoute: TuATerazRoute,
   VietorRoute: VietorRoute,
   VyskoveMapyRoute: VyskoveMapyRoute,

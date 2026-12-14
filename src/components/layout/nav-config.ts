@@ -1,5 +1,6 @@
 import {
   CloudRain,
+  Gauge,
   MapPin,
   Radar,
   Satellite,
@@ -37,6 +38,7 @@ export const MAP_LINKS: MapLink[] = [
   { to: "/pocasie", labelKey: "map.temp", icon: Thermometer },
   { to: "/zrazky", labelKey: "map.precip", icon: CloudRain },
   { to: "/vietor", labelKey: "map.wind", icon: Wind },
+  { to: "/tlak", labelKey: "map.pressure", icon: Gauge },
   { to: "/blesky", labelKey: "map.lightning", icon: Zap },
   { to: "/hlasenia", labelKey: "map.reports", icon: MapPin },
 ];

@@ -361,6 +361,28 @@ const THEMES = {
     borderGlow(ctx, "rgba(255,255,255,0.75)"); ctx.restore();
     ctx.font = "800 28px Inter"; ctx.fillStyle = "#fff"; ctx.textBaseline = "middle"; ctx.fillText("850 hPa", 1010, 90);
   },
+  pressure(ctx) {
+    drawMap(ctx, { glow: "rgba(167,139,250,0.3)" });
+    borderGlow(ctx, "rgba(255,255,255,0.4)");
+    // izobary okolo tlakovej níže
+    ctx.save(); roundRect(ctx, 560, 40, 610, 550, 28); ctx.clip();
+    for (let k = 0; k < 7; k++) {
+      ctx.beginPath();
+      for (let a = 0; a <= 72; a++) { const t = (a / 72) * Math.PI * 2; const r = 50 + k * 58 + Math.sin(t * 2 + k * 0.7) * 12; const x = 760 + Math.cos(t) * r * 1.45, y = 250 + Math.sin(t) * r * 0.8; a ? ctx.lineTo(x, y) : ctx.moveTo(x, y); }
+      ctx.closePath(); ctx.strokeStyle = `rgba(196,181,253,${0.85 - k * 0.09})`; ctx.lineWidth = 2; ctx.stroke();
+    }
+    ctx.restore();
+    ctx.font = "900 64px Inter"; ctx.textAlign = "center"; ctx.textBaseline = "middle";
+    ctx.fillStyle = "#ef4444"; ctx.fillText("N", 760, 250);
+    ctx.fillStyle = "#3b82f6"; ctx.fillText("V", 1110, 520);
+    // tlaková bilancia na staniciach
+    ctx.font = "800 26px Inter";
+    for (const [lon, lat, txt, col] of [[17.6, 48.3, "−2,1", "#ef4444"], [19.2, 48.75, "−1,4", "#f97316"], [21.2, 48.75, "−0,6", "#fbbf24"], [20.3, 49.2, "−1,8", "#f97316"]]) {
+      const [x, y] = PS(lon, lat); roundRect(ctx, x - 44, y - 21, 88, 42, 12); ctx.fillStyle = "rgba(5,10,20,0.85)"; ctx.fill();
+      ctx.fillStyle = col; ctx.fillText(txt, x, y + 1);
+    }
+    ctx.textAlign = "left";
+  },
   euroRadar(ctx) {
     ctx.save(); roundRect(ctx, 560, 40, 610, 550, 28); ctx.clip();
     ctx.fillStyle = "#0e1a2f"; ctx.fillRect(560, 40, 620, 560);
@@ -565,6 +587,7 @@ const CONFIGS = [
   T("teplota", "/pocasie", "Teplota vzduchu", "Merania zo všetkých meteostaníc SHMÚ, rekordy a extrémy dňa.", "temp", "#fb923c", "Merania"),
   T("zrazky", "/zrazky", "Zrážky", "Koľko napršalo za hodinu, deň aj týždeň – radar aj stanice.", "precip", "#60a5fa", "Úhrny"),
   T("vietor", "/vietor", "Vietor a nárazy", "Rýchlosť a smer vetra zo staníc, najsilnejšie nárazy.", "wind", "#2dd4bf", "Naživo"),
+  T("tlak", "/tlak", "Tlak vzduchu", "Tlak na staniciach SHMÚ a tlaková bilancia – o koľko hPa klesol za hodinu.", "pressure", "#a78bfa", "Naživo"),
   T("blesky", "/blesky", "Mapa bleskov", "Údery bleskov nad Slovenskom v reálnom čase.", "lightning", "#fde047", "Naživo"),
   T("bleskova-bilancia", "/bleskova-bilancia", "Blesková bilancia", "Koľko bleskov udrelo dnes, za týždeň aj za celý rok – po okresoch.", "lightning", "#facc15", "Štatistika"),
   T("odchylky", "/odchylky", "Teplota a zrážky oproti normálu", "Je teplejšie či sušie ako zvyčajne? Porovnanie s normálom 1991–2020.", "temp", "#f87171", "Štatistika"),

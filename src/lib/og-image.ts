@@ -15,6 +15,7 @@ const SECTIONS: Array<[prefix: string, image: string]> = [
   ["/pocasie", "teplota"],
   ["/zrazky", "zrazky"],
   ["/vietor", "vietor"],
+  ["/tlak", "tlak"],
   ["/blesky", "blesky"],
   ["/bleskova-bilancia", "bleskova-bilancia"],
   ["/odchylky", "odchylky"],

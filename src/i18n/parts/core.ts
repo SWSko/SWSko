@@ -22,6 +22,7 @@ export const sk = {
   "map.precip": "Zrážky",
   "map.lightning": "Blesky",
   "map.wind": "Vietor",
+  "map.pressure": "Tlak",
   "map.reports": "Hlásenia",
   "map.temp": "Teplota",
   "map.satellite": "Družica",
