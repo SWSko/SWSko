@@ -13,7 +13,8 @@ export type HeatKind =
   | "lightning"
   | "snow"
   | "pressure"
-  | "pressureTrend";
+  | "pressureTrend"
+  | "tempTrend";
 
 export const HEAT_SCALES: Record<HeatKind, HeatStops> = {
   temp: [[-15, "#2B4CC9"], [-6, "#4FA3FF"], [0, "#7DE0C3"], [5, "#F5E35A"], [15, "#F7811E"], [30, "#E8141B"], [38, "#7A0A0A"]],
@@ -26,6 +27,8 @@ export const HEAT_SCALES: Record<HeatKind, HeatStops> = {
   pressure: [[990, "#6D28D9"], [1000, "#2563EB"], [1008, "#22D3EE"], [1015, "#A3E635"], [1022, "#FACC15"], [1030, "#F97316"], [1040, "#B91C1C"]],
   /** zmena tlaku za hodinu (hPa): pokles teplé farby, rast studené */
   pressureTrend: [[-3, "#B91C1C"], [-1.5, "#F97316"], [-0.5, "#FDE68A"], [0, "#E2E8F0"], [0.5, "#BAE6FD"], [1.5, "#3B82F6"], [3, "#4338CA"]],
+  /** zmena teploty za hodinu (°C): ochladenie modré, oteplenie červené */
+  tempTrend: [[-3, "#6366F1"], [-1, "#3B82F6"], [-0.3, "#7DD3FC"], [0, "#94A3B8"], [0.3, "#FDBA74"], [1, "#F97316"], [3, "#EF4444"]],
 };
 
 const PRESSURE_COLORS = ["#6D28D9", "#2563EB", "#22D3EE", "#A3E635", "#FACC15", "#F97316"];
@@ -76,6 +79,7 @@ const DEFAULT: Record<HeatKind, boolean> = {
   snow: true,
   pressure: true,
   pressureTrend: true,
+  tempTrend: true,
 };
 const state: Record<HeatKind, boolean> = { ...DEFAULT };
 const listeners = new Set<() => void>();
@@ -238,8 +242,10 @@ export function drawHeatOverlay(
   mode: "field" | "density" = "field",
   stopsOverride?: HeatStops,
   options: {
-    /** ďalej od najbližšej stanice (km) farba postupne mizne – výrez okolia */
+    /** ďalej od najbližšej stanice (km) farba postupne mizne */
     fadeKm?: number;
+    /** obmedzenie výpočtu na výrez, keď `geo` siaha ďaleko za mapu */
+    frame?: { south: number; west: number; north: number; east: number };
     /** obrys kreslený po ploche (predvolene `geo`, null = žiadny) */
     outline?: FeatureCollection | null;
   } = {},
@@ -258,6 +264,13 @@ export function drawHeatOverlay(
       }
       rings.push(r);
     }
+  }
+  if (options.frame) {
+    const f = options.frame;
+    const [fx0, fy0] = project(f.west, f.north);
+    const [fx1, fy1] = project(f.east, f.south);
+    minX = Math.max(minX, fx0); maxX = Math.min(maxX, fx1);
+    minY = Math.max(minY, fy0); maxY = Math.min(maxY, fy1);
   }
   const W = Math.ceil(maxX - minX), H = Math.ceil(maxY - minY);
   if (W <= 0 || H <= 0) return;

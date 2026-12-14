@@ -19,7 +19,7 @@ import { useIsMobile } from "@/hooks/use-mobile";
 import { useT } from "@/i18n";
 import { dirArrowHtml, dirLabel } from "@/lib/wind-dir";
 import { FitArea, MapAreaToggle, RegionBackdrop } from "@/components/MapArea";
-import { mapAspectClass, REGION_HEAT_FADE_KM, regionClip, useMapArea } from "@/lib/map-area";
+import { mapAspectClass, REGION_HEAT_FRAME, useMapArea, useRegionHeatClip } from "@/lib/map-area";
 import { useNeighborStations } from "@/hooks/useNeighborStations";
 
 function ZoomListener({ onZoom }: { onZoom: (z: number) => void }) {
@@ -83,6 +83,7 @@ export default function WindMap() {
   const fetchLive = useServerFn(listLiveGusts);
   const [area, setArea] = useMapArea();
   const neighbors = useNeighborStations(area === "region");
+  const regionClip = useRegionHeatClip(area === "region");
 
   useEffect(() => {
     let alive = true;
@@ -191,8 +192,8 @@ export default function WindMap() {
                 {heat && geo ? (
                   <HeatLayer
                     points={heatPoints}
-                    clip={area === "region" ? regionClip() : geo}
-                    maxKm={area === "region" ? REGION_HEAT_FADE_KM : undefined}
+                    clip={area === "region" && regionClip ? regionClip : geo}
+                    frame={area === "region" ? REGION_HEAT_FRAME : undefined}
                     stops={HEAT_SCALES.wind}
                   />
                 ) : null}

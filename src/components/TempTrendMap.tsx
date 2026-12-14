@@ -1,10 +1,14 @@
 import { useCallback, useMemo } from "react";
 import { useServerFn } from "@tanstack/react-start";
 import { useQuery } from "@tanstack/react-query";
-import StationTrendMap, { type TrendScale } from "@/components/StationTrendMap";
+import StationTrendMap, { type ExtraStation, type TrendScale } from "@/components/StationTrendMap";
 import type { LegendItem } from "@/components/StationValueMap";
 import { getStationTrends } from "@/lib/station-trends.functions";
 import { useSkObservations } from "@/hooks/useSkObservations";
+import { useNeighborTempTrends } from "@/hooks/useStationTrends";
+import { useNeighborStations } from "@/hooks/useNeighborStations";
+import { useMapArea } from "@/lib/map-area";
+import { neighborKey } from "@/lib/pressure-msl";
 import { fmtC } from "@/lib/format-num";
 import { useT } from "@/i18n";
 
@@ -50,7 +54,33 @@ export default function TempTrendMap() {
     refetchOnWindowFocus: false,
   });
   const { data: obs } = useSkObservations();
-  const temps = useMemo(() => new Map((obs ?? []).map((r) => [r.id, r.temp])), [obs]);
+  const [area, setArea] = useMapArea();
+  const region = area === "region";
+  const neighbors = useNeighborStations(region);
+  const neighborTrends = useNeighborTempTrends(region);
+
+  /** susedné stanice vo výreze okolia – kľúč „CZ:<id>“ */
+  const extraStations = useMemo(() => {
+    const m = new Map<string, ExtraStation & { temp?: number | null }>();
+    for (const r of region ? neighbors : []) {
+      const key = neighborKey(r);
+      if (key && typeof r.lat === "number" && typeof r.lon === "number") {
+        m.set(key, { name: r.name, lat: r.lat, lon: r.lon, temp: r.temp });
+      }
+    }
+    return m;
+  }, [neighbors, region]);
+
+  const trends = useMemo(
+    () => (region ? { ...(data ?? {}), ...neighborTrends } : (data ?? {})),
+    [region, data, neighborTrends],
+  );
+
+  const temps = useMemo(() => {
+    const m = new Map<string, number | null | undefined>((obs ?? []).map((r) => [r.id, r.temp]));
+    for (const [key, s] of extraStations) m.set(key, s.temp);
+    return m;
+  }, [obs, extraStations]);
   const current = useCallback(
     (id: string) => {
       const v = temps.get(id);
@@ -61,7 +91,7 @@ export default function TempTrendMap() {
 
   return (
     <StationTrendMap
-      trends={data ?? {}}
+      trends={trends}
       loading={isPending}
       scale={SCALE}
       legend={LEGEND}
@@ -72,6 +102,10 @@ export default function TempTrendMap() {
       riseLabel={t("map.temptrend.rise")}
       current={current}
       image={IMAGE}
+      heatKind="tempTrend"
+      area={area}
+      onAreaChange={setArea}
+      extraStations={extraStations}
     />
   );
 }

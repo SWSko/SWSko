@@ -91,7 +91,7 @@ async function drawMapLayer(
   const area = spec.area ?? "sk";
   const heatDraw =
     hs.on && spec.heat
-      ? heatForArea(ctx, area, geo, spec.heat.points, spec.heat.kind, spec.heat.stops)
+      ? await heatForArea(ctx, area, geo, spec.heat.points, spec.heat.kind, spec.heat.stops)
       : null;
   const project = await drawAreaBaseMap(ctx, geo, box, area, undefined, heatDraw?.under);
   heatDraw?.after(project);

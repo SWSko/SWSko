@@ -55,7 +55,7 @@ export async function renderWindImage(
 
   const mapBox = { x: 48, y: 196, w: W - 96, h: 620 };
   const heatDraw = heatOn
-    ? heatForArea(ctx, area, geo, (all ?? gusts).map((g) => ({ lat: g.lat, lon: g.lon, v: toKmh(g.gust) })), "wind")
+    ? await heatForArea(ctx, area, geo, (all ?? gusts).map((g) => ({ lat: g.lat, lon: g.lon, v: toKmh(g.gust) })), "wind")
     : null;
   const project = await drawAreaBaseMap(ctx, geo, mapBox, area, undefined, heatDraw?.under);
   heatDraw?.after(project);

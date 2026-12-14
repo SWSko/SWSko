@@ -56,41 +56,49 @@ export function mapAspectClass(area: MapArea): string {
 }
 
 
-/** Plocha (heat mapa) vo výreze okolia: obdĺžnik výrezu, ďalej od staníc farba mizne. */
-export const REGION_HEAT_FADE_KM = 80;
+/** Výrez okolia s rezervou – mapa ukazuje aj kúsok za ním; plátno plochy sa naň obmedzí. */
+export const REGION_HEAT_FRAME = {
+  south: REGION_BOUNDS.south - 0.75,
+  north: REGION_BOUNDS.north + 0.75,
+  west: REGION_BOUNDS.west - 1.5,
+  east: REGION_BOUNDS.east + 1.5,
+};
+
+const HEAT_COUNTRIES = ["sk", "cz", "at", "pl", "hu"] as const;
+let regionClipPromise: Promise<FeatureCollection> | null = null;
 
 /**
- * Obdĺžnik výrezu „Slovensko a okolie“ s rezervou ako GeoJSON – orezanie plochy.
- * Mapa ukazuje aj kúsok za výrezom; okraj plochy potom tvorí postupné
- * vyblednutie ďalej od staníc, nie ostrá hrana.
+ * Územie, cez ktoré sa vo výreze okolia kreslí plocha: celé Slovensko, Česko,
+ * Rakúsko, Poľsko a Maďarsko (krajiny, odkiaľ máme merania staníc).
  */
-export function regionClip(): FeatureCollection {
-  const m = 1.5;
-  const r = {
-    south: REGION_BOUNDS.south - m / 2,
-    north: REGION_BOUNDS.north + m / 2,
-    west: REGION_BOUNDS.west - m,
-    east: REGION_BOUNDS.east + m,
-  };
-  return {
-    type: "FeatureCollection",
-    features: [
-      {
-        type: "Feature",
-        properties: {},
-        geometry: {
-          type: "Polygon",
-          coordinates: [
-            [
-              [r.west, r.south],
-              [r.east, r.south],
-              [r.east, r.north],
-              [r.west, r.north],
-              [r.west, r.south],
-            ],
-          ],
-        },
-      },
-    ],
-  };
+export function loadRegionHeatClip(): Promise<FeatureCollection> {
+  regionClipPromise ??= Promise.all(
+    HEAT_COUNTRIES.map((c) =>
+      fetch(`/data/${c}-outline.geojson`).then((r) => r.json() as Promise<FeatureCollection>),
+    ),
+  )
+    .then((list) => ({ type: "FeatureCollection" as const, features: list.flatMap((g) => g.features) }))
+    .catch((e) => {
+      regionClipPromise = null;
+      throw e;
+    });
+  return regionClipPromise;
+}
+
+/** Územie plochy pre výrez okolia (načíta sa len keď treba). */
+export function useRegionHeatClip(enabled: boolean): FeatureCollection | null {
+  const [clip, setClip] = useState<FeatureCollection | null>(null);
+  useEffect(() => {
+    if (!enabled || clip) return;
+    let alive = true;
+    loadRegionHeatClip()
+      .then((c) => {
+        if (alive) setClip(c);
+      })
+      .catch(() => undefined);
+    return () => {
+      alive = false;
+    };
+  }, [enabled, clip]);
+  return enabled ? clip : null;
 }

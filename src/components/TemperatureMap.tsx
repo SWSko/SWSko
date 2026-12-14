@@ -20,7 +20,7 @@ import type { StationReading } from "@/lib/station-types";
 import { Loader2 } from "lucide-react";
 import { fmt1, fmtC } from "@/lib/format-num";
 import { FitArea, RegionBackdrop } from "@/components/MapArea";
-import { REGION_HEAT_FADE_KM, regionClip, type MapArea } from "@/lib/map-area";
+import { REGION_HEAT_FRAME, useRegionHeatClip, type MapArea } from "@/lib/map-area";
 import { useNeighborStations } from "@/hooks/useNeighborStations";
 
 /** Farba podľa teploty — zhodná so škálou v denných extrémoch a exportoch. */
@@ -99,6 +99,7 @@ export default function TemperatureMap({ readings, className, area = "sk" }: Tem
   }, []);
 
   const neighbors = useNeighborStations(area === "region");
+  const regionClip = useRegionHeatClip(area === "region");
   const withCoords = useMemo(() => {
     const coords = [...readings, ...neighbors].filter(
       (r) => typeof r.lat === "number" && typeof r.lon === "number",
@@ -150,8 +151,8 @@ export default function TemperatureMap({ readings, className, area = "sk" }: Tem
           {heat ? (
             <HeatLayer
               points={heatPoints}
-              clip={area === "region" ? regionClip() : geo}
-              maxKm={area === "region" ? REGION_HEAT_FADE_KM : undefined}
+              clip={area === "region" && regionClip ? regionClip : geo}
+              frame={area === "region" ? REGION_HEAT_FRAME : undefined}
               stops={HEAT_SCALES.temp}
             />
           ) : null}

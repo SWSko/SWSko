@@ -104,6 +104,17 @@ const NEIGHBOR_TABLES = [
   ["HU", "hu_station_history"],
 ] as const;
 
+/** Hodinová zmena na staniciach susedov, kľúč „<krajina>:<id stanice>“. */
+async function loadNeighborTrends(column: "temp" | "pressure"): Promise<StationTrends> {
+  const parts = await Promise.all(
+    NEIGHBOR_TABLES.map(async ([cc, table]) => {
+      const trends = await loadTrends(column, table).catch(() => ({}));
+      return Object.entries(trends).map(([id, v]) => [`${cc}:${id}`, v] as const);
+    }),
+  );
+  return Object.fromEntries(parts.flat());
+}
+
 /**
  * Tlaková bilancia staníc susedných krajín (CZ, AT, PL, HU) pre výrez
  * „Slovensko a okolie“. Kľúč je „<krajina>:<id stanice>“, lebo id sa
@@ -112,14 +123,14 @@ const NEIGHBOR_TABLES = [
 export const getNeighborPressureTrends = createServerFn({ method: "GET" }).handler(
   async (): Promise<StationTrends> => {
     setResponseHeader("Cache-Control", "public, max-age=300, s-maxage=600");
-    return cached("neighbor-pressure-trends", 10 * 60_000, async () => {
-      const parts = await Promise.all(
-        NEIGHBOR_TABLES.map(async ([cc, table]) => {
-          const trends = await loadTrends("pressure", table).catch(() => ({}));
-          return Object.entries(trends).map(([id, v]) => [`${cc}:${id}`, v] as const);
-        }),
-      );
-      return Object.fromEntries(parts.flat());
-    });
+    return cached("neighbor-pressure-trends", 10 * 60_000, () => loadNeighborTrends("pressure"));
+  },
+);
+
+/** Teplotná bilancia staníc susedných krajín pre výrez „Slovensko a okolie“. */
+export const getNeighborTempTrends = createServerFn({ method: "GET" }).handler(
+  async (): Promise<StationTrends> => {
+    setResponseHeader("Cache-Control", "public, max-age=300, s-maxage=600");
+    return cached("neighbor-temp-trends", 10 * 60_000, () => loadNeighborTrends("temp"));
   },
 );

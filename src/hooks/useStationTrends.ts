@@ -2,6 +2,7 @@ import { useServerFn } from "@tanstack/react-start";
 import { useQuery } from "@tanstack/react-query";
 import {
   getNeighborPressureTrends,
+  getNeighborTempTrends,
   getStationPressureTrends,
   getStationTrends,
   type StationTrends,
@@ -40,6 +41,21 @@ export function useNeighborPressureTrends(enabled: boolean): StationTrends {
   const fetchTrends = useServerFn(getNeighborPressureTrends);
   const { data } = useQuery({
     queryKey: ["neighbor-pressure-trends"],
+    queryFn: () => fetchTrends(),
+    enabled,
+    staleTime: 10 * 60_000,
+    refetchInterval: enabled ? 15 * 60_000 : false,
+    refetchIntervalInBackground: false,
+    refetchOnWindowFocus: false,
+  });
+  return enabled ? (data ?? EMPTY) : EMPTY;
+}
+
+/** Teplotná bilancia staníc susedných krajín (kľúč „CZ:<id>“); len vo výreze okolia. */
+export function useNeighborTempTrends(enabled: boolean): StationTrends {
+  const fetchTrends = useServerFn(getNeighborTempTrends);
+  const { data } = useQuery({
+    queryKey: ["neighbor-temp-trends"],
     queryFn: () => fetchTrends(),
     enabled,
     staleTime: 10 * 60_000,

@@ -76,7 +76,7 @@ export async function renderTemperatureStoryImage(
   const heatPoints = [...withCoords, ...(area === "region" ? neighbors : [])]
     .filter((s) => typeof s.lat === "number" && typeof s.lon === "number")
     .map((s) => ({ lat: s.lat as number, lon: s.lon as number, v: s.temp }));
-  const heatDraw = heatOn ? heatForArea(ctx, area, geo, heatPoints, "temp") : null;
+  const heatDraw = heatOn ? await heatForArea(ctx, area, geo, heatPoints, "temp") : null;
   const project = await drawAreaBaseMap(ctx, geo, mapBox, area, undefined, heatDraw?.under);
   heatDraw?.after(project);
 

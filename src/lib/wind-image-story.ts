@@ -68,7 +68,7 @@ export async function renderWindStoryImage(
   const mapY = topY + Math.max(0, Math.round((cardsY - 24 - topY - mapH) / 2));
   const mapBox = { x: M, y: mapY, w: W - M * 2, h: mapH };
   const heatDraw = heatOn
-    ? heatForArea(ctx, area, geo, (all ?? gusts).map((g) => ({ lat: g.lat, lon: g.lon, v: toKmh(g.gust) })), "wind")
+    ? await heatForArea(ctx, area, geo, (all ?? gusts).map((g) => ({ lat: g.lat, lon: g.lon, v: toKmh(g.gust) })), "wind")
     : null;
   const project = await drawAreaBaseMap(ctx, geo, mapBox, area, undefined, heatDraw?.under);
   heatDraw?.after(project);
