@@ -49,13 +49,13 @@
 - Use the shared public SEO origin for robots and sitemap URLs, never the request host, so preview requests cannot produce preview-domain crawler references.
 - Read SHMU minute observations through shmu-files.server and merge several newest files per station, anchoring "current" windows on the newest measurement; single files are irregular and may hold only a few stations, and publication lags real time. Daily extremes read every file of the day for the same reason; days closed before the change keep their stored values.
 - Share rain-alert availability between its server entry point and profile controls; suspend before source reads or push enqueueing and preserve saved preferences so temporary unavailability does not alter accounts.
-- Keep district text forecasts rule-based in the browser and time precipitation and wind by day phases via phaseSpan, never exact hours; models cannot time events to the hour and per-district AI text would cost credits on every model run.
+- Keep district text forecasts rule-based in the browser, timed by day phases via phaseSpan, never exact hours; per-district AI text would cost credits on every model run.
 - Derive day-card risk badges from the model median via dayRisks in forecast-risks, so one outlier model cannot raise a warning.
 - Choose forecast districts through DistrictPicker and district-search; geolocation stays in the browser, never sent to the server.
 - Forecast verification keeps model forecasts and station observations in separate service-role-only tables, scored by browser-safe forecast-eval behind a role-checked server function; one station JSON is shared with the ALADIN script so models are read at station points.
-- Jobs tied to a Bratislava civil hour are scheduled at both UTC candidates and gate on the local hour inside the job, because pg_cron runs in UTC and would drift by an hour with daylight saving.
-- Model PNG exports receive selected view bounds separately from model image bounds; project and clip the original image into that view so Slovakia and regional downloads never stretch a full-Europe field.
+- Jobs tied to a Bratislava civil hour run at both UTC candidates and gate on the local hour in the job, because pg_cron is UTC.
+- Model PNG exports take view bounds separately from image bounds and clip the image into that view, so regional downloads never stretch a full-Europe field.
 - Admin model exports render a frozen preview before downloading; format changes reuse that snapshot, so selection and valid time cannot drift.
-- Compose model export formats with shared report-image background, header and footer, passing frozen validity metadata to the header so forecast time never becomes the current clock time.
+- Model export formats reuse report-image background, header and footer with frozen validity metadata, so forecast time never becomes clock time.
 - Classify precipitation as rain, mixed or snow only through the browser-safe precip-type module from fresh station air temperatures per district, for both the precipitation page and alert texts; radar reflectivity cannot tell phase, and a district without a nearby fresh reading keeps the generic wording.
 - Forecast rankings count only days from commonStart (first day all models have a forecast); a day's per-element winner needs the maximum station count, so every model is scored on the same sample.
