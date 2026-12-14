@@ -58,4 +58,4 @@
 - Admin model exports render a frozen preview before downloading; format changes reuse that snapshot, so selection and valid time cannot drift.
 - Model export formats reuse report-image background, header and footer with frozen validity metadata, so forecast time never becomes clock time.
 - Classify rain, mixed or snow only through precip-type from fresh station temperatures per district, for the page and alert texts; a district without a fresh reading keeps generic wording.
-- Forecast rankings count only days from commonStart (first day all models have a forecast); a day's element winner needs the maximum station count.
+- Forecast rankings count only days from commonStart (first day all models have a forecast); a day's element winner needs the top station count.
