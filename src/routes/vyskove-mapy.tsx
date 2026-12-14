@@ -50,7 +50,7 @@ function UpperMapsPage() {
         </Suspense>
       </ClientOnly>
       <p className="mt-4 text-xs text-muted-foreground">
-        Dáta: NOAA GFS (NOMADS), ECMWF IFS open data (CC BY 4.0) a DWD ICON (geoserver DWD). Mapy sa obnovujú po každom behu modelu. Mriežka 1° je prehľadová, nejde o natívne rozlíšenie modelov. Geopotenciál hladiny je v dekametroch (dam), tlak pri zemi je prepočítaný na hladinu mora. Časová os siaha do +84 h od behu modelu.
+        Dáta: NOAA GFS (NOMADS), ECMWF IFS open data (CC BY 4.0) a DWD ICON (open data DWD). Mapy sa obnovujú po každom behu modelu. Polia sú na mriežke 0,5° (GFS a ECMWF priamo body modelu, ICON interpolovaný z natívnej siete); plochy aj izolínie sa počítajú zo spojitých hodnôt. Geopotenciál hladiny je v dekametroch (dam), tlak pri zemi je prepočítaný na hladinu mora. Časová os siaha do +84 h od behu modelu.
       </p>
     </div>
   );

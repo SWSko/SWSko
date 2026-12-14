@@ -1,6 +1,6 @@
 name: Výškové mapy
 
-# GFS, ECMWF a ICON → mriežky pre /vyskove-mapy. Ak je beh modelu už nahratý, preskočí sa.
+# GFS, ECMWF a ICON (DWD open data) → mriežky 0,5° pre /vyskove-mapy. Ak je beh modelu už nahratý, preskočí sa.
 on:
   schedule:
     - cron: "20 */3 * * *"
@@ -18,7 +18,7 @@ concurrency:
 jobs:
   process:
     runs-on: ubuntu-latest
-    timeout-minutes: 30
+    timeout-minutes: 50
     steps:
       - uses: actions/checkout@v4
         with:

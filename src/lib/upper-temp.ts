@@ -82,27 +82,85 @@ export function gphColor(level: UpperLevel, v: number): [number, number, number]
   return paletteAt(Math.min(1, Math.max(0, (tempBand(v, GPH_STEP) - lo) / (hi - lo))));
 }
 
-/** Bilinear interpolation of the grid at a lat/lon, null outside. */
-export function sampleGrid(
-  d: UpperTempData,
-  frame: number,
-  lat: number,
-  lon: number,
-  grids: (number | null)[][] | undefined = d.values,
-): number | null {
-  const v = grids?.[frame];
-  if (!v) return null;
-  const dy = d.lats[1] - d.lats[0];
-  const dx = d.lons[1] - d.lons[0];
-  const y = (lat - d.lats[0]) / dy;
-  const x = (lon - d.lons[0]) / dx;
-  if (x < 0 || y < 0 || x > d.lons.length - 1 || y > d.lats.length - 1) return null;
-  const x0 = Math.min(Math.floor(x), d.lons.length - 2);
-  const y0 = Math.min(Math.floor(y), d.lats.length - 2);
+/** Pravidelná mriežka výškových máp (riadky od juhu, stĺpce od západu). */
+export type UpperGrid = { lat0: number; lon0: number; d: number; nx: number; ny: number };
+
+/** Meta modelu (upper/{model}.json): beh, kroky a časy platnosti. */
+export type UpperMeta = {
+  model: UpperModel;
+  /** YYYYMMDDHH */
+  run: string;
+  /** čas inicializácie behu (ISO UTC); null pri starých súboroch bez behu */
+  init: string | null;
+  /** predpovedný krok v hodinách od behu */
+  steps: number[];
+  /** čas platnosti (ISO UTC) */
+  times: string[];
+  levels: number[];
+  grid: UpperGrid;
+  scale: number;
+  /** priečinok snímok behu v úložisku; null = starý 1° JSON */
+  base: string | null;
+  generatedAt: string;
+};
+
+/** Jeden čas jednej hladiny: teplota (°C), geopotenciál (dam), tlak na hladine mora (hPa); NaN = chýba. */
+export type UpperFrame = { t: Float32Array; gh: Float32Array; msl: Float32Array };
+
+/** Int16 LE (× scale, −32768 = chýba) v base64 → Float32Array. */
+export function unpackField(b64: string, scale: number): Float32Array {
+  const bin = atob(b64);
+  const n = bin.length >> 1;
+  const out = new Float32Array(n);
+  for (let i = 0; i < n; i++) {
+    let v = bin.charCodeAt(2 * i) | (bin.charCodeAt(2 * i + 1) << 8);
+    if (v & 0x8000) v -= 0x10000;
+    out[i] = v === -32768 ? NaN : v / scale;
+  }
+  return out;
+}
+
+/** Bilineárna interpolácia spojitého poľa v bode; null mimo mriežky alebo pri chýbajúcich hodnotách. */
+export function sampleField(g: UpperGrid, f: Float32Array, lat: number, lon: number): number | null {
+  const x = (lon - g.lon0) / g.d;
+  const y = (lat - g.lat0) / g.d;
+  if (!(x >= 0 && y >= 0 && x <= g.nx - 1 && y <= g.ny - 1)) return null;
+  const x0 = Math.min(Math.floor(x), g.nx - 2);
+  const y0 = Math.min(Math.floor(y), g.ny - 2);
   const fx = x - x0;
   const fy = y - y0;
-  const n = d.lons.length;
-  const a = v[y0 * n + x0], b = v[y0 * n + x0 + 1], c = v[(y0 + 1) * n + x0], e = v[(y0 + 1) * n + x0 + 1];
-  if (a == null || b == null || c == null || e == null) return null;
-  return a * (1 - fx) * (1 - fy) + b * fx * (1 - fy) + c * (1 - fx) * fy + e * fx * fy;
+  const i = y0 * g.nx + x0;
+  const v =
+    f[i] * (1 - fx) * (1 - fy) +
+    f[i + 1] * fx * (1 - fy) +
+    f[i + g.nx] * (1 - fx) * fy +
+    f[i + g.nx + 1] * fx * fy;
+  return Number.isFinite(v) ? v : null;
+}
+
+/** Starý súbor 1° (upper/{model}-{level}.json) – len prechodne, kým nie je nový formát. */
+export function legacyMeta(d: UpperTempData): UpperMeta {
+  const run = /^\d{10}$/.test(String((d as { run?: string }).run ?? ""))
+    ? String((d as { run?: string }).run)
+    : null;
+  const init = run
+    ? `${run.slice(0, 4)}-${run.slice(4, 6)}-${run.slice(6, 8)}T${run.slice(8, 10)}:00:00Z`
+    : null;
+  return {
+    model: d.model,
+    run: run ?? d.times[0],
+    init,
+    steps: d.times.map((t) => (init ? Math.round((Date.parse(t) - Date.parse(init)) / 3_600_000) : NaN)),
+    times: d.times,
+    levels: [850, 700, 500],
+    grid: { lat0: d.lats[0], lon0: d.lons[0], d: d.lats[1] - d.lats[0], nx: d.lons.length, ny: d.lats.length },
+    scale: 10,
+    base: null,
+    generatedAt: d.generatedAt,
+  };
+}
+
+export function legacyFrame(d: UpperTempData, i: number): UpperFrame {
+  const f = (a: (number | null)[] | undefined) => Float32Array.from(a ?? [], (v) => (v == null ? NaN : v));
+  return { t: f(d.values[i]), gh: f(d.gph?.[i]), msl: f(d.mslp?.[i]) };
 }

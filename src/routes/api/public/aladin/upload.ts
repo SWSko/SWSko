@@ -26,7 +26,10 @@ const DWD_PREFIXES = [
 const FRAME = new RegExp(
   `^((aladin-upper|${DWD_PREFIXES.join("|")})/)?runs/\\d{10}/[a-z0-9_]{1,20}/\\d{3}(_v)?\\.png$`,
 );
-const UPPER = /^upper\/(gfs|ecmwf|icon)-(850|700|500)\.json$/;
+/** Výškové mapy: meta modelu a staré 1° súbory (prepisujú sa). */
+const UPPER = /^upper\/(gfs|ecmwf|icon)(-(850|700|500))?\.json$/;
+/** Snímky behu výškových máp (nemenia sa, starý beh skript zmaže). */
+const UPPER_FRAME = /^upper\/runs\/(gfs|ecmwf|icon)\/\d{10}\/(850|700|500)_\d{3}\.json$/;
 const MANIFESTS = new Set([
   "latest.json",
   "upper/latest.json",
@@ -59,8 +62,13 @@ export const Route = createFileRoute("/api/public/aladin/upload")({
         if (!authorized(request)) return deny();
         const path = new URL(request.url).searchParams.get("path") ?? "";
         const isManifest = MANIFESTS.has(path);
+        const isFrame = UPPER_FRAME.test(path);
         const isJson =
-          isManifest || DISTRICTS.has(path) || DISTRICTS_ARCHIVE.test(path) || UPPER.test(path);
+          isManifest ||
+          isFrame ||
+          DISTRICTS.has(path) ||
+          DISTRICTS_ARCHIVE.test(path) ||
+          UPPER.test(path);
         if (!isJson && !FRAME.test(path))
           return Response.json({ error: "bad path" }, { status: 400 });
         const body = await request.arrayBuffer();
@@ -71,7 +79,7 @@ export const Route = createFileRoute("/api/public/aladin/upload")({
           upsert: true,
           contentType: isJson ? "application/json" : "image/png",
           // snímky behu sa nemenia; manifest a mriežky výškových máp sa prepisujú
-          cacheControl: isManifest ? "60" : isJson ? "300" : "604800",
+          cacheControl: isManifest ? "60" : isJson && !isFrame ? "300" : "604800",
         });
         if (error) return Response.json({ error: error.message }, { status: 500 });
         return Response.json({ ok: true });
@@ -95,7 +103,7 @@ export const Route = createFileRoute("/api/public/aladin/upload")({
         }
         if (body?.action === "delete" && Array.isArray(body.paths)) {
           const paths = body.paths.filter(
-            (p): p is string => typeof p === "string" && FRAME.test(p),
+            (p): p is string => typeof p === "string" && (FRAME.test(p) || UPPER_FRAME.test(p)),
           );
           if (paths.length > 1000) return Response.json({ error: "too many" }, { status: 400 });
           if (paths.length) {

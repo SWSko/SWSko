@@ -1,17 +1,26 @@
 """
-Výškové mapy: GFS (NOAA), ECMWF IFS (open data) a ICON (DWD) → mriežky 1° nad Európou.
+Výškové mapy: GFS (NOAA), ECMWF IFS (open data) a ICON (DWD) → mriežka 0,5° nad Európou.
 
-Pre každý model a hladinu (850, 700, 500 hPa) uloží JSON s teplotou, geopotenciálom (dam)
-a tlakom pri zemi (hPa) po 3 h na +84 h. Stránka /vyskove-mapy ich len vykreslí.
-Nahráva cez /api/public/aladin/upload (token ALADIN_UPLOAD_TOKEN), ako mapy ALADIN.
+Pre každý model, hladinu (850, 700, 500 hPa) a čas uloží teplotu (°C), geopotenciál (dam)
+a tlak prepočítaný na hladinu mora (hPa) po 3 h na +84 h. Stránka /vyskove-mapy ich len vykreslí
+(plochy aj izolínie počíta prehliadač zo spojitých polí).
+
+Hodnoty sa neprepočítavajú ani nevyhladzujú: GFS a ECMWF (0,25°) dávajú body mriežky 0,5° priamo
+(každý druhý bod zdroja), ICON (natívna sieť ~13 km) sa do nich interpoluje barycentricky.
+
+Výstup (bucket „aladin“):
+  upper/{model}.json                         – meta: beh, kroky, časy platnosti, mriežka
+  upper/runs/{model}/{beh}/{hladina}_{iii}.json – {t, gh, msl}: Int16 LE ×10 v base64 (NaN = −32768)
+  upper/{model}-{hladina}.json               – staré 1° JSON (prechodne, kým nie je nasadený nový web)
 
 Lokálny test bez nahrávania:  python scripts/upper/process.py --out tmp/upper --models gfs --steps 3
-Zdroje: NOAA NOMADS (public domain), ECMWF open data (CC BY 4.0), DWD geoserver (DL-DE-BY 2.0).
+Zdroje: NOAA NOMADS (public domain), ECMWF open data (CC BY 4.0), DWD open data (CC BY 4.0).
 """
 
 from __future__ import annotations
 
 import argparse
+import base64
 import json
 import os
 import struct
@@ -26,11 +35,17 @@ sys.path.insert(0, os.path.join(os.path.dirname(__file__), "..", "aladin"))
 from process import Storage, http  # noqa: E402  (zdieľané nahrávanie s ALADIN)
 
 LEVELS = (850, 700, 500)
-LATS = np.arange(32, 73, 1.0)  # juh → sever
-LONS = np.arange(-24, 45, 1.0)  # západ → východ
+# mriežka 0,5°: 25–75° s. š., 45° z. d.–60° v. d. (juh → sever, západ → východ)
+LAT0, LON0, D = 25.0, -45.0, 0.5
+LATS = LAT0 + np.arange(101) * D
+LONS = LON0 + np.arange(211) * D
+# staré súbory 1° (32–72° s. š., 24° z. d.–44° v. d.) – body sú podmnožinou novej mriežky
+OLD_J = np.rint((np.arange(32, 73, 1.0) - LAT0) / D).astype(int)
+OLD_I = np.rint((np.arange(-24, 45, 1.0) - LON0) / D).astype(int)
 STEP_H = 3
 MAX_H = 84
 MODELS = ("gfs", "ecmwf", "icon")
+SCALE = 10  # Int16 = hodnota × 10 (presnosť 0,1 ako doteraz)
 
 # ---------------------------------------------------------------------------
 # GRIB2 – pravidelná mriežka (šablóna 3.0), balenie 5.0 (jednoduché) a 5.42 (CCSDS)
@@ -120,15 +135,22 @@ def _decode(sec: dict[int, bytes]):
 
 
 def sample(v: np.ndarray, lats: np.ndarray, lons: np.ndarray) -> np.ndarray:
-    """Hodnoty v bodoch cieľovej mriežky 1° (najbližší bod zdroja)."""
+    """Hodnoty v bodoch mriežky 0,5° – pri zdroji 0,25° sú to presne jeho body (bez prepočtu)."""
     jj = np.abs(lats[:, None] - LATS[None, :]).argmin(0)
     ii = np.abs(((lons[:, None] - LONS[None, :] + 180) % 360) - 180).argmin(0)
     return v[np.ix_(jj, ii)]
 
 
-def rounded(a: np.ndarray, scale: float = 1.0) -> list:
-    flat = np.round(a.ravel() / scale, 1)
+def rounded(a: np.ndarray) -> list:
+    flat = np.round(a.ravel().astype(np.float64), 1)
     return [None if not np.isfinite(x) else float(x) for x in flat]
+
+
+def packed(a: np.ndarray) -> str:
+    """Pole → Int16 LE (× SCALE, NaN = −32768) v base64."""
+    v = np.round(np.asarray(a, np.float64) * SCALE)
+    v = np.where(np.isfinite(v), np.clip(v, -32767, 32767), -32768).astype("<i2")
+    return base64.b64encode(v.tobytes()).decode()
 
 
 # ---------------------------------------------------------------------------
@@ -156,7 +178,7 @@ def gfs_step(run: datetime, step: int) -> dict:
     q = (
         f"dir=%2Fgfs.{d}%2F{hh}%2Fatmos&file=gfs.t{hh}z.pgrb2.0p25.f{step:03d}"
         "&var_HGT=on&var_TMP=on&var_PRMSL=on&lev_850_mb=on&lev_700_mb=on&lev_500_mb=on"
-        "&lev_mean_sea_level=on&subregion=&toplat=73&leftlon=-25&rightlon=45&bottomlat=31"
+        "&lev_mean_sea_level=on&subregion=&toplat=75&leftlon=-45&rightlon=60&bottomlat=25"
     )
     for attempt in range(4):
         status, body = http(f"{NOMADS}/cgi-bin/filter_gfs_0p25.pl?{q}")
@@ -229,102 +251,100 @@ def ecmwf_step(run: datetime, step: int) -> dict:
 
 
 # ---------------------------------------------------------------------------
-# ICON – WCS služba DWD (mriežka 1° priemerovaním 0,25°)
+# ICON globálny – DWD open data (natívna sieť ~13 km → body mriežky 0,5°)
 # ---------------------------------------------------------------------------
 
-WCS = "https://maps.dwd.de/geoserver/dwd/wcs"
+_ICON_GRID = None
 
 
-def icon_times() -> list[str]:
-    status, xml = http(f"{WCS}?service=WCS&version=2.0.1&request=DescribeCoverage&coverageId=dwd__Icon_reg025_fd_pl_T")
-    if status != 200:
-        raise RuntimeError(f"DWD {status}")
-    import re
+def _dwd():
+    sys.path.insert(0, os.path.join(os.path.dirname(__file__), "..", "icon"))
+    import dwd
 
-    have = set(re.findall(r"<gml:timePosition>([^<]{16})", xml.decode()))
-    now = datetime.now(timezone.utc).replace(minute=0, second=0, microsecond=0)
-    start = now - timedelta(hours=now.hour % STEP_H)
-    out = []
-    for h in range(0, MAX_H + 1, STEP_H):
-        t = (start + timedelta(hours=h)).strftime("%Y-%m-%dT%H:%M")
-        if t not in have:
-            break
-        out.append(t)
-    return out
+    dwd.use("icon")
+    dwd.MAIN_CYCLES = ("00", "06", "12", "18")
+    dwd.GRID_STEP = D  # do +84 h stačia aj medzibehy (siahajú do +120 h)
+    return dwd
 
 
-def _wcs(cov: str, t: str, level: int | None) -> np.ndarray:
-    sub = "&".join(
-        ["subset=Lat(31.5,72.5)", "subset=Long(-24.5,44.5)"]
-        + ([f"subset=elevation({level})"] if level else [])
-        + [f'subset=time("{t}:00.000Z")']
-    )
-    url = f"{WCS}?service=WCS&version=2.0.1&request=GetCoverage&coverageId={cov}&{sub}&SCALEFACTOR=0.25&format=text/plain"
-    for attempt in range(4):
-        status, body = http(url)
-        if status == 200 and b"Band 0:" in body:
-            break
-        time.sleep(3 * (attempt + 1))
-    else:
-        raise RuntimeError(f"DWD {cov} {t}: {status}")
-    text = body.decode()
-    rows = [r.split() for r in text[text.index("Band 0:") + 7 :].strip().splitlines() if r.strip()]
-    v = np.array([[float(x) for x in r] for r in rows])[::-1]  # juh → sever
-    v[np.abs(v) > 1e6] = np.nan
-    # WCS vráti stredy buniek 1° (31,875 … 71,875); na našu mriežku najbližším bodom
-    la = 31.5 + (np.arange(v.shape[0]) + 0.5) * (41 / v.shape[0])
-    lo = -24.5 + (np.arange(v.shape[1]) + 0.5) * (69 / v.shape[1])
-    return sample(v, la, lo)
+def icon_run() -> datetime | None:
+    dwd = _dwd()
+    for run in dwd.list_runs()[:6]:
+        if all(MAX_H in dwd.list_steps(v, run, lv) for v, lv in (("FI", 500), ("T", 850), ("PMSL", None))):
+            return dwd.run_time(run)
+    return None
 
 
-def icon_step(t: str) -> dict:
+def icon_step(run: datetime, step: int) -> dict:
+    global _ICON_GRID
+    dwd = _dwd()
+    rid = run.strftime("%Y%m%d%H")
+    if _ICON_GRID is None:
+        _ICON_GRID = dwd.regridder(rid, (LONS[0], LONS[-1], LATS[0], LATS[-1]))
+    g = _ICON_GRID
+    j0 = int(round((LATS[0] - g.lat0) / D))
+    i0 = int(round((LONS[0] - g.lon0) / D))
+
+    def grid(var: str, lv: int | None) -> np.ndarray:
+        return g(dwd.fetch(var, rid, step, lv))[j0 : j0 + len(LATS), i0 : i0 + len(LONS)]
+
     out: dict = {}
     for lv in LEVELS:
-        out[("t", lv)] = _wcs("dwd__Icon_reg025_fd_pl_T", t, lv)
-        out[("gh", lv)] = _wcs("dwd__Icon_reg025_fd_pl_GH", t, lv)
-    out["msl"] = _wcs("dwd__Icon_reg025_fd_sl_PMSL", t, None)
+        out[("t", lv)] = grid("T", lv) - 273.15
+        out[("gh", lv)] = grid("FI", lv) / 9.80665 / 10  # m²/s² → gpm → dam
+    out["msl"] = grid("PMSL", None) / 100
     return out
 
 
 # ---------------------------------------------------------------------------
 
 
-def build(model: str, steps: int | None) -> tuple[str, dict[int, dict]] | None:
-    """Stiahne model a vráti (id behu, {hladina: JSON})."""
-    if model == "icon":
-        times = icon_times()[: steps or None]
-        if not times:
-            return None
-        frames = list(ThreadPoolExecutor(4).map(icon_step, times))
-        run_id = times[0]
-        valid = [f"{t}:00Z" for t in times]
-    else:
-        run = gfs_run() if model == "gfs" else ecmwf_run()
-        if not run:
-            return None
-        hours = list(range(0, MAX_H + 1, STEP_H))[: steps or None]
-        fn = gfs_step if model == "gfs" else ecmwf_step
-        frames = list(ThreadPoolExecutor(4 if model == "gfs" else 6).map(lambda h: fn(run, h), hours))
-        run_id = run.strftime("%Y%m%d%H")
-        valid = [(run + timedelta(hours=h)).strftime("%Y-%m-%dT%H:%M:00Z") for h in hours]
+def iso(t: datetime) -> str:
+    return t.strftime("%Y-%m-%dT%H:%M:00Z")
 
-    now = datetime.now(timezone.utc).isoformat(timespec="seconds").replace("+00:00", "Z")
-    out = {}
-    for lv in LEVELS:
-        out[lv] = {
+
+def find_run(model: str) -> datetime | None:
+    return {"gfs": gfs_run, "ecmwf": ecmwf_run, "icon": icon_run}[model]()
+
+
+def build(model: str, run: datetime, steps: int | None) -> tuple[list[int], list[dict]]:
+    """Stiahne všetky kroky behu (polia na mriežke 0,5°)."""
+    hours = list(range(0, MAX_H + 1, STEP_H))[: steps or None]
+    if model == "icon":
+        icon_step(run, hours[0])  # sieť a triangulácia raz, potom súbežne
+    fn = {"gfs": gfs_step, "ecmwf": ecmwf_step, "icon": icon_step}[model]
+    workers = {"gfs": 4, "ecmwf": 6, "icon": 6}[model]
+    frames = list(ThreadPoolExecutor(workers).map(lambda h: fn(run, h), hours))
+    for h, f in zip(hours, frames):
+        for k, v in f.items():
+            if v.shape != (len(LATS), len(LONS)):
+                raise RuntimeError(f"{model} +{h} h {k}: mriežka {v.shape}")
+    return hours, frames
+
+
+def legacy(model: str, run: datetime, hours: list[int], frames: list[dict], now: str) -> dict[int, dict]:
+    """Staré JSON 1° (body novej mriežky) – pre web pred nasadením nového vykresľovania."""
+    sub = np.ix_(OLD_J, OLD_I)
+    return {
+        lv: {
             "model": model,
             "level": lv,
-            "run": run_id,
-            "lats": LATS.tolist(),
-            "lons": LONS.tolist(),
-            "times": valid,
-            "values": [rounded(f[("t", lv)]) for f in frames],
-            "gph": [rounded(f[("gh", lv)]) for f in frames],
-            "mslp": [rounded(f["msl"]) for f in frames],
+            "run": run.strftime("%Y%m%d%H"),
+            "lats": (LAT0 + OLD_J * D).tolist(),
+            "lons": (LON0 + OLD_I * D).tolist(),
+            "times": [iso(run + timedelta(hours=h)) for h in hours],
+            "values": [rounded(f[("t", lv)][sub]) for f in frames],
+            "gph": [rounded(f[("gh", lv)][sub]) for f in frames],
+            "mslp": [rounded(f["msl"][sub]) for f in frames],
             "generatedAt": now,
             "fetchedAt": now,
         }
-    return run_id, out
+        for lv in LEVELS
+    }
+
+
+def frame_paths(model: str, run_id: str, n: int) -> list[str]:
+    return [f"upper/runs/{model}/{run_id}/{lv}_{i:03d}.json" for lv in LEVELS for i in range(n)]
 
 
 def main() -> int:
@@ -346,47 +366,77 @@ def main() -> int:
         storage.ensure_bucket()
         manifest = storage.get_manifest("upper/latest.json") or {}
 
+    def put(path: str, body: bytes) -> None:
+        if args.out:
+            os.makedirs(os.path.dirname(os.path.join(args.out, path)), exist_ok=True)
+            with open(os.path.join(args.out, path), "wb") as fh:
+                fh.write(body)
+        else:
+            assert storage
+            storage.put(path, body)
+
     failed = False
     for model in args.models.split(","):
         prev = manifest.get(model, {})
-        if model == "icon" and not args.force and prev.get("uploaded"):
-            # ICON z WCS nemá číslo behu – obnovíme najviac raz za 5 h
-            if datetime.now(timezone.utc) - datetime.fromisoformat(prev["uploaded"].replace("Z", "+00:00")) < timedelta(hours=5):
-                print(f"{model}: ešte čerstvý")
-                continue
         t0 = time.time()
         try:
-            if model != "icon" and not args.force:
-                run = gfs_run() if model == "gfs" else ecmwf_run()
-                if run and prev.get("run") == run.strftime("%Y%m%d%H"):
-                    print(f"{model}: beh {prev['run']} už je nahratý")
-                    continue
-            res = build(model, args.steps)
+            run = find_run(model)
+            if not run:
+                print(f"{model}: žiadny dostupný beh")
+                continue
+            run_id = run.strftime("%Y%m%d%H")
+            if not args.force and prev.get("run") == run_id and prev.get("frames"):
+                print(f"{model}: beh {run_id} už je nahratý")
+                continue
+            hours, frames = build(model, run, args.steps)
         except Exception as e:  # jeden model nesmie zhodiť ostatné
             print(f"{model}: chyba {e}", file=sys.stderr)
             failed = True
             continue
-        if not res:
-            print(f"{model}: žiadny dostupný beh")
+        now = datetime.now(timezone.utc).isoformat(timespec="seconds").replace("+00:00", "Z")
+        print(f"{model}: beh {run_id}, {len(hours)} časov, {time.time() - t0:.0f} s", flush=True)
+
+        # staré 1° JSON (kým web nečíta nový formát)
+        for lv, data in legacy(model, run, hours, frames, now).items():
+            put(f"upper/{model}-{lv}.json", json.dumps(data, separators=(",", ":")).encode())
+
+        # nový formát: snímky behu, potom meta (prepne web na nový beh naraz)
+        jobs = [
+            (
+                f"upper/runs/{model}/{run_id}/{lv}_{i:03d}.json",
+                json.dumps({"t": packed(f[("t", lv)]), "gh": packed(f[("gh", lv)]), "msl": packed(f["msl"])}).encode(),
+            )
+            for lv in LEVELS
+            for i, f in enumerate(frames)
+        ]
+        try:
+            list(ThreadPoolExecutor(6).map(lambda j: put(*j), jobs))
+        except Exception as e:
+            # web bez nového endpointu (pred publikovaním) – staré súbory sú nahraté, nový formát počká
+            print(f"{model}: nový formát sa nenahral ({e})", file=sys.stderr)
+            failed = True
             continue
-        run_id, files = res
-        print(f"{model}: beh {run_id}, {len(files[LEVELS[0]]['times'])} časov, {time.time() - t0:.0f} s", flush=True)
-        for lv, data in files.items():
-            body = json.dumps(data, separators=(",", ":")).encode()
-            path = f"upper/{model}-{lv}.json"
-            if args.out:
-                os.makedirs(os.path.join(args.out, "upper"), exist_ok=True)
-                with open(os.path.join(args.out, path), "wb") as fh:
-                    fh.write(body)
-            else:
-                assert storage
-                storage.put(path, body)
-        manifest[model] = {
+        meta = {
+            "model": model,
             "run": run_id,
-            "uploaded": datetime.now(timezone.utc).isoformat(timespec="seconds").replace("+00:00", "Z"),
+            "init": iso(run),
+            "steps": hours,
+            "times": [iso(run + timedelta(hours=h)) for h in hours],
+            "levels": list(LEVELS),
+            "grid": {"lat0": LAT0, "lon0": LON0, "d": D, "nx": len(LONS), "ny": len(LATS)},
+            "scale": SCALE,
+            "base": f"upper/runs/{model}/{run_id}",
+            "generatedAt": now,
         }
+        put(f"upper/{model}.json", json.dumps(meta, separators=(",", ":")).encode())
+        manifest[model] = {"run": run_id, "uploaded": now, "frames": len(hours)}
         if storage:
             storage.put("upper/latest.json", json.dumps(manifest).encode())
+            if prev.get("run") and prev["run"] != run_id and prev.get("frames"):
+                try:
+                    storage.delete(frame_paths(model, prev["run"], prev["frames"]))
+                except Exception as e:
+                    print(f"{model}: starý beh sa nezmazal ({e})", file=sys.stderr)
     return 1 if failed else 0
 
 
