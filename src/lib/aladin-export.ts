@@ -109,6 +109,35 @@ async function drawBorders(
   ctx.strokeStyle = "rgba(255,255,255,0.8)";
   ctx.lineWidth = 1;
   ctx.stroke();
+  await drawSkBorder(ctx, px);
+}
+
+/** Hranica SK jemne zvýraznená (o niečo hrubšia biela čiara s tmavým lemom). */
+async function drawSkBorder(
+  ctx: CanvasRenderingContext2D,
+  px: (lon: number, lat: number) => [number, number],
+): Promise<void> {
+  const geo = await fetch("/data/sk-districts.geojson")
+    .then((r) => (r.ok ? r.json() : null))
+    .catch(() => null);
+  if (!geo) return;
+  const { outlineOf } = await import("@/lib/geo-outline");
+  ctx.beginPath();
+  for (const f of outlineOf(geo).features)
+    for (const line of f.geometry.coordinates)
+      line.forEach(([lon, lat], i) => {
+        if (lon == null || lat == null) return;
+        const [x, y] = px(lon, lat);
+        if (i) ctx.lineTo(x, y);
+        else ctx.moveTo(x, y);
+      });
+  ctx.lineJoin = "round";
+  ctx.strokeStyle = "rgba(10,14,24,0.55)";
+  ctx.lineWidth = 3.6;
+  ctx.stroke();
+  ctx.strokeStyle = "rgba(255,255,255,0.95)";
+  ctx.lineWidth = 1.8;
+  ctx.stroke();
 }
 
 /**
