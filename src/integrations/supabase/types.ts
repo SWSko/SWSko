@@ -774,6 +774,25 @@ export type Database = {
         }
         Relationships: []
       }
+      legacy_login_attempts: {
+        Row: {
+          created_at: string
+          id: number
+          key: string
+        }
+        ComputedFields: never
+        Insert: {
+          created_at?: string
+          id?: never
+          key: string
+        }
+        Update: {
+          created_at?: string
+          id?: never
+          key?: string
+        }
+        Relationships: []
+      }
       lightning_daily: {
         Row: {
           day: string

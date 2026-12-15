@@ -134,6 +134,13 @@
       "when": 1797184201975,
       "tag": "0018_legacy_login_attempts",
       "breakpoints": true
+    },
+    {
+      "idx": 19,
+      "version": "7",
+      "when": 1797356148689,
+      "tag": "0019_apply_pending_legacy_login_attempts",
+      "breakpoints": true
     }
   ]
 }
