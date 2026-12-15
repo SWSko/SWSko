@@ -50,6 +50,35 @@ RAIN = [
     (6, "#2f9e44"), (10, "#94d82d"), (15, "#fcc419"), (20, "#fd7e14"), (30, "#e03131"),
     (50, "#c2255c"), (75, "#9c36b5"),
 ]
+T2M_ANCHORS = [
+    (-36, "#f4a6f4"), (-33, "#e060e0"), (-30, "#b434d0"), (-27, "#8a24c8"), (-24, "#6a2cc8"),
+    (-21, "#4a3ad8"), (-18, "#2f4fe8"), (-15, "#1f6ff5"), (-12, "#2a8ff8"), (-9, "#4aaefa"),
+    (-6, "#78cafc"), (-3, "#b2e2fd"), (0, "#eef8ff"),
+    (0.01, "#147a32"), (3, "#2a9a3c"), (6, "#5cbc48"), (9, "#a4da5c"),
+    (11, "#fff7b0"), (14, "#ffe33c"), (17, "#ffc61e"), (20, "#ff9e1a"), (23, "#ff6a14"),
+    (26, "#ee3a1a"), (29, "#c81c1c"), (32, "#931226"), (35, "#b62a7c"), (38, "#dc5cb4"),
+    (41, "#f2a2d8"), (44, "#e6e6ea"), (48, "#a8a8b2"),
+]
+
+
+def anchor_color(t: float) -> str:
+    a = T2M_ANCHORS
+    if t <= a[0][0]:
+        return a[0][1]
+    for (t0, c0), (t1, c1) in zip(a, a[1:]):
+        if t <= t1:
+            w = (t - t0) / (t1 - t0)
+            x0 = [int(c0[i : i + 2], 16) for i in (1, 3, 5)]
+            x1 = [int(c1[i : i + 2], 16) for i in (1, 3, 5)]
+            return "#%02x%02x%02x" % tuple(round(p + (q - p) * w) for p, q in zip(x0, x1))
+    return a[-1][1]
+
+
+def t2m_scale(lo: int, hi: int) -> list[tuple]:
+    """Pásy po 1 °C s farbou stredu pásu – bez striedania tmavší/svetlejší."""
+    return [(-99 if t == lo else t, anchor_color(t + 0.5)) for t in range(lo, hi)]
+
+
 LAYERS: dict[str, dict] = {
     "zrazky": {"label": "Zrážky za hodinu", "unit": "mm", "legend": RAIN},
     "zrazky_sum": {
@@ -102,13 +131,13 @@ LAYERS: dict[str, dict] = {
     "t2m": {
         "label": "Teplota 2 m",
         "unit": "°C",
-        "alpha": 190,
-        "legend": [
-            (-99, "#5f3dc4"), (-20, "#7048e8"), (-16, "#4263eb"), (-12, "#1c7ed6"), (-8, "#339af0"),
-            (-4, "#74c0fc"), (-2, "#a5d8ff"), (0, "#c3fae8"), (2, "#96f2d7"), (4, "#8ce99a"),
-            (8, "#c0eb75"), (12, "#ffec99"), (16, "#ffd43b"), (20, "#ffa94d"), (24, "#ff922b"),
-            (28, "#fa5252"), (32, "#e03131"), (36, "#a61e4d"),
-        ],
+        "alpha": 200,
+        # rovnaká stupnica ako admin vrstva t2m_iso (upper.py), len bez izoterm
+        "legend": t2m_scale(-36, 48),
+        "style": "bar",
+        "range": [-36, 48],
+        "tick": 6,
+        "note": "po 1 °C",
     },
     "sneh_novy": {
         "label": "Nový sneh – súčet od začiatku behu",
@@ -854,6 +883,7 @@ def main() -> int:
                     {"v": item[0], "c": item[1], **({"t": item[2]} if len(item) > 2 else {})}
                     for item in spec["legend"]
                 ],
+                **{k: spec[k] for k in ("style", "range", "note", "tick") if k in spec},
             }
             for layer, spec in LAYERS.items()
             if results.get(layer)

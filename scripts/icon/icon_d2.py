@@ -239,6 +239,7 @@ def main() -> int:
                 "legend": [
                     {"v": it[0], "c": it[1], **({"t": it[2]} if len(it) > 2 else {})} for it in spec["legend"]
                 ],
+                **{k: spec[k] for k in ("style", "range", "note", "tick") if k in spec},
             }
             for layer, spec in LAYERS.items()
             if results.get(layer)
