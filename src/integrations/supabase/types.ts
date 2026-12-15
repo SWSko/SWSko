@@ -934,6 +934,7 @@ export type Database = {
           notif_flash: boolean
           notif_forecast: boolean
           notif_frost: boolean
+          notif_quake: boolean
           notif_rain_nowcast: boolean
           notif_report: boolean
           notif_storm: boolean
@@ -964,6 +965,7 @@ export type Database = {
           notif_flash?: boolean
           notif_forecast?: boolean
           notif_frost?: boolean
+          notif_quake?: boolean
           notif_rain_nowcast?: boolean
           notif_report?: boolean
           notif_storm?: boolean
@@ -993,6 +995,7 @@ export type Database = {
           notif_flash?: boolean
           notif_forecast?: boolean
           notif_frost?: boolean
+          notif_quake?: boolean
           notif_rain_nowcast?: boolean
           notif_report?: boolean
           notif_storm?: boolean

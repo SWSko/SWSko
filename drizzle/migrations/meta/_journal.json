@@ -148,6 +148,13 @@
       "when": 1797363235732,
       "tag": "0020_add_profile_quake_notification",
       "breakpoints": true
+    },
+    {
+      "idx": 21,
+      "version": "7",
+      "when": 1797363740514,
+      "tag": "0021_apply_pending_profile_quake_notification",
+      "breakpoints": true
     }
   ]
 }
