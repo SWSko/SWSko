@@ -1,4 +1,4 @@
-import { Suspense, useMemo } from "react";
+import { Suspense, useMemo, useState } from "react";
 import { HeatModeToggle } from "@/components/HeatLayer";
 import { useServerFn } from "@tanstack/react-start";
 import { useQuery } from "@tanstack/react-query";
@@ -14,6 +14,13 @@ import { MapAreaToggle } from "@/components/MapAreaToggle";
 import { mapAspectClass, useMapArea } from "@/lib/map-area";
 
 const TemperatureMap = lazyRetry(() => import("@/components/TemperatureMap"));
+const TempTrendMap = lazyRetry(() => import("@/components/TempTrendMap"));
+
+type TempView = "now" | "trend";
+const VIEWS: Array<[TempView, string]> = [
+  ["now", "Teplota vzduchu"],
+  ["trend", "Zmena za hodinu"],
+];
 
 function hhmm(iso: string): string {
   return new Date(iso).toLocaleTimeString("sk-SK", {
@@ -29,6 +36,9 @@ export default function HomeTemperatureMap({ areaToggle = false }: { areaToggle?
   const t = useT();
   const [savedArea, setArea] = useMapArea();
   const area = areaToggle ? savedArea : "sk";
+  // stránka Teplota: aktuálna teplota alebo zmena za hodinu v tej istej mape
+  const [view, setView] = useState<TempView>("now");
+  const trend = areaToggle && view === "trend";
   const fetchObs = useServerFn(getSkObservations);
   const { data, isPending } = useQuery({
     queryKey: ["sk-observations"],
@@ -116,43 +126,85 @@ export default function HomeTemperatureMap({ areaToggle = false }: { areaToggle?
       </div>
 
       {areaToggle ? (
-        <div className="mx-auto w-full max-w-7xl px-4 sm:px-6">
+        <div className="mx-auto flex w-full max-w-7xl flex-wrap items-start gap-x-3 px-4 sm:px-6">
+          <div
+            role="group"
+            aria-label="Čo mapa ukazuje"
+            className="mb-3 inline-flex rounded-lg border border-border bg-card/60 p-1 backdrop-blur"
+          >
+            {VIEWS.map(([key, label]) => (
+              <button
+                key={key}
+                type="button"
+                aria-pressed={view === key}
+                onClick={() => setView(key)}
+                className={`rounded-md px-3 py-1.5 text-sm font-medium transition-colors ${
+                  view === key ? "bg-primary text-primary-foreground" : "text-muted-foreground hover:text-foreground"
+                }`}
+              >
+                {label}
+              </button>
+            ))}
+          </div>
           <MapAreaToggle area={area} onChange={setArea} />
         </div>
       ) : null}
-      {area !== "region" ? (
+      {trend ? (
+        <div className="mx-auto w-full max-w-7xl px-4 sm:px-6">
+          <p className="mb-3 max-w-3xl text-sm text-muted-foreground">
+            O koľko °C sa na staniciach oteplilo (červená) alebo ochladilo (modrá) oproti meraniu spred
+            hodiny. Porovnávajú sa 10-minútové záznamy staníc.
+          </p>
+          <ClientOnly fallback={null}>
+            <Suspense
+              fallback={
+                <div className="flex aspect-[4/3] w-full items-center justify-center rounded-xl border border-border bg-card/40">
+                  <Loader2 className="h-8 w-8 animate-spin text-primary" />
+                </div>
+              }
+            >
+              <TempTrendMap areaToggle={false} />
+            </Suspense>
+          </ClientOnly>
+        </div>
+      ) : null}
+      {trend ? null : area !== "region" ? (
         <HeatModeToggle kind="temp" withValues className="px-4 sm:mx-auto sm:max-w-7xl sm:px-6" />
       ) : null}
-      <div className={`w-full sm:mx-auto sm:max-w-7xl sm:px-6 ${mapAspectClass(area)}`}>
-        <ClientOnly
-          fallback={
-            <div className="flex h-full w-full items-center justify-center rounded-xl border border-border bg-card/40">
-              <Loader2 className="h-8 w-8 animate-spin text-primary" />
-            </div>
-          }
-        >
-          <SectionBoundary
-            fallback={
-              <div className="flex h-full w-full items-center justify-center rounded-xl border border-border bg-card/40 p-4 text-sm text-muted-foreground">
-                {t("home.tempsDataError")}
-              </div>
-            }
-          >
-          <Suspense
+      {trend ? null : (
+        <div className={`w-full sm:mx-auto sm:max-w-7xl sm:px-6 ${mapAspectClass(area)}`}>
+          <ClientOnly
             fallback={
               <div className="flex h-full w-full items-center justify-center rounded-xl border border-border bg-card/40">
                 <Loader2 className="h-8 w-8 animate-spin text-primary" />
               </div>
             }
           >
-            <TemperatureMap readings={readings} area={area} className="sm:rounded-xl" />
-          </Suspense>
-          </SectionBoundary>
-        </ClientOnly>
-      </div>
-      <p className="mx-auto mt-2 w-full max-w-7xl px-4 text-[11px] text-muted-foreground sm:px-6">
-        {sourceNote}
-      </p>
+            <SectionBoundary
+              fallback={
+                <div className="flex h-full w-full items-center justify-center rounded-xl border border-border bg-card/40 p-4 text-sm text-muted-foreground">
+                  {t("home.tempsDataError")}
+                </div>
+              }
+            >
+            <Suspense
+              fallback={
+                <div className="flex h-full w-full items-center justify-center rounded-xl border border-border bg-card/40">
+                  <Loader2 className="h-8 w-8 animate-spin text-primary" />
+                </div>
+              }
+            >
+              <TemperatureMap readings={readings} area={area} className="sm:rounded-xl" />
+            </Suspense>
+            </SectionBoundary>
+          </ClientOnly>
+        </div>
+      )}
+      {trend ? null : (
+        <p className="mx-auto mt-2 w-full max-w-7xl px-4 text-[11px] text-muted-foreground sm:px-6">
+          {sourceNote}
+        </p>
+      )}
     </section>
   );
 }

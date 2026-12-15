@@ -40,8 +40,11 @@ const IMAGE = {
   filename: "sws-teplotna-bilancia",
 };
 
-/** Teplotná bilancia: zmena teploty na staniciach oproti meraniu spred hodiny. */
-export default function TempTrendMap() {
+/**
+ * Teplotná bilancia: zmena teploty na staniciach oproti meraniu spred hodiny.
+ * `areaToggle={false}` – výrez prepína nadradená mapa (stránka Teplota).
+ */
+export default function TempTrendMap({ areaToggle = true }: { areaToggle?: boolean } = {}) {
   const t = useT();
   const fetchTrends = useServerFn(getStationTrends);
   // rovnaký kľúč ako useStationTrends – dáta sa zdieľajú s detailom stanice
@@ -104,7 +107,7 @@ export default function TempTrendMap() {
       image={IMAGE}
       heatKind="tempTrend"
       area={area}
-      onAreaChange={setArea}
+      onAreaChange={areaToggle ? setArea : undefined}
       extraStations={extraStations}
     />
   );
