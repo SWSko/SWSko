@@ -20,12 +20,72 @@ export const AI_CHART_VARIABLE_IDS = Object.keys(AI_CHART_VARIABLES) as AiChartV
 /** História staníc siaha približne 48 h dozadu. */
 export const AI_CHART_MAX_HOURS = 48;
 export const AI_CHART_MAX_STATIONS = 4;
+export const AI_CHART_HOURS = [1, 3, 6, 12, 24, 36, 48] as const;
+
+export const AI_CHART_KINDS = {
+  line: "Čiarový",
+  area: "Plošný",
+  bar: "Stĺpcový (po hodinách)",
+  combo: "Kombinovaný (2 veličiny)",
+  ranking: "Rebríček staníc",
+  map: "Mapa Slovenska",
+} as const;
+export type AiChartKind = keyof typeof AI_CHART_KINDS;
+export const AI_CHART_KIND_IDS = Object.keys(AI_CHART_KINDS) as AiChartKind[];
+/** Typy, ktoré zobrazujú všetky stanice naraz (hodnota za obdobie podľa štatistiky). */
+export const isStationsKind = (k: AiChartKind) => k === "ranking" || k === "map";
+
+export const AI_CHART_STATS = {
+  max: "maximum",
+  min: "minimum",
+  avg: "priemer",
+  sum: "úhrn",
+  last: "posledná hodnota",
+} as const;
+export type AiChartStat = keyof typeof AI_CHART_STATS;
+export const AI_CHART_STAT_IDS = Object.keys(AI_CHART_STATS) as AiChartStat[];
+
+/** Predvolená štatistika pre mapu a rebríček. */
+export function defaultStat(v: AiChartVariable): AiChartStat {
+  if (v === "rain") return "sum";
+  if (v === "gust" || v === "wind") return "max";
+  return "last";
+}
+
+export const AI_CHART_COLORS = ["#38bdf8", "#fb923c", "#a3e635", "#f472b6", "#facc15", "#c084fc"];
+
+export type AiChartOptions = {
+  /** značky maxima a minima pri čiarach */
+  markers: boolean;
+  /** čísla nad stĺpcami */
+  values: boolean;
+  /** počet staníc v rebríčku */
+  top: number;
+  /** bez horských staníc (mapa, rebríček) */
+  noMountains: boolean;
+  /** vlastná farba prvého radu (null = predvolená) */
+  color: string | null;
+};
+
+export const DEFAULT_OPTIONS: AiChartOptions = {
+  markers: true,
+  values: false,
+  top: 15,
+  noMountains: false,
+  color: null,
+};
 
 export type AiChartSpec = {
+  kind: AiChartKind;
+  /** stanice pre časové grafy (mapa a rebríček berú všetky) */
   stations: Array<{ id: number; name: string }>;
   variable: AiChartVariable;
+  /** druhá veličina (len kombinovaný graf) */
+  variable2: AiChartVariable | null;
+  stat: AiChartStat;
   hours: number;
   title: string;
+  options: AiChartOptions;
 };
 
 /** Riadok histórie stanice (station_history). Vietor a nárazy v m/s. */
@@ -45,6 +105,10 @@ export type ChartSeries = {
   label: string;
   color: string;
   dashed?: boolean;
+  /** 1 = pravá os (druhá veličina kombinovaného grafu) */
+  axis?: 0 | 1;
+  /** kresliť ako stĺpce po hodinách */
+  bar?: boolean;
   points: ChartPoint[];
 };
 
@@ -72,18 +136,63 @@ export function findStation(name: string, list: ShmuStation[] = SHMU_STATIONS): 
 
 const clampHours = (h: number) => Math.min(AI_CHART_MAX_HOURS, Math.max(1, Math.round(h)));
 
-export function defaultTitle(spec: Omit<AiChartSpec, "title">): string {
-  const v = AI_CHART_VARIABLES[spec.variable].label;
-  const where = spec.stations.map((s) => s.name).join(", ");
-  return `${v} – ${where} za posledných ${spec.hours} h`;
+/** Množné číslo pre nadpis mapy a rebríčka („Najnižšie teploty…“). */
+const PLURAL: Record<AiChartVariable, string> = {
+  temp: "teploty",
+  dew: "rosné body",
+  wind: "rýchlosti vetra",
+  gust: "nárazy vetra",
+  pressure: "hodnoty tlaku",
+  humidity: "hodnoty vlhkosti",
+  rain: "úhrny zrážok",
+  snow: "výšky snehu",
+};
+
+function statAdjective(stat: AiChartStat, v: AiChartVariable): string {
+  if (stat === "max") return v === "gust" || v === "wind" ? "Najsilnejšie" : "Najvyššie";
+  if (stat === "min") return v === "gust" || v === "wind" ? "Najslabšie" : "Najnižšie";
+  if (stat === "avg") return "Priemerné";
+  if (stat === "last") return "Aktuálne";
+  return "Súčty:";
 }
 
-/** Odpoveď AI (alebo iný zdroj) → overené zadanie grafu; null, ak nie je známa stanica. */
+export function statLabel(stat: AiChartStat, v: AiChartVariable): string {
+  if (stat === "sum") return v === "rain" ? "úhrn zrážok" : "súčet";
+  return AI_CHART_STATS[stat];
+}
+
+export function defaultTitle(spec: Omit<AiChartSpec, "title">): string {
+  const v = AI_CHART_VARIABLES[spec.variable];
+  const period = `za posledných ${spec.hours} h`;
+  if (isStationsKind(spec.kind)) {
+    const head =
+      spec.stat === "sum" && spec.variable === "rain"
+        ? `Úhrn zrážok ${period}`
+        : spec.stat === "last"
+          ? `${statAdjective("last", spec.variable)} ${PLURAL[spec.variable]}`
+          : `${statAdjective(spec.stat, spec.variable)} ${PLURAL[spec.variable]} ${period}`;
+    return spec.kind === "ranking" ? `${head} – top ${spec.options.top}` : head;
+  }
+  const where = spec.stations.map((s) => s.name).join(", ");
+  if (spec.kind === "combo" && spec.variable2)
+    return `${v.short[0]!.toUpperCase()}${v.short.slice(1)} a ${AI_CHART_VARIABLES[spec.variable2].short} – ${where} ${period}`;
+  return `${v.label} – ${where} ${period}`;
+}
+
+const pickEnum = <T extends string>(ids: readonly T[], v: unknown, fallback: T): T =>
+  ids.includes(v as T) ? (v as T) : fallback;
+
+/** Odpoveď AI (alebo iný zdroj) → overené zadanie grafu; null, ak chýba stanica pri časovom grafe. */
 export function resolveSpec(raw: {
+  kind?: unknown;
   stations?: unknown;
   variable?: unknown;
+  variable2?: unknown;
+  stat?: unknown;
   hours?: unknown;
   title?: unknown;
+  top?: unknown;
+  noMountains?: unknown;
 }): AiChartSpec | null {
   const names = Array.isArray(raw.stations) ? raw.stations : [];
   const stations: AiChartSpec["stations"] = [];
@@ -91,14 +200,29 @@ export function resolveSpec(raw: {
     const s = typeof n === "string" ? findStation(n) : null;
     if (s && !stations.some((x) => x.id === s.id)) stations.push({ id: s.id, name: s.name });
   }
-  if (!stations.length) return null;
-  const variable = AI_CHART_VARIABLE_IDS.includes(raw.variable as AiChartVariable)
-    ? (raw.variable as AiChartVariable)
-    : "temp";
+  const variable = pickEnum(AI_CHART_VARIABLE_IDS, raw.variable, "temp");
+  let kind = pickEnum(AI_CHART_KIND_IDS, raw.kind, "line");
+  let variable2 = pickEnum<AiChartVariable | "">(AI_CHART_VARIABLE_IDS, raw.variable2, "") || null;
+  if (variable2 === variable) variable2 = null;
+  if (kind === "combo" && !variable2) kind = "line";
+  if (kind !== "combo") variable2 = null;
+  if (!isStationsKind(kind) && !stations.length) return null;
   const hours = clampHours(
     typeof raw.hours === "number" && Number.isFinite(raw.hours) ? raw.hours : 24,
   );
-  const spec = { stations: stations.slice(0, AI_CHART_MAX_STATIONS), variable, hours };
+  const top =
+    typeof raw.top === "number" && Number.isFinite(raw.top)
+      ? Math.min(30, Math.max(3, Math.round(raw.top)))
+      : DEFAULT_OPTIONS.top;
+  const spec: Omit<AiChartSpec, "title"> = {
+    kind,
+    stations: stations.slice(0, kind === "combo" ? 1 : AI_CHART_MAX_STATIONS),
+    variable,
+    variable2,
+    stat: pickEnum(AI_CHART_STAT_IDS, raw.stat, defaultStat(variable)),
+    hours,
+    options: { ...DEFAULT_OPTIONS, top, noMountains: raw.noMountains === true },
+  };
   const title =
     typeof raw.title === "string" && raw.title.trim()
       ? raw.title.trim().slice(0, 120)
@@ -147,11 +271,49 @@ export function parsePromptLocally(prompt: string): AiChartSpec | null {
   hits.sort((a, b) => a.at - b.at || norm(b.s.name).length - norm(a.s.name).length);
   const seen = new Set<number>();
   const stations = hits.filter((h) => !seen.has(h.at) && seen.add(h.at)).map((h) => h.s.name);
-  const variable = VARIABLE_WORDS.find(([, re]) => re.test(p))?.[0] ?? "temp";
+  // veličiny v poradí, v akom sú v zadaní („nárazy vetra“ = len nárazy)
+  const vars = VARIABLE_WORDS.map(([v, re]) => ({ v, at: p.search(re) }))
+    .filter((x) => x.at >= 0)
+    .sort((a, b) => a.at - b.at)
+    .map((x) => x.v);
+  const found = vars.includes("gust") ? vars.filter((v) => v !== "wind") : vars;
+  const variable = found[0] ?? "temp";
   const m = p.match(/(\d{1,3})\s*(h|hod|hodin)/);
   const d = p.match(/(\d)\s*(dni|dna|den)/);
-  const hours = m ? Number(m[1]) : d ? Number(d[1]) * 24 : /\b(den|dna|dnes)\b/.test(p) ? 24 : 24;
-  return resolveSpec({ stations, variable, hours });
+  const hours = m ? Number(m[1]) : d ? Number(d[1]) * 24 : /\bnoc/.test(p) ? 12 : 24;
+  const kind: AiChartKind = /\bmap/.test(p)
+    ? "map"
+    : /\b(rebric|top|poradi|najvyss|najnizs|najsilnejs|najteplejs|najchladnejs|najvacs)/.test(p)
+      ? "ranking"
+      : found.length > 1 && /\bkombin|\sa\s|\bspolu s/.test(p)
+        ? "combo"
+        : /\bplos/.test(p)
+          ? "area"
+          : /\bstlp/.test(p)
+            ? "bar"
+            : "line";
+  const stat: AiChartStat | undefined = /\b(minim|najnizs|najchladnejs|mraz)/.test(p)
+    ? "min"
+    : /\b(maxim|najvyss|najsilnejs|najteplejs|najvacs)/.test(p)
+      ? "max"
+      : /\bpriemer/.test(p)
+        ? "avg"
+        : /\b(uhrn|spolu|sucet)/.test(p)
+          ? "sum"
+          : /\b(teraz|aktualn|posledn[aeu] hodnot)/.test(p)
+            ? "last"
+            : undefined;
+  const top = p.match(/\btop\s*(\d{1,2})/);
+  return resolveSpec({
+    kind,
+    stations,
+    variable,
+    variable2: found[1],
+    stat,
+    hours,
+    top: top ? Number(top[1]) : undefined,
+    noMountains: /\bbez hor/.test(p),
+  });
 }
 
 /** Rosný bod (°C) z teploty a relatívnej vlhkosti (Magnusov vzorec). */
@@ -234,30 +396,128 @@ export function stationSeries(
   }
 }
 
-/** Všetky rady grafu pre zadanie (farba podľa stanice, nárazy prerušovane). */
+/** Hodinové hodnoty (bod na konci hodiny): zrážky súčet (už sú), nárazy maximum, inak priemer. */
+export function toHourly(points: ChartPoint[], variable: AiChartVariable): ChartPoint[] {
+  if (variable === "rain") return points;
+  const byHour = new Map<number, number[]>();
+  for (const p of points) {
+    const h = Math.ceil(p.t / HOUR) * HOUR;
+    const list = byHour.get(h);
+    if (list) list.push(p.v);
+    else byHour.set(h, [p.v]);
+  }
+  return [...byHour.entries()]
+    .sort((a, b) => a[0] - b[0])
+    .map(([t, vs]) => ({
+      t,
+      v:
+        Math.round(
+          (variable === "gust" ? Math.max(...vs) : vs.reduce((x, y) => x + y, 0) / vs.length) * 10,
+        ) / 10,
+    }));
+}
+
+/** Všetky rady časového grafu pre zadanie (farba podľa stanice, nárazy prerušovane). */
 export function buildChartSeries(
   spec: AiChartSpec,
   rowsByStation: Record<number, AiChartRow[]>,
   end: number,
 ): ChartSeries[] {
   const out: ChartSeries[] = [];
+  const first = spec.options.color ?? SERIES_COLORS[0]!;
+  const colorAt = (i: number) => (i === 0 ? first : SERIES_COLORS[i % SERIES_COLORS.length]!);
+  const asBar = (v: AiChartVariable) =>
+    spec.kind === "bar" || (v === "rain" && spec.kind !== "area");
+
+  if (spec.kind === "combo" && spec.variable2) {
+    const s = spec.stations[0];
+    if (!s) return out;
+    const rows = rowsByStation[s.id] ?? [];
+    ([spec.variable, spec.variable2] as const).forEach((v, axis) => {
+      const parts = stationSeries(rows, v, spec.hours, end);
+      parts.forEach((part) => {
+        const bar = v === "rain";
+        out.push({
+          label:
+            v === "wind"
+              ? part.key === "gust"
+                ? "nárazy"
+                : "priemerný vietor"
+              : AI_CHART_VARIABLES[v].label,
+          color: axis === 0 ? (part.key === "gust" ? SERIES_COLORS[2]! : first) : SERIES_COLORS[1]!,
+          dashed: part.key === "gust",
+          axis: axis as 0 | 1,
+          bar,
+          points: part.points,
+        });
+      });
+    });
+    return out;
+  }
+
   const multi = spec.stations.length > 1;
   spec.stations.forEach((s, i) => {
     for (const part of stationSeries(rowsByStation[s.id] ?? [], spec.variable, spec.hours, end)) {
       const isGust = part.key === "gust";
       const what = spec.variable === "wind" ? (isGust ? "nárazy" : "priemerný vietor") : "";
+      const bar = asBar(spec.variable);
       out.push({
         label: [multi || !what ? s.name : "", what].filter(Boolean).join(" – ") || s.name,
-        color:
-          spec.variable === "wind" && !multi && isGust
-            ? SERIES_COLORS[1]!
-            : SERIES_COLORS[i % SERIES_COLORS.length]!,
+        color: spec.variable === "wind" && !multi && isGust ? SERIES_COLORS[1]! : colorAt(i),
         dashed: multi && isGust,
-        points: part.points,
+        bar,
+        points: bar ? toHourly(part.points, isGust ? "gust" : spec.variable) : part.points,
       });
     }
   });
   return out;
+}
+
+export type StationValue = {
+  id: number;
+  name: string;
+  lat: number;
+  lon: number;
+  value: number;
+  /** čas extrému alebo poslednej hodnoty (ms), pri priemere a úhrne null */
+  t: number | null;
+};
+
+/** Hodnota každej stanice za obdobie podľa štatistiky (mapa, rebríček). */
+export function aggregateStations(
+  rowsByStation: Record<number, AiChartRow[]>,
+  variable: AiChartVariable,
+  stat: AiChartStat,
+  hours: number,
+  end: number,
+  list: ShmuStation[] = SHMU_STATIONS,
+): StationValue[] {
+  const out: StationValue[] = [];
+  for (const st of list) {
+    const rows = rowsByStation[st.id];
+    if (!rows?.length) continue;
+    // pri vetre sa na mape a v rebríčku berie priemerný vietor (nárazy majú vlastnú veličinu)
+    const points = stationSeries(rows, variable, hours, end)[0]?.points ?? [];
+    const ss = seriesStats(points);
+    if (!ss) continue;
+    const pick: { value: number; t: number | null } =
+      stat === "max"
+        ? { value: ss.max.v, t: ss.max.t }
+        : stat === "min"
+          ? { value: ss.min.v, t: ss.min.t }
+          : stat === "last"
+            ? { value: ss.last.v, t: ss.last.t }
+            : stat === "sum"
+              ? { value: ss.sum, t: null }
+              : { value: Math.round((ss.sum / points.length) * 10) / 10, t: null };
+    out.push({ id: st.id, name: st.name, lat: st.lat, lon: st.lon, ...pick });
+  }
+  return out;
+}
+
+/** Zoradenie pre rebríček: pri minime od najnižšej hodnoty, inak od najvyššej. */
+export function rankStations(values: StationValue[], stat: AiChartStat): StationValue[] {
+  return [...values].sort((a, b) => (stat === "min" ? a.value - b.value : b.value - a.value));
 }
 
 export type SeriesStats = { min: ChartPoint; max: ChartPoint; last: ChartPoint; sum: number };

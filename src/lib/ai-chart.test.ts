@@ -1,6 +1,11 @@
 import { describe, expect, it } from "vitest";
 import {
+  aggregateStations,
   buildChartSeries,
+  DEFAULT_OPTIONS,
+  rankStations,
+  toHourly,
+  type AiChartSpec,
   dewPoint,
   findStation,
   niceTicks,
@@ -10,6 +15,17 @@ import {
   stationSeries,
   type AiChartRow,
 } from "./ai-chart";
+
+const base: AiChartSpec = {
+  kind: "line",
+  stations: [],
+  variable: "temp",
+  variable2: null,
+  stat: "last",
+  hours: 24,
+  title: "",
+  options: DEFAULT_OPTIONS,
+};
 
 const row = (iso: string, p: Partial<AiChartRow>): AiChartRow => ({
   measured_at: iso,
@@ -83,20 +99,18 @@ describe("ai-chart", () => {
   it("popisy radov", () => {
     const end = Date.parse("2026-12-15T12:00:00Z");
     const one = buildChartSeries(
-      { stations: [{ id: 1, name: "A" }], variable: "wind", hours: 24, title: "" },
+      { ...base, stations: [{ id: 1, name: "A" }], variable: "wind" },
       { 1: [] },
       end,
     );
     expect(one.map((s) => s.label)).toEqual(["priemerný vietor", "nárazy"]);
     const two = buildChartSeries(
       {
+        ...base,
         stations: [
           { id: 1, name: "A" },
           { id: 2, name: "B" },
         ],
-        variable: "temp",
-        hours: 24,
-        title: "",
       },
       {},
       end,
@@ -115,5 +129,91 @@ describe("ai-chart", () => {
     expect(seriesStats([])).toBeNull();
     expect(niceTicks(-3.2, 4.1)).toEqual([-4, -2, 0, 2, 4, 6]);
     expect(niceTicks(5, 5).length).toBeGreaterThan(1);
+  });
+
+  it("typy obrázka z textu", () => {
+    expect(parsePromptLocally("Mapa nočných minimálnych teplôt")).toMatchObject({
+      kind: "map",
+      variable: "temp",
+      stat: "min",
+      hours: 12,
+    });
+    expect(
+      parsePromptLocally("Najsilnejšie nárazy vetra na Slovensku za 24 h – top 10"),
+    ).toMatchObject({
+      kind: "ranking",
+      variable: "gust",
+      stat: "max",
+      options: { top: 10 },
+    });
+    expect(parsePromptLocally("Teplota a zrážky v Bratislave na letisku za 48 h")).toMatchObject({
+      kind: "combo",
+      variable: "temp",
+      variable2: "rain",
+      hours: 48,
+      stations: [{ name: "Bratislava - Letisko" }],
+    });
+    expect(parsePromptLocally("teplota na Chopku, plošný graf")?.kind).toBe("area");
+    expect(parsePromptLocally("úhrn zrážok na mape bez horských staníc")).toMatchObject({
+      kind: "map",
+      variable: "rain",
+      stat: "sum",
+      options: { noMountains: true },
+    });
+  });
+
+  it("overí typ a druhú veličinu", () => {
+    expect(resolveSpec({ kind: "combo", stations: ["Chopok"], variable: "temp" })?.kind).toBe(
+      "line",
+    );
+    expect(
+      resolveSpec({
+        kind: "combo",
+        stations: ["Chopok", "Lomnický štít"],
+        variable: "temp",
+        variable2: "rain",
+      }),
+    ).toMatchObject({ kind: "combo", variable2: "rain", stations: [{ id: 11916 }] });
+    expect(resolveSpec({ kind: "map", variable: "gust" })).toMatchObject({
+      kind: "map",
+      stat: "max",
+    });
+    expect(resolveSpec({ kind: "line", stations: [] })).toBeNull();
+  });
+
+  it("hodinové hodnoty", () => {
+    const pts = [
+      { t: Date.parse("2026-12-15T10:10:00Z"), v: 2 },
+      { t: Date.parse("2026-12-15T10:50:00Z"), v: 4 },
+      { t: Date.parse("2026-12-15T11:20:00Z"), v: 1 },
+    ];
+    expect(toHourly(pts, "temp").map((p) => p.v)).toEqual([3, 1]);
+    expect(toHourly(pts, "gust").map((p) => p.v)).toEqual([4, 1]);
+  });
+
+  it("hodnoty staníc a rebríček", () => {
+    const end = Date.parse("2026-12-15T12:00:00Z");
+    const list = [
+      { id: 1, name: "A", lat: 48, lon: 17 },
+      { id: 2, name: "B", lat: 49, lon: 19 },
+      { id: 3, name: "C", lat: 49, lon: 20 },
+    ];
+    const rows = {
+      1: [
+        row("2026-12-15T10:00:00Z", { temp: -2, rain: 1 }),
+        row("2026-12-15T11:00:00Z", { temp: 3, rain: 0.5 }),
+      ],
+      2: [row("2026-12-15T11:30:00Z", { temp: -5, rain: 0 })],
+    };
+    const max = aggregateStations(rows, "temp", "max", 24, end, list);
+    expect(max.map((s) => [s.id, s.value])).toEqual([
+      [1, 3],
+      [2, -5],
+    ]);
+    expect(aggregateStations(rows, "rain", "sum", 24, end, list)[0]!.value).toBe(1.5);
+    expect(aggregateStations(rows, "temp", "avg", 24, end, list)[0]!.value).toBe(0.5);
+    const min = aggregateStations(rows, "temp", "min", 24, end, list);
+    expect(rankStations(min, "min").map((s) => s.id)).toEqual([2, 1]);
+    expect(rankStations(max, "max").map((s) => s.id)).toEqual([1, 2]);
   });
 });
