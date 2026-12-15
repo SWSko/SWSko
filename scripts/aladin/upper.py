@@ -153,6 +153,7 @@ LAYERS: dict[str, dict] = {
         "range": [-30, 30],
         "note": "v pásoch po 2 °C, izotermy po 2 °C, 0 °C zvýraznená",
         "isotherms": 2,
+        "bold": 0,
     },
     "z850": {
         "label": "Geopotenciál 850 hPa",
@@ -172,12 +173,13 @@ LAYERS: dict[str, dict] = {
             (1000, "#3bc9db"), (1250, "#63e6be"), (1500, "#8ce99a"), (1750, "#c0eb75"), (2000, "#ffe066"),
             (2500, "#ffc078"), (3000, "#ffa94d"), (3500, "#ff8787"), (4000, "#f03e3e"), (4500, "#c2255c"),
         ],
+        "isotherms": 250,
     },
-    "strih01": {"label": "Strih vetra 0–1 km", "unit": "m/s", "legend": SHEAR},
-    "strih03": {"label": "Strih vetra 0–3 km", "unit": "m/s", "legend": SHEAR},
-    "strih06": {"label": "Strih vetra 0–6 km", "unit": "m/s", "legend": SHEAR},
-    "li": {"label": "Lifted index (mixed layer 50 hPa)", "unit": "°C", "alpha": 200, "legend": INSTAB},
-    "si": {"label": "Showalterov index (850 hPa)", "unit": "°C", "alpha": 200, "legend": INSTAB},
+    "strih01": {"label": "Strih vetra 0–1 km", "unit": "m/s", "legend": SHEAR, "isotherms": 5},
+    "strih03": {"label": "Strih vetra 0–3 km", "unit": "m/s", "legend": SHEAR, "isotherms": 5},
+    "strih06": {"label": "Strih vetra 0–6 km", "unit": "m/s", "legend": SHEAR, "isotherms": 5},
+    "li": {"label": "Lifted index (mixed layer 50 hPa)", "unit": "°C", "alpha": 200, "legend": INSTAB, "isotherms": 2, "bold": 0},
+    "si": {"label": "Showalterov index (850 hPa)", "unit": "°C", "alpha": 200, "legend": INSTAB, "isotherms": 2, "bold": 0},
     "wmaxshear": {
         "label": "WMAXSHEAR (√(2·CAPE) × strih 0–6 km)",
         "unit": "m²/s²",
@@ -185,6 +187,7 @@ LAYERS: dict[str, dict] = {
             (200, "#d0ebff"), (300, "#74c0fc"), (400, "#63e6be"), (500, "#ffe066", "500 (silné búrky)"),
             (750, "#ffa94d"), (1000, "#e03131", "1000 (nebezpečné búrky)"), (1500, "#c2255c"), (2000, "#9c36b5"),
         ],
+        "isolevels": True,
     },
     "t2m_iso": {
         "label": "Teplota 2 m",
@@ -196,6 +199,7 @@ LAYERS: dict[str, dict] = {
         "tick": 6,
         "note": "po 1 °C, izotermy po 2 °C, 0 °C zvýraznená",
         "isotherms": 2,
+        "bold": 0,
     },
     "td2m": {
         "label": "Rosný bod 2 m",
@@ -207,17 +211,18 @@ LAYERS: dict[str, dict] = {
         "tick": 6,
         "note": "po 1 °C, izočiary po 2 °C, 0 °C zvýraznená",
         "isotherms": 2,
+        "bold": 0,
     },
-    "gradient01": {"label": "Teplotný gradient 0–1 km", "unit": "°C/km", "alpha": 190, "legend": LAPSE_LEGEND},
-    "gradient03": {"label": "Teplotný gradient 0–3 km", "unit": "°C/km", "alpha": 190, "legend": LAPSE_LEGEND},
-    "gradient26": {"label": "Teplotný gradient 2–6 km", "unit": "°C/km", "alpha": 190, "legend": LAPSE_LEGEND},
-    "sbcape": {"label": "SBCAPE (vzduch od povrchu)", "unit": "J/kg", "legend": CAPE_LEGEND},
-    "sbcin": {"label": "SBCIN (kde SBCAPE ≥ 50)", "unit": "J/kg", "alpha": 200, "legend": CIN_LEGEND},
-    "mlcape": {"label": "MLCAPE (zmiešaná vrstva 50 hPa)", "unit": "J/kg", "legend": CAPE_LEGEND},
-    "mlcin": {"label": "MLCIN (kde MLCAPE ≥ 50)", "unit": "J/kg", "alpha": 200, "legend": CIN_LEGEND},
-    "mucape": {"label": "MUCAPE (najnestabilnejšia hladina)", "unit": "J/kg", "legend": CAPE_LEGEND},
-    "mucin": {"label": "MUCIN (kde MUCAPE ≥ 50)", "unit": "J/kg", "alpha": 200, "legend": CIN_LEGEND},
-    "ecape": {"label": "ECAPE (entraining, MU)", "unit": "J/kg", "legend": CAPE_LEGEND},
+    "gradient01": {"label": "Teplotný gradient 0–1 km", "unit": "°C/km", "alpha": 190, "legend": LAPSE_LEGEND, "isotherms": 1},
+    "gradient03": {"label": "Teplotný gradient 0–3 km", "unit": "°C/km", "alpha": 190, "legend": LAPSE_LEGEND, "isotherms": 1},
+    "gradient26": {"label": "Teplotný gradient 2–6 km", "unit": "°C/km", "alpha": 190, "legend": LAPSE_LEGEND, "isotherms": 1},
+    "sbcape": {"label": "SBCAPE (vzduch od povrchu)", "unit": "J/kg", "legend": CAPE_LEGEND, "isolevels": True},
+    "sbcin": {"label": "SBCIN (kde SBCAPE ≥ 50)", "unit": "J/kg", "alpha": 200, "legend": CIN_LEGEND, "isolevels": True},
+    "mlcape": {"label": "MLCAPE (zmiešaná vrstva 50 hPa)", "unit": "J/kg", "legend": CAPE_LEGEND, "isolevels": True},
+    "mlcin": {"label": "MLCIN (kde MLCAPE ≥ 50)", "unit": "J/kg", "alpha": 200, "legend": CIN_LEGEND, "isolevels": True},
+    "mucape": {"label": "MUCAPE (najnestabilnejšia hladina)", "unit": "J/kg", "legend": CAPE_LEGEND, "isolevels": True},
+    "mucin": {"label": "MUCIN (kde MUCAPE ≥ 50)", "unit": "J/kg", "alpha": 200, "legend": CIN_LEGEND, "isolevels": True},
+    "ecape": {"label": "ECAPE (entraining, MU)", "unit": "J/kg", "legend": CAPE_LEGEND, "isolevels": True},
     "dcape": {
         "label": "DCAPE (downdraft CAPE)",
         "unit": "J/kg",
@@ -225,12 +230,14 @@ LAYERS: dict[str, dict] = {
             (200, "#d0ebff"), (400, "#74c0fc"), (600, "#ffe066"), (800, "#ffa94d"),
             (1000, "#e03131", "1000 (silné prepady)"), (1200, "#c2255c"), (1500, "#9c36b5"),
         ],
+        "isolevels": True,
     },
     "mucape_strih": {
         "label": "MUCAPE + strih 0–6 km (barby v uzloch)",
         "unit": "J/kg",
         "legend": CAPE_LEGEND,
         "vectors": True,
+        "isolevels": True,
     },
     "vietor10": {
         "label": "Prízemný vietor 10 m (barby = smer a rýchlosť v uzloch)",
@@ -248,100 +255,11 @@ LAYERS: dict[str, dict] = {
 def to_png(values: np.ndarray, layer: str) -> bytes:
     """Rovnaké ako process.to_png, ale s paletami tohto skriptu (NaN = priehľadné)."""
     spec = LAYERS[layer]
-    if spec.get("isotherms"):
-        return isotherm_png(values, spec)
+    if spec.get("isotherms") or spec.get("isolevels"):
+        return process.isoline_png(values, spec)
     process.LAYERS[layer] = {**spec, "legend": [it[:2] for it in spec["legend"]]}
     v = np.where(np.isfinite(values), values, -1e9)
     return process.to_png(v, layer)
-
-
-ISO_SCALE = 2  # izotermy v dvojnásobnom rozlíšení → na mape polovičná hrúbka čiar
-ISO_LABEL_GAP = 240  # px (v ISO_SCALE) medzi popismi izoterm
-
-
-def _upscale(values: np.ndarray, k: int) -> tuple[np.ndarray, np.ndarray]:
-    ok = np.isfinite(values)
-    h, w = values.shape
-    img = process.Image.fromarray(np.where(ok, values, 0).astype(np.float32), mode="F")
-    v = np.asarray(img.resize((w * k, h * k), process.Image.BILINEAR), dtype=np.float32)
-    m = process.Image.fromarray(ok.astype(np.uint8) * 255).resize((w * k, h * k), process.Image.NEAREST)
-    return v, np.asarray(m) > 0
-
-
-def _font(size: int):
-    from PIL import ImageFont
-
-    for path in ("/usr/share/fonts/truetype/dejavu/DejaVuSans-Bold.ttf", "C:/Windows/Fonts/arialbd.ttf"):
-        try:
-            return ImageFont.truetype(path, size)
-        except OSError:
-            pass
-    try:
-        return ImageFont.load_default(size)
-    except TypeError:  # Pillow < 10.1
-        return ImageFont.load_default()
-
-
-def label_isolines(img, v: np.ndarray, lines: np.ndarray, step: float) -> None:
-    """Hodnoty izoterm (napr. −4, 0, 6) na čiarach, najviac jeden popis v štvorci ISO_LABEL_GAP."""
-    from PIL import ImageDraw
-
-    ys, xs = np.nonzero(lines)
-    h, w = lines.shape
-    margin = 24
-    keep = (ys > margin) & (ys < h - margin) & (xs > 2 * margin) & (xs < w - 2 * margin)
-    ys, xs = ys[keep], xs[keep]
-    if not len(ys):
-        return
-    g = ISO_LABEL_GAP
-    # štvorce posunuté v každom druhom riadku – popisy nie sú v pravidelnej mriežke
-    row = ys // g
-    cell = row * (w // g + 2) + (xs + (row % 2) * g // 2) // g
-    cy, cx = row * g + g / 2, ((xs + (row % 2) * g // 2) // g) * g + g / 2 - (row % 2) * g // 2
-    dist = (ys - cy) ** 2 + (xs - cx) ** 2
-    order = np.lexsort((dist, cell))
-    first = order[np.r_[True, cell[order][1:] != cell[order][:-1]]]
-    draw = ImageDraw.Draw(img)
-    font = _font(11 * ISO_SCALE)
-    for y, x in zip(ys[first], xs[first]):
-        val = int(round(float(v[y, x]) / step) * step)
-        text = str(val).replace("-", "−")
-        draw.text((int(x), int(y)), text, font=font, anchor="mm", fill=(15, 20, 35, 255),
-                  stroke_width=2, stroke_fill=(255, 255, 255, 220))
-
-
-def isotherm_png(values: np.ndarray, spec: dict) -> bytes:
-    """Farebné pásy + tenké izotermy s popisom hodnôt (0 °C biela) v dvojnásobnom rozlíšení."""
-    v, ok = _upscale(values, ISO_SCALE)
-    bounds = np.array([b for b, *_ in spec["legend"]], dtype=np.float32)
-    idx = np.digitize(v, bounds).astype(np.uint8)
-    step = spec["isotherms"]
-    band = np.floor(v / step)
-    edge = np.zeros(v.shape, bool)
-    edge[:, 1:] |= band[:, 1:] != band[:, :-1]
-    edge[1:, :] |= band[1:, :] != band[:-1, :]
-    neg = v < 0
-    zero = np.zeros(v.shape, bool)
-    zero[:, 1:] |= neg[:, 1:] != neg[:, :-1]
-    zero[1:, :] |= neg[1:, :] != neg[:-1, :]
-    zero[:, :-1] |= zero[:, 1:].copy()  # 0 °C hrubšia (2 px)
-    zero[:-1, :] |= zero[1:, :].copy()
-    edge &= ok
-    zero &= ok
-    line_i, zero_i = len(bounds) + 1, len(bounds) + 2
-    idx[edge] = line_i
-    idx[zero] = zero_i
-    idx[~ok] = 0
-    alpha = spec.get("alpha", 230)
-    pal = [(0, 0, 0, 0)] + [hex_rgba(c, alpha) for _, c, *_ in spec["legend"]] + [(20, 20, 30, 120), (255, 255, 255, 235)]
-    img = process.Image.fromarray(idx, mode="P")
-    img.putpalette(b"".join(bytes(p) for p in pal), rawmode="RGBA")
-    img = img.convert("RGBA")
-    label_isolines(img, v, edge | zero, step)
-    img = img.quantize(colors=256, method=process.Image.Quantize.FASTOCTREE)
-    out = process.io.BytesIO()
-    img.save(out, format="PNG", optimize=True)
-    return out.getvalue()
 
 
 # ---------------------------------------------------------------------------

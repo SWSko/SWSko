@@ -12,6 +12,7 @@ from __future__ import annotations
 import numpy as np
 
 import process as aladin  # scripts/aladin/process.py (pridá dwd.py)
+import upper  # scripts/aladin/upper.py – stupnica teploty 2 m
 
 RAIN = aladin.RAIN
 CLOUD = aladin.LAYERS["oblacnost"]["legend"]
@@ -64,23 +65,26 @@ EXTRA_LAYERS: dict[str, dict] = {
         ],
     },
     "hzerocl": {
-        "label": "Nulová izoterma (priamo z modelu)",
+        "label": "Nulová izoterma",
         "unit": "m n. m.",
         "legend": [
             (0, "#5f3dc4"), (250, "#7048e8"), (500, "#4263eb"), (750, "#1c7ed6"), (1000, "#339af0"),
             (1250, "#74c0fc"), (1500, "#96f2d7"), (2000, "#c0eb75"), (2500, "#ffe066"), (3000, "#ffa94d"),
             (3500, "#ff6b6b"), (4000, "#e03131"), (4500, "#a61e4d"),
         ],
+        "isotherms": 250,
     },
     "t_g": {
         "label": "Teplota povrchu (cesty, poľadovica pri ≤ 0 °C)",
         "unit": "°C",
         "alpha": 200,
-        "legend": [
-            (-99, "#5f3dc4"), (-15, "#7048e8"), (-10, "#4263eb"), (-6, "#1c7ed6"), (-3, "#339af0"),
-            (-1, "#74c0fc"), (0, "#ffd8a8"), (2, "#c3fae8"), (5, "#8ce99a"), (10, "#c0eb75"),
-            (15, "#ffec99"), (20, "#ffd43b"), (25, "#ffa94d"), (30, "#fa5252"), (40, "#a61e4d"),
-        ],
+        "legend": upper.t2m_scale(-36, 48),  # rovnaká stupnica ako Teplota 2 m (izotermy)
+        "style": "bar",
+        "range": [-36, 48],
+        "tick": 6,
+        "note": "po 1 °C, izotermy po 2 °C, 0 °C zvýraznená",
+        "isotherms": 2,
+        "bold": 0,
     },
     "clcl": {"label": "Nízka oblačnosť (do ~2 km)", "unit": "%", "legend": CLOUD},
     "clcm": {"label": "Stredná oblačnosť (~2–7 km)", "unit": "%", "legend": CLOUD},
@@ -214,7 +218,7 @@ EXTRA_JOBS: dict[str, list[str]] = {
 }
 # body pre okresy: úloha → kľúč (maximum teploty za krok). TMIN_2M nepoužívame – v ICON-EU
 # vychádza o ~1,5 °C nižšie ako najnižšia hodinová teplota aj v hodinových krokoch.
-EXTRA_POINTS = {"tmax": "x"}
+EXTRA_POINTS = {"tmax": "x", "snowlmt": "l"}  # l = hranica sneženia (m n. m., NaN = nie je)
 DUST_JOBS = {"prach"}
 
 for _k, _v in EXTRA_LAYERS.items():  # to_png z ALADIN číta legendu z process.LAYERS
@@ -235,6 +239,7 @@ def step(job: str, fh: int, c: list[np.ndarray], state: dict) -> tuple[dict[str,
         out["pmsl"] = c[0] / 100
     elif job == "snowlmt":
         out["snowlmt"] = c[0]  # NaN = hranica nie je (všade sneh alebo všade dážď)
+        pt = c[0]  # okresné mestá: druh zrážok na verejnej mape Zrážky
     elif job == "hzerocl":
         out["hzerocl"] = c[0]
     elif job == "t_g":
@@ -316,6 +321,8 @@ def isoline_png(values: np.ndarray, spec: dict) -> bytes:
 
 def to_png(values: np.ndarray, layer: str) -> bytes:
     spec = EXTRA_LAYERS[layer]
+    if spec.get("isotherms"):
+        return aladin.isoline_png(values, spec)
     if spec.get("isolines"):
         return isoline_png(values, spec)
     return aladin.to_png(np.where(np.isfinite(values), values, -1e9), layer)

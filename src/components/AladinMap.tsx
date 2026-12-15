@@ -18,6 +18,7 @@ import {
   mergeManifests,
   nearestHour,
   validTime,
+  visibleLayers,
   type AladinManifest,
   type MapModelInfo,
 } from "@/lib/aladin";
@@ -147,9 +148,12 @@ export default function AladinMap({
         if (cancel) return;
         const m = mergeManifests(main, extra);
         setManifest(m);
+        // prvá vrstva, ktorú model má (napr. ALADIN nemá teplotu povrchu)
+        const first = visibleLayers(layers, m)[0]?.id ?? layers[0]!.id;
+        setLayer((cur) => (visibleLayers(layers, m).some((l) => l.id === cur) ? cur : first));
         // začni pri aktuálnej hodine
         const now = Math.round((Date.now() - new Date(m.run).getTime()) / 3_600_000);
-        setFh(nearestHour(m.layers[layers[0]!.id]?.hours ?? [], Math.max(1, now)));
+        setFh(nearestHour(m.layers[first]?.hours ?? [], Math.max(1, now)));
       })
       .catch(() => !cancel && setFailed(true));
     return () => {
@@ -193,9 +197,7 @@ export default function AladinMap({
   return (
     <>
       <div className="mb-3 flex flex-wrap gap-1.5" aria-label="Vrstvy modelu">
-        {layers
-          .filter((l) => !manifest || manifest.layers[l.id])
-          .map((l) => (
+        {visibleLayers(layers, manifest).map((l) => (
             <Button
               key={l.id}
               size="sm"

@@ -136,6 +136,9 @@ LAYERS: dict[str, dict] = {
     },
 }
 
+# admin: nárazy s izočiarami po 10 km/h (verejná vrstva „naraz“ ostáva bez čiar)
+LAYERS["naraz_iso"] = {**LAYERS["naraz"], "isotherms": 10}
+
 # kódy typu zrážok ALADIN → kategória legendy (200+ = konvektívne prehánky)
 PTYPE = {1: 1, 11: 1, 201: 1, 7: 2, 207: 2, 6: 3, 206: 3, 5: 4, 205: 4, 3: 5, 12: 5, 193: 5, 8: 6, 213: 6}
 
@@ -463,7 +466,9 @@ def district_hours(run_time: datetime, pts: dict[str, dict[int, np.ndarray]], se
         prev = cur
 
     def col(src: dict[int, np.ndarray], i: int, nd: int = 1) -> list:
-        return [None if fh not in src else round(float(src[fh][i]), nd) for fh in fhs]
+        return [
+            round(float(src[fh][i]), nd) if fh in src and np.isfinite(src[fh][i]) else None for fh in fhs
+        ]
 
     out = {}
     for i, seat in enumerate(seats):
@@ -480,12 +485,16 @@ def district_hours(run_time: datetime, pts: dict[str, dict[int, np.ndarray]], se
             "g": col(pts.get("g", {}), i, 0),
             "c": col(pts.get("c", {}), i, 0),
             "k": col(pts.get("k", {}), i, 0),
+            # hranica sneženia (ICON-EU); null = model ju nemá (všade sneh alebo všade dážď)
+            **({"l": col(pts["l"], i, 0)} if "l" in pts else {}),
         }
     return {"times": times, "districts": out}
 
 
 def to_png(values: np.ndarray, layer: str) -> bytes:
     spec = LAYERS[layer]
+    if spec.get("isotherms") or spec.get("isolevels"):
+        return isoline_png(values, spec)
     alpha = spec.get("alpha", 230)
     if spec.get("kind") == "categories":
         idx = values.astype(np.uint8)  # 0 = nič, 1.. = kategória
@@ -497,6 +506,120 @@ def to_png(values: np.ndarray, layer: str) -> bytes:
     pal = [(0, 0, 0, 0)] + [hex_rgba(c, alpha) for c in colors]
     img = Image.fromarray(idx, mode="P")
     img.putpalette(b"".join(bytes(p) for p in pal), rawmode="RGBA")
+    out = io.BytesIO()
+    img.save(out, format="PNG", optimize=True)
+    return out.getvalue()
+
+
+# ---------------------------------------------------------------------------
+# izočiary (admin): farebné pásy + tenké čiary s popisom hodnôt
+# ---------------------------------------------------------------------------
+
+ISO_SCALE = 2  # izočiary v dvojnásobnom rozlíšení → na mape polovičná hrúbka čiar
+ISO_LABEL_GAP = 240  # px (v ISO_SCALE) medzi popismi izočiar
+
+
+def _upscale(values: np.ndarray, k: int) -> tuple[np.ndarray, np.ndarray]:
+    ok = np.isfinite(values)
+    h, w = values.shape
+    img = Image.fromarray(np.where(ok, values, 0).astype(np.float32), mode="F")
+    v = np.asarray(img.resize((w * k, h * k), Image.BILINEAR), dtype=np.float32)
+    m = Image.fromarray(ok.astype(np.uint8) * 255).resize((w * k, h * k), Image.NEAREST)
+    return v, np.asarray(m) > 0
+
+
+def _font(size: int):
+    from PIL import ImageFont
+
+    for path in ("/usr/share/fonts/truetype/dejavu/DejaVuSans-Bold.ttf", "C:/Windows/Fonts/arialbd.ttf"):
+        try:
+            return ImageFont.truetype(path, size)
+        except OSError:
+            pass
+    try:
+        return ImageFont.load_default(size)
+    except TypeError:  # Pillow < 10.1
+        return ImageFont.load_default()
+
+
+def _iso_text(val: float) -> str:
+    text = f"{val:.0f}" if abs(val - round(val)) < 1e-6 else f"{val:.1f}".replace(".", ",")
+    return text.replace("-", "−")
+
+
+def label_isolines(img, v: np.ndarray, lines: np.ndarray, levels: np.ndarray) -> None:
+    """Hodnoty izočiar (napr. −4, 0, 6) na čiarach, najviac jeden popis v štvorci ISO_LABEL_GAP."""
+    from PIL import ImageDraw
+
+    ys, xs = np.nonzero(lines)
+    h, w = lines.shape
+    margin = 24
+    keep = (ys > margin) & (ys < h - margin) & (xs > 2 * margin) & (xs < w - 2 * margin)
+    ys, xs = ys[keep], xs[keep]
+    if not len(ys) or not len(levels):
+        return
+    g = ISO_LABEL_GAP
+    # štvorce posunuté v každom druhom riadku – popisy nie sú v pravidelnej mriežke
+    row = ys // g
+    cell = row * (w // g + 2) + (xs + (row % 2) * g // 2) // g
+    cy, cx = row * g + g / 2, ((xs + (row % 2) * g // 2) // g) * g + g / 2 - (row % 2) * g // 2
+    dist = (ys - cy) ** 2 + (xs - cx) ** 2
+    order = np.lexsort((dist, cell))
+    first = order[np.r_[True, cell[order][1:] != cell[order][:-1]]]
+    draw = ImageDraw.Draw(img)
+    font = _font(11 * ISO_SCALE)
+    for y, x in zip(ys[first], xs[first]):
+        val = float(levels[np.argmin(np.abs(levels - float(v[y, x])))])
+        draw.text((int(x), int(y)), _iso_text(val), font=font, anchor="mm", fill=(15, 20, 35, 255),
+                  stroke_width=2, stroke_fill=(255, 255, 255, 220))
+
+
+def iso_levels(spec: dict, lo: float, hi: float) -> np.ndarray:
+    """Hodnoty izočiar: po kroku `isotherms`, alebo hranice farieb stupnice (`isolevels`)."""
+    if spec.get("isotherms"):
+        step = float(spec["isotherms"])
+        if not (np.isfinite(lo) and np.isfinite(hi)):
+            return np.zeros(0, np.float32)
+        return np.arange(math.floor(lo / step), math.floor(hi / step) + 1, dtype=np.float32) * step
+    bounds = [float(b) for b, *_ in spec["legend"]]
+    return np.array([b for b in bounds if b > -99], dtype=np.float32)  # −99/−9999 = „pod stupnicou“
+
+
+def isoline_png(values: np.ndarray, spec: dict) -> bytes:
+    """Farebné pásy + tenké izočiary s popisom hodnôt v dvojnásobnom rozlíšení.
+
+    `isotherms` = krok čiar, `isolevels` = čiary na hraniciach farieb stupnice;
+    `bold` = hodnota zvýraznená bielou hrubšou čiarou (napr. 0 °C).
+    """
+    v, ok = _upscale(values, ISO_SCALE)
+    bounds = np.array([b for b, *_ in spec["legend"]], dtype=np.float32)
+    idx = np.digitize(v, bounds).astype(np.uint8)
+    fin = v[ok]
+    levels = iso_levels(spec, float(fin.min()) if fin.size else math.nan, float(fin.max()) if fin.size else math.nan)
+    band = np.digitize(v, levels) if spec.get("isolevels") else np.floor(v / float(spec["isotherms"]))
+    edge = np.zeros(v.shape, bool)
+    edge[:, 1:] |= band[:, 1:] != band[:, :-1]
+    edge[1:, :] |= band[1:, :] != band[:-1, :]
+    bold = np.zeros(v.shape, bool)
+    if spec.get("bold") is not None:
+        hi = v >= spec["bold"]
+        bold[:, 1:] |= hi[:, 1:] != hi[:, :-1]
+        bold[1:, :] |= hi[1:, :] != hi[:-1, :]
+        bold[:, :-1] |= bold[:, 1:].copy()  # zvýraznená čiara hrubšia (2 px)
+        bold[:-1, :] |= bold[1:, :].copy()
+    edge &= ok
+    bold &= ok
+    line_i, bold_i = len(bounds) + 1, len(bounds) + 2
+    idx[edge] = line_i
+    idx[bold] = bold_i
+    idx[~ok] = 0
+    alpha = spec.get("alpha", 230)
+    pal = [(0, 0, 0, 0)] + [hex_rgba(c, alpha) for _, c, *_ in spec["legend"]] + [(20, 20, 30, 120), (255, 255, 255, 235)]
+    img = Image.fromarray(idx, mode="P")
+    img.putpalette(b"".join(bytes(p) for p in pal), rawmode="RGBA")
+    img = img.convert("RGBA")
+    label_isolines(img, v, edge | bold, levels)
+    img = img.quantize(colors=256, method=Image.Quantize.FASTOCTREE)
     out = io.BytesIO()
     img.save(out, format="PNG", optimize=True)
     return out.getvalue()
@@ -560,7 +683,9 @@ def run_job(job: str, run: str, max_hours: int | None) -> dict[str, dict[int, by
                 put(job, fh, to_png(sampler.bilinear(c[0]), job))
         elif job == "naraz":
             g = np.hypot(c[0], c[1]) * 3.6
-            put(job, fh, to_png(sampler.bilinear(g), job))
+            img = sampler.bilinear(g)
+            put(job, fh, to_png(img, job))
+            put("naraz_iso", fh, to_png(img, "naraz_iso"))  # admin: s izočiarami
             if fh > 0:
                 point(fh, g)
         elif job == "t2m":

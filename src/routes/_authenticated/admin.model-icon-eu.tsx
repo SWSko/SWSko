@@ -90,8 +90,9 @@ function AdminIconEuPage() {
         Dáta: Deutscher Wetterdienst, model ICON-EU (CC BY 4.0). DWD ho vydáva na natívnej
         trojuholníkovej mriežke (~6,5 km); pred výpočtom sa prevedie na pravidelnú mriežku 0,05°.
         Vrstvy z verejného webu sú do +78 h po 1 h a potom po 3 h, výškové polia po 3 h do +120 h
-        (môžu byť z iného behu – čas behu sa ukazuje pod časovou osou). Nulová izoterma = najvyšší
-        prechod teploty cez 0 °C nad terénom; „pri zemi“ znamená mráz v celom stĺpci. Strih vetra =
+        (môžu byť z iného behu – čas behu sa ukazuje pod časovou osou). Nulová izoterma je priamo
+        z modelu (HZEROCL). Izočiary s popisom hodnôt majú teploty, nárazy, gradienty, CAPE/CIN,
+        strihy a indexy. Strih vetra =
         rozdiel vektorov vetra medzi 10 m nad zemou a 1, 3 alebo 6 km nad terénom (m/s; 10 m/s ≈ 20
         kt). Lifted index (mixed layer) = rozdiel teploty okolia a vzduchu s priemernou potenciálnou
         teplotou a vlhkosťou najnižších 50 hPa, zdvihnutého od povrchu do 500 hPa; Showalterov index

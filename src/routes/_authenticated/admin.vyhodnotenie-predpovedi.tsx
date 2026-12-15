@@ -266,7 +266,7 @@ function ForecastEvalPage() {
 
           {data.since && (
             <p className="mt-4 text-sm text-muted-foreground">
-              Porovnáva sa od {dayLabel(data.since)} – odvtedy majú uloženú predpoveď všetky modely. Staršie dni sa
+              Porovnáva sa od {Number(data.since.slice(8, 10))}. {Number(data.since.slice(5, 7))}. – odvtedy majú uloženú predpoveď všetky modely. Staršie dni sa
               nepočítajú žiadnemu modelu.
             </p>
           )}

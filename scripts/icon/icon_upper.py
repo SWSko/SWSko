@@ -77,6 +77,8 @@ def compute(run: str, fh: int, hs: np.ndarray, sampler_bounds: tuple, width: int
     # vietor 10 m má ICON-EU v hlavnom manifeste (extra.py) – tu ho vynecháme
     res.pop("_vec_vietor10", None)
     res.pop("vietor10", None)
+    # nulovú izotermu berie admin priamo z modelu (HZEROCL v hlavnom manifeste, extra.py)
+    res.pop("izoterma0", None)
     return fh, {layer: upper.to_png(sampler.bilinear(field), layer) for layer, field in res.items()}, vec
 
 

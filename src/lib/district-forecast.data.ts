@@ -143,7 +143,10 @@ export type AladinDistricts = {
     times: string[];
     districts: Record<
       string,
-      Record<"t" | "p" | "s" | "n" | "g" | "c" | "k", Array<number | null>>
+      Record<"t" | "p" | "s" | "n" | "g" | "c" | "k", Array<number | null>> & {
+        /** hranica sneženia [m n. m.] (len ICON-EU) */
+        l?: Array<number | null>;
+      }
     >;
   };
 };

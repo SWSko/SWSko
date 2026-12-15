@@ -148,6 +148,7 @@ def _run_job(model: str, job: str, run: str, max_hours: int | None) -> dict[str,
             elif job == "naraz":
                 g = c[0] * 3.6
                 put(job, fh, g)
+                put("naraz_iso", fh, g)  # admin: s izočiarami
                 if fh > 0:
                     point(fh, g)
             elif job == "t2m":

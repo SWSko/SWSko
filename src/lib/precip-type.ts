@@ -28,6 +28,8 @@ export type DistrictKind = {
   temp: number;
   /** v okrese prevažuje dážď, no najchladnejšia (vyššie položená) stanica už hlási sneženie */
   snowHigher: boolean;
+  /** hranica sneženia z modelu ICON-EU [m n. m.], ak druh vyšiel z nej */
+  snowLine?: number;
 };
 
 function median(values: number[]): number {
@@ -85,6 +87,64 @@ export function kindsByDistrict(
       }
     }
     if (best) out.set(c.name, { kind: precipKindOf(best.temp), temp: best.temp, snowHigher: false });
+  }
+  return out;
+}
+
+/** do tejto výšky pod hranicou sneženia padá dážď so snehom [m] */
+export const MIXED_BELOW_M = 200;
+/** hranica sneženia najviac takto vysoko nad mestom → „vo vyšších polohách sneženie“ [m] */
+export const HIGHER_ABOVE_M = 500;
+
+/** Druh zrážok z hranice sneženia modelu a nadmorskej výšky okresného mesta. */
+export function kindFromSnowLine(elev: number, line: number): { kind: PrecipKind; snowHigher: boolean } {
+  if (elev >= line) return { kind: "snow", snowHigher: false };
+  if (elev >= line - MIXED_BELOW_M) return { kind: "mixed", snowHigher: false };
+  return { kind: "rain", snowHigher: line - elev <= HIGHER_ABOVE_M };
+}
+
+/** Hodinová hranica sneženia ICON-EU v okresných mestách (`icon-eu/districts.json`, kľúč `l`). */
+export type SnowLineHourly = {
+  /** miestny začiatok hodiny „YYYY-MM-DDTHH:00“; hodnota platí za hodinu, ktorá ním začína */
+  times: string[];
+  districts: Record<string, { l?: Array<number | null> }>;
+};
+
+const hourFmt = new Intl.DateTimeFormat("sv-SE", {
+  timeZone: "Europe/Bratislava",
+  year: "numeric",
+  month: "2-digit",
+  day: "2-digit",
+  hour: "2-digit",
+  hourCycle: "h23",
+});
+
+/** Miestny začiatok hodiny okamihu `at` v tvare časov z districts.json. */
+export function localHourKey(at: number): string {
+  return `${hourFmt.format(at).replace(" ", "T")}:00`;
+}
+
+/**
+ * Druh zrážok podľa hranice sneženia ICON-EU pre okamih `at`. Okres, kde model hranicu
+ * nemá (všade sneh alebo všade dážď) alebo chýba výška mesta, preberie `fallback` (teploty staníc).
+ */
+export function kindsBySnowLine(
+  hourly: SnowLineHourly | null | undefined,
+  seats: Array<{ name: string; elev?: number }>,
+  at: number,
+  fallback: Map<string, DistrictKind>,
+): Map<string, DistrictKind> {
+  const idx = hourly ? hourly.times.indexOf(localHourKey(at)) : -1;
+  if (!hourly || idx < 0) return fallback;
+  const out = new Map(fallback);
+  for (const seat of seats) {
+    const line = hourly.districts[seat.name]?.l?.[idx];
+    if (line == null || !Number.isFinite(line) || seat.elev == null) continue;
+    out.set(seat.name, {
+      ...kindFromSnowLine(seat.elev, line),
+      temp: fallback.get(seat.name)?.temp ?? Number.NaN,
+      snowLine: line,
+    });
   }
   return out;
 }

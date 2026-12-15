@@ -33,8 +33,11 @@ import { getStationPrecipSums } from "@/lib/station-precip.functions";
 import { useQuery } from "@tanstack/react-query";
 import { getSkObservations } from "@/lib/observations.functions";
 import {
-  KIND_COLORS, KIND_ICON, type DistrictKind, fmtTemp, freshTempPoints, kindColor, kindsByDistrict, precipLabelKey,
+  KIND_COLORS, KIND_ICON, type DistrictKind, fmtTemp, freshTempPoints, kindColor, kindsByDistrict, kindsBySnowLine,
+  precipLabelKey,
 } from "@/lib/precip-type";
+import { fetchIconDistricts } from "@/lib/district-forecast.data";
+import SK_SEATS from "@/lib/sk-district-seats.json";
 
 /** Pásmo stupnice pre odrazivosť (index do RADAR_BANDS, -1 = pod stupnicou). */
 function bandOf(dbz: number): number {
@@ -359,7 +362,8 @@ export default function PrecipMap({ country = "SK" }: { country?: CountryCode } 
     return m;
   }, [stations1h, index, resolveOkres]);
 
-  // druh zrážok (dážď / dážď so snehom / sneženie) z teplôt staníc – len Slovensko
+  // druh zrážok (dážď / dážď so snehom / sneženie) – len Slovensko: hranica sneženia ICON-EU
+  // a výška okresného mesta; kde ju model nemá, teploty staníc
   const fetchObs = useServerFn(getSkObservations);
   const { data: observations } = useQuery({
     queryKey: ["sk-observations"],
@@ -370,17 +374,27 @@ export default function PrecipMap({ country = "SK" }: { country?: CountryCode } 
     refetchIntervalInBackground: false,
     refetchOnWindowFocus: false,
   });
+  const { data: iconDistricts } = useQuery({
+    queryKey: ["icon-eu-districts"],
+    queryFn: fetchIconDistricts,
+    enabled: country === "SK",
+    staleTime: 30 * 60_000,
+    refetchOnWindowFocus: false,
+  });
   const frameTime = grid?.time ?? 0;
   const okresKind = useMemo(() => {
     // teploty sú aktuálne – staršej radarovej snímke by už nemuseli zodpovedať
-    if (!observations?.length || !index.length || !frameTime) return new Map<string, DistrictKind>();
+    if (!index.length || !frameTime) return new Map<string, DistrictKind>();
     if (Date.now() - frameTime > 90 * 60_000) return new Map<string, DistrictKind>();
-    return kindsByDistrict(
-      freshTempPoints(observations),
-      resolveOkres,
-      index.map((it) => ({ name: it.name, lat: (it.bbox[0] + it.bbox[2]) / 2, lon: (it.bbox[1] + it.bbox[3]) / 2 })),
-    );
-  }, [observations, index, resolveOkres, frameTime]);
+    const byStations = observations?.length
+      ? kindsByDistrict(
+          freshTempPoints(observations),
+          resolveOkres,
+          index.map((it) => ({ name: it.name, lat: (it.bbox[0] + it.bbox[2]) / 2, lon: (it.bbox[1] + it.bbox[3]) / 2 })),
+        )
+      : new Map<string, DistrictKind>();
+    return kindsBySnowLine(iconDistricts?.hourly, SK_SEATS, frameTime, byStations);
+  }, [observations, iconDistricts, index, resolveOkres, frameTime]);
 
   const drift = useMemo(() => (radarField ? radarDrift(radarField) : null), [radarField]);
 
@@ -439,10 +453,17 @@ export default function PrecipMap({ country = "SK" }: { country?: CountryCode } 
     const desc = lvl ? intensityOf(name, lvl as 1 | 2).label : translate(lang, "map.precip.none");
     const st = okresStation.get(name);
     const dk = lvl ? okresKind.get(name) : undefined;
-    const kindLine = dk
-      ? `<div class="reports-tt-sub">${escapeHtml(translate(lang, "map.precip.districtTemp", { temp: fmtTemp(dk.temp) }))}${
-          dk.snowHigher ? ` · ${escapeHtml(translate(lang, "map.precip.snowHigher"))}` : ""
-        }</div>`
+    const kindParts = dk
+      ? [
+          dk.snowLine != null
+            ? translate(lang, "map.precip.snowLine", { m: String(Math.round(dk.snowLine / 50) * 50) })
+            : null,
+          Number.isFinite(dk.temp) ? translate(lang, "map.precip.districtTemp", { temp: fmtTemp(dk.temp) }) : null,
+          dk.snowHigher ? translate(lang, "map.precip.snowHigher") : null,
+        ].filter((x): x is string => !!x)
+      : [];
+    const kindLine = kindParts.length
+      ? `<div class="reports-tt-sub">${escapeHtml(kindParts.join(" · "))}</div>`
       : "";
     const stLine = st
       ? `<div class="reports-tt-sub">${escapeHtml(translate(lang, "map.precip.stationTip", { name: st.name, mm: fmtMm(st.mm) }))}</div>`

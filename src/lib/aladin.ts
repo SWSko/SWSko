@@ -80,7 +80,7 @@ export const ICON_EU_EXTRA_LAYERS: Array<{ id: string; short: string }> = [
   { id: "vietor10", short: "Prízemný vietor" },
   { id: "pmsl", short: "Tlak (izobary)" },
   { id: "snowlmt", short: "Hranica sneženia" },
-  { id: "hzerocl", short: "Nulová izoterma (model)" },
+  { id: "hzerocl", short: "Nulová izoterma" },
   { id: "t_g", short: "Teplota povrchu" },
   { id: "clcl", short: "Nízka oblačnosť" },
   { id: "clcm", short: "Stredná oblačnosť" },
@@ -218,10 +218,16 @@ export const ALADIN_UPPER_LAYERS: Array<{ id: string; short: string }> = [
 
 /** Poradie prepínačov v admine (ALADIN aj ICON); vrstvy mimo zoznamu idú na koniec. */
 const ADMIN_ORDER = [
+  "t_g",
   "t2m_iso",
   "td2m",
   "izoterma0",
+  "hzerocl",
   "oblacnost",
+  "clcl",
+  "clcm",
+  "clch",
+  "ceiling",
   "zrazky",
   "typ",
   "zrazky_sum",
@@ -229,6 +235,7 @@ const ADMIN_ORDER = [
   "sneh",
   "vietor10",
   "naraz",
+  "naraz_iso",
   "gradient01",
   "gradient03",
   "gradient26",
@@ -248,12 +255,33 @@ const ADMIN_ORDER = [
 /** V admine bez „Teplota 2 m“ – nahrádza ju Teplota 2 m (izotermy). */
 const ADMIN_HIDDEN = new Set(["t2m"]);
 
+/** Admin: vrstva s izočiarami → verejná vrstva, ktorú nahrádza (keď ju manifest má). */
+const ADMIN_REPLACES: Record<string, string> = { naraz_iso: "naraz" };
+
+/** Vrstvy, ktoré manifest má, bez tých, ktoré nahrádza dostupná vrstva s izočiarami. */
+export function visibleLayers<T extends { id: string }>(
+  layers: T[],
+  manifest: AladinManifest | null,
+): T[] {
+  if (!manifest) return layers;
+  const ids = new Set(layers.map((l) => l.id));
+  const replaced = new Set(
+    Object.entries(ADMIN_REPLACES)
+      .filter(([by]) => ids.has(by) && manifest.layers[by])
+      .map(([, id]) => id),
+  );
+  return layers.filter((l) => manifest.layers[l.id] && !replaced.has(l.id));
+}
+
 /** Zlúči zoznamy vrstiev pre admin: bez duplicít a skrytých, zoradené podľa ADMIN_ORDER. */
 export function adminLayers(
   ...lists: Array<Array<{ id: string; short: string }>>
 ): Array<{ id: string; short: string }> {
   const seen = new Set<string>();
-  const all = lists.flat().filter((l) => {
+  const withIso = lists
+    .flat()
+    .flatMap((l) => (l.id === "naraz" ? [l, { id: "naraz_iso", short: l.short }] : [l]));
+  const all = withIso.filter((l) => {
     if (ADMIN_HIDDEN.has(l.id) || seen.has(l.id)) return false;
     seen.add(l.id);
     return true;

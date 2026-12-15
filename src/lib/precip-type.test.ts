@@ -1,6 +1,7 @@
 import { describe, expect, it } from "vitest";
 import {
-  freshTempPoints, kindColor, kindsByDistrict, precipKindOf, precipLabelKey, radarAlertText, stationAlertText,
+  freshTempPoints, kindColor, kindFromSnowLine, kindsByDistrict, kindsBySnowLine, localHourKey, precipKindOf,
+  precipLabelKey, radarAlertText, stationAlertText,
 } from "./precip-type";
 
 describe("druh zrážok podľa teploty", () => {
@@ -89,5 +90,33 @@ describe("texty upozornení podľa druhu zrážok", () => {
       body: "Stanica SHMÚ Sliač zaznamenala 0,4 mm za posledných 10 minút. Teplota 1 °C.",
     });
     expect(stationAlertText("Zvolen", "Sliač", 0.4, null).title).toBe("Začali zrážky — Zvolen");
+  });
+});
+
+describe("druh zrážok podľa hranice sneženia ICON-EU", () => {
+  it("nad hranicou sneží, do 200 m pod ňou dážď so snehom, nižšie dážď", () => {
+    expect(kindFromSnowLine(700, 600)).toEqual({ kind: "snow", snowHigher: false });
+    expect(kindFromSnowLine(450, 600)).toEqual({ kind: "mixed", snowHigher: false });
+    expect(kindFromSnowLine(300, 600)).toEqual({ kind: "rain", snowHigher: true });
+    expect(kindFromSnowLine(130, 900)).toEqual({ kind: "rain", snowHigher: false });
+  });
+
+  it("vyberie hodinu v miestnom čase a bez hranice nechá teploty staníc", () => {
+    const at = Date.parse("2026-12-15T09:40:00Z"); // 10:40 v Bratislave
+    expect(localHourKey(at)).toBe("2026-12-15T10:00");
+    const hourly = {
+      times: ["2026-12-15T09:00", "2026-12-15T10:00"],
+      districts: { Poprad: { l: [900, 600] }, Trnava: { l: [null, null] } },
+    };
+    const fallback = new Map([["Trnava", { kind: "snow" as const, temp: -1, snowHigher: false }]]);
+    const kinds = kindsBySnowLine(
+      hourly,
+      [{ name: "Poprad", elev: 680 }, { name: "Trnava", elev: 146 }],
+      at,
+      fallback,
+    );
+    expect(kinds.get("Poprad")).toMatchObject({ kind: "snow", snowLine: 600 });
+    expect(kinds.get("Trnava")).toEqual(fallback.get("Trnava"));
+    expect(kindsBySnowLine(hourly, [], Date.parse("2026-12-20T10:00:00Z"), fallback)).toBe(fallback);
   });
 });

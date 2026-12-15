@@ -154,7 +154,9 @@ export const sk = {
   "map.precip.snow.heavy": "Husté sneženie",
   "map.precip.kind.snow": "Sneženie",
   "map.precip.kind.mixed": "Dážď so snehom",
-  "map.precip.kindNote": "Dážď, dážď so snehom a sneženie sa rozlišujú podľa teploty vzduchu na staniciach v okrese.",
+  "map.precip.kindNote":
+    "Dážď, dážď so snehom a sneženie sa rozlišujú podľa hranice sneženia z modelu ICON-EU (DWD) a nadmorskej výšky okresného mesta; kde ju model nemá, podľa teploty vzduchu na staniciach v okrese.",
+  "map.precip.snowLine": "Hranica sneženia (ICON-EU): {m} m n. m.",
   "map.precip.districtTemp": "Teplota vzduchu v okrese: {temp}",
   "map.precip.snowHigher": "Vo vyšších polohách sneženie",
   "map.precip.snowHigherShort": "vyššie sneh",
