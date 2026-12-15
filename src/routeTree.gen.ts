@@ -104,6 +104,7 @@ import { Route as PredpovedeIdRouteImport } from './routes/predpovede.$id'
 import { Route as WidgetRadarRouteImport } from './routes/widget.radar'
 import { Route as AuthenticatedAdminIndexRouteImport } from './routes/_authenticated/admin.index'
 import { Route as AuthenticatedAdminAerologiaRouteImport } from './routes/_authenticated/admin.aerologia'
+import { Route as AuthenticatedAdminAiObrazokRouteImport } from './routes/_authenticated/admin.ai-obrazok'
 import { Route as AuthenticatedAdminBurkyRouteImport } from './routes/_authenticated/admin.burky'
 import { Route as AuthenticatedAdminChybyRouteImport } from './routes/_authenticated/admin.chyby'
 import { Route as AuthenticatedAdminFacebookRouteImport } from './routes/_authenticated/admin.facebook'
@@ -655,6 +656,12 @@ const AuthenticatedAdminAerologiaRoute =
     path: '/aerologia',
     getParentRoute: () => AuthenticatedAdminRoute,
   } as any)
+const AuthenticatedAdminAiObrazokRoute =
+  AuthenticatedAdminAiObrazokRouteImport.update({
+    id: '/ai-obrazok',
+    path: '/ai-obrazok',
+    getParentRoute: () => AuthenticatedAdminRoute,
+  } as any)
 const AuthenticatedAdminBurkyRoute = AuthenticatedAdminBurkyRouteImport.update({
   id: '/burky',
   path: '/burky',
@@ -1172,6 +1179,7 @@ export interface FileRoutesByFullPath {
   '/pl/': typeof PlIndexRoute
   '/predpovede/': typeof PredpovedeIndexRoute
   '/admin/aerologia': typeof AuthenticatedAdminAerologiaRoute
+  '/admin/ai-obrazok': typeof AuthenticatedAdminAiObrazokRoute
   '/admin/burky': typeof AuthenticatedAdminBurkyRoute
   '/admin/chyby': typeof AuthenticatedAdminChybyRoute
   '/admin/facebook': typeof AuthenticatedAdminFacebookRoute
@@ -1336,6 +1344,7 @@ export interface FileRoutesByTo {
   '/pl': typeof PlIndexRoute
   '/predpovede': typeof PredpovedeIndexRoute
   '/admin/aerologia': typeof AuthenticatedAdminAerologiaRoute
+  '/admin/ai-obrazok': typeof AuthenticatedAdminAiObrazokRoute
   '/admin/burky': typeof AuthenticatedAdminBurkyRoute
   '/admin/chyby': typeof AuthenticatedAdminChybyRoute
   '/admin/facebook': typeof AuthenticatedAdminFacebookRoute
@@ -1508,6 +1517,7 @@ export interface FileRoutesById {
   '/pl/': typeof PlIndexRoute
   '/predpovede/': typeof PredpovedeIndexRoute
   '/_authenticated/admin/aerologia': typeof AuthenticatedAdminAerologiaRoute
+  '/_authenticated/admin/ai-obrazok': typeof AuthenticatedAdminAiObrazokRoute
   '/_authenticated/admin/burky': typeof AuthenticatedAdminBurkyRoute
   '/_authenticated/admin/chyby': typeof AuthenticatedAdminChybyRoute
   '/_authenticated/admin/facebook': typeof AuthenticatedAdminFacebookRoute
@@ -1680,6 +1690,7 @@ export interface FileRouteTypes {
     | '/pl/'
     | '/predpovede/'
     | '/admin/aerologia'
+    | '/admin/ai-obrazok'
     | '/admin/burky'
     | '/admin/chyby'
     | '/admin/facebook'
@@ -1844,6 +1855,7 @@ export interface FileRouteTypes {
     | '/pl'
     | '/predpovede'
     | '/admin/aerologia'
+    | '/admin/ai-obrazok'
     | '/admin/burky'
     | '/admin/chyby'
     | '/admin/facebook'
@@ -2015,6 +2027,7 @@ export interface FileRouteTypes {
     | '/pl/'
     | '/predpovede/'
     | '/_authenticated/admin/aerologia'
+    | '/_authenticated/admin/ai-obrazok'
     | '/_authenticated/admin/burky'
     | '/_authenticated/admin/chyby'
     | '/_authenticated/admin/facebook'
@@ -2885,6 +2898,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AuthenticatedAdminAerologiaRouteImport
       parentRoute: typeof AuthenticatedAdminRoute
     }
+    '/_authenticated/admin/ai-obrazok': {
+      id: '/_authenticated/admin/ai-obrazok'
+      path: '/ai-obrazok'
+      fullPath: '/admin/ai-obrazok'
+      preLoaderRoute: typeof AuthenticatedAdminAiObrazokRouteImport
+      parentRoute: typeof AuthenticatedAdminRoute
+    }
     '/_authenticated/admin/burky': {
       id: '/_authenticated/admin/burky'
       path: '/burky'
@@ -3408,6 +3428,7 @@ declare module '@tanstack/react-router' {
 
 interface AuthenticatedAdminRouteChildren {
   AuthenticatedAdminAerologiaRoute: typeof AuthenticatedAdminAerologiaRoute
+  AuthenticatedAdminAiObrazokRoute: typeof AuthenticatedAdminAiObrazokRoute
   AuthenticatedAdminBurkyRoute: typeof AuthenticatedAdminBurkyRoute
   AuthenticatedAdminChybyRoute: typeof AuthenticatedAdminChybyRoute
   AuthenticatedAdminFacebookRoute: typeof AuthenticatedAdminFacebookRoute
@@ -3439,6 +3460,7 @@ interface AuthenticatedAdminRouteChildren {
 
 const AuthenticatedAdminRouteChildren: AuthenticatedAdminRouteChildren = {
   AuthenticatedAdminAerologiaRoute: AuthenticatedAdminAerologiaRoute,
+  AuthenticatedAdminAiObrazokRoute: AuthenticatedAdminAiObrazokRoute,
   AuthenticatedAdminBurkyRoute: AuthenticatedAdminBurkyRoute,
   AuthenticatedAdminChybyRoute: AuthenticatedAdminChybyRoute,
   AuthenticatedAdminFacebookRoute: AuthenticatedAdminFacebookRoute,

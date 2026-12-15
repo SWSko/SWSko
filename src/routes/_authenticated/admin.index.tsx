@@ -18,6 +18,7 @@ import {
   MessageSquareWarningIcon,
   BellRingIcon,
   ActivityIcon,
+  SparklesIcon,
   BugIcon,
 } from "lucide-react";
 
@@ -63,6 +64,7 @@ const GROUPS = [
     title: "Počasie – nástroje a dáta",
     desc: "Podklady pre predpovede a mapy",
     sections: [
+      { to: "/admin/ai-obrazok", label: "AI obrázok z dát", desc: "Napíš zadanie (napr. teplota na Chopku za 24 h) a vznikne graf z meraní SHMÚ na stiahnutie", icon: SparklesIcon },
       { to: "/admin/vietor", label: "Denné nárazy vetra", desc: "Mapa s maximálnymi nárazmi staníc za zvolený deň na stiahnutie", icon: WindIcon },
       { to: "/admin/model-aladin", label: "Model ALADIN (rozšírený)", desc: "Vrstvy ako na webe + izotermy, rosný bod, prízemný vietor, nulová izoterma, strih vetra 0–1/0–3/0–6 km", icon: CloudSunIcon },
       { to: "/admin/model-icon-eu", label: "Model ICON-EU (rozšírený)", desc: "To isté pre ICON-EU (DWD) na 5 dní: vrstvy webu + výškové polia, CAPE/CIN, DCAPE, ECAPE", icon: CloudSunIcon },
