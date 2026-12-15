@@ -52,11 +52,11 @@ export function fmtValue(v: number, digits = 1): string {
     .replace("-", "−");
 }
 
-function font(px: number, bold = false) {
+export function font(px: number, bold = false) {
   return `${bold ? "bold " : ""}${Math.round(px)}px system-ui, sans-serif`;
 }
 
-function roundRect(
+export function roundRect(
   ctx: CanvasRenderingContext2D,
   x: number,
   y: number,
@@ -74,7 +74,7 @@ function roundRect(
   ctx.closePath();
 }
 
-function fitText(
+export function fitText(
   ctx: CanvasRenderingContext2D,
   text: string,
   px: number,

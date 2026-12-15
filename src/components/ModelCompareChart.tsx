@@ -11,6 +11,7 @@ import {
   XAxis,
   YAxis,
 } from "recharts";
+import ModelChartImageExport from "@/components/ModelChartImageExport";
 import type { CountryCode } from "@/lib/countries";
 import { forecastPoint } from "@/lib/district-lookup";
 import { fmtC } from "@/lib/format-num";
@@ -250,6 +251,7 @@ export default function ModelCompareChart({
               </Chip>
             ))}
           </div>
+          <ModelChartImageExport input={{ okres, rows, models: shown, view, bucket }} />
         </div>
       </div>
 
