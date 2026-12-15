@@ -4,7 +4,7 @@ import type { Database } from "@/integrations/supabase/types";
 import type { PushRow } from "@/lib/notifications.server";
 import { okresWithNeighbors, normalizeOkres } from "@/lib/okres-neighbors";
 
-export type PushKind = "flash" | "forecast" | "article" | "storm" | "report" | "wind" | "nowcast" | "frost";
+export type PushKind = "flash" | "forecast" | "article" | "storm" | "report" | "wind" | "nowcast" | "frost" | "quake";
 
 type Admin = SupabaseClient<Database>;
 
@@ -17,6 +17,7 @@ const PREF_COLUMN: Record<PushKind, string> = {
   wind: "notif_wind",
   nowcast: "notif_rain_nowcast",
   frost: "notif_frost",
+  quake: "notif_quake",
 };
 
 const normalize = normalizeOkres;
@@ -54,6 +55,7 @@ type TargetingData = {
   profiles: Array<Record<string, unknown> & { id: string }>;
   staffIds: Set<string>;
   frostOptIn: Set<string>;
+  quakeOptIn: Set<string>;
 };
 
 /** Databáza vracia najviac 1000 riadkov naraz – čítame po stránkach. */
@@ -94,6 +96,7 @@ async function fetchTargetingData(supabaseAdmin: Admin): Promise<TargetingData> 
 
   const staffIds = new Set<string>();
   const frostOptIn = new Set<string>();
+  const quakeOptIn = new Set<string>();
   const profiles: TargetingData["profiles"] = [];
   for (const ids of chunks) {
     const { data: roles } = await supabaseAdmin.from("user_roles").select("user_id, role").in("user_id", ids);
@@ -109,6 +112,16 @@ async function fetchTargetingData(supabaseAdmin: Admin): Promise<TargetingData> 
     if (!frostError) {
       for (const r of (frost ?? []) as unknown as { id: string; notif_frost?: boolean }[]) {
         if (r.notif_frost === true) frostOptIn.add(r.id);
+      }
+    }
+    // zemetrasenia: opt-in rovnako ako mráz (stĺpec notif_quake, migrácia 0020)
+    const { data: quake, error: quakeError } = await supabaseAdmin
+      .from("profiles")
+      .select("id, notif_quake" as "id")
+      .in("id", ids);
+    if (!quakeError) {
+      for (const r of (quake ?? []) as unknown as { id: string; notif_quake?: boolean }[]) {
+        if (r.notif_quake === true) quakeOptIn.add(r.id);
       }
     }
     const { data: rows, error } = await supabaseAdmin
@@ -134,7 +147,7 @@ async function fetchTargetingData(supabaseAdmin: Admin): Promise<TargetingData> 
         row["home_okres"];
     }
   }
-  return { subs, profiles, staffIds, frostOptIn };
+  return { subs, profiles, staffIds, frostOptIn, quakeOptIn };
 }
 
 /**
@@ -184,9 +197,11 @@ export async function selectSubscribers(
     countryOnly?: boolean;
     /** Používateľ, ktorý udalosť sám vytvoril (napr. autor hlásenia) – push mu nepríde. */
     excludeUserId?: string | null;
+    /** Zemetrasenie: silný otras ide používateľom zo všetkých krajín (nielen krajiny epicentra). */
+    anyCountry?: boolean;
   },
 ): Promise<PushRow[]> {
-  const { subs, profiles, staffIds, frostOptIn } = await loadTargetingData(supabaseAdmin);
+  const { subs, profiles, staffIds, frostOptIn, quakeOptIn } = await loadTargetingData(supabaseAdmin);
   if (!subs.length) return [];
 
   const prefs = new Map<
@@ -237,7 +252,12 @@ export async function selectSubscribers(
         countryAllowed: allowedCountries.includes(eventCountry),
         hasAnyLocation:
           allPlaces.length > 0 || (typeof row["home_okres"] === "string" && !!row["home_okres"]),
-        enabled: kind === "frost" ? frostOptIn.has(p.id) : row[PREF_COLUMN[kind]] !== false,
+        enabled:
+          kind === "frost"
+            ? frostOptIn.has(p.id)
+            : kind === "quake"
+              ? quakeOptIn.has(p.id)
+              : row[PREF_COLUMN[kind]] !== false,
         allOkresy: row["notif_storm_all"] === true,
         quiet:
           row["quiet_hours_enabled"] === true &&
@@ -277,6 +297,13 @@ export async function selectSubscribers(
           !pref.quiet &&
           !!target &&
           pref.ownOkresy.includes(target)
+        );
+      }
+      // Zemetrasenia: len prihlásení so zapnutou voľbou, podľa krajiny (nie okresu).
+      if (kind === "quake") {
+        const pref = s.user_id ? prefs.get(s.user_id) : undefined;
+        return (
+          !!pref && pref.enabled && (options?.anyCountry === true || pref.countryAllowed) && !pref.quiet
         );
       }
       // Upozornenia dostávajú len registrovaní (prihlásení) používatelia.

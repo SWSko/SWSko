@@ -62,6 +62,8 @@ export const sk = {
   "nav.news": "Aktuality",
   "nav.news.desc": "Novinky a články zo sveta počasia",
   "nav.astronomy.desc": "Obloha, Mesiac a polárna žiara",
+  "nav.quakes": "Zemetrasenia",
+  "nav.quakes.desc": "Otrasy v SR a strednej Európe – mapa a zoznam",
   "nav.more": "Viac",
 
   "nav.temps": "Merania staníc",

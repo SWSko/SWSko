@@ -14,11 +14,16 @@ export const Route = createFileRoute("/api/public/hooks/heat-poll")({
           const origin = new URL(request.url).origin;
           const { detectHeat } = await import("@/lib/heat.server");
           const { detectFrostPush } = await import("@/lib/frost-push.server");
-          const [heat, frostPush] = await Promise.all([
+          const { detectQuakePush } = await import("@/lib/quake-push.server");
+          const [heat, frostPush, quakePush] = await Promise.all([
             detectHeat(supabaseAdmin, origin),
             detectFrostPush(supabaseAdmin, origin),
+            // výpadok katalógu EMSC nesmie zhodiť horúčavu a mráz
+            detectQuakePush(supabaseAdmin, origin).catch((e: unknown) => ({
+              error: e instanceof Error ? e.message : String(e),
+            })),
           ]);
-          return { heat, frostPush };
+          return { heat, frostPush, quakePush };
         });
       },
     },

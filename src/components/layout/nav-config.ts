@@ -226,6 +226,7 @@ export function navFor(country: CountryCode): NavEntry[] {
       items: [
         { to: "/encyklopedia", labelKey: "nav.encyclopedia", descKey: "nav.encyclopedia.desc" },
         { to: "/obloha", labelKey: "nav.astronomy", descKey: "nav.astronomy.desc" },
+        { to: "/zemetrasenia", labelKey: "nav.quakes", descKey: "nav.quakes.desc" },
         { to: "/deti", labelKey: "nav.kids", descKey: "nav.kids.desc" },
         { to: "/navod", labelKey: "nav.guide", descKey: "nav.guide.desc" },
       ],

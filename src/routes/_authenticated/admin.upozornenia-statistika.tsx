@@ -31,6 +31,7 @@ const KIND_LABEL: Record<string, string> = {
   nowcast: "Blížiace sa zrážky",
   storm: "Búrka",
   frost: "Mráz",
+  quake: "Zemetrasenie",
   wind: "Silný vietor",
   "wind-danger": "Nebezpečný vietor",
   rain: "Dážď",

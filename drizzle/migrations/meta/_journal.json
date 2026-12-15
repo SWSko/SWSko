@@ -141,6 +141,13 @@
       "when": 1797356148689,
       "tag": "0019_apply_pending_legacy_login_attempts",
       "breakpoints": true
+    },
+    {
+      "idx": 20,
+      "version": "7",
+      "when": 1797363235732,
+      "tag": "0020_add_profile_quake_notification",
+      "breakpoints": true
     }
   ]
 }

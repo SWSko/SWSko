@@ -33,6 +33,7 @@ const profileSchema = z.object({
   notif_wind: z.boolean().default(true),
   notif_rain_nowcast: z.boolean().default(true),
   notif_frost: z.boolean().default(false),
+  notif_quake: z.boolean().default(false),
   quiet_hours_enabled: z.boolean().default(false),
   quiet_from: z.number().int().min(0).max(23).default(22),
   quiet_to: z.number().int().min(0).max(23).default(7),
@@ -40,17 +41,18 @@ const profileSchema = z.object({
 });
 
 /**
- * Opt-in na mráz (stĺpec notif_frost) sa číta a ukladá zvlášť, aby chýbajúci
+ * Opt-in voľby (mráz, zemetrasenia) sa čítajú a ukladajú zvlášť, aby chýbajúci
  * stĺpec v databáze nerozbil načítanie ani uloženie zvyšku profilu.
  */
+type OptInColumn = "notif_frost" | "notif_quake";
 // eslint-disable-next-line @typescript-eslint/no-explicit-any
-async function readFrostOptIn(supabase: any, userId: string): Promise<boolean> {
+async function readOptIn(supabase: any, userId: string, column: OptInColumn): Promise<boolean> {
   const { data, error } = await supabase
     .from("profiles")
-    .select("notif_frost")
+    .select(column)
     .eq("id", userId)
     .maybeSingle();
-  return !error && data?.notif_frost === true;
+  return !error && data?.[column] === true;
 }
 
 export const getProfile = createServerFn({ method: "GET" })
@@ -77,7 +79,8 @@ export const getProfile = createServerFn({ method: "GET" })
       const rawCountries = Array.isArray(row["notif_countries"]) ? row["notif_countries"] : [];
       const cleaned = rawCountries.filter((c) => c === "SK" || c === "CZ" || c === "AT");
       row["notif_countries"] = cleaned.length ? cleaned : ["SK"];
-      row["notif_frost"] = await readFrostOptIn(context.supabase, context.userId);
+      row["notif_frost"] = await readOptIn(context.supabase, context.userId, "notif_frost");
+      row["notif_quake"] = await readOptIn(context.supabase, context.userId, "notif_quake");
     }
     return profileSchema.parse(
       data ?? {
@@ -143,6 +146,7 @@ const profileFormSchema = z.object({
   notif_wind: z.boolean().optional(),
   notif_rain_nowcast: z.boolean().optional(),
   notif_frost: z.boolean().optional(),
+  notif_quake: z.boolean().optional(),
   quiet_hours_enabled: z.boolean().optional(),
   quiet_from: z.number().int().min(0).max(23).optional(),
   quiet_to: z.number().int().min(0).max(23).optional(),
@@ -214,6 +218,15 @@ export const updateProfile = createServerFn({ method: "POST" })
       // Kým databáza stĺpec nemá, vypnutú voľbu ticho preskočíme.
       if (frostError && data.notif_frost) {
         throw new Error("Upozornenia na mráz zatiaľ nie je možné zapnúť.");
+      }
+    }
+    if (data.notif_quake !== undefined) {
+      const { error: quakeError } = await context.supabase
+        .from("profiles")
+        .update({ notif_quake: data.notif_quake } as never)
+        .eq("id", context.userId);
+      if (quakeError && data.notif_quake) {
+        throw new Error("Upozornenia na zemetrasenia zatiaľ nie je možné zapnúť.");
       }
     }
     return { ok: true };

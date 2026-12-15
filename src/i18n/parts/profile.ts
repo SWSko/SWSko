@@ -72,6 +72,8 @@ export const sk = {
   "profile.notifTemporarilyUnavailable": "Dočasne nedostupné",
   "profile.notifRainNowcastHint": "Podľa radaru a zrážkomerných staníc SHMÚ – keď majú v tvojom okrese alebo okrese obľúbeného miesta začať zrážky do ~45 minút, alebo práve začali.",
   "profile.notifFrostLabel": "Hrozba mrazu",
+  "profile.notifQuakeLabel": "Zemetrasenia",
+  "profile.notifQuakeHint": "Otras v tvojej krajine alebo tesne za hranicou: na Slovensku od magnitúdy 2,5, v Česku, Rakúsku a Maďarsku od 3, v Poľsku od 3,5. Silné otrasy (od 4,5) z celej strednej Európy.",
   "profile.notifFrostHint": "Keď v tvojom okrese klesá teplota pri zemi (5 cm) a hrozí mráz. Len pre tvoj okres a obľúbené miesta, najviac raz za 12 h.",
   "profile.notifSummaryTitle": "Čo ti chodí",
   "profile.notifSummaryNone": "Zatiaľ nemáš zapnuté žiadne upozornenia.",

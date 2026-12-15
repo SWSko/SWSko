@@ -26,6 +26,7 @@ const SECTIONS: Array<[prefix: string, image: string]> = [
   ["/vyskove-mapy", "vyskove-mapy"],
   ["/model-aladin", "model-aladin"],
   ["/obloha", "obloha"],
+  ["/zemetrasenia", "zemetrasenia"],
   ["/aktuality", "aktuality"],
   ["/encyklopedia", "encyklopedia"],
   ["/diskusia", "diskusia"],

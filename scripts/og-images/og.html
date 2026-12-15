@@ -394,6 +394,26 @@ const THEMES = {
     drawMap(ctx, { fill: "rgba(255,255,255,0.06)", lines: "rgba(255,255,255,0.1)" }); borderGlow(ctx, "rgba(255,255,255,0.8)");
     ctx.restore(); ctx.strokeStyle = "rgba(255,255,255,0.18)"; ctx.lineWidth = 2; roundRect(ctx, 560, 40, 610, 550, 28); ctx.stroke();
   },
+  quake(ctx) {
+    drawMap(ctx, { glow: "rgba(249,115,22,0.18)" });
+    borderGlow(ctx, "rgba(255,255,255,0.4)");
+    // menšie otrasy
+    for (const [lo, la, m] of [[17.5, 47.95, 2.4], [19.6, 49.05, 1.6], [21.75, 49.0, 3.0], [20.2, 48.9, 1.3], [17.35, 48.05, 2.0]]) {
+      const [x, y] = PS(lo, la); const col = m >= 3 ? "#facc15" : m >= 2 ? "#a3e635" : "#38bdf8";
+      ctx.beginPath(); ctx.arc(x, y, 6 + m * 5, 0, 7); ctx.fillStyle = col; ctx.globalAlpha = 0.45; ctx.fill(); ctx.globalAlpha = 1; ctx.strokeStyle = col; ctx.lineWidth = 2.5; ctx.stroke();
+    }
+    // silný otras s vlnami
+    const [ex, ey] = PS(18.9, 48.55);
+    for (let i = 4; i >= 1; i--) { ctx.beginPath(); ctx.arc(ex, ey, i * 38, 0, 7); ctx.strokeStyle = `rgba(249,115,22,${0.75 - i * 0.14})`; ctx.lineWidth = 3; ctx.stroke(); }
+    ctx.save(); ctx.shadowColor = "#f97316"; ctx.shadowBlur = 30; ctx.beginPath(); ctx.arc(ex, ey, 26, 0, 7); ctx.fillStyle = "#f97316"; ctx.fill(); ctx.restore();
+    ctx.fillStyle = "#fff"; ctx.font = "800 20px Inter"; ctx.textAlign = "center"; ctx.textBaseline = "middle"; ctx.fillText("4,1", ex, ey + 1); ctx.textAlign = "left"; ctx.textBaseline = "alphabetic";
+    // seizmogram
+    ctx.save(); roundRect(ctx, 600, 470, 540, 100, 20); ctx.fillStyle = "rgba(5,10,20,0.8)"; ctx.fill(); ctx.clip();
+    ctx.strokeStyle = "#f97316"; ctx.lineWidth = 2.5; ctx.beginPath();
+    const R = rng(9);
+    for (let x = 610; x <= 1130; x += 3) { const t = (x - 610) / 520; const amp = t > 0.35 && t < 0.75 ? Math.sin((t - 0.35) * Math.PI / 0.4) * 38 : 3; const y = 520 + (R() - 0.5) * 2 * amp; if (x === 610) ctx.moveTo(x, y); else ctx.lineTo(x, y); }
+    ctx.stroke(); ctx.restore();
+  },
   sky(ctx) {
     ctx.save(); roundRect(ctx, 560, 40, 610, 550, 28); ctx.clip();
     const g = ctx.createLinearGradient(0, 40, 0, 590); g.addColorStop(0, "#020617"); g.addColorStop(1, "#1e1b4b"); ctx.fillStyle = g; ctx.fillRect(560, 40, 620, 560);
@@ -599,6 +619,7 @@ const CONFIGS = [
   T("model-aladin", "/model-aladin", "Model ALADIN 2,3 km", "Hodinová predpoveď nad Slovenskom: zrážky, búrky, vietor a sneh.", "precip", "#38bdf8", "Predpoveď modelu"),
   T("vyskove-mapy", "/vyskove-mapy", "Výškové mapy", "Teplota a vietor vo výškach – pre nadšencov meteorológie.", "upper", "#facc15", "Pre nadšencov"),
   T("radar-europa", "/radar-europa", "Radar Európa", "Zrážky a búrky nad celou strednou Európou.", "euroRadar", "#22c55e", "Európa"),
+  T("zemetrasenia", "/zemetrasenia", "Zemetrasenia", "Otrasy na Slovensku a v strednej Európe – mapa, zoznam a magnitúdy.", "quake", "#f97316", "Seizmika"),
   T("obloha", "/obloha", "Obloha a astronómia", "Fázy Mesiaca, polárna žiara a čo uvidíš dnes v noci.", "sky", "#a78bfa", "Astronómia"),
   T("aktuality", "/aktuality", "Aktuality", "Novinky a články zo sveta počasia na Slovensku.", "news", "#38bdf8", "Novinky"),
   T("encyklopedia", "/encyklopedia", "SWSkopédia", "Encyklopédia počasia: oblaky, búrky, javy a pojmy zrozumiteľne.", "encyclopedia", "#a78bfa", "Encyklopédia"),

@@ -48,6 +48,7 @@ import { Route as TlakRouteImport } from './routes/tlak'
 import { Route as TuATerazRouteImport } from './routes/tu-a-teraz'
 import { Route as VietorRouteImport } from './routes/vietor'
 import { Route as VyskoveMapyRouteImport } from './routes/vyskove-mapy'
+import { Route as ZemetraseniaRouteImport } from './routes/zemetrasenia'
 import { Route as ZrazkyRouteImport } from './routes/zrazky'
 import { Route as DotwellKnownAssetlinksDotjsonRouteImport } from './routes/[.]well-known/assetlinks[.]json'
 import { Route as AuthenticatedAdminRouteImport } from './routes/_authenticated/admin'
@@ -371,6 +372,11 @@ const VietorRoute = VietorRouteImport.update({
 const VyskoveMapyRoute = VyskoveMapyRouteImport.update({
   id: '/vyskove-mapy',
   path: '/vyskove-mapy',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const ZemetraseniaRoute = ZemetraseniaRouteImport.update({
+  id: '/zemetrasenia',
+  path: '/zemetrasenia',
   getParentRoute: () => rootRouteImport,
 } as any)
 const ZrazkyRoute = ZrazkyRouteImport.update({
@@ -1118,6 +1124,7 @@ export interface FileRoutesByFullPath {
   '/tu-a-teraz': typeof TuATerazRoute
   '/vietor': typeof VietorRoute
   '/vyskove-mapy': typeof VyskoveMapyRoute
+  '/zemetrasenia': typeof ZemetraseniaRoute
   '/zrazky': typeof ZrazkyRoute
   '/.well-known/assetlinks.json': typeof DotwellKnownAssetlinksDotjsonRoute
   '/admin': typeof AuthenticatedAdminRouteWithChildren
@@ -1283,6 +1290,7 @@ export interface FileRoutesByTo {
   '/tu-a-teraz': typeof TuATerazRoute
   '/vietor': typeof VietorRoute
   '/vyskove-mapy': typeof VyskoveMapyRoute
+  '/zemetrasenia': typeof ZemetraseniaRoute
   '/zrazky': typeof ZrazkyRoute
   '/.well-known/assetlinks.json': typeof DotwellKnownAssetlinksDotjsonRoute
   '/profil': typeof AuthenticatedProfilRoute
@@ -1454,6 +1462,7 @@ export interface FileRoutesById {
   '/tu-a-teraz': typeof TuATerazRoute
   '/vietor': typeof VietorRoute
   '/vyskove-mapy': typeof VyskoveMapyRoute
+  '/zemetrasenia': typeof ZemetraseniaRoute
   '/zrazky': typeof ZrazkyRoute
   '/.well-known/assetlinks.json': typeof DotwellKnownAssetlinksDotjsonRoute
   '/_authenticated/admin': typeof AuthenticatedAdminRouteWithChildren
@@ -1626,6 +1635,7 @@ export interface FileRouteTypes {
     | '/tu-a-teraz'
     | '/vietor'
     | '/vyskove-mapy'
+    | '/zemetrasenia'
     | '/zrazky'
     | '/.well-known/assetlinks.json'
     | '/admin'
@@ -1791,6 +1801,7 @@ export interface FileRouteTypes {
     | '/tu-a-teraz'
     | '/vietor'
     | '/vyskove-mapy'
+    | '/zemetrasenia'
     | '/zrazky'
     | '/.well-known/assetlinks.json'
     | '/profil'
@@ -1961,6 +1972,7 @@ export interface FileRouteTypes {
     | '/tu-a-teraz'
     | '/vietor'
     | '/vyskove-mapy'
+    | '/zemetrasenia'
     | '/zrazky'
     | '/.well-known/assetlinks.json'
     | '/_authenticated/admin'
@@ -2133,6 +2145,7 @@ export interface RootRouteChildren {
   TuATerazRoute: typeof TuATerazRoute
   VietorRoute: typeof VietorRoute
   VyskoveMapyRoute: typeof VyskoveMapyRoute
+  ZemetraseniaRoute: typeof ZemetraseniaRoute
   ZrazkyRoute: typeof ZrazkyRoute
   DotwellKnownAssetlinksDotjsonRoute: typeof DotwellKnownAssetlinksDotjsonRoute
   AtBleskyRoute: typeof AtBleskyRoute
@@ -2491,6 +2504,13 @@ declare module '@tanstack/react-router' {
       path: '/vyskove-mapy'
       fullPath: '/vyskove-mapy'
       preLoaderRoute: typeof VyskoveMapyRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/zemetrasenia': {
+      id: '/zemetrasenia'
+      path: '/zemetrasenia'
+      fullPath: '/zemetrasenia'
+      preLoaderRoute: typeof ZemetraseniaRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/zrazky': {
@@ -3613,6 +3633,7 @@ const rootRouteChildren: RootRouteChildren = {
   TuATerazRoute: TuATerazRoute,
   VietorRoute: VietorRoute,
   VyskoveMapyRoute: VyskoveMapyRoute,
+  ZemetraseniaRoute: ZemetraseniaRoute,
   ZrazkyRoute: ZrazkyRoute,
   DotwellKnownAssetlinksDotjsonRoute: DotwellKnownAssetlinksDotjsonRoute,
   AtBleskyRoute: AtBleskyRoute,
