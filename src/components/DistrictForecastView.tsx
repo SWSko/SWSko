@@ -25,6 +25,7 @@ import { lazyRetry } from "@/lib/lazy-retry";
 import { fmtC } from "@/lib/format-num";
 
 const HourlyForecast = lazyRetry(() => import("@/components/HourlyForecast"));
+const ModelCompareChart = lazyRetry(() => import("@/components/ModelCompareChart"));
 const RainNowcast = lazyRetry(() => import("@/components/RainNowcast"));
 const TextForecast = lazyRetry(() => import("@/components/TextForecast"));
 const DistrictOverviewMap = lazyRetry(() => import("@/components/DistrictOverviewMap"));
@@ -504,6 +505,22 @@ export default function DistrictForecastView({
                 }
               >
                 <HourlyForecast okres={okres} country={country} />
+              </Suspense>
+            </ClientOnly>
+          </section>
+
+          <section className="order-8 min-w-0">
+            <ClientOnly
+              fallback={
+                <div className="h-96 animate-pulse rounded-xl border border-border bg-card/40" />
+              }
+            >
+              <Suspense
+                fallback={
+                  <div className="h-96 animate-pulse rounded-xl border border-border bg-card/40" />
+                }
+              >
+                <ModelCompareChart okres={okres} country={country} />
               </Suspense>
             </ClientOnly>
           </section>
