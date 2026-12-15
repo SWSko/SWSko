@@ -127,6 +127,13 @@
       "when": 1797184200975,
       "tag": "0017_apply_pending_forecast_eval_cron",
       "breakpoints": true
+    },
+    {
+      "idx": 18,
+      "version": "7",
+      "when": 1797184201975,
+      "tag": "0018_legacy_login_attempts",
+      "breakpoints": true
     }
   ]
 }

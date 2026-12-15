@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState } from "react";
-import { ingestStrikes, listStrikesInBox } from "@/lib/lightning.functions";
+import { listStrikesInBox } from "@/lib/lightning.functions";
 import { LIGHTNING_STREAM_NODES, parseLightningMessage } from "@/lib/lightning-stream";
 
 export type Strike = { id: string; lat: number; lon: number; time: number; okres?: string | null };
@@ -21,7 +21,7 @@ export const STRIKE_TTL_MS = 15 * 60 * 1000;
 export function useLightning(
   enabled: boolean,
   persist = false,
-  resolveOkres?: (lat: number, lon: number) => string | null,
+  _resolveOkres?: (lat: number, lon: number) => string | null,
   /** doplnkový filter – necháme len výboje nad SR (alebo tesne pri hranici) */
   accept?: (lat: number, lon: number) => boolean,
   /** vlastný rámec oblasti (predvolene Slovensko a okolie) */
@@ -29,9 +29,6 @@ export function useLightning(
 ): Strike[] {
   const [strikes, setStrikes] = useState<Strike[]>([]);
   const wsRef = useRef<WebSocket | null>(null);
-  const bufferRef = useRef<Strike[]>([]);
-  const resolveRef = useRef(resolveOkres);
-  resolveRef.current = resolveOkres;
   const acceptRef = useRef(accept);
   acceptRef.current = accept;
   const boxRef = useRef(bbox);
@@ -81,30 +78,6 @@ export function useLightning(
     };
   }, [enabled, persist, historyTick]);
 
-  // batched upload of live strikes
-  useEffect(() => {
-    if (!enabled || !persist) return;
-    const flush = () => {
-      const batch = bufferRef.current.splice(0, 500);
-      if (!batch.length) return;
-      ingestStrikes({
-        data: {
-          strikes: batch.map((s) => ({
-            time: s.time,
-            lat: s.lat,
-            lon: s.lon,
-            okres: resolveRef.current?.(s.lat, s.lon) ?? null,
-          })),
-        },
-      }).catch(() => {});
-    };
-    const t = window.setInterval(flush, 15_000);
-    return () => {
-      window.clearInterval(t);
-      bufferRef.current = [];
-    };
-  }, [enabled, persist]);
-
   useEffect(() => {
     if (!enabled) {
       if (wsRef.current) {
@@ -141,7 +114,6 @@ export function useLightning(
           const t = obj.time;
           const id = strikeKey(t, obj.lat, obj.lon);
           const strike: Strike = { id, lat: obj.lat, lon: obj.lon, time: t };
-          if (persist) bufferRef.current.push(strike);
           setStrikes((prev) => {
             if (prev.some((s) => s.id === id)) return prev;
             const cutoff = Date.now() - STRIKE_TTL_MS;

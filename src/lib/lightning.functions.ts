@@ -1,20 +1,7 @@
 import { createServerFn } from "@tanstack/react-start";
 import { z } from "zod";
 import { createServerSupabaseClient } from "./supabase-helpers";
-import { detectStorms, dedupKey, loadLightningDistricts, resolveOkres } from "./lightning.server";
-import { getRequestUrl } from "@tanstack/react-start/server";
 import { LIGHTNING_WINDOW_MS } from "./lightning-constants";
-
-const strikeSchema = z.object({
-  time: z.number().int().positive(),
-  lat: z.number().min(45.3).max(55.4),
-  lon: z.number().min(9).max(24.8),
-  okres: z.string().trim().min(2).max(80).nullable().optional(),
-});
-
-const batchSchema = z.object({
-  strikes: z.array(strikeSchema).max(500),
-});
 
 export type StoredStrike = {
   id: string;
@@ -101,37 +88,3 @@ export const listStrikeHistory = createServerFn({ method: "GET" }).handler(async
     okres: row.okres,
   })) satisfies StoredStrike[];
 });
-
-/**
- * Stores a batch of live strikes reported by a browser. Duplicates coming from
- * several visitors watching the same storm are ignored. After writing, district
- * counts are evaluated server-side and an automatic storm report is created
- * when a district reaches the threshold.
- */
-export const ingestStrikes = createServerFn({ method: "POST" })
-  .inputValidator((input: unknown) => batchSchema.parse(input))
-  .handler(async ({ data }) => {
-    if (!data.strikes.length) return { stored: 0 };
-    const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
-    const districts = await loadLightningDistricts(new URL(getRequestUrl()).origin);
-
-    const oldest = Date.now() - LIGHTNING_WINDOW_MS;
-    const rows = data.strikes
-      .filter((s) => s.time >= oldest && s.time <= Date.now() + 60_000)
-      .map((s) => ({
-        struck_at: new Date(s.time).toISOString(),
-        lat: s.lat,
-        lon: s.lon,
-        okres: resolveOkres(districts, s.lat, s.lon),
-        dedup_key: dedupKey(s.time, s.lat, s.lon),
-      }));
-    if (!rows.length) return { stored: 0 };
-
-    const { error } = await supabaseAdmin
-      .from("lightning_strikes")
-      .upsert(rows, { onConflict: "dedup_key", ignoreDuplicates: true });
-    if (error) throw new Error(error.message);
-
-    await detectStorms(supabaseAdmin);
-    return { stored: rows.length };
-  });
