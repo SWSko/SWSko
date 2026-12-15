@@ -16,7 +16,6 @@ export const OWN_MODELS: readonly string[] = [ICON_EU_MODEL, ALADIN_MODEL];
 export const EVAL_MODELS = [
   { id: ICON_EU_MODEL, label: "ICON-EU 6,5 km (DWD)" },
   { id: ALADIN_MODEL, label: "ALADIN 2,3 km (ČHMÚ)" },
-  { id: "icon_d2", label: "ICON-D2 2,2 km" },
   { id: "icon_seamless", label: "ICON (DWD)" },
   { id: "ecmwf_ifs025", label: "ECMWF IFS" },
   { id: "meteofrance_arpege_europe", label: "ARPEGE" },
@@ -24,6 +23,9 @@ export const EVAL_MODELS = [
   { id: "ukmo_seamless", label: "UKMO" },
   { id: "gfs_seamless", label: "GFS" },
 ] as const;
+
+/** Vyhodnocované modely; staršie uložené riadky iných modelov (napr. ICON-D2) sa ignorujú. */
+export const EVAL_MODEL_IDS: ReadonlySet<string> = new Set(EVAL_MODELS.map((m) => m.id));
 
 export function modelLabel(id: string): string {
   return EVAL_MODELS.find((m) => m.id === id)?.label ?? id;

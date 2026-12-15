@@ -361,7 +361,6 @@ function ForecastEvalPage() {
           <li>„Chyba úhrnu“ je priemerná chyba v mm len v dňoch, keď pršalo alebo model dážď predpovedal.</li>
           <li>Známka 0–100 sa skladá z teploty (50 %), zrážok (30 %) a vetra (20 %). Chyba teploty 4 °C alebo nárazu 25 km/h znamená nula bodov. Zrážky sú z polovice Heidke a z polovice chyba úhrnu (10 mm = nula bodov).</li>
           <li>Známka sa počíta len zo zložiek, ktoré majú všetky modely v danom rebríčku, aby model bez údajov o vetre či zrážkach nebol zvýhodnený.</li>
-          <li>ICON-D2 pokrýva len západ Slovenska, preto má menej porovnaní. </li>
           <li>Rebríčky sa počítajú až odo dňa, keď mali predpoveď všetky modely, aby žiadny nemal viac ani menej dní než ostatné.</li>
           <li>Víťazom dňa v jednej veličine môže byť len model, ktorý ju predpovedal pre najviac staníc.</li>
         </ul>

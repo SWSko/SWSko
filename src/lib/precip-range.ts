@@ -41,7 +41,14 @@ export function precipRangeLabel(range: PrecipRange): string {
   return `${fmt(range.from)} – ${fmt(range.to)} (čas SR)`;
 }
 
-export type RangeRainRow = { station_id: string; station_name: string; measured_at: string; rain: number | string | null };
+export type RangeRainRow = {
+  station_id: string;
+  station_name: string;
+  measured_at: string;
+  rain: number | string | null;
+  /** najsilnejší náraz za 10 minút z minútového archívu SHMÚ (m/s) */
+  gust?: number | null;
+};
 /** End-stamped intervals: (from, to], one finite nonnegative value per 10-minute slot. */
 export function sumPrecipRange(rows: RangeRainRow[], range: PrecipRange) {
   const start = Date.parse(range.from), end = Date.parse(range.to);

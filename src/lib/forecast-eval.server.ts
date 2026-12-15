@@ -5,6 +5,7 @@ import { sumPrecipRange, type RangeRainRow } from "@/lib/precip-range";
 import {
   ALADIN_MODEL,
   EVAL_MODELS,
+  EVAL_MODEL_IDS,
   ICON_EU_MODEL,
   OWN_MODELS,
   EVAL_STATIONS,
@@ -493,12 +494,14 @@ export async function loadForecastEval(days: number): Promise<ForecastEval> {
     page("forecast_eval_forecasts"),
     page("forecast_eval_observations"),
   ]);
-  const f: ForecastEvalRow[] = forecasts.map((r) => ({
-    date: String(r["target_date"]),
-    stationId: Number(r["station_id"]),
-    model: String(r["model"]),
-    ...values(r),
-  }));
+  const f: ForecastEvalRow[] = forecasts
+    .filter((r) => EVAL_MODEL_IDS.has(String(r["model"])))
+    .map((r) => ({
+      date: String(r["target_date"]),
+      stationId: Number(r["station_id"]),
+      model: String(r["model"]),
+      ...values(r),
+    }));
   const o: ObservationRow[] = observations.map((r) => ({
     date: String(r["target_date"]),
     stationId: Number(r["station_id"]),

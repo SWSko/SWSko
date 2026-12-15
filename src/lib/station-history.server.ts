@@ -58,7 +58,7 @@ export async function snapshotStations(
       measured_at: row.measured_at,
       temp: prev.temp ?? null,
       wind: prev.wind ?? null,
-      gust: prev.gust ?? null,
+      gust: prev.gust ?? row.gust ?? null,
       humidity: prev.humidity ?? null,
       pressure: prev.pressure ?? null,
       rain: row.rain,

@@ -18,7 +18,7 @@ async function fetchHour(start: number): Promise<RangeRainRow[]> {
   const hit = cache.get(start);
   if (hit && Date.now() - hit.at < ttl) return hit.rows;
   const edge = edgeCache();
-  const key = new Request(`https://swsko.sk/__weather-cache/shmu-rain-hour-v2/${start}`);
+  const key = new Request(`https://swsko.sk/__weather-cache/shmu-rain-hour-v3/${start}`);
   try {
     const saved = await edge?.match(key);
     if (saved) return (await saved.json()) as RangeRainRow[];
