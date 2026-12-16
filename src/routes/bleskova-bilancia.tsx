@@ -76,7 +76,10 @@ function LightningBalancePage() {
   const [busy, setBusy] = useState(false);
 
   useEffect(() => {
-    fetch("/data/sk-districts.geojson").then((r) => r.json()).then(setGeo).catch(() => {});
+    fetch("/data/sk-districts.geojson")
+      .then((r) => r.json())
+      .then(setGeo)
+      .catch(() => {});
   }, []);
 
   const ranked = useMemo(
@@ -87,8 +90,14 @@ function LightningBalancePage() {
         .sort((a, b) => b.strikes - a.strikes),
     [data, period],
   );
-  const values = useMemo(() => Object.fromEntries(ranked.map((o) => [o.okres, o.strikes])), [ranked]);
-  const chart = useMemo(() => (data?.days ?? []).map((d) => ({ ...d, label: skDay(d.day) })), [data]);
+  const values = useMemo(
+    () => Object.fromEntries(ranked.map((o) => [o.okres, o.strikes])),
+    [ranked],
+  );
+  const chart = useMemo(
+    () => (data?.days ?? []).map((d) => ({ ...d, label: skDay(d.day) })),
+    [data],
+  );
   const maxRank = ranked[0]?.strikes ?? 1;
 
   async function download() {
@@ -143,7 +152,11 @@ function LightningBalancePage() {
           <div className="mt-6 grid grid-cols-2 gap-3 lg:grid-cols-4">
             <Kpi label="Dnes" value={data.today} />
             <Kpi label="Včera" value={data.yesterday} />
-            <Kpi label="Posledných 7 dní" value={data.d7} hint={`${nf.format(data.d30)} za 30 dní`} />
+            <Kpi
+              label="Posledných 7 dní"
+              value={data.d7}
+              hint={`${nf.format(data.d30)} za 30 dní`}
+            />
             <Kpi
               label="Tento rok"
               value={data.year}
@@ -156,7 +169,11 @@ function LightningBalancePage() {
           <section className="mt-6 rounded-xl border border-border/60 bg-card/40 p-4">
             <div className="flex flex-wrap items-center justify-between gap-3">
               <h2 className="text-sm font-semibold">Okresy podľa počtu výbojov</h2>
-              <div role="group" aria-label="Obdobie" className="flex flex-wrap rounded-lg border border-border/60 p-0.5">
+              <div
+                role="group"
+                aria-label="Obdobie"
+                className="flex flex-wrap rounded-lg border border-border/60 p-0.5"
+              >
                 {PERIODS.map((p) => (
                   <button
                     key={p}
@@ -164,7 +181,9 @@ function LightningBalancePage() {
                     aria-pressed={period === p}
                     onClick={() => navigate({ to: ".", search: { obdobie: p }, replace: true })}
                     className={`rounded-md px-2.5 py-1.5 text-sm transition-colors ${
-                      period === p ? "bg-primary/15 text-foreground" : "text-muted-foreground hover:text-foreground"
+                      period === p
+                        ? "bg-primary/15 text-foreground"
+                        : "text-muted-foreground hover:text-foreground"
                     }`}
                   >
                     {LIGHTNING_PERIOD_LABEL[p]}
@@ -189,12 +208,16 @@ function LightningBalancePage() {
 
             {ranked.length === 0 ? (
               <p className="mt-2 text-sm text-muted-foreground">
-                Za obdobie „{LIGHTNING_PERIOD_LABEL[period].toLowerCase()}“ sme nad Slovenskom nezaznamenali žiadny výboj.
+                Za obdobie „{LIGHTNING_PERIOD_LABEL[period].toLowerCase()}“ sme nad Slovenskom
+                nezaznamenali žiadny výboj.
               </p>
             ) : (
               <ol className="mt-3 grid gap-x-8 gap-y-2 sm:grid-cols-2">
                 {ranked.slice(0, 10).map((o, i) => (
-                  <li key={o.okres} className="grid grid-cols-[1.5rem_minmax(0,1fr)_auto] items-center gap-x-2">
+                  <li
+                    key={o.okres}
+                    className="grid grid-cols-[1.5rem_minmax(0,1fr)_auto] items-center gap-x-2"
+                  >
                     <span className="text-right text-xs text-muted-foreground">{i + 1}.</span>
                     <div className="min-w-0">
                       <div className="truncate text-sm font-medium">{o.okres}</div>
@@ -205,7 +228,9 @@ function LightningBalancePage() {
                         />
                       </div>
                     </div>
-                    <span className="text-sm font-semibold tabular-nums">{nf.format(o.strikes)}</span>
+                    <span className="text-sm font-semibold tabular-nums">
+                      {nf.format(o.strikes)}
+                    </span>
                   </li>
                 ))}
               </ol>
@@ -213,7 +238,11 @@ function LightningBalancePage() {
 
             <div className="mt-4 border-t border-border/50 pt-3">
               <Button variant="outline" size="sm" onClick={download} disabled={busy || !geo}>
-                {busy ? <Loader2Icon className="h-4 w-4 animate-spin" /> : <DownloadIcon className="h-4 w-4" />}
+                {busy ? (
+                  <Loader2Icon className="h-4 w-4 animate-spin" />
+                ) : (
+                  <DownloadIcon className="h-4 w-4" />
+                )}
                 Stiahnuť obrázok ({LIGHTNING_PERIOD_LABEL[period].toLowerCase()})
               </Button>
             </div>
@@ -224,11 +253,30 @@ function LightningBalancePage() {
             <div className="mt-3 h-52">
               <ResponsiveContainer width="100%" height="100%">
                 <BarChart data={chart} margin={{ top: 5, right: 5, left: -20, bottom: 0 }}>
-                  <CartesianGrid strokeDasharray="3 3" stroke="var(--border)" opacity={0.5} vertical={false} />
-                  <XAxis dataKey="label" tick={{ fontSize: 11, fill: "var(--muted-foreground)" }} stroke="var(--border)" minTickGap={24} />
-                  <YAxis tick={{ fontSize: 11, fill: "var(--muted-foreground)" }} stroke="var(--border)" allowDecimals={false} />
+                  <CartesianGrid
+                    strokeDasharray="3 3"
+                    stroke="var(--border)"
+                    opacity={0.5}
+                    vertical={false}
+                  />
+                  <XAxis
+                    dataKey="label"
+                    tick={{ fontSize: 11, fill: "var(--muted-foreground)" }}
+                    stroke="var(--border)"
+                    minTickGap={24}
+                  />
+                  <YAxis
+                    tick={{ fontSize: 11, fill: "var(--muted-foreground)" }}
+                    stroke="var(--border)"
+                    allowDecimals={false}
+                  />
                   <Tooltip
-                    contentStyle={{ background: "var(--card)", border: "1px solid var(--border)", borderRadius: 8, fontSize: 12 }}
+                    contentStyle={{
+                      background: "var(--card)",
+                      border: "1px solid var(--border)",
+                      borderRadius: 8,
+                      fontSize: 12,
+                    }}
                     cursor={{ fill: "var(--accent)", opacity: 0.3 }}
                     formatter={(v) => [nf.format(Number(v)), "Výboje"]}
                   />
@@ -239,8 +287,9 @@ function LightningBalancePage() {
           </section>
 
           <p className="mt-4 text-xs text-muted-foreground">
-            Dáta: Blitzortung.org. Počty sú orientačné – ide o výboje, ktoré náš web zachytil pri pravidelnom zbere,
-            nie o úplný oficiálny záznam; pri silných búrkach môže byť skutočný počet vyšší.
+            Dáta: Blitzortung.org. Počty sú orientačné – ide o výboje, ktoré náš web zachytil pri
+            pravidelnom zbere, nie o úplný oficiálny záznam; pri silných búrkach môže byť skutočný
+            počet vyšší.
             {data.firstDay
               ? ` Denné súčty vedieme od ${skDay(data.firstDay, true)}, staršie búrky v bilancii nie sú.`
               : " Denné súčty sa začali viesť len nedávno, bilancia sa naplní s prvými búrkami."}

@@ -24,7 +24,11 @@ export default function ShareButtons({
   const [canShare, setCanShare] = useState(false);
 
   useEffect(() => {
-    setCanShare(typeof navigator !== "undefined" && "share" in navigator && typeof navigator.share === "function");
+    setCanShare(
+      typeof navigator !== "undefined" &&
+        "share" in navigator &&
+        typeof navigator.share === "function",
+    );
   }, []);
 
   const encodedUrl = encodeURIComponent(url);
@@ -92,7 +96,9 @@ export default function ShareButtons({
   return (
     <div className={`${baseWrap} ${className ?? ""}`}>
       {showLabel && !isInline && (
-        <span className="text-sm text-muted-foreground">{isCompact ? "" : t("report.share.label")}</span>
+        <span className="text-sm text-muted-foreground">
+          {isCompact ? "" : t("report.share.label")}
+        </span>
       )}
 
       {canShare && (
@@ -119,7 +125,12 @@ export default function ShareButtons({
           title={label}
           className={`border-border/60 bg-card/60 ${color} ${isCompact ? "h-8 w-8" : ""}`}
         >
-          <a href={href} target="_blank" rel="noopener noreferrer" aria-label={t("report.share.shareOn", { name: label })}>
+          <a
+            href={href}
+            target="_blank"
+            rel="noopener noreferrer"
+            aria-label={t("report.share.shareOn", { name: label })}
+          >
             <Icon className="h-4 w-4" />
             <span className="sr-only">{label}</span>
           </a>

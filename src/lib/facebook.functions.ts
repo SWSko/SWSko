@@ -5,7 +5,14 @@ import { isStaff } from "@/lib/staff-check";
 
 type PublishReportsResult =
   | { ok: true; postId: string; okresy: number; reports: number; windOkresy: number }
-  | { ok: false; error: string; okresy: number; reports: number; windOkresy: number; reason?: string };
+  | {
+      ok: false;
+      error: string;
+      okresy: number;
+      reports: number;
+      windOkresy: number;
+      reason?: string;
+    };
 
 /**
  * Ručné spustenie: hodinový príspevok (radar + situácia) na Facebook.
@@ -63,9 +70,7 @@ export const publishReportsFn = createServerFn({ method: "POST" })
     } catch (err) {
       return fail(err instanceof Error ? err.message : "Neznáma chyba");
     }
-
   });
-
 
 /** Stav prepínača automatického uverejňovania na Facebook. */
 export const getFbAutoEnabledFn = createServerFn({ method: "GET" })
@@ -98,7 +103,9 @@ export const setFbAutoEnabledFn = createServerFn({ method: "POST" })
     z
       .object({
         enabled: z.boolean(),
-        interval: z.union([z.literal(30), z.literal(60), z.literal(120), z.literal(180), z.literal(360)]).optional(),
+        interval: z
+          .union([z.literal(30), z.literal(60), z.literal(120), z.literal(180), z.literal(360)])
+          .optional(),
       })
       .parse(input),
   )

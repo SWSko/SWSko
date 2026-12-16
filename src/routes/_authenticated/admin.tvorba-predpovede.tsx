@@ -13,7 +13,11 @@ export const Route = createFileRoute("/_authenticated/admin/tvorba-predpovede")(
           "Ručné zadanie predpovede a export brandovanej grafiky s mapou Slovenska pre Facebook a Instagram.",
       },
       { property: "og:title", content: "Tvorba predpovede | Administrácia SWS" },
-      { property: "og:description", content: "Ručná príprava predpovede počasia a obrázkov s mapou Slovenska pre Facebook a Instagram." },
+      {
+        property: "og:description",
+        content:
+          "Ručná príprava predpovede počasia a obrázkov s mapou Slovenska pre Facebook a Instagram.",
+      },
       { property: "og:type", content: "website" },
       { name: "twitter:card", content: "summary_large_image" },
     ],

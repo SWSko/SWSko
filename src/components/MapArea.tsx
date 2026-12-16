@@ -16,11 +16,25 @@ const REGION_LATLNG_BOUNDS = L.latLngBounds(
  * Prispôsobí mapu výrezu a znovu ju prispôsobí pri každej zmene veľkosti rámika
  * (otočenie mobilu, zmena okna, celá obrazovka).
  */
-export function FitArea({ geo, area, bounds }: { geo?: FeatureCollection | null; area: MapArea; bounds?: L.LatLngBoundsExpression }) {
+export function FitArea({
+  geo,
+  area,
+  bounds,
+}: {
+  geo?: FeatureCollection | null;
+  area: MapArea;
+  bounds?: L.LatLngBoundsExpression;
+}) {
   const map = useMap();
   useEffect(() => {
     const target =
-      area === "region" ? REGION_LATLNG_BOUNDS : bounds ? L.latLngBounds(bounds as L.LatLngBoundsLiteral) : geo ? L.geoJSON(geo).getBounds() : null;
+      area === "region"
+        ? REGION_LATLNG_BOUNDS
+        : bounds
+          ? L.latLngBounds(bounds as L.LatLngBoundsLiteral)
+          : geo
+            ? L.geoJSON(geo).getBounds()
+            : null;
     if (!target) return;
     let frame: number | undefined;
     const fit = () => {
@@ -76,7 +90,13 @@ export function RegionBackdrop({ area, labels = true }: { area: MapArea; labels?
           <GeoJSON
             data={neighbors}
             interactive={false}
-            style={() => ({ color: "var(--district-stroke)", weight: 1, opacity: 0.6, fillColor: "var(--district-fill)", fillOpacity: 0.35 })}
+            style={() => ({
+              color: "var(--district-stroke)",
+              weight: 1,
+              opacity: 0.6,
+              fillColor: "var(--district-fill)",
+              fillOpacity: 0.35,
+            })}
           />
         </Pane>
       ) : null}

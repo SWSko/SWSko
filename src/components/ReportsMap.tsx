@@ -91,7 +91,6 @@ function ClickPicker({
   return null;
 }
 
-
 function clusterIcon(group: Report[]): L.DivIcon {
   // Len dominantný jav a počet: viac ikon v jednom zhluku pôsobilo ako šum.
   const breakdown = javBreakdown(group);
@@ -203,7 +202,6 @@ export default function ReportsMap({
       cancel = true;
     };
   }, [geoUrl]);
-
 
   const reportsByOkres = useMemo(() => {
     const m: Record<string, Report[]> = {};
@@ -347,48 +345,59 @@ export default function ReportsMap({
                 onEachFeature={onEach}
               />
               {heat ? (
-                <HeatLayer points={heatPoints} clip={geo} stops={HEAT_SCALES.reports} mode="density" radiusKm={20} />
+                <HeatLayer
+                  points={heatPoints}
+                  clip={geo}
+                  stops={HEAT_SCALES.reports}
+                  mode="density"
+                  radiusKm={20}
+                />
               ) : null}
             </>
           ) : null}
-          {!heat && areas.map((a) =>
-            a ? (
-              <Circle
-                key={`area-${a.id}`}
-                center={a.center}
-                radius={a.radiusKm * 1000}
-                pathOptions={{
-                  color: a.color,
-                  weight: 1.5,
-                  fillColor: a.color,
-                  fillOpacity: a.opacity,
-                  opacity: 0.8,
+          {!heat &&
+            areas.map((a) =>
+              a ? (
+                <Circle
+                  key={`area-${a.id}`}
+                  center={a.center}
+                  radius={a.radiusKm * 1000}
+                  pathOptions={{
+                    color: a.color,
+                    weight: 1.5,
+                    fillColor: a.color,
+                    fillOpacity: a.opacity,
+                    opacity: 0.8,
+                  }}
+                />
+              ) : null,
+            )}
+          {!heat &&
+            clusters.map((c) => (
+              <Marker
+                key={c.key}
+                position={[c.lat, c.lon]}
+                icon={clusterIcon(c.group)}
+                eventHandlers={{
+                  click: () => {
+                    const map = mapRef.current;
+                    const pts = c.group.map((r) => L.latLng(Number(r.lat), Number(r.lon)));
+                    const bounds = L.latLngBounds(pts);
+                    const spread = !bounds.getNorthEast().equals(bounds.getSouthWest());
+                    if (map && spread && map.getZoom() < 10) {
+                      map.flyToBounds(bounds.pad(0.3), {
+                        maxZoom: map.getZoom() + 3,
+                        duration: 0.5,
+                      });
+                      return;
+                    }
+                    setSelectedLabel(null);
+                    setSelectedOkres(null);
+                    setSelected(c.group);
+                  },
                 }}
               />
-            ) : null,
-          )}
-          {!heat && clusters.map((c) => (
-            <Marker
-              key={c.key}
-              position={[c.lat, c.lon]}
-              icon={clusterIcon(c.group)}
-              eventHandlers={{
-                click: () => {
-                  const map = mapRef.current;
-                  const pts = c.group.map((r) => L.latLng(Number(r.lat), Number(r.lon)));
-                  const bounds = L.latLngBounds(pts);
-                  const spread = !bounds.getNorthEast().equals(bounds.getSouthWest());
-                  if (map && spread && map.getZoom() < 10) {
-                    map.flyToBounds(bounds.pad(0.3), { maxZoom: map.getZoom() + 3, duration: 0.5 });
-                    return;
-                  }
-                  setSelectedLabel(null);
-                  setSelectedOkres(null);
-                  setSelected(c.group);
-                },
-              }}
-            />
-          ))}
+            ))}
           <ClickPicker active={picking} onPoint={(p) => onPoint?.(p)} />
           {point ? (
             <Circle
@@ -411,9 +420,10 @@ export default function ReportsMap({
           </button>
         ) : null}
 
-
         <div className="pointer-events-none absolute bottom-2 right-2 z-[500] hidden max-w-[260px] rounded-lg border border-border/70 bg-background/85 px-3 py-2 text-[11px] shadow-lg backdrop-blur sm:block">
-          <div className="mb-1 font-medium text-foreground/90">{t("map.reports.phenomenonTypes")}</div>
+          <div className="mb-1 font-medium text-foreground/90">
+            {t("map.reports.phenomenonTypes")}
+          </div>
           <div className="grid grid-cols-2 gap-x-3 gap-y-1">
             {Object.entries(JAV_STYLE).map(([name, s]) => (
               <span key={name} className="flex items-center gap-1.5 text-muted-foreground">
@@ -430,7 +440,10 @@ export default function ReportsMap({
         </div>
       </div>
       {selected ? (
-        <div ref={detailRef} className="mt-2 scroll-mt-36 rounded-lg border border-border bg-card/80 p-3">
+        <div
+          ref={detailRef}
+          className="mt-2 scroll-mt-36 rounded-lg border border-border bg-card/80 p-3"
+        >
           <div className="mb-2 flex items-center justify-between gap-2">
             <div className="text-sm font-semibold">
               {selectedLabel ? `${t("map.district")} ${selectedLabel} — ` : ""}
@@ -500,37 +513,42 @@ export default function ReportsMap({
                   ) : null}
                   <div className="flex items-center justify-between gap-2 text-[11px] text-muted-foreground">
                     <span>
-                      — {r.is_auto ? t("map.reports.fromStations") : (r.author_name ?? t("map.reports.anonymous"))}
+                      —{" "}
+                      {r.is_auto
+                        ? t("map.reports.fromStations")
+                        : (r.author_name ?? t("map.reports.anonymous"))}
                     </span>
                     <span className="flex items-center">
-                    <SingleReportImageButton report={r} />
-                    <button
-                      type="button"
-                      onClick={() => shareReport(r, t)}
-                      className="inline-flex min-h-8 items-center gap-1 rounded-md px-2 font-semibold text-primary hover:bg-accent/40"
-                    >
-                      <Share2 className="h-3.5 w-3.5" />
-                      {t("map.reports.share")}
-                    </button>
+                      <SingleReportImageButton report={r} />
+                      <button
+                        type="button"
+                        onClick={() => shareReport(r, t)}
+                        className="inline-flex min-h-8 items-center gap-1 rounded-md px-2 font-semibold text-primary hover:bg-accent/40"
+                      >
+                        <Share2 className="h-3.5 w-3.5" />
+                        {t("map.reports.share")}
+                      </button>
                     </span>
                   </div>
                 </li>
               ))}
             </ul>
           ) : (
-            <div className="text-xs text-muted-foreground">
-              {t("map.reports.noneInDistrict")}
-            </div>
+            <div className="text-xs text-muted-foreground">{t("map.reports.noneInDistrict")}</div>
           )}
           {selectedOkres && (reportsByOkres[selectedOkres] ?? []).length > 3 ? (
             <div className="mt-2 text-[11px] text-muted-foreground">
-              {t("map.reports.showingLatest", { count: (reportsByOkres[selectedOkres] ?? []).length })}
+              {t("map.reports.showingLatest", {
+                count: (reportsByOkres[selectedOkres] ?? []).length,
+              })}
             </div>
           ) : null}
         </div>
       ) : null}
       <div className="mt-2 rounded-lg border border-border/70 bg-background/85 px-3 py-2 text-[11px] sm:hidden">
-        <div className="mb-1 font-medium text-foreground/90">{t("map.reports.phenomenonTypes")}</div>
+        <div className="mb-1 font-medium text-foreground/90">
+          {t("map.reports.phenomenonTypes")}
+        </div>
         <div className="grid grid-cols-2 gap-x-3 gap-y-1">
           {Object.entries(JAV_STYLE).map(([name, s]) => (
             <span key={name} className="flex items-center gap-1.5 text-muted-foreground">

@@ -20,7 +20,10 @@ export const Route = createFileRoute("/_authenticated/admin/model-icon-eu")({
     meta: [
       { title: "Model ICON-EU (rozšírený) | Administrácia SWS" },
       { property: "og:title", content: "Model ICON-EU (rozšírený) | Administrácia SWS" },
-      { property: "og:description", content: "Rozšírené mapy ICON-EU 6,5 km a sťahovanie obrázkov pre zvolenú oblasť." },
+      {
+        property: "og:description",
+        content: "Rozšírené mapy ICON-EU 6,5 km a sťahovanie obrázkov pre zvolenú oblasť.",
+      },
       { property: "og:type", content: "website" },
       { name: "twitter:card", content: "summary" },
       {
@@ -77,29 +80,28 @@ function AdminIconEuPage() {
         prepočítaný na hladinu mora s izobarami po 4 hPa; hranica sneženia (kde chýba, sneží všade
         alebo nikde); nulová izoterma z modelu; teplota povrchu pôdy a ciest (≤ 0 °C pri mokrom
         povrchu = riziko poľadovice); oblačnosť nízka, stredná a vysoká; základňa oblačnosti nad
-        terénom (do 200 m hmla a veľmi nízka oblačnosť); LPI = potenciál bleskov z konvekčnej
-        schémy (max. za krok, nad ~5 J/kg búrky pravdepodobné); vrchol a základňa konvekčnej
-        oblačnosti; konvekčné zrážky (prehánky a búrky) a ich podiel na celkových; simulovaný
-        satelit = ako by model videl Meteosat (IR 10,8 µm a vodná para 6,2 µm); globálne žiarenie
-        (priame + rozptýlené, priemer za krok – podklad pre fotovoltiku); zrážateľná voda (nad ~30
-        mm riziko intenzívnych zrážok); výška zmiešanej vrstvy (pod ~300 m slabý rozptyl
-        znečistenia, smog). Denné maximá v predpovedi po okresoch berieme z maxima teploty za
-        každý krok modelu (TMAX_2M); minimá z hodinových hodnôt (TMIN_2M vychádza podozrivo nízko).
+        terénom (do 200 m hmla a veľmi nízka oblačnosť); LPI = potenciál bleskov z konvekčnej schémy
+        (max. za krok, nad ~5 J/kg búrky pravdepodobné); vrchol a základňa konvekčnej oblačnosti;
+        konvekčné zrážky (prehánky a búrky) a ich podiel na celkových; simulovaný satelit = ako by
+        model videl Meteosat (IR 10,8 µm a vodná para 6,2 µm); globálne žiarenie (priame +
+        rozptýlené, priemer za krok – podklad pre fotovoltiku); zrážateľná voda (nad ~30 mm riziko
+        intenzívnych zrážok); výška zmiešanej vrstvy (pod ~300 m slabý rozptyl znečistenia, smog).
+        Denné maximá v predpovedi po okresoch berieme z maxima teploty za každý krok modelu
+        (TMAX_2M); minimá z hodinových hodnôt (TMIN_2M vychádza podozrivo nízko).
       </p>
       <p className="mt-2 text-xs text-muted-foreground">
         Dáta: Deutscher Wetterdienst, model ICON-EU (CC BY 4.0). DWD ho vydáva na natívnej
         trojuholníkovej mriežke (~6,5 km); pred výpočtom sa prevedie na pravidelnú mriežku 0,05°.
         Vrstvy z verejného webu sú do +78 h po 1 h a potom po 3 h, výškové polia po 3 h do +120 h
-        (môžu byť z iného behu – čas behu sa ukazuje pod časovou osou). Nulová izoterma je priamo
-        z modelu (HZEROCL). Izočiary s popisom hodnôt majú teploty, nárazy, gradienty, CAPE/CIN,
-        strihy a indexy. Strih vetra =
-        rozdiel vektorov vetra medzi 10 m nad zemou a 1, 3 alebo 6 km nad terénom (m/s; 10 m/s ≈ 20
-        kt). Lifted index (mixed layer) = rozdiel teploty okolia a vzduchu s priemernou potenciálnou
-        teplotou a vlhkosťou najnižších 50 hPa, zdvihnutého od povrchu do 500 hPa; Showalterov index
-        to isté pre vzduch z 850 hPa (nad horami vyššími než hladina 850 hPa sa nezobrazuje).
-        Záporné hodnoty = labilné ovzdušie, pod −4 silná labilita. WMAXSHEAR = √(2·CAPE) × strih 0–6
-        km, kde CAPE je CAPE ML priamo z modelu; nad ~500 m²/s² prostredie pre silné búrky, nad
-        ~1000 pre nebezpečné.
+        (môžu byť z iného behu – čas behu sa ukazuje pod časovou osou). Nulová izoterma je priamo z
+        modelu (HZEROCL). Izočiary s popisom hodnôt majú teploty, nárazy, gradienty, CAPE/CIN,
+        strihy a indexy. Strih vetra = rozdiel vektorov vetra medzi 10 m nad zemou a 1, 3 alebo 6 km
+        nad terénom (m/s; 10 m/s ≈ 20 kt). Lifted index (mixed layer) = rozdiel teploty okolia a
+        vzduchu s priemernou potenciálnou teplotou a vlhkosťou najnižších 50 hPa, zdvihnutého od
+        povrchu do 500 hPa; Showalterov index to isté pre vzduch z 850 hPa (nad horami vyššími než
+        hladina 850 hPa sa nezobrazuje). Záporné hodnoty = labilné ovzdušie, pod −4 silná labilita.
+        WMAXSHEAR = √(2·CAPE) × strih 0–6 km, kde CAPE je CAPE ML priamo z modelu; nad ~500 m²/s²
+        prostredie pre silné búrky, nad ~1000 pre nebezpečné.
       </p>
       <p className="mt-2 text-xs text-muted-foreground">
         SB/ML/MU CAPE a CIN počítame sami rovnakými vzorcami ako pri ALADIN z hladín 1000–200 hPa

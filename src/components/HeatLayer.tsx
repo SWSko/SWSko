@@ -53,7 +53,8 @@ export default function HeatLayer({
     const nw = crs.latLngToPoint(bounds.getNorthWest(), ZOOM);
     const se = crs.latLngToPoint(bounds.getSouthEast(), ZOOM);
     const scale = 600 / (se.x - nw.x);
-    const W = 600, H = Math.max(1, Math.round((se.y - nw.y) * scale));
+    const W = 600,
+      H = Math.max(1, Math.round((se.y - nw.y) * scale));
     const px = (lat: number, lon: number) => {
       const p = crs.latLngToPoint(L.latLng(lat, lon), ZOOM);
       return [(p.x - nw.x) * scale, (p.y - nw.y) * scale] as const;
@@ -74,7 +75,9 @@ export default function HeatLayer({
       const maxPx = maxKm ? maxKm * pxKm : Infinity;
       for (let y = 0; y < H; y += step) {
         for (let x = 0; x < W; x += step) {
-          let n = 0, d = 0, near = Infinity;
+          let n = 0,
+            d = 0,
+            near = Infinity;
           for (const [qx, qy, v] of pts) {
             const d2 = (qx - x) ** 2 + (qy - y) ** 2;
             if (d2 < near) near = d2;
@@ -84,7 +87,8 @@ export default function HeatLayer({
           }
           // Ďaleko od hlásení plocha postupne mizne (žiadne údaje = žiadna farba).
           const dist = Math.sqrt(near);
-          const fade = dist <= maxPx * 0.6 ? 1 : Math.max(0, 1 - (dist - maxPx * 0.6) / (maxPx * 0.4));
+          const fade =
+            dist <= maxPx * 0.6 ? 1 : Math.max(0, 1 - (dist - maxPx * 0.6) / (maxPx * 0.4));
           if (fade <= 0) continue;
           const val = n / d;
           if (minValue != null && val < minValue) continue;
@@ -93,7 +97,10 @@ export default function HeatLayer({
           for (let yy = 0; yy < step && y + yy < H; yy++)
             for (let xx = 0; xx < step && x + xx < W; xx++) {
               const i = ((y + yy) * W + x + xx) * 4;
-              img.data[i] = r; img.data[i + 1] = g; img.data[i + 2] = b; img.data[i + 3] = a;
+              img.data[i] = r;
+              img.data[i + 1] = g;
+              img.data[i + 2] = b;
+              img.data[i + 3] = a;
             }
         }
       }
@@ -103,7 +110,8 @@ export default function HeatLayer({
       const c = bounds.getCenter();
       const r = Math.max(4, Math.abs(px(c.lat + radiusKm / 111, c.lng)[1] - px(c.lat, c.lng)[1]));
       const acc = document.createElement("canvas");
-      acc.width = W; acc.height = H;
+      acc.width = W;
+      acc.height = H;
       const a = acc.getContext("2d")!;
       const weight = Math.min(0.5, 6 / Math.sqrt(pts.length + 1));
       for (const [x, y, v] of pts) {
@@ -118,7 +126,9 @@ export default function HeatLayer({
         const v = dens.data[i + 3]! / 255;
         if (v < 0.03) continue;
         const [rr, gg, bb] = colorAt(stops, v);
-        img.data[i] = rr; img.data[i + 1] = gg; img.data[i + 2] = bb;
+        img.data[i] = rr;
+        img.data[i + 1] = gg;
+        img.data[i + 2] = bb;
         img.data[i + 3] = Math.min(255, 70 + v * 200);
       }
       ctx.putImageData(img, 0, 0);

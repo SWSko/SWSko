@@ -53,7 +53,9 @@ export default function UserGeoMap({
   const [zoom, setZoom] = useState(0);
   const labelled = useMemo(() => {
     const sorted = [...shown].sort((a, b) => b[metric] - a[metric]);
-    return new Set((zoom >= ALL_LABELS_ZOOM ? sorted : sorted.slice(0, TOP_LABELS)).map((o) => o.okres));
+    return new Set(
+      (zoom >= ALL_LABELS_ZOOM ? sorted : sorted.slice(0, TOP_LABELS)).map((o) => o.okres),
+    );
   }, [shown, metric, zoom]);
 
   const heat: HeatPoint[] = useMemo(
@@ -81,7 +83,14 @@ export default function UserGeoMap({
         <FitToBounds data={geo} />
         <ZoomWatcher onZoom={setZoom} />
         {view === "heat" && heat.length > 0 && (
-          <HeatLayer points={heat} clip={geo} stops={HEAT_SCALES.reports} mode="density" radiusKm={30} opacity={0.85} />
+          <HeatLayer
+            points={heat}
+            clip={geo}
+            stops={HEAT_SCALES.reports}
+            mode="density"
+            radiusKm={30}
+            opacity={0.85}
+          />
         )}
         <GeoJSON
           key={`${view}:${metric}:${max}`}

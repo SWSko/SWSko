@@ -5,7 +5,9 @@ import { RAIN_ALERTS_AVAILABLE } from "./rain-alerts-config";
 
 describe("pozastavené slovenské dažďové upozornenia", () => {
   it("nečíta radar ani stanice a neposiela ani nezaraďuje push", async () => {
-    const fetcher = vi.fn(() => { throw new Error("Unexpected outbound request"); });
+    const fetcher = vi.fn(() => {
+      throw new Error("Unexpected outbound request");
+    });
     const client = createClient("https://test.invalid", "test-key", {
       auth: { persistSession: false, autoRefreshToken: false },
       global: { fetch: fetcher },

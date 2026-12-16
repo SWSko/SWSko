@@ -20,8 +20,7 @@ export const Route = createFileRoute("/radar-europa")({
       { title: "Radar Európa — zrážky nad celou Európou | Severe Weather Slovakia" },
       {
         name: "description",
-        content:
-          "Európsky radar OPERA na detailnej satelitnej mape s izobarami modelu DWD ICON.",
+        content: "Európsky radar OPERA na detailnej satelitnej mape s izobarami modelu DWD ICON.",
       },
       { property: "og:title", content: "Radar Európa — SWS" },
       {

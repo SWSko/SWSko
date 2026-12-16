@@ -68,7 +68,15 @@ function fmt(value: number | null | undefined, unit: string, digits = 0): string
 function uvLabel(uv: number | null): string {
   if (uv == null) return "–";
   const level =
-    uv < 3 ? "nízky" : uv < 6 ? "stredný" : uv < 8 ? "vysoký" : uv < 11 ? "veľmi vysoký" : "extrémny";
+    uv < 3
+      ? "nízky"
+      : uv < 6
+        ? "stredný"
+        : uv < 8
+          ? "vysoký"
+          : uv < 11
+            ? "veľmi vysoký"
+            : "extrémny";
   return `${uv.toFixed(0)} · ${level}`;
 }
 
@@ -169,9 +177,7 @@ export default function HourlyForecast({
                 {tile.label}
               </p>
               <p className="mt-1.5 text-lg font-bold">{tile.value}</p>
-              {tile.hint ? (
-                <p className="text-xs text-muted-foreground">{tile.hint}</p>
-              ) : null}
+              {tile.hint ? <p className="text-xs text-muted-foreground">{tile.hint}</p> : null}
             </div>
           ))}
         </div>
@@ -180,7 +186,11 @@ export default function HourlyForecast({
       <div className="min-w-0">
         <div className="mb-3 flex flex-wrap items-center justify-between gap-x-4 gap-y-2">
           <h2 className="text-lg font-semibold">Hodinová predpoveď</h2>
-          <div role="group" aria-label="Deň hodinovej predpovede" className="flex flex-wrap gap-1.5">
+          <div
+            role="group"
+            aria-label="Deň hodinovej predpovede"
+            className="flex flex-wrap gap-1.5"
+          >
             {dayOptions.map((o) => (
               <button
                 key={o.key}

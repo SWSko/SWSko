@@ -66,7 +66,13 @@ export default function CountryReportsMap({ country }: { country: Country }) {
     };
   }, [conf.geoUrl]);
 
-  const { data: allReports = [], refetch, isPending, isError, isFetching } = useQuery({
+  const {
+    data: allReports = [],
+    refetch,
+    isPending,
+    isError,
+    isFetching,
+  } = useQuery({
     // Malé písmená: rovnaký kľúč používa zoznam hlásení aj obnova po odoslaní formulára.
     queryKey: ["reports", country.toLowerCase()],
     queryFn: () => listReports({ data: { country } }),
@@ -101,9 +107,13 @@ export default function CountryReportsMap({ country }: { country: Country }) {
 
   return (
     <>
-      {isPending || isError ? <ReportsLoadNotice error={isError} retry={refetch} fetching={isFetching} /> : <div className="mb-2 text-xs text-muted-foreground">
-        {t(conf.activeKey)} <strong>{reports.length}</strong>
-      </div>}
+      {isPending || isError ? (
+        <ReportsLoadNotice error={isError} retry={refetch} fetching={isFetching} />
+      ) : (
+        <div className="mb-2 text-xs text-muted-foreground">
+          {t(conf.activeKey)} <strong>{reports.length}</strong>
+        </div>
+      )}
 
       <ReportsMap
         reports={reports}

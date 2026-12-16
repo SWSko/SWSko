@@ -136,7 +136,10 @@ const NIGHT_MIN_EXCLUDED_IDS = new Set([11953]); // Revúca
 const NIGHT_MIN_EXCLUDED_NAMES = new Set(["Revúca"]);
 
 /** True, ak sa stanica nemá započítavať do nočných miním. */
-export function isExcludedFromNightMin(stationId?: number | string | null, stationName?: string | null): boolean {
+export function isExcludedFromNightMin(
+  stationId?: number | string | null,
+  stationName?: string | null,
+): boolean {
   const num = Number(String(stationId ?? "").replace(/\D+/g, ""));
   if (Number.isFinite(num) && NIGHT_MIN_EXCLUDED_IDS.has(num)) return true;
   if (stationName && NIGHT_MIN_EXCLUDED_NAMES.has(stationName.trim())) return true;

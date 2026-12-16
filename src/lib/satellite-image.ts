@@ -67,7 +67,12 @@ export async function renderSatelliteImage(input: {
     timeZone: "Europe/Bratislava",
   });
   drawHeader(ctx, logo, "Družica");
-  drawTitle(ctx, `Družica — ${input.countryName}`, `Meteosat · ${input.layerLabel} · ${when}`, ACCENT);
+  drawTitle(
+    ctx,
+    `Družica — ${input.countryName}`,
+    `Meteosat · ${input.layerLabel} · ${when}`,
+    ACCENT,
+  );
 
   const box = { x: 48, y: 196, w: W - 96, h: 700 };
   const v = input.view;
@@ -142,7 +147,8 @@ export async function renderSatelliteImage(input: {
   ctx.font = "500 14px Inter, system-ui, sans-serif";
   ctx.textAlign = "center";
   ctx.textBaseline = "middle";
-  if ("letterSpacing" in ctx) (ctx as CanvasRenderingContext2D & { letterSpacing: string }).letterSpacing = "1.2px";
+  if ("letterSpacing" in ctx)
+    (ctx as CanvasRenderingContext2D & { letterSpacing: string }).letterSpacing = "1.2px";
   ctx.shadowColor = "rgba(0,0,0,0.6)";
   ctx.shadowBlur = 4;
   ctx.fillStyle = "rgba(255,255,255,0.6)";
@@ -153,7 +159,8 @@ export async function renderSatelliteImage(input: {
     ctx.fillText(name.toUpperCase(), x, y);
   }
   ctx.shadowBlur = 0;
-  if ("letterSpacing" in ctx) (ctx as CanvasRenderingContext2D & { letterSpacing: string }).letterSpacing = "0px";
+  if ("letterSpacing" in ctx)
+    (ctx as CanvasRenderingContext2D & { letterSpacing: string }).letterSpacing = "0px";
   ctx.restore();
 
   ctx.save();

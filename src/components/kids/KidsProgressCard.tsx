@@ -15,7 +15,9 @@ export default function KidsProgressCard() {
   return (
     <section className="rounded-3xl border-2 border-primary/20 bg-card p-5 shadow-sm sm:p-6">
       <div className="flex flex-wrap items-center justify-between gap-2">
-        <h2 className="text-2xl font-bold text-foreground">{done ? "🏆 Si malý meteorológ!" : "Tvoja cesta"}</h2>
+        <h2 className="text-2xl font-bold text-foreground">
+          {done ? "🏆 Si malý meteorológ!" : "Tvoja cesta"}
+        </h2>
         {read + passed > 0 ? (
           <button
             type="button"
@@ -29,13 +31,22 @@ export default function KidsProgressCard() {
         ) : null}
       </div>
       <p className="mt-1 text-sm text-muted-foreground">
-        Prečítané témy: <b className="text-foreground">{read} / {total}</b> · Splnené kvízy:{" "}
-        <b className="text-foreground">{passed} / {total}</b>
+        Prečítané témy:{" "}
+        <b className="text-foreground">
+          {read} / {total}
+        </b>{" "}
+        · Splnené kvízy:{" "}
+        <b className="text-foreground">
+          {passed} / {total}
+        </b>
       </p>
       <div className="mt-3 h-4 w-full overflow-hidden rounded-full bg-muted" aria-hidden>
         <div
           className="h-full rounded-full transition-all"
-          style={{ width: `${pct}%`, background: "linear-gradient(90deg,#e5487d,#f2791c,#e0a800,#14a37f,#2f80ed,#7b4fd6)" }}
+          style={{
+            width: `${pct}%`,
+            background: "linear-gradient(90deg,#e5487d,#f2791c,#e0a800,#14a37f,#2f80ed,#7b4fd6)",
+          }}
         />
       </div>
       <ul className="mt-4 flex flex-wrap gap-2" aria-label="Odznaky tém">
@@ -58,7 +69,9 @@ export default function KidsProgressCard() {
               >
                 <span aria-hidden>{t.emoji}</span>
                 {q ? (
-                  <span className="absolute -bottom-1 -right-1 rounded-full bg-success px-1 text-[10px] font-bold text-white">★</span>
+                  <span className="absolute -bottom-1 -right-1 rounded-full bg-success px-1 text-[10px] font-bold text-white">
+                    ★
+                  </span>
                 ) : null}
               </Link>
             </li>

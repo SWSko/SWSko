@@ -12,12 +12,11 @@ import * as opentypeNs from "opentype.js";
 import type { Font } from "opentype.js";
 
 // opentype.js sa v dev (CJS) a v produkčnom builde (ESM) rieši rôzne — podporíme oba tvary.
-const opentypeMod = ((opentypeNs as unknown as { default?: unknown }).default ??
-  opentypeNs) as { parse: (b: ArrayBuffer) => Font };
-const parseFont = opentypeMod.parse ?? (opentypeNs as unknown as { parse: (b: ArrayBuffer) => Font }).parse;
-
-
-
+const opentypeMod = ((opentypeNs as unknown as { default?: unknown }).default ?? opentypeNs) as {
+  parse: (b: ArrayBuffer) => Font;
+};
+const parseFont =
+  opentypeMod.parse ?? (opentypeNs as unknown as { parse: (b: ArrayBuffer) => Font }).parse;
 
 export type RGBA = [number, number, number, number];
 
@@ -45,12 +44,7 @@ export function color(input: string, alphaMul = 1): RGBA {
   const m = s.match(/rgba?\(([^)]+)\)/i);
   if (m) {
     const parts = m[1]!.split(",").map((p) => parseFloat(p));
-    return [
-      parts[0] ?? 0,
-      parts[1] ?? 0,
-      parts[2] ?? 0,
-      (parts[3] ?? 1) * alphaMul,
-    ];
+    return [parts[0] ?? 0, parts[1] ?? 0, parts[2] ?? 0, (parts[3] ?? 1) * alphaMul];
   }
   return [255, 255, 255, alphaMul];
 }
@@ -168,15 +162,7 @@ export class Raster {
     }
   }
 
-  strokeRect(
-    x: number,
-    y: number,
-    w: number,
-    h: number,
-    c: RGBA,
-    radius = 0,
-    lineWidth = 1,
-  ) {
+  strokeRect(x: number, y: number, w: number, h: number, c: RGBA, radius = 0, lineWidth = 1) {
     const r = Math.max(0, Math.min(radius, Math.min(w, h) / 2));
     for (let py = Math.floor(y) - 1; py < Math.ceil(y + h) + 1; py++) {
       for (let px = Math.floor(x) - 1; px < Math.ceil(x + w) + 1; px++) {
@@ -230,13 +216,9 @@ export class Raster {
     const sy0 = (img.height - sh) / 2;
     for (let py = Math.floor(y); py < Math.ceil(y + h); py++) {
       for (let px = Math.floor(x); px < Math.ceil(x + w); px++) {
-        const cov =
-          radius > 0 ? this.roundedCoverage(px, py, x, y, w, h, radius) : 1;
+        const cov = radius > 0 ? this.roundedCoverage(px, py, x, y, w, h, radius) : 1;
         if (cov <= 0) continue;
-        const u = Math.min(
-          img.width - 1,
-          Math.max(0, Math.round(sx0 + ((px + 0.5 - x) / w) * sw)),
-        );
+        const u = Math.min(img.width - 1, Math.max(0, Math.round(sx0 + ((px + 0.5 - x) / w) * sw)));
         const v = Math.min(
           img.height - 1,
           Math.max(0, Math.round(sy0 + ((py + 0.5 - y) / h) * sh)),
@@ -296,8 +278,7 @@ export class Raster {
           const px0 = Math.max(x0, Math.floor(from));
           const px1 = Math.min(x1, Math.ceil(to));
           for (let px = px0; px <= px1; px++) {
-            const overlap =
-              Math.min(px + 1, to) - Math.max(px, from);
+            const overlap = Math.min(px + 1, to) - Math.max(px, from);
             if (overlap <= 0) continue;
             const idx = (py - y0) * (x1 - x0 + 1) + (px - x0);
             cov[idx] = (cov[idx] ?? 0) + Math.min(1, overlap) / SS;
@@ -347,7 +328,8 @@ export function decodeImage(bytes: Uint8Array): Bitmap | null {
       const r = (src[s] ?? 0) * scale;
       const g = ch >= 3 ? (src[s + 1] ?? 0) * scale : r;
       const b = ch >= 3 ? (src[s + 2] ?? 0) * scale : r;
-      const a = ch === 4 ? (src[s + 3] ?? 255) * scale : ch === 2 ? (src[s + 1] ?? 255) * scale : 255;
+      const a =
+        ch === 4 ? (src[s + 3] ?? 255) * scale : ch === 2 ? (src[s + 1] ?? 255) * scale : 255;
       data[i * 4] = r;
       data[i * 4 + 1] = g;
       data[i * 4 + 2] = b;
@@ -424,8 +406,7 @@ export function drawText(
   opts: TextOptions,
 ) {
   const width = measureText(font, text, opts);
-  let cursor =
-    opts.align === "right" ? x - width : opts.align === "center" ? x - width / 2 : x;
+  let cursor = opts.align === "right" ? x - width : opts.align === "center" ? x - width / 2 : x;
   const spacing = opts.letterSpacing ?? 0;
   const scale = opts.size / font.unitsPerEm;
   for (const glyph of glyphsOf(font, text)) {

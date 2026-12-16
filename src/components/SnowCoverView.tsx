@@ -44,7 +44,6 @@ const BANDS = [
 
 const SnowMap = lazyRetry(() => import("@/components/SnowMap"));
 
-
 const ago = (iso: string) => {
   const min = Math.round((Date.now() - new Date(iso).getTime()) / 60_000);
   if (min < 60) return `pred ${min} min`;
@@ -227,7 +226,9 @@ export default function SnowCoverView({ embedded = false }: { embedded?: boolean
             {embedded ? (
               <h2 className="text-lg font-semibold tracking-tight sm:text-xl">Snehová pokrývka</h2>
             ) : (
-              <h1 className="text-2xl font-semibold tracking-tight sm:text-3xl">Snehová pokrývka</h1>
+              <h1 className="text-2xl font-semibold tracking-tight sm:text-3xl">
+                Snehová pokrývka
+              </h1>
             )}
             <p className="text-sm text-muted-foreground">
               {source === "people"

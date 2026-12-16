@@ -82,28 +82,28 @@ export async function detectWind(
     // Hlásenie do mapy najviac raz za 45 min; zosilnenie (napr. z 54 na 80 km/h)
     // však upozornenie pošle, aj keď hlásenie v okrese už je.
     if (!blocked.has(okres)) {
-    const { data: inserted, error: reportError } = await supabaseAdmin
-      .from("reports")
-      .upsert(
-        {
-          typ_javu: "Silný vietor",
-          lokalita: g.name,
-          okres,
-          text_hlasenia: text,
-          author_id: null,
-          author_name: "SWS",
-          lat: g.lat,
-          lon: g.lon,
-          is_auto: true,
-          auto_key: autoKey(okres),
-        },
-        { onConflict: "auto_key", ignoreDuplicates: true },
-      )
-      .select("id");
-    if (reportError)
-      throw new Error(`Wind report insert failed for ${okres}: ${reportError.message}`);
-    blocked.add(okres);
-    if (inserted?.length) alerts++;
+      const { data: inserted, error: reportError } = await supabaseAdmin
+        .from("reports")
+        .upsert(
+          {
+            typ_javu: "Silný vietor",
+            lokalita: g.name,
+            okres,
+            text_hlasenia: text,
+            author_id: null,
+            author_name: "SWS",
+            lat: g.lat,
+            lon: g.lon,
+            is_auto: true,
+            auto_key: autoKey(okres),
+          },
+          { onConflict: "auto_key", ignoreDuplicates: true },
+        )
+        .select("id");
+      if (reportError)
+        throw new Error(`Wind report insert failed for ${okres}: ${reportError.message}`);
+      blocked.add(okres);
+      if (inserted?.length) alerts++;
     }
   }
 
@@ -157,7 +157,11 @@ export async function detectWind(
       });
       if (subs.length) {
         const { sendPushToAll } = await import("./notifications.server");
-        const { removed } = await sendPushToAll(subs, { title, body, url: "/vietor" }, { area: okres });
+        const { removed } = await sendPushToAll(
+          subs,
+          { title, body, url: "/vietor" },
+          { area: okres },
+        );
         if (removed.length) {
           await supabaseAdmin.from("push_subscriptions").delete().in("id", removed);
         }

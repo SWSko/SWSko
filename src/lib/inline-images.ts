@@ -1,6 +1,5 @@
 export type ContentBlock =
-  | { type: "text"; text: string }
-  | { type: "image"; url: string; alt: string };
+  { type: "text"; text: string } | { type: "image"; url: string; alt: string };
 
 const IMG_RE = /^!\[([^\]]*)\]\((https?:\/\/[^\s)]+)\)$/;
 
@@ -10,7 +9,8 @@ export function parseContent(content: string): ContentBlock[] {
   let buf: string[] = [];
   const flush = () => {
     const joined = buf.join("\n");
-    for (const p of joined.split(/\n\s*\n/)) if (p.trim()) blocks.push({ type: "text", text: p.trim() });
+    for (const p of joined.split(/\n\s*\n/))
+      if (p.trim()) blocks.push({ type: "text", text: p.trim() });
     buf = [];
   };
   for (const line of (content ?? "").split("\n")) {
@@ -26,5 +26,8 @@ export function parseContent(content: string): ContentBlock[] {
 
 /** Odstráni značky obrázkov (pre náhľady, popisy a zdieľanie). */
 export function stripImageMarkers(content: string): string {
-  return (content ?? "").replace(/!\[[^\]]*\]\([^)]*\)/g, "").replace(/\n{3,}/g, "\n\n").trim();
+  return (content ?? "")
+    .replace(/!\[[^\]]*\]\([^)]*\)/g, "")
+    .replace(/\n{3,}/g, "\n\n")
+    .trim();
 }

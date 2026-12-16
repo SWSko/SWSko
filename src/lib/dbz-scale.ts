@@ -64,7 +64,6 @@ export function drawDbzScale(
   ctx.textAlign = "right";
   ctx.fillText("prietrž mračien, krúpy", x + w, barY + barH + tickSize + labelSize + 12);
 
-
   let bottom = barY + barH + tickSize + labelSize + 12;
   const note =
     opts.note ??

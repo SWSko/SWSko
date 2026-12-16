@@ -117,7 +117,13 @@ export default function CountryWindMap({ country }: { country: Exclude<CountryCo
   const { data } = useQuery({
     queryKey: ["wind-stations", country],
     queryFn: () =>
-      country === "CZ" ? fetchCz() : country === "AT" ? fetchAt() : country === "PL" ? fetchPl() : fetchHu(),
+      country === "CZ"
+        ? fetchCz()
+        : country === "AT"
+          ? fetchAt()
+          : country === "PL"
+            ? fetchPl()
+            : fetchHu(),
     refetchInterval: 10 * 60_000,
     staleTime: 5 * 60_000,
     refetchOnWindowFocus: false,
@@ -134,7 +140,10 @@ export default function CountryWindMap({ country }: { country: Exclude<CountryCo
       obsTime: string;
     }>;
     return list
-      .filter((s) => s.lat != null && s.lon != null && typeof s.gust === "number" && Number.isFinite(s.gust))
+      .filter(
+        (s) =>
+          s.lat != null && s.lon != null && typeof s.gust === "number" && Number.isFinite(s.gust),
+      )
       .map((s) => ({
         id: s.id,
         name: s.name,
@@ -182,70 +191,80 @@ export default function CountryWindMap({ country }: { country: Exclude<CountryCo
         <div className="relative w-full overflow-hidden rounded-xl border border-border bg-map-surface aspect-[4/3] sm:aspect-[2/1]">
           {geo ? (
             <>
-            <MapContainer
-              center={[49, 17]}
-              zoom={6}
-              zoomControl
-              attributionControl={false}
-              dragging
-              scrollWheelZoom
-              doubleClickZoom
-              touchZoom
-              maxZoom={12}
-              zoomSnap={0.1}
-              style={{ height: "100%", width: "100%", background: "var(--map-surface)" }}
-            >
-              <FitToBounds data={geo} />
-              <ZoomListener onZoom={setZoom} />
-              {heat && geo ? <HeatLayer points={heatPoints} clip={geo} stops={HEAT_SCALES.wind} /> : null}
-              <GeoJSON key={heat ? "heat" : "plain"} data={geo} style={() => ({ ...DISTRICT_BASE_STYLE, ...(heat ? { fillOpacity: 0 } : {}) })} />
-              {(!heat || showValues) &&
+              <MapContainer
+                center={[49, 17]}
+                zoom={6}
+                zoomControl
+                attributionControl={false}
+                dragging
+                scrollWheelZoom
+                doubleClickZoom
+                touchZoom
+                maxZoom={12}
+                zoomSnap={0.1}
+                style={{ height: "100%", width: "100%", background: "var(--map-surface)" }}
+              >
+                <FitToBounds data={geo} />
+                <ZoomListener onZoom={setZoom} />
+                {heat && geo ? (
+                  <HeatLayer points={heatPoints} clip={geo} stops={HEAT_SCALES.wind} />
+                ) : null}
+                <GeoJSON
+                  key={heat ? "heat" : "plain"}
+                  data={geo}
+                  style={() => ({ ...DISTRICT_BASE_STYLE, ...(heat ? { fillOpacity: 0 } : {}) })}
+                />
+                {(!heat || showValues) &&
                   shown.map((s) => {
-                const color = labelColor(s.gust);
-                const strong = windLevel(s.gust) !== "none";
-                return (
-                  <Marker
-                    key={s.id}
-                    position={[s.lat, s.lon]}
-                    icon={L.divIcon({
-                      className: "sws-temp-label sws-wind-label",
-                      html: `<span style="color:${color};font-weight:${strong ? 800 : 600};white-space:nowrap">${toKmh(s.gust)}${dirArrowHtml(s.windDir, color, isMobile ? 10 : 12)}</span>`,
-                      iconSize: [isMobile ? 40 : 48, isMobile ? 18 : 22],
-                      iconAnchor: [isMobile ? 20 : 24, isMobile ? 9 : 11],
-                    })}
-                  >
-                    <MapInfo>
-                      <div className="text-center">
-                        <strong className="block text-sm">{s.name}</strong>
-                        <span className="text-lg font-extrabold" style={{ color }}>
-                          {toKmh(s.gust)} km/h
-                        </span>
-                        <span className="mt-0.5 block text-xs">
-                          {s.windDir != null ? `${dirLabel(s.windDir)} (${Math.round(s.windDir)}°) · ` : ""}
-                          {formatTime(s.obsTime)}
-                        </span>
-                      </div>
-                    </MapInfo>
-                  </Marker>
-                );
-              })}
-              <MapFullscreen />
-            </MapContainer>
-            <div className="pointer-events-none absolute bottom-2 right-2 z-[500] flex gap-2 rounded-lg border border-border/70 bg-background/85 px-2 py-1 text-[10px] sm:bottom-3 sm:right-3 sm:flex-col sm:gap-1 sm:px-2.5 sm:py-1.5 sm:text-[11px] text-foreground shadow-lg backdrop-blur">
-              {(["report", "warning", "danger"] as const).map((lvl) => (
-                <span key={lvl} className="flex items-center gap-1.5">
-                  <span className="h-2.5 w-2.5 rounded-full" style={{ background: WIND_LEVEL_COLOR[lvl] }} />
-                  {t("map.wind.above", { speed: toKmh(WIND_LEVELS[lvl]) })}
-                </span>
-              ))}
-            </div>
+                    const color = labelColor(s.gust);
+                    const strong = windLevel(s.gust) !== "none";
+                    return (
+                      <Marker
+                        key={s.id}
+                        position={[s.lat, s.lon]}
+                        icon={L.divIcon({
+                          className: "sws-temp-label sws-wind-label",
+                          html: `<span style="color:${color};font-weight:${strong ? 800 : 600};white-space:nowrap">${toKmh(s.gust)}${dirArrowHtml(s.windDir, color, isMobile ? 10 : 12)}</span>`,
+                          iconSize: [isMobile ? 40 : 48, isMobile ? 18 : 22],
+                          iconAnchor: [isMobile ? 20 : 24, isMobile ? 9 : 11],
+                        })}
+                      >
+                        <MapInfo>
+                          <div className="text-center">
+                            <strong className="block text-sm">{s.name}</strong>
+                            <span className="text-lg font-extrabold" style={{ color }}>
+                              {toKmh(s.gust)} km/h
+                            </span>
+                            <span className="mt-0.5 block text-xs">
+                              {s.windDir != null
+                                ? `${dirLabel(s.windDir)} (${Math.round(s.windDir)}°) · `
+                                : ""}
+                              {formatTime(s.obsTime)}
+                            </span>
+                          </div>
+                        </MapInfo>
+                      </Marker>
+                    );
+                  })}
+                <MapFullscreen />
+              </MapContainer>
+              <div className="pointer-events-none absolute bottom-2 right-2 z-[500] flex gap-2 rounded-lg border border-border/70 bg-background/85 px-2 py-1 text-[10px] sm:bottom-3 sm:right-3 sm:flex-col sm:gap-1 sm:px-2.5 sm:py-1.5 sm:text-[11px] text-foreground shadow-lg backdrop-blur">
+                {(["report", "warning", "danger"] as const).map((lvl) => (
+                  <span key={lvl} className="flex items-center gap-1.5">
+                    <span
+                      className="h-2.5 w-2.5 rounded-full"
+                      style={{ background: WIND_LEVEL_COLOR[lvl] }}
+                    />
+                    {t("map.wind.above", { speed: toKmh(WIND_LEVELS[lvl]) })}
+                  </span>
+                ))}
+              </div>
             </>
           ) : (
             <div className="h-full w-full animate-pulse bg-muted/20" />
           )}
         </div>
       </div>
-
 
       <div className="rounded-xl border border-border bg-card/40 p-4">
         <div className="mb-3 flex items-center gap-2">
@@ -265,7 +284,8 @@ export default function CountryWindMap({ country }: { country: Exclude<CountryCo
                   <span className="min-w-0 truncate">
                     {s.name}
                     <span className="text-muted-foreground">
-                      {" "}· {s.windDir != null ? `${dirLabel(s.windDir)} · ` : ""}
+                      {" "}
+                      · {s.windDir != null ? `${dirLabel(s.windDir)} · ` : ""}
                       {formatTime(s.obsTime)}
                     </span>
                   </span>

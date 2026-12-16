@@ -13,7 +13,9 @@ export async function exportLightningImage(o: {
   clone.setAttribute("xmlns", "http://www.w3.org/2000/svg");
   clone.setAttribute("width", vw);
   clone.setAttribute("height", vh);
-  clone.querySelectorAll("[fill='var(--muted)']").forEach((el) => el.setAttribute("fill", "#27303d"));
+  clone
+    .querySelectorAll("[fill='var(--muted)']")
+    .forEach((el) => el.setAttribute("fill", "#27303d"));
   clone.querySelectorAll("path").forEach((el) => {
     el.setAttribute("stroke", "#0b1220");
     el.setAttribute("stroke-width", "1.2");
@@ -25,7 +27,8 @@ export async function exportLightningImage(o: {
   img.src = url;
   await img.decode();
 
-  const S = 1200, pad = 56;
+  const S = 1200,
+    pad = 56;
   const c = document.createElement("canvas");
   c.width = S;
   c.height = S;
@@ -77,7 +80,11 @@ export async function exportLightningImage(o: {
 
   g.fillStyle = "#94a3b8";
   g.font = "500 22px sans-serif";
-  g.fillText("Severe Weather Slovakia · swsko.sk · dáta Blitzortung.org (orientačné počty)", pad, S - 40);
+  g.fillText(
+    "Severe Weather Slovakia · swsko.sk · dáta Blitzortung.org (orientačné počty)",
+    pad,
+    S - 40,
+  );
 
   const blob = await new Promise<Blob | null>((resolve) => c.toBlob(resolve, "image/png"));
   if (!blob) throw new Error("Obrázok sa nepodarilo vytvoriť");

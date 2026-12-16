@@ -1,5 +1,11 @@
 import { finishMap } from "@/lib/export-view";
-import { drawHeatLegend, drawHeatOverlay, drawValueLabels, getExportOptions, getHeatMode } from "@/lib/heat";
+import {
+  drawHeatLegend,
+  drawHeatOverlay,
+  drawValueLabels,
+  getExportOptions,
+  getHeatMode,
+} from "@/lib/heat";
 import type { FeatureCollection } from "geojson";
 import logoAsset from "@/assets/logo.png.asset.json";
 import {
@@ -119,7 +125,14 @@ export async function renderCountryTemperatureImage(
   const project = await drawBaseMap(ctx, geo, mapBox, () => PALETTE.land);
   const heatOn = getHeatMode("temp");
   const opts = getExportOptions();
-  if (heatOn) drawHeatOverlay(ctx, geo, project, withCoords.map((s) => ({ lat: s.lat as number, lon: s.lon as number, v: s.temp })), "temp");
+  if (heatOn)
+    drawHeatOverlay(
+      ctx,
+      geo,
+      project,
+      withCoords.map((s) => ({ lat: s.lat as number, lon: s.lon as number, v: s.temp })),
+      "temp",
+    );
 
   const median = sorted.length ? sorted[Math.floor(sorted.length / 2)]!.temp : 15;
   const rest = withCoords
@@ -190,7 +203,16 @@ export async function renderCountryTemperatureImage(
     );
   }
 
-  if (heatOn) drawHeatLegend(ctx, "temp", 48, opts.showTop ? y + cardH + 30 : y, IMG_W - 96, "°C", PALETTE.muted);
+  if (heatOn)
+    drawHeatLegend(
+      ctx,
+      "temp",
+      48,
+      opts.showTop ? y + cardH + 30 : y,
+      IMG_W - 96,
+      "°C",
+      PALETTE.muted,
+    );
 
   drawFooter(ctx, conf.source);
   return finish(canvas);
@@ -214,7 +236,9 @@ export async function renderCountryWindImage(
   const heatOn = getHeatMode("wind");
   const opts = getExportOptions();
   // V režime plochy hlavička aj karty zo všetkých staníc.
-  const sorted = [...(heatOn && allGusts?.length ? allGusts : gusts)].sort((a, b) => b.gust - a.gust);
+  const sorted = [...(heatOn && allGusts?.length ? allGusts : gusts)].sort(
+    (a, b) => b.gust - a.gust,
+  );
   const strongest = sorted[0];
   const level = strongest ? windLevel(strongest.gust) : "none";
   const accent = level === "none" ? PALETTE.accent : WIND_LEVEL_COLOR[level];
@@ -230,10 +254,27 @@ export async function renderCountryWindImage(
 
   const mapBox = { x: 48, y: 196, w: IMG_W - 96, h: 640 };
   const project = await drawBaseMap(ctx, geo, mapBox, () => PALETTE.land);
-  if (heatOn) drawHeatOverlay(ctx, geo, project, (allGusts ?? gusts).map((g) => ({ lat: g.lat, lon: g.lon, v: toKmh(g.gust) })), "wind");
+  if (heatOn)
+    drawHeatOverlay(
+      ctx,
+      geo,
+      project,
+      (allGusts ?? gusts).map((g) => ({ lat: g.lat, lon: g.lon, v: toKmh(g.gust) })),
+      "wind",
+    );
 
   if (heatOn && opts.showValues) {
-    drawValueLabels(ctx, project, (allGusts ?? gusts).map((g) => ({ lat: g.lat, lon: g.lon, v: toKmh(g.gust), text: String(toKmh(g.gust)) })), "wind");
+    drawValueLabels(
+      ctx,
+      project,
+      (allGusts ?? gusts).map((g) => ({
+        lat: g.lat,
+        lon: g.lon,
+        v: toKmh(g.gust),
+        text: String(toKmh(g.gust)),
+      })),
+      "wind",
+    );
   }
   for (const g of heatOn ? [] : sorted) {
     const lvl = windLevel(g.gust);
@@ -275,7 +316,16 @@ export async function renderCountryWindImage(
     );
   });
 
-  if (heatOn) drawHeatLegend(ctx, "wind", 48, opts.showTop ? y + 2 * (cardH + 14) + 16 : y, IMG_W - 96, "km/h", PALETTE.muted);
+  if (heatOn)
+    drawHeatLegend(
+      ctx,
+      "wind",
+      48,
+      opts.showTop ? y + 2 * (cardH + 14) + 16 : y,
+      IMG_W - 96,
+      "km/h",
+      PALETTE.muted,
+    );
 
   drawFooter(ctx, conf.source);
   return finish(canvas);
@@ -303,7 +353,17 @@ export async function renderCountryReportsImage(
   const mapBox = { x: 48, y: 196, w: IMG_W - 96, h: 640 };
   const project = await drawBaseMap(ctx, geo, mapBox, () => PALETTE.land);
   const heatOn = getHeatMode("reports");
-  if (heatOn) drawHeatOverlay(ctx, geo, project, reports.filter((r) => r.lat != null && r.lon != null).map((r) => ({ lat: Number(r.lat), lon: Number(r.lon), v: 1 })), "reports", "density");
+  if (heatOn)
+    drawHeatOverlay(
+      ctx,
+      geo,
+      project,
+      reports
+        .filter((r) => r.lat != null && r.lon != null)
+        .map((r) => ({ lat: Number(r.lat), lon: Number(r.lon), v: 1 })),
+      "reports",
+      "density",
+    );
 
   for (const r of heatOn ? [] : reports) {
     if (r.lat == null || r.lon == null) continue;

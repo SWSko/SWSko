@@ -27,7 +27,10 @@ export type JavConfig = {
  */
 export const STORM_PROB_COLORS = ["#4FD1E8", "#2B35C9", "#6B1785"];
 
-export const STORM_INTENSITY: Record<StormLevel, { label: string; outline: string | null; desc: string }> = {
+export const STORM_INTENSITY: Record<
+  StormLevel,
+  { label: string; outline: string | null; desc: string }
+> = {
   1: {
     label: "Nevýrazné",
     outline: null,
@@ -62,7 +65,15 @@ export const JAVS: Record<WarningJav, JavConfig> = {
   dazd: {
     label: "Dážď",
     unit: "mm",
-    defaultLabels: ["0–5 mm", "5–10 mm", "10–30 mm", "30–50 mm", "50–75 mm", "75–100 mm", "nad 100 mm"],
+    defaultLabels: [
+      "0–5 mm",
+      "5–10 mm",
+      "10–30 mm",
+      "30–50 mm",
+      "50–75 mm",
+      "75–100 mm",
+      "nad 100 mm",
+    ],
     defaultColors: ["#2E5A1C", "#22E61E", "#3FF0F0", "#1A1AE6", "#F01EF0", "#F01414", "#6E0A0A"],
   },
   sneh: {
@@ -92,7 +103,14 @@ export const JAVS: Record<WarningJav, JavConfig> = {
   },
 };
 
-export const JAV_ORDER: WarningJav[] = ["burky", "dazd", "sneh", "vietor", "mrznuci_dazd", "poladovica"];
+export const JAV_ORDER: WarningJav[] = [
+  "burky",
+  "dazd",
+  "sneh",
+  "vietor",
+  "mrznuci_dazd",
+  "poladovica",
+];
 
 export type WarningLayer = {
   /** Popisy stupňov (napr. „20–30 mm"), dĺžka = počet stupňov. */
@@ -136,7 +154,8 @@ export function levelColors(jav: WarningJav, layer?: WarningLayer): string[] {
   if (cfg.fixed) return cfg.defaultColors;
   const n = levelLabels(jav, layer).length;
   // Uloženia spred vlastných farieb mali 3 stupne v žltej, oranžovej a červenej.
-  const fallback = layer && !layer.colors && layer.labels?.length === 3 ? WARN_COLORS : cfg.defaultColors;
+  const fallback =
+    layer && !layer.colors && layer.labels?.length === 3 ? WARN_COLORS : cfg.defaultColors;
   return Array.from({ length: n }, (_, i) => layer?.colors?.[i] ?? fallback[i] ?? "#94A3B8");
 }
 

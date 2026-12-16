@@ -2,7 +2,7 @@ export const JAV_STYLE: Record<string, { color: string; emoji: string }> = {
   Búrka: { color: "#8b5cf6", emoji: "⛈️" },
   Krupobitie: { color: "#22d3ee", emoji: "🧊" },
   "Silný vietor": { color: "#14b8a6", emoji: "🌬️" },
-  "Dážď": { color: "#60a5fa", emoji: "🌧️" },
+  Dážď: { color: "#60a5fa", emoji: "🌧️" },
   "Prívalový dážď": { color: "#3b82f6", emoji: "🌧️" },
   "Silný dážď": { color: "#f43f5e", emoji: "🌧️" },
   Záplava: { color: "#0ea5e9", emoji: "🌊" },
@@ -13,7 +13,7 @@ export const JAV_STYLE: Record<string, { color: string; emoji: string }> = {
   "Tornádo / húľava": { color: "#ef4444", emoji: "🌪️" },
   Hmla: { color: "#94a3b8", emoji: "🌫️" },
   "Vysoké teploty": { color: "#f43f5e", emoji: "🌡️" },
-  "Mráz": { color: "#93c5fd", emoji: "🥶" },
+  Mráz: { color: "#93c5fd", emoji: "🥶" },
   Iné: { color: "#f97316", emoji: "❗" },
 };
 

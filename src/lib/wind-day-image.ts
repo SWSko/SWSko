@@ -15,7 +15,15 @@ import {
 import { toKmh } from "@/lib/wind-constants";
 import { drawDirArrow } from "@/lib/wind-dir";
 import type { StationDayGust } from "@/lib/wind-day.functions";
-import { beaufortColor, drawBeaufortBar, drawTopCard, drawWarnPill, isMountainStation, stationPlace, STRONG_WIND_KMH } from "@/lib/wind-hour-common";
+import {
+  beaufortColor,
+  drawBeaufortBar,
+  drawTopCard,
+  drawWarnPill,
+  isMountainStation,
+  stationPlace,
+  STRONG_WIND_KMH,
+} from "@/lib/wind-hour-common";
 
 const W = 1200;
 
@@ -166,7 +174,16 @@ export async function renderWindDayImage(
       cx = 48;
       y += cardH + gap;
     }
-    drawTopCard(ctx, cx, y, cardW, cardH, stationPlace(geo, s.name, s.lon, s.lat), `${toKmh(s.gust)} km/h · ${timeLabel(s.time)}`, toKmh(s.gust));
+    drawTopCard(
+      ctx,
+      cx,
+      y,
+      cardW,
+      cardH,
+      stationPlace(geo, s.name, s.lon, s.lat),
+      `${toKmh(s.gust)} km/h · ${timeLabel(s.time)}`,
+      toKmh(s.gust),
+    );
     cx += cardW + gap;
   }
 

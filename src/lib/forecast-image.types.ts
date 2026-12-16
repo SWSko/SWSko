@@ -1,14 +1,7 @@
 /** Vstupné dáta pre ručne tvorenú grafiku predpovede (admin → Tvorba predpovede). */
 
 export type ForecastIconKind =
-  | "jasno"
-  | "polojasno"
-  | "oblacno"
-  | "dazd"
-  | "prehanky"
-  | "burky"
-  | "snezenie"
-  | "hmla";
+  "jasno" | "polojasno" | "oblacno" | "dazd" | "prehanky" | "burky" | "snezenie" | "hmla";
 
 export const FORECAST_ICON_LABELS: Record<ForecastIconKind, string> = {
   jasno: "Jasno",

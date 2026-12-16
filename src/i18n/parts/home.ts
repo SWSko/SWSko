@@ -43,13 +43,15 @@ export const sk = {
   "home.myWeather.fullOverview": "Celý prehľad okresu {okres} →",
   "home.myWeather.fromProfileDistrict": "Údaje pochádzajú z okresu, ktorý máš nastavený v profile.",
 
-
   "home.hereNow.title": "Tu a teraz",
   "home.nearYou.title": "Počasie pri tebe",
-  "home.hereNow.desc": "Podľa tvojej polohy ukážeme teplotu, vietor a čo sa deje v okolí. Polohu nikam neukladáme.",
+  "home.hereNow.desc":
+    "Podľa tvojej polohy ukážeme teplotu, vietor a čo sa deje v okolí. Polohu nikam neukladáme.",
   "home.hereNow.noGeoSupport": "Tvoj prehliadač nepodporuje zisťovanie polohy.",
-  "home.hereNow.loadError": "Údaje sa nepodarilo načítať. Ak si mimo Slovenska, prehľad zatiaľ nedokážeme zostaviť.",
-  "home.hereNow.geoError": "Polohu sa nepodarilo zistiť. Povoľ prístup k polohe v prehliadači a skús to znova.",
+  "home.hereNow.loadError":
+    "Údaje sa nepodarilo načítať. Ak si mimo Slovenska, prehľad zatiaľ nedokážeme zostaviť.",
+  "home.hereNow.geoError":
+    "Polohu sa nepodarilo zistiť. Povoľ prístup k polohe v prehliadači a skús to znova.",
   "home.hereNow.refresh": "Obnoviť",
   "home.hereNow.unknownPlace": "Neznáme miesto",
   "home.hereNow.district": " (okres {okres})",
@@ -99,10 +101,13 @@ export const sk = {
   "home.storm.mild": "Nevýrazné búrky",
   "home.storm.mildDesc": " – prechodne silnejšie zrážky, mierne zosilnenie vetra a krúpy do 2 cm",
   "home.storm.strong": "Silné búrky",
-  "home.storm.strongDesc": " – intenzívnejšie zrážky, výraznejšie zosilnenie vetra a krúpy do 2 až 5 cm",
+  "home.storm.strongDesc":
+    " – intenzívnejšie zrážky, výraznejšie zosilnenie vetra a krúpy do 2 až 5 cm",
   "home.storm.intense": "Intenzívne búrky",
-  "home.storm.intenseDesc": " – výdatné zrážky, výrazné nárazy vetra a krúpy s priemerom aj viac ako 5 cm",
-  "home.storm.disclaimer": "Predpovedaná mapa vydaná združením Severe Weather Slovakia. Toto nie je oficiálne varovanie — oficiálne výstrahy nájdete na stránke SHMÚ.",
+  "home.storm.intenseDesc":
+    " – výdatné zrážky, výrazné nárazy vetra a krúpy s priemerom aj viac ako 5 cm",
+  "home.storm.disclaimer":
+    "Predpovedaná mapa vydaná združením Severe Weather Slovakia. Toto nie je oficiálne varovanie — oficiálne výstrahy nájdete na stránke SHMÚ.",
 
   "home.snow.title": "Predpoveď snehu",
   "home.snow.zoomAlt": "Zväčšiť mapu predpovede snehu",
@@ -110,8 +115,10 @@ export const sk = {
   "home.snow.legendTitle": "Očakávaná výška novej snehovej pokrývky",
 
   "home.stale.title": "Merania nie sú aktuálne",
-  "home.stale.noData": "Zo SHMÚ sa momentálne nedarí načítať žiadne merania. Zobrazené hodnoty môžu chýbať alebo byť neúplné.",
-  "home.stale.oldData": "Posledné dostupné meranie SHMÚ je spred {ago}. Súbory sa môžu aktualizovať aj s oneskorenými meraniami; zobrazená teplota vzduchu preto nemusí zodpovedať aktuálnemu stavu.",
+  "home.stale.noData":
+    "Zo SHMÚ sa momentálne nedarí načítať žiadne merania. Zobrazené hodnoty môžu chýbať alebo byť neúplné.",
+  "home.stale.oldData":
+    "Posledné dostupné meranie SHMÚ je spred {ago}. Súbory sa môžu aktualizovať aj s oneskorenými meraniami; zobrazená teplota vzduchu preto nemusí zodpovedať aktuálnemu stavu.",
   "home.stale.willDisappear": " Upozornenie zmizne samo, len čo dáta začnú znova pribúdať.",
 
   "home.top.hottestTitle": "Top 5 najteplejších staníc",

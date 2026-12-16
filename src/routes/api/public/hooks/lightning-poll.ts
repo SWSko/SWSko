@@ -120,8 +120,7 @@ export const Route = createFileRoute("/api/public/hooks/lightning-poll")({
               struck_at: new Date(s.time).toISOString(),
               lat: s.lat,
               lon: s.lon,
-              okres:
-                resolveOkres(districts, s.lat, s.lon),
+              okres: resolveOkres(districts, s.lat, s.lon),
               dedup_key: dedupKey(s.time, s.lat, s.lon),
             }));
             const { error } = await supabaseAdmin

@@ -67,7 +67,8 @@ export const sk = {
   "page.diskusia.defaultUser": "Používateľ",
 
   "page.chat.title": "Živý chat",
-  "page.chat.subtitle": "Píšte o aktuálnom počasí v reálnom čase. Správy sa automaticky mažú po 24 hodinách.",
+  "page.chat.subtitle":
+    "Píšte o aktuálnom počasí v reálnom čase. Správy sa automaticky mažú po 24 hodinách.",
   "page.chat.loadError": "Chat sa nepodarilo načítať.",
   "page.chat.loadingMessages": "Načítavam správy…",
   "page.chat.empty": "Zatiaľ tu nie je žiadna správa. Buďte prvý.",
@@ -84,7 +85,7 @@ export const sk = {
   "page.hladanie.ariaLabel": "Hľadaný výraz",
   "page.hladanie.submit": "Hľadať",
   "page.hladanie.minChars": "Zadaj aspoň dva znaky.",
-  "page.hladanie.empty.title": "Pre „{q}\" sme nič nenašli",
+  "page.hladanie.empty.title": 'Pre „{q}" sme nič nenašli',
   "page.hladanie.empty.desc": "Skús iné slovo alebo kratší výraz.",
   "page.hladanie.kind.article": "Aktualita",
   "page.hladanie.kind.encyclopedia": "SWSkopédia",

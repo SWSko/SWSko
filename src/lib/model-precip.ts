@@ -39,7 +39,12 @@ export function gridPoints() {
   const pts: { lat: number; lon: number; r: number; c: number }[] = [];
   for (let r = 0; r < ROWS; r++)
     for (let c = 0; c < COLS; c++)
-      pts.push({ lat: +(GRID.lat0 + r * GRID.dLat).toFixed(3), lon: +(GRID.lon0 + c * GRID.dLon).toFixed(3), r, c });
+      pts.push({
+        lat: +(GRID.lat0 + r * GRID.dLat).toFixed(3),
+        lon: +(GRID.lon0 + c * GRID.dLon).toFixed(3),
+        r,
+        c,
+      });
   return pts;
 }
 
@@ -84,14 +89,25 @@ export async function fetchModel(model: ModelId): Promise<ModelHourly> {
 /** Index prvej hodiny = najbližšia celá hodina (miestny čas). */
 export function startIndex(time: string[], now = new Date()): number {
   const local = new Intl.DateTimeFormat("sv-SE", {
-    timeZone: "Europe/Bratislava", year: "numeric", month: "2-digit", day: "2-digit", hour: "2-digit", hour12: false,
-  }).format(now).replace(" ", "T").slice(0, 13);
+    timeZone: "Europe/Bratislava",
+    year: "numeric",
+    month: "2-digit",
+    day: "2-digit",
+    hour: "2-digit",
+    hour12: false,
+  })
+    .format(now)
+    .replace(" ", "T")
+    .slice(0, 13);
   const idx = time.findIndex((t) => t.slice(0, 13) > local);
   return idx < 0 ? 0 : idx;
 }
 
 /** Úhrn za `hours` hodín; null mimo domény modelu. */
-export function sumGrid(data: ModelHourly, hours: number): { sums: Array<number | null>; from: string; to: string } {
+export function sumGrid(
+  data: ModelHourly,
+  hours: number,
+): { sums: Array<number | null>; from: string; to: string } {
   const s = startIndex(data.time);
   const sums = data.values.map((v) => {
     if (!v) return null;
@@ -99,11 +115,18 @@ export function sumGrid(data: ModelHourly, hours: number): { sums: Array<number 
     let n = 0;
     for (let i = s; i < s + hours && i < v.length; i++) {
       const x = v[i];
-      if (typeof x === "number") { t += x; n++; }
+      if (typeof x === "number") {
+        t += x;
+        n++;
+      }
     }
     return n ? t : null;
   });
-  return { sums, from: data.time[s] ?? "", to: data.time[Math.min(s + hours, data.time.length - 1)] ?? "" };
+  return {
+    sums,
+    from: data.time[s] ?? "",
+    to: data.time[Math.min(s + hours, data.time.length - 1)] ?? "",
+  };
 }
 
 export function meanGrids(grids: Array<Array<number | null>>): Array<number | null> {
@@ -114,17 +137,76 @@ export function meanGrids(grids: Array<Array<number | null>>): Array<number | nu
 }
 
 export const PLATE: Record<string, string> = {
-  "Bratislava I": "BA", Malacky: "MA", Pezinok: "PK", Senec: "SC", "Dunajská Streda": "DS", Galanta: "GA",
-  Hlohovec: "HC", Piešťany: "PN", Senica: "SE", Skalica: "SI", Trnava: "TT", "Bánovce nad Bebravou": "BN",
-  Ilava: "IL", Myjava: "MY", "Nové Mesto nad Váhom": "NM", Partizánske: "PE", "Považská Bystrica": "PB",
-  Prievidza: "PD", Púchov: "PU", Trenčín: "TN", Komárno: "KN", Levice: "LV", Nitra: "NR", "Nové Zámky": "NZ",
-  Šaľa: "SA", Topoľčany: "TO", "Zlaté Moravce": "ZM", Bytča: "BY", Čadca: "CA", "Dolný Kubín": "DK",
-  "Kysucké Nové Mesto": "KM", "Liptovský Mikuláš": "LM", Martin: "MT", Námestovo: "NO", Ružomberok: "RK",
-  "Turčianske Teplice": "TR", Tvrdošín: "TS", Žilina: "ZA", "Banská Bystrica": "BB", "Banská Štiavnica": "BS",
-  Brezno: "BR", Detva: "DT", Krupina: "KA", Lučenec: "LC", Poltár: "PT", Revúca: "RA", "Rimavská Sobota": "RS",
-  "Veľký Krtíš": "VK", Zvolen: "ZV", Žarnovica: "ZC", "Žiar nad Hronom": "ZH", Bardejov: "BJ", Humenné: "HE",
-  Kežmarok: "KK", Levoča: "LE", Medzilaborce: "ML", Poprad: "PP", Prešov: "PO", Sabinov: "SB", Snina: "SV",
-  "Stará Ľubovňa": "SL", Stropkov: "SP", Svidník: "SK", "Vranov nad Topľou": "VT", Gelnica: "GL",
-  "Košice I": "KE", "Košice - okolie": "KS", Michalovce: "MI", Rožňava: "RV", Sobrance: "SO",
-  "Spišská Nová Ves": "SN", Trebišov: "TV",
+  "Bratislava I": "BA",
+  Malacky: "MA",
+  Pezinok: "PK",
+  Senec: "SC",
+  "Dunajská Streda": "DS",
+  Galanta: "GA",
+  Hlohovec: "HC",
+  Piešťany: "PN",
+  Senica: "SE",
+  Skalica: "SI",
+  Trnava: "TT",
+  "Bánovce nad Bebravou": "BN",
+  Ilava: "IL",
+  Myjava: "MY",
+  "Nové Mesto nad Váhom": "NM",
+  Partizánske: "PE",
+  "Považská Bystrica": "PB",
+  Prievidza: "PD",
+  Púchov: "PU",
+  Trenčín: "TN",
+  Komárno: "KN",
+  Levice: "LV",
+  Nitra: "NR",
+  "Nové Zámky": "NZ",
+  Šaľa: "SA",
+  Topoľčany: "TO",
+  "Zlaté Moravce": "ZM",
+  Bytča: "BY",
+  Čadca: "CA",
+  "Dolný Kubín": "DK",
+  "Kysucké Nové Mesto": "KM",
+  "Liptovský Mikuláš": "LM",
+  Martin: "MT",
+  Námestovo: "NO",
+  Ružomberok: "RK",
+  "Turčianske Teplice": "TR",
+  Tvrdošín: "TS",
+  Žilina: "ZA",
+  "Banská Bystrica": "BB",
+  "Banská Štiavnica": "BS",
+  Brezno: "BR",
+  Detva: "DT",
+  Krupina: "KA",
+  Lučenec: "LC",
+  Poltár: "PT",
+  Revúca: "RA",
+  "Rimavská Sobota": "RS",
+  "Veľký Krtíš": "VK",
+  Zvolen: "ZV",
+  Žarnovica: "ZC",
+  "Žiar nad Hronom": "ZH",
+  Bardejov: "BJ",
+  Humenné: "HE",
+  Kežmarok: "KK",
+  Levoča: "LE",
+  Medzilaborce: "ML",
+  Poprad: "PP",
+  Prešov: "PO",
+  Sabinov: "SB",
+  Snina: "SV",
+  "Stará Ľubovňa": "SL",
+  Stropkov: "SP",
+  Svidník: "SK",
+  "Vranov nad Topľou": "VT",
+  Gelnica: "GL",
+  "Košice I": "KE",
+  "Košice - okolie": "KS",
+  Michalovce: "MI",
+  Rožňava: "RV",
+  Sobrance: "SO",
+  "Spišská Nová Ves": "SN",
+  Trebišov: "TV",
 };

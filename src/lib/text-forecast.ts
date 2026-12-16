@@ -242,8 +242,7 @@ function episodeText(e: Episode, first: number, lastHour: number): string {
             : "dážď";
   const plural = noun.includes("prehánky");
   /** tvar prídavného mena podľa rodu a čísla podstatného mena */
-  const form = (m: string, n: string, p: string) =>
-    plural ? p : noun === "sneženie" ? n : m;
+  const form = (m: string, n: string, p: string) => (plural ? p : noun === "sneženie" ? n : m);
   const strength = plural
     ? peak >= 8
       ? "silné "

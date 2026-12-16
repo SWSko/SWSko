@@ -11,7 +11,11 @@ import {
 } from "@/components/ui/dialog";
 import { ImageDown, Loader2 } from "lucide-react";
 import { toast } from "sonner";
-import { getStationDayGusts, getStationHourGusts, listWindGustDays } from "@/lib/wind-day.functions";
+import {
+  getStationDayGusts,
+  getStationHourGusts,
+  listWindGustDays,
+} from "@/lib/wind-day.functions";
 import { renderWindDayImage } from "@/lib/wind-day-image";
 import { renderWindDayStoryImage, renderWindHourStoryImage } from "@/lib/wind-hour-story";
 import SocialDownloadButtons from "@/components/SocialDownloadButtons";
@@ -80,8 +84,17 @@ export default function WindHourImageExport() {
 
   return (
     <div className="flex flex-wrap items-center justify-end gap-2">
-      <Button variant="outline" size="sm" disabled={busy !== null} onClick={() => void generateHour()}>
-        {busy === "hour" ? <Loader2 className="mr-2 h-4 w-4 animate-spin" /> : <ImageDown className="mr-2 h-4 w-4" />}
+      <Button
+        variant="outline"
+        size="sm"
+        disabled={busy !== null}
+        onClick={() => void generateHour()}
+      >
+        {busy === "hour" ? (
+          <Loader2 className="mr-2 h-4 w-4 animate-spin" />
+        ) : (
+          <ImageDown className="mr-2 h-4 w-4" />
+        )}
         Obrázok: nárazy za poslednú hodinu
       </Button>
       <select
@@ -92,20 +105,33 @@ export default function WindHourImageExport() {
       >
         {(days ?? []).map((dd) => (
           <option key={dd} value={dd}>
-            {new Intl.DateTimeFormat("sk-SK", { day: "numeric", month: "numeric", year: "numeric" }).format(
-              new Date(`${dd}T12:00:00Z`),
-            )}
+            {new Intl.DateTimeFormat("sk-SK", {
+              day: "numeric",
+              month: "numeric",
+              year: "numeric",
+            }).format(new Date(`${dd}T12:00:00Z`))}
           </option>
         ))}
       </select>
-      <Button variant="outline" size="sm" disabled={busy !== null || !day} onClick={() => void generateDay()}>
-        {busy === "day" ? <Loader2 className="mr-2 h-4 w-4 animate-spin" /> : <ImageDown className="mr-2 h-4 w-4" />}
+      <Button
+        variant="outline"
+        size="sm"
+        disabled={busy !== null || !day}
+        onClick={() => void generateDay()}
+      >
+        {busy === "day" ? (
+          <Loader2 className="mr-2 h-4 w-4 animate-spin" />
+        ) : (
+          <ImageDown className="mr-2 h-4 w-4" />
+        )}
         Obrázok: denné maximá
       </Button>
       <Dialog open={open} onOpenChange={setOpen}>
         <DialogContent className="max-w-2xl">
           <DialogHeader>
-            <DialogTitle>{mode === "hour" ? "Nárazy vetra za poslednú hodinu" : "Maximálne nárazy vetra dňa"}</DialogTitle>
+            <DialogTitle>
+              {mode === "hour" ? "Nárazy vetra za poslednú hodinu" : "Maximálne nárazy vetra dňa"}
+            </DialogTitle>
             <DialogDescription>
               {mode === "hour"
                 ? "Najvyšší náraz každej stanice v km/h. "
@@ -114,10 +140,16 @@ export default function WindHourImageExport() {
             </DialogDescription>
           </DialogHeader>
           {preview ? (
-            <img src={preview.dataUrl} alt="Náhľad mapy nárazov vetra" className="w-full rounded-lg border border-border" />
+            <img
+              src={preview.dataUrl}
+              alt="Náhľad mapy nárazov vetra"
+              className="w-full rounded-lg border border-border"
+            />
           ) : null}
           <div className="flex flex-wrap justify-end gap-2">
-            <Button variant="ghost" onClick={() => setOpen(false)}>Zavrieť</Button>
+            <Button variant="ghost" onClick={() => setOpen(false)}>
+              Zavrieť
+            </Button>
             <SocialDownloadButtons
               preview={preview}
               filename={filename}

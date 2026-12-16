@@ -17,7 +17,6 @@ import { fmtC } from "@/lib/format-num";
 
 const StationHistoryChart = lazyRetry(() => import("@/components/StationHistoryChart"));
 
-
 function Metric({ label, value }: { label: string; value: string }) {
   return (
     <div className="rounded-md bg-background/50 px-2 py-1.5">
@@ -49,8 +48,7 @@ export default function CountryStationDialog({
     queryKey: ["country-station-daily", country, s?.id],
     enabled: open && !!s,
     staleTime: 30 * 60_000,
-    queryFn: () =>
-      getStationDailyLog({ data: { stationId: s!.id, country, timeZone } }),
+    queryFn: () => getStationDailyLog({ data: { stationId: s!.id, country, timeZone } }),
   });
 
   if (!s) return null;
@@ -63,7 +61,10 @@ export default function CountryStationDialog({
       `${s.wind.toFixed(1)} m/s${s.windDir != null ? ` · ${dirLabel(s.windDir)} (${Math.round(s.windDir)}°)` : ""}`,
     ]);
   if (s.gust != null)
-    metrics.push([t("map.station.gusts"), `${s.gust.toFixed(1)} m/s (${Math.round(s.gust * 3.6)} km/h)`]);
+    metrics.push([
+      t("map.station.gusts"),
+      `${s.gust.toFixed(1)} m/s (${Math.round(s.gust * 3.6)} km/h)`,
+    ]);
   if (s.pressure != null) metrics.push([t("map.station.pressure"), `${s.pressure.toFixed(0)} hPa`]);
   if (s.rain != null) metrics.push([t("map.layer.precip"), `${s.rain.toFixed(1)} mm`]);
   if (s.alt != null) metrics.push([t("map.station.altitude"), `${s.alt.toFixed(0)} m`]);
@@ -88,7 +89,8 @@ export default function CountryStationDialog({
           <DialogTitle className="break-words pr-8 text-left">{s.name}</DialogTitle>
           <DialogDescription className="text-left">
             {s.source}
-            {s.okres ? ` · ${t("map.district")} ${s.okres}` : ""} · {t("map.station.measuredAt", { time })}
+            {s.okres ? ` · ${t("map.district")} ${s.okres}` : ""} ·{" "}
+            {t("map.station.measuredAt", { time })}
           </DialogDescription>
         </DialogHeader>
 
@@ -116,9 +118,7 @@ export default function CountryStationDialog({
           {dailyLoading ? (
             <div className="h-24 animate-pulse rounded-md bg-background/50" />
           ) : !daily || daily.length === 0 ? (
-            <p className="text-xs text-muted-foreground">
-              {t("map.station.historyCollecting")}
-            </p>
+            <p className="text-xs text-muted-foreground">{t("map.station.historyCollecting")}</p>
           ) : (
             <div className="overflow-x-auto rounded-md border border-border">
               <table className="w-full text-sm">

@@ -7,9 +7,20 @@ async function soundings() {
   const now = new Date();
   const results = await Promise.all(
     ["11035", "11747", "12843"].map(async (id) => {
-      let slot = new Date(Date.UTC(now.getUTCFullYear(), now.getUTCMonth(), now.getUTCDate(), now.getUTCHours() >= 13 ? 12 : 0));
+      let slot = new Date(
+        Date.UTC(
+          now.getUTCFullYear(),
+          now.getUTCMonth(),
+          now.getUTCDate(),
+          now.getUTCHours() >= 13 ? 12 : 0,
+        ),
+      );
       for (let i = 0; i < 3; i++) {
-        const res = await fetchSounding(id, slot.toISOString().slice(0, 10), slot.getUTCHours()).catch(() => null);
+        const res = await fetchSounding(
+          id,
+          slot.toISOString().slice(0, 10),
+          slot.getUTCHours(),
+        ).catch(() => null);
         if (res?.available) {
           const s = summarizeSounding(res);
           return { ...s, termin: `${res.day} ${res.hour}Z` };
@@ -26,7 +37,11 @@ async function currentObs() {
   try {
     const rows = await fetchShmuReadings();
     const sel = rows
-      .filter((s) => /Bratislava|Hurbanovo|Nitra|Trenčín|Žilina|Martin|Liesek|Lipt|Poprad|Lomnick|Chopok|Banská Bystrica|Sliač|Lučenec|Rožňava|Košice|Prešov|Kamenica|Milhostov|Senica|Čadca|Telgárt/i.test(s.name))
+      .filter((s) =>
+        /Bratislava|Hurbanovo|Nitra|Trenčín|Žilina|Martin|Liesek|Lipt|Poprad|Lomnick|Chopok|Banská Bystrica|Sliač|Lučenec|Rožňava|Košice|Prešov|Kamenica|Milhostov|Senica|Čadca|Telgárt/i.test(
+          s.name,
+        ),
+      )
       .slice(0, 30);
     return sel.map((s) => ({
       stanica: s.name,

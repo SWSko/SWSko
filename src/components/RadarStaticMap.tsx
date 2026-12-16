@@ -90,7 +90,10 @@ export default function RadarStaticMap() {
         };
         img.onerror = () => {
           if (cancel || attempt >= 3) return resolve();
-          window.setTimeout(() => void fetchOne(f, attempt + 1).then(resolve), 1500 * (attempt + 1));
+          window.setTimeout(
+            () => void fetchOne(f, attempt + 1).then(resolve),
+            1500 * (attempt + 1),
+          );
         };
         img.src = url;
       });
@@ -102,7 +105,6 @@ export default function RadarStaticMap() {
       cancel = true;
     };
   }, [frames]);
-
 
   // kým sa zvolený snímok nenačíta, ukáž najbližší starší načítaný
   let shownIndex = Math.min(index, frames.length - 1);
@@ -119,7 +121,11 @@ export default function RadarStaticMap() {
       <MapAreaToggle
         area={area}
         onChange={setArea}
-        extra={{ label: "Európa", active: false, onSelect: () => void navigate({ to: "/radar-europa" }) }}
+        extra={{
+          label: "Európa",
+          active: false,
+          onSelect: () => void navigate({ to: "/radar-europa" }),
+        }}
       />
 
       <div className="mb-2 flex flex-wrap items-center gap-2 text-xs">
@@ -129,7 +135,9 @@ export default function RadarStaticMap() {
           ) : (
             <RadarIcon className="h-3.5 w-3.5 text-sky-400" />
           )}
-          {failed ? t("map.radar.dataUnavailable") : `${t("map.radar.shmuMosaic")}${label ? ` · ${label}` : ""}`}
+          {failed
+            ? t("map.radar.dataUnavailable")
+            : `${t("map.radar.shmuMosaic")}${label ? ` · ${label}` : ""}`}
         </span>
         <button
           type="button"
@@ -140,7 +148,9 @@ export default function RadarStaticMap() {
         </button>
       </div>
 
-      <div className={`relative w-full overflow-hidden rounded-xl border border-border bg-map-surface ${mapAspectClass(area)}`}>
+      <div
+        className={`relative w-full overflow-hidden rounded-xl border border-border bg-map-surface ${mapAspectClass(area)}`}
+      >
         <MapContainer
           center={[48.7, 19.7]}
           zoom={7}
@@ -165,14 +175,14 @@ export default function RadarStaticMap() {
 
           {frames.map((f, i) =>
             loaded[f.file] ? (
-            <ImageOverlay
-              key={f.file}
-              url={loaded[f.file]!}
-              bounds={SHMU_LATLNG_BOUNDS}
-              opacity={i === shownIndex ? 1 : 0}
-              zIndex={400 + i}
-              className="radar-overlay-vivid"
-            />
+              <ImageOverlay
+                key={f.file}
+                url={loaded[f.file]!}
+                bounds={SHMU_LATLNG_BOUNDS}
+                opacity={i === shownIndex ? 1 : 0}
+                zIndex={400 + i}
+                className="radar-overlay-vivid"
+              />
             ) : null,
           )}
 

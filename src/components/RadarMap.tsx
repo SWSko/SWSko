@@ -54,7 +54,6 @@ export default function RadarMap() {
   // a až potom pripojíme historické snímky (paralelne sa nesťahujú všetky)
   const [historyReady, setHistoryReady] = useState(false);
 
-
   // radarová mozaika SHMÚ (opendata) – presnejšia nad územím SR
   useEffect(() => {
     let cancelled = false;
@@ -74,7 +73,6 @@ export default function RadarMap() {
           window.setTimeout(() => {
             if (!cancelled) setHistoryReady(true);
           }, 1200);
-
         })
         .catch(() => {
           if (!cancelled) setSource("rainviewer");

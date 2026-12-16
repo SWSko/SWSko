@@ -66,9 +66,7 @@ export default function TempHistoryTable() {
                 {row.max_temp != null ? (
                   <span className="flex flex-wrap items-center gap-x-2 gap-y-0.5">
                     <ThermometerSun className="h-4 w-4 shrink-0 text-orange-400" />
-                    <span className="font-semibold text-orange-400">
-                      {fmtC(row.max_temp)}
-                    </span>
+                    <span className="font-semibold text-orange-400">{fmtC(row.max_temp)}</span>
                     <span className="text-muted-foreground">
                       {row.max_name} · {timeLabel(row.max_time)}
                     </span>
@@ -81,9 +79,7 @@ export default function TempHistoryTable() {
                 {row.min_temp != null ? (
                   <span className="flex flex-wrap items-center gap-x-2 gap-y-0.5">
                     <ThermometerSnowflake className="h-4 w-4 shrink-0 text-sky-400" />
-                    <span className="font-semibold text-sky-400">
-                      {fmtC(row.min_temp)}
-                    </span>
+                    <span className="font-semibold text-sky-400">{fmtC(row.min_temp)}</span>
                     <span className="text-muted-foreground">
                       {row.min_name} · {timeLabel(row.min_time)}
                     </span>

@@ -1,10 +1,5 @@
 import { describe, expect, it } from "vitest";
-import {
-  despeckle,
-  estimateShift,
-  forecastArrival,
-  type RadarField,
-} from "./rain-alerts.server";
+import { despeckle, estimateShift, forecastArrival, type RadarField } from "./rain-alerts.server";
 
 // rovnaká geometria ako v rain-alerts.server.ts
 const MAX_LAT = 50.3;
@@ -49,9 +44,21 @@ describe("rain alerts – radar nowcast", () => {
 
   it("neupozorní, ak sa zrážky vzďaľujú alebo už prší", () => {
     const t = Date.UTC(2026, 11, 6, 12, 0);
-    const away = forecastArrival(band(pointCol + 6, t - 600_000), band(pointCol + 9, t), lat, lon, t);
+    const away = forecastArrival(
+      band(pointCol + 6, t - 600_000),
+      band(pointCol + 9, t),
+      lat,
+      lon,
+      t,
+    );
     expect(away).toBeNull();
-    const raining = forecastArrival(band(pointCol + 3, t - 600_000), band(pointCol, t), lat, lon, t);
+    const raining = forecastArrival(
+      band(pointCol + 3, t - 600_000),
+      band(pointCol, t),
+      lat,
+      lon,
+      t,
+    );
     expect(raining).toBeNull();
   });
 
@@ -76,14 +83,26 @@ describe("rain alerts – radar nowcast", () => {
       }
       return despeckle(v);
     };
-    const f = forecastArrival({ v: noise(1), time: t - 600_000 }, { v: noise(7), time: t }, lat, lon, t);
+    const f = forecastArrival(
+      { v: noise(1), time: t - 600_000 },
+      { v: noise(7), time: t },
+      lat,
+      lon,
+      t,
+    );
     expect(f).toBeNull();
   });
 
   it("neupozorní pri nereálne rýchlom posune", () => {
     const t = Date.UTC(2026, 11, 6, 12, 0);
     // 7 buniek (~31 km) za 10 min ≈ 190 km/h
-    const f = forecastArrival(band(pointCol + 27, t - 600_000), band(pointCol + 20, t), lat, lon, t);
+    const f = forecastArrival(
+      band(pointCol + 27, t - 600_000),
+      band(pointCol + 20, t),
+      lat,
+      lon,
+      t,
+    );
     expect(f).toBeNull();
   });
 });

@@ -52,12 +52,12 @@ export function ViewCounter({ type, id, className }: Props) {
 
   if (views === null) return null;
 
-  const label = t(
-    `component.viewCounter.${views === 1 ? "one" : views < 5 ? "few" : "many"}`
-  );
+  const label = t(`component.viewCounter.${views === 1 ? "one" : views < 5 ? "few" : "many"}`);
 
   return (
-    <p className={`inline-flex items-center gap-1.5 text-xs text-muted-foreground ${className ?? ""}`}>
+    <p
+      className={`inline-flex items-center gap-1.5 text-xs text-muted-foreground ${className ?? ""}`}
+    >
       <Eye className="h-3.5 w-3.5" />
       {views} {label}
     </p>

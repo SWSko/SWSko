@@ -29,10 +29,14 @@ export const getStationDayGusts = createServerFn({ method: "GET" })
     const isToday = data.day === today;
     const ttl = isToday ? 60_000 : 10 * 60_000;
     setResponseHeader("Cache-Control", `private, max-age=${isToday ? 30 : 60}`);
-    return cached(`wind-day-gusts:${data.day}:${isToday ? Math.floor(Date.now() / ttl) : "final"}`, ttl, async () => {
-      const { fetchStationDayGusts } = await import("@/lib/wind-day.server");
-      return fetchStationDayGusts(data.day);
-    });
+    return cached(
+      `wind-day-gusts:${data.day}:${isToday ? Math.floor(Date.now() / ttl) : "final"}`,
+      ttl,
+      async () => {
+        const { fetchStationDayGusts } = await import("@/lib/wind-day.server");
+        return fetchStationDayGusts(data.day);
+      },
+    );
   });
 
 /** Maximálne nárazy vetra každej stanice za poslednú hodinu. */

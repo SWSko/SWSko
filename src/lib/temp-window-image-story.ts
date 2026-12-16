@@ -72,7 +72,11 @@ export async function renderTempWindowStoryImage(
   const { logo, geo } = await loadStoryAssets();
 
   const night = data.mode === "night";
-  drawStoryHeader(ctx, logo, data.header ?? (night ? "Teplota vzduchu v noci" : "Teplota vzduchu cez deň"));
+  drawStoryHeader(
+    ctx,
+    logo,
+    data.header ?? (night ? "Teplota vzduchu v noci" : "Teplota vzduchu cez deň"),
+  );
 
   const sorted = [...data.stations].sort((a, b) => b.temp - a.temp);
   const warmest = sorted[0];

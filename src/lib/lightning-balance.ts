@@ -66,7 +66,8 @@ export function buildLightningBalance(rows: LightningDayRow[], today: string): L
   }
 
   let bestDay: LightningBalance["bestDay"] = null;
-  for (const [day, strikes] of byDay) if (!bestDay || strikes > bestDay.strikes) bestDay = { day, strikes };
+  for (const [day, strikes] of byDay)
+    if (!bestDay || strikes > bestDay.strikes) bestDay = { day, strikes };
 
   const days = Array.from({ length: 30 }, (_, i) => {
     const day = shift(from30, i);
@@ -78,6 +79,8 @@ export function buildLightningBalance(rows: LightningDayRow[], today: string): L
     firstDay,
     bestDay,
     days,
-    okresy: [...byOkres.values()].sort((a, b) => b.year - a.year || a.okres.localeCompare(b.okres, "sk")),
+    okresy: [...byOkres.values()].sort(
+      (a, b) => b.year - a.year || a.okres.localeCompare(b.okres, "sk"),
+    ),
   };
 }

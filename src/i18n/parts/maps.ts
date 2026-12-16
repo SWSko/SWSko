@@ -15,7 +15,8 @@ export const sk = {
   "map.synoptic.now": "Teraz",
   "map.synoptic.valid": "Platnosť:",
   "map.synoptic.source": "DWD ICON-EU · CC BY 4.0",
-  "map.synoptic.disclaimer": "Fronty sú automatický odhad z modelových dát, nie oficiálna analýza meteorológa.",
+  "map.synoptic.disclaimer":
+    "Fronty sú automatický odhad z modelových dát, nie oficiálna analýza meteorológa.",
   "map.report": "Hlásenie",
   "map.reportsCount": "{count} hlásení",
   "common.close": "Zavrieť",
@@ -41,10 +42,12 @@ export const sk = {
   "map.stationExtremes.downloadImage": "Stiahnuť obrázok",
   "map.stationExtremes.dailyMaxima": "Denné maximá",
   "map.stationExtremes.dailyMinima": "Denné minimá",
-  "map.stationExtremes.previewDescription": "Náhľad grafiky pre zvolený deň. Stiahnuť môžete vo formáte pre Facebook (1200 × 1200) alebo Instagram Story (1080 × 1920).",
+  "map.stationExtremes.previewDescription":
+    "Náhľad grafiky pre zvolený deň. Stiahnuť môžete vo formáte pre Facebook (1200 × 1200) alebo Instagram Story (1080 × 1920).",
   "map.stationExtremes.previewAlt": "Náhľad grafiky s dennými extrémami staníc",
   "map.stationExtremes.loadingMeasurements": "Načítavam merania…",
-  "map.stationExtremes.noProcessedMeasurements": "Pre zvolený deň zatiaľ nemáme prepočítané merania.",
+  "map.stationExtremes.noProcessedMeasurements":
+    "Pre zvolený deň zatiaľ nemáme prepočítané merania.",
   "map.stationExtremes.station": "Stanica",
   "map.stationExtremes.maximum": "Maximum",
   "map.stationExtremes.minimum": "Minimum",
@@ -97,8 +100,10 @@ export const sk = {
   "map.scale.extremeCore": "Extrémne jadro s rizikom veľkých krúp",
   "map.scale.legendLabel": "Legenda rádiolokačnej odrazivosti",
   "map.scale.title": "Stupnica odrazivosti (dBZ)",
-  "map.scale.intro": "Radar nemeria dážď priamo — vysiela mikrovlnný signál a zaznamenáva, koľko energie sa odrazí od kvapiek, snehových vločiek či krúp. Táto veličina sa nazýva rádiolokačná odrazivosť a udáva sa v decibeloch Z (dBZ). Čím vyššia hodnota, tým väčšie a početnejšie častice v oblaku — teda spravidla intenzívnejšie zrážky.",
-  "map.scale.footnote": "Prepočet na mm/h je orientačný (vzťah Z–R). V zime radar podhodnocuje sneženie, naopak krúpy alebo topiace sa vločky (tzv. jasný pás) môžu odrazivosť nadhodnotiť. Slabé echá pri okrajoch dosahu radaru a odrazy od terénu sú odfiltrované, preto sa v horských oblastiach môžu zrážky zobraziť neúplne.",
+  "map.scale.intro":
+    "Radar nemeria dážď priamo — vysiela mikrovlnný signál a zaznamenáva, koľko energie sa odrazí od kvapiek, snehových vločiek či krúp. Táto veličina sa nazýva rádiolokačná odrazivosť a udáva sa v decibeloch Z (dBZ). Čím vyššia hodnota, tým väčšie a početnejšie častice v oblaku — teda spravidla intenzívnejšie zrážky.",
+  "map.scale.footnote":
+    "Prepočet na mm/h je orientačný (vzťah Z–R). V zime radar podhodnocuje sneženie, naopak krúpy alebo topiace sa vločky (tzv. jasný pás) môžu odrazivosť nadhodnotiť. Slabé echá pri okrajoch dosahu radaru a odrazy od terénu sú odfiltrované, preto sa v horských oblastiach môžu zrážky zobraziť neúplne.",
   "map.lightning.strikesLast15": "{count} výbojov za posledných 15 minút",
   "map.lightning.storm": "Búrka",
   "map.lightning.districts.CZ": "Okresy ČR",
@@ -187,7 +192,8 @@ export const sk = {
   "map.stprecip.none": "V zvolenom období žiadna stanica nenamerala zrážky.",
   "map.stprecip.legend.dry": "bez zrážok",
   "map.stprecip.top": "Najvyššie úhrny",
-  "map.stprecip.note": "Mapa zobrazuje úhrn zrážok nameraný stanicami SHMÚ za zvolené obdobie 1–48 hodín. Údaje sa aktualizujú približne každých 10 minút. Kliknutím na stanicu zobrazíš detail.",
+  "map.stprecip.note":
+    "Mapa zobrazuje úhrn zrážok nameraný stanicami SHMÚ za zvolené obdobie 1–48 hodín. Údaje sa aktualizujú približne každých 10 minút. Kliknutím na stanicu zobrazíš detail.",
   "map.nowcast.intensity.cloudburst": "prietrž mračien",
   "map.nowcast.intensity.torrential": "lejak",
   "map.nowcast.intensity.heavy": "silný až veľmi silný dážď",
@@ -195,7 +201,8 @@ export const sk = {
   "map.nowcast.intensity.light": "slabý dážď",
   "map.nowcast.intensity.veryLight": "veľmi slabé zrážky",
   "map.nowcast.rainingEndsIn": "Prší ({intensity}) · zrážky by mali ustať približne o {min} min",
-  "map.nowcast.rainingContinues": "Prší ({intensity}) · zrážky pretrvávajú aj v najbližších 2 hodinách",
+  "map.nowcast.rainingContinues":
+    "Prší ({intensity}) · zrážky pretrvávajú aj v najbližších 2 hodinách",
   "map.nowcast.startingNow": "Zrážky začínajú práve teraz · {intensity}",
   "map.nowcast.startingIn": "Zrážky očakávame približne o {min} min · {intensity}",
   "map.nowcast.noneExpected": "V najbližších 2 hodinách sa zrážky neočakávajú",
@@ -262,9 +269,11 @@ export const sk = {
   "map.station.chart24h": "Priebeh za 24 hodín",
   "map.station.records": "Rekordy",
   "map.station.measuredAt": "meranie {time}",
-  "map.station.measurementNote30": "Merania sa ukladajú každých 30 minút, graf má preto menej bodov ako slovenský.",
+  "map.station.measurementNote30":
+    "Merania sa ukladajú každých 30 minút, graf má preto menej bodov ako slovenský.",
   "map.station.dailyRecords7": "Denné záznamy (7 dní)",
-  "map.station.historyCollecting": "História sa práve zbiera — záznamy pribudnú v najbližších dňoch.",
+  "map.station.historyCollecting":
+    "História sa práve zbiera — záznamy pribudnú v najbližších dňoch.",
   "map.station.day": "Deň",
   "map.station.min": "Min.",
   "map.station.max": "Max.",
@@ -272,19 +281,23 @@ export const sk = {
   "map.station.favoritesTitle": "Obľúbené stanice",
   "map.station.currentTempsTitle": "Teplota vzduchu — meteostanice SHMÚ",
   "map.station.countStations": "{count} staníc",
-  "map.station.helpText": "Klikni na stanicu pre detail — všetky namerané veličiny, priebeh za 24 hodín a rekordy. Hviezdičkou si ju pridáš medzi obľúbené.",
+  "map.station.helpText":
+    "Klikni na stanicu pre detail — všetky namerané veličiny, priebeh za 24 hodín a rekordy. Hviezdičkou si ju pridáš medzi obľúbené.",
   "map.station.searchPlaceholder": "Hľadať stanicu…",
   "map.station.errorDesc": "Merania zo SHMÚ sú momentálne nedostupné. Skúste to o chvíľu znova.",
   "map.station.noMatchTitle": "Žiadna stanica nezodpovedá hľadaniu",
   "map.station.noMatchDesc": "Skúste iný názov alebo vymažte vyhľadávanie.",
-  "map.station.recordsUnavailable": "Rekordy sa prepočítavajú raz denne — pre túto stanicu zatiaľ nie sú k dispozícii.",
+  "map.station.recordsUnavailable":
+    "Rekordy sa prepočítavajú raz denne — pre túto stanicu zatiaľ nie sú k dispozícii.",
   "map.station.recordMaxTemp": "Najvyššia teplota",
   "map.station.recordMinTemp": "Najnižšia teplota",
   "map.station.recordMaxGust": "Najsilnejší náraz vetra",
   "map.station.recordMaxRainDay": "Najvyšší denný úhrn zrážok",
   "map.station.notEnoughData": "Zatiaľ nemáme dosť nameraných dát.",
-  "map.station.recordsSince": "Rekordy sú počítané z našich záznamov od {date}. Denný úhrn zrážok je orientačný (10-minútové vzorkovanie).",
-  "map.station.historyCollectingShort": "História sa práve zbiera — graf sa zobrazí po niekoľkých meraniach.",
+  "map.station.recordsSince":
+    "Rekordy sú počítané z našich záznamov od {date}. Denný úhrn zrážok je orientačný (10-minútové vzorkovanie).",
+  "map.station.historyCollectingShort":
+    "História sa práve zbiera — graf sa zobrazí po niekoľkých meraniach.",
   "map.console.clearAllLayers": "Zrušiť všetky vrstvy",
   "map.console.clear": "Zrušiť",
   "map.console.noGeoSupport": "Prehliadač nepodporuje zisťovanie polohy.",
@@ -317,10 +330,12 @@ export const sk = {
   // Map pages
   "map.page.radar.title": "Radar zrážok",
   "map.page.radar.intro": "Živá animácia zrážok nad Slovenskom · dáta",
-  "map.page.radar.note": "Radarová animácia zobrazuje pohyb zrážkových pásov nad Slovenskom. Zdrojom je radarová mozaika SHMÚ (opendata, 5-minútový krok). Dáta majú orientačný charakter.",
+  "map.page.radar.note":
+    "Radarová animácia zobrazuje pohyb zrážkových pásov nad Slovenskom. Zdrojom je radarová mozaika SHMÚ (opendata, 5-minútový krok). Dáta majú orientačný charakter.",
   "map.page.euroRadar.title": "Radar Európa",
   "map.page.euroRadar.intro": "Živá animácia zrážok nad celou Európou · dáta",
-  "map.page.euroRadar.note": "Celoeurópsky radarový kompozit EUMETNET OPERA (MeteoGate, 5-minútový krok, licencia CC BY 4.0). Dáta majú orientačný charakter.",
+  "map.page.euroRadar.note":
+    "Celoeurópsky radarový kompozit EUMETNET OPERA (MeteoGate, 5-minútový krok, licencia CC BY 4.0). Dáta majú orientačný charakter.",
   "nav.euroRadar": "Radar Európa",
   "nav.euroRadar.desc": "Zrážky nad celou Európou z kompozitu OPERA",
   "nav.satellite": "Družica",
@@ -334,17 +349,21 @@ export const sk = {
   "nav.anomaly": "Odchýlky od normálu",
   "nav.anomaly.desc": "Teplota a zrážky oproti normálu 1991–2020",
   "map.page.radar.widgetLink": "Widget na celú obrazovku",
-  "map.page.radar.widgetDesc": "radar bez menu, vhodný na telefón či tablet v aute alebo na vloženie do iného webu. Voliteľne {anim} (animácia), {ui} (čistý obraz), {dark} (tmavý podklad).",
+  "map.page.radar.widgetDesc":
+    "radar bez menu, vhodný na telefón či tablet v aute alebo na vloženie do iného webu. Voliteľne {anim} (animácia), {ui} (čistý obraz), {dark} (tmavý podklad).",
   "map.page.precip.title": "Mapa zrážok",
   "map.page.precip.intro": "Kde práve prší — radarové dáta premietnuté do mapy okresov.",
   "map.page.precip.introStations": "Koľko napršalo — úhrny zo zrážkomerných staníc SHMÚ.",
-  "map.page.precip.note": "Vyfarbené sú okresy, kde zrážky prešli rovnakými pravidlami ako automatické hlásenia – súvislá oblasť, nie ojedinelé echo. Farba okresu zodpovedá stupnici na stránke Radar (dáta rádiolokátorov SHMÚ, pri výpadku RainViewer). Intenzita je typická silnejšia časť zrážok v okrese. Číslo pri okrese je úhrn za poslednú hodinu z najvýdatnejšej zrážkomernej stanice SHMÚ v okrese – potvrdzuje, že prší aj pri zemi. Snímok sa obnovuje približne každých 5 minút.",
+  "map.page.precip.note":
+    "Vyfarbené sú okresy, kde zrážky prešli rovnakými pravidlami ako automatické hlásenia – súvislá oblasť, nie ojedinelé echo. Farba okresu zodpovedá stupnici na stránke Radar (dáta rádiolokátorov SHMÚ, pri výpadku RainViewer). Intenzita je typická silnejšia časť zrážok v okrese. Číslo pri okrese je úhrn za poslednú hodinu z najvýdatnejšej zrážkomernej stanice SHMÚ v okrese – potvrdzuje, že prší aj pri zemi. Snímok sa obnovuje približne každých 5 minút.",
   "map.page.lightning.title": "Mapa bleskov",
   "map.page.lightning.intro": "Živé výboje zo siete Blitzortung za posledných 15 minút.",
-  "map.page.lightning.note": "Ak sa v jednom okrese vyskytne 5 alebo viac výbojov za 15 minút, vzniká hlásenie o búrke, ktoré nájdete v sekcii Hlásenia. Dáta poskytuje komunitná sieť Blitzortung.org a majú orientačný charakter.",
+  "map.page.lightning.note":
+    "Ak sa v jednom okrese vyskytne 5 alebo viac výbojov za 15 minút, vzniká hlásenie o búrke, ktoré nájdete v sekcii Hlásenia. Dáta poskytuje komunitná sieť Blitzortung.org a majú orientačný charakter.",
   "map.page.wind.title": "Mapa vetra",
   "map.page.wind.intro": "Maximálne nárazy vetra na staniciach SHMÚ za posledných 10 minút.",
-  "map.page.wind.introDirection": "Odkiaľ a ako silno práve fúka vietor na staniciach SHMÚ – priemerný vietor za poslednú minútu merania.",
+  "map.page.wind.introDirection":
+    "Odkiaľ a ako silno práve fúka vietor na staniciach SHMÚ – priemerný vietor za poslednú minútu merania.",
   "map.wind.view.gusts": "Nárazy",
   "map.wind.view.direction": "Smer vetra",
   "map.winddir.legend": "Priemerný vietor",
@@ -353,11 +372,15 @@ export const sk = {
   "map.winddir.empty": "Údaje o vetre zo staníc nie sú práve dostupné.",
   "map.winddir.prevailing": "Prevláda {dir} vietor (vektorový priemer staníc)",
   "map.winddir.variable": "Bez prevládajúceho smeru vetra",
-  "map.winddir.note": "Šípka ukazuje, kam vietor fúka; skratka v detaile stanice udáva, odkiaľ fúka (napr. SZ = severozápadný vietor). Dĺžka a farba šípky zodpovedajú priemernej rýchlosti vetra, číslo je rýchlosť v km/h. Krúžok znamená bezvetrie. Na horských staniciach býva vietor výrazne silnejší ako v dolinách. Dáta poskytuje SHMÚ open data a majú orientačný charakter.",
+  "map.winddir.note":
+    "Šípka ukazuje, kam vietor fúka; skratka v detaile stanice udáva, odkiaľ fúka (napr. SZ = severozápadný vietor). Dĺžka a farba šípky zodpovedajú priemernej rýchlosti vetra, číslo je rýchlosť v km/h. Krúžok znamená bezvetrie. Na horských staniciach býva vietor výrazne silnejší ako v dolinách. Dáta poskytuje SHMÚ open data a majú orientačný charakter.",
   "map.page.pressure.title": "Tlak vzduchu",
-  "map.page.pressure.intro": "Aktuálny tlak vzduchu na staniciach SHMÚ prepočítaný na hladinu mora.",
-  "map.page.pressure.introTrend": "Tlaková bilancia – o koľko hPa tlak klesol alebo stúpol za poslednú hodinu.",
-  "map.page.pressure.note": "Stanice merajú tlak vo svojej nadmorskej výške, preto ho prepočítavame na hladinu mora (barometrická rovnica z výšky stanice a aktuálnej teploty) – až tak sa dajú porovnať a vidieť tlakové níže a výše. Výšky staníc pochádzajú z modelu terénu; pri silných inverziách môže byť prepočet o 1–2 hPa nepresný a horské stanice nad 1 200 m sú vynechané. Pre vývoj počasia je dôležitejšia tlaková bilancia: rýchly pokles tlaku (2 hPa a viac za hodinu) často predchádza príchodu frontu, silnému vetru alebo búrkam, rast tlaku zvyčajne znamená ustálenie počasia. Bilancia porovnáva 10-minútové záznamy staníc s meraním spred hodiny. Dáta poskytuje SHMÚ open data a majú orientačný charakter.",
+  "map.page.pressure.intro":
+    "Aktuálny tlak vzduchu na staniciach SHMÚ prepočítaný na hladinu mora.",
+  "map.page.pressure.introTrend":
+    "Tlaková bilancia – o koľko hPa tlak klesol alebo stúpol za poslednú hodinu.",
+  "map.page.pressure.note":
+    "Stanice merajú tlak vo svojej nadmorskej výške, preto ho prepočítavame na hladinu mora (barometrická rovnica z výšky stanice a aktuálnej teploty) – až tak sa dajú porovnať a vidieť tlakové níže a výše. Výšky staníc pochádzajú z modelu terénu; pri silných inverziách môže byť prepočet o 1–2 hPa nepresný a horské stanice nad 1 200 m sú vynechané. Pre vývoj počasia je dôležitejšia tlaková bilancia: rýchly pokles tlaku (2 hPa a viac za hodinu) často predchádza príchodu frontu, silnému vetru alebo búrkam, rast tlaku zvyčajne znamená ustálenie počasia. Bilancia porovnáva 10-minútové záznamy staníc s meraním spred hodiny. Dáta poskytuje SHMÚ open data a majú orientačný charakter.",
   "map.pressure.view.now": "Aktuálny tlak",
   "map.pressure.view.trend": "Zmena za hodinu",
   "map.pressure.trendLegend": "Zmena tlaku za hodinu",
@@ -365,19 +388,22 @@ export const sk = {
   "map.pressure.fall": "Najväčší pokles",
   "map.pressure.rise": "Najväčší rast",
   "map.pressure.empty": "Údaje o tlaku zo staníc nie sú práve dostupné.",
-  "map.pressure.stationLevel": "Tlak prepočítaný na hladinu mora z nadmorskej výšky stanice a aktuálnej teploty. Horské stanice nad 1 200 m sú vynechané – ich výška z modelu terénu nie je dosť presná.",
+  "map.pressure.stationLevel":
+    "Tlak prepočítaný na hladinu mora z nadmorskej výšky stanice a aktuálnej teploty. Horské stanice nad 1 200 m sú vynechané – ich výška z modelu terénu nie je dosť presná.",
   "map.pressure.mslLegend": "Tlak na hladine mora",
   "map.pressure.atStation": "na stanici",
   "map.temptrend.legend": "Zmena teploty za hodinu",
   "map.temptrend.fall": "Najväčšie ochladenie",
   "map.temptrend.rise": "Najväčšie oteplenie",
   "map.trend.empty": "Zatiaľ nie je dosť meraní na porovnanie s predchádzajúcou hodinou.",
-  "map.page.wind.note": "Pri náraze nad 54 km/h vzniká hlásenie „Silný vietor“, nad 72 km/h aj flash správa a upozornenie pre používateľov s daným okresom v profile, nad 90 km/h má správa najvyššiu závažnosť. Dáta poskytuje SHMÚ open data a majú orientačný charakter.",
+  "map.page.wind.note":
+    "Pri náraze nad 54 km/h vzniká hlásenie „Silný vietor“, nad 72 km/h aj flash správa a upozornenie pre používateľov s daným okresom v profile, nad 90 km/h má správa najvyššiu závažnosť. Dáta poskytuje SHMÚ open data a majú orientačný charakter.",
   "map.page.reports.title": "Hlásenia počasia",
   "map.page.reports.intro": "Mapa okresov Slovenska s aktuálnymi hláseniami od komunity.",
   "map.page.reports.addBtn": "Pridať hlásenie",
   "map.page.reports.updatedAt": "Aktualizované",
-  "map.page.reports.note": "Hlásenia od komunity aj automatické hlásenia (búrky, vietor, teplota vzduchu) sú na mape viditeľné 45 minút od vzniku. Údaje majú orientačný charakter.",
+  "map.page.reports.note":
+    "Hlásenia od komunity aj automatické hlásenia (búrky, vietor, teplota vzduchu) sú na mape viditeľné 45 minút od vzniku. Údaje majú orientačný charakter.",
   "map.page.reports.loadError": "Hlásenia sa nepodarilo načítať.",
   "map.page.reports.formDesc": "Hlásiť môže ktokoľvek. Ak nie si prihlásený, uveď svoje meno.",
   "map.page.reports.hideFilters": "Skryť filtre",
@@ -388,13 +414,17 @@ export const sk = {
   "map.page.console.title": "Mapová konzola počasia na Slovensku",
   "map.page.cz.radar.title": "Radar zrážok — Česko",
   "map.page.cz.radar.intro": "Živá animácia zrážok nad Českom · dáta",
-  "map.page.cz.radar.note": "Radarová mozaika ČHMÚ (opendata) s 5-minútovým krokom, na našej stránke sa obnovuje každých 10 minút. Dáta majú orientačný charakter.",
+  "map.page.cz.radar.note":
+    "Radarová mozaika ČHMÚ (opendata) s 5-minútovým krokom, na našej stránke sa obnovuje každých 10 minút. Dáta majú orientačný charakter.",
   "map.page.cz.precip.title": "Mapa zrážok — Česko",
   "map.page.cz.precip.intro": "Kde práve prší — radarové dáta premietnuté do mapy českých okresov.",
   "map.page.cz.lightning.title": "Mapa bleskov — Česko",
-  "map.page.cz.lightning.note": "Výboje sa zobrazujú živo, kým máte stránku otvorenú. Dáta majú orientačný charakter.",
-  "map.page.pl.lightning.note": "Výboje sa zobrazujú živo, kým máte stránku otvorenú. Dáta majú orientačný charakter.",
-  "map.page.hu.lightning.note": "Výboje sa zobrazujú živo, kým máte stránku otvorenú. Dáta majú orientačný charakter.",
+  "map.page.cz.lightning.note":
+    "Výboje sa zobrazujú živo, kým máte stránku otvorenú. Dáta majú orientačný charakter.",
+  "map.page.pl.lightning.note":
+    "Výboje sa zobrazujú živo, kým máte stránku otvorenú. Dáta majú orientačný charakter.",
+  "map.page.hu.lightning.note":
+    "Výboje sa zobrazujú živo, kým máte stránku otvorenú. Dáta majú orientačný charakter.",
   "map.page.cz.wind.title": "Mapa vetra — Česko",
   "map.page.cz.wind.intro": "Nárazy vetra namerané stanicami ČHMÚ, obnova každých 30 minút.",
   "map.page.cz.reports.title": "Hlásenia — Česko",
@@ -405,15 +435,21 @@ export const sk = {
   "map.page.at.radar.intro": "Animácia zrážok nad Rakúskom · dáta",
   "map.page.pl.radar.intro": "Animácia zrážok nad Poľskom · dáta",
   "map.page.hu.radar.intro": "Animácia zrážok nad Maďarskom · dáta",
-  "map.page.at.radar.note": "Rakúsko nemá verejný radarový kompozit, preto zobrazujeme analyzované zrážky INCA v rozlíšení 1 km s krokom 15 minút. Obnova každých 10 minút, dáta majú orientačný charakter.",
-  "map.page.pl.radar.note": "Poľsko nemá verejný radarový kompozit, preto zobrazujeme analyzované zrážky OPERA v rozlíšení 1 km s krokom 15 minút. Obnova každých 10 minút, dáta majú orientačný charakter.",
-  "map.page.hu.radar.note": "Maďarsko nemá verejný radarový kompozit, preto zobrazujeme analyzované zrážky OPERA v rozlíšení 1 km s krokom 15 minút. Obnova každých 10 minút, dáta majú orientačný charakter.",
+  "map.page.at.radar.note":
+    "Rakúsko nemá verejný radarový kompozit, preto zobrazujeme analyzované zrážky INCA v rozlíšení 1 km s krokom 15 minút. Obnova každých 10 minút, dáta majú orientačný charakter.",
+  "map.page.pl.radar.note":
+    "Poľsko nemá verejný radarový kompozit, preto zobrazujeme analyzované zrážky OPERA v rozlíšení 1 km s krokom 15 minút. Obnova každých 10 minút, dáta majú orientačný charakter.",
+  "map.page.hu.radar.note":
+    "Maďarsko nemá verejný radarový kompozit, preto zobrazujeme analyzované zrážky OPERA v rozlíšení 1 km s krokom 15 minút. Obnova každých 10 minút, dáta majú orientačný charakter.",
   "map.page.at.precip.title": "Mapa zrážok — Rakúsko",
   "map.page.pl.precip.title": "Mapa zrážok — Poľsko",
   "map.page.hu.precip.title": "Mapa zrážok — Maďarsko",
-  "map.page.at.precip.intro": "Kde práve prší — radarové dáta premietnuté do mapy rakúskych okresov.",
-  "map.page.pl.precip.intro": "Kde práve prší — radarové dáta premietnuté do mapy poľských okresov.",
-  "map.page.hu.precip.intro": "Kde práve prší — radarové dáta premietnuté do mapy maďarských okresov.",
+  "map.page.at.precip.intro":
+    "Kde práve prší — radarové dáta premietnuté do mapy rakúskych okresov.",
+  "map.page.pl.precip.intro":
+    "Kde práve prší — radarové dáta premietnuté do mapy poľských okresov.",
+  "map.page.hu.precip.intro":
+    "Kde práve prší — radarové dáta premietnuté do mapy maďarských okresov.",
   "map.page.at.lightning.title": "Mapa bleskov — Rakúsko",
   "map.page.pl.lightning.title": "Mapa bleskov — Poľsko",
   "map.page.hu.lightning.title": "Mapa bleskov — Maďarsko",

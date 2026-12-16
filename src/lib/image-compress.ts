@@ -4,7 +4,11 @@ const QUALITY = 0.85;
 
 export async function compressImage(file: File): Promise<File> {
   if (typeof window === "undefined") return file;
-  if (!file.type.startsWith("image/") || file.type === "image/gif" || file.type === "image/svg+xml") {
+  if (
+    !file.type.startsWith("image/") ||
+    file.type === "image/gif" ||
+    file.type === "image/svg+xml"
+  ) {
     return file;
   }
   try {
@@ -24,9 +28,7 @@ export async function compressImage(file: File): Promise<File> {
     const type = canvas.toDataURL("image/webp").startsWith("data:image/webp")
       ? "image/webp"
       : "image/jpeg";
-    const blob = await new Promise<Blob | null>((resolve) =>
-      canvas.toBlob(resolve, type, QUALITY),
-    );
+    const blob = await new Promise<Blob | null>((resolve) => canvas.toBlob(resolve, type, QUALITY));
     if (!blob || blob.size >= file.size) return file;
 
     const ext = type === "image/webp" ? "webp" : "jpg";

@@ -73,14 +73,22 @@ function BugReportPage() {
           <CheckCircle2 className="mx-auto h-10 w-10 text-emerald-400" aria-hidden />
           <p className="mt-3 font-semibold">Ďakujeme, chybu sme dostali.</p>
           <p className="mt-1 text-sm text-muted-foreground">
-            {email ? "Ak budeme potrebovať viac, ozveme sa ti na e-mail." : "Pozrieme sa na ňu čo najskôr."}
+            {email
+              ? "Ak budeme potrebovať viac, ozveme sa ti na e-mail."
+              : "Pozrieme sa na ňu čo najskôr."}
           </p>
-          <Link to="/" className="mt-5 inline-block text-sm font-semibold text-primary hover:underline">
+          <Link
+            to="/"
+            className="mt-5 inline-block text-sm font-semibold text-primary hover:underline"
+          >
             Späť na úvod
           </Link>
         </div>
       ) : (
-        <form onSubmit={onSubmit} className="mt-8 space-y-5 rounded-2xl border border-border bg-card/60 p-6 sm:p-8">
+        <form
+          onSubmit={onSubmit}
+          className="mt-8 space-y-5 rounded-2xl border border-border bg-card/60 p-6 sm:p-8"
+        >
           <div className="space-y-2">
             <Label htmlFor="bug-message">Čo nefunguje?</Label>
             <Textarea
@@ -127,7 +135,11 @@ function BugReportPage() {
           {error ? <p className="text-sm text-destructive">{error}</p> : null}
 
           <Button type="submit" disabled={busy || message.trim().length < 5}>
-            {busy ? <Loader2 className="mr-2 h-4 w-4 animate-spin" /> : <Send className="mr-2 h-4 w-4" />}
+            {busy ? (
+              <Loader2 className="mr-2 h-4 w-4 animate-spin" />
+            ) : (
+              <Send className="mr-2 h-4 w-4" />
+            )}
             Odoslať
           </Button>
           <p className="text-xs text-muted-foreground">

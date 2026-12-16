@@ -46,7 +46,11 @@ export function drawStoryHeader(
   ctx.fillText(subtitle, logoX + logoSize + 16, logoY + 48);
 
   const now = new Date();
-  const dateStr = now.toLocaleDateString("sk-SK", { day: "numeric", month: "long", year: "numeric" });
+  const dateStr = now.toLocaleDateString("sk-SK", {
+    day: "numeric",
+    month: "long",
+    year: "numeric",
+  });
   const timeStr = now.toLocaleTimeString("sk-SK", { hour: "2-digit", minute: "2-digit" });
   ctx.textAlign = "right";
   ctx.fillStyle = PALETTE.text;

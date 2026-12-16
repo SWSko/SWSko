@@ -33,7 +33,9 @@ export default function TopicArt({
       role="img"
       aria-label={`Ilustrácia: ${topic.title}`}
       className={cn("flex w-full items-center justify-center overflow-hidden", className)}
-      style={{ background: `radial-gradient(circle at 30% 20%, ${c}55, transparent 55%), linear-gradient(135deg, ${c}33, ${c}99)` }}
+      style={{
+        background: `radial-gradient(circle at 30% 20%, ${c}55, transparent 55%), linear-gradient(135deg, ${c}33, ${c}99)`,
+      }}
     >
       <span className={cn("drop-shadow-lg", emojiSize)} aria-hidden>
         {topic.emoji}

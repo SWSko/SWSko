@@ -22,7 +22,9 @@ export default function KidsWarningBanner({ onlyTopic }: { onlyTopic?: string } 
     queryFn: () => fetchWarnings(),
     refetchInterval: 5 * 60_000,
   });
-  const javs = (data ? activeJavs(data) : []).filter((j) => !onlyTopic || JAV_TOPIC[j].slug === onlyTopic);
+  const javs = (data ? activeJavs(data) : []).filter(
+    (j) => !onlyTopic || JAV_TOPIC[j].slug === onlyTopic,
+  );
   if (javs.length === 0) return null;
   const topics = [...new Map(javs.map((j) => [JAV_TOPIC[j].slug, JAV_TOPIC[j]])).values()];
 
@@ -48,7 +50,10 @@ export default function KidsWarningBanner({ onlyTopic }: { onlyTopic?: string } 
           ),
         )}
         {onlyTopic ? (
-          <a href="#pravidla" className="rounded-full bg-card px-4 py-2 text-sm font-bold text-foreground shadow-sm transition hover:bg-accent">
+          <a
+            href="#pravidla"
+            className="rounded-full bg-card px-4 py-2 text-sm font-bold text-foreground shadow-sm transition hover:bg-accent"
+          >
             👇 Pravidlá bezpečnosti
           </a>
         ) : null}

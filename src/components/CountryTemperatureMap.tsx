@@ -76,7 +76,13 @@ type Props = {
 };
 
 /** Mapa aktuálnych teplôt pre zvolenú krajinu (CZ/AT). */
-export default function CountryTemperatureMap({ readings, geoUrl, center, onSelect, className }: Props) {
+export default function CountryTemperatureMap({
+  readings,
+  geoUrl,
+  center,
+  onSelect,
+  className,
+}: Props) {
   const t = useT();
   const [geo, setGeo] = useState<FeatureCollection | null>(null);
   const [zoom, setZoom] = useState(7);
@@ -106,9 +112,7 @@ export default function CountryTemperatureMap({ readings, geoUrl, center, onSele
   }, [geoUrl]);
 
   const withCoords = useMemo(() => {
-    const coords = readings.filter(
-      (r) => typeof r.lat === "number" && typeof r.lon === "number",
-    );
+    const coords = readings.filter((r) => typeof r.lat === "number" && typeof r.lon === "number");
     const z = Math.floor(zoom);
     const limit = z <= 7 ? 25 : z === 8 ? 45 : z === 9 ? 80 : z === 10 ? 140 : Infinity;
     if (!Number.isFinite(limit)) return coords;
@@ -150,38 +154,35 @@ export default function CountryTemperatureMap({ readings, geoUrl, center, onSele
           />
           {(!heat || showValues) &&
             withCoords.map((r, i) => (
-            <Marker
-              key={`${r.id}-${i}`}
-              position={[r.lat as number, r.lon as number]}
-              icon={L.divIcon({
-                className: "sws-temp-label",
-                html: `<span style="color:${tempColor(r.temp)};font-weight:800">${fmt1(r.temp)}°</span>`,
-                iconSize: [44, 20],
-                iconAnchor: [22, 10],
-              })}
-            >
-              <MapInfo>
-                <div className="text-center">
-                  <strong className="block text-sm">{r.name}</strong>
-                  <span
-                    className="text-lg font-extrabold"
-                    style={{ color: tempColor(r.temp) }}
-                  >
-                    {fmtC(r.temp)}
-                  </span>
-                  {onSelect ? (
-                    <button
-                      type="button"
-                      onClick={() => onSelect(r)}
-                      className="mt-1 block w-full text-xs font-semibold text-primary hover:underline"
-                    >
-                      {t("map.stationDetail")}
-                    </button>
-                  ) : null}
-                </div>
-              </MapInfo>
-            </Marker>
-          ))}
+              <Marker
+                key={`${r.id}-${i}`}
+                position={[r.lat as number, r.lon as number]}
+                icon={L.divIcon({
+                  className: "sws-temp-label",
+                  html: `<span style="color:${tempColor(r.temp)};font-weight:800">${fmt1(r.temp)}°</span>`,
+                  iconSize: [44, 20],
+                  iconAnchor: [22, 10],
+                })}
+              >
+                <MapInfo>
+                  <div className="text-center">
+                    <strong className="block text-sm">{r.name}</strong>
+                    <span className="text-lg font-extrabold" style={{ color: tempColor(r.temp) }}>
+                      {fmtC(r.temp)}
+                    </span>
+                    {onSelect ? (
+                      <button
+                        type="button"
+                        onClick={() => onSelect(r)}
+                        className="mt-1 block w-full text-xs font-semibold text-primary hover:underline"
+                      >
+                        {t("map.stationDetail")}
+                      </button>
+                    ) : null}
+                  </div>
+                </MapInfo>
+              </Marker>
+            ))}
           <MapFullscreen />
         </MapContainer>
       ) : null}

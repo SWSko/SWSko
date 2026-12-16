@@ -202,7 +202,8 @@ function AdminFlashPage() {
                         dateStyle: "short",
                         timeStyle: "short",
                       })}{" "}
-                      • {COUNTRY_LABEL[n.country] ?? n.country} • {n.severity} • {n.source} • {n.is_active ? "aktívna" : "skrytá"}
+                      • {COUNTRY_LABEL[n.country] ?? n.country} • {n.severity} • {n.source} •{" "}
+                      {n.is_active ? "aktívna" : "skrytá"}
                       {n.expires_at
                         ? ` • do ${new Date(n.expires_at).toLocaleString("sk-SK", { dateStyle: "short", timeStyle: "short" })}`
                         : ""}

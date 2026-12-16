@@ -32,7 +32,9 @@ export default function TopStations() {
   });
 
   const { hottest, coldest } = useMemo(() => {
-    const list = (data ?? []).filter((r) => !isExcludedFromTemp(r.name)).sort((a, b) => b.temp - a.temp);
+    const list = (data ?? [])
+      .filter((r) => !isExcludedFromTemp(r.name))
+      .sort((a, b) => b.temp - a.temp);
     return { hottest: list.slice(0, 5), coldest: [...list].reverse().slice(0, 5) };
   }, [data]);
 

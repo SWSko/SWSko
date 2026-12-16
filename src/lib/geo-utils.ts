@@ -68,12 +68,7 @@ function ringsOf(feature: Feature): number[][][] {
  * Je bod nad územím (v niektorom z polygónov) alebo najviac `maxKm` od jeho hranice?
  * Slúži na odfiltrovanie javov ďaleko za hranicami SR.
  */
-export function isNearFeatures(
-  features: Feature[],
-  lat: number,
-  lon: number,
-  maxKm = 15,
-): boolean {
+export function isNearFeatures(features: Feature[], lat: number, lon: number, maxKm = 15): boolean {
   const dLat = maxKm / KM_PER_DEG_LAT;
   const dLon = maxKm / (KM_PER_DEG_LAT * Math.cos((lat * Math.PI) / 180) || 1);
   for (const f of features) {
@@ -90,7 +85,8 @@ export function isNearFeatures(
         if (y < minY) minY = y;
         if (y > maxY) maxY = y;
       }
-      if (lon < minX - dLon || lon > maxX + dLon || lat < minY - dLat || lat > maxY + dLat) continue;
+      if (lon < minX - dLon || lon > maxX + dLon || lat < minY - dLat || lat > maxY + dLat)
+        continue;
       for (let i = 1; i < ring.length; i++) {
         const a = ring[i - 1];
         const b = ring[i];

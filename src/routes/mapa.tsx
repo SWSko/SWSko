@@ -3,7 +3,6 @@ import { createFileRoute, ClientOnly } from "@tanstack/react-router";
 import MapConsole from "@/components/mapa/MapConsole";
 import StaleDataNotice from "@/components/StaleDataNotice";
 
-
 const TITLE = "Mapová konzola | Severe Weather Slovakia";
 const DESC =
   "Radar, zrážky, blesky, vietor a komunitné hlásenia na jednej mape Slovenska — s časovou osou a predpoveďou posunu radaru.";
@@ -38,4 +37,3 @@ function MapaPage() {
     </>
   );
 }
-

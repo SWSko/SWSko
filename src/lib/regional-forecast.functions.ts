@@ -3,8 +3,7 @@ import { requireSupabaseAuth } from "@/integrations/supabase/auth-middleware";
 import type { ModelData } from "@/lib/regional-forecast.models";
 
 export type RegionalForecastResult =
-  | { ok: true; text: string; generatedAt: string }
-  | { ok: false; error: string };
+  { ok: true; text: string; generatedAt: string } | { ok: false; error: string };
 
 export const generateRegionalForecast = createServerFn({ method: "POST" })
   .middleware([requireSupabaseAuth])
@@ -23,7 +22,8 @@ export const generateRegionalForecast = createServerFn({ method: "POST" })
     const apiKey = process.env["LOVABLE_API_KEY"];
     if (!apiKey) return { ok: false, error: "Chýba konfigurácia AI." };
     try {
-      const { buildRegionalForecastInput, buildPrompt } = await import("@/lib/regional-forecast.server");
+      const { buildRegionalForecastInput, buildPrompt } =
+        await import("@/lib/regional-forecast.server");
       const { streamText } = await import("@/lib/ai-gateway.server");
       const input = await buildRegionalForecastInput(data.models);
       const { system, user } = buildPrompt(input);

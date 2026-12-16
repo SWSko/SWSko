@@ -22,9 +22,18 @@ describe("SHMÚ observation freshness", () => {
     assert.equal(shmuFreshness([reading("2026-11-06T06:42:00Z")], now).stale, true);
   });
   test("fresh METAR cannot conceal old SHMÚ measurements", () => {
-    assert.equal(shmuFreshness([reading("2026-11-06T05:42:00Z"), reading("2026-11-06T07:42:00Z", "METAR")], now).ageMinutes, 120);
+    assert.equal(
+      shmuFreshness(
+        [reading("2026-11-06T05:42:00Z"), reading("2026-11-06T07:42:00Z", "METAR")],
+        now,
+      ).ageMinutes,
+      120,
+    );
   });
   test("ignores invalid and far-future dates", () => {
-    assert.equal(shmuFreshness([reading("invalid"), reading("2026-11-07T07:42:00Z")], now).ageMinutes, null);
+    assert.equal(
+      shmuFreshness([reading("invalid"), reading("2026-11-07T07:42:00Z")], now).ageMinutes,
+      null,
+    );
   });
 });

@@ -145,7 +145,6 @@ export default function QuickReport({
           >
             Rozšírené hlásenie (intenzita, popis) →
           </a>
-
         </div>
       ) : null}
 

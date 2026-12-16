@@ -15,7 +15,10 @@ export type StationDayGust = {
 
 const TZ = "Europe/Bratislava";
 
-function dirOf(r: { vie_smer_max_rych?: number | null; vie_pr_smer?: number | null }): number | null {
+function dirOf(r: {
+  vie_smer_max_rych?: number | null;
+  vie_pr_smer?: number | null;
+}): number | null {
   const d = r.vie_smer_max_rych ?? r.vie_pr_smer;
   return typeof d === "number" && Number.isFinite(d) ? d : null;
 }
@@ -48,7 +51,9 @@ async function listMinuteFiles(folder: string): Promise<string[]> {
  * Denné maximá nárazov priamo zo SHMÚ 1-minútových meraní.
  * Snímky v histórii staníc sú len 10-minútové, preto skutočné špičky často unikli.
  */
-async function fetchShmuDayGusts(day: string): Promise<Map<number, { gust: number; time: string; dir?: number | null }>> {
+async function fetchShmuDayGusts(
+  day: string,
+): Promise<Map<number, { gust: number; time: string; dir?: number | null }>> {
   // SHMÚ archivuje priečinky podľa SEČ, lokálny deň (SELČ) preto presahuje do
   // susedných priečinkov — načítame predchádzajúci aj nasledujúci deň a merania
   // prefiltrujeme podľa skutočného lokálneho dňa.
@@ -77,7 +82,13 @@ async function fetchShmuDayGusts(day: string): Promise<Map<number, { gust: numbe
   if (!files.length) return best;
 
   const consume = (payload: {
-    data?: Array<{ ind_kli?: number; minuta?: string; vie_max_rych?: number | null; vie_smer_max_rych?: number | null; vie_pr_smer?: number | null }>;
+    data?: Array<{
+      ind_kli?: number;
+      minuta?: string;
+      vie_max_rych?: number | null;
+      vie_smer_max_rych?: number | null;
+      vie_pr_smer?: number | null;
+    }>;
   }) => {
     for (const r of payload.data ?? []) {
       const gust = r.vie_max_rych;
@@ -123,7 +134,6 @@ async function fetchShmuDayGusts(day: string): Promise<Map<number, { gust: numbe
   const failed = await run(files);
   if (failed.length) await run(failed);
   return best;
-
 }
 
 function localDayKey(d: Date): string {
@@ -240,7 +250,8 @@ export async function fetchStationRecentGusts(minutes = 60): Promise<StationDayG
   const nowMs = Date.now();
   const fromMs = nowMs - minutes * 60_000;
   // priečinky SHMÚ sú podľa SEČ (UTC+1)
-  const sec = (ms: number) => new Date(ms + 3600_000).toISOString().slice(0, 10).replaceAll("-", "");
+  const sec = (ms: number) =>
+    new Date(ms + 3600_000).toISOString().slice(0, 10).replaceAll("-", "");
   const folders = [...new Set([sec(fromMs), sec(nowMs)])];
   const lists = await Promise.all(folders.map((f) => listMinuteFiles(f)));
   const files = folders
@@ -262,7 +273,13 @@ export async function fetchStationRecentGusts(minutes = 60): Promise<StationDayG
       if (!res) continue;
       try {
         const payload = (await res.json()) as {
-          data?: Array<{ ind_kli?: number; minuta?: string; vie_max_rych?: number | null; vie_smer_max_rych?: number | null; vie_pr_smer?: number | null }>;
+          data?: Array<{
+            ind_kli?: number;
+            minuta?: string;
+            vie_max_rych?: number | null;
+            vie_smer_max_rych?: number | null;
+            vie_pr_smer?: number | null;
+          }>;
         };
         for (const r of payload.data ?? []) {
           const gust = r.vie_max_rych;
@@ -296,7 +313,11 @@ export async function fetchStationRecentGusts(minutes = 60): Promise<StationDayG
       if (!ind || !Number.isFinite(gust) || gust <= 0) continue;
       const prev = best.get(ind);
       if (prev && prev.gust >= gust) continue;
-      best.set(ind, { gust, time: r.measured_at, dir: r.wind_dir == null ? null : Number(r.wind_dir) });
+      best.set(ind, {
+        gust,
+        time: r.measured_at,
+        dir: r.wind_dir == null ? null : Number(r.wind_dir),
+      });
     }
   }
   return [...best.entries()]

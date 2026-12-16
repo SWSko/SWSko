@@ -129,7 +129,9 @@ function DiscussionList() {
     <div className="mx-auto w-full max-w-5xl px-4 py-10 sm:px-6">
       <div className="mb-8 flex flex-wrap items-end justify-between gap-4">
         <div>
-          <h1 className="text-3xl font-bold tracking-tight sm:text-4xl">{t("page.diskusia.title")}</h1>
+          <h1 className="text-3xl font-bold tracking-tight sm:text-4xl">
+            {t("page.diskusia.title")}
+          </h1>
           <p className="mt-2 text-sm text-muted-foreground">
             {t("page.diskusia.subtitle")}
             {!loading && (
@@ -192,7 +194,10 @@ function DiscussionList() {
       {loading ? (
         <LoadingState />
       ) : topics.length === 0 ? (
-        <EmptyState title={t("page.diskusia.empty.title")} description={t("page.diskusia.empty.desc")} />
+        <EmptyState
+          title={t("page.diskusia.empty.title")}
+          description={t("page.diskusia.empty.desc")}
+        />
       ) : (
         <ul className="space-y-3">
           {topics.map((t2) => (

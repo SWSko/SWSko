@@ -12,7 +12,10 @@ export type SearchHit = {
 
 function clean(v: string | null | undefined): string | null {
   if (!v) return null;
-  const text = v.replace(/<[^>]*>/g, " ").replace(/\s+/g, " ").trim();
+  const text = v
+    .replace(/<[^>]*>/g, " ")
+    .replace(/\s+/g, " ")
+    .trim();
   return text ? text.slice(0, 160) : null;
 }
 
@@ -77,5 +80,7 @@ export const searchSite = createServerFn({ method: "GET" })
         publishedAt: (f.published_at as string | null) ?? null,
       });
     }
-    return hits.sort((a, b) => (b.publishedAt ?? "").localeCompare(a.publishedAt ?? "")).slice(0, 40);
+    return hits
+      .sort((a, b) => (b.publishedAt ?? "").localeCompare(a.publishedAt ?? ""))
+      .slice(0, 40);
   });

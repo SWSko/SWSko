@@ -38,8 +38,6 @@ function urlBase64ToUint8Array(base64String: string) {
   return output;
 }
 
-
-
 export function NotificationBell() {
   const t = useT();
   const { lang } = useLanguage();
@@ -270,7 +268,9 @@ export function NotificationBell() {
       {open && (
         <div className="fixed left-2 right-2 top-16 z-50 max-h-[75vh] overflow-hidden rounded-xl border border-border bg-card shadow-xl sm:absolute sm:left-auto sm:right-0 sm:top-auto sm:mt-2 sm:w-80">
           <div className="flex items-center justify-between border-b border-border/60 px-4 py-3">
-            <span className="text-sm font-semibold text-foreground">{t("component.notificationBell.title")}</span>
+            <span className="text-sm font-semibold text-foreground">
+              {t("component.notificationBell.title")}
+            </span>
             <button
               type="button"
               onClick={handleTogglePush}
@@ -294,7 +294,7 @@ export function NotificationBell() {
 
           {pushState === "unsupported" && (
             <p className="border-b border-border/60 px-4 py-2 text-xs text-muted-foreground">
-               {t("component.notificationBell.unsupported")}
+              {t("component.notificationBell.unsupported")}
             </p>
           )}
 
@@ -331,7 +331,11 @@ export function NotificationBell() {
                       void handleDelete(n.id);
                     }}
                     disabled={deletingId === n.id}
-                    aria-label={isStaff ? t("component.notificationBell.deleteAria") : t("component.notificationBell.hideAria")}
+                    aria-label={
+                      isStaff
+                        ? t("component.notificationBell.deleteAria")
+                        : t("component.notificationBell.hideAria")
+                    }
                     className="mt-0.5 inline-flex h-8 w-8 shrink-0 items-center justify-center rounded-lg border border-border/80 bg-accent/40 text-muted-foreground shadow-sm transition-colors hover:border-destructive/40 hover:bg-destructive/15 hover:text-destructive disabled:opacity-50"
                   >
                     {deletingId === n.id ? (

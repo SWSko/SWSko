@@ -36,7 +36,8 @@ export default function SatelliteImageExport(props: {
     if (!props.frame) return;
     setBusy(true);
     try {
-      const { renderSatelliteImage, satelliteImageFilename } = await import("@/lib/satellite-image");
+      const { renderSatelliteImage, satelliteImageFilename } =
+        await import("@/lib/satellite-image");
       setPreview(
         await renderSatelliteImage({
           imageUrl: props.frame.url,
@@ -68,7 +69,11 @@ export default function SatelliteImageExport(props: {
         disabled={busy || !props.frame}
         onClick={() => void generate()}
       >
-        {busy ? <Loader2 className="mr-2 h-4 w-4 animate-spin" /> : <ImageDown className="mr-2 h-4 w-4" />}
+        {busy ? (
+          <Loader2 className="mr-2 h-4 w-4 animate-spin" />
+        ) : (
+          <ImageDown className="mr-2 h-4 w-4" />
+        )}
         Stiahnuť obrázok
       </Button>
 

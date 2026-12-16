@@ -20,7 +20,8 @@ const DOT: Record<string, string> = {
 
 const SOURCE_BADGE: Record<string, string> = {
   article: "bg-sky-500/15 text-sky-700 ring-sky-500/30 dark:bg-sky-400/15 dark:text-sky-300",
-  forecast: "bg-emerald-500/15 text-emerald-700 ring-emerald-500/30 dark:bg-emerald-400/15 dark:text-emerald-300",
+  forecast:
+    "bg-emerald-500/15 text-emerald-700 ring-emerald-500/30 dark:bg-emerald-400/15 dark:text-emerald-300",
   manual: "bg-muted text-muted-foreground ring-border",
 };
 
@@ -77,7 +78,11 @@ export default function FlashNews({ country = "SK" }: { country?: CountryCode })
                   </span>
                   {n.link && (
                     <span className="inline-flex items-center gap-1 rounded-full bg-background/70 px-2.5 py-1 text-xs font-semibold text-primary ring-1 ring-primary/30 transition-colors group-hover:bg-primary group-hover:text-primary-foreground">
-                      {t(/\/(blesky|vietor)$/.test(n.link) ? "home.flashNews.onMap" : "home.flashNews.readMore")}
+                      {t(
+                        /\/(blesky|vietor)$/.test(n.link)
+                          ? "home.flashNews.onMap"
+                          : "home.flashNews.readMore",
+                      )}
                       <ArrowRight className="h-3 w-3" />
                     </span>
                   )}
@@ -111,7 +116,9 @@ export default function FlashNews({ country = "SK" }: { country?: CountryCode })
           onClick={() => setShowAll((v) => !v)}
           className="mt-3 rounded-lg border border-border px-4 py-2 text-xs font-medium text-muted-foreground transition-colors hover:bg-muted/40 hover:text-foreground"
         >
-          {showAll ? t("home.flashNews.showLess") : t("home.flashNews.showAll", { count: data.length })}
+          {showAll
+            ? t("home.flashNews.showLess")
+            : t("home.flashNews.showAll", { count: data.length })}
         </button>
       )}
     </section>

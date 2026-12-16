@@ -102,7 +102,8 @@ async function drawTileBasemap(
           // Podklad OSM vykresľujeme tmavým filtrom, rovnako ako v živej mape.
           if (layer === "base") {
             try {
-              ctx.filter = "invert(1) hue-rotate(180deg) brightness(0.95) contrast(0.9) saturate(0.5)";
+              ctx.filter =
+                "invert(1) hue-rotate(180deg) brightness(0.95) contrast(0.9) saturate(0.5)";
               ctx.drawImage(img, dx, dy, tilePx + 1, tilePx + 1);
               ctx.filter = "none";
               return;
@@ -132,9 +133,14 @@ export async function renderEuroRadarImage(
 
   const [logo, frame] = await Promise.all([
     loadImage(logoAsset.url, environment),
-    options ? (options.radar && options.radarFrame
-      ? loadImage(`/api/public/radar/opera/image?f=${encodeURIComponent(options.radarFrame.file)}`, environment).then((image) => ({ image, time: Date.parse(options.radarFrame?.time ?? "") }))
-      : Promise.resolve({ image: null, time: null })) : loadLatestOperaFrame(environment),
+    options
+      ? options.radar && options.radarFrame
+        ? loadImage(
+            `/api/public/radar/opera/image?f=${encodeURIComponent(options.radarFrame.file)}`,
+            environment,
+          ).then((image) => ({ image, time: Date.parse(options.radarFrame?.time ?? "") }))
+        : Promise.resolve({ image: null, time: null })
+      : loadLatestOperaFrame(environment),
   ]);
 
   const time = new Date(frame.time ?? Date.now()).toLocaleTimeString("sk-SK", {
@@ -143,8 +149,23 @@ export async function renderEuroRadarImage(
     timeZone: "Europe/Bratislava",
   });
   drawHeader(ctx, logo, "Počasie nad Európou");
-  const pressureLabel = options?.pressureTime ? new Date(options.pressureTime).toLocaleString("sk-SK", { day: "2-digit", month: "2-digit", hour: "2-digit", minute: "2-digit", timeZone: "Europe/Bratislava" }) : "";
-  drawTitle(ctx, "Európska meteorologická mapa", [frame.image ? `Radar ${time}` : "", pressureLabel ? `Tlak ${pressureLabel}` : ""].filter(Boolean).join(" · "), ACCENT);
+  const pressureLabel = options?.pressureTime
+    ? new Date(options.pressureTime).toLocaleString("sk-SK", {
+        day: "2-digit",
+        month: "2-digit",
+        hour: "2-digit",
+        minute: "2-digit",
+        timeZone: "Europe/Bratislava",
+      })
+    : "";
+  drawTitle(
+    ctx,
+    "Európska meteorologická mapa",
+    [frame.image ? `Radar ${time}` : "", pressureLabel ? `Tlak ${pressureLabel}` : ""]
+      .filter(Boolean)
+      .join(" · "),
+    ACCENT,
+  );
 
   const mapBox: Box = { x: 48, y: 196, w: W - 96, h: 700 };
 
@@ -182,7 +203,12 @@ export async function renderEuroRadarImage(
   if (options?.pressureTime) {
     // izobary DWD presne pre výrez obrázka (normalizované mercatorové súradnice)
     const url = pressureImageUrl(
-      { x0: originX / scale, y0: originY / scale, x1: (originX + mapBox.w) / scale, y1: (originY + mapBox.h) / scale },
+      {
+        x0: originX / scale,
+        y0: originY / scale,
+        x1: (originX + mapBox.w) / scale,
+        y1: (originY + mapBox.h) / scale,
+      },
       options.pressureTime,
       mapBox.w * 2,
       mapBox.h * 2,

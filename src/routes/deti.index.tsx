@@ -54,14 +54,21 @@ function KidsHome() {
     <div className="px-4 py-6 sm:px-6 sm:py-10 lg:px-8">
       <div className="mx-auto max-w-6xl">
         <header className="relative overflow-hidden rounded-3xl bg-gradient-to-br from-sky-400 via-blue-500 to-indigo-500 p-5 text-white shadow-lg sm:p-10">
-          <span className="pointer-events-none absolute -right-4 -top-6 text-[7rem] opacity-30 sm:text-[11rem]" aria-hidden>
+          <span
+            className="pointer-events-none absolute -right-4 -top-6 text-[7rem] opacity-30 sm:text-[11rem]"
+            aria-hidden
+          >
             🌦️
           </span>
           <p className="inline-flex items-center gap-2 rounded-full bg-white/20 px-3 py-1 text-xs font-semibold sm:text-sm">
             <Sparkles className="h-4 w-4" /> {t("kids.badge")}
           </p>
-          <h1 className="mt-3 text-3xl font-extrabold leading-tight sm:text-5xl">{t("kids.homeTitle")}</h1>
-          <p className="mt-2 hidden max-w-2xl text-lg text-white/90 sm:block sm:text-xl">{t("kids.homeLead")}</p>
+          <h1 className="mt-3 text-3xl font-extrabold leading-tight sm:text-5xl">
+            {t("kids.homeTitle")}
+          </h1>
+          <p className="mt-2 hidden max-w-2xl text-lg text-white/90 sm:block sm:text-xl">
+            {t("kids.homeLead")}
+          </p>
           <div className="mt-4 flex flex-wrap gap-2">
             <Link
               to="/deti/kviz"
@@ -82,7 +89,9 @@ function KidsHome() {
           <KidsWarningBanner />
         </div>
 
-        <h2 className="mt-6 text-2xl font-bold text-foreground sm:text-3xl">{t("kids.chooseTopic")}</h2>
+        <h2 className="mt-6 text-2xl font-bold text-foreground sm:text-3xl">
+          {t("kids.chooseTopic")}
+        </h2>
         <div className="mt-3 grid grid-cols-2 gap-3 sm:gap-4 lg:grid-cols-4">
           {KIDS_TOPICS.map((topic) => {
             const read = progress.read.includes(topic.slug);
@@ -100,7 +109,10 @@ function KidsHome() {
                   <h3 className="flex items-center gap-1.5 text-lg font-bold leading-tight text-foreground sm:text-xl">
                     <span aria-hidden>{topic.emoji}</span> {topic.title}
                   </h3>
-                  <p className="mt-0.5 text-xs font-semibold sm:text-sm" style={{ color: topic.color }}>
+                  <p
+                    className="mt-0.5 text-xs font-semibold sm:text-sm"
+                    style={{ color: topic.color }}
+                  >
                     {topic.short}
                   </p>
                   <p className="mt-1 hidden text-sm text-muted-foreground sm:block">{topic.lead}</p>
@@ -126,7 +138,10 @@ function KidsHome() {
           </h2>
           <ul className="mt-4 grid gap-3 sm:grid-cols-2">
             {SAFETY_BASICS.map((s, i) => (
-              <li key={s} className="flex items-start gap-3 rounded-2xl bg-success/10 p-4 text-base text-foreground">
+              <li
+                key={s}
+                className="flex items-start gap-3 rounded-2xl bg-success/10 p-4 text-base text-foreground"
+              >
                 <span className="kids-font flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-success text-lg font-bold text-white">
                   {i + 1}
                 </span>
@@ -137,24 +152,47 @@ function KidsHome() {
         </section>
 
         <div className="mt-6 grid gap-4 sm:grid-cols-3">
-          <Link to="/deti/kviz" className="flex items-center gap-3 rounded-3xl border-2 border-border bg-card p-5 transition hover:border-primary">
-            <span className="text-4xl" aria-hidden>❓</span>
+          <Link
+            to="/deti/kviz"
+            className="flex items-center gap-3 rounded-3xl border-2 border-border bg-card p-5 transition hover:border-primary"
+          >
+            <span className="text-4xl" aria-hidden>
+              ❓
+            </span>
             <span>
-              <span className="kids-font block text-lg font-bold text-foreground">{t("kids.bigQuiz")}</span>
+              <span className="kids-font block text-lg font-bold text-foreground">
+                {t("kids.bigQuiz")}
+              </span>
               <span className="text-sm text-muted-foreground">{t("kids.bigQuizDesc")}</span>
             </span>
           </Link>
-          <Link to="/deti/trieda" className="flex items-center gap-3 rounded-3xl border-2 border-border bg-card p-5 transition hover:border-primary">
-            <span className="text-4xl" aria-hidden>🧑‍🏫</span>
+          <Link
+            to="/deti/trieda"
+            className="flex items-center gap-3 rounded-3xl border-2 border-border bg-card p-5 transition hover:border-primary"
+          >
+            <span className="text-4xl" aria-hidden>
+              🧑‍🏫
+            </span>
             <span>
-              <span className="kids-font block text-lg font-bold text-foreground">Kvíz pre triedu</span>
-              <span className="text-sm text-muted-foreground">Veľké otázky na tabuľu alebo projektor, súťaž tímov.</span>
+              <span className="kids-font block text-lg font-bold text-foreground">
+                Kvíz pre triedu
+              </span>
+              <span className="text-sm text-muted-foreground">
+                Veľké otázky na tabuľu alebo projektor, súťaž tímov.
+              </span>
             </span>
           </Link>
-          <Link to="/deti/pre-ucitelky" className="flex items-center gap-3 rounded-3xl border-2 border-border bg-card p-5 transition hover:border-primary">
-            <span className="text-4xl" aria-hidden>📄</span>
+          <Link
+            to="/deti/pre-ucitelky"
+            className="flex items-center gap-3 rounded-3xl border-2 border-border bg-card p-5 transition hover:border-primary"
+          >
+            <span className="text-4xl" aria-hidden>
+              📄
+            </span>
             <span>
-              <span className="kids-font block text-lg font-bold text-foreground">{t("kids.forTeachers")}</span>
+              <span className="kids-font block text-lg font-bold text-foreground">
+                {t("kids.forTeachers")}
+              </span>
               <span className="text-sm text-muted-foreground">{t("kids.forTeachersDesc")}</span>
             </span>
           </Link>

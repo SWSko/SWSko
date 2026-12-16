@@ -36,7 +36,11 @@ function inRing(lon: number, lat: number, ring: Position[]): boolean {
 }
 
 /** Názov okresu, v ktorom stanica leží. */
-export function districtOf(geo: FeatureCollection, lon: number | null, lat: number | null): string | null {
+export function districtOf(
+  geo: FeatureCollection,
+  lon: number | null,
+  lat: number | null,
+): string | null {
   if (lon == null || lat == null) return null;
   for (const f of geo.features) {
     for (const poly of polygonsOf(f)) {
@@ -47,13 +51,24 @@ export function districtOf(geo: FeatureCollection, lon: number | null, lat: numb
 }
 
 /** „Mesto, okres X" — pri Bratislave/Košiciach stačí názov mestskej časti. */
-export function stationPlace(geo: FeatureCollection, name: string, lon: number | null, lat: number | null): string {
+export function stationPlace(
+  geo: FeatureCollection,
+  name: string,
+  lon: number | null,
+  lat: number | null,
+): string {
   const d = districtOf(geo, lon, lat);
   return d ? `${name}, okres ${d}` : name;
 }
 
 /** Vodorovný pás Beaufortovej stupnice. */
-export function drawBeaufortBar(ctx: CanvasRenderingContext2D, x: number, y: number, w: number, rows = 1) {
+export function drawBeaufortBar(
+  ctx: CanvasRenderingContext2D,
+  x: number,
+  y: number,
+  w: number,
+  rows = 1,
+) {
   const perRow = Math.ceil(BEAUFORT.length / rows);
   const segW = w / perRow;
   ctx.textAlign = "center";
@@ -71,7 +86,11 @@ export function drawBeaufortBar(ctx: CanvasRenderingContext2D, x: number, y: num
     ctx.fillText(`${bft} Bft`, sx + segW / 2, sy + 14);
     ctx.fillStyle = "#cbd5e1";
     ctx.font = "600 13px system-ui, -apple-system, Segoe UI, sans-serif";
-    ctx.fillText(max === Infinity ? `≥ ${lo} km/h` : `${lo}–${max - 1} km/h`, sx + segW / 2, sy + 42);
+    ctx.fillText(
+      max === Infinity ? `≥ ${lo} km/h` : `${lo}–${max - 1} km/h`,
+      sx + segW / 2,
+      sy + 42,
+    );
     lo = max;
   }
   ctx.textAlign = "left";
@@ -79,7 +98,13 @@ export function drawBeaufortBar(ctx: CanvasRenderingContext2D, x: number, y: num
 }
 
 /** Červený štítok „SILNÝ VIETOR". Vracia šírku. */
-export function drawWarnPill(ctx: CanvasRenderingContext2D, x: number, y: number, text = "⚠ SILNÝ VIETOR", size = 16): number {
+export function drawWarnPill(
+  ctx: CanvasRenderingContext2D,
+  x: number,
+  y: number,
+  text = "⚠ SILNÝ VIETOR",
+  size = 16,
+): number {
   ctx.font = `900 ${size}px system-ui, -apple-system, Segoe UI, sans-serif`;
   const w = ctx.measureText(text).width + size * 1.4;
   const h = size * 1.9;

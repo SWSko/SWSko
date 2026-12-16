@@ -277,7 +277,10 @@ export const getUserGeoStats = createServerFn({ method: "GET" })
   });
 
 type RoleClient = {
-  rpc: (fn: "has_role", args: { _user_id: string; _role: "admin" | "moderator" }) => PromiseLike<{ data: boolean | null }>;
+  rpc: (
+    fn: "has_role",
+    args: { _user_id: string; _role: "admin" | "moderator" },
+  ) => PromiseLike<{ data: boolean | null }>;
 };
 
 /** Súhrny smú vidieť len admini a moderátori. */

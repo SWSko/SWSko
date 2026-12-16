@@ -593,7 +593,12 @@ export class ServerCanvasContext2D {
     if (!base) return;
     const blurred =
       this.s.shadowBlur > 0
-        ? blurCoverage(base, (this.s.shadowBlur * this.s.a) / 2, this.canvas.width, this.canvas.height)
+        ? blurCoverage(
+            base,
+            (this.s.shadowBlur * this.s.a) / 2,
+            this.canvas.width,
+            this.canvas.height,
+          )
         : base;
     this.composite(blurred, { solid: col }, this.s.globalAlpha);
   }
@@ -729,8 +734,6 @@ export class ServerCanvasContext2D {
     this.stroke();
   }
 
-
-
   clearRect(x: number, y: number, w: number, h: number) {
     const x0 = Math.max(0, Math.floor(this.tx(x)));
     const y0 = Math.max(0, Math.floor(this.ty(y)));
@@ -776,7 +779,8 @@ export class ServerCanvasContext2D {
     const scale = size / font.unitsPerEm;
     const width = this.measureText(text).width;
     const align = this.s.textAlign;
-    let cursor = align === "right" || align === "end" ? x - width : align === "center" ? x - width / 2 : x;
+    let cursor =
+      align === "right" || align === "end" ? x - width : align === "center" ? x - width / 2 : x;
     let baseY = y;
     const asc = (font.ascender ?? font.unitsPerEm * 0.8) * scale;
     const desc = (font.descender ?? -font.unitsPerEm * 0.2) * scale;
@@ -888,7 +892,11 @@ export class ServerCanvasContext2D {
     return { data: out, width: w, height: h };
   }
 
-  putImageData(img: { data: Uint8ClampedArray; width: number; height: number }, x: number, y: number) {
+  putImageData(
+    img: { data: Uint8ClampedArray; width: number; height: number },
+    x: number,
+    y: number,
+  ) {
     for (let py = 0; py < img.height; py++) {
       for (let px = 0; px < img.width; px++) {
         const dxp = x + px;
@@ -950,8 +958,14 @@ function commandsToPolys(commands: PathCommand[]): Poly[] {
         const t = i / 10;
         const mt = 1 - t;
         push(
-          mt * mt * mt * sx + 3 * mt * mt * t * cmd.x1! + 3 * mt * t * t * cmd.x2! + t * t * t * cmd.x!,
-          mt * mt * mt * sy + 3 * mt * mt * t * cmd.y1! + 3 * mt * t * t * cmd.y2! + t * t * t * cmd.y!,
+          mt * mt * mt * sx +
+            3 * mt * mt * t * cmd.x1! +
+            3 * mt * t * t * cmd.x2! +
+            t * t * t * cmd.x!,
+          mt * mt * mt * sy +
+            3 * mt * mt * t * cmd.y1! +
+            3 * mt * t * t * cmd.y2! +
+            t * t * t * cmd.y!,
         );
       }
     } else if (cmd.type === "Z") {
@@ -1028,7 +1042,9 @@ export class ServerImage {
   onerror: (() => void) | null = null;
   private _src = "";
 
-  constructor(private readonly fetcher: (input: string) => Promise<Response> = (input) => fetch(input)) {}
+  constructor(
+    private readonly fetcher: (input: string) => Promise<Response> = (input) => fetch(input),
+  ) {}
 
   get width() {
     return this.bitmap?.width ?? 0;
@@ -1086,5 +1102,3 @@ export async function createServerCanvasEnvironment(origin: string) {
     skipDataUrl: true,
   };
 }
-
-

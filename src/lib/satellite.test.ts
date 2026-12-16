@@ -46,7 +46,8 @@ describe("družica", () => {
   });
 
   it("prečíta čas najnovšej snímky z GetCapabilities", () => {
-    const xml = '<Layer><Dimension name="time" default="2026-12-07T08:00:00Z" units="ISO8601">x</Dimension></Layer>';
+    const xml =
+      '<Layer><Dimension name="time" default="2026-12-07T08:00:00Z" units="ISO8601">x</Dimension></Layer>';
     expect(parseLatestTime(xml)).toBe(Date.UTC(2026, 11, 7, 8, 0));
     expect(parseLatestTime("<xml/>")).toBeNull();
   });

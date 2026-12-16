@@ -8,11 +8,7 @@ import { Button } from "@/components/ui/button";
 import { Switch } from "@/components/ui/switch";
 import { Label } from "@/components/ui/label";
 import { Alert, AlertDescription } from "@/components/ui/alert";
-import {
-  getFbAutoEnabledFn,
-  setFbAutoEnabledFn,
-  publishReportsFn,
-} from "@/lib/facebook.functions";
+import { getFbAutoEnabledFn, setFbAutoEnabledFn, publishReportsFn } from "@/lib/facebook.functions";
 
 export const Route = createFileRoute("/_authenticated/admin/facebook")({
   component: AdminFacebook,
@@ -142,10 +138,7 @@ function AdminFacebook() {
         )}
 
         {lastResult && (
-          <Alert
-            variant={lastResult.type === "error" ? "destructive" : "default"}
-            className="mt-5"
-          >
+          <Alert variant={lastResult.type === "error" ? "destructive" : "default"} className="mt-5">
             {lastResult.type === "success" ? (
               <CheckCircle2 className="h-4 w-4" />
             ) : (

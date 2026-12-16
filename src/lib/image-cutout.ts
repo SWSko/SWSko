@@ -2,10 +2,7 @@
  * Vyreže mapu (hlavný objekt) z nahratého obrázka: odstráni jednoliate pozadie
  * od okrajov (flood fill) a oreže priehľadné okraje. Beží iba v prehliadači.
  */
-export async function cutoutMapFromImage(
-  src: string,
-  tolerance = 42,
-): Promise<string | null> {
+export async function cutoutMapFromImage(src: string, tolerance = 42): Promise<string | null> {
   try {
     const img = new Image();
     img.crossOrigin = "anonymous";
@@ -53,7 +50,10 @@ export async function cutoutMapFromImage(
         let hit = false;
         for (let dy = -1; dy <= 1 && !hit; dy++) {
           for (let dx = -1; dx <= 1; dx++) {
-            if (colored[(y + dy) * w + x + dx]) { hit = true; break; }
+            if (colored[(y + dy) * w + x + dx]) {
+              hit = true;
+              break;
+            }
           }
         }
         if (hit) dilated[y * w + x] = 1;
@@ -65,7 +65,10 @@ export async function cutoutMapFromImage(
         let full = true;
         for (let dy = -1; dy <= 1 && full; dy++) {
           for (let dx = -1; dx <= 1; dx++) {
-            if (!dilated[(y + dy) * w + x + dx]) { full = false; break; }
+            if (!dilated[(y + dy) * w + x + dx]) {
+              full = false;
+              break;
+            }
           }
         }
         if (full) closed[y * w + x] = 1;
@@ -103,14 +106,19 @@ export async function cutoutMapFromImage(
     }
     if (!main.length) return null;
 
-    let bx0 = w, by0 = h, bx1 = -1, by1 = -1;
+    let bx0 = w,
+      by0 = h,
+      bx1 = -1,
+      by1 = -1;
     const boundary = new Uint8Array(w * h);
     for (const i of main) {
       boundary[i] = 1;
       const x = i % w;
       const y = (i - x) / w;
-      bx0 = Math.min(bx0, x); bx1 = Math.max(bx1, x);
-      by0 = Math.min(by0, y); by1 = Math.max(by1, y);
+      bx0 = Math.min(bx0, x);
+      bx1 = Math.max(bx1, x);
+      by0 = Math.min(by0, y);
+      by1 = Math.max(by1, y);
     }
 
     // Vyplníme iba vnútro uzavretého obrysu. Zachová to všetky okresné čiary
@@ -119,10 +127,19 @@ export async function cutoutMapFromImage(
     const outsideStack: number[] = [];
     const addOutside = (x: number, y: number) => {
       const i = y * w + x;
-      if (!boundary[i] && !outside[i]) { outside[i] = 1; outsideStack.push(i); }
+      if (!boundary[i] && !outside[i]) {
+        outside[i] = 1;
+        outsideStack.push(i);
+      }
     };
-    for (let x = bx0; x <= bx1; x++) { addOutside(x, by0); addOutside(x, by1); }
-    for (let y = by0; y <= by1; y++) { addOutside(bx0, y); addOutside(bx1, y); }
+    for (let x = bx0; x <= bx1; x++) {
+      addOutside(x, by0);
+      addOutside(x, by1);
+    }
+    for (let y = by0; y <= by1; y++) {
+      addOutside(bx0, y);
+      addOutside(bx1, y);
+    }
     while (outsideStack.length) {
       const i = outsideStack.pop();
       if (i === undefined) continue;
@@ -171,7 +188,10 @@ export async function cutoutMapFromImage(
               const ny = y + dy;
               if (nx < 0 || nx >= w || ny < 0 || ny >= h) continue;
               const n = ny * w + nx;
-              if (keep[n] && !seen[n]) { seen[n] = 1; st.push(n); }
+              if (keep[n] && !seen[n]) {
+                seen[n] = 1;
+                st.push(n);
+              }
             }
           }
         }
@@ -193,10 +213,19 @@ export async function cutoutMapFromImage(
       const st: number[] = [];
       const push = (x: number, y: number) => {
         const i = y * w + x;
-        if (!keep[i] && !outer[i]) { outer[i] = 1; st.push(i); }
+        if (!keep[i] && !outer[i]) {
+          outer[i] = 1;
+          st.push(i);
+        }
       };
-      for (let x = 0; x < w; x++) { push(x, 0); push(x, h - 1); }
-      for (let y = 0; y < h; y++) { push(0, y); push(w - 1, y); }
+      for (let x = 0; x < w; x++) {
+        push(x, 0);
+        push(x, h - 1);
+      }
+      for (let y = 0; y < h; y++) {
+        push(0, y);
+        push(w - 1, y);
+      }
       while (st.length) {
         const i = st.pop() as number;
         const x = i % w;
@@ -220,7 +249,10 @@ export async function cutoutMapFromImage(
     }
 
     // Orez priehľadných okrajov najväčšieho objektu
-    let minX = w, minY = h, maxX = -1, maxY = -1;
+    let minX = w,
+      minY = h,
+      maxX = -1,
+      maxY = -1;
     for (let y = 0; y < h; y++) {
       for (let x = 0; x < w; x++) {
         if (keep[y * w + x]) {

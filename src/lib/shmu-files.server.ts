@@ -51,7 +51,8 @@ export function pickNewestPaths(
 ): string[] {
   const out: string[] = [];
   for (const { folder, files } of days) {
-    for (let i = files.length - 1; i >= 0 && out.length < count; i--) out.push(`/${folder}/${files[i]}`);
+    for (let i = files.length - 1; i >= 0 && out.length < count; i--)
+      out.push(`/${folder}/${files[i]}`);
     if (out.length >= count) break;
   }
   return out;

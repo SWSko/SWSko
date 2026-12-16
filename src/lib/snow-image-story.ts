@@ -66,13 +66,7 @@ export async function renderSnowStoryImage(
   });
 
   if (getHeatMode("snow")) {
-    drawHeatOverlay(
-      ctx,
-      geo,
-      project,
-      snowHeatPoints(pts),
-      "snow",
-    );
+    drawHeatOverlay(ctx, geo, project, snowHeatPoints(pts), "snow");
   }
 
   const kept: Array<{ px: number; py: number }> = [];

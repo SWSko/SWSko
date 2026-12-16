@@ -1,6 +1,5 @@
 /** Identifikátor buildu – mení sa automaticky pri každom nasadení. */
-export const BUILD_ID: string =
-  typeof __SWS_BUILD_ID__ === "string" ? __SWS_BUILD_ID__ : "dev";
+export const BUILD_ID: string = typeof __SWS_BUILD_ID__ === "string" ? __SWS_BUILD_ID__ : "dev";
 
 export type ChangelogEntry = {
   version: string;
@@ -21,9 +20,7 @@ export const CHANGELOG: ChangelogEntry[] = [
   {
     version: "2026.12.08-15",
     date: "8. 12. 2026",
-    items: [
-      "Na počítači pribudli vpravo dole tlačidlá Nahlásiť jav a Nahlásiť chybu.",
-    ],
+    items: ["Na počítači pribudli vpravo dole tlačidlá Nahlásiť jav a Nahlásiť chybu."],
   },
   {
     version: "2026.12.08-14",
@@ -159,9 +156,7 @@ export const CHANGELOG: ChangelogEntry[] = [
   {
     version: "2026.12.07-15",
     date: "7. 12. 2026",
-    items: [
-      "Družica: stiahnutý obrázok ukazuje celé územie a obsahuje legendu zvolenej snímky.",
-    ],
+    items: ["Družica: stiahnutý obrázok ukazuje celé územie a obsahuje legendu zvolenej snímky."],
   },
   {
     version: "2026.12.07-14",
@@ -258,7 +253,9 @@ export const CHANGELOG: ChangelogEntry[] = [
   {
     version: "2026.12.07-2",
     date: "7. 12. 2026",
-    items: ["Radar: prepínač „Slovensko a okolie“ – zrážky 100–250 km za hranicami, aj na stiahnutie ako obrázok."],
+    items: [
+      "Radar: prepínač „Slovensko a okolie“ – zrážky 100–250 km za hranicami, aj na stiahnutie ako obrázok.",
+    ],
   },
   {
     version: "2026.12.07-1",

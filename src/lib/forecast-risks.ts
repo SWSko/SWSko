@@ -51,7 +51,8 @@ export function dayRisks(d: RiskInput): Risk[] {
 
   if (d.tempMin != null) {
     if (d.tempMin <= L.hardFrost) out.push({ id: "frost", label: "Silný mráz", level: "danger" });
-    else if (season && d.tempMin <= L.frost) out.push({ id: "frost", label: "Mráz", level: "warn" });
+    else if (season && d.tempMin <= L.frost)
+      out.push({ id: "frost", label: "Mráz", level: "warn" });
     else if (season && d.tempMin <= L.groundFrost)
       out.push({ id: "frost", label: "Možný prízemný mráz", level: "warn" });
   }
@@ -83,8 +84,10 @@ export function dayRisks(d: RiskInput): Risk[] {
       level: d.precip >= L.precipDanger ? "danger" : "warn",
     });
 
-  if (d.storm != null && d.storm >= L.storm) out.push({ id: "storm", label: "Búrky", level: "warn" });
-  if (d.tempMax != null && d.tempMax >= L.heat) out.push({ id: "heat", label: "Horúčava", level: "warn" });
+  if (d.storm != null && d.storm >= L.storm)
+    out.push({ id: "storm", label: "Búrky", level: "warn" });
+  if (d.tempMax != null && d.tempMax >= L.heat)
+    out.push({ id: "heat", label: "Horúčava", level: "warn" });
 
   return out.sort((a, b) => Number(b.level === "danger") - Number(a.level === "danger"));
 }

@@ -20,7 +20,10 @@ export type LiveStrip = {
   items: LiveStripItem[];
 };
 
-const BBOX: Record<CountryCode, { minLat: number; maxLat: number; minLon: number; maxLon: number }> = {
+const BBOX: Record<
+  CountryCode,
+  { minLat: number; maxLat: number; minLon: number; maxLon: number }
+> = {
   SK: { minLat: 47.4, maxLat: 49.8, minLon: 16.5, maxLon: 22.8 },
   CZ: { minLat: 48.2, maxLat: 51.3, minLon: 11.8, maxLon: 19.2 },
   AT: { minLat: 45.9, maxLat: 49.6, minLon: 9.0, maxLon: 17.8 },
@@ -36,7 +39,9 @@ function fmtNum(n: number): string {
   return String(Math.round(n)).replace(".", ",");
 }
 
-async function strikeSummary(country: CountryCode): Promise<{ count: number; region: string | null }> {
+async function strikeSummary(
+  country: CountryCode,
+): Promise<{ count: number; region: string | null }> {
   try {
     const supabase = createServerSupabaseClient();
     const since = new Date(Date.now() - 15 * 60_000).toISOString();
@@ -162,10 +167,18 @@ async function buildAt(items: LiveStripItem[]): Promise<void> {
     });
   }
   if (payload.warmest) {
-    items.push({ kind: "warmest", name: payload.warmest.name, value: fmtTemp(payload.warmest.temp) });
+    items.push({
+      kind: "warmest",
+      name: payload.warmest.name,
+      value: fmtTemp(payload.warmest.temp),
+    });
   }
   if (payload.coldest) {
-    items.push({ kind: "coldest", name: payload.coldest.name, value: fmtTemp(payload.coldest.temp) });
+    items.push({
+      kind: "coldest",
+      name: payload.coldest.name,
+      value: fmtTemp(payload.coldest.temp),
+    });
   }
 }
 
@@ -229,9 +242,7 @@ async function build(country: CountryCode): Promise<LiveStrip> {
 
 /** Živý pás „čo sa deje práve teraz" pre úvodnú stránku. Cache 60 s. */
 export const getLiveStrip = createServerFn({ method: "GET" })
-  .validator((input: unknown) =>
-    z.object({ country: z.string() }).parse(input),
-  )
+  .validator((input: unknown) => z.object({ country: z.string() }).parse(input))
   .handler(async ({ data }): Promise<LiveStrip> => {
     setResponseHeader("Cache-Control", "public, max-age=60");
     const country: CountryCode = isCountryCode(data.country) ? data.country : "SK";

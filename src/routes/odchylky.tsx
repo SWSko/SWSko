@@ -6,8 +6,14 @@ import { CloudRainIcon, Loader2Icon, ThermometerIcon, TrendingUpIcon } from "luc
 import { usePageView } from "@/components/ViewCounter";
 import { getClimateRecent } from "@/lib/climate-anomaly.functions";
 import {
-  PERIOD_LABEL, REGION_LABEL, computeAnomalies, precipClass, tempClass,
-  type ClimateNormals, type ClimatePeriod, type RegionAnomaly,
+  PERIOD_LABEL,
+  REGION_LABEL,
+  computeAnomalies,
+  precipClass,
+  tempClass,
+  type ClimateNormals,
+  type ClimatePeriod,
+  type RegionAnomaly,
 } from "@/lib/climate-anomaly";
 
 const PERIODS: ClimatePeriod[] = ["7d", "30d", "month"];
@@ -43,7 +49,11 @@ const n1 = new Intl.NumberFormat("sk-SK", { minimumFractionDigits: 1, maximumFra
 const n0 = new Intl.NumberFormat("sk-SK", { maximumFractionDigits: 0 });
 const signed = (v: number) => `${v > 0 ? "+" : v < 0 ? "−" : ""}${n1.format(Math.abs(v))}`;
 const skDate = (iso: string) =>
-  new Date(`${iso}T12:00:00`).toLocaleDateString("sk-SK", { day: "numeric", month: "numeric", year: "numeric" });
+  new Date(`${iso}T12:00:00`).toLocaleDateString("sk-SK", {
+    day: "numeric",
+    month: "numeric",
+    year: "numeric",
+  });
 
 /** Vodorovný ukazovateľ: stred = normál. */
 function Gauge({ ratio, color }: { ratio: number; color: string }) {
@@ -59,7 +69,15 @@ function Gauge({ ratio, color }: { ratio: number; color: string }) {
   );
 }
 
-function AnomalyCard({ title, data, big = false }: { title: string; data: RegionAnomaly; big?: boolean }) {
+function AnomalyCard({
+  title,
+  data,
+  big = false,
+}: {
+  title: string;
+  data: RegionAnomaly;
+  big?: boolean;
+}) {
   const t = data.temp == null ? null : tempClass(data.temp);
   const p = data.precipPct == null ? null : precipClass(data.precipPct);
   return (
@@ -75,7 +93,10 @@ function AnomalyCard({ title, data, big = false }: { title: string; data: Region
             <div className="mt-1 text-sm text-muted-foreground">Bez údajov</div>
           ) : (
             <>
-              <div className={`mt-1 font-bold tabular-nums ${big ? "text-3xl sm:text-4xl" : "text-2xl"}`} style={{ color: t.color }}>
+              <div
+                className={`mt-1 font-bold tabular-nums ${big ? "text-3xl sm:text-4xl" : "text-2xl"}`}
+                style={{ color: t.color }}
+              >
                 {signed(data.temp)} °C
               </div>
               <div className="text-xs font-medium">{t.label}</div>
@@ -92,7 +113,10 @@ function AnomalyCard({ title, data, big = false }: { title: string; data: Region
             <div className="mt-1 text-sm text-muted-foreground">Bez údajov</div>
           ) : (
             <>
-              <div className={`mt-1 font-bold tabular-nums ${big ? "text-3xl sm:text-4xl" : "text-2xl"}`} style={{ color: p.color }}>
+              <div
+                className={`mt-1 font-bold tabular-nums ${big ? "text-3xl sm:text-4xl" : "text-2xl"}`}
+                style={{ color: p.color }}
+              >
                 {n0.format(data.precipPct)} %
               </div>
               <div className="text-xs font-medium">{p.label}</div>
@@ -119,7 +143,11 @@ function AnomalyPage() {
   const period: ClimatePeriod = obdobie ?? "7d";
   const navigate = Route.useNavigate();
   const fetchRecent = useServerFn(getClimateRecent);
-  const recent = useQuery({ queryKey: ["climate-recent"], queryFn: () => fetchRecent(), staleTime: 30 * 60_000 });
+  const recent = useQuery({
+    queryKey: ["climate-recent"],
+    queryFn: () => fetchRecent(),
+    staleTime: 30 * 60_000,
+  });
   const normals = useQuery({
     queryKey: ["climate-normals"],
     queryFn: async (): Promise<ClimateNormals> => {
@@ -131,7 +159,8 @@ function AnomalyPage() {
   });
 
   const result = useMemo(
-    () => (recent.data && normals.data ? computeAnomalies(normals.data, recent.data, period) : null),
+    () =>
+      recent.data && normals.data ? computeAnomalies(normals.data, recent.data, period) : null,
     [recent.data, normals.data, period],
   );
   const stations = useMemo(
@@ -146,15 +175,22 @@ function AnomalyPage() {
           <TrendingUpIcon className="h-5 w-5" />
         </span>
         <div className="min-w-0">
-          <h1 className="text-2xl font-semibold tracking-tight sm:text-3xl">Teplota a zrážky oproti normálu</h1>
+          <h1 className="text-2xl font-semibold tracking-tight sm:text-3xl">
+            Teplota a zrážky oproti normálu
+          </h1>
           <p className="text-sm text-muted-foreground">
-            Bolo teplejšie alebo chladnejšie, suchšie alebo vlhkejšie ako zvyčajne? Porovnanie s normálom 1991–2020.
+            Bolo teplejšie alebo chladnejšie, suchšie alebo vlhkejšie ako zvyčajne? Porovnanie s
+            normálom 1991–2020.
           </p>
         </div>
       </header>
 
       <div className="mt-6 flex flex-wrap items-center gap-3">
-        <div role="group" aria-label="Obdobie" className="inline-flex rounded-lg border border-border/60 p-0.5">
+        <div
+          role="group"
+          aria-label="Obdobie"
+          className="inline-flex rounded-lg border border-border/60 p-0.5"
+        >
           {PERIODS.map((p) => (
             <button
               key={p}
@@ -162,7 +198,9 @@ function AnomalyPage() {
               aria-pressed={period === p}
               onClick={() => navigate({ to: ".", search: { obdobie: p }, replace: true })}
               className={`rounded-md px-3 py-1.5 text-sm transition-colors ${
-                period === p ? "bg-primary/15 text-foreground" : "text-muted-foreground hover:text-foreground"
+                period === p
+                  ? "bg-primary/15 text-foreground"
+                  : "text-muted-foreground hover:text-foreground"
               }`}
             >
               {PERIOD_LABEL[p]}
@@ -171,7 +209,8 @@ function AnomalyPage() {
         </div>
         {result?.from && result.to && (
           <span className="text-sm text-muted-foreground">
-            {skDate(result.from)} – {skDate(result.to)} · {result.days} {result.days === 1 ? "deň" : result.days < 5 ? "dni" : "dní"}
+            {skDate(result.from)} – {skDate(result.to)} · {result.days}{" "}
+            {result.days === 1 ? "deň" : result.days < 5 ? "dni" : "dní"}
           </span>
         )}
       </div>
@@ -194,13 +233,20 @@ function AnomalyPage() {
           </div>
           <div className="mt-3 grid gap-3 sm:grid-cols-2">
             {result.regions.map((r) => (
-              <AnomalyCard key={r.region} title={`${REGION_LABEL[r.region]} · ${r.stations} staníc`} data={r} />
+              <AnomalyCard
+                key={r.region}
+                title={`${REGION_LABEL[r.region]} · ${r.stations} staníc`}
+                data={r}
+              />
             ))}
           </div>
 
           <details className="group mt-4 rounded-xl border border-border/60 bg-card/40 p-4">
             <summary className="cursor-pointer list-none text-sm font-semibold">
-              Jednotlivé miesta ({stations.length}) <span className="text-xs font-normal text-muted-foreground group-open:hidden">– zobraziť</span>
+              Jednotlivé miesta ({stations.length}){" "}
+              <span className="text-xs font-normal text-muted-foreground group-open:hidden">
+                – zobraziť
+              </span>
             </summary>
             <div className="mt-3 grid grid-cols-[minmax(0,1fr)_4.5rem_4rem] gap-x-3 gap-y-1.5 text-sm sm:grid-cols-[minmax(0,1fr)_7rem_6rem_6rem_6rem]">
               <div className="text-xs text-muted-foreground">Miesto</div>
@@ -211,11 +257,19 @@ function AnomalyPage() {
               {stations.map((s) => (
                 <div key={s.id} className="contents">
                   <div className="truncate font-medium">{s.name}</div>
-                  <div className="hidden truncate text-muted-foreground sm:block">{REGION_LABEL[s.region]}</div>
-                  <div className="text-right tabular-nums" style={s.temp == null ? {} : { color: tempClass(s.temp).color }}>
+                  <div className="hidden truncate text-muted-foreground sm:block">
+                    {REGION_LABEL[s.region]}
+                  </div>
+                  <div
+                    className="text-right tabular-nums"
+                    style={s.temp == null ? {} : { color: tempClass(s.temp).color }}
+                  >
                     {s.temp == null ? "–" : `${signed(s.temp)} °C`}
                   </div>
-                  <div className="text-right tabular-nums" style={s.precipPct == null ? {} : { color: precipClass(s.precipPct).color }}>
+                  <div
+                    className="text-right tabular-nums"
+                    style={s.precipPct == null ? {} : { color: precipClass(s.precipPct).color }}
+                  >
                     {s.precipPct == null ? "–" : `${n0.format(s.precipPct)} %`}
                   </div>
                   <div className="hidden text-right tabular-nums text-muted-foreground sm:block">
@@ -229,15 +283,17 @@ function AnomalyPage() {
           <div className="mt-4 rounded-xl border border-border/60 bg-card/30 p-4 text-xs leading-relaxed text-muted-foreground">
             <p className="font-semibold text-foreground">Ako to počítame</p>
             <p className="mt-1">
-              Teplota je rozdiel priemernej dennej teploty (priemer denného maxima a minima) oproti dlhodobému priemeru
-              tých istých dní v rokoch 1991–2020. Zrážky sú podiel úhrnu za obdobie a úhrnu, ktorý za rovnaké dni
-              zvyčajne spadne (100 % = normál). Do obdobia vstupujú len ukončené dni, posledný je včerajšok.
+              Teplota je rozdiel priemernej dennej teploty (priemer denného maxima a minima) oproti
+              dlhodobému priemeru tých istých dní v rokoch 1991–2020. Zrážky sú podiel úhrnu za
+              obdobie a úhrnu, ktorý za rovnaké dni zvyčajne spadne (100 % = normál). Do obdobia
+              vstupujú len ukončené dni, posledný je včerajšok.
             </p>
             <p className="mt-1">
-              Súčasnosť aj normál pochádzajú z rovnakého zdroja – klimatickej reanalýzy ERA5 (Copernicus/ECMWF, cez
-              Open-Meteo) pre {normals.data?.stations.length ?? 23} miest na Slovensku. Nejde o oficiálne normály SHMÚ
-              ani o údaje zo zrážkomerov, preto sú hodnoty orientačné – najmä zrážky pri lokálnych prehánkach a búrkach.
-              Namerané maximá a minimá staníc SHMÚ uvádzame pre porovnanie.
+              Súčasnosť aj normál pochádzajú z rovnakého zdroja – klimatickej reanalýzy ERA5
+              (Copernicus/ECMWF, cez Open-Meteo) pre {normals.data?.stations.length ?? 23} miest na
+              Slovensku. Nejde o oficiálne normály SHMÚ ani o údaje zo zrážkomerov, preto sú hodnoty
+              orientačné – najmä zrážky pri lokálnych prehánkach a búrkach. Namerané maximá a minimá
+              staníc SHMÚ uvádzame pre porovnanie.
             </p>
           </div>
         </>

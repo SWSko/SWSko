@@ -67,7 +67,13 @@ export default function MapConsole() {
   const [frames, setFrames] = useState<ShmuFrameFile[]>([]);
   const [index, setIndex] = useState(0);
   const [zoom, setZoom] = useState(7);
-  const { data: reports = [], isPending: reportsPending, isError: reportsError, isFetching: reportsFetching, refetch: loadReports } = useQuery({
+  const {
+    data: reports = [],
+    isPending: reportsPending,
+    isError: reportsError,
+    isFetching: reportsFetching,
+    refetch: loadReports,
+  } = useQuery({
     queryKey: ["reports", "list"],
     queryFn: () => listReports(),
     refetchInterval: 60_000,
@@ -161,10 +167,7 @@ export default function MapConsole() {
     return analyzePrecip(grid, resolveOkres);
   }, [grid, index2, resolveOkres]);
 
-  const timelineFrames = useMemo(
-    () => frames.map((f) => new Date(f.time).getTime()),
-    [frames],
-  );
+  const timelineFrames = useMemo(() => frames.map((f) => new Date(f.time).getTime()), [frames]);
 
   const safeIndex = Math.min(index, Math.max(0, timelineFrames.length - 1));
 
@@ -251,9 +254,7 @@ export default function MapConsole() {
             />
             <GeoJSON data={geo} style={() => ({ ...DISTRICT_BASE_STYLE })} />
 
-            {has("radar") && (
-              <RadarLayer frames={frames} index={safeIndex} />
-            )}
+            {has("radar") && <RadarLayer frames={frames} index={safeIndex} />}
             {has("zrazky") && <PrecipLayer grid={grid} analysis={analysis} />}
             {has("blesky") && <LightningLayer strikes={strikes} />}
             {has("vietor") && <WindLayer gusts={gusts} />}
@@ -297,9 +298,17 @@ export default function MapConsole() {
 
       {/* bočný panel */}
       <aside className="w-full shrink-0 overflow-y-auto border-t border-border bg-background/60 p-3 lg:h-full lg:w-80 lg:border-l lg:border-t-0">
-        <NowPanel storms={storms} strikes={strikes.length} reports={reports} onLayer={showLayer} reportsPending={reportsPending} reportsError={reportsError} reportsFetching={reportsFetching} retryReports={loadReports} />
+        <NowPanel
+          storms={storms}
+          strikes={strikes.length}
+          reports={reports}
+          onLayer={showLayer}
+          reportsPending={reportsPending}
+          reportsError={reportsError}
+          reportsFetching={reportsFetching}
+          retryReports={loadReports}
+        />
       </aside>
-
 
       {/* detail vybraných hlásení */}
       {selected && (

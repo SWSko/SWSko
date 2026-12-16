@@ -27,9 +27,8 @@ export const Route = createFileRoute("/api/public/hooks/forecast-eval")({
         }
         const outcome = await runJobLogged(`forecast-${task}`, async () => {
           const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
-          const { snapshotForecasts, evaluateForecasts } = await import(
-            "@/lib/forecast-eval.server"
-          );
+          const { snapshotForecasts, evaluateForecasts } =
+            await import("@/lib/forecast-eval.server");
           return task === "snapshot"
             ? snapshotForecasts(supabaseAdmin)
             : evaluateForecasts(supabaseAdmin);

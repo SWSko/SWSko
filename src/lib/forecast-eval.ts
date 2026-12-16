@@ -242,7 +242,12 @@ export function buildDayDetail(
   );
   const rows = forecasts.filter((f) => f.date === date && observed.has(f.stationId));
   const order = new Map<string, number>(EVAL_MODELS.map((m, i) => [m.id, i]));
-  const pick = (v: DayValues): DayValues => ({ tmax: v.tmax, tmin: v.tmin, precip: v.precip, gust: v.gust });
+  const pick = (v: DayValues): DayValues => ({
+    tmax: v.tmax,
+    tmin: v.tmin,
+    precip: v.precip,
+    gust: v.gust,
+  });
   const stations = EVAL_STATIONS.flatMap((s) => {
     const o = observed.get(s.id);
     const models = rows
@@ -267,7 +272,13 @@ export function buildDayDetail(
         errors.set(m.model, [...(errors.get(m.model) ?? []), diff]);
         if (diff > worstDiff) {
           worstDiff = diff;
-          worst = { model: m.model, stationId: st.stationId, name: st.name, forecast: f, observed: o };
+          worst = {
+            model: m.model,
+            stationId: st.stationId,
+            name: st.name,
+            forecast: f,
+            observed: o,
+          };
         }
       }
     }

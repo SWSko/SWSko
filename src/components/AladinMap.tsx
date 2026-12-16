@@ -22,7 +22,12 @@ import {
   type AladinManifest,
   type MapModelInfo,
 } from "@/lib/aladin";
-import { barTicks, renderAladinPng, legendColor, type ModelImageMetadata } from "@/lib/aladin-export";
+import {
+  barTicks,
+  renderAladinPng,
+  legendColor,
+  type ModelImageMetadata,
+} from "@/lib/aladin-export";
 import AladinImagePreview from "@/components/AladinImagePreview";
 
 const fmtValid = (d: Date) =>
@@ -130,7 +135,13 @@ export default function AladinMap({
   const [fh, setFh] = useState(1);
   const [playing, setPlaying] = useState(false);
   const [exporting, setExporting] = useState(false);
-  const [preview, setPreview] = useState<{ dataUrl: string; blob: Blob; filename: string; caption: string; metadata: ModelImageMetadata } | null>(null);
+  const [preview, setPreview] = useState<{
+    dataUrl: string;
+    blob: Blob;
+    filename: string;
+    caption: string;
+    metadata: ModelImageMetadata;
+  } | null>(null);
   const [area, setArea] = useMapArea();
   const [europe, setEurope] = useState(false);
 
@@ -198,16 +209,16 @@ export default function AladinMap({
     <>
       <div className="mb-3 flex flex-wrap gap-1.5" aria-label="Vrstvy modelu">
         {visibleLayers(layers, manifest).map((l) => (
-            <Button
-              key={l.id}
-              size="sm"
-              variant={l.id === layer ? "default" : "outline"}
-              aria-pressed={l.id === layer}
-              onClick={() => setLayer(l.id)}
-            >
-              {l.short}
-            </Button>
-          ))}
+          <Button
+            key={l.id}
+            size="sm"
+            variant={l.id === layer ? "default" : "outline"}
+            aria-pressed={l.id === layer}
+            onClick={() => setLayer(l.id)}
+          >
+            {l.short}
+          </Button>
+        ))}
       </div>
 
       {satelliteZoom ? (
@@ -335,7 +346,12 @@ export default function AladinMap({
                       validAt: validTime(manifest, active, layer).toISOString(),
                       run: runLabel,
                       credit: model.credit,
-                      area: exportArea === "sk" ? "Slovensko" : exportArea === "region" ? "Slovensko a okolie" : "Európa",
+                      area:
+                        exportArea === "sk"
+                          ? "Slovensko"
+                          : exportArea === "region"
+                            ? "Slovensko a okolie"
+                            : "Európa",
                     };
                     setPlaying(false);
                     setExporting(true);

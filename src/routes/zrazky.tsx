@@ -39,15 +39,41 @@ function PrecipPage() {
   usePageView("page", "zrazky");
   const [view, setView] = useState<"radar" | "stations">("radar");
   return (
-    <MapPageLayout title={t("map.page.precip.title")} description={view === "radar" ? t("map.page.precip.intro") : t("map.page.precip.introStations")} icon={CloudRain} tone="precip"
+    <MapPageLayout
+      title={t("map.page.precip.title")}
+      description={
+        view === "radar" ? t("map.page.precip.intro") : t("map.page.precip.introStations")
+      }
+      icon={CloudRain}
+      tone="precip"
       controls={
-        <div role="group" aria-label={t("map.page.precip.title")} className="flex max-w-full flex-wrap gap-1 rounded-xl border border-border/70 bg-card/60 p-1">
-          <Button variant="ghost" aria-pressed={view === "radar"} onClick={() => setView("radar")}
-            className={view === "radar" ? "bg-map-precip/15 text-map-precip-selected" : "text-muted-foreground"}>
+        <div
+          role="group"
+          aria-label={t("map.page.precip.title")}
+          className="flex max-w-full flex-wrap gap-1 rounded-xl border border-border/70 bg-card/60 p-1"
+        >
+          <Button
+            variant="ghost"
+            aria-pressed={view === "radar"}
+            onClick={() => setView("radar")}
+            className={
+              view === "radar"
+                ? "bg-map-precip/15 text-map-precip-selected"
+                : "text-muted-foreground"
+            }
+          >
             <RadarIcon /> {t("map.precip.view.radar")}
           </Button>
-          <Button variant="ghost" aria-pressed={view === "stations"} onClick={() => setView("stations")}
-            className={view === "stations" ? "bg-map-precip/15 text-map-precip-selected" : "text-muted-foreground"}>
+          <Button
+            variant="ghost"
+            aria-pressed={view === "stations"}
+            onClick={() => setView("stations")}
+            className={
+              view === "stations"
+                ? "bg-map-precip/15 text-map-precip-selected"
+                : "text-muted-foreground"
+            }
+          >
             <MapPin /> {t("map.precip.view.stations")}
           </Button>
         </div>

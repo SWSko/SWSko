@@ -22,7 +22,10 @@ export const Route = createFileRoute("/_authenticated/admin/aerologia")({
         content: "Skew-T diagramy rádiosondáží zo strednej Európy pre administrátorov.",
       },
       { property: "og:title", content: "Aerologické merania | Severe Weather Slovakia" },
-      { property: "og:description", content: "Skew-T diagramy rádiosondáží zo strednej Európy pre administrátorov." },
+      {
+        property: "og:description",
+        content: "Skew-T diagramy rádiosondáží zo strednej Európy pre administrátorov.",
+      },
       { property: "og:type", content: "website" },
       { name: "twitter:card", content: "summary_large_image" },
     ],
@@ -51,9 +54,7 @@ function AerologyPage() {
   const query = useQuery({
     queryKey: ["sounding", stationId, latest ? "latest" : `${day}-${hour}`],
     queryFn: () =>
-      latest
-        ? fetchLatest({ data: { stationId } })
-        : fetchOne({ data: { stationId, day, hour } }),
+      latest ? fetchLatest({ data: { stationId } }) : fetchOne({ data: { stationId, day, hour } }),
     staleTime: 15 * 60 * 1000,
     retry: false,
   });
@@ -62,7 +63,14 @@ function AerologyPage() {
 
   const comparisonQuery = useQuery({
     queryKey: ["sounding-comparison", data?.stationId, data?.day, data?.hour],
-    queryFn: () => fetchComparison({ data: { stationId: data?.stationId ?? stationId, day: data?.day ?? day, hour: data?.hour ?? hour } }),
+    queryFn: () =>
+      fetchComparison({
+        data: {
+          stationId: data?.stationId ?? stationId,
+          day: data?.day ?? day,
+          hour: data?.hour ?? hour,
+        },
+      }),
     enabled: Boolean(data?.available),
     staleTime: 15 * 60 * 1000,
     retry: false,
@@ -96,7 +104,7 @@ function AerologyPage() {
     [comparisonQuery.data],
   );
   const interpretation = useMemo(
-    () => data?.available ? buildSoundingInterpretation(data, comparisonSummaries) : null,
+    () => (data?.available ? buildSoundingInterpretation(data, comparisonSummaries) : null),
     [data, comparisonSummaries],
   );
 
@@ -211,7 +219,10 @@ function AerologyPage() {
               <div className="rounded-lg border border-border bg-card p-3">
                 <h3 className="mb-2 text-sm font-semibold">Vypočítané parametre</h3>
                 <dl className="space-y-1 text-sm">
-                  <Row label="CAPE (povrch)" value={derived?.cape != null ? `${derived.cape} J/kg` : "—"} />
+                  <Row
+                    label="CAPE (povrch)"
+                    value={derived?.cape != null ? `${derived.cape} J/kg` : "—"}
+                  />
                   <Row label="CIN" value={derived?.cin != null ? `${derived.cin} J/kg` : "—"} />
                   <Row label="LCL" value={derived?.lclP ? `${derived.lclP} hPa` : "—"} />
                   <Row label="LFC" value={derived?.lfcP ? `${derived.lfcP} hPa` : "—"} />
@@ -238,26 +249,37 @@ function AerologyPage() {
                     key={i.code}
                     className="flex min-w-0 items-baseline justify-between gap-3 border-b border-border/40 py-1"
                   >
-                    <span className="min-w-0 flex-1 break-words text-muted-foreground" title={i.label}>
+                    <span
+                      className="min-w-0 flex-1 break-words text-muted-foreground"
+                      title={i.label}
+                    >
                       {i.label}
                     </span>
                     <span className="shrink-0 font-medium">{i.value}</span>
                   </div>
                 ))}
               </div>
-
             </div>
           ) : null}
 
-          <section className="mt-4 border-t border-border pt-5" aria-labelledby="sounding-interpretation-title">
-            <h3 id="sounding-interpretation-title" className="text-base font-semibold">Vyhodnotenie merania</h3>
+          <section
+            className="mt-4 border-t border-border pt-5"
+            aria-labelledby="sounding-interpretation-title"
+          >
+            <h3 id="sounding-interpretation-title" className="text-base font-semibold">
+              Vyhodnotenie merania
+            </h3>
             {interpretation ? (
               <div className="mt-2 space-y-2 text-sm leading-6 text-muted-foreground">
-                {interpretation.paragraphs.map((paragraph) => <p key={paragraph}>{paragraph}</p>)}
+                {interpretation.paragraphs.map((paragraph) => (
+                  <p key={paragraph}>{paragraph}</p>
+                ))}
               </div>
             ) : null}
             {comparisonQuery.isFetching ? (
-              <p className="mt-2 flex items-center gap-2 text-xs text-muted-foreground"><Loader2Icon className="h-3.5 w-3.5 animate-spin" /> Porovnávam okolité sondáže…</p>
+              <p className="mt-2 flex items-center gap-2 text-xs text-muted-foreground">
+                <Loader2Icon className="h-3.5 w-3.5 animate-spin" /> Porovnávam okolité sondáže…
+              </p>
             ) : null}
           </section>
 

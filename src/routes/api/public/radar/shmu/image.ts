@@ -15,9 +15,8 @@ export const Route = createFileRoute("/api/public/radar/shmu/image")({
         const explicit = FILE_RE.test(param);
         try {
           const { cachedBinary } = await import("@/lib/binary-cache.server");
-          const { listShmuFrames, fetchShmuGrid, renderShmuPng } = await import(
-            "@/lib/shmu-radar.server"
-          );
+          const { listShmuFrames, fetchShmuGrid, renderShmuPng } =
+            await import("@/lib/shmu-radar.server");
           const store = await import("@/lib/radar-store.server");
           if (explicit) {
             const key = store.radarKey(param);
@@ -38,16 +37,20 @@ export const Route = createFileRoute("/api/public/radar/shmu/image")({
             file = frames[frames.length - 1].file;
           }
           // Súbor s konkrétnym časom sa už nikdy nemení – držíme ho dlho.
-          const { value, meta } = await cachedBinary(`radar-png:${file}`, 60 * 60 * 1000, async () => {
-            const grid = await fetchShmuGrid(file);
-            return {
-              value: renderShmuPng(grid, 2),
-              meta: {
-                time: grid.time,
-                bounds: `${grid.bounds.south},${grid.bounds.west},${grid.bounds.north},${grid.bounds.east}`,
-              },
-            };
-          });
+          const { value, meta } = await cachedBinary(
+            `radar-png:${file}`,
+            60 * 60 * 1000,
+            async () => {
+              const grid = await fetchShmuGrid(file);
+              return {
+                value: renderShmuPng(grid, 2),
+                meta: {
+                  time: grid.time,
+                  bounds: `${grid.bounds.south},${grid.bounds.west},${grid.bounds.north},${grid.bounds.east}`,
+                },
+              };
+            },
+          );
 
           if (explicit) {
             // prvý návštevník počká na uloženie, ďalší dostanú snímok rovno z úložiska

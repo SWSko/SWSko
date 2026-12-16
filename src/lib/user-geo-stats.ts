@@ -76,7 +76,9 @@ export function dailySignups(createdAt: string[], now: number): DailySignups[] {
 export const REPORTS_CAP = 10;
 
 /** Okres používateľa: domovský okres, inak prvé obľúbené miesto na Slovensku. */
-export function userOkres(row: Pick<UserGeoInput, "home_okres" | "favorite_places">): string | null {
+export function userOkres(
+  row: Pick<UserGeoInput, "home_okres" | "favorite_places">,
+): string | null {
   const home = canonicalOkres("SK", row.home_okres);
   if (home) return home;
   const places = Array.isArray(row.favorite_places) ? row.favorite_places : [];
@@ -101,14 +103,21 @@ function daysSince(iso: string | null, now: number): number {
  * prihlásenie do 7 dní 3 b., do 30 dní 2 b., do 90 dní 1 b.;
  * zapnuté upozornenia 2 b.; každé hlásenie za 30 dní 0,5 b. (najviac 5 b.).
  */
-export function activityScore(u: Pick<UserGeoInput, "lastSignIn" | "hasPush" | "reports30">, now: number): number {
+export function activityScore(
+  u: Pick<UserGeoInput, "lastSignIn" | "hasPush" | "reports30">,
+  now: number,
+): number {
   const d = daysSince(u.lastSignIn, now);
   const signIn = d <= 7 ? 3 : d <= 30 ? 2 : d <= 90 ? 1 : 0;
   return signIn + (u.hasPush ? 2 : 0) + Math.min(Math.max(0, u.reports30), REPORTS_CAP) * 0.5;
 }
 
 /** Aktívny = prihlásil sa alebo poslal hlásenie za posledných `days` dní. */
-export function isActive(u: Pick<UserGeoInput, "lastSignIn" | "reports30">, now: number, days = 30): boolean {
+export function isActive(
+  u: Pick<UserGeoInput, "lastSignIn" | "reports30">,
+  now: number,
+  days = 30,
+): boolean {
   return daysSince(u.lastSignIn, now) <= days || (days >= 30 && u.reports30 > 0);
 }
 
@@ -116,7 +125,16 @@ export function aggregateUserGeo(users: UserGeoInput[], now: number): UserGeoSta
   const map = new Map<string, OkresUserStats>(
     DISTRICT_CENTERS.map((d) => [
       d.name,
-      { okres: d.name, lat: d.lat, lon: d.lon, users: 0, active30: 0, push: 0, reports30: 0, score: 0 },
+      {
+        okres: d.name,
+        lat: d.lat,
+        lon: d.lon,
+        users: 0,
+        active30: 0,
+        push: 0,
+        reports30: 0,
+        score: 0,
+      },
     ]),
   );
   const out: UserGeoStats = {

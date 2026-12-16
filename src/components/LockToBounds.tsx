@@ -17,9 +17,7 @@ export function LockToBounds({
   useEffect(() => {
     const fit = () => {
       map.setMaxBounds(bounds);
-      const min = loose
-        ? map.getBoundsZoom(bounds, false) - 0.25
-        : map.getBoundsZoom(bounds, true);
+      const min = loose ? map.getBoundsZoom(bounds, false) - 0.25 : map.getBoundsZoom(bounds, true);
       map.setMinZoom(min);
       if (map.getZoom() < min) map.setZoom(min);
       map.panInsideBounds(bounds, { animate: false });

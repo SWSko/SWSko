@@ -22,7 +22,6 @@ import {
   BugIcon,
 } from "lucide-react";
 
-
 type AdminTab = (typeof GROUPS)[number]["id"];
 const isAdminTab = (v: unknown): v is AdminTab =>
   typeof v === "string" && GROUPS.some((g) => g.id === v);
@@ -49,13 +48,48 @@ const GROUPS = [
     title: "Počasie – zverejňovanie",
     desc: "Čo vidia návštevníci a čo im chodí ako upozornenie",
     sections: [
-      { to: "/admin/flash", label: "Flash news", desc: "Krátke aktuálne správy na hlavnej stránke", icon: RadioIcon },
-      { to: "/admin/predpovede", label: "Predpovede", desc: "Text a obrázok aktuálnej predpovede", icon: CloudSunIcon },
-      { to: "/admin/tvorba-predpovede", label: "Tvorba predpovede", desc: "Vygeneruj grafiku predpovede s mapou, teplotami a vetrom", icon: PencilRulerIcon },
-      { to: "/admin/upozornenia", label: "Upozornenia po okresoch", desc: "Búrky, dážď, sneh a vietor klikaním na okresy, zverejnenie na úvode", icon: CloudLightningIcon },
-      { to: "/admin/burky", label: "Predpoveď búrok a snehu", desc: "Mapy predpovede búrok a snehu na úvodnej stránke a ich platnosť", icon: CloudLightningIcon },
-      { to: "/admin/mraz", label: "Upozornenia na mráz", desc: "Push pri poklese prízemnej teploty – zapnutie a prah", icon: SnowflakeIcon },
-      { to: "/admin/facebook", label: "Facebook", desc: "Zapnutie/vypnutie automatického uverejňovania a ručné zverejnenie", icon: Share2Icon },
+      {
+        to: "/admin/flash",
+        label: "Flash news",
+        desc: "Krátke aktuálne správy na hlavnej stránke",
+        icon: RadioIcon,
+      },
+      {
+        to: "/admin/predpovede",
+        label: "Predpovede",
+        desc: "Text a obrázok aktuálnej predpovede",
+        icon: CloudSunIcon,
+      },
+      {
+        to: "/admin/tvorba-predpovede",
+        label: "Tvorba predpovede",
+        desc: "Vygeneruj grafiku predpovede s mapou, teplotami a vetrom",
+        icon: PencilRulerIcon,
+      },
+      {
+        to: "/admin/upozornenia",
+        label: "Upozornenia po okresoch",
+        desc: "Búrky, dážď, sneh a vietor klikaním na okresy, zverejnenie na úvode",
+        icon: CloudLightningIcon,
+      },
+      {
+        to: "/admin/burky",
+        label: "Predpoveď búrok a snehu",
+        desc: "Mapy predpovede búrok a snehu na úvodnej stránke a ich platnosť",
+        icon: CloudLightningIcon,
+      },
+      {
+        to: "/admin/mraz",
+        label: "Upozornenia na mráz",
+        desc: "Push pri poklese prízemnej teploty – zapnutie a prah",
+        icon: SnowflakeIcon,
+      },
+      {
+        to: "/admin/facebook",
+        label: "Facebook",
+        desc: "Zapnutie/vypnutie automatického uverejňovania a ručné zverejnenie",
+        icon: Share2Icon,
+      },
     ],
   },
   {
@@ -64,16 +98,66 @@ const GROUPS = [
     title: "Počasie – nástroje a dáta",
     desc: "Podklady pre predpovede a mapy",
     sections: [
-      { to: "/admin/ai-obrazok", label: "AI obrázok z dát", desc: "Napíš zadanie (napr. teplota na Chopku za 24 h) a vznikne graf z meraní SHMÚ na stiahnutie", icon: SparklesIcon },
-      { to: "/admin/vietor", label: "Denné nárazy vetra", desc: "Mapa s maximálnymi nárazmi staníc za zvolený deň na stiahnutie", icon: WindIcon },
-      { to: "/admin/model-aladin", label: "Model ALADIN (rozšírený)", desc: "Vrstvy ako na webe + izotermy, rosný bod, prízemný vietor, nulová izoterma, strih vetra 0–1/0–3/0–6 km", icon: CloudSunIcon },
-      { to: "/admin/model-icon-eu", label: "Model ICON-EU (rozšírený)", desc: "To isté pre ICON-EU (DWD) na 5 dní: vrstvy webu + výškové polia, CAPE/CIN, DCAPE, ECAPE", icon: CloudSunIcon },
-      { to: "/admin/model-dwd", label: "Ďalšie modely DWD", desc: "ICON-D2 a RUC (búrky, radar, blesky), ansámbel EPS (pravdepodobnosti), globálny ICON do +180 h, AICON, saharský prach", icon: CloudSunIcon },
-      { to: "/admin/vyskove-mapy", label: "Výškové mapy", desc: "Teplota a geopotenciál 850/700/500 hPa nad Európou (GFS, ECMWF, ICON)", icon: LayersIcon },
-      { to: "/admin/aerologia", label: "Aerologické merania", desc: "Skew-T diagramy rádiosondáží (Viedeň, Prostějov, Budapešť a ďalšie)", icon: LineChartIcon },
-      { to: "/admin/modelove-zrazky", label: "Modelové úhrny zrážok", desc: "Predpokladaný úhrn za 24 a 48 h podľa jednotlivých modelov", icon: CloudSunIcon },
-      { to: "/admin/vyhodnotenie-predpovedi", label: "Vyhodnotenie predpovedí", desc: "Ktorý model trafil teplotu, vietor a zrážky najpresnejšie podľa staníc SHMÚ", icon: TargetIcon },
-      { to: "/admin/radar-tuning", label: "Doladenie radaru", desc: "Live nastavenie prahov zobrazenia zrážok", icon: RadarIcon },
+      {
+        to: "/admin/ai-obrazok",
+        label: "AI obrázok z dát",
+        desc: "Napíš zadanie (napr. teplota na Chopku za 24 h) a vznikne graf z meraní SHMÚ na stiahnutie",
+        icon: SparklesIcon,
+      },
+      {
+        to: "/admin/vietor",
+        label: "Denné nárazy vetra",
+        desc: "Mapa s maximálnymi nárazmi staníc za zvolený deň na stiahnutie",
+        icon: WindIcon,
+      },
+      {
+        to: "/admin/model-aladin",
+        label: "Model ALADIN (rozšírený)",
+        desc: "Vrstvy ako na webe + izotermy, rosný bod, prízemný vietor, nulová izoterma, strih vetra 0–1/0–3/0–6 km",
+        icon: CloudSunIcon,
+      },
+      {
+        to: "/admin/model-icon-eu",
+        label: "Model ICON-EU (rozšírený)",
+        desc: "To isté pre ICON-EU (DWD) na 5 dní: vrstvy webu + výškové polia, CAPE/CIN, DCAPE, ECAPE",
+        icon: CloudSunIcon,
+      },
+      {
+        to: "/admin/model-dwd",
+        label: "Ďalšie modely DWD",
+        desc: "ICON-D2 a RUC (búrky, radar, blesky), ansámbel EPS (pravdepodobnosti), globálny ICON do +180 h, AICON, saharský prach",
+        icon: CloudSunIcon,
+      },
+      {
+        to: "/admin/vyskove-mapy",
+        label: "Výškové mapy",
+        desc: "Teplota a geopotenciál 850/700/500 hPa nad Európou (GFS, ECMWF, ICON)",
+        icon: LayersIcon,
+      },
+      {
+        to: "/admin/aerologia",
+        label: "Aerologické merania",
+        desc: "Skew-T diagramy rádiosondáží (Viedeň, Prostějov, Budapešť a ďalšie)",
+        icon: LineChartIcon,
+      },
+      {
+        to: "/admin/modelove-zrazky",
+        label: "Modelové úhrny zrážok",
+        desc: "Predpokladaný úhrn za 24 a 48 h podľa jednotlivých modelov",
+        icon: CloudSunIcon,
+      },
+      {
+        to: "/admin/vyhodnotenie-predpovedi",
+        label: "Vyhodnotenie predpovedí",
+        desc: "Ktorý model trafil teplotu, vietor a zrážky najpresnejšie podľa staníc SHMÚ",
+        icon: TargetIcon,
+      },
+      {
+        to: "/admin/radar-tuning",
+        label: "Doladenie radaru",
+        desc: "Live nastavenie prahov zobrazenia zrážok",
+        icon: RadarIcon,
+      },
     ],
   },
   {
@@ -83,7 +167,12 @@ const GROUPS = [
     desc: "Články a encyklopédia",
     sections: [
       { to: "/admin/articles", label: "Aktuality", desc: "Články a novinky", icon: NewspaperIcon },
-      { to: "/admin/encyklopedia", label: "SWSkopédia", desc: "Encyklopedické heslá", icon: BookOpenIcon },
+      {
+        to: "/admin/encyklopedia",
+        label: "SWSkopédia",
+        desc: "Encyklopedické heslá",
+        icon: BookOpenIcon,
+      },
     ],
   },
   {
@@ -92,10 +181,30 @@ const GROUPS = [
     title: "Štatistiky",
     desc: "Návštevnosť, používatelia, hlásenia a upozornenia",
     sections: [
-      { to: "/admin/statistiky", label: "Štatistiky čítanosti", desc: "Top články a počty prečítaní podľa sekcií a obdobia", icon: BarChart3Icon },
-      { to: "/admin/registrovani", label: "Registrovaní používatelia", desc: "Mapa a heat mapa registrovaných podľa okresov a ich aktivity", icon: MapPinnedIcon },
-      { to: "/admin/hlasenia-statistika", label: "Štatistika hlásení", desc: "Koľko hlásení ľudia posielajú, akého typu, z ktorých okresov a kedy", icon: MessageSquareWarningIcon },
-      { to: "/admin/upozornenia-statistika", label: "Prehľad upozornení", desc: "Odberatelia upozornení, ich nastavenia a kam upozornenia odišli", icon: BellRingIcon },
+      {
+        to: "/admin/statistiky",
+        label: "Štatistiky čítanosti",
+        desc: "Top články a počty prečítaní podľa sekcií a obdobia",
+        icon: BarChart3Icon,
+      },
+      {
+        to: "/admin/registrovani",
+        label: "Registrovaní používatelia",
+        desc: "Mapa a heat mapa registrovaných podľa okresov a ich aktivity",
+        icon: MapPinnedIcon,
+      },
+      {
+        to: "/admin/hlasenia-statistika",
+        label: "Štatistika hlásení",
+        desc: "Koľko hlásení ľudia posielajú, akého typu, z ktorých okresov a kedy",
+        icon: MessageSquareWarningIcon,
+      },
+      {
+        to: "/admin/upozornenia-statistika",
+        label: "Prehľad upozornení",
+        desc: "Odberatelia upozornení, ich nastavenia a kam upozornenia odišli",
+        icon: BellRingIcon,
+      },
     ],
   },
   {
@@ -104,14 +213,21 @@ const GROUPS = [
     title: "Systém",
     desc: "Stav zdrojov dát a chyby webu",
     sections: [
-      { to: "/admin/stanice", label: "Stav staníc", desc: "Čerstvosť a úplnosť meraní staníc v SK, CZ, AT, PL a HU", icon: ActivityIcon },
-      { to: "/admin/chyby", label: "Nahlásené chyby", desc: "Chyby webu, ktoré poslali návštevníci", icon: BugIcon },
+      {
+        to: "/admin/stanice",
+        label: "Stav staníc",
+        desc: "Čerstvosť a úplnosť meraní staníc v SK, CZ, AT, PL a HU",
+        icon: ActivityIcon,
+      },
+      {
+        to: "/admin/chyby",
+        label: "Nahlásené chyby",
+        desc: "Chyby webu, ktoré poslali návštevníci",
+        icon: BugIcon,
+      },
     ],
   },
 ] as const;
-
-
-
 
 function AdminHome() {
   const navigate = Route.useNavigate();
@@ -141,7 +257,9 @@ function AdminHome() {
       </div>
       {[active].map((g) => (
         <section key={g.id} role="tabpanel" className="mt-6">
-          <h2 className="text-sm font-semibold uppercase tracking-wider text-foreground">{g.title}</h2>
+          <h2 className="text-sm font-semibold uppercase tracking-wider text-foreground">
+            {g.title}
+          </h2>
           <p className="mt-0.5 text-xs text-muted-foreground">{g.desc}</p>
           <div className="mt-3 grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
             {g.sections.map((s) => (

@@ -27,7 +27,13 @@ const BASE = {
 /** Falošný supabase klient: odbery (id = user_id alebo „anon“) a profily. */
 function fakeAdmin(profiles: Profile[], anon = true) {
   const subs = [
-    ...profiles.map((p) => ({ id: p.id, endpoint: `e-${p.id}`, p256dh: "", auth: "", user_id: p.id })),
+    ...profiles.map((p) => ({
+      id: p.id,
+      endpoint: `e-${p.id}`,
+      p256dh: "",
+      auth: "",
+      user_id: p.id,
+    })),
     ...(anon ? [{ id: "anon", endpoint: "e-anon", p256dh: "", auth: "", user_id: null }] : []),
   ];
   const rows = profiles.map((p) => ({ ...BASE, ...p }));
@@ -39,10 +45,13 @@ function fakeAdmin(profiles: Profile[], anon = true) {
       // filter podľa id ako skutočná databáza (dotazy idú po dávkach)
       in: (col: string, list: string[]) =>
         Promise.resolve({
-          data: structuredClone((data as Record<string, unknown>[]).filter((r) => list.includes(r[col] as string))),
+          data: structuredClone(
+            (data as Record<string, unknown>[]).filter((r) => list.includes(r[col] as string)),
+          ),
           error: null,
         }),
-      range: (from: number, to: number) => Promise.resolve({ data: data.slice(from, to + 1), error: null }),
+      range: (from: number, to: number) =>
+        Promise.resolve({ data: data.slice(from, to + 1), error: null }),
     };
     return q;
   };
@@ -67,7 +76,10 @@ describe("cielenie upozornení", () => {
   it("búrka: domov, obľúbené miesto (aj „Košice-okolie“) a susedné okresy", async () => {
     const admin = fakeAdmin([
       { id: "home", home_okres: "Žilina" },
-      { id: "fav", favorite_places: [{ name: "Moldava nad Bodvou", okres: "Košice-okolie", country: "SK" }] },
+      {
+        id: "fav",
+        favorite_places: [{ name: "Moldava nad Bodvou", okres: "Košice-okolie", country: "SK" }],
+      },
       { id: "far", home_okres: "Senica" },
       { id: "off", home_okres: "Žilina", notif_storm: false },
       { id: "all", home_okres: "Senica", notif_storm_all: true },
@@ -81,7 +93,11 @@ describe("cielenie upozornení", () => {
     const admin = fakeAdmin([
       { id: "in", home_okres: "Žilina", notif_frost: true },
       { id: "out", home_okres: "Žilina" },
-      { id: "fav", notif_frost: true, favorite_places: [{ name: "Moldava nad Bodvou", okres: "Košice-okolie", country: "SK" }] },
+      {
+        id: "fav",
+        notif_frost: true,
+        favorite_places: [{ name: "Moldava nad Bodvou", okres: "Košice-okolie", country: "SK" }],
+      },
     ]);
     expect(await ids(admin, "frost", "Žilina")).toEqual(["in"]);
     expect(await ids(admin, "frost", "Bytča")).toEqual([]);
@@ -95,7 +111,9 @@ describe("cielenie upozornení", () => {
     ]);
     expect(await ids(admin, "nowcast", "Žilina")).toEqual(["home"]);
     expect(await ids(admin, "nowcast", "Bytča")).toEqual([]);
-    expect(await ids(admin, "nowcast", "Bytča", { areaWarning: true, severe: true })).toEqual(["home"]);
+    expect(await ids(admin, "nowcast", "Bytča", { areaWarning: true, severe: true })).toEqual([
+      "home",
+    ]);
   });
 
   it("tiché hodiny: bežné upozornenie nie, najzávažnejšie podľa voľby", async () => {
@@ -104,7 +122,12 @@ describe("cielenie upozornení", () => {
     const admin = fakeAdmin(
       [
         { id: "quiet", home_okres: "Žilina", quiet_hours_enabled: true },
-        { id: "strict", home_okres: "Žilina", quiet_hours_enabled: true, quiet_allow_severe: false },
+        {
+          id: "strict",
+          home_okres: "Žilina",
+          quiet_hours_enabled: true,
+          quiet_allow_severe: false,
+        },
       ],
       false,
     );
@@ -114,14 +137,24 @@ describe("cielenie upozornení", () => {
   });
 
   it("hlásenie: autor nedostane push o vlastnom hlásení", async () => {
-    const admin = fakeAdmin([{ id: "me", home_okres: "Žilina" }, { id: "you", home_okres: "Žilina" }], false);
+    const admin = fakeAdmin(
+      [
+        { id: "me", home_okres: "Žilina" },
+        { id: "you", home_okres: "Žilina" },
+      ],
+      false,
+    );
     expect(await ids(admin, "report", "Žilina", { excludeUserId: "me" })).toEqual(["you"]);
   });
 
   it("zahraničie: obľúbené miesto v Česku, nie domov v SR", async () => {
     const admin = fakeAdmin(
       [
-        { id: "cz", home_okres: "Žilina", favorite_places: [{ name: "Brno", okres: "Brno-město", country: "CZ" }] },
+        {
+          id: "cz",
+          home_okres: "Žilina",
+          favorite_places: [{ name: "Brno", okres: "Brno-město", country: "CZ" }],
+        },
         { id: "sk", home_okres: "Žilina" },
       ],
       false,
@@ -141,7 +174,10 @@ describe("cielenie upozornení", () => {
   });
 
   it("nad 1000 odberov dostanú upozornenie všetci (stránkovanie, dávky)", async () => {
-    const many = Array.from({ length: 1234 }, (_, i) => ({ id: `u${String(i).padStart(4, "0")}`, home_okres: "Žilina" }));
+    const many = Array.from({ length: 1234 }, (_, i) => ({
+      id: `u${String(i).padStart(4, "0")}`,
+      home_okres: "Žilina",
+    }));
     const admin = fakeAdmin(many, false);
     expect((await ids(admin, "storm", "Žilina")).length).toBe(1234);
   });
@@ -169,17 +205,31 @@ describe("cielenie upozornení", () => {
   });
 
   it("vypnutá búrka nechodí ani s voľbou „Búrky z celého Slovenska“", async () => {
-    const admin = fakeAdmin([{ id: "x", home_okres: "Senica", notif_storm: false, notif_storm_all: true }], false);
+    const admin = fakeAdmin(
+      [{ id: "x", home_okres: "Senica", notif_storm: false, notif_storm_all: true }],
+      false,
+    );
     expect(await ids(admin, "storm", "Žilina")).toEqual([]);
   });
 
   it("„Búrky z celého Slovenska“ neplatí pre zahraničie", async () => {
     const admin = fakeAdmin(
-      [{ id: "all", home_okres: "Senica", notif_storm_all: true, favorite_places: [{ name: "Brno", okres: "Brno-město", country: "CZ" }] }],
+      [
+        {
+          id: "all",
+          home_okres: "Senica",
+          notif_storm_all: true,
+          favorite_places: [{ name: "Brno", okres: "Brno-město", country: "CZ" }],
+        },
+      ],
       false,
     );
-    expect(await ids(admin, "storm", "Praha", { country: "CZ", ignoreAllOkresy: true })).toEqual([]);
-    expect(await ids(admin, "storm", "Brno-město", { country: "CZ", ignoreAllOkresy: true })).toEqual(["all"]);
+    expect(await ids(admin, "storm", "Praha", { country: "CZ", ignoreAllOkresy: true })).toEqual(
+      [],
+    );
+    expect(
+      await ids(admin, "storm", "Brno-město", { country: "CZ", ignoreAllOkresy: true }),
+    ).toEqual(["all"]);
   });
 
   it("zahraničné upozornenie nepríde bez miesta v danej krajine", async () => {
@@ -202,7 +252,10 @@ describe("cielenie upozornení", () => {
   });
 
   it("mráz a zrážky nechodia počas tichých hodín, ak nie sú závažné", async () => {
-    const admin = fakeAdmin([{ id: "q", home_okres: "Žilina", notif_frost: true, quiet_hours_enabled: true }], false);
+    const admin = fakeAdmin(
+      [{ id: "q", home_okres: "Žilina", notif_frost: true, quiet_hours_enabled: true }],
+      false,
+    );
     vi.useFakeTimers();
     vi.setSystemTime(new Date("2026-12-09T02:00:00Z"));
     expect(await ids(admin, "frost", "Žilina")).toEqual([]);

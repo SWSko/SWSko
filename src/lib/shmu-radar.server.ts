@@ -78,8 +78,10 @@ export async function listShmuFrames(limit = 8): Promise<ShmuFrameMeta[]> {
 }
 
 function attrs(node: unknown): Record<string, number | string> {
-  return ((node as { attrs?: Record<string, number | string> } | null)?.attrs ??
-    {}) as Record<string, number | string>;
+  return ((node as { attrs?: Record<string, number | string> } | null)?.attrs ?? {}) as Record<
+    string,
+    number | string
+  >;
 }
 
 function num(v: number | string | undefined, fallback: number): number {

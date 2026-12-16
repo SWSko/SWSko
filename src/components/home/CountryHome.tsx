@@ -84,7 +84,6 @@ function MapFallback() {
   );
 }
 
-
 function Tile({
   icon: Icon,
   color,
@@ -232,7 +231,10 @@ export default function CountryHome({ country }: { country: Country }) {
         {isLoading ? (
           <div className="grid grid-cols-2 gap-2 sm:grid-cols-3" aria-hidden>
             {Array.from({ length: 3 }).map((_, i) => (
-              <div key={i} className="h-[86px] animate-pulse rounded-xl border border-border bg-card/40" />
+              <div
+                key={i}
+                className="h-[86px] animate-pulse rounded-xl border border-border bg-card/40"
+              />
             ))}
           </div>
         ) : (
@@ -257,9 +259,7 @@ export default function CountryHome({ country }: { country: Country }) {
               icon={Wind}
               color="text-emerald-400"
               label={t("home.strongestGust")}
-              value={
-                windiest?.gust != null ? `${Math.round(windiest.gust * 3.6)} km/h` : "—"
-              }
+              value={windiest?.gust != null ? `${Math.round(windiest.gust * 3.6)} km/h` : "—"}
               place={windiest?.name}
               time={windiest ? hhmm(windiest.obsTime) : null}
             />
@@ -272,7 +272,10 @@ export default function CountryHome({ country }: { country: Country }) {
           <h2 className="text-sm font-semibold uppercase tracking-wider text-muted-foreground">
             {t("home.currentReports")}
           </h2>
-          <Link to={conf.reportsPath} className="text-xs font-semibold text-primary hover:underline">
+          <Link
+            to={conf.reportsPath}
+            className="text-xs font-semibold text-primary hover:underline"
+          >
             {t("home.allReports")}
           </Link>
         </div>

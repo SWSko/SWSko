@@ -68,7 +68,12 @@ function strongestGusts(rows: MinuteRow[], cutoff: number): GustReading[] {
     if (!Number.isFinite(at) || at < cutoff) continue;
     const prev = best.get(r.ind_kli);
     if (!prev || prev.gust < r.vie_max_rych) {
-      best.set(r.ind_kli, { at, iso: new Date(at).toISOString(), gust: r.vie_max_rych, dir: rowDir(r) });
+      best.set(r.ind_kli, {
+        at,
+        iso: new Date(at).toISOString(),
+        gust: r.vie_max_rych,
+        dir: rowDir(r),
+      });
     }
   }
 

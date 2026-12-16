@@ -14,7 +14,11 @@ const RAW: Record<string, Q[]> = {
     },
     {
       q: "Prečo oblak nespadne na zem?",
-      options: ["Lebo je prilepený k oblohe", "Lebo kvapôčky sú také ľahké, že ich vzduch udrží", "Lebo ho drží vietor za šnúrku"],
+      options: [
+        "Lebo je prilepený k oblohe",
+        "Lebo kvapôčky sú také ľahké, že ich vzduch udrží",
+        "Lebo ho drží vietor za šnúrku",
+      ],
       correct: 1,
       why: "Kvapôčky sú maličké a ľahučké, stúpajúci vzduch ich udrží vo výške.",
       tone: "info",
@@ -35,7 +39,11 @@ const RAW: Record<string, Q[]> = {
     },
     {
       q: "Čo urobíš, keď sa obloha zatiahne tmavými oblakmi a ideš von?",
-      options: ["Vezmem si bundu alebo dáždnik", "Obujem si sandále", "Nič, oblaky nič neznamenajú"],
+      options: [
+        "Vezmem si bundu alebo dáždnik",
+        "Obujem si sandále",
+        "Nič, oblaky nič neznamenajú",
+      ],
       correct: 0,
       why: "Tmavé oblaky často prinášajú dážď, je dobré byť pripravený.",
       tone: "safe",
@@ -72,7 +80,11 @@ const RAW: Record<string, Q[]> = {
     },
     {
       q: "Čo je hrom?",
-      options: ["Zvuk rozpáleného vzduchu, ktorý sa prudko roztiahne", "Mraky do seba narazia", "Hlas obra"],
+      options: [
+        "Zvuk rozpáleného vzduchu, ktorý sa prudko roztiahne",
+        "Mraky do seba narazia",
+        "Hlas obra",
+      ],
       correct: 0,
       why: "Blesk vzduch prudko rozpáli, ten sa roztiahne a buchne – to je hrom.",
       tone: "info",
@@ -181,21 +193,33 @@ const RAW: Record<string, Q[]> = {
   povodne: [
     {
       q: "Čo je povodeň?",
-      options: ["Keď sa rieka vyleje z koryta", "Keď v rieke nie je voda", "Veľká mláka na ihrisku"],
+      options: [
+        "Keď sa rieka vyleje z koryta",
+        "Keď v rieke nie je voda",
+        "Veľká mláka na ihrisku",
+      ],
       correct: 0,
       why: "Pri povodni je v rieke toľko vody, že sa rozleje do okolia.",
       tone: "info",
     },
     {
       q: "Kedy povodeň vzniká najčastejšie?",
-      options: ["Po veľmi silnom alebo dlhom daždi", "Keď je jasno a sucho", "Keď fúka slabý vetrík"],
+      options: [
+        "Po veľmi silnom alebo dlhom daždi",
+        "Keď je jasno a sucho",
+        "Keď fúka slabý vetrík",
+      ],
       correct: 0,
       why: "Veľa dažďa alebo rýchle topenie snehu naplní potoky a rieky.",
       tone: "info",
     },
     {
       q: "Prečo pri dlhom daždi voda steká po zemi?",
-      options: ["Pôda je plná vody ako nasiaknutá špongia", "Zem je hladká ako sklo", "Voda nemá rada zem"],
+      options: [
+        "Pôda je plná vody ako nasiaknutá špongia",
+        "Zem je hladká ako sklo",
+        "Voda nemá rada zem",
+      ],
       correct: 0,
       why: "Keď je pôda nasiaknutá, ďalšiu vodu už neprijme a tá steká do potokov.",
       tone: "info",

@@ -4,7 +4,8 @@ import type { Database } from "@/integrations/supabase/types";
 import type { PushRow } from "@/lib/notifications.server";
 import { okresWithNeighbors, normalizeOkres } from "@/lib/okres-neighbors";
 
-export type PushKind = "flash" | "forecast" | "article" | "storm" | "report" | "wind" | "nowcast" | "frost" | "quake";
+export type PushKind =
+  "flash" | "forecast" | "article" | "storm" | "report" | "wind" | "nowcast" | "frost" | "quake";
 
 type Admin = SupabaseClient<Database>;
 
@@ -49,7 +50,13 @@ function inQuietWindow(hour: number, from: number, to: number): boolean {
   return from < to ? hour >= from && hour < to : hour >= from || hour < to;
 }
 
-type SubRow = { id: string; endpoint: string; p256dh: string; auth: string; user_id: string | null };
+type SubRow = {
+  id: string;
+  endpoint: string;
+  p256dh: string;
+  auth: string;
+  user_id: string | null;
+};
 type TargetingData = {
   subs: SubRow[];
   profiles: Array<Record<string, unknown> & { id: string }>;
@@ -99,7 +106,10 @@ async function fetchTargetingData(supabaseAdmin: Admin): Promise<TargetingData> 
   const quakeOptIn = new Set<string>();
   const profiles: TargetingData["profiles"] = [];
   for (const ids of chunks) {
-    const { data: roles } = await supabaseAdmin.from("user_roles").select("user_id, role").in("user_id", ids);
+    const { data: roles } = await supabaseAdmin
+      .from("user_roles")
+      .select("user_id, role")
+      .in("user_id", ids);
     for (const r of roles ?? []) {
       if (r.role === "admin" || r.role === "moderator") staffIds.add(r.user_id);
     }
@@ -139,12 +149,17 @@ async function fetchTargetingData(supabaseAdmin: Admin): Promise<TargetingData> 
   const { resolvePlaces, resolvePlaceOkres } = await import("./place-okres.server");
   for (const row of profiles) {
     if (Array.isArray(row["favorite_places"])) {
-      row["favorite_places"] = await resolvePlaces(row["favorite_places"] as { okres?: string; country?: string; name?: string }[]);
+      row["favorite_places"] = await resolvePlaces(
+        row["favorite_places"] as { okres?: string; country?: string; name?: string }[],
+      );
     }
     if (typeof row["home_okres"] === "string" && row["home_okres"]) {
       row["home_okres"] =
-        (await resolvePlaceOkres(row["home_country"] as string | null, null, row["home_okres"] as string)) ??
-        row["home_okres"];
+        (await resolvePlaceOkres(
+          row["home_country"] as string | null,
+          null,
+          row["home_okres"] as string,
+        )) ?? row["home_okres"];
     }
   }
   return { subs, profiles, staffIds, frostOptIn, quakeOptIn };
@@ -161,13 +176,19 @@ export async function watchedNowcastOkresy(
   const { profiles } = await loadTargetingData(supabaseAdmin);
   const out = new Map<string, { okres: string; country: CountryCode }>();
   const add = (okres: unknown, country: unknown) => {
-    const c = (typeof country === "string" && ["SK", "CZ", "AT", "PL", "HU"].includes(country) ? country : "SK") as CountryCode;
+    const c = (
+      typeof country === "string" && ["SK", "CZ", "AT", "PL", "HU"].includes(country)
+        ? country
+        : "SK"
+    ) as CountryCode;
     if (typeof okres === "string" && okres) out.set(`${c}:${okres}`, { okres, country: c });
   };
   for (const row of profiles) {
     if (row["notif_rain_nowcast"] === false) continue;
     add(row["home_okres"], row["home_country"]);
-    for (const pl of Array.isArray(row["favorite_places"]) ? (row["favorite_places"] as { okres?: string; country?: string }[]) : [])
+    for (const pl of Array.isArray(row["favorite_places"])
+      ? (row["favorite_places"] as { okres?: string; country?: string }[])
+      : [])
       add(pl?.okres, pl?.country);
   }
   return [...out.values()];
@@ -201,7 +222,8 @@ export async function selectSubscribers(
     anyCountry?: boolean;
   },
 ): Promise<PushRow[]> {
-  const { subs, profiles, staffIds, frostOptIn, quakeOptIn } = await loadTargetingData(supabaseAdmin);
+  const { subs, profiles, staffIds, frostOptIn, quakeOptIn } =
+    await loadTargetingData(supabaseAdmin);
   if (!subs.length) return [];
 
   const prefs = new Map<
@@ -303,7 +325,10 @@ export async function selectSubscribers(
       if (kind === "quake") {
         const pref = s.user_id ? prefs.get(s.user_id) : undefined;
         return (
-          !!pref && pref.enabled && (options?.anyCountry === true || pref.countryAllowed) && !pref.quiet
+          !!pref &&
+          pref.enabled &&
+          (options?.anyCountry === true || pref.countryAllowed) &&
+          !pref.quiet
         );
       }
       // Upozornenia dostávajú len registrovaní (prihlásení) používatelia.
@@ -315,7 +340,10 @@ export async function selectSubscribers(
       // Krajina sa uplatňuje len pri javoch viazaných na miesto; redakčný obsah
       // (flash, predpoveď, aktualita) chodí všetkým, ktorí ho majú zapnutý.
       const locationBound =
-        kind === "storm" || kind === "report" || kind === "wind" || (kind === "nowcast" && options?.areaWarning === true);
+        kind === "storm" ||
+        kind === "report" ||
+        kind === "wind" ||
+        (kind === "nowcast" && options?.areaWarning === true);
       if ((locationBound || options?.countryOnly === true) && !pref.countryAllowed) return false;
       // tiché hodiny: v nastavenom okne push nechodí (okrem najzávažnejších, ak je to povolené)
       if (pref.quiet) return false;

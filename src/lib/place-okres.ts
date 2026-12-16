@@ -8,10 +8,16 @@ import { normalizeOkres } from "@/lib/okres-neighbors";
  * „Město Brno“, „Politischer Bezirk Mödling“, „Powiat tatrzański“ – ktoré sa
  * s našimi okresmi nezhodujú; preto okres určujeme podľa súradníc.
  */
-export type DistrictShape = { properties?: { name?: string }; geometry?: { type: string; coordinates: unknown } | null };
+export type DistrictShape = {
+  properties?: { name?: string };
+  geometry?: { type: string; coordinates: unknown } | null;
+};
 
 /** Kanonický názov okresu krajiny, ak `okres` zodpovedá niektorému z nich (bez ohľadu na diakritiku a medzery pri pomlčke). */
-export function canonicalOkres(country: CountryCode, okres: string | null | undefined): string | null {
+export function canonicalOkres(
+  country: CountryCode,
+  okres: string | null | undefined,
+): string | null {
   if (!okres) return null;
   const key = normalizeOkres(okres);
   return districtList(country).find((d) => normalizeOkres(d.name) === key)?.name ?? null;
@@ -22,16 +28,22 @@ function ringContains(ring: number[][], lon: number, lat: number): boolean {
   for (let i = 0, j = ring.length - 1; i < ring.length; j = i++) {
     const [xi, yi] = ring[i]!;
     const [xj, yj] = ring[j]!;
-    if (yi! > lat !== yj! > lat && lon < ((xj! - xi!) * (lat - yi!)) / (yj! - yi!) + xi!) inside = !inside;
+    if (yi! > lat !== yj! > lat && lon < ((xj! - xi!) * (lat - yi!)) / (yj! - yi!) + xi!)
+      inside = !inside;
   }
   return inside;
 }
 
 function shapeContains(geometry: DistrictShape["geometry"], lon: number, lat: number): boolean {
   if (!geometry) return false;
-  const polys = (geometry.type === "Polygon" ? [geometry.coordinates] : geometry.coordinates) as number[][][][];
+  const polys = (
+    geometry.type === "Polygon" ? [geometry.coordinates] : geometry.coordinates
+  ) as number[][][][];
   return polys.some(
-    (poly) => !!poly[0] && ringContains(poly[0], lon, lat) && !poly.slice(1).some((hole) => ringContains(hole, lon, lat)),
+    (poly) =>
+      !!poly[0] &&
+      ringContains(poly[0], lon, lat) &&
+      !poly.slice(1).some((hole) => ringContains(hole, lon, lat)),
   );
 }
 

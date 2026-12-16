@@ -40,9 +40,13 @@ const dayLabel = (iso: string) =>
     timeZone: "UTC",
   });
 const dec = (v: number | null, unit: string) =>
-  v == null ? "–" : `${v.toLocaleString("sk-SK", { minimumFractionDigits: unit === "km/h" || unit === "%" ? 0 : 1 })} ${unit}`;
+  v == null
+    ? "–"
+    : `${v.toLocaleString("sk-SK", { minimumFractionDigits: unit === "km/h" || unit === "%" ? 0 : 1 })} ${unit}`;
 const bias = (v: number | null) =>
-  v == null ? "" : `${v > 0 ? "+" : v < 0 ? "−" : ""}${Math.abs(v).toLocaleString("sk-SK", { minimumFractionDigits: 1 })}`;
+  v == null
+    ? ""
+    : `${v > 0 ? "+" : v < 0 ? "−" : ""}${Math.abs(v).toLocaleString("sk-SK", { minimumFractionDigits: 1 })}`;
 
 function scoreColor(score: number | null): string {
   if (score == null) return "var(--muted-foreground)";
@@ -55,37 +59,64 @@ function ModelTable({ models }: { models: ModelSummary[] }) {
       <table className="w-full min-w-[640px] text-sm">
         <thead>
           <tr className="border-b border-border/60 text-left text-xs uppercase tracking-wide text-muted-foreground">
-            <th scope="col" className="py-2 pr-3 font-medium">Model</th>
-            <th scope="col" className="px-2 py-2 text-right font-medium">Známka</th>
-            <th scope="col" className="px-2 py-2 text-right font-medium">Max. teplota</th>
-            <th scope="col" className="px-2 py-2 text-right font-medium">Min. teplota</th>
-            <th scope="col" className="px-2 py-2 text-right font-medium">Zrážky áno/nie</th>
-            <th scope="col" className="px-2 py-2 text-right font-medium">Heidke</th>
-            <th scope="col" className="px-2 py-2 text-right font-medium">Chyba úhrnu</th>
-            <th scope="col" className="py-2 pl-2 text-right font-medium">Porovnaní</th>
+            <th scope="col" className="py-2 pr-3 font-medium">
+              Model
+            </th>
+            <th scope="col" className="px-2 py-2 text-right font-medium">
+              Známka
+            </th>
+            <th scope="col" className="px-2 py-2 text-right font-medium">
+              Max. teplota
+            </th>
+            <th scope="col" className="px-2 py-2 text-right font-medium">
+              Min. teplota
+            </th>
+            <th scope="col" className="px-2 py-2 text-right font-medium">
+              Zrážky áno/nie
+            </th>
+            <th scope="col" className="px-2 py-2 text-right font-medium">
+              Heidke
+            </th>
+            <th scope="col" className="px-2 py-2 text-right font-medium">
+              Chyba úhrnu
+            </th>
+            <th scope="col" className="py-2 pl-2 text-right font-medium">
+              Porovnaní
+            </th>
           </tr>
         </thead>
         <tbody>
           {models.map((m, i) => (
             <tr key={m.model} className="border-b border-border/30 last:border-0">
               <th scope="row" className="py-2 pr-3 text-left font-medium">
-                <span className="mr-2 inline-block w-5 text-right tabular-nums text-muted-foreground">{i + 1}.</span>
+                <span className="mr-2 inline-block w-5 text-right tabular-nums text-muted-foreground">
+                  {i + 1}.
+                </span>
                 {modelLabel(m.model)}
               </th>
-              <td className="px-2 py-2 text-right font-bold tabular-nums" style={{ color: scoreColor(m.score) }}>
+              <td
+                className="px-2 py-2 text-right font-bold tabular-nums"
+                style={{ color: scoreColor(m.score) }}
+              >
                 {m.score ?? "–"}
               </td>
               <td className="px-2 py-2 text-right tabular-nums">
                 {dec(m.tmaxMae, "°C")}
-                {m.tmaxBias != null && <span className="ml-1 text-xs text-muted-foreground">({bias(m.tmaxBias)})</span>}
+                {m.tmaxBias != null && (
+                  <span className="ml-1 text-xs text-muted-foreground">({bias(m.tmaxBias)})</span>
+                )}
               </td>
               <td className="px-2 py-2 text-right tabular-nums">
                 {dec(m.tminMae, "°C")}
-                {m.tminBias != null && <span className="ml-1 text-xs text-muted-foreground">({bias(m.tminBias)})</span>}
+                {m.tminBias != null && (
+                  <span className="ml-1 text-xs text-muted-foreground">({bias(m.tminBias)})</span>
+                )}
               </td>
               <td className="px-2 py-2 text-right tabular-nums">{dec(m.precipHit, "%")}</td>
               <td className="px-2 py-2 text-right tabular-nums">
-                {m.precipHss == null ? "–" : m.precipHss.toLocaleString("sk-SK", { minimumFractionDigits: 2 })}
+                {m.precipHss == null
+                  ? "–"
+                  : m.precipHss.toLocaleString("sk-SK", { minimumFractionDigits: 2 })}
               </td>
               <td className="px-2 py-2 text-right tabular-nums">{dec(m.precipWetMae, "mm")}</td>
               <td className="py-2 pl-2 text-right tabular-nums text-muted-foreground">{m.cases}</td>
@@ -108,12 +139,17 @@ function diffText(key: DetailKey, forecast: number | null, observed: number | nu
   if (forecast == null || observed == null) return "";
   const d = forecast - observed;
   const digits = key === "gust" ? 0 : 1;
-  const abs = Math.abs(d).toLocaleString("sk-SK", { minimumFractionDigits: digits, maximumFractionDigits: digits });
+  const abs = Math.abs(d).toLocaleString("sk-SK", {
+    minimumFractionDigits: digits,
+    maximumFractionDigits: digits,
+  });
   return `${d > 0 ? "+" : d < 0 ? "−" : ""}${abs}`;
 }
 
 function observedLine(o: DayValues): string {
-  return DETAIL_KEYS.map((k) => `${DETAIL[k].label.toLowerCase()} ${dec(o[k], DETAIL[k].unit)}`).join(" · ");
+  return DETAIL_KEYS.map(
+    (k) => `${DETAIL[k].label.toLowerCase()} ${dec(o[k], DETAIL[k].unit)}`,
+  ).join(" · ");
 }
 
 function DayDetailCard({ detail }: { detail: DayDetail }) {
@@ -126,7 +162,8 @@ function DayDetailCard({ detail }: { detail: DayDetail }) {
     >
       {missing.length > 0 && (
         <p className="mb-3 text-sm text-muted-foreground">
-          Za tento deň zatiaľ chýba meranie: {missing.map((k) => DETAIL[k].label.toLowerCase()).join(", ")}.
+          Za tento deň zatiaľ chýba meranie:{" "}
+          {missing.map((k) => DETAIL[k].label.toLowerCase()).join(", ")}.
         </p>
       )}
       <div className="grid grid-cols-2 gap-3 sm:grid-cols-4">
@@ -150,9 +187,9 @@ function DayDetailCard({ detail }: { detail: DayDetail }) {
           return m
             ? [
                 <li key={k}>
-                  <span className="font-medium text-foreground">{DETAIL[k].label}:</span> {modelLabel(m.model)},{" "}
-                  {m.name} – predpoveď {dec(m.forecast, DETAIL[k].unit)}, namerané {dec(m.observed, DETAIL[k].unit)} (
-                  {diffText(k, m.forecast, m.observed)})
+                  <span className="font-medium text-foreground">{DETAIL[k].label}:</span>{" "}
+                  {modelLabel(m.model)}, {m.name} – predpoveď {dec(m.forecast, DETAIL[k].unit)},
+                  namerané {dec(m.observed, DETAIL[k].unit)} ({diffText(k, m.forecast, m.observed)})
                 </li>,
               ]
             : [];
@@ -169,28 +206,38 @@ function DayDetailCard({ detail }: { detail: DayDetail }) {
             <details>
               <summary className="cursor-pointer list-none text-sm">
                 <span className="block font-medium">{s.name}</span>
-                <span className="block text-xs text-muted-foreground">Namerané: {observedLine(s.observed)}</span>
+                <span className="block text-xs text-muted-foreground">
+                  Namerané: {observedLine(s.observed)}
+                </span>
               </summary>
               <div className="relative mt-2 overflow-x-auto">
                 <table className="w-full min-w-[520px] text-sm">
                   <thead>
                     <tr className="border-b border-border/60 text-left text-xs uppercase tracking-wide text-muted-foreground">
-                      <th scope="col" className="py-2 pr-3 font-medium">Model</th>
+                      <th scope="col" className="py-2 pr-3 font-medium">
+                        Model
+                      </th>
                       {DETAIL_KEYS.map((k) => (
-                        <th key={k} scope="col" className="px-2 py-2 text-right font-medium">{DETAIL[k].label}</th>
+                        <th key={k} scope="col" className="px-2 py-2 text-right font-medium">
+                          {DETAIL[k].label}
+                        </th>
                       ))}
                     </tr>
                   </thead>
                   <tbody>
                     {s.models.map((m) => (
                       <tr key={m.model} className="border-b border-border/30 last:border-0">
-                        <th scope="row" className="py-2 pr-3 text-left font-medium">{modelLabel(m.model)}</th>
+                        <th scope="row" className="py-2 pr-3 text-left font-medium">
+                          {modelLabel(m.model)}
+                        </th>
                         {DETAIL_KEYS.map((k) => {
                           const d = diffText(k, m.forecast[k], s.observed[k]);
                           return (
                             <td key={k} className="px-2 py-2 text-right tabular-nums">
                               {dec(m.forecast[k], DETAIL[k].unit)}
-                              {d && <span className="ml-1 text-xs text-muted-foreground">({d})</span>}
+                              {d && (
+                                <span className="ml-1 text-xs text-muted-foreground">({d})</span>
+                              )}
                             </td>
                           );
                         })}
@@ -256,16 +303,25 @@ function ForecastEvalPage() {
       {data && data.evaluatedDays > 0 && (
         <>
           <div className="mt-6 grid grid-cols-2 gap-3 sm:grid-cols-4">
-            <Kpi label="Najpresnejší model" value={best ? modelLabel(best.model) : "–"} hint={best?.score != null ? `známka ${best.score} zo 100` : undefined} />
+            <Kpi
+              label="Najpresnejší model"
+              value={best ? modelLabel(best.model) : "–"}
+              hint={best?.score != null ? `známka ${best.score} zo 100` : undefined}
+            />
             <Kpi label="Vyhodnotené dni" value={data.evaluatedDays} />
-            <Kpi label="Stanice" value={data.byStation.length} hint={`z ${EVAL_STATIONS.length} vybraných`} />
+            <Kpi
+              label="Stanice"
+              value={data.byStation.length}
+              hint={`z ${EVAL_STATIONS.length} vybraných`}
+            />
             <Kpi label="Modely" value={data.overall.length} />
           </div>
 
           {data.since && (
             <p className="mt-4 text-sm text-muted-foreground">
-              Porovnáva sa od {Number(data.since.slice(8, 10))}. {Number(data.since.slice(5, 7))}. – odvtedy majú uloženú predpoveď všetky modely. Staršie dni sa
-              nepočítajú žiadnemu modelu.
+              Porovnáva sa od {Number(data.since.slice(8, 10))}. {Number(data.since.slice(5, 7))}. –
+              odvtedy majú uloženú predpoveď všetky modely. Staršie dni sa nepočítajú žiadnemu
+              modelu.
             </p>
           )}
 
@@ -292,7 +348,10 @@ function ForecastEvalPage() {
                             </span>
                           )}
                         </span>
-                        <span className="shrink-0 font-bold tabular-nums" style={{ color: scoreColor(top?.score ?? null) }}>
+                        <span
+                          className="shrink-0 font-bold tabular-nums"
+                          style={{ color: scoreColor(top?.score ?? null) }}
+                        >
                           {top?.score ?? "–"}
                         </span>
                       </summary>
@@ -320,7 +379,10 @@ function ForecastEvalPage() {
                             {top ? modelLabel(top.model) : "–"}
                           </span>
                         </span>
-                        <span className="shrink-0 font-bold tabular-nums" style={{ color: scoreColor(top?.score ?? null) }}>
+                        <span
+                          className="shrink-0 font-bold tabular-nums"
+                          style={{ color: scoreColor(top?.score ?? null) }}
+                        >
                           {top?.score ?? "–"}
                         </span>
                       </summary>
@@ -328,7 +390,8 @@ function ForecastEvalPage() {
                         {s.models.map((m, i) => (
                           <li key={m.model} className="grid grid-cols-[minmax(0,1fr)_auto] gap-2">
                             <span className="truncate">
-                              {i + 1}. {modelLabel(m.model)} · tepl. {dec(m.tmaxMae, "°C")} / {dec(m.tminMae, "°C")}
+                              {i + 1}. {modelLabel(m.model)} · tepl. {dec(m.tmaxMae, "°C")} /{" "}
+                              {dec(m.tminMae, "°C")}
                             </span>
                             <span className="tabular-nums">{m.score ?? "–"}</span>
                           </li>
@@ -351,16 +414,44 @@ function ForecastEvalPage() {
 
       <Card title="Ako sa to počíta" className="mt-6">
         <ul className="list-disc space-y-1.5 pl-5 text-sm text-muted-foreground">
-          <li>Každý večer o 23:00 sa pre {EVAL_STATIONS.length} staníc SHMÚ uloží, čo jednotlivé modely predpovedajú na zajtrajšok.</li>
-          <li>Po skončení dňa sa doplní namerané maximum a minimum teploty, a úhrn zrážok za celý deň.</li>
-          <li>Pri teplote je uvedená priemerná chyba; číslo v zátvorke hovorí, či model predpovedá teplejšie (+) alebo chladnejšie (−).</li>
+          <li>
+            Každý večer o 23:00 sa pre {EVAL_STATIONS.length} staníc SHMÚ uloží, čo jednotlivé
+            modely predpovedajú na zajtrajšok.
+          </li>
+          <li>
+            Po skončení dňa sa doplní namerané maximum a minimum teploty, a úhrn zrážok za celý deň.
+          </li>
+          <li>
+            Pri teplote je uvedená priemerná chyba; číslo v zátvorke hovorí, či model predpovedá
+            teplejšie (+) alebo chladnejšie (−).
+          </li>
           <li>„Zrážky áno/nie“ je podiel dní, keď model správne určil, či spadne aspoň 0,5 mm.</li>
-          <li>„Heidke“ hodnotí to isté, ale odpočíta náhodné trafenie: 1 = bezchybne, 0 = nie lepšie ako náhoda. Model, ktorý stále hlási sucho, tak nezíska vysoké skóre len preto, že väčšinou neprší.</li>
-          <li>„Chyba úhrnu“ je priemerná chyba v mm len v dňoch, keď pršalo alebo model dážď predpovedal.</li>
-          <li>Známka 0–100 sa skladá z teploty (60 %) a zrážok (40 %). Chyba teploty 4 °C znamená nula bodov. Vietor sa nehodnotí, lebo náraz meria len málo staníc. Zrážky sú z polovice Heidke a z polovice chyba úhrnu (10 mm = nula bodov).</li>
-          <li>Známka sa počíta len zo zložiek, ktoré majú všetky modely v danom rebríčku, aby model bez údajov o zrážkach nebol zvýhodnený.</li>
-          <li>Rebríčky sa počítajú až odo dňa, keď mali predpoveď všetky modely, aby žiadny nemal viac ani menej dní než ostatné.</li>
-          <li>Víťazom dňa v jednej veličine môže byť len model, ktorý ju predpovedal pre najviac staníc.</li>
+          <li>
+            „Heidke“ hodnotí to isté, ale odpočíta náhodné trafenie: 1 = bezchybne, 0 = nie lepšie
+            ako náhoda. Model, ktorý stále hlási sucho, tak nezíska vysoké skóre len preto, že
+            väčšinou neprší.
+          </li>
+          <li>
+            „Chyba úhrnu“ je priemerná chyba v mm len v dňoch, keď pršalo alebo model dážď
+            predpovedal.
+          </li>
+          <li>
+            Známka 0–100 sa skladá z teploty (60 %) a zrážok (40 %). Chyba teploty 4 °C znamená nula
+            bodov. Vietor sa nehodnotí, lebo náraz meria len málo staníc. Zrážky sú z polovice
+            Heidke a z polovice chyba úhrnu (10 mm = nula bodov).
+          </li>
+          <li>
+            Známka sa počíta len zo zložiek, ktoré majú všetky modely v danom rebríčku, aby model
+            bez údajov o zrážkach nebol zvýhodnený.
+          </li>
+          <li>
+            Rebríčky sa počítajú až odo dňa, keď mali predpoveď všetky modely, aby žiadny nemal viac
+            ani menej dní než ostatné.
+          </li>
+          <li>
+            Víťazom dňa v jednej veličine môže byť len model, ktorý ju predpovedal pre najviac
+            staníc.
+          </li>
         </ul>
       </Card>
     </StatsPage>

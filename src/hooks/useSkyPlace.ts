@@ -67,8 +67,7 @@ export function useSkyPlace() {
   }, []);
 
   // okres z profilu, kým si používateľ nič nevybral
-  const homeOkres =
-    profile && (profile.home_country ?? "SK") === "SK" ? profile.home_okres : null;
+  const homeOkres = profile && (profile.home_country ?? "SK") === "SK" ? profile.home_okres : null;
   useEffect(() => {
     if (!homeOkres || source !== "default") return;
     const p = findPlaceByOkres(homeOkres);

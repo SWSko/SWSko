@@ -24,9 +24,6 @@ export type RenderTempWindowInput = WindowExtremes & {
   warmestLabel?: string;
 };
 
-
-
-
 const W = 1200;
 
 const FONT = "system-ui, -apple-system, Segoe UI, sans-serif";
@@ -48,12 +45,7 @@ function fmtDate(iso: string): string {
 }
 
 /** Malý štítok s teplotou pri stanici. */
-function drawSmallLabel(
-  ctx: CanvasRenderingContext2D,
-  px: number,
-  py: number,
-  temp: number,
-) {
+function drawSmallLabel(ctx: CanvasRenderingContext2D, px: number, py: number, temp: number) {
   const color = tempColor(temp);
   const label = `${temp.toFixed(1)}°`;
   ctx.font = `800 16px ${FONT}`;
@@ -107,7 +99,9 @@ function drawHeroCard(
 }
 
 /** PNG grafika s nočnými minimami alebo dennými maximami. */
-export async function renderTempWindowImage(data: RenderTempWindowInput): Promise<ReportImageResult> {
+export async function renderTempWindowImage(
+  data: RenderTempWindowInput,
+): Promise<ReportImageResult> {
   const { canvas, ctx } = createCanvas();
   await drawAtmosphericBackground(ctx);
 
@@ -117,7 +111,11 @@ export async function renderTempWindowImage(data: RenderTempWindowInput): Promis
   ]);
 
   const night = data.mode === "night";
-  drawHeader(ctx, logo, data.header ?? (night ? "Teplota vzduchu v noci" : "Teplota vzduchu cez deň"));
+  drawHeader(
+    ctx,
+    logo,
+    data.header ?? (night ? "Teplota vzduchu v noci" : "Teplota vzduchu cez deň"),
+  );
 
   const sorted = [...data.stations].sort((a, b) => b.temp - a.temp);
   const warmest = sorted[0];
@@ -131,16 +129,9 @@ export async function renderTempWindowImage(data: RenderTempWindowInput): Promis
     accent,
   );
 
-
   const mapBox = { x: 48, y: 200, w: W - 96, h: 620 };
 
-  const project = await drawBaseMap(
-    ctx,
-    geo,
-    mapBox,
-    () => PALETTE.land,
-    { glow: () => null },
-  );
+  const project = await drawBaseMap(ctx, geo, mapBox, () => PALETTE.land, { glow: () => null });
 
   const withCoords = data.stations.filter((s) => s.lat != null && s.lon != null);
   const placed: Array<{ x: number; y: number }> = [];
@@ -151,7 +142,6 @@ export async function renderTempWindowImage(data: RenderTempWindowInput): Promis
     placed.push({ x: px, y: py });
     drawSmallLabel(ctx, px, py, s.temp);
   }
-
 
   finishMap(ctx);
   const cardY = mapBox.y + mapBox.h + 32;
@@ -187,7 +177,6 @@ export async function renderTempWindowImage(data: RenderTempWindowInput): Promis
   });
   return { dataUrl: canvas.toDataURL("image/png"), blob };
 }
-
 
 export function tempWindowFilename(mode: "night" | "day"): string {
   const d = new Date();

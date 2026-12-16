@@ -85,5 +85,12 @@ export default function SkewTHodograph({
     }
   }, [levels, size]);
 
-  return <canvas ref={ref} data-sounding-hodograph style={{ width: size, height: size }} className="max-w-full rounded-lg" />;
+  return (
+    <canvas
+      ref={ref}
+      data-sounding-hodograph
+      style={{ width: size, height: size }}
+      className="max-w-full rounded-lg"
+    />
+  );
 }

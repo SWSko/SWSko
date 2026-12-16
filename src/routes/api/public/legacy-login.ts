@@ -16,7 +16,9 @@ type AttemptsTable = {
       eq: (
         col: string,
         value: string,
-      ) => { gte: (col: string, value: string) => PromiseLike<{ count: number | null; error: unknown }> };
+      ) => {
+        gte: (col: string, value: string) => PromiseLike<{ count: number | null; error: unknown }>;
+      };
     };
     insert: (rows: Array<{ key: string }>) => PromiseLike<{ error: unknown }>;
     delete: () => { lt: (col: string, value: string) => PromiseLike<{ error: unknown }> };
@@ -48,13 +50,22 @@ export const Route = createFileRoute("/api/public/legacy-login")({
 
         // tabuľka nie je v generovaných typoch (migrácia 0018)
         const attempts = (supabaseAdmin as unknown as AttemptsTable).from("legacy_login_attempts");
-        const ip = (request.headers.get("cf-connecting-ip") ?? request.headers.get("x-forwarded-for") ?? "")
+        const ip = (
+          request.headers.get("cf-connecting-ip") ??
+          request.headers.get("x-forwarded-for") ??
+          ""
+        )
           .split(",")[0]!
           .trim();
         const keys = [`email:${email}`, ...(ip ? [`ip:${ip}`] : [])];
         const since = new Date(Date.now() - WINDOW_MS).toISOString();
         const counts = await Promise.all(
-          keys.map((k) => attempts.select("id", { count: "exact", head: true }).eq("key", k).gte("created_at", since)),
+          keys.map((k) =>
+            attempts
+              .select("id", { count: "exact", head: true })
+              .eq("key", k)
+              .gte("created_at", since),
+          ),
         );
         if (counts.some((c) => c.error)) {
           // bez tabuľky (migrácia ešte nebola spustená) prihlasovanie neblokujeme
@@ -117,11 +128,7 @@ export const Route = createFileRoute("/api/public/legacy-login")({
           return Response.json({ upgraded: false, error: updErr.message }, { status: 500 });
         }
 
-        await supabaseAdmin
-          .from("legacy_credentials")
-          .delete()
-          .eq("user_id", legacy.user_id);
-
+        await supabaseAdmin.from("legacy_credentials").delete().eq("user_id", legacy.user_id);
 
         return Response.json({ upgraded: true });
       },

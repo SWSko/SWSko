@@ -18,10 +18,14 @@ export const Route = createFileRoute("/api/public/radar/shmu/frames")({
               if (await store.isStored(key)) return;
               const { cachedBinary } = await import("@/lib/binary-cache.server");
               const { fetchShmuGrid, renderShmuPng } = await import("@/lib/shmu-radar.server");
-              const { value } = await cachedBinary(`radar-png:${last.file}`, 60 * 60 * 1000, async () => {
-                const grid = await fetchShmuGrid(last.file);
-                return { value: renderShmuPng(grid, 2), meta: {} };
-              });
+              const { value } = await cachedBinary(
+                `radar-png:${last.file}`,
+                60 * 60 * 1000,
+                async () => {
+                  const grid = await fetchShmuGrid(last.file);
+                  return { value: renderShmuPng(grid, 2), meta: {} };
+                },
+              );
               await store.storeRadarPng(key, value);
             })().catch(() => {});
           }

@@ -44,7 +44,9 @@ function CountryCard({ c }: { c: CountryHealth }) {
     <Card>
       <div className="grid grid-cols-[minmax(0,1fr)_auto] items-center gap-3">
         <div className="min-w-0">
-          <h2 className="truncate text-base font-semibold">{COUNTRY_LABEL[c.country] ?? c.country}</h2>
+          <h2 className="truncate text-base font-semibold">
+            {COUNTRY_LABEL[c.country] ?? c.country}
+          </h2>
           <p className="text-xs text-muted-foreground">
             {c.newest
               ? `Najnovšie meranie ${new Date(c.newest).toLocaleString("sk-SK", { day: "numeric", month: "numeric", hour: "2-digit", minute: "2-digit" })}`
@@ -68,7 +70,9 @@ function CountryCard({ c }: { c: CountryHealth }) {
           ] as const
         ).map(([key, label, n]) => (
           <div key={key} className="rounded-lg border border-border/60 bg-card/50 p-2">
-            <div className="text-xl font-bold tabular-nums" style={{ color: DOT[key] }}>{n}</div>
+            <div className="text-xl font-bold tabular-nums" style={{ color: DOT[key] }}>
+              {n}
+            </div>
             <div className="text-xs text-muted-foreground">{label}</div>
           </div>
         ))}
@@ -78,13 +82,19 @@ function CountryCard({ c }: { c: CountryHealth }) {
       </p>
 
       {c.problems.length > 0 && (
-        <details className="group mt-3 border-t border-border/50 pt-3" open={c.problems.length <= 12}>
+        <details
+          className="group mt-3 border-t border-border/50 pt-3"
+          open={c.problems.length <= 12}
+        >
           <summary className="cursor-pointer list-none text-sm font-semibold">
             Stanice bez čerstvých údajov ({c.problems.length})
           </summary>
           <ul className="mt-2 grid gap-x-6 gap-y-1 text-sm sm:grid-cols-2">
             {c.problems.slice(0, 60).map((s) => (
-              <li key={s.id} className="grid grid-cols-[auto_minmax(0,1fr)_auto] items-center gap-2">
+              <li
+                key={s.id}
+                className="grid grid-cols-[auto_minmax(0,1fr)_auto] items-center gap-2"
+              >
                 <span className="h-2 w-2 rounded-full" style={{ background: DOT[s.status] }} />
                 <span className="truncate">{s.name}</span>
                 <span className="text-xs tabular-nums text-muted-foreground">{age(s.ageMin)}</span>
@@ -92,7 +102,9 @@ function CountryCard({ c }: { c: CountryHealth }) {
             ))}
           </ul>
           {c.problems.length > 60 && (
-            <p className="mt-2 text-xs text-muted-foreground">…a ďalších {c.problems.length - 60}.</p>
+            <p className="mt-2 text-xs text-muted-foreground">
+              …a ďalších {c.problems.length - 60}.
+            </p>
           )}
         </details>
       )}
@@ -150,9 +162,9 @@ function StationHealthPage() {
             ))}
           </div>
           <p className="mt-4 text-xs text-muted-foreground">
-            Vychádza z meraní uložených za posledných 48 hodín. Úplnosť porovnáva počet meraní za 24 hodín s bežným
-            počtom pre danú krajinu. Stanica, ktorá mlčí dlhšie ako 48 hodín, zo zoznamu vypadne – na Slovensku ju
-            vtedy nájdeš medzi mlčiacimi.
+            Vychádza z meraní uložených za posledných 48 hodín. Úplnosť porovnáva počet meraní za 24
+            hodín s bežným počtom pre danú krajinu. Stanica, ktorá mlčí dlhšie ako 48 hodín, zo
+            zoznamu vypadne – na Slovensku ju vtedy nájdeš medzi mlčiacimi.
           </p>
         </>
       )}

@@ -11,9 +11,17 @@ export const Route = createFileRoute("/vyskove-mapy")({
   head: () => ({
     meta: [
       { title: "Výškové mapy — teplota 850, 700 a 500 hPa | Severe Weather Slovakia" },
-      { name: "description", content: "Predpoveď teploty a geopotenciálu v hladinách 850, 700 a 500 hPa a tlaku pri zemi nad Európou z modelov GFS, ECMWF a ICON." },
+      {
+        name: "description",
+        content:
+          "Predpoveď teploty a geopotenciálu v hladinách 850, 700 a 500 hPa a tlaku pri zemi nad Európou z modelov GFS, ECMWF a ICON.",
+      },
       { property: "og:title", content: "Výškové mapy Európy — SWS" },
-      { property: "og:description", content: "Teplota a geopotenciál v 850, 700 a 500 hPa nad Európou podľa modelov GFS, ECMWF a ICON." },
+      {
+        property: "og:description",
+        content:
+          "Teplota a geopotenciál v 850, 700 a 500 hPa nad Európou podľa modelov GFS, ECMWF a ICON.",
+      },
       { property: "og:type", content: "website" },
       { property: "og:url", content: "https://swsko.sk/vyskove-mapy" },
       { name: "twitter:card", content: "summary_large_image" },
@@ -41,7 +49,9 @@ function UpperMapsPage() {
         </span>
         <div>
           <h1 className="text-2xl font-semibold tracking-tight sm:text-3xl">Výškové mapy</h1>
-          <p className="text-sm text-muted-foreground">Teplota, geopotenciál a tlak pri zemi nad Európou · GFS, ECMWF a ICON</p>
+          <p className="text-sm text-muted-foreground">
+            Teplota, geopotenciál a tlak pri zemi nad Európou · GFS, ECMWF a ICON
+          </p>
         </div>
       </header>
       <ClientOnly fallback={<Fallback />}>
@@ -50,7 +60,11 @@ function UpperMapsPage() {
         </Suspense>
       </ClientOnly>
       <p className="mt-4 text-xs text-muted-foreground">
-        Dáta: NOAA GFS (NOMADS), ECMWF IFS open data (CC BY 4.0) a DWD ICON (open data DWD). Mapy sa obnovujú po každom behu modelu. Polia sú na mriežke 0,5° (GFS a ECMWF priamo body modelu, ICON interpolovaný z natívnej siete); plochy aj izolínie sa počítajú zo spojitých hodnôt. Geopotenciál hladiny je v dekametroch (dam), tlak pri zemi je prepočítaný na hladinu mora. Časová os siaha do +84 h od behu modelu.
+        Dáta: NOAA GFS (NOMADS), ECMWF IFS open data (CC BY 4.0) a DWD ICON (open data DWD). Mapy sa
+        obnovujú po každom behu modelu. Polia sú na mriežke 0,5° (GFS a ECMWF priamo body modelu,
+        ICON interpolovaný z natívnej siete); plochy aj izolínie sa počítajú zo spojitých hodnôt.
+        Geopotenciál hladiny je v dekametroch (dam), tlak pri zemi je prepočítaný na hladinu mora.
+        Časová os siaha do +84 h od behu modelu.
       </p>
     </div>
   );

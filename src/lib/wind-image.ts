@@ -1,5 +1,11 @@
 import { finishMap } from "@/lib/export-view";
-import { drawHeatLegend, drawHeatOverlay, drawValueLabels, getExportOptions, getHeatMode } from "@/lib/heat";
+import {
+  drawHeatLegend,
+  drawHeatOverlay,
+  drawValueLabels,
+  getExportOptions,
+  getHeatMode,
+} from "@/lib/heat";
 import type { FeatureCollection } from "geojson";
 import { drawAreaBaseMap } from "@/lib/area-map-image";
 import type { MapArea } from "@/lib/map-area";
@@ -55,10 +61,27 @@ export async function renderWindImage(
 
   const mapBox = { x: 48, y: 196, w: W - 96, h: 620 };
   const project = await drawAreaBaseMap(ctx, geo, mapBox, area);
-  if (heatOn) drawHeatOverlay(ctx, geo, project, (all ?? gusts).map((g) => ({ lat: g.lat, lon: g.lon, v: toKmh(g.gust) })), "wind");
+  if (heatOn)
+    drawHeatOverlay(
+      ctx,
+      geo,
+      project,
+      (all ?? gusts).map((g) => ({ lat: g.lat, lon: g.lon, v: toKmh(g.gust) })),
+      "wind",
+    );
 
   if (heatOn && opts.showValues) {
-    drawValueLabels(ctx, project, (all ?? gusts).map((g) => ({ lat: g.lat, lon: g.lon, v: toKmh(g.gust), text: String(toKmh(g.gust)) })), "wind");
+    drawValueLabels(
+      ctx,
+      project,
+      (all ?? gusts).map((g) => ({
+        lat: g.lat,
+        lon: g.lon,
+        v: toKmh(g.gust),
+        text: String(toKmh(g.gust)),
+      })),
+      "wind",
+    );
   }
   for (const g of heatOn ? [] : gusts) {
     const level = windLevel(g.gust);
@@ -94,42 +117,41 @@ export async function renderWindImage(
   let y = mapBox.y + mapBox.h + 42;
   let legendY = mapBox.y + mapBox.h + 30;
   if (opts.showTop || !heatOn) {
-  ctx.fillStyle = PALETTE.text;
-  ctx.font = "700 22px system-ui, -apple-system, Segoe UI, sans-serif";
-  ctx.fillText(
-    heatOn
-      ? "Top 5 staníc s najsilnejším nárazom"
-      : gusts.length
-        ? `${gusts.length} staníc s nárazmi nad 54 km/h za poslednú hodinu`
-        : "Za poslednú hodinu bez výrazných nárazov vetra",
-    48,
-    y,
-  );
-  y += 26;
+    ctx.fillStyle = PALETTE.text;
+    ctx.font = "700 22px system-ui, -apple-system, Segoe UI, sans-serif";
+    ctx.fillText(
+      heatOn
+        ? "Top 5 staníc s najsilnejším nárazom"
+        : gusts.length
+          ? `${gusts.length} staníc s nárazmi nad 54 km/h za poslednú hodinu`
+          : "Za poslednú hodinu bez výrazných nárazov vetra",
+      48,
+      y,
+    );
+    y += 26;
 
-  // V režime plochy top 5 zo všetkých staníc, aj keď nedosahujú hranicu silného vetra.
-  const source = heatOn && all?.length ? all : gusts;
-  const sorted = [...source].sort((a, b) => b.gust - a.gust).slice(0, heatOn ? 5 : 6);
-  const cardW = 352;
-  const cardH = 60;
-  const gap = 16;
-  let cx = 48;
-  for (const [i, g] of sorted.entries()) {
-    if (cx + cardW > W - 48 && i > 0) {
-      cx = 48;
-      y += cardH + gap;
+    // V režime plochy top 5 zo všetkých staníc, aj keď nedosahujú hranicu silného vetra.
+    const source = heatOn && all?.length ? all : gusts;
+    const sorted = [...source].sort((a, b) => b.gust - a.gust).slice(0, heatOn ? 5 : 6);
+    const cardW = 352;
+    const cardH = 60;
+    const gap = 16;
+    let cx = 48;
+    for (const [i, g] of sorted.entries()) {
+      if (cx + cardW > W - 48 && i > 0) {
+        cx = 48;
+        y += cardH + gap;
+      }
+      const level = windLevel(g.gust);
+      const color = level === "none" ? PALETTE.muted : WIND_LEVEL_COLOR[level];
+      const time = new Date(g.measuredAt ?? "");
+      const stamp = Number.isNaN(time.getTime())
+        ? ""
+        : ` · ${time.toLocaleTimeString("sk-SK", { hour: "2-digit", minute: "2-digit" })}`;
+      drawStatCard(ctx, cx, y, cardW, cardH, g.name ?? "", `${toKmh(g.gust)} km/h${stamp}`, color);
+      cx += cardW + gap;
     }
-    const level = windLevel(g.gust);
-    const color = level === "none" ? PALETTE.muted : WIND_LEVEL_COLOR[level];
-    const time = new Date(g.measuredAt ?? "");
-    const stamp = Number.isNaN(time.getTime())
-      ? ""
-      : ` · ${time.toLocaleTimeString("sk-SK", { hour: "2-digit", minute: "2-digit" })}`;
-    drawStatCard(ctx, cx, y, cardW, cardH, g.name ?? "", `${toKmh(g.gust)} km/h${stamp}`, color);
-    cx += cardW + gap;
-  }
-  legendY = y + cardH + 34;
-
+    legendY = y + cardH + 34;
   }
 
   if (heatOn) {

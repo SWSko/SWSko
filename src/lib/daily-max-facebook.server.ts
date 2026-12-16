@@ -7,8 +7,18 @@ import {
 } from "@/lib/facebook.server";
 
 const MONTHS = [
-  "januára","februára","marca","apríla","mája","júna",
-  "júla","augusta","septembra","októbra","novembra","decembra",
+  "januára",
+  "februára",
+  "marca",
+  "apríla",
+  "mája",
+  "júna",
+  "júla",
+  "augusta",
+  "septembra",
+  "októbra",
+  "novembra",
+  "decembra",
 ];
 
 function longDate(iso: string): string {
@@ -52,8 +62,9 @@ export async function publishTempWindowToFacebook(options: {
       .order("created_at", { ascending: false })
       .limit(5);
     const already = (previous ?? []).some(
-      (r) => (r.detail as { day?: string; posted?: boolean } | null)?.day === day
-        && (r.detail as { posted?: boolean } | null)?.posted,
+      (r) =>
+        (r.detail as { day?: string; posted?: boolean } | null)?.day === day &&
+        (r.detail as { posted?: boolean } | null)?.posted,
     );
     if (already) return { posted: false, day, stations: 0, reason: "already-posted" };
   }

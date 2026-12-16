@@ -14,13 +14,10 @@ export function legendColor(c: string): string {
 export function barTicks(spec: AladinLayer): Array<{ pos: number; label: string }> {
   const n = spec.legend.length;
   const edges: Array<number | null> = spec.range
-    ? Array.from(
-        { length: n + 1 },
-        (_, k) => {
-          const range = spec.range;
-          return range ? range[0] + (k * (range[1] - range[0])) / n : 0;
-        },
-      )
+    ? Array.from({ length: n + 1 }, (_, k) => {
+        const range = spec.range;
+        return range ? range[0] + (k * (range[1] - range[0])) / n : 0;
+      })
     : [null, ...spec.legend.slice(1).map((l) => l.v), null];
   const every = Math.max(1, Math.ceil(edges.length / 11));
   const out: Array<{ pos: number; label: string }> = [];
@@ -56,7 +53,13 @@ export function exportGeometry(bounds: Bounds, viewBounds: Bounds = bounds) {
   const H = Math.round(Y(south) - y0);
   const [[modelSouth, modelWest], [modelNorth, modelEast]] = bounds;
   return {
-    z, X, Y, x0, y0, W, H,
+    z,
+    X,
+    Y,
+    x0,
+    y0,
+    W,
+    H,
     frame: {
       x: X(modelWest) - x0,
       y: Y(modelNorth) - y0,
@@ -240,20 +243,43 @@ export async function renderAladinPng(opts: {
 }
 
 export type ModelImageFormat = "original" | "fb" | "story";
-export type ModelImageMetadata = { title: string; model: string; validAt: string; run: string; credit: string; area: string };
+export type ModelImageMetadata = {
+  title: string;
+  model: string;
+  validAt: string;
+  run: string;
+  credit: string;
+  area: string;
+};
 
 /** Fit the entire selected map and legend; social formats must never crop or stretch them. */
 export function modelFormatGeometry(width: number, height: number, format: ModelImageFormat) {
   const W = format === "original" ? Math.max(1200, width) : format === "fb" ? 1200 : 1080;
   const unit = W / 1200;
-  const H = format === "original" ? Math.round(height * (W - 96 * unit) / width + 336 * unit) : format === "fb" ? 1200 : 1920;
+  const H =
+    format === "original"
+      ? Math.round((height * (W - 96 * unit)) / width + 336 * unit)
+      : format === "fb"
+        ? 1200
+        : 1920;
   const top = 196 * unit;
   const bottom = H - 140 * unit;
   const scale = Math.min((W - 96 * unit) / width, (bottom - top) / height);
-  return { W, H, x: (W - width * scale) / 2, y: top + (bottom - top - height * scale) / 2, width: width * scale, height: height * scale };
+  return {
+    W,
+    H,
+    x: (W - width * scale) / 2,
+    y: top + (bottom - top - height * scale) / 2,
+    width: width * scale,
+    height: height * scale,
+  };
 }
 
-export async function formatModelImage(source: string, format: ModelImageFormat, metadata: ModelImageMetadata) {
+export async function formatModelImage(
+  source: string,
+  format: ModelImageFormat,
+  metadata: ModelImageMetadata,
+) {
   const [image, logo] = await Promise.all([loadImage(source), loadImage(logoAsset.url)]);
   if (!image) throw new Error("Náhľad sa nepodarilo načítať.");
   const g = modelFormatGeometry(image.width, image.height, format);
@@ -266,7 +292,13 @@ export async function formatModelImage(source: string, format: ModelImageFormat,
   const unit = g.W / 1200;
   ctx.save();
   ctx.scale(unit, unit);
-  drawHeader(ctx, logo, `${metadata.model} · ${metadata.area}`, new Date(metadata.validAt), "Platnosť predpovede");
+  drawHeader(
+    ctx,
+    logo,
+    `${metadata.model} · ${metadata.area}`,
+    new Date(metadata.validAt),
+    "Platnosť predpovede",
+  );
   ctx.fillStyle = PALETTE.accent;
   ctx.fillRect(48, 114, 6, 44);
   ctx.fillStyle = PALETTE.text;
@@ -287,7 +319,7 @@ export async function formatModelImage(source: string, format: ModelImageFormat,
   ctx.restore();
   ctx.drawImage(image, g.x, g.y, g.width, g.height);
   const blob = await new Promise<Blob>((resolve, reject) =>
-    canvas.toBlob((b) => b ? resolve(b) : reject(new Error("Export zlyhal.")), "image/png"),
+    canvas.toBlob((b) => (b ? resolve(b) : reject(new Error("Export zlyhal."))), "image/png"),
   );
   return { dataUrl: canvas.toDataURL("image/png"), blob };
 }

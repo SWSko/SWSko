@@ -2,8 +2,6 @@ import { createFileRoute } from "@tanstack/react-router";
 import { OKRES_SLUGS } from "@/lib/okres-slug";
 import { SEO_ORIGIN } from "@/lib/seo-origin";
 
-
-
 const STATIC_PATHS = [
   "/",
   "/pocasie",
@@ -73,7 +71,6 @@ const STATIC_PATHS = [
   "/hu/vietor",
   "/hu/predpoved-okresy",
 ];
-
 
 export const Route = createFileRoute("/sitemap.xml")({
   server: {

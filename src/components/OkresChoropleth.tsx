@@ -7,10 +7,14 @@ const W = 1000;
 const COS = Math.cos((48.7 * Math.PI) / 180);
 
 function bounds(geo: FeatureCollection) {
-  let x0 = Infinity, x1 = -Infinity, y0 = Infinity, y1 = -Infinity;
+  let x0 = Infinity,
+    x1 = -Infinity,
+    y0 = Infinity,
+    y1 = -Infinity;
   const visit = (ring: Position[]) => {
     for (const p of ring) {
-      const lon = p[0] ?? 0, lat = p[1] ?? 0;
+      const lon = p[0] ?? 0,
+        lat = p[1] ?? 0;
       if (lon < x0) x0 = lon;
       if (lon > x1) x1 = lon;
       if (lat < y0) y0 = lat;
@@ -59,12 +63,20 @@ export default function OkresChoropleth({
     const px = (lon: number) => (lon - b.x0) * COS * k;
     const py = (lat: number) => (b.y1 - lat) * k;
     const ring = (r: Position[]) =>
-      r.map((p, i) => `${i ? "L" : "M"}${px(p[0] ?? 0).toFixed(1)},${py(p[1] ?? 0).toFixed(1)}`).join("") + "Z";
+      r
+        .map((p, i) => `${i ? "L" : "M"}${px(p[0] ?? 0).toFixed(1)},${py(p[1] ?? 0).toFixed(1)}`)
+        .join("") + "Z";
     const path = (g: Geometry) =>
-      g.type === "Polygon" ? g.coordinates.map(ring).join("")
-        : g.type === "MultiPolygon" ? g.coordinates.flat().map(ring).join("") : "";
+      g.type === "Polygon"
+        ? g.coordinates.map(ring).join("")
+        : g.type === "MultiPolygon"
+          ? g.coordinates.flat().map(ring).join("")
+          : "";
     return {
-      paths: geo.features.map((f) => ({ name: String(f.properties?.["name"] ?? ""), d: path(f.geometry) })),
+      paths: geo.features.map((f) => ({
+        name: String(f.properties?.["name"] ?? ""),
+        d: path(f.geometry),
+      })),
       height: Math.round((b.y1 - b.y0) * k),
       px,
       py,
@@ -133,7 +145,9 @@ export default function OkresChoropleth({
             <span className="font-semibold">{picked}</span>: {values[picked] ?? 0} {unit}
           </>
         ) : (
-          <span className="text-xs text-muted-foreground">Ťuknutím na okres zobrazíš jeho hodnotu.</span>
+          <span className="text-xs text-muted-foreground">
+            Ťuknutím na okres zobrazíš jeho hodnotu.
+          </span>
         )}
       </p>
     </div>

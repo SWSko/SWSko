@@ -18,7 +18,6 @@ import { fmtC } from "@/lib/format-num";
 
 const StationHistoryChart = lazyRetry(() => import("@/components/StationHistoryChart"));
 
-
 function Metric({ label, value }: { label: string; value: string }) {
   return (
     <div className="rounded-md bg-background/50 px-2 py-1.5">
@@ -61,7 +60,11 @@ export default function StationDetailDialog({
   if (r.sunshine != null)
     metrics.push([
       t("map.clouds"),
-      r.sunshine >= 30 ? t("map.station.clear") : r.sunshine > 0 ? t("map.station.partlyCloudy") : t("map.station.cloudy"),
+      r.sunshine >= 30
+        ? t("map.station.clear")
+        : r.sunshine > 0
+          ? t("map.station.partlyCloudy")
+          : t("map.station.cloudy"),
     ]);
   if (r.snow != null) metrics.push([t("map.station.snow"), `${r.snow.toFixed(0)} cm`]);
   if (r.alt != null) metrics.push([t("map.station.altitude"), `${r.alt.toFixed(0)} m`]);
@@ -83,7 +86,11 @@ export default function StationDetailDialog({
             <button
               type="button"
               onClick={onToggleFavorite}
-              aria-label={isFavorite ? t("map.station.removeFavoriteShort") : t("map.station.addFavoriteShort")}
+              aria-label={
+                isFavorite
+                  ? t("map.station.removeFavoriteShort")
+                  : t("map.station.addFavoriteShort")
+              }
               aria-pressed={isFavorite}
               className={
                 isFavorite ? "text-amber-400" : "text-muted-foreground hover:text-amber-400"

@@ -68,46 +68,153 @@ const TILE_GROUPS: { title: string; tiles: Tile[] }[] = [
   {
     title: "Mapy – čo sa deje práve teraz",
     tiles: [
-      { to: "/radar", icon: Radar, title: "Radar", text: "Kde prší a kam sa zrážky posúvajú. Spusti prehrávanie, uvidíš pohyb." },
-      { to: "/zrazky", icon: CloudRain, title: "Zrážky", text: "Radar aj namerané úhrny zo staníc za 1, 6 a 24 hodín." },
-      { to: "/blesky", icon: Zap, title: "Blesky", text: "Výboje za poslednú chvíľu – kde je búrka aktívna." },
-      { to: "/vietor", icon: Wind, title: "Vietor", text: "Priemerný vietor a nárazy na staniciach." },
-      { to: "/hlasenia", icon: MapPin, title: "Hlásenia", text: "Čo ľudia práve hlásia – krúpy, búrka, sneh, hmla… Pridaj aj svoje." },
-      { to: "/pocasie", icon: Thermometer, title: "Teploty a stanice", text: "Aktuálne merania všetkých staníc. Klikni na stanicu pre detail a históriu." },
+      {
+        to: "/radar",
+        icon: Radar,
+        title: "Radar",
+        text: "Kde prší a kam sa zrážky posúvajú. Spusti prehrávanie, uvidíš pohyb.",
+      },
+      {
+        to: "/zrazky",
+        icon: CloudRain,
+        title: "Zrážky",
+        text: "Radar aj namerané úhrny zo staníc za 1, 6 a 24 hodín.",
+      },
+      {
+        to: "/blesky",
+        icon: Zap,
+        title: "Blesky",
+        text: "Výboje za poslednú chvíľu – kde je búrka aktívna.",
+      },
+      {
+        to: "/vietor",
+        icon: Wind,
+        title: "Vietor",
+        text: "Priemerný vietor a nárazy na staniciach.",
+      },
+      {
+        to: "/hlasenia",
+        icon: MapPin,
+        title: "Hlásenia",
+        text: "Čo ľudia práve hlásia – krúpy, búrka, sneh, hmla… Pridaj aj svoje.",
+      },
+      {
+        to: "/pocasie",
+        icon: Thermometer,
+        title: "Teploty a stanice",
+        text: "Aktuálne merania všetkých staníc. Klikni na stanicu pre detail a históriu.",
+      },
     ],
   },
   {
     title: "Predpovede",
     tiles: [
-      { to: "/predpovede", icon: Newspaper, title: "Predpovede SWS", text: "Texty a mapy od nášho tímu. Pozri dátum a obdobie platnosti." },
-      { to: "/predpoved-okresy", icon: CloudSun, title: "Predpoveď pre okres", text: "Vyber okres a pozri počasie na 3 dni podľa modelu." },
-      { to: "/", icon: AlertTriangle, title: "Upozornenia SWS", text: "Na úvodnej stránke – mapa okresov, kde hrozí búrka, dážď, sneh, vietor či poľadovica." },
-      { to: "/hlasenia?zobrazit=sneh", icon: Snowflake, title: "Snehová pokrývka", text: "V Hláseniach na záložke Sneh – merania SHMÚ, hlásenia ľudí a fotky." },
+      {
+        to: "/predpovede",
+        icon: Newspaper,
+        title: "Predpovede SWS",
+        text: "Texty a mapy od nášho tímu. Pozri dátum a obdobie platnosti.",
+      },
+      {
+        to: "/predpoved-okresy",
+        icon: CloudSun,
+        title: "Predpoveď pre okres",
+        text: "Vyber okres a pozri počasie na 3 dni podľa modelu.",
+      },
+      {
+        to: "/",
+        icon: AlertTriangle,
+        title: "Upozornenia SWS",
+        text: "Na úvodnej stránke – mapa okresov, kde hrozí búrka, dážď, sneh, vietor či poľadovica.",
+      },
+      {
+        to: "/hlasenia?zobrazit=sneh",
+        icon: Snowflake,
+        title: "Snehová pokrývka",
+        text: "V Hláseniach na záložke Sneh – merania SHMÚ, hlásenia ľudí a fotky.",
+      },
     ],
   },
   {
     title: "Pre nadšencov a na čítanie",
     tiles: [
-      { to: "/druzica", icon: Satellite, title: "Družica", text: "Snímky Meteosat – kde je oblačnosť a ako rastú búrky, každých 10 minút." },
-      { to: "/radar-europa", icon: Globe2, title: "Radar Európy", text: "Širší pohľad na zrážky nad celou Európou." },
-      { to: "/vyskove-mapy", icon: MapIcon, title: "Výškové mapy", text: "Modelové mapy vo výškach – pre pokročilých." },
-      { to: "/aktuality", icon: Newspaper, title: "Aktuality", text: "Články o tom, čo sa deje a čo nás čaká." },
-      { to: "/encyklopedia", icon: BookOpen, title: "SWSkopédia", text: "Vysvetlenia pojmov – od supercely po inverziu." },
-      { to: "/diskusia", icon: MessagesSquare, title: "Diskusia", text: "Pýtaj sa a debatuj s ostatnými (písanie po prihlásení)." },
-      { to: "/obloha", icon: Moon, title: "Astronómia", text: "Slnko, Mesiac a čo je vidieť na oblohe." },
-      { to: "/deti", icon: Sparkles, title: "Pre deti", text: "Počasie hravo – témy, obrázky a kvízy." },
+      {
+        to: "/druzica",
+        icon: Satellite,
+        title: "Družica",
+        text: "Snímky Meteosat – kde je oblačnosť a ako rastú búrky, každých 10 minút.",
+      },
+      {
+        to: "/radar-europa",
+        icon: Globe2,
+        title: "Radar Európy",
+        text: "Širší pohľad na zrážky nad celou Európou.",
+      },
+      {
+        to: "/vyskove-mapy",
+        icon: MapIcon,
+        title: "Výškové mapy",
+        text: "Modelové mapy vo výškach – pre pokročilých.",
+      },
+      {
+        to: "/aktuality",
+        icon: Newspaper,
+        title: "Aktuality",
+        text: "Články o tom, čo sa deje a čo nás čaká.",
+      },
+      {
+        to: "/encyklopedia",
+        icon: BookOpen,
+        title: "SWSkopédia",
+        text: "Vysvetlenia pojmov – od supercely po inverziu.",
+      },
+      {
+        to: "/diskusia",
+        icon: MessagesSquare,
+        title: "Diskusia",
+        text: "Pýtaj sa a debatuj s ostatnými (písanie po prihlásení).",
+      },
+      {
+        to: "/obloha",
+        icon: Moon,
+        title: "Astronómia",
+        text: "Slnko, Mesiac a čo je vidieť na oblohe.",
+      },
+      {
+        to: "/deti",
+        icon: Sparkles,
+        title: "Pre deti",
+        text: "Počasie hravo – témy, obrázky a kvízy.",
+      },
     ],
   },
 ];
 
 const NOTIFICATIONS: { title: string; text: string; off?: boolean }[] = [
-  { title: "Upozornenia na búrky", text: "Systém zachytí búrku v tvojom okrese alebo v susedných." },
-  { title: "Blížiace sa zrážky", text: "Radar SHMÚ ukazuje, že do ~45 min začne pršať, alebo stanica práve nameria dážď." },
+  {
+    title: "Upozornenia na búrky",
+    text: "Systém zachytí búrku v tvojom okrese alebo v susedných.",
+  },
+  {
+    title: "Blížiace sa zrážky",
+    text: "Radar SHMÚ ukazuje, že do ~45 min začne pršať, alebo stanica práve nameria dážď.",
+  },
   { title: "Silný vietor", text: "Stanica SHMÚ nameria náraz nad 72 km/h vo tvojom okolí." },
-  { title: "Hrozba mrazu", text: "Pri zemi klesá teplota a hrozí mráz – pre záhradkárov a vodičov.", off: true },
+  {
+    title: "Hrozba mrazu",
+    text: "Pri zemi klesá teplota a hrozí mráz – pre záhradkárov a vodičov.",
+    off: true,
+  },
   { title: "Hlásenia z okolia", text: "Niekto z tvojho okolia nahlási búrku, krúpy či iný jav." },
-  { title: "Búrky z celého Slovenska", text: "Každá zachytená búrka bez ohľadu na okres.", off: true },
-  { title: "Flash news, predpovede, aktuality", text: "Keď zverejníme novú správu, predpoveď alebo článok." },
+  {
+    title: "Búrky z celého Slovenska",
+    text: "Každá zachytená búrka bez ohľadu na okres.",
+    off: true,
+  },
+  {
+    title: "Flash news, predpovede, aktuality",
+    text: "Keď zverejníme novú správu, predpoveď alebo článok.",
+  },
 ];
 
 const FAQ: { q: string; a: ReactNode }[] = [
@@ -151,7 +258,12 @@ const FAQ: { q: string; a: ReactNode }[] = [
 
 /* ───────────────────────── stavebné prvky ───────────────────────── */
 
-function SectionHead({ id, icon, title, text }: {
+function SectionHead({
+  id,
+  icon,
+  title,
+  text,
+}: {
   id: string;
   icon: ReactNode;
   title: string;
@@ -170,7 +282,13 @@ function SectionHead({ id, icon, title, text }: {
   );
 }
 
-function Step({ n, title, text, to, cta }: {
+function Step({
+  n,
+  title,
+  text,
+  to,
+  cta,
+}: {
   n: number;
   title: string;
   text: string;
@@ -206,9 +324,7 @@ function NavodPage() {
       <header className="flex flex-wrap items-end justify-between gap-4">
         <div>
           <p className="text-xs font-semibold uppercase tracking-wider text-primary">Návod</p>
-          <h1 className="mt-2 text-3xl font-bold tracking-tight sm:text-4xl">
-            Ako používať SWS
-          </h1>
+          <h1 className="mt-2 text-3xl font-bold tracking-tight sm:text-4xl">Ako používať SWS</h1>
           <p className="mt-3 max-w-2xl text-muted-foreground">
             Severe Weather Slovakia ukazuje počasie naživo – radar, blesky, merania staníc a
             hlásenia ľudí – a vie ťa upozorniť na telefóne, keď sa k tebe niečo blíži.
@@ -292,8 +408,12 @@ function NavodPage() {
                       >
                         <t.icon className="mt-0.5 h-5 w-5 shrink-0 text-primary" />
                         <span>
-                          <span className="block font-medium group-hover:text-primary">{t.title}</span>
-                          <span className="mt-0.5 block text-sm text-muted-foreground">{t.text}</span>
+                          <span className="block font-medium group-hover:text-primary">
+                            {t.title}
+                          </span>
+                          <span className="mt-0.5 block text-sm text-muted-foreground">
+                            {t.text}
+                          </span>
                         </span>
                       </Link>
                     </li>
@@ -373,32 +493,28 @@ function NavodPage() {
             <div className="rounded-xl border border-border/60 bg-card/40 p-4 text-sm">
               <h3 className="font-semibold">Android</h3>
               <p className="mt-1 text-muted-foreground">
-                Nainštaluj si aplikáciu SWS pre Android alebo v Chrome otvor ponuku ⋮ →
-                „Pridať na plochu“. Upozornenia fungujú v oboch prípadoch.
+                Nainštaluj si aplikáciu SWS pre Android alebo v Chrome otvor ponuku ⋮ → „Pridať na
+                plochu“. Upozornenia fungujú v oboch prípadoch.
               </p>
             </div>
             <div className="rounded-xl border border-border/60 bg-card/40 p-4 text-sm">
               <h3 className="font-semibold">iPhone a iPad</h3>
               <p className="mt-1 text-muted-foreground">
-                V Safari ťukni na Zdieľať → „Pridať na plochu“ a SWS otvor z plochy. Až potom
-                ti iPhone dovolí zapnúť upozornenia.
+                V Safari ťukni na Zdieľať → „Pridať na plochu“ a SWS otvor z plochy. Až potom ti
+                iPhone dovolí zapnúť upozornenia.
               </p>
             </div>
           </div>
           <p className="mt-4 flex items-start gap-2 text-sm text-muted-foreground">
             <Sparkles className="mt-0.5 h-4 w-4 shrink-0 text-primary" />
-            Keď vydáme novú verziu, dole sa ukáže lišta „K dispozícii je nová verzia“ – ťukni na
-            ňu a uvidíš, čo je nové.
+            Keď vydáme novú verziu, dole sa ukáže lišta „K dispozícii je nová verzia“ – ťukni na ňu
+            a uvidíš, čo je nové.
           </p>
         </section>
 
         {/* 5. Ako čítať údaje */}
         <section>
-          <SectionHead
-            id="udaje"
-            icon={<Info className="h-5 w-5" />}
-            title="Ako čítať údaje"
-          />
+          <SectionHead id="udaje" icon={<Info className="h-5 w-5" />} title="Ako čítať údaje" />
           <ul className="mt-5 grid gap-3 sm:grid-cols-2">
             {[
               {
@@ -422,7 +538,10 @@ function NavodPage() {
                 text: "Modelová predpoveď nie je meranie. Pri búrkach ju vždy porovnaj s radarom a bleskami.",
               },
             ].map((t) => (
-              <li key={t.title} className="flex gap-3 rounded-xl border border-border/60 bg-card/30 p-4">
+              <li
+                key={t.title}
+                className="flex gap-3 rounded-xl border border-border/60 bg-card/30 p-4"
+              >
                 <t.icon className="mt-0.5 h-5 w-5 shrink-0 text-primary" />
                 <div>
                   <h3 className="font-medium">{t.title}</h3>
@@ -462,7 +581,9 @@ function NavodPage() {
       <div className="mt-14 flex flex-wrap items-center justify-between gap-4 rounded-2xl border border-border/60 bg-card/50 p-6">
         <div>
           <h2 className="font-semibold">Nenašiel si odpoveď?</h2>
-          <p className="mt-1 text-sm text-muted-foreground">Napíš nám alebo sa opýtaj v diskusii.</p>
+          <p className="mt-1 text-sm text-muted-foreground">
+            Napíš nám alebo sa opýtaj v diskusii.
+          </p>
         </div>
         <div className="flex flex-wrap gap-2">
           <Link

@@ -17,7 +17,12 @@ export const Route = createFileRoute("/predpovede/$id")({
   },
   head: ({ params, loaderData }) => {
     const f = loaderData?.forecast as
-      | { title?: string | null; content?: string | null; image_url?: string | null; published_at?: string }
+      | {
+          title?: string | null;
+          content?: string | null;
+          image_url?: string | null;
+          published_at?: string;
+        }
       | undefined;
     if (!f) {
       return {
@@ -28,8 +33,10 @@ export const Route = createFileRoute("/predpovede/$id")({
       };
     }
     const heading = f.title?.trim() || "Predpoveď počasia";
-    const description = stripImageMarkers(f.content ?? "").replace(/<[^>]*>/g, "").slice(0, 155) ||
-      "Aktuálna predpoveď počasia pre Slovensko.";
+    const description =
+      stripImageMarkers(f.content ?? "")
+        .replace(/<[^>]*>/g, "")
+        .slice(0, 155) || "Aktuálna predpoveď počasia pre Slovensko.";
     const image =
       typeof f.image_url === "string" && f.image_url.startsWith("http") ? f.image_url : null;
     return {
@@ -134,7 +141,9 @@ function ForecastDetailPage() {
           <ShareButtons
             url={shareUrl}
             title={forecast.title}
-            description={stripImageMarkers(forecast.content ?? "").replace(/<[^>]*>/g, "").slice(0, 160)}
+            description={stripImageMarkers(forecast.content ?? "")
+              .replace(/<[^>]*>/g, "")
+              .slice(0, 160)}
           />
         </div>
       </article>

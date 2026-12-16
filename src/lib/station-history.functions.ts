@@ -5,9 +5,18 @@ import { createServerSupabaseClient } from "./supabase-helpers";
 
 const pointSchema = z.object({
   measured_at: z.string(),
-  temp: z.union([z.number(), z.string()]).nullable().transform((v) => (v === null ? null : Number(v))),
-  wind: z.union([z.number(), z.string()]).nullable().transform((v) => (v === null ? null : Number(v))),
-  gust: z.union([z.number(), z.string()]).nullable().transform((v) => (v === null ? null : Number(v))),
+  temp: z
+    .union([z.number(), z.string()])
+    .nullable()
+    .transform((v) => (v === null ? null : Number(v))),
+  wind: z
+    .union([z.number(), z.string()])
+    .nullable()
+    .transform((v) => (v === null ? null : Number(v))),
+  gust: z
+    .union([z.number(), z.string()])
+    .nullable()
+    .transform((v) => (v === null ? null : Number(v))),
 });
 
 export type StationHistoryPoint = z.infer<typeof pointSchema>;
@@ -17,7 +26,12 @@ const countrySchema = z.enum(["SK", "CZ", "AT", "PL", "HU"]).default("SK");
 /** Tabuľka histórie podľa krajiny. */
 function historyTable(
   country: CountryCode,
-): "station_history" | "cz_station_history" | "at_station_history" | "pl_station_history" | "hu_station_history" {
+):
+  | "station_history"
+  | "cz_station_history"
+  | "at_station_history"
+  | "pl_station_history"
+  | "hu_station_history" {
   if (country === "CZ") return "cz_station_history";
   if (country === "AT") return "at_station_history";
   if (country === "PL") return "pl_station_history";
@@ -81,8 +95,7 @@ export const getStationDailyLog = createServerFn({ method: "GET" })
     const byDay = new Map<string, StationDailyRow>();
     for (const row of rows ?? []) {
       const day = fmt.format(new Date(row.measured_at as string));
-      const cur =
-        byDay.get(day) ?? { day, minTemp: null, maxTemp: null, maxGust: null };
+      const cur = byDay.get(day) ?? { day, minTemp: null, maxTemp: null, maxGust: null };
       const t = row.temp == null ? null : Number(row.temp);
       const g = row.gust == null ? null : Number(row.gust);
       if (t != null && Number.isFinite(t)) {

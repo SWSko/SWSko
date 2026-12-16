@@ -32,18 +32,15 @@ export type LightningImageInput = {
 };
 
 /** Vygeneruje zdieľateľnú PNG grafiku s búrkovými bunkami a smerom pohybu. */
-export async function renderLightningImage({
-  cells,
-  strikes,
-  windowMinutes,
-  area = "sk",
-}: LightningImageInput, environment?: ImageRenderEnvironment): Promise<ReportImageResult> {
-  const sortedCells = [...cells].sort(
-    (a, b) => new Intl.Collator("sk").compare(a.label ?? "", b.label ?? ""),
+export async function renderLightningImage(
+  { cells, strikes, windowMinutes, area = "sk" }: LightningImageInput,
+  environment?: ImageRenderEnvironment,
+): Promise<ReportImageResult> {
+  const sortedCells = [...cells].sort((a, b) =>
+    new Intl.Collator("sk").compare(a.label ?? "", b.label ?? ""),
   );
   const { canvas, ctx } = createCanvas(environment);
   await drawAtmosphericBackground(ctx, environment);
-
 
   const [logo, geo] = await Promise.all([
     loadImage(logoAsset.url, environment),
@@ -55,7 +52,11 @@ export async function renderLightningImage({
   drawHeader(ctx, logo, "Búrkové bunky a smer pohybu");
   drawTitle(
     ctx,
-    sortedCells.length ? (area === "region" ? "Búrky na Slovensku a v okolí" : "Búrky nad Slovenskom") : "Bez búrkovej aktivity",
+    sortedCells.length
+      ? area === "region"
+        ? "Búrky na Slovensku a v okolí"
+        : "Búrky nad Slovenskom"
+      : "Bez búrkovej aktivity",
     `${strikes.length} výbojov za posledných ${windowMinutes} minút`,
     STORM,
   );
@@ -63,7 +64,15 @@ export async function renderLightningImage({
   const mapBox = { x: 48, y: 196, w: W - 96, h: 640 };
   const project = await drawAreaBaseMap(ctx, geo, mapBox, area);
   const heatOn = getHeatMode("lightning");
-  if (heatOn) drawHeatOverlay(ctx, geo, project, strikes.map((s) => ({ lat: s.lat, lon: s.lon, v: 1 })), "lightning", "density");
+  if (heatOn)
+    drawHeatOverlay(
+      ctx,
+      geo,
+      project,
+      strikes.map((s) => ({ lat: s.lat, lon: s.lon, v: 1 })),
+      "lightning",
+      "density",
+    );
 
   // búrkové bunky
   sortedCells.forEach((cell, idx) => {
@@ -154,8 +163,7 @@ export async function renderLightningImage({
       ctx.arc(x + 8, ly - fontSize * 0.35, Math.max(4, fontSize * 0.28), 0, Math.PI * 2);
       ctx.fill();
       ctx.fillStyle = PALETTE.text;
-      const dir =
-        cell.bearing != null ? `→ ${compassLabel(cell.bearing)}` : "→ ?";
+      const dir = cell.bearing != null ? `→ ${compassLabel(cell.bearing)}` : "→ ?";
       let text = `${i + 1}. ${cell.label ?? "neurčená oblasť"} · ${cell.count} výb. ${dir}`;
       const maxW = colW - 44;
       while (ctx.measureText(text).width > maxW && text.length > 6) {

@@ -6,15 +6,18 @@ function fixture(width = 375, height = 180) {
   const container = { clientWidth: width, clientHeight: height };
   const bounds = {
     isValid: () => true,
-    getSouth: () => 47.7, getWest: () => 16.8,
-    getNorth: () => 49.6, getEast: () => 22.6,
+    getSouth: () => 47.7,
+    getWest: () => 16.8,
+    getNorth: () => 49.6,
+    getEast: () => 22.6,
     pad: vi.fn().mockReturnValue("padded-bounds"),
   };
   const map = {
     getContainer: () => container,
     invalidateSize: vi.fn(),
     getSize: () => ({ x: container.clientWidth, y: container.clientHeight }),
-    fitBounds: vi.fn(), setMaxBounds: vi.fn(),
+    fitBounds: vi.fn(),
+    setMaxBounds: vi.fn(),
   };
   const fit = () => fitMapBounds(map as unknown as Map, bounds as unknown as LatLngBounds);
   return { container, bounds, map, fit };

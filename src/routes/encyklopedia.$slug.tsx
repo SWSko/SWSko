@@ -26,8 +26,9 @@ export const Route = createFileRoute("/encyklopedia/$slug")({
       };
     }
     const description =
-      stripImageMarkers(entry.content ?? "").replace(/<[^>]*>/g, "").slice(0, 155) ||
-      "Heslo z meteorologickej encyklopédie SWSkopédia.";
+      stripImageMarkers(entry.content ?? "")
+        .replace(/<[^>]*>/g, "")
+        .slice(0, 155) || "Heslo z meteorologickej encyklopédie SWSkopédia.";
     const image =
       typeof entry.image_url === "string" && entry.image_url.startsWith("http")
         ? entry.image_url
@@ -130,7 +131,11 @@ function EncyclopediaDetailPage() {
         </div>
 
         <div className="mt-6">
-          <ShareButtons url={shareUrl} title={entry.title} description={stripImageMarkers(entry.content).slice(0, 160)} />
+          <ShareButtons
+            url={shareUrl}
+            title={entry.title}
+            description={stripImageMarkers(entry.content).slice(0, 160)}
+          />
         </div>
       </article>
     </main>

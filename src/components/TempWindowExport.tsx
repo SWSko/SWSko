@@ -12,7 +12,11 @@ import { Loader2, Moon, Sun } from "lucide-react";
 import { toast } from "sonner";
 import SocialDownloadButtons from "@/components/SocialDownloadButtons";
 import { getTempWindowExtremes } from "@/lib/temp-window.functions";
-import { renderTempWindowImage, tempWindowFilename, type RenderTempWindowInput } from "@/lib/temp-window-image";
+import {
+  renderTempWindowImage,
+  tempWindowFilename,
+  type RenderTempWindowInput,
+} from "@/lib/temp-window-image";
 import { renderTempWindowStoryImage } from "@/lib/temp-window-image-story";
 
 /** Admin export: nočné minimá (ráno) a denné maximá (večer) s dvoma zvýraznenými lokalitami. */
@@ -77,8 +81,8 @@ export default function TempWindowExport() {
           <DialogHeader>
             <DialogTitle>{mode === "night" ? "Nočné minimá" : "Denné maximá"}</DialogTitle>
             <DialogDescription>
-              Na mape sú zvýraznené dve lokality — najteplejšia a najchladnejšia. Stiahnuť môžete
-              vo formáte pre Facebook (1200 × 1200) alebo Instagram Story (1080 × 1920).
+              Na mape sú zvýraznené dve lokality — najteplejšia a najchladnejšia. Stiahnuť môžete vo
+              formáte pre Facebook (1200 × 1200) alebo Instagram Story (1080 × 1920).
             </DialogDescription>
           </DialogHeader>
           {preview ? (

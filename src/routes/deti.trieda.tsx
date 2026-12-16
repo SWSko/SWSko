@@ -11,7 +11,8 @@ export const Route = createFileRoute("/deti/trieda")({
       { title: "Kvíz o počasí pre celú triedu — na tabuľu a projektor | SWS" },
       {
         name: "description",
-        content: "Veľké otázky o počasí na interaktívnu tabuľu alebo projektor. Súťaž tímov, odhalenie odpovede a vysvetlenie.",
+        content:
+          "Veľké otázky o počasí na interaktívnu tabuľu alebo projektor. Súťaž tímov, odhalenie odpovede a vysvetlenie.",
       },
     ],
     links: [{ rel: "canonical", href: "https://swsko.sk/deti/trieda" }],
@@ -57,9 +58,12 @@ function ClassQuizPage() {
         <Link to="/deti" className="text-sm font-semibold text-primary hover:underline">
           ← Počasie pre deti
         </Link>
-        <h1 className="mt-3 text-3xl font-extrabold text-foreground sm:text-4xl">🧑‍🏫 Kvíz pre celú triedu</h1>
+        <h1 className="mt-3 text-3xl font-extrabold text-foreground sm:text-4xl">
+          🧑‍🏫 Kvíz pre celú triedu
+        </h1>
         <p className="mt-1 text-base text-muted-foreground">
-          Otvorte na tabuli alebo projektore. Tímy sa poradia, vyberú odpoveď a potom odhalíte správne riešenie.
+          Otvorte na tabuli alebo projektore. Tímy sa poradia, vyberú odpoveď a potom odhalíte
+          správne riešenie.
         </p>
 
         <div className="mt-4 flex flex-wrap gap-2">
@@ -84,7 +88,10 @@ function ClassQuizPage() {
           ))}
         </div>
 
-        <div id="trieda-tabula" className="kids-theme mt-5 flex flex-col rounded-3xl border-2 border-primary/20 bg-card p-5 shadow-sm sm:p-8 [&:fullscreen]:overflow-auto [&:fullscreen]:rounded-none [&:fullscreen]:p-10">
+        <div
+          id="trieda-tabula"
+          className="kids-theme mt-5 flex flex-col rounded-3xl border-2 border-primary/20 bg-card p-5 shadow-sm sm:p-8 [&:fullscreen]:overflow-auto [&:fullscreen]:rounded-none [&:fullscreen]:p-10"
+        >
           <div className="flex flex-wrap items-center justify-between gap-3">
             <span className="text-lg font-bold text-muted-foreground">
               Otázka {index + 1} / {questions.length}
@@ -102,7 +109,9 @@ function ClassQuizPage() {
           {q ? (
             <div className="mt-4 grid gap-6 lg:grid-cols-[1fr_320px]">
               <div>
-                <p className="kids-font text-3xl font-bold leading-tight text-foreground sm:text-5xl">{q.q}</p>
+                <p className="kids-font text-3xl font-bold leading-tight text-foreground sm:text-5xl">
+                  {q.q}
+                </p>
                 <div className="mt-6 grid gap-3">
                   {q.options.map((o, i) => {
                     const ok = revealed && i === q.correct;
@@ -111,7 +120,11 @@ function ClassQuizPage() {
                       <div
                         key={o}
                         className={`flex items-center gap-4 rounded-2xl border-4 px-5 py-4 text-2xl font-semibold sm:text-3xl ${
-                          ok ? "border-success bg-success/15" : dim ? "border-border opacity-40" : "border-border bg-background"
+                          ok
+                            ? "border-success bg-success/15"
+                            : dim
+                              ? "border-border opacity-40"
+                              : "border-border bg-background"
                         }`}
                       >
                         <span className="kids-font flex h-12 w-12 shrink-0 items-center justify-center rounded-full bg-primary text-2xl font-bold text-primary-foreground">
@@ -123,12 +136,18 @@ function ClassQuizPage() {
                   })}
                 </div>
                 {revealed ? (
-                  <p className="mt-5 rounded-2xl bg-success/10 p-4 text-xl text-foreground sm:text-2xl">💡 {q.why}</p>
+                  <p className="mt-5 rounded-2xl bg-success/10 p-4 text-xl text-foreground sm:text-2xl">
+                    💡 {q.why}
+                  </p>
                 ) : null}
               </div>
               <div className="hidden overflow-hidden rounded-3xl lg:block">
                 {q.image ? (
-                  <img src={q.image} alt={q.imageAlt} className="h-full max-h-80 w-full object-cover" />
+                  <img
+                    src={q.image}
+                    alt={q.imageAlt}
+                    className="h-full max-h-80 w-full object-cover"
+                  />
                 ) : topic ? (
                   <TopicArt topic={topic} className="h-full min-h-60" emojiSize="text-9xl" />
                 ) : null}
@@ -179,7 +198,9 @@ function ClassQuizPage() {
                   <button
                     type="button"
                     aria-label={`Tím ${i + 1}: ubrať bod`}
-                    onClick={() => setTeams((ts) => ts.map((v, j) => (j === i ? Math.max(0, v - 1) : v)))}
+                    onClick={() =>
+                      setTeams((ts) => ts.map((v, j) => (j === i ? Math.max(0, v - 1) : v)))
+                    }
                     className="rounded-full p-1 hover:bg-muted"
                   >
                     <Minus className="h-4 w-4" />

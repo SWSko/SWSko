@@ -80,8 +80,8 @@ function KontaktPage() {
 
       <div className="mt-8 rounded-2xl border border-dashed border-border bg-card/40 p-6 text-center sm:p-8">
         <p className="text-sm text-muted-foreground">
-          Kontaktný formulár je momentálne pozastavený. Ak nás chcete
-          kontaktovať, použite prosím e-mail alebo sociálne siete vyššie.
+          Kontaktný formulár je momentálne pozastavený. Ak nás chcete kontaktovať, použite prosím
+          e-mail alebo sociálne siete vyššie.
         </p>
       </div>
     </div>

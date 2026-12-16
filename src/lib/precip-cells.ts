@@ -44,13 +44,15 @@ function hullOf(points: [number, number][], bufferKm = BUFFER_KM): [number, numb
     (a[1] - o[1]) * (b[0] - o[0]) - (a[0] - o[0]) * (b[1] - o[1]);
   const lower: [number, number][] = [];
   for (const p of pts) {
-    while (lower.length >= 2 && cross(lower[lower.length - 2], lower[lower.length - 1], p) <= 0) lower.pop();
+    while (lower.length >= 2 && cross(lower[lower.length - 2], lower[lower.length - 1], p) <= 0)
+      lower.pop();
     lower.push(p);
   }
   const upper: [number, number][] = [];
   for (let i = pts.length - 1; i >= 0; i--) {
     const p = pts[i];
-    while (upper.length >= 2 && cross(upper[upper.length - 2], upper[upper.length - 1], p) <= 0) upper.pop();
+    while (upper.length >= 2 && cross(upper[upper.length - 2], upper[upper.length - 1], p) <= 0)
+      upper.pop();
     upper.push(p);
   }
   const hull = lower.slice(0, -1).concat(upper.slice(0, -1));
@@ -112,10 +114,15 @@ export function analyzePrecip(
     const cLat = clusterLatSum / members.length;
     const size0 = cellSizeKm(cLat);
     const area0 = members.length * size0.w * size0.h;
-    const maxLvl0 = robustLevel(inside.map((p) => p.level), opts.levelMinCells);
+    const maxLvl0 = robustLevel(
+      inside.map((p) => p.level),
+      opts.levelMinCells,
+    );
     const strongCells = inside.reduce((s, p) => s + (p.level >= 2 ? 1 : 0), 0);
     // drobné plôšky sú šum; intenzívne jadro prejde aj pri menšej ploche
-    if (!clusterPasses({ cells: members.length, areaKm2: area0, strongCells, level: maxLvl0 }, opts))
+    if (
+      !clusterPasses({ cells: members.length, areaKm2: area0, strongCells, level: maxLvl0 }, opts)
+    )
       return;
 
     for (const p of inside) {
@@ -141,7 +148,9 @@ export function analyzePrecip(
     for (const p of inside) tally.set(p.okres, (tally.get(p.okres) ?? 0) + 1);
     const okresy = [...tally.entries()].sort((a, b) => b[1] - a[1]).map(([n]) => n);
     const label =
-      okresy.length > 2 ? `${okresy.slice(0, 2).join(" / ")} +${okresy.length - 2}` : okresy.join(" / ");
+      okresy.length > 2
+        ? `${okresy.slice(0, 2).join(" / ")} +${okresy.length - 2}`
+        : okresy.join(" / ");
 
     cells.push({
       id: `precip-${start}-${inside.length}`,

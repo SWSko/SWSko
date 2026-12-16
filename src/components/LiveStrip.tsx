@@ -1,7 +1,15 @@
 import { useQuery } from "@tanstack/react-query";
 import { useServerFn } from "@tanstack/react-start";
 import { Link } from "@tanstack/react-router";
-import { ZapIcon, WindIcon, ThermometerSunIcon, ThermometerSnowflakeIcon, CloudRainIcon, CloudFogIcon, type LucideIcon } from "lucide-react";
+import {
+  ZapIcon,
+  WindIcon,
+  ThermometerSunIcon,
+  ThermometerSnowflakeIcon,
+  CloudRainIcon,
+  CloudFogIcon,
+  type LucideIcon,
+} from "lucide-react";
 import { useT, type TranslationKey } from "@/i18n";
 import { useHomeCountry } from "@/hooks/useHomeCountry";
 import { getLiveStrip, type LiveStripItem } from "@/lib/live-strip.functions";

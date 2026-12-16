@@ -16,7 +16,8 @@ export const sk = {
   "kids.topicNotFoundTitle": "Takú tému tu nemáme",
   "kids.backToKidsLink": "Späť na Počasie pre deti",
   "kids.bigQuizTitle": "Veľký kvíz o počasí",
-  "kids.bigQuizIntro": "Otázky zo všetkých tém v náhodnom poradí. Po každej odpovedi sa dozvieš, prečo je správna.",
+  "kids.bigQuizIntro":
+    "Otázky zo všetkých tém v náhodnom poradí. Po každej odpovedi sa dozvieš, prečo je správna.",
   "kids.quizzesByTopic": "Kvízy podľa tém",
   "kids.illustrationAlt": "Ilustrácia — {title}",
   "kids.whatIsIt": "Čo to vlastne je?",
@@ -41,15 +42,18 @@ export const sk = {
   "kids.howToLead": "Ako hodinu viesť",
   "kids.leadStep1": "Otvorte tému a spoločne prečítajte časť „Čo to vlastne je“ (5 min).",
   "kids.leadStep2": "Prejdite krokmi vzniku javu — deti ich môžu zahrať alebo nakresliť (10 min).",
-  "kids.leadStep3": "Vysvetlite pravidlá vonku a doma; nechajte deti pridať vlastné príklady (5 min).",
-  "kids.leadStep4": "Spustite kvíz — každý žiak hlasuje rukou, potom sa ukáže správna odpoveď (5–10 min).",
+  "kids.leadStep3":
+    "Vysvetlite pravidlá vonku a doma; nechajte deti pridať vlastné príklady (5 min).",
+  "kids.leadStep4":
+    "Spustite kvíz — každý žiak hlasuje rukou, potom sa ukáže správna odpoveď (5–10 min).",
   "kids.topicsOverview": "Prehľad tém",
   "kids.goals": "Ciele",
   "kids.discussionQuestions": "Otázky do diskusie",
   "kids.experiment": "Pokus",
   "kids.openTopic": "Otvoriť tému {topic} →",
   "kids.rulesAlways": "Pravidlá, ktoré platia vždy",
-  "kids.teachersFooter": "Materiál pripravila komunita Severe Weather Slovakia. Ak vám v podkladoch niečo chýba, napíšte nám na info@swsko.sk.",
+  "kids.teachersFooter":
+    "Materiál pripravila komunita Severe Weather Slovakia. Ak vám v podkladoch niečo chýba, napíšte nám na info@swsko.sk.",
   "kids.quizDefaultTitle": "Kvíz",
   "kids.result": "Výsledok",
   "kids.tryAgain": "Skúsiť znova",

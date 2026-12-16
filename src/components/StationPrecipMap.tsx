@@ -11,7 +11,12 @@ import type { FeatureCollection } from "geojson";
 import { useServerFn } from "@tanstack/react-start";
 import { CloudRain, Loader2, RefreshCw } from "lucide-react";
 import { DISTRICT_BASE_STYLE } from "@/lib/geo-utils";
-import { getStationPrecipSums, getPrecipHistoryBounds, preparePrecipArchiveHour, type StationPrecipSum } from "@/lib/station-precip.functions";
+import {
+  getStationPrecipSums,
+  getPrecipHistoryBounds,
+  preparePrecipArchiveHour,
+  type StationPrecipSum,
+} from "@/lib/station-precip.functions";
 import { archiveHours } from "@/lib/shmu-rain-archive";
 import StationPrecipImageExport from "@/components/StationPrecipImageExport";
 import { Button } from "@/components/ui/button";
@@ -84,11 +89,18 @@ export default function StationPrecipMap() {
   const isMobile = useIsMobile();
   const [stations, setStations] = useState<MapStation[]>([]);
   const heatPoints = useMemo<HeatPoint[]>(
-    () => stations.filter((s) => s.lat != null && s.lon != null).map((s) => ({ lat: s.lat as number, lon: s.lon as number, v: s.mm })),
+    () =>
+      stations
+        .filter((s) => s.lat != null && s.lon != null)
+        .map((s) => ({ lat: s.lat as number, lon: s.lon as number, v: s.mm })),
     [stations],
   );
   const top = useMemo(
-    () => stations.filter((s) => s.mm >= 0.1).sort((a, b) => b.mm - a.mm).slice(0, 10),
+    () =>
+      stations
+        .filter((s) => s.mm >= 0.1)
+        .sort((a, b) => b.mm - a.mm)
+        .slice(0, 10),
     [stations],
   );
   const [label, setLabel] = useState<string | null>(null);
@@ -116,7 +128,10 @@ export default function StationPrecipMap() {
     const prepare = async () => {
       if (selectedHours !== 1 && selectedHours !== 6 && selectedHours !== 24) {
         const available = await fetchBounds();
-        const range = { from: new Date(Date.parse(available.newest) - selectedHours * 3_600_000).toISOString(), to: available.newest };
+        const range = {
+          from: new Date(Date.parse(available.newest) - selectedHours * 3_600_000).toISOString(),
+          to: available.newest,
+        };
         for (const hour of archiveHours(range)) {
           if (id !== requestId.current) return null;
           await prepareHour({ data: { hour } });
@@ -132,8 +147,12 @@ export default function StationPrecipMap() {
         setStations(res.stations);
         setLabel(res.label);
       })
-      .catch(() => { if (id === requestId.current) setFailed(true); })
-      .finally(() => { if (id === requestId.current) setLoading(false); });
+      .catch(() => {
+        if (id === requestId.current) setFailed(true);
+      })
+      .finally(() => {
+        if (id === requestId.current) setLoading(false);
+      });
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [hours]);
 
@@ -148,7 +167,6 @@ export default function StationPrecipMap() {
       ? t(`map.stprecip.hours.${hours}` as "map.stprecip.hours.24")
       : `${hours} h`;
 
-
   const wettest = useMemo(
     () => stations.reduce((best, s) => (s.mm > (best?.mm ?? 0) ? s : best), stations[0]),
     [stations],
@@ -162,7 +180,10 @@ export default function StationPrecipMap() {
     if (!Number.isFinite(limit)) return stations;
     const cap = isMobile ? Math.round((limit as number) * 0.6) : (limit as number);
     // pár najvýdatnejších staníc vždy, zvyšok rovnomerne po celej mape
-    const top = [...stations].filter((s) => s.mm > 0).sort((a, b) => b.mm - a.mm).slice(0, 5);
+    const top = [...stations]
+      .filter((s) => s.mm > 0)
+      .sort((a, b) => b.mm - a.mm)
+      .slice(0, 5);
     const topIds = new Set(top.map((s) => s.id));
     const rest = stations.filter((s) => !topIds.has(s.id));
     return [...top, ...thinStations(rest, Math.max(0, cap - top.length))];
@@ -217,7 +238,9 @@ export default function StationPrecipMap() {
       </div>
 
       <HeatToggle on={heat} onChange={setHeat} />
-      <div className={`relative w-full overflow-hidden rounded-xl border border-border bg-map-surface ${mapAspectClass("sk")}`}>
+      <div
+        className={`relative w-full overflow-hidden rounded-xl border border-border bg-map-surface ${mapAspectClass("sk")}`}
+      >
         <MapContainer
           zoomSnap={0.25}
           center={[48.7, 19.7]}
@@ -234,8 +257,19 @@ export default function StationPrecipMap() {
           {geo ? (
             <>
               <PrecipMapBounds data={geo} />
-              <GeoJSON key={heat ? "heat" : "plain"} data={geo} style={() => ({ ...DISTRICT_BASE_STYLE, ...(heat ? { fillOpacity: 0 } : {}) })} />
-              {heat && geo ? <HeatLayer points={heatPoints} clip={geo} stops={HEAT_SCALES.precip} minValue={0.1} /> : null}
+              <GeoJSON
+                key={heat ? "heat" : "plain"}
+                data={geo}
+                style={() => ({ ...DISTRICT_BASE_STYLE, ...(heat ? { fillOpacity: 0 } : {}) })}
+              />
+              {heat && geo ? (
+                <HeatLayer
+                  points={heatPoints}
+                  clip={geo}
+                  stops={HEAT_SCALES.precip}
+                  minValue={0.1}
+                />
+              ) : null}
             </>
           ) : null}
           <ZoomListener onZoom={setZoom} />
@@ -286,14 +320,17 @@ export default function StationPrecipMap() {
             <span className="shrink-0">100+ mm</span>
           </span>
         ) : null}
-        {(heat ? [] : [
-          { label: t("map.stprecip.legend.dry"), color: mmColor(0) },
-          { label: "≤ 1 mm", color: mmColor(0.5) },
-          { label: "1–5 mm", color: mmColor(3) },
-          { label: "5–15 mm", color: mmColor(10) },
-          { label: "15–30 mm", color: mmColor(20) },
-          { label: "> 30 mm", color: mmColor(40) },
-        ]).map((item) => (
+        {(heat
+          ? []
+          : [
+              { label: t("map.stprecip.legend.dry"), color: mmColor(0) },
+              { label: "≤ 1 mm", color: mmColor(0.5) },
+              { label: "1–5 mm", color: mmColor(3) },
+              { label: "5–15 mm", color: mmColor(10) },
+              { label: "15–30 mm", color: mmColor(20) },
+              { label: "> 30 mm", color: mmColor(40) },
+            ]
+        ).map((item) => (
           <span
             key={item.label}
             className="flex items-center gap-1.5 rounded-full border border-border px-2 py-0.5 text-muted-foreground"
@@ -322,9 +359,14 @@ export default function StationPrecipMap() {
           <ol className="grid gap-x-6 gap-y-1 sm:grid-cols-2">
             {top.map((s, i) => (
               <li key={s.id} className="flex items-baseline gap-2">
-                <span className="w-4 shrink-0 text-right tabular-nums text-muted-foreground">{i + 1}.</span>
+                <span className="w-4 shrink-0 text-right tabular-nums text-muted-foreground">
+                  {i + 1}.
+                </span>
                 <span className="truncate text-foreground">{s.name}</span>
-                <span className="ml-auto shrink-0 font-semibold tabular-nums" style={{ color: mmColor(s.mm) }}>
+                <span
+                  className="ml-auto shrink-0 font-semibold tabular-nums"
+                  style={{ color: mmColor(s.mm) }}
+                >
                   {fmtMm(s.mm)} mm
                 </span>
               </li>

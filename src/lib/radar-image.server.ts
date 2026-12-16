@@ -115,7 +115,7 @@ function fillRings(canvas: Canvas, rings: Ring[], rgb: [number, number, number])
     for (let k = 0; k + 1 < xs.length; k += 2) {
       const from = Math.max(0, Math.round(xs[k]!));
       const to = Math.min(W - 1, Math.round(xs[k + 1]!));
-      
+
       for (let x = from; x <= to; x++) canvas.blend(x, y, rgb, 1);
     }
   }
@@ -225,7 +225,6 @@ export async function renderRadarMapPng(
   // radarový prekryv len nad pevninou (mimo mapy nekreslíme)
   const grid = withRadar ? await latestGrid() : null;
   if (grid) {
-
     const yN = mercY(grid.bounds.north);
     const yS = mercY(grid.bounds.south);
     const insideLand = new Uint8Array(W * H);
@@ -297,5 +296,4 @@ export async function renderRadarMapPng(
   }
 
   return { png: canvas.png(), radarTime: grid?.time ?? null };
-
 }

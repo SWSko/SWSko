@@ -2,9 +2,7 @@
 
 export const FB_API_VERSION = "v22.0";
 
-export type FacebookPublishResult =
-  | { ok: true; postId: string }
-  | { ok: false; error: string };
+export type FacebookPublishResult = { ok: true; postId: string } | { ok: false; error: string };
 
 /** Prekladá surové chyby z Graph API do zrozumiteľných hlášok. */
 export function friendlyFacebookError(raw: string, code?: number): string {
@@ -25,8 +23,7 @@ export function friendlyFacebookError(raw: string, code?: number): string {
 }
 
 export type FacebookConnectionTest =
-  | { ok: true; pageId: string; pageName: string }
-  | { ok: false; error: string };
+  { ok: true; pageId: string; pageName: string } | { ok: false; error: string };
 
 /**
  * Zistí skutočné Page ID priamo z tokenu. Ak je v nastaveniach uložené
@@ -59,9 +56,7 @@ export async function testFacebookConnection(params: {
   pageAccessToken: string;
 }): Promise<FacebookConnectionTest> {
   const pageId = await resolveFacebookPageId(params.pageAccessToken, params.pageId);
-  const url = new URL(
-    `https://graph.facebook.com/${FB_API_VERSION}/${encodeURIComponent(pageId)}`,
-  );
+  const url = new URL(`https://graph.facebook.com/${FB_API_VERSION}/${encodeURIComponent(pageId)}`);
   url.searchParams.set("fields", "id,name");
   url.searchParams.set("access_token", params.pageAccessToken);
 
@@ -203,7 +198,10 @@ export async function commentOnFacebookPost(params: {
     }
     return { ok: true };
   } catch (err) {
-    return { ok: false, error: err instanceof Error ? err.message : "Komentár sa nepodarilo pridať." };
+    return {
+      ok: false,
+      error: err instanceof Error ? err.message : "Komentár sa nepodarilo pridať.",
+    };
   }
 }
 

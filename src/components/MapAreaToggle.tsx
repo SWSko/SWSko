@@ -17,7 +17,11 @@ export function MapAreaToggle({
   only?: string;
 }) {
   return (
-    <div className={`inline-flex rounded-lg border border-border/70 bg-card/60 p-0.5 text-xs ${className}`} role="group" aria-label="Výrez mapy">
+    <div
+      className={`inline-flex rounded-lg border border-border/70 bg-card/60 p-0.5 text-xs ${className}`}
+      role="group"
+      aria-label="Výrez mapy"
+    >
       {(only
         ? ([["sk", only]] as const)
         : ([
@@ -31,7 +35,9 @@ export function MapAreaToggle({
           aria-pressed={!extra?.active && area === value}
           onClick={() => onChange(value)}
           className={`rounded-md px-3 py-1 font-medium transition-colors ${
-            !extra?.active && area === value ? "bg-primary text-primary-foreground" : "text-muted-foreground hover:text-foreground"
+            !extra?.active && area === value
+              ? "bg-primary text-primary-foreground"
+              : "text-muted-foreground hover:text-foreground"
           }`}
         >
           {text}
@@ -43,7 +49,9 @@ export function MapAreaToggle({
           aria-pressed={extra.active}
           onClick={extra.onSelect}
           className={`rounded-md px-3 py-1 font-medium transition-colors ${
-            extra.active ? "bg-primary text-primary-foreground" : "text-muted-foreground hover:text-foreground"
+            extra.active
+              ? "bg-primary text-primary-foreground"
+              : "text-muted-foreground hover:text-foreground"
           }`}
         >
           {extra.label}

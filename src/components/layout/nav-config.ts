@@ -204,8 +204,16 @@ export function navFor(country: CountryCode): NavEntry[] {
             id: "stats",
             labelKey: "nav.stats" as TranslationKey,
             items: [
-              { to: "/odchylky", labelKey: "nav.anomaly" as TranslationKey, descKey: "nav.anomaly.desc" as TranslationKey },
-              { to: "/bleskova-bilancia", labelKey: "nav.lightningBalance" as TranslationKey, descKey: "nav.lightningBalance.desc" as TranslationKey },
+              {
+                to: "/odchylky",
+                labelKey: "nav.anomaly" as TranslationKey,
+                descKey: "nav.anomaly.desc" as TranslationKey,
+              },
+              {
+                to: "/bleskova-bilancia",
+                labelKey: "nav.lightningBalance" as TranslationKey,
+                descKey: "nav.lightningBalance.desc" as TranslationKey,
+              },
             ],
           },
         ]
@@ -249,7 +257,8 @@ export const SHARED_PATHS = [
 /** Ekvivalent aktuálnej stránky v inej krajine. */
 export function equivalentPath(pathname: string, from: CountryCode, to: CountryCode): string {
   const prefix = COUNTRIES[from].prefix;
-  const base = prefix && pathname.startsWith(prefix) ? pathname.slice(prefix.length) || "/" : pathname;
+  const base =
+    prefix && pathname.startsWith(prefix) ? pathname.slice(prefix.length) || "/" : pathname;
   if (SHARED_PATHS.includes(base)) return countryPath(to, base);
   // Krajiny nemajú vlastnú úvodnú stránku — spoločná domovská obrazovka s prepínačom.
   return "/";

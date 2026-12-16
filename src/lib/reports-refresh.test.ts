@@ -13,7 +13,14 @@ describe("reports cache refresh", () => {
   });
   it("refreshes Hungary and Poland together with the other countries after submission", async () => {
     const client = new QueryClient();
-    const keys = [["reports", "hu"], ["reports", "pl"], ["reports", "cz"], ["reports", "at"], ["reports", "list"], ["reports", "history"]];
+    const keys = [
+      ["reports", "hu"],
+      ["reports", "pl"],
+      ["reports", "cz"],
+      ["reports", "at"],
+      ["reports", "list"],
+      ["reports", "history"],
+    ];
     for (const key of keys) client.setQueryData(key, []);
     client.setQueryData(["stations"], []);
     await refreshReports(client);

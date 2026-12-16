@@ -47,13 +47,20 @@ export default function MapFullscreen() {
     const owner = {};
     let base: L.LatLngBounds | null = null;
     const update = () => {
-      const max = map.options.maxBounds ? L.latLngBounds(map.options.maxBounds as L.LatLngBoundsLiteral) : null;
+      const max = map.options.maxBounds
+        ? L.latLngBounds(map.options.maxBounds as L.LatLngBoundsLiteral)
+        : null;
       const target = max ? max.pad(-0.07) : (base ??= map.getBounds());
       const b = map.getBounds();
       const zoomed =
         b.getNorth() - b.getSouth() < 0.85 * (target.getNorth() - target.getSouth()) &&
         b.getEast() - b.getWest() < 0.85 * (target.getEast() - target.getWest());
-      setZoomView(owner, zoomed ? { south: b.getSouth(), west: b.getWest(), north: b.getNorth(), east: b.getEast() } : null);
+      setZoomView(
+        owner,
+        zoomed
+          ? { south: b.getSouth(), west: b.getWest(), north: b.getNorth(), east: b.getEast() }
+          : null,
+      );
     };
     map.on("moveend", update);
     return () => {

@@ -51,8 +51,7 @@ export default function HomeTemperatureMap({ areaToggle = false }: { areaToggle?
 
   const readings = data ?? [];
   const sorted = useMemo(
-    () =>
-      readings.filter((r) => !isExcludedFromTemp(r.name)).sort((a, b) => b.temp - a.temp),
+    () => readings.filter((r) => !isExcludedFromTemp(r.name)).sort((a, b) => b.temp - a.temp),
     [readings],
   );
   const max = sorted[0];
@@ -105,9 +104,13 @@ export default function HomeTemperatureMap({ areaToggle = false }: { areaToggle?
                 <ArrowUp className="h-3.5 w-3.5 text-orange-400 sm:h-4 sm:w-4" />
                 {t("home.highestTemp")}
               </div>
-              <p className="mt-1 text-2xl font-extrabold text-orange-400 sm:text-3xl">{fmtC(max.temp)}</p>
+              <p className="mt-1 text-2xl font-extrabold text-orange-400 sm:text-3xl">
+                {fmtC(max.temp)}
+              </p>
               <p className="truncate text-sm text-muted-foreground">{max.name}</p>
-              <p className="text-[10px] text-muted-foreground sm:text-[11px]">{t("home.measuredAt", { time: hhmm(max.obsTime) })}</p>
+              <p className="text-[10px] text-muted-foreground sm:text-[11px]">
+                {t("home.measuredAt", { time: hhmm(max.obsTime) })}
+              </p>
             </div>
           </div>
 
@@ -117,9 +120,13 @@ export default function HomeTemperatureMap({ areaToggle = false }: { areaToggle?
                 <ArrowDown className="h-3.5 w-3.5 text-sky-400 sm:h-4 sm:w-4" />
                 {t("home.lowestTemp")}
               </div>
-              <p className="mt-1 text-2xl font-extrabold text-sky-400 sm:text-3xl">{fmtC(min.temp)}</p>
+              <p className="mt-1 text-2xl font-extrabold text-sky-400 sm:text-3xl">
+                {fmtC(min.temp)}
+              </p>
               <p className="truncate text-sm text-muted-foreground">{min.name}</p>
-              <p className="text-[10px] text-muted-foreground sm:text-[11px]">{t("home.measuredAt", { time: hhmm(min.obsTime) })}</p>
+              <p className="text-[10px] text-muted-foreground sm:text-[11px]">
+                {t("home.measuredAt", { time: hhmm(min.obsTime) })}
+              </p>
             </div>
           </div>
         </div>
@@ -139,7 +146,9 @@ export default function HomeTemperatureMap({ areaToggle = false }: { areaToggle?
                 aria-pressed={view === key}
                 onClick={() => setView(key)}
                 className={`rounded-md px-3 py-1.5 text-sm font-medium transition-colors ${
-                  view === key ? "bg-primary text-primary-foreground" : "text-muted-foreground hover:text-foreground"
+                  view === key
+                    ? "bg-primary text-primary-foreground"
+                    : "text-muted-foreground hover:text-foreground"
                 }`}
               >
                 {label}
@@ -152,8 +161,8 @@ export default function HomeTemperatureMap({ areaToggle = false }: { areaToggle?
       {trend ? (
         <div className="mx-auto w-full max-w-7xl px-4 sm:px-6">
           <p className="mb-3 max-w-3xl text-sm text-muted-foreground">
-            O koľko °C sa na staniciach oteplilo (červená) alebo ochladilo (modrá) oproti meraniu spred
-            hodiny. Porovnávajú sa 10-minútové záznamy staníc.
+            O koľko °C sa na staniciach oteplilo (červená) alebo ochladilo (modrá) oproti meraniu
+            spred hodiny. Porovnávajú sa 10-minútové záznamy staníc.
           </p>
           <ClientOnly fallback={null}>
             <Suspense
@@ -187,15 +196,15 @@ export default function HomeTemperatureMap({ areaToggle = false }: { areaToggle?
                 </div>
               }
             >
-            <Suspense
-              fallback={
-                <div className="flex h-full w-full items-center justify-center rounded-xl border border-border bg-card/40">
-                  <Loader2 className="h-8 w-8 animate-spin text-primary" />
-                </div>
-              }
-            >
-              <TemperatureMap readings={readings} area={area} className="sm:rounded-xl" />
-            </Suspense>
+              <Suspense
+                fallback={
+                  <div className="flex h-full w-full items-center justify-center rounded-xl border border-border bg-card/40">
+                    <Loader2 className="h-8 w-8 animate-spin text-primary" />
+                  </div>
+                }
+              >
+                <TemperatureMap readings={readings} area={area} className="sm:rounded-xl" />
+              </Suspense>
             </SectionBoundary>
           </ClientOnly>
         </div>

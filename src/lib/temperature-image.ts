@@ -73,7 +73,14 @@ export async function renderTemperatureImage(
   const project = await drawAreaBaseMap(ctx, geo, mapBox, area);
   const heatOn = getHeatMode("temp") && area !== "region";
   const opts = getExportOptions();
-  if (heatOn) drawHeatOverlay(ctx, geo, project, withCoords.map((s) => ({ lat: s.lat as number, lon: s.lon as number, v: s.temp })), "temp");
+  if (heatOn)
+    drawHeatOverlay(
+      ctx,
+      geo,
+      project,
+      withCoords.map((s) => ({ lat: s.lat as number, lon: s.lon as number, v: s.temp })),
+      "temp",
+    );
 
   // vykreslíme popisky bez prekrytia — najteplejšia a najchladnejšia stanica majú vždy prednosť,
   // aby sedeli s hodnotami v kartách pod mapou
@@ -81,7 +88,9 @@ export async function renderTemperatureImage(
   const rest = withCoords
     .filter((s) => s !== hottest && s !== coldest)
     .sort((a, b) => Math.abs(b.temp - median) - Math.abs(a.temp - median) || b.temp - a.temp);
-  const priority = [hottest, coldest, ...rest, ...(area === "region" ? neighbors : [])].filter(Boolean) as StationReading[];
+  const priority = [hottest, coldest, ...rest, ...(area === "region" ? neighbors : [])].filter(
+    Boolean,
+  ) as StationReading[];
   const placed: Array<{ x: number; y: number }> = [];
 
   for (const s of !heatOn || opts.showValues ? priority : []) {
@@ -182,7 +191,16 @@ export async function renderTemperatureImage(
     );
   }
 
-  if (heatOn) drawHeatLegend(ctx, "temp", 48, opts.showTop ? y2 + cardH + 30 : y, W - 96, "°C", PALETTE.muted);
+  if (heatOn)
+    drawHeatLegend(
+      ctx,
+      "temp",
+      48,
+      opts.showTop ? y2 + cardH + 30 : y,
+      W - 96,
+      "°C",
+      PALETTE.muted,
+    );
 
   drawFooter(ctx, "Dáta: SHMÚ open data");
 

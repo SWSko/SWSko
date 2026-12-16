@@ -53,7 +53,9 @@ export default function HomePage({ fixedCountry }: { fixedCountry?: CountryCode 
 
   return (
     <>
-      <SectionBoundary><LiveStrip /></SectionBoundary>
+      <SectionBoundary>
+        <LiveStrip />
+      </SectionBoundary>
       <section className="relative overflow-hidden bg-gradient-hero">
         <div className="mx-auto flex w-full max-w-7xl flex-col items-center gap-2 px-4 py-5 text-center sm:px-6 sm:py-6">
           <span className="inline-flex items-center gap-1.5 rounded-full border border-border/60 bg-card/60 px-2.5 py-0.5 text-[11px] font-medium text-muted-foreground backdrop-blur">
@@ -63,10 +65,8 @@ export default function HomePage({ fixedCountry }: { fixedCountry?: CountryCode 
           <h1 className="max-w-4xl text-xl font-extrabold leading-tight tracking-tight sm:text-2xl">
             Severe Weather <span className="text-gradient-primary">Slovakia</span>
           </h1>
-          <p className="max-w-xl text-xs text-muted-foreground sm:text-sm">
-            {t("home.subtitle")}
-          </p>
-          
+          <p className="max-w-xl text-xs text-muted-foreground sm:text-sm">{t("home.subtitle")}</p>
+
           <div className="flex flex-wrap justify-center gap-2 pt-1">
             <Link
               to={hero.forecast}
@@ -97,15 +97,21 @@ export default function HomePage({ fixedCountry }: { fixedCountry?: CountryCode 
 
       {country !== "SK" ? (
         <>
-        <SectionBoundary><FlashNews country={country} /></SectionBoundary>
-        <ClientOnly fallback={<SectionSkeleton tall />}>
-          <Suspense fallback={<SectionSkeleton tall />}>
-            <SectionBoundary><CountryHome country={country} /></SectionBoundary>
-          </Suspense>
-        </ClientOnly>
+          <SectionBoundary>
+            <FlashNews country={country} />
+          </SectionBoundary>
+          <ClientOnly fallback={<SectionSkeleton tall />}>
+            <Suspense fallback={<SectionSkeleton tall />}>
+              <SectionBoundary>
+                <CountryHome country={country} />
+              </SectionBoundary>
+            </Suspense>
+          </ClientOnly>
         </>
       ) : (
-        <SectionBoundary><SkHome /></SectionBoundary>
+        <SectionBoundary>
+          <SkHome />
+        </SectionBoundary>
       )}
     </>
   );
@@ -115,39 +121,63 @@ function SkHome() {
   return (
     <>
       <ClientOnly fallback={null}>
-        <SectionBoundary><SetupReminder /></SectionBoundary>
+        <SectionBoundary>
+          <SetupReminder />
+        </SectionBoundary>
       </ClientOnly>
       <SeasonalShortcuts />
       <ClientOnly fallback={null}>
-        <SectionBoundary><HomeDistrictWarnings /></SectionBoundary>
+        <SectionBoundary>
+          <HomeDistrictWarnings />
+        </SectionBoundary>
       </ClientOnly>
-      <SectionBoundary><FlashNews country="SK" /></SectionBoundary>
+      <SectionBoundary>
+        <FlashNews country="SK" />
+      </SectionBoundary>
       <ClientOnly fallback={null}>
-        <SectionBoundary><StormForecastBanner /></SectionBoundary>
-        <SectionBoundary><StormForecastBanner kind="sneh" /></SectionBoundary>
+        <SectionBoundary>
+          <StormForecastBanner />
+        </SectionBoundary>
+        <SectionBoundary>
+          <StormForecastBanner kind="sneh" />
+        </SectionBoundary>
       </ClientOnly>
-      <SectionBoundary><StaleDataNotice /></SectionBoundary>
+      <SectionBoundary>
+        <StaleDataNotice />
+      </SectionBoundary>
       {/* „Tu a teraz“ (poloha) a „Moje počasie“ (domovský okres) v jednej karte */}
       {/* na mobile je „Tu a teraz“ v spodnej lište (/tu-a-teraz) – na úvode šetríme miesto */}
       <div className="hidden sm:block">
-        <SectionBoundary><HereNow extra={<HomeMyWeather embedded />} /></SectionBoundary>
+        <SectionBoundary>
+          <HereNow extra={<HomeMyWeather embedded />} />
+        </SectionBoundary>
       </div>
       {/* dáta prídu zo servera spolu s HTML (routes/index.tsx) – bez poskakovania */}
-      <SectionBoundary><HomeTemperatureMap /></SectionBoundary>
-      <SectionBoundary><HomeDayRecords /></SectionBoundary>
+      <SectionBoundary>
+        <HomeTemperatureMap />
+      </SectionBoundary>
+      <SectionBoundary>
+        <HomeDayRecords />
+      </SectionBoundary>
       <ClientOnly fallback={<SectionSkeleton tall />}>
         <Suspense fallback={<SectionSkeleton tall />}>
-          <SectionBoundary><HomeReportsMap /></SectionBoundary>
+          <SectionBoundary>
+            <HomeReportsMap />
+          </SectionBoundary>
         </Suspense>
       </ClientOnly>
       <ClientOnly fallback={<SectionSkeleton />}>
         <Suspense fallback={<SectionSkeleton />}>
-          <SectionBoundary><HomeFavoriteStations /></SectionBoundary>
+          <SectionBoundary>
+            <HomeFavoriteStations />
+          </SectionBoundary>
         </Suspense>
       </ClientOnly>
       <ClientOnly fallback={<SectionSkeleton />}>
         <Suspense fallback={<SectionSkeleton />}>
-          <SectionBoundary><HomeSkyToday /></SectionBoundary>
+          <SectionBoundary>
+            <HomeSkyToday />
+          </SectionBoundary>
         </Suspense>
       </ClientOnly>
     </>

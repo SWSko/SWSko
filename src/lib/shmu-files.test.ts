@@ -12,7 +12,12 @@ function mockShmu(today: Record<string, unknown[]>, yesterday: Record<string, un
     const url = String(input);
     const files = url.includes("/20261211/") ? today : yesterday;
     if (url.endsWith("/")) {
-      return new Response(Object.keys(files).reverse().map((f) => `<a href="${f}">x</a>`).join(""));
+      return new Response(
+        Object.keys(files)
+          .reverse()
+          .map((f) => `<a href="${f}">x</a>`)
+          .join(""),
+      );
     }
     const name = url.slice(url.lastIndexOf("/") + 1);
     return new Response(JSON.stringify({ data: files[name] ?? [] }));

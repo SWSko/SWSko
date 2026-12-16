@@ -22,7 +22,10 @@ export function formatSnowText(depthCm: number, note: string): string {
 }
 
 /** Vytiahne výšku snehu a poznámku z textu hlásenia. */
-export function parseSnowText(text: string | null | undefined): { depth: number | null; note: string } {
+export function parseSnowText(text: string | null | undefined): {
+  depth: number | null;
+  note: string;
+} {
   const m = (text ?? "").match(PREFIX);
   if (!m) return { depth: null, note: text ?? "" };
   return { depth: Number(m[1]), note: (text ?? "").slice(m[0].length) };
@@ -53,7 +56,9 @@ export const SNOW_QUICK = [0, 2, 5, 10, 15, 20, 30, 50];
  * Ultrazvukové snímače snehu niekedy hlásia nezmysly (napr. 119 cm v Podunajsku, kým okolie má 0–5 cm).
  * Stanicu vyradíme, ak je výrazne vyššia než medián jej 3 najbližších susedov (do 100 km).
  */
-export function plausibleSnowStations<T extends { lat: number; lon: number; depth: number }>(list: T[]): T[] {
+export function plausibleSnowStations<T extends { lat: number; lon: number; depth: number }>(
+  list: T[],
+): T[] {
   const km = (a: T, b: T) => {
     const dy = (a.lat - b.lat) * 111;
     const dx = (a.lon - b.lon) * 111 * Math.cos((a.lat * Math.PI) / 180);

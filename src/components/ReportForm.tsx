@@ -21,7 +21,12 @@ import { refreshReports } from "@/lib/reports-refresh";
 
 /** Voliteľná intenzita podľa typu javu; uloží sa na začiatok textu hlásenia. */
 const INTENSITY: Record<string, string[]> = {
-  Krupobitie: ["hrach (do 1 cm)", "lieskový orech (2 cm)", "vlašský orech (3–4 cm)", "vajce a väčšie (5 cm+)"],
+  Krupobitie: [
+    "hrach (do 1 cm)",
+    "lieskový orech (2 cm)",
+    "vlašský orech (3–4 cm)",
+    "vajce a väčšie (5 cm+)",
+  ],
   Sneženie: ["poprašok", "do 5 cm", "5–15 cm", "nad 15 cm"],
   "Silný vietor": ["bez škôd", "polámané konáre", "vyvrátené stromy", "škody na stavbách"],
   Záplava: ["voda na ceste", "zatopené dvory a pivnice", "zatopené domy"],
@@ -43,7 +48,11 @@ function distKm(aLat: number, aLon: number, bLat: number, bLon: number) {
 }
 
 /** Najbližšia obec (SK) alebo okres (ostatné krajiny) k polohe používateľa. */
-export async function placeFromPosition(country: CountryCode, lat: number, lon: number): Promise<Place | null> {
+export async function placeFromPosition(
+  country: CountryCode,
+  lat: number,
+  lon: number,
+): Promise<Place | null> {
   let list: Place[];
   if (country === "SK") {
     obceCache ??= (await fetch("/data/sk-obce.json").then((r) => r.json())) as Place[];
@@ -163,7 +172,9 @@ export default function ReportForm({
       let obrazok_url: string | null = null;
       if (photo) {
         try {
-          obrazok_url = (await uploadPhotoFn({ data: { base64: await compressReportPhoto(photo) } })).url;
+          obrazok_url = (
+            await uploadPhotoFn({ data: { base64: await compressReportPhoto(photo) } })
+          ).url;
         } catch {
           toast.error("Fotku sa nepodarilo nahrať, hlásenie odošleme bez nej.");
         }
@@ -275,7 +286,11 @@ export default function ReportForm({
           disabled={submitting || locating}
           className="h-11 w-full gap-2"
         >
-          {locating ? <Loader2 className="h-4 w-4 animate-spin" /> : <LocateFixed className="h-4 w-4" />}
+          {locating ? (
+            <Loader2 className="h-4 w-4 animate-spin" />
+          ) : (
+            <LocateFixed className="h-4 w-4" />
+          )}
           {locating ? t("report.form.locating") : t("report.form.useLocation")}
         </Button>
         {form.lat != null && form.okres ? (
@@ -327,7 +342,9 @@ export default function ReportForm({
             value={form.author_name}
             disabled={submitting || !isAuthed}
             onChange={(e) => setForm({ ...form, author_name: e.target.value })}
-            placeholder={isAuthed ? t("report.form.namePlaceholder") : t("report.form.namePlaceholderGuest")}
+            placeholder={
+              isAuthed ? t("report.form.namePlaceholder") : t("report.form.namePlaceholderGuest")
+            }
             maxLength={60}
           />
           <p className="mt-1 text-xs text-muted-foreground">
@@ -351,8 +368,18 @@ export default function ReportForm({
         <Label htmlFor="report-photo">Fotka (nepovinné)</Label>
         {photoPreview ? (
           <div className="mt-1 flex items-center gap-3">
-            <img src={photoPreview} alt="Náhľad fotky" className="h-20 w-20 rounded-lg object-cover" />
-            <Button type="button" variant="ghost" size="sm" onClick={() => setPhoto(null)} disabled={submitting}>
+            <img
+              src={photoPreview}
+              alt="Náhľad fotky"
+              className="h-20 w-20 rounded-lg object-cover"
+            />
+            <Button
+              type="button"
+              variant="ghost"
+              size="sm"
+              onClick={() => setPhoto(null)}
+              disabled={submitting}
+            >
               Odstrániť
             </Button>
           </div>

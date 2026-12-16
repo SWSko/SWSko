@@ -55,8 +55,7 @@ export async function fetchShmuPrecipGridClient(file?: string): Promise<PrecipGr
       latOf: (row: number) => {
         const i = Math.round(row);
         const clamped = Math.min(data.rows - 1, Math.max(0, i));
-        const step =
-          data.rows > 1 ? data.lats[1] - data.lats[0] : 0;
+        const step = data.rows > 1 ? data.lats[1] - data.lats[0] : 0;
         return data.lats[clamped] + (row - clamped) * step;
       },
       lonOf: (col: number) => {

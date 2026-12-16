@@ -54,7 +54,11 @@ export default function SnowImageExport({
   return (
     <div className="flex flex-wrap items-center justify-end gap-2">
       <Button variant="outline" size="sm" disabled={busy} onClick={() => void generate()}>
-        {busy ? <Loader2 className="mr-2 h-4 w-4 animate-spin" /> : <ImageDown className="mr-2 h-4 w-4" />}
+        {busy ? (
+          <Loader2 className="mr-2 h-4 w-4 animate-spin" />
+        ) : (
+          <ImageDown className="mr-2 h-4 w-4" />
+        )}
         Obrázok: snehová pokrývka
       </Button>
 

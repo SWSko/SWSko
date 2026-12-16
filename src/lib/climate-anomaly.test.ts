@@ -1,18 +1,33 @@
 import { describe, expect, it } from "vitest";
 import {
-  dayIndex, periodDays, precipClass, stationAnomaly, summarize, tempClass,
-  type NormalStation, type RecentStation,
+  dayIndex,
+  periodDays,
+  precipClass,
+  stationAnomaly,
+  summarize,
+  tempClass,
+  type NormalStation,
+  type RecentStation,
 } from "./climate-anomaly";
 
 const normal: NormalStation = {
-  id: 1, name: "Test", lat: 48, lon: 18, region: "zapad",
-  tx: new Array(366).fill(10), tn: new Array(366).fill(2), p: new Array(366).fill(2),
+  id: 1,
+  name: "Test",
+  lat: 48,
+  lon: 18,
+  region: "zapad",
+  tx: new Array(366).fill(10),
+  tn: new Array(366).fill(2),
+  p: new Array(366).fill(2),
 };
 const days = ["2026-12-01", "2026-12-02", "2026-12-03", "2026-12-04", "2026-12-05"];
 const recent = (patch: Partial<RecentStation>): RecentStation => ({
   id: 1,
-  tx: [12, 12, 12, 12, 12], tn: [4, 4, 4, 4, 4], p: [0, 5, 0, 0, 0],
-  obsTx: [11, null, 13, null, null], obsTn: [3, 3, 3, 3, 3],
+  tx: [12, 12, 12, 12, 12],
+  tn: [4, 4, 4, 4, 4],
+  p: [0, 5, 0, 0, 0],
+  obsTx: [11, null, 13, null, null],
+  obsTn: [3, 3, 3, 3, 3],
   ...patch,
 });
 
@@ -53,7 +68,12 @@ describe("odchýlka od normálu 1991–2020", () => {
 
   it("súhrn oblasti vynechá stanice bez údajov", () => {
     const ok = stationAnomaly(normal, recent({}), days, days);
-    const bad = stationAnomaly(normal, recent({ p: [null, 5, 0, 0, 0], tx: [null, null, null, null, null] }), days, days);
+    const bad = stationAnomaly(
+      normal,
+      recent({ p: [null, 5, 0, 0, 0], tx: [null, null, null, null, null] }),
+      days,
+      days,
+    );
     const s = summarize([ok, bad]);
     expect(s.temp).toBeCloseTo(2);
     expect(s.precipPct).toBeCloseTo(50);

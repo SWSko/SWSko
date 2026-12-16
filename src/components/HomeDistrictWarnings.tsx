@@ -19,7 +19,11 @@ const WarningsMap = lazyRetry(() => import("@/components/WarningsMap"));
 
 function fmt(iso: string | null) {
   return iso
-    ? new Date(iso).toLocaleString("sk-SK", { timeZone: "Europe/Bratislava", dateStyle: "short", timeStyle: "short" })
+    ? new Date(iso).toLocaleString("sk-SK", {
+        timeZone: "Europe/Bratislava",
+        dateStyle: "short",
+        timeStyle: "short",
+      })
     : "";
 }
 
@@ -94,7 +98,11 @@ export default function HomeDistrictWarnings() {
             .filter((l) => used.has(l))
             .map((l) => (
               <li key={l} className="flex items-center gap-2">
-                <span aria-hidden="true" className="h-3.5 w-3.5 rounded-sm" style={{ background: colors[l - 1] }} />
+                <span
+                  aria-hidden="true"
+                  className="h-3.5 w-3.5 rounded-sm"
+                  style={{ background: colors[l - 1] }}
+                />
                 {isStorm ? labels[l - 1] : `${JAVS[jav].label}: ${labels[l - 1]}`}
               </li>
             ))}

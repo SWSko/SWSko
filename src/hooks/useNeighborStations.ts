@@ -32,8 +32,15 @@ export function useNeighborStations(enabled: boolean): StationReading[] {
     combine: (results) =>
       results
         // modelový odhad pri výpadku zdroja medzi merania nepatrí
-        .flatMap((r) => (r.data && "estimated" in r.data && r.data.estimated ? [] : (r.data?.stations ?? [])) as StationReading[])
-        .filter((s) => typeof s.lat === "number" && typeof s.lon === "number" && inRegion(s.lat, s.lon)),
+        .flatMap(
+          (r) =>
+            (r.data && "estimated" in r.data && r.data.estimated
+              ? []
+              : (r.data?.stations ?? [])) as StationReading[],
+        )
+        .filter(
+          (s) => typeof s.lat === "number" && typeof s.lon === "number" && inRegion(s.lat, s.lon),
+        ),
   });
   return enabled ? stations : EMPTY;
 }

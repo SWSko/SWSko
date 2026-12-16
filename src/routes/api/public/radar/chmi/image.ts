@@ -12,9 +12,8 @@ export const Route = createFileRoute("/api/public/radar/chmi/image")({
         const explicit = FILE_RE.test(param);
         try {
           const { cachedBinary } = await import("@/lib/binary-cache.server");
-          const { listChmiFrames, fetchChmiGrid, renderChmiPng } = await import(
-            "@/lib/chmi-radar.server"
-          );
+          const { listChmiFrames, fetchChmiGrid, renderChmiPng } =
+            await import("@/lib/chmi-radar.server");
           let file = param;
           if (!explicit) {
             const frames = await listChmiFrames(1);

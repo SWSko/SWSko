@@ -86,7 +86,8 @@ export async function drainPushQueue(): Promise<Record<string, unknown>> {
     if (!row) return;
     const outcome = attempt.outcome;
     if (outcome === "sent") sentIds.push(row.subscription_id);
-    else if (outcome !== "gone" && attempt.error) errors.push({ id: row.subscription_id, error: attempt.error });
+    else if (outcome !== "gone" && attempt.error)
+      errors.push({ id: row.subscription_id, error: attempt.error });
     if (outcome === "retry") {
       retry += 1;
       return;
@@ -97,7 +98,11 @@ export async function drainPushQueue(): Promise<Record<string, unknown>> {
   });
 
   if (done.length > 0) await supabaseAdmin.from("push_queue").delete().in("id", done);
-  if (gone.size > 0) await supabaseAdmin.from("push_subscriptions").delete().in("id", [...gone]);
+  if (gone.size > 0)
+    await supabaseAdmin
+      .from("push_subscriptions")
+      .delete()
+      .in("id", [...gone]);
 
   const { notePushResult } = await import("./push-budget.server");
   if (!notePushResult(null, sentIds, errors)) {

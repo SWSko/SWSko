@@ -3,12 +3,7 @@ import MapInfo from "@/components/MapInfo";
 import MapFullscreen from "@/components/MapFullscreen";
 import { useHeatMode, useMapValues } from "@/lib/heat";
 import { useEffect, useMemo, useRef, useState } from "react";
-import {
-  MapContainer,
-  GeoJSON,
-  Marker,
-  useMapEvent,
-} from "react-leaflet";
+import { MapContainer, GeoJSON, Marker, useMapEvent } from "react-leaflet";
 import L from "leaflet";
 import "leaflet/dist/leaflet.css";
 import { DISTRICT_BASE_STYLE } from "@/lib/geo-utils";
@@ -107,8 +102,7 @@ export default function TemperatureMap({ readings, className, area = "sk" }: Tem
     );
     // Postupné zahusťovanie — každé priblíženie pridá ďalšie stanice.
     const z = Math.floor(zoom);
-    const limit =
-      z <= 7 ? 25 : z === 8 ? 45 : z === 9 ? 80 : z === 10 ? 140 : Infinity;
+    const limit = z <= 7 ? 25 : z === 8 ? 45 : z === 9 ? 80 : z === 10 ? 140 : Infinity;
     if (!Number.isFinite(limit)) return coords;
     const scale = area === "region" ? 2 : 1;
     return thinStations(coords, Math.round((limit as number) * scale * (isMobile ? 0.6 : 1)));
@@ -162,32 +156,29 @@ export default function TemperatureMap({ readings, className, area = "sk" }: Tem
           />
           {(!heat || showValues) &&
             withCoords.map((r) => (
-            <Marker
-              key={r.id}
-              position={[r.lat as number, r.lon as number]}
-              icon={L.divIcon({
-                className: "sws-temp-label",
-                html: `<span style="color:${tempColor(r.temp)};font-weight:800">${fmt1(r.temp)}°</span>`,
-                iconSize: [44, 20],
-                iconAnchor: [22, 10],
-              })}
-            >
-              <MapInfo>
-                <div className="text-center">
-                  <strong className="block text-sm">{r.name}</strong>
-                  <span
-                    className="text-lg font-extrabold"
-                    style={{ color: tempColor(r.temp) }}
-                  >
-                    {fmtC(r.temp)}
-                  </span>
-                  <span className="mt-0.5 block">
-                    <TempTrend delta={trends[r.id]} compact />
-                  </span>
-                </div>
-              </MapInfo>
-            </Marker>
-          ))}
+              <Marker
+                key={r.id}
+                position={[r.lat as number, r.lon as number]}
+                icon={L.divIcon({
+                  className: "sws-temp-label",
+                  html: `<span style="color:${tempColor(r.temp)};font-weight:800">${fmt1(r.temp)}°</span>`,
+                  iconSize: [44, 20],
+                  iconAnchor: [22, 10],
+                })}
+              >
+                <MapInfo>
+                  <div className="text-center">
+                    <strong className="block text-sm">{r.name}</strong>
+                    <span className="text-lg font-extrabold" style={{ color: tempColor(r.temp) }}>
+                      {fmtC(r.temp)}
+                    </span>
+                    <span className="mt-0.5 block">
+                      <TempTrend delta={trends[r.id]} compact />
+                    </span>
+                  </div>
+                </MapInfo>
+              </Marker>
+            ))}
           <RegionBackdrop area={area} labels={false} />
           <MapFullscreen />
         </MapContainer>

@@ -77,7 +77,10 @@ export default function PushPrompt() {
         toast.error(t("pushPrompt.denied"));
         dismiss();
       } else {
-        toast.error(t("pushPrompt.error"), { description: lastPushError || undefined, duration: 15000 });
+        toast.error(t("pushPrompt.error"), {
+          description: lastPushError || undefined,
+          duration: 15000,
+        });
       }
     } finally {
       setBusy(false);
@@ -94,7 +97,9 @@ export default function PushPrompt() {
         </span>
         <div className="min-w-0 flex-1">
           <p className="text-sm font-semibold text-foreground">{t("pushPrompt.title")}</p>
-          <p className="mt-0.5 text-xs text-muted-foreground">{signedIn ? t("pushPrompt.text") : t("pushPrompt.textAnon")}</p>
+          <p className="mt-0.5 text-xs text-muted-foreground">
+            {signedIn ? t("pushPrompt.text") : t("pushPrompt.textAnon")}
+          </p>
           <div className="mt-2 flex flex-wrap gap-2">
             <button
               type="button"

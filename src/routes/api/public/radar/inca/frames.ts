@@ -31,7 +31,6 @@ export const Route = createFileRoute("/api/public/radar/inca/frames")({
           );
         }
       },
-
     },
   },
 });

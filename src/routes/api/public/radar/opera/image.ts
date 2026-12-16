@@ -49,7 +49,10 @@ export const Route = createFileRoute("/api/public/radar/opera/image")({
             60 * 60 * 1000,
             async () => {
               const grid = await fetchOperaGrid(file, 1);
-              return { value: renderOperaPng(grid, width, mode, bounds), meta: { time: grid.time } };
+              return {
+                value: renderOperaPng(grid, width, mode, bounds),
+                meta: { time: grid.time },
+              };
             },
           );
 

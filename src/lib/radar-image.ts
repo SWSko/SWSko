@@ -24,7 +24,12 @@ const W = 1200;
 const ACCENT = "#38bdf8";
 
 /** Rovnaké hranice, aké používa radarová vrstva SHMÚ na mape. */
-export const SHMU_BOUNDS = { south: 46.04688049237037, west: 13.6, north: 50.7, east: 23.804495372410756 };
+export const SHMU_BOUNDS = {
+  south: 46.04688049237037,
+  west: 13.6,
+  north: 50.7,
+  east: 23.804495372410756,
+};
 
 /** Výrez radaru: len Slovensko, alebo celý kompozit SHMÚ (~100–250 km za hranice). */
 export type RadarArea = "sk" | "region";
@@ -136,9 +141,7 @@ export async function computeRadarArrows(image?: HTMLImageElement | null): Promi
   const candidates: RadarArrow[] = [];
   for (let lat = 47.7; lat <= 49.7; lat += 0.08) {
     for (let lon = 16.8; lon <= 22.7; lon += 0.12) {
-      const strength = sampleFrame
-        ? sampleFrame(lat, lon)
-        : radarIntensityAt(field, lat, lon);
+      const strength = sampleFrame ? sampleFrame(lat, lon) : radarIntensityAt(field, lat, lon);
       if (strength < (sampleFrame ? 45 : 25)) continue;
       const m = radarMotionAt(field, lat, lon);
       if (!m) continue;
@@ -234,7 +237,9 @@ function drawMercatorImage(ctx: CanvasRenderingContext2D, image: Drawable, proje
 }
 
 /** Hranice štátov pre výrez „Slovensko a okolie“ v obrázkoch. */
-export function loadRegionBorders(environment?: ImageRenderEnvironment): Promise<FeatureCollection | null> {
+export function loadRegionBorders(
+  environment?: ImageRenderEnvironment,
+): Promise<FeatureCollection | null> {
   const url = "/data/europe-borders.geojson";
   return (environment?.fetch(url) ?? fetch(url))
     .then((r) => r.json() as Promise<FeatureCollection>)
@@ -416,12 +421,20 @@ export async function renderRadarImage(
   const mapBox = { x: 48, y: 196, w: W - 96, h: 700 };
   if (area === "region") {
     const image = (frame.image as Drawable | null | undefined) ?? null;
-    drawRegionMap(ctx, mapBox, geo, borders, image ? (project) => {
-      ctx.globalAlpha = 0.9;
-      ctx.imageSmoothingEnabled = true;
-      drawMercatorImage(ctx, image, project);
-      ctx.globalAlpha = 1;
-    } : null);
+    drawRegionMap(
+      ctx,
+      mapBox,
+      geo,
+      borders,
+      image
+        ? (project) => {
+            ctx.globalAlpha = 0.9;
+            ctx.imageSmoothingEnabled = true;
+            drawMercatorImage(ctx, image, project);
+            ctx.globalAlpha = 1;
+          }
+        : null,
+    );
   } else {
     await drawSkMap(ctx, mapBox, geo, frame.image as Drawable | null | undefined);
   }

@@ -59,67 +59,71 @@ function PocasiePage() {
       <ClientOnly fallback={null}>
         <HomeTemperatureMap areaToggle />
       </ClientOnly>
-    <div className="mx-auto w-full max-w-7xl px-4 pb-10 pt-4 sm:px-6">
-      <header className="mb-6 flex flex-wrap items-end justify-between gap-3">
-        <div>
-          <h1 className="text-3xl font-bold tracking-tight sm:text-4xl">Teplota vzduchu</h1>
-          <p className="mt-2 max-w-2xl text-sm text-muted-foreground">
-            Reálne merania zo všetkých automatických meteostaníc SHMÚ. Dáta sa priebežne obnovujú.
-          </p>
-        </div>
-        <div className="flex flex-wrap items-center gap-2">
-          <TemperatureImageExport />
-          <TempWindowExport />
-          <ShareButtons url={shareUrl} title="Teplota vzduchu na Slovensku — SWS" variant="compact" />
-        </div>
-      </header>
+      <div className="mx-auto w-full max-w-7xl px-4 pb-10 pt-4 sm:px-6">
+        <header className="mb-6 flex flex-wrap items-end justify-between gap-3">
+          <div>
+            <h1 className="text-3xl font-bold tracking-tight sm:text-4xl">Teplota vzduchu</h1>
+            <p className="mt-2 max-w-2xl text-sm text-muted-foreground">
+              Reálne merania zo všetkých automatických meteostaníc SHMÚ. Dáta sa priebežne obnovujú.
+            </p>
+          </div>
+          <div className="flex flex-wrap items-center gap-2">
+            <TemperatureImageExport />
+            <TempWindowExport />
+            <ShareButtons
+              url={shareUrl}
+              title="Teplota vzduchu na Slovensku — SWS"
+              variant="compact"
+            />
+          </div>
+        </header>
 
-      <StaleDataNotice />
+        <StaleDataNotice />
 
-      <div className="mb-5 inline-flex rounded-lg border border-border bg-card/60 p-1 backdrop-blur">
-        {(
-          [
-            ["now", "Teplota vzduchu"],
-            ["history", "Historické záznamy"],
-            ...(isAdmin ? ([["map", "Mapa podľa dní"]] as const) : []),
-          ] as ReadonlyArray<readonly [Tab, string]>
-        ).map(([key, label]) => (
-          <button
-            key={key}
-            type="button"
-            onClick={() => setTab(key)}
-            className={`rounded-md px-4 py-1.5 text-sm font-medium transition-colors ${
-              tab === key
-                ? "bg-primary text-primary-foreground"
-                : "text-muted-foreground hover:text-foreground"
-            }`}
-          >
-            {label}
-          </button>
-        ))}
+        <div className="mb-5 inline-flex rounded-lg border border-border bg-card/60 p-1 backdrop-blur">
+          {(
+            [
+              ["now", "Teplota vzduchu"],
+              ["history", "Historické záznamy"],
+              ...(isAdmin ? ([["map", "Mapa podľa dní"]] as const) : []),
+            ] as ReadonlyArray<readonly [Tab, string]>
+          ).map(([key, label]) => (
+            <button
+              key={key}
+              type="button"
+              onClick={() => setTab(key)}
+              className={`rounded-md px-4 py-1.5 text-sm font-medium transition-colors ${
+                tab === key
+                  ? "bg-primary text-primary-foreground"
+                  : "text-muted-foreground hover:text-foreground"
+              }`}
+            >
+              {label}
+            </button>
+          ))}
+        </div>
+
+        {tab === "now" && (
+          <>
+            <TopStations />
+            <StationTable />
+          </>
+        )}
+        {tab === "history" && <TempHistoryTable />}
+        {tab === "map" &&
+          isAdmin &&
+          (mounted ? (
+            <Suspense
+              fallback={
+                <div className="flex aspect-[2/1] w-full items-center justify-center rounded-xl border border-border bg-card/40">
+                  <Loader2 className="h-8 w-8 animate-spin text-primary" />
+                </div>
+              }
+            >
+              <StationDayExtremesMap />
+            </Suspense>
+          ) : null)}
       </div>
-
-      {tab === "now" && (
-        <>
-          <TopStations />
-          <StationTable />
-        </>
-      )}
-      {tab === "history" && <TempHistoryTable />}
-      {tab === "map" &&
-        isAdmin &&
-        (mounted ? (
-          <Suspense
-            fallback={
-              <div className="flex aspect-[2/1] w-full items-center justify-center rounded-xl border border-border bg-card/40">
-                <Loader2 className="h-8 w-8 animate-spin text-primary" />
-              </div>
-            }
-          >
-            <StationDayExtremesMap />
-          </Suspense>
-        ) : null)}
-    </div>
     </>
   );
 }

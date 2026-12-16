@@ -18,7 +18,13 @@ import {
 } from "@/lib/euro-radar-image";
 
 /** Stiahnutie celoeurópskeho radarového snímku ako grafiky. */
-export default function EuroRadarImageExport({ view, options }: { view?: ViewBounds; options?: EuroMapImageOptions }) {
+export default function EuroRadarImageExport({
+  view,
+  options,
+}: {
+  view?: ViewBounds;
+  options?: EuroMapImageOptions;
+}) {
   const [open, setOpen] = useState(false);
   const [busy, setBusy] = useState(false);
   const [preview, setPreview] = useState<{ dataUrl: string; blob: Blob } | null>(null);
@@ -50,9 +56,7 @@ export default function EuroRadarImageExport({ view, options }: { view?: ViewBou
         <DialogContent className="max-w-2xl">
           <DialogHeader>
             <DialogTitle>Radar Európy ako obrázok</DialogTitle>
-            <DialogDescription>
-              Zvolený výrez, vrstvy a časy z európskej mapy.
-            </DialogDescription>
+            <DialogDescription>Zvolený výrez, vrstvy a časy z európskej mapy.</DialogDescription>
           </DialogHeader>
           {preview ? (
             <img

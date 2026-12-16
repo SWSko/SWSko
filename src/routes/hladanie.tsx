@@ -8,7 +8,7 @@ import { useT } from "@/i18n";
 
 export const Route = createFileRoute("/hladanie")({
   validateSearch: (search: Record<string, unknown>) => ({
-    q: typeof search['q'] === "string" ? (search['q'] as string) : "",
+    q: typeof search["q"] === "string" ? (search["q"] as string) : "",
   }),
   head: () => ({
     meta: [
@@ -123,9 +123,7 @@ function SearchPage() {
                   {hit.title}
                 </Link>
               )}
-              {hit.perex ? (
-                <p className="mt-1 text-sm text-muted-foreground">{hit.perex}</p>
-              ) : null}
+              {hit.perex ? <p className="mt-1 text-sm text-muted-foreground">{hit.perex}</p> : null}
             </li>
           ))}
         </ul>

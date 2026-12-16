@@ -57,7 +57,11 @@ export const SNOW_BANDS: Array<{ from: number; color: string; label: string }> =
 
 /** Čitateľná farba textu nad farebným pásikom. */
 function readableOn(hex: string): string {
-  const [r, g, b] = [1, 3, 5].map((i) => parseInt(hex.slice(i, i + 2), 16)) as [number, number, number];
+  const [r, g, b] = [1, 3, 5].map((i) => parseInt(hex.slice(i, i + 2), 16)) as [
+    number,
+    number,
+    number,
+  ];
   return 0.299 * r + 0.587 * g + 0.114 * b > 150 ? "#0b1220" : "#f8fafc";
 }
 
@@ -184,7 +188,14 @@ export type SnowImageSource = "people" | "shmu";
 
 /** Meranie stanice SHMÚ prenesené do tvaru bodu obrázka (okres doplníme z mapy). */
 export function stationSnowImagePoints(
-  stations: Array<{ id: string; name: string; lat: number; lon: number; depth: number; obsTime: string }>,
+  stations: Array<{
+    id: string;
+    name: string;
+    lat: number;
+    lon: number;
+    depth: number;
+    obsTime: string;
+  }>,
 ): SnowImagePoint[] {
   return stations.map((s) => ({
     id: s.id,
@@ -247,7 +258,8 @@ export function snowImageSubtitle(
 
 /** Údaj o zdroji v päte grafiky, voliteľne s časom vytvorenia. */
 export function snowImageDataLine(source: SnowImageSource, time?: string): string {
-  const label = source === "shmu" ? "Dáta: SHMÚ, automatické meteostanice" : "Dáta: hlásenia ľudí cez SWS";
+  const label =
+    source === "shmu" ? "Dáta: SHMÚ, automatické meteostanice" : "Dáta: hlásenia ľudí cez SWS";
   return time ? `${label} · ${time}` : label;
 }
 

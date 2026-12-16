@@ -27,8 +27,7 @@ const DAILY = {
   gust: "wind_gusts_10m_max",
 } as const;
 
-const num = (v: unknown): number | null =>
-  typeof v === "number" && Number.isFinite(v) ? v : null;
+const num = (v: unknown): number | null => (typeof v === "number" && Number.isFinite(v) ? v : null);
 const r1 = (v: number | null) => (v == null ? null : Math.round(v * 10) / 10);
 
 type ForecastInsert = {
@@ -73,7 +72,12 @@ export function parseOpenMeteo(json: unknown, target: string): ForecastInsert[] 
     if (at < 0) return;
     for (const model of models) {
       const get = (key: keyof typeof DAILY) => num(daily[`${DAILY[key]}_${model.id}`]?.[at]);
-      const row = { tmax: get("tmax"), tmin: get("tmin"), precip: get("precip"), gust: get("gust") };
+      const row = {
+        tmax: get("tmax"),
+        tmin: get("tmin"),
+        precip: get("precip"),
+        gust: get("gust"),
+      };
       // model, ktorý pre bod nič nevrátil (mimo domény), sa neukladá
       if (Object.values(row).every((v) => v == null)) continue;
       rows.push({
@@ -101,7 +105,12 @@ export type AladinStations = {
 
 /** Vlastné modely: posledný beh (`latest`) a archív behov (`archive`, server ho drží 3 dni). */
 const OWN_SOURCES = [
-  { model: ICON_EU_MODEL, latest: "icon-eu/districts.json", archive: "icon-eu/districts", lagHours: 4 },
+  {
+    model: ICON_EU_MODEL,
+    latest: "icon-eu/districts.json",
+    archive: "icon-eu/districts",
+    lagHours: 4,
+  },
   { model: ALADIN_MODEL, latest: "districts.json", archive: "districts", lagHours: 3 },
 ] as const;
 type OwnSource = (typeof OWN_SOURCES)[number];
@@ -132,7 +141,9 @@ export function ownRows(json: AladinStations, target: string, model: string): Fo
 
 async function fetchJson(path: string): Promise<AladinStations | null> {
   try {
-    const res = await fetch(`${aladinBase()}/${path}?t=${Date.now()}`, { signal: AbortSignal.timeout(10_000) });
+    const res = await fetch(`${aladinBase()}/${path}?t=${Date.now()}`, {
+      signal: AbortSignal.timeout(10_000),
+    });
     return res.ok ? ((await res.json()) as AladinStations) : null;
   } catch {
     return null;
@@ -163,9 +174,15 @@ async function archiveRuns(supabase: SupabaseClient, folder: string): Promise<st
  * Spätne: beh vlastného modelu, ktorý bol k dispozícii o 23:00 pred dňom `target`
  * (čas behu + `lagHours` na spracovanie), z archívu behov.
  */
-async function archivedOwnRows(supabase: SupabaseClient, src: OwnSource, target: string): Promise<ForecastInsert[]> {
+async function archivedOwnRows(
+  supabase: SupabaseClient,
+  src: OwnSource,
+  target: string,
+): Promise<ForecastInsert[]> {
   const snapshotAt = bratislavaMidnight(target).getTime() - 3_600_000;
-  const run = (await archiveRuns(supabase, src.archive)).find((r) => runTime(r) + src.lagHours * 3_600_000 <= snapshotAt);
+  const run = (await archiveRuns(supabase, src.archive)).find(
+    (r) => runTime(r) + src.lagHours * 3_600_000 <= snapshotAt,
+  );
   if (!run) return [];
   const json = await fetchJson(`${src.archive}/${run}.json`);
   return json ? ownRows(json, target, src.model) : [];
@@ -178,7 +195,9 @@ async function pruneArchive(supabase: SupabaseClient, now: Date): Promise<number
   for (const src of OWN_SOURCES) {
     const old = (await archiveRuns(supabase, src.archive)).filter((r) => runTime(r) < limit);
     if (!old.length) continue;
-    const { error } = await supabase.storage.from("aladin").remove(old.map((r) => `${src.archive}/${r}.json`));
+    const { error } = await supabase.storage
+      .from("aladin")
+      .remove(old.map((r) => `${src.archive}/${r}.json`));
     if (!error) removed += old.length;
   }
   return removed;
@@ -201,8 +220,14 @@ export function previousRunsUrl(target: string): string {
 }
 
 /** Hodinové hodnoty z Previous Runs → denné max/min teploty, úhrn a najsilnejší náraz. */
-export function parsePreviousRuns(json: unknown, target: string, models: readonly string[]): ForecastInsert[] {
-  const list = (Array.isArray(json) ? json : [json]) as Array<{ hourly?: Record<string, unknown[]> }>;
+export function parsePreviousRuns(
+  json: unknown,
+  target: string,
+  models: readonly string[],
+): ForecastInsert[] {
+  const list = (Array.isArray(json) ? json : [json]) as Array<{
+    hourly?: Record<string, unknown[]>;
+  }>;
   const rows: ForecastInsert[] = [];
   EVAL_STATIONS.forEach((station, i) => {
     const hourly = list[i]?.hourly ?? {};
@@ -210,7 +235,9 @@ export function parsePreviousRuns(json: unknown, target: string, models: readonl
     const idx = times.map((t, k) => (t.startsWith(target) ? k : -1)).filter((k) => k >= 0);
     for (const model of models) {
       const series = (key: keyof typeof PREVIOUS) =>
-        idx.map((k) => num(hourly[`${PREVIOUS[key]}_${model}`]?.[k])).filter((v): v is number => v != null);
+        idx
+          .map((k) => num(hourly[`${PREVIOUS[key]}_${model}`]?.[k]))
+          .filter((v): v is number => v != null);
       const temp = series("temp");
       // neúplný deň (menej ako 20 hodín) sa nepočíta
       if (temp.length < 20) continue;
@@ -233,13 +260,19 @@ export function parsePreviousRuns(json: unknown, target: string, models: readonl
 
 /** Modely, ktoré už majú pre deň `target` uloženú predpoveď. */
 async function modelsWithForecast(supabase: SupabaseClient, target: string): Promise<Set<string>> {
-  const { data, error } = await supabase.from("forecast_eval_forecasts").select("model").eq("target_date", target);
+  const { data, error } = await supabase
+    .from("forecast_eval_forecasts")
+    .select("model")
+    .eq("target_date", target);
   if (error) throw error;
   return new Set((data ?? []).map((r) => String(r.model)));
 }
 
 /** Modely Open-Meteo bez uloženej predpovede pre deň `target`. */
-export async function missingOpenMeteo(supabase: SupabaseClient, target: string): Promise<string[]> {
+export async function missingOpenMeteo(
+  supabase: SupabaseClient,
+  target: string,
+): Promise<string[]> {
   const have = await modelsWithForecast(supabase, target);
   return OPEN_METEO_MODELS.map((m) => m.id).filter((id) => !have.has(id));
 }
@@ -252,7 +285,11 @@ export async function missingOpenMeteo(supabase: SupabaseClient, target: string)
 export async function openMeteoPlan(
   supabase: SupabaseClient,
   opts: { now?: Date; force?: boolean; target?: string | null } = {},
-): Promise<{ target: string | null; url?: string; backfill: Array<{ target: string; url: string }> }> {
+): Promise<{
+  target: string | null;
+  url?: string;
+  backfill: Array<{ target: string; url: string }>;
+}> {
   const now = opts.now ?? new Date();
   const allowed = [bratislavaDay(now, 0), bratislavaDay(now, 1)];
   let target =
@@ -262,7 +299,8 @@ export async function openMeteoPlan(
   for (let d = 1; d <= BACKFILL_DAYS; d++) {
     const day = bratislavaDay(now, -d);
     if (day === target) continue;
-    if ((await missingOpenMeteo(supabase, day)).length) backfill.push({ target: day, url: previousRunsUrl(day) });
+    if ((await missingOpenMeteo(supabase, day)).length)
+      backfill.push({ target: day, url: previousRunsUrl(day) });
   }
   return { target, ...(target ? { url: openMeteoUrl(target) } : {}), backfill };
 }
@@ -285,14 +323,18 @@ export async function storePreviousRuns(
 }
 
 /** Doplní predpovede modelov, ktoré pre deň `target` chýbajú (Open-Meteo Previous Runs + archív behov). */
-async function backfillDay(supabase: SupabaseClient, target: string): Promise<Record<string, number>> {
+async function backfillDay(
+  supabase: SupabaseClient,
+  target: string,
+): Promise<Record<string, number>> {
   const have = await modelsWithForecast(supabase, target);
   const rows: ForecastInsert[] = [];
   const missingOpen = OPEN_METEO_MODELS.map((m) => m.id).filter((id) => !have.has(id));
   if (missingOpen.length) {
     try {
       const res = await fetch(previousRunsUrl(target), { signal: AbortSignal.timeout(25_000) });
-      if (res.ok) rows.push(...parsePreviousRuns((await res.json()) as unknown, target, missingOpen));
+      if (res.ok)
+        rows.push(...parsePreviousRuns((await res.json()) as unknown, target, missingOpen));
     } catch {
       // Open-Meteo nedostupné – skúsi sa pri ďalšom behu
     }
@@ -338,7 +380,10 @@ export async function snapshotForecasts(
         : String(openResult.reason)
       : null;
   const rows = [...open, ...own];
-  if (!rows.length) throw new Error(`Žiadny model nevrátil predpoveď na zajtrajšok.${openError ? ` ${openError}` : ""}`);
+  if (!rows.length)
+    throw new Error(
+      `Žiadny model nevrátil predpoveď na zajtrajšok.${openError ? ` ${openError}` : ""}`,
+    );
   const { error } = await supabase
     .from("forecast_eval_forecasts")
     .upsert(rows, { onConflict: "target_date,station_id,model" });
@@ -388,7 +433,10 @@ async function historyValues(supabase: SupabaseClient, target: string) {
     const { data, error } = await supabase
       .from("station_history")
       .select("station_id, station_name, measured_at, temp, gust, rain")
-      .in("station_id", EVAL_STATIONS.map((s) => `shmu-${s.id}`))
+      .in(
+        "station_id",
+        EVAL_STATIONS.map((s) => `shmu-${s.id}`),
+      )
       .gt("measured_at", from)
       .lte("measured_at", to)
       .order("measured_at")
@@ -409,7 +457,10 @@ async function historyValues(supabase: SupabaseClient, target: string) {
   }
   // úhrn zrážok len zo staníc so všetkými 144 desaťminútovkami (dopĺňa ich úloha História staníc z archívu SHMÚ)
   const precip = new Map(
-    sumPrecipRange(rain, { from, to }).complete.map((s) => [Number(s.id.replace("shmu-", "")), s.mm]),
+    sumPrecipRange(rain, { from, to }).complete.map((s) => [
+      Number(s.id.replace("shmu-", "")),
+      s.mm,
+    ]),
   );
   return { acc, precip };
 }
@@ -470,8 +521,10 @@ export async function evaluateForecasts(
 }
 
 /** Skutočné hodnoty staníc za deň `target` (24 h úhrn SHMÚ len pre včerajšok). */
-async function evaluateDay(supabase: SupabaseClient, target: string): Promise<Record<string, unknown>> {
-
+async function evaluateDay(
+  supabase: SupabaseClient,
+  target: string,
+): Promise<Record<string, unknown>> {
   const [{ acc: history, precip: historyPrecip }, precip, extremes, existing] = await Promise.all([
     historyValues(supabase, target),
     officialPrecip(target),
@@ -479,7 +532,10 @@ async function evaluateDay(supabase: SupabaseClient, target: string): Promise<Re
       .from("station_daily_extremes")
       .select("station_id, max_temp, min_temp")
       .eq("day", target)
-      .in("station_id", EVAL_STATIONS.map((s) => s.id)),
+      .in(
+        "station_id",
+        EVAL_STATIONS.map((s) => s.id),
+      ),
     supabase.from("forecast_eval_observations").select("*").eq("target_date", target),
   ]);
   if (extremes.error) throw extremes.error;
@@ -502,9 +558,7 @@ async function evaluateDay(supabase: SupabaseClient, target: string): Promise<Re
       precip: precip.get(station.id) ?? keep(old?.precip) ?? historyPrecip.get(station.id) ?? null,
       // stanice merajú nárazy v m/s, modely v km/h
       gust:
-        h && h.gusts.length >= MIN_SLOTS
-          ? Math.round(Math.max(...h.gusts) * 3.6)
-          : keep(old?.gust),
+        h && h.gusts.length >= MIN_SLOTS ? Math.round(Math.max(...h.gusts) * 3.6) : keep(old?.gust),
       updated_at: new Date().toISOString(),
     };
   });
@@ -513,7 +567,13 @@ async function evaluateDay(supabase: SupabaseClient, target: string): Promise<Re
     .upsert(rows, { onConflict: "target_date,station_id" });
   if (error) throw error;
   const have = (key: "tmax" | "precip" | "gust") => rows.filter((r) => r[key] != null).length;
-  return { target, stations: rows.length, temp: have("tmax"), precip: have("precip"), gust: have("gust") };
+  return {
+    target,
+    stations: rows.length,
+    temp: have("tmax"),
+    precip: have("precip"),
+    gust: have("gust"),
+  };
 }
 
 const values = (r: Record<string, unknown>): DayValues => {

@@ -47,7 +47,11 @@ export function precipBandLabel(band: PrecipBand): string {
 
 /** Vlastné hranice menia iba exportnú stupnicu, nie samotné merania. */
 export function customPrecipBands(limits: number[]): PrecipBand[] | null {
-  if (limits.length !== PRECIP_BANDS.length - 1 || limits.some((n, i) => !Number.isFinite(n) || n <= (limits[i - 1] ?? 0))) return null;
+  if (
+    limits.length !== PRECIP_BANDS.length - 1 ||
+    limits.some((n, i) => !Number.isFinite(n) || n <= (limits[i - 1] ?? 0))
+  )
+    return null;
   return PRECIP_BANDS.map((band, i) => ({
     ...band,
     from: limits[i - 1] ?? 0,

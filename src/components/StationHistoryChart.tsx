@@ -42,9 +42,7 @@ export default function StationHistoryChart({
   }
   if (!data || data.length < 2) {
     return (
-      <p className="text-xs text-muted-foreground">
-        {t("map.station.historyCollectingShort")}
-      </p>
+      <p className="text-xs text-muted-foreground">{t("map.station.historyCollectingShort")}</p>
     );
   }
 
@@ -85,7 +83,9 @@ export default function StationHistoryChart({
               fontSize: 12,
             }}
             formatter={(value: number | string, name) =>
-              name === "temp" ? [`${value} °C`, t("map.station.temp")] : [`${value} m/s`, t("map.station.gusts")]
+              name === "temp"
+                ? [`${value} °C`, t("map.station.temp")]
+                : [`${value} m/s`, t("map.station.gusts")]
             }
           />
           <Area

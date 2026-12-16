@@ -17,7 +17,12 @@ it("denné minimum nájde aj v súbore, ktorý by výber každého druhého súb
   };
   vi.stubGlobal("fetch", async (input: unknown) => {
     const url = String(input);
-    if (url.endsWith("/")) return new Response(Object.keys(files).map((f) => `<a href="${f}">x</a>`).join(""));
+    if (url.endsWith("/"))
+      return new Response(
+        Object.keys(files)
+          .map((f) => `<a href="${f}">x</a>`)
+          .join(""),
+      );
     return new Response(JSON.stringify({ data: files[url.slice(url.lastIndexOf("/") + 1)] ?? [] }));
   });
   let saved: Record<string, unknown> = {};

@@ -19,7 +19,11 @@ const KIDS_QUIZ_DATA: Record<string, Omit<QuizQuestion, "image" | "imageAlt">[]>
   burka: [
     {
       q: "Prečo počuješ hrom neskôr, ako vidíš blesk?",
-      options: ["Lebo hrom je ďalej", "Lebo zvuk je pomalší ako svetlo", "Lebo hrom sa najprv nadýchne"],
+      options: [
+        "Lebo hrom je ďalej",
+        "Lebo zvuk je pomalší ako svetlo",
+        "Lebo hrom sa najprv nadýchne",
+      ],
       correct: 1,
       why: "Svetlo letí veľmi rýchlo, zvuk oveľa pomalšie — preto ho počuješ až po chvíli.",
       tone: "info",
@@ -44,7 +48,11 @@ const KIDS_QUIZ_DATA: Record<string, Omit<QuizQuestion, "image" | "imageAlt">[]>
     },
     {
       q: "Si na kúpalisku a zahrmí. Čo urobíš?",
-      options: ["Doplávam ešte jedno kolo", "Hneď vyjdem z vody a idem do budovy", "Ľahnem si na lehátko"],
+      options: [
+        "Doplávam ešte jedno kolo",
+        "Hneď vyjdem z vody a idem do budovy",
+        "Ľahnem si na lehátko",
+      ],
       correct: 1,
       why: "Voda vedie elektrinu, preto treba z vody okamžite von.",
       tone: "danger",
@@ -90,7 +98,11 @@ const KIDS_QUIZ_DATA: Record<string, Omit<QuizQuestion, "image" | "imageAlt">[]>
     },
     {
       q: "Kamarát počas búrky chce ísť na balkón fotiť blesky. Čo mu povieš?",
-      options: ["Že mu podržím telefón", "Že to nie je bezpečné a nech ostane v izbe", "Že nech ide, ale rýchlo"],
+      options: [
+        "Že mu podržím telefón",
+        "Že to nie je bezpečné a nech ostane v izbe",
+        "Že nech ide, ale rýchlo",
+      ],
       correct: 1,
       why: "Na balkóne si nechránený. Blesky si odfoť radšej z okna, alebo si ich pozri na mape bleskov.",
       tone: "safe",
@@ -127,28 +139,44 @@ const KIDS_QUIZ_DATA: Record<string, Omit<QuizQuestion, "image" | "imageAlt">[]>
     },
     {
       q: "Potok pri ihrisku sa rozvodnil a je hnedý. Čo urobíš?",
-      options: ["Pustím do neho papierovú loďku", "Odídem ďalej od brehu", "Prebrodím sa na druhú stranu"],
+      options: [
+        "Pustím do neho papierovú loďku",
+        "Odídem ďalej od brehu",
+        "Prebrodím sa na druhú stranu",
+      ],
       correct: 1,
       why: "Rozvodnený potok má silný prúd a podmytý breh. Drž sa ďaleko.",
       tone: "danger",
     },
     {
       q: "Prečo je nebezpečné hrať sa pri kanáloch, keď silno prší?",
-      options: ["Lebo je tam smrad", "Lebo voda ťa môže strhnúť dovnútra", "Lebo je tam veľa listov"],
+      options: [
+        "Lebo je tam smrad",
+        "Lebo voda ťa môže strhnúť dovnútra",
+        "Lebo je tam veľa listov",
+      ],
       correct: 1,
       why: "Do kanála sa valí veľa vody. Mreža môže chýbať a prúd je silnejší, ako vyzerá.",
       tone: "danger",
     },
     {
       q: "Doma vidíš, že voda vteká do pivnice. Čo je správne?",
-      options: ["Idem to vytrieť sám", "Hneď to poviem dospelému", "Zapnem tam svetlo a pozriem sa"],
+      options: [
+        "Idem to vytrieť sám",
+        "Hneď to poviem dospelému",
+        "Zapnem tam svetlo a pozriem sa",
+      ],
       correct: 1,
       why: "Do zatopenej pivnice nechoď — voda a elektrina sú spolu veľmi nebezpečné. Zavolaj dospelého.",
       tone: "safe",
     },
     {
       q: "Čo si obliecť, keď ideš v daždi do školy (a neblýska sa)?",
-      options: ["Pršiplášť a topánky, ktoré nepremoknú", "Sandále", "Iba tričko, veď rýchlo uschne"],
+      options: [
+        "Pršiplášť a topánky, ktoré nepremoknú",
+        "Sandále",
+        "Iba tričko, veď rýchlo uschne",
+      ],
       correct: 0,
       why: "V mokrom oblečení rýchlo prechladneš. Pršiplášť je lepší ako dáždnik, keď fúka.",
       tone: "safe",
@@ -221,7 +249,11 @@ const KIDS_QUIZ_DATA: Record<string, Omit<QuizQuestion, "image" | "imageAlt">[]>
     },
     {
       q: "Prečo sa nemá púšťať šarkan pri elektrickom vedení?",
-      options: ["Lebo je to nudné", "Lebo šnúrka môže viesť prúd a je to smrteľné", "Lebo šarkan zle lieta"],
+      options: [
+        "Lebo je to nudné",
+        "Lebo šnúrka môže viesť prúd a je to smrteľné",
+        "Lebo šarkan zle lieta",
+      ],
       correct: 1,
       why: "Mokrá šnúrka vedie elektrinu. Šarkan púšťaj na voľnej lúke ďaleko od drôtov.",
       tone: "danger",
@@ -251,7 +283,11 @@ const KIDS_QUIZ_DATA: Record<string, Omit<QuizQuestion, "image" | "imageAlt">[]>
   krupy: [
     {
       q: "Čo sú krúpy?",
-      options: ["Kúsky ľadu z búrkového mraku", "Zmrznutý sneh z ulice", "Kamienky, ktoré zdvihol vietor"],
+      options: [
+        "Kúsky ľadu z búrkového mraku",
+        "Zmrznutý sneh z ulice",
+        "Kamienky, ktoré zdvihol vietor",
+      ],
       correct: 0,
       why: "Krúpy vznikajú v búrkovom mraku, kde kvapka postupne primŕza do ľadovej guľky.",
       tone: "info",
@@ -283,7 +319,11 @@ const KIDS_QUIZ_DATA: Record<string, Omit<QuizQuestion, "image" | "imageAlt">[]>
     },
     {
       q: "Si doma a búchajú krúpy do okna. Čo urobíš?",
-      options: ["Prilepím si nos na sklo", "Odstúpim od okna a zatiahnem roletu", "Otvorím okno a chytím jednu"],
+      options: [
+        "Prilepím si nos na sklo",
+        "Odstúpim od okna a zatiahnem roletu",
+        "Otvorím okno a chytím jednu",
+      ],
       correct: 1,
       why: "Veľké krúpy dokážu sklo rozbiť. Od okien treba odstúpiť.",
       tone: "safe",
@@ -342,7 +382,11 @@ const KIDS_QUIZ_DATA: Record<string, Omit<QuizQuestion, "image" | "imageAlt">[]>
     },
     {
       q: "Prečo sa v zime obliekame do viacerých vrstiev?",
-      options: ["Aby sme boli hrubší", "Medzi vrstvami je vzduch, ktorý hreje", "Aby sme sa ťažšie hýbali"],
+      options: [
+        "Aby sme boli hrubší",
+        "Medzi vrstvami je vzduch, ktorý hreje",
+        "Aby sme sa ťažšie hýbali",
+      ],
       correct: 1,
       why: "Vzduch medzi vrstvami je najlepšia deka. Tri tenké vrstvy hrejú lepšie ako jedna hrubá.",
       tone: "info",
@@ -402,7 +446,11 @@ const KIDS_QUIZ_DATA: Record<string, Omit<QuizQuestion, "image" | "imageAlt">[]>
     },
     {
       q: "Aké sú dve rovnaké snehové vločky?",
-      options: ["Všetky sú rovnaké", "Žiadne dve nie sú úplne rovnaké", "Rovnaké sú tie z jedného mraku"],
+      options: [
+        "Všetky sú rovnaké",
+        "Žiadne dve nie sú úplne rovnaké",
+        "Rovnaké sú tie z jedného mraku",
+      ],
       correct: 1,
       why: "Každá vločka rástla inou cestou cez mrak, preto má vlastný tvar.",
       tone: "info",
@@ -436,7 +484,11 @@ const KIDS_QUIZ_DATA: Record<string, Omit<QuizQuestion, "image" | "imageAlt">[]>
     },
     {
       q: "Čo ťa ochráni pred spálením?",
-      options: ["Krém s ochranným faktorom, čiapka a tričko", "Iba voda", "Nič, opálenie je zdravé"],
+      options: [
+        "Krém s ochranným faktorom, čiapka a tričko",
+        "Iba voda",
+        "Nič, opálenie je zdravé",
+      ],
       correct: 0,
       why: "Spálenie je popálenina od slnka. Krém, čiapka a tieň sú najlepšia ochrana.",
       tone: "safe",
@@ -461,7 +513,11 @@ const KIDS_QUIZ_DATA: Record<string, Omit<QuizQuestion, "image" | "imageAlt">[]>
     },
     {
       q: "Kúpeš sa iba tam, kde…",
-      options: ["Je hlboko a nikto nie je", "Je dospelý a je to povolené miesto", "Je najsilnejší prúd"],
+      options: [
+        "Je hlboko a nikto nie je",
+        "Je dospelý a je to povolené miesto",
+        "Je najsilnejší prúd",
+      ],
       correct: 1,
       why: "Do neznámej vody sa neskáče a nikdy sa nekúpeš sám.",
       tone: "safe",
@@ -486,7 +542,11 @@ const KIDS_QUIZ_DATA: Record<string, Omit<QuizQuestion, "image" | "imageAlt">[]>
     },
     {
       q: "Prečo býva v meste teplejšie ako na dedine?",
-      options: ["Betón a asfalt sa zohrejú a dlho hrejú", "Lebo je tam viac ľudí", "Lebo tam svieti iné slnko"],
+      options: [
+        "Betón a asfalt sa zohrejú a dlho hrejú",
+        "Lebo je tam viac ľudí",
+        "Lebo tam svieti iné slnko",
+      ],
       correct: 0,
       why: "Mesto je tepelný ostrov — tvrdé povrchy sálajú teplo ešte aj v noci.",
       tone: "info",
@@ -534,14 +594,22 @@ const KIDS_QUIZ_DATA: Record<string, Omit<QuizQuestion, "image" | "imageAlt">[]>
     },
     {
       q: "Ideš na bicykli a je hmla. Čo je správne?",
-      options: ["Zapnem svetlá a idem pomaly", "Idem bez svetiel, veď je deň", "Idem stredom cesty"],
+      options: [
+        "Zapnem svetlá a idem pomaly",
+        "Idem bez svetiel, veď je deň",
+        "Idem stredom cesty",
+      ],
       correct: 0,
       why: "Svetlá a pomalá jazda sú v hmle povinnosť aj cez deň.",
       tone: "safe",
     },
     {
       q: "Prečo je v hmle taká zima, aj keď nemrzne?",
-      options: ["Vlhký vzduch odoberá telu teplo rýchlejšie", "Lebo hmla je zo snehu", "Lebo je noc"],
+      options: [
+        "Vlhký vzduch odoberá telu teplo rýchlejšie",
+        "Lebo hmla je zo snehu",
+        "Lebo je noc",
+      ],
       correct: 0,
       why: "Vo vlhku prechladneš rýchlejšie — obleč si vetrovku.",
       tone: "info",

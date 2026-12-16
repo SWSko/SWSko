@@ -9,7 +9,8 @@ export const Route = createFileRoute("/api/public/radar/shmu/info")({
         try {
           const { listShmuFrames, fetchShmuGrid } = await import("@/lib/shmu-radar.server");
           const frames = await listShmuFrames(4);
-          if (!frames.length) return Response.json({ ok: false, error: "prázdny výpis" }, { status: 502 });
+          if (!frames.length)
+            return Response.json({ ok: false, error: "prázdny výpis" }, { status: 502 });
           const latest = frames[frames.length - 1];
           const grid = await fetchShmuGrid(latest.file);
           let min = Infinity;

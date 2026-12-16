@@ -61,7 +61,11 @@ function ChatPage() {
   const listRef = useRef<HTMLDivElement>(null);
 
   const authorName = useMemo(
-    () => user?.displayName || user?.username || user?.email?.split("@")[0] || t("page.chat.defaultUser"),
+    () =>
+      user?.displayName ||
+      user?.username ||
+      user?.email?.split("@")[0] ||
+      t("page.chat.defaultUser"),
     [user],
   );
 

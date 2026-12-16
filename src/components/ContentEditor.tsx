@@ -47,7 +47,10 @@ export function ContentEditor({
         .from(bucket)
         .createSignedUrl(path, 60 * 60 * 24 * 365 * 10);
       if (signErr) throw signErr;
-      const caption = (window.prompt("Popis pod obrázkom (nepovinné):") ?? "").replace(/[[\]]/g, "");
+      const caption = (window.prompt("Popis pod obrázkom (nepovinné):") ?? "").replace(
+        /[[\]]/g,
+        "",
+      );
       const pos = caret.current ?? value.length;
       const before = value.slice(0, pos).replace(/\s*$/, "");
       const after = value.slice(pos).replace(/^\s*/, "");
@@ -81,9 +84,19 @@ export function ContentEditor({
       />
       <div className="flex flex-wrap items-center gap-3">
         <label className="inline-flex cursor-pointer items-center gap-2 rounded-md border border-border bg-card px-3 py-1.5 text-sm font-medium hover:border-accent/50">
-          {uploading ? <Loader2Icon className="h-4 w-4 animate-spin" /> : <ImagePlusIcon className="h-4 w-4" />}
+          {uploading ? (
+            <Loader2Icon className="h-4 w-4 animate-spin" />
+          ) : (
+            <ImagePlusIcon className="h-4 w-4" />
+          )}
           {uploading ? "Nahrávam…" : "Vložiť obrázok sem"}
-          <input type="file" accept="image/*" className="hidden" onChange={onFile} disabled={uploading} />
+          <input
+            type="file"
+            accept="image/*"
+            className="hidden"
+            onChange={onFile}
+            disabled={uploading}
+          />
         </label>
         <span className="text-xs text-muted-foreground">
           Obrázok sa vloží na miesto kurzora, potom môžeš písať ďalej.

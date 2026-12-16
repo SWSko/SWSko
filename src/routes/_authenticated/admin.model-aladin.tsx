@@ -14,7 +14,10 @@ export const Route = createFileRoute("/_authenticated/admin/model-aladin")({
     meta: [
       { title: "Model ALADIN (rozšírený) | Administrácia SWS" },
       { property: "og:title", content: "Model ALADIN (rozšírený) | Administrácia SWS" },
-      { property: "og:description", content: "Rozšírené mapy ALADIN 2,3 km a sťahovanie obrázkov pre zvolenú oblasť." },
+      {
+        property: "og:description",
+        content: "Rozšírené mapy ALADIN 2,3 km a sťahovanie obrázkov pre zvolenú oblasť.",
+      },
       { property: "og:type", content: "website" },
       { name: "twitter:card", content: "summary" },
       {
@@ -69,25 +72,25 @@ function AdminAladinPage() {
         h (môžu byť z iného behu – čas behu sa ukazuje pod časovou osou). Nulová izoterma = najvyšší
         prechod teploty cez 0 °C nad terénom; „pri zemi“ znamená mráz v celom stĺpci. Strih vetra =
         rozdiel vektorov vetra medzi 10 m nad zemou a 1, 3 alebo 6 km nad terénom (m/s; 10 m/s ≈ 20
-        kt). Lifted index (mixed layer) = rozdiel teploty okolia a vzduchu s priemernou
-        potenciálnou teplotou a vlhkosťou najnižších 50 hPa, zdvihnutého od povrchu do 500 hPa; Showalterov index to isté pre vzduch z 850 hPa (nad horami vyššími než hladina 850 hPa
-        sa nezobrazuje). Záporné hodnoty = labilné ovzdušie, pod −4 silná labilita. WMAXSHEAR =
-        √(2·CAPE) × strih 0–6 km; nad ~500 m²/s² prostredie pre silné búrky, nad ~1000 pre
-        nebezpečné. CAPE z ALADINu počíta s vzduchom pri zemi, preto môže vyjsť vyšší ako pri
-        priemere vrstvy.
+        kt). Lifted index (mixed layer) = rozdiel teploty okolia a vzduchu s priemernou potenciálnou
+        teplotou a vlhkosťou najnižších 50 hPa, zdvihnutého od povrchu do 500 hPa; Showalterov index
+        to isté pre vzduch z 850 hPa (nad horami vyššími než hladina 850 hPa sa nezobrazuje).
+        Záporné hodnoty = labilné ovzdušie, pod −4 silná labilita. WMAXSHEAR = √(2·CAPE) × strih 0–6
+        km; nad ~500 m²/s² prostredie pre silné búrky, nad ~1000 pre nebezpečné. CAPE z ALADINu
+        počíta s vzduchom pri zemi, preto môže vyjsť vyšší ako pri priemere vrstvy.
       </p>
       <p className="mt-2 text-xs text-muted-foreground">
-        SB/ML/MU CAPE a CIN počítame sami z hladín 1000–200 hPa (virtuálna teplota,
-        pseudoadiabata): SB = vzduch od povrchu, ML = priemer najnižších 50 hPa, MU = hladina s
-        najvyššou θe v spodných 300 hPa. CIN = záporná plocha pod LFC hlavnej kladnej vrstvy,
-        zobrazený len kde CAPE ≥ 50 J/kg. DCAPE = vzduch s najnižšou θe v spodných 400 hPa
-        ochladený na teplotu mokrého teplomera a spúšťajúci sa vlhkoadiabaticky k zemi. ECAPE =
-        CAPE znížená vťahovaním okolitého suchšieho vzduchu (Peters et al. 2023, z MU vzduchu a
-        vetra 0–1 km voči pohybu pravej supercely). Teplotný gradient = pokles teploty na 1 km vo
-        vrstve nad terénom (9,8 °C/km = suchoadiabatický). Barby pri „MUCAPE + strih 0–6 km“
-        ukazujú vektor strihu v uzloch (krátke pierko 5 kt, dlhé 10 kt, trojuholník 50 kt);
-        hustota sa mení s priblížením. Hladiny pod 700 hPa sú len 1000, 950, 925, 850 a 800 hPa,
-        preto sú hodnoty mierne vyhladené oproti sondáži.
+        SB/ML/MU CAPE a CIN počítame sami z hladín 1000–200 hPa (virtuálna teplota, pseudoadiabata):
+        SB = vzduch od povrchu, ML = priemer najnižších 50 hPa, MU = hladina s najvyššou θe v
+        spodných 300 hPa. CIN = záporná plocha pod LFC hlavnej kladnej vrstvy, zobrazený len kde
+        CAPE ≥ 50 J/kg. DCAPE = vzduch s najnižšou θe v spodných 400 hPa ochladený na teplotu
+        mokrého teplomera a spúšťajúci sa vlhkoadiabaticky k zemi. ECAPE = CAPE znížená vťahovaním
+        okolitého suchšieho vzduchu (Peters et al. 2023, z MU vzduchu a vetra 0–1 km voči pohybu
+        pravej supercely). Teplotný gradient = pokles teploty na 1 km vo vrstve nad terénom (9,8
+        °C/km = suchoadiabatický). Barby pri „MUCAPE + strih 0–6 km“ ukazujú vektor strihu v uzloch
+        (krátke pierko 5 kt, dlhé 10 kt, trojuholník 50 kt); hustota sa mení s priblížením. Hladiny
+        pod 700 hPa sú len 1000, 950, 925, 850 a 800 hPa, preto sú hodnoty mierne vyhladené oproti
+        sondáži.
       </p>
     </div>
   );

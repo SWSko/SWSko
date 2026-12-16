@@ -25,7 +25,10 @@ export const Route = createFileRoute("/_authenticated/admin/registrovani")({
   head: () => ({
     meta: [
       { title: "Registrovaní používatelia | Administrácia" },
-      { name: "description", content: "Mapa a štatistika registrovaných používateľov podľa okresov." },
+      {
+        name: "description",
+        content: "Mapa a štatistika registrovaných používateľov podľa okresov.",
+      },
       { name: "robots", content: "noindex" },
     ],
   }),
@@ -63,7 +66,10 @@ function SignupsChart({ daily, total }: { daily: DailySignups[]; total: number }
     });
     const chart = range === "all" ? all : all.slice(-Number(range));
     const sum = chart.reduce((a, d) => a + d.count, 0);
-    const best = chart.reduce<(typeof chart)[number] | null>((b, d) => (d.count > (b?.count ?? 0) ? d : b), null);
+    const best = chart.reduce<(typeof chart)[number] | null>(
+      (b, d) => (d.count > (b?.count ?? 0) ? d : b),
+      null,
+    );
     return { chart, sum, best };
   }, [daily, total, range]);
 
@@ -86,7 +92,12 @@ function SignupsChart({ daily, total }: { daily: DailySignups[]; total: number }
       <div className="mt-3 h-56">
         <ResponsiveContainer width="100%" height="100%">
           <ComposedChart data={chart} margin={{ top: 5, right: 0, left: -20, bottom: 0 }}>
-            <CartesianGrid strokeDasharray="3 3" stroke="var(--border)" opacity={0.5} vertical={false} />
+            <CartesianGrid
+              strokeDasharray="3 3"
+              stroke="var(--border)"
+              opacity={0.5}
+              vertical={false}
+            />
             <XAxis dataKey="label" tick={AXIS_TICK} stroke="var(--border)" minTickGap={24} />
             <YAxis yAxisId="n" tick={AXIS_TICK} stroke="var(--border)" allowDecimals={false} />
             <YAxis
@@ -101,16 +112,32 @@ function SignupsChart({ daily, total }: { daily: DailySignups[]; total: number }
             <Tooltip
               contentStyle={TOOLTIP_STYLE}
               labelFormatter={(_, p) => (p?.[0] ? longDay(p[0].payload.day) : "")}
-              formatter={(v, name) => [nf.format(Number(v)), name === "cum" ? "Celkom" : "Nové registrácie"]}
+              formatter={(v, name) => [
+                nf.format(Number(v)),
+                name === "cum" ? "Celkom" : "Nové registrácie",
+              ]}
             />
-            <Bar yAxisId="n" dataKey="count" fill="var(--chart-1)" radius={[3, 3, 0, 0]} maxBarSize={18} />
-            <Line yAxisId="cum" type="monotone" dataKey="cum" stroke="var(--chart-4)" strokeWidth={1.5} dot={false} />
+            <Bar
+              yAxisId="n"
+              dataKey="count"
+              fill="var(--chart-1)"
+              radius={[3, 3, 0, 0]}
+              maxBarSize={18}
+            />
+            <Line
+              yAxisId="cum"
+              type="monotone"
+              dataKey="cum"
+              stroke="var(--chart-4)"
+              strokeWidth={1.5}
+              dot={false}
+            />
           </ComposedChart>
         </ResponsiveContainer>
       </div>
       <p className="mt-2 text-xs text-muted-foreground">
-        Stĺpce = nové registrácie v daný deň (os vľavo), čiara = celkový počet (os vpravo). Za obdobie spolu{" "}
-        {nf.format(sum)}
+        Stĺpce = nové registrácie v daný deň (os vľavo), čiara = celkový počet (os vpravo). Za
+        obdobie spolu {nf.format(sum)}
         {best ? `, najviac ${longDay(best.day)} (${nf.format(best.count)}).` : "."}
       </p>
     </div>
@@ -127,14 +154,23 @@ function Kpi({ label, value, hint }: { label: string; value: number; hint?: stri
   );
 }
 
-function Toggle<T extends string>({ label, value, options, onChange }: {
+function Toggle<T extends string>({
+  label,
+  value,
+  options,
+  onChange,
+}: {
   label: string;
   value: T;
   options: { value: T; label: string }[];
   onChange: (v: T) => void;
 }) {
   return (
-    <div role="group" aria-label={label} className="inline-flex rounded-lg border border-border/60 p-0.5">
+    <div
+      role="group"
+      aria-label={label}
+      className="inline-flex rounded-lg border border-border/60 p-0.5"
+    >
       {options.map((o) => (
         <button
           key={o.value}
@@ -142,7 +178,9 @@ function Toggle<T extends string>({ label, value, options, onChange }: {
           aria-pressed={value === o.value}
           onClick={() => onChange(o.value)}
           className={`rounded-md px-3 py-1.5 text-sm transition-colors ${
-            value === o.value ? "bg-primary/15 text-foreground" : "text-muted-foreground hover:text-foreground"
+            value === o.value
+              ? "bg-primary/15 text-foreground"
+              : "text-muted-foreground hover:text-foreground"
           }`}
         >
           {o.label}
@@ -164,12 +202,17 @@ function RegisteredUsersPage() {
   const [view, setView] = useState<UserGeoView>("okresy");
 
   useEffect(() => {
-    fetch("/data/sk-districts.geojson").then((r) => r.json()).then(setGeo).catch(() => {});
+    fetch("/data/sk-districts.geojson")
+      .then((r) => r.json())
+      .then(setGeo)
+      .catch(() => {});
   }, []);
 
   const rows = useMemo(() => {
     const list = (data?.okresy ?? []).filter((o) => o.users > 0);
-    return metric === "users" ? list : [...list].sort((a, b) => b.score - a.score || b.users - a.users);
+    return metric === "users"
+      ? list
+      : [...list].sort((a, b) => b.score - a.score || b.users - a.users);
   }, [data, metric]);
   const empty = useMemo(() => (data?.okresy ?? []).filter((o) => o.users === 0), [data]);
 
@@ -215,8 +258,16 @@ function RegisteredUsersPage() {
               value={data.located}
               hint={`${data.total - data.located} bez okresu – na mape nie sú`}
             />
-            <Kpi label="Aktívni za 30 dní" value={data.active30} hint={`${data.active7} za posledných 7 dní`} />
-            <Kpi label="So zapnutými upozorneniami" value={data.push} hint={`${data.reports30} hlásení za 30 dní`} />
+            <Kpi
+              label="Aktívni za 30 dní"
+              value={data.active30}
+              hint={`${data.active7} za posledných 7 dní`}
+            />
+            <Kpi
+              label="So zapnutými upozorneniami"
+              value={data.push}
+              hint={`${data.reports30} hlásení za 30 dní`}
+            />
           </div>
 
           <SignupsChart daily={data.daily} total={data.total} />
@@ -243,8 +294,16 @@ function RegisteredUsersPage() {
           </div>
 
           <div className="mt-3">
-            <ClientOnly fallback={<div className="aspect-[4/3] rounded-xl border border-border bg-card/40 sm:aspect-[2/1]" />}>
-              <Suspense fallback={<div className="aspect-[4/3] rounded-xl border border-border bg-card/40 sm:aspect-[2/1]" />}>
+            <ClientOnly
+              fallback={
+                <div className="aspect-[4/3] rounded-xl border border-border bg-card/40 sm:aspect-[2/1]" />
+              }
+            >
+              <Suspense
+                fallback={
+                  <div className="aspect-[4/3] rounded-xl border border-border bg-card/40 sm:aspect-[2/1]" />
+                }
+              >
                 {geo ? (
                   <UserGeoMap geo={geo} okresy={data.okresy} metric={metric} view={view} />
                 ) : (
@@ -254,8 +313,9 @@ function RegisteredUsersPage() {
             </ClientOnly>
           </div>
           <p className="mt-2 text-xs text-muted-foreground">
-            Fialová = menej, ružová až žltá = najviac. Čísla pribúdajú po priblížení, ťuknutím na okres zobrazíš podrobnosti.
-            Okres sa berie z domovského okresu v profile, inak z prvého obľúbeného miesta.
+            Fialová = menej, ružová až žltá = najviac. Čísla pribúdajú po priblížení, ťuknutím na
+            okres zobrazíš podrobnosti. Okres sa berie z domovského okresu v profile, inak z prvého
+            obľúbeného miesta.
           </p>
 
           <div className="mt-6 rounded-xl border border-border/60 bg-card/40 p-4">
@@ -266,8 +326,12 @@ function RegisteredUsersPage() {
               <div className="text-xs text-muted-foreground">Okres</div>
               <div className="text-right text-xs text-muted-foreground">Ľudia</div>
               <div className="text-right text-xs text-muted-foreground">Aktívni</div>
-              <div className="hidden text-right text-xs text-muted-foreground sm:block">Upozornenia</div>
-              <div className="hidden text-right text-xs text-muted-foreground sm:block">Hlásenia</div>
+              <div className="hidden text-right text-xs text-muted-foreground sm:block">
+                Upozornenia
+              </div>
+              <div className="hidden text-right text-xs text-muted-foreground sm:block">
+                Hlásenia
+              </div>
               <div className="text-right text-xs text-muted-foreground">Skóre</div>
               {rows.map((o) => (
                 <div key={o.okres} className="contents">
@@ -281,9 +345,9 @@ function RegisteredUsersPage() {
               ))}
             </div>
             <p className="mt-4 border-t border-border/50 pt-3 text-xs text-muted-foreground">
-              Aktívni = prihlásenie alebo hlásenie za posledných 30 dní. Skóre aktivity: prihlásenie do
-              7 dní 3 body, do 30 dní 2, do 90 dní 1; zapnuté upozornenia 2 body; každé hlásenie za 30
-              dní pol bodu (najviac 5 na človeka).
+              Aktívni = prihlásenie alebo hlásenie za posledných 30 dní. Skóre aktivity: prihlásenie
+              do 7 dní 3 body, do 30 dní 2, do 90 dní 1; zapnuté upozornenia 2 body; každé hlásenie
+              za 30 dní pol bodu (najviac 5 na človeka).
             </p>
           </div>
 
@@ -292,7 +356,9 @@ function RegisteredUsersPage() {
               <h2 className="text-sm font-semibold">
                 Okresy bez registrovaného používateľa ({empty.length})
               </h2>
-              <p className="mt-2 text-sm text-muted-foreground">{empty.map((o) => o.okres).join(", ")}</p>
+              <p className="mt-2 text-sm text-muted-foreground">
+                {empty.map((o) => o.okres).join(", ")}
+              </p>
             </div>
           )}
         </>

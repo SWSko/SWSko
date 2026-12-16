@@ -48,13 +48,7 @@ function drawSun(ctx: CanvasRenderingContext2D, x: number, y: number, r: number,
   }
 }
 
-function drawCloud(
-  ctx: CanvasRenderingContext2D,
-  x: number,
-  y: number,
-  w: number,
-  color: string,
-) {
+function drawCloud(ctx: CanvasRenderingContext2D, x: number, y: number, w: number, color: string) {
   const r = w / 4;
   ctx.beginPath();
   ctx.arc(x - r, y, r * 0.85, Math.PI * 0.5, Math.PI * 1.5);
@@ -183,9 +177,7 @@ function dateLabel(iso: string): string {
 }
 
 /** Branded PNG grafika ručne zadanej predpovede (1200 × 1200). */
-export async function renderForecastImage(
-  input: ForecastImageInput,
-): Promise<ReportImageResult> {
+export async function renderForecastImage(input: ForecastImageInput): Promise<ReportImageResult> {
   const { canvas, ctx } = createCanvas();
   await drawAtmosphericBackground(ctx);
 
@@ -195,12 +187,7 @@ export async function renderForecastImage(
   ]);
 
   drawHeader(ctx, logo, "Predpoveď počasia");
-  drawTitle(
-    ctx,
-    input.title || "Predpoveď počasia",
-    dateLabel(input.validDate),
-    PALETTE.accent,
-  );
+  drawTitle(ctx, input.title || "Predpoveď počasia", dateLabel(input.validDate), PALETTE.accent);
 
   const mapBox = { x: 48, y: 196, w: W - 96, h: 600 };
   await drawBaseMap(ctx, geo, mapBox, () => PALETTE.land);

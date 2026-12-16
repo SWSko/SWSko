@@ -59,10 +59,24 @@ export function distKm(aLat: number, aLon: number, bLat: number, bLon: number): 
   return Math.hypot((aLon - bLon) * kx, (aLat - bLat) * KM_LAT);
 }
 
-const DIRS = ["severne", "severovýchodne", "východne", "juhovýchodne", "južne", "juhozápadne", "západne", "severozápadne"];
+const DIRS = [
+  "severne",
+  "severovýchodne",
+  "východne",
+  "juhovýchodne",
+  "južne",
+  "juhozápadne",
+  "západne",
+  "severozápadne",
+];
 
 /** Smer z bodu používateľa k cieľu, slovom (8 svetových strán). */
-export function bearingWord(fromLat: number, fromLon: number, toLat: number, toLon: number): string {
+export function bearingWord(
+  fromLat: number,
+  fromLon: number,
+  toLat: number,
+  toLon: number,
+): string {
   const dy = (toLat - fromLat) * KM_LAT;
   const dx = (toLon - fromLon) * Math.cos((fromLat * Math.PI) / 180) * 111.32;
   const deg = (Math.atan2(dx, dy) * 180) / Math.PI;
@@ -107,7 +121,8 @@ export async function buildHereNow(
   ]);
 
   const place = nearestObec(obce, lat, lon);
-  const okres = (districts.length ? resolveOkres(districts, lat, lon) : null) ?? place?.okres ?? null;
+  const okres =
+    (districts.length ? resolveOkres(districts, lat, lon) : null) ?? place?.okres ?? null;
 
   // stanice zoradené podľa vzdialenosti
   const withDist = readings
@@ -177,7 +192,9 @@ export async function buildHereNow(
   let radarOutage = false;
   if (grid) {
     const levels = erodeLevels(grid.levels, grid.cols, grid.rows);
-    const best = { current: null as { km: number; lat: number; lon: number; level: number } | null };
+    const best = {
+      current: null as { km: number; lat: number; lon: number; level: number } | null,
+    };
     const hasDistricts = districts.length > 0;
 
     forEachCluster(levels, grid.cols, grid.rows, (members) => {

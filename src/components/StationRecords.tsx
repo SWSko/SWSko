@@ -48,11 +48,7 @@ export default function StationRecords({ stationId }: { stationId: string }) {
 
   if (isLoading) return <div className="h-24 animate-pulse rounded-md bg-background/50" />;
   if (!data) {
-    return (
-      <p className="text-xs text-muted-foreground">
-        {t("map.station.recordsUnavailable")}
-      </p>
-    );
+    return <p className="text-xs text-muted-foreground">{t("map.station.recordsUnavailable")}</p>;
   }
 
   const rows: Array<[string, string, string]> = [];

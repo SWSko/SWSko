@@ -15,7 +15,11 @@ const w = (published: boolean, districts: Record<string, number>): DistrictWarni
 
 describe("Upozornenia SWS – kedy push", () => {
   it("nový okres aj zvýšený stupeň upozorní, nezmenený nie", () => {
-    const plan = warningPushPlan(w(true, { Žilina: 1, Bytča: 1 }), w(true, { Žilina: 3, Bytča: 1, Senica: 1 }), "burky");
+    const plan = warningPushPlan(
+      w(true, { Žilina: 1, Bytča: 1 }),
+      w(true, { Žilina: 3, Bytča: 1, Senica: 1 }),
+      "burky",
+    );
     expect(plan?.added.sort()).toEqual(["Senica", "Žilina"]);
     expect(plan?.severe).toBe(true);
   });
@@ -28,7 +32,9 @@ describe("Upozornenia SWS – kedy push", () => {
     expect(warningPushPlan(null, w(false, { Žilina: 3 }), "burky")).toBeNull();
   });
   it("prvé zverejnenie upozorní všetky okresy", () => {
-    expect(warningPushPlan(w(false, { Žilina: 1 }), w(true, { Žilina: 1 }), "burky")?.added).toEqual(["Žilina"]);
+    expect(
+      warningPushPlan(w(false, { Žilina: 1 }), w(true, { Žilina: 1 }), "burky")?.added,
+    ).toEqual(["Žilina"]);
   });
 });
 

@@ -36,7 +36,9 @@ export const submitBugReport = createServerFn({ method: "POST" })
       .select("id", { count: "exact", head: true })
       .gte("created_at", since);
     if ((count ?? 0) >= HOURLY_CAP) {
-      throw new Error("Práve prišlo veľa hlásení. Skús to prosím o chvíľu alebo napíš na info@swsko.sk.");
+      throw new Error(
+        "Práve prišlo veľa hlásení. Skús to prosím o chvíľu alebo napíš na info@swsko.sk.",
+      );
     }
 
     const { error } = await supabaseAdmin.from("bug_reports").insert({
@@ -89,7 +91,9 @@ export const updateBugReport = createServerFn({ method: "POST" })
     const { error } =
       data.action === "delete"
         ? await table.delete().eq("id", data.id)
-        : await table.update({ status: data.action === "resolve" ? "resolved" : "new" }).eq("id", data.id);
+        : await table
+            .update({ status: data.action === "resolve" ? "resolved" : "new" })
+            .eq("id", data.id);
     if (error) throw error;
     return { ok: true };
   });

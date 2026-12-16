@@ -48,7 +48,6 @@ export async function renderReportsStoryImage(
 
   drawHeader(ctx, logo, conf.title);
 
-
   const byType = new Map<string, number>();
   for (const r of reports) byType.set(r.typ_javu, (byType.get(r.typ_javu) ?? 0) + 1);
   const typeList = [...byType.entries()].sort((a, b) => b[1] - a[1]);
@@ -84,8 +83,14 @@ export async function renderReportsStoryImage(
     );
   };
 
-  const autoEntries = buildEntries(reports.filter((r) => r.is_auto), false);
-  const userEntries = buildEntries(reports.filter((r) => !r.is_auto), true);
+  const autoEntries = buildEntries(
+    reports.filter((r) => r.is_auto),
+    false,
+  );
+  const userEntries = buildEntries(
+    reports.filter((r) => !r.is_auto),
+    true,
+  );
 
   const COLS = 2;
   const ROW_H = 26;
@@ -141,7 +146,17 @@ export async function renderReportsStoryImage(
   const mapBox = { x: M, y: mapY, w: W - M * 2, h: mapH };
   const project = await drawBaseMap(ctx, geoRes, mapBox, () => PALETTE.land);
   const heatOn = getHeatMode("reports");
-  if (heatOn) drawHeatOverlay(ctx, geoRes, project, reports.filter((r) => r.lat != null && r.lon != null).map((r) => ({ lat: Number(r.lat), lon: Number(r.lon), v: 1 })), "reports", "density");
+  if (heatOn)
+    drawHeatOverlay(
+      ctx,
+      geoRes,
+      project,
+      reports
+        .filter((r) => r.lat != null && r.lon != null)
+        .map((r) => ({ lat: Number(r.lat), lon: Number(r.lon), v: 1 })),
+      "reports",
+      "density",
+    );
 
   for (const r of heatOn ? [] : reports) {
     if (r.lat == null || r.lon == null) continue;
@@ -220,7 +235,13 @@ export async function renderReportsStoryImage(
   const totalAvailable = Math.max(0, limit - cy - 48 - 12);
   const COL_W = (listW - 56) / COLS;
 
-  const drawGroup = (title: string, entries: Entry[], startY: number, rowH: number, fontSize: number) => {
+  const drawGroup = (
+    title: string,
+    entries: Entry[],
+    startY: number,
+    rowH: number,
+    fontSize: number,
+  ) => {
     if (!entries.length || rowH < 1) return startY;
     ctx.fillStyle = PALETTE.muted;
     ctx.font = "700 14px system-ui, -apple-system, Segoe UI, sans-serif";

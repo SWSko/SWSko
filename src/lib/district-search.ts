@@ -30,8 +30,7 @@ function km(aLat: number, aLon: number, bLat: number, bLon: number): number {
   const dLat = (bLat - aLat) * rad;
   const dLon = (bLon - aLon) * rad;
   const h =
-    Math.sin(dLat / 2) ** 2 +
-    Math.cos(aLat * rad) * Math.cos(bLat * rad) * Math.sin(dLon / 2) ** 2;
+    Math.sin(dLat / 2) ** 2 + Math.cos(aLat * rad) * Math.cos(bLat * rad) * Math.sin(dLon / 2) ** 2;
   return 6371 * 2 * Math.asin(Math.sqrt(h));
 }
 

@@ -31,14 +31,78 @@ export const LEVEL_RANGE: Record<UpperLevel, [number, number]> = {
 // Cold half (below the range midpoint): purple, dark blue, light blue, green.
 // Warm half: yellow, orange, red, purple. Max four shades per colour family.
 const COLOR_FAMILIES: { end: number; shades: [number, number, number][] }[] = [
-  { end: 0.125, shades: [[95, 25, 130], [115, 40, 155], [135, 60, 175], [155, 85, 195]] },
-  { end: 0.25, shades: [[25, 40, 140], [35, 60, 170], [45, 85, 195], [55, 110, 215]] },
-  { end: 0.375, shades: [[70, 150, 225], [95, 175, 235], [125, 200, 240], [160, 220, 245]] },
-  { end: 0.5, shades: [[25, 120, 55], [45, 150, 65], [80, 180, 85], [130, 205, 120]] },
-  { end: 0.625, shades: [[250, 240, 150], [248, 230, 105], [242, 215, 65], [235, 195, 40]] },
-  { end: 0.75, shades: [[248, 175, 80], [244, 150, 55], [238, 125, 40], [225, 100, 30]] },
-  { end: 0.875, shades: [[230, 70, 55], [210, 45, 40], [180, 30, 35], [150, 20, 35]] },
-  { end: 1, shades: [[175, 40, 120], [195, 60, 150], [215, 90, 180], [230, 125, 205]] },
+  {
+    end: 0.125,
+    shades: [
+      [95, 25, 130],
+      [115, 40, 155],
+      [135, 60, 175],
+      [155, 85, 195],
+    ],
+  },
+  {
+    end: 0.25,
+    shades: [
+      [25, 40, 140],
+      [35, 60, 170],
+      [45, 85, 195],
+      [55, 110, 215],
+    ],
+  },
+  {
+    end: 0.375,
+    shades: [
+      [70, 150, 225],
+      [95, 175, 235],
+      [125, 200, 240],
+      [160, 220, 245],
+    ],
+  },
+  {
+    end: 0.5,
+    shades: [
+      [25, 120, 55],
+      [45, 150, 65],
+      [80, 180, 85],
+      [130, 205, 120],
+    ],
+  },
+  {
+    end: 0.625,
+    shades: [
+      [250, 240, 150],
+      [248, 230, 105],
+      [242, 215, 65],
+      [235, 195, 40],
+    ],
+  },
+  {
+    end: 0.75,
+    shades: [
+      [248, 175, 80],
+      [244, 150, 55],
+      [238, 125, 40],
+      [225, 100, 30],
+    ],
+  },
+  {
+    end: 0.875,
+    shades: [
+      [230, 70, 55],
+      [210, 45, 40],
+      [180, 30, 35],
+      [150, 20, 35],
+    ],
+  },
+  {
+    end: 1,
+    shades: [
+      [175, 40, 120],
+      [195, 60, 150],
+      [215, 90, 180],
+      [230, 125, 205],
+    ],
+  },
 ];
 
 /** Isotherms and colour bands both step by 2 °C. */
@@ -60,7 +124,10 @@ function paletteAt(f: number): [number, number, number] {
   let start = 0;
   for (const family of COLOR_FAMILIES) {
     if (f < family.end || family.end === 1) {
-      const index = Math.min(family.shades.length - 1, Math.floor((f - start) / (family.end - start) * family.shades.length));
+      const index = Math.min(
+        family.shades.length - 1,
+        Math.floor(((f - start) / (family.end - start)) * family.shades.length),
+      );
       return family.shades[index];
     }
     start = family.end;
@@ -121,7 +188,12 @@ export function unpackField(b64: string, scale: number): Float32Array {
 }
 
 /** Bilineárna interpolácia spojitého poľa v bode; null mimo mriežky alebo pri chýbajúcich hodnotách. */
-export function sampleField(g: UpperGrid, f: Float32Array, lat: number, lon: number): number | null {
+export function sampleField(
+  g: UpperGrid,
+  f: Float32Array,
+  lat: number,
+  lon: number,
+): number | null {
   const x = (lon - g.lon0) / g.d;
   const y = (lat - g.lat0) / g.d;
   if (!(x >= 0 && y >= 0 && x <= g.nx - 1 && y <= g.ny - 1)) return null;
@@ -150,10 +222,18 @@ export function legacyMeta(d: UpperTempData): UpperMeta {
     model: d.model,
     run: run ?? d.times[0],
     init,
-    steps: d.times.map((t) => (init ? Math.round((Date.parse(t) - Date.parse(init)) / 3_600_000) : NaN)),
+    steps: d.times.map((t) =>
+      init ? Math.round((Date.parse(t) - Date.parse(init)) / 3_600_000) : NaN,
+    ),
     times: d.times,
     levels: [850, 700, 500],
-    grid: { lat0: d.lats[0], lon0: d.lons[0], d: d.lats[1] - d.lats[0], nx: d.lons.length, ny: d.lats.length },
+    grid: {
+      lat0: d.lats[0],
+      lon0: d.lons[0],
+      d: d.lats[1] - d.lats[0],
+      nx: d.lons.length,
+      ny: d.lats.length,
+    },
     scale: 10,
     base: null,
     generatedAt: d.generatedAt,
@@ -161,6 +241,7 @@ export function legacyMeta(d: UpperTempData): UpperMeta {
 }
 
 export function legacyFrame(d: UpperTempData, i: number): UpperFrame {
-  const f = (a: (number | null)[] | undefined) => Float32Array.from(a ?? [], (v) => (v == null ? NaN : v));
+  const f = (a: (number | null)[] | undefined) =>
+    Float32Array.from(a ?? [], (v) => (v == null ? NaN : v));
   return { t: f(d.values[i]), gh: f(d.gph?.[i]), msl: f(d.mslp?.[i]) };
 }

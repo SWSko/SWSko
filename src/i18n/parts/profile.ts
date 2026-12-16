@@ -53,7 +53,8 @@ export const sk = {
   "profile.languageTitle": "Jazyk / Language",
   "profile.languageHint": "Vyber si jazyk aplikácie.",
   "profile.notifFlashLabel": "Flash news",
-  "profile.notifFlashHint": "Krátke aktuálne správy (manuálne alebo automatické). Prídu okamžite, ako vzniknú.",
+  "profile.notifFlashHint":
+    "Krátke aktuálne správy (manuálne alebo automatické). Prídu okamžite, ako vzniknú.",
   "profile.notifForecastLabel": "Predpovede",
   "profile.notifForecastHint": "Keď admini pridajú novú textovú predpoveď počasia s obrázkom.",
   "profile.notifArticleLabel": "Aktuality",
@@ -62,33 +63,45 @@ export const sk = {
   "profile.notifStormHint":
     "Automaticky, keď systém zaznamená búrku v tvojom okrese alebo susedných okresoch (podľa „Môj okres“).",
   "profile.notifReportLabel": "Hlásenia z okolia",
-  "profile.notifReportHint": "Keď niekto nahlási búrku, dážď či iný jav z tvojho okresu alebo susedných okresov.",
+  "profile.notifReportHint":
+    "Keď niekto nahlási búrku, dážď či iný jav z tvojho okresu alebo susedných okresov.",
   "profile.notifStormAllLabel": "Búrky z celého Slovenska",
   "profile.notifStormAllHint":
     "Automatická detekcia búrok bez ohľadu na okres. Pre užívateľov, ktorí chcú vedieť o všetkých búrkach na Slovensku.",
   "profile.notifWindLabel": "Silný vietor",
-  "profile.notifWindHint": "Keď SHMÚ zaznamená náraz vetra nad 72 km/h v tvojom okrese alebo susedných okresoch.",
+  "profile.notifWindHint":
+    "Keď SHMÚ zaznamená náraz vetra nad 72 km/h v tvojom okrese alebo susedných okresoch.",
   "profile.notifRainNowcastLabel": "Blížiace sa zrážky",
   "profile.notifTemporarilyUnavailable": "Dočasne nedostupné",
-  "profile.notifRainNowcastHint": "Podľa radaru a zrážkomerných staníc SHMÚ – keď majú v tvojom okrese alebo okrese obľúbeného miesta začať zrážky do ~45 minút, alebo práve začali.",
+  "profile.notifRainNowcastHint":
+    "Podľa radaru a zrážkomerných staníc SHMÚ – keď majú v tvojom okrese alebo okrese obľúbeného miesta začať zrážky do ~45 minút, alebo práve začali.",
   "profile.notifFrostLabel": "Hrozba mrazu",
   "profile.notifQuakeLabel": "Zemetrasenia",
-  "profile.notifQuakeHint": "Otras v tvojej krajine alebo tesne za hranicou: na Slovensku od magnitúdy 2,5, v Česku, Rakúsku a Maďarsku od 3, v Poľsku od 3,5. Silné otrasy (od 4,5) z celej strednej Európy.",
-  "profile.notifFrostHint": "Keď v tvojom okrese klesá teplota pri zemi (5 cm) a hrozí mráz. Len pre tvoj okres a obľúbené miesta, najviac raz za 12 h.",
+  "profile.notifQuakeHint":
+    "Otras v tvojej krajine alebo tesne za hranicou: na Slovensku od magnitúdy 2,5, v Česku, Rakúsku a Maďarsku od 3, v Poľsku od 3,5. Silné otrasy (od 4,5) z celej strednej Európy.",
+  "profile.notifFrostHint":
+    "Keď v tvojom okrese klesá teplota pri zemi (5 cm) a hrozí mráz. Len pre tvoj okres a obľúbené miesta, najviac raz za 12 h.",
   "profile.notifSummaryTitle": "Čo ti chodí",
   "profile.notifSummaryNone": "Zatiaľ nemáš zapnuté žiadne upozornenia.",
-  "profile.notifSummaryInDistrict": "Búrky, hlásenia a vietor chodia pre okres {okres} a susedné okresy.",
-  "profile.notifSummaryNoDistrict": "Nastav si domovský okres, aby ti upozornenia chodili pre tvoje okolie.",
+  "profile.notifSummaryInDistrict":
+    "Búrky, hlásenia a vietor chodia pre okres {okres} a susedné okresy.",
+  "profile.notifSummaryNoDistrict":
+    "Nastav si domovský okres, aby ti upozornenia chodili pre tvoje okolie.",
   "profile.notifTestButton": "Poslať testovacie upozornenie",
   "profile.notifTestSending": "Odosielam…",
   "profile.notifTestSent": "Testovacie upozornenie odoslané na {count} zariadení.",
-  "profile.notifTestNone": "Na tomto zariadení nie sú zapnuté upozornenia — zapni ich zvončekom v hlavičke.",
+  "profile.notifTestNone":
+    "Na tomto zariadení nie sú zapnuté upozornenia — zapni ich zvončekom v hlavičke.",
   "profile.notifTestError": "Testovacie upozornenie sa nepodarilo odoslať.",
-  "profile.notifTestFailed": "Test sa nepodarilo odoslať na žiadne z {count} zariadení. Pozri poslednú chybu pri zariadení nižšie.",
-  "profile.notifTestNotLinked": "Toto zariadenie nie je pripojené k tvojmu účtu, preto naň test neodišiel. Pripoj ho tlačidlom nižšie.",
-  "profile.notifTestNoBrowser": "Na tomto zariadení nie sú zapnuté upozornenia, preto naň test neodišiel.",
+  "profile.notifTestFailed":
+    "Test sa nepodarilo odoslať na žiadne z {count} zariadení. Pozri poslednú chybu pri zariadení nižšie.",
+  "profile.notifTestNotLinked":
+    "Toto zariadenie nie je pripojené k tvojmu účtu, preto naň test neodišiel. Pripoj ho tlačidlom nižšie.",
+  "profile.notifTestNoBrowser":
+    "Na tomto zariadení nie sú zapnuté upozornenia, preto naň test neodišiel.",
   "profile.devicesTitle": "Moje zariadenia s upozorneniami",
-  "profile.devicesHint": "Upozornenia chodia na každé zariadenie v zozname. Staré alebo nepoužívané môžeš odobrať.",
+  "profile.devicesHint":
+    "Upozornenia chodia na každé zariadenie v zozname. Staré alebo nepoužívané môžeš odobrať.",
   "profile.devicesEmpty": "K účtu nie je pripojené žiadne zariadenie.",
   "profile.devicesLoadError": "Zariadenia sa nepodarilo načítať.",
   "profile.devicesThis": "Toto zariadenie",
@@ -100,20 +113,23 @@ export const sk = {
   "profile.devicesRemoveConfirm": "Odobrať toto zariadenie? Upozornenia naň prestanú chodiť.",
   "profile.devicesRemoved": "Zariadenie bolo odobraté.",
   "profile.devicesRemoveError": "Zariadenie sa nepodarilo odobrať.",
-  "profile.devicesNotLinked": "Toto zariadenie má upozornenia zapnuté, ale nie je pripojené k tvojmu účtu.",
+  "profile.devicesNotLinked":
+    "Toto zariadenie má upozornenia zapnuté, ale nie je pripojené k tvojmu účtu.",
   "profile.devicesNoBrowser": "Na tomto zariadení nie sú upozornenia zapnuté.",
   "profile.devicesLink": "Pripojiť toto zariadenie",
   "profile.devicesEnable": "Zapnúť upozornenia tu",
   "profile.devicesLinked": "Zariadenie je pripojené k účtu.",
   "profile.devicesLinkError": "Zariadenie sa nepodarilo pripojiť.",
-  "profile.devicesDenied": "Upozornenia sú v prehliadači zablokované. Povoľ ich v nastaveniach stránky.",
+  "profile.devicesDenied":
+    "Upozornenia sú v prehliadači zablokované. Povoľ ich v nastaveniach stránky.",
   "profile.countrySK": "Slovensko",
   "profile.countryCZ": "Česko",
   "profile.countryAT": "Rakúsko",
   "profile.countryPL": "Poľsko",
   "profile.countryHU": "Maďarsko",
   "profile.onboardingTitle": "Vitaj v Severe Weather Slovakia",
-  "profile.onboardingSubtitle": "Dve rýchle otázky a budeš dostávať presne to počasie, ktoré ťa zaujíma.",
+  "profile.onboardingSubtitle":
+    "Dve rýchle otázky a budeš dostávať presne to počasie, ktoré ťa zaujíma.",
   "profile.onboardingStep1": "1. Okres",
   "profile.onboardingStep2": "2. Upozornenia",
   "profile.onboardingWhereTitle": "Kde bývaš?",

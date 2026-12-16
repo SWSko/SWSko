@@ -9,8 +9,12 @@ describe("SHMÚ temperature fetching", () => {
     Date.now = () => Date.parse("2026-11-06T07:42:00Z");
     globalThis.fetch = async (input) => {
       const url = String(input);
-      if (url.endsWith("/")) return new Response('<a href="aws1min-new.json">new</a><a href="aws1min-old.json">old</a>');
-      if (url.endsWith("aws1min-old.json")) return new Response(JSON.stringify({ data: [{ ind_kli: 11800, minuta: "2026-11-06T07:38:00", t: -1.1 }] }));
+      if (url.endsWith("/"))
+        return new Response('<a href="aws1min-new.json">new</a><a href="aws1min-old.json">old</a>');
+      if (url.endsWith("aws1min-old.json"))
+        return new Response(
+          JSON.stringify({ data: [{ ind_kli: 11800, minuta: "2026-11-06T07:38:00", t: -1.1 }] }),
+        );
       return new Response("invalid JSON");
     };
     try {
@@ -28,9 +32,14 @@ describe("SHMÚ temperature fetching", () => {
     Date.now = () => Date.parse("2026-11-06T07:42:00Z");
     globalThis.fetch = async (input) => {
       const url = String(input);
-      if (url.endsWith("/")) return new Response('<a href="aws1min-01.json">older</a><a href="aws1min-02.json">newer</a>');
+      if (url.endsWith("/"))
+        return new Response(
+          '<a href="aws1min-01.json">older</a><a href="aws1min-02.json">newer</a>',
+        );
       if (url.endsWith("02.json")) return new Response("invalid JSON");
-      return new Response(JSON.stringify({ data: [{ ind_kli: 11800, minuta: "2026-11-06T07:38:00", t: -1.1 }] }));
+      return new Response(
+        JSON.stringify({ data: [{ ind_kli: 11800, minuta: "2026-11-06T07:38:00", t: -1.1 }] }),
+      );
     };
     try {
       assert.equal((await fetchShmuReadings()).length, 1);

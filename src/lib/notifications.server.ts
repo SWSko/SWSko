@@ -77,7 +77,8 @@ export async function attemptPush(
     const headers = new Headers(init.headers);
     headers.set("Urgency", options.urgency);
     const res = await fetch(s.endpoint, { ...init, headers });
-    if (res.status === 404 || res.status === 410) return { outcome: "gone", error: `Odber už neplatí (${res.status})` };
+    if (res.status === 404 || res.status === 410)
+      return { outcome: "gone", error: `Odber už neplatí (${res.status})` };
     if (res.ok) return { outcome: "sent" };
     console.error(`Push failed [${res.status}] for ${s.endpoint.slice(0, 60)}`);
     return res.status === 429 || res.status >= 500

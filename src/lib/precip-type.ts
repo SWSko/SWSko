@@ -86,7 +86,8 @@ export function kindsByDistrict(
         bestKm = km;
       }
     }
-    if (best) out.set(c.name, { kind: precipKindOf(best.temp), temp: best.temp, snowHigher: false });
+    if (best)
+      out.set(c.name, { kind: precipKindOf(best.temp), temp: best.temp, snowHigher: false });
   }
   return out;
 }
@@ -97,7 +98,10 @@ export const MIXED_BELOW_M = 200;
 export const HIGHER_ABOVE_M = 500;
 
 /** Druh zrážok z hranice sneženia modelu a nadmorskej výšky okresného mesta. */
-export function kindFromSnowLine(elev: number, line: number): { kind: PrecipKind; snowHigher: boolean } {
+export function kindFromSnowLine(
+  elev: number,
+  line: number,
+): { kind: PrecipKind; snowHigher: boolean } {
   if (elev >= line) return { kind: "snow", snowHigher: false };
   if (elev >= line - MIXED_BELOW_M) return { kind: "mixed", snowHigher: false };
   return { kind: "rain", snowHigher: line - elev <= HIGHER_ABOVE_M };
@@ -165,14 +169,34 @@ export function freshTempPoints(
 }
 
 export type PrecipLabelKey =
-  | "map.precip.light" | "map.precip.moderate" | "map.precip.heavy" | "map.precip.heavyHail"
-  | "map.precip.rain.light" | "map.precip.rain.moderate" | "map.precip.rain.heavy" | "map.precip.rain.heavyHail"
-  | "map.precip.mixed.light" | "map.precip.mixed.moderate" | "map.precip.mixed.heavy"
-  | "map.precip.snow.light" | "map.precip.snow.moderate" | "map.precip.snow.heavy";
+  | "map.precip.light"
+  | "map.precip.moderate"
+  | "map.precip.heavy"
+  | "map.precip.heavyHail"
+  | "map.precip.rain.light"
+  | "map.precip.rain.moderate"
+  | "map.precip.rain.heavy"
+  | "map.precip.rain.heavyHail"
+  | "map.precip.mixed.light"
+  | "map.precip.mixed.moderate"
+  | "map.precip.mixed.heavy"
+  | "map.precip.snow.light"
+  | "map.precip.snow.moderate"
+  | "map.precip.snow.heavy";
 
-const GENERIC: PrecipLabelKey[] = ["map.precip.light", "map.precip.moderate", "map.precip.heavy", "map.precip.heavyHail"];
+const GENERIC: PrecipLabelKey[] = [
+  "map.precip.light",
+  "map.precip.moderate",
+  "map.precip.heavy",
+  "map.precip.heavyHail",
+];
 const BY_KIND: Record<PrecipKind, PrecipLabelKey[]> = {
-  rain: ["map.precip.rain.light", "map.precip.rain.moderate", "map.precip.rain.heavy", "map.precip.rain.heavyHail"],
+  rain: [
+    "map.precip.rain.light",
+    "map.precip.rain.moderate",
+    "map.precip.rain.heavy",
+    "map.precip.rain.heavyHail",
+  ],
   mixed: ["map.precip.mixed.light", "map.precip.mixed.moderate", "map.precip.mixed.heavy"],
   snow: ["map.precip.snow.light", "map.precip.snow.moderate", "map.precip.snow.heavy"],
 };
@@ -215,8 +239,10 @@ function level(dbz: number): Level {
   return dbz >= 40 ? 2 : dbz >= 30 ? 1 : 0;
 }
 
-const tempNote = (d: DistrictKind | null) => (d && d.kind !== "rain" ? ` Teplota ${fmtTemp(d.temp)}.` : "");
-const higherNote = (d: DistrictKind | null) => (d?.snowHigher ? " Vo vyšších polohách sneženie." : "");
+const tempNote = (d: DistrictKind | null) =>
+  d && d.kind !== "rain" ? ` Teplota ${fmtTemp(d.temp)}.` : "";
+const higherNote = (d: DistrictKind | null) =>
+  d?.snowHigher ? " Vo vyšších polohách sneženie." : "";
 
 /** Upozornenie na zrážky prichádzajúce podľa radaru. */
 export function radarAlertText(
@@ -229,10 +255,13 @@ export function radarAlertText(
   const what = NOUN[kind][level(maxDbz)];
   const plural = kind === "any";
   const title =
-    kind === "snow" ? `❄️ Blíži sa sneženie — ${okres}`
-    : kind === "mixed" ? `🌨️ Blíži sa dážď so snehom — ${okres}`
-    : kind === "rain" ? `🌧️ Blíži sa dážď — ${okres}`
-    : `Blížia sa zrážky — ${okres}`;
+    kind === "snow"
+      ? `❄️ Blíži sa sneženie — ${okres}`
+      : kind === "mixed"
+        ? `🌨️ Blíži sa dážď so snehom — ${okres}`
+        : kind === "rain"
+          ? `🌧️ Blíži sa dážď — ${okres}`
+          : `Blížia sa zrážky — ${okres}`;
   const body =
     minutes < 5
       ? `Podľa radaru SHMÚ v okrese ${okres} práve ${plural ? "začínajú" : "začína"} ${what}.`
@@ -248,13 +277,19 @@ export function stationAlertText(
   d: DistrictKind | null,
 ): { title: string; body: string } {
   const title =
-    d?.kind === "snow" ? `❄️ Začalo snežiť — ${okres}`
-    : d?.kind === "mixed" ? `🌨️ Začal dážď so snehom — ${okres}`
-    : d?.kind === "rain" ? `🌧️ Začalo pršať — ${okres}`
-    : `Začali zrážky — ${okres}`;
+    d?.kind === "snow"
+      ? `❄️ Začalo snežiť — ${okres}`
+      : d?.kind === "mixed"
+        ? `🌨️ Začal dážď so snehom — ${okres}`
+        : d?.kind === "rain"
+          ? `🌧️ Začalo pršať — ${okres}`
+          : `Začali zrážky — ${okres}`;
   const amount = mm.toFixed(1).replace(".", ",");
   return {
     title,
-    body: `Stanica SHMÚ ${station} zaznamenala ${amount} mm za posledných 10 minút.` + tempNote(d) + higherNote(d),
+    body:
+      `Stanica SHMÚ ${station} zaznamenala ${amount} mm za posledných 10 minút.` +
+      tempNote(d) +
+      higherNote(d),
   };
 }

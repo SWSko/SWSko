@@ -64,7 +64,8 @@ export const sk = {
   "page.sky.conjunctions": "Blízke zoskupenia (45 dní)",
   "page.sky.and": "a",
   "page.sky.noConjunctions": "V najbližších týždňoch bez výrazných zoskupení.",
-  "page.sky.footerNote": "Časy sú v miestnom čase a platia pre zvolené miesto. Výpočty sú orientačné.",
+  "page.sky.footerNote":
+    "Časy sú v miestnom čase a platia pre zvolené miesto. Výpočty sú orientačné.",
   "page.sky.eclipseIntro":
     "Miestne okolnosti pre krajské mestá. Časy sú v miestnom čase; Slnko bude nízko nad obzorom, preto treba voľný výhľad na severozápad až západ.",
   "page.sky.th.city": "Mesto",
@@ -99,7 +100,8 @@ export const sk = {
   "page.district.agreeLow": "Modely sa rozchádzajú",
   "page.district.agreeTooltip":
     "Rozptyl max. teploty {spread} °C · {wet} zo {total} modelov hlási zrážky · {stormy} zo {total} búrky",
-  "page.district.agreeCaption": "rozptyl {spread} °C · zrážky {wet}/{total} modelov · búrky {stormy}/{total}",
+  "page.district.agreeCaption":
+    "rozptyl {spread} °C · zrážky {wet}/{total} modelov · búrky {stormy}/{total}",
   "page.district.precip": "Zrážky",
   "page.district.storms": "Búrky",
   "page.district.wind": "Vietor",

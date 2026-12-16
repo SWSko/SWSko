@@ -1,6 +1,14 @@
 import MapFullscreen from "@/components/MapFullscreen";
 import { useEffect, useMemo, useState } from "react";
-import { MapContainer, ImageOverlay, TileLayer, Pane, WMSTileLayer, useMap, useMapEvents } from "react-leaflet";
+import {
+  MapContainer,
+  ImageOverlay,
+  TileLayer,
+  Pane,
+  WMSTileLayer,
+  useMap,
+  useMapEvents,
+} from "react-leaflet";
 import L from "leaflet";
 import "leaflet/dist/leaflet.css";
 import { Loader2, RefreshCw, Radar as RadarIcon } from "lucide-react";
@@ -32,8 +40,6 @@ function FitEurope() {
   return null;
 }
 
-
-
 /** Sleduje aktuálny výrez mapy, aby export stiahol presne to, čo je priblížené. */
 function ViewWatcher({ onView }: { onView: (v: ViewBounds) => void }) {
   const map = useMap();
@@ -63,7 +69,6 @@ export default function EuroRadarMap() {
   const [failed, setFailed] = useState(false);
   const [ready, setReady] = useState(0);
   const [view, setView] = useState<ViewBounds | undefined>(undefined);
-
 
   const [radarOn, setRadarOn] = useState(true);
   const [pressureOn, setPressureOn] = useState(false);
@@ -125,8 +130,25 @@ export default function EuroRadarMap() {
     <>
       <div className="mb-3 flex flex-wrap items-center gap-2" aria-label={t("map.europe.layers")}>
         <span className="mr-auto text-xs text-muted-foreground">{t("map.europe.satellite")}</span>
-        <Button size="sm" variant={radarOn ? "default" : "outline"} aria-pressed={radarOn} onClick={() => setRadarOn(!radarOn)}>{t("map.europe.radar")}</Button>
-        <Button size="sm" variant={pressureOn ? "default" : "outline"} aria-pressed={pressureOn} onClick={() => { setPressureNow(Date.now()); setPressureOn(!pressureOn); }}>{t("map.layer.pressure")}</Button>
+        <Button
+          size="sm"
+          variant={radarOn ? "default" : "outline"}
+          aria-pressed={radarOn}
+          onClick={() => setRadarOn(!radarOn)}
+        >
+          {t("map.europe.radar")}
+        </Button>
+        <Button
+          size="sm"
+          variant={pressureOn ? "default" : "outline"}
+          aria-pressed={pressureOn}
+          onClick={() => {
+            setPressureNow(Date.now());
+            setPressureOn(!pressureOn);
+          }}
+        >
+          {t("map.layer.pressure")}
+        </Button>
       </div>
       <div className="mb-2 flex flex-wrap items-center gap-2 text-xs">
         <span className="inline-flex items-center gap-1.5 rounded-lg border border-border/70 bg-card/60 px-3 py-1.5 font-medium text-foreground">
@@ -185,7 +207,15 @@ export default function EuroRadarMap() {
               <WMSTileLayer
                 key={activePressureTime}
                 url={DWD_WMS}
-                params={{ layers: DWD_PRESSURE_LAYER, format: "image/png", transparent: true, version: "1.3.0", time: activePressureTime } as L.WMSParams}
+                params={
+                  {
+                    layers: DWD_PRESSURE_LAYER,
+                    format: "image/png",
+                    transparent: true,
+                    version: "1.3.0",
+                    time: activePressureTime,
+                  } as L.WMSParams
+                }
                 opacity={0.9}
                 attribution='Tlak © <a href="https://www.dwd.de" target="_blank" rel="noopener noreferrer">DWD</a> ICON'
               />
@@ -202,19 +232,44 @@ export default function EuroRadarMap() {
         </MapContainer>
       </div>
 
-      {pressureOn && <div className="mt-3 space-y-2 text-xs">
-        <div className="flex flex-wrap gap-1" aria-label={t("map.europe.pressureTime")}>
-          {PRESSURE_STEPS.map((h) => <Button key={h} size="sm" variant={h === pressureStep ? "default" : "outline"} aria-pressed={h === pressureStep} onClick={() => setPressureStep(h)}>{h === 0 ? t("map.synoptic.now") : `+${h} h`}</Button>)}
+      {pressureOn && (
+        <div className="mt-3 space-y-2 text-xs">
+          <div className="flex flex-wrap gap-1" aria-label={t("map.europe.pressureTime")}>
+            {PRESSURE_STEPS.map((h) => (
+              <Button
+                key={h}
+                size="sm"
+                variant={h === pressureStep ? "default" : "outline"}
+                aria-pressed={h === pressureStep}
+                onClick={() => setPressureStep(h)}
+              >
+                {h === 0 ? t("map.synoptic.now") : `+${h} h`}
+              </Button>
+            ))}
+          </div>
+          <p className="text-muted-foreground">
+            {t("map.synoptic.valid")}{" "}
+            {activePressureTime
+              ? new Date(activePressureTime).toLocaleString("sk-SK", {
+                  day: "2-digit",
+                  month: "2-digit",
+                  hour: "2-digit",
+                  minute: "2-digit",
+                })
+              : ""}{" "}
+            · izobary po 5 hPa · DWD ICON
+          </p>
         </div>
-        <p className="text-muted-foreground">{t("map.synoptic.valid")} {activePressureTime ? new Date(activePressureTime).toLocaleString("sk-SK", { day: "2-digit", month: "2-digit", hour: "2-digit", minute: "2-digit" }) : ""} · izobary po 5 hPa · DWD ICON</p>
-      </div>}
-      {radarOn && <MapTimeline
-        frames={times}
-        index={index}
-        onIndex={setIndex}
-        loading={loading || (frames.length > 0 && ready < frames.length)}
-        holdLastMs={1200}
-      />}
+      )}
+      {radarOn && (
+        <MapTimeline
+          frames={times}
+          index={index}
+          onIndex={setIndex}
+          loading={loading || (frames.length > 0 && ready < frames.length)}
+          holdLastMs={1200}
+        />
+      )}
       {frames.length > 0 && ready < frames.length ? (
         <p className="mt-1 text-center text-[11px] text-muted-foreground">
           {t("map.radar.preparingAnimation")} {ready}/{frames.length}
@@ -222,7 +277,14 @@ export default function EuroRadarMap() {
       ) : null}
 
       <div className="mt-3 flex justify-center">
-        <EuroRadarImageExport view={view} options={{ radar: radarOn, radarFrame: frames[index] ?? null, pressureTime: activePressureTime }} />
+        <EuroRadarImageExport
+          view={view}
+          options={{
+            radar: radarOn,
+            radarFrame: frames[index] ?? null,
+            pressureTime: activePressureTime,
+          }}
+        />
       </div>
     </>
   );

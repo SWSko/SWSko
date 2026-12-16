@@ -28,9 +28,7 @@ export default function TempTrend({
   const up = delta > 0;
   const color = flat ? "text-muted-foreground" : up ? "text-orange-400" : "text-sky-400";
   const Icon = flat ? Minus : up ? ArrowUpRight : ArrowDownRight;
-  const value = flat
-    ? "bez zmeny"
-    : `${up ? "+" : "−"}${fmtC(Math.abs(delta))}`;
+  const value = flat ? "bez zmeny" : `${up ? "+" : "−"}${fmtC(Math.abs(delta))}`;
 
   return (
     <span
@@ -47,4 +45,3 @@ export default function TempTrend({
     </span>
   );
 }
-

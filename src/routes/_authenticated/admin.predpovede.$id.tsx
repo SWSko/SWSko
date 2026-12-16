@@ -210,7 +210,13 @@ function EditForecastPage() {
           <div>
             <div className="mb-2 flex flex-wrap items-center justify-between gap-2">
               <Label htmlFor="content">Text predpovede</Label>
-              <Button type="button" variant="outline" size="sm" onClick={handleGenerate} disabled={generating}>
+              <Button
+                type="button"
+                variant="outline"
+                size="sm"
+                onClick={handleGenerate}
+                disabled={generating}
+              >
                 {generating ? (
                   <Loader2Icon className="mr-2 h-4 w-4 animate-spin" />
                 ) : (

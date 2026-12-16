@@ -85,7 +85,9 @@ export default function KidsWeatherNow() {
   async function load(lat: number, lon: number, label: string) {
     setState({ kind: "loading", label });
     try {
-      const data = await fetchHereNow({ data: { lat: Number(lat.toFixed(4)), lon: Number(lon.toFixed(4)) } });
+      const data = await fetchHereNow({
+        data: { lat: Number(lat.toFixed(4)), lon: Number(lon.toFixed(4)) },
+      });
       setState({ kind: "ready", label, data });
     } catch {
       setState({ kind: "error", message: "Počasie sa nepodarilo načítať. Skús to o chvíľu." });
@@ -178,7 +180,9 @@ export default function KidsWeatherNow() {
           <Loader2 className="h-5 w-5 animate-spin" /> Pozerám sa na oblohu…
         </div>
       ) : null}
-      {state.kind === "error" ? <p className="mt-4 text-sm text-destructive">{state.message}</p> : null}
+      {state.kind === "error" ? (
+        <p className="mt-4 text-sm text-destructive">{state.message}</p>
+      ) : null}
       {state.kind === "ready" && advice ? (
         <div className="mt-5 flex flex-col gap-4 sm:flex-row sm:items-center">
           <div className="flex items-center gap-4">

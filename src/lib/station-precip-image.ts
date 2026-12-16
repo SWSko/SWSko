@@ -39,7 +39,13 @@ import {
 export { PRECIP_BANDS, precipColor, precipTextColor };
 
 /** Vodorovná stupnica úhrnov pod mapou (rovnaký štýl ako veterná legenda). */
-export function drawPrecipScale(ctx: CanvasRenderingContext2D, x: number, y: number, w: number, bands: PrecipBand[] = PRECIP_BANDS) {
+export function drawPrecipScale(
+  ctx: CanvasRenderingContext2D,
+  x: number,
+  y: number,
+  w: number,
+  bands: PrecipBand[] = PRECIP_BANDS,
+) {
   const segW = w / bands.length;
   ctx.textAlign = "center";
   ctx.textBaseline = "middle";
@@ -157,7 +163,9 @@ export async function renderStationPrecipImage(
   drawTitle(
     ctx,
     period ? "Úhrn zrážok za obdobie" : `Úhrn zrážok za ${periodLabel(hours)}`,
-    period ? precipRangeLabel(period.range) : `${wet.length} staníc so zrážkami · stav ${time} · ${date}`,
+    period
+      ? precipRangeLabel(period.range)
+      : `${wet.length} staníc so zrážkami · stav ${time} · ${date}`,
     wet[0] ? precipColor(wet[0].mm, bands) : PALETTE.accent,
   );
 
@@ -165,7 +173,14 @@ export async function renderStationPrecipImage(
   const project = await drawBaseMap(ctx, geo, mapBox, () => PALETTE.land);
   const heatOn = getHeatMode("precip");
   const opts = getExportOptions();
-  if (heatOn) drawHeatOverlay(ctx, geo, project, stations.map((s) => ({ lat: s.lat, lon: s.lon, v: s.mm })), "precip");
+  if (heatOn)
+    drawHeatOverlay(
+      ctx,
+      geo,
+      project,
+      stations.map((s) => ({ lat: s.lat, lon: s.lon, v: s.mm })),
+      "precip",
+    );
   if (!heatOn || opts.showValues) drawStationLabels(ctx, stations, project, bands);
   finishMap(ctx);
   drawPrecipScale(ctx, 48, mapBox.y + mapBox.h + 14, W - 96, bands);
@@ -200,7 +215,8 @@ export async function renderStationPrecipImage(
 }
 
 export function stationPrecipImageFilename(hours: number, period?: PrecipExportPeriod): string {
-  if (period) return `sws-zrazky-${period.range.from.replace(/[:.]/g, "-")}-az-${period.range.to.replace(/[:.]/g, "-")}.png`;
+  if (period)
+    return `sws-zrazky-${period.range.from.replace(/[:.]/g, "-")}-az-${period.range.to.replace(/[:.]/g, "-")}.png`;
   const d = new Date();
   const pad = (n: number) => String(n).padStart(2, "0");
   return `sws-zrazky-stanice-${hours}h-${d.getFullYear()}${pad(d.getMonth() + 1)}${pad(d.getDate())}-${pad(d.getHours())}${pad(d.getMinutes())}.png`;

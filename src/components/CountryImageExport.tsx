@@ -14,7 +14,6 @@ import { toast } from "sonner";
 import SocialDownloadButtons from "@/components/SocialDownloadButtons";
 import {
   countryImageFilename,
-
   renderCountryTemperatureImage,
   renderCountryWindImage,
   type CountryGust,
@@ -62,17 +61,23 @@ export default function CountryImageExport({
   const fetchPl = useServerFn(getPlStations);
   const fetchReports = useServerFn(listReports);
 
-  const loadStations = () => loadCountryExportStations(country, {
-    // obrázky smú obsahovať len skutočné merania, nie modelový odhad pri výpadku zdroja
-    CZ: async () => {
-      const cz = await fetchCz({});
-      if (cz.estimated) throw new Error("ČHMÚ momentálne nezverejňuje merania – obrázok z odhadu nevytvárame.");
-      return cz;
-    },
-    AT: () => fetchAt({}),
-    HU: () => fetchHu({}),
-    PL: () => fetchPl({}),
-  }, stations);
+  const loadStations = () =>
+    loadCountryExportStations(
+      country,
+      {
+        // obrázky smú obsahovať len skutočné merania, nie modelový odhad pri výpadku zdroja
+        CZ: async () => {
+          const cz = await fetchCz({});
+          if (cz.estimated)
+            throw new Error("ČHMÚ momentálne nezverejňuje merania – obrázok z odhadu nevytvárame.");
+          return cz;
+        },
+        AT: () => fetchAt({}),
+        HU: () => fetchHu({}),
+        PL: () => fetchPl({}),
+      },
+      stations,
+    );
 
   const generate = async () => {
     setBusy(true);
@@ -83,8 +88,16 @@ export default function CountryImageExport({
       } else if (kind === "vietor") {
         const all = await loadStations();
         const allGusts: CountryGust[] = all
-          .filter((s) => typeof s.lat === "number" && typeof s.lon === "number" && typeof s.gust === "number")
-          .map((s) => ({ name: s.name, lat: s.lat as number, lon: s.lon as number, gust: s.gust as number }));
+          .filter(
+            (s) =>
+              typeof s.lat === "number" && typeof s.lon === "number" && typeof s.gust === "number",
+          )
+          .map((s) => ({
+            name: s.name,
+            lat: s.lat as number,
+            lon: s.lon as number,
+            gust: s.gust as number,
+          }));
         const gusts: CountryGust[] = all
           .filter(
             (s) =>
@@ -93,7 +106,12 @@ export default function CountryImageExport({
               typeof s.gust === "number" &&
               (s.gust ?? 0) >= WIND_LEVELS.report,
           )
-          .map((s) => ({ name: s.name, lat: s.lat as number, lon: s.lon as number, gust: s.gust as number }));
+          .map((s) => ({
+            name: s.name,
+            lat: s.lat as number,
+            lon: s.lon as number,
+            gust: s.gust as number,
+          }));
         result = await renderCountryWindImage(country, gusts, allGusts);
       } else {
         const reports = await fetchReports({ data: { country } });
@@ -130,7 +148,11 @@ export default function CountryImageExport({
               Instagram Story (1080 × 1920).
             </DialogDescription>
           </DialogHeader>
-          <ExportOptions kind={kind === "teploty" ? "temp" : kind === "vietor" ? "wind" : "reports"} onChange={generate} simple={kind === "hlasenia"} />
+          <ExportOptions
+            kind={kind === "teploty" ? "temp" : kind === "vietor" ? "wind" : "reports"}
+            onChange={generate}
+            simple={kind === "hlasenia"}
+          />
           {preview ? (
             <img
               src={preview.dataUrl}
@@ -150,12 +172,9 @@ export default function CountryImageExport({
                   : countryImageFilename(country, kind)
               }
               renderStory={
-                kind === "hlasenia"
-                  ? () => renderReportsStoryImage(reportList, country)
-                  : undefined
+                kind === "hlasenia" ? () => renderReportsStoryImage(reportList, country) : undefined
               }
             />
-
           </div>
         </DialogContent>
       </Dialog>

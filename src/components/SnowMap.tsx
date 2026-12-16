@@ -33,10 +33,22 @@ function FitToBounds({ data }: { data: FeatureCollection }) {
 }
 
 const fmt = (iso: string) =>
-  new Date(iso).toLocaleString("sk-SK", { timeZone: "Europe/Bratislava", day: "numeric", month: "numeric", hour: "2-digit", minute: "2-digit" });
+  new Date(iso).toLocaleString("sk-SK", {
+    timeZone: "Europe/Bratislava",
+    day: "numeric",
+    month: "numeric",
+    hour: "2-digit",
+    minute: "2-digit",
+  });
 
-
-type Cluster = { key: string; pts: SnowPoint[]; lat: number; lon: number; min: number; max: number };
+type Cluster = {
+  key: string;
+  pts: SnowPoint[];
+  lat: number;
+  lon: number;
+  min: number;
+  max: number;
+};
 
 /** Zhluky hlásení s rozsahom min–max; po priblížení sa rozpadnú na jednotlivé miesta. */
 function SnowMarkers({ points, compact }: { points: SnowPoint[]; compact: boolean }) {
@@ -78,7 +90,11 @@ function SnowMarkers({ points, compact }: { points: SnowPoint[]; compact: boolea
               zIndexOffset={1000 + c.max * 10}
               position={[c.lat, c.lon]}
               eventHandlers={{
-                click: () => map.fitBounds(L.latLngBounds(c.pts.map((p) => [p.lat, p.lon] as [number, number])), { padding: [40, 40], maxZoom: 11 }),
+                click: () =>
+                  map.fitBounds(
+                    L.latLngBounds(c.pts.map((p) => [p.lat, p.lon] as [number, number])),
+                    { padding: [40, 40], maxZoom: 11 },
+                  ),
               }}
               icon={L.divIcon({
                 className: "sws-temp-label",
@@ -112,7 +128,14 @@ function SnowMarkers({ points, compact }: { points: SnowPoint[]; compact: boolea
               {p.elevation != null ? <div className="text-xs">{p.elevation} m n. m.</div> : null}
               {p.note ? <div className="mt-1 text-xs">{p.note}</div> : null}
               {p.photo ? (
-                <a href={p.photo} target="_blank" rel="noreferrer"><img src={p.photo} alt={`Sneh: ${p.lokalita}`} loading="lazy" className="mt-2 max-h-40 w-48 rounded object-cover" /></a>
+                <a href={p.photo} target="_blank" rel="noreferrer">
+                  <img
+                    src={p.photo}
+                    alt={`Sneh: ${p.lokalita}`}
+                    loading="lazy"
+                    className="mt-2 max-h-40 w-48 rounded object-cover"
+                  />
+                </a>
               ) : null}
             </MapInfo>
           </Marker>
@@ -124,12 +147,29 @@ function SnowMarkers({ points, compact }: { points: SnowPoint[]; compact: boolea
 
 /** Mapa nahlásenej snehovej pokrývky: body s výškou v cm alebo súvislá plocha. */
 /** Meranie výšky snehu z automatickej stanice SHMÚ. */
-export type StationSnow = { id: string; name: string; lat: number; lon: number; depth: number; obsTime: string };
+export type StationSnow = {
+  id: string;
+  name: string;
+  lat: number;
+  lon: number;
+  depth: number;
+  obsTime: string;
+};
 
 const stationTime = (iso: string) =>
-  new Date(iso).toLocaleTimeString("sk-SK", { timeZone: "Europe/Bratislava", hour: "2-digit", minute: "2-digit" });
+  new Date(iso).toLocaleTimeString("sk-SK", {
+    timeZone: "Europe/Bratislava",
+    hour: "2-digit",
+    minute: "2-digit",
+  });
 
-export default function SnowMap({ points, stations = [] }: { points: SnowPoint[]; stations?: StationSnow[] }) {
+export default function SnowMap({
+  points,
+  stations = [],
+}: {
+  points: SnowPoint[];
+  stations?: StationSnow[];
+}) {
   const [geo, setGeo] = useState<FeatureCollection | null>(null);
   const [heat, setHeat] = useHeatMode("snow");
   const [compact, setCompact] = useState(false);
@@ -160,49 +200,57 @@ export default function SnowMap({ points, stations = [] }: { points: SnowPoint[]
 
   return (
     <>
-    <HeatToggle on={heat} onChange={setHeat} />
-    <div className="relative z-0 w-full overflow-hidden rounded-xl border border-border bg-map-surface aspect-[4/3] sm:aspect-[2/1]">
-      {geo ? (
-        <MapContainer
-          center={[48.7, 19.7]}
-          zoom={7}
-          zoomSnap={0.25}
-          scrollWheelZoom={false}
-          attributionControl={false}
-          style={{ height: "100%", width: "100%", background: "var(--map-surface)" }}
-        >
-          <FitToBounds data={geo} />
-          <GeoJSON
-            key={heat ? "heat" : "plain"}
-            data={geo}
-            style={() => ({ ...DISTRICT_BASE_STYLE, ...(heat ? { fillOpacity: 0 } : {}) })}
-          />
-          {heat ? <HeatLayer points={heatPoints} clip={geo} stops={HEAT_SCALES.snow} maxKm={25} power={2.5} /> : null}
-          <SnowMarkers points={points} compact={compact} />
-          {stations.map((st) => (
-            <Marker
-              key={`st-${st.id}`}
-              position={[st.lat, st.lon]}
-              icon={L.divIcon({
-                className: "sws-temp-label",
-                // Stanica SHMÚ: hranatý štítok s prerušovaným okrajom, odlíšený od hlásení ľudí.
-                html: `<span style="display:inline-block;padding:1px 6px;border-radius:4px;background:rgba(7,11,20,.9);border:2px dashed ${snowColor(st.depth)};color:#fff;font-weight:700;font-size:11px;white-space:nowrap">${Math.round(st.depth)} cm</span>`,
-                iconSize: [50, 20],
-                iconAnchor: [25, 10],
-              })}
-            >
-              <MapInfo className="">
-                <strong>{st.name}</strong>
-                <div className="text-xs">automatická stanica SHMÚ</div>
-                <div className="text-base font-bold">{Math.round(st.depth)} cm snehu</div>
-                <div className="text-xs">meranie o {stationTime(st.obsTime)}</div>
-              </MapInfo>
-            </Marker>
-          ))}
-          <MapFullscreen />
-        </MapContainer>
-      ) : null}
-    </div>
+      <HeatToggle on={heat} onChange={setHeat} />
+      <div className="relative z-0 w-full overflow-hidden rounded-xl border border-border bg-map-surface aspect-[4/3] sm:aspect-[2/1]">
+        {geo ? (
+          <MapContainer
+            center={[48.7, 19.7]}
+            zoom={7}
+            zoomSnap={0.25}
+            scrollWheelZoom={false}
+            attributionControl={false}
+            style={{ height: "100%", width: "100%", background: "var(--map-surface)" }}
+          >
+            <FitToBounds data={geo} />
+            <GeoJSON
+              key={heat ? "heat" : "plain"}
+              data={geo}
+              style={() => ({ ...DISTRICT_BASE_STYLE, ...(heat ? { fillOpacity: 0 } : {}) })}
+            />
+            {heat ? (
+              <HeatLayer
+                points={heatPoints}
+                clip={geo}
+                stops={HEAT_SCALES.snow}
+                maxKm={25}
+                power={2.5}
+              />
+            ) : null}
+            <SnowMarkers points={points} compact={compact} />
+            {stations.map((st) => (
+              <Marker
+                key={`st-${st.id}`}
+                position={[st.lat, st.lon]}
+                icon={L.divIcon({
+                  className: "sws-temp-label",
+                  // Stanica SHMÚ: hranatý štítok s prerušovaným okrajom, odlíšený od hlásení ľudí.
+                  html: `<span style="display:inline-block;padding:1px 6px;border-radius:4px;background:rgba(7,11,20,.9);border:2px dashed ${snowColor(st.depth)};color:#fff;font-weight:700;font-size:11px;white-space:nowrap">${Math.round(st.depth)} cm</span>`,
+                  iconSize: [50, 20],
+                  iconAnchor: [25, 10],
+                })}
+              >
+                <MapInfo className="">
+                  <strong>{st.name}</strong>
+                  <div className="text-xs">automatická stanica SHMÚ</div>
+                  <div className="text-base font-bold">{Math.round(st.depth)} cm snehu</div>
+                  <div className="text-xs">meranie o {stationTime(st.obsTime)}</div>
+                </MapInfo>
+              </Marker>
+            ))}
+            <MapFullscreen />
+          </MapContainer>
+        ) : null}
+      </div>
     </>
   );
 }

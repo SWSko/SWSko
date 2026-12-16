@@ -35,9 +35,13 @@ export function useZoomView(): ViewBox | null {
 }
 
 /** Orezanie mapy v obrázku je aktívne – dáta mimo výrezu sa nekreslia cez nadpisy a legendu. */
-let clipOpen: { ctx: CanvasRenderingContext2D; frame: [number, number, number, number] } | null = null;
+let clipOpen: { ctx: CanvasRenderingContext2D; frame: [number, number, number, number] } | null =
+  null;
 
-export function openMapClip(ctx: CanvasRenderingContext2D, frame: [number, number, number, number]) {
+export function openMapClip(
+  ctx: CanvasRenderingContext2D,
+  frame: [number, number, number, number],
+) {
   ctx.save();
   ctx.beginPath();
   ctx.rect(frame[0], frame[1], frame[2], frame[3]);

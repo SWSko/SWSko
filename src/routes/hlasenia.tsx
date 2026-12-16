@@ -212,7 +212,12 @@ function ReportsPage() {
       (_, i) => end - (TIMELINE_STEPS - 1 - i) * TIMELINE_STEP_MS,
     );
   }, [anchor]);
-  const { data: history, isFetching: historyLoading, isError: historyError, refetch: refetchHistory } = useQuery({
+  const {
+    data: history,
+    isFetching: historyLoading,
+    isError: historyError,
+    refetch: refetchHistory,
+  } = useQuery({
     queryKey: ["reports", "history"],
     queryFn: () => historyFn(),
     enabled: !isLive,
@@ -254,120 +259,126 @@ function ReportsPage() {
 
   return (
     <>
-    <MapPageLayout
-      title={t("map.page.reports.title")}
-      description={t("map.page.reports.intro")}
-      icon={MapPin}
-      tone="radar"
-      raw
-      actions={
-        <>
+      <MapPageLayout
+        title={t("map.page.reports.title")}
+        description={t("map.page.reports.intro")}
+        icon={MapPin}
+        tone="radar"
+        raw
+        actions={
+          <>
+            <Button
+              variant="outline"
+              size="sm"
+              disabled={isFetching}
+              onClick={() => {
+                void qcTop.invalidateQueries({ queryKey: ["reports"] });
+              }}
+            >
+              {isFetching ? (
+                <Loader2 className="mr-2 h-4 w-4 animate-spin" />
+              ) : (
+                <RefreshCw className="mr-2 h-4 w-4" />
+              )}
+              {t("common.refresh")}
+            </Button>
+            <span className="text-[11px] text-muted-foreground">
+              {t("map.page.reports.updatedAt")}{" "}
+              {new Date(dataUpdatedAt).toLocaleTimeString("sk-SK", {
+                hour: "2-digit",
+                minute: "2-digit",
+              })}
+            </span>
+          </>
+        }
+        details={<p>{t("map.page.reports.note")}</p>}
+      >
+        {isError || countsError || (!isLive && historyError) ? (
+          <ReportsLoadNotice
+            error
+            retry={() =>
+              isLive ? qcTop.invalidateQueries({ queryKey: ["reports"] }) : refetchHistory()
+            }
+            fetching={isFetching || historyLoading}
+          />
+        ) : null}
+
+        <div className={`mb-4 flex justify-center sm:hidden ${view === "sneh" ? "hidden" : ""}`}>
           <Button
-            variant="outline"
-            size="sm"
-            disabled={isFetching}
-            onClick={() => {
-              void qcTop.invalidateQueries({ queryKey: ["reports"] });
-            }}
+            onClick={() => setFormOpen(true)}
+            className="gap-2 rounded-full bg-gradient-primary text-primary-foreground shadow-glow"
           >
-            {isFetching ? (
-              <Loader2 className="mr-2 h-4 w-4 animate-spin" />
-            ) : (
-              <RefreshCw className="mr-2 h-4 w-4" />
-            )}
-            {t("common.refresh")}
+            <Plus className="h-4 w-4" />
+            {t("map.page.reports.addBtn")}
           </Button>
-          <span className="text-[11px] text-muted-foreground">
-            {t("map.page.reports.updatedAt")}{" "}
-            {new Date(dataUpdatedAt).toLocaleTimeString("sk-SK", {
-              hour: "2-digit",
-              minute: "2-digit",
-            })}
-          </span>
-        </>
-      }
-      details={<p>{t("map.page.reports.note")}</p>}
-    >
-      {isError || countsError || (!isLive && historyError) ? (
-        <ReportsLoadNotice error retry={() => isLive ? qcTop.invalidateQueries({ queryKey: ["reports"] }) : refetchHistory()} fetching={isFetching || historyLoading} />
-      ) : null}
+        </div>
 
-      <div className={`mb-4 flex justify-center sm:hidden ${view === "sneh" ? "hidden" : ""}`}>
-        <Button
-          onClick={() => setFormOpen(true)}
-          className="gap-2 rounded-full bg-gradient-primary text-primary-foreground shadow-glow"
-        >
-          <Plus className="h-4 w-4" />
-          {t("map.page.reports.addBtn")}
-        </Button>
-      </div>
+        <ReportsViewToggle view={view} onChange={changeView} withSnow />
 
-      <ReportsViewToggle view={view} onChange={changeView} withSnow />
+        {view === "sneh" ? (
+          // snehová pokrývka – vlastná mapa, zoznam aj tlačidlo „Nahlásiť sneh“
+          <ClientOnly fallback={<MapFallback />}>
+            <Suspense fallback={<MapFallback />}>
+              <SnowCoverView embedded />
+            </Suspense>
+          </ClientOnly>
+        ) : view === "fotky" ? (
+          <ClientOnly fallback={null}>
+            <Suspense fallback={null}>
+              <ReportPhotoGallery country="SK" />
+            </Suspense>
+          </ClientOnly>
+        ) : (
+          <>
+            <ClientOnly fallback={<MapFallback />}>
+              <Suspense fallback={<MapFallback />}>
+                <ReportsMap reports={filtered} okresCounts={filteredCounts} />
+              </Suspense>
+            </ClientOnly>
 
-      {view === "sneh" ? (
-        // snehová pokrývka – vlastná mapa, zoznam aj tlačidlo „Nahlásiť sneh“
-        <ClientOnly fallback={<MapFallback />}>
-          <Suspense fallback={<MapFallback />}>
-            <SnowCoverView embedded />
-          </Suspense>
-        </ClientOnly>
-      ) : view === "fotky" ? (
-        <ClientOnly fallback={null}>
-          <Suspense fallback={null}>
-            <ReportPhotoGallery country="SK" />
-          </Suspense>
-        </ClientOnly>
-      ) : (
-      <>
-      <ClientOnly fallback={<MapFallback />}>
+            <ClientOnly fallback={null}>
+              <MapTimeline
+                frames={frames}
+                index={frameIndex}
+                onIndex={setFrameIndex}
+                loading={historyLoading}
+              />
+            </ClientOnly>
 
-        <Suspense fallback={<MapFallback />}>
-          <ReportsMap reports={filtered} okresCounts={filteredCounts} />
-        </Suspense>
-      </ClientOnly>
+            <div className="mt-3 flex justify-center">
+              <ClientOnly fallback={null}>
+                <Suspense fallback={null}>
+                  <ReportsImageExport reports={filtered} />
+                </Suspense>
+              </ClientOnly>
+            </div>
 
-      <ClientOnly fallback={null}>
-        <MapTimeline
-          frames={frames}
-          index={frameIndex}
-          onIndex={setFrameIndex}
-          loading={historyLoading}
-        />
-      </ClientOnly>
-
-      <div className="mt-3 flex justify-center">
-        <ClientOnly fallback={null}>
-          <Suspense fallback={null}>
-            <ReportsImageExport reports={filtered} />
-          </Suspense>
-        </ClientOnly>
-      </div>
-
-      <div className="mt-8">
-        {!(isError || countsError || (!isLive && historyError)) ? <RecentList
-          reports={filtered}
-          activeTypes={activeTypes}
-          activeOkres={activeOkres}
-          okresOptions={okresOptions}
-          onOkres={setActiveOkres}
-          onToggleType={(t) =>
-            setActiveTypes((prev) => {
-              const next = new Set(prev);
-              if (next.has(t)) next.delete(t);
-              else next.add(t);
-              return next;
-            })
-          }
-          onClear={() => {
-            setActiveTypes(new Set());
-            setActiveOkres("");
-          }}
-        /> : null}
-      </div>
-      </>
-      )}
-
-    </MapPageLayout>
+            <div className="mt-8">
+              {!(isError || countsError || (!isLive && historyError)) ? (
+                <RecentList
+                  reports={filtered}
+                  activeTypes={activeTypes}
+                  activeOkres={activeOkres}
+                  okresOptions={okresOptions}
+                  onOkres={setActiveOkres}
+                  onToggleType={(t) =>
+                    setActiveTypes((prev) => {
+                      const next = new Set(prev);
+                      if (next.has(t)) next.delete(t);
+                      else next.add(t);
+                      return next;
+                    })
+                  }
+                  onClear={() => {
+                    setActiveTypes(new Set());
+                    setActiveOkres("");
+                  }}
+                />
+              ) : null}
+            </div>
+          </>
+        )}
+      </MapPageLayout>
 
       {view === "sneh" ? null : (
         <button
@@ -384,9 +395,7 @@ function ReportsPage() {
         <DialogContent className="max-h-[90vh] overflow-y-auto sm:max-w-2xl">
           <DialogHeader>
             <DialogTitle>{t("map.page.reports.addBtn")}</DialogTitle>
-            <DialogDescription>
-              {t("map.page.reports.formDesc")}
-            </DialogDescription>
+            <DialogDescription>{t("map.page.reports.formDesc")}</DialogDescription>
           </DialogHeader>
           <ReportForm onSuccess={() => setFormOpen(false)} />
         </DialogContent>
@@ -394,7 +403,6 @@ function ReportsPage() {
     </>
   );
 }
-
 
 function RecentList({
   reports,
@@ -450,7 +458,9 @@ function RecentList({
       {open && (
         <div className="mb-4 rounded-lg border border-border/60 bg-background/40 p-3">
           <div className="mb-2 flex items-center justify-between">
-            <span className="text-xs text-muted-foreground">{t("map.page.reports.filterByType")}</span>
+            <span className="text-xs text-muted-foreground">
+              {t("map.page.reports.filterByType")}
+            </span>
             {(activeTypes.size > 0 || activeOkres !== "") && (
               <button
                 type="button"

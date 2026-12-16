@@ -51,7 +51,11 @@ function decode(s: string): string {
     .trim();
 }
 
-function parseSounding(html: string): { levels: SoundingLevel[]; indices: SoundingIndex[]; title: string } {
+function parseSounding(html: string): {
+  levels: SoundingLevel[];
+  indices: SoundingIndex[];
+  title: string;
+} {
   const title = decode(/<H3>([^<]*)<\/H3>/i.exec(html)?.[1] ?? "");
 
   const block = /<PRE>([\s\S]*?)<\/PRE>/i.exec(html)?.[1] ?? "";
@@ -76,7 +80,8 @@ function parseSounding(html: string): { levels: SoundingLevel[]; indices: Soundi
   }
 
   const indices: SoundingIndex[] = [];
-  const rowRe = /<TR>\s*<TD>([^<]*)<\/TD>\s*<TD>([^<]*)<\/TD>\s*<TD[^>]*>([^<]*)<\/TD>\s*<TD>([^<]*)<\/TD>/gi;
+  const rowRe =
+    /<TR>\s*<TD>([^<]*)<\/TD>\s*<TD>([^<]*)<\/TD>\s*<TD[^>]*>([^<]*)<\/TD>\s*<TD>([^<]*)<\/TD>/gi;
   let m: RegExpExecArray | null;
   while ((m = rowRe.exec(html))) {
     const value = num(m[3] ?? "");
@@ -110,7 +115,11 @@ function thin(levels: SoundingLevel[]): SoundingLevel[] {
   return out;
 }
 
-export async function fetchSounding(stationId: string, day: string, hour: number): Promise<SoundingResult> {
+export async function fetchSounding(
+  stationId: string,
+  day: string,
+  hour: number,
+): Promise<SoundingResult> {
   const hh = String(hour).padStart(2, "0");
   return cached(`sounding:${stationId}:${day}:${hh}`, 30 * 60_000, async () => {
     const url = `https://weather.uwyo.edu/wsgi/sounding?datetime=${encodeURIComponent(
@@ -205,22 +214,26 @@ export const getLatestSounding = createServerFn({ method: "GET" })
       last = res;
       slot = new Date(slot.getTime() - 12 * 3600_000);
     }
-    return last ?? {
-      available: false,
-      stationId: data.stationId,
-      stationTitle: "",
-      day: slot.toISOString().slice(0, 10),
-      hour: slot.getUTCHours(),
-      levels: [],
-      indices: [],
-    };
+    return (
+      last ?? {
+        available: false,
+        stationId: data.stationId,
+        stationTitle: "",
+        day: slot.toISOString().slice(0, 10),
+        hour: slot.getUTCHours(),
+        levels: [],
+        indices: [],
+      }
+    );
   });
 
 function distanceKm(a: { lat: number; lon: number }, b: { lat: number; lon: number }): number {
   const radians = Math.PI / 180;
   const dLat = (b.lat - a.lat) * radians;
   const dLon = (b.lon - a.lon) * radians;
-  const value = Math.sin(dLat / 2) ** 2 + Math.cos(a.lat * radians) * Math.cos(b.lat * radians) * Math.sin(dLon / 2) ** 2;
+  const value =
+    Math.sin(dLat / 2) ** 2 +
+    Math.cos(a.lat * radians) * Math.cos(b.lat * radians) * Math.sin(dLon / 2) ** 2;
   return 6371 * 2 * Math.atan2(Math.sqrt(value), Math.sqrt(1 - value));
 }
 
@@ -233,10 +246,11 @@ export const getSoundingComparison = createServerFn({ method: "GET" })
     setResponseHeader("Cache-Control", "private, max-age=300");
     const selected = SOUNDING_STATIONS.find((station) => station.id === data.stationId);
     if (!selected) return [];
-    const nearest = SOUNDING_STATIONS
-      .filter((station) => station.id !== selected.id)
+    const nearest = SOUNDING_STATIONS.filter((station) => station.id !== selected.id)
       .sort((a, b) => distanceKm(selected, a) - distanceKm(selected, b))
       .slice(0, 4);
-    const results = await Promise.all(nearest.map((station) => fetchSounding(station.id, data.day, data.hour)));
+    const results = await Promise.all(
+      nearest.map((station) => fetchSounding(station.id, data.day, data.hour)),
+    );
     return results.filter((result) => result.available).slice(0, 3);
   });

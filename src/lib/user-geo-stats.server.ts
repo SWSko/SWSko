@@ -4,7 +4,10 @@ const PAGE = 1000;
 
 /** Načíta všetky riadky po stránkach (Data API vracia najviac 1000 naraz). */
 async function allRows<T>(
-  page: (from: number, to: number) => PromiseLike<{ data: T[] | null; error: { message: string } | null }>,
+  page: (
+    from: number,
+    to: number,
+  ) => PromiseLike<{ data: T[] | null; error: { message: string } | null }>,
 ): Promise<T[]> {
   const out: T[] = [];
   for (let from = 0; from < 50_000; from += PAGE) {

@@ -13,7 +13,13 @@ export const REGION_LABEL: Record<ClimateRegion, string> = {
 };
 export const REGION_ORDER: ClimateRegion[] = ["zapad", "stred", "vychod", "hory"];
 
-export type ClimateStation = { id: number; name: string; lat: number; lon: number; region: ClimateRegion };
+export type ClimateStation = {
+  id: number;
+  name: string;
+  lat: number;
+  lon: number;
+  region: ClimateRegion;
+};
 
 /** Referenčné stanice – rovnaký zoznam ako v public/data/sk-climate-normals.json. */
 export const CLIMATE_STATIONS: ClimateStation[] = [
@@ -96,7 +102,8 @@ export type StationAnomaly = {
   obsMin: number | null;
 };
 
-const mean = (list: number[]) => (list.length ? list.reduce((a, b) => a + b, 0) / list.length : null);
+const mean = (list: number[]) =>
+  list.length ? list.reduce((a, b) => a + b, 0) / list.length : null;
 
 /** Odchýlka jednej stanice za vybrané dni. Chýbajúci deň sa nikdy nepočíta ako nula. */
 export function stationAnomaly(
@@ -120,7 +127,8 @@ export function stationAnomaly(
     const tn = recent.tn[i];
     const nx = normal.tx[k];
     const nn = normal.tn[k];
-    if (tx != null && tn != null && nx != null && nn != null) diffs.push((tx + tn) / 2 - (nx + nn) / 2);
+    if (tx != null && tn != null && nx != null && nn != null)
+      diffs.push((tx + tn) / 2 - (nx + nn) / 2);
     const p = recent.p[i];
     if (p != null) {
       precip += p;
@@ -174,7 +182,11 @@ export function summarize(list: StationAnomaly[]): RegionAnomaly {
   };
 }
 
-export function computeAnomalies(normals: ClimateNormals, recent: ClimateRecent, period: ClimatePeriod) {
+export function computeAnomalies(
+  normals: ClimateNormals,
+  recent: ClimateRecent,
+  period: ClimatePeriod,
+) {
   const selected = periodDays(recent.days, period);
   const byId = new Map(recent.stations.map((s) => [s.id, s]));
   const stations = normals.stations.flatMap((n) => {

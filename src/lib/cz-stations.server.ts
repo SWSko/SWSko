@@ -71,9 +71,9 @@ export async function loadCzStations(): Promise<CzStationsPayload> {
       return estimate.length ? build(estimate, true) : build(measured);
     },
     {
-    // Výpadok zdroja (žiadne stanice) sa medzi inštanciami nezdieľa.
-    shouldStore: (payload) => payload.stations.length > 0,
-    onSource: (source) => setResponseHeader("X-SWS-Cache", source),
-  },
+      // Výpadok zdroja (žiadne stanice) sa medzi inštanciami nezdieľa.
+      shouldStore: (payload) => payload.stations.length > 0,
+      onSource: (source) => setResponseHeader("X-SWS-Cache", source),
+    },
   );
 }

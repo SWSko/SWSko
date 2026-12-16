@@ -11,7 +11,8 @@ export function fitMapBounds(map: Map, bounds: LatLngBounds): boolean {
   if (container.clientWidth <= 16 || container.clientHeight <= 16) return false;
   map.invalidateSize({ animate: false });
   const size = map.getSize();
-  if (!Number.isFinite(size.x) || !Number.isFinite(size.y) || size.x <= 16 || size.y <= 16) return false;
+  if (!Number.isFinite(size.x) || !Number.isFinite(size.y) || size.x <= 16 || size.y <= 16)
+    return false;
 
   map.fitBounds(bounds, { padding: [8, 8], animate: false });
   map.setMaxBounds(bounds.pad(0.08));

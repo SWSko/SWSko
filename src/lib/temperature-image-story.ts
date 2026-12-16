@@ -2,11 +2,7 @@ import { finishMap } from "@/lib/export-view";
 import { drawAreaBaseMap } from "@/lib/area-map-image";
 import type { MapArea } from "@/lib/map-area";
 import { drawHeatLegend, drawHeatOverlay, getExportOptions, getHeatMode } from "@/lib/heat";
-import {
-  PALETTE,
-  drawStatCard,
-  type ReportImageResult,
-} from "@/lib/report-image";
+import { PALETTE, drawStatCard, type ReportImageResult } from "@/lib/report-image";
 import {
   FONT,
   STORY_H,
@@ -73,13 +69,22 @@ export async function renderTemperatureStoryImage(
   const project = await drawAreaBaseMap(ctx, geo, mapBox, area);
   const heatOn = getHeatMode("temp") && area !== "region";
   const opts = getExportOptions();
-  if (heatOn) drawHeatOverlay(ctx, geo, project, withCoords.map((s) => ({ lat: s.lat as number, lon: s.lon as number, v: s.temp })), "temp");
+  if (heatOn)
+    drawHeatOverlay(
+      ctx,
+      geo,
+      project,
+      withCoords.map((s) => ({ lat: s.lat as number, lon: s.lon as number, v: s.temp })),
+      "temp",
+    );
 
   const median = sorted.length ? sorted[Math.floor(sorted.length / 2)].temp : 15;
   const rest = withCoords
     .filter((s) => s !== hottest && s !== coldest)
     .sort((a, b) => Math.abs(b.temp - median) - Math.abs(a.temp - median) || b.temp - a.temp);
-  const priority = [hottest, coldest, ...rest, ...(area === "region" ? neighbors : [])].filter(Boolean) as StationReading[];
+  const priority = [hottest, coldest, ...rest, ...(area === "region" ? neighbors : [])].filter(
+    Boolean,
+  ) as StationReading[];
   const placed: Array<{ x: number; y: number }> = [];
 
   for (const s of !heatOn || opts.showValues ? priority : []) {
@@ -174,7 +179,16 @@ export async function renderTemperatureStoryImage(
     );
   }
 
-  if (heatOn) drawHeatLegend(ctx, "temp", M, opts.showTop ? row2 + cardH + 34 : cardsY, W - M * 2, "°C", PALETTE.muted);
+  if (heatOn)
+    drawHeatLegend(
+      ctx,
+      "temp",
+      M,
+      opts.showTop ? row2 + cardH + 34 : cardsY,
+      W - M * 2,
+      "°C",
+      PALETTE.muted,
+    );
 
   drawStoryFooter(ctx, "Dáta: SHMÚ open data");
   return canvasToResult(canvas);

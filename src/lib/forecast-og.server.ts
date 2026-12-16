@@ -11,8 +11,34 @@ const H = 630;
 const ACCENT = "#38bdf8";
 
 const WEEKDAYS = ["nedeľa", "pondelok", "utorok", "streda", "štvrtok", "piatok", "sobota"];
-const MONTHS = ["január", "február", "marec", "apríl", "máj", "jún", "júl", "august", "september", "október", "november", "december"];
-const MONTHS_GEN = ["januára", "februára", "marca", "apríla", "mája", "júna", "júla", "augusta", "septembra", "októbra", "novembra", "decembra"];
+const MONTHS = [
+  "január",
+  "február",
+  "marec",
+  "apríl",
+  "máj",
+  "jún",
+  "júl",
+  "august",
+  "september",
+  "október",
+  "november",
+  "december",
+];
+const MONTHS_GEN = [
+  "januára",
+  "februára",
+  "marca",
+  "apríla",
+  "mája",
+  "júna",
+  "júla",
+  "augusta",
+  "septembra",
+  "októbra",
+  "novembra",
+  "decembra",
+];
 
 /** Dátum v slovenskom čase (rok, mesiac 0–11, deň, deň v týždni 0–6). */
 export function bratislavaDate(input: Date) {
@@ -50,7 +76,8 @@ export function forecastDate(title: string, publishedAt: Date): Date {
     // predpoveď z konca decembra na január
     if (!m[3] && month < pub.month - 6) year += 1;
     const date = new Date(Date.UTC(year, month, day, 12));
-    if (day >= 1 && day <= 31 && month >= 0 && month <= 11 && date.getUTCMonth() === month) return date;
+    if (day >= 1 && day <= 31 && month >= 0 && month <= 11 && date.getUTCMonth() === month)
+      return date;
   }
   return publishedAt;
 }
@@ -187,7 +214,9 @@ export async function renderForecastOg(
   ctx.fillText(`${MONTHS[d.month]} ${d.year}`, cx + cw / 2, cy + 318);
   ctx.textAlign = "left";
 
-  const bmp = (canvas as unknown as { toBitmap(): { width: number; height: number; data: Uint8ClampedArray } }).toBitmap();
+  const bmp = (
+    canvas as unknown as { toBitmap(): { width: number; height: number; data: Uint8ClampedArray } }
+  ).toBitmap();
   const out = jpeg.encode({ width: bmp.width, height: bmp.height, data: bmp.data }, 86);
   return new Uint8Array(out.data);
 }

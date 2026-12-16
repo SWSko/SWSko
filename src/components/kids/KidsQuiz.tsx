@@ -25,7 +25,9 @@ const CONFETTI_COLORS = ["#e5487d", "#f2791c", "#e0a800", "#14a37f", "#2f80ed", 
 /** Krátky tón cez Web Audio – bez zvukových súborov. */
 function playTone(ok: boolean) {
   try {
-    const Ctx = window.AudioContext ?? (window as unknown as { webkitAudioContext: typeof AudioContext }).webkitAudioContext;
+    const Ctx =
+      window.AudioContext ??
+      (window as unknown as { webkitAudioContext: typeof AudioContext }).webkitAudioContext;
     const ctx = new Ctx();
     const notes = ok ? [660, 880] : [220, 180];
     notes.forEach((f, i) => {
@@ -163,14 +165,17 @@ export default function KidsQuiz({
 
   if (done) {
     const pct = Math.round((score / list.length) * 100);
-    const message = pct === 100 ? t("kids.perfectMsg") : pct >= 60 ? t("kids.goodMsg") : t("kids.tryAgainMsg");
+    const message =
+      pct === 100 ? t("kids.perfectMsg") : pct >= 60 ? t("kids.goodMsg") : t("kids.tryAgainMsg");
     return (
       <div className="relative rounded-3xl border-2 border-primary/20 bg-card p-6 text-center shadow-sm">
         <Confetti burst={pct >= 60 ? 1 : 0} />
         <p className="text-5xl" aria-hidden>
           {pct === 100 ? "🏆" : pct >= 60 ? "🌟" : "💪"}
         </p>
-        <p className="mt-2 text-sm font-semibold uppercase tracking-wider text-muted-foreground">{t("kids.result")}</p>
+        <p className="mt-2 text-sm font-semibold uppercase tracking-wider text-muted-foreground">
+          {t("kids.result")}
+        </p>
         <p className="kids-font mt-1 text-5xl font-extrabold text-foreground">
           {score} / {list.length}
         </p>
@@ -179,7 +184,9 @@ export default function KidsQuiz({
           <RotateCcw className="mr-2 h-4 w-4" /> {t("kids.tryAgain")}
         </Button>
         {progressKey === "big" && pct >= 60 ? (
-          <KidsDiploma line={`zvládol/zvládla veľký kvíz o počasí na ${score} z ${list.length} bodov`} />
+          <KidsDiploma
+            line={`zvládol/zvládla veľký kvíz o počasí na ${score} z ${list.length} bodov`}
+          />
         ) : null}
       </div>
     );
@@ -229,13 +236,16 @@ export default function KidsQuiz({
         ) : null}
       </div>
 
-      <p className="kids-font text-2xl font-bold leading-snug text-foreground sm:text-3xl">{current.q}</p>
+      <p className="kids-font text-2xl font-bold leading-snug text-foreground sm:text-3xl">
+        {current.q}
+      </p>
       <ReadAloud key={index} text={readText} label="Prečítaj otázku" className="mt-2" />
 
       <div className="mt-4 grid gap-3">
         {current.options.map((opt, i) => {
           const isCorrect = i === current.correct;
-          const state = picked === null ? "idle" : isCorrect ? "correct" : picked === i ? "wrong" : "dim";
+          const state =
+            picked === null ? "idle" : isCorrect ? "correct" : picked === i ? "wrong" : "dim";
           return (
             <button
               key={opt}
@@ -244,7 +254,8 @@ export default function KidsQuiz({
               disabled={picked !== null}
               className={[
                 "flex min-h-16 items-center gap-3 rounded-2xl border-2 px-4 py-4 text-left text-lg font-semibold transition active:scale-[0.99]",
-                state === "idle" && "border-border bg-background hover:border-primary hover:bg-accent/50",
+                state === "idle" &&
+                  "border-border bg-background hover:border-primary hover:bg-accent/50",
                 state === "correct" && "border-success bg-success/15 text-foreground",
                 state === "wrong" && "border-destructive bg-destructive/15 text-foreground",
                 state === "dim" && "border-border bg-background opacity-50",
@@ -263,7 +274,13 @@ export default function KidsQuiz({
                 ].join(" ")}
                 aria-hidden
               >
-                {state === "correct" ? <Check className="h-5 w-5" /> : state === "wrong" ? <X className="h-5 w-5" /> : LETTERS[i]}
+                {state === "correct" ? (
+                  <Check className="h-5 w-5" />
+                ) : state === "wrong" ? (
+                  <X className="h-5 w-5" />
+                ) : (
+                  LETTERS[i]
+                )}
               </span>
               <span>{opt}</span>
             </button>

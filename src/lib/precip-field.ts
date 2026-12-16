@@ -12,10 +12,7 @@ const BBOX = { minLat: 47.5, maxLat: 49.8, minLon: 16.6, maxLon: 22.8 };
 
 export type PrecipLevel = 1 | 2;
 
-export const PRECIP_LEVELS: Record<
-  PrecipLevel,
-  { label: string; color: string; dbz: string }
-> = {
+export const PRECIP_LEVELS: Record<PrecipLevel, { label: string; color: string; dbz: string }> = {
   1: { label: "Dážď", color: "#38bdf8", dbz: "25–45 dBZ" },
   2: { label: "Silný dážď", color: "#f43f5e", dbz: "nad ~45 dBZ" },
 };
@@ -61,9 +58,7 @@ const DEFAULT_CLASSIFY = {
 
 type ResolvedClassifyOptions = typeof DEFAULT_CLASSIFY;
 
-function resolveClassifyOptions(
-  options?: PrecipClassifyOptions,
-): ResolvedClassifyOptions {
+function resolveClassifyOptions(options?: PrecipClassifyOptions): ResolvedClassifyOptions {
   if (!options) return DEFAULT_CLASSIFY;
   return {
     alphaMin: options.alphaMin ?? DEFAULT_CLASSIFY.alphaMin,
@@ -80,7 +75,6 @@ function resolveClassifyOptions(
 
 /** Predvolené prahy používané na verejnej mape aj serverovej detekcii. */
 export const DEFAULT_PRECIP_CLASSIFY: PrecipClassifyOptions = DEFAULT_CLASSIFY;
-
 
 function lonToPx(lon: number): number {
   return ((lon + 180) / 360) * TILE * 2 ** ZOOM;

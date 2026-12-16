@@ -49,43 +49,43 @@ export type Report = z.infer<typeof reportSchema>;
 export const listReports = createServerFn({ method: "GET" })
   .validator(countryInput)
   .handler(async ({ data: input }) => {
-  const { supabaseAdmin: supabase } = await import("@/integrations/supabase/client.server");
-  const cutoff = new Date(Date.now() - 45 * 60 * 1000).toISOString();
-  const { data: rows, error } = await supabase
-    .from("reports")
-    .select(
-      "id, typ_javu, lokalita, okres, text_hlasenia, obrazok_url, author_name, lat, lon, created_at, is_auto",
-    )
-    .eq("country", input.country)
-    .neq("typ_javu", SNOW_JAV) // snehová pokrývka má vlastnú stránku
-    .gte("created_at", cutoff)
-    .order("created_at", { ascending: false })
-    .limit(200);
-  if (error) throw error;
-  return z.array(reportSchema).parse(rows ?? []);
-});
+    const { supabaseAdmin: supabase } = await import("@/integrations/supabase/client.server");
+    const cutoff = new Date(Date.now() - 45 * 60 * 1000).toISOString();
+    const { data: rows, error } = await supabase
+      .from("reports")
+      .select(
+        "id, typ_javu, lokalita, okres, text_hlasenia, obrazok_url, author_name, lat, lon, created_at, is_auto",
+      )
+      .eq("country", input.country)
+      .neq("typ_javu", SNOW_JAV) // snehová pokrývka má vlastnú stránku
+      .gte("created_at", cutoff)
+      .order("created_at", { ascending: false })
+      .limit(200);
+    if (error) throw error;
+    return z.array(reportSchema).parse(rows ?? []);
+  });
 
 export const listReportsByOkres = createServerFn({ method: "GET" })
   .validator(countryInput)
   .handler(async ({ data: input }) => {
-  const { supabaseAdmin: supabase } = await import("@/integrations/supabase/client.server");
-  const cutoff = new Date(Date.now() - 45 * 60 * 1000).toISOString();
-  const { data, error } = await supabase
-    .from("reports")
-    .select("okres")
-    .eq("country", input.country)
-    .neq("typ_javu", SNOW_JAV)
-    .gte("created_at", cutoff)
-    .not("okres", "is", null);
-  if (error) throw error;
-  const counts: Record<string, number> = {};
-  for (const row of data ?? []) {
-    const key = (row as { okres: string | null }).okres;
-    if (!key) continue;
-    counts[key] = (counts[key] ?? 0) + 1;
-  }
-  return counts;
-});
+    const { supabaseAdmin: supabase } = await import("@/integrations/supabase/client.server");
+    const cutoff = new Date(Date.now() - 45 * 60 * 1000).toISOString();
+    const { data, error } = await supabase
+      .from("reports")
+      .select("okres")
+      .eq("country", input.country)
+      .neq("typ_javu", SNOW_JAV)
+      .gte("created_at", cutoff)
+      .not("okres", "is", null);
+    if (error) throw error;
+    const counts: Record<string, number> = {};
+    for (const row of data ?? []) {
+      const key = (row as { okres: string | null }).okres;
+      if (!key) continue;
+      counts[key] = (counts[key] ?? 0) + 1;
+    }
+    return counts;
+  });
 
 /**
  * História hlásení za posledných 6 hodín (aktívne + archivované).
@@ -94,40 +94,40 @@ export const listReportsByOkres = createServerFn({ method: "GET" })
 export const listReportsHistory = createServerFn({ method: "GET" })
   .validator(countryInput)
   .handler(async ({ data: input }) => {
-  const { supabaseAdmin: supabase } = await import("@/integrations/supabase/client.server");
-  const cutoff = new Date(Date.now() - 6 * 60 * 60 * 1000).toISOString();
-  const cols =
-    "id, typ_javu, lokalita, okres, text_hlasenia, obrazok_url, author_name, lat, lon, created_at, is_auto";
-  const [live, archived] = await Promise.all([
-    supabase
-      .from("reports")
-      .select(cols)
-      .eq("country", input.country)
-      .neq("typ_javu", SNOW_JAV)
-      .gte("created_at", cutoff)
-      .order("created_at", { ascending: false })
-      .limit(1000),
-    supabase
-      .from("reports_archive")
-      .select(cols)
-      .eq("country", input.country)
-      .neq("typ_javu", SNOW_JAV)
-      .gte("created_at", cutoff)
-      .order("created_at", { ascending: false })
-      .limit(1000),
-  ]);
-  if (live.error) throw live.error;
-  if (archived.error) throw archived.error;
-  const byId = new Map<string, unknown>();
-  for (const row of [...(archived.data ?? []), ...(live.data ?? [])]) {
-    const r = row as { id: string };
-    byId.set(r.id, { ...(row as object), author_id: null });
-  }
-  return z
-    .array(reportSchema)
-    .parse([...byId.values()])
-    .sort((a, b) => new Date(b.created_at).getTime() - new Date(a.created_at).getTime());
-});
+    const { supabaseAdmin: supabase } = await import("@/integrations/supabase/client.server");
+    const cutoff = new Date(Date.now() - 6 * 60 * 60 * 1000).toISOString();
+    const cols =
+      "id, typ_javu, lokalita, okres, text_hlasenia, obrazok_url, author_name, lat, lon, created_at, is_auto";
+    const [live, archived] = await Promise.all([
+      supabase
+        .from("reports")
+        .select(cols)
+        .eq("country", input.country)
+        .neq("typ_javu", SNOW_JAV)
+        .gte("created_at", cutoff)
+        .order("created_at", { ascending: false })
+        .limit(1000),
+      supabase
+        .from("reports_archive")
+        .select(cols)
+        .eq("country", input.country)
+        .neq("typ_javu", SNOW_JAV)
+        .gte("created_at", cutoff)
+        .order("created_at", { ascending: false })
+        .limit(1000),
+    ]);
+    if (live.error) throw live.error;
+    if (archived.error) throw archived.error;
+    const byId = new Map<string, unknown>();
+    for (const row of [...(archived.data ?? []), ...(live.data ?? [])]) {
+      const r = row as { id: string };
+      byId.set(r.id, { ...(row as object), author_id: null });
+    }
+    return z
+      .array(reportSchema)
+      .parse([...byId.values()])
+      .sort((a, b) => new Date(b.created_at).getTime() - new Date(a.created_at).getTime());
+  });
 
 const createReportSchema = z.object({
   typ_javu: z
@@ -235,7 +235,12 @@ export const createReport = createServerFn({ method: "POST" })
     // Snehová pokrývka je meranie, nie výstraha: neposielame upozornenia.
     // Push a zvonček len z hlásení prihlásených používateľov a len pre javy z ponuky –
     // anonymné hlásenie s vlastným textom nesmie rozoslať upozornenie ľuďom.
-    if (values.okres && userId && JAV_TYPES.includes(values.typ_javu) && values.typ_javu !== SNOW_JAV) {
+    if (
+      values.okres &&
+      userId &&
+      JAV_TYPES.includes(values.typ_javu) &&
+      values.typ_javu !== SNOW_JAV
+    ) {
       try {
         const country = (values.country ?? "SK") as "SK" | "CZ" | "AT" | "PL" | "HU";
         const url = country === "SK" ? "/hlasenia" : `/${country.toLowerCase()}/hlasenia`;
@@ -267,7 +272,11 @@ export const createReport = createServerFn({ method: "POST" })
           : [];
         if (subs.length) {
           const { sendPushToAll } = await import("@/lib/notifications.server");
-          const { removed } = await sendPushToAll(subs, { title, body, url }, { area: values.okres ?? title });
+          const { removed } = await sendPushToAll(
+            subs,
+            { title, body, url },
+            { area: values.okres ?? title },
+          );
           if (removed.length) {
             await supabaseAdmin.from("push_subscriptions").delete().in("id", removed);
           }
@@ -284,9 +293,14 @@ export const deleteReport = createServerFn({ method: "POST" })
   .middleware([requireSupabaseAuth])
   .validator((input: unknown) => z.object({ id: z.string().uuid() }).parse(input))
   .handler(async ({ data, context }) => {
-    const { data: deleted, error } = await context.supabase.from("reports").delete().eq("id", data.id).select("id");
+    const { data: deleted, error } = await context.supabase
+      .from("reports")
+      .delete()
+      .eq("id", data.id)
+      .select("id");
     if (error) throw error;
-    if (!deleted?.length) throw new Error("Hlásenie neexistuje alebo nemáte oprávnenie ho vymazať.");
+    if (!deleted?.length)
+      throw new Error("Hlásenie neexistuje alebo nemáte oprávnenie ho vymazať.");
     return { ok: true };
   });
 

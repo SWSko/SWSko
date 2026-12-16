@@ -1,7 +1,13 @@
 import { TriangleAlert } from "lucide-react";
 
 /** Upozornenie, že namiesto meraní staníc sa zobrazuje modelový odhad (výpadok zdroja). */
-export default function ModelEstimateNotice({ source, className = "" }: { source: string; className?: string }) {
+export default function ModelEstimateNotice({
+  source,
+  className = "",
+}: {
+  source: string;
+  className?: string;
+}) {
   return (
     <p
       role="status"
@@ -9,8 +15,8 @@ export default function ModelEstimateNotice({ source, className = "" }: { source
     >
       <TriangleAlert className="mt-0.5 h-4 w-4 shrink-0 text-amber-500" />
       <span>
-        {source} momentálne nezverejňuje merania staníc. Zobrazené hodnoty sú <strong>modelový odhad</strong>{" "}
-        (Open-Meteo) pre polohy staníc, nie skutočné merania.
+        {source} momentálne nezverejňuje merania staníc. Zobrazené hodnoty sú{" "}
+        <strong>modelový odhad</strong> (Open-Meteo) pre polohy staníc, nie skutočné merania.
       </span>
     </p>
   );

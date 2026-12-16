@@ -48,13 +48,13 @@ export function useLightning(
     let cancelled = false;
     const box = boxRef.current;
     const load = listStrikesInBox({
-          data: {
-            minLat: box.minLat,
-            maxLat: box.maxLat,
-            minLon: box.minLon,
-            maxLon: box.maxLon,
-          },
-        });
+      data: {
+        minLat: box.minLat,
+        maxLat: box.maxLat,
+        minLon: box.minLon,
+        maxLon: box.maxLon,
+      },
+    });
     load
       .then((rows) => {
         if (cancelled) return;
@@ -94,7 +94,8 @@ export function useLightning(
     let reconnectTimer: number | null = null;
 
     const connect = () => {
-      const server = LIGHTNING_STREAM_NODES[Math.floor(Math.random() * LIGHTNING_STREAM_NODES.length)];
+      const server =
+        LIGHTNING_STREAM_NODES[Math.floor(Math.random() * LIGHTNING_STREAM_NODES.length)];
       const ws = new WebSocket(`wss://ws${server}.blitzortung.org/`);
       wsRef.current = ws;
       ws.onopen = () => {

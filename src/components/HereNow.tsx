@@ -79,9 +79,7 @@ export default function HereNow({
             <h2 className="text-sm font-semibold uppercase tracking-wider text-muted-foreground">
               {t("home.nearYou.title")}
             </h2>
-            <p className="mt-1 text-xs text-muted-foreground">
-              {t("home.hereNow.desc")}
-            </p>
+            <p className="mt-1 text-xs text-muted-foreground">{t("home.hereNow.desc")}</p>
           </div>
           <button
             type="button"
@@ -140,7 +138,9 @@ function Result({ data }: { data: HereNowData }) {
               </span>
             </p>
           ) : (
-            <p className="mt-1 text-sm text-muted-foreground">{t("home.hereNow.measurementsUnavailable")}</p>
+            <p className="mt-1 text-sm text-muted-foreground">
+              {t("home.hereNow.measurementsUnavailable")}
+            </p>
           )}
         </div>
 
@@ -165,7 +165,9 @@ function Result({ data }: { data: HereNowData }) {
               ))}
             </ul>
           ) : (
-            <p className="mt-1 text-sm text-muted-foreground">{t("home.hereNow.measurementsUnavailable")}</p>
+            <p className="mt-1 text-sm text-muted-foreground">
+              {t("home.hereNow.measurementsUnavailable")}
+            </p>
           )}
         </div>
       </div>
@@ -185,9 +187,7 @@ function Result({ data }: { data: HereNowData }) {
           </ul>
         ) : (
           <p className="mt-1 text-sm text-muted-foreground">
-            {data.radarOutage
-              ? t("home.hereNow.radarOutage")
-              : t("home.hereNow.noPrecipStorms")}
+            {data.radarOutage ? t("home.hereNow.radarOutage") : t("home.hereNow.noPrecipStorms")}
           </p>
         )}
       </div>
@@ -201,7 +201,10 @@ function Result({ data }: { data: HereNowData }) {
             {data.reports.map((r, i) => {
               const st = styleForJav(r.typ);
               return (
-                <li key={`${r.typ}-${r.createdAt}-${i}`} className="flex flex-wrap items-baseline gap-x-2">
+                <li
+                  key={`${r.typ}-${r.createdAt}-${i}`}
+                  className="flex flex-wrap items-baseline gap-x-2"
+                >
                   <span
                     className="rounded px-1.5 py-0.5 text-xs font-semibold"
                     style={{ backgroundColor: `${st.color}33`, color: st.color }}
@@ -210,17 +213,21 @@ function Result({ data }: { data: HereNowData }) {
                   </span>
                   <span>
                     {r.km <= 3 ? t("home.hereNow.rightHere") : `${r.km} km ${r.dir}`}
-                    {r.lokalita ? ` · ${r.lokalita}` : r.okres ? t("home.hereNow.districtLabel", { okres: r.okres }) : ""}
+                    {r.lokalita
+                      ? ` · ${r.lokalita}`
+                      : r.okres
+                        ? t("home.hereNow.districtLabel", { okres: r.okres })
+                        : ""}
                   </span>
-                  <span className="text-xs text-muted-foreground">{timeLocalized(r.createdAt, lang)}</span>
+                  <span className="text-xs text-muted-foreground">
+                    {timeLocalized(r.createdAt, lang)}
+                  </span>
                 </li>
               );
             })}
           </ul>
         ) : (
-          <p className="mt-1 text-sm text-muted-foreground">
-            {t("home.hereNow.noReportsAround")}
-          </p>
+          <p className="mt-1 text-sm text-muted-foreground">{t("home.hereNow.noReportsAround")}</p>
         )}
       </div>
     </div>

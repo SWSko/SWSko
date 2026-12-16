@@ -10,7 +10,10 @@ export const Route = createFileRoute("/_authenticated/admin/upozornenia-statisti
   head: () => ({
     meta: [
       { title: "Prehľad upozornení | Administrácia" },
-      { name: "description", content: "Koľko zariadení odoberá upozornenia, čo majú zapnuté a kam odišli." },
+      {
+        name: "description",
+        content: "Koľko zariadení odoberá upozornenia, čo majú zapnuté a kam odišli.",
+      },
       { name: "robots", content: "noindex" },
     ],
   }),
@@ -45,7 +48,13 @@ const BELL_LABEL: Record<string, string> = {
   flash: "Flash správy",
   report: "Hlásenia",
 };
-const COUNTRY_LABEL: Record<string, string> = { SK: "Slovensko", CZ: "Česko", AT: "Rakúsko", PL: "Poľsko", HU: "Maďarsko" };
+const COUNTRY_LABEL: Record<string, string> = {
+  SK: "Slovensko",
+  CZ: "Česko",
+  AT: "Rakúsko",
+  PL: "Poľsko",
+  HU: "Maďarsko",
+};
 
 function PushStatsPage() {
   const fetchStats = useServerFn(getPushStats);
@@ -55,7 +64,12 @@ function PushStatsPage() {
     staleTime: 2 * 60_000,
   });
   const since = data?.targetedFrom
-    ? new Date(data.targetedFrom).toLocaleString("sk-SK", { day: "numeric", month: "numeric", hour: "2-digit", minute: "2-digit" })
+    ? new Date(data.targetedFrom).toLocaleString("sk-SK", {
+        day: "numeric",
+        month: "numeric",
+        hour: "2-digit",
+        minute: "2-digit",
+      })
     : null;
 
   return (
@@ -69,9 +83,21 @@ function PushStatsPage() {
       {data && (
         <>
           <div className="mt-6 grid grid-cols-2 gap-3 lg:grid-cols-4">
-            <Kpi label="Zariadenia s upozorneniami" value={data.total} hint={`+${data.new7} za 7 dní, +${data.new30} za 30 dní`} />
-            <Kpi label="Prihlásení ľudia" value={data.users} hint={`na ${data.signedIn} zariadeniach`} />
-            <Kpi label="Bez prihlásenia" value={data.anonymous} hint="dostávajú len všeobecné správy" />
+            <Kpi
+              label="Zariadenia s upozorneniami"
+              value={data.total}
+              hint={`+${data.new7} za 7 dní, +${data.new30} za 30 dní`}
+            />
+            <Kpi
+              label="Prihlásení ľudia"
+              value={data.users}
+              hint={`na ${data.signedIn} zariadeniach`}
+            />
+            <Kpi
+              label="Bez prihlásenia"
+              value={data.anonymous}
+              hint="dostávajú len všeobecné správy"
+            />
             <Kpi label="Tichý režim" value={data.quiet} hint="majú nastavené nočné hodiny" />
           </div>
 
@@ -86,14 +112,20 @@ function PushStatsPage() {
             </Card>
             <Card title="Krajiny, z ktorých chcú upozornenia">
               <BarList
-                rows={data.countries.map((c) => ({ label: COUNTRY_LABEL[c.code] ?? c.code, value: c.n }))}
+                rows={data.countries.map((c) => ({
+                  label: COUNTRY_LABEL[c.code] ?? c.code,
+                  value: c.n,
+                }))}
                 empty="Bez údajov."
               />
             </Card>
           </div>
 
           <Card title="Kde odberatelia bývajú (domovský okres v profile)" className="mt-4">
-            <BarList rows={data.okresy.slice(0, 20).map((o) => ({ label: o.okres, value: o.n }))} empty="Nikto z odberateľov nemá vyplnený okres." />
+            <BarList
+              rows={data.okresy.slice(0, 20).map((o) => ({ label: o.okres, value: o.n }))}
+              empty="Nikto z odberateľov nemá vyplnený okres."
+            />
             <p className="mt-3 text-xs text-muted-foreground">
               {data.noOkres > 0
                 ? `${data.noOkres} prihlásených odberateľov nemá domovský okres – upozornenia viazané na miesto dostanú len podľa obľúbených miest.`
@@ -110,7 +142,9 @@ function PushStatsPage() {
             </Card>
             <Card title={`Cielené upozornenia po okresoch${since ? ` od ${since}` : ""}`}>
               {data.targeted.length === 0 ? (
-                <p className="text-sm text-muted-foreground">V poslednom období neodišlo žiadne cielené upozornenie.</p>
+                <p className="text-sm text-muted-foreground">
+                  V poslednom období neodišlo žiadne cielené upozornenie.
+                </p>
               ) : (
                 <ul className="space-y-3">
                   {data.targeted.map((t) => (
@@ -128,8 +162,9 @@ function PushStatsPage() {
           </div>
 
           <p className="mt-4 text-xs text-muted-foreground">
-            Zvonček uchováva upozornenia 24 hodín a zoznam cielených upozornení len po dobu ich ochrannej lehoty,
-            dlhšia história odoslaných upozornení sa neukladá. Počty sú súhrnné, bez údajov o jednotlivcoch.
+            Zvonček uchováva upozornenia 24 hodín a zoznam cielených upozornení len po dobu ich
+            ochrannej lehoty, dlhšia história odoslaných upozornení sa neukladá. Počty sú súhrnné,
+            bez údajov o jednotlivcoch.
           </p>
         </>
       )}

@@ -1,5 +1,10 @@
 import type { FeatureCollection } from "geojson";
-import { drawBaseMap, PALETTE, type ImageRenderEnvironment, type Projection } from "@/lib/report-image";
+import {
+  drawBaseMap,
+  PALETTE,
+  type ImageRenderEnvironment,
+  type Projection,
+} from "@/lib/report-image";
 import { drawRegionMap, loadRegionBorders } from "@/lib/radar-image";
 import type { MapArea } from "@/lib/map-area";
 

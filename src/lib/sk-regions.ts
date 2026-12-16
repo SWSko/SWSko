@@ -224,7 +224,6 @@ export function regionsForOkresy(okresy: string[]): string[] {
   return result;
 }
 
-
 /** Akuzatívne tvary oblastí pre spojenia typu „zasahujú Oravu“. */
 const REGION_ACCUSATIVE: Record<string, string> = {
   Záhorie: "Záhorie",

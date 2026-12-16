@@ -117,14 +117,21 @@ function formatIndex(value: number, unit: string): string {
   return unit ? `${formatted} ${units[unit] ?? unit.replaceAll("_", " ")}` : formatted;
 }
 
-export default function SoundingImageExport({ data }: { data: SoundingResult; comparisons: SoundingSummary[] }) {
+export default function SoundingImageExport({
+  data,
+}: {
+  data: SoundingResult;
+  comparisons: SoundingSummary[];
+}) {
   const [busy, setBusy] = useState(false);
 
   const download = async () => {
     setBusy(true);
     try {
       const chart = document.querySelector<HTMLCanvasElement>("canvas[data-sounding-chart]");
-      const hodograph = document.querySelector<HTMLCanvasElement>("canvas[data-sounding-hodograph]");
+      const hodograph = document.querySelector<HTMLCanvasElement>(
+        "canvas[data-sounding-hodograph]",
+      );
       if (!chart || !hodograph) throw new Error("Diagram ešte nie je pripravený.");
 
       const canvas = document.createElement("canvas");
@@ -204,9 +211,15 @@ export default function SoundingImageExport({ data }: { data: SoundingResult; co
       ctx.textAlign = "left";
 
       const blob = await new Promise<Blob>((resolve, reject) =>
-        canvas.toBlob((value) => value ? resolve(value) : reject(new Error("Export zlyhal.")), "image/png"),
+        canvas.toBlob(
+          (value) => (value ? resolve(value) : reject(new Error("Export zlyhal."))),
+          "image/png",
+        ),
       );
-      downloadBlob(blob, `sws-aerologia-${data.stationId}-${data.day}-${String(data.hour).padStart(2, "0")}z.png`);
+      downloadBlob(
+        blob,
+        `sws-aerologia-${data.stationId}-${data.day}-${String(data.hour).padStart(2, "0")}z.png`,
+      );
       toast.success("Obrázok bol stiahnutý.");
     } catch (error) {
       toast.error(error instanceof Error ? error.message : "Obrázok sa nepodarilo vytvoriť.");

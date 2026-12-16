@@ -44,7 +44,6 @@ function kmPerDegLon(lat: number): number {
   return KM_PER_DEG_LAT * Math.cos((lat * Math.PI) / 180);
 }
 
-
 export function distanceKm(a: StrikePoint, b: { lat: number; lon: number }): number {
   const dy = (a.lat - b.lat) * KM_PER_DEG_LAT;
   const dx = (a.lon - b.lon) * kmPerDegLon((a.lat + b.lat) / 2);

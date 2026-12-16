@@ -625,8 +625,12 @@ img.sws-cloud-layer {
 
 /* Živý pás „Práve teraz" — plynulé rolovanie sprava doľava. */
 @keyframes sws-marquee {
-  from { transform: translateX(0); }
-  to { transform: translateX(-50%); }
+  from {
+    transform: translateX(0);
+  }
+  to {
+    transform: translateX(-50%);
+  }
 }
 .sws-marquee-track {
   animation: sws-marquee 28s linear infinite;
@@ -637,7 +641,9 @@ img.sws-cloud-layer {
   animation-play-state: paused;
 }
 @media (prefers-reduced-motion: reduce) {
-  .sws-marquee-track { animation: none; }
+  .sws-marquee-track {
+    animation: none;
+  }
 }
 
 /* Plávajúce „+“ (pridať hlásenie) je nad mapou – skryje sa pri otvorenom dialógu
@@ -710,8 +716,14 @@ body.sws-map-full-open {
 }
 
 @keyframes kids-confetti {
-  0% { transform: translate(0, 0) rotate(0deg); opacity: 1; }
-  100% { transform: translate(var(--dx), var(--dy)) rotate(var(--rot)); opacity: 0; }
+  0% {
+    transform: translate(0, 0) rotate(0deg);
+    opacity: 1;
+  }
+  100% {
+    transform: translate(var(--dx), var(--dy)) rotate(var(--rot));
+    opacity: 0;
+  }
 }
 .kids-confetti {
   position: absolute;
@@ -722,10 +734,14 @@ body.sws-map-full-open {
   pointer-events: none;
 }
 @media (prefers-reduced-motion: reduce) {
-  .kids-confetti { display: none; }
+  .kids-confetti {
+    display: none;
+  }
 }
 @media print {
-  .kids-theme { background: #fff; }
+  .kids-theme {
+    background: #fff;
+  }
 }
 
 /* Názvy štátov na družicových snímkach – slabé, aby nerušili oblačnosť */
@@ -751,7 +767,9 @@ body.sws-map-full-open {
   border: 0;
   box-shadow: none;
   padding: 0;
-  font: 700 12px/1 system-ui, sans-serif;
+  font:
+    700 12px/1 system-ui,
+    sans-serif;
   color: #0f172a;
   text-shadow:
     0 0 2px #fff,

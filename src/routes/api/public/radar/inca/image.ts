@@ -10,7 +10,6 @@ const BLANK_PNG = Uint8Array.from(
   (c) => c.charCodeAt(0),
 );
 
-
 /** PNG prekryv jedného zrážkového snímku INCA (s cache v pamäti servera). */
 export const Route = createFileRoute("/api/public/radar/inca/image")({
   server: {
@@ -68,7 +67,6 @@ export const Route = createFileRoute("/api/public/radar/inca/image")({
             },
           });
         }
-
       },
     },
   },

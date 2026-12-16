@@ -10,7 +10,6 @@ import { fmtC } from "@/lib/format-num";
 
 const StationHistoryChart = lazyRetry(() => import("@/components/StationHistoryChart"));
 
-
 function Metric({ label, value }: { label: string; value: string }) {
   return (
     <div className="rounded-md bg-background/50 px-2 py-1.5">
@@ -45,7 +44,11 @@ export default function StationDetailCard({
   if (r.sunshine != null)
     metrics.push([
       t("map.clouds"),
-      r.sunshine >= 30 ? t("map.station.clear") : r.sunshine > 0 ? t("map.station.partlyCloudy") : t("map.station.cloudy"),
+      r.sunshine >= 30
+        ? t("map.station.clear")
+        : r.sunshine > 0
+          ? t("map.station.partlyCloudy")
+          : t("map.station.cloudy"),
     ]);
   if (r.snow != null) metrics.push([t("map.station.snow"), `${r.snow.toFixed(0)} cm`]);
 

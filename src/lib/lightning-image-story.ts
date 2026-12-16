@@ -45,7 +45,11 @@ export async function renderLightningStoryImage({
   const titleY = 220;
   drawStoryTitle(
     ctx,
-    sortedCells.length ? (area === "region" ? "Búrky na Slovensku a v okolí" : "Búrky nad Slovenskom") : "Bez búrkovej aktivity",
+    sortedCells.length
+      ? area === "region"
+        ? "Búrky na Slovensku a v okolí"
+        : "Búrky nad Slovenskom"
+      : "Bez búrkovej aktivity",
     `${strikes.length} výbojov za posledných ${windowMinutes} minút`,
     STORM,
     titleY,
@@ -79,7 +83,15 @@ export async function renderLightningStoryImage({
   const mapBox = { x: M, y: mapY, w: W - M * 2, h: mapH };
   const project = await drawAreaBaseMap(ctx, geo, mapBox, area);
   const heatOn = getHeatMode("lightning");
-  if (heatOn) drawHeatOverlay(ctx, geo, project, strikes.map((s) => ({ lat: s.lat, lon: s.lon, v: 1 })), "lightning", "density");
+  if (heatOn)
+    drawHeatOverlay(
+      ctx,
+      geo,
+      project,
+      strikes.map((s) => ({ lat: s.lat, lon: s.lon, v: 1 })),
+      "lightning",
+      "density",
+    );
 
   sortedCells.forEach((cell, idx) => {
     const pts = cell.hull.length >= 3 ? cell.hull : [];

@@ -54,8 +54,22 @@ const KINDS: Array<{
   /** kľúč verejného dotazu bloku na úvodnej stránke */
   publicKey: string;
 }> = [
-  { kind: "burky", label: "⛈️ Búrky", what: "mapu búrok", publicKey: "storm-forecast", mapLabel: "Mapa predpovede búrok", note: "Napr. najvyššie riziko na západe Slovenska v podvečerných hodinách." },
-  { kind: "sneh", label: "❄️ Sneh", what: "mapu snehu", publicKey: "snow-forecast", mapLabel: "Mapa predpovede snehu", note: "Napr. najviac nového snehu na severe, v horách až 30 cm." },
+  {
+    kind: "burky",
+    label: "⛈️ Búrky",
+    what: "mapu búrok",
+    publicKey: "storm-forecast",
+    mapLabel: "Mapa predpovede búrok",
+    note: "Napr. najvyššie riziko na západe Slovenska v podvečerných hodinách.",
+  },
+  {
+    kind: "sneh",
+    label: "❄️ Sneh",
+    what: "mapu snehu",
+    publicKey: "snow-forecast",
+    mapLabel: "Mapa predpovede snehu",
+    note: "Napr. najviac nového snehu na severe, v horách až 30 cm.",
+  },
 ];
 
 type Status = { icon: string; text: string };
@@ -64,7 +78,8 @@ type Status = { icon: string; text: string };
 function forecastStatus(f: StormForecast | undefined): Status | null {
   if (!f) return null;
   if (!f.enabled || !f.image_url) return { icon: "⚪", text: "vypnutá" };
-  if (f.valid_to && new Date(f.valid_to).getTime() < Date.now()) return { icon: "⏱", text: "platnosť vypršala" };
+  if (f.valid_to && new Date(f.valid_to).getTime() < Date.now())
+    return { icon: "⏱", text: "platnosť vypršala" };
   return { icon: "🟢", text: "zverejnená" };
 }
 
@@ -88,10 +103,13 @@ function AdminStormForecast() {
     <div className="mx-auto w-full max-w-5xl px-4 py-10 sm:px-6">
       <h1 className="text-2xl font-bold tracking-tight">Predpoveď búrok a snehu</h1>
       <p className="mt-1 text-sm text-muted-foreground">
-        Nahraj hotovú mapu — web z nej automaticky vyreže Slovensko a zasadí ho do nášho
-        vizuálu. Po uplynutí platnosti sa blok skryje automaticky. Každá mapa má na úvode vlastný blok.
+        Nahraj hotovú mapu — web z nej automaticky vyreže Slovensko a zasadí ho do nášho vizuálu. Po
+        uplynutí platnosti sa blok skryje automaticky. Každá mapa má na úvode vlastný blok.
       </p>
-      <div className="mt-5 inline-flex rounded-lg border border-border bg-card/50 p-1" role="tablist">
+      <div
+        className="mt-5 inline-flex rounded-lg border border-border bg-card/50 p-1"
+        role="tablist"
+      >
         {KINDS.map((k) => (
           <button
             key={k.kind}

@@ -22,7 +22,6 @@ export const MIN_REPORTS = 5;
 /** koľko výbojov v okrese považujeme za búrku */
 const STORM_MIN_STRIKES = 3;
 
-
 export type HourlyPostResult = {
   posted: boolean;
   okresy: number;
@@ -47,7 +46,6 @@ function fmtParts(d: Date): { date: string; time: string } {
     }),
   };
 }
-
 
 export type HourlySituation = {
   /** okresy s hlásením za poslednú hodinu */
@@ -96,12 +94,8 @@ export async function collectSituation(_origin?: string): Promise<HourlySituatio
       .select("okres, lat, lon")
       .gte("struck_at", strikesSince)
       .limit(5000),
-    import("@/lib/shmu-wind.server")
-      .then((m) => m.fetchLatestGusts())
-      .catch(() => []),
-    import("@/lib/shmu-current.server")
-      .then((m) => m.fetchShmuReadings())
-      .catch(() => []),
+    import("@/lib/shmu-wind.server").then((m) => m.fetchLatestGusts()).catch(() => []),
+    import("@/lib/shmu-current.server").then((m) => m.fetchShmuReadings()).catch(() => []),
   ]);
 
   const javMap = new Map<string, Set<string>>();
@@ -183,9 +177,7 @@ export async function collectSituation(_origin?: string): Promise<HourlySituatio
     strikes,
     windOkresy,
   };
-
 }
-
 
 /** Zostaví text príspevku — dátum, čas a krátke odstavce o situácii. */
 export function buildCaption(s: HourlySituation, now = new Date()): string {
@@ -206,21 +198,20 @@ export function buildCaption(s: HourlySituation, now = new Date()): string {
     blocks.push(`🌧️ Zrážky zasahujú ${joinSk(list)}.`);
   }
 
-
   if (s.tempMax || s.tempMin) {
     const parts: string[] = [];
     if (s.tempMax) parts.push(`najteplejšie ${s.tempMax.name} ${fmtTemp(s.tempMax.temp)}`);
     if (s.tempMin) parts.push(`najchladnejšie ${s.tempMin.name} ${fmtTemp(s.tempMin.temp)}`);
-    blocks.push(
-      `🌡️ Teplota vzduchu: ${parts.join(", ")}.`,
-    );
+    blocks.push(`🌡️ Teplota vzduchu: ${parts.join(", ")}.`);
   }
 
   if (s.windOkresy.length) {
     const top = s.windOkresy.slice(0, 3);
     const wind = top.map((w) => `${w.okres} ${w.kmh} km/h`).join(", ");
     blocks.push(
-      top.length === 1 ? `💨 Najvyšší náraz vetra: ${wind}.` : `💨 Najvyššie nárazy vetra: ${wind}.`,
+      top.length === 1
+        ? `💨 Najvyšší náraz vetra: ${wind}.`
+        : `💨 Najvyššie nárazy vetra: ${wind}.`,
     );
   }
 
@@ -254,7 +245,6 @@ function joinSk(list: string[]): string {
   if (list.length <= 1) return list[0] ?? "";
   return `${list.slice(0, -1).join(", ")} a ${list[list.length - 1]}`;
 }
-
 
 export type HourlyPhoto = { png: Uint8Array; filename: string; label: string };
 
@@ -309,7 +299,6 @@ export async function renderHourlyPhotos(
   }
   return photos;
 }
-
 
 /** Vygeneruje obrázky a text bez odoslania (náhľad). */
 export async function renderHourlyPreview(origin: string): Promise<{
@@ -398,4 +387,3 @@ export async function publishHourlyToFacebook(options: {
     postId: result.postId,
   };
 }
-

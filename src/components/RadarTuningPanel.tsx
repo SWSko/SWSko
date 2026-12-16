@@ -1,10 +1,4 @@
-import {
-  useCallback,
-  useEffect,
-  useMemo,
-  useRef,
-  useState,
-} from "react";
+import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import L from "leaflet";
 import type { Feature, FeatureCollection } from "geojson";
 import { CloudRain, Loader2, RefreshCw, RotateCcw, Save } from "lucide-react";
@@ -27,10 +21,7 @@ import {
   type PrecipGrid,
   type PrecipClassifyOptions,
 } from "@/lib/precip-field";
-import {
-  analyzePrecip,
-  type PrecipAnalysis,
-} from "@/lib/precip-cells";
+import { analyzePrecip, type PrecipAnalysis } from "@/lib/precip-cells";
 import {
   MIN_CELLS,
   MIN_AREA_KM2,
@@ -52,7 +43,12 @@ function buildDistrictIndex(geo: FeatureCollection): Indexed[] {
     return {
       feature,
       name: (feature.properties as { name?: string } | undefined)?.name ?? "",
-      bbox: [b.getSouth(), b.getWest(), b.getNorth(), b.getEast()] as [number, number, number, number],
+      bbox: [b.getSouth(), b.getWest(), b.getNorth(), b.getEast()] as [
+        number,
+        number,
+        number,
+        number,
+      ],
     };
   });
 }
@@ -97,11 +93,7 @@ function drawGrid(canvas: HTMLCanvasElement, grid: PrecipGrid) {
   ctx.putImageData(img, 0, 0);
 }
 
-function setNested(
-  obj: RadarTuningConfig,
-  path: string,
-  value: number,
-): RadarTuningConfig {
+function setNested(obj: RadarTuningConfig, path: string, value: number): RadarTuningConfig {
   const next = JSON.parse(JSON.stringify(obj)) as RadarTuningConfig;
   const parts = path.split(".");
   // eslint-disable-next-line @typescript-eslint/no-explicit-any
@@ -241,7 +233,11 @@ export default function RadarTuningPanel() {
     <div className="space-y-6">
       <div className="flex flex-wrap items-center gap-2">
         <Button variant="outline" size="sm" onClick={run} disabled={loading}>
-          {loading ? <Loader2 className="mr-2 h-4 w-4 animate-spin" /> : <RefreshCw className="mr-2 h-4 w-4" />}
+          {loading ? (
+            <Loader2 className="mr-2 h-4 w-4 animate-spin" />
+          ) : (
+            <RefreshCw className="mr-2 h-4 w-4" />
+          )}
           Obnoviť snímok
         </Button>
         <Button variant="default" size="sm" onClick={handleSave}>
@@ -264,11 +260,7 @@ export default function RadarTuningPanel() {
             </span>
           </div>
           <div className="relative overflow-hidden rounded-lg border border-border bg-black/60">
-            <canvas
-              ref={canvasRef}
-              className="w-full"
-              style={{ imageRendering: "pixelated" }}
-            />
+            <canvas ref={canvasRef} className="w-full" style={{ imageRendering: "pixelated" }} />
             {!grid && !loading && (
               <div className="absolute inset-0 flex items-center justify-center text-sm text-muted-foreground">
                 Klikni „Obnoviť snímok“
@@ -297,7 +289,7 @@ export default function RadarTuningPanel() {
             <span className="ml-auto">
               {analysis ? (
                 <>
-                  {analysis.cells.length} zhlukov · {analysis.okresy.length} okresov · {" "}
+                  {analysis.cells.length} zhlukov · {analysis.okresy.length} okresov ·{" "}
                   {analysis.coveragePct}% pokrytia
                 </>
               ) : (
@@ -316,7 +308,11 @@ export default function RadarTuningPanel() {
 
           <SliderField
             label="Minimálna jasovosť (intensityMin)"
-            value={getNested(config, "classify.intensityMin", defaults.classify?.intensityMin ?? 80)}
+            value={getNested(
+              config,
+              "classify.intensityMin",
+              defaults.classify?.intensityMin ?? 80,
+            )}
             min={50}
             max={140}
             step={5}
@@ -324,7 +320,11 @@ export default function RadarTuningPanel() {
           />
           <SliderField
             label="Minimálna saturácia (saturationMin)"
-            value={getNested(config, "classify.saturationMin", defaults.classify?.saturationMin ?? 60)}
+            value={getNested(
+              config,
+              "classify.saturationMin",
+              defaults.classify?.saturationMin ?? 60,
+            )}
             min={20}
             max={100}
             step={5}
@@ -332,7 +332,11 @@ export default function RadarTuningPanel() {
           />
           <SliderField
             label="Prah sýtej červenej (rMin)"
-            value={getNested(config, "classify.heavyRed.rMin", (defaults.classify as PrecipClassifyOptions | undefined)?.heavyRed?.rMin ?? 210)}
+            value={getNested(
+              config,
+              "classify.heavyRed.rMin",
+              (defaults.classify as PrecipClassifyOptions | undefined)?.heavyRed?.rMin ?? 210,
+            )}
             min={150}
             max={255}
             step={5}
@@ -340,7 +344,11 @@ export default function RadarTuningPanel() {
           />
           <SliderField
             label="Odstup zelenej vo fialovej (gDelta)"
-            value={getNested(config, "classify.heavyPurple.gDelta", (defaults.classify as PrecipClassifyOptions | undefined)?.heavyPurple?.gDelta ?? 60)}
+            value={getNested(
+              config,
+              "classify.heavyPurple.gDelta",
+              (defaults.classify as PrecipClassifyOptions | undefined)?.heavyPurple?.gDelta ?? 60,
+            )}
             min={20}
             max={100}
             step={5}
@@ -353,7 +361,11 @@ export default function RadarTuningPanel() {
 
           <SliderField
             label="Minimálny počet susedov (erózia)"
-            value={getNested(config, "cluster.erodeMinNeighbors", defaults.cluster?.erodeMinNeighbors ?? 6)}
+            value={getNested(
+              config,
+              "cluster.erodeMinNeighbors",
+              defaults.cluster?.erodeMinNeighbors ?? 6,
+            )}
             min={0}
             max={8}
             step={1}
@@ -369,7 +381,11 @@ export default function RadarTuningPanel() {
           />
           <SliderField
             label="Minimálna plocha zhluku (km²)"
-            value={getNested(config, "cluster.minAreaKm2", defaults.cluster?.minAreaKm2 ?? MIN_AREA_KM2)}
+            value={getNested(
+              config,
+              "cluster.minAreaKm2",
+              defaults.cluster?.minAreaKm2 ?? MIN_AREA_KM2,
+            )}
             min={100}
             max={600}
             step={25}
@@ -377,7 +393,11 @@ export default function RadarTuningPanel() {
           />
           <SliderField
             label="Minimálna plocha silného dažďa (km²)"
-            value={getNested(config, "cluster.minAreaStrongKm2", defaults.cluster?.minAreaStrongKm2 ?? MIN_AREA_STRONG_KM2)}
+            value={getNested(
+              config,
+              "cluster.minAreaStrongKm2",
+              defaults.cluster?.minAreaStrongKm2 ?? MIN_AREA_STRONG_KM2,
+            )}
             min={300}
             max={1200}
             step={50}
@@ -385,7 +405,11 @@ export default function RadarTuningPanel() {
           />
           <SliderField
             label="Minimálny počet silných buniek pre level 2"
-            value={getNested(config, "cluster.levelMinCells.2", defaults.cluster?.levelMinCells?.[2] ?? LEVEL_MIN_CELLS[2])}
+            value={getNested(
+              config,
+              "cluster.levelMinCells.2",
+              defaults.cluster?.levelMinCells?.[2] ?? LEVEL_MIN_CELLS[2],
+            )}
             min={5}
             max={60}
             step={5}
@@ -460,8 +484,11 @@ export default function RadarTuningPanel() {
       </div>
 
       <p className="text-xs text-muted-foreground">
-        Zmeny sa prejavia na verejnej stránke <a href="/zrazky" className="underline hover:text-foreground">/zrazky</a> po
-        jej obnovení. Uložené prahy sú viazané na tento prehliadač (localStorage).
+        Zmeny sa prejavia na verejnej stránke{" "}
+        <a href="/zrazky" className="underline hover:text-foreground">
+          /zrazky
+        </a>{" "}
+        po jej obnovení. Uložené prahy sú viazané na tento prehliadač (localStorage).
       </p>
     </div>
   );

@@ -41,9 +41,7 @@ function TeachersPage() {
           <h1 className="text-3xl font-extrabold tracking-tight text-foreground sm:text-4xl">
             {t("kids.teachersTitle")}
           </h1>
-          <p className="mt-3 text-lg text-muted-foreground">
-            {t("kids.teachersIntro")}
-          </p>
+          <p className="mt-3 text-lg text-muted-foreground">{t("kids.teachersIntro")}</p>
           <div className="mt-5 flex flex-wrap gap-3 print:hidden">
             <button
               type="button"
@@ -79,7 +77,9 @@ function TeachersPage() {
                 key={topic.slug}
                 className="rounded-2xl border border-border bg-card p-5 print:break-inside-avoid"
               >
-                <h3 className="text-xl font-bold text-foreground">{topic.emoji} {topic.title}</h3>
+                <h3 className="text-xl font-bold text-foreground">
+                  {topic.emoji} {topic.title}
+                </h3>
                 <p className="mt-1 text-base text-muted-foreground">{topic.lead}</p>
 
                 <h4 className="mt-4 flex items-center gap-2 text-sm font-semibold uppercase tracking-wider text-muted-foreground">
@@ -135,9 +135,7 @@ function TeachersPage() {
           </ul>
         </section>
 
-        <p className="mt-8 text-sm text-muted-foreground">
-          {t("kids.teachersFooter")}
-        </p>
+        <p className="mt-8 text-sm text-muted-foreground">{t("kids.teachersFooter")}</p>
       </div>
     </div>
   );

@@ -5,7 +5,8 @@
 export type PrecipGroup = {
   /** najnižšia odrazivosť (dBZ), od ktorej kategória platí */
   min: number;
-  labelKey: "map.precip.light" | "map.precip.moderate" | "map.precip.heavy" | "map.precip.heavyHail";
+  labelKey:
+    "map.precip.light" | "map.precip.moderate" | "map.precip.heavy" | "map.precip.heavyHail";
 };
 
 export const PRECIP_GROUPS: PrecipGroup[] = [

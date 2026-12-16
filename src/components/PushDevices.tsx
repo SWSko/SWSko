@@ -80,7 +80,8 @@ export function PushDevices() {
       } else {
         const state = await enablePushNotifications();
         if (state === "on") toast.success(t("profile.devicesLinked"));
-        else toast.error(t(state === "denied" ? "profile.devicesDenied" : "profile.devicesLinkError"));
+        else
+          toast.error(t(state === "denied" ? "profile.devicesDenied" : "profile.devicesLinkError"));
       }
       await refresh();
     } catch (err) {
@@ -112,7 +113,13 @@ export function PushDevices() {
               <p className="text-sm text-foreground">
                 {t(data.hasBrowserSub ? "profile.devicesNotLinked" : "profile.devicesNoBrowser")}
               </p>
-              <Button type="button" variant="outline" size="sm" onClick={() => void handleLink()} disabled={linking}>
+              <Button
+                type="button"
+                variant="outline"
+                size="sm"
+                onClick={() => void handleLink()}
+                disabled={linking}
+              >
                 {linking && <Loader2Icon className="mr-2 h-4 w-4 animate-spin" />}
                 {t(data.hasBrowserSub ? "profile.devicesLink" : "profile.devicesEnable")}
               </Button>
@@ -125,7 +132,8 @@ export function PushDevices() {
             <ul className="space-y-2">
               {devices.map((d) => {
                 const failed =
-                  !!d.lastErrorAt && (!d.lastSuccessAt || new Date(d.lastErrorAt) > new Date(d.lastSuccessAt));
+                  !!d.lastErrorAt &&
+                  (!d.lastSuccessAt || new Date(d.lastErrorAt) > new Date(d.lastSuccessAt));
                 return (
                   <li
                     key={d.id}
@@ -145,11 +153,13 @@ export function PushDevices() {
                         {t("profile.devicesAdded")}: {formatWhen(d.createdAt)}
                       </p>
                       <p className="text-xs text-muted-foreground">
-                        {t("profile.devicesLastSuccess")}: {formatWhen(d.lastSuccessAt) ?? t("profile.devicesNever")}
+                        {t("profile.devicesLastSuccess")}:{" "}
+                        {formatWhen(d.lastSuccessAt) ?? t("profile.devicesNever")}
                       </p>
                       {failed && (
                         <p className="text-xs text-destructive">
-                          {t("profile.devicesLastError")}: {formatWhen(d.lastErrorAt)} — {d.lastError}
+                          {t("profile.devicesLastError")}: {formatWhen(d.lastErrorAt)} —{" "}
+                          {d.lastError}
                         </p>
                       )}
                     </div>

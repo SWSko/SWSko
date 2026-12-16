@@ -11,7 +11,15 @@ describe("farebná stupnica úhrnov v sťahovaných obrázkoch", () => {
   it("vlastné hranice upravia farby aj legendu bez zmeny pôvodnej stupnice", () => {
     const bands = customPrecipBands([3, 7, 20, 40, 60, 90]);
     if (!bands) throw new Error("Platné hranice boli odmietnuté");
-    expect(bands.map(precipBandLabel)).toEqual(["0–3 mm", "3–7 mm", "7–20 mm", "20–40 mm", "40–60 mm", "60–90 mm", "nad 90 mm"]);
+    expect(bands.map(precipBandLabel)).toEqual([
+      "0–3 mm",
+      "3–7 mm",
+      "7–20 mm",
+      "20–40 mm",
+      "40–60 mm",
+      "60–90 mm",
+      "nad 90 mm",
+    ]);
     expect(precipColor(3, bands)).toBe("#164500");
     expect(precipColor(3.1, bands)).toBe("#00ff00");
     expect(precipColor(7, bands)).toBe("#00ff00");
@@ -26,7 +34,15 @@ describe("farebná stupnica úhrnov v sťahovaných obrázkoch", () => {
   });
 
   it("odmietne chýbajúce, záporné, rovnaké a klesajúce hranice", () => {
-    for (const limits of [[5, 15, 30, 50], [0, 15, 30, 50, 75, 100], [-1, 15, 30, 50, 75, 100], [5, 5, 30, 50, 75, 100], [15, 5, 30, 50, 75, 100], [5, NaN, 30, 50, 75, 100], [5, 15, 30, 50, 75, Infinity]]) {
+    for (const limits of [
+      [5, 15, 30, 50],
+      [0, 15, 30, 50, 75, 100],
+      [-1, 15, 30, 50, 75, 100],
+      [5, 5, 30, 50, 75, 100],
+      [15, 5, 30, 50, 75, 100],
+      [5, NaN, 30, 50, 75, 100],
+      [5, 15, 30, 50, 75, Infinity],
+    ]) {
       expect(customPrecipBands(limits)).toBeNull();
     }
   });

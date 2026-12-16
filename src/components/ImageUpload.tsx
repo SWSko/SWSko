@@ -63,7 +63,11 @@ export function ImageUpload({
           ) : (
             <UploadIcon className="h-4 w-4" />
           )}
-          {uploading ? t("component.imageUpload.uploading") : value ? t("component.imageUpload.replace") : t("component.imageUpload.upload")}
+          {uploading
+            ? t("component.imageUpload.uploading")
+            : value
+              ? t("component.imageUpload.replace")
+              : t("component.imageUpload.upload")}
           <input
             id={id}
             type="file"

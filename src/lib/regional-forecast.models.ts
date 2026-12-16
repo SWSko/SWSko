@@ -1,11 +1,6 @@
 import { FORECAST_POINTS } from "@/lib/sk-forecast-regions";
 
-const MODELS = [
-  "icon_d2",
-  "knmi_harmonie_arome_europe",
-  "icon_eu",
-  "ecmwf_ifs025",
-];
+const MODELS = ["icon_d2", "knmi_harmonie_arome_europe", "icon_eu", "ecmwf_ifs025"];
 const HOURLY = [
   "temperature_2m",
   "relative_humidity_2m",
@@ -53,7 +48,12 @@ function summarizePeriod(h: Hourly, model: string, idx: number[]) {
 
 function bratislavaParts(iso: string) {
   const p = new Intl.DateTimeFormat("en-CA", {
-    timeZone: "Europe/Bratislava", year: "numeric", month: "2-digit", day: "2-digit", hour: "2-digit", hour12: false,
+    timeZone: "Europe/Bratislava",
+    year: "numeric",
+    month: "2-digit",
+    day: "2-digit",
+    hour: "2-digit",
+    hour12: false,
   }).formatToParts(new Date(iso));
   const get = (t: string) => p.find((x) => x.type === t)?.value ?? "00";
   return { day: `${get("year")}-${get("month")}-${get("day")}`, hour: Number(get("hour")) % 24 };
@@ -101,7 +101,10 @@ async function fetchModel(model: string): Promise<Array<Hourly | null> | null> {
 export async function modelData() {
   const results = await Promise.all(MODELS.map((m) => fetchModel(m)));
   const ok = results.filter((r): r is Array<Hourly | null> => !!r);
-  if (!ok.length) throw new Error("Dáta modelov sa nepodarilo načítať (zdroj Open-Meteo je dočasne nedostupný). Skús to o pár minút.");
+  if (!ok.length)
+    throw new Error(
+      "Dáta modelov sa nepodarilo načítať (zdroj Open-Meteo je dočasne nedostupný). Skús to o pár minút.",
+    );
   const list = FORECAST_POINTS.map((_, i) => {
     const time = ok.map((r) => r[i]?.time).find(Boolean) ?? [];
     const merged = { time } as Hourly;
@@ -150,6 +153,5 @@ export async function modelData() {
     }),
   };
 }
-
 
 export type ModelData = Awaited<ReturnType<typeof modelData>>;

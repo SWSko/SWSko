@@ -45,9 +45,7 @@ describe("text-forecast", () => {
   });
 
   it("zrážky s krátkou prestávkou sú jedna vlna, nie dve vety", () => {
-    const text = dayText(
-      day("2026-12-12", (H) => (H === 20 || H === 23 ? { precip: 0.2 } : {})),
-    );
+    const text = dayText(day("2026-12-12", (H) => (H === 20 || H === 23 ? { precip: 0.2 } : {})));
     expect(text.filter((s) => s.includes("dážď"))).toEqual(["Večer a v noci slabý dážď."]);
   });
 
@@ -126,7 +124,9 @@ describe("text-forecast ALADIN", () => {
     const { hours, run } = mergeAladin(cons, aladin, "Poprad");
     expect(run).toBe("2026-12-12T00:00:00Z");
     const text = dayText(hours).join(" ");
-    expect(text).toContain("Popoludní mrznúci dážď, úhrn okolo 6 mm; ostatné modely zrážky nečakajú.");
+    expect(text).toContain(
+      "Popoludní mrznúci dážď, úhrn okolo 6 mm; ostatné modely zrážky nečakajú.",
+    );
     expect(mergeAladin(cons, aladin, "Košice").run).toBeNull();
   });
 });

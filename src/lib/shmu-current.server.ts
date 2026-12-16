@@ -41,11 +41,19 @@ function plausibleSnow(v: unknown, temp: number): number | null {
  */
 export async function fetchShmuRowsWindow(
   minutes = 75,
-): Promise<Array<{ ind: number; time: number; t: number | null; tprz: number | null; rain: number | null }>> {
+): Promise<
+  Array<{ ind: number; time: number; t: number | null; tprz: number | null; rain: number | null }>
+> {
   // rezerva: súbory vychádzajú nepravidelne a niektoré obsahujú len pár staníc
   const paths = await recentShmuPaths(Math.ceil(minutes / 5) + 4);
   const cutoff = Date.now() - minutes * 60_000;
-  const out: Array<{ ind: number; time: number; t: number | null; tprz: number | null; rain: number | null }> = [];
+  const out: Array<{
+    ind: number;
+    time: number;
+    t: number | null;
+    tprz: number | null;
+    rain: number | null;
+  }> = [];
   const seen = new Set<string>();
   for (const r of await loadShmuRows<ShmuRow>(paths)) {
     if (typeof r.ind_kli !== "number" || !r.minuta) continue;
@@ -116,7 +124,12 @@ function buildReadings(rows: ShmuRow[]): StationReading[] {
     if (!isPlausibleTemp(v.t, station.name)) continue;
     const obsTime = `${v.minuta}Z`;
     const measuredAt = Date.parse(obsTime);
-    if (!Number.isFinite(measuredAt) || Date.now() - measuredAt > MAX_AGE_MS || measuredAt > Date.now() + 5 * 60_000) continue;
+    if (
+      !Number.isFinite(measuredAt) ||
+      Date.now() - measuredAt > MAX_AGE_MS ||
+      measuredAt > Date.now() + 5 * 60_000
+    )
+      continue;
     readings.push({
       id: `shmu-${ind}`,
       name: station.name,

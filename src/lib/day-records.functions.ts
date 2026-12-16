@@ -43,7 +43,6 @@ export const getDayRecords = createServerFn({ method: "GET" }).handler(
         .includes("GMT+2");
       const dayStart = new Date(`${day}T00:00:00${summer ? "+02:00" : "+01:00"}`).toISOString();
 
-
       const [temps, gustRows, strikes] = await Promise.all([
         supabase
           .from("station_daily_extremes")

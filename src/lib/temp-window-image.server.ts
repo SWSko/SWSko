@@ -1,12 +1,6 @@
 import type { Feature, FeatureCollection, Position } from "geojson";
 import type { WindowExtremes, WindowStation } from "@/lib/temp-window.server";
-import {
-  Raster,
-  color,
-  drawText,
-  fetchImage,
-  loadFont,
-} from "@/lib/raster.server";
+import { Raster, color, drawText, fetchImage, loadFont } from "@/lib/raster.server";
 import logoAsset from "@/assets/logo.png.asset.json";
 
 const W = 1200;
@@ -125,15 +119,10 @@ function heroCard(
 }
 
 /** Zostaví SVG grafiku s mapou a teplotnými štítkami. */
-export async function buildTempWindowSvg(
-  data: WindowExtremes,
-  origin: string,
-): Promise<string> {
+export async function buildTempWindowSvg(data: WindowExtremes, origin: string): Promise<string> {
   const base = origin.replace(/\/$/, "");
   const [geo, logo] = await Promise.all([
-    fetch(`${base}/data/sk-districts.geojson`).then(
-      (r) => r.json() as Promise<FeatureCollection>,
-    ),
+    fetch(`${base}/data/sk-districts.geojson`).then((r) => r.json() as Promise<FeatureCollection>),
     fetchDataUrl(`${base}${logoAsset.url}`),
   ]);
 
@@ -181,10 +170,24 @@ export async function buildTempWindowSvg(
 
   const cards = [
     coldest
-      ? heroCard(48, cardY, cardW, cardH, night ? "Najchladnejšie v noci" : "Najnižšie denné maximum", coldest)
+      ? heroCard(
+          48,
+          cardY,
+          cardW,
+          cardH,
+          night ? "Najchladnejšie v noci" : "Najnižšie denné maximum",
+          coldest,
+        )
       : "",
     warmest && warmest !== coldest
-      ? heroCard(48 + cardW + 20, cardY, cardW, cardH, night ? "Najteplejšie v noci" : "Najvyššia denná teplota", warmest)
+      ? heroCard(
+          48 + cardW + 20,
+          cardY,
+          cardW,
+          cardH,
+          night ? "Najteplejšie v noci" : "Najvyššia denná teplota",
+          warmest,
+        )
       : "",
   ].join("");
 
@@ -219,9 +222,7 @@ export async function renderTempWindowPng(
 ): Promise<Uint8Array> {
   const base = origin.replace(/\/$/, "");
   const [geo, logo, f400, f700, f900] = await Promise.all([
-    fetch(`${base}/data/sk-districts.geojson`).then(
-      (r) => r.json() as Promise<FeatureCollection>,
-    ),
+    fetch(`${base}/data/sk-districts.geojson`).then((r) => r.json() as Promise<FeatureCollection>),
     fetchImage(`${base}${logoAsset.url}`),
     loadFont(400),
     loadFont(700),
@@ -334,11 +335,7 @@ export async function renderTempWindowPng(
     drawCard(48, night ? "Najchladnejšie v noci" : "Najnižšie denné maximum", coldest);
   }
   if (warmest && warmest !== coldest) {
-    drawCard(
-      48 + cardW + 20,
-      night ? "Najteplejšie v noci" : "Najvyššia denná teplota",
-      warmest,
-    );
+    drawCard(48 + cardW + 20, night ? "Najteplejšie v noci" : "Najvyššia denná teplota", warmest);
   }
 
   drawText(r, f400, "Dáta: SHMÚ open data", 48, H - 40, { size: 16, color: muted });

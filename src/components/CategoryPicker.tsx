@@ -89,7 +89,11 @@ export function CategoryPicker({ value, onChange, type }: Props) {
             }}
           />
           <Button type="button" onClick={handleCreate} disabled={busy}>
-            {busy ? <Loader2Icon className="h-4 w-4 animate-spin" /> : t("component.categoryPicker.create")}
+            {busy ? (
+              <Loader2Icon className="h-4 w-4 animate-spin" />
+            ) : (
+              t("component.categoryPicker.create")
+            )}
           </Button>
         </div>
       )}

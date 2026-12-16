@@ -42,11 +42,17 @@ export async function snapshotStations(
   // Preserve all temperature/wind observations when correcting rain or filling a missed slot.
   const saved = new Map<string, Record<string, unknown>>();
   for (let offset = 0; ; offset += 1000) {
-    const { data: existing, error: readError } = await supabase.from("station_history")
-      .select("*").gt("measured_at", from).lte("measured_at", to)
-      .order("measured_at").order("station_id").range(offset, offset + 999);
+    const { data: existing, error: readError } = await supabase
+      .from("station_history")
+      .select("*")
+      .gt("measured_at", from)
+      .lte("measured_at", to)
+      .order("measured_at")
+      .order("station_id")
+      .range(offset, offset + 999);
     if (readError) throw readError;
-    for (const row of existing ?? []) saved.set(`${row.station_id}|${Date.parse(row.measured_at)}`, row);
+    for (const row of existing ?? [])
+      saved.set(`${row.station_id}|${Date.parse(row.measured_at)}`, row);
     if ((existing ?? []).length < 1000) break;
   }
   // Explicitné stĺpce: zmiešané sady kľúčov by v hromadnom upserte doplnili NULL aj do id/created_at.
@@ -67,7 +73,9 @@ export async function snapshotStations(
     };
   });
   for (let i = 0; i < repaired.length; i += 500) {
-    const { error: repairError } = await supabase.from("station_history").upsert(repaired.slice(i, i + 500), { onConflict: "station_id,measured_at" });
+    const { error: repairError } = await supabase
+      .from("station_history")
+      .upsert(repaired.slice(i, i + 500), { onConflict: "station_id,measured_at" });
     if (repairError) throw repairError;
   }
   return { stored: rows.length, rainIntervals: repaired.length };

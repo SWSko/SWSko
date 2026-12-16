@@ -33,10 +33,16 @@ describe("aladin-export", () => {
     expect(g.width).toBeCloseTo(993.6);
     expect(g.y + g.height).toBeLessThan(1920);
   });
-  const europe: [[number, number], [number, number]] = [[30, -15], [65, 40]];
+  const europe: [[number, number], [number, number]] = [
+    [30, -15],
+    [65, 40],
+  ];
 
   it("Slovensko exports only the selected bounds, retaining model coordinates", () => {
-    const g = exportGeometry(europe, [[47.73, 16.83], [49.61, 22.57]]);
+    const g = exportGeometry(europe, [
+      [47.73, 16.83],
+      [49.61, 22.57],
+    ]);
     expect(g.W).toBe(Math.round(g.X(22.57) - g.X(16.83)));
     expect(g.H).toBe(Math.round(g.Y(47.73) - g.Y(49.61)));
     expect(g.frame.x).toBeCloseTo(g.X(-15) - g.X(16.83));
@@ -45,7 +51,10 @@ describe("aladin-export", () => {
   });
 
   it("Slovensko a okolie exports the supplied regional view, not Europe", () => {
-    const g = exportGeometry(europe, [[46.15, 13.75], [50.6, 23.7]]);
+    const g = exportGeometry(europe, [
+      [46.15, 13.75],
+      [50.6, 23.7],
+    ]);
     expect(g.W).toBe(Math.round(g.X(23.7) - g.X(13.75)));
     expect(g.H).toBe(Math.round(g.Y(46.15) - g.Y(50.6)));
     expect(g.frame.height).toBeGreaterThan(g.H);

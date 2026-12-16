@@ -1,5 +1,11 @@
 /** Reprezentatívne body oblastí Slovenska pre predpoveď po oblastiach. */
-export type ForecastPoint = { region: string; name: string; lat: number; lon: number; mountain?: boolean };
+export type ForecastPoint = {
+  region: string;
+  name: string;
+  lat: number;
+  lon: number;
+  mountain?: boolean;
+};
 
 export const FORECAST_POINTS: ForecastPoint[] = [
   { region: "Bratislava a okolie", name: "Bratislava", lat: 48.15, lon: 17.11 },
@@ -36,9 +42,25 @@ export const FORECAST_POINTS: ForecastPoint[] = [
 ];
 
 export const REGION_ORDER = [
-  "Bratislava a okolie", "Záhorie", "Podunajská nížina", "Považie", "Ponitrie", "horná Nitra",
-  "Kysuce", "Orava", "Turiec", "Liptov", "Pohronie", "Horehronie", "Tekov a Hont", "Novohrad",
-  "Gemer", "Spiš", "Šariš", "Zemplín", "Košická kotlina",
+  "Bratislava a okolie",
+  "Záhorie",
+  "Podunajská nížina",
+  "Považie",
+  "Ponitrie",
+  "horná Nitra",
+  "Kysuce",
+  "Orava",
+  "Turiec",
+  "Liptov",
+  "Pohronie",
+  "Horehronie",
+  "Tekov a Hont",
+  "Novohrad",
+  "Gemer",
+  "Spiš",
+  "Šariš",
+  "Zemplín",
+  "Košická kotlina",
 ];
 
 /** Odborné poznatky o orografii a klíme Slovenska pre jazykový model. */

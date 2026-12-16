@@ -13,9 +13,7 @@ export const getTempWindowExtremes = createServerFn({ method: "GET" })
   .handler(async ({ data }): Promise<WindowExtremes> => {
     setResponseHeader("Cache-Control", "private, max-age=60");
     const { computeTempWindowExtremes } = await import("@/lib/temp-window.server");
-    return cached(
-      `temp-window:${data.mode}:${Math.floor(Date.now() / 300_000)}`,
-      5 * 60_000,
-      () => computeTempWindowExtremes(data.mode),
+    return cached(`temp-window:${data.mode}:${Math.floor(Date.now() / 300_000)}`, 5 * 60_000, () =>
+      computeTempWindowExtremes(data.mode),
     );
   });

@@ -21,7 +21,13 @@ export async function loadStationHealth(): Promise<StationHealthStats> {
       .order("station_id")
       .range(from, from + 999);
     if (error) throw new Error(error.message);
-    rows.push(...((data ?? []) as StationHealthRow[]).map((r) => ({ ...r, n24: Number(r.n24), temp24: Number(r.temp24) })));
+    rows.push(
+      ...((data ?? []) as StationHealthRow[]).map((r) => ({
+        ...r,
+        n24: Number(r.n24),
+        temp24: Number(r.temp24),
+      })),
+    );
     if ((data?.length ?? 0) < 1000) break;
   }
   const now = Date.now();
@@ -35,8 +41,15 @@ export async function loadStationHealth(): Promise<StationHealthStats> {
 }
 
 const PREFS = [
-  "notif_storm", "notif_storm_all", "notif_wind", "notif_rain_nowcast", "notif_frost",
-  "notif_report", "notif_flash", "notif_forecast", "notif_article",
+  "notif_storm",
+  "notif_storm_all",
+  "notif_wind",
+  "notif_rain_nowcast",
+  "notif_frost",
+  "notif_report",
+  "notif_flash",
+  "notif_forecast",
+  "notif_article",
 ] as const;
 
 const tally = (list: string[]) => {
@@ -55,7 +68,11 @@ export async function loadPushStats(): Promise<PushStats> {
       .select("type")
       .gte("created_at", new Date(now - 86_400_000).toISOString())
       .limit(5000),
-    supabaseAdmin.from("push_cooldowns").select("key, sent_at").order("sent_at", { ascending: false }).limit(5000),
+    supabaseAdmin
+      .from("push_cooldowns")
+      .select("key, sent_at")
+      .order("sent_at", { ascending: false })
+      .limit(5000),
   ]);
   for (const res of [subs, bell, cooldowns]) if (res.error) throw new Error(res.error.message);
 
@@ -65,7 +82,9 @@ export async function loadPushStats(): Promise<PushStats> {
   for (let i = 0; i < userIds.length; i += 150) {
     const { data, error } = await supabaseAdmin
       .from("profiles")
-      .select(`id, home_okres, home_country, notif_countries, quiet_hours_enabled, ${PREFS.join(", ")}`)
+      .select(
+        `id, home_okres, home_country, notif_countries, quiet_hours_enabled, ${PREFS.join(", ")}`,
+      )
       .in("id", userIds.slice(i, i + 150));
     if (error) throw new Error(error.message);
     profiles.push(...((data ?? []) as unknown as Array<Record<string, unknown>>));
@@ -96,7 +115,9 @@ export async function loadPushStats(): Promise<PushStats> {
     countries: tally(
       profiles.flatMap((p) => {
         const chosen = p["notif_countries"];
-        return Array.isArray(chosen) && chosen.length ? (chosen as string[]) : [String(p["home_country"] ?? "SK")];
+        return Array.isArray(chosen) && chosen.length
+          ? (chosen as string[])
+          : [String(p["home_country"] ?? "SK")];
       }),
     ).map(([code, n]) => ({ code, n })),
     okresy: okresy.map(([okres, n]) => ({ okres, n })),
@@ -104,7 +125,11 @@ export async function loadPushStats(): Promise<PushStats> {
     bell24: tally((bell.data ?? []).map((b) => b.type)).map(([type, n]) => ({ type, n })),
     targeted: [...counts.entries()]
       .sort((a, b) => b[1] - a[1])
-      .map(([kind, n]) => ({ kind, n, okresy: [...(targeted.get(kind) ?? [])].sort((a, b) => a.localeCompare(b, "sk")) })),
+      .map(([kind, n]) => ({
+        kind,
+        n,
+        okresy: [...(targeted.get(kind) ?? [])].sort((a, b) => a.localeCompare(b, "sk")),
+      })),
     targetedFrom: sent[0] ?? null,
   };
 }

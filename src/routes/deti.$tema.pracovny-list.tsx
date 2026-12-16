@@ -12,16 +12,22 @@ export const Route = createFileRoute("/deti/$tema/pracovny-list")({
   },
   head: ({ params }) => {
     const topic = getTopic(params.tema);
-    const title = topic ? `Pracovný list: ${topic.title} — počasie pre deti | SWS` : "Pracovný list";
+    const title = topic
+      ? `Pracovný list: ${topic.title} — počasie pre deti | SWS`
+      : "Pracovný list";
     return {
       meta: [
         { title },
         {
           name: "description",
-          content: topic ? `Pracovný list na vytlačenie k téme ${topic.title} pre žiakov 7–10 rokov.` : "",
+          content: topic
+            ? `Pracovný list na vytlačenie k téme ${topic.title} pre žiakov 7–10 rokov.`
+            : "",
         },
       ],
-      links: topic ? [{ rel: "canonical", href: `https://swsko.sk/deti/${topic.slug}/pracovny-list` }] : [],
+      links: topic
+        ? [{ rel: "canonical", href: `https://swsko.sk/deti/${topic.slug}/pracovny-list` }]
+        : [],
     };
   },
   component: WorksheetPage,
@@ -60,7 +66,11 @@ function WorksheetPage() {
     <div className="px-4 py-6 sm:px-6 lg:px-8 print:p-0">
       <div className="mx-auto max-w-3xl print:max-w-none">
         <div className="mb-4 flex flex-wrap items-center justify-between gap-3 print:hidden">
-          <Link to="/deti/$tema" params={{ tema: slug }} className="text-sm font-semibold text-primary hover:underline">
+          <Link
+            to="/deti/$tema"
+            params={{ tema: slug }}
+            className="text-sm font-semibold text-primary hover:underline"
+          >
             ← Späť na tému {topic.title}
           </Link>
           <button
@@ -73,9 +83,14 @@ function WorksheetPage() {
         </div>
 
         <article className="rounded-3xl border-2 bg-white p-6 text-slate-900 shadow-sm print:rounded-none print:border-0 print:p-0 print:shadow-none sm:p-8">
-          <header className="flex items-start justify-between gap-4 border-b-2 pb-4" style={{ borderColor: color }}>
+          <header
+            className="flex items-start justify-between gap-4 border-b-2 pb-4"
+            style={{ borderColor: color }}
+          >
             <div>
-              <p className="text-xs font-semibold uppercase tracking-wider text-slate-500">Pracovný list · Počasie pre deti</p>
+              <p className="text-xs font-semibold uppercase tracking-wider text-slate-500">
+                Pracovný list · Počasie pre deti
+              </p>
               <h1 className="mt-1 text-4xl font-extrabold">
                 {topic.emoji} {topic.title}
               </h1>
@@ -87,11 +102,19 @@ function WorksheetPage() {
           </header>
 
           <section className="mt-6 break-inside-avoid">
-            <h2 className="text-xl font-bold">1. Zoraď kroky – do krúžku napíš poradie 1 až {steps.length}</h2>
+            <h2 className="text-xl font-bold">
+              1. Zoraď kroky – do krúžku napíš poradie 1 až {steps.length}
+            </h2>
             <ul className="mt-3 grid gap-2 sm:grid-cols-2">
               {mixed.map((s) => (
-                <li key={s.step} className="flex items-start gap-3 rounded-xl border-2 border-slate-200 p-3">
-                  <span className="mt-0.5 h-9 w-9 shrink-0 rounded-full border-2 border-slate-400" aria-hidden />
+                <li
+                  key={s.step}
+                  className="flex items-start gap-3 rounded-xl border-2 border-slate-200 p-3"
+                >
+                  <span
+                    className="mt-0.5 h-9 w-9 shrink-0 rounded-full border-2 border-slate-400"
+                    aria-hidden
+                  />
                   <span>
                     <b>
                       {s.emoji} {s.step}
@@ -105,10 +128,15 @@ function WorksheetPage() {
           </section>
 
           <section className="mt-6 break-inside-avoid">
-            <h2 className="text-xl font-bold">2. Je to správne? Zakrúžkuj ✔ (správne) alebo ✘ (nesprávne)</h2>
+            <h2 className="text-xl font-bold">
+              2. Je to správne? Zakrúžkuj ✔ (správne) alebo ✘ (nesprávne)
+            </h2>
             <ul className="mt-3 grid gap-2">
               {rules.map((r) => (
-                <li key={r.text} className="flex items-center justify-between gap-3 rounded-xl border-2 border-slate-200 px-3 py-2">
+                <li
+                  key={r.text}
+                  className="flex items-center justify-between gap-3 rounded-xl border-2 border-slate-200 px-3 py-2"
+                >
                   <span>{r.text}</span>
                   <span className="shrink-0 text-xl tracking-widest text-slate-500">✔ ✘</span>
                 </li>
@@ -138,7 +166,10 @@ function WorksheetPage() {
 
           <section className="mt-6 break-inside-avoid">
             <h2 className="text-xl font-bold">4. Nakresli</h2>
-            <p className="mt-1 text-slate-600">Nakresli obrázok k téme „{topic.title}“ a ukáž na ňom, čo urobíš, aby si bol v bezpečí.</p>
+            <p className="mt-1 text-slate-600">
+              Nakresli obrázok k téme „{topic.title}“ a ukáž na ňom, čo urobíš, aby si bol v
+              bezpečí.
+            </p>
             <div className="mt-3 h-56 rounded-2xl border-2 border-dashed border-slate-300" />
           </section>
 
@@ -152,7 +183,9 @@ function WorksheetPage() {
             </div>
           </section>
 
-          <footer className="mt-6 text-xs text-slate-500">swsko.sk/deti · Severe Weather Slovakia</footer>
+          <footer className="mt-6 text-xs text-slate-500">
+            swsko.sk/deti · Severe Weather Slovakia
+          </footer>
 
           <section className="mt-10 border-t-2 border-dashed border-slate-300 pt-4 text-sm print:break-before-page">
             <h2 className="text-base font-bold">Riešenie (pre učiteľku / rodiča)</h2>

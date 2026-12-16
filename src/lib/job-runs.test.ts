@@ -2,13 +2,25 @@ import { beforeEach, describe, expect, it, vi } from "vitest";
 
 const state = vi.hoisted(() => ({ key: null as string | null, fail: false }));
 vi.mock("@/integrations/supabase/client.server", () => ({
-  supabaseAdmin: { from: () => ({ select: () => ({ eq: () => ({ maybeSingle: async () => {
-    if (state.fail) throw new Error("Unavailable");
-    return { data: state.key ? { key: state.key } : null };
-  } }) }) }) },
+  supabaseAdmin: {
+    from: () => ({
+      select: () => ({
+        eq: () => ({
+          maybeSingle: async () => {
+            if (state.fail) throw new Error("Unavailable");
+            return { data: state.key ? { key: state.key } : null };
+          },
+        }),
+      }),
+    }),
+  },
 }));
 
-beforeEach(() => { vi.resetModules(); state.key = null; state.fail = false; });
+beforeEach(() => {
+  vi.resetModules();
+  state.key = null;
+  state.fail = false;
+});
 describe("scheduler authentication", () => {
   it("rejects requests when the shared key is absent", async () => {
     const { runJob } = await import("./job-runs.server");
@@ -26,7 +38,19 @@ describe("scheduler authentication", () => {
     state.key = "test-scheduler-secret";
     const { cronSecretOk } = await import("./job-runs.server");
     expect(await cronSecretOk(new Request("https://example.com"))).toBe(false);
-    expect(await cronSecretOk(new Request("https://example.com", { headers: { "x-cron-secret": "test-scheduler-secreX" } }))).toBe(false);
-    expect(await cronSecretOk(new Request("https://example.com", { headers: { "x-cron-secret": "test-scheduler-secret" } }))).toBe(true);
+    expect(
+      await cronSecretOk(
+        new Request("https://example.com", {
+          headers: { "x-cron-secret": "test-scheduler-secreX" },
+        }),
+      ),
+    ).toBe(false);
+    expect(
+      await cronSecretOk(
+        new Request("https://example.com", {
+          headers: { "x-cron-secret": "test-scheduler-secret" },
+        }),
+      ),
+    ).toBe(true);
   });
 });

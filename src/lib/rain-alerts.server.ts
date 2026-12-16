@@ -12,7 +12,11 @@ import { SHMU_STATION_MAP } from "./shmu-stations";
 import { canonicalOkres } from "./place-okres";
 import { RAIN_ALERTS_AVAILABLE } from "./rain-alerts-config";
 import {
-  freshTempPoints, kindsByDistrict, radarAlertText, stationAlertText, type DistrictKind,
+  freshTempPoints,
+  kindsByDistrict,
+  radarAlertText,
+  stationAlertText,
+  type DistrictKind,
 } from "./precip-type";
 
 type AdminClient = SupabaseClient<Database>;
@@ -165,7 +169,12 @@ export function rainingAt(f: RadarField, lat: number, lon: number): boolean {
 }
 
 /** Pohyb zrážkového poľa v okolí bodu medzi dvoma snímkami (null = nevieme / stojí). */
-export function motionAt(older: RadarField, newer: RadarField, lat: number, lon: number): RadarMotion | null {
+export function motionAt(
+  older: RadarField,
+  newer: RadarField,
+  lat: number,
+  lon: number,
+): RadarMotion | null {
   const r = rowOf(lat);
   const c = colOf(lon);
   if (r < 0 || r >= ROWS || c < 0 || c >= COLS) return null;
@@ -180,7 +189,10 @@ export function motionAt(older: RadarField, newer: RadarField, lat: number, lon:
   // pohyb len z okolia okresu – bez dosť zrážok nablízku nič nepredpovedáme
   const shift = estimateShift(older.v, newer.v, box);
   if (!shift || (shift.dr === 0 && shift.dc === 0)) return null;
-  const km = Math.hypot(shift.dr * KM_LAT, shift.dc * D_LON * 111.2 * Math.cos((lat * Math.PI) / 180));
+  const km = Math.hypot(
+    shift.dr * KM_LAT,
+    shift.dc * D_LON * 111.2 * Math.cos((lat * Math.PI) / 180),
+  );
   if ((km / dt) * 60 > MAX_SPEED_KMH) return null;
   return { ...shift, dt };
 }
@@ -267,21 +279,29 @@ export function okresPoints(
 ): Array<{ lat: number; lon: number }> {
   const out = [center];
   if (!geometry) return out;
-  const polys = (geometry.type === "Polygon" ? [geometry.coordinates] : geometry.coordinates) as number[][][][];
+  const polys = (
+    geometry.type === "Polygon" ? [geometry.coordinates] : geometry.coordinates
+  ) as number[][][][];
   const inRing = (x: number, y: number, ring: number[][]) => {
     let inside = false;
     for (let i = 0, j = ring.length - 1; i < ring.length; j = i++) {
       const [xi, yi] = ring[i]!;
       const [xj, yj] = ring[j]!;
-      if (yi! > y !== yj! > y && x < ((xj! - xi!) * (y - yi!)) / (yj! - yi!) + xi!) inside = !inside;
+      if (yi! > y !== yj! > y && x < ((xj! - xi!) * (y - yi!)) / (yj! - yi!) + xi!)
+        inside = !inside;
     }
     return inside;
   };
-  let minLat = 90, maxLat = -90, minLon = 180, maxLon = -180;
+  let minLat = 90,
+    maxLat = -90,
+    minLon = 180,
+    maxLon = -180;
   for (const poly of polys)
     for (const [x, y] of poly[0] ?? []) {
-      minLat = Math.min(minLat, y!); maxLat = Math.max(maxLat, y!);
-      minLon = Math.min(minLon, x!); maxLon = Math.max(maxLon, x!);
+      minLat = Math.min(minLat, y!);
+      maxLat = Math.max(maxLat, y!);
+      minLon = Math.min(minLon, x!);
+      maxLon = Math.max(maxLon, x!);
     }
   const sLat = D_LAT * 2.75;
   const sLon = D_LON * 2.75;
@@ -366,7 +386,14 @@ async function watchedOkresy(supabaseAdmin: AdminClient): Promise<string[]> {
   // len prihlásení s push odberom a zapnutou voľbou; názvy zjednotené s okresmi
   const { watchedNowcastOkresy } = await import("./push-targeting.server");
   const list = await watchedNowcastOkresy(supabaseAdmin);
-  return [...new Set(list.filter((w) => w.country === "SK").map((w) => canonicalOkres("SK", w.okres)).filter((o): o is string => !!o))];
+  return [
+    ...new Set(
+      list
+        .filter((w) => w.country === "SK")
+        .map((w) => canonicalOkres("SK", w.okres))
+        .filter((o): o is string => !!o),
+    ),
+  ];
 }
 
 async function notify(
@@ -426,8 +453,13 @@ export async function runRainAlerts(
       for (const okres of okresy) {
         const center = findDistrict("SK", okres);
         if (!center) continue;
-        const feature = districts.find((d) => normalizeOkres(String(d.properties?.name ?? "")) === normalizeOkres(okres));
-        const points = okresPoints(feature?.geometry as { type: string; coordinates: unknown } | undefined, center);
+        const feature = districts.find(
+          (d) => normalizeOkres(String(d.properties?.name ?? "")) === normalizeOkres(okres),
+        );
+        const points = okresPoints(
+          feature?.geometry as { type: string; coordinates: unknown } | undefined,
+          center,
+        );
         const f = forecastOkres(older, newer, points, center);
         if (!f) continue;
         radar++;

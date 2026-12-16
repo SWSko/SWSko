@@ -97,9 +97,7 @@ export const subscribePush = createServerFn({ method: "POST" })
   });
 
 export const unsubscribePush = createServerFn({ method: "POST" })
-  .validator((input: unknown) =>
-    z.object({ endpoint: z.string().url().max(1000) }).parse(input),
-  )
+  .validator((input: unknown) => z.object({ endpoint: z.string().url().max(1000) }).parse(input))
   .handler(async ({ data }) => {
     const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
     await supabaseAdmin.from("push_subscriptions").delete().eq("endpoint", data.endpoint);
@@ -111,9 +109,7 @@ export const unsubscribePush = createServerFn({ method: "POST" })
  * Používa sa hneď po zapnutí upozornení, aby človek videl, že fungujú.
  */
 export const sendTestPushToEndpoint = createServerFn({ method: "POST" })
-  .validator((input: unknown) =>
-    z.object({ endpoint: z.string().url().max(1000) }).parse(input),
-  )
+  .validator((input: unknown) => z.object({ endpoint: z.string().url().max(1000) }).parse(input))
   .handler(async ({ data }) => {
     const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
     const { data: rows, error } = await supabaseAdmin
@@ -215,21 +211,20 @@ export const removePushDevice = createServerFn({ method: "POST" })
  * vlastný odber – endpoint pozná iba prehliadač, ktorý ho vytvoril.)
  */
 export const unlinkPushSubscription = createServerFn({ method: "POST" })
-  .validator((input: unknown) =>
-    z.object({ endpoint: z.string().url().max(1000) }).parse(input),
-  )
+  .validator((input: unknown) => z.object({ endpoint: z.string().url().max(1000) }).parse(input))
   .handler(async ({ data }) => {
     const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
-    await supabaseAdmin.from("push_subscriptions").update({ user_id: null }).eq("endpoint", data.endpoint);
+    await supabaseAdmin
+      .from("push_subscriptions")
+      .update({ user_id: null })
+      .eq("endpoint", data.endpoint);
     return { ok: true };
   });
 
 /** Links an existing subscription to the signed-in user so preferences apply. */
 export const linkPushSubscription = createServerFn({ method: "POST" })
   .middleware([requireSupabaseAuth])
-  .validator((input: unknown) =>
-    z.object({ endpoint: z.string().url().max(1000) }).parse(input),
-  )
+  .validator((input: unknown) => z.object({ endpoint: z.string().url().max(1000) }).parse(input))
   .handler(async ({ data, context }) => {
     const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
     await supabaseAdmin
@@ -292,7 +287,9 @@ export const publishNotification = createServerFn({ method: "POST" })
       subs,
       { title: data.title, body: data.body ?? "", url: data.url },
       // flash news je počasie „teraz“ – musí prísť hneď aj v úspornom režime telefónu
-      data.type === "flash" ? { urgency: "high", ttl: 3 * 3600 } : { urgency: "normal", ttl: 24 * 3600 },
+      data.type === "flash"
+        ? { urgency: "high", ttl: 3 * 3600 }
+        : { urgency: "normal", ttl: 24 * 3600 },
     );
     if (removed.length > 0) {
       await supabaseAdmin.from("push_subscriptions").delete().in("id", removed);

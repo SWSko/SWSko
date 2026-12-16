@@ -21,7 +21,9 @@ export function RichContent({
               className="w-full rounded-xl border border-border"
             />
             {b.alt && (
-              <figcaption className="mt-2 text-center text-sm text-muted-foreground">{b.alt}</figcaption>
+              <figcaption className="mt-2 text-center text-sm text-muted-foreground">
+                {b.alt}
+              </figcaption>
             )}
           </figure>
         ) : (

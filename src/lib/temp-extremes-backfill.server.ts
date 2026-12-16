@@ -23,9 +23,7 @@ const MAX_FILES_PER_RUN = 450;
 export async function backfillDailyExtremes(
   supabase: SupabaseClient,
 ): Promise<{ days: string[]; processed: number; remaining: number }> {
-  const { data: rows } = await supabase
-    .from("daily_temp_extremes")
-    .select("day, processed_files");
+  const { data: rows } = await supabase.from("daily_temp_extremes").select("day, processed_files");
 
   const doneCount = new Map<string, number>();
   for (const r of rows ?? []) {

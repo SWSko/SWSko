@@ -29,7 +29,10 @@ const BBOX: Bbox = { minLat: 47.5, maxLat: 49.8, minLon: 16.6, maxLon: 22.8 };
 /** Výrez a mapové podklady pre jednotlivé krajiny. */
 const COUNTRY_CONF: Record<
   CountryCode,
-  { bbox: Bbox; districts: "sk-districts" | "cz-districts" | "at-districts" | "pl-districts" | "hu-districts" }
+  {
+    bbox: Bbox;
+    districts: "sk-districts" | "cz-districts" | "at-districts" | "pl-districts" | "hu-districts";
+  }
 > = {
   SK: { bbox: BBOX, districts: "sk-districts" },
   CZ: {
@@ -184,10 +187,11 @@ export async function fetchShmuPrecipGrid(back = 0): Promise<ServerGrid | null> 
  * Prevzorkuje celoeurópsky kompozit OPERA (dBZ) na našu mriežku nad daným výrezom.
  * Používa sa pre Rakúsko, kde je OPERA hlavným radarovým zdrojom.
  */
-export async function fetchOperaPrecipGrid(back = 0, bbox: Bbox = BBOX): Promise<ServerGrid | null> {
-  const { listOperaFrames, fetchOperaGrid, sampleOperaDbz } = await import(
-    "./opera-radar.server"
-  );
+export async function fetchOperaPrecipGrid(
+  back = 0,
+  bbox: Bbox = BBOX,
+): Promise<ServerGrid | null> {
+  const { listOperaFrames, fetchOperaGrid, sampleOperaDbz } = await import("./opera-radar.server");
   const frames = await listOperaFrames(4);
   if (frames.length <= back) return null;
   const frame = frames[frames.length - 1 - back];
@@ -397,7 +401,8 @@ export async function detectPrecip(
   const outage =
     grid.levels.every((v) => v === 0) && (await hadRecentRadarData(supabaseAdmin, country));
   const cleared = outage ? 0 : await clearStaleRain(supabaseAdmin, raining, country);
-  if (!hits.length) return { samples: wetCells, okresy: 0, alerts: 0, cleared, radarOutage: outage };
+  if (!hits.length)
+    return { samples: wetCells, okresy: 0, alerts: 0, cleared, radarOutage: outage };
 
   const cooldownSince = new Date(Date.now() - RAIN_COOLDOWN_MS).toISOString();
   const { data: existing } = await supabaseAdmin

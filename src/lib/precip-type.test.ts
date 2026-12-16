@@ -1,7 +1,15 @@
 import { describe, expect, it } from "vitest";
 import {
-  freshTempPoints, kindColor, kindFromSnowLine, kindsByDistrict, kindsBySnowLine, localHourKey, precipKindOf,
-  precipLabelKey, radarAlertText, stationAlertText,
+  freshTempPoints,
+  kindColor,
+  kindFromSnowLine,
+  kindsByDistrict,
+  kindsBySnowLine,
+  localHourKey,
+  precipKindOf,
+  precipLabelKey,
+  radarAlertText,
+  stationAlertText,
 } from "./precip-type";
 
 describe("druh zrážok podľa teploty", () => {
@@ -69,23 +77,31 @@ describe("texty upozornení podľa druhu zrážok", () => {
   it("sneženie", () => {
     const t = radarAlertText("Poprad", 20, 32, { kind: "snow", temp: -2.2, snowHigher: false });
     expect(t.title).toBe("❄️ Blíži sa sneženie — Poprad");
-    expect(t.body).toBe("Podľa radaru SHMÚ má v okrese Poprad o približne 20 minút začať mierne sneženie. Teplota −2 °C.");
+    expect(t.body).toBe(
+      "Podľa radaru SHMÚ má v okrese Poprad o približne 20 minút začať mierne sneženie. Teplota −2 °C.",
+    );
   });
 
   it("dážď s poznámkou o snežení vyššie", () => {
     const t = radarAlertText("Žilina", 0, 22, { kind: "rain", temp: 3, snowHigher: true });
     expect(t.title).toBe("🌧️ Blíži sa dážď — Žilina");
-    expect(t.body).toBe("Podľa radaru SHMÚ v okrese Žilina práve začína slabý dážď. Vo vyšších polohách sneženie.");
+    expect(t.body).toBe(
+      "Podľa radaru SHMÚ v okrese Žilina práve začína slabý dážď. Vo vyšších polohách sneženie.",
+    );
   });
 
   it("bez teploty ostáva pôvodné znenie", () => {
     const t = radarAlertText("Trnava", 15, 45, null);
     expect(t.title).toBe("Blížia sa zrážky — Trnava");
-    expect(t.body).toBe("Podľa radaru SHMÚ majú v okrese Trnava o približne 15 minút začať silné zrážky.");
+    expect(t.body).toBe(
+      "Podľa radaru SHMÚ majú v okrese Trnava o približne 15 minút začať silné zrážky.",
+    );
   });
 
   it("začiatok zrážok na stanici", () => {
-    expect(stationAlertText("Zvolen", "Sliač", 0.4, { kind: "mixed", temp: 1.4, snowHigher: false })).toEqual({
+    expect(
+      stationAlertText("Zvolen", "Sliač", 0.4, { kind: "mixed", temp: 1.4, snowHigher: false }),
+    ).toEqual({
       title: "🌨️ Začal dážď so snehom — Zvolen",
       body: "Stanica SHMÚ Sliač zaznamenala 0,4 mm za posledných 10 minút. Teplota 1 °C.",
     });
@@ -111,12 +127,17 @@ describe("druh zrážok podľa hranice sneženia ICON-EU", () => {
     const fallback = new Map([["Trnava", { kind: "snow" as const, temp: -1, snowHigher: false }]]);
     const kinds = kindsBySnowLine(
       hourly,
-      [{ name: "Poprad", elev: 680 }, { name: "Trnava", elev: 146 }],
+      [
+        { name: "Poprad", elev: 680 },
+        { name: "Trnava", elev: 146 },
+      ],
       at,
       fallback,
     );
     expect(kinds.get("Poprad")).toMatchObject({ kind: "snow", snowLine: 600 });
     expect(kinds.get("Trnava")).toEqual(fallback.get("Trnava"));
-    expect(kindsBySnowLine(hourly, [], Date.parse("2026-12-20T10:00:00Z"), fallback)).toBe(fallback);
+    expect(kindsBySnowLine(hourly, [], Date.parse("2026-12-20T10:00:00Z"), fallback)).toBe(
+      fallback,
+    );
   });
 });

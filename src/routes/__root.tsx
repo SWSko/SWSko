@@ -135,7 +135,8 @@ export const Route = createRootRouteWithContext<{ queryClient: QueryClient }>()(
     scripts: [
       {
         // písmo Inter načítame bez blokovania vykreslenia (dovtedy „Inter Fallback“)
-        children: "(function(){var l=document.createElement('link');l.rel='stylesheet';l.href='https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap';document.head.appendChild(l);})();",
+        children:
+          "(function(){var l=document.createElement('link');l.rel='stylesheet';l.href='https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap';document.head.appendChild(l);})();",
       },
       {
         children:
@@ -200,10 +201,10 @@ function RootComponent() {
     return (
       <QueryClientProvider client={queryClient}>
         <LanguageProvider>
-        <div className="bg-background text-foreground">
-          <Outlet />
-        </div>
-        <Toaster richColors position="top-right" />
+          <div className="bg-background text-foreground">
+            <Outlet />
+          </div>
+          <Toaster richColors position="top-right" />
         </LanguageProvider>
       </QueryClientProvider>
     );
@@ -212,17 +213,17 @@ function RootComponent() {
   return (
     <QueryClientProvider client={queryClient}>
       <LanguageProvider>
-      <div className="flex min-h-screen flex-col bg-background text-foreground">
-        <SiteHeader />
-        <main className="flex-1">
-          <Outlet />
-        </main>
-        <SiteFooter />
-        <ReportFab />
-      </div>
-      <Toaster richColors position="top-right" />
-      <UpdateChecker />
-      <PushPrompt />
+        <div className="flex min-h-screen flex-col bg-background text-foreground">
+          <SiteHeader />
+          <main className="flex-1">
+            <Outlet />
+          </main>
+          <SiteFooter />
+          <ReportFab />
+        </div>
+        <Toaster richColors position="top-right" />
+        <UpdateChecker />
+        <PushPrompt />
       </LanguageProvider>
     </QueryClientProvider>
   );

@@ -15,9 +15,15 @@ export const NEW_KIDS_TOPICS: KidsTopic[] = [
       "Podľa tvaru a výšky oblaky rozlišujeme: tenké perovité vysoko, nadýchané kopy, sivé vrstvy aj obrovské búrkové veže.",
     ],
     howItWorks: [
-      { step: "Voda sa vyparí", text: "Slnko zohreje mláky, rieky a more. Voda sa mení na neviditeľnú paru." },
+      {
+        step: "Voda sa vyparí",
+        text: "Slnko zohreje mláky, rieky a more. Voda sa mení na neviditeľnú paru.",
+      },
       { step: "Para stúpa", text: "Teplý vzduch s parou sa dvíha vyššie a vyššie." },
-      { step: "Ochladí sa", text: "Hore je chladno. Para sa zmení na drobné kvapôčky okolo zrniečok prachu." },
+      {
+        step: "Ochladí sa",
+        text: "Hore je chladno. Para sa zmení na drobné kvapôčky okolo zrniečok prachu.",
+      },
       { step: "Je tu oblak", text: "Miliardy kvapôčok spolu vidíme ako biely alebo sivý oblak." },
     ],
     wow: "Jeden obyčajný nadýchaný oblak môže vážiť toľko ako 100 slonov! Váhu má rozloženú do veľkého priestoru, a preto sa vznáša.",
@@ -67,7 +73,10 @@ export const NEW_KIDS_TOPICS: KidsTopic[] = [
     ],
     howItWorks: [
       { step: "Ľad sa šúcha", text: "V búrkovom oblaku do seba narážajú kúsky ľadu a krúpky." },
-      { step: "Elektrina sa zbiera", text: "Hore sa zbiera jeden druh náboja, dole druhý – ako na nabitom balóne." },
+      {
+        step: "Elektrina sa zbiera",
+        text: "Hore sa zbiera jeden druh náboja, dole druhý – ako na nabitom balóne.",
+      },
       { step: "Iskra preskočí", text: "Keď je náboja priveľa, preskočí obrovská iskra – blesk." },
       { step: "Buchne hrom", text: "Rozpálený vzduch sa prudko roztiahne a my počujeme hrom." },
     ],
@@ -86,10 +95,7 @@ export const NEW_KIDS_TOPICS: KidsTopic[] = [
       ],
     },
     indoor: {
-      yes: [
-        "Zostaň ďalej od okien a dverí.",
-        "Hraj sa radšej s hračkami bez kábla.",
-      ],
+      yes: ["Zostaň ďalej od okien a dverí.", "Hraj sa radšej s hračkami bez kábla."],
       no: [
         "Nekúp sa a nesprchuj, kým búrka neprejde.",
         "Nedotýkaj sa nabíjačiek a spotrebičov zapojených do zásuvky.",
@@ -124,8 +130,14 @@ export const NEW_KIDS_TOPICS: KidsTopic[] = [
     howItWorks: [
       { step: "Slnko svieti", text: "Slnko máš za chrbtom a pred tebou ešte prší." },
       { step: "Svetlo vojde do kvapky", text: "Lúč svetla vnikne do dažďovej kvapky a ohne sa." },
-      { step: "Odrazí sa", text: "Vo vnútri kvapky sa svetlo odrazí ako v zrkadle a vráti sa von." },
-      { step: "Rozdelí sa na farby", text: "Každá farba sa ohne trochu inak – a na oblohe vznikne farebný oblúk." },
+      {
+        step: "Odrazí sa",
+        text: "Vo vnútri kvapky sa svetlo odrazí ako v zrkadle a vráti sa von.",
+      },
+      {
+        step: "Rozdelí sa na farby",
+        text: "Každá farba sa ohne trochu inak – a na oblohe vznikne farebný oblúk.",
+      },
     ],
     wow: "Dúha je v skutočnosti celý kruh! Zo zeme vidíme len polovicu, ale z lietadla sa dá uvidieť celá okrúhla dúha. A niekedy je nad prvou dúhou aj druhá, slabšia, s farbami naopak.",
     outdoor: {
@@ -172,7 +184,10 @@ export const NEW_KIDS_TOPICS: KidsTopic[] = [
     ],
     howItWorks: [
       { step: "Veľa prší", text: "Dlho alebo veľmi silno prší, prípadne sa rýchlo topí sneh." },
-      { step: "Zem je plná", text: "Pôda nasaje vodu ako špongia. Keď je plná, ďalšia voda už steká po povrchu." },
+      {
+        step: "Zem je plná",
+        text: "Pôda nasaje vodu ako špongia. Keď je plná, ďalšia voda už steká po povrchu.",
+      },
       { step: "Potoky rastú", text: "Voda zo svahov steká do potokov a tie ju nesú do riek." },
       { step: "Rieka sa vyleje", text: "Koryto je plné a voda sa rozleje do okolia." },
     ],

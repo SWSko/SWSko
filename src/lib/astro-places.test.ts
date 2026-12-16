@@ -1,5 +1,11 @@
 import { describe, expect, it } from "vitest";
-import { OKRES_SKY_PLACES, SKY_PLACES, findPlaceByOkres, findSkyPlace, nearestOkresName } from "./astro";
+import {
+  OKRES_SKY_PLACES,
+  SKY_PLACES,
+  findPlaceByOkres,
+  findSkyPlace,
+  nearestOkresName,
+} from "./astro";
 
 describe("astronómia – miesta", () => {
   it("okres z profilu nájde presný okres aj bez diakritiky", () => {

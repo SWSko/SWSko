@@ -5,9 +5,12 @@ import { KIDS_TOPICS } from "@/lib/kids-content";
 
 /** Cesty všetkých verejných stránok podľa súborov v src/routes. */
 function publicPaths(): string[] {
-  const skip = /^(__root|README|robots|sitemap|api|\[\.\]well-known|_authenticated$|deti\.tsx$|aktuality\.tsx$|diskusia\.tsx$|encyklopedia\.tsx$|predpovede\.tsx$)/;
+  const skip =
+    /^(__root|README|robots|sitemap|api|\[\.\]well-known|_authenticated$|deti\.tsx$|aktuality\.tsx$|diskusia\.tsx$|encyklopedia\.tsx$|predpovede\.tsx$)/;
   const files = readdirSync("src/routes").filter((f) => f.endsWith(".tsx") && !skip.test(f));
-  const auth = readdirSync("src/routes/_authenticated").filter((f) => f.endsWith(".tsx") && f !== "route.tsx");
+  const auth = readdirSync("src/routes/_authenticated").filter(
+    (f) => f.endsWith(".tsx") && f !== "route.tsx",
+  );
   return [...files, ...auth].map((f) => {
     const p = f
       .replace(/\.tsx$/, "")

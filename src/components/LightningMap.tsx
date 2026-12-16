@@ -21,7 +21,13 @@ import { useQuery } from "@tanstack/react-query";
 import MapTimeline from "@/components/MapTimeline";
 import { FitArea, MapAreaToggle, RegionBackdrop } from "@/components/MapArea";
 import { inRegion, mapAspectClass, useMapArea, REGION_BBOX } from "@/lib/map-area";
-import { computeStormCells, compassLabel, cellLabel, combineBearings, isNearSlovakia } from "@/lib/storm-cells";
+import {
+  computeStormCells,
+  compassLabel,
+  cellLabel,
+  combineBearings,
+  isNearSlovakia,
+} from "@/lib/storm-cells";
 import { useRadarMotion } from "@/hooks/useRadarMotion";
 import { radarMotionAt } from "@/lib/radar-motion";
 import LightningImageExport from "@/components/LightningImageExport";
@@ -119,7 +125,13 @@ export default function LightningMap() {
   const [area, setArea] = useMapArea();
   const skStrikes = useLightning(true, true, resolveOkres, nearSlovakia);
   // okolie: samostatný odber bez zápisu do histórie SR
-  const regionStrikes = useLightning(area === "region", false, resolveOkres, undefined, REGION_BBOX);
+  const regionStrikes = useLightning(
+    area === "region",
+    false,
+    resolveOkres,
+    undefined,
+    REGION_BBOX,
+  );
   const strikes = area === "region" ? regionStrikes : skStrikes;
   const inView = useCallback(
     (lat: number, lon: number) => (area === "region" ? inRegion(lat, lon) : nearSlovakia(lat, lon)),
@@ -146,7 +158,12 @@ export default function LightningMap() {
     staleTime: 5 * 60_000,
   });
   const heatPoints = useMemo<HeatPoint[]>(
-    () => ((history ?? []) as { lat: number; lon: number }[]).map((h) => ({ lat: h.lat, lon: h.lon, v: 1 })),
+    () =>
+      ((history ?? []) as { lat: number; lon: number }[]).map((h) => ({
+        lat: h.lat,
+        lon: h.lon,
+        v: 1,
+      })),
     [history],
   );
   const atTime = frames[Math.min(frameIndex, frames.length - 1)];
@@ -250,7 +267,9 @@ export default function LightningMap() {
         </span>
       </div>
       <HeatToggle on={heat} onChange={setHeat} labels={["Body", "Hustota 3 h"]} />
-      <div className={`relative w-full overflow-hidden rounded-xl border border-border bg-map-surface ${mapAspectClass(area)}`}>
+      <div
+        className={`relative w-full overflow-hidden rounded-xl border border-border bg-map-surface ${mapAspectClass(area)}`}
+      >
         <MapContainer
           center={[48.7, 19.7]}
           zoom={7}
@@ -276,7 +295,13 @@ export default function LightningMap() {
                 onEachFeature={onEach}
               />
               {heat ? (
-                <HeatLayer points={heatPoints} clip={geo} stops={HEAT_SCALES.lightning} mode="density" radiusKm={14} />
+                <HeatLayer
+                  points={heatPoints}
+                  clip={geo}
+                  stops={HEAT_SCALES.lightning}
+                  mode="density"
+                  radiusKm={14}
+                />
               ) : null}
             </>
           ) : null}
@@ -349,7 +374,9 @@ export default function LightningMap() {
 
       {cells.length ? (
         <div className="mt-3 rounded-lg border border-yellow-400/40 bg-yellow-400/5 px-3 py-2 text-xs">
-          <div className="mb-1.5 font-medium text-foreground/90">{t("map.lightning.cellsAndDirection")}</div>
+          <div className="mb-1.5 font-medium text-foreground/90">
+            {t("map.lightning.cellsAndDirection")}
+          </div>
           <ul className="space-y-1">
             {cells.map((cell, i) => (
               <li key={cell.id} className="text-muted-foreground">
@@ -402,9 +429,7 @@ export default function LightningMap() {
             </div>
           </>
         ) : (
-          <span className="text-muted-foreground">
-            {t("map.lightning.noneCurrently")}
-          </span>
+          <span className="text-muted-foreground">{t("map.lightning.noneCurrently")}</span>
         )}
       </div>
     </>

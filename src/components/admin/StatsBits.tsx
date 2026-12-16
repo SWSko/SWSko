@@ -6,7 +6,14 @@ const nf = new Intl.NumberFormat("sk-SK");
 export const fmtNum = (n: number) => nf.format(n);
 
 /** Spoločný rámec štatistických stránok v administrácii. */
-export function StatsPage({ icon: Icon, title, desc, loading, error, children }: {
+export function StatsPage({
+  icon: Icon,
+  title,
+  desc,
+  loading,
+  error,
+  children,
+}: {
   icon: LucideIcon;
   title: string;
   desc: string;
@@ -16,7 +23,10 @@ export function StatsPage({ icon: Icon, title, desc, loading, error, children }:
 }) {
   return (
     <div className="mx-auto w-full max-w-5xl px-4 py-10 sm:px-6">
-      <Link to="/admin" className="inline-flex items-center gap-2 text-sm text-muted-foreground hover:text-foreground">
+      <Link
+        to="/admin"
+        className="inline-flex items-center gap-2 text-sm text-muted-foreground hover:text-foreground"
+      >
         <ArrowLeftIcon className="h-4 w-4" />
         Späť do administrácie
       </Link>
@@ -44,7 +54,15 @@ export function StatsPage({ icon: Icon, title, desc, loading, error, children }:
   );
 }
 
-export function Kpi({ label, value, hint }: { label: string; value: number | string; hint?: string }) {
+export function Kpi({
+  label,
+  value,
+  hint,
+}: {
+  label: string;
+  value: number | string;
+  hint?: string;
+}) {
   return (
     <div className="min-w-0 rounded-xl border border-border/60 bg-card/50 p-4">
       <div className="text-xs uppercase tracking-widest text-muted-foreground">{label}</div>
@@ -56,14 +74,23 @@ export function Kpi({ label, value, hint }: { label: string; value: number | str
   );
 }
 
-export function Toggle<T extends string>({ label, value, options, onChange }: {
+export function Toggle<T extends string>({
+  label,
+  value,
+  options,
+  onChange,
+}: {
   label: string;
   value: T;
   options: { value: T; label: string }[];
   onChange: (v: T) => void;
 }) {
   return (
-    <div role="group" aria-label={label} className="inline-flex flex-wrap rounded-lg border border-border/60 p-0.5">
+    <div
+      role="group"
+      aria-label={label}
+      className="inline-flex flex-wrap rounded-lg border border-border/60 p-0.5"
+    >
       {options.map((o) => (
         <button
           key={o.value}
@@ -71,7 +98,9 @@ export function Toggle<T extends string>({ label, value, options, onChange }: {
           aria-pressed={value === o.value}
           onClick={() => onChange(o.value)}
           className={`rounded-md px-3 py-1.5 text-sm transition-colors ${
-            value === o.value ? "bg-primary/15 text-foreground" : "text-muted-foreground hover:text-foreground"
+            value === o.value
+              ? "bg-primary/15 text-foreground"
+              : "text-muted-foreground hover:text-foreground"
           }`}
         >
           {o.label}
@@ -81,7 +110,15 @@ export function Toggle<T extends string>({ label, value, options, onChange }: {
   );
 }
 
-export function Card({ title, children, className = "" }: { title?: string; children: ReactNode; className?: string }) {
+export function Card({
+  title,
+  children,
+  className = "",
+}: {
+  title?: string;
+  children: ReactNode;
+  className?: string;
+}) {
   return (
     <section className={`min-w-0 rounded-xl border border-border/60 bg-card/40 p-4 ${className}`}>
       {title && <h2 className="mb-3 text-sm font-semibold">{title}</h2>}
@@ -91,20 +128,32 @@ export function Card({ title, children, className = "" }: { title?: string; chil
 }
 
 /** Zoznam s vodorovnými pruhmi – pre rebríčky. */
-export function BarList({ rows, empty }: { rows: { label: string; value: number; note?: string }[]; empty: string }) {
+export function BarList({
+  rows,
+  empty,
+}: {
+  rows: { label: string; value: number; note?: string }[];
+  empty: string;
+}) {
   const max = Math.max(1, ...rows.map((r) => r.value));
   if (!rows.length) return <p className="text-sm text-muted-foreground">{empty}</p>;
   return (
     <ol className="space-y-2">
       {rows.map((r, i) => (
-        <li key={`${r.label}:${i}`} className="grid grid-cols-[minmax(0,1fr)_auto] items-center gap-x-3">
+        <li
+          key={`${r.label}:${i}`}
+          className="grid grid-cols-[minmax(0,1fr)_auto] items-center gap-x-3"
+        >
           <div className="min-w-0">
             <div className="flex items-baseline gap-2 text-sm">
               <span className="truncate font-medium">{r.label}</span>
               {r.note && <span className="shrink-0 text-xs text-muted-foreground">{r.note}</span>}
             </div>
             <div className="mt-1 h-1.5 overflow-hidden rounded-full bg-muted/40">
-              <div className="h-full rounded-full bg-primary" style={{ width: `${(r.value / max) * 100}%` }} />
+              <div
+                className="h-full rounded-full bg-primary"
+                style={{ width: `${(r.value / max) * 100}%` }}
+              />
             </div>
           </div>
           <span className="text-sm font-semibold tabular-nums">{fmtNum(r.value)}</span>

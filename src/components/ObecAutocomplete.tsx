@@ -29,7 +29,13 @@ async function searchRemote(q: string, country: Exclude<CountryCode, "SK">): Pro
   const res = await fetch(url);
   if (!res.ok) return [];
   const json = (await res.json()) as {
-    results?: { name: string; admin2?: string; admin1?: string; latitude: number; longitude: number }[];
+    results?: {
+      name: string;
+      admin2?: string;
+      admin1?: string;
+      latitude: number;
+      longitude: number;
+    }[];
   };
   // okres podľa polohy – názvy z vyhľadávania (napr. „Město Brno“) sa s okresmi
   // upozornení nezhodujú
@@ -47,7 +53,9 @@ function loadShapes(country: Exclude<CountryCode, "SK">): Promise<DistrictShape[
   let p = shapeCache.get(country);
   if (!p) {
     p = fetch(`/data/${country.toLowerCase()}-districts.geojson`)
-      .then((r) => (r.ok ? (r.json() as Promise<{ features?: DistrictShape[] }>) : { features: [] }))
+      .then((r) =>
+        r.ok ? (r.json() as Promise<{ features?: DistrictShape[] }>) : { features: [] },
+      )
       .then((j) => j.features ?? [])
       .catch(() => [] as DistrictShape[]);
     shapeCache.set(country, p);
@@ -201,7 +209,9 @@ export default function ObecAutocomplete({
               }`}
             >
               <span className="font-medium">{s.n}</span>
-              <span className="text-xs text-muted-foreground">{s.o ? `${t("map.district")} ${s.o}` : ""}</span>
+              <span className="text-xs text-muted-foreground">
+                {s.o ? `${t("map.district")} ${s.o}` : ""}
+              </span>
             </li>
           ))}
         </ul>

@@ -12,9 +12,7 @@ export const DELETE_CONFIRM_WORD = "ZMAZAŤ";
  */
 export const deleteMyAccount = createServerFn({ method: "POST" })
   .middleware([requireSupabaseAuth])
-  .validator((input: unknown) =>
-    z.object({ confirm: z.literal(DELETE_CONFIRM_WORD) }).parse(input),
-  )
+  .validator((input: unknown) => z.object({ confirm: z.literal(DELETE_CONFIRM_WORD) }).parse(input))
   .handler(async ({ context }) => {
     const userId = context.userId;
     const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
@@ -30,10 +28,7 @@ export const deleteMyAccount = createServerFn({ method: "POST" })
     // odbery upozornení – zariadenie už nič nedostane
     await supabaseAdmin.from("push_subscriptions").delete().eq("user_id", userId);
     // hlásenia ostávajú pre ostatných na mape, ale bez mena
-    await supabaseAdmin
-      .from("reports")
-      .update({ author_name: "Anonym" })
-      .eq("author_id", userId);
+    await supabaseAdmin.from("reports").update({ author_name: "Anonym" }).eq("author_id", userId);
 
     // profil, roly a diskusné príspevky sa zmažú spolu s účtom (ON DELETE CASCADE)
     const { error } = await supabaseAdmin.auth.admin.deleteUser(userId);

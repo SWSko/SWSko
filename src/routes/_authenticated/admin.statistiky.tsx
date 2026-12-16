@@ -94,9 +94,7 @@ function StatsPage() {
         </span>
         <div>
           <h1 className="text-2xl font-bold tracking-tight">Štatistiky</h1>
-          <p className="mt-1 text-sm text-muted-foreground">
-            Návštevnosť webu a čítanosť obsahu.
-          </p>
+          <p className="mt-1 text-sm text-muted-foreground">Návštevnosť webu a čítanosť obsahu.</p>
         </div>
       </header>
 
@@ -109,7 +107,12 @@ function StatsPage() {
 
 /* ───────────────────────── spoločné prvky ───────────────────────── */
 
-function SectionTitle({ icon, title, desc, right }: {
+function SectionTitle({
+  icon,
+  title,
+  desc,
+  right,
+}: {
   icon: ReactNode;
   title: string;
   desc?: string;
@@ -131,7 +134,12 @@ function SectionTitle({ icon, title, desc, right }: {
   );
 }
 
-function Kpi({ label, value, delta, hint }: {
+function Kpi({
+  label,
+  value,
+  delta,
+  hint,
+}: {
   label: string;
   value: number;
   /** percentuálna zmena oproti porovnávaciemu obdobiu */
@@ -168,7 +176,11 @@ function pct(now: number, before: number): number | null {
   return before > 0 ? ((now - before) / before) * 100 : null;
 }
 
-function Toggle<T extends string>({ value, options, onChange }: {
+function Toggle<T extends string>({
+  value,
+  options,
+  onChange,
+}: {
   value: T;
   options: { value: T; label: string }[];
   onChange: (v: T) => void;
@@ -193,7 +205,11 @@ function Toggle<T extends string>({ value, options, onChange }: {
   );
 }
 
-function Card({ title, children, className = "" }: {
+function Card({
+  title,
+  children,
+  className = "",
+}: {
   title?: string;
   children: ReactNode;
   className?: string;
@@ -296,7 +312,12 @@ function VisitsPanel() {
       {data && (
         <>
           <div className="mt-5 grid grid-cols-2 gap-3 lg:grid-cols-4">
-            <Kpi label="Dnes" value={data.today} delta={pct(data.today, data.yesterday)} hint="oproti včerajšku" />
+            <Kpi
+              label="Dnes"
+              value={data.today}
+              delta={pct(data.today, data.yesterday)}
+              hint="oproti včerajšku"
+            />
             <Kpi label="Včera" value={data.yesterday} />
             <Kpi
               label="Posledných 7 dní"
@@ -334,13 +355,26 @@ function VisitsPanel() {
                           <stop offset="100%" stopColor="var(--chart-1)" stopOpacity={0} />
                         </linearGradient>
                       </defs>
-                      <CartesianGrid strokeDasharray="3 3" stroke="var(--border)" opacity={0.5} vertical={false} />
-                      <XAxis dataKey="label" tick={AXIS_TICK} stroke="var(--border)" minTickGap={24} />
+                      <CartesianGrid
+                        strokeDasharray="3 3"
+                        stroke="var(--border)"
+                        opacity={0.5}
+                        vertical={false}
+                      />
+                      <XAxis
+                        dataKey="label"
+                        tick={AXIS_TICK}
+                        stroke="var(--border)"
+                        minTickGap={24}
+                      />
                       <YAxis tick={AXIS_TICK} stroke="var(--border)" allowDecimals={false} />
                       <Tooltip
                         contentStyle={TOOLTIP_STYLE}
                         labelFormatter={(_, p) => (p?.[0] ? longDay(p[0].payload.day) : "")}
-                        formatter={(v, name) => [fmt(Number(v)), name === "avg" ? "Priemer 7 dní" : "Návštevníci"]}
+                        formatter={(v, name) => [
+                          fmt(Number(v)),
+                          name === "avg" ? "Priemer 7 dní" : "Návštevníci",
+                        ]}
                       />
                       <Area
                         type="monotone"
@@ -370,7 +404,12 @@ function VisitsPanel() {
                 <div className="h-56">
                   <ResponsiveContainer width="100%" height="100%">
                     <BarChart data={byDow} margin={{ top: 5, right: 5, left: -20, bottom: 0 }}>
-                      <CartesianGrid strokeDasharray="3 3" stroke="var(--border)" opacity={0.5} vertical={false} />
+                      <CartesianGrid
+                        strokeDasharray="3 3"
+                        stroke="var(--border)"
+                        opacity={0.5}
+                        vertical={false}
+                      />
                       <XAxis dataKey="name" tick={AXIS_TICK} stroke="var(--border)" />
                       <YAxis tick={AXIS_TICK} stroke="var(--border)" allowDecimals={false} />
                       <Tooltip
@@ -481,12 +520,17 @@ function ContentPanel() {
                   <ul className="mt-3 space-y-1.5 text-sm">
                     {sections.map((s) => (
                       <li key={s.type} className="flex items-center gap-2">
-                        <span className="h-2.5 w-2.5 rounded-full" style={{ background: SECTION_COLOR[s.type] }} />
+                        <span
+                          className="h-2.5 w-2.5 rounded-full"
+                          style={{ background: SECTION_COLOR[s.type] }}
+                        />
                         <span className="flex-1">{s.name}</span>
                         <span className="tabular-nums text-muted-foreground">
                           {Math.round((s.views / data.total) * 100)} %
                         </span>
-                        <span className="w-14 text-right font-medium tabular-nums">{fmt(s.views)}</span>
+                        <span className="w-14 text-right font-medium tabular-nums">
+                          {fmt(s.views)}
+                        </span>
                       </li>
                     ))}
                   </ul>
@@ -559,7 +603,10 @@ function ContentPanel() {
             ) : (
               <ol className="space-y-2">
                 {content.slice(0, TOP_CONTENT).map((item, i) => (
-                  <li key={`${item.type}:${item.id}`} className="grid grid-cols-[1.5rem_1fr_auto] items-center gap-x-3">
+                  <li
+                    key={`${item.type}:${item.id}`}
+                    className="grid grid-cols-[1.5rem_1fr_auto] items-center gap-x-3"
+                  >
                     <span className="text-right text-xs text-muted-foreground">{i + 1}.</span>
                     <div className="min-w-0">
                       <div className="flex items-center gap-2 text-sm">
@@ -687,7 +734,9 @@ function JobRunsPanel() {
                 <p className="truncate text-sm font-medium">{JOB_LABEL[j.job] ?? j.job}</p>
                 <p className="truncate text-xs text-muted-foreground">
                   {j.lastSeen ? `spustená ${relativeTime(j.lastSeen)}` : "bez záznamu"}
-                  {j.runs24h ? ` · výsledok ${j.runs24h}× · chyby: ${j.failures24h}` : " · nemala čo hlásiť"}
+                  {j.runs24h
+                    ? ` · výsledok ${j.runs24h}× · chyby: ${j.failures24h}`
+                    : " · nemala čo hlásiť"}
                   {j.last?.error ? ` · ${j.last.error}` : ""}
                 </p>
               </div>

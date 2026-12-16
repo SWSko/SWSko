@@ -50,7 +50,10 @@ function AdminWarnings() {
   const [to, setTo] = useState("");
   const [saving, setSaving] = useState(false);
 
-  const { data, isLoading } = useQuery({ queryKey: ["district-warnings-admin"], queryFn: () => load() });
+  const { data, isLoading } = useQuery({
+    queryKey: ["district-warnings-admin"],
+    queryFn: () => load(),
+  });
   useEffect(() => {
     if (!data) return;
     setW(data);
@@ -62,7 +65,8 @@ function AdminWarnings() {
   const labels = levelLabels(jav, layer);
   const colors = levelColors(jav, layer);
 
-  const setLayer = (next: typeof layer) => setW((p) => ({ ...p, layers: { ...p.layers, [jav]: next } }));
+  const setLayer = (next: typeof layer) =>
+    setW((p) => ({ ...p, layers: { ...p.layers, [jav]: next } }));
 
   /** Úprava stupnice (popisy a farby); okresy s odstráneným stupňom sa zrušia. */
   const setScale = (nextLabels: string[], nextColors: string[]) => {
@@ -106,7 +110,9 @@ function AdminWarnings() {
       setW(saved);
       // Verejná mapa v tomto prehliadači sa obnoví hneď, nie až po 5 minútach.
       await qc.invalidateQueries({ queryKey: ["district-warnings"] });
-      toast.success(published ? "Upozornenia sú zverejnené na úvode." : "Zverejnenie zrušené, z úvodu zmizli.");
+      toast.success(
+        published ? "Upozornenia sú zverejnené na úvode." : "Zverejnenie zrušené, z úvodu zmizli.",
+      );
     } catch (e) {
       toast.error(e instanceof Error ? e.message : "Uloženie zlyhalo.");
     } finally {
@@ -159,7 +165,9 @@ function AdminWarnings() {
       </div>
 
       <div className="grid gap-5 lg:grid-cols-[1fr_320px]">
-        <ClientOnly fallback={<div className="aspect-[2/1] rounded-xl border border-border bg-card/40" />}>
+        <ClientOnly
+          fallback={<div className="aspect-[2/1] rounded-xl border border-border bg-card/40" />}
+        >
           <WarningsMap
             jav={jav}
             districts={layer.districts}
@@ -173,7 +181,9 @@ function AdminWarnings() {
         <aside className="space-y-4">
           <fieldset className="space-y-2">
             <legend className="mb-1 text-sm font-semibold">
-              {isStorm ? "Pravdepodobnosť výskytu" : `Stupeň${JAVS[jav].unit ? ` (${JAVS[jav].unit})` : ""}`}
+              {isStorm
+                ? "Pravdepodobnosť výskytu"
+                : `Stupeň${JAVS[jav].unit ? ` (${JAVS[jav].unit})` : ""}`}
             </legend>
             {labels.map((lab, i) => {
               const l: WarningLevel = i + 1;
@@ -218,7 +228,12 @@ function AdminWarnings() {
                         type="button"
                         aria-label={`Odstrániť stupeň ${l}`}
                         disabled={labels.length <= 1}
-                        onClick={() => setScale(labels.filter((_, j) => j !== i), colors.filter((_, j) => j !== i))}
+                        onClick={() =>
+                          setScale(
+                            labels.filter((_, j) => j !== i),
+                            colors.filter((_, j) => j !== i),
+                          )
+                        }
                         className="inline-flex h-11 w-9 shrink-0 items-center justify-center rounded-lg text-muted-foreground hover:text-destructive disabled:opacity-30"
                       >
                         <Trash2 className="h-4 w-4" />
@@ -235,7 +250,10 @@ function AdminWarnings() {
                 size="sm"
                 className="gap-1"
                 onClick={() =>
-                  setScale([...labels, ""], [...colors, JAVS[jav].defaultColors[labels.length] ?? "#94A3B8"])
+                  setScale(
+                    [...labels, ""],
+                    [...colors, JAVS[jav].defaultColors[labels.length] ?? "#94A3B8"],
+                  )
                 }
               >
                 <Plus className="h-4 w-4" /> Pridať stupeň
@@ -243,7 +261,8 @@ function AdminWarnings() {
             ) : null}
             {!JAVS[jav].fixed ? (
               <p className="text-xs text-muted-foreground">
-                Farbu zmeníte kliknutím na štvorček vedľa čísla, {JAVS[jav].unit ? `hodnotu (${JAVS[jav].unit})` : "popis stupňa"} prepíšte v poli.
+                Farbu zmeníte kliknutím na štvorček vedľa čísla,{" "}
+                {JAVS[jav].unit ? `hodnotu (${JAVS[jav].unit})` : "popis stupňa"} prepíšte v poli.
               </p>
             ) : null}
           </fieldset>
@@ -266,7 +285,9 @@ function AdminWarnings() {
                   />
                   <span>
                     <strong>{STORM_INTENSITY[l].label}</strong>
-                    <span className="block text-xs text-muted-foreground">{STORM_INTENSITY[l].desc}</span>
+                    <span className="block text-xs text-muted-foreground">
+                      {STORM_INTENSITY[l].desc}
+                    </span>
                   </span>
                 </button>
               ))}
@@ -278,7 +299,9 @@ function AdminWarnings() {
             variant="outline"
             className="w-full gap-2"
             disabled={!count}
-            onClick={() => setLayer({ ...layer, districts: {}, ...(isStorm ? { intensity: {} } : {}) })}
+            onClick={() =>
+              setLayer({ ...layer, districts: {}, ...(isStorm ? { intensity: {} } : {}) })
+            }
           >
             <Eraser className="h-4 w-4" /> Vymazať {JAVS[jav].label.toLowerCase()} ({count})
           </Button>
@@ -286,11 +309,21 @@ function AdminWarnings() {
           <div className="grid grid-cols-2 gap-2">
             <div>
               <Label htmlFor="od">Platí od</Label>
-              <Input id="od" type="datetime-local" value={from} onChange={(e) => setFrom(e.target.value)} />
+              <Input
+                id="od"
+                type="datetime-local"
+                value={from}
+                onChange={(e) => setFrom(e.target.value)}
+              />
             </div>
             <div>
               <Label htmlFor="do">Platí do</Label>
-              <Input id="do" type="datetime-local" value={to} onChange={(e) => setTo(e.target.value)} />
+              <Input
+                id="do"
+                type="datetime-local"
+                value={to}
+                onChange={(e) => setTo(e.target.value)}
+              />
             </div>
           </div>
           <div>
@@ -321,7 +354,13 @@ function AdminWarnings() {
                 Zrušiť zverejnenie
               </Button>
             ) : (
-              <Button type="button" variant="outline" className="gap-2" disabled={saving} onClick={() => persist(false)}>
+              <Button
+                type="button"
+                variant="outline"
+                className="gap-2"
+                disabled={saving}
+                onClick={() => persist(false)}
+              >
                 <Save className="h-4 w-4" />
                 Uložiť bez zverejnenia
               </Button>

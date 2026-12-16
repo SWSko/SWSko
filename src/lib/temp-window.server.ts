@@ -81,9 +81,7 @@ export function localDayIso(date = new Date()): string {
  * Extrémy za nočné (18:00 → 09:00) alebo denné (06:00 → 21:00) okno.
  * Nočný režim hľadá minimum na stanici, denný maximum.
  */
-export async function computeTempWindowExtremes(
-  mode: "night" | "day",
-): Promise<WindowExtremes> {
+export async function computeTempWindowExtremes(mode: "night" | "day"): Promise<WindowExtremes> {
   const now = new Date();
   const from = mode === "night" ? localTime(now, -1, 18) : localTime(now, 0, 6);
   const end = mode === "night" ? localTime(now, 0, 9) : localTime(now, 0, 21);

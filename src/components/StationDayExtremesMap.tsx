@@ -124,9 +124,10 @@ export default function StationDayExtremesMap() {
   );
   const sorted = useMemo(
     () =>
-      [...stations].sort(
-        (a, b) =>
-          (mode === "max" ? (b.maxTemp ?? -99) - (a.maxTemp ?? -99) : (a.minTemp ?? 99) - (b.minTemp ?? 99)),
+      [...stations].sort((a, b) =>
+        mode === "max"
+          ? (b.maxTemp ?? -99) - (a.maxTemp ?? -99)
+          : (a.minTemp ?? 99) - (b.minTemp ?? 99),
       ),
     [stations, mode],
   );
@@ -174,7 +175,6 @@ export default function StationDayExtremesMap() {
       setExportBusy(false);
     }
   };
-
 
   return (
     <div className="space-y-4">
@@ -254,11 +254,12 @@ export default function StationDayExtremesMap() {
         <DialogContent className="max-w-2xl">
           <DialogHeader>
             <DialogTitle>
-              {mode === "max" ? t("map.stationExtremes.dailyMaxima") : t("map.stationExtremes.dailyMinima")} — {dayLabel(day)}
+              {mode === "max"
+                ? t("map.stationExtremes.dailyMaxima")
+                : t("map.stationExtremes.dailyMinima")}{" "}
+              — {dayLabel(day)}
             </DialogTitle>
-            <DialogDescription>
-              {t("map.stationExtremes.previewDescription")}
-            </DialogDescription>
+            <DialogDescription>{t("map.stationExtremes.previewDescription")}</DialogDescription>
           </DialogHeader>
           {preview ? (
             <img
@@ -289,10 +290,7 @@ export default function StationDayExtremesMap() {
             style={{ height: "100%", width: "100%", background: "var(--map-surface)" }}
           >
             <FitToBounds data={geo} />
-            <GeoJSON
-              data={geo}
-              style={() => ({ ...DISTRICT_BASE_STYLE })}
-            />
+            <GeoJSON data={geo} style={() => ({ ...DISTRICT_BASE_STYLE })} />
             {withCoords.map((s) => {
               const temp = (mode === "max" ? s.maxTemp : s.minTemp) as number;
               const time = mode === "max" ? s.maxTime : s.minTime;
@@ -313,8 +311,10 @@ export default function StationDayExtremesMap() {
                   <Popup>
                     <strong>{s.name}</strong>
                     <br />
-                    {mode === "max" ? t("map.stationExtremes.dailyMax") : t("map.stationExtremes.dailyMin")}: {fmtC(temp)} ·{" "}
-                    {timeLabel(time)}
+                    {mode === "max"
+                      ? t("map.stationExtremes.dailyMax")
+                      : t("map.stationExtremes.dailyMin")}
+                    : {fmtC(temp)} · {timeLabel(time)}
                   </Popup>
                 </CircleMarker>
               );
@@ -330,7 +330,8 @@ export default function StationDayExtremesMap() {
 
       {isLoading ? (
         <div className="flex items-center justify-center gap-2 py-8 text-sm text-muted-foreground">
-          <Loader2 className="h-4 w-4 animate-spin" /> {t("map.stationExtremes.loadingMeasurements")}
+          <Loader2 className="h-4 w-4 animate-spin" />{" "}
+          {t("map.stationExtremes.loadingMeasurements")}
         </div>
       ) : !stations.length ? (
         <p className="py-6 text-center text-sm text-muted-foreground">
@@ -341,9 +342,15 @@ export default function StationDayExtremesMap() {
           <table className="w-full text-sm">
             <thead className="bg-muted/40 text-xs uppercase tracking-wide text-muted-foreground">
               <tr>
-                <th className="px-3 py-2 text-left font-medium">{t("map.stationExtremes.station")}</th>
-                <th className="px-3 py-2 text-left font-medium">{t("map.stationExtremes.maximum")}</th>
-                <th className="px-3 py-2 text-left font-medium">{t("map.stationExtremes.minimum")}</th>
+                <th className="px-3 py-2 text-left font-medium">
+                  {t("map.stationExtremes.station")}
+                </th>
+                <th className="px-3 py-2 text-left font-medium">
+                  {t("map.stationExtremes.maximum")}
+                </th>
+                <th className="px-3 py-2 text-left font-medium">
+                  {t("map.stationExtremes.minimum")}
+                </th>
               </tr>
             </thead>
             <tbody>

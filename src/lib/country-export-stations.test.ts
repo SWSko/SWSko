@@ -25,9 +25,18 @@ describe("country export station sources", () => {
   it("reuses stations already loaded by the selected country page", async () => {
     const loader = vi.fn(async () => ({ stations: [] }));
     const stations = [station("HungaroMet")];
-    expect(await loadCountryExportStations("HU", {
-      CZ: loader, AT: loader, HU: loader, PL: loader,
-    }, stations)).toBe(stations);
+    expect(
+      await loadCountryExportStations(
+        "HU",
+        {
+          CZ: loader,
+          AT: loader,
+          HU: loader,
+          PL: loader,
+        },
+        stations,
+      ),
+    ).toBe(stations);
     expect(loader).not.toHaveBeenCalled();
   });
 });

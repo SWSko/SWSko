@@ -128,8 +128,8 @@ export default function ForecastComposer() {
             placeholder="Cez deň prevažne polooblačno, popoludní ojedinele búrky…"
           />
           <p className="text-xs text-muted-foreground">
-            Text je len sprievodný — teplotu vzduchu a oblačnosť zadávaš kliknutím do mapy v náhľade. Do
-            obrázka sa zmestia 3 riadky.
+            Text je len sprievodný — teplotu vzduchu a oblačnosť zadávaš kliknutím do mapy v
+            náhľade. Do obrázka sa zmestia 3 riadky.
           </p>
         </div>
 

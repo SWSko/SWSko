@@ -2,7 +2,10 @@ import type { SatelliteLayerId } from "@/lib/satellite";
 
 type Swatch = { color: string; label: string };
 
-export const SATELLITE_SWATCHES: Record<Exclude<SatelliteLayerId, "ir">, { title: string; items: Swatch[] }[]> = {
+export const SATELLITE_SWATCHES: Record<
+  Exclude<SatelliteLayerId, "ir">,
+  { title: string; items: Swatch[] }[]
+> = {
   geocolour: [
     {
       title: "Cez deň",
@@ -46,7 +49,10 @@ export const SATELLITE_SWATCHES: Record<Exclude<SatelliteLayerId, "ir">, { title
     {
       title: "Farby",
       items: [
-        { color: "#c9343f", label: "suchý vzduch zo stratosféry, tryskové prúdenie (červenohnedá)" },
+        {
+          color: "#c9343f",
+          label: "suchý vzduch zo stratosféry, tryskové prúdenie (červenohnedá)",
+        },
         { color: "#3f9b4a", label: "teplý vlhký vzduch (zelená)" },
         { color: "#5a4fb4", label: "studený polárny vzduch (fialová, modrá)" },
         { color: "#f2f2f2", label: "hrubá vysoká oblačnosť" },
@@ -113,21 +119,24 @@ export default function SatelliteLegend({
       {SATELLITE_SWATCHES[layer]
         .filter((_g, i) => layer !== "microphysics" || i === (night ? 1 : 0))
         .map((g) => (
-        <div key={g.title}>
-          <div className="mb-1 font-medium">{g.title}</div>
-          <ul className="flex flex-wrap gap-x-3 gap-y-1">
-            {g.items.map((s) => (
-              <li key={s.label} className="inline-flex items-center gap-1.5 text-muted-foreground">
-                <span
-                  className="h-3 w-3 shrink-0 rounded-sm border border-border/60"
-                  style={{ background: s.color }}
-                />
-                {s.label}
-              </li>
-            ))}
-          </ul>
-        </div>
-      ))}
+          <div key={g.title}>
+            <div className="mb-1 font-medium">{g.title}</div>
+            <ul className="flex flex-wrap gap-x-3 gap-y-1">
+              {g.items.map((s) => (
+                <li
+                  key={s.label}
+                  className="inline-flex items-center gap-1.5 text-muted-foreground"
+                >
+                  <span
+                    className="h-3 w-3 shrink-0 rounded-sm border border-border/60"
+                    style={{ background: s.color }}
+                  />
+                  {s.label}
+                </li>
+              ))}
+            </ul>
+          </div>
+        ))}
     </div>
   );
 }

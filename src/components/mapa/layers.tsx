@@ -1,5 +1,13 @@
 import { useEffect } from "react";
-import { GeoJSON, ImageOverlay, CircleMarker, Circle, Marker, Tooltip, useMap } from "react-leaflet";
+import {
+  GeoJSON,
+  ImageOverlay,
+  CircleMarker,
+  Circle,
+  Marker,
+  Tooltip,
+  useMap,
+} from "react-leaflet";
 import L from "leaflet";
 import type { FeatureCollection } from "geojson";
 import { DISTRICT_BASE_STYLE } from "@/lib/geo-utils";
@@ -46,13 +54,7 @@ export function FitToBounds({ data }: { data: FeatureCollection }) {
 }
 
 /** Radarová mozaika SHMÚ — len skutočné (historické) snímky. */
-export function RadarLayer({
-  frames,
-  index,
-}: {
-  frames: ShmuFrameFile[];
-  index: number;
-}) {
+export function RadarLayer({ frames, index }: { frames: ShmuFrameFile[]; index: number }) {
   if (!frames.length) return null;
 
   return (

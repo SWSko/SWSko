@@ -72,33 +72,34 @@ export const SATELLITE_LAYERS: SatelliteLayer[] = [
 type Box = { south: number; west: number; north: number; east: number };
 
 /** Výrez snímky (s okrajom), počiatočný pohľad a okresy pre každú krajinu. */
-export const SATELLITE_REGIONS: Record<CountryCode, { bounds: Box; view: Box; districts: string }> = {
-  SK: {
-    bounds: { south: 46.0, west: 14.0, north: 51.3, east: 25.0 },
-    view: { south: 47.6, west: 16.7, north: 49.7, east: 22.7 },
-    districts: "/data/sk-districts.geojson",
-  },
-  CZ: {
-    bounds: { south: 47.6, west: 10.8, north: 52.0, east: 20.2 },
-    view: { south: 48.5, west: 12.0, north: 51.1, east: 18.9 },
-    districts: "/data/cz-districts.geojson",
-  },
-  AT: {
-    bounds: { south: 45.4, west: 8.4, north: 50.0, east: 18.2 },
-    view: { south: 46.3, west: 9.4, north: 49.1, east: 17.2 },
-    districts: "/data/at-districts.geojson",
-  },
-  PL: {
-    bounds: { south: 48.2, west: 12.8, north: 55.6, east: 25.4 },
-    view: { south: 48.9, west: 13.9, north: 55.0, east: 24.3 },
-    districts: "/data/pl-districts.geojson",
-  },
-  HU: {
-    bounds: { south: 44.9, west: 15.0, north: 49.3, east: 24.0 },
-    view: { south: 45.6, west: 16.0, north: 48.7, east: 22.95 },
-    districts: "/data/hu-districts.geojson",
-  },
-};
+export const SATELLITE_REGIONS: Record<CountryCode, { bounds: Box; view: Box; districts: string }> =
+  {
+    SK: {
+      bounds: { south: 46.0, west: 14.0, north: 51.3, east: 25.0 },
+      view: { south: 47.6, west: 16.7, north: 49.7, east: 22.7 },
+      districts: "/data/sk-districts.geojson",
+    },
+    CZ: {
+      bounds: { south: 47.6, west: 10.8, north: 52.0, east: 20.2 },
+      view: { south: 48.5, west: 12.0, north: 51.1, east: 18.9 },
+      districts: "/data/cz-districts.geojson",
+    },
+    AT: {
+      bounds: { south: 45.4, west: 8.4, north: 50.0, east: 18.2 },
+      view: { south: 46.3, west: 9.4, north: 49.1, east: 17.2 },
+      districts: "/data/at-districts.geojson",
+    },
+    PL: {
+      bounds: { south: 48.2, west: 12.8, north: 55.6, east: 25.4 },
+      view: { south: 48.9, west: 13.9, north: 55.0, east: 24.3 },
+      districts: "/data/pl-districts.geojson",
+    },
+    HU: {
+      bounds: { south: 44.9, west: 15.0, north: 49.3, east: 24.0 },
+      view: { south: 45.6, west: 16.0, north: 48.7, east: 22.95 },
+      districts: "/data/hu-districts.geojson",
+    },
+  };
 
 /** Výrez pre Slovensko (spätná kompatibilita). */
 export const SATELLITE_BOUNDS = SATELLITE_REGIONS.SK.bounds;
@@ -128,7 +129,8 @@ export function sunElevation(time: number, lat: number, lon: number): number {
   const ha = ((gmst * 15 + lon) * Math.PI) / 180 - ra;
   const phi = (lat * Math.PI) / 180;
   return (
-    (Math.asin(Math.sin(phi) * Math.sin(dec) + Math.cos(phi) * Math.cos(dec) * Math.cos(ha)) * 180) /
+    (Math.asin(Math.sin(phi) * Math.sin(dec) + Math.cos(phi) * Math.cos(dec) * Math.cos(ha)) *
+      180) /
     Math.PI
   );
 }
@@ -174,7 +176,9 @@ export function satelliteTimes(
   const guess = Math.floor((now - layer.lagMin * 60_000) / step) * step;
   // nedôverujeme času z budúcnosti ani príliš starému (výpadok)
   const last =
-    latest && latest <= now && now - latest < 3 * 3_600_000 ? Math.floor(latest / step) * step : guess;
+    latest && latest <= now && now - latest < 3 * 3_600_000
+      ? Math.floor(latest / step) * step
+      : guess;
   const count = Math.round((hours * 60) / layer.stepMin) + 1;
   return Array.from({ length: count }, (_, i) => last - (count - 1 - i) * step);
 }

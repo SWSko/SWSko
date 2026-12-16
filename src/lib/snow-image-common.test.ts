@@ -57,7 +57,9 @@ describe("SNOW_BANDS", () => {
 
 describe("snowPlace", () => {
   it("použije „lokalita, okres X“", () => {
-    expect(snowPlace(p({ lokalita: "Koliba", okres: "Bratislava IV" }))).toBe("Koliba, okres Bratislava IV");
+    expect(snowPlace(p({ lokalita: "Koliba", okres: "Bratislava IV" }))).toBe(
+      "Koliba, okres Bratislava IV",
+    );
   });
 
   it("nepakuje ten istý názov dvakrát", () => {
@@ -133,7 +135,9 @@ describe("snowImageTopLabel", () => {
 
 describe("snowImageEmptyText", () => {
   it("líši zdroj", () => {
-    expect(snowImageEmptyText("shmu")).toBe("Momentálne nie sú dostupné merania snehovej pokrývky.");
+    expect(snowImageEmptyText("shmu")).toBe(
+      "Momentálne nie sú dostupné merania snehovej pokrývky.",
+    );
     expect(snowImageEmptyText("people")).toBe("Zatiaľ nikto nenahlásil výšku snehu");
   });
 });
@@ -141,7 +145,14 @@ describe("snowImageEmptyText", () => {
 describe("stationSnowImagePoints", () => {
   it("prevedie meranie stanice na bod obrázka", () => {
     const [pt] = stationSnowImagePoints([
-      { id: "sts-1", name: "Kojšovská hoľa", lat: 48.78, lon: 20.83, depth: 11.6, obsTime: "2026-11-25T21:30:00Z" },
+      {
+        id: "sts-1",
+        name: "Kojšovská hoľa",
+        lat: 48.78,
+        lon: 20.83,
+        depth: 11.6,
+        obsTime: "2026-11-25T21:30:00Z",
+      },
     ]);
     expect(pt).toMatchObject({
       id: "sts-1",
@@ -162,7 +173,15 @@ const SQUARE: FeatureCollection = {
       properties: { name: "Testovný okres" },
       geometry: {
         type: "Polygon",
-        coordinates: [[[16, 47], [22, 47], [22, 49], [16, 49], [16, 47]]],
+        coordinates: [
+          [
+            [16, 47],
+            [22, 47],
+            [22, 49],
+            [16, 49],
+            [16, 47],
+          ],
+        ],
       },
     },
   ],

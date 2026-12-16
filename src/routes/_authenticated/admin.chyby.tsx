@@ -47,8 +47,18 @@ function AdminBugReports() {
         </div>
       ) : (
         <>
-          <Section title={`Otvorené (${open.length})`} items={open} onAct={act} empty="Žiadne otvorené chyby." />
-          <Section title={`Vyriešené (${resolved.length})`} items={resolved} onAct={act} empty="Zatiaľ nič." />
+          <Section
+            title={`Otvorené (${open.length})`}
+            items={open}
+            onAct={act}
+            empty="Žiadne otvorené chyby."
+          />
+          <Section
+            title={`Vyriešené (${resolved.length})`}
+            items={resolved}
+            onAct={act}
+            empty="Zatiaľ nič."
+          />
         </>
       )}
     </div>
@@ -68,7 +78,9 @@ function Section({
 }) {
   return (
     <section className="mt-8">
-      <h2 className="mb-3 text-sm font-semibold uppercase tracking-wider text-muted-foreground">{title}</h2>
+      <h2 className="mb-3 text-sm font-semibold uppercase tracking-wider text-muted-foreground">
+        {title}
+      </h2>
       {items.length === 0 ? (
         <p className="text-sm text-muted-foreground">{empty}</p>
       ) : (
@@ -77,7 +89,10 @@ function Section({
             <li key={r.id} className="rounded-xl border border-border bg-card/60 p-4">
               <p className="whitespace-pre-wrap text-sm">{r.message}</p>
               <p className="mt-2 text-xs text-muted-foreground">
-                {new Date(r.created_at).toLocaleString("sk-SK", { dateStyle: "short", timeStyle: "short" })}
+                {new Date(r.created_at).toLocaleString("sk-SK", {
+                  dateStyle: "short",
+                  timeStyle: "short",
+                })}
                 {r.page && /^\/(?!\/)/.test(r.page) ? (
                   <>
                     {" • "}
@@ -96,7 +111,10 @@ function Section({
                 ) : null}
               </p>
               {r.user_agent ? (
-                <p className="mt-1 truncate text-[11px] text-muted-foreground/80" title={r.user_agent}>
+                <p
+                  className="mt-1 truncate text-[11px] text-muted-foreground/80"
+                  title={r.user_agent}
+                >
                   {r.user_agent}
                 </p>
               ) : null}

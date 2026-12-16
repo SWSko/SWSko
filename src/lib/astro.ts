@@ -393,7 +393,10 @@ export function getConjunctions(now: Date, days = 45): ConjunctionItem[] {
       let prevSep = Number.POSITIVE_INFINITY;
       for (let s = 0; s <= steps; s++) {
         const when = new Date(now.getTime() + s * step);
-        const sep = AngleBetween(GeoVector(first.body, when, true), GeoVector(second.body, when, true));
+        const sep = AngleBetween(
+          GeoVector(first.body, when, true),
+          GeoVector(second.body, when, true),
+        );
         if (sep < bestSep) {
           bestSep = sep;
           bestTime = when;

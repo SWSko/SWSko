@@ -3,7 +3,12 @@ import { COUNTRIES } from "@/lib/countries";
 import { edgeCached } from "@/lib/server-cache";
 import { canonicalOkres, okresAtPoint } from "@/lib/place-okres";
 
-const GEO_LANG: Record<Exclude<CountryCode, "SK">, string> = { CZ: "cs", AT: "de", PL: "pl", HU: "hu" };
+const GEO_LANG: Record<Exclude<CountryCode, "SK">, string> = {
+  CZ: "cs",
+  AT: "de",
+  PL: "pl",
+  HU: "hu",
+};
 const DAY = 24 * 60 * 60_000;
 
 /**
@@ -27,14 +32,23 @@ export async function resolvePlaceOkres(
       const res = await fetch(url);
       if (!res.ok) throw new Error(`geocoding ${res.status}`);
       const json = (await res.json()) as {
-        results?: { name: string; admin2?: string; admin1?: string; latitude: number; longitude: number }[];
+        results?: {
+          name: string;
+          admin2?: string;
+          admin1?: string;
+          latitude: number;
+          longitude: number;
+        }[];
       };
       const list = json.results ?? [];
       // rovnaké miesto, aké si používateľ vybral (zhoda okresu z vyhľadávania)
       const hit = list.find((r) => (r.admin2 ?? r.admin1 ?? "") === (okres ?? "")) ?? list[0];
       if (!hit) return okres ?? null;
       const { loadDistricts } = await import("@/lib/lightning.server");
-      const shapes = await loadDistricts("https://swsko.sk", `${c.toLowerCase()}-districts` as "cz-districts");
+      const shapes = await loadDistricts(
+        "https://swsko.sk",
+        `${c.toLowerCase()}-districts` as "cz-districts",
+      );
       return okresAtPoint(c, hit.latitude, hit.longitude, shapes) ?? okres ?? null;
     });
   } catch {

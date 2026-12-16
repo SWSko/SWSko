@@ -44,7 +44,11 @@ export function takePushBudget(wanted: number, limit: number): number {
  * Odloží výsledok odoslania do behu úlohy. Vracia false, ak žiadny beh
  * neprebieha (napr. test z profilu) – vtedy ho volajúci zapíše hneď.
  */
-export function notePushResult(entry: PushLogEntry | null, sentIds: string[], errors: PushError[]): boolean {
+export function notePushResult(
+  entry: PushLogEntry | null,
+  sentIds: string[],
+  errors: PushError[],
+): boolean {
   const run = storage.getStore();
   if (!run) return false;
   if (entry) run.log.push(entry);

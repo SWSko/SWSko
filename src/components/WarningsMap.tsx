@@ -66,7 +66,9 @@ export default function WarningsMap({
   );
 
   return (
-    <div className={`relative w-full overflow-hidden rounded-xl border border-border bg-map-surface ${className}`}>
+    <div
+      className={`relative w-full overflow-hidden rounded-xl border border-border bg-map-surface ${className}`}
+    >
       {geo ? (
         <MapContainer
           center={[48.7, 19.7]}

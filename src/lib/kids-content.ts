@@ -10,7 +10,6 @@ import {
 } from "lucide-react";
 import { NEW_KIDS_TOPICS, STEP_EMOJI, TOPIC_ORDER, TOPIC_STYLE } from "@/lib/kids-topics-new";
 
-
 export type KidsTopic = {
   slug: string;
   title: string;
@@ -48,7 +47,10 @@ const BASE_TOPICS: KidsTopic[] = [
     ],
     howItWorks: [
       { step: "Slnko hreje", text: "Zem sa cez deň zohreje a nad ňou sa ohreje vzduch." },
-      { step: "Teplo stúpa hore", text: "Teplý vzduch je ľahký, takže sa dvíha do výšky ako balón." },
+      {
+        step: "Teplo stúpa hore",
+        text: "Teplý vzduch je ľahký, takže sa dvíha do výšky ako balón.",
+      },
       {
         step: "Rastie mrak",
         text: "Vo výške je zima. Para v teplom vzduchu sa zmení na kvapky a kúsky ľadu — vzniká obrovský mrak.",
@@ -115,7 +117,10 @@ const BASE_TOPICS: KidsTopic[] = [
       { step: "Voda sa vyparí", text: "Slnko ohreje mláku a voda odletí hore ako para." },
       { step: "Vznikne mrak", text: "Hore je zima, para sa zrazí na drobné kvapôčky." },
       { step: "Kvapky rastú", text: "Kvapôčky sa spájajú, až sú priťažké." },
-      { step: "Prší", text: "Ťažké kvapky padnú na zem a voda putuje späť do riek. Kolotoč sa opakuje." },
+      {
+        step: "Prší",
+        text: "Ťažké kvapky padnú na zem a voda putuje späť do riek. Kolotoč sa opakuje.",
+      },
     ],
     wow: "Jedna dažďová kvapka padá z mraku aj niekoľko minút a letí rýchlosťou bicykla. A voda, ktorá dnes prší, tu bola už za čias dinosaurov — je to stále tá istá voda dokola.",
     outdoor: {
@@ -237,7 +242,10 @@ const BASE_TOPICS: KidsTopic[] = [
     },
     indoor: {
       yes: ["Zatvor okná a odstúp od nich.", "Zaťahni roletu, ak ju máte."],
-      no: ["Nestoj pri veľkom okne — krúpy môžu sklo rozbiť.", "Nechoď von hneď, kým krupobitie neprestane."],
+      no: [
+        "Nestoj pri veľkom okne — krúpy môžu sklo rozbiť.",
+        "Nechoď von hneď, kým krupobitie neprestane.",
+      ],
     },
     moreLink: { to: "/radar", label: "Pozri radar zrážok" },
     teacher: {
@@ -266,9 +274,15 @@ const BASE_TOPICS: KidsTopic[] = [
     ],
     howItWorks: [
       { step: "Zima vo výške", text: "Vo vysokom mraku je hlboko pod nulou." },
-      { step: "Vzniká kryštálik", text: "Para primrzne priamo na ľadový kryštálik, vždy so šiestimi ramenami." },
+      {
+        step: "Vzniká kryštálik",
+        text: "Para primrzne priamo na ľadový kryštálik, vždy so šiestimi ramenami.",
+      },
       { step: "Vločka rastie", text: "Kryštáliky sa cestou spájajú do väčších vločiek." },
-      { step: "Sneží", text: "Ak je aj pri zemi chladno, vločka doletí ako sneh. Ak je teplo, cestou sa roztopí na dážď." },
+      {
+        step: "Sneží",
+        text: "Ak je aj pri zemi chladno, vločka doletí ako sneh. Ak je teplo, cestou sa roztopí na dážď.",
+      },
     ],
     wow: "Každá snehová vločka má šesť ramien a neexistujú dve úplne rovnaké. A 10 centimetrov snehu sa roztopí asi na jeden centimeter vody.",
     outdoor: {
@@ -290,7 +304,10 @@ const BASE_TOPICS: KidsTopic[] = [
       no: ["Nezohrievaj si premrznuté prsty horúcou vodou — bolí to a škodí; použi vlažnú."],
     },
     teacher: {
-      goals: ["Dieťa vysvetlí rozdiel medzi snehom, ľadom a poľadovicou.", "Dieťa vymenuje pravidlá bezpečnej zimy."],
+      goals: [
+        "Dieťa vysvetlí rozdiel medzi snehom, ľadom a poľadovicou.",
+        "Dieťa vymenuje pravidlá bezpečnej zimy.",
+      ],
       discussion: ["Prečo sa v zime posypávajú chodníky?", "Kde v okolí školy býva najklzkejšie?"],
       experiment:
         "Chyť vločku na tmavý studený papier a pozri si ju cez lupu — spočítajte ramená (vždy ich je šesť).",
@@ -310,7 +327,10 @@ const BASE_TOPICS: KidsTopic[] = [
     howItWorks: [
       { step: "Slnko svieti", text: "Lúče dopadnú na zem a zohrejú ju." },
       { step: "Zem hreje vzduch", text: "Od horúcej zeme sa ohrieva vzduch nad ňou." },
-      { step: "Teplo sa hromadí", text: "Ak niekoľko dní nezaprší, teplo sa nabaľuje a vzniká horúčava." },
+      {
+        step: "Teplo sa hromadí",
+        text: "Ak niekoľko dní nezaprší, teplo sa nabaľuje a vzniká horúčava.",
+      },
       { step: "Telo sa potí", text: "Potenie je chladenie tela — preto treba stále dopĺňať vodu." },
     ],
     wow: "Najvyššia teplota nameraná na Slovensku je 40,3 °C (Hurbanovo, 2007). Auto na slnku sa vnútri zohreje na 60 °C už za pol hodinu — preto v ňom nikdy nesmie ostať dieťa ani pes.",
@@ -328,13 +348,23 @@ const BASE_TOPICS: KidsTopic[] = [
       ],
     },
     indoor: {
-      yes: ["Ráno vyvetraj a cez deň zatiahni žalúzie.", "Daj si vlažnú sprchu.", "Odpočívaj v najteplejšej časti dňa."],
+      yes: [
+        "Ráno vyvetraj a cez deň zatiahni žalúzie.",
+        "Daj si vlažnú sprchu.",
+        "Odpočívaj v najteplejšej časti dňa.",
+      ],
       no: ["Nepi ľadovú vodu naraz vo veľkom.", "Nesmeruj ventilátor priamo na hlavu dlhé hodiny."],
     },
     moreLink: { to: "/pocasie", label: "Pozri aktuálnu teplotu vzduchu" },
     teacher: {
-      goals: ["Dieťa vie, prečo je popoludní teplejšie ako na obed.", "Dieťa pozná pravidlá pitného režimu a ochrany pred slnkom."],
-      discussion: ["Kde v našom meste je v lete najhorúcejšie a kde najchladnejšie?", "Prečo sú stromy v meste dôležité?"],
+      goals: [
+        "Dieťa vie, prečo je popoludní teplejšie ako na obed.",
+        "Dieťa pozná pravidlá pitného režimu a ochrany pred slnkom.",
+      ],
+      discussion: [
+        "Kde v našom meste je v lete najhorúcejšie a kde najchladnejšie?",
+        "Prečo sú stromy v meste dôležité?",
+      ],
       experiment:
         "Polož teplomer na slnko na asfalt, na trávu a do tieňa. Po 10 minútach porovnajte hodnoty a nakreslite stĺpcový graf.",
     },
@@ -354,7 +384,10 @@ const BASE_TOPICS: KidsTopic[] = [
       { step: "Zem vychladne", text: "V noci sa zem ochladí, najmä keď je jasno a bezvetrie." },
       { step: "Vzduch chladne", text: "Vzduch tesne nad zemou sa ochladí od zeme." },
       { step: "Para sa zrazí", text: "Vlhkosť sa zmení na drobné kvapôčky." },
-      { step: "Je hmla", text: "Kvapôčky visia vo vzduchu, kým ich slnko cez deň nezohreje a nerozpustí." },
+      {
+        step: "Je hmla",
+        text: "Kvapôčky visia vo vzduchu, kým ich slnko cez deň nezohreje a nerozpustí.",
+      },
     ],
     wow: "V hustej hmle vidíš menej ako 50 metrov — to je kratšie ako školská chodba a bazén dokopy. Vodič v aute ťa v tmavom oblečení uvidí až na pár krokov.",
     outdoor: {
@@ -363,15 +396,25 @@ const BASE_TOPICS: KidsTopic[] = [
         "Cez cestu prechádzaj len na priechode a poriadne sa rozhliadni.",
         "Choď po chodníku; ak chodník nie je, kráčaj oproti autám pri kraji.",
       ],
-      no: ["Nebicykluj bez svetla.", "Nechoď na výlet do neznámeho terénu.", "Nepobehuj po ceste — auto ťa nemusí vidieť."],
+      no: [
+        "Nebicykluj bez svetla.",
+        "Nechoď na výlet do neznámeho terénu.",
+        "Nepobehuj po ceste — auto ťa nemusí vidieť.",
+      ],
     },
     indoor: {
       yes: ["Ráno sa pozri von a povedz rodičom, že je hmla — treba vyraziť skôr."],
       no: [],
     },
     teacher: {
-      goals: ["Dieťa vysvetlí, že hmla je mrak pri zemi.", "Dieťa vie, ako byť v hmle dobre viditeľné."],
-      discussion: ["Prečo býva hmla najčastejšie ráno a v údolí pri rieke?", "Ako nás vidí vodič v hmle?"],
+      goals: [
+        "Dieťa vysvetlí, že hmla je mrak pri zemi.",
+        "Dieťa vie, ako byť v hmle dobre viditeľné.",
+      ],
+      discussion: [
+        "Prečo býva hmla najčastejšie ráno a v údolí pri rieke?",
+        "Ako nás vidí vodič v hmle?",
+      ],
       experiment:
         "Dýchni na studené okno alebo zrkadlo — para sa zrazí na kvapôčky. To isté sa deje pri vzniku hmly.",
     },

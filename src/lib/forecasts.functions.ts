@@ -140,7 +140,12 @@ export const saveForecast = createServerFn({ method: "POST" })
       .single();
     if (error) throw error;
     if (data.is_published) {
-      await flashForPublishedForecast(context.supabase, data.title, row.id as string, context.userId);
+      await flashForPublishedForecast(
+        context.supabase,
+        data.title,
+        row.id as string,
+        context.userId,
+      );
     }
     return row;
   });

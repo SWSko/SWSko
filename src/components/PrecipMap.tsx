@@ -33,7 +33,14 @@ import { getStationPrecipSums } from "@/lib/station-precip.functions";
 import { useQuery } from "@tanstack/react-query";
 import { getSkObservations } from "@/lib/observations.functions";
 import {
-  KIND_COLORS, KIND_ICON, type DistrictKind, fmtTemp, freshTempPoints, kindColor, kindsByDistrict, kindsBySnowLine,
+  KIND_COLORS,
+  KIND_ICON,
+  type DistrictKind,
+  fmtTemp,
+  freshTempPoints,
+  kindColor,
+  kindsByDistrict,
+  kindsBySnowLine,
   precipLabelKey,
 } from "@/lib/precip-type";
 import { fetchIconDistricts } from "@/lib/district-forecast.data";
@@ -69,10 +76,7 @@ function normalize(s: string): string {
     .trim();
 }
 
-function applyPersistenceGrid(
-  current: PrecipGrid,
-  previous: PrecipGrid | null,
-): PrecipGrid {
+function applyPersistenceGrid(current: PrecipGrid, previous: PrecipGrid | null): PrecipGrid {
   if (!previous || previous.cols !== current.cols || previous.rows !== current.rows) return current;
   // echo platí, ak bolo v predošlom snímku aj v blízkom okolí (bunka sa posúva)
   const levels = new Uint8Array(
@@ -139,7 +143,9 @@ export default function PrecipMap({ country = "SK" }: { country?: CountryCode } 
   const radarField = useRadarMotion(true);
   const [shmuFile, setShmuFile] = useState<string | null>(null);
   const fetchSums = useServerFn(getStationPrecipSums);
-  const [stations1h, setStations1h] = useState<Array<{ name: string; lat: number; lon: number; mm: number }>>([]);
+  const [stations1h, setStations1h] = useState<
+    Array<{ name: string; lat: number; lon: number; mm: number }>
+  >([]);
   const [frames, setFrames] = useState<number[]>([]);
   const [frameIndex, setFrameIndex] = useState(0);
   const shmuFramesRef = useRef<ShmuFrame[]>([]);
@@ -286,7 +292,9 @@ export default function PrecipMap({ country = "SK" }: { country?: CountryCode } 
       ...base,
       cells: base.cells.map((c) => ({
         ...c,
-        bearing: radarField ? (radarMotionAt(radarField, c.center[0], c.center[1])?.bearing ?? null) : null,
+        bearing: radarField
+          ? (radarMotionAt(radarField, c.center[0], c.center[1])?.bearing ?? null)
+          : null,
       })),
     };
   }, [grid, index, resolveOkres, radarField, config.cluster]);
@@ -390,7 +398,11 @@ export default function PrecipMap({ country = "SK" }: { country?: CountryCode } 
       ? kindsByDistrict(
           freshTempPoints(observations),
           resolveOkres,
-          index.map((it) => ({ name: it.name, lat: (it.bbox[0] + it.bbox[2]) / 2, lon: (it.bbox[1] + it.bbox[3]) / 2 })),
+          index.map((it) => ({
+            name: it.name,
+            lat: (it.bbox[0] + it.bbox[2]) / 2,
+            lon: (it.bbox[1] + it.bbox[3]) / 2,
+          })),
         )
       : new Map<string, DistrictKind>();
     return kindsBySnowLine(iconDistricts?.hourly, SK_SEATS, frameTime, byStations);
@@ -437,7 +449,9 @@ export default function PrecipMap({ country = "SK" }: { country?: CountryCode } 
       opacity: 0.8,
     };
   };
-  const fillKey = rows.map((r) => `${r.name}:${r.color}:${r.label}:${okresStation.get(r.name)?.mm ?? ""}`).join("|");
+  const fillKey = rows
+    .map((r) => `${r.name}:${r.color}:${r.label}:${okresStation.get(r.name)?.mm ?? ""}`)
+    .join("|");
 
   // okresy zoskupené podľa intenzity (od najsilnejšej)
   const groups: Array<{ label: string; color: string; items: typeof rows }> = [];
@@ -456,9 +470,13 @@ export default function PrecipMap({ country = "SK" }: { country?: CountryCode } 
     const kindParts = dk
       ? [
           dk.snowLine != null
-            ? translate(lang, "map.precip.snowLine", { m: String(Math.round(dk.snowLine / 50) * 50) })
+            ? translate(lang, "map.precip.snowLine", {
+                m: String(Math.round(dk.snowLine / 50) * 50),
+              })
             : null,
-          Number.isFinite(dk.temp) ? translate(lang, "map.precip.districtTemp", { temp: fmtTemp(dk.temp) }) : null,
+          Number.isFinite(dk.temp)
+            ? translate(lang, "map.precip.districtTemp", { temp: fmtTemp(dk.temp) })
+            : null,
           dk.snowHigher ? translate(lang, "map.precip.snowHigher") : null,
         ].filter((x): x is string => !!x)
       : [];
@@ -513,7 +531,9 @@ export default function PrecipMap({ country = "SK" }: { country?: CountryCode } 
           </span>
         ) : null}
       </div>
-      <div className={`relative w-full overflow-hidden rounded-xl border border-border bg-map-surface ${mapAspectClass(area)}`}>
+      <div
+        className={`relative w-full overflow-hidden rounded-xl border border-border bg-map-surface ${mapAspectClass(area)}`}
+      >
         <MapContainer
           center={conf.center}
           zoom={7}
@@ -545,12 +565,7 @@ export default function PrecipMap({ country = "SK" }: { country?: CountryCode } 
         </MapContainer>
       </div>
 
-      <MapTimeline
-        frames={frames}
-        index={frameIndex}
-        onIndex={setFrameIndex}
-        loading={loading}
-      />
+      <MapTimeline frames={frames} index={frameIndex} onIndex={setFrameIndex} loading={loading} />
 
       {/* legenda */}
       <div className="mt-3 flex flex-wrap items-center gap-1.5 text-[11px] sm:text-xs">
@@ -562,9 +577,15 @@ export default function PrecipMap({ country = "SK" }: { country?: CountryCode } 
                 className="flex items-center gap-1.5 rounded-full border border-border px-2 py-0.5 text-muted-foreground"
               >
                 <span className="flex overflow-hidden rounded-sm">
-                  {RADAR_BANDS.filter((b) => b.min >= g.min && b.min < precipGroupMax(i)).map((b) => (
-                    <span key={b.min} className="inline-block h-2.5 w-2.5" style={{ backgroundColor: b.color }} />
-                  ))}
+                  {RADAR_BANDS.filter((b) => b.min >= g.min && b.min < precipGroupMax(i)).map(
+                    (b) => (
+                      <span
+                        key={b.min}
+                        className="inline-block h-2.5 w-2.5"
+                        style={{ backgroundColor: b.color }}
+                      />
+                    ),
+                  )}
                 </span>
                 {t(g.labelKey)}
               </span>
@@ -576,7 +597,11 @@ export default function PrecipMap({ country = "SK" }: { country?: CountryCode } 
               >
                 <span className="flex overflow-hidden rounded-sm">
                   {KIND_COLORS[kind].map((c) => (
-                    <span key={c} className="inline-block h-2.5 w-2.5" style={{ backgroundColor: c }} />
+                    <span
+                      key={c}
+                      className="inline-block h-2.5 w-2.5"
+                      style={{ backgroundColor: c }}
+                    />
                   ))}
                 </span>
                 {t(`map.precip.kind.${kind}`)}
@@ -614,12 +639,20 @@ export default function PrecipMap({ country = "SK" }: { country?: CountryCode } 
       <div className="mt-3 rounded-lg border border-border/70 bg-background/60 px-3 py-2 text-xs">
         {rows.length ? (
           <>
-            <div className="mb-1.5 font-medium text-foreground/90">{t("map.precip.byDistrict")}</div>
+            <div className="mb-1.5 font-medium text-foreground/90">
+              {t("map.precip.byDistrict")}
+            </div>
             <div className="space-y-2">
               {groups.map((g) => (
-                <div key={g.label} className="flex flex-col gap-1 sm:flex-row sm:items-baseline sm:gap-3">
+                <div
+                  key={g.label}
+                  className="flex flex-col gap-1 sm:flex-row sm:items-baseline sm:gap-3"
+                >
                   <span className="inline-flex shrink-0 items-center gap-1.5 font-medium text-foreground sm:w-56">
-                    <span className="inline-block h-2.5 w-2.5 shrink-0 rounded-sm" style={{ backgroundColor: g.color }} />
+                    <span
+                      className="inline-block h-2.5 w-2.5 shrink-0 rounded-sm"
+                      style={{ backgroundColor: g.color }}
+                    />
                     {g.label}
                     <span className="font-normal text-muted-foreground">({g.items.length})</span>
                   </span>
@@ -630,12 +663,23 @@ export default function PrecipMap({ country = "SK" }: { country?: CountryCode } 
                         <span
                           key={o.name}
                           className="rounded-full border border-border/70 px-2 py-0.5 text-foreground/90"
-                          title={st ? t("map.precip.stationTip", { name: st.name, mm: fmtMm(st.mm) }) : undefined}
+                          title={
+                            st
+                              ? t("map.precip.stationTip", { name: st.name, mm: fmtMm(st.mm) })
+                              : undefined
+                          }
                         >
                           {o.name}
-                          {st ? <span className="ml-1 tabular-nums text-sky-300">{fmtMm(st.mm)} mm</span> : null}
+                          {st ? (
+                            <span className="ml-1 tabular-nums text-sky-300">
+                              {fmtMm(st.mm)} mm
+                            </span>
+                          ) : null}
                           {okresKind.get(o.name)?.snowHigher ? (
-                            <span className="ml-1 text-muted-foreground" title={t("map.precip.snowHigher")}>
+                            <span
+                              className="ml-1 text-muted-foreground"
+                              title={t("map.precip.snowHigher")}
+                            >
                               · {t("map.precip.snowHigherShort")}
                             </span>
                           ) : null}
@@ -653,12 +697,18 @@ export default function PrecipMap({ country = "SK" }: { country?: CountryCode } 
               ? t("map.precip.loadingData")
               : failed
                 ? t("map.precip.loadFailed")
-                : t("map.precip.currentlyDry", { over: translate(lang, `map.precip.over.${country}`) })}
+                : t("map.precip.currentlyDry", {
+                    over: translate(lang, `map.precip.over.${country}`),
+                  })}
           </span>
         )}
       </div>
 
-      {isSk ? <p className="mt-2 text-[11px] text-muted-foreground sm:text-xs">{t("map.precip.kindNote")}</p> : null}
+      {isSk ? (
+        <p className="mt-2 text-[11px] text-muted-foreground sm:text-xs">
+          {t("map.precip.kindNote")}
+        </p>
+      ) : null}
 
       <div className="mt-3 flex justify-center">
         <PrecipImageExport

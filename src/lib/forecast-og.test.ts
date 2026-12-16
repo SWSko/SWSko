@@ -13,7 +13,9 @@ describe("náhľad predpovede", () => {
     const key = (d: Date) => d.toISOString().slice(0, 10);
     expect(key(forecastDate("Predpoveď na pondelok 7. 12. 2026", pub))).toBe("2026-12-07");
     expect(key(forecastDate("Výhľad na 8.12.", pub))).toBe("2026-12-08");
-    expect(key(forecastDate("Predpoveď na 2. 1.", new Date("2026-12-30T10:00:00Z")))).toBe("2027-01-02");
+    expect(key(forecastDate("Predpoveď na 2. 1.", new Date("2026-12-30T10:00:00Z")))).toBe(
+      "2027-01-02",
+    );
     expect(forecastDate("Víkendová predpoveď", pub)).toBe(pub);
     expect(forecastDate("Predpoveď 31. 2.", pub)).toBe(pub);
   });

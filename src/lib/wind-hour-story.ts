@@ -27,12 +27,19 @@ import {
 } from "@/lib/wind-hour-common";
 
 const hm = (d: Date) =>
-  d.toLocaleTimeString("sk-SK", { hour: "2-digit", minute: "2-digit", timeZone: "Europe/Bratislava" });
+  d.toLocaleTimeString("sk-SK", {
+    hour: "2-digit",
+    minute: "2-digit",
+    timeZone: "Europe/Bratislava",
+  });
 
 const dayLabel = (day: string) =>
-  new Intl.DateTimeFormat("sk-SK", { weekday: "long", day: "numeric", month: "long", year: "numeric" }).format(
-    new Date(`${day}T12:00:00Z`),
-  );
+  new Intl.DateTimeFormat("sk-SK", {
+    weekday: "long",
+    day: "numeric",
+    month: "long",
+    year: "numeric",
+  }).format(new Date(`${day}T12:00:00Z`));
 
 /**
  * Instagram Story (1080 × 1920) s nárazmi vetra — spoločné vykreslenie
@@ -110,7 +117,16 @@ async function renderWindStory(
   y += 22;
   const cardH = 78;
   for (const s of sorted.filter((x) => !isMountainStation(x.name)).slice(0, 5)) {
-    drawTopCard(ctx, M, y, W - M * 2, cardH, stationPlace(geo, s.name, s.lon, s.lat), `${toKmh(s.gust)} km/h · ${hm(new Date(s.time))}`, toKmh(s.gust));
+    drawTopCard(
+      ctx,
+      M,
+      y,
+      W - M * 2,
+      cardH,
+      stationPlace(geo, s.name, s.lon, s.lat),
+      `${toKmh(s.gust)} km/h · ${hm(new Date(s.time))}`,
+      toKmh(s.gust),
+    );
     y += cardH + 12;
     if (y > STORY_H - 150 - cardH) break;
   }
@@ -120,7 +136,9 @@ async function renderWindStory(
 }
 
 /** Instagram Story (1080 × 1920): najvyšší náraz každej stanice za poslednú hodinu. */
-export async function renderWindHourStoryImage(stations: StationDayGust[]): Promise<ReportImageResult> {
+export async function renderWindHourStoryImage(
+  stations: StationDayGust[],
+): Promise<ReportImageResult> {
   const now = new Date();
   return renderWindStory(
     "Nárazy vetra za poslednú hodinu",
@@ -131,6 +149,14 @@ export async function renderWindHourStoryImage(stations: StationDayGust[]): Prom
 }
 
 /** Instagram Story (1080 × 1920): maximálne nárazy vetra za zvolený deň. */
-export async function renderWindDayStoryImage(stations: StationDayGust[], day: string): Promise<ReportImageResult> {
-  return renderWindStory("Maximálne nárazy vetra dňa", "Najvyšší náraz dňa", dayLabel(day), stations);
+export async function renderWindDayStoryImage(
+  stations: StationDayGust[],
+  day: string,
+): Promise<ReportImageResult> {
+  return renderWindStory(
+    "Maximálne nárazy vetra dňa",
+    "Najvyšší náraz dňa",
+    dayLabel(day),
+    stations,
+  );
 }

@@ -91,7 +91,9 @@ export default function TemperatureImageExport() {
             <SocialDownloadButtons
               preview={preview}
               filename={temperatureImageFilename()}
-              renderStory={() => renderTemperatureStoryImage(stations ?? [], extremes ?? null, area, neighbors)}
+              renderStory={() =>
+                renderTemperatureStoryImage(stations ?? [], extremes ?? null, area, neighbors)
+              }
             />
           </div>
         </DialogContent>

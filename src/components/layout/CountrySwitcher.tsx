@@ -37,7 +37,10 @@ export default function CountrySwitcher({ onSwitch }: { onSwitch?: () => void } 
         {current}
         <ChevronDown className="h-3.5 w-3.5 shrink-0" />
       </DropdownMenuTrigger>
-      <DropdownMenuContent align="start" className="z-[2100] w-48 border-border/60 bg-card/95 backdrop-blur">
+      <DropdownMenuContent
+        align="start"
+        className="z-[2100] w-48 border-border/60 bg-card/95 backdrop-blur"
+      >
         {COUNTRY_LIST.map((c) => (
           <DropdownMenuItem
             key={c.code}

@@ -2,7 +2,11 @@ import { useEffect, useState } from "react";
 import { useQuery } from "@tanstack/react-query";
 import { useServerFn } from "@tanstack/react-start";
 import { CloudLightning, Snowflake, X } from "lucide-react";
-import { getStormForecast, type ForecastKind, type StormForecast } from "@/lib/storm-forecast.functions";
+import {
+  getStormForecast,
+  type ForecastKind,
+  type StormForecast,
+} from "@/lib/storm-forecast.functions";
 import { cutoutMapFromImage } from "@/lib/image-cutout";
 import { useT, useLanguage, HTML_LANG } from "@/i18n";
 
@@ -33,7 +37,13 @@ const SNOW_LEVELS = [
 ] as const;
 
 /** Zobrazenie predpovede búrok alebo snehu v našom vizuáli (používa sa aj v náhľade v admine). */
-export function StormForecastView({ value, kind = "burky" }: { value: StormForecast; kind?: ForecastKind }) {
+export function StormForecastView({
+  value,
+  kind = "burky",
+}: {
+  value: StormForecast;
+  kind?: ForecastKind;
+}) {
   const snow = kind === "sneh";
   const Icon = snow ? Snowflake : CloudLightning;
   const t = useT();
@@ -61,7 +71,9 @@ export function StormForecastView({ value, kind = "burky" }: { value: StormForec
       <div className="flex flex-wrap items-center justify-between gap-2 border-b border-border/60 bg-gradient-hero px-4 py-3">
         <div className="flex items-center gap-2">
           <Icon className="h-5 w-5 text-primary" />
-          <h2 className="text-sm font-bold uppercase tracking-wider">{t(snow ? "home.snow.title" : "home.storm.title")}</h2>
+          <h2 className="text-sm font-bold uppercase tracking-wider">
+            {t(snow ? "home.snow.title" : "home.storm.title")}
+          </h2>
         </div>
         {range && <span className="text-xs font-medium text-muted-foreground">{range}</span>}
       </div>
@@ -97,28 +109,46 @@ export function StormForecastView({ value, kind = "burky" }: { value: StormForec
             </div>
           </div>
         ) : (
-        <div className="grid gap-4 border-t border-border/60 pt-4 md:grid-cols-2">
-          <div>
-            <h3 className="mb-2 text-xs font-semibold uppercase text-muted-foreground">
-              {t("home.storm.probabilityTitle")}
-            </h3>
-            <div className="flex flex-wrap gap-x-4 gap-y-2 text-xs font-medium">
-              <span className="flex items-center gap-2"><i className="h-3 w-3 rounded-full bg-storm-low" />{t("home.storm.probabilityLow")}</span>
-              <span className="flex items-center gap-2"><i className="h-3 w-3 rounded-full bg-storm-medium" />{t("home.storm.probabilityMedium")}</span>
-              <span className="flex items-center gap-2"><i className="h-3 w-3 rounded-full bg-storm-high" />{t("home.storm.probabilityHigh")}</span>
+          <div className="grid gap-4 border-t border-border/60 pt-4 md:grid-cols-2">
+            <div>
+              <h3 className="mb-2 text-xs font-semibold uppercase text-muted-foreground">
+                {t("home.storm.probabilityTitle")}
+              </h3>
+              <div className="flex flex-wrap gap-x-4 gap-y-2 text-xs font-medium">
+                <span className="flex items-center gap-2">
+                  <i className="h-3 w-3 rounded-full bg-storm-low" />
+                  {t("home.storm.probabilityLow")}
+                </span>
+                <span className="flex items-center gap-2">
+                  <i className="h-3 w-3 rounded-full bg-storm-medium" />
+                  {t("home.storm.probabilityMedium")}
+                </span>
+                <span className="flex items-center gap-2">
+                  <i className="h-3 w-3 rounded-full bg-storm-high" />
+                  {t("home.storm.probabilityHigh")}
+                </span>
+              </div>
+            </div>
+            <div>
+              <h3 className="mb-2 text-xs font-semibold uppercase text-muted-foreground">
+                {t("home.storm.intensityTitle")}
+              </h3>
+              <div className="space-y-2 text-xs text-muted-foreground">
+                <p>
+                  <strong className="text-foreground">{t("home.storm.mild")}</strong>
+                  {t("home.storm.mildDesc")}
+                </p>
+                <p>
+                  <strong className="text-storm-strong">{t("home.storm.strong")}</strong>
+                  {t("home.storm.strongDesc")}
+                </p>
+                <p>
+                  <strong className="text-storm-intense">{t("home.storm.intense")}</strong>
+                  {t("home.storm.intenseDesc")}
+                </p>
+              </div>
             </div>
           </div>
-          <div>
-            <h3 className="mb-2 text-xs font-semibold uppercase text-muted-foreground">
-              {t("home.storm.intensityTitle")}
-            </h3>
-            <div className="space-y-2 text-xs text-muted-foreground">
-              <p><strong className="text-foreground">{t("home.storm.mild")}</strong>{t("home.storm.mildDesc")}</p>
-              <p><strong className="text-storm-strong">{t("home.storm.strong")}</strong>{t("home.storm.strongDesc")}</p>
-              <p><strong className="text-storm-intense">{t("home.storm.intense")}</strong>{t("home.storm.intenseDesc")}</p>
-            </div>
-          </div>
-        </div>
         )}
         <p className="border-t border-border/60 pt-3 text-xs text-muted-foreground">
           {t("home.storm.disclaimer")}

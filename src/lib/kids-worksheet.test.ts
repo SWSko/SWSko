@@ -7,8 +7,14 @@ describe("pracovné listy pre deti", () => {
     for (const t of KIDS_TOPICS) {
       const list = WORKSHEET_STATEMENTS[t.slug] ?? [];
       expect(list.length, t.slug).toBeGreaterThanOrEqual(4);
-      expect(list.some((s) => s.ok), t.slug).toBe(true);
-      expect(list.some((s) => !s.ok), t.slug).toBe(true);
+      expect(
+        list.some((s) => s.ok),
+        t.slug,
+      ).toBe(true);
+      expect(
+        list.some((s) => !s.ok),
+        t.slug,
+      ).toBe(true);
     }
   });
 

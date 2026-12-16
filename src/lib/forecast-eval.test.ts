@@ -14,7 +14,12 @@ import {
   EVAL_STATIONS,
 } from "./forecast-eval";
 
-const day = (tmax: number | null, tmin: number | null, precip: number | null, gust: number | null) => ({
+const day = (
+  tmax: number | null,
+  tmin: number | null,
+  precip: number | null,
+  gust: number | null,
+) => ({
   tmax,
   tmin,
   precip,
@@ -37,7 +42,9 @@ describe("vyhodnotenie predpovedí", () => {
   });
 
   it("úhrn presne 0,5 mm je deň so zrážkami", () => {
-    const s = summarize("x", [{ forecast: day(null, null, 0.5, null), observed: day(null, null, 0.4, null) }]);
+    const s = summarize("x", [
+      { forecast: day(null, null, 0.5, null), observed: day(null, null, 0.4, null) },
+    ]);
     expect(s.precipHit).toBe(0);
   });
 
@@ -54,13 +61,27 @@ describe("vyhodnotenie predpovedí", () => {
   });
 
   it("body zložiek: teplota, zrážky (Heidke + úhrn), vietor", () => {
-    const p = scoreParts({ tempMae: 2, precipHit: 80, precipHss: 0.6, precipWetMae: 3, gustMae: 25 });
+    const p = scoreParts({
+      tempMae: 2,
+      precipHit: 80,
+      precipHss: 0.6,
+      precipWetMae: 3,
+      gustMae: 25,
+    });
     expect(p.temp).toBe(50);
     // 0,5 × 60 + 0,5 × (100 − 30)
     expect(p.precip).toBe(65);
     expect(p.wind).toBe(0);
     // Heidke nedefinované → podiel trafených dní; bez daždivých dní úhrn 100
-    expect(scoreParts({ tempMae: null, precipHit: 100, precipHss: null, precipWetMae: null, gustMae: null }).precip).toBe(100);
+    expect(
+      scoreParts({
+        tempMae: null,
+        precipHit: 100,
+        precipHss: null,
+        precipWetMae: null,
+        gustMae: null,
+      }).precip,
+    ).toBe(100);
   });
 
   it("Heidkeho skóre", () => {
@@ -146,7 +167,12 @@ describe("vyhodnotenie predpovedí", () => {
       ],
     );
     expect(detail.winners.tmax).toEqual({ model: "a", mae: 1.5, cases: 2 });
-    expect(detail.misses.tmin).toMatchObject({ model: "b", stationId: s1.id, forecast: 3, observed: 0 });
+    expect(detail.misses.tmin).toMatchObject({
+      model: "b",
+      stationId: s1.id,
+      forecast: 3,
+      observed: 0,
+    });
     expect(detail.stations).toHaveLength(2);
   });
 

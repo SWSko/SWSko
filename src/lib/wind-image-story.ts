@@ -1,12 +1,14 @@
 import { finishMap } from "@/lib/export-view";
 import { drawAreaBaseMap } from "@/lib/area-map-image";
 import type { MapArea } from "@/lib/map-area";
-import { drawHeatLegend, drawHeatOverlay, drawValueLabels, getExportOptions, getHeatMode } from "@/lib/heat";
 import {
-  PALETTE,
-  drawStatCard,
-  type ReportImageResult,
-} from "@/lib/report-image";
+  drawHeatLegend,
+  drawHeatOverlay,
+  drawValueLabels,
+  getExportOptions,
+  getHeatMode,
+} from "@/lib/heat";
+import { PALETTE, drawStatCard, type ReportImageResult } from "@/lib/report-image";
 import {
   FONT,
   STORY_H,
@@ -68,10 +70,27 @@ export async function renderWindStoryImage(
   const mapY = topY + Math.max(0, Math.round((cardsY - 24 - topY - mapH) / 2));
   const mapBox = { x: M, y: mapY, w: W - M * 2, h: mapH };
   const project = await drawAreaBaseMap(ctx, geo, mapBox, area);
-  if (heatOn) drawHeatOverlay(ctx, geo, project, (all ?? gusts).map((g) => ({ lat: g.lat, lon: g.lon, v: toKmh(g.gust) })), "wind");
+  if (heatOn)
+    drawHeatOverlay(
+      ctx,
+      geo,
+      project,
+      (all ?? gusts).map((g) => ({ lat: g.lat, lon: g.lon, v: toKmh(g.gust) })),
+      "wind",
+    );
 
   if (heatOn && opts.showValues) {
-    drawValueLabels(ctx, project, (all ?? gusts).map((g) => ({ lat: g.lat, lon: g.lon, v: toKmh(g.gust), text: String(toKmh(g.gust)) })), "wind");
+    drawValueLabels(
+      ctx,
+      project,
+      (all ?? gusts).map((g) => ({
+        lat: g.lat,
+        lon: g.lon,
+        v: toKmh(g.gust),
+        text: String(toKmh(g.gust)),
+      })),
+      "wind",
+    );
   }
   for (const g of heatOn ? [] : gusts) {
     const level = windLevel(g.gust);
@@ -111,8 +130,8 @@ export async function renderWindStoryImage(
     heatOn
       ? "Top 5 staníc s najsilnejším nárazom"
       : gusts.length
-      ? `${gusts.length} staníc s nárazmi nad 54 km/h za poslednú hodinu`
-      : "Za poslednú hodinu bez výrazných nárazov vetra",
+        ? `${gusts.length} staníc s nárazmi nad 54 km/h za poslednú hodinu`
+        : "Za poslednú hodinu bez výrazných nárazov vetra",
     M,
     cardsY + 22,
   );
@@ -141,7 +160,15 @@ export async function renderWindStoryImage(
 
   if (heatOn) {
     const rows = Math.ceil(list.length / 2);
-    drawHeatLegend(ctx, "wind", M, opts.showTop ? cardsY + 34 + rows * (cardH + gap) + 24 : cardsY, W - M * 2, "km/h", PALETTE.muted);
+    drawHeatLegend(
+      ctx,
+      "wind",
+      M,
+      opts.showTop ? cardsY + 34 + rows * (cardH + gap) + 24 : cardsY,
+      W - M * 2,
+      "km/h",
+      PALETTE.muted,
+    );
   }
 
   drawStoryFooter(ctx, "Dáta: SHMÚ open data");

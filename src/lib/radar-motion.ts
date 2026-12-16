@@ -248,7 +248,6 @@ export function radarDrift(field: RadarMotionField): RadarDrift | null {
   };
 }
 
-
 /** Priemerná intenzita radarového echa v okolí bodu (0 = sucho). */
 export function radarIntensityAt(field: RadarMotionField, lat: number, lon: number): number {
   const cx = Math.round(lonToPx(lon) - field.originX);

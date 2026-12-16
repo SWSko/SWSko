@@ -24,7 +24,9 @@ describe("popis zariadenia pri odbere upozornení", () => {
         "Mozilla/5.0 (iPhone; CPU iPhone OS 18_1 like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/18.1 Mobile/15E148 Safari/604.1",
       ),
     ).toBe("iPhone · Safari");
-    expect(deviceLabel("Mozilla/5.0 (X11; Linux x86_64; rv:133.0) Gecko/20100101 Firefox/133.0")).toBe("Linux · Firefox");
+    expect(
+      deviceLabel("Mozilla/5.0 (X11; Linux x86_64; rv:133.0) Gecko/20100101 Firefox/133.0"),
+    ).toBe("Linux · Firefox");
   });
 
   it("bez hlavičky popis nevymýšľa", () => {

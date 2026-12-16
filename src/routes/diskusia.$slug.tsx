@@ -216,7 +216,9 @@ function TopicPage() {
                   <div className="flex items-start justify-between gap-3 rounded-lg border border-border bg-accent/40 p-3 text-xs">
                     <div className="min-w-0">
                       <div className="mb-1 font-semibold text-foreground">
-                        {t("page.diskusia.replyingTo", { author: replyTo.author || t("page.diskusia.defaultUser") })}
+                        {t("page.diskusia.replyingTo", {
+                          author: replyTo.author || t("page.diskusia.defaultUser"),
+                        })}
                       </div>
                       <p className="line-clamp-2 text-muted-foreground">{replyTo.content}</p>
                     </div>
@@ -240,7 +242,11 @@ function TopicPage() {
                 />
                 <div className="flex justify-end">
                   <Button type="submit" disabled={submitting || !content.trim()}>
-                    {submitting ? t("page.diskusia.sending") : replyTo ? t("page.diskusia.sendReply") : t("page.diskusia.addPost")}
+                    {submitting
+                      ? t("page.diskusia.sending")
+                      : replyTo
+                        ? t("page.diskusia.sendReply")
+                        : t("page.diskusia.addPost")}
                   </Button>
                 </div>
               </form>

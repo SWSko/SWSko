@@ -44,7 +44,8 @@ export default function SnowForm({ onSuccess }: { onSuccess?: () => void }) {
   const valid = cm != null && Number.isFinite(cm) && cm >= 0 && cm <= 500;
 
   const locate = () => {
-    if (!navigator.geolocation) return toast.error("Polohu sa nepodarilo zistiť, vyber obec ručne.");
+    if (!navigator.geolocation)
+      return toast.error("Polohu sa nepodarilo zistiť, vyber obec ručne.");
     setLocating(true);
     navigator.geolocation.getCurrentPosition(
       async (pos) => {
@@ -74,7 +75,8 @@ export default function SnowForm({ onSuccess }: { onSuccess?: () => void }) {
     setSaving(true);
     try {
       let obrazok_url: string | null = null;
-      if (photo) obrazok_url = (await uploadFn({ data: { base64: await compressPhoto(photo) } })).url;
+      if (photo)
+        obrazok_url = (await uploadFn({ data: { base64: await compressPhoto(photo) } })).url;
       await createFn({
         data: {
           typ_javu: SNOW_JAV,
@@ -103,8 +105,18 @@ export default function SnowForm({ onSuccess }: { onSuccess?: () => void }) {
   return (
     <form onSubmit={submit} className="space-y-5" aria-busy={saving}>
       <div className="space-y-2">
-        <Button type="button" variant="outline" className="h-11 w-full gap-2" onClick={locate} disabled={locating || saving}>
-          {locating ? <Loader2 className="h-4 w-4 animate-spin" /> : <LocateFixed className="h-4 w-4" />}
+        <Button
+          type="button"
+          variant="outline"
+          className="h-11 w-full gap-2"
+          onClick={locate}
+          disabled={locating || saving}
+        >
+          {locating ? (
+            <Loader2 className="h-4 w-4 animate-spin" />
+          ) : (
+            <LocateFixed className="h-4 w-4" />
+          )}
           {locating ? "Zisťujem polohu…" : "Použiť moju polohu"}
         </Button>
         <Label htmlFor="snow-place">alebo vyber obec</Label>
@@ -147,7 +159,11 @@ export default function SnowForm({ onSuccess }: { onSuccess?: () => void }) {
           />
           <span className="text-xl font-semibold">cm</span>
           {valid ? (
-            <span aria-hidden="true" className="h-6 w-6 rounded-full" style={{ background: snowColor(cm!) }} />
+            <span
+              aria-hidden="true"
+              className="h-6 w-6 rounded-full"
+              style={{ background: snowColor(cm!) }}
+            />
           ) : null}
         </div>
         <div className="flex flex-wrap gap-2">
@@ -185,18 +201,41 @@ export default function SnowForm({ onSuccess }: { onSuccess?: () => void }) {
         <Label htmlFor="snow-photo">Fotka (nepovinné)</Label>
         {photo ? (
           <div className="flex items-center gap-3">
-            <img src={URL.createObjectURL(photo)} alt="Náhľad fotky" className="h-20 w-20 rounded-lg object-cover" />
-            <Button type="button" variant="ghost" size="sm" onClick={() => setPhoto(null)} disabled={saving}>
+            <img
+              src={URL.createObjectURL(photo)}
+              alt="Náhľad fotky"
+              className="h-20 w-20 rounded-lg object-cover"
+            />
+            <Button
+              type="button"
+              variant="ghost"
+              size="sm"
+              onClick={() => setPhoto(null)}
+              disabled={saving}
+            >
               <X className="h-4 w-4" /> Odstrániť
             </Button>
           </div>
         ) : (
-          <label htmlFor="snow-photo" className="flex h-11 cursor-pointer items-center justify-center gap-2 rounded-md border border-dashed border-border text-sm">
+          <label
+            htmlFor="snow-photo"
+            className="flex h-11 cursor-pointer items-center justify-center gap-2 rounded-md border border-dashed border-border text-sm"
+          >
             <Camera className="h-4 w-4" /> Odfotiť alebo vybrať fotku
           </label>
         )}
-        <input id="snow-photo" type="file" accept="image/*" className="sr-only" disabled={saving}
-          onChange={(e) => { const f = e.target.files?.[0]; if (f) setPhoto(f); e.target.value = ""; }} />
+        <input
+          id="snow-photo"
+          type="file"
+          accept="image/*"
+          className="sr-only"
+          disabled={saving}
+          onChange={(e) => {
+            const f = e.target.files?.[0];
+            if (f) setPhoto(f);
+            e.target.value = "";
+          }}
+        />
       </div>
 
       <Button type="submit" disabled={saving} className="w-full gap-2 sm:w-auto">

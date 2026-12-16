@@ -100,9 +100,13 @@ function WelcomePage() {
       <p className="mt-1 text-sm text-muted-foreground">{t("profile.onboardingSubtitle")}</p>
 
       <div className="mt-4 flex items-center gap-2 text-xs text-muted-foreground">
-        <span className={step >= 1 ? "font-semibold text-primary" : ""}>{t("profile.onboardingStep1")}</span>
+        <span className={step >= 1 ? "font-semibold text-primary" : ""}>
+          {t("profile.onboardingStep1")}
+        </span>
         <span>—</span>
-        <span className={step >= 2 ? "font-semibold text-primary" : ""}>{t("profile.onboardingStep2")}</span>
+        <span className={step >= 2 ? "font-semibold text-primary" : ""}>
+          {t("profile.onboardingStep2")}
+        </span>
       </div>
 
       {step === 1 ? (

@@ -50,7 +50,9 @@ export async function renderStationPrecipStoryImage(
   drawStoryTitle(
     ctx,
     period ? "Úhrn zrážok za obdobie" : `Úhrn zrážok za ${periodLabel(hours)}`,
-    period ? precipRangeLabel(period.range) : `${wet.length} staníc so zrážkami · stav ${time} · ${date}`,
+    period
+      ? precipRangeLabel(period.range)
+      : `${wet.length} staníc so zrážkami · stav ${time} · ${date}`,
     wet[0] ? precipColor(wet[0].mm, bands) : PALETTE.accent,
     titleY,
   );
@@ -69,7 +71,14 @@ export async function renderStationPrecipStoryImage(
   const project = await drawBaseMap(ctx, geo, mapBox, () => PALETTE.land);
   const heatOn = getHeatMode("precip");
   const opts = getExportOptions();
-  if (heatOn) drawHeatOverlay(ctx, geo, project, stations.map((s) => ({ lat: s.lat, lon: s.lon, v: s.mm })), "precip");
+  if (heatOn)
+    drawHeatOverlay(
+      ctx,
+      geo,
+      project,
+      stations.map((s) => ({ lat: s.lat, lon: s.lon, v: s.mm })),
+      "precip",
+    );
   if (!heatOn || opts.showValues) drawStationLabels(ctx, stations, project, bands);
   finishMap(ctx);
   drawPrecipScale(ctx, M, mapY + mapH + 14, W - M * 2, bands);

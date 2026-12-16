@@ -33,7 +33,11 @@ import {
 const W = 1200;
 
 const hm = (iso: string) =>
-  new Date(iso).toLocaleTimeString("sk-SK", { hour: "2-digit", minute: "2-digit", timeZone: "Europe/Bratislava" });
+  new Date(iso).toLocaleTimeString("sk-SK", {
+    hour: "2-digit",
+    minute: "2-digit",
+    timeZone: "Europe/Bratislava",
+  });
 
 /**
  * Prehľadný výber hlásení: od najvyššieho, ďalšie sa zobrazí len ak je dosť ďaleko
@@ -91,13 +95,7 @@ export async function renderSnowImage(
 
   // plocha (prepínač Body / Plocha) — rovnako ako pri teplotách
   if (getHeatMode("snow")) {
-    drawHeatOverlay(
-      ctx,
-      geo,
-      project,
-      snowHeatPoints(pts),
-      "snow",
-    );
+    drawHeatOverlay(ctx, geo, project, snowHeatPoints(pts), "snow");
   }
 
   const placed = sorted

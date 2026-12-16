@@ -4,7 +4,13 @@ import { stationStatus, summarizeHealth, type StationHealthRow } from "./station
 const NOW = Date.parse("2026-12-08T19:00:00Z");
 const ago = (min: number) => new Date(NOW - min * 60_000).toISOString();
 const row = (patch: Partial<StationHealthRow>): StationHealthRow => ({
-  country: "SK", station_id: "1", station_name: "A", last_at: ago(5), n24: 144, temp24: 144, ...patch,
+  country: "SK",
+  station_id: "1",
+  station_name: "A",
+  last_at: ago(5),
+  n24: 144,
+  temp24: 144,
+  ...patch,
 });
 
 describe("stav staníc", () => {
@@ -22,10 +28,22 @@ describe("stav staníc", () => {
         row({}),
         row({ station_id: "2", station_name: "B", last_at: ago(200), n24: 100 }),
         row({ station_id: "3", station_name: "C", n24: 72, temp24: 70 }),
-        row({ country: "CZ", station_id: "9", station_name: "Z", last_at: ago(1700), n24: 0, temp24: 0 }),
+        row({
+          country: "CZ",
+          station_id: "9",
+          station_name: "Z",
+          last_at: ago(1700),
+          n24: 0,
+          temp24: 0,
+        }),
       ],
       NOW,
-      { SK: [{ id: "1", name: "A" }, { id: "7", name: "Tichá" }] },
+      {
+        SK: [
+          { id: "1", name: "A" },
+          { id: "7", name: "Tichá" },
+        ],
+      },
     );
     const sk = out.find((c) => c.country === "SK")!;
     expect(sk).toMatchObject({ total: 3, ok: 2, late: 0, down: 1, silent: ["Tichá"] });

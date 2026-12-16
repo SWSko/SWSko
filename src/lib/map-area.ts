@@ -16,7 +16,12 @@ export const REGION_BBOX = {
 };
 
 export function inRegion(lat: number, lon: number): boolean {
-  return lat >= REGION_BOUNDS.south && lat <= REGION_BOUNDS.north && lon >= REGION_BOUNDS.west && lon <= REGION_BOUNDS.east;
+  return (
+    lat >= REGION_BOUNDS.south &&
+    lat <= REGION_BOUNDS.north &&
+    lon >= REGION_BOUNDS.west &&
+    lon <= REGION_BOUNDS.east
+  );
 }
 
 const AREA_KEY = "sws-map-area";
@@ -53,4 +58,3 @@ export function useMapArea(): [MapArea, (a: MapArea) => void] {
 export function mapAspectClass(area: MapArea): string {
   return area === "region" ? "aspect-[4/3] sm:aspect-[2/1]" : "aspect-[16/10] sm:aspect-[2/1]";
 }
-

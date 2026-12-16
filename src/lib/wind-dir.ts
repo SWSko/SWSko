@@ -1,5 +1,22 @@
 /** Smer vetra — spoločné pomocné funkcie (klientsky bezpečné). */
-const DIRS = ["S", "SSV", "SV", "VSV", "V", "VJV", "JV", "JJV", "J", "JJZ", "JZ", "ZJZ", "Z", "ZSZ", "SZ", "SSZ"];
+const DIRS = [
+  "S",
+  "SSV",
+  "SV",
+  "VSV",
+  "V",
+  "VJV",
+  "JV",
+  "JJV",
+  "J",
+  "JJZ",
+  "JZ",
+  "ZJZ",
+  "Z",
+  "ZSZ",
+  "SZ",
+  "SSZ",
+];
 
 /** Skratka smeru, odkiaľ vietor fúka (16 smerov), napr. 315 → „SZ". */
 export function dirLabel(deg: number): string {
@@ -19,7 +36,14 @@ export function dirArrowHtml(deg: number | null | undefined, color: string, size
 }
 
 /** Kreslenie šípky na canvas (rovnaký význam ako dirArrowHtml). */
-export function drawDirArrow(ctx: CanvasRenderingContext2D, x: number, y: number, deg: number, color: string, size = 9) {
+export function drawDirArrow(
+  ctx: CanvasRenderingContext2D,
+  x: number,
+  y: number,
+  deg: number,
+  color: string,
+  size = 9,
+) {
   ctx.save();
   ctx.translate(x, y);
   ctx.rotate(((deg + 180) * Math.PI) / 180);

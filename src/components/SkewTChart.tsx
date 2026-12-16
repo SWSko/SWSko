@@ -31,13 +31,7 @@ function clipPath(ctx: CanvasRenderingContext2D, box: Box) {
   ctx.clip();
 }
 
-function drawBarb(
-  ctx: CanvasRenderingContext2D,
-  x: number,
-  y: number,
-  dir: number,
-  spdMs: number,
-) {
+function drawBarb(ctx: CanvasRenderingContext2D, x: number, y: number, dir: number, spdMs: number) {
   const knots = spdMs * 1.94384;
   const len = 26;
   // Smer zo sondáže je meteorologický smer ODKIAĽ vietor fúka.

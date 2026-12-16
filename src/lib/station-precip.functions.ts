@@ -23,14 +23,11 @@ export type StationPrecipResult = {
  */
 export const getStationPrecipSums = createServerFn({ method: "GET" })
   .validator((input: unknown) =>
-    z
-      .object({ hours: z.number().int().min(1).max(48).default(24) })
-      .parse(input ?? {}),
+    z.object({ hours: z.number().int().min(1).max(48).default(24) }).parse(input ?? {}),
   )
   .handler(async ({ data }): Promise<StationPrecipResult> => {
-    const { fetchShmuHistoryPrecipSums, fetchShmuPrecipSums } = await import(
-      "./shmu-precip-sums.server"
-    );
+    const { fetchShmuHistoryPrecipSums, fetchShmuPrecipSums } =
+      await import("./shmu-precip-sums.server");
     const res =
       data.hours === 1 || data.hours === 6 || data.hours === 24
         ? await fetchShmuPrecipSums(data.hours)
@@ -38,17 +35,17 @@ export const getStationPrecipSums = createServerFn({ method: "GET" })
     return { stations: res.stations, label: res.label };
   });
 
-export const getPrecipHistoryBounds = createServerFn({ method: "GET" })
-  .handler(async () => {
-    const { fetchPrecipHistoryBounds } = await import("./shmu-precip-sums.server");
-    return fetchPrecipHistoryBounds();
-  });
+export const getPrecipHistoryBounds = createServerFn({ method: "GET" }).handler(async () => {
+  const { fetchPrecipHistoryBounds } = await import("./shmu-precip-sums.server");
+  return fetchPrecipHistoryBounds();
+});
 
 /** One hour per invocation keeps archive retrieval within request limits. */
 export const preparePrecipArchiveHour = createServerFn({ method: "GET" })
   .validator((input: unknown) => {
     const { hour } = z.object({ hour: z.number().int().multipleOf(3_600_000) }).parse(input);
-    if (hour < Date.now() - 50 * 3_600_000 || hour > Date.now()) throw new Error("Obdobie je mimo dostupných 48 hodín.");
+    if (hour < Date.now() - 50 * 3_600_000 || hour > Date.now())
+      throw new Error("Obdobie je mimo dostupných 48 hodín.");
     return { hour };
   })
   .handler(async ({ data }) => {
@@ -59,7 +56,12 @@ export const preparePrecipArchiveHour = createServerFn({ method: "GET" })
 
 export const getStationPrecipRange = createServerFn({ method: "GET" })
   .validator((input: unknown) => {
-    const range = z.object({ from: z.string().datetime({ offset: true }), to: z.string().datetime({ offset: true }) }).parse(input);
+    const range = z
+      .object({
+        from: z.string().datetime({ offset: true }),
+        to: z.string().datetime({ offset: true }),
+      })
+      .parse(input);
     const invalid = validatePrecipRange(range);
     if (invalid) throw new Error(invalid);
     return range;

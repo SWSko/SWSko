@@ -63,7 +63,10 @@ export default function HomeDayRecords() {
       <section className="mx-auto w-full max-w-7xl px-4 pt-6 sm:px-6">
         <div className="grid grid-cols-2 gap-2 sm:grid-cols-4" aria-hidden>
           {Array.from({ length: 4 }).map((_, i) => (
-            <div key={i} className="h-[86px] animate-pulse rounded-xl border border-border bg-card/40" />
+            <div
+              key={i}
+              className="h-[86px] animate-pulse rounded-xl border border-border bg-card/40"
+            />
           ))}
         </div>
       </section>

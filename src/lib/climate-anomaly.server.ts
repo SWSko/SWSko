@@ -5,7 +5,9 @@ const FRESH_MS = 3 * 3600_000;
 const DAYS_BACK = 40;
 
 const localDay = (offsetDays: number) =>
-  new Date(Date.now() - offsetDays * 86_400_000).toLocaleDateString("sv-SE", { timeZone: "Europe/Bratislava" });
+  new Date(Date.now() - offsetDays * 86_400_000).toLocaleDateString("sv-SE", {
+    timeZone: "Europe/Bratislava",
+  });
 
 type Daily = {
   time: string[];
@@ -25,7 +27,8 @@ async function fetchReanalysis(from: string, to: string): Promise<Daily[]> {
   if (!res.ok) throw new Error(`Open-Meteo archive ${res.status}`);
   const json = (await res.json()) as { daily: Daily } | { daily: Daily }[];
   const list = Array.isArray(json) ? json : [json];
-  if (list.length !== CLIMATE_STATIONS.length) throw new Error("Open-Meteo archive: unexpected station count");
+  if (list.length !== CLIMATE_STATIONS.length)
+    throw new Error("Open-Meteo archive: unexpected station count");
   return list.map((entry) => entry.daily);
 }
 
@@ -38,7 +41,10 @@ async function build(): Promise<ClimateRecent> {
     supabaseAdmin
       .from("station_daily_extremes")
       .select("day, station_id, max_temp, min_temp")
-      .in("station_id", CLIMATE_STATIONS.map((s) => s.id))
+      .in(
+        "station_id",
+        CLIMATE_STATIONS.map((s) => s.id),
+      )
       .gte("day", from)
       .lte("day", to)
       .order("day")

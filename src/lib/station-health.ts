@@ -13,7 +13,10 @@ export type StationHealthRow = {
 export type HealthStatus = "ok" | "late" | "down";
 
 /** Prahy podľa toho, ako často zdroj krajiny zverejňuje a my sťahujeme merania. */
-export const HEALTH_RULES: Record<CountryCode, { freshMin: number; downMin: number; expected24: number }> = {
+export const HEALTH_RULES: Record<
+  CountryCode,
+  { freshMin: number; downMin: number; expected24: number }
+> = {
   SK: { freshMin: 30, downMin: 90, expected24: 144 },
   CZ: { freshMin: 60, downMin: 180, expected24: 48 },
   AT: { freshMin: 60, downMin: 180, expected24: 48 },
@@ -70,7 +73,10 @@ export function summarizeHealth(
     }));
     const seen = new Set(list.map((r) => r.station_id));
     const count = (s: HealthStatus) => stations.filter((x) => x.status === s).length;
-    const newest = list.reduce<string | null>((best, r) => (!best || r.last_at > best ? r.last_at : best), null);
+    const newest = list.reduce<string | null>(
+      (best, r) => (!best || r.last_at > best ? r.last_at : best),
+      null,
+    );
     return {
       country,
       total: stations.length,

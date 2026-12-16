@@ -12,9 +12,11 @@ export const Route = createFileRoute("/api/public/hooks/daily-max-facebook")({
             return { posted: false, reason: "not-scheduled-hour", quiet: true };
           }
           const { publishDailyMaxToFacebook } = await import("@/lib/daily-max-facebook.server");
-          return { ...(await publishDailyMaxToFacebook({
-            origin: process.env["SITE_URL"] ?? "https://swsko.sk",
-          })) };
+          return {
+            ...(await publishDailyMaxToFacebook({
+              origin: process.env["SITE_URL"] ?? "https://swsko.sk",
+            })),
+          };
         });
       },
     },

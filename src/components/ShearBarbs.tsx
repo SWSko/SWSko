@@ -184,7 +184,8 @@ export default function ShearBarbs({
         ctx.lineWidth = w;
         ctx.strokeStyle = color;
         ctx.fillStyle = color;
-        for (const [x, y, u, v] of pts) (symbol === "arrow" ? drawArrow : drawBarb)(ctx, x, y, u, v);
+        for (const [x, y, u, v] of pts)
+          (symbol === "arrow" ? drawArrow : drawBarb)(ctx, x, y, u, v);
       }
     };
     const clear = () => canvas.getContext("2d")?.clearRect(0, 0, canvas.width, canvas.height);

@@ -83,10 +83,17 @@ export const DISTRICT_CENTERS: DistrictCenter[] = [
   { name: "Žilina", lat: 49.1885, lon: 18.7766 },
 ];
 
-const BY_NAME = new Map(DISTRICT_CENTERS.map((d) => [d.name.toLowerCase().replace(/\s*-\s*/g, "-"), d]));
+const BY_NAME = new Map(
+  DISTRICT_CENTERS.map((d) => [d.name.toLowerCase().replace(/\s*-\s*/g, "-"), d]),
+);
 
 export function districtCenter(name: string): DistrictCenter | undefined {
-  return BY_NAME.get(name.trim().toLowerCase().replace(/\s*-\s*/g, "-"));
+  return BY_NAME.get(
+    name
+      .trim()
+      .toLowerCase()
+      .replace(/\s*-\s*/g, "-"),
+  );
 }
 
 /** Zoznam okresov pre zvolenú krajinu. */

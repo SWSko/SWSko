@@ -79,9 +79,12 @@ export function LoginSettings() {
       return;
     }
     setNewEmail("");
-    toast.success("Na nový e-mail sme poslali odkaz na potvrdenie. Zmena platí až po jeho otvorení.", {
-      duration: 8000,
-    });
+    toast.success(
+      "Na nový e-mail sme poslali odkaz na potvrdenie. Zmena platí až po jeho otvorení.",
+      {
+        duration: 8000,
+      },
+    );
   };
 
   return (

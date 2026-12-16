@@ -217,13 +217,15 @@ export const OKRESY: string[] = Object.keys(OKRES_NEIGHBORS).sort((a, b) =>
 );
 
 export function normalizeOkres(s: string): string {
-  return s
-    .toLowerCase()
-    .normalize("NFD")
-    .replace(/[\u0300-\u036f]/g, "")
-    // \u201eKo\u0161ice-okolie\u201c (zoznam obc\u00ed) = \u201eKo\u0161ice - okolie\u201c (okresy)
-    .replace(/\s*-\s*/g, "-")
-    .trim();
+  return (
+    s
+      .toLowerCase()
+      .normalize("NFD")
+      .replace(/[\u0300-\u036f]/g, "")
+      // \u201eKo\u0161ice-okolie\u201c (zoznam obc\u00ed) = \u201eKo\u0161ice - okolie\u201c (okresy)
+      .replace(/\s*-\s*/g, "-")
+      .trim()
+  );
 }
 
 /** Okres + všetky priamo susediace okresy (normalizované na porovnávanie). */

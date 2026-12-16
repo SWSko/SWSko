@@ -8,7 +8,7 @@ const JAV_RADIUS_KM: Record<string, number> = {
   Búrka: 12,
   Krupobitie: 8,
   "Silný vietor": 12,
-  "Dážď": 10,
+  Dážď: 10,
   "Prívalový dážď": 9,
   "Silný dážď": 9,
   Záplava: 7,
@@ -19,7 +19,7 @@ const JAV_RADIUS_KM: Record<string, number> = {
   "Tornádo / húľava": 5,
   Hmla: 12,
   "Vysoké teploty": 15,
-  "Mráz": 15,
+  Mráz: 15,
   Iné: 8,
 };
 

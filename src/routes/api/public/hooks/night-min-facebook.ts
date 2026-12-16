@@ -12,9 +12,11 @@ export const Route = createFileRoute("/api/public/hooks/night-min-facebook")({
             return { posted: false, reason: "not-scheduled-hour", quiet: true };
           }
           const { publishNightMinToFacebook } = await import("@/lib/daily-max-facebook.server");
-          return { ...(await publishNightMinToFacebook({
-            origin: process.env["SITE_URL"] ?? "https://swsko.sk",
-          })) };
+          return {
+            ...(await publishNightMinToFacebook({
+              origin: process.env["SITE_URL"] ?? "https://swsko.sk",
+            })),
+          };
         });
       },
     },

@@ -99,7 +99,15 @@ export function viewFrame(v: ViewBox): FeatureCollection {
         properties: {},
         geometry: {
           type: "Polygon",
-          coordinates: [[[v.west, v.south], [v.east, v.south], [v.east, v.north], [v.west, v.north], [v.west, v.south]]],
+          coordinates: [
+            [
+              [v.west, v.south],
+              [v.east, v.south],
+              [v.east, v.north],
+              [v.west, v.north],
+              [v.west, v.south],
+            ],
+          ],
         },
       },
     ],
@@ -613,10 +621,7 @@ export async function drawBaseMap(
 }
 
 /** Krajinové varianty prehľadu hlásení — grafika je pre všetky rovnaká. */
-export const REPORTS_IMAGE_COUNTRY: Record<
-  CountryCode,
-  { geo: string; title: string }
-> = {
+export const REPORTS_IMAGE_COUNTRY: Record<CountryCode, { geo: string; title: string }> = {
   SK: { geo: "/data/sk-districts.geojson", title: "Prehľad aktuálnych hlásení" },
   CZ: { geo: "/data/cz-districts.geojson", title: "Prehľad aktuálnych hlásení — Česko" },
   AT: { geo: "/data/at-districts.geojson", title: "Prehľad aktuálnych hlásení — Rakúsko" },
@@ -642,7 +647,6 @@ export async function renderReportsImage(
   ]);
 
   drawHeader(ctx, logo, conf.title);
-
 
   // agregácie
   const byType = new Map<string, number>();
@@ -683,8 +687,14 @@ export async function renderReportsImage(
     );
   };
 
-  const autoEntries = buildEntries(reports.filter((r) => r.is_auto), false);
-  const userEntries = buildEntries(reports.filter((r) => !r.is_auto), true);
+  const autoEntries = buildEntries(
+    reports.filter((r) => r.is_auto),
+    false,
+  );
+  const userEntries = buildEntries(
+    reports.filter((r) => !r.is_auto),
+    true,
+  );
 
   const COLS = 3;
   const ROW_H = 22;
@@ -738,7 +748,17 @@ export async function renderReportsImage(
     () => PALETTE.land,
   );
   const heatOn = getHeatMode("reports");
-  if (heatOn) drawHeatOverlay(ctx, geoRes, project, reports.filter((r) => r.lat != null && r.lon != null).map((r) => ({ lat: Number(r.lat), lon: Number(r.lon), v: 1 })), "reports", "density");
+  if (heatOn)
+    drawHeatOverlay(
+      ctx,
+      geoRes,
+      project,
+      reports
+        .filter((r) => r.lat != null && r.lon != null)
+        .map((r) => ({ lat: Number(r.lat), lon: Number(r.lon), v: 1 })),
+      "reports",
+      "density",
+    );
 
   // plochy dosahu javov okolo miesta hlásenia
   for (const r of heatOn ? [] : reports) {
@@ -894,4 +914,3 @@ export function reportsImageFilename(country: CountryCode = "SK"): string {
   const prefix = country === "SK" ? "sws-hlasenia" : `sws-${country.toLowerCase()}-hlasenia`;
   return `${prefix}-${d.getFullYear()}${pad(d.getMonth() + 1)}${pad(d.getDate())}-${pad(d.getHours())}${pad(d.getMinutes())}.png`;
 }
-

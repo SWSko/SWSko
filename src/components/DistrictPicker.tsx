@@ -157,7 +157,9 @@ export default function DistrictPicker({ country, okres, onChange, homeOkres }: 
                   </li>
                 ))
               ) : (
-                <li className="px-3 py-2 text-sm text-muted-foreground">Žiadny okres nezodpovedá.</li>
+                <li className="px-3 py-2 text-sm text-muted-foreground">
+                  Žiadny okres nezodpovedá.
+                </li>
               )}
             </ul>
           ) : null}

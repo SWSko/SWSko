@@ -44,7 +44,12 @@ import { drainPushQueue } from "./push-queue.server";
 import { withPushBudget } from "./push-budget.server";
 import { flushPushResults } from "./push-log.server";
 
-const sub = (id: string) => ({ id, endpoint: `https://push.example/${id}`, p256dh: "k", auth: "a" });
+const sub = (id: string) => ({
+  id,
+  endpoint: `https://push.example/${id}`,
+  p256dh: "k",
+  auth: "a",
+});
 
 describe("doručenie push správ", () => {
   afterEach(() => {
@@ -68,7 +73,11 @@ describe("doručenie push správ", () => {
       }),
     );
     await sendPushToAll([sub("a")], { title: "Búrka", body: "", url: "/blesky" });
-    await sendPushToAll([sub("b")], { title: "Článok", body: "", url: "/" }, { urgency: "normal", ttl: 86400 });
+    await sendPushToAll(
+      [sub("b")],
+      { title: "Článok", body: "", url: "/" },
+      { urgency: "normal", ttl: 86400 },
+    );
     expect(calls[0]!.get("Urgency")).toBe("high");
     expect(calls[0]!.get("TTL")).toBe("1800");
     expect(calls[1]!.get("Urgency")).toBe("normal");
@@ -78,7 +87,12 @@ describe("doručenie push správ", () => {
   it("neplatný odber (410) označí na zmazanie", async () => {
     vi.stubEnv("VAPID_PUBLIC_KEY", "pub");
     vi.stubEnv("VAPID_PRIVATE_KEY", "priv");
-    vi.stubGlobal("fetch", vi.fn(async (url: string) => new Response(null, { status: url.endsWith("dead") ? 410 : 201 })));
+    vi.stubGlobal(
+      "fetch",
+      vi.fn(
+        async (url: string) => new Response(null, { status: url.endsWith("dead") ? 410 : 201 }),
+      ),
+    );
     const r = await sendPushToAll([sub("ok"), sub("dead")], { title: "t", body: "", url: "/" });
     expect(r).toEqual({ sent: 1, removed: ["dead"], queued: 0, rejected: 0 });
   });
@@ -99,7 +113,13 @@ describe("doručenie push správ", () => {
     const r = await sendPushToAll(subs, { title: "Búrka", body: "", url: "/blesky" });
     expect(r).toEqual({ sent: 40, removed: [], queued: 5, rejected: 0 });
     expect(fetched).toHaveLength(40);
-    expect(queueDb.inserted.map((row) => row.subscription_id)).toEqual(["s40", "s41", "s42", "s43", "s44"]);
+    expect(queueDb.inserted.map((row) => row.subscription_id)).toEqual([
+      "s40",
+      "s41",
+      "s42",
+      "s43",
+      "s44",
+    ]);
     expect(queueDb.inserted[0]).toMatchObject({ urgency: "high", ttl: 1800 });
   });
 
@@ -134,9 +154,18 @@ describe("doručenie push správ", () => {
     vi.stubEnv("VAPID_PRIVATE_KEY", "priv");
     vi.stubGlobal(
       "fetch",
-      vi.fn(async (url: string) => new Response(null, { status: url.endsWith("busy") ? 429 : url.endsWith("bad") ? 400 : 201 })),
+      vi.fn(
+        async (url: string) =>
+          new Response(null, {
+            status: url.endsWith("busy") ? 429 : url.endsWith("bad") ? 400 : 201,
+          }),
+      ),
     );
-    const r = await sendPushToAll([sub("ok"), sub("busy"), sub("bad")], { title: "t", body: "", url: "/" });
+    const r = await sendPushToAll([sub("ok"), sub("busy"), sub("bad")], {
+      title: "t",
+      body: "",
+      url: "/",
+    });
     expect(r).toEqual({ sent: 1, removed: [], queued: 1, rejected: 1 });
     expect(queueDb.inserted.map((row) => row.subscription_id)).toEqual(["busy"]);
   });
@@ -149,7 +178,9 @@ describe("doručenie push správ", () => {
       "fetch",
       vi.fn(async (url: string, init: RequestInit) => {
         headers.push(new Headers(init.headers));
-        return new Response(null, { status: url.endsWith("dead") ? 410 : url.endsWith("busy") ? 503 : 201 });
+        return new Response(null, {
+          status: url.endsWith("dead") ? 410 : url.endsWith("busy") ? 503 : 201,
+        });
       }),
     );
     const content = { title: "Článok", body: "", url: "/" };
@@ -196,9 +227,15 @@ describe("doručenie push správ", () => {
       vi.fn(async (url: string) => new Response(null, { status: url.endsWith("bad") ? 400 : 201 })),
     );
     const push = await withPushBudget(2, async () => {
-      await sendPushToAll([sub("a"), sub("bad"), sub("c")], { title: "t", body: "", url: "/" }, { area: "Piešťany" });
+      await sendPushToAll(
+        [sub("a"), sub("bad"), sub("c")],
+        { title: "t", body: "", url: "/" },
+        { area: "Piešťany" },
+      );
       return flushPushResults();
     });
-    expect(push).toEqual([{ area: "Piešťany", subs: 3, sent: 1, rejected: 1, removed: 0, queued: 1 }]);
+    expect(push).toEqual([
+      { area: "Piešťany", subs: 3, sent: 1, rejected: 1, removed: 0, queued: 1 },
+    ]);
   });
 });
