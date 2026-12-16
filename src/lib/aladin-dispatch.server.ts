@@ -5,7 +5,7 @@
  */
 
 const CHMI = "https://opendata.chmi.cz/meteorology/weather/nwp_aladin/Lambert_2.3km";
-const REPO = "SWSko/testsws";
+const REPO = "SWSko/SWSko";
 const UA = "swsko-aladin-dispatch";
 /** Po vypísaní posledného súboru počkáme, aby ČHMÚ dokončil zápis. */
 const SETTLE_MIN = 10;
