@@ -41,7 +41,7 @@ export const listReportPhotos = createServerFn({ method: "GET" })
     const { data: rows, error } = await supabaseAdmin
       .from("reports")
       .select(
-        "id, typ_javu, lokalita, okres, text_hlasenia, obrazok_url, author_id, author_name, lat, lon, created_at, is_auto",
+        "id, typ_javu, lokalita, okres, text_hlasenia, obrazok_url, author_name, lat, lon, created_at, is_auto",
       )
       .eq("country", data.country)
       .not("obrazok_url", "is", null)

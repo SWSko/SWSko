@@ -21,7 +21,12 @@ export const reportSchema = z.object({
   okres: z.string().nullable(),
   text_hlasenia: z.string().nullable(),
   obrazok_url: z.string().nullable(),
-  author_id: z.string().nullable(),
+  // ID autora sa verejne neposiela (klient ho nepotrebuje)
+  author_id: z
+    .string()
+    .nullable()
+    .optional()
+    .transform((): string | null => null),
   author_name: z.string().nullable(),
   lat: z
     .union([z.number(), z.string()])
@@ -49,7 +54,7 @@ export const listReports = createServerFn({ method: "GET" })
   const { data: rows, error } = await supabase
     .from("reports")
     .select(
-      "id, typ_javu, lokalita, okres, text_hlasenia, obrazok_url, author_id, author_name, lat, lon, created_at, is_auto",
+      "id, typ_javu, lokalita, okres, text_hlasenia, obrazok_url, author_name, lat, lon, created_at, is_auto",
     )
     .eq("country", input.country)
     .neq("typ_javu", SNOW_JAV) // snehová pokrývka má vlastnú stránku
@@ -239,22 +244,28 @@ export const createReport = createServerFn({ method: "POST" })
         const body = values.lokalita
           ? `Nahlásené v lokalite ${values.lokalita}.`
           : "Nové hlásenie od používateľa.";
-        await supabaseAdmin.from("notifications").insert({
-          type: "report",
-          title,
-          body,
-          url,
-        });
         const { selectSubscribers, claimPushSlot } = await import("@/lib/push-targeting.server");
-        const subs = await selectSubscribers(supabaseAdmin, "report", values.okres, {
-          country,
-          excludeUserId: userId,
-        });
-        // viac hlásení toho istého javu z okresu (napr. krupobitie) = jeden push za 30 min
-        if (
-          subs.length &&
-          (await claimPushSlot(supabaseAdmin, `${country}:report:${values.okres}:${values.typ_javu}`, 30))
-        ) {
+        // viac hlásení toho istého javu z okresu (napr. krupobitie) = jeden záznam v zvončeku a jeden push za 30 min
+        const claimed = await claimPushSlot(
+          supabaseAdmin,
+          `${country}:report:${values.okres}:${values.typ_javu}`,
+          30,
+        );
+        if (claimed) {
+          await supabaseAdmin.from("notifications").insert({
+            type: "report",
+            title,
+            body,
+            url,
+          });
+        }
+        const subs = claimed
+          ? await selectSubscribers(supabaseAdmin, "report", values.okres, {
+              country,
+              excludeUserId: userId,
+            })
+          : [];
+        if (subs.length) {
           const { sendPushToAll } = await import("@/lib/notifications.server");
           const { removed } = await sendPushToAll(subs, { title, body, url }, { area: values.okres ?? title });
           if (removed.length) {
@@ -288,7 +299,7 @@ export const listSnowReports = createServerFn({ method: "GET" })
     const { data: rows, error } = await supabase
       .from("reports")
       .select(
-        "id, typ_javu, lokalita, okres, text_hlasenia, obrazok_url, author_id, author_name, lat, lon, created_at, is_auto",
+        "id, typ_javu, lokalita, okres, text_hlasenia, obrazok_url, author_name, lat, lon, created_at, is_auto",
       )
       .eq("country", input.country)
       .eq("typ_javu", SNOW_JAV)
