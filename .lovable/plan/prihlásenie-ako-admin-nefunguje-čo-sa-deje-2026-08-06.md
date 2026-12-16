@@ -4,7 +4,7 @@ Databáza funguje správne. Problém je v právach tvojho účtu.
 
 ## Čo som zistil
 
-- Si prihlásený cez Google (ralbovsky.tomino@gmail.com) — prihlásenie samotné funguje, session sa načíta.
+- Si prihlásený cez Google — prihlásenie samotné funguje, session sa načíta.
 - V tabuľke rolí je 5 účtov s rolou `admin`, ale **tvoj Google účet medzi nimi nie je**. Preto ti admin sekcie (napr. `/admin/flash`) nefungujú.
 - Tvoj účet zároveň **nemá záznam v tabuľke profilov** (1373 profilov je z migrácie starého webu, nový Google účet si vlastný profil nevytvoril). Nové registrácie teda ostávajú bez profilu.
 - Tabuľka flash news je prázdna — nie je to chyba, len tam zatiaľ nič nie je (a bez admin roly nemáš ako pridať).

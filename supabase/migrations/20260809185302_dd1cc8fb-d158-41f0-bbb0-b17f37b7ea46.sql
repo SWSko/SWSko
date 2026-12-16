@@ -1,3 +1,3 @@
-INSERT INTO public.user_roles (user_id, role)
-SELECT id, 'admin'::app_role FROM auth.users WHERE email = 'tomasba98@gmail.com'
-ON CONFLICT (user_id, role) DO NOTHING;
+-- Pridelenie roly admin konkrétnemu účtu (už vykonané v databáze).
+-- E-mail účtu bol z verejného repozitára odstránený; roly sa prideľujú v administrácii.
+SELECT 1;
