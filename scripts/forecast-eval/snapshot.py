@@ -1,12 +1,14 @@
 """Predpovede modelov Open-Meteo pre vyhodnotenie predpovedí (o 23:00 miestneho času).
 
 Server swsko.sk dostáva od Open-Meteo 429, preto odpoveď sťahuje GitHub Actions:
-  1. GET  /api/public/forecast-eval/upload        → { target, url } (mimo 23. hodiny target = null)
+  1. GET  /api/public/forecast-eval/upload        → { target, url, backfill }
+     (target = null mimo 23. hodiny alebo keď je predpoveď už uložená)
   2. GET  url (Open-Meteo)
   3. POST /api/public/forecast-eval/upload {target, data}
+  4. pre každý deň v backfill: Open-Meteo Previous Runs → POST {target, data, kind: "previous"}
 
 Premenné: ALADIN_UPLOAD_TOKEN, voliteľne ALADIN_SITE (predvolene https://swsko.sk).
-Použitie: python snapshot.py [--force]
+Použitie: python snapshot.py [--force] [--target YYYY-MM-DD]
 """
 
 import json
@@ -14,6 +16,7 @@ import os
 import sys
 import time
 import urllib.error
+import urllib.parse
 import urllib.request
 
 UA = {"User-Agent": "sws-forecast-eval/1.0"}
@@ -47,20 +50,36 @@ def main() -> int:
     auth = {"Authorization": f"Bearer {token}"}
     force = "--force" in sys.argv
 
-    plan = request(endpoint + ("?force=1" if force else ""), headers=auth)
+    query = []
+    if force:
+        query.append("force=1")
+    if "--target" in sys.argv:
+        query.append("target=" + urllib.parse.quote(sys.argv[sys.argv.index("--target") + 1]))
+    plan = request(endpoint + ("?" + "&".join(query) if query else ""), headers=auth)
+
+    def upload(body: dict) -> dict:
+        return request(
+            endpoint,
+            data=json.dumps(body).encode(),
+            headers={**auth, "Content-Type": "application/json"},
+            timeout=90,
+        )
+
+    ok = True
     target = plan.get("target")
-    if not target:
-        print("Nie je 23. hodina miestneho času – nič na práci.")
-        return 0
-    data = request(plan["url"], timeout=90)
-    result = request(
-        endpoint,
-        data=json.dumps({"target": target, "data": data}).encode(),
-        headers={**auth, "Content-Type": "application/json"},
-        timeout=90,
-    )
-    print(f"Uložené pre {target}: {result}")
-    return 0 if result.get("ok") else 1
+    if target:
+        result = upload({"target": target, "data": request(plan["url"], timeout=90)})
+        print(f"Uložené pre {target}: {result}")
+        ok = bool(result.get("ok"))
+    else:
+        print("Predpoveď na zajtrajšok netreba ukladať (nie je 23. hodina alebo už je uložená).")
+    for item in plan.get("backfill") or []:
+        try:
+            result = upload({"target": item["target"], "data": request(item["url"], timeout=90), "kind": "previous"})
+            print(f"Doplnené {item['target']}: {result}")
+        except RuntimeError as e:
+            print(f"Doplnenie {item['target']} zlyhalo: {e}")
+    return 0 if ok else 1
 
 
 if __name__ == "__main__":

@@ -231,11 +231,62 @@ export function parsePreviousRuns(json: unknown, target: string, models: readonl
   return rows;
 }
 
-/** Doplní predpovede modelov, ktoré pre deň `target` chýbajú (Open-Meteo Previous Runs + archív behov). */
-async function backfillDay(supabase: SupabaseClient, target: string): Promise<Record<string, number>> {
+/** Modely, ktoré už majú pre deň `target` uloženú predpoveď. */
+async function modelsWithForecast(supabase: SupabaseClient, target: string): Promise<Set<string>> {
   const { data, error } = await supabase.from("forecast_eval_forecasts").select("model").eq("target_date", target);
   if (error) throw error;
-  const have = new Set((data ?? []).map((r) => String(r.model)));
+  return new Set((data ?? []).map((r) => String(r.model)));
+}
+
+/** Modely Open-Meteo bez uloženej predpovede pre deň `target`. */
+export async function missingOpenMeteo(supabase: SupabaseClient, target: string): Promise<string[]> {
+  const have = await modelsWithForecast(supabase, target);
+  return OPEN_METEO_MODELS.map((m) => m.id).filter((id) => !have.has(id));
+}
+
+/**
+ * Úloha pre GitHub Actions (server Open-Meteo odmieta kódom 429):
+ * `target` = zajtrajšok, ak je 23. hodina (alebo `target`/`force` z workflowu) a predpoveď ešte chýba;
+ * `backfill` = minulé dni, ktorým chýbajú modely Open-Meteo (doplnia sa z Previous Runs).
+ */
+export async function openMeteoPlan(
+  supabase: SupabaseClient,
+  opts: { now?: Date; force?: boolean; target?: string | null } = {},
+): Promise<{ target: string | null; url?: string; backfill: Array<{ target: string; url: string }> }> {
+  const now = opts.now ?? new Date();
+  const allowed = [bratislavaDay(now, 0), bratislavaDay(now, 1)];
+  let target =
+    opts.target && allowed.includes(opts.target) ? opts.target : snapshotTarget(now, opts.force);
+  if (target && !opts.force && !(await missingOpenMeteo(supabase, target)).length) target = null;
+  const backfill: Array<{ target: string; url: string }> = [];
+  for (let d = 1; d <= BACKFILL_DAYS; d++) {
+    const day = bratislavaDay(now, -d);
+    if (day === target) continue;
+    if ((await missingOpenMeteo(supabase, day)).length) backfill.push({ target: day, url: previousRunsUrl(day) });
+  }
+  return { target, ...(target ? { url: openMeteoUrl(target) } : {}), backfill };
+}
+
+/** Uloží odpoveď Open-Meteo Previous Runs (stiahnutú cez GitHub Actions) len pre chýbajúce modely. */
+export async function storePreviousRuns(
+  supabase: SupabaseClient,
+  target: string,
+  json: unknown,
+): Promise<{ target: string; rows: number; models: number }> {
+  const missing = await missingOpenMeteo(supabase, target);
+  const rows = missing.length ? parsePreviousRuns(json, target, missing) : [];
+  if (rows.length) {
+    const { error } = await supabase
+      .from("forecast_eval_forecasts")
+      .upsert(rows, { onConflict: "target_date,station_id,model" });
+    if (error) throw error;
+  }
+  return { target, rows: rows.length, models: new Set(rows.map((r) => r.model)).size };
+}
+
+/** Doplní predpovede modelov, ktoré pre deň `target` chýbajú (Open-Meteo Previous Runs + archív behov). */
+async function backfillDay(supabase: SupabaseClient, target: string): Promise<Record<string, number>> {
+  const have = await modelsWithForecast(supabase, target);
   const rows: ForecastInsert[] = [];
   const missingOpen = OPEN_METEO_MODELS.map((m) => m.id).filter((id) => !have.has(id));
   if (missingOpen.length) {

@@ -186,9 +186,34 @@ async function busy(token: string, file: string): Promise<boolean> {
   return Date.now() - new Date(run.created_at).getTime() < COOLDOWN_MIN * 60_000;
 }
 
+/**
+ * Vyhodnotenie predpovedí: v 23. hodine miestneho času spustí forecast-eval.yml,
+ * kým nie je uložená predpoveď modelov Open-Meteo na zajtrajšok (cron GitHubu behy vynecháva).
+ */
+async function dispatchForecastEval(token: string, now = new Date()): Promise<string | null> {
+  const { bratislavaDay, bratislavaHour } = await import("@/lib/forecast-eval");
+  if (bratislavaHour(now) !== 23) return null;
+  const target = bratislavaDay(now, 1);
+  const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
+  const { missingOpenMeteo } = await import("@/lib/forecast-eval.server");
+  if (!(await missingOpenMeteo(supabaseAdmin, target)).length) return `ok ${target}`;
+  if (await busy(token, "forecast-eval.yml")) return `čaká (${target})`;
+  const res = await gh(token, "forecast-eval.yml/dispatches", {
+    method: "POST",
+    body: JSON.stringify({ ref: "main", inputs: { target } }),
+  });
+  if (res.status !== 204) throw new Error(`GitHub forecast-eval.yml dispatch: ${res.status}`);
+  return `spustený (${target})`;
+}
+
 export async function dispatchAladin(): Promise<Record<string, unknown>> {
   const token = process.env.GITHUB_DISPATCH_TOKEN;
   if (!token) throw new Error("Chýba tajný kľúč GITHUB_DISPATCH_TOKEN");
+  const evalState = await dispatchForecastEval(token).catch((e: unknown) =>
+    e instanceof Error ? `chyba: ${e.message}` : "chyba",
+  );
+  const evalOut = evalState ? { "forecast-eval.yml": evalState } : {};
+  const evalDispatched = evalState?.startsWith("spustený") ?? false;
   const ids = Object.keys(DWD_SPECS) as DwdId[];
   const [chmi, ...dwdRuns] = await Promise.all([
     chmiLatest(),
@@ -199,10 +224,10 @@ export async function dispatchAladin(): Promise<Record<string, unknown>> {
     string | null
   >;
   if (!chmi && !Object.values(dwd).some(Boolean))
-    return { quiet: true, reason: "sources-unavailable" };
+    return { ...evalOut, quiet: !evalDispatched, reason: "sources-unavailable" };
 
-  const out: Record<string, unknown> = { latest: chmi, iconLatest: dwd["icon-eu"] };
-  let dispatched = 0;
+  const out: Record<string, unknown> = { latest: chmi, iconLatest: dwd["icon-eu"], ...evalOut };
+  let dispatched = evalDispatched ? 1 : 0;
   for (const wf of WORKFLOWS) {
     const latest = wf.source === "chmi" ? chmi : dwd[wf.source];
     if (!latest) {
