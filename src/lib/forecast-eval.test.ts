@@ -41,9 +41,9 @@ describe("vyhodnotenie predpovedí", () => {
     expect(s.precipHit).toBe(0);
   });
 
-  it("celková známka: teplota 50 %, zrážky 30 %, vietor 20 %", () => {
+  it("celková známka: teplota 60 %, zrážky 40 %, vietor sa nepočíta", () => {
     expect(overallScore({ temp: 100, precip: 100, wind: 100 })).toBe(100);
-    expect(overallScore({ temp: 50, precip: 100, wind: 0 })).toBe(55);
+    expect(overallScore({ temp: 50, precip: 100, wind: 0 })).toBe(70);
     expect(overallScore({ temp: 0, precip: 0, wind: 0 })).toBe(0);
   });
 
@@ -146,7 +146,6 @@ describe("vyhodnotenie predpovedí", () => {
       ],
     );
     expect(detail.winners.tmax).toEqual({ model: "a", mae: 1.5, cases: 2 });
-    expect(detail.winners.gust).toBeNull();
     expect(detail.misses.tmin).toMatchObject({ model: "b", stationId: s1.id, forecast: 3, observed: 0 });
     expect(detail.stations).toHaveLength(2);
   });

@@ -1,4 +1,5 @@
 import { useMemo } from "react";
+import { okresToSlug } from "@/lib/okres-slug";
 import { useServerFn } from "@tanstack/react-start";
 import { useQuery } from "@tanstack/react-query";
 import { Link } from "@tanstack/react-router";
@@ -198,8 +199,8 @@ export default function HomeMyWeather({ embedded = false }: { embedded?: boolean
 
             <div className="mt-3 text-right">
               <Link
-                to="/predpoved-okresy"
-                search={{ okres: data.okres }}
+                to="/pocasie/$okres"
+                params={{ okres: okresToSlug(data.okres) }}
                 className="text-xs font-semibold text-primary hover:underline"
               >
                 {t("home.myWeather.fullOverview", { okres: data.okres })}
@@ -210,7 +211,7 @@ export default function HomeMyWeather({ embedded = false }: { embedded?: boolean
           </DialogContent>
         </Dialog>
         <Button asChild variant="outline" className="mt-2 h-auto w-full justify-start gap-3 whitespace-normal rounded-lg px-4 py-4 text-left">
-          <Link to="/predpoved-okresy" search={{ okres }}>
+          <Link to="/pocasie/$okres" params={{ okres: okresToSlug(okres) }}>
             <CalendarDays className="h-5 w-5 shrink-0 text-primary" />
             <span>Predpoveď pre okres {data.okres}</span>
           </Link>

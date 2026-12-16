@@ -81,7 +81,7 @@ function parseAiJson(text: string): unknown {
 /** Zadanie textom → AI vyberie typ obrázka, stanice, veličiny a obdobie. */
 export const planAiChart = createServerFn({ method: "POST" })
   .middleware([requireSupabaseAuth])
-  .inputValidator((input: unknown) =>
+  .validator((input: unknown) =>
     z.object({ prompt: z.string().trim().min(3).max(500) }).parse(input),
   )
   .handler(async ({ context, data }): Promise<AiChartPlan> => {
@@ -133,7 +133,7 @@ const PAGE = 1000;
 /** Merania podľa zadania: časové grafy dostanú riadky staníc, mapa a rebríček hodnoty staníc. */
 export const loadAiChartData = createServerFn({ method: "POST" })
   .middleware([requireSupabaseAuth])
-  .inputValidator((input: unknown) => dataInput.parse(input))
+  .validator((input: unknown) => dataInput.parse(input))
   .handler(async ({ context, data }): Promise<AiChartData> => {
     if (!(await isStaff(context))) return { ok: false, error: "Nemáš oprávnenie." };
     try {

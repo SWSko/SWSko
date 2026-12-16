@@ -51,7 +51,7 @@ const STATIC_PATHS = [
   "/gdpr",
   "/cookies",
   "/predpoved-okresy",
-  ...OKRES_SLUGS.map((o) => `/predpoved-okresy?okres=${encodeURIComponent(o.name)}`),
+  ...OKRES_SLUGS.map((o) => `/pocasie/${o.slug}`),
   "/cz/pocasie",
   "/cz/blesky",
   "/cz/hlasenia",

@@ -94,6 +94,9 @@ export function ogImageName(pathname: string): string {
     return section ? `${cc}-${section[1]}` : cc;
   }
 
+  // predpoveď okresu na čistej adrese /pocasie/zvolen
+  if (clean.startsWith("/pocasie/")) return "okresy";
+
   for (const [prefix, image] of SECTIONS) if (matches(clean, prefix)) return image;
 
   if (matches(clean, "/deti")) {

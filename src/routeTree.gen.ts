@@ -100,6 +100,7 @@ import { Route as PlPredpovedOkresyRouteImport } from './routes/pl.predpoved-okr
 import { Route as PlRadarRouteImport } from './routes/pl.radar'
 import { Route as PlVietorRouteImport } from './routes/pl.vietor'
 import { Route as PlZrazkyRouteImport } from './routes/pl.zrazky'
+import { Route as PocasieOkresRouteImport } from './routes/pocasie_.$okres'
 import { Route as PredpovedeIndexRouteImport } from './routes/predpovede.index'
 import { Route as PredpovedeIdRouteImport } from './routes/predpovede.$id'
 import { Route as WidgetRadarRouteImport } from './routes/widget.radar'
@@ -635,6 +636,11 @@ const PlZrazkyRoute = PlZrazkyRouteImport.update({
   path: '/pl/zrazky',
   getParentRoute: () => rootRouteImport,
 } as any)
+const PocasieOkresRoute = PocasieOkresRouteImport.update({
+  id: '/pocasie_/$okres',
+  path: '/pocasie/$okres',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const PredpovedeIndexRoute = PredpovedeIndexRouteImport.update({
   id: '/',
   path: '/',
@@ -1168,6 +1174,7 @@ export interface FileRoutesByFullPath {
   '/pl/radar': typeof PlRadarRoute
   '/pl/vietor': typeof PlVietorRoute
   '/pl/zrazky': typeof PlZrazkyRoute
+  '/pocasie/$okres': typeof PocasieOkresRoute
   '/predpovede/$id': typeof PredpovedeIdRoute
   '/widget/radar': typeof WidgetRadarRoute
   '/aktuality/': typeof AktualityIndexRoute
@@ -1333,6 +1340,7 @@ export interface FileRoutesByTo {
   '/pl/radar': typeof PlRadarRoute
   '/pl/vietor': typeof PlVietorRoute
   '/pl/zrazky': typeof PlZrazkyRoute
+  '/pocasie/$okres': typeof PocasieOkresRoute
   '/predpovede/$id': typeof PredpovedeIdRoute
   '/widget/radar': typeof WidgetRadarRoute
   '/aktuality': typeof AktualityIndexRoute
@@ -1506,6 +1514,7 @@ export interface FileRoutesById {
   '/pl/radar': typeof PlRadarRoute
   '/pl/vietor': typeof PlVietorRoute
   '/pl/zrazky': typeof PlZrazkyRoute
+  '/pocasie_/$okres': typeof PocasieOkresRoute
   '/predpovede/$id': typeof PredpovedeIdRoute
   '/widget/radar': typeof WidgetRadarRoute
   '/aktuality/': typeof AktualityIndexRoute
@@ -1679,6 +1688,7 @@ export interface FileRouteTypes {
     | '/pl/radar'
     | '/pl/vietor'
     | '/pl/zrazky'
+    | '/pocasie/$okres'
     | '/predpovede/$id'
     | '/widget/radar'
     | '/aktuality/'
@@ -1844,6 +1854,7 @@ export interface FileRouteTypes {
     | '/pl/radar'
     | '/pl/vietor'
     | '/pl/zrazky'
+    | '/pocasie/$okres'
     | '/predpovede/$id'
     | '/widget/radar'
     | '/aktuality'
@@ -2016,6 +2027,7 @@ export interface FileRouteTypes {
     | '/pl/radar'
     | '/pl/vietor'
     | '/pl/zrazky'
+    | '/pocasie_/$okres'
     | '/predpovede/$id'
     | '/widget/radar'
     | '/aktuality/'
@@ -2180,6 +2192,7 @@ export interface RootRouteChildren {
   PlRadarRoute: typeof PlRadarRoute
   PlVietorRoute: typeof PlVietorRoute
   PlZrazkyRoute: typeof PlZrazkyRoute
+  PocasieOkresRoute: typeof PocasieOkresRoute
   WidgetRadarRoute: typeof WidgetRadarRoute
   AtIndexRoute: typeof AtIndexRoute
   CzIndexRoute: typeof CzIndexRoute
@@ -2868,6 +2881,13 @@ declare module '@tanstack/react-router' {
       path: '/pl/zrazky'
       fullPath: '/pl/zrazky'
       preLoaderRoute: typeof PlZrazkyRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/pocasie_/$okres': {
+      id: '/pocasie_/$okres'
+      path: '/pocasie/$okres'
+      fullPath: '/pocasie/$okres'
+      preLoaderRoute: typeof PocasieOkresRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/predpovede/': {
@@ -3668,6 +3688,7 @@ const rootRouteChildren: RootRouteChildren = {
   PlRadarRoute: PlRadarRoute,
   PlVietorRoute: PlVietorRoute,
   PlZrazkyRoute: PlZrazkyRoute,
+  PocasieOkresRoute: PocasieOkresRoute,
   WidgetRadarRoute: WidgetRadarRoute,
   AtIndexRoute: AtIndexRoute,
   CzIndexRoute: CzIndexRoute,

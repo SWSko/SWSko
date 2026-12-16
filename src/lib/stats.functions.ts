@@ -32,7 +32,7 @@ const SINCE_DAYS: Record<StatsPeriod, number | null> = {
 
 export const getContentStats = createServerFn({ method: "GET" })
   .middleware([requireSupabaseAuth])
-  .inputValidator((input: { period?: StatsPeriod }) => ({
+  .validator((input: { period?: StatsPeriod }) => ({
     period: (input?.period ?? "30d") as StatsPeriod,
   }))
   .handler(async ({ data, context }): Promise<ContentStats> => {
@@ -185,10 +185,34 @@ export type JobRun = {
 
 export type JobSummary = {
   job: string;
-  last: JobRun;
+  /** posledný zapísaný beh za 24 h (tiché behy bez výsledku sa nezapisujú) */
+  last: JobRun | null;
   failures24h: number;
   runs24h: number;
+  /** posledné spustenie vrátane tichých behov */
+  lastSeen: string | null;
+  /** úloha sa nespustila dlhšie, ako je pre ňu bežné */
+  stale: boolean;
 };
+
+/** Ako často úloha beží (min); po dvojnásobku bez spustenia je „nebeží“. Predvolene 30 min. */
+const JOB_INTERVAL_MIN: Record<string, number> = {
+  "hourly-facebook": 60,
+  "daily-max-facebook": 24 * 60,
+  "night-min-facebook": 24 * 60,
+  "station-records-rebuild": 24 * 60,
+  "station-extremes-backfill": 24 * 60,
+  "temp-extremes-backfill": 24 * 60,
+  "forecast-snapshot": 24 * 60,
+  "forecast-evaluate": 24 * 60,
+  "forecast-snapshot-openmeteo": 24 * 60,
+};
+
+export function isJobStale(job: string, lastSeen: string | null, now = Date.now()): boolean {
+  if (!lastSeen) return false;
+  const interval = JOB_INTERVAL_MIN[job] ?? 30;
+  return now - new Date(lastSeen).getTime() > 2 * interval * 60_000 + 10 * 60_000;
+}
 
 /** Prehľad posledných behov automatiky (len pre adminov cez RLS). */
 export const getJobRuns = createServerFn({ method: "GET" })
@@ -203,15 +227,38 @@ export const getJobRuns = createServerFn({ method: "GET" })
       .limit(2000);
     if (error) throw error;
 
+    const { data: beats } = await context.supabase
+      .from("site_settings")
+      .select("key, value")
+      .like("key", "job-heartbeat:%");
+    const seen = new Map<string, string>();
+    for (const b of beats ?? []) {
+      const at = (b.value as { at?: string } | null)?.at;
+      if (at) seen.set(b.key.slice("job-heartbeat:".length), at);
+    }
+
     const map = new Map<string, JobSummary>();
+    const blank = (job: string): JobSummary => ({
+      job,
+      last: null,
+      failures24h: 0,
+      runs24h: 0,
+      lastSeen: null,
+      stale: false,
+    });
     for (const row of (data ?? []) as JobRun[]) {
-      const entry = map.get(row.job);
-      if (!entry) {
-        map.set(row.job, { job: row.job, last: row, failures24h: row.ok ? 0 : 1, runs24h: 1 });
-      } else {
-        entry.runs24h += 1;
-        if (!row.ok) entry.failures24h += 1;
-      }
+      const entry = map.get(row.job) ?? blank(row.job);
+      map.set(row.job, entry);
+      if (!entry.last) entry.last = row;
+      entry.runs24h += 1;
+      if (!row.ok) entry.failures24h += 1;
+    }
+    for (const job of seen.keys()) if (!map.has(job) && job !== "test") map.set(job, blank(job));
+    for (const entry of map.values()) {
+      const runAt = entry.last?.created_at ?? null;
+      const beat = seen.get(entry.job) ?? null;
+      entry.lastSeen = beat && (!runAt || beat > runAt) ? beat : runAt;
+      entry.stale = isJobStale(entry.job, entry.lastSeen);
     }
     return [...map.values()].sort((a, b) => a.job.localeCompare(b.job));
   });
@@ -245,7 +292,7 @@ async function requireStaff(context: { supabase: RoleClient; userId: string }) {
 /** Hlásenia po dňoch, typoch, krajinách a okresoch (archív siaha 30 dní dozadu). */
 export const getReportStats = createServerFn({ method: "GET" })
   .middleware([requireSupabaseAuth])
-  .inputValidator((input: { days?: number }) => ({ days: input?.days === 7 ? 7 : 30 }))
+  .validator((input: { days?: number }) => ({ days: input?.days === 7 ? 7 : 30 }))
   .handler(async ({ data, context }): Promise<ReportStats> => {
     await requireStaff(context);
     const { loadReportStats } = await import("@/lib/admin-stats.server");
@@ -273,7 +320,7 @@ export const getStationHealth = createServerFn({ method: "GET" })
 /** Vyhodnotenie predpovedí modelov voči meraniam staníc SHMÚ. */
 export const getForecastEval = createServerFn({ method: "GET" })
   .middleware([requireSupabaseAuth])
-  .inputValidator((input: { days?: number }) => ({
+  .validator((input: { days?: number }) => ({
     days: input?.days === 7 ? 7 : input?.days === 90 ? 90 : 30,
   }))
   .handler(async ({ data, context }): Promise<ForecastEval> => {

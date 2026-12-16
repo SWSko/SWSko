@@ -5,6 +5,7 @@ import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { toast } from "sonner";
 import { Loader2Icon, MapPinIcon, BellIcon, CheckIcon } from "lucide-react";
 import { getProfile, updateProfile } from "@/lib/profiles.functions";
+import { enablePushNotifications, pushSupported } from "@/lib/push-subscribe";
 import { OKRESY } from "@/lib/okres-neighbors";
 import { Button } from "@/components/ui/button";
 import { Switch } from "@/components/ui/switch";
@@ -78,6 +79,12 @@ function WelcomePage() {
         },
       });
       await qc.invalidateQueries({ queryKey: ["profile"] });
+      // Bez odberu v prehliadači by nastavenia nič nedoručili – povolenie si vypýtame hneď tu.
+      if (Object.values(notifs).some(Boolean) && pushSupported()) {
+        const push = await enablePushNotifications();
+        if (push === "denied") toast.info(t("profile.onboardingPushDenied"));
+        else if (push === "error") toast.error(t("profile.onboardingPushError"));
+      }
       toast.success(t("profile.onboardingSuccess"));
       await router.navigate({ to: "/", replace: true });
     } catch {

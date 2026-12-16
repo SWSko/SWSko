@@ -6,7 +6,7 @@ const MAX_BYTES = 1_500_000;
 
 /** Nahratie fotky k snehovému hláseniu (JPEG zmenšený v prehliadači). Vracia trvalú adresu fotky. */
 export const uploadSnowPhoto = createServerFn({ method: "POST" })
-  .inputValidator((input: unknown) => z.object({ base64: z.string().min(100).max(2_100_000) }).parse(input))
+  .validator((input: unknown) => z.object({ base64: z.string().min(100).max(2_100_000) }).parse(input))
   .handler(async ({ data }) => {
     const bin = atob(data.base64);
     if (bin.length > MAX_BYTES) throw new Error("Fotka je príliš veľká.");

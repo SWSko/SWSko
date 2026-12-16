@@ -11,7 +11,7 @@ export const REPORT_PHOTO_PREFIX = "report/";
 
 /** Nahratie fotky k hláseniu (JPEG zmenšený v prehliadači). Fotka sa po 24 h zmaže. */
 export const uploadReportPhoto = createServerFn({ method: "POST" })
-  .inputValidator((input: unknown) =>
+  .validator((input: unknown) =>
     z.object({ base64: z.string().min(100).max(2_500_000) }).parse(input),
   )
   .handler(async ({ data }) => {
@@ -32,7 +32,7 @@ export const uploadReportPhoto = createServerFn({ method: "POST" })
 
 /** Hlásenia s fotkou za posledných 24 hodín – fotogaléria. */
 export const listReportPhotos = createServerFn({ method: "GET" })
-  .inputValidator((input: unknown) =>
+  .validator((input: unknown) =>
     z.object({ country: z.enum(["SK", "CZ", "AT", "PL", "HU"]).default("SK") }).parse(input ?? {}),
   )
   .handler(async ({ data }) => {

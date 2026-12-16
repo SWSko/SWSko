@@ -71,7 +71,8 @@ export type ModelSummary = {
 
 export type ScoreParts = { temp: number | null; precip: number | null; wind: number | null };
 
-const WEIGHTS: Record<keyof ScoreParts, number> = { temp: 0.5, precip: 0.3, wind: 0.2 };
+/** Vietor sa nehodnotí – náraz meria len zlomok staníc (váha 0). */
+const WEIGHTS: Record<keyof ScoreParts, number> = { temp: 0.6, precip: 0.4, wind: 0 };
 
 const mean = (list: number[]) =>
   list.length ? list.reduce((a, b) => a + b, 0) / list.length : null;
@@ -115,10 +116,10 @@ export function scoreParts(m: {
   };
 }
 
-/** Celková známka: teplota 50 %, zrážky 30 %, vietor 20 % – len zo zložiek v `use`. */
+/** Celková známka: teplota 60 %, zrážky 40 % – len zo zložiek v `use`. */
 export function overallScore(
   parts: ScoreParts,
-  use: Array<keyof ScoreParts> = ["temp", "precip", "wind"],
+  use: Array<keyof ScoreParts> = ["temp", "precip"],
 ): number | null {
   const items = use.flatMap((k) => (parts[k] == null ? [] : [[WEIGHTS[k], parts[k]] as const]));
   const weight = items.reduce((a, [w]) => a + w, 0);
@@ -151,7 +152,7 @@ export function summarize(model: string, pairs: EvalPair[]): ModelSummary {
   }
   const precipCases = table.a + table.b + table.c + table.d;
   const cases = pairs.filter((p) =>
-    (["tmax", "tmin", "precip", "gust"] as const).some(
+    (["tmax", "tmin", "precip"] as const).some(
       (k) => p.forecast[k] != null && p.observed[k] != null,
     ),
   ).length;
@@ -183,8 +184,8 @@ export function summarize(model: string, pairs: EvalPair[]): ModelSummary {
  * model bez dát o vetre či zrážkach tak nezíska výhodu ani nevýhodu.
  */
 export function scoreCommon(list: ModelSummary[]): ModelSummary[] {
-  const use = (Object.keys(WEIGHTS) as Array<keyof ScoreParts>).filter((k) =>
-    list.every((m) => m.parts[k] != null),
+  const use = (Object.keys(WEIGHTS) as Array<keyof ScoreParts>).filter(
+    (k) => WEIGHTS[k] > 0 && list.every((m) => m.parts[k] != null),
   );
   return list.map((m) => ({ ...m, score: overallScore(m.parts, use) }));
 }
@@ -200,7 +201,8 @@ export type ForecastEvalRow = { date: string; stationId: number; model: string }
 export type ObservationRow = { date: string; stationId: number } & DayValues;
 
 export type DetailKey = keyof DayValues;
-export const DETAIL_KEYS: readonly DetailKey[] = ["tmax", "tmin", "precip", "gust"];
+/** Vyhodnocované veličiny (vietor nie – náraz meria len zlomok staníc). */
+export const DETAIL_KEYS: readonly DetailKey[] = ["tmax", "tmin", "precip"];
 
 export type DayDetail = {
   date: string;

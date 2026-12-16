@@ -15,7 +15,7 @@ export const listWindGustDays = createServerFn({ method: "GET" }).handler(async 
 
 /** Denné maximá nárazov vetra podľa staníc. */
 export const getStationDayGusts = createServerFn({ method: "GET" })
-  .inputValidator((input: { day: string }) => {
+  .validator((input: { day: string }) => {
     if (!/^\d{4}-\d{2}-\d{2}$/.test(input?.day ?? "")) throw new Error("Neplatný dátum.");
     return { day: input.day };
   })

@@ -44,7 +44,7 @@ const boxSchema = z.object({
  * Používajú ho mapy krajín, ktoré si vlastnú históriu neukladajú.
  */
 export const listStrikesInBox = createServerFn({ method: "GET" })
-  .inputValidator((input: unknown) => boxSchema.parse(input))
+  .validator((input: unknown) => boxSchema.parse(input))
   .handler(async ({ data }) => {
     const supabase = createServerSupabaseClient();
     const since = new Date(Date.now() - LIGHTNING_WINDOW_MS).toISOString();

@@ -51,7 +51,7 @@ export const listNotifications = createServerFn({ method: "GET" }).handler(
 
 export const deleteNotification = createServerFn({ method: "POST" })
   .middleware([requireSupabaseAuth])
-  .inputValidator((input: unknown) => idSchema.parse(input))
+  .validator((input: unknown) => idSchema.parse(input))
   .handler(async ({ data, context }) => {
     const { data: isAdmin } = await context.supabase.rpc("has_role", {
       _user_id: context.userId,
@@ -72,7 +72,7 @@ export const deleteNotification = createServerFn({ method: "POST" })
   });
 
 export const subscribePush = createServerFn({ method: "POST" })
-  .inputValidator((input: unknown) => subscriptionSchema.parse(input))
+  .validator((input: unknown) => subscriptionSchema.parse(input))
   .handler(async ({ data }) => {
     const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
     // popis zariadenia („Android · Chrome“), aby ho človek v profile rozoznal
@@ -97,7 +97,7 @@ export const subscribePush = createServerFn({ method: "POST" })
   });
 
 export const unsubscribePush = createServerFn({ method: "POST" })
-  .inputValidator((input: unknown) =>
+  .validator((input: unknown) =>
     z.object({ endpoint: z.string().url().max(1000) }).parse(input),
   )
   .handler(async ({ data }) => {
@@ -111,7 +111,7 @@ export const unsubscribePush = createServerFn({ method: "POST" })
  * Používa sa hneď po zapnutí upozornení, aby človek videl, že fungujú.
  */
 export const sendTestPushToEndpoint = createServerFn({ method: "POST" })
-  .inputValidator((input: unknown) =>
+  .validator((input: unknown) =>
     z.object({ endpoint: z.string().url().max(1000) }).parse(input),
   )
   .handler(async ({ data }) => {
@@ -140,7 +140,7 @@ const optionalEndpoint = z.object({ endpoint: z.string().url().max(1000).optiona
  */
 export const sendTestPush = createServerFn({ method: "POST" })
   .middleware([requireSupabaseAuth])
-  .inputValidator((input: unknown) => optionalEndpoint.parse(input ?? {}))
+  .validator((input: unknown) => optionalEndpoint.parse(input ?? {}))
   .handler(async ({ data, context }) => {
     const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
     const { data: rows, error } = await supabaseAdmin
@@ -167,7 +167,7 @@ export const sendTestPush = createServerFn({ method: "POST" })
 /** Zariadenia s upozorneniami pripojené k účtu prihláseného používateľa. */
 export const listPushDevices = createServerFn({ method: "POST" })
   .middleware([requireSupabaseAuth])
-  .inputValidator((input: unknown) => optionalEndpoint.parse(input ?? {}))
+  .validator((input: unknown) => optionalEndpoint.parse(input ?? {}))
   .handler(async ({ data, context }) => {
     const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
     const { data: rows, error } = await supabaseAdmin
@@ -194,7 +194,7 @@ export const listPushDevices = createServerFn({ method: "POST" })
 /** Odoberie zariadenie z účtu – zmazať sa dá len vlastný odber. */
 export const removePushDevice = createServerFn({ method: "POST" })
   .middleware([requireSupabaseAuth])
-  .inputValidator((input: unknown) => z.object({ id: z.string().uuid() }).parse(input))
+  .validator((input: unknown) => z.object({ id: z.string().uuid() }).parse(input))
   .handler(async ({ data, context }) => {
     const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
     const { error } = await supabaseAdmin
@@ -215,7 +215,7 @@ export const removePushDevice = createServerFn({ method: "POST" })
  * vlastný odber – endpoint pozná iba prehliadač, ktorý ho vytvoril.)
  */
 export const unlinkPushSubscription = createServerFn({ method: "POST" })
-  .inputValidator((input: unknown) =>
+  .validator((input: unknown) =>
     z.object({ endpoint: z.string().url().max(1000) }).parse(input),
   )
   .handler(async ({ data }) => {
@@ -227,7 +227,7 @@ export const unlinkPushSubscription = createServerFn({ method: "POST" })
 /** Links an existing subscription to the signed-in user so preferences apply. */
 export const linkPushSubscription = createServerFn({ method: "POST" })
   .middleware([requireSupabaseAuth])
-  .inputValidator((input: unknown) =>
+  .validator((input: unknown) =>
     z.object({ endpoint: z.string().url().max(1000) }).parse(input),
   )
   .handler(async ({ data, context }) => {
@@ -242,7 +242,7 @@ export const linkPushSubscription = createServerFn({ method: "POST" })
 /** Staff-only: stores a notification and pushes it to all subscribers. */
 export const publishNotification = createServerFn({ method: "POST" })
   .middleware([requireSupabaseAuth])
-  .inputValidator((input: unknown) =>
+  .validator((input: unknown) =>
     z
       .object({
         type: z.enum(["forecast", "flash", "article"]),

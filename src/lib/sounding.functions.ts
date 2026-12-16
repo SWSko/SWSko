@@ -174,7 +174,7 @@ function validate(input: { stationId: string; day: string; hour: number }) {
 /** Jedno konkrétne meranie (stanica + deň + termín). */
 export const getSounding = createServerFn({ method: "GET" })
   .middleware([requireSupabaseAuth])
-  .inputValidator(validate)
+  .validator(validate)
   .handler(async ({ data, context }): Promise<SoundingResult> => {
     await assertStaff(context as never);
     setResponseHeader("Cache-Control", "private, max-age=300");
@@ -184,7 +184,7 @@ export const getSounding = createServerFn({ method: "GET" })
 /** Najnovšie dostupné meranie — skúsi posledné 4 termíny dozadu. */
 export const getLatestSounding = createServerFn({ method: "GET" })
   .middleware([requireSupabaseAuth])
-  .inputValidator((input: { stationId: string }) => {
+  .validator((input: { stationId: string }) => {
     if (!STATION_IDS.has(input?.stationId)) throw new Error("Neznáma stanica.");
     return { stationId: input.stationId };
   })
@@ -227,7 +227,7 @@ function distanceKm(a: { lat: number; lon: number }, b: { lat: number; lon: numb
 /** Najbližšie dostupné sondáže rovnakého termínu na regionálne porovnanie. */
 export const getSoundingComparison = createServerFn({ method: "GET" })
   .middleware([requireSupabaseAuth])
-  .inputValidator(validate)
+  .validator(validate)
   .handler(async ({ data, context }): Promise<SoundingResult[]> => {
     await assertStaff(context as never);
     setResponseHeader("Cache-Control", "private, max-age=300");

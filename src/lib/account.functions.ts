@@ -12,7 +12,7 @@ export const DELETE_CONFIRM_WORD = "ZMAZAŤ";
  */
 export const deleteMyAccount = createServerFn({ method: "POST" })
   .middleware([requireSupabaseAuth])
-  .inputValidator((input: unknown) =>
+  .validator((input: unknown) =>
     z.object({ confirm: z.literal(DELETE_CONFIRM_WORD) }).parse(input),
   )
   .handler(async ({ context }) => {

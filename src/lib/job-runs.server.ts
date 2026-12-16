@@ -37,6 +37,25 @@ export async function cronSecretOk(request: Request): Promise<boolean> {
   return diff === 0;
 }
 
+/** Kľúč v site_settings s časom posledného spustenia úlohy (aj „tichého“ behu bez záznamu). */
+export const HEARTBEAT_PREFIX = "job-heartbeat:";
+
+/**
+ * Zapíše, že úloha práve bežala. Tiché behy sa do job_runs nezapisujú,
+ * preto prehľad automatiky inak nevie rozlíšiť „nemala čo robiť“ od „vôbec nebeží“.
+ */
+export async function noteHeartbeat(job: string): Promise<void> {
+  try {
+    const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
+    const at = new Date().toISOString();
+    await supabaseAdmin
+      .from("site_settings")
+      .upsert({ key: `${HEARTBEAT_PREFIX}${job}`, value: { at }, updated_at: at });
+  } catch {
+    // záznam o behu nesmie zhodiť samotnú úlohu
+  }
+}
+
 /**
  * Spustí úlohu a zapíše výsledok do tabuľky job_runs (bez overovania kľúča).
  * Používa sa aj pri ručnom spustení z administrácie, aby beh prebehol
@@ -49,6 +68,7 @@ export async function runJobLogged(
   const started = Date.now();
 
   const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
+  await noteHeartbeat(job);
   // Opakované kliknutia a plánovač sa nesmú prekryť. Viac súbežných renderov
   // radaru vyčerpávalo časový limit a zanechávalo nedokončené záznamy.
   const runningSince = new Date(started - 8 * 60_000).toISOString();

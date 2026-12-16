@@ -18,7 +18,7 @@ function clean(v: string | null | undefined): string | null {
 
 /** Fulltextové (jednoduché) vyhľadávanie naprieč aktualitami, SWSkopédiou a predpoveďami. */
 export const searchSite = createServerFn({ method: "GET" })
-  .inputValidator((input: unknown) => z.object({ q: z.string().trim().max(80) }).parse(input))
+  .validator((input: unknown) => z.object({ q: z.string().trim().max(80) }).parse(input))
   .handler(async ({ data }): Promise<SearchHit[]> => {
     const q = data.q.trim();
     if (q.length < 2) return [];

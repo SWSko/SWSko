@@ -17,7 +17,7 @@ export type PublicPost = {
  * names are returned.
  */
 export const listTopicPosts = createServerFn({ method: "GET" })
-  .inputValidator((input: unknown) =>
+  .validator((input: unknown) =>
     z
       .object({ topicId: z.string().uuid(), viewerId: z.string().uuid().nullable().optional() })
       .parse(input),

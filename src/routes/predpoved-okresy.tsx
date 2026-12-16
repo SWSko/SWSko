@@ -1,5 +1,5 @@
 import { useEffect } from "react";
-import { createFileRoute, useLocation } from "@tanstack/react-router";
+import { createFileRoute, redirect, useLocation } from "@tanstack/react-router";
 import { useServerFn } from "@tanstack/react-start";
 import { useQuery } from "@tanstack/react-query";
 import { getProfile } from "@/lib/profiles.functions";
@@ -7,9 +7,10 @@ import { useCurrentUser } from "@/hooks/useCurrentUser";
 import { usePageView } from "@/components/ViewCounter";
 import DistrictForecastView from "@/components/DistrictForecastView";
 import { findDistrict } from "@/lib/district-lookup";
+import { okresToSlug } from "@/lib/okres-slug";
 
 /** Posledný zvolený okres (aj pre neprihlásených) – pri ďalšej návšteve je predvyplnený. */
-const LAST_OKRES = "sws-forecast-okres";
+export const LAST_OKRES = "sws-forecast-okres";
 const readLast = () => {
   try {
     return localStorage.getItem(LAST_OKRES);
@@ -22,41 +23,37 @@ export const Route = createFileRoute("/predpoved-okresy")({
   validateSearch: (search: Record<string, unknown>) => ({
     okres: typeof search["okres"] === "string" ? (search["okres"] as string) : undefined,
   }),
-  head: ({ match }) => {
-    // Každý okres má vlastný názov, popis a canonical, aby ho Google indexoval samostatne.
-    const name = match.search.okres ? findDistrict("SK", match.search.okres)?.name : undefined;
-    const url = name
-      ? `https://swsko.sk/predpoved-okresy?okres=${encodeURIComponent(name)}`
-      : "https://swsko.sk/predpoved-okresy";
-    const title = name
-      ? `Počasie ${name} – predpoveď na 7 dní | SWS`
-      : "Predpoveď na 7 dní podľa okresov — modely | SWS";
-    const description = name
-      ? `Predpoveď počasia pre okres ${name} na 7 dní: teplota vzduchu, zrážky a sneh, šanca na búrky a vietor podľa modelov ALADIN, ICON, ECMWF, GFS a ďalších.`
-      : "Vyber si svoj okres a porovnaj predpovedné modely: teplota vzduchu, zrážky, šanca na búrky a vietor na najbližších 7 dní – automatické výstupy modelov.";
-    return {
-      meta: [
-        { property: "og:url", content: url },
-        { title },
-        { name: "description", content: description },
-        {
-          property: "og:title",
-          content: name
-            ? `Počasie ${name} – predpoveď na 7 dní`
-            : "Predpoveď na 7 dní pre každý okres",
-        },
-        {
-          property: "og:description",
-          content: name
-            ? description
-            : "Porovnanie modelov ICON, ICON-D2, ECMWF, GFS, ARPEGE, UKMO a HARMONIE pre okresy SR.",
-        },
-        { property: "og:type", content: "website" },
-        { name: "twitter:card", content: "summary_large_image" },
-      ],
-      links: [{ rel: "canonical", href: url }],
-    };
+  // stará adresa ?okres=… → čistá /pocasie/okres (trvalé presmerovanie, aj pre Google)
+  beforeLoad: ({ search }) => {
+    const name = search.okres ? findDistrict("SK", search.okres)?.name : undefined;
+    if (name) {
+      throw redirect({
+        to: "/pocasie/$okres",
+        params: { okres: okresToSlug(name) },
+        statusCode: 301,
+      });
+    }
   },
+  head: () => ({
+    meta: [
+      { property: "og:url", content: "https://swsko.sk/predpoved-okresy" },
+      { title: "Predpoveď na 7 dní podľa okresov — modely | SWS" },
+      {
+        name: "description",
+        content:
+          "Vyber si svoj okres a porovnaj predpovedné modely: teplota vzduchu, zrážky, šanca na búrky a vietor na najbližších 7 dní – automatické výstupy modelov.",
+      },
+      { property: "og:title", content: "Predpoveď na 7 dní pre každý okres" },
+      {
+        property: "og:description",
+        content:
+          "Porovnanie modelov ICON, ICON-D2, ECMWF, GFS, ARPEGE, UKMO a HARMONIE pre okresy SR.",
+      },
+      { property: "og:type", content: "website" },
+      { name: "twitter:card", content: "summary_large_image" },
+    ],
+    links: [{ rel: "canonical", href: "https://swsko.sk/predpoved-okresy" }],
+  }),
   component: DistrictForecastPage,
 });
 
@@ -86,7 +83,8 @@ function DistrictForecastPage() {
     const home = (profile as { home_okres?: string | null } | undefined)?.home_okres;
     const last = readLast();
     const pick = home || (last && findDistrict("SK", last) ? last : null);
-    if (pick) void navigate({ search: { okres: pick }, replace: true });
+    if (pick)
+      void navigate({ to: "/pocasie/$okres", params: { okres: okresToSlug(pick) }, replace: true });
   }, [profile, profileFetched, isAuthed, authLoading, okres, navigate]);
 
   const choose = (name: string) => {
@@ -95,7 +93,7 @@ function DistrictForecastPage() {
     } catch {
       /* súkromný režim */
     }
-    void navigate({ search: { okres: name }, replace: true });
+    void navigate({ to: "/pocasie/$okres", params: { okres: okresToSlug(name) } });
   };
 
   return (

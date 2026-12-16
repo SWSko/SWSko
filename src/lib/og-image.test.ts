@@ -13,7 +13,7 @@ function publicPaths(): string[] {
       .replace(/\.tsx$/, "")
       .replace(/(^|\.)index$/, "")
       .split(".")
-      .map((s) => (s === "$tema" ? "burka" : s.startsWith("$") ? "x" : s))
+      .map((s) => (s === "$tema" ? "burka" : s.startsWith("$") ? "x" : s.replace(/_$/, "")))
       .join("/");
     return "/" + p;
   });
@@ -35,6 +35,7 @@ describe("og obrázky", () => {
     expect(ogImageName("/deti/duha/pracovny-list")).toBe("deti-duha-list");
     expect(ogImageName("/deti/kviz")).toBe("deti-kviz");
     expect(ogImageName("/gdpr")).toBe("gdpr");
+    expect(ogImageName("/pocasie/zvolen")).toBe("okresy");
   });
 
   it("každá verejná podstránka má vlastný obrázok a ten existuje", () => {

@@ -128,6 +128,9 @@ export const sk = {
   "profile.finish": "Dokončiť",
   "profile.back": "Späť",
   "profile.onboardingSuccess": "Hotovo, máš nastavené.",
+  "profile.onboardingPushDenied":
+    "Upozornenia sú v prehliadači zablokované. Povoliť ich môžeš v nastaveniach prehliadača pre swsko.sk.",
+  "profile.onboardingPushError": "Upozornenia sa nepodarilo zapnúť. Skús to v profile cez zvonček.",
   "profile.onboardingError": "Nastavenie sa nepodarilo uložiť. Skús to znova.",
   "profile.onNotifStorm": "Búrky v mojom okrese",
   "profile.onNotifWind": "Silný vietor v mojom okrese",

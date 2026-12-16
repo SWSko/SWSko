@@ -52,7 +52,7 @@ export const listEncyclopediaEntries = createServerFn({ method: "GET" }).handler
 });
 
 export const getEncyclopediaEntryBySlug = createServerFn({ method: "GET" })
-  .inputValidator((input: { slug: string }) => input)
+  .validator((input: { slug: string }) => input)
   .handler(async ({ data }) => {
     const supabase = createServerSupabaseClient();
     const { data: entry, error } = await supabase
@@ -84,7 +84,7 @@ export const listAllEncyclopediaEntries = createServerFn({ method: "GET" })
 
 export const getEncyclopediaEntryBySlugForEdit = createServerFn({ method: "GET" })
   .middleware([requireSupabaseAuth])
-  .inputValidator((input: { slug: string }) => input)
+  .validator((input: { slug: string }) => input)
   .handler(async ({ data, context }) => {
     const { data: entry, error } = await context.supabase
       .from("encyclopedia_entries")
@@ -109,7 +109,7 @@ const entryFormSchema = z.object({
 
 export const saveEncyclopediaEntry = createServerFn({ method: "POST" })
   .middleware([requireSupabaseAuth])
-  .inputValidator((input) => entryFormSchema.parse(input))
+  .validator((input) => entryFormSchema.parse(input))
   .handler(async ({ data, context }) => {
     const values = {
       title: data.title,
@@ -145,7 +145,7 @@ export const saveEncyclopediaEntry = createServerFn({ method: "POST" })
 
 export const deleteEncyclopediaEntry = createServerFn({ method: "POST" })
   .middleware([requireSupabaseAuth])
-  .inputValidator((input: { id: string }) => input)
+  .validator((input: { id: string }) => input)
   .handler(async ({ data, context }) => {
     const { error } = await context.supabase
       .from("encyclopedia_entries")

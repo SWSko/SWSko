@@ -112,7 +112,7 @@ export const getProfile = createServerFn({ method: "GET" })
   });
 
 export const getProfileById = createServerFn({ method: "GET" })
-  .inputValidator((input: { id: string }) => input)
+  .validator((input: { id: string }) => input)
   .handler(async ({ data }) => {
     const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
     const { data: profile, error } = await supabaseAdmin
@@ -155,7 +155,7 @@ const profileFormSchema = z.object({
 
 export const updateProfile = createServerFn({ method: "POST" })
   .middleware([requireSupabaseAuth])
-  .inputValidator((input) => profileFormSchema.parse(input))
+  .validator((input) => profileFormSchema.parse(input))
   .handler(async ({ data, context }) => {
     // Voľbu krajín upozornení môžu meniť len admini/moderátori; bežný používateľ
     // dostáva upozornenia podľa svojej domovskej krajiny.
@@ -234,7 +234,7 @@ export const updateProfile = createServerFn({ method: "POST" })
 
 export const hasRole = createServerFn({ method: "POST" })
   .middleware([requireSupabaseAuth])
-  .inputValidator((input: { role: "admin" | "moderator" | "user" }) => input)
+  .validator((input: { role: "admin" | "moderator" | "user" }) => input)
   .handler(async ({ data, context }) => {
     const { data: result, error } = await context.supabase.rpc("has_role", {
       _user_id: context.userId,

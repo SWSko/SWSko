@@ -610,6 +610,10 @@ const JOB_LABEL: Record<string, string> = {
   "forecast-snapshot": "Vyhodnotenie – predpovede",
   "forecast-snapshot-openmeteo": "Vyhodnotenie – Open-Meteo (GitHub)",
   "forecast-evaluate": "Vyhodnotenie – skutočnosť",
+  "push-queue": "Fronta upozornení (push)",
+  "daily-max-facebook": "Facebook – denné maximá",
+  "night-min-facebook": "Facebook – nočné minimá",
+  "hourly-facebook": "Facebook – hodinový prehľad",
 };
 
 function relativeTime(iso: string): string {
@@ -628,7 +632,9 @@ function JobRunsPanel() {
     queryFn: () => fetchJobs(),
     staleTime: 60_000,
   });
-  const failing = (data ?? []).filter((j) => !j.last.ok).length;
+  const failing = (data ?? []).filter((j) => j.last && !j.last.ok).length;
+  const stale = (data ?? []).filter((j) => j.stale).length;
+  const bad = failing + stale;
 
   return (
     <details className="group mt-12 rounded-xl border border-border/60 bg-card/30 p-4">
@@ -640,8 +646,13 @@ function JobRunsPanel() {
           <div className="font-semibold">Automatika za 24 hodín</div>
           <div className="text-xs text-muted-foreground">
             {data
-              ? failing
-                ? `${failing} z ${data.length} úloh naposledy zlyhalo`
+              ? bad
+                ? [
+                    failing ? `${failing} z ${data.length} úloh naposledy zlyhalo` : "",
+                    stale ? `${stale} ${stale === 1 ? "úloha nebeží" : "úlohy nebežia"}` : "",
+                  ]
+                    .filter(Boolean)
+                    .join(" · ")
                 : `Všetkých ${data.length} úloh v poriadku`
               : "Behy pravidelných úloh"}
           </div>
@@ -649,10 +660,10 @@ function JobRunsPanel() {
         {data && (
           <span
             className={`rounded-full px-2.5 py-1 text-xs font-medium ${
-              failing ? "bg-destructive/15 text-destructive" : "bg-primary/15 text-primary"
+              bad ? "bg-destructive/15 text-destructive" : "bg-primary/15 text-primary"
             }`}
           >
-            {failing ? "Chyba" : "OK"}
+            {bad ? "Chyba" : "OK"}
           </span>
         )}
         <ChevronDownIcon className="h-4 w-4 text-muted-foreground transition-transform group-open:rotate-180" />
@@ -675,16 +686,19 @@ function JobRunsPanel() {
               <div className="min-w-0">
                 <p className="truncate text-sm font-medium">{JOB_LABEL[j.job] ?? j.job}</p>
                 <p className="truncate text-xs text-muted-foreground">
-                  {relativeTime(j.last.created_at)} · {j.runs24h}× · chyby: {j.failures24h}
-                  {j.last.error ? ` · ${j.last.error}` : ""}
+                  {j.lastSeen ? `spustená ${relativeTime(j.lastSeen)}` : "bez záznamu"}
+                  {j.runs24h ? ` · výsledok ${j.runs24h}× · chyby: ${j.failures24h}` : " · nemala čo hlásiť"}
+                  {j.last?.error ? ` · ${j.last.error}` : ""}
                 </p>
               </div>
               <span
                 className={`shrink-0 rounded-full px-2 py-0.5 text-xs font-medium ${
-                  j.last.ok ? "bg-primary/15 text-primary" : "bg-destructive/15 text-destructive"
+                  j.stale || (j.last && !j.last.ok)
+                    ? "bg-destructive/15 text-destructive"
+                    : "bg-primary/15 text-primary"
                 }`}
               >
-                {j.last.ok ? "OK" : "Chyba"}
+                {j.stale ? "Nebeží" : j.last && !j.last.ok ? "Chyba" : "OK"}
               </span>
             </li>
           ))}

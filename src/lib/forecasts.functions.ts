@@ -39,7 +39,7 @@ export const listAllForecasts = createServerFn({ method: "GET" })
   });
 
 export const getPublicForecastById = createServerFn({ method: "GET" })
-  .inputValidator((input: { id: string }) => input)
+  .validator((input: { id: string }) => input)
   .handler(async ({ data }) => {
     const supabase = createServerSupabaseClient();
     const { data: row, error } = await supabase
@@ -54,7 +54,7 @@ export const getPublicForecastById = createServerFn({ method: "GET" })
 
 export const getForecastById = createServerFn({ method: "GET" })
   .middleware([requireSupabaseAuth])
-  .inputValidator((input: { id: string }) => input)
+  .validator((input: { id: string }) => input)
   .handler(async ({ data, context }) => {
     const { data: row, error } = await context.supabase
       .from("forecasts")
@@ -105,7 +105,7 @@ const forecastFormSchema = z.object({
 
 export const saveForecast = createServerFn({ method: "POST" })
   .middleware([requireSupabaseAuth])
-  .inputValidator((input) => forecastFormSchema.parse(input))
+  .validator((input) => forecastFormSchema.parse(input))
   .handler(async ({ data, context }) => {
     const values = {
       title: data.title,
@@ -147,7 +147,7 @@ export const saveForecast = createServerFn({ method: "POST" })
 
 export const deleteForecast = createServerFn({ method: "POST" })
   .middleware([requireSupabaseAuth])
-  .inputValidator((input: { id: string }) => input)
+  .validator((input: { id: string }) => input)
   .handler(async ({ data, context }) => {
     const { error } = await context.supabase.from("forecasts").delete().eq("id", data.id);
     if (error) throw error;

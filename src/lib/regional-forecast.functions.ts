@@ -8,7 +8,7 @@ export type RegionalForecastResult =
 
 export const generateRegionalForecast = createServerFn({ method: "POST" })
   .middleware([requireSupabaseAuth])
-  .inputValidator((input: { models?: ModelData | null } | undefined) => {
+  .validator((input: { models?: ModelData | null } | undefined) => {
     const models = input?.models ?? null;
     if (models && (!Array.isArray(models.points) || JSON.stringify(models).length > 400_000))
       throw new Error("Neplatné dáta modelov.");

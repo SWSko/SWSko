@@ -22,7 +22,7 @@ const submitSchema = z.object({
 
 /** Verejné: návštevník nahlási chybu webu. Zapisuje len server. */
 export const submitBugReport = createServerFn({ method: "POST" })
-  .inputValidator((input: unknown) => submitSchema.parse(input))
+  .validator((input: unknown) => submitSchema.parse(input))
   .handler(async ({ data }) => {
     // robot vyplnil skryté pole – tváríme sa, že je všetko v poriadku
     if (data.website) return { ok: true as const };
@@ -79,7 +79,7 @@ export const listBugReports = createServerFn({ method: "GET" })
 /** Admin: označí chybu ako vyriešenú / znova otvorí, alebo ju zmaže. */
 export const updateBugReport = createServerFn({ method: "POST" })
   .middleware([requireSupabaseAuth])
-  .inputValidator((input: unknown) =>
+  .validator((input: unknown) =>
     z
       .object({ id: z.string().uuid(), action: z.enum(["resolve", "reopen", "delete"]) })
       .parse(input),

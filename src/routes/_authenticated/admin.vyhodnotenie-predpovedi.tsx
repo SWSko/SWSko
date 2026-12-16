@@ -59,7 +59,6 @@ function ModelTable({ models }: { models: ModelSummary[] }) {
             <th scope="col" className="px-2 py-2 text-right font-medium">Známka</th>
             <th scope="col" className="px-2 py-2 text-right font-medium">Max. teplota</th>
             <th scope="col" className="px-2 py-2 text-right font-medium">Min. teplota</th>
-            <th scope="col" className="px-2 py-2 text-right font-medium">Náraz vetra</th>
             <th scope="col" className="px-2 py-2 text-right font-medium">Zrážky áno/nie</th>
             <th scope="col" className="px-2 py-2 text-right font-medium">Heidke</th>
             <th scope="col" className="px-2 py-2 text-right font-medium">Chyba úhrnu</th>
@@ -84,7 +83,6 @@ function ModelTable({ models }: { models: ModelSummary[] }) {
                 {dec(m.tminMae, "°C")}
                 {m.tminBias != null && <span className="ml-1 text-xs text-muted-foreground">({bias(m.tminBias)})</span>}
               </td>
-              <td className="px-2 py-2 text-right tabular-nums">{dec(m.gustMae, "km/h")}</td>
               <td className="px-2 py-2 text-right tabular-nums">{dec(m.precipHit, "%")}</td>
               <td className="px-2 py-2 text-right tabular-nums">
                 {m.precipHss == null ? "–" : m.precipHss.toLocaleString("sk-SK", { minimumFractionDigits: 2 })}
@@ -330,7 +328,7 @@ function ForecastEvalPage() {
                         {s.models.map((m, i) => (
                           <li key={m.model} className="grid grid-cols-[minmax(0,1fr)_auto] gap-2">
                             <span className="truncate">
-                              {i + 1}. {modelLabel(m.model)} · tepl. {dec(m.tmaxMae, "°C")} / {dec(m.tminMae, "°C")} · vietor {dec(m.gustMae, "km/h")}
+                              {i + 1}. {modelLabel(m.model)} · tepl. {dec(m.tmaxMae, "°C")} / {dec(m.tminMae, "°C")}
                             </span>
                             <span className="tabular-nums">{m.score ?? "–"}</span>
                           </li>
@@ -354,13 +352,13 @@ function ForecastEvalPage() {
       <Card title="Ako sa to počíta" className="mt-6">
         <ul className="list-disc space-y-1.5 pl-5 text-sm text-muted-foreground">
           <li>Každý večer o 23:00 sa pre {EVAL_STATIONS.length} staníc SHMÚ uloží, čo jednotlivé modely predpovedajú na zajtrajšok.</li>
-          <li>Po skončení dňa sa doplní namerané maximum a minimum teploty, najsilnejší náraz vetra a úhrn zrážok za celý deň.</li>
-          <li>Pri teplote a vetre je uvedená priemerná chyba; číslo v zátvorke hovorí, či model predpovedá teplejšie (+) alebo chladnejšie (−).</li>
+          <li>Po skončení dňa sa doplní namerané maximum a minimum teploty, a úhrn zrážok za celý deň.</li>
+          <li>Pri teplote je uvedená priemerná chyba; číslo v zátvorke hovorí, či model predpovedá teplejšie (+) alebo chladnejšie (−).</li>
           <li>„Zrážky áno/nie“ je podiel dní, keď model správne určil, či spadne aspoň 0,5 mm.</li>
           <li>„Heidke“ hodnotí to isté, ale odpočíta náhodné trafenie: 1 = bezchybne, 0 = nie lepšie ako náhoda. Model, ktorý stále hlási sucho, tak nezíska vysoké skóre len preto, že väčšinou neprší.</li>
           <li>„Chyba úhrnu“ je priemerná chyba v mm len v dňoch, keď pršalo alebo model dážď predpovedal.</li>
-          <li>Známka 0–100 sa skladá z teploty (50 %), zrážok (30 %) a vetra (20 %). Chyba teploty 4 °C alebo nárazu 25 km/h znamená nula bodov. Zrážky sú z polovice Heidke a z polovice chyba úhrnu (10 mm = nula bodov).</li>
-          <li>Známka sa počíta len zo zložiek, ktoré majú všetky modely v danom rebríčku, aby model bez údajov o vetre či zrážkach nebol zvýhodnený.</li>
+          <li>Známka 0–100 sa skladá z teploty (60 %) a zrážok (40 %). Chyba teploty 4 °C znamená nula bodov. Vietor sa nehodnotí, lebo náraz meria len málo staníc. Zrážky sú z polovice Heidke a z polovice chyba úhrnu (10 mm = nula bodov).</li>
+          <li>Známka sa počíta len zo zložiek, ktoré majú všetky modely v danom rebríčku, aby model bez údajov o zrážkach nebol zvýhodnený.</li>
           <li>Rebríčky sa počítajú až odo dňa, keď mali predpoveď všetky modely, aby žiadny nemal viac ani menej dní než ostatné.</li>
           <li>Víťazom dňa v jednej veličine môže byť len model, ktorý ju predpovedal pre najviac staníc.</li>
         </ul>

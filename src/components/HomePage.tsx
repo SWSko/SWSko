@@ -14,6 +14,8 @@ import HomeDistrictWarnings from "@/components/HomeDistrictWarnings";
 import HomeDayRecords from "@/components/HomeDayRecords";
 
 import HomeTemperatureMap from "@/components/HomeTemperatureMap";
+import SetupReminder from "@/components/SetupReminder";
+import SeasonalShortcuts from "@/components/SeasonalShortcuts";
 import { useHomeCountry } from "@/hooks/useHomeCountry";
 import { useT } from "@/i18n";
 
@@ -112,6 +114,10 @@ export default function HomePage({ fixedCountry }: { fixedCountry?: CountryCode 
 function SkHome() {
   return (
     <>
+      <ClientOnly fallback={null}>
+        <SectionBoundary><SetupReminder /></SectionBoundary>
+      </ClientOnly>
+      <SeasonalShortcuts />
       <ClientOnly fallback={null}>
         <SectionBoundary><HomeDistrictWarnings /></SectionBoundary>
       </ClientOnly>

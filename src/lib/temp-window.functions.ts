@@ -7,7 +7,7 @@ export type { WindowExtremes, WindowStation };
 
 /** Extrémy za nočné (18:00 → 09:00) alebo denné (06:00 → 21:00) okno. */
 export const getTempWindowExtremes = createServerFn({ method: "GET" })
-  .inputValidator((input: { mode: "night" | "day" }) => ({
+  .validator((input: { mode: "night" | "day" }) => ({
     mode: input?.mode === "day" ? ("day" as const) : ("night" as const),
   }))
   .handler(async ({ data }): Promise<WindowExtremes> => {

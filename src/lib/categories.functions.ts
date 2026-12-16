@@ -35,7 +35,7 @@ const categoryFormSchema = z.object({
 
 export const saveCategory = createServerFn({ method: "POST" })
   .middleware([requireSupabaseAuth])
-  .inputValidator((input) => categoryFormSchema.parse(input))
+  .validator((input) => categoryFormSchema.parse(input))
   .handler(async ({ data, context }) => {
     const values = {
       name: data.name,
@@ -66,7 +66,7 @@ export const saveCategory = createServerFn({ method: "POST" })
 
 export const deleteCategory = createServerFn({ method: "POST" })
   .middleware([requireSupabaseAuth])
-  .inputValidator((input: { id: string }) => input)
+  .validator((input: { id: string }) => input)
   .handler(async ({ data, context }) => {
     const { error } = await context.supabase.from("categories").delete().eq("id", data.id);
     if (error) throw error;

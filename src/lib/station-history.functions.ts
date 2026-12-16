@@ -27,7 +27,7 @@ function historyTable(
 
 /** Priebeh teploty a vetra jednej stanice za posledných 24 hodín. */
 export const getStationHistory = createServerFn({ method: "GET" })
-  .inputValidator((input: unknown) =>
+  .validator((input: unknown) =>
     z.object({ stationId: z.string().max(40), country: countrySchema }).parse(input),
   )
   .handler(async ({ data }): Promise<StationHistoryPoint[]> => {
@@ -56,7 +56,7 @@ export type StationDailyRow = {
  * náraz vetra. Počíta sa priamo z uložených meraní danej krajiny.
  */
 export const getStationDailyLog = createServerFn({ method: "GET" })
-  .inputValidator((input: unknown) =>
+  .validator((input: unknown) =>
     z
       .object({
         stationId: z.string().max(40),

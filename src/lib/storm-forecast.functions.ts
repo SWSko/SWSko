@@ -42,7 +42,7 @@ function parseSetting(value: unknown): StormForecast {
 
 /** Verejné čítanie — vráti predpoveď len ak je zapnutá a stále platná. */
 export const getStormForecast = createServerFn({ method: "GET" })
-  .inputValidator((input: unknown) => kindSchema.parse(input ?? {}))
+  .validator((input: unknown) => kindSchema.parse(input ?? {}))
   .handler(async ({ data }) => {
     const supabase = createServerSupabaseClient();
     const { data: row } = await supabase
@@ -59,7 +59,7 @@ export const getStormForecast = createServerFn({ method: "GET" })
 /** Načítanie pre admina vrátane vypnutej alebo neplatnej predpovede. */
 export const getStormForecastAdmin = createServerFn({ method: "GET" })
   .middleware([requireSupabaseAuth])
-  .inputValidator((input: unknown) => kindSchema.parse(input ?? {}))
+  .validator((input: unknown) => kindSchema.parse(input ?? {}))
   .handler(async ({ data, context }) => {
     const { data: row, error } = await context.supabase
       .from("site_settings")
@@ -82,7 +82,7 @@ const saveSchema = z.object({
 
 export const saveStormForecast = createServerFn({ method: "POST" })
   .middleware([requireSupabaseAuth])
-  .inputValidator((input: unknown) => saveSchema.parse(input))
+  .validator((input: unknown) => saveSchema.parse(input))
   .handler(async ({ data, context }) => {
     const value: StormForecast = {
       enabled: data.enabled,

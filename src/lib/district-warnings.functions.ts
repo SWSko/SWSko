@@ -66,7 +66,7 @@ export const getDistrictWarningsAdmin = createServerFn({ method: "GET" })
 
 export const saveDistrictWarnings = createServerFn({ method: "POST" })
   .middleware([requireSupabaseAuth])
-  .inputValidator((input: unknown) => warningsSchema.omit({ updated_at: true }).parse(input))
+  .validator((input: unknown) => warningsSchema.omit({ updated_at: true }).parse(input))
   .handler(async ({ data, context }) => {
     // Predchádzajúci stav kvôli push len pre novo pridané okresy.
     const { data: prevRow } = await context.supabase

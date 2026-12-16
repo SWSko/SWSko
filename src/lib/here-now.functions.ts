@@ -14,7 +14,7 @@ const inputSchema = z.object({
 
 /** Prehľad situácie okolo zadaných GPS súradníc (teplota, vietor, hlásenia, zrážky, búrky). */
 export const getHereNow = createServerFn({ method: "POST" })
-  .inputValidator((input: unknown) => inputSchema.parse(input))
+  .validator((input: unknown) => inputSchema.parse(input))
   .handler(async ({ data }): Promise<HereNow> => {
     const { buildHereNow } = await import("./here-now.server");
     const origin = new URL(getRequest().url).origin;

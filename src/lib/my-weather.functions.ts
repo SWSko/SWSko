@@ -27,7 +27,7 @@ const inputSchema = z.object({ okres: z.string().trim().min(1).max(80) });
  * Číta iba verejné dáta, žiadne osobné údaje sa nevracajú.
  */
 export const getMyWeather = createServerFn({ method: "GET" })
-  .inputValidator((input: unknown) => inputSchema.parse(input))
+  .validator((input: unknown) => inputSchema.parse(input))
   .handler(async ({ data }): Promise<MyWeather> => {
     const okres = data.okres;
     const neighbors = OKRES_NEIGHBORS[okres] ?? [];

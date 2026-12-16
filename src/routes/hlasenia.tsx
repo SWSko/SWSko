@@ -1,6 +1,6 @@
 import { REPORT_FAB_CLASS } from "@/components/layout/ReportFab";
 import { useT } from "@/i18n";
-import { createFileRoute, ClientOnly } from "@tanstack/react-router";
+import { createFileRoute, ClientOnly, useMatch } from "@tanstack/react-router";
 import { useServerFn } from "@tanstack/react-start";
 import { useSuspenseQuery, useQuery, useQueryClient, queryOptions } from "@tanstack/react-query";
 import { Suspense, useEffect, useMemo, useState } from "react";
@@ -16,6 +16,7 @@ import { Button } from "@/components/ui/button";
 import { toast } from "sonner";
 import { MapPin, Loader2, Plus, RefreshCw, Trash2 } from "lucide-react";
 import { useIsStaff } from "@/hooks/useIsStaff";
+import { javLabel } from "@/lib/jav-i18n";
 import { JAV_STYLE, JAV_TYPES, styleForJav } from "@/lib/jav-style";
 import { Filter } from "lucide-react";
 import {
@@ -54,12 +55,20 @@ const TIMELINE_STEPS = 36;
 const REPORT_WINDOW_MS = 45 * 60 * 1000;
 
 export const Route = createFileRoute("/hlasenia")({
-  ssr: false,
+  // Dáta sa načítajú už na serveri (text hlásení pre vyhľadávače), mapa sa kreslí až v prehliadači.
+  ssr: "data-only",
   loader: async ({ context }) => {
-    await Promise.all([
-      context.queryClient.ensureQueryData(reportsQuery(() => listReports())),
-      context.queryClient.ensureQueryData(okresCountsQuery(() => listReportsByOkres())),
-    ]);
+    try {
+      const [reports] = await Promise.all([
+        context.queryClient.ensureQueryData(reportsQuery(() => listReports())),
+        context.queryClient.ensureQueryData(okresCountsQuery(() => listReportsByOkres())),
+      ]);
+      return { seoReports: reports.slice(0, 30) };
+    } catch (e) {
+      // na serveri radšej prázdny zoznam ako chybová stránka; v prehliadači sa chyba ukáže
+      if (typeof window !== "undefined") throw e;
+      return { seoReports: [] as Report[] };
+    }
   },
   head: () => ({
     meta: [
@@ -87,7 +96,17 @@ export const Route = createFileRoute("/hlasenia")({
   notFoundComponent: () => null,
 });
 
+const seoTime = (iso: string) =>
+  new Date(iso).toLocaleTimeString("sk-SK", {
+    hour: "2-digit",
+    minute: "2-digit",
+    timeZone: "Europe/Bratislava",
+  });
+
 function ReportsSeoFallback() {
+  const t = useT();
+  const match = useMatch({ from: "/hlasenia", shouldThrow: false });
+  const reports = match?.loaderData?.seoReports ?? [];
   return (
     <div className="mx-auto w-full max-w-7xl px-4 py-6 sm:px-6">
       <h1 className="text-2xl font-bold tracking-tight sm:text-3xl">Hlásenia počasia</h1>
@@ -97,6 +116,20 @@ function ReportsSeoFallback() {
         viditeľné 45 minút, doplnené o automatické hlásenia z meteostaníc a fotky od ľudí. Nahlásiť
         počasie vo svojom okolí môže ktokoľvek.
       </p>
+      <h2 className="mt-6 text-lg font-semibold">Hlásenia za posledných 45 minút</h2>
+      {reports.length === 0 ? (
+        <p className="mt-2 text-sm text-muted-foreground">Momentálne nie sú žiadne hlásenia.</p>
+      ) : (
+        <ul className="mt-2 space-y-1 text-sm">
+          {reports.map((r) => (
+            <li key={r.id}>
+              <strong>{javLabel(r.typ_javu, t)}</strong> – {r.lokalita}
+              {r.okres ? ` (okres ${r.okres})` : ""}, {seoTime(r.created_at)}
+              {r.text_hlasenia ? `: ${r.text_hlasenia}` : ""}
+            </li>
+          ))}
+        </ul>
+      )}
     </div>
   );
 }

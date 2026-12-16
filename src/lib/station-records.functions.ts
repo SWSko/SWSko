@@ -18,7 +18,7 @@ export type StationRecords = {
 
 /** Rekordy jednej meteostanice (predpočítané dennou úlohou). */
 export const getStationRecords = createServerFn({ method: "GET" })
-  .inputValidator((input: unknown) => z.object({ stationId: z.string().max(40) }).parse(input))
+  .validator((input: unknown) => z.object({ stationId: z.string().max(40) }).parse(input))
   .handler(async ({ data }): Promise<StationRecords | null> => {
     setResponseHeader("Cache-Control", "public, max-age=600, s-maxage=1800");
     return cached(`station-records:${data.stationId}`, 30 * 60_000, async () => {

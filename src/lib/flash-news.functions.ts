@@ -34,7 +34,7 @@ const countryInput = z.object({
 
 /** Aktívne flash správy zvolenej krajiny (plus tie pre všetky krajiny). */
 export const listActiveFlashNews = createServerFn({ method: "GET" })
-  .inputValidator((input: unknown) => countryInput.parse(input ?? {}))
+  .validator((input: unknown) => countryInput.parse(input ?? {}))
   .handler(async ({ data: input }) => {
     const supabase = createServerSupabaseClient();
     const { data, error } = await supabase
@@ -76,7 +76,7 @@ const upsertSchema = z.object({
 
 export const saveFlashNews = createServerFn({ method: "POST" })
   .middleware([requireSupabaseAuth])
-  .inputValidator((input: unknown) => upsertSchema.parse(input))
+  .validator((input: unknown) => upsertSchema.parse(input))
   .handler(async ({ data, context }) => {
     if (data.id) {
       // úprava (napr. skryť/zobraziť) mení len poslané polia – platnosť, zdroj
@@ -113,7 +113,7 @@ export const saveFlashNews = createServerFn({ method: "POST" })
 
 export const deleteFlashNews = createServerFn({ method: "POST" })
   .middleware([requireSupabaseAuth])
-  .inputValidator((input: { id: string }) => input)
+  .validator((input: { id: string }) => input)
   .handler(async ({ data, context }) => {
     const { error } = await context.supabase.from("flash_news").delete().eq("id", data.id);
     if (error) throw error;

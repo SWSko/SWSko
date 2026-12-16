@@ -22,7 +22,7 @@ export type StationPrecipResult = {
  * celú zrážkomernú sieť, ostatné obdobia skladá z histórie automatických staníc.
  */
 export const getStationPrecipSums = createServerFn({ method: "GET" })
-  .inputValidator((input: unknown) =>
+  .validator((input: unknown) =>
     z
       .object({ hours: z.number().int().min(1).max(48).default(24) })
       .parse(input ?? {}),
@@ -46,7 +46,7 @@ export const getPrecipHistoryBounds = createServerFn({ method: "GET" })
 
 /** One hour per invocation keeps archive retrieval within request limits. */
 export const preparePrecipArchiveHour = createServerFn({ method: "GET" })
-  .inputValidator((input: unknown) => {
+  .validator((input: unknown) => {
     const { hour } = z.object({ hour: z.number().int().multipleOf(3_600_000) }).parse(input);
     if (hour < Date.now() - 50 * 3_600_000 || hour > Date.now()) throw new Error("Obdobie je mimo dostupných 48 hodín.");
     return { hour };
@@ -58,7 +58,7 @@ export const preparePrecipArchiveHour = createServerFn({ method: "GET" })
   });
 
 export const getStationPrecipRange = createServerFn({ method: "GET" })
-  .inputValidator((input: unknown) => {
+  .validator((input: unknown) => {
     const range = z.object({ from: z.string().datetime({ offset: true }), to: z.string().datetime({ offset: true }) }).parse(input);
     const invalid = validatePrecipRange(range);
     if (invalid) throw new Error(invalid);

@@ -60,7 +60,7 @@ export const listArticles = createServerFn({ method: "GET" }).handler(async () =
 });
 
 export const getArticleBySlug = createServerFn({ method: "GET" })
-  .inputValidator((input: { slug: string }) => input)
+  .validator((input: { slug: string }) => input)
   .handler(async ({ data }) => {
     const supabase = createServerSupabaseClient();
     const { data: article, error } = await supabase
@@ -93,7 +93,7 @@ export const listAllArticles = createServerFn({ method: "GET" })
 
 export const getArticleBySlugForEdit = createServerFn({ method: "GET" })
   .middleware([requireSupabaseAuth])
-  .inputValidator((input: { slug: string }) => input)
+  .validator((input: { slug: string }) => input)
   .handler(async ({ data, context }) => {
     const { data: article, error } = await context.supabase
       .from("articles")
@@ -149,7 +149,7 @@ async function flashForPublishedArticle(
 
 export const saveArticle = createServerFn({ method: "POST" })
   .middleware([requireSupabaseAuth])
-  .inputValidator((input) => articleFormSchema.parse(input))
+  .validator((input) => articleFormSchema.parse(input))
   .handler(async ({ data, context }) => {
     const values = {
       title: data.title,
@@ -203,7 +203,7 @@ export const saveArticle = createServerFn({ method: "POST" })
 
 export const deleteArticle = createServerFn({ method: "POST" })
   .middleware([requireSupabaseAuth])
-  .inputValidator((input: { id: string }) => input)
+  .validator((input: { id: string }) => input)
   .handler(async ({ data, context }) => {
     const { error } = await context.supabase.from("articles").delete().eq("id", data.id);
     if (error) throw error;

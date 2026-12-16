@@ -47,7 +47,7 @@ export const reportSchema = z.object({
 export type Report = z.infer<typeof reportSchema>;
 
 export const listReports = createServerFn({ method: "GET" })
-  .inputValidator(countryInput)
+  .validator(countryInput)
   .handler(async ({ data: input }) => {
   const { supabaseAdmin: supabase } = await import("@/integrations/supabase/client.server");
   const cutoff = new Date(Date.now() - 45 * 60 * 1000).toISOString();
@@ -66,7 +66,7 @@ export const listReports = createServerFn({ method: "GET" })
 });
 
 export const listReportsByOkres = createServerFn({ method: "GET" })
-  .inputValidator(countryInput)
+  .validator(countryInput)
   .handler(async ({ data: input }) => {
   const { supabaseAdmin: supabase } = await import("@/integrations/supabase/client.server");
   const cutoff = new Date(Date.now() - 45 * 60 * 1000).toISOString();
@@ -92,7 +92,7 @@ export const listReportsByOkres = createServerFn({ method: "GET" })
  * Slúži pre časovú os na mape hlásení.
  */
 export const listReportsHistory = createServerFn({ method: "GET" })
-  .inputValidator(countryInput)
+  .validator(countryInput)
   .handler(async ({ data: input }) => {
   const { supabaseAdmin: supabase } = await import("@/integrations/supabase/client.server");
   const cutoff = new Date(Date.now() - 6 * 60 * 60 * 1000).toISOString();
@@ -147,7 +147,7 @@ const createReportSchema = z.object({
 
 // Anonymous-friendly submit: uses anon client so anyone can insert.
 export const createReport = createServerFn({ method: "POST" })
-  .inputValidator((input: unknown) => createReportSchema.parse(input))
+  .validator((input: unknown) => createReportSchema.parse(input))
   .handler(async ({ data }) => {
     // Derive author identity from the bearer token, never from client input.
     // Anonymous callers submit with author_id + author_name = NULL.
@@ -282,7 +282,7 @@ export const createReport = createServerFn({ method: "POST" })
 
 export const deleteReport = createServerFn({ method: "POST" })
   .middleware([requireSupabaseAuth])
-  .inputValidator((input: unknown) => z.object({ id: z.string().uuid() }).parse(input))
+  .validator((input: unknown) => z.object({ id: z.string().uuid() }).parse(input))
   .handler(async ({ data, context }) => {
     const { data: deleted, error } = await context.supabase.from("reports").delete().eq("id", data.id).select("id");
     if (error) throw error;
@@ -292,7 +292,7 @@ export const deleteReport = createServerFn({ method: "POST" })
 
 /** Hlásenia snehovej pokrývky za posledných SNOW_WINDOW_HOURS hodín (stránka /snehova-pokryvka). */
 export const listSnowReports = createServerFn({ method: "GET" })
-  .inputValidator(countryInput)
+  .validator(countryInput)
   .handler(async ({ data: input }) => {
     const { supabaseAdmin: supabase } = await import("@/integrations/supabase/client.server");
     const cutoff = new Date(Date.now() - SNOW_WINDOW_HOURS * 60 * 60 * 1000).toISOString();

@@ -229,7 +229,7 @@ async function build(country: CountryCode): Promise<LiveStrip> {
 
 /** Živý pás „čo sa deje práve teraz" pre úvodnú stránku. Cache 60 s. */
 export const getLiveStrip = createServerFn({ method: "GET" })
-  .inputValidator((input: unknown) =>
+  .validator((input: unknown) =>
     z.object({ country: z.string() }).parse(input),
   )
   .handler(async ({ data }): Promise<LiveStrip> => {
