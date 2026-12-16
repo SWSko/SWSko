@@ -22,26 +22,41 @@ export const Route = createFileRoute("/predpoved-okresy")({
   validateSearch: (search: Record<string, unknown>) => ({
     okres: typeof search["okres"] === "string" ? (search["okres"] as string) : undefined,
   }),
-  head: () => ({
-    meta: [
-      { property: "og:url", content: "https://swsko.sk/predpoved-okresy" },
-      { title: "Predpoveď na 7 dní podľa okresov — modely | SWS" },
-      {
-        name: "description",
-        content:
-          "Vyber si svoj okres a porovnaj predpovedné modely: teplota vzduchu, zrážky, šanca na búrky a vietor na najbližších 7 dní – automatické výstupy modelov.",
-      },
-      { property: "og:title", content: "Predpoveď na 7 dní pre každý okres" },
-      {
-        property: "og:description",
-        content:
-          "Porovnanie modelov ICON, ICON-D2, ECMWF, GFS, ARPEGE, UKMO a HARMONIE pre okresy SR.",
-      },
-      { property: "og:type", content: "website" },
-      { name: "twitter:card", content: "summary_large_image" },
-    ],
-    links: [{ rel: "canonical", href: "https://swsko.sk/predpoved-okresy" }],
-  }),
+  head: ({ match }) => {
+    // Každý okres má vlastný názov, popis a canonical, aby ho Google indexoval samostatne.
+    const name = match.search.okres ? findDistrict("SK", match.search.okres)?.name : undefined;
+    const url = name
+      ? `https://swsko.sk/predpoved-okresy?okres=${encodeURIComponent(name)}`
+      : "https://swsko.sk/predpoved-okresy";
+    const title = name
+      ? `Počasie ${name} – predpoveď na 7 dní | SWS`
+      : "Predpoveď na 7 dní podľa okresov — modely | SWS";
+    const description = name
+      ? `Predpoveď počasia pre okres ${name} na 7 dní: teplota vzduchu, zrážky a sneh, šanca na búrky a vietor podľa modelov ALADIN, ICON, ECMWF, GFS a ďalších.`
+      : "Vyber si svoj okres a porovnaj predpovedné modely: teplota vzduchu, zrážky, šanca na búrky a vietor na najbližších 7 dní – automatické výstupy modelov.";
+    return {
+      meta: [
+        { property: "og:url", content: url },
+        { title },
+        { name: "description", content: description },
+        {
+          property: "og:title",
+          content: name
+            ? `Počasie ${name} – predpoveď na 7 dní`
+            : "Predpoveď na 7 dní pre každý okres",
+        },
+        {
+          property: "og:description",
+          content: name
+            ? description
+            : "Porovnanie modelov ICON, ICON-D2, ECMWF, GFS, ARPEGE, UKMO a HARMONIE pre okresy SR.",
+        },
+        { property: "og:type", content: "website" },
+        { name: "twitter:card", content: "summary_large_image" },
+      ],
+      links: [{ rel: "canonical", href: url }],
+    };
+  },
   component: DistrictForecastPage,
 });
 

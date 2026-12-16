@@ -81,9 +81,25 @@ export const Route = createFileRoute("/hlasenia")({
     links: [{ rel: "canonical", href: "https://swsko.sk/hlasenia" }],
   }),
   component: ReportsPage,
+  // Stránka sa vykresľuje až v prehliadači (mapa); server pošle aspoň nadpis a popis pre vyhľadávače.
+  pendingComponent: ReportsSeoFallback,
   errorComponent: ReportsError,
   notFoundComponent: () => null,
 });
+
+function ReportsSeoFallback() {
+  return (
+    <div className="mx-auto w-full max-w-7xl px-4 py-6 sm:px-6">
+      <h1 className="text-2xl font-bold tracking-tight sm:text-3xl">Hlásenia počasia</h1>
+      <p className="mt-2 max-w-3xl text-sm text-muted-foreground">
+        Mapa okresov Slovenska s aktuálnymi hláseniami počasia od komunity: búrky, krupobitie, silný
+        vietor, prívalový dážď, záplavy, sneženie, poľadovica, hmla či tornádo. Hlásenia sú na mape
+        viditeľné 45 minút, doplnené o automatické hlásenia z meteostaníc a fotky od ľudí. Nahlásiť
+        počasie vo svojom okolí môže ktokoľvek.
+      </p>
+    </div>
+  );
+}
 
 function ReportsError() {
   const t = useT();

@@ -1,5 +1,5 @@
 import { Suspense } from "react";
-import { HeatModeToggle } from "@/components/HeatLayer";
+import { HeatModeToggle } from "@/components/HeatToggle";
 import { Link } from "@tanstack/react-router";
 import { ClientOnly } from "@tanstack/react-router";
 import { useQuery } from "@tanstack/react-query";

@@ -12,7 +12,7 @@ import {
   Loader2,
   RotateCw,
 } from "lucide-react";
-import { forecastPoint } from "@/lib/district-lookup";
+import { findDistrict, forecastPoint } from "@/lib/district-lookup";
 import DistrictPicker from "@/components/DistrictPicker";
 import { dayRisks, type Risk } from "@/lib/forecast-risks";
 import { COUNTRIES, type CountryCode } from "@/lib/countries";
@@ -334,7 +334,9 @@ export default function DistrictForecastView({
           </span>
           <div>
             <h1 className="text-2xl font-bold tracking-tight sm:text-4xl">
-              Predpoveď na {FORECAST_DAYS} dní podľa okresov {country === "CZ" ? "(Česko)" : ""}
+              {okres && findDistrict(country, okres)
+                ? `Počasie ${okres} – predpoveď na ${FORECAST_DAYS} dní`
+                : `Predpoveď na ${FORECAST_DAYS} dní podľa okresov${country === "CZ" ? " (Česko)" : ""}`}
             </h1>
             <p className="mt-2 hidden max-w-2xl text-sm text-muted-foreground sm:block">
               Vyber si okres v krajine {countryName} a porovnaj, čo hovoria jednotlivé predpovedné

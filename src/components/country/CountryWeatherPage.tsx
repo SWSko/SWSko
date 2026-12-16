@@ -1,5 +1,5 @@
 import { Suspense, useMemo, useState } from "react";
-import { HeatModeToggle } from "@/components/HeatLayer";
+import { HeatModeToggle } from "@/components/HeatToggle";
 import { ClientOnly } from "@tanstack/react-router";
 import { useServerFn } from "@tanstack/react-start";
 import { useQuery } from "@tanstack/react-query";

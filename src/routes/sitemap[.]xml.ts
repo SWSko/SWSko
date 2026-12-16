@@ -87,7 +87,7 @@ export const Route = createFileRoute("/sitemap.xml")({
         try {
           const { createServerSupabaseClient } = await import("@/lib/supabase-helpers");
           const supabase = createServerSupabaseClient();
-          const [articles, entries] = await Promise.all([
+          const [articles, entries, forecasts] = await Promise.all([
             supabase
               .from("articles")
               .select("slug, updated_at")
@@ -98,11 +98,23 @@ export const Route = createFileRoute("/sitemap.xml")({
               .select("slug, updated_at")
               .eq("status", "published")
               .limit(1000),
+            // jednotlivé predpovede (napr. „Predpoveď na utorok 15. 12.“)
+            supabase
+              .from("forecasts")
+              .select("id, published_at")
+              .eq("is_published", true)
+              .order("published_at", { ascending: false })
+              .limit(1000),
           ]);
           for (const a of articles.data ?? [])
             urls.push({
               loc: `${origin}/aktuality/${a.slug as string}`,
               lastmod: (a.updated_at as string | null) ?? undefined,
+            });
+          for (const f of forecasts.data ?? [])
+            urls.push({
+              loc: `${origin}/predpovede/${f.id as string}`,
+              lastmod: (f.published_at as string | null) ?? undefined,
             });
           for (const e of entries.data ?? [])
             urls.push({
