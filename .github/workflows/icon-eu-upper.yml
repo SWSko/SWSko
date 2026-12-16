@@ -2,9 +2,8 @@ name: ICON-EU výškové polia (admin)
 
 # Rovnaké výškové polia a vzorce ako ALADIN (scripts/aladin/upper.py) pre /admin/model-icon-eu.
 # Po 3 h do +120 h, ~80 polí na termín (~3 GB sťahovania z DWD).
+# Spúšťa ho len plánovač webu (aladin-dispatch, každých 10 min), keď je nový úplný beh; inak sa nespúšťa.
 on:
-  schedule:
-    - cron: "35 3,4,9,10,15,16,21,22 * * *"
   workflow_dispatch:
     inputs:
       force:

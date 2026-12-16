@@ -1,10 +1,8 @@
 name: ICON-EU mapy
 
 # Hlavné behy ICON-EU 00/06/12/18 UTC sú na opendata.dwd.de celé (do +120 h) približne o 3–4 h neskôr.
-# Spúšťa ho hlavne plánovač webu (aladin-dispatch); cron je záloha. Spracovaný beh skript hneď preskočí.
+# Spúšťa ho len plánovač webu (aladin-dispatch, každých 10 min), keď je nový úplný beh; inak sa nespúšťa.
 on:
-  schedule:
-    - cron: "25 3,4,9,10,15,16,21,22 * * *"
   workflow_dispatch:
     inputs:
       force:

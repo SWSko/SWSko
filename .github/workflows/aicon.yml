@@ -1,10 +1,8 @@
 name: AICON mapy (admin)
 
 # AICON (model DWD na strojovom učení), behy 00/06/12/18 UTC do +120 h.
-# Spúšťa ho hlavne plánovač webu (aladin-dispatch); cron je záloha. Spracovaný beh skript hneď preskočí.
+# Spúšťa ho len plánovač webu (aladin-dispatch, každých 10 min), keď je nový úplný beh; inak sa nespúšťa.
 on:
-  schedule:
-    - cron: "20 4,5,10,11,16,17,22,23 * * *"
   workflow_dispatch:
     inputs:
       force:

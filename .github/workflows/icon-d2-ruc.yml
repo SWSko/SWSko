@@ -1,10 +1,8 @@
 name: ICON-D2-RUC mapy (admin)
 
 # ICON-D2-RUC: nový beh každú hodinu (do +27 h), na serveri asi o 1 h neskôr.
-# Spúšťa ho hlavne plánovač webu (aladin-dispatch); cron je záloha. Spracovaný beh skript hneď preskočí.
+# Spúšťa ho len plánovač webu (aladin-dispatch, každých 10 min), keď je nový úplný beh; inak sa nespúšťa.
 on:
-  schedule:
-    - cron: "55 * * * *"
   workflow_dispatch:
     inputs:
       force:

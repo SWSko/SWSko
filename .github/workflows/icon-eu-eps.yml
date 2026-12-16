@@ -1,10 +1,8 @@
 name: ICON-EU-EPS pravdepodobnosti (admin)
 
 # Ansámbel ICON-EU-EPS (40 členov), behy 00 a 12 UTC do +120 h, na serveri asi o 4 h neskôr.
-# Spúšťa ho hlavne plánovač webu (aladin-dispatch); cron je záloha. Spracovaný beh skript hneď preskočí.
+# Spúšťa ho len plánovač webu (aladin-dispatch, každých 10 min), keď je nový úplný beh; inak sa nespúšťa.
 on:
-  schedule:
-    - cron: "40 4,5,16,17 * * *"
   workflow_dispatch:
     inputs:
       force:
