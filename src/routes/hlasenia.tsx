@@ -1,5 +1,6 @@
 import { REPORT_FAB_CLASS } from "@/components/layout/ReportFab";
 import { useT } from "@/i18n";
+import ReportStillValid from "@/components/ReportStillValid";
 import { createFileRoute, ClientOnly, useMatch } from "@tanstack/react-router";
 import { useServerFn } from "@tanstack/react-start";
 import { useSuspenseQuery, useQuery, useQueryClient, queryOptions } from "@tanstack/react-query";
@@ -17,6 +18,7 @@ import { toast } from "sonner";
 import { MapPin, Loader2, Plus, RefreshCw, Trash2 } from "lucide-react";
 import { useIsStaff } from "@/hooks/useIsStaff";
 import { javLabel } from "@/lib/jav-i18n";
+import { reportActiveAt } from "@/lib/report-validity";
 import { JAV_STYLE, JAV_TYPES, styleForJav } from "@/lib/jav-style";
 import { Filter } from "lucide-react";
 import {
@@ -52,7 +54,6 @@ const okresCountsQuery = (fetcher: () => Promise<Record<string, number>>) =>
 /** Časová os: 6 hodín po 10 minútach, posledný krok = teraz. */
 const TIMELINE_STEP_MS = 10 * 60 * 1000;
 const TIMELINE_STEPS = 36;
-const REPORT_WINDOW_MS = 45 * 60 * 1000;
 
 export const Route = createFileRoute("/hlasenia")({
   // Dáta sa načítajú už na serveri (text hlásení pre vyhľadávače), mapa sa kreslí až v prehliadači.
@@ -227,10 +228,7 @@ function ReportsPage() {
   const baseReports = useMemo(() => {
     if (isLive) return reports;
     const list = history ?? [];
-    return list.filter((r) => {
-      const t = new Date(r.created_at).getTime();
-      return t <= atTime && t >= atTime - REPORT_WINDOW_MS;
-    });
+    return list.filter((r) => reportActiveAt(r, atTime));
   }, [isLive, reports, history, atTime]);
 
   const filtered = useMemo(() => {
@@ -547,6 +545,7 @@ function RecentList({
                   {r.okres ? ` · ${r.okres}` : ""}
                 </div>
                 {r.text_hlasenia && <p className="mt-1 text-muted-foreground">{r.text_hlasenia}</p>}
+                <ReportStillValid report={r} />
                 <div className="mt-1 flex items-center justify-between gap-2 text-xs text-muted-foreground">
                   <span>— {r.author_name ?? t("map.reports.anonymous")}</span>
                   {isStaff && (

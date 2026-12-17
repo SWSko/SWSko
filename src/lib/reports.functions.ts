@@ -7,6 +7,7 @@ import type { Database } from "@/integrations/supabase/types";
 import { createServerSupabaseClient } from "./supabase-helpers";
 import { AUTO_ONLY_JAV_TYPES, JAV_TYPES } from "./jav-style";
 import { SNOW_JAV, SNOW_WINDOW_HOURS } from "./snow";
+import { activeReportsFilter } from "./report-validity";
 import type { CountryCode } from "./countries";
 
 /** Vstup zoznamov: krajina, ktorej hlásenia chceme (SK je predvolená). */
@@ -42,6 +43,10 @@ export const reportSchema = z.object({
     .nullable()
     .optional()
     .transform((v) => v ?? false),
+  // predĺženie platnosti (hmla, poľadovica); staršie a archivované hlásenia ho nemajú
+  valid_until: z.string().nullable().optional(),
+  confirm_count: z.number().nullable().optional(),
+  confirm_note: z.string().nullable().optional(),
 });
 
 export type Report = z.infer<typeof reportSchema>;
@@ -50,15 +55,14 @@ export const listReports = createServerFn({ method: "GET" })
   .validator(countryInput)
   .handler(async ({ data: input }) => {
     const { supabaseAdmin: supabase } = await import("@/integrations/supabase/client.server");
-    const cutoff = new Date(Date.now() - 45 * 60 * 1000).toISOString();
     const { data: rows, error } = await supabase
       .from("reports")
       .select(
-        "id, typ_javu, lokalita, okres, text_hlasenia, obrazok_url, author_name, lat, lon, created_at, is_auto",
+        "id, typ_javu, lokalita, okres, text_hlasenia, obrazok_url, author_name, lat, lon, created_at, is_auto, valid_until, confirm_count, confirm_note",
       )
       .eq("country", input.country)
       .neq("typ_javu", SNOW_JAV) // snehová pokrývka má vlastnú stránku
-      .gte("created_at", cutoff)
+      .or(activeReportsFilter(Date.now()))
       .order("created_at", { ascending: false })
       .limit(200);
     if (error) throw error;
@@ -69,13 +73,12 @@ export const listReportsByOkres = createServerFn({ method: "GET" })
   .validator(countryInput)
   .handler(async ({ data: input }) => {
     const { supabaseAdmin: supabase } = await import("@/integrations/supabase/client.server");
-    const cutoff = new Date(Date.now() - 45 * 60 * 1000).toISOString();
     const { data, error } = await supabase
       .from("reports")
       .select("okres")
       .eq("country", input.country)
       .neq("typ_javu", SNOW_JAV)
-      .gte("created_at", cutoff)
+      .or(activeReportsFilter(Date.now()))
       .not("okres", "is", null);
     if (error) throw error;
     const counts: Record<string, number> = {};
@@ -98,10 +101,11 @@ export const listReportsHistory = createServerFn({ method: "GET" })
     const cutoff = new Date(Date.now() - 6 * 60 * 60 * 1000).toISOString();
     const cols =
       "id, typ_javu, lokalita, okres, text_hlasenia, obrazok_url, author_name, lat, lon, created_at, is_auto";
+    const liveCols = `${cols}, valid_until, confirm_count, confirm_note`;
     const [live, archived] = await Promise.all([
       supabase
         .from("reports")
-        .select(cols)
+        .select(liveCols)
         .eq("country", input.country)
         .neq("typ_javu", SNOW_JAV)
         .gte("created_at", cutoff)
@@ -322,4 +326,41 @@ export const listSnowReports = createServerFn({ method: "GET" })
       .limit(500);
     if (error) throw error;
     return z.array(reportSchema).parse(rows ?? []);
+  });
+
+/**
+ * „Stále trvá": prihlásený používateľ potvrdí hmlu alebo poľadovicu a hlásenie
+ * sa predĺži o 45 minút (najviac po strop javu). Ďalšie potvrdenie do 10 minút sa ignoruje.
+ */
+export const confirmReport = createServerFn({ method: "POST" })
+  .middleware([requireSupabaseAuth])
+  .validator((input: unknown) => z.object({ id: z.string().uuid() }).parse(input))
+  .handler(async ({ data }) => {
+    const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
+    const { extendedUntil } = await import("./report-validity");
+    const { data: r, error } = await supabaseAdmin
+      .from("reports")
+      .select("id, typ_javu, created_at, valid_until, confirm_count, confirmed_at")
+      .eq("id", data.id)
+      .maybeSingle();
+    if (error) throw error;
+    if (!r) throw new Error("Hlásenie už neplatí.");
+    const now = Date.now();
+    if (r.confirmed_at && now - new Date(r.confirmed_at).getTime() < 10 * 60 * 1000) {
+      return { extended: false, valid_until: r.valid_until };
+    }
+    const until = extendedUntil(r, now);
+    if (!until) return { extended: false, valid_until: r.valid_until };
+    const valid_until = new Date(until).toISOString();
+    const { error: upErr } = await supabaseAdmin
+      .from("reports")
+      .update({
+        valid_until,
+        confirmed_at: new Date(now).toISOString(),
+        confirm_count: r.confirm_count + 1,
+        confirm_note: "Stále platí – potvrdené používateľom",
+      })
+      .eq("id", r.id);
+    if (upErr) throw upErr;
+    return { extended: true, valid_until };
   });

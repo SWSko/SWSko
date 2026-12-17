@@ -1,5 +1,6 @@
 import { createServerFn } from "@tanstack/react-start";
 import { SNOW_JAV } from "./snow";
+import { activeReportsFilter } from "./report-validity";
 import { getRequest } from "@tanstack/react-start/server";
 import { z } from "zod";
 import { createServerSupabaseClient } from "./supabase-helpers";
@@ -52,7 +53,7 @@ export const getMyWeather = createServerFn({ method: "GET" })
         .from("reports")
         .select("typ_javu, lokalita, created_at")
         .neq("typ_javu", SNOW_JAV)
-        .gte("created_at", new Date(now - 45 * 60_000).toISOString())
+        .or(activeReportsFilter(now))
         .eq("okres", okres)
         .order("created_at", { ascending: false })
         .limit(50),

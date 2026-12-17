@@ -4,6 +4,7 @@ import { SNOW_JAV } from "./snow";
  * Poloha sa nikam neukladá — použije sa len na výpočet vzdialeností.
  */
 import { erodeLevels, forEachCluster, clusterPasses, robustLevel } from "./precip-clusters";
+import { activeReportsFilter } from "./report-validity";
 import { cellSizeKm } from "./precip-field";
 import { fetchShmuPrecipGrid } from "./precip.server";
 import { loadObce, nearestObec } from "./obce.server";
@@ -109,7 +110,7 @@ export async function buildHereNow(
       .from("reports")
       .select("typ_javu, lokalita, okres, lat, lon, created_at, is_auto")
       .neq("typ_javu", SNOW_JAV)
-      .gte("created_at", new Date(now - 45 * 60_000).toISOString())
+      .or(activeReportsFilter(now))
       .order("created_at", { ascending: false })
       .limit(300),
     supabase

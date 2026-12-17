@@ -1,5 +1,6 @@
 import MapFullscreen from "@/components/MapFullscreen";
 import SingleReportImageButton from "@/components/SingleReportImageButton";
+import ReportStillValid from "@/components/ReportStillValid";
 import { useHeatMode } from "@/lib/heat";
 import HeatLayer, { HEAT_SCALES, HeatToggle, type HeatPoint } from "@/components/HeatLayer";
 import { useEffect, useMemo, useRef, useState } from "react";
@@ -511,6 +512,7 @@ export default function ReportsMap({
                   {r.text_hlasenia ? (
                     <div className="text-xs text-muted-foreground">{r.text_hlasenia}</div>
                   ) : null}
+                  <ReportStillValid report={r} />
                   <div className="flex items-center justify-between gap-2 text-[11px] text-muted-foreground">
                     <span>
                       —{" "}
