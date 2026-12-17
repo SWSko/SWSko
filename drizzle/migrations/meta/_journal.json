@@ -155,6 +155,13 @@
       "when": 1797363740514,
       "tag": "0021_apply_pending_profile_quake_notification",
       "breakpoints": true
+    },
+    {
+      "idx": 22,
+      "version": "7",
+      "when": 1797505043277,
+      "tag": "0022_apply_report_valid_until",
+      "breakpoints": true
     }
   ]
 }

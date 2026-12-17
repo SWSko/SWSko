@@ -1112,6 +1112,9 @@ export type Database = {
           author_id: string | null
           author_name: string | null
           auto_key: string | null
+          confirm_count: number
+          confirm_note: string | null
+          confirmed_at: string | null
           country: string
           created_at: string
           downvotes: number
@@ -1128,12 +1131,16 @@ export type Database = {
           typ_javu: string
           updated_at: string
           upvotes: number
+          valid_until: string | null
         }
         ComputedFields: never
         Insert: {
           author_id?: string | null
           author_name?: string | null
           auto_key?: string | null
+          confirm_count?: number
+          confirm_note?: string | null
+          confirmed_at?: string | null
           country?: string
           created_at?: string
           downvotes?: number
@@ -1150,11 +1157,15 @@ export type Database = {
           typ_javu: string
           updated_at?: string
           upvotes?: number
+          valid_until?: string | null
         }
         Update: {
           author_id?: string | null
           author_name?: string | null
           auto_key?: string | null
+          confirm_count?: number
+          confirm_note?: string | null
+          confirmed_at?: string | null
           country?: string
           created_at?: string
           downvotes?: number
@@ -1171,6 +1182,7 @@ export type Database = {
           typ_javu?: string
           updated_at?: string
           upvotes?: number
+          valid_until?: string | null
         }
         Relationships: []
       }
