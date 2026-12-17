@@ -1,1665 +1,1665 @@
-export type Json = string | number | boolean | null | { [key: string]: Json | undefined } | Json[];
+export type Json =
+  | string
+  | number
+  | boolean
+  | null
+  | { [key: string]: Json | undefined }
+  | Json[]
 
 export type Database = {
   // Allows to automatically instantiate createClient with right options
   // instead of createClient<Database, { PostgrestVersion: 'XX' }>(URL, KEY)
   __InternalSupabase: {
-    PostgrestVersion: "14.5";
-  };
+    PostgrestVersion: "14.5"
+  }
   public: {
     Tables: {
       articles: {
         Row: {
-          author_id: string | null;
-          author_name: string | null;
-          category_id: string | null;
-          content: string;
-          created_at: string;
-          fb_post_id: string | null;
-          id: string;
-          image_url: string | null;
-          images: string[];
-          legacy_data: Json | null;
-          old_id: number | null;
-          perex: string | null;
-          published_at: string | null;
-          slug: string;
-          status: string;
-          title: string;
-          updated_at: string;
-        };
-        ComputedFields: never;
+          author_id: string | null
+          author_name: string | null
+          category_id: string | null
+          content: string
+          created_at: string
+          fb_post_id: string | null
+          id: string
+          image_url: string | null
+          images: string[]
+          legacy_data: Json | null
+          old_id: number | null
+          perex: string | null
+          published_at: string | null
+          slug: string
+          status: string
+          title: string
+          updated_at: string
+        }
+        ComputedFields: never
         Insert: {
-          author_id?: string | null;
-          author_name?: string | null;
-          category_id?: string | null;
-          content: string;
-          created_at?: string;
-          fb_post_id?: string | null;
-          id?: string;
-          image_url?: string | null;
-          images?: string[];
-          legacy_data?: Json | null;
-          old_id?: number | null;
-          perex?: string | null;
-          published_at?: string | null;
-          slug: string;
-          status?: string;
-          title: string;
-          updated_at?: string;
-        };
+          author_id?: string | null
+          author_name?: string | null
+          category_id?: string | null
+          content: string
+          created_at?: string
+          fb_post_id?: string | null
+          id?: string
+          image_url?: string | null
+          images?: string[]
+          legacy_data?: Json | null
+          old_id?: number | null
+          perex?: string | null
+          published_at?: string | null
+          slug: string
+          status?: string
+          title: string
+          updated_at?: string
+        }
         Update: {
-          author_id?: string | null;
-          author_name?: string | null;
-          category_id?: string | null;
-          content?: string;
-          created_at?: string;
-          fb_post_id?: string | null;
-          id?: string;
-          image_url?: string | null;
-          images?: string[];
-          legacy_data?: Json | null;
-          old_id?: number | null;
-          perex?: string | null;
-          published_at?: string | null;
-          slug?: string;
-          status?: string;
-          title?: string;
-          updated_at?: string;
-        };
+          author_id?: string | null
+          author_name?: string | null
+          category_id?: string | null
+          content?: string
+          created_at?: string
+          fb_post_id?: string | null
+          id?: string
+          image_url?: string | null
+          images?: string[]
+          legacy_data?: Json | null
+          old_id?: number | null
+          perex?: string | null
+          published_at?: string | null
+          slug?: string
+          status?: string
+          title?: string
+          updated_at?: string
+        }
         Relationships: [
           {
-            foreignKeyName: "articles_category_id_fkey";
-            columns: ["category_id"];
-            isOneToOne: false;
-            referencedRelation: "categories";
-            referencedColumns: ["id"];
+            foreignKeyName: "articles_category_id_fkey"
+            columns: ["category_id"]
+            isOneToOne: false
+            referencedRelation: "categories"
+            referencedColumns: ["id"]
           },
-        ];
-      };
+        ]
+      }
       at_station_history: {
         Row: {
-          created_at: string;
-          gust: number | null;
-          humidity: number | null;
-          measured_at: string;
-          pressure: number | null;
-          rain: number | null;
-          station_id: string;
-          station_name: string;
-          temp: number | null;
-          wind: number | null;
-          wind_dir: number | null;
-        };
-        ComputedFields: never;
+          created_at: string
+          gust: number | null
+          humidity: number | null
+          measured_at: string
+          pressure: number | null
+          rain: number | null
+          station_id: string
+          station_name: string
+          temp: number | null
+          wind: number | null
+          wind_dir: number | null
+        }
+        ComputedFields: never
         Insert: {
-          created_at?: string;
-          gust?: number | null;
-          humidity?: number | null;
-          measured_at: string;
-          pressure?: number | null;
-          rain?: number | null;
-          station_id: string;
-          station_name: string;
-          temp?: number | null;
-          wind?: number | null;
-          wind_dir?: number | null;
-        };
+          created_at?: string
+          gust?: number | null
+          humidity?: number | null
+          measured_at: string
+          pressure?: number | null
+          rain?: number | null
+          station_id: string
+          station_name: string
+          temp?: number | null
+          wind?: number | null
+          wind_dir?: number | null
+        }
         Update: {
-          created_at?: string;
-          gust?: number | null;
-          humidity?: number | null;
-          measured_at?: string;
-          pressure?: number | null;
-          rain?: number | null;
-          station_id?: string;
-          station_name?: string;
-          temp?: number | null;
-          wind?: number | null;
-          wind_dir?: number | null;
-        };
-        Relationships: [];
-      };
+          created_at?: string
+          gust?: number | null
+          humidity?: number | null
+          measured_at?: string
+          pressure?: number | null
+          rain?: number | null
+          station_id?: string
+          station_name?: string
+          temp?: number | null
+          wind?: number | null
+          wind_dir?: number | null
+        }
+        Relationships: []
+      }
       bug_reports: {
         Row: {
-          created_at: string;
-          email: string | null;
-          id: string;
-          message: string;
-          page: string | null;
-          status: string;
-          user_agent: string | null;
-          user_id: string | null;
-        };
-        ComputedFields: never;
+          created_at: string
+          email: string | null
+          id: string
+          message: string
+          page: string | null
+          status: string
+          user_agent: string | null
+          user_id: string | null
+        }
+        ComputedFields: never
         Insert: {
-          created_at?: string;
-          email?: string | null;
-          id?: string;
-          message: string;
-          page?: string | null;
-          status?: string;
-          user_agent?: string | null;
-          user_id?: string | null;
-        };
+          created_at?: string
+          email?: string | null
+          id?: string
+          message: string
+          page?: string | null
+          status?: string
+          user_agent?: string | null
+          user_id?: string | null
+        }
         Update: {
-          created_at?: string;
-          email?: string | null;
-          id?: string;
-          message?: string;
-          page?: string | null;
-          status?: string;
-          user_agent?: string | null;
-          user_id?: string | null;
-        };
-        Relationships: [];
-      };
+          created_at?: string
+          email?: string | null
+          id?: string
+          message?: string
+          page?: string | null
+          status?: string
+          user_agent?: string | null
+          user_id?: string | null
+        }
+        Relationships: []
+      }
       categories: {
         Row: {
-          created_at: string;
-          description: string | null;
-          id: string;
-          name: string;
-          slug: string;
-          type: string;
-          updated_at: string;
-        };
-        ComputedFields: never;
+          created_at: string
+          description: string | null
+          id: string
+          name: string
+          slug: string
+          type: string
+          updated_at: string
+        }
+        ComputedFields: never
         Insert: {
-          created_at?: string;
-          description?: string | null;
-          id?: string;
-          name: string;
-          slug: string;
-          type: string;
-          updated_at?: string;
-        };
+          created_at?: string
+          description?: string | null
+          id?: string
+          name: string
+          slug: string
+          type: string
+          updated_at?: string
+        }
         Update: {
-          created_at?: string;
-          description?: string | null;
-          id?: string;
-          name?: string;
-          slug?: string;
-          type?: string;
-          updated_at?: string;
-        };
-        Relationships: [];
-      };
+          created_at?: string
+          description?: string | null
+          id?: string
+          name?: string
+          slug?: string
+          type?: string
+          updated_at?: string
+        }
+        Relationships: []
+      }
       chat_messages: {
         Row: {
-          author_name: string;
-          body: string;
-          created_at: string;
-          id: string;
-          user_id: string;
-        };
-        ComputedFields: never;
+          author_name: string
+          body: string
+          created_at: string
+          id: string
+          user_id: string
+        }
+        ComputedFields: never
         Insert: {
-          author_name: string;
-          body: string;
-          created_at?: string;
-          id?: string;
-          user_id: string;
-        };
+          author_name: string
+          body: string
+          created_at?: string
+          id?: string
+          user_id: string
+        }
         Update: {
-          author_name?: string;
-          body?: string;
-          created_at?: string;
-          id?: string;
-          user_id?: string;
-        };
-        Relationships: [];
-      };
+          author_name?: string
+          body?: string
+          created_at?: string
+          id?: string
+          user_id?: string
+        }
+        Relationships: []
+      }
       content_view_events: {
         Row: {
-          content_id: string;
-          content_type: string;
-          id: number;
-          viewed_at: string;
-        };
-        ComputedFields: never;
+          content_id: string
+          content_type: string
+          id: number
+          viewed_at: string
+        }
+        ComputedFields: never
         Insert: {
-          content_id: string;
-          content_type: string;
-          id?: number;
-          viewed_at?: string;
-        };
+          content_id: string
+          content_type: string
+          id?: number
+          viewed_at?: string
+        }
         Update: {
-          content_id?: string;
-          content_type?: string;
-          id?: number;
-          viewed_at?: string;
-        };
-        Relationships: [];
-      };
+          content_id?: string
+          content_type?: string
+          id?: number
+          viewed_at?: string
+        }
+        Relationships: []
+      }
       content_views: {
         Row: {
-          content_id: string;
-          content_type: string;
-          updated_at: string;
-          views: number;
-        };
-        ComputedFields: never;
+          content_id: string
+          content_type: string
+          updated_at: string
+          views: number
+        }
+        ComputedFields: never
         Insert: {
-          content_id: string;
-          content_type: string;
-          updated_at?: string;
-          views?: number;
-        };
+          content_id: string
+          content_type: string
+          updated_at?: string
+          views?: number
+        }
         Update: {
-          content_id?: string;
-          content_type?: string;
-          updated_at?: string;
-          views?: number;
-        };
-        Relationships: [];
-      };
+          content_id?: string
+          content_type?: string
+          updated_at?: string
+          views?: number
+        }
+        Relationships: []
+      }
       cron_keys: {
         Row: {
-          created_at: string;
-          key: string;
-          name: string;
-        };
-        ComputedFields: never;
+          created_at: string
+          key: string
+          name: string
+        }
+        ComputedFields: never
         Insert: {
-          created_at?: string;
-          key: string;
-          name: string;
-        };
+          created_at?: string
+          key: string
+          name: string
+        }
         Update: {
-          created_at?: string;
-          key?: string;
-          name?: string;
-        };
-        Relationships: [];
-      };
+          created_at?: string
+          key?: string
+          name?: string
+        }
+        Relationships: []
+      }
       cz_station_history: {
         Row: {
-          created_at: string;
-          gust: number | null;
-          humidity: number | null;
-          measured_at: string;
-          pressure: number | null;
-          rain: number | null;
-          station_id: string;
-          station_name: string;
-          temp: number | null;
-          wind: number | null;
-          wind_dir: number | null;
-        };
-        ComputedFields: never;
+          created_at: string
+          gust: number | null
+          humidity: number | null
+          measured_at: string
+          pressure: number | null
+          rain: number | null
+          station_id: string
+          station_name: string
+          temp: number | null
+          wind: number | null
+          wind_dir: number | null
+        }
+        ComputedFields: never
         Insert: {
-          created_at?: string;
-          gust?: number | null;
-          humidity?: number | null;
-          measured_at: string;
-          pressure?: number | null;
-          rain?: number | null;
-          station_id: string;
-          station_name: string;
-          temp?: number | null;
-          wind?: number | null;
-          wind_dir?: number | null;
-        };
+          created_at?: string
+          gust?: number | null
+          humidity?: number | null
+          measured_at: string
+          pressure?: number | null
+          rain?: number | null
+          station_id: string
+          station_name: string
+          temp?: number | null
+          wind?: number | null
+          wind_dir?: number | null
+        }
         Update: {
-          created_at?: string;
-          gust?: number | null;
-          humidity?: number | null;
-          measured_at?: string;
-          pressure?: number | null;
-          rain?: number | null;
-          station_id?: string;
-          station_name?: string;
-          temp?: number | null;
-          wind?: number | null;
-          wind_dir?: number | null;
-        };
-        Relationships: [];
-      };
+          created_at?: string
+          gust?: number | null
+          humidity?: number | null
+          measured_at?: string
+          pressure?: number | null
+          rain?: number | null
+          station_id?: string
+          station_name?: string
+          temp?: number | null
+          wind?: number | null
+          wind_dir?: number | null
+        }
+        Relationships: []
+      }
       daily_temp_extremes: {
         Row: {
-          day: string;
-          max_name: string | null;
-          max_temp: number | null;
-          max_time: string | null;
-          min_name: string | null;
-          min_temp: number | null;
-          min_time: string | null;
-          processed_files: string[];
-          updated_at: string;
-        };
-        ComputedFields: never;
+          day: string
+          max_name: string | null
+          max_temp: number | null
+          max_time: string | null
+          min_name: string | null
+          min_temp: number | null
+          min_time: string | null
+          processed_files: string[]
+          updated_at: string
+        }
+        ComputedFields: never
         Insert: {
-          day: string;
-          max_name?: string | null;
-          max_temp?: number | null;
-          max_time?: string | null;
-          min_name?: string | null;
-          min_temp?: number | null;
-          min_time?: string | null;
-          processed_files?: string[];
-          updated_at?: string;
-        };
+          day: string
+          max_name?: string | null
+          max_temp?: number | null
+          max_time?: string | null
+          min_name?: string | null
+          min_temp?: number | null
+          min_time?: string | null
+          processed_files?: string[]
+          updated_at?: string
+        }
         Update: {
-          day?: string;
-          max_name?: string | null;
-          max_temp?: number | null;
-          max_time?: string | null;
-          min_name?: string | null;
-          min_temp?: number | null;
-          min_time?: string | null;
-          processed_files?: string[];
-          updated_at?: string;
-        };
-        Relationships: [];
-      };
+          day?: string
+          max_name?: string | null
+          max_temp?: number | null
+          max_time?: string | null
+          min_name?: string | null
+          min_temp?: number | null
+          min_time?: string | null
+          processed_files?: string[]
+          updated_at?: string
+        }
+        Relationships: []
+      }
       daily_visits: {
         Row: {
-          created_at: string;
-          day: string;
-          visitor: string;
-        };
-        ComputedFields: never;
+          created_at: string
+          day: string
+          visitor: string
+        }
+        ComputedFields: never
         Insert: {
-          created_at?: string;
-          day?: string;
-          visitor: string;
-        };
+          created_at?: string
+          day?: string
+          visitor: string
+        }
         Update: {
-          created_at?: string;
-          day?: string;
-          visitor?: string;
-        };
-        Relationships: [];
-      };
+          created_at?: string
+          day?: string
+          visitor?: string
+        }
+        Relationships: []
+      }
       discussion_posts: {
         Row: {
-          content: string;
-          created_at: string;
-          id: string;
-          parent_id: string | null;
-          topic_id: string;
-          updated_at: string;
-          user_id: string;
-        };
-        ComputedFields: never;
+          content: string
+          created_at: string
+          id: string
+          parent_id: string | null
+          topic_id: string
+          updated_at: string
+          user_id: string
+        }
+        ComputedFields: never
         Insert: {
-          content: string;
-          created_at?: string;
-          id?: string;
-          parent_id?: string | null;
-          topic_id: string;
-          updated_at?: string;
-          user_id: string;
-        };
+          content: string
+          created_at?: string
+          id?: string
+          parent_id?: string | null
+          topic_id: string
+          updated_at?: string
+          user_id: string
+        }
         Update: {
-          content?: string;
-          created_at?: string;
-          id?: string;
-          parent_id?: string | null;
-          topic_id?: string;
-          updated_at?: string;
-          user_id?: string;
-        };
+          content?: string
+          created_at?: string
+          id?: string
+          parent_id?: string | null
+          topic_id?: string
+          updated_at?: string
+          user_id?: string
+        }
         Relationships: [
           {
-            foreignKeyName: "discussion_posts_parent_id_fkey";
-            columns: ["parent_id"];
-            isOneToOne: false;
-            referencedRelation: "discussion_posts";
-            referencedColumns: ["id"];
+            foreignKeyName: "discussion_posts_parent_id_fkey"
+            columns: ["parent_id"]
+            isOneToOne: false
+            referencedRelation: "discussion_posts"
+            referencedColumns: ["id"]
           },
           {
-            foreignKeyName: "discussion_posts_topic_id_fkey";
-            columns: ["topic_id"];
-            isOneToOne: false;
-            referencedRelation: "discussion_topics";
-            referencedColumns: ["id"];
+            foreignKeyName: "discussion_posts_topic_id_fkey"
+            columns: ["topic_id"]
+            isOneToOne: false
+            referencedRelation: "discussion_topics"
+            referencedColumns: ["id"]
           },
-        ];
-      };
+        ]
+      }
       discussion_topics: {
         Row: {
-          created_at: string;
-          created_by: string | null;
-          description: string | null;
-          id: string;
-          slug: string;
-          title: string;
-          updated_at: string;
-        };
-        ComputedFields: never;
+          created_at: string
+          created_by: string | null
+          description: string | null
+          id: string
+          slug: string
+          title: string
+          updated_at: string
+        }
+        ComputedFields: never
         Insert: {
-          created_at?: string;
-          created_by?: string | null;
-          description?: string | null;
-          id?: string;
-          slug: string;
-          title: string;
-          updated_at?: string;
-        };
+          created_at?: string
+          created_by?: string | null
+          description?: string | null
+          id?: string
+          slug: string
+          title: string
+          updated_at?: string
+        }
         Update: {
-          created_at?: string;
-          created_by?: string | null;
-          description?: string | null;
-          id?: string;
-          slug?: string;
-          title?: string;
-          updated_at?: string;
-        };
-        Relationships: [];
-      };
+          created_at?: string
+          created_by?: string | null
+          description?: string | null
+          id?: string
+          slug?: string
+          title?: string
+          updated_at?: string
+        }
+        Relationships: []
+      }
       encyclopedia_entries: {
         Row: {
-          author_id: string | null;
-          author_name: string | null;
-          category_id: string | null;
-          content: string;
-          created_at: string;
-          id: string;
-          image_url: string | null;
-          legacy_data: Json | null;
-          old_id: number | null;
-          published_at: string | null;
-          slug: string;
-          status: string;
-          title: string;
-          updated_at: string;
-        };
-        ComputedFields: never;
+          author_id: string | null
+          author_name: string | null
+          category_id: string | null
+          content: string
+          created_at: string
+          id: string
+          image_url: string | null
+          legacy_data: Json | null
+          old_id: number | null
+          published_at: string | null
+          slug: string
+          status: string
+          title: string
+          updated_at: string
+        }
+        ComputedFields: never
         Insert: {
-          author_id?: string | null;
-          author_name?: string | null;
-          category_id?: string | null;
-          content: string;
-          created_at?: string;
-          id?: string;
-          image_url?: string | null;
-          legacy_data?: Json | null;
-          old_id?: number | null;
-          published_at?: string | null;
-          slug: string;
-          status?: string;
-          title: string;
-          updated_at?: string;
-        };
+          author_id?: string | null
+          author_name?: string | null
+          category_id?: string | null
+          content: string
+          created_at?: string
+          id?: string
+          image_url?: string | null
+          legacy_data?: Json | null
+          old_id?: number | null
+          published_at?: string | null
+          slug: string
+          status?: string
+          title: string
+          updated_at?: string
+        }
         Update: {
-          author_id?: string | null;
-          author_name?: string | null;
-          category_id?: string | null;
-          content?: string;
-          created_at?: string;
-          id?: string;
-          image_url?: string | null;
-          legacy_data?: Json | null;
-          old_id?: number | null;
-          published_at?: string | null;
-          slug?: string;
-          status?: string;
-          title?: string;
-          updated_at?: string;
-        };
+          author_id?: string | null
+          author_name?: string | null
+          category_id?: string | null
+          content?: string
+          created_at?: string
+          id?: string
+          image_url?: string | null
+          legacy_data?: Json | null
+          old_id?: number | null
+          published_at?: string | null
+          slug?: string
+          status?: string
+          title?: string
+          updated_at?: string
+        }
         Relationships: [
           {
-            foreignKeyName: "encyclopedia_entries_category_id_fkey";
-            columns: ["category_id"];
-            isOneToOne: false;
-            referencedRelation: "categories";
-            referencedColumns: ["id"];
+            foreignKeyName: "encyclopedia_entries_category_id_fkey"
+            columns: ["category_id"]
+            isOneToOne: false
+            referencedRelation: "categories"
+            referencedColumns: ["id"]
           },
-        ];
-      };
+        ]
+      }
       flash_news: {
         Row: {
-          author_id: string | null;
-          author_name: string | null;
-          country: string;
-          created_at: string;
-          expires_at: string | null;
-          id: string;
-          is_active: boolean;
-          link: string | null;
-          message: string;
-          published_at: string;
-          severity: string;
-          source: string;
-          updated_at: string;
-        };
-        ComputedFields: never;
+          author_id: string | null
+          author_name: string | null
+          country: string
+          created_at: string
+          expires_at: string | null
+          id: string
+          is_active: boolean
+          link: string | null
+          message: string
+          published_at: string
+          severity: string
+          source: string
+          updated_at: string
+        }
+        ComputedFields: never
         Insert: {
-          author_id?: string | null;
-          author_name?: string | null;
-          country?: string;
-          created_at?: string;
-          expires_at?: string | null;
-          id?: string;
-          is_active?: boolean;
-          link?: string | null;
-          message: string;
-          published_at?: string;
-          severity?: string;
-          source?: string;
-          updated_at?: string;
-        };
+          author_id?: string | null
+          author_name?: string | null
+          country?: string
+          created_at?: string
+          expires_at?: string | null
+          id?: string
+          is_active?: boolean
+          link?: string | null
+          message: string
+          published_at?: string
+          severity?: string
+          source?: string
+          updated_at?: string
+        }
         Update: {
-          author_id?: string | null;
-          author_name?: string | null;
-          country?: string;
-          created_at?: string;
-          expires_at?: string | null;
-          id?: string;
-          is_active?: boolean;
-          link?: string | null;
-          message?: string;
-          published_at?: string;
-          severity?: string;
-          source?: string;
-          updated_at?: string;
-        };
-        Relationships: [];
-      };
+          author_id?: string | null
+          author_name?: string | null
+          country?: string
+          created_at?: string
+          expires_at?: string | null
+          id?: string
+          is_active?: boolean
+          link?: string | null
+          message?: string
+          published_at?: string
+          severity?: string
+          source?: string
+          updated_at?: string
+        }
+        Relationships: []
+      }
       forecast_eval_forecasts: {
         Row: {
-          created_at: string;
-          gust: number | null;
-          model: string;
-          model_run: string | null;
-          precip: number | null;
-          station_id: number;
-          target_date: string;
-          tmax: number | null;
-          tmin: number | null;
-        };
-        ComputedFields: never;
+          created_at: string
+          gust: number | null
+          model: string
+          model_run: string | null
+          precip: number | null
+          station_id: number
+          target_date: string
+          tmax: number | null
+          tmin: number | null
+        }
+        ComputedFields: never
         Insert: {
-          created_at?: string;
-          gust?: number | null;
-          model: string;
-          model_run?: string | null;
-          precip?: number | null;
-          station_id: number;
-          target_date: string;
-          tmax?: number | null;
-          tmin?: number | null;
-        };
+          created_at?: string
+          gust?: number | null
+          model: string
+          model_run?: string | null
+          precip?: number | null
+          station_id: number
+          target_date: string
+          tmax?: number | null
+          tmin?: number | null
+        }
         Update: {
-          created_at?: string;
-          gust?: number | null;
-          model?: string;
-          model_run?: string | null;
-          precip?: number | null;
-          station_id?: number;
-          target_date?: string;
-          tmax?: number | null;
-          tmin?: number | null;
-        };
-        Relationships: [];
-      };
+          created_at?: string
+          gust?: number | null
+          model?: string
+          model_run?: string | null
+          precip?: number | null
+          station_id?: number
+          target_date?: string
+          tmax?: number | null
+          tmin?: number | null
+        }
+        Relationships: []
+      }
       forecast_eval_observations: {
         Row: {
-          gust: number | null;
-          precip: number | null;
-          station_id: number;
-          station_name: string;
-          target_date: string;
-          tmax: number | null;
-          tmin: number | null;
-          updated_at: string;
-        };
-        ComputedFields: never;
+          gust: number | null
+          precip: number | null
+          station_id: number
+          station_name: string
+          target_date: string
+          tmax: number | null
+          tmin: number | null
+          updated_at: string
+        }
+        ComputedFields: never
         Insert: {
-          gust?: number | null;
-          precip?: number | null;
-          station_id: number;
-          station_name: string;
-          target_date: string;
-          tmax?: number | null;
-          tmin?: number | null;
-          updated_at?: string;
-        };
+          gust?: number | null
+          precip?: number | null
+          station_id: number
+          station_name: string
+          target_date: string
+          tmax?: number | null
+          tmin?: number | null
+          updated_at?: string
+        }
         Update: {
-          gust?: number | null;
-          precip?: number | null;
-          station_id?: number;
-          station_name?: string;
-          target_date?: string;
-          tmax?: number | null;
-          tmin?: number | null;
-          updated_at?: string;
-        };
-        Relationships: [];
-      };
+          gust?: number | null
+          precip?: number | null
+          station_id?: number
+          station_name?: string
+          target_date?: string
+          tmax?: number | null
+          tmin?: number | null
+          updated_at?: string
+        }
+        Relationships: []
+      }
       forecasts: {
         Row: {
-          author_id: string | null;
-          author_name: string | null;
-          content: string;
-          created_at: string;
-          id: string;
-          image_url: string | null;
-          is_published: boolean;
-          legacy_data: Json | null;
-          old_id: number | null;
-          published_at: string;
-          title: string;
-          updated_at: string;
-        };
-        ComputedFields: never;
+          author_id: string | null
+          author_name: string | null
+          content: string
+          created_at: string
+          id: string
+          image_url: string | null
+          is_published: boolean
+          legacy_data: Json | null
+          old_id: number | null
+          published_at: string
+          title: string
+          updated_at: string
+        }
+        ComputedFields: never
         Insert: {
-          author_id?: string | null;
-          author_name?: string | null;
-          content: string;
-          created_at?: string;
-          id?: string;
-          image_url?: string | null;
-          is_published?: boolean;
-          legacy_data?: Json | null;
-          old_id?: number | null;
-          published_at?: string;
-          title: string;
-          updated_at?: string;
-        };
+          author_id?: string | null
+          author_name?: string | null
+          content: string
+          created_at?: string
+          id?: string
+          image_url?: string | null
+          is_published?: boolean
+          legacy_data?: Json | null
+          old_id?: number | null
+          published_at?: string
+          title: string
+          updated_at?: string
+        }
         Update: {
-          author_id?: string | null;
-          author_name?: string | null;
-          content?: string;
-          created_at?: string;
-          id?: string;
-          image_url?: string | null;
-          is_published?: boolean;
-          legacy_data?: Json | null;
-          old_id?: number | null;
-          published_at?: string;
-          title?: string;
-          updated_at?: string;
-        };
-        Relationships: [];
-      };
+          author_id?: string | null
+          author_name?: string | null
+          content?: string
+          created_at?: string
+          id?: string
+          image_url?: string | null
+          is_published?: boolean
+          legacy_data?: Json | null
+          old_id?: number | null
+          published_at?: string
+          title?: string
+          updated_at?: string
+        }
+        Relationships: []
+      }
       hu_station_history: {
         Row: {
-          created_at: string;
-          gust: number | null;
-          humidity: number | null;
-          measured_at: string;
-          pressure: number | null;
-          rain: number | null;
-          station_id: string;
-          station_name: string;
-          temp: number | null;
-          wind: number | null;
-          wind_dir: number | null;
-        };
-        ComputedFields: never;
+          created_at: string
+          gust: number | null
+          humidity: number | null
+          measured_at: string
+          pressure: number | null
+          rain: number | null
+          station_id: string
+          station_name: string
+          temp: number | null
+          wind: number | null
+          wind_dir: number | null
+        }
+        ComputedFields: never
         Insert: {
-          created_at?: string;
-          gust?: number | null;
-          humidity?: number | null;
-          measured_at: string;
-          pressure?: number | null;
-          rain?: number | null;
-          station_id: string;
-          station_name: string;
-          temp?: number | null;
-          wind?: number | null;
-          wind_dir?: number | null;
-        };
+          created_at?: string
+          gust?: number | null
+          humidity?: number | null
+          measured_at: string
+          pressure?: number | null
+          rain?: number | null
+          station_id: string
+          station_name: string
+          temp?: number | null
+          wind?: number | null
+          wind_dir?: number | null
+        }
         Update: {
-          created_at?: string;
-          gust?: number | null;
-          humidity?: number | null;
-          measured_at?: string;
-          pressure?: number | null;
-          rain?: number | null;
-          station_id?: string;
-          station_name?: string;
-          temp?: number | null;
-          wind?: number | null;
-          wind_dir?: number | null;
-        };
-        Relationships: [];
-      };
+          created_at?: string
+          gust?: number | null
+          humidity?: number | null
+          measured_at?: string
+          pressure?: number | null
+          rain?: number | null
+          station_id?: string
+          station_name?: string
+          temp?: number | null
+          wind?: number | null
+          wind_dir?: number | null
+        }
+        Relationships: []
+      }
       job_runs: {
         Row: {
-          created_at: string;
-          detail: Json | null;
-          duration_ms: number | null;
-          error: string | null;
-          id: string;
-          job: string;
-          ok: boolean;
-        };
-        ComputedFields: never;
+          created_at: string
+          detail: Json | null
+          duration_ms: number | null
+          error: string | null
+          id: string
+          job: string
+          ok: boolean
+        }
+        ComputedFields: never
         Insert: {
-          created_at?: string;
-          detail?: Json | null;
-          duration_ms?: number | null;
-          error?: string | null;
-          id?: string;
-          job: string;
-          ok: boolean;
-        };
+          created_at?: string
+          detail?: Json | null
+          duration_ms?: number | null
+          error?: string | null
+          id?: string
+          job: string
+          ok: boolean
+        }
         Update: {
-          created_at?: string;
-          detail?: Json | null;
-          duration_ms?: number | null;
-          error?: string | null;
-          id?: string;
-          job?: string;
-          ok?: boolean;
-        };
-        Relationships: [];
-      };
+          created_at?: string
+          detail?: Json | null
+          duration_ms?: number | null
+          error?: string | null
+          id?: string
+          job?: string
+          ok?: boolean
+        }
+        Relationships: []
+      }
       legacy_credentials: {
         Row: {
-          created_at: string;
-          password_hash: string;
-          user_id: string;
-        };
-        ComputedFields: never;
+          created_at: string
+          password_hash: string
+          user_id: string
+        }
+        ComputedFields: never
         Insert: {
-          created_at?: string;
-          password_hash: string;
-          user_id: string;
-        };
+          created_at?: string
+          password_hash: string
+          user_id: string
+        }
         Update: {
-          created_at?: string;
-          password_hash?: string;
-          user_id?: string;
-        };
-        Relationships: [];
-      };
+          created_at?: string
+          password_hash?: string
+          user_id?: string
+        }
+        Relationships: []
+      }
       legacy_login_attempts: {
         Row: {
-          created_at: string;
-          id: number;
-          key: string;
-        };
-        ComputedFields: never;
+          created_at: string
+          id: number
+          key: string
+        }
+        ComputedFields: never
         Insert: {
-          created_at?: string;
-          id?: never;
-          key: string;
-        };
+          created_at?: string
+          id?: never
+          key: string
+        }
         Update: {
-          created_at?: string;
-          id?: never;
-          key?: string;
-        };
-        Relationships: [];
-      };
+          created_at?: string
+          id?: never
+          key?: string
+        }
+        Relationships: []
+      }
       lightning_daily: {
         Row: {
-          day: string;
-          okres: string;
-          strikes: number;
-          updated_at: string;
-        };
-        ComputedFields: never;
+          day: string
+          okres: string
+          strikes: number
+          updated_at: string
+        }
+        ComputedFields: never
         Insert: {
-          day: string;
-          okres?: string;
-          strikes?: number;
-          updated_at?: string;
-        };
+          day: string
+          okres?: string
+          strikes?: number
+          updated_at?: string
+        }
         Update: {
-          day?: string;
-          okres?: string;
-          strikes?: number;
-          updated_at?: string;
-        };
-        Relationships: [];
-      };
+          day?: string
+          okres?: string
+          strikes?: number
+          updated_at?: string
+        }
+        Relationships: []
+      }
       lightning_strikes: {
         Row: {
-          created_at: string;
-          dedup_key: string;
-          id: string;
-          lat: number;
-          lon: number;
-          okres: string | null;
-          struck_at: string;
-        };
-        ComputedFields: never;
+          created_at: string
+          dedup_key: string
+          id: string
+          lat: number
+          lon: number
+          okres: string | null
+          struck_at: string
+        }
+        ComputedFields: never
         Insert: {
-          created_at?: string;
-          dedup_key: string;
-          id?: string;
-          lat: number;
-          lon: number;
-          okres?: string | null;
-          struck_at: string;
-        };
+          created_at?: string
+          dedup_key: string
+          id?: string
+          lat: number
+          lon: number
+          okres?: string | null
+          struck_at: string
+        }
         Update: {
-          created_at?: string;
-          dedup_key?: string;
-          id?: string;
-          lat?: number;
-          lon?: number;
-          okres?: string | null;
-          struck_at?: string;
-        };
-        Relationships: [];
-      };
+          created_at?: string
+          dedup_key?: string
+          id?: string
+          lat?: number
+          lon?: number
+          okres?: string | null
+          struck_at?: string
+        }
+        Relationships: []
+      }
       notifications: {
         Row: {
-          body: string | null;
-          created_at: string;
-          id: string;
-          title: string;
-          type: string;
-          url: string;
-        };
-        ComputedFields: never;
+          body: string | null
+          created_at: string
+          id: string
+          title: string
+          type: string
+          url: string
+        }
+        ComputedFields: never
         Insert: {
-          body?: string | null;
-          created_at?: string;
-          id?: string;
-          title: string;
-          type: string;
-          url: string;
-        };
+          body?: string | null
+          created_at?: string
+          id?: string
+          title: string
+          type: string
+          url: string
+        }
         Update: {
-          body?: string | null;
-          created_at?: string;
-          id?: string;
-          title?: string;
-          type?: string;
-          url?: string;
-        };
-        Relationships: [];
-      };
+          body?: string | null
+          created_at?: string
+          id?: string
+          title?: string
+          type?: string
+          url?: string
+        }
+        Relationships: []
+      }
       pl_station_history: {
         Row: {
-          created_at: string;
-          gust: number | null;
-          humidity: number | null;
-          measured_at: string;
-          pressure: number | null;
-          rain: number | null;
-          station_id: string;
-          station_name: string;
-          temp: number | null;
-          wind: number | null;
-          wind_dir: number | null;
-        };
-        ComputedFields: never;
+          created_at: string
+          gust: number | null
+          humidity: number | null
+          measured_at: string
+          pressure: number | null
+          rain: number | null
+          station_id: string
+          station_name: string
+          temp: number | null
+          wind: number | null
+          wind_dir: number | null
+        }
+        ComputedFields: never
         Insert: {
-          created_at?: string;
-          gust?: number | null;
-          humidity?: number | null;
-          measured_at: string;
-          pressure?: number | null;
-          rain?: number | null;
-          station_id: string;
-          station_name: string;
-          temp?: number | null;
-          wind?: number | null;
-          wind_dir?: number | null;
-        };
+          created_at?: string
+          gust?: number | null
+          humidity?: number | null
+          measured_at: string
+          pressure?: number | null
+          rain?: number | null
+          station_id: string
+          station_name: string
+          temp?: number | null
+          wind?: number | null
+          wind_dir?: number | null
+        }
         Update: {
-          created_at?: string;
-          gust?: number | null;
-          humidity?: number | null;
-          measured_at?: string;
-          pressure?: number | null;
-          rain?: number | null;
-          station_id?: string;
-          station_name?: string;
-          temp?: number | null;
-          wind?: number | null;
-          wind_dir?: number | null;
-        };
-        Relationships: [];
-      };
+          created_at?: string
+          gust?: number | null
+          humidity?: number | null
+          measured_at?: string
+          pressure?: number | null
+          rain?: number | null
+          station_id?: string
+          station_name?: string
+          temp?: number | null
+          wind?: number | null
+          wind_dir?: number | null
+        }
+        Relationships: []
+      }
       profiles: {
         Row: {
-          avatar_url: string | null;
-          bio: string | null;
-          created_at: string;
-          display_name: string | null;
-          favorite_places: NonNullable<Json>;
-          favorite_stations: NonNullable<Json>;
-          home_country: string;
-          home_okres: string | null;
-          id: string;
-          legacy_data: Json | null;
-          notif_article: boolean;
-          notif_countries: string[];
-          notif_flash: boolean;
-          notif_forecast: boolean;
-          notif_frost: boolean;
-          notif_quake: boolean;
-          notif_rain_nowcast: boolean;
-          notif_report: boolean;
-          notif_storm: boolean;
-          notif_storm_all: boolean;
-          notif_wind: boolean;
-          old_id: number | null;
-          quiet_allow_severe: boolean;
-          quiet_from: number;
-          quiet_hours_enabled: boolean;
-          quiet_to: number;
-          updated_at: string;
-          username: string | null;
-        };
-        ComputedFields: never;
+          avatar_url: string | null
+          bio: string | null
+          created_at: string
+          display_name: string | null
+          favorite_places: NonNullable<Json>
+          favorite_stations: NonNullable<Json>
+          home_country: string
+          home_okres: string | null
+          id: string
+          legacy_data: Json | null
+          notif_article: boolean
+          notif_countries: string[]
+          notif_flash: boolean
+          notif_forecast: boolean
+          notif_frost: boolean
+          notif_quake: boolean
+          notif_rain_nowcast: boolean
+          notif_report: boolean
+          notif_storm: boolean
+          notif_storm_all: boolean
+          notif_wind: boolean
+          old_id: number | null
+          quiet_allow_severe: boolean
+          quiet_from: number
+          quiet_hours_enabled: boolean
+          quiet_to: number
+          updated_at: string
+          username: string | null
+        }
+        ComputedFields: never
         Insert: {
-          avatar_url?: string | null;
-          bio?: string | null;
-          created_at?: string;
-          display_name?: string | null;
-          favorite_places?: NonNullable<Json>;
-          favorite_stations?: NonNullable<Json>;
-          home_country?: string;
-          home_okres?: string | null;
-          id: string;
-          legacy_data?: Json | null;
-          notif_article?: boolean;
-          notif_countries?: string[];
-          notif_flash?: boolean;
-          notif_forecast?: boolean;
-          notif_frost?: boolean;
-          notif_quake?: boolean;
-          notif_rain_nowcast?: boolean;
-          notif_report?: boolean;
-          notif_storm?: boolean;
-          notif_storm_all?: boolean;
-          notif_wind?: boolean;
-          old_id?: number | null;
-          quiet_allow_severe?: boolean;
-          quiet_from?: number;
-          quiet_hours_enabled?: boolean;
-          quiet_to?: number;
-          updated_at?: string;
-          username?: string | null;
-        };
+          avatar_url?: string | null
+          bio?: string | null
+          created_at?: string
+          display_name?: string | null
+          favorite_places?: NonNullable<Json>
+          favorite_stations?: NonNullable<Json>
+          home_country?: string
+          home_okres?: string | null
+          id: string
+          legacy_data?: Json | null
+          notif_article?: boolean
+          notif_countries?: string[]
+          notif_flash?: boolean
+          notif_forecast?: boolean
+          notif_frost?: boolean
+          notif_quake?: boolean
+          notif_rain_nowcast?: boolean
+          notif_report?: boolean
+          notif_storm?: boolean
+          notif_storm_all?: boolean
+          notif_wind?: boolean
+          old_id?: number | null
+          quiet_allow_severe?: boolean
+          quiet_from?: number
+          quiet_hours_enabled?: boolean
+          quiet_to?: number
+          updated_at?: string
+          username?: string | null
+        }
         Update: {
-          avatar_url?: string | null;
-          bio?: string | null;
-          created_at?: string;
-          display_name?: string | null;
-          favorite_places?: NonNullable<Json>;
-          favorite_stations?: NonNullable<Json>;
-          home_country?: string;
-          home_okres?: string | null;
-          id?: string;
-          legacy_data?: Json | null;
-          notif_article?: boolean;
-          notif_countries?: string[];
-          notif_flash?: boolean;
-          notif_forecast?: boolean;
-          notif_frost?: boolean;
-          notif_quake?: boolean;
-          notif_rain_nowcast?: boolean;
-          notif_report?: boolean;
-          notif_storm?: boolean;
-          notif_storm_all?: boolean;
-          notif_wind?: boolean;
-          old_id?: number | null;
-          quiet_allow_severe?: boolean;
-          quiet_from?: number;
-          quiet_hours_enabled?: boolean;
-          quiet_to?: number;
-          updated_at?: string;
-          username?: string | null;
-        };
-        Relationships: [];
-      };
+          avatar_url?: string | null
+          bio?: string | null
+          created_at?: string
+          display_name?: string | null
+          favorite_places?: NonNullable<Json>
+          favorite_stations?: NonNullable<Json>
+          home_country?: string
+          home_okres?: string | null
+          id?: string
+          legacy_data?: Json | null
+          notif_article?: boolean
+          notif_countries?: string[]
+          notif_flash?: boolean
+          notif_forecast?: boolean
+          notif_frost?: boolean
+          notif_quake?: boolean
+          notif_rain_nowcast?: boolean
+          notif_report?: boolean
+          notif_storm?: boolean
+          notif_storm_all?: boolean
+          notif_wind?: boolean
+          old_id?: number | null
+          quiet_allow_severe?: boolean
+          quiet_from?: number
+          quiet_hours_enabled?: boolean
+          quiet_to?: number
+          updated_at?: string
+          username?: string | null
+        }
+        Relationships: []
+      }
       push_cooldowns: {
         Row: {
-          key: string;
-          sent_at: string;
-        };
-        ComputedFields: never;
+          key: string
+          sent_at: string
+        }
+        ComputedFields: never
         Insert: {
-          key: string;
-          sent_at?: string;
-        };
+          key: string
+          sent_at?: string
+        }
         Update: {
-          key?: string;
-          sent_at?: string;
-        };
-        Relationships: [];
-      };
+          key?: string
+          sent_at?: string
+        }
+        Relationships: []
+      }
       push_queue: {
         Row: {
-          attempts: number;
-          claimed_at: string | null;
-          content: NonNullable<Json>;
-          created_at: string;
-          expires_at: string;
-          id: number;
-          subscription_id: string;
-          ttl: number;
-          urgency: string;
-        };
-        ComputedFields: never;
+          attempts: number
+          claimed_at: string | null
+          content: NonNullable<Json>
+          created_at: string
+          expires_at: string
+          id: number
+          subscription_id: string
+          ttl: number
+          urgency: string
+        }
+        ComputedFields: never
         Insert: {
-          attempts?: number;
-          claimed_at?: string | null;
-          content: NonNullable<Json>;
-          created_at?: string;
-          expires_at: string;
-          id?: never;
-          subscription_id: string;
-          ttl?: number;
-          urgency?: string;
-        };
+          attempts?: number
+          claimed_at?: string | null
+          content: NonNullable<Json>
+          created_at?: string
+          expires_at: string
+          id?: never
+          subscription_id: string
+          ttl?: number
+          urgency?: string
+        }
         Update: {
-          attempts?: number;
-          claimed_at?: string | null;
-          content?: NonNullable<Json>;
-          created_at?: string;
-          expires_at?: string;
-          id?: never;
-          subscription_id?: string;
-          ttl?: number;
-          urgency?: string;
-        };
-        Relationships: [];
-      };
+          attempts?: number
+          claimed_at?: string | null
+          content?: NonNullable<Json>
+          created_at?: string
+          expires_at?: string
+          id?: never
+          subscription_id?: string
+          ttl?: number
+          urgency?: string
+        }
+        Relationships: []
+      }
       push_subscriptions: {
         Row: {
-          auth: string;
-          created_at: string;
-          device_label: string | null;
-          endpoint: string;
-          id: string;
-          last_error: string | null;
-          last_error_at: string | null;
-          last_success_at: string | null;
-          p256dh: string;
-          user_agent: string | null;
-          user_id: string | null;
-        };
-        ComputedFields: never;
+          auth: string
+          created_at: string
+          device_label: string | null
+          endpoint: string
+          id: string
+          last_error: string | null
+          last_error_at: string | null
+          last_success_at: string | null
+          p256dh: string
+          user_agent: string | null
+          user_id: string | null
+        }
+        ComputedFields: never
         Insert: {
-          auth: string;
-          created_at?: string;
-          device_label?: string | null;
-          endpoint: string;
-          id?: string;
-          last_error?: string | null;
-          last_error_at?: string | null;
-          last_success_at?: string | null;
-          p256dh: string;
-          user_agent?: string | null;
-          user_id?: string | null;
-        };
+          auth: string
+          created_at?: string
+          device_label?: string | null
+          endpoint: string
+          id?: string
+          last_error?: string | null
+          last_error_at?: string | null
+          last_success_at?: string | null
+          p256dh: string
+          user_agent?: string | null
+          user_id?: string | null
+        }
         Update: {
-          auth?: string;
-          created_at?: string;
-          device_label?: string | null;
-          endpoint?: string;
-          id?: string;
-          last_error?: string | null;
-          last_error_at?: string | null;
-          last_success_at?: string | null;
-          p256dh?: string;
-          user_agent?: string | null;
-          user_id?: string | null;
-        };
-        Relationships: [];
-      };
+          auth?: string
+          created_at?: string
+          device_label?: string | null
+          endpoint?: string
+          id?: string
+          last_error?: string | null
+          last_error_at?: string | null
+          last_success_at?: string | null
+          p256dh?: string
+          user_agent?: string | null
+          user_id?: string | null
+        }
+        Relationships: []
+      }
       reports: {
         Row: {
-          author_id: string | null;
-          author_name: string | null;
-          auto_key: string | null;
-          confirm_count: number;
-          confirm_note: string | null;
-          confirmed_at: string | null;
-          country: string;
-          created_at: string;
-          downvotes: number;
-          id: string;
-          is_auto: boolean;
-          lat: number | null;
-          legacy_data: Json | null;
-          lokalita: string;
-          lon: number | null;
-          obrazok_url: string | null;
-          okres: string | null;
-          old_id: number | null;
-          text_hlasenia: string | null;
-          typ_javu: string;
-          updated_at: string;
-          upvotes: number;
-          valid_until: string | null;
-        };
-        ComputedFields: never;
+          author_id: string | null
+          author_name: string | null
+          auto_key: string | null
+          country: string
+          created_at: string
+          downvotes: number
+          id: string
+          is_auto: boolean
+          lat: number | null
+          legacy_data: Json | null
+          lokalita: string
+          lon: number | null
+          obrazok_url: string | null
+          okres: string | null
+          old_id: number | null
+          text_hlasenia: string | null
+          typ_javu: string
+          updated_at: string
+          upvotes: number
+        }
+        ComputedFields: never
         Insert: {
-          author_id?: string | null;
-          author_name?: string | null;
-          auto_key?: string | null;
-          confirm_count?: number;
-          confirm_note?: string | null;
-          confirmed_at?: string | null;
-          country?: string;
-          created_at?: string;
-          downvotes?: number;
-          id?: string;
-          is_auto?: boolean;
-          lat?: number | null;
-          legacy_data?: Json | null;
-          lokalita: string;
-          lon?: number | null;
-          obrazok_url?: string | null;
-          okres?: string | null;
-          old_id?: number | null;
-          text_hlasenia?: string | null;
-          typ_javu: string;
-          updated_at?: string;
-          upvotes?: number;
-          valid_until?: string | null;
-        };
+          author_id?: string | null
+          author_name?: string | null
+          auto_key?: string | null
+          country?: string
+          created_at?: string
+          downvotes?: number
+          id?: string
+          is_auto?: boolean
+          lat?: number | null
+          legacy_data?: Json | null
+          lokalita: string
+          lon?: number | null
+          obrazok_url?: string | null
+          okres?: string | null
+          old_id?: number | null
+          text_hlasenia?: string | null
+          typ_javu: string
+          updated_at?: string
+          upvotes?: number
+        }
         Update: {
-          author_id?: string | null;
-          author_name?: string | null;
-          auto_key?: string | null;
-          confirm_count?: number;
-          confirm_note?: string | null;
-          confirmed_at?: string | null;
-          country?: string;
-          created_at?: string;
-          downvotes?: number;
-          id?: string;
-          is_auto?: boolean;
-          lat?: number | null;
-          legacy_data?: Json | null;
-          lokalita?: string;
-          lon?: number | null;
-          obrazok_url?: string | null;
-          okres?: string | null;
-          old_id?: number | null;
-          text_hlasenia?: string | null;
-          typ_javu?: string;
-          updated_at?: string;
-          upvotes?: number;
-          valid_until?: string | null;
-        };
-        Relationships: [];
-      };
+          author_id?: string | null
+          author_name?: string | null
+          auto_key?: string | null
+          country?: string
+          created_at?: string
+          downvotes?: number
+          id?: string
+          is_auto?: boolean
+          lat?: number | null
+          legacy_data?: Json | null
+          lokalita?: string
+          lon?: number | null
+          obrazok_url?: string | null
+          okres?: string | null
+          old_id?: number | null
+          text_hlasenia?: string | null
+          typ_javu?: string
+          updated_at?: string
+          upvotes?: number
+        }
+        Relationships: []
+      }
       reports_archive: {
         Row: {
-          archived_at: string;
-          author_name: string | null;
-          country: string;
-          created_at: string;
-          id: string;
-          is_auto: boolean;
-          lat: number | null;
-          lokalita: string;
-          lon: number | null;
-          obrazok_url: string | null;
-          okres: string | null;
-          text_hlasenia: string | null;
-          typ_javu: string;
-        };
-        ComputedFields: never;
+          archived_at: string
+          author_name: string | null
+          country: string
+          created_at: string
+          id: string
+          is_auto: boolean
+          lat: number | null
+          lokalita: string
+          lon: number | null
+          obrazok_url: string | null
+          okres: string | null
+          text_hlasenia: string | null
+          typ_javu: string
+        }
+        ComputedFields: never
         Insert: {
-          archived_at?: string;
-          author_name?: string | null;
-          country?: string;
-          created_at: string;
-          id: string;
-          is_auto?: boolean;
-          lat?: number | null;
-          lokalita: string;
-          lon?: number | null;
-          obrazok_url?: string | null;
-          okres?: string | null;
-          text_hlasenia?: string | null;
-          typ_javu: string;
-        };
+          archived_at?: string
+          author_name?: string | null
+          country?: string
+          created_at: string
+          id: string
+          is_auto?: boolean
+          lat?: number | null
+          lokalita: string
+          lon?: number | null
+          obrazok_url?: string | null
+          okres?: string | null
+          text_hlasenia?: string | null
+          typ_javu: string
+        }
         Update: {
-          archived_at?: string;
-          author_name?: string | null;
-          country?: string;
-          created_at?: string;
-          id?: string;
-          is_auto?: boolean;
-          lat?: number | null;
-          lokalita?: string;
-          lon?: number | null;
-          obrazok_url?: string | null;
-          okres?: string | null;
-          text_hlasenia?: string | null;
-          typ_javu?: string;
-        };
-        Relationships: [];
-      };
+          archived_at?: string
+          author_name?: string | null
+          country?: string
+          created_at?: string
+          id?: string
+          is_auto?: boolean
+          lat?: number | null
+          lokalita?: string
+          lon?: number | null
+          obrazok_url?: string | null
+          okres?: string | null
+          text_hlasenia?: string | null
+          typ_javu?: string
+        }
+        Relationships: []
+      }
       site_settings: {
         Row: {
-          key: string;
-          updated_at: string;
-          value: NonNullable<Json>;
-        };
-        ComputedFields: never;
+          key: string
+          updated_at: string
+          value: NonNullable<Json>
+        }
+        ComputedFields: never
         Insert: {
-          key: string;
-          updated_at?: string;
-          value?: NonNullable<Json>;
-        };
+          key: string
+          updated_at?: string
+          value?: NonNullable<Json>
+        }
         Update: {
-          key?: string;
-          updated_at?: string;
-          value?: NonNullable<Json>;
-        };
-        Relationships: [];
-      };
+          key?: string
+          updated_at?: string
+          value?: NonNullable<Json>
+        }
+        Relationships: []
+      }
       station_daily_extremes: {
         Row: {
-          day: string;
-          lat: number | null;
-          lon: number | null;
-          max_temp: number | null;
-          max_time: string | null;
-          min_temp: number | null;
-          min_time: string | null;
-          station_id: number;
-          station_name: string;
-          updated_at: string;
-        };
-        ComputedFields: never;
+          day: string
+          lat: number | null
+          lon: number | null
+          max_temp: number | null
+          max_time: string | null
+          min_temp: number | null
+          min_time: string | null
+          station_id: number
+          station_name: string
+          updated_at: string
+        }
+        ComputedFields: never
         Insert: {
-          day: string;
-          lat?: number | null;
-          lon?: number | null;
-          max_temp?: number | null;
-          max_time?: string | null;
-          min_temp?: number | null;
-          min_time?: string | null;
-          station_id: number;
-          station_name: string;
-          updated_at?: string;
-        };
+          day: string
+          lat?: number | null
+          lon?: number | null
+          max_temp?: number | null
+          max_time?: string | null
+          min_temp?: number | null
+          min_time?: string | null
+          station_id: number
+          station_name: string
+          updated_at?: string
+        }
         Update: {
-          day?: string;
-          lat?: number | null;
-          lon?: number | null;
-          max_temp?: number | null;
-          max_time?: string | null;
-          min_temp?: number | null;
-          min_time?: string | null;
-          station_id?: number;
-          station_name?: string;
-          updated_at?: string;
-        };
-        Relationships: [];
-      };
+          day?: string
+          lat?: number | null
+          lon?: number | null
+          max_temp?: number | null
+          max_time?: string | null
+          min_temp?: number | null
+          min_time?: string | null
+          station_id?: number
+          station_name?: string
+          updated_at?: string
+        }
+        Relationships: []
+      }
       station_history: {
         Row: {
-          created_at: string;
-          gust: number | null;
-          humidity: number | null;
-          id: string;
-          measured_at: string;
-          pressure: number | null;
-          rain: number | null;
-          snow: number | null;
-          station_id: string;
-          station_name: string;
-          temp: number | null;
-          wind: number | null;
-          wind_dir: number | null;
-        };
-        ComputedFields: never;
+          created_at: string
+          gust: number | null
+          humidity: number | null
+          id: string
+          measured_at: string
+          pressure: number | null
+          rain: number | null
+          snow: number | null
+          station_id: string
+          station_name: string
+          temp: number | null
+          wind: number | null
+          wind_dir: number | null
+        }
+        ComputedFields: never
         Insert: {
-          created_at?: string;
-          gust?: number | null;
-          humidity?: number | null;
-          id?: string;
-          measured_at: string;
-          pressure?: number | null;
-          rain?: number | null;
-          snow?: number | null;
-          station_id: string;
-          station_name: string;
-          temp?: number | null;
-          wind?: number | null;
-          wind_dir?: number | null;
-        };
+          created_at?: string
+          gust?: number | null
+          humidity?: number | null
+          id?: string
+          measured_at: string
+          pressure?: number | null
+          rain?: number | null
+          snow?: number | null
+          station_id: string
+          station_name: string
+          temp?: number | null
+          wind?: number | null
+          wind_dir?: number | null
+        }
         Update: {
-          created_at?: string;
-          gust?: number | null;
-          humidity?: number | null;
-          id?: string;
-          measured_at?: string;
-          pressure?: number | null;
-          rain?: number | null;
-          snow?: number | null;
-          station_id?: string;
-          station_name?: string;
-          temp?: number | null;
-          wind?: number | null;
-          wind_dir?: number | null;
-        };
-        Relationships: [];
-      };
+          created_at?: string
+          gust?: number | null
+          humidity?: number | null
+          id?: string
+          measured_at?: string
+          pressure?: number | null
+          rain?: number | null
+          snow?: number | null
+          station_id?: string
+          station_name?: string
+          temp?: number | null
+          wind?: number | null
+          wind_dir?: number | null
+        }
+        Relationships: []
+      }
       station_records: {
         Row: {
-          max_gust: number | null;
-          max_gust_at: string | null;
-          max_rain_date: string | null;
-          max_rain_day: number | null;
-          max_temp: number | null;
-          max_temp_at: string | null;
-          min_temp: number | null;
-          min_temp_at: string | null;
-          since_day: string | null;
-          station_id: string;
-          station_name: string;
-          updated_at: string;
-        };
-        ComputedFields: never;
+          max_gust: number | null
+          max_gust_at: string | null
+          max_rain_date: string | null
+          max_rain_day: number | null
+          max_temp: number | null
+          max_temp_at: string | null
+          min_temp: number | null
+          min_temp_at: string | null
+          since_day: string | null
+          station_id: string
+          station_name: string
+          updated_at: string
+        }
+        ComputedFields: never
         Insert: {
-          max_gust?: number | null;
-          max_gust_at?: string | null;
-          max_rain_date?: string | null;
-          max_rain_day?: number | null;
-          max_temp?: number | null;
-          max_temp_at?: string | null;
-          min_temp?: number | null;
-          min_temp_at?: string | null;
-          since_day?: string | null;
-          station_id: string;
-          station_name: string;
-          updated_at?: string;
-        };
+          max_gust?: number | null
+          max_gust_at?: string | null
+          max_rain_date?: string | null
+          max_rain_day?: number | null
+          max_temp?: number | null
+          max_temp_at?: string | null
+          min_temp?: number | null
+          min_temp_at?: string | null
+          since_day?: string | null
+          station_id: string
+          station_name: string
+          updated_at?: string
+        }
         Update: {
-          max_gust?: number | null;
-          max_gust_at?: string | null;
-          max_rain_date?: string | null;
-          max_rain_day?: number | null;
-          max_temp?: number | null;
-          max_temp_at?: string | null;
-          min_temp?: number | null;
-          min_temp_at?: string | null;
-          since_day?: string | null;
-          station_id?: string;
-          station_name?: string;
-          updated_at?: string;
-        };
-        Relationships: [];
-      };
+          max_gust?: number | null
+          max_gust_at?: string | null
+          max_rain_date?: string | null
+          max_rain_day?: number | null
+          max_temp?: number | null
+          max_temp_at?: string | null
+          min_temp?: number | null
+          min_temp_at?: string | null
+          since_day?: string | null
+          station_id?: string
+          station_name?: string
+          updated_at?: string
+        }
+        Relationships: []
+      }
       user_roles: {
         Row: {
-          id: string;
-          role: Database["public"]["Enums"]["app_role"];
-          user_id: string;
-        };
-        ComputedFields: never;
+          id: string
+          role: Database["public"]["Enums"]["app_role"]
+          user_id: string
+        }
+        ComputedFields: never
         Insert: {
-          id?: string;
-          role: Database["public"]["Enums"]["app_role"];
-          user_id: string;
-        };
+          id?: string
+          role: Database["public"]["Enums"]["app_role"]
+          user_id: string
+        }
         Update: {
-          id?: string;
-          role?: Database["public"]["Enums"]["app_role"];
-          user_id?: string;
-        };
-        Relationships: [];
-      };
+          id?: string
+          role?: Database["public"]["Enums"]["app_role"]
+          user_id?: string
+        }
+        Relationships: []
+      }
       weather_data_cache: {
         Row: {
-          cache_key: string;
-          fetched_at: string;
-          payload: NonNullable<Json>;
-          updated_at: string;
-        };
-        ComputedFields: never;
+          cache_key: string
+          fetched_at: string
+          payload: NonNullable<Json>
+          updated_at: string
+        }
+        ComputedFields: never
         Insert: {
-          cache_key: string;
-          fetched_at?: string;
-          payload: NonNullable<Json>;
-          updated_at?: string;
-        };
+          cache_key: string
+          fetched_at?: string
+          payload: NonNullable<Json>
+          updated_at?: string
+        }
         Update: {
-          cache_key?: string;
-          fetched_at?: string;
-          payload?: NonNullable<Json>;
-          updated_at?: string;
-        };
-        Relationships: [];
-      };
+          cache_key?: string
+          fetched_at?: string
+          payload?: NonNullable<Json>
+          updated_at?: string
+        }
+        Relationships: []
+      }
       wind_gusts: {
         Row: {
-          created_at: string;
-          dedup_key: string;
-          gust: number;
-          id: string;
-          lat: number;
-          lon: number;
-          measured_at: string;
-          okres: string | null;
-          station_id: number;
-          station_name: string;
-        };
-        ComputedFields: never;
+          created_at: string
+          dedup_key: string
+          gust: number
+          id: string
+          lat: number
+          lon: number
+          measured_at: string
+          okres: string | null
+          station_id: number
+          station_name: string
+        }
+        ComputedFields: never
         Insert: {
-          created_at?: string;
-          dedup_key: string;
-          gust: number;
-          id?: string;
-          lat: number;
-          lon: number;
-          measured_at: string;
-          okres?: string | null;
-          station_id: number;
-          station_name: string;
-        };
+          created_at?: string
+          dedup_key: string
+          gust: number
+          id?: string
+          lat: number
+          lon: number
+          measured_at: string
+          okres?: string | null
+          station_id: number
+          station_name: string
+        }
         Update: {
-          created_at?: string;
-          dedup_key?: string;
-          gust?: number;
-          id?: string;
-          lat?: number;
-          lon?: number;
-          measured_at?: string;
-          okres?: string | null;
-          station_id?: number;
-          station_name?: string;
-        };
-        Relationships: [];
-      };
-    };
+          created_at?: string
+          dedup_key?: string
+          gust?: number
+          id?: string
+          lat?: number
+          lon?: number
+          measured_at?: string
+          okres?: string | null
+          station_id?: number
+          station_name?: string
+        }
+        Relationships: []
+      }
+    }
     Views: {
-      [_ in never]: never;
-    };
+      [_ in never]: never
+    }
     Functions: {
-      admin_report_stats: { Args: { _days: number }; Returns: Json };
+      admin_report_stats: { Args: { _days: number }; Returns: Json }
       admin_station_health: {
-        Args: Record<PropertyKey, never>;
+        Args: Record<PropertyKey, never>
         Returns: {
-          country: string;
-          last_at: string;
-          n24: number;
-          station_id: string;
-          station_name: string;
-          temp24: number;
-        }[];
-      };
+          country: string
+          last_at: string
+          n24: number
+          station_id: string
+          station_name: string
+          temp24: number
+        }[]
+      }
       claim_push_queue: {
-        Args: { _limit?: number };
+        Args: { _limit?: number }
         Returns: {
-          auth: string;
-          content: Json;
-          endpoint: string;
-          id: number;
-          p256dh: string;
-          subscription_id: string;
-          ttl: number;
-          urgency: string;
-        }[];
-      };
+          auth: string
+          content: Json
+          endpoint: string
+          id: number
+          p256dh: string
+          subscription_id: string
+          ttl: number
+          urgency: string
+        }[]
+      }
       claim_push_slot: {
-        Args: { _key: string; _minutes: number };
-        Returns: boolean;
-      };
+        Args: { _key: string; _minutes: number }
+        Returns: boolean
+      }
       content_view_stats: {
-        Args: { _since: string };
+        Args: { _since: string }
         Returns: {
-          content_id: string;
-          content_type: string;
-          views: number;
-        }[];
-      };
+          content_id: string
+          content_type: string
+          views: number
+        }[]
+      }
       daily_visit_stats: {
-        Args: { _days: number };
+        Args: { _days: number }
         Returns: {
-          day: string;
-          visitors: number;
-        }[];
-      };
+          day: string
+          visitors: number
+        }[]
+      }
       has_role: {
         Args: {
-          _role: Database["public"]["Enums"]["app_role"];
-          _user_id: string;
-        };
-        Returns: boolean;
-      };
+          _role: Database["public"]["Enums"]["app_role"]
+          _user_id: string
+        }
+        Returns: boolean
+      }
       increment_content_view: {
-        Args: { _id: string; _type: string };
-        Returns: number;
-      };
+        Args: { _id: string; _type: string }
+        Returns: number
+      }
       list_chat_messages: {
-        Args: { _since: string };
+        Args: { _since: string }
         Returns: {
-          author_name: string;
-          body: string;
-          created_at: string;
-          id: string;
-          is_mine: boolean;
-        }[];
-      };
+          author_name: string
+          body: string
+          created_at: string
+          id: string
+          is_mine: boolean
+        }[]
+      }
       purge_expired_content: {
-        Args: Record<PropertyKey, never>;
-        Returns: undefined;
-      };
-      push_queue_tick: { Args: Record<PropertyKey, never>; Returns: undefined };
-      track_daily_visit: { Args: { _visitor: string }; Returns: undefined };
-    };
+        Args: Record<PropertyKey, never>
+        Returns: undefined
+      }
+      push_queue_tick: { Args: Record<PropertyKey, never>; Returns: undefined }
+      track_daily_visit: { Args: { _visitor: string }; Returns: undefined }
+    }
     Enums: {
-      app_role: "admin" | "moderator" | "user";
-    };
+      app_role: "admin" | "moderator" | "user"
+    }
     CompositeTypes: {
-      [_ in never]: never;
-    };
-  };
-};
+      [_ in never]: never
+    }
+  }
+}
 
-type DatabaseWithoutInternals = Omit<Database, "__InternalSupabase">;
+type DatabaseWithoutInternals = Omit<Database, "__InternalSupabase">
 
-type DefaultSchema = DatabaseWithoutInternals[Extract<keyof Database, "public">];
+type DefaultSchema = DatabaseWithoutInternals[Extract<keyof Database, "public">]
 
 export type Tables<
   DefaultSchemaTableNameOrOptions extends
     | keyof (DefaultSchema["Tables"] & DefaultSchema["Views"])
     | { schema: keyof DatabaseWithoutInternals },
   TableName extends (DefaultSchemaTableNameOrOptions extends {
-    schema: keyof DatabaseWithoutInternals;
+    schema: keyof DatabaseWithoutInternals
   }
     ? keyof (DatabaseWithoutInternals[DefaultSchemaTableNameOrOptions["schema"]]["Tables"] &
         DatabaseWithoutInternals[DefaultSchemaTableNameOrOptions["schema"]]["Views"])
     : never) = never,
 > = DefaultSchemaTableNameOrOptions extends {
-  schema: keyof DatabaseWithoutInternals;
+  schema: keyof DatabaseWithoutInternals
 }
   ? (DatabaseWithoutInternals[DefaultSchemaTableNameOrOptions["schema"]]["Tables"] &
       DatabaseWithoutInternals[DefaultSchemaTableNameOrOptions["schema"]]["Views"])[TableName] extends {
-      Row: infer R;
+      Row: infer R
     }
     ? R
     : never
-  : DefaultSchemaTableNameOrOptions extends keyof (DefaultSchema["Tables"] & DefaultSchema["Views"])
-    ? (DefaultSchema["Tables"] & DefaultSchema["Views"])[DefaultSchemaTableNameOrOptions] extends {
-        Row: infer R;
+  : DefaultSchemaTableNameOrOptions extends keyof (DefaultSchema["Tables"] &
+        DefaultSchema["Views"])
+    ? (DefaultSchema["Tables"] &
+        DefaultSchema["Views"])[DefaultSchemaTableNameOrOptions] extends {
+        Row: infer R
       }
       ? R
       : never
-    : never;
+    : never
 
 export type TablesInsert<
   DefaultSchemaTableNameOrOptions extends
-    keyof DefaultSchema["Tables"] | { schema: keyof DatabaseWithoutInternals },
+    | keyof DefaultSchema["Tables"]
+    | { schema: keyof DatabaseWithoutInternals },
   TableName extends (DefaultSchemaTableNameOrOptions extends {
-    schema: keyof DatabaseWithoutInternals;
+    schema: keyof DatabaseWithoutInternals
   }
     ? keyof DatabaseWithoutInternals[DefaultSchemaTableNameOrOptions["schema"]]["Tables"]
     : never) = never,
 > = DefaultSchemaTableNameOrOptions extends {
-  schema: keyof DatabaseWithoutInternals;
+  schema: keyof DatabaseWithoutInternals
 }
   ? DatabaseWithoutInternals[DefaultSchemaTableNameOrOptions["schema"]]["Tables"][TableName] extends {
-      Insert: infer I;
+      Insert: infer I
     }
     ? I
     : never
   : DefaultSchemaTableNameOrOptions extends keyof DefaultSchema["Tables"]
     ? DefaultSchema["Tables"][DefaultSchemaTableNameOrOptions] extends {
-        Insert: infer I;
+        Insert: infer I
       }
       ? I
       : never
-    : never;
+    : never
 
 export type TablesUpdate<
   DefaultSchemaTableNameOrOptions extends
-    keyof DefaultSchema["Tables"] | { schema: keyof DatabaseWithoutInternals },
+    | keyof DefaultSchema["Tables"]
+    | { schema: keyof DatabaseWithoutInternals },
   TableName extends (DefaultSchemaTableNameOrOptions extends {
-    schema: keyof DatabaseWithoutInternals;
+    schema: keyof DatabaseWithoutInternals
   }
     ? keyof DatabaseWithoutInternals[DefaultSchemaTableNameOrOptions["schema"]]["Tables"]
     : never) = never,
 > = DefaultSchemaTableNameOrOptions extends {
-  schema: keyof DatabaseWithoutInternals;
+  schema: keyof DatabaseWithoutInternals
 }
   ? DatabaseWithoutInternals[DefaultSchemaTableNameOrOptions["schema"]]["Tables"][TableName] extends {
-      Update: infer U;
+      Update: infer U
     }
     ? U
     : never
   : DefaultSchemaTableNameOrOptions extends keyof DefaultSchema["Tables"]
     ? DefaultSchema["Tables"][DefaultSchemaTableNameOrOptions] extends {
-        Update: infer U;
+        Update: infer U
       }
       ? U
       : never
-    : never;
+    : never
 
 export type Enums<
   DefaultSchemaEnumNameOrOptions extends
-    keyof DefaultSchema["Enums"] | { schema: keyof DatabaseWithoutInternals },
+    | keyof DefaultSchema["Enums"]
+    | { schema: keyof DatabaseWithoutInternals },
   EnumName extends (DefaultSchemaEnumNameOrOptions extends {
-    schema: keyof DatabaseWithoutInternals;
+    schema: keyof DatabaseWithoutInternals
   }
     ? keyof DatabaseWithoutInternals[DefaultSchemaEnumNameOrOptions["schema"]]["Enums"]
     : never) = never,
 > = DefaultSchemaEnumNameOrOptions extends {
-  schema: keyof DatabaseWithoutInternals;
+  schema: keyof DatabaseWithoutInternals
 }
   ? DatabaseWithoutInternals[DefaultSchemaEnumNameOrOptions["schema"]]["Enums"][EnumName]
   : DefaultSchemaEnumNameOrOptions extends keyof DefaultSchema["Enums"]
     ? DefaultSchema["Enums"][DefaultSchemaEnumNameOrOptions]
-    : never;
+    : never
 
 export type CompositeTypes<
   PublicCompositeTypeNameOrOptions extends
-    keyof DefaultSchema["CompositeTypes"] | { schema: keyof DatabaseWithoutInternals },
+    | keyof DefaultSchema["CompositeTypes"]
+    | { schema: keyof DatabaseWithoutInternals },
   CompositeTypeName extends (PublicCompositeTypeNameOrOptions extends {
-    schema: keyof DatabaseWithoutInternals;
+    schema: keyof DatabaseWithoutInternals
   }
     ? keyof DatabaseWithoutInternals[PublicCompositeTypeNameOrOptions["schema"]]["CompositeTypes"]
     : never) = never,
 > = PublicCompositeTypeNameOrOptions extends {
-  schema: keyof DatabaseWithoutInternals;
+  schema: keyof DatabaseWithoutInternals
 }
   ? DatabaseWithoutInternals[PublicCompositeTypeNameOrOptions["schema"]]["CompositeTypes"][CompositeTypeName]
   : PublicCompositeTypeNameOrOptions extends keyof DefaultSchema["CompositeTypes"]
     ? DefaultSchema["CompositeTypes"][PublicCompositeTypeNameOrOptions]
-    : never;
+    : never
 
 export const Constants = {
   public: {
@@ -1667,4 +1667,4 @@ export const Constants = {
       app_role: ["admin", "moderator", "user"],
     },
   },
-} as const;
+} as const
