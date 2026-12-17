@@ -11,6 +11,8 @@ const UA = "swsko-aladin-dispatch";
 const SETTLE_MIN = 10;
 /** Nespúšťať znova, kým nebeží alebo nedávno nebežal ten istý workflow. */
 const COOLDOWN_MIN = 30;
+/** Spätné doplnenie predpovedí na vyhodnotenie: pokus najviac raz za 3 hodiny. */
+const BACKFILL_COOLDOWN_MIN = 180;
 
 const DWD = "https://opendata.dwd.de/weather/nwp/v1/m";
 const MAIN = ["00", "06", "12", "18"];
@@ -174,8 +176,8 @@ function gh(token: string, path: string, init?: RequestInit) {
   });
 }
 
-/** Beží workflow práve teraz, alebo sa spustil pred menej ako COOLDOWN_MIN? */
-async function busy(token: string, file: string): Promise<boolean> {
+/** Beží workflow práve teraz, alebo sa spustil pred menej ako `cooldownMin`? */
+async function busy(token: string, file: string, cooldownMin = COOLDOWN_MIN): Promise<boolean> {
   const res = await gh(token, `${file}/runs?per_page=1`);
   if (!res.ok) throw new Error(`GitHub ${file} runs: ${res.status}`);
   const run = (
@@ -183,24 +185,31 @@ async function busy(token: string, file: string): Promise<boolean> {
   ).workflow_runs?.[0];
   if (!run) return false;
   if (run.status !== "completed") return true;
-  return Date.now() - new Date(run.created_at).getTime() < COOLDOWN_MIN * 60_000;
+  return Date.now() - new Date(run.created_at).getTime() < cooldownMin * 60_000;
 }
 
 /**
  * Vyhodnotenie predpovedí: v 23. hodine miestneho času spustí forecast-eval.yml,
  * kým nie je uložená predpoveď modelov Open-Meteo na zajtrajšok (cron GitHubu behy vynecháva).
+ * Mimo 23. hodiny ho spustí, keď niektorému modelu chýba včerajšok – workflow ho doplní
+ * z Previous Runs, aby vyhodnotenie nečakalo do ďalšieho večera.
  */
-async function dispatchForecastEval(token: string, now = new Date()): Promise<string | null> {
+export async function dispatchForecastEval(
+  token: string,
+  now = new Date(),
+): Promise<string | null> {
   const { bratislavaDay, bratislavaHour } = await import("@/lib/forecast-eval");
-  if (bratislavaHour(now) !== 23) return null;
-  const target = bratislavaDay(now, 1);
+  const evening = bratislavaHour(now) === 23;
+  const target = bratislavaDay(now, evening ? 1 : -1);
   const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
   const { missingOpenMeteo } = await import("@/lib/forecast-eval.server");
-  if (!(await missingOpenMeteo(supabaseAdmin, target)).length) return `ok ${target}`;
-  if (await busy(token, "forecast-eval.yml")) return `čaká (${target})`;
+  if (!(await missingOpenMeteo(supabaseAdmin, target)).length)
+    return evening ? `ok ${target}` : null;
+  if (await busy(token, "forecast-eval.yml", evening ? COOLDOWN_MIN : BACKFILL_COOLDOWN_MIN))
+    return `čaká (${target})`;
   const res = await gh(token, "forecast-eval.yml/dispatches", {
     method: "POST",
-    body: JSON.stringify({ ref: "main", inputs: { target } }),
+    body: JSON.stringify({ ref: "main", inputs: evening ? { target } : {} }),
   });
   if (res.status !== 204) throw new Error(`GitHub forecast-eval.yml dispatch: ${res.status}`);
   return `spustený (${target})`;
