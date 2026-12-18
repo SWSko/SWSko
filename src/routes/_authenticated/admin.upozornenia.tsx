@@ -3,7 +3,7 @@ import { createFileRoute } from "@tanstack/react-router";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { useServerFn } from "@tanstack/react-start";
 import { ClientOnly } from "@tanstack/react-router";
-import { Ban, Eraser, Eye, Loader2, Plus, Save, Trash2 } from "lucide-react";
+import { Ban, Bot, Eraser, Eye, Loader2, Plus, Save, Trash2 } from "lucide-react";
 import { toast } from "sonner";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -24,6 +24,15 @@ import {
   type WarningLevel,
 } from "@/lib/district-warnings";
 import { getDistrictWarningsAdmin, saveDistrictWarnings } from "@/lib/district-warnings.functions";
+import {
+  MODEL_WIND_COLORS,
+  MODEL_WIND_LABELS,
+  classifyOkresy,
+  fetchIconEuGusts,
+  samplePoints,
+  type DistrictFeature,
+  type OkresWind,
+} from "@/lib/model-wind-warnings";
 
 export const Route = createFileRoute("/_authenticated/admin/upozornenia")({
   component: AdminWarnings,
@@ -49,6 +58,8 @@ function AdminWarnings() {
   const [from, setFrom] = useState("");
   const [to, setTo] = useState("");
   const [saving, setSaving] = useState(false);
+  const [modelBusy, setModelBusy] = useState(false);
+  const [modelInfo, setModelInfo] = useState<Record<string, OkresWind> | null>(null);
 
   const { data, isLoading } = useQuery({
     queryKey: ["district-warnings-admin"],
@@ -85,6 +96,9 @@ function AdminWarnings() {
     const districts = { ...layer.districts };
     const intens = { ...(layer.intensity ?? {}) };
     const same = districts[okres] === level && (!isStorm || (intens[okres] ?? 1) === intensity);
+    // ručná zmena okresu ruší poznámku z modelu (napr. „na horách")
+    const notes = { ...(layer.notes ?? {}) };
+    delete notes[okres];
     if (same) {
       delete districts[okres];
       delete intens[okres];
@@ -98,7 +112,55 @@ function AdminWarnings() {
       ...(isStorm ? {} : { colors: [...colors] }),
       districts,
       ...(isStorm ? { intensity: intens } : {}),
+      ...(Object.keys(notes).length ? { notes } : { notes: undefined }),
     });
+  };
+
+  /**
+   * Návrh vetra z ICON-EU pre obdobie platnosti (ak nie je vyplnené, najbližších 24 h).
+   * Prepíše vrstvu vetra; admin ju skontroluje, upraví a až potom zverejní.
+   */
+  const fromModel = async () => {
+    if (count && !window.confirm("Prepísať označené okresy návrhom z modelu?")) return;
+    setModelBusy(true);
+    try {
+      const start = from ? new Date(from) : new Date();
+      const end = to ? new Date(to) : new Date(start.getTime() + 24 * 3600_000);
+      if (end <= start) throw new Error("Koniec platnosti musí byť po začiatku.");
+      const geo = (await fetch("/data/sk-districts.geojson").then((r) => r.json())) as {
+        features: DistrictFeature[];
+      };
+      const result = classifyOkresy(await fetchIconEuGusts(samplePoints(geo.features), start, end));
+      const districts: Record<string, number> = {};
+      const notes: Record<string, string> = {};
+      for (const [okres, r] of Object.entries(result)) {
+        districts[okres] = r.level;
+        if (r.note) notes[okres] = r.note;
+      }
+      setLayer({
+        labels: [...MODEL_WIND_LABELS],
+        colors: [...MODEL_WIND_COLORS],
+        districts,
+        ...(Object.keys(notes).length ? { notes } : {}),
+      });
+      if (!from) setFrom(toLocalInput(start.toISOString()));
+      if (!to) setTo(toLocalInput(end.toISOString()));
+      setModelInfo(result);
+      const n = Object.keys(districts).length;
+      toast.success(
+        n
+          ? `Návrh z ICON-EU: ${n} okresov. Skontroluj ho a potom zverejni.`
+          : "ICON-EU v tomto období nepredpovedá nárazy nad 65 km/h.",
+      );
+    } catch (e) {
+      toast.error(
+        e instanceof Error
+          ? `Model sa nepodarilo načítať: ${e.message}`
+          : "Model sa nepodarilo načítať.",
+      );
+    } finally {
+      setModelBusy(false);
+    }
   };
 
   const persist = async (published: boolean) => {
@@ -174,11 +236,50 @@ function AdminWarnings() {
             intensity={layer.intensity}
             colors={colors}
             labels={labels}
+            notes={layer.notes}
             onToggle={toggle}
           />
         </ClientOnly>
 
         <aside className="space-y-4">
+          {jav === "vietor" ? (
+            <div className="space-y-2 rounded-lg border border-border bg-card/40 p-3">
+              <Button
+                type="button"
+                variant="outline"
+                className="w-full"
+                disabled={modelBusy}
+                onClick={() => void fromModel()}
+              >
+                {modelBusy ? (
+                  <Loader2 className="h-4 w-4 animate-spin" />
+                ) : (
+                  <Bot className="h-4 w-4" />
+                )}
+                Prevziať z modelu ICON-EU
+              </Button>
+              <p className="text-xs text-muted-foreground">
+                Najvyšší náraz v okrese za obdobie platnosti (inak najbližších 24 h). Ak stupeň
+                dosahujú len polohy nad 1000 m, okres dostane poznámku „na horách". Návrh
+                skontroluj, uprav a až potom zverejni.
+              </p>
+              {modelInfo && Object.keys(modelInfo).length ? (
+                <ul className="max-h-48 space-y-0.5 overflow-auto text-xs">
+                  {Object.entries(modelInfo)
+                    .sort((a, b) => b[1].maxKmh - a[1].maxKmh)
+                    .map(([okres, r]) => (
+                      <li key={okres}>
+                        <strong>{okres}</strong> – {r.maxKmh} km/h
+                        {r.at
+                          ? `, ${new Date(r.at).toLocaleString("sk-SK", { weekday: "short", hour: "2-digit", minute: "2-digit" })}`
+                          : ""}
+                        {r.note ? ` (${r.note})` : ""}
+                      </li>
+                    ))}
+                </ul>
+              ) : null}
+            </div>
+          ) : null}
           <fieldset className="space-y-2">
             <legend className="mb-1 text-sm font-semibold">
               {isStorm

@@ -121,6 +121,8 @@ export type WarningLayer = {
   districts: Record<string, WarningLevel>;
   /** Len búrky: okres → intenzita (1 nevýrazné, 2 silné, 3 intenzívne). */
   intensity?: Record<string, StormLevel>;
+  /** Poznámka k okresu, napr. „na horách" (ako SHMÚ „vietor na horách"). */
+  notes?: Record<string, string>;
 };
 
 export type DistrictWarnings = {

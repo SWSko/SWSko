@@ -46,6 +46,15 @@ export default function HomeDistrictWarnings() {
   const used = new Set(Object.values(layer.districts));
   const isStorm = jav === "burky";
   const usedIntensity = new Set(Object.values(layer.intensity ?? {}));
+  // okresy s poznámkou (napr. „na horách") zoskupené podľa poznámky
+  const noteGroups = Object.entries(
+    Object.entries(layer.notes ?? {})
+      .filter(([okres]) => layer.districts[okres])
+      .reduce<Record<string, string[]>>((acc, [okres, note]) => {
+        (acc[note] ??= []).push(okres);
+        return acc;
+      }, {}),
+  ).map(([note, list]) => [note, list.sort((a, b) => a.localeCompare(b, "sk"))] as const);
 
   return (
     <section aria-labelledby="sws-warnings" className="mx-auto w-full max-w-7xl px-4 pt-5 sm:px-6">
@@ -83,6 +92,7 @@ export default function HomeDistrictWarnings() {
           jav={jav}
           districts={layer.districts}
           intensity={layer.intensity}
+          notes={layer.notes}
           colors={colors}
           labels={labels}
         />
@@ -107,6 +117,19 @@ export default function HomeDistrictWarnings() {
               </li>
             ))}
         </ul>
+
+        {noteGroups.length ? (
+          <ul className="mt-2 space-y-0.5 text-sm text-muted-foreground">
+            {noteGroups.map(([note, okresy]) => (
+              <li key={note}>
+                <strong className="text-foreground">
+                  {JAVS[jav].label} {note}:
+                </strong>{" "}
+                {okresy.join(", ")}
+              </li>
+            ))}
+          </ul>
+        ) : null}
 
         {isStorm && usedIntensity.size ? (
           <>

@@ -30,6 +30,7 @@ export default function WarningsMap({
   jav,
   districts,
   intensity,
+  notes,
   colors,
   labels,
   onToggle,
@@ -39,6 +40,8 @@ export default function WarningsMap({
   districts: Record<string, WarningLevel>;
   /** Len búrky: intenzita určuje farbu a hrúbku okraja okresu. */
   intensity?: Record<string, StormLevel>;
+  /** Poznámka k okresu do bubliny, napr. „na horách". */
+  notes?: Record<string, string>;
   /** Farby stupňov (index 0 = stupeň 1). */
   colors: string[];
   /** Popisy stupňov pre bublinu pri okrese. */
@@ -61,8 +64,8 @@ export default function WarningsMap({
 
   // GeoJSON v react-leaflet nepreštýluje existujúce vrstvy, preto kľúč podľa obsahu.
   const styleKey = useMemo(
-    () => JSON.stringify([jav, districts, intensity ?? null, colors, labels]),
-    [jav, districts, intensity, colors, labels],
+    () => JSON.stringify([jav, districts, intensity ?? null, notes ?? null, colors, labels]),
+    [jav, districts, intensity, notes, colors, labels],
   );
 
   return (
@@ -108,7 +111,7 @@ export default function WarningsMap({
                 ? name
                 : jav === "burky"
                   ? `${name} · pravdepodobnosť ${(labels[lvl - 1] ?? "").toLowerCase()}${int ? ` · ${STORM_INTENSITY[int].label.toLowerCase()}` : ""}`
-                  : `${name} · ${labels[lvl - 1] ?? `stupeň ${lvl}`}`;
+                  : `${name} · ${labels[lvl - 1] ?? `stupeň ${lvl}`}${notes?.[name] ? ` · ${notes[name]}` : ""}`;
               layer.bindTooltip(tip, { sticky: true });
               if (onToggle) layer.on("click", () => onToggle(name));
               // Okresy so zvýrazneným okrajom navrch, aby ich okraj neprekryli susedia.
