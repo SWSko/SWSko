@@ -39,6 +39,25 @@ describe("model – vietor po okresoch", () => {
     expect(r["Nitra"]).toBeUndefined();
   });
 
+  it('jeden veterný bod nevyfarbí okres, hrebeň 800+ m je „na horách"', () => {
+    const r = classifyOkresy([
+      p("Humenné", 488, 87),
+      p("Humenné", 200, 42),
+      p("Humenné", 150, 27),
+      p("Humenné", 300, 19),
+      p("Kežmarok", 849, 97),
+      p("Kežmarok", 600, 49),
+      p("Kežmarok", 650, 39),
+      p("Trenčín", 500, 79),
+      p("Trenčín", 450, 75),
+      p("Trenčín", 300, 66),
+      p("Trenčín", 250, 39),
+    ]);
+    expect(r["Humenné"]).toBeUndefined();
+    expect(r["Kežmarok"]).toMatchObject({ level: 2, note: "na horách", maxKmh: 97 });
+    expect(r["Trenčín"]).toMatchObject({ level: 1, note: null, maxKmh: 75 });
+  });
+
   it("každý okres má aspoň jeden bod (aj malý)", () => {
     const sq = (name: string, x: number, y: number, s: number) => ({
       properties: { name },

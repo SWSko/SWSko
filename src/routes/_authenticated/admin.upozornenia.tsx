@@ -259,9 +259,9 @@ function AdminWarnings() {
                 Prevziať z modelu ICON-EU
               </Button>
               <p className="text-xs text-muted-foreground">
-                Najvyšší náraz v okrese za obdobie platnosti (inak najbližších 24 h). Ak stupeň
-                dosahujú len polohy nad 1000 m, okres dostane poznámku „na horách". Návrh
-                skontroluj, uprav a až potom zverejni.
+                Nárazy za obdobie platnosti (inak najbližších 24 h). Stupeň musí dosiahnuť aspoň ~30
+                % bodov okresu (nie jeden bod). Ak ho dosahujú len polohy nad 800 m, okres dostane
+                poznámku „na horách". Návrh skontroluj, uprav a až potom zverejni.
               </p>
               {modelInfo && Object.keys(modelInfo).length ? (
                 <ul className="max-h-48 space-y-0.5 overflow-auto text-xs">

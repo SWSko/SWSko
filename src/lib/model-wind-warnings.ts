@@ -10,8 +10,10 @@ export const MODEL_WIND_LABELS = ["65–90 km/h", "90–110 km/h", "nad 110 km/h
 export const MODEL_WIND_COLORS = ["#22D3EE", "#A855F7", "#6B21A8"];
 /** Hranice nárazov [km/h] pre 1., 2. a 3. stupeň. */
 export const GUST_THRESHOLDS = [65, 90, 110];
-/** Body od tejto výšky sa počítajú ako „hory". */
-export const MOUNTAIN_ELEV = 1000;
+/** Body od tejto výšky sa počítajú ako „hory" (hrebene 800–1000 m dávajú v ICON-EU ojedinelé špičky). */
+export const MOUNTAIN_ELEV = 800;
+/** Podiel bodov nižších polôh, ktoré musia stupeň dosiahnuť (aby okres nefarbil jeden bod). */
+const LOW_SHARE = 0.3;
 export const MOUNTAIN_NOTE = "na horách";
 
 /** Krok mriežky v stupňoch (~17 × 11 km, ~320 bodov). Open-Meteo zdarma: ~600 miest za minútu. */
@@ -135,29 +137,43 @@ export async function fetchIconEuGusts(
 
 export type OkresWind = {
   level: number;
-  /** „na horách", ak stupeň dosahujú len body nad MOUNTAIN_ELEV */
+  /** „na horách", ak stupeň dosahujú len body od MOUNTAIN_ELEV */
   note: string | null;
   maxKmh: number;
   at: string | null;
 };
 
 /**
- * Stupeň okresu = najvyšší náraz zo všetkých bodov. Ak ho dosahujú len hory,
- * okres sa vyfarbí celý, ale s poznámkou „na horách" (ako SHMÚ „vietor na horách").
+ * Reprezentatívny náraz nižších polôh: hodnota, ktorú dosahuje ~30 % bodov,
+ * pri 2+ bodoch nikdy nie jediný najvyšší bod (ojedinelé špičky modelu).
+ */
+function representative(pts: PointGust[]): PointGust | null {
+  if (!pts.length) return null;
+  const s = [...pts].sort((a, b) => b.max - a.max);
+  return s[Math.min(s.length - 1, Math.max(1, Math.ceil(s.length * LOW_SHARE) - 1))];
+}
+
+/**
+ * Stupeň okresu = vyšší z (nižšie polohy – reprezentatívny bod, hory – najvyšší bod).
+ * Ak ho dosahujú len hory, okres sa vyfarbí celý s poznámkou „na horách" (ako SHMÚ).
+ * Stupeň sa počíta zo zaokrúhlenej hodnoty, aby sedel s číslom, ktoré admin vidí.
  */
 export function classifyOkresy(points: PointGust[]): Record<string, OkresWind> {
   const by = new Map<string, PointGust[]>();
   for (const p of points) by.set(p.okres, [...(by.get(p.okres) ?? []), p]);
   const out: Record<string, OkresWind> = {};
   for (const [okres, pts] of by) {
-    const top = pts.reduce((a, b) => (b.max > a.max ? b : a));
-    // stupeň z zaokrúhlenej hodnoty, aby sedel s číslom, ktoré admin vidí
-    const level = gustLevel(Math.round(top.max));
+    const low = representative(pts.filter((p) => p.elev < MOUNTAIN_ELEV));
+    const mtn = pts
+      .filter((p) => p.elev >= MOUNTAIN_ELEV)
+      .reduce<PointGust | null>((a, b) => (!a || b.max > a.max ? b : a), null);
+    const lowLevel = low ? gustLevel(Math.round(low.max)) : 0;
+    const mtnLevel = mtn ? gustLevel(Math.round(mtn.max)) : 0;
+    const level = Math.max(lowLevel, mtnLevel);
     if (!level) continue;
-    const low = pts.filter((p) => p.elev < MOUNTAIN_ELEV);
-    const lowLevel = low.length ? gustLevel(Math.round(Math.max(...low.map((p) => p.max)))) : 0;
+    const top = (mtnLevel > lowLevel ? mtn : low) as PointGust;
     const note =
-      lowLevel >= level
+      mtnLevel <= lowLevel
         ? null
         : lowLevel
           ? `${MOUNTAIN_NOTE}, nižšie polohy ${lowLevel}. stupeň`
