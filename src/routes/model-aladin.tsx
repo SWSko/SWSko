@@ -1,9 +1,9 @@
-import { createFileRoute, ClientOnly, useNavigate } from "@tanstack/react-router";
+import { createFileRoute, ClientOnly } from "@tanstack/react-router";
 import { Suspense } from "react";
 import { CloudLightning, Loader2 } from "lucide-react";
 import { lazyRetry } from "@/lib/lazy-retry";
 import { usePageView } from "@/components/ViewCounter";
-import { Button } from "@/components/ui/button";
+import ForecastTabs from "@/components/ForecastTabs";
 import { ALADIN_LAYERS, ALADIN_MODEL_INFO, ICON_EU_LAYERS, ICON_EU_MODEL_INFO } from "@/lib/aladin";
 
 const AladinMap = lazyRetry(() => import("@/components/AladinMap"));
@@ -83,10 +83,10 @@ function Fallback() {
 function ModelPage() {
   usePageView("page", "model-aladin");
   const { model = "aladin" } = Route.useSearch();
-  const navigate = useNavigate({ from: "/model-aladin" });
   const m = MODELS[model];
   return (
     <div className="mx-auto w-full max-w-6xl px-4 py-10 sm:px-6 sm:py-14">
+      <ForecastTabs active={model} className="mb-4 sm:mb-6" />
       <header className="mb-4 flex items-center gap-3">
         <span className="flex h-10 w-10 items-center justify-center rounded-xl bg-gradient-primary text-primary-foreground shadow-glow">
           <CloudLightning className="h-5 w-5" />
@@ -96,26 +96,6 @@ function ModelPage() {
           <p className="text-sm text-muted-foreground">{m.subtitle}</p>
         </div>
       </header>
-      <div
-        className="mb-4 inline-flex rounded-lg border border-border bg-card/60 p-1"
-        role="tablist"
-        aria-label="Model"
-      >
-        {(Object.keys(MODELS) as ModelId[]).map((id) => (
-          <Button
-            key={id}
-            size="sm"
-            role="tab"
-            aria-selected={id === model}
-            variant={id === model ? "default" : "ghost"}
-            onClick={() =>
-              navigate({ search: id === "aladin" ? {} : { model: id }, replace: true })
-            }
-          >
-            {MODELS[id].tab}
-          </Button>
-        ))}
-      </div>
       <ClientOnly fallback={<Fallback />}>
         <Suspense fallback={<Fallback />}>
           <AladinMap
