@@ -141,12 +141,6 @@ const GROUPS = [
         icon: LineChartIcon,
       },
       {
-        to: "/admin/modelove-zrazky",
-        label: "Modelové úhrny zrážok",
-        desc: "Predpokladaný úhrn za 24 a 48 h podľa jednotlivých modelov",
-        icon: CloudSunIcon,
-      },
-      {
         to: "/admin/vyhodnotenie-predpovedi",
         label: "Vyhodnotenie predpovedí",
         desc: "Ktorý model trafil teplotu, vietor a zrážky najpresnejšie podľa staníc SHMÚ",

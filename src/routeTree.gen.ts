@@ -115,7 +115,6 @@ import { Route as AuthenticatedAdminHlaseniaStatistikaRouteImport } from './rout
 import { Route as AuthenticatedAdminModelAladinRouteImport } from './routes/_authenticated/admin.model-aladin'
 import { Route as AuthenticatedAdminModelDwdRouteImport } from './routes/_authenticated/admin.model-dwd'
 import { Route as AuthenticatedAdminModelIconEuRouteImport } from './routes/_authenticated/admin.model-icon-eu'
-import { Route as AuthenticatedAdminModeloveZrazkyRouteImport } from './routes/_authenticated/admin.modelove-zrazky'
 import { Route as AuthenticatedAdminMrazRouteImport } from './routes/_authenticated/admin.mraz'
 import { Route as AuthenticatedAdminRadarTuningRouteImport } from './routes/_authenticated/admin.radar-tuning'
 import { Route as AuthenticatedAdminRegistrovaniRouteImport } from './routes/_authenticated/admin.registrovani'
@@ -718,12 +717,6 @@ const AuthenticatedAdminModelIconEuRoute =
     path: '/model-icon-eu',
     getParentRoute: () => AuthenticatedAdminRoute,
   } as any)
-const AuthenticatedAdminModeloveZrazkyRoute =
-  AuthenticatedAdminModeloveZrazkyRouteImport.update({
-    id: '/modelove-zrazky',
-    path: '/modelove-zrazky',
-    getParentRoute: () => AuthenticatedAdminRoute,
-  } as any)
 const AuthenticatedAdminMrazRoute = AuthenticatedAdminMrazRouteImport.update({
   id: '/mraz',
   path: '/mraz',
@@ -1196,7 +1189,6 @@ export interface FileRoutesByFullPath {
   '/admin/model-aladin': typeof AuthenticatedAdminModelAladinRoute
   '/admin/model-dwd': typeof AuthenticatedAdminModelDwdRoute
   '/admin/model-icon-eu': typeof AuthenticatedAdminModelIconEuRoute
-  '/admin/modelove-zrazky': typeof AuthenticatedAdminModeloveZrazkyRoute
   '/admin/mraz': typeof AuthenticatedAdminMrazRoute
   '/admin/radar-tuning': typeof AuthenticatedAdminRadarTuningRoute
   '/admin/registrovani': typeof AuthenticatedAdminRegistrovaniRoute
@@ -1362,7 +1354,6 @@ export interface FileRoutesByTo {
   '/admin/model-aladin': typeof AuthenticatedAdminModelAladinRoute
   '/admin/model-dwd': typeof AuthenticatedAdminModelDwdRoute
   '/admin/model-icon-eu': typeof AuthenticatedAdminModelIconEuRoute
-  '/admin/modelove-zrazky': typeof AuthenticatedAdminModeloveZrazkyRoute
   '/admin/mraz': typeof AuthenticatedAdminMrazRoute
   '/admin/radar-tuning': typeof AuthenticatedAdminRadarTuningRoute
   '/admin/registrovani': typeof AuthenticatedAdminRegistrovaniRoute
@@ -1536,7 +1527,6 @@ export interface FileRoutesById {
   '/_authenticated/admin/model-aladin': typeof AuthenticatedAdminModelAladinRoute
   '/_authenticated/admin/model-dwd': typeof AuthenticatedAdminModelDwdRoute
   '/_authenticated/admin/model-icon-eu': typeof AuthenticatedAdminModelIconEuRoute
-  '/_authenticated/admin/modelove-zrazky': typeof AuthenticatedAdminModeloveZrazkyRoute
   '/_authenticated/admin/mraz': typeof AuthenticatedAdminMrazRoute
   '/_authenticated/admin/radar-tuning': typeof AuthenticatedAdminRadarTuningRoute
   '/_authenticated/admin/registrovani': typeof AuthenticatedAdminRegistrovaniRoute
@@ -1710,7 +1700,6 @@ export interface FileRouteTypes {
     | '/admin/model-aladin'
     | '/admin/model-dwd'
     | '/admin/model-icon-eu'
-    | '/admin/modelove-zrazky'
     | '/admin/mraz'
     | '/admin/radar-tuning'
     | '/admin/registrovani'
@@ -1876,7 +1865,6 @@ export interface FileRouteTypes {
     | '/admin/model-aladin'
     | '/admin/model-dwd'
     | '/admin/model-icon-eu'
-    | '/admin/modelove-zrazky'
     | '/admin/mraz'
     | '/admin/radar-tuning'
     | '/admin/registrovani'
@@ -2049,7 +2037,6 @@ export interface FileRouteTypes {
     | '/_authenticated/admin/model-aladin'
     | '/_authenticated/admin/model-dwd'
     | '/_authenticated/admin/model-icon-eu'
-    | '/_authenticated/admin/modelove-zrazky'
     | '/_authenticated/admin/mraz'
     | '/_authenticated/admin/radar-tuning'
     | '/_authenticated/admin/registrovani'
@@ -2988,13 +2975,6 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AuthenticatedAdminModelIconEuRouteImport
       parentRoute: typeof AuthenticatedAdminRoute
     }
-    '/_authenticated/admin/modelove-zrazky': {
-      id: '/_authenticated/admin/modelove-zrazky'
-      path: '/modelove-zrazky'
-      fullPath: '/admin/modelove-zrazky'
-      preLoaderRoute: typeof AuthenticatedAdminModeloveZrazkyRouteImport
-      parentRoute: typeof AuthenticatedAdminRoute
-    }
     '/_authenticated/admin/mraz': {
       id: '/_authenticated/admin/mraz'
       path: '/mraz'
@@ -3457,7 +3437,6 @@ interface AuthenticatedAdminRouteChildren {
   AuthenticatedAdminModelAladinRoute: typeof AuthenticatedAdminModelAladinRoute
   AuthenticatedAdminModelDwdRoute: typeof AuthenticatedAdminModelDwdRoute
   AuthenticatedAdminModelIconEuRoute: typeof AuthenticatedAdminModelIconEuRoute
-  AuthenticatedAdminModeloveZrazkyRoute: typeof AuthenticatedAdminModeloveZrazkyRoute
   AuthenticatedAdminMrazRoute: typeof AuthenticatedAdminMrazRoute
   AuthenticatedAdminRadarTuningRoute: typeof AuthenticatedAdminRadarTuningRoute
   AuthenticatedAdminRegistrovaniRoute: typeof AuthenticatedAdminRegistrovaniRoute
@@ -3490,7 +3469,6 @@ const AuthenticatedAdminRouteChildren: AuthenticatedAdminRouteChildren = {
   AuthenticatedAdminModelAladinRoute: AuthenticatedAdminModelAladinRoute,
   AuthenticatedAdminModelDwdRoute: AuthenticatedAdminModelDwdRoute,
   AuthenticatedAdminModelIconEuRoute: AuthenticatedAdminModelIconEuRoute,
-  AuthenticatedAdminModeloveZrazkyRoute: AuthenticatedAdminModeloveZrazkyRoute,
   AuthenticatedAdminMrazRoute: AuthenticatedAdminMrazRoute,
   AuthenticatedAdminRadarTuningRoute: AuthenticatedAdminRadarTuningRoute,
   AuthenticatedAdminRegistrovaniRoute: AuthenticatedAdminRegistrovaniRoute,
