@@ -13,7 +13,6 @@ export default function MapTimeline({
   loading = false,
   className = "",
   holdLastMs = 0,
-  liveIndex,
 }: {
   /** časy snímkov v ms, vzostupne (posledný = najnovší) */
   frames: number[];
@@ -23,8 +22,6 @@ export default function MapTimeline({
   className?: string;
   /** pauza (ms) navyše na poslednom snímku pred návratom na začiatok */
   holdLastMs?: number;
-  /** index snímku „teraz“; snímky za ním sú odhad do budúcnosti (predvolene posledný) */
-  liveIndex?: number;
 }) {
   const t = useT();
   const [playing, setPlaying] = useState(false);
@@ -34,9 +31,7 @@ export default function MapTimeline({
   const indexRef = useRef(index);
   indexRef.current = index;
   const count = frames.length;
-  const live = Math.min(liveIndex ?? count - 1, count - 1);
-  const isLive = index === live;
-  const isFuture = index > live;
+  const isLive = index >= count - 1;
 
   useEffect(() => {
     if (!playing || count < 2) return;
@@ -59,9 +54,6 @@ export default function MapTimeline({
     hour: "2-digit",
     minute: "2-digit",
   });
-  const aheadMin = isFuture ? Math.round((time - frames[live]) / 60_000) : 0;
-  const tone = isLive ? "text-primary" : isFuture ? "text-violet-400" : "text-amber-400";
-  const dot = isLive ? "bg-primary" : isFuture ? "bg-violet-400" : "bg-amber-400";
 
   return (
     <div
@@ -103,15 +95,18 @@ export default function MapTimeline({
 
       <div className="mt-1 flex items-center justify-between gap-2 text-[11px] sm:mt-1.5">
         <span
-          className={`inline-flex items-center gap-1.5 font-medium ${tone}`}
-          title={isFuture ? t("map.timeline.forecastNote") : undefined}
+          className={
+            isLive
+              ? "inline-flex items-center gap-1.5 font-medium text-primary"
+              : "inline-flex items-center gap-1.5 font-medium text-amber-400"
+          }
         >
-          <span className={`inline-block h-1.5 w-1.5 rounded-full sm:h-2 sm:w-2 ${dot}`} />
+          <span
+            className={`inline-block h-1.5 w-1.5 rounded-full sm:h-2 sm:w-2 ${isLive ? "bg-primary" : "bg-amber-400"}`}
+          />
           {isLive
             ? `${t("map.timeline.now")} · ${label}`
-            : isFuture
-              ? `${t("map.timeline.forecast")} +${aheadMin} min · ${label}`
-              : `${t("map.timeline.history")} · ${label}`}
+            : `${t("map.timeline.history")} · ${label}`}
           {loading ? (
             <span className="text-muted-foreground">· {t("map.timeline.loading")}</span>
           ) : null}
@@ -121,7 +116,7 @@ export default function MapTimeline({
             type="button"
             onClick={() => {
               setPlaying(false);
-              onIndex(live);
+              onIndex(count - 1);
             }}
             className="inline-flex items-center gap-1 rounded-md border border-border px-1.5 py-0.5 text-muted-foreground hover:text-foreground sm:px-2 sm:py-1"
           >

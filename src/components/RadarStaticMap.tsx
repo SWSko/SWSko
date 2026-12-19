@@ -2,6 +2,7 @@ import MapFullscreen from "@/components/MapFullscreen";
 import { useEffect, useMemo, useState } from "react";
 import { useNavigate } from "@tanstack/react-router";
 import { MapContainer, GeoJSON, ImageOverlay, Pane, TileLayer } from "react-leaflet";
+import L from "leaflet";
 import "leaflet/dist/leaflet.css";
 import type { FeatureCollection } from "geojson";
 import { Loader2, RefreshCw, Radar as RadarIcon } from "lucide-react";
@@ -12,13 +13,10 @@ import { SHMU_BOUNDS } from "@/lib/radar-image";
 import { FitArea, MapAreaToggle } from "@/components/MapArea";
 import { mapAspectClass, useMapArea } from "@/lib/map-area";
 import { useT } from "@/i18n";
-import { useRadarMotion } from "@/hooks/useRadarMotion";
-import { radarDrift } from "@/lib/radar-motion";
-import { nowcastOffsets, shiftBounds } from "@/lib/radar-nowcast";
 
 type ShmuFrame = { file: string; time: string };
 
-const SHMU_LATLNG_BOUNDS: [[number, number], [number, number]] = [
+const SHMU_LATLNG_BOUNDS: L.LatLngBoundsExpression = [
   [SHMU_BOUNDS.south, SHMU_BOUNDS.west],
   [SHMU_BOUNDS.north, SHMU_BOUNDS.east],
 ];
@@ -108,34 +106,14 @@ export default function RadarStaticMap() {
     };
   }, [frames]);
 
-  // odhad +15 až +60 min posunom posledného snímku podľa pohybu zrážok
-  const radarField = useRadarMotion(true);
-  const offsets = useMemo(
-    () => nowcastOffsets(radarField ? radarDrift(radarField) : null),
-    [radarField],
-  );
-  const liveIndex = Math.max(0, frames.length - 1);
-  const lastFrame = frames[liveIndex];
-  const nowcast =
-    index > liveIndex && lastFrame && loaded[lastFrame.file]
-      ? (offsets[index - liveIndex - 1] ?? null)
-      : null;
-
   // kým sa zvolený snímok nenačíta, ukáž najbližší starší načítaný
   let shownIndex = Math.min(index, frames.length - 1);
   while (shownIndex > 0 && !loaded[frames[shownIndex]!.file]) shownIndex--;
 
-  const times = useMemo(() => {
-    const past = frames.map((f) => new Date(f.time).getTime());
-    if (!past.length) return past;
-    const last = past[past.length - 1];
-    return [...past, ...offsets.map((o) => last + o.minutes * 60_000)];
-  }, [frames, offsets]);
+  const times = useMemo(() => frames.map((f) => new Date(f.time).getTime()), [frames]);
   const activeTime = times.length ? times[Math.min(index, times.length - 1)] : null;
   const label = activeTime
-    ? `${index > liveIndex ? `${t("map.timeline.forecast").toLowerCase()} ` : ""}${new Date(
-        activeTime,
-      ).toLocaleTimeString("sk-SK", { hour: "2-digit", minute: "2-digit" })}`
+    ? new Date(activeTime).toLocaleTimeString("sk-SK", { hour: "2-digit", minute: "2-digit" })
     : "";
 
   return (
@@ -201,23 +179,12 @@ export default function RadarStaticMap() {
                 key={f.file}
                 url={loaded[f.file]!}
                 bounds={SHMU_LATLNG_BOUNDS}
-                opacity={!nowcast && i === shownIndex ? 1 : 0}
+                opacity={i === shownIndex ? 1 : 0}
                 zIndex={400 + i}
                 className="radar-overlay-vivid"
               />
             ) : null,
           )}
-
-          {nowcast && lastFrame ? (
-            <ImageOverlay
-              key="nowcast"
-              url={loaded[lastFrame.file]!}
-              bounds={shiftBounds(SHMU_LATLNG_BOUNDS, nowcast)}
-              opacity={0.7}
-              zIndex={400 + frames.length}
-              className="radar-overlay-vivid"
-            />
-          ) : null}
 
           {geo ? (
             <GeoJSON
@@ -251,14 +218,7 @@ export default function RadarStaticMap() {
         onIndex={setIndex}
         loading={loading || (frames.length > 0 && ready < frames.length)}
         holdLastMs={1200}
-        liveIndex={liveIndex}
       />
-      {offsets.length > 0 && ready >= frames.length ? (
-        <p className="mt-1 text-center text-[11px] text-muted-foreground">
-          Koniec osi (+15 až +60 min) je {t("map.timeline.forecastNote").charAt(0).toLowerCase()}
-          {t("map.timeline.forecastNote").slice(1)}
-        </p>
-      ) : null}
       {frames.length > 0 && ready < frames.length ? (
         <p className="mt-1 text-center text-[11px] text-muted-foreground">
           {t("map.radar.preparingAnimation")} {ready}/{frames.length}

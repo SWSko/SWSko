@@ -19,7 +19,6 @@ export const sk = {
   "common.download": "Stiahnuť obrázok",
 
   "map.radar": "Radar",
-  "map.layers": "Vrstvy",
   "map.precip": "Zrážky",
   "map.lightning": "Blesky",
   "map.wind": "Vietor",
