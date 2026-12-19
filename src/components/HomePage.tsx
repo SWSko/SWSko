@@ -7,7 +7,7 @@ import { lazyRetry } from "@/lib/lazy-retry";
 import FlashNews from "@/components/FlashNews";
 import LiveStrip from "@/components/LiveStrip";
 import StormForecastBanner from "@/components/StormForecastBanner";
-import HomeMyWeather from "@/components/HomeMyWeather";
+import HomeDistrictCard from "@/components/HomeDistrictCard";
 import HereNow from "@/components/HereNow";
 import StaleDataNotice from "@/components/StaleDataNotice";
 import HomeDistrictWarnings from "@/components/HomeDistrictWarnings";
@@ -120,6 +120,12 @@ export default function HomePage({ fixedCountry }: { fixedCountry?: CountryCode 
 function SkHome() {
   return (
     <>
+      {/* „Tvoj okres“ navrchu – teraz, dnes, zajtra, zrážky na 2 h a upozornenia pre okres */}
+      <ClientOnly fallback={<SectionSkeleton />}>
+        <SectionBoundary>
+          <HomeDistrictCard />
+        </SectionBoundary>
+      </ClientOnly>
       <ClientOnly fallback={null}>
         <SectionBoundary>
           <SetupReminder />
@@ -149,7 +155,7 @@ function SkHome() {
       {/* na mobile je „Tu a teraz“ v spodnej lište (/tu-a-teraz) – na úvode šetríme miesto */}
       <div className="hidden sm:block">
         <SectionBoundary>
-          <HereNow extra={<HomeMyWeather embedded />} />
+          <HereNow />
         </SectionBoundary>
       </div>
       {/* dáta prídu zo servera spolu s HTML (routes/index.tsx) – bez poskakovania */}

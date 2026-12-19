@@ -8,6 +8,9 @@ import markerIcon2x from "leaflet/dist/images/marker-icon-2x.png";
 import markerShadow from "leaflet/dist/images/marker-shadow.png";
 import { Play, Pause, StepBack, StepForward, Cloud } from "lucide-react";
 import { useT } from "@/i18n";
+import { useRadarMotion } from "@/hooks/useRadarMotion";
+import { radarDrift } from "@/lib/radar-motion";
+import { nowcastOffsets, shiftBounds } from "@/lib/radar-nowcast";
 
 // Fix default icon
 delete (L.Icon.Default.prototype as unknown as { _getIconUrl?: string })._getIconUrl;
@@ -27,6 +30,10 @@ type ShmuFrame = { file: string; time: string };
 type RadarSource = "shmu" | "rainviewer";
 
 const SLOVAKIA_CENTER: [number, number] = [48.7, 19.7];
+const SHMU_IMG_BOUNDS: [[number, number], [number, number]] = [
+  [46.04688049237037, 13.6],
+  [50.7, 23.804495372410756],
+];
 const COLOR_SCHEME = 2; // Universal Blue-Green-Red
 /** RainViewer má radarové dlaždice natívne po zoom 8 — vyššie ich Leaflet doťahuje škálovaním */
 const RADAR_MAX_NATIVE_ZOOM = 8;
@@ -53,6 +60,17 @@ export default function RadarMap() {
   // po načítaní zoznamu krátko počkáme, kým sa stiahne najnovší snímok,
   // a až potom pripojíme historické snímky (paralelne sa nesťahujú všetky)
   const [historyReady, setHistoryReady] = useState(false);
+  // odhad +15 až +60 min posunom posledného snímku SHMÚ podľa pohybu zrážok
+  const radarField = useRadarMotion(source === "shmu");
+  const offsets = useMemo(
+    () => nowcastOffsets(radarField ? radarDrift(radarField) : null),
+    [radarField],
+  );
+  const shmuCount = shmuFrames.length ? shmuFrames.length + offsets.length : 0;
+  const nowcast =
+    source === "shmu" && shmuIndex >= shmuFrames.length && shmuFrames.length > 0
+      ? (offsets[shmuIndex - shmuFrames.length] ?? null)
+      : null;
 
   // radarová mozaika SHMÚ (opendata) – presnejšia nad územím SR
   useEffect(() => {
@@ -124,7 +142,7 @@ export default function RadarMap() {
   }, []);
 
   useEffect(() => {
-    const count = source === "shmu" ? shmuFrames.length : frames.length;
+    const count = source === "shmu" ? shmuCount : frames.length;
     if (source === "shmu" && !historyReady) return; // čakáme na históriu
     if (!playing || count === 0) return;
 
@@ -135,29 +153,32 @@ export default function RadarMap() {
     return () => {
       if (timerRef.current) window.clearInterval(timerRef.current);
     };
-  }, [playing, frames.length, shmuFrames.length, source, historyReady]);
+  }, [playing, frames.length, shmuCount, source, historyReady]);
 
   const current = frames[index];
   const label = useMemo(() => {
     if (source === "shmu") {
-      const f = shmuFrames[shmuIndex];
+      const last = shmuFrames[shmuFrames.length - 1];
+      const f = nowcast ? last : shmuFrames[shmuIndex];
       if (!f) return "";
-      return new Date(f.time).toLocaleTimeString("sk-SK", {
+      const time = new Date(f.time).getTime() + (nowcast ? nowcast.minutes * 60_000 : 0);
+      const hhmm = new Date(time).toLocaleTimeString("sk-SK", {
         hour: "2-digit",
         minute: "2-digit",
       });
+      return nowcast ? `${t("map.timeline.forecast")} +${nowcast.minutes} min · ${hhmm}` : hhmm;
     }
     if (!current) return "";
     return new Date(current.time * 1000).toLocaleTimeString("sk-SK", {
       hour: "2-digit",
       minute: "2-digit",
     });
-  }, [current, source, shmuFrames, shmuIndex]);
+  }, [current, source, shmuFrames, shmuIndex, nowcast, t]);
 
   const step = (dir: 1 | -1) => {
     setPlaying(false);
     if (source === "shmu") {
-      const n = shmuFrames.length;
+      const n = shmuCount;
       if (n) setShmuIndex((i) => (i + dir + n) % n);
     } else {
       const n = frames.length;
@@ -203,15 +224,22 @@ export default function RadarMap() {
                 <ImageOverlay
                   key={f.file}
                   url={`/api/public/radar/shmu/image?f=${encodeURIComponent(f.file)}`}
-                  bounds={[
-                    [46.04688049237037, 13.6],
-                    [50.7, 23.804495372410756],
-                  ]}
+                  bounds={SHMU_IMG_BOUNDS}
                   opacity={i === shmuIndex ? 0.8 : 0}
                   zIndex={400 + i}
                 />
               );
             })}
+
+        {nowcast && (
+          <ImageOverlay
+            key="nowcast"
+            url={`/api/public/radar/shmu/image?f=${encodeURIComponent(shmuFrames[shmuFrames.length - 1].file)}`}
+            bounds={shiftBounds(SHMU_IMG_BOUNDS, nowcast)}
+            opacity={0.6}
+            zIndex={400 + shmuFrames.length}
+          />
+        )}
 
         {source === "rainviewer" && host && (
           <LayerGroup>
@@ -291,11 +319,21 @@ export default function RadarMap() {
           >
             <StepForward className="h-4 w-4" />
           </button>
-          <span className="ml-2 min-w-[3.5rem] text-center text-xs font-medium tabular-nums text-foreground">
+          <span
+            className={`ml-2 min-w-[3.5rem] text-center text-xs font-medium tabular-nums ${nowcast ? "text-violet-400" : "text-foreground"}`}
+            title={nowcast ? t("map.timeline.forecastNote") : undefined}
+          >
             {label}
           </span>
         </div>
       </div>
+      {source === "shmu" && offsets.length > 0 && (
+        <p className="mt-2 text-center text-[11px] text-muted-foreground">
+          Posledné 4 kroky animácie (+15 až +60 min, fialový čas) sú{" "}
+          {t("map.timeline.forecastNote").charAt(0).toLowerCase() +
+            t("map.timeline.forecastNote").slice(1)}
+        </p>
+      )}
     </div>
   );
 }

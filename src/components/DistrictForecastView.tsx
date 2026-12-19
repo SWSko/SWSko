@@ -20,6 +20,7 @@ import { FORECAST_DAYS, fetchDistrictForecast, withOwnModels } from "@/lib/distr
 import type { DistrictForecast, ModelDay, PrecipType } from "@/lib/district-forecast.types";
 import { consensusCode, weatherCodeInfo } from "@/lib/weather-code";
 import ShareButtons from "@/components/ShareButtons";
+import DistrictForecastImageButton from "@/components/DistrictForecastImageButton";
 import { Button } from "@/components/ui/button";
 import { lazyRetry } from "@/lib/lazy-retry";
 import { fmtC } from "@/lib/format-num";
@@ -427,7 +428,34 @@ export default function DistrictForecastView({
           </section>
 
           <section className="order-5 sm:order-6">
-            <h2 className="mb-3 text-lg font-semibold">Okres {data.okres} – zhoda modelov</h2>
+            <div className="mb-3 flex flex-wrap items-center justify-between gap-2">
+              <h2 className="text-lg font-semibold">Okres {data.okres} – zhoda modelov</h2>
+              <ClientOnly fallback={null}>
+                <DistrictForecastImageButton
+                  okres={data.okres}
+                  shareUrl={shareUrl}
+                  days={summary.map((s, i) => ({
+                    label: shortDay(s.date, i),
+                    // pri „Po 21.“ je dátum už v názve dňa
+                    date:
+                      i < 2
+                        ? new Date(`${s.date}T12:00:00`).toLocaleDateString("sk-SK", {
+                            day: "numeric",
+                            month: "numeric",
+                          })
+                        : "",
+                    code: s.code,
+                    tmax: s.tempMax?.med ?? null,
+                    tmin: s.tempMin?.med ?? null,
+                    precip: s.precipSum?.med ?? null,
+                    snow: s.snowSum?.med ?? null,
+                    storm: s.storm?.med ?? null,
+                    gust: s.gust?.med ?? null,
+                    risk: s.risks[0]?.label ?? null,
+                  }))}
+                />
+              </ClientOnly>
+            </div>
             {/* mobil: kompaktné riadky, detail po rozkliknutí */}
             <div className="space-y-2 sm:hidden">
               {summary.map((s, i) => {

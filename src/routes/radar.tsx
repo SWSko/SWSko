@@ -61,6 +61,13 @@ function RadarPage() {
         <>
           <p>{t("map.page.radar.note")}</p>
           <p>
+            <a href="/mapa" className="text-primary hover:underline">
+              Mapa vrstiev
+            </a>{" "}
+            — radar spolu s bleskami, hláseniami a vetrom na jednej mape, s odhadom posunu zrážok do
+            +60 minút.
+          </p>
+          <p>
             <a href="/widget/radar" className="text-primary hover:underline">
               {t("map.page.radar.widgetLink")}
             </a>{" "}

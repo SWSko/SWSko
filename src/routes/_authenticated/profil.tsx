@@ -2,6 +2,7 @@ import type { CountryCode } from "@/lib/countries";
 import { createFileRoute, useRouter } from "@tanstack/react-router";
 import { useEffect, useState } from "react";
 import PushStatus from "@/components/PushStatus";
+import ReporterStats from "@/components/profile/ReporterStats";
 import { DeleteAccount, LoginSettings } from "@/components/profile/AccountSettings";
 import { useServerFn } from "@tanstack/react-start";
 import { supabase } from "@/integrations/supabase/client";
@@ -298,6 +299,7 @@ function ProfilePage() {
     <main className="min-h-screen bg-background px-4 py-12 sm:px-6 lg:px-8">
       <div className="mx-auto max-w-2xl">
         <h1 className="mb-4 text-3xl font-bold text-foreground">{t("profile.title")}</h1>
+        <ReporterStats />
         <div
           role="tablist"
           aria-label="Časti profilu"

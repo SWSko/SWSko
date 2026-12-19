@@ -170,7 +170,8 @@ export default function EuroRadarMap() {
         </Button>
       </div>
 
-      <div className="relative h-[62dvh] w-full overflow-hidden rounded-xl border border-border bg-map-surface sm:h-[70dvh]">
+      {/* na mobile v pomere výrezu Európy (36–69 °N, 13 °W–34 °E ≈ 4 : 5), nie 62 % obrazovky */}
+      <div className="relative aspect-[4/5] w-full overflow-hidden rounded-xl border border-border bg-map-surface sm:aspect-auto sm:h-[70dvh]">
         <MapContainer
           center={[50, 14]}
           zoom={4}

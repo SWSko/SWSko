@@ -22,6 +22,7 @@ import ReportFab from "@/components/layout/ReportFab";
 import { LanguageProvider } from "@/i18n";
 import { useDailyVisit } from "@/hooks/useDailyVisit";
 import PushPrompt from "@/components/PushPrompt";
+import InstallPrompt from "@/components/InstallPrompt";
 
 function NotFoundComponent() {
   return (
@@ -224,6 +225,7 @@ function RootComponent() {
         <Toaster richColors position="top-right" />
         <UpdateChecker />
         <PushPrompt />
+        <InstallPrompt />
       </LanguageProvider>
     </QueryClientProvider>
   );

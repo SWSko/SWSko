@@ -12,6 +12,7 @@ import L from "leaflet";
 import type { FeatureCollection } from "geojson";
 import { DISTRICT_BASE_STYLE } from "@/lib/geo-utils";
 import { SHMU_BOUNDS } from "@/lib/radar-image";
+import { shiftBounds } from "@/lib/radar-nowcast";
 import type { PrecipGrid } from "@/lib/precip-field";
 import type { PrecipAnalysis } from "@/lib/precip-cells";
 import type { Strike } from "@/hooks/useLightning";
@@ -54,8 +55,22 @@ export function FitToBounds({ data }: { data: FeatureCollection }) {
 }
 
 /** Radarová mozaika SHMÚ — len skutočné (historické) snímky. */
-export function RadarLayer({ frames, index }: { frames: ShmuFrameFile[]; index: number }) {
+export function RadarLayer({
+  frames,
+  index,
+  offset = null,
+}: {
+  frames: ShmuFrameFile[];
+  index: number;
+  /** posun posledného snímku pri odhade do budúcnosti (nowcast) */
+  offset?: { dLat: number; dLon: number } | null;
+}) {
   if (!frames.length) return null;
+  const bounds: [[number, number], [number, number]] = [
+    [SHMU_BOUNDS.south, SHMU_BOUNDS.west],
+    [SHMU_BOUNDS.north, SHMU_BOUNDS.east],
+  ];
+  const last = frames[frames.length - 1];
 
   return (
     <>
@@ -63,17 +78,22 @@ export function RadarLayer({ frames, index }: { frames: ShmuFrameFile[]; index: 
         <ImageOverlay
           key={f.file}
           url={`/api/public/radar/shmu/image?f=${encodeURIComponent(f.file)}`}
-          bounds={
-            [
-              [SHMU_BOUNDS.south, SHMU_BOUNDS.west],
-              [SHMU_BOUNDS.north, SHMU_BOUNDS.east],
-            ] as L.LatLngBoundsExpression
-          }
-          opacity={i === index ? 1 : 0}
+          bounds={bounds as L.LatLngBoundsExpression}
+          opacity={!offset && i === index ? 1 : 0}
           zIndex={400 + i}
           className="radar-overlay-vivid"
         />
       ))}
+      {offset && (
+        <ImageOverlay
+          key="nowcast"
+          url={`/api/public/radar/shmu/image?f=${encodeURIComponent(last.file)}`}
+          bounds={shiftBounds(bounds, offset) as L.LatLngBoundsExpression}
+          opacity={0.7}
+          zIndex={400 + frames.length}
+          className="radar-overlay-vivid"
+        />
+      )}
     </>
   );
 }

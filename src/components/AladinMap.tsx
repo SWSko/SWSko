@@ -189,15 +189,19 @@ export default function AladinMap({
   const active = hours.length ? nearestHour(hours, fh) : null;
   const idx = active == null ? -1 : hours.indexOf(active);
   // na mobile mapa v pomere výrezu modelu (Mercator), nie 62 % výšky obrazovky
-  const ratio = useMemo(
-    () => (manifest ? mercatorRatio(manifest.bounds) : MODEL_RATIO),
-    [manifest],
-  );
   const view = useMemo<LatLngBoundsLiteral | null>(
     () => (europe ? bounds : area === "region" ? REGION_VIEW : SK_VIEW),
     // eslint-disable-next-line react-hooks/exhaustive-deps
     [europe, area, bounds?.flat().join()],
   );
+  // admin (výrez SK / okolie / Európa): pomer zvoleného výrezu, aby mapa nebola ani nudlička
+  const ratio = useMemo(() => {
+    if (satelliteZoom)
+      return view
+        ? Math.min(1.7, Math.max(0.8, mercatorRatio(view as [[number, number], [number, number]])))
+        : MODEL_RATIO;
+    return manifest ? mercatorRatio(manifest.bounds) : MODEL_RATIO;
+  }, [satelliteZoom, view, manifest]);
 
   const fhRef = useRef(fh);
   fhRef.current = fh;
@@ -248,12 +252,8 @@ export default function AladinMap({
       ) : null}
 
       <div
-        className={
-          satelliteZoom
-            ? "relative h-[62dvh] w-full overflow-hidden rounded-xl border border-border bg-map-surface sm:h-[70dvh]"
-            : "relative aspect-(--map-ratio) w-full overflow-hidden rounded-xl border border-border bg-map-surface sm:aspect-auto sm:h-[70dvh]"
-        }
-        style={satelliteZoom ? undefined : ({ "--map-ratio": ratio } as CSSProperties)}
+        className="relative aspect-(--map-ratio) w-full overflow-hidden rounded-xl border border-border bg-map-surface sm:aspect-auto sm:h-[70dvh]"
+        style={{ "--map-ratio": ratio } as CSSProperties}
       >
         <MapContainer
           center={[48.7, 19.5]}

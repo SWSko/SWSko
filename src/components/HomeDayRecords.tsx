@@ -81,30 +81,37 @@ export default function HomeDayRecords() {
     <section className="mx-auto w-full max-w-7xl px-4 pt-6 sm:px-6">
       <h2 className="mb-2 text-sm font-semibold text-muted-foreground">{t("home.dayRecordsSk")}</h2>
       <div className="grid grid-cols-2 gap-2 sm:grid-cols-4">
-        <Tile
-          icon={Flame}
-          color="text-orange-400"
-          label={t("home.highestTemp")}
-          value={data.maxTemp ? `${fmtC(data.maxTemp.value)}` : "—"}
-          place={data.maxTemp?.name}
-          time={timeText(data.maxTemp?.time ?? null)}
-        />
-        <Tile
-          icon={Snowflake}
-          color="text-sky-400"
-          label={t("home.lowestTemp")}
-          value={data.minTemp ? `${fmtC(data.minTemp.value)}` : "—"}
-          place={data.minTemp?.name}
-          time={timeText(data.minTemp?.time ?? null)}
-        />
-        <Tile
-          icon={Wind}
-          color="text-emerald-400"
-          label={t("home.strongestGust")}
-          value={data.maxGust ? `${Math.round(toKmh(data.maxGust.value))} km/h` : "—"}
-          place={data.maxGust?.name}
-          time={timeText(data.maxGust?.time ?? null)}
-        />
+        {/* bez merania kartu nezobrazujeme (namiesto „—“) */}
+        {data.maxTemp ? (
+          <Tile
+            icon={Flame}
+            color="text-orange-400"
+            label={t("home.highestTemp")}
+            value={`${fmtC(data.maxTemp.value)}`}
+            place={data.maxTemp.name}
+            time={timeText(data.maxTemp.time)}
+          />
+        ) : null}
+        {data.minTemp ? (
+          <Tile
+            icon={Snowflake}
+            color="text-sky-400"
+            label={t("home.lowestTemp")}
+            value={`${fmtC(data.minTemp.value)}`}
+            place={data.minTemp.name}
+            time={timeText(data.minTemp.time)}
+          />
+        ) : null}
+        {data.maxGust ? (
+          <Tile
+            icon={Wind}
+            color="text-emerald-400"
+            label={t("home.strongestGust")}
+            value={`${Math.round(toKmh(data.maxGust.value))} km/h`}
+            place={data.maxGust.name}
+            time={timeText(data.maxGust.time)}
+          />
+        ) : null}
         <Tile
           icon={Zap}
           color="text-amber-400"

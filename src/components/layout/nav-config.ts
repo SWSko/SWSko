@@ -1,6 +1,7 @@
 import {
   CloudRain,
   Gauge,
+  Layers,
   MapPin,
   Radar,
   Satellite,
@@ -41,6 +42,8 @@ export const MAP_LINKS: MapLink[] = [
   { to: "/tlak", labelKey: "map.pressure", icon: Gauge },
   { to: "/blesky", labelKey: "map.lightning", icon: Zap },
   { to: "/hlasenia", labelKey: "map.reports", icon: MapPin },
+  // kombinovaná mapa: radar s odhadom do +60 min, blesky, hlásenia, vietor naraz
+  { to: "/mapa", labelKey: "map.layers", icon: Layers },
 ];
 
 /** Mapy pre Česko a Rakúsko — radar je zároveň zrážková mapa. */

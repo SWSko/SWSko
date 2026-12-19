@@ -1,9 +1,12 @@
 import { createFileRoute, Link } from "@tanstack/react-router";
 import { EmptyState } from "@/components/DataState";
-import { useState } from "react";
+import { useEffect, useMemo, useState } from "react";
 import { useQuery } from "@tanstack/react-query";
 import { searchSite } from "@/lib/search.functions";
-import { Search, Loader2 } from "lucide-react";
+import { Search, Loader2, MapPin } from "lucide-react";
+import { districtList } from "@/lib/district-lookup";
+import { loadObce, searchPlaces, type Obec } from "@/lib/place-search";
+import { okresToSlug } from "@/lib/okres-slug";
 import { useT } from "@/i18n";
 
 export const Route = createFileRoute("/hladanie")({
@@ -49,6 +52,23 @@ function SearchPage() {
     staleTime: 60_000,
   });
 
+  // obce a okresy → predpoveď okresu (hľadá sa v prehliadači, bez servera)
+  const [obce, setObce] = useState<Obec[] | null>(null);
+  useEffect(() => {
+    if (q.trim().length < 2 || obce) return;
+    let live = true;
+    void loadObce().then((list) => {
+      if (live) setObce(list);
+    });
+    return () => {
+      live = false;
+    };
+  }, [q, obce]);
+  const places = useMemo(
+    () => (q.trim().length >= 2 ? searchPlaces(districtList("SK"), obce, q).slice(0, 6) : []),
+    [q, obce],
+  );
+
   return (
     <div className="mx-auto w-full max-w-3xl px-4 py-8 sm:px-6">
       <h1 className="mb-4 text-2xl font-bold tracking-tight">{t("page.hladanie.title")}</h1>
@@ -76,6 +96,31 @@ function SearchPage() {
           {t("page.hladanie.submit")}
         </button>
       </form>
+
+      {places.length ? (
+        <section className="mb-6" aria-label="Predpoveď pre obec alebo okres">
+          <h2 className="mb-2 text-xs font-semibold uppercase tracking-wider text-muted-foreground">
+            Predpoveď počasia
+          </h2>
+          <ul className="grid gap-2 sm:grid-cols-2">
+            {places.map((p) => (
+              <li key={p.key}>
+                <Link
+                  to="/pocasie/$okres"
+                  params={{ okres: okresToSlug(p.okres) }}
+                  className="flex items-center gap-2 rounded-lg border border-border bg-card/40 p-3 text-sm transition-colors hover:border-primary/60"
+                >
+                  <MapPin className="h-4 w-4 shrink-0 text-primary" />
+                  <span className="font-semibold text-foreground">{p.label}</span>
+                  <span className="text-xs text-muted-foreground">
+                    {p.sub ?? "okres"} · na 7 dní
+                  </span>
+                </Link>
+              </li>
+            ))}
+          </ul>
+        </section>
+      ) : null}
 
       {q.trim().length < 2 ? (
         <p className="text-sm text-muted-foreground">{t("page.hladanie.minChars")}</p>

@@ -39,7 +39,7 @@ const LAYERS = adminLayers(ICON_EU_LAYERS, ICON_EU_EXTRA_LAYERS, ALADIN_UPPER_LA
 
 function Fallback() {
   return (
-    <div className="flex h-[62dvh] w-full items-center justify-center rounded-xl border border-border bg-card/40 sm:h-[70dvh]">
+    <div className="flex aspect-[2/1] w-full items-center justify-center rounded-xl border border-border bg-card/40 sm:aspect-auto sm:h-[70dvh]">
       <Loader2 className="h-8 w-8 animate-spin text-primary" />
     </div>
   );

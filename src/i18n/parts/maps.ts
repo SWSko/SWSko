@@ -90,6 +90,9 @@ export const sk = {
   "map.timeline.history": "História",
   "map.timeline.loading": "načítava sa…",
   "map.timeline.backToNow": "Späť na teraz",
+  "map.timeline.forecast": "Odhad",
+  "map.timeline.forecastNote":
+    "Odhad posunom posledného snímku podľa pohybu zrážok – nie predpoveď vzniku nových búrok.",
   "map.scale.veryLight": "Veľmi slabé zrážky",
   "map.scale.lightRain": "Slabý dážď",
   "map.scale.moderateRain": "Mierny dážď",

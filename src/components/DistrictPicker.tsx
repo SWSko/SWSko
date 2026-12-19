@@ -1,8 +1,9 @@
-import { useId, useMemo, useRef, useState } from "react";
+import { useEffect, useId, useMemo, useRef, useState } from "react";
 import { Home, Loader2, LocateFixed, Search } from "lucide-react";
 import type { CountryCode } from "@/lib/countries";
 import { districtList } from "@/lib/district-lookup";
-import { filterDistricts, nearestDistrict } from "@/lib/district-search";
+import { nearestDistrict } from "@/lib/district-search";
+import { loadObce, searchPlaces, type Obec } from "@/lib/place-search";
 import { Button } from "@/components/ui/button";
 
 /** Poloha ďalej než toľko km od najbližšieho okresného bodu je mimo zvolenej krajiny. */
@@ -28,7 +29,23 @@ export default function DistrictPicker({ country, okres, onChange, homeOkres }: 
   const [locating, setLocating] = useState(false);
   const [note, setNote] = useState<string | null>(null);
 
-  const matches = useMemo(() => filterDistricts(districts, query ?? ""), [districts, query]);
+  // na Slovensku hľadá aj obce: „Terchová“ → okres Žilina
+  const [obce, setObce] = useState<Obec[] | null>(null);
+  const wantObce = country === "SK" && (query ?? "").trim().length >= 2;
+  useEffect(() => {
+    if (!wantObce || obce) return;
+    let live = true;
+    void loadObce().then((list) => {
+      if (live) setObce(list);
+    });
+    return () => {
+      live = false;
+    };
+  }, [wantObce, obce]);
+  const matches = useMemo(
+    () => searchPlaces(districts, wantObce ? obce : null, query ?? ""),
+    [districts, query, wantObce, obce],
+  );
   const index = Math.min(active, Math.max(0, matches.length - 1));
 
   const close = () => {
@@ -78,7 +95,7 @@ export default function DistrictPicker({ country, okres, onChange, homeOkres }: 
         htmlFor="okres-search"
         className="mb-1.5 block text-xs font-semibold uppercase tracking-wider text-muted-foreground"
       >
-        Okres
+        {country === "SK" ? "Obec alebo okres" : "Okres"}
       </label>
       <div className="flex flex-wrap items-start gap-2">
         <div className="relative min-w-0 flex-1 basis-56 sm:max-w-md">
@@ -97,7 +114,7 @@ export default function DistrictPicker({ country, okres, onChange, homeOkres }: 
             aria-activedescendant={open && matches[index] ? `${listId}-${index}` : undefined}
             autoComplete="off"
             spellCheck={false}
-            placeholder="Napíš názov okresu…"
+            placeholder={country === "SK" ? "Napíš obec alebo okres…" : "Napíš názov okresu…"}
             value={query ?? okres ?? ""}
             onFocus={(e) => {
               setOpen(true);
@@ -121,7 +138,7 @@ export default function DistrictPicker({ country, okres, onChange, homeOkres }: 
                 const hit = matches[index];
                 if (open && hit) {
                   e.preventDefault();
-                  pick(hit.name);
+                  pick(hit.okres);
                 }
               } else if (e.key === "Escape") {
                 close();
@@ -139,26 +156,31 @@ export default function DistrictPicker({ country, okres, onChange, homeOkres }: 
               {matches.length ? (
                 matches.map((d, i) => (
                   <li
-                    key={d.name}
+                    key={d.key}
                     id={`${listId}-${i}`}
                     role="option"
-                    aria-selected={d.name === okres}
+                    aria-selected={!d.sub && d.okres === okres}
                     // mousedown, aby výber prebehol skôr, než pole stratí fokus
                     onMouseDown={(e) => {
                       e.preventDefault();
-                      pick(d.name);
+                      pick(d.okres);
                     }}
                     onMouseEnter={() => setActive(i)}
                     className={`cursor-pointer px-3 py-2 text-sm ${
                       i === index ? "bg-primary/15 text-foreground" : ""
-                    } ${d.name === okres ? "font-semibold text-primary" : ""}`}
+                    } ${!d.sub && d.okres === okres ? "font-semibold text-primary" : ""}`}
                   >
-                    {d.name}
+                    {d.label}
+                    {d.sub ? (
+                      <span className="ml-1.5 text-xs text-muted-foreground">· {d.sub}</span>
+                    ) : null}
                   </li>
                 ))
               ) : (
                 <li className="px-3 py-2 text-sm text-muted-foreground">
-                  Žiadny okres nezodpovedá.
+                  {country === "SK"
+                    ? "Žiadna obec ani okres nezodpovedá."
+                    : "Žiadny okres nezodpovedá."}
                 </li>
               )}
             </ul>

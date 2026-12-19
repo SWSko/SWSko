@@ -47,7 +47,8 @@ export default function PushPrompt() {
       // druhá návšteva hneď, prvá až po ~20 sekundách
       const delay = visits >= 2 ? 1500 : 20_000;
       setTimeout(() => {
-        if (!cancelled) setVisible(true);
+        // neprekrývať výzvu „Pridať na plochu“ – ponuka upozornení príde pri ďalšej návšteve
+        if (!cancelled && !document.querySelector("[data-install-prompt]")) setVisible(true);
       }, delay);
     });
     return () => {

@@ -28,6 +28,10 @@ import { analyzePrecip, type PrecipAnalysis } from "@/lib/precip-cells";
 import type { PrecipGrid } from "@/lib/precip-field";
 import { styleForJav } from "@/lib/jav-style";
 import { useQuery } from "@tanstack/react-query";
+import { useRadarMotion } from "@/hooks/useRadarMotion";
+import { radarDrift } from "@/lib/radar-motion";
+import { nowcastOffsets } from "@/lib/radar-nowcast";
+import { useT } from "@/i18n";
 
 /** Zachytáva klik do mapy pri výbere polohy pre rýchle hlásenie. */
 function ClickPicker({ active, onPoint }: { active: boolean; onPoint: (p: L.LatLng) => void }) {
@@ -167,9 +171,23 @@ export default function MapConsole() {
     return analyzePrecip(grid, resolveOkres);
   }, [grid, index2, resolveOkres]);
 
-  const timelineFrames = useMemo(() => frames.map((f) => new Date(f.time).getTime()), [frames]);
+  // odhad +15 až +60 min posunom posledného snímku podľa pohybu zrážok
+  const radarField = useRadarMotion(has("radar"));
+  const offsets = useMemo(
+    () => nowcastOffsets(radarField ? radarDrift(radarField) : null),
+    [radarField],
+  );
+  const liveIndex = Math.max(0, frames.length - 1);
+  const timelineFrames = useMemo(() => {
+    const past = frames.map((f) => new Date(f.time).getTime());
+    if (!past.length) return past;
+    const last = past[past.length - 1];
+    return [...past, ...offsets.map((o) => last + o.minutes * 60_000)];
+  }, [frames, offsets]);
 
   const safeIndex = Math.min(index, Math.max(0, timelineFrames.length - 1));
+  const offset = safeIndex > liveIndex ? (offsets[safeIndex - liveIndex - 1] ?? null) : null;
+  const t = useT();
 
   const storms = useMemo(() => computeStormCells(strikes).length, [strikes]);
 
@@ -254,7 +272,9 @@ export default function MapConsole() {
             />
             <GeoJSON data={geo} style={() => ({ ...DISTRICT_BASE_STYLE })} />
 
-            {has("radar") && <RadarLayer frames={frames} index={safeIndex} />}
+            {has("radar") && (
+              <RadarLayer frames={frames} index={Math.min(safeIndex, liveIndex)} offset={offset} />
+            )}
             {has("zrazky") && <PrecipLayer grid={grid} analysis={analysis} />}
             {has("blesky") && <LightningLayer strikes={strikes} />}
             {has("vietor") && <WindLayer gusts={gusts} />}
@@ -287,9 +307,12 @@ export default function MapConsole() {
                 onIndex={setIndex}
                 loading={loading}
                 holdLastMs={800}
+                liveIndex={liveIndex}
               />
               <p className="mt-1 text-center text-[11px] text-muted-foreground">
-                História radaru SHMÚ
+                {offsets.length
+                  ? `Radar SHMÚ · koniec osi do +60 min je ${t("map.timeline.forecastNote").charAt(0).toLowerCase()}${t("map.timeline.forecastNote").slice(1)}`
+                  : "História radaru SHMÚ"}
               </p>
             </div>
           </div>
