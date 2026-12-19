@@ -1,3 +1,5 @@
+// @refresh reset
+// Remount Leaflet after Fast Refresh cleanup; its disposed map cannot be reused.
 import MapFullscreen from "@/components/MapFullscreen";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { MapContainer, GeoJSON } from "react-leaflet";
@@ -544,6 +546,7 @@ export default function PrecipMap({ country = "SK" }: { country?: CountryCode } 
           scrollWheelZoom={false}
           doubleClickZoom
           touchZoom
+          zoomAnimation={false}
           boxZoom={false}
           keyboard={false}
           maxZoom={12}

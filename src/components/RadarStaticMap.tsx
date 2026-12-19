@@ -1,3 +1,5 @@
+// @refresh reset
+// Leaflet instances must be remounted, not retained after Fast Refresh cleanup.
 import MapFullscreen from "@/components/MapFullscreen";
 import { useEffect, useMemo, useState } from "react";
 import { useNavigate } from "@tanstack/react-router";
@@ -161,6 +163,7 @@ export default function RadarStaticMap() {
           scrollWheelZoom={false}
           doubleClickZoom
           touchZoom
+          zoomAnimation={false}
           boxZoom={false}
           keyboard={false}
           maxZoom={12}

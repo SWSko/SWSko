@@ -1,3 +1,5 @@
+// @refresh reset
+// Leaflet instances must be remounted, not retained after Fast Refresh cleanup.
 import MapFullscreen from "@/components/MapFullscreen";
 import { useEffect, useMemo, useRef, useState } from "react";
 import { MapContainer, TileLayer, LayerGroup, WMSTileLayer, ImageOverlay } from "react-leaflet";
