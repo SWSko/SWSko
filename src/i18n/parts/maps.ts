@@ -205,7 +205,8 @@ export const sk = {
     "Prší ({intensity}) · zrážky pretrvávajú aj v najbližších 2 hodinách",
   "map.nowcast.startingNow": "Zrážky začínajú práve teraz · {intensity}",
   "map.nowcast.startingIn": "Zrážky očakávame približne o {min} min · {intensity}",
-  "map.nowcast.noneExpected": "V najbližších 2 hodinách sa zrážky neočakávajú",
+  "map.nowcast.noneExpected":
+    "V najbližších 2 hodinách sa zrážky podľa predpovedných modelov neočakávajú",
   "map.nowcast.now": "teraz",
   "map.nowcast.footer": "+2 h · zdroj Open-Meteo, krok 15 min",
   "report.form.errLocality": "Zadaj lokalitu (aspoň 2 znaky).",
