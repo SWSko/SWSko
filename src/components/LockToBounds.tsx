@@ -1,15 +1,18 @@
 import { useEffect, useState } from "react";
 import { GeoJSON, Pane, useMap } from "react-leaflet";
 import type { FeatureCollection } from "geojson";
-import type { LatLngBoundsExpression } from "leaflet";
+import { LatLngBounds, latLngBounds, type LatLngBoundsExpression } from "leaflet";
 import { outlineOf } from "@/lib/geo-outline";
 
 /** Mapa nepustí mimo výrezu s dátami – ani posunom, ani oddialením (aj na celej obrazovke). */
 export function LockToBounds({
   bounds,
   loose = false,
+  fitOnStart = false,
 }: {
   bounds: LatLngBoundsExpression;
+  /** na začiatku ukáže celý výrez (malá mapa na mobile), inak ostane počiatočné priblíženie */
+  fitOnStart?: boolean;
   /** dovolí oddialiť, až kým sa do okna zmestí celý výrez (inak výrez vždy vypĺňa okno) */
   loose?: boolean;
 }) {
@@ -23,11 +26,17 @@ export function LockToBounds({
       map.panInsideBounds(bounds, { animate: false });
     };
     fit();
+    if (fitOnStart)
+      map.setView(
+        (bounds instanceof LatLngBounds ? bounds : latLngBounds(bounds)).getCenter(),
+        map.getMinZoom(),
+        { animate: false },
+      );
     map.on("resize", fit);
     return () => {
       map.off("resize", fit);
     };
-  }, [map, bounds, loose]);
+  }, [map, bounds, loose, fitOnStart]);
   return null;
 }
 

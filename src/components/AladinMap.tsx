@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useRef, useState } from "react";
+import { useEffect, useMemo, useRef, useState, type CSSProperties } from "react";
 import { ImageOverlay, MapContainer, TileLayer } from "react-leaflet";
 import type { LatLngBoundsLiteral } from "leaflet";
 import { CountryBorders, LockToBounds, SkBorder } from "@/components/LockToBounds";
@@ -92,6 +92,16 @@ function Legend({ manifest, layer }: { manifest: AladinManifest; layer: string }
   );
 }
 
+/** Pomer výrezu ALADIN/ICON-EU (45,6–51,2 °N, 12–26 °E), kým sa nenačíta manifest. */
+const MODEL_RATIO = 5 / 3;
+
+/** Pomer šírka/výška výrezu [[juh, západ], [sever, východ]] v projekcii Mercator. */
+function mercatorRatio([[s, w], [n, e]]: [[number, number], [number, number]]): number {
+  const y = (lat: number) => Math.log(Math.tan(Math.PI / 4 + (lat * Math.PI) / 360));
+  const r = ((e - w) * Math.PI) / 180 / (y(n) - y(s));
+  return Number.isFinite(r) && r > 0 ? r : MODEL_RATIO;
+}
+
 /** Výrez „Slovensko“ pri ovládaní ako na družici. */
 const SK_VIEW: LatLngBoundsLiteral = [
   [47.73, 16.83],
@@ -178,6 +188,11 @@ export default function AladinMap({
   const bounds = manifest ? (manifest.layers[layer]?.bounds ?? manifest.bounds) : null;
   const active = hours.length ? nearestHour(hours, fh) : null;
   const idx = active == null ? -1 : hours.indexOf(active);
+  // na mobile mapa v pomere výrezu modelu (Mercator), nie 62 % výšky obrazovky
+  const ratio = useMemo(
+    () => (manifest ? mercatorRatio(manifest.bounds) : MODEL_RATIO),
+    [manifest],
+  );
   const view = useMemo<LatLngBoundsLiteral | null>(
     () => (europe ? bounds : area === "region" ? REGION_VIEW : SK_VIEW),
     // eslint-disable-next-line react-hooks/exhaustive-deps
@@ -232,7 +247,14 @@ export default function AladinMap({
         />
       ) : null}
 
-      <div className="relative h-[62dvh] w-full overflow-hidden rounded-xl border border-border bg-map-surface sm:h-[70dvh]">
+      <div
+        className={
+          satelliteZoom
+            ? "relative h-[62dvh] w-full overflow-hidden rounded-xl border border-border bg-map-surface sm:h-[70dvh]"
+            : "relative aspect-(--map-ratio) w-full overflow-hidden rounded-xl border border-border bg-map-surface sm:aspect-auto sm:h-[70dvh]"
+        }
+        style={satelliteZoom ? undefined : ({ "--map-ratio": ratio } as CSSProperties)}
+      >
         <MapContainer
           center={[48.7, 19.5]}
           zoom={7}
@@ -279,7 +301,10 @@ export default function AladinMap({
             ) : null
           ) : manifest ? (
             // zámok podľa hlavného výrezu – vrstvy s väčšou plochou nemenia priblíženie
-            <LockToBounds bounds={manifest.bounds} />
+            <LockToBounds
+              bounds={manifest.bounds}
+              fitOnStart={window.matchMedia("(max-width: 639px)").matches}
+            />
           ) : null}
           <MapFullscreen />
         </MapContainer>
