@@ -51,7 +51,7 @@ function AdminUpperMapsPage() {
         Dáta: NOAA GFS (NOMADS), ECMWF IFS open data (CC BY 4.0) a DWD ICON (geoserver DWD). Mapy sa
         obnovujú po každom behu modelu. Mriežka 1° je prehľadová, nejde o natívne rozlíšenie
         modelov. Geopotenciál hladiny je v dekametroch (dam), tlak pri zemi je prepočítaný na
-        hladinu mora. Časová os siaha do +84 h od behu modelu.
+        hladinu mora. Časová os siaha do +180 h od behu modelu.
       </p>
     </div>
   );

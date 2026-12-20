@@ -64,7 +64,7 @@ function UpperMapsPage() {
         obnovujú po každom behu modelu. Polia sú na mriežke 0,5° (GFS a ECMWF priamo body modelu,
         ICON interpolovaný z natívnej siete); plochy aj izolínie sa počítajú zo spojitých hodnôt.
         Geopotenciál hladiny je v dekametroch (dam), tlak pri zemi je prepočítaný na hladinu mora.
-        Časová os siaha do +84 h od behu modelu.
+        Časová os siaha do +180 h od behu modelu.
       </p>
     </div>
   );

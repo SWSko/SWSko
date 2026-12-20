@@ -2,7 +2,7 @@
 Výškové mapy: GFS (NOAA), ECMWF IFS (open data) a ICON (DWD) → mriežka 0,5° nad Európou.
 
 Pre každý model, hladinu (850, 700, 500 hPa) a čas uloží teplotu (°C), geopotenciál (dam)
-a tlak prepočítaný na hladinu mora (hPa) po 3 h na +84 h. Stránka /vyskove-mapy ich len vykreslí
+a tlak prepočítaný na hladinu mora (hPa) po 3 h do +144 h a po 6 h do +180 h. Stránka /vyskove-mapy ich len vykreslí
 (plochy aj izolínie počíta prehliadač zo spojitých polí).
 
 Hodnoty sa neprepočítavajú ani nevyhladzujú: GFS a ECMWF (0,25°) dávajú body mriežky 0,5° priamo
@@ -43,7 +43,9 @@ LONS = LON0 + np.arange(211) * D
 OLD_J = np.rint((np.arange(32, 73, 1.0) - LAT0) / D).astype(int)
 OLD_I = np.rint((np.arange(-24, 45, 1.0) - LON0) / D).astype(int)
 STEP_H = 3
-MAX_H = 84
+MAX_H = 180
+# ECMWF má po +144 h len 6-hodinové kroky – rovnaké časy pre všetky modely.
+HOURS = list(range(0, 145, STEP_H)) + list(range(150, MAX_H + 1, 6))
 MODELS = ("gfs", "ecmwf", "icon")
 SCALE = 10  # Int16 = hodnota × 10 (presnosť 0,1 ako doteraz)
 
@@ -263,7 +265,7 @@ def _dwd():
 
     dwd.use("icon")
     dwd.MAIN_CYCLES = ("00", "06", "12", "18")
-    dwd.GRID_STEP = D  # do +84 h stačia aj medzibehy (siahajú do +120 h)
+    dwd.GRID_STEP = D  # +180 h majú len behy 00/12 (medzibehy končia na +120 h)
     return dwd
 
 
@@ -309,7 +311,7 @@ def find_run(model: str) -> datetime | None:
 
 def build(model: str, run: datetime, steps: int | None) -> tuple[list[int], list[dict]]:
     """Stiahne všetky kroky behu (polia na mriežke 0,5°)."""
-    hours = list(range(0, MAX_H + 1, STEP_H))[: steps or None]
+    hours = HOURS[: steps or None]
     if model == "icon":
         icon_step(run, hours[0])  # sieť a triangulácia raz, potom súbežne
     fn = {"gfs": gfs_step, "ecmwf": ecmwf_step, "icon": icon_step}[model]
