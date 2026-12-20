@@ -14,10 +14,10 @@ export const Route = createFileRoute("/api/public/radar/shmu/grid")({
         const param = url.searchParams.get("f") ?? "";
         try {
           const { cached } = await import("@/lib/server-cache");
-          const { listShmuFrames } = await import("@/lib/shmu-radar.server");
+          const { listShmuFrames, parseShmuProduct } = await import("@/lib/shmu-radar.server");
           let file = param;
           if (!FILE_RE.test(file)) {
-            const frames = await listShmuFrames(1);
+            const frames = await listShmuFrames(1, parseShmuProduct(url.searchParams.get("p")));
             if (!frames.length) return Response.json({ error: "žiadny snímok" }, { status: 502 });
             file = frames[frames.length - 1].file;
           }

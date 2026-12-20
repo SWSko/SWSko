@@ -4,11 +4,15 @@ import { createFileRoute } from "@tanstack/react-router";
 export const Route = createFileRoute("/api/public/radar/shmu/frames")({
   server: {
     handlers: {
-      GET: async () => {
+      GET: async ({ request }) => {
         try {
           const { cached } = await import("@/lib/server-cache");
-          const { listShmuFrames } = await import("@/lib/shmu-radar.server");
-          const frames = await cached("shmu-frames", 45 * 1000, () => listShmuFrames(8));
+          const { listShmuFrames, parseShmuProduct } = await import("@/lib/shmu-radar.server");
+          // ?p=zmax (maximum odrazivosti) alebo predvolene CAPPI 2 km
+          const product = parseShmuProduct(new URL(request.url).searchParams.get("p"));
+          const frames = await cached(`shmu-frames:${product}`, 45 * 1000, () =>
+            listShmuFrames(8, product),
+          );
           // Predohrev najnovšieho snímku: nakresliť a uložiť do úložiska skôr, než oň požiada mapa.
           const last = frames[frames.length - 1];
           if (last) {

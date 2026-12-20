@@ -10,6 +10,8 @@ import markerIcon2x from "leaflet/dist/images/marker-icon-2x.png";
 import markerShadow from "leaflet/dist/images/marker-shadow.png";
 import { Play, Pause, StepBack, StepForward, Cloud } from "lucide-react";
 import { useT } from "@/i18n";
+import RadarProductToggle from "@/components/RadarProductToggle";
+import { radarProductQuery, useRadarProduct } from "@/hooks/useRadarProduct";
 
 // Fix default icon
 delete (L.Icon.Default.prototype as unknown as { _getIconUrl?: string })._getIconUrl;
@@ -55,12 +57,13 @@ export default function RadarMap() {
   // po načítaní zoznamu krátko počkáme, kým sa stiahne najnovší snímok,
   // a až potom pripojíme historické snímky (paralelne sa nesťahujú všetky)
   const [historyReady, setHistoryReady] = useState(false);
+  const [product, setProduct] = useRadarProduct();
 
   // radarová mozaika SHMÚ (opendata) – presnejšia nad územím SR
   useEffect(() => {
     let cancelled = false;
     const load = () => {
-      fetch("/api/public/radar/shmu/frames")
+      fetch(`/api/public/radar/shmu/frames${radarProductQuery(product)}`)
         .then((r) => r.json() as Promise<{ frames?: ShmuFrame[] }>)
         .then((d) => {
           if (cancelled) return;
@@ -86,7 +89,7 @@ export default function RadarMap() {
       cancelled = true;
       window.clearInterval(id);
     };
-  }, []);
+  }, [product]);
 
   // satelitná vrstva sa obnovuje každých 5 minút (a čas v URL rozbíja cache)
   useEffect(() => {
@@ -254,6 +257,13 @@ export default function RadarMap() {
             RainViewer
           </button>
         </div>
+        {source === "shmu" && (
+          <RadarProductToggle
+            value={product}
+            onChange={setProduct}
+            className="pointer-events-auto bg-background/80 shadow-lg backdrop-blur"
+          />
+        )}
         <button
           type="button"
           onClick={() => setClouds((c) => !c)}

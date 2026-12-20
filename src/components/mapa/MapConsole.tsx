@@ -28,6 +28,8 @@ import { analyzePrecip, type PrecipAnalysis } from "@/lib/precip-cells";
 import type { PrecipGrid } from "@/lib/precip-field";
 import { styleForJav } from "@/lib/jav-style";
 import { useQuery } from "@tanstack/react-query";
+import RadarProductToggle from "@/components/RadarProductToggle";
+import { radarProductQuery, useRadarProduct } from "@/hooks/useRadarProduct";
 
 /** Zachytáva klik do mapy pri výbere polohy pre rýchle hlásenie. */
 function ClickPicker({ active, onPoint }: { active: boolean; onPoint: (p: L.LatLng) => void }) {
@@ -65,6 +67,7 @@ export default function MapConsole() {
   const showLayer = (k: LayerKey) => setActive((prev) => (prev.includes(k) ? prev : [...prev, k]));
 
   const [frames, setFrames] = useState<ShmuFrameFile[]>([]);
+  const [product, setProduct] = useRadarProduct();
   const [index, setIndex] = useState(0);
   const [zoom, setZoom] = useState(7);
   const {
@@ -128,7 +131,7 @@ export default function MapConsole() {
     let cancel = false;
     const load = () => {
       setLoading(true);
-      fetch("/api/public/radar/shmu/frames")
+      fetch(`/api/public/radar/shmu/frames${radarProductQuery(product)}`)
         .then((r) => r.json() as Promise<{ frames?: ShmuFrameFile[] }>)
         .then((d) => {
           if (cancel) return;
@@ -145,14 +148,15 @@ export default function MapConsole() {
       cancel = true;
       window.clearInterval(t);
     };
-  }, []);
+  }, [product]);
 
   // mriežka zrážok pre vrstvu „Zrážky“
   const wantPrecip = has("zrazky");
   useEffect(() => {
     if (!wantPrecip || !frames.length) return;
     let cancel = false;
-    fetchShmuPrecipGridClient(frames[frames.length - 1].file)
+    // zrážky vždy z CAPPI 2 km (najnovší snímok) – maximum by ich nadhodnotilo
+    fetchShmuPrecipGridClient()
       .then((g) => {
         if (!cancel) setGrid(g);
       })
@@ -288,9 +292,10 @@ export default function MapConsole() {
                 loading={loading}
                 holdLastMs={800}
               />
-              <p className="mt-1 text-center text-[11px] text-muted-foreground">
-                História radaru SHMÚ
-              </p>
+              <div className="mt-1 flex flex-wrap items-center justify-center gap-2 text-[11px] text-muted-foreground">
+                <span>História radaru SHMÚ</span>
+                <RadarProductToggle value={product} onChange={setProduct} />
+              </div>
             </div>
           </div>
         )}

@@ -332,7 +332,7 @@ export const sk = {
   "map.page.radar.title": "Radar zrážok",
   "map.page.radar.intro": "Živá animácia zrážok nad Slovenskom · dáta",
   "map.page.radar.note":
-    "Radarová animácia zobrazuje pohyb zrážkových pásov nad Slovenskom. Zdrojom je radarová mozaika SHMÚ (opendata, 5-minútový krok). Dáta majú orientačný charakter.",
+    "Radarová animácia zobrazuje pohyb zrážkových pásov nad Slovenskom. Zdrojom je radarová mozaika SHMÚ (opendata, 5-minútový krok). Predvolene CAPPI 2 km – odrazivosť v hladine 2 km, ktorá najlepšie zodpovedá zrážkam pri zemi. Prepínač „Maximum“ ukáže najvyššiu odrazivosť v celom stĺpci: zvýrazní jadrá búrok a krúpy vo výške, zrážky pri zemi však môže nadhodnotiť. Dáta majú orientačný charakter.",
   "map.page.euroRadar.title": "Radar Európa",
   "map.page.euroRadar.intro": "Živá animácia zrážok nad celou Európou · dáta",
   "map.page.euroRadar.note":

@@ -4,11 +4,13 @@ import { createFileRoute } from "@tanstack/react-router";
 export const Route = createFileRoute("/api/public/radar/shmu/info")({
   server: {
     handlers: {
-      GET: async () => {
+      GET: async ({ request }) => {
         const t0 = Date.now();
         try {
-          const { listShmuFrames, fetchShmuGrid } = await import("@/lib/shmu-radar.server");
-          const frames = await listShmuFrames(4);
+          const { listShmuFrames, fetchShmuGrid, parseShmuProduct } =
+            await import("@/lib/shmu-radar.server");
+          const product = parseShmuProduct(new URL(request.url).searchParams.get("p"));
+          const frames = await listShmuFrames(4, product);
           if (!frames.length)
             return Response.json({ ok: false, error: "prázdny výpis" }, { status: 502 });
           const latest = frames[frames.length - 1];
@@ -26,6 +28,7 @@ export const Route = createFileRoute("/api/public/radar/shmu/info")({
           return Response.json({
             ok: true,
             frames: frames.map((f) => f.time),
+            product,
             latest,
             grid: { cols: grid.cols, rows: grid.rows, bounds: grid.bounds },
             dbz: { min: valid ? min : null, max: valid ? max : null, validCells: valid },

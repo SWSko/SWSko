@@ -65,13 +65,16 @@ const MAX_ARROWS = 5;
 const MIN_SEP = 0.9;
 
 /** Načíta najnovší snímok radaru SHMÚ (PNG + čas). */
-export async function loadLatestRadarFrame(environment?: ImageRenderEnvironment): Promise<{
+export async function loadLatestRadarFrame(
+  environment?: ImageRenderEnvironment,
+  product: "cappi2km" | "zmax" = "cappi2km",
+): Promise<{
   image: HTMLImageElement | null;
   time: number | null;
 }> {
   try {
-    const res = await (environment?.fetch("/api/public/radar/shmu/frames") ??
-      fetch("/api/public/radar/shmu/frames"));
+    const framesUrl = `/api/public/radar/shmu/frames${product === "zmax" ? "?p=zmax" : ""}`;
+    const res = await (environment?.fetch(framesUrl) ?? fetch(framesUrl));
     const data = (await res.json()) as { frames?: { file: string; time: string }[] };
     const frame = (data.frames ?? []).at(-1);
     if (!frame) return { image: null, time: null };
@@ -393,6 +396,7 @@ async function drawSkMap(
 export async function renderRadarImage(
   environment?: ImageRenderEnvironment,
   area: RadarArea = "sk",
+  product: "cappi2km" | "zmax" = "cappi2km",
 ): Promise<ReportImageResult> {
   const { canvas, ctx } = createCanvas(environment);
   await drawAtmosphericBackground(ctx, environment);
@@ -402,7 +406,7 @@ export async function renderRadarImage(
   const [logo, geo, frame, borders] = await Promise.all([
     loadImage(logoAsset.url, environment),
     getJson("/data/sk-districts.geojson"),
-    loadLatestRadarFrame(environment),
+    loadLatestRadarFrame(environment, product),
     area === "region" ? loadRegionBorders(environment) : null,
   ]);
 
@@ -441,7 +445,13 @@ export async function renderRadarImage(
 
   finishMap(ctx);
   const y = mapBox.y + mapBox.h + 18;
-  drawChip(ctx, 48, y, `Radar SHMÚ · ${time}`, ACCENT);
+  drawChip(
+    ctx,
+    48,
+    y,
+    `Radar SHMÚ · ${product === "zmax" ? "maximum" : "CAPPI 2 km"} · ${time}`,
+    ACCENT,
+  );
 
   drawDbzScale(ctx, 48, y + 76, W - 96);
 

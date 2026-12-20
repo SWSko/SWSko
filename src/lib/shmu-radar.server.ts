@@ -1,6 +1,7 @@
 /**
  * Čítanie otvorených radarových dát SHMÚ (opendata.shmu.sk).
- * Kompozit `zmax` je ODIM_H5 (HDF5) s maticou odrazivosti v dBZ.
+ * Kompozity `cappi2km` (odrazivosť v hladine 2 km – bližšie k zrážkam pri zemi) a `zmax`
+ * (maximum odrazivosti v stĺpci – zvýrazní jadrá búrok) sú ODIM_H5 (HDF5) s maticou dBZ.
  * Mriežka je v sférickom Mercatore, teda priamo kompatibilná s mapou (EPSG:3857),
  * preto stačí pixely prefarbiť a vrátiť ako PNG prekryv.
  */
@@ -8,7 +9,18 @@ import * as hdf5 from "jsfive";
 import { encode as encodePng } from "fast-png";
 
 const BASE = "https://opendata.shmu.sk/meteorology/weather/radar/composite/skcomp";
-export const SHMU_PRODUCT = "zmax";
+export type ShmuProduct = "cappi2km" | "zmax";
+/** Predvolený produkt: CAPPI 2 km lepšie zodpovedá zrážkam pri zemi. */
+export const SHMU_DEFAULT_PRODUCT: ShmuProduct = "cappi2km";
+
+export function parseShmuProduct(v: string | null | undefined): ShmuProduct {
+  return v === "zmax" ? "zmax" : SHMU_DEFAULT_PRODUCT;
+}
+
+/** Produkt podľa názvu súboru: T_PANV… = CAPPI 2 km, T_PABV… = maximum (zmax). */
+export function productOfFile(file: string): ShmuProduct {
+  return /\/T_PANV/.test(file) ? "cappi2km" : "zmax";
+}
 
 /**
  * Server SHMÚ neposiela úplný certifikačný reťazec, takže niektoré runtime
@@ -57,13 +69,16 @@ function dayFolder(d: Date): string {
 }
 
 /** Zoznam posledných dostupných snímkov (najnovší je posledný v poli). */
-export async function listShmuFrames(limit = 8): Promise<ShmuFrameMeta[]> {
+export async function listShmuFrames(
+  limit = 8,
+  product: ShmuProduct = SHMU_DEFAULT_PRODUCT,
+): Promise<ShmuFrameMeta[]> {
   const now = new Date();
   const days = [dayFolder(new Date(now.getTime() - 86400000)), dayFolder(now)];
   const files: string[] = [];
   for (const day of days) {
     try {
-      const res = await fetchOpen(`${BASE}/${SHMU_PRODUCT}/${day}/`);
+      const res = await fetchOpen(`${BASE}/${product}/${day}/`);
       if (!res.ok) continue;
       const html = await res.text();
       for (const m of html.matchAll(/href="(T_[A-Z0-9_]+\d{14}\.hdf)"/g)) {
@@ -90,7 +105,7 @@ function num(v: number | string | undefined, fallback: number): number {
 
 /** Stiahne a dekóduje jeden snímok na mriežku dBZ. */
 export async function fetchShmuGrid(file: string): Promise<ShmuGrid> {
-  const res = await fetchOpen(`${BASE}/${SHMU_PRODUCT}/${file}`);
+  const res = await fetchOpen(`${BASE}/${productOfFile(file)}/${file}`);
   if (!res.ok) throw new Error(`SHMÚ radar: HTTP ${res.status}`);
   const buf = await res.arrayBuffer();
   const f = new hdf5.File(buf, "r");

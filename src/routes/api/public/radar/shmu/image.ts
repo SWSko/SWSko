@@ -15,7 +15,7 @@ export const Route = createFileRoute("/api/public/radar/shmu/image")({
         const explicit = FILE_RE.test(param);
         try {
           const { cachedBinary } = await import("@/lib/binary-cache.server");
-          const { listShmuFrames, fetchShmuGrid, renderShmuPng } =
+          const { listShmuFrames, fetchShmuGrid, renderShmuPng, parseShmuProduct } =
             await import("@/lib/shmu-radar.server");
           const store = await import("@/lib/radar-store.server");
           if (explicit) {
@@ -32,7 +32,7 @@ export const Route = createFileRoute("/api/public/radar/shmu/image")({
           }
           let file = param;
           if (!explicit) {
-            const frames = await listShmuFrames(1);
+            const frames = await listShmuFrames(1, parseShmuProduct(url.searchParams.get("p")));
             if (!frames.length) return new Response("žiadny snímok", { status: 502 });
             file = frames[frames.length - 1].file;
           }

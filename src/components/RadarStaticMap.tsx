@@ -15,6 +15,8 @@ import { SHMU_BOUNDS } from "@/lib/radar-image";
 import { FitArea, MapAreaToggle } from "@/components/MapArea";
 import { mapAspectClass, useMapArea } from "@/lib/map-area";
 import { useT } from "@/i18n";
+import RadarProductToggle from "@/components/RadarProductToggle";
+import { radarProductQuery, useRadarProduct } from "@/hooks/useRadarProduct";
 
 type ShmuFrame = { file: string; time: string };
 
@@ -35,6 +37,7 @@ export default function RadarStaticMap() {
   const [loaded, setLoaded] = useState<Record<string, string>>({});
   const ready = frames.filter((f) => loaded[f.file]).length;
   const [area, setArea] = useMapArea();
+  const [product, setProduct] = useRadarProduct();
   const navigate = useNavigate();
 
   useEffect(() => {
@@ -52,7 +55,7 @@ export default function RadarStaticMap() {
 
   const load = () => {
     setLoading(true);
-    fetch("/api/public/radar/shmu/frames")
+    fetch(`/api/public/radar/shmu/frames${radarProductQuery(product)}`)
       .then((r) => r.json() as Promise<{ frames?: ShmuFrame[] }>)
       .then((d) => {
         const list = (d.frames ?? []).slice(-12);
@@ -73,7 +76,7 @@ export default function RadarStaticMap() {
     const t = window.setInterval(load, 5 * 60 * 1000);
     return () => window.clearInterval(t);
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, []);
+  }, [product]);
 
   // Predné načítanie snímkov. Server prvý raz kreslí PNG zo surových dát SHMÚ (pomalé),
   // preto najnovší snímok ide prvý, ostatné po dvoch a zlyhané sa skúsia znova –
@@ -141,6 +144,7 @@ export default function RadarStaticMap() {
             ? t("map.radar.dataUnavailable")
             : `${t("map.radar.shmuMosaic")}${label ? ` · ${label}` : ""}`}
         </span>
+        <RadarProductToggle value={product} onChange={setProduct} />
         <button
           type="button"
           onClick={load}
@@ -229,7 +233,7 @@ export default function RadarStaticMap() {
       ) : null}
 
       <div className="mt-3 flex justify-center">
-        <RadarImageExport area={area} />
+        <RadarImageExport area={area} product={product} />
       </div>
     </>
   );
