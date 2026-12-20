@@ -16,6 +16,8 @@ const BUCKET = "aladin";
 const DWD_PREFIXES = [
   "icon-eu",
   "icon-eu-upper",
+  "icon-upper",
+  "ecmwf-upper",
   "icon-d2",
   "icon-d2-ruc",
   "icon-eu-eps",
