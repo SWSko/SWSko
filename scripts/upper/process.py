@@ -398,8 +398,9 @@ def main() -> int:
         now = datetime.now(timezone.utc).isoformat(timespec="seconds").replace("+00:00", "Z")
         print(f"{model}: beh {run_id}, {len(hours)} časov, {time.time() - t0:.0f} s", flush=True)
 
-        # staré 1° JSON (kým web nečíta nový formát)
-        for lv, data in legacy(model, run, hours, frames, now).items():
+        # staré 1° JSON (kým web nečíta nový formát) – len do +84 h, inak presiahne limit uploadu 2 MB
+        n84 = sum(h <= 84 for h in hours)
+        for lv, data in legacy(model, run, hours[:n84], frames[:n84], now).items():
             put(f"upper/{model}-{lv}.json", json.dumps(data, separators=(",", ":")).encode())
 
         # nový formát: snímky behu, potom meta (prepne web na nový beh naraz)
