@@ -2,7 +2,7 @@ import { createFileRoute, ClientOnly, Link } from "@tanstack/react-router";
 import { Suspense } from "react";
 import { CloudRain, Loader2 } from "lucide-react";
 import { lazyRetry } from "@/lib/lazy-retry";
-import { DWD_ADMIN_MODELS } from "@/lib/aladin";
+import { ALADIN_UPPER_LAYERS, adminLayers, DWD_ADMIN_MODELS } from "@/lib/aladin";
 import { Button } from "@/components/ui/button";
 
 const AladinMap = lazyRetry(() => import("@/components/AladinMap"));
@@ -54,7 +54,8 @@ function AdminDwdPage() {
           <AladinMap
             key={model.id}
             manifestPath={model.manifest}
-            layers={model.layers}
+            extraManifestPath={model.extra}
+            layers={model.extra ? adminLayers(model.layers, ALADIN_UPPER_LAYERS) : model.layers}
             model={model.info}
             download
             countryBorders

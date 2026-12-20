@@ -123,9 +123,15 @@ const GROUPS = [
         icon: CloudSunIcon,
       },
       {
+        to: "/admin/model-ecmwf",
+        label: "Model ECMWF IFS (výškové polia)",
+        desc: "Výškové polia ako pri ALADIN a ICON-EU na 7,5 dňa: strih vetra, nulová izoterma, indexy lability, CAPE/CIN, DCAPE, ECAPE",
+        icon: CloudSunIcon,
+      },
+      {
         to: "/admin/model-dwd",
         label: "Ďalšie modely DWD",
-        desc: "ICON-D2 a RUC (búrky, radar, blesky), ansámbel EPS (pravdepodobnosti), globálny ICON do +180 h, AICON, saharský prach",
+        desc: "ICON-D2 a RUC (búrky, radar, blesky), ansámbel EPS (pravdepodobnosti), globálny ICON do +180 h aj s výškovými poľami, AICON, saharský prach",
         icon: CloudSunIcon,
       },
       {

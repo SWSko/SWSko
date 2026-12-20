@@ -43,7 +43,7 @@ const DWD_SPECS = {
 } satisfies Record<string, DwdSpec>;
 type DwdId = keyof typeof DWD_SPECS;
 
-const WORKFLOWS: Array<{ file: string; manifest: string; source: "chmi" | DwdId }> = [
+const WORKFLOWS: Array<{ file: string; manifest: string; source: "chmi" | "ecmwf" | DwdId }> = [
   { file: "aladin.yml", manifest: "latest.json", source: "chmi" },
   { file: "aladin-upper.yml", manifest: "aladin-upper/latest.json", source: "chmi" },
   { file: "icon-eu.yml", manifest: "icon-eu/latest.json", source: "icon-eu" },
@@ -52,6 +52,8 @@ const WORKFLOWS: Array<{ file: string; manifest: string; source: "chmi" | DwdId 
   { file: "icon-d2-ruc.yml", manifest: "icon-d2-ruc/latest.json", source: "icon-d2-ruc" },
   { file: "icon-eu-eps.yml", manifest: "icon-eu-eps/latest.json", source: "icon-eu-eps" },
   { file: "icon-global.yml", manifest: "icon/latest.json", source: "icon" },
+  { file: "icon-upper.yml", manifest: "icon-upper/latest.json", source: "icon" },
+  { file: "ecmwf-upper.yml", manifest: "ecmwf-upper/latest.json", source: "ecmwf" },
   { file: "aicon.yml", manifest: "aicon/latest.json", source: "aicon" },
   { file: "icon-art-eu.yml", manifest: "icon-art-eu/latest.json", source: "icon-art-eu" },
 ];
@@ -155,6 +157,24 @@ async function dwdLatest(spec: DwdSpec): Promise<string | null> {
   return null;
 }
 
+/** ECMWF IFS open data: posledný krok, ktorý spracúvame (scripts/ecmwf/ifs_upper.py). */
+const ECMWF_LAST = 180;
+
+/** Najnovší beh IFS 00/12 UTC, ktorý má už index posledného kroku. */
+export async function ecmwfLatest(now = new Date()): Promise<string | null> {
+  for (let back = 0; back < 48; back += 12) {
+    const t = new Date(now.getTime() - back * 3_600_000);
+    const day = t.toISOString().slice(0, 10).replaceAll("-", "");
+    const hh = t.getUTCHours() >= 12 ? "12" : "00";
+    const url = `https://data.ecmwf.int/forecasts/${day}/${hh}z/ifs/0p25/oper/${day}${hh}0000-${ECMWF_LAST}h-oper-fc.index`;
+    const res = await fetch(url, { method: "HEAD", headers: { "User-Agent": UA } }).catch(
+      () => null,
+    );
+    if (res?.ok) return `${day}${hh}`;
+  }
+  return null;
+}
+
 async function manifestRun(path: string): Promise<string | null> {
   const base = `${process.env.SUPABASE_URL}/storage/v1/object/public/aladin`;
   const res = await fetch(`${base}/${path}?t=${Date.now()}`, { headers: { "User-Agent": UA } });
@@ -224,21 +244,22 @@ export async function dispatchAladin(): Promise<Record<string, unknown>> {
   const evalOut = evalState ? { "forecast-eval.yml": evalState } : {};
   const evalDispatched = evalState?.startsWith("spustený") ?? false;
   const ids = Object.keys(DWD_SPECS) as DwdId[];
-  const [chmi, ...dwdRuns] = await Promise.all([
+  const [chmi, ecmwf, ...dwdRuns] = await Promise.all([
     chmiLatest(),
+    ecmwfLatest().catch(() => null),
     ...ids.map((id) => dwdLatest(DWD_SPECS[id]).catch(() => null)),
   ]);
   const dwd = Object.fromEntries(ids.map((id, i) => [id, dwdRuns[i] ?? null])) as Record<
     DwdId,
     string | null
   >;
-  if (!chmi && !Object.values(dwd).some(Boolean))
+  if (!chmi && !ecmwf && !Object.values(dwd).some(Boolean))
     return { ...evalOut, quiet: !evalDispatched, reason: "sources-unavailable" };
 
   const out: Record<string, unknown> = { latest: chmi, iconLatest: dwd["icon-eu"], ...evalOut };
   let dispatched = evalDispatched ? 1 : 0;
   for (const wf of WORKFLOWS) {
-    const latest = wf.source === "chmi" ? chmi : dwd[wf.source];
+    const latest = wf.source === "chmi" ? chmi : wf.source === "ecmwf" ? ecmwf : dwd[wf.source];
     if (!latest) {
       out[wf.file] = "zdroj nedostupný";
       continue;

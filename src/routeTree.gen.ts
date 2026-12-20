@@ -114,6 +114,7 @@ import { Route as AuthenticatedAdminFlashRouteImport } from './routes/_authentic
 import { Route as AuthenticatedAdminHlaseniaStatistikaRouteImport } from './routes/_authenticated/admin.hlasenia-statistika'
 import { Route as AuthenticatedAdminModelAladinRouteImport } from './routes/_authenticated/admin.model-aladin'
 import { Route as AuthenticatedAdminModelDwdRouteImport } from './routes/_authenticated/admin.model-dwd'
+import { Route as AuthenticatedAdminModelEcmwfRouteImport } from './routes/_authenticated/admin.model-ecmwf'
 import { Route as AuthenticatedAdminModelIconEuRouteImport } from './routes/_authenticated/admin.model-icon-eu'
 import { Route as AuthenticatedAdminMrazRouteImport } from './routes/_authenticated/admin.mraz'
 import { Route as AuthenticatedAdminRadarTuningRouteImport } from './routes/_authenticated/admin.radar-tuning'
@@ -711,6 +712,12 @@ const AuthenticatedAdminModelDwdRoute =
     path: '/model-dwd',
     getParentRoute: () => AuthenticatedAdminRoute,
   } as any)
+const AuthenticatedAdminModelEcmwfRoute =
+  AuthenticatedAdminModelEcmwfRouteImport.update({
+    id: '/model-ecmwf',
+    path: '/model-ecmwf',
+    getParentRoute: () => AuthenticatedAdminRoute,
+  } as any)
 const AuthenticatedAdminModelIconEuRoute =
   AuthenticatedAdminModelIconEuRouteImport.update({
     id: '/model-icon-eu',
@@ -1188,6 +1195,7 @@ export interface FileRoutesByFullPath {
   '/admin/hlasenia-statistika': typeof AuthenticatedAdminHlaseniaStatistikaRoute
   '/admin/model-aladin': typeof AuthenticatedAdminModelAladinRoute
   '/admin/model-dwd': typeof AuthenticatedAdminModelDwdRoute
+  '/admin/model-ecmwf': typeof AuthenticatedAdminModelEcmwfRoute
   '/admin/model-icon-eu': typeof AuthenticatedAdminModelIconEuRoute
   '/admin/mraz': typeof AuthenticatedAdminMrazRoute
   '/admin/radar-tuning': typeof AuthenticatedAdminRadarTuningRoute
@@ -1353,6 +1361,7 @@ export interface FileRoutesByTo {
   '/admin/hlasenia-statistika': typeof AuthenticatedAdminHlaseniaStatistikaRoute
   '/admin/model-aladin': typeof AuthenticatedAdminModelAladinRoute
   '/admin/model-dwd': typeof AuthenticatedAdminModelDwdRoute
+  '/admin/model-ecmwf': typeof AuthenticatedAdminModelEcmwfRoute
   '/admin/model-icon-eu': typeof AuthenticatedAdminModelIconEuRoute
   '/admin/mraz': typeof AuthenticatedAdminMrazRoute
   '/admin/radar-tuning': typeof AuthenticatedAdminRadarTuningRoute
@@ -1526,6 +1535,7 @@ export interface FileRoutesById {
   '/_authenticated/admin/hlasenia-statistika': typeof AuthenticatedAdminHlaseniaStatistikaRoute
   '/_authenticated/admin/model-aladin': typeof AuthenticatedAdminModelAladinRoute
   '/_authenticated/admin/model-dwd': typeof AuthenticatedAdminModelDwdRoute
+  '/_authenticated/admin/model-ecmwf': typeof AuthenticatedAdminModelEcmwfRoute
   '/_authenticated/admin/model-icon-eu': typeof AuthenticatedAdminModelIconEuRoute
   '/_authenticated/admin/mraz': typeof AuthenticatedAdminMrazRoute
   '/_authenticated/admin/radar-tuning': typeof AuthenticatedAdminRadarTuningRoute
@@ -1699,6 +1709,7 @@ export interface FileRouteTypes {
     | '/admin/hlasenia-statistika'
     | '/admin/model-aladin'
     | '/admin/model-dwd'
+    | '/admin/model-ecmwf'
     | '/admin/model-icon-eu'
     | '/admin/mraz'
     | '/admin/radar-tuning'
@@ -1864,6 +1875,7 @@ export interface FileRouteTypes {
     | '/admin/hlasenia-statistika'
     | '/admin/model-aladin'
     | '/admin/model-dwd'
+    | '/admin/model-ecmwf'
     | '/admin/model-icon-eu'
     | '/admin/mraz'
     | '/admin/radar-tuning'
@@ -2036,6 +2048,7 @@ export interface FileRouteTypes {
     | '/_authenticated/admin/hlasenia-statistika'
     | '/_authenticated/admin/model-aladin'
     | '/_authenticated/admin/model-dwd'
+    | '/_authenticated/admin/model-ecmwf'
     | '/_authenticated/admin/model-icon-eu'
     | '/_authenticated/admin/mraz'
     | '/_authenticated/admin/radar-tuning'
@@ -2968,6 +2981,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AuthenticatedAdminModelDwdRouteImport
       parentRoute: typeof AuthenticatedAdminRoute
     }
+    '/_authenticated/admin/model-ecmwf': {
+      id: '/_authenticated/admin/model-ecmwf'
+      path: '/model-ecmwf'
+      fullPath: '/admin/model-ecmwf'
+      preLoaderRoute: typeof AuthenticatedAdminModelEcmwfRouteImport
+      parentRoute: typeof AuthenticatedAdminRoute
+    }
     '/_authenticated/admin/model-icon-eu': {
       id: '/_authenticated/admin/model-icon-eu'
       path: '/model-icon-eu'
@@ -3436,6 +3456,7 @@ interface AuthenticatedAdminRouteChildren {
   AuthenticatedAdminHlaseniaStatistikaRoute: typeof AuthenticatedAdminHlaseniaStatistikaRoute
   AuthenticatedAdminModelAladinRoute: typeof AuthenticatedAdminModelAladinRoute
   AuthenticatedAdminModelDwdRoute: typeof AuthenticatedAdminModelDwdRoute
+  AuthenticatedAdminModelEcmwfRoute: typeof AuthenticatedAdminModelEcmwfRoute
   AuthenticatedAdminModelIconEuRoute: typeof AuthenticatedAdminModelIconEuRoute
   AuthenticatedAdminMrazRoute: typeof AuthenticatedAdminMrazRoute
   AuthenticatedAdminRadarTuningRoute: typeof AuthenticatedAdminRadarTuningRoute
@@ -3468,6 +3489,7 @@ const AuthenticatedAdminRouteChildren: AuthenticatedAdminRouteChildren = {
     AuthenticatedAdminHlaseniaStatistikaRoute,
   AuthenticatedAdminModelAladinRoute: AuthenticatedAdminModelAladinRoute,
   AuthenticatedAdminModelDwdRoute: AuthenticatedAdminModelDwdRoute,
+  AuthenticatedAdminModelEcmwfRoute: AuthenticatedAdminModelEcmwfRoute,
   AuthenticatedAdminModelIconEuRoute: AuthenticatedAdminModelIconEuRoute,
   AuthenticatedAdminMrazRoute: AuthenticatedAdminMrazRoute,
   AuthenticatedAdminRadarTuningRoute: AuthenticatedAdminRadarTuningRoute,

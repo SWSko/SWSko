@@ -1,12 +1,16 @@
 """
-ICON-EU – výškové polia pre admin (/admin/model-icon-eu), rovnaké ako pri ALADIN.
+ICON-EU a globálny ICON – výškové polia pre admin (/admin/model-icon-eu, /admin/model-dwd?m=icon),
+rovnaké ako pri ALADIN.
 
 Všetky vzorce (strih, LI, SI, WMAXSHEAR, nulová izoterma, gradienty, SB/ML/MU CAPE a CIN,
 DCAPE, ECAPE, vektor strihu pre barby) sú v scripts/aladin/upper.py – tu sa len pripravia
 polia ICON-EU pod rovnakými menami ako v ALADIN a zvolia hladiny, ktoré DWD vydáva.
-Po 3 h do +120 h. Ukladá PNG do `icon-eu-upper/runs/<beh>/…` a manifest `icon-eu-upper/latest.json`.
+ICON-EU po 3 h do +120 h → `icon-eu-upper/…`; globálny ICON (--model icon, 13 km) po 3 h do +120 h
+a potom po 6 h do +180 h (7,5 dňa) → `icon-upper/…`. Ukladá PNG do `<prefix>/runs/<beh>/…`
+a manifest `<prefix>/latest.json`.
 
 Lokálny test bez nahrávania:  python scripts/icon/icon_upper.py --out tmp/icon-upper --hours 3
+                              python scripts/icon/icon_upper.py --model icon --out tmp/icon-upper --hours 3
 """
 
 from __future__ import annotations
@@ -25,30 +29,76 @@ import dwd  # noqa: E402  (pridá scripts/aladin do sys.path)
 import process as aladin  # scripts/aladin/process.py
 import upper  # scripts/aladin/upper.py – výpočty
 
-PREFIX = "icon-eu-upper"
-MANIFEST = f"{PREFIX}/latest.json"
 STEP_H = 3
 
-# hladiny ICON-EU (hPa) zdola nahor; 450 a 350 hPa DWD nevydáva, pribudli 900/875/825/775
-upper.WIND_LEVELS = (1000, 950, 925, 900, 875, 850, 825, 800, 775, 700, 600, 500, 400, 300)
-upper.TEMP_LEVELS = (1000, 950, 925, 900, 875, 850, 825, 800, 775, 700, 600, 500, 400)
-upper.PROF_LEVELS = (1000, 950, 925, 900, 875, 850, 825, 800, 775, 700, 600, 500, 400, 300, 250, 200)
-upper.CONV_STRIDE = 1  # mriežka 0,05° je hrubšia ako ALADIN – konvekčné parametre v každom bode
+# model → výstup a hladiny (hPa, zdola nahor), ktoré DWD pre daný model vydáva
+CONFIGS: dict[str, dict] = {
+    # 450 a 350 hPa DWD nevydáva, pribudli 900/875/825/775
+    "icon-eu": {
+        "label": "ICON-EU",
+        "prefix": "icon-eu-upper",
+        "wind": (1000, 950, 925, 900, 875, 850, 825, 800, 775, 700, 600, 500, 400, 300),
+        "temp": (1000, 950, 925, 900, 875, 850, 825, 800, 775, 700, 600, 500, 400),
+        "prof": (1000, 950, 925, 900, 875, 850, 825, 800, 775, 700, 600, 500, 400, 300, 250, 200),
+        "step6_from": None,
+    },
+    # globálny ICON: bez 875/825/775 hPa; po +120 h len každých 6 h (každé pole má ~3 MB)
+    "icon": {
+        "label": "ICON",
+        "prefix": "icon-upper",
+        "wind": (1000, 950, 925, 900, 850, 800, 700, 600, 500, 400, 300),
+        "temp": (1000, 950, 925, 900, 850, 800, 700, 600, 500, 400),
+        "prof": (1000, 950, 925, 900, 850, 800, 700, 600, 500, 400, 300, 250, 200),
+        "step6_from": 120,
+    },
+}
 
-LEVEL_FIELDS = (
-    [("FI", p, "GEOPOTENTI") for p in upper.PROF_LEVELS]
-    + [("T", p, "TEMPERATUR") for p in upper.PROF_LEVELS]
-    + [("RELHUM", p, "HUMI_RELAT") for p in upper.PROF_LEVELS]
-    + [("U", p, "WIND_U_COM") for p in upper.WIND_LEVELS]
-    + [("V", p, "WIND_V_COM") for p in upper.WIND_LEVELS]
-)
+MODEL = "icon-eu"
+LABEL = "ICON-EU"
+PREFIX = "icon-eu-upper"
+MANIFEST = f"{PREFIX}/latest.json"
+LEVEL_FIELDS: list[tuple[str, int, str]] = []
+
+
+def configure(model: str) -> None:
+    """Prepne model (volať aj v podprocesoch – pri spawn sa modul načíta nanovo)."""
+    global MODEL, LABEL, PREFIX, MANIFEST, LEVEL_FIELDS
+    c = CONFIGS[model]
+    MODEL, LABEL, PREFIX = model, c["label"], c["prefix"]
+    MANIFEST = f"{PREFIX}/latest.json"
+    dwd.use(model)
+    upper.WIND_LEVELS, upper.TEMP_LEVELS, upper.PROF_LEVELS = c["wind"], c["temp"], c["prof"]
+    upper.CONV_STRIDE = 1  # mriežka 0,05°/0,1° je hrubšia ako ALADIN – konvekčné parametre v každom bode
+    LEVEL_FIELDS = (
+        [("FI", p, "GEOPOTENTI") for p in upper.PROF_LEVELS]
+        + [("T", p, "TEMPERATUR") for p in upper.PROF_LEVELS]
+        + [("RELHUM", p, "HUMI_RELAT") for p in upper.PROF_LEVELS]
+        + [("U", p, "WIND_U_COM") for p in upper.WIND_LEVELS]
+        + [("V", p, "WIND_V_COM") for p in upper.WIND_LEVELS]
+    )
+
+
+def forecast_hours(max_h: int | None) -> list[int]:
+    step6 = CONFIGS[MODEL]["step6_from"]
+    return [
+        h
+        for h in dwd.HOURS
+        if h % STEP_H == 0
+        and (step6 is None or h <= step6 or h % 6 == 0)
+        and (max_h is None or h <= max_h)
+    ]
+
+
+configure("icon-eu")
+
 SURFACE_FIELDS = ("T_2M", "TD_2M", "U_10M", "V_10M", "CAPE_ML")
 
 _grid: dwd.Regridder | None = None
 
 
-def _init(run: str) -> None:
+def _init(run: str, model: str = "icon-eu") -> None:
     global _grid
+    configure(model)
     _grid = dwd.regridder(run, upper.BOUNDS)
 
 
@@ -88,7 +138,9 @@ def main() -> int:
     ap.add_argument("--run", help="vynútiť beh YYYYMMDDHH")
     ap.add_argument("--hours", type=int, help="max. hodina predpovede (test)")
     ap.add_argument("--force", action="store_true")
+    ap.add_argument("--model", choices=sorted(CONFIGS), default="icon-eu")
     args = ap.parse_args()
+    configure(args.model)
 
     storage = None
     if not args.out:
@@ -102,21 +154,21 @@ def main() -> int:
     checks = [("T_2M", None), ("CAPE_ML", None), ("FI", 200), ("T", 200), ("RELHUM", 200), ("U", 300), ("V", 300)]
     run = args.run or dwd.latest_complete_run(checks)
     if not run:
-        print("Žiadny úplný beh ICON-EU.")
+        print(f"Žiadny úplný beh {LABEL}.")
         return 0
     old = storage.get_manifest(MANIFEST) if storage else None
     if old and old.get("run_id") == run and not args.force:
         print(f"Beh {run} je už spracovaný.")
         return 0
 
-    hours = [h for h in dwd.HOURS if h % STEP_H == 0 and (args.hours is None or h <= args.hours)]
-    print(f"Spracúvam ICON-EU výškové polia {run} ({len(hours)} termínov)", flush=True)
+    hours = forecast_hours(args.hours)
+    print(f"Spracúvam {LABEL} výškové polia {run} ({len(hours)} termínov)", flush=True)
     t0 = time.time()
-    _init(run)
+    _init(run, args.model)
     hs = _grid(dwd.fetch("HSURF", run, 0))  # type: ignore[misc]  # výška terénu (m)
     results: dict[str, dict[int, bytes]] = {}
     vectors: dict[int, bytes] = {}
-    with ProcessPoolExecutor(max_workers=os.cpu_count() or 2, initializer=_init, initargs=(run,)) as ex:
+    with ProcessPoolExecutor(max_workers=os.cpu_count() or 2, initializer=_init, initargs=(run, args.model)) as ex:
         futs = [ex.submit(compute, run, fh, hs, upper.BOUNDS, upper.OUT_WIDTH) for fh in hours]
         for fut in futs:
             fh, pngs, vec = fut.result()

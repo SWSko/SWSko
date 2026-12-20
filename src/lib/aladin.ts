@@ -124,6 +124,8 @@ export const DWD_ADMIN_MODELS: Array<{
   title: string;
   desc: string;
   manifest: string;
+  /** manifest s výškovými poliami (scripts/icon/icon_upper.py --model …) */
+  extra?: string;
   info: MapModelInfo;
   layers: Array<{ id: string; short: string }>;
 }> = [
@@ -164,9 +166,11 @@ export const DWD_ADMIN_MODELS: Array<{
   {
     id: "icon",
     title: "ICON globálny 13 km",
-    desc: "Globálny ICON – behy 00 a 12 UTC až do +180 h (7,5 dňa); do +78 h po hodine, potom po 3 h.",
+    desc: "Globálny ICON – behy 00 a 12 UTC až do +180 h (7,5 dňa); do +78 h po hodine, potom po 3 h. Výškové polia (strih, indexy lability, CAPE/CIN, DCAPE, ECAPE) po 3 h do +120 h, potom po 6 h.",
     manifest: "icon/latest.json",
+    extra: "icon-upper/latest.json",
     info: dwdModel("icon", "ICON 13 km", "ICON"),
+    // výškové polia (ALADIN_UPPER_LAYERS) pridá stránka, keď má model `extra`
     layers: ICON_ALL_LAYERS,
   },
   {
@@ -295,6 +299,15 @@ export function adminLayers(
     .sort((a, b) => rank(a.l.id) - rank(b.l.id) || a.i - b.i)
     .map((x) => x.l);
 }
+
+/** ECMWF IFS open data – len výškové polia (scripts/ecmwf/ifs_upper.py, manifest ecmwf-upper/latest.json). */
+export const ECMWF_MODEL_INFO: MapModelInfo = {
+  id: "ecmwf",
+  name: "ECMWF IFS 0,25°",
+  credit: "ECMWF",
+  attribution:
+    'Model IFS © <a href="https://www.ecmwf.int/en/forecasts/datasets/open-data" target="_blank" rel="noopener noreferrer">ECMWF</a> (CC BY 4.0)',
+};
 
 /** Verejný priečinok v Supabase Storage (bucket „aladin“). */
 export function aladinBase(): string {
