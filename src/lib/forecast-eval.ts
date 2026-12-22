@@ -27,7 +27,13 @@ export const EVAL_MODELS = [
 /** Vyhodnocované modely; staršie uložené riadky iných modelov (napr. ICON-D2) sa ignorujú. */
 export const EVAL_MODEL_IDS: ReadonlySet<string> = new Set(EVAL_MODELS.map((m) => m.id));
 
+/** Priemer modelov – dopočíta sa z uložených predpovedí, preto platí aj pre minulé dni. */
+export const MEAN_MODEL = "priemer";
+/** Koľko modelov musí mať hodnotu, aby sa z nich počítal priemer. */
+const MEAN_MIN_MODELS = 3;
+
 export function modelLabel(id: string): string {
+  if (id === MEAN_MODEL) return "Priemer modelov";
   return EVAL_MODELS.find((m) => m.id === id)?.label ?? id;
 }
 
@@ -76,6 +82,12 @@ const WEIGHTS: Record<keyof ScoreParts, number> = { temp: 0.6, precip: 0.4, wind
 
 const mean = (list: number[]) =>
   list.length ? list.reduce((a, b) => a + b, 0) / list.length : null;
+/** Medián zoradeného zoznamu. */
+const median = (sorted: number[]) => {
+  if (!sorted.length) return null;
+  const mid = sorted.length >> 1;
+  return sorted.length % 2 ? sorted[mid]! : (sorted[mid - 1]! + sorted[mid]!) / 2;
+};
 const clamp = (v: number) => Math.max(0, Math.min(100, v));
 const round = (v: number | null, digits = 1) =>
   v == null ? null : Math.round(v * 10 ** digits) / 10 ** digits;
@@ -293,6 +305,34 @@ export function buildDayDetail(
   return { date, winners, misses, stations };
 }
 
+/**
+ * Predpoveď „priemer modelov“ pre každú stanicu a deň. Teplota a vietor sú priemer, zrážky medián –
+ * priemer by zo zrážok jediného modelu spravil slabý dážď všade.
+ */
+export function meanForecasts(forecasts: ForecastEvalRow[]): ForecastEvalRow[] {
+  const groups = new Map<string, ForecastEvalRow[]>();
+  for (const f of forecasts) {
+    const key = `${f.date}|${f.stationId}`;
+    groups.set(key, [...(groups.get(key) ?? []), f]);
+  }
+  return [...groups.values()].flatMap((rows) => {
+    const values = (key: keyof DayValues) =>
+      rows.flatMap((r) => (r[key] == null ? [] : [r[key]])).sort((a, b) => a - b);
+    const combine = (key: keyof DayValues, how: (list: number[]) => number | null, digits = 1) => {
+      const list = values(key);
+      return list.length < MEAN_MIN_MODELS ? null : round(how(list), digits);
+    };
+    const row = {
+      tmax: combine("tmax", mean),
+      tmin: combine("tmin", mean),
+      precip: combine("precip", median),
+      gust: combine("gust", mean, 0),
+    };
+    if (Object.values(row).every((v) => v == null)) return [];
+    return [{ date: rows[0]!.date, stationId: rows[0]!.stationId, model: MEAN_MODEL, ...row }];
+  });
+}
+
 export type ForecastEval = {
   days: number;
   /** prvý deň, od ktorého sa porovnáva – odvtedy majú predpoveď všetky modely */
@@ -316,7 +356,8 @@ export function buildForecastEval(
 ): ForecastEval {
   // rovnaká štartovacia čiara: dni, keď ešte niektorý model chýbal, sa nepočítajú nikomu
   const since = commonStart(allForecasts);
-  const forecasts = since ? allForecasts.filter((f) => f.date >= since) : allForecasts;
+  const stored = since ? allForecasts.filter((f) => f.date >= since) : allForecasts;
+  const forecasts = [...stored, ...meanForecasts(stored)];
   const observed = new Map(observations.map((o) => [`${o.date}|${o.stationId}`, o]));
   const all = new Map<string, EvalPair[]>();
   const perDay = new Map<string, Map<string, EvalPair[]>>();

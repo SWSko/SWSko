@@ -6,6 +6,8 @@ import {
   buildDayDetail,
   buildForecastEval,
   heidke,
+  meanForecasts,
+  MEAN_MODEL,
   overallScore,
   scoreCommon,
   scoreParts,
@@ -174,6 +176,28 @@ describe("vyhodnotenie predpovedí", () => {
       observed: 0,
     });
     expect(detail.stations).toHaveLength(2);
+  });
+
+  it("priemer modelov: teplota priemer, zrážky medián, aspoň tri modely", () => {
+    const id = EVAL_STATIONS[0]!.id;
+    const d = "2026-12-13";
+    const row = (model: string, v: ReturnType<typeof day>) => ({
+      date: d,
+      stationId: id,
+      model,
+      ...v,
+    });
+    const rows = [
+      row("a", day(4, 0, 0, null)),
+      row("b", day(6, 1, 9, null)),
+      row("c", day(8, null, 0.2, null)),
+    ];
+    // minimum majú len dva modely, náraz žiadny
+    expect(meanForecasts(rows)).toEqual([row(MEAN_MODEL, day(6, null, 0.2, null))]);
+    expect(meanForecasts(rows.slice(0, 2))).toEqual([]);
+    const out = buildForecastEval(7, rows, [{ date: d, stationId: id, ...day(6, 0, 0, null) }]);
+    expect(out.since).toBe(d);
+    expect(out.overall.find((m) => m.model === MEAN_MODEL)?.tmaxMae).toBe(0);
   });
 
   it("miestny deň, hodina a polnoc v Bratislave v zime aj v lete", () => {

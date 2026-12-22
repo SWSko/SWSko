@@ -4,10 +4,12 @@ import { useQuery } from "@tanstack/react-query";
 import { useServerFn } from "@tanstack/react-start";
 import { TargetIcon, TrophyIcon } from "lucide-react";
 import { Card, Kpi, StatsPage, Toggle } from "@/components/admin/StatsBits";
+import ForecastEvalCharts from "@/components/admin/ForecastEvalCharts";
 import { getForecastEval } from "@/lib/stats.functions";
 import {
   DETAIL_KEYS,
   EVAL_STATIONS,
+  MEAN_MODEL,
   bratislavaDay,
   modelLabel,
   type DayDetail,
@@ -314,7 +316,11 @@ function ForecastEvalPage() {
               value={data.byStation.length}
               hint={`z ${EVAL_STATIONS.length} vybraných`}
             />
-            <Kpi label="Modely" value={data.overall.length} />
+            <Kpi
+              label="Modely"
+              value={data.overall.filter((m) => m.model !== MEAN_MODEL).length}
+              hint="a ich priemer"
+            />
           </div>
 
           {data.since && (
@@ -324,6 +330,8 @@ function ForecastEvalPage() {
               modelu.
             </p>
           )}
+
+          <ForecastEvalCharts data={data} />
 
           {data.detail && <DayDetailCard detail={data.detail} />}
 
@@ -420,6 +428,11 @@ function ForecastEvalPage() {
           </li>
           <li>
             Po skončení dňa sa doplní namerané maximum a minimum teploty, a úhrn zrážok za celý deň.
+          </li>
+          <li>
+            „Priemer modelov“ sa počíta z uložených predpovedí všetkých modelov na danej stanici,
+            preto platí aj pre minulé dni. Teplota je priemer, zrážky sú stredná hodnota (medián),
+            aby dážď z jediného modelu neznamenal dážď všade.
           </li>
           <li>
             Pri teplote je uvedená priemerná chyba; číslo v zátvorke hovorí, či model predpovedá
