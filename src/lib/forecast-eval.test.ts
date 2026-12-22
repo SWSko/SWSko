@@ -5,6 +5,7 @@ import {
   bratislavaMidnight,
   buildDayDetail,
   buildForecastEval,
+  errorCounts,
   heidke,
   meanForecasts,
   MEAN_MODEL,
@@ -198,6 +199,60 @@ describe("vyhodnotenie predpovedí", () => {
     const out = buildForecastEval(7, rows, [{ date: d, stationId: id, ...day(6, 0, 0, null) }]);
     expect(out.since).toBe(d);
     expect(out.overall.find((m) => m.model === MEAN_MODEL)?.tmaxMae).toBe(0);
+  });
+
+  it("veľkosť chýb: hranica patrí do lepšej skupiny, suché dni sa pri zrážkach nerátajú", () => {
+    const out = errorCounts("x", [
+      { forecast: day(5.1, 0, 0, null), observed: day(4.1, 3.1, 0.2, null) },
+      { forecast: day(5, null, 0, null), observed: day(3, 1, 4, null) },
+    ]);
+    expect(out.tmax).toEqual([1, 1, 0, 0]);
+    expect(out.tmin).toEqual([0, 0, 0, 1]);
+    expect(out.precip).toEqual([0, 0, 1, 0]);
+  });
+
+  it("dážď, počasie a časový rad staníc", () => {
+    const [s1, s2] = [EVAL_STATIONS[0]!.id, EVAL_STATIONS[1]!.id];
+    const f = (date: string, stationId: number, v: ReturnType<typeof day>) => ({
+      date,
+      stationId,
+      model: "a",
+      ...v,
+    });
+    const o = (date: string, stationId: number, v: ReturnType<typeof day>) => ({
+      date,
+      stationId,
+      ...v,
+    });
+    const out = buildForecastEval(
+      7,
+      [
+        f("2026-12-14", s1, day(1, -3, 2, null)),
+        f("2026-12-13", s1, day(-1, -6, 0, null)),
+        f("2026-12-13", s2, day(6, 2, 3, null)),
+        f("2026-12-15", s1, day(9, 9, 9, null)),
+      ],
+      [
+        o("2026-12-13", s1, day(-2, -5, 1, null)),
+        o("2026-12-13", s2, day(5, 1, 4, null)),
+        o("2026-12-14", s1, day(2, -1, 0, null)),
+      ],
+    );
+    expect(out.overall[0]!.rain).toEqual({ hit: 1, falseAlarm: 1, missed: 1, dry: 0 });
+    expect(out.weather.map((w) => [w.id, w.days, w.models[0]!.mae])).toEqual([
+      ["ice", 1, 1],
+      ["frost", 1, 1.5],
+      ["mild", 1, 1],
+      ["dry", 1, 1.5],
+      ["wet", 1, 1],
+    ]);
+    // deň bez merania v rade nie je, dni idú od najstaršieho
+    expect(out.series.dates).toEqual(["2026-12-13", "2026-12-14"]);
+    const first = out.series.stations.find((s) => s.stationId === s1)!;
+    expect(first.observed.tmax).toEqual([-2, 2]);
+    expect(first.models["a"]!.tmax).toEqual([-1, 1]);
+    const second = out.series.stations.find((s) => s.stationId === s2)!;
+    expect(second.observed.tmax).toEqual([5, null]);
   });
 
   it("miestny deň, hodina a polnoc v Bratislave v zime aj v lete", () => {

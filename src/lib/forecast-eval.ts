@@ -69,6 +69,8 @@ export type ModelSummary = {
   precipHss: number | null;
   /** priemerná chyba úhrnu v dňoch, keď pršalo alebo model dážď predpovedal */
   precipWetMae: number | null;
+  /** počty dvojíc: trafený dážď, planý poplach, zmeškaný dážď, trafené sucho */
+  rain: { hit: number; falseAlarm: number; missed: number; dry: number };
   /** body jednotlivých zložiek 0–100 (null = nedá sa porovnať) */
   parts: ScoreParts;
   /** celková známka 0–100 zo zložiek spoločných pre všetky modely v rebríčku */
@@ -186,6 +188,7 @@ export function summarize(model: string, pairs: EvalPair[]): ModelSummary {
     precipHit: round(precipHit, 0),
     precipHss: round(precipHss, 2),
     precipWetMae: round(precipWetMae),
+    rain: { hit: table.a, falseAlarm: table.b, missed: table.c, dry: table.d },
     parts,
     score: overallScore(parts),
   };
@@ -333,6 +336,139 @@ export function meanForecasts(forecasts: ForecastEvalRow[]): ForecastEvalRow[] {
   });
 }
 
+/** Horné hranice chyby pre graf „ako často sa model trafí“; posledná skupina je všetko nad ne. */
+export const ERROR_LIMITS = { temp: [1, 2, 3], precip: [1, 2, 5] } as const;
+
+/** Počty chýb v štyroch skupinách; zrážky len v dňoch, keď pršalo alebo model dážď predpovedal. */
+export type ErrorCounts = { model: string; tmax: number[]; tmin: number[]; precip: number[] };
+
+export function errorCounts(model: string, pairs: EvalPair[]): ErrorCounts {
+  const out: ErrorCounts = {
+    model,
+    tmax: [0, 0, 0, 0],
+    tmin: [0, 0, 0, 0],
+    precip: [0, 0, 0, 0],
+  };
+  for (const { forecast, observed } of pairs) {
+    for (const key of ["tmax", "tmin", "precip"] as const) {
+      const f = forecast[key];
+      const o = observed[key];
+      if (f == null || o == null) continue;
+      if (key === "precip" && f < WET_MM && o < WET_MM) continue;
+      const error = round(Math.abs(f - o))!;
+      const at = ERROR_LIMITS[key === "precip" ? "precip" : "temp"].findIndex((l) => error <= l);
+      out[key][at < 0 ? 3 : at]!++;
+    }
+  }
+  return out;
+}
+
+/** Skupiny počasia podľa nameraných hodnôt; teplotné sa neprekrývajú, sucho a dážď sú zvlášť. */
+export const WEATHER_GROUPS: ReadonlyArray<{
+  id: string;
+  label: string;
+  match: (o: DayValues) => boolean;
+}> = [
+  { id: "ice", label: "Celodenný mráz", match: (o) => o.tmax != null && o.tmax < 0 },
+  {
+    id: "frost",
+    label: "Ranný mráz",
+    match: (o) => o.tmin != null && o.tmax != null && o.tmin < 0 && o.tmax >= 0,
+  },
+  {
+    id: "mild",
+    label: "Bez mrazu, do 30 °C",
+    match: (o) => o.tmin != null && o.tmax != null && o.tmin >= 0 && o.tmax < 30,
+  },
+  { id: "hot", label: "Horúčava od 30 °C", match: (o) => o.tmax != null && o.tmax >= 30 },
+  { id: "dry", label: "Suchý deň", match: (o) => o.precip != null && o.precip < WET_MM },
+  { id: "wet", label: "Daždivý deň", match: (o) => o.precip != null && o.precip >= WET_MM },
+];
+
+export type WeatherErrors = {
+  id: string;
+  label: string;
+  /** počet rôznych dní, v ktorých také počasie na niektorej stanici bolo */
+  days: number;
+  /** priemerná chyba teploty (maximum a minimum spolu) */
+  models: Array<{ model: string; mae: number | null }>;
+};
+
+export const SERIES_KEYS = ["tmax", "tmin", "precip"] as const;
+export type SeriesKey = (typeof SERIES_KEYS)[number];
+export type SeriesValues = Record<SeriesKey, Array<number | null>>;
+/** Predpovede a merania po staniciach; hodnoty idú v poradí `dates` (od najstaršieho dňa). */
+export type EvalSeries = {
+  dates: string[];
+  stations: Array<{
+    stationId: number;
+    name: string;
+    observed: SeriesValues;
+    models: Record<string, SeriesValues>;
+  }>;
+};
+
+function buildSeries(
+  dates: string[],
+  forecasts: ForecastEvalRow[],
+  observed: Map<string, ObservationRow>,
+): EvalSeries {
+  const index = new Map(dates.map((d, i) => [d, i]));
+  const empty = (): SeriesValues => ({
+    tmax: dates.map(() => null),
+    tmin: dates.map(() => null),
+    precip: dates.map(() => null),
+  });
+  const perStation = new Map<number, Record<string, SeriesValues>>();
+  for (const f of forecasts) {
+    const i = index.get(f.date);
+    if (i == null) continue;
+    const models = perStation.get(f.stationId) ?? {};
+    perStation.set(f.stationId, models);
+    const target = (models[f.model] ??= empty());
+    for (const key of SERIES_KEYS) target[key][i] = f[key];
+  }
+  return {
+    dates,
+    stations: EVAL_STATIONS.flatMap((s) => {
+      const models = perStation.get(s.id);
+      if (!models) return [];
+      const own = empty();
+      dates.forEach((d, i) => {
+        const o = observed.get(`${d}|${s.id}`);
+        if (o) for (const key of SERIES_KEYS) own[key][i] = o[key];
+      });
+      return [{ stationId: s.id, name: s.name, observed: own, models }];
+    }),
+  };
+}
+
+function buildWeather(
+  forecasts: ForecastEvalRow[],
+  observed: Map<string, ObservationRow>,
+): WeatherErrors[] {
+  return WEATHER_GROUPS.flatMap(({ id, label, match }) => {
+    const days = new Set<string>();
+    const errors = new Map<string, number[]>();
+    for (const f of forecasts) {
+      const o = observed.get(`${f.date}|${f.stationId}`);
+      if (!o || !match(o)) continue;
+      for (const key of ["tmax", "tmin"] as const) {
+        const a = f[key];
+        const b = o[key];
+        if (a == null || b == null) continue;
+        days.add(f.date);
+        const list = errors.get(f.model) ?? [];
+        errors.set(f.model, list);
+        list.push(Math.abs(a - b));
+      }
+    }
+    if (!days.size) return [];
+    const models = [...errors].map(([model, list]) => ({ model, mae: round(mean(list)) }));
+    return [{ id, label, days: days.size, models }];
+  });
+}
+
 export type ForecastEval = {
   days: number;
   /** prvý deň, od ktorého sa porovnáva – odvtedy majú predpoveď všetky modely */
@@ -346,6 +482,11 @@ export type ForecastEval = {
   overall: ModelSummary[];
   byDay: Array<{ date: string; models: ModelSummary[] }>;
   byStation: Array<{ stationId: number; name: string; models: ModelSummary[] }>;
+  /** rozdelenie veľkosti chýb podľa modelu */
+  errors: ErrorCounts[];
+  /** chyba teploty podľa počasia */
+  weather: WeatherErrors[];
+  series: EvalSeries;
 };
 
 /** Spojí uložené predpovede s meraniami a zostaví rebríčky. */
@@ -402,6 +543,9 @@ export function buildForecastEval(
       const list = models ? ranked(models) : [];
       return list.length ? [{ stationId: s.id, name: s.name, models: list }] : [];
     }),
+    errors: [...all].map(([model, pairs]) => errorCounts(model, pairs)),
+    weather: buildWeather(forecasts, observed),
+    series: buildSeries([...done].sort(), forecasts, observed),
   };
 }
 

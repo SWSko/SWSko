@@ -588,13 +588,16 @@ export async function loadForecastEval(days: number): Promise<ForecastEval> {
   const page = async (table: "forecast_eval_forecasts" | "forecast_eval_observations") => {
     const out: Record<string, unknown>[] = [];
     for (let offset = 0; ; offset += 1000) {
-      const { data, error } = await supabaseAdmin
+      const query = supabaseAdmin
         .from(table)
         .select("*")
         .gte("target_date", since)
         .order("target_date")
-        .order("station_id")
-        .range(offset, offset + 999);
+        .order("station_id");
+      // poradie musí byť jednoznačné, inak sa na hraniciach stránok riadky zdvoja alebo stratia
+      const { data, error } = await (
+        table === "forecast_eval_forecasts" ? query.order("model") : query
+      ).range(offset, offset + 999);
       if (error) throw error;
       out.push(...((data ?? []) as Record<string, unknown>[]));
       if ((data ?? []).length < 1000) break;

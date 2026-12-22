@@ -127,6 +127,17 @@ export function Card({
   );
 }
 
+/** Farebná bodka do legendy grafu. */
+export function Dot({ color }: { color: string }) {
+  return (
+    <span
+      aria-hidden="true"
+      className="inline-block h-2.5 w-2.5 shrink-0 rounded-full"
+      style={{ background: color }}
+    />
+  );
+}
+
 /** Zoznam s vodorovnými pruhmi – pre rebríčky. */
 export function BarList({
   rows,
