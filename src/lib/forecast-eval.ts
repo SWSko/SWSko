@@ -27,13 +27,13 @@ export const EVAL_MODELS = [
 /** Vyhodnocované modely; staršie uložené riadky iných modelov (napr. ICON-D2) sa ignorujú. */
 export const EVAL_MODEL_IDS: ReadonlySet<string> = new Set(EVAL_MODELS.map((m) => m.id));
 
-/** Priemer modelov – dopočíta sa z uložených predpovedí, preto platí aj pre minulé dni. */
+/** „Priemer SWS“ je priemer všetkých modelov – dopočíta sa z uložených predpovedí, preto platí aj pre minulé dni. */
 export const MEAN_MODEL = "priemer";
 /** Koľko modelov musí mať hodnotu, aby sa z nich počítal priemer. */
 const MEAN_MIN_MODELS = 3;
 
 export function modelLabel(id: string): string {
-  if (id === MEAN_MODEL) return "Priemer modelov";
+  if (id === MEAN_MODEL) return "Priemer SWS";
   return EVAL_MODELS.find((m) => m.id === id)?.label ?? id;
 }
 

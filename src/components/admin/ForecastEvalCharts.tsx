@@ -8,10 +8,10 @@ import {
   XAxis,
   YAxis,
 } from "recharts";
+import ModelName from "@/components/admin/ModelName";
 import { Card, Dot, Toggle } from "@/components/admin/StatsBits";
 import {
   AXIS_TICK,
-  COLORS,
   METRICS,
   OTHER,
   colorOf,
@@ -60,7 +60,7 @@ function RankBars({
               className="grid w-full grid-cols-[8.5rem_minmax(0,1fr)_4.25rem] items-center gap-3 rounded-md px-1 py-1.5 text-left text-sm enabled:hover:bg-accent/40"
             >
               <span className={`truncate ${mean || m.model === pick ? "font-semibold" : ""}`}>
-                {mean ? modelLabel(m.model) : shortLabel(m.model)}
+                <ModelName id={m.model} short />
               </span>
               <span className="h-3">
                 {v != null && (
@@ -193,7 +193,7 @@ function BiasChart({ models }: { models: ModelSummary[] }) {
     ...models.flatMap((m) => [m.tmaxBias, m.tminBias].map((v) => Math.abs(v ?? 0))),
   );
   const cols =
-    "grid grid-cols-[minmax(0,5.5rem)_minmax(0,1fr)_minmax(0,1fr)] items-center gap-3 sm:grid-cols-[minmax(0,9.5rem)_minmax(0,1fr)_minmax(0,1fr)]";
+    "grid grid-cols-[minmax(0,6.25rem)_minmax(0,1fr)_minmax(0,1fr)] items-center gap-3 sm:grid-cols-[minmax(0,9.5rem)_minmax(0,1fr)_minmax(0,1fr)]";
   return (
     <div>
       <div className={`${cols} mb-1 text-xs text-muted-foreground`}>
@@ -204,8 +204,8 @@ function BiasChart({ models }: { models: ModelSummary[] }) {
       <ul>
         {models.map((m) => (
           <li key={m.model} className={`${cols} py-1.5 text-sm`}>
-            <span className={`truncate ${m.model === MEAN_MODEL ? "font-semibold" : ""}`}>
-              {shortLabel(m.model)}
+            <span className="truncate">
+              <ModelName id={m.model} short />
             </span>
             <BiasBar value={m.tmaxBias} max={max} />
             <BiasBar value={m.tminBias} max={max} />
@@ -261,7 +261,7 @@ function StationHeatmap({
                   scope="col"
                   className="p-1 text-center align-bottom font-medium text-muted-foreground"
                 >
-                  {shortLabel(id)}
+                  <ModelName id={id} short />
                 </th>
               ))}
             </tr>
@@ -327,7 +327,7 @@ export default function ForecastEvalCharts({ data }: { data: ForecastEval }) {
   const columns = [...(hasMean ? [MEAN_MODEL] : []), ...ids.filter((id) => id !== MEAN_MODEL)];
 
   return (
-    <section className={`mt-6 ${COLORS}`} aria-label="Porovnanie modelov v grafoch">
+    <section className="mt-6" aria-label="Porovnanie modelov v grafoch">
       <div className="flex flex-wrap items-center gap-3">
         <h2 className="text-base font-semibold">Porovnanie modelov</h2>
         <Toggle<Metric>
@@ -375,7 +375,7 @@ export default function ForecastEvalCharts({ data }: { data: ForecastEval }) {
               <p className="mt-2 flex flex-wrap gap-x-4 gap-y-1 text-xs text-muted-foreground">
                 {hasMean && (
                   <span className="inline-flex items-center gap-1.5">
-                    <Dot color="var(--eval-mean)" /> Priemer modelov
+                    <Dot color="var(--eval-mean)" /> {modelLabel(MEAN_MODEL)}
                   </span>
                 )}
                 <span className="inline-flex items-center gap-1.5">

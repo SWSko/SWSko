@@ -10,6 +10,7 @@ import {
   XAxis,
   YAxis,
 } from "recharts";
+import ModelName from "@/components/admin/ModelName";
 import { Card, Dot, Toggle } from "@/components/admin/StatsBits";
 import {
   AXIS_TICK,
@@ -52,10 +53,10 @@ function ShareBars({
           return (
             <li
               key={model}
-              className="grid grid-cols-[5.5rem_minmax(0,1fr)] items-center gap-x-3 text-sm"
+              className="grid grid-cols-[6.25rem_minmax(0,1fr)] items-center gap-x-3 text-sm"
             >
-              <span className={`truncate ${model === MEAN_MODEL ? "font-semibold" : ""}`}>
-                {shortLabel(model)}
+              <span className="truncate">
+                <ModelName id={model} short />
               </span>
               <span className="flex gap-0.5">
                 {counts.map((n, i) => {
@@ -175,7 +176,7 @@ export function StationTrend({
     { id: "observed", label: "Namerané", color: "var(--foreground)", values: station.observed },
     {
       id: MEAN_MODEL,
-      label: "Priemer modelov",
+      label: modelLabel(MEAN_MODEL),
       color: "var(--eval-mean)",
       values: station.models[MEAN_MODEL],
     },
@@ -432,7 +433,7 @@ export function StationMap({
           ? `Počet staníc, kde je model najlepší: ${[...wins]
               .sort((a, b) => b[1] - a[1])
               .map(([id, n]) => `${shortLabel(id)} ${n}`)
-              .join(", ")}. Priemer modelov sa tu neráta, oranžový je zvýraznený model.`
+              .join(", ")}. Priemer SWS sa tu neráta, oranžový je zvýraznený model.`
           : `Sýtejšia červená = ${metric === "score" ? "nižšia známka" : "väčšia chyba"} v porovnaní s ostatnými stanicami.`}
       </p>
     </Card>
@@ -458,7 +459,7 @@ export function WeatherTable({ weather, models }: { weather: WeatherErrors[]; mo
               </th>
               {models.map((id) => (
                 <th key={id} scope="col" className="p-1 text-center font-medium">
-                  {shortLabel(id)}
+                  <ModelName id={id} short />
                 </th>
               ))}
             </tr>

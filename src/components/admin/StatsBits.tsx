@@ -58,15 +58,20 @@ export function Kpi({
   label,
   value,
   hint,
+  small = false,
 }: {
   label: string;
   value: number | string;
   hint?: string;
+  /** menšie písmo, keď je hodnotou názov a nie číslo */
+  small?: boolean;
 }) {
   return (
     <div className="min-w-0 rounded-xl border border-border/60 bg-card/50 p-4">
       <div className="text-xs uppercase tracking-widest text-muted-foreground">{label}</div>
-      <div className="mt-1.5 truncate text-2xl font-bold tabular-nums sm:text-3xl">
+      <div
+        className={`mt-1.5 truncate font-bold tabular-nums ${small ? "text-lg sm:text-2xl" : "text-2xl sm:text-3xl"}`}
+      >
         {typeof value === "number" ? fmtNum(value) : value}
       </div>
       {hint && <div className="mt-1 text-xs text-muted-foreground">{hint}</div>}
