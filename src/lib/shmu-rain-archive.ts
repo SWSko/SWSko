@@ -16,10 +16,14 @@ export function archiveHours(range: PrecipRange): number[] {
     hours.push(at);
   return hours;
 }
-/** End-stamped UTC intervals require ten distinct finite, nonnegative minutes. */
+/**
+ * End-stamped UTC intervals require ten distinct finite, nonnegative minutes.
+ * S `partial` vráti aj neúplné desaťminútovky s počtom nameraných minút.
+ */
 export function archiveRainSlots(
   minutes: RainMinute[],
   names: Record<number, { name: string }>,
+  partial = false,
 ): RangeRainRow[] {
   const slots = new Map<
     string,
@@ -54,12 +58,13 @@ export function archiveRainSlots(
     slots.set(key, slot);
   }
   return [...slots.values()]
-    .filter((slot) => slot.values.size === 10)
+    .filter((slot) => partial || slot.values.size === 10)
     .map((slot) => ({
       station_id: slot.id,
       station_name: slot.name,
       measured_at: new Date(slot.end).toISOString(),
       rain: Math.round([...slot.values.values()].reduce((a, b) => a + b, 0) * 100) / 100,
       gust: slot.gust,
+      ...(partial ? { minutes: slot.values.size } : {}),
     }));
 }

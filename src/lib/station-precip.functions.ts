@@ -54,19 +54,29 @@ export const preparePrecipArchiveHour = createServerFn({ method: "GET" })
     return { intervals: rows.length };
   });
 
+function parseRange(input: unknown) {
+  const range = z
+    .object({
+      from: z.string().datetime({ offset: true }),
+      to: z.string().datetime({ offset: true }),
+    })
+    .parse(input);
+  const invalid = validatePrecipRange(range);
+  if (invalid) throw new Error(invalid);
+  return range;
+}
+
 export const getStationPrecipRange = createServerFn({ method: "GET" })
-  .validator((input: unknown) => {
-    const range = z
-      .object({
-        from: z.string().datetime({ offset: true }),
-        to: z.string().datetime({ offset: true }),
-      })
-      .parse(input);
-    const invalid = validatePrecipRange(range);
-    if (invalid) throw new Error(invalid);
-    return range;
-  })
+  .validator(parseRange)
   .handler(async ({ data }) => {
     const { fetchShmuRangePrecipSums } = await import("./shmu-precip-sums.server");
     return fetchShmuRangePrecipSums(data);
+  });
+
+/** Oficiálny úhrn SHMÚ k celej hodine, alebo null, ak ho SHMÚ pre obdobie nemá. */
+export const getOfficialPrecipRange = createServerFn({ method: "GET" })
+  .validator(parseRange)
+  .handler(async ({ data }) => {
+    const { fetchShmuOfficialRange } = await import("./shmu-precip-sums.server");
+    return fetchShmuOfficialRange(data);
   });

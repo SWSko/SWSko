@@ -25,6 +25,10 @@ describe("presná história zrážok SHMÚ", () => {
   });
   it("chýbajúcu minútu ani chýbajúci senzor nenahradí nulou", () => {
     expect(archiveRainSlots(minutes.slice(1), names)).toEqual([]);
+    expect(archiveRainSlots(minutes.slice(1), names, true)[0]).toMatchObject({
+      rain: 1.8,
+      minutes: 9,
+    });
     expect(
       archiveRainSlots(
         minutes.map((r, i) => (i ? r : { ...r, zra_uhrn: null })),

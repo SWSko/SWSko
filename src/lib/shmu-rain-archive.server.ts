@@ -21,7 +21,7 @@ async function fetchHour(start: number): Promise<RangeRainRow[]> {
   const hit = cache.get(start);
   if (hit && Date.now() - hit.at < ttl) return hit.rows;
   const edge = edgeCache();
-  const key = new Request(`https://swsko.sk/__weather-cache/shmu-rain-hour-v3/${start}`);
+  const key = new Request(`https://swsko.sk/__weather-cache/shmu-rain-hour-v4/${start}`);
   try {
     const saved = await edge?.match(key);
     if (saved) return (await saved.json()) as RangeRainRow[];
@@ -67,7 +67,7 @@ async function fetchHour(start: number): Promise<RangeRainRow[]> {
     );
     minutes.push(...batches.flat());
   }
-  const rows = archiveRainSlots(minutes, SHMU_STATION_MAP).filter(
+  const rows = archiveRainSlots(minutes, SHMU_STATION_MAP, true).filter(
     (row) =>
       Date.parse(row.measured_at) > start && Date.parse(row.measured_at) <= start + RAIN_HOUR_MS,
   );
@@ -97,8 +97,12 @@ export async function warmRainHour(start: number): Promise<RangeRainRow[]> {
   pending.set(start, task);
   return task;
 }
-export async function loadArchiveRain(range: PrecipRange): Promise<RangeRainRow[]> {
+/** Predvolene len úplné desaťminútovky (história staníc); `partial` pridá aj neúplné. */
+export async function loadArchiveRain(
+  range: PrecipRange,
+  partial = false,
+): Promise<RangeRainRow[]> {
   const rows: RangeRainRow[] = [];
   for (const hour of archiveHours(range)) rows.push(...(await warmRainHour(hour)));
-  return rows;
+  return partial ? rows : rows.filter((row) => row.minutes === 10);
 }

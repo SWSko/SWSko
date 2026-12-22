@@ -1,5 +1,12 @@
 import { describe, expect, it } from "vitest";
-import { parseBratislavaInput, validatePrecipRange, sumPrecipRange } from "./precip-range";
+import {
+  isOfficialPrecipLabel,
+  officialPrecipHours,
+  parseBratislavaInput,
+  sumPrecipRange,
+  sumPrecipRangeTolerant,
+  validatePrecipRange,
+} from "./precip-range";
 
 describe("úhrny Od–Do", () => {
   const range = { from: "2026-11-16T20:10:00Z", to: "2026-11-17T22:30:00Z" };
@@ -64,5 +71,39 @@ describe("úhrny Od–Do", () => {
       ],
       incomplete: 1,
     });
+  });
+  it("pre obrázok znesie najviac 1 % chýbajúcich minút", () => {
+    const day = { from: "2026-12-20T18:00:00Z", to: "2026-12-21T18:00:00Z" };
+    const rows = (id: string, missing: number) =>
+      Array.from({ length: 144 }, (_, i) => ({
+        station_id: id,
+        station_name: id,
+        measured_at: new Date(Date.parse(day.from) + (i + 1) * 600_000).toISOString(),
+        rain: 0.1,
+        minutes: i < missing ? 9 : 10,
+      }));
+    const data = [...rows("a", 0), ...rows("b", 14), ...rows("c", 15), ...rows("d", 0).slice(2)];
+    const { complete, incomplete } = sumPrecipRangeTolerant(data, day);
+    expect(complete.map((s) => [s.id, s.mm])).toEqual([
+      ["a", 14.4],
+      ["b", 14.4],
+    ]);
+    expect(incomplete).toBe(2);
+  });
+  it("rozpozná obdobie s oficiálnym úhrnom SHMÚ", () => {
+    const to = "2026-12-21T18:00:00Z";
+    expect(officialPrecipHours({ from: "2026-12-20T18:00:00Z", to })).toBe(24);
+    expect(officialPrecipHours({ from: "2026-12-21T16:00:00Z", to })).toBeNull();
+    expect(
+      officialPrecipHours({ from: "2026-12-20T18:10:00Z", to: "2026-12-21T18:10:00Z" }),
+    ).toBeNull();
+  });
+  it("oficiálny úhrn prijme len so správnym časom a dĺžkou", () => {
+    const to = "2026-12-21T18:00:00Z";
+    const label = "Úhrny zrážok za 24 hod. k dátumu a času 21.12.2026 19:00";
+    expect(isOfficialPrecipLabel(label, 24, to)).toBe(true);
+    expect(isOfficialPrecipLabel(label, 12, to)).toBe(false);
+    expect(isOfficialPrecipLabel(label.replace("19:00", "20:00"), 24, to)).toBe(false);
+    expect(isOfficialPrecipLabel(null, 24, to)).toBe(false);
   });
 });

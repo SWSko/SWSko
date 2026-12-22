@@ -1,6 +1,8 @@
 import {
+  isOfficialPrecipLabel,
+  officialPrecipHours,
   precipRangeLabel,
-  sumPrecipRange,
+  sumPrecipRangeTolerant,
   validatePrecipRange,
   type PrecipRange,
   type PrecipHistoryBounds,
@@ -30,6 +32,26 @@ const URL_BASE = "https://www.shmu.sk/sk/?id=hydro_zra_all&page=1&uhrny=";
 const STATION_RE =
   /\{nazov:'(.*?)',lat:([\d.]+),lon:([\d.]+),ids:'.*?',value:'(.*?)',uid:'(.*?)'\}/g;
 
+/** Stanice z HTML stránky SHMÚ; chýbajúca hodnota zostáva NaN. */
+function parseStations(html: string): ShmuPrecipStation[] {
+  const stations: ShmuPrecipStation[] = [];
+  for (const m of html.matchAll(STATION_RE)) {
+    const [, rawName, lat, lon, value, uid] = m;
+    const la = Number.parseFloat(lat ?? "");
+    const lo = Number.parseFloat(lon ?? "");
+    if (!Number.isFinite(la) || !Number.isFinite(lo)) continue;
+    // názov má tvar „11060 - Osturňa“ — číselný indikatív odrežeme
+    const name = (rawName ?? "").replace(/^\d+\s*-\s*/, "").trim();
+    const mm = Number.parseFloat((value ?? "").replace(",", "."));
+    stations.push({ id: uid ?? name, name, lat: la, lon: lo, mm });
+  }
+  return stations;
+}
+
+function parseLabel(html: string): string | null {
+  return html.match(/Úhrny zrážok za[^<]*/)?.[0]?.trim() ?? null;
+}
+
 const cache = new Map<number, { at: number; data: ShmuPrecipResult }>();
 const TTL_MS = 5 * 60_000;
 
@@ -44,25 +66,8 @@ export async function fetchShmuPrecipSums(hours: 1 | 6 | 24): Promise<ShmuPrecip
   if (!res.ok) throw new Error(`SHMÚ ${res.status}`);
   const html = await res.text();
 
-  const stations: ShmuPrecipStation[] = [];
-  for (const m of html.matchAll(STATION_RE)) {
-    const [, rawName, lat, lon, value, uid] = m;
-    const mm = Number.parseFloat((value ?? "").replace(",", "."));
-    const la = Number.parseFloat(lat ?? "");
-    const lo = Number.parseFloat(lon ?? "");
-    if (!Number.isFinite(la) || !Number.isFinite(lo)) continue;
-    // názov má tvar „11060 - Osturňa“ — číselný indikatív odrežeme
-    const name = (rawName ?? "").replace(/^\d+\s*-\s*/, "").trim();
-    stations.push({
-      id: uid ?? name,
-      name,
-      lat: la,
-      lon: lo,
-      mm: Number.isFinite(mm) ? mm : 0,
-    });
-  }
-
-  const label = html.match(/Úhrny zrážok za[^<]*/)?.[0]?.trim() ?? null;
+  const stations = parseStations(html).map((s) => (Number.isFinite(s.mm) ? s : { ...s, mm: 0 }));
+  const label = parseLabel(html);
   const data: ShmuPrecipResult = { stations, label };
   if (stations.length) cache.set(hours, { at: Date.now(), data });
   return data;
@@ -142,6 +147,41 @@ export async function fetchPrecipHistoryBounds(): Promise<PrecipHistoryBounds> {
   };
 }
 
+/**
+ * Oficiálny úhrn SHMÚ k zvolenej celej hodine z celej zrážkomernej siete.
+ * SHMÚ ho ponúka asi deň dozadu; ak obdobie nemá, vráti stránku s iným
+ * časom – vtedy sa vráti null a úhrn sa zloží z archívu minútových meraní.
+ */
+export async function fetchShmuOfficialRange(range: PrecipRange) {
+  const hours = officialPrecipHours(range);
+  if (!hours) return null;
+  try {
+    const res = await fetch("https://www.shmu.sk/sk/?page=1&id=hydro_zra_all", {
+      method: "POST",
+      headers: {
+        "user-agent": "Mozilla/5.0 (compatible; SWS/1.0)",
+        "content-type": "application/x-www-form-urlencoded",
+      },
+      body: `uhrny=${hours}&dt=${Date.parse(range.to) / 1000}`,
+      signal: AbortSignal.timeout(15_000),
+    });
+    if (!res.ok) return null;
+    const html = await res.text();
+    if (!isOfficialPrecipLabel(parseLabel(html), hours, range.to)) return null;
+    const stations = parseStations(html).filter((s) => Number.isFinite(s.mm));
+    if (!stations.length) return null;
+    return {
+      stations,
+      label: precipRangeLabel(range),
+      range,
+      incomplete: 0,
+      note: `Oficiálny úhrn SHMÚ · ${stations.length} zrážkomerných staníc`,
+    };
+  } catch {
+    return null;
+  }
+}
+
 export async function fetchShmuRangePrecipSums(range: PrecipRange) {
   const bounds = await fetchPrecipHistoryBounds();
   const invalid = validatePrecipRange(range, bounds);
@@ -152,7 +192,7 @@ export async function fetchShmuRangePrecipSums(range: PrecipRange) {
   ]);
   // Old snapshots contain rolling sums at rounded times, not exact intervals.
   // Use validated archive intervals rather than mix incompatible rain values.
-  const rows = await loadArchiveRain(range);
+  const rows = await loadArchiveRain(range, true);
   const present = new Set(rows.map((row) => row.station_id));
   for (const [id, station] of Object.entries(SHMU_STATION_MAP)) {
     if (!present.has(`shmu-${id}`))
@@ -163,7 +203,7 @@ export async function fetchShmuRangePrecipSums(range: PrecipRange) {
         rain: null,
       });
   }
-  const totals = sumPrecipRange(rows, range);
+  const totals = sumPrecipRangeTolerant(rows, range);
   const stations = totals.complete.flatMap((total) => {
     const station = SHMU_STATION_MAP[Number.parseInt(total.id.replace(/^shmu-/, ""), 10)];
     return station ? [{ ...total, lat: station.lat, lon: station.lon }] : [];
@@ -177,6 +217,6 @@ export async function fetchShmuRangePrecipSums(range: PrecipRange) {
     label: precipRangeLabel(range),
     range,
     incomplete: totals.incomplete,
-    note: `${stations.length} staníc s úplnou históriou${totals.incomplete ? ` · ${totals.incomplete} vynechaných: chýbajú merania` : ""} · orientačný úhrn`,
+    note: `${stations.length} staníc${totals.incomplete ? ` · ${totals.incomplete} vynechaných: chýba viac meraní` : ""} · orientačný úhrn`,
   };
 }

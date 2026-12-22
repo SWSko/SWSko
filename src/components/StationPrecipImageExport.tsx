@@ -2,6 +2,7 @@ import ExportOptions from "@/components/ExportOptions";
 import { useState } from "react";
 import { useServerFn } from "@tanstack/react-start";
 import {
+  getOfficialPrecipRange,
   getPrecipHistoryBounds,
   getStationPrecipRange,
   preparePrecipArchiveHour,
@@ -54,6 +55,7 @@ export default function StationPrecipImageExport({
   const [busy, setBusy] = useState(false);
   const fetchBounds = useServerFn(getPrecipHistoryBounds);
   const fetchRange = useServerFn(getStationPrecipRange);
+  const fetchOfficial = useServerFn(getOfficialPrecipRange);
   const prepareHour = useServerFn(preparePrecipArchiveHour);
   const [progress, setProgress] = useState<string | null>(null);
   const [mode, setMode] = useState<"hours" | "range">("hours");
@@ -98,15 +100,20 @@ export default function StationPrecipImageExport({
     setGenerationError(null);
     setBusy(true);
     try {
+      let selected: Awaited<ReturnType<typeof fetchRange>> | null = null;
       if (mode === "range" && range) {
+        setProgress("Hľadám oficiálny úhrn SHMÚ…");
+        selected = await fetchOfficial({ data: range }).catch(() => null);
+      }
+      if (mode === "range" && range && !selected) {
         const chunks = archiveHours(range);
         for (const [i, hour] of chunks.entries()) {
           setProgress(`Dopĺňam merania SHMÚ: ${i + 1}/${chunks.length}`);
           await prepareHour({ data: { hour } });
         }
         setProgress("Kontrolujem úplnosť meraní…");
+        selected = await fetchRange({ data: range });
       }
-      const selected = mode === "range" && range ? await fetchRange({ data: range }) : null;
       const selectedStations = selected?.stations ?? stations;
       const selectedHours = selected
         ? (Date.parse(selected.range.to) - Date.parse(selected.range.from)) / 3_600_000
@@ -254,7 +261,7 @@ export default function StationPrecipImageExport({
                       from: new Date(Date.parse(bounds.oldest) - PRECIP_STEP_MS).toISOString(),
                       to: bounds.newest,
                     })}{" "}
-                    · automatické stanice · orientačný úhrn
+                    · pri 1, 3, 6, 12 a 24 h k celej hodine oficiálny úhrn SHMÚ, inak orientačný
                   </p>
                 )}
                 {rangeError && (
