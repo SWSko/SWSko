@@ -28,6 +28,7 @@ import urllib.parse
 import urllib.request
 from concurrent.futures import ProcessPoolExecutor, ThreadPoolExecutor
 from datetime import datetime, timedelta, timezone
+from http.client import HTTPException
 
 import numpy as np
 from PIL import Image
@@ -283,29 +284,69 @@ def decode(msg: bytes) -> tuple[int, dict, np.ndarray]:
     return fh, geo, v
 
 
+def download(url: str, tries: int = 6):
+    """Číta súbor po častiach; prerušené spojenie nadviaže od posledného bajtu."""
+    pos, total, etag, fails = 0, None, None, 0
+    while True:
+        start = pos
+        headers = {**UA, "Range": f"bytes={pos}-"} if pos else UA
+        try:
+            with urllib.request.urlopen(urllib.request.Request(url, headers=headers), timeout=120) as res:
+                tag = res.headers.get("ETag")
+                if pos and tag != etag:
+                    raise ValueError(f"súbor sa počas sťahovania zmenil: {url}")
+                etag = tag
+                skip = 0
+                if res.status == 206:
+                    if not res.headers.get("Content-Range", "").startswith(f"bytes {pos}-"):
+                        raise ValueError(f"nečakaný Content-Range: {url}")
+                else:  # celý súbor od začiatku – už prečítané bajty preskočiť
+                    skip = pos
+                    size = res.headers.get("Content-Length")
+                    total = int(size) if size else None
+                while chunk := res.read(1 << 20):
+                    if skip:
+                        cut = min(skip, len(chunk))
+                        skip -= cut
+                        chunk = chunk[cut:]
+                    if chunk:
+                        pos += len(chunk)
+                        yield chunk
+            # read() pri predčasnom konci spojenia nehlási chybu, preto kontrola dĺžky
+            if total is None or pos >= total:
+                return
+            err: Exception = OSError(f"spojenie prerušené na {pos} z {total} B: {url}")
+        except urllib.error.HTTPError as e:
+            if e.code < 500:
+                raise
+            err = e
+        except (OSError, HTTPException) as e:
+            err = e
+        fails = 1 if pos > start else fails + 1
+        if fails >= tries:
+            raise err
+        print(f"  opakujem sťahovanie od {pos} B: {err}", file=sys.stderr, flush=True)
+        time.sleep(3 * fails)
+
+
 def grib_stream(url: str):
     """Číta .grb.bz2 priamo zo siete a vracia správy (fh, geo, pole)."""
-    req = urllib.request.Request(url, headers=UA)
     dec = bz2.BZ2Decompressor()
     buf = bytearray()
-    with urllib.request.urlopen(req, timeout=120) as res:
-        while True:
-            chunk = res.read(1 << 20)
-            if not chunk:
+    for chunk in download(url):
+        buf += dec.decompress(chunk)
+        p = 0
+        while p + 8 <= len(buf):
+            if buf[p : p + 4] != b"GRIB":
+                raise ValueError("poškodený GRIB")
+            n = _u(buf[p + 4 : p + 7])
+            if p + n > len(buf):
                 break
-            buf += dec.decompress(chunk)
-            p = 0
-            while p + 8 <= len(buf):
-                if buf[p : p + 4] != b"GRIB":
-                    raise ValueError("poškodený GRIB")
-                n = _u(buf[p + 4 : p + 7])
-                if p + n > len(buf):
-                    break
-                yield decode(bytes(buf[p : p + n]))
-                p += n
-            del buf[:p]
-    if buf:
-        raise ValueError("neúplný GRIB")
+            yield decode(bytes(buf[p : p + n]))
+            p += n
+        del buf[:p]
+    if buf or not dec.eof:
+        raise ValueError(f"neúplný GRIB: {url}")
 
 
 # ---------------------------------------------------------------------------
