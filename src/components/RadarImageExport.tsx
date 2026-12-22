@@ -11,6 +11,7 @@ import { ImageDown, Loader2 } from "lucide-react";
 import { toast } from "sonner";
 import SocialDownloadButtons from "@/components/SocialDownloadButtons";
 import { renderRadarImage, radarImageFilename, type RadarArea } from "@/lib/radar-image";
+import { renderRadarStoryImage } from "@/lib/radar-image-story";
 import type { RadarProduct } from "@/hooks/useRadarProduct";
 
 /** Stiahnutie aktuálneho radarového snímku ako grafiky. */
@@ -67,7 +68,11 @@ export default function RadarImageExport({
             <Button variant="ghost" onClick={() => setOpen(false)}>
               Zavrieť
             </Button>
-            <SocialDownloadButtons preview={preview} filename={radarImageFilename(area)} />
+            <SocialDownloadButtons
+              preview={preview}
+              filename={radarImageFilename(area)}
+              renderStory={() => renderRadarStoryImage(area, product)}
+            />
           </div>
         </DialogContent>
       </Dialog>

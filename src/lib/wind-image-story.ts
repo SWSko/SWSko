@@ -63,7 +63,8 @@ export async function renderWindStoryImage(
   const gap = 14;
   const rows = Math.ceil(Math.max(list.length, 1) / 2);
   const cardsH = 34 + rows * cardH + (rows - 1) * gap;
-  const bottomY = STORY_H - 136;
+  // miesto na legendu nad pätičkou, inak sa prekryje s kontaktmi
+  const bottomY = STORY_H - 136 - (heatOn ? 72 : 0);
   const cardsY = bottomY - cardsH;
   const topY = titleY + 60;
   const mapH = Math.max(420, Math.min(720, cardsY - 24 - topY));
@@ -159,12 +160,11 @@ export async function renderWindStoryImage(
   });
 
   if (heatOn) {
-    const rows = Math.ceil(list.length / 2);
     drawHeatLegend(
       ctx,
       "wind",
       M,
-      opts.showTop ? cardsY + 34 + rows * (cardH + gap) + 24 : cardsY,
+      opts.showTop ? cardsY + cardsH + 30 : cardsY,
       W - M * 2,
       "km/h",
       PALETTE.muted,

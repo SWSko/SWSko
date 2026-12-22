@@ -1,4 +1,4 @@
-import { finishMap, getZoomView, openMapClip } from "@/lib/export-view";
+import { finishMap, getZoomView, openMapClip, type ViewBox } from "@/lib/export-view";
 import type { FeatureCollection } from "geojson";
 import logoAsset from "@/assets/logo.png.asset.json";
 import {
@@ -211,13 +211,17 @@ export function averageBearing(arrows: RadarArrow[]): number | null {
   return ((Math.atan2(sx, sy) * 180) / Math.PI + 360) % 360;
 }
 
-type Drawable = CanvasImageSource & { width: number; height: number };
+export type Drawable = CanvasImageSource & { width: number; height: number };
 
 /**
  * Nakreslí snímok SHMÚ (v projekcii Mercator) do mapy s rovnomernou šírkou –
  * po vodorovných pásoch, aby polohy sedeli aj na väčšom výreze.
  */
-function drawMercatorImage(ctx: CanvasRenderingContext2D, image: Drawable, project: Projection) {
+export function drawMercatorImage(
+  ctx: CanvasRenderingContext2D,
+  image: Drawable,
+  project: Projection,
+) {
   const b = SHMU_BOUNDS;
   const merc = (lat: number) => Math.atanh(Math.sin((lat * Math.PI) / 180));
   const inv = (y: number) => (Math.asin(Math.tanh(y)) * 180) / Math.PI;
@@ -259,9 +263,11 @@ export function drawRegionMap(
   skGeo: FeatureCollection,
   borders: FeatureCollection | null,
   under: ((project: Projection) => void) | null = null,
+  /** vlastný výrez bez priblíženia (napr. vyšší výrez pre story) */
+  bounds?: ViewBox,
 ): Projection {
   const zoom = getZoomView();
-  const r = zoom ?? RADAR_REGION_BOUNDS;
+  const r = zoom ?? bounds ?? RADAR_REGION_BOUNDS;
   const frame: FeatureCollection = {
     type: "FeatureCollection",
     features: [
@@ -372,13 +378,15 @@ export function drawRegionMap(
 }
 
 /** Výrez Slovensko: okresy a radar orezaný na mapu. */
-async function drawSkMap(
+export async function drawSkMap(
   ctx: CanvasRenderingContext2D,
   mapBox: { x: number; y: number; w: number; h: number },
   geo: FeatureCollection,
   image: Drawable | null | undefined,
+  /** vlastný výrez (napr. celý rozsah radaru v story); inak priblíženie zo stránky */
+  view?: ViewBox,
 ) {
-  const project = await drawBaseMap(ctx, geo, mapBox, () => PALETTE.land);
+  const project = await drawBaseMap(ctx, geo, mapBox, () => PALETTE.land, view ? { view } : {});
   if (!image) return;
   const [x0, y0] = project(SHMU_BOUNDS.west, SHMU_BOUNDS.north);
   const [x1, y1] = project(SHMU_BOUNDS.east, SHMU_BOUNDS.south);

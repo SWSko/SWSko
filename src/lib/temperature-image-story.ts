@@ -60,14 +60,15 @@ export async function renderTemperatureStoryImage(
   const gap = 16;
   const rowsOfCards = extremes?.max || extremes?.min ? 2 : 1;
   const cardsH = rowsOfCards * cardH + (rowsOfCards - 1) * gap;
-  const bottomY = STORY_H - 136;
+  const heatOn = getHeatMode("temp") && area !== "region";
+  // miesto na legendu nad pätičkou, inak sa prekryje s kontaktmi
+  const bottomY = STORY_H - 136 - (heatOn ? 72 : 0);
   const cardsY = bottomY - cardsH;
   const topY = titleY + 60;
   const mapH = Math.max(420, Math.min(720, cardsY - 24 - topY));
   const mapY = topY + Math.max(0, Math.round((cardsY - 24 - topY - mapH) / 2));
   const mapBox = { x: M, y: mapY, w: W - M * 2, h: mapH };
   const project = await drawAreaBaseMap(ctx, geo, mapBox, area);
-  const heatOn = getHeatMode("temp") && area !== "region";
   const opts = getExportOptions();
   if (heatOn)
     drawHeatOverlay(
@@ -184,7 +185,7 @@ export async function renderTemperatureStoryImage(
       ctx,
       "temp",
       M,
-      opts.showTop ? row2 + cardH + 34 : cardsY,
+      opts.showTop ? cardsY + cardsH + 30 : cardsY,
       W - M * 2,
       "°C",
       PALETTE.muted,
