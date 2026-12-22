@@ -11,7 +11,7 @@ import {
   YAxis,
 } from "recharts";
 import ModelName from "@/components/admin/ModelName";
-import { Card, Dot, Toggle } from "@/components/admin/StatsBits";
+import { Card, Dot } from "@/components/admin/StatsBits";
 import {
   AXIS_TICK,
   METRICS,
@@ -23,150 +23,37 @@ import {
   type Metric,
 } from "@/components/admin/forecast-eval-bits";
 import {
-  ERROR_LIMITS,
   EVAL_STATIONS,
   MEAN_MODEL,
   modelLabel,
-  type ErrorCounts,
   type EvalSeries,
   type ForecastEval,
-  type ModelSummary,
   type SeriesKey,
-  type WeatherErrors,
 } from "@/lib/forecast-eval";
 
-const sum = (list: number[]) => list.reduce((a, b) => a + b, 0);
+/** Voľba mapy „najlepší model“; inak je hodnotou id modelu. */
+const BEST = "best";
 
-/** Delené pruhy na 100 %; čísla sú vypísané, aby význam nestál len na farbe. */
-function ShareBars({
-  segments,
-  rows,
-}: {
-  segments: Array<{ label: string; color: string }>;
-  rows: Array<{ model: string; counts: number[] }>;
-}) {
-  return (
-    <>
-      <ul className="space-y-2">
-        {rows.map(({ model, counts }) => {
-          const total = sum(counts);
-          return (
-            <li
-              key={model}
-              className="grid grid-cols-[6.25rem_minmax(0,1fr)] items-center gap-x-3 text-sm"
-            >
-              <span className="truncate">
-                <ModelName id={model} short />
-              </span>
-              <span className="flex gap-0.5">
-                {counts.map((n, i) => {
-                  const share = total ? (100 * n) / total : 0;
-                  const { label, color } = segments[i]!;
-                  return n === 0 ? null : (
-                    <span
-                      key={label}
-                      title={`${modelLabel(model)} – ${label}: ${num(share, 0)} % (${n} z ${total})`}
-                      className="min-w-0 basis-0"
-                      style={{ flexGrow: n }}
-                    >
-                      <span className="block h-3 rounded-sm" style={{ background: color }} />
-                      <span className="block overflow-hidden whitespace-nowrap text-center text-[11px] tabular-nums text-muted-foreground">
-                        {share >= 13 ? `${num(share, 0)} %` : "\u00a0"}
-                      </span>
-                    </span>
-                  );
-                })}
-              </span>
-            </li>
-          );
-        })}
-      </ul>
-      <p className="mt-2 flex flex-wrap gap-x-4 gap-y-1 text-xs text-muted-foreground">
-        {segments.map((s) => (
-          <span key={s.label} className="inline-flex items-center gap-1.5">
-            <Dot color={s.color} /> {s.label}
-          </span>
-        ))}
-      </p>
-    </>
-  );
-}
+/** Najlepší model na stanici bez Priemeru SWS. */
+const bestAt = (station: ForecastEval["byStation"][number], metric: Metric) =>
+  sortBy(
+    station.models.filter((m) => m.model !== MEAN_MODEL && METRICS[metric].get(m) != null),
+    metric,
+  )[0];
 
-export function RainBars({ models }: { models: ModelSummary[] }) {
-  const rows = models
-    .map((m) => ({ model: m.model, counts: [m.rain.hit, m.rain.falseAlarm, m.rain.missed] }))
-    .filter((r) => sum(r.counts) > 0)
-    .sort((a, b) => b.counts[0]! / sum(b.counts) - a.counts[0]! / sum(a.counts));
-  return (
-    <Card title="Dážď: trafil, zmeškal alebo planý poplach?">
-      {rows.length === 0 ? (
-        <p className="text-sm text-muted-foreground">V tomto období nepršalo.</p>
-      ) : (
-        <>
-          <ShareBars
-            rows={rows}
-            segments={[
-              { label: "trafený dážď", color: "var(--eval-hit)" },
-              { label: "planý poplach", color: "var(--eval-false)" },
-              { label: "zmeškaný dážď", color: "var(--eval-missed)" },
-            ]}
-          />
-          <p className="mt-1 text-xs text-muted-foreground">
-            Len dni, keď na stanici pršalo alebo model dážď predpovedal (aspoň 0,5 mm).
-          </p>
-        </>
-      )}
-    </Card>
-  );
-}
-
-export function ErrorShares({ errors, metric }: { errors: ErrorCounts[]; metric: Metric }) {
-  const precip = metric === "precip";
-  const limits = ERROR_LIMITS[precip ? "precip" : "temp"];
-  const unit = precip ? "mm" : "°C";
-  const rows = errors
-    .map((e) => ({
-      model: e.model,
-      counts: metric === "score" ? e.tmax.map((n, i) => n + e.tmin[i]!) : e[metric],
-    }))
-    .filter((r) => sum(r.counts) > 0)
-    .sort((a, b) => b.counts[0]! / sum(b.counts) - a.counts[0]! / sum(a.counts));
-  const what = {
-    score: "teplota (max. aj min.)",
-    tmax: "max. teplota",
-    tmin: "min. teplota",
-    precip: "úhrn v daždivých dňoch",
-  }[metric];
-  const shade = (pct: number) => `color-mix(in oklab, var(--eval-warm) ${pct}%, var(--card))`;
-  return (
-    <Card title={`Ako často sa model trafí – ${what}`}>
-      {rows.length === 0 ? (
-        <p className="text-sm text-muted-foreground">V tomto období niet čo porovnať.</p>
-      ) : (
-        <ShareBars
-          rows={rows}
-          segments={[
-            { label: `chyba do ${limits[0]} ${unit}`, color: shade(22) },
-            { label: `do ${limits[1]} ${unit}`, color: shade(48) },
-            { label: `do ${limits[2]} ${unit}`, color: shade(74) },
-            { label: `nad ${limits[2]} ${unit}`, color: shade(100) },
-          ]}
-        />
-      )}
-    </Card>
-  );
-}
-
-export function StationTrend({
+function StationTrend({
   series,
   metric,
   pick,
+  stationId,
+  onStation,
 }: {
   series: EvalSeries;
   metric: Metric;
   pick: string;
+  stationId: number | null;
+  onStation: (id: number) => void;
 }) {
-  const [stationId, setStationId] = useState<number | null>(null);
   const station = series.stations.find((s) => s.stationId === stationId) ?? series.stations[0];
   if (!station || series.dates.length < 2) return null;
   // známka nemá nameranú hodnotu, preto sa pri nej ukáže maximum
@@ -180,7 +67,16 @@ export function StationTrend({
       color: "var(--eval-mean)",
       values: station.models[MEAN_MODEL],
     },
-    { id: pick, label: modelLabel(pick), color: "var(--eval-pick)", values: station.models[pick] },
+    ...(pick === MEAN_MODEL
+      ? []
+      : [
+          {
+            id: pick,
+            label: modelLabel(pick),
+            color: "var(--eval-pick)",
+            values: station.models[pick],
+          },
+        ]),
   ].flatMap((l) => (l.values ? [{ ...l, values: l.values[key] }] : []));
   const rows = series.dates.map((date, i) => ({
     date,
@@ -188,12 +84,12 @@ export function StationTrend({
   }));
   const name = { tmax: "max. teplota", tmin: "min. teplota", precip: "úhrn zrážok" }[key];
   return (
-    <Card title={`Predpoveď a skutočnosť – ${name}`} className="mt-4">
+    <Card title={`${station.name}: predpoveď a skutočnosť – ${name}`} className="mt-4">
       <label className="mb-3 flex items-center gap-2 text-sm text-muted-foreground">
         Stanica
         <select
           value={station.stationId}
-          onChange={(e) => setStationId(Number(e.target.value))}
+          onChange={(e) => onStation(Number(e.target.value))}
           className="min-w-0 rounded-lg border border-border/60 bg-background px-2 py-1.5 text-foreground"
         >
           {[...series.stations]
@@ -287,15 +183,15 @@ const ABOVE = "bottom-full left-1/2 -translate-x-1/2";
 const BELOW = "top-full left-1/2 -translate-x-1/2";
 const LABEL_SIDE: Record<number, string> = {
   11805: ABOVE, // Senica
-  11976: "left-full top-1/2 -translate-y-1/2 pl-0.5", // Tisinec
+  11976: "left-full top-1/2 -translate-y-1/2 pl-1.5", // Tisinec
   11868: ABOVE, // Oravská Lesná
   11898: ABOVE, // Banská Bystrica
   11935: ABOVE, // Tatranská Lomnica
   11962: ABOVE, // Bardejov
   11968: ABOVE, // Košice
   11826: ABOVE, // Piešťany
-  11938: "right-full top-1/2 -translate-y-1/2 pr-0.5", // Telgárt
-  11934: "left-full top-1/2 -translate-y-1/2 pl-0.5", // Poprad
+  11938: "right-full top-1/2 -translate-y-1/2 pr-1.5", // Telgárt
+  11934: "left-full top-1/2 -translate-y-1/2 pl-1.5", // Poprad
 };
 
 /** Skratky do mapy na mobile, kde by sa celé názvy prekrývali. */
@@ -325,16 +221,23 @@ function pathOf(fc: FeatureCollection): string {
     .join("");
 }
 
-export function StationMap({
+function StationMap({
   stations,
   metric,
-  pick,
+  view,
+  onView,
+  models,
+  stationId,
+  onStation,
 }: {
   stations: ForecastEval["byStation"];
   metric: Metric;
-  pick: string;
+  view: string;
+  onView: (view: string) => void;
+  models: string[];
+  stationId: number | null;
+  onStation: (id: number) => void;
 }) {
-  const [mode, setMode] = useState<"best" | "pick">("best");
   const outline = useQuery({
     queryKey: ["sk-outline-path"],
     queryFn: async () => {
@@ -347,11 +250,8 @@ export function StationMap({
   const { get, digits, title } = METRICS[metric];
   const points = stations.flatMap((s) => {
     const at = EVAL_STATIONS.find((e) => e.id === s.stationId);
-    const best = sortBy(
-      s.models.filter((m) => m.model !== MEAN_MODEL && get(m) != null),
-      metric,
-    )[0];
-    const own = s.models.find((m) => m.model === pick);
+    const best = bestAt(s, metric);
+    const own = s.models.find((m) => m.model === view);
     return at ? [{ ...at, best, value: own ? get(own) : null }] : [];
   });
   const values = points.flatMap((p) => (p.value == null ? [] : [p.value]));
@@ -362,17 +262,26 @@ export function StationMap({
   };
   const wins = new Map<string, number>();
   for (const p of points) if (p.best) wins.set(p.best.model, (wins.get(p.best.model) ?? 0) + 1);
+  const ranking = [...wins].sort((a, b) => b[1] - a[1]);
+  const leaders = ranking.filter(([, n]) => n === ranking[0]![1]).map(([id]) => id);
+  const best = view === BEST;
   return (
     <Card title={`Mapa staníc – ${title.toLowerCase()}`} className="mt-4">
-      <Toggle<"best" | "pick">
-        label="Čo ukazuje mapa"
-        value={mode}
-        onChange={setMode}
-        options={[
-          { value: "best", label: "Najlepší model" },
-          { value: "pick", label: `Presnosť: ${shortLabel(pick)}` },
-        ]}
-      />
+      <label className="flex items-center gap-2 text-sm text-muted-foreground">
+        Mapa ukazuje
+        <select
+          value={view}
+          onChange={(e) => onView(e.target.value)}
+          className="min-w-0 rounded-lg border border-border/60 bg-background px-2 py-1.5 text-foreground"
+        >
+          <option value={BEST}>najlepší model</option>
+          {models.map((id) => (
+            <option key={id} value={id}>
+              presnosť: {shortLabel(id)}
+            </option>
+          ))}
+        </select>
+      </label>
       <div
         className="relative mx-auto mt-3 max-w-3xl"
         style={{ aspectRatio: `${MAP_W} / ${MAP_H}` }}
@@ -391,27 +300,30 @@ export function StationMap({
           />
         </svg>
         {points.map((p) => {
-          const best = mode === "best";
           if (best ? !p.best : p.value == null) return null;
           const detail = best
             ? `${modelLabel(p.best!.model)}, ${show(get(p.best!), metric)}`
             : show(p.value, metric);
+          const selected = p.id === stationId;
           return (
-            <span
+            <button
               key={p.id}
+              type="button"
               title={`${p.name}: ${detail}`}
-              className="absolute h-3 w-3 -translate-x-1/2 -translate-y-1/2 rounded-full border border-foreground/60"
+              aria-label={`${p.name}: ${detail}`}
+              aria-pressed={selected}
+              onClick={() => onStation(p.id)}
+              className={`absolute h-3 w-3 -translate-x-1/2 -translate-y-1/2 rounded-full border border-foreground/60 before:absolute before:-inset-2 ${selected ? "z-10 ring-2 ring-foreground ring-offset-1 ring-offset-background" : ""}`}
               style={{
                 left: `${xOf(p.lon) * 100}%`,
                 top: `${yOf(p.lat) * 100}%`,
                 background: best
-                  ? p.best!.model === pick
+                  ? leaders.includes(p.best!.model)
                     ? "var(--eval-pick)"
                     : "var(--muted-foreground)"
                   : shade(p.value!),
               }}
             >
-              <span className="sr-only">{p.name}: </span>
               <span
                 className={`absolute whitespace-nowrap text-[9px] font-semibold leading-tight tabular-nums sm:text-xs ${LABEL_SIDE[p.id] ?? BELOW}`}
               >
@@ -424,79 +336,91 @@ export function StationMap({
                   num(p.value!, digits)
                 )}
               </span>
-            </span>
+            </button>
           );
         })}
       </div>
       <p className="mt-2 text-xs text-muted-foreground">
-        {mode === "best"
-          ? `Počet staníc, kde je model najlepší: ${[...wins]
-              .sort((a, b) => b[1] - a[1])
-              .map(([id, n]) => `${shortLabel(id)} ${n}`)
-              .join(", ")}. Priemer SWS sa tu neráta, oranžový je zvýraznený model.`
+        Kliknutím na stanicu sa pod mapou ukáže jej predpoveď a skutočnosť.{" "}
+        {best
+          ? `Najlepší na staniciach: ${ranking.map(([id, n]) => `${shortLabel(id)} ${n}`).join(", ")}. Priemer SWS sa tu neráta, oranžovou je označené, kto vedie na najviac staniciach.`
           : `Sýtejšia červená = ${metric === "score" ? "nižšia známka" : "väčšia chyba"} v porovnaní s ostatnými stanicami.`}
       </p>
     </Card>
   );
 }
 
-/** Pod týmto počtom dní je výsledok skôr náhoda, riadok sa stlmí. */
-const FEW_DAYS = 5;
-
-export function WeatherTable({ weather, models }: { weather: WeatherErrors[]; models: string[] }) {
-  if (!weather.length) return null;
-  const all = weather.flatMap((w) => w.models.flatMap((m) => (m.mae == null ? [] : [m.mae])));
+function StationHeatmap({
+  stations,
+  models,
+  metric,
+}: {
+  stations: ForecastEval["byStation"];
+  models: string[];
+  metric: Metric;
+}) {
+  const { get, digits, unit } = METRICS[metric];
+  const all = stations.flatMap((s) => s.models.map(get)).filter((v): v is number => v != null);
   const [lo, hi] = [Math.min(...all), Math.max(...all)];
-  const surface = "bg-[color-mix(in_oklab,var(--card)_40%,var(--background))]";
+  /** 0 = najlepšia, 1 = najhoršia bunka tabuľky */
+  const badness = (v: number) => {
+    if (hi === lo) return 0;
+    const t = (v - lo) / (hi - lo);
+    return metric === "score" ? 1 - t : t;
+  };
   return (
-    <Card title="Kedy sa modely mýlia – chyba teploty podľa počasia (°C)" className="mt-4">
+    <>
       <div className="relative overflow-x-auto">
-        <table className="w-full min-w-[760px] border-separate border-spacing-0.5 text-xs">
+        <table className="w-full min-w-[720px] border-separate border-spacing-0.5 text-xs">
           <thead>
-            <tr className="text-muted-foreground">
-              <th scope="col" className={`sticky left-0 z-10 p-1 text-left font-medium ${surface}`}>
-                Počasie
+            <tr>
+              <th
+                scope="col"
+                className="sticky left-0 z-10 bg-[color-mix(in_oklab,var(--card)_40%,var(--background))] p-1 text-left font-medium text-muted-foreground"
+              >
+                Stanica
               </th>
               {models.map((id) => (
-                <th key={id} scope="col" className="p-1 text-center font-medium">
+                <th
+                  key={id}
+                  scope="col"
+                  className="p-1 text-center align-bottom font-medium text-muted-foreground"
+                >
                   <ModelName id={id} short />
                 </th>
               ))}
             </tr>
           </thead>
           <tbody>
-            {weather.map((w) => {
-              const row = new Map(w.models.map((m) => [m.model, m.mae]));
-              const best = Math.min(...[...row.values()].filter((v): v is number => v != null));
-              const few = w.days < FEW_DAYS;
+            {stations.map((s) => {
+              const values = new Map(s.models.map((m) => [m.model, get(m)]));
+              const row = [...values.values()].filter((v): v is number => v != null);
+              const best = metric === "score" ? Math.max(...row) : Math.min(...row);
               return (
-                <tr key={w.id}>
+                <tr key={s.stationId}>
                   <th
                     scope="row"
-                    className={`sticky left-0 z-10 p-1 pr-2 text-left font-medium ${surface}`}
+                    className="sticky left-0 z-10 max-w-32 truncate bg-[color-mix(in_oklab,var(--card)_40%,var(--background))] p-1 pr-2 text-left font-medium"
                   >
-                    {w.label}
-                    <span className="block font-normal text-muted-foreground">
-                      dní: {w.days}
-                      {few ? " – zatiaľ málo" : ""}
-                    </span>
+                    {s.name}
                   </th>
                   {models.map((id) => {
-                    const v = row.get(id);
-                    const t = v == null || hi === lo ? 0 : (v - lo) / (hi - lo);
+                    const v = values.get(id);
+                    const top = v != null && v === best;
                     return (
                       <td
                         key={id}
-                        className={`rounded p-1 text-center tabular-nums ${few ? "text-muted-foreground" : v != null && v === best ? "font-bold outline outline-2 -outline-offset-2 outline-foreground" : ""}`}
+                        title={`${s.name} · ${modelLabel(id)}: ${show(v, metric)}`}
+                        className={`rounded p-1 text-center tabular-nums ${top ? "font-bold outline outline-2 -outline-offset-2 outline-foreground" : ""}`}
                         style={
-                          v == null || few
+                          v == null
                             ? undefined
                             : {
-                                background: `color-mix(in oklab, var(--eval-warm) ${Math.round(4 + t * 46)}%, var(--card))`,
+                                background: `color-mix(in oklab, var(--eval-warm) ${Math.round(4 + badness(v) * 46)}%, var(--card))`,
                               }
                         }
                       >
-                        {v == null ? "–" : num(v, 1)}
+                        {v == null ? "–" : num(v, digits)}
                       </td>
                     );
                   })}
@@ -507,10 +431,56 @@ export function WeatherTable({ weather, models }: { weather: WeatherErrors[]; mo
         </table>
       </div>
       <p className="mt-2 text-xs text-muted-foreground">
-        Počasie sa určuje podľa merania na stanici, v jeden deň teda môže byť aj viac druhov.
-        Sýtejšia červená = väčšia chyba, rámček = najlepší model. Riadky s menej ako {FEW_DAYS}{" "}
-        dňami sa nefarbia.
+        Sýtejšia červená = {metric === "score" ? "nižšia známka" : `väčšia chyba (v${unit})`}.
+        Rámček = najlepší model na stanici.
       </p>
-    </Card>
+    </>
+  );
+}
+
+/** Kde sa modelom darí: mapa, priebeh na vybranej stanici a zbalená tabuľka. */
+export default function ForecastEvalStations({
+  data,
+  metric,
+  models,
+}: {
+  data: ForecastEval;
+  metric: Metric;
+  models: string[];
+}) {
+  const [view, setView] = useState(BEST);
+  const [picked, setPicked] = useState<number | null>(null);
+  const station = data.byStation.find((s) => s.stationId === picked) ?? data.byStation[0];
+  if (!station) return null;
+  const pick = view === BEST ? (bestAt(station, metric)?.model ?? MEAN_MODEL) : view;
+  return (
+    <>
+      <StationMap
+        stations={data.byStation}
+        metric={metric}
+        view={view}
+        onView={setView}
+        models={models}
+        stationId={station.stationId}
+        onStation={setPicked}
+      />
+      <StationTrend
+        series={data.series}
+        metric={metric}
+        pick={pick}
+        stationId={station.stationId}
+        onStation={setPicked}
+      />
+      <Card className="mt-4">
+        <details>
+          <summary className="cursor-pointer text-sm font-semibold">
+            Všetky stanice a modely v tabuľke – {METRICS[metric].title.toLowerCase()}
+          </summary>
+          <div className="mt-3">
+            <StationHeatmap stations={data.byStation} models={models} metric={metric} />
+          </div>
+        </details>
+      </Card>
+    </>
   );
 }
