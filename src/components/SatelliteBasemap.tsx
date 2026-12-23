@@ -31,7 +31,7 @@ export default function SatelliteBasemap({ hide }: { hide?: FeatureCollection | 
 
   useEffect(() => {
     let cancel = false;
-    fetch("/data/europe-borders.geojson")
+    fetch("/data/europe-borders.geojson?v=2")
       .then((r) => (r.ok ? r.json() : null))
       .then((g: FeatureCollection | null) => {
         if (!cancel && g) setBorders(g);

@@ -113,6 +113,33 @@ describe("aladin-export", () => {
     expect(ticks[6]?.pos).toBeCloseTo(30 / 70);
   });
 
+  it("tlak: popisy po 10 hPa aj pri staršom manifeste s nesediacim range", () => {
+    const pmsl: AladinLayer = {
+      label: "Tlak",
+      unit: "hPa",
+      kind: "classes",
+      hours: [],
+      legend: [-999, ...Array.from({ length: 14 }, (_, i) => 980 + i * 5)].map((v) => ({
+        v,
+        c: "#000000",
+      })),
+      style: "bar",
+      range: [975, 1045],
+      tick: 10,
+    };
+    const ticks = barTicks(pmsl);
+    expect(ticks.map((t) => t.label)).toEqual([
+      "980",
+      "990",
+      "1000",
+      "1010",
+      "1020",
+      "1030",
+      "1040",
+    ]);
+    expect(ticks[0]?.pos).toBeCloseTo(1 / 15);
+  });
+
   it("farba s priehľadnosťou", () => {
     expect(legendColor("#ff000080")).toBe(`rgba(255,0,0,${0x80 / 255})`);
     expect(legendColor("#00ff00")).toBe("#00ff00");

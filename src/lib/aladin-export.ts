@@ -13,12 +13,12 @@ export function legendColor(c: string): string {
 /** Popisy na hraniciach pásovej stupnice: pozícia 0–1 a číslo (najviac ~11 popisov). */
 export function barTicks(spec: AladinLayer): Array<{ pos: number; label: string }> {
   const n = spec.legend.length;
-  const edges: Array<number | null> = spec.range
-    ? Array.from({ length: n + 1 }, (_, k) => {
-        const range = spec.range;
-        return range ? range[0] + (k * (range[1] - range[0])) / n : 0;
-      })
-    : [null, ...spec.legend.slice(1).map((l) => l.v), null];
+  // vnútorné hranice sú priamo v legende (range z manifestu s nimi nemusí sedieť), z range len kraje
+  const edges: Array<number | null> = [
+    spec.range?.[0] ?? null,
+    ...spec.legend.slice(1).map((l) => l.v),
+    spec.range?.[1] ?? null,
+  ];
   const every = Math.max(1, Math.ceil(edges.length / 11));
   const out: Array<{ pos: number; label: string }> = [];
   edges.forEach((v, k) => {
@@ -84,7 +84,7 @@ async function drawBorders(
   ctx: CanvasRenderingContext2D,
   px: (lon: number, lat: number) => [number, number],
 ): Promise<void> {
-  const geo = (await fetch("/data/europe-borders.geojson")
+  const geo = (await fetch("/data/europe-borders.geojson?v=2")
     .then((r) => (r.ok ? r.json() : null))
     .catch(() => null)) as {
     features: Array<{ geometry: { type: string; coordinates: number[][][] } }>;

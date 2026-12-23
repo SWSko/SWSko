@@ -121,7 +121,7 @@ export async function renderSatelliteImage(input: {
   }
 
   // hranice štátov a slabé názvy štátov – bez miest, dôležitá je oblačnosť (ako na mape)
-  const borders = await fetch("/data/europe-borders.geojson")
+  const borders = await fetch("/data/europe-borders.geojson?v=2")
     .then((r) => (r.ok ? (r.json() as Promise<FeatureCollection>) : null))
     .catch(() => null);
   if (borders) {

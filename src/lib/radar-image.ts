@@ -247,7 +247,7 @@ export function drawMercatorImage(
 export function loadRegionBorders(
   environment?: ImageRenderEnvironment,
 ): Promise<FeatureCollection | null> {
-  const url = "/data/europe-borders.geojson";
+  const url = "/data/europe-borders.geojson?v=2";
   return (environment?.fetch(url) ?? fetch(url))
     .then((r) => r.json() as Promise<FeatureCollection>)
     .catch(() => null);

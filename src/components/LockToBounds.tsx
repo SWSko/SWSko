@@ -84,7 +84,7 @@ export function CountryBorders({ zIndex = 620 }: { zIndex?: number }) {
   const [g, setG] = useState<FeatureCollection | null>(null);
   useEffect(() => {
     let cancel = false;
-    fetch("/data/europe-borders.geojson")
+    fetch("/data/europe-borders.geojson?v=2")
       .then((r) => r.json())
       .then((d: FeatureCollection) => !cancel && setG(d))
       .catch(() => {});

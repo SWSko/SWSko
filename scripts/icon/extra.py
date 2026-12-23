@@ -49,7 +49,7 @@ EXTRA_LAYERS: dict[str, dict] = {
              "#ffec99", "#ffd8a8", "#ffc078", "#ffa8a8", "#fa5252", "#e03131"],
         )],
         "style": "bar",
-        "range": [975, 1045],
+        "range": [975, 1050],
         "tick": 10,
         "note": "izobary po 4 hPa, 1012 hPa zvýraznená",
         "isolines": 4,

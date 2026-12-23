@@ -380,7 +380,7 @@ export default function UpperTempMap() {
     temp: true,
   });
   const [preview, setPreview] = useState<UpperImageInput | null>(null);
-  const borders = useGeo("/data/europe-borders.geojson");
+  const borders = useGeo("/data/europe-borders.geojson?v=2");
   const sk = useGeo("/data/sk-districts.geojson", true);
   const mapRef = useRef<L.Map | null>(null);
   const grab = useCallback((m: L.Map) => {
