@@ -18,7 +18,9 @@ import {
   type StationPrecipSum,
 } from "@/lib/station-precip.functions";
 import { archiveHours } from "@/lib/shmu-rain-archive";
-import StationPrecipImageExport from "@/components/StationPrecipImageExport";
+import StationPrecipImageExport, {
+  type DroppedStation,
+} from "@/components/StationPrecipImageExport";
 import { Button } from "@/components/ui/button";
 import { Slider } from "@/components/ui/slider";
 import { useT } from "@/i18n";
@@ -104,6 +106,7 @@ export default function StationPrecipMap() {
     [stations],
   );
   const [label, setLabel] = useState<string | null>(null);
+  const [dropped, setDropped] = useState<DroppedStation[]>([]);
   const [loading, setLoading] = useState(true);
   const [failed, setFailed] = useState(false);
   const requestId = useRef(0);
@@ -146,6 +149,7 @@ export default function StationPrecipMap() {
         setFailed(false);
         setStations(res.stations);
         setLabel(res.label);
+        setDropped(res.dropped ?? []);
       })
       .catch(() => {
         if (id === requestId.current) setFailed(true);
@@ -233,6 +237,7 @@ export default function StationPrecipMap() {
         {label ? (
           <span className="text-muted-foreground">
             {label} · {stations.length} staníc
+            {dropped.length ? ` · vynechané pre výpadok meraní: ${dropped.length}` : ""}
           </span>
         ) : null}
       </div>
@@ -376,7 +381,7 @@ export default function StationPrecipMap() {
       ) : null}
 
       <div className="mt-3 flex justify-center">
-        <StationPrecipImageExport stations={stations} hours={hours} />
+        <StationPrecipImageExport stations={stations} hours={hours} dropped={dropped} />
       </div>
     </>
   );

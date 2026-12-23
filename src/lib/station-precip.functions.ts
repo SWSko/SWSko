@@ -15,6 +15,8 @@ export type StationPrecipResult = {
   stations: StationPrecipSum[];
   /** popis obdobia a času merania priamo zo SHMÚ */
   label: string | null;
+  /** 24 h: stanice vynechané pre výpadok hodinových meraní */
+  dropped?: Array<{ name: string; missing: number }>;
 };
 
 /**
@@ -32,7 +34,7 @@ export const getStationPrecipSums = createServerFn({ method: "GET" })
       data.hours === 1 || data.hours === 6 || data.hours === 24
         ? await fetchShmuPrecipSums(data.hours)
         : await fetchShmuHistoryPrecipSums(data.hours);
-    return { stations: res.stations, label: res.label };
+    return { stations: res.stations, label: res.label, dropped: res.dropped ?? [] };
   });
 
 export const getPrecipHistoryBounds = createServerFn({ method: "GET" }).handler(async () => {

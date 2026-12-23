@@ -7,6 +7,7 @@ import {
   getStationPrecipRange,
   preparePrecipArchiveHour,
 } from "@/lib/station-precip.functions";
+import { stationsToReview, type PrecipReview } from "@/lib/precip-check";
 import { archiveHours } from "@/lib/shmu-rain-archive";
 import {
   bratislavaInput,
@@ -43,13 +44,20 @@ import {
 } from "@/lib/station-precip-image";
 import { renderStationPrecipStoryImage } from "@/lib/station-precip-image-story";
 
+export type DroppedStation = { name: string; missing: number };
+
+const fmt = (mm: number) => mm.toFixed(1).replace(".", ",");
+
 /** Stiahnutie grafiky s nameranými úhrnmi zrážok zo staníc. */
 export default function StationPrecipImageExport({
   stations,
   hours,
+  dropped = [],
 }: {
   stations: PrecipStation[];
   hours: number;
+  /** stanice, ktoré mapa vynechala pre výpadok meraní */
+  dropped?: DroppedStation[];
 }) {
   const [open, setOpen] = useState(false);
   const [busy, setBusy] = useState(false);
@@ -88,13 +96,18 @@ export default function StationPrecipImageExport({
     hours: number;
     period?: PrecipExportPeriod;
   } | null>(null);
+  // kontrola staníc z posledného náhľadu; ručne vynechané platia do zatvorenia okna
+  const [check, setCheck] = useState<{ review: PrecipReview[]; dropped: DroppedStation[] } | null>(
+    null,
+  );
+  const [excluded, setExcluded] = useState<string[]>([]);
 
   const changeLimits = (next: string[]) => {
     setLimits(next);
     setPreview(null);
   };
 
-  const generate = async () => {
+  const generate = async (skip: string[] = excluded) => {
     if (!bands || rangeError) return;
     setPreview(null);
     setGenerationError(null);
@@ -114,11 +127,22 @@ export default function StationPrecipImageExport({
         setProgress("Kontrolujem úplnosť meraní…");
         selected = await fetchRange({ data: range });
       }
-      const selectedStations = selected?.stations ?? stations;
+      const allStations: PrecipStation[] = selected?.stations ?? stations;
+      const review = stationsToReview(allStations);
+      setCheck({ review, dropped: selected ? selected.dropped : dropped });
+      const skipped = review.filter((s) => skip.includes(s.id)).length;
+      const selectedStations = skipped
+        ? allStations.filter((s) => !skip.includes(s.id) || !review.some((r) => r.id === s.id))
+        : allStations;
       const selectedHours = selected
         ? (Date.parse(selected.range.to) - Date.parse(selected.range.from)) / 3_600_000
         : hours;
-      const period = selected ? { range: selected.range, note: selected.note } : undefined;
+      const period = selected
+        ? {
+            range: selected.range,
+            note: selected.note + (skipped ? ` · ručne vynechané: ${skipped}` : ""),
+          }
+        : undefined;
       const result = await renderStationPrecipImage(selectedStations, selectedHours, bands, period);
       setPreview({ ...result, bands, stations: selectedStations, hours: selectedHours, period });
     } catch (e) {
@@ -131,6 +155,9 @@ export default function StationPrecipImageExport({
     }
   };
 
+  // po zmene obdobia či stupnice patrí kontrola k starému náhľadu
+  const shownCheck = preview || busy ? check : null;
+
   return (
     <>
       <Button
@@ -139,6 +166,8 @@ export default function StationPrecipImageExport({
         disabled={busy}
         onClick={() => {
           setPreview(null);
+          setCheck(null);
+          setExcluded([]);
           setOpen(true);
           setBounds(null);
           setBoundsError(null);
@@ -182,7 +211,7 @@ export default function StationPrecipImageExport({
               × 1200) / Instagram Story (1080 × 1920).
             </DialogDescription>
           </DialogHeader>
-          <ExportOptions kind="precip" onChange={generate} />
+          <ExportOptions kind="precip" onChange={() => void generate()} />
           <fieldset disabled={busy} className="min-w-0 space-y-3">
             <legend className="mb-2 text-sm font-semibold">Obdobie úhrnu</legend>
             <div role="group" aria-label="Výber obdobia" className="flex flex-wrap gap-2">
@@ -346,6 +375,43 @@ export default function StationPrecipImageExport({
               {precipRangeLabel(preview.period.range)} · {preview.period.note}
             </p>
           )}
+          {shownCheck?.dropped.length ? (
+            <p className="text-sm text-muted-foreground">
+              Vynechané pre výpadok meraní:{" "}
+              {shownCheck.dropped.map((s) => `${s.name} (chýba ${s.missing} h)`).join(", ")}
+            </p>
+          ) : null}
+          {shownCheck?.review.length ? (
+            <fieldset disabled={busy} className="rounded-lg border border-amber-500/50 p-3 text-sm">
+              <legend className="px-1 font-semibold">Na kontrolu</legend>
+              <p className="mb-2 text-muted-foreground">
+                Výrazne sa líšia od okolia, môže to však byť správne. Odškrtnutú stanicu obrázok
+                vynechá.
+              </p>
+              <div className="grid gap-x-4 gap-y-1.5 sm:grid-cols-2">
+                {shownCheck.review.map((s) => (
+                  <label key={s.id} className="flex items-start gap-2">
+                    <input
+                      type="checkbox"
+                      className="mt-1 accent-sky-500"
+                      checked={!excluded.includes(s.id)}
+                      onChange={(e) => {
+                        const next = e.target.checked
+                          ? excluded.filter((id) => id !== s.id)
+                          : [...excluded, s.id];
+                        setExcluded(next);
+                        void generate(next);
+                      }}
+                    />
+                    <span>
+                      {s.name}: <strong className="tabular-nums">{fmt(s.mm)} mm</strong>, okolie{" "}
+                      {fmt(s.around)} mm
+                    </span>
+                  </label>
+                ))}
+              </div>
+            </fieldset>
+          ) : null}
           {preview ? (
             <img
               src={preview.dataUrl}

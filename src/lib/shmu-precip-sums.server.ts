@@ -1,12 +1,14 @@
 import {
   isOfficialPrecipLabel,
   officialPrecipHours,
+  parseBratislavaInput,
   precipRangeLabel,
   sumPrecipRangeTolerant,
   validatePrecipRange,
   type PrecipRange,
   type PrecipHistoryBounds,
 } from "./precip-range";
+import { dropIncompleteStations } from "./precip-check";
 
 /**
  * Oficiálne úhrny zrážok SHMÚ zo všetkých zrážkomerných staníc
@@ -25,6 +27,8 @@ export type ShmuPrecipResult = {
   stations: ShmuPrecipStation[];
   /** popis obdobia priamo zo SHMÚ (napr. „za 24 hod. k dátumu a času 11.9.2026 11:00“) */
   label: string | null;
+  /** 24 h: stanice vynechané pre výpadok hodinových meraní */
+  dropped?: Array<{ name: string; missing: number }>;
 };
 
 const URL_BASE = "https://www.shmu.sk/sk/?id=hydro_zra_all&page=1&uhrny=";
@@ -54,6 +58,65 @@ function parseLabel(html: string): string | null {
 
 const cache = new Map<number, { at: number; data: ShmuPrecipResult }>();
 const TTL_MS = 5 * 60_000;
+const HOUR_MS = 3_600_000;
+
+/** Stránka SHMÚ s úhrnom za `hours` hodín k času `end`; null, ak taký úhrn nemá. */
+async function fetchPrecipPage(hours: number, end: number, signal: AbortSignal) {
+  const res = await fetch("https://www.shmu.sk/sk/?page=1&id=hydro_zra_all", {
+    method: "POST",
+    headers: {
+      "user-agent": "Mozilla/5.0 (compatible; SWS/1.0)",
+      "content-type": "application/x-www-form-urlencoded",
+    },
+    body: `uhrny=${hours}&dt=${end / 1000}`,
+    signal,
+  });
+  if (!res.ok) return null;
+  const html = await res.text();
+  if (!isOfficialPrecipLabel(parseLabel(html), hours, new Date(end).toISOString())) return null;
+  return parseStations(html).filter((s) => Number.isFinite(s.mm));
+}
+
+const hourCache = new Map<number, { at: number; ids: ReadonlySet<string> }>();
+
+/** Id staníc, ktoré nahlásili hodinu končiacu o `end`; null, ak sa to nedá overiť. */
+async function hourReporters(end: number, signal: AbortSignal) {
+  const hit = hourCache.get(end);
+  // staršie hodiny sa už nemenia, do čerstvých môžu merania ešte dôjsť
+  if (hit && (end < hit.at - 3 * HOUR_MS || Date.now() - hit.at < TTL_MS)) return hit.ids;
+  try {
+    const stations = await fetchPrecipPage(1, end, signal);
+    if (!stations?.length) return null;
+    const ids = new Set(stations.map((s) => s.id));
+    hourCache.set(end, { at: Date.now(), ids });
+    return ids;
+  } catch {
+    return null;
+  }
+}
+
+/** Z 24 h úhrnu k času `end` vynechá stanice s výpadkom hodinových meraní. */
+async function checkDay(stations: ShmuPrecipStation[], end: number) {
+  for (const at of hourCache.keys()) if (at < Date.now() - 50 * HOUR_MS) hourCache.delete(at);
+  const signal = AbortSignal.timeout(12_000);
+  const hours: Array<ReadonlySet<string> | null> = [];
+  for (let i = 0; i < 24; i += 6)
+    hours.push(
+      ...(await Promise.all(
+        Array.from({ length: 6 }, (_, k) => hourReporters(end - (i + k) * HOUR_MS, signal)),
+      )),
+    );
+  return dropIncompleteStations(stations, hours);
+}
+
+/** Koniec obdobia z popisu SHMÚ („… k dátumu a času 23.12.2026 10:00“). */
+function labelEnd(label: string | null): number | null {
+  const m = label?.match(/(\d+)\.(\d+)\.(\d{4}) (\d+):(\d+)/);
+  if (!m) return null;
+  const pad = (value: string | undefined) => (value ?? "").padStart(2, "0");
+  const iso = parseBratislavaInput(`${m[3]}-${pad(m[2])}-${pad(m[1])}T${pad(m[4])}:${pad(m[5])}`);
+  return iso ? Date.parse(iso) : null;
+}
 
 /** Úhrny zrážok za posledných `hours` hodín pre všetky stanice SHMÚ. */
 export async function fetchShmuPrecipSums(hours: 1 | 6 | 24): Promise<ShmuPrecipResult> {
@@ -66,9 +129,20 @@ export async function fetchShmuPrecipSums(hours: 1 | 6 | 24): Promise<ShmuPrecip
   if (!res.ok) throw new Error(`SHMÚ ${res.status}`);
   const html = await res.text();
 
-  const stations = parseStations(html).map((s) => (Number.isFinite(s.mm) ? s : { ...s, mm: 0 }));
   const label = parseLabel(html);
-  const data: ShmuPrecipResult = { stations, label };
+  const end = hours === 24 ? labelEnd(label) : null;
+  let data: ShmuPrecipResult;
+  if (hours === 24) {
+    const measured = parseStations(html).filter((s) => Number.isFinite(s.mm));
+    const checked = end ? await checkDay(measured, end) : { stations: measured, dropped: [] };
+    data = { stations: checked.stations, label, dropped: checked.dropped };
+  } else {
+    data = {
+      stations: parseStations(html).map((s) => (Number.isFinite(s.mm) ? s : { ...s, mm: 0 })),
+      label,
+    };
+  }
+  const { stations } = data;
   if (stations.length) cache.set(hours, { at: Date.now(), data });
   return data;
 }
@@ -156,26 +230,24 @@ export async function fetchShmuOfficialRange(range: PrecipRange) {
   const hours = officialPrecipHours(range);
   if (!hours) return null;
   try {
-    const res = await fetch("https://www.shmu.sk/sk/?page=1&id=hydro_zra_all", {
-      method: "POST",
-      headers: {
-        "user-agent": "Mozilla/5.0 (compatible; SWS/1.0)",
-        "content-type": "application/x-www-form-urlencoded",
-      },
-      body: `uhrny=${hours}&dt=${Date.parse(range.to) / 1000}`,
-      signal: AbortSignal.timeout(15_000),
-    });
-    if (!res.ok) return null;
-    const html = await res.text();
-    if (!isOfficialPrecipLabel(parseLabel(html), hours, range.to)) return null;
-    const stations = parseStations(html).filter((s) => Number.isFinite(s.mm));
-    if (!stations.length) return null;
+    const end = Date.parse(range.to);
+    const measured = await fetchPrecipPage(hours, end, AbortSignal.timeout(15_000));
+    if (!measured?.length) return null;
+    const check = hours === 24 ? await checkDay(measured, end) : null;
+    const stations = check?.stations ?? measured;
+    const dropped = check?.dropped ?? [];
     return {
       stations,
       label: precipRangeLabel(range),
       range,
-      incomplete: 0,
-      note: `Oficiálny úhrn SHMÚ · ${stations.length} zrážkomerných staníc`,
+      incomplete: dropped.length,
+      dropped,
+      note: [
+        "Oficiálny úhrn SHMÚ",
+        `${stations.length} zrážkomerných staníc`,
+        ...(dropped.length ? [`vynechané pre výpadok meraní: ${dropped.length}`] : []),
+        ...(check && check.checked < 24 ? [`overených ${check.checked} z 24 hodín`] : []),
+      ].join(" · "),
     };
   } catch {
     return null;
@@ -217,6 +289,7 @@ export async function fetchShmuRangePrecipSums(range: PrecipRange) {
     label: precipRangeLabel(range),
     range,
     incomplete: totals.incomplete,
+    dropped: [] as Array<{ name: string; missing: number }>,
     note: `${stations.length} staníc${totals.incomplete ? ` · ${totals.incomplete} vynechaných: chýba viac meraní` : ""} · orientačný úhrn`,
   };
 }
