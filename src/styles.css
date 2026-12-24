@@ -746,7 +746,8 @@ img.sws-cloud-layer {
   background: var(--map-panel);
   color: var(--color-primary);
 }
-.leaflet-control-zoom a.leaflet-disabled {
+/* .leaflet-bar navyše: leaflet.css sa načíta neskôr a pri rovnakej sile by vyhral bielou. */
+.leaflet-control-zoom.leaflet-bar a.leaflet-disabled {
   background: var(--map-panel);
   color: var(--map-panel-muted);
 }

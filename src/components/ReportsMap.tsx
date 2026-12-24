@@ -415,7 +415,7 @@ export default function ReportsMap({
             type="button"
             aria-pressed={humansOnly}
             onClick={() => setHumansOnly((v) => !v)}
-            className={`absolute left-2 top-2 z-[500] min-h-10 rounded-full border px-3 text-xs font-semibold shadow-lg backdrop-blur ${humansOnly ? "border-primary bg-primary text-primary-foreground" : "border-border/70 bg-background/85 text-foreground"}`}
+            className={`absolute left-2 top-2 z-[500] min-h-10 rounded-full md:left-14 border px-3 text-xs font-semibold shadow-lg backdrop-blur ${humansOnly ? "border-primary bg-primary text-primary-foreground" : "border-border/70 bg-background/85 text-foreground"}`}
           >
             {humansOnly ? t("map.reports.showAll") : t("map.reports.humansOnly")}
           </button>
