@@ -3,6 +3,7 @@ import { ClientOnly } from "@tanstack/react-router";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { useServerFn } from "@tanstack/react-start";
 import { Loader2, Mountain, Plus, Search, Snowflake, Trash2 } from "lucide-react";
+import { REPORT_FAB_CLASS } from "@/components/layout/ReportFab";
 import { Input } from "@/components/ui/input";
 import { elevationKey, estimateSnowLine, fetchElevations } from "@/lib/snow-elevation";
 import { lazyRetry } from "@/lib/lazy-retry";
@@ -565,9 +566,11 @@ export default function SnowCoverView({ embedded = false }: { embedded?: boolean
       <button
         type="button"
         onClick={() => setFormOpen(true)}
-        className="fixed bottom-6 left-1/2 z-40 -translate-x-1/2 inline-flex h-14 items-center gap-2 rounded-full bg-gradient-primary px-5 font-semibold text-primary-foreground shadow-glow sm:left-auto sm:right-6 sm:translate-x-0"
+        aria-label="Nahlásiť sneh"
+        className={REPORT_FAB_CLASS}
       >
-        <Plus className="h-5 w-5" /> Nahlásiť sneh
+        <Plus className="h-6 w-6 sm:h-5 sm:w-5" aria-hidden />
+        <span className="hidden sm:inline">Nahlásiť sneh</span>
       </button>
 
       <Dialog
