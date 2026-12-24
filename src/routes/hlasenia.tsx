@@ -382,10 +382,11 @@ function ReportsPage() {
         <button
           type="button"
           onClick={() => setFormOpen(true)}
-          aria-label={t("map.page.reports.addBtn")}
+          aria-label={t("home.cta.addReport")}
           className={REPORT_FAB_CLASS}
         >
-          <Plus className="h-6 w-6 sm:h-7 sm:w-7" />
+          <Plus className="h-6 w-6 sm:h-5 sm:w-5" aria-hidden />
+          <span className="hidden sm:inline">{t("home.cta.addReport")}</span>
         </button>
       )}
 

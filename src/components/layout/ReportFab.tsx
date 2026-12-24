@@ -4,9 +4,9 @@ import { countryFromPath, countryPath } from "@/lib/countries";
 import { useHomeCountry } from "@/hooks/useHomeCountry";
 import { useT } from "@/i18n";
 
-/** Triedy plávajúceho „+“ (pridať hlásenie) – na mobile v strede spodnej lišty, menšie. */
+/** Triedy plávajúceho „+“ (pridať hlásenie) – na mobile v strede spodnej lišty, na PC s textom. */
 export const REPORT_FAB_CLASS =
-  "sws-report-fab fixed bottom-6 left-1/2 z-[1100] -translate-x-1/2 inline-flex h-12 w-12 items-center justify-center rounded-full bg-gradient-primary text-primary-foreground shadow-glow transition hover:scale-105 active:scale-95 mb-[env(safe-area-inset-bottom)] sm:left-auto sm:right-6 sm:bottom-6 sm:translate-x-0 sm:h-14 sm:w-14";
+  "sws-report-fab fixed bottom-6 left-1/2 z-[1100] -translate-x-1/2 inline-flex h-12 w-12 items-center justify-center rounded-full bg-gradient-primary text-primary-foreground shadow-glow transition hover:scale-105 active:scale-95 mb-[env(safe-area-inset-bottom)] sm:left-auto sm:right-6 sm:bottom-6 sm:translate-x-0 sm:h-11 sm:w-auto sm:gap-2 sm:px-5 sm:text-sm sm:font-semibold";
 
 const ITEM_CLASS =
   "group flex min-w-0 flex-col items-center justify-center gap-0.5 text-[11px] font-medium text-muted-foreground transition-colors hover:text-foreground";
@@ -60,7 +60,7 @@ export default function ReportFab() {
       </nav>
       {/* Počítač: plávajúce tlačidlá vpravo dole – nahlásiť jav a nahlásiť chybu. */}
       <div
-        className={`sws-report-fab fixed right-6 z-[1100] hidden flex-col items-end gap-2 sm:flex ${onReportsPage ? "bottom-24" : "bottom-6"}`}
+        className={`sws-report-fab fixed right-6 z-[1100] hidden flex-col items-end gap-2 sm:flex ${onReportsPage ? "bottom-[4.75rem]" : "bottom-6"}`}
       >
         <Link
           to="/nahlasit-chybu"
