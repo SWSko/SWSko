@@ -251,6 +251,144 @@
   --map-label-shadow: 0 1px 2px rgba(0, 0, 0, 0.6);
 }
 
+/* ============ Voliteľné vzhľady (Profil → Účet → Vzhľad), len v tmavom režime ============ */
+.dark[data-skin="neon"] {
+  --background: #222731;
+  --map-surface: #222731;
+  --card: #2b3142;
+  --popover: #2b3142;
+  --primary: #d4ff00;
+  --primary-foreground: #14180a;
+  --primary-glow: #e6ff66;
+  --secondary: #363d50;
+  --muted: #323949;
+  --muted-foreground: #a9b0c0;
+  --accent: #3c4458;
+  --border: #4a5267;
+  --input: #3f475a;
+  --ring: #d4ff00;
+  --chart-1: #d4ff00;
+  --chart-5: #e6ff66;
+  --sidebar: #2b3142;
+  --sidebar-primary: #d4ff00;
+  --sidebar-primary-foreground: #14180a;
+  --sidebar-accent: #363d50;
+  --sidebar-border: #4a5267;
+  --sidebar-ring: #d4ff00;
+  --gradient-hero: linear-gradient(180deg, #1d2933, #262c38);
+  --gradient-primary: linear-gradient(135deg, #d4ff00, #d4ff00);
+  --shadow-glow: 0 0 18px -4px rgb(212 255 0 / 0.45);
+  --card-line: rgb(212 255 0 / 0.42);
+}
+
+.dark[data-skin="aurora"] {
+  --background: #070d1a;
+  --map-surface: #070d1a;
+  --card: #15233f;
+  --popover: #15233f;
+  --primary: #2bbcf7;
+  --primary-foreground: #04121f;
+  --primary-glow: #22e3f5;
+  --secondary: #1d3055;
+  --muted: #182846;
+  --muted-foreground: #9fb0ca;
+  --accent: #1f3560;
+  --border: #2c4570;
+  --input: #263d66;
+  --ring: #2bbcf7;
+  --chart-1: #2bbcf7;
+  --chart-5: #22e3f5;
+  --sidebar: #15233f;
+  --sidebar-primary: #2bbcf7;
+  --sidebar-primary-foreground: #04121f;
+  --sidebar-accent: #1d3055;
+  --sidebar-border: #2c4570;
+  --sidebar-ring: #2bbcf7;
+  --gradient-hero:
+    radial-gradient(ellipse 80% 70% at 50% 0%, rgb(20 160 190 / 0.4), transparent 70%),
+    linear-gradient(180deg, #0c1c33, #0d1930);
+  --gradient-primary: linear-gradient(135deg, #0784c4, #0a5cf0);
+  --shadow-glow: 0 4px 22px -4px rgb(0 190 255 / 0.6);
+  --card-line: #2c4570;
+}
+
+/* karty: farebný okraj, pri polárnej žiare jemný prechod a svetlý pásik navrchu */
+.dark[data-skin]
+  main
+  :is(.rounded-xl, .rounded-2xl).border.border-border:is(.bg-card, .bg-card\/60) {
+  border-color: var(--card-line);
+}
+.dark[data-skin="aurora"]
+  main
+  :is(.rounded-xl, .rounded-2xl).border.border-border:is(.bg-card, .bg-card\/60) {
+  background-image:
+    radial-gradient(60% 2px at 50% 0, rgb(34 227 245 / 0.85), transparent),
+    linear-gradient(150deg, rgb(38 66 112 / 0.55), rgb(14 26 48 / 0.35));
+}
+/* žiara pozadia je nehybný prechod, ktorý sa opakuje – bez rozmazania a animácií */
+.dark[data-skin="aurora"] .sws-app {
+  background-image:
+    radial-gradient(70% 420px at 0% 480px, rgb(10 70 130 / 0.55), transparent),
+    radial-gradient(70% 460px at 100% 1000px, rgb(10 110 115 / 0.5), transparent);
+  background-size: 100% 1500px;
+}
+.dark[data-skin="neon"] .sws-hero {
+  background-image:
+    linear-gradient(180deg, rgb(29 41 51 / 0.72), #222731), url("./assets/cloud-bg-small.webp");
+  background-size: cover;
+  background-position: center;
+}
+.dark[data-skin] .sws-hero-badge {
+  color: var(--primary-glow);
+  border-color: color-mix(in srgb, var(--primary) 45%, transparent);
+  background-color: color-mix(in srgb, var(--primary) 14%, transparent);
+}
+.dark[data-skin="aurora"] .bg-gradient-primary {
+  color: #fff;
+}
+.dark[data-skin="aurora"] .text-gradient-primary {
+  background-image: linear-gradient(90deg, #22e3f5, #1b8fff);
+}
+.dark[data-skin="neon"] .sws-snow-btn {
+  border-color: var(--border);
+  background-color: transparent;
+}
+.dark[data-skin="neon"] .sws-snow-btn svg {
+  color: var(--primary);
+}
+.dark[data-skin="aurora"] .sws-snow-btn {
+  color: #fff;
+  border-color: #7cc4ee;
+  background-image: linear-gradient(135deg, #3a7fa6, #1c5fae);
+}
+.dark[data-skin="aurora"] .sws-snow-btn svg {
+  color: #fff;
+}
+
+/* ikony v páse máp (aktívna stránka má vlastnú farbu) */
+.dark[data-skin="neon"] [data-map]:not([data-status="active"]) svg {
+  color: var(--primary);
+}
+.dark[data-skin="aurora"] [data-map]:not([data-status="active"]) svg {
+  color: var(--map-icon, #a9b8d0);
+}
+[data-map="map.radar"],
+[data-map="map.wind"] {
+  --map-icon: #2dd4d8;
+}
+[data-map="map.temp"] {
+  --map-icon: #f26d78;
+}
+[data-map="map.precip"] {
+  --map-icon: #3d9bf5;
+}
+[data-map="map.lightning"] {
+  --map-icon: #fbbf24;
+}
+[data-map="map.reports"] {
+  --map-icon: #f59e2e;
+}
+
 @layer base {
   * {
     border-color: var(--color-border);

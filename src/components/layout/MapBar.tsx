@@ -50,6 +50,7 @@ export default function MapBar() {
             <Link
               key={to}
               to={to}
+              data-map={labelKey}
               className="flex min-w-0 flex-col items-center justify-center gap-1 rounded-lg border border-transparent px-0.5 py-1.5 text-[10px] font-medium leading-none text-muted-foreground transition-colors hover:bg-accent/50 hover:text-foreground active:bg-accent sm:flex-row sm:gap-1.5 sm:whitespace-nowrap sm:rounded-md sm:px-2.5 sm:py-1.5 sm:text-sm sm:font-semibold sm:leading-tight"
               activeProps={{
                 className:

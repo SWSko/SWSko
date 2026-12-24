@@ -4,6 +4,7 @@ import { useEffect, useState } from "react";
 import PushStatus from "@/components/PushStatus";
 import ReporterStats from "@/components/profile/ReporterStats";
 import { DeleteAccount, LoginSettings } from "@/components/profile/AccountSettings";
+import AppearanceSettings from "@/components/profile/AppearanceSettings";
 import { useServerFn } from "@tanstack/react-start";
 import { supabase } from "@/integrations/supabase/client";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
@@ -665,6 +666,7 @@ function ProfilePage() {
 
         {tab === "ucet" ? (
           <div className="mt-6 space-y-6">
+            <AppearanceSettings />
             <LoginSettings />
             <Button variant="outline" onClick={handleSignOut} className="w-full sm:w-auto">
               <LogOutIcon className="mr-2 h-4 w-4" />

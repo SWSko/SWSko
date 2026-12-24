@@ -52,9 +52,9 @@ export default function HomePage({ fixedCountry }: { fixedCountry?: CountryCode 
 
   return (
     <>
-      <section className="relative overflow-hidden bg-gradient-hero">
+      <section className="sws-hero relative overflow-hidden bg-gradient-hero">
         <div className="mx-auto flex w-full max-w-7xl flex-col items-center gap-2 px-4 py-5 text-center sm:px-6 sm:py-6">
-          <span className="inline-flex items-center gap-1.5 rounded-full border border-border/60 bg-card/60 px-2.5 py-0.5 text-[11px] font-medium text-muted-foreground backdrop-blur">
+          <span className="sws-hero-badge inline-flex items-center gap-1.5 rounded-full border border-border/60 bg-card/60 px-2.5 py-0.5 text-[11px] font-medium text-muted-foreground backdrop-blur">
             <span className="h-1 w-1 animate-pulse rounded-full bg-primary" />
             {t(`home.badge.${country}`)}
           </span>
@@ -81,7 +81,7 @@ export default function HomePage({ fixedCountry }: { fixedCountry?: CountryCode 
               <Link
                 to="/hlasenia"
                 search={{ zobrazit: "sneh" } as never}
-                className="inline-flex items-center gap-1.5 rounded-md border border-sky-400/50 bg-sky-400/10 px-3 py-1.5 text-xs font-semibold text-foreground backdrop-blur transition-colors hover:bg-sky-400/20"
+                className="sws-snow-btn inline-flex items-center gap-1.5 rounded-md border border-sky-400/50 bg-sky-400/10 px-3 py-1.5 text-xs font-semibold text-foreground backdrop-blur transition-colors hover:bg-sky-400/20"
               >
                 <Snowflake className="h-3 w-3 text-sky-300" />
                 {t("home.cta.snow")}

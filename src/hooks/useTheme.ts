@@ -1,66 +1,98 @@
 import { useCallback, useEffect, useState } from "react";
+import {
+  appearanceOf,
+  isSkin,
+  SKIN_STORAGE_KEY,
+  THEME_COLORS,
+  THEME_STORAGE_KEY,
+  type Appearance,
+  type Skin,
+  type ThemeMode,
+} from "@/lib/skins";
 
-export type ThemeMode = "light" | "dark";
-
-export const THEME_STORAGE_KEY = "sws-theme";
+const CHANGE_EVENT = "sws-theme-change";
 
 function systemTheme(): ThemeMode {
   if (typeof window === "undefined") return "dark";
   return window.matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "light";
 }
 
-function storedTheme(): ThemeMode | null {
-  if (typeof window === "undefined") return null;
+function read(key: string): string | null {
   try {
-    const v = window.localStorage.getItem(THEME_STORAGE_KEY);
-    return v === "light" || v === "dark" ? v : null;
+    return window.localStorage.getItem(key);
   } catch {
     return null;
   }
 }
 
-function applyTheme(theme: ThemeMode) {
+function write(key: string, value: string | null) {
+  try {
+    if (value === null) window.localStorage.removeItem(key);
+    else window.localStorage.setItem(key, value);
+  } catch {
+    /* ignore */
+  }
+}
+
+function storedTheme(): ThemeMode | null {
+  const v = read(THEME_STORAGE_KEY);
+  return v === "light" || v === "dark" ? v : null;
+}
+
+function storedSkin(): Skin | null {
+  const v = read(SKIN_STORAGE_KEY);
+  return isSkin(v) ? v : null;
+}
+
+function applyTheme(theme: ThemeMode, skin: Skin | null) {
   const root = document.documentElement;
   root.classList.toggle("dark", theme === "dark");
   root.style.colorScheme = theme;
+  if (skin) root.dataset["skin"] = skin;
+  else delete root.dataset["skin"];
   const meta = document.querySelector('meta[name="theme-color"]');
-  if (meta) meta.setAttribute("content", theme === "dark" ? "#0b1220" : "#eef3f8");
+  if (meta) meta.setAttribute("content", THEME_COLORS[theme === "dark" ? (skin ?? theme) : theme]);
 }
 
-/** Svetlý/tmavý režim: bez voľby sa riadi systémom, po prepnutí sa uloží. */
+/** Vzhľad webu: bez voľby sa riadi systémom, po výbere sa uloží v prehliadači. */
 export function useTheme() {
   const [theme, setTheme] = useState<ThemeMode>("dark");
+  const [appearance, setAppearanceState] = useState<Appearance>("system");
   const [mounted, setMounted] = useState(false);
 
   useEffect(() => {
-    setMounted(true);
-    const initial = storedTheme() ?? systemTheme();
-    setTheme(initial);
-    applyTheme(initial);
-
-    const mq = window.matchMedia("(prefers-color-scheme: dark)");
-    const onChange = () => {
-      if (storedTheme()) return;
-      const next = systemTheme();
+    const sync = () => {
+      const stored = storedTheme();
+      const skin = storedSkin();
+      const next = stored ?? systemTheme();
       setTheme(next);
-      applyTheme(next);
+      setAppearanceState(appearanceOf(stored, skin));
+      applyTheme(next, skin);
     };
-    mq.addEventListener("change", onChange);
-    return () => mq.removeEventListener("change", onChange);
+    setMounted(true);
+    sync();
+    const mq = window.matchMedia("(prefers-color-scheme: dark)");
+    mq.addEventListener("change", sync);
+    // hlavička a profil sú samostatné – o zmene si dajú vedieť (aj medzi kartami)
+    window.addEventListener(CHANGE_EVENT, sync);
+    window.addEventListener("storage", sync);
+    return () => {
+      mq.removeEventListener("change", sync);
+      window.removeEventListener(CHANGE_EVENT, sync);
+      window.removeEventListener("storage", sync);
+    };
   }, []);
 
   const toggle = useCallback(() => {
-    setTheme((prev) => {
-      const next: ThemeMode = prev === "dark" ? "light" : "dark";
-      try {
-        window.localStorage.setItem(THEME_STORAGE_KEY, next);
-      } catch {
-        /* ignore */
-      }
-      applyTheme(next);
-      return next;
-    });
+    write(THEME_STORAGE_KEY, theme === "dark" ? "light" : "dark");
+    window.dispatchEvent(new Event(CHANGE_EVENT));
+  }, [theme]);
+
+  const setAppearance = useCallback((next: Appearance) => {
+    write(SKIN_STORAGE_KEY, isSkin(next) ? next : null);
+    write(THEME_STORAGE_KEY, next === "system" ? null : isSkin(next) ? "dark" : next);
+    window.dispatchEvent(new Event(CHANGE_EVENT));
   }, []);
 
-  return { theme, toggle, mounted };
+  return { theme, appearance, setAppearance, toggle, mounted };
 }

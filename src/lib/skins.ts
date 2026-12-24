@@ -1,0 +1,23 @@
+/** Vzhľady webu – ukladajú sa v prehliadači, farby sú v src/styles.css ([data-skin]). */
+export type ThemeMode = "light" | "dark";
+export type Skin = "neon" | "aurora";
+export type Appearance = "system" | ThemeMode | Skin;
+
+export const THEME_STORAGE_KEY = "sws-theme";
+export const SKIN_STORAGE_KEY = "sws-skin";
+
+export const isSkin = (v: unknown): v is Skin => v === "neon" || v === "aurora";
+
+/** Farba lišty prehliadača / nainštalovanej aplikácie. */
+export const THEME_COLORS: Record<ThemeMode | Skin, string> = {
+  light: "#eef3f8",
+  dark: "#0b1220",
+  neon: "#20242f",
+  aurora: "#0b1528",
+};
+
+/** Neónový vzhľad platí len v tmavom režime; vo svetlom zostáva zapamätaný. */
+export function appearanceOf(stored: ThemeMode | null, skin: Skin | null): Appearance {
+  if (stored === "light") return "light";
+  return skin ?? stored ?? "system";
+}

@@ -141,7 +141,7 @@ export const Route = createRootRouteWithContext<{ queryClient: QueryClient }>()(
       },
       {
         children:
-          "(function(){try{var s=localStorage.getItem('sws-theme');var d=s==='dark'||(s!=='light'&&window.matchMedia('(prefers-color-scheme: dark)').matches);var r=document.documentElement;r.classList.toggle('dark',d);r.style.colorScheme=d?'dark':'light';}catch(e){document.documentElement.classList.add('dark');}})();",
+          "(function(){try{var s=localStorage.getItem('sws-theme');var d=s==='dark'||(s!=='light'&&window.matchMedia('(prefers-color-scheme: dark)').matches);var r=document.documentElement;r.classList.toggle('dark',d);r.style.colorScheme=d?'dark':'light';var k=localStorage.getItem('sws-skin');if(k==='neon'||k==='aurora')r.dataset.skin=k;}catch(e){document.documentElement.classList.add('dark');}})();",
       },
       {
         type: "application/ld+json",
@@ -214,7 +214,7 @@ function RootComponent() {
   return (
     <QueryClientProvider client={queryClient}>
       <LanguageProvider>
-        <div className="flex min-h-screen flex-col bg-background text-foreground">
+        <div className="sws-app flex min-h-screen flex-col bg-background text-foreground">
           <SiteHeader />
           <main className="flex-1">
             <Outlet />
