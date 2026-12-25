@@ -46,6 +46,7 @@ import { Route as SitemapDotxmlRouteImport } from './routes/sitemap[.]xml'
 import { Route as SnehovaPokryvkaRouteImport } from './routes/snehova-pokryvka'
 import { Route as TlakRouteImport } from './routes/tlak'
 import { Route as TuATerazRouteImport } from './routes/tu-a-teraz'
+import { Route as UspesnostRouteImport } from './routes/uspesnost'
 import { Route as VietorRouteImport } from './routes/vietor'
 import { Route as VyskoveMapyRouteImport } from './routes/vyskove-mapy'
 import { Route as ZemetraseniaRouteImport } from './routes/zemetrasenia'
@@ -56,6 +57,8 @@ import { Route as AuthenticatedProfilRouteImport } from './routes/_authenticated
 import { Route as AuthenticatedVitajRouteImport } from './routes/_authenticated/vitaj'
 import { Route as AktualityIndexRouteImport } from './routes/aktuality.index'
 import { Route as AktualitySlugRouteImport } from './routes/aktuality.$slug'
+import { Route as ArchivIndexRouteImport } from './routes/archiv.index'
+import { Route as ArchivDenRouteImport } from './routes/archiv.$den'
 import { Route as AtIndexRouteImport } from './routes/at.index'
 import { Route as AtBleskyRouteImport } from './routes/at.blesky'
 import { Route as AtDruzicaRouteImport } from './routes/at.druzica'
@@ -367,6 +370,11 @@ const TuATerazRoute = TuATerazRouteImport.update({
   path: '/tu-a-teraz',
   getParentRoute: () => rootRouteImport,
 } as any)
+const UspesnostRoute = UspesnostRouteImport.update({
+  id: '/uspesnost',
+  path: '/uspesnost',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const VietorRoute = VietorRouteImport.update({
   id: '/vietor',
   path: '/vietor',
@@ -417,6 +425,16 @@ const AktualitySlugRoute = AktualitySlugRouteImport.update({
   id: '/$slug',
   path: '/$slug',
   getParentRoute: () => AktualityRoute,
+} as any)
+const ArchivIndexRoute = ArchivIndexRouteImport.update({
+  id: '/archiv/',
+  path: '/archiv/',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const ArchivDenRoute = ArchivDenRouteImport.update({
+  id: '/archiv/$den',
+  path: '/archiv/$den',
+  getParentRoute: () => rootRouteImport,
 } as any)
 const AtIndexRoute = AtIndexRouteImport.update({
   id: '/at/',
@@ -1140,6 +1158,7 @@ export interface FileRoutesByFullPath {
   '/snehova-pokryvka': typeof SnehovaPokryvkaRoute
   '/tlak': typeof TlakRoute
   '/tu-a-teraz': typeof TuATerazRoute
+  '/uspesnost': typeof UspesnostRoute
   '/vietor': typeof VietorRoute
   '/vyskove-mapy': typeof VyskoveMapyRoute
   '/zemetrasenia': typeof ZemetraseniaRoute
@@ -1149,6 +1168,7 @@ export interface FileRoutesByFullPath {
   '/profil': typeof AuthenticatedProfilRoute
   '/vitaj': typeof AuthenticatedVitajRoute
   '/aktuality/$slug': typeof AktualitySlugRoute
+  '/archiv/$den': typeof ArchivDenRoute
   '/at/blesky': typeof AtBleskyRoute
   '/at/druzica': typeof AtDruzicaRoute
   '/at/hlasenia': typeof AtHlaseniaRoute
@@ -1190,6 +1210,7 @@ export interface FileRoutesByFullPath {
   '/predpovede/$id': typeof PredpovedeIdRoute
   '/widget/radar': typeof WidgetRadarRoute
   '/aktuality/': typeof AktualityIndexRoute
+  '/archiv/': typeof ArchivIndexRoute
   '/at/': typeof AtIndexRoute
   '/cz/': typeof CzIndexRoute
   '/deti/': typeof DetiIndexRoute
@@ -1309,6 +1330,7 @@ export interface FileRoutesByTo {
   '/snehova-pokryvka': typeof SnehovaPokryvkaRoute
   '/tlak': typeof TlakRoute
   '/tu-a-teraz': typeof TuATerazRoute
+  '/uspesnost': typeof UspesnostRoute
   '/vietor': typeof VietorRoute
   '/vyskove-mapy': typeof VyskoveMapyRoute
   '/zemetrasenia': typeof ZemetraseniaRoute
@@ -1317,6 +1339,7 @@ export interface FileRoutesByTo {
   '/profil': typeof AuthenticatedProfilRoute
   '/vitaj': typeof AuthenticatedVitajRoute
   '/aktuality/$slug': typeof AktualitySlugRoute
+  '/archiv/$den': typeof ArchivDenRoute
   '/at/blesky': typeof AtBleskyRoute
   '/at/druzica': typeof AtDruzicaRoute
   '/at/hlasenia': typeof AtHlaseniaRoute
@@ -1358,6 +1381,7 @@ export interface FileRoutesByTo {
   '/predpovede/$id': typeof PredpovedeIdRoute
   '/widget/radar': typeof WidgetRadarRoute
   '/aktuality': typeof AktualityIndexRoute
+  '/archiv': typeof ArchivIndexRoute
   '/at': typeof AtIndexRoute
   '/cz': typeof CzIndexRoute
   '/deti': typeof DetiIndexRoute
@@ -1484,6 +1508,7 @@ export interface FileRoutesById {
   '/snehova-pokryvka': typeof SnehovaPokryvkaRoute
   '/tlak': typeof TlakRoute
   '/tu-a-teraz': typeof TuATerazRoute
+  '/uspesnost': typeof UspesnostRoute
   '/vietor': typeof VietorRoute
   '/vyskove-mapy': typeof VyskoveMapyRoute
   '/zemetrasenia': typeof ZemetraseniaRoute
@@ -1493,6 +1518,7 @@ export interface FileRoutesById {
   '/_authenticated/profil': typeof AuthenticatedProfilRoute
   '/_authenticated/vitaj': typeof AuthenticatedVitajRoute
   '/aktuality/$slug': typeof AktualitySlugRoute
+  '/archiv/$den': typeof ArchivDenRoute
   '/at/blesky': typeof AtBleskyRoute
   '/at/druzica': typeof AtDruzicaRoute
   '/at/hlasenia': typeof AtHlaseniaRoute
@@ -1534,6 +1560,7 @@ export interface FileRoutesById {
   '/predpovede/$id': typeof PredpovedeIdRoute
   '/widget/radar': typeof WidgetRadarRoute
   '/aktuality/': typeof AktualityIndexRoute
+  '/archiv/': typeof ArchivIndexRoute
   '/at/': typeof AtIndexRoute
   '/cz/': typeof CzIndexRoute
   '/deti/': typeof DetiIndexRoute
@@ -1660,6 +1687,7 @@ export interface FileRouteTypes {
     | '/snehova-pokryvka'
     | '/tlak'
     | '/tu-a-teraz'
+    | '/uspesnost'
     | '/vietor'
     | '/vyskove-mapy'
     | '/zemetrasenia'
@@ -1669,6 +1697,7 @@ export interface FileRouteTypes {
     | '/profil'
     | '/vitaj'
     | '/aktuality/$slug'
+    | '/archiv/$den'
     | '/at/blesky'
     | '/at/druzica'
     | '/at/hlasenia'
@@ -1710,6 +1739,7 @@ export interface FileRouteTypes {
     | '/predpovede/$id'
     | '/widget/radar'
     | '/aktuality/'
+    | '/archiv/'
     | '/at/'
     | '/cz/'
     | '/deti/'
@@ -1829,6 +1859,7 @@ export interface FileRouteTypes {
     | '/snehova-pokryvka'
     | '/tlak'
     | '/tu-a-teraz'
+    | '/uspesnost'
     | '/vietor'
     | '/vyskove-mapy'
     | '/zemetrasenia'
@@ -1837,6 +1868,7 @@ export interface FileRouteTypes {
     | '/profil'
     | '/vitaj'
     | '/aktuality/$slug'
+    | '/archiv/$den'
     | '/at/blesky'
     | '/at/druzica'
     | '/at/hlasenia'
@@ -1878,6 +1910,7 @@ export interface FileRouteTypes {
     | '/predpovede/$id'
     | '/widget/radar'
     | '/aktuality'
+    | '/archiv'
     | '/at'
     | '/cz'
     | '/deti'
@@ -2003,6 +2036,7 @@ export interface FileRouteTypes {
     | '/snehova-pokryvka'
     | '/tlak'
     | '/tu-a-teraz'
+    | '/uspesnost'
     | '/vietor'
     | '/vyskove-mapy'
     | '/zemetrasenia'
@@ -2012,6 +2046,7 @@ export interface FileRouteTypes {
     | '/_authenticated/profil'
     | '/_authenticated/vitaj'
     | '/aktuality/$slug'
+    | '/archiv/$den'
     | '/at/blesky'
     | '/at/druzica'
     | '/at/hlasenia'
@@ -2053,6 +2088,7 @@ export interface FileRouteTypes {
     | '/predpovede/$id'
     | '/widget/radar'
     | '/aktuality/'
+    | '/archiv/'
     | '/at/'
     | '/cz/'
     | '/deti/'
@@ -2179,11 +2215,13 @@ export interface RootRouteChildren {
   SnehovaPokryvkaRoute: typeof SnehovaPokryvkaRoute
   TlakRoute: typeof TlakRoute
   TuATerazRoute: typeof TuATerazRoute
+  UspesnostRoute: typeof UspesnostRoute
   VietorRoute: typeof VietorRoute
   VyskoveMapyRoute: typeof VyskoveMapyRoute
   ZemetraseniaRoute: typeof ZemetraseniaRoute
   ZrazkyRoute: typeof ZrazkyRoute
   DotwellKnownAssetlinksDotjsonRoute: typeof DotwellKnownAssetlinksDotjsonRoute
+  ArchivDenRoute: typeof ArchivDenRoute
   AtBleskyRoute: typeof AtBleskyRoute
   AtDruzicaRoute: typeof AtDruzicaRoute
   AtHlaseniaRoute: typeof AtHlaseniaRoute
@@ -2218,6 +2256,7 @@ export interface RootRouteChildren {
   PlZrazkyRoute: typeof PlZrazkyRoute
   PocasieOkresRoute: typeof PocasieOkresRoute
   WidgetRadarRoute: typeof WidgetRadarRoute
+  ArchivIndexRoute: typeof ArchivIndexRoute
   AtIndexRoute: typeof AtIndexRoute
   CzIndexRoute: typeof CzIndexRoute
   HuIndexRoute: typeof HuIndexRoute
@@ -2531,6 +2570,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof TuATerazRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/uspesnost': {
+      id: '/uspesnost'
+      path: '/uspesnost'
+      fullPath: '/uspesnost'
+      preLoaderRoute: typeof UspesnostRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/vietor': {
       id: '/vietor'
       path: '/vietor'
@@ -2600,6 +2646,20 @@ declare module '@tanstack/react-router' {
       fullPath: '/aktuality/$slug'
       preLoaderRoute: typeof AktualitySlugRouteImport
       parentRoute: typeof AktualityRoute
+    }
+    '/archiv/': {
+      id: '/archiv/'
+      path: '/archiv'
+      fullPath: '/archiv/'
+      preLoaderRoute: typeof ArchivIndexRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/archiv/$den': {
+      id: '/archiv/$den'
+      path: '/archiv/$den'
+      fullPath: '/archiv/$den'
+      preLoaderRoute: typeof ArchivDenRouteImport
+      parentRoute: typeof rootRouteImport
     }
     '/at/': {
       id: '/at/'
@@ -3691,11 +3751,13 @@ const rootRouteChildren: RootRouteChildren = {
   SnehovaPokryvkaRoute: SnehovaPokryvkaRoute,
   TlakRoute: TlakRoute,
   TuATerazRoute: TuATerazRoute,
+  UspesnostRoute: UspesnostRoute,
   VietorRoute: VietorRoute,
   VyskoveMapyRoute: VyskoveMapyRoute,
   ZemetraseniaRoute: ZemetraseniaRoute,
   ZrazkyRoute: ZrazkyRoute,
   DotwellKnownAssetlinksDotjsonRoute: DotwellKnownAssetlinksDotjsonRoute,
+  ArchivDenRoute: ArchivDenRoute,
   AtBleskyRoute: AtBleskyRoute,
   AtDruzicaRoute: AtDruzicaRoute,
   AtHlaseniaRoute: AtHlaseniaRoute,
@@ -3730,6 +3792,7 @@ const rootRouteChildren: RootRouteChildren = {
   PlZrazkyRoute: PlZrazkyRoute,
   PocasieOkresRoute: PocasieOkresRoute,
   WidgetRadarRoute: WidgetRadarRoute,
+  ArchivIndexRoute: ArchivIndexRoute,
   AtIndexRoute: AtIndexRoute,
   CzIndexRoute: CzIndexRoute,
   HuIndexRoute: HuIndexRoute,

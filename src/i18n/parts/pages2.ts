@@ -66,20 +66,6 @@ export const sk = {
   "page.diskusia.signInToPostSuffix": ", aby ste mohli pridať príspevok.",
   "page.diskusia.defaultUser": "Používateľ",
 
-  "page.chat.title": "Živý chat",
-  "page.chat.subtitle":
-    "Píšte o aktuálnom počasí v reálnom čase. Správy sa automaticky mažú po 24 hodinách.",
-  "page.chat.loadError": "Chat sa nepodarilo načítať.",
-  "page.chat.loadingMessages": "Načítavam správy…",
-  "page.chat.empty": "Zatiaľ tu nie je žiadna správa. Buďte prvý.",
-  "page.chat.deleteAria": "Zmazať správu",
-  "page.chat.sendError": "Správu sa nepodarilo odoslať.",
-  "page.chat.deleteError": "Správu sa nepodarilo zmazať.",
-  "page.chat.placeholder": "Napíšte správu…",
-  "page.chat.signInPrefix": "Ak chcete písať do chatu,",
-  "page.chat.signIn": "prihláste sa",
-  "page.chat.defaultUser": "Používateľ",
-
   "page.hladanie.title": "Vyhľadávanie",
   "page.hladanie.placeholder": "Hľadaj v aktualitách, SWSkopédii a predpovediach…",
   "page.hladanie.ariaLabel": "Hľadaný výraz",

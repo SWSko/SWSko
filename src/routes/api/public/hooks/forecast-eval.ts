@@ -29,9 +29,17 @@ export const Route = createFileRoute("/api/public/hooks/forecast-eval")({
           const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
           const { snapshotForecasts, evaluateForecasts } =
             await import("@/lib/forecast-eval.server");
-          return task === "snapshot"
-            ? snapshotForecasts(supabaseAdmin)
-            : evaluateForecasts(supabaseAdmin);
+          if (task === "snapshot") return snapshotForecasts(supabaseAdmin);
+          const evaluated = await evaluateForecasts(supabaseAdmin);
+          // mimo nočných hodín vyhodnotenie nebeží, archív tiež nie
+          if ("reason" in evaluated) return evaluated;
+          // archív počasia číta práve doplnené merania; jeho chyba nesmie zhodiť vyhodnotenie
+          const { updateWeatherDays } = await import("@/lib/weather-days.server");
+          const weatherDays = await updateWeatherDays(supabaseAdmin).catch((e: unknown) => ({
+            error:
+              e instanceof Error ? e.message : ((e as { message?: string })?.message ?? "chyba"),
+          }));
+          return { ...evaluated, weatherDays };
         });
         if (!outcome.ok) return Response.json({ ok: false, error: outcome.error }, { status: 500 });
         return Response.json({ ok: true, ...outcome.result });

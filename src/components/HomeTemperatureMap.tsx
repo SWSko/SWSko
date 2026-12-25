@@ -1,4 +1,4 @@
-import { Suspense, useMemo, useState } from "react";
+import { Suspense, useMemo, useState, type ReactNode } from "react";
 import { HeatModeToggle } from "@/components/HeatToggle";
 import { useServerFn } from "@tanstack/react-start";
 import { useQuery } from "@tanstack/react-query";
@@ -31,8 +31,14 @@ function hhmm(iso: string): string {
 }
 
 /** Mapa aktuálnych teplôt na úvodnej obrazovke s najvyšším a najnižším meraním. */
-/** `areaToggle` – prepínač Slovensko / Slovensko a okolie (stránka Teplota). */
-export default function HomeTemperatureMap({ areaToggle = false }: { areaToggle?: boolean } = {}) {
+/**
+ * `areaToggle` – prepínač Slovensko / Slovensko a okolie (stránka Teplota),
+ * `children` – obsah medzi najvyššou/najnižšou teplotou a mapou (úvod).
+ */
+export default function HomeTemperatureMap({
+  areaToggle = false,
+  children,
+}: { areaToggle?: boolean; children?: ReactNode } = {}) {
   const t = useT();
   const [savedArea, setArea] = useMapArea();
   const area = areaToggle ? savedArea : "sk";
@@ -131,6 +137,7 @@ export default function HomeTemperatureMap({ areaToggle = false }: { areaToggle?
           </div>
         </div>
       </div>
+      {children}
 
       {areaToggle ? (
         <div className="mx-auto flex w-full max-w-7xl flex-wrap items-start gap-x-3 px-4 sm:px-6">

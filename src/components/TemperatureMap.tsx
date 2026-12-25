@@ -11,6 +11,7 @@ import TempTrend from "@/components/TempTrend";
 import HeatLayer, { HEAT_SCALES, type HeatPoint } from "@/components/HeatLayer";
 import { useStationTrends } from "@/hooks/useStationTrends";
 import type { FeatureCollection } from "geojson";
+import { loadGeo } from "@/lib/geo-cache";
 import type { StationReading } from "@/lib/station-types";
 import { Loader2 } from "lucide-react";
 import { fmt1, fmtC } from "@/lib/format-num";
@@ -84,9 +85,8 @@ export default function TemperatureMap({ readings, className, area = "sk" }: Tem
 
   useEffect(() => {
     let alive = true;
-    fetch("/data/sk-districts.geojson")
-      .then((r) => r.json())
-      .then((d: FeatureCollection) => {
+    loadGeo()
+      .then((d) => {
         if (alive) setGeo(d);
       })
       .catch(() => undefined);

@@ -87,18 +87,20 @@ export default function SeasonalShortcuts({ now = new Date() }: { now?: Date }) 
       >
         {title}
       </h2>
-      <div className="grid gap-2 sm:grid-cols-3">
+      <div className="grid grid-cols-3 gap-2">
         {tiles.map((tile) => (
           <Link
             key={tile.title}
             to={tile.to}
             search={tile.search as never}
-            className="flex items-start gap-3 rounded-xl border border-border bg-card/60 p-3 transition-colors hover:bg-accent"
+            className="flex flex-col items-center gap-1.5 rounded-xl border border-border bg-card/60 p-2.5 text-center sm:flex-row sm:items-start sm:gap-3 sm:p-3 sm:text-left transition-colors hover:bg-accent"
           >
             <tile.icon className="mt-0.5 h-5 w-5 shrink-0 text-primary" />
             <span>
-              <span className="block text-sm font-semibold">{tile.title}</span>
-              <span className="block text-xs text-muted-foreground">{tile.text}</span>
+              <span className="block text-xs font-semibold leading-tight sm:text-sm">
+                {tile.title}
+              </span>
+              <span className="hidden text-xs text-muted-foreground sm:block">{tile.text}</span>
             </span>
           </Link>
         ))}

@@ -74,11 +74,6 @@ export default function SiteFooter() {
               </Link>
             </li>
             <li>
-              <Link to="/partneri" className="hover:text-foreground">
-                Partneri
-              </Link>
-            </li>
-            <li>
               <Link to="/nahlasit-chybu" className="hover:text-foreground">
                 {t("nav.bottom.bug")}
               </Link>

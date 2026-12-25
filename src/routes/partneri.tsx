@@ -3,7 +3,9 @@ import { CloudDrizzle, Mail } from "lucide-react";
 
 export const Route = createFileRoute("/partneri")({
   head: () => ({
+    // kým nemáme partnerov, stránka nie je v pätičke ani vo vyhľadávačoch
     meta: [
+      { name: "robots", content: "noindex" },
       { property: "og:url", content: "https://swsko.sk/partneri" },
       { title: "Partneri — Severe Weather Slovakia" },
       {

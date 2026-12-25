@@ -201,7 +201,7 @@ export default function MapConsole() {
   }
 
   return (
-    <div className="relative flex min-h-[calc(100dvh-4rem)] w-full flex-col lg:h-[calc(100dvh-4rem)] lg:flex-row">
+    <div className="relative flex min-h-[calc(100dvh-4rem)] w-full bg-background flex-col lg:h-[calc(100dvh-4rem)] lg:flex-row">
       <div className="flex min-h-0 flex-1 flex-col">
         {/* výber vrstiev — dá sa zapnúť ľubovoľná kombinácia; bez posúvania na mobile */}
         <div className="grid grid-cols-5 gap-1 border-b border-border bg-background/80 p-1.5 backdrop-blur sm:flex sm:items-center sm:gap-1.5 sm:px-2 sm:py-2">

@@ -2,6 +2,8 @@ import { createServerFn } from "@tanstack/react-start";
 import { z } from "zod";
 import { requireSupabaseAuth } from "@/integrations/supabase/auth-middleware";
 import { createServerSupabaseClient } from "./supabase-helpers";
+import { forecastExcerpt } from "./forecast-excerpt";
+import { stripImageMarkers } from "./inline-images";
 
 const forecastSchema = z.object({
   id: z.string(),
@@ -26,6 +28,26 @@ export const listPublishedForecasts = createServerFn({ method: "GET" }).handler(
   if (error) throw error;
   return z.array(forecastSchema).parse(data ?? []);
 });
+
+export type LatestForecast = { id: string; title: string; published_at: string; excerpt: string };
+
+/** Najnovšia zverejnená predpoveď pre úvod – len nadpis a krátky úryvok. */
+export const getLatestForecast = createServerFn({ method: "GET" }).handler(
+  async (): Promise<LatestForecast | null> => {
+    const supabase = createServerSupabaseClient();
+    const { data, error } = await supabase
+      .from("forecasts")
+      .select("id, title, content, published_at")
+      .eq("is_published", true)
+      .order("published_at", { ascending: false })
+      .limit(1)
+      .maybeSingle();
+    if (error) throw error;
+    if (!data) return null;
+    const { content, ...rest } = data;
+    return { ...rest, excerpt: forecastExcerpt(stripImageMarkers(content)) };
+  },
+);
 
 export const listAllForecasts = createServerFn({ method: "GET" })
   .middleware([requireSupabaseAuth])

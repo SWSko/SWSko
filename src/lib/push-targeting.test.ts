@@ -1,5 +1,5 @@
 import { describe, expect, it, vi } from "vitest";
-import { selectSubscribers, targetOkresy } from "./push-targeting.server";
+import { selectSubscribers, targetOkresy, watchedMorningOkresy } from "./push-targeting.server";
 import { canonicalOkres, okresAtPoint } from "./place-okres";
 
 type Profile = Record<string, unknown> & { id: string };
@@ -102,6 +102,22 @@ describe("cielenie upozornení", () => {
     expect(await ids(admin, "frost", "Žilina")).toEqual(["in"]);
     expect(await ids(admin, "frost", "Bytča")).toEqual([]);
     expect(await ids(admin, "frost", "Košice - okolie")).toEqual(["fav"]);
+  });
+
+  it("ranný súhrn: len opt-in a len domovský okres", async () => {
+    const admin = fakeAdmin([
+      { id: "in", home_okres: "Žilina", notif_morning: true },
+      { id: "out", home_okres: "Žilina" },
+      {
+        id: "fav",
+        home_okres: "Senica",
+        notif_morning: true,
+        favorite_places: [{ name: "Žilina", okres: "Žilina", country: "SK" }],
+      },
+    ]);
+    expect(await ids(admin, "morning", "Žilina")).toEqual(["in"]);
+    expect(await ids(admin, "morning", "Bytča")).toEqual([]);
+    expect(await watchedMorningOkresy(admin)).toHaveLength(2);
   });
 
   it("blížiace sa zrážky: vlastné okresy; Upozornenie SWS aj susedia", async () => {

@@ -16,21 +16,12 @@ export function CookieBanner() {
 
   function accept() {
     try {
-      localStorage.setItem(KEY, "accepted");
+      localStorage.setItem(KEY, "seen");
     } catch {
       /* ignore */
     }
     setVisible(false);
   }
-  function reject() {
-    try {
-      localStorage.setItem(KEY, "rejected");
-    } catch {
-      /* ignore */
-    }
-    setVisible(false);
-  }
-
   if (!visible) return null;
 
   return (
@@ -54,16 +45,10 @@ export function CookieBanner() {
       </p>
       <div className="flex shrink-0 gap-2 sm:mt-3 sm:flex-wrap sm:justify-end">
         <button
-          onClick={reject}
-          className="rounded-md border border-border px-3 py-1.5 text-xs font-medium text-muted-foreground hover:text-foreground"
-        >
-          Odmietnuť
-        </button>
-        <button
           onClick={accept}
           className="rounded-md bg-primary px-3 py-1.5 text-xs font-semibold text-primary-foreground hover:bg-primary/90"
         >
-          Prijať
+          Rozumiem
         </button>
       </div>
     </div>

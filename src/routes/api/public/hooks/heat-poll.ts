@@ -4,6 +4,7 @@ import { runJob } from "@/lib/job-runs.server";
 /**
  * Pravidelná kontrola teplotných extrémov: horúčava ide ako hlásenie do mapy,
  * mráz len ako push používateľom so zapnutým upozornením (do mapy sa nepridáva).
+ * Ráno po siedmej odtiaľto odchádza aj súhrn pre domovský okres (morning-push).
  * Popritom predlžuje hlásenia hmly a poľadovice, ak ich stanica SHMÚ stále meria.
  */
 export const Route = createFileRoute("/api/public/hooks/heat-poll")({
@@ -17,7 +18,8 @@ export const Route = createFileRoute("/api/public/hooks/heat-poll")({
           const { detectFrostPush } = await import("@/lib/frost-push.server");
           const { detectQuakePush } = await import("@/lib/quake-push.server");
           const { extendReportsFromStations } = await import("@/lib/report-extend.server");
-          const [heat, frostPush, quakePush, reportExtend] = await Promise.all([
+          const { sendMorningDigest } = await import("@/lib/morning-push.server");
+          const [heat, frostPush, quakePush, reportExtend, morning] = await Promise.all([
             detectHeat(supabaseAdmin, origin),
             detectFrostPush(supabaseAdmin, origin),
             // výpadok katalógu EMSC nesmie zhodiť horúčavu a mráz
@@ -28,8 +30,11 @@ export const Route = createFileRoute("/api/public/hooks/heat-poll")({
             extendReportsFromStations(supabaseAdmin).catch((e: unknown) => ({
               error: e instanceof Error ? e.message : String(e),
             })),
+            sendMorningDigest(supabaseAdmin).catch((e: unknown) => ({
+              error: e instanceof Error ? e.message : String(e),
+            })),
           ]);
-          return { heat, frostPush, quakePush, reportExtend };
+          return { heat, frostPush, quakePush, reportExtend, morning };
         });
       },
     },

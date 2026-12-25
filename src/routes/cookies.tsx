@@ -31,7 +31,8 @@ function CookiesPage() {
           <strong>Nevyhnutné:</strong> udržiavajú prihlásenie a stav aplikácie.
         </li>
         <li>
-          <strong>Funkčné:</strong> ukladajú vaše preferencie (napr. súhlas s cookies).
+          <strong>Funkčné:</strong> ukladajú vaše preferencie (napr. vzhľad webu alebo zavretie
+          lišty o cookies).
         </li>
       </ul>
       <h2>Cookies tretích strán</h2>

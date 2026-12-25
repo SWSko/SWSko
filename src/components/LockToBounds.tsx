@@ -1,6 +1,7 @@
 import { useEffect, useState } from "react";
 import { GeoJSON, Pane, useMap } from "react-leaflet";
 import type { FeatureCollection } from "geojson";
+import { loadGeo } from "@/lib/geo-cache";
 import { LatLngBounds, latLngBounds, type LatLngBoundsExpression } from "leaflet";
 import { outlineOf } from "@/lib/geo-outline";
 
@@ -45,9 +46,8 @@ export function useSkOutline() {
   const [g, setG] = useState<FeatureCollection | null>(null);
   useEffect(() => {
     let cancel = false;
-    fetch("/data/sk-districts.geojson")
-      .then((r) => r.json())
-      .then((d: FeatureCollection) => !cancel && setG(outlineOf(d)))
+    loadGeo()
+      .then((d) => !cancel && setG(outlineOf(d)))
       .catch(() => {});
     return () => {
       cancel = true;

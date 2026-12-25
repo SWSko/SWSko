@@ -79,6 +79,11 @@ const NOTIF_FIELDS = [
   },
   { key: "notif_frost", labelKey: "profile.notifFrostLabel", hintKey: "profile.notifFrostHint" },
   { key: "notif_quake", labelKey: "profile.notifQuakeLabel", hintKey: "profile.notifQuakeHint" },
+  {
+    key: "notif_morning",
+    labelKey: "profile.notifMorningLabel",
+    hintKey: "profile.notifMorningHint",
+  },
 ] as const;
 
 type ProfileTab = "miesta" | "upozornenia" | "ucet";
@@ -188,6 +193,7 @@ function ProfilePage() {
     notif_rain_nowcast: true,
     notif_frost: false,
     notif_quake: false,
+    notif_morning: false,
   });
   const [quiet, setQuiet] = useState({
     quiet_hours_enabled: false,
@@ -224,6 +230,7 @@ function ProfilePage() {
       notif_rain_nowcast: profile.notif_rain_nowcast,
       notif_frost: profile.notif_frost,
       notif_quake: profile.notif_quake,
+      notif_morning: profile.notif_morning,
     });
     setQuiet({
       quiet_hours_enabled: profile.quiet_hours_enabled,

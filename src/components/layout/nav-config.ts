@@ -175,6 +175,10 @@ export function navFor(country: CountryCode): NavEntry[] {
 
   return [
     { kind: "link", to: "/", labelKey: "nav.home" },
+    // radar, zrážky, blesky, vietor a hlásenia naraz (len Slovensko)
+    ...(country === "SK"
+      ? [{ kind: "link" as const, to: "/mapa", labelKey: "nav.console" as TranslationKey }]
+      : []),
     {
       // predpovede: tím SWS, modely po okresoch, ALADIN a výškové mapy
       kind: "group",
@@ -208,6 +212,16 @@ export function navFor(country: CountryCode): NavEntry[] {
                 to: "/odchylky",
                 labelKey: "nav.anomaly" as TranslationKey,
                 descKey: "nav.anomaly.desc" as TranslationKey,
+              },
+              {
+                to: "/uspesnost",
+                labelKey: "nav.accuracy" as TranslationKey,
+                descKey: "nav.accuracy.desc" as TranslationKey,
+              },
+              {
+                to: "/archiv",
+                labelKey: "nav.archive" as TranslationKey,
+                descKey: "nav.archive.desc" as TranslationKey,
               },
               {
                 to: "/bleskova-bilancia",

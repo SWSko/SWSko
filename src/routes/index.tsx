@@ -3,6 +3,7 @@ import HomePage from "@/components/HomePage";
 import { listActiveFlashNews } from "@/lib/flash-news.functions";
 import { getStormForecast } from "@/lib/storm-forecast.functions";
 import { getSkObservations } from "@/lib/observations.functions";
+import { getLatestForecast } from "@/lib/forecasts.functions";
 import { getDayRecords } from "@/lib/day-records.functions";
 import { useQueryClient } from "@tanstack/react-query";
 import { useState } from "react";
@@ -65,6 +66,7 @@ const HOME_QUERIES: Array<[unknown[], () => Promise<unknown>, number]> = [
   [["storm-forecast"], () => getStormForecast({ data: { kind: "burky" } }), 5 * 60_000],
   [["snow-forecast"], () => getStormForecast({ data: { kind: "sneh" } }), 5 * 60_000],
   [["day-records"], () => getDayRecords(), 5 * 60_000],
+  [["latest-forecast"], () => getLatestForecast(), 5 * 60_000],
 ];
 
 function SeededHomePage() {

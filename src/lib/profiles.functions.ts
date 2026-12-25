@@ -34,6 +34,7 @@ const profileSchema = z.object({
   notif_rain_nowcast: z.boolean().default(true),
   notif_frost: z.boolean().default(false),
   notif_quake: z.boolean().default(false),
+  notif_morning: z.boolean().default(false),
   quiet_hours_enabled: z.boolean().default(false),
   quiet_from: z.number().int().min(0).max(23).default(22),
   quiet_to: z.number().int().min(0).max(23).default(7),
@@ -41,10 +42,10 @@ const profileSchema = z.object({
 });
 
 /**
- * Opt-in voľby (mráz, zemetrasenia) sa čítajú a ukladajú zvlášť, aby chýbajúci
+ * Opt-in voľby (mráz, zemetrasenia, ranný súhrn) sa čítajú a ukladajú zvlášť, aby chýbajúci
  * stĺpec v databáze nerozbil načítanie ani uloženie zvyšku profilu.
  */
-type OptInColumn = "notif_frost" | "notif_quake";
+type OptInColumn = "notif_frost" | "notif_quake" | "notif_morning";
 // eslint-disable-next-line @typescript-eslint/no-explicit-any
 async function readOptIn(supabase: any, userId: string, column: OptInColumn): Promise<boolean> {
   const { data, error } = await supabase
@@ -81,6 +82,7 @@ export const getProfile = createServerFn({ method: "GET" })
       row["notif_countries"] = cleaned.length ? cleaned : ["SK"];
       row["notif_frost"] = await readOptIn(context.supabase, context.userId, "notif_frost");
       row["notif_quake"] = await readOptIn(context.supabase, context.userId, "notif_quake");
+      row["notif_morning"] = await readOptIn(context.supabase, context.userId, "notif_morning");
     }
     return profileSchema.parse(
       data ?? {
@@ -147,6 +149,7 @@ const profileFormSchema = z.object({
   notif_rain_nowcast: z.boolean().optional(),
   notif_frost: z.boolean().optional(),
   notif_quake: z.boolean().optional(),
+  notif_morning: z.boolean().optional(),
   quiet_hours_enabled: z.boolean().optional(),
   quiet_from: z.number().int().min(0).max(23).optional(),
   quiet_to: z.number().int().min(0).max(23).optional(),
@@ -227,6 +230,15 @@ export const updateProfile = createServerFn({ method: "POST" })
         .eq("id", context.userId);
       if (quakeError && data.notif_quake) {
         throw new Error("Upozornenia na zemetrasenia zatiaľ nie je možné zapnúť.");
+      }
+    }
+    if (data.notif_morning !== undefined) {
+      const { error: morningError } = await context.supabase
+        .from("profiles")
+        .update({ notif_morning: data.notif_morning } as never)
+        .eq("id", context.userId);
+      if (morningError && data.notif_morning) {
+        throw new Error("Ranný súhrn zatiaľ nie je možné zapnúť.");
       }
     }
     return { ok: true };

@@ -5,7 +5,16 @@ import type { PushRow } from "@/lib/notifications.server";
 import { okresWithNeighbors, normalizeOkres } from "@/lib/okres-neighbors";
 
 export type PushKind =
-  "flash" | "forecast" | "article" | "storm" | "report" | "wind" | "nowcast" | "frost" | "quake";
+  | "flash"
+  | "forecast"
+  | "article"
+  | "storm"
+  | "report"
+  | "wind"
+  | "nowcast"
+  | "frost"
+  | "quake"
+  | "morning";
 
 type Admin = SupabaseClient<Database>;
 
@@ -19,6 +28,7 @@ const PREF_COLUMN: Record<PushKind, string> = {
   nowcast: "notif_rain_nowcast",
   frost: "notif_frost",
   quake: "notif_quake",
+  morning: "notif_morning",
 };
 
 const normalize = normalizeOkres;
@@ -63,6 +73,7 @@ type TargetingData = {
   staffIds: Set<string>;
   frostOptIn: Set<string>;
   quakeOptIn: Set<string>;
+  morningOptIn: Set<string>;
 };
 
 /** Databáza vracia najviac 1000 riadkov naraz – čítame po stránkach. */
@@ -104,6 +115,7 @@ async function fetchTargetingData(supabaseAdmin: Admin): Promise<TargetingData> 
   const staffIds = new Set<string>();
   const frostOptIn = new Set<string>();
   const quakeOptIn = new Set<string>();
+  const morningOptIn = new Set<string>();
   const profiles: TargetingData["profiles"] = [];
   for (const ids of chunks) {
     const { data: roles } = await supabaseAdmin
@@ -134,6 +146,16 @@ async function fetchTargetingData(supabaseAdmin: Admin): Promise<TargetingData> 
         if (r.notif_quake === true) quakeOptIn.add(r.id);
       }
     }
+    // ranný súhrn: opt-in rovnako (stĺpec notif_morning, migrácia 0023)
+    const { data: morning, error: morningError } = await supabaseAdmin
+      .from("profiles")
+      .select("id, notif_morning" as "id")
+      .in("id", ids);
+    if (!morningError) {
+      for (const r of (morning ?? []) as unknown as { id: string; notif_morning?: boolean }[]) {
+        if (r.notif_morning === true) morningOptIn.add(r.id);
+      }
+    }
     const { data: rows, error } = await supabaseAdmin
       .from("profiles")
       .select(
@@ -162,7 +184,19 @@ async function fetchTargetingData(supabaseAdmin: Admin): Promise<TargetingData> 
         )) ?? row["home_okres"];
     }
   }
-  return { subs, profiles, staffIds, frostOptIn, quakeOptIn };
+  return { subs, profiles, staffIds, frostOptIn, quakeOptIn, morningOptIn };
+}
+
+/** Slovenské domovské okresy, z ktorých si niekto zapol ranný súhrn (zjednotené názvy). */
+export async function watchedMorningOkresy(supabaseAdmin: Admin): Promise<string[]> {
+  const { profiles, morningOptIn } = await loadTargetingData(supabaseAdmin);
+  const out = new Set<string>();
+  for (const row of profiles) {
+    const home = row["home_okres"];
+    if (!morningOptIn.has(row.id) || (row["home_country"] ?? "SK") !== "SK") continue;
+    if (typeof home === "string" && home) out.add(normalize(home));
+  }
+  return [...out].sort();
 }
 
 /**
@@ -222,7 +256,7 @@ export async function selectSubscribers(
     anyCountry?: boolean;
   },
 ): Promise<PushRow[]> {
-  const { subs, profiles, staffIds, frostOptIn, quakeOptIn } =
+  const { subs, profiles, staffIds, frostOptIn, quakeOptIn, morningOptIn } =
     await loadTargetingData(supabaseAdmin);
   if (!subs.length) return [];
 
@@ -237,6 +271,8 @@ export async function selectSubscribers(
       hasAnyLocation: boolean;
       /** Domovský okres a okresy obľúbených miest – bez susedov. */
       ownOkresy: string[];
+      /** Len domovský okres (ranný súhrn). */
+      homeOkres: string;
     }
   >();
   const hour = localHour();
@@ -279,12 +315,15 @@ export async function selectSubscribers(
             ? frostOptIn.has(p.id)
             : kind === "quake"
               ? quakeOptIn.has(p.id)
-              : row[PREF_COLUMN[kind]] !== false,
+              : kind === "morning"
+                ? morningOptIn.has(p.id)
+                : row[PREF_COLUMN[kind]] !== false,
         allOkresy: row["notif_storm_all"] === true,
         quiet:
           row["quiet_hours_enabled"] === true &&
           inQuietWindow(hour, Number(row["quiet_from"] ?? 22), Number(row["quiet_to"] ?? 7)) &&
           !(severe && row["quiet_allow_severe"] !== false),
+        homeOkres: home ? normalize(home) : "",
         ownOkresy: [
           ...new Set([
             ...(home ? [normalize(home)] : []),
@@ -320,6 +359,11 @@ export async function selectSubscribers(
           !!target &&
           pref.ownOkresy.includes(target)
         );
+      }
+      // Ranný súhrn: len zapnutá voľba a len domovský okres.
+      if (kind === "morning") {
+        const pref = s.user_id ? prefs.get(s.user_id) : undefined;
+        return !!pref && pref.enabled && !pref.quiet && !!target && pref.homeOkres === target;
       }
       // Zemetrasenia: len prihlásení so zapnutou voľbou, podľa krajiny (nie okresu).
       if (kind === "quake") {

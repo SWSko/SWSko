@@ -13,6 +13,7 @@ import HomeDistrictWarnings from "@/components/HomeDistrictWarnings";
 import HomeDayRecords from "@/components/HomeDayRecords";
 
 import HomeTemperatureMap from "@/components/HomeTemperatureMap";
+import HomeLatestForecast from "@/components/HomeLatestForecast";
 import SetupReminder from "@/components/SetupReminder";
 import SeasonalShortcuts from "@/components/SeasonalShortcuts";
 import { useHomeCountry } from "@/hooks/useHomeCountry";
@@ -127,7 +128,6 @@ function SkHome() {
           <SetupReminder />
         </SectionBoundary>
       </ClientOnly>
-      <SeasonalShortcuts />
       <ClientOnly fallback={null}>
         <SectionBoundary>
           <HomeDistrictWarnings />
@@ -147,6 +147,12 @@ function SkHome() {
       <SectionBoundary>
         <StaleDataNotice />
       </SectionBoundary>
+      {/* dáta prídu zo servera spolu s HTML (routes/index.tsx) – bez poskakovania */}
+      <SectionBoundary>
+        <HomeTemperatureMap>
+          <HomeLatestForecast />
+        </HomeTemperatureMap>
+      </SectionBoundary>
       {/* „Tu a teraz“ (poloha) a „Moje počasie“ (domovský okres) v jednej karte */}
       {/* na mobile je „Tu a teraz“ v spodnej lište (/tu-a-teraz) – na úvode šetríme miesto */}
       <div className="hidden sm:block">
@@ -154,10 +160,7 @@ function SkHome() {
           <HereNow />
         </SectionBoundary>
       </div>
-      {/* dáta prídu zo servera spolu s HTML (routes/index.tsx) – bez poskakovania */}
-      <SectionBoundary>
-        <HomeTemperatureMap />
-      </SectionBoundary>
+      <SeasonalShortcuts />
       <SectionBoundary>
         <HomeDayRecords />
       </SectionBoundary>

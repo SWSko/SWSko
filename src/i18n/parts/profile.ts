@@ -77,6 +77,9 @@ export const sk = {
     "Podľa radaru a zrážkomerných staníc SHMÚ – keď majú v tvojom okrese alebo okrese obľúbeného miesta začať zrážky do ~45 minút, alebo práve začali.",
   "profile.notifFrostLabel": "Hrozba mrazu",
   "profile.notifQuakeLabel": "Zemetrasenia",
+  "profile.notifMorningLabel": "Ranný súhrn",
+  "profile.notifMorningHint":
+    "Každé ráno po siedmej počasie na dnes v tvojom domovskom okrese: teplota, zrážky a riziko dňa. Len pre okresy na Slovensku; tiché hodiny majú prednosť.",
   "profile.notifQuakeHint":
     "Otras v tvojej krajine alebo tesne za hranicou: na Slovensku od magnitúdy 2,5, v Česku, Rakúsku a Maďarsku od 3, v Poľsku od 3,5. Silné otrasy (od 4,5) z celej strednej Európy.",
   "profile.notifFrostHint":

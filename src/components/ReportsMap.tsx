@@ -15,6 +15,7 @@ import markerIcon from "leaflet/dist/images/marker-icon.png";
 import markerIcon2x from "leaflet/dist/images/marker-icon-2x.png";
 import markerShadow from "leaflet/dist/images/marker-shadow.png";
 import type { Feature, FeatureCollection } from "geojson";
+import { loadGeo } from "@/lib/geo-cache";
 import type { Report } from "@/lib/reports.functions";
 import { JAV_STYLE, javBreakdown, styleForJav } from "@/lib/jav-style";
 import { DISTRICT_BASE_STYLE } from "@/lib/geo-utils";
@@ -193,9 +194,8 @@ export default function ReportsMap({
 
   useEffect(() => {
     let cancel = false;
-    fetch(geoUrl)
-      .then((r) => r.json())
-      .then((d: FeatureCollection) => {
+    loadGeo(geoUrl)
+      .then((d) => {
         if (!cancel) setGeo(d);
       })
       .catch(() => {});
