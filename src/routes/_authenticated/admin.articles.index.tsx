@@ -2,6 +2,7 @@ import { createFileRoute, Link } from "@tanstack/react-router";
 import { useServerFn } from "@tanstack/react-start";
 import { useQuery } from "@tanstack/react-query";
 import { listAllArticles, deleteArticle, type ArticleListItem } from "@/lib/articles.functions";
+import { MUSE_AUTHOR } from "@/lib/muse-article";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent } from "@/components/ui/card";
 import { PlusIcon, PencilIcon, TrashIcon, Loader2Icon } from "lucide-react";
@@ -15,6 +16,12 @@ export const Route = createFileRoute("/_authenticated/admin/articles/")({
     ],
   }),
 });
+
+const STATUS_LABEL: Record<string, string> = {
+  published: "Publikované",
+  draft: "Koncept",
+  archived: "Archivované",
+};
 
 function AdminArticlesPage() {
   const fetchArticles = useServerFn(listAllArticles);
@@ -58,8 +65,9 @@ function AdminArticlesPage() {
                   <div>
                     <h3 className="font-semibold text-foreground">{article.title}</h3>
                     <p className="text-sm text-muted-foreground">
-                      {article.status === "published" ? "Publikované" : "Koncept"} •{" "}
+                      {STATUS_LABEL[article.status] ?? "Koncept"} •{" "}
                       {article.category?.name ?? "Bez kategórie"}
+                      {article.author_name === MUSE_AUTHOR ? " • napísal Muse (AI)" : null}
                     </p>
                   </div>
                   <div className="flex gap-2">

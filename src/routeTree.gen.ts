@@ -164,6 +164,8 @@ import { Route as ApiPublicHooksStationRecordsRebuildRouteImport } from './route
 import { Route as ApiPublicHooksTempExtremesBackfillRouteImport } from './routes/api/public/hooks/temp-extremes-backfill'
 import { Route as ApiPublicHooksTempExtremesPollRouteImport } from './routes/api/public/hooks/temp-extremes-poll'
 import { Route as ApiPublicHooksWindPollRouteImport } from './routes/api/public/hooks/wind-poll'
+import { Route as ApiPublicMuseArticlesRouteImport } from './routes/api/public/muse/articles'
+import { Route as ApiPublicMuseDocsRouteImport } from './routes/api/public/muse/docs'
 import { Route as ApiPublicReportPhotoNameRouteImport } from './routes/api/public/report-photo/$name'
 import { Route as ApiPublicSnowPhotoNameRouteImport } from './routes/api/public/snow-photo/$name'
 import { Route as ApiPublicTilesBasemapRouteImport } from './routes/api/public/tiles/basemap'
@@ -1002,6 +1004,16 @@ const ApiPublicHooksWindPollRoute = ApiPublicHooksWindPollRouteImport.update({
   path: '/api/public/hooks/wind-poll',
   getParentRoute: () => rootRouteImport,
 } as any)
+const ApiPublicMuseArticlesRoute = ApiPublicMuseArticlesRouteImport.update({
+  id: '/api/public/muse/articles',
+  path: '/api/public/muse/articles',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const ApiPublicMuseDocsRoute = ApiPublicMuseDocsRouteImport.update({
+  id: '/api/public/muse/docs',
+  path: '/api/public/muse/docs',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const ApiPublicReportPhotoNameRoute =
   ApiPublicReportPhotoNameRouteImport.update({
     id: '/api/public/report-photo/$name',
@@ -1243,6 +1255,8 @@ export interface FileRoutesByFullPath {
   '/api/public/hooks/temp-extremes-backfill': typeof ApiPublicHooksTempExtremesBackfillRoute
   '/api/public/hooks/temp-extremes-poll': typeof ApiPublicHooksTempExtremesPollRoute
   '/api/public/hooks/wind-poll': typeof ApiPublicHooksWindPollRoute
+  '/api/public/muse/articles': typeof ApiPublicMuseArticlesRoute
+  '/api/public/muse/docs': typeof ApiPublicMuseDocsRoute
   '/api/public/report-photo/$name': typeof ApiPublicReportPhotoNameRoute
   '/api/public/snow-photo/$name': typeof ApiPublicSnowPhotoNameRoute
   '/api/public/tiles/basemap': typeof ApiPublicTilesBasemapRoute
@@ -1409,6 +1423,8 @@ export interface FileRoutesByTo {
   '/api/public/hooks/temp-extremes-backfill': typeof ApiPublicHooksTempExtremesBackfillRoute
   '/api/public/hooks/temp-extremes-poll': typeof ApiPublicHooksTempExtremesPollRoute
   '/api/public/hooks/wind-poll': typeof ApiPublicHooksWindPollRoute
+  '/api/public/muse/articles': typeof ApiPublicMuseArticlesRoute
+  '/api/public/muse/docs': typeof ApiPublicMuseDocsRoute
   '/api/public/report-photo/$name': typeof ApiPublicReportPhotoNameRoute
   '/api/public/snow-photo/$name': typeof ApiPublicSnowPhotoNameRoute
   '/api/public/tiles/basemap': typeof ApiPublicTilesBasemapRoute
@@ -1583,6 +1599,8 @@ export interface FileRoutesById {
   '/api/public/hooks/temp-extremes-backfill': typeof ApiPublicHooksTempExtremesBackfillRoute
   '/api/public/hooks/temp-extremes-poll': typeof ApiPublicHooksTempExtremesPollRoute
   '/api/public/hooks/wind-poll': typeof ApiPublicHooksWindPollRoute
+  '/api/public/muse/articles': typeof ApiPublicMuseArticlesRoute
+  '/api/public/muse/docs': typeof ApiPublicMuseDocsRoute
   '/api/public/report-photo/$name': typeof ApiPublicReportPhotoNameRoute
   '/api/public/snow-photo/$name': typeof ApiPublicSnowPhotoNameRoute
   '/api/public/tiles/basemap': typeof ApiPublicTilesBasemapRoute
@@ -1757,6 +1775,8 @@ export interface FileRouteTypes {
     | '/api/public/hooks/temp-extremes-backfill'
     | '/api/public/hooks/temp-extremes-poll'
     | '/api/public/hooks/wind-poll'
+    | '/api/public/muse/articles'
+    | '/api/public/muse/docs'
     | '/api/public/report-photo/$name'
     | '/api/public/snow-photo/$name'
     | '/api/public/tiles/basemap'
@@ -1923,6 +1943,8 @@ export interface FileRouteTypes {
     | '/api/public/hooks/temp-extremes-backfill'
     | '/api/public/hooks/temp-extremes-poll'
     | '/api/public/hooks/wind-poll'
+    | '/api/public/muse/articles'
+    | '/api/public/muse/docs'
     | '/api/public/report-photo/$name'
     | '/api/public/snow-photo/$name'
     | '/api/public/tiles/basemap'
@@ -2096,6 +2118,8 @@ export interface FileRouteTypes {
     | '/api/public/hooks/temp-extremes-backfill'
     | '/api/public/hooks/temp-extremes-poll'
     | '/api/public/hooks/wind-poll'
+    | '/api/public/muse/articles'
+    | '/api/public/muse/docs'
     | '/api/public/report-photo/$name'
     | '/api/public/snow-photo/$name'
     | '/api/public/tiles/basemap'
@@ -2226,6 +2250,8 @@ export interface RootRouteChildren {
   ApiPublicHooksTempExtremesBackfillRoute: typeof ApiPublicHooksTempExtremesBackfillRoute
   ApiPublicHooksTempExtremesPollRoute: typeof ApiPublicHooksTempExtremesPollRoute
   ApiPublicHooksWindPollRoute: typeof ApiPublicHooksWindPollRoute
+  ApiPublicMuseArticlesRoute: typeof ApiPublicMuseArticlesRoute
+  ApiPublicMuseDocsRoute: typeof ApiPublicMuseDocsRoute
   ApiPublicReportPhotoNameRoute: typeof ApiPublicReportPhotoNameRoute
   ApiPublicSnowPhotoNameRoute: typeof ApiPublicSnowPhotoNameRoute
   ApiPublicTilesBasemapRoute: typeof ApiPublicTilesBasemapRoute
@@ -3331,6 +3357,20 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof ApiPublicHooksWindPollRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/api/public/muse/articles': {
+      id: '/api/public/muse/articles'
+      path: '/api/public/muse/articles'
+      fullPath: '/api/public/muse/articles'
+      preLoaderRoute: typeof ApiPublicMuseArticlesRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/api/public/muse/docs': {
+      id: '/api/public/muse/docs'
+      path: '/api/public/muse/docs'
+      fullPath: '/api/public/muse/docs'
+      preLoaderRoute: typeof ApiPublicMuseDocsRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/api/public/report-photo/$name': {
       id: '/api/public/report-photo/$name'
       path: '/api/public/report-photo/$name'
@@ -3725,6 +3765,8 @@ const rootRouteChildren: RootRouteChildren = {
     ApiPublicHooksTempExtremesBackfillRoute,
   ApiPublicHooksTempExtremesPollRoute: ApiPublicHooksTempExtremesPollRoute,
   ApiPublicHooksWindPollRoute: ApiPublicHooksWindPollRoute,
+  ApiPublicMuseArticlesRoute: ApiPublicMuseArticlesRoute,
+  ApiPublicMuseDocsRoute: ApiPublicMuseDocsRoute,
   ApiPublicReportPhotoNameRoute: ApiPublicReportPhotoNameRoute,
   ApiPublicSnowPhotoNameRoute: ApiPublicSnowPhotoNameRoute,
   ApiPublicTilesBasemapRoute: ApiPublicTilesBasemapRoute,

@@ -29,6 +29,7 @@ const articleListItemSchema = z.object({
   status: z.string(),
   published_at: z.string().nullable(),
   created_at: z.string(),
+  author_name: z.string().nullable().optional(),
   category: z
     .object({
       id: z.string(),
@@ -83,7 +84,7 @@ export const listAllArticles = createServerFn({ method: "GET" })
     const { data, error } = await context.supabase
       .from("articles")
       .select(
-        "id, title, slug, perex, image_url, status, published_at, created_at, category:category_id(id, name, slug)",
+        "id, title, slug, perex, image_url, status, published_at, created_at, author_name, category:category_id(id, name, slug)",
       )
       .order("updated_at", { ascending: false });
 
@@ -120,11 +121,11 @@ const articleFormSchema = z.object({
 
 // Po zverejnení aktuality vytvoríme flash správu na úvodnej stránke (platnosť 6 h),
 // ktorá po kliknutí otvorí článok.
-async function flashForPublishedArticle(
+export async function flashForPublishedArticle(
   supabase: { from: (t: string) => any },
   title: string,
   slug: string,
-  authorId: string,
+  authorId: string | null,
 ) {
   const link = `/aktuality/${slug}`;
   const { data: existing } = await supabase
