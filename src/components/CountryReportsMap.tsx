@@ -3,7 +3,7 @@ import type { FeatureCollection } from "geojson";
 import { useQuery } from "@tanstack/react-query";
 import { listReports, type Report } from "@/lib/reports.functions";
 import { featureContains } from "@/lib/geo-utils";
-import QuickReport from "@/components/mapa/QuickReport";
+import QuickReport from "@/components/QuickReport";
 import ReportsMap from "@/components/ReportsMap";
 import { useT, type TranslationKey } from "@/i18n";
 import ReportsLoadNotice from "@/components/ReportsLoadNotice";

@@ -33,7 +33,7 @@ const SECTIONS: Array<[prefix: string, image: string]> = [
   ["/encyklopedia", "encyklopedia"],
   ["/diskusia", "diskusia"],
   ["/chat", "chat"],
-  ["/mapa", "mapa"],
+  ["/mapa", "radar"],
   ["/media", "media"],
   ["/partneri", "partneri"],
   ["/tu-a-teraz", "tu-a-teraz"],

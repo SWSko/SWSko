@@ -1,10 +1,4 @@
-import {
-  EVAL_STATIONS,
-  MEAN_MODEL,
-  modelLabel,
-  type ForecastEval,
-  type ModelSummary,
-} from "./forecast-eval";
+import { EVAL_STATIONS, MEAN_MODEL, modelLabel, type ForecastEval } from "./forecast-eval";
 
 export const ACCURACY_PERIODS = [7, 30] as const;
 export type AccuracyPeriod = (typeof ACCURACY_PERIODS)[number];
@@ -35,7 +29,7 @@ export type ForecastAccuracy = {
 };
 
 /** Priemerná chyba teploty z maxima a minima; ak jedno chýba, platí druhé. */
-function tempMae(m: ModelSummary): number | null {
+function tempMae(m: { tmaxMae: number | null; tminMae: number | null }): number | null {
   const list = [m.tmaxMae, m.tminMae].filter((v): v is number => v != null);
   return list.length ? Math.round((list.reduce((a, b) => a + b, 0) / list.length) * 10) / 10 : null;
 }
@@ -72,4 +66,32 @@ export function buildForecastAccuracy(evaluation: ForecastEval): ForecastAccurac
       }))
       .sort((a, b) => (a.tempMae ?? 99) - (b.tempMae ?? 99) || a.label.localeCompare(b.label)),
   };
+}
+
+/** Podiel v percentách ako „8 z 10“; desať z desiatich len pri plnej úspešnosti. */
+export function outOfTen(percent: number): number {
+  return percent >= 100 ? 10 : Math.min(9, Math.round(percent / 10));
+}
+
+export type DayRating = "great" | "good" | "partly" | "missed";
+
+/** Hranice slovného hodnotenia dňa: najväčšia chyba teploty [°C] a najmenší podiel dažďa [%]. */
+const RATINGS: ReadonlyArray<[DayRating, number, number]> = [
+  ["great", 1.2, 85],
+  ["good", 2, 70],
+  ["partly", 3, 50],
+];
+
+/** Priemerná odchýlka teploty dňa (maximum a minimum spolu) a slovné hodnotenie. */
+export function rateDay(d: {
+  tmaxMae: number | null;
+  tminMae: number | null;
+  rainHit: number | null;
+}): { temp: number | null; rating: DayRating | null } {
+  const temp = tempMae(d);
+  if (temp == null) return { temp, rating: null };
+  const hit = RATINGS.find(
+    ([, error, rain]) => temp <= error && (d.rainHit == null || d.rainHit >= rain),
+  );
+  return { temp, rating: hit?.[0] ?? "missed" };
 }

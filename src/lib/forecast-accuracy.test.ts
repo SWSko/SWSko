@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { buildForecastEval, EVAL_MODELS, EVAL_STATIONS, MEAN_MODEL } from "./forecast-eval";
-import { buildForecastAccuracy } from "./forecast-accuracy";
+import { buildForecastAccuracy, outOfTen, rateDay } from "./forecast-accuracy";
 
 const id = EVAL_STATIONS[0]!.id;
 const obs = (date: string) => ({ date, stationId: id, tmax: 10, tmin: 0, precip: 0, gust: null });
@@ -35,6 +35,19 @@ describe("verejná úspešnosť predpovedí", () => {
     expect(b).toBeLessThanOrEqual(c);
     expect(c).toBe(100);
     expect(out.mean!.rainHit).toBe(100);
+  });
+  it("podiel z desiatich nezaokrúhli na plný počet", () => {
+    expect([83, 96, 100, 4].map(outOfTen)).toEqual([8, 9, 10, 0]);
+  });
+  it("slovné hodnotenie dňa podľa teploty aj dažďa", () => {
+    const day = (tmaxMae: number | null, tminMae: number | null, rainHit: number | null) =>
+      rateDay({ tmaxMae, tminMae, rainHit }).rating;
+    expect(day(0.9, 0.8, 95)).toBe("great");
+    expect(day(0.9, 0.8, null)).toBe("great");
+    expect(day(1.4, 1, 75)).toBe("good");
+    expect(day(1, 1, 55)).toBe("partly");
+    expect(day(4, 4, 100)).toBe("missed");
+    expect(day(null, null, 90)).toBeNull();
   });
   it("bez údajov nespadne", () => {
     const empty = buildForecastAccuracy(buildForecastEval(7, [], []));

@@ -1,4 +1,4 @@
-import { createFileRoute, Link } from "@tanstack/react-router";
+import { createFileRoute } from "@tanstack/react-router";
 import { keepPreviousData, useQuery } from "@tanstack/react-query";
 import { useServerFn } from "@tanstack/react-start";
 import { Loader2Icon, TargetIcon } from "lucide-react";
@@ -43,7 +43,7 @@ function AccuracyPage() {
   });
 
   return (
-    <div className="mx-auto w-full max-w-5xl px-4 py-10 sm:px-6 sm:py-14">
+    <div className="mx-auto w-full max-w-3xl px-4 py-10 sm:px-6 sm:py-14">
       <header className="flex items-start gap-3">
         <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-gradient-primary text-primary-foreground shadow-glow">
           <TargetIcon className="h-5 w-5" />
@@ -53,14 +53,7 @@ function AccuracyPage() {
             Úspešnosť predpovedí
           </h1>
           <p className="text-sm text-muted-foreground">
-            Predpoveď na ďalší deň oproti tomu, čo namerali stanice ·{" "}
-            <Link
-              to="/predpoved-okresy"
-              search={{ okres: undefined }}
-              className="text-primary hover:underline"
-            >
-              predpoveď pre okresy
-            </Link>
+            Večer si odložíme predpoveď na zajtra a na druhý deň ju porovnáme so skutočnosťou.
           </p>
         </div>
       </header>
@@ -84,7 +77,7 @@ function AccuracyPage() {
                 : "text-muted-foreground hover:text-foreground"
             }`}
           >
-            Posledných {p} dní
+            {p === 7 ? "Týždeň" : "Mesiac"}
           </button>
         ))}
       </div>
