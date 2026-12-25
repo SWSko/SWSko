@@ -7,6 +7,8 @@ export type StoredTheme = ThemeMode | "system";
 
 export const THEME_STORAGE_KEY = "sws-theme";
 export const SKIN_STORAGE_KEY = "sws-skin";
+/** „0“ = blýskanie v pozadí Polárnej žiary je vypnuté. */
+export const LIGHTNING_STORAGE_KEY = "sws-lightning";
 
 /** Vzhľad pre každého, kto si nevybral iný (rovnako v skripte v __root.tsx). */
 export const DEFAULT_SKIN: Skin = "aurora";

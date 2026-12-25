@@ -1,5 +1,6 @@
 import { CheckIcon } from "lucide-react";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
+import { Switch } from "@/components/ui/switch";
 import { useTheme } from "@/hooks/useTheme";
 import type { Appearance } from "@/lib/skins";
 
@@ -16,7 +17,7 @@ const OPTIONS: Array<{
   {
     id: "aurora",
     label: "Polárna žiara",
-    hint: "Predvolený, tmavomodrý so siluetami oblakov a farebnými ikonami",
+    hint: "Predvolený, tmavomodrý s búrkovými oblakmi",
     bg: "radial-gradient(ellipse at 50% 0%, #1b4672 0%, #070d1a 75%)",
     card: "linear-gradient(150deg, #1a2d4f, #12203a)",
     line: "#2f4a75",
@@ -62,7 +63,7 @@ const OPTIONS: Array<{
 
 /** Výber vzhľadu webu; platí hneď a len v tomto prehliadači. */
 export default function AppearanceSettings() {
-  const { appearance, setAppearance, mounted } = useTheme();
+  const { appearance, setAppearance, lightning, setLightning, mounted } = useTheme();
   return (
     <Card className="border-border bg-surface">
       <CardHeader>
@@ -111,6 +112,20 @@ export default function AppearanceSettings() {
             })}
           </div>
         </fieldset>
+        {mounted && appearance === "aurora" ? (
+          <label className="mt-3 flex cursor-pointer items-center justify-between gap-3 rounded-xl border border-border p-3">
+            <span>
+              <span className="block text-sm font-semibold text-foreground">
+                Blýskanie v pozadí
+              </span>
+              <span className="block text-xs text-muted-foreground">
+                Oblaky sa občas jemne rozsvietia. Vypne sa aj samo, ak máš v zariadení obmedzené
+                animácie.
+              </span>
+            </span>
+            <Switch checked={lightning} onCheckedChange={setLightning} />
+          </label>
+        ) : null}
       </CardContent>
     </Card>
   );

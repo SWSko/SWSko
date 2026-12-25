@@ -18,6 +18,7 @@ import { supabase } from "@/integrations/supabase/client";
 import { UpdateChecker } from "@/components/UpdateChecker";
 import SiteHeader from "@/components/layout/SiteHeader";
 import SiteFooter from "@/components/layout/SiteFooter";
+import StormSky from "@/components/layout/StormSky";
 import ReportFab from "@/components/layout/ReportFab";
 import { LanguageProvider } from "@/i18n";
 import { useDailyVisit } from "@/hooks/useDailyVisit";
@@ -215,7 +216,8 @@ function RootComponent() {
   return (
     <QueryClientProvider client={queryClient}>
       <LanguageProvider>
-        <div className="sws-app flex min-h-screen flex-col bg-background text-foreground">
+        <div className="sws-app relative flex min-h-screen flex-col bg-background text-foreground">
+          <StormSky />
           <SiteHeader />
           <main className="flex-1">
             <Outlet />

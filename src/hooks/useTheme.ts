@@ -3,6 +3,7 @@ import {
   appearanceOf,
   DEFAULT_SKIN,
   isSkin,
+  LIGHTNING_STORAGE_KEY,
   SKIN_STORAGE_KEY,
   THEME_COLORS,
   THEME_STORAGE_KEY,
@@ -61,6 +62,7 @@ function applyTheme(theme: ThemeMode, skin: Skin | null) {
 export function useTheme() {
   const [theme, setTheme] = useState<ThemeMode>("dark");
   const [appearance, setAppearanceState] = useState<Appearance>(DEFAULT_SKIN);
+  const [lightning, setLightningState] = useState(true);
   const [mounted, setMounted] = useState(false);
 
   useEffect(() => {
@@ -70,6 +72,7 @@ export function useTheme() {
       const next = stored === "system" ? systemTheme() : (stored ?? "dark");
       setTheme(next);
       setAppearanceState(appearanceOf(stored, skin));
+      setLightningState(read(LIGHTNING_STORAGE_KEY) !== "0");
       applyTheme(next, skin);
     };
     setMounted(true);
@@ -99,5 +102,10 @@ export function useTheme() {
     window.dispatchEvent(new Event(CHANGE_EVENT));
   }, []);
 
-  return { theme, appearance, setAppearance, toggle, mounted };
+  const setLightning = useCallback((on: boolean) => {
+    write(LIGHTNING_STORAGE_KEY, on ? null : "0");
+    window.dispatchEvent(new Event(CHANGE_EVENT));
+  }, []);
+
+  return { theme, appearance, setAppearance, lightning, setLightning, toggle, mounted };
 }
