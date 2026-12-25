@@ -359,6 +359,16 @@
   transform: translateX(-50%);
   background: url("./assets/burka/oblaky.webp") 0 0 / 100% 100% no-repeat;
 }
+/* prechod do stratena robí prehliadač, v obrázku by po kompresii vznikli pásy */
+.sws-sky::before {
+  mask-image: linear-gradient(
+    #000 38%,
+    rgb(0 0 0 / 0.84) 53.5%,
+    rgb(0 0 0 / 0.5) 69%,
+    rgb(0 0 0 / 0.16) 84.5%,
+    transparent
+  );
+}
 .sws-flash {
   opacity: 0;
 }
