@@ -14,6 +14,15 @@ const OPTIONS: Array<{
   accent: string;
 }> = [
   {
+    id: "aurora",
+    label: "Polárna žiara",
+    hint: "Predvolený, tmavomodrý so siluetami oblakov a farebnými ikonami",
+    bg: "radial-gradient(ellipse at 50% 0%, #1b4672 0%, #070d1a 75%)",
+    card: "linear-gradient(150deg, #1a2d4f, #12203a)",
+    line: "#2f4a75",
+    accent: "linear-gradient(135deg, #00e0ff, #0a7bff)",
+  },
+  {
     id: "system",
     label: "Podľa zariadenia",
     hint: "Svetlý alebo tmavý podľa telefónu či počítača",
@@ -48,15 +57,6 @@ const OPTIONS: Array<{
     card: "#2b3142",
     line: "#7f8f2f",
     accent: "#d4ff00",
-  },
-  {
-    id: "aurora",
-    label: "Polárna žiara",
-    hint: "Tmavomodrý s tyrkysovou žiarou a farebnými ikonami",
-    bg: "radial-gradient(circle at 85% 90%, #0e5560 0%, #070d1a 60%)",
-    card: "linear-gradient(150deg, #1a2d4f, #12203a)",
-    line: "#2f4a75",
-    accent: "linear-gradient(135deg, #00e0ff, #0a7bff)",
   },
 ];
 

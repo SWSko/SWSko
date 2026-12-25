@@ -105,7 +105,7 @@ export const Route = createRootRouteWithContext<{ queryClient: QueryClient }>()(
       },
       { property: "og:type", content: "website" },
       { name: "twitter:card", content: "summary_large_image" },
-      { name: "theme-color", content: "#0b1220" },
+      { name: "theme-color", content: "#0b1528" },
       { name: "apple-mobile-web-app-capable", content: "yes" },
       { name: "apple-mobile-web-app-status-bar-style", content: "black-translucent" },
       { name: "apple-mobile-web-app-title", content: "SWS" },
@@ -140,8 +140,9 @@ export const Route = createRootRouteWithContext<{ queryClient: QueryClient }>()(
           "(function(){var l=document.createElement('link');l.rel='stylesheet';l.href='https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap';document.head.appendChild(l);})();",
       },
       {
+        // bez voľby platí Polárna žiara (DEFAULT_SKIN); vložený widget sa riadi zariadením
         children:
-          "(function(){try{var s=localStorage.getItem('sws-theme');var d=s==='dark'||(s!=='light'&&window.matchMedia('(prefers-color-scheme: dark)').matches);var r=document.documentElement;r.classList.toggle('dark',d);r.style.colorScheme=d?'dark':'light';var k=localStorage.getItem('sws-skin');if(k==='neon'||k==='aurora')r.dataset.skin=k;}catch(e){document.documentElement.classList.add('dark');}})();",
+          "(function(){try{var s=localStorage.getItem('sws-theme')||(location.pathname.indexOf('/widget/')===0?'system':'');var d=s==='dark'||!s||(s==='system'&&window.matchMedia('(prefers-color-scheme: dark)').matches);var r=document.documentElement;r.classList.toggle('dark',d);r.style.colorScheme=d?'dark':'light';var k=localStorage.getItem('sws-skin')||(s?'':'aurora');if(k==='neon'||k==='aurora')r.dataset.skin=k;}catch(e){document.documentElement.classList.add('dark');document.documentElement.dataset.skin='aurora';}})();",
       },
       {
         type: "application/ld+json",

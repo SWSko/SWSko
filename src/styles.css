@@ -304,9 +304,13 @@
   --sidebar-accent: #1d3055;
   --sidebar-border: #2c4570;
   --sidebar-ring: #2bbcf7;
-  --gradient-hero:
-    radial-gradient(ellipse 80% 70% at 50% 0%, rgb(20 160 190 / 0.4), transparent 70%),
-    linear-gradient(180deg, #0c1c33, #0d1930);
+  /* dole úplne priehľadné, aby úvod plynulo prešiel do pozadia stránky */
+  --gradient-hero: radial-gradient(
+    ellipse 75% 100% at 50% 0%,
+    rgb(20 130 190 / 0.38),
+    rgb(20 130 190 / 0.14) 45%,
+    transparent 95%
+  );
   --gradient-primary: linear-gradient(135deg, #0784c4, #0a5cf0);
   --shadow-glow: 0 4px 22px -4px rgb(0 190 255 / 0.6);
   --card-line: #2c4570;
@@ -325,12 +329,16 @@
     radial-gradient(60% 2px at 50% 0, rgb(34 227 245 / 0.85), transparent),
     linear-gradient(150deg, rgb(38 66 112 / 0.55), rgb(14 26 48 / 0.35));
 }
-/* žiara pozadia je nehybný prechod, ktorý sa opakuje – bez rozmazania a animácií */
+/* siluety oblakov: nehybná dlaždica, ktorá sa bez viditeľného švu opakuje – bez animácií */
 .dark[data-skin="aurora"] .sws-app {
-  background-image:
-    radial-gradient(70% 420px at 0% 480px, rgb(10 70 130 / 0.55), transparent),
-    radial-gradient(70% 460px at 100% 1000px, rgb(10 110 115 / 0.5), transparent);
-  background-size: 100% 1500px;
+  background-image: url("./assets/clouds-night.svg");
+  background-position: 50% 0;
+  background-size: 1600px 1500px;
+}
+@media (max-width: 639px) {
+  .dark[data-skin="aurora"] .sws-app {
+    background-size: 1000px 937px;
+  }
 }
 .dark[data-skin="neon"] .sws-hero {
   background-image:

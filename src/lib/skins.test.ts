@@ -2,8 +2,9 @@ import { describe, expect, it } from "vitest";
 import { appearanceOf, isSkin } from "./skins";
 
 describe("vzhľad webu", () => {
-  it("bez voľby platí systém, inak uložený režim", () => {
-    expect(appearanceOf(null, null)).toBe("system");
+  it("bez voľby platí Polárna žiara, inak uložená voľba", () => {
+    expect(appearanceOf(null, null)).toBe("aurora");
+    expect(appearanceOf("system", null)).toBe("system");
     expect(appearanceOf("dark", null)).toBe("dark");
     expect(appearanceOf("light", null)).toBe("light");
   });
