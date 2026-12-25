@@ -80,7 +80,7 @@ export const sk = {
   "profile.notifQuakeHint":
     "Otras v tvojej krajine alebo tesne za hranicou: na Slovensku od magnitúdy 2,5, v Česku, Rakúsku a Maďarsku od 3, v Poľsku od 3,5. Silné otrasy (od 4,5) z celej strednej Európy.",
   "profile.notifFrostHint":
-    "Keď v tvojom okrese klesá teplota pri zemi (5 cm) a hrozí mráz. Len pre tvoj okres a obľúbené miesta, najviac raz za 12 h.",
+    "Keď v tvojom okrese klesne teplota 5 cm nad zemou k nule a hrozí prízemný mráz – vo vzduchu môže byť ešte pár stupňov nad nulou. Len pre tvoj okres a obľúbené miesta, najviac raz za 12 h.",
   "profile.notifSummaryTitle": "Čo ti chodí",
   "profile.notifSummaryNone": "Zatiaľ nemáš zapnuté žiadne upozornenia.",
   "profile.notifSummaryInDistrict":

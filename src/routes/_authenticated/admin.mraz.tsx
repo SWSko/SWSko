@@ -63,10 +63,10 @@ function AdminFrostPush() {
     <div className="mx-auto w-full max-w-2xl px-4 py-10 sm:px-6">
       <h1 className="text-2xl font-bold tracking-tight">Upozornenia na mráz</h1>
       <p className="mt-1 text-sm text-muted-foreground">
-        Push „Pozor, klesá teplota a hrozí mráz“ chodí len používateľom, ktorí si ho zapli v
-        profile, pre ich domovský okres a okresy obľúbených miest. Rozhoduje prízemná teplota (5 cm
-        nad zemou) na staniciach SHMÚ: musí klesnúť na prah alebo pod neho a za poslednú hodinu
-        klesať. Na okres odíde najviac jedno upozornenie za 12 hodín.
+        Push „Hrozí prízemný mráz“ chodí len používateľom, ktorí si ho zapli v profile, pre ich
+        domovský okres a okresy obľúbených miest. Rozhoduje prízemná teplota (5 cm nad zemou) na
+        staniciach SHMÚ: musí klesnúť na prah alebo pod neho a za poslednú hodinu klesať. Na okres
+        odíde najviac jedno upozornenie za 12 hodín.
       </p>
 
       <div className="mt-6 space-y-6 rounded-xl border border-border/60 bg-card/50 p-5">
