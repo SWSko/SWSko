@@ -162,6 +162,20 @@
       "when": 1797505043277,
       "tag": "0022_apply_report_valid_until",
       "breakpoints": true
+    },
+    {
+      "idx": 23,
+      "version": "7",
+      "when": 1798224606911,
+      "tag": "0023_apply_pending_morning_digest_weather_days",
+      "breakpoints": true
+    },
+    {
+      "idx": 24,
+      "version": "7",
+      "when": 1798224628022,
+      "tag": "0024_morning_digest_and_weather_days",
+      "breakpoints": true
     }
   ]
 }

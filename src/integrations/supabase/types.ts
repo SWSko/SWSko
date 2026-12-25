@@ -934,6 +934,7 @@ export type Database = {
           notif_flash: boolean
           notif_forecast: boolean
           notif_frost: boolean
+          notif_morning: boolean
           notif_quake: boolean
           notif_rain_nowcast: boolean
           notif_report: boolean
@@ -965,6 +966,7 @@ export type Database = {
           notif_flash?: boolean
           notif_forecast?: boolean
           notif_frost?: boolean
+          notif_morning?: boolean
           notif_quake?: boolean
           notif_rain_nowcast?: boolean
           notif_report?: boolean
@@ -995,6 +997,7 @@ export type Database = {
           notif_flash?: boolean
           notif_forecast?: boolean
           notif_frost?: boolean
+          notif_morning?: boolean
           notif_quake?: boolean
           notif_rain_nowcast?: boolean
           notif_report?: boolean
@@ -1426,6 +1429,28 @@ export type Database = {
           cache_key?: string
           fetched_at?: string
           payload?: NonNullable<Json>
+          updated_at?: string
+        }
+        Relationships: []
+      }
+      weather_days: {
+        Row: {
+          data: NonNullable<Json>
+          day: string
+          significant: boolean
+          updated_at: string
+        }
+        ComputedFields: never
+        Insert: {
+          data: NonNullable<Json>
+          day: string
+          significant?: boolean
+          updated_at?: string
+        }
+        Update: {
+          data?: NonNullable<Json>
+          day?: string
+          significant?: boolean
           updated_at?: string
         }
         Relationships: []
