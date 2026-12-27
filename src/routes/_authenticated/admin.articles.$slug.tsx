@@ -4,6 +4,8 @@ import { useServerFn } from "@tanstack/react-start";
 import { getArticleBySlugForEdit, saveArticle, type ArticleDetail } from "@/lib/articles.functions";
 import { slugify } from "@/lib/supabase-helpers";
 import { publishNotification } from "@/lib/notifications.functions";
+import { notifyWithToast } from "@/lib/push-result-toast";
+import { PUSH_TITLE_MAX } from "@/lib/push-result";
 import { ImageUpload } from "@/components/ImageUpload";
 import { ContentEditor } from "@/components/ContentEditor";
 import { CategoryPicker } from "@/components/CategoryPicker";
@@ -108,18 +110,16 @@ function AdminArticleEditPage() {
         },
       });
       if (sendNotification && form.status === "published") {
-        try {
-          await notify({
+        await notifyWithToast(() =>
+          notify({
             data: {
               type: "article",
-              title: `Nová aktualita: ${form.title}`,
+              title: `Nová aktualita: ${form.title}`.slice(0, PUSH_TITLE_MAX),
               body: (form.perex || form.content || "").slice(0, 160),
               url: `/aktuality/${form.slug}`,
             },
-          });
-        } catch (notifyErr) {
-          console.error(notifyErr);
-        }
+          }),
+        );
       }
       await router.navigate({ to: "/admin/articles" });
     } catch (err) {

@@ -14,7 +14,7 @@ export type PushContent = {
 };
 
 export type PushDelivery = {
-  /** high = doručiť hneď aj v úspornom režime telefónu (počasie); normal = redakčný obsah */
+  /** high = doručiť hneď aj v úspornom režime telefónu; normal = môže počkať na zobudenie */
   urgency: "high" | "normal";
   /** ako dlho má push služba správu držať, kým je telefón offline (s) */
   ttl: number;

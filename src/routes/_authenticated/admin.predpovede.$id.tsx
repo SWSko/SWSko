@@ -4,6 +4,8 @@ import { useQuery } from "@tanstack/react-query";
 import { useState, useEffect } from "react";
 import { getForecastById, saveForecast } from "@/lib/forecasts.functions";
 import { publishNotification } from "@/lib/notifications.functions";
+import { notifyWithToast } from "@/lib/push-result-toast";
+import { PUSH_TITLE_MAX } from "@/lib/push-result";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
@@ -96,18 +98,16 @@ function EditForecastPage() {
         },
       });
       if (sendNotification && isPublished) {
-        try {
-          await notify({
+        await notifyWithToast(() =>
+          notify({
             data: {
               type: "forecast",
-              title: `Nová predpoveď: ${title}`,
+              title: `Nová predpoveď: ${title}`.slice(0, PUSH_TITLE_MAX),
               body: content.slice(0, 160),
               url: "/predpovede",
             },
-          });
-        } catch (notifyErr) {
-          console.error(notifyErr);
-        }
+          }),
+        );
       }
       navigate({ to: "/admin/predpovede" });
     } catch (err) {

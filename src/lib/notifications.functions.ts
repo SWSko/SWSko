@@ -1,4 +1,5 @@
 import { createServerFn } from "@tanstack/react-start";
+import { PUSH_TITLE_MAX, type PublishPushResult } from "@/lib/push-result";
 import { z } from "zod";
 import { deviceLabel, pushServiceLabel } from "@/lib/device-label";
 import { requireSupabaseAuth } from "@/integrations/supabase/auth-middleware";
@@ -243,7 +244,7 @@ export const publishNotification = createServerFn({ method: "POST" })
         type: z.enum(["forecast", "flash", "article"]),
         /** flash „nebezpečenstvo“ prejde aj tichými hodinami (ak to používateľ povolil) */
         severe: z.boolean().optional(),
-        title: z.string().min(3).max(160),
+        title: z.string().min(3).max(PUSH_TITLE_MAX),
         body: z.string().max(300).optional().nullable(),
         url: z.string().min(1).max(300),
         /** flash pre jednu krajinu: push len tým, ktorí majú upozornenia z tejto krajiny */
@@ -251,7 +252,7 @@ export const publishNotification = createServerFn({ method: "POST" })
       })
       .parse(input),
   )
-  .handler(async ({ data, context }) => {
+  .handler(async ({ data, context }): Promise<PublishPushResult> => {
     const { data: isAdmin } = await context.supabase.rpc("has_role", {
       _user_id: context.userId,
       _role: "admin",
@@ -280,19 +281,18 @@ export const publishNotification = createServerFn({ method: "POST" })
       country: data.country,
       countryOnly: data.country !== undefined,
     });
-    if (subs.length === 0) return { sent: 0 };
+    if (subs.length === 0) return { devices: 0, sent: 0, queued: 0 };
 
     const { sendPushToAll } = await import("@/lib/notifications.server");
-    const { sent, removed } = await sendPushToAll(
+    const { sent, removed, queued } = await sendPushToAll(
       subs,
       { title: data.title, body: data.body ?? "", url: data.url },
-      // flash news je počasie „teraz“ – musí prísť hneď aj v úspornom režime telefónu
-      data.type === "flash"
-        ? { urgency: "high", ttl: 3 * 3600 }
-        : { urgency: "normal", ttl: 24 * 3600 },
+      // Vysoká priorita: s bežnou Android v úspornom režime správu zdrží.
+      // Flash news je počasie „teraz“, po troch hodinách už nemá zmysel.
+      { urgency: "high", ttl: (data.type === "flash" ? 3 : 24) * 3600 },
     );
     if (removed.length > 0) {
       await supabaseAdmin.from("push_subscriptions").delete().in("id", removed);
     }
-    return { sent };
+    return { devices: subs.length, sent, queued };
   });

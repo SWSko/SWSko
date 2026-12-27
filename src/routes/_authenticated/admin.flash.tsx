@@ -14,6 +14,7 @@ import {
   type FlashCountry,
 } from "@/lib/flash-news.functions";
 import { publishNotification } from "@/lib/notifications.functions";
+import { notifyWithToast } from "@/lib/push-result-toast";
 
 export const Route = createFileRoute("/_authenticated/admin/flash")({
   component: AdminFlashPage,
@@ -75,8 +76,8 @@ function AdminFlashPage() {
         },
       });
       if (sendNotification) {
-        try {
-          await notify({
+        await notifyWithToast(() =>
+          notify({
             data: {
               type: "flash",
               severe: severity === "danger",
@@ -85,10 +86,8 @@ function AdminFlashPage() {
               url: country === "SK" || country === "ALL" ? "/" : `/${country.toLowerCase()}`,
               ...(country === "ALL" ? {} : { country }),
             },
-          });
-        } catch (notifyErr) {
-          console.error(notifyErr);
-        }
+          }),
+        );
       }
       setMessage("");
       await refetch();
