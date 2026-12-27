@@ -1,35 +1,26 @@
 import { createFileRoute, Link, useLocation } from "@tanstack/react-router";
-import type { ReactNode } from "react";
+import { useEffect, useState, type ReactNode } from "react";
 import {
   AlertTriangle,
   Bell,
   BellRing,
-  BookOpen,
   ChevronDown,
+  CircleHelp,
   CloudLightning,
-  CloudRain,
-  CloudSun,
   Download,
-  Globe2,
   Info,
-  Map as MapIcon,
   MapPin,
-  MessagesSquare,
   Moon,
-  Newspaper,
   Plus,
   Radar,
-  Satellite,
   Smartphone,
-  Snowflake,
   Sparkles,
   Thermometer,
   UserCircle2,
-  Wind,
-  Zap,
 } from "lucide-react";
 import { ViewCounter } from "@/components/ViewCounter";
 import ShareButtons from "@/components/ShareButtons";
+import { HELP_GROUPS, HELP_TOPICS, type HelpTopic } from "@/lib/help";
 
 const TITLE = "Návod — ako používať Severe Weather Slovakia";
 const DESCRIPTION =
@@ -55,139 +46,11 @@ export const Route = createFileRoute("/navod")({
 
 const TOC = [
   { id: "zaciatok", label: "Začni tu" },
-  { id: "co-kde", label: "Čo kde nájdeš" },
+  { id: "stranky", label: "Návod k stránkam" },
   { id: "upozornenia", label: "Upozornenia" },
   { id: "mobil", label: "Mobil a aplikácia" },
   { id: "udaje", label: "Ako čítať údaje" },
   { id: "otazky", label: "Časté otázky" },
-];
-
-type Tile = { to: string; icon: typeof Radar; title: string; text: string };
-
-const TILE_GROUPS: { title: string; tiles: Tile[] }[] = [
-  {
-    title: "Mapy – čo sa deje práve teraz",
-    tiles: [
-      {
-        to: "/radar",
-        icon: Radar,
-        title: "Radar",
-        text: "Kde prší a kam sa zrážky posúvajú. Spusti prehrávanie, uvidíš pohyb.",
-      },
-      {
-        to: "/zrazky",
-        icon: CloudRain,
-        title: "Zrážky",
-        text: "Radar aj namerané úhrny zo staníc za 1, 6 a 24 hodín.",
-      },
-      {
-        to: "/blesky",
-        icon: Zap,
-        title: "Blesky",
-        text: "Výboje za poslednú chvíľu – kde je búrka aktívna.",
-      },
-      {
-        to: "/vietor",
-        icon: Wind,
-        title: "Vietor",
-        text: "Priemerný vietor a nárazy na staniciach.",
-      },
-      {
-        to: "/hlasenia",
-        icon: MapPin,
-        title: "Hlásenia",
-        text: "Čo ľudia práve hlásia – krúpy, búrka, sneh, hmla… Pridaj aj svoje.",
-      },
-      {
-        to: "/pocasie",
-        icon: Thermometer,
-        title: "Teploty a stanice",
-        text: "Aktuálne merania všetkých staníc. Klikni na stanicu pre detail a históriu.",
-      },
-    ],
-  },
-  {
-    title: "Predpovede",
-    tiles: [
-      {
-        to: "/predpovede",
-        icon: Newspaper,
-        title: "Predpovede SWS",
-        text: "Texty a mapy od nášho tímu. Pozri dátum a obdobie platnosti.",
-      },
-      {
-        to: "/predpoved-okresy",
-        icon: CloudSun,
-        title: "Predpoveď pre okres",
-        text: "Vyber okres a pozri počasie na 3 dni podľa modelu.",
-      },
-      {
-        to: "/",
-        icon: AlertTriangle,
-        title: "Upozornenia SWS",
-        text: "Na úvodnej stránke – mapa okresov, kde hrozí búrka, dážď, sneh, vietor či poľadovica.",
-      },
-      {
-        to: "/hlasenia?zobrazit=sneh",
-        icon: Snowflake,
-        title: "Snehová pokrývka",
-        text: "V Hláseniach na záložke Sneh – merania SHMÚ, hlásenia ľudí a fotky.",
-      },
-    ],
-  },
-  {
-    title: "Pre nadšencov a na čítanie",
-    tiles: [
-      {
-        to: "/druzica",
-        icon: Satellite,
-        title: "Družica",
-        text: "Snímky Meteosat – kde je oblačnosť a ako rastú búrky, každých 10 minút.",
-      },
-      {
-        to: "/radar-europa",
-        icon: Globe2,
-        title: "Radar Európy",
-        text: "Širší pohľad na zrážky nad celou Európou.",
-      },
-      {
-        to: "/vyskove-mapy",
-        icon: MapIcon,
-        title: "Výškové mapy",
-        text: "Modelové mapy vo výškach – pre pokročilých.",
-      },
-      {
-        to: "/aktuality",
-        icon: Newspaper,
-        title: "Aktuality",
-        text: "Články o tom, čo sa deje a čo nás čaká.",
-      },
-      {
-        to: "/encyklopedia",
-        icon: BookOpen,
-        title: "SWSkopédia",
-        text: "Vysvetlenia pojmov – od supercely po inverziu.",
-      },
-      {
-        to: "/diskusia",
-        icon: MessagesSquare,
-        title: "Diskusia",
-        text: "Pýtaj sa a debatuj s ostatnými (písanie po prihlásení).",
-      },
-      {
-        to: "/obloha",
-        icon: Moon,
-        title: "Astronómia",
-        text: "Slnko, Mesiac a čo je vidieť na oblohe.",
-      },
-      {
-        to: "/deti",
-        icon: Sparkles,
-        title: "Pre deti",
-        text: "Počasie hravo – témy, obrázky a kvízy.",
-      },
-    ],
-  },
 ];
 
 const NOTIFICATIONS: { title: string; text: string; off?: boolean }[] = [
@@ -195,25 +58,31 @@ const NOTIFICATIONS: { title: string; text: string; off?: boolean }[] = [
     title: "Upozornenia na búrky",
     text: "Systém zachytí búrku v tvojom okrese alebo v susedných.",
   },
+  { title: "Silný vietor", text: "Stanica SHMÚ nameria v tvojom okolí náraz nad 72 km/h." },
+  { title: "Hlásenia z okolia", text: "Niekto z tvojho okolia nahlási búrku, krúpy či iný jav." },
   {
-    title: "Blížiace sa zrážky",
-    text: "Radar SHMÚ ukazuje, že do ~45 min začne pršať, alebo stanica práve nameria dážď.",
+    title: "Flash news, predpovede, aktuality",
+    text: "Keď zverejníme novú správu, predpoveď alebo článok.",
   },
-  { title: "Silný vietor", text: "Stanica SHMÚ nameria náraz nad 72 km/h vo tvojom okolí." },
   {
     title: "Hrozba mrazu",
-    text: "Pri zemi klesá teplota a hrozí mráz – pre záhradkárov a vodičov.",
+    text: "Pri zemi klesá teplota k nule – pre záhradkárov a vodičov.",
     off: true,
   },
-  { title: "Hlásenia z okolia", text: "Niekto z tvojho okolia nahlási búrku, krúpy či iný jav." },
+  {
+    title: "Ranný súhrn",
+    text: "Po siedmej ráno počasie na dnes v tvojom okrese.",
+    off: true,
+  },
+  {
+    title: "Zemetrasenia",
+    text: "Otras v tvojej krajine alebo tesne za hranicou, na Slovensku od magnitúdy 2,5.",
+    off: true,
+  },
   {
     title: "Búrky z celého Slovenska",
     text: "Každá zachytená búrka bez ohľadu na okres.",
     off: true,
-  },
-  {
-    title: "Flash news, predpovede, aktuality",
-    text: "Keď zverejníme novú správu, predpoveď alebo článok.",
   },
 ];
 
@@ -236,7 +105,7 @@ const FAQ: { q: string; a: ReactNode }[] = [
   },
   {
     q: "Ako nahlásim počasie?",
-    a: "Na mobile ťukni na veľké tlačidlo + v spodnej lište, na počítači otvor Hlásenia. Vyber obec, jav (napr. krúpy, búrka, sneh) a ak chceš, pridaj poznámku. Hlásenie hneď uvidia ostatní na mape.",
+    a: "Na mobile ťukni na veľké tlačidlo + v spodnej lište, na počítači na Nahlásiť jav vpravo dole. Vyber obec, jav (napr. krúpy, búrka, sneh) a ak chceš, pridaj poznámku. Hlásenie hneď uvidia ostatní na mape.",
   },
   {
     q: "Stránka ukazuje staré údaje.",
@@ -312,10 +181,57 @@ function Step({
   );
 }
 
+/** Nápoveda k jednej stránke. Otvorí sa sama, keď sem vedie odkaz z otáznika (/navod#radar). */
+function Topic({ topic, active }: { topic: HelpTopic; active: boolean }) {
+  const [open, setOpen] = useState(false);
+  useEffect(() => {
+    if (!active) return;
+    setOpen(true);
+    const frame = requestAnimationFrame(() =>
+      document.getElementById(topic.id)?.scrollIntoView({ block: "start" }),
+    );
+    return () => cancelAnimationFrame(frame);
+  }, [active, topic.id]);
+
+  return (
+    <details
+      id={topic.id}
+      open={open}
+      onToggle={(e) => setOpen(e.currentTarget.open)}
+      className={`group scroll-mt-36 ${active ? "bg-primary/10" : "bg-card/30"}`}
+    >
+      <summary className="flex cursor-pointer list-none items-center justify-between gap-3 px-4 py-3 hover:bg-accent/20">
+        <span className="min-w-0">
+          <span className="block font-medium">{topic.title}</span>
+          <span className="mt-0.5 block text-sm text-muted-foreground">{topic.what}</span>
+        </span>
+        <ChevronDown className="h-4 w-4 shrink-0 text-muted-foreground transition-transform group-open:rotate-180" />
+      </summary>
+      <div className="px-4 pb-4">
+        <dl className="grid gap-3 sm:grid-cols-2">
+          {topic.tips.map((tip) => (
+            <div key={tip.title}>
+              <dt className="text-sm font-semibold">{tip.title}</dt>
+              <dd className="mt-0.5 text-sm text-muted-foreground">{tip.text}</dd>
+            </div>
+          ))}
+        </dl>
+        <Link
+          to={topic.to}
+          className="mt-4 inline-flex w-fit items-center rounded-lg border border-primary/40 px-3 py-1.5 text-sm font-medium text-primary transition-colors hover:bg-primary/10"
+        >
+          Otvoriť stránku →
+        </Link>
+      </div>
+    </details>
+  );
+}
+
 /* ───────────────────────── stránka ───────────────────────── */
 
 function NavodPage() {
   const location = useLocation();
+  const hash = location.hash.replace(/^#/, "");
   const shareUrl = `https://swsko.sk${location.pathname}`;
 
   return (
@@ -385,47 +301,28 @@ function NavodPage() {
           </ol>
         </section>
 
-        {/* 2. Čo kde nájdeš */}
+        {/* 2. Návod k stránkam – rovnaké texty ukazuje otáznik v hlavičke */}
         <section>
           <SectionHead
-            id="co-kde"
-            icon={<MapIcon className="h-5 w-5" />}
-            title="Čo kde nájdeš"
-            text="Všetko je v menu (tlačidlo vľavo hore). Na mobile máš najdôležitejšie veci v spodnej lište."
+            id="stranky"
+            icon={<CircleHelp className="h-5 w-5" />}
+            title="Návod k stránkam"
+            text="Rovnakú nápovedu máš na každej stránke pod otáznikom v hlavičke. Ťukni na názov a rozbalí sa."
           />
           <div className="mt-5 space-y-8">
-            {TILE_GROUPS.map((g) => (
-              <div key={g.title}>
+            {HELP_GROUPS.map((g) => (
+              <div key={g.id}>
                 <h3 className="text-xs font-semibold uppercase tracking-wider text-muted-foreground">
                   {g.title}
                 </h3>
-                <ul className="mt-3 grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
-                  {g.tiles.map((t) => (
-                    <li key={t.title}>
-                      <Link
-                        to={t.to}
-                        className="group flex h-full gap-3 rounded-xl border border-border/60 bg-card/40 p-4 transition-colors hover:border-primary/50 hover:bg-accent/30"
-                      >
-                        <t.icon className="mt-0.5 h-5 w-5 shrink-0 text-primary" />
-                        <span>
-                          <span className="block font-medium group-hover:text-primary">
-                            {t.title}
-                          </span>
-                          <span className="mt-0.5 block text-sm text-muted-foreground">
-                            {t.text}
-                          </span>
-                        </span>
-                      </Link>
-                    </li>
+                <div className="mt-3 divide-y divide-border/60 overflow-hidden rounded-xl border border-border/60">
+                  {HELP_TOPICS.filter((t) => t.group === g.id).map((t) => (
+                    <Topic key={t.id} topic={t} active={hash === t.id} />
                   ))}
-                </ul>
+                </div>
               </div>
             ))}
           </div>
-          <p className="mt-5 flex items-start gap-2 text-sm text-muted-foreground">
-            <Globe2 className="mt-0.5 h-4 w-4 shrink-0 text-primary" />
-            Pokrývame Slovensko, Česko, Rakúsko, Poľsko aj Maďarsko – krajinu prepneš v hlavičke.
-          </p>
         </section>
 
         {/* 3. Upozornenia */}
@@ -486,8 +383,8 @@ function NavodPage() {
             <div className="rounded-xl border border-border/60 bg-card/40 p-4 text-sm">
               <h3 className="font-semibold">Spodná lišta</h3>
               <p className="mt-1 text-muted-foreground">
-                Domov, Mapy, veľké <Plus className="inline h-3.5 w-3.5" /> Nahlásiť, Predpoveď a
-                Merania. Všetko ostatné je v menu hore.
+                Tu a teraz, veľké <Plus className="inline h-3.5 w-3.5" /> na hlásenie počasia a
+                Nahlásiť chybu. Mapy máš hore pod hlavičkou, všetko ostatné v menu.
               </p>
             </div>
             <div className="rounded-xl border border-border/60 bg-card/40 p-4 text-sm">

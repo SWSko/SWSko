@@ -6,6 +6,7 @@ import { NotificationBell } from "@/components/NotificationBell";
 import { ForceRefreshButton } from "@/components/UpdateChecker";
 import { useIsStaff } from "@/hooks/useIsStaff";
 import ThemeToggle from "@/components/ThemeToggle";
+import HelpButton from "@/components/HelpButton";
 
 import MobileNav from "./MobileNav";
 import MapBar from "./MapBar";
@@ -70,6 +71,7 @@ export default function SiteHeader() {
 
           <div className="flex shrink-0 items-center justify-end gap-1">
             <div className="hidden shrink-0 items-center gap-1 sm:flex">
+              <HelpButton />
               <Link
                 to="/hladanie"
                 search={{ q: "" }}
@@ -122,7 +124,8 @@ export default function SiteHeader() {
             </div>
 
             {/* Mobil: hľadanie, upozornenia, téma, obnovenie a účet – bez textov, aby sa zmestili */}
-            <div className="flex shrink-0 items-center gap-0.5 sm:hidden">
+            <div className="flex shrink-0 items-center gap-0.5 sm:hidden max-[399px]:gap-0">
+              <HelpButton iconClassName="h-5 w-5" />
               <Link
                 to="/hladanie"
                 search={{ q: "" }}
