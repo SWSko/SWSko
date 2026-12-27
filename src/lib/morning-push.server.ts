@@ -34,19 +34,23 @@ export async function sendMorningDigest(
   if (!left.length) return { okresy: 0, sent: 0 };
 
   const today = bratislavaDay(now);
-  const [model, setting] = await Promise.all([
+  const { loadIceRisks } = await import("./ice-risk.server");
+  const [model, setting, risks] = await Promise.all([
     fetchIconDistricts(),
     supabaseAdmin
       .from("site_settings")
       .select("value")
       .eq("key", "district_warnings")
       .maybeSingle(),
+    loadIceRisks(supabaseAdmin),
   ]);
   if (!model) return { reason: "no-model" };
   // bez upozornení radšej počkáme na ďalší beh, než poslať „bez výrazného rizika“
   if (setting.error) throw new Error(setting.error.message);
   const warnings = (setting.data?.value ?? null) as unknown as DistrictWarnings | null;
   const { sendPushToAll } = await import("./notifications.server");
+
+  const iced = new Set(risks.map((r) => r.okres));
 
   let sent = 0;
   let okresy = 0;
@@ -56,11 +60,15 @@ export async function sendMorningDigest(
     if (!district || !day) continue;
     const subs = await selectSubscribers(supabaseAdmin, "morning", okres, { country: "SK" });
     if (!subs.length) continue;
+    const alerts = warningsFor(warnings, district.name, today);
+    // automatické riziko poľadovice (mrholenie pri mraze), ak ho nevydal už tím
+    if (iced.has(district.name) && !alerts.some((a) => a.startsWith("poľadovica")))
+      alerts.push("riziko poľadovice");
     if (!(await claimPushSlot(supabaseAdmin, PREFIX + okres, 12 * 60))) continue;
     const result = await sendPushToAll(
       subs,
       {
-        ...morningMessage(district.name, day, warningsFor(warnings, district.name, today)),
+        ...morningMessage(district.name, day, alerts),
         url: `/pocasie/${okresToSlug(district.name)}`,
       },
       { urgency: "normal", ttl: 3 * 3600, area: district.name },

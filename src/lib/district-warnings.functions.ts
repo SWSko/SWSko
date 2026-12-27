@@ -3,6 +3,7 @@ import { z } from "zod";
 import { requireSupabaseAuth } from "@/integrations/supabase/auth-middleware";
 import { createServerSupabaseClient } from "./supabase-helpers";
 import { setResponseHeader } from "@tanstack/react-start/server";
+import { withIceRisks } from "./ice-risk";
 import { EMPTY_DISTRICT_WARNINGS, MAX_LEVELS, type DistrictWarnings } from "./district-warnings";
 
 /** Uložené v site_settings (zapisovať môže len admin podľa RLS), netreba novú tabuľku. */
@@ -36,7 +37,7 @@ function parseSetting(value: unknown): DistrictWarnings {
   return parsed.success ? (parsed.data as DistrictWarnings) : EMPTY_DISTRICT_WARNINGS;
 }
 
-/** Verejné čítanie: len zverejnené a ešte platné upozornenia. */
+/** Verejné čítanie: zverejnené a ešte platné upozornenia + automatické riziko poľadovice. */
 export const getDistrictWarnings = createServerFn({ method: "GET" }).handler(async () => {
   // Nikde neukladať do medzipamäte: zrušenie zverejnenia sa musí prejaviť hneď.
   setResponseHeader("Cache-Control", "no-store, max-age=0");
@@ -47,9 +48,17 @@ export const getDistrictWarnings = createServerFn({ method: "GET" }).handler(asy
     .eq("key", DISTRICT_WARNINGS_KEY)
     .maybeSingle();
   const w = parseSetting(data?.value);
-  if (!w.published) return null;
-  if (w.valid_to && new Date(w.valid_to).getTime() < Date.now()) return null;
-  return w;
+  const expired = !!w.valid_to && new Date(w.valid_to).getTime() < Date.now();
+  // automatické riziko poľadovice (mrholenie pri mraze); jeho výpadok nesmie skryť upozornenia
+  const risks = await (async () => {
+    const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
+    const { loadIceRisks } = await import("./ice-risk.server");
+    return loadIceRisks(supabaseAdmin);
+  })().catch((e: unknown) => {
+    console.error("ice risks", e);
+    return [];
+  });
+  return withIceRisks(w.published && !expired ? w : null, risks);
 });
 
 /** Admin vidí aj nezverejnený koncept. */

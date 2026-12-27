@@ -18,8 +18,9 @@ export const Route = createFileRoute("/api/public/hooks/heat-poll")({
           const { detectFrostPush } = await import("@/lib/frost-push.server");
           const { detectQuakePush } = await import("@/lib/quake-push.server");
           const { extendReportsFromStations } = await import("@/lib/report-extend.server");
+          const { detectIceRisk } = await import("@/lib/ice-risk.server");
           const { sendMorningDigest } = await import("@/lib/morning-push.server");
-          const [heat, frostPush, quakePush, reportExtend, morning] = await Promise.all([
+          const [heat, frostPush, quakePush, reportExtend, morning, iceRisk] = await Promise.all([
             detectHeat(supabaseAdmin, origin),
             detectFrostPush(supabaseAdmin, origin),
             // výpadok katalógu EMSC nesmie zhodiť horúčavu a mráz
@@ -33,8 +34,12 @@ export const Route = createFileRoute("/api/public/hooks/heat-poll")({
             sendMorningDigest(supabaseAdmin).catch((e: unknown) => ({
               error: e instanceof Error ? e.message : String(e),
             })),
+            // mrholenie nahlásené skôr, než začalo mrznúť
+            detectIceRisk(supabaseAdmin, origin).catch((e: unknown) => ({
+              error: e instanceof Error ? e.message : String(e),
+            })),
           ]);
-          return { heat, frostPush, quakePush, reportExtend, morning };
+          return { heat, frostPush, quakePush, reportExtend, morning, iceRisk };
         });
       },
     },

@@ -31,7 +31,7 @@ export default function KidsWarningBanner({ onlyTopic }: { onlyTopic?: string } 
   return (
     <div role="alert" className="rounded-3xl border-2 border-warning bg-warning/15 p-5">
       <p className="kids-font text-xl font-bold text-foreground">
-        ⚠️ Pozor! Meteorológovia upozorňujú na: {javs.map((j) => JAV_TOPIC[j].text).join(", ")}
+        ⚠️ Pozor! Platí upozornenie: {javs.map((j) => JAV_TOPIC[j].text).join(", ")}
       </p>
       <p className="mt-1 text-base text-foreground">
         Povedz to doma dospelým a pozri si, ako sa správať bezpečne:
