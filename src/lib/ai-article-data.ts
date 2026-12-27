@@ -1,5 +1,5 @@
 /**
- * Podklady pre AI článok: ALADIN, ICON-EU, Priemer SWS a výškové polia na najbližšie 3 dni.
+ * Podklady pre AI článok: ALADIN, ICON-EU, Priemer SWS a výškové polia na najbližšie dni.
  * Beží v prehliadači aj na serveri. Open-Meteo server často odmieta (429), preto odpoveď
  * sťahuje prehliadač admina alebo GitHub Actions.
  */
@@ -19,10 +19,10 @@ import {
   meanForecasts,
   type ForecastEvalRow,
 } from "@/lib/forecast-eval";
+import { DEFAULT_ARTICLE_OPTIONS, districtLabel } from "@/lib/ai-article-options";
 import { fetchUpperFrame, fetchUpperMeta } from "@/lib/upper-data";
 import { sampleField, type UpperFrame, type UpperGrid, type UpperMeta } from "@/lib/upper-temp";
 
-export const ARTICLE_DAYS = 3;
 /** Vlastný model starší ako toto (h) sa do článku nepoužije. */
 const MAX_RUN_AGE_H = 36;
 
@@ -61,6 +61,20 @@ export type RegionDay = {
   rozdiel: { teplota: number | null; zrazky: number | null; modely: number };
   istota: Confidence;
 };
+/** Hodnoty okresu na deň: [ALADIN, ICON-EU], null = model deň nepokrýva. */
+type Pair = [number | null, number | null];
+export type DistrictDay = {
+  date: string;
+  tmin: Pair;
+  tmax: Pair;
+  zrazky: Pair;
+  sneh: Pair;
+  narazy: Pair;
+  mrznuce: number;
+  /** krátky zápis po 6 hodinách */
+  priebeh: string[];
+};
+export type DistrictInput = { name: string; days: DistrictDay[] };
 export type UpperPoint = {
   cas: string;
   t850: number | null;
@@ -74,6 +88,8 @@ export type ArticleInput = {
   days: string[];
   runs: { aladin: string | null; iconEu: string | null; vyska: string | null };
   regions: Array<{ id: ArticleRegionId; name: string; area: string; days: RegionDay[] }>;
+  /** len okresy vybrané v okne generátora */
+  districts?: DistrictInput[];
   upper: {
     slovensko: UpperPoint[];
     /** teplota v 850 hPa o 12 UTC podľa jednotlivých modelov */
@@ -142,12 +158,12 @@ const DAILY = {
   dir: "wind_direction_10m_dominant",
 } as const;
 
-export const articleDays = (now: Date) =>
-  Array.from({ length: ARTICLE_DAYS }, (_, i) => bratislavaDay(now, i + 1));
+export const articleDays = (now: Date, count = DEFAULT_ARTICLE_OPTIONS.days) =>
+  Array.from({ length: count }, (_, i) => bratislavaDay(now, i + 1));
 
 /** Denné hodnoty modelov pre Priemer SWS v bodoch staníc na dni článku. */
-export function articleOpenMeteoUrl(now: Date): string {
-  const days = articleDays(now);
+export function articleOpenMeteoUrl(now: Date, count?: number): string {
+  const days = articleDays(now, count);
   return (
     `https://api.open-meteo.com/v1/forecast?latitude=${EVAL_STATIONS.map((s) => s.lat).join(",")}` +
     `&longitude=${EVAL_STATIONS.map((s) => s.lon).join(",")}` +
@@ -332,6 +348,53 @@ export function buildRegions(
   });
 }
 
+/** Okresné mestá z ALADIN-u a ICON-EU v úspornom zápise (môže ich byť aj vyše sedemdesiat). */
+export function buildDistricts(
+  names: string[],
+  days: string[],
+  aladin: OwnData | null,
+  icon: OwnData | null,
+): DistrictInput[] {
+  const find = (own: OwnData | null, name: string, date: string) =>
+    (own?.districts.find((d) => d.name === name)?.days as OwnDay[] | undefined)?.find(
+      (x) => x.date === date,
+    );
+  return names.map((name) => ({
+    name: districtLabel(name),
+    days: days.map((date): DistrictDay => {
+      const a = find(aladin, name, date);
+      const i = find(icon, name, date);
+      const pair = (key: Exclude<keyof OwnDay, "date">): Pair => {
+        const of = (d: OwnDay | undefined) => {
+          const v = num(d?.[key]);
+          return v == null ? null : r1(v);
+        };
+        return [of(a), of(i)];
+      };
+      return {
+        date,
+        tmin: pair("tmin"),
+        tmax: pair("tmax"),
+        zrazky: pair("precip"),
+        sneh: pair("snow"),
+        narazy: pair("gust"),
+        mrznuce: max(nums(pair("frz"))) ?? 0,
+        priebeh: dayParts(a ? aladin : icon, icon, date, [name]).map((p) =>
+          [
+            p.cast,
+            p.t && `${p.t[0]} až ${p.t[1]} °C`,
+            p.zrazky && `${p.zrazky[1]} mm`,
+            p.oblacnost != null && `obl. ${p.oblacnost} %`,
+            p.zrazky?.[1] && p.hranicaSnezenia && `HS ${p.hranicaSnezenia.join("–")} m`,
+          ]
+            .filter(Boolean)
+            .join(", "),
+        ),
+      };
+    }),
+  }));
+}
+
 /** Stred Slovenska pre hodnoty z výškových polí. */
 const SK = { lat: 48.7, lon: 19.5 };
 
@@ -448,8 +511,12 @@ async function upperInput(days: string[]): Promise<{ run: string | null } & Arti
 }
 
 /** Stiahne a pripraví všetky podklady; `openMeteo` = odpoveď pre `articleOpenMeteoUrl(now)`. */
-export async function collectArticleInput(now: Date, openMeteo: unknown): Promise<ArticleInput> {
-  const days = articleDays(now);
+export async function collectArticleInput(
+  now: Date,
+  openMeteo: unknown,
+  options: { days: number; districts: string[] } = DEFAULT_ARTICLE_OPTIONS,
+): Promise<ArticleInput> {
+  const days = articleDays(now, options.days);
   const others = openMeteoArticleRows(openMeteo, days);
   if (!others.length) throw new Error("Chýbajú dáta modelov pre Priemer SWS. Skús to o chvíľu.");
   const [rawAladin, rawIcon, upper] = await Promise.all([
@@ -466,6 +533,9 @@ export async function collectArticleInput(now: Date, openMeteo: unknown): Promis
     days,
     runs: { aladin: aladin.run, iconEu: icon.run, vyska: run },
     regions: buildRegions(days, aladin, icon, others),
+    ...(options.districts.length && {
+      districts: buildDistricts(options.districts, days, aladin, icon),
+    }),
     upper: fields,
   };
 }

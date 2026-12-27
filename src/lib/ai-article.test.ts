@@ -1,5 +1,13 @@
 import { describe, expect, it, vi } from "vitest";
-import { ARTICLE_REGIONS, splitRegions } from "./article-regions";
+import { ARTICLE_REGIONS, districtTitle, splitRegions } from "./article-regions";
+import {
+  ARTICLE_DISTRICTS,
+  DEFAULT_ARTICLE_OPTIONS,
+  DISTRICT_GROUPS,
+  articleOptionsSchema,
+  estimateCost,
+  type ArticleOptions,
+} from "./ai-article-options";
 import {
   buildArticlePrompt,
   articleInputSchema,
@@ -15,6 +23,7 @@ import {
 import {
   articleDays,
   articleOpenMeteoUrl,
+  buildDistricts,
   buildRegions,
   confidence,
   flowDirection,
@@ -23,6 +32,7 @@ import {
   pressureCenters,
   windName,
   type ArticleInput,
+  type DistrictInput,
 } from "./ai-article-data";
 import { EVAL_STATIONS } from "./forecast-eval";
 
@@ -216,6 +226,108 @@ describe("text článku", () => {
     expect(dayLabel("2026-12-28")).toBe("pondelok 28. 12.");
     expect(periodLabel(DAYS)).toBe("28. 12. – 30. 12. 2026");
     expect(periodLabel(["2026-12-30", "2027-01-01"])).toBe("30. 12. 2026 – 1. 1. 2027");
+  });
+});
+
+describe("voľby článku", () => {
+  const options = (patch: Partial<ArticleOptions>) =>
+    articleOptionsSchema.parse({ ...DEFAULT_ARTICLE_OPTIONS, ...patch });
+  const texts = (days: string[]) => Object.fromEntries(days.map((d) => [d, "Bude oblačno."]));
+
+  it("každý okres je v ponuke raz, mestá ako jeden", () => {
+    const all = DISTRICT_GROUPS.flatMap((g) => g.districts);
+    expect([...all].sort()).toEqual([...ARTICLE_DISTRICTS].sort());
+    expect(ARTICLE_DISTRICTS).toHaveLength(72);
+    expect(DISTRICT_GROUPS.some((g) => g.name === "Iné")).toBe(false);
+    expect(ARTICLE_DISTRICTS).toContain("Košice - okolie");
+    expect(articleOptionsSchema.safeParse({ ...DEFAULT_ARTICLE_OPTIONS, days: 6 }).success).toBe(
+      false,
+    );
+    expect(() => options({ districts: ["Praha"] })).toThrow();
+  });
+
+  it("bez oblastí ich nepýta ani nevkladá, pridá zameranie a pokyn", () => {
+    const o = options({ regions: false, focus: ["sneh"], note: "Spomeň Silvester", maps: false });
+    const { system } = buildArticlePrompt(input(), "orografia", o);
+    expect(system).not.toContain('"regions"');
+    expect(system).toContain("hranica sneženia a nový sneh");
+    expect(system).toContain("Spomeň Silvester");
+    const { regions: _, ...rest } = reply();
+    const content = composeContent(parseArticle(JSON.stringify(rest), DAYS, o), input(), o);
+    expect(splitRegions(content)).toBeNull();
+    expect(mapSlots(content)).toEqual([]);
+    expect(content).not.toContain("výškové mapy");
+    expect(content).toContain("### Neistota predpovede");
+  });
+
+  it("forma predpoveď má časti dňa a jeden deň nemá mapu dvakrát", () => {
+    const o = options({ style: "predpoved", days: 1, regions: false });
+    const one = { ...input(), days: DAYS.slice(0, 1) };
+    const day = {
+      noc: "Oblačno.",
+      teplotaNoc: "1 až -4°C",
+      den: "Zamračené s dažďom.",
+      teplotaDen: "2 až 7°C",
+      vietor: "Západný do 40 km/h.",
+      uhrny: "Do 5 mm.",
+    };
+    const raw = JSON.stringify({ ...reply(), days: { [DAYS[0]!]: day } });
+    const content = composeContent(parseArticle(raw, one.days, o), one, o);
+    expect(content).toContain(
+      "✅ PONDELOK 28. 12.:\n\nNoc: Oblačno.\n\nTeplota: 1 až -4°C\n\nDeň:",
+    );
+    expect(mapSlots(content).map((s) => s.level)).toEqual([500, 850]);
+    expect(periodLabel(one.days)).toBe("28. 12. 2026");
+  });
+
+  it("okresy majú vlastné hodnoty a v článku vlastnú časť", () => {
+    const districts = buildDistricts(["Poprad"], DAYS, own(DAYS.slice(0, 2), 3), own(DAYS, 9));
+    expect(districts[0]!.days[0]!.tmax).toEqual([3, 9]);
+    expect(districts[0]!.days[2]!.tmax).toEqual([null, 9]);
+    const article = parseArticle(JSON.stringify(reply()), DAYS);
+    const content = composeContent(article, input(), DEFAULT_ARTICLE_OPTIONS, {
+      Poprad: texts(DAYS),
+      Bratislava: texts(DAYS),
+    });
+    const parts = splitRegions(content)!;
+    expect(parts.regions).toHaveLength(5);
+    expect(parts.districts.map((d) => d.id)).toEqual(["okres-poprad", "okres-bratislava"]);
+    expect(parts.after.map((s) => s.heading)).toEqual(["Neistota predpovede"]);
+    expect(districtTitle("Bratislava")).toBe("Bratislava");
+    expect(districtTitle("Poprad")).toBe("Okres Poprad");
+  });
+
+  it("okresy píše po skupinách a chýbajúce skúsi znova", async () => {
+    vi.spyOn(console, "error").mockImplementation(() => {});
+    const { writeDistricts } = await import("./ai-article.server");
+    const names = ARTICLE_DISTRICTS.slice(0, 30);
+    const data = { ...input(), districts: buildDistricts(names, DAYS, null, own(DAYS, 9)) };
+    const article = parseArticle(JSON.stringify(reply()), DAYS);
+    const failed = new Set<string>();
+    const write = vi.fn(async (_: string, user: string) => {
+      const list = (JSON.parse(user.slice(user.lastIndexOf("\n") + 1)) as DistrictInput[]).map(
+        (d) => d.name,
+      );
+      if (list.includes("Bardejov") && !failed.has("x")) {
+        failed.add("x");
+        throw new Error("výpadok");
+      }
+      // Brezno AI nikdy nedodá
+      return JSON.stringify(
+        Object.fromEntries(list.filter((n) => n !== "Brezno").map((n) => [n, texts(DAYS)])),
+      );
+    });
+    const out = await writeDistricts(write, article, data, options({ districts: names }));
+    expect(out.missing).toEqual(["Brezno"]);
+    expect(Object.keys(out.texts)).toHaveLength(29);
+    expect(write).toHaveBeenCalledTimes(4);
+  });
+
+  it("odhad ceny rastie s rozsahom", () => {
+    const base = estimateCost(options({}));
+    expect(base).toBeGreaterThan(0.2);
+    expect(base).toBeLessThan(0.6);
+    expect(estimateCost(options({ districts: ARTICLE_DISTRICTS }))).toBeGreaterThan(base * 2);
   });
 });
 

@@ -1,9 +1,16 @@
 import { useEffect, useMemo, useState, type ReactNode } from "react";
 import { MapPinIcon } from "lucide-react";
 import { RichContent } from "@/components/RichContent";
+import {
+  Select,
+  SelectContent,
+  SelectItem,
+  SelectTrigger,
+  SelectValue,
+} from "@/components/ui/select";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { replaceSlots } from "@/lib/ai-article";
-import { splitRegions, type ArticleSection } from "@/lib/article-regions";
+import { districtTitle, splitRegions, type ArticleSection } from "@/lib/article-regions";
 
 const ALL = "slovensko";
 const STORE_KEY = "sws-article-region";
@@ -24,8 +31,8 @@ function Sections({ list }: { list: ArticleSection[] }) {
 }
 
 /**
- * Text článku. Ak je rozdelený na oblasti (nadpisy „### Západ“ …), hore je prepínač
- * (nad úvodným obrázkom, aby bol na mobile hneď po ruke) a voľba sa zapamätá; na oblasť sa dá odkázať aj adresou (#zapad).
+ * Text článku. Ak je rozdelený na oblasti alebo okresy (nadpisy „### Západ“, „### Okres Poprad“), hore je prepínač
+ * (nad úvodným obrázkom, aby bol na mobile hneď po ruke) a voľba sa zapamätá; odkázať sa dá aj adresou (#zapad, #okres-poprad).
  */
 export function ArticleBody({ content, cover }: { content: string; cover?: ReactNode }) {
   // nedoplnené miesta pre mapy čitateľ nesmie vidieť
@@ -42,7 +49,7 @@ export function ArticleBody({ content, cover }: { content: string; cover?: React
       // úložisko môže byť zakázané
     }
     const wanted = [window.location.hash.slice(1), stored].find((id) =>
-      parts.regions.some((r) => r.id === id),
+      [...parts.regions, ...parts.districts].some((r) => r.id === id),
     );
     if (wanted) setRegion(wanted);
   }, [parts]);
@@ -76,7 +83,7 @@ export function ArticleBody({ content, cover }: { content: string; cover?: React
       <Tabs value={region} onValueChange={choose}>
         <p className="mb-2 flex items-center gap-2 text-sm font-medium text-foreground">
           <MapPinIcon className="h-4 w-4 text-accent" aria-hidden />
-          Vyber si svoju oblasť
+          {parts.regions.length ? "Vyber si svoju oblasť" : "Vyber si svoj okres"}
         </p>
         <TabsList
           aria-label="Oblasť Slovenska"
@@ -90,6 +97,26 @@ export function ArticleBody({ content, cover }: { content: string; cover?: React
               {r.name}
             </TabsTrigger>
           ))}
+          {parts.districts.length > 0 && (
+            <Select
+              value={parts.districts.some((d) => d.id === region) ? region : ""}
+              onValueChange={choose}
+            >
+              <SelectTrigger
+                aria-label="Okres"
+                className="h-10 w-auto min-w-44 rounded-full border-border bg-card px-4 text-foreground"
+              >
+                <SelectValue placeholder="Vyber okres" />
+              </SelectTrigger>
+              <SelectContent className="max-h-80">
+                {parts.districts.map((d) => (
+                  <SelectItem key={d.id} value={d.id}>
+                    {d.name}
+                  </SelectItem>
+                ))}
+              </SelectContent>
+            </Select>
+          )}
         </TabsList>
         {/* skryté oblasti ostávajú v stránke, aby ich našli aj vyhľadávače */}
         <TabsContent value={ALL} forceMount className="data-[state=inactive]:hidden">
@@ -101,6 +128,12 @@ export function ArticleBody({ content, cover }: { content: string; cover?: React
             <h2 className="text-xl font-semibold text-foreground">{r.name}</h2>
             <p className="mb-4 text-sm text-muted-foreground">{r.area}</p>
             <RichContent content={r.content} />
+          </TabsContent>
+        ))}
+        {parts.districts.map((d) => (
+          <TabsContent key={d.id} value={d.id} forceMount className="data-[state=inactive]:hidden">
+            <h2 className="mb-4 text-xl font-semibold text-foreground">{districtTitle(d.name)}</h2>
+            <RichContent content={d.content} />
           </TabsContent>
         ))}
       </Tabs>

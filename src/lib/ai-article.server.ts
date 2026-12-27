@@ -4,11 +4,16 @@ import {
   AI_ARTICLE_AUTHOR,
   AI_ARTICLE_EVERY_DAYS,
   buildArticlePrompt,
+  buildDistrictPrompt,
   composeContent,
   parseArticle,
+  parseDistricts,
   periodLabel,
+  type AiArticle,
+  type DistrictTexts,
 } from "@/lib/ai-article";
 import type { ArticleInput } from "@/lib/ai-article-data";
+import { DEFAULT_ARTICLE_OPTIONS, type ArticleOptions } from "@/lib/ai-article-options";
 import { bratislavaDay } from "@/lib/forecast-eval";
 import { OROGRAPHY_RULES } from "@/lib/sk-forecast-regions";
 import { slugify } from "@/lib/supabase-helpers";
@@ -29,17 +34,64 @@ export async function aiArticleDue(admin: Admin, now = new Date()): Promise<bool
   return !at || bratislavaDay(new Date(at)) <= bratislavaDay(now, -AI_ARTICLE_EVERY_DAYS);
 }
 
+/** Koľko okresov píše AI naraz a koľko takých požiadaviek beží súčasne. */
+const DISTRICT_BATCH = 12;
+const DISTRICT_PARALLEL = 3;
+
+type Write = (system: string, user: string, effort?: "low" | "medium") => Promise<string>;
+
+/** Texty okresov po skupinách. Nepodarenú skupinu skúsi ešte raz, zvyšok článku nezahodí. */
+export async function writeDistricts(
+  write: Write,
+  article: AiArticle,
+  input: ArticleInput,
+  options: ArticleOptions,
+): Promise<{ texts: DistrictTexts; missing: string[] }> {
+  const all = input.districts ?? [];
+  const batches = Array.from({ length: Math.ceil(all.length / DISTRICT_BATCH) }, (_, i) =>
+    all.slice(i * DISTRICT_BATCH, (i + 1) * DISTRICT_BATCH),
+  );
+  const found: DistrictTexts = {};
+  const worker = async () => {
+    for (let batch = batches.shift(); batch; batch = batches.shift()) {
+      for (let attempt = 0; attempt < 2; attempt++) {
+        const rest = batch.filter((d) => !(d.name in found));
+        if (!rest.length) break;
+        try {
+          const p = buildDistrictPrompt(article, rest, input.days, OROGRAPHY_RULES, options);
+          const names = rest.map((d) => d.name);
+          Object.assign(
+            found,
+            parseDistricts(await write(p.system, p.user, "low"), names, input.days),
+          );
+        } catch (e) {
+          console.error("ai article districts", e);
+        }
+      }
+    }
+  };
+  await Promise.all(Array.from({ length: DISTRICT_PARALLEL }, worker));
+  const names = all.map((d) => d.name);
+  return {
+    texts: Object.fromEntries(names.flatMap((n) => (found[n] ? [[n, found[n]]] : []))),
+    missing: names.filter((n) => !found[n]),
+  };
+}
+
 /** Nechá AI napísať článok a uloží ho ako koncept. Nikdy nezverejňuje. */
 export async function createAiArticle(
   admin: Admin,
   input: ArticleInput,
   authorId: string | null,
-): Promise<{ slug: string; title: string }> {
+  options: ArticleOptions = DEFAULT_ARTICLE_OPTIONS,
+): Promise<{ slug: string; title: string; missing: string[] }> {
   const apiKey = process.env["LOVABLE_API_KEY"];
   if (!apiKey) throw new Error("Chýba konfigurácia AI.");
   const { streamText } = await import("@/lib/ai-gateway.server");
-  const { system, user } = buildArticlePrompt(input, OROGRAPHY_RULES);
-  const article = parseArticle(await streamText(apiKey, system, user), input.days);
+  const { system, user } = buildArticlePrompt(input, OROGRAPHY_RULES, options);
+  const write: Write = (...args) => streamText(apiKey, ...args);
+  const article = parseArticle(await write(system, user), input.days, options);
+  const { texts, missing } = await writeDistricts(write, article, input, options);
 
   const title = `${article.title} (${periodLabel(input.days)})`;
   const { data: category } = await admin
@@ -54,7 +106,7 @@ export async function createAiArticle(
       title,
       slug,
       perex: article.perex,
-      content: composeContent(article, input),
+      content: composeContent(article, input, options, texts),
       category_id: category?.id ?? null,
       author_id: authorId,
       author_name: AI_ARTICLE_AUTHOR,
@@ -67,7 +119,7 @@ export async function createAiArticle(
         .from("site_settings")
         .upsert({ key: LAST_KEY, value: { at }, updated_at: at });
       if (lastError) console.error("ai article last", lastError.message);
-      return { slug, title };
+      return { slug, title, missing };
     }
     // 23505 = obsadená adresa → skúsime ju s príponou
     if (error.code !== "23505") throw new Error(`Koncept sa nepodarilo uložiť: ${error.message}`);
