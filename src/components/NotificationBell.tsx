@@ -27,6 +27,7 @@ const TYPE_LABEL_KEYS: Record<string, any> = {
   flash: "component.notificationBell.type.flash",
   article: "component.notificationBell.type.article",
   storm: "component.notificationBell.type.storm",
+  wind: "component.notificationBell.type.wind",
 };
 
 function urlBase64ToUint8Array(base64String: string) {

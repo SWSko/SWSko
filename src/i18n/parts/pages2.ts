@@ -109,6 +109,7 @@ export const sk = {
   "component.notificationBell.type.flash": "Flash news",
   "component.notificationBell.type.article": "Aktualita",
   "component.notificationBell.type.storm": "Búrka",
+  "component.notificationBell.type.wind": "Vietor",
   "component.notificationBell.type.default": "Novinka",
   "component.notificationBell.pushOnToast": "Upozornenia zapnuté",
   "component.notificationBell.pushOffToast": "Upozornenia vypnuté",
