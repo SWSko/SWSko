@@ -1,5 +1,11 @@
 import { describe, expect, it } from "vitest";
-import { ICE_TRIGGER_JAV, iceRiskReason, nearestStation, withIceRisks } from "./ice-risk";
+import {
+  ICE_TRIGGER_JAV,
+  iceRiskReason,
+  nearestStation,
+  parseRiskNote,
+  withIceRisks,
+} from "./ice-risk";
 import { EMPTY_DISTRICT_WARNINGS, levelLabels, type DistrictWarnings } from "./district-warnings";
 import { AUTO_ONLY_JAV_TYPES, JAV_TYPES } from "./jav-style";
 import type { StationReading } from "./station-types";
@@ -61,6 +67,11 @@ describe("riziko poľadovice z mrholenia a dažďa", () => {
     expect(w.published).toBe(true);
     expect(w.layers.poladovica!.districts).toEqual({ Zvolen: 1 });
     expect(w.layers.poladovica!.notes!["Zvolen"]).toContain("platí do 12:00");
+    expect(parseRiskNote(w.layers.poladovica!.notes!["Zvolen"]!)).toEqual({
+      reason: "Hlásené mrholenie a −1,2 °C na stanici Sliač",
+      until: "12:00",
+    });
+    expect(parseRiskNote("na horách")).toBeNull();
     expect(withIceRisks(null, [])).toBeNull();
   });
   it("ručne označený okres nezmení, k ostatným pridá stupeň navyše", () => {

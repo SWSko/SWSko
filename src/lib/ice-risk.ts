@@ -113,4 +113,10 @@ export function withIceRisks(
   };
 }
 
+/** Rozdelí poznámku automatického rizika na dôvod a čas; null pri poznámke od tímu. */
+export function parseRiskNote(note: string): { reason: string; until: string } | null {
+  const m = /^– (.+), platí do (.+)$/.exec(note);
+  return m ? { reason: `${m[1]!.charAt(0).toUpperCase()}${m[1]!.slice(1)}`, until: m[2]! } : null;
+}
+
 export const iceRiskTitle = (okres: string) => `Riziko poľadovice v okrese ${okres}`;

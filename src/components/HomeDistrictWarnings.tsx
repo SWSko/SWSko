@@ -14,6 +14,7 @@ import {
   type WarningJav,
   type StormLevel,
 } from "@/lib/district-warnings";
+import { parseRiskNote } from "@/lib/ice-risk";
 
 const WarningsMap = lazyRetry(() => import("@/components/WarningsMap"));
 
@@ -102,7 +103,7 @@ export default function HomeDistrictWarnings() {
             Pravdepodobnosť výskytu
           </p>
         ) : null}
-        <ul className="mt-1 flex flex-wrap gap-x-4 gap-y-1 text-sm">
+        <ul className={`${isStorm ? "mt-1" : "mt-3"} flex flex-wrap gap-x-4 gap-y-1 text-sm`}>
           {labels
             .map((_, i) => i + 1)
             .filter((l) => used.has(l))
@@ -119,15 +120,25 @@ export default function HomeDistrictWarnings() {
         </ul>
 
         {noteGroups.length ? (
-          <ul className="mt-2 space-y-0.5 text-sm text-muted-foreground">
-            {noteGroups.map(([note, okresy]) => (
-              <li key={note}>
-                <strong className="text-foreground">
-                  {JAVS[jav].label} {note}:
-                </strong>{" "}
-                {okresy.join(", ")}
-              </li>
-            ))}
+          <ul className="mt-3 divide-y divide-border border-y border-border text-sm">
+            {noteGroups.map(([note, okresy]) => {
+              const risk = parseRiskNote(note);
+              return (
+                <li key={note} className="py-2.5 leading-relaxed">
+                  <div className="flex items-baseline justify-between gap-3">
+                    <strong>{okresy.join(", ")}</strong>
+                    {risk ? (
+                      <span className="shrink-0 text-xs text-muted-foreground">
+                        platí do {risk.until}
+                      </span>
+                    ) : null}
+                  </div>
+                  <p className="text-muted-foreground">
+                    {risk ? risk.reason : `${JAVS[jav].label} ${note}`}
+                  </p>
+                </li>
+              );
+            })}
           </ul>
         ) : null}
 
