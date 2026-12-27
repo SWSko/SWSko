@@ -36,4 +36,47 @@ describe("kvízy pre deti", () => {
       for (const q of list) expect(q.options[q.correct], q.q).toBeTruthy();
     }
   });
+
+  it("každá téma má 10 otázok (toľko sľubuje web)", async () => {
+    const { getQuiz } = await import("@/lib/kids-quiz");
+    for (const t of KIDS_TOPICS) expect(getQuiz(t.slug), t.slug).toHaveLength(10);
+  });
+
+  it("A, B aj C sú správne približne rovnako často", async () => {
+    const { ALL_KIDS_QUESTIONS } = await import("@/lib/kids-quiz");
+    for (const at of [0, 1, 2]) {
+      const share =
+        ALL_KIDS_QUESTIONS.filter((q) => q.correct === at).length / ALL_KIDS_QUESTIONS.length;
+      expect(share, "ABC"[at]).toBeGreaterThan(0.28);
+      expect(share, "ABC"[at]).toBeLessThan(0.39);
+    }
+  });
+
+  it("premiešanie nezmení, ktorá odpoveď je správna", async () => {
+    const { getQuiz } = await import("@/lib/kids-quiz");
+    const q = getQuiz("burka")[0];
+    expect(q.options[q.correct]).toBe("Lebo zvuk je pomalší ako svetlo");
+  });
+
+  it("náhodný výber dá žiadaný počet rôznych otázok", async () => {
+    const { ALL_KIDS_QUESTIONS, pickQuestions } = await import("@/lib/kids-quiz");
+    const a = pickQuestions(ALL_KIDS_QUESTIONS, 10, 1);
+    expect(new Set(a.map((q) => q.q)).size).toBe(10);
+    expect(pickQuestions(ALL_KIDS_QUESTIONS, 10, 1)).toEqual(a);
+    expect(pickQuestions(ALL_KIDS_QUESTIONS, 10, 2)).not.toEqual(a);
+    // 100 po sebe idúcich čísel nesmie začínať stále tými istými otázkami
+    const first = Array.from(
+      { length: 100 },
+      (_, i) => pickQuestions(ALL_KIDS_QUESTIONS, 10, 1_800_000_000_000 + i)[0].q,
+    );
+    expect(new Set(first).size).toBeGreaterThan(50);
+  });
+});
+
+describe("galérie pre deti", () => {
+  it("každá položka má svoj obrázok", async () => {
+    const { KIDS_PICTURES } = await import("@/components/kids/KidsArt");
+    for (const t of KIDS_TOPICS)
+      for (const g of t.gallery?.items ?? []) expect(KIDS_PICTURES, g.id).toContain(g.id);
+  });
 });

@@ -642,11 +642,23 @@ const KIDS_QUIZ_DATA: Record<string, Omit<QuizQuestion, "image" | "imageAlt">[]>
   ],
 };
 
+/**
+ * Správna odpoveď má byť rovnako často A, B aj C, inak sa dá kvíz uhádnuť.
+ * Poradie je pevné, aby sedelo na serveri, v prehliadači aj na vytlačenom liste.
+ */
+const PLACES = [1, 2, 0, 2, 1, 0, 0, 2, 1];
+function placeCorrect<T extends { options: string[]; correct: number }>(q: T, n: number): T {
+  const to = PLACES[n % PLACES.length] % q.options.length;
+  const options = q.options.filter((_, i) => i !== q.correct);
+  options.splice(to, 0, q.options[q.correct]);
+  return { ...q, options, correct: to };
+}
+
 export const KIDS_QUIZ: Record<string, QuizQuestion[]> = Object.fromEntries(
-  Object.entries({ ...KIDS_QUIZ_DATA, ...NEW_KIDS_QUIZ }).map(([slug, questions]) => [
+  Object.entries({ ...KIDS_QUIZ_DATA, ...NEW_KIDS_QUIZ }).map(([slug, questions], topicIndex) => [
     slug,
     questions.map((question, index) => ({
-      ...question,
+      ...placeCorrect(question, topicIndex * 2 + index),
       topic: slug,
       image: KIDS_QUIZ_IMAGES[slug]?.[index] ?? "",
       imageAlt: `Obrázková ilustrácia k otázke: ${question.q}`,
@@ -659,3 +671,24 @@ export function getQuiz(slug: string): QuizQuestion[] {
 }
 
 export const ALL_KIDS_QUESTIONS: QuizQuestion[] = Object.values(KIDS_QUIZ).flat();
+
+/** Zamieša otázky podľa čísla (rovnaké číslo = rovnaké poradie) a vyberie prvých `count`. */
+export function pickQuestions(questions: QuizQuestion[], count: number, seed: number) {
+  let s = seed >>> 0;
+  // mulberry32 – aj susedné čísla dajú úplne iné poradie
+  const rnd = () => {
+    s = (s + 0x6d2b79f5) >>> 0;
+    let t = Math.imul(s ^ (s >>> 15), s | 1);
+    t ^= t + Math.imul(t ^ (t >>> 7), t | 61);
+    return ((t ^ (t >>> 14)) >>> 0) / 2 ** 32;
+  };
+  const a = [...questions];
+  for (let i = a.length - 1; i > 0; i--) {
+    const j = Math.floor(rnd() * (i + 1));
+    [a[i], a[j]] = [a[j], a[i]];
+  }
+  return a.slice(0, count);
+}
+
+/** Koľko otázok si možno vybrať vo veľkom kvíze a v kvíze pre triedu. */
+export const QUIZ_LENGTHS = [10, 20, ALL_KIDS_QUESTIONS.length];

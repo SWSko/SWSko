@@ -2,7 +2,7 @@ import { useEffect, useState } from "react";
 import { BellRingIcon, XIcon } from "lucide-react";
 import { toast } from "sonner";
 import { useT } from "@/i18n";
-import { useNavigate } from "@tanstack/react-router";
+import { useLocation, useNavigate } from "@tanstack/react-router";
 import { supabase } from "@/integrations/supabase/client";
 import {
   enablePushNotifications,
@@ -25,6 +25,8 @@ export default function PushPrompt() {
   const [busy, setBusy] = useState(false);
   const [signedIn, setSignedIn] = useState(false);
   const navigate = useNavigate();
+  // v sekcii Pre deti výzvu na prihlásenie neukazujeme
+  const inKids = useLocation({ select: (l) => /^\/deti(\/|$)/.test(l.pathname) });
 
   // upozornenia sú len pre registrovaných
   useEffect(() => {
@@ -88,7 +90,7 @@ export default function PushPrompt() {
     }
   }
 
-  if (!visible) return null;
+  if (!visible || inKids) return null;
 
   return (
     <div className="fixed inset-x-3 bottom-20 sm:bottom-4 z-[1200] mx-auto max-w-lg rounded-xl border border-border bg-card/95 p-3 shadow-xl backdrop-blur">

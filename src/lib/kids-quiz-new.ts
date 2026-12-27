@@ -2,7 +2,7 @@ import type { QuizQuestion } from "@/lib/kids-quiz";
 
 type Q = Omit<QuizQuestion, "image" | "imageAlt">;
 
-/** Otázky k témam Oblaky, Blesk a hrom, Dúha a Povodne. */
+/** Otázky k témam Oblaky, Blesk a hrom, Dúha, Povodne a Ako sa meria počasie. */
 const RAW: Record<string, Q[]> = {
   oblaky: [
     {
@@ -69,6 +69,20 @@ const RAW: Record<string, Q[]> = {
       why: "Slnko zohreje vodu na zemi, tá sa vyparí a vystúpi do výšky.",
       tone: "info",
     },
+    {
+      q: "Ktorý oblak vyzerá ako tenké biele pierko?",
+      options: ["Riasa", "Kopa", "Sloha"],
+      correct: 0,
+      why: "Riasa je vysoko na oblohe a je celá z ľadových kryštálikov.",
+      tone: "info",
+    },
+    {
+      q: "Ktorý oblak zakryje celú oblohu ako sivá perina?",
+      options: ["Riasa", "Sloha", "Kopa"],
+      correct: 1,
+      why: "Sloha je sivá vrstva nízko nad zemou. Niekedy z nej mrholí.",
+      tone: "info",
+    },
   ],
   blesk: [
     {
@@ -131,6 +145,20 @@ const RAW: Record<string, Q[]> = {
       why: "Svetlo letí obrovskou rýchlosťou, zvuk prejde len asi kilometer za 3 sekundy.",
       tone: "info",
     },
+    {
+      q: "Si doma a blíži sa búrka. Čo spravíš s počítačom?",
+      options: ["Vytiahnem ho zo zásuvky", "Zapnem ho naplno", "Dám ho k oknu"],
+      correct: 0,
+      why: "Blesk môže poslať silný prúd do zásuviek. Spotrebiče vytiahni ešte predtým, ako búrka príde.",
+      tone: "safe",
+    },
+    {
+      q: "Kde si pred bleskom v bezpečí?",
+      options: ["Pod vysokým stromom", "V stane na lúke", "V aute so zatvorenými oknami"],
+      correct: 2,
+      why: "Blesk prejde po kovovom povrchu auta do zeme a ľudí vnútri ochráni.",
+      tone: "safe",
+    },
   ],
   duha: [
     {
@@ -187,6 +215,20 @@ const RAW: Record<string, Q[]> = {
       options: ["Nie, stále sa vzďaľuje", "Áno, za 5 minút", "Áno, ale len na bicykli"],
       correct: 0,
       why: "Dúha nie je vec na jednom mieste – vidíš ju vždy pod rovnakým uhlom, preto sa posúva s tebou.",
+      tone: "info",
+    },
+    {
+      q: "Koľko farieb dúhy zvyčajne vymenujeme?",
+      options: ["Tri", "Sedem", "Dvadsať"],
+      correct: 1,
+      why: "Červená, oranžová, žltá, zelená, modrá, indigová a fialová.",
+      tone: "info",
+    },
+    {
+      q: "Ktorá farba je na dúhe úplne dole?",
+      options: ["Fialová", "Červená", "Žltá"],
+      correct: 0,
+      why: "Fialová je na vnútornej strane oblúka, červená na vonkajšej.",
       tone: "info",
     },
   ],
@@ -259,20 +301,102 @@ const RAW: Record<string, Q[]> = {
       why: "112 je tiesňové číslo – voláme ho, keď je niekto naozaj v nebezpečenstve.",
       tone: "safe",
     },
+    {
+      q: "Prečo nevstúpiš do plytkej vody, ktorá rýchlo tečie?",
+      options: ["Lebo je sladká", "Lebo ma môže zhodiť aj plytká voda", "Lebo mi zmoknú vlasy"],
+      correct: 1,
+      why: "Rýchla voda má veľkú silu. Zhodí aj dospelého a väčšia odnesie aj auto.",
+      tone: "danger",
+    },
+    {
+      q: "Čo si zbalíš, keď treba rýchlo odísť z domu?",
+      options: ["Televízor", "Všetky hračky", "Baterku, teplé oblečenie a vodu"],
+      correct: 2,
+      why: "Ber len to najdôležitejšie, aby ste mohli odísť hneď.",
+      tone: "safe",
+    },
+  ],
+  meranie: [
+    {
+      q: "Čím meriame teplotu vzduchu?",
+      options: ["Teplomerom", "Pravítkom", "Hodinkami"],
+      correct: 0,
+      why: "Teplomer ukáže, koľko stupňov má vzduch.",
+      tone: "info",
+    },
+    {
+      q: "Kde má visieť teplomer, aby meral správne?",
+      options: ["Na slnku", "V tieni", "Pri radiátore"],
+      correct: 1,
+      why: "Na slnku sa teplomer rozpáli a ukáže viac, ako má vzduch naozaj.",
+      tone: "info",
+    },
+    {
+      q: "Čo meria zrážkomer?",
+      options: ["Koľko napršalo", "Ako rýchlo fúka", "Koľko je hodín"],
+      correct: 0,
+      why: "Do nádoby napadá dážď a my odčítame, koľko milimetrov ho je.",
+      tone: "info",
+    },
+    {
+      q: "Napršal 1 milimeter. Koľko vody je na štvorci so stranou 1 meter?",
+      options: ["1 kvapka", "1 liter", "100 litrov"],
+      correct: 1,
+      why: "Jeden milimeter dažďa je presne jeden liter vody na každý štvorcový meter.",
+      tone: "info",
+    },
+    {
+      q: "Čo zistíme vetromerom?",
+      options: ["Akú farbu má obloha", "Ako rýchlo fúka vietor", "Či je sneh studený"],
+      correct: 1,
+      why: "Vietor roztočí misky vetromera. Čím rýchlejšie sa točia, tým silnejšie fúka.",
+      tone: "info",
+    },
+    {
+      q: "Odkiaľ fotí oblaky meteorologická družica?",
+      options: ["Z kopca", "Z lietadla", "Z vesmíru"],
+      correct: 2,
+      why: "Družica je vo vesmíre a vidí naraz celú Európu.",
+      tone: "info",
+    },
+    {
+      q: "Čo vidí meteorologický radar?",
+      options: ["Kde prší", "Kde sú autá", "Kde spia vtáky"],
+      correct: 0,
+      why: "Radar vyšle vlny, tie sa odrazia od kvapiek a vrátia sa späť.",
+      tone: "info",
+    },
+    {
+      q: "Tlakomer ukazuje, že tlak rýchlo klesá. Čo to často znamená?",
+      options: ["Bude večer", "Zhorší sa počasie", "Nič, je pokazený"],
+      correct: 1,
+      why: "Keď tlak klesá, často prichádza vietor a dážď.",
+      tone: "info",
+    },
+    {
+      q: "Začína búrka a ty máš na dvore zrážkomer. Čo urobíš?",
+      options: [
+        "Vybehnem ho skontrolovať",
+        "Pozriem ho až po búrke",
+        "Postavím sa k nemu s dáždnikom",
+      ],
+      correct: 1,
+      why: "Voda v ňom počká. Bezpečie je dôležitejšie ako meranie.",
+      tone: "safe",
+    },
+    {
+      q: "Prečo meriame počasie na veľa miestach naraz?",
+      options: [
+        "Lebo máme veľa teplomerov",
+        "Aby sa meteorológovia nenudili",
+        "Lebo na každom mieste môže byť iné",
+      ],
+      correct: 2,
+      why: "V doline môže byť mráz a na kopci teplo. Z mnohých meraní vznikne presnejšia predpoveď.",
+      tone: "info",
+    },
   ],
 };
 
-/** Správna odpoveď nesmie byť stále prvá – možnosti posunieme podľa poradia otázky (stabilne). */
-function rotate(q: Q, i: number): Q {
-  const n = q.options.length;
-  const k = (i * 2 + 1) % n;
-  return {
-    ...q,
-    options: [...q.options.slice(k), ...q.options.slice(0, k)],
-    correct: (q.correct - k + n) % n,
-  };
-}
-
-export const NEW_KIDS_QUIZ: Record<string, Q[]> = Object.fromEntries(
-  Object.entries(RAW).map(([slug, list]) => [slug, list.map(rotate)]),
-);
+/* poradie odpovedí mieša kids-quiz.ts */
+export const NEW_KIDS_QUIZ = RAW;

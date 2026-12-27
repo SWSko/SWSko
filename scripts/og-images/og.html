@@ -639,6 +639,7 @@ const CONFIGS = [
   K2("deti-hmla", "/deti/hmla", "Hmla", "Prečo nevidno a ako sa v hmle správať na ceste.", "#7d8a99", "🌫️", { photo: "hmla" }),
   K2("deti-duha", "/deti/duha", "Dúha", "Ako vzniká sedem farieb na oblohe.", "#e5487d", "🌈"),
   K2("deti-povodne", "/deti/povodne", "Povodne", "Prečo sa rieky vylievajú a ako byť v bezpečí.", "#1f6fb2", "🌊"),
+  K2("deti-meranie", "/deti/meranie", "Ako sa meria počasie", "Teplomer, zrážkomer, vetromer, družica a radar.", "#d9534f", "🌡️"),
   T("kontakt", "/kontakt", "Kontakt", "Máš otázku, tip alebo fotku počasia? Ozvi sa nám.", "contact", "#38bdf8", "Napíš nám"),
   { ...T("podmienky", "/podmienky", "Podmienky používania", "Pravidlá používania webu a komunitných hlásení.", "legal", "#38bdf8", "Právne"), emoji: "📜", docTitle: "Podmienky" },
   { ...T("gdpr", "/gdpr", "Ochrana súkromia", "Ako chránime tvoje osobné údaje (GDPR).", "legal", "#22c55e", "Právne"), emoji: "🛡️", docTitle: "GDPR" },
@@ -676,7 +677,7 @@ function COUNTRY_CONFIGS() {
 }
 
 function KIDS_EXTRA() {
-  const topics = [["oblaky", "Oblaky", "#5b8def", "☁️", null], ["dazd", "Dážď", "#2f80ed", "🌧️", "dazd"], ["burka", "Búrka", "#7b4fd6", "⛈️", "burka"], ["blesk", "Blesk a hrom", "#e0a800", "⚡", null], ["krupy", "Krúpy", "#13a8b8", "🧊", "krupy"], ["vietor", "Vietor", "#14a37f", "🌬️", "vietor"], ["sneh-mraz", "Sneh a mráz", "#3aa0e0", "❄️", "sneh-mraz"], ["horucava", "Horúčava", "#f2791c", "☀️", "horucava"], ["hmla", "Hmla", "#7d8a99", "🌫️", "hmla"], ["duha", "Dúha", "#e5487d", "🌈", null], ["povodne", "Povodne", "#1f6fb2", "🌊", null]];
+  const topics = [["oblaky", "Oblaky", "#5b8def", "☁️", null], ["dazd", "Dážď", "#2f80ed", "🌧️", "dazd"], ["burka", "Búrka", "#7b4fd6", "⛈️", "burka"], ["blesk", "Blesk a hrom", "#e0a800", "⚡", null], ["krupy", "Krúpy", "#13a8b8", "🧊", "krupy"], ["vietor", "Vietor", "#14a37f", "🌬️", "vietor"], ["sneh-mraz", "Sneh a mráz", "#3aa0e0", "❄️", "sneh-mraz"], ["horucava", "Horúčava", "#f2791c", "☀️", "horucava"], ["hmla", "Hmla", "#7d8a99", "🌫️", "hmla"], ["duha", "Dúha", "#e5487d", "🌈", null], ["povodne", "Povodne", "#1f6fb2", "🌊", null], ["meranie", "Ako sa meria počasie", "#d9534f", "🌡️", null]];
   const list = [];
   for (const [slug, title, color, emoji, photo] of topics) {
     list.push(K2("deti-" + slug + "-kviz", "/deti/" + slug + "/kviz", "Kvíz: " + title, "Otázky s obrázkami a vysvetlením – koľko zvládneš?", color, "❓", photo ? { photo, tag: "Kvíz pre deti" } : { tag: "Kvíz pre deti", emoji }));

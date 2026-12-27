@@ -88,11 +88,14 @@ export default function KidsQuiz({
   questions,
   title,
   randomize = false,
+  limit,
   progressKey,
 }: {
   questions: QuizQuestion[];
   title?: string;
   randomize?: boolean;
+  /** koľko náhodných otázok (len s randomize) */
+  limit?: number;
   /** kam uložiť výsledok: slug témy alebo „big“ (veľký kvíz) */
   progressKey?: string;
 }) {
@@ -100,9 +103,9 @@ export default function KidsQuiz({
   const quizTitle = title ?? t("kids.quizDefaultTitle");
   const [round, setRound] = useState(0);
   const list = useMemo(
-    () => (randomize ? shuffle(questions) : questions),
+    () => (randomize ? shuffle(questions).slice(0, limit) : questions),
     // eslint-disable-next-line react-hooks/exhaustive-deps
-    [questions, randomize, round],
+    [questions, randomize, limit, round],
   );
   const [index, setIndex] = useState(0);
   const [picked, setPicked] = useState<number | null>(null);

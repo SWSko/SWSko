@@ -1,7 +1,7 @@
-import { Cloud, CloudLightning, Rainbow, Waves } from "lucide-react";
+import { Cloud, CloudLightning, Rainbow, Thermometer, Waves } from "lucide-react";
 import type { KidsTopic } from "@/lib/kids-content";
 
-/** Témy doplnené k pôvodným siedmim (bez fotografií – používajú farebnú ilustráciu s emoji). */
+/** Témy doplnené k pôvodným siedmim (kreslené scény sú v KidsArt). */
 export const NEW_KIDS_TOPICS: KidsTopic[] = [
   {
     slug: "oblaky",
@@ -26,6 +26,31 @@ export const NEW_KIDS_TOPICS: KidsTopic[] = [
       },
       { step: "Je tu oblak", text: "Miliardy kvapôčok spolu vidíme ako biely alebo sivý oblak." },
     ],
+    gallery: {
+      title: "Spoznáš ich na oblohe?",
+      items: [
+        {
+          id: "riasa",
+          name: "Riasa",
+          text: "Tenké biele pierka veľmi vysoko. Neprší z nich, ale počasie sa môže o deň či dva zmeniť.",
+        },
+        {
+          id: "kopa",
+          name: "Kopa",
+          text: "Nadýchaný biely baránok s rovným spodkom. Keď je malá, bude pekne.",
+        },
+        {
+          id: "sloha",
+          name: "Sloha",
+          text: "Sivá perina cez celú oblohu. Slnko nevidno a niekedy mrholí.",
+        },
+        {
+          id: "burkovy",
+          name: "Búrkový oblak",
+          text: "Obrovská tmavá veža. Prináša lejak, blesky aj krúpy – choď dnu!",
+        },
+      ],
+    },
     wow: "Jeden obyčajný nadýchaný oblak môže vážiť toľko ako 100 slonov! Váhu má rozloženú do veľkého priestoru, a preto sa vznáša.",
     outdoor: {
       yes: [
@@ -230,6 +255,97 @@ export const NEW_KIDS_TOPICS: KidsTopic[] = [
         "Pôda ako špongia: do dvoch kvetináčov dajte suchú a už mokrú hlinu a polejte ich rovnakým množstvom vody. Z mokrej hliny voda hneď vyteká – tak vzniká povodeň po dlhom daždi.",
     },
   },
+  {
+    slug: "meranie",
+    title: "Ako sa meria počasie",
+    short: "Teplomer, družica a radar",
+    icon: Thermometer,
+    lead: "Odkiaľ vieme, koľko je stupňov, kde prší a aké bude zajtra počasie.",
+    whatIsIt: [
+      "Počasie sa meria na meteorologických staniciach. Každá má prístroje, ktoré merajú vo dne aj v noci.",
+      "Teplomer je schovaný v bielej búdke dva metre nad zemou. Je tam v tieni, aby ho nerozpálilo slnko.",
+      "Zhora pomáhajú družice, ktoré fotia oblaky z vesmíru, a radary, ktoré vidia dážď aj na veľkú diaľku.",
+    ],
+    stepsTitle: "Od merania k predpovedi",
+    howItWorks: [
+      { step: "Meriame", text: "Stanice zmerajú teplotu, vietor, tlak vzduchu a dážď." },
+      { step: "Posielame", text: "Namerané čísla sa cez internet pošlú na jedno miesto." },
+      { step: "Počítame", text: "Veľmi silný počítač z nich vypočíta, ako sa počasie zmení." },
+      {
+        step: "Je tu predpoveď",
+        text: "Meteorológ výsledok skontroluje a povie nám, čo nás čaká.",
+      },
+    ],
+    gallery: {
+      title: "Čím sa počasie meria?",
+      items: [
+        {
+          id: "teplomer",
+          name: "Teplomer",
+          text: "Meria, ako je teplo alebo zima. Musí byť v tieni.",
+        },
+        {
+          id: "zrazkomer",
+          name: "Zrážkomer",
+          text: "Zbiera dážď. Jeden milimeter je jeden liter vody na štvorec so stranou 1 meter.",
+        },
+        {
+          id: "vetromer",
+          name: "Vetromer",
+          text: "Vietor roztočí misky. Čím rýchlejšie sa točia, tým silnejšie fúka.",
+        },
+        {
+          id: "tlakomer",
+          name: "Tlakomer",
+          text: "Meria, ako na nás tlačí vzduch. Keď tlak rýchlo klesá, počasie sa často zhorší.",
+        },
+        {
+          id: "druzica",
+          name: "Družica",
+          text: "Letí vo vesmíre a fotí oblaky nad celou Európou.",
+        },
+        {
+          id: "radar",
+          name: "Radar",
+          text: "Vyšle vlny, tie sa odrazia od kvapiek a ukážu, kde prší.",
+        },
+      ],
+    },
+    wow: "Družica, ktorá fotí naše oblaky, je od nás asi 36 000 kilometrov ďaleko. To je skoro toľko, ako keby si obišiel celú Zem!",
+    outdoor: {
+      yes: [
+        "Teplotu meraj v tieni, nie na slnku.",
+        "Zrážkomer postav na otvorené miesto, ďalej od stromov a striech.",
+        "Meraj každý deň v rovnakom čase a čísla si zapisuj.",
+      ],
+      no: [
+        "Nechoď merať počas búrky ani víchrice – počkaj, kým prejde.",
+        "Nelez na strechu ani na stĺp, aby si pripevnil prístroj.",
+        "Nedotýkaj sa prístrojov na meteorologickej stanici.",
+      ],
+    },
+    indoor: {
+      yes: [
+        "Porovnaj svoj teplomer s teplotou na našej mape.",
+        "Nakresli si graf, ako sa teplota menila celý týždeň.",
+      ],
+      no: ["Nehraj sa so starým teplomerom s ortuťou – keď sa rozbije, je jedovatý."],
+    },
+    moreLink: { to: "/pocasie", label: "Pozri, koľko je teraz stupňov" },
+    teacher: {
+      goals: [
+        "Dieťa priradí prístroj k tomu, čo meria (teplomer, zrážkomer, vetromer, tlakomer).",
+        "Dieťa vysvetlí, prečo sa teplota meria v tieni.",
+      ],
+      discussion: [
+        "Prečo ukáže teplomer na slnku viac ako v tieni?",
+        "Kde na školskom dvore by sme postavili meteorologickú stanicu?",
+        "Prečo sa predpoveď niekedy pomýli?",
+      ],
+      experiment:
+        "Zrážkomer z fľaše: z plastovej fľaše odrežte vrch (urobí dospelý) a otočte ho ako lievik dovnútra. Dno vyrovnajte kamienkami a dolejte vodu po čiaru, od ktorej budete merať. Po daždi odčítajte pravítkom, koľko milimetrov pribudlo.",
+    },
+  },
 ];
 
 /** Emoji a farba každej témy (dlaždice, hlavička, ilustrácia). */
@@ -245,6 +361,7 @@ export const TOPIC_STYLE: Record<string, { emoji: string; color: string }> = {
   hmla: { emoji: "🌫️", color: "#7d8a99" },
   duha: { emoji: "🌈", color: "#e5487d" },
   povodne: { emoji: "🌊", color: "#1f6fb2" },
+  meranie: { emoji: "🌡️", color: "#d9534f" },
 };
 
 /** Obrázky (emoji) ku krokom „Ako to funguje“. */
@@ -260,6 +377,7 @@ export const STEP_EMOJI: Record<string, string[]> = {
   blesk: ["🧊", "🔋", "⚡", "💥"],
   duha: ["☀️", "💧", "🪞", "🌈"],
   povodne: ["🌧️", "🧽", "🏞️", "🌊"],
+  meranie: ["🌡️", "📡", "💻", "📺"],
 };
 
 /** Poradie tém od základov po zložitejšie javy. */
@@ -275,4 +393,5 @@ export const TOPIC_ORDER = [
   "hmla",
   "duha",
   "povodne",
+  "meranie",
 ];

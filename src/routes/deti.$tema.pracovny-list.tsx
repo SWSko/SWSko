@@ -84,7 +84,7 @@ function WorksheetPage() {
 
         <article className="rounded-3xl border-2 bg-white p-6 text-slate-900 shadow-sm print:rounded-none print:border-0 print:p-0 print:shadow-none sm:p-8">
           <header
-            className="flex items-start justify-between gap-4 border-b-2 pb-4"
+            className="flex flex-col justify-between gap-4 border-b-2 pb-4 sm:flex-row sm:items-start print:flex-row"
             style={{ borderColor: color }}
           >
             <div>

@@ -78,6 +78,7 @@ export const KIDS_TOPIC_SLUGS = [
   "hmla",
   "duha",
   "povodne",
+  "meranie",
 ];
 
 const COUNTRY_PREFIX = /^\/(cz|at|pl|hu)(?=\/|$)/;

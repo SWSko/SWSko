@@ -319,12 +319,16 @@
 /* karty: farebný okraj, pri polárnej žiare jemný prechod a svetlý pásik navrchu */
 .dark[data-skin]
   main
-  :is(.rounded-xl, .rounded-2xl).border.border-border:is(.bg-card, .bg-card\/60) {
+  :is(.rounded-xl, .rounded-2xl).border.border-border:is(.bg-card, .bg-card\/60):not(
+    .kids-theme *
+  ) {
   border-color: var(--card-line);
 }
 .dark[data-skin="aurora"]
   main
-  :is(.rounded-xl, .rounded-2xl).border.border-border:is(.bg-card, .bg-card\/60) {
+  :is(.rounded-xl, .rounded-2xl).border.border-border:is(.bg-card, .bg-card\/60):not(
+    .kids-theme *
+  ) {
   background-image:
     radial-gradient(60% 2px at 50% 0, rgb(34 227 245 / 0.85), transparent),
     linear-gradient(150deg, rgb(38 66 112 / 0.55), rgb(14 26 48 / 0.35));

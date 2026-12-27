@@ -1,5 +1,6 @@
 import { createFileRoute } from "@tanstack/react-router";
 import { OKRES_SLUGS } from "@/lib/okres-slug";
+import { KIDS_TOPIC_SLUGS } from "@/lib/og-image";
 import { SEO_ORIGIN } from "@/lib/seo-origin";
 
 const STATIC_PATHS = [
@@ -30,21 +31,9 @@ const STATIC_PATHS = [
   "/diskusia",
   "/navod",
   "/deti",
-  "/deti/burka",
-  "/deti/burka/kviz",
-  "/deti/dazd",
-  "/deti/dazd/kviz",
-  "/deti/vietor",
-  "/deti/vietor/kviz",
-  "/deti/krupy",
-  "/deti/krupy/kviz",
-  "/deti/sneh-mraz",
-  "/deti/sneh-mraz/kviz",
-  "/deti/horucava",
-  "/deti/horucava/kviz",
-  "/deti/hmla",
-  "/deti/hmla/kviz",
+  ...KIDS_TOPIC_SLUGS.flatMap((t) => [`/deti/${t}`, `/deti/${t}/kviz`]),
   "/deti/kviz",
+  "/deti/trieda",
   "/deti/pre-ucitelky",
   "/kontakt",
   "/podmienky",

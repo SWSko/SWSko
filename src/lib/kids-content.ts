@@ -22,6 +22,10 @@ export type KidsTopic = {
   lead: string;
   whatIsIt: string[];
   howItWorks: { step: string; text: string; emoji?: string }[];
+  /** nadpis krokov, ak nejde o vznik javu */
+  stepsTitle?: string;
+  /** obrázková galéria (druhy oblakov, meracie prístroje); `id` je obrázok v KidsArt */
+  gallery?: { title: string; items: { id: string; name: string; text: string }[] };
   wow: string;
   outdoor: { yes: string[]; no: string[] };
   indoor: { yes: string[]; no: string[] };
@@ -441,5 +445,5 @@ export const SAFETY_BASICS = [
   "Vždy povedz dospelému, kde si a kam ideš.",
   "Tiesňové číslo je 112 — voláme ho len vtedy, keď sa niekomu naozaj niečo stalo.",
   "Ráno sa pozri na predpoveď a obleč sa podľa počasia, nie podľa včerajška.",
-  "Keď počuješ výstrahu, ber ju vážne aj vtedy, keď je práve vonku pekne.",
+  "Keď príde upozornenie na počasie, ber ho vážne aj vtedy, keď je práve vonku pekne.",
 ];

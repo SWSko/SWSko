@@ -94,4 +94,12 @@ export const WORKSHEET_STATEMENTS: Record<string, WorksheetStatement[]> = {
     { text: "Poslúchnem hasičov, policajtov a záchranárov.", ok: true },
     { text: "Prebrodím tečúcu vodu, lebo vyzerá plytko.", ok: false },
   ],
+  meranie: [
+    { text: "Teplotu vzduchu meriam v tieni.", ok: true },
+    { text: "Teplomer položím na slnko, aby ukázal viac.", ok: false },
+    { text: "Počas búrky bežím skontrolovať zrážkomer.", ok: false },
+    { text: "Zrážkomer postavím na otvorené miesto, ďalej od stromov.", ok: true },
+    { text: "Merania si zapisujem každý deň v rovnakom čase.", ok: true },
+    { text: "Vyleziem na strechu, aby som tam pripevnil vetromer.", ok: false },
+  ],
 };

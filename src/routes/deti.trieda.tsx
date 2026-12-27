@@ -2,7 +2,7 @@ import { useMemo, useState } from "react";
 import { createFileRoute, Link } from "@tanstack/react-router";
 import { Eye, Maximize, Minus, Plus, RotateCcw } from "lucide-react";
 import { KIDS_TOPICS, getTopic } from "@/lib/kids-content";
-import { ALL_KIDS_QUESTIONS, getQuiz } from "@/lib/kids-quiz";
+import { ALL_KIDS_QUESTIONS, getQuiz, pickQuestions, QUIZ_LENGTHS } from "@/lib/kids-quiz";
 import TopicArt from "@/components/kids/TopicArt";
 
 export const Route = createFileRoute("/deti/trieda")({
@@ -29,15 +29,22 @@ function ClassQuizPage() {
   const [revealed, setRevealed] = useState(false);
   const [teams, setTeams] = useState([0, 0]);
 
+  // pri všetkých témach náhodný výber; pevné prvé číslo, aby server a prehliadač ukázali to isté
+  const [count, setCount] = useState(QUIZ_LENGTHS[0]);
+  const [seed, setSeed] = useState(1);
+
   const questions = useMemo(
-    () => (topicSlug === "all" ? ALL_KIDS_QUESTIONS : getQuiz(topicSlug)),
-    [topicSlug],
+    () =>
+      topicSlug === "all" ? pickQuestions(ALL_KIDS_QUESTIONS, count, seed) : getQuiz(topicSlug),
+    [topicSlug, count, seed],
   );
   const q = questions[index];
   const topic = q?.topic ? getTopic(q.topic) : undefined;
 
-  function chooseTopic(slug: string) {
+  function chooseTopic(slug: string, n = count) {
     setTopicSlug(slug);
+    setCount(n);
+    setSeed(Date.now());
     setIndex(0);
     setRevealed(false);
   }
@@ -87,6 +94,27 @@ function ClassQuizPage() {
             </button>
           ))}
         </div>
+
+        {topicSlug === "all" ? (
+          <div className="mt-3 flex flex-wrap items-center gap-2">
+            <span className="text-sm font-semibold text-foreground">Počet otázok:</span>
+            {QUIZ_LENGTHS.map((n) => (
+              <button
+                key={n}
+                type="button"
+                onClick={() => chooseTopic("all", n)}
+                aria-pressed={count === n}
+                className={`rounded-full border-2 px-4 py-1.5 text-sm font-semibold transition ${
+                  count === n
+                    ? "border-primary bg-primary text-primary-foreground"
+                    : "border-border bg-card text-foreground hover:border-primary"
+                }`}
+              >
+                {n}
+              </button>
+            ))}
+          </div>
+        ) : null}
 
         <div
           id="trieda-tabula"

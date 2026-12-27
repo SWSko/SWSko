@@ -4,6 +4,7 @@ import { useEffect, useRef } from "react";
 import { ArrowRight, Check, Home, Lightbulb, Printer, TreePine, X } from "lucide-react";
 import { KIDS_TOPICS, getTopic } from "@/lib/kids-content";
 import { markTopicRead, useKidsProgress } from "@/lib/kids-progress";
+import { KidsPicture } from "@/components/kids/KidsArt";
 import TopicArt from "@/components/kids/TopicArt";
 import ReadAloud from "@/components/kids/ReadAloud";
 import KidsWarningBanner from "@/components/kids/KidsWarningBanner";
@@ -123,6 +124,9 @@ function TopicPage() {
     topic.title + ".",
     topic.lead,
     ...topic.whatIsIt,
+    ...(topic.gallery
+      ? [topic.gallery.title, ...topic.gallery.items.map((g) => `${g.name}. ${g.text}`)]
+      : []),
     "Ako to funguje.",
     ...topic.howItWorks.map((s, i) => `${i + 1}. ${s.step}. ${s.text}`),
     "Vedel si? " + topic.wow,
@@ -179,8 +183,37 @@ function TopicPage() {
           </div>
         </section>
 
+        {topic.gallery ? (
+          <section className="mt-8">
+            <h2 className="text-2xl font-bold text-foreground sm:text-3xl">
+              {topic.gallery.title}
+            </h2>
+            <ul
+              className={`mt-4 grid grid-cols-2 gap-3 sm:gap-4 ${
+                topic.gallery.items.length === 4 ? "lg:grid-cols-4" : "sm:grid-cols-3"
+              }`}
+            >
+              {topic.gallery.items.map((g) => (
+                <li
+                  key={g.id}
+                  className="overflow-hidden rounded-3xl border-2 bg-card shadow-sm"
+                  style={{ borderColor: `${color}40` }}
+                >
+                  <KidsPicture id={g.id} label={g.name} className="block aspect-[4/3] w-full" />
+                  <div className="p-3 sm:p-4">
+                    <h3 className="text-lg font-bold leading-tight text-foreground">{g.name}</h3>
+                    <p className="mt-1 text-sm text-muted-foreground sm:text-base">{g.text}</p>
+                  </div>
+                </li>
+              ))}
+            </ul>
+          </section>
+        ) : null}
+
         <section className="mt-8">
-          <h2 className="text-2xl font-bold text-foreground sm:text-3xl">{t("kids.howItWorks")}</h2>
+          <h2 className="text-2xl font-bold text-foreground sm:text-3xl">
+            {topic.stepsTitle ?? t("kids.howItWorks")}
+          </h2>
           <ol className="mt-4 grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
             {topic.howItWorks.map((s, i) => (
               <li

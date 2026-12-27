@@ -1,8 +1,9 @@
 import type { KidsTopic } from "@/lib/kids-content";
+import { hasScene, KidsScene } from "@/components/kids/KidsArt";
 import { KIDS_IMAGES } from "@/lib/kids-images";
 import { cn } from "@/lib/utils";
 
-/** Obrázok témy; nové témy bez fotky dostanú farebnú ilustráciu s emoji. */
+/** Obrázok témy: ilustrácia zo súboru, kreslená scéna alebo aspoň emoji. */
 export default function TopicArt({
   topic,
   className,
@@ -24,6 +25,15 @@ export default function TopicArt({
         width={1024}
         height={576}
         className={cn("w-full object-cover", className)}
+      />
+    );
+  }
+  if (hasScene(topic.slug)) {
+    return (
+      <KidsScene
+        slug={topic.slug}
+        label={`Ilustrácia: ${topic.title}`}
+        className={cn("block w-full", className)}
       />
     );
   }
