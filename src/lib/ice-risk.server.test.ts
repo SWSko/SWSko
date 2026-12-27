@@ -16,6 +16,7 @@ vi.mock("./push-targeting.server", () => ({
 }));
 vi.mock("./notifications.server", () => ({ sendPushToAll: push.send }));
 
+import { ICE_TRIGGER_JAV } from "./ice-risk";
 import { detectIceRisk } from "./ice-risk.server";
 
 /** Falošná databáza: hlásenia (aj automatické), platné riziká a zápisy. */
@@ -98,8 +99,8 @@ describe("vydanie rizika poľadovice", () => {
       `– hlásený ${jav.toLowerCase()} a 0,4 °C`,
     );
   });
-  it("automatický dážď sa neráta, môže to byť sneh", async () => {
-    const auto = report({ typ_javu: "Dážď", is_auto: true, author_id: null });
+  it.each(ICE_TRIGGER_JAV)("automatické hlásenie %s nemá vplyv", async (typ_javu) => {
+    const auto = report({ typ_javu, is_auto: true, author_id: null });
     const { admin, writes } = fakeAdmin([auto]);
     expect(await detectIceRisk(admin, "http://x")).toEqual({ reports: 0, issued: 0, sent: 0 });
     expect(writes).toEqual([]);
@@ -110,11 +111,10 @@ describe("vydanie rizika poľadovice", () => {
     expect((await detectIceRisk(admin, "http://x")).issued).toBe(0);
     expect(writes).toEqual([]);
   });
-  it("anonymné hlásenie vydá varovanie na webe, ale nepošle push", async () => {
-    const { admin, writes } = fakeAdmin([report({ author_id: null })]);
-    expect(await detectIceRisk(admin, "http://x")).toMatchObject({ issued: 1, sent: 0 });
-    expect(push.send).not.toHaveBeenCalled();
-    expect(writes.some((w) => w.table === "notifications")).toBe(false);
+  it.each(ICE_TRIGGER_JAV)("%s od neprihláseného vydá riziko aj push", async (typ_javu) => {
+    const { admin, writes } = fakeAdmin([report({ typ_javu, author_id: null })]);
+    expect(await detectIceRisk(admin, "http://x")).toMatchObject({ issued: 1, sent: 1 });
+    expect(writes.some((w) => w.table === "notifications")).toBe(true);
   });
   it("ďalšie mrholenie len predĺži platné riziko", async () => {
     const until = new Date(Date.now() + 60 * 60_000).toISOString();

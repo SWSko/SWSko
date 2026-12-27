@@ -20,7 +20,8 @@ const REISSUE_MINUTES = 60;
 /**
  * Platné hlásenia mrholenia, dažďa či mrznúceho dažďa od ľudí + chlad na najbližšej stanici SHMÚ → riziko poľadovice
  * pre celý okres. Volá sa hneď po hlásení aj z pravidelnej úlohy (ak začne mrznúť neskôr).
- * Push odchádza, len ak jav nahlásil prihlásený používateľ.
+ * Push odchádza aj z neprihlásených hlásení: text skladá systém, jav je zo zoznamu a musí ho
+ * potvrdiť teplota na stanici. Automatické hlásenia zrážok sa nerátajú vôbec.
  */
 export async function detectIceRisk(
   supabaseAdmin: AdminClient,
@@ -29,7 +30,7 @@ export async function detectIceRisk(
   const now = Date.now();
   const { data, error } = await supabaseAdmin
     .from("reports")
-    .select("typ_javu, okres, lat, lon, lokalita, created_at, author_id")
+    .select("typ_javu, okres, lat, lon, lokalita, created_at")
     .eq("country", "SK")
     .in("typ_javu", ICE_TRIGGER_JAV)
     .eq("is_auto", false)
@@ -46,7 +47,7 @@ export async function detectIceRisk(
   // na okres jedno riziko; najnovšie hlásenie určuje platnosť
   const found = new Map<
     string,
-    { reason: string; at: number; lat: number; lon: number; lokalita: string; push: boolean }
+    { reason: string; at: number; lat: number; lon: number; lokalita: string }
   >();
   for (const r of data) {
     const center = DISTRICT_CENTERS.find((d) => d.name === r.okres);
@@ -58,16 +59,13 @@ export async function detectIceRisk(
     if (!okres) continue;
     const reason = iceRiskReason(r.typ_javu, nearestStation(lat, lon, readings, now));
     if (!reason) continue;
-    const prev = found.get(okres);
-    if (prev) prev.push ||= !!r.author_id;
-    else
+    if (!found.has(okres))
       found.set(okres, {
         reason,
         at: Date.parse(r.created_at),
         lat,
         lon,
         lokalita: r.lokalita,
-        push: !!r.author_id,
       });
   }
   if (!found.size) return { reports: data.length, issued: 0, sent: 0 };
@@ -120,7 +118,6 @@ export async function detectIceRisk(
     if (insertError) throw insertError;
     if (!inserted?.length) continue;
     issued++;
-    if (!f.push) continue;
 
     const title = iceRiskTitle(okres);
     const body = `${f.reason.charAt(0).toUpperCase()}${f.reason.slice(1)}. Na cestách a chodníkoch môže byť šmykľavo.`;
