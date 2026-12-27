@@ -1,3 +1,4 @@
+import { makeIdw } from "@/lib/idw";
 import { useSyncExternalStore } from "react";
 import type { FeatureCollection } from "geojson";
 import { polygonsOf, type Projection } from "@/lib/report-image";
@@ -313,6 +314,14 @@ export function drawHeatOverlay(
   kind: HeatKind,
   mode: "field" | "density" = "field",
   stopsOverride?: HeatStops,
+  options: {
+    /** obmedzenie výpočtu na výrez, keď `geo` siaha ďaleko za mapu */
+    frame?: { south: number; west: number; north: number; east: number };
+    /** ďalej od najbližšej stanice (km) farba postupne zmizne */
+    maxKm?: number;
+    /** obrys kreslený po ploche (predvolene `geo`) */
+    outline?: FeatureCollection;
+  } = {},
 ) {
   if (!points.length) return;
   const stops = stopsOverride ?? HEAT_SCALES[kind];
@@ -334,6 +343,15 @@ export function drawHeatOverlay(
       rings.push(r);
     }
   }
+  if (options.frame) {
+    const f = options.frame;
+    const [fx0, fy0] = project(f.west, f.north);
+    const [fx1, fy1] = project(f.east, f.south);
+    minX = Math.max(minX, fx0);
+    maxX = Math.min(maxX, fx1);
+    minY = Math.max(minY, fy0);
+    maxY = Math.min(maxY, fy1);
+  }
   const W = Math.ceil(maxX - minX),
     H = Math.ceil(maxY - minY);
   if (W <= 0 || H <= 0) return;
@@ -350,23 +368,26 @@ export function drawHeatOverlay(
 
   if (mode === "field") {
     const step = 4;
+    const idw = makeIdw(pts);
+    const c = points[0]!;
+    const pxKm = Math.abs(project(c.lon, c.lat + 1 / 111)[1] - project(c.lon, c.lat)[1]);
+    const maxPx = options.maxKm ? options.maxKm * pxKm : Infinity;
     for (let y = 0; y < H; y += step) {
       for (let x = 0; x < W; x += step) {
-        let n = 0,
-          d = 0;
-        for (const [qx, qy, v] of pts) {
-          const w = 1 / Math.max(1, (qx - x) ** 2 + (qy - y) ** 2) ** 1.2;
-          n += w * v;
-          d += w;
-        }
-        const [r, g, b] = colorAt(stops, n / d);
+        const { value, near } = idw(x, y);
+        const dist = Math.sqrt(near);
+        const fade =
+          dist <= maxPx * 0.6 ? 1 : Math.max(0, 1 - (dist - maxPx * 0.6) / (maxPx * 0.4));
+        if (fade <= 0) continue;
+        const alpha = Math.round(230 * fade);
+        const [r, g, b] = colorAt(stops, value);
         for (let yy = 0; yy < step && y + yy < H; yy++)
           for (let xx = 0; xx < step && x + xx < W; xx++) {
             const i = ((y + yy) * W + x + xx) * 4;
             img.data[i] = r;
             img.data[i + 1] = g;
             img.data[i + 2] = b;
-            img.data[i + 3] = 230;
+            img.data[i + 3] = alpha;
           }
       }
     }
@@ -398,20 +419,55 @@ export function drawHeatOverlay(
     o.putImageData(img, 0, 0);
   }
 
-  const outline = () => {
+  const outline = (list: [number, number][][]) => {
     ctx.beginPath();
-    for (const r of rings) {
+    for (const r of list) {
       r.forEach(([x, y], i) => (i ? ctx.lineTo(x, y) : ctx.moveTo(x, y)));
       ctx.closePath();
     }
   };
+  if (options.frame) {
+    // Viac krajín vedľa seba: škáry medzi obrysmi na hraniciach zakryje ťah.
+    const mask = document.createElement("canvas");
+    mask.width = W;
+    mask.height = H;
+    const m = mask.getContext("2d")!;
+    m.translate(-minX, -minY);
+    const trace = (list: [number, number][][]) => {
+      m.beginPath();
+      for (const r of list) {
+        r.forEach(([x, y], i) => (i ? m.lineTo(x, y) : m.moveTo(x, y)));
+        m.closePath();
+      }
+    };
+    for (const r of rings) {
+      trace([r]);
+      m.fill();
+    }
+    trace(rings);
+    m.lineWidth = 5;
+    m.lineJoin = "round";
+    m.stroke();
+    o.globalCompositeOperation = "destination-in";
+    o.drawImage(mask, 0, 0);
+    ctx.drawImage(off, minX, minY);
+  } else {
+    ctx.save();
+    outline(rings);
+    ctx.clip("evenodd");
+    ctx.drawImage(off, minX, minY);
+    ctx.restore();
+  }
   ctx.save();
-  outline();
-  ctx.clip("evenodd");
-  ctx.drawImage(off, minX, minY);
-  ctx.restore();
-  ctx.save();
-  outline();
+  outline(
+    options.outline
+      ? options.outline.features.flatMap((f) =>
+          polygonsOf(f).map((ring) =>
+            ring.map(([lon, lat]) => project(lon as number, lat as number)),
+          ),
+        )
+      : rings,
+  );
   ctx.strokeStyle = "rgba(255,255,255,0.35)";
   ctx.lineWidth = 1;
   ctx.stroke();

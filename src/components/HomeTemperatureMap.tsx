@@ -184,9 +184,9 @@ export default function HomeTemperatureMap({
           </ClientOnly>
         </div>
       ) : null}
-      {trend ? null : area !== "region" ? (
+      {trend ? null : (
         <HeatModeToggle kind="temp" withValues className="px-4 sm:mx-auto sm:max-w-7xl sm:px-6" />
-      ) : null}
+      )}
       {trend ? null : (
         <div className={`w-full sm:mx-auto sm:max-w-7xl sm:px-6 ${mapAspectClass(area)}`}>
           <ClientOnly

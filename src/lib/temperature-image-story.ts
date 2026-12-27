@@ -1,7 +1,7 @@
 import { finishMap } from "@/lib/export-view";
-import { drawAreaBaseMap } from "@/lib/area-map-image";
+import { drawAreaHeatMap } from "@/lib/area-map-image";
 import type { MapArea } from "@/lib/map-area";
-import { drawHeatLegend, drawHeatOverlay, getExportOptions, getHeatMode } from "@/lib/heat";
+import { drawHeatLegend, getExportOptions, getHeatMode } from "@/lib/heat";
 import { PALETTE, drawStatCard, type ReportImageResult } from "@/lib/report-image";
 import {
   FONT,
@@ -60,7 +60,7 @@ export async function renderTemperatureStoryImage(
   const gap = 16;
   const rowsOfCards = extremes?.max || extremes?.min ? 2 : 1;
   const cardsH = rowsOfCards * cardH + (rowsOfCards - 1) * gap;
-  const heatOn = getHeatMode("temp") && area !== "region";
+  const heatOn = getHeatMode("temp");
   // miesto na legendu nad pätičkou, inak sa prekryje s kontaktmi
   const bottomY = STORY_H - 136 - (heatOn ? 72 : 0);
   const cardsY = bottomY - cardsH;
@@ -68,16 +68,21 @@ export async function renderTemperatureStoryImage(
   const mapH = Math.max(420, Math.min(720, cardsY - 24 - topY));
   const mapY = topY + Math.max(0, Math.round((cardsY - 24 - topY - mapH) / 2));
   const mapBox = { x: M, y: mapY, w: W - M * 2, h: mapH };
-  const project = await drawAreaBaseMap(ctx, geo, mapBox, area);
+  const project = await drawAreaHeatMap(
+    ctx,
+    geo,
+    mapBox,
+    area,
+    heatOn
+      ? {
+          kind: "temp",
+          points: [...withCoords, ...(area === "region" ? neighbors : [])]
+            .filter((s) => typeof s.lat === "number" && typeof s.lon === "number")
+            .map((s) => ({ lat: s.lat as number, lon: s.lon as number, v: s.temp })),
+        }
+      : null,
+  );
   const opts = getExportOptions();
-  if (heatOn)
-    drawHeatOverlay(
-      ctx,
-      geo,
-      project,
-      withCoords.map((s) => ({ lat: s.lat as number, lon: s.lon as number, v: s.temp })),
-      "temp",
-    );
 
   const median = sorted.length ? sorted[Math.floor(sorted.length / 2)].temp : 15;
   const rest = withCoords
@@ -191,6 +196,9 @@ export async function renderTemperatureStoryImage(
       PALETTE.muted,
     );
 
-  drawStoryFooter(ctx, "Dáta: SHMÚ open data");
+  drawStoryFooter(
+    ctx,
+    area === "region" ? "Dáta: SHMÚ, ČHMÚ, GeoSphere, IMGW, HungaroMet" : "Dáta: SHMÚ open data",
+  );
   return canvasToResult(canvas);
 }

@@ -19,7 +19,13 @@ import { useIsMobile } from "@/hooks/use-mobile";
 import { useT } from "@/i18n";
 import { dirArrowHtml, dirLabel } from "@/lib/wind-dir";
 import { FitArea, MapAreaToggle, RegionBackdrop } from "@/components/MapArea";
-import { mapAspectClass, useMapArea } from "@/lib/map-area";
+import {
+  mapAspectClass,
+  REGION_HEAT_FRAME,
+  REGION_HEAT_MAX_KM,
+  useMapArea,
+  useRegionHeatClip,
+} from "@/lib/map-area";
 import { useNeighborStations } from "@/hooks/useNeighborStations";
 
 function ZoomListener({ onZoom }: { onZoom: (z: number) => void }) {
@@ -115,14 +121,11 @@ export default function WindMap() {
 
   const gusts: WindGust[] = useMemo(() => data ?? [], [data]);
   const live: LiveGust[] = useMemo(() => liveData ?? [], [liveData]);
-  const [heatMode, setHeat] = useHeatMode("wind");
-  // vo výreze „Slovensko a okolie“ bez plochy – len hodnoty staníc
-  const heat = heatMode && area !== "region";
+  const [heat, setHeat] = useHeatMode("wind");
+  // vo výreze okolia plocha cez celé územie SR, CZ, AT, PL a HU
+  const regionClip = useRegionHeatClip(heat && area === "region");
+  const heatClip = area === "region" ? regionClip : geo;
   const [showValues] = useMapValues();
-  const heatPoints = useMemo<HeatPoint[]>(
-    () => live.map((g) => ({ lat: g.lat, lon: g.lon, v: toKmh(g.gust) })),
-    [live],
-  );
   const top = useMemo(() => [...live].sort((a, b) => b.gust - a.gust).slice(0, 10), [live]);
   const strongest = top[0];
 
@@ -142,6 +145,10 @@ export default function WindMap() {
       }));
     return [...live, ...extra];
   }, [area, live, neighbors]);
+  const heatPoints = useMemo<HeatPoint[]>(
+    () => all.map((g) => ({ lat: g.lat, lon: g.lon, v: toKmh(g.gust) })),
+    [all],
+  );
 
   const shown = useMemo(() => {
     const z = Math.floor(zoom);
@@ -167,7 +174,7 @@ export default function WindMap() {
               : t("map.wind.noneNotable")}
           </span>
         </div>
-        {area !== "region" ? <HeatToggle on={heat} onChange={setHeat} withValues /> : null}
+        <HeatToggle on={heat} onChange={setHeat} withValues />
         <div
           className={`relative w-full overflow-hidden rounded-xl border border-border bg-map-surface ${mapAspectClass(area)}`}
         >
@@ -188,8 +195,14 @@ export default function WindMap() {
               >
                 <FitArea geo={geo} area={area} />
                 <ZoomListener onZoom={setZoom} />
-                {heat && geo ? (
-                  <HeatLayer points={heatPoints} clip={geo} stops={HEAT_SCALES.wind} />
+                {heat && heatClip ? (
+                  <HeatLayer
+                    points={heatPoints}
+                    clip={heatClip}
+                    frame={area === "region" ? REGION_HEAT_FRAME : undefined}
+                    maxKm={area === "region" ? REGION_HEAT_MAX_KM : undefined}
+                    stops={HEAT_SCALES.wind}
+                  />
                 ) : null}
                 <GeoJSON
                   key={heat ? "heat" : "plain"}
@@ -228,7 +241,7 @@ export default function WindMap() {
                       </Marker>
                     );
                   })}
-                <RegionBackdrop area={area} labels={false} />
+                <RegionBackdrop area={area} labels={false} heat={heat} />
                 <MapFullscreen />
               </MapContainer>
               <div className="pointer-events-none absolute bottom-2 right-2 z-[500] hidden gap-2 rounded-lg sm:flex border border-border/70 bg-background/85 px-2 py-1 text-[10px] sm:bottom-3 sm:right-3 sm:flex-col sm:gap-1 sm:px-2.5 sm:py-1.5 sm:text-[11px] text-foreground shadow-lg backdrop-blur">

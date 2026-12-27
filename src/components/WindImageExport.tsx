@@ -63,7 +63,7 @@ export default function WindImageExport({
               Instagram Story (1080 × 1920).
             </DialogDescription>
           </DialogHeader>
-          {area !== "region" ? <ExportOptions kind="wind" onChange={generate} /> : null}
+          <ExportOptions kind="wind" onChange={generate} />
           {preview ? (
             <img
               src={preview.dataUrl}

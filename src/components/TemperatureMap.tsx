@@ -16,7 +16,12 @@ import type { StationReading } from "@/lib/station-types";
 import { Loader2 } from "lucide-react";
 import { fmt1, fmtC } from "@/lib/format-num";
 import { FitArea, RegionBackdrop } from "@/components/MapArea";
-import { type MapArea } from "@/lib/map-area";
+import {
+  REGION_HEAT_FRAME,
+  REGION_HEAT_MAX_KM,
+  useRegionHeatClip,
+  type MapArea,
+} from "@/lib/map-area";
 import { useNeighborStations } from "@/hooks/useNeighborStations";
 
 /** Farba podľa teploty — zhodná so škálou v denných extrémoch a exportoch. */
@@ -76,9 +81,10 @@ type TemperatureMapProps = {
 export default function TemperatureMap({ readings, className, area = "sk" }: TemperatureMapProps) {
   const [geo, setGeo] = useState<FeatureCollection | null>(null);
   const [zoom, setZoom] = useState(7);
-  const [heatMode] = useHeatMode("temp");
-  // vo výreze „Slovensko a okolie“ bez plochy – len hodnoty staníc
-  const heat = heatMode && area !== "region";
+  const [heat] = useHeatMode("temp");
+  // vo výreze okolia plocha cez celé územie SR, CZ, AT, PL a HU
+  const regionClip = useRegionHeatClip(heat && area === "region");
+  const heatClip = area === "region" ? regionClip : geo;
   const [showValues] = useMapValues();
   const isMobile = useIsMobile();
   const wrapperRef = useRef<HTMLDivElement>(null);
@@ -112,10 +118,10 @@ export default function TemperatureMap({ readings, className, area = "sk" }: Tem
 
   const heatPoints = useMemo<HeatPoint[]>(
     () =>
-      readings
+      [...readings, ...neighbors]
         .filter((r) => typeof r.lat === "number" && typeof r.lon === "number")
         .map((r) => ({ lat: r.lat as number, lon: r.lon as number, v: r.temp })),
-    [readings],
+    [readings, neighbors],
   );
 
   return (
@@ -142,7 +148,15 @@ export default function TemperatureMap({ readings, className, area = "sk" }: Tem
         >
           <FitArea geo={geo} area={area} />
           <ZoomListener onZoom={setZoom} />
-          {heat ? <HeatLayer points={heatPoints} clip={geo} stops={HEAT_SCALES.temp} /> : null}
+          {heat && heatClip ? (
+            <HeatLayer
+              points={heatPoints}
+              clip={heatClip}
+              frame={area === "region" ? REGION_HEAT_FRAME : undefined}
+              maxKm={area === "region" ? REGION_HEAT_MAX_KM : undefined}
+              stops={HEAT_SCALES.temp}
+            />
+          ) : null}
           <GeoJSON
             key={heat ? "heat" : "plain"}
             data={geo}
@@ -179,7 +193,7 @@ export default function TemperatureMap({ readings, className, area = "sk" }: Tem
                 </MapInfo>
               </Marker>
             ))}
-          <RegionBackdrop area={area} labels={false} />
+          <RegionBackdrop area={area} labels={false} heat={heat} />
           <MapFullscreen />
         </MapContainer>
       ) : null}

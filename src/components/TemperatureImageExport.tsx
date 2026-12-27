@@ -76,7 +76,7 @@ export default function TemperatureImageExport() {
               Instagram Story (1080 × 1920).
             </DialogDescription>
           </DialogHeader>
-          {area !== "region" ? <ExportOptions kind="temp" onChange={generate} /> : null}
+          <ExportOptions kind="temp" onChange={generate} />
           {preview ? (
             <img
               src={preview.dataUrl}

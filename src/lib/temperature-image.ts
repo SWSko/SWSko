@@ -1,7 +1,7 @@
 import { finishMap } from "@/lib/export-view";
-import { drawHeatLegend, drawHeatOverlay, getExportOptions, getHeatMode } from "@/lib/heat";
+import { drawHeatLegend, getExportOptions, getHeatMode } from "@/lib/heat";
 import type { FeatureCollection } from "geojson";
-import { drawAreaBaseMap } from "@/lib/area-map-image";
+import { drawAreaHeatMap } from "@/lib/area-map-image";
 import type { MapArea } from "@/lib/map-area";
 import logoAsset from "@/assets/logo.png.asset.json";
 import {
@@ -70,17 +70,22 @@ export async function renderTemperatureImage(
   );
 
   const mapBox = { x: 48, y: 196, w: W - 96, h: 640 };
-  const project = await drawAreaBaseMap(ctx, geo, mapBox, area);
-  const heatOn = getHeatMode("temp") && area !== "region";
+  const heatOn = getHeatMode("temp");
+  const project = await drawAreaHeatMap(
+    ctx,
+    geo,
+    mapBox,
+    area,
+    heatOn
+      ? {
+          kind: "temp",
+          points: [...withCoords, ...(area === "region" ? neighbors : [])]
+            .filter((s) => typeof s.lat === "number" && typeof s.lon === "number")
+            .map((s) => ({ lat: s.lat as number, lon: s.lon as number, v: s.temp })),
+        }
+      : null,
+  );
   const opts = getExportOptions();
-  if (heatOn)
-    drawHeatOverlay(
-      ctx,
-      geo,
-      project,
-      withCoords.map((s) => ({ lat: s.lat as number, lon: s.lon as number, v: s.temp })),
-      "temp",
-    );
 
   // vykreslíme popisky bez prekrytia — najteplejšia a najchladnejšia stanica majú vždy prednosť,
   // aby sedeli s hodnotami v kartách pod mapou
@@ -202,7 +207,10 @@ export async function renderTemperatureImage(
       PALETTE.muted,
     );
 
-  drawFooter(ctx, "Dáta: SHMÚ open data");
+  drawFooter(
+    ctx,
+    area === "region" ? "Dáta: SHMÚ, ČHMÚ, GeoSphere, IMGW, HungaroMet" : "Dáta: SHMÚ open data",
+  );
 
   const blob = await new Promise<Blob>((resolve, reject) => {
     canvas.toBlob((b) => (b ? resolve(b) : reject(new Error("Export zlyhal."))), "image/png");

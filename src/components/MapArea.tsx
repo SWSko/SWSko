@@ -70,7 +70,16 @@ function loadNeighbors(): Promise<FeatureCollection> {
 }
 
 /** Podklad pre výrez „Slovensko a okolie“: susedné krajiny a názvy miest. */
-export function RegionBackdrop({ area, labels = true }: { area: MapArea; labels?: boolean }) {
+export function RegionBackdrop({
+  area,
+  labels = true,
+  heat = false,
+}: {
+  area: MapArea;
+  labels?: boolean;
+  /** pod hranicami je plocha – susedné krajiny bez výplne */
+  heat?: boolean;
+}) {
   const [neighbors, setNeighbors] = useState<FeatureCollection | null>(null);
   useEffect(() => {
     if (area !== "region" || neighbors) return;
@@ -86,8 +95,14 @@ export function RegionBackdrop({ area, labels = true }: { area: MapArea; labels?
   return (
     <>
       {neighbors ? (
-        <Pane name="region-neighbors" style={{ zIndex: 350 }}>
+        <Pane
+          // Leaflet nastaví z-index len pri vzniku vrstvy – pri ploche iná vrstva nad ňou
+          key={heat ? "top" : "base"}
+          name={heat ? "region-neighbors-top" : "region-neighbors"}
+          style={{ zIndex: heat ? 360 : 350 }}
+        >
           <GeoJSON
+            key={heat ? "heat" : "plain"}
             data={neighbors}
             interactive={false}
             style={() => ({
@@ -95,7 +110,7 @@ export function RegionBackdrop({ area, labels = true }: { area: MapArea; labels?
               weight: 1,
               opacity: 0.6,
               fillColor: "var(--district-fill)",
-              fillOpacity: 0.35,
+              fillOpacity: heat ? 0 : 0.35,
             })}
           />
         </Pane>

@@ -1,13 +1,7 @@
 import { finishMap } from "@/lib/export-view";
-import {
-  drawHeatLegend,
-  drawHeatOverlay,
-  drawValueLabels,
-  getExportOptions,
-  getHeatMode,
-} from "@/lib/heat";
+import { drawHeatLegend, drawValueLabels, getExportOptions, getHeatMode } from "@/lib/heat";
 import type { FeatureCollection } from "geojson";
-import { drawAreaBaseMap } from "@/lib/area-map-image";
+import { drawAreaHeatMap } from "@/lib/area-map-image";
 import type { MapArea } from "@/lib/map-area";
 import logoAsset from "@/assets/logo.png.asset.json";
 import {
@@ -33,7 +27,7 @@ export async function renderWindImage(
   all?: { lat: number; lon: number; gust: number; name?: string; measuredAt?: string }[],
   area: MapArea = "sk",
 ): Promise<ReportImageResult> {
-  const heatOn = getHeatMode("wind") && area !== "region";
+  const heatOn = getHeatMode("wind");
   const opts = getExportOptions();
   const { canvas, ctx } = createCanvas();
   await drawAtmosphericBackground(ctx);
@@ -60,15 +54,18 @@ export async function renderWindImage(
   );
 
   const mapBox = { x: 48, y: 196, w: W - 96, h: 620 };
-  const project = await drawAreaBaseMap(ctx, geo, mapBox, area);
-  if (heatOn)
-    drawHeatOverlay(
-      ctx,
-      geo,
-      project,
-      (all ?? gusts).map((g) => ({ lat: g.lat, lon: g.lon, v: toKmh(g.gust) })),
-      "wind",
-    );
+  const project = await drawAreaHeatMap(
+    ctx,
+    geo,
+    mapBox,
+    area,
+    heatOn
+      ? {
+          kind: "wind",
+          points: (all ?? gusts).map((g) => ({ lat: g.lat, lon: g.lon, v: toKmh(g.gust) })),
+        }
+      : null,
+  );
 
   if (heatOn && opts.showValues) {
     drawValueLabels(
@@ -158,7 +155,10 @@ export async function renderWindImage(
     drawHeatLegend(ctx, "wind", 48, legendY, W - 96, "km/h", PALETTE.muted);
   }
 
-  drawFooter(ctx, "Dáta: SHMÚ open data");
+  drawFooter(
+    ctx,
+    area === "region" ? "Dáta: SHMÚ, ČHMÚ, GeoSphere, HungaroMet" : "Dáta: SHMÚ open data",
+  );
 
   const blob = await new Promise<Blob>((resolve, reject) => {
     canvas.toBlob((b) => (b ? resolve(b) : reject(new Error("Export zlyhal."))), "image/png");

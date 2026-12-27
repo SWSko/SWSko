@@ -1,13 +1,7 @@
 import { finishMap } from "@/lib/export-view";
-import { drawAreaBaseMap } from "@/lib/area-map-image";
+import { drawAreaHeatMap } from "@/lib/area-map-image";
 import type { MapArea } from "@/lib/map-area";
-import {
-  drawHeatLegend,
-  drawHeatOverlay,
-  drawValueLabels,
-  getExportOptions,
-  getHeatMode,
-} from "@/lib/heat";
+import { drawHeatLegend, drawValueLabels, getExportOptions, getHeatMode } from "@/lib/heat";
 import { PALETTE, drawStatCard, type ReportImageResult } from "@/lib/report-image";
 import {
   FONT,
@@ -32,7 +26,7 @@ export async function renderWindStoryImage(
   all?: { lat: number; lon: number; gust: number; name?: string; measuredAt?: string }[],
   area: MapArea = "sk",
 ): Promise<ReportImageResult> {
-  const heatOn = getHeatMode("wind") && area !== "region";
+  const heatOn = getHeatMode("wind");
   const opts = getExportOptions();
   const { canvas, ctx } = createStoryCanvas();
   await storyBackground(ctx);
@@ -70,15 +64,18 @@ export async function renderWindStoryImage(
   const mapH = Math.max(420, Math.min(720, cardsY - 24 - topY));
   const mapY = topY + Math.max(0, Math.round((cardsY - 24 - topY - mapH) / 2));
   const mapBox = { x: M, y: mapY, w: W - M * 2, h: mapH };
-  const project = await drawAreaBaseMap(ctx, geo, mapBox, area);
-  if (heatOn)
-    drawHeatOverlay(
-      ctx,
-      geo,
-      project,
-      (all ?? gusts).map((g) => ({ lat: g.lat, lon: g.lon, v: toKmh(g.gust) })),
-      "wind",
-    );
+  const project = await drawAreaHeatMap(
+    ctx,
+    geo,
+    mapBox,
+    area,
+    heatOn
+      ? {
+          kind: "wind",
+          points: (all ?? gusts).map((g) => ({ lat: g.lat, lon: g.lon, v: toKmh(g.gust) })),
+        }
+      : null,
+  );
 
   if (heatOn && opts.showValues) {
     drawValueLabels(
@@ -171,6 +168,9 @@ export async function renderWindStoryImage(
     );
   }
 
-  drawStoryFooter(ctx, "Dáta: SHMÚ open data");
+  drawStoryFooter(
+    ctx,
+    area === "region" ? "Dáta: SHMÚ, ČHMÚ, GeoSphere, HungaroMet" : "Dáta: SHMÚ open data",
+  );
   return canvasToResult(canvas);
 }

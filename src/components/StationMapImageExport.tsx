@@ -71,9 +71,7 @@ export default function StationMapImageExport({
               Instagram Story (1080 × 1920).
             </DialogDescription>
           </DialogHeader>
-          {spec?.heat && spec.area !== "region" ? (
-            <ExportOptions kind={spec.heat.kind} onChange={generate} />
-          ) : null}
+          {spec?.heat ? <ExportOptions kind={spec.heat.kind} onChange={generate} /> : null}
           {preview ? (
             <img
               src={preview.dataUrl}
