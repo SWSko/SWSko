@@ -116,6 +116,8 @@ function AdminArticleEditPage() {
               status: article.status as "draft" | "published" | "archived",
               published_at: article.published_at || new Date().toISOString(),
             });
+            // novinky na webe sa neoznamujú na telefón
+            if (article.slug.startsWith("co-je-nove-na-webe")) setSendNotification(false);
             const needsMaps = article.status === "draft" && mapSlots(article.content).length > 0;
             if (needsMaps && mapsFor.current !== article.id) {
               mapsFor.current = article.id;
