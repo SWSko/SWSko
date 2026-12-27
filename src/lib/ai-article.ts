@@ -10,7 +10,7 @@ import {
 } from "@/lib/ai-article-options";
 import { ARTICLE_REGIONS, districtHeading, type ArticleRegionId } from "@/lib/article-regions";
 import { bratislavaHour } from "@/lib/forecast-eval";
-import { cleanText } from "@/lib/muse-article";
+import { cleanText } from "@/lib/clean-text";
 
 export const AI_ARTICLE_AUTHOR = "AI SWS";
 /** Nový článok vzniká automaticky najviac raz za toľko dní. */

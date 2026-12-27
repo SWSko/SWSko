@@ -121,7 +121,7 @@ const articleFormSchema = z.object({
 
 // Po zverejnení aktuality vytvoríme flash správu na úvodnej stránke (platnosť 6 h),
 // ktorá po kliknutí otvorí článok.
-export async function flashForPublishedArticle(
+async function flashForPublishedArticle(
   supabase: { from: (t: string) => any },
   title: string,
   slug: string,

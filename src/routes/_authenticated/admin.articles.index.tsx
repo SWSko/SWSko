@@ -2,7 +2,6 @@ import { createFileRoute, Link } from "@tanstack/react-router";
 import { useServerFn } from "@tanstack/react-start";
 import { useQuery } from "@tanstack/react-query";
 import { listAllArticles, deleteArticle, type ArticleListItem } from "@/lib/articles.functions";
-import { MUSE_AUTHOR } from "@/lib/muse-article";
 import { AI_ARTICLE_AUTHOR } from "@/lib/ai-article";
 import { AiArticleButton } from "@/components/admin/AiArticleButton";
 import { Button } from "@/components/ui/button";
@@ -72,7 +71,6 @@ function AdminArticlesPage() {
                     <p className="text-sm text-muted-foreground">
                       {STATUS_LABEL[article.status] ?? "Koncept"} •{" "}
                       {article.category?.name ?? "Bez kategórie"}
-                      {article.author_name === MUSE_AUTHOR ? " • napísal Muse (AI)" : null}
                       {article.author_name === AI_ARTICLE_AUTHOR
                         ? " • napísala AI z modelov"
                         : null}
