@@ -90,6 +90,14 @@ describe("vydanie rizika poľadovice", () => {
       "– hlásený dážď a −1,2 °C",
     );
   });
+  it.each(["Mrznúci dážď", "Zmrznutý dážď"])("%s vydá riziko aj tesne nad nulou", async (jav) => {
+    push.temp = 0.4;
+    const { admin, writes } = fakeAdmin([report({ typ_javu: jav })]);
+    expect(await detectIceRisk(admin, "http://x")).toMatchObject({ issued: 1, sent: 1 });
+    expect(writes.find((w) => w.op === "upsert")!.row["text_hlasenia"]).toContain(
+      `– hlásený ${jav.toLowerCase()} a 0,4 °C`,
+    );
+  });
   it("automatický dážď sa neráta, môže to byť sneh", async () => {
     const auto = report({ typ_javu: "Dážď", is_auto: true, author_id: null });
     const { admin, writes } = fakeAdmin([auto]);

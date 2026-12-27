@@ -45,6 +45,17 @@ describe("riziko poľadovice z mrholenia a dažďa", () => {
     expect(iceRiskReason("Sneženie", st({}))).toBeNull();
     for (const jav of ICE_TRIGGER_JAV) expect(JAV_TYPES).toContain(jav);
   });
+  it("mrznúci a zmrznutý dážď varujú aj tesne nad nulou, nie pri omyle v teple", () => {
+    expect(iceRiskReason("Mrznúci dážď", st({}))).toBe(
+      "hlásený mrznúci dážď a −1,2 °C na stanici Sliač",
+    );
+    expect(iceRiskReason("Zmrznutý dážď", st({ temp: 0.8 }))).toBe(
+      "hlásený zmrznutý dážď a 0,8 °C na stanici Sliač",
+    );
+    expect(iceRiskReason("Mrznúci dážď", st({ temp: 2 }))).not.toBeNull();
+    expect(iceRiskReason("Mrznúci dážď", st({ temp: 2.1 }))).toBeNull();
+    expect(iceRiskReason("Mrznúci dážď", null)).toBeNull();
+  });
   it("bez ručných upozornení vytvorí vlastnú vrstvu pre celý okres", () => {
     const w = withIceRisks(null, [risk])!;
     expect(w.published).toBe(true);

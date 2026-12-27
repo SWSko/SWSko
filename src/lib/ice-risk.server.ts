@@ -18,7 +18,7 @@ type AdminClient = SupabaseClient<Database>;
 const REISSUE_MINUTES = 60;
 
 /**
- * Platné hlásenia mrholenia či dažďa od ľudí + mráz na najbližšej stanici SHMÚ → riziko poľadovice
+ * Platné hlásenia mrholenia, dažďa či mrznúceho dažďa od ľudí + chlad na najbližšej stanici SHMÚ → riziko poľadovice
  * pre celý okres. Volá sa hneď po hlásení aj z pravidelnej úlohy (ak začne mrznúť neskôr).
  * Push odchádza, len ak jav nahlásil prihlásený používateľ.
  */

@@ -18,7 +18,15 @@ const ICE_TRIGGERS: Record<string, string> = {
   Dážď: "hlásený dážď",
   "Silný dážď": "hlásený silný dážď",
   "Prívalový dážď": "hlásený prívalový dážď",
+  "Mrznúci dážď": "hlásený mrznúci dážď",
+  "Zmrznutý dážď": "hlásený zmrznutý dážď",
 };
+/**
+ * Pri týchto javoch ľad vzniká aj vtedy, keď vzdialenejšia stanica ukazuje tesne nad nulou.
+ * Hranica zachytí omyl, napríklad mrznúci dážď nahlásený pri 8 °C.
+ */
+const ICY_JAV = ["Mrznúci dážď", "Zmrznutý dážď"];
+const ICY_MAX_TEMP = 2;
 export const ICE_TRIGGER_JAV = Object.keys(ICE_TRIGGERS);
 /** Automatický záznam o riziku. */
 export const ICE_RISK_JAV = "Riziko poľadovice";
@@ -49,10 +57,11 @@ export function nearestStation(
 const temp = (v: number) =>
   `${v < 0 ? "−" : ""}${Math.abs(v).toLocaleString("sk-SK", { maximumFractionDigits: 1 })} °C`;
 
-/** Dôvod varovania; null, ak na najbližšej stanici nemrzne. */
+/** Dôvod varovania; null, ak na najbližšej stanici nie je dosť chladno. */
 export function iceRiskReason(jav: string, station: StationReading | null): string | null {
   const reported = ICE_TRIGGERS[jav];
-  if (!reported || !station || station.temp >= 0) return null;
+  if (!reported || !station) return null;
+  if (ICY_JAV.includes(jav) ? station.temp > ICY_MAX_TEMP : station.temp >= 0) return null;
   return `${reported} a ${temp(station.temp)} na stanici ${station.name}`;
 }
 

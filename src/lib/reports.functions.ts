@@ -236,7 +236,7 @@ export const createReport = createServerFn({ method: "POST" })
       if (error) throw new Error(error.message);
     }
 
-    // Mrholenie alebo dážď pri mraze na najbližšej stanici = riziko poľadovice pre celý okres.
+    // Mrholenie, dážď či mrznúci dážď pri chlade na najbližšej stanici = riziko poľadovice pre celý okres.
     if (ICE_TRIGGER_JAV.includes(values.typ_javu) && values.country === "SK" && request) {
       try {
         const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
