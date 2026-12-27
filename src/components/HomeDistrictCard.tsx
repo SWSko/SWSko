@@ -4,7 +4,6 @@ import { useServerFn } from "@tanstack/react-start";
 import { Link } from "@tanstack/react-router";
 import { ArrowRight, CloudLightning, MapPin, Pencil, TriangleAlert, Wind } from "lucide-react";
 import DistrictPicker from "@/components/DistrictPicker";
-import RainNowcast from "@/components/RainNowcast";
 import { useCurrentUser } from "@/hooks/useCurrentUser";
 import { getProfile } from "@/lib/profiles.functions";
 import { getSkObservations } from "@/lib/observations.functions";
@@ -289,10 +288,6 @@ function DistrictSummary({ okres, onEdit }: { okres: string; onEdit: () => void 
             )}
           </div>
         ))}
-      </div>
-
-      <div className="mt-2">
-        <RainNowcast okres={okres} />
       </div>
 
       <Link
