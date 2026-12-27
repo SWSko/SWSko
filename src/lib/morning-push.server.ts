@@ -61,7 +61,7 @@ export async function sendMorningDigest(
     const subs = await selectSubscribers(supabaseAdmin, "morning", okres, { country: "SK" });
     if (!subs.length) continue;
     const alerts = warningsFor(warnings, district.name, today);
-    // automatické riziko poľadovice (mrholenie pri mraze), ak ho nevydal už tím
+    // automatické riziko poľadovice (mrholenie alebo dážď pri mraze), ak ho nevydal už tím
     if (iced.has(district.name) && !alerts.some((a) => a.startsWith("poľadovica")))
       alerts.push("riziko poľadovice");
     if (!(await claimPushSlot(supabaseAdmin, PREFIX + okres, 12 * 60))) continue;

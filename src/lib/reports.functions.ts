@@ -8,7 +8,7 @@ import { createServerSupabaseClient } from "./supabase-helpers";
 import { AUTO_ONLY_JAV_TYPES, JAV_TYPES } from "./jav-style";
 import { SNOW_JAV, SNOW_WINDOW_HOURS } from "./snow";
 import { activeReportsFilter } from "./report-validity";
-import { DRIZZLE_JAV } from "./ice-risk";
+import { DRIZZLE_JAV, ICE_TRIGGER_JAV } from "./ice-risk";
 import type { CountryCode } from "./countries";
 
 /** Vstup zoznamov: krajina, ktorej hlásenia chceme (SK je predvolená). */
@@ -236,8 +236,8 @@ export const createReport = createServerFn({ method: "POST" })
       if (error) throw new Error(error.message);
     }
 
-    // Mrholenie pri mraze na najbližšej stanici = riziko poľadovice pre celý okres.
-    if (values.typ_javu === DRIZZLE_JAV && values.country === "SK" && request) {
+    // Mrholenie alebo dážď pri mraze na najbližšej stanici = riziko poľadovice pre celý okres.
+    if (ICE_TRIGGER_JAV.includes(values.typ_javu) && values.country === "SK" && request) {
       try {
         const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
         const { detectIceRisk } = await import("./ice-risk.server");

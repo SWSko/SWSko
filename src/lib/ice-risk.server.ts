@@ -2,9 +2,9 @@ import type { SupabaseClient } from "@supabase/supabase-js";
 import type { Database } from "@/integrations/supabase/types";
 import { DISTRICT_CENTERS } from "./district-centers";
 import {
-  DRIZZLE_JAV,
   ICE_RISK_JAV,
   ICE_RISK_MS,
+  ICE_TRIGGER_JAV,
   iceRiskReason,
   iceRiskTitle,
   nearestStation,
@@ -18,9 +18,9 @@ type AdminClient = SupabaseClient<Database>;
 const REISSUE_MINUTES = 60;
 
 /**
- * Platné hlásenia mrholenia + mráz na najbližšej stanici SHMÚ → riziko poľadovice
+ * Platné hlásenia mrholenia či dažďa od ľudí + mráz na najbližšej stanici SHMÚ → riziko poľadovice
  * pre celý okres. Volá sa hneď po hlásení aj z pravidelnej úlohy (ak začne mrznúť neskôr).
- * Push odchádza, len ak mrholenie nahlásil prihlásený používateľ.
+ * Push odchádza, len ak jav nahlásil prihlásený používateľ.
  */
 export async function detectIceRisk(
   supabaseAdmin: AdminClient,
@@ -29,9 +29,10 @@ export async function detectIceRisk(
   const now = Date.now();
   const { data, error } = await supabaseAdmin
     .from("reports")
-    .select("okres, lat, lon, lokalita, created_at, author_id")
+    .select("typ_javu, okres, lat, lon, lokalita, created_at, author_id")
     .eq("country", "SK")
-    .eq("typ_javu", DRIZZLE_JAV)
+    .in("typ_javu", ICE_TRIGGER_JAV)
+    .eq("is_auto", false)
     .or(activeReportsFilter(now))
     .order("created_at", { ascending: false })
     .limit(100);
@@ -55,7 +56,7 @@ export async function detectIceRisk(
     // okres podľa polohy, nie podľa textu z prehliadača; bez polohy len známy názov
     const okres = r.lat != null ? resolveOkres(districts, lat, lon) : center!.name;
     if (!okres) continue;
-    const reason = iceRiskReason(nearestStation(lat, lon, readings, now));
+    const reason = iceRiskReason(r.typ_javu, nearestStation(lat, lon, readings, now));
     if (!reason) continue;
     const prev = found.get(okres);
     if (prev) prev.push ||= !!r.author_id;
@@ -158,7 +159,7 @@ export async function loadIceRisks(supabaseAdmin: AdminClient): Promise<IceRisk[
       ? [
           {
             okres: r.okres,
-            reason: (r.text_hlasenia?.split(" – ")[1] ?? "hlásené mrholenie a mráz").replace(
+            reason: (r.text_hlasenia?.split(" – ")[1] ?? "hlásené zrážky a mráz").replace(
               /\.$/,
               "",
             ),

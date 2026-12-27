@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { iceRiskReason, nearestStation, withIceRisks } from "./ice-risk";
+import { ICE_TRIGGER_JAV, iceRiskReason, nearestStation, withIceRisks } from "./ice-risk";
 import { EMPTY_DISTRICT_WARNINGS, levelLabels, type DistrictWarnings } from "./district-warnings";
 import { AUTO_ONLY_JAV_TYPES, JAV_TYPES } from "./jav-style";
 import type { StationReading } from "./station-types";
@@ -21,7 +21,7 @@ const risk = {
   until: "2026-12-27T11:00:00Z",
 };
 
-describe("riziko poľadovice z mrholenia", () => {
+describe("riziko poľadovice z mrholenia a dažďa", () => {
   it("mrholenie sa dá nahlásiť, riziko dopĺňa len systém", () => {
     expect(JAV_TYPES).toContain("Mrholenie");
     expect(JAV_TYPES).not.toContain("Riziko poľadovice");
@@ -35,10 +35,15 @@ describe("riziko poľadovice z mrholenia", () => {
     expect(nearestStation(49.4, 22.0, [st({})], NOW)).toBeNull();
   });
   it("varuje len pod nulou", () => {
-    expect(iceRiskReason(st({}))).toBe(risk.reason);
-    expect(iceRiskReason(st({ temp: 0 }))).toBeNull();
-    expect(iceRiskReason(st({ temp: 1.5 }))).toBeNull();
-    expect(iceRiskReason(null)).toBeNull();
+    expect(iceRiskReason("Mrholenie", st({}))).toBe(risk.reason);
+    expect(iceRiskReason("Mrholenie", st({ temp: 0 }))).toBeNull();
+    expect(iceRiskReason("Dážď", st({ temp: 1.5 }))).toBeNull();
+    expect(iceRiskReason("Dážď", null)).toBeNull();
+  });
+  it("dážď spúšťa riziko rovnako, sneženie nie", () => {
+    expect(iceRiskReason("Dážď", st({}))).toBe("hlásený dážď a −1,2 °C na stanici Sliač");
+    expect(iceRiskReason("Sneženie", st({}))).toBeNull();
+    for (const jav of ICE_TRIGGER_JAV) expect(JAV_TYPES).toContain(jav);
   });
   it("bez ručných upozornení vytvorí vlastnú vrstvu pre celý okres", () => {
     const w = withIceRisks(null, [risk])!;

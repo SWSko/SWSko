@@ -8,11 +8,22 @@ import { distanceKm } from "./earthquakes";
 import { isMountainStation } from "./shmu-stations";
 import type { StationReading } from "./station-types";
 
-/** Hlásenie, ktoré pri mraze spustí varovanie, a automatický záznam o riziku. */
 export const DRIZZLE_JAV = "Mrholenie";
+/**
+ * Hlásenia, ktoré pri mraze spustia varovanie, a ich znenie v dôvode. Platia len od ľudí:
+ * automatický dážď z radaru či stanice môže byť v skutočnosti sneh.
+ */
+const ICE_TRIGGERS: Record<string, string> = {
+  [DRIZZLE_JAV]: "hlásené mrholenie",
+  Dážď: "hlásený dážď",
+  "Silný dážď": "hlásený silný dážď",
+  "Prívalový dážď": "hlásený prívalový dážď",
+};
+export const ICE_TRIGGER_JAV = Object.keys(ICE_TRIGGERS);
+/** Automatický záznam o riziku. */
 export const ICE_RISK_JAV = "Riziko poľadovice";
 
-/** Riziko platí tri hodiny od posledného hlásenia mrholenia v okrese. */
+/** Riziko platí tri hodiny od posledného hlásenia mrholenia alebo dažďa v okrese. */
 export const ICE_RISK_MS = 3 * 3600_000;
 /** Vzdialenejšia stanica už o teplote v mieste hlásenia nehovorí. */
 const MAX_STATION_KM = 30;
@@ -39,9 +50,10 @@ const temp = (v: number) =>
   `${v < 0 ? "−" : ""}${Math.abs(v).toLocaleString("sk-SK", { maximumFractionDigits: 1 })} °C`;
 
 /** Dôvod varovania; null, ak na najbližšej stanici nemrzne. */
-export function iceRiskReason(station: StationReading | null): string | null {
-  if (!station || station.temp >= 0) return null;
-  return `hlásené mrholenie a ${temp(station.temp)} na stanici ${station.name}`;
+export function iceRiskReason(jav: string, station: StationReading | null): string | null {
+  const reported = ICE_TRIGGERS[jav];
+  if (!reported || !station || station.temp >= 0) return null;
+  return `${reported} a ${temp(station.temp)} na stanici ${station.name}`;
 }
 
 export type IceRisk = { okres: string; reason: string; until: string };

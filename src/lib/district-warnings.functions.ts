@@ -49,7 +49,7 @@ export const getDistrictWarnings = createServerFn({ method: "GET" }).handler(asy
     .maybeSingle();
   const w = parseSetting(data?.value);
   const expired = !!w.valid_to && new Date(w.valid_to).getTime() < Date.now();
-  // automatické riziko poľadovice (mrholenie pri mraze); jeho výpadok nesmie skryť upozornenia
+  // automatické riziko poľadovice (mrholenie alebo dážď pri mraze); jeho výpadok nesmie skryť upozornenia
   const risks = await (async () => {
     const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
     const { loadIceRisks } = await import("./ice-risk.server");

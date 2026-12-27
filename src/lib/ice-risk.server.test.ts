@@ -18,19 +18,28 @@ vi.mock("./notifications.server", () => ({ sendPushToAll: push.send }));
 
 import { detectIceRisk } from "./ice-risk.server";
 
-/** Falošná databáza: hlásenia mrholenia, platné riziká a zápisy. */
-function fakeAdmin(drizzle: Record<string, unknown>[], active: Record<string, unknown>[] = []) {
+/** Falošná databáza: hlásenia (aj automatické), platné riziká a zápisy. */
+function fakeAdmin(reports: Record<string, unknown>[], active: Record<string, unknown>[] = []) {
   const writes: Array<{ op: string; table: string; row: Record<string, unknown> }> = [];
   const admin = {
     from: (table: string) => {
-      let typ = "";
+      let types: string[] | null = null;
+      let auto: unknown;
       let written = false;
       const q: Record<string, unknown> = {};
       for (const m of ["select", "or", "order", "limit", "gte"]) q[m] = () => q;
-      q["eq"] = (col: string, v: string) => {
-        if (col === "typ_javu") typ = v;
+      q["eq"] = (col: string, v: unknown) => {
+        if (col === "is_auto") auto = v;
         return q;
       };
+      q["in"] = (_col: string, v: string[]) => {
+        types = v;
+        return q;
+      };
+      const rows = () =>
+        types
+          ? reports.filter((r) => types!.includes(r["typ_javu"] as string) && r["is_auto"] === auto)
+          : active;
       for (const op of ["insert", "update", "upsert"])
         q[op] = (row: Record<string, unknown>) => {
           writes.push({ op, table, row });
@@ -39,7 +48,7 @@ function fakeAdmin(drizzle: Record<string, unknown>[], active: Record<string, un
         };
       q["then"] = (ok: (v: unknown) => unknown) =>
         Promise.resolve({
-          data: written ? [{ id: "new" }] : typ === "Mrholenie" ? drizzle : active,
+          data: written ? [{ id: "new" }] : rows(),
           error: null,
         }).then(ok);
       return q;
@@ -49,6 +58,8 @@ function fakeAdmin(drizzle: Record<string, unknown>[], active: Record<string, un
 }
 
 const report = (p: Record<string, unknown> = {}) => ({
+  typ_javu: "Mrholenie",
+  is_auto: false,
   okres: "Zvolen",
   lat: 48.6,
   lon: 19.1,
@@ -71,6 +82,19 @@ describe("vydanie rizika poľadovice", () => {
     const row = writes.find((w) => w.op === "upsert")!.row;
     expect(row).toMatchObject({ typ_javu: "Riziko poľadovice", okres: "Zvolen", is_auto: true });
     expect(row["text_hlasenia"]).toContain("v celom okrese Zvolen – hlásené mrholenie a −1,2 °C");
+  });
+  it("dážď od človeka pri mraze vydá riziko aj push", async () => {
+    const { admin, writes } = fakeAdmin([report({ typ_javu: "Dážď" })]);
+    expect(await detectIceRisk(admin, "http://x")).toMatchObject({ issued: 1, sent: 1 });
+    expect(writes.find((w) => w.op === "upsert")!.row["text_hlasenia"]).toContain(
+      "– hlásený dážď a −1,2 °C",
+    );
+  });
+  it("automatický dážď sa neráta, môže to byť sneh", async () => {
+    const auto = report({ typ_javu: "Dážď", is_auto: true, author_id: null });
+    const { admin, writes } = fakeAdmin([auto]);
+    expect(await detectIceRisk(admin, "http://x")).toEqual({ reports: 0, issued: 0, sent: 0 });
+    expect(writes).toEqual([]);
   });
   it("nad nulou nevydá nič", async () => {
     push.temp = 0.4;
