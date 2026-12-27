@@ -3,6 +3,8 @@ import { useServerFn } from "@tanstack/react-start";
 import { useQuery } from "@tanstack/react-query";
 import { listAllArticles, deleteArticle, type ArticleListItem } from "@/lib/articles.functions";
 import { MUSE_AUTHOR } from "@/lib/muse-article";
+import { AI_ARTICLE_AUTHOR } from "@/lib/ai-article";
+import { AiArticleButton } from "@/components/admin/AiArticleButton";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent } from "@/components/ui/card";
 import { PlusIcon, PencilIcon, TrashIcon, Loader2Icon } from "lucide-react";
@@ -45,14 +47,17 @@ function AdminArticlesPage() {
   return (
     <main className="min-h-screen bg-background px-4 py-12 sm:px-6 lg:px-8">
       <div className="mx-auto max-w-5xl">
-        <div className="mb-8 flex items-center justify-between">
+        <div className="mb-8 flex flex-wrap items-center justify-between gap-4">
           <h1 className="text-3xl font-bold text-foreground">Správa aktualít</h1>
-          <Button asChild>
-            <Link to="/admin/articles/$slug" params={{ slug: "novy" }}>
-              <PlusIcon className="mr-2 h-4 w-4" />
-              Nový článok
-            </Link>
-          </Button>
+          <div className="flex flex-wrap gap-2">
+            <AiArticleButton />
+            <Button asChild>
+              <Link to="/admin/articles/$slug" params={{ slug: "novy" }}>
+                <PlusIcon className="mr-2 h-4 w-4" />
+                Nový článok
+              </Link>
+            </Button>
+          </div>
         </div>
 
         {isLoading ? (
@@ -68,6 +73,9 @@ function AdminArticlesPage() {
                       {STATUS_LABEL[article.status] ?? "Koncept"} •{" "}
                       {article.category?.name ?? "Bez kategórie"}
                       {article.author_name === MUSE_AUTHOR ? " • napísal Muse (AI)" : null}
+                      {article.author_name === AI_ARTICLE_AUTHOR
+                        ? " • napísala AI z modelov"
+                        : null}
                     </p>
                   </div>
                   <div className="flex gap-2">

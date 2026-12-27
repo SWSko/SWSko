@@ -141,6 +141,7 @@ import { Route as AuthenticatedAdminEncyklopediaIndexRouteImport } from './route
 import { Route as AuthenticatedAdminEncyklopediaSlugRouteImport } from './routes/_authenticated/admin.encyklopedia.$slug'
 import { Route as AuthenticatedAdminPredpovedeIndexRouteImport } from './routes/_authenticated/admin.predpovede.index'
 import { Route as AuthenticatedAdminPredpovedeIdRouteImport } from './routes/_authenticated/admin.predpovede.$id'
+import { Route as ApiPublicAiArticleGenerateRouteImport } from './routes/api/public/ai-article/generate'
 import { Route as ApiPublicAladinUploadRouteImport } from './routes/api/public/aladin/upload'
 import { Route as ApiPublicForecastEvalUploadRouteImport } from './routes/api/public/forecast-eval/upload'
 import { Route as ApiPublicHooksAladinDispatchRouteImport } from './routes/api/public/hooks/aladin-dispatch'
@@ -870,6 +871,12 @@ const AuthenticatedAdminPredpovedeIdRoute =
     path: '/predpovede/$id',
     getParentRoute: () => AuthenticatedAdminRoute,
   } as any)
+const ApiPublicAiArticleGenerateRoute =
+  ApiPublicAiArticleGenerateRouteImport.update({
+    id: '/api/public/ai-article/generate',
+    path: '/api/public/ai-article/generate',
+    getParentRoute: () => rootRouteImport,
+  } as any)
 const ApiPublicAladinUploadRoute = ApiPublicAladinUploadRouteImport.update({
   id: '/api/public/aladin/upload',
   path: '/api/public/aladin/upload',
@@ -1250,6 +1257,7 @@ export interface FileRoutesByFullPath {
   '/admin/articles/$slug': typeof AuthenticatedAdminArticlesSlugRoute
   '/admin/encyklopedia/$slug': typeof AuthenticatedAdminEncyklopediaSlugRoute
   '/admin/predpovede/$id': typeof AuthenticatedAdminPredpovedeIdRoute
+  '/api/public/ai-article/generate': typeof ApiPublicAiArticleGenerateRoute
   '/api/public/aladin/upload': typeof ApiPublicAladinUploadRoute
   '/api/public/forecast-eval/upload': typeof ApiPublicForecastEvalUploadRoute
   '/api/public/hooks/aladin-dispatch': typeof ApiPublicHooksAladinDispatchRoute
@@ -1421,6 +1429,7 @@ export interface FileRoutesByTo {
   '/admin/articles/$slug': typeof AuthenticatedAdminArticlesSlugRoute
   '/admin/encyklopedia/$slug': typeof AuthenticatedAdminEncyklopediaSlugRoute
   '/admin/predpovede/$id': typeof AuthenticatedAdminPredpovedeIdRoute
+  '/api/public/ai-article/generate': typeof ApiPublicAiArticleGenerateRoute
   '/api/public/aladin/upload': typeof ApiPublicAladinUploadRoute
   '/api/public/forecast-eval/upload': typeof ApiPublicForecastEvalUploadRoute
   '/api/public/hooks/aladin-dispatch': typeof ApiPublicHooksAladinDispatchRoute
@@ -1600,6 +1609,7 @@ export interface FileRoutesById {
   '/_authenticated/admin/articles/$slug': typeof AuthenticatedAdminArticlesSlugRoute
   '/_authenticated/admin/encyklopedia/$slug': typeof AuthenticatedAdminEncyklopediaSlugRoute
   '/_authenticated/admin/predpovede/$id': typeof AuthenticatedAdminPredpovedeIdRoute
+  '/api/public/ai-article/generate': typeof ApiPublicAiArticleGenerateRoute
   '/api/public/aladin/upload': typeof ApiPublicAladinUploadRoute
   '/api/public/forecast-eval/upload': typeof ApiPublicForecastEvalUploadRoute
   '/api/public/hooks/aladin-dispatch': typeof ApiPublicHooksAladinDispatchRoute
@@ -1779,6 +1789,7 @@ export interface FileRouteTypes {
     | '/admin/articles/$slug'
     | '/admin/encyklopedia/$slug'
     | '/admin/predpovede/$id'
+    | '/api/public/ai-article/generate'
     | '/api/public/aladin/upload'
     | '/api/public/forecast-eval/upload'
     | '/api/public/hooks/aladin-dispatch'
@@ -1950,6 +1961,7 @@ export interface FileRouteTypes {
     | '/admin/articles/$slug'
     | '/admin/encyklopedia/$slug'
     | '/admin/predpovede/$id'
+    | '/api/public/ai-article/generate'
     | '/api/public/aladin/upload'
     | '/api/public/forecast-eval/upload'
     | '/api/public/hooks/aladin-dispatch'
@@ -2128,6 +2140,7 @@ export interface FileRouteTypes {
     | '/_authenticated/admin/articles/$slug'
     | '/_authenticated/admin/encyklopedia/$slug'
     | '/_authenticated/admin/predpovede/$id'
+    | '/api/public/ai-article/generate'
     | '/api/public/aladin/upload'
     | '/api/public/forecast-eval/upload'
     | '/api/public/hooks/aladin-dispatch'
@@ -2263,6 +2276,7 @@ export interface RootRouteChildren {
   PlIndexRoute: typeof PlIndexRoute
   ApiPublicLegacyLoginRoute: typeof ApiPublicLegacyLoginRoute
   ApiPublicVersionRoute: typeof ApiPublicVersionRoute
+  ApiPublicAiArticleGenerateRoute: typeof ApiPublicAiArticleGenerateRoute
   ApiPublicAladinUploadRoute: typeof ApiPublicAladinUploadRoute
   ApiPublicForecastEvalUploadRoute: typeof ApiPublicForecastEvalUploadRoute
   ApiPublicHooksAladinDispatchRoute: typeof ApiPublicHooksAladinDispatchRoute
@@ -3235,6 +3249,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AuthenticatedAdminPredpovedeIdRouteImport
       parentRoute: typeof AuthenticatedAdminRoute
     }
+    '/api/public/ai-article/generate': {
+      id: '/api/public/ai-article/generate'
+      path: '/api/public/ai-article/generate'
+      fullPath: '/api/public/ai-article/generate'
+      preLoaderRoute: typeof ApiPublicAiArticleGenerateRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/api/public/aladin/upload': {
       id: '/api/public/aladin/upload'
       path: '/api/public/aladin/upload'
@@ -3799,6 +3820,7 @@ const rootRouteChildren: RootRouteChildren = {
   PlIndexRoute: PlIndexRoute,
   ApiPublicLegacyLoginRoute: ApiPublicLegacyLoginRoute,
   ApiPublicVersionRoute: ApiPublicVersionRoute,
+  ApiPublicAiArticleGenerateRoute: ApiPublicAiArticleGenerateRoute,
   ApiPublicAladinUploadRoute: ApiPublicAladinUploadRoute,
   ApiPublicForecastEvalUploadRoute: ApiPublicForecastEvalUploadRoute,
   ApiPublicHooksAladinDispatchRoute: ApiPublicHooksAladinDispatchRoute,

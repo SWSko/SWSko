@@ -67,24 +67,10 @@ async function alertStaff(
 ): Promise<void> {
   const { claimPushSlot } = await import("./push-targeting.server");
   if (!(await claimPushSlot(admin, `report-doubt:${report.id}`, 24 * 60))) return;
-  const { data: roles, error } = await admin
-    .from("user_roles")
-    .select("user_id")
-    .in("role", ["admin", "moderator"]);
-  if (error) throw error;
-  const ids = [...new Set((roles ?? []).map((r) => r.user_id))];
-  if (!ids.length) return;
-  const { data: subs, error: subsError } = await admin
-    .from("push_subscriptions")
-    .select("id, endpoint, p256dh, auth")
-    .in("user_id", ids);
-  if (subsError) throw subsError;
-  if (!subs?.length) return;
-
-  const { sendPushToAll } = await import("./notifications.server");
+  const { pushToStaff } = await import("./staff-push.server");
   const place = report.okres ? `${report.lokalita}, okres ${report.okres}` : report.lokalita;
-  const { removed } = await sendPushToAll(
-    subs,
+  await pushToStaff(
+    admin,
     {
       title: `Možno falošné hlásenie: ${report.typ_javu}`,
       body: `${place}. Palce dole: ${counts.dislikes}, palce hore: ${counts.likes}. Prever ho.`,
@@ -92,5 +78,4 @@ async function alertStaff(
     },
     { urgency: "high", ttl: 45 * 60 },
   );
-  if (removed.length) await admin.from("push_subscriptions").delete().in("id", removed);
 }

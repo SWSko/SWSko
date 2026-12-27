@@ -235,14 +235,40 @@ export async function dispatchForecastEval(
   return `spustený (${target})`;
 }
 
+/**
+ * AI článok: dopoludnia (8.–11. hodina, keď sú hotové nočné behy) spustí ai-article.yml,
+ * ak od posledného uplynuli tri dni. Po chybe skúša znova najskôr o 3 hodiny.
+ */
+export async function dispatchAiArticle(token: string, now = new Date()): Promise<string | null> {
+  const { bratislavaHour } = await import("@/lib/forecast-eval");
+  const hour = bratislavaHour(now);
+  if (hour < 8 || hour > 11) return null;
+  const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
+  const { aiArticleDue } = await import("@/lib/ai-article.server");
+  if (!(await aiArticleDue(supabaseAdmin, now))) return null;
+  if (await busy(token, "ai-article.yml", BACKFILL_COOLDOWN_MIN)) return "čaká";
+  const res = await gh(token, "ai-article.yml/dispatches", {
+    method: "POST",
+    body: JSON.stringify({ ref: "main" }),
+  });
+  if (res.status !== 204) throw new Error(`GitHub ai-article.yml dispatch: ${res.status}`);
+  return "spustený";
+}
+
 export async function dispatchAladin(): Promise<Record<string, unknown>> {
   const token = process.env.GITHUB_DISPATCH_TOKEN;
   if (!token) throw new Error("Chýba tajný kľúč GITHUB_DISPATCH_TOKEN");
   const evalState = await dispatchForecastEval(token).catch((e: unknown) =>
     e instanceof Error ? `chyba: ${e.message}` : "chyba",
   );
-  const evalOut = evalState ? { "forecast-eval.yml": evalState } : {};
-  const evalDispatched = evalState?.startsWith("spustený") ?? false;
+  const articleState = await dispatchAiArticle(token).catch((e: unknown) =>
+    e instanceof Error ? `chyba: ${e.message}` : "chyba",
+  );
+  const evalOut = {
+    ...(evalState ? { "forecast-eval.yml": evalState } : {}),
+    ...(articleState ? { "ai-article.yml": articleState } : {}),
+  };
+  const evalDispatched = [evalState, articleState].some((s) => s?.startsWith("spustený"));
   const ids = Object.keys(DWD_SPECS) as DwdId[];
   const [chmi, ecmwf, ...dwdRuns] = await Promise.all([
     chmiLatest(),

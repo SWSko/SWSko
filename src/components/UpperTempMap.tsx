@@ -34,7 +34,6 @@ import {
   UPPER_MODEL_LABEL,
   legacyFrame,
   legacyMeta,
-  unpackField,
   type UpperFrame,
   type UpperLevel,
   type UpperMeta,
@@ -64,6 +63,7 @@ import {
 import { downloadBlob, withFormatSuffix } from "@/lib/social-image";
 import { fmtC } from "@/lib/format-num";
 import { aladinBase } from "@/lib/aladin";
+import { fetchUpperFrame, fetchUpperMeta } from "@/lib/upper-data";
 
 const fmtTime = (iso: string) =>
   new Date(iso).toLocaleString("sk-SK", {
@@ -102,10 +102,8 @@ function metaOptions(model: UpperModel) {
     queryKey: ["upper-meta", model],
     queryFn: async (): Promise<MetaResult> => {
       // mriežky pripravuje GitHub Actions (scripts/upper) do verejného úložiska
-      const res = await fetch(
-        `${aladinBase()}/upper/${model}.json?t=${Math.floor(Date.now() / 300_000)}`,
-      );
-      if (res.ok) return { meta: (await res.json()) as UpperMeta, legacy: {} };
+      const meta = await fetchUpperMeta(model);
+      if (meta) return { meta, legacy: {} };
       // starší formát (1°), kým skript nenahrá nový
       const d = await fetchLegacy(model, 850);
       return { meta: legacyMeta(d), legacy: { 850: d } };
@@ -123,16 +121,7 @@ function frameOptions(m: MetaResult | undefined, level: UpperLevel, i: number) {
     queryFn: async (): Promise<UpperFrame> => {
       const meta = m!.meta;
       if (!meta.base) return legacyFrame(await fetchLegacy(meta.model, level), i);
-      const res = await fetch(
-        `${aladinBase()}/${meta.base}/${level}_${String(i).padStart(3, "0")}.json`,
-      );
-      if (!res.ok) throw new Error("Snímka modelu chýba");
-      const j = (await res.json()) as { t: string; gh: string; msl: string };
-      return {
-        t: unpackField(j.t, meta.scale),
-        gh: unpackField(j.gh, meta.scale),
-        msl: unpackField(j.msl, meta.scale),
-      };
+      return fetchUpperFrame(meta, level, i);
     },
     staleTime: Infinity,
     gcTime: 15 * 60_000,
