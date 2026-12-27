@@ -171,6 +171,7 @@ import { Route as ApiPublicHooksWindPollRouteImport } from './routes/api/public/
 import { Route as ApiPublicReportPhotoNameRouteImport } from './routes/api/public/report-photo/$name'
 import { Route as ApiPublicSnowPhotoNameRouteImport } from './routes/api/public/snow-photo/$name'
 import { Route as ApiPublicTilesBasemapRouteImport } from './routes/api/public/tiles/basemap'
+import { Route as ApiPublicOgNovinkyNameRouteImport } from './routes/api/public/og/novinky/$name'
 import { Route as ApiPublicOgPredpovedNameRouteImport } from './routes/api/public/og/predpoved/$name'
 import { Route as ApiPublicRadarChmiFramesRouteImport } from './routes/api/public/radar/chmi/frames'
 import { Route as ApiPublicRadarChmiImageRouteImport } from './routes/api/public/radar/chmi/image'
@@ -1043,6 +1044,11 @@ const ApiPublicTilesBasemapRoute = ApiPublicTilesBasemapRouteImport.update({
   path: '/api/public/tiles/basemap',
   getParentRoute: () => rootRouteImport,
 } as any)
+const ApiPublicOgNovinkyNameRoute = ApiPublicOgNovinkyNameRouteImport.update({
+  id: '/api/public/og/novinky/$name',
+  path: '/api/public/og/novinky/$name',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const ApiPublicOgPredpovedNameRoute =
   ApiPublicOgPredpovedNameRouteImport.update({
     id: '/api/public/og/predpoved/$name',
@@ -1278,6 +1284,7 @@ export interface FileRoutesByFullPath {
   '/admin/articles/': typeof AuthenticatedAdminArticlesIndexRoute
   '/admin/encyklopedia/': typeof AuthenticatedAdminEncyklopediaIndexRoute
   '/admin/predpovede/': typeof AuthenticatedAdminPredpovedeIndexRoute
+  '/api/public/og/novinky/$name': typeof ApiPublicOgNovinkyNameRoute
   '/api/public/og/predpoved/$name': typeof ApiPublicOgPredpovedNameRoute
   '/api/public/radar/chmi/frames': typeof ApiPublicRadarChmiFramesRoute
   '/api/public/radar/chmi/image': typeof ApiPublicRadarChmiImageRoute
@@ -1448,6 +1455,7 @@ export interface FileRoutesByTo {
   '/admin/articles': typeof AuthenticatedAdminArticlesIndexRoute
   '/admin/encyklopedia': typeof AuthenticatedAdminEncyklopediaIndexRoute
   '/admin/predpovede': typeof AuthenticatedAdminPredpovedeIndexRoute
+  '/api/public/og/novinky/$name': typeof ApiPublicOgNovinkyNameRoute
   '/api/public/og/predpoved/$name': typeof ApiPublicOgPredpovedNameRoute
   '/api/public/radar/chmi/frames': typeof ApiPublicRadarChmiFramesRoute
   '/api/public/radar/chmi/image': typeof ApiPublicRadarChmiImageRoute
@@ -1626,6 +1634,7 @@ export interface FileRoutesById {
   '/_authenticated/admin/articles/': typeof AuthenticatedAdminArticlesIndexRoute
   '/_authenticated/admin/encyklopedia/': typeof AuthenticatedAdminEncyklopediaIndexRoute
   '/_authenticated/admin/predpovede/': typeof AuthenticatedAdminPredpovedeIndexRoute
+  '/api/public/og/novinky/$name': typeof ApiPublicOgNovinkyNameRoute
   '/api/public/og/predpoved/$name': typeof ApiPublicOgPredpovedNameRoute
   '/api/public/radar/chmi/frames': typeof ApiPublicRadarChmiFramesRoute
   '/api/public/radar/chmi/image': typeof ApiPublicRadarChmiImageRoute
@@ -1804,6 +1813,7 @@ export interface FileRouteTypes {
     | '/admin/articles/'
     | '/admin/encyklopedia/'
     | '/admin/predpovede/'
+    | '/api/public/og/novinky/$name'
     | '/api/public/og/predpoved/$name'
     | '/api/public/radar/chmi/frames'
     | '/api/public/radar/chmi/image'
@@ -1974,6 +1984,7 @@ export interface FileRouteTypes {
     | '/admin/articles'
     | '/admin/encyklopedia'
     | '/admin/predpovede'
+    | '/api/public/og/novinky/$name'
     | '/api/public/og/predpoved/$name'
     | '/api/public/radar/chmi/frames'
     | '/api/public/radar/chmi/image'
@@ -2151,6 +2162,7 @@ export interface FileRouteTypes {
     | '/_authenticated/admin/articles/'
     | '/_authenticated/admin/encyklopedia/'
     | '/_authenticated/admin/predpovede/'
+    | '/api/public/og/novinky/$name'
     | '/api/public/og/predpoved/$name'
     | '/api/public/radar/chmi/frames'
     | '/api/public/radar/chmi/image'
@@ -2282,6 +2294,7 @@ export interface RootRouteChildren {
   ApiPublicReportPhotoNameRoute: typeof ApiPublicReportPhotoNameRoute
   ApiPublicSnowPhotoNameRoute: typeof ApiPublicSnowPhotoNameRoute
   ApiPublicTilesBasemapRoute: typeof ApiPublicTilesBasemapRoute
+  ApiPublicOgNovinkyNameRoute: typeof ApiPublicOgNovinkyNameRoute
   ApiPublicOgPredpovedNameRoute: typeof ApiPublicOgPredpovedNameRoute
   ApiPublicRadarChmiFramesRoute: typeof ApiPublicRadarChmiFramesRoute
   ApiPublicRadarChmiImageRoute: typeof ApiPublicRadarChmiImageRoute
@@ -3433,6 +3446,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof ApiPublicTilesBasemapRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/api/public/og/novinky/$name': {
+      id: '/api/public/og/novinky/$name'
+      path: '/api/public/og/novinky/$name'
+      fullPath: '/api/public/og/novinky/$name'
+      preLoaderRoute: typeof ApiPublicOgNovinkyNameRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/api/public/og/predpoved/$name': {
       id: '/api/public/og/predpoved/$name'
       path: '/api/public/og/predpoved/$name'
@@ -3813,6 +3833,7 @@ const rootRouteChildren: RootRouteChildren = {
   ApiPublicReportPhotoNameRoute: ApiPublicReportPhotoNameRoute,
   ApiPublicSnowPhotoNameRoute: ApiPublicSnowPhotoNameRoute,
   ApiPublicTilesBasemapRoute: ApiPublicTilesBasemapRoute,
+  ApiPublicOgNovinkyNameRoute: ApiPublicOgNovinkyNameRoute,
   ApiPublicOgPredpovedNameRoute: ApiPublicOgPredpovedNameRoute,
   ApiPublicRadarChmiFramesRoute: ApiPublicRadarChmiFramesRoute,
   ApiPublicRadarChmiImageRoute: ApiPublicRadarChmiImageRoute,

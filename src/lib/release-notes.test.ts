@@ -1,8 +1,13 @@
 import { describe, expect, it } from "vitest";
-import { RELEASE_NOTES, type ReleaseNote } from "./release-notes";
+import { RELEASE_NOTES, releaseImageUrl, type ReleaseNote } from "./release-notes";
 import { announceReleaseNotes, releaseContent, releasePerex } from "./release-notes.server";
 
-const note = (id: string, area = "Mapy"): ReleaseNote => ({ id, area, text: `Text ${id}.` });
+const note = (id: string, area = "Mapy"): ReleaseNote => ({
+  id,
+  area,
+  title: id,
+  text: `Text ${id}.`,
+});
 
 /** Malá náhrada databázy: site_settings, categories a articles. */
 function fakeDb(state: unknown = null) {
@@ -45,6 +50,7 @@ describe("novinky na webe", () => {
     expect(await announceReleaseNotes(admin, at("2026-12-29T05:00:00Z"), both)).toBe("zverejnené");
     expect(db.articles[1]).toMatchObject({
       status: "published",
+      image_url: "https://swsko.sk/api/public/og/novinky/2026-12-29.jpg?n=b",
       title: "Čo je nové na webe (29. 12. 2026)",
     });
     expect(db.articles[1]!["content"]).toContain("Text b.");
@@ -67,12 +73,21 @@ describe("novinky na webe", () => {
     expect(releasePerex(list)).toContain("Mapy a Hlásenia.");
   });
 
+  it("obrázok ukáže najviac štyri novinky, najprv z rôznych častí webu", () => {
+    const list = [note("a"), note("b"), note("c", "Hlásenia"), note("d"), note("e", "Deti")];
+    expect(releaseImageUrl("2026-12-29", list)).toBe(
+      "https://swsko.sk/api/public/og/novinky/2026-12-29.jpg?n=a,c,e,b&more=1",
+    );
+    expect(releaseImageUrl("2026-12-29", list.slice(0, 2))).toMatch(/n=a,b$/);
+  });
+
   it("zápisy majú jedinečné id s dátumom a nehovoria o správe webu", () => {
     const ids = RELEASE_NOTES.map((n) => n.id);
     expect(new Set(ids).size).toBe(ids.length);
     for (const n of RELEASE_NOTES) {
       expect(n.id).toMatch(/^\d{4}-\d{2}-\d{2}-[a-z0-9-]+$/);
       expect(n.text).not.toMatch(/admin|moderátor|editor|workflow|databáz/i);
+      expect(n.title.length).toBeLessThanOrEqual(32);
       expect(n.text.length).toBeLessThan(260);
     }
   });

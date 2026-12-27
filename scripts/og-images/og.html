@@ -307,6 +307,8 @@ const THEMES = {
       ctx.font = "30px 'Segoe UI Emoji'"; ctx.textAlign = "center"; ctx.textBaseline = "middle"; ctx.fillText(e, x, y - 29); ctx.textAlign = "left";
     }
   },
+  // podklad pre obrázok noviniek – kartičky kreslí server
+  plainBg() {},
   // podklad pre dynamický náhľad predpovede – kalendár s dátumom kreslí server
   forecastBg(ctx) {
     ctx.textAlign = "center"; ctx.textBaseline = "middle"; ctx.font = "72px 'Segoe UI Emoji'";
@@ -612,6 +614,7 @@ const CONFIGS = [
   T("bleskova-bilancia", "/bleskova-bilancia", "Blesková bilancia", "Koľko bleskov udrelo dnes, za týždeň aj za celý rok – po okresoch.", "lightning", "#facc15", "Štatistika"),
   T("odchylky", "/odchylky", "Teplota a zrážky oproti normálu", "Je teplejšie či sušie ako zvyčajne? Porovnanie s normálom 1991–2020.", "temp", "#f87171", "Štatistika"),
   T("hlasenia", "/hlasenia", "Hlásenia počasia", "Čo práve hlásia ľudia: búrky, krúpy, sneh, vietor a hmla.", "reports", "#38bdf8", "Komunita"),
+  { ...T("novinky-podklad", "/aktuality", "", "", "plainBg", "#38bdf8", ""), bgOnly: true },
   { ...T("predpovede-podklad", "/predpovede", "", "", "forecastBg", "#38bdf8", ""), bgOnly: true },
   T("predpovede", "/predpovede", "Predpoveď počasia", "Podrobné predpovede a upozornenia od meteorológov SWS.", "forecast", "#38bdf8", "Predpoveď"),
   T("okresy", "/predpoved-okresy", "Predpoveď pre okresy", "Počasie na najbližšie dni pre každý okres Slovenska.", "districts", "#60a5fa", "79 okresov"),

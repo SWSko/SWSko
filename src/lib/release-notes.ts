@@ -4,13 +4,15 @@
  *
  * Patrí sem len to, čo vidí bežný používateľ. Nepatria sem zmeny pre administrátorov
  * a moderátorov ani úpravy na pozadí. `id` sa po nasadení nesmie meniť – podľa neho vieme,
- * čo už bolo oznámené. Zápisy staršie než mesiac sa môžu zmazať.
+ * čo už bolo oznámené, a kreslí sa podľa neho obrázok článku. Staré zápisy preto nemaž.
  */
 export type ReleaseNote = {
   /** jedinečné, napr. „2026-12-27-obdobie-hlaseni“ */
   id: string;
   /** časť webu: Hlásenia, Mapy, Upozornenia… */
   area: string;
+  /** krátky názov na obrázok, najviac 32 znakov */
+  title: string;
   /** jedna až dve vety zrozumiteľné každému */
   text: string;
 };
@@ -19,41 +21,65 @@ export const RELEASE_NOTES: ReleaseNote[] = [
   {
     id: "2026-12-27-obdobie-hlaseni",
     area: "Hlásenia",
+    title: "Hlásenia za 3, 6 a 12 hodín",
     text: "Okrem aktuálnych hlásení si teraz pozrieš aj hlásenia za posledné 3, 6 alebo 12 hodín. Prepínač je hore na stránke Hlásenia.",
   },
   {
     id: "2026-12-27-palec",
     area: "Hlásenia",
+    title: "Palec hore alebo dole",
     text: "Pri hlásení môžeš dať palec hore alebo dole. Pomôžeš tak overiť, či hlásenie naozaj sedí.",
   },
   {
     id: "2026-12-27-mrholenie",
     area: "Hlásenia",
+    title: "Nahlásenie mrholenia",
     text: "Pribudla možnosť nahlásiť mrholenie.",
   },
   {
     id: "2026-12-27-poladovica",
     area: "Upozornenia",
+    title: "Automatické riziko poľadovice",
     text: "Keď niekto v mraze nahlási mrholenie alebo dážď, jeho okres automaticky dostane upozornenie na riziko poľadovice. Platí tri hodiny od posledného hlásenia.",
   },
   {
     id: "2026-12-27-zoznam-okresov",
     area: "Upozornenia",
+    title: "Prehľadnejší zoznam okresov",
     text: "Zoznam okresov v upozorneniach SWS je na mobile prehľadnejší.",
   },
   {
     id: "2026-12-27-farebna-plocha",
     area: "Mapy",
+    title: "Farebná plocha aj pre okolie",
     text: "Farebná plocha na mapách teploty a vetra funguje aj v zobrazení Slovensko a okolie, a to aj na obrázkoch na stiahnutie.",
   },
   {
     id: "2026-12-27-napoveda",
     area: "Nápoveda",
+    title: "Nápoveda ku každej stránke",
     text: "Otáznik v hlavičke vysvetlí stránku, na ktorej práve si. Prepracovali sme aj celý návod.",
   },
   {
     id: "2026-12-27-deti",
     area: "Pre deti",
+    title: "Ako sa meria počasie",
     text: "Nová téma o tom, ako sa meria počasie, druhy oblakov, nové ilustrácie a lepšie kvízy.",
   },
 ];
+
+/** Najviac toľko noviniek je na obrázku menovite, zvyšok ako počet. */
+export const RELEASE_IMAGE_ITEMS = 4;
+
+/** Adresa obrázka článku; kreslí ho /api/public/og/novinky. */
+export function releaseImageUrl(day: string, notes: ReleaseNote[]): string {
+  // z každej časti webu najprv jedna novinka, aby obrázok ukázal, čoho všetkého sa týkajú
+  const seen = new Set<string>();
+  const first = notes.filter((n) => !seen.has(n.area) && seen.add(n.area));
+  const picked = [...first, ...notes.filter((n) => !first.includes(n))].slice(
+    0,
+    RELEASE_IMAGE_ITEMS,
+  );
+  const more = notes.length - picked.length;
+  return `https://swsko.sk/api/public/og/novinky/${day}.jpg?n=${picked.map((n) => n.id).join(",")}${more ? `&more=${more}` : ""}`;
+}

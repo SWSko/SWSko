@@ -2,7 +2,7 @@
 import type { SupabaseClient } from "@supabase/supabase-js";
 import type { Database } from "@/integrations/supabase/types";
 import { bratislavaDay, bratislavaHour } from "@/lib/forecast-eval";
-import { RELEASE_NOTES, type ReleaseNote } from "@/lib/release-notes";
+import { RELEASE_NOTES, releaseImageUrl, type ReleaseNote } from "@/lib/release-notes";
 
 type Admin = SupabaseClient<Database>;
 type State = { day: string; ids: string[] };
@@ -63,6 +63,7 @@ export async function announceReleaseNotes(
     slug: `${RELEASE_SLUG}-${day}`,
     perex: releasePerex(notes),
     content: releaseContent(notes),
+    image_url: releaseImageUrl(day, notes),
     category_id: category?.id ?? null,
     author_id: null,
     author_name: "SWS",
