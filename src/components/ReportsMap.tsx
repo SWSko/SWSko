@@ -18,6 +18,7 @@ import markerShadow from "leaflet/dist/images/marker-shadow.png";
 import type { Feature, FeatureCollection } from "geojson";
 import { loadGeo } from "@/lib/geo-cache";
 import type { Report } from "@/lib/reports.functions";
+import { periodText, type ReportPeriod } from "@/lib/report-period";
 import { JAV_STYLE, javBreakdown, styleForJav } from "@/lib/jav-style";
 import { DISTRICT_BASE_STYLE } from "@/lib/geo-utils";
 import { radiusKmForJav, FALLBACK_RADIUS_KM, FALLBACK_OPACITY } from "@/lib/report-extent";
@@ -31,6 +32,8 @@ L.Icon.Default.mergeOptions({
   iconUrl: markerIcon,
   shadowUrl: markerShadow,
 });
+
+const capitalized = (s: string) => s.charAt(0).toUpperCase() + s.slice(1);
 
 function normalize(s: string): string {
   return s
@@ -136,6 +139,7 @@ export default function ReportsMap({
   picking = false,
   onPoint,
   point = null,
+  period = 0,
   children,
 }: {
   reports: Report[];
@@ -147,6 +151,8 @@ export default function ReportsMap({
   picking?: boolean;
   onPoint?: (p: { lat: number; lon: number }) => void;
   point?: { lat: number; lon: number } | null;
+  /** zvolené obdobie v hodinách (0 = aktuálne) – podľa neho sa počíta súhrn nad mapou */
+  period?: ReportPeriod;
   /** prekrytie nad mapou (napr. rýchle hlásenie) */
   children?: React.ReactNode;
 }) {
@@ -156,9 +162,11 @@ export default function ReportsMap({
   const autoCount = allReports.filter((r) => r.is_auto).length;
   const lastHour = useMemo(() => {
     const since = Date.now() - 60 * 60 * 1000;
-    const recent = allReports.filter((r) => new Date(r.created_at).getTime() >= since);
+    const recent = period
+      ? allReports
+      : allReports.filter((r) => new Date(r.created_at).getTime() >= since);
     return { total: recent.length, breakdown: javBreakdown(recent) };
-  }, [allReports]);
+  }, [allReports, period]);
   const reports = useMemo(
     () => (humansOnly ? allReports.filter((r) => !r.is_auto) : allReports),
     [allReports, humansOnly],
@@ -301,7 +309,9 @@ export default function ReportsMap({
       <p className="mb-2 flex flex-wrap items-center gap-x-3 gap-y-1 text-xs text-muted-foreground">
         {lastHour.total ? (
           <>
-            <span className="font-semibold text-foreground">{t("map.reports.lastHour")}:</span>
+            <span className="font-semibold text-foreground">
+              {period ? capitalized(periodText(period)) : t("map.reports.lastHour")}:
+            </span>
             {lastHour.breakdown.map((b) => (
               <span key={b.typ} className="inline-flex items-center gap-1">
                 <span
@@ -313,6 +323,8 @@ export default function ReportsMap({
               </span>
             ))}
           </>
+        ) : period ? (
+          `Žiadne hlásenia ${periodText(period)}.`
         ) : (
           t("map.reports.noneLastHour")
         )}

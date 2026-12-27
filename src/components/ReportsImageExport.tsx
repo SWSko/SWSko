@@ -12,11 +12,18 @@ import { ImageDown, Loader2 } from "lucide-react";
 import { toast } from "sonner";
 import SocialDownloadButtons from "@/components/SocialDownloadButtons";
 import type { Report } from "@/lib/reports.functions";
+import type { ReportPeriod } from "@/lib/report-period";
 import { renderReportsImage, reportsImageFilename } from "@/lib/report-image";
 import { renderReportsStoryImage } from "@/lib/report-image-story";
 
 /** Admin nástroj: vygeneruje PNG prehľad hlásení na zdieľanie (FB). */
-export default function ReportsImageExport({ reports }: { reports: Report[] }) {
+export default function ReportsImageExport({
+  reports,
+  period = 0,
+}: {
+  reports: Report[];
+  period?: ReportPeriod;
+}) {
   const [open, setOpen] = useState(false);
   const [busy, setBusy] = useState(false);
   const [preview, setPreview] = useState<{ dataUrl: string; blob: Blob } | null>(null);
@@ -24,7 +31,7 @@ export default function ReportsImageExport({ reports }: { reports: Report[] }) {
   const generate = async () => {
     setBusy(true);
     try {
-      const result = await renderReportsImage(reports);
+      const result = await renderReportsImage(reports, undefined, "SK", period);
       setPreview(result);
       setOpen(true);
     } catch (e) {
@@ -69,7 +76,7 @@ export default function ReportsImageExport({ reports }: { reports: Report[] }) {
             <SocialDownloadButtons
               preview={preview}
               filename={reportsImageFilename()}
-              renderStory={() => renderReportsStoryImage(reports)}
+              renderStory={() => renderReportsStoryImage(reports, "SK", period)}
             />
           </div>
         </DialogContent>

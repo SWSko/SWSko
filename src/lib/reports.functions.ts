@@ -8,6 +8,7 @@ import { createServerSupabaseClient } from "./supabase-helpers";
 import { AUTO_ONLY_JAV_TYPES, JAV_TYPES } from "./jav-style";
 import { SNOW_JAV, SNOW_WINDOW_HOURS } from "./snow";
 import { activeReportsFilter } from "./report-validity";
+import { isStaff } from "./staff-check";
 import { DRIZZLE_JAV, ICE_TRIGGER_JAV } from "./ice-risk";
 import type { CountryCode } from "./countries";
 
@@ -92,14 +93,14 @@ export const listReportsByOkres = createServerFn({ method: "GET" })
   });
 
 /**
- * História hlásení za posledných 6 hodín (aktívne + archivované).
- * Slúži pre časovú os na mape hlásení.
+ * História hlásení za posledných 12 hodín (aktívne + archivované).
+ * Slúži pre časovú os (6 h) a výber obdobia (3, 6, 12 h) na mape hlásení.
  */
 export const listReportsHistory = createServerFn({ method: "GET" })
   .validator(countryInput)
   .handler(async ({ data: input }) => {
     const { supabaseAdmin: supabase } = await import("@/integrations/supabase/client.server");
-    const cutoff = new Date(Date.now() - 6 * 60 * 60 * 1000).toISOString();
+    const cutoff = new Date(Date.now() - 12 * 60 * 60 * 1000).toISOString();
     const cols =
       "id, typ_javu, lokalita, okres, text_hlasenia, obrazok_url, author_name, lat, lon, created_at, is_auto";
     const liveCols = `${cols}, valid_until, confirm_count, confirm_note`;
@@ -317,8 +318,18 @@ export const deleteReport = createServerFn({ method: "POST" })
       .eq("id", data.id)
       .select("id");
     if (error) throw error;
-    if (!deleted?.length)
+    // staršie hlásenie je už len v archíve; odtiaľ ho smie zmazať iba admin alebo moderátor
+    if (!deleted?.length && !(await isStaff(context)))
       throw new Error("Hlásenie neexistuje alebo nemáte oprávnenie ho vymazať.");
+    // zmazané hlásenie databáza sama odloží do archívu, v histórii sa však už nemá ukázať
+    const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
+    const { data: archived, error: archiveError } = await supabaseAdmin
+      .from("reports_archive")
+      .delete()
+      .eq("id", data.id)
+      .select("id");
+    if (archiveError) throw archiveError;
+    if (!deleted?.length && !archived?.length) throw new Error("Hlásenie neexistuje.");
     return { ok: true };
   });
 

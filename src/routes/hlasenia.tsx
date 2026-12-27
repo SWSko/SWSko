@@ -20,6 +20,8 @@ import { MapPin, Loader2, Plus, RefreshCw, Trash2 } from "lucide-react";
 import { useIsStaff } from "@/hooks/useIsStaff";
 import { javLabel } from "@/lib/jav-i18n";
 import { reportActiveAt } from "@/lib/report-validity";
+import { periodText, reportsInPeriod, type ReportPeriod } from "@/lib/report-period";
+import { ReportsPeriodToggle } from "@/components/ReportsPeriodToggle";
 import { JAV_STYLE, JAV_TYPES, styleForJav } from "@/lib/jav-style";
 import { Filter } from "lucide-react";
 import {
@@ -201,6 +203,9 @@ function ReportsPage() {
   const historyFn = useServerFn(listReportsHistory);
   const [frameIndex, setFrameIndex] = useState(TIMELINE_STEPS - 1);
   const isLive = frameIndex >= TIMELINE_STEPS - 1;
+  // 0 = aktuálne hlásenia (s časovou osou), inak všetky za posledných N hodín
+  const [period, setPeriod] = useState<ReportPeriod>(0);
+  const needsHistory = !isLive || period > 0;
   const [anchor, setAnchor] = useState(() => Date.now());
   useEffect(() => {
     if (!isLive) return;
@@ -222,15 +227,18 @@ function ReportsPage() {
   } = useQuery({
     queryKey: ["reports", "history"],
     queryFn: () => historyFn(),
-    enabled: !isLive,
+    enabled: needsHistory,
     staleTime: 5 * 60_000,
+    refetchInterval: period > 0 ? 5 * 60_000 : false,
+    refetchIntervalInBackground: false,
   });
   const atTime = frames[Math.min(frameIndex, frames.length - 1)];
   const baseReports = useMemo(() => {
+    if (period > 0) return history ? reportsInPeriod(history, period, anchor) : reports;
     if (isLive) return reports;
     const list = history ?? [];
     return list.filter((r) => reportActiveAt(r, atTime));
-  }, [isLive, reports, history, atTime]);
+  }, [isLive, reports, history, atTime, period, anchor]);
 
   const filtered = useMemo(() => {
     return baseReports.filter(
@@ -247,14 +255,14 @@ function ReportsPage() {
     [baseReports],
   );
   const filteredCounts = useMemo(() => {
-    if (activeTypes.size === 0 && activeOkres === "" && isLive) return okresCounts;
+    if (activeTypes.size === 0 && activeOkres === "" && isLive && period === 0) return okresCounts;
     const m: Record<string, number> = {};
     for (const r of filtered) {
       if (!r.okres) continue;
       m[r.okres] = (m[r.okres] ?? 0) + 1;
     }
     return m;
-  }, [filtered, okresCounts, activeTypes, activeOkres, isLive]);
+  }, [filtered, okresCounts, activeTypes, activeOkres, isLive, period]);
 
   return (
     <>
@@ -292,11 +300,11 @@ function ReportsPage() {
         }
         details={<p>{t("map.page.reports.note")}</p>}
       >
-        {isError || countsError || (!isLive && historyError) ? (
+        {isError || countsError || (needsHistory && historyError) ? (
           <ReportsLoadNotice
             error
             retry={() =>
-              isLive ? qcTop.invalidateQueries({ queryKey: ["reports"] }) : refetchHistory()
+              needsHistory ? refetchHistory() : qcTop.invalidateQueries({ queryKey: ["reports"] })
             }
             fetching={isFetching || historyLoading}
           />
@@ -329,33 +337,46 @@ function ReportsPage() {
           </ClientOnly>
         ) : (
           <>
+            <ReportsPeriodToggle
+              period={period}
+              onChange={(p) => {
+                setPeriod(p);
+                setFrameIndex(TIMELINE_STEPS - 1);
+                setAnchor(Date.now());
+              }}
+              loading={period > 0 && historyLoading}
+            />
             <ClientOnly fallback={<MapFallback />}>
               <Suspense fallback={<MapFallback />}>
-                <ReportsMap reports={filtered} okresCounts={filteredCounts} />
+                <ReportsMap reports={filtered} okresCounts={filteredCounts} period={period} />
               </Suspense>
             </ClientOnly>
 
-            <ClientOnly fallback={null}>
-              <MapTimeline
-                frames={frames}
-                index={frameIndex}
-                onIndex={setFrameIndex}
-                loading={historyLoading}
-              />
-            </ClientOnly>
+            {period === 0 && (
+              <ClientOnly fallback={null}>
+                <MapTimeline
+                  frames={frames}
+                  index={frameIndex}
+                  onIndex={setFrameIndex}
+                  loading={historyLoading}
+                />
+              </ClientOnly>
+            )}
 
             <div className="mt-3 flex justify-center">
               <ClientOnly fallback={null}>
                 <Suspense fallback={null}>
-                  <ReportsImageExport reports={filtered} />
+                  <ReportsImageExport reports={filtered} period={period} />
                 </Suspense>
               </ClientOnly>
             </div>
 
             <div className="mt-8">
-              {!(isError || countsError || (!isLive && historyError)) ? (
+              {!(isError || countsError || (needsHistory && historyError)) ? (
                 <RecentList
+                  key={period}
                   reports={filtered}
+                  period={period}
                   activeTypes={activeTypes}
                   activeOkres={activeOkres}
                   okresOptions={okresOptions}
@@ -404,8 +425,12 @@ function ReportsPage() {
   );
 }
 
+/** Koľko hlásení zoznam ukáže naraz. */
+const LIST_STEP = 30;
+
 function RecentList({
   reports,
+  period,
   activeTypes,
   activeOkres,
   okresOptions,
@@ -414,6 +439,7 @@ function RecentList({
   onClear,
 }: {
   reports: Report[];
+  period: ReportPeriod;
   activeTypes: Set<string>;
   activeOkres: string;
   okresOptions: string[];
@@ -423,6 +449,7 @@ function RecentList({
 }) {
   const t = useT();
   const [open, setOpen] = useState(false);
+  const [limit, setLimit] = useState(LIST_STEP);
   const { isStaff } = useIsStaff();
   const qc = useQueryClient();
   const removeFn = useServerFn(deleteReport);
@@ -444,7 +471,11 @@ function RecentList({
   return (
     <div className="rounded-xl border border-border bg-card/60 p-5 sm:p-6">
       <div className="mb-4 flex items-center justify-between gap-3">
-        <h2 className="text-lg font-semibold">{t("report.list.title")}</h2>
+        <h2 className="text-lg font-semibold">
+          {period === 0
+            ? t("report.list.title")
+            : `Hlásenia ${periodText(period)} (${reports.length})`}
+        </h2>
         <Button type="button" variant="outline" size="sm" onClick={() => setOpen((v) => !v)}>
           <Filter className="mr-2 h-4 w-4" />
           {open ? t("map.page.reports.hideFilters") : t("map.page.reports.showFilters")}
@@ -516,10 +547,12 @@ function RecentList({
         </div>
       )}
       {reports.length === 0 ? (
-        <p className="text-sm text-muted-foreground">{t("report.list.empty")}</p>
+        <p className="text-sm text-muted-foreground">
+          {period === 0 ? t("report.list.empty") : `Žiadne hlásenia ${periodText(period)}.`}
+        </p>
       ) : (
         <ul className="max-h-[600px] space-y-3 overflow-y-auto pr-1">
-          {reports.slice(0, 30).map((r) => {
+          {reports.slice(0, limit).map((r) => {
             const s = styleForJav(r.typ_javu);
             return (
               <li
@@ -572,6 +605,18 @@ function RecentList({
               </li>
             );
           })}
+          {reports.length > limit && (
+            <li className="text-center">
+              <Button
+                type="button"
+                variant="outline"
+                size="sm"
+                onClick={() => setLimit((n) => n + LIST_STEP)}
+              >
+                Zobraziť ďalšie ({reports.length - limit})
+              </Button>
+            </li>
+          )}
         </ul>
       )}
     </div>

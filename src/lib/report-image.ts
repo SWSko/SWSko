@@ -1,3 +1,4 @@
+import { periodText, type ReportPeriod } from "@/lib/report-period";
 import { finishMap, getZoomView, openMapClip, type ViewBox } from "@/lib/export-view";
 import { drawHeatOverlay, getHeatMode } from "@/lib/heat";
 import type { CountryCode } from "@/lib/countries";
@@ -634,8 +635,10 @@ export async function renderReportsImage(
   reports: Report[],
   environment?: ImageRenderEnvironment,
   country: CountryCode = "SK",
+  period: ReportPeriod = 0,
 ): Promise<ReportImageResult> {
   const conf = REPORTS_IMAGE_COUNTRY[country];
+  const title = period ? conf.title.replace("aktuálnych ", "") : conf.title;
   const { canvas, ctx } = createCanvas(environment);
   await drawAtmosphericBackground(ctx, environment);
 
@@ -646,7 +649,7 @@ export async function renderReportsImage(
     ),
   ]);
 
-  drawHeader(ctx, logo, conf.title);
+  drawHeader(ctx, logo, title);
 
   // agregácie
   const byType = new Map<string, number>();
@@ -716,8 +719,8 @@ export async function renderReportsImage(
   }`;
   drawTitle(
     ctx,
-    conf.title,
-    `${totalLabel} za posledných 45 minút`,
+    title,
+    `${totalLabel} ${periodText(period)}`,
     dominant ? styleForJav(dominant[0]).color : PALETTE.accent,
   );
 

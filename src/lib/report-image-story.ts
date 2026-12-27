@@ -1,3 +1,4 @@
+import { periodText, type ReportPeriod } from "@/lib/report-period";
 import { finishMap } from "@/lib/export-view";
 import { drawHeatOverlay, getHeatMode } from "@/lib/heat";
 import type { CountryCode } from "@/lib/countries";
@@ -39,14 +40,16 @@ export { STORY_W, STORY_H };
 export async function renderReportsStoryImage(
   reports: Report[],
   country: CountryCode = "SK",
+  period: ReportPeriod = 0,
 ): Promise<ReportImageResult> {
   const conf = REPORTS_IMAGE_COUNTRY[country];
+  const title = period ? conf.title.replace("aktuálnych ", "") : conf.title;
   const { canvas, ctx } = createStoryCanvas();
   await storyBackground(ctx);
 
   const { logo, geo: geoRes } = await loadStoryAssets(conf.geo);
 
-  drawHeader(ctx, logo, conf.title);
+  drawHeader(ctx, logo, title);
 
   const byType = new Map<string, number>();
   for (const r of reports) byType.set(r.typ_javu, (byType.get(r.typ_javu) ?? 0) + 1);
@@ -112,8 +115,8 @@ export async function renderReportsStoryImage(
   const titleY = 220;
   drawTitle(
     ctx,
-    conf.title,
-    `${totalLabel} za posledných 45 minút`,
+    title,
+    `${totalLabel} ${periodText(period)}`,
     dominant ? styleForJav(dominant[0]).color : PALETTE.accent,
     titleY,
   );
