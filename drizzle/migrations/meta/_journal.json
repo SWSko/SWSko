@@ -176,6 +176,13 @@
       "when": 1798224628022,
       "tag": "0024_morning_digest_and_weather_days",
       "breakpoints": true
+    },
+    {
+      "idx": 25,
+      "version": "7",
+      "when": 1798408962731,
+      "tag": "0025_apply_report_votes",
+      "breakpoints": true
     }
   ]
 }

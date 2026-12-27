@@ -1110,6 +1110,36 @@ export type Database = {
         }
         Relationships: []
       }
+      report_votes: {
+        Row: {
+          created_at: string
+          report_id: string
+          vote: number
+          voter: string
+        }
+        ComputedFields: never
+        Insert: {
+          created_at?: string
+          report_id: string
+          vote: number
+          voter: string
+        }
+        Update: {
+          created_at?: string
+          report_id?: string
+          vote?: number
+          voter?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "report_votes_report_id_fkey"
+            columns: ["report_id"]
+            isOneToOne: false
+            referencedRelation: "reports"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       reports: {
         Row: {
           author_id: string | null
@@ -1570,6 +1600,15 @@ export type Database = {
         Returns: undefined
       }
       push_queue_tick: { Args: Record<PropertyKey, never>; Returns: undefined }
+      report_vote_counts: {
+        Args: { _voter: string }
+        Returns: {
+          dislikes: number
+          likes: number
+          mine: number
+          report_id: string
+        }[]
+      }
       track_daily_visit: { Args: { _visitor: string }; Returns: undefined }
     }
     Enums: {
