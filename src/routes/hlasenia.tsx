@@ -1,6 +1,7 @@
 import { REPORT_FAB_CLASS } from "@/components/layout/ReportFab";
 import { useT } from "@/i18n";
 import ReportStillValid from "@/components/ReportStillValid";
+import ReportVotes from "@/components/ReportVotes";
 import { createFileRoute, ClientOnly, useMatch } from "@tanstack/react-router";
 import { useServerFn } from "@tanstack/react-start";
 import { useSuspenseQuery, useQuery, useQueryClient, queryOptions } from "@tanstack/react-query";
@@ -547,6 +548,7 @@ function RecentList({
                 </div>
                 {r.text_hlasenia && <p className="mt-1 text-muted-foreground">{r.text_hlasenia}</p>}
                 <ReportStillValid report={r} />
+                <ReportVotes report={r} />
                 <div className="mt-1 flex items-center justify-between gap-2 text-xs text-muted-foreground">
                   <span>— {r.author_name ?? t("map.reports.anonymous")}</span>
                   {isStaff && (

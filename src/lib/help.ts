@@ -302,6 +302,10 @@ export const HELP_TOPICS: HelpTopic[] = [
       },
       { title: "Fotky", text: "Zábery, ktoré ľudia pridali k hláseniam." },
       {
+        title: "Palec hore a dole",
+        text: "Daj vedieť, či hlásenie sedí. Ak dostane veľa palcov dole, náš tím ho preverí. Nemusíš byť prihlásený.",
+      },
+      {
         title: "Nie je to tiesňová linka",
         text: "Ak je niekto v ohrození, volaj 112.",
       },

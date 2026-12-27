@@ -1,23 +1,11 @@
 import { useEffect } from "react";
 import { supabase } from "@/integrations/supabase/client";
+import { visitorId } from "@/lib/visitor-id";
 
-const ID_KEY = "sws.visitor.id";
 const DAY_KEY = "sws.visitor.day";
 
 function today(): string {
   return new Date().toLocaleDateString("sv-SE", { timeZone: "Europe/Bratislava" });
-}
-
-function visitorId(): string {
-  let id = localStorage.getItem(ID_KEY);
-  if (!id) {
-    id =
-      typeof crypto !== "undefined" && "randomUUID" in crypto
-        ? crypto.randomUUID()
-        : Math.random().toString(36).slice(2) + Date.now().toString(36);
-    localStorage.setItem(ID_KEY, id);
-  }
-  return id;
 }
 
 /** Zaznamená jednu unikátnu návštevu za deň (anonymné ID v prehliadači). */
