@@ -1153,6 +1153,25 @@ export type Database = {
         }
         Relationships: []
       }
+      rate_limits: {
+        Row: {
+          hits: number
+          key: string
+          window_start: string
+        }
+        ComputedFields: never
+        Insert: {
+          hits?: number
+          key: string
+          window_start?: string
+        }
+        Update: {
+          hits?: number
+          key?: string
+          window_start?: string
+        }
+        Relationships: []
+      }
       report_votes: {
         Row: {
           created_at: string
@@ -1365,6 +1384,52 @@ export type Database = {
           min_temp?: number | null
           min_time?: string | null
           station_id?: number
+          station_name?: string
+          updated_at?: string
+        }
+        Relationships: []
+      }
+      station_daily_log: {
+        Row: {
+          country: string
+          day: string
+          max_gust: number | null
+          max_gust_at: string | null
+          max_temp: number | null
+          max_temp_at: string | null
+          min_temp: number | null
+          min_temp_at: string | null
+          rain: number | null
+          station_id: string
+          station_name: string
+          updated_at: string
+        }
+        ComputedFields: never
+        Insert: {
+          country?: string
+          day: string
+          max_gust?: number | null
+          max_gust_at?: string | null
+          max_temp?: number | null
+          max_temp_at?: string | null
+          min_temp?: number | null
+          min_temp_at?: string | null
+          rain?: number | null
+          station_id: string
+          station_name: string
+          updated_at?: string
+        }
+        Update: {
+          country?: string
+          day?: string
+          max_gust?: number | null
+          max_gust_at?: string | null
+          max_temp?: number | null
+          max_temp_at?: string | null
+          min_temp?: number | null
+          min_temp_at?: string | null
+          rain?: number | null
+          station_id?: string
           station_name?: string
           updated_at?: string
         }
@@ -1643,6 +1708,14 @@ export type Database = {
         Returns: undefined
       }
       push_queue_tick: { Args: Record<PropertyKey, never>; Returns: undefined }
+      rebuild_station_records: {
+        Args: Record<PropertyKey, never>
+        Returns: number
+      }
+      refresh_station_daily_log: {
+        Args: Record<PropertyKey, never>
+        Returns: number
+      }
       report_vote_counts: {
         Args: { _voter: string }
         Returns: {
@@ -1651,6 +1724,10 @@ export type Database = {
           mine: number
           report_id: string
         }[]
+      }
+      take_rate_limit: {
+        Args: { _key: string; _max: number; _seconds: number }
+        Returns: boolean
       }
       track_daily_visit: { Args: { _visitor: string }; Returns: undefined }
     }

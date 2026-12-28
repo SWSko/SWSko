@@ -190,6 +190,20 @@
       "when": 1798453963634,
       "tag": "0026_apply_hail_reports",
       "breakpoints": true
+    },
+    {
+      "idx": 27,
+      "version": "7",
+      "when": 1798499120294,
+      "tag": "0027_apply_lightning_retention_48h",
+      "breakpoints": true
+    },
+    {
+      "idx": 28,
+      "version": "7",
+      "when": 1798499141218,
+      "tag": "0028_apply_security_and_station_log",
+      "breakpoints": true
     }
   ]
 }
