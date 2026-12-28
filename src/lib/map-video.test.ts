@@ -1,10 +1,13 @@
 import { describe, expect, it, vi } from "vitest";
 import {
   preferredVideoMime,
+  steadyFrames,
+  videoChunks,
   radarVideoFrames,
   stationVideoFrames,
   validateVideoRange,
   videoDimensions,
+  type VideoFrame,
   type VideoHistoryRow,
   type VideoRange,
 } from "./map-video";
@@ -18,7 +21,6 @@ const range: VideoRange = {
 };
 const row: VideoHistoryRow = {
   station_id: "shmu-11858",
-  station_name: "Hurbanovo",
   measured_at: range.from,
   temp: 2,
   gust: 10,
@@ -50,13 +52,13 @@ describe("Video minulých meraní", () => {
   it("prevedie náraz 10 m/s na 36 km/h", () => {
     expect(stationVideoFrames([row], { ...range, kind: "gust" })[0]!.points[0]!.value).toBe(36);
   });
-  it("smer vyžaduje nameraný smer aj vietor, bezvetrie nezobrazuje", () => {
+  it("smer vyžaduje nameraný smer aj vietor, bezvetrie označí", () => {
     expect(stationVideoFrames([row], { ...range, kind: "direction" })[0]!.points[0]!.value).toBe(
       90,
     );
     expect(
-      stationVideoFrames([{ ...row, wind: 0 }], { ...range, kind: "direction" })[0]!.points,
-    ).toEqual([]);
+      stationVideoFrames([{ ...row, wind: 0 }], { ...range, kind: "direction" })[0]!.points[0],
+    ).toMatchObject({ speed: 0, calm: true });
     expect(
       stationVideoFrames([{ ...row, wind_dir: null }], { ...range, kind: "direction" })[0]!.points,
     ).toEqual([]);
@@ -102,9 +104,36 @@ describe("Video minulých meraní", () => {
     );
     expect(preferredVideoMime((m) => m === "video/webm")).toBe("video/webm");
     expect(preferredVideoMime(() => false)).toBeNull();
-    expect(videoDimensions("square")).toEqual({ width: 1080, height: 1080 });
+    expect(videoDimensions("fb")).toEqual({ width: 1080, height: 1080 });
     expect(videoDimensions("story")).toEqual({ width: 1080, height: 1920 });
-    expect(videoDimensions("wide")).toEqual({ width: 1920, height: 1080 });
+  });
+  const frame = (minute: number, ids: number[]): VideoFrame => ({
+    time: new Date(Date.parse("2026-12-28T10:00:00Z") + minute * 60_000).toISOString(),
+    points: ids.map((id) => ({ id: String(id), lat: 48, lon: 19, value: id })),
+  });
+  const all = Array.from({ length: 20 }, (_, i) => i);
+  it("pri údajoch len v celé hodiny použije hodinový krok", () => {
+    const frames = Array.from({ length: 19 }, (_, i) =>
+      frame(i * 10, i % 6 ? all.slice(0, i % 5) : all),
+    );
+    const out = steadyFrames(frames, "temp");
+    expect(out.step).toBe(60);
+    expect(out.skipped).toBe(15);
+    expect(out.frames.map((f) => f.points.length)).toEqual([20, 20, 20, 20]);
+  });
+  it("pri úplných údajoch nechá 10 minút, vynechá neúplný čas a občasnú stanicu", () => {
+    const frames = Array.from({ length: 10 }, (_, i) =>
+      frame(i * 10, i === 4 ? [1, 2] : i < 3 ? [...all, 99] : all),
+    );
+    const out = steadyFrames(frames, "temp");
+    expect(out).toMatchObject({ step: 10, skipped: 1 });
+    expect(new Set(out.frames.map((f) => f.points.length))).toEqual(new Set([20]));
+  });
+  it("dlhé obdobie rozdelí na úseky so spoločnou hranicou", () => {
+    const parts = videoChunks("2026-12-28T00:00:00.000Z", "2026-12-28T13:00:00.000Z");
+    expect(parts).toHaveLength(3);
+    expect(parts[1]!.from).toBe(parts[0]!.to);
+    expect(parts[2]!.to).toBe("2026-12-28T13:00:00.000Z");
   });
   it("povolí iba serverom overeného administrátora", async () => {
     const rpc = vi.fn().mockResolvedValue({ data: true, error: null });

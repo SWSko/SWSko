@@ -49,6 +49,21 @@ describe("presná história zrážok SHMÚ", () => {
     }));
     expect(archiveRainSlots(gusty, names)[0]?.gust).toBe(12.3);
   });
+  it("k desaťminútovke pridá poslednú použiteľnú teplotu, vietor a tlak", () => {
+    const rows = minutes.map((r, i) => ({
+      ...r,
+      t: i === 9 ? null : i,
+      vie_pr_rych: 2,
+      tlak: 990,
+    }));
+    expect(archiveRainSlots(rows, names)[0]?.obs).toEqual({
+      temp: 8,
+      wind: 2,
+      wind_dir: null,
+      humidity: null,
+      pressure: 990,
+    });
+  });
   it("48-hodinové obdobie rozdelí na samostatné hodinové časti", () => {
     expect(archiveHours({ from: "2026-11-15T21:00:00Z", to: "2026-11-17T21:00:00Z" })).toHaveLength(
       48,

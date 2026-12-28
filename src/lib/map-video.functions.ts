@@ -4,7 +4,7 @@ import { videoRangeSchema } from "@/lib/map-video";
 
 export const getMapVideoBounds = createServerFn({ method: "GET" })
   .middleware([requireSupabaseAuth])
-  .inputValidator(videoRangeSchema.pick({ kind: true, product: true }))
+  .validator(videoRangeSchema.pick({ kind: true, product: true }))
   .handler(async ({ data, context }) => {
     const { requireVideoAdmin, videoHistoryBounds } = await import("@/lib/map-video.server");
     await requireVideoAdmin(context);
@@ -12,7 +12,7 @@ export const getMapVideoBounds = createServerFn({ method: "GET" })
   });
 export const getMapVideoChunk = createServerFn({ method: "GET" })
   .middleware([requireSupabaseAuth])
-  .inputValidator(videoRangeSchema)
+  .validator(videoRangeSchema)
   .handler(async ({ data, context }) => {
     const { requireVideoAdmin, loadVideoChunk } = await import("@/lib/map-video.server");
     await requireVideoAdmin(context);

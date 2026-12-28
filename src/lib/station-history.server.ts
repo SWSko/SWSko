@@ -38,7 +38,11 @@ export async function snapshotStations(
   const end = Math.floor(Date.now() / 600_000) * 600_000;
   const from = new Date(end - 2 * 3_600_000).toISOString();
   const to = new Date(end).toISOString();
-  const rainRows = await loadArchiveRain({ from, to });
+  // Archív vracia celé hodiny, teda aj časy pred `from`. Tie sme z histórie nečítali, takže by sa
+  // ich teplota, vietor a tlak prepísali na prázdne.
+  const rainRows = (await loadArchiveRain({ from, to })).filter(
+    (row) => Date.parse(row.measured_at) > Date.parse(from),
+  );
   // Preserve all temperature/wind observations when correcting rain or filling a missed slot.
   const saved = new Map<string, Record<string, unknown>>();
   for (let offset = 0; ; offset += 1000) {
@@ -62,14 +66,14 @@ export async function snapshotStations(
       station_id: row.station_id,
       station_name: prev.station_name ?? row.station_name,
       measured_at: row.measured_at,
-      temp: prev.temp ?? null,
-      wind: prev.wind ?? null,
+      temp: prev.temp ?? row.obs?.temp ?? null,
+      wind: prev.wind ?? row.obs?.wind ?? null,
       gust: prev.gust ?? row.gust ?? null,
-      humidity: prev.humidity ?? null,
-      pressure: prev.pressure ?? null,
+      humidity: prev.humidity ?? row.obs?.humidity ?? null,
+      pressure: prev.pressure ?? row.obs?.pressure ?? null,
       rain: row.rain,
       snow: prev.snow ?? null,
-      wind_dir: prev.wind_dir ?? null,
+      wind_dir: prev.wind_dir ?? row.obs?.wind_dir ?? null,
     };
   });
   for (let i = 0; i < repaired.length; i += 500) {

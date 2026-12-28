@@ -12,7 +12,9 @@ export const VIDEO_TITLES = {
   pressureTrend: "Zmena tlaku za hodinu",
 } as const;
 export type VideoKind = keyof typeof VIDEO_TITLES;
-export type VideoFormat = "square" | "story" | "wide";
+export type VideoFormat = "fb" | "story";
+/** Najdlhší úsek meraní v jednej požiadavke. */
+export const VIDEO_CHUNK_MS = 6 * 3_600_000;
 export const videoRangeSchema = z.object({
   kind: z.enum(["radar", "temp", "gust", "direction", "pressure", "pressureTrend"]),
   from: z.string().datetime(),
@@ -20,11 +22,18 @@ export const videoRangeSchema = z.object({
   product: z.enum(["cappi2km", "zmax"]).default("cappi2km"),
 });
 export type VideoRange = z.infer<typeof videoRangeSchema>;
-export type VideoPoint = { id: string; name: string; lat: number; lon: number; value: number };
+export type VideoPoint = {
+  id: string;
+  lat: number;
+  lon: number;
+  value: number;
+  /** len pri smere vetra: rýchlosť v km/h; pri bezvetrí sa šípka nekreslí */
+  speed?: number;
+  calm?: boolean;
+};
 export type VideoFrame = { time: string; points: VideoPoint[]; file?: string };
 export type VideoHistoryRow = {
   station_id: string;
-  station_name: string;
   measured_at: string;
   temp: number | null;
   gust: number | null;
@@ -63,17 +72,19 @@ export function stationVideoFrames(rows: VideoHistoryRow[], range: VideoRange): 
       const station = SHMU_STATIONS.find((s) => `shmu-${s.id}` === row.station_id);
       if (!station) continue;
       let value: number | null = null;
+      let extra: Pick<VideoPoint, "speed" | "calm"> = {};
       if (range.kind === "temp") value = row.temp;
       if (range.kind === "gust" && row.gust != null) value = row.gust * 3.6;
       if (
         range.kind === "direction" &&
         row.wind != null &&
-        row.wind >= 0.5 &&
         row.wind_dir != null &&
         row.wind_dir >= 0 &&
         row.wind_dir <= 360
-      )
+      ) {
         value = row.wind_dir;
+        extra = { speed: row.wind * 3.6, ...(row.wind < 0.5 ? { calm: true } : {}) };
+      }
       if (range.kind === "pressure" || range.kind === "pressureTrend") {
         const msl = (r: VideoHistoryRow | undefined) =>
           r?.pressure != null && r.temp != null
@@ -93,10 +104,10 @@ export function stationVideoFrames(rows: VideoHistoryRow[], range: VideoRange): 
       if (value == null || !Number.isFinite(value)) continue;
       points.push({
         id: row.station_id,
-        name: row.station_name,
         lat: station.lat,
         lon: station.lon,
         value,
+        ...extra,
       });
     }
     frames.push({ time, points });
@@ -117,12 +128,60 @@ export function radarVideoFrames(
   }
   return frames;
 }
+export type SteadyFrames = {
+  frames: VideoFrame[];
+  /** krok medzi snímkami v minútach; null = nepravidelný */
+  step: number | null;
+  /** koľko časov z obdobia sa vynechalo */
+  skipped: number;
+};
+
+/**
+ * Zjednotí snímky, aby počet staníc vo videu neskákal. Použije najjemnejší pravidelný krok, pri ktorom
+ * má údaje aspoň 80 % časov, vynechá časy s menej než 60 % staníc a ponechá len stanice,
+ * ktoré merali aspoň v 80 % zostávajúcich časov. Nič sa nedopočítava.
+ */
+export function steadyFrames(frames: VideoFrame[], kind: VideoKind): SteadyFrames {
+  const most = Math.max(0, ...frames.map((f) => f.points.length));
+  const complete = (f: VideoFrame) =>
+    kind === "radar" ? !!f.file : f.points.length > 0 && f.points.length >= most * 0.6;
+  let kept = frames.filter(complete);
+  let step: number | null = null;
+  for (const minutes of [10, 20, 30, 60]) {
+    const slots = frames.filter((f) => Date.parse(f.time) % (minutes * 60_000) === 0);
+    const good = slots.filter(complete);
+    if (good.length >= 2 && good.length >= slots.length * 0.8) {
+      kept = good;
+      step = minutes;
+      break;
+    }
+  }
+  const skipped = frames.length - kept.length;
+  if (kind === "radar") return { frames: kept, step, skipped };
+  const seen = new Map<string, number>();
+  for (const f of kept) for (const p of f.points) seen.set(p.id, (seen.get(p.id) ?? 0) + 1);
+  const steady = (id: string) => (seen.get(id) ?? 0) >= kept.length * 0.8;
+  return {
+    frames: kept.map((f) => ({ ...f, points: f.points.filter((p) => steady(p.id)) })),
+    step,
+    skipped,
+  };
+}
+
+/** Rozdelí obdobie na úseky pre súbežné načítanie; susedné úseky majú spoločnú hranicu. */
+export function videoChunks(from: string, to: string): { from: string; to: string }[] {
+  const end = Date.parse(to);
+  const out: { from: string; to: string }[] = [];
+  for (let at = Date.parse(from); at < end; at += VIDEO_CHUNK_MS)
+    out.push({
+      from: new Date(at).toISOString(),
+      to: new Date(Math.min(at + VIDEO_CHUNK_MS, end)).toISOString(),
+    });
+  return out;
+}
+
 export function videoDimensions(format: VideoFormat) {
-  return format === "story"
-    ? { width: 1080, height: 1920 }
-    : format === "wide"
-      ? { width: 1920, height: 1080 }
-      : { width: 1080, height: 1080 };
+  return { width: 1080, height: format === "story" ? 1920 : 1080 };
 }
 export function preferredVideoMime(supported: (mime: string) => boolean): string | null {
   return (

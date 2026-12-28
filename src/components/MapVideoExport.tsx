@@ -9,12 +9,15 @@ import { bratislavaInput, parseBratislavaInput, precipRangeLabel } from "@/lib/p
 import {
   VIDEO_STEP,
   VIDEO_TITLES,
-  preferredVideoMime,
+  steadyFrames,
   validateVideoRange,
+  videoChunks,
+  videoDimensions,
   type VideoKind,
   type VideoFormat,
   type VideoFrame,
 } from "@/lib/map-video";
+import type { VideoOutput } from "@/lib/map-video-encode";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
@@ -44,21 +47,24 @@ export default function MapVideoExport({ kind }: { kind: VideoKind }) {
   const [open, setOpen] = useState(false);
   const [from, setFrom] = useState(""),
     [to, setTo] = useState("");
-  const [format, setFormat] = useState<VideoFormat>("square");
+  const [format, setFormat] = useState<VideoFormat>("fb");
   const [area, setArea] = useState<"sk" | "region">("sk");
   const [fps, setFps] = useState(4);
+  const [values, setValues] = useState(true);
   const [product, setProduct] = useState<"cappi2km" | "zmax">("cappi2km");
   const [busy, setBusy] = useState(false),
     [progress, setProgress] = useState("");
   const [error, setError] = useState("");
-  const [mime, setMime] = useState<string | null>(null);
+  const [output, setOutput] = useState<VideoOutput>(null);
   const [result, setResult] = useState<{
     blob: Blob;
     url: string;
     filename: string;
     label: string;
-    missing: number;
+    skipped: number;
     frames: number;
+    seconds: number;
+    story: boolean;
   } | null>(null);
   const bounds = useQuery({
     queryKey: ["map-video-bounds", kind, product],
@@ -68,13 +74,16 @@ export default function MapVideoExport({ kind }: { kind: VideoKind }) {
     retry: 1,
   });
   useEffect(() => {
-    if (open)
-      setMime(
-        preferredVideoMime(
-          (m) => typeof MediaRecorder !== "undefined" && MediaRecorder.isTypeSupported(m),
-        ),
-      );
-  }, [open]);
+    if (!open) return;
+    let current = true;
+    const { width, height } = videoDimensions(format);
+    void import("@/lib/map-video-encode")
+      .then((m) => m.videoOutput(width, height))
+      .then((v) => current && setOutput(v));
+    return () => {
+      current = false;
+    };
+  }, [open, format]);
   useEffect(() => () => abort.current?.abort(), []);
   useEffect(() => {
     if (!result) return;
@@ -145,40 +154,46 @@ export default function MapVideoExport({ kind }: { kind: VideoKind }) {
         controller.signal.throwIfAborted();
         frames.forEach((f) => framesByTime.set(f.time, f));
       } else {
-        const count = Math.ceil((Date.parse(end) - Date.parse(start)) / 3_600_000);
-        for (let part = 0; part < count; part++) {
-          controller.signal.throwIfAborted();
-          setProgress(`Načítavam merania: ${part + 1} / ${count}`);
-          const a = Date.parse(start) + part * 3_600_000,
-            b = Math.min(a + 3_600_000, Date.parse(end));
-          const chunk = await getChunk({
-            data: { ...range, from: new Date(a).toISOString(), to: new Date(b).toISOString() },
-          });
-          controller.signal.throwIfAborted();
-          chunk.forEach((f) => framesByTime.set(f.time, f));
-        }
+        // úseky sa načítavajú naraz, najviac štyri
+        const parts = videoChunks(start, end);
+        let next = 0,
+          done = 0;
+        setProgress(`Načítavam merania: 0 / ${parts.length}`);
+        await Promise.all(
+          Array.from({ length: Math.min(4, parts.length) }, async () => {
+            for (let part = parts[next++]; part; part = parts[next++]) {
+              const chunk = await getChunk({ data: { ...range, ...part } });
+              controller.signal.throwIfAborted();
+              chunk.forEach((f) => framesByTime.set(f.time, f));
+              setProgress(`Načítavam merania: ${++done} / ${parts.length}`);
+            }
+          }),
+        );
       }
-      const frames = [...framesByTime.values()].sort((a, b) => a.time.localeCompare(b.time));
-      const missing = frames.filter((f) => (kind === "radar" ? !f.file : !f.points.length)).length;
-      if (missing === frames.length)
-        throw new Error("Pre toto obdobie nemáme použiteľné merania. Video sa nevytvorilo.");
+      const steady = steadyFrames(
+        [...framesByTime.values()].sort((a, b) => a.time.localeCompare(b.time)),
+        kind,
+      );
+      if (steady.frames.length < 2)
+        throw new Error("Pre toto obdobie nemáme dosť úplných meraní. Vyberte dlhšie obdobie.");
       setProgress("Pripravujem mapový podklad…");
-      const { recordMapVideo } = await import("@/lib/map-video-render");
-      const video = await recordMapVideo(
-        frames,
-        { range, format, area, fps },
+      const { renderMapVideo } = await import("@/lib/map-video-render");
+      const video = await renderMapVideo(
+        steady,
+        { range, format, area, fps, values },
         controller.signal,
         (done, total) => setProgress(`Pripravujem video: ${done} / ${total} snímok`),
       );
-      controller.signal.throwIfAborted();
-      const filename = `sws-${kind}-${area}-${start.slice(0, 16).replace(/[-:T]/g, "")}-${end.slice(0, 16).replace(/[-:T]/g, "")}-${format}.${video.extension}`;
+      const filename = `sws-${kind}-${area}-${start.slice(0, 16).replace(/[-:T]/g, "")}-${end.slice(0, 16).replace(/[-:T]/g, "")}-${format === "fb" ? "facebook" : "ig-story"}.${video.extension}`;
       setResult({
         blob: video.blob,
         url: URL.createObjectURL(video.blob),
         filename,
         label: precipRangeLabel(range),
-        missing,
-        frames: frames.length,
+        skipped: steady.skipped,
+        frames: steady.frames.length,
+        seconds: Math.round(steady.frames.length / fps),
+        story: format === "story",
       });
     } catch (e) {
       if (!controller.signal.aborted)
@@ -331,9 +346,8 @@ export default function MapVideoExport({ kind }: { kind: VideoKind }) {
                     <SelectValue />
                   </SelectTrigger>
                   <SelectContent>
-                    <SelectItem value="square">Štvorec 1080 × 1080</SelectItem>
-                    <SelectItem value="story">Story 1080 × 1920</SelectItem>
-                    <SelectItem value="wide">Široké 1920 × 1080</SelectItem>
+                    <SelectItem value="fb">Facebook video 1080 × 1080</SelectItem>
+                    <SelectItem value="story">IG Story 1080 × 1920</SelectItem>
                   </SelectContent>
                 </Select>
               </div>
@@ -356,6 +370,26 @@ export default function MapVideoExport({ kind }: { kind: VideoKind }) {
                   </SelectContent>
                 </Select>
               </div>
+              {kind !== "radar" && kind !== "direction" && (
+                <div className="space-y-1">
+                  <Label htmlFor={`${id}-values`}>Heat mapa</Label>
+                  <Select
+                    value={values ? "yes" : "no"}
+                    onValueChange={(v) => {
+                      setValues(v === "yes");
+                      invalidate();
+                    }}
+                  >
+                    <SelectTrigger id={`${id}-values`}>
+                      <SelectValue />
+                    </SelectTrigger>
+                    <SelectContent>
+                      <SelectItem value="yes">S hodnotami staníc</SelectItem>
+                      <SelectItem value="no">Bez hodnôt</SelectItem>
+                    </SelectContent>
+                  </Select>
+                </div>
+              )}
               {kind === "radar" && (
                 <div className="space-y-1">
                   <Label htmlFor={`${id}-product`}>Radarový produkt</Label>
@@ -381,14 +415,13 @@ export default function MapVideoExport({ kind }: { kind: VideoKind }) {
             </div>
           </fieldset>
           <p className="text-xs text-muted-foreground">
-            Krok je 10 minút. Chýbajúce snímky budú označené, hodnoty sa nedopočítavajú.{" "}
-            {kind !== "radar" && "Pri výreze okolia sú staničné merania iba zo Slovenska. "}
-            {mime?.startsWith("video/mp4")
+            Časy, v ktorých merala len časť staníc, sa vynechajú, hodnoty sa nedopočítavajú.{" "}
+            {kind !== "radar" && area === "region" && "Staničné merania sú len zo Slovenska. "}
+            {output === "fast"
               ? "Výstup: MP4."
-              : mime
-                ? "Tento prehliadač použije WebM namiesto MP4."
-                : "Prehliadač nepodporuje export videa."}{" "}
-            Počas prípravy nechajte túto kartu otvorenú v popredí.
+              : output
+                ? `Výstup: ${output === "mp4" ? "MP4" : "WebM"}. Tento prehliadač video nahráva v reálnom čase, nechajte túto kartu otvorenú v popredí. Rýchlejšie to pôjde v aktuálnom Chrome.`
+                : "Prehliadač nepodporuje export videa."}
           </p>
           {busy && (
             <div role="status" className="flex items-center gap-2 text-sm">
@@ -412,8 +445,12 @@ export default function MapVideoExport({ kind }: { kind: VideoKind }) {
                 className="mx-auto max-h-[45dvh] w-full rounded-lg border border-border"
               />
               <p className="text-xs text-muted-foreground">
-                {result.label} · {result.frames} snímok · {result.missing} časov bez meraní. Aj
-                ostatné snímky môžu mať chýbajúce stanice.
+                {result.label} · {result.frames} snímok · {result.seconds} s ·{" "}
+                {(result.blob.size / 1_048_576).toFixed(1).replace(".", ",")} MB
+                {result.skipped > 0 && ` · ${result.skipped} neúplných časov vynechaných`}
+                {result.story &&
+                  result.seconds > 60 &&
+                  ". Instagram Story má najviac 60 s, vyberte kratšie obdobie alebo rýchlejšie prehrávanie."}
               </p>
             </div>
           )}
@@ -428,7 +465,7 @@ export default function MapVideoExport({ kind }: { kind: VideoKind }) {
               </Button>
             )}
             {!busy && (
-              <Button disabled={!bounds.data || !mime} onClick={() => void generate()}>
+              <Button disabled={!bounds.data || !output} onClick={() => void generate()}>
                 {result ? "Pripraviť znova" : "Pripraviť náhľad"}
               </Button>
             )}

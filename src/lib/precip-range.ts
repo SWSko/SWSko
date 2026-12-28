@@ -89,6 +89,14 @@ export type RangeRainRow = {
   rain: number | string | null;
   /** najsilnejší náraz za 10 minút z minútového archívu SHMÚ (m/s) */
   gust?: number | null;
+  /** posledné meranie v desaťminútovke z toho istého archívu (vietor v m/s) */
+  obs?: {
+    temp: number;
+    wind: number | null;
+    wind_dir: number | null;
+    humidity: number | null;
+    pressure: number | null;
+  };
   /** počet nameraných minút v desaťminútovke; bez údaja platí za úplnú */
   minutes?: number;
 };

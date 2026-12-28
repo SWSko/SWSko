@@ -11,339 +11,409 @@ import {
   viewFrame,
 } from "@/lib/report-image";
 import { drawMercatorImage, RADAR_REGION_BOUNDS } from "@/lib/radar-image";
-import { colorAt, HEAT_SCALES } from "@/lib/heat";
+import {
+  colorAt,
+  drawHeatLegend,
+  HEAT_SCALES,
+  pressureStops,
+  type HeatKind,
+  type HeatStops,
+} from "@/lib/heat";
+import { makeIdw } from "@/lib/idw";
 import { DBZ_BANDS } from "@/lib/dbz-scale";
 import {
   VIDEO_TITLES,
   videoDimensions,
-  preferredVideoMime,
+  type SteadyFrames,
   type VideoFrame,
   type VideoFormat,
+  type VideoKind,
+  type VideoPoint,
   type VideoRange,
 } from "@/lib/map-video";
+import { encodeVideo } from "@/lib/map-video-encode";
 import { precipRangeLabel } from "@/lib/precip-range";
 
-function checkAbort(signal: AbortSignal) {
-  signal.throwIfAborted();
-}
-function pause(ms: number, signal: AbortSignal) {
-  return new Promise<void>((resolve, reject) => {
-    checkAbort(signal);
-    const abort = () => {
-      clearTimeout(timer);
-      signal.removeEventListener("abort", abort);
-      reject(signal.reason);
-    };
-    const timer = setTimeout(() => {
-      signal.removeEventListener("abort", abort);
-      resolve();
-    }, ms);
-    signal.addEventListener("abort", abort, { once: true });
-  });
-}
+const FONT = "system-ui, -apple-system, Segoe UI, sans-serif";
+/** Jemnosť plochy; medzi bunkami ju vyhladí zväčšenie. */
+const CELL = 8;
+const RADAR_PARALLEL = 6;
+
 async function jsonGeo(url: string, signal: AbortSignal): Promise<FeatureCollection> {
   const res = await fetch(url, { signal });
   if (!res.ok) throw new Error("Mapový podklad sa nepodarilo načítať.");
   return res.json();
 }
+
+async function radarImage(file: string, signal: AbortSignal): Promise<HTMLImageElement> {
+  const response = await fetch(`/api/public/radar/shmu/image?f=${encodeURIComponent(file)}`, {
+    signal,
+  });
+  if (!response.ok)
+    throw new Error("Radarový snímok sa nepodarilo načítať. Skúste prípravu znova.");
+  const url = URL.createObjectURL(await response.blob());
+  try {
+    const image = await loadImage(url);
+    if (!image) throw new Error("Radarový snímok sa nepodarilo dekódovať.");
+    return image;
+  } finally {
+    URL.revokeObjectURL(url);
+  }
+}
+
 export type VideoRenderOptions = {
   range: VideoRange;
   format: VideoFormat;
   area: "sk" | "region";
   fps: number;
+  /** čísla staníc nad plochou; pri radare a smere vetra bez účinku */
+  values: boolean;
 };
 
-/** Prepare static background once, never read live map bounds or latest observations. */
-export async function createVideoRenderer(options: VideoRenderOptions, signal: AbortSignal) {
+const HEAT_KIND: Record<Exclude<VideoKind, "radar">, HeatKind> = {
+  temp: "temp",
+  gust: "wind",
+  direction: "wind",
+  pressure: "pressure",
+  pressureTrend: "pressureTrend",
+};
+const UNIT: Record<Exclude<VideoKind, "radar">, string> = {
+  temp: "°C",
+  gust: "km/h",
+  direction: "km/h",
+  pressure: "hPa",
+  pressureTrend: "hPa/h",
+};
+
+const heatValue = (kind: VideoKind, p: VideoPoint) =>
+  kind === "direction" ? (p.speed ?? 0) : p.value;
+
+/** Stanice s číslom sa vyberú raz pre celé video, aby čísla počas prehrávania nepreskakovali. */
+export function labelledStations(
+  frames: VideoFrame[],
+  project: (lon: number, lat: number) => [number, number],
+  gap: { x: number; y: number },
+): Set<string> {
+  const stations = new Map<string, { p: VideoPoint; n: number }>();
+  for (const f of frames)
+    for (const p of f.points) stations.set(p.id, { p, n: (stations.get(p.id)?.n ?? 0) + 1 });
+  const placed: [number, number][] = [];
+  const out = new Set<string>();
+  for (const { p } of [...stations.values()].sort(
+    (a, b) => b.n - a.n || a.p.id.localeCompare(b.p.id),
+  )) {
+    const [x, y] = project(p.lon, p.lat);
+    if (placed.some(([a, b]) => Math.abs(a - x) < gap.x && Math.abs(b - y) < gap.y)) continue;
+    placed.push([x, y]);
+    out.add(p.id);
+  }
+  return out;
+}
+
+async function createRenderer(
+  { frames, step }: SteadyFrames,
+  options: VideoRenderOptions,
+  signal: AbortSignal,
+) {
+  const kind = options.range.kind;
   const { width, height } = videoDimensions(options.format);
-  const canvas = document.createElement("canvas");
-  canvas.width = width;
-  canvas.height = height;
-  const ctx = canvas.getContext("2d");
-  if (!ctx) throw new Error("Prehliadač nepodporuje kreslenie videa.");
-  const base = document.createElement("canvas");
-  base.width = width;
-  base.height = height;
-  const b = base.getContext("2d")!;
+  const layer = () => {
+    const c = document.createElement("canvas");
+    c.width = width;
+    c.height = height;
+    const context = c.getContext("2d");
+    if (!context) throw new Error("Prehliadač nepodporuje kreslenie videa.");
+    return [c, context] as const;
+  };
+  const [canvas, ctx] = layer();
+  const [base, b] = layer();
+  const [over, o] = layer();
   const [geo, borders, logo] = await Promise.all([
     jsonGeo("/data/sk-districts.geojson", signal),
     options.area === "region" ? jsonGeo("/data/europe-borders.geojson?v=2", signal) : null,
     loadImage(logoAsset.url),
   ]);
-  checkAbort(signal);
+  signal.throwIfAborted();
   if (!logo) throw new Error("Logo SWS sa nepodarilo načítať.");
   await drawCloudScape(b, width, height);
+
   const unit = width / 1200,
     h = height / unit;
-  const box = { x: 48, y: 216, w: 1104, h: h - 480 };
+  // Pri Story zakrýva horný a dolný okraj rozhranie Instagramu, preto je obsah v strede.
+  const mapH = options.area === "region" ? (options.format === "story" ? 740 : 700) : 640;
+  const contentH = 216 + mapH + 250;
+  const top = options.format === "story" ? Math.round((h - contentH) / 2) : 0;
+  const lower = options.format === "fb" && options.area !== "region" ? 44 : 0;
+  const box = { x: 48, y: top + 208 + lower, w: 1104, h: mapH };
   const project =
     options.area === "region"
       ? makeProjection(viewFrame(RADAR_REGION_BOUNDS), box)
       : makeProjection(geo, box);
-  const outlines = (
-    context: CanvasRenderingContext2D,
-    collection: FeatureCollection,
-    fill: boolean,
-  ) => {
+
+  const skPath = new Path2D();
+  const borderPath = new Path2D();
+  const trace = (path: Path2D, collection: FeatureCollection) => {
     for (const f of collection.features) {
-      context.beginPath();
-      for (const ring of polygonsOf(f)) {
+      // hranice štátov sú čiary, okresy sú plochy
+      const lines = f.geometry.type === "MultiLineString" ? f.geometry.coordinates : null;
+      for (const ring of lines ?? polygonsOf(f)) {
         ring.forEach(([lon, lat], i) => {
           const [x, y] = project(lon!, lat!);
-          if (i) context.lineTo(x, y);
-          else context.moveTo(x, y);
+          if (i) path.lineTo(x, y);
+          else path.moveTo(x, y);
         });
-        context.closePath();
+        if (!lines) path.closePath();
       }
-      if (fill) {
-        context.fillStyle = PALETTE.land;
-        context.fill();
-      }
-      context.strokeStyle = fill ? "rgba(255,255,255,0.35)" : "rgba(255,255,255,0.6)";
-      context.lineWidth = fill ? 0.7 : 1.2;
-      context.stroke();
     }
   };
+  trace(skPath, geo);
+  if (borders) trace(borderPath, borders);
+  const clipBox = (c: CanvasRenderingContext2D) => {
+    c.beginPath();
+    c.rect(box.x, box.y, box.w, box.h);
+    c.clip();
+  };
+
+  // podklad pod plochou
   b.save();
   b.scale(unit, unit);
-  b.fillStyle = "rgba(7,13,24,0.82)";
-  b.fillRect(box.x, box.y, box.w, box.h);
+  if (options.area === "region") {
+    b.fillStyle = "rgba(7,13,24,0.82)";
+    b.fillRect(box.x, box.y, box.w, box.h);
+  }
   b.save();
-  b.beginPath();
-  b.rect(box.x, box.y, box.w, box.h);
-  b.clip();
-  outlines(b, geo, true);
-  if (borders) outlines(b, borders, false);
+  clipBox(b);
+  b.fillStyle = PALETTE.land;
+  b.fill(skPath);
   b.restore();
   b.fillStyle = PALETTE.accent;
-  b.fillRect(48, 114, 6, 44);
+  b.fillRect(48, top + 114, 6, 44);
   b.fillStyle = PALETTE.text;
-  b.font = "900 40px system-ui, sans-serif";
-  b.fillText(VIDEO_TITLES[options.range.kind], 70, 148);
+  b.font = `900 40px ${FONT}`;
+  b.fillText(VIDEO_TITLES[kind], 70, top + 148);
   b.fillStyle = PALETTE.muted;
-  b.font = "500 17px system-ui, sans-serif";
-  b.fillText(precipRangeLabel(options.range), 70, 180);
+  b.font = `500 19px ${FONT}`;
+  b.fillText(precipRangeLabel(options.range), 70, top + 180);
   b.save();
-  b.translate(0, h - 1200);
+  b.translate(0, options.format === "story" ? top + contentH - 1200 : h - 1200);
   drawFooter(b, "Dáta: SHMÚ");
   b.restore();
-  const y = h - 225;
-  if (options.range.kind === "radar") {
+
+  const y = box.y + box.h + 54;
+  let stops: HeatStops = [];
+  if (kind === "radar") {
     const cell = box.w / DBZ_BANDS.length;
     DBZ_BANDS.forEach((band, i) => {
       b.fillStyle = band.color;
       b.fillRect(box.x + i * cell, y, cell, 16);
       b.fillStyle = PALETTE.text;
-      b.font = "600 17px system-ui";
+      b.font = `600 17px ${FONT}`;
       b.fillText(band.dbz, box.x + i * cell + 8, y + 40);
     });
     b.fillStyle = PALETTE.muted;
-    b.font = "500 17px system-ui";
-    b.fillText("Odrazivosť (dBZ) · >60: extrémne jadro s rizikom veľkých krúp", 48, y + 68);
-  } else if (options.range.kind === "direction") {
-    b.fillStyle = PALETTE.text;
-    b.font = "600 20px system-ui";
-    b.fillText("Šípky ukazujú, kam vietor fúka · bezvetrie sa nezobrazuje", 48, y + 32);
+    b.font = `500 17px ${FONT}`;
+    b.fillText("Odrazivosť (dBZ) · >60: extrémne jadro s rizikom veľkých krúp", 48, y + 66);
   } else {
-    const kind = options.range.kind === "gust" ? "wind" : options.range.kind;
-    const stops = HEAT_SCALES[kind];
-    const gradient = b.createLinearGradient(48, y, 1152, y);
-    stops.forEach(([v, c]) =>
-      gradient.addColorStop((v - stops[0]![0]) / (stops.at(-1)![0] - stops[0]![0]), c),
-    );
-    b.fillStyle = gradient;
-    b.fillRect(48, y, 1104, 16);
-    b.fillStyle = PALETTE.text;
-    b.font = "600 17px system-ui";
-    stops.forEach(([v]) =>
-      b.fillText(
-        String(v),
-        48 + ((v - stops[0]![0]) / (stops.at(-1)![0] - stops[0]![0])) * 1060,
-        y + 42,
-      ),
-    );
-    b.fillStyle = PALETTE.muted;
-    b.font = "500 17px system-ui";
-    b.fillText(
-      options.range.kind === "temp"
-        ? "Teplota vzduchu (°C)"
-        : options.range.kind === "gust"
-          ? "Nárazy vetra (km/h)"
-          : options.range.kind === "pressureTrend"
-            ? "Zmena tlaku na hladine mora (hPa / 1 h)"
-            : "Tlak prepočítaný na hladinu mora (hPa)",
-      48,
-      y + 70,
-    );
+    stops =
+      kind === "pressure"
+        ? pressureStops(frames.flatMap((f) => f.points.map((p) => p.value)))
+        : HEAT_SCALES[HEAT_KIND[kind]];
+    drawHeatLegend(b, HEAT_KIND[kind], 48, y, 1104, UNIT[kind], PALETTE.text, stops);
+    if (kind === "direction") {
+      b.fillStyle = PALETTE.muted;
+      b.font = `500 17px ${FONT}`;
+      b.fillText("Šípky ukazujú, kam vietor fúka. Farba je jeho rýchlosť.", 48, y + 66);
+    }
   }
   b.restore();
-  return {
-    canvas,
-    draw: async (frame: VideoFrame): Promise<boolean> => {
-      checkAbort(signal);
-      let image: HTMLImageElement | null = null;
-      if (frame.file) {
-        const response = await fetch(
-          `/api/public/radar/shmu/image?f=${encodeURIComponent(frame.file)}`,
-          { signal },
+
+  // hranice nad plochou
+  o.scale(unit, unit);
+  clipBox(o);
+  o.strokeStyle = "rgba(255,255,255,0.4)";
+  o.lineWidth = 0.9;
+  o.stroke(skPath);
+  if (borders) {
+    o.strokeStyle = "rgba(255,255,255,0.65)";
+    o.lineWidth = 1.3;
+    o.stroke(borderPath);
+  }
+
+  const story = options.format === "story";
+  const font = story ? 24 : 20;
+  const labels =
+    options.values && kind !== "radar" && kind !== "direction"
+      ? labelledStations(frames, project, { x: font * 2.6, y: font * 1.25 })
+      : new Set<string>();
+
+  // výrez plochy v bunkách
+  const [wx, ny] = project(16.8, 49.65);
+  const [ex, sy] = project(22.6, 47.7);
+  const cols = Math.ceil((ex - wx) / CELL),
+    rows = Math.ceil((sy - ny) / CELL);
+  const field = document.createElement("canvas");
+  field.width = cols;
+  field.height = rows;
+  const fctx = field.getContext("2d")!;
+  const pixels = fctx.createImageData(cols, rows);
+  const drawField = (points: VideoPoint[]) => {
+    if (!points.length) return;
+    const idw = makeIdw(
+      points.map((p) => {
+        const [px, py] = project(p.lon, p.lat);
+        return [px, py, heatValue(kind, p)] as const;
+      }),
+    );
+    for (let r = 0, i = 0; r < rows; r++)
+      for (let c = 0; c < cols; c++, i += 4) {
+        const [red, green, blue] = colorAt(
+          stops,
+          idw(wx + (c + 0.5) * CELL, ny + (r + 0.5) * CELL).value,
         );
-        if (!response.ok)
-          throw new Error("Radarový snímok sa nepodarilo načítať. Skúste prípravu znova.");
-        const blob = await response.blob(),
-          url = URL.createObjectURL(blob);
-        try {
-          image = await loadImage(url);
-        } finally {
-          URL.revokeObjectURL(url);
-        }
-        if (!image) throw new Error("Radarový snímok sa nepodarilo dekódovať.");
+        pixels.data[i] = red;
+        pixels.data[i + 1] = green;
+        pixels.data[i + 2] = blue;
+        pixels.data[i + 3] = 230;
       }
-      checkAbort(signal);
-      ctx.drawImage(base, 0, 0);
-      ctx.save();
-      ctx.scale(unit, unit);
-      drawHeader(
-        ctx,
-        logo,
-        options.area === "region"
-          ? "Slovensko a okolie · minulé merania"
-          : "Slovensko · minulé merania",
-        new Date(frame.time),
-        "Čas merania (SR)",
-      );
-      ctx.save();
-      ctx.beginPath();
-      ctx.rect(box.x, box.y, box.w, box.h);
-      ctx.clip();
-      if (image) {
-        ctx.globalAlpha = 0.9;
-        drawMercatorImage(ctx, image, project);
-        ctx.globalAlpha = 1;
-        outlines(ctx, geo, false);
-        if (borders) outlines(ctx, borders, false);
-      }
-      const drawn: [number, number][] = [];
-      for (const p of frame.points) {
-        const [x, y] = project(p.lon, p.lat);
-        if (x < box.x || x > box.x + box.w || y < box.y || y > box.y + box.h) continue;
-        if (options.range.kind === "direction") {
-          const angle = ((p.value + 180) * Math.PI) / 180;
-          ctx.save();
-          ctx.translate(x, y);
-          ctx.rotate(angle);
-          ctx.strokeStyle = PALETTE.text;
-          ctx.lineWidth = 2.5;
-          ctx.beginPath();
-          ctx.moveTo(0, 12);
-          ctx.lineTo(0, -12);
-          ctx.lineTo(-5, -5);
-          ctx.moveTo(0, -12);
-          ctx.lineTo(5, -5);
-          ctx.stroke();
-          ctx.restore();
-        } else {
-          const kind =
-            options.range.kind === "gust"
-              ? "wind"
-              : options.range.kind === "radar"
-                ? "temp"
-                : options.range.kind;
-          const [r, g, b] = colorAt(HEAT_SCALES[kind], p.value);
-          const color = `rgb(${r},${g},${b})`;
-          ctx.fillStyle = color;
-          ctx.beginPath();
-          ctx.arc(x, y, 4, 0, Math.PI * 2);
-          ctx.fill();
-          if (drawn.some(([a, b]) => Math.abs(a - x) < 36 && Math.abs(b - y) < 22)) continue;
-          drawn.push([x, y]);
-          ctx.font = "800 20px system-ui";
-          ctx.textAlign = "center";
-          ctx.lineWidth = 4;
-          ctx.strokeStyle = PALETTE.bg;
-          const label =
-            options.range.kind === "temp" || options.range.kind === "pressureTrend"
-              ? p.value.toFixed(1)
-              : String(Math.round(p.value));
-          ctx.strokeText(label, x, y - 7);
-          ctx.fillText(label, x, y - 7);
-          ctx.textAlign = "left";
-        }
-      }
-      ctx.restore();
-      const hasData = options.range.kind === "radar" ? !!frame.file : frame.points.length > 0;
-      ctx.fillStyle = hasData ? PALETTE.muted : "#fbbf24";
-      ctx.font = "600 19px system-ui";
-      ctx.fillText(
-        hasData
-          ? options.range.kind === "radar"
-            ? `Radar SHMÚ · ${options.range.product === "zmax" ? "maximum" : "CAPPI 2 km"} · krok 10 min`
-            : `${frame.points.length} staníc SHMÚ · chýbajúce merania nie sú doplnené`
-          : "Pre tento čas nie sú dostupné merania",
-        48,
-        box.y + box.h + 36,
-      );
-      if (options.area === "region" && options.range.kind !== "radar") {
-        ctx.fillStyle = PALETTE.subtle;
-        ctx.font = "500 16px system-ui";
-        ctx.fillText("Výrez okolia · staničné merania iba zo Slovenska", 48, box.y + box.h + 62);
-      }
-      ctx.restore();
-      return hasData;
-    },
+    fctx.putImageData(pixels, 0, 0);
+    ctx.save();
+    ctx.clip(skPath, "evenodd");
+    ctx.imageSmoothingEnabled = true;
+    ctx.imageSmoothingQuality = "high";
+    ctx.drawImage(field, wx, ny, cols * CELL, rows * CELL);
+    ctx.restore();
   };
+
+  // radar: ďalšie snímky sa sťahujú, kým sa kreslia a kódujú predchádzajúce
+  const images = new Map<number, Promise<HTMLImageElement>>();
+  const preload = (from: number) => {
+    for (let i = from; i < Math.min(frames.length, from + RADAR_PARALLEL); i++) {
+      const file = frames[i]!.file;
+      if (!file || images.has(i)) continue;
+      const task = radarImage(file, signal);
+      task.catch(() => {});
+      images.set(i, task);
+    }
+  };
+
+  const draw = async (index: number) => {
+    const frame = frames[index]!;
+    preload(index);
+    const image = await images.get(index);
+    images.delete(index);
+    signal.throwIfAborted();
+    ctx.drawImage(base, 0, 0);
+    ctx.save();
+    ctx.scale(unit, unit);
+    ctx.save();
+    ctx.translate(0, top);
+    drawHeader(
+      ctx,
+      logo,
+      options.area === "region"
+        ? "Slovensko a okolie · minulé merania"
+        : "Slovensko · minulé merania",
+      new Date(frame.time),
+      "Čas merania (SR)",
+    );
+    ctx.restore();
+    ctx.save();
+    clipBox(ctx);
+    if (image) {
+      ctx.globalAlpha = 0.9;
+      drawMercatorImage(ctx, image, project);
+      ctx.globalAlpha = 1;
+    } else if (kind !== "radar") drawField(frame.points);
+    ctx.restore();
+    ctx.restore();
+    ctx.drawImage(over, 0, 0);
+    ctx.save();
+    ctx.scale(unit, unit);
+    if (kind === "direction") {
+      for (const p of frame.points) {
+        if (p.calm) continue;
+        const [x, py] = project(p.lon, p.lat);
+        ctx.save();
+        ctx.translate(x, py);
+        ctx.rotate(((p.value + 180) * Math.PI) / 180);
+        ctx.beginPath();
+        ctx.moveTo(0, 13);
+        ctx.lineTo(0, -13);
+        ctx.lineTo(-6, -5);
+        ctx.moveTo(0, -13);
+        ctx.lineTo(6, -5);
+        ctx.lineCap = "round";
+        ctx.strokeStyle = PALETTE.bg;
+        ctx.lineWidth = 6;
+        ctx.stroke();
+        ctx.strokeStyle = PALETTE.text;
+        ctx.lineWidth = 2.8;
+        ctx.stroke();
+        ctx.restore();
+      }
+    } else if (labels.size) {
+      ctx.font = `800 ${font}px ${FONT}`;
+      ctx.textAlign = "center";
+      ctx.textBaseline = "middle";
+      ctx.lineJoin = "round";
+      ctx.lineWidth = 5;
+      ctx.strokeStyle = "rgba(7,11,20,0.9)";
+      ctx.fillStyle = "#ffffff";
+      for (const p of frame.points) {
+        if (!labels.has(p.id)) continue;
+        const [x, py] = project(p.lon, p.lat);
+        const label =
+          kind === "temp" || kind === "pressureTrend"
+            ? (Math.round(p.value * 10) / 10 || 0).toFixed(1).replace(".", ",")
+            : String(Math.round(p.value));
+        ctx.strokeText(label, x, py);
+        ctx.fillText(label, x, py);
+      }
+      ctx.textAlign = "left";
+      ctx.textBaseline = "alphabetic";
+    }
+    ctx.fillStyle = PALETTE.muted;
+    ctx.font = `600 19px ${FONT}`;
+    ctx.fillText(
+      [
+        kind === "radar"
+          ? `Radar SHMÚ · ${options.range.product === "zmax" ? "maximum" : "CAPPI 2 km"}`
+          : `${frame.points.length} staníc SHMÚ`,
+        step === 60 ? "krok 1 hodina" : step ? `krok ${step} min` : "",
+      ]
+        .filter(Boolean)
+        .join(" · "),
+      48,
+      box.y + box.h + 32,
+    );
+    ctx.restore();
+  };
+  const release = () => {
+    for (const c of [canvas, base, over]) c.width = c.height = 1;
+  };
+  return { canvas, draw, release };
 }
 
-/** Record explicit frames; data, bounds and timestamps are frozen before recording. */
-export async function recordMapVideo(
-  frames: VideoFrame[],
+/** Vyrobí video zo zjednotených snímok; údaje ani výrez sa počas prípravy nemenia. */
+export async function renderMapVideo(
+  steady: SteadyFrames,
   options: VideoRenderOptions,
   signal: AbortSignal,
   onProgress: (done: number, total: number) => void,
 ) {
-  const mime = preferredVideoMime(
-    (m) => typeof MediaRecorder !== "undefined" && MediaRecorder.isTypeSupported(m),
-  );
-  if (!mime) throw new Error("Tento prehliadač nepodporuje MP4 ani WebM. Skúste aktuálny Chrome.");
-  if (!frames.length) throw new Error("Pre obdobie nie sú dostupné snímky.");
-  const renderer = await createVideoRenderer(options, signal);
-  await renderer.draw(frames[0]!);
-  const stream = renderer.canvas.captureStream(0);
-  const track = stream.getVideoTracks()[0] as CanvasCaptureMediaStreamTrack;
-  const recorder = new MediaRecorder(stream, { mimeType: mime, videoBitsPerSecond: 6_000_000 });
-  const chunks: Blob[] = [];
-  const completed = new Promise<Blob>((resolve, reject) => {
-    recorder.ondataavailable = (e) => {
-      if (e.data.size) chunks.push(e.data);
-    };
-    recorder.onerror = () => reject(new Error("Kódovanie videa zlyhalo."));
-    recorder.onstop = () => resolve(new Blob(chunks, { type: recorder.mimeType }));
-  });
-  // Attach a rejection handler immediately even if the recorder fails during frame preparation.
-  void completed.catch(() => {});
+  const renderer = await createRenderer(steady, options, signal);
   try {
-    recorder.start(1000);
-    for (let i = 0; i < frames.length; i++) {
-      checkAbort(signal);
-      if (i) {
-        // Do not record the previous frame while an upstream image is still loading.
-        recorder.pause();
-        await renderer.draw(frames[i]!);
-        checkAbort(signal);
-        recorder.resume();
-      }
-      track.requestFrame();
-      await pause(1000 / options.fps, signal);
-      onProgress(i + 1, frames.length);
-    }
-    recorder.stop();
-    const blob = await completed;
-    checkAbort(signal);
-    if (!blob.size) throw new Error("Prehliadač vytvoril prázdne video.");
+    const blob = await encodeVideo({
+      canvas: renderer.canvas,
+      count: steady.frames.length,
+      fps: options.fps,
+      draw: renderer.draw,
+      signal,
+      onProgress,
+    });
+    signal.throwIfAborted();
     return { blob, extension: blob.type.startsWith("video/mp4") ? "mp4" : "webm" };
   } finally {
-    if (recorder.state !== "inactive") recorder.stop();
-    for (const track of stream.getTracks()) track.stop();
-    renderer.canvas.width = 1;
-    renderer.canvas.height = 1;
+    renderer.release();
   }
 }

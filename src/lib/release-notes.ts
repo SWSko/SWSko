@@ -19,6 +19,12 @@ export type ReleaseNote = {
 
 export const RELEASE_NOTES: ReleaseNote[] = [
   {
+    id: "2026-12-28-grafy-stanic",
+    area: "Stanice",
+    title: "Podrobnejšie grafy staníc",
+    text: "Grafy teploty a vetra na staniciach budú mať znova údaje každých 10 minút, nielen raz za hodinu. Celý deň sa takto zaplní postupne.",
+  },
+  {
     id: "2026-12-27-obdobie-hlaseni",
     area: "Hlásenia",
     title: "Hlásenia za 3, 6 a 12 hodín",

@@ -1,6 +1,11 @@
 import type { SupabaseClient } from "@supabase/supabase-js";
 import type { VideoRange, VideoHistoryRow, VideoBounds } from "@/lib/map-video";
-import { stationVideoFrames, radarVideoFrames, validateVideoRange } from "@/lib/map-video";
+import {
+  VIDEO_CHUNK_MS,
+  stationVideoFrames,
+  radarVideoFrames,
+  validateVideoRange,
+} from "@/lib/map-video";
 
 export async function requireVideoAdmin(context: {
   supabase: Pick<SupabaseClient, "rpc">;
@@ -43,33 +48,34 @@ export async function loadVideoChunk(range: VideoRange) {
     const { listShmuFrames } = await import("@/lib/shmu-radar.server");
     return radarVideoFrames(await listShmuFrames(600, range.product), range);
   }
-  if (Date.parse(range.to) - Date.parse(range.from) > 3_600_000)
-    throw new Error("Merania načítavajte po hodinách.");
+  const from = Date.parse(range.from),
+    to = Date.parse(range.to);
+  if (to - from > VIDEO_CHUNK_MS) throw new Error("Merania načítavajte po kratších úsekoch.");
   const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
-  const from = new Date(
-    Date.parse(range.from) - (range.kind === "pressureTrend" ? 3_600_000 : 0),
-  ).toISOString();
-  const rows: VideoHistoryRow[] = [];
-  let cursor: { time: string; station: string } | null = null;
-  for (;;) {
-    let q = supabaseAdmin
-      .from("station_history")
-      .select("station_id,station_name,measured_at,temp,gust,wind,pressure,wind_dir")
-      .gte("measured_at", from)
-      .lte("measured_at", range.to)
-      .order("measured_at")
-      .order("station_id")
-      .limit(1000);
-    if (cursor)
-      q = q.or(
-        `measured_at.gt.${cursor.time},and(measured_at.eq.${cursor.time},station_id.gt.${cursor.station})`,
-      );
-    const { data, error } = await q;
-    if (error) throw new Error("Merania sa nepodarilo načítať. Skúste znova.");
-    if (!data?.length) break;
-    rows.push(...data);
-    const last = data.at(-1)!;
-    cursor = { time: last.measured_at, station: last.station_id };
-  }
-  return stationVideoFrames(rows, range);
+  const hour = 3_600_000,
+    first = from - (range.kind === "pressureTrend" ? hour : 0);
+  // hodina má najviac asi 600 riadkov, zmestí sa do jednej odpovede; hodiny sa čítajú súbežne
+  const parts: number[] = [];
+  for (let at = first; at <= to; at += hour) parts.push(at);
+  const column = {
+    temp: "temp",
+    gust: "gust",
+    direction: "wind_dir",
+    pressure: "pressure",
+    pressureTrend: "pressure",
+  }[range.kind];
+  const rows = await Promise.all(
+    parts.map(async (at): Promise<VideoHistoryRow[]> => {
+      const { data, error } = await supabaseAdmin
+        .from("station_history")
+        .select("station_id,measured_at,temp,gust,wind,pressure,wind_dir")
+        .gte("measured_at", new Date(at).toISOString())
+        .lt("measured_at", new Date(Math.min(at + hour, to + 1)).toISOString())
+        .not(column, "is", null)
+        .limit(1000);
+      if (error) throw new Error("Merania sa nepodarilo načítať. Skúste znova.");
+      return data ?? [];
+    }),
+  );
+  return stationVideoFrames(rows.flat(), range);
 }

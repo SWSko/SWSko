@@ -86,4 +86,36 @@ describe("priebežné dopĺňanie zrážok", () => {
     expect(a!.temp).toBe(3);
     expect(b!.temp).toBeNull();
   });
+
+  it("neprepíše časy pred začiatkom okna a chýbajúcu teplotu doplní z archívu", async () => {
+    vi.spyOn(Date, "now").mockReturnValue(Date.parse("2026-11-17T21:50:00Z"));
+    vi.mocked(fetchShmuReadings).mockResolvedValue([]);
+    const obs = { temp: 4.4, wind: 2, wind_dir: 180, humidity: 80, pressure: 990 };
+    const base = { station_id: "shmu-1", station_name: "X", rain: 0, obs };
+    vi.mocked(loadArchiveRain).mockResolvedValue([
+      // archív vracia celú hodinu 19:00–20:00, okno sa začína o 19:50
+      { ...base, measured_at: "2026-11-17T19:30:00.000Z" },
+      { ...base, measured_at: "2026-11-17T19:50:00.000Z" },
+      { ...base, measured_at: "2026-11-17T20:00:00.000Z" },
+      { ...base, measured_at: "2026-11-17T20:10:00.000Z" },
+    ]);
+    const writes: Array<Record<string, unknown>[]> = [];
+    const saved = { station_id: "shmu-1", measured_at: "2026-11-17T20:00:00+00:00", temp: 3 };
+    const query = {
+      select: vi.fn().mockReturnThis(),
+      gt: vi.fn().mockReturnThis(),
+      lte: vi.fn().mockReturnThis(),
+      order: vi.fn().mockReturnThis(),
+      range: vi.fn(async () => ({ error: null, data: [saved] })),
+      upsert: vi.fn(async (rows: Record<string, unknown>[]) => {
+        writes.push(rows);
+        return { error: null };
+      }),
+    };
+    await snapshotStations({ from: vi.fn(() => query) } as unknown as SupabaseClient);
+    expect(writes[0]!.map((r) => [r.measured_at, r.temp, r.pressure])).toEqual([
+      ["2026-11-17T20:00:00.000Z", 3, 990],
+      ["2026-11-17T20:10:00.000Z", 4.4, 990],
+    ]);
+  });
 });
