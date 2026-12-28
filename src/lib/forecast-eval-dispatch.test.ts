@@ -4,10 +4,7 @@ const missing = vi.hoisted(() => vi.fn());
 vi.mock("@/integrations/supabase/client.server", () => ({ supabaseAdmin: {} }));
 vi.mock("@/lib/forecast-eval.server", () => ({ missingOpenMeteo: missing }));
 
-const due = vi.hoisted(() => vi.fn());
-vi.mock("@/lib/ai-article.server", () => ({ aiArticleDue: due }));
-
-import { dispatchAiArticle, dispatchForecastEval } from "./aladin-dispatch.server";
+import { dispatchForecastEval } from "./aladin-dispatch.server";
 
 const MORNING = new Date("2026-12-17T09:00:00Z");
 const EVENING = new Date("2026-12-17T22:05:00Z");
@@ -58,23 +55,5 @@ describe("spúšťanie vyhodnotenia predpovedí", () => {
     missing.mockResolvedValue(["gfs_seamless"]);
     expect(await dispatchForecastEval("t", EVENING)).toBe("spustený (2026-12-18)");
     expect(sent).toEqual([{ ref: "main", inputs: { target: "2026-12-18" } }]);
-  });
-});
-
-describe("spúšťanie AI článku", () => {
-  it("dopoludnia, keď uplynuli tri dni", async () => {
-    due.mockResolvedValue(true);
-    expect(await dispatchAiArticle("t", MORNING)).toBe("spustený");
-    expect(sent).toEqual([{ ref: "main" }]);
-  });
-
-  it("nespustí ho skôr, mimo dopoludnia ani hneď po neúspešnom behu", async () => {
-    due.mockResolvedValue(false);
-    expect(await dispatchAiArticle("t", MORNING)).toBeNull();
-    due.mockResolvedValue(true);
-    expect(await dispatchAiArticle("t", EVENING)).toBeNull();
-    lastRun = "2026-12-17T07:30:00Z";
-    expect(await dispatchAiArticle("t", MORNING)).toBe("čaká");
-    expect(sent).toEqual([]);
   });
 });

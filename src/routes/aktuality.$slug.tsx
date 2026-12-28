@@ -1,5 +1,5 @@
 import { createFileRoute, Link, notFound, useLocation } from "@tanstack/react-router";
-import { ArticleBody } from "@/components/ArticleBody";
+import { RichContent } from "@/components/RichContent";
 import { stripImageMarkers } from "@/lib/inline-images";
 import { useT } from "@/i18n";
 import { getArticleBySlug } from "@/lib/articles.functions";
@@ -129,22 +129,19 @@ function ArticleDetailPage() {
           {article.perex && <p className="mt-4 text-lg text-muted-foreground">{article.perex}</p>}
         </header>
 
+        {article.image_url && (
+          <div className="mb-8 overflow-hidden rounded-2xl border border-border">
+            <img
+              src={article.image_url}
+              alt={article.title}
+              className="w-full object-cover"
+              loading="eager"
+            />
+          </div>
+        )}
+
         <div className="prose prose-invert prose-lg max-w-none text-foreground">
-          <ArticleBody
-            content={article.content}
-            cover={
-              article.image_url && (
-                <div className="mb-8 overflow-hidden rounded-2xl border border-border">
-                  <img
-                    src={article.image_url}
-                    alt={article.title}
-                    className="w-full object-cover"
-                    loading="eager"
-                  />
-                </div>
-              )
-            }
-          />
+          <RichContent content={article.content} />
         </div>
 
         {article.images && article.images.length > 0 && (

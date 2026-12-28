@@ -1,8 +1,7 @@
 import { createFileRoute, useParams, useRouter } from "@tanstack/react-router";
-import { useCallback, useEffect, useRef, useState } from "react";
+import { useEffect, useState } from "react";
 import { useServerFn } from "@tanstack/react-start";
 import { getArticleBySlugForEdit, saveArticle, type ArticleDetail } from "@/lib/articles.functions";
-import { mapSlots } from "@/lib/ai-article";
 import { slugify } from "@/lib/supabase-helpers";
 import { publishNotification } from "@/lib/notifications.functions";
 import { notifyWithToast } from "@/lib/push-result-toast";
@@ -59,45 +58,6 @@ function AdminArticleEditPage() {
     published_at: new Date().toISOString(),
   });
   const [error, setError] = useState<string | null>(null);
-  const [mapsState, setMapsState] = useState<"idle" | "busy" | "error">("idle");
-  const mapsFor = useRef<string | null>(null);
-
-  // Koncept od AI má v texte miesta pre výškové mapy; nakresliť ich vie len prehliadač.
-  const fillMaps = useCallback(
-    async (article: Partial<ArticleDetail>) => {
-      setMapsState("busy");
-      try {
-        const { fillArticleMaps } = await import("@/lib/ai-article-maps");
-        const maps = await fillArticleMaps(article.content ?? "");
-        const withMaps = <T extends Partial<ArticleDetail>>(a: T): T => ({
-          ...a,
-          content: maps.apply(a.content ?? ""),
-          image_url: a.image_url || maps.cover || "",
-        });
-        setForm(withMaps);
-        // uložiť hneď, aby sa pri ďalšom otvorení nekreslili znova
-        const filled = withMaps(article);
-        await save({
-          data: {
-            id: article.id,
-            title: article.title!,
-            slug: article.slug!,
-            perex: article.perex ?? "",
-            content: filled.content!,
-            image_url: filled.image_url ?? "",
-            images: article.images ?? [],
-            category_id: article.category_id || undefined,
-            status: "draft",
-          },
-        });
-        setMapsState("idle");
-      } catch (e) {
-        console.error("ai article maps", e);
-        setMapsState("error");
-      }
-    },
-    [save],
-  );
 
   useEffect(() => {
     if (!isNew) {
@@ -118,17 +78,12 @@ function AdminArticleEditPage() {
             });
             // novinky na webe sa neoznamujú na telefón
             if (article.slug.startsWith("co-je-nove-na-webe")) setSendNotification(false);
-            const needsMaps = article.status === "draft" && mapSlots(article.content).length > 0;
-            if (needsMaps && mapsFor.current !== article.id) {
-              mapsFor.current = article.id;
-              void fillMaps(article as Partial<ArticleDetail>);
-            }
           }
           setLoading(false);
         })
         .catch(() => setLoading(false));
     }
-  }, [slug, isNew, fetchArticle, fillMaps]);
+  }, [slug, isNew, fetchArticle]);
 
   useEffect(() => {
     const title = form.title;
@@ -244,25 +199,6 @@ function AdminArticleEditPage() {
                     className="bg-background"
                     rows={12}
                   />
-                  {mapsState === "busy" && (
-                    <p role="status" className="flex items-center gap-2 text-sm text-accent">
-                      <Loader2Icon className="h-4 w-4 animate-spin" />
-                      Dopĺňam výškové mapy…
-                    </p>
-                  )}
-                  {mapsState === "error" && (
-                    <p role="alert" className="flex flex-wrap items-center gap-3 text-sm">
-                      <span className="text-destructive">Výškové mapy sa nepodarilo doplniť.</span>
-                      <Button
-                        type="button"
-                        size="sm"
-                        variant="outline"
-                        onClick={() => fillMaps(form)}
-                      >
-                        Skúsiť znova
-                      </Button>
-                    </p>
-                  )}
                 </div>
                 <ImageUpload
                   value={form.image_url ?? ""}
@@ -352,7 +288,7 @@ function AdminArticleEditPage() {
                   </div>
                 </div>
                 {error && <p className="text-sm text-destructive">{error}</p>}
-                <Button type="submit" disabled={saving || mapsState === "busy"}>
+                <Button type="submit" disabled={saving}>
                   {saving ? (
                     <Loader2Icon className="mr-2 h-4 w-4 animate-spin" />
                   ) : (
