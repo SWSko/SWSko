@@ -200,3 +200,10 @@
 - [x] Texty upozornení na zrážky rozlišujú dážď, dážď so snehom a sneženie
 - [ ] Znovu zapnúť upozornenia na zrážky (čaká na rozhodnutie používateľa)
 - [ ] Mrznúci dážď a hranica sneženia z modelu (zatiaľ nerobené)
+
+## Videá minulých meraní (schválený plán)
+- [x] Bezpečné načítanie histórie a presných radarových snímok, bez dopĺňania medzier.
+- [x] Spoločný náhľad a videoexport na Radare, Vetri, Tlaku a Teplote vzduchu, iba pre adminov.
+- [x] MP4/WebM, značkový dizajn, výber obdobia a formátu, zrušenie prípravy.
+- [x] 18 testov, serverové odmietnutie bez prihlásenia, skutočné MP4 všetkých štyroch máp na počítači aj mobilnom Chrome; Story 1080 × 1920 bez pretečenia, široký formát 1920 × 1080, 3h tlaková bilancia (19 snímok), smer vetra, zmena formátu, zrušenie a skutočný WebM overené. Nezávislá kontrola bez závažných nálezov.
+- Safari a fyzický telefón neboli testované; radarové obdobie je obmedzené skutočne dostupnými súbormi SHMÚ, staničné pokrytie má medzery.

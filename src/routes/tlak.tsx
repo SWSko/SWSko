@@ -5,6 +5,7 @@ import { lazyRetry } from "@/lib/lazy-retry";
 import { Gauge, TrendingDown } from "lucide-react";
 import { usePageView } from "@/components/ViewCounter";
 import MapPageLayout from "@/components/MapPageLayout";
+import MapVideoExport from "@/components/MapVideoExport";
 import { Button } from "@/components/ui/button";
 
 const PressureMap = lazyRetry(() => import("@/components/PressureMap"));
@@ -67,6 +68,7 @@ function PressurePage() {
           ))}
         </div>
       }
+      exports={<MapVideoExport key={view} kind={view === "now" ? "pressure" : "pressureTrend"} />}
       details={<p>{t("map.page.pressure.note")}</p>}
     >
       <PressureMap view={view} />
