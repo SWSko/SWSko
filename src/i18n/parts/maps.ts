@@ -225,7 +225,8 @@ export const sk = {
   "report.form.yourName": "Tvoje meno",
   "report.form.namePlaceholder": "napr. Peter (nepovinné)",
   "report.form.namePlaceholderGuest": "Iba pre prihlásených",
-  "report.form.nameHintAuthed": "Nepovinné — ak necháš prázdne, použije sa tvoj profil.",
+  "report.form.nameHintAuthed": "Hlásenie sa podpíše menom z tvojho profilu.",
+  "report.form.nameHintStaff": "Nepovinné — ak necháš prázdne, použije sa tvoj profil.",
   "report.form.nameHintGuest": "Anonymné hlásenie. Ak sa chceš podpísať, prihlás sa.",
   "report.form.description": "Popis",
   "report.form.descPlaceholder": "Krátky popis pozorovania...",
@@ -290,6 +291,9 @@ export const sk = {
   "map.station.noMatchDesc": "Skúste iný názov alebo vymažte vyhľadávanie.",
   "map.station.recordsUnavailable":
     "Rekordy sa prepočítavajú raz denne — pre túto stanicu zatiaľ nie sú k dispozícii.",
+  "map.station.unverified": "neoverené",
+  "map.station.unverifiedNote":
+    "Neoverené: hodnota zo stanice prekonáva úradný rekord Slovenska (40,3 °C alebo −41 °C).",
   "map.station.recordMaxTemp": "Najvyššia teplota",
   "map.station.recordMinTemp": "Najnižšia teplota",
   "map.station.recordMaxGust": "Najsilnejší náraz vetra",

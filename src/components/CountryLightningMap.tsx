@@ -1,3 +1,4 @@
+import { logError } from "@/lib/log-error";
 import MapFullscreen from "@/components/MapFullscreen";
 import { useCallback, useEffect, useMemo, useState } from "react";
 import { MapContainer, GeoJSON, CircleMarker, Tooltip, useMap } from "react-leaflet";
@@ -93,7 +94,7 @@ export default function CountryLightningMap({ country }: { country: Country }) {
       .then((d: FeatureCollection) => {
         if (!cancel) setGeo(d);
       })
-      .catch(() => {});
+      .catch(logError("CountryLightningMap"));
     return () => {
       cancel = true;
     };

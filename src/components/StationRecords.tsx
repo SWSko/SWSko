@@ -2,6 +2,7 @@ import { useQuery } from "@tanstack/react-query";
 import { getStationRecords } from "@/lib/station-records.functions";
 import { useT } from "@/i18n";
 import { fmtC } from "@/lib/format-num";
+import { isUnverifiedTemp } from "@/lib/temp-quality";
 
 function dt(iso: string | null): string {
   if (!iso) return "";
@@ -51,11 +52,13 @@ export default function StationRecords({ stationId }: { stationId: string }) {
     return <p className="text-xs text-muted-foreground">{t("map.station.recordsUnavailable")}</p>;
   }
 
+  const tempText = (v: number) =>
+    isUnverifiedTemp(v) ? `${fmtC(v)} (${t("map.station.unverified")})` : fmtC(v);
   const rows: Array<[string, string, string]> = [];
   if (data.maxTemp != null)
-    rows.push([t("map.station.recordMaxTemp"), `${fmtC(data.maxTemp)}`, dt(data.maxTempAt)]);
+    rows.push([t("map.station.recordMaxTemp"), tempText(data.maxTemp), dt(data.maxTempAt)]);
   if (data.minTemp != null)
-    rows.push([t("map.station.recordMinTemp"), `${fmtC(data.minTemp)}`, dt(data.minTempAt)]);
+    rows.push([t("map.station.recordMinTemp"), tempText(data.minTemp), dt(data.minTempAt)]);
   if (data.maxGust != null)
     rows.push([
       t("map.station.recordMaxGust"),
@@ -78,6 +81,9 @@ export default function StationRecords({ stationId }: { stationId: string }) {
       {rows.map(([l, v, w]) => (
         <Row key={l} label={l} value={v} when={w} />
       ))}
+      {(isUnverifiedTemp(data.maxTemp) || isUnverifiedTemp(data.minTemp)) && (
+        <p className="pt-1 text-[11px] text-muted-foreground">{t("map.station.unverifiedNote")}</p>
+      )}
       {data.sinceDay && (
         <p className="pt-1 text-[11px] text-muted-foreground">
           {t("map.station.recordsSince", { date: d(data.sinceDay) })}

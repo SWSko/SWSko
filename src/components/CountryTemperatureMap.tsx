@@ -1,3 +1,4 @@
+import { logError } from "@/lib/log-error";
 import { useIsMobile } from "@/hooks/use-mobile";
 import MapInfo from "@/components/MapInfo";
 import MapFullscreen from "@/components/MapFullscreen";
@@ -105,7 +106,7 @@ export default function CountryTemperatureMap({
       .then((d: FeatureCollection) => {
         if (alive) setGeo(d);
       })
-      .catch(() => undefined);
+      .catch(logError("CountryTemperatureMap"));
     return () => {
       alive = false;
     };

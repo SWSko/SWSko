@@ -1,3 +1,4 @@
+import { allRows } from "@/lib/all-rows";
 import { SNOW_JAV } from "./snow";
 /**
  * Serverové generovanie grafík pre sociálne siete.
@@ -38,7 +39,7 @@ export async function loadRecentReports(): Promise<Report[]> {
     .neq("typ_javu", SNOW_JAV)
     .gte("created_at", cutoff)
     .order("created_at", { ascending: false })
-    .limit(200);
+    .limit(1000);
   return (data ?? []) as unknown as Report[];
 }
 
@@ -48,12 +49,16 @@ export async function loadLightning(
 ): Promise<{ strikes: StrikePoint[]; cells: StormCell[] }> {
   const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
   const cutoff = new Date(Date.now() - LIGHTNING_WINDOW_MIN * 60_000).toISOString();
-  const { data } = await supabaseAdmin
-    .from("lightning_strikes")
-    .select("lat, lon, struck_at")
-    .gte("struck_at", cutoff)
-    .limit(8000);
-  const strikes: StrikePoint[] = (data ?? [])
+  const data = await allRows((from, to) =>
+    supabaseAdmin
+      .from("lightning_strikes")
+      .select("lat, lon, struck_at")
+      .gte("struck_at", cutoff)
+      .order("struck_at", { ascending: false })
+      .order("id")
+      .range(from, to),
+  ).catch(() => []);
+  const strikes: StrikePoint[] = data
     .map((s) => ({
       lat: Number(s.lat),
       lon: Number(s.lon),

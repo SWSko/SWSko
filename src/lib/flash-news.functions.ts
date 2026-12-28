@@ -51,6 +51,24 @@ export function withForecastTitles(
   });
 }
 
+/** Adresa aktuality, na ktorú automatická flash správa odkazuje. */
+export const flashArticleSlug = (n: Pick<FlashNews, "source" | "link">) =>
+  n.source === "article" ? (n.link?.match(/^\/aktuality\/([a-z0-9-]+)$/)?.[1] ?? null) : null;
+
+/** To isté pre aktuality: vždy platný nadpis, stiahnutá alebo zmazaná aktualita sa vynechá. */
+export function withArticleTitles(
+  news: FlashNews[],
+  articles: { slug: string; title: string }[],
+): FlashNews[] {
+  const titles = new Map(articles.map((a) => [a.slug, a.title]));
+  return news.flatMap((n) => {
+    const slug = flashArticleSlug(n);
+    if (!slug) return [n];
+    const title = titles.get(slug);
+    return title ? [{ ...n, message: title }] : [];
+  });
+}
+
 const countryInput = z.object({
   country: z.enum(["SK", "CZ", "AT", "PL", "HU"]).default("SK"),
 });
@@ -74,14 +92,24 @@ export const listActiveFlashNews = createServerFn({ method: "GET" })
       .parse(data ?? [])
       .filter((n) => !n.expires_at || new Date(n.expires_at).getTime() > now);
     const ids = active.flatMap((n) => flashForecastId(n) ?? []);
-    if (!ids.length) return active;
-    const { data: forecasts, error: forecastError } = await supabase
-      .from("forecasts")
-      .select("id, title")
-      .in("id", ids)
-      .eq("is_published", true);
+    const slugs = active.flatMap((n) => flashArticleSlug(n) ?? []);
+    const [forecasts, articles] = await Promise.all([
+      ids.length
+        ? supabase.from("forecasts").select("id, title").in("id", ids).eq("is_published", true)
+        : null,
+      slugs.length
+        ? supabase
+            .from("articles")
+            .select("slug, title")
+            .in("slug", slugs)
+            .eq("status", "published")
+        : null,
+    ]);
     // pri výpadku radšej uložený text ako žiadna správa
-    return forecastError ? active : withForecastTitles(active, forecasts ?? []);
+    let out = active;
+    if (forecasts?.data) out = withForecastTitles(out, forecasts.data);
+    if (articles?.data) out = withArticleTitles(out, articles.data);
+    return out;
   });
 
 export const listAllFlashNews = createServerFn({ method: "GET" })

@@ -1,3 +1,4 @@
+import { logError } from "@/lib/log-error";
 import MapFullscreen from "@/components/MapFullscreen";
 import { useEffect, useMemo, useState } from "react";
 import { MapContainer, GeoJSON, ImageOverlay, useMap } from "react-leaflet";
@@ -130,7 +131,7 @@ export default function CountryRadarMap({ country }: { country: Country }) {
       .then((d: FeatureCollection) => {
         if (!cancel) setGeo(d);
       })
-      .catch(() => {});
+      .catch(logError("CountryRadarMap"));
     return () => {
       cancel = true;
     };

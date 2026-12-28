@@ -1,3 +1,4 @@
+import { allRows } from "@/lib/all-rows";
 import { createServerSupabaseClient } from "@/lib/supabase-helpers";
 import { SHMU_STATION_MAP } from "@/lib/shmu-stations";
 import { tzOffsetMs } from "@/lib/temp-window.server";
@@ -301,13 +302,17 @@ export async function fetchStationRecentGusts(minutes = 60): Promise<StationDayG
   // záloha: 10-minútové snímky staníc, ak minútové dáta SHMÚ nie sú dostupné
   {
     const supabase = createServerSupabaseClient();
-    const { data } = await supabase
-      .from("station_history")
-      .select("station_id, gust, wind_dir, measured_at")
-      .not("gust", "is", null)
-      .gte("measured_at", new Date(fromMs - 10 * 60_000).toISOString())
-      .limit(2000);
-    for (const r of data ?? []) {
+    const rows = await allRows((from, to) =>
+      supabase
+        .from("station_history")
+        .select("station_id, gust, wind_dir, measured_at")
+        .not("gust", "is", null)
+        .gte("measured_at", new Date(fromMs - 10 * 60_000).toISOString())
+        .order("measured_at", { ascending: false })
+        .order("station_id")
+        .range(from, to),
+    ).catch(() => []);
+    for (const r of rows) {
       const ind = Number(String(r.station_id).replace(/\D/g, ""));
       const gust = Number(r.gust);
       if (!ind || !Number.isFinite(gust) || gust <= 0) continue;

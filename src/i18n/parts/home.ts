@@ -114,6 +114,7 @@ export const sk = {
   "home.snow.mapAlt": "Mapa predpovede snehu nad Slovenskom",
   "home.snow.legendTitle": "Očakávaná výška novej snehovej pokrývky",
 
+  "home.stale.age": "Posledné meranie staníc o {time} (pred {min} min)",
   "home.stale.title": "Merania nie sú aktuálne",
   "home.stale.noData":
     "Zo SHMÚ sa momentálne nedarí načítať žiadne merania. Zobrazené hodnoty môžu chýbať alebo byť neúplné.",

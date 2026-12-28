@@ -1,5 +1,6 @@
 import type { CountryCode } from "@/lib/countries";
 import { createServerFn } from "@tanstack/react-start";
+import type { SupabaseClient } from "@supabase/supabase-js";
 import { z } from "zod";
 import { createServerSupabaseClient } from "./supabase-helpers";
 
@@ -67,7 +68,7 @@ export type StationDailyRow = {
 
 /**
  * Denné záznamy stanice za posledných 7 dní — minimum, maximum a najsilnejší
- * náraz vetra. Počíta sa priamo z uložených meraní danej krajiny.
+ * náraz vetra.
  */
 export const getStationDailyLog = createServerFn({ method: "GET" })
   .validator((input: unknown) =>
@@ -81,6 +82,24 @@ export const getStationDailyLog = createServerFn({ method: "GET" })
   )
   .handler(async ({ data }): Promise<StationDailyRow[]> => {
     const supabase = createServerSupabaseClient();
+    // trvalý denný záznam (migrácia 0028, vo vygenerovaných typoch ešte nie je)
+    const log = await (supabase as unknown as SupabaseClient)
+      .from("station_daily_log")
+      .select("day, min_temp, max_temp, max_gust")
+      .eq("country", data.country)
+      .eq("station_id", data.stationId)
+      .order("day", { ascending: false })
+      .limit(7);
+    if (!log.error && log.data?.length) {
+      const n = (v: unknown) => (v == null ? null : Number(v));
+      return log.data.map((r) => ({
+        day: r.day as string,
+        minTemp: n(r.min_temp),
+        maxTemp: n(r.max_temp),
+        maxGust: n(r.max_gust),
+      }));
+    }
+    // kým záznam neexistuje, počítame z podrobnej histórie (48 hodín)
     const since = new Date(Date.now() - 7 * 24 * 3600_000).toISOString();
     const { data: rows, error } = await supabase
       .from(historyTable(data.country))

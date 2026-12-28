@@ -46,6 +46,7 @@ function WindPage() {
   ] as const;
   return (
     <MapPageLayout
+      stationData
       title={t("map.page.wind.title")}
       description={view === "gusts" ? t("map.page.wind.intro") : t("map.page.wind.introDirection")}
       icon={Wind}

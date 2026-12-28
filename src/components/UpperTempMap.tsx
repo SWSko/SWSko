@@ -1,3 +1,4 @@
+import { logError } from "@/lib/log-error";
 import MapFullscreen from "@/components/MapFullscreen";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { MapContainer, TileLayer, useMap, useMapEvents, Popup } from "react-leaflet";
@@ -142,7 +143,7 @@ function useGeo(url: string, outline = false) {
         }
         if (!off) setG(geoLines(geo));
       })
-      .catch(() => {});
+      .catch(logError("UpperTempMap"));
     return () => {
       off = true;
     };

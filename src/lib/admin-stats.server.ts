@@ -1,3 +1,4 @@
+import { allRows } from "@/lib/all-rows";
 import type { PushStats, ReportStats, StationHealthStats } from "@/lib/admin-stats";
 import { SHMU_STATIONS } from "@/lib/shmu-stations";
 import { summarizeHealth, type StationHealthRow } from "@/lib/station-health";
@@ -62,21 +63,32 @@ export async function loadPushStats(): Promise<PushStats> {
   const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
   const now = Date.now();
   const [subs, bell, cooldowns] = await Promise.all([
-    supabaseAdmin.from("push_subscriptions").select("user_id, created_at").limit(5000),
-    supabaseAdmin
-      .from("notifications")
-      .select("type")
-      .gte("created_at", new Date(now - 86_400_000).toISOString())
-      .limit(5000),
-    supabaseAdmin
-      .from("push_cooldowns")
-      .select("key, sent_at")
-      .order("sent_at", { ascending: false })
-      .limit(5000),
+    allRows((from, to) =>
+      supabaseAdmin
+        .from("push_subscriptions")
+        .select("user_id, created_at")
+        .order("id")
+        .range(from, to),
+    ),
+    allRows((from, to) =>
+      supabaseAdmin
+        .from("notifications")
+        .select("type")
+        .gte("created_at", new Date(now - 86_400_000).toISOString())
+        .order("id")
+        .range(from, to),
+    ),
+    allRows((from, to) =>
+      supabaseAdmin
+        .from("push_cooldowns")
+        .select("key, sent_at")
+        .order("sent_at", { ascending: false })
+        .order("key")
+        .range(from, to),
+    ),
   ]);
-  for (const res of [subs, bell, cooldowns]) if (res.error) throw new Error(res.error.message);
 
-  const list = subs.data ?? [];
+  const list = subs;
   const userIds = [...new Set(list.map((s) => s.user_id).filter((id): id is string => !!id))];
   const profiles: Array<Record<string, unknown>> = [];
   for (let i = 0; i < userIds.length; i += 150) {
@@ -93,7 +105,7 @@ export async function loadPushStats(): Promise<PushStats> {
   const okresy = tally(profiles.map((p) => String(p["home_okres"] ?? "").trim()).filter(Boolean));
   const targeted = new Map<string, Set<string>>();
   const counts = new Map<string, number>();
-  for (const row of cooldowns.data ?? []) {
+  for (const row of cooldowns) {
     const [country, kind, ...rest] = row.key.split(":");
     if (!country || !kind) continue;
     counts.set(kind, (counts.get(kind) ?? 0) + 1);
@@ -101,7 +113,7 @@ export async function loadPushStats(): Promise<PushStats> {
     if (rest.length) set.add(`${rest.join(":")} (${country})`);
     targeted.set(kind, set);
   }
-  const sent = (cooldowns.data ?? []).map((c) => c.sent_at).sort();
+  const sent = cooldowns.map((c) => c.sent_at).sort();
 
   return {
     total: list.length,
@@ -122,7 +134,7 @@ export async function loadPushStats(): Promise<PushStats> {
     ).map(([code, n]) => ({ code, n })),
     okresy: okresy.map(([okres, n]) => ({ okres, n })),
     noOkres: profiles.filter((p) => !String(p["home_okres"] ?? "").trim()).length,
-    bell24: tally((bell.data ?? []).map((b) => b.type)).map(([type, n]) => ({ type, n })),
+    bell24: tally(bell.map((b) => b.type)).map(([type, n]) => ({ type, n })),
     targeted: [...counts.entries()]
       .sort((a, b) => b[1] - a[1])
       .map(([kind, n]) => ({

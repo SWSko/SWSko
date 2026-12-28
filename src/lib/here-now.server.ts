@@ -1,3 +1,4 @@
+import { allRows } from "@/lib/all-rows";
 import { SNOW_JAV } from "./snow";
 /**
  * Serverový výpočet prehľadu „Tu a teraz“ pre zadané GPS súradnice.
@@ -113,11 +114,17 @@ export async function buildHereNow(
       .or(activeReportsFilter(now))
       .order("created_at", { ascending: false })
       .limit(300),
-    supabase
-      .from("lightning_strikes")
-      .select("lat, lon")
-      .gte("struck_at", new Date(now - LIGHTNING_WINDOW_MS).toISOString())
-      .limit(4000),
+    allRows((from, to) =>
+      supabase
+        .from("lightning_strikes")
+        .select("lat, lon")
+        .gte("struck_at", new Date(now - LIGHTNING_WINDOW_MS).toISOString())
+        .order("struck_at", { ascending: false })
+        .order("id")
+        .range(from, to),
+    )
+      .then((data) => ({ data }))
+      .catch(() => ({ data: [] })),
     fetchShmuPrecipGrid(0).catch(() => null),
   ]);
 

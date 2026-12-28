@@ -38,6 +38,8 @@ type MapPageLayoutProps = {
   shareTitle?: string;
   /** mapa sa už sama vykresľuje len na klientovi */
   raw?: boolean;
+  /** mapa stojí na meraniach staníc – ukáže, z kedy sú */
+  stationData?: boolean;
 };
 
 export default function MapPageLayout({
@@ -54,6 +56,7 @@ export default function MapPageLayout({
   wide,
   shareTitle,
   raw,
+  stationData,
 }: MapPageLayoutProps) {
   const location = useLocation();
   return (
@@ -63,7 +66,7 @@ export default function MapPageLayout({
         wide ? "max-w-6xl" : "max-w-5xl",
       )}
     >
-      <MapTabs />
+      <MapTabs showAge={stationData} />
       <header className="mb-6 flex items-start gap-3">
         <span
           className={cn("flex h-10 w-10 shrink-0 items-center justify-center rounded-xl", {

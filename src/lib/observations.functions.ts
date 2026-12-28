@@ -1,3 +1,4 @@
+import { allRows } from "@/lib/all-rows";
 import { createServerFn } from "@tanstack/react-start";
 import { setResponseHeader } from "@tanstack/react-start/server";
 import { cached } from "@/lib/server-cache";
@@ -91,12 +92,17 @@ export const listStationExtremeDays = createServerFn({ method: "GET" }).handler(
     setResponseHeader("Cache-Control", "public, max-age=300, s-maxage=900");
     return cached("station-extreme-days", 5 * 60_000, async () => {
       const supabase = createServerSupabaseClient();
-      const { data } = await supabase
-        .from("station_daily_extremes")
-        .select("day")
-        .order("day", { ascending: false })
-        .limit(5000);
-      return [...new Set((data ?? []).map((r) => r.day as string))];
+      // stačia tri stanice, ktoré merajú každý deň (celá tabuľka má za rok desiatky tisíc riadkov)
+      const data = await allRows((from, to) =>
+        supabase
+          .from("station_daily_extremes")
+          .select("day")
+          .in("station_id", [11816, 11934, 11968])
+          .order("day", { ascending: false })
+          .order("station_id")
+          .range(from, to),
+      );
+      return [...new Set(data.map((r) => r.day as string))];
     });
   },
 );

@@ -1,3 +1,4 @@
+import { allRows } from "@/lib/all-rows";
 import { createServerFn } from "@tanstack/react-start";
 import { z } from "zod";
 
@@ -62,16 +63,14 @@ export const listTopicPosts = createServerFn({ method: "GET" })
 export const listTopicPostCounts = createServerFn({ method: "GET" }).handler(
   async (): Promise<Record<string, number>> => {
     const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
-    const { data, error } = await supabaseAdmin
-      .from("discussion_posts")
-      .select("topic_id")
-      .limit(20000);
-    if (error) {
-      console.error("listTopicPostCounts", error.message);
-      return {};
-    }
+    const data = await allRows((from, to) =>
+      supabaseAdmin.from("discussion_posts").select("topic_id").order("id").range(from, to),
+    ).catch((e: unknown) => {
+      console.error("listTopicPostCounts", e);
+      return [];
+    });
     const counts: Record<string, number> = {};
-    for (const row of data ?? []) counts[row.topic_id] = (counts[row.topic_id] ?? 0) + 1;
+    for (const row of data) counts[row.topic_id] = (counts[row.topic_id] ?? 0) + 1;
     return counts;
   },
 );

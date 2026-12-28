@@ -1,6 +1,7 @@
 import { createServerFn } from "@tanstack/react-start";
 import { z } from "zod";
 import { requireSupabaseAuth } from "@/integrations/supabase/auth-middleware";
+import { assertStaff } from "./staff-check";
 import { createServerSupabaseClient, slugify } from "./supabase-helpers";
 
 const slugField = z
@@ -152,6 +153,7 @@ export const saveArticle = createServerFn({ method: "POST" })
   .middleware([requireSupabaseAuth])
   .validator((input) => articleFormSchema.parse(input))
   .handler(async ({ data, context }) => {
+    await assertStaff(context);
     const values = {
       title: data.title,
       slug: data.slug,
@@ -169,7 +171,7 @@ export const saveArticle = createServerFn({ method: "POST" })
     if (data.id) {
       const { data: prev } = await context.supabase
         .from("articles")
-        .select("status")
+        .select("status, slug")
         .eq("id", data.id)
         .maybeSingle();
       const { data: article, error } = await context.supabase
@@ -179,6 +181,13 @@ export const saveArticle = createServerFn({ method: "POST" })
         .select("slug")
         .single();
       if (error) throw error;
+      // zmenená adresa článku: odkaz vo Flash news musí ísť na novú
+      if (prev?.slug && prev.slug !== data.slug) {
+        await context.supabase
+          .from("flash_news")
+          .update({ link: `/aktuality/${data.slug}` })
+          .eq("link", `/aktuality/${prev.slug}`);
+      }
       if (data.status === "published" && prev?.status !== "published") {
         await flashForPublishedArticle(context.supabase, data.title, data.slug, context.userId);
       }
@@ -206,6 +215,7 @@ export const deleteArticle = createServerFn({ method: "POST" })
   .middleware([requireSupabaseAuth])
   .validator((input: { id: string }) => input)
   .handler(async ({ data, context }) => {
+    await assertStaff(context);
     const { error } = await context.supabase.from("articles").delete().eq("id", data.id);
     if (error) throw error;
     return { ok: true };

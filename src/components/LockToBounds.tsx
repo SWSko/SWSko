@@ -1,3 +1,4 @@
+import { logError } from "@/lib/log-error";
 import { useEffect, useState } from "react";
 import { GeoJSON, Pane, useMap } from "react-leaflet";
 import type { FeatureCollection } from "geojson";
@@ -48,7 +49,7 @@ export function useSkOutline() {
     let cancel = false;
     loadGeo()
       .then((d) => !cancel && setG(outlineOf(d)))
-      .catch(() => {});
+      .catch(logError("LockToBounds"));
     return () => {
       cancel = true;
     };
@@ -87,7 +88,7 @@ export function CountryBorders({ zIndex = 620 }: { zIndex?: number }) {
     fetch("/data/europe-borders.geojson?v=2")
       .then((r) => r.json())
       .then((d: FeatureCollection) => !cancel && setG(d))
-      .catch(() => {});
+      .catch(logError("LockToBounds"));
     return () => {
       cancel = true;
     };

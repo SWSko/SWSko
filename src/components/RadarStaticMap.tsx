@@ -1,5 +1,6 @@
 // @refresh reset
 // Leaflet instances must be remounted, not retained after Fast Refresh cleanup.
+import { logError } from "@/lib/log-error";
 import MapFullscreen from "@/components/MapFullscreen";
 import { useEffect, useMemo, useState } from "react";
 import { useNavigate } from "@tanstack/react-router";
@@ -47,7 +48,7 @@ export default function RadarStaticMap() {
       .then((d: FeatureCollection) => {
         if (!cancel) setGeo(d);
       })
-      .catch(() => {});
+      .catch(logError("RadarStaticMap"));
     return () => {
       cancel = true;
     };

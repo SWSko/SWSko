@@ -1,3 +1,4 @@
+import { allRows } from "@/lib/all-rows";
 import { SNOW_JAV } from "./snow";
 /**
  * Hodinový príspevok na Facebook: vždy radar a mapa hlásení, pri búrke aj
@@ -88,12 +89,19 @@ export async function collectSituation(_origin?: string): Promise<HourlySituatio
       .neq("typ_javu", SNOW_JAV)
       .gte("created_at", since)
       .not("okres", "is", null)
-      .limit(500),
-    supabaseAdmin
-      .from("lightning_strikes")
-      .select("okres, lat, lon")
-      .gte("struck_at", strikesSince)
-      .limit(5000),
+      .order("created_at", { ascending: false })
+      .limit(1000),
+    allRows((from, to) =>
+      supabaseAdmin
+        .from("lightning_strikes")
+        .select("okres, lat, lon")
+        .gte("struck_at", strikesSince)
+        .order("struck_at", { ascending: false })
+        .order("id")
+        .range(from, to),
+    )
+      .then((data) => ({ data }))
+      .catch(() => ({ data: [] })),
     import("@/lib/shmu-wind.server").then((m) => m.fetchLatestGusts()).catch(() => []),
     import("@/lib/shmu-current.server").then((m) => m.fetchShmuReadings()).catch(() => []),
   ]);

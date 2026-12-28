@@ -80,7 +80,7 @@ function PocasiePage() {
           </div>
         </header>
 
-        <StaleDataNotice />
+        <StaleDataNotice showAge />
 
         <div className="mb-5 inline-flex rounded-lg border border-border bg-card/60 p-1 backdrop-blur">
           {(

@@ -1,3 +1,4 @@
+import { articleDate } from "@/lib/article-date";
 import { createFileRoute, Link, notFound, useLocation } from "@tanstack/react-router";
 import { RichContent } from "@/components/RichContent";
 import { stripImageMarkers } from "@/lib/inline-images";
@@ -68,15 +69,6 @@ export const Route = createFileRoute("/aktuality/$slug")({
   },
 });
 
-function formatDate(date: string | null) {
-  if (!date) return "";
-  return new Date(date).toLocaleDateString("sk-SK", {
-    day: "numeric",
-    month: "long",
-    year: "numeric",
-  });
-}
-
 function ArticleDetailPage() {
   const { article } = Route.useLoaderData() as {
     article: {
@@ -120,7 +112,7 @@ function ArticleDetailPage() {
             </span>
             <span className="flex items-center gap-1 text-muted-foreground">
               <CalendarIcon className="h-4 w-4" />
-              {formatDate(article.published_at)}
+              {articleDate(article.published_at)}
             </span>
           </div>
           <h1 className="text-3xl font-bold tracking-tight text-foreground sm:text-4xl lg:text-5xl">

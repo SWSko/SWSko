@@ -30,6 +30,7 @@ import {
 } from "recharts";
 import {
   getContentStats,
+  getDataHealth,
   getJobRuns,
   getVisitStats,
   type StatsPeriod,
@@ -679,9 +680,16 @@ function JobRunsPanel() {
     queryFn: () => fetchJobs(),
     staleTime: 60_000,
   });
+  const fetchHealth = useServerFn(getDataHealth);
+  const { data: health } = useQuery({
+    queryKey: ["data-health"],
+    queryFn: () => fetchHealth(),
+    staleTime: 60_000,
+  });
+  const issues = health ?? [];
   const failing = (data ?? []).filter((j) => j.last && !j.last.ok).length;
   const stale = (data ?? []).filter((j) => j.stale).length;
-  const bad = failing + stale;
+  const bad = failing + stale + issues.length;
 
   return (
     <details className="group mt-12 rounded-xl border border-border/60 bg-card/30 p-4">
@@ -695,6 +703,7 @@ function JobRunsPanel() {
             {data
               ? bad
                 ? [
+                    issues.length ? `neobnovuje sa: ${issues.length}` : "",
                     failing ? `${failing} z ${data.length} úloh naposledy zlyhalo` : "",
                     stale ? `${stale} ${stale === 1 ? "úloha nebeží" : "úlohy nebežia"}` : "",
                   ]
@@ -716,6 +725,16 @@ function JobRunsPanel() {
         <ChevronDownIcon className="h-4 w-4 text-muted-foreground transition-transform group-open:rotate-180" />
       </summary>
 
+      {issues.length > 0 && (
+        <ul className="mt-4 space-y-1 rounded-lg border border-destructive/40 bg-destructive/10 px-3 py-2 text-sm">
+          {issues.map((i) => (
+            <li key={i.text}>
+              {i.text}{" "}
+              <span className="text-muted-foreground">(zistené {relativeTime(i.since)})</span>
+            </li>
+          ))}
+        </ul>
+      )}
       {isLoading && <Loading />}
       {error && <ErrorBox>Prehľad automatiky sa nepodarilo načítať.</ErrorBox>}
       {data && data.length === 0 && (

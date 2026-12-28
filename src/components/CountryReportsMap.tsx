@@ -1,3 +1,4 @@
+import { logError } from "@/lib/log-error";
 import { useCallback, useEffect, useMemo, useState } from "react";
 import type { FeatureCollection } from "geojson";
 import { useQuery } from "@tanstack/react-query";
@@ -60,7 +61,7 @@ export default function CountryReportsMap({ country }: { country: Country }) {
       .then((d: FeatureCollection) => {
         if (!cancel) setGeo(d);
       })
-      .catch(() => {});
+      .catch(logError("CountryReportsMap"));
     return () => {
       cancel = true;
     };

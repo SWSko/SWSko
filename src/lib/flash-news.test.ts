@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { withForecastTitles, type FlashNews } from "./flash-news.functions";
+import { withArticleTitles, withForecastTitles, type FlashNews } from "./flash-news.functions";
 import { stormFlashMessage } from "./lightning.server";
 
 describe("withForecastTitles", () => {
@@ -34,6 +34,28 @@ describe("withForecastTitles", () => {
       flash({ link: "/cz/predpoved" }),
     ];
     expect(withForecastTitles(other, [])).toEqual(other);
+  });
+});
+
+describe("withArticleTitles", () => {
+  const news: FlashNews = {
+    id: "1",
+    message: "Starý nadpis",
+    severity: "info",
+    source: "article",
+    is_active: true,
+    author_name: null,
+    published_at: "2026-12-28T18:59:00Z",
+    expires_at: null,
+    link: "/aktuality/obdobie-dni-2212---27122026",
+    country: "SK",
+  };
+
+  it("ukáže aktuálny nadpis aktuality a stiahnutú vynechá", () => {
+    const slug = "obdobie-dni-2212---27122026";
+    expect(withArticleTitles([news], [{ slug, title: "Nový" }])[0]?.message).toBe("Nový");
+    expect(withArticleTitles([news], [])).toEqual([]);
+    expect(withArticleTitles([{ ...news, source: "manual" }], [])).toHaveLength(1);
   });
 });
 

@@ -1,3 +1,4 @@
+import { logError } from "@/lib/log-error";
 import MapFullscreen from "@/components/MapFullscreen";
 import SingleReportImageButton from "@/components/SingleReportImageButton";
 import ReportStillValid from "@/components/ReportStillValid";
@@ -207,7 +208,7 @@ export default function ReportsMap({
       .then((d) => {
         if (!cancel) setGeo(d);
       })
-      .catch(() => {});
+      .catch(logError("ReportsMap"));
     return () => {
       cancel = true;
     };

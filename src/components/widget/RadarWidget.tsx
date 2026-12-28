@@ -1,3 +1,4 @@
+import { logError } from "@/lib/log-error";
 import { useEffect, useMemo, useRef, useState } from "react";
 import { MapContainer, GeoJSON, ImageOverlay, useMap } from "react-leaflet";
 import L from "leaflet";
@@ -85,7 +86,7 @@ export default function RadarWidget({
       .then((d: FeatureCollection) => {
         if (!cancel) setGeo(d);
       })
-      .catch(() => {});
+      .catch(logError("RadarWidget"));
     return () => {
       cancel = true;
     };

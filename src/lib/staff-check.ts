@@ -12,3 +12,8 @@ export async function isStaff(context: {
   ]);
   return admin.data === true || moderator.data === true;
 }
+
+/** Zastaví serverovú funkciu, ak ju nevolá admin ani moderátor. */
+export async function assertStaff(context: Parameters<typeof isStaff>[0]): Promise<void> {
+  if (!(await isStaff(context))) throw new Error("Nemáš oprávnenie.");
+}

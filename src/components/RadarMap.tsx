@@ -1,5 +1,6 @@
 // @refresh reset
 // Leaflet instances must be remounted, not retained after Fast Refresh cleanup.
+import { logError } from "@/lib/log-error";
 import MapFullscreen from "@/components/MapFullscreen";
 import { useEffect, useMemo, useRef, useState } from "react";
 import { MapContainer, TileLayer, LayerGroup, WMSTileLayer, ImageOverlay } from "react-leaflet";
@@ -122,7 +123,7 @@ export default function RadarMap() {
         setFrames(past);
         setIndex(past.length - 1);
       })
-      .catch(() => {});
+      .catch(logError("RadarMap"));
     return () => {
       cancelled = true;
     };

@@ -1,3 +1,4 @@
+import { logError } from "@/lib/log-error";
 import { useEffect, useRef, useState } from "react";
 import { useT, useLanguage, HTML_LANG } from "@/i18n";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
@@ -79,7 +80,7 @@ export function NotificationBell() {
       navigator.serviceWorker.ready
         .then((reg) => reg.pushManager.getSubscription())
         .then((sub) => (sub ? fn(sub.endpoint) : null))
-        .catch(() => {});
+        .catch(logError("NotificationBell"));
     };
     // odber prehliadača znovu uložíme (obnoví ho, ak ho server medzičasom zmazal) a priradíme účtu
     const SYNC_KEY = "sws-push-synced";
@@ -91,7 +92,7 @@ export function NotificationBell() {
         .then((reg) => reg.pushManager.getSubscription())
         .then((sub) => (sub ? savePushSubscription(sub) : null))
         .then(() => sessionStorage.setItem(SYNC_KEY, userId))
-        .catch(() => {});
+        .catch(logError("NotificationBell"));
     };
     supabase.auth.getSession().then(({ data }) => {
       setSignedIn(!!data.session);

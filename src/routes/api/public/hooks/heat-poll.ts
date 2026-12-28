@@ -6,6 +6,7 @@ import { runJob } from "@/lib/job-runs.server";
  * mráz len ako push používateľom so zapnutým upozornením (do mapy sa nepridáva).
  * Ráno po siedmej odtiaľto odchádza aj súhrn pre domovský okres (morning-push).
  * O 6:00 zverejní aktualitu s novinkami na webe (release-notes).
+ * Stráži, či sa dáta a úlohy obnovujú (data-health), a pri výpadku upozorní tím.
  * Popritom predlžuje hlásenia hmly a poľadovice, ak ich stanica SHMÚ stále meria.
  */
 export const Route = createFileRoute("/api/public/hooks/heat-poll")({
@@ -22,7 +23,8 @@ export const Route = createFileRoute("/api/public/hooks/heat-poll")({
           const { detectIceRisk } = await import("@/lib/ice-risk.server");
           const { sendMorningDigest } = await import("@/lib/morning-push.server");
           const { announceReleaseNotes } = await import("@/lib/release-notes.server");
-          const [heat, frostPush, quakePush, reportExtend, morning, iceRisk, novinky] =
+          const { checkDataHealth } = await import("@/lib/data-health.server");
+          const [heat, frostPush, quakePush, reportExtend, morning, iceRisk, novinky, dataHealth] =
             await Promise.all([
               detectHeat(supabaseAdmin, origin),
               detectFrostPush(supabaseAdmin, origin),
@@ -44,8 +46,21 @@ export const Route = createFileRoute("/api/public/hooks/heat-poll")({
               announceReleaseNotes(supabaseAdmin).catch((e: unknown) => ({
                 error: e instanceof Error ? e.message : String(e),
               })),
+              // upozorní tím, keď sa prestanú obnovovať merania, rekordy alebo úlohy
+              checkDataHealth(supabaseAdmin).catch((e: unknown) => ({
+                error: e instanceof Error ? e.message : String(e),
+              })),
             ]);
-          return { heat, frostPush, quakePush, reportExtend, morning, iceRisk, novinky };
+          return {
+            heat,
+            frostPush,
+            quakePush,
+            reportExtend,
+            morning,
+            iceRisk,
+            novinky,
+            dataHealth,
+          };
         });
       },
     },

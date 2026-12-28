@@ -1,3 +1,4 @@
+import { logError } from "@/lib/log-error";
 import { useEffect, useState } from "react";
 import { useMap } from "react-leaflet";
 import type { LatLngBoundsLiteral } from "leaflet";
@@ -129,7 +130,7 @@ export default function ShearBarbs({
     setGrid(null);
     loadGrid(url)
       .then((g) => alive && setGrid(g))
-      .catch(() => {});
+      .catch(logError("ShearBarbs"));
     return () => {
       alive = false;
     };

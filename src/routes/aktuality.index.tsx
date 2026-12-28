@@ -1,3 +1,4 @@
+import { articleDate } from "@/lib/article-date";
 import { createFileRoute, Link } from "@tanstack/react-router";
 import { useT } from "@/i18n";
 import { EmptyState } from "@/components/DataState";
@@ -34,15 +35,6 @@ export const Route = createFileRoute("/aktuality/")({
   loader: async () => ({ articles: await listArticles() }),
 });
 
-function formatDate(date: string | null) {
-  if (!date) return "";
-  return new Date(date).toLocaleDateString("sk-SK", {
-    day: "numeric",
-    month: "long",
-    year: "numeric",
-  });
-}
-
 function AktualityPage() {
   const { articles } = Route.useLoaderData() as { articles: ArticleListItem[] };
   const t = useT();
@@ -78,7 +70,7 @@ function AktualityPage() {
                   meta={
                     <>
                       {a.category?.name ?? t("page.aktuality.category.default")} ·{" "}
-                      {formatDate(a.published_at)}
+                      {articleDate(a.published_at)}
                     </>
                   }
                 />
@@ -107,7 +99,7 @@ function AktualityPage() {
                       </span>
                       <span className="flex items-center gap-1 text-muted-foreground">
                         <CalendarIcon className="h-3 w-3" />
-                        {formatDate(article.published_at)}
+                        {articleDate(article.published_at)}
                       </span>
                     </div>
                     <Link

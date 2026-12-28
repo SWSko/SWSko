@@ -1,3 +1,4 @@
+import { logError } from "@/lib/log-error";
 import { useEffect, useMemo, useState, type ReactNode } from "react";
 import { MapContainer, GeoJSON, Marker, useMapEvent } from "react-leaflet";
 import L from "leaflet";
@@ -138,7 +139,7 @@ export default function StationValueMap({
       .then((d: FeatureCollection) => {
         if (alive) setGeo(d);
       })
-      .catch(() => undefined);
+      .catch(logError("StationValueMap"));
     return () => {
       alive = false;
     };

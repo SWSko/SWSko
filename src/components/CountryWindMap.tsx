@@ -1,3 +1,4 @@
+import { logError } from "@/lib/log-error";
 import MapInfo from "@/components/MapInfo";
 import MapFullscreen from "@/components/MapFullscreen";
 import { useHeatMode, useMapValues } from "@/lib/heat";
@@ -108,7 +109,7 @@ export default function CountryWindMap({ country }: { country: Exclude<CountryCo
       .then((d: FeatureCollection) => {
         if (alive) setGeo(d);
       })
-      .catch(() => undefined);
+      .catch(logError("CountryWindMap"));
     return () => {
       alive = false;
     };

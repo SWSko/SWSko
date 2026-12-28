@@ -9,6 +9,7 @@ import { toast } from "sonner";
 import { Camera, Loader2, LocateFixed, Send } from "lucide-react";
 import ObecAutocomplete from "@/components/ObecAutocomplete";
 import { useCurrentUser } from "@/hooks/useCurrentUser";
+import { useIsStaff } from "@/hooks/useIsStaff";
 import { JAV_TYPES, styleForJav } from "@/lib/jav-style";
 import { districtList } from "@/lib/district-lookup";
 import { createReport } from "@/lib/reports.functions";
@@ -98,6 +99,7 @@ export default function ReportForm({
   const [submitting, setSubmitting] = useState(false);
   const isSubmittingRef = useRef(false);
   const { user, isAuthed } = useCurrentUser();
+  const { isStaff } = useIsStaff();
   const defaultName = user?.displayName || user?.username || "";
   const [form, setForm] = useState({
     typ_javu: JAV_TYPES[0],
@@ -339,8 +341,8 @@ export default function ReportForm({
           <Label htmlFor="meno">{t("report.form.yourName")}</Label>
           <Input
             id="meno"
-            value={form.author_name}
-            disabled={submitting || !isAuthed}
+            value={isStaff ? form.author_name : defaultName}
+            disabled={submitting || !isStaff}
             onChange={(e) => setForm({ ...form, author_name: e.target.value })}
             placeholder={
               isAuthed ? t("report.form.namePlaceholder") : t("report.form.namePlaceholderGuest")
@@ -348,7 +350,11 @@ export default function ReportForm({
             maxLength={60}
           />
           <p className="mt-1 text-xs text-muted-foreground">
-            {isAuthed ? t("report.form.nameHintAuthed") : t("report.form.nameHintGuest")}
+            {isStaff
+              ? t("report.form.nameHintStaff")
+              : isAuthed
+                ? t("report.form.nameHintAuthed")
+                : t("report.form.nameHintGuest")}
           </p>
         </div>
       </div>

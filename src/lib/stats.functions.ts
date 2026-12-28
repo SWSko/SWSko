@@ -1,3 +1,6 @@
+import { isJobStale } from "@/lib/job-stale";
+import type { HealthState } from "@/lib/data-health";
+import { allRows } from "@/lib/all-rows";
 import { createServerFn } from "@tanstack/react-start";
 import { requireSupabaseAuth } from "@/integrations/supabase/auth-middleware";
 import { PAGE_TITLES } from "@/lib/page-titles";
@@ -195,37 +198,20 @@ export type JobSummary = {
   stale: boolean;
 };
 
-/** Ako často úloha beží (min); po dvojnásobku bez spustenia je „nebeží“. Predvolene 30 min. */
-const JOB_INTERVAL_MIN: Record<string, number> = {
-  "hourly-facebook": 60,
-  "daily-max-facebook": 24 * 60,
-  "night-min-facebook": 24 * 60,
-  "station-records-rebuild": 24 * 60,
-  "station-extremes-backfill": 24 * 60,
-  "temp-extremes-backfill": 24 * 60,
-  "forecast-snapshot": 24 * 60,
-  "forecast-evaluate": 24 * 60,
-  "forecast-snapshot-openmeteo": 24 * 60,
-};
-
-export function isJobStale(job: string, lastSeen: string | null, now = Date.now()): boolean {
-  if (!lastSeen) return false;
-  const interval = JOB_INTERVAL_MIN[job] ?? 30;
-  return now - new Date(lastSeen).getTime() > 2 * interval * 60_000 + 10 * 60_000;
-}
-
 /** Prehľad posledných behov automatiky (len pre adminov cez RLS). */
 export const getJobRuns = createServerFn({ method: "GET" })
   .middleware([requireSupabaseAuth])
   .handler(async ({ context }): Promise<JobSummary[]> => {
     const since = new Date(Date.now() - 24 * 3600_000).toISOString();
-    const { data, error } = await context.supabase
-      .from("job_runs")
-      .select("job, ok, error, duration_ms, created_at, detail")
-      .gte("created_at", since)
-      .order("created_at", { ascending: false })
-      .limit(2000);
-    if (error) throw error;
+    const data = await allRows((from, to) =>
+      context.supabase
+        .from("job_runs")
+        .select("job, ok, error, duration_ms, created_at, detail")
+        .gte("created_at", since)
+        .order("created_at", { ascending: false })
+        .order("id")
+        .range(from, to),
+    );
 
     const { data: beats } = await context.supabase
       .from("site_settings")
@@ -246,7 +232,7 @@ export const getJobRuns = createServerFn({ method: "GET" })
       lastSeen: null,
       stale: false,
     });
-    for (const row of (data ?? []) as JobRun[]) {
+    for (const row of data as JobRun[]) {
       const entry = map.get(row.job) ?? blank(row.job);
       map.set(row.job, entry);
       if (!entry.last) entry.last = row;
@@ -261,6 +247,21 @@ export const getJobRuns = createServerFn({ method: "GET" })
       entry.stale = isJobStale(entry.job, entry.lastSeen);
     }
     return [...map.values()].sort((a, b) => a.job.localeCompare(b.job));
+  });
+
+/** Čo sa na webe práve neobnovuje (zapisuje strážca dát každých 10 minút). */
+export const getDataHealth = createServerFn({ method: "GET" })
+  .middleware([requireSupabaseAuth])
+  .handler(async ({ context }): Promise<Array<{ text: string; since: string }>> => {
+    await requireStaff(context);
+    const { data, error } = await context.supabase
+      .from("site_settings")
+      .select("value")
+      .eq("key", "data-health")
+      .maybeSingle();
+    if (error) throw error;
+    const open = (data?.value as HealthState | undefined)?.open ?? {};
+    return Object.values(open).map(({ text, since }) => ({ text, since }));
   });
 
 /** Registrovaní používatelia podľa okresov (len admini a moderátori; iba súhrny). */

@@ -1,7 +1,6 @@
 import { createServerFn } from "@tanstack/react-start";
 import { z } from "zod";
 import { requireSupabaseAuth } from "@/integrations/supabase/auth-middleware";
-import { createServerSupabaseClient } from "./supabase-helpers";
 
 /** Mapy predpovede, ktoré admin nahráva: búrky a sneh. */
 export type ForecastKind = "burky" | "sneh";
@@ -44,7 +43,7 @@ function parseSetting(value: unknown): StormForecast {
 export const getStormForecast = createServerFn({ method: "GET" })
   .validator((input: unknown) => kindSchema.parse(input ?? {}))
   .handler(async ({ data }) => {
-    const supabase = createServerSupabaseClient();
+    const { supabaseAdmin: supabase } = await import("@/integrations/supabase/client.server");
     const { data: row } = await supabase
       .from("site_settings")
       .select("value")

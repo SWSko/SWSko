@@ -1,3 +1,4 @@
+import { logError } from "@/lib/log-error";
 import { useEffect, useMemo, useState } from "react";
 import { GeoJSON, Marker, Pane, useMap, useMapEvents } from "react-leaflet";
 import L from "leaflet";
@@ -36,7 +37,7 @@ export default function SatelliteBasemap({ hide }: { hide?: FeatureCollection | 
       .then((g: FeatureCollection | null) => {
         if (!cancel && g) setBorders(g);
       })
-      .catch(() => {});
+      .catch(logError("SatelliteBasemap"));
     return () => {
       cancel = true;
     };

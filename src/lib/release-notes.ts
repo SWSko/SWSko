@@ -19,6 +19,48 @@ export type ReleaseNote = {
 
 export const RELEASE_NOTES: ReleaseNote[] = [
   {
+    id: "2026-12-29-zmena-za-hodinu",
+    area: "Mapy",
+    title: "Čerstvejšia zmena za hodinu",
+    text: "Zmena teploty a tlaku za poslednú hodinu sa znova počíta z najnovších meraní. Predtým mohla meškať aj vyše pol hodiny.",
+  },
+  {
+    id: "2026-12-29-blesky-velka-burka",
+    area: "Blesky",
+    title: "Blesky aj pri veľkej búrke",
+    text: "Mapa bleskov zobrazí všetky výboje aj pri mimoriadne silnej búrke. Predtým mohli pri veľkom počte chýbať tie najnovšie.",
+  },
+  {
+    id: "2026-12-29-rekordy-stanic",
+    area: "Stanice",
+    title: "Opravené rekordy staníc",
+    text: "Najsilnejší náraz vetra na stanici sa odteraz pamätá natrvalo. Doteraz sa počítal len z posledných dvoch dní.",
+  },
+  {
+    id: "2026-12-29-neoverene-teploty",
+    area: "Stanice",
+    title: "Neoverené rekordné teploty",
+    text: "Teploty, ktoré prekonávajú úradný rekord Slovenska, sú označené ako neoverené. Osamelé skoky senzora sa do denných extrémov nerátajú.",
+  },
+  {
+    id: "2026-12-29-cas-merania",
+    area: "Mapy",
+    title: "Čas posledného merania",
+    text: "Pri mapách teploty, vetra, tlaku a staničných zrážok vidíš, z kedy je posledné meranie staníc.",
+  },
+  {
+    id: "2026-12-29-porovnanie-okresu",
+    area: "Predpovede",
+    title: "Dnes, včera a priemer",
+    text: "Pod predpoveďou okresu nájdeš namerané hodnoty za dnešok a včerajšok a priemer posledných 30 dní.",
+  },
+  {
+    id: "2026-12-29-meno-v-hlaseni",
+    area: "Hlásenia",
+    title: "Meno z tvojho profilu",
+    text: "Hlásenie prihláseného používateľa sa vždy podpíše menom z profilu, aby sa nikto nemohol vydávať za iného.",
+  },
+  {
     id: "2026-12-28-blesky-cely-den",
     area: "Blesky",
     title: "Blesky dnes za celý deň",

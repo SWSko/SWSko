@@ -1,6 +1,5 @@
-// Push-only service worker (no app-shell caching).
+// Upozornenia a záložná kópia stránok pre výpadok siete.
 self.addEventListener("install", () => self.skipWaiting());
-self.addEventListener("activate", (event) => event.waitUntil(self.clients.claim()));
 
 self.addEventListener("push", (event) => {
   let payload = { title: "Severe Weather Slovakia", body: "", url: "/" };
@@ -44,14 +43,31 @@ self.addEventListener("notificationclick", (event) => {
 /* ---------------------------------------------------------------
  * Offline režim: sieť má prednosť, pri výpadku sa použije cache.
  * ------------------------------------------------------------- */
-const SWS_CACHE = "sws-offline-v1";
+const SWS_CACHE = "sws-offline-v2";
+/** Každé vydanie webu má nové názvy súborov; bez stropu by v telefóne stále pribúdali. */
+const SWS_CACHE_MAX = 200;
+
+async function storeCopy(req, res) {
+  const cache = await caches.open(SWS_CACHE);
+  await cache.put(req, res);
+  // najstaršie záznamy sú na začiatku; úvodná stránka je záloha pre všetky ostatné, tá ostáva
+  const keys = await cache.keys();
+  const old = keys
+    .filter((k) => new URL(k.url).pathname !== "/")
+    .slice(0, Math.max(0, keys.length - SWS_CACHE_MAX));
+  await Promise.all(old.map((k) => cache.delete(k)));
+}
 
 self.addEventListener("activate", (event) => {
   event.waitUntil(
     caches
       .keys()
       .then((keys) =>
-        Promise.all(keys.filter((k) => k.startsWith("sws-offline-") && k !== SWS_CACHE).map((k) => caches.delete(k))),
+        Promise.all(
+          keys
+            .filter((k) => k.startsWith("sws-offline-") && k !== SWS_CACHE)
+            .map((k) => caches.delete(k)),
+        ),
       )
       .then(() => self.clients.claim()),
   );
@@ -67,14 +83,20 @@ self.addEventListener("fetch", (event) => {
   event.respondWith(
     fetch(req)
       .then((res) => {
-        if (res && res.ok && (req.mode === "navigate" || /\.(js|css|png|jpg|jpeg|svg|webp|woff2?)$/.test(url.pathname))) {
+        if (
+          res &&
+          res.ok &&
+          (req.mode === "navigate" || /\.(js|css|png|jpg|jpeg|svg|webp|woff2?)$/.test(url.pathname))
+        ) {
           const copy = res.clone();
-          caches.open(SWS_CACHE).then((c) => c.put(req, copy));
+          event.waitUntil(storeCopy(req, copy).catch(() => undefined));
         }
         return res;
       })
       .catch(() =>
-        caches.match(req).then((hit) => hit || (req.mode === "navigate" ? caches.match("/") : undefined)),
+        caches
+          .match(req)
+          .then((hit) => hit || (req.mode === "navigate" ? caches.match("/") : undefined)),
       ),
   );
 });

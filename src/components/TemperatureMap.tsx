@@ -1,3 +1,4 @@
+import { logError } from "@/lib/log-error";
 import { useIsMobile } from "@/hooks/use-mobile";
 import MapInfo from "@/components/MapInfo";
 import MapFullscreen from "@/components/MapFullscreen";
@@ -95,7 +96,7 @@ export default function TemperatureMap({ readings, className, area = "sk" }: Tem
       .then((d) => {
         if (alive) setGeo(d);
       })
-      .catch(() => undefined);
+      .catch(logError("TemperatureMap"));
     return () => {
       alive = false;
     };

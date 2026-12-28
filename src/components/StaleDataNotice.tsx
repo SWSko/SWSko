@@ -7,9 +7,10 @@ import { shmuFreshness } from "@/lib/observation-freshness";
 import { useT } from "@/i18n";
 
 /**
+ * Upozorní na staré merania; so `showAge` ukáže čas posledného merania aj pri čerstvých.
  * Vek meraní nemusí zodpovedať veku súboru: zdroj môže publikovať oneskorene.
  */
-export default function StaleDataNotice() {
+export default function StaleDataNotice({ showAge = false }: { showAge?: boolean }) {
   const t = useT();
   const fetchObs = useServerFn(getSkObservations);
   const [mounted, setMounted] = useState(false);
@@ -27,9 +28,21 @@ export default function StaleDataNotice() {
   if (!mounted || isLoading) return null;
 
   const readings = data ?? [];
-  const { ageMinutes: ageMin, stale } = shmuFreshness(readings);
+  const { newest, ageMinutes: ageMin, stale } = shmuFreshness(readings);
 
-  if (!stale) return null;
+  if (!stale) {
+    if (!showAge || newest === null) return null;
+    const time = new Date(newest).toLocaleTimeString("sk-SK", {
+      hour: "2-digit",
+      minute: "2-digit",
+      timeZone: "Europe/Bratislava",
+    });
+    return (
+      <p className="mb-4 text-xs text-muted-foreground">
+        {t("home.stale.age", { time, min: ageMin ?? 0 })}
+      </p>
+    );
+  }
 
   const hours = ageMin !== null ? Math.floor(ageMin / 60) : 0;
   const agoText =

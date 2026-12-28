@@ -1,11 +1,10 @@
 import { createServerFn } from "@tanstack/react-start";
 import { getRequest } from "@tanstack/react-start/server";
-import { createClient } from "@supabase/supabase-js";
 import { z } from "zod";
 import { requireSupabaseAuth } from "@/integrations/supabase/auth-middleware";
-import type { Database } from "@/integrations/supabase/types";
-import { createServerSupabaseClient } from "./supabase-helpers";
+import { ownPhotoUrl, reportAuthorName } from "./report-input";
 import { AUTO_ONLY_JAV_TYPES, JAV_TYPES } from "./jav-style";
+import { allRows } from "./all-rows";
 import { SNOW_JAV, SNOW_WINDOW_HOURS } from "./snow";
 import { activeReportsFilter } from "./report-validity";
 import { isStaff } from "./staff-check";
@@ -16,6 +15,9 @@ import type { CountryCode } from "./countries";
 const countryInput = (input?: { country?: CountryCode } | undefined): { country: CountryCode } => ({
   country: input?.country ?? "SK",
 });
+
+/** Strop, aby mapa v mobile nezamrzla ani pri rozsiahlej búrke. */
+const MAX_REPORTS = 3000;
 
 export const reportSchema = z.object({
   id: z.string(),
@@ -57,35 +59,46 @@ export const listReports = createServerFn({ method: "GET" })
   .validator(countryInput)
   .handler(async ({ data: input }) => {
     const { supabaseAdmin: supabase } = await import("@/integrations/supabase/client.server");
-    const { data: rows, error } = await supabase
-      .from("reports")
-      .select(
-        "id, typ_javu, lokalita, okres, text_hlasenia, obrazok_url, author_name, lat, lon, created_at, is_auto, valid_until, confirm_count, confirm_note",
-      )
-      .eq("country", input.country)
-      .neq("typ_javu", SNOW_JAV) // snehová pokrývka má vlastnú stránku
-      .or(activeReportsFilter(Date.now()))
-      .order("created_at", { ascending: false })
-      .limit(200);
-    if (error) throw error;
-    return z.array(reportSchema).parse(rows ?? []);
+    const active = activeReportsFilter(Date.now());
+    const rows = await allRows(
+      (from, to) =>
+        supabase
+          .from("reports")
+          .select(
+            "id, typ_javu, lokalita, okres, text_hlasenia, obrazok_url, author_name, lat, lon, created_at, is_auto, valid_until, confirm_count, confirm_note",
+          )
+          .eq("country", input.country)
+          .neq("typ_javu", SNOW_JAV) // snehová pokrývka má vlastnú stránku
+          .or(active)
+          .order("created_at", { ascending: false })
+          .order("id")
+          .range(from, to),
+      MAX_REPORTS,
+    );
+    return z.array(reportSchema).parse(rows);
   });
 
 export const listReportsByOkres = createServerFn({ method: "GET" })
   .validator(countryInput)
   .handler(async ({ data: input }) => {
     const { supabaseAdmin: supabase } = await import("@/integrations/supabase/client.server");
-    const { data, error } = await supabase
-      .from("reports")
-      .select("okres")
-      .eq("country", input.country)
-      .neq("typ_javu", SNOW_JAV)
-      .or(activeReportsFilter(Date.now()))
-      .not("okres", "is", null);
-    if (error) throw error;
+    const active = activeReportsFilter(Date.now());
+    const data = await allRows(
+      (from, to) =>
+        supabase
+          .from("reports")
+          .select("okres")
+          .eq("country", input.country)
+          .neq("typ_javu", SNOW_JAV)
+          .or(active)
+          .not("okres", "is", null)
+          .order("created_at", { ascending: false })
+          .order("id")
+          .range(from, to),
+      MAX_REPORTS,
+    );
     const counts: Record<string, number> = {};
-    for (const row of data ?? []) {
-      const key = (row as { okres: string | null }).okres;
+    for (const { okres: key } of data) {
       if (!key) continue;
       counts[key] = (counts[key] ?? 0) + 1;
     }
@@ -105,27 +118,35 @@ export const listReportsHistory = createServerFn({ method: "GET" })
       "id, typ_javu, lokalita, okres, text_hlasenia, obrazok_url, author_name, lat, lon, created_at, is_auto";
     const liveCols = `${cols}, valid_until, confirm_count, confirm_note`;
     const [live, archived] = await Promise.all([
-      supabase
-        .from("reports")
-        .select(liveCols)
-        .eq("country", input.country)
-        .neq("typ_javu", SNOW_JAV)
-        .gte("created_at", cutoff)
-        .order("created_at", { ascending: false })
-        .limit(1000),
-      supabase
-        .from("reports_archive")
-        .select(cols)
-        .eq("country", input.country)
-        .neq("typ_javu", SNOW_JAV)
-        .gte("created_at", cutoff)
-        .order("created_at", { ascending: false })
-        .limit(1000),
+      allRows(
+        (from, to) =>
+          supabase
+            .from("reports")
+            .select(liveCols)
+            .eq("country", input.country)
+            .neq("typ_javu", SNOW_JAV)
+            .gte("created_at", cutoff)
+            .order("created_at", { ascending: false })
+            .order("id")
+            .range(from, to),
+        MAX_REPORTS,
+      ),
+      allRows(
+        (from, to) =>
+          supabase
+            .from("reports_archive")
+            .select(cols)
+            .eq("country", input.country)
+            .neq("typ_javu", SNOW_JAV)
+            .gte("created_at", cutoff)
+            .order("created_at", { ascending: false })
+            .order("id")
+            .range(from, to),
+        MAX_REPORTS,
+      ),
     ]);
-    if (live.error) throw live.error;
-    if (archived.error) throw archived.error;
     const byId = new Map<string, unknown>();
-    for (const row of [...(archived.data ?? []), ...(live.data ?? [])]) {
+    for (const row of [...archived, ...live]) {
       const r = row as { id: string };
       byId.set(r.id, { ...(row as object), author_id: null });
     }
@@ -151,62 +172,30 @@ const createReportSchema = z.object({
   country: z.enum(["SK", "CZ", "AT", "PL", "HU"]).optional(),
 });
 
-// Anonymous-friendly submit: uses anon client so anyone can insert.
+/** Nové hlásenie, aj od neprihláseného. */
 export const createReport = createServerFn({ method: "POST" })
   .validator((input: unknown) => createReportSchema.parse(input))
   .handler(async ({ data }) => {
-    // Derive author identity from the bearer token, never from client input.
-    // Anonymous callers submit with author_id + author_name = NULL.
-    let userId: string | null = null;
-    let authedClient: ReturnType<typeof createClient<Database>> | null = null;
-
+    // Autor sa berie z overeného prihlásenia, nikdy z údajov formulára.
     const request = getRequest();
-    const authHeader = request?.headers.get("authorization") ?? null;
-    const token =
-      authHeader && authHeader.startsWith("Bearer ")
-        ? authHeader.slice("Bearer ".length).trim()
-        : null;
+    const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
+    const { requestUser } = await import("./request-user.server");
+    const { enforceRateLimit } = await import("./rate-limit.server");
+    const author = await requestUser(request);
+    const userId = author?.userId ?? null;
+    await enforceRateLimit(supabaseAdmin, "report", request, userId);
 
-    if (token && token.split(".").length === 3) {
-      const verifier = createClient<Database>(
-        process.env.SUPABASE_URL!,
-        process.env.SUPABASE_PUBLISHABLE_KEY!,
-        {
-          auth: { storage: undefined, persistSession: false, autoRefreshToken: false },
-        },
-      );
-      const { data: claimsData, error: claimsErr } = await verifier.auth.getClaims(token);
-      if (!claimsErr && claimsData?.claims?.sub) {
-        userId = claimsData.claims.sub as string;
-        // Insert as this user (RLS: author_id = auth.uid()).
-        authedClient = createClient<Database>(
-          process.env.SUPABASE_URL!,
-          process.env.SUPABASE_PUBLISHABLE_KEY!,
-          {
-            global: { headers: { Authorization: `Bearer ${token}` } },
-            auth: { storage: undefined, persistSession: false, autoRefreshToken: false },
-          },
-        );
-      }
-    }
-
-    // Derive a trustworthy display name for signed-in users only.
     let authorName: string | null = null;
-    if (userId && authedClient) {
-      const submitted = data.author_name?.trim() || null;
-      if (submitted) {
-        authorName = submitted;
-      } else {
-        const { data: prof } = await authedClient
+    if (author) {
+      const [staff, { data: prof }] = await Promise.all([
+        isStaff(author),
+        author.supabase
           .from("profiles")
           .select("display_name, username")
-          .eq("id", userId)
-          .maybeSingle();
-        authorName =
-          (prof?.display_name?.trim() as string | undefined) ||
-          (prof?.username?.trim() as string | undefined) ||
-          null;
-      }
+          .eq("id", author.userId)
+          .maybeSingle(),
+      ]);
+      authorName = reportAuthorName(staff, data.author_name, prof);
     }
 
     const values = {
@@ -214,7 +203,10 @@ export const createReport = createServerFn({ method: "POST" })
       lokalita: data.lokalita,
       okres: data.okres?.trim() || null,
       text_hlasenia: data.text_hlasenia?.trim() || null,
-      obrazok_url: data.obrazok_url ? data.obrazok_url : null,
+      obrazok_url: ownPhotoUrl(
+        data.obrazok_url,
+        new URL(request?.url ?? "https://swsko.sk").origin,
+      ),
       author_id: userId,
       author_name: authorName,
       lat: data.lat ?? null,
@@ -222,25 +214,17 @@ export const createReport = createServerFn({ method: "POST" })
       country: data.country ?? "SK",
     };
 
-    let row: { id: string } | null = null;
-    if (authedClient) {
-      const { data: inserted, error } = await authedClient
-        .from("reports")
-        .insert(values)
-        .select("id")
-        .single();
-      if (error) throw new Error(error.message);
-      row = inserted;
-    } else {
-      // Anonymné hlásenie: anon nemá právo čítať riadky, preto bez návratu dát.
-      const { error } = await createServerSupabaseClient().from("reports").insert(values);
-      if (error) throw new Error(error.message);
-    }
+    // Zapisuje len server; prehliadač na tabuľku právo nemá.
+    const { data: row, error } = await supabaseAdmin
+      .from("reports")
+      .insert(values)
+      .select("id")
+      .single();
+    if (error) throw new Error(error.message);
 
     // Mrholenie, dážď či mrznúci dážď pri chlade na najbližšej stanici = riziko poľadovice pre celý okres.
     if (ICE_TRIGGER_JAV.includes(values.typ_javu) && values.country === "SK" && request) {
       try {
-        const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
         const { detectIceRisk } = await import("./ice-risk.server");
         await detectIceRisk(supabaseAdmin, new URL(request.url).origin);
       } catch (riskError) {
@@ -263,7 +247,6 @@ export const createReport = createServerFn({ method: "POST" })
       try {
         const country = (values.country ?? "SK") as "SK" | "CZ" | "AT" | "PL" | "HU";
         const url = country === "SK" ? "/hlasenia" : `/${country.toLowerCase()}/hlasenia`;
-        const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
         const title = `${values.typ_javu} v okrese ${values.okres}${country === "SK" ? "" : ` (${country})`}`;
         const body = values.lokalita
           ? `Nahlásené v lokalite ${values.lokalita}.`

@@ -1,3 +1,4 @@
+import { logError } from "@/lib/log-error";
 import MapFullscreen from "@/components/MapFullscreen";
 import { useEffect, useMemo, useState } from "react";
 import { GeoJSON, ImageOverlay, MapContainer, Pane } from "react-leaflet";
@@ -94,7 +95,7 @@ export default function SatelliteMap({ country = "SK" }: { country?: CountryCode
         // len obrys krajiny – okresy by na družici zbytočne rušili
         if (!cancel) setGeo(outlineOf(d));
       })
-      .catch(() => {});
+      .catch(logError("SatelliteMap"));
     return () => {
       cancel = true;
     };

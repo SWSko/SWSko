@@ -1,3 +1,4 @@
+import { logError } from "@/lib/log-error";
 import MapFullscreen from "@/components/MapFullscreen";
 import { useEffect, useMemo, useState } from "react";
 import { MapContainer, GeoJSON, useMap } from "react-leaflet";
@@ -56,7 +57,7 @@ export default function WarningsMap({
     fetch("/data/sk-districts.geojson")
       .then((r) => r.json())
       .then((d: FeatureCollection) => !cancel && setGeo(d))
-      .catch(() => {});
+      .catch(logError("WarningsMap"));
     return () => {
       cancel = true;
     };

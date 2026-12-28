@@ -1,3 +1,4 @@
+import { logError } from "@/lib/log-error";
 import { useEffect, useRef, useState } from "react";
 import { listStrikesInBox } from "@/lib/lightning.functions";
 import { LIGHTNING_STREAM_NODES, parseLightningMessage } from "@/lib/lightning-stream";
@@ -72,7 +73,7 @@ export function useLightning(
           return [...merged.values()].sort((a, b) => a.time - b.time);
         });
       })
-      .catch(() => {});
+      .catch(logError("useLightning"));
     return () => {
       cancelled = true;
     };

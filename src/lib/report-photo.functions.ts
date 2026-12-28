@@ -22,6 +22,10 @@ export const uploadReportPhoto = createServerFn({ method: "POST" })
     if (bytes[0] !== 0xff || bytes[1] !== 0xd8) throw new Error("Nepodporovaný formát fotky.");
     const name = `${crypto.randomUUID()}.jpg`;
     const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
+    const { requestUser } = await import("./request-user.server");
+    const { enforceRateLimit } = await import("./rate-limit.server");
+    const request = getRequest();
+    await enforceRateLimit(supabaseAdmin, "photo", request, (await requestUser(request))?.userId);
     const { error } = await supabaseAdmin.storage
       .from(REPORT_PHOTO_BUCKET)
       .upload(`${REPORT_PHOTO_PREFIX}${name}`, bytes, { contentType: "image/jpeg" });

@@ -1,3 +1,4 @@
+import { allRows } from "@/lib/all-rows";
 import type { SupabaseClient } from "@supabase/supabase-js";
 import type { Database } from "@/integrations/supabase/types";
 import { LIGHTNING_WINDOW_MS } from "./lightning-constants";
@@ -121,13 +122,17 @@ const STORM_QUIET_MS = 10 * 60 * 1000;
  */
 async function clearStaleStorms(supabaseAdmin: AdminClient): Promise<number> {
   const quietSince = new Date(Date.now() - STORM_QUIET_MS).toISOString();
-  const { data: strikes } = await supabaseAdmin
-    .from("lightning_strikes")
-    .select("okres")
-    .gte("struck_at", quietSince)
-    .not("okres", "is", null)
-    .limit(5000);
-  const active = new Set((strikes ?? []).map((s) => s.okres as string));
+  const strikes = await allRows((from, to) =>
+    supabaseAdmin
+      .from("lightning_strikes")
+      .select("okres")
+      .gte("struck_at", quietSince)
+      .not("okres", "is", null)
+      .order("struck_at", { ascending: false })
+      .order("id")
+      .range(from, to),
+  );
+  const active = new Set(strikes.map((s) => s.okres as string));
 
   const { data: reports } = await supabaseAdmin
     .from("reports")
@@ -143,15 +148,18 @@ async function clearStaleStorms(supabaseAdmin: AdminClient): Promise<number> {
 
 export async function detectStorms(supabaseAdmin: AdminClient): Promise<void> {
   const since = new Date(Date.now() - LIGHTNING_WINDOW_MS).toISOString();
-  const { data: recent, error } = await supabaseAdmin
-    .from("lightning_strikes")
-    .select("okres, lat, lon")
-    .gte("struck_at", since)
-    .not("okres", "is", null)
-    .limit(5000);
-  if (error) throw new Error(`Lightning detection read failed: ${error.message}`);
+  const recent = await allRows((from, to) =>
+    supabaseAdmin
+      .from("lightning_strikes")
+      .select("okres, lat, lon")
+      .gte("struck_at", since)
+      .not("okres", "is", null)
+      .order("struck_at", { ascending: false })
+      .order("id")
+      .range(from, to),
+  );
   await clearStaleStorms(supabaseAdmin);
-  if (!recent?.length) return;
+  if (!recent.length) return;
 
   const byOkres = new Map<string, { count: number; lat: number; lon: number }>();
   for (const row of recent) {

@@ -1,3 +1,4 @@
+import { logError } from "@/lib/log-error";
 import { useIsMobile } from "@/hooks/use-mobile";
 import MapInfo from "@/components/MapInfo";
 import MapFullscreen from "@/components/MapFullscreen";
@@ -118,7 +119,7 @@ export default function StationPrecipMap() {
       .then((d: FeatureCollection) => {
         if (!cancel) setGeo(d);
       })
-      .catch(() => {});
+      .catch(logError("StationPrecipMap"));
     return () => {
       cancel = true;
     };

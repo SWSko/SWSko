@@ -1,3 +1,4 @@
+import { logError } from "@/lib/log-error";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import L from "leaflet";
 import type { Feature, FeatureCollection } from "geojson";
@@ -169,7 +170,7 @@ export default function RadarTuningPanel() {
       .then((d: FeatureCollection) => {
         if (!cancel) setGeo(d);
       })
-      .catch(() => {});
+      .catch(logError("RadarTuningPanel"));
     return () => {
       cancel = true;
     };

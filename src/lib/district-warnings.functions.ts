@@ -1,7 +1,6 @@
 import { createServerFn } from "@tanstack/react-start";
 import { z } from "zod";
 import { requireSupabaseAuth } from "@/integrations/supabase/auth-middleware";
-import { createServerSupabaseClient } from "./supabase-helpers";
 import { setResponseHeader } from "@tanstack/react-start/server";
 import { withIceRisks } from "./ice-risk";
 import { EMPTY_DISTRICT_WARNINGS, MAX_LEVELS, type DistrictWarnings } from "./district-warnings";
@@ -41,7 +40,8 @@ function parseSetting(value: unknown): DistrictWarnings {
 export const getDistrictWarnings = createServerFn({ method: "GET" }).handler(async () => {
   // Nikde neukladať do medzipamäte: zrušenie zverejnenia sa musí prejaviť hneď.
   setResponseHeader("Cache-Control", "no-store, max-age=0");
-  const supabase = createServerSupabaseClient();
+  // koncepty sú neverejné, preto číta server a von pustí len zverejnené
+  const { supabaseAdmin: supabase } = await import("@/integrations/supabase/client.server");
   const { data } = await supabase
     .from("site_settings")
     .select("value")
@@ -51,9 +51,8 @@ export const getDistrictWarnings = createServerFn({ method: "GET" }).handler(asy
   const expired = !!w.valid_to && new Date(w.valid_to).getTime() < Date.now();
   // automatické riziko poľadovice (mrholenie alebo dážď pri mraze); jeho výpadok nesmie skryť upozornenia
   const risks = await (async () => {
-    const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
     const { loadIceRisks } = await import("./ice-risk.server");
-    return loadIceRisks(supabaseAdmin);
+    return loadIceRisks(supabase);
   })().catch((e: unknown) => {
     console.error("ice risks", e);
     return [];

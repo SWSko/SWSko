@@ -1,3 +1,5 @@
+import { stationsInOkres } from "@/lib/okres-stations";
+import { allRows } from "@/lib/all-rows";
 import { createServerFn } from "@tanstack/react-start";
 import { SNOW_JAV } from "./snow";
 import { activeReportsFilter } from "./report-validity";
@@ -7,8 +9,6 @@ import { createServerSupabaseClient } from "./supabase-helpers";
 import { LIGHTNING_WINDOW_MS } from "./lightning-constants";
 import { WIND_WINDOW_MS } from "./wind-constants";
 import { OKRES_NEIGHBORS } from "./okres-neighbors";
-import { SHMU_STATIONS } from "./shmu-stations";
-import { DISTRICT_CENTERS } from "./district-centers";
 
 export type MyWeather = {
   okres: string;
@@ -36,12 +36,18 @@ export const getMyWeather = createServerFn({ method: "GET" })
     const now = Date.now();
 
     const [strikes, gusts, reports, center] = await Promise.all([
-      supabase
-        .from("lightning_strikes")
-        .select("okres")
-        .gte("struck_at", new Date(now - LIGHTNING_WINDOW_MS).toISOString())
-        .in("okres", [okres, ...neighbors])
-        .limit(3000),
+      allRows((from, to) =>
+        supabase
+          .from("lightning_strikes")
+          .select("okres")
+          .gte("struck_at", new Date(now - LIGHTNING_WINDOW_MS).toISOString())
+          .in("okres", [okres, ...neighbors])
+          .order("struck_at", { ascending: false })
+          .order("id")
+          .range(from, to),
+      )
+        .then((data) => ({ data }))
+        .catch(() => ({ data: [] })),
       supabase
         .from("wind_gusts")
         .select("station_name, gust, measured_at")
@@ -71,7 +77,7 @@ export const getMyWeather = createServerFn({ method: "GET" })
     // Tabuľka wind_gusts obsahuje len silné nárazy (od 15 m/s). Keď v okrese
     // žiadny nebol, ukážeme reálne nameraný najsilnejší náraz zo staníc okresu.
     if (!gustRow) {
-      const names = stationsInOkres(okres);
+      const names = stationsInOkres(okres).map((s) => s.name);
       if (names.length) {
         const { data } = await supabase
           .from("station_history")
@@ -112,22 +118,6 @@ export const getMyWeather = createServerFn({ method: "GET" })
         : null,
     };
   });
-
-/** Stanice, ktoré patria k danému okresu (podľa najbližšieho ťažiska okresu). */
-function stationsInOkres(okres: string): string[] {
-  const out: string[] = [];
-  for (const s of SHMU_STATIONS) {
-    let best: { name: string; d: number } | null = null;
-    for (const c of DISTRICT_CENTERS) {
-      const dLat = (s.lat - c.lat) * 111;
-      const dLon = (s.lon - c.lon) * 111 * Math.cos((c.lat * Math.PI) / 180);
-      const d = Math.hypot(dLat, dLon);
-      if (!best || d < best.d) best = { name: c.name, d };
-    }
-    if (best?.name === okres) out.push(s.name);
-  }
-  return out;
-}
 
 /** Ťažisko okresu z hraníc okresov (načítané a cachované na serveri). */
 async function okresCenter(okres: string): Promise<{ lat: number; lon: number } | null> {

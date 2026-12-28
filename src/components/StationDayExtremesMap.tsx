@@ -1,3 +1,5 @@
+import { isUnverifiedTemp } from "@/lib/temp-quality";
+import { logError } from "@/lib/log-error";
 import MapFullscreen from "@/components/MapFullscreen";
 import { useEffect, useMemo, useState } from "react";
 import { MapContainer, GeoJSON, CircleMarker, Popup, Tooltip, useMap } from "react-leaflet";
@@ -89,7 +91,7 @@ export default function StationDayExtremesMap() {
       .then((d: FeatureCollection) => {
         if (alive) setGeo(d);
       })
-      .catch(() => undefined);
+      .catch(logError("StationDayExtremesMap"));
     return () => {
       alive = false;
     };
@@ -363,6 +365,9 @@ export default function StationDayExtremesMap() {
                         <span className="font-semibold" style={{ color: tempColor(s.maxTemp) }}>
                           {fmtC(s.maxTemp)}
                         </span>{" "}
+                        {isUnverifiedTemp(s.maxTemp) ? (
+                          <span className="text-amber-500">{t("map.station.unverified")} </span>
+                        ) : null}
                         <span className="text-muted-foreground">{timeLabel(s.maxTime)}</span>
                       </>
                     ) : (
@@ -375,6 +380,9 @@ export default function StationDayExtremesMap() {
                         <span className="font-semibold" style={{ color: tempColor(s.minTemp) }}>
                           {fmtC(s.minTemp)}
                         </span>{" "}
+                        {isUnverifiedTemp(s.minTemp) ? (
+                          <span className="text-amber-500">{t("map.station.unverified")} </span>
+                        ) : null}
                         <span className="text-muted-foreground">{timeLabel(s.minTime)}</span>
                       </>
                     ) : (

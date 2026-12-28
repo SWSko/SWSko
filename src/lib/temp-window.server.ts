@@ -99,6 +99,7 @@ export async function computeTempWindowExtremes(mode: "night" | "day"): Promise<
       .lte("measured_at", to.toISOString())
       .not("temp", "is", null)
       .order("measured_at", { ascending: true })
+      .order("station_id")
       .range(page * pageSize, page * pageSize + pageSize - 1);
     if (!rows?.length) break;
     for (const r of rows) {

@@ -1,6 +1,8 @@
 import type { SupabaseClient } from "@supabase/supabase-js";
 import { SHMU_STATION_MAP, isExcludedFromTemp, isPlausibleTemp } from "@/lib/shmu-stations";
+import { allRows } from "@/lib/all-rows";
 import { listShmuFiles, shmuFetch } from "@/lib/shmu-files.server";
+import { dropSpikes } from "@/lib/temp-quality";
 
 type StationExtreme = {
   day: string;
@@ -47,7 +49,7 @@ export async function updateStationDailyExtremes(
       }),
     );
     for (const payload of payloads) {
-      for (const r of payload?.data ?? []) {
+      for (const r of dropSpikes(payload?.data ?? [])) {
         if (typeof r.ind_kli !== "number" || typeof r.t !== "number" || !r.minuta) continue;
         const station = SHMU_STATION_MAP[r.ind_kli];
         if (!station) continue;
@@ -114,8 +116,16 @@ function skDayIso(offsetDays: number): string {
 export async function backfillStationDailyExtremes(
   supabase: SupabaseClient,
 ): Promise<{ days: string[] }> {
-  const { data } = await supabase.from("station_daily_extremes").select("day");
-  const have = new Set<string>((data ?? []).map((r) => r.day as string));
+  const data = await allRows<{ day: string }>((from, to) =>
+    supabase
+      .from("station_daily_extremes")
+      .select("day")
+      .gte("day", skDayIso(-MAX_DAYS_BACK - 1))
+      .order("day")
+      .order("station_id")
+      .range(from, to),
+  );
+  const have = new Set(data.map((r) => r.day));
 
   const yesterday = skDayIso(-1);
   const todo: string[] = [];

@@ -1,5 +1,6 @@
 import { createServerFn } from "@tanstack/react-start";
 import { setResponseHeader } from "@tanstack/react-start/server";
+import { allRows } from "@/lib/all-rows";
 import { cached } from "@/lib/server-cache";
 import { createServerSupabaseClient } from "@/lib/supabase-helpers";
 
@@ -64,14 +65,17 @@ async function loadTrends(
 ): Promise<StationTrends> {
   const supabase = createServerSupabaseClient();
   const since = new Date(Date.now() - 150 * 60_000).toISOString();
-  const { data: rows, error } = await supabase
-    .from(table)
-    .select(`station_id, measured_at, ${column}`)
-    .gte("measured_at", since)
-    .not(column, "is", null)
-    .order("measured_at", { ascending: true })
-    .limit(20000);
-  if (error || !rows?.length) return {};
+  const rows = await allRows((from, to) =>
+    supabase
+      .from(table)
+      .select(`station_id, measured_at, ${column}`)
+      .gte("measured_at", since)
+      .not(column, "is", null)
+      .order("measured_at", { ascending: false })
+      .order("station_id")
+      .range(from, to),
+  ).catch(() => []);
+  if (!rows.length) return {};
   return hourTrends(
     (rows as unknown as Record<string, unknown>[]).map((r) => ({
       station_id: r.station_id as string,

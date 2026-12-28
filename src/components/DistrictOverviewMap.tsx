@@ -1,3 +1,4 @@
+import { logError } from "@/lib/log-error";
 import { useEffect, useMemo, useState } from "react";
 import { useQuery } from "@tanstack/react-query";
 import { GeoJSON, MapContainer, Marker, useMap } from "react-leaflet";
@@ -65,7 +66,7 @@ function useGeo() {
     fetch("/data/sk-districts.geojson")
       .then((r) => r.json())
       .then((d: FeatureCollection) => !cancel && setG(d))
-      .catch(() => {});
+      .catch(logError("DistrictOverviewMap"));
     return () => {
       cancel = true;
     };

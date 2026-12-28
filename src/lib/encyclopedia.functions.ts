@@ -1,6 +1,7 @@
 import { createServerFn } from "@tanstack/react-start";
 import { z } from "zod";
 import { requireSupabaseAuth } from "@/integrations/supabase/auth-middleware";
+import { assertStaff } from "./staff-check";
 import { createServerSupabaseClient, slugify } from "./supabase-helpers";
 
 const slugField = z
@@ -111,6 +112,7 @@ export const saveEncyclopediaEntry = createServerFn({ method: "POST" })
   .middleware([requireSupabaseAuth])
   .validator((input) => entryFormSchema.parse(input))
   .handler(async ({ data, context }) => {
+    await assertStaff(context);
     const values = {
       title: data.title,
       slug: data.slug,
@@ -147,6 +149,7 @@ export const deleteEncyclopediaEntry = createServerFn({ method: "POST" })
   .middleware([requireSupabaseAuth])
   .validator((input: { id: string }) => input)
   .handler(async ({ data, context }) => {
+    await assertStaff(context);
     const { error } = await context.supabase
       .from("encyclopedia_entries")
       .delete()

@@ -1,23 +1,7 @@
+import { allRows } from "@/lib/all-rows";
 import { aggregateUserGeo, type UserGeoInput, type UserGeoStats } from "@/lib/user-geo-stats";
 
 const PAGE = 1000;
-
-/** Načíta všetky riadky po stránkach (Data API vracia najviac 1000 naraz). */
-async function allRows<T>(
-  page: (
-    from: number,
-    to: number,
-  ) => PromiseLike<{ data: T[] | null; error: { message: string } | null }>,
-): Promise<T[]> {
-  const out: T[] = [];
-  for (let from = 0; from < 50_000; from += PAGE) {
-    const { data, error } = await page(from, from + PAGE - 1);
-    if (error) throw new Error(error.message);
-    out.push(...(data ?? []));
-    if ((data?.length ?? 0) < PAGE) break;
-  }
-  return out;
-}
 
 /** Súhrn registrovaných používateľov podľa okresov. Volať len po overení role. */
 export async function loadUserGeoStats(): Promise<UserGeoStats> {

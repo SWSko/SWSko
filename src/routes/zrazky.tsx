@@ -41,6 +41,7 @@ function PrecipPage() {
   const [view, setView] = useState<"radar" | "stations">("radar");
   return (
     <MapPageLayout
+      stationData={view === "stations"}
       title={t("map.page.precip.title")}
       description={
         view === "radar" ? t("map.page.precip.intro") : t("map.page.precip.introStations")

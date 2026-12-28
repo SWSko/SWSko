@@ -44,6 +44,7 @@ function PressurePage() {
   ] as const;
   return (
     <MapPageLayout
+      stationData
       title={t("map.page.pressure.title")}
       description={
         view === "now" ? t("map.page.pressure.intro") : t("map.page.pressure.introTrend")

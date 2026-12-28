@@ -5,6 +5,7 @@ import { getProfile } from "@/lib/profiles.functions";
 import { useCurrentUser } from "@/hooks/useCurrentUser";
 import { usePageView } from "@/components/ViewCounter";
 import DistrictForecastView from "@/components/DistrictForecastView";
+import OkresCompare from "@/components/OkresCompare";
 import { findDistrict } from "@/lib/district-lookup";
 import { okresToSlug, slugToOkres } from "@/lib/okres-slug";
 import { LAST_OKRES } from "@/routes/predpoved-okresy";
@@ -65,12 +66,15 @@ function OkresWeatherPage() {
   };
 
   return (
-    <DistrictForecastView
-      country="SK"
-      okres={okres}
-      onOkresChange={choose}
-      homeOkres={homeOkres}
-      shareUrl={`https://swsko.sk/pocasie/${slug}`}
-    />
+    <>
+      <DistrictForecastView
+        country="SK"
+        okres={okres}
+        onOkresChange={choose}
+        homeOkres={homeOkres}
+        shareUrl={`https://swsko.sk/pocasie/${slug}`}
+      />
+      {okres ? <OkresCompare okres={okres} /> : null}
+    </>
   );
 }

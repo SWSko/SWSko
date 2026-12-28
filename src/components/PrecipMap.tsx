@@ -1,5 +1,6 @@
 // @refresh reset
 // Remount Leaflet after Fast Refresh cleanup; its disposed map cannot be reused.
+import { logError } from "@/lib/log-error";
 import MapFullscreen from "@/components/MapFullscreen";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { MapContainer, GeoJSON } from "react-leaflet";
@@ -200,7 +201,7 @@ export default function PrecipMap({ country = "SK" }: { country?: CountryCode } 
       .then((d: FeatureCollection) => {
         if (!cancel) setGeo(d);
       })
-      .catch(() => {});
+      .catch(logError("PrecipMap"));
     return () => {
       cancel = true;
     };
@@ -352,7 +353,7 @@ export default function PrecipMap({ country = "SK" }: { country?: CountryCode } 
       .then((r) => {
         if (!cancel) setStations1h(r.stations);
       })
-      .catch(() => {});
+      .catch(logError("PrecipMap"));
     return () => {
       cancel = true;
     };

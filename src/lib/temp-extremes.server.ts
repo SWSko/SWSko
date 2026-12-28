@@ -1,6 +1,7 @@
 import type { SupabaseClient } from "@supabase/supabase-js";
 import { SHMU_STATION_MAP, isExcludedFromTemp, isPlausibleTemp } from "@/lib/shmu-stations";
 import { listShmuFiles, shmuFetch } from "@/lib/shmu-files.server";
+import { dropSpikes } from "@/lib/temp-quality";
 
 /** Koľko archívnych súborov spracujeme počas jedného behu (limit externých volaní). */
 const MAX_FILES_PER_RUN = 30;
@@ -72,7 +73,7 @@ export async function updateDailyExtremes(
       }),
     );
     for (const payload of payloads) {
-      for (const r of payload?.data ?? []) {
+      for (const r of dropSpikes(payload?.data ?? [])) {
         if (typeof r.ind_kli !== "number" || typeof r.t !== "number" || !r.minuta) continue;
         const station = SHMU_STATION_MAP[r.ind_kli];
         if (!station) continue;

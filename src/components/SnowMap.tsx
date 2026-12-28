@@ -1,3 +1,4 @@
+import { logError } from "@/lib/log-error";
 import MapInfo from "@/components/MapInfo";
 import MapFullscreen from "@/components/MapFullscreen";
 import { useEffect, useMemo, useState } from "react";
@@ -186,7 +187,7 @@ export default function SnowMap({
     fetch("/data/sk-districts.geojson")
       .then((r) => r.json())
       .then((d: FeatureCollection) => !cancel && setGeo(d))
-      .catch(() => {});
+      .catch(logError("SnowMap"));
     return () => {
       cancel = true;
     };

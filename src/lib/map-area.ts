@@ -1,3 +1,4 @@
+import { logError } from "@/lib/log-error";
 import { useEffect, useState } from "react";
 import type { FeatureCollection } from "geojson";
 import { loadGeo } from "@/lib/geo-cache";
@@ -99,7 +100,7 @@ export function useRegionHeatClip(enabled: boolean): FeatureCollection | null {
       .then((c) => {
         if (alive) setClip(c);
       })
-      .catch(() => undefined);
+      .catch(logError("map-area"));
     return () => {
       alive = false;
     };

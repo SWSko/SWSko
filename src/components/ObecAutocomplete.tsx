@@ -1,3 +1,4 @@
+import { logError } from "@/lib/log-error";
 import type { CountryCode } from "@/lib/countries";
 import { useEffect, useMemo, useRef, useState } from "react";
 import { Input } from "@/components/ui/input";
@@ -104,7 +105,7 @@ export default function ObecAutocomplete({
         cache = d;
         setObce(d);
       })
-      .catch(() => {});
+      .catch(logError("ObecAutocomplete"));
     return () => {
       cancel = true;
     };
