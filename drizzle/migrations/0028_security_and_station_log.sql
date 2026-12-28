@@ -1,3 +1,4 @@
+-- lovable-cron-fallback-reviewed: denný záznam staníc sa počíta z meraní, ktoré pribúdajú každých 10 minút (144 behov denne, len SQL v databáze, žiadne HTTP volania)
 -- Pozor na poradie: najprv zverejniť web (Publish), až potom spustiť túto migráciu.
 -- Hlásenia potom zapisuje už len server, priamy zápis z prehliadača sa tu vypína.
 
