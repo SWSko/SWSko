@@ -681,6 +681,49 @@ export type Database = {
         }
         Relationships: []
       }
+      hail_reports: {
+        Row: {
+          author: string | null
+          created_at: string
+          id: string
+          lat: number
+          lon: number
+          observed_on: string | null
+          observed_time: string | null
+          okres: string | null
+          photo: string | null
+          place: string
+          size_cm: number
+        }
+        ComputedFields: never
+        Insert: {
+          author?: string | null
+          created_at?: string
+          id?: string
+          lat: number
+          lon: number
+          observed_on?: string | null
+          observed_time?: string | null
+          okres?: string | null
+          photo?: string | null
+          place: string
+          size_cm: number
+        }
+        Update: {
+          author?: string | null
+          created_at?: string
+          id?: string
+          lat?: number
+          lon?: number
+          observed_on?: string | null
+          observed_time?: string | null
+          okres?: string | null
+          photo?: string | null
+          place?: string
+          size_cm?: number
+        }
+        Relationships: []
+      }
       hu_station_history: {
         Row: {
           created_at: string
