@@ -19,6 +19,12 @@ export type ReleaseNote = {
 
 export const RELEASE_NOTES: ReleaseNote[] = [
   {
+    id: "2026-12-28-nadpis-predpovede",
+    area: "Predpovede",
+    title: "Rovnaký nadpis predpovede",
+    text: "Keď opravíme nadpis predpovede, na úvodnej stránke sa zmení všade naraz. Predtým mohol v správach Flash news ostať starý.",
+  },
+  {
     id: "2026-12-28-grafy-stanic",
     area: "Stanice",
     title: "Podrobnejšie grafy staníc",

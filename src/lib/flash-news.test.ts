@@ -1,5 +1,41 @@
 import { describe, expect, it } from "vitest";
+import { withForecastTitles, type FlashNews } from "./flash-news.functions";
 import { stormFlashMessage } from "./lightning.server";
+
+describe("withForecastTitles", () => {
+  const id = "eae93519-a0b3-493a-8ec9-a725c3e035fb";
+  const flash = (over: Partial<FlashNews>): FlashNews => ({
+    id: "1",
+    message: "Predpoveď na nedeľu 29. 12. 2026",
+    severity: "info",
+    source: "forecast",
+    is_active: true,
+    author_name: null,
+    published_at: "2026-12-28T18:59:00Z",
+    expires_at: null,
+    link: `/predpovede/${id}`,
+    country: "SK",
+    ...over,
+  });
+
+  it("po oprave nadpisu ukáže aktuálny nadpis predpovede", () => {
+    const title = "Predpoveď na utorok 29. 12. 2026";
+    expect(withForecastTitles([flash({})], [{ id, title }])[0]?.message).toBe(title);
+  });
+
+  it("vynechá správu o zmazanej alebo skrytej predpovedi", () => {
+    expect(withForecastTitles([flash({})], [])).toEqual([]);
+  });
+
+  it("ostatné správy nechá tak", () => {
+    const other = [
+      flash({ source: "manual", link: null }),
+      flash({ source: "article", link: "/aktuality/x" }),
+      flash({ link: "/cz/predpoved" }),
+    ];
+    expect(withForecastTitles(other, [])).toEqual(other);
+  });
+});
 
 describe("stormFlashMessage", () => {
   it("jedna búrka – miesto a počet výbojov", () => {

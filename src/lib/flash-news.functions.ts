@@ -28,6 +28,29 @@ export type FlashNews = z.infer<typeof flashSchema>;
 const SELECT =
   "id, message, severity, source, is_active, author_name, published_at, expires_at, link, country";
 
+/** Id predpovede, na ktorú automatická flash správa odkazuje. */
+export const flashForecastId = (n: Pick<FlashNews, "source" | "link">) =>
+  n.source === "forecast"
+    ? (n.link?.match(/^\/predpovede\/([0-9a-f]{8}-[0-9a-f-]{27})$/i)?.[1] ?? null)
+    : null;
+
+/**
+ * Text správy o predpovedi je vždy aktuálny nadpis predpovede, aj keď ho niekto po zverejnení
+ * opraví. Správa o zmazanej alebo skrytej predpovedi sa vynechá.
+ */
+export function withForecastTitles(
+  news: FlashNews[],
+  forecasts: { id: string; title: string }[],
+): FlashNews[] {
+  const titles = new Map(forecasts.map((f) => [f.id, f.title]));
+  return news.flatMap((n) => {
+    const id = flashForecastId(n);
+    if (!id) return [n];
+    const title = titles.get(id);
+    return title ? [{ ...n, message: title }] : [];
+  });
+}
+
 const countryInput = z.object({
   country: z.enum(["SK", "CZ", "AT", "PL", "HU"]).default("SK"),
 });
@@ -46,10 +69,19 @@ export const listActiveFlashNews = createServerFn({ method: "GET" })
       .limit(10);
     if (error) throw error;
     const now = Date.now();
-    return z
+    const active = z
       .array(flashSchema)
       .parse(data ?? [])
       .filter((n) => !n.expires_at || new Date(n.expires_at).getTime() > now);
+    const ids = active.flatMap((n) => flashForecastId(n) ?? []);
+    if (!ids.length) return active;
+    const { data: forecasts, error: forecastError } = await supabase
+      .from("forecasts")
+      .select("id, title")
+      .in("id", ids)
+      .eq("is_published", true);
+    // pri výpadku radšej uložený text ako žiadna správa
+    return forecastError ? active : withForecastTitles(active, forecasts ?? []);
   });
 
 export const listAllFlashNews = createServerFn({ method: "GET" })
