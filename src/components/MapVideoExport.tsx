@@ -62,6 +62,7 @@ export default function MapVideoExport({ kind }: { kind: VideoKind }) {
     filename: string;
     label: string;
     skipped: number;
+    dropped: number;
     frames: number;
     seconds: number;
     story: boolean;
@@ -175,7 +176,11 @@ export default function MapVideoExport({ kind }: { kind: VideoKind }) {
         kind,
       );
       if (steady.frames.length < 2)
-        throw new Error("Pre toto obdobie nemáme dosť úplných meraní. Vyberte dlhšie obdobie.");
+        throw new Error(
+          kind === "lightning"
+            ? "Pre blesky vyberte aspoň 20 minút."
+            : "Pre toto obdobie nemáme dosť úplných meraní. Vyberte iné obdobie.",
+        );
       setProgress("Pripravujem mapový podklad…");
       const { renderMapVideo } = await import("@/lib/map-video-render");
       const video = await renderMapVideo(
@@ -191,6 +196,7 @@ export default function MapVideoExport({ kind }: { kind: VideoKind }) {
         filename,
         label: precipRangeLabel(range),
         skipped: steady.skipped,
+        dropped: steady.dropped ?? 0,
         frames: steady.frames.length,
         seconds: Math.round(steady.frames.length / fps),
         story: format === "story",
@@ -250,8 +256,10 @@ export default function MapVideoExport({ kind }: { kind: VideoKind }) {
           <DialogHeader>
             <DialogTitle>{VIDEO_TITLES[kind]} — video</DialogTitle>
             <DialogDescription>
-              Minulé merania SHMÚ, nie predpoveď. Najprv pripravte náhľad a až potom stiahnite
-              video. Všetky časy sú v SR.
+              {kind === "lightning"
+                ? "Zaznamenané výboje zo siete Blitzortung, nie predpoveď."
+                : "Minulé merania SHMÚ, nie predpoveď."}{" "}
+              Najprv pripravte náhľad a až potom stiahnite video. Všetky časy sú v SR.
             </DialogDescription>
           </DialogHeader>
           {bounds.isPending ? (
@@ -266,11 +274,17 @@ export default function MapVideoExport({ kind }: { kind: VideoKind }) {
           ) : bounds.data ? (
             <p className="text-xs text-muted-foreground">
               Dostupná história:{" "}
-              {precipRangeLabel({ from: bounds.data.oldest, to: bounds.data.newest })}. Pokrytie sa
-              líši podľa stanice; nejde o úplný archív.
+              {precipRangeLabel({ from: bounds.data.oldest, to: bounds.data.newest })}.{" "}
+              {kind === "lightning"
+                ? "Sieť nezachytí každý blesk."
+                : "Pokrytie sa líši podľa stanice; nejde o úplný archív."}
             </p>
           ) : (
-            <p role="alert">História tejto mapy nie je dostupná.</p>
+            <p role="alert">
+              {kind === "lightning"
+                ? "V uloženej histórii teraz nie sú žiadne výboje, video sa bude dať pripraviť po najbližšej búrke."
+                : "História tejto mapy nie je dostupná."}
+            </p>
           )}
           <fieldset disabled={busy} className="min-w-0 space-y-4 disabled:opacity-60">
             <div className="flex flex-wrap gap-2">
@@ -384,8 +398,12 @@ export default function MapVideoExport({ kind }: { kind: VideoKind }) {
                       <SelectValue />
                     </SelectTrigger>
                     <SelectContent>
-                      <SelectItem value="yes">S hodnotami staníc</SelectItem>
-                      <SelectItem value="no">Bez hodnôt</SelectItem>
+                      <SelectItem value="yes">
+                        {kind === "lightning" ? "S bodmi výbojov" : "S hodnotami staníc"}
+                      </SelectItem>
+                      <SelectItem value="no">
+                        {kind === "lightning" ? "Bez bodov" : "Bez hodnôt"}
+                      </SelectItem>
                     </SelectContent>
                   </Select>
                 </div>
@@ -415,8 +433,15 @@ export default function MapVideoExport({ kind }: { kind: VideoKind }) {
             </div>
           </fieldset>
           <p className="text-xs text-muted-foreground">
-            Časy, v ktorých merala len časť staníc, sa vynechajú, hodnoty sa nedopočítavajú.{" "}
-            {kind !== "radar" && area === "region" && "Staničné merania sú len zo Slovenska. "}
+            {kind === "lightning"
+              ? "Každá snímka ukazuje výboje za posledných 15 minút, prvá je preto 15 minút po čase Od."
+              : kind === "rain"
+                ? "Úhrn narastá od času Od. Stanice s výpadkom meraní sa vynechajú, hodnoty sa nedopočítavajú."
+                : "Časy, v ktorých merala len časť staníc, sa vynechajú, hodnoty sa nedopočítavajú."}{" "}
+            {kind !== "radar" &&
+              kind !== "lightning" &&
+              area === "region" &&
+              "Staničné merania sú len zo Slovenska. "}
             {output === "fast"
               ? "Výstup: MP4."
               : output
@@ -448,6 +473,7 @@ export default function MapVideoExport({ kind }: { kind: VideoKind }) {
                 {result.label} · {result.frames} snímok · {result.seconds} s ·{" "}
                 {(result.blob.size / 1_048_576).toFixed(1).replace(".", ",")} MB
                 {result.skipped > 0 && ` · ${result.skipped} neúplných časov vynechaných`}
+                {result.dropped > 0 && ` · staníc vynechaných pre výpadok: ${result.dropped}`}
                 {result.story &&
                   result.seconds > 60 &&
                   ". Instagram Story má najviac 60 s, vyberte kratšie obdobie alebo rýchlejšie prehrávanie."}

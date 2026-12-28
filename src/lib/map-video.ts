@@ -10,13 +10,24 @@ export const VIDEO_TITLES = {
   direction: "Smer vetra",
   pressure: "Tlak na hladine mora",
   pressureTrend: "Zmena tlaku za hodinu",
+  rain: "Úhrn zrážok zo staníc",
+  lightning: "Blesky",
 } as const;
 export type VideoKind = keyof typeof VIDEO_TITLES;
 export type VideoFormat = "fb" | "story";
 /** Najdlhší úsek meraní v jednej požiadavke. */
 export const VIDEO_CHUNK_MS = 6 * 3_600_000;
 export const videoRangeSchema = z.object({
-  kind: z.enum(["radar", "temp", "gust", "direction", "pressure", "pressureTrend"]),
+  kind: z.enum([
+    "radar",
+    "temp",
+    "gust",
+    "direction",
+    "pressure",
+    "pressureTrend",
+    "rain",
+    "lightning",
+  ]),
   from: z.string().datetime(),
   to: z.string().datetime(),
   product: z.enum(["cappi2km", "zmax"]).default("cappi2km"),
@@ -26,6 +37,7 @@ export type VideoPoint = {
   id: string;
   lat: number;
   lon: number;
+  /** veličina stanice; pri bleskoch vek výboja v minútach */
   value: number;
   /** len pri smere vetra: rýchlosť v km/h; pri bezvetrí sa šípka nekreslí */
   speed?: number;
@@ -40,7 +52,9 @@ export type VideoHistoryRow = {
   wind: number | null;
   pressure: number | null;
   wind_dir: number | null;
+  rain: number | string | null;
 };
+export type VideoStrikeRow = { struck_at: string; lat: number; lon: number };
 export type VideoBounds = { oldest: string; newest: string };
 
 export function validateVideoRange(range: Pick<VideoRange, "from" | "to">, now = Date.now()) {
@@ -74,6 +88,8 @@ export function stationVideoFrames(rows: VideoHistoryRow[], range: VideoRange): 
       let value: number | null = null;
       let extra: Pick<VideoPoint, "speed" | "calm"> = {};
       if (range.kind === "temp") value = row.temp;
+      if (range.kind === "rain" && row.rain != null && Number(row.rain) >= 0)
+        value = Number(row.rain);
       if (range.kind === "gust" && row.gust != null) value = row.gust * 3.6;
       if (
         range.kind === "direction" &&
@@ -128,12 +144,72 @@ export function radarVideoFrames(
   }
   return frames;
 }
+
+/** Blesky sa kreslia po 5 minútach, každá snímka ukáže výboje za posledných 15 minút. */
+export const STRIKE_STEP = 300_000;
+export const STRIKE_WINDOW_MIN = 15;
+
+/** Výboje po päťminútovkách (od, do]; vek sa dopočíta až v `strikeWindows`. */
+export function strikeVideoFrames(rows: VideoStrikeRow[], range: VideoRange): VideoFrame[] {
+  const from = Date.parse(range.from),
+    to = Date.parse(range.to);
+  const slots = new Map<number, VideoPoint[]>();
+  for (let t = from + STRIKE_STEP; t <= to; t += STRIKE_STEP) slots.set(t, []);
+  for (const row of rows) {
+    const at = Date.parse(row.struck_at);
+    const slot = slots.get(Math.ceil(at / STRIKE_STEP) * STRIKE_STEP);
+    if (at > from) slot?.push({ id: "", lat: Number(row.lat), lon: Number(row.lon), value: 0 });
+  }
+  return [...slots].map(([t, points]) => ({ time: new Date(t).toISOString(), points }));
+}
+
+/** Kĺzavé 15-minútové okno; začína až tam, kde je celé v zvolenom období. Staršie výboje sú prvé. */
+export function strikeWindows(frames: VideoFrame[]): VideoFrame[] {
+  const size = (STRIKE_WINDOW_MIN * 60_000) / STRIKE_STEP;
+  return frames.slice(size - 1).map((f, i) => ({
+    time: f.time,
+    points: frames
+      .slice(i, i + size)
+      .flatMap((part, k) =>
+        part.points.map((p) => ({ ...p, value: ((size - 1 - k) * STRIKE_STEP) / 60_000 })),
+      ),
+  }));
+}
+
+/**
+ * Narastajúci úhrn zrážok od začiatku obdobia. Ostanú len stanice, ktorým chýba najviac 1 %
+ * desaťminútoviek; chýbajúce sa nedopočítavajú, ich úhrn je preto najviac o ne nižší.
+ */
+export function rainTotals(frames: VideoFrame[]): { frames: VideoFrame[]; dropped: number } {
+  // údaj platí za predchádzajúcich 10 minút, čas Od preto do obdobia nepatrí
+  const slots = frames.slice(1);
+  const seen = new Map<string, number>();
+  for (const f of slots) for (const p of f.points) seen.set(p.id, (seen.get(p.id) ?? 0) + 1);
+  const needed = slots.length - Math.floor(slots.length * 0.01);
+  const sums = new Map<string, VideoPoint>();
+  for (const f of slots)
+    for (const p of f.points)
+      if ((seen.get(p.id) ?? 0) >= needed && !sums.has(p.id)) sums.set(p.id, { ...p, value: 0 });
+  if (!sums.size) return { frames: [], dropped: seen.size };
+  const out = frames.map((f, i) => {
+    if (i)
+      for (const p of f.points) {
+        const sum = sums.get(p.id);
+        if (sum) sum.value = Math.round((sum.value + p.value) * 100) / 100;
+      }
+    return { time: f.time, points: [...sums.values()].map((p) => ({ ...p })) };
+  });
+  return { frames: out, dropped: seen.size - sums.size };
+}
+
 export type SteadyFrames = {
   frames: VideoFrame[];
   /** krok medzi snímkami v minútach; null = nepravidelný */
   step: number | null;
   /** koľko časov z obdobia sa vynechalo */
   skipped: number;
+  /** len pri zrážkach: stanice vynechané pre výpadky meraní */
+  dropped?: number;
 };
 
 /**
@@ -142,6 +218,8 @@ export type SteadyFrames = {
  * ktoré merali aspoň v 80 % zostávajúcich časov. Nič sa nedopočítava.
  */
 export function steadyFrames(frames: VideoFrame[], kind: VideoKind): SteadyFrames {
+  if (kind === "lightning") return { frames: strikeWindows(frames), step: 5, skipped: 0 };
+  if (kind === "rain") return { ...rainTotals(frames), step: 10, skipped: 0 };
   const most = Math.max(0, ...frames.map((f) => f.points.length));
   const complete = (f: VideoFrame) =>
     kind === "radar" ? !!f.file : f.points.length > 0 && f.points.length >= most * 0.6;

@@ -1,11 +1,41 @@
 import type { SupabaseClient } from "@supabase/supabase-js";
-import type { VideoRange, VideoHistoryRow, VideoBounds } from "@/lib/map-video";
+import type { VideoRange, VideoHistoryRow, VideoBounds, VideoStrikeRow } from "@/lib/map-video";
 import {
   VIDEO_CHUNK_MS,
+  VIDEO_STEP,
   stationVideoFrames,
+  strikeVideoFrames,
   radarVideoFrames,
   validateVideoRange,
 } from "@/lib/map-video";
+
+/** Výrez „Slovensko a okolie“ (RADAR_REGION_BOUNDS), rovnaký ako pri radare. */
+const STRIKE_BOX = { south: 46.15, west: 13.75, north: 50.6, east: 23.7 };
+/** Databáza vráti najviac 1000 riadkov na jednu požiadavku. */
+const PAGE = 1000;
+
+/** Všetky výboje za jednu desaťminútovku (od, do]. */
+async function strikesBetween(from: number, to: number): Promise<VideoStrikeRow[]> {
+  const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
+  const rows: VideoStrikeRow[] = [];
+  for (;;) {
+    const { data, error } = await supabaseAdmin
+      .from("lightning_strikes")
+      .select("struck_at, lat, lon")
+      .gt("struck_at", new Date(from).toISOString())
+      .lte("struck_at", new Date(to).toISOString())
+      .gte("lat", STRIKE_BOX.south)
+      .lte("lat", STRIKE_BOX.north)
+      .gte("lon", STRIKE_BOX.west)
+      .lte("lon", STRIKE_BOX.east)
+      .order("struck_at")
+      .order("id")
+      .range(rows.length, rows.length + PAGE - 1);
+    if (error) throw new Error("Blesky sa nepodarilo načítať. Skúste znova.");
+    rows.push(...(data ?? []));
+    if ((data?.length ?? 0) < PAGE) return rows;
+  }
+}
 
 export async function requireVideoAdmin(context: {
   supabase: Pick<SupabaseClient, "rpc">;
@@ -27,6 +57,18 @@ export async function videoHistoryBounds(
     return frames.length ? { oldest: frames[0]!.time, newest: frames.at(-1)!.time } : null;
   }
   const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
+  if (kind === "lightning") {
+    const { data, error } = await supabaseAdmin
+      .from("lightning_strikes")
+      .select("struck_at")
+      .order("struck_at")
+      .limit(1);
+    if (error) throw new Error("Históriu bleskov sa nepodarilo načítať.");
+    if (!data?.[0]) return null;
+    // aj čas bez výbojov je platný údaj, preto história siaha až po súčasnosť
+    const round = (ms: number) => new Date(Math.floor(ms / VIDEO_STEP) * VIDEO_STEP).toISOString();
+    return { oldest: round(Date.parse(data[0].struck_at)), newest: round(Date.now()) };
+  }
   const column = kind === "direction" ? "wind_dir" : kind === "pressureTrend" ? "pressure" : kind;
   const read = (asc: boolean) =>
     supabaseAdmin
@@ -51,6 +93,12 @@ export async function loadVideoChunk(range: VideoRange) {
   const from = Date.parse(range.from),
     to = Date.parse(range.to);
   if (to - from > VIDEO_CHUNK_MS) throw new Error("Merania načítavajte po kratších úsekoch.");
+  if (range.kind === "lightning") {
+    const starts: number[] = [];
+    for (let at = from; at < to; at += VIDEO_STEP) starts.push(at);
+    const slots = await Promise.all(starts.map((at) => strikesBetween(at, at + VIDEO_STEP)));
+    return strikeVideoFrames(slots.flat(), range);
+  }
   const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
   const hour = 3_600_000,
     first = from - (range.kind === "pressureTrend" ? hour : 0);
@@ -63,12 +111,13 @@ export async function loadVideoChunk(range: VideoRange) {
     direction: "wind_dir",
     pressure: "pressure",
     pressureTrend: "pressure",
+    rain: "rain",
   }[range.kind];
   const rows = await Promise.all(
     parts.map(async (at): Promise<VideoHistoryRow[]> => {
       const { data, error } = await supabaseAdmin
         .from("station_history")
-        .select("station_id,measured_at,temp,gust,wind,pressure,wind_dir")
+        .select("station_id,measured_at,temp,gust,wind,pressure,wind_dir,rain")
         .gte("measured_at", new Date(at).toISOString())
         .lt("measured_at", new Date(Math.min(at + hour, to + 1)).toISOString())
         .not(column, "is", null)

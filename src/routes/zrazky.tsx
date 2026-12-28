@@ -5,6 +5,7 @@ import { lazyRetry } from "@/lib/lazy-retry";
 import { CloudRain, Radar as RadarIcon, MapPin } from "lucide-react";
 import { usePageView } from "@/components/ViewCounter";
 import MapPageLayout from "@/components/MapPageLayout";
+import MapVideoExport from "@/components/MapVideoExport";
 import { Button } from "@/components/ui/button";
 
 const PrecipMap = lazyRetry(() => import("@/components/PrecipMap"));
@@ -46,6 +47,7 @@ function PrecipPage() {
       }
       icon={CloudRain}
       tone="precip"
+      exports={view === "stations" ? <MapVideoExport kind="rain" /> : undefined}
       controls={
         <div
           role="group"

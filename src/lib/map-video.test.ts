@@ -1,7 +1,9 @@
 import { describe, expect, it, vi } from "vitest";
 import {
   preferredVideoMime,
+  rainTotals,
   steadyFrames,
+  strikeVideoFrames,
   videoChunks,
   radarVideoFrames,
   stationVideoFrames,
@@ -27,6 +29,7 @@ const row: VideoHistoryRow = {
   wind: 3,
   wind_dir: 90,
   pressure: 1000,
+  rain: 0.4,
 };
 describe("Video minulých meraní", () => {
   it("neprenáša meranie do chýbajúcej desaťminútovky", () => {
@@ -149,5 +152,47 @@ describe("Video minulých meraní", () => {
     await expect(
       requireVideoAdmin({ supabase: { rpc } as never, userId: "owner" }),
     ).rejects.toThrow("administrátor");
+  });
+});
+
+describe("Video zrážok a bleskov", () => {
+  const slot = (i: number) => new Date(Date.parse(range.from) + i * 600_000).toISOString();
+  const point = (id: string, value: number) => ({ id, lat: 48, lon: 18, value });
+
+  it("úhrn narastá od nuly a údaj z času Od doň nepatrí", () => {
+    const frames = [5, 0.4, 0, 0.3].map((v, i) => ({ time: slot(i), points: [point("a", v)] }));
+    expect(rainTotals(frames).frames.map((f) => f.points[0]!.value)).toEqual([0, 0.4, 0.4, 0.7]);
+  });
+
+  it("vynechá stanicu s výpadkom zrážok, pri dlhom období znesie 1 %", () => {
+    const build = (slots: number) =>
+      Array.from({ length: slots + 1 }, (_, i) => ({
+        time: slot(i),
+        points: [point("a", 0.1), ...(i === 2 ? [] : [point("b", 0.1)])],
+      }));
+    const short = rainTotals(build(6));
+    expect(short.dropped).toBe(1);
+    expect(short.frames.every((f) => f.points.length === 1)).toBe(true);
+    expect(rainTotals(build(144)).dropped).toBe(0);
+  });
+
+  it("chýbajúce zrážky nie sú nula", () => {
+    const rain = { ...range, kind: "rain" as const };
+    expect(stationVideoFrames([row], rain)[0]!.points[0]!.value).toBe(0.4);
+    expect(stationVideoFrames([{ ...row, rain: null }], rain)[0]!.points).toEqual([]);
+  });
+
+  it("blesky: snímka drží výboj 15 minút a zvyšuje jeho vek", () => {
+    const strikes = strikeVideoFrames(
+      [
+        { struck_at: "2026-12-28T10:00:00.000Z", lat: 48, lon: 18 },
+        { struck_at: "2026-12-28T10:06:00.000Z", lat: 48, lon: 18 },
+      ],
+      { ...range, kind: "lightning", to: "2026-12-28T10:30:00.000Z" },
+    );
+    const { frames, step } = steadyFrames(strikes, "lightning");
+    expect(step).toBe(5);
+    expect(frames.map((f) => f.time.slice(11, 16))).toEqual(["10:15", "10:20", "10:25", "10:30"]);
+    expect(frames.map((f) => f.points.map((p) => p.value))).toEqual([[5], [10], [], []]);
   });
 });

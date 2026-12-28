@@ -19,6 +19,12 @@ export type ReleaseNote = {
 
 export const RELEASE_NOTES: ReleaseNote[] = [
   {
+    id: "2026-12-28-blesky-cely-den",
+    area: "Blesky",
+    title: "Blesky dnes za celý deň",
+    text: "Počet bleskov v rekordoch dňa na úvodnej stránke bude počítať celý deň. Doteraz zahŕňal len posledné tri hodiny.",
+  },
+  {
     id: "2026-12-28-nadpis-predpovede",
     area: "Predpovede",
     title: "Rovnaký nadpis predpovede",

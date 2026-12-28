@@ -22,6 +22,7 @@ import {
 import { makeIdw } from "@/lib/idw";
 import { DBZ_BANDS } from "@/lib/dbz-scale";
 import {
+  STRIKE_WINDOW_MIN,
   VIDEO_TITLES,
   videoDimensions,
   type SteadyFrames,
@@ -70,20 +71,32 @@ export type VideoRenderOptions = {
   values: boolean;
 };
 
-const HEAT_KIND: Record<Exclude<VideoKind, "radar">, HeatKind> = {
+/** veličiny s plochou zo staníc */
+type FieldKind = Exclude<VideoKind, "radar" | "lightning">;
+const HEAT_KIND: Record<FieldKind, HeatKind> = {
   temp: "temp",
   gust: "wind",
   direction: "wind",
   pressure: "pressure",
   pressureTrend: "pressureTrend",
+  rain: "precip",
 };
-const UNIT: Record<Exclude<VideoKind, "radar">, string> = {
+const UNIT: Record<FieldKind, string> = {
   temp: "°C",
   gust: "km/h",
   direction: "km/h",
   pressure: "hPa",
   pressureTrend: "hPa/h",
+  rain: "mm",
 };
+/** Farba výboja podľa veku: posledných 5 minút, 5 – 10 a 10 – 15 minút. */
+const STRIKE_AGES = [
+  { color: "#ffffff", radius: 4.6, label: "posledných 5 min" },
+  { color: "#facc15", radius: 3.6, label: "5 – 10 min" },
+  { color: "#f97316", radius: 2.8, label: "10 – 15 min" },
+];
+const strikesLabel = (n: number) =>
+  `${n} ${n === 1 ? "výboj" : n >= 2 && n <= 4 ? "výboje" : "výbojov"} za ${STRIKE_WINDOW_MIN} minút`;
 
 const heatValue = (kind: VideoKind, p: VideoPoint) =>
   kind === "direction" ? (p.speed ?? 0) : p.value;
@@ -93,6 +106,8 @@ export function labelledStations(
   frames: VideoFrame[],
   project: (lon: number, lat: number) => [number, number],
   gap: { x: number; y: number },
+  /** prednosť majú stanice s najvyššou poslednou hodnotou (zrážky) */
+  highest = false,
 ): Set<string> {
   const stations = new Map<string, { p: VideoPoint; n: number }>();
   for (const f of frames)
@@ -100,7 +115,7 @@ export function labelledStations(
   const placed: [number, number][] = [];
   const out = new Set<string>();
   for (const { p } of [...stations.values()].sort(
-    (a, b) => b.n - a.n || a.p.id.localeCompare(b.p.id),
+    (a, b) => b.n - a.n || (highest ? b.p.value - a.p.value : 0) || a.p.id.localeCompare(b.p.id),
   )) {
     const [x, y] = project(p.lon, p.lat);
     if (placed.some(([a, b]) => Math.abs(a - x) < gap.x && Math.abs(b - y) < gap.y)) continue;
@@ -108,6 +123,49 @@ export function labelledStations(
     out.add(p.id);
   }
   return out;
+}
+
+/** Hustota výbojov; sila farby je spoločná pre celé video, aby medzi snímkami neblikala. */
+function strikeLayer(
+  strikes: { xy: [number, number] }[][],
+  box: { x: number; y: number; w: number; h: number },
+) {
+  const scale = 0.5,
+    radius = 18;
+  const dens = document.createElement("canvas");
+  dens.width = Math.ceil(box.w * scale);
+  dens.height = Math.ceil(box.h * scale);
+  const d = dens.getContext("2d", { willReadFrequently: true })!;
+  const sprite = document.createElement("canvas");
+  sprite.width = sprite.height = radius * 2;
+  const s = sprite.getContext("2d")!;
+  const most = Math.max(...strikes.map((list) => list.length));
+  const g = s.createRadialGradient(radius, radius, 0, radius, radius, radius);
+  g.addColorStop(0, `rgba(0,0,0,${Math.min(0.5, 6 / Math.sqrt(most + 1))})`);
+  g.addColorStop(1, "rgba(0,0,0,0)");
+  s.fillStyle = g;
+  s.fillRect(0, 0, radius * 2, radius * 2);
+  return (ctx: CanvasRenderingContext2D, index: number) => {
+    if (!strikes[index]!.length) return;
+    d.clearRect(0, 0, dens.width, dens.height);
+    for (const { xy } of strikes[index]!)
+      d.drawImage(sprite, (xy[0] - box.x) * scale - radius, (xy[1] - box.y) * scale - radius);
+    const img = d.getImageData(0, 0, dens.width, dens.height);
+    for (let i = 0; i < img.data.length; i += 4) {
+      const v = img.data[i + 3]! / 255;
+      if (v < 0.03) {
+        img.data[i + 3] = 0;
+        continue;
+      }
+      const [red, green, blue] = colorAt(HEAT_SCALES.lightning, v);
+      img.data[i] = red;
+      img.data[i + 1] = green;
+      img.data[i + 2] = blue;
+      img.data[i + 3] = Math.min(255, 70 + v * 200);
+    }
+    d.putImageData(img, 0, 0);
+    ctx.drawImage(dens, box.x, box.y, box.w, box.h);
+  };
 }
 
 async function createRenderer(
@@ -196,7 +254,7 @@ async function createRenderer(
   b.fillText(precipRangeLabel(options.range), 70, top + 180);
   b.save();
   b.translate(0, options.format === "story" ? top + contentH - 1200 : h - 1200);
-  drawFooter(b, "Dáta: SHMÚ");
+  drawFooter(b, kind === "lightning" ? "Dáta: Blitzortung.org" : "Dáta: SHMÚ");
   b.restore();
 
   const y = box.y + box.h + 54;
@@ -213,6 +271,34 @@ async function createRenderer(
     b.fillStyle = PALETTE.muted;
     b.font = `500 17px ${FONT}`;
     b.fillText("Odrazivosť (dBZ) · >60: extrémne jadro s rizikom veľkých krúp", 48, y + 66);
+  } else if (kind === "lightning") {
+    const bar = b.createLinearGradient(48, 0, 1152, 0);
+    HEAT_SCALES.lightning.forEach(([, color], i, all) =>
+      bar.addColorStop(i / (all.length - 1), color),
+    );
+    b.fillStyle = bar;
+    b.beginPath();
+    b.roundRect(48, y, 1104, 16, 8);
+    b.fill();
+    b.font = `600 17px ${FONT}`;
+    b.fillStyle = PALETTE.text;
+    b.fillText("menej výbojov", 48, y + 40);
+    b.textAlign = "right";
+    b.fillText("viac výbojov", 1152, y + 40);
+    b.textAlign = "left";
+    if (options.values) {
+      let x = 54;
+      b.font = `500 17px ${FONT}`;
+      for (const age of STRIKE_AGES) {
+        b.fillStyle = age.color;
+        b.beginPath();
+        b.arc(x, y + 66, 5, 0, Math.PI * 2);
+        b.fill();
+        b.fillStyle = PALETTE.muted;
+        b.fillText(age.label, x + 14, y + 72);
+        x += b.measureText(age.label).width + 48;
+      }
+    }
   } else {
     stops =
       kind === "pressure"
@@ -242,8 +328,8 @@ async function createRenderer(
   const story = options.format === "story";
   const font = story ? 24 : 20;
   const labels =
-    options.values && kind !== "radar" && kind !== "direction"
-      ? labelledStations(frames, project, { x: font * 2.6, y: font * 1.25 })
+    options.values && kind !== "radar" && kind !== "direction" && kind !== "lightning"
+      ? labelledStations(frames, project, { x: font * 2.6, y: font * 1.25 }, kind === "rain")
       : new Set<string>();
 
   // výrez plochy v bunkách
@@ -266,14 +352,13 @@ async function createRenderer(
     );
     for (let r = 0, i = 0; r < rows; r++)
       for (let c = 0; c < cols; c++, i += 4) {
-        const [red, green, blue] = colorAt(
-          stops,
-          idw(wx + (c + 0.5) * CELL, ny + (r + 0.5) * CELL).value,
-        );
+        const { value } = idw(wx + (c + 0.5) * CELL, ny + (r + 0.5) * CELL);
+        const [red, green, blue] = colorAt(stops, value);
         pixels.data[i] = red;
         pixels.data[i + 1] = green;
         pixels.data[i + 2] = blue;
-        pixels.data[i + 3] = 230;
+        // kde nepršalo, ostane tmavá mapa ako na webe
+        pixels.data[i + 3] = kind === "rain" && value < 0.1 ? 0 : 230;
       }
     fctx.putImageData(pixels, 0, 0);
     ctx.save();
@@ -283,6 +368,27 @@ async function createRenderer(
     ctx.drawImage(field, wx, ny, cols * CELL, rows * CELL);
     ctx.restore();
   };
+
+  // blesky: pri výreze Slovenska sa počítajú len výboje nad jeho územím
+  const strikes =
+    kind === "lightning"
+      ? frames.map((f) =>
+          f.points
+            .map((p) => ({ xy: project(p.lon, p.lat), age: p.value }))
+            .filter(({ xy: [x, py] }) =>
+              options.area === "sk"
+                ? o.isPointInPath(skPath, x * unit, py * unit, "evenodd")
+                : x >= box.x && x <= box.x + box.w && py >= box.y && py <= box.y + box.h,
+            ),
+        )
+      : [];
+  if (kind === "lightning" && !strikes.some((s) => s.length))
+    throw new Error(
+      options.area === "sk"
+        ? "Nad Slovenskom v tomto období neboli zaznamenané žiadne výboje."
+        : "V tomto období neboli zaznamenané žiadne výboje.",
+    );
+  const drawStrikes = strikes.length ? strikeLayer(strikes, box) : null;
 
   // radar: ďalšie snímky sa sťahujú, kým sa kreslia a kódujú predchádzajúce
   const images = new Map<number, Promise<HTMLImageElement>>();
@@ -323,6 +429,11 @@ async function createRenderer(
       ctx.globalAlpha = 0.9;
       drawMercatorImage(ctx, image, project);
       ctx.globalAlpha = 1;
+    } else if (drawStrikes) {
+      ctx.save();
+      if (options.area === "sk") ctx.clip(skPath, "evenodd");
+      drawStrikes(ctx, index);
+      ctx.restore();
     } else if (kind !== "radar") drawField(frame.points);
     ctx.restore();
     ctx.restore();
@@ -351,6 +462,20 @@ async function createRenderer(
         ctx.stroke();
         ctx.restore();
       }
+    } else if (kind === "lightning" && options.values) {
+      ctx.save();
+      clipBox(ctx);
+      ctx.strokeStyle = "rgba(7,11,20,0.75)";
+      ctx.lineWidth = 1.2;
+      for (const { xy, age } of strikes[index]!) {
+        const style = STRIKE_AGES[Math.min(2, Math.floor(age / 5))]!;
+        ctx.fillStyle = style.color;
+        ctx.beginPath();
+        ctx.arc(xy[0], xy[1], style.radius, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.stroke();
+      }
+      ctx.restore();
     } else if (labels.size) {
       ctx.font = `800 ${font}px ${FONT}`;
       ctx.textAlign = "center";
@@ -360,10 +485,10 @@ async function createRenderer(
       ctx.strokeStyle = "rgba(7,11,20,0.9)";
       ctx.fillStyle = "#ffffff";
       for (const p of frame.points) {
-        if (!labels.has(p.id)) continue;
+        if (!labels.has(p.id) || (kind === "rain" && p.value < 0.1)) continue;
         const [x, py] = project(p.lon, p.lat);
         const label =
-          kind === "temp" || kind === "pressureTrend"
+          kind === "temp" || kind === "pressureTrend" || (kind === "rain" && p.value < 10)
             ? (Math.round(p.value * 10) / 10 || 0).toFixed(1).replace(".", ",")
             : String(Math.round(p.value));
         ctx.strokeText(label, x, py);
@@ -378,7 +503,10 @@ async function createRenderer(
       [
         kind === "radar"
           ? `Radar SHMÚ · ${options.range.product === "zmax" ? "maximum" : "CAPPI 2 km"}`
-          : `${frame.points.length} staníc SHMÚ`,
+          : kind === "lightning"
+            ? strikesLabel(strikes[index]!.length)
+            : `${frame.points.length} staníc SHMÚ`,
+        kind === "rain" ? "spolu od začiatku obdobia" : "",
         step === 60 ? "krok 1 hodina" : step ? `krok ${step} min` : "",
       ]
         .filter(Boolean)

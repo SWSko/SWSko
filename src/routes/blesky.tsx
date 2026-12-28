@@ -4,6 +4,7 @@ import { lazyRetry } from "@/lib/lazy-retry";
 import { Zap } from "lucide-react";
 import { usePageView } from "@/components/ViewCounter";
 import MapPageLayout from "@/components/MapPageLayout";
+import MapVideoExport from "@/components/MapVideoExport";
 
 const LightningMap = lazyRetry(() => import("@/components/LightningMap"));
 
@@ -40,6 +41,7 @@ function LightningPage() {
       description={t("map.page.lightning.intro")}
       icon={Zap}
       tone="lightning"
+      exports={<MapVideoExport kind="lightning" />}
       details={<p>{t("map.page.lightning.note")}</p>}
     >
       <LightningMap />
