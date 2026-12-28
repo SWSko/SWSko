@@ -2,6 +2,7 @@ import { createFileRoute, Link } from "@tanstack/react-router";
 import {
   RadioIcon,
   CloudSunIcon,
+  CloudHailIcon,
   CloudLightningIcon,
   NewspaperIcon,
   BookOpenIcon,
@@ -109,6 +110,12 @@ const GROUPS = [
         label: "Denné nárazy vetra",
         desc: "Mapa s maximálnymi nárazmi staníc za zvolený deň na stiahnutie",
         icon: WindIcon,
+      },
+      {
+        to: "/admin/krupy",
+        label: "Mapa krúp",
+        desc: "Hlásenia krúp s fotkou a veľkosťou na mape okresov, tri najväčšie a obrázok na stiahnutie",
+        icon: CloudHailIcon,
       },
       {
         to: "/admin/model-aladin",
