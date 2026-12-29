@@ -55,6 +55,12 @@ export const sk = {
   "page.diskusia.reply": "Odpovedať",
   "page.diskusia.delete": "Zmazať",
   "page.diskusia.deleteConfirm": "Zmazať príspevok?",
+  "page.diskusia.deleteWithReplies":
+    "Zmazať príspevok? Zmažú sa aj všetky odpovede naň (počet: {count}).",
+  "page.diskusia.loadError": "Diskusiu sa nepodarilo načítať. Skontroluj internet.",
+  "page.diskusia.retry": "Skúsiť znova",
+  "page.diskusia.sendError": "Nepodarilo sa to odoslať. Skús to prosím znova.",
+  "page.diskusia.deleteError": "Príspevok sa nepodarilo zmazať.",
   "page.diskusia.postAdded": "Príspevok pridaný.",
   "page.diskusia.replyingTo": "Odpovedáte: {author}",
   "page.diskusia.cancelReply": "Zrušiť odpoveď",

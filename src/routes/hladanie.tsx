@@ -45,7 +45,7 @@ function SearchPage() {
   const navigate = Route.useNavigate();
   const [term, setTerm] = useState(q);
 
-  const { data, isFetching } = useQuery({
+  const { data, isFetching, isError, refetch } = useQuery({
     queryKey: ["search", q],
     queryFn: () => searchSite({ data: { q } }),
     enabled: q.trim().length >= 2,
@@ -134,6 +134,17 @@ function SearchPage() {
       ) : isFetching ? (
         <div className="flex justify-center py-12">
           <Loader2 className="h-6 w-6 animate-spin text-muted-foreground" />
+        </div>
+      ) : isError ? (
+        <div role="alert" className="py-8 text-center text-sm text-muted-foreground">
+          <p>Vyhľadávanie sa nepodarilo načítať.</p>
+          <button
+            type="button"
+            onClick={() => void refetch()}
+            className="mt-3 rounded-md border border-border px-4 py-2 font-medium text-foreground hover:bg-accent"
+          >
+            Skúsiť znova
+          </button>
         </div>
       ) : !data || data.length === 0 ? (
         <EmptyState

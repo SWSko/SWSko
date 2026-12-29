@@ -10,6 +10,7 @@ import { Textarea } from "@/components/ui/textarea";
 import ObecAutocomplete from "@/components/ObecAutocomplete";
 import { placeFromPosition } from "@/components/ReportForm";
 import { createReport } from "@/lib/reports.functions";
+import { userError } from "@/lib/user-errors";
 import { uploadSnowPhoto } from "@/lib/snow-photo.functions";
 
 /** Zmenší fotku na max. 1280 px a vráti JPEG v base64. */
@@ -75,8 +76,13 @@ export default function SnowForm({ onSuccess }: { onSuccess?: () => void }) {
     setSaving(true);
     try {
       let obrazok_url: string | null = null;
-      if (photo)
-        obrazok_url = (await uploadFn({ data: { base64: await compressPhoto(photo) } })).url;
+      if (photo) {
+        try {
+          obrazok_url = (await uploadFn({ data: { base64: await compressPhoto(photo) } })).url;
+        } catch {
+          toast.error("Fotku sa nepodarilo nahrať, hlásenie odošleme bez nej.");
+        }
+      }
       await createFn({
         data: {
           typ_javu: SNOW_JAV,
@@ -96,7 +102,7 @@ export default function SnowForm({ onSuccess }: { onSuccess?: () => void }) {
       await qc.invalidateQueries({ queryKey: ["snow-reports"] });
       onSuccess?.();
     } catch (err) {
-      toast.error(err instanceof Error ? err.message : "Hlásenie sa nepodarilo uložiť.");
+      toast.error(userError(err, "Hlásenie sa nepodarilo uložiť."));
     } finally {
       setSaving(false);
     }

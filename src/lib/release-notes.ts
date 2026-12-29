@@ -19,6 +19,12 @@ export type ReleaseNote = {
 
 export const RELEASE_NOTES: ReleaseNote[] = [
   {
+    id: "2026-12-29-spolahlivost-uctu",
+    area: "Účet",
+    title: "Istejšie prihlásenie a hľadanie",
+    text: "Pri prihlásení, diskusii aj zapínaní upozornení ti web zrozumiteľne povie, čo sa nepodarilo. Vyhľadávanie zvládne aj viac slov naraz a meno, ktoré uvidia ostatní, si nový používateľ zvolí sám.",
+  },
+  {
     id: "2026-12-29-rocne-statistiky",
     area: "Štatistiky",
     title: "Ročné štatistiky staníc",

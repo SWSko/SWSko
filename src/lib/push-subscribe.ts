@@ -1,3 +1,4 @@
+import { supabase } from "@/integrations/supabase/client";
 import {
   getPushPublicKey,
   subscribePush,
@@ -43,8 +44,19 @@ export async function savePushSubscription(sub: PushSubscription): Promise<void>
   await subscribePush({
     data: { endpoint: sub.endpoint, p256dh: json.keys?.p256dh ?? "", auth: json.keys?.auth ?? "" },
   });
-  // neprihlásený: middleware odmietne, odber ostane bez účtu (nič mu nechodí)
-  await linkPushSubscription({ data: { endpoint: sub.endpoint } }).catch(() => {});
+  // neprihlásený: odber ostane bez účtu (nič mu nechodí); prihlásenému musí priradenie prejsť
+  const { data } = await supabase.auth.getSession();
+  if (data.session) await linkPushSubscription({ data: { endpoint: sub.endpoint } });
+}
+
+/** Uloží nový odber; keď to zlyhá, zruší ho aj v prehliadači, aby zvonček neukazoval „zapnuté“. */
+export async function saveNewPushSubscription(sub: PushSubscription): Promise<void> {
+  try {
+    await savePushSubscription(sub);
+  } catch (err) {
+    await sub.unsubscribe().catch(() => false);
+    throw err;
+  }
 }
 
 /** Posledná chyba pri zapínaní (krok a správa) – zobrazí sa v hláške, aby sa dala nahlásiť. */
@@ -87,7 +99,7 @@ export async function enablePushNotifications(): Promise<"on" | "denied" | "erro
       applicationServerKey: urlBase64ToUint8Array(key),
     });
     step = "uloženie";
-    await savePushSubscription(sub);
+    await saveNewPushSubscription(sub);
     await sendTestPushToEndpoint({ data: { endpoint: sub.endpoint } }).catch(() => {});
     return "on";
   } catch (err) {

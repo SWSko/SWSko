@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { isReservedName, ownPhotoUrl, reportAuthorName } from "./report-input";
+import { isReservedName, ownPhotoUrl, placeName, reportAuthorName } from "./report-input";
 import { limitsFor } from "./rate-limit.server";
 
 const id = "1f8aac8d-5e4c-4ce2-81fd-670b03be5283";
@@ -36,4 +36,21 @@ describe("limitsFor", () => {
     ]);
     expect(limitsFor("photo", { userId: "u" })).toHaveLength(1);
   });
+});
+
+describe("placeName", () => {
+  it("názov miesta prejde", () => {
+    expect(placeName("  Nová  Ves n. V. ")).toBe("Nová Ves n. V.");
+    expect(placeName("Poprad – Veľká (sídlisko)")).toBe("Poprad – Veľká (sídlisko)");
+  });
+  it("odkaz, e-mail ani značky neprejdú", () => {
+    for (const bad of ["https://zle.sk", "klikni zle.sk", "a@b", "<b>x</b>", "Vyhral si! 100 €"])
+      expect(placeName(bad)).toBeNull();
+  });
+});
+
+it("vyhradené mená aj s dodatkom", () => {
+  for (const n of ["SWS admin", "SWS Tím", "Moderátor 2", "oficiálny SWS"])
+    expect(isReservedName(n)).toBe(true);
+  for (const n of ["Peter", "Swetlana", "Adminka"]) expect(isReservedName(n)).toBe(false);
 });

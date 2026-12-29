@@ -7,6 +7,7 @@ import { DeleteAccount, LoginSettings } from "@/components/profile/AccountSettin
 import AppearanceSettings from "@/components/profile/AppearanceSettings";
 import { useServerFn } from "@tanstack/react-start";
 import { supabase } from "@/integrations/supabase/client";
+import { userError } from "@/lib/user-errors";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { getProfile, updateProfile } from "@/lib/profiles.functions";
 import { Button } from "@/components/ui/button";
@@ -280,7 +281,7 @@ function ProfilePage() {
       toast.success(t("profile.saveSuccess"));
     } catch (err) {
       console.error(err);
-      toast.error(err instanceof Error ? err.message : t("profile.saveError"));
+      toast.error(userError(err, t("profile.saveError")));
     } finally {
       setSaving(false);
     }
@@ -312,7 +313,11 @@ function ProfilePage() {
             <p role="alert" className="text-sm text-muted-foreground">
               {t("profile.loadErrorHint")}
             </p>
-            {error instanceof Error && <p className="text-xs text-destructive">{error.message}</p>}
+            {error && (
+              <p className="text-xs text-destructive">
+                {userError(error, "Údaje sa nepodarilo načítať.")}
+              </p>
+            )}
             <Button type="button" onClick={() => void refetch()}>
               {t("profile.retry")}
             </Button>

@@ -50,5 +50,12 @@ export const voteReport = createServerFn({ method: "POST" })
   .handler(async ({ data }): Promise<VoteCounts> => {
     const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
     const { saveVote } = await import("./report-votes.server");
-    return saveVote(supabaseAdmin, data.id, await voterKey(data.visitor), data.vote);
+    const { enforceRateLimit, limitNewVoter } = await import("./rate-limit.server");
+    const voter = await voterKey(data.visitor);
+    const request = getRequest();
+    const userId = voter.startsWith("u:") ? voter.slice(2) : null;
+    await enforceRateLimit(supabaseAdmin, "vote", request, userId);
+    return saveVote(supabaseAdmin, data.id, voter, data.vote, async () => {
+      if (!userId) await limitNewVoter(supabaseAdmin, data.id, request);
+    });
   });

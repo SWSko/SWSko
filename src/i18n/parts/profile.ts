@@ -141,6 +141,10 @@ export const sk = {
   "profile.onboardingStep1": "1. Okres",
   "profile.onboardingStep2": "2. Upozornenia",
   "profile.onboardingWhereTitle": "Kde bývaš?",
+  "profile.onboardingName": "Meno, ktoré uvidia ostatní",
+  "profile.onboardingNamePlaceholder": "Napr. prezývka",
+  "profile.onboardingNameHint":
+    "Zobrazí sa pri tvojich hláseniach a v diskusii. Nemusíš ho vyplniť, zmeniť sa dá v profile.",
   "profile.onboardingWhereHint":
     "Podľa okresu ti ukážeme „Moje počasie“ na úvodnej stránke a pošleme upozornenia len na to, čo sa deje u teba a v susedstve.",
   "profile.onboardingDistrictAria": "Okres bydliska",

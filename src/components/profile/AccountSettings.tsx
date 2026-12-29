@@ -5,6 +5,7 @@ import { useQueryClient } from "@tanstack/react-query";
 import { KeyRoundIcon, Loader2Icon, MailIcon, Trash2Icon } from "lucide-react";
 import { toast } from "sonner";
 import { supabase } from "@/integrations/supabase/client";
+import { userError } from "@/lib/user-errors";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
@@ -184,7 +185,7 @@ export function DeleteAccount({ isStaff }: { isStaff: boolean }) {
       toast.success("Účet bol zmazaný. Ďakujeme, že si bol s nami.");
       await router.navigate({ to: "/", replace: true });
     } catch (err) {
-      toast.error(err instanceof Error ? err.message : "Účet sa nepodarilo zmazať.");
+      toast.error(userError(err, "Účet sa nepodarilo zmazať."));
       setBusy(false);
     }
   };

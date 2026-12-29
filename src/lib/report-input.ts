@@ -14,7 +14,8 @@ export function ownPhotoUrl(url: string | null | undefined, origin: string): str
 }
 
 /** Mená, pod ktorými vystupuje web; bežný účet ich nesmie použiť. */
-const RESERVED = /^(sws|swsko|severeweatherslovakia|admin|administrator|moderator|shmu)$/;
+const RESERVED =
+  /^(oficialny|official)?(sws|swsko|severeweatherslovakia|admin|administrator|moderator|shmu)+(tim|team|web|sk|official|oficialny)?\d*$/;
 
 export function isReservedName(name: string): boolean {
   return RESERVED.test(
@@ -24,6 +25,19 @@ export function isReservedName(name: string): boolean {
       .toLowerCase()
       .replace(/[^a-z0-9]/g, ""),
   );
+}
+
+/** Odkaz alebo kontakt v texte, ktorý má byť len názvom miesta. */
+const LINK_LIKE = /\/\/|www\.|@|\p{L}\.\p{L}{2,}/iu;
+
+/**
+ * Lokalita ide do zvončeka aj na telefóny, preto len písmená, číslice a bežné znaky názvov.
+ * Vráti null, keď to nie je názov miesta.
+ */
+export function placeName(text: string): string | null {
+  const clean = text.replace(/\s+/g, " ").trim();
+  if (clean.length < 2 || clean.length > 80 || LINK_LIKE.test(clean)) return null;
+  return /^[\p{L}\d .,'’()/&–—-]+$/u.test(clean) ? clean : null;
 }
 
 /** Meno pri hlásení: tím môže podpísať ľubovoľne, ostatní vždy menom z profilu. */

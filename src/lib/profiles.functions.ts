@@ -2,6 +2,8 @@ import type { CountryCode } from "@/lib/countries";
 import { createServerFn } from "@tanstack/react-start";
 import { z } from "zod";
 import { requireSupabaseAuth } from "@/integrations/supabase/auth-middleware";
+import { isReservedName } from "@/lib/report-input";
+import { isStaff } from "@/lib/staff-check";
 
 const countrySchema = z.enum(["SK", "CZ", "AT", "PL", "HU"]);
 
@@ -144,10 +146,28 @@ export const getProfileById = createServerFn({ method: "GET" })
 const emptyToNull = (v: unknown) => (typeof v === "string" && v.trim() === "" ? null : v);
 
 const profileFormSchema = z.object({
-  username: z.preprocess(emptyToNull, z.string().min(3).max(30).nullable().optional()),
-  display_name: z.preprocess(emptyToNull, z.string().max(100).nullable().optional()),
-  avatar_url: z.preprocess(emptyToNull, z.string().url().nullable().optional()),
-  bio: z.preprocess(emptyToNull, z.string().max(500).nullable().optional()),
+  username: z.preprocess(
+    emptyToNull,
+    z
+      .string()
+      .trim()
+      .min(3, "Používateľské meno musí mať aspoň 3 znaky.")
+      .max(30, "Používateľské meno môže mať najviac 30 znakov.")
+      .nullable()
+      .optional(),
+  ),
+  display_name: z.preprocess(
+    emptyToNull,
+    z.string().trim().max(100, "Meno môže mať najviac 100 znakov.").nullable().optional(),
+  ),
+  avatar_url: z.preprocess(
+    emptyToNull,
+    z.string().url("Adresa obrázka nie je platná.").nullable().optional(),
+  ),
+  bio: z.preprocess(
+    emptyToNull,
+    z.string().max(500, "Text o tebe môže mať najviac 500 znakov.").nullable().optional(),
+  ),
   favorite_places: z.array(placeSchema).max(3).optional(),
   favorite_stations: z.array(z.string().min(1).max(64)).max(30).optional(),
   home_okres: z.preprocess(emptyToNull, z.string().max(80).nullable().optional()),
@@ -177,14 +197,17 @@ export const updateProfile = createServerFn({ method: "POST" })
   .handler(async ({ data, context }) => {
     // Voľbu krajín upozornení môžu meniť len admini/moderátori; bežný používateľ
     // dostáva upozornenia podľa svojej domovskej krajiny.
+    // Pod menom webu alebo tímu môže vystupovať len tím.
+    if (
+      [data.username, data.display_name].some((n) => n && isReservedName(n)) &&
+      !(await isStaff(context))
+    ) {
+      throw new Error("Toto meno je vyhradené pre tím SWS. Zvoľ si prosím iné.");
+    }
+
     let notifCountries: CountryCode[] | undefined;
     if (data.notif_countries !== undefined) {
-      const { data: roles } = await context.supabase
-        .from("user_roles")
-        .select("role")
-        .eq("user_id", context.userId);
-      const isStaff = (roles ?? []).some((r) => r.role === "admin" || r.role === "moderator");
-      notifCountries = isStaff ? [...new Set(data.notif_countries)] : undefined;
+      notifCountries = (await isStaff(context)) ? [...new Set(data.notif_countries)] : undefined;
     }
 
     const changes = {
@@ -235,7 +258,11 @@ export const updateProfile = createServerFn({ method: "POST" })
       .update(changes)
       .eq("id", context.userId);
 
-    if (error) throw error;
+    if (error?.code === "23505") throw new Error("Toto používateľské meno už niekto používa.");
+    if (error) {
+      console.error("updateProfile", error.message);
+      throw new Error("Profil sa nepodarilo uložiť. Skús to prosím znova.");
+    }
 
     if (data.notif_frost !== undefined) {
       const { error: frostError } = await context.supabase

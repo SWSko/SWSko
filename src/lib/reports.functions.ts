@@ -2,7 +2,7 @@ import { createServerFn } from "@tanstack/react-start";
 import { getRequest } from "@tanstack/react-start/server";
 import { z } from "zod";
 import { requireSupabaseAuth } from "@/integrations/supabase/auth-middleware";
-import { ownPhotoUrl, reportAuthorName } from "./report-input";
+import { ownPhotoUrl, placeName, reportAuthorName } from "./report-input";
 import { AUTO_ONLY_JAV_TYPES, JAV_TYPES } from "./jav-style";
 import { allRows } from "./all-rows";
 import { SNOW_JAV, SNOW_WINDOW_HOURS } from "./snow";
@@ -152,6 +152,13 @@ export const createReport = createServerFn({ method: "POST" })
     const userId = author?.userId ?? null;
     await enforceRateLimit(supabaseAdmin, "report", request, userId);
 
+    const country = data.country ?? "SK";
+    const lokalita = placeName(data.lokalita);
+    if (!lokalita) throw new Error("Do lokality napíš iba názov obce alebo miesta.");
+    // okres len zo zoznamu danej krajiny – ide do nadpisu upozornenia
+    const { findDistrict } = await import("./district-lookup");
+    const okres = data.okres ? (findDistrict(country, data.okres.trim())?.name ?? null) : null;
+
     let authorName: string | null = null;
     if (author) {
       const [staff, { data: prof }] = await Promise.all([
@@ -167,8 +174,8 @@ export const createReport = createServerFn({ method: "POST" })
 
     const values = {
       typ_javu: data.typ_javu,
-      lokalita: data.lokalita,
-      okres: data.okres?.trim() || null,
+      lokalita,
+      okres,
       text_hlasenia: data.text_hlasenia?.trim() || null,
       obrazok_url: ownPhotoUrl(
         data.obrazok_url,
@@ -178,7 +185,7 @@ export const createReport = createServerFn({ method: "POST" })
       author_name: authorName,
       lat: data.lat ?? null,
       lon: data.lon ?? null,
-      country: data.country ?? "SK",
+      country,
     };
 
     // Zapisuje len server; prehliadač na tabuľku právo nemá.
@@ -187,7 +194,10 @@ export const createReport = createServerFn({ method: "POST" })
       .insert(values)
       .select("id")
       .single();
-    if (error) throw new Error(error.message);
+    if (error) {
+      console.error("createReport", error.message);
+      throw new Error("Hlásenie sa nepodarilo uložiť. Skús to prosím znova.");
+    }
 
     // Mrholenie, dážď či mrznúci dážď pri chlade na najbližšej stanici = riziko poľadovice pre celý okres.
     if (ICE_TRIGGER_JAV.includes(values.typ_javu) && values.country === "SK" && request) {
@@ -212,7 +222,6 @@ export const createReport = createServerFn({ method: "POST" })
       values.typ_javu !== DRIZZLE_JAV
     ) {
       try {
-        const country = (values.country ?? "SK") as "SK" | "CZ" | "AT" | "PL" | "HU";
         const url = country === "SK" ? "/hlasenia" : `/${country.toLowerCase()}/hlasenia`;
         const title = `${values.typ_javu} v okrese ${values.okres}${country === "SK" ? "" : ` (${country})`}`;
         const body = values.lokalita

@@ -3,6 +3,7 @@ import { useServerFn } from "@tanstack/react-start";
 import { Crosshair, Loader2, MapPin, Megaphone, X } from "lucide-react";
 import { toast } from "sonner";
 import { createReport } from "@/lib/reports.functions";
+import { userError } from "@/lib/user-errors";
 import { styleForJav } from "@/lib/jav-style";
 import type { CountryCode } from "@/lib/countries";
 
@@ -62,7 +63,7 @@ export default function QuickReport({
       setOpen(false);
       onDone();
     } catch (e) {
-      toast.error(e instanceof Error ? e.message : "Hlásenie sa nepodarilo odoslať.");
+      toast.error(userError(e, "Hlásenie sa nepodarilo odoslať."));
     } finally {
       setBusy(false);
     }

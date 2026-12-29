@@ -1,12 +1,18 @@
 import { createFileRoute, Link, useRouter } from "@tanstack/react-router";
 import { useEffect, useState } from "react";
+import { useServerFn } from "@tanstack/react-start";
+import type { User } from "@supabase/supabase-js";
 import { supabase } from "@/integrations/supabase/client";
+import { logError } from "@/lib/log-error";
 import { lovable } from "@/integrations/lovable";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { AlertCircleIcon, Loader2Icon } from "lucide-react";
+import { getProfile } from "@/lib/profiles.functions";
+import { afterLoginPath } from "@/lib/after-login";
+import { authError } from "@/lib/user-errors";
 
 export const Route = createFileRoute("/auth")({
   component: AuthPage,
@@ -39,22 +45,40 @@ function AuthPage() {
   const [error, setError] = useState<string | null>(null);
   const [message, setMessage] = useState<string | null>(null);
   const [resetting, setResetting] = useState(false);
+  const fetchProfile = useServerFn(getProfile);
 
-  // Po návrate z Google (alebo ak je už používateľ prihlásený) presmeruj na profil.
+  // Po prihlásení (heslom, cez Google alebo odkazom z e-mailu) ide nový účet na uvítanie, ostatní do profilu.
   useEffect(() => {
     let active = true;
-    supabase.auth.getSession().then(({ data }) => {
-      if (active && data.session) {
-        router.navigate({ to: "/profil", replace: true });
-      }
-    });
+    let leaving = false;
+    const leave = (user: User) => {
+      if (leaving) return;
+      leaving = true;
+      // až po dobehnutí udalosti – v nej sa na prihlásenie pýtať nesmie
+      setTimeout(() => {
+        void afterLoginPath(user, () => fetchProfile()).then((to) => {
+          if (active) void router.navigate({ to, replace: true });
+        });
+      }, 0);
+    };
+    // neplatný odkaz z e-mailu sa vráti s chybou v adrese
+    if (/error_code=otp_expired/.test(window.location.hash)) {
+      setError("Odkaz z e-mailu už neplatí. Ak si účet potvrdil, prihlás sa.");
+    }
+    supabase.auth
+      .getSession()
+      .then(({ data }) => {
+        if (active && data.session) leave(data.session.user);
+      })
+      .catch(logError("AuthPage"));
     const { data } = supabase.auth.onAuthStateChange((_event, session) => {
-      if (session) router.navigate({ to: "/profil", replace: true });
+      if (session) leave(session.user);
     });
     return () => {
       active = false;
       data.subscription.unsubscribe();
     };
+    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [router]);
 
   async function handleEmailSubmit(e: React.FormEvent) {
@@ -79,27 +103,33 @@ function AuthPage() {
             error = retry.error;
           }
         }
+        // presmeruje poslucháč prihlásenia vyššie
         if (error) throw error;
-        await router.navigate({ to: "/profil", replace: true });
       } else {
         const { data, error } = await supabase.auth.signUp({
           email,
           password,
-          options: { emailRedirectTo: window.location.origin },
+          options: { emailRedirectTo: `${window.location.origin}/auth` },
         });
         if (error) throw error;
-        if (data.session) {
-          await router.navigate({ to: "/vitaj", replace: true });
-        } else if (data.user && data.user.identities?.length === 0) {
+        if (data.session) return;
+        if (data.user && data.user.identities?.length === 0) {
           setMessage("Tento e-mail je už zaregistrovaný. Skús sa prihlásiť alebo si obnov heslo.");
         } else {
           setMessage(
-            "Registrácia prebehla. Poslali sme ti potvrdzovací e-mail — klikni na odkaz v ňom a potom sa prihlás.",
+            "Registrácia prebehla. Poslali sme ti potvrdzovací e-mail — klikni na odkaz v ňom a účet je hotový.",
           );
         }
       }
     } catch (err) {
-      setError(err instanceof Error ? err.message : "Nastala neznáma chyba.");
+      setError(
+        authError(
+          err,
+          mode === "login"
+            ? "Prihlásenie sa nepodarilo. Skús to prosím znova."
+            : "Registrácia sa nepodarila. Skús to prosím znova.",
+        ),
+      );
     } finally {
       setLoading(false);
     }
@@ -120,7 +150,7 @@ function AuthPage() {
       if (error) throw error;
       setMessage("Poslali sme ti e-mail s odkazom na zmenu hesla.");
     } catch (err) {
-      setError(err instanceof Error ? err.message : "Nepodarilo sa odoslať e-mail.");
+      setError(authError(err, "E-mail sa nepodarilo odoslať. Skús to prosím znova."));
     } finally {
       setResetting(false);
     }
@@ -130,11 +160,14 @@ function AuthPage() {
     setLoading(true);
     setError(null);
     try {
-      await lovable.auth.signInWithOAuth("google", {
+      const result = await lovable.auth.signInWithOAuth("google", {
         redirect_uri: `${window.location.origin}/auth`,
       });
+      // chybu knižnica vráti, nevyhodí
+      if (result.error) throw result.error;
+      if (!result.redirected) setLoading(false);
     } catch (err) {
-      setError(err instanceof Error ? err.message : "Prihlásenie cez Google zlyhalo.");
+      setError(authError(err, "Prihlásenie cez Google sa nepodarilo. Skús to znova."));
       setLoading(false);
     }
   }
@@ -264,7 +297,7 @@ function AuthPage() {
 
         <p className="mt-6 text-center text-xs text-muted-foreground">
           Pokračovaním súhlasíš s{" "}
-          <Link to="/" className="text-accent hover:underline">
+          <Link to="/podmienky" className="text-accent hover:underline">
             podmienkami používania
           </Link>
           .

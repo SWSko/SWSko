@@ -7,7 +7,10 @@ import { Loader2Icon, MapPinIcon, BellIcon, CheckIcon } from "lucide-react";
 import { getProfile, updateProfile } from "@/lib/profiles.functions";
 import { enablePushNotifications, pushSupported } from "@/lib/push-subscribe";
 import { OKRESY } from "@/lib/okres-neighbors";
+import { markWelcomeDone } from "@/lib/after-login";
+import { userError } from "@/lib/user-errors";
 import { Button } from "@/components/ui/button";
+import { Input } from "@/components/ui/input";
 import { Switch } from "@/components/ui/switch";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { useT } from "@/i18n";
@@ -66,6 +69,9 @@ function WelcomePage() {
     notif_article: false,
   });
   const [saving, setSaving] = useState(false);
+  /** null = človek pole nezmenil, platí meno z profilu */
+  const [name, setName] = useState<string | null>(null);
+  const currentName = name ?? profile?.display_name ?? "";
 
   const currentOkres = okres || profile?.home_okres || "";
 
@@ -75,9 +81,11 @@ function WelcomePage() {
       await saveProfile({
         data: {
           ...(currentOkres ? { home_okres: currentOkres } : {}),
+          ...(name === null ? {} : { display_name: name.trim() }),
           ...notifs,
         },
       });
+      markWelcomeDone();
       await qc.invalidateQueries({ queryKey: ["profile"] });
       // Bez odberu v prehliadači by nastavenia nič nedoručili – povolenie si vypýtame hneď tu.
       if (Object.values(notifs).some(Boolean) && pushSupported()) {
@@ -87,8 +95,8 @@ function WelcomePage() {
       }
       toast.success(t("profile.onboardingSuccess"));
       await router.navigate({ to: "/", replace: true });
-    } catch {
-      toast.error(t("profile.onboardingError"));
+    } catch (err) {
+      toast.error(userError(err, t("profile.onboardingError")));
     } finally {
       setSaving(false);
     }
@@ -131,6 +139,19 @@ function WelcomePage() {
                 </option>
               ))}
             </select>
+            <label htmlFor="welcome-name" className="mt-4 block text-sm font-medium">
+              {t("profile.onboardingName")}
+            </label>
+            <Input
+              id="welcome-name"
+              value={currentName}
+              onChange={(e) => setName(e.target.value)}
+              maxLength={60}
+              autoComplete="nickname"
+              placeholder={t("profile.onboardingNamePlaceholder")}
+              className="mt-1 bg-background"
+            />
+            <p className="mt-1 text-xs text-muted-foreground">{t("profile.onboardingNameHint")}</p>
             <div className="mt-4 flex gap-2">
               <Button onClick={() => setStep(2)} disabled={!currentOkres}>
                 {t("profile.continue")}

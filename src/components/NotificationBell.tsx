@@ -9,14 +9,12 @@ import { useNavigate } from "@tanstack/react-router";
 import {
   listNotifications,
   getPushPublicKey,
-  subscribePush,
   unsubscribePush,
   deleteNotification,
-  linkPushSubscription,
   unlinkPushSubscription,
   type NotificationItem,
 } from "@/lib/notifications.functions";
-import { savePushSubscription } from "@/lib/push-subscribe";
+import { savePushSubscription, saveNewPushSubscription } from "@/lib/push-subscribe";
 import { useIsStaff } from "@/hooks/useIsStaff";
 import { supabase } from "@/integrations/supabase/client";
 
@@ -55,10 +53,8 @@ export function NotificationBell() {
   };
   const fetchList = useServerFn(listNotifications);
   const fetchKey = useServerFn(getPushPublicKey);
-  const subscribe = useServerFn(subscribePush);
   const unsubscribe = useServerFn(unsubscribePush);
   const remove = useServerFn(deleteNotification);
-  const linkPush = useServerFn(linkPushSubscription);
   const unlinkPush = useServerFn(unlinkPushSubscription);
   const queryClient = useQueryClient();
   const navigate = useNavigate();
@@ -191,7 +187,10 @@ export function NotificationBell() {
       const existing = await reg.pushManager.getSubscription();
 
       if (existing) {
-        await unsubscribe({ data: { endpoint: existing.endpoint } });
+        // stačí zrušiť odber v prehliadači; ak server neodpovie, záznam zmaže pri ďalšom odosielaní
+        await unsubscribe({ data: { endpoint: existing.endpoint } }).catch(
+          logError("NotificationBell"),
+        );
         await existing.unsubscribe();
         setPushState("off");
         toast.success(t("component.notificationBell.pushOffToast"));
@@ -212,16 +211,7 @@ export function NotificationBell() {
         userVisibleOnly: true,
         applicationServerKey: urlBase64ToUint8Array(key),
       });
-      const json = sub.toJSON() as { keys?: { p256dh?: string; auth?: string } };
-      await subscribe({
-        data: {
-          endpoint: sub.endpoint,
-          p256dh: json.keys?.p256dh ?? "",
-          auth: json.keys?.auth ?? "",
-        },
-      });
-      // ak je používateľ prihlásený, odber sa spáruje s jeho nastaveniami
-      await linkPush({ data: { endpoint: sub.endpoint } }).catch(() => {});
+      await saveNewPushSubscription(sub);
       setPushState("on");
       toast.success(t("component.notificationBell.pushOnToast"));
     } catch (err) {

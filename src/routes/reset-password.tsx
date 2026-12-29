@@ -5,6 +5,7 @@ import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { AlertCircleIcon, Loader2Icon } from "lucide-react";
+import { authError } from "@/lib/user-errors";
 
 export const Route = createFileRoute("/reset-password")({
   component: ResetPasswordPage,
@@ -58,7 +59,7 @@ function ResetPasswordPage() {
       setDone(true);
       setTimeout(() => router.navigate({ to: "/profil", replace: true }), 1500);
     } catch (err) {
-      setError(err instanceof Error ? err.message : "Nepodarilo sa zmeniť heslo.");
+      setError(authError(err, "Heslo sa nepodarilo zmeniť. Skús to prosím znova."));
     } finally {
       setLoading(false);
     }

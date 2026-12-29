@@ -101,7 +101,14 @@ export const unsubscribePush = createServerFn({ method: "POST" })
   .validator((input: unknown) => z.object({ endpoint: z.string().url().max(1000) }).parse(input))
   .handler(async ({ data }) => {
     const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
-    await supabaseAdmin.from("push_subscriptions").delete().eq("endpoint", data.endpoint);
+    const { error } = await supabaseAdmin
+      .from("push_subscriptions")
+      .delete()
+      .eq("endpoint", data.endpoint);
+    if (error) {
+      console.error("unsubscribePush", error.message);
+      throw new Error("Odber sa nepodarilo zrušiť.");
+    }
     return { ok: true };
   });
 
@@ -215,10 +222,14 @@ export const unlinkPushSubscription = createServerFn({ method: "POST" })
   .validator((input: unknown) => z.object({ endpoint: z.string().url().max(1000) }).parse(input))
   .handler(async ({ data }) => {
     const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
-    await supabaseAdmin
+    const { error } = await supabaseAdmin
       .from("push_subscriptions")
       .update({ user_id: null })
       .eq("endpoint", data.endpoint);
+    if (error) {
+      console.error("unlinkPushSubscription", error.message);
+      throw new Error("Zariadenie sa nepodarilo odpojiť.");
+    }
     return { ok: true };
   });
 
@@ -228,10 +239,16 @@ export const linkPushSubscription = createServerFn({ method: "POST" })
   .validator((input: unknown) => z.object({ endpoint: z.string().url().max(1000) }).parse(input))
   .handler(async ({ data, context }) => {
     const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
-    await supabaseAdmin
+    const { data: linked, error } = await supabaseAdmin
       .from("push_subscriptions")
       .update({ user_id: context.userId })
-      .eq("endpoint", data.endpoint);
+      .eq("endpoint", data.endpoint)
+      .select("id");
+    // bez priradenia k účtu by zariadeniu nič nechodilo, preto to nesmie prejsť potichu
+    if (error || !linked?.length) {
+      console.error("linkPushSubscription", error?.message ?? "odber neexistuje");
+      throw new Error("Zariadenie sa nepodarilo pripojiť k účtu.");
+    }
     return { ok: true };
   });
 

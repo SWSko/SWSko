@@ -8,7 +8,9 @@ import { Textarea } from "@/components/ui/textarea";
 import { MessageSquare, Plus } from "lucide-react";
 import { useT } from "@/i18n";
 import { toast } from "sonner";
-import { listTopicPostCounts } from "@/lib/discussion.functions";
+import { useServerFn } from "@tanstack/react-start";
+import { createTopic, listTopicPostCounts } from "@/lib/discussion.functions";
+import { userError } from "@/lib/user-errors";
 
 export const Route = createFileRoute("/diskusia/")({
   head: () => ({
@@ -37,36 +39,6 @@ type Topic = {
 
 type TopicWithCount = Topic & { postCount: number };
 
-function slugify(s: string) {
-  const map: Record<string, string> = {
-    á: "a",
-    ä: "a",
-    č: "c",
-    ď: "d",
-    é: "e",
-    í: "i",
-    ĺ: "l",
-    ľ: "l",
-    ň: "n",
-    ó: "o",
-    ô: "o",
-    ŕ: "r",
-    š: "s",
-    ť: "t",
-    ú: "u",
-    ý: "y",
-    ž: "z",
-  };
-  return s
-    .toLowerCase()
-    .split("")
-    .map((c) => map[c] ?? c)
-    .join("")
-    .replace(/[^a-z0-9]+/g, "-")
-    .replace(/^-|-$/g, "")
-    .slice(0, 80);
-}
-
 function DiscussionList() {
   const t = useT();
   const [topics, setTopics] = useState<TopicWithCount[]>([]);
@@ -76,53 +48,59 @@ function DiscussionList() {
   const [title, setTitle] = useState("");
   const [desc, setDesc] = useState("");
   const [submitting, setSubmitting] = useState(false);
+  const [failed, setFailed] = useState(false);
+  const sendTopic = useServerFn(createTopic);
 
   async function load() {
     setLoading(true);
-    const { data } = await supabase
-      .from("discussion_topics")
-      .select("id, title, slug, description, created_at")
-      .order("created_at", { ascending: false });
-    const rows = (data ?? []) as Topic[];
-    const counts = await listTopicPostCounts();
-    setTopics(rows.map((t) => ({ ...t, postCount: counts[t.id] ?? 0 })));
-    setLoading(false);
+    setFailed(false);
+    try {
+      const { data, error } = await supabase
+        .from("discussion_topics")
+        .select("id, title, slug, description, created_at")
+        .order("created_at", { ascending: false });
+      if (error) throw error;
+      const rows = (data ?? []) as Topic[];
+      const counts = await listTopicPostCounts();
+      setTopics(rows.map((t) => ({ ...t, postCount: counts[t.id] ?? 0 })));
+    } catch (err) {
+      console.error("diskusia", err);
+      setFailed(true);
+    } finally {
+      setLoading(false);
+    }
   }
 
   useEffect(() => {
-    load();
-    supabase.auth.getSession().then(({ data }) => setEmail(data.session?.user?.email ?? null));
+    void load();
+    supabase.auth
+      .getSession()
+      .then(({ data }) => setEmail(data.session?.user?.email ?? null))
+      .catch(() => setEmail(null));
   }, []);
 
-  async function createTopic(e: React.FormEvent) {
+  async function submitTopic(e: React.FormEvent) {
     e.preventDefault();
     if (!title.trim()) return;
     setSubmitting(true);
-    const { data: session } = await supabase.auth.getSession();
-    const uid = session.session?.user?.id;
-    if (!uid) {
-      toast.error(t("page.diskusia.mustSignIn"));
+    try {
+      const { data: session } = await supabase.auth.getSession();
+      if (!session.session) {
+        toast.error(t("page.diskusia.mustSignIn"));
+        return;
+      }
+      await sendTopic({ data: { title: title.trim(), description: desc.trim() || null } });
+    } catch (err) {
+      toast.error(userError(err, t("page.diskusia.sendError")));
+      return;
+    } finally {
       setSubmitting(false);
-      return;
-    }
-    const base = slugify(title) || "tema";
-    const slug = `${base}-${Date.now().toString(36)}`;
-    const { error } = await supabase.from("discussion_topics").insert({
-      title: title.trim(),
-      slug,
-      description: desc.trim() || null,
-      created_by: uid,
-    });
-    setSubmitting(false);
-    if (error) {
-      toast.error(error.message);
-      return;
     }
     toast.success(t("page.diskusia.topicCreated"));
     setTitle("");
     setDesc("");
     setShowForm(false);
-    load();
+    void load();
   }
 
   return (
@@ -134,7 +112,7 @@ function DiscussionList() {
           </h1>
           <p className="mt-2 text-sm text-muted-foreground">
             {t("page.diskusia.subtitle")}
-            {!loading && (
+            {!loading && !failed && (
               <span className="ml-1">
                 · {topics.length}{" "}
                 {topics.length === 1
@@ -163,7 +141,7 @@ function DiscussionList() {
 
       {showForm && email && (
         <form
-          onSubmit={createTopic}
+          onSubmit={submitTopic}
           className="mb-8 space-y-3 rounded-xl border border-border bg-card p-5"
         >
           <Input
@@ -193,6 +171,13 @@ function DiscussionList() {
 
       {loading ? (
         <LoadingState />
+      ) : failed ? (
+        <div role="alert" className="space-y-3 text-sm text-muted-foreground">
+          <p>{t("page.diskusia.loadError")}</p>
+          <Button variant="outline" onClick={() => void load()}>
+            {t("page.diskusia.retry")}
+          </Button>
+        </div>
       ) : topics.length === 0 ? (
         <EmptyState
           title={t("page.diskusia.empty.title")}

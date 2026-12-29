@@ -29,6 +29,8 @@ export async function saveVote(
   reportId: string,
   voter: string,
   vote: VoteValue,
+  /** kontrola pred prvým hlasom o tomto hlásení; zmena vlastného hlasu sa nepočíta */
+  beforeNewVoter?: () => Promise<void>,
 ): Promise<VoteCounts> {
   const { data: report, error } = await admin
     .from("reports")
@@ -39,6 +41,16 @@ export async function saveVote(
   if (!report || reportExpiresAt(report) < Date.now()) throw new Error("Hlásenie už neplatí.");
 
   const table = loose(admin).from("report_votes");
+  if (vote !== 0 && beforeNewVoter) {
+    const { data: own, error: ownError } = await loose(admin)
+      .from("report_votes")
+      .select("voter")
+      .eq("report_id", reportId)
+      .eq("voter", voter)
+      .maybeSingle();
+    if (ownError) throw ownError;
+    if (!own) await beforeNewVoter();
+  }
   const { error: voteError } =
     vote === 0
       ? await table.delete().eq("report_id", reportId).eq("voter", voter)

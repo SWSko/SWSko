@@ -5,7 +5,11 @@ import { Button } from "@/components/ui/button";
 import { Textarea } from "@/components/ui/textarea";
 import { ArrowLeft, Trash2, Reply, X } from "lucide-react";
 import { toast } from "sonner";
-import { listTopicPosts } from "@/lib/discussion.functions";
+import { useServerFn } from "@tanstack/react-start";
+import { createPost, deletePost, listTopicPosts } from "@/lib/discussion.functions";
+import { replyCount } from "@/lib/discussion-thread";
+import { userError } from "@/lib/user-errors";
+import { useIsStaff } from "@/hooks/useIsStaff";
 import ShareButtons from "@/components/ShareButtons";
 import { useT } from "@/i18n";
 
@@ -48,15 +52,19 @@ function TopicPage() {
   const [content, setContent] = useState("");
   const [submitting, setSubmitting] = useState(false);
   const [loading, setLoading] = useState(true);
+  const [failed, setFailed] = useState(false);
   const [replyTo, setReplyTo] = useState<Post | null>(null);
+  const { isStaff } = useIsStaff();
+  const sendPost = useServerFn(createPost);
+  const removePost = useServerFn(deletePost);
 
-  const load = useCallback(async () => {
-    setLoading(true);
-    const { data: t } = await supabase
+  const fetchTopic = useCallback(async () => {
+    const { data: t, error } = await supabase
       .from("discussion_topics")
       .select("id, title, slug, description, created_at")
       .eq("slug", slug)
       .maybeSingle();
+    if (error) throw error;
     setTopic((t as Topic) ?? null);
     if (t) {
       const { data: session } = await supabase.auth.getSession();
@@ -66,43 +74,63 @@ function TopicPage() {
       });
       setPosts(rows.map((r) => ({ ...r, author: r.author_name })));
     }
-    setLoading(false);
   }, [slug]);
 
+  const load = useCallback(async () => {
+    setLoading(true);
+    setFailed(false);
+    try {
+      await fetchTopic();
+    } catch (err) {
+      console.error("diskusia", err);
+      setFailed(true);
+    } finally {
+      setLoading(false);
+    }
+  }, [fetchTopic]);
+
   useEffect(() => {
-    load();
-    supabase.auth.getSession().then(({ data }) => setUid(data.session?.user?.id ?? null));
+    void load();
+    supabase.auth
+      .getSession()
+      .then(({ data }) => setUid(data.session?.user?.id ?? null))
+      .catch(() => setUid(null));
   }, [load]);
 
   async function submit(e: React.FormEvent) {
     e.preventDefault();
     if (!content.trim() || !uid || !topic) return;
     setSubmitting(true);
-    const { error } = await supabase.from("discussion_posts").insert({
-      topic_id: topic.id,
-      user_id: uid,
-      content: content.trim(),
-      parent_id: replyTo?.id ?? null,
-    });
-    setSubmitting(false);
-    if (error) {
-      toast.error(error.message);
+    try {
+      await sendPost({
+        data: { topicId: topic.id, content: content.trim(), parentId: replyTo?.id ?? null },
+      });
+    } catch (err) {
+      toast.error(userError(err, t("page.diskusia.sendError")));
       return;
+    } finally {
+      setSubmitting(false);
     }
     setContent("");
     setReplyTo(null);
     toast.success(t("page.diskusia.postAdded"));
-    load();
+    void load();
   }
 
   async function del(id: string) {
-    if (!confirm(t("page.diskusia.deleteConfirm"))) return;
-    const { error } = await supabase.from("discussion_posts").delete().eq("id", id);
-    if (error) {
-      toast.error(error.message);
+    const count = replyCount(posts, id);
+    const question = count
+      ? t("page.diskusia.deleteWithReplies", { count })
+      : t("page.diskusia.deleteConfirm");
+    if (!confirm(question)) return;
+    try {
+      await removePost({ data: { id } });
+    } catch (err) {
+      toast.error(userError(err, t("page.diskusia.deleteError")));
       return;
     }
-    load();
+    if (replyTo?.id === id) setReplyTo(null);
+    void load();
   }
 
   return (
@@ -115,6 +143,13 @@ function TopicPage() {
       </Link>
       {loading ? (
         <p className="text-sm text-muted-foreground">{t("page.diskusia.loading")}</p>
+      ) : failed ? (
+        <div role="alert" className="space-y-3 text-sm text-muted-foreground">
+          <p>{t("page.diskusia.loadError")}</p>
+          <Button variant="outline" onClick={() => void load()}>
+            {t("page.diskusia.retry")}
+          </Button>
+        </div>
       ) : !topic ? (
         <p className="text-sm text-muted-foreground">{t("page.diskusia.topicNotFound")}</p>
       ) : (
@@ -175,7 +210,7 @@ function TopicPage() {
                               <Reply className="h-3.5 w-3.5" /> {t("page.diskusia.reply")}
                             </button>
                           )}
-                          {p.is_mine && (
+                          {(p.is_mine || isStaff) && (
                             <button
                               onClick={() => del(p.id)}
                               className="text-muted-foreground hover:text-destructive"

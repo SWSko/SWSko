@@ -19,38 +19,58 @@ function clean(v: string | null | undefined): string | null {
   return text ? text.slice(0, 160) : null;
 }
 
+/**
+ * Slová na hľadanie. Čiarka, zátvorky, úvodzovky a zástupné znaky majú v dopyte databázy
+ * vlastný význam, preto sa berú ako medzery.
+ */
+export function searchWords(q: string): string[] {
+  const words = q.split(/[\s,()"'\\%*_;:]+/).filter(Boolean);
+  const long = words.filter((w) => w.length > 1);
+  return (long.length ? long : words).slice(0, 6);
+}
+
+/** Podmienka „slovo je aspoň v jednom stĺpci“. */
+const anyColumn = (columns: string[], word: string) =>
+  columns.map((c) => `${c}.ilike."%${word}%"`).join(",");
+
 /** Fulltextové (jednoduché) vyhľadávanie naprieč aktualitami, SWSkopédiou a predpoveďami. */
 export const searchSite = createServerFn({ method: "GET" })
   .validator((input: unknown) => z.object({ q: z.string().trim().max(80) }).parse(input))
   .handler(async ({ data }): Promise<SearchHit[]> => {
-    const q = data.q.trim();
-    if (q.length < 2) return [];
+    const words = searchWords(data.q);
+    if (words.join("").length < 2) return [];
     const supabase = createServerSupabaseClient();
-    const like = `%${q}%`;
+    // každé hľadané slovo musí byť v zázname (podmienky sa spájajú cez „a zároveň“)
+    const columns = ["title", "content"];
+    let articlesQuery = supabase
+      .from("articles")
+      .select("title, slug, perex, content, published_at")
+      .eq("status", "published");
+    let encyclopediaQuery = supabase
+      .from("encyclopedia_entries")
+      .select("title, slug, content, published_at")
+      .eq("status", "published");
+    let forecastsQuery = supabase
+      .from("forecasts")
+      .select("id, title, content, published_at")
+      .eq("is_published", true);
+    for (const word of words) {
+      articlesQuery = articlesQuery.or(anyColumn(["title", "perex", "content"], word));
+      encyclopediaQuery = encyclopediaQuery.or(anyColumn(columns, word));
+      forecastsQuery = forecastsQuery.or(anyColumn(columns, word));
+    }
 
     const [articles, encyclopedia, forecasts] = await Promise.all([
-      supabase
-        .from("articles")
-        .select("title, slug, perex, content, published_at")
-        .eq("status", "published")
-        .or(`title.ilike.${like},perex.ilike.${like},content.ilike.${like}`)
-        .order("published_at", { ascending: false })
-        .limit(20),
-      supabase
-        .from("encyclopedia_entries")
-        .select("title, slug, content, published_at")
-        .eq("status", "published")
-        .or(`title.ilike.${like},content.ilike.${like}`)
-        .order("published_at", { ascending: false })
-        .limit(20),
-      supabase
-        .from("forecasts")
-        .select("id, title, content, published_at")
-        .eq("is_published", true)
-        .or(`title.ilike.${like},content.ilike.${like}`)
-        .order("published_at", { ascending: false })
-        .limit(20),
+      articlesQuery.order("published_at", { ascending: false }).limit(20),
+      encyclopediaQuery.order("published_at", { ascending: false }).limit(20),
+      forecastsQuery.order("published_at", { ascending: false }).limit(20),
     ]);
+
+    const failed = articles.error ?? encyclopedia.error ?? forecasts.error;
+    if (failed) {
+      console.error("searchSite", failed.message);
+      throw new Error("Vyhľadávanie teraz nefunguje. Skús to prosím znova.");
+    }
 
     const hits: SearchHit[] = [];
     for (const a of articles.data ?? []) {

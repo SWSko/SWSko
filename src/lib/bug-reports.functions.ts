@@ -2,8 +2,8 @@ import { createServerFn } from "@tanstack/react-start";
 import { z } from "zod";
 import { requireSupabaseAuth } from "@/integrations/supabase/auth-middleware";
 
-/** Najviac toľko nahlásení za hodinu z celého webu – ochrana pred zahltením. */
-const HOURLY_CAP = 30;
+/** Poistka pre celý web; bežne zaberie limit na jedného návštevníka. */
+const HOURLY_CAP = 200;
 
 const submitSchema = z.object({
   message: z.string().trim().min(5, "Popíš chybu aspoň pár slovami.").max(2000),
@@ -27,8 +27,12 @@ export const submitBugReport = createServerFn({ method: "POST" })
     // robot vyplnil skryté pole – tváríme sa, že je všetko v poriadku
     if (data.website) return { ok: true as const };
     const { getRequest } = await import("@tanstack/react-start/server");
-    const userAgent = getRequest()?.headers.get("user-agent")?.slice(0, 300) ?? null;
+    const request = getRequest();
+    const userAgent = request?.headers.get("user-agent")?.slice(0, 300) ?? null;
     const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
+
+    const { enforceRateLimit } = await import("./rate-limit.server");
+    await enforceRateLimit(supabaseAdmin, "bug", request);
 
     const since = new Date(Date.now() - 3600_000).toISOString();
     const { count } = await supabaseAdmin

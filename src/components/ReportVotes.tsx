@@ -8,6 +8,7 @@ import { useIsStaff } from "@/hooks/useIsStaff";
 import { reportExpiresAt } from "@/lib/report-validity";
 import { isDoubtful, NO_VOTES, withVote, type VoteCounts } from "@/lib/report-votes";
 import { listReportVotes, voteReport } from "@/lib/report-votes.functions";
+import { userError } from "@/lib/user-errors";
 import { visitorId } from "@/lib/visitor-id";
 
 type Votes = Record<string, VoteCounts> | null;
@@ -44,9 +45,9 @@ export default function ReportVotes({
     store(next);
     try {
       store(await send({ data: { id: report.id, visitor: visitorId(), vote: next.mine } }));
-    } catch {
+    } catch (err) {
       store(votes);
-      toast.error("Hlas sa nepodarilo uložiť. Hlásenie už možno neplatí.");
+      toast.error(userError(err, "Hlas sa nepodarilo uložiť. Hlásenie už možno neplatí."));
     } finally {
       setBusy(false);
     }

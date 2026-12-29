@@ -19,6 +19,7 @@ import type { CountryCode } from "@/lib/countries";
 import { useT } from "@/i18n";
 import { javLabel } from "@/lib/jav-i18n";
 import { refreshReports } from "@/lib/reports-refresh";
+import { userError } from "@/lib/user-errors";
 
 /** Voliteľná intenzita podľa typu javu; uloží sa na začiatok textu hlásenia. */
 const INTENSITY: Record<string, string[]> = {
@@ -221,7 +222,7 @@ export default function ReportForm({
       void qc.invalidateQueries({ queryKey: ["report-photos"] });
       onSuccess?.();
     } catch (err) {
-      toast.error(err instanceof Error ? err.message : t("report.form.errSave"));
+      toast.error(userError(err, t("report.form.errSave")));
     } finally {
       isSubmittingRef.current = false;
       setSubmitting(false);

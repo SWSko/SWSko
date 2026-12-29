@@ -25,16 +25,42 @@ export const deleteMyAccount = createServerFn({ method: "POST" })
       throw new Error("Účet admina alebo moderátora sa nedá zmazať tu. Napíš na info@swsko.sk.");
     }
 
+    const failed = (what: string, message: string): never => {
+      console.error("deleteMyAccount", what, message);
+      throw new Error("Účet sa nepodarilo zmazať. Skús to znova alebo napíš na info@swsko.sk.");
+    };
+
+    // Najprv osobné údaje mimo účtu. Keď niečo zlyhá, účet ostane a dá sa to zopakovať.
     // odbery upozornení – zariadenie už nič nedostane
-    await supabaseAdmin.from("push_subscriptions").delete().eq("user_id", userId);
+    const push = await supabaseAdmin.from("push_subscriptions").delete().eq("user_id", userId);
+    if (push.error) failed("push", push.error.message);
     // hlásenia ostávajú pre ostatných na mape, ale bez mena
-    await supabaseAdmin.from("reports").update({ author_name: "Anonym" }).eq("author_id", userId);
+    const reports = await supabaseAdmin
+      .from("reports")
+      .update({ author_name: "Anonym" })
+      .eq("author_id", userId);
+    if (reports.error) failed("reports", reports.error.message);
+    // staršie hlásenia v archíve (stĺpec author_id pridáva migrácia 0031)
+    const archive = await supabaseAdmin
+      .from("reports_archive")
+      .update({ author_name: "Anonym" })
+      .eq("author_id" as "id", userId);
+    if (archive.error && archive.error.code !== "42703") failed("archive", archive.error.message);
+    // e-mail pri nahlásených chybách webu
+    const { data: account, error: accountError } =
+      await supabaseAdmin.auth.admin.getUserById(userId);
+    if (accountError) failed("account", accountError.message);
+    const email = account.user?.email;
+    if (email) {
+      const bugs = await supabaseAdmin
+        .from("bug_reports")
+        .update({ email: null })
+        .ilike("email", email.replace(/[\\%_]/g, "\\$&"));
+      if (bugs.error) failed("bug_reports", bugs.error.message);
+    }
 
     // profil, roly a diskusné príspevky sa zmažú spolu s účtom (ON DELETE CASCADE)
     const { error } = await supabaseAdmin.auth.admin.deleteUser(userId);
-    if (error) {
-      console.error("deleteMyAccount", error.message);
-      throw new Error("Účet sa nepodarilo zmazať. Skús to znova alebo napíš na info@swsko.sk.");
-    }
+    if (error) failed("user", error.message);
     return { ok: true as const };
   });
