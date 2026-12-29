@@ -113,6 +113,3 @@ export function atDistrictCenter(name: string): DistrictCenter | undefined {
       .replace(/\s*-\s*/g, "-"),
   );
 }
-
-/** Hranice Rakúska s malým presahom – filtrovanie bleskov a radarových dát. */
-export const AT_BOUNDS = { minLat: 46.2, maxLat: 49.2, minLon: 9.3, maxLon: 17.3 } as const;

@@ -89,20 +89,7 @@ function AuthPage() {
 
     try {
       if (mode === "login") {
-        let { error } = await supabase.auth.signInWithPassword({ email, password });
-        if (error) {
-          // Try legacy password migration
-          const res = await fetch("/api/public/legacy-login", {
-            method: "POST",
-            headers: { "content-type": "application/json" },
-            body: JSON.stringify({ email, password }),
-          });
-          const data = await res.json().catch(() => ({}));
-          if (data?.upgraded) {
-            const retry = await supabase.auth.signInWithPassword({ email, password });
-            error = retry.error;
-          }
-        }
+        const { error } = await supabase.auth.signInWithPassword({ email, password });
         // presmeruje poslucháč prihlásenia vyššie
         if (error) throw error;
       } else {

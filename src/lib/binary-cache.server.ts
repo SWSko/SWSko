@@ -42,8 +42,3 @@ export async function cachedBinary(
   inflight.set(key, p);
   return p;
 }
-
-export function hasBinary(key: string): boolean {
-  const hit = store.get(key);
-  return !!hit && hit.expiresAt > Date.now();
-}

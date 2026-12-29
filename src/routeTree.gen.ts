@@ -132,7 +132,6 @@ import { Route as AuthenticatedAdminUpozorneniaStatistikaRouteImport } from './r
 import { Route as AuthenticatedAdminVietorRouteImport } from './routes/_authenticated/admin.vietor'
 import { Route as AuthenticatedAdminVyhodnoteniePredpovediRouteImport } from './routes/_authenticated/admin.vyhodnotenie-predpovedi'
 import { Route as AuthenticatedAdminVyskoveMapyRouteImport } from './routes/_authenticated/admin.vyskove-mapy'
-import { Route as ApiPublicLegacyLoginRouteImport } from './routes/api/public/legacy-login'
 import { Route as ApiPublicVersionRouteImport } from './routes/api/public/version'
 import { Route as DetiTemaIndexRouteImport } from './routes/deti.$tema.index'
 import { Route as DetiTemaKvizRouteImport } from './routes/deti.$tema.kviz'
@@ -821,11 +820,6 @@ const AuthenticatedAdminVyskoveMapyRoute =
     path: '/vyskove-mapy',
     getParentRoute: () => AuthenticatedAdminRoute,
   } as any)
-const ApiPublicLegacyLoginRoute = ApiPublicLegacyLoginRouteImport.update({
-  id: '/api/public/legacy-login',
-  path: '/api/public/legacy-login',
-  getParentRoute: () => rootRouteImport,
-} as any)
 const ApiPublicVersionRoute = ApiPublicVersionRouteImport.update({
   id: '/api/public/version',
   path: '/api/public/version',
@@ -1255,7 +1249,6 @@ export interface FileRoutesByFullPath {
   '/admin/vietor': typeof AuthenticatedAdminVietorRoute
   '/admin/vyhodnotenie-predpovedi': typeof AuthenticatedAdminVyhodnoteniePredpovediRoute
   '/admin/vyskove-mapy': typeof AuthenticatedAdminVyskoveMapyRoute
-  '/api/public/legacy-login': typeof ApiPublicLegacyLoginRoute
   '/api/public/version': typeof ApiPublicVersionRoute
   '/deti/$tema/kviz': typeof DetiTemaKvizRoute
   '/deti/$tema/pracovny-list': typeof DetiTemaPracovnyListRoute
@@ -1428,7 +1421,6 @@ export interface FileRoutesByTo {
   '/admin/vietor': typeof AuthenticatedAdminVietorRoute
   '/admin/vyhodnotenie-predpovedi': typeof AuthenticatedAdminVyhodnoteniePredpovediRoute
   '/admin/vyskove-mapy': typeof AuthenticatedAdminVyskoveMapyRoute
-  '/api/public/legacy-login': typeof ApiPublicLegacyLoginRoute
   '/api/public/version': typeof ApiPublicVersionRoute
   '/deti/$tema/kviz': typeof DetiTemaKvizRoute
   '/deti/$tema/pracovny-list': typeof DetiTemaPracovnyListRoute
@@ -1609,7 +1601,6 @@ export interface FileRoutesById {
   '/_authenticated/admin/vietor': typeof AuthenticatedAdminVietorRoute
   '/_authenticated/admin/vyhodnotenie-predpovedi': typeof AuthenticatedAdminVyhodnoteniePredpovediRoute
   '/_authenticated/admin/vyskove-mapy': typeof AuthenticatedAdminVyskoveMapyRoute
-  '/api/public/legacy-login': typeof ApiPublicLegacyLoginRoute
   '/api/public/version': typeof ApiPublicVersionRoute
   '/deti/$tema/kviz': typeof DetiTemaKvizRoute
   '/deti/$tema/pracovny-list': typeof DetiTemaPracovnyListRoute
@@ -1790,7 +1781,6 @@ export interface FileRouteTypes {
     | '/admin/vietor'
     | '/admin/vyhodnotenie-predpovedi'
     | '/admin/vyskove-mapy'
-    | '/api/public/legacy-login'
     | '/api/public/version'
     | '/deti/$tema/kviz'
     | '/deti/$tema/pracovny-list'
@@ -1963,7 +1953,6 @@ export interface FileRouteTypes {
     | '/admin/vietor'
     | '/admin/vyhodnotenie-predpovedi'
     | '/admin/vyskove-mapy'
-    | '/api/public/legacy-login'
     | '/api/public/version'
     | '/deti/$tema/kviz'
     | '/deti/$tema/pracovny-list'
@@ -2143,7 +2132,6 @@ export interface FileRouteTypes {
     | '/_authenticated/admin/vietor'
     | '/_authenticated/admin/vyhodnotenie-predpovedi'
     | '/_authenticated/admin/vyskove-mapy'
-    | '/api/public/legacy-login'
     | '/api/public/version'
     | '/deti/$tema/kviz'
     | '/deti/$tema/pracovny-list'
@@ -2286,7 +2274,6 @@ export interface RootRouteChildren {
   CzIndexRoute: typeof CzIndexRoute
   HuIndexRoute: typeof HuIndexRoute
   PlIndexRoute: typeof PlIndexRoute
-  ApiPublicLegacyLoginRoute: typeof ApiPublicLegacyLoginRoute
   ApiPublicVersionRoute: typeof ApiPublicVersionRoute
   PocasieOkresObecRoute: typeof PocasieOkresObecRoute
   ApiPublicAladinUploadRoute: typeof ApiPublicAladinUploadRoute
@@ -3197,13 +3184,6 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AuthenticatedAdminVyskoveMapyRouteImport
       parentRoute: typeof AuthenticatedAdminRoute
     }
-    '/api/public/legacy-login': {
-      id: '/api/public/legacy-login'
-      path: '/api/public/legacy-login'
-      fullPath: '/api/public/legacy-login'
-      preLoaderRoute: typeof ApiPublicLegacyLoginRouteImport
-      parentRoute: typeof rootRouteImport
-    }
     '/api/public/version': {
       id: '/api/public/version'
       path: '/api/public/version'
@@ -3839,7 +3819,6 @@ const rootRouteChildren: RootRouteChildren = {
   CzIndexRoute: CzIndexRoute,
   HuIndexRoute: HuIndexRoute,
   PlIndexRoute: PlIndexRoute,
-  ApiPublicLegacyLoginRoute: ApiPublicLegacyLoginRoute,
   ApiPublicVersionRoute: ApiPublicVersionRoute,
   PocasieOkresObecRoute: PocasieOkresObecRoute,
   ApiPublicAladinUploadRoute: ApiPublicAladinUploadRoute,

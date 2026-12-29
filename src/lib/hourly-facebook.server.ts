@@ -16,8 +16,6 @@ import { regionAccusative, regionsForOkresy } from "@/lib/sk-regions";
 
 /** hlásenia sa počítajú za poslednú hodinu */
 const REPORTS_WINDOW_MIN = 60;
-/** od koľkých zasiahnutých okresov spomenieme hlásenia v texte */
-export const MIN_OKRESY = 5;
 /** minimálny počet hlásení (ručných aj automatických), inak sa nepubliku­je */
 export const MIN_REPORTS = 5;
 /** koľko výbojov v okrese považujeme za búrku */
@@ -306,18 +304,6 @@ export async function renderHourlyPhotos(
     photos.push(await renderOne(origin, "lightning"));
   }
   return photos;
-}
-
-/** Vygeneruje obrázky a text bez odoslania (náhľad). */
-export async function renderHourlyPreview(origin: string): Promise<{
-  png: Uint8Array;
-  photos: HourlyPhoto[];
-  caption: string;
-  situation: HourlySituation;
-}> {
-  const situation = await collectSituation(origin);
-  const photos = await renderHourlyPhotos(origin, situation);
-  return { png: photos[0]!.png, photos, caption: buildCaption(situation), situation };
 }
 
 /** Uverejní hodinový príspevok (radar + hlásenia + prípadne blesky) na Facebook. */

@@ -90,16 +90,6 @@ export async function attemptPush(
   }
 }
 
-/** Zašifruje a odošle jednu push správu na jeden odber. */
-export async function deliverPush(
-  s: PushRow,
-  content: PushContent,
-  vapid: Vapid,
-  options: PushDelivery,
-): Promise<PushOutcome> {
-  return (await attemptPush(s, content, vapid, options)).outcome;
-}
-
 /** Spracuje zoznam najviac po POOL položkách naraz a zachová poradie výsledkov. */
 export async function inPool<T, R>(items: T[], fn: (item: T) => Promise<R>): Promise<R[]> {
   const out: R[] = [];

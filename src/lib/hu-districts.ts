@@ -39,8 +39,5 @@ export function huDistrictCenter(name: string): DistrictCenter | undefined {
   );
 }
 
-/** Hranice krajiny s malým presahom – filtrovanie bleskov a radarových dát. */
-export const HU_BOUNDS = { minLat: 45.6, maxLat: 48.7, minLon: 16.0, maxLon: 22.95 } as const;
-
 /** Výrez radarovej mozaiky OPERA pre Maďarsko (s malým presahom za hranice). */
 export const HU_RADAR_BOUNDS = { south: 45.3, west: 15.6, north: 49.0, east: 23.3 } as const;

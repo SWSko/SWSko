@@ -3,11 +3,6 @@ import { drawCloudScape, loadImage, roundRect } from "@/lib/report-image";
 
 export type SocialFormat = "fb" | "story";
 
-export const SOCIAL_LABELS: Record<SocialFormat, string> = {
-  fb: "Facebook 1200 × 1200",
-  story: "IG Story 1080 × 1920",
-};
-
 const STORY_W = 1080;
 const STORY_H = 1920;
 

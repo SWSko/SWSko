@@ -1160,11 +1160,3 @@ export const CHMI_STATIONS: ChmiStation[] = [
 
 /** Horské stanice sa nezapočítavajú do teplotných prehľadov (rovnako ako na SK). */
 export const CZ_TEMP_MAX_ELEV = 1000;
-
-export function isTempStation(s: ChmiStation): boolean {
-  return s.elev < CZ_TEMP_MAX_ELEV;
-}
-
-export function chmiStation(id: string): ChmiStation | undefined {
-  return CHMI_STATIONS.find((s) => s.id === id);
-}

@@ -194,7 +194,3 @@ export async function renderWindDayImage(
   });
   return { dataUrl: canvas.toDataURL("image/png"), blob };
 }
-
-export function windDayImageFilename(day: string): string {
-  return `sws-vietor-maxima-${day.replaceAll("-", "")}.png`;
-}

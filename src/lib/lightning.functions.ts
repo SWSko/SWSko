@@ -31,25 +31,6 @@ function toStrikes(rows: StrikeRow[]): StoredStrike[] {
   }));
 }
 
-/** Public read of lightning strikes recorded during the last 15 minutes. */
-export const listRecentStrikes = createServerFn({ method: "GET" }).handler(async () => {
-  const supabase = createServerSupabaseClient();
-  const since = new Date(Date.now() - LIGHTNING_WINDOW_MS).toISOString();
-  const rows = await allRows(
-    (from, to) =>
-      supabase
-        .from("lightning_strikes")
-        .select("id, struck_at, lat, lon, okres")
-        .gte("struck_at", since)
-        .not("okres", "is", null)
-        .order("struck_at", { ascending: false })
-        .order("id")
-        .range(from, to),
-    10_000,
-  );
-  return toStrikes(rows);
-});
-
 const boxSchema = z.object({
   minLat: z.number().min(-90).max(90),
   maxLat: z.number().min(-90).max(90),

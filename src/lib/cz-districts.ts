@@ -96,6 +96,3 @@ export function czDistrictCenter(name: string): DistrictCenter | undefined {
       .replace(/\s*-\s*/g, "-"),
   );
 }
-
-/** Hranice ČR s malým presahom – filtrovanie bleskov a radarových dát. */
-export const CZ_BOUNDS = { minLat: 48.4, maxLat: 51.2, minLon: 12.0, maxLon: 18.9 } as const;

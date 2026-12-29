@@ -92,8 +92,5 @@ export function plDistrictCenter(name: string): DistrictCenter | undefined {
   );
 }
 
-/** Hranice krajiny s malým presahom – filtrovanie bleskov a radarových dát. */
-export const PL_BOUNDS = { minLat: 48.9, maxLat: 55.0, minLon: 13.9, maxLon: 24.3 } as const;
-
 /** Výrez radarovej mozaiky OPERA pre Poľsko (s malým presahom za hranice). */
 export const PL_RADAR_BOUNDS = { south: 48.6, west: 13.5, north: 55.3, east: 24.7 } as const;

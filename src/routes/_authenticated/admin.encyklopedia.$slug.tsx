@@ -52,6 +52,8 @@ function AdminEncyclopediaEditPage() {
 
   const [loading, setLoading] = useState(!isNew);
   const [saving, setSaving] = useState(false);
+  /** adresa sa skladá z nadpisu, kým ju niekto neprepíše ručne */
+  const [slugTouched, setSlugTouched] = useState(!isNew);
   const [form, setForm] = useState<FormState>({
     title: "",
     slug: "",
@@ -86,10 +88,11 @@ function AdminEncyclopediaEditPage() {
   }, [slug, isNew, fetchEntry]);
 
   useEffect(() => {
-    if (form.title && !form.slug && isNew) {
-      setForm((f) => ({ ...f, slug: slugify(f.title) }));
+    const title = form.title;
+    if (title && isNew && !slugTouched) {
+      setForm((f) => ({ ...f, slug: slugify(title) }));
     }
-  }, [form.title, form.slug, isNew]);
+  }, [form.title, isNew, slugTouched]);
 
   async function handleSubmit(e: React.FormEvent) {
     e.preventDefault();
@@ -156,7 +159,10 @@ function AdminEncyclopediaEditPage() {
                   <Input
                     id="slug"
                     value={form.slug}
-                    onChange={(e) => setForm({ ...form, slug: e.target.value })}
+                    onChange={(e) => {
+                      setSlugTouched(true);
+                      setForm({ ...form, slug: e.target.value });
+                    }}
                     required
                     className="bg-background"
                     pattern="[a-z0-9-]+"

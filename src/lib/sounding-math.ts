@@ -27,11 +27,6 @@ export function dryAdiabat(t0C: number, p0: number, p: number): number {
   return (t0C + 273.15) * Math.pow(p / p0, RD / CPD) - 273.15;
 }
 
-/** Potenciálna teplota [K]. */
-export function theta(tC: number, p: number): number {
-  return (tC + 273.15) * Math.pow(1000 / p, RD / CPD);
-}
-
 /** Krok po nasýtenej adiabate (Bolton, numerická integrácia). */
 export function moistAdiabatStep(tC: number, p: number, dp: number): number {
   const T = tC + 273.15;

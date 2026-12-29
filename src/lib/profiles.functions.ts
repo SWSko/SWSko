@@ -93,7 +93,7 @@ export const getProfile = createServerFn({ method: "GET" })
       const rawStations = Array.isArray(row["favorite_stations"]) ? row["favorite_stations"] : [];
       row["favorite_stations"] = rawStations.filter((s) => typeof s === "string");
       const rawCountries = Array.isArray(row["notif_countries"]) ? row["notif_countries"] : [];
-      const cleaned = rawCountries.filter((c) => c === "SK" || c === "CZ" || c === "AT");
+      const cleaned = rawCountries.filter((c) => countrySchema.safeParse(c).success);
       row["notif_countries"] = cleaned.length ? cleaned : ["SK"];
       row["notif_frost"] = await readOptIn(context.supabase, context.userId, "notif_frost");
       row["notif_quake"] = await readOptIn(context.supabase, context.userId, "notif_quake");
@@ -129,20 +129,6 @@ export const getProfile = createServerFn({ method: "GET" })
     );
   });
 
-export const getProfileById = createServerFn({ method: "GET" })
-  .validator((input: { id: string }) => input)
-  .handler(async ({ data }) => {
-    const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
-    const { data: profile, error } = await supabaseAdmin
-      .from("profiles")
-      .select("id, username, display_name, avatar_url, bio, created_at")
-      .eq("id", data.id)
-      .maybeSingle();
-
-    if (error) throw error;
-    return profile;
-  });
-
 const emptyToNull = (v: unknown) => (typeof v === "string" && v.trim() === "" ? null : v);
 
 const profileFormSchema = z.object({
@@ -173,7 +159,7 @@ const profileFormSchema = z.object({
   home_okres: z.preprocess(emptyToNull, z.string().max(80).nullable().optional()),
   home_obec: z.preprocess(emptyToNull, z.string().max(80).nullable().optional()),
   home_country: countrySchema.optional(),
-  notif_countries: z.array(countrySchema).min(1).max(3).optional(),
+  notif_countries: z.array(countrySchema).min(1).max(5).optional(),
   notif_flash: z.boolean().optional(),
   notif_forecast: z.boolean().optional(),
   notif_article: z.boolean().optional(),

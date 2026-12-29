@@ -15,8 +15,6 @@ const SCALE = 2;
 
 export const IMG_W = W;
 export const IMG_H = H;
-export const IMG_SCALE = SCALE;
-
 export type ImageRenderEnvironment = {
   createCanvas: () => HTMLCanvasElement;
   loadImage: (src: string) => Promise<HTMLImageElement | null>;
@@ -407,32 +405,6 @@ export function drawFooter(ctx: CanvasRenderingContext2D, rightText: string) {
   ctx.font = "600 17px system-ui, -apple-system, Segoe UI, sans-serif";
   ctx.fillText(rightText, W - 48, H - 40);
   ctx.textAlign = "left";
-}
-
-export function drawLabel(
-  ctx: CanvasRenderingContext2D,
-  text: string,
-  x: number,
-  y: number,
-  color: string = PALETTE.muted,
-) {
-  ctx.fillStyle = color;
-  ctx.font = "700 13px system-ui, -apple-system, Segoe UI, sans-serif";
-  ctx.textBaseline = "alphabetic";
-  ctx.fillText(text.toUpperCase(), x, y);
-}
-
-export function drawBigNumber(
-  ctx: CanvasRenderingContext2D,
-  value: string,
-  x: number,
-  y: number,
-  color: string = PALETTE.text,
-) {
-  ctx.fillStyle = color;
-  ctx.font = "900 42px system-ui, -apple-system, Segoe UI, sans-serif";
-  ctx.textBaseline = "alphabetic";
-  ctx.fillText(value, x, y);
 }
 
 export function drawStatCard(

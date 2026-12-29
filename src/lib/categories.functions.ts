@@ -63,12 +63,3 @@ export const saveCategory = createServerFn({ method: "POST" })
     if (error) throw error;
     return category;
   });
-
-export const deleteCategory = createServerFn({ method: "POST" })
-  .middleware([requireSupabaseAuth])
-  .validator((input: { id: string }) => input)
-  .handler(async ({ data, context }) => {
-    const { error } = await context.supabase.from("categories").delete().eq("id", data.id);
-    if (error) throw error;
-    return { ok: true };
-  });

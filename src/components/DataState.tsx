@@ -75,23 +75,3 @@ export function SkeletonList({ rows = 9, columns = 3 }: { rows?: number; columns
     </ul>
   );
 }
-
-export function SkeletonCards({
-  count = 2,
-  className = "",
-}: {
-  count?: number;
-  className?: string;
-}) {
-  return (
-    <div className={`grid gap-4 sm:grid-cols-2 ${className}`} aria-hidden>
-      {Array.from({ length: count }).map((_, i) => (
-        <div key={i} className="rounded-xl border border-border bg-card p-5">
-          <div className="h-4 w-40 animate-pulse rounded bg-muted" />
-          <div className="mt-3 h-10 w-28 animate-pulse rounded bg-muted" />
-          <div className="mt-2 h-4 w-32 animate-pulse rounded bg-muted" />
-        </div>
-      ))}
-    </div>
-  );
-}

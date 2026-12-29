@@ -1,7 +1,8 @@
-import { createFileRoute, Link, notFound, useLocation } from "@tanstack/react-router";
+import { createFileRoute, Link, notFound, redirect, useLocation } from "@tanstack/react-router";
 import { RichContent } from "@/components/RichContent";
 import { stripImageMarkers } from "@/lib/inline-images";
 import { useT } from "@/i18n";
+import { renamedEntrySlug } from "@/lib/renamed-slugs";
 import { getEncyclopediaEntryBySlug } from "@/lib/encyclopedia.functions";
 import { ArrowLeftIcon } from "lucide-react";
 import { Button } from "@/components/ui/button";
@@ -12,7 +13,17 @@ export const Route = createFileRoute("/encyklopedia/$slug")({
   component: EncyclopediaDetailPage,
   loader: async ({ params }) => {
     const entry = await getEncyclopediaEntryBySlug({ data: { slug: params.slug } });
-    if (!entry) throw notFound();
+    if (!entry) {
+      const renamed = renamedEntrySlug(params.slug);
+      if (renamed) {
+        throw redirect({
+          to: "/encyklopedia/$slug",
+          params: { slug: renamed },
+          statusCode: 301,
+        });
+      }
+      throw notFound();
+    }
     return { entry };
   },
   head: ({ params, loaderData }) => {

@@ -24,10 +24,7 @@ import {
 } from "@/lib/report-image";
 import { tempColor } from "@/lib/temperature-image";
 import { WIND_LEVEL_COLOR, toKmh, windLevel } from "@/lib/wind-constants";
-import { styleForJav } from "@/lib/jav-style";
 import type { StationReading } from "@/lib/station-types";
-import type { Report } from "@/lib/reports.functions";
-
 export type ImgCountry = "CZ" | "AT" | "PL" | "HU";
 
 const CONF: Record<
@@ -326,81 +323,6 @@ export async function renderCountryWindImage(
       "km/h",
       PALETTE.muted,
     );
-
-  drawFooter(ctx, conf.source);
-  return finish(canvas);
-}
-
-/** Mapa aktuálnych hlásení pre Česko/Rakúsko (1200 × 1200). */
-export async function renderCountryReportsImage(
-  country: ImgCountry,
-  reports: Report[],
-): Promise<ReportImageResult> {
-  const { canvas, ctx } = createCanvas();
-  await drawAtmosphericBackground(ctx);
-  const { conf, logo, geo } = await assets(country);
-
-  drawHeader(ctx, logo, `Aktuálne hlásenia — ${conf.name}`);
-  drawTitle(
-    ctx,
-    reports.length ? "Hlásenia počasia" : "Bez hlásení",
-    reports.length
-      ? `${reports.length} aktívnych hlásení ${conf.inCountry}`
-      : `Aktuálne nemáme žiadne hlásenia ${conf.inCountry}`,
-    PALETTE.accent,
-  );
-
-  const mapBox = { x: 48, y: 196, w: IMG_W - 96, h: 640 };
-  const project = await drawBaseMap(ctx, geo, mapBox, () => PALETTE.land);
-  const heatOn = getHeatMode("reports");
-  if (heatOn)
-    drawHeatOverlay(
-      ctx,
-      geo,
-      project,
-      reports
-        .filter((r) => r.lat != null && r.lon != null)
-        .map((r) => ({ lat: Number(r.lat), lon: Number(r.lon), v: 1 })),
-      "reports",
-      "density",
-    );
-
-  for (const r of heatOn ? [] : reports) {
-    if (r.lat == null || r.lon == null) continue;
-    const s = styleForJav(r.typ_javu);
-    const [px, py] = project(r.lon, r.lat);
-    ctx.save();
-    ctx.shadowColor = s.color;
-    ctx.shadowBlur = 16;
-    ctx.beginPath();
-    ctx.arc(px, py, 11, 0, Math.PI * 2);
-    ctx.fillStyle = `${s.color}66`;
-    ctx.fill();
-    ctx.restore();
-    ctx.beginPath();
-    ctx.arc(px, py, 11, 0, Math.PI * 2);
-    ctx.strokeStyle = s.color;
-    ctx.lineWidth = 2;
-    ctx.stroke();
-  }
-
-  finishMap(ctx);
-  const y = mapBox.y + mapBox.h + 40;
-  const cardW = (IMG_W - 96 - 16) / 2;
-  const cardH = 74;
-  reports.slice(0, 4).forEach((r, i) => {
-    const s = styleForJav(r.typ_javu);
-    drawStatCard(
-      ctx,
-      48 + (i % 2) * (cardW + 16),
-      y + Math.floor(i / 2) * (cardH + 14),
-      cardW,
-      cardH,
-      `${r.lokalita}${r.okres ? ` · ${r.okres}` : ""}`,
-      `${s.emoji} ${r.typ_javu}`,
-      s.color,
-    );
-  });
 
   drawFooter(ctx, conf.source);
   return finish(canvas);

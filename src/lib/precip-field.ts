@@ -73,9 +73,6 @@ function resolveClassifyOptions(options?: PrecipClassifyOptions): ResolvedClassi
   };
 }
 
-/** Predvolené prahy používané na verejnej mape aj serverovej detekcii. */
-export const DEFAULT_PRECIP_CLASSIFY: PrecipClassifyOptions = DEFAULT_CLASSIFY;
-
 function lonToPx(lon: number): number {
   return ((lon + 180) / 360) * TILE * 2 ** ZOOM;
 }

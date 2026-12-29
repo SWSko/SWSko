@@ -95,12 +95,3 @@ export function districtCenter(name: string): DistrictCenter | undefined {
       .replace(/\s*-\s*/g, "-"),
   );
 }
-
-/** Zoznam okresov pre zvolenú krajinu. */
-export async function districtsOf(country: "SK" | "CZ"): Promise<DistrictCenter[]> {
-  if (country === "CZ") {
-    const { CZ_DISTRICT_CENTERS } = await import("@/lib/cz-districts");
-    return CZ_DISTRICT_CENTERS;
-  }
-  return DISTRICT_CENTERS;
-}

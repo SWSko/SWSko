@@ -66,10 +66,6 @@ export function isCountryCode(value: unknown): value is CountryCode {
   return value === "SK" || value === "CZ" || value === "AT" || value === "PL" || value === "HU";
 }
 
-export function parseCountry(value: unknown): CountryCode {
-  return isCountryCode(value) ? value : DEFAULT_COUNTRY;
-}
-
 /** Cesta pre danú krajinu, napr. path("CZ", "/radar") → "/cz/radar". */
 export function countryPath(country: CountryCode, path: string): string {
   const prefix = COUNTRIES[country].prefix;

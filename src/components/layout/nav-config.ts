@@ -93,20 +93,8 @@ export function mapLinksFor(country: CountryCode) {
   return MAP_LINKS;
 }
 
-/** Mapy vrátane Radaru — sekundárne prepínače na mapových stránkach. */
-export const MAP_TABS_LINKS = MAP_LINKS;
-
 /** Pás máp v hlavičke — všetky mapy; zobrazuje sa len mimo mapových stránok. */
 export const MAP_BAR_LINKS = MAP_LINKS;
-
-export const MAP_PATHS = [
-  ...MAP_LINKS,
-  ...CZ_MAP_LINKS,
-  ...AT_MAP_LINKS,
-  ...PL_MAP_LINKS,
-  ...HU_MAP_LINKS,
-].map((m) => m.to);
-export const MAP_BAR_PATHS = MAP_BAR_LINKS.map((m) => m.to);
 
 /** Popisy pre položky menu podľa krajiny — texty už existujú v slovníku. */
 const DESC: Record<
@@ -288,9 +276,6 @@ export function equivalentPath(pathname: string, from: CountryCode, to: CountryC
   // Krajiny nemajú vlastnú úvodnú stránku — spoločná domovská obrazovka s prepínačom.
   return "/";
 }
-
-export const linkClass =
-  "min-w-0 truncate whitespace-nowrap rounded-md px-2 py-2 text-[13px] font-medium transition-colors hover:bg-accent/40 lg:px-2.5 lg:text-sm";
 
 export function isLinkActive(entry: Extract<NavEntry, { kind: "link" }>, pathname: string) {
   if (entry.to === "/") return pathname === "/";

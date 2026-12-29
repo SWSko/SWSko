@@ -139,7 +139,5 @@ export const IMGW_STATIONS: ImgwStation[] = [
 ];
 
 export const IMGW_BY_ID = new Map(IMGW_STATIONS.map((s) => [s.id, s]));
-export const IMGW_BY_NAME = new Map(IMGW_STATIONS.map((s) => [s.name.toLowerCase(), s]));
-
 /** Horské stanice sa nezapočítavajú do teplotných prehľadov (rovnako ako na SK). */
 export const PL_TEMP_MAX_ELEV = 1000;

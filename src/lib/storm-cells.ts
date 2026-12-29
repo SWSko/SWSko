@@ -80,11 +80,6 @@ export function compassLabel(bearing: number): string {
   return COMPASS[Math.round(bearing / 45) % 8];
 }
 
-export function directionText(cell: StormCell): string {
-  if (cell.bearing == null) return "smer sa zatiaľ nedá určiť";
-  return `postupuje na ${compassLabel(cell.bearing)}`;
-}
-
 /**
  * Skombinuje smer z radarových snímok a smer z posledných výbojov
  * (vážený kruhový priemer; radar má väčšiu váhu, lebo je stabilnejší).
