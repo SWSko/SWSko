@@ -9,10 +9,21 @@ export const Route = createFileRoute("/api/public/hooks/aladin-dispatch")({
   server: {
     handlers: {
       POST: async ({ request }) => {
-        return runJob("aladin-dispatch", request, async () => {
+        const response = await runJob("aladin-dispatch", request, async () => {
           const { dispatchAladin } = await import("@/lib/aladin-dispatch.server");
           return dispatchAladin();
         });
+        // tým istým budíkom sa dopĺňajú ročné štatistiky staníc; ich chyba nesmie zhodiť ALADIN
+        if (response.ok) {
+          try {
+            const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
+            const { stationClimateTick } = await import("@/lib/station-climate.server");
+            await stationClimateTick(supabaseAdmin);
+          } catch (e) {
+            console.error("station-climate", e);
+          }
+        }
+        return response;
       },
     },
   },

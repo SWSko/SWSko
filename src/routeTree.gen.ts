@@ -164,7 +164,6 @@ import { Route as ApiPublicHooksPrecipPollHuRouteImport } from './routes/api/pub
 import { Route as ApiPublicHooksPrecipPollPlRouteImport } from './routes/api/public/hooks/precip-poll-pl'
 import { Route as ApiPublicHooksPushQueueRouteImport } from './routes/api/public/hooks/push-queue'
 import { Route as ApiPublicHooksRenderImageRouteImport } from './routes/api/public/hooks/render-image'
-import { Route as ApiPublicHooksStationClimateImportRouteImport } from './routes/api/public/hooks/station-climate-import'
 import { Route as ApiPublicHooksStationExtremesBackfillRouteImport } from './routes/api/public/hooks/station-extremes-backfill'
 import { Route as ApiPublicHooksStationHistoryPollRouteImport } from './routes/api/public/hooks/station-history-poll'
 import { Route as ApiPublicHooksStationRecordsRebuildRouteImport } from './routes/api/public/hooks/station-records-rebuild'
@@ -1005,12 +1004,6 @@ const ApiPublicHooksRenderImageRoute =
     path: '/api/public/hooks/render-image',
     getParentRoute: () => rootRouteImport,
   } as any)
-const ApiPublicHooksStationClimateImportRoute =
-  ApiPublicHooksStationClimateImportRouteImport.update({
-    id: '/api/public/hooks/station-climate-import',
-    path: '/api/public/hooks/station-climate-import',
-    getParentRoute: () => rootRouteImport,
-  } as any)
 const ApiPublicHooksStationExtremesBackfillRoute =
   ApiPublicHooksStationExtremesBackfillRouteImport.update({
     id: '/api/public/hooks/station-extremes-backfill',
@@ -1292,7 +1285,6 @@ export interface FileRoutesByFullPath {
   '/api/public/hooks/precip-poll-pl': typeof ApiPublicHooksPrecipPollPlRoute
   '/api/public/hooks/push-queue': typeof ApiPublicHooksPushQueueRoute
   '/api/public/hooks/render-image': typeof ApiPublicHooksRenderImageRoute
-  '/api/public/hooks/station-climate-import': typeof ApiPublicHooksStationClimateImportRoute
   '/api/public/hooks/station-extremes-backfill': typeof ApiPublicHooksStationExtremesBackfillRoute
   '/api/public/hooks/station-history-poll': typeof ApiPublicHooksStationHistoryPollRoute
   '/api/public/hooks/station-records-rebuild': typeof ApiPublicHooksStationRecordsRebuildRoute
@@ -1466,7 +1458,6 @@ export interface FileRoutesByTo {
   '/api/public/hooks/precip-poll-pl': typeof ApiPublicHooksPrecipPollPlRoute
   '/api/public/hooks/push-queue': typeof ApiPublicHooksPushQueueRoute
   '/api/public/hooks/render-image': typeof ApiPublicHooksRenderImageRoute
-  '/api/public/hooks/station-climate-import': typeof ApiPublicHooksStationClimateImportRoute
   '/api/public/hooks/station-extremes-backfill': typeof ApiPublicHooksStationExtremesBackfillRoute
   '/api/public/hooks/station-history-poll': typeof ApiPublicHooksStationHistoryPollRoute
   '/api/public/hooks/station-records-rebuild': typeof ApiPublicHooksStationRecordsRebuildRoute
@@ -1648,7 +1639,6 @@ export interface FileRoutesById {
   '/api/public/hooks/precip-poll-pl': typeof ApiPublicHooksPrecipPollPlRoute
   '/api/public/hooks/push-queue': typeof ApiPublicHooksPushQueueRoute
   '/api/public/hooks/render-image': typeof ApiPublicHooksRenderImageRoute
-  '/api/public/hooks/station-climate-import': typeof ApiPublicHooksStationClimateImportRoute
   '/api/public/hooks/station-extremes-backfill': typeof ApiPublicHooksStationExtremesBackfillRoute
   '/api/public/hooks/station-history-poll': typeof ApiPublicHooksStationHistoryPollRoute
   '/api/public/hooks/station-records-rebuild': typeof ApiPublicHooksStationRecordsRebuildRoute
@@ -1830,7 +1820,6 @@ export interface FileRouteTypes {
     | '/api/public/hooks/precip-poll-pl'
     | '/api/public/hooks/push-queue'
     | '/api/public/hooks/render-image'
-    | '/api/public/hooks/station-climate-import'
     | '/api/public/hooks/station-extremes-backfill'
     | '/api/public/hooks/station-history-poll'
     | '/api/public/hooks/station-records-rebuild'
@@ -2004,7 +1993,6 @@ export interface FileRouteTypes {
     | '/api/public/hooks/precip-poll-pl'
     | '/api/public/hooks/push-queue'
     | '/api/public/hooks/render-image'
-    | '/api/public/hooks/station-climate-import'
     | '/api/public/hooks/station-extremes-backfill'
     | '/api/public/hooks/station-history-poll'
     | '/api/public/hooks/station-records-rebuild'
@@ -2185,7 +2173,6 @@ export interface FileRouteTypes {
     | '/api/public/hooks/precip-poll-pl'
     | '/api/public/hooks/push-queue'
     | '/api/public/hooks/render-image'
-    | '/api/public/hooks/station-climate-import'
     | '/api/public/hooks/station-extremes-backfill'
     | '/api/public/hooks/station-history-poll'
     | '/api/public/hooks/station-records-rebuild'
@@ -2322,7 +2309,6 @@ export interface RootRouteChildren {
   ApiPublicHooksPrecipPollPlRoute: typeof ApiPublicHooksPrecipPollPlRoute
   ApiPublicHooksPushQueueRoute: typeof ApiPublicHooksPushQueueRoute
   ApiPublicHooksRenderImageRoute: typeof ApiPublicHooksRenderImageRoute
-  ApiPublicHooksStationClimateImportRoute: typeof ApiPublicHooksStationClimateImportRoute
   ApiPublicHooksStationExtremesBackfillRoute: typeof ApiPublicHooksStationExtremesBackfillRoute
   ApiPublicHooksStationHistoryPollRoute: typeof ApiPublicHooksStationHistoryPollRoute
   ApiPublicHooksStationRecordsRebuildRoute: typeof ApiPublicHooksStationRecordsRebuildRoute
@@ -3435,13 +3421,6 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof ApiPublicHooksRenderImageRouteImport
       parentRoute: typeof rootRouteImport
     }
-    '/api/public/hooks/station-climate-import': {
-      id: '/api/public/hooks/station-climate-import'
-      path: '/api/public/hooks/station-climate-import'
-      fullPath: '/api/public/hooks/station-climate-import'
-      preLoaderRoute: typeof ApiPublicHooksStationClimateImportRouteImport
-      parentRoute: typeof rootRouteImport
-    }
     '/api/public/hooks/station-extremes-backfill': {
       id: '/api/public/hooks/station-extremes-backfill'
       path: '/api/public/hooks/station-extremes-backfill'
@@ -3883,8 +3862,6 @@ const rootRouteChildren: RootRouteChildren = {
   ApiPublicHooksPrecipPollPlRoute: ApiPublicHooksPrecipPollPlRoute,
   ApiPublicHooksPushQueueRoute: ApiPublicHooksPushQueueRoute,
   ApiPublicHooksRenderImageRoute: ApiPublicHooksRenderImageRoute,
-  ApiPublicHooksStationClimateImportRoute:
-    ApiPublicHooksStationClimateImportRoute,
   ApiPublicHooksStationExtremesBackfillRoute:
     ApiPublicHooksStationExtremesBackfillRoute,
   ApiPublicHooksStationHistoryPollRoute: ApiPublicHooksStationHistoryPollRoute,
