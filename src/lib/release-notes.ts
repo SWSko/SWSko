@@ -19,6 +19,12 @@ export type ReleaseNote = {
 
 export const RELEASE_NOTES: ReleaseNote[] = [
   {
+    id: "2026-12-29-obec-v-profile",
+    area: "Profil",
+    title: "Moja obec v profile",
+    text: "V profile si môžeš k okresu pridať aj obec. Na úvodnej stránke potom uvidíš predpoveď priamo pre ňu na každom zariadení, kde sa prihlásiš.",
+  },
+  {
     id: "2026-12-29-predpoved-pre-obec",
     area: "Predpovede",
     title: "Predpoveď pre tvoju obec",

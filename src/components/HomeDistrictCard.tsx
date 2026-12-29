@@ -17,7 +17,7 @@ import { okresToSlug } from "@/lib/okres-slug";
 import { toKmh, WIND_LEVELS } from "@/lib/wind-constants";
 import { fmtC } from "@/lib/format-num";
 
-/** Miesto na úvode: posledné vybrané v tomto prehliadači, inak okres z profilu prihláseného. */
+/** Miesto na úvode: posledné vybrané v tomto prehliadači, inak obec alebo okres z profilu. */
 function useHomePlace(): [Place | null, (p: Place) => void, boolean] {
   const { isAuthed } = useCurrentUser();
   const fetchProfile = useServerFn(getProfile);
@@ -34,7 +34,10 @@ function useHomePlace(): [Place | null, (p: Place) => void, boolean] {
     rememberPlace(p.okres, p.obec);
   };
   // ručne zvolený okres má prednosť pred profilom (návštevník si ho práve zmenil)
-  const home = profile?.home_okres ? { okres: profile.home_okres, obec: null } : null;
+  // okresné mesto má úplnejšiu predpoveď na stránke okresu
+  const obec =
+    profile?.home_obec && profile.home_obec !== profile.home_okres ? profile.home_obec : null;
+  const home = profile?.home_okres ? { okres: profile.home_okres, obec } : null;
   return [local ?? home, set, isAuthed && isLoading];
 }
 

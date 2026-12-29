@@ -23,6 +23,11 @@ export const sk = {
     "Tvoje hlavné bydlisko. Podľa neho ti budú chodiť upozornenia na búrky, silný vietor, hlásenia a Upozornenia SWS z tvojho okresu aj zo susedných okresov.",
   "profile.country": "Krajina",
   "profile.homeDistrict": "Okres bydliska",
+  "profile.homeObec": "Moja obec (nepovinné)",
+  "profile.homeObecPlaceholder": "Napíš názov obce…",
+  "profile.homeObecHint":
+    "Na úvode uvidíš predpoveď priamo pre ňu. Okres sa doplní sám a upozornenia ostanú podľa okresu. Obec vidíš len ty.",
+  "profile.homeObecPick": "Vyber obec zo zoznamu, inak sa neuloží.",
   "profile.homeDistrictNone": "— nevybraté (použijú sa obľúbené mestá) —",
   "profile.neighborDistricts": "Susedné okresy:",
   "profile.neighborHint": "Upozornenia prídu z okresu {okres} aj z vymenovaných susedných okresov.",

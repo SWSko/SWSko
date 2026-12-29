@@ -22,6 +22,8 @@ const profileSchema = z.object({
   favorite_places: z.array(placeSchema).default([]),
   favorite_stations: z.array(z.string().min(1).max(64)).default([]),
   home_okres: z.string().nullable().default(null),
+  /** nepovinná obec v okrese home_okres (len Slovensko) */
+  home_obec: z.string().nullable().default(null),
   home_country: countrySchema.default("SK"),
   notif_countries: z.array(countrySchema).default(["SK"]),
   notif_flash: z.boolean().default(true),
@@ -56,6 +58,17 @@ async function readOptIn(supabase: any, userId: string, column: OptInColumn): Pr
   return !error && data?.[column] === true;
 }
 
+/** Domáca obec – tiež zvlášť, kým databáza stĺpec nemá. */
+// eslint-disable-next-line @typescript-eslint/no-explicit-any
+async function readHomeObec(supabase: any, userId: string): Promise<string | null> {
+  const { data, error } = await supabase
+    .from("profiles")
+    .select("home_obec")
+    .eq("id", userId)
+    .maybeSingle();
+  return !error && typeof data?.home_obec === "string" ? data.home_obec : null;
+}
+
 export const getProfile = createServerFn({ method: "GET" })
   .middleware([requireSupabaseAuth])
   .handler(async ({ context }) => {
@@ -83,6 +96,7 @@ export const getProfile = createServerFn({ method: "GET" })
       row["notif_frost"] = await readOptIn(context.supabase, context.userId, "notif_frost");
       row["notif_quake"] = await readOptIn(context.supabase, context.userId, "notif_quake");
       row["notif_morning"] = await readOptIn(context.supabase, context.userId, "notif_morning");
+      row["home_obec"] = await readHomeObec(context.supabase, context.userId);
     }
     return profileSchema.parse(
       data ?? {
@@ -137,6 +151,7 @@ const profileFormSchema = z.object({
   favorite_places: z.array(placeSchema).max(3).optional(),
   favorite_stations: z.array(z.string().min(1).max(64)).max(30).optional(),
   home_okres: z.preprocess(emptyToNull, z.string().max(80).nullable().optional()),
+  home_obec: z.preprocess(emptyToNull, z.string().max(80).nullable().optional()),
   home_country: countrySchema.optional(),
   notif_countries: z.array(countrySchema).min(1).max(3).optional(),
   notif_flash: z.boolean().optional(),
@@ -206,6 +221,15 @@ export const updateProfile = createServerFn({ method: "POST" })
         : { quiet_allow_severe: data.quiet_allow_severe }),
     };
 
+    // zmena samotného okresu (uvítanie po registrácii): obec z iného okresu už neplatí
+    if (data.home_okres && data.home_obec === undefined) {
+      await context.supabase
+        .from("profiles")
+        .update({ home_obec: null } as never)
+        .eq("id", context.userId)
+        .neq("home_okres", data.home_okres);
+    }
+
     const { error } = await context.supabase
       .from("profiles")
       .update(changes)
@@ -239,6 +263,16 @@ export const updateProfile = createServerFn({ method: "POST" })
         .eq("id", context.userId);
       if (morningError && data.notif_morning) {
         throw new Error("Ranný súhrn zatiaľ nie je možné zapnúť.");
+      }
+    }
+    // naposledy – chyba tu nesmie zabrániť uloženiu ostatných volieb
+    if (data.home_obec !== undefined) {
+      const { error: obecError } = await context.supabase
+        .from("profiles")
+        .update({ home_obec: data.home_obec } as never)
+        .eq("id", context.userId);
+      if (obecError && data.home_obec) {
+        throw new Error("Obec zatiaľ nie je možné uložiť, ostatné zmeny sú uložené.");
       }
     }
     return { ok: true };

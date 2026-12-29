@@ -19,6 +19,7 @@ import { ImageUpload } from "@/components/ImageUpload";
 import { toast } from "sonner";
 import { Switch } from "@/components/ui/switch";
 import ObecAutocomplete from "@/components/ObecAutocomplete";
+import { rememberPlace } from "@/lib/last-place";
 import { XIcon } from "lucide-react";
 import type { FavoritePlace } from "@/lib/profiles.functions";
 import { sendTestPush } from "@/lib/notifications.functions";
@@ -179,6 +180,13 @@ function ProfilePage() {
   const [places, setPlaces] = useState<FavoritePlace[]>([]);
   const [placeInput, setPlaceInput] = useState("");
   const [homeOkres, setHomeOkres] = useState("");
+  /** obec vybraná zo zoznamu; text v poli je zvlášť */
+  const [homeObec, setHomeObec] = useState("");
+  const [obecInput, setObecInput] = useState("");
+  const chooseObec = (name: string) => {
+    setHomeObec(name);
+    setObecInput(name);
+  };
   const [homeCountry, setHomeCountry] = useState<Country>("SK");
   const [notifCountries, setNotifCountries] = useState<Country[]>(["SK"]);
   const [placeCountry, setPlaceCountry] = useState<Country>("SK");
@@ -215,6 +223,8 @@ function ProfilePage() {
     });
     setPlaces(profile.favorite_places ?? []);
     setHomeOkres(profile.home_okres ?? "");
+    setHomeObec(profile.home_obec ?? "");
+    setObecInput(profile.home_obec ?? "");
     setHomeCountry((profile.home_country ?? "SK") as Country);
     setNotifCountries(
       (profile.notif_countries?.length ? profile.notif_countries : ["SK"]) as Country[],
@@ -250,13 +260,22 @@ function ProfilePage() {
           ...form,
           favorite_places: places,
           home_okres: homeOkres || null,
+          home_obec: (homeCountry === "SK" && homeOkres && homeObec) || null,
           home_country: homeCountry,
           ...(isStaff ? { notif_countries: notifCountries } : {}),
           ...notif,
           ...quiet,
         },
       });
-      await queryClient.invalidateQueries({ queryKey: ["profile"] });
+      // nové miesto má hneď platiť aj na úvode v tomto prehliadači
+      const placeChanged =
+        homeOkres !== (profile?.home_okres ?? "") || homeObec !== (profile?.home_obec ?? "");
+      if (placeChanged && homeCountry === "SK" && homeOkres)
+        rememberPlace(homeOkres, homeObec && homeObec !== homeOkres ? homeObec : null);
+      await Promise.all([
+        queryClient.invalidateQueries({ queryKey: ["profile"] }),
+        queryClient.invalidateQueries({ queryKey: ["profile-home-okres"] }),
+      ]);
       setSaved(true);
       toast.success(t("profile.saveSuccess"));
     } catch (err) {
@@ -345,6 +364,7 @@ function ProfilePage() {
                     onChange={(e) => {
                       setHomeCountry(e.target.value as Country);
                       setHomeOkres("");
+                      chooseObec("");
                     }}
                     className="h-10 w-full rounded-md border border-border bg-background px-3 text-sm text-foreground"
                   >
@@ -360,7 +380,10 @@ function ProfilePage() {
                   <select
                     id="home_okres"
                     value={homeOkres}
-                    onChange={(e) => setHomeOkres(e.target.value)}
+                    onChange={(e) => {
+                      setHomeOkres(e.target.value);
+                      chooseObec("");
+                    }}
                     className="h-10 w-full rounded-md border border-border bg-background px-3 text-sm text-foreground"
                   >
                     <option value="">{t("profile.homeDistrictNone")}</option>
@@ -371,6 +394,29 @@ function ProfilePage() {
                     ))}
                   </select>
                 </div>
+                {homeCountry === "SK" && (
+                  <div className="space-y-2">
+                    <Label htmlFor="home_obec">{t("profile.homeObec")}</Label>
+                    <ObecAutocomplete
+                      id="home_obec"
+                      value={obecInput}
+                      placeholder={t("profile.homeObecPlaceholder")}
+                      onChange={(v) => {
+                        setObecInput(v);
+                        setHomeObec("");
+                      }}
+                      onSelect={(o) => {
+                        chooseObec(o.n);
+                        setHomeOkres(o.o);
+                      }}
+                    />
+                    <p className="text-xs text-muted-foreground">
+                      {obecInput.trim() && !homeObec
+                        ? t("profile.homeObecPick")
+                        : t("profile.homeObecHint")}
+                    </p>
+                  </div>
+                )}
                 {homeOkres && homeCountry === "SK" && (
                   <div className="rounded-md border border-border bg-background/50 p-3 text-xs text-muted-foreground">
                     <strong className="text-foreground">{t("profile.neighborDistricts")}</strong>{" "}
