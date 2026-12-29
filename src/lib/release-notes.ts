@@ -19,6 +19,12 @@ export type ReleaseNote = {
 
 export const RELEASE_NOTES: ReleaseNote[] = [
   {
+    id: "2026-12-29-zoznam-obci",
+    area: "Predpovede",
+    title: "Čistejší zoznam obcí",
+    text: "Pri hľadaní obce sa už neponúkajú položky, ktoré obcami neboli, napríklad Dekanát Bytča. Kto mal takú uloženú, dostane predpoveď pre skutočnú obec.",
+  },
+  {
     id: "2026-12-29-archiv-kalendar",
     area: "Štatistiky",
     title: "Archív počasia s mapou dňa",
