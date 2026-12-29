@@ -65,6 +65,7 @@ import { downloadBlob, withFormatSuffix } from "@/lib/social-image";
 import { fmtC } from "@/lib/format-num";
 import { aladinBase } from "@/lib/aladin";
 import { fetchUpperFrame, fetchUpperMeta } from "@/lib/upper-data";
+import { refitOnRotate } from "@/lib/map-rotate";
 
 const fmtTime = (iso: string) =>
   new Date(iso).toLocaleString("sk-SK", {
@@ -204,7 +205,10 @@ function CanvasLayer({ draw }: { draw: DrawFn }) {
 function FitEurope() {
   const map = useMap();
   useEffect(() => {
-    map.fitBounds(L.latLngBounds([36, -13], [69, 38]), { padding: [4, 4] });
+    const fit = () =>
+      map.fitBounds(L.latLngBounds([36, -13], [69, 38]), { padding: [4, 4], animate: false });
+    fit();
+    return refitOnRotate(map, fit);
   }, [map]);
   return null;
 }

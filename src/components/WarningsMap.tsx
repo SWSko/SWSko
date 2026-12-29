@@ -12,11 +12,15 @@ import {
   type WarningJav,
   type WarningLevel,
 } from "@/lib/district-warnings";
+import { refitOnRotate } from "@/lib/map-rotate";
 
 function FitToBounds({ data }: { data: FeatureCollection }) {
   const map = useMap();
   useEffect(() => {
-    map.fitBounds(L.geoJSON(data).getBounds(), { padding: [6, 6] });
+    const fit = () =>
+      map.fitBounds(L.geoJSON(data).getBounds(), { padding: [6, 6], animate: false });
+    fit();
+    return refitOnRotate(map, fit);
   }, [data, map]);
   return null;
 }

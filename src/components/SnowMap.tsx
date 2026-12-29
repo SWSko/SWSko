@@ -11,6 +11,7 @@ import HeatLayer, { HEAT_SCALES, HeatToggle, type HeatPoint } from "@/components
 import { useHeatMode } from "@/lib/heat";
 import { snowColor } from "@/lib/snow";
 import { snowHeatPoints } from "@/lib/snow-image-common";
+import { refitOnRotate } from "@/lib/map-rotate";
 
 export type SnowPoint = {
   id: string;
@@ -28,7 +29,10 @@ export type SnowPoint = {
 function FitToBounds({ data }: { data: FeatureCollection }) {
   const map = useMap();
   useEffect(() => {
-    map.fitBounds(L.geoJSON(data).getBounds(), { padding: [8, 8] });
+    const fit = () =>
+      map.fitBounds(L.geoJSON(data).getBounds(), { padding: [8, 8], animate: false });
+    fit();
+    return refitOnRotate(map, fit);
   }, [data, map]);
   return null;
 }

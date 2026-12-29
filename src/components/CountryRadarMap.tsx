@@ -14,6 +14,7 @@ import { OMSZ_BOUNDS } from "@/lib/hu-radar-bounds";
 import { CHMI_RADAR_BOUNDS } from "@/lib/cz-radar-bounds";
 import { INCA_BOUNDS } from "@/lib/at-radar-bounds";
 import { useT } from "@/i18n";
+import { refitOnRotate } from "@/lib/map-rotate";
 
 type Frame = { file: string; time: string };
 type Country = "CZ" | "AT" | "PL" | "HU";
@@ -99,8 +100,10 @@ function FitToBounds({ data }: { data: FeatureCollection }) {
   const map = useMap();
   useEffect(() => {
     const bounds = L.geoJSON(data).getBounds();
-    map.fitBounds(bounds, { padding: [8, 8] });
+    const fit = () => map.fitBounds(bounds, { padding: [8, 8], animate: false });
+    fit();
     map.setMaxBounds(bounds.pad(0.08));
+    return refitOnRotate(map, fit);
   }, [data, map]);
   return null;
 }

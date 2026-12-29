@@ -14,6 +14,7 @@ import type { StationReading } from "@/lib/station-types";
 import { Loader2 } from "lucide-react";
 import { useT } from "@/i18n";
 import { fmt1, fmtC } from "@/lib/format-num";
+import { refitOnRotate } from "@/lib/map-rotate";
 
 /** Farba podľa teploty — rovnaká škála ako na slovenskej mape. */
 function tempColor(t: number): string {
@@ -30,8 +31,10 @@ function FitToBounds({ data }: { data: FeatureCollection }) {
   const map = useMap();
   useEffect(() => {
     const bounds = L.geoJSON(data).getBounds();
-    map.fitBounds(bounds, { padding: [8, 8] });
+    const fit = () => map.fitBounds(bounds, { padding: [8, 8], animate: false });
+    fit();
     map.setMaxBounds(bounds.pad(0.12));
+    return refitOnRotate(map, fit);
   }, [data, map]);
   return null;
 }

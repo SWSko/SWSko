@@ -19,6 +19,7 @@ import EuroRadarImageExport from "@/components/EuroRadarImageExport";
 import { OPERA_VIEW_BOUNDS } from "@/lib/euro-radar-bounds";
 import type { ViewBounds } from "@/lib/euro-radar-image";
 import { useT } from "@/i18n";
+import { refitOnRotate } from "@/lib/map-rotate";
 
 type Frame = { file: string; time: string };
 
@@ -34,8 +35,10 @@ function FitEurope() {
   const map = useMap();
   useEffect(() => {
     const bounds = L.latLngBounds([36, -13], [69, 34]);
-    map.fitBounds(bounds, { padding: [4, 4] });
+    const fit = () => map.fitBounds(bounds, { padding: [4, 4], animate: false });
+    fit();
     map.setMaxBounds(L.latLngBounds(RADAR_BOUNDS).pad(0.1));
+    return refitOnRotate(map, fit);
   }, [map]);
   return null;
 }

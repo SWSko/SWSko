@@ -16,6 +16,7 @@ import {
   PL_LIGHTNING_BBOX,
   HU_LIGHTNING_BBOX,
 } from "@/hooks/useLightning";
+import { refitOnRotate } from "@/lib/map-rotate";
 
 /** koľko km od hraníc ešte výboj zobrazíme */
 const NEAR_BORDER_KM = 15;
@@ -73,8 +74,10 @@ function FitToBounds({ data }: { data: FeatureCollection }) {
   const map = useMap();
   useEffect(() => {
     const bounds = L.geoJSON(data).getBounds();
-    map.fitBounds(bounds, { padding: [8, 8] });
+    const fit = () => map.fitBounds(bounds, { padding: [8, 8], animate: false });
+    fit();
     map.setMaxBounds(bounds.pad(0.1));
+    return refitOnRotate(map, fit);
   }, [data, map]);
   return null;
 }

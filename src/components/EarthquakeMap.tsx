@@ -33,6 +33,7 @@ import {
   type PlacedQuake,
 } from "@/lib/earthquakes";
 import { fmtQuakeTime, quakeImageFilename, renderQuakeImage } from "@/lib/earthquake-image";
+import { refitOnRotate } from "@/lib/map-rotate";
 
 type Area = CountryCode | "all";
 const AREAS: Array<{ id: Area; label: string }> = [
@@ -75,7 +76,9 @@ function FitTo({ features }: { features: Feature[] }) {
   useEffect(() => {
     if (!features.length) return;
     const b = L.geoJSON({ type: "FeatureCollection", features } as FeatureCollection).getBounds();
-    map.fitBounds(b, { padding: [12, 12] });
+    const fit = () => map.fitBounds(b, { padding: [12, 12], animate: false });
+    fit();
+    return refitOnRotate(map, fit);
   }, [features, map]);
   return null;
 }

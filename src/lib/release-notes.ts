@@ -19,6 +19,12 @@ export type ReleaseNote = {
 
 export const RELEASE_NOTES: ReleaseNote[] = [
   {
+    id: "2026-12-29-tablet-na-sirku",
+    area: "Aplikácia",
+    title: "Aplikácia aj na šírku",
+    text: "Nainštalovaná aplikácia SWS sa už otočí spolu s tabletom alebo telefónom a využije celú obrazovku. Mapy tak uvidíš väčšie.",
+  },
+  {
     id: "2026-12-29-spolahlivost-uctu",
     area: "Účet",
     title: "Istejšie prihlásenie a hľadanie",

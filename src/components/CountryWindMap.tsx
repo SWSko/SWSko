@@ -22,13 +22,16 @@ import { getPlStations } from "@/lib/pl-stations.functions";
 import { getHuStations } from "@/lib/hu-stations.functions";
 import type { CountryCode } from "@/lib/countries";
 import { useT } from "@/i18n";
+import { refitOnRotate } from "@/lib/map-rotate";
 
 function FitToBounds({ data }: { data: FeatureCollection }) {
   const map = useMap();
   useEffect(() => {
     const bounds = L.geoJSON(data).getBounds();
-    map.fitBounds(bounds, { padding: [8, 8] });
+    const fit = () => map.fitBounds(bounds, { padding: [8, 8], animate: false });
+    fit();
     map.setMaxBounds(bounds.pad(0.08));
+    return refitOnRotate(map, fit);
   }, [data, map]);
   return null;
 }
