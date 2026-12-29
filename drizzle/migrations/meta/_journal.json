@@ -204,6 +204,13 @@
       "when": 1798499141218,
       "tag": "0028_apply_security_and_station_log",
       "breakpoints": true
+    },
+    {
+      "idx": 29,
+      "version": "7",
+      "when": 1798556554742,
+      "tag": "0029_apply_profile_home_obec",
+      "breakpoints": true
     }
   ]
 }

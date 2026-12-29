@@ -969,6 +969,7 @@ export type Database = {
           favorite_places: NonNullable<Json>
           favorite_stations: NonNullable<Json>
           home_country: string
+          home_obec: string | null
           home_okres: string | null
           id: string
           legacy_data: Json | null
@@ -1001,6 +1002,7 @@ export type Database = {
           favorite_places?: NonNullable<Json>
           favorite_stations?: NonNullable<Json>
           home_country?: string
+          home_obec?: string | null
           home_okres?: string | null
           id: string
           legacy_data?: Json | null
@@ -1032,6 +1034,7 @@ export type Database = {
           favorite_places?: NonNullable<Json>
           favorite_stations?: NonNullable<Json>
           home_country?: string
+          home_obec?: string | null
           home_okres?: string | null
           id?: string
           legacy_data?: Json | null
