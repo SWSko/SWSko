@@ -1352,6 +1352,40 @@ export type Database = {
         }
         Relationships: []
       }
+      station_climate_daily: {
+        Row: {
+          day: string
+          precip: number | null
+          snow: number | null
+          station_id: number
+          sun: number | null
+          tavg: number | null
+          tmax: number | null
+          tmin: number | null
+        }
+        ComputedFields: never
+        Insert: {
+          day: string
+          precip?: number | null
+          snow?: number | null
+          station_id: number
+          sun?: number | null
+          tavg?: number | null
+          tmax?: number | null
+          tmin?: number | null
+        }
+        Update: {
+          day?: string
+          precip?: number | null
+          snow?: number | null
+          station_id?: number
+          sun?: number | null
+          tavg?: number | null
+          tmax?: number | null
+          tmin?: number | null
+        }
+        Relationships: []
+      }
       station_daily_extremes: {
         Row: {
           day: string
