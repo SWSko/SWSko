@@ -19,6 +19,18 @@ export type ReleaseNote = {
 
 export const RELEASE_NOTES: ReleaseNote[] = [
   {
+    id: "2026-12-29-archiv-kalendar",
+    area: "Štatistiky",
+    title: "Archív počasia s mapou dňa",
+    text: "Archív počasia je teraz kalendár so zvýraznenými výraznými dňami. Ťukni na ktorýkoľvek deň a uvidíš mapu nameraných teplôt, od 28. decembra aj zrážok a vetra.",
+  },
+  {
+    id: "2026-12-29-teploty-obci",
+    area: "Predpovede",
+    title: "Presnejšie teploty pre obce",
+    text: "Predpoveď pre obec už berieme priamo z miesta, kde obec leží, a teplotu prepočítame na jej skutočnú nadmorskú výšku. Najviac to spresní obce v horách a v hlbokých dolinách.",
+  },
+  {
     id: "2026-12-29-prehladnejsie-predpovede",
     area: "Predpovede",
     title: "Prehľadnejšie predpovede",

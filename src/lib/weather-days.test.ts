@@ -1,5 +1,13 @@
 import { describe, expect, it } from "vitest";
-import { addDays, buildWeatherDays, dayReasons, type WeatherDay } from "./weather-days";
+import {
+  addDays,
+  addMonths,
+  buildWeatherDays,
+  dayReasons,
+  mergeDayStations,
+  monthCells,
+  type WeatherDay,
+} from "./weather-days";
 
 const [a, b] = buildWeatherDays(["2026-07-01", "2026-07-02"], {
   lightning: [
@@ -12,6 +20,7 @@ const [a, b] = buildWeatherDays(["2026-07-01", "2026-07-02"], {
   ],
   observations: [
     { target_date: "2026-07-01", station_name: "Chopok", precip: 60, gust: 140 },
+    { target_date: "2026-07-01", station_name: "Malý Javorník", precip: 3, gust: 87 },
     { target_date: "2026-07-01", station_name: "Žilina", precip: 12, gust: 61 },
   ],
   reports: [
@@ -48,5 +57,35 @@ describe("archív počasia", () => {
   });
   it("posun dňa cez mesiac", () => {
     expect(addDays("2026-03-01", -1)).toBe("2026-02-28");
+  });
+});
+
+describe("kalendár a mapa archívu", () => {
+  it("mesiac začína pondelkom a má správny počet dní", () => {
+    // 1. 12. 2026 je utorok, 1. 2. 2027 pondelok
+    expect(monthCells("2026-12").slice(0, 2)).toEqual([null, "2026-12-01"]);
+    expect(monthCells("2026-12")).toHaveLength(32);
+    expect(monthCells("2027-02")).toHaveLength(28);
+    expect(addMonths("2026-12", 1)).toBe("2027-01");
+    expect(addMonths("2026-01", -1)).toBe("2025-12");
+  });
+  it("spojí teploty s vetrom a zrážkami, vietor prevedie na km/h", () => {
+    const place = { lat: 49, lon: 20 };
+    const out = mergeDayStations(
+      [
+        { id: 11934, name: "Poprad", ...place },
+        { id: 11953, name: "Revúca", ...place },
+        { id: 1, name: "Bez meraní", ...place },
+      ],
+      [{ station_id: 11934, max_temp: 5.1, min_temp: -3 }],
+      [
+        { station_id: "shmu-11934", max_temp: 5, min_temp: -2.9, max_gust: 10, rain: 0 },
+        { station_id: "shmu-11953", max_temp: 7, min_temp: 9, max_gust: null, rain: 1.2 },
+      ],
+    );
+    expect(out).toEqual([
+      { id: 11934, name: "Poprad", ...place, tmax: 5.1, tmin: -3, gust: 36, rain: 0 },
+      { id: 11953, name: "Revúca", ...place, tmax: 7, tmin: null, gust: null, rain: 1.2 },
+    ]);
   });
 });

@@ -1,16 +1,20 @@
 import { createFileRoute, Link } from "@tanstack/react-router";
-import { useQuery } from "@tanstack/react-query";
+import { keepPreviousData, useQuery } from "@tanstack/react-query";
 import { useServerFn } from "@tanstack/react-start";
 import { HistoryIcon, Loader2Icon } from "lucide-react";
-import { ArchiveList } from "@/components/WeatherArchive";
+import { ArchiveCalendar } from "@/components/WeatherArchive";
 import { usePageView } from "@/components/ViewCounter";
-import { getWeatherArchive } from "@/lib/weather-days.functions";
+import { getWeatherMonth } from "@/lib/weather-days.functions";
 import { LIMITS } from "@/lib/weather-days";
 
 const DESCRIPTION =
   "Dni s výrazným počasím na Slovensku: búrky, silný vietor, výdatné zrážky, horúčavy a silné mrazy s nameranými hodnotami.";
 
 export const Route = createFileRoute("/archiv/")({
+  validateSearch: (search: Record<string, unknown>): { mesiac?: string } => {
+    const m = String(search.mesiac ?? "");
+    return /^\d{4}-(0[1-9]|1[0-2])$/.test(m) ? { mesiac: m } : {};
+  },
   head: () => ({
     meta: [
       { title: "Archív výrazného počasia — Severe Weather Slovakia" },
@@ -28,10 +32,12 @@ export const Route = createFileRoute("/archiv/")({
 
 function ArchivePage() {
   usePageView("page", "archiv");
-  const fetchArchive = useServerFn(getWeatherArchive);
+  const { mesiac } = Route.useSearch();
+  const fetchMonth = useServerFn(getWeatherMonth);
   const { data, isLoading, error } = useQuery({
-    queryKey: ["weather-archive"],
-    queryFn: () => fetchArchive(),
+    queryKey: ["weather-month", mesiac ?? null],
+    queryFn: () => fetchMonth({ data: { month: mesiac } }),
+    placeholderData: keepPreviousData,
     staleTime: 10 * 60_000,
   });
   return (
@@ -43,7 +49,7 @@ function ArchivePage() {
         <div className="min-w-0">
           <h1 className="text-2xl font-semibold tracking-tight sm:text-3xl">Archív počasia</h1>
           <p className="text-sm text-muted-foreground">
-            Dni, keď sa na Slovensku dialo niečo výrazné ·{" "}
+            Aké bolo počasie na Slovensku v ktorýkoľvek deň ·{" "}
             <Link to="/bleskova-bilancia" className="text-primary hover:underline">
               blesková bilancia
             </Link>
@@ -60,12 +66,13 @@ function ArchivePage() {
           Archív sa nepodarilo načítať. Skús to o chvíľu znova.
         </p>
       )}
-      {data && <ArchiveList days={data} />}
+      {data && <ArchiveCalendar data={data} />}
       <p className="mt-6 text-xs text-muted-foreground">
-        Deň zaradíme, keď padne aspoň jedna hranica: {LIMITS.strikes} výbojov, {LIMITS.stormReports}{" "}
-        hlásení búrok a krúp, náraz vetra {LIMITS.gust} km/h, {LIMITS.precip} mm zrážok, teplota{" "}
-        {LIMITS.heat} °C, mráz −{-LIMITS.frost} °C alebo {LIMITS.reports} hlásení od ľudí. Teploty,
-        zrážky a vietor sú zo staníc SHMÚ mimo vysokých hôr, blesky z Blitzortung.org.
+        Deň zvýrazníme, keď padne aspoň jedna hranica: {LIMITS.strikes} výbojov,{" "}
+        {LIMITS.stormReports} hlásení búrok a krúp, náraz vetra {LIMITS.gust} km/h, {LIMITS.precip}{" "}
+        mm zrážok, teplota {LIMITS.heat} °C, mráz −{-LIMITS.frost} °C alebo {LIMITS.reports} hlásení
+        od ľudí. Teploty, zrážky a vietor sú zo staníc SHMÚ mimo vysokých hôr, blesky z
+        Blitzortung.org.
       </p>
     </div>
   );

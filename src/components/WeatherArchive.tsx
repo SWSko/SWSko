@@ -1,68 +1,167 @@
-import { Link } from "@tanstack/react-router";
-import { ArrowLeft, ArrowRight } from "lucide-react";
+import { ClientOnly, Link } from "@tanstack/react-router";
+import { Suspense } from "react";
+import { ArrowLeft, ArrowRight, ChevronLeft, ChevronRight } from "lucide-react";
+import { lazyRetry } from "@/lib/lazy-retry";
 import { styleForJav } from "@/lib/jav-style";
-import { dayReasons, type Extreme, type WeatherDay } from "@/lib/weather-days";
-import type { WeatherDayDetail } from "@/lib/weather-days.functions";
+import { addMonths, dayReasons, monthCells, type Extreme, type MonthDay } from "@/lib/weather-days";
+import type { WeatherDayDetail, WeatherMonth } from "@/lib/weather-days.functions";
+
+const ArchiveDayMap = lazyRetry(() => import("@/components/ArchiveDayMap"));
 
 const nf = new Intl.NumberFormat("sk-SK", { maximumFractionDigits: 1 });
 const CARD = "rounded-xl border border-border/60 bg-card/50 p-4";
 const date = (iso: string, options: Intl.DateTimeFormatOptions) =>
   new Date(`${iso}T12:00:00`).toLocaleDateString("sk-SK", options);
 
-/** Významné dni po mesiacoch, od najnovšieho. */
-export function ArchiveList({ days }: { days: WeatherDay[] }) {
-  if (!days.length) {
+const WEEKDAYS = ["Po", "Ut", "St", "Št", "Pi", "So", "Ne"];
+
+function MonthLink({ month, label, off }: { month: string; label: string; off: boolean }) {
+  const Icon = label === "Predchádzajúci mesiac" ? ChevronLeft : ChevronRight;
+  const box = "flex h-10 w-10 items-center justify-center rounded-lg border border-border/60";
+  if (off) {
     return (
-      <p className={`mt-6 text-sm text-muted-foreground ${CARD}`}>
-        V archíve zatiaľ nič nie je. Deň sem pribudne, keď prinesie búrky, silný vietor, výdatné
-        zrážky, horúčavu, silný mráz alebo veľa hlásení od ľudí.
-      </p>
+      <span className={`${box} opacity-30`} aria-hidden>
+        <Icon className="h-5 w-5" />
+      </span>
     );
   }
-  const months = new Map<string, WeatherDay[]>();
-  for (const d of days) {
-    const key = d.day.slice(0, 7);
-    months.set(key, [...(months.get(key) ?? []), d]);
-  }
   return (
-    <div className="mt-6 space-y-6">
-      {[...months].map(([month, list]) => (
-        <section key={month}>
-          <h2 className="mb-2 text-sm font-semibold first-letter:uppercase">
+    <Link
+      to="/archiv"
+      search={{ mesiac: month }}
+      resetScroll={false}
+      aria-label={label}
+      className={`${box} bg-card/50 transition-colors hover:border-primary/40`}
+    >
+      <Icon className="h-5 w-5" />
+    </Link>
+  );
+}
+
+/** Kalendár mesiaca: výrazné dni sú zvýraznené, otvoriť sa dá každý uložený deň. */
+export function ArchiveCalendar({ data }: { data: WeatherMonth }) {
+  const { month, first, last } = data;
+  if (!first || !last) {
+    return (
+      <p className={`mt-6 text-sm text-muted-foreground ${CARD}`}>V archíve zatiaľ nič nie je.</p>
+    );
+  }
+  const days = new Map(data.days.map((d) => [d.day, d]));
+  const significant = data.days.filter((d) => d.reasons.length > 0).reverse();
+  return (
+    <>
+      <section className={`mt-6 ${CARD}`}>
+        <div className="flex items-center justify-between gap-3">
+          <MonthLink
+            month={addMonths(month, -1)}
+            label="Predchádzajúci mesiac"
+            off={month <= first.slice(0, 7)}
+          />
+          <h2 className="text-base font-semibold first-letter:uppercase">
             {date(`${month}-01`, { month: "long", year: "numeric" })}
           </h2>
-          <ul className="grid gap-2 sm:grid-cols-2">
-            {list.map((d) => (
-              <li key={d.day}>
-                <Link
-                  to="/archiv/$den"
-                  params={{ den: d.day }}
-                  className={`flex h-full gap-4 transition-colors hover:border-primary/40 ${CARD}`}
-                >
-                  <span className="w-12 shrink-0 text-center">
-                    <span className="block text-2xl font-bold leading-none tabular-nums">
-                      {Number(d.day.slice(8))}.
-                    </span>
-                    <span className="mt-1 block text-xs text-muted-foreground">
-                      {date(d.day, { weekday: "short" })}
-                    </span>
-                  </span>
-                  <span className="min-w-0 space-y-1">
-                    {dayReasons(d).map((r) => (
-                      <span key={r.id} className="block text-sm">
-                        <span aria-hidden>{r.emoji} </span>
-                        <span className="font-medium">{r.label}</span>
-                        <span className="text-muted-foreground"> · {r.text}</span>
-                      </span>
-                    ))}
-                  </span>
-                </Link>
-              </li>
-            ))}
-          </ul>
-        </section>
+          <MonthLink
+            month={addMonths(month, 1)}
+            label="Ďalší mesiac"
+            off={month >= last.slice(0, 7)}
+          />
+        </div>
+        <div
+          aria-hidden
+          className="mt-3 grid grid-cols-7 gap-1 text-center text-xs text-muted-foreground sm:gap-1.5"
+        >
+          {WEEKDAYS.map((w) => (
+            <span key={w}>{w}</span>
+          ))}
+        </div>
+        <div className="mt-1 grid grid-cols-7 gap-1 sm:gap-1.5">
+          {monthCells(month).map((day, i) =>
+            day ? <DayCell key={day} day={day} info={days.get(day)} /> : <span key={i} />,
+          )}
+        </div>
+        <p className="mt-3 text-xs text-muted-foreground">
+          Zvýraznené sú dni s výrazným počasím. Ťukni na deň a uvidíš mapu teplôt a namerané
+          hodnoty.
+        </p>
+      </section>
+      <h2 className="mt-6 text-sm font-semibold">Výrazné dni v tomto mesiaci</h2>
+      {significant.length === 0 ? (
+        <p className={`mt-2 text-sm text-muted-foreground ${CARD}`}>
+          V tomto mesiaci zatiaľ žiadny deň neprekročil naše hranice.
+        </p>
+      ) : (
+        <ArchiveList days={significant} />
+      )}
+    </>
+  );
+}
+
+function DayCell({ day, info }: { day: string; info?: MonthDay }) {
+  const box =
+    "flex h-14 flex-col items-center justify-center gap-0.5 rounded-lg border text-sm tabular-nums sm:h-16";
+  const number = Number(day.slice(8));
+  if (!info) {
+    return (
+      <span className={`${box} border-transparent text-muted-foreground opacity-40`}>{number}</span>
+    );
+  }
+  const { reasons } = info;
+  const label = `${date(day, { day: "numeric", month: "long" })}${
+    reasons.length ? `: ${reasons.map((r) => r.label).join(", ")}` : ""
+  }`;
+  return (
+    <Link
+      to="/archiv/$den"
+      params={{ den: day }}
+      aria-label={label}
+      title={label}
+      className={`${box} transition-colors hover:border-primary ${
+        reasons.length
+          ? "border-primary/60 bg-primary/15 font-bold"
+          : "border-border/50 text-muted-foreground"
+      }`}
+    >
+      <span>{number}</span>
+      {reasons.length > 0 && (
+        <span aria-hidden className="text-sm leading-none">
+          {[...new Set(reasons.map((r) => r.emoji))].slice(0, 2).join("")}
+        </span>
+      )}
+    </Link>
+  );
+}
+
+function ArchiveList({ days }: { days: MonthDay[] }) {
+  return (
+    <ul className="mt-2 grid gap-2 sm:grid-cols-2">
+      {days.map((d) => (
+        <li key={d.day}>
+          <Link
+            to="/archiv/$den"
+            params={{ den: d.day }}
+            className={`flex h-full gap-4 transition-colors hover:border-primary/40 ${CARD}`}
+          >
+            <span className="w-12 shrink-0 text-center">
+              <span className="block text-2xl font-bold leading-none tabular-nums">
+                {Number(d.day.slice(8))}.
+              </span>
+              <span className="mt-1 block text-xs text-muted-foreground">
+                {date(d.day, { weekday: "short" })}
+              </span>
+            </span>
+            <span className="min-w-0 space-y-1">
+              {d.reasons.map((r) => (
+                <span key={r.id} className="block text-sm">
+                  <span aria-hidden>{r.emoji} </span>
+                  <span className="font-medium">{r.label}</span>
+                  <span className="text-muted-foreground"> · {r.text}</span>
+                </span>
+              ))}
+            </span>
+          </Link>
+        </li>
       ))}
-    </div>
+    </ul>
   );
 }
 
@@ -117,6 +216,12 @@ export function ArchiveDay({ data }: { data: WeatherDayDetail }) {
             <Fact label="Najviac zrážok" value={day.precip} unit="mm" />
             <Fact label="Najsilnejší náraz vetra" value={day.gust} unit="km/h" />
           </div>
+
+          <ClientOnly fallback={null}>
+            <Suspense fallback={<div className={`mt-4 h-72 animate-pulse ${CARD}`} />}>
+              <ArchiveDayMap key={day.day} day={day.day} />
+            </Suspense>
+          </ClientOnly>
 
           <div className="mt-4 grid gap-4 lg:grid-cols-2">
             <section className={CARD}>

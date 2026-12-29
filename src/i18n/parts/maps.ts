@@ -337,7 +337,7 @@ export const sk = {
   "nav.accuracy": "Úspešnosť predpovedí",
   "nav.accuracy.desc": "Ako často predpoveď vyšla za posledný týždeň a mesiac",
   "nav.archive": "Archív počasia",
-  "nav.archive.desc": "Dni s búrkami, silným vetrom, dažďom či mrazom",
+  "nav.archive.desc": "Kalendár s počasím a mapou každého dňa",
   "nav.lightningBalance": "Blesková bilancia",
   "nav.lightningBalance.desc": "Počty bleskov po dňoch a okresoch",
   "nav.anomaly": "Odchýlky od normálu",

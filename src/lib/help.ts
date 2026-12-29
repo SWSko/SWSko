@@ -445,11 +445,11 @@ export const HELP_TOPICS: HelpTopic[] = [
     id: "archiv",
     group: "statistiky",
     title: "Archív počasia",
-    what: "Dni, keď sa na Slovensku dialo niečo výrazné.",
+    what: "Kalendár s nameraným počasím za každý deň a mapou dňa.",
     to: "/archiv",
     tips: [
-      { title: "Otvor si deň", text: "Ťukni na dátum a uvidíš, čo sa vtedy namerialo a hlásilo." },
-      { title: "Ikony", text: "Ukazujú, prečo je deň v archíve: vietor, mráz, sneženie či búrky." },
+      { title: "Otvor si deň", text: "Ťukni na dátum a uvidíš mapu, namerané hodnoty a hlásenia." },
+      { title: "Ikony", text: "Ukazujú, čím bol deň výrazný: vietor, mráz, sneženie či búrky." },
     ],
   },
   {

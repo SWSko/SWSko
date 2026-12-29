@@ -64,7 +64,19 @@ function GdprPage() {
         </li>
       </ul>
 
-      <h3>D) Technické údaje a cookies (IP adresa, typ zariadenia)</h3>
+      <h3>D) Miesta v profile (domovský okres, obec a obľúbené miesta)</h3>
+      <ul>
+        <li>
+          <strong>Účel:</strong> Predpoveď a aktuálne počasie pre vaše miesto a upozornenia podľa
+          okresu. Údaje sú dobrovoľné a obec sa ostatným používateľom nezobrazuje. V profile ich
+          môžete kedykoľvek zmeniť alebo vymazať.
+        </li>
+        <li>
+          <strong>Právny základ:</strong> Súhlas dotknutej osoby (Čl. 6 ods. 1 písm. a) GDPR).
+        </li>
+      </ul>
+
+      <h3>E) Technické údaje a cookies (IP adresa, typ zariadenia)</h3>
       <ul>
         <li>
           <strong>Účel:</strong> Bezpečnosť portálu (ochrana pred DDOS), štatistika návštevnosti
@@ -130,9 +142,7 @@ function GdprPage() {
         Bratislava – mestská časť Petržalka, IČO: 52577694.
       </p>
 
-      <p className="text-sm text-muted-foreground">
-        Posledná aktualizácia: {new Date().toLocaleDateString("sk-SK")}
-      </p>
+      <p className="text-sm text-muted-foreground">Posledná aktualizácia: 29. 12. 2026</p>
     </article>
   );
 }

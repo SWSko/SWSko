@@ -470,13 +470,85 @@ def load_points() -> list[dict]:
 OBCE_FILE = os.path.join(os.path.dirname(SEATS_FILE), "..", "..", "public", "data", "sk-obce.json")
 
 
+# poloha a výška samotnej dediny: „obec|okres“ → [lat, lon, m n. m.]; body v sk-obce.json sú stredy katastrov,
+# ktoré v horách ležia aj stovky metrov nad dedinou (Wikidata, overené výškovým modelom Copernicus)
+OBCE_SPOTS_FILE = os.path.join(os.path.dirname(os.path.abspath(__file__)), "obce-poloha.json")
+
+
 def load_obce() -> list[dict]:
-    """Obce SR (n = názov, o = okres, lat, lon); bez súboru sa predpoveď pre obce vynechá."""
+    """Obce SR (n = názov, o = okres, lat, lon, alt); bez súboru sa predpoveď pre obce vynechá."""
     try:
         with open(OBCE_FILE, encoding="utf-8") as f:
-            return json.load(f)
+            obce = json.load(f)
     except OSError:
         return []
+    try:
+        with open(OBCE_SPOTS_FILE, encoding="utf-8") as f:
+            spots = json.load(f)
+    except (OSError, ValueError):
+        spots = {}
+    out = []
+    for o in obce:
+        lat, lon, alt = spots.get(f"{o['n']}|{o['o']}", (o["lat"], o["lon"], np.nan))
+        out.append({**o, "lat": lat, "lon": lon, "alt": alt})
+    return out
+
+
+# Prepočet teploty na skutočnú výšku obce (overené na staniciach SHMÚ, júl – december 2026):
+# miesta vyššie než terén modelu chladnejšie o 0,5 °C/100 m; nižšie (doliny) teplejšie o 0,65 °C/100 m len
+# cez deň – v noci sa v nich drží studený vzduch a prepočet by minimá zhoršil.
+LAPSE_UP, LAPSE_DOWN = 0.5 / 100, 0.65 / 100
+MAX_DZ = 500.0
+
+
+def adjust_to_altitude(pts: dict[str, dict[int, np.ndarray]], dz: np.ndarray) -> dict[str, dict[int, np.ndarray]]:
+    """Upraví „t“ (hodinová teplota) a „x“ (maximum za krok) podľa dz = výška obce − terén modelu [m]."""
+    fhs = sorted(pts.get("t", {}))
+    if not fhs:
+        return pts
+    dz = np.clip(np.nan_to_num(dz), -MAX_DZ, MAX_DZ)
+    up, down = -LAPSE_UP * np.maximum(dz, 0), LAPSE_DOWN * np.maximum(-dz, 0)
+    t = np.stack([pts["t"][fh] for fh in fhs])
+    out = dict(pts)
+    out["t"] = {}
+    for i, fh in enumerate(fhs):
+        # podiel dennej amplitúdy v okolitých 24 h: 0 = nočné minimum, 1 = denné maximum
+        a = max(0, min(i - 12, len(fhs) - 25))
+        win = t[a : a + 25]
+        lo, span = win.min(0), np.ptp(win, axis=0)
+        w = np.where(span < 0.5, 0.5, (t[i] - lo) / np.maximum(span, 0.5))
+        out["t"][fh] = (t[i] + up + down * w).astype(np.float32)
+    if "x" in pts:
+        out["x"] = {fh: (v + up + down).astype(np.float32) for fh, v in pts["x"].items()}
+    return out
+
+
+def altitude_diff(model_heights) -> np.ndarray | None:
+    """Výška obcí − terén modelu; keď sa terén nedá zistiť, teplota ostane bez prepočtu."""
+    try:
+        dz = np.array([o["alt"] for o in load_obce()], dtype=np.float32) - model_heights()
+        ok = np.isfinite(dz)
+        # nezmyselný terén (iné pole, iné jednotky) radšej nepoužiť
+        if ok.mean() < 0.9 or abs(float(np.median(dz[ok]))) > 200:
+            raise ValueError(f"podozrivý terén modelu, medián rozdielu {np.median(dz[ok]) if ok.any() else None} m")
+        print(
+            f"Výšky obcí: rozdiel oproti modelu medián {np.median(dz[ok]):.0f} m, "
+            f"10 % pod {np.percentile(dz[ok], 10):.0f} m, 10 % nad {np.percentile(dz[ok], 90):.0f} m",
+            flush=True,
+        )
+        return dz
+    except Exception as e:
+        print(f"Teploty obcí bez prepočtu na výšku ({type(e).__name__}: {e}).", flush=True)
+        return None
+
+
+def aladin_heights(run: str) -> np.ndarray:
+    """Terén modelu ALADIN v obciach [m] (povrchový geopotenciál)."""
+    obce = load_obce()
+    _, geo, v = next(grib_stream(f"{BASE}/{run[8:10]}/ALADLAMB4opendata_{run}_SURFGEOPOTENTIEL.grb.bz2"))
+    sampler = Sampler(geo)
+    lat, lon = (np.array([o[k] for o in obce]) for k in ("lat", "lon"))
+    return sampler.points(sampler.crop(v), lat, lon) / 9.80665
 
 
 def slugify(name: str) -> str:
@@ -583,19 +655,24 @@ def district_hours(run_time: datetime, pts: dict[str, dict[int, np.ndarray]], se
     return {"times": times, "districts": out}
 
 
-def obec_files(run_time: datetime, pts: dict[str, dict[int, np.ndarray]], refine=None) -> dict[str, bytes]:
+def obec_files(
+    run_time: datetime, pts: dict[str, dict[int, np.ndarray]], refine=None, dz: np.ndarray | None = None
+) -> dict[str, bytes]:
     """Súbory obcí; chyba v nich nesmie zastaviť mapy a okresy."""
     try:
-        return _obec_files(run_time, pts, refine)
+        return _obec_files(run_time, pts, refine, dz)
     except Exception as e:
         print(f"Obce sa nevypočítali ({type(e).__name__}: {e}).", flush=True)
         return {}
 
 
-def _obec_files(run_time: datetime, pts: dict[str, dict[int, np.ndarray]], refine=None) -> dict[str, bytes]:
+def _obec_files(
+    run_time: datetime, pts: dict[str, dict[int, np.ndarray]], refine=None, dz: np.ndarray | None = None
+) -> dict[str, bytes]:
     """Denné a hodinové hodnoty pre obce – jeden JSON na okres: „obce/<okres>.json“.
 
-    Obce sú v bodoch až za load_points(). `refine` spresní denné hodnoty (ICON-EU, refine_extremes).
+    Obce sú v bodoch až za load_points(). `refine` spresní denné hodnoty (ICON-EU, refine_extremes),
+    `dz` (altitude_diff) prepočíta teplotu na skutočnú výšku obce.
     """
     offset = len(load_points())
     groups: dict[str, list[tuple[int, dict]]] = {}
@@ -607,6 +684,8 @@ def _obec_files(run_time: datetime, pts: dict[str, dict[int, np.ndarray]], refin
         idx = np.array([i for i, _ in members])
         places = [p for _, p in members]
         sub = {k: {fh: v[idx] for fh, v in series.items()} for k, series in pts.items()}
+        if dz is not None:
+            sub = adjust_to_altitude(sub, dz[idx - offset])
         days = district_days(run_time, sub, places)
         if refine:
             refine(run_time, sub, days)
@@ -982,7 +1061,8 @@ def main() -> int:
         "stations": [{"id": st["id"], **row} for st, row in zip(load_eval_stations(), point_days[n_seats:])],
         "hourly": district_hours(run_time, pts, load_seats()),  # type: ignore[arg-type]
     }
-    obce = obec_files(run_time, pts)  # type: ignore[arg-type]
+    dz = altitude_diff(lambda: aladin_heights(run))
+    obce = obec_files(run_time, pts, dz=dz)  # type: ignore[arg-type]
     prefix = f"runs/{run}"
     files = {
         f"{prefix}/{layer}/{fh:03d}.png": png for layer, frames in results.items() for fh, png in frames.items()

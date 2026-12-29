@@ -38,7 +38,7 @@ async function buildRange(supabase: Admin, from: string, to: string, today: stri
   for (let d = from; d <= to; d = addDays(d, 1)) days.push(d);
   const names = DISTRICT_CENTERS.map((d) => d.name);
   const reportsSince = addDays(today, -REPORT_DAYS);
-  const [lightning, temps, observations, reports] = await Promise.all([
+  const [lightning, temps, observations, log, reports] = await Promise.all([
     pages<WeatherDayInput["lightning"][number]>((a, b) =>
       supabase
         .from("lightning_daily")
@@ -70,6 +70,19 @@ async function buildRange(supabase: Admin, from: string, to: string, today: stri
         .order("station_id")
         .range(a, b),
     ),
+    // všetky stanice (od 28. 12. 2026) – aby súhrn sedel s mapou dňa
+    pages<{ day: string; station_name: string; rain: number | null; max_gust: number | null }>(
+      (a, b) =>
+        supabase
+          .from("station_daily_log")
+          .select("day, station_name, rain, max_gust")
+          .eq("country", "SK")
+          .gte("day", from)
+          .lte("day", to)
+          .order("day")
+          .order("station_id")
+          .range(a, b),
+    ),
     to < reportsSince
       ? Promise.resolve([])
       : pages<{ typ_javu: string; created_at: string }>((a, b) =>
@@ -88,7 +101,15 @@ async function buildRange(supabase: Admin, from: string, to: string, today: stri
   return buildWeatherDays(days, {
     lightning,
     temps,
-    observations,
+    observations: [
+      ...observations,
+      ...log.map((r) => ({
+        target_date: r.day,
+        station_name: r.station_name,
+        precip: r.rain,
+        gust: r.max_gust == null ? null : Math.round(Number(r.max_gust) * 3.6),
+      })),
+    ],
     reports: reports.map((r) => ({ day: bratislavaDay(new Date(r.created_at)), typ: r.typ_javu })),
     reportsSince,
   });

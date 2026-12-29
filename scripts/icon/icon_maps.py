@@ -221,6 +221,15 @@ def refine_extremes(rt: datetime, pts: dict[str, dict[int, np.ndarray]], point_d
                     row[field] = round(float(pick(v[i] for v in vals)), 1)
 
 
+def model_heights(run: str) -> np.ndarray:
+    """Terén modelu v obciach [m]."""
+    obce = aladin.load_obce()
+    grid = dwd.regridder(run, BOUNDS)
+    sampler = dwd.LatLonSampler(grid, BOUNDS, aladin.WIDTH)
+    lat, lon = (np.array([o[k] for o in obce]) for k in ("lat", "lon"))
+    return sampler.points(grid(dwd.fetch("HSURF", run, 0)), lat, lon)
+
+
 def main() -> int:
     ap = argparse.ArgumentParser()
     ap.add_argument("--out", help="len uložiť PNG do priečinka, nenahrávať")
@@ -282,7 +291,8 @@ def main() -> int:
     obce: dict[str, bytes] = {}
     if with_districts:
         if args.model == "icon-eu":
-            obce = aladin.obec_files(rt, pts, refine_extremes)
+            dz = aladin.altitude_diff(lambda: model_heights(run))
+            obce = aladin.obec_files(rt, pts, refine_extremes, dz)
         point_days = aladin.district_days(rt, pts, aladin.load_points())
         refine_extremes(rt, pts, point_days)
         districts = {

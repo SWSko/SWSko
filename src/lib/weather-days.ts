@@ -1,4 +1,4 @@
-import { isMountainStation } from "@/lib/shmu-stations";
+import { isExcludedFromNightMin, isMountainStation } from "@/lib/shmu-stations";
 import { styleForJav } from "@/lib/jav-style";
 
 /** Hodnota s miestom, kde bola nameraná. */
@@ -113,6 +113,9 @@ function pick<T>(
   return best;
 }
 
+/** Hrebeňová stanica nad Bratislavou – jej nárazy nezodpovedajú vetru v obývaných miestach. */
+const RIDGE_WIND = "Malý Javorník";
+
 /** Zostaví súhrny pre zadané dni; vysokohorské stanice sa do extrémov nepočítajú. */
 export function buildWeatherDays(days: string[], input: WeatherDayInput): WeatherDay[] {
   return days.map((day) => {
@@ -141,7 +144,7 @@ export function buildWeatherDays(days: string[], input: WeatherDayInput): Weathe
       ),
       gust: pick(
         obs,
-        (r) => r.gust,
+        (r) => (r.station_name === RIDGE_WIND ? null : r.gust),
         (r) => r.station_name,
       ),
       strikes: lightning.reduce((a, r) => a + r.strikes, 0),
@@ -155,6 +158,71 @@ export function buildWeatherDays(days: string[], input: WeatherDayInput): Weathe
           : [...types]
               .map(([typ, count]) => ({ typ, count }))
               .sort((a, b) => b.count - a.count || a.typ.localeCompare(b.typ)),
+    };
+  });
+}
+
+export type MonthDay = { day: string; reasons: DayReason[] };
+
+/** Bunky kalendára mesiaca (YYYY-MM) od pondelka; null = prázdne miesto pred prvým dňom. */
+export function monthCells(month: string): Array<string | null> {
+  const [y, m] = month.split("-").map(Number) as [number, number];
+  const before = (new Date(Date.UTC(y, m - 1, 1)).getUTCDay() + 6) % 7;
+  const count = new Date(Date.UTC(y, m, 0)).getUTCDate();
+  return [
+    ...Array<null>(before).fill(null),
+    ...Array.from({ length: count }, (_, i) => `${month}-${String(i + 1).padStart(2, "0")}`),
+  ];
+}
+
+/** Posun mesiaca YYYY-MM o `n` mesiacov. */
+export function addMonths(month: string, n: number): string {
+  const [y, m] = month.split("-").map(Number) as [number, number];
+  return new Date(Date.UTC(y, m - 1 + n, 1)).toISOString().slice(0, 7);
+}
+
+/** Hodnoty jednej stanice za deň (mapa v archíve); vietor v km/h, zrážky v mm. */
+export type DayStation = {
+  id: number;
+  name: string;
+  lat: number;
+  lon: number;
+  tmax: number | null;
+  tmin: number | null;
+  gust: number | null;
+  rain: number | null;
+};
+
+type StationCoord = { id: number; name: string; lat: number; lon: number };
+
+const numOrNull = (v: unknown): number | null =>
+  v == null || !Number.isFinite(Number(v)) ? null : Number(v);
+
+/** Spojí denné teploty (station_daily_extremes) s vetrom a zrážkami (station_daily_log). */
+export function mergeDayStations(
+  catalog: StationCoord[],
+  temps: Array<{ station_id: number; max_temp: unknown; min_temp: unknown }>,
+  log: Array<{
+    station_id: string;
+    max_temp: unknown;
+    min_temp: unknown;
+    max_gust: unknown;
+    rain: unknown;
+  }>,
+): DayStation[] {
+  const byTemp = new Map(temps.map((r) => [r.station_id, r]));
+  const byLog = new Map(log.map((r) => [Number(r.station_id.replace(/\D+/g, "")), r]));
+  return catalog.flatMap((s) => {
+    const t = byTemp.get(s.id);
+    const l = byLog.get(s.id);
+    if (!t && !l) return [];
+    const gust = numOrNull(l?.max_gust);
+    return {
+      ...s,
+      tmax: numOrNull(t?.max_temp ?? l?.max_temp),
+      tmin: isExcludedFromNightMin(s.id) ? null : numOrNull(t?.min_temp ?? l?.min_temp),
+      gust: gust == null ? null : Math.round(gust * 3.6),
+      rain: numOrNull(l?.rain),
     };
   });
 }
