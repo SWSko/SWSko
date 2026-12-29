@@ -16,6 +16,7 @@ import {
   type LucideIcon,
 } from "lucide-react";
 import DistrictPicker from "@/components/DistrictPicker";
+import ObecChart from "@/components/ObecChart";
 import ForecastTabs from "@/components/ForecastTabs";
 import { OWN_MODELS, type OwnModelId } from "@/lib/district-forecast.data";
 import {
@@ -23,6 +24,7 @@ import {
   fetchObecForecast,
   obecDays,
   obecHours,
+  obecText,
   type ObecDay,
   type ObecHour,
 } from "@/lib/obec-forecast";
@@ -122,7 +124,7 @@ export default function ObecForecastView({
     if (!data) return null;
     const now = currentHour(new Date(dataUpdatedAt));
     const hours = obecHours(data, now);
-    return { today: now.slice(0, 10), hours, days: obecDays(data, now) };
+    return { today: now.slice(0, 10), hours, days: obecDays(data, now), text: obecText(data, now) };
   }, [data, dataUpdatedAt]);
 
   /** vybraný deň; null = najbližších 24 hodín */
@@ -240,6 +242,13 @@ export default function ObecForecastView({
                         {d.snow >= 0.5 && d.type !== "dážď" ? (
                           <span className="block">sneh asi {comma(d.snow, 0)} cm</span>
                         ) : null}
+                        {d.freezingHours > 0 ? (
+                          <span className="block font-semibold text-amber-700 dark:text-amber-400">
+                            {d.type === "mrznúci dážď"
+                              ? `trvanie ${d.freezingHours} h`
+                              : `${d.freezingHours} h mrznúci dážď`}
+                          </span>
+                        ) : null}
                         {d.gust != null ? (
                           <span className="block">nárazy {Math.round(d.gust)} km/h</span>
                         ) : null}
@@ -250,6 +259,28 @@ export default function ObecForecastView({
               })}
             </ul>
           </section>
+
+          {view.text.length ? (
+            <section
+              aria-label="Predpoveď textom"
+              className="rounded-xl border border-border bg-card/60 p-4"
+            >
+              <h2 className="mb-3 text-lg font-semibold">Predpoveď textom</h2>
+              <div className="grid gap-3 sm:grid-cols-3">
+                {view.text.map((d) => (
+                  <div key={d.date}>
+                    <h3 className="text-sm font-semibold text-primary">
+                      {d.label}{" "}
+                      <span className="font-normal text-muted-foreground">{shortDate(d.date)}</span>
+                    </h3>
+                    <p className="mt-1 text-sm leading-relaxed text-foreground/90">
+                      {d.text.join(" ")}
+                    </p>
+                  </div>
+                ))}
+              </div>
+            </section>
+          ) : null}
 
           <section aria-label="Predpoveď po hodinách" className="min-w-0">
             <div className="mb-3 flex flex-wrap items-center justify-between gap-2">
@@ -309,6 +340,11 @@ export default function ObecForecastView({
                 Teplota, zrážky za hodinu a nárazy vetra v km/h.
               </p>
             </div>
+          </section>
+
+          <section aria-label="Graf predpovede" className="min-w-0">
+            <h2 className="mb-3 text-lg font-semibold">Vývoj počasia</h2>
+            <ObecChart hours={view.hours} />
           </section>
 
           <p className="text-xs text-muted-foreground">

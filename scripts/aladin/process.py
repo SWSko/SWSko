@@ -620,7 +620,7 @@ def _obec_files(run_time: datetime, pts: dict[str, dict[int, np.ndarray]], refin
                     "lat": p["lat"],
                     "lon": p["lon"],
                     "days": d["days"],
-                    **{k: hours["districts"][p["name"]][k] for k in ("t", "p", "s", "n", "g", "k")},
+                    **{k: hours["districts"][p["name"]][k] for k in ("t", "p", "s", "n", "g", "c", "k")},
                 }
                 for p, d in zip(places, days)
             },

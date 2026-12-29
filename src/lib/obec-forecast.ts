@@ -8,8 +8,12 @@ import {
 } from "@/lib/district-forecast.data";
 import type { PrecipType } from "@/lib/district-forecast.types";
 import { okresToSlug } from "@/lib/okres-slug";
+import { buildDays, consensus, type TextDay } from "@/lib/text-forecast";
 
-type Series = Record<"t" | "p" | "s" | "n" | "g" | "k", Array<number | null>>;
+type Series = Record<"t" | "p" | "s" | "n" | "g" | "k", Array<number | null>> & {
+  /** CAPE – energia pre búrky; staršie súbory ju nemajú */
+  c?: Array<number | null>;
+};
 /** Súbor „obce/<okres>.json“ z scripts/aladin (obec_files). */
 type ObceFile = {
   run: string;
@@ -44,7 +48,10 @@ export type ObecDay = {
   precip: number;
   snow: number;
   gust: number | null;
+  /** prevládajúci druh zrážok */
   type: PrecipType | null;
+  /** počet hodín s mrznúcim dažďom */
+  freezingHours: number;
   /** od tejto hodiny, ak ide len o zvyšok dňa („15:00“) */
   from: string | null;
 };
@@ -119,21 +126,58 @@ export function obecHours(f: ObecForecast, from: string): ObecHour[] {
 const scaled = (snow: number, precip: number) => (snow / precip) * Math.max(precip, 0.2);
 const round1 = (v: number) => Math.round(v * 10) / 10;
 
+/** Textová predpoveď na dnes, zajtra a pozajtra len z hodín vybraného modelu. */
+export function obecText(f: ObecForecast, from: string): TextDay[] {
+  const { t, p, s, n, g, k, c } = f.series;
+  const hours = f.times.map((time, i) =>
+    consensus(time, [
+      {
+        temp: t[i] ?? null,
+        precip: p[i] ?? null,
+        // kg/m² vody → cm snehu v mierke, ktorú text očakáva (ako pri okresoch)
+        snow: s[i] == null ? null : s[i]! * 0.7,
+        cloud: n[i] ?? null,
+        gust: g[i] ?? null,
+        code: null,
+        cape: c?.[i] ?? null,
+        kind: k[i] ?? null,
+      },
+    ]),
+  );
+  return buildDays(hours, from);
+}
+
+/** Hodiny dňa so zrážkami a z nich s mrznúcim dažďom (kategória 5). */
+function wetHours(f: ObecForecast, date: string, from: string) {
+  let wet = 0;
+  let freezing = 0;
+  f.times.forEach((time, i) => {
+    if (time < from || !time.startsWith(date) || !((f.series.p[i] ?? 0) > 0)) return;
+    wet++;
+    if (f.series.k[i] === 5) freezing++;
+  });
+  return { freezing, mostly: freezing > 0 && freezing * 2 >= wet };
+}
+
 /** Dni od dneška; neúplný dnešok sa dopočíta zo zvyšných hodín. */
 export function obecDays(f: ObecForecast, from: string): ObecDay[] {
   const today = from.slice(0, 10);
   const days: ObecDay[] = f.days
     .filter((d) => d.date >= today)
-    .map((d) => ({
-      date: d.date,
-      tmax: d.tmax,
-      tmin: d.tmin,
-      precip: d.precip,
-      snow: d.snow,
-      gust: d.gust,
-      type: precipType(d.precip, d.precip * d.snowShare, d.frz >= 2),
-      from: null,
-    }));
+    .map((d) => {
+      const ice = wetHours(f, d.date, "");
+      return {
+        date: d.date,
+        tmax: d.tmax,
+        tmin: d.tmin,
+        precip: d.precip,
+        snow: d.snow,
+        gust: d.gust,
+        type: precipType(d.precip, d.precip * d.snowShare, ice.mostly),
+        freezingHours: ice.freezing,
+        from: null,
+      };
+    });
   if (days[0]?.date === today) return days;
   const rest = obecHours(f, from).filter((h) => h.time.startsWith(today) && h.temp != null);
   const first = rest[0];
@@ -142,7 +186,7 @@ export function obecDays(f: ObecForecast, from: string): ObecDay[] {
   const gusts = rest.flatMap((h) => (h.gust == null ? [] : [h.gust]));
   const precip = rest.reduce((a, h) => a + h.precip, 0);
   const snow = rest.reduce((a, h) => a + h.snow, 0);
-  const freezing = rest.filter((h) => h.type === "mrznúci dážď").length >= 2;
+  const ice = wetHours(f, today, from);
   return [
     {
       date: today,
@@ -151,7 +195,8 @@ export function obecDays(f: ObecForecast, from: string): ObecDay[] {
       precip: round1(precip),
       snow: round1(snow),
       gust: gusts.length ? Math.max(...gusts) : null,
-      type: precipType(precip, snow, freezing),
+      type: precipType(precip, snow, ice.mostly),
+      freezingHours: ice.freezing,
       from: first.time.slice(11, 16),
     },
     ...days,

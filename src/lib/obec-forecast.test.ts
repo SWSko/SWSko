@@ -1,5 +1,6 @@
 import { describe, expect, it } from "vitest";
-import { currentHour, obecDays, obecHours, type ObecForecast } from "./obec-forecast";
+import { axisRange } from "@/components/ObecChart";
+import { currentHour, obecDays, obecHours, obecText, type ObecForecast } from "./obec-forecast";
 import { nearestObec, searchPlaces, type Obec } from "./place-search";
 
 const times = Array.from({ length: 30 }, (_, i) => {
@@ -54,6 +55,30 @@ describe("predpoveď pre obec", () => {
     expect(today).toMatchObject({ date: "2026-12-29", from: "15:00", tmin: 5, tmax: 13 });
     expect(today?.precip).toBe(0.9);
     expect(next).toMatchObject({ date: "2026-12-30", from: null, type: "sneh" });
+  });
+
+  it("mrznúci dážď označí celý deň, len keď prevláda", () => {
+    const k = (n: number) => times.map((t) => (t.startsWith("2026-12-30") && n-- > 0 ? 5 : 1));
+    const days = (n: number) =>
+      obecDays({ ...f, series: { ...f.series, k: k(n) } }, "2026-12-30T00:00");
+    expect(days(2)[0]).toMatchObject({ type: "sneh", freezingHours: 2 });
+    expect(days(12)[0]).toMatchObject({ type: "mrznúci dážď", freezingHours: 12 });
+    expect(days(0)[0]?.freezingHours).toBe(0);
+  });
+
+  it("text vznikne z jedného modelu a nespomína iné", () => {
+    const days = obecText({ ...f, series: { ...f.series, p: fill(0.5) } }, "2026-12-29T15:00");
+    expect(days.map((d) => d.date)).toEqual(["2026-12-29", "2026-12-30"]);
+    const all = days.flatMap((d) => d.text).join(" ");
+    expect(all).toMatch(/dážď|dažď|zráž/i);
+    expect(all).not.toMatch(/model|ALADIN/);
+  });
+
+  it("os teploty má kroky po 5 °C, zrážky a vietor začínajú nulou", () => {
+    expect(axisRange("temp", [-3, 7])).toEqual([-5, 10]);
+    expect(axisRange("temp", [5, 5])).toEqual([5, 10]);
+    expect(axisRange("precip", [0, 0.3])).toEqual([0, 2]);
+    expect(axisRange("gust", [70])).toEqual([0, 80]);
   });
 
   it("dni z minulosti nezobrazí", () => {

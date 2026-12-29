@@ -22,7 +22,7 @@ export const RELEASE_NOTES: ReleaseNote[] = [
     id: "2026-12-29-predpoved-pre-obec",
     area: "Predpovede",
     title: "Predpoveď pre tvoju obec",
-    text: "Napíš názov svojej obce a uvidíš teplotu, zrážky, sneh a vietor hodinu po hodine priamo pre ňu. Prepínať môžeš medzi modelmi ICON-EU a ALADIN.",
+    text: "Napíš názov svojej obce a uvidíš teplotu, zrážky, sneh a vietor hodinu po hodine priamo pre ňu, aj s textom a grafom. Prepínať môžeš medzi modelmi ICON-EU a ALADIN.",
   },
   {
     id: "2026-12-29-rychlejsie-nacitanie",
