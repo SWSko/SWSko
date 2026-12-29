@@ -1,20 +1,26 @@
-import { useEffect, useMemo, useRef, useState, type PointerEvent } from "react";
+import { useEffect, useId, useMemo, useRef, useState, type PointerEvent } from "react";
+import { CloudRain, Thermometer, Wind } from "lucide-react";
 import type { ObecHour } from "@/lib/obec-forecast";
 
 const LEFT = 34;
-const RIGHT = 8;
+const RIGHT = 10;
 const comma = (v: number) => v.toFixed(1).replace(".", ",");
 const whole = (v: number) => {
   const r = Math.round(v);
   return r < 0 ? `−${-r}` : `${r}`;
 };
 
+/** Každý jav má vlastnú farbu, podklad aj ikonu, aby na seba nesplývali. */
 const PANELS = [
-  { key: "temp", label: "Teplota °C", color: "#f97316", height: 130 },
-  { key: "precip", label: "Zrážky mm za hodinu", color: "#0ea5e9", height: 70 },
-  { key: "gust", label: "Nárazy vetra km/h", color: "#14b8a6", height: 70 },
+  { key: "temp", label: "Teplota", unit: "°C", color: "#f97316", height: 140, Icon: Thermometer },
+  { key: "precip", label: "Zrážky", unit: "mm/h", color: "#0ea5e9", height: 90, Icon: CloudRain },
+  { key: "gust", label: "Nárazy vetra", unit: "km/h", color: "#10b981", height: 90, Icon: Wind },
 ] as const;
 type Key = (typeof PANELS)[number]["key"];
+
+const RAIN = "fill-sky-600 dark:fill-sky-500";
+const SNOW = "fill-slate-400 dark:fill-slate-100";
+const ICE = "fill-red-600 dark:fill-red-500";
 
 /** Rozsah osi: teplota podľa hodnôt po 5 °C, ostatné od nuly. */
 export function axisRange(key: Key, values: number[]): [number, number] {
@@ -27,6 +33,24 @@ export function axisRange(key: Key, values: number[]): [number, number] {
   return [0, key === "gust" ? Math.max(40, Math.ceil(max / 20) * 20) : Math.max(2, Math.ceil(max))];
 }
 
+/** Značky osi: teplota po 5 °C (pri veľkom rozsahu po 10), ostatné nula, stred a maximum. */
+export function axisTicks(key: Key, lo: number, hi: number): number[] {
+  if (key !== "temp") return [lo, hi / 2, hi];
+  const step = hi - lo > 20 ? 10 : 5;
+  const out: number[] = [];
+  for (let t = Math.ceil(lo / step) * step; t <= hi; t += step) out.push(t);
+  return out;
+}
+
+/** Stĺpec zrážok rozdelený na dážď, sneh a mrznúci dážď (mm vody). */
+export function precipParts(h: Pick<ObecHour, "precip" | "snow" | "type">) {
+  const snow = Math.min(Math.max(h.snow, 0), h.precip);
+  const liquid = h.precip - snow;
+  return h.type === "mrznúci dážď"
+    ? { rain: 0, snow, ice: liquid }
+    : { rain: liquid, snow, ice: 0 };
+}
+
 function dayLabel(time: string, wide: boolean): string {
   const wd = new Date(`${time.slice(0, 10)}T12:00:00`).toLocaleDateString("sk-SK", {
     weekday: "short",
@@ -34,8 +58,28 @@ function dayLabel(time: string, wide: boolean): string {
   return wide ? `${wd} ${Number(time.slice(8, 10))}. ${Number(time.slice(5, 7))}.` : wd;
 }
 
-/** Priebeh celého výpočtu: tri grafy pod sebou so spoločnou časovou osou (vlastné SVG, bez knižnice). */
+function precipText(h: ObecHour): string {
+  if (h.precip < 0.05) return "bez zrážok";
+  const snow = precipParts(h).snow;
+  return `${comma(h.precip)} mm${h.type ? ` · ${h.type}` : ""}${
+    snow >= 0.05 && h.type !== "dážď" ? ` · sneh asi ${comma(snow)} cm` : ""
+  }`;
+}
+
+function Swatch({ className, label }: { className: string; label: string }) {
+  return (
+    <span className="inline-flex items-center gap-1">
+      <svg width="10" height="10" aria-hidden>
+        <rect width="10" height="10" rx="2" className={className} />
+      </svg>
+      {label}
+    </span>
+  );
+}
+
+/** Priebeh celého výpočtu: teplota, zrážky a vietor v samostatných poliach so spoločným časom. */
 export default function ObecChart({ hours }: { hours: ObecHour[] }) {
+  const id = useId();
   const box = useRef<HTMLDivElement>(null);
   const [width, setWidth] = useState(0);
   const [active, setActive] = useState<number | null>(null);
@@ -48,8 +92,7 @@ export default function ObecChart({ hours }: { hours: ObecHour[] }) {
   }, []);
 
   const n = hours.length;
-  const plot = Math.max(1, width - LEFT - RIGHT);
-  const step = plot / Math.max(1, n);
+  const step = Math.max(1, width - LEFT - RIGHT) / Math.max(1, n);
   const x = (i: number) => LEFT + (i + 0.5) * step;
 
   /** úseky dní na osi */
@@ -62,33 +105,43 @@ export default function ObecChart({ hours }: { hours: ObecHour[] }) {
     });
     return out;
   }, [hours]);
+  const kinds = useMemo(() => {
+    const parts = hours.map(precipParts);
+    return { snow: parts.some((p) => p.snow >= 0.05), ice: parts.some((p) => p.ice >= 0.05) };
+  }, [hours]);
 
   const move = (e: PointerEvent<HTMLDivElement>) => {
     const px = e.clientX - e.currentTarget.getBoundingClientRect().left - LEFT;
     setActive(Math.max(0, Math.min(n - 1, Math.floor(px / step))));
   };
-  const h = active == null ? null : hours[active];
+  const h = active == null ? null : (hours[active] ?? null);
+
+  const summary = (key: Key, known: number[]): string => {
+    if (key === "precip") {
+      if (h) return precipText(h);
+      return `spolu ${comma(hours.reduce((a, v) => a + v.precip, 0))} mm`;
+    }
+    const unit = key === "temp" ? "°C" : "km/h";
+    if (h) return h[key] == null ? "–" : `${whole(h[key])} ${unit}`;
+    return key === "temp"
+      ? `${whole(Math.min(...known))} až ${whole(Math.max(...known))} °C`
+      : `najviac ${whole(Math.max(...known))} km/h`;
+  };
 
   return (
-    <div className="rounded-xl border border-border bg-card/60 p-3">
-      <p className="min-h-5 text-sm tabular-nums" aria-live="off">
+    <div>
+      <p className="mb-2 min-h-5 text-sm text-muted-foreground">
         {h ? (
-          <>
-            <b>
-              {dayLabel(h.time, true)} {h.time.slice(11, 16)}
-            </b>{" "}
-            · {h.temp == null ? "–" : `${whole(h.temp)}°`} · {comma(h.precip)} mm
-            {h.type ? ` (${h.type})` : ""} · {h.gust == null ? "–" : `${Math.round(h.gust)} km/h`}
-          </>
+          <b className="text-foreground">
+            {dayLabel(h.time, true)} {h.time.slice(11, 16)}
+          </b>
         ) : (
-          <span className="text-muted-foreground">
-            Prejdi po grafe a uvidíš hodnoty danej hodiny.
-          </span>
+          "Prejdi po grafe a uvidíš hodnoty danej hodiny."
         )}
       </p>
       <div
         ref={box}
-        className="mt-2 touch-pan-y select-none"
+        className="touch-pan-y select-none space-y-3"
         onPointerMove={move}
         onPointerDown={move}
         onPointerLeave={() => setActive(null)}
@@ -97,80 +150,145 @@ export default function ObecChart({ hours }: { hours: ObecHour[] }) {
           const values = hours.map((v) => v[p.key]);
           const known = values.filter((v): v is number => v != null);
           if (!width || !known.length)
-            return <div key={p.key} style={{ height: p.height + 26 }} aria-hidden />;
+            return <div key={p.key} style={{ height: p.height + 66 }} aria-hidden />;
           const [lo, hi] = axisRange(p.key, known);
-          const y = (v: number) => 4 + (1 - (v - lo) / (hi - lo)) * (p.height - 8);
-          const ticks = p.key === "temp" ? [lo, (lo + hi) / 2, hi] : [lo, hi];
-          let pen = false;
-          const path = values
-            .map((v, i) => {
-              if (v == null) {
-                pen = false;
-                return "";
-              }
-              const cmd = `${pen ? "L" : "M"}${x(i).toFixed(1)} ${y(v).toFixed(1)}`;
-              pen = true;
-              return cmd;
-            })
-            .join("");
+          const y = (v: number) => 6 + (1 - (v - lo) / (hi - lo)) * (p.height - 12);
+          // súvislé úseky čiary; diera v dátach čiaru preruší
+          const runs: Array<Array<[number, number]>> = [];
+          values.forEach((v, i) => {
+            if (v == null) return;
+            if (i === 0 || values[i - 1] == null) runs.push([]);
+            runs[runs.length - 1]!.push([x(i), y(v)]);
+          });
+          const line = (r: Array<[number, number]>) =>
+            r.map(([a, b], i) => `${i ? "L" : "M"}${a.toFixed(1)} ${b.toFixed(1)}`).join("");
           const val = active == null ? null : values[active];
           return (
-            <figure key={p.key} className="mt-1">
-              <figcaption className="text-xs text-muted-foreground">{p.label}</figcaption>
-              <svg
-                width={width}
-                height={p.height}
-                role="img"
-                aria-label={`${p.label}: od ${whole(Math.min(...known))} do ${whole(Math.max(...known))}`}
+            <figure
+              key={p.key}
+              className="overflow-hidden rounded-xl border"
+              style={{
+                borderColor: `color-mix(in srgb, ${p.color} 45%, var(--border))`,
+                background: `color-mix(in srgb, ${p.color} 9%, var(--card))`,
+              }}
+            >
+              <figcaption
+                className="flex flex-wrap items-center gap-x-2 px-3 py-2 text-sm"
+                style={{ background: `color-mix(in srgb, ${p.color} 16%, transparent)` }}
               >
-                {ticks.map((t) => (
+                <p.Icon className="h-4 w-4 shrink-0" style={{ color: p.color }} aria-hidden />
+                <b>{p.label}</b>
+                <span className="text-xs text-muted-foreground">{p.unit}</span>
+                <span className="ml-auto text-right font-semibold tabular-nums">
+                  {summary(p.key, known)}
+                </span>
+              </figcaption>
+              <svg
+                width={width - 2}
+                height={p.height + 22}
+                className="mt-1 block"
+                role="img"
+                aria-label={`${p.label}: ${whole(Math.min(...known))} až ${whole(Math.max(...known))} ${p.unit}`}
+              >
+                <defs>
+                  <linearGradient id={`${id}-${p.key}`} x1="0" x2="0" y1="0" y2="1">
+                    <stop offset="0" stopColor={p.color} stopOpacity="0.4" />
+                    <stop offset="1" stopColor={p.color} stopOpacity="0.04" />
+                  </linearGradient>
+                </defs>
+                {axisTicks(p.key, lo, hi).map((t) => (
                   <g key={t}>
-                    <line x1={LEFT} x2={width - RIGHT} y1={y(t)} y2={y(t)} stroke="var(--border)" />
+                    <line
+                      x1={LEFT}
+                      x2={width - RIGHT}
+                      y1={y(t)}
+                      y2={y(t)}
+                      stroke="var(--muted-foreground)"
+                      // nula je pri teplote dôležitá hranica
+                      strokeOpacity={p.key === "temp" && t === 0 ? 0.8 : 0.22}
+                    />
                     <text
                       x={LEFT - 6}
-                      y={y(t) + (t === hi ? 7 : t === lo ? 0 : 4)}
+                      y={y(t) + 4}
                       textAnchor="end"
                       fontSize="11"
                       fill="var(--muted-foreground)"
                     >
-                      {Number.isInteger(t) ? whole(t) : comma(t).replace("-", "−")}
+                      {Number.isInteger(t) ? whole(t) : comma(t)}
                     </text>
                   </g>
                 ))}
-                {days.slice(1).map((d) => (
-                  <line
-                    key={d.time}
-                    x1={LEFT + d.from * step}
-                    x2={LEFT + d.from * step}
-                    y1={0}
-                    y2={p.height}
-                    stroke="var(--border)"
-                    strokeDasharray="3 3"
-                  />
-                ))}
-                {p.key === "precip" ? (
-                  values.map((v, i) =>
-                    v ? (
-                      <rect
-                        key={i}
-                        x={x(i) - (step * 0.8) / 2}
-                        width={Math.max(1, step * 0.8)}
-                        y={y(v)}
-                        height={y(0) - y(v)}
-                        fill={p.color}
+                {days.map((d, i) => (
+                  <g key={d.time}>
+                    {i ? (
+                      <line
+                        x1={LEFT + d.from * step}
+                        x2={LEFT + d.from * step}
+                        y1={0}
+                        y2={p.height + 18}
+                        stroke="var(--muted-foreground)"
+                        strokeOpacity="0.45"
+                        strokeDasharray="3 3"
                       />
-                    ) : null,
-                  )
-                ) : (
-                  <path
-                    d={path}
-                    fill="none"
-                    stroke={p.color}
-                    strokeWidth="2"
-                    strokeLinejoin="round"
-                    strokeLinecap="round"
-                  />
-                )}
+                    ) : null}
+                    {(d.to - d.from) * step >= 28 ? (
+                      <text
+                        x={LEFT + ((d.from + d.to) / 2) * step}
+                        y={p.height + 14}
+                        textAnchor="middle"
+                        fontSize="11"
+                        fill="var(--muted-foreground)"
+                      >
+                        {dayLabel(d.time, (d.to - d.from) * step >= 70)}
+                      </text>
+                    ) : null}
+                  </g>
+                ))}
+                {p.key === "precip"
+                  ? hours.map((v, i) => {
+                      if (v.precip <= 0) return null;
+                      const { rain, snow, ice } = precipParts(v);
+                      const w = Math.max(1, step * 0.8);
+                      let base = 0;
+                      return (
+                        [
+                          [rain, RAIN],
+                          [ice, ICE],
+                          [snow, SNOW],
+                        ] as const
+                      ).map(([amount, cls]) => {
+                        if (amount <= 0) return null;
+                        const top = y(base + amount);
+                        const height = y(base) - top;
+                        base += amount;
+                        return (
+                          <rect
+                            key={`${i}${cls}`}
+                            x={x(i) - w / 2}
+                            y={top}
+                            width={w}
+                            height={height}
+                            className={cls}
+                          />
+                        );
+                      });
+                    })
+                  : runs.map((r) => (
+                      <g key={r[0]![0]}>
+                        <path
+                          d={`${line(r)}L${r[r.length - 1]![0]} ${y(lo)}L${r[0]![0]} ${y(lo)}Z`}
+                          fill={`url(#${id}-${p.key})`}
+                        />
+                        <path
+                          d={line(r)}
+                          fill="none"
+                          stroke={p.color}
+                          strokeWidth="2.5"
+                          strokeLinejoin="round"
+                          strokeLinecap="round"
+                        />
+                      </g>
+                    ))}
                 {active != null ? (
                   <line
                     x1={x(active)}
@@ -178,38 +296,30 @@ export default function ObecChart({ hours }: { hours: ObecHour[] }) {
                     y1={0}
                     y2={p.height}
                     stroke="var(--foreground)"
-                    strokeOpacity="0.5"
+                    strokeOpacity="0.6"
                   />
                 ) : null}
                 {active != null && val != null && p.key !== "precip" ? (
                   <circle
                     cx={x(active)}
                     cy={y(val)}
-                    r="4"
+                    r="4.5"
                     fill={p.color}
                     stroke="var(--card)"
                     strokeWidth="2"
                   />
                 ) : null}
               </svg>
+              {p.key === "precip" ? (
+                <p className="flex flex-wrap gap-x-4 gap-y-1 px-3 pb-2 text-xs text-muted-foreground">
+                  <Swatch className={RAIN} label="dážď" />
+                  {kinds.snow ? <Swatch className={SNOW} label="sneh (1 mm je asi 1 cm)" /> : null}
+                  {kinds.ice ? <Swatch className={ICE} label="mrznúci dážď" /> : null}
+                </p>
+              ) : null}
             </figure>
           );
         })}
-        <div className="relative h-5 text-xs text-muted-foreground" aria-hidden>
-          {width
-            ? days
-                .filter((d) => (d.to - d.from) * step >= 28)
-                .map((d) => (
-                  <span
-                    key={d.time}
-                    className="absolute -translate-x-1/2 whitespace-nowrap"
-                    style={{ left: LEFT + ((d.from + d.to) / 2) * step }}
-                  >
-                    {dayLabel(d.time, (d.to - d.from) * step >= 70)}
-                  </span>
-                ))
-            : null}
-        </div>
       </div>
     </div>
   );

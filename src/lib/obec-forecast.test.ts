@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { axisRange } from "@/components/ObecChart";
+import { axisRange, axisTicks, precipParts } from "@/components/ObecChart";
 import { currentHour, obecDays, obecHours, obecText, type ObecForecast } from "./obec-forecast";
 import { nearestObec, searchPlaces, type Obec } from "./place-search";
 
@@ -79,6 +79,30 @@ describe("predpoveď pre obec", () => {
     expect(axisRange("temp", [5, 5])).toEqual([5, 10]);
     expect(axisRange("precip", [0, 0.3])).toEqual([0, 2]);
     expect(axisRange("gust", [70])).toEqual([0, 80]);
+  });
+
+  it("značky teploty sú celé násobky a obsahujú nulu", () => {
+    expect(axisTicks("temp", -5, 10)).toEqual([-5, 0, 5, 10]);
+    expect(axisTicks("temp", -15, 10)).toEqual([-10, 0, 10]);
+    expect(axisTicks("precip", 0, 4)).toEqual([0, 2, 4]);
+  });
+
+  it("stĺpec zrážok delí na dážď, sneh a mrznúci dážď", () => {
+    expect(precipParts({ precip: 2, snow: 0.5, type: "dážď so snehom" })).toEqual({
+      rain: 1.5,
+      snow: 0.5,
+      ice: 0,
+    });
+    expect(precipParts({ precip: 1, snow: 1.2, type: "sneh" })).toEqual({
+      rain: 0,
+      snow: 1,
+      ice: 0,
+    });
+    expect(precipParts({ precip: 1, snow: 0, type: "mrznúci dážď" })).toEqual({
+      rain: 0,
+      snow: 0,
+      ice: 1,
+    });
   });
 
   it("dni z minulosti nezobrazí", () => {
