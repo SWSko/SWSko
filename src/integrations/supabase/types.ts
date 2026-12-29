@@ -1287,6 +1287,7 @@ export type Database = {
       reports_archive: {
         Row: {
           archived_at: string
+          author_id: string | null
           author_name: string | null
           country: string
           created_at: string
@@ -1303,6 +1304,7 @@ export type Database = {
         ComputedFields: never
         Insert: {
           archived_at?: string
+          author_id?: string | null
           author_name?: string | null
           country?: string
           created_at: string
@@ -1318,6 +1320,7 @@ export type Database = {
         }
         Update: {
           archived_at?: string
+          author_id?: string | null
           author_name?: string | null
           country?: string
           created_at?: string
