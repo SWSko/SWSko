@@ -26,6 +26,7 @@ jobs:
             /scripts/icon/
             /src/lib/sk-district-seats.json
             /src/lib/forecast-eval-stations.json
+            /public/data/sk-obce.json
           sparse-checkout-cone-mode: false
       - uses: actions/setup-python@v6
         with:

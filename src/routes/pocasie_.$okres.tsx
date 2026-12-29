@@ -8,7 +8,7 @@ import DistrictForecastView from "@/components/DistrictForecastView";
 import OkresCompare from "@/components/OkresCompare";
 import { findDistrict } from "@/lib/district-lookup";
 import { okresToSlug, slugToOkres } from "@/lib/okres-slug";
-import { LAST_OKRES } from "@/routes/predpoved-okresy";
+import { rememberPlace } from "@/lib/last-place";
 
 /**
  * Predpoveď pre jeden okres na čistej adrese, napr. /pocasie/zvolen.
@@ -57,12 +57,16 @@ function OkresWeatherPage() {
       : null;
 
   const choose = (name: string) => {
-    try {
-      localStorage.setItem(LAST_OKRES, name);
-    } catch {
-      /* súkromný režim */
-    }
+    rememberPlace(name);
     void navigate({ to: "/pocasie/$okres", params: { okres: okresToSlug(name) } });
+  };
+
+  const chooseObec = (obec: string, name: string) => {
+    rememberPlace(name, obec);
+    void navigate({
+      to: "/pocasie/$okres/$obec",
+      params: { okres: okresToSlug(name), obec: okresToSlug(obec) },
+    });
   };
 
   return (
@@ -71,6 +75,7 @@ function OkresWeatherPage() {
         country="SK"
         okres={okres}
         onOkresChange={choose}
+        onObecChange={chooseObec}
         homeOkres={homeOkres}
         shareUrl={`https://swsko.sk/pocasie/${slug}`}
       />

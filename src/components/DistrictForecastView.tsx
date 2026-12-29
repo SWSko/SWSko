@@ -159,6 +159,8 @@ export type DistrictForecastViewProps = {
   country: CountryCode;
   okres: string | null;
   onOkresChange: (name: string) => void;
+  /** výber obce (len SK) → vlastná stránka obce */
+  onObecChange?: (obec: string, okres: string) => void;
   shareUrl: string;
   /** domáci okres z profilu – tlačidlo „Môj okres“ */
   homeOkres?: string | null;
@@ -191,6 +193,7 @@ export default function DistrictForecastView({
   country,
   okres,
   onOkresChange,
+  onObecChange,
   shareUrl,
   homeOkres,
 }: DistrictForecastViewProps) {
@@ -389,6 +392,7 @@ export default function DistrictForecastView({
           country={country}
           okres={okres}
           onChange={onOkresChange}
+          onObecChange={onObecChange}
           homeOkres={homeOkres ?? null}
         />
       </div>

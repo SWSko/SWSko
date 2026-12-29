@@ -92,6 +92,8 @@ def _run_job(model: str, job: str, run: str, max_hours: int | None) -> dict[str,
     if listed:  # niektoré modely (AICON) nemajú všetky kroky, napr. zrážky a tlak bez kroku 0
         hours = [h for h in hours if h in listed]
     seats = aladin.load_points() if job in POINT_JOBS else []
+    if seats and model == "icon-eu":  # predpoveď pre obce len z verejného modelu
+        seats = seats + aladin.load_obce()
     s_lat = np.array([s["lat"] for s in seats])
     s_lon = np.array([s["lon"] for s in seats])
     lut = np.zeros(256, np.uint8)
@@ -277,7 +279,10 @@ def main() -> int:
     n_seats = len(aladin.load_seats())
     now = datetime.now(timezone.utc).isoformat(timespec="seconds").replace("+00:00", "Z")
     districts = None
+    obce: dict[str, bytes] = {}
     if with_districts:
+        if args.model == "icon-eu":
+            obce = aladin.obec_files(rt, pts, refine_extremes)
         point_days = aladin.district_days(rt, pts, aladin.load_points())
         refine_extremes(rt, pts, point_days)
         districts = {
@@ -315,7 +320,8 @@ def main() -> int:
     print(f"{len(files)} obrázkov, {sum(map(len, files.values())) / 1e6:.1f} MB", flush=True)
 
     if args.out:
-        for path, data in {**files, **vec_files}.items():
+        obce_out = {f"{args.model}/{path}": data for path, data in obce.items()}
+        for path, data in {**files, **vec_files, **obce_out}.items():
             dst = os.path.join(args.out, path)
             os.makedirs(os.path.dirname(dst), exist_ok=True)
             with open(dst, "wb") as f:
@@ -343,6 +349,7 @@ def main() -> int:
         storage.put(DISTRICTS, blob)
         # archív behu pre spätné vyhodnotenie predpovedí (server maže kópie staršie ako 3 dni)
         storage.put(f"{args.model}/districts/{run}.json", blob)
+        aladin.put_obce(storage, obce, f"{args.model}/")
     storage.put(MANIFEST, json.dumps(manifest, ensure_ascii=False).encode())
     print("Nahraté.", flush=True)
 

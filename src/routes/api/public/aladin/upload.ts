@@ -44,6 +44,8 @@ const DISTRICTS = new Set([
 ]);
 /** Archív okresných dát po behoch (spätné vyhodnotenie predpovedí; server ich drží 3 dni). */
 const DISTRICTS_ARCHIVE = /^((icon-eu|icon|aicon)\/)?districts\/\d{10}\.json$/;
+/** Predpoveď pre obce, jeden súbor na okres (každý beh ho prepíše). */
+const OBCE = /^(icon-eu\/)?obce\/[a-z0-9-]{2,40}\.json$/;
 
 const authorized = uploadAuthorized;
 
@@ -70,6 +72,7 @@ export const Route = createFileRoute("/api/public/aladin/upload")({
           isFrame ||
           DISTRICTS.has(path) ||
           DISTRICTS_ARCHIVE.test(path) ||
+          OBCE.test(path) ||
           UPPER.test(path);
         if (!isJson && !FRAME.test(path))
           return Response.json({ error: "bad path" }, { status: 400 });

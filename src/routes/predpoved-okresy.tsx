@@ -6,11 +6,11 @@ import { getProfile } from "@/lib/profiles.functions";
 import { useCurrentUser } from "@/hooks/useCurrentUser";
 import { usePageView } from "@/components/ViewCounter";
 import DistrictForecastView from "@/components/DistrictForecastView";
+import { LAST_OKRES, rememberPlace } from "@/lib/last-place";
 import { findDistrict } from "@/lib/district-lookup";
 import { okresToSlug } from "@/lib/okres-slug";
 
 /** Posledný zvolený okres (aj pre neprihlásených) – pri ďalšej návšteve je predvyplnený. */
-export const LAST_OKRES = "sws-forecast-okres";
 const readLast = () => {
   try {
     return localStorage.getItem(LAST_OKRES);
@@ -90,12 +90,16 @@ function DistrictForecastPage() {
   }, [profile, profileFetched, isAuthed, authLoading, okres, navigate]);
 
   const choose = (name: string) => {
-    try {
-      localStorage.setItem(LAST_OKRES, name);
-    } catch {
-      /* súkromný režim */
-    }
+    rememberPlace(name);
     void navigate({ to: "/pocasie/$okres", params: { okres: okresToSlug(name) } });
+  };
+
+  const chooseObec = (obec: string, name: string) => {
+    rememberPlace(name, obec);
+    void navigate({
+      to: "/pocasie/$okres/$obec",
+      params: { okres: okresToSlug(name), obec: okresToSlug(obec) },
+    });
   };
 
   return (
@@ -103,6 +107,7 @@ function DistrictForecastPage() {
       country="SK"
       okres={okres}
       onOkresChange={choose}
+      onObecChange={chooseObec}
       homeOkres={homeOkres}
       shareUrl={`https://swsko.sk${location.pathname}`}
     />

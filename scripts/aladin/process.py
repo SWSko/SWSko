@@ -23,6 +23,7 @@ import os
 import re
 import sys
 import time
+import unicodedata
 import urllib.error
 import urllib.parse
 import urllib.request
@@ -466,6 +467,24 @@ def load_points() -> list[dict]:
     return load_seats() + load_eval_stations()
 
 
+OBCE_FILE = os.path.join(os.path.dirname(SEATS_FILE), "..", "..", "public", "data", "sk-obce.json")
+
+
+def load_obce() -> list[dict]:
+    """Obce SR (n = názov, o = okres, lat, lon); bez súboru sa predpoveď pre obce vynechá."""
+    try:
+        with open(OBCE_FILE, encoding="utf-8") as f:
+            return json.load(f)
+    except OSError:
+        return []
+
+
+def slugify(name: str) -> str:
+    """Rovnaké pravidlo ako okresToSlug na webe (src/lib/okres-slug.ts)."""
+    plain = unicodedata.normalize("NFD", name).encode("ascii", "ignore").decode().lower()
+    return re.sub(r"[^a-z0-9]+", "-", plain).strip("-")
+
+
 def _last_sunday(year: int, month: int) -> datetime:
     d = datetime(year, month + 1, 1, tzinfo=timezone.utc) - timedelta(days=1)
     return d - timedelta(days=(d.weekday() + 1) % 7)
@@ -562,6 +581,62 @@ def district_hours(run_time: datetime, pts: dict[str, dict[int, np.ndarray]], se
             **({"l": col(pts["l"], i, 0)} if "l" in pts else {}),
         }
     return {"times": times, "districts": out}
+
+
+def obec_files(run_time: datetime, pts: dict[str, dict[int, np.ndarray]], refine=None) -> dict[str, bytes]:
+    """Súbory obcí; chyba v nich nesmie zastaviť mapy a okresy."""
+    try:
+        return _obec_files(run_time, pts, refine)
+    except Exception as e:
+        print(f"Obce sa nevypočítali ({type(e).__name__}: {e}).", flush=True)
+        return {}
+
+
+def _obec_files(run_time: datetime, pts: dict[str, dict[int, np.ndarray]], refine=None) -> dict[str, bytes]:
+    """Denné a hodinové hodnoty pre obce – jeden JSON na okres: „obce/<okres>.json“.
+
+    Obce sú v bodoch až za load_points(). `refine` spresní denné hodnoty (ICON-EU, refine_extremes).
+    """
+    offset = len(load_points())
+    groups: dict[str, list[tuple[int, dict]]] = {}
+    for i, o in enumerate(load_obce()):
+        groups.setdefault(o["o"], []).append((offset + i, {"name": o["n"], "lat": o["lat"], "lon": o["lon"]}))
+    generated = datetime.now(timezone.utc).isoformat(timespec="seconds").replace("+00:00", "Z")
+    out: dict[str, bytes] = {}
+    for okres, members in groups.items():
+        idx = np.array([i for i, _ in members])
+        places = [p for _, p in members]
+        sub = {k: {fh: v[idx] for fh, v in series.items()} for k, series in pts.items()}
+        days = district_days(run_time, sub, places)
+        if refine:
+            refine(run_time, sub, days)
+        hours = district_hours(run_time, sub, places)
+        data = {
+            "run": run_time.isoformat().replace("+00:00", "Z"),
+            "generated": generated,
+            "times": hours["times"],
+            "obce": {
+                p["name"]: {
+                    "lat": p["lat"],
+                    "lon": p["lon"],
+                    "days": d["days"],
+                    **{k: hours["districts"][p["name"]][k] for k in ("t", "p", "s", "n", "g", "k")},
+                }
+                for p, d in zip(places, days)
+            },
+        }
+        out[f"obce/{slugify(okres)}.json"] = json.dumps(data, ensure_ascii=False, separators=(",", ":")).encode()
+    return out
+
+
+def put_obce(storage: "Storage", files: dict[str, bytes], prefix: str = "") -> None:
+    """Obce sú doplnok: keď sa nenahrajú, mapy a okresy musia vyjsť aj tak."""
+    try:
+        with ThreadPoolExecutor(max_workers=8) as ex:
+            list(ex.map(lambda kv: storage.put(prefix + kv[0], kv[1]), files.items()))
+        print(f"Obce: {len(files)} súborov, {sum(map(len, files.values())) / 1e6:.1f} MB", flush=True)
+    except (RuntimeError, OSError) as e:
+        print(f"Obce sa nenahrali ({e}).", flush=True)
 
 
 def to_png(values: np.ndarray, layer: str) -> bytes:
@@ -710,7 +785,7 @@ def run_job(job: str, run: str, max_hours: int | None) -> dict[str, dict[int, by
     pts: dict[int, np.ndarray] = {}
     sampler: Sampler | None = None
     prev: np.ndarray | None = None
-    seats = load_points() if job in POINT_JOBS else []
+    seats = load_points() + [{"lat": o["lat"], "lon": o["lon"]} for o in load_obce()] if job in POINT_JOBS else []
     s_lat = np.array([s["lat"] for s in seats])
     s_lon = np.array([s["lon"] for s in seats])
 
@@ -907,6 +982,7 @@ def main() -> int:
         "stations": [{"id": st["id"], **row} for st, row in zip(load_eval_stations(), point_days[n_seats:])],
         "hourly": district_hours(run_time, pts, load_seats()),  # type: ignore[arg-type]
     }
+    obce = obec_files(run_time, pts)  # type: ignore[arg-type]
     prefix = f"runs/{run}"
     files = {
         f"{prefix}/{layer}/{fh:03d}.png": png for layer, frames in results.items() for fh, png in frames.items()
@@ -945,6 +1021,11 @@ def main() -> int:
             json.dump(manifest, fh_, ensure_ascii=False, indent=1)
         with open(os.path.join(args.out, "districts.json"), "w", encoding="utf-8") as fh_:
             json.dump(districts, fh_, ensure_ascii=False)
+        for path, data in obce.items():
+            dst = os.path.join(args.out, path)
+            os.makedirs(os.path.dirname(dst), exist_ok=True)
+            with open(dst, "wb") as fh_:
+                fh_.write(data)
         return 0
 
     assert storage
@@ -954,6 +1035,7 @@ def main() -> int:
     storage.put("districts.json", blob)
     # archív behu pre spätné vyhodnotenie predpovedí (server maže kópie staršie ako 3 dni)
     storage.put(f"districts/{run}.json", blob)
+    put_obce(storage, obce)
     storage.put("latest.json", json.dumps(manifest, ensure_ascii=False).encode())
     print("Nahraté.", flush=True)
 

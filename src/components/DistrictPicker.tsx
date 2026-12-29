@@ -3,11 +3,13 @@ import { Home, Loader2, LocateFixed, Search } from "lucide-react";
 import type { CountryCode } from "@/lib/countries";
 import { districtList } from "@/lib/district-lookup";
 import { nearestDistrict } from "@/lib/district-search";
-import { loadObce, searchPlaces, type Obec } from "@/lib/place-search";
+import { loadObce, nearestObec, searchPlaces, type Obec, type PlaceHit } from "@/lib/place-search";
 import { Button } from "@/components/ui/button";
 
 /** Poloha ďalej než toľko km od najbližšieho okresného bodu je mimo zvolenej krajiny. */
 const MAX_KM = 60;
+/** Najväčšia vzdialenosť k najbližšej obci – ďalej ideme podľa okresu. */
+const MAX_KM_OBEC = 12;
 
 type Props = {
   country: CountryCode;
@@ -15,10 +17,21 @@ type Props = {
   onChange: (name: string) => void;
   /** domáci okres z profilu (ak patrí do tejto krajiny) */
   homeOkres?: string | null;
+  /** práve zobrazená obec (text v poli) */
+  obec?: string | null;
+  /** výber obce; bez neho sa obec prevedie na svoj okres */
+  onObecChange?: (obec: string, okres: string) => void;
 };
 
 /** Výber okresu: hľadanie s našepkávačom, najbližší okres podľa polohy a návrat k domácemu okresu. */
-export default function DistrictPicker({ country, okres, onChange, homeOkres }: Props) {
+export default function DistrictPicker({
+  country,
+  okres,
+  onChange,
+  homeOkres,
+  obec,
+  onObecChange,
+}: Props) {
   const districts = districtList(country);
   const listId = useId();
   const inputRef = useRef<HTMLInputElement>(null);
@@ -59,6 +72,13 @@ export default function DistrictPicker({ country, okres, onChange, homeOkres }: 
     inputRef.current?.blur();
     onChange(name);
   };
+  const pickHit = (hit: Pick<PlaceHit, "okres" | "obec">) => {
+    if (!hit.obec || !onObecChange) return pick(hit.okres);
+    setNote(null);
+    close();
+    inputRef.current?.blur();
+    onObecChange(hit.obec, hit.okres);
+  };
 
   const locate = () => {
     if (typeof navigator === "undefined" || !navigator.geolocation) {
@@ -68,7 +88,17 @@ export default function DistrictPicker({ country, okres, onChange, homeOkres }: 
     setLocating(true);
     setNote(null);
     navigator.geolocation.getCurrentPosition(
-      (pos) => {
+      async (pos) => {
+        if (onObecChange) {
+          const near = nearestObec(await loadObce(), pos.coords.latitude, pos.coords.longitude);
+          if (near && near.km <= MAX_KM_OBEC) {
+            setLocating(false);
+            // okresné mesto má vlastnú, úplnejšiu stránku okresu
+            const { n, o } = near.obec;
+            pickHit({ okres: o, obec: n === o ? undefined : n });
+            return;
+          }
+        }
         setLocating(false);
         const hit = nearestDistrict(country, pos.coords.latitude, pos.coords.longitude);
         if (!hit || hit.km > MAX_KM) {
@@ -115,7 +145,7 @@ export default function DistrictPicker({ country, okres, onChange, homeOkres }: 
             autoComplete="off"
             spellCheck={false}
             placeholder={country === "SK" ? "Napíš obec alebo okres…" : "Napíš názov okresu…"}
-            value={query ?? okres ?? ""}
+            value={query ?? obec ?? okres ?? ""}
             onFocus={(e) => {
               setOpen(true);
               e.currentTarget.select();
@@ -138,7 +168,7 @@ export default function DistrictPicker({ country, okres, onChange, homeOkres }: 
                 const hit = matches[index];
                 if (open && hit) {
                   e.preventDefault();
-                  pick(hit.okres);
+                  pickHit(hit);
                 }
               } else if (e.key === "Escape") {
                 close();
@@ -163,7 +193,7 @@ export default function DistrictPicker({ country, okres, onChange, homeOkres }: 
                     // mousedown, aby výber prebehol skôr, než pole stratí fokus
                     onMouseDown={(e) => {
                       e.preventDefault();
-                      pick(d.okres);
+                      pickHit(d);
                     }}
                     onMouseEnter={() => setActive(i)}
                     className={`cursor-pointer px-3 py-2 text-sm ${
@@ -194,7 +224,7 @@ export default function DistrictPicker({ country, okres, onChange, homeOkres }: 
           )}
           Podľa polohy
         </Button>
-        {homeOkres && homeOkres !== okres ? (
+        {homeOkres && (homeOkres !== okres || obec) ? (
           <Button type="button" variant="outline" onClick={() => pick(homeOkres)}>
             <Home className="h-4 w-4" />
             Môj okres

@@ -106,14 +106,21 @@ function SearchPage() {
             {places.map((p) => (
               <li key={p.key}>
                 <Link
-                  to="/pocasie/$okres"
-                  params={{ okres: okresToSlug(p.okres) }}
+                  {...(p.obec
+                    ? {
+                        to: "/pocasie/$okres/$obec" as const,
+                        params: { okres: okresToSlug(p.okres), obec: okresToSlug(p.obec) },
+                      }
+                    : {
+                        to: "/pocasie/$okres" as const,
+                        params: { okres: okresToSlug(p.okres) },
+                      })}
                   className="flex items-center gap-2 rounded-lg border border-border bg-card/40 p-3 text-sm transition-colors hover:border-primary/60"
                 >
                   <MapPin className="h-4 w-4 shrink-0 text-primary" />
                   <span className="font-semibold text-foreground">{p.label}</span>
                   <span className="text-xs text-muted-foreground">
-                    {p.sub ?? "okres"} · na 7 dní
+                    {p.sub ?? "okres · na 7 dní"}
                   </span>
                 </Link>
               </li>

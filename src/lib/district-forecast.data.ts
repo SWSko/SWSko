@@ -123,7 +123,7 @@ export async function fetchDistrictForecast(center: DistrictCenter): Promise<Dis
   return { okres: center.name, dates, models, updatedAt: new Date().toISOString() };
 }
 
-type AladinDistrictDay = {
+export type AladinDistrictDay = {
   date: string;
   tmax: number;
   tmin: number;

@@ -1,0 +1,76 @@
+import { describe, expect, it } from "vitest";
+import { currentHour, obecDays, obecHours, type ObecForecast } from "./obec-forecast";
+import { nearestObec, searchPlaces, type Obec } from "./place-search";
+
+const times = Array.from({ length: 30 }, (_, i) => {
+  const d = i < 14 ? "2026-12-29" : "2026-12-30";
+  return `${d}T${String((i + 10) % 24).padStart(2, "0")}:00`;
+});
+const fill = (v: number) => times.map(() => v);
+const day = {
+  date: "2026-12-30",
+  tmax: 3,
+  tmin: -2,
+  precip: 4,
+  snow: 4,
+  snowShare: 1,
+  frz: 0,
+  gust: 40,
+  cape: 0,
+};
+const f: ObecForecast = {
+  run: "2026-12-29T06:00:00Z",
+  times,
+  series: {
+    t: times.map((_, i) => i),
+    p: fill(0.1),
+    s: fill(0),
+    n: fill(100),
+    g: fill(20),
+    k: fill(1),
+  },
+  days: [day],
+  at: { lat: 49, lon: 19 },
+};
+
+describe("predpoveď pre obec", () => {
+  it("hodina je v miestnom čase, aj o polnoci", () => {
+    expect(currentHour(new Date("2026-12-29T14:20:00Z"))).toBe("2026-12-29T15:00");
+    expect(currentHour(new Date("2026-12-29T23:05:00Z"))).toBe("2026-12-30T00:00");
+  });
+
+  it("minulé hodiny vynechá a určí druh zrážok", () => {
+    const h = obecHours(f, "2026-12-29T15:00");
+    expect(h[0]?.time).toBe("2026-12-29T15:00");
+    expect(h[0]?.type).toBe("dážď");
+    const snow = { ...f, series: { ...f.series, s: fill(0.1) } };
+    expect(obecHours(snow, "2026-12-29T15:00")[0]?.type).toBe("sneh");
+    const ice = { ...f, series: { ...f.series, k: fill(5) } };
+    expect(obecHours(ice, "2026-12-29T15:00")[0]?.type).toBe("mrznúci dážď");
+  });
+
+  it("neúplný dnešok dopočíta zo zvyšných hodín", () => {
+    const [today, next] = obecDays(f, "2026-12-29T15:00");
+    expect(today).toMatchObject({ date: "2026-12-29", from: "15:00", tmin: 5, tmax: 13 });
+    expect(today?.precip).toBe(0.9);
+    expect(next).toMatchObject({ date: "2026-12-30", from: null, type: "sneh" });
+  });
+
+  it("dni z minulosti nezobrazí", () => {
+    expect(obecDays(f, "2026-12-31T00:00")).toEqual([]);
+  });
+});
+
+describe("hľadanie obce", () => {
+  const obce: Obec[] = [
+    { n: "Terchová", o: "Žilina", lat: 49.25, lon: 19.03 },
+    { n: "Poprad", o: "Poprad", lat: 49.05, lon: 20.3 },
+  ];
+  it("výsledok nesie názov obce", () => {
+    expect(searchPlaces([], obce, "terch")[0]).toMatchObject({ obec: "Terchová", okres: "Žilina" });
+  });
+  it("nájde obec najbližšie k polohe", () => {
+    expect(nearestObec(obce, 49.06, 20.28)?.obec.n).toBe("Poprad");
+    expect(nearestObec([], 49, 20)).toBeNull();
+  });
+});

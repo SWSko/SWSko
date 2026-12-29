@@ -11,15 +11,14 @@ import { getMyWeather } from "@/lib/my-weather.functions";
 import { getDistrictWarnings } from "@/lib/district-warnings.functions";
 import { JAV_ORDER, JAVS, levelColors, levelLabels } from "@/lib/district-warnings";
 import { fetchIconDistricts } from "@/lib/district-forecast.data";
+import { fetchObecForecast } from "@/lib/obec-forecast";
+import { readPlace, rememberPlace, type Place } from "@/lib/last-place";
 import { okresToSlug } from "@/lib/okres-slug";
 import { toKmh, WIND_LEVELS } from "@/lib/wind-constants";
 import { fmtC } from "@/lib/format-num";
 
-/** rovnaký kľúč ako posledný okres na /pocasie/<okres> (routes/predpoved-okresy.tsx) */
-const LAST_OKRES = "sws-forecast-okres";
-
-/** Okres na úvode: z profilu prihláseného, inak posledný vybraný v tomto prehliadači. */
-function useHomeOkres(): [string | null, (o: string) => void, boolean] {
+/** Miesto na úvode: posledné vybrané v tomto prehliadači, inak okres z profilu prihláseného. */
+function useHomePlace(): [Place | null, (p: Place) => void, boolean] {
   const { isAuthed } = useCurrentUser();
   const fetchProfile = useServerFn(getProfile);
   const { data: profile, isLoading } = useQuery({
@@ -28,24 +27,15 @@ function useHomeOkres(): [string | null, (o: string) => void, boolean] {
     enabled: isAuthed,
     staleTime: 10 * 60_000,
   });
-  const [local, setLocal] = useState<string | null>(null);
-  useEffect(() => {
-    try {
-      setLocal(localStorage.getItem(LAST_OKRES));
-    } catch {
-      /* súkromný režim */
-    }
-  }, []);
-  const set = (o: string) => {
-    setLocal(o);
-    try {
-      localStorage.setItem(LAST_OKRES, o);
-    } catch {
-      /* súkromný režim */
-    }
+  const [local, setLocal] = useState<Place | null>(null);
+  useEffect(() => setLocal(readPlace()), []);
+  const set = (p: Place) => {
+    setLocal(p);
+    rememberPlace(p.okres, p.obec);
   };
   // ručne zvolený okres má prednosť pred profilom (návštevník si ho práve zmenil)
-  return [local ?? profile?.home_okres ?? null, set, isAuthed && isLoading];
+  const home = profile?.home_okres ? { okres: profile.home_okres, obec: null } : null;
+  return [local ?? home, set, isAuthed && isLoading];
 }
 
 function bratislavaDate(offsetDays: number): string {
@@ -68,7 +58,8 @@ function distanceKm(aLat: number, aLon: number, bLat: number, bLon: number): num
 
 /** Navrchu úvodu: počasie v „mojom“ okrese – teraz, dnes, zajtra, zrážky na 2 h a upozornenia. */
 export default function HomeDistrictCard() {
-  const [okres, setOkres, waiting] = useHomeOkres();
+  const [place, setPlace, waiting] = useHomePlace();
+  const okres = place?.okres ?? null;
   const [editing, setEditing] = useState(false);
 
   if (waiting)
@@ -83,13 +74,18 @@ export default function HomeDistrictCard() {
       <Shell>
         <p className="mb-2 flex items-center gap-2 text-sm font-semibold">
           <MapPin className="h-4 w-4 text-primary" aria-hidden />
-          {okres ? "Zmeniť okres" : "Počasie pre tvoje miesto"}
+          {okres ? "Zmeniť miesto" : "Počasie pre tvoje miesto"}
         </p>
         <DistrictPicker
           country="SK"
           okres={okres}
+          obec={place?.obec}
           onChange={(o) => {
-            setOkres(o);
+            setPlace({ okres: o, obec: null });
+            setEditing(false);
+          }}
+          onObecChange={(obec, o) => {
+            setPlace({ okres: o, obec });
             setEditing(false);
           }}
         />
@@ -101,7 +97,9 @@ export default function HomeDistrictCard() {
       </Shell>
     );
   }
-  return <DistrictSummary okres={okres} onEdit={() => setEditing(true)} />;
+  return (
+    <DistrictSummary okres={okres} obec={place?.obec ?? null} onEdit={() => setEditing(true)} />
+  );
 }
 
 function Shell({ children }: { children: React.ReactNode }) {
@@ -115,7 +113,15 @@ function Shell({ children }: { children: React.ReactNode }) {
   );
 }
 
-function DistrictSummary({ okres, onEdit }: { okres: string; onEdit: () => void }) {
+function DistrictSummary({
+  okres,
+  obec,
+  onEdit,
+}: {
+  okres: string;
+  obec: string | null;
+  onEdit: () => void;
+}) {
   const fetchObs = useServerFn(getSkObservations);
   const fetchMy = useServerFn(getMyWeather);
   const fetchWarnings = useServerFn(getDistrictWarnings);
@@ -142,12 +148,20 @@ function DistrictSummary({ okres, onEdit }: { okres: string; onEdit: () => void 
   const { data: icon } = useQuery({
     queryKey: ["icon-districts"],
     queryFn: () => fetchIconDistricts(),
+    enabled: !obec,
     staleTime: 30 * 60_000,
+    refetchOnWindowFocus: false,
+  });
+  const { data: obecIcon } = useQuery({
+    queryKey: ["obec-forecast", "icon-eu", okres, obec],
+    queryFn: () => fetchObecForecast("icon-eu", okres, obec!),
+    enabled: !!obec,
+    staleTime: 10 * 60_000,
     refetchOnWindowFocus: false,
   });
 
   const now = useMemo(() => {
-    const c = my?.center;
+    const c = (obec && obecIcon?.at) || my?.center;
     if (!c || !obs?.length) return null;
     let best: { name: string; temp: number; km: number } | null = null;
     for (const s of obs) {
@@ -156,10 +170,10 @@ function DistrictSummary({ okres, onEdit }: { okres: string; onEdit: () => void 
       if (!best || km < best.km) best = { name: s.name, temp: s.temp, km };
     }
     return best && best.km < 40 ? best : null;
-  }, [my, obs]);
+  }, [my, obs, obec, obecIcon]);
 
   const days = useMemo(() => {
-    const d = icon?.districts.find((x) => x.name === okres)?.days ?? [];
+    const d = (obec ? obecIcon?.days : icon?.districts.find((x) => x.name === okres)?.days) ?? [];
     const pick = (date: string) => d.find((x) => x.date === date) ?? null;
     const today = pick(bratislavaDate(0));
     // večer už model dnešok nemusí mať – vtedy zajtra a pozajtra
@@ -172,7 +186,7 @@ function DistrictSummary({ okres, onEdit }: { okres: string; onEdit: () => void 
       ["Dnes", today],
       ["Zajtra", pick(bratislavaDate(1))],
     ] as const;
-  }, [icon, okres]);
+  }, [icon, okres, obec, obecIcon]);
 
   // A5: upozornenia pre tento okres – zverejnené SWS + automatické (blesky, nárazy)
   const alerts = useMemo(() => {
@@ -243,7 +257,7 @@ function DistrictSummary({ okres, onEdit }: { okres: string; onEdit: () => void 
         <div className="min-w-0">
           <p className="flex items-center gap-1.5 text-xs font-semibold uppercase tracking-wider text-muted-foreground">
             <MapPin className="h-3.5 w-3.5 text-primary" aria-hidden />
-            Okres {okres}
+            <span className="truncate">{obec ? `${obec} · okres ${okres}` : `Okres ${okres}`}</span>
           </p>
           <p className="mt-0.5 flex items-baseline gap-2">
             <span className="text-3xl font-extrabold tabular-nums">
@@ -291,11 +305,15 @@ function DistrictSummary({ okres, onEdit }: { okres: string; onEdit: () => void 
       </div>
 
       <Link
-        to="/pocasie/$okres"
-        params={{ okres: okresToSlug(okres) }}
+        {...(obec
+          ? {
+              to: "/pocasie/$okres/$obec" as const,
+              params: { okres: okresToSlug(okres), obec: okresToSlug(obec) },
+            }
+          : { to: "/pocasie/$okres" as const, params: { okres: okresToSlug(okres) } })}
         className="mt-2 inline-flex items-center gap-1 text-sm font-semibold text-primary hover:underline"
       >
-        Predpoveď na 7 dní
+        {obec ? "Predpoveď hodinu po hodine" : "Predpoveď na 7 dní"}
         <ArrowRight className="h-3.5 w-3.5" aria-hidden />
       </Link>
     </Shell>

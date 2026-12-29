@@ -136,6 +136,7 @@ import { Route as ApiPublicVersionRouteImport } from './routes/api/public/versio
 import { Route as DetiTemaIndexRouteImport } from './routes/deti.$tema.index'
 import { Route as DetiTemaKvizRouteImport } from './routes/deti.$tema.kviz'
 import { Route as DetiTemaPracovnyListRouteImport } from './routes/deti.$tema.pracovny-list'
+import { Route as PocasieOkresObecRouteImport } from './routes/pocasie_.$okres_.$obec'
 import { Route as AuthenticatedAdminArticlesIndexRouteImport } from './routes/_authenticated/admin.articles.index'
 import { Route as AuthenticatedAdminArticlesSlugRouteImport } from './routes/_authenticated/admin.articles.$slug'
 import { Route as AuthenticatedAdminEncyklopediaIndexRouteImport } from './routes/_authenticated/admin.encyklopedia.index'
@@ -839,6 +840,11 @@ const DetiTemaPracovnyListRoute = DetiTemaPracovnyListRouteImport.update({
   path: '/$tema/pracovny-list',
   getParentRoute: () => DetiRoute,
 } as any)
+const PocasieOkresObecRoute = PocasieOkresObecRouteImport.update({
+  id: '/pocasie_/$okres_/$obec',
+  path: '/pocasie/$okres/$obec',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const AuthenticatedAdminArticlesIndexRoute =
   AuthenticatedAdminArticlesIndexRouteImport.update({
     id: '/articles/',
@@ -1246,6 +1252,7 @@ export interface FileRoutesByFullPath {
   '/api/public/version': typeof ApiPublicVersionRoute
   '/deti/$tema/kviz': typeof DetiTemaKvizRoute
   '/deti/$tema/pracovny-list': typeof DetiTemaPracovnyListRoute
+  '/pocasie/$okres/$obec': typeof PocasieOkresObecRoute
   '/admin/': typeof AuthenticatedAdminIndexRoute
   '/deti/$tema/': typeof DetiTemaIndexRoute
   '/admin/articles/$slug': typeof AuthenticatedAdminArticlesSlugRoute
@@ -1417,6 +1424,7 @@ export interface FileRoutesByTo {
   '/api/public/version': typeof ApiPublicVersionRoute
   '/deti/$tema/kviz': typeof DetiTemaKvizRoute
   '/deti/$tema/pracovny-list': typeof DetiTemaPracovnyListRoute
+  '/pocasie/$okres/$obec': typeof PocasieOkresObecRoute
   '/admin': typeof AuthenticatedAdminIndexRoute
   '/deti/$tema': typeof DetiTemaIndexRoute
   '/admin/articles/$slug': typeof AuthenticatedAdminArticlesSlugRoute
@@ -1596,6 +1604,7 @@ export interface FileRoutesById {
   '/api/public/version': typeof ApiPublicVersionRoute
   '/deti/$tema/kviz': typeof DetiTemaKvizRoute
   '/deti/$tema/pracovny-list': typeof DetiTemaPracovnyListRoute
+  '/pocasie_/$okres_/$obec': typeof PocasieOkresObecRoute
   '/_authenticated/admin/': typeof AuthenticatedAdminIndexRoute
   '/deti/$tema/': typeof DetiTemaIndexRoute
   '/_authenticated/admin/articles/$slug': typeof AuthenticatedAdminArticlesSlugRoute
@@ -1775,6 +1784,7 @@ export interface FileRouteTypes {
     | '/api/public/version'
     | '/deti/$tema/kviz'
     | '/deti/$tema/pracovny-list'
+    | '/pocasie/$okres/$obec'
     | '/admin/'
     | '/deti/$tema/'
     | '/admin/articles/$slug'
@@ -1946,6 +1956,7 @@ export interface FileRouteTypes {
     | '/api/public/version'
     | '/deti/$tema/kviz'
     | '/deti/$tema/pracovny-list'
+    | '/pocasie/$okres/$obec'
     | '/admin'
     | '/deti/$tema'
     | '/admin/articles/$slug'
@@ -2124,6 +2135,7 @@ export interface FileRouteTypes {
     | '/api/public/version'
     | '/deti/$tema/kviz'
     | '/deti/$tema/pracovny-list'
+    | '/pocasie_/$okres_/$obec'
     | '/_authenticated/admin/'
     | '/deti/$tema/'
     | '/_authenticated/admin/articles/$slug'
@@ -2263,6 +2275,7 @@ export interface RootRouteChildren {
   PlIndexRoute: typeof PlIndexRoute
   ApiPublicLegacyLoginRoute: typeof ApiPublicLegacyLoginRoute
   ApiPublicVersionRoute: typeof ApiPublicVersionRoute
+  PocasieOkresObecRoute: typeof PocasieOkresObecRoute
   ApiPublicAladinUploadRoute: typeof ApiPublicAladinUploadRoute
   ApiPublicForecastEvalUploadRoute: typeof ApiPublicForecastEvalUploadRoute
   ApiPublicHooksAladinDispatchRoute: typeof ApiPublicHooksAladinDispatchRoute
@@ -3199,6 +3212,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof DetiTemaPracovnyListRouteImport
       parentRoute: typeof DetiRoute
     }
+    '/pocasie_/$okres_/$obec': {
+      id: '/pocasie_/$okres_/$obec'
+      path: '/pocasie/$okres/$obec'
+      fullPath: '/pocasie/$okres/$obec'
+      preLoaderRoute: typeof PocasieOkresObecRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/_authenticated/admin/articles/': {
       id: '/_authenticated/admin/articles/'
       path: '/articles'
@@ -3800,6 +3820,7 @@ const rootRouteChildren: RootRouteChildren = {
   PlIndexRoute: PlIndexRoute,
   ApiPublicLegacyLoginRoute: ApiPublicLegacyLoginRoute,
   ApiPublicVersionRoute: ApiPublicVersionRoute,
+  PocasieOkresObecRoute: PocasieOkresObecRoute,
   ApiPublicAladinUploadRoute: ApiPublicAladinUploadRoute,
   ApiPublicForecastEvalUploadRoute: ApiPublicForecastEvalUploadRoute,
   ApiPublicHooksAladinDispatchRoute: ApiPublicHooksAladinDispatchRoute,
