@@ -654,6 +654,7 @@ const JOB_LABEL: Record<string, string> = {
   "station-history-poll": "História staníc",
   "station-records-rebuild": "Rekordy staníc",
   "station-extremes-backfill": "Extrémy staníc",
+  "station-climate-import": "Ročné štatistiky staníc",
   "aladin-dispatch": "ALADIN – spúšťanie výpočtu",
   "forecast-snapshot": "Vyhodnotenie – predpovede",
   "forecast-snapshot-openmeteo": "Vyhodnotenie – Open-Meteo (GitHub)",

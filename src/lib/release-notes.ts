@@ -19,6 +19,12 @@ export type ReleaseNote = {
 
 export const RELEASE_NOTES: ReleaseNote[] = [
   {
+    id: "2026-12-29-rocne-statistiky",
+    area: "Štatistiky",
+    title: "Ročné štatistiky staníc",
+    text: "Vyber si slovenskú meteostanicu a uvidíš jej teploty, zrážky a slnečný svit za celý rok. Porovnáš ich s minulým rokom alebo s inou stanicou a graf si stiahneš ako obrázok.",
+  },
+  {
     id: "2026-12-29-zoznam-obci",
     area: "Predpovede",
     title: "Čistejší zoznam obcí",

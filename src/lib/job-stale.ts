@@ -6,6 +6,7 @@ const JOB_INTERVAL_MIN: Record<string, number> = {
   "daily-max-facebook": 24 * 60,
   "night-min-facebook": 24 * 60,
   "station-records-rebuild": 24 * 60,
+  "station-climate-import": 24 * 60,
   "station-extremes-backfill": 24 * 60,
   "temp-extremes-backfill": 24 * 60,
   "forecast-snapshot": 24 * 60,

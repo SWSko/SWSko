@@ -363,6 +363,18 @@ const THEMES = {
     borderGlow(ctx, "rgba(255,255,255,0.75)"); ctx.restore();
     ctx.font = "800 28px Inter"; ctx.fillStyle = "#fff"; ctx.textBaseline = "middle"; ctx.fillText("850 hPa", 1010, 90);
   },
+  // ilustračné stĺpce dvoch rokov
+  years(ctx) {
+    ctx.save(); roundRect(ctx, 600, 120, 550, 400, 28); ctx.fillStyle = "rgba(10,20,40,0.75)"; ctx.fill(); ctx.strokeStyle = "rgba(255,255,255,0.18)"; ctx.lineWidth = 2; ctx.stroke(); ctx.restore();
+    ctx.strokeStyle = "rgba(255,255,255,0.1)"; ctx.lineWidth = 1.5;
+    for (let i = 0; i < 5; i++) { ctx.beginPath(); ctx.moveTo(630, 460 - i * 65); ctx.lineTo(1120, 460 - i * 65); ctx.stroke(); }
+    const older = [70, 40, 95, 140, 120, 165, 270, 130, 215, 120, 180, 60];
+    const newer = [85, 60, 115, 45, 210, 175, 190, 200, 100, 150, 90, 110];
+    for (const [vals, col, dx] of [[older, "#d97706", 0], [newer, "#0ea5e9", 17]])
+      vals.forEach((v, i) => { roundRect(ctx, 634 + i * 41 + dx, 460 - v, 15, v, 4); ctx.fillStyle = col; ctx.fill(); });
+    ctx.font = "800 22px Inter"; ctx.textBaseline = "middle";
+    for (const [x, col, t] of [[640, "#0ea5e9", "tento rok"], [800, "#d97706", "minulý rok"]]) { roundRect(ctx, x, 480, 18, 18, 5); ctx.fillStyle = col; ctx.fill(); ctx.fillStyle = "#fff"; ctx.fillText(t, x + 27, 490); }
+  },
   pressure(ctx) {
     drawMap(ctx, { glow: "rgba(167,139,250,0.3)" });
     borderGlow(ctx, "rgba(255,255,255,0.4)");
@@ -612,6 +624,7 @@ const CONFIGS = [
   T("tlak", "/tlak", "Tlak vzduchu", "Tlak na staniciach SHMÚ a tlaková bilancia – o koľko hPa klesol za hodinu.", "pressure", "#a78bfa", "Naživo"),
   T("blesky", "/blesky", "Mapa bleskov", "Údery bleskov nad Slovenskom v reálnom čase.", "lightning", "#fde047", "Naživo"),
   T("bleskova-bilancia", "/bleskova-bilancia", "Blesková bilancia", "Koľko bleskov udrelo dnes, za týždeň aj za celý rok – po okresoch.", "lightning", "#facc15", "Štatistika"),
+  T("rocne-statistiky", "/rocne-statistiky", "Ročné štatistiky staníc", "Teplota, zrážky a slnečný svit za celý rok – v porovnaní s minulým.", "years", "#38bdf8", "Štatistika"),
   T("odchylky", "/odchylky", "Teplota a zrážky oproti normálu", "Je teplejšie či sušie ako zvyčajne? Porovnanie s normálom 1991–2020.", "temp", "#f87171", "Štatistika"),
   T("hlasenia", "/hlasenia", "Hlásenia počasia", "Čo práve hlásia ľudia: búrky, krúpy, sneh, vietor a hmla.", "reports", "#38bdf8", "Komunita"),
   { ...T("novinky-podklad", "/aktuality", "", "", "plainBg", "#38bdf8", ""), bgOnly: true },

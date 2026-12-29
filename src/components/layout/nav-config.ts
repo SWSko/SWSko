@@ -230,6 +230,11 @@ export function navFor(country: CountryCode): NavEntry[] {
                 descKey: "nav.archive.desc" as TranslationKey,
               },
               {
+                to: "/rocne-statistiky",
+                labelKey: "nav.yearStats" as TranslationKey,
+                descKey: "nav.yearStats.desc" as TranslationKey,
+              },
+              {
                 to: "/bleskova-bilancia",
                 labelKey: "nav.lightningBalance" as TranslationKey,
                 descKey: "nav.lightningBalance.desc" as TranslationKey,

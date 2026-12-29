@@ -1,3 +1,4 @@
+import { Link } from "@tanstack/react-router";
 import { dirLabel } from "@/lib/wind-dir";
 import { Suspense } from "react";
 import { lazyRetry } from "@/lib/lazy-retry";
@@ -126,6 +127,15 @@ export default function StationDetailDialog({
         <section>
           <h3 className="mb-2 text-sm font-semibold">{t("map.station.records")}</h3>
           <StationRecords stationId={r.id} />
+          {/^shmu-\d+$/.test(r.id) ? (
+            <Link
+              to="/rocne-statistiky"
+              search={{ stanica: Number(r.id.slice(5)) }}
+              className="mt-2 inline-flex min-h-10 items-center text-sm text-primary hover:underline"
+            >
+              Ročné štatistiky a porovnanie s minulým rokom
+            </Link>
+          ) : null}
         </section>
       </DialogContent>
     </Dialog>

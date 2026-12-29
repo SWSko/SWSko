@@ -453,6 +453,21 @@ export const HELP_TOPICS: HelpTopic[] = [
     ],
   },
   {
+    id: "rocne-statistiky",
+    group: "statistiky",
+    title: "Ročné štatistiky",
+    what: "Aký bol rok na tvojej meteostanici.",
+    to: "/rocne-statistiky",
+    tips: [
+      { title: "Vyber si stanicu", text: "Nabudúce sa ti otvorí rovno tá, ktorú si pozeral." },
+      {
+        title: "Porovnaj",
+        text: "S minulým rokom alebo s inou stanicou. Porovnávame vždy rovnaké dni v roku.",
+      },
+      { title: "Obrázok", text: "Graf si stiahneš ako obrázok na Facebook alebo do príbehu." },
+    ],
+  },
+  {
     id: "bleskova-bilancia",
     group: "statistiky",
     title: "Blesková bilancia",
@@ -596,6 +611,7 @@ const ROUTES: [RegExp, string][] = [
   [/^\/odchylky/, "odchylky"],
   [/^\/uspesnost/, "uspesnost"],
   [/^\/archiv/, "archiv"],
+  [/^\/rocne-statistiky/, "rocne-statistiky"],
   [/^\/bleskova-bilancia/, "bleskova-bilancia"],
   [/^\/aktuality/, "aktuality"],
   [/^\/encyklopedia/, "encyklopedia"],

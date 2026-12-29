@@ -17,6 +17,7 @@ const STATIC_PATHS = [
   "/odchylky",
   "/uspesnost",
   "/archiv",
+  "/rocne-statistiky",
   "/cz/radar",
   "/at/radar",
   "/pl/radar",

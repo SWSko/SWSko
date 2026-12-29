@@ -336,6 +336,8 @@ export const sk = {
   "nav.aladin.desc": "Zrážky, búrky, vietor a sneh na 3 až 5 dní (ALADIN, ICON-EU)",
   "nav.accuracy": "Úspešnosť predpovedí",
   "nav.accuracy.desc": "Ako často predpoveď vyšla za posledný týždeň a mesiac",
+  "nav.yearStats": "Ročné štatistiky",
+  "nav.yearStats.desc": "Teplota a zrážky stanice oproti minulému roku",
   "nav.archive": "Archív počasia",
   "nav.archive.desc": "Kalendár s počasím a mapou každého dňa",
   "nav.lightningBalance": "Blesková bilancia",
