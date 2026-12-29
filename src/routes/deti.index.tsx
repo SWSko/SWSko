@@ -9,7 +9,12 @@ import KidsProgressCard from "@/components/kids/KidsProgressCard";
 import { useT } from "@/i18n";
 
 export const Route = createFileRoute("/deti/")({
-  head: () => ({
+  loader: async () => {
+    // až pri otvorení sekcie, aby sa detský obsah nesťahoval na každej stránke
+    const { KIDS_TOPICS } = await import("@/lib/kids-content");
+    return { teaches: KIDS_TOPICS.map((t) => t.title).join(", ") };
+  },
+  head: ({ loaderData }) => ({
     meta: [
       { property: "og:url", content: "https://swsko.sk/deti" },
       { title: "Počasie pre deti — búrka, dážď, vietor a krúpy zrozumiteľne" },
@@ -39,7 +44,7 @@ export const Route = createFileRoute("/deti/")({
           learningResourceType: "výučbový materiál",
           inLanguage: "sk-SK",
           url: "https://swsko.sk/deti",
-          teaches: KIDS_TOPICS.map((t) => t.title).join(", "),
+          teaches: loaderData?.teaches,
         }),
       },
     ],

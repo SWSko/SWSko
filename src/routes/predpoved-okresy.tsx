@@ -24,8 +24,10 @@ export const Route = createFileRoute("/predpoved-okresy")({
     okres: typeof search["okres"] === "string" ? (search["okres"] as string) : undefined,
   }),
   // stará adresa ?okres=… → čistá /pocasie/okres (trvalé presmerovanie, aj pre Google)
-  beforeLoad: ({ search }) => {
-    const name = search.okres ? findDistrict("SK", search.okres)?.name : undefined;
+  beforeLoad: async ({ search }) => {
+    if (!search.okres) return;
+    const { findDistrict } = await import("@/lib/district-lookup");
+    const name = findDistrict("SK", search.okres)?.name;
     if (name) {
       throw redirect({
         to: "/pocasie/$okres",

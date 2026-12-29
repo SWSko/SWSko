@@ -1,5 +1,6 @@
 import { createFileRoute } from "@tanstack/react-router";
-import { SatellitePage, satellitePageHead } from "@/components/SatellitePage";
+import { SatellitePage } from "@/components/SatellitePage";
+import { satellitePageHead } from "@/lib/satellite-head";
 
 export const Route = createFileRoute("/at/druzica")({
   ssr: false,

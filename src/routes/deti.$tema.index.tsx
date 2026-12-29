@@ -10,13 +10,14 @@ import ReadAloud from "@/components/kids/ReadAloud";
 import KidsWarningBanner from "@/components/kids/KidsWarningBanner";
 
 export const Route = createFileRoute("/deti/$tema/")({
-  loader: ({ params }) => {
+  loader: async ({ params }) => {
+    // až pri otvorení témy, aby sa detský obsah nesťahoval na každej stránke
+    const { getTopic } = await import("@/lib/kids-content");
     const topic = getTopic(params.tema);
     if (!topic) throw notFound();
-    return { slug: topic.slug };
+    return { slug: topic.slug, title: topic.title, lead: topic.lead };
   },
-  head: ({ params }) => {
-    const topic = getTopic(params.tema);
+  head: ({ loaderData: topic }) => {
     if (!topic) {
       return {
         meta: [{ title: "Téma nenájdená" }, { name: "robots", content: "noindex" }],

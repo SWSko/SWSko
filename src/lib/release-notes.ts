@@ -19,6 +19,12 @@ export type ReleaseNote = {
 
 export const RELEASE_NOTES: ReleaseNote[] = [
   {
+    id: "2026-12-29-rychlejsie-nacitanie",
+    area: "Web",
+    title: "Rýchlejšie prvé otvorenie",
+    text: "Pri prvom otvorení stránky sa na mobile stiahne asi o tretinu menej kódu a obrázkov. Pomôže to najmä pri slabšom signáli.",
+  },
+  {
     id: "2026-12-29-zmena-za-hodinu",
     area: "Mapy",
     title: "Čerstvejšia zmena za hodinu",

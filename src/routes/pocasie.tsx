@@ -4,7 +4,7 @@ import { ClientOnly, createFileRoute, useLocation } from "@tanstack/react-router
 import { Loader2 } from "lucide-react";
 import StationTable from "@/components/StationTable";
 import TempHistoryTable from "@/components/TempHistoryTable";
-import MapVideoExport from "@/components/MapVideoExport";
+import AdminVideoExport from "@/components/AdminVideoExport";
 import TemperatureImageExport from "@/components/TemperatureImageExport";
 import TempWindowExport from "@/components/TempWindowExport";
 import { useIsStaff } from "@/hooks/useIsStaff";
@@ -70,7 +70,7 @@ function PocasiePage() {
           </div>
           <div className="flex flex-wrap items-center gap-2">
             <TemperatureImageExport />
-            <MapVideoExport kind="temp" />
+            <AdminVideoExport kind="temp" />
             <TempWindowExport />
             <ShareButtons
               url={shareUrl}

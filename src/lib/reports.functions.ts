@@ -10,6 +10,7 @@ import { activeReportsFilter } from "./report-validity";
 import { isStaff } from "./staff-check";
 import { DRIZZLE_JAV, ICE_TRIGGER_JAV } from "./ice-risk";
 import type { CountryCode } from "./countries";
+import { reportSchema, type Report } from "./report-schema";
 
 /** Vstup zoznamov: krajina, ktorej hlásenia chceme (SK je predvolená). */
 const countryInput = (input?: { country?: CountryCode } | undefined): { country: CountryCode } => ({
@@ -19,41 +20,7 @@ const countryInput = (input?: { country?: CountryCode } | undefined): { country:
 /** Strop, aby mapa v mobile nezamrzla ani pri rozsiahlej búrke. */
 const MAX_REPORTS = 3000;
 
-export const reportSchema = z.object({
-  id: z.string(),
-  typ_javu: z.string(),
-  lokalita: z.string(),
-  okres: z.string().nullable(),
-  text_hlasenia: z.string().nullable(),
-  obrazok_url: z.string().nullable(),
-  // ID autora sa verejne neposiela (klient ho nepotrebuje)
-  author_id: z
-    .string()
-    .nullable()
-    .optional()
-    .transform((): string | null => null),
-  author_name: z.string().nullable(),
-  lat: z
-    .union([z.number(), z.string()])
-    .nullable()
-    .transform((v) => (v === null ? null : Number(v))),
-  lon: z
-    .union([z.number(), z.string()])
-    .nullable()
-    .transform((v) => (v === null ? null : Number(v))),
-  created_at: z.string(),
-  is_auto: z
-    .boolean()
-    .nullable()
-    .optional()
-    .transform((v) => v ?? false),
-  // predĺženie platnosti (hmla, poľadovica); staršie a archivované hlásenia ho nemajú
-  valid_until: z.string().nullable().optional(),
-  confirm_count: z.number().nullable().optional(),
-  confirm_note: z.string().nullable().optional(),
-});
-
-export type Report = z.infer<typeof reportSchema>;
+export type { Report };
 
 export const listReports = createServerFn({ method: "GET" })
   .validator(countryInput)

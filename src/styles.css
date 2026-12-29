@@ -409,6 +409,9 @@
     --sky-w: 1150px;
     --sky-x: 22%;
   }
+  .sws-sky::before {
+    background-image: url("./assets/burka/oblaky-mobil.webp");
+  }
 }
 .dark[data-skin="neon"] .sws-hero {
   background-image:

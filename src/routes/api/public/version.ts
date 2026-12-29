@@ -1,5 +1,6 @@
 import { createFileRoute } from "@tanstack/react-router";
-import { APP_VERSION, BUILD_ID, CHANGELOG } from "@/lib/changelog";
+import { BUILD_ID } from "@/lib/build-id";
+import { APP_VERSION, CHANGELOG } from "@/lib/changelog";
 
 export const Route = createFileRoute("/api/public/version")({
   server: {

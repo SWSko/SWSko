@@ -1,5 +1,5 @@
 import { useT } from "@/i18n";
-import MapVideoExport from "@/components/MapVideoExport";
+import AdminVideoExport from "@/components/AdminVideoExport";
 import WindHourImageExport from "@/components/WindHourImageExport";
 import { createFileRoute } from "@tanstack/react-router";
 import { useState } from "react";
@@ -72,7 +72,7 @@ function WindPage() {
       exports={
         <>
           {view === "gusts" ? <WindHourImageExport /> : null}
-          <MapVideoExport key={view} kind={view === "gusts" ? "gust" : "direction"} />
+          <AdminVideoExport key={view} kind={view === "gusts" ? "gust" : "direction"} />
         </>
       }
       details={<p>{view === "gusts" ? t("map.page.wind.note") : t("map.winddir.note")}</p>}

@@ -2,7 +2,8 @@ import { createFileRoute, Link, notFound } from "@tanstack/react-router";
 import { useQuery } from "@tanstack/react-query";
 import { useServerFn } from "@tanstack/react-start";
 import { ArrowLeft, Loader2Icon } from "lucide-react";
-import { ArchiveDay, longDay } from "@/components/WeatherArchive";
+import { ArchiveDay } from "@/components/WeatherArchive";
+import { longDay } from "@/lib/long-day";
 import { getWeatherDay } from "@/lib/weather-days.functions";
 
 const isDay = (v: string) =>

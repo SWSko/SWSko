@@ -8,8 +8,6 @@ const nf = new Intl.NumberFormat("sk-SK", { maximumFractionDigits: 1 });
 const CARD = "rounded-xl border border-border/60 bg-card/50 p-4";
 const date = (iso: string, options: Intl.DateTimeFormatOptions) =>
   new Date(`${iso}T12:00:00`).toLocaleDateString("sk-SK", options);
-export const longDay = (iso: string) =>
-  date(iso, { weekday: "long", day: "numeric", month: "long", year: "numeric" });
 
 /** Významné dni po mesiacoch, od najnovšieho. */
 export function ArchiveList({ days }: { days: WeatherDay[] }) {

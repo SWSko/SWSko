@@ -1,3 +1,5 @@
+import { hasHelp } from "@/lib/has-help";
+
 /**
  * Nápoveda k stránkam. Jediný zdroj textov pre otáznik v hlavičke aj pre stránku /navod,
  * aby sa nerozišli. `id` je zároveň kotva v návode (/navod#radar).
@@ -609,7 +611,7 @@ const ROUTES: [RegExp, string][] = [
  * len bez vecí, ktoré majú iba slovenské stránky. Null = otáznik sa neukáže.
  */
 export function helpForPath(pathname: string, search = ""): HelpTopic | null {
-  if (/^\/(navod|admin|widget)(\/|$)/.test(pathname)) return null;
+  if (!hasHelp(pathname)) return null;
   const m = /^\/(cz|at|pl|hu)(?=\/|$)/.exec(pathname);
   const path = (m ? pathname.slice(m[0].length) : pathname) || "/";
   if (/^\/hlasenia/.test(path) && /[?&]zobrazit=sneh/.test(search)) return topic("sneh");

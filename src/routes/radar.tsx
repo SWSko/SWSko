@@ -4,7 +4,7 @@ import { lazyRetry } from "@/lib/lazy-retry";
 import { Radar as RadarIcon } from "lucide-react";
 import { usePageView } from "@/components/ViewCounter";
 import MapPageLayout from "@/components/MapPageLayout";
-import MapVideoExport from "@/components/MapVideoExport";
+import AdminVideoExport from "@/components/AdminVideoExport";
 import RadarScale from "@/components/RadarScale";
 import { useRadarSource } from "@/lib/site-settings";
 
@@ -56,7 +56,7 @@ function RadarPage() {
         </>
       }
       icon={RadarIcon}
-      exports={<MapVideoExport kind="radar" />}
+      exports={<AdminVideoExport kind="radar" />}
       tone="radar"
       after={<RadarScale className="mt-4" />}
       details={

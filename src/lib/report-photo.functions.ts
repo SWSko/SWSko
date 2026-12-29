@@ -2,7 +2,7 @@ import { createServerFn } from "@tanstack/react-start";
 import { getRequest } from "@tanstack/react-start/server";
 import { z } from "zod";
 import { REPORT_PHOTO_HOURS } from "./report-photo";
-import { reportSchema } from "./reports.functions";
+import { reportSchema } from "./report-schema";
 
 const MAX_BYTES = 1_800_000;
 /** Fotky hlásení ležia v súkromnom buckete snehových fotiek v priečinku report/. */

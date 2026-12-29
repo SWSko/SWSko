@@ -1,15 +1,11 @@
-import { useState } from "react";
-import { Link, useRouterState } from "@tanstack/react-router";
-import { BookOpen, Bug, CircleHelp } from "lucide-react";
-import {
-  Dialog,
-  DialogContent,
-  DialogDescription,
-  DialogTitle,
-  DialogTrigger,
-} from "@/components/ui/dialog";
-import { helpForPath } from "@/lib/help";
-import { cn } from "@/lib/utils";
+import { Suspense, useRef, useState } from "react";
+import { useRouterState } from "@tanstack/react-router";
+import { CircleHelp } from "lucide-react";
+import { hasHelp } from "@/lib/has-help";
+import { lazyRetry } from "@/lib/lazy-retry";
+
+const loadDialog = () => import("@/components/HelpDialog");
+const HelpDialog = lazyRetry(loadDialog);
 
 /**
  * Otáznik v hlavičke: krátka nápoveda k stránke, na ktorej návštevník práve je.
@@ -17,62 +13,40 @@ import { cn } from "@/lib/utils";
  */
 export default function HelpButton({ iconClassName = "h-4 w-4" }: { iconClassName?: string }) {
   const [open, setOpen] = useState(false);
+  const [used, setUsed] = useState(false);
+  const button = useRef<HTMLButtonElement>(null);
   const { pathname, searchStr } = useRouterState({ select: (s) => s.location });
-  const help = helpForPath(pathname, searchStr);
-  if (!help) return null;
-  const close = () => setOpen(false);
+  if (!hasHelp(pathname)) return null;
 
   return (
-    <Dialog open={open} onOpenChange={setOpen}>
-      <DialogTrigger
-        aria-label={`Nápoveda: ${help.title}`}
+    <>
+      <button
+        ref={button}
+        type="button"
+        aria-haspopup="dialog"
+        aria-expanded={open}
+        aria-label="Nápoveda k tejto stránke"
         title="Nápoveda k tejto stránke"
+        onPointerEnter={() => void loadDialog().catch(() => undefined)}
+        onClick={() => {
+          setUsed(true);
+          setOpen(true);
+        }}
         className="inline-flex h-9 w-9 shrink-0 items-center justify-center rounded-md text-muted-foreground transition-colors hover:bg-accent/40 hover:text-foreground"
       >
         <CircleHelp className={iconClassName} aria-hidden />
-      </DialogTrigger>
-      <DialogContent
-        className={cn(
-          "max-h-[85dvh] gap-0 overflow-y-auto rounded-2xl p-5 text-left sm:p-6 sm:rounded-2xl",
-          "max-sm:bottom-0 max-sm:top-auto max-sm:translate-y-0 max-sm:rounded-b-none max-sm:pb-[calc(1.25rem+env(safe-area-inset-bottom))]",
-        )}
-      >
-        <DialogTitle className="flex items-center gap-2 pr-8 text-lg font-bold">
-          <CircleHelp className="h-5 w-5 shrink-0 text-primary" aria-hidden />
-          {help.title}
-        </DialogTitle>
-        <DialogDescription className="mt-2 text-sm text-foreground/90">
-          {help.what}
-        </DialogDescription>
-        <dl className="mt-4 space-y-3 border-t border-border/60 pt-4">
-          {help.tips.map((tip) => (
-            <div key={tip.title}>
-              <dt className="text-sm font-semibold">{tip.title}</dt>
-              <dd className="mt-0.5 text-sm text-muted-foreground">{tip.text}</dd>
-            </div>
-          ))}
-        </dl>
-        <div className="mt-5 flex flex-wrap items-center gap-2">
-          <Link
-            to="/navod"
-            hash={help.id}
-            onClick={close}
-            className="inline-flex items-center gap-2 rounded-lg bg-primary px-4 py-2 text-sm font-semibold text-primary-foreground transition-colors hover:bg-primary/90"
-          >
-            <BookOpen className="h-4 w-4" aria-hidden />
-            Otvoriť v návode
-          </Link>
-          <Link
-            to="/nahlasit-chybu"
-            search={{ z: pathname } as never}
-            onClick={close}
-            className="inline-flex items-center gap-2 rounded-lg border border-border px-4 py-2 text-sm font-medium text-muted-foreground transition-colors hover:bg-accent/40 hover:text-foreground"
-          >
-            <Bug className="h-4 w-4" aria-hidden />
-            Niečo nefunguje
-          </Link>
-        </div>
-      </DialogContent>
-    </Dialog>
+      </button>
+      {used ? (
+        <Suspense fallback={null}>
+          <HelpDialog
+            pathname={pathname}
+            search={searchStr}
+            open={open}
+            onOpenChange={setOpen}
+            onReturnFocus={() => button.current?.focus()}
+          />
+        </Suspense>
+      ) : null}
+    </>
   );
 }

@@ -6,18 +6,22 @@ import { KIDS_TOPICS, getTopic } from "@/lib/kids-content";
 import { getQuiz } from "@/lib/kids-quiz";
 
 export const Route = createFileRoute("/deti/$tema/kviz")({
-  loader: ({ params }) => {
+  loader: async ({ params }) => {
+    // až pri otvorení témy, aby sa detský obsah nesťahoval na každej stránke
+    const [{ getTopic }, { getQuiz }] = await Promise.all([
+      import("@/lib/kids-content"),
+      import("@/lib/kids-quiz"),
+    ]);
     const topic = getTopic(params.tema);
     if (!topic) throw notFound();
-    return { slug: topic.slug };
+    return { slug: topic.slug, title: topic.title, count: getQuiz(topic.slug).length };
   },
-  head: ({ params }) => {
-    const topic = getTopic(params.tema);
+  head: ({ loaderData: topic }) => {
     if (!topic) {
       return { meta: [{ title: "Kvíz nenájdený" }, { name: "robots", content: "noindex" }] };
     }
     const url = `https://swsko.sk/deti/${topic.slug}/kviz`;
-    const n = getQuiz(topic.slug).length;
+    const n = topic.count;
     const title = `Kvíz: ${topic.title} pre deti — ${n} otázok o počasí a bezpečnosti | SWS`;
     const description = `${n} otázok k téme ${topic.title} pre deti 7–10 rokov. Pri každej otázke je vysvetlenie správnej odpovede.`;
     return {

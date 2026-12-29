@@ -1,6 +1,3 @@
-/** Identifikátor buildu – mení sa automaticky pri každom nasadení. */
-export const BUILD_ID: string = typeof __SWS_BUILD_ID__ === "string" ? __SWS_BUILD_ID__ : "dev";
-
 export type ChangelogEntry = {
   version: string;
   date: string;

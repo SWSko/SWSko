@@ -5,13 +5,14 @@ import { getQuiz } from "@/lib/kids-quiz";
 import { WORKSHEET_STATEMENTS } from "@/lib/kids-worksheet";
 
 export const Route = createFileRoute("/deti/$tema/pracovny-list")({
-  loader: ({ params }) => {
+  loader: async ({ params }) => {
+    // až pri otvorení témy, aby sa detský obsah nesťahoval na každej stránke
+    const { getTopic } = await import("@/lib/kids-content");
     const topic = getTopic(params.tema);
     if (!topic) throw notFound();
-    return { slug: topic.slug };
+    return { slug: topic.slug, title: topic.title };
   },
-  head: ({ params }) => {
-    const topic = getTopic(params.tema);
+  head: ({ loaderData: topic }) => {
     const title = topic
       ? `Pracovný list: ${topic.title} — počasie pre deti | SWS`
       : "Pracovný list";
