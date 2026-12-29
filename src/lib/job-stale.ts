@@ -13,6 +13,20 @@ const JOB_INTERVAL_MIN: Record<string, number> = {
   "forecast-snapshot-openmeteo": 24 * 60,
 };
 
+/**
+ * Zlyhala úloha tak, že to treba riešiť? Častým úlohám sa jeden neúspešný beh odpustí (ďalší príde
+ * o chvíľu), pri hodinových a denných stačí jeden. `failures` sú časy neúspešných behov.
+ */
+export function isJobFailing(job: string, lastSeen: string | null, failures: string[]): boolean {
+  if (!lastSeen) return false;
+  const beat = Date.parse(lastSeen);
+  const times = failures.map((f) => Date.parse(f));
+  // tiché úspešné behy sa nezapisujú, no čas spustenia posunú
+  if (!times.some((t) => t >= beat - 60_000)) return false;
+  if ((JOB_INTERVAL_MIN[job] ?? 30) > 30) return true;
+  return times.filter((t) => t >= beat - 35 * 60_000).length >= 2;
+}
+
 export function isJobStale(job: string, lastSeen: string | null, now = Date.now()): boolean {
   if (!lastSeen) return false;
   const interval = JOB_INTERVAL_MIN[job] ?? 30;

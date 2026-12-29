@@ -87,9 +87,10 @@ export async function updateStationDailyExtremes(
 
   const rows = [...acc.values()];
   for (let i = 0; i < rows.length; i += 200) {
-    await supabase
+    const { error } = await supabase
       .from("station_daily_extremes")
       .upsert(rows.slice(i, i + 200), { onConflict: "day,station_id" });
+    if (error) throw error;
   }
 
   return { day: isoDay, stations: rows.length, files: files.length };
@@ -107,6 +108,25 @@ function skDayIso(offsetDays: number): string {
     month: "2-digit",
     day: "2-digit",
   }).format(new Date(Date.now() + offsetDays * 86_400_000));
+}
+
+/** Od tejto hodiny má byť včerajšok hotový; plánovač ho počíta krátko po polnoci. */
+const CATCH_UP_HOUR = 3;
+
+/** Včerajší dátum, ak nočné spustenie neprebehlo a extrémy staníc treba dopočítať; inak null. */
+export async function missedExtremesDay(
+  supabase: SupabaseClient,
+  hour: number,
+): Promise<string | null> {
+  if (hour < CATCH_UP_HOUR) return null;
+  const yesterday = skDayIso(-1);
+  const { data, error } = await supabase
+    .from("station_daily_extremes")
+    .select("day")
+    .eq("day", yesterday)
+    .limit(1);
+  if (error) throw error;
+  return data?.length ? null : yesterday;
 }
 
 /**

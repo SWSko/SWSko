@@ -3,7 +3,7 @@ import type { Database } from "@/integrations/supabase/types";
 import { findIssues, nextState, type HealthInput, type HealthState } from "./data-health";
 import { bratislavaHour } from "./forecast-eval";
 import { HEARTBEAT_PREFIX } from "./job-runs.server";
-import { isJobStale } from "./job-stale";
+import { isJobFailing, isJobStale } from "./job-stale";
 
 type Admin = SupabaseClient<Database>;
 export const DATA_HEALTH_KEY = "data-health";
@@ -45,12 +45,11 @@ async function jobProblems(admin: Admin): Promise<HealthInput["jobs"]> {
     .map(({ job, at }) => ({
       job,
       stale: isJobStale(job, at),
-      // zlyhal práve posledný beh: tiché úspešné behy sa nezapisujú, no čas spustenia posunú
-      failed:
-        !!at &&
-        (failures.data ?? []).some(
-          (f) => f.job === job && Date.parse(f.created_at) >= Date.parse(at) - 60_000,
-        ),
+      failed: isJobFailing(
+        job,
+        at,
+        (failures.data ?? []).filter((f) => f.job === job).map((f) => f.created_at),
+      ),
     }));
 }
 

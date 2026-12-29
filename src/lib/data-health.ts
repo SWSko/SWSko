@@ -48,6 +48,8 @@ export function findIssues({ latest, jobs }: HealthInput, now = Date.now()): Hea
 export type HealthState = {
   /** otvorené problémy: text, odkedy a kedy sa naposledy poslalo upozornenie */
   open: Record<string, { text: string; since: string; notified?: string }>;
+  /** kedy sa naposledy upozornilo na problém, ktorý medzitým zmizol; aby sa po návrate neopakoval */
+  recent?: Record<string, string>;
 };
 
 const REMIND_MS = 24 * 3_600_000;
@@ -65,15 +67,22 @@ export function nextState(
   const at = new Date(now).toISOString();
   const open: HealthState["open"] = {};
   const notify: string[] = [];
+  const recent: Record<string, string> = {};
+  for (const [key, sent] of [
+    ...Object.entries(prev?.recent ?? {}),
+    ...Object.entries(prev?.open ?? {}).map(([k, o]) => [k, o.notified] as const),
+  ])
+    if (sent && now - Date.parse(sent) < REMIND_MS) recent[key] = sent;
   for (const { key, text } of issues) {
     const old = prev?.open[key];
     open[key] = { text, since: old?.since ?? at };
-    if (old?.notified) open[key].notified = old.notified;
-    const due = !old?.notified || now - Date.parse(old.notified) >= REMIND_MS;
-    if (old && due && hour >= 7 && hour < 22) {
+    const sent = recent[key];
+    delete recent[key];
+    if (sent) open[key].notified = sent;
+    if (old && !sent && hour >= 7 && hour < 22) {
       open[key].notified = at;
       notify.push(text);
     }
   }
-  return { state: { open }, notify };
+  return { state: { open, recent }, notify };
 }

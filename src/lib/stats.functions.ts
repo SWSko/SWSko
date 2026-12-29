@@ -233,6 +233,9 @@ export const getJobRuns = createServerFn({ method: "GET" })
       stale: false,
     });
     for (const row of data as JobRun[]) {
+      // práve bežiaca úloha má dočasne ok = false, chyba to je až po uplynutí času
+      const running = (row.detail as { status?: string } | null)?.status === "running";
+      if (running && Date.now() - Date.parse(row.created_at) < 8 * 60_000) continue;
       const entry = map.get(row.job) ?? blank(row.job);
       map.set(row.job, entry);
       if (!entry.last) entry.last = row;

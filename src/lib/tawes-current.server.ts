@@ -39,15 +39,28 @@ function latest(
   return null;
 }
 
+/** GeoSphere občas neodpovie; druhý pokus zväčša prejde hneď. */
+async function fetchWithRetry(url: URL): Promise<Response> {
+  const attempt = async () => {
+    const res = await fetch(url, { signal: AbortSignal.timeout(15_000) });
+    if (!res.ok) throw new Error(`GeoSphere: HTTP ${res.status}`);
+    return res;
+  };
+  try {
+    return await attempt();
+  } catch {
+    await new Promise((r) => setTimeout(r, 1_000));
+    return attempt();
+  }
+}
+
 /** Aktuálne merania rakúskych staníc TAWES. */
 export async function fetchTawesReadings(): Promise<StationReading[]> {
   const url = new URL(BASE);
   for (const p of PARAMS) url.searchParams.append("parameters", p);
   url.searchParams.set("station_ids", TAWES_STATIONS.map((s) => s.id).join(","));
 
-  const res = await fetch(url, { signal: AbortSignal.timeout(25_000) });
-  if (!res.ok) throw new Error(`GeoSphere: HTTP ${res.status}`);
-
+  const res = await fetchWithRetry(url);
   const payload = (await res.json()) as { timestamps?: string[]; features?: Feature[] };
   const times = payload.timestamps ?? [];
   const out: StationReading[] = [];

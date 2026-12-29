@@ -37,6 +37,17 @@ describe("nextState", () => {
     expect(nextState(b.state, issue, 12, now + 1_200_000).notify).toEqual([]);
     expect(nextState(b.state, issue, 12, now + 25 * 3_600_000).notify).toEqual(["Merania"]);
   });
+  it("problém, ktorý zmizne a vráti sa, do dňa znova neposiela", () => {
+    const step = 600_000;
+    const a = nextState(null, issue, 12, now);
+    const b = nextState(a.state, issue, 12, now + step);
+    const gone = nextState(b.state, [], 12, now + 2 * step);
+    expect(gone.state.open).toEqual({});
+    const back = nextState(gone.state, issue, 12, now + 3 * step);
+    expect(nextState(back.state, issue, 12, now + 4 * step).notify).toEqual([]);
+    const later = now + 25 * 3_600_000;
+    expect(nextState(back.state, issue, 12, later).notify).toEqual(["Merania"]);
+  });
   it("v noci počká a po náprave problém zabudne", () => {
     const a = nextState(null, issue, 2, now);
     expect(nextState(a.state, issue, 3, now + 600_000).notify).toEqual([]);
