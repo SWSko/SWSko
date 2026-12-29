@@ -6,6 +6,8 @@ export type HourPoint = {
   apparent: number | null;
   precipProb: number | null;
   precip: number | null;
+  /** nový sneh v cm */
+  snow: number | null;
   wind: number | null;
   gust: number | null;
   windDir?: number | null;

@@ -1,6 +1,23 @@
 import { useEffect, useId, useMemo, useRef, useState, type PointerEvent } from "react";
 import { CloudRain, Thermometer, Wind } from "lucide-react";
-import type { ObecHour } from "@/lib/obec-forecast";
+import type { PrecipType } from "@/lib/district-forecast.types";
+
+/** Hodina grafu; nepovinné údaje sa ukážu, len keď ich zdroj má. */
+export type ChartHour = {
+  time: string;
+  temp: number | null;
+  precip: number;
+  /** nový sneh v mm vody */
+  snow: number;
+  /** nový sneh v cm; bez neho platí 1 mm vody ≈ 1 cm */
+  snowCm?: number;
+  gust: number | null;
+  type: PrecipType | null;
+  /** pocitová teplota */
+  apparent?: number | null;
+  /** pravdepodobnosť zrážok v % */
+  prob?: number | null;
+};
 
 const LEFT = 34;
 const RIGHT = 10;
@@ -43,7 +60,7 @@ export function axisTicks(key: Key, lo: number, hi: number): number[] {
 }
 
 /** Stĺpec zrážok rozdelený na dážď, sneh a mrznúci dážď (mm vody). */
-export function precipParts(h: Pick<ObecHour, "precip" | "snow" | "type">) {
+export function precipParts(h: Pick<ChartHour, "precip" | "snow" | "type">) {
   const snow = Math.min(Math.max(h.snow, 0), h.precip);
   const liquid = h.precip - snow;
   return h.type === "mrznúci dážď"
@@ -58,12 +75,13 @@ function dayLabel(time: string, wide: boolean): string {
   return wide ? `${wd} ${Number(time.slice(8, 10))}. ${Number(time.slice(5, 7))}.` : wd;
 }
 
-function precipText(h: ObecHour): string {
-  if (h.precip < 0.05) return "bez zrážok";
+function precipText(h: ChartHour): string {
+  const prob = h.prob == null ? "" : ` · šanca ${Math.round(h.prob)} %`;
+  if (h.precip < 0.05) return prob ? `0 mm${prob}` : "bez zrážok";
   const snow = precipParts(h).snow;
   return `${comma(h.precip)} mm${h.type ? ` · ${h.type}` : ""}${
-    snow >= 0.05 && h.type !== "dážď" ? ` · sneh asi ${comma(snow)} cm` : ""
-  }`;
+    snow >= 0.05 && h.type !== "dážď" ? ` · sneh asi ${comma(h.snowCm ?? snow)} cm` : ""
+  }${prob}`;
 }
 
 function Swatch({ className, label }: { className: string; label: string }) {
@@ -77,8 +95,8 @@ function Swatch({ className, label }: { className: string; label: string }) {
   );
 }
 
-/** Priebeh celého výpočtu: teplota, zrážky a vietor v samostatných poliach so spoločným časom. */
-export default function ObecChart({ hours }: { hours: ObecHour[] }) {
+/** Priebeh predpovede: teplota, zrážky a vietor v samostatných poliach so spoločným časom. */
+export default function WeatherChart({ hours }: { hours: ChartHour[] }) {
   const id = useId();
   const box = useRef<HTMLDivElement>(null);
   const [width, setWidth] = useState(0);
@@ -105,9 +123,16 @@ export default function ObecChart({ hours }: { hours: ObecHour[] }) {
     });
     return out;
   }, [hours]);
+  /** pri jednom dni sú na osi hodiny, pri viacerých dni */
+  const hourly = n <= 30;
+  const feels = hours.some((v) => v.apparent != null);
   const kinds = useMemo(() => {
     const parts = hours.map(precipParts);
-    return { snow: parts.some((p) => p.snow >= 0.05), ice: parts.some((p) => p.ice >= 0.05) };
+    return {
+      cm: hours.some((v) => v.snowCm != null),
+      snow: parts.some((p) => p.snow >= 0.05),
+      ice: parts.some((p) => p.ice >= 0.05),
+    };
   }, [hours]);
 
   const move = (e: PointerEvent<HTMLDivElement>) => {
@@ -119,10 +144,16 @@ export default function ObecChart({ hours }: { hours: ObecHour[] }) {
   const summary = (key: Key, known: number[]): string => {
     if (key === "precip") {
       if (h) return precipText(h);
-      return `spolu ${comma(hours.reduce((a, v) => a + v.precip, 0))} mm`;
+      const sum = hours.reduce((a, v) => a + v.precip, 0);
+      return sum < 0.05 ? "bez zrážok" : `spolu ${comma(sum)} mm`;
     }
     const unit = key === "temp" ? "°C" : "km/h";
-    if (h) return h[key] == null ? "–" : `${whole(h[key])} ${unit}`;
+    if (h) {
+      const v = h[key];
+      const extra =
+        key === "temp" && h.apparent != null ? ` · pocitovo ${whole(h.apparent)} °C` : "";
+      return v == null ? "–" : `${whole(v)} ${unit}${extra}`;
+    }
     return key === "temp"
       ? `${whole(Math.min(...known))} až ${whole(Math.max(...known))} °C`
       : `najviac ${whole(Math.max(...known))} km/h`;
@@ -151,15 +182,21 @@ export default function ObecChart({ hours }: { hours: ObecHour[] }) {
           const known = values.filter((v): v is number => v != null);
           if (!width || !known.length)
             return <div key={p.key} style={{ height: p.height + 66 }} aria-hidden />;
-          const [lo, hi] = axisRange(p.key, known);
+          const extra =
+            p.key === "temp" ? hours.flatMap((v) => (v.apparent == null ? [] : [v.apparent])) : [];
+          const [lo, hi] = axisRange(p.key, [...known, ...extra]);
           const y = (v: number) => 6 + (1 - (v - lo) / (hi - lo)) * (p.height - 12);
           // súvislé úseky čiary; diera v dátach čiaru preruší
-          const runs: Array<Array<[number, number]>> = [];
-          values.forEach((v, i) => {
-            if (v == null) return;
-            if (i === 0 || values[i - 1] == null) runs.push([]);
-            runs[runs.length - 1]!.push([x(i), y(v)]);
-          });
+          const segments = (list: Array<number | null | undefined>) => {
+            const out: Array<Array<[number, number]>> = [];
+            list.forEach((v, i) => {
+              if (v == null) return;
+              if (i === 0 || list[i - 1] == null) out.push([]);
+              out[out.length - 1]!.push([x(i), y(v)]);
+            });
+            return out;
+          };
+          const runs = segments(values);
           const line = (r: Array<[number, number]>) =>
             r.map(([a, b], i) => `${i ? "L" : "M"}${a.toFixed(1)} ${b.toFixed(1)}`).join("");
           const val = active == null ? null : values[active];
@@ -231,7 +268,7 @@ export default function ObecChart({ hours }: { hours: ObecHour[] }) {
                         strokeDasharray="3 3"
                       />
                     ) : null}
-                    {(d.to - d.from) * step >= 28 ? (
+                    {!hourly && (d.to - d.from) * step >= 28 ? (
                       <text
                         x={LEFT + ((d.from + d.to) / 2) * step}
                         y={p.height + 14}
@@ -244,6 +281,35 @@ export default function ObecChart({ hours }: { hours: ObecHour[] }) {
                     ) : null}
                   </g>
                 ))}
+                {hourly
+                  ? hours.map((v, i) =>
+                      Number(v.time.slice(11, 13)) % 3 === 0 ? (
+                        <text
+                          key={v.time}
+                          // posledný popis nesmie vyjsť za okraj
+                          x={Math.min(x(i), width - 22)}
+                          y={p.height + 14}
+                          textAnchor="middle"
+                          fontSize="11"
+                          fill="var(--muted-foreground)"
+                        >
+                          {v.time.slice(11, 16)}
+                        </text>
+                      ) : null,
+                    )
+                  : null}
+                {p.key === "temp"
+                  ? segments(hours.map((v) => v.apparent)).map((r) => (
+                      <path
+                        key={`a${r[0]![0]}`}
+                        d={line(r)}
+                        fill="none"
+                        stroke="var(--muted-foreground)"
+                        strokeWidth="1.5"
+                        strokeDasharray="4 4"
+                      />
+                    ))
+                  : null}
                 {p.key === "precip"
                   ? hours.map((v, i) => {
                       if (v.precip <= 0) return null;
@@ -310,10 +376,20 @@ export default function ObecChart({ hours }: { hours: ObecHour[] }) {
                   />
                 ) : null}
               </svg>
-              {p.key === "precip" ? (
+              {p.key === "temp" && feels ? (
+                <p className="px-3 pb-2 text-xs text-muted-foreground">
+                  Plná čiara je teplota, čiarkovaná pocitová teplota.
+                </p>
+              ) : null}
+              {p.key === "precip" && known.some((v) => v >= 0.05) ? (
                 <p className="flex flex-wrap gap-x-4 gap-y-1 px-3 pb-2 text-xs text-muted-foreground">
                   <Swatch className={RAIN} label="dážď" />
-                  {kinds.snow ? <Swatch className={SNOW} label="sneh (1 mm je asi 1 cm)" /> : null}
+                  {kinds.snow ? (
+                    <Swatch
+                      className={SNOW}
+                      label={kinds.cm ? "sneh" : "sneh (1 mm je asi 1 cm)"}
+                    />
+                  ) : null}
                   {kinds.ice ? <Swatch className={ICE} label="mrznúci dážď" /> : null}
                 </p>
               ) : null}

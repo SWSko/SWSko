@@ -19,6 +19,12 @@ export type ReleaseNote = {
 
 export const RELEASE_NOTES: ReleaseNote[] = [
   {
+    id: "2026-12-29-graf-okresu",
+    area: "Predpovede",
+    title: "Prehľadnejší graf počasia",
+    text: "V hodinovej predpovedi okresu majú teplota, zrážky a nárazy vetra vlastný graf. Pri zrážkach farba ukáže, či pôjde o dážď, sneh alebo mrznúci dážď.",
+  },
+  {
     id: "2026-12-29-obec-v-profile",
     area: "Profil",
     title: "Moja obec v profile",

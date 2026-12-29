@@ -7,6 +7,7 @@ const HOURLY_VARS = [
   "apparent_temperature",
   "precipitation_probability",
   "precipitation",
+  "snowfall",
   "wind_speed_10m",
   "wind_gusts_10m",
   "wind_direction_10m",
@@ -61,6 +62,7 @@ export async function fetchHourlyForecast(center: DistrictCenter): Promise<Hourl
   const apparent = col("apparent_temperature");
   const prob = col("precipitation_probability");
   const precip = col("precipitation");
+  const snow = col("snowfall");
   const wind = col("wind_speed_10m");
   const gust = col("wind_gusts_10m");
   const windDir = col("wind_direction_10m");
@@ -77,6 +79,7 @@ export async function fetchHourlyForecast(center: DistrictCenter): Promise<Hourl
     apparent: num(apparent[i]),
     precipProb: num(prob[i]),
     precip: num(precip[i]),
+    snow: num(snow[i]),
     wind: num(wind[i]),
     gust: num(gust[i]),
     windDir: num(windDir[i]),

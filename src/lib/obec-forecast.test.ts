@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { axisRange, axisTicks, precipParts } from "@/components/ObecChart";
+import { axisRange, axisTicks, precipParts } from "@/components/WeatherChart";
 import { currentHour, obecDays, obecHours, obecText, type ObecForecast } from "./obec-forecast";
 import { nearestObec, searchPlaces, type Obec } from "./place-search";
 

@@ -1,23 +1,13 @@
 import { dirLabel } from "@/lib/wind-dir";
 import { useMemo, useState } from "react";
 import { useQuery } from "@tanstack/react-query";
-import {
-  Area,
-  Bar,
-  CartesianGrid,
-  ComposedChart,
-  Line,
-  ResponsiveContainer,
-  Tooltip,
-  XAxis,
-  YAxis,
-} from "recharts";
 import { CloudMoon, Droplets, Gauge, Moon, Sun, Thermometer, Waves, Wind } from "lucide-react";
+import WeatherChart, { type ChartHour } from "@/components/WeatherChart";
 import { forecastPoint } from "@/lib/district-lookup";
 import type { CountryCode } from "@/lib/countries";
 import { fetchHourlyForecast } from "@/lib/hourly-forecast.data";
-import type { HourlyForecast as HourlyForecastData } from "@/lib/hourly-forecast.types";
-import { fmtC } from "@/lib/format-num";
+import type { HourlyForecast as HourlyForecastData, HourPoint } from "@/lib/hourly-forecast.types";
+import { precipType } from "@/lib/district-forecast.data";
 import { weatherCodeInfo } from "@/lib/weather-code";
 
 /** Časy sú už v pásme Europe/Bratislava („2026-12-12T14:00“) – hodinu berieme priamo z textu. */
@@ -80,6 +70,26 @@ function uvLabel(uv: number | null): string {
   return `${uv.toFixed(0)} · ${level}`;
 }
 
+/** Hodina z Open-Meteo pre graf (7 cm nového snehu ≈ 10 mm vody). */
+export function chartHour(h: HourPoint): ChartHour {
+  const precip = h.precip ?? 0;
+  const snow = Math.min((h.snow ?? 0) / 0.7, precip);
+  const freezing = h.code != null && [56, 57, 66, 67].includes(h.code);
+  // precipType má hranicu 0,2 mm pre deň; pri hodine rozhoduje pomer snehu
+  const scale = Math.max(1, 0.2 / Math.max(precip, 0.1));
+  return {
+    time: h.time,
+    temp: h.temp,
+    apparent: h.apparent,
+    precip,
+    snow,
+    snowCm: h.snow ?? 0,
+    gust: h.gust,
+    prob: h.precipProb,
+    type: precip >= 0.1 ? precipType(precip * scale, snow * scale, freezing) : null,
+  };
+}
+
 type Tile = { icon: typeof Thermometer; label: string; value: string; hint?: string };
 
 /** Hodinová predpoveď a rozšírené aktuálne podmienky pre vybraný okres. */
@@ -121,18 +131,7 @@ export default function HourlyForecast({
       : data.upcoming.filter((h) => h.time.startsWith(selected));
   }, [data, selected]);
 
-  const points = useMemo(
-    () =>
-      hours.map((h) => ({
-        label: hourLabel(h.time),
-        temp: h.temp,
-        apparent: h.apparent,
-        prob: h.precipProb,
-        precip: h.precip,
-        gust: h.gust,
-      })),
-    [hours],
-  );
+  const points = useMemo(() => hours.map(chartHour), [hours]);
 
   if (isLoading) {
     return <div className="h-64 animate-pulse rounded-xl border border-border bg-card/40" />;
@@ -250,104 +249,8 @@ export default function HourlyForecast({
           </p>
         </div>
 
-        <div className="rounded-xl border border-border bg-card/60 p-3 pr-4">
-          <div className="h-72 w-full">
-            <ResponsiveContainer width="100%" height="100%">
-              <ComposedChart data={points} margin={{ top: 8, right: -8, bottom: 6, left: -18 }}>
-                <CartesianGrid stroke="var(--border)" strokeDasharray="3 3" vertical={false} />
-                <XAxis
-                  dataKey="label"
-                  tick={{ fontSize: 11, fill: "var(--muted-foreground)" }}
-                  // len celé hodiny („03“) po troch hodinách – celé časy sa na telefóne zlievali
-                  tickFormatter={(v: string) => v.slice(0, 2)}
-                  interval={2}
-                  tickMargin={8}
-                  tickLine={false}
-                  axisLine={false}
-                />
-                <YAxis
-                  yAxisId="temp"
-                  tick={{ fontSize: 11, fill: "var(--muted-foreground)" }}
-                  tickLine={false}
-                  axisLine={false}
-                  unit="°"
-                />
-                <YAxis yAxisId="prob" orientation="right" domain={[0, 100]} hide />
-                <YAxis
-                  yAxisId="mm"
-                  orientation="right"
-                  // stĺpce zaberú najviac spodnú tretinu, aby neprekrývali krivku teploty
-                  domain={[0, (max: number) => Math.max(3, Math.ceil(max * 3))]}
-                  allowDecimals={false}
-                  tick={{ fontSize: 11, fill: "var(--muted-foreground)" }}
-                  tickLine={false}
-                  axisLine={false}
-                  unit=" mm"
-                  width={48}
-                />
-                <Tooltip
-                  contentStyle={{
-                    background: "var(--card)",
-                    border: "1px solid var(--border)",
-                    borderRadius: 12,
-                    fontSize: 12,
-                  }}
-                  formatter={(value: number | string, name: string) => {
-                    const n = typeof value === "number" ? value : Number(value);
-                    if (name === "Zrážky") return [`${n.toFixed(1)} mm`, name];
-                    if (name === "Pravdepodobnosť") return [`${n.toFixed(0)} %`, name];
-                    if (name === "Nárazy") return [`${n.toFixed(0)} km/h`, name];
-                    return [`${fmtC(n)}`, name];
-                  }}
-                />
-                <Bar
-                  yAxisId="mm"
-                  dataKey="precip"
-                  name="Zrážky"
-                  fill="var(--primary)"
-                  opacity={0.45}
-                  radius={[4, 4, 0, 0]}
-                />
-                {/* neviditeľná čiara – pravdepodobnosť sa ukáže len v bubline */}
-                <Line
-                  yAxisId="prob"
-                  dataKey="prob"
-                  name="Pravdepodobnosť"
-                  stroke="transparent"
-                  strokeWidth={0}
-                  dot={false}
-                  activeDot={false}
-                  legendType="none"
-                />
-                <Area
-                  yAxisId="temp"
-                  type="monotone"
-                  dataKey="apparent"
-                  name="Pocitová"
-                  stroke="var(--muted-foreground)"
-                  fill="var(--muted-foreground)"
-                  fillOpacity={0.08}
-                  strokeDasharray="4 4"
-                  strokeWidth={1.5}
-                  dot={false}
-                />
-                <Line
-                  yAxisId="temp"
-                  type="monotone"
-                  dataKey="temp"
-                  name="Teplota"
-                  stroke="var(--primary)"
-                  strokeWidth={2.5}
-                  dot={false}
-                />
-              </ComposedChart>
-            </ResponsiveContainer>
-          </div>
-          <p className="mt-2 text-xs text-muted-foreground">
-            Plná čiara je teplota, čiarkovaná pocitová teplota, stĺpce ukazujú úhrn zrážok v mm za
-            hodinu (pravá os), dole sú hodiny. Zdroj: Open-Meteo.
-          </p>
-        </div>
+        <WeatherChart hours={points} />
+        <p className="mt-2 text-xs text-muted-foreground">Zdroj: Open-Meteo.</p>
       </div>
     </div>
   );

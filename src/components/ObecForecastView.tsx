@@ -16,8 +16,8 @@ import {
   type LucideIcon,
 } from "lucide-react";
 import DistrictPicker from "@/components/DistrictPicker";
-import ObecChart from "@/components/ObecChart";
 import ForecastTabs from "@/components/ForecastTabs";
+import WeatherChart from "@/components/WeatherChart";
 import { OWN_MODELS, type OwnModelId } from "@/lib/district-forecast.data";
 import {
   currentHour,
@@ -344,7 +344,7 @@ export default function ObecForecastView({
 
           <section aria-label="Graf predpovede" className="min-w-0">
             <h2 className="mb-3 text-lg font-semibold">Vývoj počasia</h2>
-            <ObecChart hours={view.hours} />
+            <WeatherChart hours={view.hours} />
           </section>
 
           <p className="text-xs text-muted-foreground">
