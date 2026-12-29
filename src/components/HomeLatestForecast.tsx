@@ -8,7 +8,11 @@ import { getLatestForecast } from "@/lib/forecasts.functions";
 const MAX_AGE_MS = 48 * 3600_000;
 
 /** Najnovšia predpoveď tímu SWS: nadpis, krátky úryvok a odkaz na celý text. */
-export default function HomeLatestForecast() {
+export default function HomeLatestForecast({
+  className = "mx-auto mb-4 w-full max-w-7xl px-4 sm:px-6",
+}: {
+  className?: string;
+}) {
   const fetchLatest = useServerFn(getLatestForecast);
   const { data } = useQuery({
     queryKey: ["latest-forecast"],
@@ -18,10 +22,7 @@ export default function HomeLatestForecast() {
   });
   if (!data || Date.now() - Date.parse(data.published_at) > MAX_AGE_MS) return null;
   return (
-    <section
-      aria-label="Najnovšia predpoveď SWS"
-      className="mx-auto mb-4 w-full max-w-7xl px-4 sm:px-6"
-    >
+    <section aria-label="Najnovšia predpoveď SWS" className={className}>
       <Link
         to="/predpovede/$id"
         params={{ id: data.id }}

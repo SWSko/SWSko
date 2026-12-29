@@ -176,7 +176,7 @@ export function navFor(country: CountryCode): NavEntry[] {
   return [
     { kind: "link", to: "/", labelKey: "nav.home" },
     {
-      // predpovede: tím SWS, modely po okresoch, ALADIN a výškové mapy
+      // predpovede: moje miesto, tím SWS, mapy modelov a výškové mapy
       kind: "group",
       id: "forecasts",
       labelKey: "nav.forecastGroup",
@@ -184,13 +184,23 @@ export function navFor(country: CountryCode): NavEntry[] {
         ...(country === "SK"
           ? [
               {
+                to: "/predpoved-okresy",
+                labelKey: "nav.myPlace" as TranslationKey,
+                descKey: d.districts,
+              },
+              {
                 to: "/predpovede",
                 labelKey: "nav.forecasts" as TranslationKey,
                 descKey: "nav.forecasts.desc" as TranslationKey,
               },
             ]
-          : []),
-        { to: p("/predpoved-okresy"), labelKey: "nav.districts", descKey: d.districts },
+          : [
+              {
+                to: p("/predpoved-okresy"),
+                labelKey: "nav.districts",
+                descKey: d.districts,
+              } as const,
+            ]),
         { to: "/model-aladin", labelKey: "nav.aladin", descKey: "nav.aladin.desc" },
         { to: "/vyskove-mapy", labelKey: "nav.upperMaps", descKey: "nav.upperMaps.desc" },
       ],

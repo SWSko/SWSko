@@ -80,6 +80,14 @@ describe("text-forecast", () => {
     expect(text).toContain("Teplota ráno okolo −3 °C, cez deň najviac −2 °C.");
   });
 
+  it("popoludní už nepíše denné maximum, ale teplotu do polnoci", () => {
+    const temps = (H: number) => ({ temp: H < 18 ? 3 : -2 });
+    const late = dayText(day("2026-12-12", temps, 16)).join(" ");
+    expect(late).toContain("Teplota do polnoci okolo −2 °C.");
+    expect(late).not.toContain("cez deň najviac");
+    expect(dayText(day("2026-12-12", temps, 10)).join(" ")).toContain("cez deň najviac 3 °C");
+  });
+
   it("dnes začína od aktuálnej hodiny, najviac 3 dni", () => {
     const hours = [
       ...day("2026-12-11", () => ({})),

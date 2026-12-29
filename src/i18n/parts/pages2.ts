@@ -19,8 +19,8 @@ export const sk = {
   "page.encyklopedia.category.default": "Všeobecné",
   "page.encyklopedia.back": "Späť do SWSkopédie",
 
-  "page.predpovede.title": "Predpovede počasia",
-  "page.predpovede.subtitle": "Aktuálne predpovede od tímu Severe Weather Slovakia.",
+  "page.predpovede.title": "Predpoveď pre Slovensko",
+  "page.predpovede.subtitle": "Píše ju tím Severe Weather Slovakia.",
   "page.predpovede.error": "Predpovede sa nepodarilo načítať.",
   "page.predpovede.empty.title": "Momentálne nie je publikovaná žiadna predpoveď",
   "page.predpovede.empty.desc": "Novú predpoveď pridáme hneď, ako bude hotová.",

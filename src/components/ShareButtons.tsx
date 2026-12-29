@@ -1,5 +1,11 @@
 import { useEffect, useState } from "react";
 import { Button } from "@/components/ui/button";
+import {
+  DropdownMenu,
+  DropdownMenuContent,
+  DropdownMenuItem,
+  DropdownMenuTrigger,
+} from "@/components/ui/dropdown-menu";
 import { Mail, Link2, Share2 } from "lucide-react";
 import { toast } from "sonner";
 import { useT } from "@/i18n";
@@ -16,7 +22,8 @@ export default function ShareButtons({
   url: string;
   title?: string;
   description?: string;
-  variant?: "default" | "inline" | "compact";
+  /** button = jedno tlačidlo „Zdieľať“ s ponukou */
+  variant?: "default" | "inline" | "compact" | "button";
   showLabel?: boolean;
   className?: string;
 }) {
@@ -84,6 +91,42 @@ export default function ShareButtons({
       if (err instanceof Error && err.name === "AbortError") return;
       toast.error(t("report.share.shareFailed"));
     }
+  }
+
+  if (variant === "button") {
+    const trigger = (
+      <Button
+        type="button"
+        variant="outline"
+        size="sm"
+        className={className}
+        onClick={canShare ? handleNativeShare : undefined}
+      >
+        <Share2 className="h-4 w-4" />
+        {t("report.share.share")}
+      </Button>
+    );
+    // telefón má vlastnú ponuku na zdieľanie
+    if (canShare) return trigger;
+    return (
+      <DropdownMenu>
+        <DropdownMenuTrigger asChild>{trigger}</DropdownMenuTrigger>
+        <DropdownMenuContent align="end">
+          {shareLinks.map(({ key, label, href, icon: Icon }) => (
+            <DropdownMenuItem key={key} asChild>
+              <a href={href} target="_blank" rel="noopener noreferrer">
+                <Icon className="h-4 w-4" />
+                {label}
+              </a>
+            </DropdownMenuItem>
+          ))}
+          <DropdownMenuItem onSelect={() => void copyLink()}>
+            <Link2 className="h-4 w-4" />
+            {t("report.share.copyLink")}
+          </DropdownMenuItem>
+        </DropdownMenuContent>
+      </DropdownMenu>
+    );
   }
 
   const isCompact = variant === "compact";

@@ -35,7 +35,7 @@ function SectionSkeleton({ tall = false }: { tall?: boolean }) {
 }
 
 const HERO: Record<CountryCode, { forecast: string; reports: string }> = {
-  SK: { forecast: "/predpovede", reports: "/hlasenia" },
+  SK: { forecast: "/predpoved-okresy", reports: "/hlasenia" },
   CZ: { forecast: "/cz/predpoved-okresy", reports: "/cz/hlasenia" },
   AT: { forecast: "/at/predpoved-okresy", reports: "/at/hlasenia" },
   PL: { forecast: "/pl/predpoved-okresy", reports: "/pl/hlasenia" },

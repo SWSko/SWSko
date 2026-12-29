@@ -19,6 +19,12 @@ export type ReleaseNote = {
 
 export const RELEASE_NOTES: ReleaseNote[] = [
   {
+    id: "2026-12-29-prehladnejsie-predpovede",
+    area: "Predpovede",
+    title: "Prehľadnejšie predpovede",
+    text: "Tlačidlo Predpovede ti otvorí rovno počasie pre tvoju obec alebo okres. Predpoveď pre celé Slovensko a mapy nájdeš na vlastných kartách, porovnanie modelov je zbalené dole pre náročných.",
+  },
+  {
     id: "2026-12-29-graf-okresu",
     area: "Predpovede",
     title: "Prehľadnejší graf počasia",

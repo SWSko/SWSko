@@ -44,13 +44,15 @@ export default function TextForecast({
 
   return (
     <div className="rounded-xl border border-border bg-card/60 p-4">
-      <h2 className="mb-3 text-lg font-semibold">Okres {data.okres} – predpoveď textom</h2>
+      <h2 className="mb-3 text-lg font-semibold">Predpoveď textom</h2>
       <div className="grid gap-3 sm:grid-cols-3">
         {data.days.map((d) => (
           <div key={d.date}>
             <h3 className="text-sm font-semibold text-primary">
               {d.label}{" "}
               <span className="font-normal text-muted-foreground">
+                {/* dnešný text platí od tejto chvíle, karta dňa za celý deň */}
+                {d.label === "Dnes" ? "od teraz · " : ""}
                 {new Date(`${d.date}T12:00:00`).toLocaleDateString("sk-SK", {
                   weekday: "long",
                   day: "numeric",

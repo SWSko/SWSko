@@ -316,7 +316,11 @@ export function dayText(day: ConsensusHour[]): string[] {
     const lo = Math.min(...morning.map((h) => h.temp).filter(ok));
     if (Number.isFinite(lo)) t.push(`ráno okolo ${deg(lo)}`);
   }
-  if (hi.length) {
+  const end = day[day.length - 1]!.temp;
+  if (first >= 14) {
+    // denné maximum už bolo; „najviac“ by odporovalo teplote, ktorá sa práve meria
+    if (ok(end)) t.push(`do polnoci okolo ${deg(end)}`);
+  } else if (hi.length) {
     const max = Math.max(...hi);
     const hiH = dayHours.find((h) => h.temp === max)!;
     const lo = hiH.tempLo ?? max;

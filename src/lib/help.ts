@@ -332,7 +332,7 @@ export const HELP_TOPICS: HelpTopic[] = [
   {
     id: "predpovede",
     group: "predpovede",
-    title: "Predpoveď SWS",
+    title: "Predpoveď pre Slovensko",
     what: "Text a mapy, ktoré pre celé Slovensko píšu ľudia z nášho tímu.",
     to: "/predpovede",
     tips: [
@@ -342,7 +342,7 @@ export const HELP_TOPICS: HelpTopic[] = [
       },
       {
         title: "Ktorú predpoveď otvoriť",
-        text: "Zajtrajšok nájdeš tu, svoj okres v Modeloch podľa okresov, dážď hodinu po hodine v mapách ALADIN.",
+        text: "Celé Slovensko nájdeš tu, svoje miesto na karte Moja obec, dážď hodinu po hodine na karte Mapy.",
       },
       {
         title: "Predpoveď je odhad",
@@ -353,15 +353,15 @@ export const HELP_TOPICS: HelpTopic[] = [
   {
     id: "okres",
     group: "predpovede",
-    title: "Predpoveď podľa okresov",
-    what: "Sedem dní dopredu pre tvoj okres. Počítajú ju modely, meteorológ ju neupravuje.",
+    title: "Moja obec",
+    what: "Predpoveď pre tvoju obec alebo okres. Počítajú ju modely, meteorológ ju neupravuje.",
     to: "/predpoved-okresy",
     tips: [
       { title: "Vyber miesto", text: "Napíš obec alebo okres, alebo použi svoju polohu." },
       { title: "Ťukni na deň", text: "Rozbalia sa podrobnosti: zrážky, sneh, búrky aj vietor." },
       {
         title: "Zhoda modelov",
-        text: "Keď sa modely zhodujú, predpoveď je istejšia. Keď sa líšia, ber ju s rezervou.",
+        text: "Porovnanie modelov otvoríš dole v časti Pre náročných. Keď sa zhodujú, predpoveď je istejšia.",
       },
       { title: "Hodina po hodine", text: "Pás hodín potiahni do strany." },
     ],
@@ -369,7 +369,7 @@ export const HELP_TOPICS: HelpTopic[] = [
   {
     id: "mapy-modelov",
     group: "predpovede",
-    title: "Mapy ALADIN a ICON-EU",
+    title: "Mapy predpovede",
     what: "Predpoveď na mape. ALADIN je podrobnejší a vidí 3 dni, ICON-EU až 5 dní.",
     to: "/model-aladin",
     tips: [

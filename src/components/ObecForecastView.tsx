@@ -32,8 +32,8 @@ import { okresToSlug } from "@/lib/okres-slug";
 
 const MODEL_KEY = "sws-obec-model";
 const MODEL_TEXT: Record<OwnModelId, { name: string; hint: string }> = {
-  "icon-eu": { name: "ICON-EU", hint: "5 dní · mriežka 6,5 km" },
-  aladin: { name: "ALADIN", hint: "3 dni · mriežka 2,3 km" },
+  "icon-eu": { name: "ICON-EU", hint: "5 dní dopredu" },
+  aladin: { name: "ALADIN", hint: "3 dni, podrobnejší" },
 };
 
 const comma = (v: number, digits = 1) => v.toFixed(digits).replace(".", ",");
@@ -147,11 +147,11 @@ export default function ObecForecastView({
 
   return (
     <div className="mx-auto flex w-full min-w-0 max-w-6xl flex-col gap-5 px-4 py-6 sm:px-6 sm:py-10">
-      <ForecastTabs active="models" />
+      <ForecastTabs active="place" />
       <header>
         <h1 className="text-2xl font-bold sm:text-3xl">Počasie {obec}</h1>
         <p className="mt-1 text-sm text-muted-foreground">
-          Okres {okres} · predpoveď modelu priamo pre obec
+          Okres {okres} · automatická predpoveď priamo pre obec
         </p>
       </header>
 
@@ -203,6 +203,28 @@ export default function ObecForecastView({
               <Info className="mt-0.5 h-4 w-4 shrink-0" aria-hidden />
               Výpočet pre túto obec zatiaľ nie je hotový. Ukazujeme hodnoty pre okres {okres}.
             </p>
+          ) : null}
+
+          {view.text.length ? (
+            <section
+              aria-label="Predpoveď textom"
+              className="rounded-xl border border-border bg-card/60 p-4"
+            >
+              <h2 className="mb-3 text-lg font-semibold">Predpoveď textom</h2>
+              <div className="grid gap-3 sm:grid-cols-3">
+                {view.text.map((d) => (
+                  <div key={d.date}>
+                    <h3 className="text-sm font-semibold text-primary">
+                      {d.label}{" "}
+                      <span className="font-normal text-muted-foreground">{shortDate(d.date)}</span>
+                    </h3>
+                    <p className="mt-1 text-sm leading-relaxed text-foreground/90">
+                      {d.text.join(" ")}
+                    </p>
+                  </div>
+                ))}
+              </div>
+            </section>
           ) : null}
 
           <section aria-label="Predpoveď po dňoch">
@@ -259,28 +281,6 @@ export default function ObecForecastView({
               })}
             </ul>
           </section>
-
-          {view.text.length ? (
-            <section
-              aria-label="Predpoveď textom"
-              className="rounded-xl border border-border bg-card/60 p-4"
-            >
-              <h2 className="mb-3 text-lg font-semibold">Predpoveď textom</h2>
-              <div className="grid gap-3 sm:grid-cols-3">
-                {view.text.map((d) => (
-                  <div key={d.date}>
-                    <h3 className="text-sm font-semibold text-primary">
-                      {d.label}{" "}
-                      <span className="font-normal text-muted-foreground">{shortDate(d.date)}</span>
-                    </h3>
-                    <p className="mt-1 text-sm leading-relaxed text-foreground/90">
-                      {d.text.join(" ")}
-                    </p>
-                  </div>
-                ))}
-              </div>
-            </section>
-          ) : null}
 
           <section aria-label="Predpoveď po hodinách" className="min-w-0">
             <div className="mb-3 flex flex-wrap items-center justify-between gap-2">

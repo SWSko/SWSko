@@ -6,18 +6,9 @@ import { getProfile } from "@/lib/profiles.functions";
 import { useCurrentUser } from "@/hooks/useCurrentUser";
 import { usePageView } from "@/components/ViewCounter";
 import DistrictForecastView from "@/components/DistrictForecastView";
-import { LAST_OKRES, rememberPlace } from "@/lib/last-place";
+import { readPlace, rememberPlace } from "@/lib/last-place";
 import { findDistrict } from "@/lib/district-lookup";
 import { okresToSlug } from "@/lib/okres-slug";
-
-/** Posledný zvolený okres (aj pre neprihlásených) – pri ďalšej návšteve je predvyplnený. */
-const readLast = () => {
-  try {
-    return localStorage.getItem(LAST_OKRES);
-  } catch {
-    return null;
-  }
-};
 
 export const Route = createFileRoute("/predpoved-okresy")({
   validateSearch: (search: Record<string, unknown>) => ({
@@ -73,21 +64,34 @@ function DistrictForecastPage() {
   });
 
   const okres = search.okres ?? null;
-  const p = profile as { home_okres?: string | null; home_country?: string } | undefined;
+  const p = profile as
+    { home_okres?: string | null; home_obec?: string | null; home_country?: string } | undefined;
   const homeOkres =
     p?.home_okres && (p.home_country ?? "SK") === "SK" && findDistrict("SK", p.home_okres)
       ? p.home_okres
       : null;
+  const homeObec = homeOkres ? (p?.home_obec ?? null) : null;
 
-  // poradie: okres v odkaze → okres z profilu → posledný zvolený v tomto prehliadači
+  // poradie: miesto z profilu → posledné zvolené v tomto prehliadači; obec má prednosť pred okresom
   useEffect(() => {
     if (okres || authLoading || (isAuthed && !profileFetched)) return;
-    const home = (profile as { home_okres?: string | null } | undefined)?.home_okres;
-    const last = readLast();
-    const pick = home || (last && findDistrict("SK", last) ? last : null);
-    if (pick)
-      void navigate({ to: "/pocasie/$okres", params: { okres: okresToSlug(pick) }, replace: true });
-  }, [profile, profileFetched, isAuthed, authLoading, okres, navigate]);
+    const last = readPlace();
+    const place = homeOkres
+      ? { okres: homeOkres, obec: homeObec }
+      : last && findDistrict("SK", last.okres)
+        ? last
+        : null;
+    if (!place) return;
+    const slug = okresToSlug(place.okres);
+    // okresné mesto má úplnejšiu stránku okresu
+    if (place.obec && place.obec !== place.okres)
+      void navigate({
+        to: "/pocasie/$okres/$obec",
+        params: { okres: slug, obec: okresToSlug(place.obec) },
+        replace: true,
+      });
+    else void navigate({ to: "/pocasie/$okres", params: { okres: slug }, replace: true });
+  }, [homeOkres, homeObec, profileFetched, isAuthed, authLoading, okres, navigate]);
 
   const choose = (name: string) => {
     rememberPlace(name);

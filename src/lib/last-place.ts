@@ -1,5 +1,5 @@
 /** Posledné zvolené miesto v tomto prehliadači (úvod aj stránky predpovedí). */
-export const LAST_OKRES = "sws-forecast-okres";
+const LAST_OKRES = "sws-forecast-okres";
 const LAST_OBEC = "sws-forecast-obec";
 
 export type Place = { okres: string; obec: string | null };
