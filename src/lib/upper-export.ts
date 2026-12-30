@@ -80,11 +80,21 @@ function fitView(v: View, w: number, h: number, cover = false): View {
   };
 }
 
-export async function renderUpperImage(
+/** Pri Story videu zakrýva horný a dolný okraj rozhranie Instagramu, obsah je preto medzi nimi. */
+const STORY_SAFE = { top: 200, bottom: 220 };
+
+/**
+ * Nakreslí hotovú grafiku na plátno a nastaví mu rozmery.
+ * `video`: šírka 1080, v hlavičke veľký čas platnosti.
+ */
+export function paintUpper(
+  c: HTMLCanvasElement,
   inp: UpperImageInput,
   format: UpperImageFormat,
-): Promise<{ dataUrl: string; blob: Blob }> {
-  const W = format === "original" ? 1600 : format === "fb" ? 1200 : 1080;
+  video = false,
+) {
+  const W = format === "original" ? 1600 : format === "fb" && !video ? 1200 : 1080;
+  const safe = video && format === "story" ? STORY_SAFE : { top: 0, bottom: 0 };
   const k = W / 900;
   const pad = Math.round(36 * k * 0.8);
   const hdr = Math.round(120 * k * (format === "story" ? 1.25 : 1));
@@ -126,19 +136,21 @@ export async function renderUpperImage(
     );
     view = v;
   } else {
-    const H = format === "fb" ? 1200 : 1920;
-    mapH = H - hdr - ftr;
+    const H = format === "fb" ? W : 1920;
+    mapH = H - hdr - ftr - safe.top - safe.bottom;
     // Story na výšku: výrez vyplní celú plochu (bočné okraje sa orežú)
     view = fitView(inp.view, W, mapH, format === "story");
   }
   const H = hdr + mapH + ftr;
-  const c = document.createElement("canvas");
-  c.width = W;
-  c.height = H;
+  const fullH = H + safe.top + safe.bottom;
+  if (c.width !== W) c.width = W;
+  if (c.height !== fullH) c.height = fullH;
   const ctx = c.getContext("2d");
   if (!ctx) throw new Error("Obrázok sa nepodarilo vytvoriť.");
   ctx.fillStyle = "#0b1220";
-  ctx.fillRect(0, 0, W, H);
+  ctx.fillRect(0, 0, W, fullH);
+  ctx.save();
+  ctx.translate(0, safe.top);
 
   ctx.save();
   ctx.translate(0, hdr);
@@ -180,11 +192,18 @@ export async function renderUpperImage(
   const when = [
     m.init ? `Beh ${fmtInit(m.init)}` : null,
     Number.isFinite(step) ? `+${step} h` : null,
-    `platnosť ${fmtLocal(valid)}`,
+    video ? null : `platnosť ${fmtLocal(valid)}`,
   ]
     .filter(Boolean)
     .join(" · ");
-  ctx.fillText(when, pad, hdr * 0.78);
+  if (video) {
+    ctx.textAlign = "right";
+    ctx.fillText(when, W - pad, hdr * 0.82);
+    ctx.textAlign = "left";
+    ctx.fillStyle = "#ffffff";
+    ctx.font = `bold ${27 * k}px system-ui, sans-serif`;
+    ctx.fillText(fmtLocal(valid), pad, hdr * 0.82);
+  } else ctx.fillText(when, pad, hdr * 0.78);
 
   // päta: stupnica plochy, popis čiar, zdroje
   let y = hdr + mapH + 22 * k;
@@ -221,7 +240,15 @@ export async function renderUpperImage(
   ctx.font = `bold ${15 * k}px system-ui, sans-serif`;
   ctx.fillText("Severe Weather Slovakia · swsko.sk", W - pad, H - 18 * k);
   ctx.textAlign = "left";
+  ctx.restore();
+}
 
+export async function renderUpperImage(
+  inp: UpperImageInput,
+  format: UpperImageFormat,
+): Promise<{ dataUrl: string; blob: Blob }> {
+  const c = document.createElement("canvas");
+  paintUpper(c, inp, format);
   const blob = await new Promise<Blob>((res, rej) =>
     c.toBlob((b) => (b ? res(b) : rej(new Error("Obrázok sa nepodarilo vytvoriť."))), "image/png"),
   );

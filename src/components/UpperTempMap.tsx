@@ -1,6 +1,6 @@
 import { logError } from "@/lib/log-error";
 import MapFullscreen from "@/components/MapFullscreen";
-import { useCallback, useEffect, useMemo, useRef, useState } from "react";
+import { Suspense, useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { MapContainer, TileLayer, useMap, useMapEvents, Popup } from "react-leaflet";
 import L from "leaflet";
 import "leaflet/dist/leaflet.css";
@@ -66,6 +66,11 @@ import { fmtC } from "@/lib/format-num";
 import { aladinBase } from "@/lib/aladin";
 import { fetchUpperFrame, fetchUpperMeta } from "@/lib/upper-data";
 import { refitOnRotate } from "@/lib/map-rotate";
+import { lazyRetry } from "@/lib/lazy-retry";
+import { useIsStaff } from "@/hooks/useIsStaff";
+
+// výroba videa je len pre admina, ostatným sa jej kód vôbec nesťahuje
+const UpperVideoExport = lazyRetry(() => import("@/components/UpperVideoExport"));
 
 const fmtTime = (iso: string) =>
   new Date(iso).toLocaleString("sk-SK", {
@@ -381,6 +386,7 @@ export default function UpperTempMap() {
     mapRef.current = m;
   }, []);
   const qc = useQueryClient();
+  const { isAdmin } = useIsStaff();
 
   const mq = useQuery(metaOptions(model));
   const m = mq.data;
@@ -467,6 +473,17 @@ export default function UpperTempMap() {
   });
   const here = probe && meta && fr ? probeAt(meta.grid, fr, probe.lat, probe.lng) : null;
 
+  const currentView = (): View | null => {
+    const b = mapRef.current?.getBounds();
+    return b
+      ? {
+          s: Math.max(-85, b.getSouth()),
+          n: Math.min(85, b.getNorth()),
+          w: b.getWest(),
+          e: b.getEast(),
+        }
+      : null;
+  };
   const exportBtn = (
     <Button
       size="sm"
@@ -474,15 +491,7 @@ export default function UpperTempMap() {
       disabled={!meta || !fr || !lines}
       onClick={() => {
         if (!meta || !fr || !lines) return;
-        const b = mapRef.current?.getBounds();
-        const view: View = b
-          ? {
-              s: Math.max(-85, b.getSouth()),
-              n: Math.min(85, b.getNorth()),
-              w: b.getWest(),
-              e: b.getEast(),
-            }
-          : { s: 36, n: 69, w: -13, e: 38 };
+        const view = currentView() ?? { s: 36, n: 69, w: -13, e: 38 };
         setPreview({ meta, frame: fr, index: f, level, fill, lines, view, borders, sk });
       }}
     >
@@ -497,6 +506,18 @@ export default function UpperTempMap() {
       .filter((k) => lineOn[k])
       .map((k) => LINE_LABEL[k].toLowerCase()),
   ].join(" · ");
+  const videoBtn = isAdmin && m && count > 1 && (
+    <Suspense fallback={null}>
+      <UpperVideoExport
+        input={{ meta: m.meta, level, fill, lineOn, borders, sk }}
+        layers={layerSummary}
+        current={f}
+        getView={currentView}
+        loadFrame={(i) => qc.fetchQuery(frameOptions(m, level, i))}
+        onOpen={() => setPlaying(false)}
+      />
+    </Suspense>
+  );
   const layerControls = (
     <div className="flex flex-wrap items-center gap-2">
       <div
@@ -581,7 +602,10 @@ export default function UpperTempMap() {
           ))}
         </div>
         <div className="hidden sm:contents">{layerControls}</div>
-        <div className="ml-auto hidden sm:block">{exportBtn}</div>
+        <div className="ml-auto hidden flex-wrap gap-2 sm:flex">
+          {videoBtn}
+          {exportBtn}
+        </div>
       </div>
 
       <details className="group rounded-lg border border-border sm:hidden">
@@ -689,7 +713,10 @@ export default function UpperTempMap() {
         </div>
       )}
 
-      <div className="flex justify-end sm:hidden">{exportBtn}</div>
+      <div className="flex flex-wrap justify-end gap-2 sm:hidden">
+        {videoBtn}
+        {exportBtn}
+      </div>
 
       {meta && Date.now() - Date.parse(meta.generatedAt) > 18 * 60 * 60_000 && (
         <p className="text-xs text-muted-foreground">

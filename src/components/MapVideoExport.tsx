@@ -18,6 +18,7 @@ import {
   type VideoFrame,
 } from "@/lib/map-video";
 import type { VideoOutput } from "@/lib/map-video-encode";
+import { saveVideo } from "@/lib/save-video";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
@@ -226,24 +227,7 @@ export default function MapVideoExport({ kind }: { kind: VideoKind }) {
   };
   const save = async () => {
     if (!result) return;
-    // File delivery must begin on the fresh user click, not after rendering awaits.
-    const file = new File([result.blob], result.filename, { type: result.blob.type });
-    if (matchMedia("(pointer: coarse)").matches && navigator.canShare?.({ files: [file] })) {
-      try {
-        await navigator.share({ files: [file], title: VIDEO_TITLES[kind] });
-        return;
-      } catch (e) {
-        if (e instanceof DOMException && e.name === "AbortError") return;
-      }
-    }
-    const url = URL.createObjectURL(result.blob);
-    const link = document.createElement("a");
-    link.href = url;
-    link.download = result.filename;
-    document.body.appendChild(link);
-    link.click();
-    link.remove();
-    setTimeout(() => URL.revokeObjectURL(url), 30_000);
+    await saveVideo(result.blob, result.filename, VIDEO_TITLES[kind]);
   };
   return (
     <>
