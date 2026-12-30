@@ -1,6 +1,7 @@
 import { createServerFn } from "@tanstack/react-start";
 import { z } from "zod";
 import { requireSupabaseAuth } from "@/integrations/supabase/auth-middleware";
+import { articleImage } from "./article-image";
 import { assertStaff } from "./staff-check";
 import { createServerSupabaseClient, slugify } from "./supabase-helpers";
 
@@ -52,13 +53,15 @@ export const listArticles = createServerFn({ method: "GET" }).handler(async () =
   const { data, error } = await supabase
     .from("articles")
     .select(
-      "id, title, slug, perex, image_url, status, published_at, created_at, category:category_id(id, name, slug)",
+      "id, title, slug, perex, image_url, status, published_at, created_at, updated_at, category:category_id(id, name, slug)",
     )
     .eq("status", "published")
     .order("published_at", { ascending: false });
 
   if (error) throw error;
-  return z.array(articleListItemSchema).parse(data ?? []);
+  return z
+    .array(articleListItemSchema)
+    .parse((data ?? []).map((a) => ({ ...a, image_url: articleImage(a) })));
 });
 
 export const getArticleBySlug = createServerFn({ method: "GET" })
@@ -68,7 +71,7 @@ export const getArticleBySlug = createServerFn({ method: "GET" })
     const { data: article, error } = await supabase
       .from("articles")
       .select(
-        "id, title, slug, perex, content, image_url, images, status, published_at, created_at, author_id, category_id, category:category_id(id, name, slug)",
+        "id, title, slug, perex, content, image_url, images, status, published_at, created_at, updated_at, author_id, category_id, category:category_id(id, name, slug)",
       )
       .eq("slug", data.slug)
       .eq("status", "published")
@@ -76,7 +79,7 @@ export const getArticleBySlug = createServerFn({ method: "GET" })
 
     if (error) throw error;
     if (!article) return null;
-    return articleDetailSchema.parse(article);
+    return articleDetailSchema.parse({ ...article, image_url: articleImage(article) });
   });
 
 export const listAllArticles = createServerFn({ method: "GET" })

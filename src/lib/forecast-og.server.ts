@@ -84,7 +84,7 @@ export function forecastDate(title: string, publishedAt: Date): Date {
 
 type Ctx = CanvasRenderingContext2D;
 
-function wrap(ctx: Ctx, text: string, maxW: number): string[] {
+export function wrap(ctx: Ctx, text: string, maxW: number): string[] {
   const lines: string[] = [];
   let line = "";
   // delíme len na bežných medzerách – nezlomiteľné (napr. v dátume) držia spolu

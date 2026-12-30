@@ -19,6 +19,12 @@ export type ReleaseNote = {
 
 export const RELEASE_NOTES: ReleaseNote[] = [
   {
+    id: "2026-12-30-videa-v-aktualitach",
+    area: "Aktuality",
+    title: "Videá v aktualitách",
+    text: "V aktualitách odteraz nájdeš aj videá, ktoré si prehráš priamo v článku. Články bez fotky majú obrázok s nadpisom a krátkym popisom, takže hneď vidíš, o čom sú.",
+  },
+  {
     id: "2026-12-30-presnejsie-maxima",
     area: "Predpoveď",
     title: "Presnejšie denné teploty",

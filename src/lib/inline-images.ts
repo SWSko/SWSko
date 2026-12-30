@@ -1,9 +1,11 @@
 export type ContentBlock =
-  { type: "text"; text: string } | { type: "image"; url: string; alt: string };
+  | { type: "text"; text: string }
+  | { type: "image"; url: string; alt: string }
+  | { type: "video"; url: string; alt: string };
 
-const IMG_RE = /^!\[([^\]]*)\]\((https?:\/\/[^\s)]+)\)$/;
+const MEDIA_RE = /^!(video)?\[([^\]]*)\]\((https?:\/\/[^\s)]+)\)$/;
 
-/** Rozdelí text na odseky a obrázky vložené značkou ![popis](url) na samostatnom riadku. */
+/** Rozdelí text na odseky, obrázky ![popis](url) a videá !video[popis](url) na samostatnom riadku. */
 export function parseContent(content: string): ContentBlock[] {
   const blocks: ContentBlock[] = [];
   let buf: string[] = [];
@@ -14,20 +16,20 @@ export function parseContent(content: string): ContentBlock[] {
     buf = [];
   };
   for (const line of (content ?? "").split("\n")) {
-    const m = line.trim().match(IMG_RE);
+    const m = line.trim().match(MEDIA_RE);
     if (m) {
       flush();
-      blocks.push({ type: "image", alt: m[1], url: m[2] });
+      blocks.push({ type: m[1] ? "video" : "image", alt: m[2], url: m[3] });
     } else buf.push(line);
   }
   flush();
   return blocks;
 }
 
-/** Odstráni značky obrázkov (pre náhľady, popisy a zdieľanie). */
+/** Odstráni značky obrázkov a videí (pre náhľady, popisy a zdieľanie). */
 export function stripImageMarkers(content: string): string {
   return (content ?? "")
-    .replace(/!\[[^\]]*\]\([^)]*\)/g, "")
+    .replace(/!(?:video)?\[[^\]]*\]\([^)]*\)/g, "")
     .replace(/\n{3,}/g, "\n\n")
     .trim();
 }

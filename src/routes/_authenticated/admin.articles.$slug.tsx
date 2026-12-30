@@ -2,6 +2,7 @@ import { createFileRoute, useParams, useRouter } from "@tanstack/react-router";
 import { useEffect, useState } from "react";
 import { useServerFn } from "@tanstack/react-start";
 import { getArticleBySlugForEdit, saveArticle, type ArticleDetail } from "@/lib/articles.functions";
+import { articleDescription } from "@/lib/article-image";
 import { slugify } from "@/lib/supabase-helpers";
 import { publishNotification } from "@/lib/notifications.functions";
 import { notifyWithToast } from "@/lib/push-result-toast";
@@ -58,6 +59,7 @@ function AdminArticleEditPage() {
     published_at: new Date().toISOString(),
   });
   const [error, setError] = useState<string | null>(null);
+  const [uploading, setUploading] = useState(false);
 
   useEffect(() => {
     if (!isNew) {
@@ -117,7 +119,11 @@ function AdminArticleEditPage() {
             data: {
               type: "article",
               title: `Nová aktualita: ${form.title}`.slice(0, PUSH_TITLE_MAX),
-              body: (form.perex || form.content || "").slice(0, 160),
+              body: articleDescription({
+                title: form.title ?? "",
+                perex: form.perex ?? null,
+                content: form.content ?? "",
+              }).slice(0, 160),
               url: `/aktuality/${form.slug}`,
             },
           }),
@@ -198,12 +204,20 @@ function AdminArticleEditPage() {
                     required
                     className="bg-background"
                     rows={12}
+                    allowVideo
+                    onUploading={setUploading}
                   />
                 </div>
                 <ImageUpload
                   value={form.image_url ?? ""}
                   onChange={(url) => setForm((f) => ({ ...f, image_url: url }))}
                 />
+                {!form.image_url && (
+                  <p className="-mt-3 text-xs text-muted-foreground">
+                    Bez obrázka sa po zverejnení vytvorí automaticky, s nadpisom a perexom (ak perex
+                    chýba, so začiatkom článku).
+                  </p>
+                )}
                 <div className="space-y-3 rounded-lg border border-border p-4">
                   <p className="text-sm font-medium text-foreground">Ďalšie obrázky (galéria)</p>
                   {(form.images ?? []).length > 0 && (
@@ -288,7 +302,7 @@ function AdminArticleEditPage() {
                   </div>
                 </div>
                 {error && <p className="text-sm text-destructive">{error}</p>}
-                <Button type="submit" disabled={saving}>
+                <Button type="submit" disabled={saving || uploading}>
                   {saving ? (
                     <Loader2Icon className="mr-2 h-4 w-4 animate-spin" />
                   ) : (
