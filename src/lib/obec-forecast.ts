@@ -7,6 +7,7 @@ import {
   type OwnModelId,
 } from "@/lib/district-forecast.data";
 import type { PrecipType } from "@/lib/district-forecast.types";
+import { correctDays, correctTemps } from "@/lib/icon-correction";
 import { okresToSlug } from "@/lib/okres-slug";
 import { buildDays, consensus, type TextDay } from "@/lib/text-forecast";
 
@@ -74,14 +75,17 @@ export async function fetchObecForecast(
     if (res.ok) {
       const file = (await res.json()) as ObceFile;
       const o = file.obce[obec];
-      if (o)
+      if (o) {
+        // skúšobná korekcia denných maxím platí len pre ICON-EU
+        const t = model === "icon-eu" ? correctTemps(file.times, o.t, o.n) : o.t;
         return {
           run: file.run,
           times: file.times,
-          series: o,
-          days: o.days,
+          series: { ...o, t },
+          days: t === o.t ? o.days : correctDays(o.days, file.times, o.t, t),
           at: { lat: o.lat, lon: o.lon },
         };
+      }
     }
   } catch {
     /* skúsime okresné mesto */

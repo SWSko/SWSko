@@ -351,6 +351,8 @@ export default function ObecForecastView({
             Výpočet {MODEL_TEXT[model!].name} z {run}. Automatická predpoveď bez úpravy
             meteorológom. Model má terén zjednodušený, preto sa teplota v kopcoch a dolinách môže
             líšiť o niekoľko stupňov.
+            {model === "icon-eu" &&
+              " Denné maximá ICON-EU skúšobne zvyšujeme o 1 až 2 °C podľa oblačnosti, lebo ich model podhodnocuje."}
           </p>
         </>
       )}

@@ -6,6 +6,7 @@ import type {
   PrecipType,
 } from "@/lib/district-forecast.types";
 import { aladinBase } from "@/lib/aladin";
+import { correctDays, correctTemps } from "@/lib/icon-correction";
 import { openMeteoError } from "@/lib/open-meteo-error";
 
 export const FORECAST_DAYS = 7;
@@ -166,7 +167,34 @@ async function fetchDistricts(path: string): Promise<AladinDistricts | null> {
 /** ALADIN 2,3 km (scripts/aladin → districts.json). */
 export const fetchAladinDistricts = () => fetchDistricts("districts.json");
 /** ICON-EU 6,5 km (scripts/icon → icon-eu/districts.json) – hlavný model predpovedí. */
-export const fetchIconDistricts = () => fetchDistricts("icon-eu/districts.json");
+export async function fetchIconDistricts(): Promise<AladinDistricts | null> {
+  const data = await fetchDistricts("icon-eu/districts.json");
+  return data && correctIconDistricts(data);
+}
+
+/** Skúšobná korekcia denných maxím (icon-correction.ts) v hodinách aj dňoch okresných miest. */
+export function correctIconDistricts(data: AladinDistricts): AladinDistricts {
+  const hourly = data.hourly;
+  if (!hourly) return data;
+  const { times } = hourly;
+  const temps = Object.fromEntries(
+    Object.entries(hourly.districts).map(([name, s]) => [name, correctTemps(times, s.t, s.n)]),
+  );
+  return {
+    ...data,
+    districts: data.districts.map((d) => {
+      const before = hourly.districts[d.name]?.t;
+      const after = temps[d.name];
+      return before && after ? { ...d, days: correctDays(d.days, times, before, after) } : d;
+    }),
+    hourly: {
+      times,
+      districts: Object.fromEntries(
+        Object.entries(hourly.districts).map(([name, s]) => [name, { ...s, t: temps[name]! }]),
+      ),
+    },
+  };
+}
 
 /** Vlastné modely v poradí dôležitosti: ICON-EU hlavný, ALADIN vedľajší. */
 export const OWN_MODELS = [

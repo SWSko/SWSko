@@ -19,6 +19,12 @@ export type ReleaseNote = {
 
 export const RELEASE_NOTES: ReleaseNote[] = [
   {
+    id: "2026-12-30-presnejsie-maxima",
+    area: "Predpoveď",
+    title: "Presnejšie denné teploty",
+    text: "Model ICON-EU dával na Slovensku cez deň nižšie teploty, než sa naozaj namerali. Najvyššiu dennú teplotu preto skúšobne upravujeme: pri slnečnom počasí o 2 °C a pri zamračenom o 1 °C vyššie.",
+  },
+  {
     id: "2026-12-29-tablet-na-sirku",
     area: "Aplikácia",
     title: "Aplikácia aj na šírku",

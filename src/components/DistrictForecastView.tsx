@@ -756,8 +756,11 @@ export default function DistrictForecastView({
                     .{country === "SK" ? " Predpoveď platí pre okresné mesto." : ""} Krátkodobé
                     modely (ICON-D2, HARMONIE, ALADIN) pokrývajú len prvé 2–3 dni, ICON-EU 5 dní.
                     Sneh je odhad z modelu (cm nového snehu), šanca na búrky je odhad z modelovej
-                    energie CAPE a zrážok. Ide o surové výstupy modelov bez úpravy meteorológom.
-                    Aktualizované{" "}
+                    energie CAPE a zrážok. Ide o výstupy modelov bez úpravy meteorológom
+                    {data.models.some((m) => m.id === "icon-eu")
+                      ? "; len denné maximá ICON-EU skúšobne zvyšujeme o 1 až 2 °C podľa oblačnosti"
+                      : ""}
+                    . Aktualizované{" "}
                     {new Date(data.updatedAt).toLocaleString("sk-SK", {
                       timeZone: "Europe/Bratislava",
                       dateStyle: "short",
