@@ -339,20 +339,21 @@ export default function PrecipMap({ country = "SK" }: { country?: CountryCode } 
     [cellOkres, resolveOkres],
   );
 
-  /** Intenzita zrážok v okrese (dBZ). */
+  /**
+   * Intenzita zrážok v okrese (dBZ) zo všetkých jeho mokrých buniek. Zhluky z `analysis` sa nehodia:
+   * erózia im odreže slabé okraje a okres by vyšiel silnejší.
+   */
   const okresPeak = useMemo(() => {
     const all = new Map<string, number[]>();
-    if (!grid?.dbz || !analysis) return new Map<string, number>();
-    for (const c of analysis.cells)
-      for (const p of c.pixels) {
-        const o = okresAt(grid, p.idx);
-        const v = grid.dbz[p.idx] ?? 0;
-        if (!o || !v) continue;
-        if (!all.has(o)) all.set(o, []);
-        all.get(o)!.push(v);
-      }
+    if (!grid?.dbz) return new Map<string, number>();
+    grid.dbz.forEach((v, idx) => {
+      const o = v ? okresAt(grid, idx) : null;
+      if (!o) return;
+      if (!all.has(o)) all.set(o, []);
+      all.get(o)!.push(v);
+    });
     return new Map([...all].map(([o, list]) => [o, districtPeak(list)]));
-  }, [grid, analysis, okresAt]);
+  }, [grid, okresAt]);
 
   const areas = useMemo(
     () => new Map(index.map((i) => [i.name, featureAreaKm2(i.feature)])),
