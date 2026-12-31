@@ -32,7 +32,7 @@ const SK_SEAT = new Map(
 /**
  * Bod pre predpoveď okresu: na Slovensku okresné mesto (ťažisko okresu býva v horách,
  * až o 300 m vyššie – minimá a maximá by nesedeli tam, kde ľudia žijú).
- * Mestské okresy Bratislavy a Košíc ostávajú pri ťažisku.
+ * Mestské okresy Bratislavy a Košíc ostávajú pri ťažisku, len Košice I majú bod v centre (ťažisko je v lesoch).
  */
 export function forecastPoint(country: CountryCode, name: string): DistrictCenter | undefined {
   if (country === "SK") {

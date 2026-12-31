@@ -19,6 +19,12 @@ export type ReleaseNote = {
 
 export const RELEASE_NOTES: ReleaseNote[] = [
   {
+    id: "2026-12-31-poloha-miest",
+    area: "Predpovede",
+    title: "Presnejšia predpoveď pre mestá",
+    text: "Predpoveď pre okresné mestá sa počítala z bodov, ktoré pri horách ležali aj stovky metrov nad mestom. Teraz sa berie priamo z miesta, kde mesto leží, takže teploty by mali sedieť lepšie.",
+  },
+  {
     id: "2026-12-31-presnejsie-okresy",
     area: "Zrážky",
     title: "Presnejšia sila aj druh zrážok",
