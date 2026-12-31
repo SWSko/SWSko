@@ -173,7 +173,9 @@ export default function PrecipMap({ country = "SK" }: { country?: CountryCode } 
     const loadFrames = () => {
       void (async () => {
         // primárny zdroj: radar SHMÚ (len SK), záloha: RainViewer
-        const shmu = country === "SK" ? await fetchShmuFrames() : [];
+        const fresh = country === "SK" ? await fetchShmuFrames() : [];
+        // keď sa obnova nepodarí, ostávajú naposledy známe snímky
+        const shmu = fresh.length ? fresh : shmuFramesRef.current;
         shmuFramesRef.current = shmu;
         const list = shmu.length ? shmu.map((f) => f.time) : await fetchPrecipFrames();
         if (cancel) return;
@@ -258,6 +260,17 @@ export default function PrecipMap({ country = "SK" }: { country?: CountryCode } 
     const t = window.setInterval(load, 5 * 60 * 1000);
     return () => window.clearInterval(t);
   }, [load, framesTried]);
+
+  // po neúspechu skúšame ďalej sami, netreba obnovovať stránku
+  useEffect(() => {
+    if (!failed) return;
+    const t = window.setInterval(load, 20_000);
+    window.addEventListener("online", load);
+    return () => {
+      window.clearInterval(t);
+      window.removeEventListener("online", load);
+    };
+  }, [failed, load]);
 
   // index okresov s bounding boxmi (rýchle vyhľadanie okresu pre bod)
   const index = useMemo<Indexed[]>(() => {

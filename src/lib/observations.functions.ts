@@ -54,23 +54,35 @@ async function fetchMetar(): Promise<StationReading[]> {
 /** Reálne namerané teploty — primárne SHMÚ open data, záložne letiskové METAR. */
 export const getSkObservations = createServerFn({ method: "GET" }).handler(
   async (): Promise<StationReading[]> => {
-    setResponseHeader("Cache-Control", "public, max-age=60, s-maxage=300");
-    return cached("sk-observations", 5 * 60_000, async () => {
-      try {
-        const { fetchShmuReadings } = await import("@/lib/shmu-current.server");
-        const shmu = await fetchShmuReadings();
-        if (shmu.length) return shmu;
-      } catch {
-        // pokračujeme záložným zdrojom
-      }
-      try {
-        return await fetchMetar();
-      } catch {
-        return [];
-      }
-    });
+    const { value, degraded } = await loadSkObservations();
+    // náhradné údaje sa nesmú uložiť v prehliadači ani CDN, inak by „výpadok“ pretrval minúty
+    setResponseHeader("Cache-Control", degraded ? "no-store" : "public, max-age=60, s-maxage=300");
+    return value;
   },
 );
+
+/** Posledné dobré merania tejto inštancie; čas merania v nich ostáva pravdivý. */
+let lastShmu: { at: number; value: StationReading[] } | null = null;
+
+async function loadSkObservations(): Promise<{ value: StationReading[]; degraded: boolean }> {
+  try {
+    const value = await cached("sk-observations", 5 * 60_000, async () => {
+      const { fetchShmuReadings } = await import("@/lib/shmu-current.server");
+      for (let attempt = 0; attempt < 2; attempt++) {
+        const shmu = await fetchShmuReadings().catch(() => []);
+        if (shmu.length) return shmu;
+      }
+      throw new Error("SHMÚ bez meraní"); // chyba sa do cache neuloží
+    });
+    lastShmu = { at: Date.now(), value };
+    return { value, degraded: false };
+  } catch {
+    if (lastShmu && Date.now() - lastShmu.at < 30 * 60_000)
+      return { value: lastShmu.value, degraded: true };
+    const value = await cached("sk-observations-metar", 60_000, fetchMetar).catch(() => []);
+    return { value, degraded: true };
+  }
+}
 
 export type DailyExtreme = { name: string; temp: number; time: string };
 export type DailyExtremes = { max: DailyExtreme | null; min: DailyExtreme | null };

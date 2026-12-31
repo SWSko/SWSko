@@ -76,7 +76,7 @@ function fileToIso(key: string): string {
 
 async function listPrefix(bucket: string, prefix: string): Promise<string[]> {
   const url = `${bucket}?list-type=2&prefix=${encodeURIComponent(prefix)}&max-keys=1000`;
-  const res = await fetch(url);
+  const res = await fetch(url, { signal: AbortSignal.timeout(8000) });
   if (!res.ok) throw new Error(`OPERA radar: HTTP ${res.status}`);
   const xml = await res.text();
   const keys: string[] = [];

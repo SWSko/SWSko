@@ -18,6 +18,7 @@ import {
   type ReportImageResult,
 } from "@/lib/report-image";
 import { drawDbzScale } from "@/lib/dbz-scale";
+import { fetchRadarFrames, type RadarFrame } from "@/lib/radar-frames";
 const W = 1200;
 const ACCENT = "#38bdf8";
 
@@ -67,9 +68,10 @@ export async function loadLatestRadarFrame(
 }> {
   try {
     const framesUrl = `/api/public/radar/shmu/frames${product === "zmax" ? "?p=zmax" : ""}`;
-    const res = await (environment?.fetch(framesUrl) ?? fetch(framesUrl));
-    const data = (await res.json()) as { frames?: { file: string; time: string }[] };
-    const frame = (data.frames ?? []).at(-1);
+    const frames = environment
+      ? ((await (await environment.fetch(framesUrl)).json()) as { frames?: RadarFrame[] }).frames
+      : await fetchRadarFrames(framesUrl);
+    const frame = (frames ?? []).at(-1);
     if (!frame) return { image: null, time: null };
     const image = await loadImage(
       `/api/public/radar/shmu/image?c=2&f=${encodeURIComponent(frame.file)}`,

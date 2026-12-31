@@ -1,3 +1,4 @@
+import { useRadarFrames, useRadarImages } from "@/hooks/useRadarFrames";
 import { logError } from "@/lib/log-error";
 import { useEffect, useMemo, useRef, useState } from "react";
 import { MapContainer, GeoJSON, ImageOverlay, useMap } from "react-leaflet";
@@ -9,7 +10,7 @@ import { DISTRICT_BASE_STYLE } from "@/lib/geo-utils";
 import RadarOutline from "@/components/RadarOutline";
 import { SHMU_BOUNDS } from "@/lib/radar-image";
 
-type ShmuFrame = { file: string; time: string };
+const imageUrl = (file: string) => `/api/public/radar/shmu/image?c=2&f=${encodeURIComponent(file)}`;
 
 const SHMU_LATLNG_BOUNDS: L.LatLngBoundsExpression = [
   [SHMU_BOUNDS.south, SHMU_BOUNDS.west],
@@ -72,10 +73,16 @@ export default function RadarWidget({
   dark?: boolean;
 }) {
   const [geo, setGeo] = useState<FeatureCollection | null>(null);
-  const [frames, setFrames] = useState<ShmuFrame[]>([]);
-  const [index, setIndex] = useState(0);
-  const [loading, setLoading] = useState(true);
-  const [failed, setFailed] = useState(false);
+  const {
+    frames,
+    index,
+    setIndex,
+    loading,
+    failed: noFrames,
+    reload,
+  } = useRadarFrames("/api/public/radar/shmu/frames", anim ? 8 : 1, 2 * 60 * 1000);
+  const { loaded, failed: noImages, shown } = useRadarImages(frames, index, imageUrl);
+  const failed = noFrames || noImages;
   const animRef = useRef<number | null>(null);
 
   useWakeLock();
@@ -93,31 +100,6 @@ export default function RadarWidget({
     };
   }, []);
 
-  const load = () => {
-    setLoading(true);
-    fetch("/api/public/radar/shmu/frames")
-      .then((r) => r.json() as Promise<{ frames?: ShmuFrame[] }>)
-      .then((d) => {
-        const list = (d.frames ?? []).slice(anim ? -8 : -1);
-        if (!list.length) {
-          setFailed(true);
-          return;
-        }
-        setFailed(false);
-        setFrames(list);
-        setIndex(list.length - 1);
-      })
-      .catch(() => setFailed(true))
-      .finally(() => setLoading(false));
-  };
-
-  useEffect(() => {
-    load();
-    const t = window.setInterval(load, 2 * 60 * 1000);
-    return () => window.clearInterval(t);
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [anim]);
-
   useEffect(() => {
     if (!anim || frames.length < 2) return;
     animRef.current = window.setInterval(() => {
@@ -126,7 +108,7 @@ export default function RadarWidget({
     return () => {
       if (animRef.current) window.clearInterval(animRef.current);
     };
-  }, [anim, frames.length]);
+  }, [anim, frames.length, setIndex]);
 
   const activeTime = useMemo(() => {
     const f = frames[Math.min(index, frames.length - 1)];
@@ -170,15 +152,17 @@ export default function RadarWidget({
           </>
         ) : null}
 
-        {frames.map((f, i) => (
-          <ImageOverlay
-            key={f.file}
-            url={`/api/public/radar/shmu/image?c=2&f=${encodeURIComponent(f.file)}`}
-            bounds={SHMU_LATLNG_BOUNDS}
-            opacity={i === index ? 0.9 : 0}
-            zIndex={400 + i}
-          />
-        ))}
+        {frames.map((f, i) =>
+          loaded[f.file] ? (
+            <ImageOverlay
+              key={f.file}
+              url={loaded[f.file]!}
+              bounds={SHMU_LATLNG_BOUNDS}
+              opacity={i === shown ? 0.9 : 0}
+              zIndex={400 + i}
+            />
+          ) : null,
+        )}
 
         {geo ? <RadarOutline geo={geo} /> : null}
       </MapContainer>
@@ -195,7 +179,7 @@ export default function RadarWidget({
           </span>
           <button
             type="button"
-            onClick={load}
+            onClick={reload}
             aria-label="Obnoviť radar"
             className="pointer-events-auto inline-flex h-14 w-14 items-center justify-center rounded-2xl border border-border/70 bg-card/85 text-foreground backdrop-blur active:scale-95"
           >

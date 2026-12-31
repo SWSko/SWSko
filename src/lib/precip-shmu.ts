@@ -3,16 +3,17 @@
  * Mapa zrážok tak počíta s rovnakými dátami ako automatické hlásenia.
  */
 import type { PrecipGrid } from "@/lib/precip-field";
+import { fetchRadarFrames } from "@/lib/radar-frames";
 
 export type ShmuFrame = { file: string; time: number };
 
 /** Dostupné radarové snímky SHMÚ (najnovší posledný). */
 export async function fetchShmuFrames(): Promise<ShmuFrame[]> {
   try {
-    const res = await fetch("/api/public/radar/shmu/frames");
-    if (!res.ok) return [];
-    const data = (await res.json()) as { frames?: { file: string; time: string }[] };
-    return (data.frames ?? [])
+    const frames = await fetchRadarFrames("/api/public/radar/shmu/frames", {
+      retryDelays: [1000, 3000],
+    });
+    return frames
       .map((f) => ({ file: f.file, time: Date.parse(f.time) }))
       .filter((f) => Number.isFinite(f.time));
   } catch {
@@ -20,8 +21,17 @@ export async function fetchShmuFrames(): Promise<ShmuFrame[]> {
   }
 }
 
-/** Mriežka intenzity zrážok pre daný snímok (bez parametra najnovší). */
+/** Mriežka intenzity zrážok pre daný snímok (bez parametra najnovší); krátke zlyhanie skúsi znova. */
 export async function fetchShmuPrecipGridClient(file?: string): Promise<PrecipGrid | null> {
+  for (let attempt = 0; attempt < 3; attempt++) {
+    if (attempt) await new Promise((resolve) => setTimeout(resolve, 1500 * attempt));
+    const grid = await loadGrid(file);
+    if (grid) return grid;
+  }
+  return null;
+}
+
+async function loadGrid(file?: string): Promise<PrecipGrid | null> {
   try {
     const res = await fetch(
       `/api/public/radar/shmu/grid${file ? `?f=${encodeURIComponent(file)}` : ""}`,

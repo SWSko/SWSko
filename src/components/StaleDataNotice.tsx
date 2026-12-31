@@ -6,8 +6,11 @@ import { getSkObservations } from "@/lib/observations.functions";
 import { shmuFreshness } from "@/lib/observation-freshness";
 import { useT } from "@/i18n";
 
+/** Koľko načítaní po sebe musí potvrdiť staré merania, kým to oznámime. */
+const CONFIRMATIONS = 3;
+
 /**
- * Upozorní na staré merania; so `showAge` ukáže čas posledného merania aj pri čerstvých.
+ * Upozorní na staré merania, až keď ich potvrdí viac načítaní po sebe (jedno zlyhanie nestačí); so `showAge` ukáže čas posledného merania aj pri čerstvých.
  * Vek meraní nemusí zodpovedať veku súboru: zdroj môže publikovať oneskorene.
  */
 export default function StaleDataNotice({ showAge = false }: { showAge?: boolean }) {
@@ -16,7 +19,8 @@ export default function StaleDataNotice({ showAge = false }: { showAge?: boolean
   const [mounted, setMounted] = useState(false);
   useEffect(() => setMounted(true), []);
 
-  const { data, isLoading } = useQuery({
+  const [staleChecks, setStaleChecks] = useState(0);
+  const { data, dataUpdatedAt, refetch } = useQuery({
     queryKey: ["sk-observations"],
     queryFn: () => fetchObs(),
     refetchInterval: 2 * 60_000,
@@ -25,10 +29,21 @@ export default function StaleDataNotice({ showAge = false }: { showAge?: boolean
     refetchOnWindowFocus: true,
   });
 
-  if (!mounted || isLoading) return null;
+  const { newest, ageMinutes: ageMin, stale } = shmuFreshness(data ?? []);
+  useEffect(() => {
+    if (!data) return;
+    setStaleChecks((n) => (stale ? n + 1 : 0));
+    // každé nové načítanie je jedno potvrdenie
+  }, [data, dataUpdatedAt, stale]);
+  useEffect(() => {
+    // potvrdenie rýchlo za sebou, potom už stačí bežná obnova
+    if (!staleChecks || staleChecks >= CONFIRMATIONS) return;
+    const timer = window.setTimeout(() => void refetch(), 5000);
+    return () => window.clearTimeout(timer);
+  }, [staleChecks, refetch]);
 
-  const readings = data ?? [];
-  const { newest, ageMinutes: ageMin, stale } = shmuFreshness(readings);
+  // bez odpovede servera nevieme nič o meraniach SHMÚ (napr. zariadenie je bez signálu)
+  if (!mounted || !data) return null;
 
   if (!stale) {
     if (!showAge || newest === null) return null;
@@ -43,6 +58,8 @@ export default function StaleDataNotice({ showAge = false }: { showAge?: boolean
       </p>
     );
   }
+
+  if (staleChecks < CONFIRMATIONS) return null;
 
   const hours = ageMin !== null ? Math.floor(ageMin / 60) : 0;
   const agoText =

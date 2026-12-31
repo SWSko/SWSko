@@ -1,3 +1,4 @@
+import { useRadarFrames, useRadarImages } from "@/hooks/useRadarFrames";
 import { logError } from "@/lib/log-error";
 import MapFullscreen from "@/components/MapFullscreen";
 import { useEffect, useMemo, useState } from "react";
@@ -17,7 +18,6 @@ import { INCA_BOUNDS } from "@/lib/at-radar-bounds";
 import { useT } from "@/i18n";
 import { refitOnRotate } from "@/lib/map-rotate";
 
-type Frame = { file: string; time: string };
 type Country = "CZ" | "AT" | "PL" | "HU";
 
 const CONF: Record<
@@ -114,18 +114,26 @@ export default function CountryRadarMap({ country }: { country: Country }) {
   const t = useT();
   const conf = CONF[country];
   const [geo, setGeo] = useState<FeatureCollection | null>(null);
-  const [frames, setFrames] = useState<Frame[]>([]);
-  const [index, setIndex] = useState(0);
-  const [loading, setLoading] = useState(true);
-  const [failed, setFailed] = useState(false);
-  const [ready, setReady] = useState(0);
+  const {
+    frames,
+    index,
+    setIndex,
+    loading,
+    failed: noFrames,
+    reload,
+  } = useRadarFrames(conf.framesUrl, conf.frameCount, conf.refreshMin * 60 * 1000);
+  const {
+    loaded,
+    ready,
+    failed: noImages,
+    shown,
+  } = useRadarImages(frames, index, conf.imageUrl, 3);
+  const failed = noFrames || noImages;
 
   const radarBounds: L.LatLngBoundsExpression = [
     [conf.bounds.south, conf.bounds.west],
     [conf.bounds.north, conf.bounds.east],
   ];
-
-  const imgUrl = (file: string) => conf.imageUrl(file);
 
   useEffect(() => {
     let cancel = false;
@@ -140,50 +148,6 @@ export default function CountryRadarMap({ country }: { country: Country }) {
       cancel = true;
     };
   }, [conf.geoUrl]);
-
-  const load = () => {
-    setLoading(true);
-    fetch(conf.framesUrl)
-      .then((r) => r.json() as Promise<{ frames?: Frame[] }>)
-      .then((d) => {
-        const list = (d.frames ?? []).slice(-conf.frameCount);
-        if (!list.length) {
-          setFailed(true);
-          return;
-        }
-        setFailed(false);
-        setFrames(list);
-        setIndex(list.length - 1);
-      })
-      .catch(() => setFailed(true))
-      .finally(() => setLoading(false));
-  };
-
-  useEffect(() => {
-    load();
-    const timer = window.setInterval(load, conf.refreshMin * 60 * 1000);
-    return () => window.clearInterval(timer);
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [country]);
-
-  useEffect(() => {
-    if (!frames.length) return;
-    let cancel = false;
-    setReady(0);
-    let done = 0;
-    for (const f of frames) {
-      const img = new Image();
-      img.onload = img.onerror = () => {
-        done += 1;
-        if (!cancel) setReady(done);
-      };
-      img.src = imgUrl(f.file);
-    }
-    return () => {
-      cancel = true;
-    };
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [frames, conf.view]);
 
   const times = useMemo(() => frames.map((f) => new Date(f.time).getTime()), [frames]);
   const activeTime = times.length ? times[Math.min(index, times.length - 1)] : null;
@@ -210,7 +174,7 @@ export default function CountryRadarMap({ country }: { country: Country }) {
         </span>
         <button
           type="button"
-          onClick={load}
+          onClick={reload}
           className="ml-auto flex items-center gap-1.5 rounded-full border border-border px-2 py-0.5 text-muted-foreground hover:text-foreground"
         >
           <RefreshCw className={`h-3 w-3 ${loading ? "animate-spin" : ""}`} /> {t("common.refresh")}
@@ -240,15 +204,17 @@ export default function CountryRadarMap({ country }: { country: Country }) {
             </>
           ) : null}
 
-          {frames.map((f, i) => (
-            <ImageOverlay
-              key={f.file}
-              url={imgUrl(f.file)}
-              bounds={radarBounds}
-              opacity={i === index ? 1 : 0}
-              zIndex={400 + i}
-            />
-          ))}
+          {frames.map((f, i) =>
+            loaded[f.file] ? (
+              <ImageOverlay
+                key={f.file}
+                url={loaded[f.file]!}
+                bounds={radarBounds}
+                opacity={i === shown ? 1 : 0}
+                zIndex={400 + i}
+              />
+            ) : null,
+          )}
 
           {geo ? <RadarOutline geo={geo} /> : null}
           <MapFullscreen />

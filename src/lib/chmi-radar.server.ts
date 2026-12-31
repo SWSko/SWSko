@@ -47,7 +47,7 @@ function num(v: number | string | undefined, fallback: number): number {
 
 /** Zoznam posledných dostupných snímkov (najnovší je posledný v poli). */
 export async function listChmiFrames(limit = 8): Promise<ChmiFrameMeta[]> {
-  const res = await fetch(`${BASE}/`);
+  const res = await fetch(`${BASE}/`, { signal: AbortSignal.timeout(8000) });
   if (!res.ok) throw new Error(`ČHMÚ radar: HTTP ${res.status}`);
   const html = await res.text();
   const files: string[] = [];

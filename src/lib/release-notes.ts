@@ -19,6 +19,12 @@ export type ReleaseNote = {
 
 export const RELEASE_NOTES: ReleaseNote[] = [
   {
+    id: "2026-12-31-spolahlivy-radar",
+    area: "Radar",
+    title: "Spoľahlivejšie načítanie radaru",
+    text: "Keď sa radar alebo mapa zrážok na chvíľu nenačíta, web to skúsi znova sám a stránku už nemusíš obnovovať. Hlásenie o výpadku sa ukáže, až keď údaje naozaj chýbajú.",
+  },
+  {
     id: "2026-12-31-farby-radaru",
     area: "Radar",
     title: "Radar v známych farbách",

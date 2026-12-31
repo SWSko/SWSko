@@ -1,3 +1,4 @@
+import { useRadarFrames, useRadarImages } from "@/hooks/useRadarFrames";
 import MapFullscreen from "@/components/MapFullscreen";
 import { useEffect, useMemo, useState } from "react";
 import {
@@ -20,8 +21,6 @@ import { OPERA_VIEW_BOUNDS } from "@/lib/euro-radar-bounds";
 import type { ViewBounds } from "@/lib/euro-radar-image";
 import { useT } from "@/i18n";
 import { refitOnRotate } from "@/lib/map-rotate";
-
-type Frame = { file: string; time: string };
 
 const RADAR_BOUNDS: [[number, number], [number, number]] = [
   [OPERA_VIEW_BOUNDS.south, OPERA_VIEW_BOUNDS.west],
@@ -66,11 +65,16 @@ function ViewWatcher({ onView }: { onView: (v: ViewBounds) => void }) {
 /** Celoeurópsky radar OPERA – animovaný prekryv na mape Európy. */
 export default function EuroRadarMap() {
   const t = useT();
-  const [frames, setFrames] = useState<Frame[]>([]);
-  const [index, setIndex] = useState(0);
-  const [loading, setLoading] = useState(true);
-  const [failed, setFailed] = useState(false);
-  const [ready, setReady] = useState(0);
+  const {
+    frames,
+    index,
+    setIndex,
+    loading,
+    failed: noFrames,
+    reload,
+  } = useRadarFrames("/api/public/radar/opera/frames", 12, 5 * 60 * 1000);
+  const { loaded, ready, failed: noImages, shown } = useRadarImages(frames, index, imgUrl, 3);
+  const failed = noFrames || noImages;
   const [view, setView] = useState<ViewBounds | undefined>(undefined);
 
   const [radarOn, setRadarOn] = useState(true);
@@ -79,49 +83,6 @@ export default function EuroRadarMap() {
   // čas sa prepočíta pri každom zapnutí, aby „teraz“ bola aktuálna hodina
   const [pressureNow, setPressureNow] = useState(() => Date.now());
   const activePressureTime = pressureOn ? pressureTime(pressureStep, pressureNow) : null;
-
-  const load = () => {
-    setLoading(true);
-    fetch("/api/public/radar/opera/frames")
-      .then((r) => r.json() as Promise<{ frames?: Frame[] }>)
-      .then((d) => {
-        const list = (d.frames ?? []).slice(-12);
-        if (!list.length) {
-          setFailed(true);
-          return;
-        }
-        setFailed(false);
-        setFrames(list);
-        setIndex(list.length - 1);
-      })
-      .catch(() => setFailed(true))
-      .finally(() => setLoading(false));
-  };
-
-  useEffect(() => {
-    load();
-    const timer = window.setInterval(load, 5 * 60 * 1000);
-    return () => window.clearInterval(timer);
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, []);
-
-  useEffect(() => {
-    if (!frames.length) return;
-    let cancel = false;
-    setReady(0);
-    let done = 0;
-    for (const f of frames) {
-      const img = new Image();
-      img.onload = img.onerror = () => {
-        done += 1;
-        if (!cancel) setReady(done);
-      };
-      img.src = imgUrl(f.file);
-    }
-    return () => {
-      cancel = true;
-    };
-  }, [frames]);
 
   const times = useMemo(() => frames.map((f) => new Date(f.time).getTime()), [frames]);
   const activeTime = times.length ? times[Math.min(index, times.length - 1)] : null;
@@ -166,7 +127,7 @@ export default function EuroRadarMap() {
         </span>
         <Button
           type="button"
-          onClick={load}
+          onClick={reload}
           className="ml-auto flex items-center gap-1.5 rounded-full border border-border px-2 py-0.5 text-muted-foreground hover:text-foreground"
         >
           <RefreshCw className={`h-3 w-3 ${loading ? "animate-spin" : ""}`} /> {t("common.refresh")}
@@ -195,15 +156,17 @@ export default function EuroRadarMap() {
             zIndex={100}
           />
 
-          {frames.map((f, i) => (
-            <ImageOverlay
-              key={f.file}
-              url={imgUrl(f.file)}
-              bounds={RADAR_BOUNDS}
-              opacity={radarOn && i === index ? 0.9 : 0}
-              zIndex={400 + i}
-            />
-          ))}
+          {frames.map((f, i) =>
+            loaded[f.file] ? (
+              <ImageOverlay
+                key={f.file}
+                url={loaded[f.file]!}
+                bounds={RADAR_BOUNDS}
+                opacity={radarOn && i === shown ? 0.9 : 0}
+                zIndex={400 + i}
+              />
+            ) : null,
+          )}
 
           <Pane name="synoptic" style={{ zIndex: 620 }}>
             {activePressureTime ? (

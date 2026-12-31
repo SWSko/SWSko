@@ -24,7 +24,10 @@ function frameTime(file: string): string {
 
 /** Posledné dostupné snímky (z adresárového výpisu). */
 export async function listOmszFrames(limit = 12): Promise<OmszFrame[]> {
-  const res = await fetch(BASE, { headers: { accept: "text/html" } });
+  const res = await fetch(BASE, {
+    headers: { accept: "text/html" },
+    signal: AbortSignal.timeout(8000),
+  });
   if (!res.ok) throw new Error(`odp.met.hu ${res.status}`);
   const html = await res.text();
   const names = new Set<string>();

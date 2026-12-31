@@ -10,7 +10,9 @@ const SHMU_HOSTS = ["https://opendata.shmu.sk", "http://opendata.shmu.sk"];
 export async function shmuFetch(path: string): Promise<Response | null> {
   for (const host of SHMU_HOSTS) {
     try {
-      const res = await fetch(`${host}${SHMU_PATH}${path}`);
+      const res = await fetch(`${host}${SHMU_PATH}${path}`, {
+        signal: AbortSignal.timeout(8000),
+      });
       if (res.ok) return res;
     } catch {
       // skúsime ďalší protokol

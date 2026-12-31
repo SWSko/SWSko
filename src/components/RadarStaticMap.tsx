@@ -18,29 +18,42 @@ import { FitArea, MapAreaToggle } from "@/components/MapArea";
 import { mapAspectClass, useMapArea } from "@/lib/map-area";
 import { useT } from "@/i18n";
 import RadarProductToggle from "@/components/RadarProductToggle";
+import { useRadarFrames, useRadarImages } from "@/hooks/useRadarFrames";
 import { radarProductQuery, useRadarProduct } from "@/hooks/useRadarProduct";
-
-type ShmuFrame = { file: string; time: string };
 
 const SHMU_LATLNG_BOUNDS: L.LatLngBoundsExpression = [
   [SHMU_BOUNDS.south, SHMU_BOUNDS.west],
   [SHMU_BOUNDS.north, SHMU_BOUNDS.east],
 ];
 
+const imageUrl = (file: string) => `/api/public/radar/shmu/image?c=2&f=${encodeURIComponent(file)}`;
+
 /** Radar SHMÚ na našej statickej mape okresov (rovnaký vzhľad ako blesky/vietor/hlásenia). */
 export default function RadarStaticMap() {
   const t = useT();
   const [geo, setGeo] = useState<FeatureCollection | null>(null);
-  const [frames, setFrames] = useState<ShmuFrame[]>([]);
-  const [index, setIndex] = useState(0);
-  const [loading, setLoading] = useState(true);
-  const [failed, setFailed] = useState(false);
-  /** Úspešne načítané snímky (súbor → URL, aj s prípadným „&r=“ po opakovaní). */
-  const [loaded, setLoaded] = useState<Record<string, string>>({});
-  const ready = frames.filter((f) => loaded[f.file]).length;
   const [area, setArea] = useMapArea();
   const [product, setProduct] = useRadarProduct();
   const navigate = useNavigate();
+  const {
+    frames,
+    index,
+    setIndex,
+    loading,
+    failed: noFrames,
+    reload,
+  } = useRadarFrames(
+    `/api/public/radar/shmu/frames${radarProductQuery(product)}`,
+    12,
+    5 * 60 * 1000,
+  );
+  const {
+    loaded,
+    ready,
+    failed: noImages,
+    shown: shownIndex,
+  } = useRadarImages(frames, index, imageUrl);
+  const failed = noFrames || noImages;
 
   useEffect(() => {
     let cancel = false;
@@ -54,68 +67,6 @@ export default function RadarStaticMap() {
       cancel = true;
     };
   }, []);
-
-  const load = () => {
-    setLoading(true);
-    fetch(`/api/public/radar/shmu/frames${radarProductQuery(product)}`)
-      .then((r) => r.json() as Promise<{ frames?: ShmuFrame[] }>)
-      .then((d) => {
-        const list = (d.frames ?? []).slice(-12);
-        if (!list.length) {
-          setFailed(true);
-          return;
-        }
-        setFailed(false);
-        setFrames(list);
-        setIndex(list.length - 1);
-      })
-      .catch(() => setFailed(true))
-      .finally(() => setLoading(false));
-  };
-
-  useEffect(() => {
-    load();
-    const t = window.setInterval(load, 5 * 60 * 1000);
-    return () => window.clearInterval(t);
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [product]);
-
-  // Predné načítanie snímkov. Server prvý raz kreslí PNG zo surových dát SHMÚ (pomalé),
-  // preto najnovší snímok ide prvý, ostatné po dvoch a zlyhané sa skúsia znova –
-  // inak pri studenom serveri ostala mapa prázdna, kým sa stránka neotvorila znova.
-  useEffect(() => {
-    if (!frames.length) return;
-    let cancel = false;
-    const queue = [...frames].reverse();
-    const fetchOne = (f: ShmuFrame, attempt = 0): Promise<void> =>
-      new Promise((resolve) => {
-        const url = `/api/public/radar/shmu/image?c=2&f=${encodeURIComponent(f.file)}${attempt ? `&r=${attempt}` : ""}`;
-        const img = new Image();
-        img.onload = () => {
-          if (!cancel) setLoaded((m) => (m[f.file] ? m : { ...m, [f.file]: url }));
-          resolve();
-        };
-        img.onerror = () => {
-          if (cancel || attempt >= 3) return resolve();
-          window.setTimeout(
-            () => void fetchOne(f, attempt + 1).then(resolve),
-            1500 * (attempt + 1),
-          );
-        };
-        img.src = url;
-      });
-    const worker = async () => {
-      while (!cancel && queue.length) await fetchOne(queue.shift()!);
-    };
-    void Promise.all([worker(), worker()]);
-    return () => {
-      cancel = true;
-    };
-  }, [frames]);
-
-  // kým sa zvolený snímok nenačíta, ukáž najbližší starší načítaný
-  let shownIndex = Math.min(index, frames.length - 1);
-  while (shownIndex > 0 && !loaded[frames[shownIndex]!.file]) shownIndex--;
 
   const times = useMemo(() => frames.map((f) => new Date(f.time).getTime()), [frames]);
   const activeTime = times.length ? times[Math.min(index, times.length - 1)] : null;
@@ -149,7 +100,7 @@ export default function RadarStaticMap() {
         <RadarProductToggle value={product} onChange={setProduct} />
         <button
           type="button"
-          onClick={load}
+          onClick={reload}
           className="ml-auto flex items-center gap-1.5 rounded-full border border-border px-2 py-0.5 text-muted-foreground hover:text-foreground"
         >
           <RefreshCw className={`h-3 w-3 ${loading ? "animate-spin" : ""}`} /> {t("common.refresh")}

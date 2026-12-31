@@ -28,14 +28,16 @@ export function productOfFile(file: string): ShmuProduct {
  * prostredia HTTPS odmietnu. Skúsime HTTPS a pri chybe TLS spadneme na HTTP
  * (ide o verejné, needitovateľné dátové súbory).
  */
-async function fetchOpen(url: string): Promise<Response> {
+async function fetchOpen(url: string, timeoutMs = 10_000): Promise<Response> {
   try {
-    const res = await fetch(url);
+    const res = await fetch(url, { signal: AbortSignal.timeout(timeoutMs) });
     if (res.ok) return res;
     if (res.status >= 500) throw new Error(`HTTP ${res.status}`);
     return res;
   } catch {
-    return fetch(url.replace("https://", "http://"));
+    return fetch(url.replace("https://", "http://"), {
+      signal: AbortSignal.timeout(timeoutMs),
+    });
   }
 }
 
@@ -69,27 +71,35 @@ function dayFolder(d: Date): string {
   );
 }
 
-/** Zoznam posledných dostupných snímkov (najnovší je posledný v poli). */
+/** Súbory jedného dňa; priečinok, ktorý ešte nevznikol, je prázdny deň. */
+async function listShmuDay(product: ShmuProduct, day: string): Promise<string[]> {
+  for (let attempt = 0; ; attempt++) {
+    try {
+      const res = await fetchOpen(`${BASE}/${product}/${day}/`, 5000);
+      if (res.status === 404) return [];
+      if (!res.ok) throw new Error(`SHMÚ radar: HTTP ${res.status}`);
+      const html = await res.text();
+      return [...html.matchAll(/href="(T_[A-Z0-9_]+\d{14}\.hdf)"/g)].map((m) => `${day}/${m[1]}`);
+    } catch (e) {
+      if (attempt) throw e;
+    }
+  }
+}
+
+/**
+ * Zoznam posledných dostupných snímkov (najnovší je posledný v poli). Keď sa nepodarí načítať
+ * dnešok, vyhodí chybu – inak by sa včerajšie snímky tvárili ako aktuálne.
+ */
 export async function listShmuFrames(
   limit = 8,
   product: ShmuProduct = SHMU_DEFAULT_PRODUCT,
 ): Promise<ShmuFrameMeta[]> {
   const now = new Date();
-  const days = [dayFolder(new Date(now.getTime() - 86400000)), dayFolder(now)];
-  const files: string[] = [];
-  for (const day of days) {
-    try {
-      const res = await fetchOpen(`${BASE}/${product}/${day}/`);
-      if (!res.ok) continue;
-      const html = await res.text();
-      for (const m of html.matchAll(/href="(T_[A-Z0-9_]+\d{14}\.hdf)"/g)) {
-        files.push(`${day}/${m[1]}`);
-      }
-    } catch {
-      /* deň nemusí existovať */
-    }
-  }
-  files.sort();
+  const [yesterday, today] = await Promise.all([
+    listShmuDay(product, dayFolder(new Date(now.getTime() - 86400000))).catch(() => []),
+    listShmuDay(product, dayFolder(now)),
+  ]);
+  const files = [...yesterday, ...today].sort();
   return files.slice(-limit).map((f) => ({ file: f, time: fileToIso(f) }));
 }
 
