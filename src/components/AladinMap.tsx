@@ -7,6 +7,8 @@ import ShearBarbs from "@/components/ShearBarbs";
 import { REGION_BOUNDS, useMapArea } from "@/lib/map-area";
 import "leaflet/dist/leaflet.css";
 import { Download, Loader2, Pause, Play } from "lucide-react";
+import { useGustMax } from "@/hooks/useGustMax";
+import { GUST_MAX_LAYER, addGustMax, periodStart } from "@/lib/gust-max";
 import { Button } from "@/components/ui/button";
 import MapFullscreen from "@/components/MapFullscreen";
 import {
@@ -19,6 +21,7 @@ import {
   nearestHour,
   validTime,
   visibleLayers,
+  type AladinLayer,
   type AladinManifest,
   type MapModelInfo,
 } from "@/lib/aladin";
@@ -40,9 +43,7 @@ const fmtValid = (d: Date) =>
     timeZone: "Europe/Bratislava",
   });
 
-function Legend({ manifest, layer }: { manifest: AladinManifest; layer: string }) {
-  const spec = manifest.layers[layer];
-  if (!spec) return null;
+function Legend({ spec }: { spec: AladinLayer }) {
   if (spec.style === "bar") {
     return (
       <div className="mt-3 max-w-3xl text-[11px] text-muted-foreground">
@@ -144,6 +145,8 @@ export default function AladinMap({
   const [layer, setLayer] = useState(layers[0]!.id);
   const [fh, setFh] = useState(1);
   const [playing, setPlaying] = useState(false);
+  /** najvyšší náraz: prvá snímka obdobia; null = od začiatku behu */
+  const [maxFrom, setMaxFrom] = useState<number | null>(null);
   const [exporting, setExporting] = useState(false);
   const [preview, setPreview] = useState<{
     dataUrl: string;
@@ -167,7 +170,10 @@ export default function AladinMap({
     ])
       .then(([main, extra]) => {
         if (cancel) return;
-        const m = mergeManifests(main, extra);
+        const m = addGustMax(
+          mergeManifests(main, extra),
+          layers.some((l) => l.id === GUST_MAX_LAYER),
+        );
         setManifest(m);
         // prvá vrstva, ktorú model má (napr. ALADIN nemá teplotu povrchu)
         const first = visibleLayers(layers, m)[0]?.id ?? layers[0]!.id;
@@ -183,7 +189,13 @@ export default function AladinMap({
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [base, manifestPath, extraManifestPath]);
 
-  const hours = useMemo(() => manifest?.layers[layer]?.hours ?? [], [manifest, layer]);
+  const isMax = layer === GUST_MAX_LAYER;
+  const allHours = useMemo(() => manifest?.layers[layer]?.hours ?? [], [manifest, layer]);
+  const hours = useMemo(
+    () => (isMax && maxFrom != null ? allHours.filter((h) => h >= maxFrom) : allHours),
+    [allHours, isMax, maxFrom],
+  );
+  const gustMax = useGustMax(isMax, base, manifest, hours);
   // vrstvy z iného manifestu môžu mať väčší výrez
   const bounds = manifest ? (manifest.layers[layer]?.bounds ?? manifest.bounds) : null;
   const active = hours.length ? nearestHour(hours, fh) : null;
@@ -203,13 +215,29 @@ export default function AladinMap({
     return manifest ? mercatorRatio(manifest.bounds) : MODEL_RATIO;
   }, [satelliteZoom, view, manifest]);
 
+  const periodFrom =
+    isMax && manifest && hours.length
+      ? fmtValid(validTime(manifest, periodStart(allHours, hours[0]!), layer))
+      : null;
+  const layerSpec = manifest?.layers[layer];
+  const spec =
+    layerSpec && periodFrom
+      ? { ...layerSpec, label: `${layerSpec.label} od ${periodFrom}` }
+      : layerSpec;
+  const frameUrl = (h: number) =>
+    isMax ? gustMax.frames.get(h) : manifest ? aladinFrameUrl(base, manifest, layer, h) : undefined;
+
   const fhRef = useRef(fh);
   fhRef.current = fh;
+  const readyRef = useRef<ReadonlyMap<number, string> | null>(null);
+  readyRef.current = isMax ? gustMax.frames : null;
   useEffect(() => {
     if (!playing || hours.length < 2) return;
     const t = window.setInterval(() => {
       const i = hours.indexOf(nearestHour(hours, fhRef.current));
-      setFh(hours[(i + 1) % hours.length]);
+      const next = hours[(i + 1) % hours.length]!;
+      // najvyšší náraz: ďalej až keď je mapa dopočítaná
+      if (!readyRef.current || readyRef.current.has(next)) setFh(next);
     }, 700);
     return () => window.clearInterval(t);
   }, [playing, hours]);
@@ -271,16 +299,19 @@ export default function AladinMap({
             maxNativeZoom={16}
           />
           {manifest
-            ? hours.map((h) => (
-                <ImageOverlay
-                  key={`${layer}-${h}`}
-                  url={aladinFrameUrl(base, manifest, layer, h)}
-                  bounds={bounds!}
-                  opacity={h === active ? 0.85 : 0}
-                  zIndex={h === active ? 450 : 400}
-                  attribution={model.attribution}
-                />
-              ))
+            ? hours.map((h) => {
+                const url = frameUrl(h);
+                return url ? (
+                  <ImageOverlay
+                    key={`${layer}-${h}`}
+                    url={url}
+                    bounds={bounds!}
+                    opacity={h === active ? 0.85 : 0}
+                    zIndex={h === active ? 450 : 400}
+                    attribution={model.attribution}
+                  />
+                ) : null;
+              })
             : null}
           <TileLayer
             url="https://services.arcgisonline.com/ArcGIS/rest/services/Canvas/World_Dark_Gray_Reference/MapServer/tile/{z}/{y}/{x}"
@@ -317,6 +348,21 @@ export default function AladinMap({
             )}
           </div>
         ) : null}
+        {isMax && active != null && !gustMax.frames.has(active) ? (
+          <div
+            role="status"
+            className="absolute inset-0 z-[700] flex items-center justify-center gap-2 bg-background/40 text-sm"
+          >
+            {gustMax.failed ? (
+              "Niektorú snímku modelu sa nepodarilo načítať, skús to o chvíľu."
+            ) : (
+              <>
+                <Loader2 className="h-5 w-5 animate-spin text-primary" />
+                Počítam najvyššie nárazy: {gustMax.frames.size} / {idx + 1}
+              </>
+            )}
+          </div>
+        ) : null}
       </div>
 
       {manifest && active != null ? (
@@ -346,6 +392,7 @@ export default function AladinMap({
           </div>
           <div className="mt-1.5 flex flex-wrap items-center justify-between gap-2 text-xs">
             <span className="font-medium text-foreground">
+              {periodFrom ? `${periodFrom} – ` : ""}
               {fmtValid(validTime(manifest, active, layer))}{" "}
               <span className="text-muted-foreground">· +{active} h</span>
             </span>
@@ -356,14 +403,14 @@ export default function AladinMap({
                   size="sm"
                   variant="outline"
                   className="h-7 gap-1.5 px-2 text-xs"
-                  disabled={exporting}
+                  disabled={exporting || !frameUrl(active)}
                   onClick={() => {
-                    const spec = manifest.layers[layer];
-                    if (!spec || !bounds) return;
+                    const url = frameUrl(active);
+                    if (!spec || !bounds || !url) return;
                     const selectedBounds = satelliteZoom && view ? view : bounds;
                     const exportArea = satelliteZoom ? (europe ? "europe" : area) : "europe";
                     const valid = fmtValid(validTime(manifest, active, layer));
-                    const caption = `${model.name} · Platnosť predpovede: ${valid} (+${active} h) · beh ${runLabel} · dáta © ${model.credit} · swsko.sk`;
+                    const caption = `${model.name} · ${periodFrom ? `Obdobie: ${periodFrom} – ${valid}` : `Platnosť predpovede: ${valid}`} (+${active} h) · beh ${runLabel} · dáta © ${model.credit} · swsko.sk`;
                     const filename = `${model.id}-${layer}-${exportArea}-${(spec.run ?? manifest.run).slice(0, 13).replace(/[-:T]/g, "")}-${String(active).padStart(3, "0")}.png`;
                     const metadata: ModelImageMetadata = {
                       title: `${spec.label}${spec.unit ? ` (${spec.unit})` : ""}`,
@@ -381,7 +428,7 @@ export default function AladinMap({
                     setPlaying(false);
                     setExporting(true);
                     renderAladinPng({
-                      frameUrl: aladinFrameUrl(base, manifest, layer, active),
+                      frameUrl: url,
                       bounds,
                       viewBounds: selectedBounds as [[number, number], [number, number]],
                       spec,
@@ -404,10 +451,33 @@ export default function AladinMap({
               ) : null}
             </span>
           </div>
+          {isMax ? (
+            <label className="mt-2 flex flex-wrap items-center gap-2 text-xs text-muted-foreground">
+              Počítať od
+              <select
+                value={hours[0]}
+                onChange={(e) => {
+                  setPlaying(false);
+                  setMaxFrom(Number(e.target.value));
+                }}
+                className="rounded-md border border-input bg-background px-2 py-1 text-foreground"
+              >
+                {allHours.map((h) => {
+                  const start = periodStart(allHours, h);
+                  return (
+                    <option key={h} value={h}>
+                      {fmtValid(validTime(manifest, start, layer))} (+{start} h)
+                    </option>
+                  );
+                })}
+              </select>
+              V každom bode ostáva najsilnejší náraz od tohto času po čas na posuvníku.
+            </label>
+          ) : null}
         </div>
       ) : null}
 
-      {manifest ? <Legend manifest={manifest} layer={layer} /> : null}
+      {spec ? <Legend spec={spec} /> : null}
       {preview ? <AladinImagePreview preview={preview} onClose={() => setPreview(null)} /> : null}
     </>
   );

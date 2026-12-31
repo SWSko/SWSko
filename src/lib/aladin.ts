@@ -1,3 +1,5 @@
+import { withGustMax } from "@/lib/gust-max";
+
 /** Mapy modelu ALADIN 2,3 km (ČHMÚ) – vrstvy pripravuje scripts/aladin/process.py. */
 
 export type AladinLegendItem = { v: number; c: string; t?: string };
@@ -109,7 +111,7 @@ const dwdModel = (id: string, name: string, model: string): MapModelInfo => ({
 
 /** ICON-D2 – vrstvy ALADIN a búrkové polia navyše (scripts/icon/icon_d2.py). */
 const D2_LAYERS = [
-  ...ALADIN_LAYERS,
+  ...withGustMax(ALADIN_LAYERS),
   { id: "uh_max", short: "Helicita UH" },
   { id: "lpi_max", short: "Blesky LPI" },
   { id: "sdi_2", short: "Superbunky SDI-2" },
@@ -240,6 +242,7 @@ const ADMIN_ORDER = [
   "vietor10",
   "naraz",
   "naraz_iso",
+  "naraz_max",
   "gradient01",
   "gradient03",
   "gradient26",
@@ -282,9 +285,9 @@ export function adminLayers(
   ...lists: Array<Array<{ id: string; short: string }>>
 ): Array<{ id: string; short: string }> {
   const seen = new Set<string>();
-  const withIso = lists
-    .flat()
-    .flatMap((l) => (l.id === "naraz" ? [l, { id: "naraz_iso", short: l.short }] : [l]));
+  const withIso = withGustMax(lists.flat()).flatMap((l) =>
+    l.id === "naraz" ? [l, { id: "naraz_iso", short: l.short }] : [l],
+  );
   const all = withIso.filter((l) => {
     if (ADMIN_HIDDEN.has(l.id) || seen.has(l.id)) return false;
     seen.add(l.id);
