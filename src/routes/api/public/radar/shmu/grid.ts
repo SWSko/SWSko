@@ -4,7 +4,7 @@ const FILE_RE = /^\d{8}\/T_[A-Z0-9_]+\d{14}\.hdf$/;
 
 /**
  * Klasifikovaná mriežka zrážok (0 = sucho, 1 = dážď, 2 = silný dážď)
- * z radaru SHMÚ nad výrezom Slovenska. Rovnaký výpočet ako pri hláseniach.
+ * z radaru SHMÚ nad výrezom Slovenska, aj so slabými zrážkami (hlásenia majú prísnejší prah).
  */
 export const Route = createFileRoute("/api/public/radar/shmu/grid")({
   server: {
@@ -23,7 +23,8 @@ export const Route = createFileRoute("/api/public/radar/shmu/grid")({
           }
           const payload = await cached(`precip-grid:${file}`, 4 * 60 * 1000, async () => {
             const { buildShmuPrecipGrid } = await import("@/lib/precip.server");
-            const grid = await buildShmuPrecipGrid(file);
+            const { MAP_DBZ_MIN } = await import("@/lib/precip-districts");
+            const grid = await buildShmuPrecipGrid(file, MAP_DBZ_MIN);
             if (!grid) return null;
             const lats = Array.from({ length: grid.rows }, (_, r) =>
               Number(grid.latOf(r).toFixed(5)),

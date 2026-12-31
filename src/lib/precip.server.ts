@@ -115,10 +115,11 @@ function gridGeometry() {
 
 /**
  * Prevzorkuje konkrétny radarový snímok SHMÚ (dBZ) na našu mriežku.
- * Rovnaký výpočet používa mapa zrážok aj automatické hlásenia.
+ * Automatické hlásenia počítajú od SHMU_DBZ_RAIN, mapa zrážok si pýta aj slabšie zrážky.
  */
 export async function buildShmuPrecipGrid(
   file: string,
+  minDbz = SHMU_DBZ_RAIN,
 ): Promise<(ServerGrid & { time: string; dbz: Uint8Array }) | null> {
   const { fetchShmuGrid } = await import("./shmu-radar.server");
   const src = await fetchShmuGrid(file);
@@ -154,7 +155,7 @@ export async function buildShmuPrecipGrid(
           if (Number.isFinite(v) && (!Number.isFinite(best) || v > best)) best = v;
         }
       }
-      if (!Number.isFinite(best) || best < SHMU_DBZ_RAIN) continue;
+      if (!Number.isFinite(best) || best < minDbz) continue;
       levels[row * geo.cols + col] = best >= SHMU_DBZ_HEAVY ? 2 : 1;
       dbz[row * geo.cols + col] = Math.min(90, Math.round(best));
     }

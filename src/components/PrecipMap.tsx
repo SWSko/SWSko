@@ -10,6 +10,7 @@ import type { Feature, FeatureCollection } from "geojson";
 import { CloudRain, Loader2, RefreshCw } from "lucide-react";
 import { featureContains, DISTRICT_BASE_STYLE } from "@/lib/geo-utils";
 import {
+  cellSizeKm,
   fetchPrecipGrid,
   fetchPrecipFrames,
   PRECIP_LEVELS,
@@ -30,6 +31,7 @@ import { useT, useLanguage, translate } from "@/i18n";
 import { FitArea } from "@/components/MapArea";
 import { mapAspectClass } from "@/lib/map-area";
 import { RADAR_BANDS } from "@/components/RadarScale";
+import { districtIsWet, districtPeak, featureAreaKm2 } from "@/lib/precip-districts";
 import { PRECIP_GROUPS, precipGroupMax, precipGroupOf } from "@/lib/precip-scale";
 import { useServerFn } from "@tanstack/react-start";
 import { getStationPrecipSums } from "@/lib/station-precip.functions";
@@ -336,7 +338,7 @@ export default function PrecipMap({ country = "SK" }: { country?: CountryCode } 
     [cellOkres, resolveOkres],
   );
 
-  /** Typická najvyššia odrazivosť v okrese (3. najvyššia bunka – jeden šumový pixel nerozhodne). */
+  /** Intenzita zrážok v okrese (dBZ). */
   const okresPeak = useMemo(() => {
     const all = new Map<string, number[]>();
     if (!grid?.dbz || !analysis) return new Map<string, number>();
@@ -348,15 +350,22 @@ export default function PrecipMap({ country = "SK" }: { country?: CountryCode } 
         if (!all.has(o)) all.set(o, []);
         all.get(o)!.push(v);
       }
-    const out = new Map<string, number>();
-    for (const [o, list] of all) {
-      // 75. percentil: typická silnejšia časť zrážok, nie ojedinelé jadro
-      list.sort((a, b) => b - a);
-      // aspoň 5 buniek s touto hodnotou – pár silných pixelov v malom okrese nestačí
-      out.set(o, list[Math.min(list.length - 1, Math.max(4, Math.floor(list.length * 0.25)))]!);
-    }
-    return out;
+    return new Map([...all].map(([o, list]) => [o, districtPeak(list)]));
   }, [grid, analysis, okresAt]);
+
+  const areas = useMemo(
+    () => new Map(index.map((i) => [i.name, featureAreaKm2(i.feature)])),
+    [index],
+  );
+  /** Okresy so zrážkami; okrajový pás slabých zrážok sa za celý okres nepočíta. */
+  const wetOkresy = useMemo(() => {
+    const all = analysis?.okresy ?? [];
+    if (!grid?.dbz) return all;
+    return all.filter((o) => {
+      const { w, h } = cellSizeKm(48.7);
+      return districtIsWet(o.cells, w * h, areas.get(o.name) ?? 0, okresPeak.get(o.name) ?? 0);
+    });
+  }, [analysis, grid, areas, okresPeak]);
 
   // úhrn za poslednú hodinu zo staníc SHMÚ (len Slovensko)
   useEffect(() => {
@@ -441,15 +450,15 @@ export default function PrecipMap({ country = "SK" }: { country?: CountryCode } 
     return { color: PRECIP_LEVELS[maxLevel].color, label: PRECIP_LEVELS[maxLevel].label, peak: 0 };
   };
 
-  const rows = [...(analysis?.okresy ?? [])]
+  const rows = [...wetOkresy]
     .map((o) => ({ ...o, ...intensityOf(o.name, o.maxLevel) }))
     .sort((a, b) => b.peak - a.peak || b.maxLevel - a.maxLevel || b.cells - a.cells);
 
   const okresLevel = useMemo(() => {
     const m: Record<string, number> = {};
-    for (const o of analysis?.okresy ?? []) m[normalize(o.name)] = o.maxLevel;
+    for (const o of wetOkresy) m[normalize(o.name)] = o.maxLevel;
     return m;
-  }, [analysis]);
+  }, [wetOkresy]);
 
   // okres so zrážkami vyplnený farbou svojej intenzity, suché okresy prázdne
   const styleFn = (feature?: Feature) => {
@@ -531,8 +540,8 @@ export default function PrecipMap({ country = "SK" }: { country?: CountryCode } 
           {failed
             ? t("map.precip.unavailable")
             : `${
-                analysis?.okresy.length
-                  ? t("map.precip.overDistricts", { count: analysis.okresy.length })
+                wetOkresy.length
+                  ? t("map.precip.overDistricts", { count: wetOkresy.length })
                   : t("map.precip.currentlyNone")
               }${frameLabel ? ` · ${frameLabel}` : ""}`}
         </span>
@@ -730,7 +739,7 @@ export default function PrecipMap({ country = "SK" }: { country?: CountryCode } 
       <div className="mt-3 flex justify-center">
         <PrecipImageExport
           cells={cells}
-          okresy={analysis?.okresy ?? []}
+          okresy={wetOkresy}
           frameTime={grid?.time ?? Date.now()}
           country={country}
         />

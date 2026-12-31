@@ -19,6 +19,12 @@ export type ReleaseNote = {
 
 export const RELEASE_NOTES: ReleaseNote[] = [
   {
+    id: "2026-12-31-slabe-zrazky",
+    area: "Zrážky",
+    title: "Na mape už aj slabé zrážky",
+    text: "Mapa zrážok doteraz ukazovala len mierne a výdatné zrážky, takže slabší dážď či sneženie na nej chýbali. Teraz ich uvidíš tiež a okres sa zafarbí podľa toho, čo v ňom prevažuje.",
+  },
+  {
     id: "2026-12-31-spolahlivy-radar",
     area: "Radar",
     title: "Spoľahlivejšie načítanie radaru",
