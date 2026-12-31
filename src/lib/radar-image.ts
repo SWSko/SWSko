@@ -247,7 +247,7 @@ export function drawRegionMap(
   return project;
 }
 
-/** Hranice okresov nad radarom: svetlá čiara s tmavým lemom, čitateľná na každej farbe stupnice. */
+/** Hranice okresov nad radarom: jemná tmavá čiara. */
 export function strokeRadarOutline(
   ctx: CanvasRenderingContext2D,
   geo: FeatureCollection,
@@ -267,11 +267,8 @@ export function strokeRadarOutline(
         else ctx.moveTo(x!, y!);
       });
   }
-  ctx.strokeStyle = "rgba(11,18,32,0.55)";
-  ctx.lineWidth = 3;
-  ctx.stroke();
-  ctx.strokeStyle = "rgba(255,255,255,0.8)";
-  ctx.lineWidth = 1;
+  ctx.strokeStyle = "rgba(11,18,32,0.5)";
+  ctx.lineWidth = 1.2;
   ctx.stroke();
   ctx.restore();
 }
