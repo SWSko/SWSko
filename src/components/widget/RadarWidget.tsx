@@ -6,6 +6,7 @@ import "leaflet/dist/leaflet.css";
 import type { FeatureCollection } from "geojson";
 import { Loader2, RefreshCw, Radar as RadarIcon } from "lucide-react";
 import { DISTRICT_BASE_STYLE } from "@/lib/geo-utils";
+import RadarOutline from "@/components/RadarOutline";
 import { SHMU_BOUNDS } from "@/lib/radar-image";
 
 type ShmuFrame = { file: string; time: string };
@@ -172,21 +173,14 @@ export default function RadarWidget({
         {frames.map((f, i) => (
           <ImageOverlay
             key={f.file}
-            url={`/api/public/radar/shmu/image?f=${encodeURIComponent(f.file)}`}
+            url={`/api/public/radar/shmu/image?c=2&f=${encodeURIComponent(f.file)}`}
             bounds={SHMU_LATLNG_BOUNDS}
             opacity={i === index ? 0.9 : 0}
             zIndex={400 + i}
           />
         ))}
 
-        {geo ? (
-          <GeoJSON
-            key="outline"
-            data={geo}
-            interactive={false}
-            style={() => ({ color: "rgba(255,255,255,0.35)", weight: 1, fill: false })}
-          />
-        ) : null}
+        {geo ? <RadarOutline geo={geo} /> : null}
       </MapContainer>
 
       {ui ? (

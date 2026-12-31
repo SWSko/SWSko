@@ -103,7 +103,7 @@ export const sk = {
   "map.scale.intro":
     "Radar nemeria dážď priamo — vysiela mikrovlnný signál a zaznamenáva, koľko energie sa odrazí od kvapiek, snehových vločiek či krúp. Táto veličina sa nazýva rádiolokačná odrazivosť a udáva sa v decibeloch Z (dBZ). Čím vyššia hodnota, tým väčšie a početnejšie častice v oblaku — teda spravidla intenzívnejšie zrážky.",
   "map.scale.footnote":
-    "Prepočet na mm/h je orientačný (vzťah Z–R). V zime radar podhodnocuje sneženie, naopak krúpy alebo topiace sa vločky (tzv. jasný pás) môžu odrazivosť nadhodnotiť. Slabé echá pri okrajoch dosahu radaru a odrazy od terénu sú odfiltrované, preto sa v horských oblastiach môžu zrážky zobraziť neúplne.",
+    "Prepočet na mm/h je orientačný (vzťah Z–R). V zime radar podhodnocuje sneženie, naopak krúpy alebo topiace sa vločky (tzv. jasný pás) môžu odrazivosť nadhodnotiť. Veľmi slabé zrážky (modrá až zelenomodrá farba) sa často vyparia skôr, než dopadnú na zem. Slabé echá pri okrajoch dosahu radaru a odrazy od terénu sú odfiltrované, preto sa v horských oblastiach môžu zrážky zobraziť neúplne.",
   "map.lightning.strikesLast15": "{count} výbojov za posledných 15 minút",
   "map.lightning.storm": "Búrka",
   "map.lightning.districts.CZ": "Okresy ČR",

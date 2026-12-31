@@ -5,7 +5,8 @@
  */
 import { unzipSync } from "fflate";
 import { encode as encodePng } from "fast-png";
-import { dbzColor, DBZ_MIN_DRAW } from "@/lib/shmu-radar.server";
+import { dbzColor } from "@/lib/dbz-colors";
+import { DBZ_MIN_DRAW } from "@/lib/shmu-radar.server";
 import { OMSZ_BOUNDS } from "@/lib/hu-radar-bounds";
 
 const BASE = "https://odp.met.hu/weather/radar/composite/nc/refl2D/";
@@ -197,7 +198,7 @@ export function renderOmszPng(
       out[o] = r;
       out[o + 1] = g;
       out[o + 2] = bl;
-      out[o + 3] = Math.round(Math.min(1, 0.6 + (v - DBZ_MIN_DRAW) / 32) * 255);
+      out[o + 3] = 255;
     }
   }
 

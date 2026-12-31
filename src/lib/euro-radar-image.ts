@@ -48,7 +48,7 @@ async function loadLatestOperaFrame(environment?: ImageRenderEnvironment): Promi
     const frame = (data.frames ?? []).at(-1);
     if (!frame) return { image: null, time: null };
     const image = await loadImage(
-      `/api/public/radar/opera/image?f=${encodeURIComponent(frame.file)}`,
+      `/api/public/radar/opera/image?c=2&f=${encodeURIComponent(frame.file)}`,
       environment,
     );
     return { image, time: image ? new Date(frame.time).getTime() : null };
@@ -136,7 +136,7 @@ export async function renderEuroRadarImage(
     options
       ? options.radar && options.radarFrame
         ? loadImage(
-            `/api/public/radar/opera/image?f=${encodeURIComponent(options.radarFrame.file)}`,
+            `/api/public/radar/opera/image?c=2&f=${encodeURIComponent(options.radarFrame.file)}`,
             environment,
           ).then((image) => ({ image, time: Date.parse(options.radarFrame?.time ?? "") }))
         : Promise.resolve({ image: null, time: null })

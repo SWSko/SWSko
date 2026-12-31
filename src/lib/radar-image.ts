@@ -72,7 +72,7 @@ export async function loadLatestRadarFrame(
     const frame = (data.frames ?? []).at(-1);
     if (!frame) return { image: null, time: null };
     const image = await loadImage(
-      `/api/public/radar/shmu/image?f=${encodeURIComponent(frame.file)}`,
+      `/api/public/radar/shmu/image?c=2&f=${encodeURIComponent(frame.file)}`,
       environment,
     );
     return { image, time: image ? new Date(frame.time).getTime() : null };
@@ -247,6 +247,35 @@ export function drawRegionMap(
   return project;
 }
 
+/** Hranice okresov nad radarom: svetlá čiara s tmavým lemom, čitateľná na každej farbe stupnice. */
+export function strokeRadarOutline(
+  ctx: CanvasRenderingContext2D,
+  geo: FeatureCollection,
+  project: (lon: number, lat: number) => readonly number[],
+) {
+  ctx.save();
+  ctx.globalAlpha = 1;
+  ctx.lineJoin = "round";
+  ctx.beginPath();
+  for (const { geometry: g } of geo.features) {
+    const polygons =
+      g?.type === "Polygon" ? [g.coordinates] : g?.type === "MultiPolygon" ? g.coordinates : [];
+    for (const ring of polygons.flat())
+      ring.forEach((c, i) => {
+        const [x, y] = project(c[0]!, c[1]!);
+        if (i) ctx.lineTo(x!, y!);
+        else ctx.moveTo(x!, y!);
+      });
+  }
+  ctx.strokeStyle = "rgba(11,18,32,0.55)";
+  ctx.lineWidth = 3;
+  ctx.stroke();
+  ctx.strokeStyle = "rgba(255,255,255,0.8)";
+  ctx.lineWidth = 1;
+  ctx.stroke();
+  ctx.restore();
+}
+
 /** Výrez Slovensko: okresy a radar orezaný na mapu. */
 export async function drawSkMap(
   ctx: CanvasRenderingContext2D,
@@ -267,6 +296,7 @@ export async function drawSkMap(
   ctx.globalAlpha = 0.85;
   ctx.imageSmoothingEnabled = true;
   ctx.drawImage(image, x0, y0, x1 - x0, y1 - y0);
+  strokeRadarOutline(ctx, geo, project);
   ctx.restore();
 }
 

@@ -20,7 +20,8 @@ import {
   type HeatStops,
 } from "@/lib/heat";
 import { makeIdw } from "@/lib/idw";
-import { DBZ_BANDS } from "@/lib/dbz-scale";
+import { DBZ_TICKS } from "@/lib/dbz-colors";
+import { dbzTickX, fillDbzBar } from "@/lib/dbz-scale";
 import {
   STRIKE_WINDOW_MIN,
   VIDEO_TITLES,
@@ -47,7 +48,7 @@ async function jsonGeo(url: string, signal: AbortSignal): Promise<FeatureCollect
 }
 
 async function radarImage(file: string, signal: AbortSignal): Promise<HTMLImageElement> {
-  const response = await fetch(`/api/public/radar/shmu/image?f=${encodeURIComponent(file)}`, {
+  const response = await fetch(`/api/public/radar/shmu/image?c=2&f=${encodeURIComponent(file)}`, {
     signal,
   });
   if (!response.ok)
@@ -260,14 +261,14 @@ async function createRenderer(
   const y = box.y + box.h + 54;
   let stops: HeatStops = [];
   if (kind === "radar") {
-    const cell = box.w / DBZ_BANDS.length;
-    DBZ_BANDS.forEach((band, i) => {
-      b.fillStyle = band.color;
-      b.fillRect(box.x + i * cell, y, cell, 16);
-      b.fillStyle = PALETTE.text;
-      b.font = `600 17px ${FONT}`;
-      b.fillText(band.dbz, box.x + i * cell + 8, y + 40);
+    fillDbzBar(b, box.x, y, box.w, 16);
+    b.fillStyle = PALETTE.text;
+    b.font = `600 17px ${FONT}`;
+    DBZ_TICKS.forEach((v) => {
+      b.textAlign = v ? "center" : "left";
+      b.fillText(String(v), dbzTickX(v, box.x, box.w), y + 40);
     });
+    b.textAlign = "left";
     b.fillStyle = PALETTE.muted;
     b.font = `500 17px ${FONT}`;
     b.fillText("Odrazivosť (dBZ) · >60: extrémne jadro s rizikom veľkých krúp", 48, y + 66);

@@ -5,7 +5,8 @@
  */
 import * as hdf5 from "jsfive";
 import { encode as encodePng } from "fast-png";
-import { dbzColor, DBZ_MIN_DRAW } from "@/lib/shmu-radar.server";
+import { dbzColor } from "@/lib/dbz-colors";
+import { DBZ_MIN_DRAW } from "@/lib/shmu-radar.server";
 
 const BASE = "https://opendata.chmi.cz/meteorology/weather/radar/composite/maxz/hdf5";
 
@@ -127,7 +128,7 @@ export function renderChmiPng(grid: ChmiGrid, scale = 1): Uint8Array {
       out[o] = r;
       out[o + 1] = g;
       out[o + 2] = b;
-      out[o + 3] = Math.round(Math.min(1, 0.6 + (best - DBZ_MIN_DRAW) / 32) * 255);
+      out[o + 3] = 255;
     }
   }
   return encodePng({ width: w, height: h, data: out, channels: 4, depth: 8 });

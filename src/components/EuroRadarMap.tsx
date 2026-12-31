@@ -28,7 +28,7 @@ const RADAR_BOUNDS: [[number, number], [number, number]] = [
   [OPERA_VIEW_BOUNDS.north, OPERA_VIEW_BOUNDS.east],
 ];
 
-const imgUrl = (file: string) => `/api/public/radar/opera/image?f=${encodeURIComponent(file)}`;
+const imgUrl = (file: string) => `/api/public/radar/opera/image?c=2&f=${encodeURIComponent(file)}`;
 
 /** Počiatočný pohľad: celý európsky výrez, ďalej sa dá voľne približovať. */
 function FitEurope() {
@@ -202,7 +202,6 @@ export default function EuroRadarMap() {
               bounds={RADAR_BOUNDS}
               opacity={radarOn && i === index ? 0.9 : 0}
               zIndex={400 + i}
-              className="radar-overlay-vivid"
             />
           ))}
 

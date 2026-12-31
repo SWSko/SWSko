@@ -14,8 +14,9 @@ const known = new Set<string>();
 let bucketReady: Promise<void> | null = null;
 let lastPurge = 0;
 
-/** `20261212/T_PABV23_C_LZIB_20261212101000.hdf` → `shmu/20261212/T_PABV23_C_LZIB_20261212101000.png` */
-export const radarKey = (file: string) => `shmu/${file.replace(/\.hdf$/, ".png")}`;
+/** `20261212/T_PABV23_C_LZIB_20261212101000.hdf` → `shmu/20261212/T_PABV23_C_LZIB_20261212101000_c2.png`
+ * „c2“ = verzia farieb: pri zmene stupnice ju zvýš (aj `c=` v adresách snímok), inak ostanú staré. */
+export const radarKey = (file: string) => `shmu/${file.replace(/\.hdf$/, "_c2.png")}`;
 
 export const radarPublicUrl = (key: string) =>
   `${process.env.SUPABASE_URL}/storage/v1/object/public/${BUCKET}/${key}`;

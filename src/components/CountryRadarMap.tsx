@@ -7,6 +7,7 @@ import "leaflet/dist/leaflet.css";
 import type { FeatureCollection } from "geojson";
 import { Loader2, RefreshCw, Radar as RadarIcon } from "lucide-react";
 import { DISTRICT_BASE_STYLE } from "@/lib/geo-utils";
+import RadarOutline from "@/components/RadarOutline";
 import MapTimeline from "@/components/MapTimeline";
 import CountryMapImageExport from "@/components/CountryMapImageExport";
 import { PL_RADAR_BOUNDS } from "@/lib/pl-districts";
@@ -46,7 +47,7 @@ const CONF: Record<
     zoom: 7,
     bounds: CHMI_RADAR_BOUNDS,
     framesUrl: "/api/public/radar/chmi/frames",
-    imageUrl: (file) => `/api/public/radar/chmi/image?f=${encodeURIComponent(file)}`,
+    imageUrl: (file) => `/api/public/radar/chmi/image?c=2&f=${encodeURIComponent(file)}`,
     sourceKey: "chmiMosaic",
     unavailableKey: "dataUnavailable",
     frameCount: 8,
@@ -60,7 +61,7 @@ const CONF: Record<
     zoom: 7,
     bounds: INCA_BOUNDS,
     framesUrl: "/api/public/radar/opera/frames",
-    imageUrl: (file) => `/api/public/radar/opera/image?b=at&f=${encodeURIComponent(file)}`,
+    imageUrl: (file) => `/api/public/radar/opera/image?c=2&b=at&f=${encodeURIComponent(file)}`,
     sourceKey: "incaPrecip",
     unavailableKey: "precipDataUnavailable",
     frameCount: 6,
@@ -74,7 +75,7 @@ const CONF: Record<
     zoom: 6,
     bounds: PL_RADAR_BOUNDS,
     framesUrl: "/api/public/radar/opera/frames",
-    imageUrl: (file) => `/api/public/radar/opera/image?b=pl&f=${encodeURIComponent(file)}`,
+    imageUrl: (file) => `/api/public/radar/opera/image?c=2&b=pl&f=${encodeURIComponent(file)}`,
     sourceKey: "operaPrecip",
     unavailableKey: "precipDataUnavailable",
     frameCount: 6,
@@ -88,7 +89,7 @@ const CONF: Record<
     zoom: 7,
     bounds: OMSZ_BOUNDS,
     framesUrl: "/api/public/radar/omsz/frames",
-    imageUrl: (file) => `/api/public/radar/omsz/image?f=${encodeURIComponent(file)}`,
+    imageUrl: (file) => `/api/public/radar/omsz/image?c=2&f=${encodeURIComponent(file)}`,
     sourceKey: "omszPrecip",
     unavailableKey: "precipDataUnavailable",
     frameCount: 6,
@@ -246,18 +247,10 @@ export default function CountryRadarMap({ country }: { country: Country }) {
               bounds={radarBounds}
               opacity={i === index ? 1 : 0}
               zIndex={400 + i}
-              className="radar-overlay-vivid"
             />
           ))}
 
-          {geo ? (
-            <GeoJSON
-              key="outline"
-              data={geo}
-              interactive={false}
-              style={() => ({ color: "var(--district-stroke)", weight: 1, fill: false })}
-            />
-          ) : null}
+          {geo ? <RadarOutline geo={geo} /> : null}
           <MapFullscreen />
         </MapContainer>
       </div>

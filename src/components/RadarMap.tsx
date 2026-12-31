@@ -208,7 +208,7 @@ export default function RadarMap() {
               return (
                 <ImageOverlay
                   key={f.file}
-                  url={`/api/public/radar/shmu/image?f=${encodeURIComponent(f.file)}`}
+                  url={`/api/public/radar/shmu/image?c=2&f=${encodeURIComponent(f.file)}`}
                   bounds={[
                     [46.04688049237037, 13.6],
                     [50.7, 23.804495372410756],

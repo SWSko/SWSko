@@ -1,49 +1,44 @@
-/** Legenda rádiolokačnej odrazivosti (dBZ) pre radarovú mozaiku SHMÚ. */
+/** Legenda rádiolokačnej odrazivosti (dBZ) s farbami, aké má radar na webe SHMÚ. */
 import { useT } from "@/i18n";
 import MobileCollapse from "@/components/MobileCollapse";
+import { DBZ_SCALE_MAX, DBZ_TICKS, dbzCssGradient, dbzHex } from "@/lib/dbz-colors";
+
+const DBZ_MIN_GROUND = 12;
 
 export type RadarBand = {
   color: string;
+  from: number;
+  to: number;
   dbz: string;
   labelKey: string;
   rate: string;
 };
 
-/** Pásma odrazivosti – rovnaké farby kreslí server (shmu-radar.server.ts, dbzColor). */
-export const RADAR_BANDS: Array<RadarBand & { min: number }> = [
-  { min: 12, color: "#9ad3f0", dbz: "12–15", labelKey: "map.scale.veryLight", rate: "< 0,5 mm/h" },
-  { min: 15, color: "#4aa8e0", dbz: "15–25", labelKey: "map.scale.lightRain", rate: "0,5–2 mm/h" },
-  { min: 25, color: "#2f7fd1", dbz: "25–35", labelKey: "map.scale.moderateRain", rate: "2–7 mm/h" },
-  { min: 35, color: "#3fbf5f", dbz: "35–45", labelKey: "map.scale.heavyRain", rate: "7–20 mm/h" },
-  {
-    min: 45,
-    color: "#f2d13c",
-    dbz: "45–50",
-    labelKey: "map.scale.strongShower",
-    rate: "20–35 mm/h",
-  },
-  {
-    min: 50,
-    color: "#f08a2c",
-    dbz: "50–55",
-    labelKey: "map.scale.stormHeavyRain",
-    rate: "35–60 mm/h",
-  },
-  {
-    min: 55,
-    color: "#e0392b",
-    dbz: "55–60",
-    labelKey: "map.scale.strongStorm",
-    rate: "60–100 mm/h",
-  },
-  {
-    min: 60,
-    color: "#b028c8",
-    dbz: "nad 60",
-    labelKey: "map.scale.extremeCore",
-    rate: "> 100 mm/h",
-  },
-];
+/**
+ * Slovný popis pásiem odrazivosti. Radar má plynulý prechod farieb (dbz-colors.ts);
+ * `color` je farba stredu pásma a používa ju mapa zrážok po okresoch.
+ */
+export const RADAR_BANDS: Array<RadarBand & { min: number }> = (
+  [
+    [0, 15, "map.scale.veryLight", "< 0,5 mm/h"],
+    [15, 25, "map.scale.lightRain", "0,5–2 mm/h"],
+    [25, 35, "map.scale.moderateRain", "2–7 mm/h"],
+    [35, 45, "map.scale.heavyRain", "7–20 mm/h"],
+    [45, 50, "map.scale.strongShower", "20–35 mm/h"],
+    [50, 55, "map.scale.stormHeavyRain", "35–60 mm/h"],
+    [55, 60, "map.scale.strongStorm", "60–100 mm/h"],
+    [60, null, "map.scale.extremeCore", "> 100 mm/h"],
+  ] as const
+).map(([from, to, labelKey, rate]) => ({
+  // slabšie echo než 12 dBZ väčšinou na zem nedopadne, okresom sa preto nepočíta
+  min: Math.max(from, DBZ_MIN_GROUND),
+  from,
+  to: to ?? DBZ_SCALE_MAX,
+  color: dbzHex(from === 0 ? DBZ_MIN_GROUND : to === null ? DBZ_SCALE_MAX : (from + to) / 2),
+  dbz: to === null ? `nad ${from}` : from === 0 ? `pod ${to}` : `${from}–${to}`,
+  labelKey,
+  rate,
+}));
 
 export default function RadarScale({ className = "" }: { className?: string }) {
   const t = useT();
@@ -54,19 +49,25 @@ export default function RadarScale({ className = "" }: { className?: string }) {
     >
       <h2 className="text-sm font-semibold">{t("map.scale.title")}</h2>
 
-      <div
-        className="mt-3 h-3 w-full rounded-full"
-        style={{
-          backgroundImage: `linear-gradient(to right, ${RADAR_BANDS.map((b) => b.color).join(", ")})`,
-        }}
-      />
+      <div className="mt-3 h-3 w-full rounded-full" style={{ backgroundImage: dbzCssGradient() }} />
+      <div className="relative mt-1 h-4 text-[11px] text-muted-foreground" aria-hidden>
+        {DBZ_TICKS.map((v) => (
+          <span
+            key={v}
+            className={`absolute ${v ? "-translate-x-1/2" : ""}`}
+            style={{ left: `${(v / DBZ_SCALE_MAX) * 100}%` }}
+          >
+            {v}
+          </span>
+        ))}
+      </div>
 
       <ul className="mt-3 grid gap-1.5 sm:grid-cols-2">
         {RADAR_BANDS.map((b) => (
           <li key={b.dbz} className="flex items-start gap-2 text-xs">
             <span
-              className="mt-0.5 h-3 w-3 shrink-0 rounded-sm ring-1 ring-black/20"
-              style={{ backgroundColor: b.color }}
+              className="mt-0.5 h-3 w-6 shrink-0 rounded-sm ring-1 ring-black/20"
+              style={{ backgroundImage: dbzCssGradient(b.from, b.to) }}
               aria-hidden
             />
             <span>

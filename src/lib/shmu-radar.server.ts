@@ -5,6 +5,7 @@
  * Mriežka je v sférickom Mercatore, teda priamo kompatibilná s mapou (EPSG:3857),
  * preto stačí pixely prefarbiť a vrátiť ako PNG prekryv.
  */
+import { dbzColor } from "@/lib/dbz-colors";
 import * as hdf5 from "jsfive";
 import { encode as encodePng } from "fast-png";
 
@@ -152,28 +153,10 @@ export async function fetchShmuGrid(file: string): Promise<ShmuGrid> {
   };
 }
 
-/** Farebná škála odrazivosti (dBZ) – zladená s mapou zrážok. */
-/** Pásma farieb = legenda pod mapou (components/RadarScale.tsx); od `dbz` vyššie platí `rgb`. */
-const DBZ_BANDS: { dbz: number; rgb: [number, number, number] }[] = [
-  { dbz: -Infinity, rgb: [0x9a, 0xd3, 0xf0] }, // < 15 veľmi slabé zrážky
-  { dbz: 15, rgb: [0x4a, 0xa8, 0xe0] }, // slabý dážď
-  { dbz: 25, rgb: [0x2f, 0x7f, 0xd1] }, // mierny dážď
-  { dbz: 35, rgb: [0x3f, 0xbf, 0x5f] }, // silný až veľmi silný dážď
-  { dbz: 45, rgb: [0xf2, 0xd1, 0x3c] }, // lejak
-  { dbz: 50, rgb: [0xf0, 0x8a, 0x2c] }, // prietrž mračien
-  { dbz: 55, rgb: [0xe0, 0x39, 0x2b] }, // prietrž mračien s rizikom krúp
-  { dbz: 60, rgb: [0xb0, 0x28, 0xc8] }, // extrémne jadro
-];
-
-export function dbzColor(dbz: number): [number, number, number] {
-  for (let i = DBZ_BANDS.length - 1; i > 0; i--) {
-    if (dbz >= DBZ_BANDS[i].dbz) return DBZ_BANDS[i].rgb;
-  }
-  return DBZ_BANDS[0].rgb;
-}
-
 /** Minimálna odrazivosť, ktorú ešte kreslíme (slabšie echo je väčšinou šum/clutter). */
 export const DBZ_MIN_DRAW = 12;
+/** Snímky SHMÚ kreslíme od rovnakej hodnoty ako web SHMÚ (aj slabé modré echo). */
+export const SHMU_MIN_DRAW = 0;
 
 /**
  * Vykreslí mriežku do PNG s priehľadným pozadím.
@@ -197,14 +180,13 @@ export function renderShmuPng(grid: ShmuGrid, scale = 2): Uint8Array {
           if (Number.isFinite(v) && (!Number.isFinite(best) || v > best)) best = v;
         }
       }
-      if (!Number.isFinite(best) || best < DBZ_MIN_DRAW) continue;
+      if (!Number.isFinite(best) || best < SHMU_MIN_DRAW) continue;
       const [r, g, b] = dbzColor(best);
       const o = (y * w + x) * 4;
       out[o] = r;
       out[o + 1] = g;
       out[o + 2] = b;
-      // slabé echo je jemnejšie, silné plne kryje
-      out[o + 3] = Math.round(Math.min(1, 0.6 + (best - DBZ_MIN_DRAW) / 32) * 255);
+      out[o + 3] = 255; // priehľadnosť by na tmavej mape menila odtieň stupnice
     }
   }
   return encodePng({ width: w, height: h, data: out, channels: 4, depth: 8 });

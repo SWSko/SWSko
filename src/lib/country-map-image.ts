@@ -14,6 +14,7 @@ import {
   type ReportImageResult,
 } from "@/lib/report-image";
 import { drawDbzScale } from "@/lib/dbz-scale";
+import { strokeRadarOutline } from "@/lib/radar-image";
 import { CHMI_RADAR_BOUNDS } from "@/lib/cz-radar-bounds";
 import { INCA_BOUNDS } from "@/lib/at-radar-bounds";
 import { PL_RADAR_BOUNDS } from "@/lib/pl-districts";
@@ -47,7 +48,7 @@ const CONF: Record<
     geo: "/data/cz-districts.geojson",
     tz: "Europe/Prague",
     radarFrames: "/api/public/radar/chmi/frames",
-    radarImage: "/api/public/radar/chmi/image?f=",
+    radarImage: "/api/public/radar/chmi/image?c=2&f=",
     bounds: CHMI_RADAR_BOUNDS,
     radarSource: "Dáta: ČHMÚ open data",
   },
@@ -58,7 +59,7 @@ const CONF: Record<
     geo: "/data/at-districts.geojson",
     tz: "Europe/Vienna",
     radarFrames: "/api/public/radar/opera/frames",
-    radarImage: "/api/public/radar/opera/image?b=at&f=",
+    radarImage: "/api/public/radar/opera/image?c=2&b=at&f=",
     bounds: INCA_BOUNDS,
     radarSource: "Dáta: EUMETNET OPERA / MeteoGate",
   },
@@ -69,7 +70,7 @@ const CONF: Record<
     geo: "/data/pl-districts.geojson",
     tz: "Europe/Warsaw",
     radarFrames: "/api/public/radar/opera/frames",
-    radarImage: "/api/public/radar/opera/image?b=pl&f=",
+    radarImage: "/api/public/radar/opera/image?c=2&b=pl&f=",
     bounds: PL_RADAR_BOUNDS,
     radarSource: "Dáta: EUMETNET OPERA / MeteoGate",
   },
@@ -80,7 +81,7 @@ const CONF: Record<
     geo: "/data/hu-districts.geojson",
     tz: "Europe/Budapest",
     radarFrames: "/api/public/radar/omsz/frames",
-    radarImage: "/api/public/radar/omsz/image?p=eq&f=",
+    radarImage: "/api/public/radar/omsz/image?c=2&p=eq&f=",
     bounds: OMSZ_BOUNDS,
     radarSource: "Dáta: HungaroMet (OMSZ)",
   },
@@ -154,6 +155,7 @@ export async function renderCountryRadarImage(country: MapCountry): Promise<Repo
     ctx.globalAlpha = 0.85;
     ctx.imageSmoothingEnabled = true;
     ctx.drawImage(frameImage, x0, y0, x1 - x0, y1 - y0);
+    strokeRadarOutline(ctx, geo, project);
     ctx.restore();
   }
 

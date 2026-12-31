@@ -6,12 +6,12 @@
  * príspevky na Facebook fungovali spoľahlivo aj v edge runtime.
  */
 import { encode as encodePng } from "fast-png";
+import { dbzColor } from "@/lib/dbz-colors";
 import { loadDistricts } from "@/lib/lightning.server";
 import {
-  dbzColor,
   fetchShmuGrid,
   listShmuFrames,
-  DBZ_MIN_DRAW,
+  SHMU_MIN_DRAW,
   type ShmuGrid,
 } from "@/lib/shmu-radar.server";
 
@@ -265,9 +265,8 @@ export async function renderRadarMapPng(
         const gx = Math.floor(fx * grid.cols);
         const gy = Math.floor(fy * grid.rows);
         const v = grid.dbz[gy * grid.cols + gx];
-        if (!Number.isFinite(v) || v < DBZ_MIN_DRAW) continue;
-        const alpha = Math.min(1, 0.55 + (v - DBZ_MIN_DRAW) / 40);
-        canvas.blend(px, py, dbzColor(v), alpha);
+        if (!Number.isFinite(v) || v < SHMU_MIN_DRAW) continue;
+        canvas.blend(px, py, dbzColor(v), 0.9);
       }
     }
   }

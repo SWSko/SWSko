@@ -10,6 +10,7 @@ import "leaflet/dist/leaflet.css";
 import type { FeatureCollection } from "geojson";
 import { Loader2, RefreshCw, Radar as RadarIcon } from "lucide-react";
 import { DISTRICT_BASE_STYLE } from "@/lib/geo-utils";
+import RadarOutline from "@/components/RadarOutline";
 import MapTimeline from "@/components/MapTimeline";
 import RadarImageExport from "@/components/RadarImageExport";
 import { SHMU_BOUNDS } from "@/lib/radar-image";
@@ -88,7 +89,7 @@ export default function RadarStaticMap() {
     const queue = [...frames].reverse();
     const fetchOne = (f: ShmuFrame, attempt = 0): Promise<void> =>
       new Promise((resolve) => {
-        const url = `/api/public/radar/shmu/image?f=${encodeURIComponent(f.file)}${attempt ? `&r=${attempt}` : ""}`;
+        const url = `/api/public/radar/shmu/image?c=2&f=${encodeURIComponent(f.file)}${attempt ? `&r=${attempt}` : ""}`;
         const img = new Image();
         img.onload = () => {
           if (!cancel) setLoaded((m) => (m[f.file] ? m : { ...m, [f.file]: url }));
@@ -189,23 +190,11 @@ export default function RadarStaticMap() {
                 bounds={SHMU_LATLNG_BOUNDS}
                 opacity={i === shownIndex ? 1 : 0}
                 zIndex={400 + i}
-                className="radar-overlay-vivid"
               />
             ) : null,
           )}
 
-          {geo ? (
-            <GeoJSON
-              key="outline"
-              data={geo}
-              interactive={false}
-              style={() => ({
-                color: "var(--district-stroke)",
-                weight: 1,
-                fill: false,
-              })}
-            />
-          ) : null}
+          {geo ? <RadarOutline geo={geo} /> : null}
           {area === "region" ? (
             // hranice štátov a názvy miest v okolí
             <Pane name="radar-labels" style={{ zIndex: 640, pointerEvents: "none" }}>

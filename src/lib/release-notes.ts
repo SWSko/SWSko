@@ -19,6 +19,12 @@ export type ReleaseNote = {
 
 export const RELEASE_NOTES: ReleaseNote[] = [
   {
+    id: "2026-12-31-farby-radaru",
+    area: "Radar",
+    title: "Radar v známych farbách",
+    text: "Radar má teraz farby podľa stupnice, ktorú poznáš z webu SHMÚ: od modrej cez zelenú, žltú a červenú až po fialovú. Rovnaké farby majú aj legenda, obrázky a videá na stiahnutie.",
+  },
+  {
     id: "2026-12-30-videa-v-aktualitach",
     area: "Aktuality",
     title: "Videá v aktualitách",
