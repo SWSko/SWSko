@@ -24,7 +24,7 @@ export const Route = createFileRoute("/api/public/radar/shmu/grid")({
           const payload = await cached(`precip-grid:${file}`, 4 * 60 * 1000, async () => {
             const { buildShmuPrecipGrid } = await import("@/lib/precip.server");
             const { MAP_DBZ_MIN } = await import("@/lib/precip-districts");
-            const grid = await buildShmuPrecipGrid(file, MAP_DBZ_MIN);
+            const grid = await buildShmuPrecipGrid(file, MAP_DBZ_MIN, true);
             if (!grid) return null;
             const lats = Array.from({ length: grid.rows }, (_, r) =>
               Number(grid.latOf(r).toFixed(5)),

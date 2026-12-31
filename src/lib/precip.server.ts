@@ -116,17 +116,19 @@ function gridGeometry() {
 /**
  * Prevzorkuje konkrétny radarový snímok SHMÚ (dBZ) na našu mriežku.
  * Automatické hlásenia počítajú od SHMU_DBZ_RAIN, mapa zrážok si pýta aj slabšie zrážky.
+ * `typical`: `dbz` bunky je medián jej bodov namiesto maxima (maximum intenzitu nadhodnocuje).
  */
 export async function buildShmuPrecipGrid(
   file: string,
   minDbz = SHMU_DBZ_RAIN,
+  typical = false,
 ): Promise<(ServerGrid & { time: string; dbz: Uint8Array }) | null> {
   const { fetchShmuGrid } = await import("./shmu-radar.server");
   const src = await fetchShmuGrid(file);
 
   const geo = gridGeometry();
   const levels = new Uint8Array(geo.cols * geo.rows);
-  // najvyššia odrazivosť bunky (dBZ, zaokrúhlená) – mapa z nej ukazuje intenzitu podľa stupnice
+  // odrazivosť bunky (dBZ, zaokrúhlená) – mapa z nej ukazuje intenzitu podľa stupnice
   const dbz = new Uint8Array(geo.cols * geo.rows);
   const yTop = mercY(src.bounds.north);
   const yBottom = mercY(src.bounds.south);
@@ -145,6 +147,7 @@ export async function buildShmuPrecipGrid(
         ((lon - src.bounds.west) / (src.bounds.east - src.bounds.west)) * src.cols,
       );
       let best = Number.NaN;
+      const block: number[] = [];
       for (let dy = -blockY; dy <= blockY; dy++) {
         const py = sy + dy;
         if (py < 0 || py >= src.rows) continue;
@@ -153,11 +156,13 @@ export async function buildShmuPrecipGrid(
           if (px < 0 || px >= src.cols) continue;
           const v = src.dbz[py * src.cols + px];
           if (Number.isFinite(v) && (!Number.isFinite(best) || v > best)) best = v;
+          if (typical) block.push(Number.isFinite(v) ? v : 0);
         }
       }
       if (!Number.isFinite(best) || best < minDbz) continue;
       levels[row * geo.cols + col] = best >= SHMU_DBZ_HEAVY ? 2 : 1;
-      dbz[row * geo.cols + col] = Math.min(90, Math.round(best));
+      const value = typical ? block.sort((a, b) => a - b)[block.length >> 1]! : best;
+      dbz[row * geo.cols + col] = Math.max(1, Math.min(90, Math.round(value)));
     }
   }
 

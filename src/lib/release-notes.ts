@@ -19,6 +19,12 @@ export type ReleaseNote = {
 
 export const RELEASE_NOTES: ReleaseNote[] = [
   {
+    id: "2026-12-31-presnejsie-okresy",
+    area: "Zrážky",
+    title: "Presnejšia sila aj druh zrážok",
+    text: "Mapa zrážok niektoré okresy ukazovala silnejšie, než v nich naozaj pršalo, a občas hlásila sneh pri teplote na dážď. Farba teraz lepšie zodpovedá zrážkomerom a pri snežení rozhoduje aj nameraná teplota.",
+  },
+  {
     id: "2026-12-31-slabe-zrazky",
     area: "Zrážky",
     title: "Na mape už aj slabé zrážky",

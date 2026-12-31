@@ -8,7 +8,7 @@ export type PrecipKind = "rain" | "mixed" | "snow";
 /** do tejto teploty (vrátane) sneží */
 export const SNOW_MAX_C = 0.5;
 /** do tejto teploty (vrátane) padá dážď so snehom, nad ňou dážď */
-export const MIXED_MAX_C = 2;
+export const MIXED_MAX_C = 1.5;
 /** okres bez vlastnej stanice preberie najbližšiu stanicu do tejto vzdialenosti */
 export const NEAREST_KM = 25;
 /** staršie meranie už o druhu zrážok nerozhoduje */
@@ -20,8 +20,14 @@ export function precipKindOf(tempC: number): PrecipKind {
   return "rain";
 }
 
-export type TempPoint = { lat: number; lon: number; temp: number };
-export type DistrictCenter = { name: string; lat: number; lon: number };
+export type TempPoint = { lat: number; lon: number; temp: number; alt?: number };
+export type DistrictCenter = { name: string; lat: number; lon: number; elev?: number };
+
+/** pokles teploty s výškou [°C/m] */
+const LAPSE = 0.0065;
+/** Teplota stanice prepočítaná na výšku okresného mesta (ak sú obe výšky známe). */
+const tempAt = (p: TempPoint, c: DistrictCenter) =>
+  p.alt != null && c.elev != null ? p.temp + (p.alt - c.elev) * LAPSE : p.temp;
 export type DistrictKind = {
   kind: PrecipKind;
   /** teplota, z ktorej druh vyšiel [°C] */
@@ -47,32 +53,32 @@ function distanceKm(a: { lat: number; lon: number }, b: { lat: number; lon: numb
 /**
  * Druh zrážok pre každý okres: medián teplôt staníc v okrese, inak najbližšia
  * stanica do 25 km od stredu okresu. Okres bez blízkej stanice v mape chýba –
- * vtedy sa zrážky nerozlišujú.
+ * vtedy sa zrážky nerozlišujú. So známymi výškami rozhoduje teplota vo výške okresného mesta.
  */
 export function kindsByDistrict(
   points: TempPoint[],
   districtOf: (lat: number, lon: number) => string | null,
   centers: DistrictCenter[],
 ): Map<string, DistrictKind> {
-  const inside = new Map<string, number[]>();
+  const inside = new Map<string, TempPoint[]>();
   for (const p of points) {
     if (!Number.isFinite(p.temp)) continue;
     const name = districtOf(p.lat, p.lon);
     if (!name) continue;
     const list = inside.get(name) ?? [];
-    list.push(p.temp);
+    list.push(p);
     inside.set(name, list);
   }
   const out = new Map<string, DistrictKind>();
   for (const c of centers) {
-    const temps = inside.get(c.name);
-    if (temps?.length) {
-      const temp = median(temps);
+    const own = inside.get(c.name);
+    if (own?.length) {
+      const temp = median(own.map((p) => tempAt(p, c)));
       const kind = precipKindOf(temp);
       out.set(c.name, {
         kind,
         temp,
-        snowHigher: kind !== "snow" && precipKindOf(Math.min(...temps)) === "snow",
+        snowHigher: kind !== "snow" && precipKindOf(Math.min(...own.map((p) => p.temp))) === "snow",
       });
       continue;
     }
@@ -86,8 +92,10 @@ export function kindsByDistrict(
         bestKm = km;
       }
     }
-    if (best)
-      out.set(c.name, { kind: precipKindOf(best.temp), temp: best.temp, snowHigher: false });
+    if (best) {
+      const temp = tempAt(best, c);
+      out.set(c.name, { kind: precipKindOf(temp), temp, snowHigher: false });
+    }
   }
   return out;
 }
@@ -123,6 +131,8 @@ const hourFmt = new Intl.DateTimeFormat("sv-SE", {
   hourCycle: "h23",
 });
 
+const SNOWINESS: Record<PrecipKind, number> = { rain: 0, mixed: 1, snow: 2 };
+
 /** Miestny začiatok hodiny okamihu `at` v tvare časov z districts.json. */
 export function localHourKey(at: number): string {
   return `${hourFmt.format(at).replace(" ", "T")}:00`;
@@ -131,6 +141,7 @@ export function localHourKey(at: number): string {
 /**
  * Druh zrážok podľa hranice sneženia ICON-EU pre okamih `at`. Okres, kde model hranicu
  * nemá (všade sneh alebo všade dážď) alebo chýba výška mesta, preberie `fallback` (teploty staníc).
+ * Meranie má prednosť, keď je na sneženie z modelu priteplo.
  */
 export function kindsBySnowLine(
   hourly: SnowLineHourly | null | undefined,
@@ -144,18 +155,20 @@ export function kindsBySnowLine(
   for (const seat of seats) {
     const line = hourly.districts[seat.name]?.l?.[idx];
     if (line == null || !Number.isFinite(line) || seat.elev == null) continue;
-    out.set(seat.name, {
-      ...kindFromSnowLine(seat.elev, line),
-      temp: fallback.get(seat.name)?.temp ?? Number.NaN,
-      snowLine: line,
-    });
+    const model = kindFromSnowLine(seat.elev, line);
+    const measured = fallback.get(seat.name);
+    if (measured && SNOWINESS[measured.kind] < SNOWINESS[model.kind]) {
+      out.set(seat.name, { ...measured, snowHigher: true });
+      continue;
+    }
+    out.set(seat.name, { ...model, temp: measured?.temp ?? Number.NaN, snowLine: line });
   }
   return out;
 }
 
 /** Merania použiteľné na určenie druhu zrážok (čerstvé, s polohou). */
 export function freshTempPoints(
-  readings: Array<{ lat?: number; lon?: number; temp: number; obsTime: string }>,
+  readings: Array<{ lat?: number; lon?: number; alt?: number; temp: number; obsTime: string }>,
   now = Date.now(),
 ): TempPoint[] {
   const out: TempPoint[] = [];
@@ -163,7 +176,7 @@ export function freshTempPoints(
     if (r.lat == null || r.lon == null || !Number.isFinite(r.temp)) continue;
     const at = Date.parse(r.obsTime);
     if (!Number.isFinite(at) || now - at > MAX_AGE_MIN * 60_000) continue;
-    out.push({ lat: r.lat, lon: r.lon, temp: r.temp });
+    out.push({ lat: r.lat, lon: r.lon, temp: r.temp, ...(r.alt == null ? {} : { alt: r.alt }) });
   }
   return out;
 }

@@ -13,12 +13,12 @@ import {
 } from "./precip-type";
 
 describe("druh zrážok podľa teploty", () => {
-  it("do 0,5 °C sneží, do 2 °C padá dážď so snehom, nad 2 °C prší", () => {
+  it("do 0,5 °C sneží, do 1,5 °C padá dážď so snehom, vyššie prší", () => {
     expect(precipKindOf(-3)).toBe("snow");
     expect(precipKindOf(0.5)).toBe("snow");
     expect(precipKindOf(0.6)).toBe("mixed");
-    expect(precipKindOf(2)).toBe("mixed");
-    expect(precipKindOf(2.1)).toBe("rain");
+    expect(precipKindOf(1.5)).toBe("mixed");
+    expect(precipKindOf(1.6)).toBe("rain");
   });
 
   it("okres berie medián svojich staníc a hlási sneženie vo vyšších polohách", () => {
@@ -46,6 +46,15 @@ describe("druh zrážok podľa teploty", () => {
     expect(kinds.get("Senec")).toEqual({ kind: "mixed", temp: 1.2, snowHigher: false });
     // príliš ďaleko od všetkých staníc – druh sa neurčuje
     expect(kinds.has("Snina")).toBe(false);
+  });
+
+  it("teplotu staníc prepočíta na výšku okresného mesta", () => {
+    const kinds = kindsByDistrict(
+      [{ lat: 49.4, lon: 19.3, temp: 0.4, alt: 1000 }],
+      () => "Poprad",
+      [{ name: "Poprad", lat: 49.05, lon: 20.3, elev: 600 }],
+    );
+    expect(kinds.get("Poprad")).toMatchObject({ kind: "rain", snowHigher: true });
   });
 
   it("staré merania a merania bez polohy sa nepoužijú", () => {
@@ -136,6 +145,11 @@ describe("druh zrážok podľa hranice sneženia ICON-EU", () => {
     );
     expect(kinds.get("Poprad")).toMatchObject({ kind: "snow", snowLine: 600 });
     expect(kinds.get("Trnava")).toEqual(fallback.get("Trnava"));
+    // model hlási sneh, stanica v meste nameria 2,7 °C → dážď
+    const warm = new Map([["Poprad", { kind: "rain" as const, temp: 2.7, snowHigher: false }]]);
+    expect(
+      kindsBySnowLine(hourly, [{ name: "Poprad", elev: 680 }], at, warm).get("Poprad"),
+    ).toEqual({ kind: "rain", temp: 2.7, snowHigher: true });
     expect(kindsBySnowLine(hourly, [], Date.parse("2026-12-20T10:00:00Z"), fallback)).toBe(
       fallback,
     );

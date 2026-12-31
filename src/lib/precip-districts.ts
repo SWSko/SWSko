@@ -14,14 +14,16 @@ const HEAVY_DBZ = 35;
  */
 const CORE_DBZ = 45;
 const CORE_CELLS = 5;
+/** 60. percentil buniek: oproti zrážkomerom (511 meraní) bez skreslenia, v 5–6 % silnejšia kategória. */
+const TYPICAL_FROM_TOP = 0.4;
 /** Aspoň taká časť okresu musí mať zrážky; okrajový pás zafarbenie celého okresu neospravedlňuje. */
 const MIN_SHARE = 0.15;
 
-/** Intenzita okresu z odrazivosti jeho mokrých buniek: typická silnejšia časť alebo výrazné jadro. */
+/** Intenzita okresu z odrazivosti jeho mokrých buniek: typická hodnota alebo výrazné jadro. */
 export function districtPeak(dbz: number[]): number {
   const list = [...dbz].sort((a, b) => b - a);
   if (!list.length) return 0;
-  const typical = list[Math.min(list.length - 1, Math.max(4, Math.floor(list.length * 0.25)))]!;
+  const typical = Math.max(MAP_DBZ_MIN, list[Math.floor((list.length - 1) * TYPICAL_FROM_TOP)]!);
   const core = list[CORE_CELLS - 1] ?? 0;
   return core >= CORE_DBZ ? Math.max(core, typical) : typical;
 }

@@ -160,7 +160,7 @@ export const sk = {
   "map.precip.kind.snow": "Sneženie",
   "map.precip.kind.mixed": "Dážď so snehom",
   "map.precip.kindNote":
-    "Dážď, dážď so snehom a sneženie sa rozlišujú podľa hranice sneženia z modelu ICON-EU (DWD) a nadmorskej výšky okresného mesta; kde ju model nemá, podľa teploty vzduchu na staniciach v okrese.",
+    "Dážď, dážď so snehom a sneženie sa rozlišujú podľa hranice sneženia z modelu ICON-EU (DWD) a nadmorskej výšky okresného mesta; keď je na staniciach v okrese na sneh priteplo alebo model hranicu nemá, rozhoduje nameraná teplota.",
   "map.precip.snowLine": "Hranica sneženia (ICON-EU): {m} m n. m.",
   "map.precip.districtTemp": "Teplota vzduchu v okrese: {temp}",
   "map.precip.snowHigher": "Vo vyšších polohách sneženie",
@@ -351,7 +351,7 @@ export const sk = {
   "map.page.precip.intro": "Kde práve prší — radarové dáta premietnuté do mapy okresov.",
   "map.page.precip.introStations": "Koľko napršalo — úhrny zo zrážkomerných staníc SHMÚ.",
   "map.page.precip.note":
-    "Vyfarbené sú okresy, kde zrážky prešli rovnakými pravidlami ako automatické hlásenia – súvislá oblasť, nie ojedinelé echo. Farba okresu zodpovedá stupnici na stránke Radar (dáta rádiolokátorov SHMÚ, pri výpadku RainViewer). Intenzita je typická silnejšia časť zrážok v okrese. Číslo pri okrese je úhrn za poslednú hodinu z najvýdatnejšej zrážkomernej stanice SHMÚ v okrese – potvrdzuje, že prší aj pri zemi. Snímok sa obnovuje približne každých 5 minút.",
+    "Vyfarbené sú okresy, kde radar vidí súvislú oblasť zrážok, aj slabých, nie ojedinelé echo. Farba okresu zodpovedá stupnici na stránke Radar (dáta rádiolokátorov SHMÚ, pri výpadku RainViewer). Intenzita je typická hodnota zrážok v okrese. Číslo pri okrese je úhrn za poslednú hodinu z najvýdatnejšej zrážkomernej stanice SHMÚ v okrese – potvrdzuje, že prší aj pri zemi. Snímok sa obnovuje približne každých 5 minút.",
   "map.page.lightning.title": "Mapa bleskov",
   "map.page.lightning.intro": "Živé výboje zo siete Blitzortung za posledných 15 minút.",
   "map.page.lightning.note":

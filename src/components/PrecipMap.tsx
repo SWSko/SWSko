@@ -50,6 +50,7 @@ import {
 } from "@/lib/precip-type";
 import { fetchIconDistricts } from "@/lib/district-forecast.data";
 import SK_SEATS from "@/lib/sk-district-seats.json";
+import { SHMU_STATION_ALT } from "@/lib/shmu-station-alt";
 
 /** Pásmo stupnice pre odrazivosť (index do RADAR_BANDS, -1 = pod stupnicou). */
 function bandOf(dbz: number): number {
@@ -421,12 +422,18 @@ export default function PrecipMap({ country = "SK" }: { country?: CountryCode } 
     if (Date.now() - frameTime > 90 * 60_000) return new Map<string, DistrictKind>();
     const byStations = observations?.length
       ? kindsByDistrict(
-          freshTempPoints(observations),
+          freshTempPoints(
+            observations.map((o) => ({
+              ...o,
+              alt: o.alt ?? SHMU_STATION_ALT[Number(o.id.replace("shmu-", ""))],
+            })),
+          ),
           resolveOkres,
           index.map((it) => ({
             name: it.name,
             lat: (it.bbox[0] + it.bbox[2]) / 2,
             lon: (it.bbox[1] + it.bbox[3]) / 2,
+            elev: SK_SEATS.find((s) => s.name === it.name)?.elev,
           })),
         )
       : new Map<string, DistrictKind>();

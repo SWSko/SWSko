@@ -5,8 +5,9 @@ describe("zrážky v okrese podľa radaru", () => {
   it("prevažne slabé zrážky ostanú slabé, aj keď je v nich pár silnejších bodov", () => {
     expect(districtPeak([...Array(40).fill(18), 27, 28, 29, 30, 31])).toBe(18);
   });
-  it("mierne sú, až keď ich má aspoň štvrtina zasiahnutej plochy", () => {
-    expect(districtPeak([...Array(28).fill(18), ...Array(12).fill(28)])).toBe(28);
+  it("mierne sú, až keď ich má aspoň 40 % zasiahnutej plochy", () => {
+    expect(districtPeak([...Array(22).fill(18), ...Array(18).fill(28)])).toBe(28);
+    expect(districtPeak([...Array(28).fill(18), ...Array(12).fill(28)])).toBe(18);
   });
   it("búrkové jadro sa v slabých zrážkach nestratí, jeden šumový bod nerozhodne", () => {
     expect(districtPeak([...Array(60).fill(18), 52, 50, 48, 47, 46])).toBe(46);
