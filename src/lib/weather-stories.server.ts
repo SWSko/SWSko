@@ -7,23 +7,26 @@ const HOUR = 3_600_000;
 const PAGE = 1000;
 
 /** Merania jednej hodiny v desaťminútovkách. */
-export async function loadStorySlots(start: number): Promise<StorySlot[]> {
+export async function loadStorySlots(
+  start: number,
+): Promise<{ slots: StorySlot[]; complete: boolean }> {
   const { edgeCached } = await import("@/lib/server-cache");
   const load = async () => {
     const { fetchArchiveMinutes } = await import("@/lib/shmu-rain-archive.server");
-    const { minutes, failed } = await fetchArchiveMinutes(start);
-    return { slots: storySlots(minutes, start, start + HOUR), failed };
+    const { minutes, gap } = await fetchArchiveMinutes(start);
+    return { slots: storySlots(minutes, start, start + HOUR), complete: !gap };
   };
   // staršia hodina sa už nemení; výpadok súboru sa do medzipamäte neuloží
-  if (Date.now() - start < 3 * HOUR) return (await load()).slots;
+  if (Date.now() - start < 3 * HOUR) return load();
   try {
-    return await edgeCached(`story-hour:1:${start}`, 24 * HOUR, async () => {
-      const { slots, failed } = await load();
-      if (failed) throw new IncompleteHour(slots);
-      return slots;
+    const slots = await edgeCached(`story-hour:1:${start}`, 24 * HOUR, async () => {
+      const hour = await load();
+      if (!hour.complete) throw new IncompleteHour(hour.slots);
+      return hour.slots;
     });
+    return { slots, complete: true };
   } catch (e) {
-    if (e instanceof IncompleteHour) return e.slots;
+    if (e instanceof IncompleteHour) return { slots: e.slots, complete: false };
     throw e;
   }
 }

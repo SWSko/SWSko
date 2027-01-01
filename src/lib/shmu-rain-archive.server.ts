@@ -19,8 +19,9 @@ function edgeCache(): EdgeCache | undefined {
 /** Minútové merania všetkých staníc pre jednu hodinu; `failed` = niektorý súbor chýba. */
 export async function fetchArchiveMinutes(
   start: number,
-): Promise<{ minutes: RainMinute[]; failed: boolean }> {
+): Promise<{ minutes: RainMinute[]; failed: boolean; gap: boolean }> {
   const urls: string[] = [];
+  const times = new Map<string, number>();
   // Filenames use documented fixed SEC offset; rows inside use UTC.
   for (
     let at = start;
@@ -30,36 +31,39 @@ export async function fetchArchiveMinutes(
     const stamp = new Date(at + RAIN_HOUR_MS).toISOString(),
       day = stamp.slice(0, 10);
     const file = `aws1min - ${day} ${stamp.slice(11, 19).replaceAll(":", "-")}.json`;
-    urls.push(
-      `https://opendata.shmu.sk/meteorology/climate/now/data/${day.replaceAll("-", "")}/${encodeURIComponent(file)}`,
-    );
+    const url = `https://opendata.shmu.sk/meteorology/climate/now/data/${day.replaceAll("-", "")}/${encodeURIComponent(file)}`;
+    urls.push(url);
+    times.set(url, at);
   }
   const minutes: RainMinute[] = [];
-  let failed = false;
-  for (let i = 0; i < urls.length; i += 4) {
-    const batches = await Promise.all(
-      urls.slice(i, i + 4).map(async (url) => {
-        try {
-          const response = await fetch(url, { signal: AbortSignal.timeout(12_000) });
-          if (!response.ok) {
-            failed = true;
-            return [];
-          }
-          const body = (await response.json()) as { data?: RainMinute[] };
-          if (!Array.isArray(body.data)) {
-            failed = true;
-            return [];
-          }
-          return body.data;
-        } catch {
-          failed = true;
-          return [];
-        }
-      }),
-    );
-    minutes.push(...batches.flat());
+  const load = async (url: string) => {
+    try {
+      const response = await fetch(url, { signal: AbortSignal.timeout(12_000) });
+      if (!response.ok) return false;
+      const body = (await response.json()) as { data?: RainMinute[] };
+      if (!Array.isArray(body.data)) return false;
+      minutes.push(...body.data);
+      return true;
+    } catch {
+      return false;
+    }
+  };
+  // SHMÚ občas niektorý súbor odmietne; ten sa skúsi ešte dvakrát
+  let left = urls;
+  for (let attempt = 0; attempt < 3 && left.length; attempt++) {
+    if (attempt) await new Promise((r) => setTimeout(r, 300 * attempt));
+    const bad: string[] = [];
+    for (let i = 0; i < left.length; i += 4) {
+      const part = left.slice(i, i + 4);
+      const ok = await Promise.all(part.map(load));
+      bad.push(...part.filter((_, k) => !ok[k]));
+    }
+    left = bad;
   }
-  return { minutes, failed };
+  const failed = left.length > 0;
+  // najnovší súbor ešte nemusí byť zverejnený, to nie je výpadok
+  const gap = left.some((url) => times.get(url)! < Date.now() - 20 * 60_000);
+  return { minutes, failed, gap };
 }
 async function fetchHour(start: number): Promise<RangeRainRow[]> {
   const ttl = Date.now() - start > 2 * RAIN_HOUR_MS ? 48 * RAIN_HOUR_MS : 60_000;

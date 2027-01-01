@@ -36,6 +36,8 @@ export type StorySlot = {
   rain: number | null;
 };
 export type StoryStrike = { at: number; lat: number; lon: number; okres: string };
+/** Merania jednej hodiny; `complete` = false, keď sa niektorý súbor SHMÚ nenačítal. */
+export type StoryHour = { slots: StorySlot[]; strikes: StoryStrike[]; complete: boolean };
 
 const num = z.number().finite();
 const count = z.number().int().nonnegative();

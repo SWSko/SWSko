@@ -9,9 +9,8 @@ import {
   STORY_MAX_HOURS,
   storyDataSchema,
   type StoryData,
+  type StoryHour,
   type StoryKind,
-  type StorySlot,
-  type StoryStrike,
 } from "@/lib/weather-story";
 
 export type StoryListItem = {
@@ -39,12 +38,12 @@ export const getStoryHour = createServerFn({ method: "GET" })
   .validator((input) =>
     z.object({ start: z.number().int().multipleOf(HOUR), strikes: z.boolean() }).parse(input),
   )
-  .handler(async ({ data, context }): Promise<{ slots: StorySlot[]; strikes: StoryStrike[] }> => {
+  .handler(async ({ data, context }): Promise<StoryHour> => {
     await assertStaff(context);
     if (data.start > Date.now() || data.start < Date.now() - (STORY_MAX_AGE_DAYS + 1) * 24 * HOUR)
       throw new Error("Pre toto obdobie nemáme merania.");
     const { loadStorySlots, loadStoryStrikes } = await import("@/lib/weather-stories.server");
-    const [slots, strikes] = await Promise.all([
+    const [hour, strikes] = await Promise.all([
       loadStorySlots(data.start),
       data.strikes
         ? loadStoryStrikes(
@@ -54,7 +53,7 @@ export const getStoryHour = createServerFn({ method: "GET" })
           )
         : [],
     ]);
-    return { slots, strikes };
+    return { ...hour, strikes };
   });
 
 /** Administrácia: zoznam radarových snímok pre obdobie. */

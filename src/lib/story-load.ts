@@ -4,6 +4,7 @@ import {
   buildStory,
   okresFinder,
   type StoryData,
+  type StoryHour,
   type StoryKind,
   type StorySlot,
   type StoryStrike,
@@ -41,28 +42,32 @@ type Options = {
   to: string;
   signal: AbortSignal;
   onProgress: (text: string) => void;
-  hour: (
-    start: number,
-    strikes: boolean,
-  ) => Promise<{ slots: StorySlot[]; strikes: StoryStrike[] }>;
+  hour: (start: number, strikes: boolean) => Promise<StoryHour>;
   radarFiles: (from: string, to: string) => Promise<{ file: string; time: string }[]>;
 };
 
-/** Načíta merania (a radar) a poskladá návrh príbehu. `missing` = chýbajúce radarové snímky. */
+/** Načíta merania (a radar) a poskladá návrh príbehu. `missing` = chýbajúce radarové snímky, `gaps` = neúplné hodiny. */
 export async function loadStory(
   o: Options,
-): Promise<{ title: string; lead: string; data: StoryData; missing: number }> {
+): Promise<{ title: string; lead: string; data: StoryData; missing: number; gaps: number }> {
   const hours: number[] = [];
   for (let t = Math.floor(Date.parse(o.from) / HOUR) * HOUR; t < Date.parse(o.to); t += HOUR)
     hours.push(t);
   const slots: StorySlot[] = [];
   const strikes: StoryStrike[] = [];
   let done = 0;
+  let gaps = 0;
   o.onProgress(`Načítavam merania: 0 / ${hours.length} hodín`);
   const geo = await loadGeo();
   await pool(hours, 4, async (start) => {
-    const part = await o.hour(start, o.kind === "storm");
+    let part = await o.hour(start, o.kind === "storm");
+    for (let retry = 1; retry <= 2 && !part.complete; retry++) {
+      await new Promise((r) => setTimeout(r, 1000 * retry));
+      o.signal.throwIfAborted();
+      part = await o.hour(start, o.kind === "storm");
+    }
     o.signal.throwIfAborted();
+    if (!part.complete) gaps++;
     slots.push(...part.slots);
     strikes.push(...part.strikes);
     o.onProgress(`Načítavam merania: ${++done} / ${hours.length} hodín`);
@@ -75,7 +80,7 @@ export async function loadStory(
     strikes,
     okresOf: okresFinder(geo),
   });
-  if (o.kind !== "storm" && o.kind !== "rain") return { ...story, missing: 0 };
+  if (o.kind !== "storm" && o.kind !== "rain") return { ...story, missing: 0, gaps };
 
   o.onProgress("Načítavam radar…");
   // bez radaru je príbeh stále použiteľný
@@ -99,5 +104,5 @@ export async function loadStory(
       o.onProgress(`Načítavam radar: ${++done} / ${radar.length}`);
     },
   );
-  return { ...story, data: { ...story.data, radar }, missing };
+  return { ...story, data: { ...story.data, radar }, missing, gaps };
 }

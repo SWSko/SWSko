@@ -125,6 +125,10 @@ export function StoryStudio() {
         radarFiles: (f, t) => radarFiles({ data: { from: f, to: t } }),
       });
       setDraft({ status: "draft", title: story.title, lead: story.lead, data: story.data });
+      if (story.gaps)
+        setError(
+          `Pozor, merania sú neúplné: časť súborov SHMÚ sa nenačítala (hodín: ${story.gaps} z obdobia). Skutočné hodnoty môžu byť vyššie. Pred zverejnením príbeh priprav znova.`,
+        );
       if (story.missing)
         toast.warning(
           `Chýba ${story.missing} z ${story.data.times.length} radarových snímok, v týchto časoch bude mapa bez radaru.`,
