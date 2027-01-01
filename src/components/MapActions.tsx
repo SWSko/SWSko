@@ -94,6 +94,19 @@ function ActionButton({
   );
 }
 
+/** Ponuka sa otvára nadol: ak pod tlačidlom nie je miesto, stránka sa posunie. */
+function makeRoomBelow(button: HTMLButtonElement | null) {
+  // počká, kým sa ponuka vykreslí a dá sa zmerať
+  requestAnimationFrame(() => {
+    const menu = button && document.getElementById(button.getAttribute("aria-controls") ?? "");
+    if (!menu) return;
+    const BOTTOM_BAR = 96; // spodná lišta na mobile a tlačidlo Nahlásiť
+    const missing =
+      button.getBoundingClientRect().bottom + menu.offsetHeight + BOTTOM_BAR - window.innerHeight;
+    if (missing > 0) window.scrollBy({ top: missing, behavior: "smooth" });
+  });
+}
+
 const NONE: MapActionItem[] = [];
 const noop = () => () => {};
 
@@ -105,15 +118,17 @@ export function MapActionBar({ children }: { children?: ReactNode }) {
     store?.get ?? (() => NONE),
     () => NONE,
   );
+  const trigger = useRef<HTMLButtonElement>(null);
   const running = items.find((a) => a.busy);
   return (
     <div className="mt-3 flex flex-wrap items-center justify-center gap-2 empty:hidden">
       {children}
       {items.length > MAX_BUTTONS ? (
         // modal={false}: po výbere sa otvára dialóg a zatvárajúce sa menu by stránku zablokovalo
-        <DropdownMenu modal={false}>
+        <DropdownMenu modal={false} onOpenChange={(open) => open && makeRoomBelow(trigger.current)}>
           <DropdownMenuTrigger asChild>
             <Button
+              ref={trigger}
               type="button"
               variant="outline"
               disabled={!!running}
@@ -128,12 +143,19 @@ export function MapActionBar({ children }: { children?: ReactNode }) {
             </Button>
           </DropdownMenuTrigger>
           <DropdownMenuContent
+            // vždy nadol, nikdy cez mapu; z-index nad vrstvami mapy
+            side="bottom"
             align="center"
-            collisionPadding={12}
-            className="max-h-[min(24rem,var(--radix-dropdown-menu-content-available-height))] w-[var(--radix-dropdown-menu-trigger-width)] overflow-y-auto"
+            avoidCollisions={false}
+            className="z-[1200] max-h-none w-[var(--radix-dropdown-menu-trigger-width)]"
           >
             {items.map(({ id, icon: Icon, menuLabel, disabled, run }) => (
-              <DropdownMenuItem key={id} disabled={disabled} onSelect={run} className="min-h-11">
+              <DropdownMenuItem
+                key={id}
+                disabled={disabled}
+                onSelect={run}
+                className="min-h-9 text-[13px]"
+              >
                 <Icon aria-hidden /> {menuLabel}
               </DropdownMenuItem>
             ))}
