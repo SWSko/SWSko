@@ -38,6 +38,7 @@ import { Route as PocasieRouteImport } from './routes/pocasie'
 import { Route as PodmienkyRouteImport } from './routes/podmienky'
 import { Route as PredpovedOkresyRouteImport } from './routes/predpoved-okresy'
 import { Route as PredpovedeRouteImport } from './routes/predpovede'
+import { Route as PribehyRouteImport } from './routes/pribehy'
 import { Route as RadarRouteImport } from './routes/radar'
 import { Route as RadarEuropaRouteImport } from './routes/radar-europa'
 import { Route as ResetPasswordRouteImport } from './routes/reset-password'
@@ -107,6 +108,8 @@ import { Route as PlZrazkyRouteImport } from './routes/pl.zrazky'
 import { Route as PocasieOkresRouteImport } from './routes/pocasie_.$okres'
 import { Route as PredpovedeIndexRouteImport } from './routes/predpovede.index'
 import { Route as PredpovedeIdRouteImport } from './routes/predpovede.$id'
+import { Route as PribehyIndexRouteImport } from './routes/pribehy.index'
+import { Route as PribehySlugRouteImport } from './routes/pribehy.$slug'
 import { Route as WidgetRadarRouteImport } from './routes/widget.radar'
 import { Route as AuthenticatedAdminIndexRouteImport } from './routes/_authenticated/admin.index'
 import { Route as AuthenticatedAdminAerologiaRouteImport } from './routes/_authenticated/admin.aerologia'
@@ -123,6 +126,7 @@ import { Route as AuthenticatedAdminModelDwdRouteImport } from './routes/_authen
 import { Route as AuthenticatedAdminModelEcmwfRouteImport } from './routes/_authenticated/admin.model-ecmwf'
 import { Route as AuthenticatedAdminModelIconEuRouteImport } from './routes/_authenticated/admin.model-icon-eu'
 import { Route as AuthenticatedAdminMrazRouteImport } from './routes/_authenticated/admin.mraz'
+import { Route as AuthenticatedAdminPribehRouteImport } from './routes/_authenticated/admin.pribeh'
 import { Route as AuthenticatedAdminRadarTuningRouteImport } from './routes/_authenticated/admin.radar-tuning'
 import { Route as AuthenticatedAdminRegistrovaniRouteImport } from './routes/_authenticated/admin.registrovani'
 import { Route as AuthenticatedAdminStaniceRouteImport } from './routes/_authenticated/admin.stanice'
@@ -331,6 +335,11 @@ const PredpovedOkresyRoute = PredpovedOkresyRouteImport.update({
 const PredpovedeRoute = PredpovedeRouteImport.update({
   id: '/predpovede',
   path: '/predpovede',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const PribehyRoute = PribehyRouteImport.update({
+  id: '/pribehy',
+  path: '/pribehy',
   getParentRoute: () => rootRouteImport,
 } as any)
 const RadarRoute = RadarRouteImport.update({
@@ -679,6 +688,16 @@ const PredpovedeIdRoute = PredpovedeIdRouteImport.update({
   path: '/$id',
   getParentRoute: () => PredpovedeRoute,
 } as any)
+const PribehyIndexRoute = PribehyIndexRouteImport.update({
+  id: '/',
+  path: '/',
+  getParentRoute: () => PribehyRoute,
+} as any)
+const PribehySlugRoute = PribehySlugRouteImport.update({
+  id: '/$slug',
+  path: '/$slug',
+  getParentRoute: () => PribehyRoute,
+} as any)
 const WidgetRadarRoute = WidgetRadarRouteImport.update({
   id: '/widget/radar',
   path: '/widget/radar',
@@ -767,6 +786,12 @@ const AuthenticatedAdminMrazRoute = AuthenticatedAdminMrazRouteImport.update({
   path: '/mraz',
   getParentRoute: () => AuthenticatedAdminRoute,
 } as any)
+const AuthenticatedAdminPribehRoute =
+  AuthenticatedAdminPribehRouteImport.update({
+    id: '/pribeh',
+    path: '/pribeh',
+    getParentRoute: () => AuthenticatedAdminRoute,
+  } as any)
 const AuthenticatedAdminRadarTuningRoute =
   AuthenticatedAdminRadarTuningRouteImport.update({
     id: '/radar-tuning',
@@ -1169,6 +1194,7 @@ export interface FileRoutesByFullPath {
   '/podmienky': typeof PodmienkyRoute
   '/predpoved-okresy': typeof PredpovedOkresyRoute
   '/predpovede': typeof PredpovedeRouteWithChildren
+  '/pribehy': typeof PribehyRouteWithChildren
   '/radar': typeof RadarRoute
   '/radar-europa': typeof RadarEuropaRoute
   '/reset-password': typeof ResetPasswordRoute
@@ -1228,6 +1254,7 @@ export interface FileRoutesByFullPath {
   '/pl/zrazky': typeof PlZrazkyRoute
   '/pocasie/$okres': typeof PocasieOkresRoute
   '/predpovede/$id': typeof PredpovedeIdRoute
+  '/pribehy/$slug': typeof PribehySlugRoute
   '/widget/radar': typeof WidgetRadarRoute
   '/aktuality/': typeof AktualityIndexRoute
   '/archiv/': typeof ArchivIndexRoute
@@ -1239,6 +1266,7 @@ export interface FileRoutesByFullPath {
   '/hu/': typeof HuIndexRoute
   '/pl/': typeof PlIndexRoute
   '/predpovede/': typeof PredpovedeIndexRoute
+  '/pribehy/': typeof PribehyIndexRoute
   '/admin/aerologia': typeof AuthenticatedAdminAerologiaRoute
   '/admin/ai-obrazok': typeof AuthenticatedAdminAiObrazokRoute
   '/admin/burky': typeof AuthenticatedAdminBurkyRoute
@@ -1253,6 +1281,7 @@ export interface FileRoutesByFullPath {
   '/admin/model-ecmwf': typeof AuthenticatedAdminModelEcmwfRoute
   '/admin/model-icon-eu': typeof AuthenticatedAdminModelIconEuRoute
   '/admin/mraz': typeof AuthenticatedAdminMrazRoute
+  '/admin/pribeh': typeof AuthenticatedAdminPribehRoute
   '/admin/radar-tuning': typeof AuthenticatedAdminRadarTuningRoute
   '/admin/registrovani': typeof AuthenticatedAdminRegistrovaniRoute
   '/admin/stanice': typeof AuthenticatedAdminStaniceRoute
@@ -1402,6 +1431,7 @@ export interface FileRoutesByTo {
   '/pl/zrazky': typeof PlZrazkyRoute
   '/pocasie/$okres': typeof PocasieOkresRoute
   '/predpovede/$id': typeof PredpovedeIdRoute
+  '/pribehy/$slug': typeof PribehySlugRoute
   '/widget/radar': typeof WidgetRadarRoute
   '/aktuality': typeof AktualityIndexRoute
   '/archiv': typeof ArchivIndexRoute
@@ -1413,6 +1443,7 @@ export interface FileRoutesByTo {
   '/hu': typeof HuIndexRoute
   '/pl': typeof PlIndexRoute
   '/predpovede': typeof PredpovedeIndexRoute
+  '/pribehy': typeof PribehyIndexRoute
   '/admin/aerologia': typeof AuthenticatedAdminAerologiaRoute
   '/admin/ai-obrazok': typeof AuthenticatedAdminAiObrazokRoute
   '/admin/burky': typeof AuthenticatedAdminBurkyRoute
@@ -1427,6 +1458,7 @@ export interface FileRoutesByTo {
   '/admin/model-ecmwf': typeof AuthenticatedAdminModelEcmwfRoute
   '/admin/model-icon-eu': typeof AuthenticatedAdminModelIconEuRoute
   '/admin/mraz': typeof AuthenticatedAdminMrazRoute
+  '/admin/pribeh': typeof AuthenticatedAdminPribehRoute
   '/admin/radar-tuning': typeof AuthenticatedAdminRadarTuningRoute
   '/admin/registrovani': typeof AuthenticatedAdminRegistrovaniRoute
   '/admin/stanice': typeof AuthenticatedAdminStaniceRoute
@@ -1525,6 +1557,7 @@ export interface FileRoutesById {
   '/podmienky': typeof PodmienkyRoute
   '/predpoved-okresy': typeof PredpovedOkresyRoute
   '/predpovede': typeof PredpovedeRouteWithChildren
+  '/pribehy': typeof PribehyRouteWithChildren
   '/radar': typeof RadarRoute
   '/radar-europa': typeof RadarEuropaRoute
   '/reset-password': typeof ResetPasswordRoute
@@ -1584,6 +1617,7 @@ export interface FileRoutesById {
   '/pl/zrazky': typeof PlZrazkyRoute
   '/pocasie_/$okres': typeof PocasieOkresRoute
   '/predpovede/$id': typeof PredpovedeIdRoute
+  '/pribehy/$slug': typeof PribehySlugRoute
   '/widget/radar': typeof WidgetRadarRoute
   '/aktuality/': typeof AktualityIndexRoute
   '/archiv/': typeof ArchivIndexRoute
@@ -1595,6 +1629,7 @@ export interface FileRoutesById {
   '/hu/': typeof HuIndexRoute
   '/pl/': typeof PlIndexRoute
   '/predpovede/': typeof PredpovedeIndexRoute
+  '/pribehy/': typeof PribehyIndexRoute
   '/_authenticated/admin/aerologia': typeof AuthenticatedAdminAerologiaRoute
   '/_authenticated/admin/ai-obrazok': typeof AuthenticatedAdminAiObrazokRoute
   '/_authenticated/admin/burky': typeof AuthenticatedAdminBurkyRoute
@@ -1609,6 +1644,7 @@ export interface FileRoutesById {
   '/_authenticated/admin/model-ecmwf': typeof AuthenticatedAdminModelEcmwfRoute
   '/_authenticated/admin/model-icon-eu': typeof AuthenticatedAdminModelIconEuRoute
   '/_authenticated/admin/mraz': typeof AuthenticatedAdminMrazRoute
+  '/_authenticated/admin/pribeh': typeof AuthenticatedAdminPribehRoute
   '/_authenticated/admin/radar-tuning': typeof AuthenticatedAdminRadarTuningRoute
   '/_authenticated/admin/registrovani': typeof AuthenticatedAdminRegistrovaniRoute
   '/_authenticated/admin/stanice': typeof AuthenticatedAdminStaniceRoute
@@ -1707,6 +1743,7 @@ export interface FileRouteTypes {
     | '/podmienky'
     | '/predpoved-okresy'
     | '/predpovede'
+    | '/pribehy'
     | '/radar'
     | '/radar-europa'
     | '/reset-password'
@@ -1766,6 +1803,7 @@ export interface FileRouteTypes {
     | '/pl/zrazky'
     | '/pocasie/$okres'
     | '/predpovede/$id'
+    | '/pribehy/$slug'
     | '/widget/radar'
     | '/aktuality/'
     | '/archiv/'
@@ -1777,6 +1815,7 @@ export interface FileRouteTypes {
     | '/hu/'
     | '/pl/'
     | '/predpovede/'
+    | '/pribehy/'
     | '/admin/aerologia'
     | '/admin/ai-obrazok'
     | '/admin/burky'
@@ -1791,6 +1830,7 @@ export interface FileRouteTypes {
     | '/admin/model-ecmwf'
     | '/admin/model-icon-eu'
     | '/admin/mraz'
+    | '/admin/pribeh'
     | '/admin/radar-tuning'
     | '/admin/registrovani'
     | '/admin/stanice'
@@ -1940,6 +1980,7 @@ export interface FileRouteTypes {
     | '/pl/zrazky'
     | '/pocasie/$okres'
     | '/predpovede/$id'
+    | '/pribehy/$slug'
     | '/widget/radar'
     | '/aktuality'
     | '/archiv'
@@ -1951,6 +1992,7 @@ export interface FileRouteTypes {
     | '/hu'
     | '/pl'
     | '/predpovede'
+    | '/pribehy'
     | '/admin/aerologia'
     | '/admin/ai-obrazok'
     | '/admin/burky'
@@ -1965,6 +2007,7 @@ export interface FileRouteTypes {
     | '/admin/model-ecmwf'
     | '/admin/model-icon-eu'
     | '/admin/mraz'
+    | '/admin/pribeh'
     | '/admin/radar-tuning'
     | '/admin/registrovani'
     | '/admin/stanice'
@@ -2062,6 +2105,7 @@ export interface FileRouteTypes {
     | '/podmienky'
     | '/predpoved-okresy'
     | '/predpovede'
+    | '/pribehy'
     | '/radar'
     | '/radar-europa'
     | '/reset-password'
@@ -2121,6 +2165,7 @@ export interface FileRouteTypes {
     | '/pl/zrazky'
     | '/pocasie_/$okres'
     | '/predpovede/$id'
+    | '/pribehy/$slug'
     | '/widget/radar'
     | '/aktuality/'
     | '/archiv/'
@@ -2132,6 +2177,7 @@ export interface FileRouteTypes {
     | '/hu/'
     | '/pl/'
     | '/predpovede/'
+    | '/pribehy/'
     | '/_authenticated/admin/aerologia'
     | '/_authenticated/admin/ai-obrazok'
     | '/_authenticated/admin/burky'
@@ -2146,6 +2192,7 @@ export interface FileRouteTypes {
     | '/_authenticated/admin/model-ecmwf'
     | '/_authenticated/admin/model-icon-eu'
     | '/_authenticated/admin/mraz'
+    | '/_authenticated/admin/pribeh'
     | '/_authenticated/admin/radar-tuning'
     | '/_authenticated/admin/registrovani'
     | '/_authenticated/admin/stanice'
@@ -2244,6 +2291,7 @@ export interface RootRouteChildren {
   PodmienkyRoute: typeof PodmienkyRoute
   PredpovedOkresyRoute: typeof PredpovedOkresyRoute
   PredpovedeRoute: typeof PredpovedeRouteWithChildren
+  PribehyRoute: typeof PribehyRouteWithChildren
   RadarRoute: typeof RadarRoute
   RadarEuropaRoute: typeof RadarEuropaRoute
   ResetPasswordRoute: typeof ResetPasswordRoute
@@ -2550,6 +2598,13 @@ declare module '@tanstack/react-router' {
       path: '/predpovede'
       fullPath: '/predpovede'
       preLoaderRoute: typeof PredpovedeRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/pribehy': {
+      id: '/pribehy'
+      path: '/pribehy'
+      fullPath: '/pribehy'
+      preLoaderRoute: typeof PribehyRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/radar': {
@@ -3035,6 +3090,20 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof PredpovedeIdRouteImport
       parentRoute: typeof PredpovedeRoute
     }
+    '/pribehy/': {
+      id: '/pribehy/'
+      path: '/'
+      fullPath: '/pribehy/'
+      preLoaderRoute: typeof PribehyIndexRouteImport
+      parentRoute: typeof PribehyRoute
+    }
+    '/pribehy/$slug': {
+      id: '/pribehy/$slug'
+      path: '/$slug'
+      fullPath: '/pribehy/$slug'
+      preLoaderRoute: typeof PribehySlugRouteImport
+      parentRoute: typeof PribehyRoute
+    }
     '/widget/radar': {
       id: '/widget/radar'
       path: '/widget/radar'
@@ -3145,6 +3214,13 @@ declare module '@tanstack/react-router' {
       path: '/mraz'
       fullPath: '/admin/mraz'
       preLoaderRoute: typeof AuthenticatedAdminMrazRouteImport
+      parentRoute: typeof AuthenticatedAdminRoute
+    }
+    '/_authenticated/admin/pribeh': {
+      id: '/_authenticated/admin/pribeh'
+      path: '/pribeh'
+      fullPath: '/admin/pribeh'
+      preLoaderRoute: typeof AuthenticatedAdminPribehRouteImport
       parentRoute: typeof AuthenticatedAdminRoute
     }
     '/_authenticated/admin/radar-tuning': {
@@ -3620,6 +3696,7 @@ interface AuthenticatedAdminRouteChildren {
   AuthenticatedAdminModelEcmwfRoute: typeof AuthenticatedAdminModelEcmwfRoute
   AuthenticatedAdminModelIconEuRoute: typeof AuthenticatedAdminModelIconEuRoute
   AuthenticatedAdminMrazRoute: typeof AuthenticatedAdminMrazRoute
+  AuthenticatedAdminPribehRoute: typeof AuthenticatedAdminPribehRoute
   AuthenticatedAdminRadarTuningRoute: typeof AuthenticatedAdminRadarTuningRoute
   AuthenticatedAdminRegistrovaniRoute: typeof AuthenticatedAdminRegistrovaniRoute
   AuthenticatedAdminStaniceRoute: typeof AuthenticatedAdminStaniceRoute
@@ -3655,6 +3732,7 @@ const AuthenticatedAdminRouteChildren: AuthenticatedAdminRouteChildren = {
   AuthenticatedAdminModelEcmwfRoute: AuthenticatedAdminModelEcmwfRoute,
   AuthenticatedAdminModelIconEuRoute: AuthenticatedAdminModelIconEuRoute,
   AuthenticatedAdminMrazRoute: AuthenticatedAdminMrazRoute,
+  AuthenticatedAdminPribehRoute: AuthenticatedAdminPribehRoute,
   AuthenticatedAdminRadarTuningRoute: AuthenticatedAdminRadarTuningRoute,
   AuthenticatedAdminRegistrovaniRoute: AuthenticatedAdminRegistrovaniRoute,
   AuthenticatedAdminStaniceRoute: AuthenticatedAdminStaniceRoute,
@@ -3776,6 +3854,19 @@ const PredpovedeRouteWithChildren = PredpovedeRoute._addFileChildren(
   PredpovedeRouteChildren,
 )
 
+interface PribehyRouteChildren {
+  PribehySlugRoute: typeof PribehySlugRoute
+  PribehyIndexRoute: typeof PribehyIndexRoute
+}
+
+const PribehyRouteChildren: PribehyRouteChildren = {
+  PribehySlugRoute: PribehySlugRoute,
+  PribehyIndexRoute: PribehyIndexRoute,
+}
+
+const PribehyRouteWithChildren =
+  PribehyRoute._addFileChildren(PribehyRouteChildren)
+
 const rootRouteChildren: RootRouteChildren = {
   IndexRoute: IndexRoute,
   AuthenticatedRouteRoute: AuthenticatedRouteRouteWithChildren,
@@ -3806,6 +3897,7 @@ const rootRouteChildren: RootRouteChildren = {
   PodmienkyRoute: PodmienkyRoute,
   PredpovedOkresyRoute: PredpovedOkresyRoute,
   PredpovedeRoute: PredpovedeRouteWithChildren,
+  PribehyRoute: PribehyRouteWithChildren,
   RadarRoute: RadarRoute,
   RadarEuropaRoute: RadarEuropaRoute,
   ResetPasswordRoute: ResetPasswordRoute,

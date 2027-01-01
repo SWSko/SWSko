@@ -442,6 +442,21 @@ export const HELP_TOPICS: HelpTopic[] = [
     ],
   },
   {
+    id: "pribehy",
+    group: "statistiky",
+    title: "Príbehy počasia",
+    what: "Ako išla výrazná udalosť za sebou: vietor, búrky, zrážky alebo teploty.",
+    to: "/pribehy",
+    tips: [
+      {
+        title: "Prehraj si to",
+        text: "Stlač prehrávanie, alebo potiahni prstom po stĺpcoch pod mapou.",
+      },
+      { title: "Skoč na udalosť", text: "Ťukni na udalosť v zozname a mapa ukáže ten čas." },
+      { title: "Tvoje okolie", text: "Dole si vyber stanicu alebo okres a uvidíš priebeh u teba." },
+    ],
+  },
+  {
     id: "archiv",
     group: "statistiky",
     title: "Archív počasia",
@@ -610,6 +625,7 @@ const ROUTES: [RegExp, string][] = [
   [/^\/vyskove-mapy/, "vyskove-mapy"],
   [/^\/odchylky/, "odchylky"],
   [/^\/uspesnost/, "uspesnost"],
+  [/^\/pribehy/, "pribehy"],
   [/^\/archiv/, "archiv"],
   [/^\/rocne-statistiky/, "rocne-statistiky"],
   [/^\/bleskova-bilancia/, "bleskova-bilancia"],

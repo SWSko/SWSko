@@ -16,6 +16,7 @@ const STATIC_PATHS = [
   "/zemetrasenia",
   "/odchylky",
   "/uspesnost",
+  "/pribehy",
   "/archiv",
   "/rocne-statistiky",
   "/cz/radar",
@@ -111,6 +112,8 @@ export const Route = createFileRoute("/sitemap.xml")({
               loc: `${origin}/encyklopedia/${e.slug as string}`,
               lastmod: (e.updated_at as string | null) ?? undefined,
             });
+          const { listStories } = await import("@/lib/weather-stories.functions");
+          for (const s of await listStories()) urls.push({ loc: `${origin}/pribehy/${s.slug}` });
         } catch {
           // sitemap zostane aspoň so statickými stránkami
         }

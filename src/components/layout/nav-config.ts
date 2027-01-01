@@ -213,6 +213,11 @@ export function navFor(country: CountryCode): NavEntry[] {
                 descKey: "nav.accuracy.desc" as TranslationKey,
               },
               {
+                to: "/pribehy",
+                labelKey: "nav.stories" as TranslationKey,
+                descKey: "nav.stories.desc" as TranslationKey,
+              },
+              {
                 to: "/archiv",
                 labelKey: "nav.archive" as TranslationKey,
                 descKey: "nav.archive.desc" as TranslationKey,

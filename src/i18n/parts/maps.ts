@@ -338,6 +338,8 @@ export const sk = {
   "nav.accuracy.desc": "Ako často predpoveď vyšla za posledný týždeň a mesiac",
   "nav.yearStats": "Ročné štatistiky",
   "nav.yearStats.desc": "Teplota a zrážky stanice oproti minulému roku",
+  "nav.stories": "Príbehy počasia",
+  "nav.stories.desc": "Prehraj si, ako postupoval vietor, búrky či dážď",
   "nav.archive": "Archív počasia",
   "nav.archive.desc": "Kalendár s počasím a mapou každého dňa",
   "nav.lightningBalance": "Blesková bilancia",

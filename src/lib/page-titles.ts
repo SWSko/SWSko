@@ -15,5 +15,6 @@ export const PAGE_TITLES: Record<string, string> = {
   "predpoved-okresy": "Predpoveď podľa okresov",
   "rocne-statistiky": "Ročné štatistiky",
   "bleskova-bilancia": "Blesková bilancia",
+  pribehy: "Príbehy počasia",
   odchylky: "Odchýlky od normálu",
 };

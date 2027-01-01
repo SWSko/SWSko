@@ -19,6 +19,12 @@ export type ReleaseNote = {
 
 export const RELEASE_NOTES: ReleaseNote[] = [
   {
+    id: "2027-01-01-pribehy",
+    area: "Príbehy",
+    title: "Príbehy počasia",
+    text: "Po výraznom vetre, búrkach, zrážkach alebo zmene teplôt si môžeš v menu v časti Príbehy počasia prehrať na mape, ako to išlo za sebou, a pozrieť si, aké to bolo na tvojej najbližšej stanici.",
+  },
+  {
     id: "2027-01-01-pozadie-map",
     area: "Mapy",
     title: "Mapy majú nové pozadie",

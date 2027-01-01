@@ -23,6 +23,7 @@ const SECTIONS: Array<[prefix: string, image: string]> = [
   ["/predpoved-okresy", "okresy"],
   ["/predpovede", "predpovede"],
   ["/uspesnost", "predpovede"],
+  ["/pribehy", "vietor"],
   ["/archiv", "bleskova-bilancia"],
   ["/rocne-statistiky", "rocne-statistiky"],
   ["/snehova-pokryvka", "sneh"],

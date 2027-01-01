@@ -103,6 +103,21 @@ export async function listShmuFrames(
   return files.slice(-limit).map((f) => ({ file: f, time: fileToIso(f) }));
 }
 
+/** Snímky medzi dvoma časmi (v ms, vrátane); SHMÚ ich drží približne mesiac. */
+export async function listShmuFramesBetween(
+  from: number,
+  to: number,
+  product: ShmuProduct = SHMU_DEFAULT_PRODUCT,
+): Promise<ShmuFrameMeta[]> {
+  const days: string[] = [];
+  for (let d = Math.floor(from / 86400000) * 86400000; d <= to; d += 86400000)
+    days.push(dayFolder(new Date(d)));
+  const files = (await Promise.all(days.map((day) => listShmuDay(product, day)))).flat().sort();
+  return files
+    .map((f) => ({ file: f, time: fileToIso(f) }))
+    .filter((f) => Date.parse(f.time) >= from && Date.parse(f.time) <= to);
+}
+
 function attrs(node: unknown): Record<string, number | string> {
   return ((node as { attrs?: Record<string, number | string> } | null)?.attrs ?? {}) as Record<
     string,

@@ -22,6 +22,7 @@ import {
   ActivityIcon,
   SparklesIcon,
   BugIcon,
+  ClapperboardIcon,
 } from "lucide-react";
 
 type AdminTab = (typeof GROUPS)[number]["id"];
@@ -109,6 +110,12 @@ const GROUPS = [
     title: "Obrázky na stiahnutie",
     desc: "Mapy, grafy a grafika na zdieľanie",
     sections: [
+      {
+        to: "/admin/pribeh",
+        label: "Príbeh počasia",
+        desc: "Z vetra, búrok, zrážok alebo teplôt za zvolený čas spraví stránku na web, obrázky a videá na FB a Instagram",
+        icon: ClapperboardIcon,
+      },
       {
         to: "/admin/tvorba-predpovede",
         label: "Tvorba predpovede",

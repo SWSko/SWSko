@@ -16,18 +16,10 @@ function edgeCache(): EdgeCache | undefined {
     return undefined;
   }
 }
-async function fetchHour(start: number): Promise<RangeRainRow[]> {
-  const ttl = Date.now() - start > 2 * RAIN_HOUR_MS ? 48 * RAIN_HOUR_MS : 60_000;
-  const hit = cache.get(start);
-  if (hit && Date.now() - hit.at < ttl) return hit.rows;
-  const edge = edgeCache();
-  const key = new Request(`https://swsko.sk/__weather-cache/shmu-rain-hour-v5/${start}`);
-  try {
-    const saved = await edge?.match(key);
-    if (saved) return (await saved.json()) as RangeRainRow[];
-  } catch {
-    // cache nedostupná – stiahneme zo SHMÚ
-  }
+/** Minútové merania všetkých staníc pre jednu hodinu; `failed` = niektorý súbor chýba. */
+export async function fetchArchiveMinutes(
+  start: number,
+): Promise<{ minutes: RainMinute[]; failed: boolean }> {
   const urls: string[] = [];
   // Filenames use documented fixed SEC offset; rows inside use UTC.
   for (
@@ -67,6 +59,21 @@ async function fetchHour(start: number): Promise<RangeRainRow[]> {
     );
     minutes.push(...batches.flat());
   }
+  return { minutes, failed };
+}
+async function fetchHour(start: number): Promise<RangeRainRow[]> {
+  const ttl = Date.now() - start > 2 * RAIN_HOUR_MS ? 48 * RAIN_HOUR_MS : 60_000;
+  const hit = cache.get(start);
+  if (hit && Date.now() - hit.at < ttl) return hit.rows;
+  const edge = edgeCache();
+  const key = new Request(`https://swsko.sk/__weather-cache/shmu-rain-hour-v5/${start}`);
+  try {
+    const saved = await edge?.match(key);
+    if (saved) return (await saved.json()) as RangeRainRow[];
+  } catch {
+    // cache nedostupná – stiahneme zo SHMÚ
+  }
+  const { minutes, failed } = await fetchArchiveMinutes(start);
   const rows = archiveRainSlots(minutes, SHMU_STATION_MAP, true).filter(
     (row) =>
       Date.parse(row.measured_at) > start && Date.parse(row.measured_at) <= start + RAIN_HOUR_MS,
