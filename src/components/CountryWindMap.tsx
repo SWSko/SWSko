@@ -4,7 +4,7 @@ import NeighborBackdrop from "@/components/NeighborBackdrop";
 import MapFullscreen from "@/components/MapFullscreen";
 import { useHeatMode, useMapValues } from "@/lib/heat";
 import HeatLayer, { HEAT_SCALES, HeatToggle, type HeatPoint } from "@/components/HeatLayer";
-import { useEffect, useMemo, useState } from "react";
+import { useEffect, useMemo, useState, type ReactNode } from "react";
 import { MapContainer, GeoJSON, Marker, useMap, useMapEvent } from "react-leaflet";
 import L from "leaflet";
 import "leaflet/dist/leaflet.css";
@@ -94,7 +94,14 @@ function thin(list: Point[], limit: number): Point[] {
  * Mapa nárazov vetra pre CZ/AT/PL/HU — rovnaký vzhľad ako slovenská mapa:
  * číslo nárazu pri každej stanici, zvýraznenie silných nárazov a šípka smeru.
  */
-export default function CountryWindMap({ country }: { country: Exclude<CountryCode, "SK"> }) {
+export default function CountryWindMap({
+  country,
+  exportButton,
+}: {
+  country: Exclude<CountryCode, "SK">;
+  /** stiahnutie obrázka pod mapou */
+  exportButton?: ReactNode;
+}) {
   const t = useT();
   const [geo, setGeo] = useState<FeatureCollection | null>(null);
   const [zoom, setZoom] = useState(6);
@@ -191,8 +198,8 @@ export default function CountryWindMap({ country }: { country: Exclude<CountryCo
                 })
               : t("map.wind.noneNotable")}
           </span>
+          <HeatToggle on={heat} onChange={setHeat} withValues className="!mb-0 sm:ml-auto" />
         </div>
-        <HeatToggle on={heat} onChange={setHeat} withValues />
         <div className="relative w-full overflow-hidden rounded-xl aspect-[4/3] sm:aspect-[2/1]">
           {geo ? (
             <>
@@ -271,6 +278,8 @@ export default function CountryWindMap({ country }: { country: Exclude<CountryCo
           )}
         </div>
       </div>
+
+      {exportButton ? <div className="flex justify-center">{exportButton}</div> : null}
 
       <div className="rounded-xl border border-border bg-card/40 p-4">
         <div className="mb-3 flex items-center gap-2">

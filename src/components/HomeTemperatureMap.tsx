@@ -1,3 +1,5 @@
+import { MapActionBar } from "@/components/MapActions";
+import TemperatureImageExport from "@/components/TemperatureImageExport";
 import { Suspense, useMemo, useState, type ReactNode } from "react";
 import { HeatModeToggle } from "@/components/HeatToggle";
 import { useServerFn } from "@tanstack/react-start";
@@ -140,11 +142,11 @@ export default function HomeTemperatureMap({
       {children}
 
       {areaToggle ? (
-        <div className="mx-auto flex w-full max-w-7xl flex-wrap items-start gap-x-3 px-4 sm:px-6">
+        <div className="mx-auto mb-2 flex w-full max-w-7xl flex-wrap items-center gap-2 px-4 sm:px-6">
           <div
             role="group"
             aria-label="Čo mapa ukazuje"
-            className="mb-3 inline-flex rounded-lg border border-border bg-card/60 p-1 backdrop-blur"
+            className="inline-flex rounded-lg border border-border bg-card/60 p-1 backdrop-blur"
           >
             {VIEWS.map(([key, label]) => (
               <button
@@ -162,7 +164,8 @@ export default function HomeTemperatureMap({
               </button>
             ))}
           </div>
-          <MapAreaToggle area={area} onChange={setArea} />
+          <MapAreaToggle area={area} onChange={setArea} className="" />
+          {trend ? null : <HeatModeToggle kind="temp" withValues className="!mb-0 sm:ml-auto" />}
         </div>
       ) : null}
       {trend ? (
@@ -184,7 +187,7 @@ export default function HomeTemperatureMap({
           </ClientOnly>
         </div>
       ) : null}
-      {trend ? null : (
+      {areaToggle ? null : (
         <HeatModeToggle kind="temp" withValues className="px-4 sm:mx-auto sm:max-w-7xl sm:px-6" />
       )}
       {trend ? null : (
@@ -221,6 +224,13 @@ export default function HomeTemperatureMap({
           {sourceNote}
         </p>
       )}
+      {areaToggle && !trend ? (
+        <div className="px-4 sm:px-6">
+          <MapActionBar>
+            <TemperatureImageExport />
+          </MapActionBar>
+        </div>
+      ) : null}
     </section>
   );
 }

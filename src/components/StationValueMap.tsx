@@ -1,3 +1,4 @@
+import { MapActionBar } from "@/components/MapActions";
 import { logError } from "@/lib/log-error";
 import { useEffect, useMemo, useState, type ReactNode } from "react";
 import { MapContainer, GeoJSON, Marker, useMapEvent } from "react-leaflet";
@@ -160,8 +161,14 @@ export default function StationValueMap({
 
   return (
     <div className="space-y-2">
-      {onAreaChange ? <MapAreaToggle area={area} onChange={onAreaChange} className="mb-0" /> : null}
-      {heat ? <HeatToggle on={heatOn} onChange={setHeatOn} withValues className="!mb-0" /> : null}
+      {onAreaChange || heat ? (
+        <div className="flex flex-wrap items-center gap-2">
+          {onAreaChange ? <MapAreaToggle area={area} onChange={onAreaChange} className="" /> : null}
+          {heat ? (
+            <HeatToggle on={heatOn} onChange={setHeatOn} withValues className="!mb-0 sm:ml-auto" />
+          ) : null}
+        </div>
+      ) : null}
       <div className={`relative w-full overflow-hidden rounded-xl ${mapAspectClass(area)}`}>
         {geo ? (
           <>
@@ -249,8 +256,8 @@ export default function StationValueMap({
           <Legend items={legend} title={legendTitle} />
         </div>
       ) : null}
+      <MapActionBar>{exportButton}</MapActionBar>
       {footer}
-      {exportButton ? <div className="flex justify-center pt-1">{exportButton}</div> : null}
     </div>
   );
 }

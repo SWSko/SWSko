@@ -19,6 +19,12 @@ export type ReleaseNote = {
 
 export const RELEASE_NOTES: ReleaseNote[] = [
   {
+    id: "2027-01-02-akcie-pod-mapou",
+    area: "Mapy",
+    title: "Prehľadnejšie mapy",
+    text: "Tlačidlá na stiahnutie obrázka nájdeš na všetkých mapách pod mapou. Kde je ich viac, napríklad pri vetre, vyberieš si z ponuky „Vykonať akciu“.",
+  },
+  {
     id: "2027-01-02-vietor-dnes",
     area: "Vietor",
     title: "Najsilnejší vietor dňa",

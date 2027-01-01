@@ -1,3 +1,4 @@
+import { MapActionBar } from "@/components/MapActions";
 import { logError } from "@/lib/log-error";
 import { useIsMobile } from "@/hooks/use-mobile";
 import MapInfo from "@/components/MapInfo";
@@ -310,6 +311,10 @@ export default function StationPrecipMap() {
         </MapContainer>
       </div>
 
+      <MapActionBar>
+        <StationPrecipImageExport stations={stations} hours={hours} dropped={dropped} />
+      </MapActionBar>
+
       {/* legenda */}
       <div className="mt-3 flex flex-wrap items-center gap-2 text-xs">
         {heat ? (
@@ -380,10 +385,6 @@ export default function StationPrecipMap() {
           </ol>
         </div>
       ) : null}
-
-      <div className="mt-3 flex justify-center">
-        <StationPrecipImageExport stations={stations} hours={hours} dropped={dropped} />
-      </div>
     </>
   );
 }

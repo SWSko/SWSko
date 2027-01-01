@@ -246,7 +246,6 @@ export default function SatelliteMap({ country = "SK" }: { country?: CountryCode
             ? "Družicové snímky sú momentálne nedostupné"
             : `Meteosat${label ? ` · ${label}` : ""}`}
         </span>
-        <div className="ml-auto hidden sm:block">{exportButton}</div>
       </div>
 
       <div className="order-3 sm:order-4">
@@ -311,7 +310,7 @@ export default function SatelliteMap({ country = "SK" }: { country?: CountryCode
           loading={pending}
           holdLastMs={1200}
         />
-        <div className="mt-2 flex justify-end sm:hidden">{exportButton}</div>
+        <div className="mt-3 flex justify-center">{exportButton}</div>
       </div>
     </div>
   );

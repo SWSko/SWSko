@@ -602,10 +602,6 @@ export default function UpperTempMap() {
           ))}
         </div>
         <div className="hidden sm:contents">{layerControls}</div>
-        <div className="ml-auto hidden flex-wrap gap-2 sm:flex">
-          {videoBtn}
-          {exportBtn}
-        </div>
       </div>
 
       <details className="group rounded-lg border border-border sm:hidden">
@@ -713,7 +709,7 @@ export default function UpperTempMap() {
         </div>
       )}
 
-      <div className="flex flex-wrap justify-end gap-2 sm:hidden">
+      <div className="flex flex-wrap justify-center gap-2">
         {videoBtn}
         {exportBtn}
       </div>

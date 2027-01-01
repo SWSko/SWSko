@@ -1,3 +1,4 @@
+import { MapActionBar } from "@/components/MapActions";
 import { logError } from "@/lib/log-error";
 import NeighborBackdrop from "@/components/NeighborBackdrop";
 import MapFullscreen from "@/components/MapFullscreen";
@@ -261,14 +262,19 @@ export default function LightningMap() {
 
   return (
     <>
-      <MapAreaToggle area={area} onChange={setArea} />
       <div className="mb-2 flex flex-wrap items-center gap-2 text-xs">
+        <MapAreaToggle area={area} onChange={setArea} className="" />
         <span className="inline-flex items-center gap-1.5 rounded-lg border border-border/70 bg-card/60 px-3 py-1.5 font-medium text-foreground">
           <Zap className="h-3.5 w-3.5 text-yellow-400" />
           {t("map.lightning.strikesPer15Short", { count: recent.length })}
         </span>
+        <HeatToggle
+          on={heat}
+          onChange={setHeat}
+          labels={["Body", "Hustota 3 h"]}
+          className="!mb-0 sm:ml-auto"
+        />
       </div>
-      <HeatToggle on={heat} onChange={setHeat} labels={["Body", "Hustota 3 h"]} />
       <div className={`relative w-full overflow-hidden rounded-xl ${mapAspectClass(area)}`}>
         <MapContainer
           center={[48.7, 19.7]}
@@ -399,14 +405,14 @@ export default function LightningMap() {
         </div>
       ) : null}
 
-      <div className="mt-3 flex justify-center">
+      <MapActionBar>
         <LightningImageExport
           cells={cells}
           strikes={recent.map((s) => ({ lat: s.lat, lon: s.lon, time: s.time }))}
           windowMinutes={15}
           area={area}
         />
-      </div>
+      </MapActionBar>
 
       <div className="mt-3 rounded-lg border border-border/70 bg-background/60 px-3 py-2 text-xs">
         {stormy.length ? (

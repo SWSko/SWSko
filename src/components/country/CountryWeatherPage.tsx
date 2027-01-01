@@ -132,9 +132,6 @@ export default function CountryWeatherPage({ country }: { country: NeighborCount
           <p className="mt-2 max-w-2xl text-sm text-muted-foreground">{conf.intro}</p>
         </div>
         <div className="flex flex-wrap items-center gap-2">
-          {isAdmin ? (
-            <CountryImageExport country={country} kind="teploty" stations={data?.stations ?? []} />
-          ) : null}
           <ShareButtons
             url={countryPageUrl(country, "pocasie")}
             title={`${conf.title} — SWS`}
@@ -205,6 +202,11 @@ export default function CountryWeatherPage({ country }: { country: NeighborCount
               </Suspense>
             </ClientOnly>
           </div>
+          {isAdmin ? (
+            <div className="mt-3 flex justify-center">
+              <CountryImageExport country={country} kind="teploty" stations={data.stations} />
+            </div>
+          ) : null}
 
           <div className="mt-6 max-w-sm">
             <input

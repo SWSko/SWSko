@@ -198,17 +198,6 @@ export default function EarthquakeMap() {
             pocítené: {felt}
           </span>
         ) : null}
-        <span className="ml-auto">
-          <QuakeImageExport
-            geo={geoQ.data ? { type: "FeatureCollection", features: focus } : null}
-            area={area}
-            days={days}
-            periodLabel={periodLabel}
-            minMag={minMag}
-            quakes={quakes}
-            place={place}
-          />
-        </span>
       </div>
 
       <div className="relative aspect-[4/3] w-full overflow-hidden rounded-xl sm:aspect-[3/2]">
@@ -259,6 +248,17 @@ export default function EarthquakeMap() {
             Katalóg zemetrasení momentálne neodpovedá.
           </div>
         ) : null}
+      </div>
+      <div className="mt-3 flex justify-center">
+        <QuakeImageExport
+          geo={geoQ.data ? { type: "FeatureCollection", features: focus } : null}
+          area={area}
+          days={days}
+          periodLabel={periodLabel}
+          minMag={minMag}
+          quakes={quakes}
+          place={place}
+        />
       </div>
 
       <div className="mt-2 flex flex-wrap items-center gap-3 text-xs text-muted-foreground">

@@ -1,5 +1,6 @@
 import { useState } from "react";
 import { useServerFn } from "@tanstack/react-start";
+import { MapAction } from "@/components/MapActions";
 import { Button } from "@/components/ui/button";
 import {
   Dialog,
@@ -8,7 +9,7 @@ import {
   DialogHeader,
   DialogTitle,
 } from "@/components/ui/dialog";
-import { Loader2, Moon, Sun } from "lucide-react";
+import { Moon, Sun } from "lucide-react";
 import { toast } from "sonner";
 import SocialDownloadButtons from "@/components/SocialDownloadButtons";
 import { getTempWindowExtremes } from "@/lib/temp-window.functions";
@@ -49,32 +50,24 @@ export default function TempWindowExport() {
 
   return (
     <>
-      <Button
-        variant="outline"
-        size="sm"
+      <MapAction
+        label="Nočné minimá"
+        menuLabel="Obrázok: nočné minimá"
+        order={10}
+        icon={Moon}
+        busy={busy === "night"}
         disabled={busy !== null}
-        onClick={() => void generate("night")}
-      >
-        {busy === "night" ? (
-          <Loader2 className="mr-2 h-4 w-4 animate-spin" />
-        ) : (
-          <Moon className="mr-2 h-4 w-4" />
-        )}
-        Nočné minimá
-      </Button>
-      <Button
-        variant="outline"
-        size="sm"
+        onSelect={() => void generate("night")}
+      />
+      <MapAction
+        label="Denné maximá"
+        menuLabel="Obrázok: denné maximá"
+        order={20}
+        icon={Sun}
+        busy={busy === "day"}
         disabled={busy !== null}
-        onClick={() => void generate("day")}
-      >
-        {busy === "day" ? (
-          <Loader2 className="mr-2 h-4 w-4 animate-spin" />
-        ) : (
-          <Sun className="mr-2 h-4 w-4" />
-        )}
-        Denné maximá
-      </Button>
+        onSelect={() => void generate("day")}
+      />
 
       <Dialog open={open} onOpenChange={setOpen}>
         <DialogContent className="max-w-2xl">

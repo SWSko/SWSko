@@ -1,6 +1,7 @@
 import { ClientOnly, useLocation } from "@tanstack/react-router";
 import { Suspense, type ReactNode } from "react";
 import { Loader2, type LucideIcon } from "lucide-react";
+import { MapActionsProvider } from "@/components/MapActions";
 import MapTabs from "@/components/MapTabs";
 import ShareButtons from "@/components/ShareButtons";
 import { cn } from "@/lib/utils";
@@ -26,7 +27,7 @@ type MapPageLayoutProps = {
   /** tlačidlá vpravo v hlavičke (napr. Obnoviť) */
   actions?: ReactNode;
   controls?: ReactNode;
-  /** stiahnutie obrázka: na PC nad mapou, na mobile pod mapou */
+  /** ďalšie akcie (`MapAction`); zobrazia sa pod mapou v jej `MapActionBar` */
   exports?: ReactNode;
   details?: ReactNode;
   children: ReactNode;
@@ -89,19 +90,16 @@ export default function MapPageLayout({
       {controls ? (
         <div className="mb-4 flex min-w-0 flex-wrap items-center gap-2">{controls}</div>
       ) : null}
-      {exports ? (
-        <div className="mb-4 hidden min-w-0 flex-wrap items-center gap-2 sm:flex">{exports}</div>
-      ) : null}
-      {raw ? (
-        children
-      ) : (
-        <ClientOnly fallback={<MapLoadingFallback />}>
-          <Suspense fallback={<MapLoadingFallback />}>{children}</Suspense>
-        </ClientOnly>
-      )}
-      {exports ? (
-        <div className="mt-3 flex min-w-0 flex-wrap items-center gap-2 sm:hidden">{exports}</div>
-      ) : null}
+      <MapActionsProvider>
+        {exports}
+        {raw ? (
+          children
+        ) : (
+          <ClientOnly fallback={<MapLoadingFallback />}>
+            <Suspense fallback={<MapLoadingFallback />}>{children}</Suspense>
+          </ClientOnly>
+        )}
+      </MapActionsProvider>
       {after}
       {details ? (
         <MobileCollapse className="mt-4">

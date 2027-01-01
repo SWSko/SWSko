@@ -239,12 +239,6 @@ export default function SnowCoverView({ embedded = false }: { embedded?: boolean
           </div>
         </div>
         <div className="flex flex-wrap items-center justify-end gap-2">
-          <span className="hidden sm:inline-flex">
-            <SnowImageExport
-              points={source === "people" ? points : stationPoints}
-              source={source}
-            />
-          </span>
           <ShareButtons
             url="https://swsko.sk/hlasenia?zobrazit=sneh"
             title="Snehová pokrývka na Slovensku — SWS"
@@ -328,7 +322,7 @@ export default function SnowCoverView({ embedded = false }: { embedded?: boolean
           <SnowMap points={mapData.points} stations={mapData.stations} />
         </Suspense>
       </ClientOnly>
-      <div className="mt-3 flex justify-center sm:hidden">
+      <div className="mt-3 flex justify-center">
         <SnowImageExport points={source === "people" ? points : stationPoints} source={source} />
       </div>
 

@@ -2,6 +2,7 @@ import ExportOptions from "@/components/ExportOptions";
 import { useState } from "react";
 import { useServerFn } from "@tanstack/react-start";
 import { useQuery } from "@tanstack/react-query";
+import { MapAction } from "@/components/MapActions";
 import { Button } from "@/components/ui/button";
 import {
   Dialog,
@@ -10,7 +11,7 @@ import {
   DialogTitle,
   DialogDescription,
 } from "@/components/ui/dialog";
-import { ImageDown, Loader2 } from "lucide-react";
+import { ImageDown } from "lucide-react";
 import { toast } from "sonner";
 import { useImageSource } from "@/lib/image-source";
 import SocialDownloadButtons from "@/components/SocialDownloadButtons";
@@ -60,19 +61,14 @@ export default function TemperatureImageExport() {
 
   return (
     <>
-      <Button
-        variant="outline"
-        size="sm"
+      <MapAction
+        label="Stiahnuť obrázok"
+        menuLabel="Obrázok: teplota teraz"
+        icon={ImageDown}
+        busy={busy}
         disabled={busy || !stations?.length}
-        onClick={() => void generate()}
-      >
-        {busy ? (
-          <Loader2 className="mr-2 h-4 w-4 animate-spin" />
-        ) : (
-          <ImageDown className="mr-2 h-4 w-4" />
-        )}
-        Stiahnuť obrázok
-      </Button>
+        onSelect={() => void generate()}
+      />
 
       <Dialog open={open} onOpenChange={setOpen}>
         <DialogContent className="max-w-2xl">

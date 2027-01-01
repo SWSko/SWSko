@@ -17,6 +17,7 @@ import {
   validatePrecipRange,
   type PrecipHistoryBounds,
 } from "@/lib/precip-range";
+import { MapAction } from "@/components/MapActions";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
@@ -165,11 +166,11 @@ export default function StationPrecipImageExport({
 
   return (
     <>
-      <Button
-        variant="outline"
-        size="sm"
-        disabled={busy}
-        onClick={() => {
+      <MapAction
+        label="Stiahnuť obrázok"
+        icon={ImageDown}
+        busy={busy}
+        onSelect={() => {
           setPreview(null);
           setCheck(null);
           setExcluded([]);
@@ -198,14 +199,7 @@ export default function StationPrecipImageExport({
               ),
             );
         }}
-      >
-        {busy ? (
-          <Loader2 className="mr-2 h-4 w-4 animate-spin" />
-        ) : (
-          <ImageDown className="mr-2 h-4 w-4" />
-        )}
-        Stiahnuť obrázok
-      </Button>
+      />
 
       <Dialog open={open} onOpenChange={setOpen}>
         <DialogContent className="max-w-2xl max-h-[90dvh] overflow-y-auto">

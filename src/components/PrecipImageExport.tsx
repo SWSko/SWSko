@@ -1,5 +1,6 @@
 import type { CountryCode } from "@/lib/countries";
 import { useState } from "react";
+import { MapAction } from "@/components/MapActions";
 import { Button } from "@/components/ui/button";
 import {
   Dialog,
@@ -8,7 +9,7 @@ import {
   DialogTitle,
   DialogDescription,
 } from "@/components/ui/dialog";
-import { ImageDown, Loader2 } from "lucide-react";
+import { ImageDown } from "lucide-react";
 import { toast } from "sonner";
 import { useImageSource } from "@/lib/image-source";
 import SocialDownloadButtons from "@/components/SocialDownloadButtons";
@@ -49,14 +50,13 @@ export default function PrecipImageExport({
 
   return (
     <>
-      <Button variant="outline" size="sm" disabled={busy} onClick={() => void generate()}>
-        {busy ? (
-          <Loader2 className="mr-2 h-4 w-4 animate-spin" />
-        ) : (
-          <ImageDown className="mr-2 h-4 w-4" />
-        )}
-        Stiahnuť obrázok
-      </Button>
+      <MapAction
+        label="Stiahnuť obrázok"
+        icon={ImageDown}
+        busy={busy}
+        disabled={busy}
+        onSelect={() => void generate()}
+      />
 
       <Dialog open={open} onOpenChange={setOpen}>
         <DialogContent className="max-w-2xl">

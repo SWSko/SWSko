@@ -1,6 +1,7 @@
 import { useEffect, useRef, useState } from "react";
 import { useServerFn } from "@tanstack/react-start";
 import { useQuery } from "@tanstack/react-query";
+import { MapAction } from "@/components/MapActions";
 import { Button } from "@/components/ui/button";
 import {
   Dialog,
@@ -9,7 +10,7 @@ import {
   DialogHeader,
   DialogTitle,
 } from "@/components/ui/dialog";
-import { ImageDown, Loader2 } from "lucide-react";
+import { CalendarDays, ImageDown, Loader2 } from "lucide-react";
 import { toast } from "sonner";
 import {
   getStationDayGusts,
@@ -44,6 +45,7 @@ export default function WindHourImageExport() {
   const abort = useRef<AbortController | null>(null);
   useEffect(() => () => abort.current?.abort(), []);
   const [day, setDay] = useState("");
+  const [dayOpen, setDayOpen] = useState(false);
   const [busy, setBusy] = useState<"hour" | "day" | number | null>(null);
   const [open, setOpen] = useState(false);
   const [mode, setMode] = useState<"hour" | "day" | "window">("hour");
@@ -53,6 +55,7 @@ export default function WindHourImageExport() {
   const { data: days } = useQuery({
     queryKey: ["wind-gust-days"],
     queryFn: () => fetchDays(),
+    enabled: dayOpen,
     staleTime: 5 * 60_000,
   });
 
@@ -88,11 +91,14 @@ export default function WindHourImageExport() {
         hour: (start) => fetchDayHour({ data: { start } }),
         stored: () => fetchDay({ data: { day } }),
       });
+      if (controller.signal.aborted) return;
       if (!stations.length) throw new Error("Pre zvolený deň nemáme merania vetra.");
       if (gaps) toast.warning(GAPS_TEXT);
       setDayStations(stations);
       setMode("day");
       setPreview(await renderWindDayImage(day, stations, "day"));
+      if (controller.signal.aborted) return;
+      setDayOpen(false);
       setOpen(true);
     } catch (e) {
       if (controller.signal.aborted) return;
@@ -143,78 +149,86 @@ export default function WindHourImageExport() {
         : `sws-vietor-maxima-${day.replaceAll("-", "")}.png`;
 
   return (
-    <div className="flex flex-wrap items-center justify-end gap-2">
-      <Button
-        variant="outline"
-        size="sm"
+    <>
+      <MapAction
+        label="Nárazy za poslednú hodinu"
+        menuLabel="Obrázok: posledná hodina"
+        order={10}
+        icon={ImageDown}
+        busy={busy === "hour"}
         disabled={busy !== null}
-        onClick={() => void generateHour()}
-      >
-        {busy === "hour" ? (
-          <Loader2 className="mr-2 h-4 w-4 animate-spin" />
-        ) : (
-          <ImageDown className="mr-2 h-4 w-4" />
-        )}
-        Obrázok: nárazy za poslednú hodinu
-      </Button>
-      <select
-        value={day}
-        onChange={(e) => setDay(e.target.value)}
-        className="rounded-md border border-border bg-card/60 px-2 py-1.5 text-sm"
-        aria-label="Deň pre dennú mapu nárazov"
-      >
-        {(days ?? []).map((dd) => (
-          <option key={dd} value={dd}>
-            {new Intl.DateTimeFormat("sk-SK", {
-              day: "numeric",
-              month: "numeric",
-              year: "numeric",
-            }).format(new Date(`${dd}T12:00:00Z`))}
-          </option>
-        ))}
-      </select>
-      <Button
-        variant="outline"
-        size="sm"
-        disabled={busy !== null || !day}
-        onClick={() => void generateDay()}
-      >
-        {busy === "day" ? (
-          <Loader2 className="mr-2 h-4 w-4 animate-spin" />
-        ) : (
-          <ImageDown className="mr-2 h-4 w-4" />
-        )}
-        Obrázok: denné maximá
-      </Button>
-      {isAdmin ? (
-        <div
-          role="group"
-          aria-label="Obrázok: nárazy za posledné hodiny"
-          className="flex flex-wrap gap-2"
-        >
-          {WIND_WINDOWS.map((h) => (
-            <Button
+        onSelect={() => void generateHour()}
+      />
+      {isAdmin
+        ? WIND_WINDOWS.map((h) => (
+            <MapAction
               key={h}
-              variant="outline"
-              size="sm"
+              label={`Obrázok: ${h} hodín`}
+              menuLabel={`Obrázok: posledných ${h} hodín`}
+              order={20 + h}
+              icon={ImageDown}
+              busy={busy === h}
               disabled={busy !== null}
-              onClick={() => void generateWindow(h)}
+              progress={progress}
+              onSelect={() => void generateWindow(h)}
+            />
+          ))
+        : null}
+      <MapAction
+        label="Obrázok: denné maximá"
+        order={80}
+        icon={CalendarDays}
+        disabled={busy !== null}
+        onSelect={() => setDayOpen(true)}
+      />
+      <Dialog
+        open={dayOpen}
+        onOpenChange={(next) => {
+          if (!next) abort.current?.abort();
+          setDayOpen(next);
+        }}
+      >
+        <DialogContent className="max-w-md">
+          <DialogHeader>
+            <DialogTitle>Denné maximá vetra</DialogTitle>
+            <DialogDescription>
+              Najvyšší náraz každej stanice za zvolený deň. Príprava môže trvať aj pol minúty.
+            </DialogDescription>
+          </DialogHeader>
+          <label className="flex flex-col gap-1.5 text-sm font-medium">
+            Deň
+            <select
+              value={day}
+              disabled={busy !== null}
+              onChange={(e) => setDay(e.target.value)}
+              className="min-h-11 rounded-md border border-border bg-card px-3 text-base sm:text-sm"
             >
-              {busy === h ? (
-                <Loader2 className="mr-2 h-4 w-4 animate-spin" />
-              ) : (
-                <ImageDown className="mr-2 h-4 w-4" />
-              )}
-              Obrázok: {h} hodín
-            </Button>
-          ))}
-        </div>
-      ) : null}
-      {progress ? (
-        <p role="status" className="w-full text-right text-sm text-muted-foreground">
-          {progress}
-        </p>
-      ) : null}
+              {(days ?? []).map((dd) => (
+                <option key={dd} value={dd}>
+                  {new Intl.DateTimeFormat("sk-SK", {
+                    day: "numeric",
+                    month: "numeric",
+                    year: "numeric",
+                  }).format(new Date(`${dd}T12:00:00Z`))}
+                </option>
+              ))}
+            </select>
+          </label>
+          <Button
+            className="min-h-11"
+            disabled={busy !== null || !day}
+            onClick={() => void generateDay()}
+          >
+            {busy === "day" ? <Loader2 className="animate-spin" /> : <ImageDown />}
+            Vytvoriť obrázok
+          </Button>
+          {busy === "day" && progress ? (
+            <p role="status" className="text-center text-sm text-muted-foreground">
+              {progress}
+            </p>
+          ) : null}
+        </DialogContent>
+      </Dialog>
       <Dialog open={open} onOpenChange={setOpen}>
         <DialogContent className="max-w-2xl">
           <DialogHeader>
@@ -257,6 +271,6 @@ export default function WindHourImageExport() {
           </div>
         </DialogContent>
       </Dialog>
-    </div>
+    </>
   );
 }

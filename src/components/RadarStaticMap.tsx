@@ -1,3 +1,4 @@
+import { MapActionBar } from "@/components/MapActions";
 // @refresh reset
 // Leaflet instances must be remounted, not retained after Fast Refresh cleanup.
 import { logError } from "@/lib/log-error";
@@ -173,9 +174,9 @@ export default function RadarStaticMap() {
         </p>
       ) : null}
 
-      <div className="mt-3 flex justify-center">
+      <MapActionBar>
         <RadarImageExport area={area} product={product} />
-      </div>
+      </MapActionBar>
     </>
   );
 }

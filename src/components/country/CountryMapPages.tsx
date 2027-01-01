@@ -134,12 +134,6 @@ export function CountryReportsPage({ country }: PageProps) {
       title={t(`map.page.${cc}.reports.title`)}
       intro={t(`map.page.${cc}.reports.intro`)}
     >
-      {isAdmin ? (
-        <div className="mb-4 flex justify-end">
-          <CountryImageExport country={country} kind="hlasenia" />
-        </div>
-      ) : null}
-
       <ReportsViewToggle view={view} onChange={changeView} />
 
       {view === "fotky" ? (
@@ -149,6 +143,11 @@ export function CountryReportsPage({ country }: PageProps) {
           <Suspense fallback={<MapFallback />}>
             <CountryReportsMap country={country} />
           </Suspense>
+          {isAdmin ? (
+            <div className="mt-3 flex justify-center">
+              <CountryImageExport country={country} kind="hlasenia" />
+            </div>
+          ) : null}
           <CountryReportsList country={country} />
         </>
       )}
@@ -241,12 +240,11 @@ export function CountryWindPage({ country }: PageProps) {
       title={t(`map.page.${cc}.wind.title`)}
       intro={t(`map.page.${cc}.wind.intro`)}
     >
-      <div className="mb-4 flex justify-end">
-        <CountryImageExport country={country} kind="vietor" />
-      </div>
-
       <Suspense fallback={<MapFallback />}>
-        <CountryWindMap country={country} />
+        <CountryWindMap
+          country={country}
+          exportButton={<CountryImageExport country={country} kind="vietor" />}
+        />
       </Suspense>
     </MapPageShell>
   );

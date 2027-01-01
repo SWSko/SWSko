@@ -1,4 +1,5 @@
 import { useState } from "react";
+import { MapAction } from "@/components/MapActions";
 import { Button } from "@/components/ui/button";
 import {
   Dialog,
@@ -7,7 +8,7 @@ import {
   DialogHeader,
   DialogTitle,
 } from "@/components/ui/dialog";
-import { ImageDown, Loader2 } from "lucide-react";
+import { ImageDown } from "lucide-react";
 import { toast } from "sonner";
 import { useImageSource } from "@/lib/image-source";
 import SocialDownloadButtons from "@/components/SocialDownloadButtons";
@@ -51,19 +52,13 @@ export default function StationMapImageExport({
 
   return (
     <>
-      <Button
-        variant="outline"
-        size="sm"
+      <MapAction
+        label="Stiahnuť obrázok"
+        icon={ImageDown}
+        busy={busy}
         disabled={busy || !spec?.points.length}
-        onClick={() => void generate()}
-      >
-        {busy ? (
-          <Loader2 className="mr-2 h-4 w-4 animate-spin" />
-        ) : (
-          <ImageDown className="mr-2 h-4 w-4" />
-        )}
-        Stiahnuť obrázok
-      </Button>
+        onSelect={() => void generate()}
+      />
 
       <Dialog open={open} onOpenChange={setOpen}>
         <DialogContent className="max-h-[90dvh] max-w-2xl overflow-y-auto">

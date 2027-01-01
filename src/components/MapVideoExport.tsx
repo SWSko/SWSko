@@ -19,6 +19,7 @@ import {
 } from "@/lib/map-video";
 import type { VideoOutput } from "@/lib/map-video-encode";
 import { saveVideo } from "@/lib/save-video";
+import { MapAction } from "@/components/MapActions";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
@@ -231,10 +232,13 @@ export default function MapVideoExport({ kind }: { kind: VideoKind }) {
   };
   return (
     <>
-      <Button size="sm" variant="outline" onClick={() => close(true)}>
-        <Film className="mr-2 h-4 w-4" />
-        Stiahnuť video
-      </Button>
+      <MapAction
+        label="Stiahnuť video"
+        menuLabel="Video"
+        order={90}
+        icon={Film}
+        onSelect={() => close(true)}
+      />
       <Dialog open={open} onOpenChange={close}>
         <DialogContent className="max-h-[90dvh] max-w-2xl overflow-y-auto">
           <DialogHeader>

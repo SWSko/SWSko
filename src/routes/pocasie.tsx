@@ -5,7 +5,7 @@ import { Loader2 } from "lucide-react";
 import StationTable from "@/components/StationTable";
 import TempHistoryTable from "@/components/TempHistoryTable";
 import AdminVideoExport from "@/components/AdminVideoExport";
-import TemperatureImageExport from "@/components/TemperatureImageExport";
+import { MapActionsProvider } from "@/components/MapActions";
 import TempWindowExport from "@/components/TempWindowExport";
 import { useIsStaff } from "@/hooks/useIsStaff";
 import { usePageView } from "@/components/ViewCounter";
@@ -58,7 +58,11 @@ function PocasiePage() {
     <>
       {/* Rovnaká mapa teplôt ako na úvode, pod ňou pôvodný obsah stránky. */}
       <ClientOnly fallback={null}>
-        <HomeTemperatureMap areaToggle />
+        <MapActionsProvider>
+          <AdminVideoExport kind="temp" />
+          <TempWindowExport />
+          <HomeTemperatureMap areaToggle />
+        </MapActionsProvider>
       </ClientOnly>
       <div className="mx-auto w-full max-w-7xl px-4 pb-10 pt-4 sm:px-6">
         <header className="mb-6 flex flex-wrap items-end justify-between gap-3">
@@ -69,9 +73,6 @@ function PocasiePage() {
             </p>
           </div>
           <div className="flex flex-wrap items-center gap-2">
-            <TemperatureImageExport />
-            <AdminVideoExport kind="temp" />
-            <TempWindowExport />
             <ShareButtons
               url={shareUrl}
               title="Teplota vzduchu na Slovensku — SWS"

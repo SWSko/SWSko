@@ -1,3 +1,4 @@
+import { MapActionBar } from "@/components/MapActions";
 // @refresh reset
 // Remount Leaflet after Fast Refresh cleanup; its disposed map cannot be reused.
 import { logError } from "@/lib/log-error";
@@ -601,6 +602,15 @@ export default function PrecipMap({ country = "SK" }: { country?: CountryCode } 
 
       <MapTimeline frames={frames} index={frameIndex} onIndex={setFrameIndex} loading={loading} />
 
+      <MapActionBar>
+        <PrecipImageExport
+          cells={cells}
+          okresy={wetOkresy}
+          frameTime={grid?.time ?? Date.now()}
+          country={country}
+        />
+      </MapActionBar>
+
       {/* legenda */}
       <div className="mt-3 flex flex-wrap items-center gap-1.5 text-[11px] sm:text-xs">
         {isSk ? (
@@ -743,15 +753,6 @@ export default function PrecipMap({ country = "SK" }: { country?: CountryCode } 
           {t("map.precip.kindNote")}
         </p>
       ) : null}
-
-      <div className="mt-3 flex justify-center">
-        <PrecipImageExport
-          cells={cells}
-          okresy={wetOkresy}
-          frameTime={grid?.time ?? Date.now()}
-          country={country}
-        />
-      </div>
     </>
   );
 }

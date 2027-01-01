@@ -1,3 +1,4 @@
+import { MapActionBar } from "@/components/MapActions";
 import { logError } from "@/lib/log-error";
 import MapInfo from "@/components/MapInfo";
 import NeighborBackdrop from "@/components/NeighborBackdrop";
@@ -129,7 +130,6 @@ export default function WindMap() {
   const heatClip = area === "region" ? regionClip : geo;
   const [showValues] = useMapValues();
   const top = useMemo(() => [...live].sort((a, b) => b.gust - a.gust).slice(0, 10), [live]);
-  const strongest = top[0];
 
   // vo výreze okolia pribudnú stanice CZ, AT, PL a HU
   const all = useMemo<LiveGust[]>(() => {
@@ -163,20 +163,10 @@ export default function WindMap() {
   return (
     <div className="space-y-4">
       <div>
-        <MapAreaToggle area={area} onChange={setArea} />
         <div className="mb-2 flex flex-wrap items-center gap-2 text-xs">
-          <span className="inline-flex items-center gap-1.5 rounded-lg border border-border/70 bg-card/60 px-3 py-1.5 font-medium text-foreground">
-            <Wind className="h-3.5 w-3.5 text-primary" />
-            {strongest
-              ? t("map.wind.strongestGust", {
-                  speed: toKmh(strongest.gust),
-                  name: strongest.name,
-                  time: formatTime(strongest.measuredAt),
-                })
-              : t("map.wind.noneNotable")}
-          </span>
+          <MapAreaToggle area={area} onChange={setArea} className="" />
+          <HeatToggle on={heat} onChange={setHeat} withValues className="!mb-0 sm:ml-auto" />
         </div>
-        <HeatToggle on={heat} onChange={setHeat} withValues />
         <div className={`relative w-full overflow-hidden rounded-xl ${mapAspectClass(area)}`}>
           {geo ? (
             <>
@@ -276,7 +266,7 @@ export default function WindMap() {
         ))}
       </div>
 
-      <div className="flex justify-center">
+      <MapActionBar>
         <WindImageExport
           area={area}
           all={all}
@@ -291,7 +281,7 @@ export default function WindMap() {
               : gusts
           }
         />
-      </div>
+      </MapActionBar>
 
       <div className="rounded-xl border border-border bg-card/40 p-4">
         <div className="mb-3 flex items-center gap-2">
