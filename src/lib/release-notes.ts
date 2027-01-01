@@ -19,6 +19,12 @@ export type ReleaseNote = {
 
 export const RELEASE_NOTES: ReleaseNote[] = [
   {
+    id: "2027-01-01-vietor-teraz",
+    area: "Vietor",
+    title: "Silný vietor hneď na úvode",
+    text: "Keď silný vietor zasiahne viac okresov, na úvodnej stránke sa sama objaví správa, kde fúka najviac. Hodnoty sa priebežne obnovujú a správa zmizne, keď vietor zoslabne.",
+  },
+  {
     id: "2026-12-31-poloha-miest",
     area: "Predpovede",
     title: "Presnejšia predpoveď pre mestá",

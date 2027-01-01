@@ -4,6 +4,7 @@ import { loadDistricts, resolveOkres } from "./lightning.server";
 import { fetchLatestGusts, type GustReading } from "./shmu-wind.server";
 import { WIND_LEVELS, freshForAlert, toKmh, windLevel } from "./wind-constants";
 import { isMountainStation } from "./shmu-stations";
+import { buildWindFlash, WIND_FLASH_WINDOW_MS } from "./wind-flash";
 
 type AdminClient = SupabaseClient<Database>;
 
@@ -18,16 +19,89 @@ function gustDedupKey(g: GustReading): string {
   return `${g.stationId}:${g.measuredAt}`;
 }
 
+const WIND_FLASH_TTL_MS = 45 * 60 * 1000;
+
+/**
+ * Drží jedinú flash správu o vetre: prepíše ju podľa nárazov za poslednú hodinu
+ * a stiahne, keď vietor zoslabne. Správu skrytú v administrácii nechá skrytú.
+ */
+export async function refreshWindFlash(supabaseAdmin: AdminClient): Promise<void> {
+  const now = Date.now();
+  const { data: rows, error } = await supabaseAdmin
+    .from("wind_gusts")
+    .select("station_name, okres, lon, gust, measured_at")
+    .gte("measured_at", new Date(now - WIND_FLASH_WINDOW_MS).toISOString())
+    .order("gust", { ascending: false })
+    .limit(1000);
+  if (error) throw new Error(`Wind flash read failed: ${error.message}`);
+  const flash = buildWindFlash(
+    (rows ?? []).map((g) => ({
+      name: g.station_name,
+      okres: g.okres,
+      lon: Number(g.lon),
+      gust: Number(g.gust),
+      measuredAt: new Date(g.measured_at).toISOString(),
+    })),
+  );
+
+  const { data: current, error: currentError } = await supabaseAdmin
+    .from("flash_news")
+    .select("id")
+    .eq("author_name", "SWS")
+    .eq("link", "/vietor")
+    .eq("country", "SK")
+    .gt("expires_at", new Date(now).toISOString())
+    .order("published_at", { ascending: false });
+  if (currentError) throw new Error(`Wind flash lookup failed: ${currentError.message}`);
+  const ids = (current ?? []).map((c) => c.id);
+  const keep = flash ? ids[0] : undefined;
+  const drop = keep ? ids.slice(1) : ids;
+  if (drop.length) {
+    const { error: dropError } = await supabaseAdmin.from("flash_news").delete().in("id", drop);
+    if (dropError) throw new Error(`Wind flash cleanup failed: ${dropError.message}`);
+  }
+  if (!flash) return;
+
+  const values = {
+    message: flash.message,
+    severity: flash.severity,
+    published_at: flash.measuredAt,
+    expires_at: new Date(now + WIND_FLASH_TTL_MS).toISOString(),
+  };
+  const { error: saveError } = keep
+    ? await supabaseAdmin.from("flash_news").update(values).eq("id", keep)
+    : await supabaseAdmin.from("flash_news").insert({
+        ...values,
+        is_active: true,
+        author_name: "SWS",
+        country: "SK",
+        link: "/vietor",
+      });
+  if (saveError) throw new Error(`Wind flash save failed: ${saveError.message}`);
+}
+
+/** Chyba flash správy nesmie zastaviť hlásenia a upozornenia. */
+async function tryRefreshWindFlash(supabaseAdmin: AdminClient): Promise<void> {
+  try {
+    await refreshWindFlash(supabaseAdmin);
+  } catch (e) {
+    console.error("wind flash failed", e);
+  }
+}
+
 /**
  * Načíta posledné nárazy vetra zo SHMÚ, uloží tie nad prahom a vytvorí
- * automatické hlásenie, flash news a upozornenia podľa sily vetra.
+ * automatické hlásenie, súhrnnú flash správu a upozornenia podľa sily vetra.
  */
 export async function detectWind(
   supabaseAdmin: AdminClient,
   origin: string,
 ): Promise<{ stored: number; alerts: number }> {
   const gusts = (await fetchLatestGusts()).filter((g) => g.gust >= WIND_LEVELS.report);
-  if (!gusts.length) return { stored: 0, alerts: 0 };
+  if (!gusts.length) {
+    await tryRefreshWindFlash(supabaseAdmin);
+    return { stored: 0, alerts: 0 };
+  }
 
   const districts = await loadDistricts(origin);
   const withOkres = gusts.map((g) => ({
@@ -49,6 +123,7 @@ export async function detectWind(
     { onConflict: "dedup_key", ignoreDuplicates: true },
   );
   if (insertError) throw new Error(`Wind gust insert failed: ${insertError.message}`);
+  await tryRefreshWindFlash(supabaseAdmin);
 
   // najsilnejší náraz na okres
   const strongest = new Map<string, (typeof withOkres)[number]>();
@@ -107,7 +182,7 @@ export async function detectWind(
     }
   }
 
-  // Upozornenie (flash + zvonček + push) len z čerstvých meraní nížinných staníc –
+  // Upozornenie (zvonček + push) len z čerstvých meraní nížinných staníc –
   // vrcholy (Chopok, Lomnický štít) fúkajú takmer stále a dolinu by zbytočne strašili.
   const valley = new Map<string, (typeof withOkres)[number]>();
   for (const g of withOkres) {
@@ -121,26 +196,13 @@ export async function detectWind(
     const kmh = toKmh(g.gust);
     const measured = new Date(g.measuredAt);
     const stamp = ` o ${measured.toLocaleTimeString("sk-SK", { hour: "2-digit", minute: "2-digit", timeZone: "Europe/Bratislava" })}`;
-    const text = `Silný vietor — ${g.name} — nárazy ${kmh} km/h${stamp}.`;
-    // flash + zvonček + push najviac raz za slot; nebezpečný vietor má vlastný slot
+    // zvonček + push najviac raz za slot; nebezpečný vietor má vlastný slot
     const { selectSubscribers, claimPushSlot } = await import("./push-targeting.server");
     if (level === "danger") {
       if (!(await claimPushSlot(supabaseAdmin, `SK:wind-danger:${okres}`, 60))) continue;
       // po nebezpečnom vetre už nechodí slabšie upozornenie z toho istého okresu
       await claimPushSlot(supabaseAdmin, `SK:wind:${okres}`, 180);
     } else if (!(await claimPushSlot(supabaseAdmin, `SK:wind:${okres}`, 180))) continue;
-
-    const { error: flashError } = await supabaseAdmin.from("flash_news").insert({
-      message: text,
-      severity: level === "danger" ? "danger" : "warning",
-      is_active: true,
-      author_name: "SWS",
-      country: "SK",
-      link: "/vietor",
-      expires_at: new Date(Date.now() + 45 * 60 * 1000).toISOString(),
-    });
-    if (flashError)
-      throw new Error(`Wind flash news insert failed for ${okres}: ${flashError.message}`);
 
     const title = `Silný vietor — ${g.name}`;
     const body = `Nárazy ${kmh} km/h${stamp}.`;

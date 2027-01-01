@@ -393,7 +393,7 @@ export const sk = {
   "map.temptrend.rise": "Najväčšie oteplenie",
   "map.trend.empty": "Zatiaľ nie je dosť meraní na porovnanie s predchádzajúcou hodinou.",
   "map.page.wind.note":
-    "Pri náraze nad 54 km/h vzniká hlásenie „Silný vietor“, nad 72 km/h aj flash správa a upozornenie pre používateľov s daným okresom v profile, nad 90 km/h má správa najvyššiu závažnosť. Dáta poskytuje SHMÚ open data a majú orientačný charakter.",
+    "Pri náraze nad 54 km/h vzniká hlásenie „Silný vietor“ a ak zasiahne aspoň 3 okresy, aj správa na úvodnej stránke. Nad 72 km/h príde upozornenie používateľom s daným okresom v profile, nad 90 km/h má správa najvyššiu závažnosť. Dáta poskytuje SHMÚ open data a majú orientačný charakter.",
   "map.page.reports.title": "Hlásenia počasia",
   "map.page.reports.intro": "Mapa okresov Slovenska s aktuálnymi hláseniami od komunity.",
   "map.page.reports.addBtn": "Pridať hlásenie",
