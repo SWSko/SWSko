@@ -13,6 +13,7 @@ import {
   Share2Icon,
   PencilRulerIcon,
   LayersIcon,
+  LayoutGridIcon,
   LineChartIcon,
   SnowflakeIcon,
   MapPinnedIcon,
@@ -104,6 +105,12 @@ const GROUPS = [
         label: "AI obrázok z dát",
         desc: "Napíš zadanie (napr. teplota na Chopku za 24 h) a vznikne graf z meraní SHMÚ na stiahnutie",
         icon: SparklesIcon,
+      },
+      {
+        to: "/admin/kolaz",
+        label: "Koláž z máp",
+        desc: "Spojí 2 až 4 mapy (napr. vietor a zmenu tlaku) do jedného obrázka na stiahnutie",
+        icon: LayoutGridIcon,
       },
       {
         to: "/admin/vietor",

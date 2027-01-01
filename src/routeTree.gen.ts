@@ -116,6 +116,7 @@ import { Route as AuthenticatedAdminChybyRouteImport } from './routes/_authentic
 import { Route as AuthenticatedAdminFacebookRouteImport } from './routes/_authenticated/admin.facebook'
 import { Route as AuthenticatedAdminFlashRouteImport } from './routes/_authenticated/admin.flash'
 import { Route as AuthenticatedAdminHlaseniaStatistikaRouteImport } from './routes/_authenticated/admin.hlasenia-statistika'
+import { Route as AuthenticatedAdminKolazRouteImport } from './routes/_authenticated/admin.kolaz'
 import { Route as AuthenticatedAdminKrupyRouteImport } from './routes/_authenticated/admin.krupy'
 import { Route as AuthenticatedAdminModelAladinRouteImport } from './routes/_authenticated/admin.model-aladin'
 import { Route as AuthenticatedAdminModelDwdRouteImport } from './routes/_authenticated/admin.model-dwd'
@@ -727,6 +728,11 @@ const AuthenticatedAdminHlaseniaStatistikaRoute =
     path: '/hlasenia-statistika',
     getParentRoute: () => AuthenticatedAdminRoute,
   } as any)
+const AuthenticatedAdminKolazRoute = AuthenticatedAdminKolazRouteImport.update({
+  id: '/kolaz',
+  path: '/kolaz',
+  getParentRoute: () => AuthenticatedAdminRoute,
+} as any)
 const AuthenticatedAdminKrupyRoute = AuthenticatedAdminKrupyRouteImport.update({
   id: '/krupy',
   path: '/krupy',
@@ -1240,6 +1246,7 @@ export interface FileRoutesByFullPath {
   '/admin/facebook': typeof AuthenticatedAdminFacebookRoute
   '/admin/flash': typeof AuthenticatedAdminFlashRoute
   '/admin/hlasenia-statistika': typeof AuthenticatedAdminHlaseniaStatistikaRoute
+  '/admin/kolaz': typeof AuthenticatedAdminKolazRoute
   '/admin/krupy': typeof AuthenticatedAdminKrupyRoute
   '/admin/model-aladin': typeof AuthenticatedAdminModelAladinRoute
   '/admin/model-dwd': typeof AuthenticatedAdminModelDwdRoute
@@ -1413,6 +1420,7 @@ export interface FileRoutesByTo {
   '/admin/facebook': typeof AuthenticatedAdminFacebookRoute
   '/admin/flash': typeof AuthenticatedAdminFlashRoute
   '/admin/hlasenia-statistika': typeof AuthenticatedAdminHlaseniaStatistikaRoute
+  '/admin/kolaz': typeof AuthenticatedAdminKolazRoute
   '/admin/krupy': typeof AuthenticatedAdminKrupyRoute
   '/admin/model-aladin': typeof AuthenticatedAdminModelAladinRoute
   '/admin/model-dwd': typeof AuthenticatedAdminModelDwdRoute
@@ -1594,6 +1602,7 @@ export interface FileRoutesById {
   '/_authenticated/admin/facebook': typeof AuthenticatedAdminFacebookRoute
   '/_authenticated/admin/flash': typeof AuthenticatedAdminFlashRoute
   '/_authenticated/admin/hlasenia-statistika': typeof AuthenticatedAdminHlaseniaStatistikaRoute
+  '/_authenticated/admin/kolaz': typeof AuthenticatedAdminKolazRoute
   '/_authenticated/admin/krupy': typeof AuthenticatedAdminKrupyRoute
   '/_authenticated/admin/model-aladin': typeof AuthenticatedAdminModelAladinRoute
   '/_authenticated/admin/model-dwd': typeof AuthenticatedAdminModelDwdRoute
@@ -1775,6 +1784,7 @@ export interface FileRouteTypes {
     | '/admin/facebook'
     | '/admin/flash'
     | '/admin/hlasenia-statistika'
+    | '/admin/kolaz'
     | '/admin/krupy'
     | '/admin/model-aladin'
     | '/admin/model-dwd'
@@ -1948,6 +1958,7 @@ export interface FileRouteTypes {
     | '/admin/facebook'
     | '/admin/flash'
     | '/admin/hlasenia-statistika'
+    | '/admin/kolaz'
     | '/admin/krupy'
     | '/admin/model-aladin'
     | '/admin/model-dwd'
@@ -2128,6 +2139,7 @@ export interface FileRouteTypes {
     | '/_authenticated/admin/facebook'
     | '/_authenticated/admin/flash'
     | '/_authenticated/admin/hlasenia-statistika'
+    | '/_authenticated/admin/kolaz'
     | '/_authenticated/admin/krupy'
     | '/_authenticated/admin/model-aladin'
     | '/_authenticated/admin/model-dwd'
@@ -3086,6 +3098,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AuthenticatedAdminHlaseniaStatistikaRouteImport
       parentRoute: typeof AuthenticatedAdminRoute
     }
+    '/_authenticated/admin/kolaz': {
+      id: '/_authenticated/admin/kolaz'
+      path: '/kolaz'
+      fullPath: '/admin/kolaz'
+      preLoaderRoute: typeof AuthenticatedAdminKolazRouteImport
+      parentRoute: typeof AuthenticatedAdminRoute
+    }
     '/_authenticated/admin/krupy': {
       id: '/_authenticated/admin/krupy'
       path: '/krupy'
@@ -3594,6 +3613,7 @@ interface AuthenticatedAdminRouteChildren {
   AuthenticatedAdminFacebookRoute: typeof AuthenticatedAdminFacebookRoute
   AuthenticatedAdminFlashRoute: typeof AuthenticatedAdminFlashRoute
   AuthenticatedAdminHlaseniaStatistikaRoute: typeof AuthenticatedAdminHlaseniaStatistikaRoute
+  AuthenticatedAdminKolazRoute: typeof AuthenticatedAdminKolazRoute
   AuthenticatedAdminKrupyRoute: typeof AuthenticatedAdminKrupyRoute
   AuthenticatedAdminModelAladinRoute: typeof AuthenticatedAdminModelAladinRoute
   AuthenticatedAdminModelDwdRoute: typeof AuthenticatedAdminModelDwdRoute
@@ -3628,6 +3648,7 @@ const AuthenticatedAdminRouteChildren: AuthenticatedAdminRouteChildren = {
   AuthenticatedAdminFlashRoute: AuthenticatedAdminFlashRoute,
   AuthenticatedAdminHlaseniaStatistikaRoute:
     AuthenticatedAdminHlaseniaStatistikaRoute,
+  AuthenticatedAdminKolazRoute: AuthenticatedAdminKolazRoute,
   AuthenticatedAdminKrupyRoute: AuthenticatedAdminKrupyRoute,
   AuthenticatedAdminModelAladinRoute: AuthenticatedAdminModelAladinRoute,
   AuthenticatedAdminModelDwdRoute: AuthenticatedAdminModelDwdRoute,

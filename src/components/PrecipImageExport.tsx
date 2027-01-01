@@ -10,6 +10,7 @@ import {
 } from "@/components/ui/dialog";
 import { ImageDown, Loader2 } from "lucide-react";
 import { toast } from "sonner";
+import { useImageSource } from "@/lib/image-source";
 import SocialDownloadButtons from "@/components/SocialDownloadButtons";
 import { renderPrecipImage, precipImageFilename } from "@/lib/precip-image";
 import { renderPrecipStoryImage } from "@/lib/precip-image-story";
@@ -30,6 +31,8 @@ export default function PrecipImageExport({
   const [open, setOpen] = useState(false);
   const [busy, setBusy] = useState(false);
   const [preview, setPreview] = useState<{ dataUrl: string; blob: Blob } | null>(null);
+
+  useImageSource(frameTime ? () => renderPrecipImage({ cells, okresy, frameTime, country }) : null);
 
   const generate = async () => {
     setBusy(true);

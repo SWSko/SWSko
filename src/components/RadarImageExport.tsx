@@ -9,6 +9,7 @@ import {
 } from "@/components/ui/dialog";
 import { ImageDown, Loader2 } from "lucide-react";
 import { toast } from "sonner";
+import { useImageSource } from "@/lib/image-source";
 import SocialDownloadButtons from "@/components/SocialDownloadButtons";
 import { renderRadarImage, radarImageFilename, type RadarArea } from "@/lib/radar-image";
 import { renderRadarStoryImage } from "@/lib/radar-image-story";
@@ -25,6 +26,8 @@ export default function RadarImageExport({
   const [open, setOpen] = useState(false);
   const [busy, setBusy] = useState(false);
   const [preview, setPreview] = useState<{ dataUrl: string; blob: Blob } | null>(null);
+
+  useImageSource(() => renderRadarImage(undefined, area, product));
 
   const generate = async () => {
     setBusy(true);

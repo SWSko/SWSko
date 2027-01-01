@@ -12,6 +12,7 @@ import {
 } from "@/components/ui/dialog";
 import { ImageDown, Loader2 } from "lucide-react";
 import { toast } from "sonner";
+import { useImageSource } from "@/lib/image-source";
 import SocialDownloadButtons from "@/components/SocialDownloadButtons";
 import { renderTemperatureImage, temperatureImageFilename } from "@/lib/temperature-image";
 import { renderTemperatureStoryImage } from "@/lib/temperature-image-story";
@@ -38,6 +39,12 @@ export default function TemperatureImageExport() {
     queryFn: () => fetchExtremes(),
     staleTime: 5 * 60_000,
   });
+
+  useImageSource(
+    stations?.length
+      ? () => renderTemperatureImage(stations, extremes ?? null, area, neighbors)
+      : null,
+  );
 
   const generate = async () => {
     setBusy(true);

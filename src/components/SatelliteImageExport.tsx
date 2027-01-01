@@ -10,6 +10,7 @@ import {
   DialogHeader,
   DialogTitle,
 } from "@/components/ui/dialog";
+import { useImageSource } from "@/lib/image-source";
 import SocialDownloadButtons from "@/components/SocialDownloadButtons";
 import type { SatelliteLayerId } from "@/lib/satellite";
 
@@ -32,25 +33,29 @@ export default function SatelliteImageExport(props: {
   const [preview, setPreview] = useState<{ dataUrl: string; blob: Blob } | null>(null);
   const [filename, setFilename] = useState("sws-druzica.png");
 
+  const render = async (frame: { url: string; time: number }) => {
+    const { renderSatelliteImage } = await import("@/lib/satellite-image");
+    return renderSatelliteImage({
+      imageUrl: frame.url,
+      time: frame.time,
+      bounds: props.bounds,
+      view: props.view,
+      countryName: props.countryName,
+      layerLabel: props.layerLabel,
+      layerId: props.layerId,
+      night: props.night,
+      districts: props.districts,
+    });
+  };
+  const frame = props.frame;
+  useImageSource(frame ? () => render(frame) : null);
+
   const generate = async () => {
     if (!props.frame) return;
     setBusy(true);
     try {
-      const { renderSatelliteImage, satelliteImageFilename } =
-        await import("@/lib/satellite-image");
-      setPreview(
-        await renderSatelliteImage({
-          imageUrl: props.frame.url,
-          time: props.frame.time,
-          bounds: props.bounds,
-          view: props.view,
-          countryName: props.countryName,
-          layerLabel: props.layerLabel,
-          layerId: props.layerId,
-          night: props.night,
-          districts: props.districts,
-        }),
-      );
+      const { satelliteImageFilename } = await import("@/lib/satellite-image");
+      setPreview(await render(props.frame));
       setFilename(satelliteImageFilename(props.country, props.frame.time));
       setOpen(true);
     } catch (e) {

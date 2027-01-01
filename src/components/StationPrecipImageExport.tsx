@@ -35,6 +35,7 @@ import {
 } from "@/components/ui/dialog";
 import { ImageDown, Loader2 } from "lucide-react";
 import { toast } from "sonner";
+import { useImageSource } from "@/lib/image-source";
 import SocialDownloadButtons from "@/components/SocialDownloadButtons";
 import {
   renderStationPrecipImage,
@@ -106,6 +107,10 @@ export default function StationPrecipImageExport({
     setLimits(next);
     setPreview(null);
   };
+
+  useImageSource(
+    stations.length && bands ? () => renderStationPrecipImage(stations, hours, bands) : null,
+  );
 
   const generate = async (skip: string[] = excluded) => {
     if (!bands || rangeError) return;

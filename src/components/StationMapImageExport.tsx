@@ -9,6 +9,7 @@ import {
 } from "@/components/ui/dialog";
 import { ImageDown, Loader2 } from "lucide-react";
 import { toast } from "sonner";
+import { useImageSource } from "@/lib/image-source";
 import SocialDownloadButtons from "@/components/SocialDownloadButtons";
 import ExportOptions from "@/components/ExportOptions";
 import {
@@ -31,6 +32,8 @@ export default function StationMapImageExport({
   const [busy, setBusy] = useState(false);
   const [preview, setPreview] = useState<{ dataUrl: string; blob: Blob } | null>(null);
   const [used, setUsed] = useState<StationImageSpec | null>(null);
+
+  useImageSource(spec?.points.length ? () => renderStationMapImage(spec) : null);
 
   const generate = async () => {
     if (!spec) return;
