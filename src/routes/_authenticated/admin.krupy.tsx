@@ -116,7 +116,7 @@ function HailPage() {
     <div className="mx-auto w-full max-w-5xl px-4 py-10 sm:px-6">
       <Link
         to="/admin"
-        search={{ tab: "nastroje" }}
+        search={{ tab: "obrazky" }}
         className="inline-flex items-center gap-1 text-sm text-muted-foreground hover:text-foreground"
       >
         <ArrowLeftIcon className="h-4 w-4" /> Administrácia

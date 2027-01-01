@@ -46,8 +46,8 @@ export const Route = createFileRoute("/_authenticated/admin/")({
 const GROUPS = [
   {
     id: "pocasie",
-    tab: "Zverejňovanie",
-    title: "Počasie – zverejňovanie",
+    tab: "Počasie",
+    title: "Počasie na webe",
     desc: "Čo vidia návštevníci a čo im chodí ako upozornenie",
     sections: [
       {
@@ -61,12 +61,6 @@ const GROUPS = [
         label: "Predpovede",
         desc: "Text a obrázok aktuálnej predpovede",
         icon: CloudSunIcon,
-      },
-      {
-        to: "/admin/tvorba-predpovede",
-        label: "Tvorba predpovede",
-        desc: "Vygeneruj grafiku predpovede s mapou, teplotami a vetrom",
-        icon: PencilRulerIcon,
       },
       {
         to: "/admin/upozornenia",
@@ -86,6 +80,21 @@ const GROUPS = [
         desc: "Push pri poklese prízemnej teploty – zapnutie a prah",
         icon: SnowflakeIcon,
       },
+    ],
+  },
+  {
+    id: "obsah",
+    tab: "Články a FB",
+    title: "Články a Facebook",
+    desc: "Aktuality, encyklopédia a príspevky na Facebook",
+    sections: [
+      { to: "/admin/articles", label: "Aktuality", desc: "Články a novinky", icon: NewspaperIcon },
+      {
+        to: "/admin/encyklopedia",
+        label: "SWSkopédia",
+        desc: "Encyklopedické heslá",
+        icon: BookOpenIcon,
+      },
       {
         to: "/admin/facebook",
         label: "Facebook",
@@ -95,22 +104,28 @@ const GROUPS = [
     ],
   },
   {
-    id: "nastroje",
-    tab: "Nástroje a dáta",
-    title: "Počasie – nástroje a dáta",
-    desc: "Podklady pre predpovede a mapy",
+    id: "obrazky",
+    tab: "Obrázky",
+    title: "Obrázky na stiahnutie",
+    desc: "Mapy, grafy a grafika na zdieľanie",
     sections: [
       {
-        to: "/admin/ai-obrazok",
-        label: "AI obrázok z dát",
-        desc: "Napíš zadanie (napr. teplota na Chopku za 24 h) a vznikne graf z meraní SHMÚ na stiahnutie",
-        icon: SparklesIcon,
+        to: "/admin/tvorba-predpovede",
+        label: "Tvorba predpovede",
+        desc: "Vygeneruj grafiku predpovede s mapou, teplotami a vetrom",
+        icon: PencilRulerIcon,
       },
       {
         to: "/admin/kolaz",
         label: "Koláž z máp",
         desc: "Spojí 2 až 4 mapy (napr. vietor a zmenu tlaku) do jedného obrázka na stiahnutie",
         icon: LayoutGridIcon,
+      },
+      {
+        to: "/admin/ai-obrazok",
+        label: "AI obrázok z dát",
+        desc: "Napíš zadanie (napr. teplota na Chopku za 24 h) a vznikne graf z meraní SHMÚ na stiahnutie",
+        icon: SparklesIcon,
       },
       {
         to: "/admin/vietor",
@@ -124,6 +139,14 @@ const GROUPS = [
         desc: "Hlásenia krúp s fotkou a veľkosťou na mape okresov, tri najväčšie a obrázok na stiahnutie",
         icon: CloudHailIcon,
       },
+    ],
+  },
+  {
+    id: "modely",
+    tab: "Modely",
+    title: "Modely a podklady",
+    desc: "Podklady pre tvorbu predpovede",
+    sections: [
       {
         to: "/admin/model-aladin",
         label: "Model ALADIN (rozšírený)",
@@ -166,27 +189,6 @@ const GROUPS = [
         desc: "Ktorý model trafil teplotu, vietor a zrážky najpresnejšie podľa staníc SHMÚ",
         icon: TargetIcon,
       },
-      {
-        to: "/admin/radar-tuning",
-        label: "Doladenie radaru",
-        desc: "Live nastavenie prahov zobrazenia zrážok",
-        icon: RadarIcon,
-      },
-    ],
-  },
-  {
-    id: "obsah",
-    tab: "Obsah",
-    title: "Obsah webu",
-    desc: "Články a encyklopédia",
-    sections: [
-      { to: "/admin/articles", label: "Aktuality", desc: "Články a novinky", icon: NewspaperIcon },
-      {
-        to: "/admin/encyklopedia",
-        label: "SWSkopédia",
-        desc: "Encyklopedické heslá",
-        icon: BookOpenIcon,
-      },
     ],
   },
   {
@@ -225,8 +227,14 @@ const GROUPS = [
     id: "system",
     tab: "Systém",
     title: "Systém",
-    desc: "Stav zdrojov dát a chyby webu",
+    desc: "Nastavenie radaru, stav zdrojov dát a chyby webu",
     sections: [
+      {
+        to: "/admin/radar-tuning",
+        label: "Doladenie radaru",
+        desc: "Live nastavenie prahov zobrazenia zrážok",
+        icon: RadarIcon,
+      },
       {
         to: "/admin/stanice",
         label: "Stav staníc",
@@ -254,7 +262,7 @@ function AdminHome() {
       <div
         role="tablist"
         aria-label="Kategórie administrácie"
-        className="mt-6 flex gap-1 overflow-x-auto rounded-lg border border-border bg-card/50 p-1"
+        className="mt-6 grid grid-cols-3 gap-1 rounded-lg sm:flex border border-border bg-card/50 p-1"
       >
         {GROUPS.map((g) => (
           <button
@@ -263,7 +271,7 @@ function AdminHome() {
             role="tab"
             aria-selected={active.id === g.id}
             onClick={() => void navigate({ search: { tab: g.id }, replace: true })}
-            className={`shrink-0 flex-1 whitespace-nowrap rounded-md px-3 py-2 text-sm font-semibold transition ${active.id === g.id ? "bg-primary text-primary-foreground" : "text-muted-foreground hover:text-foreground"}`}
+            className={`flex-1 whitespace-nowrap rounded-md px-1 py-2 sm:px-3 text-sm font-semibold transition ${active.id === g.id ? "bg-primary text-primary-foreground" : "text-muted-foreground hover:text-foreground"}`}
           >
             {g.tab}
           </button>
