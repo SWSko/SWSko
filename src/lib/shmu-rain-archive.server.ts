@@ -16,10 +16,15 @@ function edgeCache(): EdgeCache | undefined {
     return undefined;
   }
 }
-/** Minútové merania všetkých staníc pre jednu hodinu; `failed` = niektorý súbor chýba. */
+/**
+ * Minútové merania všetkých staníc pre jednu hodinu; `failed` = niektorý súbor chýba.
+ * `pace` = najkratší čas (ms) na štvoricu súborov. Pri veľa hodinách naraz SHMÚ príliš rýchle
+ * sťahovanie na chvíľu odmietne.
+ */
 export async function fetchArchiveMinutes(
   start: number,
-): Promise<{ minutes: RainMinute[]; failed: boolean; gap: boolean }> {
+  pace = 0,
+): Promise<{ minutes: RainMinute[]; failed: boolean; gap: boolean; reason: string }> {
   const urls: string[] = [];
   const times = new Map<string, number>();
   // Filenames use documented fixed SEC offset; rows inside use UTC.
@@ -36,34 +41,47 @@ export async function fetchArchiveMinutes(
     times.set(url, at);
   }
   const minutes: RainMinute[] = [];
+  let reason = "";
   const load = async (url: string) => {
     try {
       const response = await fetch(url, { signal: AbortSignal.timeout(12_000) });
-      if (!response.ok) return false;
+      if (!response.ok) {
+        reason = `HTTP ${response.status}`;
+        return false;
+      }
       const body = (await response.json()) as { data?: RainMinute[] };
       if (!Array.isArray(body.data)) return false;
       minutes.push(...body.data);
       return true;
-    } catch {
+    } catch (e) {
+      reason = e instanceof Error ? e.name : "chyba";
       return false;
     }
   };
+  const wait = (ms: number) => new Promise((r) => setTimeout(r, ms));
   // SHMÚ občas niektorý súbor odmietne; ten sa skúsi ešte dvakrát
   let left = urls;
-  for (let attempt = 0; attempt < 3 && left.length; attempt++) {
-    if (attempt) await new Promise((r) => setTimeout(r, 300 * attempt));
+  let refused = false;
+  for (let attempt = 0; attempt < 3 && left.length && !refused; attempt++) {
+    if (attempt) await wait(Math.max(300, 4 * pace) * attempt);
     const bad: string[] = [];
     for (let i = 0; i < left.length; i += 4) {
       const part = left.slice(i, i + 4);
-      const ok = await Promise.all(part.map(load));
+      const [ok] = await Promise.all([Promise.all(part.map(load)), pace ? wait(pace) : null]);
       bad.push(...part.filter((_, k) => !ok[k]));
+      // celá štvorica odmietnutá: ďalšie pokusy by SHMÚ len zaťažili a mohli by zhodiť aj radar
+      if (part.length === 4 && !ok.some(Boolean)) {
+        refused = true;
+        bad.push(...left.slice(i + 4));
+        break;
+      }
     }
     left = bad;
   }
   const failed = left.length > 0;
   // najnovší súbor ešte nemusí byť zverejnený, to nie je výpadok
   const gap = left.some((url) => times.get(url)! < Date.now() - 20 * 60_000);
-  return { minutes, failed, gap };
+  return { minutes, failed, gap, reason: gap ? reason : "" };
 }
 async function fetchHour(start: number): Promise<RangeRainRow[]> {
   const ttl = Date.now() - start > 2 * RAIN_HOUR_MS ? 48 * RAIN_HOUR_MS : 60_000;

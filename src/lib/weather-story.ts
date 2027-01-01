@@ -37,7 +37,12 @@ export type StorySlot = {
 };
 export type StoryStrike = { at: number; lat: number; lon: number; okres: string };
 /** Merania jednej hodiny; `complete` = false, keď sa niektorý súbor SHMÚ nenačítal. */
-export type StoryHour = { slots: StorySlot[]; strikes: StoryStrike[]; complete: boolean };
+export type StoryHour = {
+  slots: StorySlot[];
+  strikes: StoryStrike[];
+  complete: boolean;
+  reason?: string;
+};
 
 const num = z.number().finite();
 const count = z.number().int().nonnegative();
@@ -820,7 +825,7 @@ export function storyView(data: StoryData, frame: number | null): StoryView {
     }
     fillDistricts(view, view.dots, (v) => pick(RAIN_COLORS, v));
     const best = Math.max(0, ...view.dots.map((d) => d.value));
-    view.note = `najviac doteraz ${mm(best)} mm`;
+    view.note = `${frame == null ? "najvyšší úhrn" : "najviac doteraz"} ${mm(best)} mm`;
   } else {
     const all = data.stations.flatMap((s) =>
       s.mountain ? [] : s.values.flatMap((v) => (v == null ? [] : [v])),
@@ -897,6 +902,12 @@ export function momentAt(data: StoryData, frame: number): number {
 export function frameOfMoment(data: StoryData, at: string): number {
   const i = data.times.findIndex((t) => Date.parse(at) <= Date.parse(t));
   return i < 0 ? data.times.length - 1 : i;
+}
+
+/** Farba písma na farebnom štítku: na svetlom tmavá, na tmavom biela. */
+export function textOn(color: string): string {
+  const part = (i: number) => parseInt(color.slice(i, i + 2), 16);
+  return 0.299 * part(1) + 0.587 * part(3) + 0.114 * part(5) > 125 ? "#0b1422" : "#ffffff";
 }
 
 /** Vyberie popisy, ktoré sa navzájom neprekryjú (súradnice sú už v bodoch obrázka). */

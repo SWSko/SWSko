@@ -11,12 +11,14 @@ import {
   momentAt,
   spreadLabels,
   STORY_BARS,
+  textOn,
   storyClock,
   storyLegend,
   storyTime,
   storyView,
   type StoryData,
 } from "@/lib/weather-story";
+import { StoryNums } from "@/components/story/StoryHeader";
 import { StoryPlace } from "@/components/story/StoryPlace";
 
 const W = 1000;
@@ -102,11 +104,6 @@ export function StoryPlayer({ data }: { data: StoryData }) {
       return { ...d, x, y };
     });
   }, [shapes, view.dots]);
-  const labels = spreadLabels(
-    dots.filter((d) => d.strong),
-    { x: 34 * unit, y: 20 * unit },
-    width < 500 ? 12 : 26,
-  );
   const current = frame == null ? -1 : momentAt(data, frame);
   const jump = (f: number) => {
     setPlaying(false);
@@ -124,11 +121,17 @@ export function StoryPlayer({ data }: { data: StoryData }) {
     <div>
       <div className="grid items-start gap-7 lg:grid-cols-[minmax(0,1fr)_20rem]">
         <div>
-          <p className="text-3xl font-bold leading-none tracking-tight tabular-nums sm:text-4xl">
-            {clock}
-          </p>
-          <p className="mt-1.5 min-h-5 text-sm text-muted-foreground">{view.note}</p>
-          <div ref={stage} className="mt-2" style={{ aspectRatio: `${W} / ${H}` }}>
+          <div className="mt-5 flex flex-wrap items-baseline justify-between gap-x-4 gap-y-1 sm:mt-0 sm:block">
+            <p className="text-2xl font-bold leading-none tracking-tight tabular-nums sm:text-4xl">
+              {clock}
+            </p>
+            <p className="min-h-5 text-sm text-muted-foreground sm:mt-1.5">{view.note}</p>
+          </div>
+          <div
+            ref={stage}
+            className="-mx-3 mt-3 sm:mx-0 sm:mt-2"
+            style={{ aspectRatio: `${W} / ${H}` }}
+          >
             {shapes && (
               <svg
                 viewBox={`0 0 ${W} ${H}`}
@@ -179,34 +182,7 @@ export function StoryPlayer({ data }: { data: StoryData }) {
                     />
                   );
                 })}
-                {[...dots].reverse().map((d) => (
-                  <circle
-                    key={d.id}
-                    cx={d.x}
-                    cy={d.y}
-                    r={(d.strong ? 4.5 : 1.8) * unit}
-                    fill={d.color}
-                    stroke={d.strong ? "#0b1422" : "none"}
-                    strokeWidth={1.2 * unit}
-                  />
-                ))}
-                {labels.map((d) => (
-                  <text
-                    key={d.id}
-                    x={d.x}
-                    y={d.y - 7 * unit}
-                    textAnchor="middle"
-                    fontSize={13 * unit}
-                    fontWeight={700}
-                    fill="#fff"
-                    stroke="#0b1422"
-                    strokeWidth={3 * unit}
-                    paintOrder="stroke"
-                    strokeLinejoin="round"
-                  >
-                    {d.text}
-                  </text>
-                ))}
+                <Pills dots={dots} unit={unit} small={width < 500} />
               </svg>
             )}
             {geo.error && (
@@ -265,26 +241,33 @@ export function StoryPlayer({ data }: { data: StoryData }) {
               </div>
             </div>
           </div>
-          <div className="mt-3 flex flex-wrap gap-x-4 gap-y-1 text-[13px] text-muted-foreground">
-            {storyLegend(data.kind).map((l) => (
-              <span key={l.label} className="inline-flex items-center gap-1.5">
-                <i className="h-2.5 w-2.5 rounded-sm" style={{ background: l.color }} aria-hidden />
-                {l.label}
-              </span>
-            ))}
-            <span>Stĺpce: {STORY_BARS[data.kind]}</span>
+          <div className="mt-4 text-xs text-muted-foreground sm:flex sm:items-end sm:justify-between sm:gap-6 sm:text-[13px]">
+            <ul className="flex grow gap-0.5 sm:max-w-md">
+              {storyLegend(data.kind).map((l) => (
+                <li key={l.label} className="min-w-0 flex-1">
+                  <i
+                    className="block h-1.5 rounded-sm"
+                    style={{ background: l.color }}
+                    aria-hidden
+                  />
+                  <span className="mt-1 block whitespace-nowrap">{l.label}</span>
+                </li>
+              ))}
+            </ul>
+            <p className="mt-2 sm:mt-0">Stĺpce: {STORY_BARS[data.kind]}</p>
           </div>
+          <StoryNums data={data} className="mt-5 grid sm:hidden" />
         </div>
         <div>
           <h2 className="text-lg font-semibold">Ako to išlo za sebou</h2>
-          <ol className="mt-2">
+          <ol className="-mx-2.5 mt-1 sm:mx-0 sm:mt-2">
             {data.moments.map((m, i) => (
               <li key={`${m.at}-${i}`}>
                 <button
                   type="button"
                   onClick={() => jump(frameOfMoment(data, m.at))}
                   aria-current={i === current ? "step" : undefined}
-                  className={`flex w-full gap-3 rounded-lg px-2.5 py-2.5 text-left text-sm hover:bg-muted/60 focus-visible:outline-2 focus-visible:outline-ring ${
+                  className={`flex w-full flex-col gap-0.5 rounded-lg px-2.5 py-2 text-left text-sm sm:flex-row sm:gap-3 sm:py-2.5 hover:bg-muted/60 focus-visible:outline-2 focus-visible:outline-ring ${
                     i === current ? "bg-muted" : ""
                   }`}
                 >
@@ -307,6 +290,44 @@ export function StoryPlayer({ data }: { data: StoryData }) {
       <StoryPlace data={data} />
     </div>
   );
+}
+
+type Mark = { id: string; x: number; y: number; text: string; color: string; strong: boolean };
+
+/** Hodnoty najvýraznejších staníc vo farebných štítkoch. */
+function Pills({ dots, unit, small }: { dots: Mark[]; unit: number; small: boolean }) {
+  const size = (small ? 11.5 : 13) * unit;
+  return spreadLabels(
+    dots.filter((d) => d.strong),
+    { x: 36 * unit, y: 22 * unit },
+    small ? 11 : 24,
+  ).map((d) => {
+    const w = (d.text.length * 0.6 + 0.9) * size;
+    return (
+      <g key={d.id}>
+        <rect
+          x={d.x - w / 2}
+          y={d.y - size * 0.75}
+          width={w}
+          height={size * 1.5}
+          rx={size * 0.75}
+          fill={d.color}
+          stroke="#0b1422"
+          strokeWidth={1.2 * unit}
+        />
+        <text
+          x={d.x}
+          y={d.y + size * 0.36}
+          textAnchor="middle"
+          fontSize={size}
+          fontWeight={700}
+          fill={textOn(d.color)}
+        >
+          {d.text}
+        </text>
+      </g>
+    );
+  });
 }
 
 /** Popisy celých hodín pod stĺpcami; poloha v percentách. */

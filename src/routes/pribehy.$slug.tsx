@@ -58,10 +58,10 @@ function StoryPage() {
   const s = Route.useLoaderData();
   usePageView("page", `pribehy/${s.slug}`);
   return (
-    <div className="mx-auto w-full max-w-6xl px-4 py-10 sm:px-6 sm:py-14">
+    <div className="mx-auto w-full max-w-6xl px-4 pb-10 pt-4 sm:px-6 sm:py-14">
       <Link
         to="/pribehy"
-        className="mb-3 inline-flex min-h-10 items-center gap-1.5 text-sm text-primary hover:underline"
+        className="mb-1 inline-flex sm:mb-3 min-h-10 items-center gap-1.5 text-sm text-primary hover:underline"
       >
         <ArrowLeft className="h-4 w-4" aria-hidden /> Príbehy počasia
       </Link>

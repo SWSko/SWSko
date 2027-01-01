@@ -9,29 +9,32 @@ const PAGE = 1000;
 /** Merania jednej hodiny v desaťminútovkách. */
 export async function loadStorySlots(
   start: number,
-): Promise<{ slots: StorySlot[]; complete: boolean }> {
+): Promise<{ slots: StorySlot[]; complete: boolean; reason?: string }> {
   const { edgeCached } = await import("@/lib/server-cache");
   const load = async () => {
     const { fetchArchiveMinutes } = await import("@/lib/shmu-rain-archive.server");
-    const { minutes, gap } = await fetchArchiveMinutes(start);
-    return { slots: storySlots(minutes, start, start + HOUR), complete: !gap };
+    const { minutes, gap, reason } = await fetchArchiveMinutes(start, 300);
+    return { slots: storySlots(minutes, start, start + HOUR), complete: !gap, reason };
   };
   // staršia hodina sa už nemení; výpadok súboru sa do medzipamäte neuloží
   if (Date.now() - start < 3 * HOUR) return load();
   try {
     const slots = await edgeCached(`story-hour:1:${start}`, 24 * HOUR, async () => {
       const hour = await load();
-      if (!hour.complete) throw new IncompleteHour(hour.slots);
+      if (!hour.complete) throw new IncompleteHour(hour.slots, hour.reason);
       return hour.slots;
     });
     return { slots, complete: true };
   } catch (e) {
-    if (e instanceof IncompleteHour) return { slots: e.slots, complete: false };
+    if (e instanceof IncompleteHour) return { slots: e.slots, complete: false, reason: e.reason };
     throw e;
   }
 }
 class IncompleteHour extends Error {
-  constructor(readonly slots: StorySlot[]) {
+  constructor(
+    readonly slots: StorySlot[],
+    readonly reason: string,
+  ) {
     super("Hodina nie je úplná.");
   }
 }

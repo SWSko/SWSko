@@ -21,6 +21,24 @@ async function pool<T>(items: T[], width: number, work: (item: T) => Promise<voi
     }),
   );
 }
+/** Doplní merania z ďalšieho pokusu: silnejší náraz, krajnejšia teplota, vyšší úhrn. */
+function mergeSlots(slots: StorySlot[], more: StorySlot[]) {
+  const known = new Map(slots.map((s) => [`${s.id}|${s.at}`, s]));
+  const far = <T extends [number, number] | null>(a: T, b: T, sign: 1 | -1) =>
+    !a ? b : !b ? a : (b[0] - a[0]) * sign > 0 ? b : a;
+  for (const b of more) {
+    const a = known.get(`${b.id}|${b.at}`);
+    if (!a) {
+      slots.push(b);
+      continue;
+    }
+    a.gust = far(a.gust, b.gust, 1);
+    a.max = far(a.max, b.max, 1);
+    a.min = far(a.min, b.min, -1);
+    a.temp = b.temp ?? a.temp;
+    a.rain = a.rain == null ? b.rain : b.rain == null ? a.rain : Math.max(a.rain, b.rain);
+  }
+}
 const bytes = (b64: string) => Uint8Array.from(atob(b64), (c) => c.charCodeAt(0));
 
 async function radarFrame(file: string, signal: AbortSignal): Promise<string> {
@@ -56,22 +74,35 @@ export async function loadStory(
   const slots: StorySlot[] = [];
   const strikes: StoryStrike[] = [];
   let done = 0;
-  let gaps = 0;
+  const incomplete: number[] = [];
   o.onProgress(`Načítavam merania: 0 / ${hours.length} hodín`);
   const geo = await loadGeo();
-  await pool(hours, 4, async (start) => {
-    let part = await o.hour(start, o.kind === "storm");
-    for (let retry = 1; retry <= 2 && !part.complete; retry++) {
-      await new Promise((r) => setTimeout(r, 1000 * retry));
-      o.signal.throwIfAborted();
-      part = await o.hour(start, o.kind === "storm");
-    }
+  // po jednej hodine: rýchlejšie sťahovanie SHMÚ na čas odmietne (aj verejnému radaru)
+  await pool(hours, 1, async (start) => {
+    const part = await o.hour(start, o.kind === "storm");
     o.signal.throwIfAborted();
-    if (!part.complete) gaps++;
+    if (!part.complete) incomplete.push(start);
     slots.push(...part.slots);
     strikes.push(...part.strikes);
     o.onProgress(`Načítavam merania: ${++done} / ${hours.length} hodín`);
   });
+  // neúplné hodiny sa dočítajú na konci s prestávkami
+  let gaps = 0;
+  for (const [i, start] of incomplete.entries()) {
+    o.onProgress(`Dočítavam chýbajúce merania: ${i + 1} / ${incomplete.length}`);
+    let complete = false;
+    // po hodine, ktorá sa ani opakovane nenačítala, sa už ďalšie neskúšajú
+    for (let attempt = 1; attempt <= 3 && !complete && !gaps; attempt++) {
+      await new Promise((r) => setTimeout(r, 4000 * attempt));
+      o.signal.throwIfAborted();
+      const part = await o.hour(start, false);
+      // neúplné pokusy sa dopĺňajú: z každej desaťminútovky ostane to úplnejšie
+      mergeSlots(slots, part.slots);
+      complete = part.complete;
+    }
+    if (!complete) gaps++;
+  }
+  o.signal.throwIfAborted();
   const story = buildStory({
     kind: o.kind,
     from: o.from,

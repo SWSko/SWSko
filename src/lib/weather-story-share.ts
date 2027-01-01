@@ -16,6 +16,7 @@ import {
   barHeights,
   momentAt,
   spreadLabels,
+  textOn,
   STORY_BARS,
   storyLegend,
   storyPeriod,
@@ -221,30 +222,22 @@ async function createStoryCanvas({ title, data }: ShareStory, format: VideoForma
       const [x, y] = project(d.lon, d.lat);
       return { ...d, x, y };
     });
-    // najsilnejšie stanice sa kreslia navrch
-    for (const d of [...dots].reverse()) {
-      ctx.beginPath();
-      ctx.arc(d.x, d.y, d.strong ? 8 : 3, 0, Math.PI * 2);
-      ctx.fillStyle = d.color;
-      ctx.fill();
-      if (!d.strong) continue;
-      ctx.strokeStyle = "#0b1422";
-      ctx.lineWidth = 2;
-      ctx.stroke();
-    }
     ctx.textAlign = "center";
-    ctx.lineJoin = "round";
     ctx.font = `800 25px ${FONT}`;
     for (const d of spreadLabels(
       dots.filter((d) => d.strong),
-      { x: 62, y: 38 },
-      data.kind === "temp" ? 34 : 22,
+      { x: 76, y: 46 },
+      data.kind === "temp" ? 26 : 20,
     )) {
+      const w = ctx.measureText(d.text).width + 26;
+      roundRect(ctx, d.x - w / 2, d.y - 19, w, 38, 19);
+      ctx.fillStyle = d.color;
+      ctx.fill();
       ctx.strokeStyle = "#0b1422";
-      ctx.lineWidth = 6;
-      ctx.strokeText(d.text, d.x, d.y - 13);
-      ctx.fillStyle = "#fff";
-      ctx.fillText(d.text, d.x, d.y - 13);
+      ctx.lineWidth = 2.5;
+      ctx.stroke();
+      ctx.fillStyle = textOn(d.color);
+      ctx.fillText(d.text, d.x, d.y + 9);
     }
     ctx.textAlign = "left";
 

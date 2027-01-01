@@ -30,9 +30,14 @@ describe("súbory SHMÚ", () => {
     return { ...(await out), files: tries.size };
   };
   it("odmietnutý súbor skúsi znova a nič nechýba ani nie je dvakrát", async () => {
-    const r = await run((_, tries) => tries === 1);
+    const r = await run((url, tries) => tries === 1 && /[05]0-00\.json/.test(url));
     expect(r.failed).toBe(false);
     expect(r.minutes).toHaveLength(r.files);
+  });
+  it("keď SHMÚ odmieta všetko, hneď prestane", async () => {
+    const r = await run(() => true);
+    expect(r.gap).toBe(true);
+    expect(r.files).toBe(4);
   });
   it("trvalý výpadok prizná", async () => {
     const r = await run((url) => url.includes("07-30-00"));
