@@ -1,6 +1,7 @@
 import { useT } from "@/i18n";
 import AdminVideoExport from "@/components/AdminVideoExport";
 import WindHourImageExport from "@/components/WindHourImageExport";
+import WindDayRecords from "@/components/WindDayRecords";
 import { createFileRoute } from "@tanstack/react-router";
 import { useState } from "react";
 import { lazyRetry } from "@/lib/lazy-retry";
@@ -77,7 +78,14 @@ function WindPage() {
       }
       details={<p>{view === "gusts" ? t("map.page.wind.note") : t("map.winddir.note")}</p>}
     >
-      {view === "gusts" ? <WindMap /> : <WindDirectionMap />}
+      {view === "gusts" ? (
+        <>
+          <WindDayRecords />
+          <WindMap />
+        </>
+      ) : (
+        <WindDirectionMap />
+      )}
     </MapPageLayout>
   );
 }

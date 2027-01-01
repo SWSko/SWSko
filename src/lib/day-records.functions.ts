@@ -4,7 +4,7 @@ import { edgeCached } from "@/lib/server-cache";
 import { createServerSupabaseClient } from "@/lib/supabase-helpers";
 import { isExcludedFromTemp } from "@/lib/shmu-stations";
 import { DISTRICT_CENTERS } from "@/lib/district-centers";
-import { strongestGust } from "@/lib/day-records";
+import { gustRecords, strongestGust, type GustRecords } from "@/lib/day-records";
 
 /** Hranica SR + tesné okolie (~35 km) – rovnako ako na mape bleskov. */
 /** Blesky počítame len v slovenských okresoch (rovnako ako Blesková bilancia). */
@@ -31,6 +31,17 @@ function skToday(): string {
   }).format(new Date());
 }
 
+/** Polnoc slovenského dňa. Letný čas: odsadenie zisťujeme pre konkrétny deň, nie natvrdo. */
+function skDayStart(day: string): string {
+  const summer = new Intl.DateTimeFormat("en-US", {
+    timeZone: "Europe/Bratislava",
+    timeZoneName: "shortOffset",
+  })
+    .format(new Date(`${day}T12:00:00Z`))
+    .includes("GMT+2");
+  return new Date(`${day}T00:00:00${summer ? "+02:00" : "+01:00"}`).toISOString();
+}
+
 /** Rekordy dnešného dňa: najvyššia a najnižšia teplota, najsilnejší náraz vetra a počet bleskov. */
 export const getDayRecords = createServerFn({ method: "GET" }).handler(
   async (): Promise<DayRecords> => {
@@ -38,14 +49,7 @@ export const getDayRecords = createServerFn({ method: "GET" }).handler(
     const day = skToday();
     return edgeCached(`day-records:${day}`, 5 * 60_000, async () => {
       const supabase = createServerSupabaseClient();
-      // Letný čas: odsadenie zisťujeme pre konkrétny deň, nie natvrdo.
-      const summer = new Intl.DateTimeFormat("en-US", {
-        timeZone: "Europe/Bratislava",
-        timeZoneName: "shortOffset",
-      })
-        .format(new Date(`${day}T12:00:00Z`))
-        .includes("GMT+2");
-      const dayStart = new Date(`${day}T00:00:00${summer ? "+02:00" : "+01:00"}`).toISOString();
+      const dayStart = skDayStart(day);
 
       const [temps, gustRows, minuteGusts, gustLog, strikes] = await Promise.all([
         supabase
@@ -151,6 +155,41 @@ export const getDayRecords = createServerFn({ method: "GET" }).handler(
         ]),
         strikes: strikes.count ?? 0,
       } satisfies DayRecords;
+    });
+  },
+);
+
+/** Najsilnejší náraz dneška na celom Slovensku a zvlášť mimo horských staníc. */
+export const getWindDayRecords = createServerFn({ method: "GET" }).handler(
+  async (): Promise<GustRecords> => {
+    setResponseHeader("Cache-Control", "public, max-age=60, s-maxage=120");
+    const day = skToday();
+    return edgeCached(`wind-day-records:${day}`, 2 * 60_000, async () => {
+      const supabase = createServerSupabaseClient();
+      // denný záznam (každá stanica raz) sa prepočítava po 10 minútach, najnovšie nárazy doplníme
+      const recent = new Date(Date.now() - 30 * 60_000).toISOString();
+      const dayStart = skDayStart(day);
+      const [log, gusts] = await Promise.all([
+        supabase
+          .from("station_daily_log")
+          .select("station_name, gust:max_gust, measured_at:max_gust_at")
+          .eq("country", "SK")
+          .eq("day", day)
+          .gt("max_gust", 0)
+          .lte("max_gust", MAX_GUST_MS)
+          .order("max_gust", { ascending: false })
+          .limit(1000),
+        supabase
+          .from("wind_gusts")
+          .select("station_name, gust, measured_at")
+          .gte("measured_at", recent > dayStart ? recent : dayStart)
+          .lte("gust", MAX_GUST_MS)
+          .order("gust", { ascending: false })
+          .limit(1000),
+      ]);
+      const error = log.error ?? gusts.error;
+      if (error) throw new Error(error.message);
+      return gustRecords([...(log.data ?? []), ...(gusts.data ?? [])]);
     });
   },
 );

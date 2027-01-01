@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { strongestGust } from "./day-records";
+import { gustRecords, strongestGust } from "./day-records";
 
 const row = (gust: number | string | null, measured_at: string | null) => ({
   station_name: "Skalnaté Pleso",
@@ -25,4 +25,16 @@ describe("strongestGust", () => {
     expect(strongestGust([row(null, "2027-01-01T21:00:00Z"), row(50, null)])).toBeNull();
     expect(strongestGust([])).toBeNull();
   });
+});
+
+it("gustRecords oddelí horské stanice", () => {
+  const at = "2027-01-01T22:26:00Z";
+  const rows = [
+    row(45.4, at),
+    { station_name: "Kojšovská hoľa", gust: 27.2, measured_at: at },
+    { station_name: "Oravice", gust: 26.1, measured_at: at },
+  ];
+  expect(gustRecords(rows).all?.name).toBe("Skalnaté Pleso");
+  expect(gustRecords(rows).low?.name).toBe("Oravice");
+  expect(gustRecords(rows.slice(0, 2)).low).toBeNull();
 });
