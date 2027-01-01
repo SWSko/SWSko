@@ -6,6 +6,7 @@ import "leaflet/dist/leaflet.css";
 import type { Feature, FeatureCollection } from "geojson";
 import { Activity, ImageDown, Loader2 } from "lucide-react";
 import { toast } from "sonner";
+import NeighborBackdrop from "@/components/NeighborBackdrop";
 import MapFullscreen from "@/components/MapFullscreen";
 import SocialDownloadButtons from "@/components/SocialDownloadButtons";
 import { Button } from "@/components/ui/button";
@@ -210,16 +211,17 @@ export default function EarthquakeMap() {
         </span>
       </div>
 
-      <div className="relative aspect-[4/3] w-full overflow-hidden rounded-xl border border-border bg-map-surface sm:aspect-[3/2]">
+      <div className="relative aspect-[4/3] w-full overflow-hidden rounded-xl sm:aspect-[3/2]">
         <MapContainer
           center={[49.5, 16.5]}
           zoom={5}
-          style={{ height: "100%", width: "100%", background: "var(--map-surface)" }}
+          style={{ height: "100%", width: "100%", background: "transparent" }}
           attributionControl={false}
           scrollWheelZoom
           zoomSnap={0.25}
           preferCanvas
         >
+          <NeighborBackdrop home={null} />
           {geoQ.data ? (
             <>
               <FitTo features={focus} />

@@ -37,6 +37,12 @@ describe("buildWindFlash", () => {
     expect(buildWindFlash([g("A", "x", 60), g("B", "x", 58), g("C", "x", 56)])).toBeNull();
   });
 
+  it("čas správy je podľa posledného silného nárazu, nie podľa najsilnejšieho", () => {
+    const f = buildWindFlash([...evening, g("Piešťany", "Piešťany", 56, 17.83, 40)]);
+    expect(f?.measuredAt).toBe("2027-01-01T19:40:00.000Z");
+    expect(f?.message).toContain("Piešťany 60 km/h");
+  });
+
   it("nebezpečný vietor oznámi už v jednom okrese a podľa neho určí miesto", () => {
     const f = buildWindFlash([...evening, g("Košice, letisko", "Košice IV", 75, 21.2)]);
     expect(f?.severity).toBe("warning");

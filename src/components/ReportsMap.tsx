@@ -1,4 +1,5 @@
 import { logError } from "@/lib/log-error";
+import NeighborBackdrop from "@/components/NeighborBackdrop";
 import MapFullscreen from "@/components/MapFullscreen";
 import SingleReportImageButton from "@/components/SingleReportImageButton";
 import ReportStillValid from "@/components/ReportStillValid";
@@ -331,13 +332,13 @@ export default function ReportsMap({
         )}
       </p>
       <HeatToggle on={heat} onChange={setHeat} labels={["Body", "Hustota"]} />
-      <div className="relative w-full overflow-hidden rounded-xl border border-border bg-map-surface aspect-[4/3] sm:aspect-[2/1]">
+      <div className="relative w-full overflow-hidden rounded-xl aspect-[4/3] sm:aspect-[2/1]">
         <MapContainer
           ref={mapRef}
           center={center}
 
           zoom={7}
-          style={{ height: "100%", width: "100%", background: "var(--map-surface)" }}
+          style={{ height: "100%", width: "100%", background: "transparent" }}
           zoomControl={typeof window === "undefined" ? true : window.innerWidth >= 768}
           attributionControl={false}
           dragging={true}
@@ -349,6 +350,7 @@ export default function ReportsMap({
           maxZoom={12}
           zoomSnap={0.1}
         >
+          <NeighborBackdrop />
           <ZoomWatch onZoom={setZoom} />
           {geo ? (
             <>

@@ -1,6 +1,7 @@
 import { logError } from "@/lib/log-error";
 import { useIsMobile } from "@/hooks/use-mobile";
 import MapInfo from "@/components/MapInfo";
+import NeighborBackdrop from "@/components/NeighborBackdrop";
 import MapFullscreen from "@/components/MapFullscreen";
 import { useHeatMode } from "@/lib/heat";
 import HeatLayer, { HEAT_SCALES, HeatToggle, type HeatPoint } from "@/components/HeatLayer";
@@ -244,14 +245,12 @@ export default function StationPrecipMap() {
       </div>
 
       <HeatToggle on={heat} onChange={setHeat} />
-      <div
-        className={`relative w-full overflow-hidden rounded-xl border border-border bg-map-surface ${mapAspectClass("sk")}`}
-      >
+      <div className={`relative w-full overflow-hidden rounded-xl ${mapAspectClass("sk")}`}>
         <MapContainer
           zoomSnap={0.25}
           center={[48.7, 19.7]}
           zoom={7}
-          style={{ height: "100%", width: "100%", background: "var(--map-surface)" }}
+          style={{ height: "100%", width: "100%", background: "transparent" }}
           zoomControl
           attributionControl={false}
           dragging
@@ -260,6 +259,7 @@ export default function StationPrecipMap() {
           touchZoom
           maxZoom={12}
         >
+          <NeighborBackdrop />
           {geo ? (
             <>
               <PrecipMapBounds data={geo} />

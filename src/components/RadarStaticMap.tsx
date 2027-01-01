@@ -1,6 +1,7 @@
 // @refresh reset
 // Leaflet instances must be remounted, not retained after Fast Refresh cleanup.
 import { logError } from "@/lib/log-error";
+import NeighborBackdrop from "@/components/NeighborBackdrop";
 import MapFullscreen from "@/components/MapFullscreen";
 import { useEffect, useMemo, useState } from "react";
 import { useNavigate } from "@tanstack/react-router";
@@ -107,13 +108,11 @@ export default function RadarStaticMap() {
         </button>
       </div>
 
-      <div
-        className={`relative w-full overflow-hidden rounded-xl border border-border bg-map-surface ${mapAspectClass(area)}`}
-      >
+      <div className={`relative w-full overflow-hidden rounded-xl ${mapAspectClass(area)}`}>
         <MapContainer
           center={[48.7, 19.7]}
           zoom={7}
-          style={{ height: "100%", width: "100%", background: "var(--map-surface)" }}
+          style={{ height: "100%", width: "100%", background: "transparent" }}
           zoomControl
           attributionControl={false}
           dragging
@@ -126,6 +125,7 @@ export default function RadarStaticMap() {
           maxZoom={12}
           zoomSnap={0.1}
         >
+          <NeighborBackdrop names={area !== "region"} />
           {geo ? (
             <>
               <FitArea geo={geo} area={area} />

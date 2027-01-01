@@ -6,6 +6,7 @@ import "leaflet/dist/leaflet.css";
 import type { FeatureCollection } from "geojson";
 import { Loader2 } from "lucide-react";
 import MapInfo from "@/components/MapInfo";
+import NeighborBackdrop from "@/components/NeighborBackdrop";
 import MapFullscreen from "@/components/MapFullscreen";
 import { FitArea, MapAreaToggle, RegionBackdrop } from "@/components/MapArea";
 import { DISTRICT_BASE_STYLE } from "@/lib/geo-utils";
@@ -161,9 +162,7 @@ export default function StationValueMap({
     <div className="space-y-2">
       {onAreaChange ? <MapAreaToggle area={area} onChange={onAreaChange} className="mb-0" /> : null}
       {heat ? <HeatToggle on={heatOn} onChange={setHeatOn} withValues className="!mb-0" /> : null}
-      <div
-        className={`relative w-full overflow-hidden rounded-xl border border-border bg-map-surface ${mapAspectClass(area)}`}
-      >
+      <div className={`relative w-full overflow-hidden rounded-xl ${mapAspectClass(area)}`}>
         {geo ? (
           <>
             <MapContainer
@@ -177,8 +176,9 @@ export default function StationValueMap({
               doubleClickZoom
               touchZoom
               maxZoom={12}
-              style={{ height: "100%", width: "100%", background: "var(--map-surface)" }}
+              style={{ height: "100%", width: "100%", background: "transparent" }}
             >
+              <NeighborBackdrop names={area !== "region"} />
               <FitArea geo={geo} area={area} />
               <ZoomListener onZoom={setZoom} />
               {heatActive && heatClip && heat.points.length ? (

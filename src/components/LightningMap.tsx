@@ -1,4 +1,5 @@
 import { logError } from "@/lib/log-error";
+import NeighborBackdrop from "@/components/NeighborBackdrop";
 import MapFullscreen from "@/components/MapFullscreen";
 import { useHeatMode } from "@/lib/heat";
 import HeatLayer, { HEAT_SCALES, HeatToggle, type HeatPoint } from "@/components/HeatLayer";
@@ -268,13 +269,11 @@ export default function LightningMap() {
         </span>
       </div>
       <HeatToggle on={heat} onChange={setHeat} labels={["Body", "Hustota 3 h"]} />
-      <div
-        className={`relative w-full overflow-hidden rounded-xl border border-border bg-map-surface ${mapAspectClass(area)}`}
-      >
+      <div className={`relative w-full overflow-hidden rounded-xl ${mapAspectClass(area)}`}>
         <MapContainer
           center={[48.7, 19.7]}
           zoom={7}
-          style={{ height: "100%", width: "100%", background: "var(--map-surface)" }}
+          style={{ height: "100%", width: "100%", background: "transparent" }}
           zoomControl
           attributionControl={false}
           dragging
@@ -286,6 +285,7 @@ export default function LightningMap() {
           maxZoom={12}
           zoomSnap={0.1}
         >
+          <NeighborBackdrop names={area !== "region"} />
           {geo ? (
             <>
               <FitArea geo={geo} area={area} />

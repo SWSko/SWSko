@@ -1,6 +1,7 @@
 import { logError } from "@/lib/log-error";
 import { useIsMobile } from "@/hooks/use-mobile";
 import MapInfo from "@/components/MapInfo";
+import NeighborBackdrop from "@/components/NeighborBackdrop";
 import MapFullscreen from "@/components/MapFullscreen";
 import { useHeatMode, useMapValues } from "@/lib/heat";
 import { useEffect, useMemo, useRef, useState } from "react";
@@ -128,10 +129,7 @@ export default function TemperatureMap({ readings, className, area = "sk" }: Tem
   return (
     <div
       ref={wrapperRef}
-      className={`relative h-full w-full overflow-hidden rounded-xl border border-border ${className ?? ""}`}
-      style={{
-        background: "var(--map-canvas)",
-      }}
+      className={`relative h-full w-full overflow-hidden rounded-xl ${className ?? ""}`}
     >
       {geo ? (
         <MapContainer
@@ -147,6 +145,7 @@ export default function TemperatureMap({ readings, className, area = "sk" }: Tem
           touchZoom
           maxZoom={12}
         >
+          <NeighborBackdrop names={area !== "region"} />
           <FitArea geo={geo} area={area} />
           <ZoomListener onZoom={setZoom} />
           {heat && heatClip ? (

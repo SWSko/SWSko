@@ -1,4 +1,5 @@
 import { logError } from "@/lib/log-error";
+import NeighborBackdrop from "@/components/NeighborBackdrop";
 import MapFullscreen from "@/components/MapFullscreen";
 import { useEffect, useMemo, useState } from "react";
 import { MapContainer, GeoJSON, useMap } from "react-leaflet";
@@ -74,9 +75,7 @@ export default function WarningsMap({
   );
 
   return (
-    <div
-      className={`relative w-full overflow-hidden rounded-xl border border-border bg-map-surface ${className}`}
-    >
+    <div className={`relative w-full overflow-hidden rounded-xl ${className}`}>
       {geo ? (
         <MapContainer
           center={[48.7, 19.7]}
@@ -89,8 +88,9 @@ export default function WarningsMap({
           doubleClickZoom={false}
           maxZoom={12}
           attributionControl={false}
-          style={{ height: "100%", width: "100%", background: "var(--map-surface)" }}
+          style={{ height: "100%", width: "100%", background: "transparent" }}
         >
+          <NeighborBackdrop />
           <FitToBounds data={geo} />
           <GeoJSON
             key={styleKey}

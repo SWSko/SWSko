@@ -1,6 +1,7 @@
 import { logError } from "@/lib/log-error";
 import { useIsMobile } from "@/hooks/use-mobile";
 import MapInfo from "@/components/MapInfo";
+import NeighborBackdrop, { type HomeCountry } from "@/components/NeighborBackdrop";
 import MapFullscreen from "@/components/MapFullscreen";
 import { useHeatMode, useMapValues } from "@/lib/heat";
 import HeatLayer, { HEAT_SCALES, type HeatPoint } from "@/components/HeatLayer";
@@ -124,10 +125,7 @@ export default function CountryTemperatureMap({
   }, [readings, zoom, isMobile]);
 
   return (
-    <div
-      className={`relative h-full w-full overflow-hidden rounded-xl border border-border ${className ?? ""}`}
-      style={{ background: "var(--map-canvas)" }}
-    >
+    <div className={`relative h-full w-full overflow-hidden rounded-xl ${className ?? ""}`}>
       {geo ? (
         <MapContainer
           zoomSnap={0.25}
@@ -142,6 +140,9 @@ export default function CountryTemperatureMap({
           touchZoom
           maxZoom={12}
         >
+          <NeighborBackdrop
+            home={geoUrl.match(/\/(cz|at|pl|hu)-/)?.[1] as HomeCountry | undefined}
+          />
           <FitToBounds data={geo} />
           <ZoomListener onZoom={setZoom} />
           {heat ? <HeatLayer points={heatPoints} clip={geo} stops={HEAT_SCALES.temp} /> : null}

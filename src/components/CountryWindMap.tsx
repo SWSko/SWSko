@@ -1,5 +1,6 @@
 import { logError } from "@/lib/log-error";
 import MapInfo from "@/components/MapInfo";
+import NeighborBackdrop from "@/components/NeighborBackdrop";
 import MapFullscreen from "@/components/MapFullscreen";
 import { useHeatMode, useMapValues } from "@/lib/heat";
 import HeatLayer, { HEAT_SCALES, HeatToggle, type HeatPoint } from "@/components/HeatLayer";
@@ -192,7 +193,7 @@ export default function CountryWindMap({ country }: { country: Exclude<CountryCo
           </span>
         </div>
         <HeatToggle on={heat} onChange={setHeat} withValues />
-        <div className="relative w-full overflow-hidden rounded-xl border border-border bg-map-surface aspect-[4/3] sm:aspect-[2/1]">
+        <div className="relative w-full overflow-hidden rounded-xl aspect-[4/3] sm:aspect-[2/1]">
           {geo ? (
             <>
               <MapContainer
@@ -206,8 +207,9 @@ export default function CountryWindMap({ country }: { country: Exclude<CountryCo
                 touchZoom
                 maxZoom={12}
                 zoomSnap={0.1}
-                style={{ height: "100%", width: "100%", background: "var(--map-surface)" }}
+                style={{ height: "100%", width: "100%", background: "transparent" }}
               >
+                <NeighborBackdrop home={country} />
                 <FitToBounds data={geo} />
                 <ZoomListener onZoom={setZoom} />
                 {heat && geo ? (

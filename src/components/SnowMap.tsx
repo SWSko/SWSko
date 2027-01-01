@@ -1,5 +1,6 @@
 import { logError } from "@/lib/log-error";
 import MapInfo from "@/components/MapInfo";
+import NeighborBackdrop from "@/components/NeighborBackdrop";
 import MapFullscreen from "@/components/MapFullscreen";
 import { useEffect, useMemo, useState } from "react";
 import { MapContainer, GeoJSON, Marker, useMap, useMapEvents } from "react-leaflet";
@@ -206,7 +207,7 @@ export default function SnowMap({
   return (
     <>
       <HeatToggle on={heat} onChange={setHeat} />
-      <div className="relative z-0 w-full overflow-hidden rounded-xl border border-border bg-map-surface aspect-[4/3] sm:aspect-[2/1]">
+      <div className="relative z-0 w-full overflow-hidden rounded-xl aspect-[4/3] sm:aspect-[2/1]">
         {geo ? (
           <MapContainer
             center={[48.7, 19.7]}
@@ -214,8 +215,9 @@ export default function SnowMap({
             zoomSnap={0.25}
             scrollWheelZoom={false}
             attributionControl={false}
-            style={{ height: "100%", width: "100%", background: "var(--map-surface)" }}
+            style={{ height: "100%", width: "100%", background: "transparent" }}
           >
+            <NeighborBackdrop />
             <FitToBounds data={geo} />
             <GeoJSON
               key={heat ? "heat" : "plain"}

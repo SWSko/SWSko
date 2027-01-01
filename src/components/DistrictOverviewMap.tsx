@@ -1,3 +1,4 @@
+import NeighborBackdrop from "@/components/NeighborBackdrop";
 import { logError } from "@/lib/log-error";
 import { useEffect, useMemo, useState } from "react";
 import { useQuery } from "@tanstack/react-query";
@@ -214,7 +215,6 @@ export default function DistrictOverviewMap({ selected }: { selected: string | n
 
       <div
         className="relative mt-3 h-[260px] w-full overflow-hidden rounded-lg sm:h-[380px]"
-        style={{ background: "var(--map-canvas)" }}
         aria-label={`${spec.label} na Slovensku, ${dayLabel(date!)}`}
         role="img"
       >
@@ -233,6 +233,7 @@ export default function DistrictOverviewMap({ selected }: { selected: string | n
             keyboard={false}
             style={{ height: "100%", width: "100%", background: "transparent" }}
           >
+            <NeighborBackdrop />
             <FitSk geo={geo} />
             {points.length ? (
               <HeatLayer

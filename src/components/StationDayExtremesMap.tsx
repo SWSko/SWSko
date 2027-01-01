@@ -1,5 +1,6 @@
 import { isUnverifiedTemp } from "@/lib/temp-quality";
 import { logError } from "@/lib/log-error";
+import NeighborBackdrop from "@/components/NeighborBackdrop";
 import MapFullscreen from "@/components/MapFullscreen";
 import { useEffect, useMemo, useState } from "react";
 import { MapContainer, GeoJSON, CircleMarker, Popup, Tooltip, useMap } from "react-leaflet";
@@ -286,14 +287,15 @@ export default function StationDayExtremesMap() {
         </DialogContent>
       </Dialog>
 
-      <div className="relative w-full overflow-hidden rounded-xl border border-border bg-map-surface aspect-[2/1]">
+      <div className="relative w-full overflow-hidden rounded-xl aspect-[2/1]">
         {geo ? (
           <MapContainer
             center={[48.7, 19.5]}
             zoom={7}
             scrollWheelZoom
-            style={{ height: "100%", width: "100%", background: "var(--map-surface)" }}
+            style={{ height: "100%", width: "100%", background: "transparent" }}
           >
+            <NeighborBackdrop />
             <FitToBounds data={geo} />
             <GeoJSON data={geo} style={() => ({ ...DISTRICT_BASE_STYLE })} />
             {withCoords.map((s) => {

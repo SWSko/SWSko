@@ -1,5 +1,6 @@
 import { logError } from "@/lib/log-error";
 import MapInfo from "@/components/MapInfo";
+import NeighborBackdrop from "@/components/NeighborBackdrop";
 import MapFullscreen from "@/components/MapFullscreen";
 import { useHeatMode, useMapValues } from "@/lib/heat";
 import HeatLayer, { HEAT_SCALES, HeatToggle, type HeatPoint } from "@/components/HeatLayer";
@@ -176,9 +177,7 @@ export default function WindMap() {
           </span>
         </div>
         <HeatToggle on={heat} onChange={setHeat} withValues />
-        <div
-          className={`relative w-full overflow-hidden rounded-xl border border-border bg-map-surface ${mapAspectClass(area)}`}
-        >
+        <div className={`relative w-full overflow-hidden rounded-xl ${mapAspectClass(area)}`}>
           {geo ? (
             <>
               <MapContainer
@@ -192,8 +191,9 @@ export default function WindMap() {
                 doubleClickZoom
                 touchZoom
                 maxZoom={12}
-                style={{ height: "100%", width: "100%", background: "var(--map-surface)" }}
+                style={{ height: "100%", width: "100%", background: "transparent" }}
               >
+                <NeighborBackdrop names={area !== "region"} />
                 <FitArea geo={geo} area={area} />
                 <ZoomListener onZoom={setZoom} />
                 {heat && heatClip ? (

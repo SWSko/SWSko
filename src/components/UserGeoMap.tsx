@@ -3,6 +3,7 @@ import { MapContainer, GeoJSON, CircleMarker, Tooltip, useMap, useMapEvents } fr
 import L from "leaflet";
 import "leaflet/dist/leaflet.css";
 import type { Feature, FeatureCollection } from "geojson";
+import NeighborBackdrop from "@/components/NeighborBackdrop";
 import MapFullscreen from "@/components/MapFullscreen";
 import HeatLayer, { HEAT_SCALES, type HeatPoint } from "@/components/HeatLayer";
 import { colorAt } from "@/lib/heat";
@@ -72,14 +73,15 @@ export default function UserGeoMap({
   };
 
   return (
-    <div className="relative aspect-[4/3] w-full overflow-hidden rounded-xl border border-border bg-map-surface sm:aspect-[2/1]">
+    <div className="relative aspect-[4/3] w-full overflow-hidden rounded-xl sm:aspect-[2/1]">
       <MapContainer
         center={[48.7, 19.5]}
         zoom={7}
         scrollWheelZoom={false}
         zoomSnap={0.25}
-        style={{ height: "100%", width: "100%", background: "var(--map-surface)" }}
+        style={{ height: "100%", width: "100%", background: "transparent" }}
       >
+        <NeighborBackdrop />
         <FitToBounds data={geo} />
         <ZoomWatcher onZoom={setZoom} />
         {view === "heat" && heat.length > 0 && (

@@ -1,6 +1,7 @@
 // @refresh reset
 // Remount Leaflet after Fast Refresh cleanup; its disposed map cannot be reused.
 import { logError } from "@/lib/log-error";
+import NeighborBackdrop from "@/components/NeighborBackdrop";
 import MapFullscreen from "@/components/MapFullscreen";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { MapContainer, GeoJSON } from "react-leaflet";
@@ -564,13 +565,11 @@ export default function PrecipMap({ country = "SK" }: { country?: CountryCode } 
           </span>
         ) : null}
       </div>
-      <div
-        className={`relative w-full overflow-hidden rounded-xl border border-border bg-map-surface ${mapAspectClass(area)}`}
-      >
+      <div className={`relative w-full overflow-hidden rounded-xl ${mapAspectClass(area)}`}>
         <MapContainer
           center={conf.center}
           zoom={7}
-          style={{ height: "100%", width: "100%", background: "var(--map-surface)" }}
+          style={{ height: "100%", width: "100%", background: "transparent" }}
           zoomControl
           attributionControl={false}
           dragging
@@ -583,6 +582,7 @@ export default function PrecipMap({ country = "SK" }: { country?: CountryCode } 
           maxZoom={12}
           zoomSnap={0.1}
         >
+          <NeighborBackdrop />
           {geo ? (
             <>
               <FitArea geo={geo} area={area} />

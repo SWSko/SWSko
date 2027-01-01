@@ -45,6 +45,7 @@ export function buildWindFlash(gusts: FlashGust[]): WindFlash | null {
   for (const g of strong)
     if (g.okres && !isMountainStation(g.name) && !byOkres.has(g.okres)) byOkres.set(g.okres, g);
   const low = [...byOkres.values()];
+  const valley = strong.filter((g) => g.okres && !isMountainStation(g.name));
   const top = low[0];
   if (!top) return null;
   const level = windLevel(top.gust);
@@ -63,6 +64,6 @@ export function buildWindFlash(gusts: FlashGust[]): WindFlash | null {
   return {
     message,
     severity: level === "danger" ? "danger" : level === "warning" ? "warning" : "info",
-    measuredAt: low.reduce((m, g) => (g.measuredAt > m ? g.measuredAt : m), top.measuredAt),
+    measuredAt: valley.reduce((m, g) => (g.measuredAt > m ? g.measuredAt : m), top.measuredAt),
   };
 }

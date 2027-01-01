@@ -19,6 +19,12 @@ export type ReleaseNote = {
 
 export const RELEASE_NOTES: ReleaseNote[] = [
   {
+    id: "2027-01-01-pozadie-map",
+    area: "Mapy",
+    title: "Mapy majú nové pozadie",
+    text: "Mapy už nie sú v ráme s modrým pozadím. Okolo Slovenska teraz vidno susedné štáty s názvami, takže hneď vieš, odkiaľ počasie prichádza.",
+  },
+  {
     id: "2027-01-01-vietor-teraz",
     area: "Vietor",
     title: "Silný vietor hneď na úvode",

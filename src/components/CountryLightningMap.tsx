@@ -1,4 +1,5 @@
 import { logError } from "@/lib/log-error";
+import NeighborBackdrop from "@/components/NeighborBackdrop";
 import MapFullscreen from "@/components/MapFullscreen";
 import { useCallback, useEffect, useMemo, useState } from "react";
 import { MapContainer, GeoJSON, CircleMarker, Tooltip, useMap } from "react-leaflet";
@@ -165,16 +166,17 @@ export default function CountryLightningMap({ country }: { country: Country }) {
         ) : null}
       </div>
 
-      <div className="relative w-full overflow-hidden rounded-xl border border-border bg-map-surface aspect-[4/3] sm:aspect-[3/2]">
+      <div className="relative w-full overflow-hidden rounded-xl aspect-[4/3] sm:aspect-[3/2]">
         <MapContainer
           center={conf.center}
           zoom={conf.zoom}
-          style={{ height: "100%", width: "100%", background: "var(--map-surface)" }}
+          style={{ height: "100%", width: "100%", background: "transparent" }}
           zoomControl
           attributionControl={false}
           scrollWheelZoom
           zoomSnap={0.25}
         >
+          <NeighborBackdrop home={country} />
           {geo ? (
             <>
               <FitToBounds data={geo} />

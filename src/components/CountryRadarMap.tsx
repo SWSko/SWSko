@@ -1,5 +1,6 @@
 import { useRadarFrames, useRadarImages } from "@/hooks/useRadarFrames";
 import { logError } from "@/lib/log-error";
+import NeighborBackdrop from "@/components/NeighborBackdrop";
 import MapFullscreen from "@/components/MapFullscreen";
 import { useEffect, useMemo, useState } from "react";
 import { MapContainer, GeoJSON, ImageOverlay, useMap } from "react-leaflet";
@@ -181,11 +182,11 @@ export default function CountryRadarMap({ country }: { country: Country }) {
         </button>
       </div>
 
-      <div className="relative w-full overflow-hidden rounded-xl border border-border bg-map-surface aspect-[4/3] sm:aspect-[3/2]">
+      <div className="relative w-full overflow-hidden rounded-xl aspect-[4/3] sm:aspect-[3/2]">
         <MapContainer
           center={conf.center}
           zoom={conf.zoom}
-          style={{ height: "100%", width: "100%", background: "var(--map-surface)" }}
+          style={{ height: "100%", width: "100%", background: "transparent" }}
           zoomControl
           attributionControl={false}
           dragging
@@ -197,6 +198,7 @@ export default function CountryRadarMap({ country }: { country: Country }) {
           maxZoom={12}
           zoomSnap={0.1}
         >
+          <NeighborBackdrop home={country} />
           {geo ? (
             <>
               <FitToBounds data={geo} />

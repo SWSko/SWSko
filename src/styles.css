@@ -870,8 +870,70 @@ body.sws-map-full-open .sws-bottom-nav {
   display: none;
 }
 
+/* Pozadie máp: stlmené susedné štáty, na okrajoch sa strácajú do stránky (NeighborBackdrop). */
+.sws-neighbors {
+  --neighbor-tint: #5f83ab;
+  --fade-x: linear-gradient(90deg, transparent, #000 7%, #000 93%, transparent);
+  --fade-y: linear-gradient(transparent, #000 10%, #000 90%, transparent);
+  position: absolute;
+  inset: 0;
+  z-index: 0;
+  overflow: hidden;
+  pointer-events: none;
+  background: var(--background);
+  -webkit-mask-image: var(--fade-x), var(--fade-y);
+  -webkit-mask-composite: source-in;
+  mask-image: var(--fade-x), var(--fade-y);
+  mask-composite: intersect;
+}
+.sws-neighbors svg {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+}
+.sws-neighbors path {
+  vector-effect: non-scaling-stroke;
+  stroke-linejoin: round;
+}
+.sws-neighbors .sws-neighbor {
+  fill: color-mix(in srgb, var(--background) 84%, var(--neighbor-tint));
+  stroke: color-mix(in srgb, var(--background) 58%, var(--neighbor-tint));
+  stroke-width: 1.3px;
+}
+.sws-neighbors .sws-neighbor-home {
+  fill: var(--background);
+  stroke: color-mix(in srgb, var(--background) 72%, #000);
+  stroke-width: 7px;
+}
+:root:not(.dark) .sws-neighbors .sws-neighbor-home {
+  stroke: #fff;
+}
+.sws-neighbor-names {
+  position: absolute;
+  inset: 0;
+  transition: opacity 0.2s;
+}
+.sws-neighbor-names span {
+  position: absolute;
+  transform: translate(-50%, -50%);
+  white-space: nowrap;
+  text-transform: uppercase;
+  letter-spacing: 0.24em;
+  margin-right: -0.24em;
+  font-size: 9px;
+  font-weight: 600;
+  color: color-mix(in srgb, var(--background) 12%, var(--neighbor-tint));
+}
+@media (min-width: 640px) {
+  .sws-neighbor-names span {
+    font-size: 12px;
+  }
+}
+
 /* Mapa na celú obrazovku (tlačidlo MapFullscreen). */
 .sws-map-full {
+  background: var(--background);
   position: fixed !important;
   inset: 0 !important;
   z-index: 2500 !important;
