@@ -1,5 +1,11 @@
 # Úlohy
 
+## Obnovenie Facebooku
+- [x] Overiť existujúci kľúč, plánované úlohy a prepínač: Facebook hlási vypršanie kľúča, úlohy sú aktívne, publikovanie vypnuté.
+- [x] Dohľadať pôvodný postup cez aplikáciu SWS2 a aktuálnu dokumentáciu Meta.
+- [ ] Obnoviť a otestovať kľúč stránky; čaká na získanie nového kľúča používateľom.
+- [ ] Po overení kľúča obnoviť automatické publikovanie a overiť výsledok na zverejnenom webe.
+
 ## Dizajn obrázkov administrátorských modelov
 - [x] Použiť spoločné oblačné pozadie, logo, hlavičku a pätičku mapových obrázkov pre ICON aj ALADIN vo všetkých formátoch; zachovať výrez, legendu a zvolený čas.
 - [x] V prihlásenej administrácii overené oba modely a všetky tri PNG formáty, oblačné pozadie, logo, hlavička s platnosťou predpovede a pätička; mobil 390 px bez pretečenia, 9 testov prešlo, build OK.
