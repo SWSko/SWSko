@@ -1633,6 +1633,55 @@ export type Database = {
         }
         Relationships: []
       }
+      weather_stories: {
+        Row: {
+          author_id: string | null
+          created_at: string
+          data: NonNullable<Json>
+          from_at: string
+          id: string
+          image_url: string | null
+          kind: string
+          lead: string
+          slug: string
+          status: string
+          title: string
+          to_at: string
+          updated_at: string
+        }
+        ComputedFields: never
+        Insert: {
+          author_id?: string | null
+          created_at?: string
+          data: NonNullable<Json>
+          from_at: string
+          id?: string
+          image_url?: string | null
+          kind: string
+          lead?: string
+          slug: string
+          status?: string
+          title: string
+          to_at: string
+          updated_at?: string
+        }
+        Update: {
+          author_id?: string | null
+          created_at?: string
+          data?: NonNullable<Json>
+          from_at?: string
+          id?: string
+          image_url?: string | null
+          kind?: string
+          lead?: string
+          slug?: string
+          status?: string
+          title?: string
+          to_at?: string
+          updated_at?: string
+        }
+        Relationships: []
+      }
       wind_gusts: {
         Row: {
           created_at: string

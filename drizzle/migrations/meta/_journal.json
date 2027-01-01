@@ -232,6 +232,13 @@
       "when": 1798570442109,
       "tag": "0032_apply_encyclopedia_slugs",
       "breakpoints": true
+    },
+    {
+      "idx": 33,
+      "version": "7",
+      "when": 1798837834682,
+      "tag": "0033_apply_weather_stories",
+      "breakpoints": true
     }
   ]
 }
