@@ -17,7 +17,7 @@ export const listWindGustDays = createServerFn({ method: "GET" }).handler(async 
   });
 });
 
-/** Denné maximá nárazov vetra podľa staníc. */
+/** Denné maximá z databázy – záloha, keď sa minútové merania nenačítajú. */
 export const getStationDayGusts = createServerFn({ method: "GET" })
   .validator((input: { day: string }) => {
     if (!/^\d{4}-\d{2}-\d{2}$/.test(input?.day ?? "")) throw new Error("Neplatný dátum.");
@@ -66,6 +66,18 @@ export const getWindWindowHour = createServerFn({ method: "GET" })
     await assertAdmin(context);
     if (data.start > Date.now() || data.start < Date.now() - 26 * HOUR)
       throw new Error("Pre toto obdobie nemáme merania.");
-    const { fetchWindowHour } = await import("@/lib/wind-day.server");
-    return fetchWindowHour(data.start, data.from);
+    const { fetchGustHour, fetchWindowHour } = await import("@/lib/wind-day.server");
+    return data.from <= data.start
+      ? fetchGustHour(data.start)
+      : fetchWindowHour(data.start, data.from);
+  });
+
+/** Najvyššie nárazy staníc v jednej celej hodine, z ktorých sa skladá denná mapa. */
+export const getWindDayHour = createServerFn({ method: "GET" })
+  .validator((input) => z.object({ start: z.number().int().multipleOf(HOUR) }).parse(input))
+  .handler(async ({ data }): Promise<WindHourPart> => {
+    if (data.start > Date.now() || data.start < Date.now() - 32 * 24 * HOUR)
+      throw new Error("Pre tento deň nemáme merania.");
+    const { fetchGustHour } = await import("@/lib/wind-day.server");
+    return fetchGustHour(data.start);
   });

@@ -1,5 +1,11 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
-import { gustTime, loadWindWindow, windowLabel, type WindHourPart } from "./wind-window";
+import {
+  gustTime,
+  loadWindDay,
+  loadWindWindow,
+  windowLabel,
+  type WindHourPart,
+} from "./wind-window";
 
 const HOUR = 3_600_000;
 const now = Date.parse("2027-01-02T11:20:00Z");
@@ -62,5 +68,43 @@ describe("nárazy za posledné hodiny", () => {
     expect(windowLabel(short)).toMatch(/^2\.\s1\.\s0?6:20 – 12:20$/);
     expect(gustTime("2027-01-01T21:52:00Z", long)).toMatch(/^1\.\s1\.\s22:52$/);
     expect(gustTime("2027-01-02T10:05:00Z", short)).toBe("11:05");
+  });
+
+  const day = async (key: string, complete: boolean) => {
+    const starts: string[] = [];
+    const stored = vi.fn(async () => [gust("a", 30, "z"), gust("b", 12, "z")]);
+    const out = loadWindDay({
+      day: key,
+      signal: new AbortController().signal,
+      onProgress: () => {},
+      stored,
+      hour: async (start) => {
+        starts.push(new Date(start).toISOString());
+        return { complete, stations: [gust("a", 45, "m")] };
+      },
+    });
+    await vi.runAllTimersAsync();
+    return { ...(await out), starts: [...new Set(starts)], stored };
+  };
+  it("deň má presne svoje hodiny aj v lete a pri zmene času, dnešok len po súčasnosť", async () => {
+    const winter = await day("2027-01-01", true);
+    expect([winter.starts[0], winter.starts.at(-1), winter.starts.length]).toEqual([
+      "2026-12-31T23:00:00.000Z",
+      "2027-01-01T22:00:00.000Z",
+      24,
+    ]);
+    expect((await day("2026-07-01", true)).starts[0]).toBe("2026-06-30T22:00:00.000Z");
+    expect((await day("2026-10-25", true)).starts).toHaveLength(25);
+    expect((await day("2027-01-02", true)).starts.at(-1)).toBe("2027-01-02T11:00:00.000Z");
+  });
+  it("databáza dopĺňa denné maximá, len keď merania chýbajú", async () => {
+    const full = await day("2027-01-01", true);
+    expect(full.stored).not.toHaveBeenCalled();
+    const gaps = await day("2027-01-01", false);
+    expect(gaps.gaps).toBe(24);
+    expect(gaps.stations.map((s) => [s.stationId, s.gust])).toEqual([
+      ["a", 45],
+      ["b", 12],
+    ]);
   });
 });

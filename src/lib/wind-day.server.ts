@@ -1,6 +1,7 @@
 import { allRows } from "@/lib/all-rows";
 import { createServerSupabaseClient } from "@/lib/supabase-helpers";
 import { SHMU_STATION_MAP } from "@/lib/shmu-stations";
+import { edgeCached } from "@/lib/server-cache";
 import { tzOffsetMs } from "@/lib/temp-window.server";
 import { fetchArchiveMinutes } from "@/lib/shmu-rain-archive.server";
 import { strongestGusts, type MinuteRow } from "@/lib/shmu-wind.server";
@@ -51,95 +52,6 @@ async function listMinuteFiles(folder: string): Promise<string[]> {
   return [...html.matchAll(/href="(aws1min[^"]+\.json)"/g)].map((m) => m[1]!);
 }
 
-/**
- * Denné maximá nárazov priamo zo SHMÚ 1-minútových meraní.
- * Snímky v histórii staníc sú len 10-minútové, preto skutočné špičky často unikli.
- */
-async function fetchShmuDayGusts(
-  day: string,
-): Promise<Map<number, { gust: number; time: string; dir?: number | null }>> {
-  // SHMÚ archivuje priečinky podľa SEČ, lokálny deň (SELČ) preto presahuje do
-  // susedných priečinkov — načítame predchádzajúci aj nasledujúci deň a merania
-  // prefiltrujeme podľa skutočného lokálneho dňa.
-  const dayMs = Date.parse(`${day}T12:00:00Z`);
-  const folders = [-1, 0, 1].map((off) =>
-    localDayKey(new Date(dayMs + off * 86_400_000)).replaceAll("-", ""),
-  );
-  const lists = await Promise.all(folders.map((f) => listMinuteFiles(f)));
-  const { from, to } = dayRange(day);
-  const fromMs = Date.parse(from) - 15 * 60_000;
-  const toMs = Date.parse(to) + 15 * 60_000;
-  // Sťahujeme len súbory, ktoré časom spadajú do lokálneho dňa — inak by sme
-  // robili takmer 900 requestov a časť z nich by v produkcii ticho zlyhala.
-  const files = folders
-    .flatMap((folder, i) => lists[i]!.map((f) => `${folder}/${f}`))
-    .filter((path) => {
-      const m = decodeURIComponent(path).match(/(\d{4}-\d{2}-\d{2}) (\d{2})-(\d{2})-\d{2}\.json$/);
-      if (!m) return true;
-      // čas v názve je v SEČ (UTC+1)
-      const t = Date.parse(`${m[1]}T${m[2]}:${m[3]}:00+01:00`);
-      return Number.isFinite(t) && t >= fromMs && t <= toMs;
-    });
-  const best = new Map<number, { gust: number; time: string; dir?: number | null }>();
-  const nowMs = Date.now();
-  const isToday = day === localDayKey(new Date(nowMs));
-  if (!files.length) return best;
-
-  const consume = (payload: {
-    data?: Array<{
-      ind_kli?: number;
-      minuta?: string;
-      vie_max_rych?: number | null;
-      vie_smer_max_rych?: number | null;
-      vie_pr_smer?: number | null;
-    }>;
-  }) => {
-    for (const r of payload.data ?? []) {
-      const gust = r.vie_max_rych;
-      if (typeof r.ind_kli !== "number" || typeof gust !== "number" || !r.minuta) continue;
-      if (!Number.isFinite(gust) || gust <= 0) continue;
-      const prev = best.get(r.ind_kli);
-      if (prev && prev.gust >= gust) continue;
-      // SHMÚ uvádza čas merania (minuta) v UTC
-      const at = new Date(`${r.minuta}Z`);
-      if (Number.isNaN(at.getTime()) || localDayKey(at) !== day) continue;
-      // Priečinok môže vopred obsahovať súhrnné hodnoty s časom, ktorý dnes
-      // ešte nenastal. Do priebežných denných maxím patria iba minulé merania.
-      if (isToday && at.getTime() > nowMs) continue;
-      best.set(r.ind_kli, { gust, time: at.toISOString(), dir: dirOf(r) });
-    }
-  };
-
-  const CONCURRENCY = 8;
-  const run = async (queue: string[]): Promise<string[]> => {
-    const failed: string[] = [];
-    let index = 0;
-    const worker = async () => {
-      for (;;) {
-        const i = index++;
-        if (i >= queue.length) return;
-        const path = queue[i]!;
-        const res = await shmuFetch(`/${path}`);
-        if (!res) {
-          failed.push(path);
-          continue;
-        }
-        try {
-          consume(await res.json());
-        } catch {
-          failed.push(path);
-        }
-      }
-    };
-    await Promise.all(Array.from({ length: CONCURRENCY }, worker));
-    return failed;
-  };
-
-  const failed = await run(files);
-  if (failed.length) await run(failed);
-  return best;
-}
-
 function localDayKey(d: Date): string {
   return new Intl.DateTimeFormat("en-CA", {
     timeZone: TZ,
@@ -176,7 +88,7 @@ export async function listGustDays(): Promise<string[]> {
   const b = last?.[0]?.measured_at;
   const days: string[] = [];
   if (a && b) {
-    for (let t = new Date(a).getTime(); t <= new Date(b).getTime() + 3600_000; t += 3600_000) {
+    for (let t = new Date(a).getTime(); t <= new Date(b).getTime(); t += 3600_000) {
       const key = localDayKey(new Date(t));
       if (!days.includes(key)) days.push(key);
     }
@@ -189,7 +101,10 @@ export async function listGustDays(): Promise<string[]> {
   return days.sort().reverse();
 }
 
-/** Maximálny náraz vetra každej stanice v zadaný deň. */
+/**
+ * Denné maximá uložené v databáze: trvalý denný záznam a 10-minútové snímky staníc. Krátke
+ * špičky v nich môžu chýbať, preto sú len zálohou, keď sa minútové merania nenačítajú.
+ */
 export async function fetchStationDayGusts(day: string): Promise<StationDayGust[]> {
   const supabase = createServerSupabaseClient();
   const { from, to } = dayRange(day);
@@ -197,18 +112,26 @@ export async function fetchStationDayGusts(day: string): Promise<StationDayGust[
   const nowMs = Date.now();
   const isToday = day === localDayKey(new Date(nowMs));
 
-  // 1) primárny zdroj: 1-minútové merania SHMÚ (skutočné špičky, všetky stanice)
-  const shmu = await fetchShmuDayGusts(day);
-  for (const [ind, v] of shmu) {
-    const station = SHMU_STATION_MAP[ind];
-    best.set(String(ind), {
-      stationId: String(ind),
-      name: station?.name ?? `Stanica ${ind}`,
+  const { data: log, error: logError } = await supabase
+    .from("station_daily_log")
+    .select("station_id, station_name, max_gust, max_gust_at")
+    .eq("country", "SK")
+    .eq("day", day)
+    .not("max_gust", "is", null)
+    .not("max_gust_at", "is", null)
+    .limit(1000);
+  if (logError) throw new Error(logError.message);
+  for (const r of log ?? []) {
+    const key = r.station_id.replace(/\D/g, "");
+    const station = SHMU_STATION_MAP[Number(key)];
+    best.set(key, {
+      stationId: key,
+      name: r.station_name,
       lat: station?.lat ?? null,
       lon: station?.lon ?? null,
-      gust: v.gust,
-      time: v.time,
-      windDir: v.dir ?? null,
+      gust: Number(r.max_gust),
+      time: r.max_gust_at!,
+      windDir: null,
     });
   }
 
@@ -344,15 +267,36 @@ export async function fetchStationRecentGusts(minutes = 60): Promise<StationDayG
     .sort((x, y) => y.gust - x.gust);
 }
 
+/** Celá hodina; úplná ostáva v zdieľanej pamäti, takže ju SHMÚ pošle len raz. */
+export async function fetchGustHour(start: number): Promise<WindHourPart> {
+  let partial: WindHourPart | null = null;
+  // posledné súbory hodiny vychádzajú ešte asi 20 minút po jej konci
+  const closed = Date.now() > start + 90 * 60_000;
+  try {
+    return await edgeCached(
+      `wind-gust-hour:${start}`,
+      closed ? 7 * 86_400_000 : 60_000,
+      async () => {
+        const part = await fetchWindowHour(start, start);
+        if (part.complete) return part;
+        partial = part;
+        throw new Error("neúplná hodina");
+      },
+    );
+  } catch {
+    // neúplná hodina sa neukladá, prehliadač si ju vypýta znova
+    return partial ?? { stations: [], complete: false };
+  }
+}
+
 /** Najvyšší náraz staníc v hodine od `start`; merania pred `from` a chyby senzorov vynechá. */
 export async function fetchWindowHour(start: number, from: number): Promise<WindHourPart> {
   const { minutes, gap } = await fetchArchiveMinutes(start, 300);
-  const nowMs = Date.now();
+  // súbory hodiny siahajú aj za jej koniec; z 23. hodiny by sa tak dostal do dňa náraz po polnoci
+  const end = Math.min(Date.now(), start + 3_600_000 - 1);
   const rows = (minutes as MinuteRow[]).filter((r) => {
     const gust = r.vie_max_rych;
-    return (
-      typeof gust === "number" && gust > 0 && gust <= 80 && Date.parse(`${r.minuta}Z`) <= nowMs
-    );
+    return typeof gust === "number" && gust > 0 && gust <= 80 && Date.parse(`${r.minuta}Z`) <= end;
   });
   return {
     complete: !gap,

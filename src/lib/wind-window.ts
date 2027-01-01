@@ -24,32 +24,31 @@ export function gustTime(iso: string, w: WindWindow): string {
   return overMidnight(w) ? `${day(at)} ${time(at)}` : time(at);
 }
 
-type Options = {
-  hours: number;
-  signal: AbortSignal;
-  onProgress: (text: string) => void;
-  hour: (start: number, from: number) => Promise<WindHourPart>;
-};
+/** Polnoc slovenského dňa (YYYY-MM-DD) v zimnom aj letnom čase. */
+function dayStart(key: string): number {
+  const summer = Date.parse(`${key}T00:00:00+02:00`);
+  return Number(format(summer, { hour: "numeric", hourCycle: "h23" }).replace(/\D/g, "")) === 0
+    ? summer
+    : Date.parse(`${key}T00:00:00+01:00`);
+}
+
+type Progress = { signal: AbortSignal; onProgress: (text: string) => void };
+type Result = { stations: StationDayGust[]; gaps: number };
 
 /**
- * Najvyšší náraz každej stanice za posledné hodiny. Hodiny sa čítajú po jednej, rýchlejšie
- * sťahovanie by SHMÚ na čas odmietlo. `gaps` = hodiny, ktoré sa nenačítali celé.
+ * Najvyšší náraz každej stanice v období. Hodiny sa čítajú po jednej, rýchlejšie sťahovanie by
+ * SHMÚ na čas odmietlo. `gaps` = hodiny, ktoré sa nenačítali celé.
  */
-export async function loadWindWindow(
-  o: Options,
-): Promise<{ stations: StationDayGust[]; range: WindWindow; gaps: number }> {
-  const to = Date.now();
-  const from = to - o.hours * HOUR;
+async function loadGustHours(
+  o: Progress & { from: number; to: number; hour: (start: number) => Promise<WindHourPart> },
+): Promise<Result> {
   const starts: number[] = [];
-  for (let t = Math.floor(from / HOUR) * HOUR; t < to; t += HOUR) starts.push(t);
+  for (let t = Math.floor(o.from / HOUR) * HOUR; t < o.to; t += HOUR) starts.push(t);
   const best = new Map<string, StationDayGust>();
   const read = async (start: number) => {
-    const part = await o.hour(start, from);
+    const part = await o.hour(start);
     o.signal.throwIfAborted();
-    for (const s of part.stations) {
-      const prev = best.get(s.stationId);
-      if (!prev || s.gust > prev.gust) best.set(s.stationId, s);
-    }
+    keepStrongest(best, part.stations);
     return part.complete;
   };
   const incomplete: number[] = [];
@@ -69,5 +68,43 @@ export async function loadWindWindow(
     }
     if (!complete) gaps++;
   }
-  return { stations: [...best.values()], range: { hours: o.hours, from, to }, gaps };
+  return { stations: [...best.values()], gaps };
+}
+
+function keepStrongest(best: Map<string, StationDayGust>, stations: StationDayGust[]) {
+  for (const s of stations) {
+    const prev = best.get(s.stationId);
+    if (!prev || s.gust > prev.gust) best.set(s.stationId, s);
+  }
+}
+
+/** Najvyššie nárazy za posledných `hours` hodín. */
+export async function loadWindWindow(
+  o: Progress & { hours: number; hour: (start: number, from: number) => Promise<WindHourPart> },
+): Promise<Result & { range: WindWindow }> {
+  const to = Date.now();
+  const from = to - o.hours * HOUR;
+  const result = await loadGustHours({ ...o, from, to, hour: (start) => o.hour(start, from) });
+  return { ...result, range: { hours: o.hours, from, to } };
+}
+
+/** Denné maximá z minútových meraní; len keď niektoré chýbajú, doplnia sa z databázy. */
+export async function loadWindDay(
+  o: Progress & {
+    day: string;
+    hour: (start: number) => Promise<WindHourPart>;
+    stored: () => Promise<StationDayGust[]>;
+  },
+): Promise<Result> {
+  const from = dayStart(o.day);
+  const next = new Date(Date.parse(`${o.day}T12:00:00Z`) + 24 * HOUR).toISOString().slice(0, 10);
+  const result = await loadGustHours({
+    ...o,
+    from,
+    to: Math.min(Date.now(), dayStart(next)),
+  });
+  if (!result.gaps) return result;
+  const best = new Map(result.stations.map((s) => [s.stationId, s]));
+  keepStrongest(best, await o.stored());
+  return { stations: [...best.values()], gaps: result.gaps };
 }

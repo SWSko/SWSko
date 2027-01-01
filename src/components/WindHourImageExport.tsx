@@ -14,6 +14,7 @@ import { toast } from "sonner";
 import {
   getStationDayGusts,
   getStationHourGusts,
+  getWindDayHour,
   getWindWindowHour,
   listWindGustDays,
 } from "@/lib/wind-day.functions";
@@ -23,16 +24,19 @@ import {
   renderWindHourStoryImage,
   renderWindWindowStoryImage,
 } from "@/lib/wind-hour-story";
-import { loadWindWindow, WIND_WINDOWS, type WindWindow } from "@/lib/wind-window";
+import { loadWindDay, loadWindWindow, WIND_WINDOWS, type WindWindow } from "@/lib/wind-window";
 import { useIsStaff } from "@/hooks/useIsStaff";
 import SocialDownloadButtons from "@/components/SocialDownloadButtons";
 import type { StationDayGust } from "@/lib/wind-day.functions";
+
+const GAPS_TEXT = "Časť meraní sa nenačítala, maximá nemusia byť úplné. Skúste to o pár minút.";
 
 /** Obrázky s nárazmi vetra zo slovenských staníc — za poslednú hodinu alebo denné maximá. */
 export default function WindHourImageExport() {
   const fetchHour = useServerFn(getStationHourGusts);
   const fetchDays = useServerFn(listWindGustDays);
   const fetchDay = useServerFn(getStationDayGusts);
+  const fetchDayHour = useServerFn(getWindDayHour);
   const fetchWindowHour = useServerFn(getWindWindowHour);
   const { isAdmin } = useIsStaff();
   const [range, setRange] = useState<WindWindow | null>(null);
@@ -73,18 +77,29 @@ export default function WindHourImageExport() {
 
   const generateDay = async () => {
     if (!day) return;
+    const controller = new AbortController();
+    abort.current = controller;
     setBusy("day");
     try {
-      const stations = await fetchDay({ data: { day } });
+      const { stations, gaps } = await loadWindDay({
+        day,
+        signal: controller.signal,
+        onProgress: setProgress,
+        hour: (start) => fetchDayHour({ data: { start } }),
+        stored: () => fetchDay({ data: { day } }),
+      });
       if (!stations.length) throw new Error("Pre zvolený deň nemáme merania vetra.");
+      if (gaps) toast.warning(GAPS_TEXT);
       setDayStations(stations);
       setMode("day");
       setPreview(await renderWindDayImage(day, stations, "day"));
       setOpen(true);
     } catch (e) {
+      if (controller.signal.aborted) return;
       toast.error(e instanceof Error ? e.message : "Obrázok sa nepodarilo vytvoriť.");
     } finally {
       setBusy(null);
+      setProgress("");
     }
   };
 
@@ -100,8 +115,7 @@ export default function WindHourImageExport() {
         hour: (start, from) => fetchWindowHour({ data: { start, from } }),
       });
       if (!result.stations.length) throw new Error("Za toto obdobie nemáme merania vetra.");
-      if (result.gaps)
-        toast.warning("Časť meraní sa nenačítala, maximá nemusia byť úplné. Skús to o pár minút.");
+      if (result.gaps) toast.warning(GAPS_TEXT);
       const image = await renderWindDayImage("", result.stations, result.range);
       if (controller.signal.aborted) return;
       setDayStations(result.stations);

@@ -12,7 +12,8 @@ import {
   DialogHeader,
   DialogTitle,
 } from "@/components/ui/dialog";
-import { getStationDayGusts, listWindGustDays } from "@/lib/wind-day.functions";
+import { getStationDayGusts, getWindDayHour, listWindGustDays } from "@/lib/wind-day.functions";
+import { loadWindDay } from "@/lib/wind-window";
 import { renderWindDayImage } from "@/lib/wind-day-image";
 import { renderWindDayStoryImage } from "@/lib/wind-hour-story";
 import SocialDownloadButtons from "@/components/SocialDownloadButtons";
@@ -40,6 +41,8 @@ function dayLabel(iso: string): string {
 function AdminWindDay() {
   const fetchDays = useServerFn(listWindGustDays);
   const fetchDay = useServerFn(getStationDayGusts);
+  const fetchHour = useServerFn(getWindDayHour);
+  const [progress, setProgress] = useState("");
   const [day, setDay] = useState("");
   const [busy, setBusy] = useState(false);
   const [open, setOpen] = useState(false);
@@ -55,12 +58,20 @@ function AdminWindDay() {
     if (!day && days?.length) setDay(days[0]!);
   }, [days, day]);
 
-  const { data: stations, isLoading } = useQuery({
+  const { data: loaded, isLoading } = useQuery({
     queryKey: ["wind-day-gusts", day],
-    queryFn: () => fetchDay({ data: { day } }),
+    queryFn: ({ signal }) =>
+      loadWindDay({
+        day,
+        signal,
+        onProgress: setProgress,
+        hour: (start) => fetchHour({ data: { start } }),
+        stored: () => fetchDay({ data: { day } }),
+      }),
     enabled: Boolean(day),
     staleTime: 10 * 60_000,
   });
+  const stations = loaded?.stations;
 
   const generate = async () => {
     if (!stations?.length) {
@@ -125,9 +136,14 @@ function AdminWindDay() {
 
       <div className="mt-6 rounded-xl border border-border/60 bg-card/50 p-5">
         <div className="text-sm font-semibold">Najsilnejšie nárazy dňa</div>
+        {loaded?.gaps ? (
+          <p className="mt-2 text-sm text-amber-500">
+            Časť meraní sa nenačítala, maximá nemusia byť úplné.
+          </p>
+        ) : null}
         {isLoading ? (
           <div className="mt-3 flex items-center gap-2 text-sm text-muted-foreground">
-            <Loader2 className="h-4 w-4 animate-spin" /> Načítavam…
+            <Loader2 className="h-4 w-4 animate-spin" /> {progress || "Načítavam…"}
           </div>
         ) : top.length ? (
           <ul className="mt-3 space-y-1 text-sm">

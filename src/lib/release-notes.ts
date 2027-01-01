@@ -19,6 +19,12 @@ export type ReleaseNote = {
 
 export const RELEASE_NOTES: ReleaseNote[] = [
   {
+    id: "2027-01-01-denna-mapa-vetra",
+    area: "Vietor",
+    title: "Presnejšie denné maximá vetra",
+    text: "Obrázok s dennými maximami vetra sa teraz skladá zo všetkých minútových meraní dňa. Jeho príprava preto môže trvať asi pol minúty, priebeh vidíš pod tlačidlami.",
+  },
+  {
     id: "2027-01-01-rekord-vetra",
     area: "Vietor",
     title: "Presnejší rekord vetra",
