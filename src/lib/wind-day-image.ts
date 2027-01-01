@@ -14,6 +14,7 @@ import {
 } from "@/lib/report-image";
 import { toKmh } from "@/lib/wind-constants";
 import { drawDirArrow } from "@/lib/wind-dir";
+import { gustTime, windowLabel, type WindWindow } from "@/lib/wind-window";
 import type { StationDayGust } from "@/lib/wind-day.functions";
 import {
   beaufortColor,
@@ -71,9 +72,15 @@ function declutter(
 export async function renderWindDayImage(
   day: string,
   stations: StationDayGust[],
-  mode: "day" | "hour" = "day",
+  mode: "day" | "hour" | WindWindow = "day",
 ): Promise<ReportImageResult> {
   const hour = mode === "hour";
+  const range = typeof mode === "object" ? mode : null;
+  const title = range
+    ? `Najvyšší náraz za ${range.hours} hodín`
+    : hour
+      ? "Najvyšší náraz za hodinu"
+      : "Najvyšší náraz dňa";
   const { canvas, ctx } = createCanvas();
   await drawAtmosphericBackground(ctx);
 
@@ -82,7 +89,15 @@ export async function renderWindDayImage(
     fetch("/data/sk-districts.geojson").then((r) => r.json() as Promise<FeatureCollection>),
   ]);
 
-  drawHeader(ctx, logo, hour ? "Nárazy vetra za poslednú hodinu" : "Maximálne nárazy vetra dňa");
+  drawHeader(
+    ctx,
+    logo,
+    range
+      ? `Nárazy vetra za posledných ${range.hours} hodín`
+      : hour
+        ? "Nárazy vetra za poslednú hodinu"
+        : "Maximálne nárazy vetra dňa",
+  );
 
   const sorted = [...stations].sort((a, b) => b.gust - a.gust);
   const top = sorted[0];
@@ -90,11 +105,11 @@ export async function renderWindDayImage(
   const now = new Date();
   drawTitle(
     ctx,
-    hour ? "Najvyšší náraz za hodinu" : "Najvyšší náraz dňa",
+    title,
     top
       ? hour
         ? `${timeLabel(new Date(now.getTime() - 3600_000).toISOString())}–${timeLabel(now.toISOString())} · najsilnejší náraz ${topKmh} km/h (${top.name})`
-        : `${dayLabel(day)} · najsilnejší náraz ${topKmh} km/h (${top.name})`
+        : `${range ? windowLabel(range) : dayLabel(day)} · najsilnejší náraz ${topKmh} km/h (${top.name})`
       : dayLabel(day),
     top ? beaufortColor(topKmh) : PALETTE.accent,
   );
@@ -102,7 +117,7 @@ export async function renderWindDayImage(
   if (top && topKmh >= STRONG_WIND_KMH) {
     ctx.font = "900 46px system-ui, -apple-system, Segoe UI, sans-serif";
     ctx.letterSpacing = "-1px";
-    const tw = ctx.measureText(hour ? "NAJVYŠŠÍ NÁRAZ ZA HODINU" : "NAJVYŠŠÍ NÁRAZ DŇA").width;
+    const tw = ctx.measureText(title.toUpperCase()).width;
     ctx.letterSpacing = "0px";
     drawWarnPill(ctx, 70 + tw + 18, 116);
   }
@@ -181,7 +196,7 @@ export async function renderWindDayImage(
       cardW,
       cardH,
       stationPlace(geo, s.name, s.lon, s.lat),
-      `${toKmh(s.gust)} km/h · ${timeLabel(s.time)}`,
+      `${toKmh(s.gust)} km/h · ${range ? gustTime(s.time, range) : timeLabel(s.time)}`,
       toKmh(s.gust),
     );
     cx += cardW + gap;

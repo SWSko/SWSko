@@ -16,7 +16,7 @@ export type GustReading = {
   measuredAt: string;
 };
 
-type MinuteRow = {
+export type MinuteRow = {
   ind_kli?: number;
   minuta?: string;
   vie_max_rych?: number | null;
@@ -58,7 +58,7 @@ function newestGustTime(rows: MinuteRow[]): number | null {
 }
 
 /** Najsilnejší náraz každej stanice z riadkov nameraných od `cutoff`. */
-function strongestGusts(rows: MinuteRow[], cutoff: number): GustReading[] {
+export function strongestGusts(rows: MinuteRow[], cutoff: number): GustReading[] {
   const best = new Map<number, { at: number; iso: string; gust: number; dir: number | null }>();
   for (const r of rows) {
     if (typeof r.ind_kli !== "number" || typeof r.vie_max_rych !== "number" || !r.minuta) continue;

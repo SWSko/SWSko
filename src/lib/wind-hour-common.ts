@@ -154,7 +154,10 @@ export function drawTopCard(
   while (label.length > 3 && ctx.measureText(label).width > maxW) label = label.slice(0, -2) + "…";
   ctx.fillText(label, cx + 26, cy - 16);
   ctx.fillStyle = "#f1f5f9";
-  ctx.font = "900 24px system-ui, -apple-system, Segoe UI, sans-serif";
+  // dlhší údaj (čas aj s dátumom) sa zmenší, aby nezasahoval pod štítok
+  let size = 24;
+  do ctx.font = `900 ${size}px system-ui, -apple-system, Segoe UI, sans-serif`;
+  while (ctx.measureText(value).width > maxW && --size > 16);
   ctx.fillText(value, cx + 26, cy + 8);
   ctx.textBaseline = "alphabetic";
   if (strong) {

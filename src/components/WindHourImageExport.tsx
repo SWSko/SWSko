@@ -1,4 +1,4 @@
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { useServerFn } from "@tanstack/react-start";
 import { useQuery } from "@tanstack/react-query";
 import { Button } from "@/components/ui/button";
@@ -14,10 +14,17 @@ import { toast } from "sonner";
 import {
   getStationDayGusts,
   getStationHourGusts,
+  getWindWindowHour,
   listWindGustDays,
 } from "@/lib/wind-day.functions";
 import { renderWindDayImage } from "@/lib/wind-day-image";
-import { renderWindDayStoryImage, renderWindHourStoryImage } from "@/lib/wind-hour-story";
+import {
+  renderWindDayStoryImage,
+  renderWindHourStoryImage,
+  renderWindWindowStoryImage,
+} from "@/lib/wind-hour-story";
+import { loadWindWindow, WIND_WINDOWS, type WindWindow } from "@/lib/wind-window";
+import { useIsStaff } from "@/hooks/useIsStaff";
 import SocialDownloadButtons from "@/components/SocialDownloadButtons";
 import type { StationDayGust } from "@/lib/wind-day.functions";
 
@@ -26,10 +33,16 @@ export default function WindHourImageExport() {
   const fetchHour = useServerFn(getStationHourGusts);
   const fetchDays = useServerFn(listWindGustDays);
   const fetchDay = useServerFn(getStationDayGusts);
+  const fetchWindowHour = useServerFn(getWindWindowHour);
+  const { isAdmin } = useIsStaff();
+  const [range, setRange] = useState<WindWindow | null>(null);
+  const [progress, setProgress] = useState("");
+  const abort = useRef<AbortController | null>(null);
+  useEffect(() => () => abort.current?.abort(), []);
   const [day, setDay] = useState("");
-  const [busy, setBusy] = useState<"hour" | "day" | null>(null);
+  const [busy, setBusy] = useState<"hour" | "day" | number | null>(null);
   const [open, setOpen] = useState(false);
-  const [mode, setMode] = useState<"hour" | "day">("hour");
+  const [mode, setMode] = useState<"hour" | "day" | "window">("hour");
   const [dayStations, setDayStations] = useState<StationDayGust[]>([]);
   const [preview, setPreview] = useState<{ dataUrl: string; blob: Blob } | null>(null);
 
@@ -75,12 +88,45 @@ export default function WindHourImageExport() {
     }
   };
 
+  const generateWindow = async (hours: number) => {
+    const controller = new AbortController();
+    abort.current = controller;
+    setBusy(hours);
+    try {
+      const result = await loadWindWindow({
+        hours,
+        signal: controller.signal,
+        onProgress: setProgress,
+        hour: (start, from) => fetchWindowHour({ data: { start, from } }),
+      });
+      if (!result.stations.length) throw new Error("Za toto obdobie nemáme merania vetra.");
+      if (result.gaps)
+        toast.warning("Časť meraní sa nenačítala, maximá nemusia byť úplné. Skús to o pár minút.");
+      const image = await renderWindDayImage("", result.stations, result.range);
+      if (controller.signal.aborted) return;
+      setDayStations(result.stations);
+      setRange(result.range);
+      setMode("window");
+      setPreview(image);
+      setOpen(true);
+    } catch (e) {
+      if (controller.signal.aborted) return;
+      toast.error(e instanceof Error ? e.message : "Obrázok sa nepodarilo vytvoriť.");
+    } finally {
+      setBusy(null);
+      setProgress("");
+    }
+  };
+
   const d = new Date();
   const pad = (n: number) => String(n).padStart(2, "0");
+  const stamp = `${d.getFullYear()}${pad(d.getMonth() + 1)}${pad(d.getDate())}-${pad(d.getHours())}${pad(d.getMinutes())}`;
   const filename =
-    mode === "hour"
-      ? `sws-vietor-hodina-${d.getFullYear()}${pad(d.getMonth() + 1)}${pad(d.getDate())}-${pad(d.getHours())}${pad(d.getMinutes())}.png`
-      : `sws-vietor-maxima-${day.replaceAll("-", "")}.png`;
+    mode === "window"
+      ? `sws-vietor-${range?.hours}h-${stamp}.png`
+      : mode === "hour"
+        ? `sws-vietor-hodina-${stamp}.png`
+        : `sws-vietor-maxima-${day.replaceAll("-", "")}.png`;
 
   return (
     <div className="flex flex-wrap items-center justify-end gap-2">
@@ -126,14 +172,47 @@ export default function WindHourImageExport() {
         )}
         Obrázok: denné maximá
       </Button>
+      {isAdmin ? (
+        <div
+          role="group"
+          aria-label="Obrázok: nárazy za posledné hodiny"
+          className="flex flex-wrap gap-2"
+        >
+          {WIND_WINDOWS.map((h) => (
+            <Button
+              key={h}
+              variant="outline"
+              size="sm"
+              disabled={busy !== null}
+              onClick={() => void generateWindow(h)}
+            >
+              {busy === h ? (
+                <Loader2 className="mr-2 h-4 w-4 animate-spin" />
+              ) : (
+                <ImageDown className="mr-2 h-4 w-4" />
+              )}
+              Obrázok: {h} hodín
+            </Button>
+          ))}
+        </div>
+      ) : null}
+      {progress ? (
+        <p role="status" className="w-full text-right text-sm text-muted-foreground">
+          {progress}
+        </p>
+      ) : null}
       <Dialog open={open} onOpenChange={setOpen}>
         <DialogContent className="max-w-2xl">
           <DialogHeader>
             <DialogTitle>
-              {mode === "hour" ? "Nárazy vetra za poslednú hodinu" : "Maximálne nárazy vetra dňa"}
+              {mode === "window"
+                ? `Nárazy vetra za posledných ${range?.hours} hodín`
+                : mode === "hour"
+                  ? "Nárazy vetra za poslednú hodinu"
+                  : "Maximálne nárazy vetra dňa"}
             </DialogTitle>
             <DialogDescription>
-              {mode === "hour"
+              {mode !== "day"
                 ? "Najvyšší náraz každej stanice v km/h. "
                 : "Najvyšší náraz každej stanice za zvolený deň v km/h. "}
               Stiahnuť môžete pre Facebook (1200 × 1200) alebo Instagram Story (1080 × 1920).
@@ -154,9 +233,11 @@ export default function WindHourImageExport() {
               preview={preview}
               filename={filename}
               renderStory={async () =>
-                mode === "hour"
-                  ? renderWindHourStoryImage(await fetchHour())
-                  : renderWindDayStoryImage(dayStations, day)
+                mode === "window" && range
+                  ? renderWindWindowStoryImage(dayStations, range)
+                  : mode === "hour"
+                    ? renderWindHourStoryImage(await fetchHour())
+                    : renderWindDayStoryImage(dayStations, day)
               }
             />
           </div>

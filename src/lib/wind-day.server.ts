@@ -2,6 +2,9 @@ import { allRows } from "@/lib/all-rows";
 import { createServerSupabaseClient } from "@/lib/supabase-helpers";
 import { SHMU_STATION_MAP } from "@/lib/shmu-stations";
 import { tzOffsetMs } from "@/lib/temp-window.server";
+import { fetchArchiveMinutes } from "@/lib/shmu-rain-archive.server";
+import { strongestGusts, type MinuteRow } from "@/lib/shmu-wind.server";
+import type { WindHourPart } from "@/lib/wind-window";
 
 export type StationDayGust = {
   stationId: string;
@@ -339,4 +342,28 @@ export async function fetchStationRecentGusts(minutes = 60): Promise<StationDayG
       };
     })
     .sort((x, y) => y.gust - x.gust);
+}
+
+/** Najvyšší náraz staníc v hodine od `start`; merania pred `from` a chyby senzorov vynechá. */
+export async function fetchWindowHour(start: number, from: number): Promise<WindHourPart> {
+  const { minutes, gap } = await fetchArchiveMinutes(start, 300);
+  const nowMs = Date.now();
+  const rows = (minutes as MinuteRow[]).filter((r) => {
+    const gust = r.vie_max_rych;
+    return (
+      typeof gust === "number" && gust > 0 && gust <= 80 && Date.parse(`${r.minuta}Z`) <= nowMs
+    );
+  });
+  return {
+    complete: !gap,
+    stations: strongestGusts(rows, Math.max(start, from)).map((g) => ({
+      stationId: String(g.stationId),
+      name: g.name,
+      lat: g.lat,
+      lon: g.lon,
+      gust: g.gust,
+      time: g.measuredAt,
+      windDir: g.windDir ?? null,
+    })),
+  };
 }

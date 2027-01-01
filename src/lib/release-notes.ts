@@ -19,6 +19,12 @@ export type ReleaseNote = {
 
 export const RELEASE_NOTES: ReleaseNote[] = [
   {
+    id: "2027-01-01-rekord-vetra",
+    area: "Vietor",
+    title: "Presnejší rekord vetra",
+    text: "Najsilnejší náraz dňa na úvodnej stránke sa teraz berie z minútových meraní, takže mu neunikne ani krátka špička.",
+  },
+  {
     id: "2027-01-01-pribehy",
     area: "Príbehy",
     title: "Príbehy počasia",

@@ -4,10 +4,14 @@ import { edgeCached } from "@/lib/server-cache";
 import { createServerSupabaseClient } from "@/lib/supabase-helpers";
 import { isExcludedFromTemp } from "@/lib/shmu-stations";
 import { DISTRICT_CENTERS } from "@/lib/district-centers";
+import { strongestGust } from "@/lib/day-records";
 
 /** Hranica SR + tesné okolie (~35 km) – rovnako ako na mape bleskov. */
 /** Blesky počítame len v slovenských okresoch (rovnako ako Blesková bilancia). */
 const SK_OKRESY = DISTRICT_CENTERS.map((d) => d.name);
+
+/** Vyššia hodnota [m/s] je chyba senzora – rovnaká hranica ako v dennom zázname staníc. */
+const MAX_GUST_MS = 90;
 
 export type DayRecords = {
   day: string;
@@ -43,19 +47,38 @@ export const getDayRecords = createServerFn({ method: "GET" }).handler(
         .includes("GMT+2");
       const dayStart = new Date(`${day}T00:00:00${summer ? "+02:00" : "+01:00"}`).toISOString();
 
-      const [temps, gustRows, strikes] = await Promise.all([
+      const [temps, gustRows, minuteGusts, gustLog, strikes] = await Promise.all([
         supabase
           .from("station_daily_extremes")
           .select("station_name, max_temp, max_time, min_temp, min_time")
           .eq("day", day)
           .limit(1000),
-        // wind_gusts drží len silné nárazy (od 15 m/s), preto berieme reálne merania
+        // Snímky staníc sú len po 10 minútach a krátka špička im unikne. Minútové nárazy
+        // (wind_gusts, od 15 m/s) majú len 6 hodín, celý deň drží station_daily_log.
         supabase
           .from("station_history")
           .select("station_name, gust, measured_at")
           .gte("measured_at", dayStart)
           .not("gust", "is", null)
+          .lte("gust", MAX_GUST_MS)
           .order("gust", { ascending: false })
+          .limit(1),
+        supabase
+          .from("wind_gusts")
+          .select("station_name, gust, measured_at")
+          .gte("measured_at", dayStart)
+          .lte("gust", MAX_GUST_MS)
+          .order("gust", { ascending: false })
+          .limit(1),
+        supabase
+          .from("station_daily_log")
+          .select("station_name, gust:max_gust, measured_at:max_gust_at")
+          .eq("country", "SK")
+          .eq("day", day)
+          .not("max_gust", "is", null)
+          .not("max_gust_at", "is", null)
+          .lte("max_gust", MAX_GUST_MS)
+          .order("max_gust", { ascending: false })
           .limit(1),
         // Len výboje v slovenských okresoch – obdĺžnik okolo SR zachytával aj Poľsko či Maďarsko.
         supabase
@@ -117,19 +140,15 @@ export const getDayRecords = createServerFn({ method: "GET" }).handler(
         break;
       }
 
-      const g = gustRows.data?.[0];
-
       return {
         day,
         maxTemp,
         minTemp,
-        maxGust: g
-          ? {
-              name: g.station_name as string,
-              value: Number(g.gust),
-              time: g.measured_at as string,
-            }
-          : null,
+        maxGust: strongestGust([
+          ...(gustRows.data ?? []),
+          ...(minuteGusts.data ?? []),
+          ...(gustLog.data ?? []),
+        ]),
         strikes: strikes.count ?? 0,
       } satisfies DayRecords;
     });

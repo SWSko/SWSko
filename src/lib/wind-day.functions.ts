@@ -1,6 +1,10 @@
 import { createServerFn } from "@tanstack/react-start";
 import { setResponseHeader } from "@tanstack/react-start/server";
+import { z } from "zod";
+import { requireSupabaseAuth } from "@/integrations/supabase/auth-middleware";
+import { assertAdmin } from "@/lib/staff-check";
 import { cached } from "@/lib/server-cache";
+import type { WindHourPart } from "@/lib/wind-window";
 
 export type { StationDayGust } from "@/lib/wind-day.server";
 
@@ -49,3 +53,19 @@ export const getStationHourGusts = createServerFn({ method: "GET" }).handler(asy
     return list;
   });
 });
+
+const HOUR = 3_600_000;
+
+/** Administrácia: najvyššie nárazy staníc v jednej hodine, najskôr od času `from`. */
+export const getWindWindowHour = createServerFn({ method: "GET" })
+  .middleware([requireSupabaseAuth])
+  .validator((input) =>
+    z.object({ start: z.number().int().multipleOf(HOUR), from: z.number().int() }).parse(input),
+  )
+  .handler(async ({ data, context }): Promise<WindHourPart> => {
+    await assertAdmin(context);
+    if (data.start > Date.now() || data.start < Date.now() - 26 * HOUR)
+      throw new Error("Pre toto obdobie nemáme merania.");
+    const { fetchWindowHour } = await import("@/lib/wind-day.server");
+    return fetchWindowHour(data.start, data.from);
+  });

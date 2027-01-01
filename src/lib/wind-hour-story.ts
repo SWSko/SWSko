@@ -15,6 +15,7 @@ import {
 } from "@/lib/story-image";
 import { toKmh } from "@/lib/wind-constants";
 import { drawDirArrow } from "@/lib/wind-dir";
+import { gustTime, windowLabel, type WindWindow } from "@/lib/wind-window";
 import type { StationDayGust } from "@/lib/wind-day.functions";
 import {
   beaufortColor,
@@ -50,6 +51,7 @@ async function renderWindStory(
   title: string,
   subtitle: string,
   stations: StationDayGust[],
+  time: (iso: string) => string = (iso) => hm(new Date(iso)),
 ): Promise<ReportImageResult> {
   const { canvas, ctx } = createStoryCanvas();
   await storyBackground(ctx);
@@ -124,7 +126,7 @@ async function renderWindStory(
       W - M * 2,
       cardH,
       stationPlace(geo, s.name, s.lon, s.lat),
-      `${toKmh(s.gust)} km/h · ${hm(new Date(s.time))}`,
+      `${toKmh(s.gust)} km/h · ${time(s.time)}`,
       toKmh(s.gust),
     );
     y += cardH + 12;
@@ -158,5 +160,19 @@ export async function renderWindDayStoryImage(
     "Najvyšší náraz dňa",
     dayLabel(day),
     stations,
+  );
+}
+
+/** Instagram Story (1080 × 1920): najvyšší náraz každej stanice za posledných 6, 12 alebo 24 hodín. */
+export async function renderWindWindowStoryImage(
+  stations: StationDayGust[],
+  range: WindWindow,
+): Promise<ReportImageResult> {
+  return renderWindStory(
+    `Nárazy vetra za posledných ${range.hours} hodín`,
+    `Najvyšší náraz za ${range.hours} hodín`,
+    windowLabel(range),
+    stations,
+    (iso) => gustTime(iso, range),
   );
 }
