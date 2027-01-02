@@ -54,10 +54,11 @@ function layout(format: VideoFormat) {
         nums: 234,
         cols: 4,
         map: 306,
-        mapH: 458,
-        caption: 838,
-        chart: 884,
-        chartH: 84,
+        mapH: 430,
+        caption: 792,
+        legend: 812,
+        chart: 888,
+        chartH: 80,
         foot: 1040,
       }
     : {
@@ -69,9 +70,10 @@ function layout(format: VideoFormat) {
         cols: 2,
         map: 776,
         mapH: 500,
-        caption: 1354,
-        chart: 1420,
-        chartH: 110,
+        caption: 1332,
+        legend: 1358,
+        chart: 1436,
+        chartH: 98,
         foot: 1610,
       };
 }
@@ -168,6 +170,17 @@ async function createStoryCanvas({ title, data }: ShareStory, format: VideoForma
   text(b, "Celý príbeh na swsko.sk/pribehy", width - M, L.foot, "600 23px", PALETTE.text);
   b.textAlign = "left";
 
+  // legenda je v podklade, aby bola vo videu viditeľná celý čas
+  const legend = storyLegend(data.kind);
+  const legendW = (width - 2 * M) / legend.length;
+  legend.forEach((l, i) => {
+    const x = M + i * legendW;
+    b.fillStyle = l.color;
+    roundRect(b, x, L.legend, legendW - 8, 14, 5);
+    b.fill();
+    text(b, l.label, x, L.legend + 42, fit(l.label, 25, 700, legendW - 14));
+  });
+
   const heights = barHeights(data);
   const barW = (width - 2 * M) / heights.length;
   const radarCanvas = document.createElement("canvas");
@@ -241,34 +254,17 @@ async function createStoryCanvas({ title, data }: ShareStory, format: VideoForma
     }
     ctx.textAlign = "left";
 
-    // čas a stav; pri zhrnutí namiesto času legenda
-    const lx = M;
-    if (frame != null) {
-      text(ctx, storyTime(data, data.times[frame]!), lx, L.caption - 6, "800 44px");
-      const w = ctx.measureText(storyTime(data, data.times[frame]!)).width;
-      const m = data.moments[momentAt(data, frame)];
-      const x = lx + w + 24;
-      if (m) {
-        text(ctx, `${m.title}, ${storyTime(data, m.at)}`, x, L.caption - 24, "700 24px");
-        ctx.font = `500 21px ${FONT}`;
-        ctx.fillStyle = PALETTE.muted;
-        drawWrapped(ctx, m.text, x, L.caption + 4, width - M - x, 24, 1);
-      } else text(ctx, view.note, x, L.caption - 10, "500 22px", PALETTE.muted);
-    } else {
-      let x = lx;
-      for (const l of storyLegend(data.kind)) {
-        ctx.fillStyle = l.color;
-        roundRect(ctx, x, L.caption - 26, 18, 18, 4);
-        ctx.fill();
-        text(ctx, l.label, x + 26, L.caption - 10, "500 22px", PALETTE.text);
-        x += 26 + ctx.measureText(l.label).width + 24;
-      }
-      if (data.kind === "temp") {
-        ctx.textAlign = "right";
-        text(ctx, view.note, width - M, L.caption - 10, "500 22px", PALETTE.muted);
-        ctx.textAlign = "left";
-      }
-    }
+    // čas a stav, pri zhrnutí celé obdobie
+    const clock = frame == null ? "Celé obdobie" : storyTime(data, data.times[frame]!);
+    text(ctx, clock, M, L.caption - 6, `800 ${frame == null ? 36 : 44}px`);
+    const x = M + ctx.measureText(clock).width + 24;
+    const m = frame == null ? undefined : data.moments[momentAt(data, frame)];
+    if (m) {
+      text(ctx, `${m.title}, ${storyTime(data, m.at)}`, x, L.caption - 24, "700 24px");
+      ctx.font = `500 21px ${FONT}`;
+      ctx.fillStyle = PALETTE.muted;
+      drawWrapped(ctx, m.text, x, L.caption + 4, width - M - x, 24, 1);
+    } else text(ctx, view.note, x, L.caption - 10, "500 22px", PALETTE.muted);
 
     heights.forEach((h, i) => {
       ctx.globalAlpha = frame == null || i === frame ? 1 : i < frame ? 0.65 : 0.22;
