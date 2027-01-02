@@ -22,6 +22,8 @@ export type RainAnalysis = {
   totals: Float32Array[];
   /** použité zrážkomery a ich namerané úhrny od začiatku obdobia po koniec každej hodiny */
   gauges: RainGauge[];
+  /** zrážkomery merali každú hodinu, ich úhrny sú teda celé */
+  measured: boolean;
   /** konce hodín, pre ktoré chýba radar */
   missing: number[];
 };
@@ -213,6 +215,7 @@ export function analyseRain(hours: RainHour[]): RainAnalysis {
       let total = 0;
       return { lat, lon, totals: mm.map((v) => (total += v)) };
     }),
+    measured: gauges.length > 0 && used.every(Boolean),
     missing: hours.filter((h) => !h.radar).map((h) => h.end),
   };
 }
@@ -237,31 +240,52 @@ export function gaugeTotalAt({ totals }: RainGauge, hour: number): number {
 
 export type RainPeak = { lat: number; lon: number; mm: number; okres: string };
 
-/** Miesta s najväčším úhrnom na Slovensku, aspoň 40 km od seba. */
-export function rainPeaks(
-  values: Float32Array,
-  okres: (lat: number, lon: number) => string,
-  count = 5,
-): RainPeak[] {
-  const local: { i: number; v: number }[] = [];
+type Okres = (lat: number, lon: number) => string;
+
+/** Najvyššie hodnoty na Slovensku, aspoň 40 km od seba. */
+function pickPeaks(points: Omit<RainPeak, "okres">[], okres: Okres, count: number): RainPeak[] {
+  const out: RainPeak[] = [];
+  for (const p of points.sort((a, b) => b.mm - a.mm)) {
+    if (out.length >= count) break;
+    if (out.some((q) => km(p, q) < 40)) continue;
+    const name = okres(p.lat, p.lon);
+    if (name) out.push({ ...p, okres: name });
+  }
+  return out;
+}
+
+/** Miesta s najväčším odhadovaným úhrnom. */
+export function rainPeaks(values: Float32Array, okres: Okres, count = 5): RainPeak[] {
+  const local: Omit<RainPeak, "okres">[] = [];
   for (let r = 1; r < R - 1; r++)
     for (let c = 1; c < C - 1; c++) {
       const i = r * C + c;
       const v = values[i]!;
       if (v < 1 || v < values[i - 1]! || v < values[i + 1]!) continue;
-      if (v >= values[i - C]! && v >= values[i + C]!) local.push({ i, v });
+      if (v >= values[i - C]! && v >= values[i + C]!)
+        local.push({ ...fromCell(c + 0.5, r + 0.5), mm: v });
     }
-  local.sort((a, b) => b.v - a.v);
-  const out: RainPeak[] = [];
-  for (const { i, v } of local) {
-    if (out.length >= count) break;
-    const p = fromCell((i % C) + 0.5, Math.floor(i / C) + 0.5);
-    if (out.some((q) => km(p, q) < 40)) continue;
-    const name = okres(p.lat, p.lon);
-    if (name) out.push({ ...p, mm: v, okres: name });
-  }
-  return out;
+  return pickPeaks(local, okres, count);
 }
+
+/** Najvyššie namerané úhrny; pri výpadku zrážkomerov najvyššie odhady. */
+export function dayPeaks(
+  day: RainAnalysis,
+  hour: number,
+  values: Float32Array,
+  okres: Okres,
+  count = 5,
+): RainPeak[] {
+  if (!day.measured) return rainPeaks(values, okres, count);
+  const points = day.gauges.map((g) => ({ lat: g.lat, lon: g.lon, mm: gaugeTotalAt(g, hour) }));
+  return pickPeaks(
+    points.filter((p) => p.mm >= 1),
+    okres,
+    count,
+  );
+}
+export const peaksTitle = (day: RainAnalysis) =>
+  day.measured ? "Najvyšší nameraný úhrn zrážok" : "Najvyšší úhrn zrážok podľa odhadu";
 
 export const fmtRain = (mm: number) =>
   mm < 0.1 ? "0" : mm >= 10 ? String(Math.round(mm)) : mm.toFixed(1).replace(".", ",");

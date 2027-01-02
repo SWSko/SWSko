@@ -1,6 +1,7 @@
 import { describe, expect, it } from "vitest";
 import {
   analyseRain,
+  dayPeaks,
   gaugeTotalAt,
   HOUR,
   isEmptyHour,
@@ -96,6 +97,20 @@ describe("analýza zrážok", () => {
     expect(peaks).toHaveLength(1);
     expect(peaks[0]!.okres).toBe("Brezno");
     expect(rainPeaks(a.totals[0]!, () => "")).toHaveLength(0);
+  });
+  it("najvyššie úhrny berie zo zrážkomerov, pri ich výpadku z odhadu", () => {
+    const hour = (end: number, list: RainHour["gauges"]) => ({
+      end,
+      radar: field(3),
+      gauges: list,
+    });
+    const wet = gauges((i) => (i === 40 ? 9 : 3));
+    const a = analyseRain([hour(HOUR, wet), hour(2 * HOUR, wet)]);
+    const [top] = dayPeaks(a, 2, a.totals[1]!, () => "Brezno");
+    expect(top).toMatchObject({ mm: 18, lat: wet[40]![1], lon: wet[40]![2] });
+    const b = analyseRain([hour(HOUR, wet), hour(2 * HOUR, [])]);
+    expect(b.measured).toBe(false);
+    expect(dayPeaks(b, 2, b.totals[1]!, () => "Brezno")[0]!.mm).not.toBe(9);
   });
   it("poslednú hodinu berie až 20 minút po jej konci", () => {
     expect(lastRainHour(10 * HOUR + 19 * 60_000)).toBe(9 * HOUR);

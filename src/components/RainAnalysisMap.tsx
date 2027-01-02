@@ -13,11 +13,12 @@ import { Button } from "@/components/ui/button";
 import { useRainAnalysis, type RainDay } from "@/hooks/useRainAnalysis";
 import { mapAspectClass } from "@/lib/map-area";
 import {
+  dayPeaks,
   fmtRain,
   gaugeTotalAt,
   HOUR,
   RAIN_HOURS,
-  rainPeaks,
+  peaksTitle,
   rainTotalAt,
   type RainGauge,
 } from "@/lib/rain-analysis";
@@ -55,7 +56,7 @@ function RainOverlay({ values }: { values: Float32Array }) {
   return null;
 }
 
-/** Od tohto priblíženia sa namiesto najvyšších odhadov ukážu namerané hodnoty. */
+/** Od tohto priblíženia sa namiesto najvyšších úhrnov ukážu všetky namerané hodnoty. */
 const GAUGE_ZOOM = 9;
 const chip = (text: string, background: string, color: string) =>
   L.divIcon({
@@ -158,7 +159,10 @@ export default function RainAnalysisMap() {
 
   const okres = useMemo(() => (geo ? okresFinder(geo.districts) : () => ""), [geo]);
   const values = useMemo(() => (data ? rainTotalAt(data, hour) : null), [data, hour]);
-  const peaks = useMemo(() => (values ? rainPeaks(values, okres) : []), [values, okres]);
+  const peaks = useMemo(
+    () => (data && values ? dayPeaks(data, hour, values, okres) : []),
+    [data, hour, values, okres],
+  );
   const jump = (h: number) => {
     setPlaying(false);
     setHour(Math.min(RAIN_HOURS, Math.max(1, h)));
@@ -194,7 +198,7 @@ export default function RainAnalysisMap() {
               </>
             )}
           </Pane>
-          {data && <Gauges day={data} hour={hour} onZoom={setZoom} />}
+          {data?.measured && <Gauges day={data} hour={hour} onZoom={setZoom} />}
           {!zoomed &&
             peaks.map((p) => (
               <Marker
@@ -233,11 +237,13 @@ export default function RainAnalysisMap() {
         <Timeline day={data} hour={hour} playing={playing} onJump={jump} onToggle={toggle} />
       )}
       <RainLegend />
-      <p className="mt-1 text-xs text-muted-foreground">
-        {zoomed
-          ? "Biele čísla sú úhrny namerané zrážkomermi, farba je odhad."
-          : "Priblíž si mapu a uvidíš hodnoty namerané zrážkomermi."}
-      </p>
+      {data?.measured !== false && (
+        <p className="mt-1 text-xs text-muted-foreground">
+          {zoomed
+            ? "Biele čísla sú úhrny namerané zrážkomermi, farba je odhad."
+            : "Priblíž si mapu a uvidíš hodnoty namerané zrážkomermi."}
+        </p>
+      )}
       <MapActionBar>
         <MapAction
           label="Stiahnuť obrázok"
@@ -255,9 +261,9 @@ export default function RainAnalysisMap() {
       </MapActionBar>
       {data && share && <RainShare day={data} onClose={() => setShare(false)} />}
 
-      {peaks.length > 0 && (
+      {data && peaks.length > 0 && (
         <section className="mt-4 text-sm">
-          <h2 className="font-semibold">Najvyšší úhrn zrážok</h2>
+          <h2 className="font-semibold">{peaksTitle(data)}</h2>
           <ol className="mt-1.5 grid gap-x-8 gap-y-1 sm:grid-cols-2">
             {peaks.map((p) => (
               <li key={`${p.lat}-${p.lon}`} className="flex justify-between gap-3">

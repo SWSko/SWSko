@@ -3,7 +3,7 @@ import type { FeatureCollection } from "geojson";
 import logoAsset from "@/assets/logo.png.asset.json";
 import type { RainDay } from "@/hooks/useRainAnalysis";
 import { videoDimensions, type VideoFormat } from "@/lib/map-video";
-import { fmtRain, HOUR, RAIN_HOURS, rainPeaks, rainTotalAt } from "@/lib/rain-analysis";
+import { dayPeaks, fmtRain, HOUR, peaksTitle, RAIN_HOURS, rainTotalAt } from "@/lib/rain-analysis";
 import { paintRain, RAIN_GRID, RAIN_SCALE, toCell } from "@/lib/rain-grid";
 import { loadRainBorders } from "@/lib/rain-borders";
 import { rainMoment } from "@/lib/rain-time";
@@ -164,7 +164,7 @@ async function createCanvas(day: RainDay, format: VideoFormat) {
     ctx.restore();
     ctx.drawImage(top, 0, 0);
 
-    const peaks = rainPeaks(values, okres, format === "fb" ? 3 : 5);
+    const peaks = dayPeaks(day, hour, values, okres, format === "fb" ? 3 : 5);
     for (const p of peaks) {
       const [x, y] = at(p.lat, p.lon);
       const label = fmtRain(p.mm);
@@ -189,7 +189,7 @@ async function createCanvas(day: RainDay, format: VideoFormat) {
         text(ctx, `okres ${p.okres}`, M + i * col, L.peaks + 30, "500 21px", PALETTE.muted);
       });
     } else if (peaks.length) {
-      text(ctx, "Najvyšší úhrn zrážok", M, L.peaks, "700 32px");
+      text(ctx, peaksTitle(day), M, L.peaks, "700 32px");
       peaks.forEach((p, i) => {
         const y = L.peaks + 54 + i * 48;
         text(ctx, `okres ${p.okres}`, M, y, "500 30px", PALETTE.muted);
