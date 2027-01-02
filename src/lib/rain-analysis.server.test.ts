@@ -18,7 +18,7 @@ const END = Date.UTC(2027, 0, 2, 12);
 /** úložisko, v ktorom chýbajú dané hodiny */
 const serve = (missing: number[] = []) => {
   const get = vi.fn(async (url: string) => {
-    const m = /qpe\/(\d{4})(\d\d)(\d\d)\/(\d\d)_v2\.json$/.exec(url)!;
+    const m = /qpe\/(\d{4})(\d\d)(\d\d)\/(\d\d)_v3\.json$/.exec(url)!;
     const end = Date.UTC(+m[1]!, +m[2]! - 1, +m[3]!, +m[4]!);
     return missing.includes(end)
       ? new Response("", { status: 404 })
@@ -30,9 +30,9 @@ const serve = (missing: number[] = []) => {
 
 it("spojí 24 hodín do jedného súboru od najstaršej po najnovšiu", async () => {
   serve();
-  expect(await rainDay(END)).toBe("https://sklad.test/qpe/20270102/12_den_v2.json");
+  expect(await rainDay(END)).toBe("https://sklad.test/qpe/20270102/12_den_v3.json");
   const [key, data] = store.storeRadarFile.mock.calls[0]!;
-  expect(key).toBe("qpe/20270102/12_den_v2.json");
+  expect(key).toBe("qpe/20270102/12_den_v3.json");
   const hours = JSON.parse(new TextDecoder().decode(data)) as { end: number }[];
   expect(hours.map((h) => h.end)).toEqual(
     Array.from({ length: RAIN_HOURS }, (_, i) => END - (RAIN_HOURS - 1 - i) * HOUR),

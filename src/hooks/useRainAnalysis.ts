@@ -20,7 +20,7 @@ async function loadHour(end: number, signal: AbortSignal): Promise<RainHour> {
   const hit = done.get(end);
   if (hit) return hit;
   for (let attempt = 0; ; attempt++) {
-    const res = await fetch(`/api/public/rain-analysis/hour?v=2&t=${end}`, { signal });
+    const res = await fetch(`/api/public/rain-analysis/hour?v=3&t=${end}`, { signal });
     if (res.ok) {
       const hour = (await res.json()) as RainHour;
       if (hour.radar && hour.gauges.length >= MIN_GAUGES) done.set(end, hour);
@@ -42,7 +42,7 @@ let ready: RainDay | null = null;
 /** Všetkých 24 hodín naraz; null, ak súbor ešte nie je pripravený. */
 async function loadReadyDay(end: number, signal: AbortSignal): Promise<RainDay | null> {
   if (ready?.to === end) return ready;
-  const hours = await fetch(`/api/public/rain-analysis/day?v=2&t=${end}`, { signal })
+  const hours = await fetch(`/api/public/rain-analysis/day?v=3&t=${end}`, { signal })
     .then((res) => (res.status === 200 ? (res.json() as Promise<RainHour[]>) : null))
     .catch((e: unknown) => {
       if (signal.aborted) throw e;

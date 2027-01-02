@@ -165,17 +165,6 @@ async function createCanvas(day: RainDay, format: VideoFormat) {
     ctx.drawImage(top, 0, 0);
 
     const peaks = dayPeaks(day, hour, values, okres, format === "fb" ? 3 : 5);
-    for (const p of peaks) {
-      const [x, y] = at(p.lat, p.lon);
-      const label = fmtRain(p.mm);
-      ctx.font = `800 26px ${FONT}`;
-      const w = ctx.measureText(label).width + 24;
-      roundRect(ctx, x - w / 2, y - 19, w, 38, 19);
-      ctx.fillStyle = "#0b1422";
-      ctx.fill();
-      text(ctx, label, x, y + 9, "800 26px", "#ffffff", "center");
-    }
-
     const now = day.from + hour * HOUR;
     const size = format === "fb" ? 30 : 36;
     text(ctx, `od ${rainMoment(day.from)} do `, M, L.time, `500 ${size}px`, PALETTE.muted);

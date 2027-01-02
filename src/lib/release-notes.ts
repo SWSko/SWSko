@@ -22,7 +22,7 @@ export const RELEASE_NOTES: ReleaseNote[] = [
     id: "2027-01-02-uhrn-zrazok-24h",
     area: "Zrážky",
     title: "Úhrn zrážok za 24 hodín",
-    text: "Nová mapa v Zrážkach farebne ukazuje úhrn dažďa aj snehu z radaru a zrážkomerov. Môžeš posúvať čas, priblížiť si namerané hodnoty a stiahnuť obrázok alebo video.",
+    text: "Nová mapa v Zrážkach farebne ukazuje úhrn dažďa aj snehu z radaru a zrážkomerov. Môžeš posúvať čas, kliknutím zistiť úhrn na mieste a stiahnuť obrázok alebo video.",
   },
   {
     id: "2027-01-02-pribeh-hodiny",

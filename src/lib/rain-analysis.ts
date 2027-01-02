@@ -43,34 +43,41 @@ const km = (a: { lat: number; lon: number }, b: { lat: number; lon: number }) =>
   Math.hypot((a.lat - b.lat) * 111.2, (a.lon - b.lon) * 73.5);
 const sum = (a: number[]) => a.reduce((x, y) => x + y, 0);
 
-/** Vplyv zrážkomera so vzdialenosťou: silný do 20 km, slabý plynule doznie do 90 km. */
+/** Vplyv zrážkomera so vzdialenosťou: silný do 10 km, slabý plynule doznie do 90 km. */
 const REACH = 90;
 const weight = (d: number) =>
   d > REACH
     ? 0
-    : (Math.exp((-d * d) / (2 * 9 * 9)) + 0.004 * Math.exp(-d / 18)) * (1 - (d / REACH) ** 2) ** 2;
+    : (Math.exp((-d * d) / (2 * 5 * 5)) + 0.02 * Math.exp(-d / 18)) * (1 - (d / REACH) ** 2) ** 2;
 /** Malá váha samotného radaru; rozhoduje len tam, kde nablízku nie je zrážkomer. */
 const SELF = 0.003;
 
 /** Jemné vyhladenie (3 × 3 bunky), aby mapa nebola zrnitá. */
 function smooth(a: Float32Array): Float32Array {
-  const pass = (src: Float32Array, step: number, size: number, at: (i: number) => number) => {
-    const out = new Float32Array(N);
-    for (let i = 0; i < N; i++) {
-      const k = at(i);
-      const before = k > 0 ? src[i - step]! : src[i]!;
-      const after = k < size - 1 ? src[i + step]! : src[i]!;
-      out[i] = before * 0.25 + src[i]! * 0.5 + after * 0.25;
-    }
-    return out;
-  };
-  return pass(
-    pass(a, 1, C, (i) => i % C),
-    C,
-    R,
-    (i) => Math.floor(i / C),
-  );
+  const rows = new Float32Array(N);
+  for (let r = 0; r < R; r++) {
+    const from = r * C;
+    const to = from + C - 1;
+    for (let i = from; i <= to; i++)
+      rows[i] = a[i > from ? i - 1 : i]! * 0.25 + a[i]! * 0.5 + a[i < to ? i + 1 : i]! * 0.25;
+  }
+  const out = new Float32Array(N);
+  for (let r = 0; r < R; r++) {
+    const up = r > 0 ? -C : 0;
+    const down = r < R - 1 ? C : 0;
+    for (let i = r * C, to = i + C; i < to; i++)
+      out[i] = rows[i + up]! * 0.25 + rows[i]! * 0.5 + rows[i + down]! * 0.25;
+  }
+  return out;
 }
+
+/** Skúšané mocniny tvaru radaru; všetky sa dajú rátať odmocninou, ktorá je oveľa rýchlejšia. */
+const POWERS: { p: number; of: (x: number) => number }[] = [
+  { p: 0.25, of: (x) => Math.sqrt(Math.sqrt(x)) },
+  { p: 0.5, of: Math.sqrt },
+  { p: 0.75, of: (x) => Math.sqrt(x) * Math.sqrt(Math.sqrt(x)) },
+  { p: 1, of: (x) => x },
+];
 
 /** Zrážkomer, ktorý zjavne nemeria (zamrznutý, upchatý) alebo hlási nezmysel. */
 function isFaulty(g: Gauge, all: Gauge[]): boolean {
@@ -92,14 +99,13 @@ function isFaulty(g: Gauge, all: Gauge[]): boolean {
 }
 
 /**
- * Nakoľko sa dá veriť tvaru radarových polí (0,3 – 1). Skúsi sa, ktorá hodnota najlepšie
+ * Nakoľko sa dá veriť tvaru radarových polí (0,25 – 1). Skúsi sa, ktorá hodnota najlepšie
  * uhádne zrážkomery, ktoré sa do výpočtu nedali; v lete pri búrkach vyjde viac než v zime.
  */
-function radarTrust(gauges: Gauge[]): number {
+function radarTrust(gauges: Gauge[]): (ratio: number) => number {
   const mm = gauges.map((g) => sum(g.mm));
   const radar = gauges.map((g) => sum(g.radar));
-  const powers = [0.3, 0.5, 0.75, 1];
-  const error = powers.map(() => 0);
+  const error = POWERS.map(() => 0);
   gauges.forEach((g, i) => {
     let t = SELF;
     let a = SELF * radar[i]!;
@@ -110,11 +116,11 @@ function radarTrust(gauges: Gauge[]): number {
       a += w * mm[j]!;
       b += w * radar[j]!;
     });
-    powers.forEach((p, k) => {
-      error[k]! += ((a / t) * ((radar[i]! + 1) / (b / t + 1)) ** p - mm[i]!) ** 2;
+    POWERS.forEach(({ of }, k) => {
+      error[k]! += ((a / t) * of((radar[i]! + 1) / (b / t + 1)) - mm[i]!) ** 2;
     });
   });
-  return powers[error.indexOf(Math.min(...error))]!;
+  return POWERS[error.indexOf(Math.min(...error))]!.of;
 }
 
 /** Spojí radar a zrážkomery za všetky hodiny a postupne ich sčíta. */
@@ -142,14 +148,14 @@ export function analyseRain(hours: RainHour[]): RainAnalysis {
   gauges = all.filter((g) => !isFaulty(g, all));
   const trust = radarTrust(gauges);
 
-  // váhy zrážkomerov stačí rátať v každej piatej bunke, medzi nimi sa menia plynule
-  const G = 5;
+  // váhy zrážkomerov stačí rátať v každej štvrtej bunke, medzi nimi sa menia plynule
+  const G = 4;
   const gc = Math.ceil(C / G) + 1;
   const gr = Math.ceil(R / G) + 1;
   const H = hours.length;
   const weights = new Float32Array(gc * gr);
-  const mmAt = Array.from({ length: H }, () => new Float32Array(gc * gr));
-  const radarAt = Array.from({ length: H }, () => new Float32Array(gc * gr));
+  const mmAt = new Float32Array(gc * gr * H);
+  const radarAt = new Float32Array(gc * gr * H);
   for (let r = 0; r < gr; r++)
     for (let c = 0; c < gc; c++) {
       const i = r * gc + c;
@@ -159,56 +165,61 @@ export function analyseRain(hours: RainHour[]): RainAnalysis {
         if (!w) continue;
         weights[i]! += w;
         for (let h = 0; h < H; h++) {
-          mmAt[h]![i]! += w * g.mm[h]!;
-          radarAt[h]![i]! += w * g.radar[h]!;
+          mmAt[i * H + h]! += w * g.mm[h]!;
+          radarAt[i * H + h]! += w * g.radar[h]!;
         }
       }
     }
 
   const totals = hours.map(() => new Float32Array(N));
   const part = new Float64Array(H);
-  for (let r = 0; r < R; r++)
+  const estimate = (rad: number, mm: number, near: number, soft: number, t: number) => {
+    const a = (mm + SELF * rad) / t;
+    return a <= 0 ? 0 : a * trust((rad + soft) / ((near + SELF * rad) / t + soft));
+  };
+  for (let r = 0; r < R; r++) {
+    const gy = (r + 0.5) / G;
+    const fy = gy % 1;
     for (let c = 0; c < C; c++) {
       const i = r * C + c;
       const gx = (c + 0.5) / G;
-      const gy = (r + 0.5) / G;
-      const k = Math.floor(gy) * gc + Math.floor(gx);
       const fx = gx % 1;
-      const fy = gy % 1;
-      const at = (f: Float32Array) =>
-        (f[k]! * (1 - fx) + f[k + 1]! * fx) * (1 - fy) +
-        (f[k + gc]! * (1 - fx) + f[k + gc + 1]! * fx) * fy;
-      const t = at(weights) + SELF;
-      const estimate = (rad: number, mm: number, near: number, soft: number) => {
-        const a = (mm + SELF * rad) / t;
-        return a <= 0 ? 0 : a * ((rad + soft) / ((near + SELF * rad) / t + soft)) ** trust;
-      };
+      // štyri susedné body hrubej siete a ich podiel
+      const k = Math.floor(gy) * gc + Math.floor(gx);
+      const kd = k + gc;
+      const a = (1 - fx) * (1 - fy);
+      const b = fx * (1 - fy);
+      const d = (1 - fx) * fy;
+      const e = fx * fy;
+      const t =
+        weights[k]! * a + weights[k + 1]! * b + weights[kd]! * d + weights[kd + 1]! * e + SELF;
       let radSum = 0;
       let mmSum = 0;
       let nearSum = 0;
       let partSum = 0;
       for (let h = 0; h < H; h++) {
+        part[h] = 0;
+        if (!used[h]) continue;
+        const p = k * H + h;
+        const q = kd * H + h;
         const rad = radar[h]![i]!;
-        if (!used[h]) {
-          part[h] = 0;
-          continue;
-        }
-        const mm = at(mmAt[h]!);
-        const near = at(radarAt[h]!);
+        const mm = mmAt[p]! * a + mmAt[p + H]! * b + mmAt[q]! * d + mmAt[q + H]! * e;
+        const near = radarAt[p]! * a + radarAt[p + H]! * b + radarAt[q]! * d + radarAt[q + H]! * e;
         radSum += rad;
         mmSum += mm;
         nearSum += near;
-        part[h] = estimate(rad, mm, near, 0.2);
+        part[h] = estimate(rad, mm, near, 0.2, t);
         partSum += part[h]!;
       }
       // celkový úhrn je presnejší než súčet hodín; hodiny určia len jeho rozdelenie v čase
-      const scale = partSum > 0 ? estimate(radSum, mmSum, nearSum, 1) / partSum : 0;
+      const scale = partSum > 0 ? estimate(radSum, mmSum, nearSum, 1, t) / partSum : 0;
       let total = 0;
       for (let h = 0; h < H; h++) {
         total += used[h] ? part[h]! * scale : radar[h]![i]!;
         totals[h]![i] = total;
       }
     }
+  }
   return {
     totals: totals.map(smooth),
     gauges: gauges.map(({ lat, lon, mm }) => {

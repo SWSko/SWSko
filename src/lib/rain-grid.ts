@@ -1,13 +1,13 @@
 /**
- * Mriežka analýzy zrážok: výrez radarového kompozitu SHMÚ okolo Slovenska (bunka asi 1 km)
+ * Mriežka analýzy zrážok: výrez radarového kompozitu SHMÚ okolo Slovenska (bunka asi 660 m)
  * v Mercatorovej projekcii, teda priamo použiteľná na webovej mape.
  */
 const SOURCE = { cols: 2270, rows: 1560, west: 13.599969, east: 23.800022 };
 const SOURCE_LAT = { south: 46.0469, north: 50.7 };
-const STEP = 3;
+const STEP = 2;
 const X0 = 600;
 const Y0 = 245;
-export const RAIN_GRID = { cols: 496, rows: 296 };
+export const RAIN_GRID = { cols: 744, rows: 444 };
 const CELLS = RAIN_GRID.cols * RAIN_GRID.rows;
 
 const merc = (lat: number) => Math.atanh(Math.sin((lat * Math.PI) / 180));
@@ -53,13 +53,15 @@ export function shrinkRadar(raw: ArrayLike<number>, cols: number, rows: number) 
 }
 
 /* Zápis ako text: jeden znak = logaritmická trieda úhrnu, číslo za ním = počet opakovaní. */
-const SCALE = 20;
+const SCALE = 10;
 const FIRST = 58;
 const LAST = 126 - FIRST;
 const CLASS_MM = Array.from({ length: LAST + 1 }, (_, q) => (10 ** (q / SCALE) - 1) / 10);
 
 export function encodeRain(grid: ArrayLike<number>): string {
-  const cls = (v: number) => Math.min(LAST, Math.round(SCALE * Math.log10(1 + 10 * v)));
+  // pod 0,05 mm je len šum, ktorý by súbor zbytočne zväčšil
+  const cls = (v: number) =>
+    v < 0.05 ? 0 : Math.min(LAST, Math.round(SCALE * Math.log10(1 + 10 * v)));
   let out = "";
   for (let i = 0; i < grid.length;) {
     const q = cls(grid[i]!);
@@ -130,7 +132,7 @@ export function rainAt(values: Float32Array, x: number, y: number): number {
 }
 
 /** Farebné plochy s ostrými hranicami tried; pod 0,1 mm je mapa biela ako na SHMÚ. */
-export function paintRain(canvas: HTMLCanvasElement, values: Float32Array, zoom = 3) {
+export function paintRain(canvas: HTMLCanvasElement, values: Float32Array, zoom = 2) {
   const w = RAIN_GRID.cols * zoom;
   const h = RAIN_GRID.rows * zoom;
   if (canvas.width !== w) canvas.width = w;

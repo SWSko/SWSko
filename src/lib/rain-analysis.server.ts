@@ -7,9 +7,9 @@ import { fetchPrecipPage } from "@/lib/shmu-precip-sums.server";
 import { fetchOpen, SHMU_RADAR_BASE } from "@/lib/shmu-radar.server";
 
 const stamp = (ms: number) => new Date(ms).toISOString().replace(/\D/g, "").slice(0, 14);
-/** „v2“ = verzia výpočtu: pri zmene mriežky ju zvýš, inak ostanú staré súbory. */
-const keyOf = (end: number) => `qpe/${stamp(end).slice(0, 8)}/${stamp(end).slice(8, 10)}_v2.json`;
-const dayKeyOf = (end: number) => keyOf(end).replace("_v2", "_den_v2");
+/** „v3“ = verzia výpočtu: pri zmene mriežky ju zvýš, inak ostanú staré súbory. */
+const keyOf = (end: number) => `qpe/${stamp(end).slice(0, 8)}/${stamp(end).slice(8, 10)}_v3.json`;
+const dayKeyOf = (end: number) => keyOf(end).replace("_v3", "_den_v3");
 
 /** Radarový úhrn za hodinu (produkt `pac01`, mm); null = SHMÚ ho nezverejnil. */
 async function fetchRadarHour(end: number): Promise<string | null> {
