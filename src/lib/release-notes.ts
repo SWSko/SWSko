@@ -19,6 +19,12 @@ export type ReleaseNote = {
 
 export const RELEASE_NOTES: ReleaseNote[] = [
   {
+    id: "2027-01-02-tabulka-snehu",
+    area: "Hlásenia",
+    title: "Tabuľka snehu ako obrázok",
+    text: "V hláseniach snehu od ľudí si môžeš stiahnuť aj tabuľku okresov podľa nadmorskej výšky, pre Facebook aj Instagram Story. Tlačidlo je pod tabuľkou.",
+  },
+  {
     id: "2027-01-02-akcie-pod-mapou",
     area: "Mapy",
     title: "Prehľadnejšie mapy",

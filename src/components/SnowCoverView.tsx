@@ -26,6 +26,8 @@ import { selectSnowMapData, type SnowMapSource } from "@/lib/snow-map-source";
 import { stationSnowImagePoints } from "@/lib/snow-image-common";
 import SnowForm from "@/components/SnowForm";
 import SnowImageExport from "@/components/SnowImageExport";
+import SnowTableExport from "@/components/SnowTableExport";
+import { SNOW_ELEVATION_BANDS, snowTable } from "@/lib/snow-table";
 import ShareButtons from "@/components/ShareButtons";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import {
@@ -35,13 +37,6 @@ import {
   DialogHeader,
   DialogTitle,
 } from "@/components/ui/dialog";
-
-const BANDS = [
-  { label: "do 300 m", min: -Infinity, max: 300 },
-  { label: "300–600 m", min: 300, max: 600 },
-  { label: "600–900 m", min: 600, max: 900 },
-  { label: "nad 900 m", min: 900, max: Infinity },
-] as const;
 
 const SnowMap = lazyRetry(() => import("@/components/SnowMap"));
 
@@ -197,22 +192,7 @@ export default function SnowCoverView({ embedded = false }: { embedded?: boolean
       }))
       .sort((a, b) => b.max - a.max);
   }, [points]);
-  const matrix = useMemo(() => {
-    const m = new Map<string, SnowPoint[]>();
-    for (const p of points) if (p.okres) m.set(p.okres, [...(m.get(p.okres) ?? []), p]);
-    return [...m.entries()]
-      .map(([okres, ps]) => ({
-        okres,
-        max: Math.max(...ps.map((p) => p.depth)),
-        cells: BANDS.map((b) => {
-          const d = ps
-            .filter((p) => p.elevation != null && p.elevation >= b.min && p.elevation < b.max)
-            .map((p) => p.depth);
-          return d.length ? { max: Math.max(...d), n: d.length } : null;
-        }),
-      }))
-      .sort((a, b) => b.max - a.max);
-  }, [points]);
+  const matrix = useMemo(() => snowTable(points), [points]);
   const unknownElev = points.filter((p) => p.elevation == null).length;
   const photoPoints = listPoints.filter((p) => p.photo);
 
@@ -410,7 +390,7 @@ export default function SnowCoverView({ embedded = false }: { embedded?: boolean
                   <thead>
                     <tr className="text-left text-xs text-muted-foreground">
                       <th className="px-2 py-2 sm:px-3">Okres</th>
-                      {BANDS.map((b) => (
+                      {SNOW_ELEVATION_BANDS.map((b) => (
                         <th key={b.label} className="px-0.5 py-2 text-center sm:px-2">
                           <span className="sm:hidden">
                             {b.label.replace(" m", "").replace("do ", "<").replace("nad ", ">")}
@@ -460,6 +440,9 @@ export default function SnowCoverView({ embedded = false }: { embedded?: boolean
                 <p className="mt-2 text-xs text-muted-foreground">
                   {unknownElev} hlásení zatiaľ bez nadmorskej výšky ráta len do stĺpca Max.
                 </p>
+              ) : null}
+              {matrix.length ? (
+                <SnowTableExport rows={matrix} reports={points.length} hours={hours} />
               ) : null}
             </TabsContent>
             <TabsContent value="hlasenia">
