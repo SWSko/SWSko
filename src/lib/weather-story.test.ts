@@ -7,6 +7,7 @@ import {
   frameOfMoment,
   momentAt,
   spreadLabels,
+  stepHour,
   storyDataSchema,
   storyFrames,
   storyRangeError,
@@ -67,6 +68,23 @@ describe("obdobie príbehu", () => {
       expect(f.length).toBeLessThanOrEqual(73);
       expect(f.at(-1)).toBe(from + hours * H);
     }
+  });
+});
+
+describe("posun po hodinách", () => {
+  const start = new Date(from + 20 * MIN).toISOString();
+  const times = Array.from({ length: 12 }, (_, i) =>
+    new Date(from + (30 + i * 10) * MIN).toISOString(),
+  );
+  const at = (i: number) => (Date.parse(times[i]!) - from) / MIN;
+  it("skáče na celé hodiny a zastaví sa na krajoch", () => {
+    const data = { from: start, times };
+    expect(at(stepHour(data, null, 1))).toBe(60);
+    expect(at(stepHour(data, 4, 1))).toBe(120);
+    expect(at(stepHour(data, 9, 1))).toBe(140);
+    expect(at(stepHour(data, null, -1))).toBe(120);
+    expect(at(stepHour(data, 9, -1))).toBe(60);
+    expect(stepHour(data, 3, -1)).toBe(0);
   });
 });
 

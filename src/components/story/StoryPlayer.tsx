@@ -1,24 +1,20 @@
 import { useEffect, useId, useMemo, useRef, useState } from "react";
 import { useQuery } from "@tanstack/react-query";
-import { PauseIcon, PlayIcon } from "lucide-react";
 import { loadGeo } from "@/lib/geo-cache";
 import { makeProjection, polygonsOf } from "@/lib/report-image";
 import { STORY_RADAR, storyRadarPixels } from "@/lib/story-radar";
 import {
-  barColor,
-  barHeights,
   frameOfMoment,
   momentAt,
   spreadLabels,
-  STORY_BARS,
   textOn,
-  storyClock,
   storyLegend,
   storyTime,
   storyView,
   type StoryData,
 } from "@/lib/weather-story";
 import { StoryNums } from "@/components/story/StoryHeader";
+import { StoryTimeline } from "@/components/story/StoryTimeline";
 import { StoryPlace } from "@/components/story/StoryPlace";
 
 const W = 1000;
@@ -41,7 +37,7 @@ export function StoryPlayer({ data }: { data: StoryData }) {
   /** null = zhrnutie celého obdobia */
   const [frame, setFrame] = useState<number | null>(null);
   const [playing, setPlaying] = useState(false);
-  const [width, setWidth] = useState(700);
+  const [width, setWidth] = useState(360);
   const stage = useRef<HTMLDivElement>(null);
   const clip = useId();
   const geo = useQuery({
@@ -95,7 +91,6 @@ export function StoryPlayer({ data }: { data: StoryData }) {
 
   const view = useMemo(() => storyView(data, frame), [data, frame]);
   const radar = useMemo(() => (view.radar ? radarUrl(view.radar) : null), [view.radar]);
-  const heights = useMemo(() => barHeights(data), [data]);
   const unit = W / width;
   const dots = useMemo(() => {
     if (!shapes) return [];
@@ -115,7 +110,6 @@ export function StoryPlayer({ data }: { data: StoryData }) {
     setPlaying(true);
   };
   const clock = frame == null ? "Celé obdobie" : storyTime(data, data.times[frame]!);
-  const hours = axisHours(data, width);
 
   return (
     <div>
@@ -189,73 +183,22 @@ export function StoryPlayer({ data }: { data: StoryData }) {
               <p className="text-sm text-destructive">Mapu sa nepodarilo načítať. Obnov stránku.</p>
             )}
           </div>
-          <div className="mt-3 grid grid-cols-[3.25rem_minmax(0,1fr)] items-center gap-3">
-            <button
-              type="button"
-              onClick={toggle}
-              aria-label={playing ? "Zastaviť" : "Prehrať"}
-              className="grid h-13 w-13 place-items-center rounded-full bg-primary text-primary-foreground focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring"
-            >
-              {playing ? (
-                <PauseIcon className="h-6 w-6" aria-hidden />
-              ) : (
-                <PlayIcon className="ml-0.5 h-6 w-6" aria-hidden />
-              )}
-            </button>
-            <div>
-              <div className="relative h-18 rounded has-focus-visible:outline-2 has-focus-visible:outline-offset-2 has-focus-visible:outline-ring">
-                <div className="flex h-full items-end gap-px sm:gap-0.5" aria-hidden>
-                  {heights.map((h, i) => (
-                    <span
-                      key={i}
-                      className="flex-1 rounded-t-sm"
-                      style={{
-                        height: `${h * 100}%`,
-                        background: barColor(data.kind, data.series[i]!),
-                        opacity: frame == null || i === frame ? 1 : i < frame ? 0.65 : 0.25,
-                      }}
-                    />
-                  ))}
-                </div>
-                <input
-                  type="range"
-                  min={0}
-                  max={count - 1}
-                  value={frame ?? count - 1}
-                  onChange={(e) => jump(Number(e.target.value))}
-                  aria-label="Čas"
-                  aria-valuetext={clock}
-                  className="absolute inset-0 m-0 h-full w-full cursor-ew-resize opacity-0"
-                />
-              </div>
-              <div className="relative mt-1 h-4 text-xs text-muted-foreground tabular-nums">
-                {hours.map((h) => (
-                  <span
-                    key={h.at}
-                    className="absolute -translate-x-1/2 whitespace-nowrap"
-                    style={{ left: `${h.at}%` }}
-                  >
-                    {h.label}
-                  </span>
-                ))}
-              </div>
-            </div>
-          </div>
-          <div className="mt-4 text-xs text-muted-foreground sm:flex sm:items-end sm:justify-between sm:gap-6 sm:text-[13px]">
-            <ul className="flex grow gap-0.5 sm:max-w-md">
-              {storyLegend(data.kind).map((l) => (
-                <li key={l.label} className="min-w-0 flex-1">
-                  <i
-                    className="block h-1.5 rounded-sm"
-                    style={{ background: l.color }}
-                    aria-hidden
-                  />
-                  <span className="mt-1 block whitespace-nowrap">{l.label}</span>
-                </li>
-              ))}
-            </ul>
-            <p className="mt-2 sm:mt-0">Stĺpce: {STORY_BARS[data.kind]}</p>
-          </div>
+          <ul className="mt-3 flex gap-0.5 text-xs text-muted-foreground sm:text-[13px]">
+            {storyLegend(data.kind).map((l) => (
+              <li key={l.label} className="min-w-0 flex-1">
+                <i className="block h-1.5 rounded-sm" style={{ background: l.color }} aria-hidden />
+                <span className="mt-1 block whitespace-nowrap">{l.label}</span>
+              </li>
+            ))}
+          </ul>
+          <StoryTimeline
+            data={data}
+            frame={frame}
+            playing={playing}
+            width={width}
+            onJump={jump}
+            onToggle={toggle}
+          />
           <StoryNums data={data} className="mt-5 grid sm:hidden" />
         </div>
         <div>
@@ -328,19 +271,4 @@ function Pills({ dots, unit, small }: { dots: Mark[]; unit: number; small: boole
       </g>
     );
   });
-}
-
-/** Popisy celých hodín pod stĺpcami; poloha v percentách. */
-function axisHours(data: StoryData, width: number) {
-  const from = Date.parse(data.from);
-  const span = Date.parse(data.to) - from;
-  const most = Math.max(3, Math.floor(width / 62));
-  const step = [1, 2, 3, 4, 6, 8, 12].find((h) => span / 3_600_000 / h <= most) ?? 12;
-  const out: { at: number; label: string }[] = [];
-  for (let t = Math.ceil(from / 3_600_000) * 3_600_000; t <= from + span; t += 3_600_000) {
-    const hour = Number(storyClock(t).split(":")[0]);
-    const at = ((t - from) / span) * 100;
-    if (hour % step === 0 && at > 2 && at < 98) out.push({ at, label: `${hour} h` });
-  }
-  return out;
 }

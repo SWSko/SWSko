@@ -1,5 +1,6 @@
 import { useEffect, useId, useMemo, useRef, useState } from "react";
-import { barColor, storyTime, type StoryData } from "@/lib/weather-story";
+import { HourButtons } from "@/components/story/StoryTimeline";
+import { axisHours, barColor, seriesText, storyTime, type StoryData } from "@/lib/weather-story";
 
 const dec = (v: number) => v.toFixed(1).replace(".", ",").replace("-", "−");
 
@@ -20,6 +21,8 @@ export function StoryPlace({ data }: { data: StoryData }) {
     return [...list].sort((a, b) => a.name.localeCompare(b.name, "sk"));
   }, [data, storm]);
   const [name, setName] = useState("");
+  /** zvolený čas; null = čas najvyššej hodnoty */
+  const [at, setAt] = useState<number | null>(null);
   const box = useRef<HTMLDivElement>(null);
   const [width, setWidth] = useState(600);
   useEffect(() => {
@@ -53,12 +56,12 @@ export function StoryPlace({ data }: { data: StoryData }) {
         </div>
         <div ref={box} className="min-w-0">
           {place ? (
-            <Curve data={data} place={place} width={width} />
+            <Curve data={data} place={place} width={width} at={at} onJump={setAt} />
           ) : (
             <p className="text-sm text-muted-foreground">
               {storm
-                ? "Vyber okres a uvidíš, kedy v ňom bolo najviac bleskov."
-                : "Vyber stanicu a uvidíš jej priebeh aj poradie medzi ostatnými."}
+                ? "Vyber okres a uvidíš, koľko bleskov v ňom bolo v ktorú hodinu."
+                : "Vyber stanicu a uvidíš, čo namerala v ktorú hodinu, aj jej poradie medzi ostatnými."}
             </p>
           )}
         </div>
@@ -97,61 +100,125 @@ function sentence(data: StoryData, p: Place, all: Place[]) {
     : `Spolu padlo ${dec(max)} mm.${place}`;
 }
 
-function Curve({ data, place, width }: { data: StoryData; place: Place; width: number }) {
-  const H = 150;
+const valueText = (data: StoryData, v: number | null) =>
+  v == null ? "bez údaja" : data.kind === "rain" ? `spolu ${dec(v)} mm` : seriesText(data.kind, v);
+
+function Curve({
+  data,
+  place,
+  width,
+  at,
+  onJump,
+}: {
+  data: StoryData;
+  place: Place;
+  width: number;
+  at: number | null;
+  onJump: (at: number) => void;
+}) {
+  const H = 130;
+  const BASE = 106;
   const values = shown(data, place);
   const nums = values.flatMap((v) => (v == null ? [] : [v]));
   const max = Math.max(...nums);
   const min = data.kind === "temp" ? Math.min(...nums) : 0;
   const span = Math.max(max - min, data.kind === "wind" ? 54 : 1);
-  const x = (i: number) => 8 + (i * (width - 16)) / (values.length - 1);
-  const y = (v: number) => 122 - ((v - min) / span) * 92;
+  const last = values.length - 1;
+  const x = (i: number) => 8 + (i * (width - 16)) / last;
+  const y = (v: number) => BASE - 4 - ((v - min) / span) * 88;
+  const t0 = Date.parse(data.times[0]!);
+  const t1 = Date.parse(data.times[last]!);
   let d = "";
   let pen = false;
   values.forEach((v, i) => {
     if (v != null) d += `${pen ? "L" : "M"}${x(i).toFixed(1)} ${y(v).toFixed(1)}`;
     pen = v != null;
   });
-  const i = values.indexOf(max);
+  const i = Math.min(at ?? values.indexOf(max), last);
+  const value = values[i] ?? null;
+  const time = storyTime(data, data.times[i]!);
   return (
-    <svg
-      viewBox={`0 0 ${width} ${H}`}
-      className="h-auto w-full"
-      role="img"
-      aria-label={`Priebeh: ${place.name}`}
-    >
-      {data.kind === "wind" && (
-        <>
-          <line x1={0} x2={width} y1={y(54)} y2={y(54)} stroke="#f2c230" strokeDasharray="4 5" />
-          <text x={4} y={y(54) - 5} fontSize={12} className="fill-muted-foreground">
-            54 km/h, silný vietor
-          </text>
-        </>
-      )}
-      <path d={d} fill="none" strokeWidth={2.5} strokeLinejoin="round" className="stroke-primary" />
-      <circle cx={x(i)} cy={y(max)} r={5} fill={barColor(data.kind, max)} />
-      <text
-        x={Math.max(26, Math.min(width - 26, x(i)))}
-        y={y(max) - 10}
-        textAnchor="middle"
-        fontSize={14}
-        fontWeight={700}
-        className="fill-foreground"
-      >
-        {data.kind === "temp" || data.kind === "rain" ? dec(max) : max}
-      </text>
-      <text x={4} y={H - 4} fontSize={12} className="fill-muted-foreground">
-        {storyTime(data, data.from)}
-      </text>
-      <text
-        x={width - 4}
-        y={H - 4}
-        textAnchor="end"
-        fontSize={12}
-        className="fill-muted-foreground"
-      >
-        {storyTime(data, data.to)}
-      </text>
-    </svg>
+    <div>
+      <div className="flex min-h-9 items-center justify-between gap-2 text-sm">
+        <p className="tabular-nums text-muted-foreground">
+          {time}: <b className="font-semibold text-foreground">{valueText(data, value)}</b>
+        </p>
+        <HourButtons data={data} frame={i} onJump={onJump} />
+      </div>
+      <div className="relative rounded has-focus-visible:outline-2 has-focus-visible:outline-offset-2 has-focus-visible:outline-ring">
+        <svg viewBox={`0 0 ${width} ${H}`} className="block h-auto w-full" aria-hidden>
+          {axisHours(data, width).map((h) => {
+            const hx = x(((h.t - t0) / (t1 - t0)) * last);
+            if (hx < 0 || hx > width) return null;
+            return (
+              <g key={h.t}>
+                <line
+                  x1={hx}
+                  x2={hx}
+                  y1={h.label ? 6 : BASE - 5}
+                  y2={BASE}
+                  className={h.label ? "stroke-border/60" : "stroke-border"}
+                />
+                {h.label && hx > 16 && hx < width - 16 && (
+                  <text
+                    x={hx}
+                    y={H - 7}
+                    textAnchor="middle"
+                    fontSize={11}
+                    className="fill-muted-foreground tabular-nums"
+                  >
+                    {h.label}
+                  </text>
+                )}
+              </g>
+            );
+          })}
+          <line x1={0} x2={width} y1={BASE} y2={BASE} className="stroke-border" />
+          {data.kind === "wind" && (
+            <>
+              <line
+                x1={0}
+                x2={width}
+                y1={y(54)}
+                y2={y(54)}
+                stroke="#f2c230"
+                strokeDasharray="4 5"
+              />
+              <text x={4} y={y(54) - 5} fontSize={11} className="fill-muted-foreground">
+                54 km/h, silný vietor
+              </text>
+            </>
+          )}
+          <path
+            d={d}
+            fill="none"
+            strokeWidth={2}
+            strokeLinejoin="round"
+            className="stroke-primary"
+          />
+          <line x1={x(i)} x2={x(i)} y1={4} y2={BASE} className="stroke-foreground/70" />
+          {value != null && (
+            <circle
+              cx={x(i)}
+              cy={y(value)}
+              r={5}
+              fill={barColor(data.kind, value)}
+              strokeWidth={1.5}
+              className="stroke-foreground"
+            />
+          )}
+        </svg>
+        <input
+          type="range"
+          min={0}
+          max={last}
+          value={i}
+          onChange={(e) => onJump(Number(e.target.value))}
+          aria-label={`Čas, ${place.name}`}
+          aria-valuetext={`${time}, ${valueText(data, value)}`}
+          className="absolute inset-0 m-0 h-full w-full cursor-ew-resize touch-pan-y opacity-0"
+        />
+      </div>
+    </div>
   );
 }

@@ -748,6 +748,40 @@ export function barColor(kind: StoryKind, v: number): string {
   if (kind === "wind") return pick(WIND_COLORS, v) ?? QUIET;
   return kind === "rain" ? "#3b9ff0" : "#f2c230";
 }
+/** Hodnota stĺpca aj s jednotkou. */
+export function seriesText(kind: StoryKind, v: number): string {
+  if (kind === "wind") return `${v} km/h`;
+  if (kind === "temp") return `${dec(v)} °C`;
+  return kind === "rain" ? `${v.toFixed(2).replace(".", ",")} mm` : `${int(v)} ${bleskov(v)}`;
+}
+/** Celé hodiny na osi; poloha v percentách, popis má len každá niekoľká, aby sa neprekrývali. */
+export function axisHours(data: Pick<StoryData, "from" | "to">, width: number) {
+  const from = Date.parse(data.from);
+  const span = Date.parse(data.to) - from;
+  const most = Math.max(3, Math.floor(width / 46));
+  const step = [1, 2, 3, 4, 6, 8, 12].find((h) => span / 3_600_000 / h <= most) ?? 12;
+  const out: { t: number; at: number; label: string }[] = [];
+  for (let t = Math.ceil(from / 3_600_000) * 3_600_000; t <= from + span; t += 3_600_000) {
+    const hour = Number(storyClock(t).split(":")[0]);
+    const at = ((t - from) / span) * 100;
+    out.push({ t, at, label: hour % step === 0 && at > 2 && at < 98 ? `${hour}:00` : "" });
+  }
+  return out;
+}
+/** Snímka najbližšej celej hodiny pred alebo po aktuálnej; `null` = celé obdobie. */
+export function stepHour(
+  data: Pick<StoryData, "from" | "times">,
+  frame: number | null,
+  dir: 1 | -1,
+): number {
+  const HOUR = 60 * MIN;
+  const times = data.times.map((t) => Date.parse(t));
+  const last = times.length - 1;
+  const now = frame == null ? (dir > 0 ? Date.parse(data.from) : times[last]!) : times[frame]!;
+  const target = dir > 0 ? Math.floor(now / HOUR + 1) * HOUR : Math.ceil(now / HOUR - 1) * HOUR;
+  const i = times.findIndex((t) => t >= target);
+  return i < 0 ? last : i;
+}
 /** Výšky stĺpcov 0 – 1. Teploty majú spodok pri najnižšej hodnote, ostatné pri nule. */
 export function barHeights(data: Pick<StoryData, "kind" | "series">): number[] {
   const max = Math.max(...data.series);

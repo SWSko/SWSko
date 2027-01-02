@@ -19,6 +19,12 @@ export type ReleaseNote = {
 
 export const RELEASE_NOTES: ReleaseNote[] = [
   {
+    id: "2027-01-02-pribeh-hodiny",
+    area: "Príbehy",
+    title: "Príbeh hodinu po hodine",
+    text: "Vyber si v príbehu svoju stanicu a ťahaním po grafe zistíš, čo namerala v ktorú hodinu. Hodiny pribudli aj v grafe pod mapou.",
+  },
+  {
     id: "2027-01-02-pribeh-vetra-okresy",
     area: "Príbehy",
     title: "Príbeh vetra bez dier",
