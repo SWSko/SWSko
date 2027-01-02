@@ -9,7 +9,7 @@ const RainAnalysisMap = lazyRetry(() => import("@/components/RainAnalysisMap"));
 
 const TITLE = "Úhrn zrážok za 24 hodín";
 const DESCRIPTION =
-  "Koľko napršalo na Slovensku za posledných 24 hodín. Farebná mapa z radaru a zrážkomerov SHMÚ, s posuvníkom, obrázkom a videom.";
+  "Úhrn zrážok na Slovensku za posledných 24 hodín. Farebná mapa z radaru a zrážkomerov SHMÚ, s posuvníkom, obrázkom a videom.";
 
 export const Route = createFileRoute("/zrazky_/analyza-24h")({
   ssr: false,
@@ -33,7 +33,7 @@ function RainAnalysisPage() {
   return (
     <MapPageLayout
       title={TITLE}
-      description="Farby ukazujú, koľko kde napršalo. Posúvaj čas alebo klikni na miesto a uvidíš hodnotu."
+      description="Farby ukazujú úhrn zrážok, teda dažďa aj roztopeného snehu. Posúvaj čas alebo klikni na miesto a uvidíš hodnotu."
       icon={Layers}
       tone="precip"
       controls={<PrecipViewNav active="total" />}

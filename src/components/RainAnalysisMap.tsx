@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useRef, useState } from "react";
+import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { useQuery } from "@tanstack/react-query";
 import { GeoJSON, MapContainer, Marker, Pane, Popup, useMap, useMapEvent } from "react-leaflet";
 import L from "leaflet";
@@ -12,7 +12,15 @@ import { SocialDialog } from "@/components/SocialDownloads";
 import { Button } from "@/components/ui/button";
 import { useRainAnalysis, type RainDay } from "@/hooks/useRainAnalysis";
 import { mapAspectClass } from "@/lib/map-area";
-import { fmtRain, HOUR, RAIN_HOURS, rainPeaks, rainTotalAt } from "@/lib/rain-analysis";
+import {
+  fmtRain,
+  gaugeTotalAt,
+  HOUR,
+  RAIN_HOURS,
+  rainPeaks,
+  rainTotalAt,
+  type RainGauge,
+} from "@/lib/rain-analysis";
 import { paintRain, rainAt, RAIN_BOUNDS, RAIN_GRID, toCell } from "@/lib/rain-grid";
 import { loadRainBorders } from "@/lib/rain-borders";
 import { rainClock, rainMoment } from "@/lib/rain-time";
@@ -45,6 +53,58 @@ function RainOverlay({ values }: { values: Float32Array }) {
   }, [map]);
   useEffect(() => paintRain(canvas.current!, values), [values]);
   return null;
+}
+
+/** Od tohto priblíženia sa namiesto najvyšších odhadov ukážu namerané hodnoty. */
+const GAUGE_ZOOM = 9;
+const chip = (text: string, background: string, color: string) =>
+  L.divIcon({
+    className: "sws-bare-icon",
+    html: `<span style="display:grid;place-items:center;height:20px;border-radius:10px;background:${background};color:${color};font:700 12px system-ui;box-shadow:0 0 0 1px #0b1422">${text}</span>`,
+    iconSize: [34, 20],
+    iconAnchor: [17, 10],
+  });
+
+/** Namerané úhrny vo výreze; blízke stanice sa vynechajú, aby sa čísla neprekrývali. */
+function Gauges({
+  day,
+  hour,
+  onZoom,
+}: {
+  day: RainDay;
+  hour: number;
+  onZoom: (z: number) => void;
+}) {
+  const map = useMap();
+  const [shown, setShown] = useState<RainGauge[]>([]);
+  const update = useCallback(() => {
+    onZoom(map.getZoom());
+    if (map.getZoom() < GAUGE_ZOOM) return setShown([]);
+    const view = map.getBounds().pad(0.1);
+    const placed: L.Point[] = [];
+    setShown(
+      day.gauges.filter((g) => {
+        if (!view.contains([g.lat, g.lon])) return false;
+        const p = map.latLngToLayerPoint([g.lat, g.lon]);
+        if (placed.some((q) => Math.abs(p.x - q.x) < 38 && Math.abs(p.y - q.y) < 22)) return false;
+        placed.push(p);
+        return true;
+      }),
+    );
+  }, [map, day, onZoom]);
+  useEffect(update, [update]);
+  useMapEvent("moveend", update);
+  return shown.map((g) => {
+    const text = fmtRain(gaugeTotalAt(g, hour));
+    return (
+      <Marker
+        key={`${g.lat}-${g.lon}-${text}`}
+        position={[g.lat, g.lon]}
+        interactive={false}
+        icon={chip(text, "#ffffff", "#0b1422")}
+      />
+    );
+  });
 }
 
 type Spot = { lat: number; lon: number };
@@ -83,6 +143,8 @@ export default function RainAnalysisMap() {
   });
   const [hour, setHour] = useState(RAIN_HOURS);
   const [playing, setPlaying] = useState(false);
+  const [zoom, setZoom] = useState(7);
+  const zoomed = zoom >= GAUGE_ZOOM;
   const [share, setShare] = useState(false);
 
   useEffect(() => {
@@ -132,19 +194,16 @@ export default function RainAnalysisMap() {
               </>
             )}
           </Pane>
-          {peaks.map((p) => (
-            <Marker
-              key={`${p.lat}-${p.lon}-${fmtRain(p.mm)}`}
-              position={[p.lat, p.lon]}
-              interactive={false}
-              icon={L.divIcon({
-                className: "sws-bare-icon",
-                html: `<span style="display:grid;place-items:center;height:20px;border-radius:10px;background:#0b1422;color:#fff;font:700 12px system-ui">${fmtRain(p.mm)}</span>`,
-                iconSize: [34, 20],
-                iconAnchor: [17, 10],
-              })}
-            />
-          ))}
+          {data && <Gauges day={data} hour={hour} onZoom={setZoom} />}
+          {!zoomed &&
+            peaks.map((p) => (
+              <Marker
+                key={`${p.lat}-${p.lon}-${fmtRain(p.mm)}`}
+                position={[p.lat, p.lon]}
+                interactive={false}
+                icon={chip(fmtRain(p.mm), "#0b1422", "#ffffff")}
+              />
+            ))}
           {values && <Probe values={values} okres={okres} />}
           <MapFullscreen />
         </MapContainer>
@@ -174,6 +233,11 @@ export default function RainAnalysisMap() {
         <Timeline day={data} hour={hour} playing={playing} onJump={jump} onToggle={toggle} />
       )}
       <RainLegend />
+      <p className="mt-1 text-xs text-muted-foreground">
+        {zoomed
+          ? "Biele čísla sú úhrny namerané zrážkomermi, farba je odhad."
+          : "Priblíž si mapu a uvidíš hodnoty namerané zrážkomermi."}
+      </p>
       <MapActionBar>
         <MapAction
           label="Stiahnuť obrázok"
@@ -193,7 +257,7 @@ export default function RainAnalysisMap() {
 
       {peaks.length > 0 && (
         <section className="mt-4 text-sm">
-          <h2 className="font-semibold">Kde napršalo najviac</h2>
+          <h2 className="font-semibold">Najvyšší úhrn zrážok</h2>
           <ol className="mt-1.5 grid gap-x-8 gap-y-1 sm:grid-cols-2">
             {peaks.map((p) => (
               <li key={`${p.lat}-${p.lon}`} className="flex justify-between gap-3">

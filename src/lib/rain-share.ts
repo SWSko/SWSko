@@ -112,7 +112,7 @@ async function createCanvas(day: RainDay, format: VideoFormat) {
   text(b, "mm", width - M, L.legend - 10, "600 20px", PALETTE.muted, "right");
   text(
     b,
-    `Zdroj: SHMÚ, odhad z radaru a ${day.gauges} zrážkomerov`,
+    `Zdroj: SHMÚ, odhad z radaru a ${day.gauges.length} zrážkomerov`,
     M,
     L.foot,
     "500 22px",
@@ -189,7 +189,7 @@ async function createCanvas(day: RainDay, format: VideoFormat) {
         text(ctx, `okres ${p.okres}`, M + i * col, L.peaks + 30, "500 21px", PALETTE.muted);
       });
     } else if (peaks.length) {
-      text(ctx, "Najviac napršalo", M, L.peaks, "700 32px");
+      text(ctx, "Najvyšší úhrn zrážok", M, L.peaks, "700 32px");
       peaks.forEach((p, i) => {
         const y = L.peaks + 54 + i * 48;
         text(ctx, `okres ${p.okres}`, M, y, "500 30px", PALETTE.muted);

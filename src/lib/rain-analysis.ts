@@ -16,11 +16,12 @@ export type RainHour = {
   gauges: [id: string, lat: number, lon: number, mm: number][];
 };
 type Gauge = { lat: number; lon: number; x: number; y: number; mm: number[]; radar: number[] };
+export type RainGauge = { lat: number; lon: number; totals: number[] };
 export type RainAnalysis = {
   /** úhrn od začiatku obdobia po koniec 1., 2. … hodiny */
   totals: Float32Array[];
-  /** koľko zrážkomerov sa použilo */
-  gauges: number;
+  /** použité zrážkomery a ich namerané úhrny od začiatku obdobia po koniec každej hodiny */
+  gauges: RainGauge[];
   /** konce hodín, pre ktoré chýba radar */
   missing: number[];
 };
@@ -139,8 +140,8 @@ export function analyseRain(hours: RainHour[]): RainAnalysis {
   gauges = all.filter((g) => !isFaulty(g, all));
   const trust = radarTrust(gauges);
 
-  // váhy zrážkomerov stačí rátať v každej tretej bunke, medzi nimi sa menia plynule
-  const G = 3;
+  // váhy zrážkomerov stačí rátať v každej piatej bunke, medzi nimi sa menia plynule
+  const G = 5;
   const gc = Math.ceil(C / G) + 1;
   const gr = Math.ceil(R / G) + 1;
   const H = hours.length;
@@ -208,7 +209,10 @@ export function analyseRain(hours: RainHour[]): RainAnalysis {
     }
   return {
     totals: totals.map(smooth),
-    gauges: gauges.length,
+    gauges: gauges.map(({ lat, lon, mm }) => {
+      let total = 0;
+      return { lat, lon, totals: mm.map((v) => (total += v)) };
+    }),
     missing: hours.filter((h) => !h.radar).map((h) => h.end),
   };
 }
@@ -222,6 +226,13 @@ export function rainTotalAt({ totals }: RainAnalysis, hour: number): Float32Arra
   if (!after) return new Float32Array(N);
   if (!f) return after;
   return after.map((v, k) => (before?.[k] ?? 0) * (1 - f) + v * f);
+}
+
+/** Nameraný úhrn zrážkomera v desatinnom čase. */
+export function gaugeTotalAt({ totals }: RainGauge, hour: number): number {
+  const before = totals[Math.floor(hour) - 1] ?? 0;
+  const after = totals[Math.ceil(hour) - 1] ?? 0;
+  return before + (after - before) * (hour % 1);
 }
 
 export type RainPeak = { lat: number; lon: number; mm: number; okres: string };

@@ -1,6 +1,7 @@
 import { describe, expect, it } from "vitest";
 import {
   analyseRain,
+  gaugeTotalAt,
   HOUR,
   isEmptyHour,
   lastRainHour,
@@ -44,7 +45,10 @@ describe("analýza zrážok", () => {
   it("upraví radar podľa zrážkomerov a ďaleko od nich ho nechá tak", () => {
     const hours = [1, 2].map((h) => ({ end: h * HOUR, radar: field(1), gauges: gauges(() => 3) }));
     const a = analyseRain(hours);
-    expect(a.gauges).toBe(96);
+    expect(a.gauges).toHaveLength(96);
+    expect(a.gauges[0]!.totals).toEqual([3, 6]);
+    expect(gaugeTotalAt(a.gauges[0]!, 1.5)).toBe(4.5);
+    expect(gaugeTotalAt(a.gauges[0]!, 0)).toBe(0);
     expect(at(a.totals[1]!, 48.7, 19.4)).toBeCloseTo(6, 0);
     expect(at(a.totals[0]!, 48.7, 19.4)).toBeCloseTo(3, 0);
     expect(at(a.totals[1]!, 49.9, 16.4)).toBeCloseTo(2, 0);
@@ -64,7 +68,7 @@ describe("analýza zrážok", () => {
     const a = analyseRain([
       { end: HOUR, radar: field(8), gauges: gauges((i) => (i === 44 ? 0 : 10)) },
     ]);
-    expect(a.gauges).toBe(95);
+    expect(a.gauges).toHaveLength(95);
   });
   it("bez radaru aj bez staníc v jednej hodine počíta ďalej", () => {
     const a = analyseRain([

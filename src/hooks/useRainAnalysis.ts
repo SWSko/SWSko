@@ -20,7 +20,7 @@ async function loadHour(end: number, signal: AbortSignal): Promise<RainHour> {
   const hit = done.get(end);
   if (hit) return hit;
   for (let attempt = 0; ; attempt++) {
-    const res = await fetch(`/api/public/rain-analysis/hour?t=${end}`, { signal });
+    const res = await fetch(`/api/public/rain-analysis/hour?v=2&t=${end}`, { signal });
     if (res.ok) {
       const hour = (await res.json()) as RainHour;
       if (hour.radar && hour.gauges.length >= MIN_GAUGES) done.set(end, hour);

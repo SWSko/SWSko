@@ -1,13 +1,13 @@
 /**
- * Mriežka analýzy zrážok: výrez radarového kompozitu SHMÚ okolo Slovenska (bunka asi 1,6 km)
+ * Mriežka analýzy zrážok: výrez radarového kompozitu SHMÚ okolo Slovenska (bunka asi 1 km)
  * v Mercatorovej projekcii, teda priamo použiteľná na webovej mape.
  */
 const SOURCE = { cols: 2270, rows: 1560, west: 13.599969, east: 23.800022 };
 const SOURCE_LAT = { south: 46.0469, north: 50.7 };
-const STEP = 5;
+const STEP = 3;
 const X0 = 600;
 const Y0 = 245;
-export const RAIN_GRID = { cols: 298, rows: 178 };
+export const RAIN_GRID = { cols: 496, rows: 296 };
 const CELLS = RAIN_GRID.cols * RAIN_GRID.rows;
 
 const merc = (lat: number) => Math.atanh(Math.sin((lat * Math.PI) / 180));
@@ -105,8 +105,13 @@ export const RAIN_SCALE: { mm: number; color: string }[] = [
   { mm: 100, color: "#740100" },
   { mm: 300, color: "#53017c" },
 ];
-const RGB = RAIN_SCALE.map(({ color }) => Number.parseInt(color.slice(1), 16));
-const DRY = 0xffffff;
+/** Farba (v poradí bajtov ABGR) pre každú desatinu milimetra; všetky hranice tried sú na desatiny. */
+const COLORS = Uint32Array.from({ length: 3001 }, (_, tenths) => {
+  const hex =
+    RAIN_SCALE.filter(({ mm }) => Math.round(mm * 10) <= tenths).at(-1)?.color ?? "#ffffff";
+  const rgb = Number.parseInt(hex.slice(1), 16);
+  return (0xff000000 | ((rgb & 255) << 16) | (rgb & 0xff00) | (rgb >> 16)) >>> 0;
+});
 
 /** Hodnota medzi stredmi buniek [mm]. */
 export function rainAt(values: Float32Array, x: number, y: number): number {
@@ -125,7 +130,7 @@ export function rainAt(values: Float32Array, x: number, y: number): number {
 }
 
 /** Farebné plochy s ostrými hranicami tried; pod 0,1 mm je mapa biela ako na SHMÚ. */
-export function paintRain(canvas: HTMLCanvasElement, values: Float32Array, zoom = 4) {
+export function paintRain(canvas: HTMLCanvasElement, values: Float32Array, zoom = 3) {
   const w = RAIN_GRID.cols * zoom;
   const h = RAIN_GRID.rows * zoom;
   if (canvas.width !== w) canvas.width = w;
@@ -133,18 +138,25 @@ export function paintRain(canvas: HTMLCanvasElement, values: Float32Array, zoom 
   const ctx = canvas.getContext("2d");
   if (!ctx) return;
   const image = ctx.createImageData(w, h);
-  const px = image.data;
-  for (let y = 0; y < h; y++)
+  const px = new Uint32Array(image.data.buffer);
+  // ten istý výpočet ako `rainAt`, len sa riadok a stĺpec neráta pre každý bod znova
+  const { cols, rows } = RAIN_GRID;
+  const axis = (n: number, size: number) =>
+    Array.from({ length: n }, (_, k) => {
+      const at = Math.min(size - 1, Math.max(0, (k + 0.5) / zoom - 0.5));
+      const cell = Math.min(size - 2, Math.floor(at));
+      return { cell, f: at - cell };
+    });
+  const xs = axis(w, cols);
+  const row = new Float64Array(cols);
+  axis(h, rows).forEach(({ cell, f }, y) => {
+    const i = cell * cols;
+    for (let c = 0; c < cols; c++) row[c] = values[i + c]! * (1 - f) + values[i + c + cols]! * f;
     for (let x = 0; x < w; x++) {
-      const v = rainAt(values, (x + 0.5) / zoom, (y + 0.5) / zoom);
-      let k = RAIN_SCALE.length - 1;
-      while (k >= 0 && RAIN_SCALE[k]!.mm > v) k--;
-      const rgb = RGB[k] ?? DRY;
-      const o = (y * w + x) * 4;
-      px[o] = rgb >> 16;
-      px[o + 1] = (rgb >> 8) & 255;
-      px[o + 2] = rgb & 255;
-      px[o + 3] = 255;
+      const at = xs[x]!;
+      const v = row[at.cell]! * (1 - at.f) + row[at.cell + 1]! * at.f;
+      px[y * w + x] = COLORS[Math.min(3000, Math.floor(v * 10))]!;
     }
+  });
   ctx.putImageData(image, 0, 0);
 }
