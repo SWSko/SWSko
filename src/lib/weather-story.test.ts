@@ -107,6 +107,39 @@ describe("skladanie príbehu", () => {
     const frame = frameOfMoment(s.data, m!.at);
     expect(s.data.moments[momentAt(s.data, frame)]).toBe(m);
   });
+  it("vietor: okres bez stanice dostane odhad z okolia, vlastné meranie má prednosť", () => {
+    const station = (id: string, okres: string, lat: number, lon: number, v: number) => ({
+      id,
+      name: id,
+      lat,
+      lon,
+      okres,
+      mountain: false,
+      values: [v, v],
+    });
+    const base = build(
+      "wind",
+      6,
+      slots(6, () => ({ gust: [20, from + H] })),
+    ).data;
+    // Ružomberok nemá stanicu, jeho susedia namerali 80 km/h; v Brezne namerali len 20
+    const view = storyView(
+      {
+        ...base,
+        times: base.times.slice(0, 2),
+        stations: [
+          station("a", "Martin", 49.06, 18.92, 80),
+          station("b", "Liptovský Mikuláš", 49.08, 19.62, 80),
+          station("c", "Dolný Kubín", 49.21, 19.3, 80),
+          station("d", "Brezno", 48.8, 19.64, 20),
+        ],
+      },
+      1,
+    );
+    expect(view.fills["Ružomberok"]).toBe(view.fills["Martin"]);
+    expect(view.fills["Brezno"]).toBeUndefined();
+    expect(view.note).toBe("silný vietor nameraný v 3 okresoch");
+  });
   it("teploty: viac dní má vlastný názov a zimná mapa ukazuje najnižšie hodnoty", () => {
     const s = build(
       "temp",

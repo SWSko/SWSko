@@ -76,6 +76,9 @@ function StoryPage() {
         {s.data.kind === "rain" || s.data.kind === "temp"
           ? " Farba okresu je odhad z okolitých staníc."
           : ""}
+        {s.data.kind === "wind"
+          ? " Okres bez vlastnej stanice mimo hôr má farbu odhadnutú z okolitých staníc."
+          : ""}
       </p>
     </div>
   );

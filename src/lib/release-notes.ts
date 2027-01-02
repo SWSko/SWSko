@@ -19,6 +19,12 @@ export type ReleaseNote = {
 
 export const RELEASE_NOTES: ReleaseNote[] = [
   {
+    id: "2027-01-02-pribeh-vetra-okresy",
+    area: "Príbehy",
+    title: "Príbeh vetra bez dier",
+    text: "V príbehoch o vetre sú vyfarbené aj okresy bez meteostanice, podľa staníc v okolí. Pribudla aj farba pre vietor od 40 km/h.",
+  },
+  {
     id: "2027-01-02-aktuality-na-uvode",
     area: "Úvod",
     title: "Aktuality na úvode",

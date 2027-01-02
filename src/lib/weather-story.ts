@@ -441,7 +441,7 @@ function wind({ gusts, ends, frameOf, to }: Context): Made {
       {
         value: String(reached.size),
         unit: okresov(reached.size),
-        label: "so silným vetrom mimo hôr",
+        label: "kde stanice mimo hôr namerali silný vietor",
       },
       {
         value: String(strongHours),
@@ -701,6 +701,7 @@ const WIND_COLORS: [number, string][] = [
   [90, "#ea4335"],
   [72, "#f58a2c"],
   [WIND_STRONG, "#f2c230"],
+  [40, "#6fae7a"],
 ];
 const RAIN_COLORS: [number, string][] = [
   [50, "#d946ef"],
@@ -806,16 +807,28 @@ export function storyView(data: StoryData, frame: number | null): StoryView {
   }
   if (data.kind === "wind") {
     const reach: Record<string, number> = {};
+    const low: Point[] = [];
     for (const s of data.stations) {
       const seen = s.values.slice(0, i + 1).flatMap((v) => (v == null ? [] : [v]));
       const most = Math.max(0, ...seen);
-      if (!s.mountain && most >= WIND_STRONG) reach[s.okres] = Math.max(reach[s.okres] ?? 0, most);
+      if (!s.mountain && seen.length) {
+        reach[s.okres] = Math.max(reach[s.okres] ?? 0, most);
+        low.push({ lat: s.lat, lon: s.lon, value: most });
+      }
       const v = frame == null ? (seen.length ? most : null) : s.values[i];
       if (v != null) dot(s, v, String(v), pick(WIND_COLORS, v) ?? QUIET, v >= WIND_STRONG);
     }
-    for (const [okres, v] of Object.entries(reach)) view.fills[okres] = pick(WIND_COLORS, v)!;
-    const n = Object.keys(reach).length;
-    view.note = n ? `${n} ${okresov(n)} so silným vetrom` : "mimo hôr zatiaľ pokojnejšie";
+    // okres bez vlastnej stanice dostane odhad z okolia, inak by medzi susedmi ostal prázdny
+    fillDistricts(view, low, (v) => pick(WIND_COLORS, v));
+    for (const [okres, v] of Object.entries(reach)) {
+      const color = pick(WIND_COLORS, v);
+      if (color) view.fills[okres] = color;
+      else delete view.fills[okres];
+    }
+    const n = Object.values(reach).filter((v) => v >= WIND_STRONG).length;
+    view.note = n
+      ? `silný vietor nameraný v ${n} ${n === 1 ? "okrese" : "okresoch"}`
+      : "mimo hôr zatiaľ pokojnejšie";
   } else if (data.kind === "rain") {
     for (const s of data.stations) {
       const seen = s.values.slice(0, i + 1).filter((v) => v != null);
@@ -875,11 +888,8 @@ function labelOrder(data: StoryData, dots: StoryDot[]): StoryDot[] {
 }
 
 /** Farba okresu je odhad z okolitých staníc (váha podľa vzdialenosti). */
-function fillDistricts(
-  view: StoryView,
-  dots: StoryDot[],
-  color: (v: number) => string | undefined,
-) {
+type Point = { lat: number; lon: number; value: number };
+function fillDistricts(view: StoryView, dots: Point[], color: (v: number) => string | undefined) {
   if (!dots.length) return;
   for (const c of DISTRICT_CENTERS) {
     let sum = 0;
