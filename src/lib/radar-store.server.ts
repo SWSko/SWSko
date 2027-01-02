@@ -11,7 +11,7 @@ const BUCKET = "radar";
 const KEEP_DAYS = 2;
 
 const known = new Set<string>();
-let bucketReady: Promise<void> | null = null;
+let bucketReady = false;
 let lastPurge = 0;
 
 /** `20261212/T_PABV23_C_LZIB_20261212101000.hdf` → `shmu/20261212/T_PABV23_C_LZIB_20261212101000_c2.png`
@@ -42,11 +42,11 @@ export async function isStored(key: string): Promise<boolean> {
 
 async function admin(): Promise<SupabaseClient<Database>> {
   const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
-  bucketReady ??= supabaseAdmin.storage
-    .createBucket(BUCKET, { public: true })
-    .then(() => undefined)
-    .catch(() => undefined); // už existuje
-  await bucketReady;
+  // nečakáme na Promise inej požiadavky: tá mohla medzitým zaniknúť
+  if (!bucketReady) {
+    await supabaseAdmin.storage.createBucket(BUCKET, { public: true }).catch(() => undefined); // už existuje
+    bucketReady = true;
+  }
   return supabaseAdmin;
 }
 

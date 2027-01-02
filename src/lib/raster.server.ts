@@ -10,6 +10,7 @@ import { decode as decodePng, encode as encodePng } from "fast-png";
 import jpeg from "jpeg-js";
 import * as opentypeNs from "opentype.js";
 import type { Font } from "opentype.js";
+import { sharedLoad } from "@/lib/shared-load";
 
 // opentype.js sa v dev (CJS) a v produkčnom builde (ESM) rieši rôzne — podporíme oba tvary.
 const opentypeMod = ((opentypeNs as unknown as { default?: unknown }).default ?? opentypeNs) as {
@@ -359,20 +360,19 @@ const FONT_URLS: Record<number, string> = {
   900: "https://cdn.jsdelivr.net/npm/@expo-google-fonts/inter@0.2.3/Inter_900Black.ttf",
 };
 
-const fontCache = new Map<number, Promise<Font>>();
+const fontCache = new Map<number, Font>();
+const fontInflight = new Map<number, Promise<Font>>();
 
 export async function loadFont(weight: 400 | 700 | 900): Promise<Font> {
-  let p = fontCache.get(weight);
-  if (!p) {
-    p = (async () => {
-      const res = await fetch(FONT_URLS[weight]!);
-      if (!res.ok) throw new Error(`font HTTP ${res.status}`);
-      return parseFont(await res.arrayBuffer());
-    })();
-    p.catch(() => fontCache.delete(weight));
-    fontCache.set(weight, p);
-  }
-  return p;
+  const hit = fontCache.get(weight);
+  if (hit) return hit;
+  return sharedLoad(fontInflight, weight, async () => {
+    const res = await fetch(FONT_URLS[weight]!);
+    if (!res.ok) throw new Error(`font HTTP ${res.status}`);
+    const font = parseFont(await res.arrayBuffer());
+    fontCache.set(weight, font);
+    return font;
+  });
 }
 
 export type TextOptions = {

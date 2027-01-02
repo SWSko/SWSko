@@ -3,6 +3,8 @@
  * a stropom veľkosti hodnoty – šetrí volania na externé API bez rizika,
  * že pamäť porastie do nekonečna.
  */
+import { sharedLoad } from "@/lib/shared-load";
+
 type Entry<T> = { value: T; expiresAt: number };
 
 const MAX_ENTRIES = 200;
@@ -43,23 +45,14 @@ export async function cached<T>(key: string, ttlMs: number, loader: () => Promis
   }
   if (hit) store.delete(key);
 
-  const running = inflight.get(key) as Promise<T> | undefined;
-  if (running) return running;
-
-  const p = (async () => {
-    try {
-      const value = await loader();
-      if (isCacheable(value)) {
-        store.set(key, { value, expiresAt: Date.now() + ttlMs });
-        prune(Date.now());
-      }
-      return value;
-    } finally {
-      inflight.delete(key);
+  return sharedLoad(inflight as Map<string, Promise<T>>, key, async () => {
+    const value = await loader();
+    if (isCacheable(value)) {
+      store.set(key, { value, expiresAt: Date.now() + ttlMs });
+      prune(Date.now());
     }
-  })();
-  inflight.set(key, p);
-  return p;
+    return value;
+  });
 }
 
 /** Odkiaľ prišla hodnota: pamäť tejto inštancie, zdieľaná cache alebo čerstvé načítanie. */
@@ -165,37 +158,29 @@ export async function edgeCached<T>(
   }
   if (hit) store.delete(key);
 
-  const running = inflight.get(key) as Promise<T> | undefined;
-  if (running) {
-    options.onSource?.("memory");
-    return running;
-  }
-
-  const p = (async () => {
-    try {
-      const shared = await readEdge<T>(key);
-      if (shared) {
-        store.set(key, shared);
-        prune(Date.now());
-        options.onSource?.("edge");
-        return shared.value;
-      }
-      const value = await loader();
-      if (isCacheable(value)) {
-        store.set(key, { value, expiresAt: Date.now() + ttlMs });
-        prune(Date.now());
-        if (!isEmptyValue(value) && (options.shouldStore?.(value) ?? true)) {
-          await writeEdge(key, value, ttlMs);
-        }
-      }
-      options.onSource?.("fresh");
-      return value;
-    } finally {
-      inflight.delete(key);
+  // ak dáta načíta iná súbežná požiadavka, pre túto prišli z pamäte
+  let source: CacheSource = "memory";
+  const value = await sharedLoad(inflight as Map<string, Promise<T>>, key, async () => {
+    const shared = await readEdge<T>(key);
+    if (shared) {
+      store.set(key, shared);
+      prune(Date.now());
+      source = "edge";
+      return shared.value;
     }
-  })();
-  inflight.set(key, p);
-  return p;
+    const value = await loader();
+    if (isCacheable(value)) {
+      store.set(key, { value, expiresAt: Date.now() + ttlMs });
+      prune(Date.now());
+      if (!isEmptyValue(value) && (options.shouldStore?.(value) ?? true)) {
+        await writeEdge(key, value, ttlMs);
+      }
+    }
+    source = "fresh";
+    return value;
+  });
+  options.onSource?.(source);
+  return value;
 }
 
 /** Len pre testy: vyprázdni pamäť, akoby odpovedala iná inštancia servera. */

@@ -2,6 +2,7 @@ import type { CountryCode } from "@/lib/countries";
 import type { SupabaseClient } from "@supabase/supabase-js";
 import type { Database } from "@/integrations/supabase/types";
 import type { PushRow } from "@/lib/notifications.server";
+import { sharedLoad } from "@/lib/shared-load";
 import { okresWithNeighbors, normalizeOkres } from "@/lib/okres-neighbors";
 
 export type PushKind =
@@ -81,7 +82,8 @@ const PAGE = 1000;
 /** Zoznam id v jednej požiadavke (dĺžka URL) */
 const CHUNK = 150;
 const DATA_TTL_MS = 30_000;
-const dataCache = new WeakMap<object, { at: number; data: Promise<TargetingData> }>();
+const dataCache = new WeakMap<object, { at: number; data: TargetingData }>();
+const dataInflight = new WeakMap<object, Promise<TargetingData>>();
 
 /**
  * Odbery, profily a role na jeden beh. Jeden beh (napr. búrky v 10 okresoch) volá
@@ -90,10 +92,12 @@ const dataCache = new WeakMap<object, { at: number; data: Promise<TargetingData>
 async function loadTargetingData(supabaseAdmin: Admin): Promise<TargetingData> {
   const hit = dataCache.get(supabaseAdmin);
   if (hit && Date.now() - hit.at < DATA_TTL_MS) return hit.data;
-  const data = fetchTargetingData(supabaseAdmin);
-  dataCache.set(supabaseAdmin, { at: Date.now(), data });
-  data.catch(() => dataCache.delete(supabaseAdmin));
-  return data;
+  return sharedLoad(dataInflight, supabaseAdmin as object, async () => {
+    const at = Date.now();
+    const data = await fetchTargetingData(supabaseAdmin);
+    dataCache.set(supabaseAdmin, { at, data });
+    return data;
+  });
 }
 
 async function fetchTargetingData(supabaseAdmin: Admin): Promise<TargetingData> {

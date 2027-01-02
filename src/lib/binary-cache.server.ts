@@ -2,6 +2,8 @@
  * Malá LRU cache pre binárne dáta (napr. hotové PNG radaru) v pamäti servera.
  * Zdieľaná `cached()` cache serializuje hodnoty cez JSON, čo pre bajty nefunguje.
  */
+import { sharedLoad } from "@/lib/shared-load";
+
 type Entry = { value: Uint8Array; meta: Record<string, string>; expiresAt: number };
 
 const MAX_ENTRIES = 24;
@@ -22,23 +24,14 @@ export async function cachedBinary(
   }
   if (hit) store.delete(key);
 
-  const running = inflight.get(key);
-  if (running) return running;
-
-  const p = (async () => {
-    try {
-      const out = await loader();
-      store.set(key, { value: out.value, meta: out.meta, expiresAt: Date.now() + ttlMs });
-      while (store.size > MAX_ENTRIES) {
-        const oldest = store.keys().next();
-        if (oldest.done) break;
-        store.delete(oldest.value);
-      }
-      return out;
-    } finally {
-      inflight.delete(key);
+  return sharedLoad(inflight, key, async () => {
+    const out = await loader();
+    store.set(key, { value: out.value, meta: out.meta, expiresAt: Date.now() + ttlMs });
+    while (store.size > MAX_ENTRIES) {
+      const oldest = store.keys().next();
+      if (oldest.done) break;
+      store.delete(oldest.value);
     }
-  })();
-  inflight.set(key, p);
-  return p;
+    return out;
+  });
 }

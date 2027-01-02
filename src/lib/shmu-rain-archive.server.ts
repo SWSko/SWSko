@@ -1,5 +1,6 @@
 import { archiveRainSlots, archiveHours, RAIN_HOUR_MS, type RainMinute } from "./shmu-rain-archive";
 import { type RangeRainRow, type PrecipRange } from "./precip-range";
+import { sharedLoad } from "./shared-load";
 import { SHMU_STATION_MAP } from "./shmu-stations";
 
 const cache = new Map<number, { at: number; rows: RangeRainRow[] }>();
@@ -120,11 +121,8 @@ async function fetchHour(start: number): Promise<RangeRainRow[]> {
   return rows;
 }
 export async function warmRainHour(start: number): Promise<RangeRainRow[]> {
-  const running = pending.get(start);
-  if (running) return running;
-  const task = fetchHour(start).finally(() => pending.delete(start));
-  pending.set(start, task);
-  return task;
+  // hodina sa môže sťahovať dlhšie a SHMÚ nechceme zaťažiť dvakrát
+  return sharedLoad(pending, start, () => fetchHour(start), 30_000);
 }
 /** Predvolene len úplné desaťminútovky (história staníc); `partial` pridá aj neúplné. */
 export async function loadArchiveRain(
