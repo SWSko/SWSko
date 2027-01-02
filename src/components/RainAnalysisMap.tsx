@@ -226,7 +226,7 @@ export default function RainAnalysisMap() {
             ) : (
               <p className="flex items-center gap-2">
                 <Loader2 className="h-5 w-5 animate-spin motion-reduce:animate-none" aria-hidden />
-                Načítavam zrážky: {progress} / {RAIN_HOURS} hodín
+                Načítavam zrážky{progress ? `: ${progress} / ${RAIN_HOURS} hodín` : "…"}
               </p>
             )}
           </div>

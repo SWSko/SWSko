@@ -175,6 +175,7 @@ import { Route as ApiPublicHooksStationRecordsRebuildRouteImport } from './route
 import { Route as ApiPublicHooksTempExtremesBackfillRouteImport } from './routes/api/public/hooks/temp-extremes-backfill'
 import { Route as ApiPublicHooksTempExtremesPollRouteImport } from './routes/api/public/hooks/temp-extremes-poll'
 import { Route as ApiPublicHooksWindPollRouteImport } from './routes/api/public/hooks/wind-poll'
+import { Route as ApiPublicRainAnalysisDayRouteImport } from './routes/api/public/rain-analysis/day'
 import { Route as ApiPublicRainAnalysisHourRouteImport } from './routes/api/public/rain-analysis/hour'
 import { Route as ApiPublicReportPhotoNameRouteImport } from './routes/api/public/report-photo/$name'
 import { Route as ApiPublicSnowPhotoNameRouteImport } from './routes/api/public/snow-photo/$name'
@@ -1072,6 +1073,12 @@ const ApiPublicHooksWindPollRoute = ApiPublicHooksWindPollRouteImport.update({
   path: '/api/public/hooks/wind-poll',
   getParentRoute: () => rootRouteImport,
 } as any)
+const ApiPublicRainAnalysisDayRoute =
+  ApiPublicRainAnalysisDayRouteImport.update({
+    id: '/api/public/rain-analysis/day',
+    path: '/api/public/rain-analysis/day',
+    getParentRoute: () => rootRouteImport,
+  } as any)
 const ApiPublicRainAnalysisHourRoute =
   ApiPublicRainAnalysisHourRouteImport.update({
     id: '/api/public/rain-analysis/hour',
@@ -1341,6 +1348,7 @@ export interface FileRoutesByFullPath {
   '/api/public/hooks/temp-extremes-backfill': typeof ApiPublicHooksTempExtremesBackfillRoute
   '/api/public/hooks/temp-extremes-poll': typeof ApiPublicHooksTempExtremesPollRoute
   '/api/public/hooks/wind-poll': typeof ApiPublicHooksWindPollRoute
+  '/api/public/rain-analysis/day': typeof ApiPublicRainAnalysisDayRoute
   '/api/public/rain-analysis/hour': typeof ApiPublicRainAnalysisHourRoute
   '/api/public/report-photo/$name': typeof ApiPublicReportPhotoNameRoute
   '/api/public/snow-photo/$name': typeof ApiPublicSnowPhotoNameRoute
@@ -1520,6 +1528,7 @@ export interface FileRoutesByTo {
   '/api/public/hooks/temp-extremes-backfill': typeof ApiPublicHooksTempExtremesBackfillRoute
   '/api/public/hooks/temp-extremes-poll': typeof ApiPublicHooksTempExtremesPollRoute
   '/api/public/hooks/wind-poll': typeof ApiPublicHooksWindPollRoute
+  '/api/public/rain-analysis/day': typeof ApiPublicRainAnalysisDayRoute
   '/api/public/rain-analysis/hour': typeof ApiPublicRainAnalysisHourRoute
   '/api/public/report-photo/$name': typeof ApiPublicReportPhotoNameRoute
   '/api/public/snow-photo/$name': typeof ApiPublicSnowPhotoNameRoute
@@ -1708,6 +1717,7 @@ export interface FileRoutesById {
   '/api/public/hooks/temp-extremes-backfill': typeof ApiPublicHooksTempExtremesBackfillRoute
   '/api/public/hooks/temp-extremes-poll': typeof ApiPublicHooksTempExtremesPollRoute
   '/api/public/hooks/wind-poll': typeof ApiPublicHooksWindPollRoute
+  '/api/public/rain-analysis/day': typeof ApiPublicRainAnalysisDayRoute
   '/api/public/rain-analysis/hour': typeof ApiPublicRainAnalysisHourRoute
   '/api/public/report-photo/$name': typeof ApiPublicReportPhotoNameRoute
   '/api/public/snow-photo/$name': typeof ApiPublicSnowPhotoNameRoute
@@ -1896,6 +1906,7 @@ export interface FileRouteTypes {
     | '/api/public/hooks/temp-extremes-backfill'
     | '/api/public/hooks/temp-extremes-poll'
     | '/api/public/hooks/wind-poll'
+    | '/api/public/rain-analysis/day'
     | '/api/public/rain-analysis/hour'
     | '/api/public/report-photo/$name'
     | '/api/public/snow-photo/$name'
@@ -2075,6 +2086,7 @@ export interface FileRouteTypes {
     | '/api/public/hooks/temp-extremes-backfill'
     | '/api/public/hooks/temp-extremes-poll'
     | '/api/public/hooks/wind-poll'
+    | '/api/public/rain-analysis/day'
     | '/api/public/rain-analysis/hour'
     | '/api/public/report-photo/$name'
     | '/api/public/snow-photo/$name'
@@ -2262,6 +2274,7 @@ export interface FileRouteTypes {
     | '/api/public/hooks/temp-extremes-backfill'
     | '/api/public/hooks/temp-extremes-poll'
     | '/api/public/hooks/wind-poll'
+    | '/api/public/rain-analysis/day'
     | '/api/public/rain-analysis/hour'
     | '/api/public/report-photo/$name'
     | '/api/public/snow-photo/$name'
@@ -2401,6 +2414,7 @@ export interface RootRouteChildren {
   ApiPublicHooksTempExtremesBackfillRoute: typeof ApiPublicHooksTempExtremesBackfillRoute
   ApiPublicHooksTempExtremesPollRoute: typeof ApiPublicHooksTempExtremesPollRoute
   ApiPublicHooksWindPollRoute: typeof ApiPublicHooksWindPollRoute
+  ApiPublicRainAnalysisDayRoute: typeof ApiPublicRainAnalysisDayRoute
   ApiPublicRainAnalysisHourRoute: typeof ApiPublicRainAnalysisHourRoute
   ApiPublicReportPhotoNameRoute: typeof ApiPublicReportPhotoNameRoute
   ApiPublicSnowPhotoNameRoute: typeof ApiPublicSnowPhotoNameRoute
@@ -3586,6 +3600,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof ApiPublicHooksWindPollRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/api/public/rain-analysis/day': {
+      id: '/api/public/rain-analysis/day'
+      path: '/api/public/rain-analysis/day'
+      fullPath: '/api/public/rain-analysis/day'
+      preLoaderRoute: typeof ApiPublicRainAnalysisDayRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/api/public/rain-analysis/hour': {
       id: '/api/public/rain-analysis/hour'
       path: '/api/public/rain-analysis/hour'
@@ -4026,6 +4047,7 @@ const rootRouteChildren: RootRouteChildren = {
     ApiPublicHooksTempExtremesBackfillRoute,
   ApiPublicHooksTempExtremesPollRoute: ApiPublicHooksTempExtremesPollRoute,
   ApiPublicHooksWindPollRoute: ApiPublicHooksWindPollRoute,
+  ApiPublicRainAnalysisDayRoute: ApiPublicRainAnalysisDayRoute,
   ApiPublicRainAnalysisHourRoute: ApiPublicRainAnalysisHourRoute,
   ApiPublicReportPhotoNameRoute: ApiPublicReportPhotoNameRoute,
   ApiPublicSnowPhotoNameRoute: ApiPublicSnowPhotoNameRoute,

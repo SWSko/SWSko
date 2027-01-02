@@ -30,8 +30,32 @@ async function loadHour(end: number, signal: AbortSignal): Promise<RainHour> {
   }
 }
 
+const analyse = (hours: RainHour[]): RainDay => ({
+  ...analyseRain(hours),
+  from: hours[0]!.end - HOUR,
+  to: hours.at(-1)!.end,
+});
+
+/** Posledný deň z hotového súboru, aby sa pri čakaní na novú hodinu nerátal znova. */
+let ready: RainDay | null = null;
+
+/** Všetkých 24 hodín naraz; null, ak súbor ešte nie je pripravený. */
+async function loadReadyDay(end: number, signal: AbortSignal): Promise<RainDay | null> {
+  if (ready?.to === end) return ready;
+  const hours = await fetch(`/api/public/rain-analysis/day?v=2&t=${end}`, { signal })
+    .then((res) => (res.status === 200 ? (res.json() as Promise<RainHour[]>) : null))
+    .catch((e: unknown) => {
+      if (signal.aborted) throw e;
+      return null;
+    });
+  return hours?.length === RAIN_HOURS ? (ready = analyse(hours)) : null;
+}
+
 async function loadDay(signal: AbortSignal, onProgress: (n: number) => void): Promise<RainDay> {
   let to = lastRainHour();
+  // kým sa pripravuje nová hodina, ukáže sa hneď úhrn o hodinu starší
+  const day = (await loadReadyDay(to, signal)) ?? (await loadReadyDay(to - HOUR, signal));
+  if (day) return day;
   const hours = new Map<number, RainHour>();
   const load = async (end: number) => {
     const hour = await loadHour(end, signal).catch((e): RainHour => {
@@ -62,7 +86,7 @@ async function loadDay(signal: AbortSignal, onProgress: (n: number) => void): Pr
   for (const end of done.keys()) if (end < ends[0]!) done.delete(end);
   // prehliadač stihne vykresliť priebeh skôr, než sa začne počítať
   await new Promise((r) => setTimeout(r));
-  return { ...analyseRain(list), from: ends[0]! - HOUR, to };
+  return analyse(list);
 }
 
 /** Analýza zrážok za posledných 24 celých hodín; sama sa obnoví, keď pribudne ďalšia. */
@@ -82,8 +106,11 @@ export function useRainAnalysis() {
     placeholderData: (previous) => previous,
     staleTime: Infinity,
     gcTime: 10 * 60_000,
-    // hodiny, ktoré sa nepodarilo načítať, sa skúsia znova; ostatné sú už uložené
-    refetchInterval: (q) => (q.state.data?.missing.length ? 2 * 60_000 : false),
+    // chýbajúce hodiny a novšia hodina sa skúšajú znova; ostatné sú už uložené
+    refetchInterval: (q) => {
+      const data = q.state.data;
+      return data && (data.missing.length || data.to < lastRainHour()) ? 2 * 60_000 : false;
+    },
     refetchOnWindowFocus: false,
     retry: 1,
   });
