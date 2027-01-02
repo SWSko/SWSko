@@ -19,6 +19,12 @@ export type ReleaseNote = {
 
 export const RELEASE_NOTES: ReleaseNote[] = [
   {
+    id: "2027-01-02-aktuality-na-uvode",
+    area: "Úvod",
+    title: "Aktuality na úvode",
+    text: "Na úvodnej stránke nad rekordmi dňa vidíš tri najnovšie aktuality. Ťuknutím sa otvorí celý článok.",
+  },
+  {
     id: "2027-01-02-tabulka-snehu",
     area: "Hlásenia",
     title: "Tabuľka snehu ako obrázok",

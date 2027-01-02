@@ -17,6 +17,8 @@ export const sk = {
   "home.measuredAt": "meranie o {time}",
   "home.dayRecords": "Rekordy dňa {place}",
   "home.dayRecordsSk": "Rekordy dňa na Slovensku",
+  "home.latestArticles": "Aktuality",
+  "home.allArticles": "Všetky aktuality",
   "home.lightningToday": "Blesky dnes",
   "home.wholeCountry": "celé Slovensko",
   "home.tempsExcludeMountains": "Teplota vzduchu mimo horských staníc.",

@@ -11,6 +11,7 @@ import HereNow from "@/components/HereNow";
 import StaleDataNotice from "@/components/StaleDataNotice";
 import HomeDistrictWarnings from "@/components/HomeDistrictWarnings";
 import HomeDayRecords from "@/components/HomeDayRecords";
+import HomeLatestArticles from "@/components/HomeLatestArticles";
 
 import HomeTemperatureMap from "@/components/HomeTemperatureMap";
 import HomeLatestForecast from "@/components/HomeLatestForecast";
@@ -161,6 +162,9 @@ function SkHome() {
         </SectionBoundary>
       </div>
       <SeasonalShortcuts />
+      <SectionBoundary>
+        <HomeLatestArticles />
+      </SectionBoundary>
       <SectionBoundary>
         <HomeDayRecords />
       </SectionBoundary>

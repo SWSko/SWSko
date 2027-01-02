@@ -64,6 +64,26 @@ export const listArticles = createServerFn({ method: "GET" }).handler(async () =
     .parse((data ?? []).map((a) => ({ ...a, image_url: articleImage(a) })));
 });
 
+/** Najnovšie zverejnené aktuality pre malé okná na úvode. */
+export const listLatestArticles = createServerFn({ method: "GET" }).handler(async () => {
+  const supabase = createServerSupabaseClient();
+  const { data, error } = await supabase
+    .from("articles")
+    .select("id, title, slug, image_url, published_at, updated_at")
+    .eq("status", "published")
+    .order("published_at", { ascending: false, nullsFirst: false })
+    .limit(3);
+
+  if (error) throw error;
+  return (data ?? []).map((a) => ({
+    id: a.id as string,
+    title: a.title as string,
+    slug: a.slug as string,
+    published_at: a.published_at as string | null,
+    image_url: articleImage(a),
+  }));
+});
+
 export const getArticleBySlug = createServerFn({ method: "GET" })
   .validator((input: { slug: string }) => input)
   .handler(async ({ data }) => {
