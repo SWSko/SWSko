@@ -50,10 +50,17 @@ async function admin(): Promise<SupabaseClient<Database>> {
   return supabaseAdmin;
 }
 
-export async function storeRadarPng(key: string, png: Uint8Array): Promise<void> {
+export const storeRadarPng = (key: string, png: Uint8Array) =>
+  storeRadarFile(key, png, "image/png");
+
+export async function storeRadarFile(
+  key: string,
+  data: Uint8Array,
+  contentType: string,
+): Promise<void> {
   const db = await admin();
-  const { error } = await db.storage.from(BUCKET).upload(key, png, {
-    contentType: "image/png",
+  const { error } = await db.storage.from(BUCKET).upload(key, data, {
+    contentType,
     cacheControl: "31536000",
     upsert: true,
   });
@@ -69,12 +76,16 @@ async function purgeOld(db: SupabaseClient<Database>) {
   if (Date.now() - lastPurge < 3_600_000) return;
   lastPurge = Date.now();
   const cutoff = ymd(Date.now() - KEEP_DAYS * 86_400_000);
-  const { data: days } = await db.storage.from(BUCKET).list("shmu", { limit: 100 });
-  for (const d of days ?? []) {
-    if (!/^\d{8}$/.test(d.name) || d.name >= cutoff) continue;
-    const { data: files } = await db.storage.from(BUCKET).list(`shmu/${d.name}`, { limit: 1000 });
-    const paths = (files ?? []).map((f) => `shmu/${d.name}/${f.name}`);
-    for (let i = 0; i < paths.length; i += 100)
-      await db.storage.from(BUCKET).remove(paths.slice(i, i + 100));
+  // shmu = snímky radaru, qpe = hodinové úhrny zrážok
+  for (const folder of ["shmu", "qpe"]) {
+    const { data: days } = await db.storage.from(BUCKET).list(folder, { limit: 100 });
+    for (const d of days ?? []) {
+      if (!/^\d{8}$/.test(d.name) || d.name >= cutoff) continue;
+      const path = `${folder}/${d.name}`;
+      const { data: files } = await db.storage.from(BUCKET).list(path, { limit: 1000 });
+      const paths = (files ?? []).map((f) => `${path}/${f.name}`);
+      for (let i = 0; i < paths.length; i += 100)
+        await db.storage.from(BUCKET).remove(paths.slice(i, i + 100));
+    }
   }
 }

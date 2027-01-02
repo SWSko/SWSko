@@ -61,7 +61,7 @@ const TTL_MS = 5 * 60_000;
 const HOUR_MS = 3_600_000;
 
 /** Stránka SHMÚ s úhrnom za `hours` hodín k času `end`; null, ak taký úhrn nemá. */
-async function fetchPrecipPage(hours: number, end: number, signal: AbortSignal) {
+export async function fetchPrecipPage(hours: number, end: number, signal: AbortSignal) {
   const res = await fetch("https://www.shmu.sk/sk/?page=1&id=hydro_zra_all", {
     method: "POST",
     headers: {

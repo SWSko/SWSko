@@ -3,6 +3,7 @@ export const PAGE_TITLES: Record<string, string> = {
   radar: "Mapa – Radar zrážok",
   blesky: "Mapa – Blesky",
   zrazky: "Mapa – Zrážky",
+  "zrazky-analyza-24h": "Mapa – Úhrn zrážok 24 h",
   vietor: "Mapa – Vietor",
   hlasenia: "Mapa – Hlásenia",
   pocasie: "Teplota vzduchu",

@@ -111,6 +111,7 @@ import { Route as PredpovedeIdRouteImport } from './routes/predpovede.$id'
 import { Route as PribehyIndexRouteImport } from './routes/pribehy.index'
 import { Route as PribehySlugRouteImport } from './routes/pribehy.$slug'
 import { Route as WidgetRadarRouteImport } from './routes/widget.radar'
+import { Route as ZrazkyAnalyza24hRouteImport } from './routes/zrazky_.analyza-24h'
 import { Route as AuthenticatedAdminIndexRouteImport } from './routes/_authenticated/admin.index'
 import { Route as AuthenticatedAdminAerologiaRouteImport } from './routes/_authenticated/admin.aerologia'
 import { Route as AuthenticatedAdminAiObrazokRouteImport } from './routes/_authenticated/admin.ai-obrazok'
@@ -174,6 +175,7 @@ import { Route as ApiPublicHooksStationRecordsRebuildRouteImport } from './route
 import { Route as ApiPublicHooksTempExtremesBackfillRouteImport } from './routes/api/public/hooks/temp-extremes-backfill'
 import { Route as ApiPublicHooksTempExtremesPollRouteImport } from './routes/api/public/hooks/temp-extremes-poll'
 import { Route as ApiPublicHooksWindPollRouteImport } from './routes/api/public/hooks/wind-poll'
+import { Route as ApiPublicRainAnalysisHourRouteImport } from './routes/api/public/rain-analysis/hour'
 import { Route as ApiPublicReportPhotoNameRouteImport } from './routes/api/public/report-photo/$name'
 import { Route as ApiPublicSnowPhotoNameRouteImport } from './routes/api/public/snow-photo/$name'
 import { Route as ApiPublicTilesBasemapRouteImport } from './routes/api/public/tiles/basemap'
@@ -703,6 +705,11 @@ const WidgetRadarRoute = WidgetRadarRouteImport.update({
   path: '/widget/radar',
   getParentRoute: () => rootRouteImport,
 } as any)
+const ZrazkyAnalyza24hRoute = ZrazkyAnalyza24hRouteImport.update({
+  id: '/zrazky_/analyza-24h',
+  path: '/zrazky/analyza-24h',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const AuthenticatedAdminIndexRoute = AuthenticatedAdminIndexRouteImport.update({
   id: '/',
   path: '/',
@@ -1065,6 +1072,12 @@ const ApiPublicHooksWindPollRoute = ApiPublicHooksWindPollRouteImport.update({
   path: '/api/public/hooks/wind-poll',
   getParentRoute: () => rootRouteImport,
 } as any)
+const ApiPublicRainAnalysisHourRoute =
+  ApiPublicRainAnalysisHourRouteImport.update({
+    id: '/api/public/rain-analysis/hour',
+    path: '/api/public/rain-analysis/hour',
+    getParentRoute: () => rootRouteImport,
+  } as any)
 const ApiPublicReportPhotoNameRoute =
   ApiPublicReportPhotoNameRouteImport.update({
     id: '/api/public/report-photo/$name',
@@ -1256,6 +1269,7 @@ export interface FileRoutesByFullPath {
   '/predpovede/$id': typeof PredpovedeIdRoute
   '/pribehy/$slug': typeof PribehySlugRoute
   '/widget/radar': typeof WidgetRadarRoute
+  '/zrazky/analyza-24h': typeof ZrazkyAnalyza24hRoute
   '/aktuality/': typeof AktualityIndexRoute
   '/archiv/': typeof ArchivIndexRoute
   '/at/': typeof AtIndexRoute
@@ -1327,6 +1341,7 @@ export interface FileRoutesByFullPath {
   '/api/public/hooks/temp-extremes-backfill': typeof ApiPublicHooksTempExtremesBackfillRoute
   '/api/public/hooks/temp-extremes-poll': typeof ApiPublicHooksTempExtremesPollRoute
   '/api/public/hooks/wind-poll': typeof ApiPublicHooksWindPollRoute
+  '/api/public/rain-analysis/hour': typeof ApiPublicRainAnalysisHourRoute
   '/api/public/report-photo/$name': typeof ApiPublicReportPhotoNameRoute
   '/api/public/snow-photo/$name': typeof ApiPublicSnowPhotoNameRoute
   '/api/public/tiles/basemap': typeof ApiPublicTilesBasemapRoute
@@ -1433,6 +1448,7 @@ export interface FileRoutesByTo {
   '/predpovede/$id': typeof PredpovedeIdRoute
   '/pribehy/$slug': typeof PribehySlugRoute
   '/widget/radar': typeof WidgetRadarRoute
+  '/zrazky/analyza-24h': typeof ZrazkyAnalyza24hRoute
   '/aktuality': typeof AktualityIndexRoute
   '/archiv': typeof ArchivIndexRoute
   '/at': typeof AtIndexRoute
@@ -1504,6 +1520,7 @@ export interface FileRoutesByTo {
   '/api/public/hooks/temp-extremes-backfill': typeof ApiPublicHooksTempExtremesBackfillRoute
   '/api/public/hooks/temp-extremes-poll': typeof ApiPublicHooksTempExtremesPollRoute
   '/api/public/hooks/wind-poll': typeof ApiPublicHooksWindPollRoute
+  '/api/public/rain-analysis/hour': typeof ApiPublicRainAnalysisHourRoute
   '/api/public/report-photo/$name': typeof ApiPublicReportPhotoNameRoute
   '/api/public/snow-photo/$name': typeof ApiPublicSnowPhotoNameRoute
   '/api/public/tiles/basemap': typeof ApiPublicTilesBasemapRoute
@@ -1619,6 +1636,7 @@ export interface FileRoutesById {
   '/predpovede/$id': typeof PredpovedeIdRoute
   '/pribehy/$slug': typeof PribehySlugRoute
   '/widget/radar': typeof WidgetRadarRoute
+  '/zrazky_/analyza-24h': typeof ZrazkyAnalyza24hRoute
   '/aktuality/': typeof AktualityIndexRoute
   '/archiv/': typeof ArchivIndexRoute
   '/at/': typeof AtIndexRoute
@@ -1690,6 +1708,7 @@ export interface FileRoutesById {
   '/api/public/hooks/temp-extremes-backfill': typeof ApiPublicHooksTempExtremesBackfillRoute
   '/api/public/hooks/temp-extremes-poll': typeof ApiPublicHooksTempExtremesPollRoute
   '/api/public/hooks/wind-poll': typeof ApiPublicHooksWindPollRoute
+  '/api/public/rain-analysis/hour': typeof ApiPublicRainAnalysisHourRoute
   '/api/public/report-photo/$name': typeof ApiPublicReportPhotoNameRoute
   '/api/public/snow-photo/$name': typeof ApiPublicSnowPhotoNameRoute
   '/api/public/tiles/basemap': typeof ApiPublicTilesBasemapRoute
@@ -1805,6 +1824,7 @@ export interface FileRouteTypes {
     | '/predpovede/$id'
     | '/pribehy/$slug'
     | '/widget/radar'
+    | '/zrazky/analyza-24h'
     | '/aktuality/'
     | '/archiv/'
     | '/at/'
@@ -1876,6 +1896,7 @@ export interface FileRouteTypes {
     | '/api/public/hooks/temp-extremes-backfill'
     | '/api/public/hooks/temp-extremes-poll'
     | '/api/public/hooks/wind-poll'
+    | '/api/public/rain-analysis/hour'
     | '/api/public/report-photo/$name'
     | '/api/public/snow-photo/$name'
     | '/api/public/tiles/basemap'
@@ -1982,6 +2003,7 @@ export interface FileRouteTypes {
     | '/predpovede/$id'
     | '/pribehy/$slug'
     | '/widget/radar'
+    | '/zrazky/analyza-24h'
     | '/aktuality'
     | '/archiv'
     | '/at'
@@ -2053,6 +2075,7 @@ export interface FileRouteTypes {
     | '/api/public/hooks/temp-extremes-backfill'
     | '/api/public/hooks/temp-extremes-poll'
     | '/api/public/hooks/wind-poll'
+    | '/api/public/rain-analysis/hour'
     | '/api/public/report-photo/$name'
     | '/api/public/snow-photo/$name'
     | '/api/public/tiles/basemap'
@@ -2167,6 +2190,7 @@ export interface FileRouteTypes {
     | '/predpovede/$id'
     | '/pribehy/$slug'
     | '/widget/radar'
+    | '/zrazky_/analyza-24h'
     | '/aktuality/'
     | '/archiv/'
     | '/at/'
@@ -2238,6 +2262,7 @@ export interface FileRouteTypes {
     | '/api/public/hooks/temp-extremes-backfill'
     | '/api/public/hooks/temp-extremes-poll'
     | '/api/public/hooks/wind-poll'
+    | '/api/public/rain-analysis/hour'
     | '/api/public/report-photo/$name'
     | '/api/public/snow-photo/$name'
     | '/api/public/tiles/basemap'
@@ -2342,6 +2367,7 @@ export interface RootRouteChildren {
   PlZrazkyRoute: typeof PlZrazkyRoute
   PocasieOkresRoute: typeof PocasieOkresRoute
   WidgetRadarRoute: typeof WidgetRadarRoute
+  ZrazkyAnalyza24hRoute: typeof ZrazkyAnalyza24hRoute
   ArchivIndexRoute: typeof ArchivIndexRoute
   AtIndexRoute: typeof AtIndexRoute
   CzIndexRoute: typeof CzIndexRoute
@@ -2375,6 +2401,7 @@ export interface RootRouteChildren {
   ApiPublicHooksTempExtremesBackfillRoute: typeof ApiPublicHooksTempExtremesBackfillRoute
   ApiPublicHooksTempExtremesPollRoute: typeof ApiPublicHooksTempExtremesPollRoute
   ApiPublicHooksWindPollRoute: typeof ApiPublicHooksWindPollRoute
+  ApiPublicRainAnalysisHourRoute: typeof ApiPublicRainAnalysisHourRoute
   ApiPublicReportPhotoNameRoute: typeof ApiPublicReportPhotoNameRoute
   ApiPublicSnowPhotoNameRoute: typeof ApiPublicSnowPhotoNameRoute
   ApiPublicTilesBasemapRoute: typeof ApiPublicTilesBasemapRoute
@@ -3111,6 +3138,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof WidgetRadarRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/zrazky_/analyza-24h': {
+      id: '/zrazky_/analyza-24h'
+      path: '/zrazky/analyza-24h'
+      fullPath: '/zrazky/analyza-24h'
+      preLoaderRoute: typeof ZrazkyAnalyza24hRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/_authenticated/admin/': {
       id: '/_authenticated/admin/'
       path: '/'
@@ -3552,6 +3586,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof ApiPublicHooksWindPollRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/api/public/rain-analysis/hour': {
+      id: '/api/public/rain-analysis/hour'
+      path: '/api/public/rain-analysis/hour'
+      fullPath: '/api/public/rain-analysis/hour'
+      preLoaderRoute: typeof ApiPublicRainAnalysisHourRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/api/public/report-photo/$name': {
       id: '/api/public/report-photo/$name'
       path: '/api/public/report-photo/$name'
@@ -3948,6 +3989,7 @@ const rootRouteChildren: RootRouteChildren = {
   PlZrazkyRoute: PlZrazkyRoute,
   PocasieOkresRoute: PocasieOkresRoute,
   WidgetRadarRoute: WidgetRadarRoute,
+  ZrazkyAnalyza24hRoute: ZrazkyAnalyza24hRoute,
   ArchivIndexRoute: ArchivIndexRoute,
   AtIndexRoute: AtIndexRoute,
   CzIndexRoute: CzIndexRoute,
@@ -3984,6 +4026,7 @@ const rootRouteChildren: RootRouteChildren = {
     ApiPublicHooksTempExtremesBackfillRoute,
   ApiPublicHooksTempExtremesPollRoute: ApiPublicHooksTempExtremesPollRoute,
   ApiPublicHooksWindPollRoute: ApiPublicHooksWindPollRoute,
+  ApiPublicRainAnalysisHourRoute: ApiPublicRainAnalysisHourRoute,
   ApiPublicReportPhotoNameRoute: ApiPublicReportPhotoNameRoute,
   ApiPublicSnowPhotoNameRoute: ApiPublicSnowPhotoNameRoute,
   ApiPublicTilesBasemapRoute: ApiPublicTilesBasemapRoute,

@@ -19,6 +19,12 @@ export type ReleaseNote = {
 
 export const RELEASE_NOTES: ReleaseNote[] = [
   {
+    id: "2027-01-02-uhrn-zrazok-24h",
+    area: "Zrážky",
+    title: "Koľko napršalo za 24 hodín",
+    text: "Nová mapa v Zrážkach farebne ukazuje úhrn z radaru a zrážkomerov. Môžeš posúvať čas a stiahnuť si obrázok alebo video.",
+  },
+  {
     id: "2027-01-02-pribeh-hodiny",
     area: "Príbehy",
     title: "Príbeh hodinu po hodine",

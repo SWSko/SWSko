@@ -9,7 +9,8 @@ import { dbzColor } from "@/lib/dbz-colors";
 import * as hdf5 from "jsfive";
 import { encode as encodePng } from "fast-png";
 
-const BASE = "https://opendata.shmu.sk/meteorology/weather/radar/composite/skcomp";
+export const SHMU_RADAR_BASE =
+  "https://opendata.shmu.sk/meteorology/weather/radar/composite/skcomp";
 export type ShmuProduct = "cappi2km" | "zmax";
 /** Predvolený produkt: CAPPI 2 km lepšie zodpovedá zrážkam pri zemi. */
 export const SHMU_DEFAULT_PRODUCT: ShmuProduct = "cappi2km";
@@ -28,7 +29,7 @@ export function productOfFile(file: string): ShmuProduct {
  * prostredia HTTPS odmietnu. Skúsime HTTPS a pri chybe TLS spadneme na HTTP
  * (ide o verejné, needitovateľné dátové súbory).
  */
-async function fetchOpen(url: string, timeoutMs = 10_000): Promise<Response> {
+export async function fetchOpen(url: string, timeoutMs = 10_000): Promise<Response> {
   try {
     const res = await fetch(url, { signal: AbortSignal.timeout(timeoutMs) });
     if (res.ok) return res;
@@ -75,7 +76,7 @@ function dayFolder(d: Date): string {
 async function listShmuDay(product: ShmuProduct, day: string): Promise<string[]> {
   for (let attempt = 0; ; attempt++) {
     try {
-      const res = await fetchOpen(`${BASE}/${product}/${day}/`, 5000);
+      const res = await fetchOpen(`${SHMU_RADAR_BASE}/${product}/${day}/`, 5000);
       if (res.status === 404) return [];
       if (!res.ok) throw new Error(`SHMÚ radar: HTTP ${res.status}`);
       const html = await res.text();
@@ -131,7 +132,7 @@ function num(v: number | string | undefined, fallback: number): number {
 
 /** Stiahne a dekóduje jeden snímok na mriežku dBZ. */
 export async function fetchShmuGrid(file: string): Promise<ShmuGrid> {
-  const res = await fetchOpen(`${BASE}/${productOfFile(file)}/${file}`);
+  const res = await fetchOpen(`${SHMU_RADAR_BASE}/${productOfFile(file)}/${file}`);
   if (!res.ok) throw new Error(`SHMÚ radar: HTTP ${res.status}`);
   const buf = await res.arrayBuffer();
   const f = new hdf5.File(buf, "r");

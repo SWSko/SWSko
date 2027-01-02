@@ -17,7 +17,10 @@ export const Route = createFileRoute("/api/public/hooks/precip-poll")({
               error: e instanceof Error ? e.message : String(e),
             })),
           ]);
-          return { ...result, rainAlerts };
+          // mapa „Úhrn 24 h“; jej výpadok nesmie ovplyvniť hlásenia
+          const { warmRainHours } = await import("@/lib/rain-analysis.server");
+          const rainHours = await warmRainHours().catch(() => 0);
+          return { ...result, rainAlerts, rainHours };
         });
       },
     },

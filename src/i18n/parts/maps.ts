@@ -182,6 +182,7 @@ export const sk = {
   "map.precip.over.HU": "nad Maďarskom",
   "map.precip.view.radar": "Radar",
   "map.precip.view.stations": "Stanice",
+  "map.precip.view.total": "Úhrn 24 h",
   "map.stprecip.period.1": "1 h",
   "map.stprecip.period.6": "6 h",
   "map.stprecip.period.24": "24 h",

@@ -26,6 +26,7 @@ const STATIC_PATHS = [
 
   "/blesky",
   "/zrazky",
+  "/zrazky/analyza-24h",
   "/vietor",
   "/tlak",
   "/hlasenia",

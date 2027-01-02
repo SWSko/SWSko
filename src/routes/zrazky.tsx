@@ -1,17 +1,18 @@
 import { useT } from "@/i18n";
 import { createFileRoute } from "@tanstack/react-router";
-import { useState } from "react";
 import { lazyRetry } from "@/lib/lazy-retry";
-import { CloudRain, Radar as RadarIcon, MapPin } from "lucide-react";
+import { CloudRain } from "lucide-react";
 import { usePageView } from "@/components/ViewCounter";
 import MapPageLayout from "@/components/MapPageLayout";
 import AdminVideoExport from "@/components/AdminVideoExport";
-import { Button } from "@/components/ui/button";
+import PrecipViewNav from "@/components/PrecipViewNav";
 
 const PrecipMap = lazyRetry(() => import("@/components/PrecipMap"));
 const StationPrecipMap = lazyRetry(() => import("@/components/StationPrecipMap"));
 
 export const Route = createFileRoute("/zrazky")({
+  validateSearch: (s: Record<string, unknown>): { zobrazit?: "stanice" } =>
+    s["zobrazit"] === "stanice" ? { zobrazit: "stanice" } : {},
   ssr: false,
   head: () => ({
     meta: [
@@ -38,7 +39,7 @@ export const Route = createFileRoute("/zrazky")({
 function PrecipPage() {
   const t = useT();
   usePageView("page", "zrazky");
-  const [view, setView] = useState<"radar" | "stations">("radar");
+  const view = Route.useSearch().zobrazit === "stanice" ? "stations" : "radar";
   return (
     <MapPageLayout
       stationData={view === "stations"}
@@ -49,38 +50,7 @@ function PrecipPage() {
       icon={CloudRain}
       tone="precip"
       exports={view === "stations" ? <AdminVideoExport kind="rain" /> : undefined}
-      controls={
-        <div
-          role="group"
-          aria-label={t("map.page.precip.title")}
-          className="flex max-w-full flex-wrap gap-1 rounded-xl border border-border/70 bg-card/60 p-1"
-        >
-          <Button
-            variant="ghost"
-            aria-pressed={view === "radar"}
-            onClick={() => setView("radar")}
-            className={
-              view === "radar"
-                ? "bg-map-precip/15 text-map-precip-selected"
-                : "text-muted-foreground"
-            }
-          >
-            <RadarIcon /> {t("map.precip.view.radar")}
-          </Button>
-          <Button
-            variant="ghost"
-            aria-pressed={view === "stations"}
-            onClick={() => setView("stations")}
-            className={
-              view === "stations"
-                ? "bg-map-precip/15 text-map-precip-selected"
-                : "text-muted-foreground"
-            }
-          >
-            <MapPin /> {t("map.precip.view.stations")}
-          </Button>
-        </div>
-      }
+      controls={<PrecipViewNav active={view} />}
       details={<p>{view === "radar" ? t("map.page.precip.note") : t("map.stprecip.note")}</p>}
     >
       {view === "radar" ? <PrecipMap /> : <StationPrecipMap />}

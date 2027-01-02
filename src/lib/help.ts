@@ -223,6 +223,11 @@ export const HELP_TOPICS: HelpTopic[] = [
         skOnly: true,
       },
       { title: "Obdobie", text: "Vyberieš si od 1 hodiny až po 48 hodín.", skOnly: true },
+      {
+        title: "Úhrn 24 h",
+        text: "Farebná mapa z radaru a zrážkomerov. Posúvaním času vidíš, ako zrážky pribúdali, a dá sa stiahnuť obrázok aj video.",
+        skOnly: true,
+      },
       { title: "Čo je 1 mm", text: "Jeden liter vody na meter štvorcový." },
       {
         title: "Prázdne miesto nie je nula",
