@@ -17,7 +17,7 @@ export const Route = createFileRoute("/api/public/radar/chmi/image")({
           let file = param;
           if (!explicit) {
             const frames = await listChmiFrames(1);
-            if (!frames.length) return new Response("žiadny snímok", { status: 502 });
+            if (!frames.length) return new Response("žiadna snímka", { status: 502 });
             file = frames[frames.length - 1].file;
           }
           const { value, meta } = await cachedBinary(

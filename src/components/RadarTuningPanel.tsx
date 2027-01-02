@@ -239,7 +239,7 @@ export default function RadarTuningPanel() {
           ) : (
             <RefreshCw className="mr-2 h-4 w-4" />
           )}
-          Obnoviť snímok
+          Obnoviť snímku
         </Button>
         <Button variant="default" size="sm" onClick={handleSave}>
           <Save className="mr-2 h-4 w-4" />
@@ -264,7 +264,7 @@ export default function RadarTuningPanel() {
             <canvas ref={canvasRef} className="w-full" style={{ imageRendering: "pixelated" }} />
             {!grid && !loading && (
               <div className="absolute inset-0 flex items-center justify-center text-sm text-muted-foreground">
-                Klikni „Obnoviť snímok“
+                Klikni „Obnoviť snímku“
               </div>
             )}
             {loading && (
@@ -274,7 +274,7 @@ export default function RadarTuningPanel() {
             )}
             {failed && (
               <div className="absolute inset-0 flex items-center justify-center bg-black/40 text-sm text-red-300">
-                Nepodarilo sa načítať radarový snímok.
+                Nepodarilo sa načítať radarovú snímku.
               </div>
             )}
           </div>

@@ -327,7 +327,7 @@ export async function renderRadarImage(
     logo,
     area === "region" ? "Radar zrážok – Slovensko a okolie" : "Radar zrážok nad Slovenskom",
   );
-  drawTitle(ctx, "Radarový snímok", `Snímok o ${time}`, ACCENT);
+  drawTitle(ctx, "Radarová snímka", `Snímka o ${time}`, ACCENT);
 
   const mapBox = { x: 48, y: 196, w: W - 96, h: 700 };
   if (area === "region") {

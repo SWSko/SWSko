@@ -164,7 +164,7 @@ export async function fetchOperaGrid(file: string, level = 1): Promise<OperaGrid
       break;
     }
   }
-  if (!res) throw new Error("OPERA radar: snímok nie je dostupný");
+  if (!res) throw new Error("OPERA radar: snímka nie je dostupná");
   const buf = new Uint8Array(await res.arrayBuffer());
   const dv = new DataView(buf.buffer, buf.byteOffset, buf.byteLength);
   const ifds = readIfds(dv);

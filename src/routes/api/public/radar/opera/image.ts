@@ -40,7 +40,7 @@ export const Route = createFileRoute("/api/public/radar/opera/image")({
           let file = param;
           if (!explicit) {
             const frames = await listOperaFrames(1);
-            if (!frames.length) throw new Error("žiadny snímok");
+            if (!frames.length) throw new Error("žiadna snímka");
             file = frames[frames.length - 1].file;
           }
 

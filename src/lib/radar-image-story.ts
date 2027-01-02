@@ -51,7 +51,7 @@ export async function renderRadarStoryImage(
     area === "region" ? "Radar zrážok – Slovensko a okolie" : "Radar zrážok nad Slovenskom",
   );
   const titleY = 220;
-  drawStoryTitle(ctx, "Radarový snímok", `Snímok o ${time}`, ACCENT, titleY);
+  drawStoryTitle(ctx, "Radarová snímka", `Snímka o ${time}`, ACCENT, titleY);
 
   // odspodu: pätička → stupnica dBZ → štítok → mapa vyplní zvyšok
   const scaleY = STORY_H - 116 - 30 - 112;

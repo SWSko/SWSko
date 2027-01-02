@@ -147,7 +147,7 @@ export async function fetchOmszGrid(file?: string): Promise<OmszGrid> {
   if (!target) {
     const frames = await listOmszFrames(3);
     target = frames.at(-1)?.file;
-    if (!target) throw new Error("žiadny snímok");
+    if (!target) throw new Error("žiadna snímka");
   }
   const res = await fetch(`${BASE}${target}`);
   if (!res.ok) throw new Error(`odp.met.hu ${res.status}`);

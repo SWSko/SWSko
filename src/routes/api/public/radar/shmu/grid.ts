@@ -18,7 +18,7 @@ export const Route = createFileRoute("/api/public/radar/shmu/grid")({
           let file = param;
           if (!FILE_RE.test(file)) {
             const frames = await listShmuFrames(1, parseShmuProduct(url.searchParams.get("p")));
-            if (!frames.length) return Response.json({ error: "žiadny snímok" }, { status: 502 });
+            if (!frames.length) return Response.json({ error: "žiadna snímka" }, { status: 502 });
             file = frames[frames.length - 1].file;
           }
           const payload = await cached(`precip-grid:${file}`, 4 * 60 * 1000, async () => {

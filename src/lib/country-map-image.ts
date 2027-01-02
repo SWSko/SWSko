@@ -113,7 +113,7 @@ export function countryMapFilename(country: MapCountry, kind: string): string {
   return `sws-${country.toLowerCase()}-${kind}-${stamp()}.png`;
 }
 
-/** Radarový snímok ČHMÚ / GeoSphere v jednotnej grafike SWS (1200 × 1200). */
+/** Radarová snímka ČHMÚ / GeoSphere v jednotnej grafike SWS (1200 × 1200). */
 export async function renderCountryRadarImage(country: MapCountry): Promise<ReportImageResult> {
   const { canvas, ctx } = createCanvas();
   await drawAtmosphericBackground(ctx);
@@ -140,7 +140,7 @@ export async function renderCountryRadarImage(country: MapCountry): Promise<Repo
   });
 
   drawHeader(ctx, logo, `Radar zrážok ${conf.overCountry}`);
-  drawTitle(ctx, "Radarový snímok", `Snímok o ${time}`, RADAR_ACCENT);
+  drawTitle(ctx, "Radarová snímka", `Snímka o ${time}`, RADAR_ACCENT);
 
   const mapBox = { x: 48, y: 196, w: W - 96, h: 700 };
   const project = await drawBaseMap(ctx, geo, mapBox, () => PALETTE.land);

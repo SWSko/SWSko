@@ -96,7 +96,7 @@ export async function renderPrecipImage({
   drawTitle(
     ctx,
     cells.length ? "Kde práve prší" : "Bez zrážok",
-    `Radarový snímok o ${time} · ${okresy.length} zasiahnutých okresov`,
+    `Radarová snímka o ${time} · ${okresy.length} zasiahnutých okresov`,
     ACCENT,
   );
 

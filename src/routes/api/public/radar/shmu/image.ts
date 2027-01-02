@@ -33,7 +33,7 @@ export const Route = createFileRoute("/api/public/radar/shmu/image")({
           let file = param;
           if (!explicit) {
             const frames = await listShmuFrames(1, parseShmuProduct(url.searchParams.get("p")));
-            if (!frames.length) return new Response("žiadny snímok", { status: 502 });
+            if (!frames.length) return new Response("žiadna snímka", { status: 502 });
             file = frames[frames.length - 1].file;
           }
           // Súbor s konkrétnym časom sa už nikdy nemení – držíme ho dlho.

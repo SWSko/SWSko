@@ -22,7 +22,7 @@ export async function loadRadarFrames(
 ): Promise<RadarFrame[]> {
   return cached(key, ttlMs, async () => {
     let best: RadarFrame[] = [];
-    let error: unknown = new Error("žiadny snímok");
+    let error: unknown = new Error("žiadna snímka");
     for (let attempt = 0; attempt < 2; attempt++) {
       try {
         const frames = await list();

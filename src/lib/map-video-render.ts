@@ -52,11 +52,11 @@ async function radarImage(file: string, signal: AbortSignal): Promise<HTMLImageE
     signal,
   });
   if (!response.ok)
-    throw new Error("Radarový snímok sa nepodarilo načítať. Skúste prípravu znova.");
+    throw new Error("Radarovú snímku sa nepodarilo načítať. Skúste prípravu znova.");
   const url = URL.createObjectURL(await response.blob());
   try {
     const image = await loadImage(url);
-    if (!image) throw new Error("Radarový snímok sa nepodarilo dekódovať.");
+    if (!image) throw new Error("Radarovú snímku sa nepodarilo dekódovať.");
     return image;
   } finally {
     URL.revokeObjectURL(url);

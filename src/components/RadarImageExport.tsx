@@ -57,7 +57,7 @@ export default function RadarImageExport({
           <DialogHeader>
             <DialogTitle>Radar ako obrázok</DialogTitle>
             <DialogDescription>
-              Najaktuálnejší radarový snímok SHMÚ v jednotnom dizajne SWS.
+              Najaktuálnejšia radarová snímka SHMÚ v jednotnom dizajne SWS.
             </DialogDescription>
           </DialogHeader>
           {preview ? (

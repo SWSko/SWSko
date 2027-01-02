@@ -84,7 +84,7 @@ export const sk = {
   "map.reports.showingLatest": "Zobrazené 3 najnovšie z {count}.",
   "map.timeline.pause": "Pozastaviť prehrávanie",
   "map.timeline.play": "Prehrať časovú os",
-  "map.timeline.frameTime": "Čas snímku",
+  "map.timeline.frameTime": "Čas snímky",
   "map.timeline.speed": "Rýchlosť prehrávania",
   "map.timeline.now": "Teraz",
   "map.timeline.history": "História",
@@ -356,7 +356,7 @@ export const sk = {
   "map.page.precip.intro": "Kde práve prší — radarové dáta premietnuté do mapy okresov.",
   "map.page.precip.introStations": "Koľko napršalo — úhrny zo zrážkomerných staníc SHMÚ.",
   "map.page.precip.note":
-    "Vyfarbené sú okresy, kde radar vidí súvislú oblasť zrážok, aj slabých, nie ojedinelé echo. Farba okresu zodpovedá stupnici na stránke Radar (dáta rádiolokátorov SHMÚ, pri výpadku RainViewer). Intenzita je typická hodnota zrážok v okrese. Číslo pri okrese je úhrn za poslednú hodinu z najvýdatnejšej zrážkomernej stanice SHMÚ v okrese – potvrdzuje, že prší aj pri zemi. Snímok sa obnovuje približne každých 5 minút.",
+    "Vyfarbené sú okresy, kde radar vidí súvislú oblasť zrážok, aj slabých, nie ojedinelé echo. Farba okresu zodpovedá stupnici na stránke Radar (dáta rádiolokátorov SHMÚ, pri výpadku RainViewer). Intenzita je typická hodnota zrážok v okrese. Číslo pri okrese je úhrn za poslednú hodinu z najvýdatnejšej zrážkomernej stanice SHMÚ v okrese – potvrdzuje, že prší aj pri zemi. Snímka sa obnovuje približne každých 5 minút.",
   "map.page.lightning.title": "Mapa bleskov",
   "map.page.lightning.intro": "Živé výboje zo siete Blitzortung za posledných 15 minút.",
   "map.page.lightning.note":
